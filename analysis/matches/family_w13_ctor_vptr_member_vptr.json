@@ -2,7 +2,7 @@
  "template": "src/templates/w13_ctor_vptr_member_vptr.cpp",
  "template_sha256": "3fba0bc33e3a62cc5f968745528d20457fc642360c37ec681dd401c601d00d36",
  "generated_source": "src/families/w13_ctor_vptr_member_vptr.cpp",
- "generated_source_sha256": "8b74e58c27938d1f66f968798863756adab2b73e0279fae4bc4d8700944f66bb",
+ "generated_source_sha256": "ffa3421aa31e2004abb730b7aaf940cdae24c2ffb48d5c92b162a8dcc19eba56",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,15 +16,15 @@
    "module": "SLUS_218.46",
    "function": "0x003BEF00",
    "size": 64,
-   "symbol": "__ct__10C_00856640Fv",
+   "symbol": "__ct__22EnemyGenerator_ENM_DAYFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__ct__18CC_ObjectGeneratorFv": "0x003BF880",
-    "__vt__10C_00856640": "0x00856640",
-    "__vt__10C_00856670": "0x00856670"
+    "__vt__14EnemyGenerator": "0x00856670",
+    "__vt__22EnemyGenerator_ENM_DAY": "0x00856640"
    },
    "original_bytes_sha256": "ebe425ab66c37e88cc75c656673860060e2f0887dabb57029cc3ae244c126955",
    "compiled_function_sha256": "38318bd6573750062573dcadbb552526a692248a79eb7cfa61df263eafcf03b0",
@@ -92,15 +92,15 @@
    "module": "SLUS_218.46",
    "function": "0x00485000",
    "size": 64,
-   "symbol": "__ct__10C_0085A870Fv",
+   "symbol": "__ct__23GimCommonFloor6_ENM_DAYFv",
    "instance": 4,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__ct__18CC_GimCommonFloor4Fv": "0x00428F40",
-    "__vt__10C_0085A870": "0x0085A870",
-    "__vt__10C_0085A8A0": "0x0085A8A0"
+    "__vt__15GimCommonFloor6": "0x0085A8A0",
+    "__vt__23GimCommonFloor6_ENM_DAY": "0x0085A870"
    },
    "original_bytes_sha256": "47406258ea1de6fe28c84d455ed8b5f3d65e69609adf6c4e953c76e6d343d9fc",
    "compiled_function_sha256": "38318bd6573750062573dcadbb552526a692248a79eb7cfa61df263eafcf03b0",

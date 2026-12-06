@@ -1,14 +1,14 @@
 #include "common.h"
 extern "C" void func_001F9760(void*, const void*);
-struct C_0086FC70 {
+struct CVector_KEEPER {
     f32 x; f32 y; f32 z;
-    C_0086FC70(const C_0086FC70& o) { func_001F9760(this, &o); }
-    virtual ~C_0086FC70() {}
+    CVector_KEEPER(const CVector_KEEPER& o) { func_001F9760(this, &o); }
+    virtual ~CVector_KEEPER() {}
 };
 extern "C" void func_001FA490(void* d, const void* s);
 struct M { u8 b[0x40]; M(const M& o) { func_001FA490(this, &o); } };
 extern "C" M D_007C2DE0;
-extern "C" const C_0086FC70 D_007C2DD0;
+extern "C" const CVector_KEEPER D_007C2DD0;
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void func_002C2510(void* obj);
 extern "C" void func_002C2570(void* obj, s32 flags);
@@ -19,7 +19,7 @@ extern "C" void func_002AF3C0(void* obj);
 extern "C" void func_002AF400(void* obj, s32 flags);
 extern "C" s32 func_002AF780(void* mgr, s32, void*, s32, s32);
 extern "C" void func_001FA0A0(M*);
-extern "C" void func_001F9D70(M*, const C_0086FC70&);
+extern "C" void func_001F9D70(M*, const CVector_KEEPER&);
 struct SndMgr { u8 u0; u8 pad[3]; void* u4; };
 extern SndMgr* D_00873264;
 extern s8 D_008744B8;
@@ -61,7 +61,7 @@ extern G D_0099DDA0[];
 extern G D_0099DE9C[];
 extern G D_0099DF54[];
 #define PLAY(G0, P) { G* g = G0; if (g != 0) { if (g->c) func_002C5D30(g->a, P, 500.0f, 0, 0); else func_002C5C30(g->b, 0, 0, 0); } }
-extern "C" void func_0098F7D0(O* s, C_0086FC70* pos, f32 t) {
+extern "C" void func_0098F7D0(O* s, CVector_KEEPER* pos, f32 t) {
     M q(D_007C2DE0);
     switch (s->u1248) {
     case 0:
@@ -90,7 +90,7 @@ extern "C" void func_0098F7D0(O* s, C_0086FC70* pos, f32 t) {
     case 2:
         if (t >= 109.0f) {
             {
-                C_0086FC70 v(D_007C2DD0);
+                CVector_KEEPER v(D_007C2DD0);
                 PLAY(D_0099DF54, &v)
             }
             s->u1248++;

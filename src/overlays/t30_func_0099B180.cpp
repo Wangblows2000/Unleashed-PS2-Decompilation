@@ -1,21 +1,21 @@
 #include "common.h"
 extern "C" void func_001F9760(void*, const void*);
 extern "C" void func_001F94C0(void*);
-struct C_0086FC70;
-extern "C" C_0086FC70 func_00984890(void*, const void*);
-struct C_0086FC70 {
+struct CVector_KEEPER;
+extern "C" CVector_KEEPER func_00984890(void*, const void*);
+struct CVector_KEEPER {
     f32 x; f32 y; f32 z;
-    C_0086FC70() { func_001F94C0(this); }
-    C_0086FC70(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
-    C_0086FC70(const C_0086FC70& o) { func_001F9760(this, &o); }
-    virtual ~C_0086FC70() {}
+    CVector_KEEPER() { func_001F94C0(this); }
+    CVector_KEEPER(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
+    CVector_KEEPER(const CVector_KEEPER& o) { func_001F9760(this, &o); }
+    virtual ~CVector_KEEPER() {}
 };
-struct P2 { f32 f0; s32 u4; s32 u8; s32 uC; C_0086FC70 v10; C_0086FC70 v20; };
+struct P2 { f32 f0; s32 u4; s32 u8; s32 uC; CVector_KEEPER v10; CVector_KEEPER v20; };
 struct M { u8 b[0x40]; M(const M& o); M& operator=(const M& o); };
 extern "C" void func_001FA490(void*, const void*);
 extern "C" void func_001FA0B0(void*, const void*);
 extern "C" void func_001FA090(void*, f32, f32, f32);
-extern "C" void func_001F9D70(void*, const C_0086FC70&);
+extern "C" void func_001F9D70(void*, const CVector_KEEPER&);
 extern "C" const M D_007C2DE0;
 struct UnkA_0099B180 {
     char pad[0x1C];
@@ -24,7 +24,7 @@ struct UnkA_0099B180 {
 };
 struct UnkB_0099B180 { char pad[0x28]; virtual void b0(); };
 struct CC_Enemy_2 : public UnkA_0099B180, public UnkB_0099B180 {
-    char p4C[0x4D0 - 0x4C]; u8 m4D0[0x40]; u8 p510[0x10]; C_0086FC70 v520; u8 p530[0x590 - 0x530];
+    char p4C[0x4D0 - 0x4C]; u8 m4D0[0x40]; u8 p510[0x10]; CVector_KEEPER v520; u8 p530[0x590 - 0x530];
     CC_Enemy_2(s32, f32, f32);
 };
 struct CC_DisplayerBase_2 { char b[0x2C]; CC_DisplayerBase_2(); };
@@ -69,7 +69,7 @@ struct Q { u8 b[0x40]; };
 class BossDarkGaiaThonicThunder : public CC_Enemy_2 {
 public:
     CC_DisplayerBase_2 o590; s32 u5BC; s32 u5C0; u8 p5C4[0x5D0 - 0x5C4];
-    P2 p; s32 u600; u8 p604[0x610 - 0x604]; C_0086FC70 v610; s32 p620; s32 u624; s32 u628; s32 p62C; s32 u630; s32 u634; u8 b638;
+    P2 p; s32 u600; u8 p604[0x610 - 0x604]; CVector_KEEPER v610; s32 p620; s32 u624; s32 u628; s32 p62C; s32 u630; s32 u634; u8 b638;
     BossDarkGaiaThonicThunder(const P2& src);
 };
 BossDarkGaiaThonicThunder::BossDarkGaiaThonicThunder(const P2& src) : CC_Enemy_2(0, 0.0f, 0.0f), u5BC(0), u5C0(0), p(src), b638(0) {
@@ -83,9 +83,9 @@ BossDarkGaiaThonicThunder::BossDarkGaiaThonicThunder(const P2& src) : CC_Enemy_2
     Q q;
     func_001FA490(&q, m4D0);
     func_001FA090(&q, 3.0f, 3.0f, 3.0f);
-    func_001F9D70(&q, C_0086FC70(v520.x, 30.0f + v520.y, v520.z));
+    func_001F9D70(&q, CVector_KEEPER(v520.x, 30.0f + v520.y, v520.z));
     u624 = func_002AF780(Mgr(), 0x9C, &q, 0, 1);
-    func_001F9D70(&q, C_0086FC70(v520.x, 30.0f + v520.y, v520.z));
+    func_001F9D70(&q, CVector_KEEPER(v520.x, 30.0f + v520.y, v520.z));
     func_001F9D70(&q, v520);
     u628 = func_002AF780(Mgr(), 0x9D, &q, 0, 1);
     u630 = 0;

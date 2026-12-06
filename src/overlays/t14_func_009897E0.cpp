@@ -1,8 +1,8 @@
 #include "common.h"
-struct C_0086FC70 {
+struct CVector_KEEPER {
     f32 x; f32 y; f32 z;
-    C_0086FC70(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
-    virtual ~C_0086FC70() {}
+    CVector_KEEPER(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
+    virtual ~CVector_KEEPER() {}
 };
 struct Q { u8 b[0x40]; };
 struct P { u8 u0[0x10]; s32 u10; };

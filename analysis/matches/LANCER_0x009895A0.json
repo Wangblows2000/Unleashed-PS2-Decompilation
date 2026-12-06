@@ -13,10 +13,10 @@
     "D_00872F48": "0x00872F48",
     "D_0099D460": "0x0099D460",
     "InvokeTargetByIdWithFileLine": "0x0010BBF0",
-    "__vt__10C_0086DAF0": "0x0086DAF0",
     "__vt__10C_0086DB00": "0x0086DB00",
-    "__vt__10C_0086DB50": "0x0086DB50",
-    "__vt__10C_0086DC28": "0x0086DC28",
+    "__vt__14CVector_LANCER": "0x0086DC28",
+    "__vt__15CMessage_LANCER": "0x0086DB50",
+    "__vt__31Message_MsgGetGroundInfo_LANCER": "0x0086DAF0",
     "func_001ED750": "0x001ED750",
     "func_001ED790": "0x001ED790",
     "func_001F94C0": "0x001F94C0",
@@ -46,32 +46,32 @@
     {
       "offset": "0x78",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086DB50"
+      "symbol": "__vt__15CMessage_LANCER"
     },
     {
       "offset": "0x7c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086DB50"
+      "symbol": "__vt__15CMessage_LANCER"
     },
     {
       "offset": "0x84",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086DAF0"
+      "symbol": "__vt__31Message_MsgGetGroundInfo_LANCER"
     },
     {
       "offset": "0x8c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086DAF0"
+      "symbol": "__vt__31Message_MsgGetGroundInfo_LANCER"
     },
     {
       "offset": "0x98",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086DC28"
+      "symbol": "__vt__14CVector_LANCER"
     },
     {
       "offset": "0x9c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086DC28"
+      "symbol": "__vt__14CVector_LANCER"
     },
     {
       "offset": "0xa0",
@@ -81,12 +81,12 @@
     {
       "offset": "0xc4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086DC28"
+      "symbol": "__vt__14CVector_LANCER"
     },
     {
       "offset": "0x1e0",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086DC28"
+      "symbol": "__vt__14CVector_LANCER"
     },
     {
       "offset": "0xcc",
@@ -121,32 +121,32 @@
     {
       "offset": "0x1bc",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086DC28"
+      "symbol": "__vt__14CVector_LANCER"
     },
     {
       "offset": "0x1c4",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086DC28"
+      "symbol": "__vt__14CVector_LANCER"
     },
     {
       "offset": "0x1c0",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086DB50"
+      "symbol": "__vt__15CMessage_LANCER"
     },
     {
       "offset": "0x1c8",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086DB50"
+      "symbol": "__vt__15CMessage_LANCER"
     },
     {
       "offset": "0x1dc",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086DB50"
+      "symbol": "__vt__15CMessage_LANCER"
     },
     {
       "offset": "0x1e4",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086DB50"
+      "symbol": "__vt__15CMessage_LANCER"
     }
   ],
   "word_diffs": [
@@ -281,11 +281,11 @@
     "executable_sha256": "aa93c1f533b95c8a26994472e419d5cd623af45df9ee5586e693eabfec89b086",
     "original_bytes_sha256": "f4c9e61c1dbbe6fc327b99902391213e5a6276fd79d98540d58d23ed808e3042",
     "source": "src/overlays/t17_func_009895A0.cpp",
-    "source_sha256": "f88bae42729b1e456336654b76814848616b6086c849ba6b4a796584a4b7519b",
+    "source_sha256": "0561fff5a95bdde6b9db3efe515b0ce22b485e2baad92088aea3141ff0e5e395",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "291b288e8aec030c987cb78e4656763c8f2d2797a18cdbaa6d85d8209be9ae09",
+    "object_sha256": "038e213a1e9ebe19346277b5bcf3d749050def1e01399108a6db2b87eef95a5f",
     "compiled_function_sha256": "e7e7eb75c33814f7d94cb817b8f011761fb7b6a8688da60b3163570ca38f3077"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

@@ -1,18 +1,18 @@
 #include "common.h"
-struct C_0086F090;
-extern "C" void func_001F94C0(C_0086F090*);
-struct C_0086F090 {
+struct CVector_GAIA_2ND;
+extern "C" void func_001F94C0(CVector_GAIA_2ND*);
+struct CVector_GAIA_2ND {
     f32 x, y, z;
-    C_0086F090() { func_001F94C0(this); }
-    virtual ~C_0086F090() {}
+    CVector_GAIA_2ND() { func_001F94C0(this); }
+    virtual ~CVector_GAIA_2ND() {}
 };
 struct P12_0098E140 { f32 x, y, z; };
-struct C_0086EFB8 {
+struct CMessage_GAIA_2ND {
     u32 unk0; u32 unk4; u32 unk8;
-    C_0086EFB8() { unk0 = 0; }
-    virtual ~C_0086EFB8() {}
+    CMessage_GAIA_2ND() { unk0 = 0; }
+    virtual ~CMessage_GAIA_2ND() {}
 };
-struct C_0086EF58 : C_0086EFB8 { C_0086F090* p; C_0086EF58(C_0086F090* v) : p(v) {} virtual ~C_0086EF58() {} };
+struct C_0086EF58 : CMessage_GAIA_2ND { CVector_GAIA_2ND* p; C_0086EF58(CVector_GAIA_2ND* v) : p(v) {} virtual ~C_0086EF58() {} };
 struct Cnt { s64 use; s64 weak; virtual void v0(); virtual void dispose(); virtual void destroy(); };
 struct SC {
     Cnt* pi;
@@ -40,7 +40,7 @@ public:
     V8(0) V8(1) V8(2) V8(3) V8(4) V8(5) V8(6)
     virtual void v56(); virtual void v57(); virtual void v58(); virtual void v59();
     virtual void v60(); virtual void v61(); virtual void v62();
-    virtual void v63(C_0086EFB8*);
+    virtual void v63(CMessage_GAIA_2ND*);
 };
 class O : public UnkVirt_0098E140 {
 public:
@@ -117,16 +117,16 @@ extern "C" UnkVirtG_0098E140* func_001ED790(void*, s32, s32);
 extern "C" s32 func_002C5D30(u32 id, const void* a, s32 b, s32 c, f32 d);
 extern "C" s32 func_002C5C30(u32 id, s32 a, s32 b, s32 c);
 extern "C" void func_002C50D0(void*, s32, P12_0098E140*);
-extern "C" void func_001F97A0(P12_0098E140*, const C_0086F090*);
-extern "C" void func_00985A60(O*, C_0086F090*, f32);
-extern "C" C_0086F090 func_00985C00(const C_0086F090&, const void*);
+extern "C" void func_001F97A0(P12_0098E140*, const CVector_GAIA_2ND*);
+extern "C" void func_00985A60(O*, CVector_GAIA_2ND*, f32);
+extern "C" CVector_GAIA_2ND func_00985C00(const CVector_GAIA_2ND&, const void*);
 extern "C" SP func_001620C0(void*, const CO_00992360_00994490&, f32);
 extern "C" s32 func_0098A4B0(O*, M_0098E140*, E12_0098E140*, L_0098E140*, f32, f32);
 extern "C" void func_0098A340(O*, M_0098E140*, E12_0098E140*, L_0098E140*);
 extern "C" s32 func_002AF780(void*, s32, M_0098E140*, O*, s32);
 extern "C" void func_002AFBD0(void*, s32);
 extern "C" s32 func_00985B40(O*, s32);
-extern "C" s32 func_00988D60(O*, C_0086F090*, E20_0098E140*, void*, f32, f32);
+extern "C" s32 func_00988D60(O*, CVector_GAIA_2ND*, E20_0098E140*, void*, f32, f32);
 extern "C" void func_00988F80(O*, s32);
 extern "C" void func_0098EA00(T*);
 static inline s32 sndAt(u8 flag, const void* pos) {
@@ -137,7 +137,7 @@ static inline s32 sndAt(u8 flag, const void* pos) {
 static inline s32 snd(O* o, f32 sc) {
     u8 flag = D_0099D224[0];
     if (flag) {
-        C_0086F090 v;
+        CVector_GAIA_2ND v;
         func_00985A60(o, &v, sc * D_0099D22C[0]);
         return sndAt(flag, &v);
     }
@@ -146,7 +146,7 @@ static inline s32 snd(O* o, f32 sc) {
 static inline void sndUpd(O* o, s32 h, f32 sc) {
     P12_0098E140 w;
     if (h != -1 && D_0099D224[0]) {
-        C_0086F090 v;
+        CVector_GAIA_2ND v;
         func_00985A60(o, &v, sc * D_0099D22C[0]);
         func_001F97A0(&w, &v);
         SndMgr* m = Mgr();
@@ -160,7 +160,7 @@ static inline PX_0098E140* camObj() {
 static inline void sndUpd2(s32 h) {
     P12_0098E140 w;
     if (h != -1 && D_0099D2D4[0]) {
-        C_0086F090 v;
+        CVector_GAIA_2ND v;
         func_00985C00(v, camObj()->u14C);
         func_001F97A0(&w, &v);
         SndMgr* m = Mgr();
@@ -201,7 +201,7 @@ extern "C" void BossDarkGaiaSecond_CStateAtkNormal_vfunc05_GAIA_2ND(T* t) {
         break;
     }
     case 2: {
-        C_0086F090 pos;
+        CVector_GAIA_2ND pos;
         C_0086EF58 q(&pos);
         func_001ED790(D_00872F48, 0, 0)->v63(&q);
         pos.y += 0.6f;

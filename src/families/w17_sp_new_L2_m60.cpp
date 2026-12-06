@@ -119,33 +119,33 @@ struct EnmDarkFloatCannon_CStateReturn : CStateMachine_EnmDarkFloatCannon_CState
     EnmDarkFloatCannon_CStateReturn() {}
     virtual ~EnmDarkFloatCannon_CStateReturn();
 };
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     long use_count_;
     long weak_count_;
-    C_00866530() : use_count_(1), weak_count_(1) {}
-    virtual ~C_00866530() {}
+    boost_detail_sp_counted_base_ENM_NIGH() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
-struct boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateReturn : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateReturn : boost_detail_sp_counted_base_ENM_NIGH {
     EnmDarkFloatCannon_CStateReturn* px_;
     boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateReturn(EnmDarkFloatCannon_CStateReturn* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateReturn();
 };
-struct C_00866500 {
-    virtual ~C_00866500() {}
+struct std_exception_ENM_NIGH {
+    virtual ~std_exception_ENM_NIGH() {}
 };
-struct C_008664F0 : C_00866500 {
+struct std_bad_alloc_ENM_NIGH : std_exception_ENM_NIGH {
 };
 extern "C" {
-void func_000D15C0(const C_00866500& e);
+void func_000D15C0(const std_exception_ENM_NIGH& e);
 void func_008D0210(void* pn, EnmDarkFloatCannon_CStateReturn* p, EnmDarkFloatCannon_CStateReturn* q);
 }
 struct UnkSharedCount {
-    C_00866530* pi_;
+    boost_detail_sp_counted_base_ENM_NIGH* pi_;
     UnkSharedCount(EnmDarkFloatCannon_CStateReturn* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateReturn(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_008664F0());
+            func_000D15C0(std_bad_alloc_ENM_NIGH());
         }
     }
 };
@@ -198,33 +198,33 @@ struct EnmDarkFloatCannon_CStateFindMoveLinear : CStateMachine_EnmDarkFloatCanno
     EnmDarkFloatCannon_CStateFindMoveLinear() {}
     virtual ~EnmDarkFloatCannon_CStateFindMoveLinear();
 };
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     long use_count_;
     long weak_count_;
-    C_00866530() : use_count_(1), weak_count_(1) {}
-    virtual ~C_00866530() {}
+    boost_detail_sp_counted_base_ENM_NIGH() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
-struct boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateFindMoveLinear : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateFindMoveLinear : boost_detail_sp_counted_base_ENM_NIGH {
     EnmDarkFloatCannon_CStateFindMoveLinear* px_;
     boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateFindMoveLinear(EnmDarkFloatCannon_CStateFindMoveLinear* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateFindMoveLinear();
 };
-struct C_00866500 {
-    virtual ~C_00866500() {}
+struct std_exception_ENM_NIGH {
+    virtual ~std_exception_ENM_NIGH() {}
 };
-struct C_008664F0 : C_00866500 {
+struct std_bad_alloc_ENM_NIGH : std_exception_ENM_NIGH {
 };
 extern "C" {
-void func_000D15C0(const C_00866500& e);
+void func_000D15C0(const std_exception_ENM_NIGH& e);
 void func_008D0210(void* pn, EnmDarkFloatCannon_CStateFindMoveLinear* p, EnmDarkFloatCannon_CStateFindMoveLinear* q);
 }
 struct UnkSharedCount {
-    C_00866530* pi_;
+    boost_detail_sp_counted_base_ENM_NIGH* pi_;
     UnkSharedCount(EnmDarkFloatCannon_CStateFindMoveLinear* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateFindMoveLinear(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_008664F0());
+            func_000D15C0(std_bad_alloc_ENM_NIGH());
         }
     }
 };
@@ -277,33 +277,33 @@ struct EnmKillerBee_CStateFindMoveLinear : CStateMachine_EnmKillerBee_CState {
     EnmKillerBee_CStateFindMoveLinear() {}
     virtual ~EnmKillerBee_CStateFindMoveLinear();
 };
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     long use_count_;
     long weak_count_;
-    C_00866530() : use_count_(1), weak_count_(1) {}
-    virtual ~C_00866530() {}
+    boost_detail_sp_counted_base_ENM_NIGH() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
-struct boost_detail_sp_counted_impl_p_EnmKillerBee_CStateFindMoveLinear : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmKillerBee_CStateFindMoveLinear : boost_detail_sp_counted_base_ENM_NIGH {
     EnmKillerBee_CStateFindMoveLinear* px_;
     boost_detail_sp_counted_impl_p_EnmKillerBee_CStateFindMoveLinear(EnmKillerBee_CStateFindMoveLinear* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_EnmKillerBee_CStateFindMoveLinear();
 };
-struct C_00866500 {
-    virtual ~C_00866500() {}
+struct std_exception_ENM_NIGH {
+    virtual ~std_exception_ENM_NIGH() {}
 };
-struct C_008664F0 : C_00866500 {
+struct std_bad_alloc_ENM_NIGH : std_exception_ENM_NIGH {
 };
 extern "C" {
-void func_000D15C0(const C_00866500& e);
+void func_000D15C0(const std_exception_ENM_NIGH& e);
 void func_008D0210(void* pn, EnmKillerBee_CStateFindMoveLinear* p, EnmKillerBee_CStateFindMoveLinear* q);
 }
 struct UnkSharedCount {
-    C_00866530* pi_;
+    boost_detail_sp_counted_base_ENM_NIGH* pi_;
     UnkSharedCount(EnmKillerBee_CStateFindMoveLinear* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_EnmKillerBee_CStateFindMoveLinear(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_008664F0());
+            func_000D15C0(std_bad_alloc_ENM_NIGH());
         }
     }
 };
@@ -356,33 +356,33 @@ struct EnmKillerBee_CStateAttack : CStateMachine_EnmKillerBee_CState {
     EnmKillerBee_CStateAttack() {}
     virtual ~EnmKillerBee_CStateAttack();
 };
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     long use_count_;
     long weak_count_;
-    C_00866530() : use_count_(1), weak_count_(1) {}
-    virtual ~C_00866530() {}
+    boost_detail_sp_counted_base_ENM_NIGH() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
-struct boost_detail_sp_counted_impl_p_EnmKillerBee_CStateAttack : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmKillerBee_CStateAttack : boost_detail_sp_counted_base_ENM_NIGH {
     EnmKillerBee_CStateAttack* px_;
     boost_detail_sp_counted_impl_p_EnmKillerBee_CStateAttack(EnmKillerBee_CStateAttack* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_EnmKillerBee_CStateAttack();
 };
-struct C_00866500 {
-    virtual ~C_00866500() {}
+struct std_exception_ENM_NIGH {
+    virtual ~std_exception_ENM_NIGH() {}
 };
-struct C_008664F0 : C_00866500 {
+struct std_bad_alloc_ENM_NIGH : std_exception_ENM_NIGH {
 };
 extern "C" {
-void func_000D15C0(const C_00866500& e);
+void func_000D15C0(const std_exception_ENM_NIGH& e);
 void func_008D0210(void* pn, EnmKillerBee_CStateAttack* p, EnmKillerBee_CStateAttack* q);
 }
 struct UnkSharedCount {
-    C_00866530* pi_;
+    boost_detail_sp_counted_base_ENM_NIGH* pi_;
     UnkSharedCount(EnmKillerBee_CStateAttack* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_EnmKillerBee_CStateAttack(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_008664F0());
+            func_000D15C0(std_bad_alloc_ENM_NIGH());
         }
     }
 };
@@ -435,33 +435,33 @@ struct EnmThunderFloat_CStateReturn : CStateMachine_EnmThunderFloat_CState {
     EnmThunderFloat_CStateReturn() {}
     virtual ~EnmThunderFloat_CStateReturn();
 };
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     long use_count_;
     long weak_count_;
-    C_00866530() : use_count_(1), weak_count_(1) {}
-    virtual ~C_00866530() {}
+    boost_detail_sp_counted_base_ENM_NIGH() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
-struct boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateReturn : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateReturn : boost_detail_sp_counted_base_ENM_NIGH {
     EnmThunderFloat_CStateReturn* px_;
     boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateReturn(EnmThunderFloat_CStateReturn* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateReturn();
 };
-struct C_00866500 {
-    virtual ~C_00866500() {}
+struct std_exception_ENM_NIGH {
+    virtual ~std_exception_ENM_NIGH() {}
 };
-struct C_008664F0 : C_00866500 {
+struct std_bad_alloc_ENM_NIGH : std_exception_ENM_NIGH {
 };
 extern "C" {
-void func_000D15C0(const C_00866500& e);
+void func_000D15C0(const std_exception_ENM_NIGH& e);
 void func_008D0210(void* pn, EnmThunderFloat_CStateReturn* p, EnmThunderFloat_CStateReturn* q);
 }
 struct UnkSharedCount {
-    C_00866530* pi_;
+    boost_detail_sp_counted_base_ENM_NIGH* pi_;
     UnkSharedCount(EnmThunderFloat_CStateReturn* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateReturn(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_008664F0());
+            func_000D15C0(std_bad_alloc_ENM_NIGH());
         }
     }
 };
@@ -514,33 +514,33 @@ struct EnmThunderFloat_CStateFindMoveLinear : CStateMachine_EnmThunderFloat_CSta
     EnmThunderFloat_CStateFindMoveLinear() {}
     virtual ~EnmThunderFloat_CStateFindMoveLinear();
 };
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     long use_count_;
     long weak_count_;
-    C_00866530() : use_count_(1), weak_count_(1) {}
-    virtual ~C_00866530() {}
+    boost_detail_sp_counted_base_ENM_NIGH() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
-struct boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateFindMoveLinear : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateFindMoveLinear : boost_detail_sp_counted_base_ENM_NIGH {
     EnmThunderFloat_CStateFindMoveLinear* px_;
     boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateFindMoveLinear(EnmThunderFloat_CStateFindMoveLinear* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateFindMoveLinear();
 };
-struct C_00866500 {
-    virtual ~C_00866500() {}
+struct std_exception_ENM_NIGH {
+    virtual ~std_exception_ENM_NIGH() {}
 };
-struct C_008664F0 : C_00866500 {
+struct std_bad_alloc_ENM_NIGH : std_exception_ENM_NIGH {
 };
 extern "C" {
-void func_000D15C0(const C_00866500& e);
+void func_000D15C0(const std_exception_ENM_NIGH& e);
 void func_008D0210(void* pn, EnmThunderFloat_CStateFindMoveLinear* p, EnmThunderFloat_CStateFindMoveLinear* q);
 }
 struct UnkSharedCount {
-    C_00866530* pi_;
+    boost_detail_sp_counted_base_ENM_NIGH* pi_;
     UnkSharedCount(EnmThunderFloat_CStateFindMoveLinear* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateFindMoveLinear(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_008664F0());
+            func_000D15C0(std_bad_alloc_ENM_NIGH());
         }
     }
 };
@@ -593,33 +593,33 @@ struct EnmDarkFloatNormal_CStateReturn : CStateMachine_EnmDarkFloatNormal_CState
     EnmDarkFloatNormal_CStateReturn() {}
     virtual ~EnmDarkFloatNormal_CStateReturn();
 };
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     long use_count_;
     long weak_count_;
-    C_00866530() : use_count_(1), weak_count_(1) {}
-    virtual ~C_00866530() {}
+    boost_detail_sp_counted_base_ENM_NIGH() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
-struct boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateReturn : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateReturn : boost_detail_sp_counted_base_ENM_NIGH {
     EnmDarkFloatNormal_CStateReturn* px_;
     boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateReturn(EnmDarkFloatNormal_CStateReturn* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateReturn();
 };
-struct C_00866500 {
-    virtual ~C_00866500() {}
+struct std_exception_ENM_NIGH {
+    virtual ~std_exception_ENM_NIGH() {}
 };
-struct C_008664F0 : C_00866500 {
+struct std_bad_alloc_ENM_NIGH : std_exception_ENM_NIGH {
 };
 extern "C" {
-void func_000D15C0(const C_00866500& e);
+void func_000D15C0(const std_exception_ENM_NIGH& e);
 void func_008D0210(void* pn, EnmDarkFloatNormal_CStateReturn* p, EnmDarkFloatNormal_CStateReturn* q);
 }
 struct UnkSharedCount {
-    C_00866530* pi_;
+    boost_detail_sp_counted_base_ENM_NIGH* pi_;
     UnkSharedCount(EnmDarkFloatNormal_CStateReturn* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateReturn(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_008664F0());
+            func_000D15C0(std_bad_alloc_ENM_NIGH());
         }
     }
 };
@@ -672,33 +672,33 @@ struct EnmDarkFloatNormal_CStateFindMoveLinear : CStateMachine_EnmDarkFloatNorma
     EnmDarkFloatNormal_CStateFindMoveLinear() {}
     virtual ~EnmDarkFloatNormal_CStateFindMoveLinear();
 };
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     long use_count_;
     long weak_count_;
-    C_00866530() : use_count_(1), weak_count_(1) {}
-    virtual ~C_00866530() {}
+    boost_detail_sp_counted_base_ENM_NIGH() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
-struct boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateFindMoveLinear : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateFindMoveLinear : boost_detail_sp_counted_base_ENM_NIGH {
     EnmDarkFloatNormal_CStateFindMoveLinear* px_;
     boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateFindMoveLinear(EnmDarkFloatNormal_CStateFindMoveLinear* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateFindMoveLinear();
 };
-struct C_00866500 {
-    virtual ~C_00866500() {}
+struct std_exception_ENM_NIGH {
+    virtual ~std_exception_ENM_NIGH() {}
 };
-struct C_008664F0 : C_00866500 {
+struct std_bad_alloc_ENM_NIGH : std_exception_ENM_NIGH {
 };
 extern "C" {
-void func_000D15C0(const C_00866500& e);
+void func_000D15C0(const std_exception_ENM_NIGH& e);
 void func_008D0210(void* pn, EnmDarkFloatNormal_CStateFindMoveLinear* p, EnmDarkFloatNormal_CStateFindMoveLinear* q);
 }
 struct UnkSharedCount {
-    C_00866530* pi_;
+    boost_detail_sp_counted_base_ENM_NIGH* pi_;
     UnkSharedCount(EnmDarkFloatNormal_CStateFindMoveLinear* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateFindMoveLinear(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_008664F0());
+            func_000D15C0(std_bad_alloc_ENM_NIGH());
         }
     }
 };
@@ -751,33 +751,33 @@ struct EnmTitan_CStateWalk : CStateMachine_EnmTitan_CState {
     EnmTitan_CStateWalk() {}
     virtual ~EnmTitan_CStateWalk();
 };
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     long use_count_;
     long weak_count_;
-    C_00866530() : use_count_(1), weak_count_(1) {}
-    virtual ~C_00866530() {}
+    boost_detail_sp_counted_base_ENM_NIGH() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
-struct boost_detail_sp_counted_impl_p_EnmTitan_CStateWalk : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmTitan_CStateWalk : boost_detail_sp_counted_base_ENM_NIGH {
     EnmTitan_CStateWalk* px_;
     boost_detail_sp_counted_impl_p_EnmTitan_CStateWalk(EnmTitan_CStateWalk* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_EnmTitan_CStateWalk();
 };
-struct C_00866500 {
-    virtual ~C_00866500() {}
+struct std_exception_ENM_NIGH {
+    virtual ~std_exception_ENM_NIGH() {}
 };
-struct C_008664F0 : C_00866500 {
+struct std_bad_alloc_ENM_NIGH : std_exception_ENM_NIGH {
 };
 extern "C" {
-void func_000D15C0(const C_00866500& e);
+void func_000D15C0(const std_exception_ENM_NIGH& e);
 void func_008D0210(void* pn, EnmTitan_CStateWalk* p, EnmTitan_CStateWalk* q);
 }
 struct UnkSharedCount {
-    C_00866530* pi_;
+    boost_detail_sp_counted_base_ENM_NIGH* pi_;
     UnkSharedCount(EnmTitan_CStateWalk* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_EnmTitan_CStateWalk(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_008664F0());
+            func_000D15C0(std_bad_alloc_ENM_NIGH());
         }
     }
 };
@@ -830,33 +830,33 @@ struct EnmCureMaster_CStateFindMoveLinear : CStateMachine_EnmCureMaster_CState {
     EnmCureMaster_CStateFindMoveLinear() {}
     virtual ~EnmCureMaster_CStateFindMoveLinear();
 };
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     long use_count_;
     long weak_count_;
-    C_00866530() : use_count_(1), weak_count_(1) {}
-    virtual ~C_00866530() {}
+    boost_detail_sp_counted_base_ENM_NIGH() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
-struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStateFindMoveLinear : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStateFindMoveLinear : boost_detail_sp_counted_base_ENM_NIGH {
     EnmCureMaster_CStateFindMoveLinear* px_;
     boost_detail_sp_counted_impl_p_EnmCureMaster_CStateFindMoveLinear(EnmCureMaster_CStateFindMoveLinear* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_EnmCureMaster_CStateFindMoveLinear();
 };
-struct C_00866500 {
-    virtual ~C_00866500() {}
+struct std_exception_ENM_NIGH {
+    virtual ~std_exception_ENM_NIGH() {}
 };
-struct C_008664F0 : C_00866500 {
+struct std_bad_alloc_ENM_NIGH : std_exception_ENM_NIGH {
 };
 extern "C" {
-void func_000D15C0(const C_00866500& e);
+void func_000D15C0(const std_exception_ENM_NIGH& e);
 void func_008D0210(void* pn, EnmCureMaster_CStateFindMoveLinear* p, EnmCureMaster_CStateFindMoveLinear* q);
 }
 struct UnkSharedCount {
-    C_00866530* pi_;
+    boost_detail_sp_counted_base_ENM_NIGH* pi_;
     UnkSharedCount(EnmCureMaster_CStateFindMoveLinear* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_EnmCureMaster_CStateFindMoveLinear(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_008664F0());
+            func_000D15C0(std_bad_alloc_ENM_NIGH());
         }
     }
 };
@@ -909,33 +909,33 @@ struct EnmSpookyMaster_CStateFindMoveLinear : CStateMachine_EnmSpookyMaster_CSta
     EnmSpookyMaster_CStateFindMoveLinear() {}
     virtual ~EnmSpookyMaster_CStateFindMoveLinear();
 };
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     long use_count_;
     long weak_count_;
-    C_00866530() : use_count_(1), weak_count_(1) {}
-    virtual ~C_00866530() {}
+    boost_detail_sp_counted_base_ENM_NIGH() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
-struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateFindMoveLinear : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateFindMoveLinear : boost_detail_sp_counted_base_ENM_NIGH {
     EnmSpookyMaster_CStateFindMoveLinear* px_;
     boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateFindMoveLinear(EnmSpookyMaster_CStateFindMoveLinear* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateFindMoveLinear();
 };
-struct C_00866500 {
-    virtual ~C_00866500() {}
+struct std_exception_ENM_NIGH {
+    virtual ~std_exception_ENM_NIGH() {}
 };
-struct C_008664F0 : C_00866500 {
+struct std_bad_alloc_ENM_NIGH : std_exception_ENM_NIGH {
 };
 extern "C" {
-void func_000D15C0(const C_00866500& e);
+void func_000D15C0(const std_exception_ENM_NIGH& e);
 void func_008D0210(void* pn, EnmSpookyMaster_CStateFindMoveLinear* p, EnmSpookyMaster_CStateFindMoveLinear* q);
 }
 struct UnkSharedCount {
-    C_00866530* pi_;
+    boost_detail_sp_counted_base_ENM_NIGH* pi_;
     UnkSharedCount(EnmSpookyMaster_CStateFindMoveLinear* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateFindMoveLinear(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_008664F0());
+            func_000D15C0(std_bad_alloc_ENM_NIGH());
         }
     }
 };
@@ -988,33 +988,33 @@ struct EnmFireMaster_CStateFindMoveLinear : CStateMachine_EnmFireMaster_CState {
     EnmFireMaster_CStateFindMoveLinear() {}
     virtual ~EnmFireMaster_CStateFindMoveLinear();
 };
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     long use_count_;
     long weak_count_;
-    C_00866530() : use_count_(1), weak_count_(1) {}
-    virtual ~C_00866530() {}
+    boost_detail_sp_counted_base_ENM_NIGH() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
-struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateFindMoveLinear : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateFindMoveLinear : boost_detail_sp_counted_base_ENM_NIGH {
     EnmFireMaster_CStateFindMoveLinear* px_;
     boost_detail_sp_counted_impl_p_EnmFireMaster_CStateFindMoveLinear(EnmFireMaster_CStateFindMoveLinear* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateFindMoveLinear();
 };
-struct C_00866500 {
-    virtual ~C_00866500() {}
+struct std_exception_ENM_NIGH {
+    virtual ~std_exception_ENM_NIGH() {}
 };
-struct C_008664F0 : C_00866500 {
+struct std_bad_alloc_ENM_NIGH : std_exception_ENM_NIGH {
 };
 extern "C" {
-void func_000D15C0(const C_00866500& e);
+void func_000D15C0(const std_exception_ENM_NIGH& e);
 void func_008D0210(void* pn, EnmFireMaster_CStateFindMoveLinear* p, EnmFireMaster_CStateFindMoveLinear* q);
 }
 struct UnkSharedCount {
-    C_00866530* pi_;
+    boost_detail_sp_counted_base_ENM_NIGH* pi_;
     UnkSharedCount(EnmFireMaster_CStateFindMoveLinear* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_EnmFireMaster_CStateFindMoveLinear(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_008664F0());
+            func_000D15C0(std_bad_alloc_ENM_NIGH());
         }
     }
 };
@@ -1067,33 +1067,33 @@ struct EnmThunderMaster_CStateFindMoveLinear : CStateMachine_EnmThunderMaster_CS
     EnmThunderMaster_CStateFindMoveLinear() {}
     virtual ~EnmThunderMaster_CStateFindMoveLinear();
 };
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     long use_count_;
     long weak_count_;
-    C_00866530() : use_count_(1), weak_count_(1) {}
-    virtual ~C_00866530() {}
+    boost_detail_sp_counted_base_ENM_NIGH() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
-struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateFindMoveLinear : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateFindMoveLinear : boost_detail_sp_counted_base_ENM_NIGH {
     EnmThunderMaster_CStateFindMoveLinear* px_;
     boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateFindMoveLinear(EnmThunderMaster_CStateFindMoveLinear* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateFindMoveLinear();
 };
-struct C_00866500 {
-    virtual ~C_00866500() {}
+struct std_exception_ENM_NIGH {
+    virtual ~std_exception_ENM_NIGH() {}
 };
-struct C_008664F0 : C_00866500 {
+struct std_bad_alloc_ENM_NIGH : std_exception_ENM_NIGH {
 };
 extern "C" {
-void func_000D15C0(const C_00866500& e);
+void func_000D15C0(const std_exception_ENM_NIGH& e);
 void func_008D0210(void* pn, EnmThunderMaster_CStateFindMoveLinear* p, EnmThunderMaster_CStateFindMoveLinear* q);
 }
 struct UnkSharedCount {
-    C_00866530* pi_;
+    boost_detail_sp_counted_base_ENM_NIGH* pi_;
     UnkSharedCount(EnmThunderMaster_CStateFindMoveLinear* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateFindMoveLinear(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_008664F0());
+            func_000D15C0(std_bad_alloc_ENM_NIGH());
         }
     }
 };

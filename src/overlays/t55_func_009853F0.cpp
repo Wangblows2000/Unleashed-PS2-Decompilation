@@ -1,13 +1,13 @@
 #include "common.h"
 extern "C" void func_001F94C0(void*);
 extern "C" void func_001FA490(void*, const void*);
-struct C_0086FC70 {
+struct CVector_KEEPER {
     f32 x; f32 y; f32 z;
-    C_0086FC70() { func_001F94C0(this); }
-    C_0086FC70(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
-    virtual ~C_0086FC70() {}
+    CVector_KEEPER() { func_001F94C0(this); }
+    CVector_KEEPER(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
+    virtual ~CVector_KEEPER() {}
 };
-typedef C_0086FC70 V;
+typedef CVector_KEEPER V;
 struct M40 {
     u8 b[0x40];
     M40() {}
@@ -25,7 +25,7 @@ struct O {
     V u1250; V u1260;
     char p6[0x1280 - 0x1270]; f32 f1280; s32 u1284; s32 u1288;
 };
-extern "C" C_0086FC70 func_00984890(void*, const V&);
+extern "C" CVector_KEEPER func_00984890(void*, const V&);
 extern "C" s32 func_0039CCB0(void*, s32, void*, void*);
 extern "C" V func_001F9D00(const M40&);
 extern "C" f32 func_001F94F0(const V*, const V*);

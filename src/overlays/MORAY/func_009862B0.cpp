@@ -153,22 +153,22 @@ struct R {
     virtual void v149();
     virtual void v150(void* p);
 };
-struct C_0086CA98 {
+struct CMessage_MORAY {
     s32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0086CA98() : unk0(0) {}
+    CMessage_MORAY() : unk0(0) {}
     virtual void v0();
-    ~C_0086CA98() {}
+    ~CMessage_MORAY() {}
 };
-struct C_0086CA78 : C_0086CA98 {
+struct Message_MsgSetOutOfControl_MORAY : CMessage_MORAY {
     s32 unk10;
-    C_0086CA78(s32 v) : unk10(v) {}
+    Message_MsgSetOutOfControl_MORAY(s32 v) : unk10(v) {}
     virtual void v0();
 };
 extern "C" void* D_00872F48;
 extern "C" R* func_001ED790(void* g, s32 a, s32 b);
 extern "C" void func_009862B0(void* s, s32 v) {
-    C_0086CA78 t(v);
+    Message_MsgSetOutOfControl_MORAY t(v);
     func_001ED790(D_00872F48, 0, 0)->v150(&t);
 }

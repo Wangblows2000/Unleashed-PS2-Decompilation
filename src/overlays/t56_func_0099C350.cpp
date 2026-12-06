@@ -1,10 +1,10 @@
 #include "common.h"
-struct C_0086F090;
-extern "C" void func_001F94C0(C_0086F090*);
-struct C_0086F090 {
+struct CVector_GAIA_2ND;
+extern "C" void func_001F94C0(CVector_GAIA_2ND*);
+struct CVector_GAIA_2ND {
     f32 x, y, z;
-    C_0086F090() { func_001F94C0(this); }
-    virtual ~C_0086F090() {}
+    CVector_GAIA_2ND() { func_001F94C0(this); }
+    virtual ~CVector_GAIA_2ND() {}
 };
 struct UnkA_0099C350 {
     char pad[0x1C];
@@ -44,13 +44,13 @@ static inline void* Mgr2() {
 }
 struct M_0099C350 { u8 b[0x40]; };
 struct V4_0099C350 { f32 x, y, z, w; V4_0099C350(const V4_0099C350& o) : x(o.x), y(o.y), z(o.z), w(o.w) {} };
-struct C_0086EFB8 {
+struct CMessage_GAIA_2ND {
     u32 unk0; u32 unk4; u32 unk8;
-    C_0086EFB8() { unk0 = 0; }
-    virtual ~C_0086EFB8() {}
+    CMessage_GAIA_2ND() { unk0 = 0; }
+    virtual ~CMessage_GAIA_2ND() {}
 };
-struct Message_MsgSSoGetAtkMoveMtx : C_0086EFB8 { M_0099C350 m; Message_MsgSSoGetAtkMoveMtx() {} virtual ~Message_MsgSSoGetAtkMoveMtx() {} };
-struct Message_MsgSSoGetAtkTgtStartPos : C_0086EFB8 { C_0086F090 v; Message_MsgSSoGetAtkTgtStartPos() {} virtual ~Message_MsgSSoGetAtkTgtStartPos() {} };
+struct Message_MsgSSoGetAtkMoveMtx : CMessage_GAIA_2ND { M_0099C350 m; Message_MsgSSoGetAtkMoveMtx() {} virtual ~Message_MsgSSoGetAtkMoveMtx() {} };
+struct Message_MsgSSoGetAtkTgtStartPos : CMessage_GAIA_2ND { CVector_GAIA_2ND v; Message_MsgSSoGetAtkTgtStartPos() {} virtual ~Message_MsgSSoGetAtkTgtStartPos() {} };
 #define V8(n) virtual void v##n##a(); virtual void v##n##b(); virtual void v##n##c(); virtual void v##n##d(); \
     virtual void v##n##e(); virtual void v##n##f(); virtual void v##n##g(); virtual void v##n##h();
 class UnkVirt_0099C350 {
@@ -58,13 +58,13 @@ public:
     char pad[0x1C];
     V8(0) V8(1) V8(2) V8(3) V8(4) V8(5) V8(6) V8(7) V8(8) V8(9) V8(10) V8(11) V8(12) V8(13) V8(14) V8(15) V8(16) V8(17) V8(18)
     virtual void v152(); virtual void v153(); virtual void v154(); virtual void v155(); virtual void v156();
-    virtual void v157(C_0086EFB8*); virtual void v158(); virtual void v159(C_0086EFB8*);
+    virtual void v157(CMessage_GAIA_2ND*); virtual void v158(); virtual void v159(CMessage_GAIA_2ND*);
 };
 struct N_0099C350 { char p[0x14]; s32 u14; };
-extern "C" C_0086F090 func_009853F0(const C_0086F090&, const C_0086F090&);
+extern "C" CVector_GAIA_2ND func_009853F0(const CVector_GAIA_2ND&, const CVector_GAIA_2ND&);
 struct P_0099C350 {
     s32 u0; f32 f4; char p8[8];
-    C_0086F090 v10, v20, v30;
+    CVector_GAIA_2ND v10, v20, v30;
     f32 f40;
     P_0099C350& operator=(const P_0099C350& o) {
         u0 = o.u0; f4 = o.f4;
@@ -80,10 +80,10 @@ extern "C" char D_007C2DD0[];
 extern "C" void* func_001F7C90(s32, s32);
 extern "C" N_0099C350* func_000FDA10(void*, s32);
 extern "C" void func_000DA520(void*, void*, void*);
-extern "C" C_0086F090 func_009853F0(const C_0086F090&, const C_0086F090&);
+extern "C" CVector_GAIA_2ND func_009853F0(const CVector_GAIA_2ND&, const CVector_GAIA_2ND&);
 extern "C" UnkVirt_0099C350* func_001ED790(void*, s32, s32);
-extern "C" void func_001F94E0(C_0086F090*, const M_0099C350*);
-extern "C" void func_001F92E0(C_0086F090*, const C_0086F090*);
+extern "C" void func_001F94E0(CVector_GAIA_2ND*, const M_0099C350*);
+extern "C" void func_001F92E0(CVector_GAIA_2ND*, const CVector_GAIA_2ND*);
 extern "C" void func_001FA490(M_0099C350*, const M_0099C350*);
 extern "C" void func_001F9D70(M_0099C350*, const void*);
 extern "C" V4_0099C350 func_001F8B90(const M_0099C350&);
@@ -120,7 +120,7 @@ CDarkGaiaSecondRock::CDarkGaiaSecondRock(s32 a, const P_0099C350& p) : CC_Enemy_
     func_001F9D70(&q, D_007C2DD0);
     V4_0099C350 r = func_001F8B90(q);
     func_00278BB0(this, &r);
-    func_009853F0(*(C_0086F090*)v520, s.v10);
+    func_009853F0(*(CVector_GAIA_2ND*)v520, s.v10);
     f32 sc = s.f4;
     f510 = sc; f514 = sc; f518 = sc;
     func_00279180(this);

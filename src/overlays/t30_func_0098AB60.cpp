@@ -1,10 +1,10 @@
 #include "common.h"
-struct C_0086FC70 {
+struct CVector_KEEPER {
     f32 x; f32 y; f32 z;
-    virtual ~C_0086FC70() {}
+    virtual ~CVector_KEEPER() {}
 };
 struct CC_0099C400 {
-    C_0086FC70 a; C_0086FC70 b;
+    CVector_KEEPER a; CVector_KEEPER b;
     s32 u20; s32 u24; s32 u28; s32 u2C; s32 u30; f32 f34; f32 f38; f32 f3C; f32 f40; f32 f44; s32 u48; f32 f4C; s32 u50;
     CC_0099C400();
 };
@@ -31,10 +31,10 @@ public:
 };
 class O : public B {
 public:
-    char p0[0x520 - 0x20]; C_0086FC70 u520;
+    char p0[0x520 - 0x20]; CVector_KEEPER u520;
     char p0b[0x594 - 0x530]; void* u594;
     char p1[0x110C - 0x598]; s32 u110C;
-    char p1c[0x1190 - 0x1110]; C_0086FC70 u1190;
+    char p1c[0x1190 - 0x1110]; CVector_KEEPER u1190;
     u32 u11A0; s32 p11A4; s32 u11A8; s32 u11AC;
     char p2[0x1248 - 0x11B0]; s32 u1248;
 };
@@ -48,12 +48,12 @@ static inline void setanim(O* s, u32 a, s32 b, s32 c, f32 f) {
         s->v26(a, b, 0, f);
     }
 }
-extern "C" C_0086FC70 func_00984890(void*, const C_0086FC70&);
-extern "C" C_0086FC70 func_00984C20(const C_0086FC70&, const C_0086FC70&);
-extern "C" C_0086FC70 func_001F93C0(const C_0086FC70&);
-extern "C" C_0086FC70 func_009848E0(O*);
-extern "C" C_0086FC70 func_009849B0(O*);
-extern "C" void func_001F94D0(C_0086FC70*, f32);
+extern "C" CVector_KEEPER func_00984890(void*, const CVector_KEEPER&);
+extern "C" CVector_KEEPER func_00984C20(const CVector_KEEPER&, const CVector_KEEPER&);
+extern "C" CVector_KEEPER func_001F93C0(const CVector_KEEPER&);
+extern "C" CVector_KEEPER func_009848E0(O*);
+extern "C" CVector_KEEPER func_009849B0(O*);
+extern "C" void func_001F94D0(CVector_KEEPER*, f32);
 extern "C" s32 func_002C5D30(s32, const void*, f32, s32, s32);
 extern "C" s32 func_002C5C30(s32, s32, s32, s32);
 extern W* D_008730C4;

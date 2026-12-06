@@ -185,21 +185,21 @@ Message_MsgSetEvilCrankAction::~Message_MsgSetEvilCrankAction() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00865778Fv
+// SYMBOL: __dt__32Message_MsgSpringImpulse_ENM_DAYFv
 #include "common.h"
 #ifndef DEF_C_00862350
 #define DEF_C_00862350
-struct C_00862350 {
+struct CMessage_ENM_DAY {
 #if (12) - (0) > 0
     u8 pad1[(12) - (0)];
 #endif
-    virtual ~C_00862350() {}
+    virtual ~CMessage_ENM_DAY() {}
 };
 #endif
 #ifndef DEF_C_00862308
 #define DEF_C_00862308
-struct C_00862308 : C_00862350 {
-    virtual ~C_00862308() {}
+struct CMessageTypeSet_ENM_DAY : CMessage_ENM_DAY {
+    virtual ~CMessageTypeSet_ENM_DAY() {}
 };
 #endif
 #ifndef DEF_C_008621F8
@@ -222,8 +222,8 @@ struct C_008621F8 {
 #endif
 #ifndef DEF_C_00865778
 #define DEF_C_00865778
-struct C_00865778 : C_00862308 {
-    virtual ~C_00865778();
+struct Message_MsgSpringImpulse_ENM_DAY : CMessageTypeSet_ENM_DAY {
+    virtual ~Message_MsgSpringImpulse_ENM_DAY();
 #if (16) - (12 + 4) > 0
     u8 pad2[(16) - (12 + 4)];
 #endif
@@ -234,5 +234,5 @@ struct C_00865778 : C_00862308 {
     C_008621F8 m1;
 };
 #endif
-C_00865778::~C_00865778() {}
+Message_MsgSpringImpulse_ENM_DAY::~Message_MsgSpringImpulse_ENM_DAY() {}
 #endif

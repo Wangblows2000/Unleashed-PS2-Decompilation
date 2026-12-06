@@ -1,7 +1,7 @@
 /*
  * func_00983D00 -- PS2ROOT/BIN/KEEPER.BIN, 0x00983D00, 1000 bytes. Generated from the w3_register_new_vec3_obj pattern (8 items):
  * per item, func_0010C250(list, key, new C_<vt>(D_<vec>)); key built from an address through a one-word key object
- * (sign-extended to long); C_<vt> derives from C_0086FC60 (inline empty constructor), takes a 3-float vector by
+ * (sign-extended to long); C_<vt> derives from CMessageProcess_MessageCallBase_KEEPER (inline empty constructor), takes a 3-float vector by
  * value into x/y/z and clears the byte at +0x10. First argument unused. Names unknown (address-based).
  */
 #include "common.h"
@@ -10,61 +10,61 @@ struct UnkKeyFromAddr {
     s32 v;
     UnkKeyFromAddr(const void* p) : v((s32)p) {}
 };
-struct C_0086FC60 {
-    C_0086FC60() {}
-    virtual ~C_0086FC60();
+struct CMessageProcess_MessageCallBase_KEEPER {
+    CMessageProcess_MessageCallBase_KEEPER() {}
+    virtual ~CMessageProcess_MessageCallBase_KEEPER();
 };
-extern "C" void func_0010C250(void* list, long key, C_0086FC60* obj);
-struct CMessageProcess_CMessageCallImp_BossDarkGaiaThonic_Message_MsgDamage : C_0086FC60 {
+extern "C" void func_0010C250(void* list, long key, CMessageProcess_MessageCallBase_KEEPER* obj);
+struct CMessageProcess_CMessageCallImp_BossDarkGaiaThonic_Message_MsgDamage : CMessageProcess_MessageCallBase_KEEPER {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
     CMessageProcess_CMessageCallImp_BossDarkGaiaThonic_Message_MsgDamage(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~CMessageProcess_CMessageCallImp_BossDarkGaiaThonic_Message_MsgDamage();
 };
-struct CMessageProcess_CMessageCallImp_BossDarkGaiaThonic_Message_MsgHitEventCollision : C_0086FC60 {
+struct CMessageProcess_CMessageCallImp_BossDarkGaiaThonic_Message_MsgHitEventCollision : CMessageProcess_MessageCallBase_KEEPER {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
     CMessageProcess_CMessageCallImp_BossDarkGaiaThonic_Message_MsgHitEventCollision(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~CMessageProcess_CMessageCallImp_BossDarkGaiaThonic_Message_MsgHitEventCollision();
 };
-struct CMessageProcess_CMessageCallImp_BossDarkGaiaThonic_Message_MsgPlayActorMotion : C_0086FC60 {
+struct CMessageProcess_CMessageCallImp_BossDarkGaiaThonic_Message_MsgPlayActorMotion : CMessageProcess_MessageCallBase_KEEPER {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
     CMessageProcess_CMessageCallImp_BossDarkGaiaThonic_Message_MsgPlayActorMotion(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~CMessageProcess_CMessageCallImp_BossDarkGaiaThonic_Message_MsgPlayActorMotion();
 };
-struct C_0086FC20 : C_0086FC60 {
+struct C_0086FC20 : CMessageProcess_MessageCallBase_KEEPER {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
     C_0086FC20(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~C_0086FC20();
 };
-struct C_0086FC10 : C_0086FC60 {
+struct C_0086FC10 : CMessageProcess_MessageCallBase_KEEPER {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
     C_0086FC10(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~C_0086FC10();
 };
-struct CMessageProcess_CMessageCallImp_BossDarkGaiaThonic_Message_MsgGetPosition : C_0086FC60 {
+struct CMessageProcess_CMessageCallImp_BossDarkGaiaThonic_Message_MsgGetPosition : CMessageProcess_MessageCallBase_KEEPER {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
     CMessageProcess_CMessageCallImp_BossDarkGaiaThonic_Message_MsgGetPosition(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~CMessageProcess_CMessageCallImp_BossDarkGaiaThonic_Message_MsgGetPosition();
 };
-struct CMessageProcess_CMessageCallImp_BossDarkGaiaThonic_Message_MsgGetVariable : C_0086FC60 {
+struct CMessageProcess_CMessageCallImp_BossDarkGaiaThonic_Message_MsgGetVariable : CMessageProcess_MessageCallBase_KEEPER {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
     CMessageProcess_CMessageCallImp_BossDarkGaiaThonic_Message_MsgGetVariable(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~CMessageProcess_CMessageCallImp_BossDarkGaiaThonic_Message_MsgGetVariable();
 };
-struct CMessageProcess_CMessageCallImp_BossDarkGaiaThonic_Message_MsgPlayActorMotionCheck : C_0086FC60 {
+struct CMessageProcess_CMessageCallImp_BossDarkGaiaThonic_Message_MsgPlayActorMotionCheck : CMessageProcess_MessageCallBase_KEEPER {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];

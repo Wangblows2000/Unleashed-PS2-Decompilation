@@ -27,7 +27,7 @@ static inline M2* Mgr2() {
     }
     return D_00873264;
 }
-struct C_0086DC28 { f32 x, y, z; virtual ~C_0086DC28() {} };
+struct CVector_LANCER { f32 x, y, z; virtual ~CVector_LANCER() {} };
 struct CD_NNTexList { char pad[0x20]; ~CD_NNTexList(); };
 struct CD_NNMotionObject { char pad[0x10]; ~CD_NNMotionObject(); };
 struct CD_DisplayerBase { char pad[0x10]; ~CD_DisplayerBase(); };
@@ -51,8 +51,8 @@ public:
     CD_DisplayerBase mA4; char pB4[0xD0 - 0xB4];
     CD_NNMotionObject mD0; char pE0[0x210 - 0xE0];
     CD_NNTexList m210;
-    C_0086DC28 v230; char p240[0x250 - 0x240];
-    C_0086DC28 v250; C_0086DC28 v260; C_0086DC28 v270; C_0086DC28 v280;
+    CVector_LANCER v230; char p240[0x250 - 0x240];
+    CVector_LANCER v250; CVector_LANCER v260; CVector_LANCER v270; CVector_LANCER v280;
     char p290[4]; s32 w294;
     ~BossEggLancerRock();
     void operator delete(void* p) { func_000D6BF0(p); }

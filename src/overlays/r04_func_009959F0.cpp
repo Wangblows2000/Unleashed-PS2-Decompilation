@@ -39,15 +39,15 @@ static inline void* GetMgr() {
     return D_00873234;
 }
 struct M { u8 b[0x40]; };
-class C_0086E170 {
+class CVector_DRAGOON {
 public:
     f32 x, y, z;
-    virtual ~C_0086E170() {}
+    virtual ~CVector_DRAGOON() {}
 };
 struct PE74 { u8 p0[0xC84]; f32 fC84; u8 pC88[0xC90 - 0xC88]; f32 fC90; };
 struct S {
-    u8 p0[0x4D0]; M m4D0; u8 p510[0x520 - 0x510]; C_0086E170 v520; u8 p530[0x5A0 - 0x530];
-    C_0086E170 v5A0; u8 p5B0[0x5C0 - 0x5B0]; C_0086E170 v5C0;
+    u8 p0[0x4D0]; M m4D0; u8 p510[0x520 - 0x510]; CVector_DRAGOON v520; u8 p530[0x5A0 - 0x530];
+    CVector_DRAGOON v5A0; u8 p5B0[0x5C0 - 0x5B0]; CVector_DRAGOON v5C0;
     u8 p5D0[0xE74 - 0x5D0]; PE74* pE74; CC_hkpCapsuleShape* pE78; s32 wE7C; s32 wE80; u8 pE84[4]; f32 fE88;
 };
 extern "C" char D_0099B8C0[];
@@ -55,16 +55,16 @@ extern "C" void func_00378650(f32);
 extern "C" void func_009859D0(PE74*, const char*, M*);
 extern "C" s32 func_00680488();
 extern "C" void func_001FA0D0(M*, f32, f32, f32);
-extern "C" C_0086E170 func_001F9D00(const M&);
-extern "C" C_0086E170 func_00985890(C_0086E170*, const C_0086E170&);
-extern "C" C_0086E170 func_00995DC0(PE74*);
-extern "C" C_0086E170 func_009858E0(const C_0086E170&, const C_0086E170&);
-extern "C" void Vec3_Normalize(C_0086E170*);
-extern "C" C_0086E170 func_00986D20(const C_0086E170&, f32);
+extern "C" CVector_DRAGOON func_001F9D00(const M&);
+extern "C" CVector_DRAGOON func_00985890(CVector_DRAGOON*, const CVector_DRAGOON&);
+extern "C" CVector_DRAGOON func_00995DC0(PE74*);
+extern "C" CVector_DRAGOON func_009858E0(const CVector_DRAGOON&, const CVector_DRAGOON&);
+extern "C" void Vec3_Normalize(CVector_DRAGOON*);
+extern "C" CVector_DRAGOON func_00986D20(const CVector_DRAGOON&, f32);
 extern "C" void func_0023AD20(S*);
 extern "C" s32 func_0023AD70(S*, const CO_0098B680_0098C4C0&, CC_hkpCapsuleShape*, s32, M*);
 extern "C" void func_0023B0A0(S*, s32);
-extern "C" void func_00989590(PE74* s, s32 id, s32 a, s32 b, C_0086E170* c);
+extern "C" void func_00989590(PE74* s, s32 id, s32 a, s32 b, CVector_DRAGOON* c);
 static inline f32 rnd(f32 w) {
     s32 r = func_00680488() % 100;
     return 2.0f * w * (0.01f * (f32)r) - w;
@@ -74,7 +74,7 @@ extern "C" void func_009959F0(S* s) {
     func_009859D0(s->pE74, D_0099B8C0, &s->m4D0);
     func_001FA0D0(&s->m4D0, (func_00680488() & 1) ? 1.0f : -1.0f, 0.0f, (func_00680488() & 1) ? 1.0f : -1.0f);
     func_00985890(&s->v520, func_001F9D00(s->m4D0));
-    C_0086E170 v = func_00995DC0(s->pE74);
+    CVector_DRAGOON v = func_00995DC0(s->pE74);
     f32 w = s->pE74->fC90;
     v.x += rnd(w);
     v.z += rnd(w);

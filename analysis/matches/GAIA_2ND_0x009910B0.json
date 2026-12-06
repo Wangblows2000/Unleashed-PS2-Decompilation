@@ -22,7 +22,7 @@
     "Vec3_Normalize": "0x001F9440",
     "__ct__11CC_009997C0FP10O_009910B0P10P_009910B0": "0x009997C0",
     "__register_global_object": "0x00539F80",
-    "__vt__10C_0086F090": "0x0086F090",
+    "__vt__16CVector_GAIA_2ND": "0x0086F090",
     "func_000D6BD0": "0x000D6BD0",
     "func_001F92E0": "0x001F92E0",
     "func_001F92F0": "0x001F92F0",
@@ -56,12 +56,12 @@
     {
       "offset": "0x2c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F090"
+      "symbol": "__vt__16CVector_GAIA_2ND"
     },
     {
       "offset": "0x34",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F090"
+      "symbol": "__vt__16CVector_GAIA_2ND"
     },
     {
       "offset": "0x38",
@@ -106,12 +106,12 @@
     {
       "offset": "0x9c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F090"
+      "symbol": "__vt__16CVector_GAIA_2ND"
     },
     {
       "offset": "0xa0",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F090"
+      "symbol": "__vt__16CVector_GAIA_2ND"
     },
     {
       "offset": "0xac",
@@ -241,12 +241,12 @@
     {
       "offset": "0x164",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F090"
+      "symbol": "__vt__16CVector_GAIA_2ND"
     },
     {
       "offset": "0x16c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F090"
+      "symbol": "__vt__16CVector_GAIA_2ND"
     },
     {
       "offset": "0x188",
@@ -256,12 +256,12 @@
     {
       "offset": "0x1a8",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F090"
+      "symbol": "__vt__16CVector_GAIA_2ND"
     },
     {
       "offset": "0x1ac",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F090"
+      "symbol": "__vt__16CVector_GAIA_2ND"
     },
     {
       "offset": "0x1b8",
@@ -271,12 +271,12 @@
     {
       "offset": "0x1c4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F090"
+      "symbol": "__vt__16CVector_GAIA_2ND"
     },
     {
       "offset": "0x1cc",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F090"
+      "symbol": "__vt__16CVector_GAIA_2ND"
     },
     {
       "offset": "0x1ec",
@@ -311,12 +311,12 @@
     {
       "offset": "0x26c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F090"
+      "symbol": "__vt__16CVector_GAIA_2ND"
     },
     {
       "offset": "0x274",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F090"
+      "symbol": "__vt__16CVector_GAIA_2ND"
     },
     {
       "offset": "0x288",
@@ -326,12 +326,12 @@
     {
       "offset": "0x290",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F090"
+      "symbol": "__vt__16CVector_GAIA_2ND"
     },
     {
       "offset": "0x298",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F090"
+      "symbol": "__vt__16CVector_GAIA_2ND"
     },
     {
       "offset": "0x29c",
@@ -341,12 +341,12 @@
     {
       "offset": "0x2a4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F090"
+      "symbol": "__vt__16CVector_GAIA_2ND"
     },
     {
       "offset": "0x2ac",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F090"
+      "symbol": "__vt__16CVector_GAIA_2ND"
     },
     {
       "offset": "0x2b0",
@@ -376,12 +376,12 @@
     {
       "offset": "0x308",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F090"
+      "symbol": "__vt__16CVector_GAIA_2ND"
     },
     {
       "offset": "0x310",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F090"
+      "symbol": "__vt__16CVector_GAIA_2ND"
     },
     {
       "offset": "0x320",
@@ -391,12 +391,12 @@
     {
       "offset": "0x328",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F090"
+      "symbol": "__vt__16CVector_GAIA_2ND"
     },
     {
       "offset": "0x330",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F090"
+      "symbol": "__vt__16CVector_GAIA_2ND"
     },
     {
       "offset": "0x338",
@@ -411,12 +411,12 @@
     {
       "offset": "0x350",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F090"
+      "symbol": "__vt__16CVector_GAIA_2ND"
     },
     {
       "offset": "0x358",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F090"
+      "symbol": "__vt__16CVector_GAIA_2ND"
     },
     {
       "offset": "0x364",
@@ -441,12 +441,12 @@
     {
       "offset": "0x3a8",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F090"
+      "symbol": "__vt__16CVector_GAIA_2ND"
     },
     {
       "offset": "0x3ac",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F090"
+      "symbol": "__vt__16CVector_GAIA_2ND"
     }
   ],
   "word_diffs": [
@@ -861,11 +861,11 @@
     "executable_sha256": "2e7fe453d1e08b219a25aa2966cde5c5d3ef58bce877ebbc82a3f013b6683332",
     "original_bytes_sha256": "84850e6e4de0d9e4bb348e460c7bfcc1d8da29bebb89171e3c538d8e33bd160b",
     "source": "src/overlays/t56_func_009910B0.cpp",
-    "source_sha256": "a07c750f688e3757f987c4ba1786b11f01fdc606f9585adfdc222d69b834cb10",
+    "source_sha256": "3e3475c6af2ce436027a11cad19007a00e9640deebeae13d17be27208175de99",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "1518834f223e03a9cb16e3d3f88b1da2859b374c7cd05f1d47c3af9f9164f756",
+    "object_sha256": "533b7722ecfe620bb5a64cb5b18d6123d8cd2b75017209662d46cae321cd819c",
     "compiled_function_sha256": "6e968c2c6da5352e088c76b9c1f55f6e2dc788289d9fa3235c6df3c43af9abc4"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

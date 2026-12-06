@@ -51,7 +51,7 @@ public:
 };
 struct M { u8 b[0x40]; };
 struct V { f32 x, y, z, w; };
-class C_0086F090 { public: f32 x, y, z; virtual ~C_0086F090() {} };
+class CVector_GAIA_2ND { public: f32 x, y, z; virtual ~CVector_GAIA_2ND() {} };
 extern "C" void* func_001ED790(void*, s32, s32);
 extern "C" void* func_0016B850(void*);
 extern "C" s32 func_009941A0(void*, const char*);
@@ -62,7 +62,7 @@ extern "C" void func_002784C0(void*);
 extern "C" void func_001FA490(void*, const void*);
 extern "C" void func_001FA090(M*, f32, f32, f32);
 extern "C" void func_002AFA30(void*, s32, M*);
-extern "C" C_0086F090 func_001F9D00(const void*);
+extern "C" CVector_GAIA_2ND func_001F9D00(const void*);
 extern "C" void func_001F97A0(V*, const void*);
 extern "C" void func_002C50D0(void*, s32, V*);
 inline void UpdFx(UnkVirt_00999F60* s) {
@@ -95,7 +95,7 @@ extern "C" void func_00999F60(UnkVirt_00999F60* s, f32 dt) {
     if (s->ee8 != -1) func_002AFA30(Mgr2(), s->ee8, &m);
     if (s->eec != -1) func_002AFA30(Mgr2(), s->eec, &m);
     if (s->ef4 != -1) {
-        C_0086F090 p = func_001F9D00(s->mtx);
+        CVector_GAIA_2ND p = func_001F9D00(s->mtx);
         func_001F97A0(&r, &p);
         s32 id = s->ef4;
         Mgr1* g = GetMgr1();

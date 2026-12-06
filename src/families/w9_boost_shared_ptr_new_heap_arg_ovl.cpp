@@ -1941,62 +1941,62 @@ extern "C" UnkSharedPtr Message_MsgSonicReactionAttackPosition_MakeSharedPtr(u32
 // (all placeholders, so main-executable and overlay copies both fit). Argument type UNKNOWN (stored as a word).
 // SYMBOL: func_0098D880
 #include "common.h"
-struct C_0086C1C0 {
+struct boost_detail_sp_counted_base_BEETLE {
     long use_count_;
     long weak_count_;
-    C_0086C1C0() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0086C1C0() {}
+    boost_detail_sp_counted_base_BEETLE() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_BEETLE() {}
 };
-struct C_0086C520 {
-    virtual ~C_0086C520() {}
+struct std_exception_BEETLE {
+    virtual ~std_exception_BEETLE() {}
 };
-struct C_0086C510 : C_0086C520 {
+struct std_bad_alloc_BEETLE : std_exception_BEETLE {
 };
 extern "C" {
-void func_000D15C0(const C_0086C520& e);
+void func_000D15C0(const std_exception_BEETLE& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_0086C190 {
+struct CMessage_BEETLE {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0086C190() { unk0 = 0; }
-    virtual ~C_0086C190();
+    CMessage_BEETLE() { unk0 = 0; }
+    virtual ~CMessage_BEETLE();
 };
-struct C_0086C180 : C_0086C190 {
-    C_0086C180() {}
-    virtual ~C_0086C180();
+struct CMessageTypeGet_BEETLE : CMessage_BEETLE {
+    CMessageTypeGet_BEETLE() {}
+    virtual ~CMessageTypeGet_BEETLE();
 };
-struct C_0086C4C8 : C_0086C180 {
+struct Message_MsgGetPosition_BEETLE : CMessageTypeGet_BEETLE {
     u32 unk10;
-    C_0086C4C8(u32 a) : unk10(a) {}
-    virtual ~C_0086C4C8();
+    Message_MsgGetPosition_BEETLE(u32 a) : unk10(a) {}
+    virtual ~Message_MsgGetPosition_BEETLE();
 };
-struct C_0086C4B0 : C_0086C1C0 {
-    C_0086C4C8* px_;
-    C_0086C4B0(C_0086C4C8* p) : px_(p) {}
-    virtual ~C_0086C4B0();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetPosition_BEETLE : boost_detail_sp_counted_base_BEETLE {
+    Message_MsgGetPosition_BEETLE* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgGetPosition_BEETLE(Message_MsgGetPosition_BEETLE* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetPosition_BEETLE();
 };
-extern "C" void func_0098D640(void* pn, C_0086C4C8* p, C_0086C4C8* q);
+extern "C" void func_0098D640(void* pn, Message_MsgGetPosition_BEETLE* p, Message_MsgGetPosition_BEETLE* q);
 struct UnkSharedCount {
-    C_0086C1C0* pi_;
-    UnkSharedCount(C_0086C4C8* p) : pi_(0) {
-        pi_ = new C_0086C4B0(p);
+    boost_detail_sp_counted_base_BEETLE* pi_;
+    UnkSharedCount(Message_MsgGetPosition_BEETLE* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgGetPosition_BEETLE(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0086C510());
+            func_000D15C0(std_bad_alloc_BEETLE());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0086C4C8* px;
+    Message_MsgGetPosition_BEETLE* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086C4C8* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
+    UnkSharedPtr(Message_MsgGetPosition_BEETLE* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0098D880(u32 a) {
     HeapStack_Push(2);
-    C_0086C4C8* p = new C_0086C4C8(a);
+    Message_MsgGetPosition_BEETLE* p = new Message_MsgGetPosition_BEETLE(a);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }
@@ -2010,62 +2010,62 @@ extern "C" UnkSharedPtr func_0098D880(u32 a) {
 // (all placeholders, so main-executable and overlay copies both fit). Argument type UNKNOWN (stored as a word).
 // SYMBOL: func_0098B710
 #include "common.h"
-struct C_0086E280 {
+struct boost_detail_sp_counted_base_DRAGOON {
     long use_count_;
     long weak_count_;
-    C_0086E280() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0086E280() {}
+    boost_detail_sp_counted_base_DRAGOON() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_DRAGOON() {}
 };
-struct C_0086E380 {
-    virtual ~C_0086E380() {}
+struct std_exception_DRAGOON {
+    virtual ~std_exception_DRAGOON() {}
 };
-struct C_0086E370 : C_0086E380 {
+struct std_bad_alloc_DRAGOON : std_exception_DRAGOON {
 };
 extern "C" {
-void func_000D15C0(const C_0086E380& e);
+void func_000D15C0(const std_exception_DRAGOON& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_0086E1A0 {
+struct CMessage_DRAGOON {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0086E1A0() { unk0 = 0; }
-    virtual ~C_0086E1A0();
+    CMessage_DRAGOON() { unk0 = 0; }
+    virtual ~CMessage_DRAGOON();
 };
-struct C_0086E3B8 : C_0086E1A0 {
-    C_0086E3B8() {}
-    virtual ~C_0086E3B8();
+struct CMessageTypeGet_DRAGOON : CMessage_DRAGOON {
+    CMessageTypeGet_DRAGOON() {}
+    virtual ~CMessageTypeGet_DRAGOON();
 };
-struct C_0086E3A8 : C_0086E3B8 {
+struct Message_MsgGetDamageInfo_DRAGOON : CMessageTypeGet_DRAGOON {
     u32 unk10;
-    C_0086E3A8(u32 a) : unk10(a) {}
-    virtual ~C_0086E3A8();
+    Message_MsgGetDamageInfo_DRAGOON(u32 a) : unk10(a) {}
+    virtual ~Message_MsgGetDamageInfo_DRAGOON();
 };
-struct C_0086E390 : C_0086E280 {
-    C_0086E3A8* px_;
-    C_0086E390(C_0086E3A8* p) : px_(p) {}
-    virtual ~C_0086E390();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_DRAGOON : boost_detail_sp_counted_base_DRAGOON {
+    Message_MsgGetDamageInfo_DRAGOON* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_DRAGOON(Message_MsgGetDamageInfo_DRAGOON* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_DRAGOON();
 };
-extern "C" void func_0098B940(void* pn, C_0086E3A8* p, C_0086E3A8* q);
+extern "C" void func_0098B940(void* pn, Message_MsgGetDamageInfo_DRAGOON* p, Message_MsgGetDamageInfo_DRAGOON* q);
 struct UnkSharedCount {
-    C_0086E280* pi_;
-    UnkSharedCount(C_0086E3A8* p) : pi_(0) {
-        pi_ = new C_0086E390(p);
+    boost_detail_sp_counted_base_DRAGOON* pi_;
+    UnkSharedCount(Message_MsgGetDamageInfo_DRAGOON* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_DRAGOON(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0086E370());
+            func_000D15C0(std_bad_alloc_DRAGOON());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0086E3A8* px;
+    Message_MsgGetDamageInfo_DRAGOON* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086E3A8* p) : px(p), pn(p) { func_0098B940(&pn, p, p); }
+    UnkSharedPtr(Message_MsgGetDamageInfo_DRAGOON* p) : px(p), pn(p) { func_0098B940(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0098B710(u32 a) {
     HeapStack_Push(2);
-    C_0086E3A8* p = new C_0086E3A8(a);
+    Message_MsgGetDamageInfo_DRAGOON* p = new Message_MsgGetDamageInfo_DRAGOON(a);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }
@@ -2079,62 +2079,62 @@ extern "C" UnkSharedPtr func_0098B710(u32 a) {
 // (all placeholders, so main-executable and overlay copies both fit). Argument type UNKNOWN (stored as a word).
 // SYMBOL: func_008D7310
 #include "common.h"
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
     long weak_count_;
-    C_008621C0() : use_count_(1), weak_count_(1) {}
-    virtual ~C_008621C0() {}
+    boost_detail_sp_counted_base_ENM_DAY() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
-struct C_00862330 {
-    virtual ~C_00862330() {}
+struct std_exception_ENM_DAY {
+    virtual ~std_exception_ENM_DAY() {}
 };
-struct C_00862320 : C_00862330 {
+struct std_bad_alloc_ENM_DAY : std_exception_ENM_DAY {
 };
 extern "C" {
-void func_000D15C0(const C_00862330& e);
+void func_000D15C0(const std_exception_ENM_DAY& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_00862350 {
+struct CMessage_ENM_DAY {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_00862350() { unk0 = 0; }
-    virtual ~C_00862350();
+    CMessage_ENM_DAY() { unk0 = 0; }
+    virtual ~CMessage_ENM_DAY();
 };
-struct C_00862340 : C_00862350 {
-    C_00862340() {}
-    virtual ~C_00862340();
+struct CMessageTypeGet_ENM_DAY : CMessage_ENM_DAY {
+    CMessageTypeGet_ENM_DAY() {}
+    virtual ~CMessageTypeGet_ENM_DAY();
 };
-struct C_00862468 : C_00862340 {
+struct Message_MsgGetPosition_ENM_DAY : CMessageTypeGet_ENM_DAY {
     u32 unk10;
-    C_00862468(u32 a) : unk10(a) {}
-    virtual ~C_00862468();
+    Message_MsgGetPosition_ENM_DAY(u32 a) : unk10(a) {}
+    virtual ~Message_MsgGetPosition_ENM_DAY();
 };
-struct C_00862450 : C_008621C0 {
-    C_00862468* px_;
-    C_00862450(C_00862468* p) : px_(p) {}
-    virtual ~C_00862450();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetPosition_ENM_DAY : boost_detail_sp_counted_base_ENM_DAY {
+    Message_MsgGetPosition_ENM_DAY* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgGetPosition_ENM_DAY(Message_MsgGetPosition_ENM_DAY* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetPosition_ENM_DAY();
 };
-extern "C" void func_008D2760(void* pn, C_00862468* p, C_00862468* q);
+extern "C" void func_008D2760(void* pn, Message_MsgGetPosition_ENM_DAY* p, Message_MsgGetPosition_ENM_DAY* q);
 struct UnkSharedCount {
-    C_008621C0* pi_;
-    UnkSharedCount(C_00862468* p) : pi_(0) {
-        pi_ = new C_00862450(p);
+    boost_detail_sp_counted_base_ENM_DAY* pi_;
+    UnkSharedCount(Message_MsgGetPosition_ENM_DAY* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgGetPosition_ENM_DAY(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_00862320());
+            func_000D15C0(std_bad_alloc_ENM_DAY());
         }
     }
 };
 struct UnkSharedPtr {
-    C_00862468* px;
+    Message_MsgGetPosition_ENM_DAY* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00862468* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(Message_MsgGetPosition_ENM_DAY* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008D7310(u32 a) {
     HeapStack_Push(2);
-    C_00862468* p = new C_00862468(a);
+    Message_MsgGetPosition_ENM_DAY* p = new Message_MsgGetPosition_ENM_DAY(a);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }
@@ -2148,62 +2148,62 @@ extern "C" UnkSharedPtr func_008D7310(u32 a) {
 // (all placeholders, so main-executable and overlay copies both fit). Argument type UNKNOWN (stored as a word).
 // SYMBOL: func_008D9E20
 #include "common.h"
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
     long weak_count_;
-    C_008621C0() : use_count_(1), weak_count_(1) {}
-    virtual ~C_008621C0() {}
+    boost_detail_sp_counted_base_ENM_DAY() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
-struct C_00862330 {
-    virtual ~C_00862330() {}
+struct std_exception_ENM_DAY {
+    virtual ~std_exception_ENM_DAY() {}
 };
-struct C_00862320 : C_00862330 {
+struct std_bad_alloc_ENM_DAY : std_exception_ENM_DAY {
 };
 extern "C" {
-void func_000D15C0(const C_00862330& e);
+void func_000D15C0(const std_exception_ENM_DAY& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_00862350 {
+struct CMessage_ENM_DAY {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_00862350() { unk0 = 0; }
-    virtual ~C_00862350();
+    CMessage_ENM_DAY() { unk0 = 0; }
+    virtual ~CMessage_ENM_DAY();
 };
-struct C_00862340 : C_00862350 {
-    C_00862340() {}
-    virtual ~C_00862340();
+struct CMessageTypeGet_ENM_DAY : CMessage_ENM_DAY {
+    CMessageTypeGet_ENM_DAY() {}
+    virtual ~CMessageTypeGet_ENM_DAY();
 };
-struct C_00862498 : C_00862340 {
+struct Message_MsgGetVelocity_ENM_DAY : CMessageTypeGet_ENM_DAY {
     u32 unk10;
-    C_00862498(u32 a) : unk10(a) {}
-    virtual ~C_00862498();
+    Message_MsgGetVelocity_ENM_DAY(u32 a) : unk10(a) {}
+    virtual ~Message_MsgGetVelocity_ENM_DAY();
 };
-struct C_00862480 : C_008621C0 {
-    C_00862498* px_;
-    C_00862480(C_00862498* p) : px_(p) {}
-    virtual ~C_00862480();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetVelocity_ENM_DAY : boost_detail_sp_counted_base_ENM_DAY {
+    Message_MsgGetVelocity_ENM_DAY* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgGetVelocity_ENM_DAY(Message_MsgGetVelocity_ENM_DAY* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetVelocity_ENM_DAY();
 };
-extern "C" void func_008D2760(void* pn, C_00862498* p, C_00862498* q);
+extern "C" void func_008D2760(void* pn, Message_MsgGetVelocity_ENM_DAY* p, Message_MsgGetVelocity_ENM_DAY* q);
 struct UnkSharedCount {
-    C_008621C0* pi_;
-    UnkSharedCount(C_00862498* p) : pi_(0) {
-        pi_ = new C_00862480(p);
+    boost_detail_sp_counted_base_ENM_DAY* pi_;
+    UnkSharedCount(Message_MsgGetVelocity_ENM_DAY* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgGetVelocity_ENM_DAY(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_00862320());
+            func_000D15C0(std_bad_alloc_ENM_DAY());
         }
     }
 };
 struct UnkSharedPtr {
-    C_00862498* px;
+    Message_MsgGetVelocity_ENM_DAY* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00862498* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(Message_MsgGetVelocity_ENM_DAY* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008D9E20(u32 a) {
     HeapStack_Push(2);
-    C_00862498* p = new C_00862498(a);
+    Message_MsgGetVelocity_ENM_DAY* p = new Message_MsgGetVelocity_ENM_DAY(a);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }
@@ -2217,51 +2217,51 @@ extern "C" UnkSharedPtr func_008D9E20(u32 a) {
 // (all placeholders, so main-executable and overlay copies both fit). Argument type UNKNOWN (stored as a word).
 // SYMBOL: Message_MsgShieldIsSparking_MakeSharedPtr_ENM_DAY
 #include "common.h"
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
     long weak_count_;
-    C_008621C0() : use_count_(1), weak_count_(1) {}
-    virtual ~C_008621C0() {}
+    boost_detail_sp_counted_base_ENM_DAY() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
-struct C_00862330 {
-    virtual ~C_00862330() {}
+struct std_exception_ENM_DAY {
+    virtual ~std_exception_ENM_DAY() {}
 };
-struct C_00862320 : C_00862330 {
+struct std_bad_alloc_ENM_DAY : std_exception_ENM_DAY {
 };
 extern "C" {
-void func_000D15C0(const C_00862330& e);
+void func_000D15C0(const std_exception_ENM_DAY& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_00862350 {
+struct CMessage_ENM_DAY {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_00862350() { unk0 = 0; }
-    virtual ~C_00862350();
+    CMessage_ENM_DAY() { unk0 = 0; }
+    virtual ~CMessage_ENM_DAY();
 };
-struct C_00862340 : C_00862350 {
-    C_00862340() {}
-    virtual ~C_00862340();
+struct CMessageTypeGet_ENM_DAY : CMessage_ENM_DAY {
+    CMessageTypeGet_ENM_DAY() {}
+    virtual ~CMessageTypeGet_ENM_DAY();
 };
-struct Message_MsgShieldIsSparking : C_00862340 {
+struct Message_MsgShieldIsSparking : CMessageTypeGet_ENM_DAY {
     u32 unk10;
     Message_MsgShieldIsSparking(u32 a) : unk10(a) {}
     virtual ~Message_MsgShieldIsSparking();
 };
-struct boost_detail_sp_counted_impl_p_Message_MsgShieldIsSparking : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_Message_MsgShieldIsSparking : boost_detail_sp_counted_base_ENM_DAY {
     Message_MsgShieldIsSparking* px_;
     boost_detail_sp_counted_impl_p_Message_MsgShieldIsSparking(Message_MsgShieldIsSparking* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_Message_MsgShieldIsSparking();
 };
 extern "C" void func_008D2760(void* pn, Message_MsgShieldIsSparking* p, Message_MsgShieldIsSparking* q);
 struct UnkSharedCount {
-    C_008621C0* pi_;
+    boost_detail_sp_counted_base_ENM_DAY* pi_;
     UnkSharedCount(Message_MsgShieldIsSparking* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_Message_MsgShieldIsSparking(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_00862320());
+            func_000D15C0(std_bad_alloc_ENM_DAY());
         }
     }
 };
@@ -2286,62 +2286,62 @@ extern "C" UnkSharedPtr Message_MsgShieldIsSparking_MakeSharedPtr_ENM_DAY(u32 a)
 // (all placeholders, so main-executable and overlay copies both fit). Argument type UNKNOWN (stored as a word).
 // SYMBOL: func_00917940
 #include "common.h"
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
     long weak_count_;
-    C_008621C0() : use_count_(1), weak_count_(1) {}
-    virtual ~C_008621C0() {}
+    boost_detail_sp_counted_base_ENM_DAY() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
-struct C_00862330 {
-    virtual ~C_00862330() {}
+struct std_exception_ENM_DAY {
+    virtual ~std_exception_ENM_DAY() {}
 };
-struct C_00862320 : C_00862330 {
+struct std_bad_alloc_ENM_DAY : std_exception_ENM_DAY {
 };
 extern "C" {
-void func_000D15C0(const C_00862330& e);
+void func_000D15C0(const std_exception_ENM_DAY& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_00862350 {
+struct CMessage_ENM_DAY {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_00862350() { unk0 = 0; }
-    virtual ~C_00862350();
+    CMessage_ENM_DAY() { unk0 = 0; }
+    virtual ~CMessage_ENM_DAY();
 };
-struct C_00862340 : C_00862350 {
-    C_00862340() {}
-    virtual ~C_00862340();
+struct CMessageTypeGet_ENM_DAY : CMessage_ENM_DAY {
+    CMessageTypeGet_ENM_DAY() {}
+    virtual ~CMessageTypeGet_ENM_DAY();
 };
-struct C_008652D8 : C_00862340 {
+struct Message_MsgGetMaxVelocity_ENM_DAY : CMessageTypeGet_ENM_DAY {
     u32 unk10;
-    C_008652D8(u32 a) : unk10(a) {}
-    virtual ~C_008652D8();
+    Message_MsgGetMaxVelocity_ENM_DAY(u32 a) : unk10(a) {}
+    virtual ~Message_MsgGetMaxVelocity_ENM_DAY();
 };
-struct C_008652C0 : C_008621C0 {
-    C_008652D8* px_;
-    C_008652C0(C_008652D8* p) : px_(p) {}
-    virtual ~C_008652C0();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetMaxVelocity_ENM_DAY : boost_detail_sp_counted_base_ENM_DAY {
+    Message_MsgGetMaxVelocity_ENM_DAY* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgGetMaxVelocity_ENM_DAY(Message_MsgGetMaxVelocity_ENM_DAY* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetMaxVelocity_ENM_DAY();
 };
-extern "C" void func_008D2760(void* pn, C_008652D8* p, C_008652D8* q);
+extern "C" void func_008D2760(void* pn, Message_MsgGetMaxVelocity_ENM_DAY* p, Message_MsgGetMaxVelocity_ENM_DAY* q);
 struct UnkSharedCount {
-    C_008621C0* pi_;
-    UnkSharedCount(C_008652D8* p) : pi_(0) {
-        pi_ = new C_008652C0(p);
+    boost_detail_sp_counted_base_ENM_DAY* pi_;
+    UnkSharedCount(Message_MsgGetMaxVelocity_ENM_DAY* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgGetMaxVelocity_ENM_DAY(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_00862320());
+            func_000D15C0(std_bad_alloc_ENM_DAY());
         }
     }
 };
 struct UnkSharedPtr {
-    C_008652D8* px;
+    Message_MsgGetMaxVelocity_ENM_DAY* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008652D8* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(Message_MsgGetMaxVelocity_ENM_DAY* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00917940(u32 a) {
     HeapStack_Push(2);
-    C_008652D8* p = new C_008652D8(a);
+    Message_MsgGetMaxVelocity_ENM_DAY* p = new Message_MsgGetMaxVelocity_ENM_DAY(a);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }
@@ -2355,62 +2355,62 @@ extern "C" UnkSharedPtr func_00917940(u32 a) {
 // (all placeholders, so main-executable and overlay copies both fit). Argument type UNKNOWN (stored as a word).
 // SYMBOL: func_008D67F0
 #include "common.h"
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     long use_count_;
     long weak_count_;
-    C_00866530() : use_count_(1), weak_count_(1) {}
-    virtual ~C_00866530() {}
+    boost_detail_sp_counted_base_ENM_NIGH() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
-struct C_00866500 {
-    virtual ~C_00866500() {}
+struct std_exception_ENM_NIGH {
+    virtual ~std_exception_ENM_NIGH() {}
 };
-struct C_008664F0 : C_00866500 {
+struct std_bad_alloc_ENM_NIGH : std_exception_ENM_NIGH {
 };
 extern "C" {
-void func_000D15C0(const C_00866500& e);
+void func_000D15C0(const std_exception_ENM_NIGH& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_00866758 {
+struct CMessage_ENM_NIGH {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_00866758() { unk0 = 0; }
-    virtual ~C_00866758();
+    CMessage_ENM_NIGH() { unk0 = 0; }
+    virtual ~CMessage_ENM_NIGH();
 };
-struct C_00866748 : C_00866758 {
-    C_00866748() {}
-    virtual ~C_00866748();
+struct CMessageTypeGet_ENM_NIGH : CMessage_ENM_NIGH {
+    CMessageTypeGet_ENM_NIGH() {}
+    virtual ~CMessageTypeGet_ENM_NIGH();
 };
-struct C_00866738 : C_00866748 {
+struct Message_MsgGetDamageInfo_ENM_NIGH : CMessageTypeGet_ENM_NIGH {
     u32 unk10;
-    C_00866738(u32 a) : unk10(a) {}
-    virtual ~C_00866738();
+    Message_MsgGetDamageInfo_ENM_NIGH(u32 a) : unk10(a) {}
+    virtual ~Message_MsgGetDamageInfo_ENM_NIGH();
 };
-struct C_00866720 : C_00866530 {
-    C_00866738* px_;
-    C_00866720(C_00866738* p) : px_(p) {}
-    virtual ~C_00866720();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_ENM_NIGH : boost_detail_sp_counted_base_ENM_NIGH {
+    Message_MsgGetDamageInfo_ENM_NIGH* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_ENM_NIGH(Message_MsgGetDamageInfo_ENM_NIGH* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_ENM_NIGH();
 };
-extern "C" void func_008D0210(void* pn, C_00866738* p, C_00866738* q);
+extern "C" void func_008D0210(void* pn, Message_MsgGetDamageInfo_ENM_NIGH* p, Message_MsgGetDamageInfo_ENM_NIGH* q);
 struct UnkSharedCount {
-    C_00866530* pi_;
-    UnkSharedCount(C_00866738* p) : pi_(0) {
-        pi_ = new C_00866720(p);
+    boost_detail_sp_counted_base_ENM_NIGH* pi_;
+    UnkSharedCount(Message_MsgGetDamageInfo_ENM_NIGH* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_ENM_NIGH(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_008664F0());
+            func_000D15C0(std_bad_alloc_ENM_NIGH());
         }
     }
 };
 struct UnkSharedPtr {
-    C_00866738* px;
+    Message_MsgGetDamageInfo_ENM_NIGH* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00866738* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(Message_MsgGetDamageInfo_ENM_NIGH* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008D67F0(u32 a) {
     HeapStack_Push(2);
-    C_00866738* p = new C_00866738(a);
+    Message_MsgGetDamageInfo_ENM_NIGH* p = new Message_MsgGetDamageInfo_ENM_NIGH(a);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }
@@ -2424,62 +2424,62 @@ extern "C" UnkSharedPtr func_008D67F0(u32 a) {
 // (all placeholders, so main-executable and overlay copies both fit). Argument type UNKNOWN (stored as a word).
 // SYMBOL: func_008EAC80
 #include "common.h"
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     long use_count_;
     long weak_count_;
-    C_00866530() : use_count_(1), weak_count_(1) {}
-    virtual ~C_00866530() {}
+    boost_detail_sp_counted_base_ENM_NIGH() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
-struct C_00866500 {
-    virtual ~C_00866500() {}
+struct std_exception_ENM_NIGH {
+    virtual ~std_exception_ENM_NIGH() {}
 };
-struct C_008664F0 : C_00866500 {
+struct std_bad_alloc_ENM_NIGH : std_exception_ENM_NIGH {
 };
 extern "C" {
-void func_000D15C0(const C_00866500& e);
+void func_000D15C0(const std_exception_ENM_NIGH& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_00866758 {
+struct CMessage_ENM_NIGH {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_00866758() { unk0 = 0; }
-    virtual ~C_00866758();
+    CMessage_ENM_NIGH() { unk0 = 0; }
+    virtual ~CMessage_ENM_NIGH();
 };
-struct C_00866748 : C_00866758 {
-    C_00866748() {}
-    virtual ~C_00866748();
+struct CMessageTypeGet_ENM_NIGH : CMessage_ENM_NIGH {
+    CMessageTypeGet_ENM_NIGH() {}
+    virtual ~CMessageTypeGet_ENM_NIGH();
 };
-struct C_008670A8 : C_00866748 {
+struct Message_MsgGetPosition_ENM_NIGH : CMessageTypeGet_ENM_NIGH {
     u32 unk10;
-    C_008670A8(u32 a) : unk10(a) {}
-    virtual ~C_008670A8();
+    Message_MsgGetPosition_ENM_NIGH(u32 a) : unk10(a) {}
+    virtual ~Message_MsgGetPosition_ENM_NIGH();
 };
-struct C_00867090 : C_00866530 {
-    C_008670A8* px_;
-    C_00867090(C_008670A8* p) : px_(p) {}
-    virtual ~C_00867090();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetPosition_ENM_NIGH : boost_detail_sp_counted_base_ENM_NIGH {
+    Message_MsgGetPosition_ENM_NIGH* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgGetPosition_ENM_NIGH(Message_MsgGetPosition_ENM_NIGH* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetPosition_ENM_NIGH();
 };
-extern "C" void func_008D0210(void* pn, C_008670A8* p, C_008670A8* q);
+extern "C" void func_008D0210(void* pn, Message_MsgGetPosition_ENM_NIGH* p, Message_MsgGetPosition_ENM_NIGH* q);
 struct UnkSharedCount {
-    C_00866530* pi_;
-    UnkSharedCount(C_008670A8* p) : pi_(0) {
-        pi_ = new C_00867090(p);
+    boost_detail_sp_counted_base_ENM_NIGH* pi_;
+    UnkSharedCount(Message_MsgGetPosition_ENM_NIGH* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgGetPosition_ENM_NIGH(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_008664F0());
+            func_000D15C0(std_bad_alloc_ENM_NIGH());
         }
     }
 };
 struct UnkSharedPtr {
-    C_008670A8* px;
+    Message_MsgGetPosition_ENM_NIGH* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008670A8* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(Message_MsgGetPosition_ENM_NIGH* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008EAC80(u32 a) {
     HeapStack_Push(2);
-    C_008670A8* p = new C_008670A8(a);
+    Message_MsgGetPosition_ENM_NIGH* p = new Message_MsgGetPosition_ENM_NIGH(a);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }
@@ -2493,62 +2493,62 @@ extern "C" UnkSharedPtr func_008EAC80(u32 a) {
 // (all placeholders, so main-executable and overlay copies both fit). Argument type UNKNOWN (stored as a word).
 // SYMBOL: func_009880E0
 #include "common.h"
-struct C_0086F770 {
+struct boost_detail_sp_counted_base_GAIA_1ST {
     long use_count_;
     long weak_count_;
-    C_0086F770() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0086F770() {}
+    boost_detail_sp_counted_base_GAIA_1ST() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_GAIA_1ST() {}
 };
-struct C_0086F890 {
-    virtual ~C_0086F890() {}
+struct std_exception_GAIA_1ST {
+    virtual ~std_exception_GAIA_1ST() {}
 };
-struct C_0086F880 : C_0086F890 {
+struct std_bad_alloc_GAIA_1ST : std_exception_GAIA_1ST {
 };
 extern "C" {
-void func_000D15C0(const C_0086F890& e);
+void func_000D15C0(const std_exception_GAIA_1ST& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_0086F8D8 {
+struct CMessage_GAIA_1ST {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0086F8D8() { unk0 = 0; }
-    virtual ~C_0086F8D8();
+    CMessage_GAIA_1ST() { unk0 = 0; }
+    virtual ~CMessage_GAIA_1ST();
 };
-struct C_0086F8C8 : C_0086F8D8 {
-    C_0086F8C8() {}
-    virtual ~C_0086F8C8();
+struct CMessageTypeGet_GAIA_1ST : CMessage_GAIA_1ST {
+    CMessageTypeGet_GAIA_1ST() {}
+    virtual ~CMessageTypeGet_GAIA_1ST();
 };
-struct C_0086F8B8 : C_0086F8C8 {
+struct Message_MsgGetDamageInfo_GAIA_1ST : CMessageTypeGet_GAIA_1ST {
     u32 unk10;
-    C_0086F8B8(u32 a) : unk10(a) {}
-    virtual ~C_0086F8B8();
+    Message_MsgGetDamageInfo_GAIA_1ST(u32 a) : unk10(a) {}
+    virtual ~Message_MsgGetDamageInfo_GAIA_1ST();
 };
-struct C_0086F8A0 : C_0086F770 {
-    C_0086F8B8* px_;
-    C_0086F8A0(C_0086F8B8* p) : px_(p) {}
-    virtual ~C_0086F8A0();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_GAIA_1ST : boost_detail_sp_counted_base_GAIA_1ST {
+    Message_MsgGetDamageInfo_GAIA_1ST* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_GAIA_1ST(Message_MsgGetDamageInfo_GAIA_1ST* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_GAIA_1ST();
 };
-extern "C" void func_00988360(void* pn, C_0086F8B8* p, C_0086F8B8* q);
+extern "C" void func_00988360(void* pn, Message_MsgGetDamageInfo_GAIA_1ST* p, Message_MsgGetDamageInfo_GAIA_1ST* q);
 struct UnkSharedCount {
-    C_0086F770* pi_;
-    UnkSharedCount(C_0086F8B8* p) : pi_(0) {
-        pi_ = new C_0086F8A0(p);
+    boost_detail_sp_counted_base_GAIA_1ST* pi_;
+    UnkSharedCount(Message_MsgGetDamageInfo_GAIA_1ST* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_GAIA_1ST(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0086F880());
+            func_000D15C0(std_bad_alloc_GAIA_1ST());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0086F8B8* px;
+    Message_MsgGetDamageInfo_GAIA_1ST* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086F8B8* p) : px(p), pn(p) { func_00988360(&pn, p, p); }
+    UnkSharedPtr(Message_MsgGetDamageInfo_GAIA_1ST* p) : px(p), pn(p) { func_00988360(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_009880E0(u32 a) {
     HeapStack_Push(2);
-    C_0086F8B8* p = new C_0086F8B8(a);
+    Message_MsgGetDamageInfo_GAIA_1ST* p = new Message_MsgGetDamageInfo_GAIA_1ST(a);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }
@@ -2562,47 +2562,47 @@ extern "C" UnkSharedPtr func_009880E0(u32 a) {
 // (all placeholders, so main-executable and overlay copies both fit). Argument type UNKNOWN (stored as a word).
 // SYMBOL: func_00991DB0
 #include "common.h"
-struct C_0086FBC0 {
+struct boost_detail_sp_counted_base_KEEPER {
     long use_count_;
     long weak_count_;
-    C_0086FBC0() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0086FBC0() {}
+    boost_detail_sp_counted_base_KEEPER() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_KEEPER() {}
 };
-struct C_0086FB90 {
-    virtual ~C_0086FB90() {}
+struct std_exception_KEEPER {
+    virtual ~std_exception_KEEPER() {}
 };
-struct C_0086FB80 : C_0086FB90 {
+struct C_0086FB80 : std_exception_KEEPER {
 };
 extern "C" {
-void func_000D15C0(const C_0086FB90& e);
+void func_000D15C0(const std_exception_KEEPER& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_0086FD58 {
+struct CMessage_KEEPER {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0086FD58() { unk0 = 0; }
-    virtual ~C_0086FD58();
+    CMessage_KEEPER() { unk0 = 0; }
+    virtual ~CMessage_KEEPER();
 };
-struct C_0086FD48 : C_0086FD58 {
-    C_0086FD48() {}
-    virtual ~C_0086FD48();
+struct CMessageTypeGet_KEEPER : CMessage_KEEPER {
+    CMessageTypeGet_KEEPER() {}
+    virtual ~CMessageTypeGet_KEEPER();
 };
-struct C_0086FD38 : C_0086FD48 {
+struct Message_MsgGetDamageInfo_KEEPER : CMessageTypeGet_KEEPER {
     u32 unk10;
-    C_0086FD38(u32 a) : unk10(a) {}
-    virtual ~C_0086FD38();
+    Message_MsgGetDamageInfo_KEEPER(u32 a) : unk10(a) {}
+    virtual ~Message_MsgGetDamageInfo_KEEPER();
 };
-struct C_0086FD20 : C_0086FBC0 {
-    C_0086FD38* px_;
-    C_0086FD20(C_0086FD38* p) : px_(p) {}
+struct C_0086FD20 : boost_detail_sp_counted_base_KEEPER {
+    Message_MsgGetDamageInfo_KEEPER* px_;
+    C_0086FD20(Message_MsgGetDamageInfo_KEEPER* p) : px_(p) {}
     virtual ~C_0086FD20();
 };
-extern "C" void func_0098BF50(void* pn, C_0086FD38* p, C_0086FD38* q);
+extern "C" void func_0098BF50(void* pn, Message_MsgGetDamageInfo_KEEPER* p, Message_MsgGetDamageInfo_KEEPER* q);
 struct UnkSharedCount {
-    C_0086FBC0* pi_;
-    UnkSharedCount(C_0086FD38* p) : pi_(0) {
+    boost_detail_sp_counted_base_KEEPER* pi_;
+    UnkSharedCount(Message_MsgGetDamageInfo_KEEPER* p) : pi_(0) {
         pi_ = new C_0086FD20(p);
         if (pi_ == 0) {
             delete p;
@@ -2611,13 +2611,13 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086FD38* px;
+    Message_MsgGetDamageInfo_KEEPER* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086FD38* p) : px(p), pn(p) { func_0098BF50(&pn, p, p); }
+    UnkSharedPtr(Message_MsgGetDamageInfo_KEEPER* p) : px(p), pn(p) { func_0098BF50(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00991DB0(u32 a) {
     HeapStack_Push(2);
-    C_0086FD38* p = new C_0086FD38(a);
+    Message_MsgGetDamageInfo_KEEPER* p = new Message_MsgGetDamageInfo_KEEPER(a);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }
@@ -2631,62 +2631,62 @@ extern "C" UnkSharedPtr func_00991DB0(u32 a) {
 // (all placeholders, so main-executable and overlay copies both fit). Argument type UNKNOWN (stored as a word).
 // SYMBOL: func_00993ED0
 #include "common.h"
-struct C_0086DC10 {
+struct boost_detail_sp_counted_base_LANCER {
     long use_count_;
     long weak_count_;
-    C_0086DC10() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0086DC10() {}
+    boost_detail_sp_counted_base_LANCER() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_LANCER() {}
 };
 struct C_0086DFD0 {
     virtual ~C_0086DFD0() {}
 };
-struct C_0086DFC0 : C_0086DFD0 {
+struct std_bad_alloc_LANCER : C_0086DFD0 {
 };
 extern "C" {
 void func_000D15C0(const C_0086DFD0& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_0086DB50 {
+struct CMessage_LANCER {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0086DB50() { unk0 = 0; }
-    virtual ~C_0086DB50();
+    CMessage_LANCER() { unk0 = 0; }
+    virtual ~CMessage_LANCER();
 };
-struct C_0086DB40 : C_0086DB50 {
-    C_0086DB40() {}
-    virtual ~C_0086DB40();
+struct CMessageTypeGet_LANCER : CMessage_LANCER {
+    CMessageTypeGet_LANCER() {}
+    virtual ~CMessageTypeGet_LANCER();
 };
-struct C_0086DFA8 : C_0086DB40 {
+struct Message_MsgGetPosition_LANCER : CMessageTypeGet_LANCER {
     u32 unk10;
-    C_0086DFA8(u32 a) : unk10(a) {}
-    virtual ~C_0086DFA8();
+    Message_MsgGetPosition_LANCER(u32 a) : unk10(a) {}
+    virtual ~Message_MsgGetPosition_LANCER();
 };
-struct C_0086DF90 : C_0086DC10 {
-    C_0086DFA8* px_;
-    C_0086DF90(C_0086DFA8* p) : px_(p) {}
-    virtual ~C_0086DF90();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetPosition_LANCER : boost_detail_sp_counted_base_LANCER {
+    Message_MsgGetPosition_LANCER* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgGetPosition_LANCER(Message_MsgGetPosition_LANCER* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetPosition_LANCER();
 };
-extern "C" void func_00993E30(void* pn, C_0086DFA8* p, C_0086DFA8* q);
+extern "C" void func_00993E30(void* pn, Message_MsgGetPosition_LANCER* p, Message_MsgGetPosition_LANCER* q);
 struct UnkSharedCount {
-    C_0086DC10* pi_;
-    UnkSharedCount(C_0086DFA8* p) : pi_(0) {
-        pi_ = new C_0086DF90(p);
+    boost_detail_sp_counted_base_LANCER* pi_;
+    UnkSharedCount(Message_MsgGetPosition_LANCER* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgGetPosition_LANCER(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0086DFC0());
+            func_000D15C0(std_bad_alloc_LANCER());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0086DFA8* px;
+    Message_MsgGetPosition_LANCER* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086DFA8* p) : px(p), pn(p) { func_00993E30(&pn, p, p); }
+    UnkSharedPtr(Message_MsgGetPosition_LANCER* p) : px(p), pn(p) { func_00993E30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00993ED0(u32 a) {
     HeapStack_Push(2);
-    C_0086DFA8* p = new C_0086DFA8(a);
+    Message_MsgGetPosition_LANCER* p = new Message_MsgGetPosition_LANCER(a);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }
@@ -2700,62 +2700,62 @@ extern "C" UnkSharedPtr func_00993ED0(u32 a) {
 // (all placeholders, so main-executable and overlay copies both fit). Argument type UNKNOWN (stored as a word).
 // SYMBOL: func_00990E50
 #include "common.h"
-struct C_0086CAB0 {
+struct boost_detail_sp_counted_base_MORAY {
     long use_count_;
     long weak_count_;
-    C_0086CAB0() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0086CAB0() {}
+    boost_detail_sp_counted_base_MORAY() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_MORAY() {}
 };
-struct C_0086CBE0 {
-    virtual ~C_0086CBE0() {}
+struct std_exception_MORAY {
+    virtual ~std_exception_MORAY() {}
 };
-struct C_0086CBD0 : C_0086CBE0 {
+struct std_bad_alloc_MORAY : std_exception_MORAY {
 };
 extern "C" {
-void func_000D15C0(const C_0086CBE0& e);
+void func_000D15C0(const std_exception_MORAY& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_0086CA98 {
+struct CMessage_MORAY {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0086CA98() { unk0 = 0; }
-    virtual ~C_0086CA98();
+    CMessage_MORAY() { unk0 = 0; }
+    virtual ~CMessage_MORAY();
 };
-struct C_0086CC18 : C_0086CA98 {
-    C_0086CC18() {}
-    virtual ~C_0086CC18();
+struct CMessageTypeGet_MORAY : CMessage_MORAY {
+    CMessageTypeGet_MORAY() {}
+    virtual ~CMessageTypeGet_MORAY();
 };
-struct C_0086CBB8 : C_0086CC18 {
+struct Message_MsgGetDamageInfo_MORAY : CMessageTypeGet_MORAY {
     u32 unk10;
-    C_0086CBB8(u32 a) : unk10(a) {}
-    virtual ~C_0086CBB8();
+    Message_MsgGetDamageInfo_MORAY(u32 a) : unk10(a) {}
+    virtual ~Message_MsgGetDamageInfo_MORAY();
 };
-struct C_0086CBA0 : C_0086CAB0 {
-    C_0086CBB8* px_;
-    C_0086CBA0(C_0086CBB8* p) : px_(p) {}
-    virtual ~C_0086CBA0();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_MORAY : boost_detail_sp_counted_base_MORAY {
+    Message_MsgGetDamageInfo_MORAY* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_MORAY(Message_MsgGetDamageInfo_MORAY* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_MORAY();
 };
-extern "C" void func_00990DB0(void* pn, C_0086CBB8* p, C_0086CBB8* q);
+extern "C" void func_00990DB0(void* pn, Message_MsgGetDamageInfo_MORAY* p, Message_MsgGetDamageInfo_MORAY* q);
 struct UnkSharedCount {
-    C_0086CAB0* pi_;
-    UnkSharedCount(C_0086CBB8* p) : pi_(0) {
-        pi_ = new C_0086CBA0(p);
+    boost_detail_sp_counted_base_MORAY* pi_;
+    UnkSharedCount(Message_MsgGetDamageInfo_MORAY* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_MORAY(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0086CBD0());
+            func_000D15C0(std_bad_alloc_MORAY());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0086CBB8* px;
+    Message_MsgGetDamageInfo_MORAY* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086CBB8* p) : px(p), pn(p) { func_00990DB0(&pn, p, p); }
+    UnkSharedPtr(Message_MsgGetDamageInfo_MORAY* p) : px(p), pn(p) { func_00990DB0(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00990E50(u32 a) {
     HeapStack_Push(2);
-    C_0086CBB8* p = new C_0086CBB8(a);
+    Message_MsgGetDamageInfo_MORAY* p = new Message_MsgGetDamageInfo_MORAY(a);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }
@@ -2769,62 +2769,62 @@ extern "C" UnkSharedPtr func_00990E50(u32 a) {
 // (all placeholders, so main-executable and overlay copies both fit). Argument type UNKNOWN (stored as a word).
 // SYMBOL: func_009A0DE0
 #include "common.h"
-struct C_0086CAB0 {
+struct boost_detail_sp_counted_base_MORAY {
     long use_count_;
     long weak_count_;
-    C_0086CAB0() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0086CAB0() {}
+    boost_detail_sp_counted_base_MORAY() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_MORAY() {}
 };
-struct C_0086CBE0 {
-    virtual ~C_0086CBE0() {}
+struct std_exception_MORAY {
+    virtual ~std_exception_MORAY() {}
 };
-struct C_0086CBD0 : C_0086CBE0 {
+struct std_bad_alloc_MORAY : std_exception_MORAY {
 };
 extern "C" {
-void func_000D15C0(const C_0086CBE0& e);
+void func_000D15C0(const std_exception_MORAY& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_0086CA98 {
+struct CMessage_MORAY {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0086CA98() { unk0 = 0; }
-    virtual ~C_0086CA98();
+    CMessage_MORAY() { unk0 = 0; }
+    virtual ~CMessage_MORAY();
 };
-struct C_0086CC18 : C_0086CA98 {
-    C_0086CC18() {}
-    virtual ~C_0086CC18();
+struct CMessageTypeGet_MORAY : CMessage_MORAY {
+    CMessageTypeGet_MORAY() {}
+    virtual ~CMessageTypeGet_MORAY();
 };
-struct C_0086D408 : C_0086CC18 {
+struct Message_MsgGetPosition_MORAY : CMessageTypeGet_MORAY {
     u32 unk10;
-    C_0086D408(u32 a) : unk10(a) {}
-    virtual ~C_0086D408();
+    Message_MsgGetPosition_MORAY(u32 a) : unk10(a) {}
+    virtual ~Message_MsgGetPosition_MORAY();
 };
-struct C_0086D3F0 : C_0086CAB0 {
-    C_0086D408* px_;
-    C_0086D3F0(C_0086D408* p) : px_(p) {}
-    virtual ~C_0086D3F0();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetPosition_MORAY : boost_detail_sp_counted_base_MORAY {
+    Message_MsgGetPosition_MORAY* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgGetPosition_MORAY(Message_MsgGetPosition_MORAY* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetPosition_MORAY();
 };
-extern "C" void func_00990DB0(void* pn, C_0086D408* p, C_0086D408* q);
+extern "C" void func_00990DB0(void* pn, Message_MsgGetPosition_MORAY* p, Message_MsgGetPosition_MORAY* q);
 struct UnkSharedCount {
-    C_0086CAB0* pi_;
-    UnkSharedCount(C_0086D408* p) : pi_(0) {
-        pi_ = new C_0086D3F0(p);
+    boost_detail_sp_counted_base_MORAY* pi_;
+    UnkSharedCount(Message_MsgGetPosition_MORAY* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgGetPosition_MORAY(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0086CBD0());
+            func_000D15C0(std_bad_alloc_MORAY());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0086D408* px;
+    Message_MsgGetPosition_MORAY* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086D408* p) : px(p), pn(p) { func_00990DB0(&pn, p, p); }
+    UnkSharedPtr(Message_MsgGetPosition_MORAY* p) : px(p), pn(p) { func_00990DB0(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_009A0DE0(u32 a) {
     HeapStack_Push(2);
-    C_0086D408* p = new C_0086D408(a);
+    Message_MsgGetPosition_MORAY* p = new Message_MsgGetPosition_MORAY(a);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }
@@ -2838,62 +2838,62 @@ extern "C" UnkSharedPtr func_009A0DE0(u32 a) {
 // (all placeholders, so main-executable and overlay copies both fit). Argument type UNKNOWN (stored as a word).
 // SYMBOL: func_00994940
 #include "common.h"
-struct C_0086B9A0 {
+struct boost_detail_sp_counted_base_PHOENIX {
     long use_count_;
     long weak_count_;
-    C_0086B9A0() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0086B9A0() {}
+    boost_detail_sp_counted_base_PHOENIX() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_PHOENIX() {}
 };
-struct C_0086BAE0 {
-    virtual ~C_0086BAE0() {}
+struct std_exception_PHOENIX {
+    virtual ~std_exception_PHOENIX() {}
 };
-struct C_0086BAD0 : C_0086BAE0 {
+struct std_bad_alloc_PHOENIX : std_exception_PHOENIX {
 };
 extern "C" {
-void func_000D15C0(const C_0086BAE0& e);
+void func_000D15C0(const std_exception_PHOENIX& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_0086BB28 {
+struct CMessage_PHOENIX {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0086BB28() { unk0 = 0; }
-    virtual ~C_0086BB28();
+    CMessage_PHOENIX() { unk0 = 0; }
+    virtual ~CMessage_PHOENIX();
 };
-struct C_0086BB58 : C_0086BB28 {
-    C_0086BB58() {}
-    virtual ~C_0086BB58();
+struct CMessageTypeGet_PHOENIX : CMessage_PHOENIX {
+    CMessageTypeGet_PHOENIX() {}
+    virtual ~CMessageTypeGet_PHOENIX();
 };
-struct C_0086BD38 : C_0086BB58 {
+struct Message_MsgIsGround_PHOENIX : CMessageTypeGet_PHOENIX {
     u32 unk10;
-    C_0086BD38(u32 a) : unk10(a) {}
-    virtual ~C_0086BD38();
+    Message_MsgIsGround_PHOENIX(u32 a) : unk10(a) {}
+    virtual ~Message_MsgIsGround_PHOENIX();
 };
-struct C_0086BD20 : C_0086B9A0 {
-    C_0086BD38* px_;
-    C_0086BD20(C_0086BD38* p) : px_(p) {}
-    virtual ~C_0086BD20();
+struct boost_detail_sp_counted_impl_p_Message_MsgIsGround_PHOENIX : boost_detail_sp_counted_base_PHOENIX {
+    Message_MsgIsGround_PHOENIX* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgIsGround_PHOENIX(Message_MsgIsGround_PHOENIX* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgIsGround_PHOENIX();
 };
-extern "C" void func_009853E0(void* pn, C_0086BD38* p, C_0086BD38* q);
+extern "C" void func_009853E0(void* pn, Message_MsgIsGround_PHOENIX* p, Message_MsgIsGround_PHOENIX* q);
 struct UnkSharedCount {
-    C_0086B9A0* pi_;
-    UnkSharedCount(C_0086BD38* p) : pi_(0) {
-        pi_ = new C_0086BD20(p);
+    boost_detail_sp_counted_base_PHOENIX* pi_;
+    UnkSharedCount(Message_MsgIsGround_PHOENIX* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgIsGround_PHOENIX(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0086BAD0());
+            func_000D15C0(std_bad_alloc_PHOENIX());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0086BD38* px;
+    Message_MsgIsGround_PHOENIX* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086BD38* p) : px(p), pn(p) { func_009853E0(&pn, p, p); }
+    UnkSharedPtr(Message_MsgIsGround_PHOENIX* p) : px(p), pn(p) { func_009853E0(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00994940(u32 a) {
     HeapStack_Push(2);
-    C_0086BD38* p = new C_0086BD38(a);
+    Message_MsgIsGround_PHOENIX* p = new Message_MsgIsGround_PHOENIX(a);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }
@@ -2907,62 +2907,62 @@ extern "C" UnkSharedPtr func_00994940(u32 a) {
 // (all placeholders, so main-executable and overlay copies both fit). Argument type UNKNOWN (stored as a word).
 // SYMBOL: func_00994AD0
 #include "common.h"
-struct C_0086B9A0 {
+struct boost_detail_sp_counted_base_PHOENIX {
     long use_count_;
     long weak_count_;
-    C_0086B9A0() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0086B9A0() {}
+    boost_detail_sp_counted_base_PHOENIX() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_PHOENIX() {}
 };
-struct C_0086BAE0 {
-    virtual ~C_0086BAE0() {}
+struct std_exception_PHOENIX {
+    virtual ~std_exception_PHOENIX() {}
 };
-struct C_0086BAD0 : C_0086BAE0 {
+struct std_bad_alloc_PHOENIX : std_exception_PHOENIX {
 };
 extern "C" {
-void func_000D15C0(const C_0086BAE0& e);
+void func_000D15C0(const std_exception_PHOENIX& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_0086BB28 {
+struct CMessage_PHOENIX {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0086BB28() { unk0 = 0; }
-    virtual ~C_0086BB28();
+    CMessage_PHOENIX() { unk0 = 0; }
+    virtual ~CMessage_PHOENIX();
 };
-struct C_0086BB58 : C_0086BB28 {
-    C_0086BB58() {}
-    virtual ~C_0086BB58();
+struct CMessageTypeGet_PHOENIX : CMessage_PHOENIX {
+    CMessageTypeGet_PHOENIX() {}
+    virtual ~CMessageTypeGet_PHOENIX();
 };
-struct C_0086BD08 : C_0086BB58 {
+struct Message_MsgGetDamageInfo_PHOENIX : CMessageTypeGet_PHOENIX {
     u32 unk10;
-    C_0086BD08(u32 a) : unk10(a) {}
-    virtual ~C_0086BD08();
+    Message_MsgGetDamageInfo_PHOENIX(u32 a) : unk10(a) {}
+    virtual ~Message_MsgGetDamageInfo_PHOENIX();
 };
-struct C_0086BCF0 : C_0086B9A0 {
-    C_0086BD08* px_;
-    C_0086BCF0(C_0086BD08* p) : px_(p) {}
-    virtual ~C_0086BCF0();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_PHOENIX : boost_detail_sp_counted_base_PHOENIX {
+    Message_MsgGetDamageInfo_PHOENIX* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_PHOENIX(Message_MsgGetDamageInfo_PHOENIX* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_PHOENIX();
 };
-extern "C" void func_009853E0(void* pn, C_0086BD08* p, C_0086BD08* q);
+extern "C" void func_009853E0(void* pn, Message_MsgGetDamageInfo_PHOENIX* p, Message_MsgGetDamageInfo_PHOENIX* q);
 struct UnkSharedCount {
-    C_0086B9A0* pi_;
-    UnkSharedCount(C_0086BD08* p) : pi_(0) {
-        pi_ = new C_0086BCF0(p);
+    boost_detail_sp_counted_base_PHOENIX* pi_;
+    UnkSharedCount(Message_MsgGetDamageInfo_PHOENIX* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_PHOENIX(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0086BAD0());
+            func_000D15C0(std_bad_alloc_PHOENIX());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0086BD08* px;
+    Message_MsgGetDamageInfo_PHOENIX* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086BD08* p) : px(p), pn(p) { func_009853E0(&pn, p, p); }
+    UnkSharedPtr(Message_MsgGetDamageInfo_PHOENIX* p) : px(p), pn(p) { func_009853E0(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00994AD0(u32 a) {
     HeapStack_Push(2);
-    C_0086BD08* p = new C_0086BD08(a);
+    Message_MsgGetDamageInfo_PHOENIX* p = new Message_MsgGetDamageInfo_PHOENIX(a);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }

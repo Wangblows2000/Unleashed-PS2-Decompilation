@@ -150,7 +150,7 @@
     "executable_sha256": "fb0287538e53a2031a4c67eed7608f3a9f7383c1be63c0caacc3e4be23cfbd95",
     "original_bytes_sha256": "dc4220b90a03ee2e8343542c6a68f40fe2796593f6666dc4522f6da41282d2cd",
     "source": "src/overlays/t14_func_009897E0.cpp",
-    "source_sha256": "e8694eab3140271043d4917dc0ddacde3463292052879802e897bcb905b21e64",
+    "source_sha256": "bde0c449cdaf99b32445361d0f2f653420af3936e63ebbe8e76afb378dae4f15",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -158,5 +158,5 @@
     "compiled_function_sha256": "df3a91716c41c5678007118e5750787d9a72f688239e2f645199397a9511cd20"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

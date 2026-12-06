@@ -22,20 +22,20 @@ extern "C" CVector func_0016FF70(const CVector& v) {
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x0098AD90 (52 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: returns by value the negation of a 3-float vector object of class C_0086E170 (x, y, z,
+// Family template: returns by value the negation of a 3-float vector object of class CVector_DRAGOON (x, y, z,
 // vptr at +0xC, inline virtual destructor, inline constructor). Class name is a placeholder.
 // SYMBOL: func_0098AD90
 #include "common.h"
 #ifndef DEF_C_0086E170_VEC
 #define DEF_C_0086E170_VEC
-struct C_0086E170 {
+struct CVector_DRAGOON {
     f32 x, y, z;
-    C_0086E170(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0086E170() {}
+    CVector_DRAGOON(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_DRAGOON() {}
 };
 #endif
-extern "C" C_0086E170 func_0098AD90(const C_0086E170& v) {
-    return C_0086E170(-v.x, -v.y, -v.z);
+extern "C" CVector_DRAGOON func_0098AD90(const CVector_DRAGOON& v) {
+    return CVector_DRAGOON(-v.x, -v.y, -v.z);
 }
 #endif
 
@@ -79,39 +79,39 @@ extern "C" C_00866548 func_008D29C0(const C_00866548& v) {
 
 /* PS2ROOT/BIN/KEEPER.BIN 0x00984850 (52 bytes) */
 #if FAMILY_INSTANCE == 4
-// Family template: returns by value the negation of a 3-float vector object of class C_0086FC70 (x, y, z,
+// Family template: returns by value the negation of a 3-float vector object of class CVector_KEEPER (x, y, z,
 // vptr at +0xC, inline virtual destructor, inline constructor). Class name is a placeholder.
 // SYMBOL: func_00984850
 #include "common.h"
 #ifndef DEF_C_0086FC70_VEC
 #define DEF_C_0086FC70_VEC
-struct C_0086FC70 {
+struct CVector_KEEPER {
     f32 x, y, z;
-    C_0086FC70(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0086FC70() {}
+    CVector_KEEPER(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_KEEPER() {}
 };
 #endif
-extern "C" C_0086FC70 func_00984850(const C_0086FC70& v) {
-    return C_0086FC70(-v.x, -v.y, -v.z);
+extern "C" CVector_KEEPER func_00984850(const CVector_KEEPER& v) {
+    return CVector_KEEPER(-v.x, -v.y, -v.z);
 }
 #endif
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00985EA0 (52 bytes) */
 #if FAMILY_INSTANCE == 5
-// Family template: returns by value the negation of a 3-float vector object of class C_0086DC28 (x, y, z,
+// Family template: returns by value the negation of a 3-float vector object of class CVector_LANCER (x, y, z,
 // vptr at +0xC, inline virtual destructor, inline constructor). Class name is a placeholder.
 // SYMBOL: func_00985EA0
 #include "common.h"
 #ifndef DEF_C_0086DC28_VEC
 #define DEF_C_0086DC28_VEC
-struct C_0086DC28 {
+struct CVector_LANCER {
     f32 x, y, z;
-    C_0086DC28(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0086DC28() {}
+    CVector_LANCER(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_LANCER() {}
 };
 #endif
-extern "C" C_0086DC28 func_00985EA0(const C_0086DC28& v) {
-    return C_0086DC28(-v.x, -v.y, -v.z);
+extern "C" CVector_LANCER func_00985EA0(const CVector_LANCER& v) {
+    return CVector_LANCER(-v.x, -v.y, -v.z);
 }
 #endif
 
@@ -136,38 +136,38 @@ extern "C" C_0086CAC8 func_00993C90(const C_0086CAC8& v) {
 
 /* PS2ROOT/BIN/PHOENIX.BIN 0x00987570 (52 bytes) */
 #if FAMILY_INSTANCE == 7
-// Family template: returns by value the negation of a 3-float vector object of class C_0086BA78 (x, y, z,
+// Family template: returns by value the negation of a 3-float vector object of class CVector_PHOENIX (x, y, z,
 // vptr at +0xC, inline virtual destructor, inline constructor). Class name is a placeholder.
 // SYMBOL: func_00987570
 #include "common.h"
 #ifndef DEF_C_0086BA78_VEC
 #define DEF_C_0086BA78_VEC
-struct C_0086BA78 {
+struct CVector_PHOENIX {
     f32 x, y, z;
-    C_0086BA78(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0086BA78() {}
+    CVector_PHOENIX(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_PHOENIX() {}
 };
 #endif
-extern "C" C_0086BA78 func_00987570(const C_0086BA78& v) {
-    return C_0086BA78(-v.x, -v.y, -v.z);
+extern "C" CVector_PHOENIX func_00987570(const CVector_PHOENIX& v) {
+    return CVector_PHOENIX(-v.x, -v.y, -v.z);
 }
 #endif
 
 /* PS2ROOT/BIN/RAYBIRD.BIN 0x00985140 (52 bytes) */
 #if FAMILY_INSTANCE == 8
-// Family template: returns by value the negation of a 3-float vector object of class C_0086D618 (x, y, z,
+// Family template: returns by value the negation of a 3-float vector object of class CVector_RAYBIRD (x, y, z,
 // vptr at +0xC, inline virtual destructor, inline constructor). Class name is a placeholder.
 // SYMBOL: func_00985140
 #include "common.h"
 #ifndef DEF_C_0086D618_VEC
 #define DEF_C_0086D618_VEC
-struct C_0086D618 {
+struct CVector_RAYBIRD {
     f32 x, y, z;
-    C_0086D618(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0086D618() {}
+    CVector_RAYBIRD(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_RAYBIRD() {}
 };
 #endif
-extern "C" C_0086D618 func_00985140(const C_0086D618& v) {
-    return C_0086D618(-v.x, -v.y, -v.z);
+extern "C" CVector_RAYBIRD func_00985140(const CVector_RAYBIRD& v) {
+    return CVector_RAYBIRD(-v.x, -v.y, -v.z);
 }
 #endif

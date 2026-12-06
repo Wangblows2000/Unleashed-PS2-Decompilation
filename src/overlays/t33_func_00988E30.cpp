@@ -1,13 +1,13 @@
 #include "common.h"
-struct C_0086DC28;
-extern "C" void func_001F9760(C_0086DC28*, const C_0086DC28*);
-struct C_0086DC28 {
+struct CVector_LANCER;
+extern "C" void func_001F9760(CVector_LANCER*, const CVector_LANCER*);
+struct CVector_LANCER {
     f32 x; f32 y; f32 z;
-    C_0086DC28(const C_0086DC28& o) { func_001F9760(this, &o); }
-    virtual ~C_0086DC28() {}
+    CVector_LANCER(const CVector_LANCER& o) { func_001F9760(this, &o); }
+    virtual ~CVector_LANCER() {}
 };
 struct Snd { u8 on; void* dev; };
-struct W { u8 p[0x10]; C_0086DC28 u10; };
+struct W { u8 p[0x10]; CVector_LANCER u10; };
 struct P { u8 p[0x994]; W* u994; };
 struct H { s32 id; s32 cue; s32 kind; };
 extern "C" u8 D_0099FDB0[];
@@ -18,8 +18,8 @@ extern "C" void func_002C2510(void*);
 extern "C" void func_002C2570(void*, s32);
 extern "C" void func_00539F80(void*, void*, void*);
 extern "C" void func_002C5000(void*, s32, s32, s32);
-extern "C" void func_002C50D0(void*, s32, C_0086DC28*);
-extern "C" s32 func_002C5D30(s32, C_0086DC28*, s32, s32, f32);
+extern "C" void func_002C50D0(void*, s32, CVector_LANCER*);
+extern "C" s32 func_002C5D30(s32, CVector_LANCER*, s32, s32, f32);
 extern "C" s32 func_002C5C30(s32, s32, s32, s32);
 static inline Snd* inst() {
     if (D_00873264 == 0) {
@@ -42,7 +42,7 @@ extern "C" void func_00988E30(P* o, H* h, s32 mode, s32 keep) {
             return;
         }
     }
-    C_0086DC28 pos(o->u994->u10);
+    CVector_LANCER pos(o->u994->u10);
     if (mode == 0 && h->id == -1) {
         if (h->kind == 1) {
             if (keep) h->id = func_002C5D30(h->cue, &pos, 0, 0, 500.0f);

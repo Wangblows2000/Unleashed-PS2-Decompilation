@@ -35,7 +35,7 @@ CD_CVector_78::~CD_CVector_78() {}
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x0099C0E0 (148 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template (single layout): MW C++ non-virtual destructor of CD_0099C0E0 with an array of 16 x 0x10-byte
-// CD_009853A0 at +0 (__destroy_arr) and polymorphic members C_0086F090 at +0x160 and +0x170 (inline empty destructors,
+// CD_009853A0 at +0 (__destroy_arr) and polymorphic members CVector_GAIA_2ND at +0x160 and +0x170 (inline empty destructors,
 // vptr at +0xC inside). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__11CD_0099C0E0Fv
 #include "common.h"
@@ -48,16 +48,16 @@ struct CD_009853A0 {
 #endif
 #ifndef DEF_C_0086F090
 #define DEF_C_0086F090
-struct C_0086F090 {
+struct CVector_GAIA_2ND {
     u8 unk0[0xC];
-    virtual ~C_0086F090() {}
+    virtual ~CVector_GAIA_2ND() {}
 };
 #endif
 struct CD_0099C0E0 {
     CD_009853A0 a[16];
     u8 pad0[0x60];
-    C_0086F090 m160;
-    C_0086F090 m170;
+    CVector_GAIA_2ND m160;
+    CVector_GAIA_2ND m170;
     ~CD_0099C0E0();
 };
 CD_0099C0E0::~CD_0099C0E0() {}

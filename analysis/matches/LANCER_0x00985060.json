@@ -23,8 +23,8 @@
     "__dt__11CD_EnemyOptFv": "0x004174B0",
     "__dt__27CD_CSonicBossShotControllerFv": "0x0048FEF0",
     "__dt__30CD_CSonicBossBatteryControllerFv": "0x0048CEE0",
-    "__vt__10C_0086DC28": "0x0086DC28",
     "__vt__13BossEggLancer": "0x0086DB60",
+    "__vt__14CVector_LANCER": "0x0086DC28",
     "__vt__27CStateMachine_BossEggLancer": "0x0086DC40",
     "func_000D6BF0": "0x000D6BF0",
     "func_001EDFC0": "0x001EDFC0",
@@ -127,32 +127,32 @@
     {
       "offset": "0x174",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086DC28"
+      "symbol": "__vt__14CVector_LANCER"
     },
     {
       "offset": "0x178",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086DC28"
+      "symbol": "__vt__14CVector_LANCER"
     },
     {
       "offset": "0x1a4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086DC28"
+      "symbol": "__vt__14CVector_LANCER"
     },
     {
       "offset": "0x1a8",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086DC28"
+      "symbol": "__vt__14CVector_LANCER"
     },
     {
       "offset": "0x1d4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086DC28"
+      "symbol": "__vt__14CVector_LANCER"
     },
     {
       "offset": "0x1d8",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086DC28"
+      "symbol": "__vt__14CVector_LANCER"
     },
     {
       "offset": "0x1e4",
@@ -162,12 +162,12 @@
     {
       "offset": "0x1f8",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086DC28"
+      "symbol": "__vt__14CVector_LANCER"
     },
     {
       "offset": "0x1fc",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086DC28"
+      "symbol": "__vt__14CVector_LANCER"
     },
     {
       "offset": "0x208",
@@ -187,12 +187,12 @@
     {
       "offset": "0x234",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086DC28"
+      "symbol": "__vt__14CVector_LANCER"
     },
     {
       "offset": "0x238",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086DC28"
+      "symbol": "__vt__14CVector_LANCER"
     },
     {
       "offset": "0x24c",
@@ -412,11 +412,11 @@
     "executable_sha256": "aa93c1f533b95c8a26994472e419d5cd623af45df9ee5586e693eabfec89b086",
     "original_bytes_sha256": "5ada489ea4dcf8cc3be10d45ca7a8d1c604568a920e57786f0eeb63cba10dca5",
     "source": "src/overlays/t57_func_00985060.cpp",
-    "source_sha256": "15f3488f9a6d1551d069a00c0b7c6400ba0f4ef2b06d6b5228a8d6d30bc9d977",
+    "source_sha256": "61a080ddd630edfccd0a8952a9adf291d2b8cad923a84fef83ae2cd37442203d",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "c6a26217f263408aaeb06b934720fe7001549ed41ad35ca666ed65557b180ce3",
+    "object_sha256": "6ff42d522f3487c4c13808cfd18122f8a45fa8918f7f5a357d549e4039347d6b",
     "compiled_function_sha256": "e2cd72dc33e10382d16ffb019a86da146492678b02fcb28648915a15bbd94744"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

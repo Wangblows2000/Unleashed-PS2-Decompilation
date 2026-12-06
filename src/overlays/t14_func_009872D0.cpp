@@ -1,8 +1,8 @@
 #include "common.h"
-struct C_0086FC70 {
+struct CVector_KEEPER {
     f32 x; f32 y; f32 z;
-    C_0086FC70(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
-    virtual ~C_0086FC70() {}
+    CVector_KEEPER(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
+    virtual ~CVector_KEEPER() {}
 };
 struct Q { u8 b[0x40]; };
 struct P { u8 u0[0x10]; s32 u10; };
@@ -46,12 +46,12 @@ extern "C" void func_002AF400(void* obj, s32 flags);
 extern "C" s32 func_002AF780(void* mgr, s32, void*, s32, s32);
 extern "C" s32 func_0039CCB0(void*, s32, Q*, void*);
 extern "C" void func_001FA490(Q*, void*);
-extern "C" C_0086FC70 func_001F9D00(const C_0086FC70&);
-extern "C" C_0086FC70 func_00984890(void*, const C_0086FC70&);
-extern "C" C_0086FC70 func_00984C20(const C_0086FC70&, void*);
-extern "C" void Vec3_Normalize(C_0086FC70*);
-extern "C" C_0086FC70 func_00985F60(const C_0086FC70&, const C_0086FC70&);
-extern "C" void func_001F9D70(Q*, const C_0086FC70&);
+extern "C" CVector_KEEPER func_001F9D00(const CVector_KEEPER&);
+extern "C" CVector_KEEPER func_00984890(void*, const CVector_KEEPER&);
+extern "C" CVector_KEEPER func_00984C20(const CVector_KEEPER&, void*);
+extern "C" void Vec3_Normalize(CVector_KEEPER*);
+extern "C" CVector_KEEPER func_00985F60(const CVector_KEEPER&, const CVector_KEEPER&);
+extern "C" void func_001F9D70(Q*, const CVector_KEEPER&);
 extern "C" s32 func_002C5D30(s32, const void*, f32, s32, s32);
 extern "C" s32 func_002C5C30(s32, s32, s32, s32);
 extern void* D_00873234;
@@ -69,9 +69,9 @@ extern "C" void func_009872D0(O* s) {
         if (!(mm != 0 && func_0039CCB0(mm, id, &q, s->u4D0))) {
             func_001FA490(&q, s->u4D0);
         }
-        func_00984890(s->uD80, func_001F9D00(*(C_0086FC70*)&q));
-        C_0086FC70 t60 = func_001F9D00(*(C_0086FC70*)&q);
-        C_0086FC70 t50 = func_00984C20(t60, s->u1260);
+        func_00984890(s->uD80, func_001F9D00(*(CVector_KEEPER*)&q));
+        CVector_KEEPER t60 = func_001F9D00(*(CVector_KEEPER*)&q);
+        CVector_KEEPER t50 = func_00984C20(t60, s->u1260);
         Vec3_Normalize(&t50);
         func_001F9D70(&q, func_00985F60(t60, t50));
         if (!D_00873234) {

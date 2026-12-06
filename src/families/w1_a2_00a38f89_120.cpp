@@ -21,11 +21,11 @@ struct C_0086F070 {
 #endif
 #ifndef DEF_C_0086F090
 #define DEF_C_0086F090
-struct C_0086F090 {
+struct CVector_GAIA_2ND {
 #if (28) - (16) > 0
     u8 pad1[(28) - (16)];
 #endif
-    virtual ~C_0086F090() {}
+    virtual ~CVector_GAIA_2ND() {}
 };
 #endif
 #ifndef DEF_C_0086F430
@@ -35,7 +35,7 @@ struct CSSonicFlyAttackCam : C_0086F070 {
 #if (16) - (0 + 4) > 0
     u8 pad2[(16) - (0 + 4)];
 #endif
-    C_0086F090 m1;
+    CVector_GAIA_2ND m1;
 };
 #endif
 CSSonicFlyAttackCam::~CSSonicFlyAttackCam() {}

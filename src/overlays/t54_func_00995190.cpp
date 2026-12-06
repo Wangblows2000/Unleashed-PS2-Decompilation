@@ -1,10 +1,10 @@
 #include "common.h"
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void func_00517E30(void*, const void*);
-struct C_0086C1D8 {
+struct CVector_BEETLE {
     f32 x, y, z;
-    C_0086C1D8(const void* p) { func_00517E30(this, p); }
-    virtual ~C_0086C1D8() {}
+    CVector_BEETLE(const void* p) { func_00517E30(this, p); }
+    virtual ~CVector_BEETLE() {}
     virtual void unk_v1();
 };
 struct V3 { f32 x, y, z; };
@@ -37,8 +37,8 @@ extern "C" void func_002AFC80(Mg*, s32);
 extern "C" s32 func_002AF860(Mg*, s32);
 extern "C" void func_000DBC90(void*, void*, M*, M*);
 extern "C" void func_001FA490(M*, const void*);
-extern "C" void func_001F9D70(M*, const C_0086C1D8*);
-extern "C" C_0086C1D8 func_00986E70(const C_0086C1D8&, const C_0086C1D8&);
+extern "C" void func_001F9D70(M*, const CVector_BEETLE*);
+extern "C" CVector_BEETLE func_00986E70(const CVector_BEETLE&, const CVector_BEETLE&);
 extern "C" void func_00995190(O* s, const V3* a, const V3* b) {
     s32 done = 0;
     for (int i = 0; i < 20; i++) {
@@ -48,7 +48,7 @@ extern "C" void func_00995190(O* s, const V3* a, const V3* b) {
                 M m2;
                 M m;
                 func_001FA490(&m, D_007C2DE0);
-                C_0086C1D8 r = func_00986E70(C_0086C1D8(a), C_0086C1D8(b));
+                CVector_BEETLE r = func_00986E70(CVector_BEETLE(a), CVector_BEETLE(b));
                 func_001F9D70(&m, &r);
                 func_000DBC90(s->uE8, s->u640, &m2, &m);
                 *h = func_002AF780(Mgr(), 0x66, &m2, 0, 0);
@@ -61,7 +61,7 @@ extern "C" void func_00995190(O* s, const V3* a, const V3* b) {
                 M m2;
                 M m;
                 func_001FA490(&m, D_007C2DE0);
-                C_0086C1D8 r = func_00986E70(C_0086C1D8(a), C_0086C1D8(&s->u694[i]));
+                CVector_BEETLE r = func_00986E70(CVector_BEETLE(a), CVector_BEETLE(&s->u694[i]));
                 func_001F9D70(&m, &r);
                 func_000DBC90(s->uE8, s->u640, &m2, &m);
                 func_002AFA80(Mgr(), *h, &m2, 0, 0);

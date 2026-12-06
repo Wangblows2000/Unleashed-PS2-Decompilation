@@ -1,13 +1,13 @@
 #include "common.h"
-struct C_0086F090;
-extern "C" void func_001F94C0(C_0086F090*);
-extern "C" void func_001F9760(C_0086F090*, const C_0086F090*);
-struct C_0086F090 {
+struct CVector_GAIA_2ND;
+extern "C" void func_001F94C0(CVector_GAIA_2ND*);
+extern "C" void func_001F9760(CVector_GAIA_2ND*, const CVector_GAIA_2ND*);
+struct CVector_GAIA_2ND {
     f32 x, y, z;
-    C_0086F090() { func_001F94C0(this); }
-    C_0086F090(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    C_0086F090(const C_0086F090& o) { func_001F9760(this, &o); }
-    virtual ~C_0086F090() {}
+    CVector_GAIA_2ND() { func_001F94C0(this); }
+    CVector_GAIA_2ND(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    CVector_GAIA_2ND(const CVector_GAIA_2ND& o) { func_001F9760(this, &o); }
+    virtual ~CVector_GAIA_2ND() {}
 };
 extern "C" void* func_0067ECC8(void*, int, unsigned int);
 struct M_009910B0 { u8 b[0x40]; };
@@ -23,14 +23,14 @@ struct O_009910B0 {
     char p0[0x9E0];
     f32 f9E0; f32 f9E4; f32 f9E8;
     char p1[0xA00 - 0x9EC];
-    C_0086F090 vA00;
+    CVector_GAIA_2ND vA00;
     char p2[0x1040 - 0xA10];
     S1040_009910B0 s;
 };
 struct T { char p0[0x5C]; O_009910B0* o; char p1[0x68 - 0x60]; s32 u68; char p2[0x78 - 0x6C]; s32 h78; };
 struct P_009910B0 {
     char p0[0x10];
-    C_0086F090 v10, v20, v30;
+    CVector_GAIA_2ND v10, v20, v30;
     char p40[0x48 - 0x40];
     s32 u48;
     f32 f4C;
@@ -69,17 +69,17 @@ extern "C" char D_007C2DD0[];
 extern "C" s32 D_00872FCC;
 extern "C" s32 func_002C5D30(u32 id, const void* a, s32 b, s32 c, f32 d);
 extern "C" s32 func_002C5C30(u32 id, s32 a, s32 b, s32 c);
-extern "C" void func_00985A60(O_009910B0*, C_0086F090*, f32);
+extern "C" void func_00985A60(O_009910B0*, CVector_GAIA_2ND*, f32);
 extern "C" void func_002AFC50(void*, s32);
-extern "C" void func_00990CB0(T*, M_009910B0*, const C_0086F090&);
-extern "C" void func_001F92F0(C_0086F090*, const C_0086F090&);
-extern "C" void func_001F92E0(C_0086F090*, const C_0086F090*);
-extern "C" void Vec3_Normalize(C_0086F090*);
-extern "C" void func_001F94D0(C_0086F090*, f32);
-extern "C" f32 func_001F93A0(C_0086F090*);
-extern "C" C_0086F090 func_001F9D00(const M_009910B0*);
-extern "C" C_0086F090 func_001F93C0(const C_0086F090*);
-extern "C" C_0086F090 func_009853F0(const C_0086F090&, const C_0086F090&);
+extern "C" void func_00990CB0(T*, M_009910B0*, const CVector_GAIA_2ND&);
+extern "C" void func_001F92F0(CVector_GAIA_2ND*, const CVector_GAIA_2ND&);
+extern "C" void func_001F92E0(CVector_GAIA_2ND*, const CVector_GAIA_2ND*);
+extern "C" void Vec3_Normalize(CVector_GAIA_2ND*);
+extern "C" void func_001F94D0(CVector_GAIA_2ND*, f32);
+extern "C" f32 func_001F93A0(CVector_GAIA_2ND*);
+extern "C" CVector_GAIA_2ND func_001F9D00(const M_009910B0*);
+extern "C" CVector_GAIA_2ND func_001F93C0(const CVector_GAIA_2ND*);
+extern "C" CVector_GAIA_2ND func_009853F0(const CVector_GAIA_2ND&, const CVector_GAIA_2ND&);
 static inline s32 sndAt(u8 flag, const void* pos) {
     u32 id = D_0099D250[0];
     if (flag) return func_002C5D30(id, pos, 0, 0, 500.0f);
@@ -88,7 +88,7 @@ static inline s32 sndAt(u8 flag, const void* pos) {
 static inline s32 snd(O_009910B0* o, f32 sc) {
     u8 flag = D_0099D254[0];
     if (flag) {
-        C_0086F090 v;
+        CVector_GAIA_2ND v;
         func_00985A60(o, &v, sc * D_0099D25C[0]);
         return sndAt(flag, &v);
     }
@@ -101,12 +101,12 @@ extern "C" void func_009910B0(T* t) {
         t->h78 = -1;
     }
     M_009910B0 m;
-    C_0086F090 off(0.0f, -30.0f, 0.0f);
+    CVector_GAIA_2ND off(0.0f, -30.0f, 0.0f);
     func_00990CB0(t, &m, off);
     u32 i = t->u68;
     if (i >= 8) i = 7;
-    C_0086F090 a(t->o->vA00);
-    C_0086F090 b(t->o->f9E0, a.y, t->o->f9E8);
+    CVector_GAIA_2ND a(t->o->vA00);
+    CVector_GAIA_2ND b(t->o->f9E0, a.y, t->o->f9E8);
     func_001F92F0(&b, a);
     Vec3_Normalize(&b);
     func_001F94D0(&b, t->o->s.f104C);

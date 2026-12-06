@@ -27,8 +27,8 @@ inline void Stop(s32 id) {
     if (m && m->on && m->impl) func_002C5000(m->impl, id, -1, -1);
 }
 extern "C" void func_001FA490(void*, const void*);
-struct C_0086D618 { f32 x, y, z; C_0086D618(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {} virtual ~C_0086D618() {} };
-struct P { f32 x, y, z; P(const C_0086D618& v) : x(v.x), y(v.y), z(v.z) {} };
+struct CVector_RAYBIRD { f32 x, y, z; CVector_RAYBIRD(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {} virtual ~CVector_RAYBIRD() {} };
+struct P { f32 x, y, z; P(const CVector_RAYBIRD& v) : x(v.x), y(v.y), z(v.z) {} };
 struct M { u8 b[0x40]; M() {} M(const M& o) { func_001FA490(this, &o); } };
 struct Q { u8 p[0x424]; s32 w424; };
 struct E { u8 p[0x5C]; Q* p5C; u8 p2[0x240 - 0x60]; M m240; };
@@ -66,9 +66,9 @@ extern void* D_00872F48;
 extern G* D_00872CE8;
 extern "C" u8 D_0098D080[];
 extern "C" void func_0048AFA0(Q*, s32, f32, f32);
-extern "C" C_0086D618 func_001F9D00(const void*);
-extern "C" C_0086D618 func_009861C0(const void*, const void*);
-extern "C" void func_001F9D70(M*, const C_0086D618*);
+extern "C" CVector_RAYBIRD func_001F9D00(const void*);
+extern "C" CVector_RAYBIRD func_009861C0(const void*, const void*);
+extern "C" void func_001F9D70(M*, const CVector_RAYBIRD*);
 extern "C" void func_001F9F50(M*, s32);
 extern "C" void func_0048C370(E*, M*, s32, f32);
 extern "C" void func_0048D490(M*, void*, u32, s32, s32);
@@ -86,8 +86,8 @@ extern "C" void func_00986960(S*);
 extern "C" void func_00447FE0(Mo*, s32, s32, f32);
 extern "C" void func_00988050(S*);
 extern "C" f32 func_001EC4E0(f32);
-struct C_0086D558 { s32 a; s32 b; s32 c; C_0086D558() : a(0) {} virtual ~C_0086D558() {} };
-struct C_0086D500 : C_0086D558 { u8 flag; s32 x; C_0086D500() : flag(0), x(0) {} virtual ~C_0086D500() {} };
+struct CMessage_RAYBIRD { s32 a; s32 b; s32 c; CMessage_RAYBIRD() : a(0) {} virtual ~CMessage_RAYBIRD() {} };
+struct Message_MsgGetRestartInfo_RAYBIRD : CMessage_RAYBIRD { u8 flag; s32 x; Message_MsgGetRestartInfo_RAYBIRD() : flag(0), x(0) {} virtual ~Message_MsgGetRestartInfo_RAYBIRD() {} };
 struct O { u8 p[0x1C];
     virtual void u0(); virtual void u1(); virtual void u2(); virtual void u3(); virtual void u4(); virtual void u5(); virtual void u6(); virtual void u7(); virtual void u8_(); virtual void u9();
     virtual void u10(); virtual void u11(); virtual void u12(); virtual void u13(); virtual void u14(); virtual void u15(); virtual void u16(); virtual void u17(); virtual void u18(); virtual void u19();
@@ -97,14 +97,14 @@ struct O { u8 p[0x1C];
     virtual void u50(); virtual void u51(); virtual void u52(); virtual void u53(); virtual void u54(); virtual void u55(); virtual void u56(); virtual void u57(); virtual void u58(); virtual void u59();
     virtual void u60(); virtual void u61(); virtual void u62(); virtual void u63(); virtual void u64(); virtual void u65(); virtual void u66(); virtual void u67(); virtual void u68(); virtual void u69();
     virtual void u70(); virtual void u71(); virtual void u72(); virtual void u73(); virtual void u74();
-    virtual void u75(C_0086D500*);
+    virtual void u75(Message_MsgGetRestartInfo_RAYBIRD*);
 };
 extern "C" O* func_001ED790(void*, s32, s32);
 extern "C" s32 func_00298870(void*, s32);
 extern "C" void func_00447460(Mo*, f32);
 extern "C" void func_009864C0(S*, s32, s32);
 extern "C" void func_0048C2A0(E*, M*);
-extern "C" C_0086D618 func_009861D0(const void*, const void*);
+extern "C" CVector_RAYBIRD func_009861D0(const void*, const void*);
 static inline void UpdSnd(S* s) {
     s32 snd;
     if (func_00539600(func_00688688(s->fC8 / s->fA40), D_0086FFF0)) {
@@ -135,7 +135,7 @@ extern "C" void func_00987200(S* s) {
     s32 b = 1;
     O* o = func_001ED790(D_00872F48, 0, 0);
     if (o) {
-        C_0086D500 l;
+        Message_MsgGetRestartInfo_RAYBIRD l;
         o->u75(&l);
         if (!l.flag) b = 0;
     }
@@ -164,7 +164,7 @@ extern "C" void func_00987200(S* s) {
         for (s32 i = 0; i < s->aAC8.n; i++) {
             M mm;
             func_0048D490(&mm, &s->aAC8, i, 0, 0);
-            func_001F9D70(&mm, &func_009861D0(&func_001F9D00(&mm), &C_0086D618(0.0f, 0.0f, 90.0f)));
+            func_001F9D70(&mm, &func_009861D0(&func_001F9D00(&mm), &CVector_RAYBIRD(0.0f, 0.0f, 90.0f)));
             func_001F9F50(&mm, 0x8000);
             func_0048C2A0(s->aAC8.get(i), &mm);
         }

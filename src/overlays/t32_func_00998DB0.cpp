@@ -1,8 +1,8 @@
 #include "common.h"
-class C_0086BA78 {
+class CVector_PHOENIX {
 public:
     f32 x, y, z;
-    virtual ~C_0086BA78() {}
+    virtual ~CVector_PHOENIX() {}
 };
 struct Q { u8 b[0x40]; };
 struct O {
@@ -13,8 +13,8 @@ extern "C" Q D_007C2DE0;
 extern "C" void func_001FA490(Q*, const Q*);
 extern "C" void func_001FA090(Q*, f32, f32, f32);
 extern "C" void func_009875B0(O*, s32, Q*);
-extern "C" C_0086BA78 func_001F9D00(const Q&);
-extern "C" void func_001F9D70(Q*, const C_0086BA78&);
+extern "C" CVector_PHOENIX func_001F9D00(const Q&);
+extern "C" void func_001F9D70(Q*, const CVector_PHOENIX&);
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void func_002AF3C0(void* obj);
 extern "C" void func_002AF400(void* obj, s32 flags);

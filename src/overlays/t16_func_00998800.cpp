@@ -1,13 +1,13 @@
 #include "common.h"
-class C_0086BA78 {
+class CVector_PHOENIX {
 public:
     f32 x, y, z;
-    virtual ~C_0086BA78() {}
+    virtual ~CVector_PHOENIX() {}
 };
-extern "C" C_0086BA78 D_007C2DD0;
-extern "C" C_0086BA78 func_00984190(C_0086BA78& a, const C_0086BA78& b);
+extern "C" CVector_PHOENIX D_007C2DD0;
+extern "C" CVector_PHOENIX func_00984190(CVector_PHOENIX& a, const CVector_PHOENIX& b);
 struct O {
-    u8 p0[0xA88]; s32 ua88; u8 p1[0xB10 - 0xA8C]; C_0086BA78 ub10;
+    u8 p0[0xA88]; s32 ua88; u8 p1[0xB10 - 0xA8C]; CVector_PHOENIX ub10;
     void func_0098C700(); void func_0098CD70(); void func_0098D9A0(); void func_0098DB10(); void func_0098E4F0();
 };
 typedef void (O::*PM)();

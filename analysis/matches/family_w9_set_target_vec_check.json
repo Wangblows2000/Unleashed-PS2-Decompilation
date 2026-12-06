@@ -27,9 +27,11 @@
    },
    "original_bytes_sha256": "c4f468a559c4f8dc186d0af7d9814696b4c9747267d091284edc7bec3e247404",
    "compiled_function_sha256": "52733ecea22afa83e371a96e2e70fc58dc7237b35a7177480f73881f266a53fc",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008D1090"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

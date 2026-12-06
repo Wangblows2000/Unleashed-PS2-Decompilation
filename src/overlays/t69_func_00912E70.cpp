@@ -42,20 +42,20 @@ struct SpB912E70 {
     UnkSharedCount pn;
     SpB912E70(const UnkSharedPtr& r) : px(r.px), pn(r.pn) {}
 };
-class C_00862350 {
+class CMessage_ENM_DAY {
 public:
     s32 unk0;
     u8 pad4[8];
-    C_00862350() : unk0(0) {}
-    virtual ~C_00862350() {}
+    CMessage_ENM_DAY() : unk0(0) {}
+    virtual ~CMessage_ENM_DAY() {}
 };
-class C_00865150 : public C_00862350 {
+class Message_MsgGetGroundInfo_ENM_DAY : public CMessage_ENM_DAY {
 public:
     C_008621F8 v;
     u8 pad20[4];
     u8 hit;
     u8 pad25[0x13];
-    virtual ~C_00865150() {}
+    virtual ~Message_MsgGetGroundInfo_ENM_DAY() {}
 };
 extern "C" u8 D_007C2DD0[];
 struct Sub912E70 {
@@ -86,7 +86,7 @@ public:
     virtual void v36(); virtual void v37(); virtual void v38(); virtual void v39(); virtual void v40(); virtual void v41();
     virtual void v42(); virtual void v43(); virtual void v44(); virtual void v45(); virtual void v46(); virtual void v47();
     virtual void v48(); virtual void v49();
-    virtual void v50(C_00865150* h);
+    virtual void v50(Message_MsgGetGroundInfo_ENM_DAY* h);
 };
 struct O912E70 {
     u8 pad0[0x20];
@@ -106,7 +106,7 @@ void InvokeTargetByIdWithFileLine(void* a, void* b, s32 c, void* d, SpB912E70 e)
 }
 extern "C" s32 func_00912E70(O912E70* s) {
     if (s->iD3C) {
-        C_00865150 h;
+        Message_MsgGetGroundInfo_ENM_DAY h;
         func_001ED790(D_00872F48, 0, 0)->v50(&h);
         if (!h.hit) return 0;
         P912E70 p;

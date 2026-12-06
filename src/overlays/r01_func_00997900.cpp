@@ -5,27 +5,27 @@ extern "C" void* D_00872F48;
 struct V { f32 x, y, z, w; };
 extern "C" void func_001F94C0(void*);
 extern "C" void func_001F9760(void*, const void*);
-class C_0086F090 {
+class CVector_GAIA_2ND {
 public:
     f32 x, y, z;
-    C_0086F090() { func_001F94C0(this); }
-    C_0086F090(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    C_0086F090(const C_0086F090& o) { func_001F9760(this, &o); }
-    virtual ~C_0086F090() {}
+    CVector_GAIA_2ND() { func_001F94C0(this); }
+    CVector_GAIA_2ND(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    CVector_GAIA_2ND(const CVector_GAIA_2ND& o) { func_001F9760(this, &o); }
+    virtual ~CVector_GAIA_2ND() {}
 };
-struct C_0086EFB8 {
+struct CMessage_GAIA_2ND {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0086EFB8() { unk0 = 0; }
-    virtual ~C_0086EFB8() {}
+    CMessage_GAIA_2ND() { unk0 = 0; }
+    virtual ~CMessage_GAIA_2ND() {}
 };
-struct Message_MsgSSoGetAtkTgtStartPos : C_0086EFB8 {
-    C_0086F090 v;
+struct Message_MsgSSoGetAtkTgtStartPos : CMessage_GAIA_2ND {
+    CVector_GAIA_2ND v;
     Message_MsgSSoGetAtkTgtStartPos() {}
     virtual ~Message_MsgSSoGetAtkTgtStartPos() {}
 };
-struct Message_MsgSSoGetAttackSpeed : C_0086EFB8 {
+struct Message_MsgSSoGetAttackSpeed : CMessage_GAIA_2ND {
     f32 f;
     Message_MsgSSoGetAttackSpeed() {}
     virtual ~Message_MsgSSoGetAttackSpeed() {}
@@ -44,23 +44,23 @@ public:
 extern "C" UnkVirt_00997900* func_001ED790(void*, s32, s32);
 extern "C" int func_00298870(int, int);
 extern "C" void func_00298AB0(int, int);
-extern "C" void func_001F97A0(V*, const C_0086F090*);
+extern "C" void func_001F97A0(V*, const CVector_GAIA_2ND*);
 extern "C" void func_00298CE0(f32, int, int, V*, V*, V*);
-extern "C" C_0086F090 func_009853F0(C_0086F090*, const C_0086F090&);
+extern "C" CVector_GAIA_2ND func_009853F0(CVector_GAIA_2ND*, const CVector_GAIA_2ND&);
 extern "C" void func_0098A670(void*);
-extern "C" void func_0098A690(void*, C_0086F090*);
-extern "C" C_0086F090 func_009866C0(C_0086F090*, const C_0086F090&);
-extern "C" void Vec3_Normalize(C_0086F090*);
-extern "C" C_0086F090 func_00997CB0(C_0086F090*, f32);
-extern "C" void func_001F92F0(C_0086F090*, const C_0086F090&);
-extern "C" void func_001F94D0(C_0086F090*, f32);
+extern "C" void func_0098A690(void*, CVector_GAIA_2ND*);
+extern "C" CVector_GAIA_2ND func_009866C0(CVector_GAIA_2ND*, const CVector_GAIA_2ND&);
+extern "C" void Vec3_Normalize(CVector_GAIA_2ND*);
+extern "C" CVector_GAIA_2ND func_00997CB0(CVector_GAIA_2ND*, f32);
+extern "C" void func_001F92F0(CVector_GAIA_2ND*, const CVector_GAIA_2ND&);
+extern "C" void func_001F94D0(CVector_GAIA_2ND*, f32);
 extern "C" void func_00985A40(void*, s32);
-struct Sub { f32 a; f32 b; int id; int pad; C_0086F090 v10; C_0086F090 v20; C_0086F090 v30; C_0086F090 v40; C_0086F090 v50; };
-struct O { char pad[0x9E0]; C_0086F090 p; Sub s; char pad2[0xA80 - 0xA50]; u8 flag; char pad3[0x1060 - 0xA81]; f32 f1060; };
-struct P { char pad[0x10]; C_0086F090 v10; };
-inline void Set(C_0086F090* d, const C_0086F090& v) { func_009853F0(d, v); }
-inline void Play(int h, Sub* s, V* v, const C_0086F090* p) {
-    C_0086F090 up(0.0f, 1.0f, 0.0f);
+struct Sub { f32 a; f32 b; int id; int pad; CVector_GAIA_2ND v10; CVector_GAIA_2ND v20; CVector_GAIA_2ND v30; CVector_GAIA_2ND v40; CVector_GAIA_2ND v50; };
+struct O { char pad[0x9E0]; CVector_GAIA_2ND p; Sub s; char pad2[0xA80 - 0xA50]; u8 flag; char pad3[0x1060 - 0xA81]; f32 f1060; };
+struct P { char pad[0x10]; CVector_GAIA_2ND v10; };
+inline void Set(CVector_GAIA_2ND* d, const CVector_GAIA_2ND& v) { func_009853F0(d, v); }
+inline void Play(int h, Sub* s, V* v, const CVector_GAIA_2ND* p) {
+    CVector_GAIA_2ND up(0.0f, 1.0f, 0.0f);
     func_001F97A0(&v[0], p);
     func_001F97A0(&v[1], &up);
     func_001F97A0(&v[2], &s->v10);
@@ -87,9 +87,9 @@ extern "C" void CSSonicFlyAttackCam_vfunc01_GAIA_2ND(P* t, O* o) {
     UnkVirt_00997900* g = func_001ED790(D_00872F48, 0, 0);
     Message_MsgSSoGetAtkTgtStartPos q;
     g->v159(&q);
-    C_0086F090 w;
+    CVector_GAIA_2ND w;
     func_0098A690(o, &w);
-    C_0086F090 c(q.v);
+    CVector_GAIA_2ND c(q.v);
     func_009853F0(&t->v10, func_009866C0(&w, c));
     Vec3_Normalize(&t->v10);
     func_001F92F0(&c, func_00997CB0(&t->v10, o->f1060));

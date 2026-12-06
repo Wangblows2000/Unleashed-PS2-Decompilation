@@ -1,14 +1,14 @@
 #include "common.h"
 extern "C" void func_001F9760(void*, const void*);
-struct C_0086FC70 {
+struct CVector_KEEPER {
     f32 x; f32 y; f32 z;
-    C_0086FC70(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
-    C_0086FC70(const C_0086FC70& o) { func_001F9760(this, &o); }
-    virtual ~C_0086FC70() {}
+    CVector_KEEPER(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
+    CVector_KEEPER(const CVector_KEEPER& o) { func_001F9760(this, &o); }
+    virtual ~CVector_KEEPER() {}
 };
-extern "C" const C_0086FC70 D_007C2DD0;
+extern "C" const CVector_KEEPER D_007C2DD0;
 struct Par { f32 a; f32 b; s32 c; f32 d; Par() : a(0), b(0), c(0), d(0) {} };
-struct Shot { Par p; C_0086FC70 v; Shot() : v(D_007C2DD0) {} };
+struct Shot { Par p; CVector_KEEPER v; Shot() : v(D_007C2DD0) {} };
 struct E2 { s32 a; s32 b; };
 struct E8 { s32 a; s32 b; };
 struct M594 { u8 p[0x128]; s32 u128; };
@@ -57,7 +57,7 @@ extern "C" s32 func_002C5C30(s32, s32, s32, s32);
 extern "C" void func_002AF3C0(void* obj);
 extern "C" void func_002AF400(void* obj, s32 flags);
 extern "C" s32 func_002AF860(void* mgr, s32);
-extern "C" C_0086FC70 func_00984890(void*, const C_0086FC70&);
+extern "C" CVector_KEEPER func_00984890(void*, const CVector_KEEPER&);
 extern "C" void func_00985F70(O*, Par*);
 extern "C" void func_0098A550(O*, f32, s32);
 struct SndMgr { u8 u0; u8 pad[3]; void* u4; };
@@ -117,7 +117,7 @@ extern "C" void func_0098A040(O* s) {
             w.p.b = 2.0f;
             w.p.c = 7;
             w.p.d = 0.5f;
-            func_00984890(&w.v, C_0086FC70(0.0f, 1.0f, 0.0f));
+            func_00984890(&w.v, CVector_KEEPER(0.0f, 1.0f, 0.0f));
             func_00985F70(s, &w.p);
         }
     }

@@ -1,18 +1,18 @@
 #include "common.h"
 extern "C" void func_001F94C0(void*);
-struct C_0086E170 { f32 x, y, z; C_0086E170() { func_001F94C0(this); } virtual ~C_0086E170() {} };
+struct CVector_DRAGOON { f32 x, y, z; CVector_DRAGOON() { func_001F94C0(this); } virtual ~CVector_DRAGOON() {} };
 struct Q { u8 b[0x40]; };
 template <class T> static inline T* addr(const T& r) { return (T*)&r; }
 struct S { u8 p[0x520]; u8 u520[0x10]; u8 u530[0x10]; };
 extern u8 D_007C2DE0[];
-extern "C" C_0086E170 func_009858E0(s32, void*);
-extern "C" C_0086E170 func_00985890(const C_0086E170&, const C_0086E170&);
+extern "C" CVector_DRAGOON func_009858E0(s32, void*);
+extern "C" CVector_DRAGOON func_00985890(const CVector_DRAGOON&, const CVector_DRAGOON&);
 extern "C" void func_001FA490(Q*, void*);
 extern "C" void func_001F9E80(Q*, void*);
-extern "C" C_0086E170 func_001F9C80(const Q&);
-extern "C" void func_00278C80(S*, C_0086E170*, const C_0086E170*, f32, f32, f32);
+extern "C" CVector_DRAGOON func_001F9C80(const Q&);
+extern "C" void func_00278C80(S*, CVector_DRAGOON*, const CVector_DRAGOON*, f32, f32, f32);
 extern "C" void func_00985900(S* s, s32 x) {
-    C_0086E170 a;
+    CVector_DRAGOON a;
     func_00985890(a, func_009858E0(x, s->u520));
     a.y = 0.0f;
     Q d;

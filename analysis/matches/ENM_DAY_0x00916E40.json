@@ -153,5 +153,5 @@
     "compiled_function_sha256": "4bad195ad1dc5c29ee1160519d52d631dc821c4f34a2dd9b26b1e960674b00d8"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

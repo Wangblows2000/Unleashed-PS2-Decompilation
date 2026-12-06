@@ -1,7 +1,7 @@
 /*
  * func_008EE4B0 -- PS2ROOT/BIN/ENM_NIGH.BIN, 0x008EE4B0, 1000 bytes. Generated from the w3_register_new_vec3_obj pattern (8 items):
  * per item, func_0010C250(list, key, new C_<vt>(D_<vec>)); key built from an address through a one-word key object
- * (sign-extended to long); C_<vt> derives from C_00866670 (inline empty constructor), takes a 3-float vector by
+ * (sign-extended to long); C_<vt> derives from CMessageProcess_MessageCallBase_ENM_NIGH (inline empty constructor), takes a 3-float vector by
  * value into x/y/z and clears the byte at +0x10. First argument unused. Names unknown (address-based).
  */
 #include "common.h"
@@ -10,61 +10,61 @@ struct UnkKeyFromAddr {
     s32 v;
     UnkKeyFromAddr(const void* p) : v((s32)p) {}
 };
-struct C_00866670 {
-    C_00866670() {}
-    virtual ~C_00866670();
+struct CMessageProcess_MessageCallBase_ENM_NIGH {
+    CMessageProcess_MessageCallBase_ENM_NIGH() {}
+    virtual ~CMessageProcess_MessageCallBase_ENM_NIGH();
 };
-extern "C" void func_0010C250(void* list, long key, C_00866670* obj);
-struct CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgGetPosition : C_00866670 {
+extern "C" void func_0010C250(void* list, long key, CMessageProcess_MessageCallBase_ENM_NIGH* obj);
+struct CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgGetPosition : CMessageProcess_MessageCallBase_ENM_NIGH {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
     CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgGetPosition(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgGetPosition();
 };
-struct CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgDamageSuccess : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgDamageSuccess : CMessageProcess_MessageCallBase_ENM_NIGH {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
     CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgDamageSuccess(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgDamageSuccess();
 };
-struct CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgDamage : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgDamage : CMessageProcess_MessageCallBase_ENM_NIGH {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
     CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgDamage(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgDamage();
 };
-struct CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgHitEventCollision : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgHitEventCollision : CMessageProcess_MessageCallBase_ENM_NIGH {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
     CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgHitEventCollision(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgHitEventCollision();
 };
-struct CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgIsFloating : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgIsFloating : CMessageProcess_MessageCallBase_ENM_NIGH {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
     CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgIsFloating(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgIsFloating();
 };
-struct CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgCanCatching : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgCanCatching : CMessageProcess_MessageCallBase_ENM_NIGH {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
     CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgCanCatching(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgCanCatching();
 };
-struct CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgSetYouEscaped : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgSetYouEscaped : CMessageProcess_MessageCallBase_ENM_NIGH {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
     CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgSetYouEscaped(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgSetYouEscaped();
 };
-struct CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgGetDamageInfo : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgGetDamageInfo : CMessageProcess_MessageCallBase_ENM_NIGH {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];

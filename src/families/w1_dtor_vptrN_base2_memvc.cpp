@@ -554,140 +554,140 @@ Message_MsgExternalTakeAddVelocity::~Message_MsgExternalTakeAddVelocity() {}
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x0098A190 (136 bytes) */
 #if FAMILY_INSTANCE == 19
-// Family template: MW C++ virtual destructor of C_0086E180 (vtable 0086E180) : C_0086E190 (vtable 0086E190) : C_0086E1A0 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgSetPosition_DRAGOON (vtable 0086E180) : CMessageTypeSet_DRAGOON (vtable 0086E190) : CMessage_DRAGOON (vtable
 // 0086E1A0), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_0086E180 owns a member at 16 of class C_0086E170 (28 - 16 bytes of data, then its vptr; inline empty
+// 12. Message_MsgSetPosition_DRAGOON owns a member at 16 of class CVector_DRAGOON (28 - 16 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0086E180Fv
+// SYMBOL: __dt__30Message_MsgSetPosition_DRAGOONFv
 #include "common.h"
-struct C_0086E1A0 {
+struct CMessage_DRAGOON {
     u8 unk0[12];
-    virtual ~C_0086E1A0() {}
+    virtual ~CMessage_DRAGOON() {}
 };
-struct C_0086E190 : C_0086E1A0 {
-    virtual ~C_0086E190() {}
+struct CMessageTypeSet_DRAGOON : CMessage_DRAGOON {
+    virtual ~CMessageTypeSet_DRAGOON() {}
 };
-struct C_0086E170 {
+struct CVector_DRAGOON {
     u8 unk0[28 - 16];
-    virtual ~C_0086E170() {}
+    virtual ~CVector_DRAGOON() {}
 };
-struct C_0086E180 : C_0086E190 {
+struct Message_MsgSetPosition_DRAGOON : CMessageTypeSet_DRAGOON {
 #if 16 - 12 - 4 > 0
     u8 pad[16 - 12 - 4];
 #endif
-    C_0086E170 m0;
-    virtual ~C_0086E180();
+    CVector_DRAGOON m0;
+    virtual ~Message_MsgSetPosition_DRAGOON();
 };
-C_0086E180::~C_0086E180() {}
+Message_MsgSetPosition_DRAGOON::~Message_MsgSetPosition_DRAGOON() {}
 #endif
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x0098BB30 (136 bytes) */
 #if FAMILY_INSTANCE == 20
-// Family template: MW C++ virtual destructor of C_0086E358 (vtable 0086E358) : C_0086E190 (vtable 0086E190) : C_0086E1A0 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgDamageSuccess_DRAGOON (vtable 0086E358) : CMessageTypeSet_DRAGOON (vtable 0086E190) : CMessage_DRAGOON (vtable
 // 0086E1A0), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_0086E358 owns a member at 48 of class C_0086E170 (60 - 48 bytes of data, then its vptr; inline empty
+// 12. Message_MsgDamageSuccess_DRAGOON owns a member at 48 of class CVector_DRAGOON (60 - 48 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0086E358Fv
+// SYMBOL: __dt__32Message_MsgDamageSuccess_DRAGOONFv
 #include "common.h"
-struct C_0086E1A0 {
+struct CMessage_DRAGOON {
     u8 unk0[12];
-    virtual ~C_0086E1A0() {}
+    virtual ~CMessage_DRAGOON() {}
 };
-struct C_0086E190 : C_0086E1A0 {
-    virtual ~C_0086E190() {}
+struct CMessageTypeSet_DRAGOON : CMessage_DRAGOON {
+    virtual ~CMessageTypeSet_DRAGOON() {}
 };
-struct C_0086E170 {
+struct CVector_DRAGOON {
     u8 unk0[60 - 48];
-    virtual ~C_0086E170() {}
+    virtual ~CVector_DRAGOON() {}
 };
-struct C_0086E358 : C_0086E190 {
+struct Message_MsgDamageSuccess_DRAGOON : CMessageTypeSet_DRAGOON {
 #if 48 - 12 - 4 > 0
     u8 pad[48 - 12 - 4];
 #endif
-    C_0086E170 m0;
-    virtual ~C_0086E358();
+    CVector_DRAGOON m0;
+    virtual ~Message_MsgDamageSuccess_DRAGOON();
 };
-C_0086E358::~C_0086E358() {}
+Message_MsgDamageSuccess_DRAGOON::~Message_MsgDamageSuccess_DRAGOON() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008D2940 (136 bytes) */
 #if FAMILY_INSTANCE == 21
-// Family template: MW C++ virtual destructor of C_008622F8 (vtable 008622F8) : C_00862308 (vtable 00862308) : C_00862350 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgDamageSuccess_ENM_DAY (vtable 008622F8) : CMessageTypeSet_ENM_DAY (vtable 00862308) : CMessage_ENM_DAY (vtable
 // 00862350), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_008622F8 owns a member at 48 of class C_008621F8 (60 - 48 bytes of data, then its vptr; inline empty
+// 12. Message_MsgDamageSuccess_ENM_DAY owns a member at 48 of class C_008621F8 (60 - 48 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_008622F8Fv
+// SYMBOL: __dt__32Message_MsgDamageSuccess_ENM_DAYFv
 #include "common.h"
-struct C_00862350 {
+struct CMessage_ENM_DAY {
     u8 unk0[12];
-    virtual ~C_00862350() {}
+    virtual ~CMessage_ENM_DAY() {}
 };
-struct C_00862308 : C_00862350 {
-    virtual ~C_00862308() {}
+struct CMessageTypeSet_ENM_DAY : CMessage_ENM_DAY {
+    virtual ~CMessageTypeSet_ENM_DAY() {}
 };
 struct C_008621F8 {
     u8 unk0[60 - 48];
     virtual ~C_008621F8() {}
 };
-struct C_008622F8 : C_00862308 {
+struct Message_MsgDamageSuccess_ENM_DAY : CMessageTypeSet_ENM_DAY {
 #if 48 - 12 - 4 > 0
     u8 pad[48 - 12 - 4];
 #endif
     C_008621F8 m0;
-    virtual ~C_008622F8();
+    virtual ~Message_MsgDamageSuccess_ENM_DAY();
 };
-C_008622F8::~C_008622F8() {}
+Message_MsgDamageSuccess_ENM_DAY::~Message_MsgDamageSuccess_ENM_DAY() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008D2B10 (136 bytes) */
 #if FAMILY_INSTANCE == 22
-// Family template: MW C++ virtual destructor of C_008622C8 (vtable 008622C8) : C_00862308 (vtable 00862308) : C_00862350 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgAddExternalForceReserve_ENM_DAY (vtable 008622C8) : CMessageTypeSet_ENM_DAY (vtable 00862308) : CMessage_ENM_DAY (vtable
 // 00862350), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_008622C8 owns a member at 16 of class C_008621F8 (28 - 16 bytes of data, then its vptr; inline empty
+// 12. Message_MsgAddExternalForceReserve_ENM_DAY owns a member at 16 of class C_008621F8 (28 - 16 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_008622C8Fv
+// SYMBOL: __dt__42Message_MsgAddExternalForceReserve_ENM_DAYFv
 #include "common.h"
-struct C_00862350 {
+struct CMessage_ENM_DAY {
     u8 unk0[12];
-    virtual ~C_00862350() {}
+    virtual ~CMessage_ENM_DAY() {}
 };
-struct C_00862308 : C_00862350 {
-    virtual ~C_00862308() {}
+struct CMessageTypeSet_ENM_DAY : CMessage_ENM_DAY {
+    virtual ~CMessageTypeSet_ENM_DAY() {}
 };
 struct C_008621F8 {
     u8 unk0[28 - 16];
     virtual ~C_008621F8() {}
 };
-struct C_008622C8 : C_00862308 {
+struct Message_MsgAddExternalForceReserve_ENM_DAY : CMessageTypeSet_ENM_DAY {
 #if 16 - 12 - 4 > 0
     u8 pad[16 - 12 - 4];
 #endif
     C_008621F8 m0;
-    virtual ~C_008622C8();
+    virtual ~Message_MsgAddExternalForceReserve_ENM_DAY();
 };
-C_008622C8::~C_008622C8() {}
+Message_MsgAddExternalForceReserve_ENM_DAY::~Message_MsgAddExternalForceReserve_ENM_DAY() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008FFA40 (136 bytes) */
 #if FAMILY_INSTANCE == 23
-// Family template: MW C++ virtual destructor of Message_MsgBreakShield (vtable 00864468) : C_00862308 (vtable 00862308) : C_00862350 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgBreakShield (vtable 00864468) : CMessageTypeSet_ENM_DAY (vtable 00862308) : CMessage_ENM_DAY (vtable
 // 00862350), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
 // 12. Message_MsgBreakShield owns a member at 16 of class C_008621F8 (28 - 16 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__22Message_MsgBreakShieldFv
 #include "common.h"
-struct C_00862350 {
+struct CMessage_ENM_DAY {
     u8 unk0[12];
-    virtual ~C_00862350() {}
+    virtual ~CMessage_ENM_DAY() {}
 };
-struct C_00862308 : C_00862350 {
-    virtual ~C_00862308() {}
+struct CMessageTypeSet_ENM_DAY : CMessage_ENM_DAY {
+    virtual ~CMessageTypeSet_ENM_DAY() {}
 };
 struct C_008621F8 {
     u8 unk0[28 - 16];
     virtual ~C_008621F8() {}
 };
-struct Message_MsgBreakShield : C_00862308 {
+struct Message_MsgBreakShield : CMessageTypeSet_ENM_DAY {
 #if 16 - 12 - 4 > 0
     u8 pad[16 - 12 - 4];
 #endif
@@ -699,231 +699,231 @@ Message_MsgBreakShield::~Message_MsgBreakShield() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00910C20 (136 bytes) */
 #if FAMILY_INSTANCE == 24
-// Family template: MW C++ virtual destructor of C_00865150 (vtable 00865150) : C_00862340 (vtable 00862340) : C_00862350 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgGetGroundInfo_ENM_DAY (vtable 00865150) : CMessageTypeGet_ENM_DAY (vtable 00862340) : CMessage_ENM_DAY (vtable
 // 00862350), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_00865150 owns a member at 16 of class C_008621F8 (28 - 16 bytes of data, then its vptr; inline empty
+// 12. Message_MsgGetGroundInfo_ENM_DAY owns a member at 16 of class C_008621F8 (28 - 16 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00865150Fv
+// SYMBOL: __dt__32Message_MsgGetGroundInfo_ENM_DAYFv
 #include "common.h"
-struct C_00862350 {
+struct CMessage_ENM_DAY {
     u8 unk0[12];
-    virtual ~C_00862350() {}
+    virtual ~CMessage_ENM_DAY() {}
 };
-struct C_00862340 : C_00862350 {
-    virtual ~C_00862340() {}
+struct CMessageTypeGet_ENM_DAY : CMessage_ENM_DAY {
+    virtual ~CMessageTypeGet_ENM_DAY() {}
 };
 struct C_008621F8 {
     u8 unk0[28 - 16];
     virtual ~C_008621F8() {}
 };
-struct C_00865150 : C_00862340 {
+struct Message_MsgGetGroundInfo_ENM_DAY : CMessageTypeGet_ENM_DAY {
 #if 16 - 12 - 4 > 0
     u8 pad[16 - 12 - 4];
 #endif
     C_008621F8 m0;
-    virtual ~C_00865150();
+    virtual ~Message_MsgGetGroundInfo_ENM_DAY();
 };
-C_00865150::~C_00865150() {}
+Message_MsgGetGroundInfo_ENM_DAY::~Message_MsgGetGroundInfo_ENM_DAY() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0091E250 (136 bytes) */
 #if FAMILY_INSTANCE == 25
-// Family template: MW C++ virtual destructor of C_00865538 (vtable 00865538) : C_00862308 (vtable 00862308) : C_00862350 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgSetPosition_ENM_DAY (vtable 00865538) : CMessageTypeSet_ENM_DAY (vtable 00862308) : CMessage_ENM_DAY (vtable
 // 00862350), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_00865538 owns a member at 16 of class C_008621F8 (28 - 16 bytes of data, then its vptr; inline empty
+// 12. Message_MsgSetPosition_ENM_DAY owns a member at 16 of class C_008621F8 (28 - 16 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00865538Fv
+// SYMBOL: __dt__30Message_MsgSetPosition_ENM_DAYFv
 #include "common.h"
-struct C_00862350 {
+struct CMessage_ENM_DAY {
     u8 unk0[12];
-    virtual ~C_00862350() {}
+    virtual ~CMessage_ENM_DAY() {}
 };
-struct C_00862308 : C_00862350 {
-    virtual ~C_00862308() {}
+struct CMessageTypeSet_ENM_DAY : CMessage_ENM_DAY {
+    virtual ~CMessageTypeSet_ENM_DAY() {}
 };
 struct C_008621F8 {
     u8 unk0[28 - 16];
     virtual ~C_008621F8() {}
 };
-struct C_00865538 : C_00862308 {
+struct Message_MsgSetPosition_ENM_DAY : CMessageTypeSet_ENM_DAY {
 #if 16 - 12 - 4 > 0
     u8 pad[16 - 12 - 4];
 #endif
     C_008621F8 m0;
-    virtual ~C_00865538();
+    virtual ~Message_MsgSetPosition_ENM_DAY();
 };
-C_00865538::~C_00865538() {}
+Message_MsgSetPosition_ENM_DAY::~Message_MsgSetPosition_ENM_DAY() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0092E940 (136 bytes) */
 #if FAMILY_INSTANCE == 26
-// Family template: MW C++ virtual destructor of C_008659A8 (vtable 008659A8) : C_00862340 (vtable 00862340) : C_00862350 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgGetHorzVelocity_ENM_DAY (vtable 008659A8) : CMessageTypeGet_ENM_DAY (vtable 00862340) : CMessage_ENM_DAY (vtable
 // 00862350), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_008659A8 owns a member at 16 of class C_008621F8 (28 - 16 bytes of data, then its vptr; inline empty
+// 12. Message_MsgGetHorzVelocity_ENM_DAY owns a member at 16 of class C_008621F8 (28 - 16 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_008659A8Fv
+// SYMBOL: __dt__34Message_MsgGetHorzVelocity_ENM_DAYFv
 #include "common.h"
-struct C_00862350 {
+struct CMessage_ENM_DAY {
     u8 unk0[12];
-    virtual ~C_00862350() {}
+    virtual ~CMessage_ENM_DAY() {}
 };
-struct C_00862340 : C_00862350 {
-    virtual ~C_00862340() {}
+struct CMessageTypeGet_ENM_DAY : CMessage_ENM_DAY {
+    virtual ~CMessageTypeGet_ENM_DAY() {}
 };
 struct C_008621F8 {
     u8 unk0[28 - 16];
     virtual ~C_008621F8() {}
 };
-struct C_008659A8 : C_00862340 {
+struct Message_MsgGetHorzVelocity_ENM_DAY : CMessageTypeGet_ENM_DAY {
 #if 16 - 12 - 4 > 0
     u8 pad[16 - 12 - 4];
 #endif
     C_008621F8 m0;
-    virtual ~C_008659A8();
+    virtual ~Message_MsgGetHorzVelocity_ENM_DAY();
 };
-C_008659A8::~C_008659A8() {}
+Message_MsgGetHorzVelocity_ENM_DAY::~Message_MsgGetHorzVelocity_ENM_DAY() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008D6D90 (136 bytes) */
 #if FAMILY_INSTANCE == 27
-// Family template: MW C++ virtual destructor of C_008666C8 (vtable 008666C8) : C_00866708 (vtable 00866708) : C_00866758 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgDamageSuccess_ENM_NIGH (vtable 008666C8) : CMessageTypeSet_ENM_NIGH (vtable 00866708) : CMessage_ENM_NIGH (vtable
 // 00866758), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_008666C8 owns a member at 48 of class C_00866548 (60 - 48 bytes of data, then its vptr; inline empty
+// 12. Message_MsgDamageSuccess_ENM_NIGH owns a member at 48 of class C_00866548 (60 - 48 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_008666C8Fv
+// SYMBOL: __dt__33Message_MsgDamageSuccess_ENM_NIGHFv
 #include "common.h"
-struct C_00866758 {
+struct CMessage_ENM_NIGH {
     u8 unk0[12];
-    virtual ~C_00866758() {}
+    virtual ~CMessage_ENM_NIGH() {}
 };
-struct C_00866708 : C_00866758 {
-    virtual ~C_00866708() {}
+struct CMessageTypeSet_ENM_NIGH : CMessage_ENM_NIGH {
+    virtual ~CMessageTypeSet_ENM_NIGH() {}
 };
 struct C_00866548 {
     u8 unk0[60 - 48];
     virtual ~C_00866548() {}
 };
-struct C_008666C8 : C_00866708 {
+struct Message_MsgDamageSuccess_ENM_NIGH : CMessageTypeSet_ENM_NIGH {
 #if 48 - 12 - 4 > 0
     u8 pad[48 - 12 - 4];
 #endif
     C_00866548 m0;
-    virtual ~C_008666C8();
+    virtual ~Message_MsgDamageSuccess_ENM_NIGH();
 };
-C_008666C8::~C_008666C8() {}
+Message_MsgDamageSuccess_ENM_NIGH::~Message_MsgDamageSuccess_ENM_NIGH() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0090AFC0 (136 bytes) */
 #if FAMILY_INSTANCE == 28
-// Family template: MW C++ virtual destructor of C_008682E8 (vtable 008682E8) : C_00866708 (vtable 00866708) : C_00866758 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgShakeCamera_ENM_NIGH (vtable 008682E8) : CMessageTypeSet_ENM_NIGH (vtable 00866708) : CMessage_ENM_NIGH (vtable
 // 00866758), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_008682E8 owns a member at 32 of class C_00866548 (44 - 32 bytes of data, then its vptr; inline empty
+// 12. Message_MsgShakeCamera_ENM_NIGH owns a member at 32 of class C_00866548 (44 - 32 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_008682E8Fv
+// SYMBOL: __dt__31Message_MsgShakeCamera_ENM_NIGHFv
 #include "common.h"
-struct C_00866758 {
+struct CMessage_ENM_NIGH {
     u8 unk0[12];
-    virtual ~C_00866758() {}
+    virtual ~CMessage_ENM_NIGH() {}
 };
-struct C_00866708 : C_00866758 {
-    virtual ~C_00866708() {}
+struct CMessageTypeSet_ENM_NIGH : CMessage_ENM_NIGH {
+    virtual ~CMessageTypeSet_ENM_NIGH() {}
 };
 struct C_00866548 {
     u8 unk0[44 - 32];
     virtual ~C_00866548() {}
 };
-struct C_008682E8 : C_00866708 {
+struct Message_MsgShakeCamera_ENM_NIGH : CMessageTypeSet_ENM_NIGH {
 #if 32 - 12 - 4 > 0
     u8 pad[32 - 12 - 4];
 #endif
     C_00866548 m0;
-    virtual ~C_008682E8();
+    virtual ~Message_MsgShakeCamera_ENM_NIGH();
 };
-C_008682E8::~C_008682E8() {}
+Message_MsgShakeCamera_ENM_NIGH::~Message_MsgShakeCamera_ENM_NIGH() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00943DA0 (136 bytes) */
 #if FAMILY_INSTANCE == 29
-// Family template: MW C++ virtual destructor of C_0086A138 (vtable 0086A138) : C_00866708 (vtable 00866708) : C_00866758 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgAddExternalForceReserve_ENM_NIGH (vtable 0086A138) : CMessageTypeSet_ENM_NIGH (vtable 00866708) : CMessage_ENM_NIGH (vtable
 // 00866758), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_0086A138 owns a member at 16 of class C_00866548 (28 - 16 bytes of data, then its vptr; inline empty
+// 12. Message_MsgAddExternalForceReserve_ENM_NIGH owns a member at 16 of class C_00866548 (28 - 16 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0086A138Fv
+// SYMBOL: __dt__43Message_MsgAddExternalForceReserve_ENM_NIGHFv
 #include "common.h"
-struct C_00866758 {
+struct CMessage_ENM_NIGH {
     u8 unk0[12];
-    virtual ~C_00866758() {}
+    virtual ~CMessage_ENM_NIGH() {}
 };
-struct C_00866708 : C_00866758 {
-    virtual ~C_00866708() {}
+struct CMessageTypeSet_ENM_NIGH : CMessage_ENM_NIGH {
+    virtual ~CMessageTypeSet_ENM_NIGH() {}
 };
 struct C_00866548 {
     u8 unk0[28 - 16];
     virtual ~C_00866548() {}
 };
-struct C_0086A138 : C_00866708 {
+struct Message_MsgAddExternalForceReserve_ENM_NIGH : CMessageTypeSet_ENM_NIGH {
 #if 16 - 12 - 4 > 0
     u8 pad[16 - 12 - 4];
 #endif
     C_00866548 m0;
-    virtual ~C_0086A138();
+    virtual ~Message_MsgAddExternalForceReserve_ENM_NIGH();
 };
-C_0086A138::~C_0086A138() {}
+Message_MsgAddExternalForceReserve_ENM_NIGH::~Message_MsgAddExternalForceReserve_ENM_NIGH() {}
 #endif
 
 /* PS2ROOT/BIN/GAIA_1ST.BIN 0x009885B0 (136 bytes) */
 #if FAMILY_INSTANCE == 30
-// Family template: MW C++ virtual destructor of C_0086F858 (vtable 0086F858) : C_0086F868 (vtable 0086F868) : C_0086F8D8 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgDamageSuccess_GAIA_1ST (vtable 0086F858) : CMessageTypeSet_GAIA_1ST (vtable 0086F868) : CMessage_GAIA_1ST (vtable
 // 0086F8D8), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_0086F858 owns a member at 48 of class C_0086F788 (60 - 48 bytes of data, then its vptr; inline empty
+// 12. Message_MsgDamageSuccess_GAIA_1ST owns a member at 48 of class CVector_GAIA_1ST (60 - 48 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0086F858Fv
+// SYMBOL: __dt__33Message_MsgDamageSuccess_GAIA_1STFv
 #include "common.h"
-struct C_0086F8D8 {
+struct CMessage_GAIA_1ST {
     u8 unk0[12];
-    virtual ~C_0086F8D8() {}
+    virtual ~CMessage_GAIA_1ST() {}
 };
-struct C_0086F868 : C_0086F8D8 {
-    virtual ~C_0086F868() {}
+struct CMessageTypeSet_GAIA_1ST : CMessage_GAIA_1ST {
+    virtual ~CMessageTypeSet_GAIA_1ST() {}
 };
-struct C_0086F788 {
+struct CVector_GAIA_1ST {
     u8 unk0[60 - 48];
-    virtual ~C_0086F788() {}
+    virtual ~CVector_GAIA_1ST() {}
 };
-struct C_0086F858 : C_0086F868 {
+struct Message_MsgDamageSuccess_GAIA_1ST : CMessageTypeSet_GAIA_1ST {
 #if 48 - 12 - 4 > 0
     u8 pad[48 - 12 - 4];
 #endif
-    C_0086F788 m0;
-    virtual ~C_0086F858();
+    CVector_GAIA_1ST m0;
+    virtual ~Message_MsgDamageSuccess_GAIA_1ST();
 };
-C_0086F858::~C_0086F858() {}
+Message_MsgDamageSuccess_GAIA_1ST::~Message_MsgDamageSuccess_GAIA_1ST() {}
 #endif
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x00984C90 (136 bytes) */
 #if FAMILY_INSTANCE == 31
-// Family template: MW C++ virtual destructor of Message_MsgSSoSetCenterPos (vtable 0086EF98) : C_0086EFA8 (vtable 0086EFA8) : C_0086EFB8 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgSSoSetCenterPos (vtable 0086EF98) : CMessageTypeSet_GAIA_2ND (vtable 0086EFA8) : CMessage_GAIA_2ND (vtable
 // 0086EFB8), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. Message_MsgSSoSetCenterPos owns a member at 16 of class C_0086F090 (28 - 16 bytes of data, then its vptr; inline empty
+// 12. Message_MsgSSoSetCenterPos owns a member at 16 of class CVector_GAIA_2ND (28 - 16 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__26Message_MsgSSoSetCenterPosFv
 #include "common.h"
-struct C_0086EFB8 {
+struct CMessage_GAIA_2ND {
     u8 unk0[12];
-    virtual ~C_0086EFB8() {}
+    virtual ~CMessage_GAIA_2ND() {}
 };
-struct C_0086EFA8 : C_0086EFB8 {
-    virtual ~C_0086EFA8() {}
+struct CMessageTypeSet_GAIA_2ND : CMessage_GAIA_2ND {
+    virtual ~CMessageTypeSet_GAIA_2ND() {}
 };
-struct C_0086F090 {
+struct CVector_GAIA_2ND {
     u8 unk0[28 - 16];
-    virtual ~C_0086F090() {}
+    virtual ~CVector_GAIA_2ND() {}
 };
-struct Message_MsgSSoSetCenterPos : C_0086EFA8 {
+struct Message_MsgSSoSetCenterPos : CMessageTypeSet_GAIA_2ND {
 #if 16 - 12 - 4 > 0
     u8 pad[16 - 12 - 4];
 #endif
-    C_0086F090 m0;
+    CVector_GAIA_2ND m0;
     virtual ~Message_MsgSSoSetCenterPos();
 };
 Message_MsgSSoSetCenterPos::~Message_MsgSSoSetCenterPos() {}
@@ -931,28 +931,28 @@ Message_MsgSSoSetCenterPos::~Message_MsgSSoSetCenterPos() {}
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x00997C20 (136 bytes) */
 #if FAMILY_INSTANCE == 32
-// Family template: MW C++ virtual destructor of Message_MsgSSoGetAtkTgtStartPos (vtable 0086F420) : C_0086EF68 (vtable 0086EF68) : C_0086EFB8 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgSSoGetAtkTgtStartPos (vtable 0086F420) : CMessageTypeGet_GAIA_2ND (vtable 0086EF68) : CMessage_GAIA_2ND (vtable
 // 0086EFB8), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. Message_MsgSSoGetAtkTgtStartPos owns a member at 16 of class C_0086F090 (28 - 16 bytes of data, then its vptr; inline empty
+// 12. Message_MsgSSoGetAtkTgtStartPos owns a member at 16 of class CVector_GAIA_2ND (28 - 16 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__31Message_MsgSSoGetAtkTgtStartPosFv
 #include "common.h"
-struct C_0086EFB8 {
+struct CMessage_GAIA_2ND {
     u8 unk0[12];
-    virtual ~C_0086EFB8() {}
+    virtual ~CMessage_GAIA_2ND() {}
 };
-struct C_0086EF68 : C_0086EFB8 {
-    virtual ~C_0086EF68() {}
+struct CMessageTypeGet_GAIA_2ND : CMessage_GAIA_2ND {
+    virtual ~CMessageTypeGet_GAIA_2ND() {}
 };
-struct C_0086F090 {
+struct CVector_GAIA_2ND {
     u8 unk0[28 - 16];
-    virtual ~C_0086F090() {}
+    virtual ~CVector_GAIA_2ND() {}
 };
-struct Message_MsgSSoGetAtkTgtStartPos : C_0086EF68 {
+struct Message_MsgSSoGetAtkTgtStartPos : CMessageTypeGet_GAIA_2ND {
 #if 16 - 12 - 4 > 0
     u8 pad[16 - 12 - 4];
 #endif
-    C_0086F090 m0;
+    CVector_GAIA_2ND m0;
     virtual ~Message_MsgSSoGetAtkTgtStartPos();
 };
 Message_MsgSSoGetAtkTgtStartPos::~Message_MsgSSoGetAtkTgtStartPos() {}
@@ -960,28 +960,28 @@ Message_MsgSSoGetAtkTgtStartPos::~Message_MsgSSoGetAtkTgtStartPos() {}
 
 /* PS2ROOT/BIN/KEEPER.BIN 0x009921A0 (136 bytes) */
 #if FAMILY_INSTANCE == 33
-// Family template: MW C++ virtual destructor of C_0086FCF8 (vtable 0086FCF8) : C_0086FD08 (vtable 0086FD08) : C_0086FD58 (vtable
+// Family template: MW C++ virtual destructor of C_0086FCF8 (vtable 0086FCF8) : CMessageTypeSet_KEEPER (vtable 0086FD08) : CMessage_KEEPER (vtable
 // 0086FD58), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_0086FCF8 owns a member at 48 of class C_0086FC70 (60 - 48 bytes of data, then its vptr; inline empty
+// 12. C_0086FCF8 owns a member at 48 of class CVector_KEEPER (60 - 48 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__10C_0086FCF8Fv
 #include "common.h"
-struct C_0086FD58 {
+struct CMessage_KEEPER {
     u8 unk0[12];
-    virtual ~C_0086FD58() {}
+    virtual ~CMessage_KEEPER() {}
 };
-struct C_0086FD08 : C_0086FD58 {
-    virtual ~C_0086FD08() {}
+struct CMessageTypeSet_KEEPER : CMessage_KEEPER {
+    virtual ~CMessageTypeSet_KEEPER() {}
 };
-struct C_0086FC70 {
+struct CVector_KEEPER {
     u8 unk0[60 - 48];
-    virtual ~C_0086FC70() {}
+    virtual ~CVector_KEEPER() {}
 };
-struct C_0086FCF8 : C_0086FD08 {
+struct C_0086FCF8 : CMessageTypeSet_KEEPER {
 #if 48 - 12 - 4 > 0
     u8 pad[48 - 12 - 4];
 #endif
-    C_0086FC70 m0;
+    CVector_KEEPER m0;
     virtual ~C_0086FCF8();
 };
 C_0086FCF8::~C_0086FCF8() {}
@@ -989,144 +989,144 @@ C_0086FCF8::~C_0086FCF8() {}
 
 /* PS2ROOT/BIN/KEEPER.BIN 0x00992660 (136 bytes) */
 #if FAMILY_INSTANCE == 34
-// Family template: MW C++ virtual destructor of C_0086FC98 (vtable 0086FC98) : C_0086FD08 (vtable 0086FD08) : C_0086FD58 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgShakeCamera_KEEPER (vtable 0086FC98) : CMessageTypeSet_KEEPER (vtable 0086FD08) : CMessage_KEEPER (vtable
 // 0086FD58), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_0086FC98 owns a member at 32 of class C_0086FC70 (44 - 32 bytes of data, then its vptr; inline empty
+// 12. Message_MsgShakeCamera_KEEPER owns a member at 32 of class CVector_KEEPER (44 - 32 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0086FC98Fv
+// SYMBOL: __dt__29Message_MsgShakeCamera_KEEPERFv
 #include "common.h"
-struct C_0086FD58 {
+struct CMessage_KEEPER {
     u8 unk0[12];
-    virtual ~C_0086FD58() {}
+    virtual ~CMessage_KEEPER() {}
 };
-struct C_0086FD08 : C_0086FD58 {
-    virtual ~C_0086FD08() {}
+struct CMessageTypeSet_KEEPER : CMessage_KEEPER {
+    virtual ~CMessageTypeSet_KEEPER() {}
 };
-struct C_0086FC70 {
+struct CVector_KEEPER {
     u8 unk0[44 - 32];
-    virtual ~C_0086FC70() {}
+    virtual ~CVector_KEEPER() {}
 };
-struct C_0086FC98 : C_0086FD08 {
+struct Message_MsgShakeCamera_KEEPER : CMessageTypeSet_KEEPER {
 #if 32 - 12 - 4 > 0
     u8 pad[32 - 12 - 4];
 #endif
-    C_0086FC70 m0;
-    virtual ~C_0086FC98();
+    CVector_KEEPER m0;
+    virtual ~Message_MsgShakeCamera_KEEPER();
 };
-C_0086FC98::~C_0086FC98() {}
+Message_MsgShakeCamera_KEEPER::~Message_MsgShakeCamera_KEEPER() {}
 #endif
 
 /* PS2ROOT/BIN/KEEPER.BIN 0x00999740 (136 bytes) */
 #if FAMILY_INSTANCE == 35
-// Family template: MW C++ virtual destructor of C_0086FD68 (vtable 0086FD68) : C_0086FD08 (vtable 0086FD08) : C_0086FD58 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgSetPosition_KEEPER (vtable 0086FD68) : CMessageTypeSet_KEEPER (vtable 0086FD08) : CMessage_KEEPER (vtable
 // 0086FD58), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_0086FD68 owns a member at 16 of class C_0086FC70 (28 - 16 bytes of data, then its vptr; inline empty
+// 12. Message_MsgSetPosition_KEEPER owns a member at 16 of class CVector_KEEPER (28 - 16 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0086FD68Fv
+// SYMBOL: __dt__29Message_MsgSetPosition_KEEPERFv
 #include "common.h"
-struct C_0086FD58 {
+struct CMessage_KEEPER {
     u8 unk0[12];
-    virtual ~C_0086FD58() {}
+    virtual ~CMessage_KEEPER() {}
 };
-struct C_0086FD08 : C_0086FD58 {
-    virtual ~C_0086FD08() {}
+struct CMessageTypeSet_KEEPER : CMessage_KEEPER {
+    virtual ~CMessageTypeSet_KEEPER() {}
 };
-struct C_0086FC70 {
+struct CVector_KEEPER {
     u8 unk0[28 - 16];
-    virtual ~C_0086FC70() {}
+    virtual ~CVector_KEEPER() {}
 };
-struct C_0086FD68 : C_0086FD08 {
+struct Message_MsgSetPosition_KEEPER : CMessageTypeSet_KEEPER {
 #if 16 - 12 - 4 > 0
     u8 pad[16 - 12 - 4];
 #endif
-    C_0086FC70 m0;
-    virtual ~C_0086FD68();
+    CVector_KEEPER m0;
+    virtual ~Message_MsgSetPosition_KEEPER();
 };
-C_0086FD68::~C_0086FD68() {}
+Message_MsgSetPosition_KEEPER::~Message_MsgSetPosition_KEEPER() {}
 #endif
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00989510 (136 bytes) */
 #if FAMILY_INSTANCE == 36
-// Family template: MW C++ virtual destructor of C_0086DAF0 (vtable 0086DAF0) : C_0086DB40 (vtable 0086DB40) : C_0086DB50 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgGetGroundInfo_LANCER (vtable 0086DAF0) : CMessageTypeGet_LANCER (vtable 0086DB40) : CMessage_LANCER (vtable
 // 0086DB50), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_0086DAF0 owns a member at 16 of class C_0086DC28 (28 - 16 bytes of data, then its vptr; inline empty
+// 12. Message_MsgGetGroundInfo_LANCER owns a member at 16 of class CVector_LANCER (28 - 16 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0086DAF0Fv
+// SYMBOL: __dt__31Message_MsgGetGroundInfo_LANCERFv
 #include "common.h"
-struct C_0086DB50 {
+struct CMessage_LANCER {
     u8 unk0[12];
-    virtual ~C_0086DB50() {}
+    virtual ~CMessage_LANCER() {}
 };
-struct C_0086DB40 : C_0086DB50 {
-    virtual ~C_0086DB40() {}
+struct CMessageTypeGet_LANCER : CMessage_LANCER {
+    virtual ~CMessageTypeGet_LANCER() {}
 };
-struct C_0086DC28 {
+struct CVector_LANCER {
     u8 unk0[28 - 16];
-    virtual ~C_0086DC28() {}
+    virtual ~CVector_LANCER() {}
 };
-struct C_0086DAF0 : C_0086DB40 {
+struct Message_MsgGetGroundInfo_LANCER : CMessageTypeGet_LANCER {
 #if 16 - 12 - 4 > 0
     u8 pad[16 - 12 - 4];
 #endif
-    C_0086DC28 m0;
-    virtual ~C_0086DAF0();
+    CVector_LANCER m0;
+    virtual ~Message_MsgGetGroundInfo_LANCER();
 };
-C_0086DAF0::~C_0086DAF0() {}
+Message_MsgGetGroundInfo_LANCER::~Message_MsgGetGroundInfo_LANCER() {}
 #endif
 
 /* PS2ROOT/BIN/LANCER.BIN 0x0098A520 (136 bytes) */
 #if FAMILY_INSTANCE == 37
-// Family template: MW C++ virtual destructor of C_0086DAE0 (vtable 0086DAE0) : C_0086DB10 (vtable 0086DB10) : C_0086DB50 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgSetPosition_LANCER (vtable 0086DAE0) : CMessageTypeSet_LANCER (vtable 0086DB10) : CMessage_LANCER (vtable
 // 0086DB50), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_0086DAE0 owns a member at 16 of class C_0086DC28 (28 - 16 bytes of data, then its vptr; inline empty
+// 12. Message_MsgSetPosition_LANCER owns a member at 16 of class CVector_LANCER (28 - 16 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0086DAE0Fv
+// SYMBOL: __dt__29Message_MsgSetPosition_LANCERFv
 #include "common.h"
-struct C_0086DB50 {
+struct CMessage_LANCER {
     u8 unk0[12];
-    virtual ~C_0086DB50() {}
+    virtual ~CMessage_LANCER() {}
 };
-struct C_0086DB10 : C_0086DB50 {
-    virtual ~C_0086DB10() {}
+struct CMessageTypeSet_LANCER : CMessage_LANCER {
+    virtual ~CMessageTypeSet_LANCER() {}
 };
-struct C_0086DC28 {
+struct CVector_LANCER {
     u8 unk0[28 - 16];
-    virtual ~C_0086DC28() {}
+    virtual ~CVector_LANCER() {}
 };
-struct C_0086DAE0 : C_0086DB10 {
+struct Message_MsgSetPosition_LANCER : CMessageTypeSet_LANCER {
 #if 16 - 12 - 4 > 0
     u8 pad[16 - 12 - 4];
 #endif
-    C_0086DC28 m0;
-    virtual ~C_0086DAE0();
+    CVector_LANCER m0;
+    virtual ~Message_MsgSetPosition_LANCER();
 };
-C_0086DAE0::~C_0086DAE0() {}
+Message_MsgSetPosition_LANCER::~Message_MsgSetPosition_LANCER() {}
 #endif
 
 /* PS2ROOT/BIN/LANCER.BIN 0x009944E0 (136 bytes) */
 #if FAMILY_INSTANCE == 38
-// Family template: MW C++ virtual destructor of C_0086DF18 (vtable 0086DF18) : C_0086DB10 (vtable 0086DB10) : C_0086DB50 (vtable
+// Family template: MW C++ virtual destructor of C_0086DF18 (vtable 0086DF18) : CMessageTypeSet_LANCER (vtable 0086DB10) : CMessage_LANCER (vtable
 // 0086DB50), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_0086DF18 owns a member at 48 of class C_0086DC28 (60 - 48 bytes of data, then its vptr; inline empty
+// 12. C_0086DF18 owns a member at 48 of class CVector_LANCER (60 - 48 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__10C_0086DF18Fv
 #include "common.h"
-struct C_0086DB50 {
+struct CMessage_LANCER {
     u8 unk0[12];
-    virtual ~C_0086DB50() {}
+    virtual ~CMessage_LANCER() {}
 };
-struct C_0086DB10 : C_0086DB50 {
-    virtual ~C_0086DB10() {}
+struct CMessageTypeSet_LANCER : CMessage_LANCER {
+    virtual ~CMessageTypeSet_LANCER() {}
 };
-struct C_0086DC28 {
+struct CVector_LANCER {
     u8 unk0[60 - 48];
-    virtual ~C_0086DC28() {}
+    virtual ~CVector_LANCER() {}
 };
-struct C_0086DF18 : C_0086DB10 {
+struct C_0086DF18 : CMessageTypeSet_LANCER {
 #if 48 - 12 - 4 > 0
     u8 pad[48 - 12 - 4];
 #endif
-    C_0086DC28 m0;
+    CVector_LANCER m0;
     virtual ~C_0086DF18();
 };
 C_0086DF18::~C_0086DF18() {}
@@ -1134,86 +1134,86 @@ C_0086DF18::~C_0086DF18() {}
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00994C30 (136 bytes) */
 #if FAMILY_INSTANCE == 39
-// Family template: MW C++ virtual destructor of C_0086DE98 (vtable 0086DE98) : C_0086DB10 (vtable 0086DB10) : C_0086DB50 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgShakeCamera_LANCER (vtable 0086DE98) : CMessageTypeSet_LANCER (vtable 0086DB10) : CMessage_LANCER (vtable
 // 0086DB50), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_0086DE98 owns a member at 32 of class C_0086DC28 (44 - 32 bytes of data, then its vptr; inline empty
+// 12. Message_MsgShakeCamera_LANCER owns a member at 32 of class CVector_LANCER (44 - 32 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0086DE98Fv
+// SYMBOL: __dt__29Message_MsgShakeCamera_LANCERFv
 #include "common.h"
-struct C_0086DB50 {
+struct CMessage_LANCER {
     u8 unk0[12];
-    virtual ~C_0086DB50() {}
+    virtual ~CMessage_LANCER() {}
 };
-struct C_0086DB10 : C_0086DB50 {
-    virtual ~C_0086DB10() {}
+struct CMessageTypeSet_LANCER : CMessage_LANCER {
+    virtual ~CMessageTypeSet_LANCER() {}
 };
-struct C_0086DC28 {
+struct CVector_LANCER {
     u8 unk0[44 - 32];
-    virtual ~C_0086DC28() {}
+    virtual ~CVector_LANCER() {}
 };
-struct C_0086DE98 : C_0086DB10 {
+struct Message_MsgShakeCamera_LANCER : CMessageTypeSet_LANCER {
 #if 32 - 12 - 4 > 0
     u8 pad[32 - 12 - 4];
 #endif
-    C_0086DC28 m0;
-    virtual ~C_0086DE98();
+    CVector_LANCER m0;
+    virtual ~Message_MsgShakeCamera_LANCER();
 };
-C_0086DE98::~C_0086DE98() {}
+Message_MsgShakeCamera_LANCER::~Message_MsgShakeCamera_LANCER() {}
 #endif
 
 /* PS2ROOT/BIN/MORAY.BIN 0x00991130 (136 bytes) */
 #if FAMILY_INSTANCE == 40
-// Family template: MW C++ virtual destructor of C_0086CB88 (vtable 0086CB88) : C_0086CA88 (vtable 0086CA88) : C_0086CA98 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgDamageSuccess_MORAY (vtable 0086CB88) : CMessageTypeSet_MORAY (vtable 0086CA88) : CMessage_MORAY (vtable
 // 0086CA98), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_0086CB88 owns a member at 48 of class C_0086CAC8 (60 - 48 bytes of data, then its vptr; inline empty
+// 12. Message_MsgDamageSuccess_MORAY owns a member at 48 of class C_0086CAC8 (60 - 48 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0086CB88Fv
+// SYMBOL: __dt__30Message_MsgDamageSuccess_MORAYFv
 #include "common.h"
-struct C_0086CA98 {
+struct CMessage_MORAY {
     u8 unk0[12];
-    virtual ~C_0086CA98() {}
+    virtual ~CMessage_MORAY() {}
 };
-struct C_0086CA88 : C_0086CA98 {
-    virtual ~C_0086CA88() {}
+struct CMessageTypeSet_MORAY : CMessage_MORAY {
+    virtual ~CMessageTypeSet_MORAY() {}
 };
 struct C_0086CAC8 {
     u8 unk0[60 - 48];
     virtual ~C_0086CAC8() {}
 };
-struct C_0086CB88 : C_0086CA88 {
+struct Message_MsgDamageSuccess_MORAY : CMessageTypeSet_MORAY {
 #if 48 - 12 - 4 > 0
     u8 pad[48 - 12 - 4];
 #endif
     C_0086CAC8 m0;
-    virtual ~C_0086CB88();
+    virtual ~Message_MsgDamageSuccess_MORAY();
 };
-C_0086CB88::~C_0086CB88() {}
+Message_MsgDamageSuccess_MORAY::~Message_MsgDamageSuccess_MORAY() {}
 #endif
 
 /* PS2ROOT/BIN/PHOENIX.BIN 0x00992F80 (136 bytes) */
 #if FAMILY_INSTANCE == 41
-// Family template: MW C++ virtual destructor of C_0086BB38 (vtable 0086BB38) : C_0086BB18 (vtable 0086BB18) : C_0086BB28 (vtable
+// Family template: MW C++ virtual destructor of C_0086BB38 (vtable 0086BB38) : CMessageTypeSet_PHOENIX (vtable 0086BB18) : CMessage_PHOENIX (vtable
 // 0086BB28), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_0086BB38 owns a member at 16 of class C_0086BA78 (28 - 16 bytes of data, then its vptr; inline empty
+// 12. C_0086BB38 owns a member at 16 of class CVector_PHOENIX (28 - 16 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__10C_0086BB38Fv
 #include "common.h"
-struct C_0086BB28 {
+struct CMessage_PHOENIX {
     u8 unk0[12];
-    virtual ~C_0086BB28() {}
+    virtual ~CMessage_PHOENIX() {}
 };
-struct C_0086BB18 : C_0086BB28 {
-    virtual ~C_0086BB18() {}
+struct CMessageTypeSet_PHOENIX : CMessage_PHOENIX {
+    virtual ~CMessageTypeSet_PHOENIX() {}
 };
-struct C_0086BA78 {
+struct CVector_PHOENIX {
     u8 unk0[28 - 16];
-    virtual ~C_0086BA78() {}
+    virtual ~CVector_PHOENIX() {}
 };
-struct C_0086BB38 : C_0086BB18 {
+struct C_0086BB38 : CMessageTypeSet_PHOENIX {
 #if 16 - 12 - 4 > 0
     u8 pad[16 - 12 - 4];
 #endif
-    C_0086BA78 m0;
+    CVector_PHOENIX m0;
     virtual ~C_0086BB38();
 };
 C_0086BB38::~C_0086BB38() {}
@@ -1221,87 +1221,87 @@ C_0086BB38::~C_0086BB38() {}
 
 /* PS2ROOT/BIN/PHOENIX.BIN 0x00994DB0 (136 bytes) */
 #if FAMILY_INSTANCE == 42
-// Family template: MW C++ virtual destructor of C_0086BCD8 (vtable 0086BCD8) : C_0086BB18 (vtable 0086BB18) : C_0086BB28 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgDamageSuccess_PHOENIX (vtable 0086BCD8) : CMessageTypeSet_PHOENIX (vtable 0086BB18) : CMessage_PHOENIX (vtable
 // 0086BB28), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_0086BCD8 owns a member at 48 of class C_0086BA78 (60 - 48 bytes of data, then its vptr; inline empty
+// 12. Message_MsgDamageSuccess_PHOENIX owns a member at 48 of class CVector_PHOENIX (60 - 48 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0086BCD8Fv
+// SYMBOL: __dt__32Message_MsgDamageSuccess_PHOENIXFv
 #include "common.h"
-struct C_0086BB28 {
+struct CMessage_PHOENIX {
     u8 unk0[12];
-    virtual ~C_0086BB28() {}
+    virtual ~CMessage_PHOENIX() {}
 };
-struct C_0086BB18 : C_0086BB28 {
-    virtual ~C_0086BB18() {}
+struct CMessageTypeSet_PHOENIX : CMessage_PHOENIX {
+    virtual ~CMessageTypeSet_PHOENIX() {}
 };
-struct C_0086BA78 {
+struct CVector_PHOENIX {
     u8 unk0[60 - 48];
-    virtual ~C_0086BA78() {}
+    virtual ~CVector_PHOENIX() {}
 };
-struct C_0086BCD8 : C_0086BB18 {
+struct Message_MsgDamageSuccess_PHOENIX : CMessageTypeSet_PHOENIX {
 #if 48 - 12 - 4 > 0
     u8 pad[48 - 12 - 4];
 #endif
-    C_0086BA78 m0;
-    virtual ~C_0086BCD8();
+    CVector_PHOENIX m0;
+    virtual ~Message_MsgDamageSuccess_PHOENIX();
 };
-C_0086BCD8::~C_0086BCD8() {}
+Message_MsgDamageSuccess_PHOENIX::~Message_MsgDamageSuccess_PHOENIX() {}
 #endif
 
 /* PS2ROOT/BIN/PHOENIX.BIN 0x00994FD0 (136 bytes) */
 #if FAMILY_INSTANCE == 43
-// Family template: MW C++ virtual destructor of C_0086BCA8 (vtable 0086BCA8) : C_0086BB18 (vtable 0086BB18) : C_0086BB28 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgShakeCamera_PHOENIX (vtable 0086BCA8) : CMessageTypeSet_PHOENIX (vtable 0086BB18) : CMessage_PHOENIX (vtable
 // 0086BB28), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_0086BCA8 owns a member at 32 of class C_0086BA78 (44 - 32 bytes of data, then its vptr; inline empty
+// 12. Message_MsgShakeCamera_PHOENIX owns a member at 32 of class CVector_PHOENIX (44 - 32 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0086BCA8Fv
+// SYMBOL: __dt__30Message_MsgShakeCamera_PHOENIXFv
 #include "common.h"
-struct C_0086BB28 {
+struct CMessage_PHOENIX {
     u8 unk0[12];
-    virtual ~C_0086BB28() {}
+    virtual ~CMessage_PHOENIX() {}
 };
-struct C_0086BB18 : C_0086BB28 {
-    virtual ~C_0086BB18() {}
+struct CMessageTypeSet_PHOENIX : CMessage_PHOENIX {
+    virtual ~CMessageTypeSet_PHOENIX() {}
 };
-struct C_0086BA78 {
+struct CVector_PHOENIX {
     u8 unk0[44 - 32];
-    virtual ~C_0086BA78() {}
+    virtual ~CVector_PHOENIX() {}
 };
-struct C_0086BCA8 : C_0086BB18 {
+struct Message_MsgShakeCamera_PHOENIX : CMessageTypeSet_PHOENIX {
 #if 32 - 12 - 4 > 0
     u8 pad[32 - 12 - 4];
 #endif
-    C_0086BA78 m0;
-    virtual ~C_0086BCA8();
+    CVector_PHOENIX m0;
+    virtual ~Message_MsgShakeCamera_PHOENIX();
 };
-C_0086BCA8::~C_0086BCA8() {}
+Message_MsgShakeCamera_PHOENIX::~Message_MsgShakeCamera_PHOENIX() {}
 #endif
 
 /* PS2ROOT/BIN/RAYBIRD.BIN 0x00985FB0 (136 bytes) */
 #if FAMILY_INSTANCE == 44
-// Family template: MW C++ virtual destructor of C_0086D538 (vtable 0086D538) : C_0086D548 (vtable 0086D548) : C_0086D558 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgSetPosition_RAYBIRD (vtable 0086D538) : CMessageTypeSet_RAYBIRD (vtable 0086D548) : CMessage_RAYBIRD (vtable
 // 0086D558), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_0086D538 owns a member at 16 of class C_0086D618 (28 - 16 bytes of data, then its vptr; inline empty
+// 12. Message_MsgSetPosition_RAYBIRD owns a member at 16 of class CVector_RAYBIRD (28 - 16 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0086D538Fv
+// SYMBOL: __dt__30Message_MsgSetPosition_RAYBIRDFv
 #include "common.h"
-struct C_0086D558 {
+struct CMessage_RAYBIRD {
     u8 unk0[12];
-    virtual ~C_0086D558() {}
+    virtual ~CMessage_RAYBIRD() {}
 };
-struct C_0086D548 : C_0086D558 {
-    virtual ~C_0086D548() {}
+struct CMessageTypeSet_RAYBIRD : CMessage_RAYBIRD {
+    virtual ~CMessageTypeSet_RAYBIRD() {}
 };
-struct C_0086D618 {
+struct CVector_RAYBIRD {
     u8 unk0[28 - 16];
-    virtual ~C_0086D618() {}
+    virtual ~CVector_RAYBIRD() {}
 };
-struct C_0086D538 : C_0086D548 {
+struct Message_MsgSetPosition_RAYBIRD : CMessageTypeSet_RAYBIRD {
 #if 16 - 12 - 4 > 0
     u8 pad[16 - 12 - 4];
 #endif
-    C_0086D618 m0;
-    virtual ~C_0086D538();
+    CVector_RAYBIRD m0;
+    virtual ~Message_MsgSetPosition_RAYBIRD();
 };
-C_0086D538::~C_0086D538() {}
+Message_MsgSetPosition_RAYBIRD::~Message_MsgSetPosition_RAYBIRD() {}
 #endif

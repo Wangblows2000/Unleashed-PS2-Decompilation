@@ -30,8 +30,8 @@ struct M : M_B {
     virtual void v26(f32 f, s32 a, s32 b, s32 c);
  u8 p0[0x994 - 0x20]; void* w994; u8 p1[0xD78 - 0x998]; f32 fD78; f32 fD7C; u8 p2[0xD94 - 0xD80]; s32 wD94; };
 extern "C" void func_001F9760(void*, const void*);
-struct C_0086C1D8 { f32 x, y, z; C_0086C1D8() {} C_0086C1D8(const C_0086C1D8& o) { func_001F9760(this, &o); } virtual ~C_0086C1D8() {} };
-struct W { u8 p[0x20]; C_0086C1D8 c; };
+struct CVector_BEETLE { f32 x, y, z; CVector_BEETLE() {} CVector_BEETLE(const CVector_BEETLE& o) { func_001F9760(this, &o); } virtual ~CVector_BEETLE() {} };
+struct W { u8 p[0x20]; CVector_BEETLE c; };
 struct O { u8 p[0x5C]; M* w5C; W* w60; };
 extern f32 D_00870468;
 extern "C" M* func_00164070();
@@ -45,7 +45,7 @@ extern "C" void BossEggBeetle_CStateFootWork2D_vfunc04_BEETLE(O* s) {
     func_00447FE0(g, 6, 0, 0.0f);
     if (s->w5C->wD94 <= 0) s->w5C->wD94 = 30;
     s->w5C->v26(D_00870468, 0, 1, 0);
-    C_0086C1D8 c(s->w60->c);
+    CVector_BEETLE c(s->w60->c);
     if (!(c.x < -20.0f)) s->w5C->fD7C = -0.5f;
     else s->w5C->fD7C = 0.5f;
     func_00987A10(s->w5C, 0);

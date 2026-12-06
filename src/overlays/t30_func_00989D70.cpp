@@ -1,9 +1,9 @@
 #include "common.h"
 extern "C" void func_001F9760(void*, const void*);
-struct C_0086FC70 {
+struct CVector_KEEPER {
     f32 x; f32 y; f32 z;
-    C_0086FC70(const C_0086FC70& o) { func_001F9760(this, &o); }
-    virtual ~C_0086FC70() {}
+    CVector_KEEPER(const CVector_KEEPER& o) { func_001F9760(this, &o); }
+    virtual ~CVector_KEEPER() {}
 };
 extern "C" void func_001FA490(void* d, const void* s);
 struct M { u8 b[0x40]; M(const M& o) { func_001FA490(this, &o); } };
@@ -25,7 +25,7 @@ public:
 };
 class O : public B {
 public:
-    char p0[0x520 - 0x20]; C_0086FC70 u520;
+    char p0[0x520 - 0x20]; CVector_KEEPER u520;
     char p0b[0x594 - 0x530]; M594* u594;
     char p0c[0x994 - 0x598]; s32 u994;
     char p1[0x11A0 - 0x998];
@@ -49,7 +49,7 @@ extern "C" void func_002AF3C0(void* obj);
 extern "C" void func_002AF400(void* obj, s32 flags);
 extern "C" s32 func_002AF780(void* mgr, s32, void*, s32, s32);
 extern "C" void func_001FA090(M*, f32, f32, f32);
-extern "C" void func_001F9D70(M*, const C_0086FC70&);
+extern "C" void func_001F9D70(M*, const CVector_KEEPER&);
 extern "C" s32 func_002C5D30(s32, const void*, f32, s32, s32);
 extern "C" s32 func_002C5C30(s32, s32, s32, s32);
 extern void* D_00873234;
@@ -84,7 +84,7 @@ extern "C" void func_00989D70(O* s) {
         setanim(s, 0x17, 1, 1, 0.2f);
         {
             M q(D_007C2DE0);
-            C_0086FC70 v(s->u520);
+            CVector_KEEPER v(s->u520);
             v.y += 12.5f;
             func_001FA090(&q, 2.5f, 2.5f, 2.5f);
             func_001F9D70(&q, v);

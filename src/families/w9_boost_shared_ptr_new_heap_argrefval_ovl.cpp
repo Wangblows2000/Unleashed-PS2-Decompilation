@@ -630,51 +630,51 @@ extern "C" UnkSharedPtr func_004F5DE0(const u32& a) {
 // (all placeholders, so main-executable and overlay copies both fit). Argument type UNKNOWN (stored as a word).
 // SYMBOL: func_008D6A30
 #include "common.h"
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     long use_count_;
     long weak_count_;
-    C_00866530() : use_count_(1), weak_count_(1) {}
-    virtual ~C_00866530() {}
+    boost_detail_sp_counted_base_ENM_NIGH() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
-struct C_00866500 {
-    virtual ~C_00866500() {}
+struct std_exception_ENM_NIGH {
+    virtual ~std_exception_ENM_NIGH() {}
 };
-struct C_008664F0 : C_00866500 {
+struct std_bad_alloc_ENM_NIGH : std_exception_ENM_NIGH {
 };
 extern "C" {
-void func_000D15C0(const C_00866500& e);
+void func_000D15C0(const std_exception_ENM_NIGH& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_00866758 {
+struct CMessage_ENM_NIGH {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_00866758() { unk0 = 0; }
-    virtual ~C_00866758();
+    CMessage_ENM_NIGH() { unk0 = 0; }
+    virtual ~CMessage_ENM_NIGH();
 };
-struct C_00866708 : C_00866758 {
-    C_00866708() {}
-    virtual ~C_00866708();
+struct CMessageTypeSet_ENM_NIGH : CMessage_ENM_NIGH {
+    CMessageTypeSet_ENM_NIGH() {}
+    virtual ~CMessageTypeSet_ENM_NIGH();
 };
-struct Message_MsgNightMareEliteOrder : C_00866708 {
+struct Message_MsgNightMareEliteOrder : CMessageTypeSet_ENM_NIGH {
     u32 unk10;
     Message_MsgNightMareEliteOrder(u32 a) : unk10(a) {}
     virtual ~Message_MsgNightMareEliteOrder();
 };
-struct boost_detail_sp_counted_impl_p_Message_MsgNightMareEliteOrder : C_00866530 {
+struct boost_detail_sp_counted_impl_p_Message_MsgNightMareEliteOrder : boost_detail_sp_counted_base_ENM_NIGH {
     Message_MsgNightMareEliteOrder* px_;
     boost_detail_sp_counted_impl_p_Message_MsgNightMareEliteOrder(Message_MsgNightMareEliteOrder* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_Message_MsgNightMareEliteOrder();
 };
 extern "C" void func_008D0210(void* pn, Message_MsgNightMareEliteOrder* p, Message_MsgNightMareEliteOrder* q);
 struct UnkSharedCount {
-    C_00866530* pi_;
+    boost_detail_sp_counted_base_ENM_NIGH* pi_;
     UnkSharedCount(Message_MsgNightMareEliteOrder* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_Message_MsgNightMareEliteOrder(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_008664F0());
+            func_000D15C0(std_bad_alloc_ENM_NIGH());
         }
     }
 };

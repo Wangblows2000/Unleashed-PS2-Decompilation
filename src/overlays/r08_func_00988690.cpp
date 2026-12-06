@@ -32,24 +32,24 @@ struct UnkSharedPtr {
     UnkSharedPtr(void* p, const UnkSharedCount& c) : px(p), pn(c) {}
 };
 struct SPB : UnkSharedPtr { SPB(const SpObj& r) : UnkSharedPtr(r.px, r.pn) {} };
-class C_0086DC28 {
+class CVector_LANCER {
 public:
     f32 x, y, z;
-    virtual ~C_0086DC28() {}
+    virtual ~CVector_LANCER() {}
 };
 struct CO_00993B40_009968C0 { u32 unk0, unk4, unk8; CO_00993B40_009968C0(const char* a); ~CO_00993B40_009968C0(); };
 struct P994 { u8 p[0x74]; f32 f74; u8 p78[0xA0 - 0x78]; s32 uA0; };
 struct P1100 { u8 p[0x10]; s32 u10; };
 struct O {
     u8 p0[0x20]; u8 u20[0x994 - 0x20]; P994* p994; u8 p998[0x9E4 - 0x998]; s32 u9E4; u8 p9E8[4]; s32 u9EC;
-    u8 p9F0[0xA60 - 0x9F0]; u8 uA60[0xAD0 - 0xA60]; C_0086DC28 vAD0; s32 uAE0; u8 pAE4[0xB60 - 0xAE4]; s32 uB60;
+    u8 p9F0[0xA60 - 0x9F0]; u8 uA60[0xAD0 - 0xA60]; CVector_LANCER vAD0; s32 uAE0; u8 pAE4[0xB60 - 0xAE4]; s32 uB60;
     u8 pB64[0xCF0 - 0xB64]; f32 fCF0; f32 fCF4; f32 fCF8; u8 pCFC[0xF80 - 0xCFC]; u8 uF80[0x1100 - 0xF80]; P1100* p1100;
 };
-extern "C" const C_0086DC28 D_007C2DD0;
+extern "C" const CVector_LANCER D_007C2DD0;
 extern "C" void* D_00872F48;
 extern "C" char D_0099D460[];
 extern "C" const char* D_0099D030[];
-extern "C" C_0086DC28 func_00985EE0(C_0086DC28*, const C_0086DC28&);
+extern "C" CVector_LANCER func_00985EE0(CVector_LANCER*, const CVector_LANCER&);
 extern "C" void func_00447C80(P994*);
 extern "C" SpObj func_00994060(void*);
 extern "C" void* func_001ED750(void*, s32, s32);

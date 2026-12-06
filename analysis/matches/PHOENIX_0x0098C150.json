@@ -26,7 +26,7 @@
     "__ct__11CC_0099B1B0FRC11CC_0099BF30": "0x0099B1B0",
     "__ct__11CC_0099BF30Fv": "0x0099BF30",
     "__register_global_object": "0x00539F80",
-    "__vt__10C_0086BA78": "0x0086BA78",
+    "__vt__15CVector_PHOENIX": "0x0086BA78",
     "func_000D6BD0": "0x000D6BD0",
     "func_001F94D0": "0x001F94D0",
     "func_001F9760": "0x001F9760",
@@ -145,12 +145,12 @@
     {
       "offset": "0x158",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086BA78"
+      "symbol": "__vt__15CVector_PHOENIX"
     },
     {
       "offset": "0x160",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086BA78"
+      "symbol": "__vt__15CVector_PHOENIX"
     },
     {
       "offset": "0x16c",
@@ -160,12 +160,12 @@
     {
       "offset": "0x19c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086BA78"
+      "symbol": "__vt__15CVector_PHOENIX"
     },
     {
       "offset": "0x1a4",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086BA78"
+      "symbol": "__vt__15CVector_PHOENIX"
     },
     {
       "offset": "0x1ac",
@@ -210,12 +210,12 @@
     {
       "offset": "0x280",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086BA78"
+      "symbol": "__vt__15CVector_PHOENIX"
     },
     {
       "offset": "0x284",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086BA78"
+      "symbol": "__vt__15CVector_PHOENIX"
     },
     {
       "offset": "0x298",
@@ -240,12 +240,12 @@
     {
       "offset": "0x2d8",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086BA78"
+      "symbol": "__vt__15CVector_PHOENIX"
     },
     {
       "offset": "0x2e0",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086BA78"
+      "symbol": "__vt__15CVector_PHOENIX"
     },
     {
       "offset": "0x2f0",
@@ -255,12 +255,12 @@
     {
       "offset": "0x2f8",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086BA78"
+      "symbol": "__vt__15CVector_PHOENIX"
     },
     {
       "offset": "0x300",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086BA78"
+      "symbol": "__vt__15CVector_PHOENIX"
     },
     {
       "offset": "0x30c",
@@ -280,12 +280,12 @@
     {
       "offset": "0x334",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086BA78"
+      "symbol": "__vt__15CVector_PHOENIX"
     },
     {
       "offset": "0x33c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086BA78"
+      "symbol": "__vt__15CVector_PHOENIX"
     },
     {
       "offset": "0x348",
@@ -315,22 +315,22 @@
     {
       "offset": "0x388",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086BA78"
+      "symbol": "__vt__15CVector_PHOENIX"
     },
     {
       "offset": "0x390",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086BA78"
+      "symbol": "__vt__15CVector_PHOENIX"
     },
     {
       "offset": "0x3c0",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086BA78"
+      "symbol": "__vt__15CVector_PHOENIX"
     },
     {
       "offset": "0x3c4",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086BA78"
+      "symbol": "__vt__15CVector_PHOENIX"
     },
     {
       "offset": "0x408",
@@ -1005,11 +1005,11 @@
     "executable_sha256": "d2de0284bc1783e04b1fa55aff130d5ae72cc461acc9fbf7bf5e640e323e45fa",
     "original_bytes_sha256": "f5767a5c36da3cc2dbef1e89dc16cca62b71528480b18939a89eb91691dd84c6",
     "source": "src/overlays/t58_func_0098C150.cpp",
-    "source_sha256": "fdf220bd6cb56dae6ff7ca3f777e3edceb7950fff32352bbb86de9c272cd2fae",
+    "source_sha256": "1083770f61e533920ff4d4442391d94d5c66767025cbf3ea9e25b4597047351a",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "223613453455242022e16f3c2137ca5c3494194be89c12d2309f28f68461a946",
+    "object_sha256": "37bda9b75d8fc63053feea64f713e7c87c8aa0d28741ebe5725003dd2fd9cc15",
     "compiled_function_sha256": "2e69792f85cd0dc5a5cbc6ad5e1d1fee2cebf44b98e753822afa8d53717cf261"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

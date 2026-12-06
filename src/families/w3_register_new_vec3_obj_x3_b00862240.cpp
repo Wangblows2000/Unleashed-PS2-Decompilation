@@ -4,7 +4,7 @@
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008CEBF0 (400 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: three consecutive registrations func_0010C250(list, key, new C_<vt>(D_<vec>)) as in
-// w3_register_new_vec3_obj (base class C_00862240, the overlay copy of the base vtable, and registration function fixed): per item k the key comes
+// w3_register_new_vec3_obj (base class CMessageProcess_MessageCallBase_ENM_DAY, the overlay copy of the base vtable, and registration function fixed): per item k the key comes
 // from an address (one-word key object, sign-extended to long) and C_<vt> (size 0x18) takes a 3-float vector by
 // value into x/y/z and clears the byte at +0x10. Items: (00862230, 0093B800, 0093C338), (00862220, 0093B810, 0093C3B8), (00862210, 0093B820, 0093C408)
 // = (vtable, vector, key address). First argument unused. Names unknown.
@@ -20,15 +20,15 @@ struct UnkKeyFromAddr {
 #endif
 #ifndef DEF_C_00862240
 #define DEF_C_00862240
-struct C_00862240 {
-    C_00862240() {}
-    virtual ~C_00862240();
+struct CMessageProcess_MessageCallBase_ENM_DAY {
+    CMessageProcess_MessageCallBase_ENM_DAY() {}
+    virtual ~CMessageProcess_MessageCallBase_ENM_DAY();
 };
-extern "C" void func_0010C250(void* list, long key, C_00862240* obj);
+extern "C" void func_0010C250(void* list, long key, CMessageProcess_MessageCallBase_ENM_DAY* obj);
 #endif
 #ifndef DEF_C_00862230
 #define DEF_C_00862230
-struct CMessageProcess_CMessageCallImp_EnmEggTyphoon_Message_MsgDamage : C_00862240 {
+struct CMessageProcess_CMessageCallImp_EnmEggTyphoon_Message_MsgDamage : CMessageProcess_MessageCallBase_ENM_DAY {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -42,7 +42,7 @@ extern u8 D_0093C338[];
 }
 #ifndef DEF_C_00862220
 #define DEF_C_00862220
-struct CMessageProcess_CMessageCallImp_EnmEggTyphoon_Message_MsgGetHomingAttackPriority : C_00862240 {
+struct CMessageProcess_CMessageCallImp_EnmEggTyphoon_Message_MsgGetHomingAttackPriority : CMessageProcess_MessageCallBase_ENM_DAY {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -56,7 +56,7 @@ extern u8 D_0093C3B8[];
 }
 #ifndef DEF_C_00862210
 #define DEF_C_00862210
-struct CMessageProcess_CMessageCallImp_EnmEggTyphoon_Message_MsgGetHomingAttackPosition : C_00862240 {
+struct CMessageProcess_CMessageCallImp_EnmEggTyphoon_Message_MsgGetHomingAttackPosition : CMessageProcess_MessageCallBase_ENM_DAY {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -87,7 +87,7 @@ extern "C" void func_008CEBF0(void* self, void* list) {
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008D4E60 (400 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: three consecutive registrations func_0010C250(list, key, new C_<vt>(D_<vec>)) as in
-// w3_register_new_vec3_obj (base class C_00862240, the overlay copy of the base vtable, and registration function fixed): per item k the key comes
+// w3_register_new_vec3_obj (base class CMessageProcess_MessageCallBase_ENM_DAY, the overlay copy of the base vtable, and registration function fixed): per item k the key comes
 // from an address (one-word key object, sign-extended to long) and C_<vt> (size 0x18) takes a 3-float vector by
 // value into x/y/z and clears the byte at +0x10. Items: (00862440, 0093B8A0, 0093C338), (00862430, 0093B8B0, 0093C3B8), (00862420, 0093B8C0, 0093C408)
 // = (vtable, vector, key address). First argument unused. Names unknown.
@@ -103,15 +103,15 @@ struct UnkKeyFromAddr {
 #endif
 #ifndef DEF_C_00862240
 #define DEF_C_00862240
-struct C_00862240 {
-    C_00862240() {}
-    virtual ~C_00862240();
+struct CMessageProcess_MessageCallBase_ENM_DAY {
+    CMessageProcess_MessageCallBase_ENM_DAY() {}
+    virtual ~CMessageProcess_MessageCallBase_ENM_DAY();
 };
-extern "C" void func_0010C250(void* list, long key, C_00862240* obj);
+extern "C" void func_0010C250(void* list, long key, CMessageProcess_MessageCallBase_ENM_DAY* obj);
 #endif
 #ifndef DEF_C_00862440
 #define DEF_C_00862440
-struct CMessageProcess_CMessageCallImp_EnmAirCannon_Message_MsgDamage : C_00862240 {
+struct CMessageProcess_CMessageCallImp_EnmAirCannon_Message_MsgDamage : CMessageProcess_MessageCallBase_ENM_DAY {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -125,7 +125,7 @@ extern u8 D_0093C338[];
 }
 #ifndef DEF_C_00862430
 #define DEF_C_00862430
-struct CMessageProcess_CMessageCallImp_EnmAirCannon_Message_MsgGetHomingAttackPriority : C_00862240 {
+struct CMessageProcess_CMessageCallImp_EnmAirCannon_Message_MsgGetHomingAttackPriority : CMessageProcess_MessageCallBase_ENM_DAY {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -139,7 +139,7 @@ extern u8 D_0093C3B8[];
 }
 #ifndef DEF_C_00862420
 #define DEF_C_00862420
-struct CMessageProcess_CMessageCallImp_EnmAirCannon_Message_MsgGetHomingAttackPosition : C_00862240 {
+struct CMessageProcess_CMessageCallImp_EnmAirCannon_Message_MsgGetHomingAttackPosition : CMessageProcess_MessageCallBase_ENM_DAY {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -170,7 +170,7 @@ extern "C" void func_008D4E60(void* self, void* list) {
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008F03B0 (400 bytes) */
 #if FAMILY_INSTANCE == 2
 // Family template: three consecutive registrations func_0010C250(list, key, new C_<vt>(D_<vec>)) as in
-// w3_register_new_vec3_obj (base class C_00862240, the overlay copy of the base vtable, and registration function fixed): per item k the key comes
+// w3_register_new_vec3_obj (base class CMessageProcess_MessageCallBase_ENM_DAY, the overlay copy of the base vtable, and registration function fixed): per item k the key comes
 // from an address (one-word key object, sign-extended to long) and C_<vt> (size 0x18) takes a 3-float vector by
 // value into x/y/z and clears the byte at +0x10. Items: (00863830, 0093BCE8, 0093CF78), (00863820, 0093BCF8, 0093C3B8), (00863810, 0093BD08, 0093C408)
 // = (vtable, vector, key address). First argument unused. Names unknown.
@@ -186,15 +186,15 @@ struct UnkKeyFromAddr {
 #endif
 #ifndef DEF_C_00862240
 #define DEF_C_00862240
-struct C_00862240 {
-    C_00862240() {}
-    virtual ~C_00862240();
+struct CMessageProcess_MessageCallBase_ENM_DAY {
+    CMessageProcess_MessageCallBase_ENM_DAY() {}
+    virtual ~CMessageProcess_MessageCallBase_ENM_DAY();
 };
-extern "C" void func_0010C250(void* list, long key, C_00862240* obj);
+extern "C" void func_0010C250(void* list, long key, CMessageProcess_MessageCallBase_ENM_DAY* obj);
 #endif
 #ifndef DEF_C_00863830
 #define DEF_C_00863830
-struct CMessageProcess_CMessageCallImp_EnmEggFighter_Message_MsgGetPosition : C_00862240 {
+struct CMessageProcess_CMessageCallImp_EnmEggFighter_Message_MsgGetPosition : CMessageProcess_MessageCallBase_ENM_DAY {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -208,7 +208,7 @@ extern u8 D_0093CF78[];
 }
 #ifndef DEF_C_00863820
 #define DEF_C_00863820
-struct CMessageProcess_CMessageCallImp_EnmEggFighter_Message_MsgGetHomingAttackPriority : C_00862240 {
+struct CMessageProcess_CMessageCallImp_EnmEggFighter_Message_MsgGetHomingAttackPriority : CMessageProcess_MessageCallBase_ENM_DAY {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -222,7 +222,7 @@ extern u8 D_0093C3B8[];
 }
 #ifndef DEF_C_00863810
 #define DEF_C_00863810
-struct CMessageProcess_CMessageCallImp_EnmEggFighter_Message_MsgGetHomingAttackPosition : C_00862240 {
+struct CMessageProcess_CMessageCallImp_EnmEggFighter_Message_MsgGetHomingAttackPosition : CMessageProcess_MessageCallBase_ENM_DAY {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -253,7 +253,7 @@ extern "C" void func_008F03B0(void* self, void* list) {
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00902290 (400 bytes) */
 #if FAMILY_INSTANCE == 3
 // Family template: three consecutive registrations func_0010C250(list, key, new C_<vt>(D_<vec>)) as in
-// w3_register_new_vec3_obj (base class C_00862240, the overlay copy of the base vtable, and registration function fixed): per item k the key comes
+// w3_register_new_vec3_obj (base class CMessageProcess_MessageCallBase_ENM_DAY, the overlay copy of the base vtable, and registration function fixed): per item k the key comes
 // from an address (one-word key object, sign-extended to long) and C_<vt> (size 0x18) takes a 3-float vector by
 // value into x/y/z and clears the byte at +0x10. Items: (008647E0, 0093BE38, 0093C338), (008647D0, 0093BE48, 0093EE38), (008647C0, 0093BE58, 00940CA8)
 // = (vtable, vector, key address). First argument unused. Names unknown.
@@ -269,15 +269,15 @@ struct UnkKeyFromAddr {
 #endif
 #ifndef DEF_C_00862240
 #define DEF_C_00862240
-struct C_00862240 {
-    C_00862240() {}
-    virtual ~C_00862240();
+struct CMessageProcess_MessageCallBase_ENM_DAY {
+    CMessageProcess_MessageCallBase_ENM_DAY() {}
+    virtual ~CMessageProcess_MessageCallBase_ENM_DAY();
 };
-extern "C" void func_0010C250(void* list, long key, C_00862240* obj);
+extern "C" void func_0010C250(void* list, long key, CMessageProcess_MessageCallBase_ENM_DAY* obj);
 #endif
 #ifndef DEF_C_008647E0
 #define DEF_C_008647E0
-struct CMessageProcess_CMessageCallImp_EnmEggFighterSpring_Message_MsgDamage : C_00862240 {
+struct CMessageProcess_CMessageCallImp_EnmEggFighterSpring_Message_MsgDamage : CMessageProcess_MessageCallBase_ENM_DAY {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -291,7 +291,7 @@ extern u8 D_0093C338[];
 }
 #ifndef DEF_C_008647D0
 #define DEF_C_008647D0
-struct CMessageProcess_CMessageCallImp_EnmEggFighterSpring_Message_MsgIsBrokenForecast : C_00862240 {
+struct CMessageProcess_CMessageCallImp_EnmEggFighterSpring_Message_MsgIsBrokenForecast : CMessageProcess_MessageCallBase_ENM_DAY {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -305,7 +305,7 @@ extern u8 D_0093EE38[];
 }
 #ifndef DEF_C_008647C0
 #define DEF_C_008647C0
-struct CMessageProcess_CMessageCallImp_EnmEggFighterSpring_Message_MsgBreakShield : C_00862240 {
+struct CMessageProcess_CMessageCallImp_EnmEggFighterSpring_Message_MsgBreakShield : CMessageProcess_MessageCallBase_ENM_DAY {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -336,7 +336,7 @@ extern "C" void func_00902290(void* self, void* list) {
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00927BF0 (400 bytes) */
 #if FAMILY_INSTANCE == 4
 // Family template: three consecutive registrations func_0010C250(list, key, new C_<vt>(D_<vec>)) as in
-// w3_register_new_vec3_obj (base class C_00862240, the overlay copy of the base vtable, and registration function fixed): per item k the key comes
+// w3_register_new_vec3_obj (base class CMessageProcess_MessageCallBase_ENM_DAY, the overlay copy of the base vtable, and registration function fixed): per item k the key comes
 // from an address (one-word key object, sign-extended to long) and C_<vt> (size 0x18) takes a 3-float vector by
 // value into x/y/z and clears the byte at +0x10. Items: (00865750, 0093C090, 0093D128), (00865740, 0093C0A0, 0093C338), (00865730, 0093C0B0, 0093EE38)
 // = (vtable, vector, key address). First argument unused. Names unknown.
@@ -352,15 +352,15 @@ struct UnkKeyFromAddr {
 #endif
 #ifndef DEF_C_00862240
 #define DEF_C_00862240
-struct C_00862240 {
-    C_00862240() {}
-    virtual ~C_00862240();
+struct CMessageProcess_MessageCallBase_ENM_DAY {
+    CMessageProcess_MessageCallBase_ENM_DAY() {}
+    virtual ~CMessageProcess_MessageCallBase_ENM_DAY();
 };
-extern "C" void func_0010C250(void* list, long key, C_00862240* obj);
+extern "C" void func_0010C250(void* list, long key, CMessageProcess_MessageCallBase_ENM_DAY* obj);
 #endif
 #ifndef DEF_C_00865750
 #define DEF_C_00865750
-struct CMessageProcess_CMessageCallImp_CEnmSpringShield_Message_MsgHitEventCollision : C_00862240 {
+struct CMessageProcess_CMessageCallImp_CEnmSpringShield_Message_MsgHitEventCollision : CMessageProcess_MessageCallBase_ENM_DAY {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -374,7 +374,7 @@ extern u8 D_0093D128[];
 }
 #ifndef DEF_C_00865740
 #define DEF_C_00865740
-struct CMessageProcess_CMessageCallImp_CEnmSpringShield_Message_MsgDamage : C_00862240 {
+struct CMessageProcess_CMessageCallImp_CEnmSpringShield_Message_MsgDamage : CMessageProcess_MessageCallBase_ENM_DAY {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -388,7 +388,7 @@ extern u8 D_0093C338[];
 }
 #ifndef DEF_C_00865730
 #define DEF_C_00865730
-struct CMessageProcess_CMessageCallImp_CEnmSpringShield_Message_MsgIsBrokenForecast : C_00862240 {
+struct CMessageProcess_CMessageCallImp_CEnmSpringShield_Message_MsgIsBrokenForecast : CMessageProcess_MessageCallBase_ENM_DAY {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -419,7 +419,7 @@ extern "C" void func_00927BF0(void* self, void* list) {
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00928FF0 (400 bytes) */
 #if FAMILY_INSTANCE == 5
 // Family template: three consecutive registrations func_0010C250(list, key, new C_<vt>(D_<vec>)) as in
-// w3_register_new_vec3_obj (base class C_00862240, the overlay copy of the base vtable, and registration function fixed): per item k the key comes
+// w3_register_new_vec3_obj (base class CMessageProcess_MessageCallBase_ENM_DAY, the overlay copy of the base vtable, and registration function fixed): per item k the key comes
 // from an address (one-word key object, sign-extended to long) and C_<vt> (size 0x18) takes a 3-float vector by
 // value into x/y/z and clears the byte at +0x10. Items: (00865870, 0093C0C0, 0093C338), (00865860, 0093C0D0, 0093D128), (00865850, 0093C0E0, 00943A48)
 // = (vtable, vector, key address). First argument unused. Names unknown.
@@ -435,15 +435,15 @@ struct UnkKeyFromAddr {
 #endif
 #ifndef DEF_C_00862240
 #define DEF_C_00862240
-struct C_00862240 {
-    C_00862240() {}
-    virtual ~C_00862240();
+struct CMessageProcess_MessageCallBase_ENM_DAY {
+    CMessageProcess_MessageCallBase_ENM_DAY() {}
+    virtual ~CMessageProcess_MessageCallBase_ENM_DAY();
 };
-extern "C" void func_0010C250(void* list, long key, C_00862240* obj);
+extern "C" void func_0010C250(void* list, long key, CMessageProcess_MessageCallBase_ENM_DAY* obj);
 #endif
 #ifndef DEF_C_00865870
 #define DEF_C_00865870
-struct CMessageProcess_CMessageCallImp_CEnmThunderShield_Message_MsgDamage : C_00862240 {
+struct CMessageProcess_CMessageCallImp_CEnmThunderShield_Message_MsgDamage : CMessageProcess_MessageCallBase_ENM_DAY {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -457,7 +457,7 @@ extern u8 D_0093C338[];
 }
 #ifndef DEF_C_00865860
 #define DEF_C_00865860
-struct CMessageProcess_CMessageCallImp_CEnmThunderShield_Message_MsgHitEventCollision : C_00862240 {
+struct CMessageProcess_CMessageCallImp_CEnmThunderShield_Message_MsgHitEventCollision : CMessageProcess_MessageCallBase_ENM_DAY {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -471,7 +471,7 @@ extern u8 D_0093D128[];
 }
 #ifndef DEF_C_00865850
 #define DEF_C_00865850
-struct CMessageProcess_CMessageCallImp_CEnmThunderShield_Message_MsgShieldIsSparking : C_00862240 {
+struct CMessageProcess_CMessageCallImp_CEnmThunderShield_Message_MsgShieldIsSparking : CMessageProcess_MessageCallBase_ENM_DAY {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];

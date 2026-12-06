@@ -428,5 +428,5 @@
     "compiled_function_sha256": "95ad71854a91f07fee3d7c276ee4b2ecb6cf260b867fb4b83138056ab9ed934f"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

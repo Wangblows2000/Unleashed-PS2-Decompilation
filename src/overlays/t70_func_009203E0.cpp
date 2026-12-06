@@ -53,19 +53,19 @@ public:
     virtual ~C_008621F8() {}
 };
 typedef C_008621F8 V;
-class C_00862350 {
+class CMessage_ENM_DAY {
 public:
     s32 a;
     u8 pad4[8];
-    C_00862350() : a(0) {}
-    virtual ~C_00862350() {}
+    CMessage_ENM_DAY() : a(0) {}
+    virtual ~CMessage_ENM_DAY() {}
 };
-class C_00865150 : public C_00862350 {
+class Message_MsgGetGroundInfo_ENM_DAY : public CMessage_ENM_DAY {
 public:
     V v;
     s32 c;
     u8 b;
-    virtual ~C_00865150() {}
+    virtual ~Message_MsgGetGroundInfo_ENM_DAY() {}
 };
 class V1ED {
 public:
@@ -120,7 +120,7 @@ public:
     virtual void v47();
     virtual void v48();
     virtual void v49();
-    virtual void v50(C_00865150* e);
+    virtual void v50(Message_MsgGetGroundInfo_ENM_DAY* e);
 };
 struct E_009203E0 { s32 i0; u8 pad4[8]; u16 hC; u8 padE[2]; };
 struct L_009203E0 { E_009203E0* data; u32 cnt; };
@@ -278,7 +278,7 @@ extern "C" void func_009203E0(S_009203E0* s) {
         break;
     }
     case 5: {
-        C_00865150 ev;
+        Message_MsgGetGroundInfo_ENM_DAY ev;
         func_001ED790(D_00872F48, 0, 0)->v50(&ev);
         if (ev.b) {
             func_009225B0(s, 0);

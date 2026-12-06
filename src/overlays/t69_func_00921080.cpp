@@ -42,21 +42,21 @@ struct SpB921080 {
     UnkSharedCount pn;
     SpB921080(const UnkSharedPtr& r) : px(r.px), pn(r.pn) {}
 };
-class C_00865548;
-class C_00862350 {
+class Message_MsgIsForwardAutoRunMode_ENM_DAY;
+class CMessage_ENM_DAY {
 public:
     s32 unk0;
     u8 pad4[8];
-    C_00862350() : unk0(0) {}
-    virtual ~C_00862350() {}
+    CMessage_ENM_DAY() : unk0(0) {}
+    virtual ~CMessage_ENM_DAY() {}
 };
-class C_00865150 : public C_00862350 {
+class Message_MsgGetGroundInfo_ENM_DAY : public CMessage_ENM_DAY {
 public:
     C_008621F8 v;
     u8 pad20[4];
     u8 hit;
     u8 pad25[0x13];
-    virtual ~C_00865150() {}
+    virtual ~Message_MsgGetGroundInfo_ENM_DAY() {}
 };
 extern "C" u8 D_007C2DD0[];
 struct Sub921080 {
@@ -75,13 +75,13 @@ struct P921080 {
     Sub921080 s;
     P921080() : w60(0), w64(0), w68(0), w6C(0), w70(0), w74(0), w78(0), w7C(0), f80(0.0f), f84(0.0f), w88(0), w8C(0), f90(0.0f), f94(0.0f), f98(1.0f), f9C(10.0f) {}
 };
-class C_00865548 : public C_00862350 {
+class Message_MsgIsForwardAutoRunMode_ENM_DAY : public CMessage_ENM_DAY {
 public:
     u8 b10;
     u8 pad11[3];
     s32 w14;
-    C_00865548() : b10(0), w14(4) {}
-    virtual ~C_00865548() {}
+    Message_MsgIsForwardAutoRunMode_ENM_DAY() : b10(0), w14(4) {}
+    virtual ~Message_MsgIsForwardAutoRunMode_ENM_DAY() {}
 };
 class UnkVirt_00921080 {
 public:
@@ -95,7 +95,7 @@ public:
     virtual void v36(); virtual void v37(); virtual void v38(); virtual void v39(); virtual void v40(); virtual void v41();
     virtual void v42(); virtual void v43(); virtual void v44(); virtual void v45(); virtual void v46(); virtual void v47();
     virtual void v48(); virtual void v49();
-    virtual void v50(C_00865150* h);
+    virtual void v50(Message_MsgGetGroundInfo_ENM_DAY* h);
     virtual void v51(); virtual void v52(); virtual void v53(); virtual void v54(); virtual void v55(); virtual void v56(); virtual void v57(); virtual void v58(); virtual void v59();
     virtual void v60(); virtual void v61(); virtual void v62(); virtual void v63(); virtual void v64(); virtual void v65(); virtual void v66(); virtual void v67(); virtual void v68(); virtual void v69();
     virtual void v70(); virtual void v71(); virtual void v72(); virtual void v73(); virtual void v74(); virtual void v75(); virtual void v76(); virtual void v77(); virtual void v78(); virtual void v79();
@@ -104,7 +104,7 @@ public:
     virtual void v100(); virtual void v101(); virtual void v102(); virtual void v103(); virtual void v104(); virtual void v105(); virtual void v106(); virtual void v107(); virtual void v108(); virtual void v109();
     virtual void v110(); virtual void v111(); virtual void v112(); virtual void v113(); virtual void v114(); virtual void v115(); virtual void v116(); virtual void v117(); virtual void v118(); virtual void v119();
     virtual void v120(); virtual void v121(); virtual void v122(); virtual void v123(); virtual void v124(); virtual void v125(); virtual void v126(); virtual void v127(); virtual void v128(); virtual void v129();
-    virtual void v130(C_00865548* h);
+    virtual void v130(Message_MsgIsForwardAutoRunMode_ENM_DAY* h);
 };
 struct O921080 {
     u8 pad0[0x20];
@@ -128,7 +128,7 @@ void InvokeTargetByIdWithFileLine(void* a, void* b, s32 c, void* d, SpB921080 e)
 }
 extern "C" f32 fabsf(f32);
 extern "C" u8 func_00921080(O921080* s) {
-    C_00865150 h;
+    Message_MsgGetGroundInfo_ENM_DAY h;
     func_001ED790(D_00872F48, 0, 0)->v50(&h);
     if (!h.hit) return 0;
     P921080 p;
@@ -155,7 +155,7 @@ extern "C" u8 func_00921080(O921080* s) {
         p.f98 = 1.5f;
         InvokeTargetByIdWithFileLine(s->sub20, D_009449D0, 0x59A, func_001ED750(D_00872F48, 0, 0), func_00917AD0(p, flag));
     }
-    C_00865548 q;
+    Message_MsgIsForwardAutoRunMode_ENM_DAY q;
     func_001ED790(D_00872F48, 0, 0)->v130(&q);
     if (q.b10) {
         C_008621F8 a;

@@ -4,7 +4,7 @@
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00930960 (116 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: f = func_00930A50(this, this->word80); r = func_001ED790(D_00872F48, 0, 0); if r, sends a message
-// object (class Message_MsgPlayerVelocityPenalty derived from C_00862350, vptrs at +0xC; word +0 = 0, float +0x10 = f) through virtual slot
+// object (class Message_MsgPlayerVelocityPenalty derived from CMessage_ENM_DAY, vptrs at +0xC; word +0 = 0, float +0x10 = f) through virtual slot
 // 119 of r (vptr +0x1C). Seed ENM_DAY 0x00930960. Names UNKNOWN.
 // SYMBOL: func_00930960
 #include "common.h"
@@ -31,14 +31,14 @@ struct W15Enemy_00930960 : W15NpBase1C_00930960 {
     virtual void v108(); virtual void v109(); virtual void v110(); virtual void v111(); virtual void v112(); virtual void v113();
     virtual void v114(); virtual void v115(); virtual void v116(); virtual void v117(); virtual void v118(); virtual void v119(void* msg);
 };
-struct C_00862350 {
+struct CMessage_ENM_DAY {
     s32 id;
     u32 unk4;
     u32 unk8;
-    C_00862350() : id(0) {}
-    virtual ~C_00862350() {}
+    CMessage_ENM_DAY() : id(0) {}
+    virtual ~CMessage_ENM_DAY() {}
 };
-struct Message_MsgPlayerVelocityPenalty : C_00862350 {
+struct Message_MsgPlayerVelocityPenalty : CMessage_ENM_DAY {
     f32 value;
     Message_MsgPlayerVelocityPenalty(f32 v) : value(v) {}
     virtual ~Message_MsgPlayerVelocityPenalty() {}

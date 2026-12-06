@@ -1,12 +1,12 @@
 #include "common.h"
 struct V3 { f32 x, y, z; V3() {} V3(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {} };
-struct C_0086D618 {
+struct CVector_RAYBIRD {
     f32 x, y, z;
-    C_0086D618(const V3& v);
-    virtual ~C_0086D618() {}
+    CVector_RAYBIRD(const V3& v);
+    virtual ~CVector_RAYBIRD() {}
 };
-extern "C" void func_00517E30(C_0086D618*, const V3*);
-inline C_0086D618::C_0086D618(const V3& v) { func_00517E30(this, &v); }
+extern "C" void func_00517E30(CVector_RAYBIRD*, const V3*);
+inline CVector_RAYBIRD::CVector_RAYBIRD(const V3& v) { func_00517E30(this, &v); }
 struct Mat { u8 b[0x40]; Mat(const Mat& o); };
 extern "C" void func_001FA490(Mat*, const Mat*);
 inline Mat::Mat(const Mat& o) { func_001FA490(this, &o); }
@@ -29,11 +29,11 @@ struct S {
 extern "C" f32 fabsf(f32);
 extern "C" s32 func_00986A00(S*, f32, f32);
 extern "C" void func_001F9D70(Mat*, const void*);
-extern "C" C_0086D618 func_001F9D00(const Mat*);
+extern "C" CVector_RAYBIRD func_001F9D00(const Mat*);
 extern "C" void func_0048C370(Item*, Mat*, f32, s32);
 extern "C" s32 func_002C5C30(s32, s32, s32, s32);
-extern "C" C_0086D618 func_009861C0(const void*, const void*);
-extern "C" C_0086D618 func_00986280(S*, const void*);
+extern "C" CVector_RAYBIRD func_009861C0(const void*, const void*);
+extern "C" CVector_RAYBIRD func_00986280(S*, const void*);
 extern "C" f32 func_001EC4E0(f32);
 extern "C" s32 func_0048D910(void*);
 extern "C" void func_0048D2E0(void*, s32, s32, s32, f32);
@@ -47,7 +47,7 @@ extern "C" void func_00988920(S* s) {
         if (func_00986A00(s, 10.0f, 0.2f)) {
             for (u32 i = 0; i < s->aAD4.n; i++) {
                 Mat m(s->aAD4.at(i)->m);
-                func_001F9D70(&m, &C_0086D618(D_0098D0C0[i]));
+                func_001F9D70(&m, &CVector_RAYBIRD(D_0098D0C0[i]));
                 func_0048C370(s->aAD4.at(i), &m, 1.0f, 1);
             }
             s->wAB4 = 1;
@@ -62,7 +62,7 @@ extern "C" void func_00988920(S* s) {
         break;
     case 1:
         if (s->f9B4 < s->f9B8) {
-            C_0086D618 r = func_00986280(s, &func_009861C0(D_00872F48->v, s->uBB0));
+            CVector_RAYBIRD r = func_00986280(s, &func_009861C0(D_00872F48->v, s->uBB0));
             f32 c;
             f32 t;
             f32 df;
@@ -82,7 +82,7 @@ extern "C" void func_00988920(S* s) {
         } else {
             for (u32 i = 0; i < s->aAD4.n; i++) {
                 Mat m(s->aAD4.at(i)->m);
-                C_0086D618 t = func_001F9D00(&m);
+                CVector_RAYBIRD t = func_001F9D00(&m);
                 t.z = 8.0f;
                 func_001F9D70(&m, &t);
                 func_0048C370(s->aAD4.at(i), &m, 1.0f, 1);

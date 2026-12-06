@@ -11,7 +11,7 @@ void func_000DA1A0(void*, s32);
 void func_000DA330(void*, u32, s32, s32);
 void func_000DAC00(void*);
 }
-class C_0086F090 { public: f32 x, y, z; C_0086F090() { func_001F94C0(this); } virtual ~C_0086F090() {} };
+class CVector_GAIA_2ND { public: f32 x, y, z; CVector_GAIA_2ND() { func_001F94C0(this); } virtual ~CVector_GAIA_2ND() {} };
 class CC_TObject { public: s32 x0; u16 x4; char p6[0x1C - 6]; virtual void v0(); CC_TObject(s32 a); };
 extern "C" void __construct_array(void* p, void* c, void* d, u32 sz, u32 n);
 extern "C" void CVector_Construct3_GAIA_2ND(void*);
@@ -26,7 +26,7 @@ public:
     CC_000FD090 m1;
     CC_DisplayerBase_2 m2;
     CC_NNTexList m3;
-    C_0086F090 v;
+    CVector_GAIA_2ND v;
     CDarkGaiaSecondShotOrb(s32 a, void* p);
     virtual void v0();
 };

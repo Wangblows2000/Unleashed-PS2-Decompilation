@@ -2,7 +2,7 @@
  "template": "src/templates/w1_dtor_vptr0_nobase.cpp",
  "template_sha256": "0f344f944b9933ca25deb978b09a039bf76cf2575e6c1188d1b59b9b2b2b766e",
  "generated_source": "src/families/w1_dtor_vptr0_nobase.cpp",
- "generated_source_sha256": "c6edc5d2aca6d6bf127f017a508f1f150ae2b65428826aaff3ee60302438f3bf",
+ "generated_source_sha256": "40002406a8b782a84d0de987aae48dcf1bc21edbbdab0031c5c2a6fe3296a724",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -448,14 +448,14 @@
    "module": "PS2ROOT/BIN/BEETLE.BIN",
    "function": "0x00983FB0",
    "size": 76,
-   "symbol": "__dt__10C_0086C250Fv",
+   "symbol": "__dt__38CMessageProcess_MessageCallBase_BEETLEFv",
    "instance": 24,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086C250": "0x0086C250"
+    "__vt__38CMessageProcess_MessageCallBase_BEETLE": "0x0086C250"
    },
    "original_bytes_sha256": "fb7b4448b1d240f819000352c4420176e318ec6a0f60a96603b2356e0712f199",
    "compiled_function_sha256": "07b88b968177fcd9c62b0187eba742c655a4ea111022eef320f64277f6764234",
@@ -466,14 +466,14 @@
    "module": "PS2ROOT/BIN/BEETLE.BIN",
    "function": "0x0098D590",
    "size": 76,
-   "symbol": "__dt__10C_0086C520Fv",
+   "symbol": "__dt__20std_exception_BEETLEFv",
    "instance": 25,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086C520": "0x0086C520"
+    "__vt__20std_exception_BEETLE": "0x0086C520"
    },
    "original_bytes_sha256": "26c3ef52f7f40396b7d9f6ed7d246ce214435e112f45d22306518fd990773981",
    "compiled_function_sha256": "07b88b968177fcd9c62b0187eba742c655a4ea111022eef320f64277f6764234",
@@ -484,14 +484,14 @@
    "module": "PS2ROOT/BIN/DRAGOON.BIN",
    "function": "0x00985510",
    "size": 76,
-   "symbol": "__dt__10C_0086E300Fv",
+   "symbol": "__dt__39CMessageProcess_MessageCallBase_DRAGOONFv",
    "instance": 26,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086E300": "0x0086E300"
+    "__vt__39CMessageProcess_MessageCallBase_DRAGOON": "0x0086E300"
    },
    "original_bytes_sha256": "8ce8f719b64568d79604cad1aa0ed0462991ada9e38cee0ba7a4929bf14c7a30",
    "compiled_function_sha256": "07b88b968177fcd9c62b0187eba742c655a4ea111022eef320f64277f6764234",
@@ -502,14 +502,14 @@
    "module": "PS2ROOT/BIN/DRAGOON.BIN",
    "function": "0x0098B890",
    "size": 76,
-   "symbol": "__dt__10C_0086E380Fv",
+   "symbol": "__dt__21std_exception_DRAGOONFv",
    "instance": 27,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086E380": "0x0086E380"
+    "__vt__21std_exception_DRAGOON": "0x0086E380"
    },
    "original_bytes_sha256": "a106c7d98b9b6b1199b3337496071a12a83cf96d9b97a36b867e64a382589bdb",
    "compiled_function_sha256": "07b88b968177fcd9c62b0187eba742c655a4ea111022eef320f64277f6764234",
@@ -520,14 +520,14 @@
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008CED80",
    "size": 76,
-   "symbol": "__dt__10C_00862240Fv",
+   "symbol": "__dt__39CMessageProcess_MessageCallBase_ENM_DAYFv",
    "instance": 28,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_00862240": "0x00862240"
+    "__vt__39CMessageProcess_MessageCallBase_ENM_DAY": "0x00862240"
    },
    "original_bytes_sha256": "43a0bef615e05a2fe159d55853f0a3bac4c01eaaa3390bb10ef329c19aa1e1b4",
    "compiled_function_sha256": "07b88b968177fcd9c62b0187eba742c655a4ea111022eef320f64277f6764234",
@@ -538,14 +538,14 @@
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008D2660",
    "size": 76,
-   "symbol": "__dt__10C_00862330Fv",
+   "symbol": "__dt__21std_exception_ENM_DAYFv",
    "instance": 29,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_00862330": "0x00862330"
+    "__vt__21std_exception_ENM_DAY": "0x00862330"
    },
    "original_bytes_sha256": "3df045929860587dc9daded4e5838f63d025298dc49ec274c05c49accb871119",
    "compiled_function_sha256": "07b88b968177fcd9c62b0187eba742c655a4ea111022eef320f64277f6764234",
@@ -556,14 +556,14 @@
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x008CF3E0",
    "size": 76,
-   "symbol": "__dt__10C_00866670Fv",
+   "symbol": "__dt__40CMessageProcess_MessageCallBase_ENM_NIGHFv",
    "instance": 30,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_00866670": "0x00866670"
+    "__vt__40CMessageProcess_MessageCallBase_ENM_NIGH": "0x00866670"
    },
    "original_bytes_sha256": "445f8ec8ca5bc32a3ed73e5951b57caff1ea2917b80278c9e7db8c5bd4cc5bce",
    "compiled_function_sha256": "07b88b968177fcd9c62b0187eba742c655a4ea111022eef320f64277f6764234",
@@ -574,14 +574,14 @@
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x008D01C0",
    "size": 76,
-   "symbol": "__dt__10C_00866500Fv",
+   "symbol": "__dt__22std_exception_ENM_NIGHFv",
    "instance": 31,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_00866500": "0x00866500"
+    "__vt__22std_exception_ENM_NIGH": "0x00866500"
    },
    "original_bytes_sha256": "c38a8a5b5f87486b7b9d67929d0fee46e19ecff0cd1ded59eb1bd85f078b3f2e",
    "compiled_function_sha256": "07b88b968177fcd9c62b0187eba742c655a4ea111022eef320f64277f6764234",
@@ -592,14 +592,14 @@
    "module": "PS2ROOT/BIN/GAIA_1ST.BIN",
    "function": "0x00983F00",
    "size": 76,
-   "symbol": "__dt__10C_0086F800Fv",
+   "symbol": "__dt__40CMessageProcess_MessageCallBase_GAIA_1STFv",
    "instance": 32,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086F800": "0x0086F800"
+    "__vt__40CMessageProcess_MessageCallBase_GAIA_1ST": "0x0086F800"
    },
    "original_bytes_sha256": "7111cbdd537f9585a4b379bba51da9d55d2d3ebf73f8681dc5d0cdef8105b753",
    "compiled_function_sha256": "07b88b968177fcd9c62b0187eba742c655a4ea111022eef320f64277f6764234",
@@ -610,14 +610,14 @@
    "module": "PS2ROOT/BIN/GAIA_1ST.BIN",
    "function": "0x00988260",
    "size": 76,
-   "symbol": "__dt__10C_0086F890Fv",
+   "symbol": "__dt__22std_exception_GAIA_1STFv",
    "instance": 33,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086F890": "0x0086F890"
+    "__vt__22std_exception_GAIA_1ST": "0x0086F890"
    },
    "original_bytes_sha256": "1a71cba05820722db1ad3dd5ffa9dff951df1f283e9d5bf0aef30bfa7098bff4",
    "compiled_function_sha256": "07b88b968177fcd9c62b0187eba742c655a4ea111022eef320f64277f6764234",
@@ -628,14 +628,14 @@
    "module": "PS2ROOT/BIN/GAIA_2ND.BIN",
    "function": "0x00983F30",
    "size": 76,
-   "symbol": "__dt__10C_0086F0F0Fv",
+   "symbol": "__dt__40CMessageProcess_MessageCallBase_GAIA_2NDFv",
    "instance": 34,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086F0F0": "0x0086F0F0"
+    "__vt__40CMessageProcess_MessageCallBase_GAIA_2ND": "0x0086F0F0"
    },
    "original_bytes_sha256": "2f0ad3958696b83aa57b9e50b0baf4b107a345c531d6f4602fa924f160685093",
    "compiled_function_sha256": "07b88b968177fcd9c62b0187eba742c655a4ea111022eef320f64277f6764234",
@@ -664,14 +664,14 @@
    "module": "PS2ROOT/BIN/KEEPER.BIN",
    "function": "0x009840F0",
    "size": 76,
-   "symbol": "__dt__10C_0086FC60Fv",
+   "symbol": "__dt__38CMessageProcess_MessageCallBase_KEEPERFv",
    "instance": 36,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086FC60": "0x0086FC60"
+    "__vt__38CMessageProcess_MessageCallBase_KEEPER": "0x0086FC60"
    },
    "original_bytes_sha256": "219e525ac8020c649bd08c7d4b7a819d5256c806890358afd604415ad7531c13",
    "compiled_function_sha256": "07b88b968177fcd9c62b0187eba742c655a4ea111022eef320f64277f6764234",
@@ -682,14 +682,14 @@
    "module": "PS2ROOT/BIN/KEEPER.BIN",
    "function": "0x0098BF00",
    "size": 76,
-   "symbol": "__dt__10C_0086FB90Fv",
+   "symbol": "__dt__20std_exception_KEEPERFv",
    "instance": 37,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086FB90": "0x0086FB90"
+    "__vt__20std_exception_KEEPER": "0x0086FB90"
    },
    "original_bytes_sha256": "d74664c9a630e22b9ef512166982a9955786d10ca634b7623cd311685dcb7f06",
    "compiled_function_sha256": "07b88b968177fcd9c62b0187eba742c655a4ea111022eef320f64277f6764234",
@@ -700,14 +700,14 @@
    "module": "PS2ROOT/BIN/LANCER.BIN",
    "function": "0x00983F30",
    "size": 76,
-   "symbol": "__dt__10C_0086DCB0Fv",
+   "symbol": "__dt__38CMessageProcess_MessageCallBase_LANCERFv",
    "instance": 38,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086DCB0": "0x0086DCB0"
+    "__vt__38CMessageProcess_MessageCallBase_LANCER": "0x0086DCB0"
    },
    "original_bytes_sha256": "dbef76e2967fd709cedcd957d4a97d6a653470701d5798740384b2955fa022de",
    "compiled_function_sha256": "07b88b968177fcd9c62b0187eba742c655a4ea111022eef320f64277f6764234",
@@ -736,14 +736,14 @@
    "module": "PS2ROOT/BIN/MORAY.BIN",
    "function": "0x00983F70",
    "size": 76,
-   "symbol": "__dt__10C_0086CB30Fv",
+   "symbol": "__dt__37CMessageProcess_MessageCallBase_MORAYFv",
    "instance": 40,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086CB30": "0x0086CB30"
+    "__vt__37CMessageProcess_MessageCallBase_MORAY": "0x0086CB30"
    },
    "original_bytes_sha256": "88ad46fa4d1925b9ed8facb6cce74f3cc69092d8a83eeeefae8a8c6e6dc6c1d6",
    "compiled_function_sha256": "07b88b968177fcd9c62b0187eba742c655a4ea111022eef320f64277f6764234",
@@ -754,14 +754,14 @@
    "module": "PS2ROOT/BIN/MORAY.BIN",
    "function": "0x00990D00",
    "size": 76,
-   "symbol": "__dt__10C_0086CBE0Fv",
+   "symbol": "__dt__19std_exception_MORAYFv",
    "instance": 41,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086CBE0": "0x0086CBE0"
+    "__vt__19std_exception_MORAY": "0x0086CBE0"
    },
    "original_bytes_sha256": "d13e5bf5522926081669d054ffe43e715cdfd731bad36b641cf43a6cc827903a",
    "compiled_function_sha256": "07b88b968177fcd9c62b0187eba742c655a4ea111022eef320f64277f6764234",
@@ -772,14 +772,14 @@
    "module": "PS2ROOT/BIN/PHOENIX.BIN",
    "function": "0x00983E40",
    "size": 76,
-   "symbol": "__dt__10C_0086BAC0Fv",
+   "symbol": "__dt__39CMessageProcess_MessageCallBase_PHOENIXFv",
    "instance": 42,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086BAC0": "0x0086BAC0"
+    "__vt__39CMessageProcess_MessageCallBase_PHOENIX": "0x0086BAC0"
    },
    "original_bytes_sha256": "5e78381a03c3d51908f6a84e01159286311b6a5a34732ed24870e8be301643cb",
    "compiled_function_sha256": "07b88b968177fcd9c62b0187eba742c655a4ea111022eef320f64277f6764234",
@@ -790,14 +790,14 @@
    "module": "PS2ROOT/BIN/PHOENIX.BIN",
    "function": "0x009852E0",
    "size": 76,
-   "symbol": "__dt__10C_0086BAE0Fv",
+   "symbol": "__dt__21std_exception_PHOENIXFv",
    "instance": 43,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086BAE0": "0x0086BAE0"
+    "__vt__21std_exception_PHOENIX": "0x0086BAE0"
    },
    "original_bytes_sha256": "3023cb6d991d68acb8f4f5afac2ac42de3d56bc035feac3d067260b551e92f09",
    "compiled_function_sha256": "07b88b968177fcd9c62b0187eba742c655a4ea111022eef320f64277f6764234",
@@ -808,14 +808,14 @@
    "module": "PS2ROOT/BIN/RAYBIRD.BIN",
    "function": "0x00983EC0",
    "size": 76,
-   "symbol": "__dt__10C_0086D670Fv",
+   "symbol": "__dt__39CMessageProcess_MessageCallBase_RAYBIRDFv",
    "instance": 44,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086D670": "0x0086D670"
+    "__vt__39CMessageProcess_MessageCallBase_RAYBIRD": "0x0086D670"
    },
    "original_bytes_sha256": "4ae596953be639e0dc02b4ea689af8968d15c744d3db6d81062840b783bba67a",
    "compiled_function_sha256": "07b88b968177fcd9c62b0187eba742c655a4ea111022eef320f64277f6764234",
@@ -826,14 +826,14 @@
    "module": "PS2ROOT/BIN/RAYBIRD.BIN",
    "function": "0x0098B830",
    "size": 76,
-   "symbol": "__dt__10C_0086D720Fv",
+   "symbol": "__dt__21std_exception_RAYBIRDFv",
    "instance": 45,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086D720": "0x0086D720"
+    "__vt__21std_exception_RAYBIRD": "0x0086D720"
    },
    "original_bytes_sha256": "85d1782ebb625082798af50a780c660c552ba1602a2602a8ef49df6cbdc3d8a4",
    "compiled_function_sha256": "07b88b968177fcd9c62b0187eba742c655a4ea111022eef320f64277f6764234",

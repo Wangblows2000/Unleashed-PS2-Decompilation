@@ -2,7 +2,7 @@
  "template": "src/templates/w18_static_mgr_spawn_matrix_call.cpp",
  "template_sha256": "f5c89d6aee9c0733045a721257959d5f9d362febf548e7ebf95700aae28e0676",
  "generated_source": "src/families/w18_static_mgr_spawn_matrix_call.cpp",
- "generated_source_sha256": "6fe611f505d32a2fd94349a2536b037983ecd91391f8c86bcc8545bdf5405edf",
+ "generated_source_sha256": "4664c21c18d4dab38e62035be1b0cd7314cf0c56627d295272ffe1ce71223800",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -27,7 +27,7 @@
     "D_0099FE70": "0x0099FE70",
     "D_009A01A0": "0x009A01A0",
     "__register_global_object": "0x00539F80",
-    "__vt__10C_0086BA78": "0x0086BA78",
+    "__vt__15CVector_PHOENIX": "0x0086BA78",
     "func_001F9D00": "0x001F9D00",
     "func_001FA490": "0x001FA490",
     "func_002AF3C0": "0x002AF3C0",
@@ -37,9 +37,11 @@
    },
    "original_bytes_sha256": "78ef31f3edce7298587665c7adb0196b43f905d8497279f3a98a48c7c86b46f4",
    "compiled_function_sha256": "6486ff4c10fd88e49cd814eb1289db8465fa7a740cd6093c17952333fd40ac04",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0099B5F0"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

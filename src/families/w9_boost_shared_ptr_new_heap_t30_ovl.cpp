@@ -92,32 +92,32 @@ extern "C" UnkSharedPtr Message_MsgAddExternalForceReserve_MakeSharedPtr(const c
 // 008621F8 vtable of the embedded member class whose constructor calls func_001F9760(member, s). Field meanings UNKNOWN.
 // SYMBOL: func_008D29D0
 #include "common.h"
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
     long weak_count_;
-    C_008621C0() : use_count_(1), weak_count_(1) {}
-    virtual ~C_008621C0() {}
+    boost_detail_sp_counted_base_ENM_DAY() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
-struct C_00862330 {
-    virtual ~C_00862330() {}
+struct std_exception_ENM_DAY {
+    virtual ~std_exception_ENM_DAY() {}
 };
-struct C_00862320 : C_00862330 {
+struct std_bad_alloc_ENM_DAY : std_exception_ENM_DAY {
 };
 extern "C" {
-void func_000D15C0(const C_00862330& e);
+void func_000D15C0(const std_exception_ENM_DAY& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_00862350 {
+struct CMessage_ENM_DAY {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_00862350() { unk0 = 0; }
-    virtual ~C_00862350();
+    CMessage_ENM_DAY() { unk0 = 0; }
+    virtual ~CMessage_ENM_DAY();
 };
-struct C_00862308 : C_00862350 {
-    C_00862308() {}
-    virtual ~C_00862308();
+struct CMessageTypeSet_ENM_DAY : CMessage_ENM_DAY {
+    CMessageTypeSet_ENM_DAY() {}
+    virtual ~CMessageTypeSet_ENM_DAY();
 };
 struct C_008621F8;
 extern "C" void func_001F9760(C_008621F8* self, const char* s);
@@ -129,39 +129,39 @@ struct C_008621F8 {
     C_008621F8(const char* s) { func_001F9760(this, s); }
     virtual ~C_008621F8();
 };
-struct C_008622C8 : C_00862308 {
+struct Message_MsgAddExternalForceReserve_ENM_DAY : CMessageTypeSet_ENM_DAY {
     C_008621F8 unk10;
     u32 unk20;
     u32 unk24;
     u32 unk28;
     u32 unk2C;
-    C_008622C8(const char* s, const u32& c) : unk10(s), unk20(c) {}
-    virtual ~C_008622C8();
+    Message_MsgAddExternalForceReserve_ENM_DAY(const char* s, const u32& c) : unk10(s), unk20(c) {}
+    virtual ~Message_MsgAddExternalForceReserve_ENM_DAY();
 };
-struct C_008622B0 : C_008621C0 {
-    C_008622C8* px_;
-    C_008622B0(C_008622C8* p) : px_(p) {}
-    virtual ~C_008622B0();
+struct boost_detail_sp_counted_impl_p_Message_MsgAddExternalForceReserve_ENM_DAY : boost_detail_sp_counted_base_ENM_DAY {
+    Message_MsgAddExternalForceReserve_ENM_DAY* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgAddExternalForceReserve_ENM_DAY(Message_MsgAddExternalForceReserve_ENM_DAY* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgAddExternalForceReserve_ENM_DAY();
 };
-extern "C" void func_008D2760(void* pn, C_008622C8* p, C_008622C8* q);
+extern "C" void func_008D2760(void* pn, Message_MsgAddExternalForceReserve_ENM_DAY* p, Message_MsgAddExternalForceReserve_ENM_DAY* q);
 struct UnkSharedCount {
-    C_008621C0* pi_;
-    UnkSharedCount(C_008622C8* p) : pi_(0) {
-        pi_ = new C_008622B0(p);
+    boost_detail_sp_counted_base_ENM_DAY* pi_;
+    UnkSharedCount(Message_MsgAddExternalForceReserve_ENM_DAY* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgAddExternalForceReserve_ENM_DAY(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_00862320());
+            func_000D15C0(std_bad_alloc_ENM_DAY());
         }
     }
 };
 struct UnkSharedPtr {
-    C_008622C8* px;
+    Message_MsgAddExternalForceReserve_ENM_DAY* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008622C8* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(Message_MsgAddExternalForceReserve_ENM_DAY* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008D29D0(const char* s, const u32& c) {
     HeapStack_Push(2);
-    C_008622C8* p = new C_008622C8(s, c);
+    Message_MsgAddExternalForceReserve_ENM_DAY* p = new Message_MsgAddExternalForceReserve_ENM_DAY(s, c);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }
@@ -175,32 +175,32 @@ extern "C" UnkSharedPtr func_008D29D0(const char* s, const u32& c) {
 // 00866548 vtable of the embedded member class whose constructor calls func_001F9760(member, s). Field meanings UNKNOWN.
 // SYMBOL: func_00943C60
 #include "common.h"
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     long use_count_;
     long weak_count_;
-    C_00866530() : use_count_(1), weak_count_(1) {}
-    virtual ~C_00866530() {}
+    boost_detail_sp_counted_base_ENM_NIGH() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
-struct C_00866500 {
-    virtual ~C_00866500() {}
+struct std_exception_ENM_NIGH {
+    virtual ~std_exception_ENM_NIGH() {}
 };
-struct C_008664F0 : C_00866500 {
+struct std_bad_alloc_ENM_NIGH : std_exception_ENM_NIGH {
 };
 extern "C" {
-void func_000D15C0(const C_00866500& e);
+void func_000D15C0(const std_exception_ENM_NIGH& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_00866758 {
+struct CMessage_ENM_NIGH {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_00866758() { unk0 = 0; }
-    virtual ~C_00866758();
+    CMessage_ENM_NIGH() { unk0 = 0; }
+    virtual ~CMessage_ENM_NIGH();
 };
-struct C_00866708 : C_00866758 {
-    C_00866708() {}
-    virtual ~C_00866708();
+struct CMessageTypeSet_ENM_NIGH : CMessage_ENM_NIGH {
+    CMessageTypeSet_ENM_NIGH() {}
+    virtual ~CMessageTypeSet_ENM_NIGH();
 };
 struct C_00866548;
 extern "C" void func_001F9760(C_00866548* self, const char* s);
@@ -212,39 +212,39 @@ struct C_00866548 {
     C_00866548(const char* s) { func_001F9760(this, s); }
     virtual ~C_00866548();
 };
-struct C_0086A138 : C_00866708 {
+struct Message_MsgAddExternalForceReserve_ENM_NIGH : CMessageTypeSet_ENM_NIGH {
     C_00866548 unk10;
     u32 unk20;
     u32 unk24;
     u32 unk28;
     u32 unk2C;
-    C_0086A138(const char* s, const u32& c) : unk10(s), unk20(c) {}
-    virtual ~C_0086A138();
+    Message_MsgAddExternalForceReserve_ENM_NIGH(const char* s, const u32& c) : unk10(s), unk20(c) {}
+    virtual ~Message_MsgAddExternalForceReserve_ENM_NIGH();
 };
-struct C_0086A120 : C_00866530 {
-    C_0086A138* px_;
-    C_0086A120(C_0086A138* p) : px_(p) {}
-    virtual ~C_0086A120();
+struct boost_detail_sp_counted_impl_p_Message_MsgAddExternalForceReserve_ENM_NIGH : boost_detail_sp_counted_base_ENM_NIGH {
+    Message_MsgAddExternalForceReserve_ENM_NIGH* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgAddExternalForceReserve_ENM_NIGH(Message_MsgAddExternalForceReserve_ENM_NIGH* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgAddExternalForceReserve_ENM_NIGH();
 };
-extern "C" void func_008D0210(void* pn, C_0086A138* p, C_0086A138* q);
+extern "C" void func_008D0210(void* pn, Message_MsgAddExternalForceReserve_ENM_NIGH* p, Message_MsgAddExternalForceReserve_ENM_NIGH* q);
 struct UnkSharedCount {
-    C_00866530* pi_;
-    UnkSharedCount(C_0086A138* p) : pi_(0) {
-        pi_ = new C_0086A120(p);
+    boost_detail_sp_counted_base_ENM_NIGH* pi_;
+    UnkSharedCount(Message_MsgAddExternalForceReserve_ENM_NIGH* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgAddExternalForceReserve_ENM_NIGH(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_008664F0());
+            func_000D15C0(std_bad_alloc_ENM_NIGH());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0086A138* px;
+    Message_MsgAddExternalForceReserve_ENM_NIGH* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086A138* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(Message_MsgAddExternalForceReserve_ENM_NIGH* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00943C60(const char* s, const u32& c) {
     HeapStack_Push(2);
-    C_0086A138* p = new C_0086A138(s, c);
+    Message_MsgAddExternalForceReserve_ENM_NIGH* p = new Message_MsgAddExternalForceReserve_ENM_NIGH(s, c);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }

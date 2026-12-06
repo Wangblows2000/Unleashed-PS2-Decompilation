@@ -7,7 +7,7 @@
 // CD_Enemy (out of line, flags 0; bases UnkP vptr 0x1C / UnkQ vptr 0x48). Body: `if (p844) { delete p844; p844 = 0; }`
 // (CD_00388DD0 out of line); intrusive release of p630; func_00995A00(this, &w828, 2, 0); func_00994F90(this, 2); shared-flag
 // release (u8 flag +0x590; count D_00874334; func_00990440(D_00999CD0) at zero; u8 D_00874330 cleared). Members:
-// boost::shared_ptr +0x598; CStateMachine_BossEggBeetleMissile : CD_00985CB0 at +0x5A0; C_0086C1D8 (16 bytes, vptr +0xC) at +0x600, +0x610, +0x7E0,
+// boost::shared_ptr +0x598; CStateMachine_BossEggBeetleMissile : CD_00985CB0 at +0x5A0; CVector_BEETLE (16 bytes, vptr +0xC) at +0x600, +0x610, +0x7E0,
 // +0x800, +0x810. Roles TENTATIVE.
 // SYMBOL: __dt__20BossEggBeetleMissileFv
 #include "common.h"
@@ -100,11 +100,11 @@ struct CStateMachine_BossEggBeetleMissile : CD_00985CB0 {
 #endif
 #ifndef DEF_W16_C_0086C1D8
 #define DEF_W16_C_0086C1D8
-struct C_0086C1D8 {
+struct CVector_BEETLE {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    virtual ~C_0086C1D8() {}
+    virtual ~CVector_BEETLE() {}
 };
 #endif
 struct BossEggBeetleMissile : CD_Enemy {
@@ -114,15 +114,15 @@ struct BossEggBeetleMissile : CD_Enemy {
     W16SharedPtr sp;
     CStateMachine_BossEggBeetleMissile m;
     u8 pad2[0x600 - 0x5A4];
-    C_0086C1D8 v0;
-    C_0086C1D8 v1;
+    CVector_BEETLE v0;
+    CVector_BEETLE v1;
     u8 pad620[0x10];
     W16Ref_009949C0* p630;
     u8 pad3[0x7E0 - 0x634];
-    C_0086C1D8 v2;
+    CVector_BEETLE v2;
     u8 pad4[0x10];
-    C_0086C1D8 v3;
-    C_0086C1D8 v4;
+    CVector_BEETLE v3;
+    CVector_BEETLE v4;
     u8 pad5[0x828 - 0x820];
     u32 w828;
     u8 pad6[0x844 - 0x82C];

@@ -7,9 +7,9 @@ void func_000D15C0(void*);
 void func_00985540(void*, void*, void*);
 }
 void* operator new(unsigned n) { return func_000D6BD0(n); }
-class C_0086EFB8 { public: int a; char pad[8]; C_0086EFB8() { a = 0; } virtual ~C_0086EFB8() {} };
-class C_0086EFA8 : public C_0086EFB8 { public: virtual ~C_0086EFA8() {} };
-class Message_MsgSetDeadHeight : public C_0086EFA8 { public: f32 b; Message_MsgSetDeadHeight(f32 v) { b = v; } virtual ~Message_MsgSetDeadHeight() {} };
+class CMessage_GAIA_2ND { public: int a; char pad[8]; CMessage_GAIA_2ND() { a = 0; } virtual ~CMessage_GAIA_2ND() {} };
+class CMessageTypeSet_GAIA_2ND : public CMessage_GAIA_2ND { public: virtual ~CMessageTypeSet_GAIA_2ND() {} };
+class Message_MsgSetDeadHeight : public CMessageTypeSet_GAIA_2ND { public: f32 b; Message_MsgSetDeadHeight(f32 v) { b = v; } virtual ~Message_MsgSetDeadHeight() {} };
 class C_0086F030 { public: long use; long weak; C_0086F030() { use = 1; weak = 1; } virtual ~C_0086F030() {} };
 class boost_detail_sp_counted_impl_p_Message_MsgSetDeadHeight : public C_0086F030 { public: Message_MsgSetDeadHeight* p; boost_detail_sp_counted_impl_p_Message_MsgSetDeadHeight(Message_MsgSetDeadHeight* q) { p = q; } virtual ~boost_detail_sp_counted_impl_p_Message_MsgSetDeadHeight() {} };
 class C_0086F000 { public: virtual ~C_0086F000() {} };

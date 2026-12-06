@@ -33,12 +33,12 @@ struct UnkSharedPtr {
 struct SPD { void* px; UnkSharedCount pn; };
 struct SPB : UnkSharedPtr { SPB(const SPD& r) : UnkSharedPtr(r.px, r.pn) {} };
 extern "C" void func_001F9760(void*, const void*);
-class C_0086BA78 {
+class CVector_PHOENIX {
 public:
     f32 x, y, z;
-    C_0086BA78(const C_0086BA78& o) { func_001F9760(this, &o); }
-    C_0086BA78(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0086BA78() {}
+    CVector_PHOENIX(const CVector_PHOENIX& o) { func_001F9760(this, &o); }
+    CVector_PHOENIX(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_PHOENIX() {}
 };
 struct Idx { s32 v; Idx(s32 x) : v(x) {} };
 struct FILEX { u8 p[0xC]; void* err; };
@@ -124,9 +124,9 @@ extern G D_0099EB7C[];
 struct M { u8 b[0x40]; };
 struct O {
     u8 p0[4]; u16 u4; u8 p1[0x20 - 6]; u8 u20[4];
-    u8 p2[0x4D0 - 0x24]; M m4D0; u8 p3[0x520 - 0x510]; C_0086BA78 v520;
+    u8 p2[0x4D0 - 0x24]; M m4D0; u8 p3[0x520 - 0x510]; CVector_PHOENIX v520;
     u8 p4[0xA04 - 0x530]; s32 uA04; u8 p5[0xA88 - 0xA08]; s32 uA88;
-    u8 p6[0xB10 - 0xA8C]; C_0086BA78 vB10; u8 p7[0xC18 - 0xB20]; s32 uC18;
+    u8 p6[0xB10 - 0xA8C]; CVector_PHOENIX vB10; u8 p7[0xC18 - 0xB20]; s32 uC18;
     u8 p8[0xC50 - 0xC1C]; s32 uC50; u8 p9[0x10EC - 0xC54]; s32 u10EC;
 };
 struct Msg { s32 u0; u8 p[0xC]; u8 u10[4]; };
@@ -139,20 +139,20 @@ extern Idx D_008731DC;
 extern Idx D_008731E8;
 extern void* D_008731B8;
 extern "C" s32 func_00995060(void*, const char*);
-extern "C" C_0086BA78 func_001F9D00(const M&);
+extern "C" CVector_PHOENIX func_001F9D00(const M&);
 extern "C" void* func_002A5FC0(const CC_00985B90&);
 extern "C" u32 func_002A64D0(void*);
 extern "C" u32 func_002A61B0(void*, const CC_00985B90&);
-extern "C" SPD func_009850D0(const u32&, const C_0086BA78&, const C_0086BA78&);
+extern "C" SPD func_009850D0(const u32&, const CVector_PHOENIX&, const CVector_PHOENIX&);
 extern "C" void InvokeTargetByIdWithFileLine(void*, const char*, s32, s32, SPB);
 extern "C" void func_00995570(O*, s32);
-static inline const C_0086BA78& Ref(const C_0086BA78& v) { return v; }
+static inline const CVector_PHOENIX& Ref(const CVector_PHOENIX& v) { return v; }
 extern "C" s32 func_009937A0(O* s, Msg* m) {
     u32 mask;
     if (s->u4 & 1) return 0;
     if (func_00995060(m->u10, D_0099EF40) == 0) {
-        C_0086BA78 a(Ref(func_001F9D00(s->m4D0)));
-        C_0086BA78 b(0.0f, 0.0f, 0.0f);
+        CVector_PHOENIX a(Ref(func_001F9D00(s->m4D0)));
+        CVector_PHOENIX b(0.0f, 0.0f, 0.0f);
         mask = func_002A64D0(func_002A5FC0(W1(D_008731D0).b));
         mask = func_002A61B0(D_008731B8, W2(D_008731D0, D_008731D4).b);
         mask = func_002A61B0((void*)mask, W2(Idx(8), D_008731E8).b);

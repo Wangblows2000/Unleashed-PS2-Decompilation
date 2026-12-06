@@ -1,12 +1,12 @@
 #include "common.h"
-struct C_0086FC70 {
+struct CVector_KEEPER {
     u32 unk0;
     u32 unk4;
     u32 unk8;
     virtual void v0();
-    ~C_0086FC70() {}
+    ~CVector_KEEPER() {}
 };
-struct CC_00984890 : C_0086FC70 {
+struct CC_00984890 : CVector_KEEPER {
     CC_00984890(void* a, const char* b);
 };
 extern "C" char D_007C2DD0[];

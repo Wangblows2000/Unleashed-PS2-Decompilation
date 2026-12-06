@@ -10,7 +10,7 @@ struct CO_0098B680_0098C4C0 {
     CO_0098B680_0098C4C0(const char* s);
     ~CO_0098B680_0098C4C0();
 };
-struct C_0086E170 { f32 x, y, z; virtual ~C_0086E170() {} };
+struct CVector_DRAGOON { f32 x, y, z; virtual ~CVector_DRAGOON() {} };
 struct A {
     u8 unk0[0x1C];
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
@@ -43,7 +43,7 @@ extern "C" void func_0039C9E0(void*, s32, s32, s32, f32);
 extern "C" void func_00985B40(A*, s32, const char*, s32, f32, f32, f32, f32, f32, f32);
 extern "C" void func_00989590(A*, s32, s32, s32, void*);
 extern "C" void func_00987610(A*, s32, s32);
-extern "C" C_0086E170 func_009858E0(const void*, const void*);
+extern "C" CVector_DRAGOON func_009858E0(const void*, const void*);
 extern "C" f32 func_0067B4B8(f32, f32);
 extern "C" void func_0098AF80(A*);
 extern "C" void func_0098B050(A*);
@@ -91,10 +91,10 @@ extern "C" void BossEggDragoon_CState_Electric_vfunc05_DRAGOON(T* t) {
         func_00987610(u, 1, 1);
         t->w5C++;
     case 3: {
-        C_0086E170 d1 = func_009858E0(u->uBA0, u->u1040);
+        CVector_DRAGOON d1 = func_009858E0(u->uBA0, u->u1040);
         f32 a1 = 57.29578f * func_0067B4B8(d1.z, -d1.x);
         norm(a1);
-        C_0086E170 d2 = func_009858E0(u->uBA0, u->u520);
+        CVector_DRAGOON d2 = func_009858E0(u->uBA0, u->u520);
         f32 a2 = 57.29578f * func_0067B4B8(d2.z, -d2.x);
         norm(a2);
         if (a1 - a2 > 180.0f) a1 -= 360.0f;

@@ -1,7 +1,7 @@
 /*
  * func_00983CF0 -- PS2ROOT/BIN/GAIA_1ST.BIN, 0x00983CF0, 520 bytes. Generated from the w3_register_new_vec3_obj pattern (4 items):
  * per item, func_0010C250(list, key, new C_<vt>(D_<vec>)); key built from an address through a one-word key object
- * (sign-extended to long); C_<vt> derives from C_0086F800 (inline empty constructor), takes a 3-float vector by
+ * (sign-extended to long); C_<vt> derives from CMessageProcess_MessageCallBase_GAIA_1ST (inline empty constructor), takes a 3-float vector by
  * value into x/y/z and clears the byte at +0x10. First argument unused. Names unknown (address-based).
  */
 #include "common.h"
@@ -10,33 +10,33 @@ struct UnkKeyFromAddr {
     s32 v;
     UnkKeyFromAddr(const void* p) : v((s32)p) {}
 };
-struct C_0086F800 {
-    C_0086F800() {}
-    virtual ~C_0086F800();
+struct CMessageProcess_MessageCallBase_GAIA_1ST {
+    CMessageProcess_MessageCallBase_GAIA_1ST() {}
+    virtual ~CMessageProcess_MessageCallBase_GAIA_1ST();
 };
-extern "C" void func_0010C250(void* list, long key, C_0086F800* obj);
-struct CMessageProcess_CMessageCallImp_BossDarkGaiaFirst_Message_MsgDamage : C_0086F800 {
+extern "C" void func_0010C250(void* list, long key, CMessageProcess_MessageCallBase_GAIA_1ST* obj);
+struct CMessageProcess_CMessageCallImp_BossDarkGaiaFirst_Message_MsgDamage : CMessageProcess_MessageCallBase_GAIA_1ST {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
     CMessageProcess_CMessageCallImp_BossDarkGaiaFirst_Message_MsgDamage(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~CMessageProcess_CMessageCallImp_BossDarkGaiaFirst_Message_MsgDamage();
 };
-struct CMessageProcess_CMessageCallImp_BossDarkGaiaFirst_Message_MsgHitEventCollision : C_0086F800 {
+struct CMessageProcess_CMessageCallImp_BossDarkGaiaFirst_Message_MsgHitEventCollision : CMessageProcess_MessageCallBase_GAIA_1ST {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
     CMessageProcess_CMessageCallImp_BossDarkGaiaFirst_Message_MsgHitEventCollision(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~CMessageProcess_CMessageCallImp_BossDarkGaiaFirst_Message_MsgHitEventCollision();
 };
-struct CMessageProcess_CMessageCallImp_BossDarkGaiaFirst_Message_MsgGetDamageInfo : C_0086F800 {
+struct CMessageProcess_CMessageCallImp_BossDarkGaiaFirst_Message_MsgGetDamageInfo : CMessageProcess_MessageCallBase_GAIA_1ST {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
     CMessageProcess_CMessageCallImp_BossDarkGaiaFirst_Message_MsgGetDamageInfo(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~CMessageProcess_CMessageCallImp_BossDarkGaiaFirst_Message_MsgGetDamageInfo();
 };
-struct CMessageProcess_CMessageCallImp_BossDarkGaiaFirst_Message_MsgDamageSuccess : C_0086F800 {
+struct CMessageProcess_CMessageCallImp_BossDarkGaiaFirst_Message_MsgDamageSuccess : CMessageProcess_MessageCallBase_GAIA_1ST {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];

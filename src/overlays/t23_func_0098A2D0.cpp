@@ -1,23 +1,23 @@
 #include "common.h"
 extern "C" void func_001F9760(void* d, const void* s);
-class C_0086E170 {
+class CVector_DRAGOON {
 public:
     f32 x, y, z;
-    C_0086E170(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    C_0086E170(const C_0086E170& o) { func_001F9760(this, &o); }
-    virtual ~C_0086E170() {}
+    CVector_DRAGOON(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    CVector_DRAGOON(const CVector_DRAGOON& o) { func_001F9760(this, &o); }
+    virtual ~CVector_DRAGOON() {}
 };
-class C_0086E1A0 {
+class CMessage_DRAGOON {
 public:
     s32 u0; char pad[8];
-    C_0086E1A0(s32 t) : u0(t) {}
-    virtual ~C_0086E1A0() {}
+    CMessage_DRAGOON(s32 t) : u0(t) {}
+    virtual ~CMessage_DRAGOON() {}
 };
-class C_0086E180 : public C_0086E1A0 {
+class Message_MsgSetPosition_DRAGOON : public CMessage_DRAGOON {
 public:
-    C_0086E170 v;
-    C_0086E180(const C_0086E170& p) : C_0086E1A0(0), v(p) {}
-    virtual ~C_0086E180() {}
+    CVector_DRAGOON v;
+    Message_MsgSetPosition_DRAGOON(const CVector_DRAGOON& p) : CMessage_DRAGOON(0), v(p) {}
+    virtual ~Message_MsgSetPosition_DRAGOON() {}
 };
 class UnkVirt_0098A2D0 {
 public:
@@ -35,7 +35,7 @@ public:
     virtual void v50(); virtual void v51(); virtual void v52(); virtual void v53(); virtual void v54();
     virtual void v55(); virtual void v56(); virtual void v57(); virtual void v58(); virtual void v59();
     virtual void v60(); virtual void v61(); virtual void v62(); virtual void v63();
-    virtual void v64(C_0086E1A0* e);
+    virtual void v64(CMessage_DRAGOON* e);
 };
 struct S {
     u8 p0[0x998]; void* u998; u8 p1[0x9B4 - 0x99C]; void* u9B4; u8 p2[0xF10 - 0x9B8]; f32 uF10;
@@ -50,9 +50,9 @@ extern "C" void func_0024B5E0(f32, f32);
 extern "C" UnkVirt_0098A2D0* func_001ED790(s32, s32, s32);
 extern "C" bool func_0098A2D0(S* s) {
     if (s->u1044 <= 2.0f + s->uF10) {
-        C_0086E170 v(0.0f, s->u1044, 0.0f);
+        CVector_DRAGOON v(0.0f, s->u1044, 0.0f);
         UnkVirt_0098A2D0* o = func_001ED790(D_00872F48, 0, 0);
-        C_0086E180 e(v);
+        Message_MsgSetPosition_DRAGOON e(v);
         o->v64(&e);
         func_002510B0(s->u9B4, 0, 0.0f);
         func_00994690(s->u998, 0, 0.05f);

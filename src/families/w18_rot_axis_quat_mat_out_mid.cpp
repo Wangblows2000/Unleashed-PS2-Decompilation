@@ -3,17 +3,17 @@
 
 /* PS2ROOT/BIN/RAYBIRD.BIN 0x00986320 (152 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: V4 q = func_001F90B0(C_0086D618(0,0,1), *(C_0086D618*)(self+3008), C_0086D618(0,1,0)) (axis/angle -> quaternion);
-// func_001FA620(out, &func_001FA1B0(q) (quaternion -> 64-byte matrix), x). C_0086D618 is a 12-byte vector class with virtual
+// Family template: V4 q = func_001F90B0(CVector_RAYBIRD(0,0,1), *(CVector_RAYBIRD*)(self+3008), CVector_RAYBIRD(0,1,0)) (axis/angle -> quaternion);
+// func_001FA620(out, &func_001FA1B0(q) (quaternion -> 64-byte matrix), x). CVector_RAYBIRD is a 12-byte vector class with virtual
 // destructor. Roles TENTATIVE.
 // SYMBOL: func_00986320
 #include "common.h"
 #ifndef DEF_W18_RAQ_0086D618
 #define DEF_W18_RAQ_0086D618
-struct C_0086D618 {
+struct CVector_RAYBIRD {
     f32 x; f32 y; f32 z;
-    C_0086D618(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
-    virtual ~C_0086D618() {}
+    CVector_RAYBIRD(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
+    virtual ~CVector_RAYBIRD() {}
 };
 #endif
 #ifndef DEF_W18_RAQ_COMMON
@@ -22,12 +22,12 @@ struct V4_W18Q { f32 x; f32 y; f32 z; f32 w; };
 struct Q_W18Q { u8 b[0x40]; };
 template <class T> static inline T* addr_w18q(const T& r) { return (T*)&r; }
 #endif
-struct O_00986320 { u8 u0[3008]; C_0086D618 uo; };
-extern "C" V4_W18Q func_001F90B0(const C_0086D618&, const C_0086D618&, const C_0086D618&);
+struct O_00986320 { u8 u0[3008]; CVector_RAYBIRD uo; };
+extern "C" V4_W18Q func_001F90B0(const CVector_RAYBIRD&, const CVector_RAYBIRD&, const CVector_RAYBIRD&);
 extern "C" Q_W18Q func_001FA1B0(const V4_W18Q&);
 extern "C" void func_001FA620(Q_W18Q*, Q_W18Q*, s32);
 extern "C" void func_00986320(Q_W18Q* out, O_00986320* s, s32 x) {
-    const V4_W18Q& r = func_001F90B0(C_0086D618(0.0f, 0.0f, 1.0f), s->uo, C_0086D618(0.0f, 1.0f, 0.0f));
+    const V4_W18Q& r = func_001F90B0(CVector_RAYBIRD(0.0f, 0.0f, 1.0f), s->uo, CVector_RAYBIRD(0.0f, 1.0f, 0.0f));
     func_001FA620(out, addr_w18q(func_001FA1B0(r)), x);
 }
 #endif

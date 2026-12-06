@@ -1,8 +1,8 @@
 #include "common.h"
-class C_0086BA78 {
+class CVector_PHOENIX {
 public:
     f32 x, y, z;
-    virtual ~C_0086BA78() {}
+    virtual ~CVector_PHOENIX() {}
 };
 class RCB { public: virtual ~RCB(); };
 class RC : public RCB { public: u16 h4; s16 h6; };
@@ -12,13 +12,13 @@ class CD_NNOptMotionObject { public: virtual void a0(); virtual void a1(); virtu
 class CD_NNTexList { public: u8 b[0x38]; ~CD_NNTexList(); };
 class CD_00991BA0 { public: u8 b[0x20]; ~CD_00991BA0(); };
 class CD_002A34F0 { public: char pad[8]; virtual ~CD_002A34F0(); char pad2[0x14]; };
-struct W20 { C_0086BA78 c; };
+struct W20 { CVector_PHOENIX c; };
 class CNutsPhoenixParam : public CD_002A34F0 {
 public:
     W20 d20; u8 p30[0x10]; CD_00991BA0 d40[6]; u8 pE00[0x230 - 0x100];
     virtual ~CNutsPhoenixParam() {}
 };
-struct SBE0 { u8 pad[0x20]; C_0086BA78 c; };
+struct SBE0 { u8 pad[0x20]; CVector_PHOENIX c; };
 class B1 {
 public:
     char b1pad[0x1C];
@@ -37,12 +37,12 @@ public:
 };
 class BossPhoenix : public CD_EnemyOpt {
 public:
-    C_0086BA78 m9A0; u8 p9B0[0xA18 - 0x9B0]; CD_003221C0* uA18[4]; u8 pA28[8];
-    C_0086BA78 mA30; u8 pA40[0xAB0 - 0xA40]; RC* uAB0[7]; u8 pACC[0xAE0 - 0xACC];
-    C_0086BA78 mAE0, mAF0, mB00, mB10, mB20; u8 pB30[0x10]; C_0086BA78 mB40, mB50, mB60;
+    CVector_PHOENIX m9A0; u8 p9B0[0xA18 - 0x9B0]; CD_003221C0* uA18[4]; u8 pA28[8];
+    CVector_PHOENIX mA30; u8 pA40[0xAB0 - 0xA40]; RC* uAB0[7]; u8 pACC[0xAE0 - 0xACC];
+    CVector_PHOENIX mAE0, mAF0, mB00, mB10, mB20; u8 pB30[0x10]; CVector_PHOENIX mB40, mB50, mB60;
     u8 pB70[0xBE0 - 0xB70]; SBE0 mBE0; u8 pC10[0xCA0 - 0xC10];
-    C_0086BA78 mCA0, mCB0, mCC0; u8 pCD0[0x30]; CNutsPhoenixParam mD00;
-    C_0086BA78 mF30, mF40, mF50, mF60; u8 pF70[0x10]; CD_NNOptMotionObject mF80; s32 u10D0; CD_NNTexList m10D4;
+    CVector_PHOENIX mCA0, mCB0, mCC0; u8 pCD0[0x30]; CNutsPhoenixParam mD00;
+    CVector_PHOENIX mF30, mF40, mF50, mF60; u8 pF70[0x10]; CD_NNOptMotionObject mF80; s32 u10D0; CD_NNTexList m10D4;
     RC* u110C; void* u1110; RCB* u1114;
     virtual ~BossPhoenix();
 };

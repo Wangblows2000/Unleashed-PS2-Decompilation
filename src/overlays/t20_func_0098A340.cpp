@@ -1,10 +1,10 @@
 #include "common.h"
 extern "C" void func_001F9760(void*, const void*);
-struct C_0086F090 {
+struct CVector_GAIA_2ND {
     f32 x, y, z;
-    C_0086F090(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    C_0086F090(const C_0086F090& o) { func_001F9760(this, &o); }
-    virtual ~C_0086F090() {}
+    CVector_GAIA_2ND(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    CVector_GAIA_2ND(const CVector_GAIA_2ND& o) { func_001F9760(this, &o); }
+    virtual ~CVector_GAIA_2ND() {}
 };
 struct M { char b[0x40]; };
 #define V8(n) virtual void v##n##a(); virtual void v##n##b(); virtual void v##n##c(); virtual void v##n##d(); \
@@ -21,22 +21,22 @@ public:
     char u9A0[0x40];
     f32 x9E0, y9E4, z9E8;
     char p2[0xA00 - 0x9EC];
-    C_0086F090 uA00;
+    CVector_GAIA_2ND uA00;
 };
 extern "C" char D_007C2DE0[];
 extern "C" void func_001FA490(M*, const void*);
-extern "C" void func_001F92F0(C_0086F090*, const C_0086F090&);
-extern "C" void Vec3_Normalize(C_0086F090*);
-extern "C" void func_001F94D0(C_0086F090*, f32);
-extern "C" void func_001FA0B0(M*, const C_0086F090&);
+extern "C" void func_001F92F0(CVector_GAIA_2ND*, const CVector_GAIA_2ND&);
+extern "C" void Vec3_Normalize(CVector_GAIA_2ND*);
+extern "C" void func_001F94D0(CVector_GAIA_2ND*, f32);
+extern "C" void func_001FA0B0(M*, const CVector_GAIA_2ND&);
 extern "C" M func_001F9E20(const M&);
 extern "C" void Matrix4_Multiply_InPlace(M*, const M&);
 extern "C" void func_001FA0D0(M*, f32, f32, f32);
 extern "C" void func_001FA020(M*, f32);
 extern "C" void func_0098A340(T* s, M* out, f32* rot, f32* range) {
     func_001FA490(out, D_007C2DE0);
-    C_0086F090 a(s->uA00);
-    C_0086F090 d(s->x9E0, a.y, s->z9E8);
+    CVector_GAIA_2ND a(s->uA00);
+    CVector_GAIA_2ND d(s->x9E0, a.y, s->z9E8);
     func_001F92F0(&d, a);
     Vec3_Normalize(&d);
     func_001F94D0(&d, 5.0f);

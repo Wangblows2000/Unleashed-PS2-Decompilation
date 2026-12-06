@@ -2,7 +2,7 @@
  "template": "src/templates/w3_register_new_vec3_obj_x2.cpp",
  "template_sha256": "d855219681321256a83cae536e7d6f3e220e9977090861965b765662777012e6",
  "generated_source": "src/families/w3_register_new_vec3_obj_x2.cpp",
- "generated_source_sha256": "df9537a9b520142f4112b48326e76e65ca10b88d045cf8dbdea05ed0b82ace05",
+ "generated_source_sha256": "cb975a93d8eefe9c93d8be9047fa0de9b6b8d98fb51f2beb55f474bdb4795414",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -352,7 +352,7 @@
     "D_0099A1E8": "0x0099A1E8",
     "D_0099AB28": "0x0099AB28",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0086E300": "0x0086E300",
+    "__vt__39CMessageProcess_MessageCallBase_DRAGOON": "0x0086E300",
     "__vt__82CMessageProcess_CMessageCallImp_clsBossEggDragoonIceChill_Message_MsgDamageSuccess": "0x0086EB60",
     "__vt__82CMessageProcess_CMessageCallImp_clsBossEggDragoonIceChill_Message_MsgGetDamageInfo": "0x0086EB70",
     "func_0010C250": "0x0010C250"
@@ -377,7 +377,7 @@
     "D_0093C338": "0x0093C338",
     "D_0093D128": "0x0093D128",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_00862240": "0x00862240",
+    "__vt__39CMessageProcess_MessageCallBase_ENM_DAY": "0x00862240",
     "__vt__69CMessageProcess_CMessageCallImp_EnmEggFighterNormal_Message_MsgDamage": "0x00863C00",
     "__vt__80CMessageProcess_CMessageCallImp_EnmEggFighterNormal_Message_MsgHitEventCollision": "0x00863BF0",
     "func_0010C250": "0x0010C250"
@@ -402,7 +402,7 @@
     "D_0093C338": "0x0093C338",
     "D_0093EE38": "0x0093EE38",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_00862240": "0x00862240",
+    "__vt__39CMessageProcess_MessageCallBase_ENM_DAY": "0x00862240",
     "__vt__66CMessageProcess_CMessageCallImp_CEnmNormalShield_Message_MsgDamage": "0x00865130",
     "__vt__76CMessageProcess_CMessageCallImp_CEnmNormalShield_Message_MsgIsBrokenForecast": "0x00865120",
     "func_0010C250": "0x0010C250"
@@ -427,7 +427,7 @@
     "D_0093C338": "0x0093C338",
     "D_0093D128": "0x0093D128",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_00862240": "0x00862240",
+    "__vt__39CMessageProcess_MessageCallBase_ENM_DAY": "0x00862240",
     "__vt__62CMessageProcess_CMessageCallImp_EnmBigChaser_Message_MsgDamage": "0x00865620",
     "__vt__73CMessageProcess_CMessageCallImp_EnmBigChaser_Message_MsgHitEventCollision": "0x00865610",
     "func_0010C250": "0x0010C250"
@@ -452,7 +452,7 @@
     "D_0099E058": "0x0099E058",
     "D_0099E148": "0x0099E148",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0086FC60": "0x0086FC60",
+    "__vt__38CMessageProcess_MessageCallBase_KEEPER": "0x0086FC60",
     "__vt__84CMessageProcess_CMessageCallImp_BossDarkGaiaThonicShockWave_Message_MsgGetDamageInfo": "0x0086FF10",
     "__vt__88CMessageProcess_CMessageCallImp_BossDarkGaiaThonicShockWave_Message_MsgHitEventCollision": "0x0086FF20",
     "func_0010C250": "0x0010C250"
@@ -477,7 +477,7 @@
     "D_009A38E8": "0x009A38E8",
     "D_009A3958": "0x009A3958",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0086CB30": "0x0086CB30",
+    "__vt__37CMessageProcess_MessageCallBase_MORAY": "0x0086CB30",
     "__vt__70CMessageProcess_CMessageCallImp_BossIceBreath_Message_MsgGetDamageInfo": "0x0086CEE0",
     "__vt__74CMessageProcess_CMessageCallImp_BossIceBreath_Message_MsgHitEventCollision": "0x0086CED0",
     "func_0010C250": "0x0010C250"
@@ -502,7 +502,7 @@
     "D_009A38E8": "0x009A38E8",
     "D_009A3958": "0x009A3958",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0086CB30": "0x0086CB30",
+    "__vt__37CMessageProcess_MessageCallBase_MORAY": "0x0086CB30",
     "__vt__72CMessageProcess_CMessageCallImp_BossResetAttack_Message_MsgGetDamageInfo": "0x0086D3E0",
     "__vt__76CMessageProcess_CMessageCallImp_BossResetAttack_Message_MsgHitEventCollision": "0x0086D3D0",
     "func_0010C250": "0x0010C250"
@@ -527,7 +527,7 @@
     "D_009A38A8": "0x009A38A8",
     "D_009A3998": "0x009A3998",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0086CB30": "0x0086CB30",
+    "__vt__37CMessageProcess_MessageCallBase_MORAY": "0x0086CB30",
     "__vt__67CMessageProcess_CMessageCallImp_BossBarrierDevice_Message_MsgDamage": "0x0086D4E0",
     "__vt__72CMessageProcess_CMessageCallImp_BossBarrierDevice_Message_MsgGetPosition": "0x0086D4F0",
     "func_0010C250": "0x0010C250"
@@ -552,7 +552,7 @@
     "D_0099E088": "0x0099E088",
     "D_0099E0F8": "0x0099E0F8",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0086BAC0": "0x0086BAC0",
+    "__vt__39CMessageProcess_MessageCallBase_PHOENIX": "0x0086BAC0",
     "__vt__70CMessageProcess_CMessageCallImp_BossShockWave_Message_MsgGetDamageInfo": "0x0086BEF0",
     "__vt__74CMessageProcess_CMessageCallImp_BossShockWave_Message_MsgHitEventCollision": "0x0086BF00",
     "func_0010C250": "0x0010C250"

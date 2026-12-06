@@ -1,12 +1,12 @@
 #include "common.h"
-struct C_0086DC28;
-extern "C" void func_001F9760(C_0086DC28*, const C_0086DC28*);
-struct C_0086DC28 {
+struct CVector_LANCER;
+extern "C" void func_001F9760(CVector_LANCER*, const CVector_LANCER*);
+struct CVector_LANCER {
     f32 x; f32 y; f32 z;
-    C_0086DC28(const C_0086DC28& o) { func_001F9760(this, &o); }
-    virtual ~C_0086DC28() {}
+    CVector_LANCER(const CVector_LANCER& o) { func_001F9760(this, &o); }
+    virtual ~CVector_LANCER() {}
 };
-typedef C_0086DC28 V_t17;
+typedef CVector_LANCER V_t17;
 struct Q_0098CC40 { u8 b[0x40]; };
 struct V4_0098CC40 { f32 x; f32 y; f32 z; f32 w; };
 struct P_0098CC40 { u8 u0[0x10]; V_t17 u10; u8 p0[0x74 - 0x20]; f32 u74; };

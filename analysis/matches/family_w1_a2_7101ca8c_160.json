@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_7101ca8c_160.cpp",
  "template_sha256": "21a1ff978a2a95fdffcd938353664e19182eb59fbaeb5c6b15afc042506f8f6d",
  "generated_source": "src/families/w1_a2_7101ca8c_160.cpp",
- "generated_source_sha256": "4e30d64232d41c5af0a7829311d14c5801ae1c02098adcc57996214823397d6c",
+ "generated_source_sha256": "2e42f7000f5a56ed26b0bc74512eb60a795d3def58c7fd2048645e87d0b62b7d",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -212,7 +212,7 @@
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x00928D40",
    "size": 160,
-   "symbol": "__dt__10C_00865778Fv",
+   "symbol": "__dt__32Message_MsgSpringImpulse_ENM_DAYFv",
    "instance": 3,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -220,9 +220,9 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__vt__10C_008621F8": "0x008621F8",
-    "__vt__10C_00862308": "0x00862308",
-    "__vt__10C_00862350": "0x00862350",
-    "__vt__10C_00865778": "0x00865778"
+    "__vt__16CMessage_ENM_DAY": "0x00862350",
+    "__vt__23CMessageTypeSet_ENM_DAY": "0x00862308",
+    "__vt__32Message_MsgSpringImpulse_ENM_DAY": "0x00865778"
    },
    "original_bytes_sha256": "65d95ef0cc8accd9325240fc718836aecf1f60d4f4ba655577ed7f2b78ef7a91",
    "compiled_function_sha256": "dc9d5af9d97009bbb712fe67f90a658d9a57371e5d188dea8da2b9e77401dcbc",

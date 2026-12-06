@@ -45,33 +45,33 @@ struct EnmSpinnerBase_CStateFindMoveLinear : EnmSpinnerBase_CStateMove {
     EnmSpinnerBase_CStateFindMoveLinear() {}
     virtual ~EnmSpinnerBase_CStateFindMoveLinear();
 };
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
     long weak_count_;
-    C_008621C0() : use_count_(1), weak_count_(1) {}
-    virtual ~C_008621C0() {}
+    boost_detail_sp_counted_base_ENM_DAY() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
-struct boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateFindMoveLinear : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateFindMoveLinear : boost_detail_sp_counted_base_ENM_DAY {
     EnmSpinnerBase_CStateFindMoveLinear* px_;
     boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateFindMoveLinear(EnmSpinnerBase_CStateFindMoveLinear* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateFindMoveLinear();
 };
-struct C_00862330 {
-    virtual ~C_00862330() {}
+struct std_exception_ENM_DAY {
+    virtual ~std_exception_ENM_DAY() {}
 };
-struct C_00862320 : C_00862330 {
+struct std_bad_alloc_ENM_DAY : std_exception_ENM_DAY {
 };
 extern "C" {
-void func_000D15C0(const C_00862330& e);
+void func_000D15C0(const std_exception_ENM_DAY& e);
 void func_008D2760(void* pn, EnmSpinnerBase_CStateFindMoveLinear* p, EnmSpinnerBase_CStateFindMoveLinear* q);
 }
 struct UnkSharedCount {
-    C_008621C0* pi_;
+    boost_detail_sp_counted_base_ENM_DAY* pi_;
     UnkSharedCount(EnmSpinnerBase_CStateFindMoveLinear* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateFindMoveLinear(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_00862320());
+            func_000D15C0(std_bad_alloc_ENM_DAY());
         }
     }
 };
@@ -129,33 +129,33 @@ struct EnmSpinnerBase_CStateBlow : EnmSpinnerBase_CStateMove {
     EnmSpinnerBase_CStateBlow() {}
     virtual ~EnmSpinnerBase_CStateBlow();
 };
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
     long weak_count_;
-    C_008621C0() : use_count_(1), weak_count_(1) {}
-    virtual ~C_008621C0() {}
+    boost_detail_sp_counted_base_ENM_DAY() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
-struct boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateBlow : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateBlow : boost_detail_sp_counted_base_ENM_DAY {
     EnmSpinnerBase_CStateBlow* px_;
     boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateBlow(EnmSpinnerBase_CStateBlow* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateBlow();
 };
-struct C_00862330 {
-    virtual ~C_00862330() {}
+struct std_exception_ENM_DAY {
+    virtual ~std_exception_ENM_DAY() {}
 };
-struct C_00862320 : C_00862330 {
+struct std_bad_alloc_ENM_DAY : std_exception_ENM_DAY {
 };
 extern "C" {
-void func_000D15C0(const C_00862330& e);
+void func_000D15C0(const std_exception_ENM_DAY& e);
 void func_008D2760(void* pn, EnmSpinnerBase_CStateBlow* p, EnmSpinnerBase_CStateBlow* q);
 }
 struct UnkSharedCount {
-    C_008621C0* pi_;
+    boost_detail_sp_counted_base_ENM_DAY* pi_;
     UnkSharedCount(EnmSpinnerBase_CStateBlow* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateBlow(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_00862320());
+            func_000D15C0(std_bad_alloc_ENM_DAY());
         }
     }
 };

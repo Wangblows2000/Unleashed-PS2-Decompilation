@@ -3,13 +3,13 @@
 
 /* SLUS_218.46 0x003BEF40 (108 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00856640 (vtable 00856640) deriving from CD_ObjectGenerator (destructor out of
+// Family template: MW C++ virtual destructor of EnemyGenerator_ENM_DAY (vtable 00856640) deriving from CD_ObjectGenerator (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (28 bytes of data, vptr at 28, 9 virtual functions
 // after the destructor, so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the
 // primary vtable at 28 and the secondary sub-table (same vtable object, +0x30) at 72.
 // Body: 0 call(s) func_X(this); no destructible members.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>); virtual names unknown.
-// SYMBOL: __dt__10C_00856640Fv
+// SYMBOL: __dt__22EnemyGenerator_ENM_DAYFv
 #include "common.h"
 struct UnkP_003BEF40 {
 #if 28 > 0
@@ -38,10 +38,10 @@ struct CD_ObjectGenerator : UnkP_003BEF40, UnkQ_003BEF40 {
     virtual ~CD_ObjectGenerator();
 };
 #endif
-struct C_00856640 : CD_ObjectGenerator {
-    virtual ~C_00856640();
+struct EnemyGenerator_ENM_DAY : CD_ObjectGenerator {
+    virtual ~EnemyGenerator_ENM_DAY();
 };
-C_00856640::~C_00856640() {}
+EnemyGenerator_ENM_DAY::~EnemyGenerator_ENM_DAY() {}
 #endif
 
 /* SLUS_218.46 0x003D40D0 (108 bytes) */
@@ -519,13 +519,13 @@ GimSonicReel2::~GimSonicReel2() {}
 
 /* SLUS_218.46 0x00485040 (108 bytes) */
 #if FAMILY_INSTANCE == 12
-// Family template: MW C++ virtual destructor of C_0085A870 (vtable 0085A870) deriving from CD_GimCommonFloor4 (destructor out of
+// Family template: MW C++ virtual destructor of GimCommonFloor6_ENM_DAY (vtable 0085A870) deriving from CD_GimCommonFloor4 (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (28 bytes of data, vptr at 28, 9 virtual functions
 // after the destructor, so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the
 // primary vtable at 28 and the secondary sub-table (same vtable object, +0x30) at 72.
 // Body: 0 call(s) func_X(this); no destructible members.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>); virtual names unknown.
-// SYMBOL: __dt__10C_0085A870Fv
+// SYMBOL: __dt__23GimCommonFloor6_ENM_DAYFv
 #include "common.h"
 struct UnkP_00485040 {
 #if 28 > 0
@@ -554,10 +554,10 @@ struct CD_GimCommonFloor4 : UnkP_00485040, UnkQ_00485040 {
     virtual ~CD_GimCommonFloor4();
 };
 #endif
-struct C_0085A870 : CD_GimCommonFloor4 {
-    virtual ~C_0085A870();
+struct GimCommonFloor6_ENM_DAY : CD_GimCommonFloor4 {
+    virtual ~GimCommonFloor6_ENM_DAY();
 };
-C_0085A870::~C_0085A870() {}
+GimCommonFloor6_ENM_DAY::~GimCommonFloor6_ENM_DAY() {}
 #endif
 
 /* SLUS_218.46 0x004A8E20 (108 bytes) */

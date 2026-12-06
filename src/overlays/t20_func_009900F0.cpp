@@ -65,20 +65,20 @@ inline Obj8* GetInst_009900F0() {
     }
     return D_00873234;
 }
-struct C_0086EFB8 {
+struct CMessage_GAIA_2ND {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0086EFB8() { unk0 = 0; }
-    virtual ~C_0086EFB8() {}
+    CMessage_GAIA_2ND() { unk0 = 0; }
+    virtual ~CMessage_GAIA_2ND() {}
 };
-struct Message_MsgSSoIsChipTalkPlay : C_0086EFB8 {
+struct Message_MsgSSoIsChipTalkPlay : CMessage_GAIA_2ND {
     s32 i10;
     u8 b14;
     Message_MsgSSoIsChipTalkPlay(s32 v) : i10(v) {}
     virtual ~Message_MsgSSoIsChipTalkPlay() {}
 };
-struct C_0086EB80 : C_0086EFB8 {
+struct C_0086EB80 : CMessage_GAIA_2ND {
     s32 i10;
     u8 b14;
     C_0086EB80(s32 v, u8 w) : i10(v), b14(w) {}
@@ -92,8 +92,8 @@ public:
     V8(0) V8(1) V8(2) V8(3) V8(4) V8(5) V8(6) V8(7) V8(8) V8(9) V8(10) V8(11) V8(12) V8(13) V8(14) V8(15)
     V8(16) V8(17) V8(18) V8(19)
     virtual void v160(); virtual void v161();
-    virtual void v162(C_0086EFB8*);
-    virtual void v163(C_0086EFB8*);
+    virtual void v162(CMessage_GAIA_2ND*);
+    virtual void v163(CMessage_GAIA_2ND*);
 };
 extern "C" void* D_00872F48;
 extern "C" UnkVirt_009900F0* func_001ED790(void*, s32, s32);

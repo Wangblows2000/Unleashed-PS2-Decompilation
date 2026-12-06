@@ -1,14 +1,14 @@
 #include "common.h"
-class C_0086BA78 {
+class CVector_PHOENIX {
 public:
     f32 x, y, z;
-    virtual ~C_0086BA78() {}
+    virtual ~CVector_PHOENIX() {}
 };
 struct CD_DisplayerBase { char b[0x2C]; ~CD_DisplayerBase(); };
 class UnkRef0_009841E0 { public: virtual ~UnkRef0_009841E0(); };
 class UnkRef_009841E0 : public UnkRef0_009841E0 { public: u16 u4; s16 u6; };
 class UnkM_009841E0 { public: virtual void a0(); virtual void a1(); };
-struct UnkQ_009841E0 { u8 pad[0x10]; C_0086BA78 a, b, c, d; };
+struct UnkQ_009841E0 { u8 pad[0x10]; CVector_PHOENIX a, b, c, d; };
 extern "C" void func_00985BC0(void* p);
 struct T16G { s8 f; s32 n; };
 extern T16G D_008742C8;
@@ -32,8 +32,8 @@ public:
     char p1[0xE70 - 0x374];
     CD_DisplayerBase me70;
     UnkRef_009841E0* pe9c;
-    C_0086BA78 mea0;
-    C_0086BA78 meb0;
+    CVector_PHOENIX mea0;
+    CVector_PHOENIX meb0;
     UnkQ_009841E0 mec0;
     char p2[0xF34 - 0xF10];
     u8 uf34;

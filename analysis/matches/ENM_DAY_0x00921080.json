@@ -23,9 +23,9 @@
     "InvokeTargetByIdWithFileLine": "0x0010BBF0",
     "Message_MsgGetForwardPathInfo_MakeSharedPtr_ENM_DAY": "0x00917C80",
     "__vt__10C_008621F8": "0x008621F8",
-    "__vt__10C_00862350": "0x00862350",
-    "__vt__10C_00865150": "0x00865150",
-    "__vt__10C_00865548": "0x00865548",
+    "__vt__16CMessage_ENM_DAY": "0x00862350",
+    "__vt__32Message_MsgGetGroundInfo_ENM_DAY": "0x00865150",
+    "__vt__39Message_MsgIsForwardAutoRunMode_ENM_DAY": "0x00865548",
     "func_001ED750": "0x001ED750",
     "func_001ED790": "0x001ED790",
     "func_001F94C0": "0x001F94C0",
@@ -36,12 +36,12 @@
     {
       "offset": "0x4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00865150"
+      "symbol": "__vt__32Message_MsgGetGroundInfo_ENM_DAY"
     },
     {
       "offset": "0xc",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00865150"
+      "symbol": "__vt__32Message_MsgGetGroundInfo_ENM_DAY"
     },
     {
       "offset": "0x24",
@@ -81,12 +81,12 @@
     {
       "offset": "0x6c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00862350"
+      "symbol": "__vt__16CMessage_ENM_DAY"
     },
     {
       "offset": "0x74",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00862350"
+      "symbol": "__vt__16CMessage_ENM_DAY"
     },
     {
       "offset": "0x88",
@@ -156,12 +156,12 @@
     {
       "offset": "0x2b4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00865548"
+      "symbol": "__vt__39Message_MsgIsForwardAutoRunMode_ENM_DAY"
     },
     {
       "offset": "0x2bc",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00865548"
+      "symbol": "__vt__39Message_MsgIsForwardAutoRunMode_ENM_DAY"
     },
     {
       "offset": "0x2b8",
@@ -266,12 +266,12 @@
     {
       "offset": "0x48c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00862350"
+      "symbol": "__vt__16CMessage_ENM_DAY"
     },
     {
       "offset": "0x494",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00862350"
+      "symbol": "__vt__16CMessage_ENM_DAY"
     },
     {
       "offset": "0x490",
@@ -541,11 +541,11 @@
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "d87691bca8e4dc34b31f7d58c8b0cbc8505ab26bf2127dfaed83627b883e05af",
     "source": "src/overlays/t69_func_00921080.cpp",
-    "source_sha256": "2712bc71ef006699e83aea43180f623f1fd142baba134361fdc232e0ee1e4bf1",
+    "source_sha256": "f5f2fb0f37fc75be78de21b16ae1d712a3c05ea35cb828b445329611f108b78a",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "6ef449ac6010b6c1fdbed36cce95745eed3759e06af0658ff65f7c8a81256f31",
+    "object_sha256": "1bfde3a2df3517d1d9ac52341d7182aaec616ce822a34d1f15b55c9d1e258fba",
     "compiled_function_sha256": "b78ccdf5ec5d25d1e0e864ad7e3e430169beacefce70cdf2ca3e4c2d8611cf72"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

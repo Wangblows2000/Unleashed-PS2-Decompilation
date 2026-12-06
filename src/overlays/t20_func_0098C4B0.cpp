@@ -1,27 +1,27 @@
 #include "common.h"
-struct C_0086EFB8 {
+struct CMessage_GAIA_2ND {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0086EFB8() { unk0 = 0; }
-    virtual ~C_0086EFB8() {}
+    CMessage_GAIA_2ND() { unk0 = 0; }
+    virtual ~CMessage_GAIA_2ND() {}
 };
-struct C_0086EE00 : C_0086EFB8 {
+struct Message_MsgEnablePlayerPad_GAIA_2ND : CMessage_GAIA_2ND {
     u8 b;
-    C_0086EE00(u8 v) : b(v) {}
-    virtual ~C_0086EE00() {}
+    Message_MsgEnablePlayerPad_GAIA_2ND(u8 v) : b(v) {}
+    virtual ~Message_MsgEnablePlayerPad_GAIA_2ND() {}
 };
-struct Message_MsgSSoSetRingConsume : C_0086EFB8 {
+struct Message_MsgSSoSetRingConsume : CMessage_GAIA_2ND {
     u8 b;
     Message_MsgSSoSetRingConsume(u8 v) : b(v) {}
     virtual ~Message_MsgSSoSetRingConsume() {}
 };
-struct Message_MsgSSoSetAttackDisable : C_0086EFB8 {
+struct Message_MsgSSoSetAttackDisable : CMessage_GAIA_2ND {
     u8 b;
     Message_MsgSSoSetAttackDisable(u8 v) : b(v) {}
     virtual ~Message_MsgSSoSetAttackDisable() {}
 };
-struct Message_MsgSSoSetFlyAttackMode : C_0086EFB8 {
+struct Message_MsgSSoSetFlyAttackMode : CMessage_GAIA_2ND {
     u8 b;
     u8 c;
     Message_MsgSSoSetFlyAttackMode(u8 v, u8 w) : b(v), c(w) {}
@@ -33,11 +33,11 @@ class UnkVirt_0098C4B0 {
 public:
     char pad[0x1C];
     V8(0) V8(1) V8(2) V8(3) V8(4) V8(5) V8(6) V8(7) V8(8) V8(9) V8(10) V8(11) V8(12)
-    virtual void v104(); virtual void v105(C_0086EFB8*); virtual void v106(); virtual void v107();
+    virtual void v104(); virtual void v105(CMessage_GAIA_2ND*); virtual void v106(); virtual void v107();
     V8(13) V8(14) V8(15) V8(16) V8(17) V8(18) V8(19)
-    virtual void v164(C_0086EFB8*); virtual void v165(); virtual void v166();
-    virtual void v167(C_0086EFB8*); virtual void v168();
-    virtual void v169(C_0086EFB8*);
+    virtual void v164(CMessage_GAIA_2ND*); virtual void v165(); virtual void v166();
+    virtual void v167(CMessage_GAIA_2ND*); virtual void v168();
+    virtual void v169(CMessage_GAIA_2ND*);
 };
 class UnkVirtO_0098C4B0 {
 public:
@@ -63,7 +63,7 @@ extern "C" void BossDarkGaiaSecond_CStatePRockHit_vfunc04_GAIA_2ND(T* t) {
     t->o->v26(0x10, 0, 0, 0.2f);
     t->o->f5A0C = 1.0f;
     UnkVirt_0098C4B0* p = func_001ED790(D_00872F48, 0, 0);
-    C_0086EE00 a(0);
+    Message_MsgEnablePlayerPad_GAIA_2ND a(0);
     p->v105(&a);
     Message_MsgSSoSetRingConsume b(0);
     p->v169(&b);

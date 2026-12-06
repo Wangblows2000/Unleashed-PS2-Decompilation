@@ -1,18 +1,18 @@
 #include "common.h"
 extern "C" void func_001F9760(void*, const void*);
-class C_0086BA78 {
+class CVector_PHOENIX {
 public:
     f32 x, y, z;
-    C_0086BA78(const C_0086BA78& o) { func_001F9760(this, &o); }
-    virtual ~C_0086BA78() {}
+    CVector_PHOENIX(const CVector_PHOENIX& o) { func_001F9760(this, &o); }
+    virtual ~CVector_PHOENIX() {}
 };
 extern "C" s32 func_002C5D30(s32, const void*, f32, s32, s32);
 extern "C" s32 func_002C5C30(s32, s32, s32, s32);
 struct G {
     s32 a; s32 b; u8 c;
-    void Play(const C_0086BA78& pos);
+    void Play(const CVector_PHOENIX& pos);
 };
-inline void G::Play(const C_0086BA78& pos) {
+inline void G::Play(const CVector_PHOENIX& pos) {
     G* g = this;
     if (g != 0) {
         if (g->c) func_002C5D30(g->a, &pos, 500.0f, 0, 0);
@@ -43,7 +43,7 @@ static inline void* GetMgr() {
     return D_00873234;
 }
 extern "C" Q D_007C2DE0;
-extern "C" C_0086BA78 D_007C2DD0;
+extern "C" CVector_PHOENIX D_007C2DD0;
 extern G D_0099ED08[];
 extern G D_0099EC90[];
 extern G D_0099ECFC[];
@@ -54,7 +54,7 @@ extern void* D_00872F48;
 extern "C" void func_001FA490(Q*, const Q*);
 extern "C" void func_001FA090(Q*, f32, f32, f32);
 extern "C" void func_009875B0(O*, s32, Q*);
-extern "C" C_0086BA78 func_001F9D00(const Q&);
+extern "C" CVector_PHOENIX func_001F9D00(const Q&);
 extern "C" void* func_001ED970(void*);
 extern "C" void func_003CA780(void*, f32);
 extern "C" void func_0098ED50(O* s, f32 t) {
@@ -63,13 +63,13 @@ extern "C" void func_0098ED50(O* s, f32 t) {
     switch (s->u1104) {
     case 0:
         if (t >= 18.0f) {
-            D_0099ED08->Play(C_0086BA78(D_007C2DD0));
+            D_0099ED08->Play(CVector_PHOENIX(D_007C2DD0));
             s->u1104++;
         }
         break;
     case 1:
         if (t >= 46.0f) {
-            D_0099EC90->Play(C_0086BA78(D_007C2DD0));
+            D_0099EC90->Play(CVector_PHOENIX(D_007C2DD0));
             s->u1104++;
         }
         break;
@@ -77,9 +77,9 @@ extern "C" void func_0098ED50(O* s, f32 t) {
         if (t >= 70.0f) {
             func_009875B0(s, 0xE, &m);
             func_001FA090(&m, 2.0f, 2.0f, 2.0f);
-            C_0086BA78 pos = func_001F9D00(m);
-            D_0099ECFC->Play(C_0086BA78(D_007C2DD0));
-            D_0099ECC0->Play(C_0086BA78(D_007C2DD0));
+            CVector_PHOENIX pos = func_001F9D00(m);
+            D_0099ECFC->Play(CVector_PHOENIX(D_007C2DD0));
+            D_0099ECC0->Play(CVector_PHOENIX(D_007C2DD0));
             D_0099EC24->Play(pos);
             D_0099EBDC->Play(pos);
             f32 v = s->uA48 - 5.0f;

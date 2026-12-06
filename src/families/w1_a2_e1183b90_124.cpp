@@ -12,11 +12,11 @@
 #include "common.h"
 #ifndef DEF_C_0086DC28
 #define DEF_C_0086DC28
-struct C_0086DC28 {
+struct CVector_LANCER {
 #if (140) - (128) > 0
     u8 pad1[(140) - (128)];
 #endif
-    virtual ~C_0086DC28() {}
+    virtual ~CVector_LANCER() {}
 };
 #endif
 struct CD_0099C760 {
@@ -24,7 +24,7 @@ struct CD_0099C760 {
 #if (128) - (0) > 0
     u8 pad1[(128) - (0)];
 #endif
-    C_0086DC28 m2;
+    CVector_LANCER m2;
 #if (152) - (140 + 4) > 0
     u8 pad2[(152) - (140 + 4)];
 #endif

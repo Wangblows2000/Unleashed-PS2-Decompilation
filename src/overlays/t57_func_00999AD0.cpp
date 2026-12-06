@@ -1,10 +1,10 @@
 #include "common.h"
 extern "C" void func_001F94C0(void*);
-struct C_0086DC28 {
+struct CVector_LANCER {
     f32 x, y, z;
-    C_0086DC28() { func_001F94C0(this); }
-    C_0086DC28(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0086DC28() {}
+    CVector_LANCER() { func_001F94C0(this); }
+    CVector_LANCER(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_LANCER() {}
 };
 struct Q { f32 x, y, z, w; Q() {} Q(const Q& o) : x(o.x), y(o.y), z(o.z), w(o.w) {} };
 struct M { u8 b[0x40]; };
@@ -24,14 +24,14 @@ struct S : T0 {
     u8 u678[0xC]; u8 u684[0xC]; u8 u690[0xC]; void* p69C;
 };
 extern "C" void func_001F92E0(void*, const void*);
-extern "C" C_0086DC28 func_009865E0(const C_0086DC28&, const void*);
-extern "C" void Vec3_Normalize(C_0086DC28*);
-extern "C" Q func_001F8BE0(const C_0086DC28&, const C_0086DC28&);
-extern "C" void func_00278B40(S*, const C_0086DC28*);
+extern "C" CVector_LANCER func_009865E0(const CVector_LANCER&, const void*);
+extern "C" void Vec3_Normalize(CVector_LANCER*);
+extern "C" Q func_001F8BE0(const CVector_LANCER&, const CVector_LANCER&);
+extern "C" void func_00278B40(S*, const CVector_LANCER*);
 extern "C" void func_00278BB0(S*, const Q*);
 extern "C" void func_0099AA40(S*, void*, s32, s32);
 extern "C" void func_0099A870(S*, s32);
-extern "C" C_0086DC28 func_00985EE0(const void*, const C_0086DC28&);
+extern "C" CVector_LANCER func_00985EE0(const void*, const CVector_LANCER&);
 extern "C" void func_0099A640(S*);
 extern "C" void func_00279180(S*);
 extern "C" void func_0023B010(S*, void*);
@@ -41,7 +41,7 @@ extern "C" void func_002F39E0(void*, M*);
 extern "C" void func_0099A200(S*);
 extern "C" void func_00999AD0(S* s) {
     if (s->w5CC == 0) {
-        C_0086DC28 v;
+        CVector_LANCER v;
         Q q = s->q530;
         func_001F92E0(s->u620, s->u640);
         func_001F92E0(s->v5F0, s->u620);
@@ -51,9 +51,9 @@ extern "C" void func_00999AD0(S* s) {
         v.x = s->v5F0[0] + s->v630[0] * s->f5EC;
         v.y = s->v5F0[1] + s->v630[1] * s->f5EC;
         v.z = s->v5F0[2] + s->v630[2] * s->f5EC;
-        C_0086DC28 d = func_009865E0(v, s->u660);
+        CVector_LANCER d = func_009865E0(v, s->u660);
         Vec3_Normalize(&d);
-        q = func_001F8BE0(C_0086DC28(0.0f, 0.0f, 1.0f), d);
+        q = func_001F8BE0(CVector_LANCER(0.0f, 0.0f, 1.0f), d);
         func_00278B40(s, &v);
         func_00278BB0(s, &q);
         func_0099AA40(s, s->u678, 1, 0);

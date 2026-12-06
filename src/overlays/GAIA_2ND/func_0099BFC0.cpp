@@ -1,12 +1,12 @@
 #include "common.h"
-struct C_0086F090 {
+struct CVector_GAIA_2ND {
     u32 unk0;
     u32 unk4;
     u32 unk8;
     virtual void v0();
-    ~C_0086F090() {}
+    ~CVector_GAIA_2ND() {}
 };
-struct CC_009853F0 : C_0086F090 {
+struct CC_009853F0 : CVector_GAIA_2ND {
     CC_009853F0(void* a, void* b);
 };
 struct G { u8 p0[0x3A90]; u8 unk3A90[4]; };

@@ -1,13 +1,13 @@
 #include "common.h"
-class C_0086F090 {
+class CVector_GAIA_2ND {
 public:
     f32 x, y, z;
-    C_0086F090(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    C_0086F090(const C_0086F090& o);
-    virtual ~C_0086F090() {}
+    CVector_GAIA_2ND(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    CVector_GAIA_2ND(const CVector_GAIA_2ND& o);
+    virtual ~CVector_GAIA_2ND() {}
 };
-extern "C" void func_001F9760(C_0086F090* d, const C_0086F090* s);
-inline C_0086F090::C_0086F090(const C_0086F090& o) { func_001F9760(this, &o); }
+extern "C" void func_001F9760(CVector_GAIA_2ND* d, const CVector_GAIA_2ND* s);
+inline CVector_GAIA_2ND::CVector_GAIA_2ND(const CVector_GAIA_2ND& o) { func_001F9760(this, &o); }
 struct Cnt {
     long use_count_;
     long weak_count_;
@@ -66,10 +66,10 @@ static inline CC_00994640 make(Idx k0, Idx k1) {
 }
 struct S { u8 p0[4]; u16 u4; u8 p6[0x20 - 6]; u8 u20[0x4D0 - 0x20]; u8 u4D0[0x10]; };
 struct X { s32 v; };
-class DV : public C_0086F090 { public: DV(); };
+class DV : public CVector_GAIA_2ND { public: DV(); };
 extern "C" DV func_001F9D00(void* p);
 extern "C" u32 func_002A61B0(void* a, const CC_00994640& b);
-extern "C" SP func_00992620(const u32& m, const C_0086F090& a, const C_0086F090& b);
+extern "C" SP func_00992620(const u32& m, const CVector_GAIA_2ND& a, const CVector_GAIA_2ND& b);
 inline u32 getmask(Idx k0, Idx k1) {
     CC_00994640 m;
     m = make(k0, k1);
@@ -78,8 +78,8 @@ inline u32 getmask(Idx k0, Idx k1) {
 extern "C" void InvokeTargetByIdWithFileLine(void* a, void* b, s32 c, s32 d, SP e);
 extern "C" s32 func_009866D0(S* s, X* a) {
     if (s->u4 & 1) return 0;
-    C_0086F090 p(func_001F9D00(s->u4D0));
-    C_0086F090 z(0.0f, 0.0f, 0.0f);
+    CVector_GAIA_2ND p(func_001F9D00(s->u4D0));
+    CVector_GAIA_2ND z(0.0f, 0.0f, 0.0f);
     u32 mask = getmask(D_008731D0, D_008731D4);
     {
         SP q = func_00992620(mask, p, z);

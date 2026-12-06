@@ -1,11 +1,11 @@
 #include "common.h"
 extern "C" void func_001F94C0(void*);
-class C_0086BA78 {
+class CVector_PHOENIX {
 public:
     f32 x, y, z;
-    C_0086BA78() { func_001F94C0(this); }
-    C_0086BA78(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0086BA78() {}
+    CVector_PHOENIX() { func_001F94C0(this); }
+    CVector_PHOENIX(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_PHOENIX() {}
 };
 struct V4 {
     f32 x, y, z, w;
@@ -13,30 +13,30 @@ struct V4 {
 };
 struct Q { u8 b[0x40]; };
 struct O {
-    u8 p0[0x520]; C_0086BA78 u520; C_0086BA78 u530; u8 p1[0x9A0 - 0x540]; C_0086BA78 u9A0; f32 u9B0; s32 u9B4;
+    u8 p0[0x520]; CVector_PHOENIX u520; CVector_PHOENIX u530; u8 p1[0x9A0 - 0x540]; CVector_PHOENIX u9A0; f32 u9B0; s32 u9B4;
     u8 p2[0xA60 - 0x9B8]; f32 uA60; u8 p3[4]; f32 uA68; u8 p4[0xAE0 - 0xA6C];
-    C_0086BA78 uAE0; u8 p5[0x10]; C_0086BA78 uB00; C_0086BA78 uB10; u8 p6[0xB54 - 0xB20]; f32 uB54;
-    u8 p7[0xCC0 - 0xB58]; C_0086BA78 uCC0; f32 uCD0; u8 p8[0xC]; V4 uCE0;
+    CVector_PHOENIX uAE0; u8 p5[0x10]; CVector_PHOENIX uB00; CVector_PHOENIX uB10; u8 p6[0xB54 - 0xB20]; f32 uB54;
+    u8 p7[0xCC0 - 0xB58]; CVector_PHOENIX uCC0; f32 uCD0; u8 p8[0xC]; V4 uCE0;
 };
 extern "C" Q D_007C2DE0;
-extern "C" C_0086BA78 func_00984190(C_0086BA78& a, const C_0086BA78& b);
-extern "C" C_0086BA78 func_00984D10(const C_0086BA78& a, const C_0086BA78& b);
-extern "C" C_0086BA78 func_00984D00(const C_0086BA78& a, const C_0086BA78& b);
-extern "C" C_0086BA78 func_001F93C0(const C_0086BA78& a);
-extern "C" C_0086BA78 func_001F9C80(const Q&);
-extern "C" void func_001F94D0(C_0086BA78*, f32);
-extern "C" f32 func_001F94F0(C_0086BA78*, C_0086BA78*);
+extern "C" CVector_PHOENIX func_00984190(CVector_PHOENIX& a, const CVector_PHOENIX& b);
+extern "C" CVector_PHOENIX func_00984D10(const CVector_PHOENIX& a, const CVector_PHOENIX& b);
+extern "C" CVector_PHOENIX func_00984D00(const CVector_PHOENIX& a, const CVector_PHOENIX& b);
+extern "C" CVector_PHOENIX func_001F93C0(const CVector_PHOENIX& a);
+extern "C" CVector_PHOENIX func_001F9C80(const Q&);
+extern "C" void func_001F94D0(CVector_PHOENIX*, f32);
+extern "C" f32 func_001F94F0(CVector_PHOENIX*, CVector_PHOENIX*);
 extern "C" void func_001FA490(Q*, const Q*);
-extern "C" void func_001F9E80(Q*, C_0086BA78*);
-extern "C" void func_00278C80(O*, C_0086BA78*, C_0086BA78*, f32, f32, f32);
-extern "C" void func_00987910(O*, C_0086BA78*, C_0086BA78*);
-extern "C" V4 func_001F8AC0(const C_0086BA78&, s32);
+extern "C" void func_001F9E80(Q*, CVector_PHOENIX*);
+extern "C" void func_00278C80(O*, CVector_PHOENIX*, CVector_PHOENIX*, f32, f32, f32);
+extern "C" void func_00987910(O*, CVector_PHOENIX*, CVector_PHOENIX*);
+extern "C" V4 func_001F8AC0(const CVector_PHOENIX&, s32);
 extern "C" s32 func_00988700(O* s) {
     if (s->u9B4) {
-        C_0086BA78 a(s->u9A0.x, 0.0f, s->u9A0.z);
-        C_0086BA78 b(s->u520.x, 0.0f, s->u520.z);
+        CVector_PHOENIX a(s->u9A0.x, 0.0f, s->u9A0.z);
+        CVector_PHOENIX b(s->u520.x, 0.0f, s->u520.z);
         f32 d = func_001F94F0(&a, &b);
-        C_0086BA78 dir = func_00984D10(s->u9A0, s->u520);
+        CVector_PHOENIX dir = func_00984D10(s->u9A0, s->u520);
         func_00984190(dir, func_001F93C0(dir));
         func_001F94D0(&dir, 2.0f);
         func_00984190(s->uB00, s->uB10);
@@ -45,7 +45,7 @@ extern "C" s32 func_00988700(O* s) {
         func_001F94D0(&s->uB10, s->uA60);
         if (s->u520.y < 3.0f + s->uB54) s->uB10.y = 0.0f;
         {
-            C_0086BA78 v2;
+            CVector_PHOENIX v2;
             func_00984190(v2, func_00984D10(s->u520, s->uAE0));
             v2.y = 0.0f;
             Q m;
@@ -64,7 +64,7 @@ extern "C" s32 func_00988700(O* s) {
             if (s->uCD0 < 0.0f || s->uCD0 > 0.0f) dv = -0.1f * s->uCD0;
             else s->uCD0 = 0.0f;
             s->uCD0 = s->uCD0 + dv;
-            s->uCE0 = func_001F8AC0(C_0086BA78(0.0f, 0.0f, 1.0f), (s32)(182.04443f * s->uCD0));
+            s->uCE0 = func_001F8AC0(CVector_PHOENIX(0.0f, 0.0f, 1.0f), (s32)(182.04443f * s->uCD0));
         }
     }
     return 1;

@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_auto_nv_c0_vc1_vc1_116.cpp",
  "template_sha256": "55f9d8784e4d3499d1c20711e399e2c1e4d1456cd2fa8a9c7d29f0b117227d4b",
  "generated_source": "src/families/w1_auto_nv_c0_vc1_vc1_116.cpp",
- "generated_source_sha256": "7765fc5d6d07591924e14f0b9a416371c641e1d248912c29980a56306de0f988",
+ "generated_source_sha256": "044c2a83a54f9918f8aa3debc4b813e3384eabcf1052da0c44b9fefbf316f2c7",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -300,7 +300,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086E170": "0x0086E170"
+    "__vt__15CVector_DRAGOON": "0x0086E170"
    },
    "original_bytes_sha256": "230cce08f82aa8afbf211a80e1f7da4715877a73a6d5dc94df3bd01be7e149d2",
    "compiled_function_sha256": "5445e5c7a53f48c5746005fe38da620dea88237ec36ee0068698cc9b08842994",

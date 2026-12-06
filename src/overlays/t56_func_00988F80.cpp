@@ -33,12 +33,12 @@ struct UnkSharedPtr {
 struct SPD { void* px; UnkSharedCount pn; };
 struct SPB : UnkSharedPtr { SPB(const SPD& r) : UnkSharedPtr(r.px, r.pn) {} };
 extern "C" void func_001F9760(void*, const void*);
-class C_0086F090 {
+class CVector_GAIA_2ND {
 public:
     f32 x, y, z;
-    C_0086F090(const C_0086F090& o) { func_001F9760(this, &o); }
-    C_0086F090(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0086F090() {}
+    CVector_GAIA_2ND(const CVector_GAIA_2ND& o) { func_001F9760(this, &o); }
+    CVector_GAIA_2ND(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_GAIA_2ND() {}
 };
 struct Idx { s32 v; Idx(s32 x) : v(x) {} };
 struct FILEX { u8 p[0xC]; void* err; };
@@ -108,16 +108,16 @@ extern Idx D_008731D4;
 extern Idx D_008731DC;
 extern void* D_008731B8;
 extern "C" void* D_00872F48;
-extern "C" C_0086F090 func_001F9D00(const M&);
+extern "C" CVector_GAIA_2ND func_001F9D00(const M&);
 extern "C" u32 func_002A61B0(void*, const CC_00994640&);
-extern "C" SPD func_009928C0(const u32&, const s32&, const C_0086F090&, const C_0086F090&, const CO_00994210_00994490&);
+extern "C" SPD func_009928C0(const u32&, const s32&, const CVector_GAIA_2ND&, const CVector_GAIA_2ND&, const CO_00994210_00994490&);
 extern "C" void* func_001ED750(void*, s32, s32);
 extern "C" void InvokeTargetByIdWithFileLine(void*, const char*, s32, void*, SPB);
-static inline const C_0086F090& Ref(const C_0086F090& v) { return v; }
+static inline const CVector_GAIA_2ND& Ref(const CVector_GAIA_2ND& v) { return v; }
 extern "C" s32 func_00988F80(O* s, s32 mode) {
     if (s->u4 & 1) return 0;
-    C_0086F090 a(Ref(func_001F9D00(s->m4D0)));
-    C_0086F090 b(0.0f, 0.0f, 0.0f);
+    CVector_GAIA_2ND a(Ref(func_001F9D00(s->m4D0)));
+    CVector_GAIA_2ND b(0.0f, 0.0f, 0.0f);
     u32 mask = func_002A61B0(D_008731B8, W2(D_008731D0, D_008731D4).b);
     mask = func_002A61B0((void*)mask, W1(D_008731DC).b);
     s32 one = 1;

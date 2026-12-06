@@ -86,13 +86,13 @@ static inline void* Mgr4() {
     return D_00872D88;
 }
 extern "C" void func_001F9760(void*, const void*);
-struct C_0086DC28 {
+struct CVector_LANCER {
     f32 x, y, z;
-    C_0086DC28(const C_0086DC28& o) { func_001F9760(this, &o); }
-    virtual ~C_0086DC28() {}
+    CVector_LANCER(const CVector_LANCER& o) { func_001F9760(this, &o); }
+    virtual ~CVector_LANCER() {}
 };
 struct Q { f32 x, y, z, w; Q(const Q& o) : x(o.x), y(o.y), z(o.z), w(o.w) {} };
-extern "C" const C_0086DC28 D_007C2DD0;
+extern "C" const CVector_LANCER D_007C2DD0;
 extern "C" const Q D_007C2DC0;
 struct CC_DisplayerBase_2 { char pad[0x10]; CC_DisplayerBase_2(); };
 struct E { s32 a; s32 b; s32 c; s32 d; };
@@ -112,8 +112,8 @@ class BossEggLancerNapalm : public CC_Enemy_2 {
 public:
     u8 b590; char p591[3]; UnkSharedPtr sp594; E a59C[3];
     s32 w5CC; s32 w5D0; s32 w5D4; s32 w5D8; s32 w5DC; s32 w5E0; s32 w5E4; s32 w5E8; f32 f5EC;
-    C_0086DC28 v5F0; C_0086DC28 v600; Q q610; C_0086DC28 v620; C_0086DC28 v630; C_0086DC28 v640;
-    C_0086DC28 v650; C_0086DC28 v660; s32 w670; s32 w674; char p678[0x69C - 0x678];
+    CVector_LANCER v5F0; CVector_LANCER v600; Q q610; CVector_LANCER v620; CVector_LANCER v630; CVector_LANCER v640;
+    CVector_LANCER v650; CVector_LANCER v660; s32 w670; s32 w674; char p678[0x69C - 0x678];
     UnkSharedPtr sp69C; CC_DisplayerBase_2 m6A4;
     BossEggLancerNapalm();
 };

@@ -1,5 +1,5 @@
 #include "common.h"
-struct C_0086D618 { f32 x, y, z; virtual ~C_0086D618() {} };
+struct CVector_RAYBIRD { f32 x, y, z; virtual ~CVector_RAYBIRD() {} };
 struct M { u8 p[0x70]; f32 f70; };
 struct S_B { u8 unk0[0x1c]; };
 struct S : S_B {
@@ -17,11 +17,11 @@ struct S : S_B {
     u8 pb[0xCB4 - 0xC78]; f32 fCB4; f32 fCB8;
 };
 extern "C" void func_00447460(M*, f32);
-extern "C" C_0086D618 func_00985180(const void*, const void*);
-extern "C" C_0086D618 func_009861C0(const void*, const void*);
-extern "C" C_0086D618 func_009861D0(const void*, const void*);
-extern "C" C_0086D618 func_009860F0(const void*, f32);
-extern "C" C_0086D618 func_00989490(const void*, f32);
+extern "C" CVector_RAYBIRD func_00985180(const void*, const void*);
+extern "C" CVector_RAYBIRD func_009861C0(const void*, const void*);
+extern "C" CVector_RAYBIRD func_009861D0(const void*, const void*);
+extern "C" CVector_RAYBIRD func_009860F0(const void*, f32);
+extern "C" CVector_RAYBIRD func_00989490(const void*, f32);
 extern "C" f32 func_0039C0D0(void*);
 extern "C" f32 func_001EC4E0(f32);
 extern "C" void func_00986960(S*);

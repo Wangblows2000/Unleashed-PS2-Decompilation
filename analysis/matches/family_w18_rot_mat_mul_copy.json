@@ -2,7 +2,7 @@
  "template": "src/templates/w18_rot_mat_mul_copy.cpp",
  "template_sha256": "a193d72b9e3074b68b65f1d2a43af51f62f7b288a5aa1802be6fb9183df1f747",
  "generated_source": "src/families/w18_rot_mat_mul_copy.cpp",
- "generated_source_sha256": "dc86e0329753cadcf5b35d5d0260743bc26d387d70207c2cf5de2bc8e18eba29",
+ "generated_source_sha256": "6535fe1eafb260e5696530561475541391f7d0d2604ee287b9c16b04c8cc2a93",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,7 +22,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_0086DC28": "0x0086DC28",
+    "__vt__14CVector_LANCER": "0x0086DC28",
     "func_001F8A30": "0x001F8A30",
     "func_001F90B0": "0x001F90B0",
     "func_001F9D70": "0x001F9D70",
@@ -30,7 +30,8 @@
    },
    "original_bytes_sha256": "40b2674ff4a744ae34dce38814bdf5e44f69e2dce237a677560df86de86f705d",
    "compiled_function_sha256": "e6f9555fe352ea7a26485bae55d1a9bdd007e36c67a3d1d8e8ff9ae88261b853",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00987E20"
   },
   {
    "module": "PS2ROOT/BIN/RAYBIRD.BIN",
@@ -42,7 +43,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_0086D618": "0x0086D618",
+    "__vt__15CVector_RAYBIRD": "0x0086D618",
     "func_001F8A30": "0x001F8A30",
     "func_001F90B0": "0x001F90B0",
     "func_001F9D70": "0x001F9D70",
@@ -50,9 +51,11 @@
    },
    "original_bytes_sha256": "2cc3fb8b348622e44b9ebfbd78aca547451fb65a0eb9a6e6958fe2af76207d48",
    "compiled_function_sha256": "e6f9555fe352ea7a26485bae55d1a9bdd007e36c67a3d1d8e8ff9ae88261b853",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_009863C0"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

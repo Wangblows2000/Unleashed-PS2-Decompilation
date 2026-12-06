@@ -682,32 +682,32 @@ extern "C" UnkSharedPtr func_00484C60(const char* a0) {
 // 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this, 008621F8 vtable of the embedded member class. Field meanings UNKNOWN.
 // SYMBOL: func_008FF910
 #include "common.h"
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
     long weak_count_;
-    C_008621C0() : use_count_(1), weak_count_(1) {}
-    virtual ~C_008621C0() {}
+    boost_detail_sp_counted_base_ENM_DAY() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
-struct C_00862330 {
-    virtual ~C_00862330() {}
+struct std_exception_ENM_DAY {
+    virtual ~std_exception_ENM_DAY() {}
 };
-struct C_00862320 : C_00862330 {
+struct std_bad_alloc_ENM_DAY : std_exception_ENM_DAY {
 };
 extern "C" {
-void func_000D15C0(const C_00862330& e);
+void func_000D15C0(const std_exception_ENM_DAY& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_00862350 {
+struct CMessage_ENM_DAY {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_00862350() { unk0 = 0; }
-    virtual ~C_00862350();
+    CMessage_ENM_DAY() { unk0 = 0; }
+    virtual ~CMessage_ENM_DAY();
 };
-struct C_00862308 : C_00862350 {
-    C_00862308() {}
-    virtual ~C_00862308();
+struct CMessageTypeSet_ENM_DAY : CMessage_ENM_DAY {
+    CMessageTypeSet_ENM_DAY() {}
+    virtual ~CMessageTypeSet_ENM_DAY();
 };
 struct C_008621F8;
 extern "C" void func_001F94C0(C_008621F8* self);
@@ -720,7 +720,7 @@ struct C_008621F8 {
     C_008621F8(const char* s) { func_001F9760(this, s); }
     virtual ~C_008621F8();
 };
-struct Message_MsgBreakShield : C_00862308 {
+struct Message_MsgBreakShield : CMessageTypeSet_ENM_DAY {
     C_008621F8 unk10;
 #if 32 - 0x20 > 0
     u8 tail[32 - 0x20];
@@ -728,19 +728,19 @@ struct Message_MsgBreakShield : C_00862308 {
     Message_MsgBreakShield(const char* a0) : unk10(a0) {}
     virtual ~Message_MsgBreakShield();
 };
-struct boost_detail_sp_counted_impl_p_Message_MsgBreakShield : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_Message_MsgBreakShield : boost_detail_sp_counted_base_ENM_DAY {
     Message_MsgBreakShield* px_;
     boost_detail_sp_counted_impl_p_Message_MsgBreakShield(Message_MsgBreakShield* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_Message_MsgBreakShield();
 };
 extern "C" void func_008D2760(void* pn, Message_MsgBreakShield* p, Message_MsgBreakShield* q);
 struct UnkSharedCount {
-    C_008621C0* pi_;
+    boost_detail_sp_counted_base_ENM_DAY* pi_;
     UnkSharedCount(Message_MsgBreakShield* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_Message_MsgBreakShield(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_00862320());
+            func_000D15C0(std_bad_alloc_ENM_DAY());
         }
     }
 };

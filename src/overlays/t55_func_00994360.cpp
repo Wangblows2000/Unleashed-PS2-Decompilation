@@ -1,9 +1,9 @@
 #include "common.h"
 extern "C" void func_001F9760(void*, const void*);
-struct C_0086FC70 {
+struct CVector_KEEPER {
     f32 x; f32 y; f32 z;
-    C_0086FC70(const C_0086FC70& o) { func_001F9760(this, &o); }
-    virtual ~C_0086FC70() {}
+    CVector_KEEPER(const CVector_KEEPER& o) { func_001F9760(this, &o); }
+    virtual ~CVector_KEEPER() {}
 };
 class B {
 public:
@@ -18,12 +18,12 @@ public:
 struct M594 { char p[0x110]; f32 f110; };
 class O : public B {
 public:
-    char p0[0x520 - 0x20]; C_0086FC70 u520;
+    char p0[0x520 - 0x20]; CVector_KEEPER u520;
     char p0a[0x594 - 0x530]; M594* u594;
     char p0b[0x99C - 0x598]; f32 f99C;
     char p1[0xCE0 - 0x9A0]; s32 uCE0; s32 uCE4;
-    char p2[0xD50 - 0xCE8]; C_0086FC70 uD50; f32 fD60; f32 fD64; f32 fD68; s32 pD6C; C_0086FC70 uD70;
-    char p3[0x1190 - 0xD80]; C_0086FC70 u1190; s32 u11A0;
+    char p2[0xD50 - 0xCE8]; CVector_KEEPER uD50; f32 fD60; f32 fD64; f32 fD68; s32 pD6C; CVector_KEEPER uD70;
+    char p3[0x1190 - 0xD80]; CVector_KEEPER u1190; s32 u11A0;
     void func_00993DB0(); void func_00993770(); void func_00994260(); void func_00995B30();
     void func_00996C90(); void func_00996CA0(); void func_00997B30(); void func_00997440();
     void func_00998240(); void func_009986F0(); void func_009997D0(); void func_00999E30();
@@ -54,20 +54,20 @@ static inline void setstate(O* s, s32 n) {
     (s->*tab[s->uCE0].a)();
 }
 extern "C" f32 func_00984AF0(O*);
-extern "C" s32 func_00984B00(O*, C_0086FC70*, f32);
+extern "C" s32 func_00984B00(O*, CVector_KEEPER*, f32);
 extern "C" void func_00984C30(O*, f32, f32, f32);
 extern "C" void func_00984E10(O*);
-extern "C" C_0086FC70 func_00984C20(const C_0086FC70&, const C_0086FC70&);
-extern "C" C_0086FC70 func_001F93C0(const C_0086FC70&);
-extern "C" C_0086FC70 func_00984890(C_0086FC70*, const C_0086FC70&);
-extern "C" void func_001F94D0(C_0086FC70*, f32);
-extern "C" C_0086FC70 func_00985F60(const C_0086FC70&, const C_0086FC70&);
+extern "C" CVector_KEEPER func_00984C20(const CVector_KEEPER&, const CVector_KEEPER&);
+extern "C" CVector_KEEPER func_001F93C0(const CVector_KEEPER&);
+extern "C" CVector_KEEPER func_00984890(CVector_KEEPER*, const CVector_KEEPER&);
+extern "C" void func_001F94D0(CVector_KEEPER*, f32);
+extern "C" CVector_KEEPER func_00985F60(const CVector_KEEPER&, const CVector_KEEPER&);
 extern "C" s32 func_009842C0(O*);
 extern "C" void func_00984210(O*, s32, s32, s32, f32);
 extern "C" void func_00984D30(O*);
 extern "C" void func_00987DA0(O*, s32, s32);
 extern "C" void func_00994360(O* s) {
-    C_0086FC70 p(s->u1190);
+    CVector_KEEPER p(s->u1190);
     f32 dist = func_00984AF0(s);
     if (!func_00984B00(s, &s->u1190, 150.0f)) {
         f32 f = s->u594->f110;
@@ -75,7 +75,7 @@ extern "C" void func_00994360(O* s) {
         if (s->v28()) setstate(s, 1);
     } else {
         func_00984E10(s);
-        C_0086FC70 d = func_00984C20(p, s->u520);
+        CVector_KEEPER d = func_00984C20(p, s->u520);
         func_00984890(&d, func_001F93C0(d));
         if (s->u11A0 != 0x10) {
             func_001F94D0(&d, 2.5f);

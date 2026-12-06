@@ -37,18 +37,18 @@ static inline void* T16Mgr2() {
     return D_00872D88;
 }
 extern "C" void func_001F94C0(void* d);
-class C_0086BA78 {
+class CVector_PHOENIX {
 public:
     f32 x, y, z;
-    C_0086BA78() { func_001F94C0(this); }
-    virtual ~C_0086BA78() {}
+    CVector_PHOENIX() { func_001F94C0(this); }
+    virtual ~CVector_PHOENIX() {}
 };
 extern "C" void func_001FA490(void* d, const void* s);
 struct M { u8 b[0x40]; M() {} M(const M& o) { func_001FA490(this, &o); } };
 extern "C" M D_007C2DE0;
 extern "C" void func_001FA0B0(void* m, const void* v);
 extern "C" void func_001FA090(M* m, f32 x, f32 y, f32 z);
-extern "C" C_0086BA78 func_00984190(C_0086BA78& a, const C_0086BA78& b);
+extern "C" CVector_PHOENIX func_00984190(CVector_PHOENIX& a, const CVector_PHOENIX& b);
 struct CC_DisplayerBase_2 { char b[0x2C]; CC_DisplayerBase_2(); ~CC_DisplayerBase_2(); };
 class UnkX_0099C260 {
 public:
@@ -74,20 +74,20 @@ public:
     s32 u5c0;
     f32 u5c4;
     char p2[0x5D0 - 0x5C8];
-    C_0086BA78 m5d0;
+    CVector_PHOENIX m5d0;
     s32 u5e0;
     f32 u5e4, u5e8, u5ec, u5f0, u5f4;
     void* p5f8;
     u8 u5fc;
-    BossShockWave(const C_0086BA78& a, const C_0086BA78& b);
+    BossShockWave(const CVector_PHOENIX& a, const CVector_PHOENIX& b);
     virtual ~BossShockWave();
 };
-BossShockWave::BossShockWave(const C_0086BA78& a, const C_0086BA78& b)
+BossShockWave::BossShockWave(const CVector_PHOENIX& a, const CVector_PHOENIX& b)
     : CC_Enemy_2(0, 0.0f, 0.0f), p5bc(0), u5e0(0), u5fc(0) {
     func_00109F00(T16Mgr2(), 1, (UnkB2_0099C260*)this);
     u5c0 = 0;
     u5c4 = 30.0f;
-    func_00984190(*(C_0086BA78*)u520, a);
+    func_00984190(*(CVector_PHOENIX*)u520, a);
     func_00984190(m5d0, b);
     func_001FA490(&u4d0, &D_007C2DE0);
     func_001FA0B0(&u4d0, u520);

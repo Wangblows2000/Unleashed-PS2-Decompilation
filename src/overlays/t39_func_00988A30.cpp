@@ -23,7 +23,7 @@ struct L {
     L() { char* q = (char*)this; int n = 0x2C; if (q) { do { *q++ = 0; } while (--n); } }
 };
 struct M { u8 b[0x40]; };
-struct C_0086E170 { f32 x, y, z; virtual ~C_0086E170() {} };
+struct CVector_DRAGOON { f32 x, y, z; virtual ~CVector_DRAGOON() {} };
 struct H { char pad[4]; s16 sz; };
 struct CC_00989530 { f32 x, y, z, w; CC_00989530(f32 a, f32 b, f32 c, f32 d); };
 struct CO_00989500_00985050 { f32 x, y, z; u32 w; CO_00989500_00985050(f32 a, f32 b, f32 c); ~CO_00989500_00985050(); };
@@ -80,7 +80,7 @@ struct CC_CCharacterProxy {
 extern "C" void func_00213000(void*, f32);
 extern "C" void func_002115A0(void*, const CO_00989500_00985050&);
 extern "C" void func_00211700(void*, const void*);
-extern "C" C_0086E170 func_001F9D00(const M*);
+extern "C" CVector_DRAGOON func_001F9D00(const M*);
 extern "C" void func_0023AD20(S*);
 extern "C" void func_00989490(CC_009894F0*, const void*);
 extern "C" void func_00989460(CC_009894C0*, const void*);
@@ -137,7 +137,7 @@ extern "C" void func_00988A30(S* s) {
     func_00213000(p, 0.1f);
     func_002115A0(s->p1008, CO_00989500_00985050(0.0f, 0.0f, 0.0f));
     func_00211700(s->p1008, D_007C2DC0);
-    { C_0086E170 fwd = func_001F9D00(&s->m4D0); }
+    { CVector_DRAGOON fwd = func_001F9D00(&s->m4D0); }
     func_0023AD20(s);
     setupParts(s);
     Q r;

@@ -28,9 +28,9 @@ static inline void* Mgr3() {
     }
     return D_00872D88;
 }
-class C_0086F090 { public: f32 x, y, z; C_0086F090() { func_001F94C0(this); } virtual ~C_0086F090() {} };
+class CVector_GAIA_2ND { public: f32 x, y, z; CVector_GAIA_2ND() { func_001F94C0(this); } virtual ~CVector_GAIA_2ND() {} };
 class CD_009853A0 { public: f32 x, y, z; virtual ~CD_009853A0(); };
-extern "C" C_0086F090 func_009853F0(void*, const void*);
+extern "C" CVector_GAIA_2ND func_009853F0(void*, const void*);
 namespace N { extern "C" CD_009853A0 func_009853F0(void*, const void*); }
 struct P { char p0[0x10]; u8 v10[0x10]; u8 v20[0x10]; u8 v30[0x10]; s32 a40; f32 a44; s32 a48; f32 a4C; s32 a50; s32 a54; };
 class A { public: char pa[0x1C]; virtual void a0(); virtual void a1(); virtual void a2(); virtual void a3(); virtual void a4(); virtual void a5(); virtual void a6(); virtual void a7(); virtual void a8(); virtual void a9(); };
@@ -41,7 +41,7 @@ public:
     s32 x5E0; s32 x5E4; char p5E8[0xE70 - 0x5E8];
     CC_EnemyShotBase();
 };
-struct Sub { char p[0x10]; C_0086F090 a, b, c; Sub() {} };
+struct Sub { char p[0x10]; CVector_GAIA_2ND a, b, c; Sub() {} };
 class CDarkGaiaSecondBall : public CC_EnemyShotBase {
 public:
     s32 e70; s32 e74; char p78[8]; Sub e80;

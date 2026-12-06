@@ -47,17 +47,17 @@ public:
     u8 p0[0x9DC - 0x20]; u8 u9DC[0xA4C - 0x9DC]; E* uA4C[14]; u8 p2[0xD64 - 0xA84]; s32 uD64; u8 p1[0xD78 - 0xD68]; f32 fD78; f32 fD7C; f32 fD80;
 };
 extern "C" void func_001F9760(void*, const void*);
-struct C_0086C1D8 {
+struct CVector_BEETLE {
     f32 x, y, z;
-    C_0086C1D8(const C_0086C1D8& o) { func_001F9760(this, &o); }
-    virtual ~C_0086C1D8() {}
+    CVector_BEETLE(const CVector_BEETLE& o) { func_001F9760(this, &o); }
+    virtual ~CVector_BEETLE() {}
     virtual void unk_v1();
 };
 struct E { u8 p0[0x824]; s32 u824; };
-struct P { u8 p0[0x20]; C_0086C1D8 u20; u8 p1[0x90 - 0x30]; C_0086C1D8 u90; };
+struct P { u8 p0[0x20]; CVector_BEETLE u20; u8 p1[0x90 - 0x30]; CVector_BEETLE u90; };
 struct T { u8 p0[0x5C]; O* u5C; s32 u60; P* u64; s32* u68; };
 extern "C" char D_00997958[];
-extern "C" void func_004475C0(P*, C_0086C1D8*);
+extern "C" void func_004475C0(P*, CVector_BEETLE*);
 extern "C" s32 func_00447530(P*, s32, f32, f32);
 extern "C" s32 func_00680488();
 extern "C" void func_002C1A00(void*, s32, s32);
@@ -84,14 +84,14 @@ test:
 }
 extern "C" void BossEggBeetle_CStateMissile2D_vfunc05_BEETLE(T* s) {
     {
-        C_0086C1D8 p(s->u64->u90);
+        CVector_BEETLE p(s->u64->u90);
         func_004475C0(s->u64, &p);
     }
     switch (s->u5C->uD64) {
     case 0:
         s->u5C->fD7C += s->u5C->fD80;
         if (func_00447530(s->u64, 0, s->u5C->fD7C, s->u5C->fD78)) {
-            C_0086C1D8 q(s->u64->u20);
+            CVector_BEETLE q(s->u64->u20);
             if (q.z >= 0.0f) s->u5C->fD80 = -0.02f;
             else s->u5C->fD80 = 0.02f;
             s->u5C->fD7C = 0.0f;

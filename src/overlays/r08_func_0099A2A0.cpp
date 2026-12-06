@@ -33,14 +33,14 @@ struct UnkSharedPtr {
 };
 struct SPB : UnkSharedPtr { SPB(const SpObj& r) : UnkSharedPtr(r.px, r.pn) {} };
 extern "C" void func_001F9760(void*, const void*);
-class C_0086DC28 {
+class CVector_LANCER {
 public:
     f32 x, y, z;
-    C_0086DC28(const C_0086DC28& o) { func_001F9760(this, &o); }
-    C_0086DC28(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0086DC28() {}
+    CVector_LANCER(const CVector_LANCER& o) { func_001F9760(this, &o); }
+    CVector_LANCER(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_LANCER() {}
 };
-static inline const C_0086DC28& Ref(const C_0086DC28& v) { return v; }
+static inline const CVector_LANCER& Ref(const CVector_LANCER& v) { return v; }
 extern "C" u8 D_0077F760[];
 extern "C" char D_0099F290[];
 extern "C" char D_0099F380[];
@@ -77,18 +77,18 @@ struct W1 {
 };
 struct M { u8 b[0x40]; };
 struct O { u8 p0[4]; u16 u4; u8 p6[0x20 - 6]; u8 u20[0x4D0 - 0x20]; M m4D0; u8 p1[0x5CC - 0x510]; s32 u5CC; };
-extern "C" C_0086DC28 func_001F9D00(const M&);
+extern "C" CVector_LANCER func_001F9D00(const M&);
 extern "C" u32 func_002A61B0(void*, const CC_00996B20&);
 extern "C" s32 func_00680488();
 extern "C" void func_0099ACB0(O*, s32);
-extern "C" SpObj func_00994800(const u32&, const C_0086DC28&, const C_0086DC28&);
+extern "C" SpObj func_00994800(const u32&, const CVector_LANCER&, const CVector_LANCER&);
 extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, u32 c, SPB sp);
 extern "C" s32 func_0099A2A0(O* s, u32* p) {
     if (s->u4 & 1) return 0;
     if (s->u5CC != 0) {
     u32 mask;
-    C_0086DC28 a(Ref(func_001F9D00(s->m4D0)));
-    C_0086DC28 z(0.0f, 0.0f, 0.0f);
+    CVector_LANCER a(Ref(func_001F9D00(s->m4D0)));
+    CVector_LANCER z(0.0f, 0.0f, 0.0f);
     mask = func_002A61B0(D_008731BC, W1(D_008731DC).b);
     func_0099ACB0(s, func_00680488() % 2 ? 4 : 5);
     InvokeTargetByIdWithFileLine(s->u20, D_0099F380, 0x1BD, *p, func_00994800(mask, a, z));

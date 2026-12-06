@@ -33,10 +33,10 @@ struct UnkSharedPtr {
 struct SPD { void* px; UnkSharedCount pn; };
 struct SPB : UnkSharedPtr { SPB(const SPD& r) : UnkSharedPtr(r.px, r.pn) {} };
 extern "C" void func_001F9760(void*, const void*);
-struct C_0086BA78 {
+struct CVector_PHOENIX {
     f32 x; f32 y; f32 z;
-    C_0086BA78(const C_0086BA78& o) { func_001F9760(this, &o); }
-    virtual ~C_0086BA78() {}
+    CVector_PHOENIX(const CVector_PHOENIX& o) { func_001F9760(this, &o); }
+    virtual ~CVector_PHOENIX() {}
 };
 struct Idx { s32 v; Idx(s32 x) : v(x) {} };
 struct FILEX { u8 p[0xC]; void* err; };
@@ -103,16 +103,16 @@ struct M { u8 b[0x40]; };
 struct O {
     u8 p0[0x20]; u8 u20[4]; u8 p24[0x4D0 - 0x24]; M m4D0;
     u8 p1[0x5BC - 0x510]; void* p5BC;
-    u8 p2[0x5D0 - 0x5C0]; C_0086BA78 v5D0; u8 p3[0x10]; f32 f5F0; f32 f5F4; void* p5F8;
+    u8 p2[0x5D0 - 0x5C0]; CVector_PHOENIX v5D0; u8 p3[0x10]; f32 f5F0; f32 f5F4; void* p5F8;
 };
 extern "C" void func_001FD0F0(void*, L*, s32);
 extern "C" void func_0059AC00(void*, f32);
-extern "C" C_0086BA78 func_001F9D00(const M&);
-extern "C" C_0086BA78 func_00984190(C_0086BA78&, const C_0086BA78&);
+extern "C" CVector_PHOENIX func_001F9D00(const M&);
+extern "C" CVector_PHOENIX func_00984190(CVector_PHOENIX&, const CVector_PHOENIX&);
 extern "C" void* func_002A5FC0(const CC_00985B90&);
 extern "C" u32 func_002A64D0(void*);
 extern "C" u32 func_002A61B0(void*, const CC_00985B90&);
-extern "C" SPD func_009850D0(const u32&, const C_0086BA78&, const C_0086BA78&);
+extern "C" SPD func_009850D0(const u32&, const CVector_PHOENIX&, const CVector_PHOENIX&);
 extern "C" SPD func_0099CE50(void);
 extern "C" u8 InvokeTargetByIdWithFileLine(void*, const char*, s32, s32, SPB);
 extern "C" s32 func_001ED750(void*, s32, s32);
@@ -121,9 +121,9 @@ extern Idx D_008731D4;
 extern Idx D_008731E8;
 extern void* D_008731B8;
 extern void* D_00872F48;
-extern C_0086BA78 D_007C2DD0;
+extern CVector_PHOENIX D_007C2DD0;
 extern "C" char D_0099F9F0[];
-static inline const C_0086BA78& Ref(const C_0086BA78& v) { return v; }
+static inline const CVector_PHOENIX& Ref(const CVector_PHOENIX& v) { return v; }
 extern "C" void func_0099C5F0(O* s) {
     L r;
     u32 mask;
@@ -132,8 +132,8 @@ extern "C" void func_0099C5F0(O* s) {
         func_0059AC00(s->p5BC, s->f5F0);
         func_001FD0F0(s->p5F8, &r, 0);
         if (r.a) {
-            C_0086BA78 p0(Ref(func_001F9D00(s->m4D0)));
-            C_0086BA78 p1(s->v5D0);
+            CVector_PHOENIX p0(Ref(func_001F9D00(s->m4D0)));
+            CVector_PHOENIX p1(s->v5D0);
             SPD a = func_0099CE50();
             if (InvokeTargetByIdWithFileLine(s->u20, D_0099F9F0, 0x6D, func_001ED750(D_00872F48, 0, 0), a)) {
                 func_00984190(p1, D_007C2DD0);

@@ -1,11 +1,11 @@
 #include "common.h"
 extern "C" void func_001F9760(void*, const void*);
-struct C_0086FC70 {
+struct CVector_KEEPER {
     f32 x; f32 y; f32 z;
-    C_0086FC70(const C_0086FC70& o) { func_001F9760(this, &o); }
-    virtual ~C_0086FC70() {}
+    CVector_KEEPER(const CVector_KEEPER& o) { func_001F9760(this, &o); }
+    virtual ~CVector_KEEPER() {}
 };
-extern "C" const C_0086FC70 D_007C2DD0;
+extern "C" const CVector_KEEPER D_007C2DD0;
 struct E8 { s32 a; s32 b; };
 struct G { s32 a; s32 b; u8 c; };
 extern "C" E8 D_0099DB54[];
@@ -22,7 +22,7 @@ public:
 };
 class O : public B {
 public:
-    char p0[0x520 - 0x20]; C_0086FC70 u520;
+    char p0[0x520 - 0x20]; CVector_KEEPER u520;
     char p0b[0x594 - 0x530]; void* u594;
     char p1[0xA44 - 0x598]; s32 uA44;
     char p2[0xCCC - 0xA48]; s32 uCCC;
@@ -134,7 +134,7 @@ extern "C" s32 func_009904C0(O* s, N* n) {
         func_00986EA0(s, 1, 0);
         func_00986EA0(s, 2, 1);
         func_00986EA0(s, 3, 1);
-        { C_0086FC70 t(D_007C2DD0); G* g = D_0099DF84; PLAY(g, &t); }
+        { CVector_KEEPER t(D_007C2DD0); G* g = D_0099DF84; PLAY(g, &t); }
         func_0024B630(gv, s->uCCC);
     } else if (func_00681890(n->name, D_0099E470) == 0) {
         { G* g = D_0099DE48; PLAY(g, &s->u520); }

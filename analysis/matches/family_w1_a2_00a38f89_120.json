@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_00a38f89_120.cpp",
  "template_sha256": "74ed343938a71d111fb647697929cd6f0d97c86a5e30e5cefa907f56b2e1d2fc",
  "generated_source": "src/families/w1_a2_00a38f89_120.cpp",
- "generated_source_sha256": "23cb847d09b4e11a949a96b886ff110d02e1e16c3a6fcc5804a1a60dbb6859f8",
+ "generated_source_sha256": "acf3636f0c6c4a62877e67766a240361635851f77d162d57e666919ef23c257e",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -115,7 +115,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__vt__10C_0086F070": "0x0086F070",
-    "__vt__10C_0086F090": "0x0086F090",
+    "__vt__16CVector_GAIA_2ND": "0x0086F090",
     "__vt__19CSSonicFlyAttackCam": "0x0086F430"
    },
    "original_bytes_sha256": "884266cb04d8f78c564a61df99e462178d2d7e329696575224c56f0d2bf4672f",

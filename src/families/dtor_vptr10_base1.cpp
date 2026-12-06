@@ -8932,7 +8932,7 @@ struct boost_detail_sp_counted_impl_p_Message_MsgSonicReactionAttackPosition : b
 boost_detail_sp_counted_impl_p_Message_MsgSonicReactionAttackPosition::~boost_detail_sp_counted_impl_p_Message_MsgSonicReactionAttackPosition() {}
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x00990480 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissors2DFront (vtable 0086C310) deriving from C_0086C1C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissors2DFront (vtable 0086C310) deriving from boost_detail_sp_counted_base_BEETLE
 // (vtable 0086C1C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -8940,18 +8940,18 @@ boost_detail_sp_counted_impl_p_Message_MsgSonicReactionAttackPosition::~boost_de
 #include "common.h"
 #ifndef DEF_C_0086C1C0
 #define DEF_C_0086C1C0
-struct C_0086C1C0 {
+struct boost_detail_sp_counted_base_BEETLE {
     u8 unk0[0x10];
-    virtual ~C_0086C1C0() {}
+    virtual ~boost_detail_sp_counted_base_BEETLE() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissors2DFront : C_0086C1C0 {
+struct boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissors2DFront : boost_detail_sp_counted_base_BEETLE {
     virtual ~boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissors2DFront();
 };
 boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissors2DFront::~boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissors2DFront() {}
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x009904E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissors2DSide (vtable 0086C330) deriving from C_0086C1C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissors2DSide (vtable 0086C330) deriving from boost_detail_sp_counted_base_BEETLE
 // (vtable 0086C1C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -8959,18 +8959,18 @@ boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissors2DFront::~boost_detai
 #include "common.h"
 #ifndef DEF_C_0086C1C0
 #define DEF_C_0086C1C0
-struct C_0086C1C0 {
+struct boost_detail_sp_counted_base_BEETLE {
     u8 unk0[0x10];
-    virtual ~C_0086C1C0() {}
+    virtual ~boost_detail_sp_counted_base_BEETLE() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissors2DSide : C_0086C1C0 {
+struct boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissors2DSide : boost_detail_sp_counted_base_BEETLE {
     virtual ~boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissors2DSide();
 };
 boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissors2DSide::~boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissors2DSide() {}
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x00990540 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggBeetle_CStateMissile2D (vtable 0086C350) deriving from C_0086C1C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggBeetle_CStateMissile2D (vtable 0086C350) deriving from boost_detail_sp_counted_base_BEETLE
 // (vtable 0086C1C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -8978,18 +8978,18 @@ boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissors2DSide::~boost_detail
 #include "common.h"
 #ifndef DEF_C_0086C1C0
 #define DEF_C_0086C1C0
-struct C_0086C1C0 {
+struct boost_detail_sp_counted_base_BEETLE {
     u8 unk0[0x10];
-    virtual ~C_0086C1C0() {}
+    virtual ~boost_detail_sp_counted_base_BEETLE() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossEggBeetle_CStateMissile2D : C_0086C1C0 {
+struct boost_detail_sp_counted_impl_p_BossEggBeetle_CStateMissile2D : boost_detail_sp_counted_base_BEETLE {
     virtual ~boost_detail_sp_counted_impl_p_BossEggBeetle_CStateMissile2D();
 };
 boost_detail_sp_counted_impl_p_BossEggBeetle_CStateMissile2D::~boost_detail_sp_counted_impl_p_BossEggBeetle_CStateMissile2D() {}
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x009905A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggBeetle_CStateFootWork2D (vtable 0086C370) deriving from C_0086C1C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggBeetle_CStateFootWork2D (vtable 0086C370) deriving from boost_detail_sp_counted_base_BEETLE
 // (vtable 0086C1C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -8997,18 +8997,18 @@ boost_detail_sp_counted_impl_p_BossEggBeetle_CStateMissile2D::~boost_detail_sp_c
 #include "common.h"
 #ifndef DEF_C_0086C1C0
 #define DEF_C_0086C1C0
-struct C_0086C1C0 {
+struct boost_detail_sp_counted_base_BEETLE {
     u8 unk0[0x10];
-    virtual ~C_0086C1C0() {}
+    virtual ~boost_detail_sp_counted_base_BEETLE() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossEggBeetle_CStateFootWork2D : C_0086C1C0 {
+struct boost_detail_sp_counted_impl_p_BossEggBeetle_CStateFootWork2D : boost_detail_sp_counted_base_BEETLE {
     virtual ~boost_detail_sp_counted_impl_p_BossEggBeetle_CStateFootWork2D();
 };
 boost_detail_sp_counted_impl_p_BossEggBeetle_CStateFootWork2D::~boost_detail_sp_counted_impl_p_BossEggBeetle_CStateFootWork2D() {}
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x00990600 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDie (vtable 0086C390) deriving from C_0086C1C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDie (vtable 0086C390) deriving from boost_detail_sp_counted_base_BEETLE
 // (vtable 0086C1C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9016,18 +9016,18 @@ boost_detail_sp_counted_impl_p_BossEggBeetle_CStateFootWork2D::~boost_detail_sp_
 #include "common.h"
 #ifndef DEF_C_0086C1C0
 #define DEF_C_0086C1C0
-struct C_0086C1C0 {
+struct boost_detail_sp_counted_base_BEETLE {
     u8 unk0[0x10];
-    virtual ~C_0086C1C0() {}
+    virtual ~boost_detail_sp_counted_base_BEETLE() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDie : C_0086C1C0 {
+struct boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDie : boost_detail_sp_counted_base_BEETLE {
     virtual ~boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDie();
 };
 boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDie::~boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDie() {}
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x00990660 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggBeetle_CStatePushedDamage (vtable 0086C3B0) deriving from C_0086C1C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggBeetle_CStatePushedDamage (vtable 0086C3B0) deriving from boost_detail_sp_counted_base_BEETLE
 // (vtable 0086C1C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9035,18 +9035,18 @@ boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDie::~boost_detail_sp_counted
 #include "common.h"
 #ifndef DEF_C_0086C1C0
 #define DEF_C_0086C1C0
-struct C_0086C1C0 {
+struct boost_detail_sp_counted_base_BEETLE {
     u8 unk0[0x10];
-    virtual ~C_0086C1C0() {}
+    virtual ~boost_detail_sp_counted_base_BEETLE() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossEggBeetle_CStatePushedDamage : C_0086C1C0 {
+struct boost_detail_sp_counted_impl_p_BossEggBeetle_CStatePushedDamage : boost_detail_sp_counted_base_BEETLE {
     virtual ~boost_detail_sp_counted_impl_p_BossEggBeetle_CStatePushedDamage();
 };
 boost_detail_sp_counted_impl_p_BossEggBeetle_CStatePushedDamage::~boost_detail_sp_counted_impl_p_BossEggBeetle_CStatePushedDamage() {}
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x009906C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDamage (vtable 0086C3D0) deriving from C_0086C1C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDamage (vtable 0086C3D0) deriving from boost_detail_sp_counted_base_BEETLE
 // (vtable 0086C1C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9054,18 +9054,18 @@ boost_detail_sp_counted_impl_p_BossEggBeetle_CStatePushedDamage::~boost_detail_s
 #include "common.h"
 #ifndef DEF_C_0086C1C0
 #define DEF_C_0086C1C0
-struct C_0086C1C0 {
+struct boost_detail_sp_counted_base_BEETLE {
     u8 unk0[0x10];
-    virtual ~C_0086C1C0() {}
+    virtual ~boost_detail_sp_counted_base_BEETLE() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDamage : C_0086C1C0 {
+struct boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDamage : boost_detail_sp_counted_base_BEETLE {
     virtual ~boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDamage();
 };
 boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDamage::~boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDamage() {}
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x00990720 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissor (vtable 0086C3F0) deriving from C_0086C1C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissor (vtable 0086C3F0) deriving from boost_detail_sp_counted_base_BEETLE
 // (vtable 0086C1C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9073,18 +9073,18 @@ boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDamage::~boost_detail_sp_coun
 #include "common.h"
 #ifndef DEF_C_0086C1C0
 #define DEF_C_0086C1C0
-struct C_0086C1C0 {
+struct boost_detail_sp_counted_base_BEETLE {
     u8 unk0[0x10];
-    virtual ~C_0086C1C0() {}
+    virtual ~boost_detail_sp_counted_base_BEETLE() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissor : C_0086C1C0 {
+struct boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissor : boost_detail_sp_counted_base_BEETLE {
     virtual ~boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissor();
 };
 boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissor::~boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissor() {}
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x00990780 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDice (vtable 0086C410) deriving from C_0086C1C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDice (vtable 0086C410) deriving from boost_detail_sp_counted_base_BEETLE
 // (vtable 0086C1C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9092,18 +9092,18 @@ boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissor::~boost_detail_sp_cou
 #include "common.h"
 #ifndef DEF_C_0086C1C0
 #define DEF_C_0086C1C0
-struct C_0086C1C0 {
+struct boost_detail_sp_counted_base_BEETLE {
     u8 unk0[0x10];
-    virtual ~C_0086C1C0() {}
+    virtual ~boost_detail_sp_counted_base_BEETLE() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDice : C_0086C1C0 {
+struct boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDice : boost_detail_sp_counted_base_BEETLE {
     virtual ~boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDice();
 };
 boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDice::~boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDice() {}
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x009907E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggBeetle_CStateFootWork (vtable 0086C430) deriving from C_0086C1C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggBeetle_CStateFootWork (vtable 0086C430) deriving from boost_detail_sp_counted_base_BEETLE
 // (vtable 0086C1C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9111,94 +9111,94 @@ boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDice::~boost_detail_sp_counte
 #include "common.h"
 #ifndef DEF_C_0086C1C0
 #define DEF_C_0086C1C0
-struct C_0086C1C0 {
+struct boost_detail_sp_counted_base_BEETLE {
     u8 unk0[0x10];
-    virtual ~C_0086C1C0() {}
+    virtual ~boost_detail_sp_counted_base_BEETLE() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossEggBeetle_CStateFootWork : C_0086C1C0 {
+struct boost_detail_sp_counted_impl_p_BossEggBeetle_CStateFootWork : boost_detail_sp_counted_base_BEETLE {
     virtual ~boost_detail_sp_counted_impl_p_BossEggBeetle_CStateFootWork();
 };
 boost_detail_sp_counted_impl_p_BossEggBeetle_CStateFootWork::~boost_detail_sp_counted_impl_p_BossEggBeetle_CStateFootWork() {}
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x00990840 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086C450 (vtable 0086C450) deriving from C_0086C1C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgDamage_BEETLE (vtable 0086C450) deriving from boost_detail_sp_counted_base_BEETLE
 // (vtable 0086C1C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0086C450Fv
+// SYMBOL: __dt__55boost_detail_sp_counted_impl_p_Message_MsgDamage_BEETLEFv
 #include "common.h"
 #ifndef DEF_C_0086C1C0
 #define DEF_C_0086C1C0
-struct C_0086C1C0 {
+struct boost_detail_sp_counted_base_BEETLE {
     u8 unk0[0x10];
-    virtual ~C_0086C1C0() {}
+    virtual ~boost_detail_sp_counted_base_BEETLE() {}
 };
 #endif
-struct C_0086C450 : C_0086C1C0 {
-    virtual ~C_0086C450();
+struct boost_detail_sp_counted_impl_p_Message_MsgDamage_BEETLE : boost_detail_sp_counted_base_BEETLE {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgDamage_BEETLE();
 };
-C_0086C450::~C_0086C450() {}
+boost_detail_sp_counted_impl_p_Message_MsgDamage_BEETLE::~boost_detail_sp_counted_impl_p_Message_MsgDamage_BEETLE() {}
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x009908A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086C480 (vtable 0086C480) deriving from C_0086C1C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_BEETLE (vtable 0086C480) deriving from boost_detail_sp_counted_base_BEETLE
 // (vtable 0086C1C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0086C480Fv
+// SYMBOL: __dt__64boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_BEETLEFv
 #include "common.h"
 #ifndef DEF_C_0086C1C0
 #define DEF_C_0086C1C0
-struct C_0086C1C0 {
+struct boost_detail_sp_counted_base_BEETLE {
     u8 unk0[0x10];
-    virtual ~C_0086C1C0() {}
+    virtual ~boost_detail_sp_counted_base_BEETLE() {}
 };
 #endif
-struct C_0086C480 : C_0086C1C0 {
-    virtual ~C_0086C480();
+struct boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_BEETLE : boost_detail_sp_counted_base_BEETLE {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_BEETLE();
 };
-C_0086C480::~C_0086C480() {}
+boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_BEETLE::~boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_BEETLE() {}
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x00990900 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086C4B0 (vtable 0086C4B0) deriving from C_0086C1C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetPosition_BEETLE (vtable 0086C4B0) deriving from boost_detail_sp_counted_base_BEETLE
 // (vtable 0086C1C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0086C4B0Fv
+// SYMBOL: __dt__60boost_detail_sp_counted_impl_p_Message_MsgGetPosition_BEETLEFv
 #include "common.h"
 #ifndef DEF_C_0086C1C0
 #define DEF_C_0086C1C0
-struct C_0086C1C0 {
+struct boost_detail_sp_counted_base_BEETLE {
     u8 unk0[0x10];
-    virtual ~C_0086C1C0() {}
+    virtual ~boost_detail_sp_counted_base_BEETLE() {}
 };
 #endif
-struct C_0086C4B0 : C_0086C1C0 {
-    virtual ~C_0086C4B0();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetPosition_BEETLE : boost_detail_sp_counted_base_BEETLE {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetPosition_BEETLE();
 };
-C_0086C4B0::~C_0086C4B0() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetPosition_BEETLE::~boost_detail_sp_counted_impl_p_Message_MsgGetPosition_BEETLE() {}
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x00990960 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086C4E0 (vtable 0086C4E0) deriving from C_0086C1C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgForwardAutoRunMode_BEETLE (vtable 0086C4E0) deriving from boost_detail_sp_counted_base_BEETLE
 // (vtable 0086C1C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0086C4E0Fv
+// SYMBOL: __dt__67boost_detail_sp_counted_impl_p_Message_MsgForwardAutoRunMode_BEETLEFv
 #include "common.h"
 #ifndef DEF_C_0086C1C0
 #define DEF_C_0086C1C0
-struct C_0086C1C0 {
+struct boost_detail_sp_counted_base_BEETLE {
     u8 unk0[0x10];
-    virtual ~C_0086C1C0() {}
+    virtual ~boost_detail_sp_counted_base_BEETLE() {}
 };
 #endif
-struct C_0086C4E0 : C_0086C1C0 {
-    virtual ~C_0086C4E0();
+struct boost_detail_sp_counted_impl_p_Message_MsgForwardAutoRunMode_BEETLE : boost_detail_sp_counted_base_BEETLE {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgForwardAutoRunMode_BEETLE();
 };
-C_0086C4E0::~C_0086C4E0() {}
+boost_detail_sp_counted_impl_p_Message_MsgForwardAutoRunMode_BEETLE::~boost_detail_sp_counted_impl_p_Message_MsgForwardAutoRunMode_BEETLE() {}
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x00993CF0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateExplosion (vtable 0086C700) deriving from C_0086C1C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateExplosion (vtable 0086C700) deriving from boost_detail_sp_counted_base_BEETLE
 // (vtable 0086C1C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9206,18 +9206,18 @@ C_0086C4E0::~C_0086C4E0() {}
 #include "common.h"
 #ifndef DEF_C_0086C1C0
 #define DEF_C_0086C1C0
-struct C_0086C1C0 {
+struct boost_detail_sp_counted_base_BEETLE {
     u8 unk0[0x10];
-    virtual ~C_0086C1C0() {}
+    virtual ~boost_detail_sp_counted_base_BEETLE() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateExplosion : C_0086C1C0 {
+struct boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateExplosion : boost_detail_sp_counted_base_BEETLE {
     virtual ~boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateExplosion();
 };
 boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateExplosion::~boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateExplosion() {}
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x00993D50 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateRotate (vtable 0086C720) deriving from C_0086C1C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateRotate (vtable 0086C720) deriving from boost_detail_sp_counted_base_BEETLE
 // (vtable 0086C1C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9225,18 +9225,18 @@ boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateExplosion::~boost_detail_
 #include "common.h"
 #ifndef DEF_C_0086C1C0
 #define DEF_C_0086C1C0
-struct C_0086C1C0 {
+struct boost_detail_sp_counted_base_BEETLE {
     u8 unk0[0x10];
-    virtual ~C_0086C1C0() {}
+    virtual ~boost_detail_sp_counted_base_BEETLE() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateRotate : C_0086C1C0 {
+struct boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateRotate : boost_detail_sp_counted_base_BEETLE {
     virtual ~boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateRotate();
 };
 boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateRotate::~boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateRotate() {}
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x00993DB0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateShoot (vtable 0086C740) deriving from C_0086C1C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateShoot (vtable 0086C740) deriving from boost_detail_sp_counted_base_BEETLE
 // (vtable 0086C1C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9244,18 +9244,18 @@ boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateRotate::~boost_detail_sp_
 #include "common.h"
 #ifndef DEF_C_0086C1C0
 #define DEF_C_0086C1C0
-struct C_0086C1C0 {
+struct boost_detail_sp_counted_base_BEETLE {
     u8 unk0[0x10];
-    virtual ~C_0086C1C0() {}
+    virtual ~boost_detail_sp_counted_base_BEETLE() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateShoot : C_0086C1C0 {
+struct boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateShoot : boost_detail_sp_counted_base_BEETLE {
     virtual ~boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateShoot();
 };
 boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateShoot::~boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateShoot() {}
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x009970D0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateExplosion (vtable 0086C930) deriving from C_0086C1C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateExplosion (vtable 0086C930) deriving from boost_detail_sp_counted_base_BEETLE
 // (vtable 0086C1C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9263,18 +9263,18 @@ boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateShoot::~boost_detail_sp_c
 #include "common.h"
 #ifndef DEF_C_0086C1C0
 #define DEF_C_0086C1C0
-struct C_0086C1C0 {
+struct boost_detail_sp_counted_base_BEETLE {
     u8 unk0[0x10];
-    virtual ~C_0086C1C0() {}
+    virtual ~boost_detail_sp_counted_base_BEETLE() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateExplosion : C_0086C1C0 {
+struct boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateExplosion : boost_detail_sp_counted_base_BEETLE {
     virtual ~boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateExplosion();
 };
 boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateExplosion::~boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateExplosion() {}
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x00997130 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateStart (vtable 0086C950) deriving from C_0086C1C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateStart (vtable 0086C950) deriving from boost_detail_sp_counted_base_BEETLE
 // (vtable 0086C1C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9282,18 +9282,18 @@ boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateExplosion::~boost_deta
 #include "common.h"
 #ifndef DEF_C_0086C1C0
 #define DEF_C_0086C1C0
-struct C_0086C1C0 {
+struct boost_detail_sp_counted_base_BEETLE {
     u8 unk0[0x10];
-    virtual ~C_0086C1C0() {}
+    virtual ~boost_detail_sp_counted_base_BEETLE() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateStart : C_0086C1C0 {
+struct boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateStart : boost_detail_sp_counted_base_BEETLE {
     virtual ~boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateStart();
 };
 boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateStart::~boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateStart() {}
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x00997190 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateReady (vtable 0086C970) deriving from C_0086C1C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateReady (vtable 0086C970) deriving from boost_detail_sp_counted_base_BEETLE
 // (vtable 0086C1C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9301,18 +9301,18 @@ boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateStart::~boost_detail_s
 #include "common.h"
 #ifndef DEF_C_0086C1C0
 #define DEF_C_0086C1C0
-struct C_0086C1C0 {
+struct boost_detail_sp_counted_base_BEETLE {
     u8 unk0[0x10];
-    virtual ~C_0086C1C0() {}
+    virtual ~boost_detail_sp_counted_base_BEETLE() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateReady : C_0086C1C0 {
+struct boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateReady : boost_detail_sp_counted_base_BEETLE {
     virtual ~boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateReady();
 };
 boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateReady::~boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateReady() {}
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x009971F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateFire (vtable 0086C990) deriving from C_0086C1C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateFire (vtable 0086C990) deriving from boost_detail_sp_counted_base_BEETLE
 // (vtable 0086C1C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9320,56 +9320,56 @@ boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateReady::~boost_detail_s
 #include "common.h"
 #ifndef DEF_C_0086C1C0
 #define DEF_C_0086C1C0
-struct C_0086C1C0 {
+struct boost_detail_sp_counted_base_BEETLE {
     u8 unk0[0x10];
-    virtual ~C_0086C1C0() {}
+    virtual ~boost_detail_sp_counted_base_BEETLE() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateFire : C_0086C1C0 {
+struct boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateFire : boost_detail_sp_counted_base_BEETLE {
     virtual ~boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateFire();
 };
 boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateFire::~boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateFire() {}
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x0098DC70 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086E310 (vtable 0086E310) deriving from C_0086E280
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgDamage_DRAGOON (vtable 0086E310) deriving from boost_detail_sp_counted_base_DRAGOON
 // (vtable 0086E280), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0086E310Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_Message_MsgDamage_DRAGOONFv
 #include "common.h"
 #ifndef DEF_C_0086E280
 #define DEF_C_0086E280
-struct C_0086E280 {
+struct boost_detail_sp_counted_base_DRAGOON {
     u8 unk0[0x10];
-    virtual ~C_0086E280() {}
+    virtual ~boost_detail_sp_counted_base_DRAGOON() {}
 };
 #endif
-struct C_0086E310 : C_0086E280 {
-    virtual ~C_0086E310();
+struct boost_detail_sp_counted_impl_p_Message_MsgDamage_DRAGOON : boost_detail_sp_counted_base_DRAGOON {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgDamage_DRAGOON();
 };
-C_0086E310::~C_0086E310() {}
+boost_detail_sp_counted_impl_p_Message_MsgDamage_DRAGOON::~boost_detail_sp_counted_impl_p_Message_MsgDamage_DRAGOON() {}
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x0098DCD0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086E340 (vtable 0086E340) deriving from C_0086E280
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_DRAGOON (vtable 0086E340) deriving from boost_detail_sp_counted_base_DRAGOON
 // (vtable 0086E280), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0086E340Fv
+// SYMBOL: __dt__63boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_DRAGOONFv
 #include "common.h"
 #ifndef DEF_C_0086E280
 #define DEF_C_0086E280
-struct C_0086E280 {
+struct boost_detail_sp_counted_base_DRAGOON {
     u8 unk0[0x10];
-    virtual ~C_0086E280() {}
+    virtual ~boost_detail_sp_counted_base_DRAGOON() {}
 };
 #endif
-struct C_0086E340 : C_0086E280 {
-    virtual ~C_0086E340();
+struct boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_DRAGOON : boost_detail_sp_counted_base_DRAGOON {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_DRAGOON();
 };
-C_0086E340::~C_0086E340() {}
+boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_DRAGOON::~boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_DRAGOON() {}
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x00993D50 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Dead (vtable 0086E670) deriving from C_0086E280
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Dead (vtable 0086E670) deriving from boost_detail_sp_counted_base_DRAGOON
 // (vtable 0086E280), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9377,18 +9377,18 @@ C_0086E340::~C_0086E340() {}
 #include "common.h"
 #ifndef DEF_C_0086E280
 #define DEF_C_0086E280
-struct C_0086E280 {
+struct boost_detail_sp_counted_base_DRAGOON {
     u8 unk0[0x10];
-    virtual ~C_0086E280() {}
+    virtual ~boost_detail_sp_counted_base_DRAGOON() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Dead : C_0086E280 {
+struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Dead : boost_detail_sp_counted_base_DRAGOON {
     virtual ~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Dead();
 };
 boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Dead::~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Dead() {}
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x00993DB0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Damage (vtable 0086E690) deriving from C_0086E280
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Damage (vtable 0086E690) deriving from boost_detail_sp_counted_base_DRAGOON
 // (vtable 0086E280), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9396,18 +9396,18 @@ boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Dead::~boost_detail_sp_coun
 #include "common.h"
 #ifndef DEF_C_0086E280
 #define DEF_C_0086E280
-struct C_0086E280 {
+struct boost_detail_sp_counted_base_DRAGOON {
     u8 unk0[0x10];
-    virtual ~C_0086E280() {}
+    virtual ~boost_detail_sp_counted_base_DRAGOON() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Damage : C_0086E280 {
+struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Damage : boost_detail_sp_counted_base_DRAGOON {
     virtual ~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Damage();
 };
 boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Damage::~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Damage() {}
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x00993E10 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Electric (vtable 0086E6B0) deriving from C_0086E280
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Electric (vtable 0086E6B0) deriving from boost_detail_sp_counted_base_DRAGOON
 // (vtable 0086E280), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9415,18 +9415,18 @@ boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Damage::~boost_detail_sp_co
 #include "common.h"
 #ifndef DEF_C_0086E280
 #define DEF_C_0086E280
-struct C_0086E280 {
+struct boost_detail_sp_counted_base_DRAGOON {
     u8 unk0[0x10];
-    virtual ~C_0086E280() {}
+    virtual ~boost_detail_sp_counted_base_DRAGOON() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Electric : C_0086E280 {
+struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Electric : boost_detail_sp_counted_base_DRAGOON {
     virtual ~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Electric();
 };
 boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Electric::~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Electric() {}
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x00993E70 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Ice (vtable 0086E6D0) deriving from C_0086E280
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Ice (vtable 0086E6D0) deriving from boost_detail_sp_counted_base_DRAGOON
 // (vtable 0086E280), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9434,18 +9434,18 @@ boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Electric::~boost_detail_sp_
 #include "common.h"
 #ifndef DEF_C_0086E280
 #define DEF_C_0086E280
-struct C_0086E280 {
+struct boost_detail_sp_counted_base_DRAGOON {
     u8 unk0[0x10];
-    virtual ~C_0086E280() {}
+    virtual ~boost_detail_sp_counted_base_DRAGOON() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Ice : C_0086E280 {
+struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Ice : boost_detail_sp_counted_base_DRAGOON {
     virtual ~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Ice();
 };
 boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Ice::~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Ice() {}
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x00993ED0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Gatling (vtable 0086E6F0) deriving from C_0086E280
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Gatling (vtable 0086E6F0) deriving from boost_detail_sp_counted_base_DRAGOON
 // (vtable 0086E280), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9453,18 +9453,18 @@ boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Ice::~boost_detail_sp_count
 #include "common.h"
 #ifndef DEF_C_0086E280
 #define DEF_C_0086E280
-struct C_0086E280 {
+struct boost_detail_sp_counted_base_DRAGOON {
     u8 unk0[0x10];
-    virtual ~C_0086E280() {}
+    virtual ~boost_detail_sp_counted_base_DRAGOON() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Gatling : C_0086E280 {
+struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Gatling : boost_detail_sp_counted_base_DRAGOON {
     virtual ~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Gatling();
 };
 boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Gatling::~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Gatling() {}
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x00993F30 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Fall (vtable 0086E710) deriving from C_0086E280
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Fall (vtable 0086E710) deriving from boost_detail_sp_counted_base_DRAGOON
 // (vtable 0086E280), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9472,18 +9472,18 @@ boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Gatling::~boost_detail_sp_c
 #include "common.h"
 #ifndef DEF_C_0086E280
 #define DEF_C_0086E280
-struct C_0086E280 {
+struct boost_detail_sp_counted_base_DRAGOON {
     u8 unk0[0x10];
-    virtual ~C_0086E280() {}
+    virtual ~boost_detail_sp_counted_base_DRAGOON() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Fall : C_0086E280 {
+struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Fall : boost_detail_sp_counted_base_DRAGOON {
     virtual ~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Fall();
 };
 boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Fall::~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Fall() {}
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x00993F90 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggDragoon_CState_DrillCrush (vtable 0086E730) deriving from C_0086E280
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggDragoon_CState_DrillCrush (vtable 0086E730) deriving from boost_detail_sp_counted_base_DRAGOON
 // (vtable 0086E280), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9491,18 +9491,18 @@ boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Fall::~boost_detail_sp_coun
 #include "common.h"
 #ifndef DEF_C_0086E280
 #define DEF_C_0086E280
-struct C_0086E280 {
+struct boost_detail_sp_counted_base_DRAGOON {
     u8 unk0[0x10];
-    virtual ~C_0086E280() {}
+    virtual ~boost_detail_sp_counted_base_DRAGOON() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_DrillCrush : C_0086E280 {
+struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_DrillCrush : boost_detail_sp_counted_base_DRAGOON {
     virtual ~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_DrillCrush();
 };
 boost_detail_sp_counted_impl_p_BossEggDragoon_CState_DrillCrush::~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_DrillCrush() {}
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x00993FF0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Escape (vtable 0086E750) deriving from C_0086E280
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Escape (vtable 0086E750) deriving from boost_detail_sp_counted_base_DRAGOON
 // (vtable 0086E280), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9510,18 +9510,18 @@ boost_detail_sp_counted_impl_p_BossEggDragoon_CState_DrillCrush::~boost_detail_s
 #include "common.h"
 #ifndef DEF_C_0086E280
 #define DEF_C_0086E280
-struct C_0086E280 {
+struct boost_detail_sp_counted_base_DRAGOON {
     u8 unk0[0x10];
-    virtual ~C_0086E280() {}
+    virtual ~boost_detail_sp_counted_base_DRAGOON() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Escape : C_0086E280 {
+struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Escape : boost_detail_sp_counted_base_DRAGOON {
     virtual ~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Escape();
 };
 boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Escape::~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Escape() {}
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x00994050 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Move (vtable 0086E770) deriving from C_0086E280
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Move (vtable 0086E770) deriving from boost_detail_sp_counted_base_DRAGOON
 // (vtable 0086E280), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9529,18 +9529,18 @@ boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Escape::~boost_detail_sp_co
 #include "common.h"
 #ifndef DEF_C_0086E280
 #define DEF_C_0086E280
-struct C_0086E280 {
+struct boost_detail_sp_counted_base_DRAGOON {
     u8 unk0[0x10];
-    virtual ~C_0086E280() {}
+    virtual ~boost_detail_sp_counted_base_DRAGOON() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Move : C_0086E280 {
+struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Move : boost_detail_sp_counted_base_DRAGOON {
     virtual ~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Move();
 };
 boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Move::~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Move() {}
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x009940B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Excite (vtable 0086E790) deriving from C_0086E280
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Excite (vtable 0086E790) deriving from boost_detail_sp_counted_base_DRAGOON
 // (vtable 0086E280), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9548,18 +9548,18 @@ boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Move::~boost_detail_sp_coun
 #include "common.h"
 #ifndef DEF_C_0086E280
 #define DEF_C_0086E280
-struct C_0086E280 {
+struct boost_detail_sp_counted_base_DRAGOON {
     u8 unk0[0x10];
-    virtual ~C_0086E280() {}
+    virtual ~boost_detail_sp_counted_base_DRAGOON() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Excite : C_0086E280 {
+struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Excite : boost_detail_sp_counted_base_DRAGOON {
     virtual ~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Excite();
 };
 boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Excite::~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Excite() {}
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x00994110 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Idle (vtable 0086E7B0) deriving from C_0086E280
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Idle (vtable 0086E7B0) deriving from boost_detail_sp_counted_base_DRAGOON
 // (vtable 0086E280), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9567,18 +9567,18 @@ boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Excite::~boost_detail_sp_co
 #include "common.h"
 #ifndef DEF_C_0086E280
 #define DEF_C_0086E280
-struct C_0086E280 {
+struct boost_detail_sp_counted_base_DRAGOON {
     u8 unk0[0x10];
-    virtual ~C_0086E280() {}
+    virtual ~boost_detail_sp_counted_base_DRAGOON() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Idle : C_0086E280 {
+struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Idle : boost_detail_sp_counted_base_DRAGOON {
     virtual ~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Idle();
 };
 boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Idle::~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Idle() {}
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x00994170 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Start (vtable 0086E7D0) deriving from C_0086E280
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Start (vtable 0086E7D0) deriving from boost_detail_sp_counted_base_DRAGOON
 // (vtable 0086E280), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9586,132 +9586,132 @@ boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Idle::~boost_detail_sp_coun
 #include "common.h"
 #ifndef DEF_C_0086E280
 #define DEF_C_0086E280
-struct C_0086E280 {
+struct boost_detail_sp_counted_base_DRAGOON {
     u8 unk0[0x10];
-    virtual ~C_0086E280() {}
+    virtual ~boost_detail_sp_counted_base_DRAGOON() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Start : C_0086E280 {
+struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Start : boost_detail_sp_counted_base_DRAGOON {
     virtual ~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Start();
 };
 boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Start::~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Start() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008D4360 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00862250 (vtable 00862250) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgDamage_ENM_DAY (vtable 00862250) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00862250Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_Message_MsgDamage_ENM_DAYFv
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct C_00862250 : C_008621C0 {
-    virtual ~C_00862250();
+struct boost_detail_sp_counted_impl_p_Message_MsgDamage_ENM_DAY : boost_detail_sp_counted_base_ENM_DAY {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgDamage_ENM_DAY();
 };
-C_00862250::~C_00862250() {}
+boost_detail_sp_counted_impl_p_Message_MsgDamage_ENM_DAY::~boost_detail_sp_counted_impl_p_Message_MsgDamage_ENM_DAY() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008D43C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00862280 (vtable 00862280) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgActionChain_ENM_DAY (vtable 00862280) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00862280Fv
+// SYMBOL: __dt__61boost_detail_sp_counted_impl_p_Message_MsgActionChain_ENM_DAYFv
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct C_00862280 : C_008621C0 {
-    virtual ~C_00862280();
+struct boost_detail_sp_counted_impl_p_Message_MsgActionChain_ENM_DAY : boost_detail_sp_counted_base_ENM_DAY {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgActionChain_ENM_DAY();
 };
-C_00862280::~C_00862280() {}
+boost_detail_sp_counted_impl_p_Message_MsgActionChain_ENM_DAY::~boost_detail_sp_counted_impl_p_Message_MsgActionChain_ENM_DAY() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008D4420 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008622B0 (vtable 008622B0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgAddExternalForceReserve_ENM_DAY (vtable 008622B0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008622B0Fv
+// SYMBOL: __dt__73boost_detail_sp_counted_impl_p_Message_MsgAddExternalForceReserve_ENM_DAYFv
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct C_008622B0 : C_008621C0 {
-    virtual ~C_008622B0();
+struct boost_detail_sp_counted_impl_p_Message_MsgAddExternalForceReserve_ENM_DAY : boost_detail_sp_counted_base_ENM_DAY {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgAddExternalForceReserve_ENM_DAY();
 };
-C_008622B0::~C_008622B0() {}
+boost_detail_sp_counted_impl_p_Message_MsgAddExternalForceReserve_ENM_DAY::~boost_detail_sp_counted_impl_p_Message_MsgAddExternalForceReserve_ENM_DAY() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008D4480 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008622E0 (vtable 008622E0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_ENM_DAY (vtable 008622E0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008622E0Fv
+// SYMBOL: __dt__63boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_ENM_DAYFv
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct C_008622E0 : C_008621C0 {
-    virtual ~C_008622E0();
+struct boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_ENM_DAY : boost_detail_sp_counted_base_ENM_DAY {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_ENM_DAY();
 };
-C_008622E0::~C_008622E0() {}
+boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_ENM_DAY::~boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_ENM_DAY() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008D74A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00862450 (vtable 00862450) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetPosition_ENM_DAY (vtable 00862450) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00862450Fv
+// SYMBOL: __dt__61boost_detail_sp_counted_impl_p_Message_MsgGetPosition_ENM_DAYFv
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct C_00862450 : C_008621C0 {
-    virtual ~C_00862450();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetPosition_ENM_DAY : boost_detail_sp_counted_base_ENM_DAY {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetPosition_ENM_DAY();
 };
-C_00862450::~C_00862450() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetPosition_ENM_DAY::~boost_detail_sp_counted_impl_p_Message_MsgGetPosition_ENM_DAY() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008D9FB0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00862480 (vtable 00862480) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetVelocity_ENM_DAY (vtable 00862480) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00862480Fv
+// SYMBOL: __dt__61boost_detail_sp_counted_impl_p_Message_MsgGetVelocity_ENM_DAYFv
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct C_00862480 : C_008621C0 {
-    virtual ~C_00862480();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetVelocity_ENM_DAY : boost_detail_sp_counted_base_ENM_DAY {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetVelocity_ENM_DAY();
 };
-C_00862480::~C_00862480() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetVelocity_ENM_DAY::~boost_detail_sp_counted_impl_p_Message_MsgGetVelocity_ENM_DAY() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008DA010 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgIsPlayerDamaging (vtable 008624B0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgIsPlayerDamaging (vtable 008624B0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9719,18 +9719,18 @@ C_00862480::~C_00862480() {}
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_Message_MsgIsPlayerDamaging : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_Message_MsgIsPlayerDamaging : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_Message_MsgIsPlayerDamaging();
 };
 boost_detail_sp_counted_impl_p_Message_MsgIsPlayerDamaging::~boost_detail_sp_counted_impl_p_Message_MsgIsPlayerDamaging() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008E03D0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFlame_CStatePreAttack (vtable 00862900) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFlame_CStatePreAttack (vtable 00862900) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9738,18 +9738,18 @@ boost_detail_sp_counted_impl_p_Message_MsgIsPlayerDamaging::~boost_detail_sp_cou
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFlame_CStatePreAttack : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFlame_CStatePreAttack : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFlame_CStatePreAttack();
 };
 boost_detail_sp_counted_impl_p_EnmEggFlame_CStatePreAttack::~boost_detail_sp_counted_impl_p_EnmEggFlame_CStatePreAttack() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008E0430 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFlame_CStateAttack (vtable 00862920) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFlame_CStateAttack (vtable 00862920) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9757,18 +9757,18 @@ boost_detail_sp_counted_impl_p_EnmEggFlame_CStatePreAttack::~boost_detail_sp_cou
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFlame_CStateAttack : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFlame_CStateAttack : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFlame_CStateAttack();
 };
 boost_detail_sp_counted_impl_p_EnmEggFlame_CStateAttack::~boost_detail_sp_counted_impl_p_EnmEggFlame_CStateAttack() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008E0490 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateExplode (vtable 00862940) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateExplode (vtable 00862940) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9776,18 +9776,18 @@ boost_detail_sp_counted_impl_p_EnmEggFlame_CStateAttack::~boost_detail_sp_counte
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateExplode : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateExplode : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateExplode();
 };
 boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateExplode::~boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateExplode() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008E04F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateOverheat (vtable 00862960) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateOverheat (vtable 00862960) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9795,18 +9795,18 @@ boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateExplode::~boost_detail_sp_cou
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateOverheat : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateOverheat : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateOverheat();
 };
 boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateOverheat::~boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateOverheat() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008E0550 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateTurn (vtable 00862980) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateTurn (vtable 00862980) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9814,18 +9814,18 @@ boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateOverheat::~boost_detail_sp_co
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateTurn : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateTurn : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateTurn();
 };
 boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateTurn::~boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateTurn() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008E05B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateDamage (vtable 008629A0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateDamage (vtable 008629A0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9833,18 +9833,18 @@ boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateTurn::~boost_detail_sp_counte
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateDamage : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateDamage : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateDamage();
 };
 boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateDamage::~boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateDamage() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008E0610 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateIdle (vtable 008629C0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateIdle (vtable 008629C0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9852,18 +9852,18 @@ boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateDamage::~boost_detail_sp_coun
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateIdle : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateIdle : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateIdle();
 };
 boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateIdle::~boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateIdle() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008E1580 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggBlizzard_CStatePreAttack (vtable 00862AA0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggBlizzard_CStatePreAttack (vtable 00862AA0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9871,18 +9871,18 @@ boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateIdle::~boost_detail_sp_counte
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggBlizzard_CStatePreAttack : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggBlizzard_CStatePreAttack : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggBlizzard_CStatePreAttack();
 };
 boost_detail_sp_counted_impl_p_EnmEggBlizzard_CStatePreAttack::~boost_detail_sp_counted_impl_p_EnmEggBlizzard_CStatePreAttack() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008E15E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggBlizzard_CStateAttack (vtable 00862AC0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggBlizzard_CStateAttack (vtable 00862AC0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9890,18 +9890,18 @@ boost_detail_sp_counted_impl_p_EnmEggBlizzard_CStatePreAttack::~boost_detail_sp_
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggBlizzard_CStateAttack : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggBlizzard_CStateAttack : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggBlizzard_CStateAttack();
 };
 boost_detail_sp_counted_impl_p_EnmEggBlizzard_CStateAttack::~boost_detail_sp_counted_impl_p_EnmEggBlizzard_CStateAttack() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008E6EC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateBlow (vtable 00862EB0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateBlow (vtable 00862EB0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9909,18 +9909,18 @@ boost_detail_sp_counted_impl_p_EnmEggBlizzard_CStateAttack::~boost_detail_sp_cou
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateBlow : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateBlow : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateBlow();
 };
 boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateBlow::~boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateBlow() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008E6F20 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateAttack (vtable 00862ED0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateAttack (vtable 00862ED0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9928,18 +9928,18 @@ boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateBlow::~boost_detail_sp_count
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateAttack : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateAttack : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateAttack();
 };
 boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateAttack::~boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateAttack() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008E6F80 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateFindMoveJump (vtable 00862EF0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateFindMoveJump (vtable 00862EF0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9947,18 +9947,18 @@ boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateAttack::~boost_detail_sp_cou
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateFindMoveJump : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateFindMoveJump : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateFindMoveJump();
 };
 boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateFindMoveJump::~boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateFindMoveJump() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008E6FE0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateFindMoveLinear (vtable 00862F10) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateFindMoveLinear (vtable 00862F10) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9966,18 +9966,18 @@ boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateFindMoveJump::~boost_detail_
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateFindMoveLinear : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateFindMoveLinear : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateFindMoveLinear();
 };
 boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateFindMoveLinear::~boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateFindMoveLinear() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008E7040 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateMoveWander (vtable 00862F30) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateMoveWander (vtable 00862F30) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -9985,18 +9985,18 @@ boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateFindMoveLinear::~boost_detai
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateMoveWander : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateMoveWander : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateMoveWander();
 };
 boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateMoveWander::~boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateMoveWander() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008E70A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateMove2Points (vtable 00862F50) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateMove2Points (vtable 00862F50) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10004,18 +10004,18 @@ boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateMoveWander::~boost_detail_sp
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateMove2Points : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateMove2Points : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateMove2Points();
 };
 boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateMove2Points::~boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateMove2Points() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008E7100 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateIdle (vtable 00862F70) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateIdle (vtable 00862F70) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10023,18 +10023,18 @@ boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateMove2Points::~boost_detail_s
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateIdle : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateIdle : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateIdle();
 };
 boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateIdle::~boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateIdle() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008EAAB0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderBall_CStateBlow (vtable 00863270) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderBall_CStateBlow (vtable 00863270) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10042,18 +10042,18 @@ boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateIdle::~boost_detail_sp_count
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmThunderBall_CStateBlow : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmThunderBall_CStateBlow : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmThunderBall_CStateBlow();
 };
 boost_detail_sp_counted_impl_p_EnmThunderBall_CStateBlow::~boost_detail_sp_counted_impl_p_EnmThunderBall_CStateBlow() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008EAB10 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderBall_CStateAttack (vtable 00863290) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderBall_CStateAttack (vtable 00863290) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10061,18 +10061,18 @@ boost_detail_sp_counted_impl_p_EnmThunderBall_CStateBlow::~boost_detail_sp_count
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmThunderBall_CStateAttack : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmThunderBall_CStateAttack : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmThunderBall_CStateAttack();
 };
 boost_detail_sp_counted_impl_p_EnmThunderBall_CStateAttack::~boost_detail_sp_counted_impl_p_EnmThunderBall_CStateAttack() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008EAB70 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderBall_CStateDamage (vtable 008632B0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderBall_CStateDamage (vtable 008632B0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10080,18 +10080,18 @@ boost_detail_sp_counted_impl_p_EnmThunderBall_CStateAttack::~boost_detail_sp_cou
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmThunderBall_CStateDamage : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmThunderBall_CStateDamage : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmThunderBall_CStateDamage();
 };
 boost_detail_sp_counted_impl_p_EnmThunderBall_CStateDamage::~boost_detail_sp_counted_impl_p_EnmThunderBall_CStateDamage() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008EABD0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderBall_CStateIdle (vtable 008632D0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderBall_CStateIdle (vtable 008632D0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10099,18 +10099,18 @@ boost_detail_sp_counted_impl_p_EnmThunderBall_CStateDamage::~boost_detail_sp_cou
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmThunderBall_CStateIdle : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmThunderBall_CStateIdle : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmThunderBall_CStateIdle();
 };
 boost_detail_sp_counted_impl_p_EnmThunderBall_CStateIdle::~boost_detail_sp_counted_impl_p_EnmThunderBall_CStateIdle() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008EEBE0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateHide (vtable 00863590) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateHide (vtable 00863590) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10118,18 +10118,18 @@ boost_detail_sp_counted_impl_p_EnmThunderBall_CStateIdle::~boost_detail_sp_count
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateHide : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateHide : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateHide();
 };
 boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateHide::~boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateHide() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008EEC40 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateOverheat (vtable 008635B0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateOverheat (vtable 008635B0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10137,18 +10137,18 @@ boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateHide::~boost_detail_sp_counte
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateOverheat : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateOverheat : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateOverheat();
 };
 boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateOverheat::~boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateOverheat() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008EECA0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateDamage (vtable 008635D0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateDamage (vtable 008635D0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10156,18 +10156,18 @@ boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateOverheat::~boost_detail_sp_co
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateDamage : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateDamage : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateDamage();
 };
 boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateDamage::~boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateDamage() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008EED00 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateAttack (vtable 008635F0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateAttack (vtable 008635F0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10175,18 +10175,18 @@ boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateDamage::~boost_detail_sp_coun
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateAttack : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateAttack : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateAttack();
 };
 boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateAttack::~boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateAttack() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008EED60 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateSpawnIdle (vtable 00863610) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateSpawnIdle (vtable 00863610) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10194,18 +10194,18 @@ boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateAttack::~boost_detail_sp_coun
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateSpawnIdle : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateSpawnIdle : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateSpawnIdle();
 };
 boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateSpawnIdle::~boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateSpawnIdle() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008EEDC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateSpawn (vtable 00863630) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateSpawn (vtable 00863630) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10213,18 +10213,18 @@ boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateSpawnIdle::~boost_detail_sp_c
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateSpawn : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateSpawn : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateSpawn();
 };
 boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateSpawn::~boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateSpawn() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008EEE20 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateIdle (vtable 00863650) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateIdle (vtable 00863650) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10232,37 +10232,37 @@ boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateSpawn::~boost_detail_sp_count
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateIdle : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateIdle : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateIdle();
 };
 boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateIdle::~boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateIdle() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008F3660 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00863730 (vtable 00863730) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerDrawShadow_ENM_DAY (vtable 00863730) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00863730Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_CPlayerDrawShadow_ENM_DAYFv
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct C_00863730 : C_008621C0 {
-    virtual ~C_00863730();
+struct boost_detail_sp_counted_impl_p_CPlayerDrawShadow_ENM_DAY : boost_detail_sp_counted_base_ENM_DAY {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerDrawShadow_ENM_DAY();
 };
-C_00863730::~C_00863730() {}
+boost_detail_sp_counted_impl_p_CPlayerDrawShadow_ENM_DAY::~boost_detail_sp_counted_impl_p_CPlayerDrawShadow_ENM_DAY() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008F9C00 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateBlow (vtable 00863C30) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateBlow (vtable 00863C30) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10270,18 +10270,18 @@ C_00863730::~C_00863730() {}
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateBlow : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateBlow : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateBlow();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateBlow::~boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateBlow() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008F9C60 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateAttackEndWait (vtable 00863C50) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateAttackEndWait (vtable 00863C50) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10289,18 +10289,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateBlow::~boost_detail_sp_
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateAttackEndWait : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateAttackEndWait : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateAttackEndWait();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateAttackEndWait::~boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateAttackEndWait() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008F9CC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateAttack (vtable 00863C70) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateAttack (vtable 00863C70) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10308,18 +10308,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateAttackEndWait::~boost_d
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateAttack : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateAttack : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateAttack();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateAttack::~boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateAttack() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008F9D20 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateReturn (vtable 00863C90) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateReturn (vtable 00863C90) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10327,18 +10327,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateAttack::~boost_detail_s
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateReturn : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateReturn : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateReturn();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateReturn::~boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateReturn() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008F9D80 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateSeek (vtable 00863CB0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateSeek (vtable 00863CB0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10346,18 +10346,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateReturn::~boost_detail_s
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateSeek : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateSeek : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateSeek();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateSeek::~boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateSeek() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008F9DE0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateChase (vtable 00863CD0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateChase (vtable 00863CD0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10365,18 +10365,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateSeek::~boost_detail_sp_
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateChase : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateChase : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateChase();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateChase::~boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateChase() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008F9E40 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateWander (vtable 00863CF0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateWander (vtable 00863CF0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10384,18 +10384,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateChase::~boost_detail_sp
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateWander : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateWander : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateWander();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateWander::~boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateWander() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008F9EA0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateSideSlideAppear (vtable 00863D10) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateSideSlideAppear (vtable 00863D10) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10403,18 +10403,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateWander::~boost_detail_s
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateSideSlideAppear : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateSideSlideAppear : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateSideSlideAppear();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateSideSlideAppear::~boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateSideSlideAppear() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008F9F00 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateMidairAppear (vtable 00863D30) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateMidairAppear (vtable 00863D30) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10422,18 +10422,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateSideSlideAppear::~boost
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateMidairAppear : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateMidairAppear : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateMidairAppear();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateMidairAppear::~boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateMidairAppear() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008F9F60 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateMove2Point (vtable 00863D50) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateMove2Point (vtable 00863D50) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10441,18 +10441,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateMidairAppear::~boost_de
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateMove2Point : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateMove2Point : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateMove2Point();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateMove2Point::~boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateMove2Point() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008F9FC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateIdle (vtable 00863D70) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateIdle (vtable 00863D70) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10460,18 +10460,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateMove2Point::~boost_deta
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateIdle : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateIdle : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateIdle();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateIdle::~boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateIdle() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008FA020 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateStandby (vtable 00863D90) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateStandby (vtable 00863D90) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10479,18 +10479,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateIdle::~boost_detail_sp_
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateStandby : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateStandby : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateStandby();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateStandby::~boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateStandby() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00901390 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateBlowEnd (vtable 00864250) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateBlowEnd (vtable 00864250) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10498,18 +10498,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateStandby::~boost_detail_
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateBlowEnd : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateBlowEnd : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateBlowEnd();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateBlowEnd::~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateBlowEnd() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x009013F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateBlow (vtable 00864270) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateBlow (vtable 00864270) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10517,18 +10517,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateBlowEnd::~boost_detail_
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateBlow : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateBlow : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateBlow();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateBlow::~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateBlow() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00901450 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateDamage (vtable 00864290) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateDamage (vtable 00864290) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10536,18 +10536,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateBlow::~boost_detail_sp_
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateDamage : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateDamage : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateDamage();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateDamage::~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateDamage() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x009014B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateGuardIdle (vtable 008642B0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateGuardIdle (vtable 008642B0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10555,18 +10555,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateDamage::~boost_detail_s
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateGuardIdle : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateGuardIdle : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateGuardIdle();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateGuardIdle::~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateGuardIdle() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00901510 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateGuard (vtable 008642D0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateGuard (vtable 008642D0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10574,18 +10574,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateGuardIdle::~boost_detai
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateGuard : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateGuard : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateGuard();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateGuard::~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateGuard() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00901570 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateAttackEndWait (vtable 008642F0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateAttackEndWait (vtable 008642F0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10593,18 +10593,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateGuard::~boost_detail_sp
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateAttackEndWait : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateAttackEndWait : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateAttackEndWait();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateAttackEndWait::~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateAttackEndWait() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x009015D0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateAttack (vtable 00864310) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateAttack (vtable 00864310) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10612,18 +10612,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateAttackEndWait::~boost_d
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateAttack : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateAttack : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateAttack();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateAttack::~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateAttack() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00901630 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateReturn (vtable 00864330) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateReturn (vtable 00864330) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10631,18 +10631,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateAttack::~boost_detail_s
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateReturn : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateReturn : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateReturn();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateReturn::~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateReturn() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00901690 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateSeek (vtable 00864350) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateSeek (vtable 00864350) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10650,18 +10650,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateReturn::~boost_detail_s
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateSeek : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateSeek : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateSeek();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateSeek::~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateSeek() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x009016F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateChase (vtable 00864370) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateChase (vtable 00864370) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10669,18 +10669,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateSeek::~boost_detail_sp_
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateChase : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateChase : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateChase();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateChase::~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateChase() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00901750 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateWander (vtable 00864390) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateWander (vtable 00864390) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10688,18 +10688,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateChase::~boost_detail_sp
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateWander : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateWander : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateWander();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateWander::~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateWander() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x009017B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateSideSlideAppear (vtable 008643B0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateSideSlideAppear (vtable 008643B0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10707,18 +10707,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateWander::~boost_detail_s
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateSideSlideAppear : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateSideSlideAppear : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateSideSlideAppear();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateSideSlideAppear::~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateSideSlideAppear() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00901810 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateMove2Point (vtable 008643D0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateMove2Point (vtable 008643D0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10726,18 +10726,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateSideSlideAppear::~boost
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateMove2Point : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateMove2Point : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateMove2Point();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateMove2Point::~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateMove2Point() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00901870 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateMidairAppear (vtable 008643F0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateMidairAppear (vtable 008643F0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10745,18 +10745,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateMove2Point::~boost_deta
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateMidairAppear : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateMidairAppear : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateMidairAppear();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateMidairAppear::~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateMidairAppear() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x009018D0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateIdle (vtable 00864410) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateIdle (vtable 00864410) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10764,18 +10764,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateMidairAppear::~boost_de
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateIdle : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateIdle : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateIdle();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateIdle::~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateIdle() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00901930 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateStandby (vtable 00864430) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateStandby (vtable 00864430) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10783,18 +10783,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateIdle::~boost_detail_sp_
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateStandby : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateStandby : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateStandby();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateStandby::~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateStandby() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00901990 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgBreakShield (vtable 00864450) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgBreakShield (vtable 00864450) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10802,18 +10802,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateStandby::~boost_detail_
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_Message_MsgBreakShield : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_Message_MsgBreakShield : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_Message_MsgBreakShield();
 };
 boost_detail_sp_counted_impl_p_Message_MsgBreakShield::~boost_detail_sp_counted_impl_p_Message_MsgBreakShield() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00906230 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateBlowEnd (vtable 008647F0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateBlowEnd (vtable 008647F0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10821,18 +10821,18 @@ boost_detail_sp_counted_impl_p_Message_MsgBreakShield::~boost_detail_sp_counted_
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateBlowEnd : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateBlowEnd : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateBlowEnd();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateBlowEnd::~boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateBlowEnd() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00906290 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateBlow (vtable 00864810) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateBlow (vtable 00864810) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10840,18 +10840,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateBlowEnd::~boost_detail_
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateBlow : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateBlow : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateBlow();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateBlow::~boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateBlow() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x009062F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateKnockBack (vtable 00864830) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateKnockBack (vtable 00864830) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10859,18 +10859,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateBlow::~boost_detail_sp_
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateKnockBack : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateKnockBack : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateKnockBack();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateKnockBack::~boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateKnockBack() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00906350 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateGuardIdle (vtable 00864850) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateGuardIdle (vtable 00864850) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10878,18 +10878,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateKnockBack::~boost_detai
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateGuardIdle : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateGuardIdle : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateGuardIdle();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateGuardIdle::~boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateGuardIdle() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x009063B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateGuard (vtable 00864870) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateGuard (vtable 00864870) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10897,18 +10897,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateGuardIdle::~boost_detai
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateGuard : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateGuard : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateGuard();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateGuard::~boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateGuard() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00906410 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateSideSlideAppear (vtable 00864890) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateSideSlideAppear (vtable 00864890) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10916,18 +10916,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateGuard::~boost_detail_sp
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateSideSlideAppear : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateSideSlideAppear : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateSideSlideAppear();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateSideSlideAppear::~boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateSideSlideAppear() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00906470 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateMove2Point (vtable 008648B0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateMove2Point (vtable 008648B0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10935,18 +10935,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateSideSlideAppear::~boost
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateMove2Point : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateMove2Point : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateMove2Point();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateMove2Point::~boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateMove2Point() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x009064D0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateMidairAppear (vtable 008648D0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateMidairAppear (vtable 008648D0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10954,18 +10954,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateMove2Point::~boost_deta
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateMidairAppear : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateMidairAppear : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateMidairAppear();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateMidairAppear::~boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateMidairAppear() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00906530 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateIdle (vtable 008648F0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateIdle (vtable 008648F0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10973,18 +10973,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateMidairAppear::~boost_de
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateIdle : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateIdle : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateIdle();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateIdle::~boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateIdle() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00906590 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateStandby (vtable 00864910) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateStandby (vtable 00864910) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -10992,18 +10992,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateIdle::~boost_detail_sp_
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateStandby : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateStandby : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateStandby();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateStandby::~boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateStandby() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090D230 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateBlowEnd (vtable 00864D90) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateBlowEnd (vtable 00864D90) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11011,18 +11011,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateStandby::~boost_detail_
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateBlowEnd : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateBlowEnd : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateBlowEnd();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateBlowEnd::~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateBlowEnd() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090D290 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateBlow (vtable 00864DB0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateBlow (vtable 00864DB0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11030,18 +11030,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateBlowEnd::~boost_detail_s
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateBlow : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateBlow : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateBlow();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateBlow::~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateBlow() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090D2F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateDamage (vtable 00864DD0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateDamage (vtable 00864DD0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11049,18 +11049,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateBlow::~boost_detail_sp_c
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateDamage : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateDamage : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateDamage();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateDamage::~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateDamage() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090D350 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateGuard (vtable 00864DF0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateGuard (vtable 00864DF0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11068,18 +11068,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateDamage::~boost_detail_sp
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateGuard : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateGuard : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateGuard();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateGuard::~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateGuard() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090D3B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateAttackEndWait (vtable 00864E10) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateAttackEndWait (vtable 00864E10) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11087,18 +11087,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateGuard::~boost_detail_sp_
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateAttackEndWait : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateAttackEndWait : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateAttackEndWait();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateAttackEndWait::~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateAttackEndWait() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090D410 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateAttack (vtable 00864E30) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateAttack (vtable 00864E30) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11106,18 +11106,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateAttackEndWait::~boost_de
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateAttack : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateAttack : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateAttack();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateAttack::~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateAttack() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090D470 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateReturn (vtable 00864E50) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateReturn (vtable 00864E50) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11125,18 +11125,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateAttack::~boost_detail_sp
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateReturn : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateReturn : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateReturn();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateReturn::~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateReturn() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090D4D0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateSeek (vtable 00864E70) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateSeek (vtable 00864E70) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11144,18 +11144,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateReturn::~boost_detail_sp
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateSeek : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateSeek : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateSeek();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateSeek::~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateSeek() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090D530 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateChase (vtable 00864E90) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateChase (vtable 00864E90) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11163,18 +11163,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateSeek::~boost_detail_sp_c
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateChase : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateChase : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateChase();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateChase::~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateChase() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090D590 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateWander (vtable 00864EB0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateWander (vtable 00864EB0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11182,18 +11182,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateChase::~boost_detail_sp_
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateWander : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateWander : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateWander();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateWander::~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateWander() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090D5F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateSideSlideAppear (vtable 00864ED0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateSideSlideAppear (vtable 00864ED0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11201,18 +11201,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateWander::~boost_detail_sp
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateSideSlideAppear : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateSideSlideAppear : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateSideSlideAppear();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateSideSlideAppear::~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateSideSlideAppear() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090D650 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateMove2Point (vtable 00864EF0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateMove2Point (vtable 00864EF0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11220,18 +11220,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateSideSlideAppear::~boost_
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateMove2Point : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateMove2Point : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateMove2Point();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateMove2Point::~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateMove2Point() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090D6B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateMidairAppear (vtable 00864F10) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateMidairAppear (vtable 00864F10) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11239,18 +11239,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateMove2Point::~boost_detai
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateMidairAppear : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateMidairAppear : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateMidairAppear();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateMidairAppear::~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateMidairAppear() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090D710 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateIdle (vtable 00864F30) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateIdle (vtable 00864F30) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11258,18 +11258,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateMidairAppear::~boost_det
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateIdle : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateIdle : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateIdle();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateIdle::~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateIdle() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090D770 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateStandby (vtable 00864F50) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateStandby (vtable 00864F50) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11277,18 +11277,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateIdle::~boost_detail_sp_c
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateStandby : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateStandby : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateStandby();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateStandby::~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateStandby() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090D7D0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgShieldIsSparking (vtable 00864F70) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgShieldIsSparking (vtable 00864F70) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11296,18 +11296,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateStandby::~boost_detail_s
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_Message_MsgShieldIsSparking : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_Message_MsgShieldIsSparking : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_Message_MsgShieldIsSparking();
 };
 boost_detail_sp_counted_impl_p_Message_MsgShieldIsSparking::~boost_detail_sp_counted_impl_p_Message_MsgShieldIsSparking() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00917E40 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathInfo (vtable 00865260) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathInfo (vtable 00865260) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11315,189 +11315,189 @@ boost_detail_sp_counted_impl_p_Message_MsgShieldIsSparking::~boost_detail_sp_cou
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathInfo : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathInfo : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathInfo();
 };
 boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathInfo::~boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathInfo() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00917EA0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00865290 (vtable 00865290) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgForwardAutoRunMode_ENM_DAY (vtable 00865290) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00865290Fv
+// SYMBOL: __dt__68boost_detail_sp_counted_impl_p_Message_MsgForwardAutoRunMode_ENM_DAYFv
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct C_00865290 : C_008621C0 {
-    virtual ~C_00865290();
+struct boost_detail_sp_counted_impl_p_Message_MsgForwardAutoRunMode_ENM_DAY : boost_detail_sp_counted_base_ENM_DAY {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgForwardAutoRunMode_ENM_DAY();
 };
-C_00865290::~C_00865290() {}
+boost_detail_sp_counted_impl_p_Message_MsgForwardAutoRunMode_ENM_DAY::~boost_detail_sp_counted_impl_p_Message_MsgForwardAutoRunMode_ENM_DAY() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00917F00 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008652C0 (vtable 008652C0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetMaxVelocity_ENM_DAY (vtable 008652C0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008652C0Fv
+// SYMBOL: __dt__64boost_detail_sp_counted_impl_p_Message_MsgGetMaxVelocity_ENM_DAYFv
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct C_008652C0 : C_008621C0 {
-    virtual ~C_008652C0();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetMaxVelocity_ENM_DAY : boost_detail_sp_counted_base_ENM_DAY {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetMaxVelocity_ENM_DAY();
 };
-C_008652C0::~C_008652C0() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetMaxVelocity_ENM_DAY::~boost_detail_sp_counted_impl_p_Message_MsgGetMaxVelocity_ENM_DAY() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00917F60 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008652F0 (vtable 008652F0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgChangeForwardMode_ENM_DAY (vtable 008652F0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008652F0Fv
+// SYMBOL: __dt__67boost_detail_sp_counted_impl_p_Message_MsgChangeForwardMode_ENM_DAYFv
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct C_008652F0 : C_008621C0 {
-    virtual ~C_008652F0();
+struct boost_detail_sp_counted_impl_p_Message_MsgChangeForwardMode_ENM_DAY : boost_detail_sp_counted_base_ENM_DAY {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgChangeForwardMode_ENM_DAY();
 };
-C_008652F0::~C_008652F0() {}
+boost_detail_sp_counted_impl_p_Message_MsgChangeForwardMode_ENM_DAY::~boost_detail_sp_counted_impl_p_Message_MsgChangeForwardMode_ENM_DAY() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00917FC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00865320 (vtable 00865320) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgFinishForwardAutoRunMode_ENM_DAY (vtable 00865320) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00865320Fv
+// SYMBOL: __dt__74boost_detail_sp_counted_impl_p_Message_MsgFinishForwardAutoRunMode_ENM_DAYFv
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct C_00865320 : C_008621C0 {
-    virtual ~C_00865320();
+struct boost_detail_sp_counted_impl_p_Message_MsgFinishForwardAutoRunMode_ENM_DAY : boost_detail_sp_counted_base_ENM_DAY {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgFinishForwardAutoRunMode_ENM_DAY();
 };
-C_00865320::~C_00865320() {}
+boost_detail_sp_counted_impl_p_Message_MsgFinishForwardAutoRunMode_ENM_DAY::~boost_detail_sp_counted_impl_p_Message_MsgFinishForwardAutoRunMode_ENM_DAY() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00927650 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00865510 (vtable 00865510) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgIsBoost_ENM_DAY (vtable 00865510) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00865510Fv
+// SYMBOL: __dt__57boost_detail_sp_counted_impl_p_Message_MsgIsBoost_ENM_DAYFv
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct C_00865510 : C_008621C0 {
-    virtual ~C_00865510();
+struct boost_detail_sp_counted_impl_p_Message_MsgIsBoost_ENM_DAY : boost_detail_sp_counted_base_ENM_DAY {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgIsBoost_ENM_DAY();
 };
-C_00865510::~C_00865510() {}
+boost_detail_sp_counted_impl_p_Message_MsgIsBoost_ENM_DAY::~boost_detail_sp_counted_impl_p_Message_MsgIsBoost_ENM_DAY() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x009279E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00865630 (vtable 00865630) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_ENM_DAY (vtable 00865630) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00865630Fv
+// SYMBOL: __dt__65boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_ENM_DAYFv
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct C_00865630 : C_008621C0 {
-    virtual ~C_00865630();
+struct boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_ENM_DAY : boost_detail_sp_counted_base_ENM_DAY {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_ENM_DAY();
 };
-C_00865630::~C_00865630() {}
+boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_ENM_DAY::~boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_ENM_DAY() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00928DE0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00865760 (vtable 00865760) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgSpringImpulse_ENM_DAY (vtable 00865760) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00865760Fv
+// SYMBOL: __dt__63boost_detail_sp_counted_impl_p_Message_MsgSpringImpulse_ENM_DAYFv
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct C_00865760 : C_008621C0 {
-    virtual ~C_00865760();
+struct boost_detail_sp_counted_impl_p_Message_MsgSpringImpulse_ENM_DAY : boost_detail_sp_counted_base_ENM_DAY {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgSpringImpulse_ENM_DAY();
 };
-C_00865760::~C_00865760() {}
+boost_detail_sp_counted_impl_p_Message_MsgSpringImpulse_ENM_DAY::~boost_detail_sp_counted_impl_p_Message_MsgSpringImpulse_ENM_DAY() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0092ED30 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00865990 (vtable 00865990) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetHorzVelocity_ENM_DAY (vtable 00865990) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00865990Fv
+// SYMBOL: __dt__65boost_detail_sp_counted_impl_p_Message_MsgGetHorzVelocity_ENM_DAYFv
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct C_00865990 : C_008621C0 {
-    virtual ~C_00865990();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetHorzVelocity_ENM_DAY : boost_detail_sp_counted_base_ENM_DAY {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetHorzVelocity_ENM_DAY();
 };
-C_00865990::~C_00865990() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetHorzVelocity_ENM_DAY::~boost_detail_sp_counted_impl_p_Message_MsgGetHorzVelocity_ENM_DAY() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0092EFC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00865AB0 (vtable 00865AB0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EasyGuidePathController_ENM_DAY (vtable 00865AB0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00865AB0Fv
+// SYMBOL: __dt__62boost_detail_sp_counted_impl_p_EasyGuidePathController_ENM_DAYFv
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct C_00865AB0 : C_008621C0 {
-    virtual ~C_00865AB0();
+struct boost_detail_sp_counted_impl_p_EasyGuidePathController_ENM_DAY : boost_detail_sp_counted_base_ENM_DAY {
+    virtual ~boost_detail_sp_counted_impl_p_EasyGuidePathController_ENM_DAY();
 };
-C_00865AB0::~C_00865AB0() {}
+boost_detail_sp_counted_impl_p_EasyGuidePathController_ENM_DAY::~boost_detail_sp_counted_impl_p_EasyGuidePathController_ENM_DAY() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0092FD00 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggShackle_CStateBurst (vtable 00865C00) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggShackle_CStateBurst (vtable 00865C00) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11505,18 +11505,18 @@ C_00865AB0::~C_00865AB0() {}
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggShackle_CStateBurst : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggShackle_CStateBurst : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggShackle_CStateBurst();
 };
 boost_detail_sp_counted_impl_p_EnmEggShackle_CStateBurst::~boost_detail_sp_counted_impl_p_EnmEggShackle_CStateBurst() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0092FD60 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggShackle_CStateDrop (vtable 00865C20) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggShackle_CStateDrop (vtable 00865C20) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11524,18 +11524,18 @@ boost_detail_sp_counted_impl_p_EnmEggShackle_CStateBurst::~boost_detail_sp_count
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggShackle_CStateDrop : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggShackle_CStateDrop : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggShackle_CStateDrop();
 };
 boost_detail_sp_counted_impl_p_EnmEggShackle_CStateDrop::~boost_detail_sp_counted_impl_p_EnmEggShackle_CStateDrop() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0092FDC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggShackle_CStateShackle (vtable 00865C40) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggShackle_CStateShackle (vtable 00865C40) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11543,18 +11543,18 @@ boost_detail_sp_counted_impl_p_EnmEggShackle_CStateDrop::~boost_detail_sp_counte
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggShackle_CStateShackle : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggShackle_CStateShackle : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggShackle_CStateShackle();
 };
 boost_detail_sp_counted_impl_p_EnmEggShackle_CStateShackle::~boost_detail_sp_counted_impl_p_EnmEggShackle_CStateShackle() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0092FE20 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggShackle_CStateIdle (vtable 00865C60) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggShackle_CStateIdle (vtable 00865C60) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11562,18 +11562,18 @@ boost_detail_sp_counted_impl_p_EnmEggShackle_CStateShackle::~boost_detail_sp_cou
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggShackle_CStateIdle : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggShackle_CStateIdle : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggShackle_CStateIdle();
 };
 boost_detail_sp_counted_impl_p_EnmEggShackle_CStateIdle::~boost_detail_sp_counted_impl_p_EnmEggShackle_CStateIdle() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0092FE80 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggShackle_CStateAppear (vtable 00865C80) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggShackle_CStateAppear (vtable 00865C80) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11581,18 +11581,18 @@ boost_detail_sp_counted_impl_p_EnmEggShackle_CStateIdle::~boost_detail_sp_counte
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggShackle_CStateAppear : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggShackle_CStateAppear : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggShackle_CStateAppear();
 };
 boost_detail_sp_counted_impl_p_EnmEggShackle_CStateAppear::~boost_detail_sp_counted_impl_p_EnmEggShackle_CStateAppear() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0092FEE0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggShackle_CStateStandby (vtable 00865CA0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggShackle_CStateStandby (vtable 00865CA0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11600,18 +11600,18 @@ boost_detail_sp_counted_impl_p_EnmEggShackle_CStateAppear::~boost_detail_sp_coun
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggShackle_CStateStandby : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggShackle_CStateStandby : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggShackle_CStateStandby();
 };
 boost_detail_sp_counted_impl_p_EnmEggShackle_CStateStandby::~boost_detail_sp_counted_impl_p_EnmEggShackle_CStateStandby() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x009363D0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateBlowEnd (vtable 00866030) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateBlowEnd (vtable 00866030) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11619,18 +11619,18 @@ boost_detail_sp_counted_impl_p_EnmEggShackle_CStateStandby::~boost_detail_sp_cou
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateBlowEnd : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateBlowEnd : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateBlowEnd();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateBlowEnd::~boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateBlowEnd() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00936430 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateBlow (vtable 00866050) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateBlow (vtable 00866050) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11638,18 +11638,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateBlowEnd::~boost_detail
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateBlow : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateBlow : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateBlow();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateBlow::~boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateBlow() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00936490 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateRunAway (vtable 00866070) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateRunAway (vtable 00866070) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11657,18 +11657,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateBlow::~boost_detail_sp
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateRunAway : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateRunAway : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateRunAway();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateRunAway::~boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateRunAway() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x009364F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateAttack (vtable 00866090) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateAttack (vtable 00866090) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11676,18 +11676,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateRunAway::~boost_detail
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateAttack : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateAttack : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateAttack();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateAttack::~boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateAttack() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00936550 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateTurn (vtable 008660B0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateTurn (vtable 008660B0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11695,18 +11695,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateAttack::~boost_detail_
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateTurn : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateTurn : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateTurn();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateTurn::~boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateTurn() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x009365B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateAppear (vtable 008660D0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateAppear (vtable 008660D0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11714,18 +11714,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateTurn::~boost_detail_sp
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateAppear : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateAppear : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateAppear();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateAppear::~boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateAppear() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00936610 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateIdle (vtable 008660F0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateIdle (vtable 008660F0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11733,18 +11733,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateAppear::~boost_detail_
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateIdle : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateIdle : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateIdle();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateIdle::~boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateIdle() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00936670 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateStandby (vtable 00866110) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateStandby (vtable 00866110) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11752,18 +11752,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateIdle::~boost_detail_sp
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateStandby : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateStandby : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateStandby();
 };
 boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateStandby::~boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateStandby() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0093B6B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStatePreAttack (vtable 008663E0) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStatePreAttack (vtable 008663E0) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11771,18 +11771,18 @@ boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateStandby::~boost_detail
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStatePreAttack : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStatePreAttack : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStatePreAttack();
 };
 boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStatePreAttack::~boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStatePreAttack() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0093B710 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateAttack (vtable 00866400) deriving from C_008621C0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateAttack (vtable 00866400) deriving from boost_detail_sp_counted_base_ENM_DAY
 // (vtable 008621C0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11790,56 +11790,56 @@ boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStatePreAttack::~boost_detail_sp_c
 #include "common.h"
 #ifndef DEF_C_008621C0
 #define DEF_C_008621C0
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[0x10];
-    virtual ~C_008621C0() {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateAttack : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateAttack : boost_detail_sp_counted_base_ENM_DAY {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateAttack();
 };
 boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateAttack::~boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateAttack() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008D77D0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00866680 (vtable 00866680) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgDamage_ENM_NIGH (vtable 00866680) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00866680Fv
+// SYMBOL: __dt__57boost_detail_sp_counted_impl_p_Message_MsgDamage_ENM_NIGHFv
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct C_00866680 : C_00866530 {
-    virtual ~C_00866680();
+struct boost_detail_sp_counted_impl_p_Message_MsgDamage_ENM_NIGH : boost_detail_sp_counted_base_ENM_NIGH {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgDamage_ENM_NIGH();
 };
-C_00866680::~C_00866680() {}
+boost_detail_sp_counted_impl_p_Message_MsgDamage_ENM_NIGH::~boost_detail_sp_counted_impl_p_Message_MsgDamage_ENM_NIGH() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008D7830 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008666B0 (vtable 008666B0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_ENM_NIGH (vtable 008666B0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008666B0Fv
+// SYMBOL: __dt__64boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_ENM_NIGHFv
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct C_008666B0 : C_00866530 {
-    virtual ~C_008666B0();
+struct boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_ENM_NIGH : boost_detail_sp_counted_base_ENM_NIGH {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_ENM_NIGH();
 };
-C_008666B0::~C_008666B0() {}
+boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_ENM_NIGH::~boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_ENM_NIGH() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008D7890 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgNightMareEliteOrder (vtable 008666E0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgNightMareEliteOrder (vtable 008666E0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11847,56 +11847,56 @@ C_008666B0::~C_008666B0() {}
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_Message_MsgNightMareEliteOrder : C_00866530 {
+struct boost_detail_sp_counted_impl_p_Message_MsgNightMareEliteOrder : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_Message_MsgNightMareEliteOrder();
 };
 boost_detail_sp_counted_impl_p_Message_MsgNightMareEliteOrder::~boost_detail_sp_counted_impl_p_Message_MsgNightMareEliteOrder() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008D78F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00866720 (vtable 00866720) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_ENM_NIGH (vtable 00866720) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00866720Fv
+// SYMBOL: __dt__64boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_ENM_NIGHFv
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct C_00866720 : C_00866530 {
-    virtual ~C_00866720();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_ENM_NIGH : boost_detail_sp_counted_base_ENM_NIGH {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_ENM_NIGH();
 };
-C_00866720::~C_00866720() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_ENM_NIGH::~boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_ENM_NIGH() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008E0320 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00866A60 (vtable 00866A60) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EasyGuidePathController_ENM_NIGH (vtable 00866A60) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00866A60Fv
+// SYMBOL: __dt__63boost_detail_sp_counted_impl_p_EasyGuidePathController_ENM_NIGHFv
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct C_00866A60 : C_00866530 {
-    virtual ~C_00866A60();
+struct boost_detail_sp_counted_impl_p_EasyGuidePathController_ENM_NIGH : boost_detail_sp_counted_base_ENM_NIGH {
+    virtual ~boost_detail_sp_counted_impl_p_EasyGuidePathController_ENM_NIGH();
 };
-C_00866A60::~C_00866A60() {}
+boost_detail_sp_counted_impl_p_EasyGuidePathController_ENM_NIGH::~boost_detail_sp_counted_impl_p_EasyGuidePathController_ENM_NIGH() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008E8B00 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateDeath (vtable 00866E30) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateDeath (vtable 00866E30) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11904,18 +11904,18 @@ C_00866A60::~C_00866A60() {}
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateDeath : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateDeath : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateDeath();
 };
 boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateDeath::~boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateDeath() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008E8B60 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateDamage (vtable 00866E50) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateDamage (vtable 00866E50) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11923,18 +11923,18 @@ boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateDeath::~boost_detail_sp_
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateDamage : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateDamage : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateDamage();
 };
 boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateDamage::~boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateDamage() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008E8BC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateAttack (vtable 00866E70) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateAttack (vtable 00866E70) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11942,18 +11942,18 @@ boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateDamage::~boost_detail_sp
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateAttack : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateAttack : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateAttack();
 };
 boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateAttack::~boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateAttack() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008E8C20 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateChase (vtable 00866E90) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateChase (vtable 00866E90) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11961,18 +11961,18 @@ boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateAttack::~boost_detail_sp
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateChase : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateChase : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateChase();
 };
 boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateChase::~boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateChase() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008E8C80 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateWalk (vtable 00866EB0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateWalk (vtable 00866EB0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11980,18 +11980,18 @@ boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateChase::~boost_detail_sp_
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateWalk : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateWalk : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateWalk();
 };
 boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateWalk::~boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateWalk() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008E8CE0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateFindMoveJump (vtable 00866ED0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateFindMoveJump (vtable 00866ED0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -11999,18 +11999,18 @@ boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateWalk::~boost_detail_sp_c
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateFindMoveJump : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateFindMoveJump : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateFindMoveJump();
 };
 boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateFindMoveJump::~boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateFindMoveJump() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008E8D40 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateFindMoveLinear (vtable 00866EF0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateFindMoveLinear (vtable 00866EF0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12018,18 +12018,18 @@ boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateFindMoveJump::~boost_det
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateFindMoveLinear : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateFindMoveLinear : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateFindMoveLinear();
 };
 boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateFindMoveLinear::~boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateFindMoveLinear() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008E8DA0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateReturn (vtable 00866F10) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateReturn (vtable 00866F10) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12037,18 +12037,18 @@ boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateFindMoveLinear::~boost_d
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateReturn : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateReturn : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateReturn();
 };
 boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateReturn::~boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateReturn() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008E8E00 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateIdle (vtable 00866F30) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateIdle (vtable 00866F30) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12056,18 +12056,18 @@ boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateReturn::~boost_detail_sp
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateIdle : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateIdle : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateIdle();
 };
 boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateIdle::~boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateIdle() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008E8E60 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateSpawn (vtable 00866F50) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateSpawn (vtable 00866F50) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12075,18 +12075,18 @@ boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateIdle::~boost_detail_sp_c
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateSpawn : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateSpawn : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateSpawn();
 };
 boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateSpawn::~boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateSpawn() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008E8EC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateSleep (vtable 00866F70) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateSleep (vtable 00866F70) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12094,18 +12094,18 @@ boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateSpawn::~boost_detail_sp_
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateSleep : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateSleep : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateSleep();
 };
 boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateSleep::~boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateSleep() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008F4B10 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmKillerBee_CStateEvilDie (vtable 00867430) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmKillerBee_CStateEvilDie (vtable 00867430) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12113,18 +12113,18 @@ boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateSleep::~boost_detail_sp_
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmKillerBee_CStateEvilDie : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmKillerBee_CStateEvilDie : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmKillerBee_CStateEvilDie();
 };
 boost_detail_sp_counted_impl_p_EnmKillerBee_CStateEvilDie::~boost_detail_sp_counted_impl_p_EnmKillerBee_CStateEvilDie() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008F4B70 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmKillerBee_CStateDeath (vtable 00867450) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmKillerBee_CStateDeath (vtable 00867450) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12132,18 +12132,18 @@ boost_detail_sp_counted_impl_p_EnmKillerBee_CStateEvilDie::~boost_detail_sp_coun
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmKillerBee_CStateDeath : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmKillerBee_CStateDeath : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmKillerBee_CStateDeath();
 };
 boost_detail_sp_counted_impl_p_EnmKillerBee_CStateDeath::~boost_detail_sp_counted_impl_p_EnmKillerBee_CStateDeath() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008F4BD0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmKillerBee_CStateAvoid (vtable 00867470) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmKillerBee_CStateAvoid (vtable 00867470) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12151,18 +12151,18 @@ boost_detail_sp_counted_impl_p_EnmKillerBee_CStateDeath::~boost_detail_sp_counte
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmKillerBee_CStateAvoid : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmKillerBee_CStateAvoid : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmKillerBee_CStateAvoid();
 };
 boost_detail_sp_counted_impl_p_EnmKillerBee_CStateAvoid::~boost_detail_sp_counted_impl_p_EnmKillerBee_CStateAvoid() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008F4C30 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmKillerBee_CStatePiyori (vtable 00867490) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmKillerBee_CStatePiyori (vtable 00867490) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12170,18 +12170,18 @@ boost_detail_sp_counted_impl_p_EnmKillerBee_CStateAvoid::~boost_detail_sp_counte
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmKillerBee_CStatePiyori : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmKillerBee_CStatePiyori : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmKillerBee_CStatePiyori();
 };
 boost_detail_sp_counted_impl_p_EnmKillerBee_CStatePiyori::~boost_detail_sp_counted_impl_p_EnmKillerBee_CStatePiyori() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008F4C90 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmKillerBee_CStateDamage (vtable 008674B0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmKillerBee_CStateDamage (vtable 008674B0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12189,18 +12189,18 @@ boost_detail_sp_counted_impl_p_EnmKillerBee_CStatePiyori::~boost_detail_sp_count
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmKillerBee_CStateDamage : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmKillerBee_CStateDamage : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmKillerBee_CStateDamage();
 };
 boost_detail_sp_counted_impl_p_EnmKillerBee_CStateDamage::~boost_detail_sp_counted_impl_p_EnmKillerBee_CStateDamage() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008F4CF0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmKillerBee_CStateAttack (vtable 008674D0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmKillerBee_CStateAttack (vtable 008674D0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12208,18 +12208,18 @@ boost_detail_sp_counted_impl_p_EnmKillerBee_CStateDamage::~boost_detail_sp_count
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmKillerBee_CStateAttack : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmKillerBee_CStateAttack : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmKillerBee_CStateAttack();
 };
 boost_detail_sp_counted_impl_p_EnmKillerBee_CStateAttack::~boost_detail_sp_counted_impl_p_EnmKillerBee_CStateAttack() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008F4D50 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmKillerBee_CStateChase (vtable 008674F0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmKillerBee_CStateChase (vtable 008674F0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12227,18 +12227,18 @@ boost_detail_sp_counted_impl_p_EnmKillerBee_CStateAttack::~boost_detail_sp_count
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmKillerBee_CStateChase : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmKillerBee_CStateChase : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmKillerBee_CStateChase();
 };
 boost_detail_sp_counted_impl_p_EnmKillerBee_CStateChase::~boost_detail_sp_counted_impl_p_EnmKillerBee_CStateChase() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008F4DB0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmKillerBee_CStateIdle (vtable 00867510) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmKillerBee_CStateIdle (vtable 00867510) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12246,18 +12246,18 @@ boost_detail_sp_counted_impl_p_EnmKillerBee_CStateChase::~boost_detail_sp_counte
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmKillerBee_CStateIdle : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmKillerBee_CStateIdle : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmKillerBee_CStateIdle();
 };
 boost_detail_sp_counted_impl_p_EnmKillerBee_CStateIdle::~boost_detail_sp_counted_impl_p_EnmKillerBee_CStateIdle() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008F4E10 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmKillerBee_CStateSpawn (vtable 00867530) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmKillerBee_CStateSpawn (vtable 00867530) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12265,18 +12265,18 @@ boost_detail_sp_counted_impl_p_EnmKillerBee_CStateIdle::~boost_detail_sp_counted
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmKillerBee_CStateSpawn : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmKillerBee_CStateSpawn : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmKillerBee_CStateSpawn();
 };
 boost_detail_sp_counted_impl_p_EnmKillerBee_CStateSpawn::~boost_detail_sp_counted_impl_p_EnmKillerBee_CStateSpawn() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008F4E70 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmKillerBee_CStateSleep (vtable 00867550) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmKillerBee_CStateSleep (vtable 00867550) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12284,18 +12284,18 @@ boost_detail_sp_counted_impl_p_EnmKillerBee_CStateSpawn::~boost_detail_sp_counte
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmKillerBee_CStateSleep : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmKillerBee_CStateSleep : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmKillerBee_CStateSleep();
 };
 boost_detail_sp_counted_impl_p_EnmKillerBee_CStateSleep::~boost_detail_sp_counted_impl_p_EnmKillerBee_CStateSleep() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008F4ED0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmKillerBee_CStateFindMoveJump (vtable 00867570) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmKillerBee_CStateFindMoveJump (vtable 00867570) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12303,18 +12303,18 @@ boost_detail_sp_counted_impl_p_EnmKillerBee_CStateSleep::~boost_detail_sp_counte
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmKillerBee_CStateFindMoveJump : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmKillerBee_CStateFindMoveJump : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmKillerBee_CStateFindMoveJump();
 };
 boost_detail_sp_counted_impl_p_EnmKillerBee_CStateFindMoveJump::~boost_detail_sp_counted_impl_p_EnmKillerBee_CStateFindMoveJump() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008F4F30 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmKillerBee_CStateFindMoveLinear (vtable 00867590) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmKillerBee_CStateFindMoveLinear (vtable 00867590) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12322,18 +12322,18 @@ boost_detail_sp_counted_impl_p_EnmKillerBee_CStateFindMoveJump::~boost_detail_sp
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmKillerBee_CStateFindMoveLinear : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmKillerBee_CStateFindMoveLinear : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmKillerBee_CStateFindMoveLinear();
 };
 boost_detail_sp_counted_impl_p_EnmKillerBee_CStateFindMoveLinear::~boost_detail_sp_counted_impl_p_EnmKillerBee_CStateFindMoveLinear() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008FED40 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateDeath (vtable 00867980) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateDeath (vtable 00867980) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12341,18 +12341,18 @@ boost_detail_sp_counted_impl_p_EnmKillerBee_CStateFindMoveLinear::~boost_detail_
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateDeath : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateDeath : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateDeath();
 };
 boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateDeath::~boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateDeath() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008FEDA0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateDamage (vtable 008679A0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateDamage (vtable 008679A0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12360,18 +12360,18 @@ boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateDeath::~boost_detail_sp_cou
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateDamage : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateDamage : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateDamage();
 };
 boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateDamage::~boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateDamage() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008FEE00 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateAttack (vtable 008679C0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateAttack (vtable 008679C0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12379,18 +12379,18 @@ boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateDamage::~boost_detail_sp_co
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateAttack : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateAttack : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateAttack();
 };
 boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateAttack::~boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateAttack() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008FEE60 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateChase (vtable 008679E0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateChase (vtable 008679E0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12398,18 +12398,18 @@ boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateAttack::~boost_detail_sp_co
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateChase : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateChase : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateChase();
 };
 boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateChase::~boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateChase() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008FEEC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateWalk (vtable 00867A00) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateWalk (vtable 00867A00) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12417,18 +12417,18 @@ boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateChase::~boost_detail_sp_cou
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateWalk : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateWalk : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateWalk();
 };
 boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateWalk::~boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateWalk() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008FEF20 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateFindMoveJump (vtable 00867A20) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateFindMoveJump (vtable 00867A20) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12436,18 +12436,18 @@ boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateWalk::~boost_detail_sp_coun
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateFindMoveJump : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateFindMoveJump : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateFindMoveJump();
 };
 boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateFindMoveJump::~boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateFindMoveJump() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008FEF80 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateFindMoveLinear (vtable 00867A40) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateFindMoveLinear (vtable 00867A40) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12455,18 +12455,18 @@ boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateFindMoveJump::~boost_detail
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateFindMoveLinear : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateFindMoveLinear : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateFindMoveLinear();
 };
 boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateFindMoveLinear::~boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateFindMoveLinear() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008FEFE0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateReturn (vtable 00867A60) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateReturn (vtable 00867A60) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12474,18 +12474,18 @@ boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateFindMoveLinear::~boost_deta
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateReturn : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateReturn : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateReturn();
 };
 boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateReturn::~boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateReturn() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008FF040 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateIdle (vtable 00867A80) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateIdle (vtable 00867A80) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12493,18 +12493,18 @@ boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateReturn::~boost_detail_sp_co
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateIdle : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateIdle : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateIdle();
 };
 boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateIdle::~boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateIdle() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008FF0A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateSpawn (vtable 00867AA0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateSpawn (vtable 00867AA0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12512,18 +12512,18 @@ boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateIdle::~boost_detail_sp_coun
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateSpawn : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateSpawn : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateSpawn();
 };
 boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateSpawn::~boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateSpawn() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008FF100 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateSleep (vtable 00867AC0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateSleep (vtable 00867AC0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12531,18 +12531,18 @@ boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateSpawn::~boost_detail_sp_cou
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateSleep : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateSleep : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateSleep();
 };
 boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateSleep::~boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateSleep() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00907030 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateDeath (vtable 00867F20) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateDeath (vtable 00867F20) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12550,18 +12550,18 @@ boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateSleep::~boost_detail_sp_cou
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateDeath : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateDeath : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateDeath();
 };
 boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateDeath::~boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateDeath() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00907090 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateDamage (vtable 00867F40) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateDamage (vtable 00867F40) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12569,18 +12569,18 @@ boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateDeath::~boost_detail_sp_
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateDamage : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateDamage : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateDamage();
 };
 boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateDamage::~boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateDamage() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009070F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateWalk (vtable 00867F60) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateWalk (vtable 00867F60) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12588,18 +12588,18 @@ boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateDamage::~boost_detail_sp
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateWalk : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateWalk : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateWalk();
 };
 boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateWalk::~boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateWalk() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00907150 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateFindMoveJump (vtable 00867F80) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateFindMoveJump (vtable 00867F80) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12607,18 +12607,18 @@ boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateWalk::~boost_detail_sp_c
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateFindMoveJump : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateFindMoveJump : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateFindMoveJump();
 };
 boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateFindMoveJump::~boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateFindMoveJump() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009071B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateFindMoveLinear (vtable 00867FA0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateFindMoveLinear (vtable 00867FA0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12626,18 +12626,18 @@ boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateFindMoveJump::~boost_det
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateFindMoveLinear : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateFindMoveLinear : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateFindMoveLinear();
 };
 boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateFindMoveLinear::~boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateFindMoveLinear() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00907210 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateReturn (vtable 00867FC0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateReturn (vtable 00867FC0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12645,18 +12645,18 @@ boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateFindMoveLinear::~boost_d
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateReturn : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateReturn : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateReturn();
 };
 boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateReturn::~boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateReturn() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00907270 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateIdle (vtable 00867FE0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateIdle (vtable 00867FE0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12664,18 +12664,18 @@ boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateReturn::~boost_detail_sp
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateIdle : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateIdle : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateIdle();
 };
 boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateIdle::~boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateIdle() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009072D0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateSpawn (vtable 00868000) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateSpawn (vtable 00868000) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12683,18 +12683,18 @@ boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateIdle::~boost_detail_sp_c
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateSpawn : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateSpawn : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateSpawn();
 };
 boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateSpawn::~boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateSpawn() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00907330 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateSleep (vtable 00868020) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateSleep (vtable 00868020) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12702,18 +12702,18 @@ boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateSpawn::~boost_detail_sp_
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateSleep : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateSleep : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateSleep();
 };
 boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateSleep::~boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateSleep() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0090C460 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmBigMother_CStateEvilDie (vtable 00868160) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmBigMother_CStateEvilDie (vtable 00868160) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12721,18 +12721,18 @@ boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateSleep::~boost_detail_sp_
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmBigMother_CStateEvilDie : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmBigMother_CStateEvilDie : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmBigMother_CStateEvilDie();
 };
 boost_detail_sp_counted_impl_p_EnmBigMother_CStateEvilDie::~boost_detail_sp_counted_impl_p_EnmBigMother_CStateEvilDie() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0090C4C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmBigMother_CStateChase (vtable 00868180) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmBigMother_CStateChase (vtable 00868180) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12740,18 +12740,18 @@ boost_detail_sp_counted_impl_p_EnmBigMother_CStateEvilDie::~boost_detail_sp_coun
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmBigMother_CStateChase : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmBigMother_CStateChase : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmBigMother_CStateChase();
 };
 boost_detail_sp_counted_impl_p_EnmBigMother_CStateChase::~boost_detail_sp_counted_impl_p_EnmBigMother_CStateChase() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0090C520 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmBigMother_CStateWalk (vtable 008681A0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmBigMother_CStateWalk (vtable 008681A0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12759,18 +12759,18 @@ boost_detail_sp_counted_impl_p_EnmBigMother_CStateChase::~boost_detail_sp_counte
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmBigMother_CStateWalk : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmBigMother_CStateWalk : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmBigMother_CStateWalk();
 };
 boost_detail_sp_counted_impl_p_EnmBigMother_CStateWalk::~boost_detail_sp_counted_impl_p_EnmBigMother_CStateWalk() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0090C580 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmBigMother_CStateDeath (vtable 008681C0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmBigMother_CStateDeath (vtable 008681C0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12778,18 +12778,18 @@ boost_detail_sp_counted_impl_p_EnmBigMother_CStateWalk::~boost_detail_sp_counted
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmBigMother_CStateDeath : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmBigMother_CStateDeath : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmBigMother_CStateDeath();
 };
 boost_detail_sp_counted_impl_p_EnmBigMother_CStateDeath::~boost_detail_sp_counted_impl_p_EnmBigMother_CStateDeath() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0090C5E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmBigMother_CStateDamage (vtable 008681E0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmBigMother_CStateDamage (vtable 008681E0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12797,18 +12797,18 @@ boost_detail_sp_counted_impl_p_EnmBigMother_CStateDeath::~boost_detail_sp_counte
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmBigMother_CStateDamage : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmBigMother_CStateDamage : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmBigMother_CStateDamage();
 };
 boost_detail_sp_counted_impl_p_EnmBigMother_CStateDamage::~boost_detail_sp_counted_impl_p_EnmBigMother_CStateDamage() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0090C640 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmBigMother_CStateAttack (vtable 00868200) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmBigMother_CStateAttack (vtable 00868200) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12816,18 +12816,18 @@ boost_detail_sp_counted_impl_p_EnmBigMother_CStateDamage::~boost_detail_sp_count
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmBigMother_CStateAttack : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmBigMother_CStateAttack : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmBigMother_CStateAttack();
 };
 boost_detail_sp_counted_impl_p_EnmBigMother_CStateAttack::~boost_detail_sp_counted_impl_p_EnmBigMother_CStateAttack() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0090C6A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmBigMother_CStateDelivery (vtable 00868220) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmBigMother_CStateDelivery (vtable 00868220) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12835,18 +12835,18 @@ boost_detail_sp_counted_impl_p_EnmBigMother_CStateAttack::~boost_detail_sp_count
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmBigMother_CStateDelivery : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmBigMother_CStateDelivery : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmBigMother_CStateDelivery();
 };
 boost_detail_sp_counted_impl_p_EnmBigMother_CStateDelivery::~boost_detail_sp_counted_impl_p_EnmBigMother_CStateDelivery() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0090C700 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmBigMother_CStateIdle (vtable 00868240) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmBigMother_CStateIdle (vtable 00868240) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12854,18 +12854,18 @@ boost_detail_sp_counted_impl_p_EnmBigMother_CStateDelivery::~boost_detail_sp_cou
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmBigMother_CStateIdle : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmBigMother_CStateIdle : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmBigMother_CStateIdle();
 };
 boost_detail_sp_counted_impl_p_EnmBigMother_CStateIdle::~boost_detail_sp_counted_impl_p_EnmBigMother_CStateIdle() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0090C760 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmBigMother_CStateSpawn (vtable 00868260) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmBigMother_CStateSpawn (vtable 00868260) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12873,18 +12873,18 @@ boost_detail_sp_counted_impl_p_EnmBigMother_CStateIdle::~boost_detail_sp_counted
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmBigMother_CStateSpawn : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmBigMother_CStateSpawn : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmBigMother_CStateSpawn();
 };
 boost_detail_sp_counted_impl_p_EnmBigMother_CStateSpawn::~boost_detail_sp_counted_impl_p_EnmBigMother_CStateSpawn() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0090C7C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmBigMother_CStateSleep (vtable 00868280) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmBigMother_CStateSleep (vtable 00868280) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12892,37 +12892,37 @@ boost_detail_sp_counted_impl_p_EnmBigMother_CStateSpawn::~boost_detail_sp_counte
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmBigMother_CStateSleep : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmBigMother_CStateSleep : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmBigMother_CStateSleep();
 };
 boost_detail_sp_counted_impl_p_EnmBigMother_CStateSleep::~boost_detail_sp_counted_impl_p_EnmBigMother_CStateSleep() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0090C820 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008682D0 (vtable 008682D0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgShakeCamera_ENM_NIGH (vtable 008682D0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008682D0Fv
+// SYMBOL: __dt__62boost_detail_sp_counted_impl_p_Message_MsgShakeCamera_ENM_NIGHFv
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct C_008682D0 : C_00866530 {
-    virtual ~C_008682D0();
+struct boost_detail_sp_counted_impl_p_Message_MsgShakeCamera_ENM_NIGH : boost_detail_sp_counted_base_ENM_NIGH {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgShakeCamera_ENM_NIGH();
 };
-C_008682D0::~C_008682D0() {}
+boost_detail_sp_counted_impl_p_Message_MsgShakeCamera_ENM_NIGH::~boost_detail_sp_counted_impl_p_Message_MsgShakeCamera_ENM_NIGH() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00916EA0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmTitan_CStateEvilDie (vtable 00868630) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmTitan_CStateEvilDie (vtable 00868630) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12930,18 +12930,18 @@ C_008682D0::~C_008682D0() {}
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmTitan_CStateEvilDie : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmTitan_CStateEvilDie : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmTitan_CStateEvilDie();
 };
 boost_detail_sp_counted_impl_p_EnmTitan_CStateEvilDie::~boost_detail_sp_counted_impl_p_EnmTitan_CStateEvilDie() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00916F00 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmTitan_CStateRotation (vtable 00868650) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmTitan_CStateRotation (vtable 00868650) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12949,18 +12949,18 @@ boost_detail_sp_counted_impl_p_EnmTitan_CStateEvilDie::~boost_detail_sp_counted_
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmTitan_CStateRotation : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmTitan_CStateRotation : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmTitan_CStateRotation();
 };
 boost_detail_sp_counted_impl_p_EnmTitan_CStateRotation::~boost_detail_sp_counted_impl_p_EnmTitan_CStateRotation() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00916F60 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmTitan_CStateWalk (vtable 00868670) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmTitan_CStateWalk (vtable 00868670) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12968,18 +12968,18 @@ boost_detail_sp_counted_impl_p_EnmTitan_CStateRotation::~boost_detail_sp_counted
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmTitan_CStateWalk : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmTitan_CStateWalk : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmTitan_CStateWalk();
 };
 boost_detail_sp_counted_impl_p_EnmTitan_CStateWalk::~boost_detail_sp_counted_impl_p_EnmTitan_CStateWalk() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00916FC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmTitan_CStateDeath (vtable 00868690) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmTitan_CStateDeath (vtable 00868690) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -12987,18 +12987,18 @@ boost_detail_sp_counted_impl_p_EnmTitan_CStateWalk::~boost_detail_sp_counted_imp
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmTitan_CStateDeath : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmTitan_CStateDeath : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmTitan_CStateDeath();
 };
 boost_detail_sp_counted_impl_p_EnmTitan_CStateDeath::~boost_detail_sp_counted_impl_p_EnmTitan_CStateDeath() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00917020 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmTitan_CStateDamage (vtable 008686B0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmTitan_CStateDamage (vtable 008686B0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13006,18 +13006,18 @@ boost_detail_sp_counted_impl_p_EnmTitan_CStateDeath::~boost_detail_sp_counted_im
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmTitan_CStateDamage : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmTitan_CStateDamage : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmTitan_CStateDamage();
 };
 boost_detail_sp_counted_impl_p_EnmTitan_CStateDamage::~boost_detail_sp_counted_impl_p_EnmTitan_CStateDamage() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00917080 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmTitan_CStateAttackRef (vtable 008686D0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmTitan_CStateAttackRef (vtable 008686D0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13025,18 +13025,18 @@ boost_detail_sp_counted_impl_p_EnmTitan_CStateDamage::~boost_detail_sp_counted_i
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmTitan_CStateAttackRef : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmTitan_CStateAttackRef : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmTitan_CStateAttackRef();
 };
 boost_detail_sp_counted_impl_p_EnmTitan_CStateAttackRef::~boost_detail_sp_counted_impl_p_EnmTitan_CStateAttackRef() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009170E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmTitan_CStateAttack (vtable 008686F0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmTitan_CStateAttack (vtable 008686F0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13044,18 +13044,18 @@ boost_detail_sp_counted_impl_p_EnmTitan_CStateAttackRef::~boost_detail_sp_counte
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmTitan_CStateAttack : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmTitan_CStateAttack : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmTitan_CStateAttack();
 };
 boost_detail_sp_counted_impl_p_EnmTitan_CStateAttack::~boost_detail_sp_counted_impl_p_EnmTitan_CStateAttack() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00917140 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmTitan_CStateChase (vtable 00868710) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmTitan_CStateChase (vtable 00868710) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13063,18 +13063,18 @@ boost_detail_sp_counted_impl_p_EnmTitan_CStateAttack::~boost_detail_sp_counted_i
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmTitan_CStateChase : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmTitan_CStateChase : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmTitan_CStateChase();
 };
 boost_detail_sp_counted_impl_p_EnmTitan_CStateChase::~boost_detail_sp_counted_impl_p_EnmTitan_CStateChase() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009171A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmTitan_CStateIdle (vtable 00868730) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmTitan_CStateIdle (vtable 00868730) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13082,18 +13082,18 @@ boost_detail_sp_counted_impl_p_EnmTitan_CStateChase::~boost_detail_sp_counted_im
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmTitan_CStateIdle : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmTitan_CStateIdle : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmTitan_CStateIdle();
 };
 boost_detail_sp_counted_impl_p_EnmTitan_CStateIdle::~boost_detail_sp_counted_impl_p_EnmTitan_CStateIdle() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00917200 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmTitan_CStateSpawn (vtable 00868750) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmTitan_CStateSpawn (vtable 00868750) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13101,18 +13101,18 @@ boost_detail_sp_counted_impl_p_EnmTitan_CStateIdle::~boost_detail_sp_counted_imp
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmTitan_CStateSpawn : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmTitan_CStateSpawn : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmTitan_CStateSpawn();
 };
 boost_detail_sp_counted_impl_p_EnmTitan_CStateSpawn::~boost_detail_sp_counted_impl_p_EnmTitan_CStateSpawn() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00917260 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmTitan_CStateSleep (vtable 00868770) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmTitan_CStateSleep (vtable 00868770) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13120,18 +13120,18 @@ boost_detail_sp_counted_impl_p_EnmTitan_CStateSpawn::~boost_detail_sp_counted_im
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmTitan_CStateSleep : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmTitan_CStateSleep : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmTitan_CStateSleep();
 };
 boost_detail_sp_counted_impl_p_EnmTitan_CStateSleep::~boost_detail_sp_counted_impl_p_EnmTitan_CStateSleep() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0091FEB0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmCureMaster_CStateEvilDie (vtable 00868B70) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmCureMaster_CStateEvilDie (vtable 00868B70) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13139,18 +13139,18 @@ boost_detail_sp_counted_impl_p_EnmTitan_CStateSleep::~boost_detail_sp_counted_im
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStateEvilDie : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStateEvilDie : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmCureMaster_CStateEvilDie();
 };
 boost_detail_sp_counted_impl_p_EnmCureMaster_CStateEvilDie::~boost_detail_sp_counted_impl_p_EnmCureMaster_CStateEvilDie() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0091FF10 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmCureMaster_CStateAvoid (vtable 00868B90) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmCureMaster_CStateAvoid (vtable 00868B90) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13158,18 +13158,18 @@ boost_detail_sp_counted_impl_p_EnmCureMaster_CStateEvilDie::~boost_detail_sp_cou
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStateAvoid : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStateAvoid : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmCureMaster_CStateAvoid();
 };
 boost_detail_sp_counted_impl_p_EnmCureMaster_CStateAvoid::~boost_detail_sp_counted_impl_p_EnmCureMaster_CStateAvoid() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0091FF70 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmCureMaster_CStateReleased (vtable 00868BB0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmCureMaster_CStateReleased (vtable 00868BB0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13177,18 +13177,18 @@ boost_detail_sp_counted_impl_p_EnmCureMaster_CStateAvoid::~boost_detail_sp_count
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStateReleased : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStateReleased : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmCureMaster_CStateReleased();
 };
 boost_detail_sp_counted_impl_p_EnmCureMaster_CStateReleased::~boost_detail_sp_counted_impl_p_EnmCureMaster_CStateReleased() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0091FFD0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmCureMaster_CStateCatched (vtable 00868BD0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmCureMaster_CStateCatched (vtable 00868BD0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13196,18 +13196,18 @@ boost_detail_sp_counted_impl_p_EnmCureMaster_CStateReleased::~boost_detail_sp_co
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStateCatched : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStateCatched : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmCureMaster_CStateCatched();
 };
 boost_detail_sp_counted_impl_p_EnmCureMaster_CStateCatched::~boost_detail_sp_counted_impl_p_EnmCureMaster_CStateCatched() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00920030 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmCureMaster_CStateDeath (vtable 00868BF0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmCureMaster_CStateDeath (vtable 00868BF0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13215,18 +13215,18 @@ boost_detail_sp_counted_impl_p_EnmCureMaster_CStateCatched::~boost_detail_sp_cou
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStateDeath : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStateDeath : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmCureMaster_CStateDeath();
 };
 boost_detail_sp_counted_impl_p_EnmCureMaster_CStateDeath::~boost_detail_sp_counted_impl_p_EnmCureMaster_CStateDeath() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00920090 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmCureMaster_CStatePiyori (vtable 00868C10) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmCureMaster_CStatePiyori (vtable 00868C10) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13234,18 +13234,18 @@ boost_detail_sp_counted_impl_p_EnmCureMaster_CStateDeath::~boost_detail_sp_count
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStatePiyori : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStatePiyori : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmCureMaster_CStatePiyori();
 };
 boost_detail_sp_counted_impl_p_EnmCureMaster_CStatePiyori::~boost_detail_sp_counted_impl_p_EnmCureMaster_CStatePiyori() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009200F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmCureMaster_CStateDamage (vtable 00868C30) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmCureMaster_CStateDamage (vtable 00868C30) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13253,18 +13253,18 @@ boost_detail_sp_counted_impl_p_EnmCureMaster_CStatePiyori::~boost_detail_sp_coun
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStateDamage : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStateDamage : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmCureMaster_CStateDamage();
 };
 boost_detail_sp_counted_impl_p_EnmCureMaster_CStateDamage::~boost_detail_sp_counted_impl_p_EnmCureMaster_CStateDamage() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00920150 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmCureMaster_CStateAttack (vtable 00868C50) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmCureMaster_CStateAttack (vtable 00868C50) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13272,18 +13272,18 @@ boost_detail_sp_counted_impl_p_EnmCureMaster_CStateDamage::~boost_detail_sp_coun
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStateAttack : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStateAttack : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmCureMaster_CStateAttack();
 };
 boost_detail_sp_counted_impl_p_EnmCureMaster_CStateAttack::~boost_detail_sp_counted_impl_p_EnmCureMaster_CStateAttack() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009201B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmCureMaster_CStateKamae (vtable 00868C70) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmCureMaster_CStateKamae (vtable 00868C70) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13291,18 +13291,18 @@ boost_detail_sp_counted_impl_p_EnmCureMaster_CStateAttack::~boost_detail_sp_coun
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStateKamae : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStateKamae : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmCureMaster_CStateKamae();
 };
 boost_detail_sp_counted_impl_p_EnmCureMaster_CStateKamae::~boost_detail_sp_counted_impl_p_EnmCureMaster_CStateKamae() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00920210 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmCureMaster_CStateChase (vtable 00868C90) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmCureMaster_CStateChase (vtable 00868C90) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13310,18 +13310,18 @@ boost_detail_sp_counted_impl_p_EnmCureMaster_CStateKamae::~boost_detail_sp_count
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStateChase : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStateChase : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmCureMaster_CStateChase();
 };
 boost_detail_sp_counted_impl_p_EnmCureMaster_CStateChase::~boost_detail_sp_counted_impl_p_EnmCureMaster_CStateChase() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00920270 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmCureMaster_CStateIdle (vtable 00868CB0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmCureMaster_CStateIdle (vtable 00868CB0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13329,18 +13329,18 @@ boost_detail_sp_counted_impl_p_EnmCureMaster_CStateChase::~boost_detail_sp_count
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStateIdle : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStateIdle : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmCureMaster_CStateIdle();
 };
 boost_detail_sp_counted_impl_p_EnmCureMaster_CStateIdle::~boost_detail_sp_counted_impl_p_EnmCureMaster_CStateIdle() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009202D0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmCureMaster_CStateFindMoveLinear (vtable 00868CD0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmCureMaster_CStateFindMoveLinear (vtable 00868CD0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13348,18 +13348,18 @@ boost_detail_sp_counted_impl_p_EnmCureMaster_CStateIdle::~boost_detail_sp_counte
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStateFindMoveLinear : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStateFindMoveLinear : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmCureMaster_CStateFindMoveLinear();
 };
 boost_detail_sp_counted_impl_p_EnmCureMaster_CStateFindMoveLinear::~boost_detail_sp_counted_impl_p_EnmCureMaster_CStateFindMoveLinear() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00920330 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmCureMaster_CStateSpawn (vtable 00868CF0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmCureMaster_CStateSpawn (vtable 00868CF0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13367,18 +13367,18 @@ boost_detail_sp_counted_impl_p_EnmCureMaster_CStateFindMoveLinear::~boost_detail
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStateSpawn : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStateSpawn : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmCureMaster_CStateSpawn();
 };
 boost_detail_sp_counted_impl_p_EnmCureMaster_CStateSpawn::~boost_detail_sp_counted_impl_p_EnmCureMaster_CStateSpawn() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00920390 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmCureMaster_CStateSleep (vtable 00868D10) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmCureMaster_CStateSleep (vtable 00868D10) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13386,18 +13386,18 @@ boost_detail_sp_counted_impl_p_EnmCureMaster_CStateSpawn::~boost_detail_sp_count
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStateSleep : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStateSleep : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmCureMaster_CStateSleep();
 };
 boost_detail_sp_counted_impl_p_EnmCureMaster_CStateSleep::~boost_detail_sp_counted_impl_p_EnmCureMaster_CStateSleep() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009280E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateEvilDie (vtable 00868F80) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateEvilDie (vtable 00868F80) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13405,18 +13405,18 @@ boost_detail_sp_counted_impl_p_EnmCureMaster_CStateSleep::~boost_detail_sp_count
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateEvilDie : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateEvilDie : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateEvilDie();
 };
 boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateEvilDie::~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateEvilDie() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00928140 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateSummon (vtable 00868FA0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateSummon (vtable 00868FA0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13424,18 +13424,18 @@ boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateEvilDie::~boost_detail_sp_c
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateSummon : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateSummon : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateSummon();
 };
 boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateSummon::~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateSummon() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009281A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateAvoid (vtable 00868FC0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateAvoid (vtable 00868FC0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13443,18 +13443,18 @@ boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateSummon::~boost_detail_sp_co
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateAvoid : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateAvoid : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateAvoid();
 };
 boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateAvoid::~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateAvoid() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00928200 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateReleased (vtable 00868FE0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateReleased (vtable 00868FE0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13462,18 +13462,18 @@ boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateAvoid::~boost_detail_sp_cou
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateReleased : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateReleased : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateReleased();
 };
 boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateReleased::~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateReleased() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00928260 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateCatched (vtable 00869000) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateCatched (vtable 00869000) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13481,18 +13481,18 @@ boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateReleased::~boost_detail_sp_
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateCatched : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateCatched : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateCatched();
 };
 boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateCatched::~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateCatched() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009282C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateDeath (vtable 00869020) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateDeath (vtable 00869020) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13500,18 +13500,18 @@ boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateCatched::~boost_detail_sp_c
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateDeath : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateDeath : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateDeath();
 };
 boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateDeath::~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateDeath() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00928320 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStatePiyori (vtable 00869040) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStatePiyori (vtable 00869040) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13519,18 +13519,18 @@ boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateDeath::~boost_detail_sp_cou
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStatePiyori : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStatePiyori : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStatePiyori();
 };
 boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStatePiyori::~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStatePiyori() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00928380 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateDamage (vtable 00869060) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateDamage (vtable 00869060) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13538,18 +13538,18 @@ boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStatePiyori::~boost_detail_sp_co
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateDamage : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateDamage : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateDamage();
 };
 boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateDamage::~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateDamage() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009283E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateKamae (vtable 00869080) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateKamae (vtable 00869080) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13557,18 +13557,18 @@ boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateDamage::~boost_detail_sp_co
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateKamae : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateKamae : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateKamae();
 };
 boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateKamae::~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateKamae() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00928440 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateChase (vtable 008690A0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateChase (vtable 008690A0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13576,18 +13576,18 @@ boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateKamae::~boost_detail_sp_cou
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateChase : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateChase : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateChase();
 };
 boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateChase::~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateChase() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009284A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateIdle (vtable 008690C0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateIdle (vtable 008690C0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13595,18 +13595,18 @@ boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateChase::~boost_detail_sp_cou
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateIdle : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateIdle : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateIdle();
 };
 boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateIdle::~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateIdle() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00928500 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateFindMoveLinear (vtable 008690E0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateFindMoveLinear (vtable 008690E0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13614,18 +13614,18 @@ boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateIdle::~boost_detail_sp_coun
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateFindMoveLinear : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateFindMoveLinear : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateFindMoveLinear();
 };
 boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateFindMoveLinear::~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateFindMoveLinear() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00928560 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateSpawn (vtable 00869100) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateSpawn (vtable 00869100) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13633,18 +13633,18 @@ boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateFindMoveLinear::~boost_deta
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateSpawn : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateSpawn : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateSpawn();
 };
 boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateSpawn::~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateSpawn() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009285C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateSleep (vtable 00869120) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateSleep (vtable 00869120) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13652,18 +13652,18 @@ boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateSpawn::~boost_detail_sp_cou
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateSleep : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateSleep : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateSleep();
 };
 boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateSleep::~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateSleep() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0092EAB0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmFireMaster_CStateEvilDie (vtable 00869310) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmFireMaster_CStateEvilDie (vtable 00869310) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13671,18 +13671,18 @@ boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateSleep::~boost_detail_sp_cou
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateEvilDie : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateEvilDie : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateEvilDie();
 };
 boost_detail_sp_counted_impl_p_EnmFireMaster_CStateEvilDie::~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateEvilDie() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0092EB10 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmFireMaster_CStateFireCharge (vtable 00869330) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmFireMaster_CStateFireCharge (vtable 00869330) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13690,18 +13690,18 @@ boost_detail_sp_counted_impl_p_EnmFireMaster_CStateEvilDie::~boost_detail_sp_cou
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateFireCharge : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateFireCharge : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateFireCharge();
 };
 boost_detail_sp_counted_impl_p_EnmFireMaster_CStateFireCharge::~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateFireCharge() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0092EB70 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmFireMaster_CStateAvoid (vtable 00869350) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmFireMaster_CStateAvoid (vtable 00869350) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13709,18 +13709,18 @@ boost_detail_sp_counted_impl_p_EnmFireMaster_CStateFireCharge::~boost_detail_sp_
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateAvoid : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateAvoid : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateAvoid();
 };
 boost_detail_sp_counted_impl_p_EnmFireMaster_CStateAvoid::~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateAvoid() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0092EBD0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmFireMaster_CStateReleased (vtable 00869370) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmFireMaster_CStateReleased (vtable 00869370) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13728,18 +13728,18 @@ boost_detail_sp_counted_impl_p_EnmFireMaster_CStateAvoid::~boost_detail_sp_count
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateReleased : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateReleased : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateReleased();
 };
 boost_detail_sp_counted_impl_p_EnmFireMaster_CStateReleased::~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateReleased() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0092EC30 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmFireMaster_CStateCatched (vtable 00869390) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmFireMaster_CStateCatched (vtable 00869390) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13747,18 +13747,18 @@ boost_detail_sp_counted_impl_p_EnmFireMaster_CStateReleased::~boost_detail_sp_co
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateCatched : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateCatched : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateCatched();
 };
 boost_detail_sp_counted_impl_p_EnmFireMaster_CStateCatched::~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateCatched() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0092EC90 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmFireMaster_CStateDeath (vtable 008693B0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmFireMaster_CStateDeath (vtable 008693B0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13766,18 +13766,18 @@ boost_detail_sp_counted_impl_p_EnmFireMaster_CStateCatched::~boost_detail_sp_cou
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateDeath : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateDeath : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateDeath();
 };
 boost_detail_sp_counted_impl_p_EnmFireMaster_CStateDeath::~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateDeath() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0092ECF0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmFireMaster_CStatePiyori (vtable 008693D0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmFireMaster_CStatePiyori (vtable 008693D0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13785,18 +13785,18 @@ boost_detail_sp_counted_impl_p_EnmFireMaster_CStateDeath::~boost_detail_sp_count
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStatePiyori : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStatePiyori : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmFireMaster_CStatePiyori();
 };
 boost_detail_sp_counted_impl_p_EnmFireMaster_CStatePiyori::~boost_detail_sp_counted_impl_p_EnmFireMaster_CStatePiyori() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0092ED50 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmFireMaster_CStateDamage (vtable 008693F0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmFireMaster_CStateDamage (vtable 008693F0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13804,18 +13804,18 @@ boost_detail_sp_counted_impl_p_EnmFireMaster_CStatePiyori::~boost_detail_sp_coun
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateDamage : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateDamage : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateDamage();
 };
 boost_detail_sp_counted_impl_p_EnmFireMaster_CStateDamage::~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateDamage() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0092EDB0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmFireMaster_CStateAttack (vtable 00869410) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmFireMaster_CStateAttack (vtable 00869410) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13823,18 +13823,18 @@ boost_detail_sp_counted_impl_p_EnmFireMaster_CStateDamage::~boost_detail_sp_coun
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateAttack : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateAttack : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateAttack();
 };
 boost_detail_sp_counted_impl_p_EnmFireMaster_CStateAttack::~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateAttack() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0092EE10 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmFireMaster_CStateKamae (vtable 00869430) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmFireMaster_CStateKamae (vtable 00869430) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13842,18 +13842,18 @@ boost_detail_sp_counted_impl_p_EnmFireMaster_CStateAttack::~boost_detail_sp_coun
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateKamae : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateKamae : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateKamae();
 };
 boost_detail_sp_counted_impl_p_EnmFireMaster_CStateKamae::~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateKamae() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0092EE70 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmFireMaster_CStateChase (vtable 00869450) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmFireMaster_CStateChase (vtable 00869450) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13861,18 +13861,18 @@ boost_detail_sp_counted_impl_p_EnmFireMaster_CStateKamae::~boost_detail_sp_count
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateChase : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateChase : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateChase();
 };
 boost_detail_sp_counted_impl_p_EnmFireMaster_CStateChase::~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateChase() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0092EED0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmFireMaster_CStateIdle (vtable 00869470) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmFireMaster_CStateIdle (vtable 00869470) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13880,18 +13880,18 @@ boost_detail_sp_counted_impl_p_EnmFireMaster_CStateChase::~boost_detail_sp_count
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateIdle : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateIdle : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateIdle();
 };
 boost_detail_sp_counted_impl_p_EnmFireMaster_CStateIdle::~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateIdle() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0092EF30 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmFireMaster_CStateFindMoveLinear (vtable 00869490) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmFireMaster_CStateFindMoveLinear (vtable 00869490) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13899,18 +13899,18 @@ boost_detail_sp_counted_impl_p_EnmFireMaster_CStateIdle::~boost_detail_sp_counte
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateFindMoveLinear : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateFindMoveLinear : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateFindMoveLinear();
 };
 boost_detail_sp_counted_impl_p_EnmFireMaster_CStateFindMoveLinear::~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateFindMoveLinear() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0092EF90 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmFireMaster_CStateSpawn (vtable 008694B0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmFireMaster_CStateSpawn (vtable 008694B0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13918,18 +13918,18 @@ boost_detail_sp_counted_impl_p_EnmFireMaster_CStateFindMoveLinear::~boost_detail
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateSpawn : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateSpawn : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateSpawn();
 };
 boost_detail_sp_counted_impl_p_EnmFireMaster_CStateSpawn::~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateSpawn() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0092EFF0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmFireMaster_CStateSleep (vtable 008694D0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmFireMaster_CStateSleep (vtable 008694D0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13937,18 +13937,18 @@ boost_detail_sp_counted_impl_p_EnmFireMaster_CStateSpawn::~boost_detail_sp_count
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateSleep : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateSleep : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateSleep();
 };
 boost_detail_sp_counted_impl_p_EnmFireMaster_CStateSleep::~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateSleep() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00934810 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateEvilDie (vtable 008696C0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateEvilDie (vtable 008696C0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13956,18 +13956,18 @@ boost_detail_sp_counted_impl_p_EnmFireMaster_CStateSleep::~boost_detail_sp_count
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateEvilDie : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateEvilDie : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateEvilDie();
 };
 boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateEvilDie::~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateEvilDie() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00934870 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateAvoid (vtable 008696E0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateAvoid (vtable 008696E0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13975,18 +13975,18 @@ boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateEvilDie::~boost_detail_sp_
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateAvoid : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateAvoid : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateAvoid();
 };
 boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateAvoid::~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateAvoid() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009348D0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateReleased (vtable 00869700) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateReleased (vtable 00869700) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -13994,18 +13994,18 @@ boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateAvoid::~boost_detail_sp_co
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateReleased : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateReleased : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateReleased();
 };
 boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateReleased::~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateReleased() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00934930 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateCatched (vtable 00869720) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateCatched (vtable 00869720) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14013,18 +14013,18 @@ boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateReleased::~boost_detail_sp
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateCatched : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateCatched : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateCatched();
 };
 boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateCatched::~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateCatched() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00934990 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateDeath (vtable 00869740) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateDeath (vtable 00869740) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14032,18 +14032,18 @@ boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateCatched::~boost_detail_sp_
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateDeath : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateDeath : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateDeath();
 };
 boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateDeath::~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateDeath() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009349F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderMaster_CStatePiyori (vtable 00869760) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderMaster_CStatePiyori (vtable 00869760) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14051,18 +14051,18 @@ boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateDeath::~boost_detail_sp_co
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStatePiyori : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStatePiyori : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStatePiyori();
 };
 boost_detail_sp_counted_impl_p_EnmThunderMaster_CStatePiyori::~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStatePiyori() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00934A50 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateDamage (vtable 00869780) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateDamage (vtable 00869780) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14070,18 +14070,18 @@ boost_detail_sp_counted_impl_p_EnmThunderMaster_CStatePiyori::~boost_detail_sp_c
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateDamage : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateDamage : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateDamage();
 };
 boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateDamage::~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateDamage() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00934AB0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateAttack (vtable 008697A0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateAttack (vtable 008697A0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14089,18 +14089,18 @@ boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateDamage::~boost_detail_sp_c
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateAttack : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateAttack : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateAttack();
 };
 boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateAttack::~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateAttack() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00934B10 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateKamae (vtable 008697C0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateKamae (vtable 008697C0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14108,18 +14108,18 @@ boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateAttack::~boost_detail_sp_c
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateKamae : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateKamae : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateKamae();
 };
 boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateKamae::~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateKamae() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00934B70 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateChase (vtable 008697E0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateChase (vtable 008697E0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14127,18 +14127,18 @@ boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateKamae::~boost_detail_sp_co
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateChase : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateChase : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateChase();
 };
 boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateChase::~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateChase() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00934BD0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateIdle (vtable 00869800) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateIdle (vtable 00869800) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14146,18 +14146,18 @@ boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateChase::~boost_detail_sp_co
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateIdle : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateIdle : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateIdle();
 };
 boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateIdle::~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateIdle() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00934C30 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateFindMoveLinear (vtable 00869820) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateFindMoveLinear (vtable 00869820) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14165,18 +14165,18 @@ boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateIdle::~boost_detail_sp_cou
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateFindMoveLinear : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateFindMoveLinear : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateFindMoveLinear();
 };
 boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateFindMoveLinear::~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateFindMoveLinear() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00934C90 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateSpawn (vtable 00869840) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateSpawn (vtable 00869840) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14184,18 +14184,18 @@ boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateFindMoveLinear::~boost_det
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateSpawn : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateSpawn : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateSpawn();
 };
 boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateSpawn::~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateSpawn() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00934CF0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateSleep (vtable 00869860) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateSleep (vtable 00869860) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14203,18 +14203,18 @@ boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateSpawn::~boost_detail_sp_co
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateSleep : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateSleep : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateSleep();
 };
 boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateSleep::~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateSleep() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0093B660 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateReleased (vtable 00869B20) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateReleased (vtable 00869B20) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14222,18 +14222,18 @@ boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateSleep::~boost_detail_sp_co
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateReleased : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateReleased : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateReleased();
 };
 boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateReleased::~boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateReleased() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0093B6C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateCatched (vtable 00869B40) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateCatched (vtable 00869B40) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14241,18 +14241,18 @@ boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateReleased::~boost_detail_
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateCatched : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateCatched : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateCatched();
 };
 boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateCatched::~boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateCatched() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0093B720 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStatePreAttack (vtable 00869B60) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStatePreAttack (vtable 00869B60) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14260,18 +14260,18 @@ boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateCatched::~boost_detail_s
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStatePreAttack : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStatePreAttack : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStatePreAttack();
 };
 boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStatePreAttack::~boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStatePreAttack() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0093B780 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStateAttack (vtable 00869B80) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStateAttack (vtable 00869B80) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14279,18 +14279,18 @@ boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStatePreAttack::~boost_detail_s
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStateAttack : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStateAttack : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStateAttack();
 };
 boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStateAttack::~boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStateAttack() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0093B7E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStateExplode (vtable 00869BA0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStateExplode (vtable 00869BA0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14298,18 +14298,18 @@ boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStateAttack::~boost_detail_sp_c
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStateExplode : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStateExplode : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStateExplode();
 };
 boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStateExplode::~boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStateExplode() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0093B840 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateOverheat (vtable 00869BC0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateOverheat (vtable 00869BC0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14317,18 +14317,18 @@ boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStateExplode::~boost_detail_sp_
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateOverheat : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateOverheat : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateOverheat();
 };
 boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateOverheat::~boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateOverheat() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0093B8A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateTurn (vtable 00869BE0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateTurn (vtable 00869BE0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14336,18 +14336,18 @@ boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateOverheat::~boost_detail_
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateTurn : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateTurn : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateTurn();
 };
 boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateTurn::~boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateTurn() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0093B900 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStatePiyori (vtable 00869C00) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStatePiyori (vtable 00869C00) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14355,18 +14355,18 @@ boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateTurn::~boost_detail_sp_c
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStatePiyori : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStatePiyori : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStatePiyori();
 };
 boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStatePiyori::~boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStatePiyori() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0093B960 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateDamage (vtable 00869C20) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateDamage (vtable 00869C20) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14374,18 +14374,18 @@ boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStatePiyori::~boost_detail_sp
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateDamage : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateDamage : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateDamage();
 };
 boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateDamage::~boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateDamage() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0093B9C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateFallDeath (vtable 00869C40) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateFallDeath (vtable 00869C40) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14393,18 +14393,18 @@ boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateDamage::~boost_detail_sp
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateFallDeath : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateFallDeath : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateFallDeath();
 };
 boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateFallDeath::~boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateFallDeath() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0093BA20 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateIdle (vtable 00869C60) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateIdle (vtable 00869C60) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14412,18 +14412,18 @@ boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateFallDeath::~boost_detail
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateIdle : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateIdle : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateIdle();
 };
 boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateIdle::~boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateIdle() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0093BA80 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateSpawn (vtable 00869C80) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateSpawn (vtable 00869C80) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14431,18 +14431,18 @@ boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateIdle::~boost_detail_sp_c
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateSpawn : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateSpawn : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateSpawn();
 };
 boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateSpawn::~boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateSpawn() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0093DC80 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStatePreAttack (vtable 00869E80) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStatePreAttack (vtable 00869E80) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14450,18 +14450,18 @@ boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateSpawn::~boost_detail_sp_
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStatePreAttack : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStatePreAttack : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStatePreAttack();
 };
 boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStatePreAttack::~boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStatePreAttack() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0093DCE0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStateAttack (vtable 00869EA0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStateAttack (vtable 00869EA0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14469,18 +14469,18 @@ boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStatePreAttack::~boost_detai
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStateAttack : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStateAttack : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStateAttack();
 };
 boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStateAttack::~boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStateAttack() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0093DD40 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStateExplode (vtable 00869EC0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStateExplode (vtable 00869EC0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14488,37 +14488,37 @@ boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStateAttack::~boost_detail_s
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStateExplode : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStateExplode : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStateExplode();
 };
 boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStateExplode::~boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStateExplode() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00944090 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086A120 (vtable 0086A120) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgAddExternalForceReserve_ENM_NIGH (vtable 0086A120) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0086A120Fv
+// SYMBOL: __dt__74boost_detail_sp_counted_impl_p_Message_MsgAddExternalForceReserve_ENM_NIGHFv
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct C_0086A120 : C_00866530 {
-    virtual ~C_0086A120();
+struct boost_detail_sp_counted_impl_p_Message_MsgAddExternalForceReserve_ENM_NIGH : boost_detail_sp_counted_base_ENM_NIGH {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgAddExternalForceReserve_ENM_NIGH();
 };
-C_0086A120::~C_0086A120() {}
+boost_detail_sp_counted_impl_p_Message_MsgAddExternalForceReserve_ENM_NIGH::~boost_detail_sp_counted_impl_p_Message_MsgAddExternalForceReserve_ENM_NIGH() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009480C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStatePreAttack (vtable 0086A390) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStatePreAttack (vtable 0086A390) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14526,18 +14526,18 @@ C_0086A120::~C_0086A120() {}
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStatePreAttack : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStatePreAttack : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStatePreAttack();
 };
 boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStatePreAttack::~boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStatePreAttack() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00948120 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateAttack (vtable 0086A3B0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateAttack (vtable 0086A3B0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14545,18 +14545,18 @@ boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStatePreAttack::~boost_detail
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateAttack : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateAttack : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateAttack();
 };
 boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateAttack::~boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateAttack() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00948180 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateExplode (vtable 0086A3D0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateExplode (vtable 0086A3D0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14564,18 +14564,18 @@ boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateAttack::~boost_detail_sp
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateExplode : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateExplode : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateExplode();
 };
 boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateExplode::~boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateExplode() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00962860 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmReckLess_CStateEvilDie (vtable 0086B020) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmReckLess_CStateEvilDie (vtable 0086B020) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14583,18 +14583,18 @@ boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateExplode::~boost_detail_s
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmReckLess_CStateEvilDie : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmReckLess_CStateEvilDie : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmReckLess_CStateEvilDie();
 };
 boost_detail_sp_counted_impl_p_EnmReckLess_CStateEvilDie::~boost_detail_sp_counted_impl_p_EnmReckLess_CStateEvilDie() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009628C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmReckLess_CStateCatcheAvoid (vtable 0086B040) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmReckLess_CStateCatcheAvoid (vtable 0086B040) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14602,18 +14602,18 @@ boost_detail_sp_counted_impl_p_EnmReckLess_CStateEvilDie::~boost_detail_sp_count
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmReckLess_CStateCatcheAvoid : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmReckLess_CStateCatcheAvoid : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmReckLess_CStateCatcheAvoid();
 };
 boost_detail_sp_counted_impl_p_EnmReckLess_CStateCatcheAvoid::~boost_detail_sp_counted_impl_p_EnmReckLess_CStateCatcheAvoid() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00962920 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmReckLess_CStateReleased (vtable 0086B060) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmReckLess_CStateReleased (vtable 0086B060) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14621,18 +14621,18 @@ boost_detail_sp_counted_impl_p_EnmReckLess_CStateCatcheAvoid::~boost_detail_sp_c
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmReckLess_CStateReleased : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmReckLess_CStateReleased : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmReckLess_CStateReleased();
 };
 boost_detail_sp_counted_impl_p_EnmReckLess_CStateReleased::~boost_detail_sp_counted_impl_p_EnmReckLess_CStateReleased() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00962980 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmReckLess_CStateCatched (vtable 0086B080) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmReckLess_CStateCatched (vtable 0086B080) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14640,18 +14640,18 @@ boost_detail_sp_counted_impl_p_EnmReckLess_CStateReleased::~boost_detail_sp_coun
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmReckLess_CStateCatched : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmReckLess_CStateCatched : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmReckLess_CStateCatched();
 };
 boost_detail_sp_counted_impl_p_EnmReckLess_CStateCatched::~boost_detail_sp_counted_impl_p_EnmReckLess_CStateCatched() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009629E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmReckLess_CStatePiyori (vtable 0086B0A0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmReckLess_CStatePiyori (vtable 0086B0A0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14659,18 +14659,18 @@ boost_detail_sp_counted_impl_p_EnmReckLess_CStateCatched::~boost_detail_sp_count
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmReckLess_CStatePiyori : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmReckLess_CStatePiyori : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmReckLess_CStatePiyori();
 };
 boost_detail_sp_counted_impl_p_EnmReckLess_CStatePiyori::~boost_detail_sp_counted_impl_p_EnmReckLess_CStatePiyori() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00962A40 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmReckLess_CStateDeath (vtable 0086B0C0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmReckLess_CStateDeath (vtable 0086B0C0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14678,18 +14678,18 @@ boost_detail_sp_counted_impl_p_EnmReckLess_CStatePiyori::~boost_detail_sp_counte
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmReckLess_CStateDeath : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmReckLess_CStateDeath : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmReckLess_CStateDeath();
 };
 boost_detail_sp_counted_impl_p_EnmReckLess_CStateDeath::~boost_detail_sp_counted_impl_p_EnmReckLess_CStateDeath() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00962AA0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmReckLess_CStateDamage (vtable 0086B0E0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmReckLess_CStateDamage (vtable 0086B0E0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14697,18 +14697,18 @@ boost_detail_sp_counted_impl_p_EnmReckLess_CStateDeath::~boost_detail_sp_counted
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmReckLess_CStateDamage : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmReckLess_CStateDamage : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmReckLess_CStateDamage();
 };
 boost_detail_sp_counted_impl_p_EnmReckLess_CStateDamage::~boost_detail_sp_counted_impl_p_EnmReckLess_CStateDamage() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00962B00 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmReckLess_CStateEscape (vtable 0086B100) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmReckLess_CStateEscape (vtable 0086B100) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14716,18 +14716,18 @@ boost_detail_sp_counted_impl_p_EnmReckLess_CStateDamage::~boost_detail_sp_counte
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmReckLess_CStateEscape : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmReckLess_CStateEscape : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmReckLess_CStateEscape();
 };
 boost_detail_sp_counted_impl_p_EnmReckLess_CStateEscape::~boost_detail_sp_counted_impl_p_EnmReckLess_CStateEscape() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00962B60 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmReckLess_CStateAttack (vtable 0086B120) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmReckLess_CStateAttack (vtable 0086B120) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14735,18 +14735,18 @@ boost_detail_sp_counted_impl_p_EnmReckLess_CStateEscape::~boost_detail_sp_counte
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmReckLess_CStateAttack : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmReckLess_CStateAttack : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmReckLess_CStateAttack();
 };
 boost_detail_sp_counted_impl_p_EnmReckLess_CStateAttack::~boost_detail_sp_counted_impl_p_EnmReckLess_CStateAttack() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00962BC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmReckLess_CStateIdle (vtable 0086B140) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmReckLess_CStateIdle (vtable 0086B140) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14754,18 +14754,18 @@ boost_detail_sp_counted_impl_p_EnmReckLess_CStateAttack::~boost_detail_sp_counte
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmReckLess_CStateIdle : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmReckLess_CStateIdle : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmReckLess_CStateIdle();
 };
 boost_detail_sp_counted_impl_p_EnmReckLess_CStateIdle::~boost_detail_sp_counted_impl_p_EnmReckLess_CStateIdle() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00962C20 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmReckLess_CStateSpawn (vtable 0086B160) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmReckLess_CStateSpawn (vtable 0086B160) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14773,18 +14773,18 @@ boost_detail_sp_counted_impl_p_EnmReckLess_CStateIdle::~boost_detail_sp_counted_
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmReckLess_CStateSpawn : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmReckLess_CStateSpawn : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmReckLess_CStateSpawn();
 };
 boost_detail_sp_counted_impl_p_EnmReckLess_CStateSpawn::~boost_detail_sp_counted_impl_p_EnmReckLess_CStateSpawn() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00962C80 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmReckLess_CStateSleep (vtable 0086B180) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmReckLess_CStateSleep (vtable 0086B180) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14792,18 +14792,18 @@ boost_detail_sp_counted_impl_p_EnmReckLess_CStateSpawn::~boost_detail_sp_counted
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmReckLess_CStateSleep : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmReckLess_CStateSleep : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmReckLess_CStateSleep();
 };
 boost_detail_sp_counted_impl_p_EnmReckLess_CStateSleep::~boost_detail_sp_counted_impl_p_EnmReckLess_CStateSleep() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0096CC80 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpooky_CStateEvilDie (vtable 0086B590) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpooky_CStateEvilDie (vtable 0086B590) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14811,18 +14811,18 @@ boost_detail_sp_counted_impl_p_EnmReckLess_CStateSleep::~boost_detail_sp_counted
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmSpooky_CStateEvilDie : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmSpooky_CStateEvilDie : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmSpooky_CStateEvilDie();
 };
 boost_detail_sp_counted_impl_p_EnmSpooky_CStateEvilDie::~boost_detail_sp_counted_impl_p_EnmSpooky_CStateEvilDie() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0096CCE0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpooky_CStateKamae (vtable 0086B5B0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpooky_CStateKamae (vtable 0086B5B0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14830,18 +14830,18 @@ boost_detail_sp_counted_impl_p_EnmSpooky_CStateEvilDie::~boost_detail_sp_counted
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmSpooky_CStateKamae : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmSpooky_CStateKamae : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmSpooky_CStateKamae();
 };
 boost_detail_sp_counted_impl_p_EnmSpooky_CStateKamae::~boost_detail_sp_counted_impl_p_EnmSpooky_CStateKamae() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0096CD40 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpooky_CStateChase (vtable 0086B5D0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpooky_CStateChase (vtable 0086B5D0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14849,18 +14849,18 @@ boost_detail_sp_counted_impl_p_EnmSpooky_CStateKamae::~boost_detail_sp_counted_i
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmSpooky_CStateChase : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmSpooky_CStateChase : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmSpooky_CStateChase();
 };
 boost_detail_sp_counted_impl_p_EnmSpooky_CStateChase::~boost_detail_sp_counted_impl_p_EnmSpooky_CStateChase() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0096CDA0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpooky_CStateReleased (vtable 0086B5F0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpooky_CStateReleased (vtable 0086B5F0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14868,18 +14868,18 @@ boost_detail_sp_counted_impl_p_EnmSpooky_CStateChase::~boost_detail_sp_counted_i
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmSpooky_CStateReleased : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmSpooky_CStateReleased : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmSpooky_CStateReleased();
 };
 boost_detail_sp_counted_impl_p_EnmSpooky_CStateReleased::~boost_detail_sp_counted_impl_p_EnmSpooky_CStateReleased() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0096CE00 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpooky_CStateCatched (vtable 0086B610) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpooky_CStateCatched (vtable 0086B610) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14887,18 +14887,18 @@ boost_detail_sp_counted_impl_p_EnmSpooky_CStateReleased::~boost_detail_sp_counte
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmSpooky_CStateCatched : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmSpooky_CStateCatched : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmSpooky_CStateCatched();
 };
 boost_detail_sp_counted_impl_p_EnmSpooky_CStateCatched::~boost_detail_sp_counted_impl_p_EnmSpooky_CStateCatched() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0096CE60 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpooky_CStatePiyori (vtable 0086B630) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpooky_CStatePiyori (vtable 0086B630) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14906,18 +14906,18 @@ boost_detail_sp_counted_impl_p_EnmSpooky_CStateCatched::~boost_detail_sp_counted
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmSpooky_CStatePiyori : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmSpooky_CStatePiyori : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmSpooky_CStatePiyori();
 };
 boost_detail_sp_counted_impl_p_EnmSpooky_CStatePiyori::~boost_detail_sp_counted_impl_p_EnmSpooky_CStatePiyori() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0096CEC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpooky_CStateDeath (vtable 0086B650) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpooky_CStateDeath (vtable 0086B650) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14925,18 +14925,18 @@ boost_detail_sp_counted_impl_p_EnmSpooky_CStatePiyori::~boost_detail_sp_counted_
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmSpooky_CStateDeath : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmSpooky_CStateDeath : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmSpooky_CStateDeath();
 };
 boost_detail_sp_counted_impl_p_EnmSpooky_CStateDeath::~boost_detail_sp_counted_impl_p_EnmSpooky_CStateDeath() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0096CF20 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpooky_CStateDamage (vtable 0086B670) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpooky_CStateDamage (vtable 0086B670) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14944,18 +14944,18 @@ boost_detail_sp_counted_impl_p_EnmSpooky_CStateDeath::~boost_detail_sp_counted_i
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmSpooky_CStateDamage : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmSpooky_CStateDamage : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmSpooky_CStateDamage();
 };
 boost_detail_sp_counted_impl_p_EnmSpooky_CStateDamage::~boost_detail_sp_counted_impl_p_EnmSpooky_CStateDamage() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0096CF80 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpooky_CStateAttack (vtable 0086B690) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpooky_CStateAttack (vtable 0086B690) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14963,18 +14963,18 @@ boost_detail_sp_counted_impl_p_EnmSpooky_CStateDamage::~boost_detail_sp_counted_
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmSpooky_CStateAttack : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmSpooky_CStateAttack : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmSpooky_CStateAttack();
 };
 boost_detail_sp_counted_impl_p_EnmSpooky_CStateAttack::~boost_detail_sp_counted_impl_p_EnmSpooky_CStateAttack() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0096CFE0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpooky_CStateIdle (vtable 0086B6B0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpooky_CStateIdle (vtable 0086B6B0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -14982,18 +14982,18 @@ boost_detail_sp_counted_impl_p_EnmSpooky_CStateAttack::~boost_detail_sp_counted_
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmSpooky_CStateIdle : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmSpooky_CStateIdle : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmSpooky_CStateIdle();
 };
 boost_detail_sp_counted_impl_p_EnmSpooky_CStateIdle::~boost_detail_sp_counted_impl_p_EnmSpooky_CStateIdle() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0096D040 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpooky_CStateSpawn (vtable 0086B6D0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpooky_CStateSpawn (vtable 0086B6D0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15001,18 +15001,18 @@ boost_detail_sp_counted_impl_p_EnmSpooky_CStateIdle::~boost_detail_sp_counted_im
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmSpooky_CStateSpawn : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmSpooky_CStateSpawn : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmSpooky_CStateSpawn();
 };
 boost_detail_sp_counted_impl_p_EnmSpooky_CStateSpawn::~boost_detail_sp_counted_impl_p_EnmSpooky_CStateSpawn() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0096D0A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpooky_CStateSleep (vtable 0086B6F0) deriving from C_00866530
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSpooky_CStateSleep (vtable 0086B6F0) deriving from boost_detail_sp_counted_base_ENM_NIGH
 // (vtable 00866530), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15020,56 +15020,56 @@ boost_detail_sp_counted_impl_p_EnmSpooky_CStateSpawn::~boost_detail_sp_counted_i
 #include "common.h"
 #ifndef DEF_C_00866530
 #define DEF_C_00866530
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[0x10];
-    virtual ~C_00866530() {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_EnmSpooky_CStateSleep : C_00866530 {
+struct boost_detail_sp_counted_impl_p_EnmSpooky_CStateSleep : boost_detail_sp_counted_base_ENM_NIGH {
     virtual ~boost_detail_sp_counted_impl_p_EnmSpooky_CStateSleep();
 };
 boost_detail_sp_counted_impl_p_EnmSpooky_CStateSleep::~boost_detail_sp_counted_impl_p_EnmSpooky_CStateSleep() {}
 
 /* PS2ROOT/BIN/GAIA_1ST.BIN 0x00989DF0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086F810 (vtable 0086F810) deriving from C_0086F770
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgDamage_GAIA_1ST (vtable 0086F810) deriving from boost_detail_sp_counted_base_GAIA_1ST
 // (vtable 0086F770), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0086F810Fv
+// SYMBOL: __dt__57boost_detail_sp_counted_impl_p_Message_MsgDamage_GAIA_1STFv
 #include "common.h"
 #ifndef DEF_C_0086F770
 #define DEF_C_0086F770
-struct C_0086F770 {
+struct boost_detail_sp_counted_base_GAIA_1ST {
     u8 unk0[0x10];
-    virtual ~C_0086F770() {}
+    virtual ~boost_detail_sp_counted_base_GAIA_1ST() {}
 };
 #endif
-struct C_0086F810 : C_0086F770 {
-    virtual ~C_0086F810();
+struct boost_detail_sp_counted_impl_p_Message_MsgDamage_GAIA_1ST : boost_detail_sp_counted_base_GAIA_1ST {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgDamage_GAIA_1ST();
 };
-C_0086F810::~C_0086F810() {}
+boost_detail_sp_counted_impl_p_Message_MsgDamage_GAIA_1ST::~boost_detail_sp_counted_impl_p_Message_MsgDamage_GAIA_1ST() {}
 
 /* PS2ROOT/BIN/GAIA_1ST.BIN 0x00989E50 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086F840 (vtable 0086F840) deriving from C_0086F770
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_GAIA_1ST (vtable 0086F840) deriving from boost_detail_sp_counted_base_GAIA_1ST
 // (vtable 0086F770), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0086F840Fv
+// SYMBOL: __dt__64boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_GAIA_1STFv
 #include "common.h"
 #ifndef DEF_C_0086F770
 #define DEF_C_0086F770
-struct C_0086F770 {
+struct boost_detail_sp_counted_base_GAIA_1ST {
     u8 unk0[0x10];
-    virtual ~C_0086F770() {}
+    virtual ~boost_detail_sp_counted_base_GAIA_1ST() {}
 };
 #endif
-struct C_0086F840 : C_0086F770 {
-    virtual ~C_0086F840();
+struct boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_GAIA_1ST : boost_detail_sp_counted_base_GAIA_1ST {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_GAIA_1ST();
 };
-C_0086F840::~C_0086F840() {}
+boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_GAIA_1ST::~boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_GAIA_1ST() {}
 
 /* PS2ROOT/BIN/GAIA_1ST.BIN 0x0098CFA0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086FA20 (vtable 0086FA20) deriving from C_0086F770
+// Family template: MW C++ virtual destructor of a class C_0086FA20 (vtable 0086FA20) deriving from boost_detail_sp_counted_base_GAIA_1ST
 // (vtable 0086F770), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15077,18 +15077,18 @@ C_0086F840::~C_0086F840() {}
 #include "common.h"
 #ifndef DEF_C_0086F770
 #define DEF_C_0086F770
-struct C_0086F770 {
+struct boost_detail_sp_counted_base_GAIA_1ST {
     u8 unk0[0x10];
-    virtual ~C_0086F770() {}
+    virtual ~boost_detail_sp_counted_base_GAIA_1ST() {}
 };
 #endif
-struct C_0086FA20 : C_0086F770 {
+struct C_0086FA20 : boost_detail_sp_counted_base_GAIA_1ST {
     virtual ~C_0086FA20();
 };
 C_0086FA20::~C_0086FA20() {}
 
 /* PS2ROOT/BIN/GAIA_1ST.BIN 0x0098D000 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateDead (vtable 0086FA40) deriving from C_0086F770
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateDead (vtable 0086FA40) deriving from boost_detail_sp_counted_base_GAIA_1ST
 // (vtable 0086F770), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15096,18 +15096,18 @@ C_0086FA20::~C_0086FA20() {}
 #include "common.h"
 #ifndef DEF_C_0086F770
 #define DEF_C_0086F770
-struct C_0086F770 {
+struct boost_detail_sp_counted_base_GAIA_1ST {
     u8 unk0[0x10];
-    virtual ~C_0086F770() {}
+    virtual ~boost_detail_sp_counted_base_GAIA_1ST() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateDead : C_0086F770 {
+struct boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateDead : boost_detail_sp_counted_base_GAIA_1ST {
     virtual ~boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateDead();
 };
 boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateDead::~boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateDead() {}
 
 /* PS2ROOT/BIN/GAIA_1ST.BIN 0x0098D060 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateDamage (vtable 0086FA60) deriving from C_0086F770
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateDamage (vtable 0086FA60) deriving from boost_detail_sp_counted_base_GAIA_1ST
 // (vtable 0086F770), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15115,18 +15115,18 @@ boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateDead::~boost_detail_sp_co
 #include "common.h"
 #ifndef DEF_C_0086F770
 #define DEF_C_0086F770
-struct C_0086F770 {
+struct boost_detail_sp_counted_base_GAIA_1ST {
     u8 unk0[0x10];
-    virtual ~C_0086F770() {}
+    virtual ~boost_detail_sp_counted_base_GAIA_1ST() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateDamage : C_0086F770 {
+struct boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateDamage : boost_detail_sp_counted_base_GAIA_1ST {
     virtual ~boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateDamage();
 };
 boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateDamage::~boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateDamage() {}
 
 /* PS2ROOT/BIN/GAIA_1ST.BIN 0x0098D0C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateAttack (vtable 0086FA80) deriving from C_0086F770
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateAttack (vtable 0086FA80) deriving from boost_detail_sp_counted_base_GAIA_1ST
 // (vtable 0086F770), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15134,18 +15134,18 @@ boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateDamage::~boost_detail_sp_
 #include "common.h"
 #ifndef DEF_C_0086F770
 #define DEF_C_0086F770
-struct C_0086F770 {
+struct boost_detail_sp_counted_base_GAIA_1ST {
     u8 unk0[0x10];
-    virtual ~C_0086F770() {}
+    virtual ~boost_detail_sp_counted_base_GAIA_1ST() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateAttack : C_0086F770 {
+struct boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateAttack : boost_detail_sp_counted_base_GAIA_1ST {
     virtual ~boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateAttack();
 };
 boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateAttack::~boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateAttack() {}
 
 /* PS2ROOT/BIN/GAIA_1ST.BIN 0x0098D120 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateIdle (vtable 0086FAA0) deriving from C_0086F770
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateIdle (vtable 0086FAA0) deriving from boost_detail_sp_counted_base_GAIA_1ST
 // (vtable 0086F770), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15153,12 +15153,12 @@ boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateAttack::~boost_detail_sp_
 #include "common.h"
 #ifndef DEF_C_0086F770
 #define DEF_C_0086F770
-struct C_0086F770 {
+struct boost_detail_sp_counted_base_GAIA_1ST {
     u8 unk0[0x10];
-    virtual ~C_0086F770() {}
+    virtual ~boost_detail_sp_counted_base_GAIA_1ST() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateIdle : C_0086F770 {
+struct boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateIdle : boost_detail_sp_counted_base_GAIA_1ST {
     virtual ~boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateIdle();
 };
 boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateIdle::~boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateIdle() {}
@@ -15563,64 +15563,64 @@ struct boost_detail_sp_counted_impl_p_Message_MsgSetDeadHeight : C_0086F030 {
 boost_detail_sp_counted_impl_p_Message_MsgSetDeadHeight::~boost_detail_sp_counted_impl_p_Message_MsgSetDeadHeight() {}
 
 /* PS2ROOT/BIN/KEEPER.BIN 0x00992E60 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086FC80 (vtable 0086FC80) deriving from C_0086FBC0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgShakeCamera_KEEPER (vtable 0086FC80) deriving from boost_detail_sp_counted_base_KEEPER
 // (vtable 0086FBC0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0086FC80Fv
+// SYMBOL: __dt__60boost_detail_sp_counted_impl_p_Message_MsgShakeCamera_KEEPERFv
 #include "common.h"
 #ifndef DEF_C_0086FBC0
 #define DEF_C_0086FBC0
-struct C_0086FBC0 {
+struct boost_detail_sp_counted_base_KEEPER {
     u8 unk0[0x10];
-    virtual ~C_0086FBC0() {}
+    virtual ~boost_detail_sp_counted_base_KEEPER() {}
 };
 #endif
-struct C_0086FC80 : C_0086FBC0 {
-    virtual ~C_0086FC80();
+struct boost_detail_sp_counted_impl_p_Message_MsgShakeCamera_KEEPER : boost_detail_sp_counted_base_KEEPER {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgShakeCamera_KEEPER();
 };
-C_0086FC80::~C_0086FC80() {}
+boost_detail_sp_counted_impl_p_Message_MsgShakeCamera_KEEPER::~boost_detail_sp_counted_impl_p_Message_MsgShakeCamera_KEEPER() {}
 
 /* PS2ROOT/BIN/KEEPER.BIN 0x00992EC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086FCB0 (vtable 0086FCB0) deriving from C_0086FBC0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgDamage_KEEPER (vtable 0086FCB0) deriving from boost_detail_sp_counted_base_KEEPER
 // (vtable 0086FBC0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0086FCB0Fv
+// SYMBOL: __dt__55boost_detail_sp_counted_impl_p_Message_MsgDamage_KEEPERFv
 #include "common.h"
 #ifndef DEF_C_0086FBC0
 #define DEF_C_0086FBC0
-struct C_0086FBC0 {
+struct boost_detail_sp_counted_base_KEEPER {
     u8 unk0[0x10];
-    virtual ~C_0086FBC0() {}
+    virtual ~boost_detail_sp_counted_base_KEEPER() {}
 };
 #endif
-struct C_0086FCB0 : C_0086FBC0 {
-    virtual ~C_0086FCB0();
+struct boost_detail_sp_counted_impl_p_Message_MsgDamage_KEEPER : boost_detail_sp_counted_base_KEEPER {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgDamage_KEEPER();
 };
-C_0086FCB0::~C_0086FCB0() {}
+boost_detail_sp_counted_impl_p_Message_MsgDamage_KEEPER::~boost_detail_sp_counted_impl_p_Message_MsgDamage_KEEPER() {}
 
 /* PS2ROOT/BIN/KEEPER.BIN 0x00992F20 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086FCE0 (vtable 0086FCE0) deriving from C_0086FBC0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_KEEPER (vtable 0086FCE0) deriving from boost_detail_sp_counted_base_KEEPER
 // (vtable 0086FBC0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0086FCE0Fv
+// SYMBOL: __dt__62boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_KEEPERFv
 #include "common.h"
 #ifndef DEF_C_0086FBC0
 #define DEF_C_0086FBC0
-struct C_0086FBC0 {
+struct boost_detail_sp_counted_base_KEEPER {
     u8 unk0[0x10];
-    virtual ~C_0086FBC0() {}
+    virtual ~boost_detail_sp_counted_base_KEEPER() {}
 };
 #endif
-struct C_0086FCE0 : C_0086FBC0 {
-    virtual ~C_0086FCE0();
+struct boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_KEEPER : boost_detail_sp_counted_base_KEEPER {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_KEEPER();
 };
-C_0086FCE0::~C_0086FCE0() {}
+boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_KEEPER::~boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_KEEPER() {}
 
 /* PS2ROOT/BIN/KEEPER.BIN 0x00992F80 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086FD20 (vtable 0086FD20) deriving from C_0086FBC0
+// Family template: MW C++ virtual destructor of a class C_0086FD20 (vtable 0086FD20) deriving from boost_detail_sp_counted_base_KEEPER
 // (vtable 0086FBC0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15628,37 +15628,37 @@ C_0086FCE0::~C_0086FCE0() {}
 #include "common.h"
 #ifndef DEF_C_0086FBC0
 #define DEF_C_0086FBC0
-struct C_0086FBC0 {
+struct boost_detail_sp_counted_base_KEEPER {
     u8 unk0[0x10];
-    virtual ~C_0086FBC0() {}
+    virtual ~boost_detail_sp_counted_base_KEEPER() {}
 };
 #endif
-struct C_0086FD20 : C_0086FBC0 {
+struct C_0086FD20 : boost_detail_sp_counted_base_KEEPER {
     virtual ~C_0086FD20();
 };
 C_0086FD20::~C_0086FD20() {}
 
 /* PS2ROOT/BIN/KEEPER.BIN 0x0099C320 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086FE40 (vtable 0086FE40) deriving from C_0086FBC0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgIsGuarding_KEEPER (vtable 0086FE40) deriving from boost_detail_sp_counted_base_KEEPER
 // (vtable 0086FBC0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0086FE40Fv
+// SYMBOL: __dt__59boost_detail_sp_counted_impl_p_Message_MsgIsGuarding_KEEPERFv
 #include "common.h"
 #ifndef DEF_C_0086FBC0
 #define DEF_C_0086FBC0
-struct C_0086FBC0 {
+struct boost_detail_sp_counted_base_KEEPER {
     u8 unk0[0x10];
-    virtual ~C_0086FBC0() {}
+    virtual ~boost_detail_sp_counted_base_KEEPER() {}
 };
 #endif
-struct C_0086FE40 : C_0086FBC0 {
-    virtual ~C_0086FE40();
+struct boost_detail_sp_counted_impl_p_Message_MsgIsGuarding_KEEPER : boost_detail_sp_counted_base_KEEPER {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgIsGuarding_KEEPER();
 };
-C_0086FE40::~C_0086FE40() {}
+boost_detail_sp_counted_impl_p_Message_MsgIsGuarding_KEEPER::~boost_detail_sp_counted_impl_p_Message_MsgIsGuarding_KEEPER() {}
 
 /* PS2ROOT/BIN/LANCER.BIN 0x009979A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggLancer_CStateDie (vtable 0086DCC0) deriving from C_0086DC10
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggLancer_CStateDie (vtable 0086DCC0) deriving from boost_detail_sp_counted_base_LANCER
 // (vtable 0086DC10), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15666,18 +15666,18 @@ C_0086FE40::~C_0086FE40() {}
 #include "common.h"
 #ifndef DEF_C_0086DC10
 #define DEF_C_0086DC10
-struct C_0086DC10 {
+struct boost_detail_sp_counted_base_LANCER {
     u8 unk0[0x10];
-    virtual ~C_0086DC10() {}
+    virtual ~boost_detail_sp_counted_base_LANCER() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossEggLancer_CStateDie : C_0086DC10 {
+struct boost_detail_sp_counted_impl_p_BossEggLancer_CStateDie : boost_detail_sp_counted_base_LANCER {
     virtual ~boost_detail_sp_counted_impl_p_BossEggLancer_CStateDie();
 };
 boost_detail_sp_counted_impl_p_BossEggLancer_CStateDie::~boost_detail_sp_counted_impl_p_BossEggLancer_CStateDie() {}
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00997A00 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086DCE0 (vtable 0086DCE0) deriving from C_0086DC10
+// Family template: MW C++ virtual destructor of a class C_0086DCE0 (vtable 0086DCE0) deriving from boost_detail_sp_counted_base_LANCER
 // (vtable 0086DC10), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15685,18 +15685,18 @@ boost_detail_sp_counted_impl_p_BossEggLancer_CStateDie::~boost_detail_sp_counted
 #include "common.h"
 #ifndef DEF_C_0086DC10
 #define DEF_C_0086DC10
-struct C_0086DC10 {
+struct boost_detail_sp_counted_base_LANCER {
     u8 unk0[0x10];
-    virtual ~C_0086DC10() {}
+    virtual ~boost_detail_sp_counted_base_LANCER() {}
 };
 #endif
-struct C_0086DCE0 : C_0086DC10 {
+struct C_0086DCE0 : boost_detail_sp_counted_base_LANCER {
     virtual ~C_0086DCE0();
 };
 C_0086DCE0::~C_0086DCE0() {}
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00997A60 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggLancer_CStateDamage (vtable 0086DD00) deriving from C_0086DC10
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggLancer_CStateDamage (vtable 0086DD00) deriving from boost_detail_sp_counted_base_LANCER
 // (vtable 0086DC10), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15704,18 +15704,18 @@ C_0086DCE0::~C_0086DCE0() {}
 #include "common.h"
 #ifndef DEF_C_0086DC10
 #define DEF_C_0086DC10
-struct C_0086DC10 {
+struct boost_detail_sp_counted_base_LANCER {
     u8 unk0[0x10];
-    virtual ~C_0086DC10() {}
+    virtual ~boost_detail_sp_counted_base_LANCER() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossEggLancer_CStateDamage : C_0086DC10 {
+struct boost_detail_sp_counted_impl_p_BossEggLancer_CStateDamage : boost_detail_sp_counted_base_LANCER {
     virtual ~boost_detail_sp_counted_impl_p_BossEggLancer_CStateDamage();
 };
 boost_detail_sp_counted_impl_p_BossEggLancer_CStateDamage::~boost_detail_sp_counted_impl_p_BossEggLancer_CStateDamage() {}
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00997AC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086DD20 (vtable 0086DD20) deriving from C_0086DC10
+// Family template: MW C++ virtual destructor of a class C_0086DD20 (vtable 0086DD20) deriving from boost_detail_sp_counted_base_LANCER
 // (vtable 0086DC10), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15723,18 +15723,18 @@ boost_detail_sp_counted_impl_p_BossEggLancer_CStateDamage::~boost_detail_sp_coun
 #include "common.h"
 #ifndef DEF_C_0086DC10
 #define DEF_C_0086DC10
-struct C_0086DC10 {
+struct boost_detail_sp_counted_base_LANCER {
     u8 unk0[0x10];
-    virtual ~C_0086DC10() {}
+    virtual ~boost_detail_sp_counted_base_LANCER() {}
 };
 #endif
-struct C_0086DD20 : C_0086DC10 {
+struct C_0086DD20 : boost_detail_sp_counted_base_LANCER {
     virtual ~C_0086DD20();
 };
 C_0086DD20::~C_0086DD20() {}
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00997B20 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086DD40 (vtable 0086DD40) deriving from C_0086DC10
+// Family template: MW C++ virtual destructor of a class C_0086DD40 (vtable 0086DD40) deriving from boost_detail_sp_counted_base_LANCER
 // (vtable 0086DC10), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15742,18 +15742,18 @@ C_0086DD20::~C_0086DD20() {}
 #include "common.h"
 #ifndef DEF_C_0086DC10
 #define DEF_C_0086DC10
-struct C_0086DC10 {
+struct boost_detail_sp_counted_base_LANCER {
     u8 unk0[0x10];
-    virtual ~C_0086DC10() {}
+    virtual ~boost_detail_sp_counted_base_LANCER() {}
 };
 #endif
-struct C_0086DD40 : C_0086DC10 {
+struct C_0086DD40 : boost_detail_sp_counted_base_LANCER {
     virtual ~C_0086DD40();
 };
 C_0086DD40::~C_0086DD40() {}
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00997B80 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggLancer_CStateFootWorkTV (vtable 0086DD60) deriving from C_0086DC10
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggLancer_CStateFootWorkTV (vtable 0086DD60) deriving from boost_detail_sp_counted_base_LANCER
 // (vtable 0086DC10), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15761,18 +15761,18 @@ C_0086DD40::~C_0086DD40() {}
 #include "common.h"
 #ifndef DEF_C_0086DC10
 #define DEF_C_0086DC10
-struct C_0086DC10 {
+struct boost_detail_sp_counted_base_LANCER {
     u8 unk0[0x10];
-    virtual ~C_0086DC10() {}
+    virtual ~boost_detail_sp_counted_base_LANCER() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossEggLancer_CStateFootWorkTV : C_0086DC10 {
+struct boost_detail_sp_counted_impl_p_BossEggLancer_CStateFootWorkTV : boost_detail_sp_counted_base_LANCER {
     virtual ~boost_detail_sp_counted_impl_p_BossEggLancer_CStateFootWorkTV();
 };
 boost_detail_sp_counted_impl_p_BossEggLancer_CStateFootWorkTV::~boost_detail_sp_counted_impl_p_BossEggLancer_CStateFootWorkTV() {}
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00997BE0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggLancer_CStateWallCrash (vtable 0086DD80) deriving from C_0086DC10
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggLancer_CStateWallCrash (vtable 0086DD80) deriving from boost_detail_sp_counted_base_LANCER
 // (vtable 0086DC10), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15780,18 +15780,18 @@ boost_detail_sp_counted_impl_p_BossEggLancer_CStateFootWorkTV::~boost_detail_sp_
 #include "common.h"
 #ifndef DEF_C_0086DC10
 #define DEF_C_0086DC10
-struct C_0086DC10 {
+struct boost_detail_sp_counted_base_LANCER {
     u8 unk0[0x10];
-    virtual ~C_0086DC10() {}
+    virtual ~boost_detail_sp_counted_base_LANCER() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossEggLancer_CStateWallCrash : C_0086DC10 {
+struct boost_detail_sp_counted_impl_p_BossEggLancer_CStateWallCrash : boost_detail_sp_counted_base_LANCER {
     virtual ~boost_detail_sp_counted_impl_p_BossEggLancer_CStateWallCrash();
 };
 boost_detail_sp_counted_impl_p_BossEggLancer_CStateWallCrash::~boost_detail_sp_counted_impl_p_BossEggLancer_CStateWallCrash() {}
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00997C40 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggLancer_CStateWallLaser (vtable 0086DDA0) deriving from C_0086DC10
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggLancer_CStateWallLaser (vtable 0086DDA0) deriving from boost_detail_sp_counted_base_LANCER
 // (vtable 0086DC10), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15799,18 +15799,18 @@ boost_detail_sp_counted_impl_p_BossEggLancer_CStateWallCrash::~boost_detail_sp_c
 #include "common.h"
 #ifndef DEF_C_0086DC10
 #define DEF_C_0086DC10
-struct C_0086DC10 {
+struct boost_detail_sp_counted_base_LANCER {
     u8 unk0[0x10];
-    virtual ~C_0086DC10() {}
+    virtual ~boost_detail_sp_counted_base_LANCER() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossEggLancer_CStateWallLaser : C_0086DC10 {
+struct boost_detail_sp_counted_impl_p_BossEggLancer_CStateWallLaser : boost_detail_sp_counted_base_LANCER {
     virtual ~boost_detail_sp_counted_impl_p_BossEggLancer_CStateWallLaser();
 };
 boost_detail_sp_counted_impl_p_BossEggLancer_CStateWallLaser::~boost_detail_sp_counted_impl_p_BossEggLancer_CStateWallLaser() {}
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00997CA0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggLancer_CStateFootWorkWV (vtable 0086DDC0) deriving from C_0086DC10
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggLancer_CStateFootWorkWV (vtable 0086DDC0) deriving from boost_detail_sp_counted_base_LANCER
 // (vtable 0086DC10), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15818,18 +15818,18 @@ boost_detail_sp_counted_impl_p_BossEggLancer_CStateWallLaser::~boost_detail_sp_c
 #include "common.h"
 #ifndef DEF_C_0086DC10
 #define DEF_C_0086DC10
-struct C_0086DC10 {
+struct boost_detail_sp_counted_base_LANCER {
     u8 unk0[0x10];
-    virtual ~C_0086DC10() {}
+    virtual ~boost_detail_sp_counted_base_LANCER() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossEggLancer_CStateFootWorkWV : C_0086DC10 {
+struct boost_detail_sp_counted_impl_p_BossEggLancer_CStateFootWorkWV : boost_detail_sp_counted_base_LANCER {
     virtual ~boost_detail_sp_counted_impl_p_BossEggLancer_CStateFootWorkWV();
 };
 boost_detail_sp_counted_impl_p_BossEggLancer_CStateFootWorkWV::~boost_detail_sp_counted_impl_p_BossEggLancer_CStateFootWorkWV() {}
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00997D00 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086DDE0 (vtable 0086DDE0) deriving from C_0086DC10
+// Family template: MW C++ virtual destructor of a class C_0086DDE0 (vtable 0086DDE0) deriving from boost_detail_sp_counted_base_LANCER
 // (vtable 0086DC10), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15837,18 +15837,18 @@ boost_detail_sp_counted_impl_p_BossEggLancer_CStateFootWorkWV::~boost_detail_sp_
 #include "common.h"
 #ifndef DEF_C_0086DC10
 #define DEF_C_0086DC10
-struct C_0086DC10 {
+struct boost_detail_sp_counted_base_LANCER {
     u8 unk0[0x10];
-    virtual ~C_0086DC10() {}
+    virtual ~boost_detail_sp_counted_base_LANCER() {}
 };
 #endif
-struct C_0086DDE0 : C_0086DC10 {
+struct C_0086DDE0 : boost_detail_sp_counted_base_LANCER {
     virtual ~C_0086DDE0();
 };
 C_0086DDE0::~C_0086DDE0() {}
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00997D60 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086DE00 (vtable 0086DE00) deriving from C_0086DC10
+// Family template: MW C++ virtual destructor of a class C_0086DE00 (vtable 0086DE00) deriving from boost_detail_sp_counted_base_LANCER
 // (vtable 0086DC10), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15856,18 +15856,18 @@ C_0086DDE0::~C_0086DDE0() {}
 #include "common.h"
 #ifndef DEF_C_0086DC10
 #define DEF_C_0086DC10
-struct C_0086DC10 {
+struct boost_detail_sp_counted_base_LANCER {
     u8 unk0[0x10];
-    virtual ~C_0086DC10() {}
+    virtual ~boost_detail_sp_counted_base_LANCER() {}
 };
 #endif
-struct C_0086DE00 : C_0086DC10 {
+struct C_0086DE00 : boost_detail_sp_counted_base_LANCER {
     virtual ~C_0086DE00();
 };
 C_0086DE00::~C_0086DE00() {}
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00997DC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086DE20 (vtable 0086DE20) deriving from C_0086DC10
+// Family template: MW C++ virtual destructor of a class C_0086DE20 (vtable 0086DE20) deriving from boost_detail_sp_counted_base_LANCER
 // (vtable 0086DC10), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15875,18 +15875,18 @@ C_0086DE00::~C_0086DE00() {}
 #include "common.h"
 #ifndef DEF_C_0086DC10
 #define DEF_C_0086DC10
-struct C_0086DC10 {
+struct boost_detail_sp_counted_base_LANCER {
     u8 unk0[0x10];
-    virtual ~C_0086DC10() {}
+    virtual ~boost_detail_sp_counted_base_LANCER() {}
 };
 #endif
-struct C_0086DE20 : C_0086DC10 {
+struct C_0086DE20 : boost_detail_sp_counted_base_LANCER {
     virtual ~C_0086DE20();
 };
 C_0086DE20::~C_0086DE20() {}
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00997E20 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086DE40 (vtable 0086DE40) deriving from C_0086DC10
+// Family template: MW C++ virtual destructor of a class C_0086DE40 (vtable 0086DE40) deriving from boost_detail_sp_counted_base_LANCER
 // (vtable 0086DC10), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15894,18 +15894,18 @@ C_0086DE20::~C_0086DE20() {}
 #include "common.h"
 #ifndef DEF_C_0086DC10
 #define DEF_C_0086DC10
-struct C_0086DC10 {
+struct boost_detail_sp_counted_base_LANCER {
     u8 unk0[0x10];
-    virtual ~C_0086DC10() {}
+    virtual ~boost_detail_sp_counted_base_LANCER() {}
 };
 #endif
-struct C_0086DE40 : C_0086DC10 {
+struct C_0086DE40 : boost_detail_sp_counted_base_LANCER {
     virtual ~C_0086DE40();
 };
 C_0086DE40::~C_0086DE40() {}
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00997E80 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggLancer_CStateSpawn (vtable 0086DE60) deriving from C_0086DC10
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossEggLancer_CStateSpawn (vtable 0086DE60) deriving from boost_detail_sp_counted_base_LANCER
 // (vtable 0086DC10), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15913,18 +15913,18 @@ C_0086DE40::~C_0086DE40() {}
 #include "common.h"
 #ifndef DEF_C_0086DC10
 #define DEF_C_0086DC10
-struct C_0086DC10 {
+struct boost_detail_sp_counted_base_LANCER {
     u8 unk0[0x10];
-    virtual ~C_0086DC10() {}
+    virtual ~boost_detail_sp_counted_base_LANCER() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossEggLancer_CStateSpawn : C_0086DC10 {
+struct boost_detail_sp_counted_impl_p_BossEggLancer_CStateSpawn : boost_detail_sp_counted_base_LANCER {
     virtual ~boost_detail_sp_counted_impl_p_BossEggLancer_CStateSpawn();
 };
 boost_detail_sp_counted_impl_p_BossEggLancer_CStateSpawn::~boost_detail_sp_counted_impl_p_BossEggLancer_CStateSpawn() {}
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00997EE0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086DE80 (vtable 0086DE80) deriving from C_0086DC10
+// Family template: MW C++ virtual destructor of a class C_0086DE80 (vtable 0086DE80) deriving from boost_detail_sp_counted_base_LANCER
 // (vtable 0086DC10), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15932,75 +15932,75 @@ boost_detail_sp_counted_impl_p_BossEggLancer_CStateSpawn::~boost_detail_sp_count
 #include "common.h"
 #ifndef DEF_C_0086DC10
 #define DEF_C_0086DC10
-struct C_0086DC10 {
+struct boost_detail_sp_counted_base_LANCER {
     u8 unk0[0x10];
-    virtual ~C_0086DC10() {}
+    virtual ~boost_detail_sp_counted_base_LANCER() {}
 };
 #endif
-struct C_0086DE80 : C_0086DC10 {
+struct C_0086DE80 : boost_detail_sp_counted_base_LANCER {
     virtual ~C_0086DE80();
 };
 C_0086DE80::~C_0086DE80() {}
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00997F40 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086DEB0 (vtable 0086DEB0) deriving from C_0086DC10
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgDamage_LANCER (vtable 0086DEB0) deriving from boost_detail_sp_counted_base_LANCER
 // (vtable 0086DC10), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0086DEB0Fv
+// SYMBOL: __dt__55boost_detail_sp_counted_impl_p_Message_MsgDamage_LANCERFv
 #include "common.h"
 #ifndef DEF_C_0086DC10
 #define DEF_C_0086DC10
-struct C_0086DC10 {
+struct boost_detail_sp_counted_base_LANCER {
     u8 unk0[0x10];
-    virtual ~C_0086DC10() {}
+    virtual ~boost_detail_sp_counted_base_LANCER() {}
 };
 #endif
-struct C_0086DEB0 : C_0086DC10 {
-    virtual ~C_0086DEB0();
+struct boost_detail_sp_counted_impl_p_Message_MsgDamage_LANCER : boost_detail_sp_counted_base_LANCER {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgDamage_LANCER();
 };
-C_0086DEB0::~C_0086DEB0() {}
+boost_detail_sp_counted_impl_p_Message_MsgDamage_LANCER::~boost_detail_sp_counted_impl_p_Message_MsgDamage_LANCER() {}
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00997FA0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086DEE0 (vtable 0086DEE0) deriving from C_0086DC10
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_LANCER (vtable 0086DEE0) deriving from boost_detail_sp_counted_base_LANCER
 // (vtable 0086DC10), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0086DEE0Fv
+// SYMBOL: __dt__64boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_LANCERFv
 #include "common.h"
 #ifndef DEF_C_0086DC10
 #define DEF_C_0086DC10
-struct C_0086DC10 {
+struct boost_detail_sp_counted_base_LANCER {
     u8 unk0[0x10];
-    virtual ~C_0086DC10() {}
+    virtual ~boost_detail_sp_counted_base_LANCER() {}
 };
 #endif
-struct C_0086DEE0 : C_0086DC10 {
-    virtual ~C_0086DEE0();
+struct boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_LANCER : boost_detail_sp_counted_base_LANCER {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_LANCER();
 };
-C_0086DEE0::~C_0086DEE0() {}
+boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_LANCER::~boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_LANCER() {}
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00998000 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086DF00 (vtable 0086DF00) deriving from C_0086DC10
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_LANCER (vtable 0086DF00) deriving from boost_detail_sp_counted_base_LANCER
 // (vtable 0086DC10), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0086DF00Fv
+// SYMBOL: __dt__62boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_LANCERFv
 #include "common.h"
 #ifndef DEF_C_0086DC10
 #define DEF_C_0086DC10
-struct C_0086DC10 {
+struct boost_detail_sp_counted_base_LANCER {
     u8 unk0[0x10];
-    virtual ~C_0086DC10() {}
+    virtual ~boost_detail_sp_counted_base_LANCER() {}
 };
 #endif
-struct C_0086DF00 : C_0086DC10 {
-    virtual ~C_0086DF00();
+struct boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_LANCER : boost_detail_sp_counted_base_LANCER {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_LANCER();
 };
-C_0086DF00::~C_0086DF00() {}
+boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_LANCER::~boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_LANCER() {}
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00998060 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086DF30 (vtable 0086DF30) deriving from C_0086DC10
+// Family template: MW C++ virtual destructor of a class C_0086DF30 (vtable 0086DF30) deriving from boost_detail_sp_counted_base_LANCER
 // (vtable 0086DC10), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -16008,113 +16008,113 @@ C_0086DF00::~C_0086DF00() {}
 #include "common.h"
 #ifndef DEF_C_0086DC10
 #define DEF_C_0086DC10
-struct C_0086DC10 {
+struct boost_detail_sp_counted_base_LANCER {
     u8 unk0[0x10];
-    virtual ~C_0086DC10() {}
+    virtual ~boost_detail_sp_counted_base_LANCER() {}
 };
 #endif
-struct C_0086DF30 : C_0086DC10 {
+struct C_0086DF30 : boost_detail_sp_counted_base_LANCER {
     virtual ~C_0086DF30();
 };
 C_0086DF30::~C_0086DF30() {}
 
 /* PS2ROOT/BIN/LANCER.BIN 0x009980C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086DF60 (vtable 0086DF60) deriving from C_0086DC10
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgForwardAutoRunMode_LANCER (vtable 0086DF60) deriving from boost_detail_sp_counted_base_LANCER
 // (vtable 0086DC10), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0086DF60Fv
+// SYMBOL: __dt__67boost_detail_sp_counted_impl_p_Message_MsgForwardAutoRunMode_LANCERFv
 #include "common.h"
 #ifndef DEF_C_0086DC10
 #define DEF_C_0086DC10
-struct C_0086DC10 {
+struct boost_detail_sp_counted_base_LANCER {
     u8 unk0[0x10];
-    virtual ~C_0086DC10() {}
+    virtual ~boost_detail_sp_counted_base_LANCER() {}
 };
 #endif
-struct C_0086DF60 : C_0086DC10 {
-    virtual ~C_0086DF60();
+struct boost_detail_sp_counted_impl_p_Message_MsgForwardAutoRunMode_LANCER : boost_detail_sp_counted_base_LANCER {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgForwardAutoRunMode_LANCER();
 };
-C_0086DF60::~C_0086DF60() {}
+boost_detail_sp_counted_impl_p_Message_MsgForwardAutoRunMode_LANCER::~boost_detail_sp_counted_impl_p_Message_MsgForwardAutoRunMode_LANCER() {}
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00998120 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086DF90 (vtable 0086DF90) deriving from C_0086DC10
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetPosition_LANCER (vtable 0086DF90) deriving from boost_detail_sp_counted_base_LANCER
 // (vtable 0086DC10), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0086DF90Fv
+// SYMBOL: __dt__60boost_detail_sp_counted_impl_p_Message_MsgGetPosition_LANCERFv
 #include "common.h"
 #ifndef DEF_C_0086DC10
 #define DEF_C_0086DC10
-struct C_0086DC10 {
+struct boost_detail_sp_counted_base_LANCER {
     u8 unk0[0x10];
-    virtual ~C_0086DC10() {}
+    virtual ~boost_detail_sp_counted_base_LANCER() {}
 };
 #endif
-struct C_0086DF90 : C_0086DC10 {
-    virtual ~C_0086DF90();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetPosition_LANCER : boost_detail_sp_counted_base_LANCER {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetPosition_LANCER();
 };
-C_0086DF90::~C_0086DF90() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetPosition_LANCER::~boost_detail_sp_counted_impl_p_Message_MsgGetPosition_LANCER() {}
 
 /* PS2ROOT/BIN/MORAY.BIN 0x00992700 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086CB40 (vtable 0086CB40) deriving from C_0086CAB0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgDamage_MORAY (vtable 0086CB40) deriving from boost_detail_sp_counted_base_MORAY
 // (vtable 0086CAB0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0086CB40Fv
+// SYMBOL: __dt__54boost_detail_sp_counted_impl_p_Message_MsgDamage_MORAYFv
 #include "common.h"
 #ifndef DEF_C_0086CAB0
 #define DEF_C_0086CAB0
-struct C_0086CAB0 {
+struct boost_detail_sp_counted_base_MORAY {
     u8 unk0[0x10];
-    virtual ~C_0086CAB0() {}
+    virtual ~boost_detail_sp_counted_base_MORAY() {}
 };
 #endif
-struct C_0086CB40 : C_0086CAB0 {
-    virtual ~C_0086CB40();
+struct boost_detail_sp_counted_impl_p_Message_MsgDamage_MORAY : boost_detail_sp_counted_base_MORAY {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgDamage_MORAY();
 };
-C_0086CB40::~C_0086CB40() {}
+boost_detail_sp_counted_impl_p_Message_MsgDamage_MORAY::~boost_detail_sp_counted_impl_p_Message_MsgDamage_MORAY() {}
 
 /* PS2ROOT/BIN/MORAY.BIN 0x00992760 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086CB70 (vtable 0086CB70) deriving from C_0086CAB0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_MORAY (vtable 0086CB70) deriving from boost_detail_sp_counted_base_MORAY
 // (vtable 0086CAB0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0086CB70Fv
+// SYMBOL: __dt__61boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_MORAYFv
 #include "common.h"
 #ifndef DEF_C_0086CAB0
 #define DEF_C_0086CAB0
-struct C_0086CAB0 {
+struct boost_detail_sp_counted_base_MORAY {
     u8 unk0[0x10];
-    virtual ~C_0086CAB0() {}
+    virtual ~boost_detail_sp_counted_base_MORAY() {}
 };
 #endif
-struct C_0086CB70 : C_0086CAB0 {
-    virtual ~C_0086CB70();
+struct boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_MORAY : boost_detail_sp_counted_base_MORAY {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_MORAY();
 };
-C_0086CB70::~C_0086CB70() {}
+boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_MORAY::~boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_MORAY() {}
 
 /* PS2ROOT/BIN/MORAY.BIN 0x009927C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086CBA0 (vtable 0086CBA0) deriving from C_0086CAB0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_MORAY (vtable 0086CBA0) deriving from boost_detail_sp_counted_base_MORAY
 // (vtable 0086CAB0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0086CBA0Fv
+// SYMBOL: __dt__61boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_MORAYFv
 #include "common.h"
 #ifndef DEF_C_0086CAB0
 #define DEF_C_0086CAB0
-struct C_0086CAB0 {
+struct boost_detail_sp_counted_base_MORAY {
     u8 unk0[0x10];
-    virtual ~C_0086CAB0() {}
+    virtual ~boost_detail_sp_counted_base_MORAY() {}
 };
 #endif
-struct C_0086CBA0 : C_0086CAB0 {
-    virtual ~C_0086CBA0();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_MORAY : boost_detail_sp_counted_base_MORAY {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_MORAY();
 };
-C_0086CBA0::~C_0086CBA0() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_MORAY::~boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_MORAY() {}
 
 /* PS2ROOT/BIN/MORAY.BIN 0x0099F440 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossMoray_CStateDie (vtable 0086D1E0) deriving from C_0086CAB0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossMoray_CStateDie (vtable 0086D1E0) deriving from boost_detail_sp_counted_base_MORAY
 // (vtable 0086CAB0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -16122,18 +16122,18 @@ C_0086CBA0::~C_0086CBA0() {}
 #include "common.h"
 #ifndef DEF_C_0086CAB0
 #define DEF_C_0086CAB0
-struct C_0086CAB0 {
+struct boost_detail_sp_counted_base_MORAY {
     u8 unk0[0x10];
-    virtual ~C_0086CAB0() {}
+    virtual ~boost_detail_sp_counted_base_MORAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossMoray_CStateDie : C_0086CAB0 {
+struct boost_detail_sp_counted_impl_p_BossMoray_CStateDie : boost_detail_sp_counted_base_MORAY {
     virtual ~boost_detail_sp_counted_impl_p_BossMoray_CStateDie();
 };
 boost_detail_sp_counted_impl_p_BossMoray_CStateDie::~boost_detail_sp_counted_impl_p_BossMoray_CStateDie() {}
 
 /* PS2ROOT/BIN/MORAY.BIN 0x0099F4A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossMoray_CStateDamage (vtable 0086D200) deriving from C_0086CAB0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossMoray_CStateDamage (vtable 0086D200) deriving from boost_detail_sp_counted_base_MORAY
 // (vtable 0086CAB0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -16141,18 +16141,18 @@ boost_detail_sp_counted_impl_p_BossMoray_CStateDie::~boost_detail_sp_counted_imp
 #include "common.h"
 #ifndef DEF_C_0086CAB0
 #define DEF_C_0086CAB0
-struct C_0086CAB0 {
+struct boost_detail_sp_counted_base_MORAY {
     u8 unk0[0x10];
-    virtual ~C_0086CAB0() {}
+    virtual ~boost_detail_sp_counted_base_MORAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossMoray_CStateDamage : C_0086CAB0 {
+struct boost_detail_sp_counted_impl_p_BossMoray_CStateDamage : boost_detail_sp_counted_base_MORAY {
     virtual ~boost_detail_sp_counted_impl_p_BossMoray_CStateDamage();
 };
 boost_detail_sp_counted_impl_p_BossMoray_CStateDamage::~boost_detail_sp_counted_impl_p_BossMoray_CStateDamage() {}
 
 /* PS2ROOT/BIN/MORAY.BIN 0x0099F500 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossMoray_CStateFreeze (vtable 0086D220) deriving from C_0086CAB0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossMoray_CStateFreeze (vtable 0086D220) deriving from boost_detail_sp_counted_base_MORAY
 // (vtable 0086CAB0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -16160,18 +16160,18 @@ boost_detail_sp_counted_impl_p_BossMoray_CStateDamage::~boost_detail_sp_counted_
 #include "common.h"
 #ifndef DEF_C_0086CAB0
 #define DEF_C_0086CAB0
-struct C_0086CAB0 {
+struct boost_detail_sp_counted_base_MORAY {
     u8 unk0[0x10];
-    virtual ~C_0086CAB0() {}
+    virtual ~boost_detail_sp_counted_base_MORAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossMoray_CStateFreeze : C_0086CAB0 {
+struct boost_detail_sp_counted_impl_p_BossMoray_CStateFreeze : boost_detail_sp_counted_base_MORAY {
     virtual ~boost_detail_sp_counted_impl_p_BossMoray_CStateFreeze();
 };
 boost_detail_sp_counted_impl_p_BossMoray_CStateFreeze::~boost_detail_sp_counted_impl_p_BossMoray_CStateFreeze() {}
 
 /* PS2ROOT/BIN/MORAY.BIN 0x0099F560 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossMoray_CStateDrop (vtable 0086D240) deriving from C_0086CAB0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossMoray_CStateDrop (vtable 0086D240) deriving from boost_detail_sp_counted_base_MORAY
 // (vtable 0086CAB0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -16179,18 +16179,18 @@ boost_detail_sp_counted_impl_p_BossMoray_CStateFreeze::~boost_detail_sp_counted_
 #include "common.h"
 #ifndef DEF_C_0086CAB0
 #define DEF_C_0086CAB0
-struct C_0086CAB0 {
+struct boost_detail_sp_counted_base_MORAY {
     u8 unk0[0x10];
-    virtual ~C_0086CAB0() {}
+    virtual ~boost_detail_sp_counted_base_MORAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossMoray_CStateDrop : C_0086CAB0 {
+struct boost_detail_sp_counted_impl_p_BossMoray_CStateDrop : boost_detail_sp_counted_base_MORAY {
     virtual ~boost_detail_sp_counted_impl_p_BossMoray_CStateDrop();
 };
 boost_detail_sp_counted_impl_p_BossMoray_CStateDrop::~boost_detail_sp_counted_impl_p_BossMoray_CStateDrop() {}
 
 /* PS2ROOT/BIN/MORAY.BIN 0x0099F5C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossMoray_CStateAttack (vtable 0086D260) deriving from C_0086CAB0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossMoray_CStateAttack (vtable 0086D260) deriving from boost_detail_sp_counted_base_MORAY
 // (vtable 0086CAB0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -16198,18 +16198,18 @@ boost_detail_sp_counted_impl_p_BossMoray_CStateDrop::~boost_detail_sp_counted_im
 #include "common.h"
 #ifndef DEF_C_0086CAB0
 #define DEF_C_0086CAB0
-struct C_0086CAB0 {
+struct boost_detail_sp_counted_base_MORAY {
     u8 unk0[0x10];
-    virtual ~C_0086CAB0() {}
+    virtual ~boost_detail_sp_counted_base_MORAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossMoray_CStateAttack : C_0086CAB0 {
+struct boost_detail_sp_counted_impl_p_BossMoray_CStateAttack : boost_detail_sp_counted_base_MORAY {
     virtual ~boost_detail_sp_counted_impl_p_BossMoray_CStateAttack();
 };
 boost_detail_sp_counted_impl_p_BossMoray_CStateAttack::~boost_detail_sp_counted_impl_p_BossMoray_CStateAttack() {}
 
 /* PS2ROOT/BIN/MORAY.BIN 0x0099F620 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossMoray_CStateMove (vtable 0086D280) deriving from C_0086CAB0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossMoray_CStateMove (vtable 0086D280) deriving from boost_detail_sp_counted_base_MORAY
 // (vtable 0086CAB0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -16217,18 +16217,18 @@ boost_detail_sp_counted_impl_p_BossMoray_CStateAttack::~boost_detail_sp_counted_
 #include "common.h"
 #ifndef DEF_C_0086CAB0
 #define DEF_C_0086CAB0
-struct C_0086CAB0 {
+struct boost_detail_sp_counted_base_MORAY {
     u8 unk0[0x10];
-    virtual ~C_0086CAB0() {}
+    virtual ~boost_detail_sp_counted_base_MORAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossMoray_CStateMove : C_0086CAB0 {
+struct boost_detail_sp_counted_impl_p_BossMoray_CStateMove : boost_detail_sp_counted_base_MORAY {
     virtual ~boost_detail_sp_counted_impl_p_BossMoray_CStateMove();
 };
 boost_detail_sp_counted_impl_p_BossMoray_CStateMove::~boost_detail_sp_counted_impl_p_BossMoray_CStateMove() {}
 
 /* PS2ROOT/BIN/MORAY.BIN 0x0099F680 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossMoray_CStateSpawn (vtable 0086D2A0) deriving from C_0086CAB0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossMoray_CStateSpawn (vtable 0086D2A0) deriving from boost_detail_sp_counted_base_MORAY
 // (vtable 0086CAB0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -16236,183 +16236,183 @@ boost_detail_sp_counted_impl_p_BossMoray_CStateMove::~boost_detail_sp_counted_im
 #include "common.h"
 #ifndef DEF_C_0086CAB0
 #define DEF_C_0086CAB0
-struct C_0086CAB0 {
+struct boost_detail_sp_counted_base_MORAY {
     u8 unk0[0x10];
-    virtual ~C_0086CAB0() {}
+    virtual ~boost_detail_sp_counted_base_MORAY() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossMoray_CStateSpawn : C_0086CAB0 {
+struct boost_detail_sp_counted_impl_p_BossMoray_CStateSpawn : boost_detail_sp_counted_base_MORAY {
     virtual ~boost_detail_sp_counted_impl_p_BossMoray_CStateSpawn();
 };
 boost_detail_sp_counted_impl_p_BossMoray_CStateSpawn::~boost_detail_sp_counted_impl_p_BossMoray_CStateSpawn() {}
 
 /* PS2ROOT/BIN/MORAY.BIN 0x009A1120 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086D3F0 (vtable 0086D3F0) deriving from C_0086CAB0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetPosition_MORAY (vtable 0086D3F0) deriving from boost_detail_sp_counted_base_MORAY
 // (vtable 0086CAB0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0086D3F0Fv
+// SYMBOL: __dt__59boost_detail_sp_counted_impl_p_Message_MsgGetPosition_MORAYFv
 #include "common.h"
 #ifndef DEF_C_0086CAB0
 #define DEF_C_0086CAB0
-struct C_0086CAB0 {
+struct boost_detail_sp_counted_base_MORAY {
     u8 unk0[0x10];
-    virtual ~C_0086CAB0() {}
+    virtual ~boost_detail_sp_counted_base_MORAY() {}
 };
 #endif
-struct C_0086D3F0 : C_0086CAB0 {
-    virtual ~C_0086D3F0();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetPosition_MORAY : boost_detail_sp_counted_base_MORAY {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetPosition_MORAY();
 };
-C_0086D3F0::~C_0086D3F0() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetPosition_MORAY::~boost_detail_sp_counted_impl_p_Message_MsgGetPosition_MORAY() {}
 
 /* PS2ROOT/BIN/PHOENIX.BIN 0x00995190 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086BC90 (vtable 0086BC90) deriving from C_0086B9A0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgShakeCamera_PHOENIX (vtable 0086BC90) deriving from boost_detail_sp_counted_base_PHOENIX
 // (vtable 0086B9A0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0086BC90Fv
+// SYMBOL: __dt__61boost_detail_sp_counted_impl_p_Message_MsgShakeCamera_PHOENIXFv
 #include "common.h"
 #ifndef DEF_C_0086B9A0
 #define DEF_C_0086B9A0
-struct C_0086B9A0 {
+struct boost_detail_sp_counted_base_PHOENIX {
     u8 unk0[0x10];
-    virtual ~C_0086B9A0() {}
+    virtual ~boost_detail_sp_counted_base_PHOENIX() {}
 };
 #endif
-struct C_0086BC90 : C_0086B9A0 {
-    virtual ~C_0086BC90();
+struct boost_detail_sp_counted_impl_p_Message_MsgShakeCamera_PHOENIX : boost_detail_sp_counted_base_PHOENIX {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgShakeCamera_PHOENIX();
 };
-C_0086BC90::~C_0086BC90() {}
+boost_detail_sp_counted_impl_p_Message_MsgShakeCamera_PHOENIX::~boost_detail_sp_counted_impl_p_Message_MsgShakeCamera_PHOENIX() {}
 
 /* PS2ROOT/BIN/PHOENIX.BIN 0x009951F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086BCC0 (vtable 0086BCC0) deriving from C_0086B9A0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_PHOENIX (vtable 0086BCC0) deriving from boost_detail_sp_counted_base_PHOENIX
 // (vtable 0086B9A0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0086BCC0Fv
+// SYMBOL: __dt__63boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_PHOENIXFv
 #include "common.h"
 #ifndef DEF_C_0086B9A0
 #define DEF_C_0086B9A0
-struct C_0086B9A0 {
+struct boost_detail_sp_counted_base_PHOENIX {
     u8 unk0[0x10];
-    virtual ~C_0086B9A0() {}
+    virtual ~boost_detail_sp_counted_base_PHOENIX() {}
 };
 #endif
-struct C_0086BCC0 : C_0086B9A0 {
-    virtual ~C_0086BCC0();
+struct boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_PHOENIX : boost_detail_sp_counted_base_PHOENIX {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_PHOENIX();
 };
-C_0086BCC0::~C_0086BCC0() {}
+boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_PHOENIX::~boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_PHOENIX() {}
 
 /* PS2ROOT/BIN/PHOENIX.BIN 0x00995250 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086BCF0 (vtable 0086BCF0) deriving from C_0086B9A0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_PHOENIX (vtable 0086BCF0) deriving from boost_detail_sp_counted_base_PHOENIX
 // (vtable 0086B9A0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0086BCF0Fv
+// SYMBOL: __dt__63boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_PHOENIXFv
 #include "common.h"
 #ifndef DEF_C_0086B9A0
 #define DEF_C_0086B9A0
-struct C_0086B9A0 {
+struct boost_detail_sp_counted_base_PHOENIX {
     u8 unk0[0x10];
-    virtual ~C_0086B9A0() {}
+    virtual ~boost_detail_sp_counted_base_PHOENIX() {}
 };
 #endif
-struct C_0086BCF0 : C_0086B9A0 {
-    virtual ~C_0086BCF0();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_PHOENIX : boost_detail_sp_counted_base_PHOENIX {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_PHOENIX();
 };
-C_0086BCF0::~C_0086BCF0() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_PHOENIX::~boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_PHOENIX() {}
 
 /* PS2ROOT/BIN/PHOENIX.BIN 0x009952B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086BD20 (vtable 0086BD20) deriving from C_0086B9A0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgIsGround_PHOENIX (vtable 0086BD20) deriving from boost_detail_sp_counted_base_PHOENIX
 // (vtable 0086B9A0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0086BD20Fv
+// SYMBOL: __dt__58boost_detail_sp_counted_impl_p_Message_MsgIsGround_PHOENIXFv
 #include "common.h"
 #ifndef DEF_C_0086B9A0
 #define DEF_C_0086B9A0
-struct C_0086B9A0 {
+struct boost_detail_sp_counted_base_PHOENIX {
     u8 unk0[0x10];
-    virtual ~C_0086B9A0() {}
+    virtual ~boost_detail_sp_counted_base_PHOENIX() {}
 };
 #endif
-struct C_0086BD20 : C_0086B9A0 {
-    virtual ~C_0086BD20();
+struct boost_detail_sp_counted_impl_p_Message_MsgIsGround_PHOENIX : boost_detail_sp_counted_base_PHOENIX {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgIsGround_PHOENIX();
 };
-C_0086BD20::~C_0086BD20() {}
+boost_detail_sp_counted_impl_p_Message_MsgIsGround_PHOENIX::~boost_detail_sp_counted_impl_p_Message_MsgIsGround_PHOENIX() {}
 
 /* PS2ROOT/BIN/PHOENIX.BIN 0x0099CFD0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086BF10 (vtable 0086BF10) deriving from C_0086B9A0
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgIsGuarding_PHOENIX (vtable 0086BF10) deriving from boost_detail_sp_counted_base_PHOENIX
 // (vtable 0086B9A0), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0086BF10Fv
+// SYMBOL: __dt__60boost_detail_sp_counted_impl_p_Message_MsgIsGuarding_PHOENIXFv
 #include "common.h"
 #ifndef DEF_C_0086B9A0
 #define DEF_C_0086B9A0
-struct C_0086B9A0 {
+struct boost_detail_sp_counted_base_PHOENIX {
     u8 unk0[0x10];
-    virtual ~C_0086B9A0() {}
+    virtual ~boost_detail_sp_counted_base_PHOENIX() {}
 };
 #endif
-struct C_0086BF10 : C_0086B9A0 {
-    virtual ~C_0086BF10();
+struct boost_detail_sp_counted_impl_p_Message_MsgIsGuarding_PHOENIX : boost_detail_sp_counted_base_PHOENIX {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgIsGuarding_PHOENIX();
 };
-C_0086BF10::~C_0086BF10() {}
+boost_detail_sp_counted_impl_p_Message_MsgIsGuarding_PHOENIX::~boost_detail_sp_counted_impl_p_Message_MsgIsGuarding_PHOENIX() {}
 
 /* PS2ROOT/BIN/RAYBIRD.BIN 0x0098C560 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086D690 (vtable 0086D690) deriving from C_0086D520
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_RAYBIRD (vtable 0086D690) deriving from boost_detail_sp_counted_base_RAYBIRD
 // (vtable 0086D520), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0086D690Fv
+// SYMBOL: __dt__63boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_RAYBIRDFv
 #include "common.h"
 #ifndef DEF_C_0086D520
 #define DEF_C_0086D520
-struct C_0086D520 {
+struct boost_detail_sp_counted_base_RAYBIRD {
     u8 unk0[0x10];
-    virtual ~C_0086D520() {}
+    virtual ~boost_detail_sp_counted_base_RAYBIRD() {}
 };
 #endif
-struct C_0086D690 : C_0086D520 {
-    virtual ~C_0086D690();
+struct boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_RAYBIRD : boost_detail_sp_counted_base_RAYBIRD {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_RAYBIRD();
 };
-C_0086D690::~C_0086D690() {}
+boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_RAYBIRD::~boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_RAYBIRD() {}
 
 /* PS2ROOT/BIN/RAYBIRD.BIN 0x0098C5C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086D6B0 (vtable 0086D6B0) deriving from C_0086D520
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgForwardAutoRunMode_RAYBIRD (vtable 0086D6B0) deriving from boost_detail_sp_counted_base_RAYBIRD
 // (vtable 0086D520), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0086D6B0Fv
+// SYMBOL: __dt__68boost_detail_sp_counted_impl_p_Message_MsgForwardAutoRunMode_RAYBIRDFv
 #include "common.h"
 #ifndef DEF_C_0086D520
 #define DEF_C_0086D520
-struct C_0086D520 {
+struct boost_detail_sp_counted_base_RAYBIRD {
     u8 unk0[0x10];
-    virtual ~C_0086D520() {}
+    virtual ~boost_detail_sp_counted_base_RAYBIRD() {}
 };
 #endif
-struct C_0086D6B0 : C_0086D520 {
-    virtual ~C_0086D6B0();
+struct boost_detail_sp_counted_impl_p_Message_MsgForwardAutoRunMode_RAYBIRD : boost_detail_sp_counted_base_RAYBIRD {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgForwardAutoRunMode_RAYBIRD();
 };
-C_0086D6B0::~C_0086D6B0() {}
+boost_detail_sp_counted_impl_p_Message_MsgForwardAutoRunMode_RAYBIRD::~boost_detail_sp_counted_impl_p_Message_MsgForwardAutoRunMode_RAYBIRD() {}
 
 /* PS2ROOT/BIN/RAYBIRD.BIN 0x0098C620 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086D6E0 (vtable 0086D6E0) deriving from C_0086D520
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_RAYBIRD (vtable 0086D6E0) deriving from boost_detail_sp_counted_base_RAYBIRD
 // (vtable 0086D520), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0086D6E0Fv
+// SYMBOL: __dt__65boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_RAYBIRDFv
 #include "common.h"
 #ifndef DEF_C_0086D520
 #define DEF_C_0086D520
-struct C_0086D520 {
+struct boost_detail_sp_counted_base_RAYBIRD {
     u8 unk0[0x10];
-    virtual ~C_0086D520() {}
+    virtual ~boost_detail_sp_counted_base_RAYBIRD() {}
 };
 #endif
-struct C_0086D6E0 : C_0086D520 {
-    virtual ~C_0086D6E0();
+struct boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_RAYBIRD : boost_detail_sp_counted_base_RAYBIRD {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_RAYBIRD();
 };
-C_0086D6E0::~C_0086D6E0() {}
+boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_RAYBIRD::~boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_RAYBIRD() {}

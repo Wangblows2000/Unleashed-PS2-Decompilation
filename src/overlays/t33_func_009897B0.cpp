@@ -1,8 +1,8 @@
 #include "common.h"
-class C_0086DC10 {
+class boost_detail_sp_counted_base_LANCER {
 public:
     long use; long weak;
-    virtual ~C_0086DC10();
+    virtual ~boost_detail_sp_counted_base_LANCER();
     virtual void dispose();
     virtual void destroy();
     void release() {
@@ -13,7 +13,7 @@ public:
     }
 };
 struct Count {
-    C_0086DC10* pi;
+    boost_detail_sp_counted_base_LANCER* pi;
     Count(const Count& r) : pi(r.pi) { if (pi != 0) pi->use++; }
     ~Count() { if (pi != 0) pi->release(); }
 };

@@ -1,9 +1,9 @@
 #include "common.h"
 extern "C" void func_001F9760(void*, const void*);
-struct C_0086FC70 {
+struct CVector_KEEPER {
     f32 x; f32 y; f32 z;
-    C_0086FC70(const C_0086FC70& o) { func_001F9760(this, &o); }
-    virtual ~C_0086FC70() {}
+    CVector_KEEPER(const CVector_KEEPER& o) { func_001F9760(this, &o); }
+    virtual ~CVector_KEEPER() {}
 };
 struct Q { u8 b[0x40]; };
 struct P { u8 u0[0x14]; s32 u14; };
@@ -24,7 +24,7 @@ extern "C" void func_001FA090(Q*, f32, f32, f32);
 extern "C" void func_0024B630(void*, s32);
 extern "C" s32 func_002C5D30(s32, const void*, f32, s32, s32);
 extern "C" s32 func_002C5C30(s32, s32, s32, s32);
-extern "C" const C_0086FC70 D_007C2DD0;
+extern "C" const CVector_KEEPER D_007C2DD0;
 extern "C" const u8 D_007C2DE0[];
 extern void* D_008730C4;
 extern void* D_00873234;
@@ -57,9 +57,9 @@ extern "C" void func_0098E3F0(O* s, f32 t) {
             }
             func_002AF780(D_00873234, 4, &q, 0, 1);
             func_0024B630(w, s->uCC4);
-            { C_0086FC70 v(D_007C2DD0); PLAY(D_0099DF90, &v) }
-            { C_0086FC70 v(D_007C2DD0); PLAY(D_0099DEE8, &v) }
-            { C_0086FC70 v(D_007C2DD0); PLAY(D_0099DF18, &v) }
+            { CVector_KEEPER v(D_007C2DD0); PLAY(D_0099DF90, &v) }
+            { CVector_KEEPER v(D_007C2DD0); PLAY(D_0099DEE8, &v) }
+            { CVector_KEEPER v(D_007C2DD0); PLAY(D_0099DF18, &v) }
             s->u1248++;
         }
     }

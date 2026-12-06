@@ -2,7 +2,7 @@
  "template": "src/templates/w6_vec_neg_ret.cpp",
  "template_sha256": "14d4533b21366d6d5c1f001023ae040e703bf2fc3510e6da603f1bcd8fb75bfb",
  "generated_source": "src/families/w6_vec_neg_ret.cpp",
- "generated_source_sha256": "ed47d54102972ab64ac040da86d6bdd7053e4d12ccd9be76fb2ed0e3ae9323d3",
+ "generated_source_sha256": "f2916bc95e7faa9f066c8169fcfe08e9e974b077fa0f584e6a52023e297ad420",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -39,7 +39,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_0086E170": "0x0086E170"
+    "__vt__15CVector_DRAGOON": "0x0086E170"
    },
    "original_bytes_sha256": "b24f90d046d718f3c18aa3752bdac7fbf797e5d9568a8a1854ecebe033c7f818",
    "compiled_function_sha256": "8918981cbc72cbd14423f77a74c1da0ea3d74d9fcc9a87a3e434ff64893991d2",
@@ -90,7 +90,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_0086FC70": "0x0086FC70"
+    "__vt__14CVector_KEEPER": "0x0086FC70"
    },
    "original_bytes_sha256": "453984f9227f04e95ee05bcf78c0cb9a5d7f42629c6658f8e320392d053c03bb",
    "compiled_function_sha256": "8918981cbc72cbd14423f77a74c1da0ea3d74d9fcc9a87a3e434ff64893991d2",
@@ -107,7 +107,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_0086DC28": "0x0086DC28"
+    "__vt__14CVector_LANCER": "0x0086DC28"
    },
    "original_bytes_sha256": "ab57ff4ad777c9bb92730194caeef444a2b5137a8d75ff61728c67174189f962",
    "compiled_function_sha256": "8918981cbc72cbd14423f77a74c1da0ea3d74d9fcc9a87a3e434ff64893991d2",
@@ -141,7 +141,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_0086BA78": "0x0086BA78"
+    "__vt__15CVector_PHOENIX": "0x0086BA78"
    },
    "original_bytes_sha256": "201c49e9e8030be50d53aed7c156efba987e841e9c3080ec4c2191b296e4c52e",
    "compiled_function_sha256": "8918981cbc72cbd14423f77a74c1da0ea3d74d9fcc9a87a3e434ff64893991d2",
@@ -158,7 +158,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_0086D618": "0x0086D618"
+    "__vt__15CVector_RAYBIRD": "0x0086D618"
    },
    "original_bytes_sha256": "6f96714977b7ff29fe55a2d8fdabe6468aaf75fdb547fffc28ef2b630cdf2677",
    "compiled_function_sha256": "8918981cbc72cbd14423f77a74c1da0ea3d74d9fcc9a87a3e434ff64893991d2",

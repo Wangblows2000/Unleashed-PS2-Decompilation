@@ -6,7 +6,7 @@ extern void* D_00872F48;
 extern s32 D_008742F0;
 extern u8 D_008742EC;
 extern "C" u8 D_009A01C0[];
-class C_0086BA78 { public: f32 x, y, z; virtual ~C_0086BA78() {} };
+class CVector_PHOENIX { public: f32 x, y, z; virtual ~CVector_PHOENIX() {} };
 class V { public: virtual ~V(); };
 class R { public: virtual ~R(); u16 u4; s16 u6; };
 struct CD_DisplayerBase { char b[0x2C]; ~CD_DisplayerBase(); };
@@ -20,7 +20,7 @@ public:
     CD_DisplayerBase m590;
     R* p5bc;
     char p2[0x5D0 - 0x5C0];
-    C_0086BA78 m5d0;
+    CVector_PHOENIX m5d0;
     char p3[0x5F8 - 0x5E0];
     V* p5f8;
     u8 u5fc;

@@ -1,8 +1,8 @@
 #include "common.h"
-class C_0086DC10 {
+class boost_detail_sp_counted_base_LANCER {
 public:
     long use; long weak;
-    virtual ~C_0086DC10();
+    virtual ~boost_detail_sp_counted_base_LANCER();
     virtual void dispose();
     virtual void destroy();
     void release() {
@@ -14,10 +14,10 @@ public:
 };
 struct SP {
     void* px;
-    C_0086DC10* pn;
+    boost_detail_sp_counted_base_LANCER* pn;
     SP& operator=(const SP& r) {
         px = r.px;
-        C_0086DC10* t = r.pn;
+        boost_detail_sp_counted_base_LANCER* t = r.pn;
         if (t != pn) {
             if (t != 0) t->use++;
             if (pn != 0) pn->release();

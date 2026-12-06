@@ -32,8 +32,8 @@ struct O : O_B {
     virtual s32 v28();
     u8 unk20[0xA60 - 0x20]; f32 unkA60; u8 pad[0xB10 - 0xA64]; u8 unkB10[16]; u8 pad2[0xCC0 - 0xB20]; u8 unkCC0[16];
 };
-struct C_0086BA78 { u32 unk0[3]; virtual ~C_0086BA78() {} virtual void unk_v1(); };
-extern "C" C_0086BA78 func_00984190(void* a, void* b);
+struct CVector_PHOENIX { u32 unk0[3]; virtual ~CVector_PHOENIX() {} virtual void unk_v1(); };
+extern "C" CVector_PHOENIX func_00984190(void* a, void* b);
 extern "C" void func_001F94D0(void*, f32);
 extern "C" void func_00995B40(O*, s32, s32, s32);
 extern "C" void func_0099A9A0(O* s) {

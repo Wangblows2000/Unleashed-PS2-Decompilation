@@ -49,22 +49,22 @@ CD_CVector_92::~CD_CVector_92() {}
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x00988420 (88 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: MW C++ non-virtual destructor of CD_00988420 whose member at +0 is of polymorphic class C_0086E170
+// Family template: MW C++ non-virtual destructor of CD_00988420 whose member at +0 is of polymorphic class CVector_DRAGOON
 // (vtable 0086E170, vptr at +12, inline empty destructor: only the vptr store remains).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__11CD_00988420Fv
 #include "common.h"
 #ifndef DEF_C_0086E170
 #define DEF_C_0086E170
-struct C_0086E170 {
+struct CVector_DRAGOON {
 #if 12 > 0
     u8 unk0[12];
 #endif
-    virtual ~C_0086E170() {}
+    virtual ~CVector_DRAGOON() {}
 };
 #endif
 struct CD_00988420 {
-    C_0086E170 m0;
+    CVector_DRAGOON m0;
     ~CD_00988420();
 };
 CD_00988420::~CD_00988420() {}
@@ -72,22 +72,22 @@ CD_00988420::~CD_00988420() {}
 
 /* PS2ROOT/BIN/PHOENIX.BIN 0x00991BA0 (88 bytes) */
 #if FAMILY_INSTANCE == 3
-// Family template: MW C++ non-virtual destructor of CD_00991BA0 whose member at +0 is of polymorphic class C_0086BA78
+// Family template: MW C++ non-virtual destructor of CD_00991BA0 whose member at +0 is of polymorphic class CVector_PHOENIX
 // (vtable 0086BA78, vptr at +12, inline empty destructor: only the vptr store remains).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__11CD_00991BA0Fv
 #include "common.h"
 #ifndef DEF_C_0086BA78
 #define DEF_C_0086BA78
-struct C_0086BA78 {
+struct CVector_PHOENIX {
 #if 12 > 0
     u8 unk0[12];
 #endif
-    virtual ~C_0086BA78() {}
+    virtual ~CVector_PHOENIX() {}
 };
 #endif
 struct CD_00991BA0 {
-    C_0086BA78 m0;
+    CVector_PHOENIX m0;
     ~CD_00991BA0();
 };
 CD_00991BA0::~CD_00991BA0() {}

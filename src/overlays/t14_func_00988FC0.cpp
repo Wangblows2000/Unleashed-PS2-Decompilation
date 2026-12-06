@@ -1,8 +1,8 @@
 #include "common.h"
-struct C_0086FC70 {
+struct CVector_KEEPER {
     f32 x; f32 y; f32 z;
-    C_0086FC70(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
-    virtual ~C_0086FC70() {}
+    CVector_KEEPER(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
+    virtual ~CVector_KEEPER() {}
 };
 struct Q { u8 b[0x40]; };
 struct P { u8 u0[0x10]; s32 u10; };
@@ -45,8 +45,8 @@ static inline void setanim(O* s, u32 a, s32 b, s32 c, f32 f) {
 }
 extern "C" void func_00278C80(O*, void*, void*, f32, f32, f32);
 extern "C" X16 func_001F8A30(void*);
-extern "C" C_0086FC70 func_001F9C80(const X16&);
-extern "C" C_0086FC70 func_00984890(void*, const C_0086FC70&);
+extern "C" CVector_KEEPER func_001F9C80(const X16&);
+extern "C" CVector_KEEPER func_00984890(void*, const CVector_KEEPER&);
 extern "C" void func_002F72F0(void*, s32, O*);
 extern "C" s32 D_0099DD20[];
 extern "C" void func_00988FC0(O* s) {

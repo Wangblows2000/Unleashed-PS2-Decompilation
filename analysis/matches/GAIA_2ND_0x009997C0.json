@@ -19,7 +19,7 @@
     "D_009A02E0": "0x009A02E0",
     "__ct__16CC_EnemyShotBaseFv": "0x003783C0",
     "__dt__11CD_009853A0Fv": "0x009853A0",
-    "__vt__10C_0086F090": "0x0086F090",
+    "__vt__16CVector_GAIA_2ND": "0x0086F090",
     "__vt__19CDarkGaiaSecondBall": "0x0086F4E0",
     "func_00109F00": "0x00109F00",
     "func_001F94C0": "0x001F94C0",
@@ -60,12 +60,12 @@
     {
       "offset": "0x48",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F090"
+      "symbol": "__vt__16CVector_GAIA_2ND"
     },
     {
       "offset": "0x50",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F090"
+      "symbol": "__vt__16CVector_GAIA_2ND"
     },
     {
       "offset": "0x58",
@@ -75,12 +75,12 @@
     {
       "offset": "0x60",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F090"
+      "symbol": "__vt__16CVector_GAIA_2ND"
     },
     {
       "offset": "0x68",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F090"
+      "symbol": "__vt__16CVector_GAIA_2ND"
     },
     {
       "offset": "0x6c",
@@ -90,12 +90,12 @@
     {
       "offset": "0x74",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F090"
+      "symbol": "__vt__16CVector_GAIA_2ND"
     },
     {
       "offset": "0x7c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F090"
+      "symbol": "__vt__16CVector_GAIA_2ND"
     },
     {
       "offset": "0x80",
@@ -205,12 +205,12 @@
     {
       "offset": "0x15c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F090"
+      "symbol": "__vt__16CVector_GAIA_2ND"
     },
     {
       "offset": "0x164",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F090"
+      "symbol": "__vt__16CVector_GAIA_2ND"
     },
     {
       "offset": "0x170",
@@ -220,12 +220,12 @@
     {
       "offset": "0x178",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F090"
+      "symbol": "__vt__16CVector_GAIA_2ND"
     },
     {
       "offset": "0x180",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F090"
+      "symbol": "__vt__16CVector_GAIA_2ND"
     },
     {
       "offset": "0x17c",
@@ -560,11 +560,11 @@
     "executable_sha256": "2e7fe453d1e08b219a25aa2966cde5c5d3ef58bce877ebbc82a3f013b6683332",
     "original_bytes_sha256": "ed72c11dcf097b3caf2fac2f2ccced08890e0e60c7ecbc2a16d4700d9ed8dd50",
     "source": "src/overlays/t31_func_009997C0.cpp",
-    "source_sha256": "44434552166faff748ff377dbad5b7e146d64e16abad4af69b5767c2aac80d7e",
+    "source_sha256": "aef7d92fedcad22ba62e287e37d28bc4288500ea7bca49968d14bd11cbdcd3a3",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "be327ef8679ca23b0897d989e8236f150a3b4ffde0a723cd6ab02c5d1d70342c",
+    "object_sha256": "5235b576a420287df7823431717be268cf8b07687b0da88955e2935fc44c1472",
     "compiled_function_sha256": "e8f90ec97c98c8f33dc4aba653abc3d45bfdbb27abec7d77062903c1066fc5ad"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

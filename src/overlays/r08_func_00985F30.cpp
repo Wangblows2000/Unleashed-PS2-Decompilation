@@ -3,17 +3,17 @@ extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void func_001F94C0(void*);
 extern "C" void func_001F9760(void*, const void*);
 extern "C" void func_001FA490(void*, const void*);
-class C_0086DC28 {
+class CVector_LANCER {
 public:
     f32 x, y, z;
-    C_0086DC28() { func_001F94C0(this); }
-    C_0086DC28(const C_0086DC28& o) { func_001F9760(this, &o); }
-    C_0086DC28(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0086DC28() {}
+    CVector_LANCER() { func_001F94C0(this); }
+    CVector_LANCER(const CVector_LANCER& o) { func_001F9760(this, &o); }
+    CVector_LANCER(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_LANCER() {}
 };
-typedef C_0086DC28 V;
-class C_0086DB50 { public: s32 a; char pad[8]; C_0086DB50() : a(0) {} virtual ~C_0086DB50() {} };
-class C_0086DB20 : public C_0086DB50 { public: C_0086DB20() {} virtual ~C_0086DB20() {} };
+typedef CVector_LANCER V;
+class CMessage_LANCER { public: s32 a; char pad[8]; CMessage_LANCER() : a(0) {} virtual ~CMessage_LANCER() {} };
+class Message_MsgIsDead_LANCER : public CMessage_LANCER { public: Message_MsgIsDead_LANCER() {} virtual ~Message_MsgIsDead_LANCER() {} };
 struct M { u8 b[0x40]; M() {} M& operator=(const M& o) { func_001FA490(this, &o); return *this; } };
 struct M2 { u32 w[16]; M2() {} M2& operator=(const M2& o) { const u32* s = o.w; u32* d = w; for (int i = 8; i > 0; i--) { d[0] = s[0]; d[1] = s[1]; d += 2; s += 2; } return *this; } };
 struct M3 { u8 b[0x40]; };
@@ -25,7 +25,7 @@ public:
     char pad[0x1C];
     V8(0) V8(1) V8(2) V8(3) V8(4) V8(5) V8(6)
     virtual void v56(); virtual void v57(); virtual void v58(); virtual void v59(); virtual void v60();
-    virtual s32 v61(C_0086DB50*);
+    virtual s32 v61(CMessage_LANCER*);
 };
 class P594 {
 public:
@@ -113,7 +113,7 @@ extern "C" void func_00985F30(O* s, f32 dt) {
     s->u9E8 = (s32)((f32)s->u9E8 + dt);
     UnkVirt_00985F30* p = func_001ED790(D_00872F48, 0, 0);
     if (p) {
-        C_0086DB20 c;
+        Message_MsgIsDead_LANCER c;
         if (p->v61(&c)) func_00447FE0(s->p994, 0.0f, 8, 0);
     }
     V pos(s->v520);

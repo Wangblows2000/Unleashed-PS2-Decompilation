@@ -49,49 +49,49 @@ public:
 };
 typedef C_008621F8 V;
 struct M924B50 { f32 m[16]; M924B50() {} };
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
     long weak_count_;
-    C_008621C0() : use_count_(1), weak_count_(1) {}
-    virtual ~C_008621C0() {}
+    boost_detail_sp_counted_base_ENM_DAY() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
-struct C_00862330 {
-    virtual ~C_00862330() {}
+struct std_exception_ENM_DAY {
+    virtual ~std_exception_ENM_DAY() {}
 };
-struct C_00862320 : C_00862330 {
+struct std_bad_alloc_ENM_DAY : std_exception_ENM_DAY {
 };
-extern "C" void func_000D15C0(const C_00862330& e);
-class C_00862350 {
+extern "C" void func_000D15C0(const std_exception_ENM_DAY& e);
+class CMessage_ENM_DAY {
 public:
     s32 a;
     u8 pad4[8];
-    C_00862350() : a(0) {}
-    virtual ~C_00862350() {}
+    CMessage_ENM_DAY() : a(0) {}
+    virtual ~CMessage_ENM_DAY() {}
 };
-class C_00862340 : public C_00862350 {
+class CMessageTypeGet_ENM_DAY : public CMessage_ENM_DAY {
 public:
-    C_00862340() {}
-    virtual ~C_00862340();
+    CMessageTypeGet_ENM_DAY() {}
+    virtual ~CMessageTypeGet_ENM_DAY();
 };
-class C_00865528 : public C_00862340 {
+class Message_MsgIsBoost_ENM_DAY : public CMessageTypeGet_ENM_DAY {
 public:
     u8 b10;
-    C_00865528() : b10(0) {}
-    virtual ~C_00865528();
+    Message_MsgIsBoost_ENM_DAY() : b10(0) {}
+    virtual ~Message_MsgIsBoost_ENM_DAY();
 };
-struct C_00865510 : C_008621C0 {
-    C_00865528* px_;
-    C_00865510(C_00865528* p) : px_(p) {}
-    virtual ~C_00865510();
+struct boost_detail_sp_counted_impl_p_Message_MsgIsBoost_ENM_DAY : boost_detail_sp_counted_base_ENM_DAY {
+    Message_MsgIsBoost_ENM_DAY* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgIsBoost_ENM_DAY(Message_MsgIsBoost_ENM_DAY* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgIsBoost_ENM_DAY();
 };
-extern "C" void func_008D2760(void* pn, C_00865528* p, C_00865528* q);
+extern "C" void func_008D2760(void* pn, Message_MsgIsBoost_ENM_DAY* p, Message_MsgIsBoost_ENM_DAY* q);
 struct UnkSharedCount5528 {
-    C_008621C0* pi_;
-    UnkSharedCount5528(C_00865528* p) : pi_(0) {
-        pi_ = new C_00865510(p);
+    boost_detail_sp_counted_base_ENM_DAY* pi_;
+    UnkSharedCount5528(Message_MsgIsBoost_ENM_DAY* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgIsBoost_ENM_DAY(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_00862320());
+            func_000D15C0(std_bad_alloc_ENM_DAY());
         }
     }
     operator const UnkSharedCount&() const { return *(const UnkSharedCount*)this; }
@@ -100,9 +100,9 @@ struct UnkSharedCount5528 {
     }
 };
 struct UnkSharedPtr5528 {
-    C_00865528* px;
+    Message_MsgIsBoost_ENM_DAY* px;
     UnkSharedCount5528 pn;
-    UnkSharedPtr5528(C_00865528* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr5528(Message_MsgIsBoost_ENM_DAY* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 struct S_00924B50 {
     u8 pad0[0x20];
@@ -214,7 +214,7 @@ extern "C" void func_00924B50(S_00924B50* s) {
         if (func_001F9D00(&m).y < 1.0f) s->i9A8++;
     }
     default: {
-        UnkSharedPtr5528 sp(new C_00865528());
+        UnkSharedPtr5528 sp(new Message_MsgIsBoost_ENM_DAY());
         InvokeTargetByIdWithFileLine(s->m20, D_009449D0, 0xA94, func_001ED750(D_00872F48, 0, 0), sp);
         {
             V p(s->v1770);

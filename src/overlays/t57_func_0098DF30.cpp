@@ -21,7 +21,7 @@ static inline void* Mgr() {
     return D_00873234;
 }
 struct M { u8 b[0x40]; };
-struct C_0086DC28 { f32 x, y, z; C_0086DC28(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {} virtual ~C_0086DC28() {} };
+struct CVector_LANCER { f32 x, y, z; CVector_LANCER(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {} virtual ~CVector_LANCER() {} };
 struct R { u8 p[0xA0]; f32 fA0; f32 fA4; };
 struct T0 { u8 p[0x1C]; };
 struct T : T0 {
@@ -37,7 +37,7 @@ struct S { u8 p[0x5C]; s32 w5C; };
 extern "C" T* func_00164070(S*);
 extern "C" void func_001FA490(M*, const void*);
 extern "C" void func_001F9F50(M*, s32);
-extern "C" void func_001FA0B0(M*, const C_0086DC28*);
+extern "C" void func_001FA0B0(M*, const CVector_LANCER*);
 extern "C" void func_0098DF30(S* s, s32 mode) {
     T* t = func_00164070(s);
     if (mode == 2) {
@@ -45,7 +45,7 @@ extern "C" void func_0098DF30(S* s, s32 mode) {
     } else {
         M m;
         func_001FA490(&m, t->v24());
-        C_0086DC28 v(0.0f, t->r9D8->fA0, t->r9D8->fA4);
+        CVector_LANCER v(0.0f, t->r9D8->fA0, t->r9D8->fA4);
         func_001F9F50(&m, 0x8000);
         func_001FA0B0(&m, &v);
         if (mode == 0) {

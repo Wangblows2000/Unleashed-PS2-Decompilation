@@ -4,7 +4,7 @@
 /* PS2ROOT/BIN/LANCER.BIN 0x00992720 (108 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: r = func_001ED790(D_00872F48, 0, 0); if (r) { C_0086DB00 t(byte arg); r->vslot105(&t); } with a temporary
-// message object (class C_0086DB00 derived from C_0086DB50, byte at +0x10, vptr at +0xC); the inlined destructor restores the base
+// message object (class C_0086DB00 derived from CMessage_LANCER, byte at +0x10, vptr at +0xC); the inlined destructor restores the base
 // vptr. Same idiom as the MORAY func_009862B0 (slot 150). Names UNKNOWN.
 // SYMBOL: func_00992720
 #include "common.h"
@@ -121,15 +121,15 @@ struct R_W18 {
     virtual void v105(void* p);
 };
 #endif
-struct C_0086DB50 {
+struct CMessage_LANCER {
     s32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0086DB50() : unk0(0) {}
+    CMessage_LANCER() : unk0(0) {}
     virtual void v0();
-    ~C_0086DB50() {}
+    ~CMessage_LANCER() {}
 };
-struct C_0086DB00 : C_0086DB50 {
+struct C_0086DB00 : CMessage_LANCER {
     u8 unk10;
     C_0086DB00(u8 v) : unk10(v) {}
     virtual void v0();

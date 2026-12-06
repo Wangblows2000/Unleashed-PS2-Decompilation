@@ -1,10 +1,10 @@
 #include "common.h"
 extern "C" void func_001F9760(void*, const void*);
-struct C_0086D618 {
+struct CVector_RAYBIRD {
     f32 x, y, z;
-    C_0086D618(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    C_0086D618(const C_0086D618& o) { func_001F9760(this, &o); }
-    virtual ~C_0086D618() {}
+    CVector_RAYBIRD(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    CVector_RAYBIRD(const CVector_RAYBIRD& o) { func_001F9760(this, &o); }
+    virtual ~CVector_RAYBIRD() {}
 };
 struct M { u8 b[0x40]; M() {} M(const M& o); };
 struct E { u8 p[0x200]; u8 m200[0x40]; u8 m240[0x40]; };
@@ -26,20 +26,20 @@ struct S : S_B {
     u8 p0[0x9A0 - 0x20]; s32 w9A0; u8 p1[0x9B4 - 0x9A4]; f32 f9B4; f32 f9B8; u8 p2[0x9C0 - 0x9BC];
     u8 u9C0[0x10]; u8 u9D0[0x10]; u8 p3[0xAB4 - 0x9E0]; s32 wAB4; f32 fAB8; u8 p4[0xAC8 - 0xABC];
     Arr aAC8; u8 p5[0xAFC - 0xADC]; s32 wAFC; u8 p6[0xBB0 - 0xB00]; u8 uBB0[0x10]; u8 uBC0[0x10];
-    V3 vBD0; u8 p7[0xBE4 - 0xBE0]; f32 fBE4; u8 p8[0xBF0 - 0xBE8]; C_0086D618 vBF0; f32 fC00;
+    V3 vBD0; u8 p7[0xBE4 - 0xBE0]; f32 fBE4; u8 p8[0xBF0 - 0xBE8]; CVector_RAYBIRD vBF0; f32 fC00;
     u8 p9[0xC10 - 0xC04]; s32 wC10;
 };
 extern void* D_00873260;
 extern "C" s32 func_00986A00(S*, f32, f32);
 extern "C" s32 func_002C5C30(s32, s32, s32, s32);
-extern "C" C_0086D618 func_00985180(const void*, const void*);
-extern "C" C_0086D618 func_009861C0(const void*, const void*);
-extern "C" C_0086D618 func_009861D0(const void*, const void*);
-extern "C" C_0086D618 func_009860F0(const void*, f32);
-extern "C" C_0086D618 func_00989490(const void*, f32);
-extern "C" C_0086D618 func_00986320(S*, C_0086D618);
-extern "C" C_0086D618 func_00985140(const void*);
-extern "C" M func_009863C0(S*, C_0086D618, C_0086D618);
+extern "C" CVector_RAYBIRD func_00985180(const void*, const void*);
+extern "C" CVector_RAYBIRD func_009861C0(const void*, const void*);
+extern "C" CVector_RAYBIRD func_009861D0(const void*, const void*);
+extern "C" CVector_RAYBIRD func_009860F0(const void*, f32);
+extern "C" CVector_RAYBIRD func_00989490(const void*, f32);
+extern "C" CVector_RAYBIRD func_00986320(S*, CVector_RAYBIRD);
+extern "C" CVector_RAYBIRD func_00985140(const void*);
+extern "C" M func_009863C0(S*, CVector_RAYBIRD, CVector_RAYBIRD);
 extern "C" M func_001FA500(const void*, const void*);
 extern "C" M func_001F9E20(const M*);
 static inline M mul(const void* a, const void* b) { return func_001FA500(a, b); }
@@ -73,15 +73,15 @@ extern "C" void func_00988E40(S* s) {
             if (s->w9A0 == 0) return;
             if (s->w9A0 == 1) {
                 func_00985180(s->u9C0, &s->vBD0);
-                func_00985180(s->u9D0, &C_0086D618(s->vBD0.x, 1.5f, -10.0f));
+                func_00985180(s->u9D0, &CVector_RAYBIRD(s->vBD0.x, 1.5f, -10.0f));
                 s->f9B4 = 0.0f;
                 s->f9B8 = 1.0f;
                 s->fBE4 = 90.0f;
                 s->fC00 = 90.0f;
             } else {
-                func_00985180(&s->vBF0, &C_0086D618(0.0f, 1.0f, -5.0f));
+                func_00985180(&s->vBF0, &CVector_RAYBIRD(0.0f, 1.0f, -5.0f));
                 s->fC00 = 0.0f;
-                C_0086D618 c = func_009861D0(s->uBB0, &func_00986320(s, s->vBF0));
+                CVector_RAYBIRD c = func_009861D0(s->uBB0, &func_00986320(s, s->vBF0));
                 M m = func_009863C0(s, c, func_00985140(s->uBC0));
                 for (u32 i = 0; i < s->aAC8.n; i++) {
                     M q = mul(s->aAC8.at(i)->m200, s->aAC8.get(i)->m240);
@@ -99,7 +99,7 @@ extern "C" void func_00988E40(S* s) {
     case 3:
         if (!(s->f9B4 < s->f9B8)) {
             func_00985180(s->u9C0, &s->vBD0);
-            func_00985180(s->u9D0, &C_0086D618(s->vBD0.x, s->vBD0.y, 40.0f));
+            func_00985180(s->u9D0, &CVector_RAYBIRD(s->vBD0.x, s->vBD0.y, 40.0f));
             s->f9B4 = 0.0f;
             s->f9B8 = 1.0f;
             s32 b;
@@ -115,8 +115,8 @@ extern "C" void func_00988E40(S* s) {
         } else {
             func_00985180(&s->vBD0, s->u9D0);
             if (s->w9A0 == 4) {
-                func_00985180(s->u9C0, &C_0086D618(0.0f, 1.0f, s->vBD0.z));
-                func_00985180(s->u9D0, &C_0086D618(0.0f, 1.0f, 3.0f));
+                func_00985180(s->u9C0, &CVector_RAYBIRD(0.0f, 1.0f, s->vBD0.z));
+                func_00985180(s->u9D0, &CVector_RAYBIRD(0.0f, 1.0f, 3.0f));
                 s->f9B4 = 0.0f;
                 s->f9B8 = 1.0f;
                 s->fBE4 = 0.0f;

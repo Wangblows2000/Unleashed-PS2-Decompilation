@@ -37,9 +37,11 @@
    "compiled_function_sha256": "2f6144df829ddb093054d57645397cdd511169fe02bcb3b7fefaa0cec21e0a65",
    "reasons": [
     "R7 .lit4:@37 (4 bytes) content verified at 0x00870678"
-   ]
+   ],
+   "symbol_addr": "func_0095F4D0"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

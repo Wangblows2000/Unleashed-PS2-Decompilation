@@ -20,7 +20,7 @@
     "__ct__11CC_0098F600Fv": "0x0098F600",
     "__ct__20CO_0098D2F0_0098F3A0FPCv": "0x0098D2F0",
     "__dt__20CO_0098D2F0_0098F3A0Fv": "0x0098F3A0",
-    "__vt__10C_0086C1D8": "0x0086C1D8",
+    "__vt__14CVector_BEETLE": "0x0086C1D8",
     "func_001620C0": "0x001620C0",
     "func_001F9760": "0x001F9760",
     "func_001F9D00": "0x001F9D00",
@@ -42,12 +42,12 @@
     {
       "offset": "0x3c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086C1D8"
+      "symbol": "__vt__14CVector_BEETLE"
     },
     {
       "offset": "0x44",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086C1D8"
+      "symbol": "__vt__14CVector_BEETLE"
     },
     {
       "offset": "0x4c",
@@ -57,12 +57,12 @@
     {
       "offset": "0x54",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086C1D8"
+      "symbol": "__vt__14CVector_BEETLE"
     },
     {
       "offset": "0x5c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086C1D8"
+      "symbol": "__vt__14CVector_BEETLE"
     },
     {
       "offset": "0x58",
@@ -187,12 +187,12 @@
     {
       "offset": "0x288",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086C1D8"
+      "symbol": "__vt__14CVector_BEETLE"
     },
     {
       "offset": "0x290",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086C1D8"
+      "symbol": "__vt__14CVector_BEETLE"
     }
   ],
   "word_diffs": [
@@ -362,11 +362,11 @@
     "executable_sha256": "37b31e79cdfc6e159983df2a3edf213685cd5ff3c787626dd858d38f3ac0ffce",
     "original_bytes_sha256": "e1f1253126987cbe21d23075d8489ca1f22537c6a17a57924022ac17ec56ca60",
     "source": "src/overlays/r10_func_00994200.cpp",
-    "source_sha256": "d9eacfb488159a20146646e4f05fe81c9ad519d4bf6d92c7a2c50ea6f26f976b",
+    "source_sha256": "47b9df91a89ca804739d52103f87e7e5d9ab5c75376bc3952a819464189c2154",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "381cb7ab323fbb676a68b5c7a399c3d51c4631759e7fa04e8839a137c738e37e",
+    "object_sha256": "07bc94e4514dca7b7b2bdd2ee5e77b9abf6d3f7c4a5137d4b53fc49cd53bd7b6",
     "compiled_function_sha256": "c6a97b2269525d0e33a02ee35f7c4a6b23c301523c4e1185548f955eb1b10fbc"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

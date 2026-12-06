@@ -3,17 +3,17 @@
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00987E20 (160 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: build a 64-byte matrix m = func_001F8A30(func_001F90B0(C_0086DC28(0,0,1), ang, C_0086DC28(0,1,0))) (a rotation
+// Family template: build a 64-byte matrix m = func_001F8A30(func_001F90B0(CVector_LANCER(0,0,1), ang, CVector_LANCER(0,1,0))) (a rotation
 // about +Y: axis/angle -> quaternion -> matrix), then func_001F9D70(&m, src) (multiply) and func_001FA490(out, &m) (copy to
-// out). C_0086DC28 is a 12-byte vector class with virtual destructor. Roles TENTATIVE.
+// out). CVector_LANCER is a 12-byte vector class with virtual destructor. Roles TENTATIVE.
 // SYMBOL: func_00987E20
 #include "common.h"
 #ifndef DEF_W18_ROT_0086DC28
 #define DEF_W18_ROT_0086DC28
-struct C_0086DC28 {
+struct CVector_LANCER {
     f32 x; f32 y; f32 z;
-    C_0086DC28(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
-    virtual ~C_0086DC28() {}
+    CVector_LANCER(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
+    virtual ~CVector_LANCER() {}
 };
 #endif
 #ifndef DEF_W18_ROT_COMMON
@@ -21,13 +21,13 @@ struct C_0086DC28 {
 struct V4_W18R { f32 x; f32 y; f32 z; f32 w; };
 struct Q_W18R { u8 b[0x40]; };
 #endif
-extern "C" V4_W18R func_001F90B0(const C_0086DC28&, s32, const C_0086DC28&);
+extern "C" V4_W18R func_001F90B0(const CVector_LANCER&, s32, const CVector_LANCER&);
 extern "C" void func_001F8A30(Q_W18R*, const V4_W18R&);
 extern "C" void func_001F9D70(Q_W18R*, Q_W18R*);
 extern "C" void func_001FA490(Q_W18R*, Q_W18R*);
 extern "C" void func_00987E20(Q_W18R* out, s32 unused, Q_W18R* src, s32 ang) {
     Q_W18R m;
-    func_001F8A30(&m, func_001F90B0(C_0086DC28(0.0f, 0.0f, 1.0f), ang, C_0086DC28(0.0f, 1.0f, 0.0f)));
+    func_001F8A30(&m, func_001F90B0(CVector_LANCER(0.0f, 0.0f, 1.0f), ang, CVector_LANCER(0.0f, 1.0f, 0.0f)));
     func_001F9D70(&m, src);
     func_001FA490(out, &m);
 }
@@ -35,17 +35,17 @@ extern "C" void func_00987E20(Q_W18R* out, s32 unused, Q_W18R* src, s32 ang) {
 
 /* PS2ROOT/BIN/RAYBIRD.BIN 0x009863C0 (160 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: build a 64-byte matrix m = func_001F8A30(func_001F90B0(C_0086D618(0,0,1), ang, C_0086D618(0,1,0))) (a rotation
+// Family template: build a 64-byte matrix m = func_001F8A30(func_001F90B0(CVector_RAYBIRD(0,0,1), ang, CVector_RAYBIRD(0,1,0))) (a rotation
 // about +Y: axis/angle -> quaternion -> matrix), then func_001F9D70(&m, src) (multiply) and func_001FA490(out, &m) (copy to
-// out). C_0086D618 is a 12-byte vector class with virtual destructor. Roles TENTATIVE.
+// out). CVector_RAYBIRD is a 12-byte vector class with virtual destructor. Roles TENTATIVE.
 // SYMBOL: func_009863C0
 #include "common.h"
 #ifndef DEF_W18_ROT_0086D618
 #define DEF_W18_ROT_0086D618
-struct C_0086D618 {
+struct CVector_RAYBIRD {
     f32 x; f32 y; f32 z;
-    C_0086D618(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
-    virtual ~C_0086D618() {}
+    CVector_RAYBIRD(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
+    virtual ~CVector_RAYBIRD() {}
 };
 #endif
 #ifndef DEF_W18_ROT_COMMON
@@ -53,13 +53,13 @@ struct C_0086D618 {
 struct V4_W18R { f32 x; f32 y; f32 z; f32 w; };
 struct Q_W18R { u8 b[0x40]; };
 #endif
-extern "C" V4_W18R func_001F90B0(const C_0086D618&, s32, const C_0086D618&);
+extern "C" V4_W18R func_001F90B0(const CVector_RAYBIRD&, s32, const CVector_RAYBIRD&);
 extern "C" void func_001F8A30(Q_W18R*, const V4_W18R&);
 extern "C" void func_001F9D70(Q_W18R*, Q_W18R*);
 extern "C" void func_001FA490(Q_W18R*, Q_W18R*);
 extern "C" void func_009863C0(Q_W18R* out, s32 unused, Q_W18R* src, s32 ang) {
     Q_W18R m;
-    func_001F8A30(&m, func_001F90B0(C_0086D618(0.0f, 0.0f, 1.0f), ang, C_0086D618(0.0f, 1.0f, 0.0f)));
+    func_001F8A30(&m, func_001F90B0(CVector_RAYBIRD(0.0f, 0.0f, 1.0f), ang, CVector_RAYBIRD(0.0f, 1.0f, 0.0f)));
     func_001F9D70(&m, src);
     func_001FA490(out, &m);
 }

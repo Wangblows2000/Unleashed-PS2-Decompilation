@@ -1,7 +1,7 @@
 /*
  * func_00906C50 -- PS2ROOT/BIN/ENM_DAY.BIN, 0x00906C50, 520 bytes. Generated from the w3_register_new_vec3_obj pattern (4 items):
  * per item, func_0010C250(list, key, new C_<vt>(D_<vec>)); key built from an address through a one-word key object
- * (sign-extended to long); C_<vt> derives from C_00862240 (inline empty constructor), takes a 3-float vector by
+ * (sign-extended to long); C_<vt> derives from CMessageProcess_MessageCallBase_ENM_DAY (inline empty constructor), takes a 3-float vector by
  * value into x/y/z and clears the byte at +0x10. First argument unused. Names unknown (address-based).
  */
 #include "common.h"
@@ -10,33 +10,33 @@ struct UnkKeyFromAddr {
     s32 v;
     UnkKeyFromAddr(const void* p) : v((s32)p) {}
 };
-struct C_00862240 {
-    C_00862240() {}
-    virtual ~C_00862240();
+struct CMessageProcess_MessageCallBase_ENM_DAY {
+    CMessageProcess_MessageCallBase_ENM_DAY() {}
+    virtual ~CMessageProcess_MessageCallBase_ENM_DAY();
 };
-extern "C" void func_0010C250(void* list, long key, C_00862240* obj);
-struct CMessageProcess_CMessageCallImp_EnmEggFighterSword_Message_MsgDamage : C_00862240 {
+extern "C" void func_0010C250(void* list, long key, CMessageProcess_MessageCallBase_ENM_DAY* obj);
+struct CMessageProcess_CMessageCallImp_EnmEggFighterSword_Message_MsgDamage : CMessageProcess_MessageCallBase_ENM_DAY {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
     CMessageProcess_CMessageCallImp_EnmEggFighterSword_Message_MsgDamage(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~CMessageProcess_CMessageCallImp_EnmEggFighterSword_Message_MsgDamage();
 };
-struct CMessageProcess_CMessageCallImp_EnmEggFighterSword_Message_MsgHitEventCollision : C_00862240 {
+struct CMessageProcess_CMessageCallImp_EnmEggFighterSword_Message_MsgHitEventCollision : CMessageProcess_MessageCallBase_ENM_DAY {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
     CMessageProcess_CMessageCallImp_EnmEggFighterSword_Message_MsgHitEventCollision(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~CMessageProcess_CMessageCallImp_EnmEggFighterSword_Message_MsgHitEventCollision();
 };
-struct CMessageProcess_CMessageCallImp_EnmEggFighterSword_Message_MsgIsBrokenForecast : C_00862240 {
+struct CMessageProcess_CMessageCallImp_EnmEggFighterSword_Message_MsgIsBrokenForecast : CMessageProcess_MessageCallBase_ENM_DAY {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
     CMessageProcess_CMessageCallImp_EnmEggFighterSword_Message_MsgIsBrokenForecast(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~CMessageProcess_CMessageCallImp_EnmEggFighterSword_Message_MsgIsBrokenForecast();
 };
-struct CMessageProcess_CMessageCallImp_EnmEggFighterSword_Message_MsgBreakShield : C_00862240 {
+struct CMessageProcess_CMessageCallImp_EnmEggFighterSword_Message_MsgBreakShield : CMessageProcess_MessageCallBase_ENM_DAY {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];

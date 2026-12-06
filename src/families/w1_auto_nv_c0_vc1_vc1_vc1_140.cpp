@@ -170,29 +170,29 @@ CD_CVector_61::~CD_CVector_61() {}
 #include "common.h"
 #ifndef DEF_C_0086F090
 #define DEF_C_0086F090
-struct C_0086F090 {
+struct CVector_GAIA_2ND {
 #if 28 - 16 > 0
     u8 unk0[28 - 16];
 #endif
-    virtual ~C_0086F090() {}
+    virtual ~CVector_GAIA_2ND() {}
 };
 #endif
 #ifndef DEF_C_0086F090
 #define DEF_C_0086F090
-struct C_0086F090 {
+struct CVector_GAIA_2ND {
 #if 44 - 32 > 0
     u8 unk0[44 - 32];
 #endif
-    virtual ~C_0086F090() {}
+    virtual ~CVector_GAIA_2ND() {}
 };
 #endif
 #ifndef DEF_C_0086F090
 #define DEF_C_0086F090
-struct C_0086F090 {
+struct CVector_GAIA_2ND {
 #if 60 - 48 > 0
     u8 unk0[60 - 48];
 #endif
-    virtual ~C_0086F090() {}
+    virtual ~CVector_GAIA_2ND() {}
 };
 #endif
 struct CD_00985450 {
@@ -200,15 +200,15 @@ struct CD_00985450 {
 #if 16 - (0) > 0
     u8 pad0[16 - (0)];
 #endif
-    C_0086F090 m1;
+    CVector_GAIA_2ND m1;
 #if 32 - (28 + 4) > 0
     u8 pad1[32 - (28 + 4)];
 #endif
-    C_0086F090 m2;
+    CVector_GAIA_2ND m2;
 #if 48 - (44 + 4) > 0
     u8 pad2[48 - (44 + 4)];
 #endif
-    C_0086F090 m3;
+    CVector_GAIA_2ND m3;
 };
 CD_00985450::~CD_00985450() {}
 #endif
@@ -223,29 +223,29 @@ CD_00985450::~CD_00985450() {}
 #include "common.h"
 #ifndef DEF_C_0086DC28
 #define DEF_C_0086DC28
-struct C_0086DC28 {
+struct CVector_LANCER {
 #if 28 - 16 > 0
     u8 unk0[28 - 16];
 #endif
-    virtual ~C_0086DC28() {}
+    virtual ~CVector_LANCER() {}
 };
 #endif
 #ifndef DEF_C_0086DC28
 #define DEF_C_0086DC28
-struct C_0086DC28 {
+struct CVector_LANCER {
 #if 44 - 32 > 0
     u8 unk0[44 - 32];
 #endif
-    virtual ~C_0086DC28() {}
+    virtual ~CVector_LANCER() {}
 };
 #endif
 #ifndef DEF_C_0086DC28
 #define DEF_C_0086DC28
-struct C_0086DC28 {
+struct CVector_LANCER {
 #if 60 - 48 > 0
     u8 unk0[60 - 48];
 #endif
-    virtual ~C_0086DC28() {}
+    virtual ~CVector_LANCER() {}
 };
 #endif
 struct CD_00992800 {
@@ -253,15 +253,15 @@ struct CD_00992800 {
 #if 16 - (0) > 0
     u8 pad0[16 - (0)];
 #endif
-    C_0086DC28 m1;
+    CVector_LANCER m1;
 #if 32 - (28 + 4) > 0
     u8 pad1[32 - (28 + 4)];
 #endif
-    C_0086DC28 m2;
+    CVector_LANCER m2;
 #if 48 - (44 + 4) > 0
     u8 pad2[48 - (44 + 4)];
 #endif
-    C_0086DC28 m3;
+    CVector_LANCER m3;
 };
 CD_00992800::~CD_00992800() {}
 #endif

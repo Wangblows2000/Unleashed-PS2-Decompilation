@@ -1,7 +1,7 @@
 #include "common.h"
-struct C_0086FC70 {
+struct CVector_KEEPER {
     f32 x; f32 y; f32 z;
-    virtual ~C_0086FC70() {}
+    virtual ~CVector_KEEPER() {}
 };
 extern "C" void func_001FA490(void* d, const void* s);
 struct M { u8 b[0x40]; M(const M& o) { func_001FA490(this, &o); } };
@@ -15,10 +15,10 @@ extern "C" s32 func_002AF780(void* mgr, s32, void*, s32, s32);
 extern "C" void func_002AFBD0(void* mgr, s32);
 extern "C" void func_000DBCD0(void*, s32, M*, void*);
 extern "C" M* func_000D9360();
-extern "C" C_0086FC70 func_001F9D00(const M&);
-extern "C" C_0086FC70 func_00984C20(const C_0086FC70&, const C_0086FC70&);
-extern "C" void func_001F94D0(C_0086FC70*, f32);
-extern "C" void func_001F9D70(M*, const C_0086FC70&);
+extern "C" CVector_KEEPER func_001F9D00(const M&);
+extern "C" CVector_KEEPER func_00984C20(const CVector_KEEPER&, const CVector_KEEPER&);
+extern "C" void func_001F94D0(CVector_KEEPER*, f32);
+extern "C" void func_001F9D70(M*, const CVector_KEEPER&);
 extern void* D_00873234;
 extern s8 D_008744BC;
 extern u8 D_0099F750[];
@@ -54,17 +54,17 @@ extern "C" void func_00986EA0(O* s, s32 idx, s32 on) {
         s32 e = eff[idx];
         if (e == 0xAA || e == 0xAA) {
             M q2(*func_000D9360());
-            C_0086FC70 d = func_00984C20(func_001F9D00(q), func_001F9D00(q2));
+            CVector_KEEPER d = func_00984C20(func_001F9D00(q), func_001F9D00(q2));
             if (e == 0xAA) {
                 func_001F94D0(&d, 0.5f);
-                C_0086FC70 p = func_001F9D00(q);
+                CVector_KEEPER p = func_001F9D00(q);
                 PLAY(D_0099DDDC, &p)
             } else {
                 func_001F94D0(&d, 0.8f);
             }
             func_001F9D70(&q, func_00984C20(func_001F9D00(q), d));
         } else if (e == 0xA9) {
-            C_0086FC70 v = func_001F9D00(q);
+            CVector_KEEPER v = func_001F9D00(q);
             func_001FA490(&q, &D_007C2DE0);
             func_001F9D70(&q, v);
         }

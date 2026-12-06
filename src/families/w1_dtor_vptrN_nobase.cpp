@@ -445,145 +445,145 @@ CSaveFileInfo::~CSaveFileInfo() {}
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x00983FB0 (76 bytes) */
 #if FAMILY_INSTANCE == 34
-// Family template: MW C++ virtual destructor of C_0086C250 (vtable 0086C250), no base class, 0 bytes of data before
+// Family template: MW C++ virtual destructor of CMessageProcess_MessageCallBase_BEETLE (vtable 0086C250), no base class, 0 bytes of data before
 // the vptr at 0, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086C250Fv
+// SYMBOL: __dt__38CMessageProcess_MessageCallBase_BEETLEFv
 #include "common.h"
-struct C_0086C250 {
+struct CMessageProcess_MessageCallBase_BEETLE {
     u8 unk0[0];
-    virtual ~C_0086C250();
+    virtual ~CMessageProcess_MessageCallBase_BEETLE();
 };
-C_0086C250::~C_0086C250() {}
+CMessageProcess_MessageCallBase_BEETLE::~CMessageProcess_MessageCallBase_BEETLE() {}
 #endif
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x009845A0 (76 bytes) */
 #if FAMILY_INSTANCE == 35
-// Family template: MW C++ virtual destructor of C_0086C1D8 (vtable 0086C1D8), no base class, 12 bytes of data before
+// Family template: MW C++ virtual destructor of CVector_BEETLE (vtable 0086C1D8), no base class, 12 bytes of data before
 // the vptr at 12, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086C1D8Fv
+// SYMBOL: __dt__14CVector_BEETLEFv
 #include "common.h"
-struct C_0086C1D8 {
+struct CVector_BEETLE {
     u8 unk0[12];
-    virtual ~C_0086C1D8();
+    virtual ~CVector_BEETLE();
 };
-C_0086C1D8::~C_0086C1D8() {}
+CVector_BEETLE::~CVector_BEETLE() {}
 #endif
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x00984620 (76 bytes) */
 #if FAMILY_INSTANCE == 36
-// Family template: MW C++ virtual destructor of C_0086C1C0 (vtable 0086C1C0), no base class, 16 bytes of data before
+// Family template: MW C++ virtual destructor of boost_detail_sp_counted_base_BEETLE (vtable 0086C1C0), no base class, 16 bytes of data before
 // the vptr at 16, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086C1C0Fv
+// SYMBOL: __dt__35boost_detail_sp_counted_base_BEETLEFv
 #include "common.h"
-struct C_0086C1C0 {
+struct boost_detail_sp_counted_base_BEETLE {
     u8 unk0[16];
-    virtual ~C_0086C1C0();
+    virtual ~boost_detail_sp_counted_base_BEETLE();
 };
-C_0086C1C0::~C_0086C1C0() {}
+boost_detail_sp_counted_base_BEETLE::~boost_detail_sp_counted_base_BEETLE() {}
 #endif
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x00986A30 (76 bytes) */
 #if FAMILY_INSTANCE == 37
-// Family template: MW C++ virtual destructor of C_0086C190 (vtable 0086C190), no base class, 12 bytes of data before
+// Family template: MW C++ virtual destructor of CMessage_BEETLE (vtable 0086C190), no base class, 12 bytes of data before
 // the vptr at 12, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086C190Fv
+// SYMBOL: __dt__15CMessage_BEETLEFv
 #include "common.h"
-struct C_0086C190 {
+struct CMessage_BEETLE {
     u8 unk0[12];
-    virtual ~C_0086C190();
+    virtual ~CMessage_BEETLE();
 };
-C_0086C190::~C_0086C190() {}
+CMessage_BEETLE::~CMessage_BEETLE() {}
 #endif
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x0098D590 (76 bytes) */
 #if FAMILY_INSTANCE == 38
-// Family template: MW C++ virtual destructor of C_0086C520 (vtable 0086C520), no base class, 0 bytes of data before
+// Family template: MW C++ virtual destructor of std_exception_BEETLE (vtable 0086C520), no base class, 0 bytes of data before
 // the vptr at 0, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086C520Fv
+// SYMBOL: __dt__20std_exception_BEETLEFv
 #include "common.h"
-struct C_0086C520 {
+struct std_exception_BEETLE {
     u8 unk0[0];
-    virtual ~C_0086C520();
+    virtual ~std_exception_BEETLE();
 };
-C_0086C520::~C_0086C520() {}
+std_exception_BEETLE::~std_exception_BEETLE() {}
 #endif
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x00985050 (76 bytes) */
 #if FAMILY_INSTANCE == 39
-// Family template: MW C++ virtual destructor of C_0086E170 (vtable 0086E170), no base class, 12 bytes of data before
+// Family template: MW C++ virtual destructor of CVector_DRAGOON (vtable 0086E170), no base class, 12 bytes of data before
 // the vptr at 12, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086E170Fv
+// SYMBOL: __dt__15CVector_DRAGOONFv
 #include "common.h"
-struct C_0086E170 {
+struct CVector_DRAGOON {
     u8 unk0[12];
-    virtual ~C_0086E170();
+    virtual ~CVector_DRAGOON();
 };
-C_0086E170::~C_0086E170() {}
+CVector_DRAGOON::~CVector_DRAGOON() {}
 #endif
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x00985510 (76 bytes) */
 #if FAMILY_INSTANCE == 40
-// Family template: MW C++ virtual destructor of C_0086E300 (vtable 0086E300), no base class, 0 bytes of data before
+// Family template: MW C++ virtual destructor of CMessageProcess_MessageCallBase_DRAGOON (vtable 0086E300), no base class, 0 bytes of data before
 // the vptr at 0, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086E300Fv
+// SYMBOL: __dt__39CMessageProcess_MessageCallBase_DRAGOONFv
 #include "common.h"
-struct C_0086E300 {
+struct CMessageProcess_MessageCallBase_DRAGOON {
     u8 unk0[0];
-    virtual ~C_0086E300();
+    virtual ~CMessageProcess_MessageCallBase_DRAGOON();
 };
-C_0086E300::~C_0086E300() {}
+CMessageProcess_MessageCallBase_DRAGOON::~CMessageProcess_MessageCallBase_DRAGOON() {}
 #endif
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x00986670 (76 bytes) */
 #if FAMILY_INSTANCE == 41
-// Family template: MW C++ virtual destructor of C_0086E280 (vtable 0086E280), no base class, 16 bytes of data before
+// Family template: MW C++ virtual destructor of boost_detail_sp_counted_base_DRAGOON (vtable 0086E280), no base class, 16 bytes of data before
 // the vptr at 16, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086E280Fv
+// SYMBOL: __dt__36boost_detail_sp_counted_base_DRAGOONFv
 #include "common.h"
-struct C_0086E280 {
+struct boost_detail_sp_counted_base_DRAGOON {
     u8 unk0[16];
-    virtual ~C_0086E280();
+    virtual ~boost_detail_sp_counted_base_DRAGOON();
 };
-C_0086E280::~C_0086E280() {}
+boost_detail_sp_counted_base_DRAGOON::~boost_detail_sp_counted_base_DRAGOON() {}
 #endif
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x0098A280 (76 bytes) */
 #if FAMILY_INSTANCE == 42
-// Family template: MW C++ virtual destructor of C_0086E1A0 (vtable 0086E1A0), no base class, 12 bytes of data before
+// Family template: MW C++ virtual destructor of CMessage_DRAGOON (vtable 0086E1A0), no base class, 12 bytes of data before
 // the vptr at 12, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086E1A0Fv
+// SYMBOL: __dt__16CMessage_DRAGOONFv
 #include "common.h"
-struct C_0086E1A0 {
+struct CMessage_DRAGOON {
     u8 unk0[12];
-    virtual ~C_0086E1A0();
+    virtual ~CMessage_DRAGOON();
 };
-C_0086E1A0::~C_0086E1A0() {}
+CMessage_DRAGOON::~CMessage_DRAGOON() {}
 #endif
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x0098B890 (76 bytes) */
 #if FAMILY_INSTANCE == 43
-// Family template: MW C++ virtual destructor of C_0086E380 (vtable 0086E380), no base class, 0 bytes of data before
+// Family template: MW C++ virtual destructor of std_exception_DRAGOON (vtable 0086E380), no base class, 0 bytes of data before
 // the vptr at 0, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086E380Fv
+// SYMBOL: __dt__21std_exception_DRAGOONFv
 #include "common.h"
-struct C_0086E380 {
+struct std_exception_DRAGOON {
     u8 unk0[0];
-    virtual ~C_0086E380();
+    virtual ~std_exception_DRAGOON();
 };
-C_0086E380::~C_0086E380() {}
+std_exception_DRAGOON::~std_exception_DRAGOON() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008CED80 (76 bytes) */
 #if FAMILY_INSTANCE == 44
-// Family template: MW C++ virtual destructor of C_00862240 (vtable 00862240), no base class, 0 bytes of data before
+// Family template: MW C++ virtual destructor of CMessageProcess_MessageCallBase_ENM_DAY (vtable 00862240), no base class, 0 bytes of data before
 // the vptr at 0, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00862240Fv
+// SYMBOL: __dt__39CMessageProcess_MessageCallBase_ENM_DAYFv
 #include "common.h"
-struct C_00862240 {
+struct CMessageProcess_MessageCallBase_ENM_DAY {
     u8 unk0[0];
-    virtual ~C_00862240();
+    virtual ~CMessageProcess_MessageCallBase_ENM_DAY();
 };
-C_00862240::~C_00862240() {}
+CMessageProcess_MessageCallBase_ENM_DAY::~CMessageProcess_MessageCallBase_ENM_DAY() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008CF010 (76 bytes) */
@@ -601,171 +601,171 @@ C_008621F8::~C_008621F8() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008CFB10 (76 bytes) */
 #if FAMILY_INSTANCE == 46
-// Family template: MW C++ virtual destructor of C_008621C0 (vtable 008621C0), no base class, 16 bytes of data before
+// Family template: MW C++ virtual destructor of boost_detail_sp_counted_base_ENM_DAY (vtable 008621C0), no base class, 16 bytes of data before
 // the vptr at 16, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_008621C0Fv
+// SYMBOL: __dt__36boost_detail_sp_counted_base_ENM_DAYFv
 #include "common.h"
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     u8 unk0[16];
-    virtual ~C_008621C0();
+    virtual ~boost_detail_sp_counted_base_ENM_DAY();
 };
-C_008621C0::~C_008621C0() {}
+boost_detail_sp_counted_base_ENM_DAY::~boost_detail_sp_counted_base_ENM_DAY() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008D2660 (76 bytes) */
 #if FAMILY_INSTANCE == 47
-// Family template: MW C++ virtual destructor of C_00862330 (vtable 00862330), no base class, 0 bytes of data before
+// Family template: MW C++ virtual destructor of std_exception_ENM_DAY (vtable 00862330), no base class, 0 bytes of data before
 // the vptr at 0, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00862330Fv
+// SYMBOL: __dt__21std_exception_ENM_DAYFv
 #include "common.h"
-struct C_00862330 {
+struct std_exception_ENM_DAY {
     u8 unk0[0];
-    virtual ~C_00862330();
+    virtual ~std_exception_ENM_DAY();
 };
-C_00862330::~C_00862330() {}
+std_exception_ENM_DAY::~std_exception_ENM_DAY() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008D2710 (76 bytes) */
 #if FAMILY_INSTANCE == 48
-// Family template: MW C++ virtual destructor of C_00862350 (vtable 00862350), no base class, 12 bytes of data before
+// Family template: MW C++ virtual destructor of CMessage_ENM_DAY (vtable 00862350), no base class, 12 bytes of data before
 // the vptr at 12, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00862350Fv
+// SYMBOL: __dt__16CMessage_ENM_DAYFv
 #include "common.h"
-struct C_00862350 {
+struct CMessage_ENM_DAY {
     u8 unk0[12];
-    virtual ~C_00862350();
+    virtual ~CMessage_ENM_DAY();
 };
-C_00862350::~C_00862350() {}
+CMessage_ENM_DAY::~CMessage_ENM_DAY() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008CF3E0 (76 bytes) */
 #if FAMILY_INSTANCE == 49
-// Family template: MW C++ virtual destructor of C_00866670 (vtable 00866670), no base class, 0 bytes of data before
+// Family template: MW C++ virtual destructor of CMessageProcess_MessageCallBase_ENM_NIGH (vtable 00866670), no base class, 0 bytes of data before
 // the vptr at 0, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00866670Fv
+// SYMBOL: __dt__40CMessageProcess_MessageCallBase_ENM_NIGHFv
 #include "common.h"
-struct C_00866670 {
+struct CMessageProcess_MessageCallBase_ENM_NIGH {
     u8 unk0[0];
-    virtual ~C_00866670();
+    virtual ~CMessageProcess_MessageCallBase_ENM_NIGH();
 };
-C_00866670::~C_00866670() {}
+CMessageProcess_MessageCallBase_ENM_NIGH::~CMessageProcess_MessageCallBase_ENM_NIGH() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008CFF20 (76 bytes) */
 #if FAMILY_INSTANCE == 50
-// Family template: MW C++ virtual destructor of C_00866530 (vtable 00866530), no base class, 16 bytes of data before
+// Family template: MW C++ virtual destructor of boost_detail_sp_counted_base_ENM_NIGH (vtable 00866530), no base class, 16 bytes of data before
 // the vptr at 16, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00866530Fv
+// SYMBOL: __dt__37boost_detail_sp_counted_base_ENM_NIGHFv
 #include "common.h"
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     u8 unk0[16];
-    virtual ~C_00866530();
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH();
 };
-C_00866530::~C_00866530() {}
+boost_detail_sp_counted_base_ENM_NIGH::~boost_detail_sp_counted_base_ENM_NIGH() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008D01C0 (76 bytes) */
 #if FAMILY_INSTANCE == 51
-// Family template: MW C++ virtual destructor of C_00866500 (vtable 00866500), no base class, 0 bytes of data before
+// Family template: MW C++ virtual destructor of std_exception_ENM_NIGH (vtable 00866500), no base class, 0 bytes of data before
 // the vptr at 0, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00866500Fv
+// SYMBOL: __dt__22std_exception_ENM_NIGHFv
 #include "common.h"
-struct C_00866500 {
+struct std_exception_ENM_NIGH {
     u8 unk0[0];
-    virtual ~C_00866500();
+    virtual ~std_exception_ENM_NIGH();
 };
-C_00866500::~C_00866500() {}
+std_exception_ENM_NIGH::~std_exception_ENM_NIGH() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008D6970 (76 bytes) */
 #if FAMILY_INSTANCE == 52
-// Family template: MW C++ virtual destructor of C_00866758 (vtable 00866758), no base class, 12 bytes of data before
+// Family template: MW C++ virtual destructor of CMessage_ENM_NIGH (vtable 00866758), no base class, 12 bytes of data before
 // the vptr at 12, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00866758Fv
+// SYMBOL: __dt__17CMessage_ENM_NIGHFv
 #include "common.h"
-struct C_00866758 {
+struct CMessage_ENM_NIGH {
     u8 unk0[12];
-    virtual ~C_00866758();
+    virtual ~CMessage_ENM_NIGH();
 };
-C_00866758::~C_00866758() {}
+CMessage_ENM_NIGH::~CMessage_ENM_NIGH() {}
 #endif
 
 /* PS2ROOT/BIN/GAIA_1ST.BIN 0x00983F00 (76 bytes) */
 #if FAMILY_INSTANCE == 53
-// Family template: MW C++ virtual destructor of C_0086F800 (vtable 0086F800), no base class, 0 bytes of data before
+// Family template: MW C++ virtual destructor of CMessageProcess_MessageCallBase_GAIA_1ST (vtable 0086F800), no base class, 0 bytes of data before
 // the vptr at 0, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086F800Fv
+// SYMBOL: __dt__40CMessageProcess_MessageCallBase_GAIA_1STFv
 #include "common.h"
-struct C_0086F800 {
+struct CMessageProcess_MessageCallBase_GAIA_1ST {
     u8 unk0[0];
-    virtual ~C_0086F800();
+    virtual ~CMessageProcess_MessageCallBase_GAIA_1ST();
 };
-C_0086F800::~C_0086F800() {}
+CMessageProcess_MessageCallBase_GAIA_1ST::~CMessageProcess_MessageCallBase_GAIA_1ST() {}
 #endif
 
 /* PS2ROOT/BIN/GAIA_1ST.BIN 0x009846A0 (76 bytes) */
 #if FAMILY_INSTANCE == 54
-// Family template: MW C++ virtual destructor of C_0086F770 (vtable 0086F770), no base class, 16 bytes of data before
+// Family template: MW C++ virtual destructor of boost_detail_sp_counted_base_GAIA_1ST (vtable 0086F770), no base class, 16 bytes of data before
 // the vptr at 16, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086F770Fv
+// SYMBOL: __dt__37boost_detail_sp_counted_base_GAIA_1STFv
 #include "common.h"
-struct C_0086F770 {
+struct boost_detail_sp_counted_base_GAIA_1ST {
     u8 unk0[16];
-    virtual ~C_0086F770();
+    virtual ~boost_detail_sp_counted_base_GAIA_1ST();
 };
-C_0086F770::~C_0086F770() {}
+boost_detail_sp_counted_base_GAIA_1ST::~boost_detail_sp_counted_base_GAIA_1ST() {}
 #endif
 
 /* PS2ROOT/BIN/GAIA_1ST.BIN 0x00988260 (76 bytes) */
 #if FAMILY_INSTANCE == 55
-// Family template: MW C++ virtual destructor of C_0086F890 (vtable 0086F890), no base class, 0 bytes of data before
+// Family template: MW C++ virtual destructor of std_exception_GAIA_1ST (vtable 0086F890), no base class, 0 bytes of data before
 // the vptr at 0, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086F890Fv
+// SYMBOL: __dt__22std_exception_GAIA_1STFv
 #include "common.h"
-struct C_0086F890 {
+struct std_exception_GAIA_1ST {
     u8 unk0[0];
-    virtual ~C_0086F890();
+    virtual ~std_exception_GAIA_1ST();
 };
-C_0086F890::~C_0086F890() {}
+std_exception_GAIA_1ST::~std_exception_GAIA_1ST() {}
 #endif
 
 /* PS2ROOT/BIN/GAIA_1ST.BIN 0x00988310 (76 bytes) */
 #if FAMILY_INSTANCE == 56
-// Family template: MW C++ virtual destructor of C_0086F8D8 (vtable 0086F8D8), no base class, 12 bytes of data before
+// Family template: MW C++ virtual destructor of CMessage_GAIA_1ST (vtable 0086F8D8), no base class, 12 bytes of data before
 // the vptr at 12, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086F8D8Fv
+// SYMBOL: __dt__17CMessage_GAIA_1STFv
 #include "common.h"
-struct C_0086F8D8 {
+struct CMessage_GAIA_1ST {
     u8 unk0[12];
-    virtual ~C_0086F8D8();
+    virtual ~CMessage_GAIA_1ST();
 };
-C_0086F8D8::~C_0086F8D8() {}
+CMessage_GAIA_1ST::~CMessage_GAIA_1ST() {}
 #endif
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x00983F30 (76 bytes) */
 #if FAMILY_INSTANCE == 57
-// Family template: MW C++ virtual destructor of C_0086F0F0 (vtable 0086F0F0), no base class, 0 bytes of data before
+// Family template: MW C++ virtual destructor of CMessageProcess_MessageCallBase_GAIA_2ND (vtable 0086F0F0), no base class, 0 bytes of data before
 // the vptr at 0, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086F0F0Fv
+// SYMBOL: __dt__40CMessageProcess_MessageCallBase_GAIA_2NDFv
 #include "common.h"
-struct C_0086F0F0 {
+struct CMessageProcess_MessageCallBase_GAIA_2ND {
     u8 unk0[0];
-    virtual ~C_0086F0F0();
+    virtual ~CMessageProcess_MessageCallBase_GAIA_2ND();
 };
-C_0086F0F0::~C_0086F0F0() {}
+CMessageProcess_MessageCallBase_GAIA_2ND::~CMessageProcess_MessageCallBase_GAIA_2ND() {}
 #endif
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x00984D80 (76 bytes) */
 #if FAMILY_INSTANCE == 58
-// Family template: MW C++ virtual destructor of C_0086EFB8 (vtable 0086EFB8), no base class, 12 bytes of data before
+// Family template: MW C++ virtual destructor of CMessage_GAIA_2ND (vtable 0086EFB8), no base class, 12 bytes of data before
 // the vptr at 12, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086EFB8Fv
+// SYMBOL: __dt__17CMessage_GAIA_2NDFv
 #include "common.h"
-struct C_0086EFB8 {
+struct CMessage_GAIA_2ND {
     u8 unk0[12];
-    virtual ~C_0086EFB8();
+    virtual ~CMessage_GAIA_2ND();
 };
-C_0086EFB8::~C_0086EFB8() {}
+CMessage_GAIA_2ND::~CMessage_GAIA_2ND() {}
 #endif
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x009852B0 (76 bytes) */
@@ -783,132 +783,132 @@ C_0086F000::~C_0086F000() {}
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x009853A0 (76 bytes) */
 #if FAMILY_INSTANCE == 60
-// Family template: MW C++ virtual destructor of C_0086F090 (vtable 0086F090), no base class, 12 bytes of data before
+// Family template: MW C++ virtual destructor of CVector_GAIA_2ND (vtable 0086F090), no base class, 12 bytes of data before
 // the vptr at 12, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086F090Fv
+// SYMBOL: __dt__16CVector_GAIA_2NDFv
 #include "common.h"
-struct C_0086F090 {
+struct CVector_GAIA_2ND {
     u8 unk0[12];
-    virtual ~C_0086F090();
+    virtual ~CVector_GAIA_2ND();
 };
-C_0086F090::~C_0086F090() {}
+CVector_GAIA_2ND::~CVector_GAIA_2ND() {}
 #endif
 
 /* PS2ROOT/BIN/KEEPER.BIN 0x00983B80 (76 bytes) */
 #if FAMILY_INSTANCE == 61
-// Family template: MW C++ virtual destructor of C_0086FC70 (vtable 0086FC70), no base class, 12 bytes of data before
+// Family template: MW C++ virtual destructor of CVector_KEEPER (vtable 0086FC70), no base class, 12 bytes of data before
 // the vptr at 12, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086FC70Fv
+// SYMBOL: __dt__14CVector_KEEPERFv
 #include "common.h"
-struct C_0086FC70 {
+struct CVector_KEEPER {
     u8 unk0[12];
-    virtual ~C_0086FC70();
+    virtual ~CVector_KEEPER();
 };
-C_0086FC70::~C_0086FC70() {}
+CVector_KEEPER::~CVector_KEEPER() {}
 #endif
 
 /* PS2ROOT/BIN/KEEPER.BIN 0x009840F0 (76 bytes) */
 #if FAMILY_INSTANCE == 62
-// Family template: MW C++ virtual destructor of C_0086FC60 (vtable 0086FC60), no base class, 0 bytes of data before
+// Family template: MW C++ virtual destructor of CMessageProcess_MessageCallBase_KEEPER (vtable 0086FC60), no base class, 0 bytes of data before
 // the vptr at 0, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086FC60Fv
+// SYMBOL: __dt__38CMessageProcess_MessageCallBase_KEEPERFv
 #include "common.h"
-struct C_0086FC60 {
+struct CMessageProcess_MessageCallBase_KEEPER {
     u8 unk0[0];
-    virtual ~C_0086FC60();
+    virtual ~CMessageProcess_MessageCallBase_KEEPER();
 };
-C_0086FC60::~C_0086FC60() {}
+CMessageProcess_MessageCallBase_KEEPER::~CMessageProcess_MessageCallBase_KEEPER() {}
 #endif
 
 /* PS2ROOT/BIN/KEEPER.BIN 0x00986100 (76 bytes) */
 #if FAMILY_INSTANCE == 63
-// Family template: MW C++ virtual destructor of C_0086FBC0 (vtable 0086FBC0), no base class, 16 bytes of data before
+// Family template: MW C++ virtual destructor of boost_detail_sp_counted_base_KEEPER (vtable 0086FBC0), no base class, 16 bytes of data before
 // the vptr at 16, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086FBC0Fv
+// SYMBOL: __dt__35boost_detail_sp_counted_base_KEEPERFv
 #include "common.h"
-struct C_0086FBC0 {
+struct boost_detail_sp_counted_base_KEEPER {
     u8 unk0[16];
-    virtual ~C_0086FBC0();
+    virtual ~boost_detail_sp_counted_base_KEEPER();
 };
-C_0086FBC0::~C_0086FBC0() {}
+boost_detail_sp_counted_base_KEEPER::~boost_detail_sp_counted_base_KEEPER() {}
 #endif
 
 /* PS2ROOT/BIN/KEEPER.BIN 0x0098BF00 (76 bytes) */
 #if FAMILY_INSTANCE == 64
-// Family template: MW C++ virtual destructor of C_0086FB90 (vtable 0086FB90), no base class, 0 bytes of data before
+// Family template: MW C++ virtual destructor of std_exception_KEEPER (vtable 0086FB90), no base class, 0 bytes of data before
 // the vptr at 0, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086FB90Fv
+// SYMBOL: __dt__20std_exception_KEEPERFv
 #include "common.h"
-struct C_0086FB90 {
+struct std_exception_KEEPER {
     u8 unk0[0];
-    virtual ~C_0086FB90();
+    virtual ~std_exception_KEEPER();
 };
-C_0086FB90::~C_0086FB90() {}
+std_exception_KEEPER::~std_exception_KEEPER() {}
 #endif
 
 /* PS2ROOT/BIN/KEEPER.BIN 0x00991F30 (76 bytes) */
 #if FAMILY_INSTANCE == 65
-// Family template: MW C++ virtual destructor of C_0086FD58 (vtable 0086FD58), no base class, 12 bytes of data before
+// Family template: MW C++ virtual destructor of CMessage_KEEPER (vtable 0086FD58), no base class, 12 bytes of data before
 // the vptr at 12, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086FD58Fv
+// SYMBOL: __dt__15CMessage_KEEPERFv
 #include "common.h"
-struct C_0086FD58 {
+struct CMessage_KEEPER {
     u8 unk0[12];
-    virtual ~C_0086FD58();
+    virtual ~CMessage_KEEPER();
 };
-C_0086FD58::~C_0086FD58() {}
+CMessage_KEEPER::~CMessage_KEEPER() {}
 #endif
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00983F30 (76 bytes) */
 #if FAMILY_INSTANCE == 66
-// Family template: MW C++ virtual destructor of C_0086DCB0 (vtable 0086DCB0), no base class, 0 bytes of data before
+// Family template: MW C++ virtual destructor of CMessageProcess_MessageCallBase_LANCER (vtable 0086DCB0), no base class, 0 bytes of data before
 // the vptr at 0, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086DCB0Fv
+// SYMBOL: __dt__38CMessageProcess_MessageCallBase_LANCERFv
 #include "common.h"
-struct C_0086DCB0 {
+struct CMessageProcess_MessageCallBase_LANCER {
     u8 unk0[0];
-    virtual ~C_0086DCB0();
+    virtual ~CMessageProcess_MessageCallBase_LANCER();
 };
-C_0086DCB0::~C_0086DCB0() {}
+CMessageProcess_MessageCallBase_LANCER::~CMessageProcess_MessageCallBase_LANCER() {}
 #endif
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00984B30 (76 bytes) */
 #if FAMILY_INSTANCE == 67
-// Family template: MW C++ virtual destructor of C_0086DC28 (vtable 0086DC28), no base class, 12 bytes of data before
+// Family template: MW C++ virtual destructor of CVector_LANCER (vtable 0086DC28), no base class, 12 bytes of data before
 // the vptr at 12, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086DC28Fv
+// SYMBOL: __dt__14CVector_LANCERFv
 #include "common.h"
-struct C_0086DC28 {
+struct CVector_LANCER {
     u8 unk0[12];
-    virtual ~C_0086DC28();
+    virtual ~CVector_LANCER();
 };
-C_0086DC28::~C_0086DC28() {}
+CVector_LANCER::~CVector_LANCER() {}
 #endif
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00984E70 (76 bytes) */
 #if FAMILY_INSTANCE == 68
-// Family template: MW C++ virtual destructor of C_0086DC10 (vtable 0086DC10), no base class, 16 bytes of data before
+// Family template: MW C++ virtual destructor of boost_detail_sp_counted_base_LANCER (vtable 0086DC10), no base class, 16 bytes of data before
 // the vptr at 16, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086DC10Fv
+// SYMBOL: __dt__35boost_detail_sp_counted_base_LANCERFv
 #include "common.h"
-struct C_0086DC10 {
+struct boost_detail_sp_counted_base_LANCER {
     u8 unk0[16];
-    virtual ~C_0086DC10();
+    virtual ~boost_detail_sp_counted_base_LANCER();
 };
-C_0086DC10::~C_0086DC10() {}
+boost_detail_sp_counted_base_LANCER::~boost_detail_sp_counted_base_LANCER() {}
 #endif
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00985E50 (76 bytes) */
 #if FAMILY_INSTANCE == 69
-// Family template: MW C++ virtual destructor of C_0086DB50 (vtable 0086DB50), no base class, 12 bytes of data before
+// Family template: MW C++ virtual destructor of CMessage_LANCER (vtable 0086DB50), no base class, 12 bytes of data before
 // the vptr at 12, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086DB50Fv
+// SYMBOL: __dt__15CMessage_LANCERFv
 #include "common.h"
-struct C_0086DB50 {
+struct CMessage_LANCER {
     u8 unk0[12];
-    virtual ~C_0086DB50();
+    virtual ~CMessage_LANCER();
 };
-C_0086DB50::~C_0086DB50() {}
+CMessage_LANCER::~CMessage_LANCER() {}
 #endif
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00993DE0 (76 bytes) */
@@ -926,182 +926,182 @@ C_0086DFD0::~C_0086DFD0() {}
 
 /* PS2ROOT/BIN/MORAY.BIN 0x00983F70 (76 bytes) */
 #if FAMILY_INSTANCE == 71
-// Family template: MW C++ virtual destructor of C_0086CB30 (vtable 0086CB30), no base class, 0 bytes of data before
+// Family template: MW C++ virtual destructor of CMessageProcess_MessageCallBase_MORAY (vtable 0086CB30), no base class, 0 bytes of data before
 // the vptr at 0, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086CB30Fv
+// SYMBOL: __dt__37CMessageProcess_MessageCallBase_MORAYFv
 #include "common.h"
-struct C_0086CB30 {
+struct CMessageProcess_MessageCallBase_MORAY {
     u8 unk0[0];
-    virtual ~C_0086CB30();
+    virtual ~CMessageProcess_MessageCallBase_MORAY();
 };
-C_0086CB30::~C_0086CB30() {}
+CMessageProcess_MessageCallBase_MORAY::~CMessageProcess_MessageCallBase_MORAY() {}
 #endif
 
 /* PS2ROOT/BIN/MORAY.BIN 0x00985AC0 (76 bytes) */
 #if FAMILY_INSTANCE == 72
-// Family template: MW C++ virtual destructor of C_0086CAB0 (vtable 0086CAB0), no base class, 16 bytes of data before
+// Family template: MW C++ virtual destructor of boost_detail_sp_counted_base_MORAY (vtable 0086CAB0), no base class, 16 bytes of data before
 // the vptr at 16, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086CAB0Fv
+// SYMBOL: __dt__34boost_detail_sp_counted_base_MORAYFv
 #include "common.h"
-struct C_0086CAB0 {
+struct boost_detail_sp_counted_base_MORAY {
     u8 unk0[16];
-    virtual ~C_0086CAB0();
+    virtual ~boost_detail_sp_counted_base_MORAY();
 };
-C_0086CAB0::~C_0086CAB0() {}
+boost_detail_sp_counted_base_MORAY::~boost_detail_sp_counted_base_MORAY() {}
 #endif
 
 /* PS2ROOT/BIN/MORAY.BIN 0x009863E0 (76 bytes) */
 #if FAMILY_INSTANCE == 73
-// Family template: MW C++ virtual destructor of C_0086CA98 (vtable 0086CA98), no base class, 12 bytes of data before
+// Family template: MW C++ virtual destructor of CMessage_MORAY (vtable 0086CA98), no base class, 12 bytes of data before
 // the vptr at 12, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086CA98Fv
+// SYMBOL: __dt__14CMessage_MORAYFv
 #include "common.h"
-struct C_0086CA98 {
+struct CMessage_MORAY {
     u8 unk0[12];
-    virtual ~C_0086CA98();
+    virtual ~CMessage_MORAY();
 };
-C_0086CA98::~C_0086CA98() {}
+CMessage_MORAY::~CMessage_MORAY() {}
 #endif
 
 /* PS2ROOT/BIN/MORAY.BIN 0x00990D00 (76 bytes) */
 #if FAMILY_INSTANCE == 74
-// Family template: MW C++ virtual destructor of C_0086CBE0 (vtable 0086CBE0), no base class, 0 bytes of data before
+// Family template: MW C++ virtual destructor of std_exception_MORAY (vtable 0086CBE0), no base class, 0 bytes of data before
 // the vptr at 0, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086CBE0Fv
+// SYMBOL: __dt__19std_exception_MORAYFv
 #include "common.h"
-struct C_0086CBE0 {
+struct std_exception_MORAY {
     u8 unk0[0];
-    virtual ~C_0086CBE0();
+    virtual ~std_exception_MORAY();
 };
-C_0086CBE0::~C_0086CBE0() {}
+std_exception_MORAY::~std_exception_MORAY() {}
 #endif
 
 /* PS2ROOT/BIN/PHOENIX.BIN 0x00983E40 (76 bytes) */
 #if FAMILY_INSTANCE == 75
-// Family template: MW C++ virtual destructor of C_0086BAC0 (vtable 0086BAC0), no base class, 0 bytes of data before
+// Family template: MW C++ virtual destructor of CMessageProcess_MessageCallBase_PHOENIX (vtable 0086BAC0), no base class, 0 bytes of data before
 // the vptr at 0, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086BAC0Fv
+// SYMBOL: __dt__39CMessageProcess_MessageCallBase_PHOENIXFv
 #include "common.h"
-struct C_0086BAC0 {
+struct CMessageProcess_MessageCallBase_PHOENIX {
     u8 unk0[0];
-    virtual ~C_0086BAC0();
+    virtual ~CMessageProcess_MessageCallBase_PHOENIX();
 };
-C_0086BAC0::~C_0086BAC0() {}
+CMessageProcess_MessageCallBase_PHOENIX::~CMessageProcess_MessageCallBase_PHOENIX() {}
 #endif
 
 /* PS2ROOT/BIN/PHOENIX.BIN 0x00984110 (76 bytes) */
 #if FAMILY_INSTANCE == 76
-// Family template: MW C++ virtual destructor of C_0086BA78 (vtable 0086BA78), no base class, 12 bytes of data before
+// Family template: MW C++ virtual destructor of CVector_PHOENIX (vtable 0086BA78), no base class, 12 bytes of data before
 // the vptr at 12, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086BA78Fv
+// SYMBOL: __dt__15CVector_PHOENIXFv
 #include "common.h"
-struct C_0086BA78 {
+struct CVector_PHOENIX {
     u8 unk0[12];
-    virtual ~C_0086BA78();
+    virtual ~CVector_PHOENIX();
 };
-C_0086BA78::~C_0086BA78() {}
+CVector_PHOENIX::~CVector_PHOENIX() {}
 #endif
 
 /* PS2ROOT/BIN/PHOENIX.BIN 0x00984880 (76 bytes) */
 #if FAMILY_INSTANCE == 77
-// Family template: MW C++ virtual destructor of C_0086B9A0 (vtable 0086B9A0), no base class, 16 bytes of data before
+// Family template: MW C++ virtual destructor of boost_detail_sp_counted_base_PHOENIX (vtable 0086B9A0), no base class, 16 bytes of data before
 // the vptr at 16, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086B9A0Fv
+// SYMBOL: __dt__36boost_detail_sp_counted_base_PHOENIXFv
 #include "common.h"
-struct C_0086B9A0 {
+struct boost_detail_sp_counted_base_PHOENIX {
     u8 unk0[16];
-    virtual ~C_0086B9A0();
+    virtual ~boost_detail_sp_counted_base_PHOENIX();
 };
-C_0086B9A0::~C_0086B9A0() {}
+boost_detail_sp_counted_base_PHOENIX::~boost_detail_sp_counted_base_PHOENIX() {}
 #endif
 
 /* PS2ROOT/BIN/PHOENIX.BIN 0x009852E0 (76 bytes) */
 #if FAMILY_INSTANCE == 78
-// Family template: MW C++ virtual destructor of C_0086BAE0 (vtable 0086BAE0), no base class, 0 bytes of data before
+// Family template: MW C++ virtual destructor of std_exception_PHOENIX (vtable 0086BAE0), no base class, 0 bytes of data before
 // the vptr at 0, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086BAE0Fv
+// SYMBOL: __dt__21std_exception_PHOENIXFv
 #include "common.h"
-struct C_0086BAE0 {
+struct std_exception_PHOENIX {
     u8 unk0[0];
-    virtual ~C_0086BAE0();
+    virtual ~std_exception_PHOENIX();
 };
-C_0086BAE0::~C_0086BAE0() {}
+std_exception_PHOENIX::~std_exception_PHOENIX() {}
 #endif
 
 /* PS2ROOT/BIN/PHOENIX.BIN 0x00985390 (76 bytes) */
 #if FAMILY_INSTANCE == 79
-// Family template: MW C++ virtual destructor of C_0086BB28 (vtable 0086BB28), no base class, 12 bytes of data before
+// Family template: MW C++ virtual destructor of CMessage_PHOENIX (vtable 0086BB28), no base class, 12 bytes of data before
 // the vptr at 12, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086BB28Fv
+// SYMBOL: __dt__16CMessage_PHOENIXFv
 #include "common.h"
-struct C_0086BB28 {
+struct CMessage_PHOENIX {
     u8 unk0[12];
-    virtual ~C_0086BB28();
+    virtual ~CMessage_PHOENIX();
 };
-C_0086BB28::~C_0086BB28() {}
+CMessage_PHOENIX::~CMessage_PHOENIX() {}
 #endif
 
 /* PS2ROOT/BIN/RAYBIRD.BIN 0x00983EC0 (76 bytes) */
 #if FAMILY_INSTANCE == 80
-// Family template: MW C++ virtual destructor of C_0086D670 (vtable 0086D670), no base class, 0 bytes of data before
+// Family template: MW C++ virtual destructor of CMessageProcess_MessageCallBase_RAYBIRD (vtable 0086D670), no base class, 0 bytes of data before
 // the vptr at 0, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086D670Fv
+// SYMBOL: __dt__39CMessageProcess_MessageCallBase_RAYBIRDFv
 #include "common.h"
-struct C_0086D670 {
+struct CMessageProcess_MessageCallBase_RAYBIRD {
     u8 unk0[0];
-    virtual ~C_0086D670();
+    virtual ~CMessageProcess_MessageCallBase_RAYBIRD();
 };
-C_0086D670::~C_0086D670() {}
+CMessageProcess_MessageCallBase_RAYBIRD::~CMessageProcess_MessageCallBase_RAYBIRD() {}
 #endif
 
 /* PS2ROOT/BIN/RAYBIRD.BIN 0x00984B00 (76 bytes) */
 #if FAMILY_INSTANCE == 81
-// Family template: MW C++ virtual destructor of C_0086D618 (vtable 0086D618), no base class, 12 bytes of data before
+// Family template: MW C++ virtual destructor of CVector_RAYBIRD (vtable 0086D618), no base class, 12 bytes of data before
 // the vptr at 12, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086D618Fv
+// SYMBOL: __dt__15CVector_RAYBIRDFv
 #include "common.h"
-struct C_0086D618 {
+struct CVector_RAYBIRD {
     u8 unk0[12];
-    virtual ~C_0086D618();
+    virtual ~CVector_RAYBIRD();
 };
-C_0086D618::~C_0086D618() {}
+CVector_RAYBIRD::~CVector_RAYBIRD() {}
 #endif
 
 /* PS2ROOT/BIN/RAYBIRD.BIN 0x009860A0 (76 bytes) */
 #if FAMILY_INSTANCE == 82
-// Family template: MW C++ virtual destructor of C_0086D558 (vtable 0086D558), no base class, 12 bytes of data before
+// Family template: MW C++ virtual destructor of CMessage_RAYBIRD (vtable 0086D558), no base class, 12 bytes of data before
 // the vptr at 12, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086D558Fv
+// SYMBOL: __dt__16CMessage_RAYBIRDFv
 #include "common.h"
-struct C_0086D558 {
+struct CMessage_RAYBIRD {
     u8 unk0[12];
-    virtual ~C_0086D558();
+    virtual ~CMessage_RAYBIRD();
 };
-C_0086D558::~C_0086D558() {}
+CMessage_RAYBIRD::~CMessage_RAYBIRD() {}
 #endif
 
 /* PS2ROOT/BIN/RAYBIRD.BIN 0x00986130 (76 bytes) */
 #if FAMILY_INSTANCE == 83
-// Family template: MW C++ virtual destructor of C_0086D520 (vtable 0086D520), no base class, 16 bytes of data before
+// Family template: MW C++ virtual destructor of boost_detail_sp_counted_base_RAYBIRD (vtable 0086D520), no base class, 16 bytes of data before
 // the vptr at 16, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086D520Fv
+// SYMBOL: __dt__36boost_detail_sp_counted_base_RAYBIRDFv
 #include "common.h"
-struct C_0086D520 {
+struct boost_detail_sp_counted_base_RAYBIRD {
     u8 unk0[16];
-    virtual ~C_0086D520();
+    virtual ~boost_detail_sp_counted_base_RAYBIRD();
 };
-C_0086D520::~C_0086D520() {}
+boost_detail_sp_counted_base_RAYBIRD::~boost_detail_sp_counted_base_RAYBIRD() {}
 #endif
 
 /* PS2ROOT/BIN/RAYBIRD.BIN 0x0098B830 (76 bytes) */
 #if FAMILY_INSTANCE == 84
-// Family template: MW C++ virtual destructor of C_0086D720 (vtable 0086D720), no base class, 0 bytes of data before
+// Family template: MW C++ virtual destructor of std_exception_RAYBIRD (vtable 0086D720), no base class, 0 bytes of data before
 // the vptr at 0, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086D720Fv
+// SYMBOL: __dt__21std_exception_RAYBIRDFv
 #include "common.h"
-struct C_0086D720 {
+struct std_exception_RAYBIRD {
     u8 unk0[0];
-    virtual ~C_0086D720();
+    virtual ~std_exception_RAYBIRD();
 };
-C_0086D720::~C_0086D720() {}
+std_exception_RAYBIRD::~std_exception_RAYBIRD() {}
 #endif

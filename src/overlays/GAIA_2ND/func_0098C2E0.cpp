@@ -172,10 +172,10 @@ struct R : R_B {
     virtual void v168();
     virtual void v169(void* p);
 };
-struct C_0086EFB8 { s32 unk0; u32 unk4; u32 unk8; C_0086EFB8() : unk0(0) {} virtual void v0(); ~C_0086EFB8() {} };
-struct C_0086EE00 : C_0086EFB8 { u8 unk10; C_0086EE00(u8 v) : unk10(v) {} virtual void v0(); };
-struct Message_MsgSSoSetRingConsume : C_0086EFB8 { u8 unk10; Message_MsgSSoSetRingConsume(u8 v) : unk10(v) {} virtual void v0(); };
-struct Message_MsgSSoSetAttackDisable : C_0086EFB8 { u8 unk10; Message_MsgSSoSetAttackDisable(u8 v) : unk10(v) {} virtual void v0(); };
+struct CMessage_GAIA_2ND { s32 unk0; u32 unk4; u32 unk8; CMessage_GAIA_2ND() : unk0(0) {} virtual void v0(); ~CMessage_GAIA_2ND() {} };
+struct Message_MsgEnablePlayerPad_GAIA_2ND : CMessage_GAIA_2ND { u8 unk10; Message_MsgEnablePlayerPad_GAIA_2ND(u8 v) : unk10(v) {} virtual void v0(); };
+struct Message_MsgSSoSetRingConsume : CMessage_GAIA_2ND { u8 unk10; Message_MsgSSoSetRingConsume(u8 v) : unk10(v) {} virtual void v0(); };
+struct Message_MsgSSoSetAttackDisable : CMessage_GAIA_2ND { u8 unk10; Message_MsgSSoSetAttackDisable(u8 v) : unk10(v) {} virtual void v0(); };
 struct O { u8 p[0x5C]; void* w5C; u8 p1[4]; s32 w64; s32 w68; };
 extern "C" void* D_00872F48;
 extern "C" R* func_001ED790(void* g, s32 a, s32 b);
@@ -184,7 +184,7 @@ extern "C" void BossDarkGaiaSecond_CStatePRockHitFront_vfunc04_GAIA_2ND(O* s) {
     s->w5C = func_00164070();
     s->w64 = -1;
     R* r = func_001ED790(D_00872F48, 0, 0);
-    C_0086EE00 a(0);
+    Message_MsgEnablePlayerPad_GAIA_2ND a(0);
     r->v105(&a);
     Message_MsgSSoSetRingConsume b(0);
     r->v169(&b);

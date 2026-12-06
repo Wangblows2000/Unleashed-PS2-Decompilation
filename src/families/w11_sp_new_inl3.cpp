@@ -9,18 +9,18 @@
 // 0086E370 bad_alloc, 000D15C0 throw_exception, 0098B940 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: BossEggDragoon_CState_Move_MakeSharedPtr_DRAGOON
 #include "common.h"
-struct C_0086E280 {
+struct boost_detail_sp_counted_base_DRAGOON {
     long use_count_;
     long weak_count_;
-    C_0086E280() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0086E280() {}
+    boost_detail_sp_counted_base_DRAGOON() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_DRAGOON() {}
 };
-struct C_0086E380 {
-    virtual ~C_0086E380() {}
+struct std_exception_DRAGOON {
+    virtual ~std_exception_DRAGOON() {}
 };
-struct C_0086E370 : C_0086E380 {
+struct std_bad_alloc_DRAGOON : std_exception_DRAGOON {
 };
-extern "C" void func_000D15C0(const C_0086E380& e);
+extern "C" void func_000D15C0(const std_exception_DRAGOON& e);
 struct CC_00163E30 {
     CC_00163E30();
     virtual void unk_v0();
@@ -41,19 +41,19 @@ struct BossEggDragoon_CState_Move : BossEggDragoon_StateWithMode {
     BossEggDragoon_CState_Move() {}
     virtual ~BossEggDragoon_CState_Move();
 };
-struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Move : C_0086E280 {
+struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Move : boost_detail_sp_counted_base_DRAGOON {
     BossEggDragoon_CState_Move* px_;
     boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Move(BossEggDragoon_CState_Move* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Move();
 };
 extern "C" void func_0098B940(void* pn, BossEggDragoon_CState_Move* p, BossEggDragoon_CState_Move* q);
 struct UnkSharedCount {
-    C_0086E280* pi_;
+    boost_detail_sp_counted_base_DRAGOON* pi_;
     UnkSharedCount(BossEggDragoon_CState_Move* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Move(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0086E370());
+            func_000D15C0(std_bad_alloc_DRAGOON());
         }
     }
 };
@@ -75,18 +75,18 @@ extern "C" UnkSharedPtr BossEggDragoon_CState_Move_MakeSharedPtr_DRAGOON() {
 // 0086E370 bad_alloc, 000D15C0 throw_exception, 0098B940 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: BossEggDragoon_CState_DrillCrush_MakeSharedPtr_DRAGOON
 #include "common.h"
-struct C_0086E280 {
+struct boost_detail_sp_counted_base_DRAGOON {
     long use_count_;
     long weak_count_;
-    C_0086E280() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0086E280() {}
+    boost_detail_sp_counted_base_DRAGOON() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_DRAGOON() {}
 };
-struct C_0086E380 {
-    virtual ~C_0086E380() {}
+struct std_exception_DRAGOON {
+    virtual ~std_exception_DRAGOON() {}
 };
-struct C_0086E370 : C_0086E380 {
+struct std_bad_alloc_DRAGOON : std_exception_DRAGOON {
 };
-extern "C" void func_000D15C0(const C_0086E380& e);
+extern "C" void func_000D15C0(const std_exception_DRAGOON& e);
 struct CC_00163E30 {
     CC_00163E30();
     virtual void unk_v0();
@@ -107,19 +107,19 @@ struct BossEggDragoon_CState_DrillCrush : BossEggDragoon_StateWithMode {
     BossEggDragoon_CState_DrillCrush() {}
     virtual ~BossEggDragoon_CState_DrillCrush();
 };
-struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_DrillCrush : C_0086E280 {
+struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_DrillCrush : boost_detail_sp_counted_base_DRAGOON {
     BossEggDragoon_CState_DrillCrush* px_;
     boost_detail_sp_counted_impl_p_BossEggDragoon_CState_DrillCrush(BossEggDragoon_CState_DrillCrush* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_DrillCrush();
 };
 extern "C" void func_0098B940(void* pn, BossEggDragoon_CState_DrillCrush* p, BossEggDragoon_CState_DrillCrush* q);
 struct UnkSharedCount {
-    C_0086E280* pi_;
+    boost_detail_sp_counted_base_DRAGOON* pi_;
     UnkSharedCount(BossEggDragoon_CState_DrillCrush* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_BossEggDragoon_CState_DrillCrush(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0086E370());
+            func_000D15C0(std_bad_alloc_DRAGOON());
         }
     }
 };
@@ -141,18 +141,18 @@ extern "C" UnkSharedPtr BossEggDragoon_CState_DrillCrush_MakeSharedPtr_DRAGOON()
 // 0086E370 bad_alloc, 000D15C0 throw_exception, 0098B940 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: BossEggDragoon_CState_Gatling_MakeSharedPtr_DRAGOON
 #include "common.h"
-struct C_0086E280 {
+struct boost_detail_sp_counted_base_DRAGOON {
     long use_count_;
     long weak_count_;
-    C_0086E280() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0086E280() {}
+    boost_detail_sp_counted_base_DRAGOON() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_DRAGOON() {}
 };
-struct C_0086E380 {
-    virtual ~C_0086E380() {}
+struct std_exception_DRAGOON {
+    virtual ~std_exception_DRAGOON() {}
 };
-struct C_0086E370 : C_0086E380 {
+struct std_bad_alloc_DRAGOON : std_exception_DRAGOON {
 };
-extern "C" void func_000D15C0(const C_0086E380& e);
+extern "C" void func_000D15C0(const std_exception_DRAGOON& e);
 struct CC_00163E30 {
     CC_00163E30();
     virtual void unk_v0();
@@ -173,19 +173,19 @@ struct BossEggDragoon_CState_Gatling : BossEggDragoon_StateWithMode {
     BossEggDragoon_CState_Gatling() {}
     virtual ~BossEggDragoon_CState_Gatling();
 };
-struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Gatling : C_0086E280 {
+struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Gatling : boost_detail_sp_counted_base_DRAGOON {
     BossEggDragoon_CState_Gatling* px_;
     boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Gatling(BossEggDragoon_CState_Gatling* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Gatling();
 };
 extern "C" void func_0098B940(void* pn, BossEggDragoon_CState_Gatling* p, BossEggDragoon_CState_Gatling* q);
 struct UnkSharedCount {
-    C_0086E280* pi_;
+    boost_detail_sp_counted_base_DRAGOON* pi_;
     UnkSharedCount(BossEggDragoon_CState_Gatling* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Gatling(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0086E370());
+            func_000D15C0(std_bad_alloc_DRAGOON());
         }
     }
 };
@@ -207,18 +207,18 @@ extern "C" UnkSharedPtr BossEggDragoon_CState_Gatling_MakeSharedPtr_DRAGOON() {
 // 0086E370 bad_alloc, 000D15C0 throw_exception, 0098B940 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: BossEggDragoon_CState_Ice_MakeSharedPtr_DRAGOON
 #include "common.h"
-struct C_0086E280 {
+struct boost_detail_sp_counted_base_DRAGOON {
     long use_count_;
     long weak_count_;
-    C_0086E280() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0086E280() {}
+    boost_detail_sp_counted_base_DRAGOON() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_DRAGOON() {}
 };
-struct C_0086E380 {
-    virtual ~C_0086E380() {}
+struct std_exception_DRAGOON {
+    virtual ~std_exception_DRAGOON() {}
 };
-struct C_0086E370 : C_0086E380 {
+struct std_bad_alloc_DRAGOON : std_exception_DRAGOON {
 };
-extern "C" void func_000D15C0(const C_0086E380& e);
+extern "C" void func_000D15C0(const std_exception_DRAGOON& e);
 struct CC_00163E30 {
     CC_00163E30();
     virtual void unk_v0();
@@ -239,19 +239,19 @@ struct BossEggDragoon_CState_Ice : BossEggDragoon_StateWithMode {
     BossEggDragoon_CState_Ice() {}
     virtual ~BossEggDragoon_CState_Ice();
 };
-struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Ice : C_0086E280 {
+struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Ice : boost_detail_sp_counted_base_DRAGOON {
     BossEggDragoon_CState_Ice* px_;
     boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Ice(BossEggDragoon_CState_Ice* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Ice();
 };
 extern "C" void func_0098B940(void* pn, BossEggDragoon_CState_Ice* p, BossEggDragoon_CState_Ice* q);
 struct UnkSharedCount {
-    C_0086E280* pi_;
+    boost_detail_sp_counted_base_DRAGOON* pi_;
     UnkSharedCount(BossEggDragoon_CState_Ice* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Ice(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0086E370());
+            func_000D15C0(std_bad_alloc_DRAGOON());
         }
     }
 };
@@ -273,18 +273,18 @@ extern "C" UnkSharedPtr BossEggDragoon_CState_Ice_MakeSharedPtr_DRAGOON() {
 // 0086E370 bad_alloc, 000D15C0 throw_exception, 0098B940 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: BossEggDragoon_CState_Electric_MakeSharedPtr_DRAGOON
 #include "common.h"
-struct C_0086E280 {
+struct boost_detail_sp_counted_base_DRAGOON {
     long use_count_;
     long weak_count_;
-    C_0086E280() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0086E280() {}
+    boost_detail_sp_counted_base_DRAGOON() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_DRAGOON() {}
 };
-struct C_0086E380 {
-    virtual ~C_0086E380() {}
+struct std_exception_DRAGOON {
+    virtual ~std_exception_DRAGOON() {}
 };
-struct C_0086E370 : C_0086E380 {
+struct std_bad_alloc_DRAGOON : std_exception_DRAGOON {
 };
-extern "C" void func_000D15C0(const C_0086E380& e);
+extern "C" void func_000D15C0(const std_exception_DRAGOON& e);
 struct CC_00163E30 {
     CC_00163E30();
     virtual void unk_v0();
@@ -305,19 +305,19 @@ struct BossEggDragoon_CState_Electric : BossEggDragoon_StateWithMode {
     BossEggDragoon_CState_Electric() {}
     virtual ~BossEggDragoon_CState_Electric();
 };
-struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Electric : C_0086E280 {
+struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Electric : boost_detail_sp_counted_base_DRAGOON {
     BossEggDragoon_CState_Electric* px_;
     boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Electric(BossEggDragoon_CState_Electric* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Electric();
 };
 extern "C" void func_0098B940(void* pn, BossEggDragoon_CState_Electric* p, BossEggDragoon_CState_Electric* q);
 struct UnkSharedCount {
-    C_0086E280* pi_;
+    boost_detail_sp_counted_base_DRAGOON* pi_;
     UnkSharedCount(BossEggDragoon_CState_Electric* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Electric(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0086E370());
+            func_000D15C0(std_bad_alloc_DRAGOON());
         }
     }
 };
@@ -339,18 +339,18 @@ extern "C" UnkSharedPtr BossEggDragoon_CState_Electric_MakeSharedPtr_DRAGOON() {
 // 0086E370 bad_alloc, 000D15C0 throw_exception, 0098B940 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: BossEggDragoon_CState_Dead_MakeSharedPtr_DRAGOON
 #include "common.h"
-struct C_0086E280 {
+struct boost_detail_sp_counted_base_DRAGOON {
     long use_count_;
     long weak_count_;
-    C_0086E280() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0086E280() {}
+    boost_detail_sp_counted_base_DRAGOON() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_DRAGOON() {}
 };
-struct C_0086E380 {
-    virtual ~C_0086E380() {}
+struct std_exception_DRAGOON {
+    virtual ~std_exception_DRAGOON() {}
 };
-struct C_0086E370 : C_0086E380 {
+struct std_bad_alloc_DRAGOON : std_exception_DRAGOON {
 };
-extern "C" void func_000D15C0(const C_0086E380& e);
+extern "C" void func_000D15C0(const std_exception_DRAGOON& e);
 struct CC_00163E30 {
     CC_00163E30();
     virtual void unk_v0();
@@ -371,19 +371,19 @@ struct BossEggDragoon_CState_Dead : BossEggDragoon_StateWithMode {
     BossEggDragoon_CState_Dead() {}
     virtual ~BossEggDragoon_CState_Dead();
 };
-struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Dead : C_0086E280 {
+struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Dead : boost_detail_sp_counted_base_DRAGOON {
     BossEggDragoon_CState_Dead* px_;
     boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Dead(BossEggDragoon_CState_Dead* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Dead();
 };
 extern "C" void func_0098B940(void* pn, BossEggDragoon_CState_Dead* p, BossEggDragoon_CState_Dead* q);
 struct UnkSharedCount {
-    C_0086E280* pi_;
+    boost_detail_sp_counted_base_DRAGOON* pi_;
     UnkSharedCount(BossEggDragoon_CState_Dead* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Dead(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0086E370());
+            func_000D15C0(std_bad_alloc_DRAGOON());
         }
     }
 };
@@ -405,18 +405,18 @@ extern "C" UnkSharedPtr BossEggDragoon_CState_Dead_MakeSharedPtr_DRAGOON() {
 // 00862320 bad_alloc, 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: EnmEggFighterNormal_CStateMidairAppear_MakeSharedPtr_ENM_DAY
 #include "common.h"
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
     long weak_count_;
-    C_008621C0() : use_count_(1), weak_count_(1) {}
-    virtual ~C_008621C0() {}
+    boost_detail_sp_counted_base_ENM_DAY() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
-struct C_00862330 {
-    virtual ~C_00862330() {}
+struct std_exception_ENM_DAY {
+    virtual ~std_exception_ENM_DAY() {}
 };
-struct C_00862320 : C_00862330 {
+struct std_bad_alloc_ENM_DAY : std_exception_ENM_DAY {
 };
-extern "C" void func_000D15C0(const C_00862330& e);
+extern "C" void func_000D15C0(const std_exception_ENM_DAY& e);
 struct CC_00163E30 {
     CC_00163E30();
     virtual void unk_v0();
@@ -437,19 +437,19 @@ struct EnmEggFighterNormal_CStateMidairAppear : EnmEggFighterNormal_CStateMove {
     EnmEggFighterNormal_CStateMidairAppear() {}
     virtual ~EnmEggFighterNormal_CStateMidairAppear();
 };
-struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateMidairAppear : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateMidairAppear : boost_detail_sp_counted_base_ENM_DAY {
     EnmEggFighterNormal_CStateMidairAppear* px_;
     boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateMidairAppear(EnmEggFighterNormal_CStateMidairAppear* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateMidairAppear();
 };
 extern "C" void func_008D2760(void* pn, EnmEggFighterNormal_CStateMidairAppear* p, EnmEggFighterNormal_CStateMidairAppear* q);
 struct UnkSharedCount {
-    C_008621C0* pi_;
+    boost_detail_sp_counted_base_ENM_DAY* pi_;
     UnkSharedCount(EnmEggFighterNormal_CStateMidairAppear* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateMidairAppear(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_00862320());
+            func_000D15C0(std_bad_alloc_ENM_DAY());
         }
     }
 };
@@ -471,18 +471,18 @@ extern "C" UnkSharedPtr EnmEggFighterNormal_CStateMidairAppear_MakeSharedPtr_ENM
 // 00862320 bad_alloc, 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: EnmEggFighterNormal_CStateReturn_MakeSharedPtr_ENM_DAY
 #include "common.h"
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
     long weak_count_;
-    C_008621C0() : use_count_(1), weak_count_(1) {}
-    virtual ~C_008621C0() {}
+    boost_detail_sp_counted_base_ENM_DAY() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
-struct C_00862330 {
-    virtual ~C_00862330() {}
+struct std_exception_ENM_DAY {
+    virtual ~std_exception_ENM_DAY() {}
 };
-struct C_00862320 : C_00862330 {
+struct std_bad_alloc_ENM_DAY : std_exception_ENM_DAY {
 };
-extern "C" void func_000D15C0(const C_00862330& e);
+extern "C" void func_000D15C0(const std_exception_ENM_DAY& e);
 struct CC_00163E30 {
     CC_00163E30();
     virtual void unk_v0();
@@ -503,19 +503,19 @@ struct EnmEggFighterNormal_CStateReturn : EnmEggFighterNormal_CStateMove {
     EnmEggFighterNormal_CStateReturn() {}
     virtual ~EnmEggFighterNormal_CStateReturn();
 };
-struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateReturn : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateReturn : boost_detail_sp_counted_base_ENM_DAY {
     EnmEggFighterNormal_CStateReturn* px_;
     boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateReturn(EnmEggFighterNormal_CStateReturn* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateReturn();
 };
 extern "C" void func_008D2760(void* pn, EnmEggFighterNormal_CStateReturn* p, EnmEggFighterNormal_CStateReturn* q);
 struct UnkSharedCount {
-    C_008621C0* pi_;
+    boost_detail_sp_counted_base_ENM_DAY* pi_;
     UnkSharedCount(EnmEggFighterNormal_CStateReturn* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateReturn(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_00862320());
+            func_000D15C0(std_bad_alloc_ENM_DAY());
         }
     }
 };
@@ -537,18 +537,18 @@ extern "C" UnkSharedPtr EnmEggFighterNormal_CStateReturn_MakeSharedPtr_ENM_DAY()
 // 00862320 bad_alloc, 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: EnmEggFighterNormal_CStateBlow_MakeSharedPtr_ENM_DAY
 #include "common.h"
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
     long weak_count_;
-    C_008621C0() : use_count_(1), weak_count_(1) {}
-    virtual ~C_008621C0() {}
+    boost_detail_sp_counted_base_ENM_DAY() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
-struct C_00862330 {
-    virtual ~C_00862330() {}
+struct std_exception_ENM_DAY {
+    virtual ~std_exception_ENM_DAY() {}
 };
-struct C_00862320 : C_00862330 {
+struct std_bad_alloc_ENM_DAY : std_exception_ENM_DAY {
 };
-extern "C" void func_000D15C0(const C_00862330& e);
+extern "C" void func_000D15C0(const std_exception_ENM_DAY& e);
 struct CC_00163E30 {
     CC_00163E30();
     virtual void unk_v0();
@@ -569,19 +569,19 @@ struct EnmEggFighterNormal_CStateBlow : EnmEggFighterNormal_CStateMove {
     EnmEggFighterNormal_CStateBlow() {}
     virtual ~EnmEggFighterNormal_CStateBlow();
 };
-struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateBlow : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateBlow : boost_detail_sp_counted_base_ENM_DAY {
     EnmEggFighterNormal_CStateBlow* px_;
     boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateBlow(EnmEggFighterNormal_CStateBlow* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateBlow();
 };
 extern "C" void func_008D2760(void* pn, EnmEggFighterNormal_CStateBlow* p, EnmEggFighterNormal_CStateBlow* q);
 struct UnkSharedCount {
-    C_008621C0* pi_;
+    boost_detail_sp_counted_base_ENM_DAY* pi_;
     UnkSharedCount(EnmEggFighterNormal_CStateBlow* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateBlow(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_00862320());
+            func_000D15C0(std_bad_alloc_ENM_DAY());
         }
     }
 };
@@ -603,18 +603,18 @@ extern "C" UnkSharedPtr EnmEggFighterNormal_CStateBlow_MakeSharedPtr_ENM_DAY() {
 // 00862320 bad_alloc, 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: EnmEggFighterShield_CStateMidairAppear_MakeSharedPtr_ENM_DAY
 #include "common.h"
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
     long weak_count_;
-    C_008621C0() : use_count_(1), weak_count_(1) {}
-    virtual ~C_008621C0() {}
+    boost_detail_sp_counted_base_ENM_DAY() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
-struct C_00862330 {
-    virtual ~C_00862330() {}
+struct std_exception_ENM_DAY {
+    virtual ~std_exception_ENM_DAY() {}
 };
-struct C_00862320 : C_00862330 {
+struct std_bad_alloc_ENM_DAY : std_exception_ENM_DAY {
 };
-extern "C" void func_000D15C0(const C_00862330& e);
+extern "C" void func_000D15C0(const std_exception_ENM_DAY& e);
 struct CC_00163E30 {
     CC_00163E30();
     virtual void unk_v0();
@@ -635,19 +635,19 @@ struct EnmEggFighterShield_CStateMidairAppear : EnmEggFighterShield_CStateMove {
     EnmEggFighterShield_CStateMidairAppear() {}
     virtual ~EnmEggFighterShield_CStateMidairAppear();
 };
-struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateMidairAppear : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateMidairAppear : boost_detail_sp_counted_base_ENM_DAY {
     EnmEggFighterShield_CStateMidairAppear* px_;
     boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateMidairAppear(EnmEggFighterShield_CStateMidairAppear* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateMidairAppear();
 };
 extern "C" void func_008D2760(void* pn, EnmEggFighterShield_CStateMidairAppear* p, EnmEggFighterShield_CStateMidairAppear* q);
 struct UnkSharedCount {
-    C_008621C0* pi_;
+    boost_detail_sp_counted_base_ENM_DAY* pi_;
     UnkSharedCount(EnmEggFighterShield_CStateMidairAppear* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateMidairAppear(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_00862320());
+            func_000D15C0(std_bad_alloc_ENM_DAY());
         }
     }
 };
@@ -669,18 +669,18 @@ extern "C" UnkSharedPtr EnmEggFighterShield_CStateMidairAppear_MakeSharedPtr_ENM
 // 00862320 bad_alloc, 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: EnmEggFighterShield_CStateReturn_MakeSharedPtr_ENM_DAY
 #include "common.h"
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
     long weak_count_;
-    C_008621C0() : use_count_(1), weak_count_(1) {}
-    virtual ~C_008621C0() {}
+    boost_detail_sp_counted_base_ENM_DAY() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
-struct C_00862330 {
-    virtual ~C_00862330() {}
+struct std_exception_ENM_DAY {
+    virtual ~std_exception_ENM_DAY() {}
 };
-struct C_00862320 : C_00862330 {
+struct std_bad_alloc_ENM_DAY : std_exception_ENM_DAY {
 };
-extern "C" void func_000D15C0(const C_00862330& e);
+extern "C" void func_000D15C0(const std_exception_ENM_DAY& e);
 struct CC_00163E30 {
     CC_00163E30();
     virtual void unk_v0();
@@ -701,19 +701,19 @@ struct EnmEggFighterShield_CStateReturn : EnmEggFighterShield_CStateMove {
     EnmEggFighterShield_CStateReturn() {}
     virtual ~EnmEggFighterShield_CStateReturn();
 };
-struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateReturn : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateReturn : boost_detail_sp_counted_base_ENM_DAY {
     EnmEggFighterShield_CStateReturn* px_;
     boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateReturn(EnmEggFighterShield_CStateReturn* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateReturn();
 };
 extern "C" void func_008D2760(void* pn, EnmEggFighterShield_CStateReturn* p, EnmEggFighterShield_CStateReturn* q);
 struct UnkSharedCount {
-    C_008621C0* pi_;
+    boost_detail_sp_counted_base_ENM_DAY* pi_;
     UnkSharedCount(EnmEggFighterShield_CStateReturn* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateReturn(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_00862320());
+            func_000D15C0(std_bad_alloc_ENM_DAY());
         }
     }
 };
@@ -735,18 +735,18 @@ extern "C" UnkSharedPtr EnmEggFighterShield_CStateReturn_MakeSharedPtr_ENM_DAY()
 // 00862320 bad_alloc, 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: EnmEggFighterShield_CStateBlow_MakeSharedPtr_ENM_DAY
 #include "common.h"
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
     long weak_count_;
-    C_008621C0() : use_count_(1), weak_count_(1) {}
-    virtual ~C_008621C0() {}
+    boost_detail_sp_counted_base_ENM_DAY() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
-struct C_00862330 {
-    virtual ~C_00862330() {}
+struct std_exception_ENM_DAY {
+    virtual ~std_exception_ENM_DAY() {}
 };
-struct C_00862320 : C_00862330 {
+struct std_bad_alloc_ENM_DAY : std_exception_ENM_DAY {
 };
-extern "C" void func_000D15C0(const C_00862330& e);
+extern "C" void func_000D15C0(const std_exception_ENM_DAY& e);
 struct CC_00163E30 {
     CC_00163E30();
     virtual void unk_v0();
@@ -767,19 +767,19 @@ struct EnmEggFighterShield_CStateBlow : EnmEggFighterShield_CStateMove {
     EnmEggFighterShield_CStateBlow() {}
     virtual ~EnmEggFighterShield_CStateBlow();
 };
-struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateBlow : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateBlow : boost_detail_sp_counted_base_ENM_DAY {
     EnmEggFighterShield_CStateBlow* px_;
     boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateBlow(EnmEggFighterShield_CStateBlow* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateBlow();
 };
 extern "C" void func_008D2760(void* pn, EnmEggFighterShield_CStateBlow* p, EnmEggFighterShield_CStateBlow* q);
 struct UnkSharedCount {
-    C_008621C0* pi_;
+    boost_detail_sp_counted_base_ENM_DAY* pi_;
     UnkSharedCount(EnmEggFighterShield_CStateBlow* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateBlow(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_00862320());
+            func_000D15C0(std_bad_alloc_ENM_DAY());
         }
     }
 };
@@ -801,18 +801,18 @@ extern "C" UnkSharedPtr EnmEggFighterShield_CStateBlow_MakeSharedPtr_ENM_DAY() {
 // 00862320 bad_alloc, 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: EnmEggFighterSpring_CStateMidairAppear_MakeSharedPtr_ENM_DAY
 #include "common.h"
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
     long weak_count_;
-    C_008621C0() : use_count_(1), weak_count_(1) {}
-    virtual ~C_008621C0() {}
+    boost_detail_sp_counted_base_ENM_DAY() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
-struct C_00862330 {
-    virtual ~C_00862330() {}
+struct std_exception_ENM_DAY {
+    virtual ~std_exception_ENM_DAY() {}
 };
-struct C_00862320 : C_00862330 {
+struct std_bad_alloc_ENM_DAY : std_exception_ENM_DAY {
 };
-extern "C" void func_000D15C0(const C_00862330& e);
+extern "C" void func_000D15C0(const std_exception_ENM_DAY& e);
 struct CC_00163E30 {
     CC_00163E30();
     virtual void unk_v0();
@@ -833,19 +833,19 @@ struct EnmEggFighterSpring_CStateMidairAppear : EnmEggFighterSpring_CStateMove {
     EnmEggFighterSpring_CStateMidairAppear() {}
     virtual ~EnmEggFighterSpring_CStateMidairAppear();
 };
-struct boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateMidairAppear : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateMidairAppear : boost_detail_sp_counted_base_ENM_DAY {
     EnmEggFighterSpring_CStateMidairAppear* px_;
     boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateMidairAppear(EnmEggFighterSpring_CStateMidairAppear* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateMidairAppear();
 };
 extern "C" void func_008D2760(void* pn, EnmEggFighterSpring_CStateMidairAppear* p, EnmEggFighterSpring_CStateMidairAppear* q);
 struct UnkSharedCount {
-    C_008621C0* pi_;
+    boost_detail_sp_counted_base_ENM_DAY* pi_;
     UnkSharedCount(EnmEggFighterSpring_CStateMidairAppear* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateMidairAppear(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_00862320());
+            func_000D15C0(std_bad_alloc_ENM_DAY());
         }
     }
 };
@@ -867,18 +867,18 @@ extern "C" UnkSharedPtr EnmEggFighterSpring_CStateMidairAppear_MakeSharedPtr_ENM
 // 00862320 bad_alloc, 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: EnmEggFighterSpring_CStateBlow_MakeSharedPtr_ENM_DAY
 #include "common.h"
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
     long weak_count_;
-    C_008621C0() : use_count_(1), weak_count_(1) {}
-    virtual ~C_008621C0() {}
+    boost_detail_sp_counted_base_ENM_DAY() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
-struct C_00862330 {
-    virtual ~C_00862330() {}
+struct std_exception_ENM_DAY {
+    virtual ~std_exception_ENM_DAY() {}
 };
-struct C_00862320 : C_00862330 {
+struct std_bad_alloc_ENM_DAY : std_exception_ENM_DAY {
 };
-extern "C" void func_000D15C0(const C_00862330& e);
+extern "C" void func_000D15C0(const std_exception_ENM_DAY& e);
 struct CC_00163E30 {
     CC_00163E30();
     virtual void unk_v0();
@@ -899,19 +899,19 @@ struct EnmEggFighterSpring_CStateBlow : EnmEggFighterSpring_CStateMove {
     EnmEggFighterSpring_CStateBlow() {}
     virtual ~EnmEggFighterSpring_CStateBlow();
 };
-struct boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateBlow : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateBlow : boost_detail_sp_counted_base_ENM_DAY {
     EnmEggFighterSpring_CStateBlow* px_;
     boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateBlow(EnmEggFighterSpring_CStateBlow* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateBlow();
 };
 extern "C" void func_008D2760(void* pn, EnmEggFighterSpring_CStateBlow* p, EnmEggFighterSpring_CStateBlow* q);
 struct UnkSharedCount {
-    C_008621C0* pi_;
+    boost_detail_sp_counted_base_ENM_DAY* pi_;
     UnkSharedCount(EnmEggFighterSpring_CStateBlow* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateBlow(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_00862320());
+            func_000D15C0(std_bad_alloc_ENM_DAY());
         }
     }
 };
@@ -933,18 +933,18 @@ extern "C" UnkSharedPtr EnmEggFighterSpring_CStateBlow_MakeSharedPtr_ENM_DAY() {
 // 00862320 bad_alloc, 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: EnmEggFighterSword_CStateMidairAppear_MakeSharedPtr_ENM_DAY
 #include "common.h"
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
     long weak_count_;
-    C_008621C0() : use_count_(1), weak_count_(1) {}
-    virtual ~C_008621C0() {}
+    boost_detail_sp_counted_base_ENM_DAY() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
-struct C_00862330 {
-    virtual ~C_00862330() {}
+struct std_exception_ENM_DAY {
+    virtual ~std_exception_ENM_DAY() {}
 };
-struct C_00862320 : C_00862330 {
+struct std_bad_alloc_ENM_DAY : std_exception_ENM_DAY {
 };
-extern "C" void func_000D15C0(const C_00862330& e);
+extern "C" void func_000D15C0(const std_exception_ENM_DAY& e);
 struct CC_00163E30 {
     CC_00163E30();
     virtual void unk_v0();
@@ -965,19 +965,19 @@ struct EnmEggFighterSword_CStateMidairAppear : EnmEggFighterSword_CStateMove {
     EnmEggFighterSword_CStateMidairAppear() {}
     virtual ~EnmEggFighterSword_CStateMidairAppear();
 };
-struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateMidairAppear : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateMidairAppear : boost_detail_sp_counted_base_ENM_DAY {
     EnmEggFighterSword_CStateMidairAppear* px_;
     boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateMidairAppear(EnmEggFighterSword_CStateMidairAppear* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateMidairAppear();
 };
 extern "C" void func_008D2760(void* pn, EnmEggFighterSword_CStateMidairAppear* p, EnmEggFighterSword_CStateMidairAppear* q);
 struct UnkSharedCount {
-    C_008621C0* pi_;
+    boost_detail_sp_counted_base_ENM_DAY* pi_;
     UnkSharedCount(EnmEggFighterSword_CStateMidairAppear* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateMidairAppear(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_00862320());
+            func_000D15C0(std_bad_alloc_ENM_DAY());
         }
     }
 };
@@ -999,18 +999,18 @@ extern "C" UnkSharedPtr EnmEggFighterSword_CStateMidairAppear_MakeSharedPtr_ENM_
 // 00862320 bad_alloc, 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: EnmEggFighterSword_CStateReturn_MakeSharedPtr_ENM_DAY
 #include "common.h"
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
     long weak_count_;
-    C_008621C0() : use_count_(1), weak_count_(1) {}
-    virtual ~C_008621C0() {}
+    boost_detail_sp_counted_base_ENM_DAY() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
-struct C_00862330 {
-    virtual ~C_00862330() {}
+struct std_exception_ENM_DAY {
+    virtual ~std_exception_ENM_DAY() {}
 };
-struct C_00862320 : C_00862330 {
+struct std_bad_alloc_ENM_DAY : std_exception_ENM_DAY {
 };
-extern "C" void func_000D15C0(const C_00862330& e);
+extern "C" void func_000D15C0(const std_exception_ENM_DAY& e);
 struct CC_00163E30 {
     CC_00163E30();
     virtual void unk_v0();
@@ -1031,19 +1031,19 @@ struct EnmEggFighterSword_CStateReturn : EnmEggFighterSword_CStateMove {
     EnmEggFighterSword_CStateReturn() {}
     virtual ~EnmEggFighterSword_CStateReturn();
 };
-struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateReturn : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateReturn : boost_detail_sp_counted_base_ENM_DAY {
     EnmEggFighterSword_CStateReturn* px_;
     boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateReturn(EnmEggFighterSword_CStateReturn* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateReturn();
 };
 extern "C" void func_008D2760(void* pn, EnmEggFighterSword_CStateReturn* p, EnmEggFighterSword_CStateReturn* q);
 struct UnkSharedCount {
-    C_008621C0* pi_;
+    boost_detail_sp_counted_base_ENM_DAY* pi_;
     UnkSharedCount(EnmEggFighterSword_CStateReturn* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateReturn(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_00862320());
+            func_000D15C0(std_bad_alloc_ENM_DAY());
         }
     }
 };
@@ -1065,18 +1065,18 @@ extern "C" UnkSharedPtr EnmEggFighterSword_CStateReturn_MakeSharedPtr_ENM_DAY() 
 // 00862320 bad_alloc, 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: EnmEggFighterSword_CStateBlow_MakeSharedPtr_ENM_DAY
 #include "common.h"
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
     long weak_count_;
-    C_008621C0() : use_count_(1), weak_count_(1) {}
-    virtual ~C_008621C0() {}
+    boost_detail_sp_counted_base_ENM_DAY() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
-struct C_00862330 {
-    virtual ~C_00862330() {}
+struct std_exception_ENM_DAY {
+    virtual ~std_exception_ENM_DAY() {}
 };
-struct C_00862320 : C_00862330 {
+struct std_bad_alloc_ENM_DAY : std_exception_ENM_DAY {
 };
-extern "C" void func_000D15C0(const C_00862330& e);
+extern "C" void func_000D15C0(const std_exception_ENM_DAY& e);
 struct CC_00163E30 {
     CC_00163E30();
     virtual void unk_v0();
@@ -1097,19 +1097,19 @@ struct EnmEggFighterSword_CStateBlow : EnmEggFighterSword_CStateMove {
     EnmEggFighterSword_CStateBlow() {}
     virtual ~EnmEggFighterSword_CStateBlow();
 };
-struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateBlow : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateBlow : boost_detail_sp_counted_base_ENM_DAY {
     EnmEggFighterSword_CStateBlow* px_;
     boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateBlow(EnmEggFighterSword_CStateBlow* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateBlow();
 };
 extern "C" void func_008D2760(void* pn, EnmEggFighterSword_CStateBlow* p, EnmEggFighterSword_CStateBlow* q);
 struct UnkSharedCount {
-    C_008621C0* pi_;
+    boost_detail_sp_counted_base_ENM_DAY* pi_;
     UnkSharedCount(EnmEggFighterSword_CStateBlow* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateBlow(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_00862320());
+            func_000D15C0(std_bad_alloc_ENM_DAY());
         }
     }
 };

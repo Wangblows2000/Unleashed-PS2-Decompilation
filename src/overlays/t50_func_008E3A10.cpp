@@ -4,40 +4,40 @@ struct UnkKeyFromAddr {
     s32 v;
     UnkKeyFromAddr(const void* p) : v((s32)p) {}
 };
-struct C_00866670 {
-    C_00866670() {}
-    virtual ~C_00866670();
+struct CMessageProcess_MessageCallBase_ENM_NIGH {
+    CMessageProcess_MessageCallBase_ENM_NIGH() {}
+    virtual ~CMessageProcess_MessageCallBase_ENM_NIGH();
 };
-extern "C" void func_0010C250(void* list, long key, C_00866670* obj);
-struct CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgGetPosition : C_00866670 {
+extern "C" void func_0010C250(void* list, long key, CMessageProcess_MessageCallBase_ENM_NIGH* obj);
+struct CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgGetPosition : CMessageProcess_MessageCallBase_ENM_NIGH {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
     CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgGetPosition(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgGetPosition();
 };
-struct CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgDamage : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgDamage : CMessageProcess_MessageCallBase_ENM_NIGH {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
     CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgDamage(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgDamage();
 };
-struct CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgGetCatchedRigidBody : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgGetCatchedRigidBody : CMessageProcess_MessageCallBase_ENM_NIGH {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
     CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgGetCatchedRigidBody(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgGetCatchedRigidBody();
 };
-struct CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgCatchBarStatus : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgCatchBarStatus : CMessageProcess_MessageCallBase_ENM_NIGH {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
     CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgCatchBarStatus(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(1) {}
     virtual ~CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgCatchBarStatus();
 };
-struct CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgCanCatching : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgCanCatching : CMessageProcess_MessageCallBase_ENM_NIGH {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];

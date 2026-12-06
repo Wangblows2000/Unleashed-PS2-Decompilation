@@ -1,10 +1,10 @@
 #include "common.h"
 extern "C" void func_001F94C0(void*);
-class C_0086BA78 {
+class CVector_PHOENIX {
 public:
     f32 x, y, z;
-    C_0086BA78() { func_001F94C0(this); }
-    virtual ~C_0086BA78() {}
+    CVector_PHOENIX() { func_001F94C0(this); }
+    virtual ~CVector_PHOENIX() {}
 };
 struct R { f32 x, y, z; void* vt; };
 struct V4 { f32 x, y, z, w; };
@@ -16,10 +16,10 @@ extern "C" void func_00984160(V4*, const V4*);
 static inline void kill(const R& r) { ((R*)&r)->vt = D_0086BA78; }
 static inline void kill2(const R& r) { CVector_Destruct_PHOENIX((void*)&r, -1); }
 struct P {
-    V4 q; C_0086BA78 v10, v20, v30, v40; s32 f50; f32 f54; s32 f58; f32 f5C; s32 f60, f64;
+    V4 q; CVector_PHOENIX v10, v20, v30, v40; s32 f50; f32 f54; s32 f58; f32 f5C; s32 f60, f64;
 };
 struct CC_0099BF30 {
-    V4 q; C_0086BA78 v10, v20, v30, v40; s32 f50; f32 f54; s32 f58; f32 f5C; s32 f60, f64;
+    V4 q; CVector_PHOENIX v10, v20, v30, v40; s32 f50; f32 f54; s32 f58; f32 f5C; s32 f60, f64;
     u8 p68[0xC];
     CC_0099BF30();
     void Set(const P* o) {
@@ -50,13 +50,13 @@ public:
 };
 class CC_EnemyShotBase : public B1, public B2 {
 public:
-    char p0[0x370 - 0x4C]; M370 m370; u8 m4B0[0x20]; Q m4D0; u8 p510[0x10]; C_0086BA78 u520; u8 p530[0x70];
-    C_0086BA78 u5A0; u8 p5B0[0x30]; s32 u5E0, u5E4; u8 p5E8[0xE70 - 0x5E8];
+    char p0[0x370 - 0x4C]; M370 m370; u8 m4B0[0x20]; Q m4D0; u8 p510[0x10]; CVector_PHOENIX u520; u8 p530[0x70];
+    CVector_PHOENIX u5A0; u8 p5B0[0x30]; s32 u5E0, u5E4; u8 p5E8[0xE70 - 0x5E8];
     CC_EnemyShotBase(void*);
 };
 class BossHomingFeather : public CC_EnemyShotBase {
 public:
-    CC_DisplayerBase_2 mE70; s32 uE9C; C_0086BA78 uEA0, uEB0; CC_0099BF30 mEC0; u8 uF34;
+    CC_DisplayerBase_2 mE70; s32 uE9C; CVector_PHOENIX uEA0, uEB0; CC_0099BF30 mEC0; u8 uF34;
     BossHomingFeather(P* a);
 };
 extern void* D_00872D88;
@@ -74,7 +74,7 @@ extern "C" N* func_000FDA10(void*, s32);
 extern "C" void func_000DA520(void*, void*, N*);
 extern "C" void func_001FA490(Q*, const Q*);
 extern "C" void func_001F9E80(Q*, P*);
-extern "C" void func_001FA0B0(Q*, C_0086BA78*);
+extern "C" void func_001FA0B0(Q*, CVector_PHOENIX*);
 static inline void* GetX() {
     if (!D_00872D88) {
         if (!D_008742D0) {

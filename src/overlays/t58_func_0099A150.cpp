@@ -1,22 +1,22 @@
 #include "common.h"
 extern "C" void func_001F9760(void*, const void*);
-class C_0086BA78 {
+class CVector_PHOENIX {
 public:
     f32 x, y, z;
-    C_0086BA78(const C_0086BA78& o) { func_001F9760(this, &o); }
-    C_0086BA78(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0086BA78() {}
+    CVector_PHOENIX(const CVector_PHOENIX& o) { func_001F9760(this, &o); }
+    CVector_PHOENIX(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_PHOENIX() {}
 };
-class C_0086BB28 {
+class CMessage_PHOENIX {
 public:
     s32 n; u8 pad[8];
-    C_0086BB28() : n(0) {}
-    virtual ~C_0086BB28() {}
+    CMessage_PHOENIX() : n(0) {}
+    virtual ~CMessage_PHOENIX() {}
 };
-class C_0086BB38 : public C_0086BB28 {
+class C_0086BB38 : public CMessage_PHOENIX {
 public:
-    C_0086BA78 v;
-    C_0086BB38(const C_0086BA78& a) : v(a) {}
+    CVector_PHOENIX v;
+    C_0086BB38(const CVector_PHOENIX& a) : v(a) {}
     virtual ~C_0086BB38() {}
 };
 class UnkVirt_0099A150 {
@@ -34,7 +34,7 @@ public:
 };
 struct Q { u8 b[0x40]; };
 struct O {
-    u8 p0[0x4D0]; Q m4D0; u8 p1[0x520 - 0x510]; C_0086BA78 u520;
+    u8 p0[0x4D0]; Q m4D0; u8 p1[0x520 - 0x510]; CVector_PHOENIX u520;
     u8 p2[0x9B8 - 0x530]; s32 u9B8; u8 p3[0xA04 - 0x9BC]; s32 uA04; s32 uA08;
     u8 p4[0xA48 - 0xA0C]; f32 uA48; u8 p5[0xB54 - 0xA4C]; f32 uB54;
     u8 p6[0xCF0 - 0xB58]; s32 uCF0; s32 uCF4; u8 p7[0xE34 - 0xCF8]; void* uE34;
@@ -50,17 +50,17 @@ inline void O::SetState(s32 n) {
     (this->*tab[uA04])();
 }
 
-struct K { u8 p[0xF0]; C_0086BA78 vF0; };
+struct K { u8 p[0xF0]; CVector_PHOENIX vF0; };
 extern K* D_00872F48;
 extern void* D_008733FC;
 extern "C" void func_00990180(O*);
 extern "C" void func_0038AF30(void*, s32);
 extern "C" void func_009875B0(O*, s32, Q*);
-extern "C" C_0086BA78 func_001F9D00(const Q&);
-extern "C" C_0086BA78 func_00984190(C_0086BA78& a, const C_0086BA78& b);
-extern "C" void func_001F9D70(Q*, const C_0086BA78&);
+extern "C" CVector_PHOENIX func_001F9D00(const Q&);
+extern "C" CVector_PHOENIX func_00984190(CVector_PHOENIX& a, const CVector_PHOENIX& b);
+extern "C" void func_001F9D70(Q*, const CVector_PHOENIX&);
 extern "C" UnkVirt_0099A150* func_001ED790(void*, s32, s32);
-extern "C" void func_003D3BC0(void*, const C_0086BA78&);
+extern "C" void func_003D3BC0(void*, const CVector_PHOENIX&);
 extern "C" void func_00988A70(O*, s32);
 static inline void UpdPos(O* s, const Q& m) {
     func_00984190(s->u520, func_001F9D00(m));
@@ -75,8 +75,8 @@ extern "C" void func_0099A150(O* s) {
         UpdPos(s, m);
         UnkVirt_0099A150* o = func_001ED790(D_00872F48, 0, 0);
         if (o) {
-            C_0086BA78 a(D_00872F48->vF0);
-            o->v64(C_0086BB38(C_0086BA78(a.x, s->uB54, a.z)));
+            CVector_PHOENIX a(D_00872F48->vF0);
+            o->v64(C_0086BB38(CVector_PHOENIX(a.x, s->uB54, a.z)));
         }
         s->uCF4++;
         if (s->uA48 <= 0.0f) {

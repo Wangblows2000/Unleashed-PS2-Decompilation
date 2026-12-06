@@ -1,7 +1,7 @@
 /*
  * func_00986370 -- PS2ROOT/BIN/PHOENIX.BIN, 0x00986370, 880 bytes. Generated from the w3_register_new_vec3_obj pattern (7 items):
  * per item, func_0010C250(list, key, new C_<vt>(D_<vec>)); key built from an address through a one-word key object
- * (sign-extended to long); C_<vt> derives from C_0086BAC0 (inline empty constructor), takes a 3-float vector by
+ * (sign-extended to long); C_<vt> derives from CMessageProcess_MessageCallBase_PHOENIX (inline empty constructor), takes a 3-float vector by
  * value into x/y/z and clears the byte at +0x10. First argument unused. Names unknown (address-based).
  */
 #include "common.h"
@@ -10,54 +10,54 @@ struct UnkKeyFromAddr {
     s32 v;
     UnkKeyFromAddr(const void* p) : v((s32)p) {}
 };
-struct C_0086BAC0 {
-    C_0086BAC0() {}
-    virtual ~C_0086BAC0();
+struct CMessageProcess_MessageCallBase_PHOENIX {
+    CMessageProcess_MessageCallBase_PHOENIX() {}
+    virtual ~CMessageProcess_MessageCallBase_PHOENIX();
 };
-extern "C" void func_0010C250(void* list, long key, C_0086BAC0* obj);
-struct CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgDamage : C_0086BAC0 {
+extern "C" void func_0010C250(void* list, long key, CMessageProcess_MessageCallBase_PHOENIX* obj);
+struct CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgDamage : CMessageProcess_MessageCallBase_PHOENIX {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
     CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgDamage(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgDamage();
 };
-struct CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgHitEventCollision : C_0086BAC0 {
+struct CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgHitEventCollision : CMessageProcess_MessageCallBase_PHOENIX {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
     CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgHitEventCollision(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgHitEventCollision();
 };
-struct CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgPlayActorMotion : C_0086BAC0 {
+struct CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgPlayActorMotion : CMessageProcess_MessageCallBase_PHOENIX {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
     CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgPlayActorMotion(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgPlayActorMotion();
 };
-struct CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgPlayActorRelease : C_0086BAC0 {
+struct CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgPlayActorRelease : CMessageProcess_MessageCallBase_PHOENIX {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
     CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgPlayActorRelease(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgPlayActorRelease();
 };
-struct C_0086BC40 : C_0086BAC0 {
+struct C_0086BC40 : CMessageProcess_MessageCallBase_PHOENIX {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
     C_0086BC40(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~C_0086BC40();
 };
-struct CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgGetVariable : C_0086BAC0 {
+struct CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgGetVariable : CMessageProcess_MessageCallBase_PHOENIX {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
     CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgGetVariable(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgGetVariable();
 };
-struct CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgGetDamageInfo : C_0086BAC0 {
+struct CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgGetDamageInfo : CMessageProcess_MessageCallBase_PHOENIX {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];

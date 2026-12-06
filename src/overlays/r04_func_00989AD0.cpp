@@ -93,17 +93,17 @@ static inline void* GetMgr() {
 }
 extern "C" void func_001FA490(void* d, const void* s);
 struct M { u8 b[0x40]; M() {} M& operator=(const M& o) { func_001FA490(this, &o); return *this; } };
-class C_0086E170 {
+class CVector_DRAGOON {
 public:
     f32 x, y, z;
-    virtual ~C_0086E170() {}
+    virtual ~CVector_DRAGOON() {}
 };
-extern "C" C_0086E170 func_001F9D00(const M&);
+extern "C" CVector_DRAGOON func_001F9D00(const M&);
 extern "C" void func_001FA0D0(M*, f32, f32, f32);
 extern "C" s32 func_00681890(const char*, const char*);
 extern "C" s32 func_0039CCF0(void*, const char*, M*, M*);
-extern "C" void func_003D3890(void*, const C_0086E170&);
-extern "C" void func_003D3A20(void*, const C_0086E170&, s32);
+extern "C" void func_003D3890(void*, const CVector_DRAGOON&);
+extern "C" void func_003D3A20(void*, const CVector_DRAGOON&, s32);
 extern "C" char D_0099A368[];
 extern "C" char D_0099A2C0[];
 struct B9B4 { u8 p[0x37C]; u8 b37C; };

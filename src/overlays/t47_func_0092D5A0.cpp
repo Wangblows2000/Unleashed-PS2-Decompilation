@@ -67,12 +67,12 @@ struct UnkSharedPtr {
 };
 #endif
 struct CO_008D2510_008D3660 { u32 unk0, unk4, unk8; CO_008D2510_008D3660(u32 a); ~CO_008D2510_008D3660(); };
-class C_00862350 { public: s32 a; s32 b, c; virtual ~C_00862350() {} };
-class C_00865528 : public C_00862350 {
+class CMessage_ENM_DAY { public: s32 a; s32 b, c; virtual ~CMessage_ENM_DAY() {} };
+class Message_MsgIsBoost_ENM_DAY : public CMessage_ENM_DAY {
 public:
     u8 flag;
-    C_00865528() { a = 0; flag = 0; }
-    virtual ~C_00865528() {}
+    Message_MsgIsBoost_ENM_DAY() { a = 0; flag = 0; }
+    virtual ~Message_MsgIsBoost_ENM_DAY() {}
 };
 struct M92D5A0 { f32 m[16]; };
 class UnkVirt_0092D5A0 {
@@ -91,7 +91,7 @@ public:
     virtual void v32(); virtual void v33(); virtual void v34(); virtual void v35();
     virtual void v36(); virtual void v37(); virtual void v38(); virtual void v39();
     virtual void v40(); virtual void v41();
-    virtual void v42(C_00865528* o);
+    virtual void v42(Message_MsgIsBoost_ENM_DAY* o);
 };
 class UnkDel_0092D5A0 { public: virtual ~UnkDel_0092D5A0(); };
 struct O92D5A0 : UnkVirt_0092D5A0 {
@@ -145,7 +145,7 @@ extern "C" s32 func_0092D5A0(O92D5A0* self) {
     if (self->i9D4) {
         UnkVirt_0092D5A0* p = func_001ED790(D_00872F48, 0, 0);
         if (p) {
-            C_00865528 q;
+            Message_MsgIsBoost_ENM_DAY q;
             p->v42(&q);
             if (!q.flag) {
                 func_0092CDD0(self, 0.1f, 1.0f);

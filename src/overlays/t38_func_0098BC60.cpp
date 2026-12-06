@@ -1,48 +1,48 @@
 #include "common.h"
-struct C_0086D520 {
+struct boost_detail_sp_counted_base_RAYBIRD {
     long use_count_;
     long weak_count_;
-    C_0086D520() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0086D520() {}
+    boost_detail_sp_counted_base_RAYBIRD() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_RAYBIRD() {}
 };
-struct C_0086D720 {
-    virtual ~C_0086D720() {}
+struct std_exception_RAYBIRD {
+    virtual ~std_exception_RAYBIRD() {}
 };
-struct C_0086D710 : C_0086D720 {
+struct std_bad_alloc_RAYBIRD : std_exception_RAYBIRD {
 };
 extern "C" {
-void func_000D15C0(const C_0086D720& e);
+void func_000D15C0(const std_exception_RAYBIRD& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_0086D618 {
+struct CVector_RAYBIRD {
     u32 unk0[3];
-    C_0086D618(const C_0086D618& in);
-    virtual ~C_0086D618() {}
+    CVector_RAYBIRD(const CVector_RAYBIRD& in);
+    virtual ~CVector_RAYBIRD() {}
 };
-extern "C" void func_001F9760(C_0086D618* out, const C_0086D618* in);
-inline C_0086D618::C_0086D618(const C_0086D618& in) {
+extern "C" void func_001F9760(CVector_RAYBIRD* out, const CVector_RAYBIRD* in);
+inline CVector_RAYBIRD::CVector_RAYBIRD(const CVector_RAYBIRD& in) {
     func_001F9760(this, &in);
 }
 struct CC_0098BE40 {
     u32 unk0[3];
-    CC_0098BE40(s32 a, C_0086D618 v);
+    CC_0098BE40(s32 a, CVector_RAYBIRD v);
     virtual ~CC_0098BE40();
     u8 tail[0x40 - 0x10];
 };
-struct C_0086D690 : C_0086D520 {
+struct boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_RAYBIRD : boost_detail_sp_counted_base_RAYBIRD {
     CC_0098BE40* px_;
-    C_0086D690(CC_0098BE40* p) : px_(p) {}
-    virtual ~C_0086D690();
+    boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_RAYBIRD(CC_0098BE40* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_RAYBIRD();
 };
 extern "C" void func_0098B880(void* pn, CC_0098BE40* p, CC_0098BE40* q);
 struct UnkSharedCount {
-    C_0086D520* pi_;
+    boost_detail_sp_counted_base_RAYBIRD* pi_;
     UnkSharedCount(CC_0098BE40* p) : pi_(0) {
-        pi_ = new C_0086D690(p);
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_RAYBIRD(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0086D710());
+            func_000D15C0(std_bad_alloc_RAYBIRD());
         }
     }
 };
@@ -51,7 +51,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_0098BE40* p) : px(p), pn(p) { func_0098B880(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0098BC60(const s32& a, const C_0086D618& v) {
+extern "C" UnkSharedPtr func_0098BC60(const s32& a, const CVector_RAYBIRD& v) {
     HeapStack_Push(2);
     CC_0098BE40* p = new CC_0098BE40(a, v);
     HeapStack_Pop();

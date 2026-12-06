@@ -43,20 +43,20 @@ static inline void* Mgr2() {
     }
     return D_00873234;
 }
-struct C_0086EFB8 {
+struct CMessage_GAIA_2ND {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0086EFB8() { unk0 = 0; }
-    virtual ~C_0086EFB8() {}
+    CMessage_GAIA_2ND() { unk0 = 0; }
+    virtual ~CMessage_GAIA_2ND() {}
 };
-struct C_0086F4D0 : C_0086EFB8 {
+struct Message_MsgPlayCSD_GAIA_2ND : CMessage_GAIA_2ND {
     const char* a;
     const char* b;
-    C_0086F4D0(const char* x, const char* y) : a(x), b(y) {}
-    virtual ~C_0086F4D0() {}
+    Message_MsgPlayCSD_GAIA_2ND(const char* x, const char* y) : a(x), b(y) {}
+    virtual ~Message_MsgPlayCSD_GAIA_2ND() {}
 };
-extern "C" void func_003A2060(void*, C_0086EFB8*);
+extern "C" void func_003A2060(void*, CMessage_GAIA_2ND*);
 struct Q { char pad[0x5A28]; int cnt; };
 struct S {
     char p0[4]; u16 flags; char p6[0xE70 - 6]; Q* q; char pE74[0xEE8 - 0xE74];
@@ -64,7 +64,7 @@ struct S {
 };
 extern "C" void func_0099AF90(S* s) {
     if (!s->f9 && s->f8) {
-        C_0086F4D0 m(D_0099FA00, D_0099FA18);
+        Message_MsgPlayCSD_GAIA_2ND m(D_0099FA00, D_0099FA18);
         func_003A2060(func_001ED970(D_00872F48), &m);
         s->f8 = 0;
     }

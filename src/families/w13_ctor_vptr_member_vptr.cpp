@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x003BEF00 (64 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW constructor of C_00856640 : CC_ObjectGenerator (base built out of line, vptr at +28, base size 72);
-// stores its vtable at +28, then constructs a member at +72 whose class C_00856670 has only an inline constructor
+// Family template: MW constructor of EnemyGenerator_ENM_DAY : CC_ObjectGenerator (base built out of line, vptr at +28, base size 72);
+// stores its vtable at +28, then constructs a member at +72 whose class EnemyGenerator has only an inline constructor
 // storing its vtable; returns this. Class names are placeholders.
-// SYMBOL: __ct__10C_00856640Fv
+// SYMBOL: __ct__22EnemyGenerator_ENM_DAYFv
 #include "common.h"
 struct CC_ObjectGenerator {
     u8 unk0[28];
@@ -14,16 +14,16 @@ struct CC_ObjectGenerator {
     virtual void unk_v0();
     u8 unk1[72 - 28 - 4];
 };
-struct C_00856670 {
-    C_00856670() {}
+struct EnemyGenerator {
+    EnemyGenerator() {}
     virtual void unk_v0();
 };
-struct C_00856640 : CC_ObjectGenerator {
-    C_00856670 member;
-    C_00856640();
+struct EnemyGenerator_ENM_DAY : CC_ObjectGenerator {
+    EnemyGenerator member;
+    EnemyGenerator_ENM_DAY();
     virtual void unk_v0();
 };
-C_00856640::C_00856640() {}
+EnemyGenerator_ENM_DAY::EnemyGenerator_ENM_DAY() {}
 #endif
 
 /* SLUS_218.46 0x0045F260 (64 bytes) */
@@ -103,10 +103,10 @@ C_00859A40::C_00859A40() {}
 
 /* SLUS_218.46 0x00485000 (64 bytes) */
 #if FAMILY_INSTANCE == 4
-// Family template: MW constructor of C_0085A870 : CC_GimCommonFloor4 (base built out of line, vptr at +28, base size 72);
-// stores its vtable at +28, then constructs a member at +72 whose class C_0085A8A0 has only an inline constructor
+// Family template: MW constructor of GimCommonFloor6_ENM_DAY : CC_GimCommonFloor4 (base built out of line, vptr at +28, base size 72);
+// stores its vtable at +28, then constructs a member at +72 whose class GimCommonFloor6 has only an inline constructor
 // storing its vtable; returns this. Class names are placeholders.
-// SYMBOL: __ct__10C_0085A870Fv
+// SYMBOL: __ct__23GimCommonFloor6_ENM_DAYFv
 #include "common.h"
 struct CC_GimCommonFloor4 {
     u8 unk0[28];
@@ -114,14 +114,14 @@ struct CC_GimCommonFloor4 {
     virtual void unk_v0();
     u8 unk1[72 - 28 - 4];
 };
-struct C_0085A8A0 {
-    C_0085A8A0() {}
+struct GimCommonFloor6 {
+    GimCommonFloor6() {}
     virtual void unk_v0();
 };
-struct C_0085A870 : CC_GimCommonFloor4 {
-    C_0085A8A0 member;
-    C_0085A870();
+struct GimCommonFloor6_ENM_DAY : CC_GimCommonFloor4 {
+    GimCommonFloor6 member;
+    GimCommonFloor6_ENM_DAY();
     virtual void unk_v0();
 };
-C_0085A870::C_0085A870() {}
+GimCommonFloor6_ENM_DAY::GimCommonFloor6_ENM_DAY() {}
 #endif

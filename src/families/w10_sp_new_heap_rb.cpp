@@ -83,65 +83,65 @@ extern "C" UnkSharedPtr Message_MsgEnablePlayerPad_MakeSharedPtr(const u8& a0) {
 // 000D15C0 throw_exception, 0098D640 sp_enable_shared_from_this. Field meanings UNKNOWN.
 // SYMBOL: func_0098DA10
 #include "common.h"
-struct C_0086C1C0 {
+struct boost_detail_sp_counted_base_BEETLE {
     long use_count_;
     long weak_count_;
-    C_0086C1C0() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0086C1C0() {}
+    boost_detail_sp_counted_base_BEETLE() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_BEETLE() {}
 };
-struct C_0086C520 {
-    virtual ~C_0086C520() {}
+struct std_exception_BEETLE {
+    virtual ~std_exception_BEETLE() {}
 };
-struct C_0086C510 : C_0086C520 {
+struct std_bad_alloc_BEETLE : std_exception_BEETLE {
 };
 extern "C" {
-void func_000D15C0(const C_0086C520& e);
+void func_000D15C0(const std_exception_BEETLE& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_0086C190 {
+struct CMessage_BEETLE {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0086C190() { unk0 = 0; }
-    virtual ~C_0086C190();
+    CMessage_BEETLE() { unk0 = 0; }
+    virtual ~CMessage_BEETLE();
 };
-struct C_0086C558 : C_0086C190 {
-    C_0086C558() {}
-    virtual ~C_0086C558();
+struct CMessageTypeSet_BEETLE : CMessage_BEETLE {
+    CMessageTypeSet_BEETLE() {}
+    virtual ~CMessageTypeSet_BEETLE();
 };
-struct C_0086C498 : C_0086C558 {
+struct Message_MsgEnablePlayerPad_BEETLE : CMessageTypeSet_BEETLE {
     u8 unk10;
 #if 20 - 0x11 > 0
     u8 tail[20 - 0x11];
 #endif
-    C_0086C498(u8 a0) : unk10(a0) {}
-    virtual ~C_0086C498();
+    Message_MsgEnablePlayerPad_BEETLE(u8 a0) : unk10(a0) {}
+    virtual ~Message_MsgEnablePlayerPad_BEETLE();
 };
-struct C_0086C480 : C_0086C1C0 {
-    C_0086C498* px_;
-    C_0086C480(C_0086C498* p) : px_(p) {}
-    virtual ~C_0086C480();
+struct boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_BEETLE : boost_detail_sp_counted_base_BEETLE {
+    Message_MsgEnablePlayerPad_BEETLE* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_BEETLE(Message_MsgEnablePlayerPad_BEETLE* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_BEETLE();
 };
-extern "C" void func_0098D640(void* pn, C_0086C498* p, C_0086C498* q);
+extern "C" void func_0098D640(void* pn, Message_MsgEnablePlayerPad_BEETLE* p, Message_MsgEnablePlayerPad_BEETLE* q);
 struct UnkSharedCount {
-    C_0086C1C0* pi_;
-    UnkSharedCount(C_0086C498* p) : pi_(0) {
-        pi_ = new C_0086C480(p);
+    boost_detail_sp_counted_base_BEETLE* pi_;
+    UnkSharedCount(Message_MsgEnablePlayerPad_BEETLE* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_BEETLE(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0086C510());
+            func_000D15C0(std_bad_alloc_BEETLE());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0086C498* px;
+    Message_MsgEnablePlayerPad_BEETLE* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086C498* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
+    UnkSharedPtr(Message_MsgEnablePlayerPad_BEETLE* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0098DA10(const u8& a0) {
     HeapStack_Push(2);
-    C_0086C498* p = new C_0086C498(a0);
+    Message_MsgEnablePlayerPad_BEETLE* p = new Message_MsgEnablePlayerPad_BEETLE(a0);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }
@@ -156,65 +156,65 @@ extern "C" UnkSharedPtr func_0098DA10(const u8& a0) {
 // 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Field meanings UNKNOWN.
 // SYMBOL: func_00927850
 #include "common.h"
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
     long weak_count_;
-    C_008621C0() : use_count_(1), weak_count_(1) {}
-    virtual ~C_008621C0() {}
+    boost_detail_sp_counted_base_ENM_DAY() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
-struct C_00862330 {
-    virtual ~C_00862330() {}
+struct std_exception_ENM_DAY {
+    virtual ~std_exception_ENM_DAY() {}
 };
-struct C_00862320 : C_00862330 {
+struct std_bad_alloc_ENM_DAY : std_exception_ENM_DAY {
 };
 extern "C" {
-void func_000D15C0(const C_00862330& e);
+void func_000D15C0(const std_exception_ENM_DAY& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_00862350 {
+struct CMessage_ENM_DAY {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_00862350() { unk0 = 0; }
-    virtual ~C_00862350();
+    CMessage_ENM_DAY() { unk0 = 0; }
+    virtual ~CMessage_ENM_DAY();
 };
-struct C_00862308 : C_00862350 {
-    C_00862308() {}
-    virtual ~C_00862308();
+struct CMessageTypeSet_ENM_DAY : CMessage_ENM_DAY {
+    CMessageTypeSet_ENM_DAY() {}
+    virtual ~CMessageTypeSet_ENM_DAY();
 };
-struct C_00865648 : C_00862308 {
+struct Message_MsgEnablePlayerPad_ENM_DAY : CMessageTypeSet_ENM_DAY {
     u8 unk10;
 #if 20 - 0x11 > 0
     u8 tail[20 - 0x11];
 #endif
-    C_00865648(u8 a0) : unk10(a0) {}
-    virtual ~C_00865648();
+    Message_MsgEnablePlayerPad_ENM_DAY(u8 a0) : unk10(a0) {}
+    virtual ~Message_MsgEnablePlayerPad_ENM_DAY();
 };
-struct C_00865630 : C_008621C0 {
-    C_00865648* px_;
-    C_00865630(C_00865648* p) : px_(p) {}
-    virtual ~C_00865630();
+struct boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_ENM_DAY : boost_detail_sp_counted_base_ENM_DAY {
+    Message_MsgEnablePlayerPad_ENM_DAY* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_ENM_DAY(Message_MsgEnablePlayerPad_ENM_DAY* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_ENM_DAY();
 };
-extern "C" void func_008D2760(void* pn, C_00865648* p, C_00865648* q);
+extern "C" void func_008D2760(void* pn, Message_MsgEnablePlayerPad_ENM_DAY* p, Message_MsgEnablePlayerPad_ENM_DAY* q);
 struct UnkSharedCount {
-    C_008621C0* pi_;
-    UnkSharedCount(C_00865648* p) : pi_(0) {
-        pi_ = new C_00865630(p);
+    boost_detail_sp_counted_base_ENM_DAY* pi_;
+    UnkSharedCount(Message_MsgEnablePlayerPad_ENM_DAY* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_ENM_DAY(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_00862320());
+            func_000D15C0(std_bad_alloc_ENM_DAY());
         }
     }
 };
 struct UnkSharedPtr {
-    C_00865648* px;
+    Message_MsgEnablePlayerPad_ENM_DAY* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00865648* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(Message_MsgEnablePlayerPad_ENM_DAY* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00927850(const u8& a0) {
     HeapStack_Push(2);
-    C_00865648* p = new C_00865648(a0);
+    Message_MsgEnablePlayerPad_ENM_DAY* p = new Message_MsgEnablePlayerPad_ENM_DAY(a0);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }
@@ -229,34 +229,34 @@ extern "C" UnkSharedPtr func_00927850(const u8& a0) {
 // 000D15C0 throw_exception, 00993E30 sp_enable_shared_from_this. Field meanings UNKNOWN.
 // SYMBOL: Message_MsgForwardAutoRunEnableJump_MakeSharedPtr_LANCER
 #include "common.h"
-struct C_0086DC10 {
+struct boost_detail_sp_counted_base_LANCER {
     long use_count_;
     long weak_count_;
-    C_0086DC10() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0086DC10() {}
+    boost_detail_sp_counted_base_LANCER() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_LANCER() {}
 };
 struct C_0086DFD0 {
     virtual ~C_0086DFD0() {}
 };
-struct C_0086DFC0 : C_0086DFD0 {
+struct std_bad_alloc_LANCER : C_0086DFD0 {
 };
 extern "C" {
 void func_000D15C0(const C_0086DFD0& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_0086DB50 {
+struct CMessage_LANCER {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0086DB50() { unk0 = 0; }
-    virtual ~C_0086DB50();
+    CMessage_LANCER() { unk0 = 0; }
+    virtual ~CMessage_LANCER();
 };
-struct C_0086DB10 : C_0086DB50 {
-    C_0086DB10() {}
-    virtual ~C_0086DB10();
+struct CMessageTypeSet_LANCER : CMessage_LANCER {
+    CMessageTypeSet_LANCER() {}
+    virtual ~CMessageTypeSet_LANCER();
 };
-struct Message_MsgForwardAutoRunEnableJump : C_0086DB10 {
+struct Message_MsgForwardAutoRunEnableJump : CMessageTypeSet_LANCER {
     u8 unk10;
 #if 20 - 0x11 > 0
     u8 tail[20 - 0x11];
@@ -264,19 +264,19 @@ struct Message_MsgForwardAutoRunEnableJump : C_0086DB10 {
     Message_MsgForwardAutoRunEnableJump(u8 a0) : unk10(a0) {}
     virtual ~Message_MsgForwardAutoRunEnableJump();
 };
-struct C_0086DF30 : C_0086DC10 {
+struct C_0086DF30 : boost_detail_sp_counted_base_LANCER {
     Message_MsgForwardAutoRunEnableJump* px_;
     C_0086DF30(Message_MsgForwardAutoRunEnableJump* p) : px_(p) {}
     virtual ~C_0086DF30();
 };
 extern "C" void func_00993E30(void* pn, Message_MsgForwardAutoRunEnableJump* p, Message_MsgForwardAutoRunEnableJump* q);
 struct UnkSharedCount {
-    C_0086DC10* pi_;
+    boost_detail_sp_counted_base_LANCER* pi_;
     UnkSharedCount(Message_MsgForwardAutoRunEnableJump* p) : pi_(0) {
         pi_ = new C_0086DF30(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0086DFC0());
+            func_000D15C0(std_bad_alloc_LANCER());
         }
     }
 };
@@ -302,34 +302,34 @@ extern "C" UnkSharedPtr Message_MsgForwardAutoRunEnableJump_MakeSharedPtr_LANCER
 // 000D15C0 throw_exception, 00993E30 sp_enable_shared_from_this. Field meanings UNKNOWN.
 // SYMBOL: func_00994570
 #include "common.h"
-struct C_0086DC10 {
+struct boost_detail_sp_counted_base_LANCER {
     long use_count_;
     long weak_count_;
-    C_0086DC10() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0086DC10() {}
+    boost_detail_sp_counted_base_LANCER() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_LANCER() {}
 };
 struct C_0086DFD0 {
     virtual ~C_0086DFD0() {}
 };
-struct C_0086DFC0 : C_0086DFD0 {
+struct std_bad_alloc_LANCER : C_0086DFD0 {
 };
 extern "C" {
 void func_000D15C0(const C_0086DFD0& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_0086DB50 {
+struct CMessage_LANCER {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0086DB50() { unk0 = 0; }
-    virtual ~C_0086DB50();
+    CMessage_LANCER() { unk0 = 0; }
+    virtual ~CMessage_LANCER();
 };
-struct C_0086DB10 : C_0086DB50 {
-    C_0086DB10() {}
-    virtual ~C_0086DB10();
+struct CMessageTypeSet_LANCER : CMessage_LANCER {
+    CMessageTypeSet_LANCER() {}
+    virtual ~CMessageTypeSet_LANCER();
 };
-struct C_0086DB00 : C_0086DB10 {
+struct C_0086DB00 : CMessageTypeSet_LANCER {
     u8 unk10;
 #if 20 - 0x11 > 0
     u8 tail[20 - 0x11];
@@ -337,19 +337,19 @@ struct C_0086DB00 : C_0086DB10 {
     C_0086DB00(u8 a0) : unk10(a0) {}
     virtual ~C_0086DB00();
 };
-struct C_0086DEE0 : C_0086DC10 {
+struct boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_LANCER : boost_detail_sp_counted_base_LANCER {
     C_0086DB00* px_;
-    C_0086DEE0(C_0086DB00* p) : px_(p) {}
-    virtual ~C_0086DEE0();
+    boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_LANCER(C_0086DB00* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_LANCER();
 };
 extern "C" void func_00993E30(void* pn, C_0086DB00* p, C_0086DB00* q);
 struct UnkSharedCount {
-    C_0086DC10* pi_;
+    boost_detail_sp_counted_base_LANCER* pi_;
     UnkSharedCount(C_0086DB00* p) : pi_(0) {
-        pi_ = new C_0086DEE0(p);
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_LANCER(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0086DFC0());
+            func_000D15C0(std_bad_alloc_LANCER());
         }
     }
 };
@@ -375,65 +375,65 @@ extern "C" UnkSharedPtr func_00994570(const u8& a0) {
 // 000D15C0 throw_exception, 0098B880 sp_enable_shared_from_this. Field meanings UNKNOWN.
 // SYMBOL: func_0098B920
 #include "common.h"
-struct C_0086D520 {
+struct boost_detail_sp_counted_base_RAYBIRD {
     long use_count_;
     long weak_count_;
-    C_0086D520() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0086D520() {}
+    boost_detail_sp_counted_base_RAYBIRD() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_RAYBIRD() {}
 };
-struct C_0086D720 {
-    virtual ~C_0086D720() {}
+struct std_exception_RAYBIRD {
+    virtual ~std_exception_RAYBIRD() {}
 };
-struct C_0086D710 : C_0086D720 {
+struct std_bad_alloc_RAYBIRD : std_exception_RAYBIRD {
 };
 extern "C" {
-void func_000D15C0(const C_0086D720& e);
+void func_000D15C0(const std_exception_RAYBIRD& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_0086D558 {
+struct CMessage_RAYBIRD {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0086D558() { unk0 = 0; }
-    virtual ~C_0086D558();
+    CMessage_RAYBIRD() { unk0 = 0; }
+    virtual ~CMessage_RAYBIRD();
 };
-struct C_0086D548 : C_0086D558 {
-    C_0086D548() {}
-    virtual ~C_0086D548();
+struct CMessageTypeSet_RAYBIRD : CMessage_RAYBIRD {
+    CMessageTypeSet_RAYBIRD() {}
+    virtual ~CMessageTypeSet_RAYBIRD();
 };
-struct C_0086D6F8 : C_0086D548 {
+struct Message_MsgEnablePlayerPad_RAYBIRD : CMessageTypeSet_RAYBIRD {
     u8 unk10;
 #if 20 - 0x11 > 0
     u8 tail[20 - 0x11];
 #endif
-    C_0086D6F8(u8 a0) : unk10(a0) {}
-    virtual ~C_0086D6F8();
+    Message_MsgEnablePlayerPad_RAYBIRD(u8 a0) : unk10(a0) {}
+    virtual ~Message_MsgEnablePlayerPad_RAYBIRD();
 };
-struct C_0086D6E0 : C_0086D520 {
-    C_0086D6F8* px_;
-    C_0086D6E0(C_0086D6F8* p) : px_(p) {}
-    virtual ~C_0086D6E0();
+struct boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_RAYBIRD : boost_detail_sp_counted_base_RAYBIRD {
+    Message_MsgEnablePlayerPad_RAYBIRD* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_RAYBIRD(Message_MsgEnablePlayerPad_RAYBIRD* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_RAYBIRD();
 };
-extern "C" void func_0098B880(void* pn, C_0086D6F8* p, C_0086D6F8* q);
+extern "C" void func_0098B880(void* pn, Message_MsgEnablePlayerPad_RAYBIRD* p, Message_MsgEnablePlayerPad_RAYBIRD* q);
 struct UnkSharedCount {
-    C_0086D520* pi_;
-    UnkSharedCount(C_0086D6F8* p) : pi_(0) {
-        pi_ = new C_0086D6E0(p);
+    boost_detail_sp_counted_base_RAYBIRD* pi_;
+    UnkSharedCount(Message_MsgEnablePlayerPad_RAYBIRD* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_RAYBIRD(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0086D710());
+            func_000D15C0(std_bad_alloc_RAYBIRD());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0086D6F8* px;
+    Message_MsgEnablePlayerPad_RAYBIRD* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086D6F8* p) : px(p), pn(p) { func_0098B880(&pn, p, p); }
+    UnkSharedPtr(Message_MsgEnablePlayerPad_RAYBIRD* p) : px(p), pn(p) { func_0098B880(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0098B920(const u8& a0) {
     HeapStack_Push(2);
-    C_0086D6F8* p = new C_0086D6F8(a0);
+    Message_MsgEnablePlayerPad_RAYBIRD* p = new Message_MsgEnablePlayerPad_RAYBIRD(a0);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }

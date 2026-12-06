@@ -19,13 +19,13 @@ static inline void* mgr() {
     }
     return D_00873234;
 }
-struct C_0086D618 {
+struct CVector_RAYBIRD {
     f32 x, y, z;
-    C_0086D618(const C_0086D618& o);
-    virtual ~C_0086D618() {}
+    CVector_RAYBIRD(const CVector_RAYBIRD& o);
+    virtual ~CVector_RAYBIRD() {}
 };
-extern "C" void func_001F9760(C_0086D618*, const C_0086D618*);
-inline C_0086D618::C_0086D618(const C_0086D618& o) { func_001F9760(this, &o); }
+extern "C" void func_001F9760(CVector_RAYBIRD*, const CVector_RAYBIRD*);
+inline CVector_RAYBIRD::CVector_RAYBIRD(const CVector_RAYBIRD& o) { func_001F9760(this, &o); }
 struct Mat { u8 b[0x40]; };
 struct Cnt {
     long use_count_;
@@ -55,7 +55,7 @@ struct SPB {
     SC pn;
     SPB(const SP& r) : px(r.px), pn(r.pn) {}
 };
-struct G2 { u8 p[0x34]; s32 w34; u8 pp[8]; Mat m40; u8 p2[0xD0 - 0x80]; C_0086D618 vD0; };
+struct G2 { u8 p[0x34]; s32 w34; u8 pp[8]; Mat m40; u8 p2[0xD0 - 0x80]; CVector_RAYBIRD vD0; };
 extern "C" G2* D_00872F48;
 extern "C" u8 D_0098D080[];
 extern "C" u8 D_0098D040[];
@@ -63,13 +63,13 @@ struct S {
     u8 p0[4]; u16 h4; u8 p1[0x20 - 6]; u8 u20[0x4D0 - 0x20]; u8 u4D0[0x594 - 0x4D0]; void* w594; u8 pz[0x9A0 - 0x598];
     s32 w9A0; u8 p2[0x9B4 - 0x9A4]; f32 f9B4; f32 f9B8; u8 p3[0x9C0 - 0x9BC];
     u8 u9C0[0x10]; u8 u9D0[0x10]; u8 p5[0xAB0 - 0x9E0]; s32 wAB0; f32 fAB4; f32 fAB8; u8 p6[0xAC0 - 0xABC]; s32 wAC0;
-    u8 p8[0xBC0 - 0xAC4]; C_0086D618 vBC0; u8 uBD0[0xC08 - 0xBD0]; s32 wC08; s32 wC0C; u8 p9[0xC60 - 0xC10]; s32 wC60[3];
+    u8 p8[0xBC0 - 0xAC4]; CVector_RAYBIRD vBC0; u8 uBD0[0xC08 - 0xBD0]; s32 wC08; s32 wC0C; u8 p9[0xC60 - 0xC10]; s32 wC60[3];
 };
-extern "C" C_0086D618 func_00985180(const void*, const void*);
-extern "C" C_0086D618 func_009861C0(const void*, const void*);
-extern "C" C_0086D618 func_009861D0(const void*, const void*);
-extern "C" C_0086D618 func_009860F0(const void*, f32);
-extern "C" C_0086D618 func_00989490(const void*, f32);
+extern "C" CVector_RAYBIRD func_00985180(const void*, const void*);
+extern "C" CVector_RAYBIRD func_009861C0(const void*, const void*);
+extern "C" CVector_RAYBIRD func_009861D0(const void*, const void*);
+extern "C" CVector_RAYBIRD func_009860F0(const void*, f32);
+extern "C" CVector_RAYBIRD func_00989490(const void*, f32);
 extern "C" f32 func_001EC4E0(f32);
 extern "C" SP func_0098B6C0();
 extern "C" SP func_0098B920(const bool&);
@@ -79,7 +79,7 @@ extern "C" void func_0039CCF0(void*, void*, Mat*, void*);
 extern "C" void func_001FA090(Mat*, f32, f32, f32);
 extern "C" s32 func_002C5C30(s32, s32, s32, s32);
 extern "C" void func_001ECAA0(void*);
-extern "C" void func_009863C0(Mat*, S*, C_0086D618, C_0086D618);
+extern "C" void func_009863C0(Mat*, S*, CVector_RAYBIRD, CVector_RAYBIRD);
 extern "C" void func_001ECC90(void*, s32);
 extern "C" void func_001FA490(Mat*, const Mat*);
 extern "C" f32 func_001F7DE0();

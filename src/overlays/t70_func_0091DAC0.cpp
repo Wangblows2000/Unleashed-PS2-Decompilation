@@ -9,25 +9,25 @@ public:
     C_008621F8(const C_008621F8& o) { func_001F9760(this, &o); }
     virtual ~C_008621F8() {}
 };
-class C_00862350 {
+class CMessage_ENM_DAY {
 public:
     s32 a;
     u8 pad4[8];
-    C_00862350() : a(0) {}
-    virtual ~C_00862350() {}
+    CMessage_ENM_DAY() : a(0) {}
+    virtual ~CMessage_ENM_DAY() {}
 };
-class C_00865548 : public C_00862350 {
+class Message_MsgIsForwardAutoRunMode_ENM_DAY : public CMessage_ENM_DAY {
 public:
     u8 b;
     s32 n;
-    C_00865548() { b = 0; n = 4; }
-    virtual ~C_00865548() {}
+    Message_MsgIsForwardAutoRunMode_ENM_DAY() { b = 0; n = 4; }
+    virtual ~Message_MsgIsForwardAutoRunMode_ENM_DAY() {}
 };
-class C_00865538 : public C_00862350 {
+class Message_MsgSetPosition_ENM_DAY : public CMessage_ENM_DAY {
 public:
     C_008621F8 v;
-    C_00865538(const C_008621F8& p) : v(p) {}
-    virtual ~C_00865538() {}
+    Message_MsgSetPosition_ENM_DAY(const C_008621F8& p) : v(p) {}
+    virtual ~Message_MsgSetPosition_ENM_DAY() {}
 };
 class V1ED {
 public:
@@ -96,7 +96,7 @@ public:
     virtual void v61();
     virtual void v62();
     virtual void v63();
-    virtual void v64(C_00865538* e);
+    virtual void v64(Message_MsgSetPosition_ENM_DAY* e);
     virtual void v65();
     virtual void v66();
     virtual void v67();
@@ -162,7 +162,7 @@ public:
     virtual void v127();
     virtual void v128();
     virtual void v129();
-    virtual void v130(C_00865548* e);
+    virtual void v130(Message_MsgIsForwardAutoRunMode_ENM_DAY* e);
 };
 struct S_0091DAC0 {
     u8 pad0[4];
@@ -230,7 +230,7 @@ void func_001F92F0(C_008621F8* v, const C_008621F8& w);
 }
 extern "C" void func_0091DAC0(S_0091DAC0* s, f32 dt) {
     if (s->pA80 == 0) return;
-    C_00865548 ev;
+    Message_MsgIsForwardAutoRunMode_ENM_DAY ev;
     func_001ED790(D_00872F48, 0, 0)->v130(&ev);
     s->iD24 = (s32)((f32)s->iD24 + dt);
     s->fC98 = dt;
@@ -299,7 +299,7 @@ extern "C" void func_0091DAC0(S_0091DAC0* s, f32 dt) {
             }
         }
         p.y = func_00920F40(s).y;
-        C_00865538 ev2(p);
+        Message_MsgSetPosition_ENM_DAY ev2(p);
         func_001ED790(D_00872F48, 0, 0)->v64(&ev2);
         func_008CF260(&s->vD00, p);
     }

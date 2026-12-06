@@ -1,10 +1,10 @@
 #include "common.h"
 extern "C" void* func_00552A30(void* heap, u32 size, s32 tag);
 extern void* D_00872F58;
-class C_0086BA78 {
+class CVector_PHOENIX {
 public:
     f32 x, y, z;
-    virtual ~C_0086BA78() {}
+    virtual ~CVector_PHOENIX() {}
 };
 struct V4 {
     f32 x, y, z, w;
@@ -27,12 +27,12 @@ extern "C" void func_000D2990(void* d, void* s, s32 n, void* t, u32 f);
 extern "C" void func_0023AD20(void* s);
 extern "C" void func_0023AD70(void* s, CO_00985040_00985AF0* o, CC_hkpCapsuleShape* sh, s32 a, void* q);
 extern "C" void func_0023B0A0(void* s, s32 a);
-extern "C" C_0086BA78 func_00378D00(void* s);
-extern "C" C_0086BA78 func_00984190(C_0086BA78& a, const C_0086BA78& b);
+extern "C" CVector_PHOENIX func_00378D00(void* s);
+extern "C" CVector_PHOENIX func_00984190(CVector_PHOENIX& a, const CVector_PHOENIX& b);
 extern "C" s32 func_002C5D30(s32 id, void* p, s32 a, s32 b, f32 f);
 struct T16O4390 {
     u8 p0[0x4D0]; u8 u4d0[0x50]; u8 u520[0xE70 - 0x520]; u8 ue70[0x2C]; CC_hkpCapsuleShape* ue9c;
-    C_0086BA78 uea0; C_0086BA78 ueb0; u8 p1[0xF18 - 0xEC0]; s32 uf18; u8 p2[0xF30 - 0xF1C]; s32 uf30;
+    CVector_PHOENIX uea0; CVector_PHOENIX ueb0; u8 p1[0xF18 - 0xEC0]; s32 uf18; u8 p2[0xF30 - 0xF1C]; s32 uf30;
 };
 extern "C" void func_00984390(T16O4390* s) {
     func_000D2990(s->ue70, s, 2, D_0099D130, 0x10003E8);

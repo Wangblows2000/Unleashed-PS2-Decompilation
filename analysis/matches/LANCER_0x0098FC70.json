@@ -23,11 +23,11 @@
     "D_0099FDB0": "0x0099FDB0",
     "InvokeTargetByIdWithFileLine": "0x0010BBF0",
     "__register_global_object": "0x00539F80",
-    "__vt__10C_0086DAC0": "0x0086DAC0",
-    "__vt__10C_0086DAE0": "0x0086DAE0",
     "__vt__10C_0086DB00": "0x0086DB00",
-    "__vt__10C_0086DB50": "0x0086DB50",
-    "__vt__10C_0086DC28": "0x0086DC28",
+    "__vt__14CVector_LANCER": "0x0086DC28",
+    "__vt__15CMessage_LANCER": "0x0086DB50",
+    "__vt__29Message_MsgSetPosition_LANCER": "0x0086DAE0",
+    "__vt__31Message_MsgResetVelocity_LANCER": "0x0086DAC0",
     "func_00164070": "0x00164070",
     "func_001ED750": "0x001ED750",
     "func_001ED790": "0x001ED790",
@@ -80,12 +80,12 @@
     {
       "offset": "0xb4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086DB50"
+      "symbol": "__vt__15CMessage_LANCER"
     },
     {
       "offset": "0xb8",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086DB50"
+      "symbol": "__vt__15CMessage_LANCER"
     },
     {
       "offset": "0xd8",
@@ -240,12 +240,12 @@
     {
       "offset": "0x2bc",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086DC28"
+      "symbol": "__vt__14CVector_LANCER"
     },
     {
       "offset": "0x2c4",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086DC28"
+      "symbol": "__vt__14CVector_LANCER"
     },
     {
       "offset": "0x2c0",
@@ -265,22 +265,22 @@
     {
       "offset": "0x2e4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086DAE0"
+      "symbol": "__vt__29Message_MsgSetPosition_LANCER"
     },
     {
       "offset": "0x2ec",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086DAE0"
+      "symbol": "__vt__29Message_MsgSetPosition_LANCER"
     },
     {
       "offset": "0x2e8",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086DC28"
+      "symbol": "__vt__14CVector_LANCER"
     },
     {
       "offset": "0x2f4",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086DC28"
+      "symbol": "__vt__14CVector_LANCER"
     },
     {
       "offset": "0x30c",
@@ -300,12 +300,12 @@
     {
       "offset": "0x338",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086DAC0"
+      "symbol": "__vt__31Message_MsgResetVelocity_LANCER"
     },
     {
       "offset": "0x340",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086DAC0"
+      "symbol": "__vt__31Message_MsgResetVelocity_LANCER"
     },
     {
       "offset": "0x33c",
@@ -320,22 +320,22 @@
     {
       "offset": "0x370",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086DB50"
+      "symbol": "__vt__15CMessage_LANCER"
     },
     {
       "offset": "0x378",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086DB50"
+      "symbol": "__vt__15CMessage_LANCER"
     },
     {
       "offset": "0x37c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086DC28"
+      "symbol": "__vt__14CVector_LANCER"
     },
     {
       "offset": "0x384",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086DC28"
+      "symbol": "__vt__14CVector_LANCER"
     }
   ],
   "word_diffs": [
@@ -640,11 +640,11 @@
     "executable_sha256": "aa93c1f533b95c8a26994472e419d5cd623af45df9ee5586e693eabfec89b086",
     "original_bytes_sha256": "2a7ca97abb1cc5d74628a48b3ef3d1223cb01fba2da6019206285a2eee9f25e7",
     "source": "src/overlays/t57_func_0098FC70.cpp",
-    "source_sha256": "89f9af0216b0bf7538307d8aa3dc62355488c2f1309e7797724c950ef283da9c",
+    "source_sha256": "bcf6467c4eddf4c8866281e662c4b78905d104044eccadede8fc5411f5a41799",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "4e7a295841835b6b0c09215d6b5b97ec11b55ba63cd85ae75a104b3cc5dba213",
+    "object_sha256": "962ec0f9b8f7536d049702b0c700f4d03284ae54ca96affe6b17f7f67ee31141",
     "compiled_function_sha256": "a0570418034d7e618eca1d0178a82f4cbeafcb21cb4d6a5232242a6f77c66e57"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

@@ -33,10 +33,10 @@ struct UnkSharedPtr {
 struct SPD { void* px; UnkSharedCount pn; };
 struct SPB : UnkSharedPtr { SPB(const SPD& r) : UnkSharedPtr(r.px, r.pn) {} };
 extern "C" void func_001F9760(void*, const void*);
-struct C_0086FC70 {
+struct CVector_KEEPER {
     f32 x; f32 y; f32 z;
-    C_0086FC70(const C_0086FC70& o) { func_001F9760(this, &o); }
-    virtual ~C_0086FC70() {}
+    CVector_KEEPER(const CVector_KEEPER& o) { func_001F9760(this, &o); }
+    virtual ~CVector_KEEPER() {}
 };
 struct Idx { s32 v; Idx(s32 x) : v(x) {} };
 struct FILEX { u8 p[0xC]; void* err; };
@@ -92,15 +92,15 @@ struct O {
     u8 p1[0x5BC - 0x510]; void* u5BC; f32 f5C0;
     u8 p2[0x5F0 - 0x5C4]; s32 u5F0;
     u8 p3[0x608 - 0x5F4]; f32 f608;
-    u8 p4[0x630 - 0x60C]; C_0086FC70 v630; s32 p640; void* u644; f32 f648; f32 f64C;
+    u8 p4[0x630 - 0x60C]; CVector_KEEPER v630; s32 p640; void* u644; f32 f648; f32 f64C;
     u8 p5[0x654 - 0x650]; s32 u654;
 };
 extern "C" void func_0059AC00(void*, f32);
 extern "C" void func_001FD0F0(void*, CC_0099C300*, s32);
-extern "C" C_0086FC70 func_001F9D00(const M&);
-extern "C" C_0086FC70 func_00984890(void*, const C_0086FC70&);
+extern "C" CVector_KEEPER func_001F9D00(const M&);
+extern "C" CVector_KEEPER func_00984890(void*, const CVector_KEEPER&);
 extern "C" u32 func_002A61B0(void*, const CC_00992DF0&);
-extern "C" SPD func_00992230(const u32&, const C_0086FC70&, const C_0086FC70&);
+extern "C" SPD func_00992230(const u32&, const CVector_KEEPER&, const CVector_KEEPER&);
 extern "C" void InvokeTargetByIdWithFileLine(void*, const char*, s32, s32, SPB);
 extern "C" s32 func_001ED750(void*, s32, s32);
 extern Idx D_008731F0;
@@ -109,7 +109,7 @@ extern void* D_008731B8;
 extern void* D_00872F48;
 extern Z* D_008730C4;
 extern "C" char D_0099F230[];
-static inline const C_0086FC70& Ref(const C_0086FC70& v) { return v; }
+static inline const CVector_KEEPER& Ref(const CVector_KEEPER& v) { return v; }
 extern "C" void func_0099CB70(O* s) {
     u32 mask;
     CC_0099C300 r;
@@ -120,8 +120,8 @@ extern "C" void func_0099CB70(O* s) {
         }
         func_001FD0F0(s->u644, &r, 0);
         if (r.n0) {
-            C_0086FC70 p0(Ref(func_001F9D00(s->m4D0)));
-            C_0086FC70 p1(s->v630);
+            CVector_KEEPER p0(Ref(func_001F9D00(s->m4D0)));
+            CVector_KEEPER p1(s->v630);
             if (s->u5F0) {
                 mask = func_002A61B0(D_008731B8, W(Idx(8), D_00873200).b);
             } else {

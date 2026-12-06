@@ -114,10 +114,10 @@ struct Bits {
     Bits(Idx a) { m = makeBits1(a); }
     Bits(Idx a, Idx b) { m = makeBits2(a, b); }
 };
-class C_0086E170 {
+class CVector_DRAGOON {
 public:
     f32 x, y, z;
-    virtual ~C_0086E170() {}
+    virtual ~CVector_DRAGOON() {}
 };
 extern "C" s32 D_008731D0;
 extern "C" s32 D_008731D4;
@@ -126,11 +126,11 @@ extern "C" s32 D_008731E8;
 extern "C" s32 D_008731B8;
 extern "C" void* D_00872F48;
 extern "C" char D_0099B8A0[];
-extern "C" const C_0086E170 D_007C2DD0;
+extern "C" const CVector_DRAGOON D_007C2DD0;
 extern "C" s32 func_002A5FC0(const CC_0098D1D0&);
 extern "C" s32 func_002A64D0(s32);
 extern "C" s32 func_002A61B0(s32, const CC_0098D1D0&);
-extern "C" UnkSharedPtr func_00996120(s32*, void*, const C_0086E170&);
+extern "C" UnkSharedPtr func_00996120(s32*, void*, const CVector_DRAGOON&);
 extern "C" void InvokeTargetByIdWithFileLine(void*, const char*, s32, s32, UnkSharedPtr);
 extern "C" s32 func_001ED750(void*, s32, s32);
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
@@ -153,10 +153,10 @@ static inline void* GetMgr() {
     return D_00873234;
 }
 struct M { u8 b[0x40]; };
-extern "C" C_0086E170 func_001F9D00(const M&);
+extern "C" CVector_DRAGOON func_001F9D00(const M&);
 struct A1 { s32 u0; };
 struct PE74 { u8 p0[0xBA4]; f32 fBA4; u8 pBA8[0x1040 - 0xBA8]; u8 u1040[4]; };
-extern "C" void func_00989590(PE74* s, s32 id, s32 a, s32 b, C_0086E170* c);
+extern "C" void func_00989590(PE74* s, s32 id, s32 a, s32 b, CVector_DRAGOON* c);
 class S {
 public:
     u8 p0[4]; u16 h4; u8 p6[0x1C - 6];
@@ -170,7 +170,7 @@ public:
     virtual void v28(); virtual void v29(); virtual void v30(); virtual void v31();
     virtual void v32(); virtual void v33(); virtual void v34(); virtual void v35();
     virtual void v36(); virtual void v37(); virtual void v38();
-    u8 u20[0x4D0 - 0x20]; M m4D0; u8 p510[0x520 - 0x510]; C_0086E170 v520; u8 p530[0xE74 - 0x530]; PE74* pE74;
+    u8 u20[0x4D0 - 0x20]; M m4D0; u8 p510[0x520 - 0x510]; CVector_DRAGOON v520; u8 p530[0xE74 - 0x530]; PE74* pE74;
 };
 extern "C" s32 func_00995550(S* s, A1* a) {
     if (s->h4 & 1) return 0;

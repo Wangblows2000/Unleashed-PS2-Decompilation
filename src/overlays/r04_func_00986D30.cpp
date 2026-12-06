@@ -114,10 +114,10 @@ struct Bits {
     Bits(Idx a) { m = makeBits1(a); }
     Bits(Idx a, Idx b) { m = makeBits2(a, b); }
 };
-class C_0086E170 {
+class CVector_DRAGOON {
 public:
     f32 x, y, z;
-    virtual ~C_0086E170() {}
+    virtual ~CVector_DRAGOON() {}
 };
 extern "C" s32 D_008731D0;
 extern "C" s32 D_008731D4;
@@ -127,13 +127,13 @@ extern "C" s32 D_008731B8;
 extern "C" char D_0099A2F0[];
 extern "C" char D_0099A2D0[];
 extern "C" s32 func_0098C200(void* p, const char* a);
-extern "C" C_0086E170 func_009858E0(void*, void*);
-extern "C" void Vec3_Normalize(C_0086E170*);
+extern "C" CVector_DRAGOON func_009858E0(void*, void*);
+extern "C" void Vec3_Normalize(CVector_DRAGOON*);
 extern "C" s32 func_002A5FC0(const CC_0098D1D0&);
 extern "C" s32 func_002A64D0(s32);
 extern "C" s32 func_002A61B0(s32, const CC_0098D1D0&);
 extern "C" void func_002F37D0(void*);
-extern "C" UnkSharedPtr func_0098BBC0(s32*, void*, C_0086E170*);
+extern "C" UnkSharedPtr func_0098BBC0(s32*, void*, CVector_DRAGOON*);
 extern "C" void InvokeTargetByIdWithFileLine(void*, const char*, s32, s32, UnkSharedPtr);
 struct A1 { s32 u0; u8 p4[0xC]; u8 u10[4]; };
 struct S {
@@ -145,7 +145,7 @@ extern "C" s32 func_00986D30(S* s, A1* a) {
     if (!func_0098C200(a->u10, D_0099A2F0)) {
     s->w9B0 = 1;
     u8* f = s->uF00;
-    C_0086E170 v = func_009858E0(s->u1040, f);
+    CVector_DRAGOON v = func_009858E0(s->u1040, f);
     Vec3_Normalize(&v);
     v.y = 0.0f;
     s32 x = func_002A64D0(func_002A5FC0(Bits(Idx(D_008731D0)).m));

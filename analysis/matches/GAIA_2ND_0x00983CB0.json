@@ -23,7 +23,7 @@
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_0086F0C0": "0x0086F0C0",
     "__vt__10C_0086F0E0": "0x0086F0E0",
-    "__vt__10C_0086F0F0": "0x0086F0F0",
+    "__vt__40CMessageProcess_MessageCallBase_GAIA_2ND": "0x0086F0F0",
     "__vt__79CMessageProcess_CMessageCallImp_BossDarkGaiaSecond_Message_MsgHitEventCollision": "0x0086F0D0",
     "__vt__85CMessageProcess_CMessageCallImp_BossDarkGaiaSecond_Message_MsgGetHomingAttackPosition": "0x0086F0B0",
     "__vt__86CMessageProcess_CMessageCallImp_BossDarkGaiaSecond_Message_MsgDecideHomingAttackTarget": "0x0086F0A0",
@@ -68,12 +68,12 @@
     {
       "offset": "0x40",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F0F0"
+      "symbol": "__vt__40CMessageProcess_MessageCallBase_GAIA_2ND"
     },
     {
       "offset": "0x48",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F0F0"
+      "symbol": "__vt__40CMessageProcess_MessageCallBase_GAIA_2ND"
     },
     {
       "offset": "0x4c",
@@ -128,12 +128,12 @@
     {
       "offset": "0xb8",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F0F0"
+      "symbol": "__vt__40CMessageProcess_MessageCallBase_GAIA_2ND"
     },
     {
       "offset": "0xc0",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F0F0"
+      "symbol": "__vt__40CMessageProcess_MessageCallBase_GAIA_2ND"
     },
     {
       "offset": "0xc4",
@@ -188,12 +188,12 @@
     {
       "offset": "0x130",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F0F0"
+      "symbol": "__vt__40CMessageProcess_MessageCallBase_GAIA_2ND"
     },
     {
       "offset": "0x138",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F0F0"
+      "symbol": "__vt__40CMessageProcess_MessageCallBase_GAIA_2ND"
     },
     {
       "offset": "0x13c",
@@ -248,12 +248,12 @@
     {
       "offset": "0x1a8",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F0F0"
+      "symbol": "__vt__40CMessageProcess_MessageCallBase_GAIA_2ND"
     },
     {
       "offset": "0x1b0",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F0F0"
+      "symbol": "__vt__40CMessageProcess_MessageCallBase_GAIA_2ND"
     },
     {
       "offset": "0x1b4",
@@ -308,12 +308,12 @@
     {
       "offset": "0x220",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F0F0"
+      "symbol": "__vt__40CMessageProcess_MessageCallBase_GAIA_2ND"
     },
     {
       "offset": "0x228",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F0F0"
+      "symbol": "__vt__40CMessageProcess_MessageCallBase_GAIA_2ND"
     },
     {
       "offset": "0x22c",
@@ -638,11 +638,11 @@
     "executable_sha256": "2e7fe453d1e08b219a25aa2966cde5c5d3ef58bce877ebbc82a3f013b6683332",
     "original_bytes_sha256": "9320cab46e5db68237d147e140a18028477b3c3ad5120a2b9facbe918406cff2",
     "source": "src/unsorted/w3_func_GAIA_2ND_00983CB0.cpp",
-    "source_sha256": "5a8a9a1b9d39397cf13a4f73e7d89ad6fb06c035309a1fde1fe9f46709d6b920",
+    "source_sha256": "85871fcfbdb39da164527e56303cf3b424bea32ca2e437e4a25ab566f0331c87",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "83c2b2fe1d56cd4916a9ce4603976db29af97b59e47ae888f93f49008b63fc30",
+    "object_sha256": "42d98f7791c962049d4d861e7a949145e93baa30b59ff1dbd5f2c4b54a6ff5be",
     "compiled_function_sha256": "25dc15b929fbeeaf3aa7eb5515b0904d46325f2d8b6dac7a24c116b4186f99cf"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

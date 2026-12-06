@@ -1,9 +1,9 @@
 #include "common.h"
-class C_0086BA78 {
+class CVector_PHOENIX {
 public:
     f32 x, y, z;
-    C_0086BA78(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0086BA78() {}
+    CVector_PHOENIX(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_PHOENIX() {}
 };
 struct V4 {
     f32 x, y, z, w;
@@ -14,7 +14,7 @@ extern "C" V4 D_007C2DC0;
 extern "C" void func_001FA490(void* d, const void* s);
 struct M { u8 b[0x40]; M() {} void operator=(const M& o) { func_001FA490(this, &o); } };
 extern "C" M D_007C2DE0;
-extern "C" V4 func_001F8AC0(const C_0086BA78& v, s32 ang);
+extern "C" V4 func_001F8AC0(const CVector_PHOENIX& v, s32 ang);
 extern "C" s32 func_009875B0(void* s, s32 id, M* out);
 extern "C" void func_001F9E80(M* m, const V4* q);
 extern "C" void func_0023B040(void* s, s32 a, M* m);
@@ -33,13 +33,13 @@ extern "C" void func_00986B10(T16O6B10* s) {
             case 0:
             case 1:
             case 2:
-                v = func_001F8AC0(C_0086BA78(1.0f, 0.0f, 0.0f), 0x3FFF);
+                v = func_001F8AC0(CVector_PHOENIX(1.0f, 0.0f, 0.0f), 0x3FFF);
                 break;
             case 3:
             case 4:
             case 5:
             case 6:
-                v = func_001F8AC0(C_0086BA78(0.0f, 0.0f, -1.0f), 0x3FFF);
+                v = func_001F8AC0(CVector_PHOENIX(0.0f, 0.0f, -1.0f), 0x3FFF);
                 break;
             }
             func_009875B0(s, e->u4, &m);

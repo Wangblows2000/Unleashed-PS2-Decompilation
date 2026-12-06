@@ -1,8 +1,8 @@
 #include "common.h"
-struct C_0086FC70 {
+struct CVector_KEEPER {
     f32 x; f32 y; f32 z;
-    C_0086FC70(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
-    virtual ~C_0086FC70() {}
+    CVector_KEEPER(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
+    virtual ~CVector_KEEPER() {}
 };
 struct Q { u8 b[0x40]; };
 struct P { u8 u0[0xC]; s32 uC; };
@@ -42,10 +42,10 @@ static inline void setanim(O* s, u32 a, s32 b, s32 c, f32 f) {
 }
 extern "C" s32 func_0039CCB0(void*, s32, Q*, void*);
 extern "C" void func_001FA490(Q*, void*);
-extern "C" C_0086FC70 func_001F9D00(const C_0086FC70&);
-extern "C" C_0086FC70 func_00984890(void*, const C_0086FC70&);
-extern "C" C_0086FC70 func_00984C20(void*, void*);
-extern "C" C_0086FC70 func_001F93C0(void*);
+extern "C" CVector_KEEPER func_001F9D00(const CVector_KEEPER&);
+extern "C" CVector_KEEPER func_00984890(void*, const CVector_KEEPER&);
+extern "C" CVector_KEEPER func_00984C20(void*, void*);
+extern "C" CVector_KEEPER func_001F93C0(void*);
 extern "C" s32 func_002C5D30(s32, const void*, f32, s32, s32);
 extern "C" s32 func_002C5C30(s32, s32, s32, s32);
 extern G D_0099DD4C[];
@@ -62,7 +62,7 @@ extern "C" void func_00988E20(O* s) {
         if (!(mm != 0 && func_0039CCB0(mm, id, &q, s->u4D0))) {
             func_001FA490(&q, s->u4D0);
         }
-        C_0086FC70 t = func_001F9D00(*(C_0086FC70*)&q);
+        CVector_KEEPER t = func_001F9D00(*(CVector_KEEPER*)&q);
         G* g = D_0099DD4C;
         if (g != 0) {
             if (g->c) func_002C5D30(g->a, &t, 500.0f, 0, 0);

@@ -4,7 +4,7 @@
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008E9360 (400 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: three consecutive registrations func_0010C250(list, key, new C_<vt>(D_<vec>)) as in
-// w3_register_new_vec3_obj (base class C_00866670, the overlay copy of the base vtable, and registration function fixed): per item k the key comes
+// w3_register_new_vec3_obj (base class CMessageProcess_MessageCallBase_ENM_NIGH, the overlay copy of the base vtable, and registration function fixed): per item k the key comes
 // from an address (one-word key object, sign-extended to long) and C_<vt> (size 0x18) takes a 3-float vector by
 // value into x/y/z and clears the byte at +0x10. Items: (00867080, 00971A20, 00972888), (00867070, 00971A30, 00975328), (00867060, 00971A40, 00972AC8)
 // = (vtable, vector, key address). First argument unused. Names unknown.
@@ -20,15 +20,15 @@ struct UnkKeyFromAddr {
 #endif
 #ifndef DEF_C_00866670
 #define DEF_C_00866670
-struct C_00866670 {
-    C_00866670() {}
-    virtual ~C_00866670();
+struct CMessageProcess_MessageCallBase_ENM_NIGH {
+    CMessageProcess_MessageCallBase_ENM_NIGH() {}
+    virtual ~CMessageProcess_MessageCallBase_ENM_NIGH();
 };
-extern "C" void func_0010C250(void* list, long key, C_00866670* obj);
+extern "C" void func_0010C250(void* list, long key, CMessageProcess_MessageCallBase_ENM_NIGH* obj);
 #endif
 #ifndef DEF_C_00867080
 #define DEF_C_00867080
-struct CMessageProcess_CMessageCallImp_EnmDarkFloatCannonShot_Message_MsgHitEventCollision : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmDarkFloatCannonShot_Message_MsgHitEventCollision : CMessageProcess_MessageCallBase_ENM_NIGH {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -42,7 +42,7 @@ extern u8 D_00972888[];
 }
 #ifndef DEF_C_00867070
 #define DEF_C_00867070
-struct CMessageProcess_CMessageCallImp_EnmDarkFloatCannonShot_Message_MsgGetAttackerPosition : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmDarkFloatCannonShot_Message_MsgGetAttackerPosition : CMessageProcess_MessageCallBase_ENM_NIGH {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -56,7 +56,7 @@ extern u8 D_00975328[];
 }
 #ifndef DEF_C_00867060
 #define DEF_C_00867060
-struct CMessageProcess_CMessageCallImp_EnmDarkFloatCannonShot_Message_MsgGetDamageInfo : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmDarkFloatCannonShot_Message_MsgGetDamageInfo : CMessageProcess_MessageCallBase_ENM_NIGH {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -87,7 +87,7 @@ extern "C" void func_008E9360(void* self, void* list) {
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008FF5A0 (400 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: three consecutive registrations func_0010C250(list, key, new C_<vt>(D_<vec>)) as in
-// w3_register_new_vec3_obj (base class C_00866670, the overlay copy of the base vtable, and registration function fixed): per item k the key comes
+// w3_register_new_vec3_obj (base class CMessageProcess_MessageCallBase_ENM_NIGH, the overlay copy of the base vtable, and registration function fixed): per item k the key comes
 // from an address (one-word key object, sign-extended to long) and C_<vt> (size 0x18) takes a 3-float vector by
 // value into x/y/z and clears the byte at +0x10. Items: (00867BD0, 00971B98, 00972888), (00867BC0, 00971BA8, 00972AC8), (00867BB0, 00971BB8, 00975328)
 // = (vtable, vector, key address). First argument unused. Names unknown.
@@ -103,15 +103,15 @@ struct UnkKeyFromAddr {
 #endif
 #ifndef DEF_C_00866670
 #define DEF_C_00866670
-struct C_00866670 {
-    C_00866670() {}
-    virtual ~C_00866670();
+struct CMessageProcess_MessageCallBase_ENM_NIGH {
+    CMessageProcess_MessageCallBase_ENM_NIGH() {}
+    virtual ~CMessageProcess_MessageCallBase_ENM_NIGH();
 };
-extern "C" void func_0010C250(void* list, long key, C_00866670* obj);
+extern "C" void func_0010C250(void* list, long key, CMessageProcess_MessageCallBase_ENM_NIGH* obj);
 #endif
 #ifndef DEF_C_00867BD0
 #define DEF_C_00867BD0
-struct CMessageProcess_CMessageCallImp_EnmThunderFloatShot_Message_MsgHitEventCollision : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmThunderFloatShot_Message_MsgHitEventCollision : CMessageProcess_MessageCallBase_ENM_NIGH {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -125,7 +125,7 @@ extern u8 D_00972888[];
 }
 #ifndef DEF_C_00867BC0
 #define DEF_C_00867BC0
-struct CMessageProcess_CMessageCallImp_EnmThunderFloatShot_Message_MsgGetDamageInfo : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmThunderFloatShot_Message_MsgGetDamageInfo : CMessageProcess_MessageCallBase_ENM_NIGH {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -139,7 +139,7 @@ extern u8 D_00972AC8[];
 }
 #ifndef DEF_C_00867BB0
 #define DEF_C_00867BB0
-struct CMessageProcess_CMessageCallImp_EnmThunderFloatShot_Message_MsgGetAttackerPosition : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmThunderFloatShot_Message_MsgGetAttackerPosition : CMessageProcess_MessageCallBase_ENM_NIGH {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -170,7 +170,7 @@ extern "C" void func_008FF5A0(void* self, void* list) {
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00935D10 (400 bytes) */
 #if FAMILY_INSTANCE == 2
 // Family template: three consecutive registrations func_0010C250(list, key, new C_<vt>(D_<vec>)) as in
-// w3_register_new_vec3_obj (base class C_00866670, the overlay copy of the base vtable, and registration function fixed): per item k the key comes
+// w3_register_new_vec3_obj (base class CMessageProcess_MessageCallBase_ENM_NIGH, the overlay copy of the base vtable, and registration function fixed): per item k the key comes
 // from an address (one-word key object, sign-extended to long) and C_<vt> (size 0x18) takes a 3-float vector by
 // value into x/y/z and clears the byte at +0x10. Items: (00869960, 009721C0, 00972AC8), (00869950, 009721D0, 009728C8), (00869940, 009721E0, 00972778)
 // = (vtable, vector, key address). First argument unused. Names unknown.
@@ -186,15 +186,15 @@ struct UnkKeyFromAddr {
 #endif
 #ifndef DEF_C_00866670
 #define DEF_C_00866670
-struct C_00866670 {
-    C_00866670() {}
-    virtual ~C_00866670();
+struct CMessageProcess_MessageCallBase_ENM_NIGH {
+    CMessageProcess_MessageCallBase_ENM_NIGH() {}
+    virtual ~CMessageProcess_MessageCallBase_ENM_NIGH();
 };
-extern "C" void func_0010C250(void* list, long key, C_00866670* obj);
+extern "C" void func_0010C250(void* list, long key, CMessageProcess_MessageCallBase_ENM_NIGH* obj);
 #endif
 #ifndef DEF_C_00869960
 #define DEF_C_00869960
-struct CMessageProcess_CMessageCallImp_EnmEggFlameCycloneNight_Message_MsgGetDamageInfo : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmEggFlameCycloneNight_Message_MsgGetDamageInfo : CMessageProcess_MessageCallBase_ENM_NIGH {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -208,7 +208,7 @@ extern u8 D_00972AC8[];
 }
 #ifndef DEF_C_00869950
 #define DEF_C_00869950
-struct CMessageProcess_CMessageCallImp_EnmEggFlameCycloneNight_Message_MsgDamageSuccess : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmEggFlameCycloneNight_Message_MsgDamageSuccess : CMessageProcess_MessageCallBase_ENM_NIGH {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -222,7 +222,7 @@ extern u8 D_009728C8[];
 }
 #ifndef DEF_C_00869940
 #define DEF_C_00869940
-struct CMessageProcess_CMessageCallImp_EnmEggFlameCycloneNight_Message_MsgDamage : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmEggFlameCycloneNight_Message_MsgDamage : CMessageProcess_MessageCallBase_ENM_NIGH {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];

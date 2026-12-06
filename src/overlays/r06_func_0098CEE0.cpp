@@ -1,18 +1,18 @@
 #include "common.h"
-class C_0086BA78 {
+class CVector_PHOENIX {
 public:
     f32 x, y, z;
-    C_0086BA78(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0086BA78() {}
+    CVector_PHOENIX(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_PHOENIX() {}
 };
 struct Q { f32 x, y, z, w; };
-extern "C" C_0086BA78 D_007C2DD0;
-extern "C" C_0086BA78 func_00984190(C_0086BA78& a, const C_0086BA78& b);
-extern "C" Q func_001F8AC0(const C_0086BA78& v, s32 n);
+extern "C" CVector_PHOENIX D_007C2DD0;
+extern "C" CVector_PHOENIX func_00984190(CVector_PHOENIX& a, const CVector_PHOENIX& b);
+extern "C" Q func_001F8AC0(const CVector_PHOENIX& v, s32 n);
 struct O {
-    u8 p0[0x9A0]; C_0086BA78 u9a0; f32 u9b0; s32 u9b4;
-    u8 p1[0xB10 - 0x9B8]; C_0086BA78 ub10; u8 p2[0x10]; f32 ub30;
-    u8 p2b[0xB50 - 0xB34]; C_0086BA78 ub50;
+    u8 p0[0x9A0]; CVector_PHOENIX u9a0; f32 u9b0; s32 u9b4;
+    u8 p1[0xB10 - 0x9B8]; CVector_PHOENIX ub10; u8 p2[0x10]; f32 ub30;
+    u8 p2b[0xB50 - 0xB34]; CVector_PHOENIX ub50;
     u8 p3[0xBB4 - 0xB60]; s32 ubb4; s32 ubb8; s32 ubbc; s32 ubc0; s32 ubc4; s32 ubc8; s32 ubcc;
     u8 p4[0xCD0 - 0xBD0]; f32 ucd0; u8 p5[0xCE0 - 0xCD4]; Q uce0;
     void func_0098B150(); void func_0098B360();
@@ -41,7 +41,7 @@ extern "C" void func_0098CEE0(O* s) {
             s->ub30 = 20.0f;
             func_00984190(s->ub10, D_007C2DD0);
             s->ucd0 = 0.0f;
-            s->uce0 = func_001F8AC0(C_0086BA78(0.0f, 0.0f, 1.0f), (s32)(182.04443359375f * s->ucd0));
+            s->uce0 = func_001F8AC0(CVector_PHOENIX(0.0f, 0.0f, 1.0f), (s32)(182.04443359375f * s->ucd0));
             s->ubb4 = 0;
             s->ubb8 = 0;
             s->ubc0 = 0;

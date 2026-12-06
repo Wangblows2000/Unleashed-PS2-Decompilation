@@ -1,10 +1,10 @@
 #include "common.h"
-struct C_0086DC28 {
+struct CVector_LANCER {
     f32 x; f32 y; f32 z;
-    C_0086DC28() {}
-    virtual ~C_0086DC28() {}
+    CVector_LANCER() {}
+    virtual ~CVector_LANCER() {}
 };
-typedef C_0086DC28 V_t17;
+typedef CVector_LANCER V_t17;
 struct O_0098C310 {
     u8 u0[0x60]; s32 u60; u8 p0[0x74 - 0x64]; f32 u74; f32 u78; u8 p1[0x80 - 0x7C];
     V_t17 u80; V_t17 u90; f32 uA0; f32 uA4; f32 uA8; f32 uAC; V_t17 uB0; V_t17 uC0; V_t17 uD0; V_t17 uE0;

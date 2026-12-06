@@ -2,7 +2,7 @@
  "template": "src/templates/w1_dtor_mi2k9_base1oo.cpp",
  "template_sha256": "f4c75f3f8901451da164d3aed5f4200057a21be8b726f699cd3996ea9797aec8",
  "generated_source": "src/families/w1_dtor_mi2k9_base1oo.cpp",
- "generated_source_sha256": "ef0ef0b378cd61294da31eddaf5f9f7a4501337ed69a1ed4eea2d8a2a98a13e7",
+ "generated_source_sha256": "2a6766ae13998b4444c994b9219597835c2a35762879c2cc4e5497bc02e7aff5",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -23,7 +23,7 @@
    "module": "SLUS_218.46",
    "function": "0x003BEF40",
    "size": 108,
-   "symbol": "__dt__10C_00856640Fv",
+   "symbol": "__dt__22EnemyGenerator_ENM_DAYFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -31,7 +31,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__18CD_ObjectGeneratorFv": "0x003BF9E0",
-    "__vt__10C_00856640": "0x00856640"
+    "__vt__22EnemyGenerator_ENM_DAY": "0x00856640"
    },
    "original_bytes_sha256": "bd125a50e80529d1cc323c4edec6e697a1bc8020f40656bc7082587998c08809",
    "compiled_function_sha256": "cabe018c9db3ade084e670a2a15ea734602563f88d2ac8199fc584ee3e057f25",
@@ -251,7 +251,7 @@
    "module": "SLUS_218.46",
    "function": "0x00485040",
    "size": 108,
-   "symbol": "__dt__10C_0085A870Fv",
+   "symbol": "__dt__23GimCommonFloor6_ENM_DAYFv",
    "instance": 12,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -259,7 +259,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__18CD_GimCommonFloor4Fv": "0x00428F90",
-    "__vt__10C_0085A870": "0x0085A870"
+    "__vt__23GimCommonFloor6_ENM_DAY": "0x0085A870"
    },
    "original_bytes_sha256": "6e9cc80ce172765b65282b677ce6902c7cdba4918466d207844a2a4fee3218bf",
    "compiled_function_sha256": "cabe018c9db3ade084e670a2a15ea734602563f88d2ac8199fc584ee3e057f25",

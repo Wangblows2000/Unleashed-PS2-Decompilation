@@ -2,21 +2,21 @@
 extern "C" f32 fabsf(f32);
 extern "C" void func_001F9760(void*, const void*);
 extern "C" void func_001F94C0(void*);
-class C_0086BA78 {
+class CVector_PHOENIX {
 public:
     f32 x, y, z;
-    C_0086BA78(const C_0086BA78& o) { func_001F9760(this, &o); }
-    C_0086BA78(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    C_0086BA78() { func_001F94C0(this); }
-    virtual ~C_0086BA78() {}
+    CVector_PHOENIX(const CVector_PHOENIX& o) { func_001F9760(this, &o); }
+    CVector_PHOENIX(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    CVector_PHOENIX() { func_001F94C0(this); }
+    virtual ~CVector_PHOENIX() {}
 };
 struct Q { u8 b[0x40]; };
-struct E { C_0086BA78 v; u8 pad[0x10]; };
+struct E { CVector_PHOENIX v; u8 pad[0x10]; };
 struct O {
-    u8 p0[0x520]; C_0086BA78 u520;
+    u8 p0[0x520]; CVector_PHOENIX u520;
     u8 p2[0x9B8 - 0x530]; s32 u9B8; u8 p3[0xA04 - 0x9BC]; s32 uA04; s32 uA08;
     u8 p4[0xA54 - 0xA0C]; f32 fA54; f32 fA58; f32 fA5C; f32 fA60; u8 p5[0xA70 - 0xA64]; s32 uA70;
-    u8 p6[0xA7C - 0xA74]; s32 uA7C; u8 p7[0xB10 - 0xA80]; C_0086BA78 vB10;
+    u8 p6[0xA7C - 0xA74]; s32 uA7C; u8 p7[0xB10 - 0xA80]; CVector_PHOENIX vB10;
     u8 p8[0xD40 - 0xB20]; E aD40[1];
     void func_009966E0(); void func_00996A20(); void func_00996B00(); void func_00997B10(); void func_00996D10(); void func_00997080(); void func_00997C20(); void func_00997FB0(); void func_00998310(); void func_00998800(); void func_00998330(); void func_00998DB0(); void func_00999A40(); void func_00999DB0(); void func_0099A0C0(); void func_0099A880(); void func_0099AA20(); void func_0099AAB0();
     void SetState(s32 n);
@@ -30,37 +30,37 @@ inline void O::SetState(s32 n) {
     (this->*tab[uA04])();
 }
 
-extern "C" C_0086BA78 D_007C2DD0;
+extern "C" CVector_PHOENIX D_007C2DD0;
 extern "C" void* func_00987860(O*);
 extern "C" s32 func_00322280(void*);
-extern "C" C_0086BA78 func_00984190(C_0086BA78& a, const C_0086BA78& b);
-extern "C" C_0086BA78 func_00984D10(const C_0086BA78& a, const C_0086BA78& b);
-extern "C" s32 func_009883E0(O*, C_0086BA78*);
+extern "C" CVector_PHOENIX func_00984190(CVector_PHOENIX& a, const CVector_PHOENIX& b);
+extern "C" CVector_PHOENIX func_00984D10(const CVector_PHOENIX& a, const CVector_PHOENIX& b);
+extern "C" s32 func_009883E0(O*, CVector_PHOENIX*);
 extern "C" void func_003225D0(void*, f32, Q*);
-extern "C" C_0086BA78 func_001F9D00(const Q&);
-extern "C" f32 func_001F94F0(const C_0086BA78*, const C_0086BA78*);
+extern "C" CVector_PHOENIX func_001F9D00(const Q&);
+extern "C" f32 func_001F94F0(const CVector_PHOENIX*, const CVector_PHOENIX*);
 extern "C" void func_0098B600(O*);
 extern "C" void func_00987B50(O*);
 extern "C" void func_00988C20(O*);
-extern "C" C_0086BA78 func_001F93C0(const C_0086BA78&);
-extern "C" void func_001F94D0(C_0086BA78*, f32);
-extern "C" void func_001F92E0(C_0086BA78*, const C_0086BA78&);
+extern "C" CVector_PHOENIX func_001F93C0(const CVector_PHOENIX&);
+extern "C" void func_001F94D0(CVector_PHOENIX*, f32);
+extern "C" void func_001F92E0(CVector_PHOENIX*, const CVector_PHOENIX&);
 extern "C" void func_00987C10(O*);
 extern "C" void func_0098AF70(O*);
 extern "C" void func_00988B50(O*);
-extern "C" C_0086BA78 func_001F9C80(const Q&);
+extern "C" CVector_PHOENIX func_001F9C80(const Q&);
 extern "C" f32 func_0067B4B8(f32, f32);
 extern "C" f32 func_00278F40(O*, f32);
 extern "C" f32 func_00278FB0(O*, f32);
 static inline f32 Ang(f32 r) { return (f32)(s32)(10430.378f * r) * 0.0054931640625f; }
 extern "C" void func_00997200(O* s) {
     s32 flag = 0;
-    C_0086BA78 v0;
-    C_0086BA78 v1;
+    CVector_PHOENIX v0;
+    CVector_PHOENIX v1;
     Q m;
     void* o = func_00987860(s);
     if (func_00322280(o)) {
-        C_0086BA78 v2;
+        CVector_PHOENIX v2;
         func_00984190(v2, s->aD40[s->uA70].v);
         if (func_009883E0(s, &s->u520)) flag = 1;
         func_003225D0(o, s->fA54, &m);
@@ -87,8 +87,8 @@ extern "C" void func_00997200(O* s) {
             func_00988B50(s);
         }
         if (flag) {
-            C_0086BA78 a = func_001F9C80(m);
-            C_0086BA78 b = func_001F93C0(s->vB10);
+            CVector_PHOENIX a = func_001F9C80(m);
+            CVector_PHOENIX b = func_001F93C0(s->vB10);
             f32 r = func_00278F40(s, Ang(func_0067B4B8(a.z, a.x)));
             if (fabsf(func_00278FB0(s, r - func_00278F40(s, Ang(func_0067B4B8(b.z, b.x))))) < 90.0f) s->fA58 = s->fA5C;
             else s->fA58 = 0.0f;

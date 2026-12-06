@@ -45,33 +45,33 @@ struct EnmEggFighterNormal_CStateChase : EnmEggFighterNormal_CStateMove {
     EnmEggFighterNormal_CStateChase() {}
     virtual ~EnmEggFighterNormal_CStateChase();
 };
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
     long weak_count_;
-    C_008621C0() : use_count_(1), weak_count_(1) {}
-    virtual ~C_008621C0() {}
+    boost_detail_sp_counted_base_ENM_DAY() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
-struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateChase : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateChase : boost_detail_sp_counted_base_ENM_DAY {
     EnmEggFighterNormal_CStateChase* px_;
     boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateChase(EnmEggFighterNormal_CStateChase* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateChase();
 };
-struct C_00862330 {
-    virtual ~C_00862330() {}
+struct std_exception_ENM_DAY {
+    virtual ~std_exception_ENM_DAY() {}
 };
-struct C_00862320 : C_00862330 {
+struct std_bad_alloc_ENM_DAY : std_exception_ENM_DAY {
 };
 extern "C" {
-void func_000D15C0(const C_00862330& e);
+void func_000D15C0(const std_exception_ENM_DAY& e);
 void func_008D2760(void* pn, EnmEggFighterNormal_CStateChase* p, EnmEggFighterNormal_CStateChase* q);
 }
 struct UnkSharedCount {
-    C_008621C0* pi_;
+    boost_detail_sp_counted_base_ENM_DAY* pi_;
     UnkSharedCount(EnmEggFighterNormal_CStateChase* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateChase(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_00862320());
+            func_000D15C0(std_bad_alloc_ENM_DAY());
         }
     }
 };
@@ -129,33 +129,33 @@ struct EnmEggFighterShield_CStateChase : EnmEggFighterShield_CStateMove {
     EnmEggFighterShield_CStateChase() {}
     virtual ~EnmEggFighterShield_CStateChase();
 };
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
     long weak_count_;
-    C_008621C0() : use_count_(1), weak_count_(1) {}
-    virtual ~C_008621C0() {}
+    boost_detail_sp_counted_base_ENM_DAY() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
-struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateChase : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateChase : boost_detail_sp_counted_base_ENM_DAY {
     EnmEggFighterShield_CStateChase* px_;
     boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateChase(EnmEggFighterShield_CStateChase* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateChase();
 };
-struct C_00862330 {
-    virtual ~C_00862330() {}
+struct std_exception_ENM_DAY {
+    virtual ~std_exception_ENM_DAY() {}
 };
-struct C_00862320 : C_00862330 {
+struct std_bad_alloc_ENM_DAY : std_exception_ENM_DAY {
 };
 extern "C" {
-void func_000D15C0(const C_00862330& e);
+void func_000D15C0(const std_exception_ENM_DAY& e);
 void func_008D2760(void* pn, EnmEggFighterShield_CStateChase* p, EnmEggFighterShield_CStateChase* q);
 }
 struct UnkSharedCount {
-    C_008621C0* pi_;
+    boost_detail_sp_counted_base_ENM_DAY* pi_;
     UnkSharedCount(EnmEggFighterShield_CStateChase* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateChase(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_00862320());
+            func_000D15C0(std_bad_alloc_ENM_DAY());
         }
     }
 };
@@ -213,33 +213,33 @@ struct EnmEggFighterSword_CStateChase : EnmEggFighterSword_CStateMove {
     EnmEggFighterSword_CStateChase() {}
     virtual ~EnmEggFighterSword_CStateChase();
 };
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
     long weak_count_;
-    C_008621C0() : use_count_(1), weak_count_(1) {}
-    virtual ~C_008621C0() {}
+    boost_detail_sp_counted_base_ENM_DAY() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
-struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateChase : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateChase : boost_detail_sp_counted_base_ENM_DAY {
     EnmEggFighterSword_CStateChase* px_;
     boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateChase(EnmEggFighterSword_CStateChase* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateChase();
 };
-struct C_00862330 {
-    virtual ~C_00862330() {}
+struct std_exception_ENM_DAY {
+    virtual ~std_exception_ENM_DAY() {}
 };
-struct C_00862320 : C_00862330 {
+struct std_bad_alloc_ENM_DAY : std_exception_ENM_DAY {
 };
 extern "C" {
-void func_000D15C0(const C_00862330& e);
+void func_000D15C0(const std_exception_ENM_DAY& e);
 void func_008D2760(void* pn, EnmEggFighterSword_CStateChase* p, EnmEggFighterSword_CStateChase* q);
 }
 struct UnkSharedCount {
-    C_008621C0* pi_;
+    boost_detail_sp_counted_base_ENM_DAY* pi_;
     UnkSharedCount(EnmEggFighterSword_CStateChase* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateChase(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_00862320());
+            func_000D15C0(std_bad_alloc_ENM_DAY());
         }
     }
 };

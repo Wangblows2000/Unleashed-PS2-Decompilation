@@ -10,67 +10,67 @@
 // 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Field meanings UNKNOWN.
 // SYMBOL: func_00917AD0
 #include "common.h"
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
     long weak_count_;
-    C_008621C0() : use_count_(1), weak_count_(1) {}
-    virtual ~C_008621C0() {}
+    boost_detail_sp_counted_base_ENM_DAY() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
-struct C_00862330 {
-    virtual ~C_00862330() {}
+struct std_exception_ENM_DAY {
+    virtual ~std_exception_ENM_DAY() {}
 };
-struct C_00862320 : C_00862330 {
+struct std_bad_alloc_ENM_DAY : std_exception_ENM_DAY {
 };
 extern "C" {
-void func_000D15C0(const C_00862330& e);
+void func_000D15C0(const std_exception_ENM_DAY& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_00862350 {
+struct CMessage_ENM_DAY {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_00862350() { unk0 = 0; }
-    virtual ~C_00862350();
+    CMessage_ENM_DAY() { unk0 = 0; }
+    virtual ~CMessage_ENM_DAY();
 };
-struct C_00862308 : C_00862350 {
-    C_00862308() {}
-    virtual ~C_00862308();
+struct CMessageTypeSet_ENM_DAY : CMessage_ENM_DAY {
+    CMessageTypeSet_ENM_DAY() {}
+    virtual ~CMessageTypeSet_ENM_DAY();
 };
-struct C_008652A8 : C_00862308 {
+struct Message_MsgForwardAutoRunMode_ENM_DAY : CMessageTypeSet_ENM_DAY {
     u32 unk10;
     u8 unk14;
     u8 unk15;
 #if 24 - 0x16 > 0
     u8 tail[24 - 0x16];
 #endif
-    C_008652A8(u32 a0, u8 a1) : unk10(a0), unk14(a1), unk15(1) {}
-    virtual ~C_008652A8();
+    Message_MsgForwardAutoRunMode_ENM_DAY(u32 a0, u8 a1) : unk10(a0), unk14(a1), unk15(1) {}
+    virtual ~Message_MsgForwardAutoRunMode_ENM_DAY();
 };
-struct C_00865290 : C_008621C0 {
-    C_008652A8* px_;
-    C_00865290(C_008652A8* p) : px_(p) {}
-    virtual ~C_00865290();
+struct boost_detail_sp_counted_impl_p_Message_MsgForwardAutoRunMode_ENM_DAY : boost_detail_sp_counted_base_ENM_DAY {
+    Message_MsgForwardAutoRunMode_ENM_DAY* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgForwardAutoRunMode_ENM_DAY(Message_MsgForwardAutoRunMode_ENM_DAY* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgForwardAutoRunMode_ENM_DAY();
 };
-extern "C" void func_008D2760(void* pn, C_008652A8* p, C_008652A8* q);
+extern "C" void func_008D2760(void* pn, Message_MsgForwardAutoRunMode_ENM_DAY* p, Message_MsgForwardAutoRunMode_ENM_DAY* q);
 struct UnkSharedCount {
-    C_008621C0* pi_;
-    UnkSharedCount(C_008652A8* p) : pi_(0) {
-        pi_ = new C_00865290(p);
+    boost_detail_sp_counted_base_ENM_DAY* pi_;
+    UnkSharedCount(Message_MsgForwardAutoRunMode_ENM_DAY* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgForwardAutoRunMode_ENM_DAY(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_00862320());
+            func_000D15C0(std_bad_alloc_ENM_DAY());
         }
     }
 };
 struct UnkSharedPtr {
-    C_008652A8* px;
+    Message_MsgForwardAutoRunMode_ENM_DAY* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008652A8* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(Message_MsgForwardAutoRunMode_ENM_DAY* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00917AD0(u32 a0, const u8& a1) {
     HeapStack_Push(2);
-    C_008652A8* p = new C_008652A8(a0, a1);
+    Message_MsgForwardAutoRunMode_ENM_DAY* p = new Message_MsgForwardAutoRunMode_ENM_DAY(a0, a1);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }
@@ -85,67 +85,67 @@ extern "C" UnkSharedPtr func_00917AD0(u32 a0, const u8& a1) {
 // 000D15C0 throw_exception, 0098B880 sp_enable_shared_from_this. Field meanings UNKNOWN.
 // SYMBOL: func_0098BAB0
 #include "common.h"
-struct C_0086D520 {
+struct boost_detail_sp_counted_base_RAYBIRD {
     long use_count_;
     long weak_count_;
-    C_0086D520() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0086D520() {}
+    boost_detail_sp_counted_base_RAYBIRD() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_RAYBIRD() {}
 };
-struct C_0086D720 {
-    virtual ~C_0086D720() {}
+struct std_exception_RAYBIRD {
+    virtual ~std_exception_RAYBIRD() {}
 };
-struct C_0086D710 : C_0086D720 {
+struct std_bad_alloc_RAYBIRD : std_exception_RAYBIRD {
 };
 extern "C" {
-void func_000D15C0(const C_0086D720& e);
+void func_000D15C0(const std_exception_RAYBIRD& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_0086D558 {
+struct CMessage_RAYBIRD {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0086D558() { unk0 = 0; }
-    virtual ~C_0086D558();
+    CMessage_RAYBIRD() { unk0 = 0; }
+    virtual ~CMessage_RAYBIRD();
 };
-struct C_0086D548 : C_0086D558 {
-    C_0086D548() {}
-    virtual ~C_0086D548();
+struct CMessageTypeSet_RAYBIRD : CMessage_RAYBIRD {
+    CMessageTypeSet_RAYBIRD() {}
+    virtual ~CMessageTypeSet_RAYBIRD();
 };
-struct C_0086D6C8 : C_0086D548 {
+struct Message_MsgForwardAutoRunMode_RAYBIRD : CMessageTypeSet_RAYBIRD {
     u32 unk10;
     u8 unk14;
     u8 unk15;
 #if 24 - 0x16 > 0
     u8 tail[24 - 0x16];
 #endif
-    C_0086D6C8(u32 a0, u8 a1) : unk10(a0), unk14(a1), unk15(1) {}
-    virtual ~C_0086D6C8();
+    Message_MsgForwardAutoRunMode_RAYBIRD(u32 a0, u8 a1) : unk10(a0), unk14(a1), unk15(1) {}
+    virtual ~Message_MsgForwardAutoRunMode_RAYBIRD();
 };
-struct C_0086D6B0 : C_0086D520 {
-    C_0086D6C8* px_;
-    C_0086D6B0(C_0086D6C8* p) : px_(p) {}
-    virtual ~C_0086D6B0();
+struct boost_detail_sp_counted_impl_p_Message_MsgForwardAutoRunMode_RAYBIRD : boost_detail_sp_counted_base_RAYBIRD {
+    Message_MsgForwardAutoRunMode_RAYBIRD* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgForwardAutoRunMode_RAYBIRD(Message_MsgForwardAutoRunMode_RAYBIRD* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgForwardAutoRunMode_RAYBIRD();
 };
-extern "C" void func_0098B880(void* pn, C_0086D6C8* p, C_0086D6C8* q);
+extern "C" void func_0098B880(void* pn, Message_MsgForwardAutoRunMode_RAYBIRD* p, Message_MsgForwardAutoRunMode_RAYBIRD* q);
 struct UnkSharedCount {
-    C_0086D520* pi_;
-    UnkSharedCount(C_0086D6C8* p) : pi_(0) {
-        pi_ = new C_0086D6B0(p);
+    boost_detail_sp_counted_base_RAYBIRD* pi_;
+    UnkSharedCount(Message_MsgForwardAutoRunMode_RAYBIRD* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgForwardAutoRunMode_RAYBIRD(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0086D710());
+            func_000D15C0(std_bad_alloc_RAYBIRD());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0086D6C8* px;
+    Message_MsgForwardAutoRunMode_RAYBIRD* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086D6C8* p) : px(p), pn(p) { func_0098B880(&pn, p, p); }
+    UnkSharedPtr(Message_MsgForwardAutoRunMode_RAYBIRD* p) : px(p), pn(p) { func_0098B880(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0098BAB0(u32 a0, const u8& a1) {
     HeapStack_Push(2);
-    C_0086D6C8* p = new C_0086D6C8(a0, a1);
+    Message_MsgForwardAutoRunMode_RAYBIRD* p = new Message_MsgForwardAutoRunMode_RAYBIRD(a0, a1);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }

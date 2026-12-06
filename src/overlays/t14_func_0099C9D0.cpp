@@ -1,7 +1,7 @@
 #include "common.h"
-struct C_0086FC70 {
+struct CVector_KEEPER {
     f32 x; f32 y; f32 z;
-    virtual ~C_0086FC70() {}
+    virtual ~CVector_KEEPER() {}
 };
 struct A1 {
     char pad[0x1C];
@@ -18,7 +18,7 @@ struct CD_DisplayerBase { char pad[0x2C]; ~CD_DisplayerBase(); };
 struct RB { virtual ~RB(); };
 struct R : public RB { u16 a; s16 c; };
 struct V { virtual ~V(); };
-struct S5D0 { C_0086FC70 v0; C_0086FC70 v1; u8 tail[0x40]; };
+struct S5D0 { CVector_KEEPER v0; CVector_KEEPER v1; u8 tail[0x40]; };
 extern "C" void* D_00872F48;
 extern "C" s32 D_008744D0;
 extern "C" s8 D_008744CC;
@@ -43,7 +43,7 @@ public:
     R* m5BC;
     u8 p5C0[0x10];
     S5D0 m5D0;
-    C_0086FC70 v630;
+    CVector_KEEPER v630;
     u8 p640[4];
     V* m644;
     u8 p648[0x18];

@@ -14,7 +14,7 @@
     "D_008743D0": "0x008743D0",
     "D_0099FDB0": "0x0099FDB0",
     "D_009A00B0": "0x009A00B0",
-    "__vt__10C_0086DC28": "0x0086DC28",
+    "__vt__14CVector_LANCER": "0x0086DC28",
     "func_001F9760": "0x001F9760",
     "func_002C2510": "0x002C2510",
     "func_002C2570": "0x002C2570",
@@ -123,12 +123,12 @@
     {
       "offset": "0xd0",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086DC28"
+      "symbol": "__vt__14CVector_LANCER"
     },
     {
       "offset": "0xd8",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086DC28"
+      "symbol": "__vt__14CVector_LANCER"
     },
     {
       "offset": "0xe0",
@@ -253,12 +253,12 @@
     {
       "offset": "0x240",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086DC28"
+      "symbol": "__vt__14CVector_LANCER"
     },
     {
       "offset": "0x244",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086DC28"
+      "symbol": "__vt__14CVector_LANCER"
     }
   ],
   "word_diffs": [
@@ -503,13 +503,13 @@
     "executable_sha256": "aa93c1f533b95c8a26994472e419d5cd623af45df9ee5586e693eabfec89b086",
     "original_bytes_sha256": "35135ed67cb751e7e30572795b912f31bd6f5264e4261b1e8e1b0a877c239ac8",
     "source": "src/overlays/t33_func_0099AA40.cpp",
-    "source_sha256": "bfbb804a1ce4da114893e6d974986177f56c2711e3f93f7555bd7fd65f308cb7",
+    "source_sha256": "f4574fe11d1e3c6c4235657df9d2a28b60146243e3ee76481e0204296c33a528",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "7c1fcebc30a1e9557f6287028988ee44585eb6a35236f80c78100a414fc4ebfb",
+    "object_sha256": "289a53df0b68ae92d8819ca6c6b8dc3b2999626b1c4c90a323216f1501c41c37",
     "compiled_function_sha256": "deba5fcbc7254fa2d8ff78075be3360630353207794e7eebeadf5294150ccc87"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

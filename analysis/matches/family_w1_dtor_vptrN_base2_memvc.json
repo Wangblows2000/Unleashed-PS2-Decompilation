@@ -2,7 +2,7 @@
  "template": "src/templates/w1_dtor_vptrN_base2_memvc.cpp",
  "template_sha256": "baaf8eff49e8398f23a455ceb3dc7df398930f6e47105fadee753aac0220f2e0",
  "generated_source": "src/families/w1_dtor_vptrN_base2_memvc.cpp",
- "generated_source_sha256": "d78adaa20f2676e7f70b2815e000a7b628e7f604ee0cf8144a7d793a7cc5bba0",
+ "generated_source_sha256": "a1c4d7920a54ff617681eafb0f557e0c375eb21208948caaa9b75159f446b895",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -415,17 +415,17 @@
    "module": "PS2ROOT/BIN/DRAGOON.BIN",
    "function": "0x0098A190",
    "size": 136,
-   "symbol": "__dt__10C_0086E180Fv",
+   "symbol": "__dt__30Message_MsgSetPosition_DRAGOONFv",
    "instance": 19,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086E170": "0x0086E170",
-    "__vt__10C_0086E180": "0x0086E180",
-    "__vt__10C_0086E190": "0x0086E190",
-    "__vt__10C_0086E1A0": "0x0086E1A0"
+    "__vt__15CVector_DRAGOON": "0x0086E170",
+    "__vt__16CMessage_DRAGOON": "0x0086E1A0",
+    "__vt__23CMessageTypeSet_DRAGOON": "0x0086E190",
+    "__vt__30Message_MsgSetPosition_DRAGOON": "0x0086E180"
    },
    "original_bytes_sha256": "8fd60d734839963b56687b1ddc325127cd0f52e414937cd8202df4e97edd3adf",
    "compiled_function_sha256": "a2375cb369469c4afa751213145ec859411173a429a942700ef335b15007f55f",
@@ -436,17 +436,17 @@
    "module": "PS2ROOT/BIN/DRAGOON.BIN",
    "function": "0x0098BB30",
    "size": 136,
-   "symbol": "__dt__10C_0086E358Fv",
+   "symbol": "__dt__32Message_MsgDamageSuccess_DRAGOONFv",
    "instance": 20,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086E170": "0x0086E170",
-    "__vt__10C_0086E190": "0x0086E190",
-    "__vt__10C_0086E1A0": "0x0086E1A0",
-    "__vt__10C_0086E358": "0x0086E358"
+    "__vt__15CVector_DRAGOON": "0x0086E170",
+    "__vt__16CMessage_DRAGOON": "0x0086E1A0",
+    "__vt__23CMessageTypeSet_DRAGOON": "0x0086E190",
+    "__vt__32Message_MsgDamageSuccess_DRAGOON": "0x0086E358"
    },
    "original_bytes_sha256": "0a3614e7001f585f1007545eac1c1a62c7b03ed561980358f827d0945442ceee",
    "compiled_function_sha256": "8f587cc1dc2fcd2375e93ce27794f7c4abb84cd06dd522a1f3bcf0af5363b872",
@@ -457,7 +457,7 @@
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008D2940",
    "size": 136,
-   "symbol": "__dt__10C_008622F8Fv",
+   "symbol": "__dt__32Message_MsgDamageSuccess_ENM_DAYFv",
    "instance": 21,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -465,9 +465,9 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__vt__10C_008621F8": "0x008621F8",
-    "__vt__10C_008622F8": "0x008622F8",
-    "__vt__10C_00862308": "0x00862308",
-    "__vt__10C_00862350": "0x00862350"
+    "__vt__16CMessage_ENM_DAY": "0x00862350",
+    "__vt__23CMessageTypeSet_ENM_DAY": "0x00862308",
+    "__vt__32Message_MsgDamageSuccess_ENM_DAY": "0x008622F8"
    },
    "original_bytes_sha256": "6566ffb8712a133b6a5d4caffa138a693fc4b90ba1fb67000bd59fb681a7cca9",
    "compiled_function_sha256": "8f587cc1dc2fcd2375e93ce27794f7c4abb84cd06dd522a1f3bcf0af5363b872",
@@ -478,7 +478,7 @@
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008D2B10",
    "size": 136,
-   "symbol": "__dt__10C_008622C8Fv",
+   "symbol": "__dt__42Message_MsgAddExternalForceReserve_ENM_DAYFv",
    "instance": 22,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -486,9 +486,9 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__vt__10C_008621F8": "0x008621F8",
-    "__vt__10C_008622C8": "0x008622C8",
-    "__vt__10C_00862308": "0x00862308",
-    "__vt__10C_00862350": "0x00862350"
+    "__vt__16CMessage_ENM_DAY": "0x00862350",
+    "__vt__23CMessageTypeSet_ENM_DAY": "0x00862308",
+    "__vt__42Message_MsgAddExternalForceReserve_ENM_DAY": "0x008622C8"
    },
    "original_bytes_sha256": "577716d1d326f7687d28db141566e849fbda7599c17b54b22b56ce11ba1f8c9d",
    "compiled_function_sha256": "a2375cb369469c4afa751213145ec859411173a429a942700ef335b15007f55f",
@@ -507,9 +507,9 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__vt__10C_008621F8": "0x008621F8",
-    "__vt__10C_00862308": "0x00862308",
-    "__vt__10C_00862350": "0x00862350",
-    "__vt__22Message_MsgBreakShield": "0x00864468"
+    "__vt__16CMessage_ENM_DAY": "0x00862350",
+    "__vt__22Message_MsgBreakShield": "0x00864468",
+    "__vt__23CMessageTypeSet_ENM_DAY": "0x00862308"
    },
    "original_bytes_sha256": "d4c7da5f439a66844818201e2473f169dc8f5c8572fd599be837015b8c316c02",
    "compiled_function_sha256": "a2375cb369469c4afa751213145ec859411173a429a942700ef335b15007f55f",
@@ -520,7 +520,7 @@
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x00910C20",
    "size": 136,
-   "symbol": "__dt__10C_00865150Fv",
+   "symbol": "__dt__32Message_MsgGetGroundInfo_ENM_DAYFv",
    "instance": 24,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -528,9 +528,9 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__vt__10C_008621F8": "0x008621F8",
-    "__vt__10C_00862340": "0x00862340",
-    "__vt__10C_00862350": "0x00862350",
-    "__vt__10C_00865150": "0x00865150"
+    "__vt__16CMessage_ENM_DAY": "0x00862350",
+    "__vt__23CMessageTypeGet_ENM_DAY": "0x00862340",
+    "__vt__32Message_MsgGetGroundInfo_ENM_DAY": "0x00865150"
    },
    "original_bytes_sha256": "6b2e9b88a794cf6c5dffd6e60fd5890804b74b06556221b9f14965e75c9416c4",
    "compiled_function_sha256": "a2375cb369469c4afa751213145ec859411173a429a942700ef335b15007f55f",
@@ -541,7 +541,7 @@
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x0091E250",
    "size": 136,
-   "symbol": "__dt__10C_00865538Fv",
+   "symbol": "__dt__30Message_MsgSetPosition_ENM_DAYFv",
    "instance": 25,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -549,9 +549,9 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__vt__10C_008621F8": "0x008621F8",
-    "__vt__10C_00862308": "0x00862308",
-    "__vt__10C_00862350": "0x00862350",
-    "__vt__10C_00865538": "0x00865538"
+    "__vt__16CMessage_ENM_DAY": "0x00862350",
+    "__vt__23CMessageTypeSet_ENM_DAY": "0x00862308",
+    "__vt__30Message_MsgSetPosition_ENM_DAY": "0x00865538"
    },
    "original_bytes_sha256": "df66c4caecd5807aa346b27f6b421f05aa56658c93f685e31b36db6f637405a7",
    "compiled_function_sha256": "a2375cb369469c4afa751213145ec859411173a429a942700ef335b15007f55f",
@@ -562,7 +562,7 @@
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x0092E940",
    "size": 136,
-   "symbol": "__dt__10C_008659A8Fv",
+   "symbol": "__dt__34Message_MsgGetHorzVelocity_ENM_DAYFv",
    "instance": 26,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -570,9 +570,9 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__vt__10C_008621F8": "0x008621F8",
-    "__vt__10C_00862340": "0x00862340",
-    "__vt__10C_00862350": "0x00862350",
-    "__vt__10C_008659A8": "0x008659A8"
+    "__vt__16CMessage_ENM_DAY": "0x00862350",
+    "__vt__23CMessageTypeGet_ENM_DAY": "0x00862340",
+    "__vt__34Message_MsgGetHorzVelocity_ENM_DAY": "0x008659A8"
    },
    "original_bytes_sha256": "4cb49b1642d2a211516846026139bbd66eea1c1bc82eefe999a593dac07ea2a4",
    "compiled_function_sha256": "a2375cb369469c4afa751213145ec859411173a429a942700ef335b15007f55f",
@@ -583,7 +583,7 @@
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x008D6D90",
    "size": 136,
-   "symbol": "__dt__10C_008666C8Fv",
+   "symbol": "__dt__33Message_MsgDamageSuccess_ENM_NIGHFv",
    "instance": 27,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -591,9 +591,9 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__vt__10C_00866548": "0x00866548",
-    "__vt__10C_008666C8": "0x008666C8",
-    "__vt__10C_00866708": "0x00866708",
-    "__vt__10C_00866758": "0x00866758"
+    "__vt__17CMessage_ENM_NIGH": "0x00866758",
+    "__vt__24CMessageTypeSet_ENM_NIGH": "0x00866708",
+    "__vt__33Message_MsgDamageSuccess_ENM_NIGH": "0x008666C8"
    },
    "original_bytes_sha256": "6542fdeb6d78885ee86ed20244f738d405f747bd592ccd017d551beb99e75bd0",
    "compiled_function_sha256": "8f587cc1dc2fcd2375e93ce27794f7c4abb84cd06dd522a1f3bcf0af5363b872",
@@ -604,7 +604,7 @@
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x0090AFC0",
    "size": 136,
-   "symbol": "__dt__10C_008682E8Fv",
+   "symbol": "__dt__31Message_MsgShakeCamera_ENM_NIGHFv",
    "instance": 28,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -612,9 +612,9 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__vt__10C_00866548": "0x00866548",
-    "__vt__10C_00866708": "0x00866708",
-    "__vt__10C_00866758": "0x00866758",
-    "__vt__10C_008682E8": "0x008682E8"
+    "__vt__17CMessage_ENM_NIGH": "0x00866758",
+    "__vt__24CMessageTypeSet_ENM_NIGH": "0x00866708",
+    "__vt__31Message_MsgShakeCamera_ENM_NIGH": "0x008682E8"
    },
    "original_bytes_sha256": "1497d16225834580c1ac5ed02d7dea8c950a585a302ba2ddd80149efa5af521a",
    "compiled_function_sha256": "48b9052bda616a4802109b7f3f6b159088a8872af995e20a421e3c0c95044a3c",
@@ -625,7 +625,7 @@
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x00943DA0",
    "size": 136,
-   "symbol": "__dt__10C_0086A138Fv",
+   "symbol": "__dt__43Message_MsgAddExternalForceReserve_ENM_NIGHFv",
    "instance": 29,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -633,9 +633,9 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__vt__10C_00866548": "0x00866548",
-    "__vt__10C_00866708": "0x00866708",
-    "__vt__10C_00866758": "0x00866758",
-    "__vt__10C_0086A138": "0x0086A138"
+    "__vt__17CMessage_ENM_NIGH": "0x00866758",
+    "__vt__24CMessageTypeSet_ENM_NIGH": "0x00866708",
+    "__vt__43Message_MsgAddExternalForceReserve_ENM_NIGH": "0x0086A138"
    },
    "original_bytes_sha256": "0dce150be084879058450baba538e9559304913907ce5bcc8a3f4f642b72d1af",
    "compiled_function_sha256": "a2375cb369469c4afa751213145ec859411173a429a942700ef335b15007f55f",
@@ -646,17 +646,17 @@
    "module": "PS2ROOT/BIN/GAIA_1ST.BIN",
    "function": "0x009885B0",
    "size": 136,
-   "symbol": "__dt__10C_0086F858Fv",
+   "symbol": "__dt__33Message_MsgDamageSuccess_GAIA_1STFv",
    "instance": 30,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086F788": "0x0086F788",
-    "__vt__10C_0086F858": "0x0086F858",
-    "__vt__10C_0086F868": "0x0086F868",
-    "__vt__10C_0086F8D8": "0x0086F8D8"
+    "__vt__16CVector_GAIA_1ST": "0x0086F788",
+    "__vt__17CMessage_GAIA_1ST": "0x0086F8D8",
+    "__vt__24CMessageTypeSet_GAIA_1ST": "0x0086F868",
+    "__vt__33Message_MsgDamageSuccess_GAIA_1ST": "0x0086F858"
    },
    "original_bytes_sha256": "196c422cc2ac6943cd441ca88c6926852959e499def8374d4294e7a465feca28",
    "compiled_function_sha256": "8f587cc1dc2fcd2375e93ce27794f7c4abb84cd06dd522a1f3bcf0af5363b872",
@@ -674,9 +674,9 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086EFA8": "0x0086EFA8",
-    "__vt__10C_0086EFB8": "0x0086EFB8",
-    "__vt__10C_0086F090": "0x0086F090",
+    "__vt__16CVector_GAIA_2ND": "0x0086F090",
+    "__vt__17CMessage_GAIA_2ND": "0x0086EFB8",
+    "__vt__24CMessageTypeSet_GAIA_2ND": "0x0086EFA8",
     "__vt__26Message_MsgSSoSetCenterPos": "0x0086EF98"
    },
    "original_bytes_sha256": "e6cf0eb574f34643bf4a9bf6e4a794904368c7167549f0c2f511d4c53e7aba43",
@@ -695,9 +695,9 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086EF68": "0x0086EF68",
-    "__vt__10C_0086EFB8": "0x0086EFB8",
-    "__vt__10C_0086F090": "0x0086F090",
+    "__vt__16CVector_GAIA_2ND": "0x0086F090",
+    "__vt__17CMessage_GAIA_2ND": "0x0086EFB8",
+    "__vt__24CMessageTypeGet_GAIA_2ND": "0x0086EF68",
     "__vt__31Message_MsgSSoGetAtkTgtStartPos": "0x0086F420"
    },
    "original_bytes_sha256": "391659ffeddbeb0e4c6d1af3f3da374d36bdee22229a077b67b705b21105fac6",
@@ -716,10 +716,10 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086FC70": "0x0086FC70",
     "__vt__10C_0086FCF8": "0x0086FCF8",
-    "__vt__10C_0086FD08": "0x0086FD08",
-    "__vt__10C_0086FD58": "0x0086FD58"
+    "__vt__14CVector_KEEPER": "0x0086FC70",
+    "__vt__15CMessage_KEEPER": "0x0086FD58",
+    "__vt__22CMessageTypeSet_KEEPER": "0x0086FD08"
    },
    "original_bytes_sha256": "2c3ec6cc3f3bc715fa4d6c99bfc60ed17af6502a97bacc2be4d7128626fd70d1",
    "compiled_function_sha256": "8f587cc1dc2fcd2375e93ce27794f7c4abb84cd06dd522a1f3bcf0af5363b872",
@@ -730,17 +730,17 @@
    "module": "PS2ROOT/BIN/KEEPER.BIN",
    "function": "0x00992660",
    "size": 136,
-   "symbol": "__dt__10C_0086FC98Fv",
+   "symbol": "__dt__29Message_MsgShakeCamera_KEEPERFv",
    "instance": 34,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086FC70": "0x0086FC70",
-    "__vt__10C_0086FC98": "0x0086FC98",
-    "__vt__10C_0086FD08": "0x0086FD08",
-    "__vt__10C_0086FD58": "0x0086FD58"
+    "__vt__14CVector_KEEPER": "0x0086FC70",
+    "__vt__15CMessage_KEEPER": "0x0086FD58",
+    "__vt__22CMessageTypeSet_KEEPER": "0x0086FD08",
+    "__vt__29Message_MsgShakeCamera_KEEPER": "0x0086FC98"
    },
    "original_bytes_sha256": "cbd6d2c8d14271a375096f0d71c4f5d8afa9f38ec01457402ad42e7282d7aea3",
    "compiled_function_sha256": "48b9052bda616a4802109b7f3f6b159088a8872af995e20a421e3c0c95044a3c",
@@ -751,17 +751,17 @@
    "module": "PS2ROOT/BIN/KEEPER.BIN",
    "function": "0x00999740",
    "size": 136,
-   "symbol": "__dt__10C_0086FD68Fv",
+   "symbol": "__dt__29Message_MsgSetPosition_KEEPERFv",
    "instance": 35,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086FC70": "0x0086FC70",
-    "__vt__10C_0086FD08": "0x0086FD08",
-    "__vt__10C_0086FD58": "0x0086FD58",
-    "__vt__10C_0086FD68": "0x0086FD68"
+    "__vt__14CVector_KEEPER": "0x0086FC70",
+    "__vt__15CMessage_KEEPER": "0x0086FD58",
+    "__vt__22CMessageTypeSet_KEEPER": "0x0086FD08",
+    "__vt__29Message_MsgSetPosition_KEEPER": "0x0086FD68"
    },
    "original_bytes_sha256": "47406017a9dcc7fbf4568427eedeb25d3d7269f43856da43d254af917864b0cc",
    "compiled_function_sha256": "a2375cb369469c4afa751213145ec859411173a429a942700ef335b15007f55f",
@@ -772,17 +772,17 @@
    "module": "PS2ROOT/BIN/LANCER.BIN",
    "function": "0x00989510",
    "size": 136,
-   "symbol": "__dt__10C_0086DAF0Fv",
+   "symbol": "__dt__31Message_MsgGetGroundInfo_LANCERFv",
    "instance": 36,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086DAF0": "0x0086DAF0",
-    "__vt__10C_0086DB40": "0x0086DB40",
-    "__vt__10C_0086DB50": "0x0086DB50",
-    "__vt__10C_0086DC28": "0x0086DC28"
+    "__vt__14CVector_LANCER": "0x0086DC28",
+    "__vt__15CMessage_LANCER": "0x0086DB50",
+    "__vt__22CMessageTypeGet_LANCER": "0x0086DB40",
+    "__vt__31Message_MsgGetGroundInfo_LANCER": "0x0086DAF0"
    },
    "original_bytes_sha256": "36ae1b092e98810e3011fb0e2009bc8236eb5630adfab27d34b1a7f07c70c355",
    "compiled_function_sha256": "a2375cb369469c4afa751213145ec859411173a429a942700ef335b15007f55f",
@@ -793,17 +793,17 @@
    "module": "PS2ROOT/BIN/LANCER.BIN",
    "function": "0x0098A520",
    "size": 136,
-   "symbol": "__dt__10C_0086DAE0Fv",
+   "symbol": "__dt__29Message_MsgSetPosition_LANCERFv",
    "instance": 37,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086DAE0": "0x0086DAE0",
-    "__vt__10C_0086DB10": "0x0086DB10",
-    "__vt__10C_0086DB50": "0x0086DB50",
-    "__vt__10C_0086DC28": "0x0086DC28"
+    "__vt__14CVector_LANCER": "0x0086DC28",
+    "__vt__15CMessage_LANCER": "0x0086DB50",
+    "__vt__22CMessageTypeSet_LANCER": "0x0086DB10",
+    "__vt__29Message_MsgSetPosition_LANCER": "0x0086DAE0"
    },
    "original_bytes_sha256": "91a5cb3567488baebf063426df3c8a80213c965bf74f72b3d7bfd6fbd0c31abb",
    "compiled_function_sha256": "a2375cb369469c4afa751213145ec859411173a429a942700ef335b15007f55f",
@@ -821,10 +821,10 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086DB10": "0x0086DB10",
-    "__vt__10C_0086DB50": "0x0086DB50",
-    "__vt__10C_0086DC28": "0x0086DC28",
-    "__vt__10C_0086DF18": "0x0086DF18"
+    "__vt__10C_0086DF18": "0x0086DF18",
+    "__vt__14CVector_LANCER": "0x0086DC28",
+    "__vt__15CMessage_LANCER": "0x0086DB50",
+    "__vt__22CMessageTypeSet_LANCER": "0x0086DB10"
    },
    "original_bytes_sha256": "45140dd37799a86ea42ec28059c3d1c876833a043b40bdaaa5f780239fb0f8d2",
    "compiled_function_sha256": "8f587cc1dc2fcd2375e93ce27794f7c4abb84cd06dd522a1f3bcf0af5363b872",
@@ -835,17 +835,17 @@
    "module": "PS2ROOT/BIN/LANCER.BIN",
    "function": "0x00994C30",
    "size": 136,
-   "symbol": "__dt__10C_0086DE98Fv",
+   "symbol": "__dt__29Message_MsgShakeCamera_LANCERFv",
    "instance": 39,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086DB10": "0x0086DB10",
-    "__vt__10C_0086DB50": "0x0086DB50",
-    "__vt__10C_0086DC28": "0x0086DC28",
-    "__vt__10C_0086DE98": "0x0086DE98"
+    "__vt__14CVector_LANCER": "0x0086DC28",
+    "__vt__15CMessage_LANCER": "0x0086DB50",
+    "__vt__22CMessageTypeSet_LANCER": "0x0086DB10",
+    "__vt__29Message_MsgShakeCamera_LANCER": "0x0086DE98"
    },
    "original_bytes_sha256": "1d6df7aa99d41327d50b78dc73d320f65fac64ff0ae9fc120b2283a358d6395b",
    "compiled_function_sha256": "48b9052bda616a4802109b7f3f6b159088a8872af995e20a421e3c0c95044a3c",
@@ -856,17 +856,17 @@
    "module": "PS2ROOT/BIN/MORAY.BIN",
    "function": "0x00991130",
    "size": 136,
-   "symbol": "__dt__10C_0086CB88Fv",
+   "symbol": "__dt__30Message_MsgDamageSuccess_MORAYFv",
    "instance": 40,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086CA88": "0x0086CA88",
-    "__vt__10C_0086CA98": "0x0086CA98",
     "__vt__10C_0086CAC8": "0x0086CAC8",
-    "__vt__10C_0086CB88": "0x0086CB88"
+    "__vt__14CMessage_MORAY": "0x0086CA98",
+    "__vt__21CMessageTypeSet_MORAY": "0x0086CA88",
+    "__vt__30Message_MsgDamageSuccess_MORAY": "0x0086CB88"
    },
    "original_bytes_sha256": "6fa8b0ef0c0c6f131e6e3bc2288a2b1f67fe33c0de3d47c73a0463ad519a5271",
    "compiled_function_sha256": "8f587cc1dc2fcd2375e93ce27794f7c4abb84cd06dd522a1f3bcf0af5363b872",
@@ -884,10 +884,10 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086BA78": "0x0086BA78",
-    "__vt__10C_0086BB18": "0x0086BB18",
-    "__vt__10C_0086BB28": "0x0086BB28",
-    "__vt__10C_0086BB38": "0x0086BB38"
+    "__vt__10C_0086BB38": "0x0086BB38",
+    "__vt__15CVector_PHOENIX": "0x0086BA78",
+    "__vt__16CMessage_PHOENIX": "0x0086BB28",
+    "__vt__23CMessageTypeSet_PHOENIX": "0x0086BB18"
    },
    "original_bytes_sha256": "da891a359dcd061ded1d980675019663b3a86326525253d8a36cea940c36288e",
    "compiled_function_sha256": "a2375cb369469c4afa751213145ec859411173a429a942700ef335b15007f55f",
@@ -898,17 +898,17 @@
    "module": "PS2ROOT/BIN/PHOENIX.BIN",
    "function": "0x00994DB0",
    "size": 136,
-   "symbol": "__dt__10C_0086BCD8Fv",
+   "symbol": "__dt__32Message_MsgDamageSuccess_PHOENIXFv",
    "instance": 42,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086BA78": "0x0086BA78",
-    "__vt__10C_0086BB18": "0x0086BB18",
-    "__vt__10C_0086BB28": "0x0086BB28",
-    "__vt__10C_0086BCD8": "0x0086BCD8"
+    "__vt__15CVector_PHOENIX": "0x0086BA78",
+    "__vt__16CMessage_PHOENIX": "0x0086BB28",
+    "__vt__23CMessageTypeSet_PHOENIX": "0x0086BB18",
+    "__vt__32Message_MsgDamageSuccess_PHOENIX": "0x0086BCD8"
    },
    "original_bytes_sha256": "7ca87d7e97d24123facffcb286cab277f7e48527aee1992987f023d1b8cd6348",
    "compiled_function_sha256": "8f587cc1dc2fcd2375e93ce27794f7c4abb84cd06dd522a1f3bcf0af5363b872",
@@ -919,17 +919,17 @@
    "module": "PS2ROOT/BIN/PHOENIX.BIN",
    "function": "0x00994FD0",
    "size": 136,
-   "symbol": "__dt__10C_0086BCA8Fv",
+   "symbol": "__dt__30Message_MsgShakeCamera_PHOENIXFv",
    "instance": 43,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086BA78": "0x0086BA78",
-    "__vt__10C_0086BB18": "0x0086BB18",
-    "__vt__10C_0086BB28": "0x0086BB28",
-    "__vt__10C_0086BCA8": "0x0086BCA8"
+    "__vt__15CVector_PHOENIX": "0x0086BA78",
+    "__vt__16CMessage_PHOENIX": "0x0086BB28",
+    "__vt__23CMessageTypeSet_PHOENIX": "0x0086BB18",
+    "__vt__30Message_MsgShakeCamera_PHOENIX": "0x0086BCA8"
    },
    "original_bytes_sha256": "1810879f3fc03847fc1127c3e5b8160466b4ec37d19793fd54ba0698fa05dcc6",
    "compiled_function_sha256": "48b9052bda616a4802109b7f3f6b159088a8872af995e20a421e3c0c95044a3c",
@@ -940,17 +940,17 @@
    "module": "PS2ROOT/BIN/RAYBIRD.BIN",
    "function": "0x00985FB0",
    "size": 136,
-   "symbol": "__dt__10C_0086D538Fv",
+   "symbol": "__dt__30Message_MsgSetPosition_RAYBIRDFv",
    "instance": 44,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086D538": "0x0086D538",
-    "__vt__10C_0086D548": "0x0086D548",
-    "__vt__10C_0086D558": "0x0086D558",
-    "__vt__10C_0086D618": "0x0086D618"
+    "__vt__15CVector_RAYBIRD": "0x0086D618",
+    "__vt__16CMessage_RAYBIRD": "0x0086D558",
+    "__vt__23CMessageTypeSet_RAYBIRD": "0x0086D548",
+    "__vt__30Message_MsgSetPosition_RAYBIRD": "0x0086D538"
    },
    "original_bytes_sha256": "90642e31172f4376bc786645c014687cbd49ec17889732691f6dbc71411efa5a",
    "compiled_function_sha256": "a2375cb369469c4afa751213145ec859411173a429a942700ef335b15007f55f",

@@ -1,6 +1,6 @@
 #include "common.h"
-struct C_0086F8D8 { s32 a; s32 b; s32 c; C_0086F8D8() { a = 0; } virtual ~C_0086F8D8() {} };
-struct C_0086F9B0 : C_0086F8D8 { void* d; void* e; C_0086F9B0(void* x, void* y) { d = x; e = y; } virtual ~C_0086F9B0() {} };
+struct CMessage_GAIA_1ST { s32 a; s32 b; s32 c; CMessage_GAIA_1ST() { a = 0; } virtual ~CMessage_GAIA_1ST() {} };
+struct Message_MsgPlayCSD_GAIA_1ST : CMessage_GAIA_1ST { void* d; void* e; Message_MsgPlayCSD_GAIA_1ST(void* x, void* y) { d = x; e = y; } virtual ~Message_MsgPlayCSD_GAIA_1ST() {} };
 struct E { u8 pad[0x34]; f32 g[4]; u8 rest[0x44 - 0x44]; };
 struct A {
     u8 unk0[0x1C];
@@ -44,7 +44,7 @@ extern "C" void BossDarkGaiaFirst_CStateAttack_vfunc05_GAIA_1ST(P* p) {
                 if (u->u1068 == 1) {
                     func_00985830(u, 0);
                 } else if (u->u1068 == 2) {
-                    C_0086F9B0 msg(D_0098EE18, D_0098EE28);
+                    Message_MsgPlayCSD_GAIA_1ST msg(D_0098EE18, D_0098EE28);
                     func_003A2060(func_001ED970(D_00872F48), &msg);
                 }
             }
@@ -109,7 +109,7 @@ extern "C" void BossDarkGaiaFirst_CStateAttack_vfunc05_GAIA_1ST(P* p) {
                 func_0098A980(u, 0);
             } else {
                 func_0098A980(u, 4);
-                C_0086F9B0 msg(D_0098EE18, D_0098EE28);
+                Message_MsgPlayCSD_GAIA_1ST msg(D_0098EE18, D_0098EE28);
                 func_003A2060(func_001ED970(D_00872F48), &msg);
             }
         }

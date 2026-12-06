@@ -28,7 +28,8 @@
    },
    "original_bytes_sha256": "5373ecec0f28c802e1506ed6858b1294b55776e54d1422336efad5d3ffa9e7f5",
    "compiled_function_sha256": "f44d4934b684c3ad9987efbffb428aba3c3b1c14e7ef531f9b3ad846de7a126a",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008E3150"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
@@ -46,7 +47,8 @@
    },
    "original_bytes_sha256": "5373ecec0f28c802e1506ed6858b1294b55776e54d1422336efad5d3ffa9e7f5",
    "compiled_function_sha256": "f44d4934b684c3ad9987efbffb428aba3c3b1c14e7ef531f9b3ad846de7a126a",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008E8940"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
@@ -64,7 +66,8 @@
    },
    "original_bytes_sha256": "5373ecec0f28c802e1506ed6858b1294b55776e54d1422336efad5d3ffa9e7f5",
    "compiled_function_sha256": "f44d4934b684c3ad9987efbffb428aba3c3b1c14e7ef531f9b3ad846de7a126a",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008E9090"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
@@ -82,7 +85,8 @@
    },
    "original_bytes_sha256": "5373ecec0f28c802e1506ed6858b1294b55776e54d1422336efad5d3ffa9e7f5",
    "compiled_function_sha256": "f44d4934b684c3ad9987efbffb428aba3c3b1c14e7ef531f9b3ad846de7a126a",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008F34B0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
@@ -100,7 +104,8 @@
    },
    "original_bytes_sha256": "5373ecec0f28c802e1506ed6858b1294b55776e54d1422336efad5d3ffa9e7f5",
    "compiled_function_sha256": "f44d4934b684c3ad9987efbffb428aba3c3b1c14e7ef531f9b3ad846de7a126a",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00916B80"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
@@ -118,7 +123,8 @@
    },
    "original_bytes_sha256": "5373ecec0f28c802e1506ed6858b1294b55776e54d1422336efad5d3ffa9e7f5",
    "compiled_function_sha256": "f44d4934b684c3ad9987efbffb428aba3c3b1c14e7ef531f9b3ad846de7a126a",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0092D190"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
@@ -136,9 +142,11 @@
    },
    "original_bytes_sha256": "5373ecec0f28c802e1506ed6858b1294b55776e54d1422336efad5d3ffa9e7f5",
    "compiled_function_sha256": "f44d4934b684c3ad9987efbffb428aba3c3b1c14e7ef531f9b3ad846de7a126a",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00932E00"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

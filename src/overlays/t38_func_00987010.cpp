@@ -25,10 +25,10 @@ inline void Stop(s32 id) {
     Mgr1* m = GetMgr1();
     if (m && m->on && m->impl) func_002C5000(m->impl, id, -1, -1);
 }
-struct C_0086D618 { f32 x, y, z; virtual ~C_0086D618() {} };
-struct P { f32 x, y, z; P(const C_0086D618& v) : x(v.x), y(v.y), z(v.z) {} };
+struct CVector_RAYBIRD { f32 x, y, z; virtual ~CVector_RAYBIRD() {} };
+struct P { f32 x, y, z; P(const CVector_RAYBIRD& v) : x(v.x), y(v.y), z(v.z) {} };
 struct S { u8 p0[0x4D0]; u8 u4D0[0xAB0 - 0x4D0]; s32 wAB0; u8 p1[0xC90 - 0xAB4]; s32 wC90; s32 wC94; s32 wC98; };
-extern "C" C_0086D618 func_001F9D00(const void*);
+extern "C" CVector_RAYBIRD func_001F9D00(const void*);
 extern "C" void func_002C6030(s32, s32, P*, s32, f32);
 extern "C" void func_00987010(S* s) {
     P p = func_001F9D00(s->u4D0);

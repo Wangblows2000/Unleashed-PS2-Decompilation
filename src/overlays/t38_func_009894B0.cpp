@@ -46,8 +46,8 @@ inline void Stop(s32 id) {
     Mgr1* m = GetMgr1();
     if (m && m->on && m->impl) func_002C5000(m->impl, id, -1, -1);
 }
-struct C_0086D618 { f32 x, y, z; C_0086D618(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {} virtual ~C_0086D618() {} };
-struct P { f32 x, y, z; P(const C_0086D618& v) : x(v.x), y(v.y), z(v.z) {} };
+struct CVector_RAYBIRD { f32 x, y, z; CVector_RAYBIRD(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {} virtual ~CVector_RAYBIRD() {} };
+struct P { f32 x, y, z; P(const CVector_RAYBIRD& v) : x(v.x), y(v.y), z(v.z) {} };
 struct M { u8 p[0xB8]; s32 wB8; };
 struct S_B { u8 unk0[0x1c]; };
 struct S : S_B {
@@ -68,14 +68,14 @@ struct S : S_B {
 struct G2 { u8 p[0xD0]; };
 extern "C" G2* D_00872F48;
 extern "C" void func_00447FE0(void*, s32, s32, f32);
-extern "C" C_0086D618 func_00985180(const void*, const void*);
+extern "C" CVector_RAYBIRD func_00985180(const void*, const void*);
 extern "C" f32 func_0039C0D0(void*);
 extern "C" f32 func_001EC4E0(f32);
 extern "C" s32 func_00278A50(S*);
 extern "C" void func_00986AD0(S*, f32);
 extern "C" void func_004905A0(void*);
 extern "C" s32 func_00680488();
-extern "C" C_0086D618 func_001F9D00(const void*);
+extern "C" CVector_RAYBIRD func_001F9D00(const void*);
 extern "C" void func_001ECC90(void*, s32);
 extern "C" s32 func_002C5C30(s32, s32, s32, s32);
 extern "C" void func_009894B0(S* s) {
@@ -83,7 +83,7 @@ extern "C" void func_009894B0(S* s) {
     s->wAC4->wB8 = 0;
     s->w9A0 = 0;
     func_00985180(s->u9C0, &s->fBD0);
-    func_00985180(s->u9D0, &C_0086D618(s->fBD0 / 3.0f, 0.0f, 5.5f));
+    func_00985180(s->u9D0, &CVector_RAYBIRD(s->fBD0 / 3.0f, 0.0f, 5.5f));
     s->f9B0 = 0.6f;
     s->v26(0.2f, 0, 0, 0);
     s->w9B4 = 0;

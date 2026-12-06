@@ -1,9 +1,9 @@
 #include "common.h"
 extern "C" void func_001F94C0(void*);
-struct C_0086DC28 {
+struct CVector_LANCER {
     f32 x, y, z;
-    C_0086DC28() { func_001F94C0(this); }
-    virtual ~C_0086DC28() {}
+    CVector_LANCER() { func_001F94C0(this); }
+    virtual ~CVector_LANCER() {}
 };
 struct Q {
     f32 x, y, z, w;
@@ -19,23 +19,23 @@ struct S : T0 {
     virtual void v0();
     u8 p20[0x4D0 - 0x20]; u8 u4D0[0x594 - 0x4D0]; void* p594; u8 p598[8];
     E a5A0[3]; s32 w5D0; s32 w5D4; s32 w5D8; u8 p5DC[0xC];
-    s32 w5E8; f32 f5EC; C_0086DC28 v5F0; C_0086DC28 v600; Q q610; C_0086DC28 u620;
-    C_0086DC28 v630; C_0086DC28 v640; C_0086DC28 v650; C_0086DC28 u660; s32 w670; s32 w674;
+    s32 w5E8; f32 f5EC; CVector_LANCER v5F0; CVector_LANCER v600; Q q610; CVector_LANCER u620;
+    CVector_LANCER v630; CVector_LANCER v640; CVector_LANCER v650; CVector_LANCER u660; s32 w670; s32 w674;
 };
-extern "C" C_0086DC28 func_00985EE0(const C_0086DC28&, const C_0086DC28&);
-extern "C" C_0086DC28 func_009865F0(const C_0086DC28&, const C_0086DC28&);
-extern "C" C_0086DC28 func_001F93C0(const C_0086DC28*);
-extern "C" f32 func_00238B10(void*, const C_0086DC28*, f32);
-extern "C" void func_00238560(void*, const C_0086DC28*, f32);
+extern "C" CVector_LANCER func_00985EE0(const CVector_LANCER&, const CVector_LANCER&);
+extern "C" CVector_LANCER func_009865F0(const CVector_LANCER&, const CVector_LANCER&);
+extern "C" CVector_LANCER func_001F93C0(const CVector_LANCER*);
+extern "C" f32 func_00238B10(void*, const CVector_LANCER*, f32);
+extern "C" void func_00238560(void*, const CVector_LANCER*, f32);
 extern "C" s32 func_00680488();
-extern "C" Q func_001F8AC0(const C_0086DC28*, s32);
-extern "C" void func_001FA0B0(void*, const C_0086DC28*);
+extern "C" Q func_001F8AC0(const CVector_LANCER*, s32);
+extern "C" void func_001FA0B0(void*, const CVector_LANCER*);
 extern "C" void func_001F9E80(void*, const Q*);
-extern "C" void func_00278B40(S*, const C_0086DC28*);
+extern "C" void func_00278B40(S*, const CVector_LANCER*);
 extern "C" void func_00278BB0(S*, const Q*);
-extern "C" void func_001F94D0(C_0086DC28*, f32);
+extern "C" void func_001F94D0(CVector_LANCER*, f32);
 extern "C" void func_0099A870(S*, s32);
-extern "C" void func_00999EA0(S* s, const C_0086DC28& a, const Q* q, const C_0086DC28& b, const C_0086DC28& c, s32 n) {
+extern "C" void func_00999EA0(S* s, const CVector_LANCER& a, const Q* q, const CVector_LANCER& b, const CVector_LANCER& c, s32 n) {
     func_00985EE0(s->v5F0, a);
     func_00985EE0(s->v600, a);
     s->q610 = *q;
@@ -54,7 +54,7 @@ extern "C" void func_00999EA0(S* s, const C_0086DC28& a, const Q* q, const C_008
         s->a5A0[i].c = -1;
     }
     func_00238560(s->p594, &s->v650, func_00238B10(s->p594, &s->v600, 1.0f));
-    C_0086DC28 v;
+    CVector_LANCER v;
     v.x = func_00680488() % 10;
     v.y = func_00680488() % 10;
     v.z = func_00680488() % 10;

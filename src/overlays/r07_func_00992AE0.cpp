@@ -1,19 +1,19 @@
 #include "common.h"
-struct C_0086DC28 {
+struct CVector_LANCER {
     f32 x; f32 y; f32 z;
-    C_0086DC28() {}
-    virtual ~C_0086DC28() {}
+    CVector_LANCER() {}
+    virtual ~CVector_LANCER() {}
 };
 struct W_00992AE0 { u8 b[16]; };
-struct G_00992AE0 { u8 p[0xD0]; C_0086DC28 uD0; };
-struct H_00992AE0 { u8 p[0x520]; C_0086DC28 u520; };
+struct G_00992AE0 { u8 p[0xD0]; CVector_LANCER uD0; };
+struct H_00992AE0 { u8 p[0x520]; CVector_LANCER u520; };
 struct M_00992AE0 { u8 p[0x6F8]; void* u6F8; };
-struct S_00992AE0 { s32 u0; H_00992AE0* u4; s32 w8; u8 pC[4]; C_0086DC28 u10; C_0086DC28 u20; C_0086DC28 u30; };
+struct S_00992AE0 { s32 u0; H_00992AE0* u4; s32 w8; u8 pC[4]; CVector_LANCER u10; CVector_LANCER u20; CVector_LANCER u30; };
 extern "C" M_00992AE0* D_00872CE8;
 extern "C" G_00992AE0* D_00872F48;
 extern "C" s32 func_00298E30(void*, s32);
-extern "C" C_0086DC28 func_00985EE0(const C_0086DC28&, const C_0086DC28&);
-extern "C" void func_001F97A0(W_00992AE0*, const C_0086DC28*);
+extern "C" CVector_LANCER func_00985EE0(const CVector_LANCER&, const CVector_LANCER&);
+extern "C" void func_001F97A0(W_00992AE0*, const CVector_LANCER*);
 extern "C" void func_00298CE0(void*, s32, W_00992AE0*, W_00992AE0*, W_00992AE0*, f32);
 extern "C" void func_00992AE0(S_00992AE0* s) {
     if (s->w8 == -1) return;

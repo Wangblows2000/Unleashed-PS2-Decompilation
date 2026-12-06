@@ -2,7 +2,7 @@
  "template": "src/templates/w3_register_new_vec3_obj.cpp",
  "template_sha256": "b3645681d98ce59a2709252233d5a302af38860102f2621855b6fa14dc050d70",
  "generated_source": "src/families/w3_register_new_vec3_obj.cpp",
- "generated_source_sha256": "61148afa0044f0535d7285c1850d8747fdcb00f2a8523d7fc25967a687cafb08",
+ "generated_source_sha256": "a3a4259df14a7cfc71d95be054873cd2d94211cc1fdbbdcafeaeb5c27b34c1a3",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -377,7 +377,7 @@
     "D_00997598": "0x00997598",
     "D_009976F8": "0x009976F8",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0086C250": "0x0086C250",
+    "__vt__38CMessageProcess_MessageCallBase_BEETLE": "0x0086C250",
     "__vt__78CMessageProcess_CMessageCallImp_BossEggBeetleDice_Message_MsgHitEventCollision": "0x0086C650",
     "func_0010C250": "0x0010C250"
    },
@@ -399,7 +399,7 @@
     "D_009975A8": "0x009975A8",
     "D_009976F8": "0x009976F8",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0086C250": "0x0086C250",
+    "__vt__38CMessageProcess_MessageCallBase_BEETLE": "0x0086C250",
     "__vt__81CMessageProcess_CMessageCallImp_BossEggBeetleMissile_Message_MsgHitEventCollision": "0x0086C880",
     "func_0010C250": "0x0010C250"
    },
@@ -421,7 +421,7 @@
     "D_009990F0": "0x009990F0",
     "D_0099A178": "0x0099A178",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0086E300": "0x0086E300",
+    "__vt__39CMessageProcess_MessageCallBase_DRAGOON": "0x0086E300",
     "__vt__81CMessageProcess_CMessageCallImp_clsBossEggDragoonIce_Message_MsgHitEventCollision": "0x0086E9A0",
     "func_0010C250": "0x0010C250"
    },
@@ -443,7 +443,7 @@
     "D_0093BA48": "0x0093BA48",
     "D_0093D128": "0x0093D128",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_00862240": "0x00862240",
+    "__vt__39CMessageProcess_MessageCallBase_ENM_DAY": "0x00862240",
     "__vt__77CMessageProcess_CMessageCallImp_EnmAirCannonShot_Message_MsgHitEventCollision": "0x008625A0",
     "func_0010C250": "0x0010C250"
    },
@@ -465,7 +465,7 @@
     "D_0093BA68": "0x0093BA68",
     "D_0093C338": "0x0093C338",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_00862240": "0x00862240",
+    "__vt__39CMessageProcess_MessageCallBase_ENM_DAY": "0x00862240",
     "__vt__70CMessageProcess_CMessageCallImp_EnmEggTyphoonCyclone_Message_MsgDamage": "0x008627D0",
     "func_0010C250": "0x0010C250"
    },
@@ -487,7 +487,7 @@
     "D_0093BB18": "0x0093BB18",
     "D_0093C338": "0x0093C338",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_00862240": "0x00862240",
+    "__vt__39CMessageProcess_MessageCallBase_ENM_DAY": "0x00862240",
     "__vt__68CMessageProcess_CMessageCallImp_EnmEggFlameCyclone_Message_MsgDamage": "0x00862860",
     "func_0010C250": "0x0010C250"
    },
@@ -509,7 +509,7 @@
     "D_0093BCC8": "0x0093BCC8",
     "D_0093D128": "0x0093D128",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_00862240": "0x00862240",
+    "__vt__39CMessageProcess_MessageCallBase_ENM_DAY": "0x00862240",
     "__vt__80CMessageProcess_CMessageCallImp_EnmMoleCannonBullet_Message_MsgHitEventCollision": "0x00863710",
     "func_0010C250": "0x0010C250"
    },
@@ -531,7 +531,7 @@
     "D_0093BFF8": "0x0093BFF8",
     "D_0093D128": "0x0093D128",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_00862240": "0x00862240",
+    "__vt__39CMessageProcess_MessageCallBase_ENM_DAY": "0x00862240",
     "__vt__78CMessageProcess_CMessageCallImp_EnmAirChaserLaser_Message_MsgHitEventCollision": "0x008653B0",
     "func_0010C250": "0x0010C250"
    },
@@ -553,7 +553,7 @@
     "D_0093C018": "0x0093C018",
     "D_0093D128": "0x0093D128",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_00862240": "0x00862240",
+    "__vt__39CMessageProcess_MessageCallBase_ENM_DAY": "0x00862240",
     "__vt__80CMessageProcess_CMessageCallImp_EnmAirChaserMissile_Message_MsgHitEventCollision": "0x00865460",
     "func_0010C250": "0x0010C250"
    },
@@ -575,7 +575,7 @@
     "D_0093C038": "0x0093C038",
     "D_0093D128": "0x0093D128",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_00862240": "0x00862240",
+    "__vt__39CMessageProcess_MessageCallBase_ENM_DAY": "0x00862240",
     "__vt__87CMessageProcess_CMessageCallImp_EnmAirChaserMissileExplode_Message_MsgHitEventCollision": "0x008654F0",
     "func_0010C250": "0x0010C250"
    },
@@ -597,7 +597,7 @@
     "D_0093C0F0": "0x0093C0F0",
     "D_0093D128": "0x0093D128",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_00862240": "0x00862240",
+    "__vt__39CMessageProcess_MessageCallBase_ENM_DAY": "0x00862240",
     "__vt__74CMessageProcess_CMessageCallImp_CThunderSword_Message_MsgHitEventCollision": "0x00865920",
     "func_0010C250": "0x0010C250"
    },
@@ -619,7 +619,7 @@
     "D_0093C1E8": "0x0093C1E8",
     "D_0093D128": "0x0093D128",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_00862240": "0x00862240",
+    "__vt__39CMessageProcess_MessageCallBase_ENM_DAY": "0x00862240",
     "__vt__81CMessageProcess_CMessageCallImp_EnmHorizontalMissile_Message_MsgHitEventCollision": "0x008661D0",
     "func_0010C250": "0x0010C250"
    },
@@ -641,7 +641,7 @@
     "D_0093C208": "0x0093C208",
     "D_0093D128": "0x0093D128",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_00862240": "0x00862240",
+    "__vt__39CMessageProcess_MessageCallBase_ENM_DAY": "0x00862240",
     "__vt__79CMessageProcess_CMessageCallImp_EnmVerticalMissile_Message_MsgHitEventCollision": "0x00866280",
     "func_0010C250": "0x0010C250"
    },
@@ -663,7 +663,7 @@
     "D_00972280": "0x00972280",
     "D_00972778": "0x00972778",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_00866670": "0x00866670",
+    "__vt__40CMessageProcess_MessageCallBase_ENM_NIGH": "0x00866670",
     "__vt__75CMessageProcess_CMessageCallImp_EnmEggTyphoonCycloneNight_Message_MsgDamage": "0x00869F40",
     "func_0010C250": "0x0010C250"
    },
@@ -685,7 +685,7 @@
     "D_0099D0E8": "0x0099D0E8",
     "D_0099D498": "0x0099D498",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0086F0F0": "0x0086F0F0",
+    "__vt__40CMessageProcess_MessageCallBase_GAIA_2ND": "0x0086F0F0",
     "__vt__80CMessageProcess_CMessageCallImp_CDarkGaiaSecondBall_Message_MsgHitEventCollision": "0x0086F5A0",
     "func_0010C250": "0x0010C250"
    },
@@ -707,7 +707,7 @@
     "D_0099D108": "0x0099D108",
     "D_0099D498": "0x0099D498",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0086F0F0": "0x0086F0F0",
+    "__vt__40CMessageProcess_MessageCallBase_GAIA_2ND": "0x0086F0F0",
     "__vt__80CMessageProcess_CMessageCallImp_CDarkGaiaSecondRock_Message_MsgHitEventCollision": "0x0086F610",
     "func_0010C250": "0x0010C250"
    },
@@ -729,7 +729,7 @@
     "D_0099DA10": "0x0099DA10",
     "D_0099E148": "0x0099E148",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0086FC60": "0x0086FC60",
+    "__vt__38CMessageProcess_MessageCallBase_KEEPER": "0x0086FC60",
     "__vt__82CMessageProcess_CMessageCallImp_BossDarkGaiaThonicThunder_Message_MsgGetDamageInfo": "0x0086FE30",
     "func_0010C250": "0x0010C250"
    },
@@ -752,7 +752,7 @@
     "D_0099D328": "0x0099D328",
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_0086D760": "0x0086D760",
-    "__vt__10C_0086DCB0": "0x0086DCB0",
+    "__vt__38CMessageProcess_MessageCallBase_LANCER": "0x0086DCB0",
     "func_0010C250": "0x0010C250"
    },
    "original_bytes_sha256": "4a195f4ed8d035e5be53a3d7d45dfd61ee865accd3532dbdd49a6423396e014c",
@@ -773,7 +773,7 @@
     "D_0099CED8": "0x0099CED8",
     "D_0099D328": "0x0099D328",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0086DCB0": "0x0086DCB0",
+    "__vt__38CMessageProcess_MessageCallBase_LANCER": "0x0086DCB0",
     "__vt__80CMessageProcess_CMessageCallImp_BossEggLancerNapalm_Message_MsgHitEventCollision": "0x0086E030",
     "func_0010C250": "0x0010C250"
    },
@@ -795,7 +795,7 @@
     "D_0099CEF8": "0x0099CEF8",
     "D_0099D328": "0x0099D328",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0086DCB0": "0x0086DCB0",
+    "__vt__38CMessageProcess_MessageCallBase_LANCER": "0x0086DCB0",
     "__vt__78CMessageProcess_CMessageCallImp_BossEggLancerRock_Message_MsgHitEventCollision": "0x0086E150",
     "func_0010C250": "0x0010C250"
    },

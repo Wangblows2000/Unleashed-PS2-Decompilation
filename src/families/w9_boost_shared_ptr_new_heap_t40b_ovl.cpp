@@ -271,32 +271,32 @@ extern "C" UnkSharedPtr func_004A7670(const f32& a, const f32& b, const u32& c, 
 // Field meanings UNKNOWN.
 // SYMBOL: func_0090AE30
 #include "common.h"
-struct C_00866530 {
+struct boost_detail_sp_counted_base_ENM_NIGH {
     long use_count_;
     long weak_count_;
-    C_00866530() : use_count_(1), weak_count_(1) {}
-    virtual ~C_00866530() {}
+    boost_detail_sp_counted_base_ENM_NIGH() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_NIGH() {}
 };
-struct C_00866500 {
-    virtual ~C_00866500() {}
+struct std_exception_ENM_NIGH {
+    virtual ~std_exception_ENM_NIGH() {}
 };
-struct C_008664F0 : C_00866500 {
+struct std_bad_alloc_ENM_NIGH : std_exception_ENM_NIGH {
 };
 extern "C" {
-void func_000D15C0(const C_00866500& e);
+void func_000D15C0(const std_exception_ENM_NIGH& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_00866758 {
+struct CMessage_ENM_NIGH {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_00866758() { unk0 = 0; }
-    virtual ~C_00866758();
+    CMessage_ENM_NIGH() { unk0 = 0; }
+    virtual ~CMessage_ENM_NIGH();
 };
-struct C_00866708 : C_00866758 {
-    C_00866708() {}
-    virtual ~C_00866708();
+struct CMessageTypeSet_ENM_NIGH : CMessage_ENM_NIGH {
+    CMessageTypeSet_ENM_NIGH() {}
+    virtual ~CMessageTypeSet_ENM_NIGH();
 };
 struct C_00866548;
 extern "C" void func_001F9760(C_00866548* self, const char* s);
@@ -307,7 +307,7 @@ struct C_00866548 {
     C_00866548(const char* s) { func_001F9760(this, s); }
     virtual ~C_00866548();
 };
-struct C_008682E8 : C_00866708 {
+struct Message_MsgShakeCamera_ENM_NIGH : CMessageTypeSet_ENM_NIGH {
     f32 unk10;
     f32 unk14;
     u32 unk18;
@@ -317,33 +317,33 @@ struct C_008682E8 : C_00866708 {
     u32 unk34;
     u32 unk38;
     u32 unk3C;
-    C_008682E8(f32 a, f32 b, u32 c, const char* s, f32 d) : unk10(a), unk14(b), unk18(c), unk20(s), unk30(d) {}
-    virtual ~C_008682E8();
+    Message_MsgShakeCamera_ENM_NIGH(f32 a, f32 b, u32 c, const char* s, f32 d) : unk10(a), unk14(b), unk18(c), unk20(s), unk30(d) {}
+    virtual ~Message_MsgShakeCamera_ENM_NIGH();
 };
-struct C_008682D0 : C_00866530 {
-    C_008682E8* px_;
-    C_008682D0(C_008682E8* p) : px_(p) {}
-    virtual ~C_008682D0();
+struct boost_detail_sp_counted_impl_p_Message_MsgShakeCamera_ENM_NIGH : boost_detail_sp_counted_base_ENM_NIGH {
+    Message_MsgShakeCamera_ENM_NIGH* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgShakeCamera_ENM_NIGH(Message_MsgShakeCamera_ENM_NIGH* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgShakeCamera_ENM_NIGH();
 };
-extern "C" void func_008D0210(void* pn, C_008682E8* p, C_008682E8* q);
+extern "C" void func_008D0210(void* pn, Message_MsgShakeCamera_ENM_NIGH* p, Message_MsgShakeCamera_ENM_NIGH* q);
 struct UnkSharedCount {
-    C_00866530* pi_;
-    UnkSharedCount(C_008682E8* p) : pi_(0) {
-        pi_ = new C_008682D0(p);
+    boost_detail_sp_counted_base_ENM_NIGH* pi_;
+    UnkSharedCount(Message_MsgShakeCamera_ENM_NIGH* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgShakeCamera_ENM_NIGH(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_008664F0());
+            func_000D15C0(std_bad_alloc_ENM_NIGH());
         }
     }
 };
 struct UnkSharedPtr {
-    C_008682E8* px;
+    Message_MsgShakeCamera_ENM_NIGH* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008682E8* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(Message_MsgShakeCamera_ENM_NIGH* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0090AE30(const f32& a, const f32& b, const u32& c, const char* s, const f32& d) {
     HeapStack_Push(2);
-    C_008682E8* p = new C_008682E8(a, b, c, s, d);
+    Message_MsgShakeCamera_ENM_NIGH* p = new Message_MsgShakeCamera_ENM_NIGH(a, b, c, s, d);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }
@@ -358,65 +358,65 @@ extern "C" UnkSharedPtr func_0090AE30(const f32& a, const f32& b, const u32& c, 
 // Field meanings UNKNOWN.
 // SYMBOL: func_009924D0
 #include "common.h"
-struct C_0086FBC0 {
+struct boost_detail_sp_counted_base_KEEPER {
     long use_count_;
     long weak_count_;
-    C_0086FBC0() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0086FBC0() {}
+    boost_detail_sp_counted_base_KEEPER() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_KEEPER() {}
 };
-struct C_0086FB90 {
-    virtual ~C_0086FB90() {}
+struct std_exception_KEEPER {
+    virtual ~std_exception_KEEPER() {}
 };
-struct C_0086FB80 : C_0086FB90 {
+struct C_0086FB80 : std_exception_KEEPER {
 };
 extern "C" {
-void func_000D15C0(const C_0086FB90& e);
+void func_000D15C0(const std_exception_KEEPER& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_0086FD58 {
+struct CMessage_KEEPER {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0086FD58() { unk0 = 0; }
-    virtual ~C_0086FD58();
+    CMessage_KEEPER() { unk0 = 0; }
+    virtual ~CMessage_KEEPER();
 };
-struct C_0086FD08 : C_0086FD58 {
-    C_0086FD08() {}
-    virtual ~C_0086FD08();
+struct CMessageTypeSet_KEEPER : CMessage_KEEPER {
+    CMessageTypeSet_KEEPER() {}
+    virtual ~CMessageTypeSet_KEEPER();
 };
-struct C_0086FC70;
-extern "C" void func_001F9760(C_0086FC70* self, const char* s);
-struct C_0086FC70 {
+struct CVector_KEEPER;
+extern "C" void func_001F9760(CVector_KEEPER* self, const char* s);
+struct CVector_KEEPER {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0086FC70(const char* s) { func_001F9760(this, s); }
-    virtual ~C_0086FC70();
+    CVector_KEEPER(const char* s) { func_001F9760(this, s); }
+    virtual ~CVector_KEEPER();
 };
-struct C_0086FC98 : C_0086FD08 {
+struct Message_MsgShakeCamera_KEEPER : CMessageTypeSet_KEEPER {
     f32 unk10;
     f32 unk14;
     u32 unk18;
     u32 unk1C;
-    C_0086FC70 unk20;
+    CVector_KEEPER unk20;
     f32 unk30;
     u32 unk34;
     u32 unk38;
     u32 unk3C;
-    C_0086FC98(f32 a, f32 b, u32 c, const char* s, f32 d) : unk10(a), unk14(b), unk18(c), unk20(s), unk30(d) {}
-    virtual ~C_0086FC98();
+    Message_MsgShakeCamera_KEEPER(f32 a, f32 b, u32 c, const char* s, f32 d) : unk10(a), unk14(b), unk18(c), unk20(s), unk30(d) {}
+    virtual ~Message_MsgShakeCamera_KEEPER();
 };
-struct C_0086FC80 : C_0086FBC0 {
-    C_0086FC98* px_;
-    C_0086FC80(C_0086FC98* p) : px_(p) {}
-    virtual ~C_0086FC80();
+struct boost_detail_sp_counted_impl_p_Message_MsgShakeCamera_KEEPER : boost_detail_sp_counted_base_KEEPER {
+    Message_MsgShakeCamera_KEEPER* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgShakeCamera_KEEPER(Message_MsgShakeCamera_KEEPER* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgShakeCamera_KEEPER();
 };
-extern "C" void func_0098BF50(void* pn, C_0086FC98* p, C_0086FC98* q);
+extern "C" void func_0098BF50(void* pn, Message_MsgShakeCamera_KEEPER* p, Message_MsgShakeCamera_KEEPER* q);
 struct UnkSharedCount {
-    C_0086FBC0* pi_;
-    UnkSharedCount(C_0086FC98* p) : pi_(0) {
-        pi_ = new C_0086FC80(p);
+    boost_detail_sp_counted_base_KEEPER* pi_;
+    UnkSharedCount(Message_MsgShakeCamera_KEEPER* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgShakeCamera_KEEPER(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086FB80());
@@ -424,13 +424,13 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086FC98* px;
+    Message_MsgShakeCamera_KEEPER* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086FC98* p) : px(p), pn(p) { func_0098BF50(&pn, p, p); }
+    UnkSharedPtr(Message_MsgShakeCamera_KEEPER* p) : px(p), pn(p) { func_0098BF50(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_009924D0(const f32& a, const f32& b, const u32& c, const char* s, const f32& d) {
     HeapStack_Push(2);
-    C_0086FC98* p = new C_0086FC98(a, b, c, s, d);
+    Message_MsgShakeCamera_KEEPER* p = new Message_MsgShakeCamera_KEEPER(a, b, c, s, d);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }
@@ -445,79 +445,79 @@ extern "C" UnkSharedPtr func_009924D0(const f32& a, const f32& b, const u32& c, 
 // Field meanings UNKNOWN.
 // SYMBOL: func_00994AA0
 #include "common.h"
-struct C_0086DC10 {
+struct boost_detail_sp_counted_base_LANCER {
     long use_count_;
     long weak_count_;
-    C_0086DC10() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0086DC10() {}
+    boost_detail_sp_counted_base_LANCER() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_LANCER() {}
 };
 struct C_0086DFD0 {
     virtual ~C_0086DFD0() {}
 };
-struct C_0086DFC0 : C_0086DFD0 {
+struct std_bad_alloc_LANCER : C_0086DFD0 {
 };
 extern "C" {
 void func_000D15C0(const C_0086DFD0& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_0086DB50 {
+struct CMessage_LANCER {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0086DB50() { unk0 = 0; }
-    virtual ~C_0086DB50();
+    CMessage_LANCER() { unk0 = 0; }
+    virtual ~CMessage_LANCER();
 };
-struct C_0086DB10 : C_0086DB50 {
-    C_0086DB10() {}
-    virtual ~C_0086DB10();
+struct CMessageTypeSet_LANCER : CMessage_LANCER {
+    CMessageTypeSet_LANCER() {}
+    virtual ~CMessageTypeSet_LANCER();
 };
-struct C_0086DC28;
-extern "C" void func_001F9760(C_0086DC28* self, const char* s);
-struct C_0086DC28 {
+struct CVector_LANCER;
+extern "C" void func_001F9760(CVector_LANCER* self, const char* s);
+struct CVector_LANCER {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0086DC28(const char* s) { func_001F9760(this, s); }
-    virtual ~C_0086DC28();
+    CVector_LANCER(const char* s) { func_001F9760(this, s); }
+    virtual ~CVector_LANCER();
 };
-struct C_0086DE98 : C_0086DB10 {
+struct Message_MsgShakeCamera_LANCER : CMessageTypeSet_LANCER {
     f32 unk10;
     f32 unk14;
     u32 unk18;
     u32 unk1C;
-    C_0086DC28 unk20;
+    CVector_LANCER unk20;
     f32 unk30;
     u32 unk34;
     u32 unk38;
     u32 unk3C;
-    C_0086DE98(f32 a, f32 b, u32 c, const char* s, f32 d) : unk10(a), unk14(b), unk18(c), unk20(s), unk30(d) {}
-    virtual ~C_0086DE98();
+    Message_MsgShakeCamera_LANCER(f32 a, f32 b, u32 c, const char* s, f32 d) : unk10(a), unk14(b), unk18(c), unk20(s), unk30(d) {}
+    virtual ~Message_MsgShakeCamera_LANCER();
 };
-struct C_0086DE80 : C_0086DC10 {
-    C_0086DE98* px_;
-    C_0086DE80(C_0086DE98* p) : px_(p) {}
+struct C_0086DE80 : boost_detail_sp_counted_base_LANCER {
+    Message_MsgShakeCamera_LANCER* px_;
+    C_0086DE80(Message_MsgShakeCamera_LANCER* p) : px_(p) {}
     virtual ~C_0086DE80();
 };
-extern "C" void func_00993E30(void* pn, C_0086DE98* p, C_0086DE98* q);
+extern "C" void func_00993E30(void* pn, Message_MsgShakeCamera_LANCER* p, Message_MsgShakeCamera_LANCER* q);
 struct UnkSharedCount {
-    C_0086DC10* pi_;
-    UnkSharedCount(C_0086DE98* p) : pi_(0) {
+    boost_detail_sp_counted_base_LANCER* pi_;
+    UnkSharedCount(Message_MsgShakeCamera_LANCER* p) : pi_(0) {
         pi_ = new C_0086DE80(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0086DFC0());
+            func_000D15C0(std_bad_alloc_LANCER());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0086DE98* px;
+    Message_MsgShakeCamera_LANCER* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086DE98* p) : px(p), pn(p) { func_00993E30(&pn, p, p); }
+    UnkSharedPtr(Message_MsgShakeCamera_LANCER* p) : px(p), pn(p) { func_00993E30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00994AA0(const f32& a, const f32& b, const u32& c, const char* s, const f32& d) {
     HeapStack_Push(2);
-    C_0086DE98* p = new C_0086DE98(a, b, c, s, d);
+    Message_MsgShakeCamera_LANCER* p = new Message_MsgShakeCamera_LANCER(a, b, c, s, d);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }
@@ -532,79 +532,79 @@ extern "C" UnkSharedPtr func_00994AA0(const f32& a, const f32& b, const u32& c, 
 // Field meanings UNKNOWN.
 // SYMBOL: func_00994E40
 #include "common.h"
-struct C_0086B9A0 {
+struct boost_detail_sp_counted_base_PHOENIX {
     long use_count_;
     long weak_count_;
-    C_0086B9A0() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0086B9A0() {}
+    boost_detail_sp_counted_base_PHOENIX() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_PHOENIX() {}
 };
-struct C_0086BAE0 {
-    virtual ~C_0086BAE0() {}
+struct std_exception_PHOENIX {
+    virtual ~std_exception_PHOENIX() {}
 };
-struct C_0086BAD0 : C_0086BAE0 {
+struct std_bad_alloc_PHOENIX : std_exception_PHOENIX {
 };
 extern "C" {
-void func_000D15C0(const C_0086BAE0& e);
+void func_000D15C0(const std_exception_PHOENIX& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_0086BB28 {
+struct CMessage_PHOENIX {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0086BB28() { unk0 = 0; }
-    virtual ~C_0086BB28();
+    CMessage_PHOENIX() { unk0 = 0; }
+    virtual ~CMessage_PHOENIX();
 };
-struct C_0086BB18 : C_0086BB28 {
-    C_0086BB18() {}
-    virtual ~C_0086BB18();
+struct CMessageTypeSet_PHOENIX : CMessage_PHOENIX {
+    CMessageTypeSet_PHOENIX() {}
+    virtual ~CMessageTypeSet_PHOENIX();
 };
-struct C_0086BA78;
-extern "C" void func_001F9760(C_0086BA78* self, const char* s);
-struct C_0086BA78 {
+struct CVector_PHOENIX;
+extern "C" void func_001F9760(CVector_PHOENIX* self, const char* s);
+struct CVector_PHOENIX {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0086BA78(const char* s) { func_001F9760(this, s); }
-    virtual ~C_0086BA78();
+    CVector_PHOENIX(const char* s) { func_001F9760(this, s); }
+    virtual ~CVector_PHOENIX();
 };
-struct C_0086BCA8 : C_0086BB18 {
+struct Message_MsgShakeCamera_PHOENIX : CMessageTypeSet_PHOENIX {
     f32 unk10;
     f32 unk14;
     u32 unk18;
     u32 unk1C;
-    C_0086BA78 unk20;
+    CVector_PHOENIX unk20;
     f32 unk30;
     u32 unk34;
     u32 unk38;
     u32 unk3C;
-    C_0086BCA8(f32 a, f32 b, u32 c, const char* s, f32 d) : unk10(a), unk14(b), unk18(c), unk20(s), unk30(d) {}
-    virtual ~C_0086BCA8();
+    Message_MsgShakeCamera_PHOENIX(f32 a, f32 b, u32 c, const char* s, f32 d) : unk10(a), unk14(b), unk18(c), unk20(s), unk30(d) {}
+    virtual ~Message_MsgShakeCamera_PHOENIX();
 };
-struct C_0086BC90 : C_0086B9A0 {
-    C_0086BCA8* px_;
-    C_0086BC90(C_0086BCA8* p) : px_(p) {}
-    virtual ~C_0086BC90();
+struct boost_detail_sp_counted_impl_p_Message_MsgShakeCamera_PHOENIX : boost_detail_sp_counted_base_PHOENIX {
+    Message_MsgShakeCamera_PHOENIX* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgShakeCamera_PHOENIX(Message_MsgShakeCamera_PHOENIX* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgShakeCamera_PHOENIX();
 };
-extern "C" void func_009853E0(void* pn, C_0086BCA8* p, C_0086BCA8* q);
+extern "C" void func_009853E0(void* pn, Message_MsgShakeCamera_PHOENIX* p, Message_MsgShakeCamera_PHOENIX* q);
 struct UnkSharedCount {
-    C_0086B9A0* pi_;
-    UnkSharedCount(C_0086BCA8* p) : pi_(0) {
-        pi_ = new C_0086BC90(p);
+    boost_detail_sp_counted_base_PHOENIX* pi_;
+    UnkSharedCount(Message_MsgShakeCamera_PHOENIX* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgShakeCamera_PHOENIX(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0086BAD0());
+            func_000D15C0(std_bad_alloc_PHOENIX());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0086BCA8* px;
+    Message_MsgShakeCamera_PHOENIX* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086BCA8* p) : px(p), pn(p) { func_009853E0(&pn, p, p); }
+    UnkSharedPtr(Message_MsgShakeCamera_PHOENIX* p) : px(p), pn(p) { func_009853E0(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00994E40(const f32& a, const f32& b, const u32& c, const char* s, const f32& d) {
     HeapStack_Push(2);
-    C_0086BCA8* p = new C_0086BCA8(a, b, c, s, d);
+    Message_MsgShakeCamera_PHOENIX* p = new Message_MsgShakeCamera_PHOENIX(a, b, c, s, d);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }

@@ -99,21 +99,21 @@ Message_MsgDamage::~Message_MsgDamage() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086C468Fv
+// SYMBOL: __dt__24Message_MsgDamage_BEETLEFv
 #include "common.h"
 #ifndef DEF_C_0086C190
 #define DEF_C_0086C190
-struct C_0086C190 {
+struct CMessage_BEETLE {
 #if (12) - (0) > 0
     u8 pad1[(12) - (0)];
 #endif
-    virtual ~C_0086C190() {}
+    virtual ~CMessage_BEETLE() {}
 };
 #endif
 #ifndef DEF_C_0086C558
 #define DEF_C_0086C558
-struct C_0086C558 : C_0086C190 {
-    virtual ~C_0086C558() {}
+struct CMessageTypeSet_BEETLE : CMessage_BEETLE {
+    virtual ~CMessageTypeSet_BEETLE() {}
 };
 #endif
 struct UnkObj1_0098DD50 {
@@ -133,54 +133,54 @@ struct UnkObj1_0098DD50 {
 };
 #ifndef DEF_C_0086C1D8
 #define DEF_C_0086C1D8
-struct C_0086C1D8 {
+struct CVector_BEETLE {
 #if (76) - (64) > 0
     u8 pad1[(76) - (64)];
 #endif
-    virtual ~C_0086C1D8() {}
+    virtual ~CVector_BEETLE() {}
 };
 #endif
 #ifndef DEF_C_0086C1D8
 #define DEF_C_0086C1D8
-struct C_0086C1D8 {
+struct CVector_BEETLE {
 #if (60) - (48) > 0
     u8 pad1[(60) - (48)];
 #endif
-    virtual ~C_0086C1D8() {}
+    virtual ~CVector_BEETLE() {}
 };
 #endif
 #ifndef DEF_C_0086C1D8
 #define DEF_C_0086C1D8
-struct C_0086C1D8 {
+struct CVector_BEETLE {
 #if (44) - (32) > 0
     u8 pad1[(44) - (32)];
 #endif
-    virtual ~C_0086C1D8() {}
+    virtual ~CVector_BEETLE() {}
 };
 #endif
 #ifndef DEF_C_0086C468
 #define DEF_C_0086C468
-struct C_0086C468 : C_0086C558 {
-    virtual ~C_0086C468();
+struct Message_MsgDamage_BEETLE : CMessageTypeSet_BEETLE {
+    virtual ~Message_MsgDamage_BEETLE();
 #if (32) - (12 + 4) > 0
     u8 pad2[(32) - (12 + 4)];
 #endif
-    C_0086C1D8 m6;
+    CVector_BEETLE m6;
 #if (48) - (44 + 4) > 0
     u8 pad3[(48) - (44 + 4)];
 #endif
-    C_0086C1D8 m5;
+    CVector_BEETLE m5;
 #if (64) - (60 + 4) > 0
     u8 pad4[(64) - (60 + 4)];
 #endif
-    C_0086C1D8 m4;
+    CVector_BEETLE m4;
 #if (80) - (76 + 4) > 0
     u8 pad5[(80) - (76 + 4)];
 #endif
     UnkObj1_0098DD50 m3;
 };
 #endif
-C_0086C468::~C_0086C468() {}
+Message_MsgDamage_BEETLE::~Message_MsgDamage_BEETLE() {}
 #endif
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x0098BD70 (228 bytes) */
@@ -190,21 +190,21 @@ C_0086C468::~C_0086C468() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086E328Fv
+// SYMBOL: __dt__25Message_MsgDamage_DRAGOONFv
 #include "common.h"
 #ifndef DEF_C_0086E1A0
 #define DEF_C_0086E1A0
-struct C_0086E1A0 {
+struct CMessage_DRAGOON {
 #if (12) - (0) > 0
     u8 pad1[(12) - (0)];
 #endif
-    virtual ~C_0086E1A0() {}
+    virtual ~CMessage_DRAGOON() {}
 };
 #endif
 #ifndef DEF_C_0086E190
 #define DEF_C_0086E190
-struct C_0086E190 : C_0086E1A0 {
-    virtual ~C_0086E190() {}
+struct CMessageTypeSet_DRAGOON : CMessage_DRAGOON {
+    virtual ~CMessageTypeSet_DRAGOON() {}
 };
 #endif
 struct UnkObj1_0098BD70 {
@@ -224,54 +224,54 @@ struct UnkObj1_0098BD70 {
 };
 #ifndef DEF_C_0086E170
 #define DEF_C_0086E170
-struct C_0086E170 {
+struct CVector_DRAGOON {
 #if (76) - (64) > 0
     u8 pad1[(76) - (64)];
 #endif
-    virtual ~C_0086E170() {}
+    virtual ~CVector_DRAGOON() {}
 };
 #endif
 #ifndef DEF_C_0086E170
 #define DEF_C_0086E170
-struct C_0086E170 {
+struct CVector_DRAGOON {
 #if (60) - (48) > 0
     u8 pad1[(60) - (48)];
 #endif
-    virtual ~C_0086E170() {}
+    virtual ~CVector_DRAGOON() {}
 };
 #endif
 #ifndef DEF_C_0086E170
 #define DEF_C_0086E170
-struct C_0086E170 {
+struct CVector_DRAGOON {
 #if (44) - (32) > 0
     u8 pad1[(44) - (32)];
 #endif
-    virtual ~C_0086E170() {}
+    virtual ~CVector_DRAGOON() {}
 };
 #endif
 #ifndef DEF_C_0086E328
 #define DEF_C_0086E328
-struct C_0086E328 : C_0086E190 {
-    virtual ~C_0086E328();
+struct Message_MsgDamage_DRAGOON : CMessageTypeSet_DRAGOON {
+    virtual ~Message_MsgDamage_DRAGOON();
 #if (32) - (12 + 4) > 0
     u8 pad2[(32) - (12 + 4)];
 #endif
-    C_0086E170 m6;
+    CVector_DRAGOON m6;
 #if (48) - (44 + 4) > 0
     u8 pad3[(48) - (44 + 4)];
 #endif
-    C_0086E170 m5;
+    CVector_DRAGOON m5;
 #if (64) - (60 + 4) > 0
     u8 pad4[(64) - (60 + 4)];
 #endif
-    C_0086E170 m4;
+    CVector_DRAGOON m4;
 #if (80) - (76 + 4) > 0
     u8 pad5[(80) - (76 + 4)];
 #endif
     UnkObj1_0098BD70 m3;
 };
 #endif
-C_0086E328::~C_0086E328() {}
+Message_MsgDamage_DRAGOON::~Message_MsgDamage_DRAGOON() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008D2F10 (228 bytes) */
@@ -281,21 +281,21 @@ C_0086E328::~C_0086E328() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00862268Fv
+// SYMBOL: __dt__25Message_MsgDamage_ENM_DAYFv
 #include "common.h"
 #ifndef DEF_C_00862350
 #define DEF_C_00862350
-struct C_00862350 {
+struct CMessage_ENM_DAY {
 #if (12) - (0) > 0
     u8 pad1[(12) - (0)];
 #endif
-    virtual ~C_00862350() {}
+    virtual ~CMessage_ENM_DAY() {}
 };
 #endif
 #ifndef DEF_C_00862308
 #define DEF_C_00862308
-struct C_00862308 : C_00862350 {
-    virtual ~C_00862308() {}
+struct CMessageTypeSet_ENM_DAY : CMessage_ENM_DAY {
+    virtual ~CMessageTypeSet_ENM_DAY() {}
 };
 #endif
 struct UnkObj1_008D2F10 {
@@ -342,8 +342,8 @@ struct C_008621F8 {
 #endif
 #ifndef DEF_C_00862268
 #define DEF_C_00862268
-struct C_00862268 : C_00862308 {
-    virtual ~C_00862268();
+struct Message_MsgDamage_ENM_DAY : CMessageTypeSet_ENM_DAY {
+    virtual ~Message_MsgDamage_ENM_DAY();
 #if (32) - (12 + 4) > 0
     u8 pad2[(32) - (12 + 4)];
 #endif
@@ -362,7 +362,7 @@ struct C_00862268 : C_00862308 {
     UnkObj1_008D2F10 m3;
 };
 #endif
-C_00862268::~C_00862268() {}
+Message_MsgDamage_ENM_DAY::~Message_MsgDamage_ENM_DAY() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008D6FD0 (228 bytes) */
@@ -372,21 +372,21 @@ C_00862268::~C_00862268() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00866698Fv
+// SYMBOL: __dt__26Message_MsgDamage_ENM_NIGHFv
 #include "common.h"
 #ifndef DEF_C_00866758
 #define DEF_C_00866758
-struct C_00866758 {
+struct CMessage_ENM_NIGH {
 #if (12) - (0) > 0
     u8 pad1[(12) - (0)];
 #endif
-    virtual ~C_00866758() {}
+    virtual ~CMessage_ENM_NIGH() {}
 };
 #endif
 #ifndef DEF_C_00866708
 #define DEF_C_00866708
-struct C_00866708 : C_00866758 {
-    virtual ~C_00866708() {}
+struct CMessageTypeSet_ENM_NIGH : CMessage_ENM_NIGH {
+    virtual ~CMessageTypeSet_ENM_NIGH() {}
 };
 #endif
 struct UnkObj1_008D6FD0 {
@@ -433,8 +433,8 @@ struct C_00866548 {
 #endif
 #ifndef DEF_C_00866698
 #define DEF_C_00866698
-struct C_00866698 : C_00866708 {
-    virtual ~C_00866698();
+struct Message_MsgDamage_ENM_NIGH : CMessageTypeSet_ENM_NIGH {
+    virtual ~Message_MsgDamage_ENM_NIGH();
 #if (32) - (12 + 4) > 0
     u8 pad2[(32) - (12 + 4)];
 #endif
@@ -453,7 +453,7 @@ struct C_00866698 : C_00866708 {
     UnkObj1_008D6FD0 m3;
 };
 #endif
-C_00866698::~C_00866698() {}
+Message_MsgDamage_ENM_NIGH::~Message_MsgDamage_ENM_NIGH() {}
 #endif
 
 /* PS2ROOT/BIN/GAIA_1ST.BIN 0x009887F0 (228 bytes) */
@@ -463,21 +463,21 @@ C_00866698::~C_00866698() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086F828Fv
+// SYMBOL: __dt__26Message_MsgDamage_GAIA_1STFv
 #include "common.h"
 #ifndef DEF_C_0086F8D8
 #define DEF_C_0086F8D8
-struct C_0086F8D8 {
+struct CMessage_GAIA_1ST {
 #if (12) - (0) > 0
     u8 pad1[(12) - (0)];
 #endif
-    virtual ~C_0086F8D8() {}
+    virtual ~CMessage_GAIA_1ST() {}
 };
 #endif
 #ifndef DEF_C_0086F868
 #define DEF_C_0086F868
-struct C_0086F868 : C_0086F8D8 {
-    virtual ~C_0086F868() {}
+struct CMessageTypeSet_GAIA_1ST : CMessage_GAIA_1ST {
+    virtual ~CMessageTypeSet_GAIA_1ST() {}
 };
 #endif
 struct UnkObj1_009887F0 {
@@ -497,54 +497,54 @@ struct UnkObj1_009887F0 {
 };
 #ifndef DEF_C_0086F788
 #define DEF_C_0086F788
-struct C_0086F788 {
+struct CVector_GAIA_1ST {
 #if (76) - (64) > 0
     u8 pad1[(76) - (64)];
 #endif
-    virtual ~C_0086F788() {}
+    virtual ~CVector_GAIA_1ST() {}
 };
 #endif
 #ifndef DEF_C_0086F788
 #define DEF_C_0086F788
-struct C_0086F788 {
+struct CVector_GAIA_1ST {
 #if (60) - (48) > 0
     u8 pad1[(60) - (48)];
 #endif
-    virtual ~C_0086F788() {}
+    virtual ~CVector_GAIA_1ST() {}
 };
 #endif
 #ifndef DEF_C_0086F788
 #define DEF_C_0086F788
-struct C_0086F788 {
+struct CVector_GAIA_1ST {
 #if (44) - (32) > 0
     u8 pad1[(44) - (32)];
 #endif
-    virtual ~C_0086F788() {}
+    virtual ~CVector_GAIA_1ST() {}
 };
 #endif
 #ifndef DEF_C_0086F828
 #define DEF_C_0086F828
-struct C_0086F828 : C_0086F868 {
-    virtual ~C_0086F828();
+struct Message_MsgDamage_GAIA_1ST : CMessageTypeSet_GAIA_1ST {
+    virtual ~Message_MsgDamage_GAIA_1ST();
 #if (32) - (12 + 4) > 0
     u8 pad2[(32) - (12 + 4)];
 #endif
-    C_0086F788 m6;
+    CVector_GAIA_1ST m6;
 #if (48) - (44 + 4) > 0
     u8 pad3[(48) - (44 + 4)];
 #endif
-    C_0086F788 m5;
+    CVector_GAIA_1ST m5;
 #if (64) - (60 + 4) > 0
     u8 pad4[(64) - (60 + 4)];
 #endif
-    C_0086F788 m4;
+    CVector_GAIA_1ST m4;
 #if (80) - (76 + 4) > 0
     u8 pad5[(80) - (76 + 4)];
 #endif
     UnkObj1_009887F0 m3;
 };
 #endif
-C_0086F828::~C_0086F828() {}
+Message_MsgDamage_GAIA_1ST::~Message_MsgDamage_GAIA_1ST() {}
 #endif
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x009927D0 (228 bytes) */
@@ -554,21 +554,21 @@ C_0086F828::~C_0086F828() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086F368Fv
+// SYMBOL: __dt__26Message_MsgDamage_GAIA_2NDFv
 #include "common.h"
 #ifndef DEF_C_0086EFB8
 #define DEF_C_0086EFB8
-struct C_0086EFB8 {
+struct CMessage_GAIA_2ND {
 #if (12) - (0) > 0
     u8 pad1[(12) - (0)];
 #endif
-    virtual ~C_0086EFB8() {}
+    virtual ~CMessage_GAIA_2ND() {}
 };
 #endif
 #ifndef DEF_C_0086EFA8
 #define DEF_C_0086EFA8
-struct C_0086EFA8 : C_0086EFB8 {
-    virtual ~C_0086EFA8() {}
+struct CMessageTypeSet_GAIA_2ND : CMessage_GAIA_2ND {
+    virtual ~CMessageTypeSet_GAIA_2ND() {}
 };
 #endif
 struct UnkObj1_009927D0 {
@@ -588,54 +588,54 @@ struct UnkObj1_009927D0 {
 };
 #ifndef DEF_C_0086F090
 #define DEF_C_0086F090
-struct C_0086F090 {
+struct CVector_GAIA_2ND {
 #if (76) - (64) > 0
     u8 pad1[(76) - (64)];
 #endif
-    virtual ~C_0086F090() {}
+    virtual ~CVector_GAIA_2ND() {}
 };
 #endif
 #ifndef DEF_C_0086F090
 #define DEF_C_0086F090
-struct C_0086F090 {
+struct CVector_GAIA_2ND {
 #if (60) - (48) > 0
     u8 pad1[(60) - (48)];
 #endif
-    virtual ~C_0086F090() {}
+    virtual ~CVector_GAIA_2ND() {}
 };
 #endif
 #ifndef DEF_C_0086F090
 #define DEF_C_0086F090
-struct C_0086F090 {
+struct CVector_GAIA_2ND {
 #if (44) - (32) > 0
     u8 pad1[(44) - (32)];
 #endif
-    virtual ~C_0086F090() {}
+    virtual ~CVector_GAIA_2ND() {}
 };
 #endif
 #ifndef DEF_C_0086F368
 #define DEF_C_0086F368
-struct C_0086F368 : C_0086EFA8 {
-    virtual ~C_0086F368();
+struct Message_MsgDamage_GAIA_2ND : CMessageTypeSet_GAIA_2ND {
+    virtual ~Message_MsgDamage_GAIA_2ND();
 #if (32) - (12 + 4) > 0
     u8 pad2[(32) - (12 + 4)];
 #endif
-    C_0086F090 m6;
+    CVector_GAIA_2ND m6;
 #if (48) - (44 + 4) > 0
     u8 pad3[(48) - (44 + 4)];
 #endif
-    C_0086F090 m5;
+    CVector_GAIA_2ND m5;
 #if (64) - (60 + 4) > 0
     u8 pad4[(64) - (60 + 4)];
 #endif
-    C_0086F090 m4;
+    CVector_GAIA_2ND m4;
 #if (80) - (76 + 4) > 0
     u8 pad5[(80) - (76 + 4)];
 #endif
     UnkObj1_009927D0 m3;
 };
 #endif
-C_0086F368::~C_0086F368() {}
+Message_MsgDamage_GAIA_2ND::~Message_MsgDamage_GAIA_2ND() {}
 #endif
 
 /* PS2ROOT/BIN/KEEPER.BIN 0x009923E0 (228 bytes) */
@@ -645,21 +645,21 @@ C_0086F368::~C_0086F368() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086FCC8Fv
+// SYMBOL: __dt__24Message_MsgDamage_KEEPERFv
 #include "common.h"
 #ifndef DEF_C_0086FD58
 #define DEF_C_0086FD58
-struct C_0086FD58 {
+struct CMessage_KEEPER {
 #if (12) - (0) > 0
     u8 pad1[(12) - (0)];
 #endif
-    virtual ~C_0086FD58() {}
+    virtual ~CMessage_KEEPER() {}
 };
 #endif
 #ifndef DEF_C_0086FD08
 #define DEF_C_0086FD08
-struct C_0086FD08 : C_0086FD58 {
-    virtual ~C_0086FD08() {}
+struct CMessageTypeSet_KEEPER : CMessage_KEEPER {
+    virtual ~CMessageTypeSet_KEEPER() {}
 };
 #endif
 struct UnkObj1_009923E0 {
@@ -679,54 +679,54 @@ struct UnkObj1_009923E0 {
 };
 #ifndef DEF_C_0086FC70
 #define DEF_C_0086FC70
-struct C_0086FC70 {
+struct CVector_KEEPER {
 #if (76) - (64) > 0
     u8 pad1[(76) - (64)];
 #endif
-    virtual ~C_0086FC70() {}
+    virtual ~CVector_KEEPER() {}
 };
 #endif
 #ifndef DEF_C_0086FC70
 #define DEF_C_0086FC70
-struct C_0086FC70 {
+struct CVector_KEEPER {
 #if (60) - (48) > 0
     u8 pad1[(60) - (48)];
 #endif
-    virtual ~C_0086FC70() {}
+    virtual ~CVector_KEEPER() {}
 };
 #endif
 #ifndef DEF_C_0086FC70
 #define DEF_C_0086FC70
-struct C_0086FC70 {
+struct CVector_KEEPER {
 #if (44) - (32) > 0
     u8 pad1[(44) - (32)];
 #endif
-    virtual ~C_0086FC70() {}
+    virtual ~CVector_KEEPER() {}
 };
 #endif
 #ifndef DEF_C_0086FCC8
 #define DEF_C_0086FCC8
-struct C_0086FCC8 : C_0086FD08 {
-    virtual ~C_0086FCC8();
+struct Message_MsgDamage_KEEPER : CMessageTypeSet_KEEPER {
+    virtual ~Message_MsgDamage_KEEPER();
 #if (32) - (12 + 4) > 0
     u8 pad2[(32) - (12 + 4)];
 #endif
-    C_0086FC70 m6;
+    CVector_KEEPER m6;
 #if (48) - (44 + 4) > 0
     u8 pad3[(48) - (44 + 4)];
 #endif
-    C_0086FC70 m5;
+    CVector_KEEPER m5;
 #if (64) - (60 + 4) > 0
     u8 pad4[(64) - (60 + 4)];
 #endif
-    C_0086FC70 m4;
+    CVector_KEEPER m4;
 #if (80) - (76 + 4) > 0
     u8 pad5[(80) - (76 + 4)];
 #endif
     UnkObj1_009923E0 m3;
 };
 #endif
-C_0086FCC8::~C_0086FCC8() {}
+Message_MsgDamage_KEEPER::~Message_MsgDamage_KEEPER() {}
 #endif
 
 /* PS2ROOT/BIN/LANCER.BIN 0x009949B0 (228 bytes) */
@@ -736,21 +736,21 @@ C_0086FCC8::~C_0086FCC8() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086DEC8Fv
+// SYMBOL: __dt__24Message_MsgDamage_LANCERFv
 #include "common.h"
 #ifndef DEF_C_0086DB50
 #define DEF_C_0086DB50
-struct C_0086DB50 {
+struct CMessage_LANCER {
 #if (12) - (0) > 0
     u8 pad1[(12) - (0)];
 #endif
-    virtual ~C_0086DB50() {}
+    virtual ~CMessage_LANCER() {}
 };
 #endif
 #ifndef DEF_C_0086DB10
 #define DEF_C_0086DB10
-struct C_0086DB10 : C_0086DB50 {
-    virtual ~C_0086DB10() {}
+struct CMessageTypeSet_LANCER : CMessage_LANCER {
+    virtual ~CMessageTypeSet_LANCER() {}
 };
 #endif
 struct UnkObj1_009949B0 {
@@ -770,54 +770,54 @@ struct UnkObj1_009949B0 {
 };
 #ifndef DEF_C_0086DC28
 #define DEF_C_0086DC28
-struct C_0086DC28 {
+struct CVector_LANCER {
 #if (76) - (64) > 0
     u8 pad1[(76) - (64)];
 #endif
-    virtual ~C_0086DC28() {}
+    virtual ~CVector_LANCER() {}
 };
 #endif
 #ifndef DEF_C_0086DC28
 #define DEF_C_0086DC28
-struct C_0086DC28 {
+struct CVector_LANCER {
 #if (60) - (48) > 0
     u8 pad1[(60) - (48)];
 #endif
-    virtual ~C_0086DC28() {}
+    virtual ~CVector_LANCER() {}
 };
 #endif
 #ifndef DEF_C_0086DC28
 #define DEF_C_0086DC28
-struct C_0086DC28 {
+struct CVector_LANCER {
 #if (44) - (32) > 0
     u8 pad1[(44) - (32)];
 #endif
-    virtual ~C_0086DC28() {}
+    virtual ~CVector_LANCER() {}
 };
 #endif
 #ifndef DEF_C_0086DEC8
 #define DEF_C_0086DEC8
-struct C_0086DEC8 : C_0086DB10 {
-    virtual ~C_0086DEC8();
+struct Message_MsgDamage_LANCER : CMessageTypeSet_LANCER {
+    virtual ~Message_MsgDamage_LANCER();
 #if (32) - (12 + 4) > 0
     u8 pad2[(32) - (12 + 4)];
 #endif
-    C_0086DC28 m6;
+    CVector_LANCER m6;
 #if (48) - (44 + 4) > 0
     u8 pad3[(48) - (44 + 4)];
 #endif
-    C_0086DC28 m5;
+    CVector_LANCER m5;
 #if (64) - (60 + 4) > 0
     u8 pad4[(64) - (60 + 4)];
 #endif
-    C_0086DC28 m4;
+    CVector_LANCER m4;
 #if (80) - (76 + 4) > 0
     u8 pad5[(80) - (76 + 4)];
 #endif
     UnkObj1_009949B0 m3;
 };
 #endif
-C_0086DEC8::~C_0086DEC8() {}
+Message_MsgDamage_LANCER::~Message_MsgDamage_LANCER() {}
 #endif
 
 /* PS2ROOT/BIN/MORAY.BIN 0x00991370 (228 bytes) */
@@ -827,21 +827,21 @@ C_0086DEC8::~C_0086DEC8() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086CB58Fv
+// SYMBOL: __dt__23Message_MsgDamage_MORAYFv
 #include "common.h"
 #ifndef DEF_C_0086CA98
 #define DEF_C_0086CA98
-struct C_0086CA98 {
+struct CMessage_MORAY {
 #if (12) - (0) > 0
     u8 pad1[(12) - (0)];
 #endif
-    virtual ~C_0086CA98() {}
+    virtual ~CMessage_MORAY() {}
 };
 #endif
 #ifndef DEF_C_0086CA88
 #define DEF_C_0086CA88
-struct C_0086CA88 : C_0086CA98 {
-    virtual ~C_0086CA88() {}
+struct CMessageTypeSet_MORAY : CMessage_MORAY {
+    virtual ~CMessageTypeSet_MORAY() {}
 };
 #endif
 struct UnkObj1_00991370 {
@@ -888,8 +888,8 @@ struct C_0086CAC8 {
 #endif
 #ifndef DEF_C_0086CB58
 #define DEF_C_0086CB58
-struct C_0086CB58 : C_0086CA88 {
-    virtual ~C_0086CB58();
+struct Message_MsgDamage_MORAY : CMessageTypeSet_MORAY {
+    virtual ~Message_MsgDamage_MORAY();
 #if (32) - (12 + 4) > 0
     u8 pad2[(32) - (12 + 4)];
 #endif
@@ -908,7 +908,7 @@ struct C_0086CB58 : C_0086CA88 {
     UnkObj1_00991370 m3;
 };
 #endif
-C_0086CB58::~C_0086CB58() {}
+Message_MsgDamage_MORAY::~Message_MsgDamage_MORAY() {}
 #endif
 
 /* PS2ROOT/BIN/PHOENIX.BIN 0x00985410 (228 bytes) */
@@ -922,17 +922,17 @@ C_0086CB58::~C_0086CB58() {}
 #include "common.h"
 #ifndef DEF_C_0086BB28
 #define DEF_C_0086BB28
-struct C_0086BB28 {
+struct CMessage_PHOENIX {
 #if (12) - (0) > 0
     u8 pad1[(12) - (0)];
 #endif
-    virtual ~C_0086BB28() {}
+    virtual ~CMessage_PHOENIX() {}
 };
 #endif
 #ifndef DEF_C_0086BB18
 #define DEF_C_0086BB18
-struct C_0086BB18 : C_0086BB28 {
-    virtual ~C_0086BB18() {}
+struct CMessageTypeSet_PHOENIX : CMessage_PHOENIX {
+    virtual ~CMessageTypeSet_PHOENIX() {}
 };
 #endif
 struct UnkObj1_00985410 {
@@ -952,47 +952,47 @@ struct UnkObj1_00985410 {
 };
 #ifndef DEF_C_0086BA78
 #define DEF_C_0086BA78
-struct C_0086BA78 {
+struct CVector_PHOENIX {
 #if (76) - (64) > 0
     u8 pad1[(76) - (64)];
 #endif
-    virtual ~C_0086BA78() {}
+    virtual ~CVector_PHOENIX() {}
 };
 #endif
 #ifndef DEF_C_0086BA78
 #define DEF_C_0086BA78
-struct C_0086BA78 {
+struct CVector_PHOENIX {
 #if (60) - (48) > 0
     u8 pad1[(60) - (48)];
 #endif
-    virtual ~C_0086BA78() {}
+    virtual ~CVector_PHOENIX() {}
 };
 #endif
 #ifndef DEF_C_0086BA78
 #define DEF_C_0086BA78
-struct C_0086BA78 {
+struct CVector_PHOENIX {
 #if (44) - (32) > 0
     u8 pad1[(44) - (32)];
 #endif
-    virtual ~C_0086BA78() {}
+    virtual ~CVector_PHOENIX() {}
 };
 #endif
 #ifndef DEF_C_0086BB08
 #define DEF_C_0086BB08
-struct C_0086BB08 : C_0086BB18 {
+struct C_0086BB08 : CMessageTypeSet_PHOENIX {
     virtual ~C_0086BB08();
 #if (32) - (12 + 4) > 0
     u8 pad2[(32) - (12 + 4)];
 #endif
-    C_0086BA78 m6;
+    CVector_PHOENIX m6;
 #if (48) - (44 + 4) > 0
     u8 pad3[(48) - (44 + 4)];
 #endif
-    C_0086BA78 m5;
+    CVector_PHOENIX m5;
 #if (64) - (60 + 4) > 0
     u8 pad4[(64) - (60 + 4)];
 #endif
-    C_0086BA78 m4;
+    CVector_PHOENIX m4;
 #if (80) - (76 + 4) > 0
     u8 pad5[(80) - (76 + 4)];
 #endif

@@ -2,7 +2,7 @@
  "template": "src/templates/w16_dt_mi2k9_ovl_enemy_a.cpp",
  "template_sha256": "5e0fab75c26f66bfb4d6884f43930ffbbec5d511f5c8c7625a1ec70bdef00dd0",
  "generated_source": "src/families/w16_dt_mi2k9_ovl_enemy_a.cpp",
- "generated_source_sha256": "cdd04c9a2ba04a641a696c89597bfc5006babdb7d0a88976a65a621949996c80",
+ "generated_source_sha256": "a06673a80c2b7234c23406ec72b2e135c99580c56da4272855df4158dc1f8067",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -29,7 +29,7 @@
     "__dt__11CD_00388DD0Fv": "0x00388DD0",
     "__dt__11CD_00985CB0Fv": "0x00985CB0",
     "__dt__8CD_EnemyFv": "0x00277AB0",
-    "__vt__10C_0086C1D8": "0x0086C1D8",
+    "__vt__14CVector_BEETLE": "0x0086C1D8",
     "__vt__17BossEggBeetleDice": "0x0086C660",
     "__vt__31CStateMachine_BossEggBeetleDice": "0x0086C630",
     "func_00990440": "0x00990440"

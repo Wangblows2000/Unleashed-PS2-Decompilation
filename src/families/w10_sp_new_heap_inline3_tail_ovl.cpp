@@ -500,62 +500,62 @@ extern "C" UnkSharedPtr Message_MsgGetHomingTargetID_MakeSharedPtr() {
 // 008D2760 sp_enable_shared_from_this. Heap push/pop 0x000D6480 / 0x000D64A0 are main-executable functions.
 // SYMBOL: func_008D9CA0
 #include "common.h"
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
     long weak_count_;
-    C_008621C0() : use_count_(1), weak_count_(1) {}
-    virtual ~C_008621C0() {}
+    boost_detail_sp_counted_base_ENM_DAY() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
-struct C_00862330 {
-    virtual ~C_00862330() {}
+struct std_exception_ENM_DAY {
+    virtual ~std_exception_ENM_DAY() {}
 };
-struct C_00862320 : C_00862330 {
+struct std_bad_alloc_ENM_DAY : std_exception_ENM_DAY {
 };
 extern "C" {
-void func_000D15C0(const C_00862330& e);
+void func_000D15C0(const std_exception_ENM_DAY& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_00862350 {
+struct CMessage_ENM_DAY {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_00862350() { unk0 = 0; }
-    virtual ~C_00862350();
+    CMessage_ENM_DAY() { unk0 = 0; }
+    virtual ~CMessage_ENM_DAY();
 };
-struct C_00862340 : C_00862350 {
-    C_00862340() {}
-    virtual ~C_00862340();
+struct CMessageTypeGet_ENM_DAY : CMessage_ENM_DAY {
+    CMessageTypeGet_ENM_DAY() {}
+    virtual ~CMessageTypeGet_ENM_DAY();
 };
-struct C_008624C8 : C_00862340 {
+struct Message_MsgIsPlayerDamaging_ENM_DAY : CMessageTypeGet_ENM_DAY {
     u8 tail[20 - 0x10];
-    C_008624C8() {}
-    virtual ~C_008624C8();
+    Message_MsgIsPlayerDamaging_ENM_DAY() {}
+    virtual ~Message_MsgIsPlayerDamaging_ENM_DAY();
 };
-struct boost_detail_sp_counted_impl_p_Message_MsgIsPlayerDamaging : C_008621C0 {
-    C_008624C8* px_;
-    boost_detail_sp_counted_impl_p_Message_MsgIsPlayerDamaging(C_008624C8* p) : px_(p) {}
+struct boost_detail_sp_counted_impl_p_Message_MsgIsPlayerDamaging : boost_detail_sp_counted_base_ENM_DAY {
+    Message_MsgIsPlayerDamaging_ENM_DAY* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgIsPlayerDamaging(Message_MsgIsPlayerDamaging_ENM_DAY* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_Message_MsgIsPlayerDamaging();
 };
-extern "C" void func_008D2760(void* pn, C_008624C8* p, C_008624C8* q);
+extern "C" void func_008D2760(void* pn, Message_MsgIsPlayerDamaging_ENM_DAY* p, Message_MsgIsPlayerDamaging_ENM_DAY* q);
 struct UnkSharedCount {
-    C_008621C0* pi_;
-    UnkSharedCount(C_008624C8* p) : pi_(0) {
+    boost_detail_sp_counted_base_ENM_DAY* pi_;
+    UnkSharedCount(Message_MsgIsPlayerDamaging_ENM_DAY* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_Message_MsgIsPlayerDamaging(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_00862320());
+            func_000D15C0(std_bad_alloc_ENM_DAY());
         }
     }
 };
 struct UnkSharedPtr {
-    C_008624C8* px;
+    Message_MsgIsPlayerDamaging_ENM_DAY* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008624C8* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(Message_MsgIsPlayerDamaging_ENM_DAY* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008D9CA0() {
     HeapStack_Push(2);
-    C_008624C8* p = new C_008624C8();
+    Message_MsgIsPlayerDamaging_ENM_DAY* p = new Message_MsgIsPlayerDamaging_ENM_DAY();
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }

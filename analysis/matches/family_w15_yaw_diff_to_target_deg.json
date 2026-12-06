@@ -1,6 +1,6 @@
 {
  "template": "src/templates/w15_yaw_diff_to_target_deg.cpp",
- "template_sha256": "f47986db788552c6a5e7b601a6d08c2267c8ef30a9816be569ce40c9418e616a",
+ "template_sha256": "4d6e7b404de8979811d75a83f205400a80aa88314081d62c93955b46ed062fcc",
  "generated_source": "src/families/w15_yaw_diff_to_target_deg.cpp",
  "generated_source_sha256": "35f20e4a1f4ebe7336c6b71d33dd95870f87fd149d25e867c58d92a05228b046",
  "compiler": "mwcps2-3.0.1b210-060308",
@@ -35,7 +35,8 @@
    "compiled_function_sha256": "c57a42ccfeda075089b1cd01a8375537c6fb2a2615fecc4b59323ed2a6bc7671",
    "reasons": [
     "R7 .lit4:@43 (4 bytes) content verified at 0x00870808"
-   ]
+   ],
+   "symbol_addr": "func_008D09E0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -60,9 +61,11 @@
    "compiled_function_sha256": "c57a42ccfeda075089b1cd01a8375537c6fb2a2615fecc4b59323ed2a6bc7671",
    "reasons": [
     "R7 .lit4:@43 (4 bytes) content verified at 0x00870720"
-   ]
+   ],
+   "symbol_addr": "func_00941B30"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

@@ -2,7 +2,7 @@
  "template": "src/templates/w15_send_float_msg_vcall119.cpp",
  "template_sha256": "f61b10d255d4d87c5ab063ebb6d4b096a000474915a949c9aa421c02ac0d0c40",
  "generated_source": "src/families/w15_send_float_msg_vcall119.cpp",
- "generated_source_sha256": "b920b33800dbe10e538d068f03fb220dbadd91944a1d19877f2f8d2709ec391b",
+ "generated_source_sha256": "add57a12442451cf642287d0b49cd76f1112595a39038a6d0cd94a35435451b8",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -23,7 +23,7 @@
    "counts_as_match": true,
    "symbols": {
     "D_00872F48": "0x00872F48",
-    "__vt__10C_00862350": "0x00862350",
+    "__vt__16CMessage_ENM_DAY": "0x00862350",
     "__vt__32Message_MsgPlayerVelocityPenalty": "0x00865CB8",
     "func_001ED790": "0x001ED790",
     "func_00930A50": "0x00930A50"

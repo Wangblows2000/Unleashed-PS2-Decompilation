@@ -1,8 +1,8 @@
 #include "common.h"
-struct C_0086FC70 {
+struct CVector_KEEPER {
     f32 x; f32 y; f32 z;
-    C_0086FC70(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
-    virtual ~C_0086FC70() {}
+    CVector_KEEPER(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
+    virtual ~CVector_KEEPER() {}
 };
 struct Q { u8 b[0x40]; };
 struct P { u8 u0[0x10]; s32 u10; };
@@ -35,8 +35,8 @@ public:
     void func_00989730(); void func_009897E0(); void func_00989970(); void func_00989B30();
 };
 typedef void (O::*PM)();
-extern "C" C_0086FC70 func_001F93C0(void*);
-extern "C" C_0086FC70 func_00984890(void*, const C_0086FC70&);
+extern "C" CVector_KEEPER func_001F93C0(void*);
+extern "C" CVector_KEEPER func_00984890(void*, const CVector_KEEPER&);
 extern "C" void func_001F94D0(void*, f32);
 extern "C" void func_00989BA0(O* s) {
     PM tab[4] = { &O::func_00989730, &O::func_009897E0, &O::func_00989970, &O::func_00989B30 };

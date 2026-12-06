@@ -192,32 +192,32 @@ extern "C" UnkSharedPtr func_00417230(const char* a0, const char* a1, const f32&
 // 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this, 008621F8 vtable of the embedded member class. Field meanings UNKNOWN.
 // SYMBOL: func_00928B70
 #include "common.h"
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
     long weak_count_;
-    C_008621C0() : use_count_(1), weak_count_(1) {}
-    virtual ~C_008621C0() {}
+    boost_detail_sp_counted_base_ENM_DAY() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
-struct C_00862330 {
-    virtual ~C_00862330() {}
+struct std_exception_ENM_DAY {
+    virtual ~std_exception_ENM_DAY() {}
 };
-struct C_00862320 : C_00862330 {
+struct std_bad_alloc_ENM_DAY : std_exception_ENM_DAY {
 };
 extern "C" {
-void func_000D15C0(const C_00862330& e);
+void func_000D15C0(const std_exception_ENM_DAY& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_00862350 {
+struct CMessage_ENM_DAY {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_00862350() { unk0 = 0; }
-    virtual ~C_00862350();
+    CMessage_ENM_DAY() { unk0 = 0; }
+    virtual ~CMessage_ENM_DAY();
 };
-struct C_00862308 : C_00862350 {
-    C_00862308() {}
-    virtual ~C_00862308();
+struct CMessageTypeSet_ENM_DAY : CMessage_ENM_DAY {
+    CMessageTypeSet_ENM_DAY() {}
+    virtual ~CMessageTypeSet_ENM_DAY();
 };
 struct C_008621F8;
 extern "C" void func_001F94C0(C_008621F8* self);
@@ -230,7 +230,7 @@ struct C_008621F8 {
     C_008621F8(const char* s) { func_001F9760(this, s); }
     virtual ~C_008621F8();
 };
-struct C_00865778 : C_00862308 {
+struct Message_MsgSpringImpulse_ENM_DAY : CMessageTypeSet_ENM_DAY {
     C_008621F8 unk10;
     C_008621F8 unk20;
     f32 unk30;
@@ -242,33 +242,33 @@ struct C_00865778 : C_00862308 {
 #if 64 - 0x40 > 0
     u8 tail[64 - 0x40];
 #endif
-    C_00865778(const char* a0, const char* a1, f32 a2, f32 a3, u8 a4, u8 a5, u8 a6) : unk10(a0), unk20(a1), unk30(a2), unk34(a3), unk38(a4), unk39(a5), unk3A(a6), unk3C(0) {}
-    virtual ~C_00865778();
+    Message_MsgSpringImpulse_ENM_DAY(const char* a0, const char* a1, f32 a2, f32 a3, u8 a4, u8 a5, u8 a6) : unk10(a0), unk20(a1), unk30(a2), unk34(a3), unk38(a4), unk39(a5), unk3A(a6), unk3C(0) {}
+    virtual ~Message_MsgSpringImpulse_ENM_DAY();
 };
-struct C_00865760 : C_008621C0 {
-    C_00865778* px_;
-    C_00865760(C_00865778* p) : px_(p) {}
-    virtual ~C_00865760();
+struct boost_detail_sp_counted_impl_p_Message_MsgSpringImpulse_ENM_DAY : boost_detail_sp_counted_base_ENM_DAY {
+    Message_MsgSpringImpulse_ENM_DAY* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgSpringImpulse_ENM_DAY(Message_MsgSpringImpulse_ENM_DAY* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgSpringImpulse_ENM_DAY();
 };
-extern "C" void func_008D2760(void* pn, C_00865778* p, C_00865778* q);
+extern "C" void func_008D2760(void* pn, Message_MsgSpringImpulse_ENM_DAY* p, Message_MsgSpringImpulse_ENM_DAY* q);
 struct UnkSharedCount {
-    C_008621C0* pi_;
-    UnkSharedCount(C_00865778* p) : pi_(0) {
-        pi_ = new C_00865760(p);
+    boost_detail_sp_counted_base_ENM_DAY* pi_;
+    UnkSharedCount(Message_MsgSpringImpulse_ENM_DAY* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgSpringImpulse_ENM_DAY(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_00862320());
+            func_000D15C0(std_bad_alloc_ENM_DAY());
         }
     }
 };
 struct UnkSharedPtr {
-    C_00865778* px;
+    Message_MsgSpringImpulse_ENM_DAY* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00865778* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(Message_MsgSpringImpulse_ENM_DAY* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00928B70(const char* a0, const char* a1, const f32& a2, const f32& a3, const u8& a4, const u8& a5, const u8& a6) {
     HeapStack_Push(2);
-    C_00865778* p = new C_00865778(a0, a1, a2, a3, a4, a5, a6);
+    Message_MsgSpringImpulse_ENM_DAY* p = new Message_MsgSpringImpulse_ENM_DAY(a0, a1, a2, a3, a4, a5, a6);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }

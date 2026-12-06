@@ -1,10 +1,10 @@
 #include "common.h"
 extern "C" void func_001F9760(void*, const void*);
 extern "C" void func_001FA490(void*, const void*);
-struct C_0086FC70 {
+struct CVector_KEEPER {
     f32 x; f32 y; f32 z;
-    C_0086FC70(const C_0086FC70& o) { func_001F9760(this, &o); }
-    virtual ~C_0086FC70() {}
+    CVector_KEEPER(const CVector_KEEPER& o) { func_001F9760(this, &o); }
+    virtual ~CVector_KEEPER() {}
 };
 struct M40 {
     u8 b[0x40];
@@ -22,24 +22,24 @@ struct O {
     char p4[0x123C - 0x11A4]; s32 u123C; s32 u1240; s32 p1244; s32 u1248; P* u124C;
 };
 extern "C" const M40 D_007C2DE0;
-extern "C" const C_0086FC70 D_007C2DD0;
+extern "C" const CVector_KEEPER D_007C2DD0;
 extern "C" s32 func_0039CCB0(void*, s32, void*, void*);
-extern "C" C_0086FC70 func_001F9D00(const M40&);
+extern "C" CVector_KEEPER func_001F9D00(const M40&);
 extern "C" s32 func_002C5D30(s32, const void*, f32, s32, s32);
 extern "C" s32 func_002C5C30(s32, s32, s32, s32);
-extern "C" void func_0098DBB0(O*, C_0086FC70*, f32);
-extern "C" void func_0098DD70(O*, C_0086FC70*, f32);
-extern "C" void func_0098DEA0(O*, C_0086FC70*, f32);
-extern "C" void func_0098E3F0(O*, C_0086FC70*, f32);
-extern "C" void func_0098E670(O*, C_0086FC70*, f32);
-extern "C" void func_0098E860(O*, C_0086FC70*, f32);
-extern "C" void func_0098E990(O*, C_0086FC70*, f32);
-extern "C" void func_0098EC80(O*, C_0086FC70*, f32);
-extern "C" void func_0098EE10(O*, C_0086FC70*, f32);
-extern "C" void func_0098F1A0(O*, C_0086FC70*, f32);
-extern "C" void func_0098F430(O*, C_0086FC70*, f32);
-extern "C" void func_0098F7D0(O*, C_0086FC70*, f32);
-extern "C" void func_0098FB50(O*, C_0086FC70*, f32);
+extern "C" void func_0098DBB0(O*, CVector_KEEPER*, f32);
+extern "C" void func_0098DD70(O*, CVector_KEEPER*, f32);
+extern "C" void func_0098DEA0(O*, CVector_KEEPER*, f32);
+extern "C" void func_0098E3F0(O*, CVector_KEEPER*, f32);
+extern "C" void func_0098E670(O*, CVector_KEEPER*, f32);
+extern "C" void func_0098E860(O*, CVector_KEEPER*, f32);
+extern "C" void func_0098E990(O*, CVector_KEEPER*, f32);
+extern "C" void func_0098EC80(O*, CVector_KEEPER*, f32);
+extern "C" void func_0098EE10(O*, CVector_KEEPER*, f32);
+extern "C" void func_0098F1A0(O*, CVector_KEEPER*, f32);
+extern "C" void func_0098F430(O*, CVector_KEEPER*, f32);
+extern "C" void func_0098F7D0(O*, CVector_KEEPER*, f32);
+extern "C" void func_0098FB50(O*, CVector_KEEPER*, f32);
 extern G D_0099DE90[];
 extern G D_0099DF0C[];
 extern G D_0099DE9C[];
@@ -56,7 +56,7 @@ extern "C" void func_0098FE20(O* s) {
         if (s->u594 == 0 || func_0039CCB0(s->u594, a, &m, &s->u4D0) == 0) {
             m = s->u4D0;
         }
-        C_0086FC70 pos = func_001F9D00(m);
+        CVector_KEEPER pos = func_001F9D00(m);
         switch (s->u11A0) {
         case 0x13:
             func_0098DBB0(s, &pos, fr);
@@ -69,7 +69,7 @@ extern "C" void func_0098FE20(O* s) {
             break;
         case 0x25:
             if (fr >= 0.0f && s->u1248 == 0) {
-                { C_0086FC70 t(D_007C2DD0); G* g = D_0099DF0C; PLAY(g, &t); }
+                { CVector_KEEPER t(D_007C2DD0); G* g = D_0099DF0C; PLAY(g, &t); }
                 s->u1248++;
             }
             break;
@@ -100,7 +100,7 @@ extern "C" void func_0098FE20(O* s) {
             break;
         case 0x2A:
             if (fr >= 19.0f && s->u1248 == 0) {
-                { C_0086FC70 t(D_007C2DD0); G* g = D_0099DF24; PLAY(g, &t); }
+                { CVector_KEEPER t(D_007C2DD0); G* g = D_0099DF24; PLAY(g, &t); }
                 s->u1248++;
             }
             break;
@@ -109,7 +109,7 @@ extern "C" void func_0098FE20(O* s) {
             break;
         case 0x2C:
             if (fr >= 0.0f && s->u1248 == 0) {
-                { C_0086FC70 t(D_007C2DD0); G* g = D_0099DF30; PLAY(g, &t); }
+                { CVector_KEEPER t(D_007C2DD0); G* g = D_0099DF30; PLAY(g, &t); }
                 s->u1248++;
             }
             break;

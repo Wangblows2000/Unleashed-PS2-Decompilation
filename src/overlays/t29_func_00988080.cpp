@@ -21,10 +21,10 @@ static inline void* Mgr() {
     return D_00873234;
 }
 extern "C" void func_00517E30(void*, const void*);
-struct C_0086C1D8 {
+struct CVector_BEETLE {
     f32 x, y, z;
-    C_0086C1D8(const void* p) { func_00517E30(this, p); }
-    virtual ~C_0086C1D8() {}
+    CVector_BEETLE(const void* p) { func_00517E30(this, p); }
+    virtual ~CVector_BEETLE() {}
     virtual void unk_v1();
 };
 struct Q { u8 b[0x40]; };
@@ -34,12 +34,12 @@ extern H** D_00872D68;
 struct O { u8 u0[0x4D0]; u8 u4D0[0xC4]; void* u594; u8 p1[0xD08 - 0x598]; s32 uD08; s32 uD0C; };
 extern "C" s32 func_0039CCA0(void*, const char*);
 extern "C" void func_0039CCB0(void*, s32, Q*, void*);
-extern "C" C_0086C1D8 func_001F9D00(const Q&);
-extern "C" C_0086C1D8 func_00986E90(C_0086C1D8*, C_0086C1D8*);
-extern "C" C_0086C1D8 func_00984AF0(C_0086C1D8*, const C_0086C1D8&);
-extern "C" C_0086C1D8 func_001F93C0(C_0086C1D8*);
-extern "C" void func_001F94D0(C_0086C1D8*, f32);
-extern "C" void func_001FA0B0(Q*, C_0086C1D8*);
+extern "C" CVector_BEETLE func_001F9D00(const Q&);
+extern "C" CVector_BEETLE func_00986E90(CVector_BEETLE*, CVector_BEETLE*);
+extern "C" CVector_BEETLE func_00984AF0(CVector_BEETLE*, const CVector_BEETLE&);
+extern "C" CVector_BEETLE func_001F93C0(CVector_BEETLE*);
+extern "C" void func_001F94D0(CVector_BEETLE*, f32);
+extern "C" void func_001FA0B0(Q*, CVector_BEETLE*);
 extern "C" s32 func_00988080(O* s, s32 mode, const char* name) {
     if (mode != 3) {
         if (mode == 0) {
@@ -48,8 +48,8 @@ extern "C" s32 func_00988080(O* s, s32 mode, const char* name) {
             Q m;
             func_0039CCB0(s->u594, s->uD08, &m, s->u4D0);
             H* h = *D_00872D68;
-            C_0086C1D8 b((h ? h->x : 0)->u14C);
-            C_0086C1D8 a = func_001F9D00(m);
+            CVector_BEETLE b((h ? h->x : 0)->u14C);
+            CVector_BEETLE a = func_001F9D00(m);
             func_00984AF0(&a, func_00986E90(&b, &a));
             func_00984AF0(&a, func_001F93C0(&a));
             func_001F94D0(&a, 5.0f);

@@ -1,16 +1,16 @@
 #include "common.h"
-class C_0086BA78 {
+class CVector_PHOENIX {
 public:
     f32 x, y, z;
-    virtual ~C_0086BA78() {}
+    virtual ~CVector_PHOENIX() {}
 };
 extern "C" s32 func_002C5D30(s32, const void*, f32, s32, s32);
 extern "C" s32 func_002C5C30(s32, s32, s32, s32);
 struct G {
     s32 a; s32 b; u8 c;
-    void Play(const C_0086BA78& pos);
+    void Play(const CVector_PHOENIX& pos);
 };
-inline void G::Play(const C_0086BA78& pos) {
+inline void G::Play(const CVector_PHOENIX& pos) {
     G* g = this;
     if (g != 0) {
         if (g->c) func_002C5D30(g->a, &pos, 500.0f, 0, 0);
@@ -29,7 +29,7 @@ public:
 };
 class O : public B {
 public:
-    char p0[0x520 - 0x20]; C_0086BA78 u520; char p1[0x1104 - 0x530]; s32 u1104; s32 u1108;
+    char p0[0x520 - 0x20]; CVector_PHOENIX u520; char p1[0x1104 - 0x530]; s32 u1104; s32 u1108;
 };
 struct Ev { u8 p0[0x10]; const char* name; };
 extern "C" const char D_0099EF80[];

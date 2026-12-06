@@ -1,7 +1,7 @@
 /*
  * func_00983CB0 -- PS2ROOT/BIN/LANCER.BIN, 0x00983CB0, 640 bytes. Generated from the w3_register_new_vec3_obj pattern (5 items):
  * per item, func_0010C250(list, key, new C_<vt>(D_<vec>)); key built from an address through a one-word key object
- * (sign-extended to long); C_<vt> derives from C_0086DCB0 (inline empty constructor), takes a 3-float vector by
+ * (sign-extended to long); C_<vt> derives from CMessageProcess_MessageCallBase_LANCER (inline empty constructor), takes a 3-float vector by
  * value into x/y/z and clears the byte at +0x10. First argument unused. Names unknown (address-based).
  */
 #include "common.h"
@@ -10,40 +10,40 @@ struct UnkKeyFromAddr {
     s32 v;
     UnkKeyFromAddr(const void* p) : v((s32)p) {}
 };
-struct C_0086DCB0 {
-    C_0086DCB0() {}
-    virtual ~C_0086DCB0();
+struct CMessageProcess_MessageCallBase_LANCER {
+    CMessageProcess_MessageCallBase_LANCER() {}
+    virtual ~CMessageProcess_MessageCallBase_LANCER();
 };
-extern "C" void func_0010C250(void* list, long key, C_0086DCB0* obj);
-struct CMessageProcess_CMessageCallImp_BossEggLancer_Message_MsgDamage : C_0086DCB0 {
+extern "C" void func_0010C250(void* list, long key, CMessageProcess_MessageCallBase_LANCER* obj);
+struct CMessageProcess_CMessageCallImp_BossEggLancer_Message_MsgDamage : CMessageProcess_MessageCallBase_LANCER {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
     CMessageProcess_CMessageCallImp_BossEggLancer_Message_MsgDamage(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~CMessageProcess_CMessageCallImp_BossEggLancer_Message_MsgDamage();
 };
-struct C_0086DC90 : C_0086DCB0 {
+struct C_0086DC90 : CMessageProcess_MessageCallBase_LANCER {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
     C_0086DC90(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~C_0086DC90();
 };
-struct CMessageProcess_CMessageCallImp_BossEggLancer_Message_MsgGetHomingAttackPriority : C_0086DCB0 {
+struct CMessageProcess_CMessageCallImp_BossEggLancer_Message_MsgGetHomingAttackPriority : CMessageProcess_MessageCallBase_LANCER {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
     CMessageProcess_CMessageCallImp_BossEggLancer_Message_MsgGetHomingAttackPriority(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~CMessageProcess_CMessageCallImp_BossEggLancer_Message_MsgGetHomingAttackPriority();
 };
-struct CMessageProcess_CMessageCallImp_BossEggLancer_Message_MsgGetHomingAttackPosition : C_0086DCB0 {
+struct CMessageProcess_CMessageCallImp_BossEggLancer_Message_MsgGetHomingAttackPosition : CMessageProcess_MessageCallBase_LANCER {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
     CMessageProcess_CMessageCallImp_BossEggLancer_Message_MsgGetHomingAttackPosition(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~CMessageProcess_CMessageCallImp_BossEggLancer_Message_MsgGetHomingAttackPosition();
 };
-struct CMessageProcess_CMessageCallImp_BossEggLancer_Message_MsgSonicReactionAttackPosition : C_0086DCB0 {
+struct CMessageProcess_CMessageCallImp_BossEggLancer_Message_MsgSonicReactionAttackPosition : CMessageProcess_MessageCallBase_LANCER {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];

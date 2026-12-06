@@ -19,17 +19,17 @@ static inline SndMgr* Mgr() {
     return D_00873264;
 }
 extern "C" void func_001F9760(void*, const void*);
-struct C_0086C1D8 {
+struct CVector_BEETLE {
     f32 x, y, z;
-    C_0086C1D8(const C_0086C1D8& o) { func_001F9760(this, &o); }
-    virtual ~C_0086C1D8() {}
+    CVector_BEETLE(const CVector_BEETLE& o) { func_001F9760(this, &o); }
+    virtual ~CVector_BEETLE() {}
     virtual void unk_v1();
 };
-struct P { u8 p0[0x10]; C_0086C1D8 u10; };
+struct P { u8 p0[0x10]; CVector_BEETLE u10; };
 struct O { u8 p0[0x994]; P* u994; };
 struct Snd { s32 h; s32 id; s32 kind; };
 extern "C" void func_002C5000(void*, s32, s32, s32);
-extern "C" void func_002C50D0(void*, s32, C_0086C1D8*);
+extern "C" void func_002C50D0(void*, s32, CVector_BEETLE*);
 extern "C" s32 func_002C5C30(s32 id, s32 a, s32 b, s32 c);
 extern "C" s32 func_002C5D30(s32 id, const void* p, s32 a, s32 b, f32 f);
 extern "C" void func_00988330(O* o, Snd* s, s32 mode, s32 keep) {
@@ -39,7 +39,7 @@ extern "C" void func_00988330(O* o, Snd* s, s32 mode, s32 keep) {
         if (m && m->on && m->dev) func_002C5000(m->dev, h, -1, -1);
         s->h = -1;
     } else {
-        C_0086C1D8 v(o->u994->u10);
+        CVector_BEETLE v(o->u994->u10);
         if (mode == 0 && s->h == -1) {
             if (s->kind == 1) {
                 if (keep) s->h = func_002C5D30(s->id, &v, 0, 0, 500.0f);

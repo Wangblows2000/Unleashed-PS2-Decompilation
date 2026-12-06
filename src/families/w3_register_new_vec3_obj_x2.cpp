@@ -811,7 +811,7 @@ extern "C" void func_0048F480(void* self, void* list) {
 #if FAMILY_INSTANCE == 13
 // Family template: two consecutive registrations, each func_0010C250(list, key, new C_<vt>(D_<vec>)) as in
 // w3_register_new_vec3_obj: key from address D_0099A1E8 / D_0099AB28 via a one-word key object (sign-extended to long);
-// objects CMessageProcess_CMessageCallImp_clsBossEggDragoonIceChill_Message_MsgGetDamageInfo / CMessageProcess_CMessageCallImp_clsBossEggDragoonIceChill_Message_MsgDamageSuccess (size 0x18) derive from C_0086E300 (inline empty constructor) and take a 3-float vector
+// objects CMessageProcess_CMessageCallImp_clsBossEggDragoonIceChill_Message_MsgGetDamageInfo / CMessageProcess_CMessageCallImp_clsBossEggDragoonIceChill_Message_MsgDamageSuccess (size 0x18) derive from CMessageProcess_MessageCallBase_DRAGOON (inline empty constructor) and take a 3-float vector
 // by value (D_00999130 / D_00999140) into x/y/z, clearing the byte at +0x10. First argument unused. Names unknown.
 // SYMBOL: func_00998480
 #include "common.h"
@@ -825,14 +825,14 @@ struct UnkKeyFromAddr {
 #endif
 #ifndef DEF_C_0086E300
 #define DEF_C_0086E300
-struct C_0086E300 {
-    C_0086E300() {}
-    virtual ~C_0086E300();
+struct CMessageProcess_MessageCallBase_DRAGOON {
+    CMessageProcess_MessageCallBase_DRAGOON() {}
+    virtual ~CMessageProcess_MessageCallBase_DRAGOON();
 };
 #endif
 #ifndef DEF_C_0086EB70
 #define DEF_C_0086EB70
-struct CMessageProcess_CMessageCallImp_clsBossEggDragoonIceChill_Message_MsgGetDamageInfo : C_0086E300 {
+struct CMessageProcess_CMessageCallImp_clsBossEggDragoonIceChill_Message_MsgGetDamageInfo : CMessageProcess_MessageCallBase_DRAGOON {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -842,7 +842,7 @@ struct CMessageProcess_CMessageCallImp_clsBossEggDragoonIceChill_Message_MsgGetD
 #endif
 #ifndef DEF_C_0086EB60
 #define DEF_C_0086EB60
-struct CMessageProcess_CMessageCallImp_clsBossEggDragoonIceChill_Message_MsgDamageSuccess : C_0086E300 {
+struct CMessageProcess_CMessageCallImp_clsBossEggDragoonIceChill_Message_MsgDamageSuccess : CMessageProcess_MessageCallBase_DRAGOON {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -855,7 +855,7 @@ extern UnkVec3Arr D_00999130;
 extern u8 D_0099A1E8[];
 extern UnkVec3Arr D_00999140;
 extern u8 D_0099AB28[];
-void func_0010C250(void* list, long key, C_0086E300* obj);
+void func_0010C250(void* list, long key, CMessageProcess_MessageCallBase_DRAGOON* obj);
 }
 extern "C" void func_00998480(void* self, void* list) {
     {
@@ -873,7 +873,7 @@ extern "C" void func_00998480(void* self, void* list) {
 #if FAMILY_INSTANCE == 14
 // Family template: two consecutive registrations, each func_0010C250(list, key, new C_<vt>(D_<vec>)) as in
 // w3_register_new_vec3_obj: key from address D_0093C338 / D_0093D128 via a one-word key object (sign-extended to long);
-// objects CMessageProcess_CMessageCallImp_EnmEggFighterNormal_Message_MsgDamage / CMessageProcess_CMessageCallImp_EnmEggFighterNormal_Message_MsgHitEventCollision (size 0x18) derive from C_00862240 (inline empty constructor) and take a 3-float vector
+// objects CMessageProcess_CMessageCallImp_EnmEggFighterNormal_Message_MsgDamage / CMessageProcess_CMessageCallImp_EnmEggFighterNormal_Message_MsgHitEventCollision (size 0x18) derive from CMessageProcess_MessageCallBase_ENM_DAY (inline empty constructor) and take a 3-float vector
 // by value (D_0093BD28 / D_0093BD38) into x/y/z, clearing the byte at +0x10. First argument unused. Names unknown.
 // SYMBOL: func_008F4840
 #include "common.h"
@@ -887,14 +887,14 @@ struct UnkKeyFromAddr {
 #endif
 #ifndef DEF_C_00862240
 #define DEF_C_00862240
-struct C_00862240 {
-    C_00862240() {}
-    virtual ~C_00862240();
+struct CMessageProcess_MessageCallBase_ENM_DAY {
+    CMessageProcess_MessageCallBase_ENM_DAY() {}
+    virtual ~CMessageProcess_MessageCallBase_ENM_DAY();
 };
 #endif
 #ifndef DEF_C_00863C00
 #define DEF_C_00863C00
-struct CMessageProcess_CMessageCallImp_EnmEggFighterNormal_Message_MsgDamage : C_00862240 {
+struct CMessageProcess_CMessageCallImp_EnmEggFighterNormal_Message_MsgDamage : CMessageProcess_MessageCallBase_ENM_DAY {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -904,7 +904,7 @@ struct CMessageProcess_CMessageCallImp_EnmEggFighterNormal_Message_MsgDamage : C
 #endif
 #ifndef DEF_C_00863BF0
 #define DEF_C_00863BF0
-struct CMessageProcess_CMessageCallImp_EnmEggFighterNormal_Message_MsgHitEventCollision : C_00862240 {
+struct CMessageProcess_CMessageCallImp_EnmEggFighterNormal_Message_MsgHitEventCollision : CMessageProcess_MessageCallBase_ENM_DAY {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -917,7 +917,7 @@ extern UnkVec3Arr D_0093BD28;
 extern u8 D_0093C338[];
 extern UnkVec3Arr D_0093BD38;
 extern u8 D_0093D128[];
-void func_0010C250(void* list, long key, C_00862240* obj);
+void func_0010C250(void* list, long key, CMessageProcess_MessageCallBase_ENM_DAY* obj);
 }
 extern "C" void func_008F4840(void* self, void* list) {
     {
@@ -935,7 +935,7 @@ extern "C" void func_008F4840(void* self, void* list) {
 #if FAMILY_INSTANCE == 15
 // Family template: two consecutive registrations, each func_0010C250(list, key, new C_<vt>(D_<vec>)) as in
 // w3_register_new_vec3_obj: key from address D_0093C338 / D_0093EE38 via a one-word key object (sign-extended to long);
-// objects CMessageProcess_CMessageCallImp_CEnmNormalShield_Message_MsgDamage / CMessageProcess_CMessageCallImp_CEnmNormalShield_Message_MsgIsBrokenForecast (size 0x18) derive from C_00862240 (inline empty constructor) and take a 3-float vector
+// objects CMessageProcess_CMessageCallImp_CEnmNormalShield_Message_MsgDamage / CMessageProcess_CMessageCallImp_CEnmNormalShield_Message_MsgIsBrokenForecast (size 0x18) derive from CMessageProcess_MessageCallBase_ENM_DAY (inline empty constructor) and take a 3-float vector
 // by value (D_0093BF88 / D_0093BF98) into x/y/z, clearing the byte at +0x10. First argument unused. Names unknown.
 // SYMBOL: func_0090E8E0
 #include "common.h"
@@ -949,14 +949,14 @@ struct UnkKeyFromAddr {
 #endif
 #ifndef DEF_C_00862240
 #define DEF_C_00862240
-struct C_00862240 {
-    C_00862240() {}
-    virtual ~C_00862240();
+struct CMessageProcess_MessageCallBase_ENM_DAY {
+    CMessageProcess_MessageCallBase_ENM_DAY() {}
+    virtual ~CMessageProcess_MessageCallBase_ENM_DAY();
 };
 #endif
 #ifndef DEF_C_00865130
 #define DEF_C_00865130
-struct CMessageProcess_CMessageCallImp_CEnmNormalShield_Message_MsgDamage : C_00862240 {
+struct CMessageProcess_CMessageCallImp_CEnmNormalShield_Message_MsgDamage : CMessageProcess_MessageCallBase_ENM_DAY {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -966,7 +966,7 @@ struct CMessageProcess_CMessageCallImp_CEnmNormalShield_Message_MsgDamage : C_00
 #endif
 #ifndef DEF_C_00865120
 #define DEF_C_00865120
-struct CMessageProcess_CMessageCallImp_CEnmNormalShield_Message_MsgIsBrokenForecast : C_00862240 {
+struct CMessageProcess_CMessageCallImp_CEnmNormalShield_Message_MsgIsBrokenForecast : CMessageProcess_MessageCallBase_ENM_DAY {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -979,7 +979,7 @@ extern UnkVec3Arr D_0093BF88;
 extern u8 D_0093C338[];
 extern UnkVec3Arr D_0093BF98;
 extern u8 D_0093EE38[];
-void func_0010C250(void* list, long key, C_00862240* obj);
+void func_0010C250(void* list, long key, CMessageProcess_MessageCallBase_ENM_DAY* obj);
 }
 extern "C" void func_0090E8E0(void* self, void* list) {
     {
@@ -997,7 +997,7 @@ extern "C" void func_0090E8E0(void* self, void* list) {
 #if FAMILY_INSTANCE == 16
 // Family template: two consecutive registrations, each func_0010C250(list, key, new C_<vt>(D_<vec>)) as in
 // w3_register_new_vec3_obj: key from address D_0093C338 / D_0093D128 via a one-word key object (sign-extended to long);
-// objects CMessageProcess_CMessageCallImp_EnmBigChaser_Message_MsgDamage / CMessageProcess_CMessageCallImp_EnmBigChaser_Message_MsgHitEventCollision (size 0x18) derive from C_00862240 (inline empty constructor) and take a 3-float vector
+// objects CMessageProcess_CMessageCallImp_EnmBigChaser_Message_MsgDamage / CMessageProcess_CMessageCallImp_EnmBigChaser_Message_MsgHitEventCollision (size 0x18) derive from CMessageProcess_MessageCallBase_ENM_DAY (inline empty constructor) and take a 3-float vector
 // by value (D_0093C070 / D_0093C080) into x/y/z, clearing the byte at +0x10. First argument unused. Names unknown.
 // SYMBOL: func_0091C580
 #include "common.h"
@@ -1011,14 +1011,14 @@ struct UnkKeyFromAddr {
 #endif
 #ifndef DEF_C_00862240
 #define DEF_C_00862240
-struct C_00862240 {
-    C_00862240() {}
-    virtual ~C_00862240();
+struct CMessageProcess_MessageCallBase_ENM_DAY {
+    CMessageProcess_MessageCallBase_ENM_DAY() {}
+    virtual ~CMessageProcess_MessageCallBase_ENM_DAY();
 };
 #endif
 #ifndef DEF_C_00865620
 #define DEF_C_00865620
-struct CMessageProcess_CMessageCallImp_EnmBigChaser_Message_MsgDamage : C_00862240 {
+struct CMessageProcess_CMessageCallImp_EnmBigChaser_Message_MsgDamage : CMessageProcess_MessageCallBase_ENM_DAY {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -1028,7 +1028,7 @@ struct CMessageProcess_CMessageCallImp_EnmBigChaser_Message_MsgDamage : C_008622
 #endif
 #ifndef DEF_C_00865610
 #define DEF_C_00865610
-struct CMessageProcess_CMessageCallImp_EnmBigChaser_Message_MsgHitEventCollision : C_00862240 {
+struct CMessageProcess_CMessageCallImp_EnmBigChaser_Message_MsgHitEventCollision : CMessageProcess_MessageCallBase_ENM_DAY {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -1041,7 +1041,7 @@ extern UnkVec3Arr D_0093C070;
 extern u8 D_0093C338[];
 extern UnkVec3Arr D_0093C080;
 extern u8 D_0093D128[];
-void func_0010C250(void* list, long key, C_00862240* obj);
+void func_0010C250(void* list, long key, CMessageProcess_MessageCallBase_ENM_DAY* obj);
 }
 extern "C" void func_0091C580(void* self, void* list) {
     {
@@ -1059,7 +1059,7 @@ extern "C" void func_0091C580(void* self, void* list) {
 #if FAMILY_INSTANCE == 17
 // Family template: two consecutive registrations, each func_0010C250(list, key, new C_<vt>(D_<vec>)) as in
 // w3_register_new_vec3_obj: key from address D_0099E058 / D_0099E148 via a one-word key object (sign-extended to long);
-// objects CMessageProcess_CMessageCallImp_BossDarkGaiaThonicShockWave_Message_MsgHitEventCollision / CMessageProcess_CMessageCallImp_BossDarkGaiaThonicShockWave_Message_MsgGetDamageInfo (size 0x18) derive from C_0086FC60 (inline empty constructor) and take a 3-float vector
+// objects CMessageProcess_CMessageCallImp_BossDarkGaiaThonicShockWave_Message_MsgHitEventCollision / CMessageProcess_CMessageCallImp_BossDarkGaiaThonicShockWave_Message_MsgGetDamageInfo (size 0x18) derive from CMessageProcess_MessageCallBase_KEEPER (inline empty constructor) and take a 3-float vector
 // by value (D_0099DA30 / D_0099DA40) into x/y/z, clearing the byte at +0x10. First argument unused. Names unknown.
 // SYMBOL: func_0099C5D0
 #include "common.h"
@@ -1073,14 +1073,14 @@ struct UnkKeyFromAddr {
 #endif
 #ifndef DEF_C_0086FC60
 #define DEF_C_0086FC60
-struct C_0086FC60 {
-    C_0086FC60() {}
-    virtual ~C_0086FC60();
+struct CMessageProcess_MessageCallBase_KEEPER {
+    CMessageProcess_MessageCallBase_KEEPER() {}
+    virtual ~CMessageProcess_MessageCallBase_KEEPER();
 };
 #endif
 #ifndef DEF_C_0086FF20
 #define DEF_C_0086FF20
-struct CMessageProcess_CMessageCallImp_BossDarkGaiaThonicShockWave_Message_MsgHitEventCollision : C_0086FC60 {
+struct CMessageProcess_CMessageCallImp_BossDarkGaiaThonicShockWave_Message_MsgHitEventCollision : CMessageProcess_MessageCallBase_KEEPER {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -1090,7 +1090,7 @@ struct CMessageProcess_CMessageCallImp_BossDarkGaiaThonicShockWave_Message_MsgHi
 #endif
 #ifndef DEF_C_0086FF10
 #define DEF_C_0086FF10
-struct CMessageProcess_CMessageCallImp_BossDarkGaiaThonicShockWave_Message_MsgGetDamageInfo : C_0086FC60 {
+struct CMessageProcess_CMessageCallImp_BossDarkGaiaThonicShockWave_Message_MsgGetDamageInfo : CMessageProcess_MessageCallBase_KEEPER {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -1103,7 +1103,7 @@ extern UnkVec3Arr D_0099DA30;
 extern u8 D_0099E058[];
 extern UnkVec3Arr D_0099DA40;
 extern u8 D_0099E148[];
-void func_0010C250(void* list, long key, C_0086FC60* obj);
+void func_0010C250(void* list, long key, CMessageProcess_MessageCallBase_KEEPER* obj);
 }
 extern "C" void func_0099C5D0(void* self, void* list) {
     {
@@ -1121,7 +1121,7 @@ extern "C" void func_0099C5D0(void* self, void* list) {
 #if FAMILY_INSTANCE == 18
 // Family template: two consecutive registrations, each func_0010C250(list, key, new C_<vt>(D_<vec>)) as in
 // w3_register_new_vec3_obj: key from address D_009A38E8 / D_009A3958 via a one-word key object (sign-extended to long);
-// objects CMessageProcess_CMessageCallImp_BossIceBreath_Message_MsgGetDamageInfo / CMessageProcess_CMessageCallImp_BossIceBreath_Message_MsgHitEventCollision (size 0x18) derive from C_0086CB30 (inline empty constructor) and take a 3-float vector
+// objects CMessageProcess_CMessageCallImp_BossIceBreath_Message_MsgGetDamageInfo / CMessageProcess_CMessageCallImp_BossIceBreath_Message_MsgHitEventCollision (size 0x18) derive from CMessageProcess_MessageCallBase_MORAY (inline empty constructor) and take a 3-float vector
 // by value (D_009A3508 / D_009A3518) into x/y/z, clearing the byte at +0x10. First argument unused. Names unknown.
 // SYMBOL: func_00998620
 #include "common.h"
@@ -1135,14 +1135,14 @@ struct UnkKeyFromAddr {
 #endif
 #ifndef DEF_C_0086CB30
 #define DEF_C_0086CB30
-struct C_0086CB30 {
-    C_0086CB30() {}
-    virtual ~C_0086CB30();
+struct CMessageProcess_MessageCallBase_MORAY {
+    CMessageProcess_MessageCallBase_MORAY() {}
+    virtual ~CMessageProcess_MessageCallBase_MORAY();
 };
 #endif
 #ifndef DEF_C_0086CEE0
 #define DEF_C_0086CEE0
-struct CMessageProcess_CMessageCallImp_BossIceBreath_Message_MsgGetDamageInfo : C_0086CB30 {
+struct CMessageProcess_CMessageCallImp_BossIceBreath_Message_MsgGetDamageInfo : CMessageProcess_MessageCallBase_MORAY {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -1152,7 +1152,7 @@ struct CMessageProcess_CMessageCallImp_BossIceBreath_Message_MsgGetDamageInfo : 
 #endif
 #ifndef DEF_C_0086CED0
 #define DEF_C_0086CED0
-struct CMessageProcess_CMessageCallImp_BossIceBreath_Message_MsgHitEventCollision : C_0086CB30 {
+struct CMessageProcess_CMessageCallImp_BossIceBreath_Message_MsgHitEventCollision : CMessageProcess_MessageCallBase_MORAY {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -1165,7 +1165,7 @@ extern UnkVec3Arr D_009A3508;
 extern u8 D_009A38E8[];
 extern UnkVec3Arr D_009A3518;
 extern u8 D_009A3958[];
-void func_0010C250(void* list, long key, C_0086CB30* obj);
+void func_0010C250(void* list, long key, CMessageProcess_MessageCallBase_MORAY* obj);
 }
 extern "C" void func_00998620(void* self, void* list) {
     {
@@ -1183,7 +1183,7 @@ extern "C" void func_00998620(void* self, void* list) {
 #if FAMILY_INSTANCE == 19
 // Family template: two consecutive registrations, each func_0010C250(list, key, new C_<vt>(D_<vec>)) as in
 // w3_register_new_vec3_obj: key from address D_009A38E8 / D_009A3958 via a one-word key object (sign-extended to long);
-// objects CMessageProcess_CMessageCallImp_BossResetAttack_Message_MsgGetDamageInfo / CMessageProcess_CMessageCallImp_BossResetAttack_Message_MsgHitEventCollision (size 0x18) derive from C_0086CB30 (inline empty constructor) and take a 3-float vector
+// objects CMessageProcess_CMessageCallImp_BossResetAttack_Message_MsgGetDamageInfo / CMessageProcess_CMessageCallImp_BossResetAttack_Message_MsgHitEventCollision (size 0x18) derive from CMessageProcess_MessageCallBase_MORAY (inline empty constructor) and take a 3-float vector
 // by value (D_009A3678 / D_009A3688) into x/y/z, clearing the byte at +0x10. First argument unused. Names unknown.
 // SYMBOL: func_0099FD40
 #include "common.h"
@@ -1197,14 +1197,14 @@ struct UnkKeyFromAddr {
 #endif
 #ifndef DEF_C_0086CB30
 #define DEF_C_0086CB30
-struct C_0086CB30 {
-    C_0086CB30() {}
-    virtual ~C_0086CB30();
+struct CMessageProcess_MessageCallBase_MORAY {
+    CMessageProcess_MessageCallBase_MORAY() {}
+    virtual ~CMessageProcess_MessageCallBase_MORAY();
 };
 #endif
 #ifndef DEF_C_0086D3E0
 #define DEF_C_0086D3E0
-struct CMessageProcess_CMessageCallImp_BossResetAttack_Message_MsgGetDamageInfo : C_0086CB30 {
+struct CMessageProcess_CMessageCallImp_BossResetAttack_Message_MsgGetDamageInfo : CMessageProcess_MessageCallBase_MORAY {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -1214,7 +1214,7 @@ struct CMessageProcess_CMessageCallImp_BossResetAttack_Message_MsgGetDamageInfo 
 #endif
 #ifndef DEF_C_0086D3D0
 #define DEF_C_0086D3D0
-struct CMessageProcess_CMessageCallImp_BossResetAttack_Message_MsgHitEventCollision : C_0086CB30 {
+struct CMessageProcess_CMessageCallImp_BossResetAttack_Message_MsgHitEventCollision : CMessageProcess_MessageCallBase_MORAY {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -1227,7 +1227,7 @@ extern UnkVec3Arr D_009A3678;
 extern u8 D_009A38E8[];
 extern UnkVec3Arr D_009A3688;
 extern u8 D_009A3958[];
-void func_0010C250(void* list, long key, C_0086CB30* obj);
+void func_0010C250(void* list, long key, CMessageProcess_MessageCallBase_MORAY* obj);
 }
 extern "C" void func_0099FD40(void* self, void* list) {
     {
@@ -1245,7 +1245,7 @@ extern "C" void func_0099FD40(void* self, void* list) {
 #if FAMILY_INSTANCE == 20
 // Family template: two consecutive registrations, each func_0010C250(list, key, new C_<vt>(D_<vec>)) as in
 // w3_register_new_vec3_obj: key from address D_009A38A8 / D_009A3998 via a one-word key object (sign-extended to long);
-// objects CMessageProcess_CMessageCallImp_BossBarrierDevice_Message_MsgGetPosition / CMessageProcess_CMessageCallImp_BossBarrierDevice_Message_MsgDamage (size 0x18) derive from C_0086CB30 (inline empty constructor) and take a 3-float vector
+// objects CMessageProcess_CMessageCallImp_BossBarrierDevice_Message_MsgGetPosition / CMessageProcess_CMessageCallImp_BossBarrierDevice_Message_MsgDamage (size 0x18) derive from CMessageProcess_MessageCallBase_MORAY (inline empty constructor) and take a 3-float vector
 // by value (D_009A36A8 / D_009A36B8) into x/y/z, clearing the byte at +0x10. First argument unused. Names unknown.
 // SYMBOL: func_009A2030
 #include "common.h"
@@ -1259,14 +1259,14 @@ struct UnkKeyFromAddr {
 #endif
 #ifndef DEF_C_0086CB30
 #define DEF_C_0086CB30
-struct C_0086CB30 {
-    C_0086CB30() {}
-    virtual ~C_0086CB30();
+struct CMessageProcess_MessageCallBase_MORAY {
+    CMessageProcess_MessageCallBase_MORAY() {}
+    virtual ~CMessageProcess_MessageCallBase_MORAY();
 };
 #endif
 #ifndef DEF_C_0086D4F0
 #define DEF_C_0086D4F0
-struct CMessageProcess_CMessageCallImp_BossBarrierDevice_Message_MsgGetPosition : C_0086CB30 {
+struct CMessageProcess_CMessageCallImp_BossBarrierDevice_Message_MsgGetPosition : CMessageProcess_MessageCallBase_MORAY {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -1276,7 +1276,7 @@ struct CMessageProcess_CMessageCallImp_BossBarrierDevice_Message_MsgGetPosition 
 #endif
 #ifndef DEF_C_0086D4E0
 #define DEF_C_0086D4E0
-struct CMessageProcess_CMessageCallImp_BossBarrierDevice_Message_MsgDamage : C_0086CB30 {
+struct CMessageProcess_CMessageCallImp_BossBarrierDevice_Message_MsgDamage : CMessageProcess_MessageCallBase_MORAY {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -1289,7 +1289,7 @@ extern UnkVec3Arr D_009A36A8;
 extern u8 D_009A38A8[];
 extern UnkVec3Arr D_009A36B8;
 extern u8 D_009A3998[];
-void func_0010C250(void* list, long key, C_0086CB30* obj);
+void func_0010C250(void* list, long key, CMessageProcess_MessageCallBase_MORAY* obj);
 }
 extern "C" void func_009A2030(void* self, void* list) {
     {
@@ -1307,7 +1307,7 @@ extern "C" void func_009A2030(void* self, void* list) {
 #if FAMILY_INSTANCE == 21
 // Family template: two consecutive registrations, each func_0010C250(list, key, new C_<vt>(D_<vec>)) as in
 // w3_register_new_vec3_obj: key from address D_0099E088 / D_0099E0F8 via a one-word key object (sign-extended to long);
-// objects CMessageProcess_CMessageCallImp_BossShockWave_Message_MsgHitEventCollision / CMessageProcess_CMessageCallImp_BossShockWave_Message_MsgGetDamageInfo (size 0x18) derive from C_0086BAC0 (inline empty constructor) and take a 3-float vector
+// objects CMessageProcess_CMessageCallImp_BossShockWave_Message_MsgHitEventCollision / CMessageProcess_CMessageCallImp_BossShockWave_Message_MsgGetDamageInfo (size 0x18) derive from CMessageProcess_MessageCallBase_PHOENIX (inline empty constructor) and take a 3-float vector
 // by value (D_0099DF90 / D_0099DFA0) into x/y/z, clearing the byte at +0x10. First argument unused. Names unknown.
 // SYMBOL: func_0099C140
 #include "common.h"
@@ -1321,14 +1321,14 @@ struct UnkKeyFromAddr {
 #endif
 #ifndef DEF_C_0086BAC0
 #define DEF_C_0086BAC0
-struct C_0086BAC0 {
-    C_0086BAC0() {}
-    virtual ~C_0086BAC0();
+struct CMessageProcess_MessageCallBase_PHOENIX {
+    CMessageProcess_MessageCallBase_PHOENIX() {}
+    virtual ~CMessageProcess_MessageCallBase_PHOENIX();
 };
 #endif
 #ifndef DEF_C_0086BF00
 #define DEF_C_0086BF00
-struct CMessageProcess_CMessageCallImp_BossShockWave_Message_MsgHitEventCollision : C_0086BAC0 {
+struct CMessageProcess_CMessageCallImp_BossShockWave_Message_MsgHitEventCollision : CMessageProcess_MessageCallBase_PHOENIX {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -1338,7 +1338,7 @@ struct CMessageProcess_CMessageCallImp_BossShockWave_Message_MsgHitEventCollisio
 #endif
 #ifndef DEF_C_0086BEF0
 #define DEF_C_0086BEF0
-struct CMessageProcess_CMessageCallImp_BossShockWave_Message_MsgGetDamageInfo : C_0086BAC0 {
+struct CMessageProcess_CMessageCallImp_BossShockWave_Message_MsgGetDamageInfo : CMessageProcess_MessageCallBase_PHOENIX {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -1351,7 +1351,7 @@ extern UnkVec3Arr D_0099DF90;
 extern u8 D_0099E088[];
 extern UnkVec3Arr D_0099DFA0;
 extern u8 D_0099E0F8[];
-void func_0010C250(void* list, long key, C_0086BAC0* obj);
+void func_0010C250(void* list, long key, CMessageProcess_MessageCallBase_PHOENIX* obj);
 }
 extern "C" void func_0099C140(void* self, void* list) {
     {

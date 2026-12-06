@@ -86,34 +86,34 @@ extern "C" UnkSharedPtr Message_MsgGet2DPathPNT_MakeSharedPtr(u32 a0, u32 a1, u3
 // 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Field meanings UNKNOWN.
 // SYMBOL: Message_MsgGetForwardPathInfo_MakeSharedPtr_ENM_DAY
 #include "common.h"
-struct C_008621C0 {
+struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
     long weak_count_;
-    C_008621C0() : use_count_(1), weak_count_(1) {}
-    virtual ~C_008621C0() {}
+    boost_detail_sp_counted_base_ENM_DAY() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_ENM_DAY() {}
 };
-struct C_00862330 {
-    virtual ~C_00862330() {}
+struct std_exception_ENM_DAY {
+    virtual ~std_exception_ENM_DAY() {}
 };
-struct C_00862320 : C_00862330 {
+struct std_bad_alloc_ENM_DAY : std_exception_ENM_DAY {
 };
 extern "C" {
-void func_000D15C0(const C_00862330& e);
+void func_000D15C0(const std_exception_ENM_DAY& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_00862350 {
+struct CMessage_ENM_DAY {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_00862350() { unk0 = 0; }
-    virtual ~C_00862350();
+    CMessage_ENM_DAY() { unk0 = 0; }
+    virtual ~CMessage_ENM_DAY();
 };
-struct C_00862340 : C_00862350 {
-    C_00862340() {}
-    virtual ~C_00862340();
+struct CMessageTypeGet_ENM_DAY : CMessage_ENM_DAY {
+    CMessageTypeGet_ENM_DAY() {}
+    virtual ~CMessageTypeGet_ENM_DAY();
 };
-struct Message_MsgGetForwardPathInfo : C_00862340 {
+struct Message_MsgGetForwardPathInfo : CMessageTypeGet_ENM_DAY {
     u32 unk10;
     u32 unk14;
     u32 unk18;
@@ -124,19 +124,19 @@ struct Message_MsgGetForwardPathInfo : C_00862340 {
     Message_MsgGetForwardPathInfo(u32 a0, u32 a1, u32 a2, u32 a3) : unk10(a0), unk14(a1), unk18(a2), unk1C(a3) {}
     virtual ~Message_MsgGetForwardPathInfo();
 };
-struct boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathInfo : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathInfo : boost_detail_sp_counted_base_ENM_DAY {
     Message_MsgGetForwardPathInfo* px_;
     boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathInfo(Message_MsgGetForwardPathInfo* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathInfo();
 };
 extern "C" void func_008D2760(void* pn, Message_MsgGetForwardPathInfo* p, Message_MsgGetForwardPathInfo* q);
 struct UnkSharedCount {
-    C_008621C0* pi_;
+    boost_detail_sp_counted_base_ENM_DAY* pi_;
     UnkSharedCount(Message_MsgGetForwardPathInfo* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathInfo(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_00862320());
+            func_000D15C0(std_bad_alloc_ENM_DAY());
         }
     }
 };

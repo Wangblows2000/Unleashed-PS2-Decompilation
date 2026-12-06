@@ -1,14 +1,14 @@
 #include "common.h"
 extern "C" void func_001F9760(void*, const void*);
-struct C_0086FC70 {
+struct CVector_KEEPER {
     f32 x; f32 y; f32 z;
-    C_0086FC70(const C_0086FC70& o) { func_001F9760(this, &o); }
-    virtual ~C_0086FC70() {}
+    CVector_KEEPER(const CVector_KEEPER& o) { func_001F9760(this, &o); }
+    virtual ~CVector_KEEPER() {}
 };
 extern "C" void func_001FA490(void* d, const void* s);
 struct M { u8 b[0x40]; M(const M& o) { func_001FA490(this, &o); } };
 extern "C" M D_007C2DE0;
-extern "C" const C_0086FC70 D_007C2DD0;
+extern "C" const CVector_KEEPER D_007C2DD0;
 struct P { u8 u0[0x18]; s32 u18; };
 struct G { s32 a; s32 b; u8 c; };
 struct O {
@@ -54,7 +54,7 @@ extern "C" void func_0098E990(O* s, const void* pos, f32 t) {
         if (s->u1248 == 0) {
             PLAY(D_0099DDF4, pos)
             {
-                C_0086FC70 v(D_007C2DD0);
+                CVector_KEEPER v(D_007C2DD0);
                 PLAY(D_0099DEF4, &v)
             }
             {

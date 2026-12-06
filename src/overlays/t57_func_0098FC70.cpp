@@ -91,15 +91,15 @@ static inline void play(s32 id, s32 k) {
     if (m && m->b0 && m->p8) func_002C1A00(m->p8, id, k);
 }
 extern "C" void func_001F9760(void*, const void*);
-struct C_0086DC28 {
+struct CVector_LANCER {
     f32 x, y, z;
-    C_0086DC28(const C_0086DC28& o) { func_001F9760(this, &o); }
-    virtual ~C_0086DC28() {}
+    CVector_LANCER(const CVector_LANCER& o) { func_001F9760(this, &o); }
+    virtual ~CVector_LANCER() {}
 };
-struct C_0086DB50 { s32 a; char pad[8]; C_0086DB50() : a(0) {} virtual ~C_0086DB50() {} };
-struct C_0086DB00 : C_0086DB50 { u8 b; C_0086DB00() : b(0) {} virtual ~C_0086DB00() {} };
-struct C_0086DAE0 : C_0086DB50 { C_0086DC28 v; C_0086DAE0(const C_0086DC28& p) : v(p) {} virtual ~C_0086DAE0() {} };
-struct C_0086DAC0 : C_0086DB50 { C_0086DAC0() {} virtual ~C_0086DAC0() {} };
+struct CMessage_LANCER { s32 a; char pad[8]; CMessage_LANCER() : a(0) {} virtual ~CMessage_LANCER() {} };
+struct C_0086DB00 : CMessage_LANCER { u8 b; C_0086DB00() : b(0) {} virtual ~C_0086DB00() {} };
+struct Message_MsgSetPosition_LANCER : CMessage_LANCER { CVector_LANCER v; Message_MsgSetPosition_LANCER(const CVector_LANCER& p) : v(p) {} virtual ~Message_MsgSetPosition_LANCER() {} };
+struct Message_MsgResetVelocity_LANCER : CMessage_LANCER { Message_MsgResetVelocity_LANCER() {} virtual ~Message_MsgResetVelocity_LANCER() {} };
 struct G0 { u8 p[0x1C]; };
 struct G : G0 {
     virtual void v0();
@@ -147,7 +147,7 @@ struct G : G0 {
     virtual void v42();
     virtual void v43();
     virtual void v44();
-    virtual void v45(const C_0086DAC0&);
+    virtual void v45(const Message_MsgResetVelocity_LANCER&);
     virtual void v46();
     virtual void v47();
     virtual void v48();
@@ -166,7 +166,7 @@ struct G : G0 {
     virtual void v61();
     virtual void v62();
     virtual void v63();
-    virtual void v64(const C_0086DAE0&);
+    virtual void v64(const Message_MsgSetPosition_LANCER&);
     virtual void v65();
     virtual void v66();
     virtual void v67();
@@ -250,7 +250,7 @@ struct GD { u8 p[0x7EC]; s32 w7EC; };
 extern GD* D_00872CE8;
 extern void* D_00872F48;
 extern "C" char D_0099D460[];
-extern "C" const C_0086DC28 D_0099D000;
+extern "C" const CVector_LANCER D_0099D000;
 extern "C" E* func_00164070(S*);
 extern "C" void func_009909A0(S*, s32);
 extern "C" G* func_001ED790(void*, s32, s32);
@@ -293,11 +293,11 @@ extern "C" void BossEggLancer_CStateDie_vfunc04_LANCER(S* s) {
     if (e->w11AC != 2) {
         D_00872CE8->w7EC = 0;
         InvokeTargetByIdWithFileLine((char*)e + 0x20, D_0099D460, 0x1150, func_001ED750(D_00872F48, 0, 0), func_00993C70());
-        C_0086DC28 a(D_0099D000);
+        CVector_LANCER a(D_0099D000);
         a.y += 1.0f;
-        C_0086DAE0 o1(a);
+        Message_MsgSetPosition_LANCER o1(a);
         func_001ED790(D_00872F48, 0, 0)->v64(o1);
-        C_0086DAC0 o2;
+        Message_MsgResetVelocity_LANCER o2;
         func_001ED790(D_00872F48, 0, 0)->v45(o2);
         s->f80 = 80.0f;
     } else {

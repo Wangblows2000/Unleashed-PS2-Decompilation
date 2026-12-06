@@ -1,9 +1,9 @@
 #include "common.h"
 extern "C" void func_001F94C0(void*);
-struct C_0086F090 {
+struct CVector_GAIA_2ND {
     f32 x, y, z;
-    C_0086F090() { func_001F94C0(this); }
-    virtual ~C_0086F090() {}
+    CVector_GAIA_2ND() { func_001F94C0(this); }
+    virtual ~CVector_GAIA_2ND() {}
 };
 struct Cnt { s64 use; s64 weak; virtual void v0(); virtual void dispose(); virtual void destroy(); };
 struct SC {
@@ -41,7 +41,7 @@ extern "C" char D_007C2DD0[];
 extern "C" char D_0099D8E8[];
 extern "C" s32 func_002C5D30(u32 id, const void* a, s32 b, s32 c, f32 d);
 extern "C" s32 func_002C5C30(u32 id, s32 a, s32 b, s32 c);
-extern "C" void func_00985A60(O*, C_0086F090*, f32);
+extern "C" void func_00985A60(O*, CVector_GAIA_2ND*, f32);
 extern "C" SP func_001620C0(void*, const CO_00992360_00994490&, f32);
 static inline s32 sndAt(u8 flag, const void* pos) {
     u32 id = D_0099D260[0];
@@ -51,7 +51,7 @@ static inline s32 sndAt(u8 flag, const void* pos) {
 static inline s32 snd(O* o, f32 sc) {
     u8 flag = D_0099D264[0];
     if (flag) {
-        C_0086F090 v;
+        CVector_GAIA_2ND v;
         func_00985A60(o, &v, sc * D_0099D26C[0]);
         return sndAt(flag, &v);
     }

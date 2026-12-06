@@ -1,13 +1,13 @@
 #include "common.h"
-class C_0086C1D8 {
+class CVector_BEETLE {
 public:
     f32 x, y, z;
-    C_0086C1D8(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    C_0086C1D8(const C_0086C1D8& o);
-    virtual ~C_0086C1D8() {}
+    CVector_BEETLE(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    CVector_BEETLE(const CVector_BEETLE& o);
+    virtual ~CVector_BEETLE() {}
 };
-extern "C" void func_001F9760(C_0086C1D8* d, const C_0086C1D8* s);
-inline C_0086C1D8::C_0086C1D8(const C_0086C1D8& o) { func_001F9760(this, &o); }
+extern "C" void func_001F9760(CVector_BEETLE* d, const CVector_BEETLE* s);
+inline CVector_BEETLE::CVector_BEETLE(const CVector_BEETLE& o) { func_001F9760(this, &o); }
 struct Cnt {
     long use_count_;
     long weak_count_;
@@ -64,12 +64,12 @@ static inline CC_0098F600 make(Idx k0) {
 }
 struct S { u8 p0[4]; u16 u4; u8 p6[0x20 - 6]; u8 u20[0x4D0 - 0x20]; u8 u4D0[0x10]; };
 struct X { s32 v; };
-class DV : public C_0086C1D8 { public: DV(); };
+class DV : public CVector_BEETLE { public: DV(); };
 extern "C" DV func_001F9D00(void* p);
 extern "C" u32 func_002A61B0(void* a, const CC_0098F600& b);
 extern "C" s32 func_00680488();
 extern "C" void func_009885A0(S* s, s32 n);
-extern "C" SP func_0098DBA0(const u32& m, const C_0086C1D8& a, const C_0086C1D8& b);
+extern "C" SP func_0098DBA0(const u32& m, const CVector_BEETLE& a, const CVector_BEETLE& b);
 inline u32 getmask(Idx k0) {
     CC_0098F600 m;
     m = make(k0);
@@ -78,8 +78,8 @@ inline u32 getmask(Idx k0) {
 extern "C" void InvokeTargetByIdWithFileLine(void* a, void* b, s32 c, s32 d, SP e);
 extern "C" s32 func_00984360(S* s, X* a) {
     if (s->u4 & 1) return 0;
-    C_0086C1D8 p(func_001F9D00(s->u4D0));
-    C_0086C1D8 z(0.0f, 0.0f, 0.0f);
+    CVector_BEETLE p(func_001F9D00(s->u4D0));
+    CVector_BEETLE z(0.0f, 0.0f, 0.0f);
     u32 mask = getmask(D_008731DC);
     func_009885A0(s, (func_00680488() % 2) ? 4 : 5);
     {

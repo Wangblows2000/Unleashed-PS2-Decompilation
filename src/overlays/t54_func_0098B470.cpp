@@ -50,22 +50,22 @@ public:
 };
 extern "C" void func_001F94C0(void*);
 extern "C" void func_001F9760(void*, const void*);
-struct C_0086C1D8 {
+struct CVector_BEETLE {
     f32 x, y, z;
-    C_0086C1D8() { func_001F94C0(this); }
-    C_0086C1D8(const C_0086C1D8& o) { func_001F9760(this, &o); }
-    virtual ~C_0086C1D8() {}
+    CVector_BEETLE() { func_001F94C0(this); }
+    CVector_BEETLE(const CVector_BEETLE& o) { func_001F9760(this, &o); }
+    virtual ~CVector_BEETLE() {}
     virtual void unk_v1();
 };
-struct P { u8 p0[0x28]; f32 f28; u8 p1[0x74 - 0x2C]; f32 f74; u8 p2[0x90 - 0x78]; C_0086C1D8 u90; };
+struct P { u8 p0[0x28]; f32 f28; u8 p1[0x74 - 0x2C]; f32 f74; u8 p2[0x90 - 0x78]; CVector_BEETLE u90; };
 struct T { u8 p0[0x5C]; O* u5C; P* u60; s32 u64; s32 u68; };
 extern "C" s32 D_00872AB0;
 extern "C" char D_00997958[];
-extern "C" void func_004475C0(P*, C_0086C1D8*);
+extern "C" void func_004475C0(P*, CVector_BEETLE*);
 extern "C" s32 func_00447530(P*, s32, f32, f32);
 extern "C" s32 func_00447B20(P*, f32, f32);
 extern "C" SP func_0098B9B0(P*);
-extern "C" void func_00238560(void*, C_0086C1D8*, f32);
+extern "C" void func_00238560(void*, CVector_BEETLE*, f32);
 extern "C" void func_00987590(O*, s32);
 extern "C" void func_00987EF0(O*, s32);
 extern "C" void func_0098C600(O*, s32);
@@ -79,10 +79,10 @@ static inline void Play(s32 id, s32 v) {
 }
 extern "C" void BossEggBeetle_CStateScissors2DSide_vfunc05_BEETLE(T* s) {
     if (s->u5C->uD64 <= 0) {
-        C_0086C1D8 p(s->u60->u90);
+        CVector_BEETLE p(s->u60->u90);
         func_004475C0(s->u60, &p);
     } else {
-        C_0086C1D8 v;
+        CVector_BEETLE v;
         SP r = func_0098B9B0(s->u60);
         func_00238560(r.px, &v, s->u60->f74 + s->u60->f28);
         func_004475C0(s->u60, &v);

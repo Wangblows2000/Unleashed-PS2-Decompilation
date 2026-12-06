@@ -1,16 +1,16 @@
 #include "common.h"
-class C_0086BA78 {
+class CVector_PHOENIX {
 public:
     f32 x, y, z;
-    virtual ~C_0086BA78() {}
+    virtual ~CVector_PHOENIX() {}
 };
 extern "C" s32 func_002C5D30(s32, const void*, f32, s32, s32);
 extern "C" s32 func_002C5C30(s32, s32, s32, s32);
 struct G {
     s32 a; s32 b; u8 c;
-    s32 Play(const C_0086BA78& pos);
+    s32 Play(const CVector_PHOENIX& pos);
 };
-inline s32 G::Play(const C_0086BA78& pos) {
+inline s32 G::Play(const CVector_PHOENIX& pos) {
     G* g = this;
     s32 r;
     if (g != 0) {
@@ -29,7 +29,7 @@ struct Q { u8 b[0x40]; };
 struct F8 { s32 a, b; F8(s32 x, s32 y) { b = y; a = x; } };
 struct P2 { u8 p0[0x110]; V4 v110; };
 struct O {
-    u8 p0[0x4D0]; Q u4D0; u8 p1[0x520 - 0x510]; C_0086BA78 u520; u8 p2[0xA28 - 0x530]; void* uA28; s32 uA2C;
+    u8 p0[0x4D0]; Q u4D0; u8 p1[0x520 - 0x510]; CVector_PHOENIX u520; u8 p2[0xA28 - 0x530]; void* uA28; s32 uA2C;
     u8 p3[0xA48 - 0xA30]; f32 uA48; u8 p4[0xB78 - 0xA4C]; s32 uB78; u8 p5[4]; V4 uB80; V4 uB90; V4 uBA0;
     u8 p6[0xC28 - 0xBB0]; f32 uC28, uC2C, uC30, uC34, uC38; s32 uC3C; f32 uC40, uC44;
     u8 p7[0xF14 - 0xC48]; s32* uF14; u8 p8[4]; void* uF1C; u8 p9[0x10F0 - 0xF20]; s32 u10F0;
@@ -66,7 +66,7 @@ extern "C" void* func_00539830(void*, void*, void*, int, int);
 extern "C" void func_00990B90(void*);
 extern "C" void func_009875B0(O*, s32, Q*);
 extern "C" void func_009876E0(O*, s32);
-extern "C" C_0086BA78 func_001F9D00(const Q&);
+extern "C" CVector_PHOENIX func_001F9D00(const Q&);
 extern "C" void func_009867E0(O*);
 extern "C" void func_00986DC0(O*);
 extern "C" void func_00995560(O*);

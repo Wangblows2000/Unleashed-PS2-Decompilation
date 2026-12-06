@@ -1,12 +1,12 @@
 #include "common.h"
 extern "C" void func_001F94C0(void*);
-struct C_0086E170 {
+struct CVector_DRAGOON {
     f32 x, y, z;
-    C_0086E170() { func_001F94C0(this); }
-    C_0086E170(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0086E170() {}
+    CVector_DRAGOON() { func_001F94C0(this); }
+    CVector_DRAGOON(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_DRAGOON() {}
 };
-typedef C_0086E170 V;
+typedef CVector_DRAGOON V;
 struct M { u8 b[0x40]; };
 struct P18 {
     u8 p0[0x9A0]; f32 f9A0; u8 p9A4[0xD64 - 0x9A4];

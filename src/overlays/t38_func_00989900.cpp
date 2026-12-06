@@ -21,8 +21,8 @@ inline void* GetMgr2() {
     }
     return D_00873234;
 }
-struct C_0086D618 { f32 x, y, z; virtual ~C_0086D618() {} };
-struct P { f32 x, y, z; P(const C_0086D618& v) : x(v.x), y(v.y), z(v.z) {} };
+struct CVector_RAYBIRD { f32 x, y, z; virtual ~CVector_RAYBIRD() {} };
+struct P { f32 x, y, z; P(const CVector_RAYBIRD& v) : x(v.x), y(v.y), z(v.z) {} };
 struct M { u8 p[0x70]; f32 f70; };
 struct S_B { u8 unk0[0x1c]; };
 struct S : S_B {
@@ -41,12 +41,12 @@ struct S : S_B {
 extern "C" f32 fabsf(f32);
 extern "C" void func_00447460(M*, f32);
 extern "C" s32 func_00278A50(S*);
-extern "C" C_0086D618 func_00985180(const void*, const void*);
-extern "C" C_0086D618 func_009861C0(const void*, const void*);
-extern "C" C_0086D618 func_009861D0(const void*, const void*);
-extern "C" C_0086D618 func_009860F0(const void*, f32);
-extern "C" C_0086D618 func_00989490(const void*, f32);
-extern "C" C_0086D618 func_001F9D00(const void*);
+extern "C" CVector_RAYBIRD func_00985180(const void*, const void*);
+extern "C" CVector_RAYBIRD func_009861C0(const void*, const void*);
+extern "C" CVector_RAYBIRD func_009861D0(const void*, const void*);
+extern "C" CVector_RAYBIRD func_009860F0(const void*, f32);
+extern "C" CVector_RAYBIRD func_00989490(const void*, f32);
+extern "C" CVector_RAYBIRD func_001F9D00(const void*);
 extern "C" s32 func_00680488();
 extern "C" f32 func_0039C0D0(void*);
 extern "C" f32 func_001EC4E0(f32);

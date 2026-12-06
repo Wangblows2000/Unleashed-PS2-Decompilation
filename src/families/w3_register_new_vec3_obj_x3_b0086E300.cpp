@@ -4,7 +4,7 @@
 /* PS2ROOT/BIN/DRAGOON.BIN 0x00995140 (400 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: three consecutive registrations func_0010C250(list, key, new C_<vt>(D_<vec>)) as in
-// w3_register_new_vec3_obj (base class C_0086E300, the overlay copy of the base vtable, and registration function fixed): per item k the key comes
+// w3_register_new_vec3_obj (base class CMessageProcess_MessageCallBase_DRAGOON, the overlay copy of the base vtable, and registration function fixed): per item k the key comes
 // from an address (one-word key object, sign-extended to long) and C_<vt> (size 0x18) takes a 3-float vector by
 // value into x/y/z and clears the byte at +0x10. Items: (0086E8D0, 009990C0, 0099A178), (0086E8C0, 009990D0, 0099A1E8), (0086E8B0, 009990E0, 0099AB28)
 // = (vtable, vector, key address). First argument unused. Names unknown.
@@ -20,15 +20,15 @@ struct UnkKeyFromAddr {
 #endif
 #ifndef DEF_C_0086E300
 #define DEF_C_0086E300
-struct C_0086E300 {
-    C_0086E300() {}
-    virtual ~C_0086E300();
+struct CMessageProcess_MessageCallBase_DRAGOON {
+    CMessageProcess_MessageCallBase_DRAGOON() {}
+    virtual ~CMessageProcess_MessageCallBase_DRAGOON();
 };
-extern "C" void func_0010C250(void* list, long key, C_0086E300* obj);
+extern "C" void func_0010C250(void* list, long key, CMessageProcess_MessageCallBase_DRAGOON* obj);
 #endif
 #ifndef DEF_C_0086E8D0
 #define DEF_C_0086E8D0
-struct CMessageProcess_CMessageCallImp_clsBossEggDragoonGatling_Message_MsgHitEventCollision : C_0086E300 {
+struct CMessageProcess_CMessageCallImp_clsBossEggDragoonGatling_Message_MsgHitEventCollision : CMessageProcess_MessageCallBase_DRAGOON {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -42,7 +42,7 @@ extern u8 D_0099A178[];
 }
 #ifndef DEF_C_0086E8C0
 #define DEF_C_0086E8C0
-struct CMessageProcess_CMessageCallImp_clsBossEggDragoonGatling_Message_MsgGetDamageInfo : C_0086E300 {
+struct CMessageProcess_CMessageCallImp_clsBossEggDragoonGatling_Message_MsgGetDamageInfo : CMessageProcess_MessageCallBase_DRAGOON {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -56,7 +56,7 @@ extern u8 D_0099A1E8[];
 }
 #ifndef DEF_C_0086E8B0
 #define DEF_C_0086E8B0
-struct CMessageProcess_CMessageCallImp_clsBossEggDragoonGatling_Message_MsgDamageSuccess : C_0086E300 {
+struct CMessageProcess_CMessageCallImp_clsBossEggDragoonGatling_Message_MsgDamageSuccess : CMessageProcess_MessageCallBase_DRAGOON {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -87,7 +87,7 @@ extern "C" void func_00995140(void* self, void* list) {
 /* PS2ROOT/BIN/DRAGOON.BIN 0x00997300 (400 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: three consecutive registrations func_0010C250(list, key, new C_<vt>(D_<vec>)) as in
-// w3_register_new_vec3_obj (base class C_0086E300, the overlay copy of the base vtable, and registration function fixed): per item k the key comes
+// w3_register_new_vec3_obj (base class CMessageProcess_MessageCallBase_DRAGOON, the overlay copy of the base vtable, and registration function fixed): per item k the key comes
 // from an address (one-word key object, sign-extended to long) and C_<vt> (size 0x18) takes a 3-float vector by
 // value into x/y/z and clears the byte at +0x10. Items: (0086EA90, 00999100, 0099A178), (0086EA80, 00999110, 0099A1E8), (0086EA70, 00999120, 0099AB28)
 // = (vtable, vector, key address). First argument unused. Names unknown.
@@ -103,15 +103,15 @@ struct UnkKeyFromAddr {
 #endif
 #ifndef DEF_C_0086E300
 #define DEF_C_0086E300
-struct C_0086E300 {
-    C_0086E300() {}
-    virtual ~C_0086E300();
+struct CMessageProcess_MessageCallBase_DRAGOON {
+    CMessageProcess_MessageCallBase_DRAGOON() {}
+    virtual ~CMessageProcess_MessageCallBase_DRAGOON();
 };
-extern "C" void func_0010C250(void* list, long key, C_0086E300* obj);
+extern "C" void func_0010C250(void* list, long key, CMessageProcess_MessageCallBase_DRAGOON* obj);
 #endif
 #ifndef DEF_C_0086EA90
 #define DEF_C_0086EA90
-struct CMessageProcess_CMessageCallImp_clsBossEggDragoonIceWall_Message_MsgHitEventCollision : C_0086E300 {
+struct CMessageProcess_CMessageCallImp_clsBossEggDragoonIceWall_Message_MsgHitEventCollision : CMessageProcess_MessageCallBase_DRAGOON {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -125,7 +125,7 @@ extern u8 D_0099A178[];
 }
 #ifndef DEF_C_0086EA80
 #define DEF_C_0086EA80
-struct CMessageProcess_CMessageCallImp_clsBossEggDragoonIceWall_Message_MsgGetDamageInfo : C_0086E300 {
+struct CMessageProcess_CMessageCallImp_clsBossEggDragoonIceWall_Message_MsgGetDamageInfo : CMessageProcess_MessageCallBase_DRAGOON {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
@@ -139,7 +139,7 @@ extern u8 D_0099A1E8[];
 }
 #ifndef DEF_C_0086EA70
 #define DEF_C_0086EA70
-struct CMessageProcess_CMessageCallImp_clsBossEggDragoonIceWall_Message_MsgDamageSuccess : C_0086E300 {
+struct CMessageProcess_CMessageCallImp_clsBossEggDragoonIceWall_Message_MsgDamageSuccess : CMessageProcess_MessageCallBase_DRAGOON {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];

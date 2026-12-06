@@ -1,7 +1,7 @@
 #include "common.h"
-struct C_0086F090 {
+struct CVector_GAIA_2ND {
     f32 x, y, z;
-    virtual ~C_0086F090() {}
+    virtual ~CVector_GAIA_2ND() {}
 };
 struct O_009894D0 {
     char p0[0x520];
@@ -15,12 +15,12 @@ struct O_009894D0 {
     u8 b5A30;
     u8 b5A31;
 };
-extern "C" C_0086F090 func_009866C0(void*, void*);
+extern "C" CVector_GAIA_2ND func_009866C0(void*, void*);
 extern "C" f32 func_0067B4B8(f32, f32);
 extern "C" double func_00688688(f32);
 extern "C" double func_0067A730(double);
 extern "C" s32 func_009894D0(O_009894D0* o, void* tgt, s32 snap, f32 a, f32 b) {
-    C_0086F090 d = func_009866C0(tgt, o->vec520);
+    CVector_GAIA_2ND d = func_009866C0(tgt, o->vec520);
     f32 cur;
     f32 ang = 57.29578f * func_0067B4B8(d.x, d.z);
     cur = o->f59E0;

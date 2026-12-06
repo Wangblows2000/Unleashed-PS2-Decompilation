@@ -1,10 +1,10 @@
 #include "common.h"
 extern "C" void func_001F9760(void*, const void*);
 extern "C" void func_001FA490(void*, const void*);
-struct C_0086FC70 {
+struct CVector_KEEPER {
     f32 x; f32 y; f32 z;
-    C_0086FC70(const C_0086FC70& o) { func_001F9760(this, &o); }
-    virtual ~C_0086FC70() {}
+    CVector_KEEPER(const CVector_KEEPER& o) { func_001F9760(this, &o); }
+    virtual ~CVector_KEEPER() {}
 };
 struct M40 {
     u8 b[0x40];
@@ -22,7 +22,7 @@ struct O {
     char p4[0x1248 - 0x11F4]; s32 u1248; P* u124C;
 };
 extern "C" const M40 D_007C2DE0;
-extern "C" const C_0086FC70 D_007C2DD0;
+extern "C" const CVector_KEEPER D_007C2DD0;
 extern "C" s32 func_0039CCB0(void*, s32, void*, void*);
 extern "C" s32 func_002C5D30(s32, const void*, f32, s32, s32);
 extern "C" s32 func_002C5C30(s32, s32, s32, s32);
@@ -57,29 +57,29 @@ static inline void* mgr() {
     }
     return D_00873234;
 }
-extern "C" void func_0098DEA0(O* s, C_0086FC70* pos, f32 fr) {
+extern "C" void func_0098DEA0(O* s, CVector_KEEPER* pos, f32 fr) {
     switch (s->u1248) {
     case 0:
         if (fr >= 0.0f) {
-            { C_0086FC70 t(D_007C2DD0); G* g = D_0099DED0; PLAY(g, &t); }
+            { CVector_KEEPER t(D_007C2DD0); G* g = D_0099DED0; PLAY(g, &t); }
             s->u1248++;
         }
         break;
     case 1:
         if (fr >= 46.0f) {
-            { C_0086FC70 t(D_007C2DD0); G* g = D_0099DF78; PLAY(g, &t); }
+            { CVector_KEEPER t(D_007C2DD0); G* g = D_0099DF78; PLAY(g, &t); }
             s->u1248++;
         }
         break;
     case 2:
         if (fr >= 54.0f) {
-            { C_0086FC70 t(D_007C2DD0); G* g = D_0099DEDC; PLAY(g, &t); }
+            { CVector_KEEPER t(D_007C2DD0); G* g = D_0099DEDC; PLAY(g, &t); }
             s->u1248++;
         }
         break;
     case 3:
         if (fr >= 56.0f) {
-            { C_0086FC70 t(D_007C2DD0); G* g = D_0099DEE8; PLAY(g, &t); }
+            { CVector_KEEPER t(D_007C2DD0); G* g = D_0099DEE8; PLAY(g, &t); }
             { G* g = D_0099DDF4; PLAY(g, pos); }
             { G* g = D_0099DE18; PLAY(g, pos); }
             M40 m(D_007C2DE0);

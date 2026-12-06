@@ -18,19 +18,19 @@ static inline void* mgr() {
     }
     return D_00873234;
 }
-struct C_0086D618 {
+struct CVector_RAYBIRD {
     f32 x, y, z;
-    C_0086D618();
-    virtual ~C_0086D618() {}
+    CVector_RAYBIRD();
+    virtual ~CVector_RAYBIRD() {}
 };
-extern "C" void func_001F94C0(C_0086D618*);
-inline C_0086D618::C_0086D618() { func_001F94C0(this); }
+extern "C" void func_001F94C0(CVector_RAYBIRD*);
+inline CVector_RAYBIRD::CVector_RAYBIRD() { func_001F94C0(this); }
 struct V3 { f32 x, y, z; V3() {} V3(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {} };
 struct Mat { u8 b[0x40]; };
 struct Param {
     s32 d0; f32 d4, d8, dc, e0, e4, e8; s32 pad;
-    C_0086D618 vF0;
-    C_0086D618 v100;
+    CVector_RAYBIRD vF0;
+    CVector_RAYBIRD v100;
     s32 w110;
 };
 struct Obj { u8 p[0x10]; u8 u10[0x20]; u8 u30[0x30]; u8 u60[0x100 - 0x60]; };
@@ -41,14 +41,14 @@ struct S {
     u8 uBB0[0x10]; u8 uBC0[0x10]; f32 fBD0; f32 fBD4; f32 fBD8; u8 p7[0xBF0 - 0xBDC]; V3 vBF0; u8 p8[0xC0C - 0xBFC]; s32 wC0C;
 };
 extern "C" void func_001F7BD0(S*, s32, s32);
-extern "C" C_0086D618 func_00985180(const void*, const void*);
+extern "C" CVector_RAYBIRD func_00985180(const void*, const void*);
 extern "C" Obj* func_00446070(void*, Param*);
 extern "C" void* func_000D6BD0(u32);
 extern "C" void func_00278BB0(S*, void*);
 extern "C" void func_00278B40(S*, void*);
-extern "C" C_0086D618 func_001F93C0(const void*);
-extern "C" C_0086D618 func_001F9D00(const void*);
-extern "C" C_0086D618 func_00985140(const void*);
+extern "C" CVector_RAYBIRD func_001F93C0(const void*);
+extern "C" CVector_RAYBIRD func_001F9D00(const void*);
+extern "C" CVector_RAYBIRD func_00985140(const void*);
 extern "C" void func_009863C0(Mat*, S*, const void*, const void*);
 extern "C" void func_0048D960(void*, Mat*);
 extern "C" void func_00490450(void*, Mat*);

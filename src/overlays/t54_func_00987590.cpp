@@ -1,9 +1,9 @@
 #include "common.h"
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
-struct C_0086C1D8 {
+struct CVector_BEETLE {
     f32 x, y, z;
-    C_0086C1D8(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0086C1D8() {}
+    CVector_BEETLE(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_BEETLE() {}
 };
 struct M { char b[0x40]; };
 struct O {
@@ -32,12 +32,12 @@ extern "C" s32 func_002AF780(Mg*, s32, M*, s32, s32);
 extern "C" void func_002AFA80(Mg*, s32, M*, s32, s32);
 extern "C" void func_002AFC50(Mg*, s32);
 extern "C" void func_0039CCB0(void*, s32, M*, void*);
-extern "C" void func_001FA0B0(M*, const C_0086C1D8*);
+extern "C" void func_001FA0B0(M*, const CVector_BEETLE*);
 extern "C" void func_00987590(O* s, s32 mode) {
     if (mode != 2) {
         M m;
-        C_0086C1D8 a[3] = { C_0086C1D8(0.0f, -1.9f, 0.0f), C_0086C1D8(0.0f, -1.9f, 0.0f), C_0086C1D8(-0.6f, -1.9f, 0.0f) };
-        C_0086C1D8 b[3] = { C_0086C1D8(0.0f, -1.9f, 0.0f), C_0086C1D8(0.0f, -1.9f, 0.0f), C_0086C1D8(0.6f, -1.9f, 0.0f) };
+        CVector_BEETLE a[3] = { CVector_BEETLE(0.0f, -1.9f, 0.0f), CVector_BEETLE(0.0f, -1.9f, 0.0f), CVector_BEETLE(-0.6f, -1.9f, 0.0f) };
+        CVector_BEETLE b[3] = { CVector_BEETLE(0.0f, -1.9f, 0.0f), CVector_BEETLE(0.0f, -1.9f, 0.0f), CVector_BEETLE(0.6f, -1.9f, 0.0f) };
         for (int i = 0; i < 3; i++) {
             func_0039CCB0(s->u594, s->uA90[i], &m, s->u4D0);
             func_001FA0B0(&m, &a[i]);

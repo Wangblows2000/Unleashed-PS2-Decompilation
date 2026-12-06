@@ -31,7 +31,8 @@
    },
    "original_bytes_sha256": "3506406dfdc5630748203ce8ba836b02435be361a134a7a5c1670dd45162de90",
    "compiled_function_sha256": "bb7f603ae6bea673bfda50dea47dd1b56e8f5dabfddc85c23c8dddf093bb7eb6",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008D0EF0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -52,7 +53,8 @@
    },
    "original_bytes_sha256": "dcf48fd5fa89247fa0f734996457c2fc86ad2fe439b478021cee4218ff36b2f3",
    "compiled_function_sha256": "4269dc9e47061010f8dcf8bbd03ba0cd626840432e92b5f7141a1bb432492714",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_009420F0"
   }
  ],
  "date": "2026-11-28",

@@ -4,42 +4,42 @@ public:
     f32 x, y, z;
     virtual ~C_008621F8() {}
 };
-class C_00862350 {
+class CMessage_ENM_DAY {
 public:
     s32 a;
     u8 pad4[8];
-    virtual ~C_00862350() {}
+    virtual ~CMessage_ENM_DAY() {}
 };
-class C_00865CF8 : public C_00862350 {
+class Message_MsgIsSquat_ENM_DAY : public CMessage_ENM_DAY {
 public:
     u8 b;
-    C_00865CF8() { a = 0; b = 0; }
-    virtual ~C_00865CF8() {}
+    Message_MsgIsSquat_ENM_DAY() { a = 0; b = 0; }
+    virtual ~Message_MsgIsSquat_ENM_DAY() {}
 };
-class C_00865528 : public C_00862350 {
+class Message_MsgIsBoost_ENM_DAY : public CMessage_ENM_DAY {
 public:
     u8 b;
-    C_00865528() { a = 0; b = 0; }
-    virtual ~C_00865528() {}
+    Message_MsgIsBoost_ENM_DAY() { a = 0; b = 0; }
+    virtual ~Message_MsgIsBoost_ENM_DAY() {}
 };
-class C_00865CE8 : public C_00862350 {
+class Message_MsgGetHomingTargetID_ENM_DAY : public CMessage_ENM_DAY {
 public:
     s32 x;
     u8 b;
-    C_00865CE8() { a = 0; }
-    virtual ~C_00865CE8() {}
+    Message_MsgGetHomingTargetID_ENM_DAY() { a = 0; }
+    virtual ~Message_MsgGetHomingTargetID_ENM_DAY() {}
 };
-class C_00865CD8 : public C_00862350 {
+class Message_MsgIsDrift_ENM_DAY : public CMessage_ENM_DAY {
 public:
     u8 b;
-    C_00865CD8() { a = 0; b = 0; }
-    virtual ~C_00865CD8() {}
+    Message_MsgIsDrift_ENM_DAY() { a = 0; b = 0; }
+    virtual ~Message_MsgIsDrift_ENM_DAY() {}
 };
-class C_00865CC8 : public C_00862350 {
+class Message_MsgIsJump_ENM_DAY : public CMessage_ENM_DAY {
 public:
     u8 b;
-    C_00865CC8() { a = 0; b = 0; }
-    virtual ~C_00865CC8() {}
+    Message_MsgIsJump_ENM_DAY() { a = 0; b = 0; }
+    virtual ~Message_MsgIsJump_ENM_DAY() {}
 };
 class UnkVirt_00930330 {
 public:
@@ -168,19 +168,19 @@ extern "C" void func_00930330(O930330* self) {
     self->unkC0 = D_00872F48->unk110;
     UnkVirt_00930330* o = func_001ED790(D_00872F48, 0, 0);
     if (o) {
-        C_00865CF8 m1;
+        Message_MsgIsSquat_ENM_DAY m1;
         o->v94(&m1);
         self->unkD0 = m1.b;
-        C_00865528 m2;
+        Message_MsgIsBoost_ENM_DAY m2;
         o->v42(&m2);
         self->unkD4 = m2.b;
-        C_00865CE8 m3;
+        Message_MsgGetHomingTargetID_ENM_DAY m3;
         o->v52(&m3);
         self->unkDC = m3.b;
-        C_00865CD8 m4;
+        Message_MsgIsDrift_ENM_DAY m4;
         o->v60(&m4);
         self->unkD8 = m4.b;
-        C_00865CC8 m5;
+        Message_MsgIsJump_ENM_DAY m5;
         o->v54(&m5);
         self->unkE0 = m5.b;
     }

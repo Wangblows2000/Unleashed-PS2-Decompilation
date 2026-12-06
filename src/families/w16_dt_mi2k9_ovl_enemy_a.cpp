@@ -9,7 +9,7 @@
 // line, deleting form called directly); intrusive release of p700 (u16 flag at +4, s16 count at +6; virtual
 // delete at zero); shared-flag release (u8 flag +0x590; count D_0087431C; func_00990440(D_00999C60) at zero; u8 D_00874318
 // cleared). Members: boost::shared_ptr +0x594; CStateMachine_BossEggBeetleDice : CD_00985CB0 at +0x59C (vptr 0, inline destructor, base out of
-// line); six C_0086C1D8 (16 bytes, vptr +0xC, inline empty virtual destructor) at +0x600, +0x620 .. +0x660.
+// line); six CVector_BEETLE (16 bytes, vptr +0xC, inline empty virtual destructor) at +0x600, +0x620 .. +0x660.
 // Roles TENTATIVE.
 // SYMBOL: __dt__17BossEggBeetleDiceFv
 #include "common.h"
@@ -100,11 +100,11 @@ struct CStateMachine_BossEggBeetleDice : CD_00985CB0 {
 #endif
 #ifndef DEF_W16_C_0086C1D8
 #define DEF_W16_C_0086C1D8
-struct C_0086C1D8 {
+struct CVector_BEETLE {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    virtual ~C_0086C1D8() {}
+    virtual ~CVector_BEETLE() {}
 };
 #endif
 struct BossEggBeetleDice : CD_Enemy {
@@ -114,13 +114,13 @@ struct BossEggBeetleDice : CD_Enemy {
     W16SharedPtr sp;
     CStateMachine_BossEggBeetleDice m;
     u8 pad2[0x600 - 0x5A0];
-    C_0086C1D8 v0;
+    CVector_BEETLE v0;
     u8 pad3[0x10];
-    C_0086C1D8 v1;
-    C_0086C1D8 v2;
-    C_0086C1D8 v3;
-    C_0086C1D8 v4;
-    C_0086C1D8 v5;
+    CVector_BEETLE v1;
+    CVector_BEETLE v2;
+    CVector_BEETLE v3;
+    CVector_BEETLE v4;
+    CVector_BEETLE v5;
     u8 pad4[0x700 - 0x670];
     W16Ref_00991FF0* p700;
     u8 pad5[0x1C];

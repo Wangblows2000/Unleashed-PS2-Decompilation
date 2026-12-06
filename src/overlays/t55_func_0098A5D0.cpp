@@ -1,15 +1,15 @@
 #include "common.h"
 extern "C" void func_001F94C0(void*);
-struct C_0086FC70 {
+struct CVector_KEEPER {
     f32 x; f32 y; f32 z;
-    C_0086FC70() { func_001F94C0(this); }
-    C_0086FC70(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
-    virtual ~C_0086FC70() {}
+    CVector_KEEPER() { func_001F94C0(this); }
+    CVector_KEEPER(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
+    virtual ~CVector_KEEPER() {}
 };
 extern "C" void func_001FA490(void*, const void*);
 struct M40 { u8 b[0x40]; M40(const M40& o) { func_001FA490(this, &o); } };
 struct CC_0099AF40 {
-    f32 f00; s32 f04; s32 f08; s32 f0C; C_0086FC70 v10; C_0086FC70 v20;
+    f32 f00; s32 f04; s32 f08; s32 f0C; CVector_KEEPER v10; CVector_KEEPER v20;
     CC_0099AF40();
 };
 extern "C" void* func_000D6BD0(unsigned int);
@@ -22,26 +22,26 @@ struct Obj { u8 p0[4]; u16 u4; u8 p1[0x634 - 6]; s32 u634; };
 struct Slot { s32 used; Obj* obj; };
 struct R4 { s32 v; R4(const R4& o) : v(o.v) {} };
 struct O {
-    char p0[0x520]; C_0086FC70 u520;
+    char p0[0x520]; CVector_KEEPER u520;
     char p1[0xC04 - 0x530]; s32 uC04[6]; s32 uC1C; s32 uC20;
-    char p2[0xD70 - 0xC24]; C_0086FC70 uD70;
+    char p2[0xD70 - 0xC24]; CVector_KEEPER uD70;
     char p3[0xDB0 - 0xD80]; u8 uDB0[4];
     char p4[0x1110 - 0xDB4]; s32 u1110; s32 u1114; s32 u1118; f32 f111C; f32 f1120; s32 u1124; Slot slots[9];
-    char p5[0x1190 - 0x1170]; C_0086FC70 u1190;
+    char p5[0x1190 - 0x1170]; CVector_KEEPER u1190;
     char p6[0x11F0 - 0x11A0]; s32 u11F0;
 };
 extern "C" s32 func_00680488();
 extern "C" M40 func_001FA2C0(s32);
-extern "C" C_0086FC70 func_00984C10(const M40&, const C_0086FC70&);
-extern "C" C_0086FC70 func_001F93C0(const C_0086FC70&);
-extern "C" C_0086FC70 func_00984890(void*, const C_0086FC70&);
-extern "C" void func_001F94D0(C_0086FC70*, f32);
-extern "C" C_0086FC70 func_00985F60(const C_0086FC70&, const C_0086FC70&);
-extern "C" C_0086FC70 func_00984C20(const C_0086FC70&, const C_0086FC70&);
+extern "C" CVector_KEEPER func_00984C10(const M40&, const CVector_KEEPER&);
+extern "C" CVector_KEEPER func_001F93C0(const CVector_KEEPER&);
+extern "C" CVector_KEEPER func_00984890(void*, const CVector_KEEPER&);
+extern "C" void func_001F94D0(CVector_KEEPER*, f32);
+extern "C" CVector_KEEPER func_00985F60(const CVector_KEEPER&, const CVector_KEEPER&);
+extern "C" CVector_KEEPER func_00984C20(const CVector_KEEPER&, const CVector_KEEPER&);
 extern "C" s32 func_002F37E0(void*);
 extern "C" s32 func_001ECFA0(char*);
 extern "C" R4 func_00201E80(s32);
-extern "C" s32 func_00201E90(R4*, C_0086FC70*, C_0086FC70*, C_0086FC70*, C_0086FC70*, s32);
+extern "C" s32 func_00201E90(R4*, CVector_KEEPER*, CVector_KEEPER*, CVector_KEEPER*, CVector_KEEPER*, s32);
 extern "C" R4 func_002F3800(void*, s32);
 extern "C" char* D_00872F48;
 extern "C" s32 D_00872FAC;
@@ -69,7 +69,7 @@ extern "C" void func_0098A5D0(O* s, f32 dt) {
                 f32 a = (f32)(func_00680488() % 360);
                 f32 sc = (f32)(func_00680488() % 4);
                 M40 m = func_001FA2C0((s32)(182.04443f * a));
-                C_0086FC70 d = func_00984C10(m, s->uD70);
+                CVector_KEEPER d = func_00984C10(m, s->uD70);
                 func_00984890(&d, func_001F93C0(d));
                 func_001F94D0(&d, sc);
                 func_00984890(&prm.v10, func_00985F60(s->u1190, d));
@@ -77,7 +77,7 @@ extern "C" void func_0098A5D0(O* s, f32 dt) {
                 f32 a = (f32)(func_00680488() % 360) - 180.0f;
                 f32 sc = (f32)(func_00680488() % 15 + 5);
                 M40 m = func_001FA2C0((s32)(182.04443f * (a / 2.0f)));
-                C_0086FC70 d = func_00984C10(m, s->uD70);
+                CVector_KEEPER d = func_00984C10(m, s->uD70);
                 func_00984890(&d, func_001F93C0(d));
                 func_001F94D0(&d, sc);
                 func_00984890(&prm.v10, func_00985F60(s->u520, d));
@@ -87,13 +87,13 @@ extern "C" void func_0098A5D0(O* s, f32 dt) {
             ok = 1;
             {
                 R4 x = func_00201E80(func_001ECFA0(D_00872F48));
-                C_0086FC70 c1;
-                C_0086FC70 c2;
-                C_0086FC70 c3;
-                C_0086FC70 c4;
+                CVector_KEEPER c1;
+                CVector_KEEPER c2;
+                CVector_KEEPER c3;
+                CVector_KEEPER c4;
                 func_00984890(&c3, prm.v10);
                 c3.y = c3.y + 1.0f;
-                func_00984890(&c4, C_0086FC70(prm.v10.x, prm.v10.y - 100.0f, prm.v10.z));
+                func_00984890(&c4, CVector_KEEPER(prm.v10.x, prm.v10.y - 100.0f, prm.v10.z));
                 if (func_00201E90(&x, &c1, &c2, &c3, &c4, D_00872FAC)) func_00984890(&prm.v10, c1);
                 else ok = 0;
             }

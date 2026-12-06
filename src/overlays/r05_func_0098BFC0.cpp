@@ -1,8 +1,8 @@
 #include "common.h"
 extern "C" void func_000D6BF0(void*);
-struct C_0086FC70 {
+struct CVector_KEEPER {
     f32 x; f32 y; f32 z;
-    virtual ~C_0086FC70() {}
+    virtual ~CVector_KEEPER() {}
 };
 struct CD_00983B80 {
     f32 x; f32 y; f32 z;
@@ -59,12 +59,12 @@ class CD_002A34F0 { public: char pad[8]; virtual ~CD_002A34F0(); };
 class CNutsDarkGaiaThonicParam : public CD_002A34F0 {
 public:
     char p0C[4];
-    C_0086FC70 v10;
+    CVector_KEEPER v10;
     CD_00983B80 arr[2];
     virtual ~CNutsDarkGaiaThonicParam() {}
 };
 struct CD_CVector_56 { char pad[0x90]; ~CD_CVector_56(); };
-struct S11C0 { char pad[0x20]; C_0086FC70 v; };
+struct S11C0 { char pad[0x20]; CVector_KEEPER v; };
 struct E1128 { s32 flag; R* p; };
 struct E12A0 { s32 id; s32 b; };
 class CD_NNMotionObject { public: virtual ~CD_NNMotionObject(); virtual void v1(); char pad[0x14C]; };
@@ -106,38 +106,38 @@ public:
     CD_0029BB80 mA10;
     CNutsDarkGaiaThonicParam mA90;
     char pAD0[0xD20 - 0xAD0];
-    C_0086FC70 vD20;
-    C_0086FC70 vD30;
-    C_0086FC70 vD40;
-    C_0086FC70 vD50;
+    CVector_KEEPER vD20;
+    CVector_KEEPER vD30;
+    CVector_KEEPER vD40;
+    CVector_KEEPER vD50;
     char pD60[0x10];
-    C_0086FC70 vD70;
-    C_0086FC70 vD80;
-    C_0086FC70 vD90;
+    CVector_KEEPER vD70;
+    CVector_KEEPER vD80;
+    CVector_KEEPER vD90;
     char pDA0[0x20];
     CD_CVector_56 aDC0[4];
     char p1000[0x50];
-    C_0086FC70 v1050;
-    C_0086FC70 v1060;
+    CVector_KEEPER v1050;
+    CVector_KEEPER v1060;
     CD_CVector_56 m1070;
     char p1100[0x28];
     E1128 a1128[9];
     R* m1170;
     V* m1174;
     char p1178[8];
-    C_0086FC70 v1180;
-    C_0086FC70 v1190;
+    CVector_KEEPER v1180;
+    CVector_KEEPER v1190;
     char p11A0[0x20];
     S11C0 m11C0;
     char p11F0[0x10];
-    C_0086FC70 v1200;
+    CVector_KEEPER v1200;
     char p1210[0x24];
     R* m1234;
     char p1238[0x14];
     void* m124C;
-    C_0086FC70 v1250;
-    C_0086FC70 v1260;
-    C_0086FC70 v1270;
+    CVector_KEEPER v1250;
+    CVector_KEEPER v1260;
+    CVector_KEEPER v1270;
     char p1280[0x18];
     UnkSharedPtr m1298;
     E12A0 a12A0[10];

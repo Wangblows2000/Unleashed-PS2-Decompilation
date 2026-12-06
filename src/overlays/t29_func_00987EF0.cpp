@@ -19,24 +19,24 @@ static inline void* Mgr() {
     return D_00873234;
 }
 extern "C" void func_001F94C0(void*);
-struct C_0086C1D8 {
+struct CVector_BEETLE {
     u32 unk0[3];
-    C_0086C1D8() { func_001F94C0(this); }
-    virtual ~C_0086C1D8() {}
+    CVector_BEETLE() { func_001F94C0(this); }
+    virtual ~CVector_BEETLE() {}
     virtual void unk_v1();
 };
 struct Q { u8 b[0x40]; };
 struct O { u8 u0[0x4D0]; u8 u4D0[0xC4]; void* u594; u8 p1[0xA98 - 0x598]; s32 uA98; u8 p2[0xB98 - 0xA9C]; s32 uB98; };
 extern "C" void func_0039CCB0(void*, s32, Q*, void*);
-extern "C" C_0086C1D8 func_001F9D00(const Q&);
-extern "C" C_0086C1D8 func_00984AF0(C_0086C1D8*, const C_0086C1D8&);
-extern "C" C_0086C1D8 func_001F9510(const C_0086C1D8&, const C_0086C1D8&, f32);
-extern "C" void func_001F9D70(Q*, const C_0086C1D8&);
+extern "C" CVector_BEETLE func_001F9D00(const Q&);
+extern "C" CVector_BEETLE func_00984AF0(CVector_BEETLE*, const CVector_BEETLE&);
+extern "C" CVector_BEETLE func_001F9510(const CVector_BEETLE&, const CVector_BEETLE&, f32);
+extern "C" void func_001F9D70(Q*, const CVector_BEETLE&);
 extern "C" void func_00987EF0(O* s, s32 a) {
     if (!a) {
         Q q;
-        C_0086C1D8 v0;
-        C_0086C1D8 v1;
+        CVector_BEETLE v0;
+        CVector_BEETLE v1;
         func_0039CCB0(s->u594, s->uA98, &q, s->u4D0);
         func_00984AF0(&v0, func_001F9D00(q));
         func_0039CCB0(s->u594, s->uB98, &q, s->u4D0);

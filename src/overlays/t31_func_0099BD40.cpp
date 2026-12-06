@@ -1,11 +1,11 @@
 #include "common.h"
-class C_0086F090 { public: f32 x, y, z; virtual ~C_0086F090() {} };
-extern "C" C_0086F090 func_009853F0(C_0086F090*, const C_0086F090&);
+class CVector_GAIA_2ND { public: f32 x, y, z; virtual ~CVector_GAIA_2ND() {} };
+extern "C" CVector_GAIA_2ND func_009853F0(CVector_GAIA_2ND*, const CVector_GAIA_2ND&);
 extern "C" int func_00680488();
 struct E {
-    C_0086F090 v[16];
+    CVector_GAIA_2ND v[16];
     char pad[0x160 - 0x100];
-    C_0086F090 c;
+    CVector_GAIA_2ND c;
     f32 x, y, z;
     char pad2[4];
     f32 f[16];
@@ -16,7 +16,7 @@ struct E {
 };
 extern char* D_00874480;
 inline f32 Rnd() { return (f32)func_00680488() * 4.656613e-10f * 4.0f - 2.0f; }
-extern "C" void func_0099BD40(int st, const C_0086F090& p) {
+extern "C" void func_0099BD40(int st, const CVector_GAIA_2ND& p) {
     E* e = (E*)(D_00874480 + 0x20);
     for (int i = 0; i < 32; i++, e++) {
         if (e->state == 0) {

@@ -91,20 +91,20 @@ CD_CVector_36::~CD_CVector_36() {}
 #include "common.h"
 #ifndef DEF_C_0086E170
 #define DEF_C_0086E170
-struct C_0086E170 {
+struct CVector_DRAGOON {
 #if 28 - 16 > 0
     u8 unk0[28 - 16];
 #endif
-    virtual ~C_0086E170() {}
+    virtual ~CVector_DRAGOON() {}
 };
 #endif
 #ifndef DEF_C_0086E170
 #define DEF_C_0086E170
-struct C_0086E170 {
+struct CVector_DRAGOON {
 #if 44 - 32 > 0
     u8 unk0[44 - 32];
 #endif
-    virtual ~C_0086E170() {}
+    virtual ~CVector_DRAGOON() {}
 };
 #endif
 struct CD_0098AD10 {
@@ -112,11 +112,11 @@ struct CD_0098AD10 {
 #if 16 - (0) > 0
     u8 pad0[16 - (0)];
 #endif
-    C_0086E170 m1;
+    CVector_DRAGOON m1;
 #if 32 - (28 + 4) > 0
     u8 pad1[32 - (28 + 4)];
 #endif
-    C_0086E170 m2;
+    CVector_DRAGOON m2;
 };
 CD_0098AD10::~CD_0098AD10() {}
 #endif

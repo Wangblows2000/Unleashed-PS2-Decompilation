@@ -2,7 +2,7 @@
 """Rename address-based classes C_<VTABLE> to their RTTI class names, then re-verify (rerunnable).
 
 Evidence: MW RTTI (vtable word 0 -> type_info -> name), tools/naming/rtti.py -> analysis/naming/rtti_classes.tsv.
-Identifier = RTTI name with `::`, `<`, `>`, `,`, ` `, `*` turned into `_` (e.g. CSDLIB::RCPtr<CSDLIB::CNode>
+Identifier = RTTI name (suffixed _<OVERLAY> when the same class has one vtable in each of several modules) with `::`, `<`, `>`, `,`, ` `, `*` turned into `_` (e.g. CSDLIB::RCPtr<CSDLIB::CNode>
 -> CSDLIB_RCPtr_CSDLIB_CNode). Skipped: names shared by several vtables, names that collide with an identifier
 already in the code (comments ignored), and anything already mapped.
 Effects:
@@ -67,11 +67,21 @@ def main():
         code_ids |= set(re.findall(r'\b[A-Za-z_]\w*\b', strip_comments(t)))
     sym_text = SYMS.read_text()
     new, skipped = {}, Counter()
+    bymods = defaultdict(list)
+    for r in rt:
+        bymods[ident(r['class_name'])].append(r.get('module', 'SLUS_218.46'))
     for r in rt:
         v, n = r['vtable'][2:].upper(), ident(r['class_name'])
+        mods = bymods[n]
+        if len(mods) > 1 and len(set(mods)) == len(mods):
+            # one vtable per module (overlay copies of a class): module-qualify all but the main-ELF one
+            mod = r.get('module', 'SLUS_218.46')
+            if mod != 'SLUS_218.46':
+                n = '%s_%s' % (n, Path(mod).stem)
+            names[n] = 1
         if v in old:
             continue
-        if not re.fullmatch(r'[A-Za-z_]\w*', n) or names[n] > 1:
+        if not re.fullmatch(r'[A-Za-z_]\w*', n) or (names[n] > 1 and not (len(mods) > 1 and len(set(mods)) == len(mods))):
             skipped['name shared by several vtables or not an identifier'] += 1
         elif n in code_ids or n in set(old.values()):
             skipped['collides with an existing identifier'] += 1

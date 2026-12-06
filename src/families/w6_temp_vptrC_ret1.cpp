@@ -46,18 +46,18 @@ extern "C" s32 func_0037F8E0(u8* self, u8* arg) {
 /* PS2ROOT/BIN/DRAGOON.BIN 0x00987210 (52 bytes) */
 #if FAMILY_INSTANCE == 2
 // Family template: `func_00985890(arg->m16, this + 1312); return 1;` where func_00985890 returns by value a
-// 16-byte object of class C_0086E170 (vptr at +0xC, inline empty virtual destructor); the discarded
+// 16-byte object of class CVector_DRAGOON (vptr at +0xC, inline empty virtual destructor); the discarded
 // temporary is destroyed in place (vtable re-stored). Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_00987210
 #include "common.h"
 #ifndef DEF_C_0086E170_TMP
 #define DEF_C_0086E170_TMP
-struct C_0086E170 {
+struct CVector_DRAGOON {
     u8 unk0[0xC];
-    virtual ~C_0086E170() {}
+    virtual ~CVector_DRAGOON() {}
 };
 #endif
-extern "C" C_0086E170 func_00985890(void* p, void* sub);
+extern "C" CVector_DRAGOON func_00985890(void* p, void* sub);
 extern "C" s32 func_00987210(u8* self, u8* arg) {
     func_00985890(*(void**)(arg + 16), self + 1312);
     return 1;
@@ -277,18 +277,18 @@ extern "C" s32 func_0096AA30(u8* self, u8* arg) {
 /* PS2ROOT/BIN/KEEPER.BIN 0x0098DB70 (52 bytes) */
 #if FAMILY_INSTANCE == 13
 // Family template: `func_00984890(arg->m16, this + 1312); return 1;` where func_00984890 returns by value a
-// 16-byte object of class C_0086FC70 (vptr at +0xC, inline empty virtual destructor); the discarded
+// 16-byte object of class CVector_KEEPER (vptr at +0xC, inline empty virtual destructor); the discarded
 // temporary is destroyed in place (vtable re-stored). Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_0098DB70
 #include "common.h"
 #ifndef DEF_C_0086FC70_TMP
 #define DEF_C_0086FC70_TMP
-struct C_0086FC70 {
+struct CVector_KEEPER {
     u8 unk0[0xC];
-    virtual ~C_0086FC70() {}
+    virtual ~CVector_KEEPER() {}
 };
 #endif
-extern "C" C_0086FC70 func_00984890(void* p, void* sub);
+extern "C" CVector_KEEPER func_00984890(void* p, void* sub);
 extern "C" s32 func_0098DB70(u8* self, u8* arg) {
     func_00984890(*(void**)(arg + 16), self + 1312);
     return 1;
@@ -319,18 +319,18 @@ extern "C" s32 func_0098F310(u8* self, u8* arg) {
 /* PS2ROOT/BIN/PHOENIX.BIN 0x00984D20 (52 bytes) */
 #if FAMILY_INSTANCE == 15
 // Family template: `func_00984190(arg->m16, this + 3840); return 1;` where func_00984190 returns by value a
-// 16-byte object of class C_0086BA78 (vptr at +0xC, inline empty virtual destructor); the discarded
+// 16-byte object of class CVector_PHOENIX (vptr at +0xC, inline empty virtual destructor); the discarded
 // temporary is destroyed in place (vtable re-stored). Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_00984D20
 #include "common.h"
 #ifndef DEF_C_0086BA78_TMP
 #define DEF_C_0086BA78_TMP
-struct C_0086BA78 {
+struct CVector_PHOENIX {
     u8 unk0[0xC];
-    virtual ~C_0086BA78() {}
+    virtual ~CVector_PHOENIX() {}
 };
 #endif
-extern "C" C_0086BA78 func_00984190(void* p, void* sub);
+extern "C" CVector_PHOENIX func_00984190(void* p, void* sub);
 extern "C" s32 func_00984D20(u8* self, u8* arg) {
     func_00984190(*(void**)(arg + 16), self + 3840);
     return 1;
@@ -340,18 +340,18 @@ extern "C" s32 func_00984D20(u8* self, u8* arg) {
 /* PS2ROOT/BIN/PHOENIX.BIN 0x0099BCA0 (52 bytes) */
 #if FAMILY_INSTANCE == 16
 // Family template: `func_00984190(arg->m16, this + 3840); return 1;` where func_00984190 returns by value a
-// 16-byte object of class C_0086BA78 (vptr at +0xC, inline empty virtual destructor); the discarded
+// 16-byte object of class CVector_PHOENIX (vptr at +0xC, inline empty virtual destructor); the discarded
 // temporary is destroyed in place (vtable re-stored). Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_0099BCA0
 #include "common.h"
 #ifndef DEF_C_0086BA78_TMP
 #define DEF_C_0086BA78_TMP
-struct C_0086BA78 {
+struct CVector_PHOENIX {
     u8 unk0[0xC];
-    virtual ~C_0086BA78() {}
+    virtual ~CVector_PHOENIX() {}
 };
 #endif
-extern "C" C_0086BA78 func_00984190(void* p, void* sub);
+extern "C" CVector_PHOENIX func_00984190(void* p, void* sub);
 extern "C" s32 func_0099BCA0(u8* self, u8* arg) {
     func_00984190(*(void**)(arg + 16), self + 3840);
     return 1;

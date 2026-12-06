@@ -1,11 +1,11 @@
 #include "common.h"
 extern "C" void func_001F9760(void*, const void*);
-struct C_0086FC70 {
+struct CVector_KEEPER {
     f32 x; f32 y; f32 z;
-    C_0086FC70(const C_0086FC70& o) { func_001F9760(this, &o); }
-    virtual ~C_0086FC70() {}
+    CVector_KEEPER(const CVector_KEEPER& o) { func_001F9760(this, &o); }
+    virtual ~CVector_KEEPER() {}
 };
-extern "C" const C_0086FC70 D_007C2DD0;
+extern "C" const CVector_KEEPER D_007C2DD0;
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void func_002C2510(void* obj);
 extern "C" void func_002C2570(void* obj, s32 flags);
@@ -77,11 +77,11 @@ extern "C" void func_0098F430(O* s, f32 t) {
     case 1:
         if (t >= 17.0f) {
             {
-                C_0086FC70 v(D_007C2DD0);
+                CVector_KEEPER v(D_007C2DD0);
                 PLAY(D_0099DF60, &v)
             }
             {
-                C_0086FC70 v(D_007C2DD0);
+                CVector_KEEPER v(D_007C2DD0);
                 PLAY(D_0099DF30, &v)
             }
             s->u1248++;
@@ -93,7 +93,7 @@ extern "C" void func_0098F430(O* s, f32 t) {
             func_00986EA0(s, 2, 1);
             func_00986EA0(s, 3, 1);
             {
-                C_0086FC70 v(D_007C2DD0);
+                CVector_KEEPER v(D_007C2DD0);
                 PLAY(D_0099DEF4, &v)
             }
             s->u1248++;

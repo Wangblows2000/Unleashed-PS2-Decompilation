@@ -1,7 +1,7 @@
 #include "common.h"
-struct C_0086FC70 {
+struct CVector_KEEPER {
     f32 x; f32 y; f32 z;
-    virtual ~C_0086FC70() {}
+    virtual ~CVector_KEEPER() {}
 };
 struct E90 { u8 b[0x90]; };
 struct X16 { f32 v[16]; };
@@ -19,23 +19,23 @@ public:
 class O : public B {
 public:
     char p0[0x520 - 0x20];
-    C_0086FC70 u520; u8 u530[0x10]; char p0b[0x594 - 0x540]; M594* u594;
+    CVector_KEEPER u520; u8 u530[0x10]; char p0b[0x594 - 0x540]; M594* u594;
     char p0c[0xB00 - 0x598]; f32 fB00[4];
-    char p1[0xD70 - 0xB10]; C_0086FC70 uD70; u8 pD80[0x40]; E90 uDC0[1];
-    char p1b[0x1048 - 0xE50]; s32 u1048; s32 p104C; C_0086FC70 u1050;
-    char p1c[0x1190 - 0x1060]; C_0086FC70 u1190;
+    char p1[0xD70 - 0xB10]; CVector_KEEPER uD70; u8 pD80[0x40]; E90 uDC0[1];
+    char p1b[0x1048 - 0xE50]; s32 u1048; s32 p104C; CVector_KEEPER u1050;
+    char p1c[0x1190 - 0x1060]; CVector_KEEPER u1190;
     char p1d[0x11A4 - 0x11A0]; f32 f11A4; char p1e[0x11B0 - 0x11A8]; s32 u11B0;
     char p1f[0x11F0 - 0x11B4]; s32 u11F0;
     char p1g[0x1214 - 0x11F4]; s32 u1214;
     char p2[0x1248 - 0x1218]; s32 u1248;
 };
-extern "C" s32 func_00984B00(O*, C_0086FC70*, f32);
-extern "C" C_0086FC70 func_00984C20(const C_0086FC70&, const C_0086FC70&);
-extern "C" C_0086FC70 func_001F93C0(const C_0086FC70&);
+extern "C" s32 func_00984B00(O*, CVector_KEEPER*, f32);
+extern "C" CVector_KEEPER func_00984C20(const CVector_KEEPER&, const CVector_KEEPER&);
+extern "C" CVector_KEEPER func_001F93C0(const CVector_KEEPER&);
 extern "C" void func_00278C80(O*, void*, void*, f32, f32, f32);
 extern "C" X16 func_001F8A30(void*);
-extern "C" C_0086FC70 func_001F9C80(const X16&);
-extern "C" C_0086FC70 func_00984890(void*, const C_0086FC70&);
+extern "C" CVector_KEEPER func_001F9C80(const X16&);
+extern "C" CVector_KEEPER func_00984890(void*, const CVector_KEEPER&);
 extern "C" void func_002F72F0(void*, s32, O*);
 extern "C" s32 D_0099DD20[];
 extern "C" void func_00988180(O* s) {

@@ -2,11 +2,11 @@
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void func_001F94C0(void*);
 extern "C" void func_001F9760(void*, const void*);
-struct C_0086C1D8 {
+struct CVector_BEETLE {
     f32 x, y, z;
-    C_0086C1D8() { func_001F94C0(this); }
-    C_0086C1D8(const C_0086C1D8& o) { func_001F9760(this, &o); }
-    virtual ~C_0086C1D8() {}
+    CVector_BEETLE() { func_001F94C0(this); }
+    CVector_BEETLE(const CVector_BEETLE& o) { func_001F9760(this, &o); }
+    virtual ~CVector_BEETLE() {}
     virtual void unk_v1();
 };
 struct R { f32 x, y, z, w; };
@@ -25,7 +25,7 @@ struct CO_0098D2F0_0098F3A0 {
 };
 struct O {
     u8 p0[0x530]; R u530; u8 p1[0x59C - 0x540]; u8 u59C[0x600 - 0x59C];
-    C_0086C1D8 u600; R u610; C_0086C1D8 u620; f32 f630, f634, f638; u8 p2[0x640 - 0x63C]; C_0086C1D8 u640;
+    CVector_BEETLE u600; R u610; CVector_BEETLE u620; f32 f630, f634, f638; u8 p2[0x640 - 0x63C]; CVector_BEETLE u640;
     u8 p3[0x654 - 0x650]; f32 f654; u8 p4[0x6A4 - 0x658]; f32 f6A4; u8 p5[0x710 - 0x6A8]; u8 u710[4];
 };
 struct T { u8 p0[0x5C]; O* u5C; };
@@ -49,19 +49,19 @@ static inline Mg* Mgr() {
     }
     return D_00873234;
 }
-extern "C" void func_001F92E0(C_0086C1D8*, const C_0086C1D8*);
+extern "C" void func_001F92E0(CVector_BEETLE*, const CVector_BEETLE*);
 extern "C" R func_001F8A70(const R&, const R&, f32);
 extern "C" void func_001FA490(M*, const void*);
-extern "C" void func_001FA0B0(M*, const C_0086C1D8*);
+extern "C" void func_001FA0B0(M*, const CVector_BEETLE*);
 extern "C" void func_001F9E80(M*, const R*);
 extern "C" void func_002AF780(Mg*, s32, M*, s32, s32);
 extern "C" void func_00992C00(O*, void*, s32, s32);
 extern "C" SP func_001620C0(void*, const CO_0098D2F0_0098F3A0&, f32);
-extern "C" void func_00278B40(O*, const C_0086C1D8*);
+extern "C" void func_00278B40(O*, const CVector_BEETLE*);
 extern "C" void func_00278BB0(O*, const R*);
 extern "C" void func_00279180(O*);
 extern "C" void BossEggBeetleDice_CStateShoot_vfunc05_BEETLE(T* s) {
-    C_0086C1D8 pos;
+    CVector_BEETLE pos;
     O* o = s->u5C;
     R q;
     q.x = o->u530.x;
@@ -91,7 +91,7 @@ extern "C" void BossEggBeetleDice_CStateShoot_vfunc05_BEETLE(T* s) {
             CO_0098D2F0_0098F3A0 c(D_00998DC8);
             SP r = func_001620C0(s->u5C->u59C, c, 0.0f);
         }
-        C_0086C1D8 v(pos);
+        CVector_BEETLE v(pos);
         v.y += 1.0f;
         func_00278B40(s->u5C, &v);
         func_00278BB0(s->u5C, &q);

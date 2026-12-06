@@ -4,26 +4,26 @@ struct UnkKeyFromAddr {
     s32 v;
     UnkKeyFromAddr(const void* p) : v((s32)p) {}
 };
-struct C_0086CB30 {
-    C_0086CB30() {}
-    virtual ~C_0086CB30();
+struct CMessageProcess_MessageCallBase_MORAY {
+    CMessageProcess_MessageCallBase_MORAY() {}
+    virtual ~CMessageProcess_MessageCallBase_MORAY();
 };
-extern "C" void func_0010C250(void* list, long key, C_0086CB30* obj);
-struct CMessageProcess_CMessageCallImp_BossIceBall_Message_MsgGetDamageInfo : C_0086CB30 {
+extern "C" void func_0010C250(void* list, long key, CMessageProcess_MessageCallBase_MORAY* obj);
+struct CMessageProcess_CMessageCallImp_BossIceBall_Message_MsgGetDamageInfo : CMessageProcess_MessageCallBase_MORAY {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
     CMessageProcess_CMessageCallImp_BossIceBall_Message_MsgGetDamageInfo(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~CMessageProcess_CMessageCallImp_BossIceBall_Message_MsgGetDamageInfo();
 };
-struct CMessageProcess_CMessageCallImp_BossIceBall_Message_MsgHitEventCollision : C_0086CB30 {
+struct CMessageProcess_CMessageCallImp_BossIceBall_Message_MsgHitEventCollision : CMessageProcess_MessageCallBase_MORAY {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
     CMessageProcess_CMessageCallImp_BossIceBall_Message_MsgHitEventCollision(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~CMessageProcess_CMessageCallImp_BossIceBall_Message_MsgHitEventCollision();
 };
-struct CMessageProcess_CMessageCallImp_BossIceBall_Message_MsgDamageSuccess : C_0086CB30 {
+struct CMessageProcess_CMessageCallImp_BossIceBall_Message_MsgDamageSuccess : CMessageProcess_MessageCallBase_MORAY {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];

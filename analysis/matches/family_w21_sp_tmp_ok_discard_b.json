@@ -32,7 +32,8 @@
    },
    "original_bytes_sha256": "64ae120ead39a1ecaa167fde580605eaa10ceebae8ad34f57104135b44b297cc",
    "compiled_function_sha256": "0c23be101b6fdccbc005a5b3c4a3bbb0c4a537c9cc76ba237fdc841d44a74007",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00914C30"
   }
  ],
  "date": "2026-11-28",

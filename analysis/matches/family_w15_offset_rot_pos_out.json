@@ -36,9 +36,11 @@
    "reasons": [
     "R7 .lit4:@47 (4 bytes) content verified at 0x0087082C",
     "R7 .lit4:@48 (4 bytes) content verified at 0x00870798"
-   ]
+   ],
+   "symbol_addr": "func_008D5D00"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

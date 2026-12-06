@@ -1,8 +1,8 @@
 #include "common.h"
-class C_0086BA78 {
+class CVector_PHOENIX {
 public:
     f32 x, y, z;
-    virtual ~C_0086BA78() {}
+    virtual ~CVector_PHOENIX() {}
 };
 struct Nd { Nd* prev; Nd* next; };
 struct It { Nd* p; It(Nd* q) : p(q) {} It(const It& o) : p(o.p) {} };
@@ -14,11 +14,11 @@ struct L {
     L() { func_00995170(this); }
     ~L() { func_009950D0(this, It(n.next), It(&n)); }
 };
-extern "C" f32 func_001F94F0(const C_0086BA78& a, const C_0086BA78& b);
-struct E { u8 p[0xD40]; C_0086BA78 c; f32 d50; f32 d54; };
+extern "C" f32 func_001F94F0(const CVector_PHOENIX& a, const CVector_PHOENIX& b);
+struct E { u8 p[0xD40]; CVector_PHOENIX c; f32 d50; f32 d54; };
 struct T16O7000 {
     u8 p0[0xA04]; s32 ua04; u8 p1[0xA70 - 0xA08]; s32 ua70; u8 p2[0xA88 - 0xA74]; s32 ua88;
-    u8 p3[0xB50 - 0xA8C]; C_0086BA78 ub50; u8 p4[0xD40 - 0xB60]; u8 ed40[0xC0];
+    u8 p3[0xB50 - 0xA8C]; CVector_PHOENIX ub50; u8 p4[0xD40 - 0xB60]; u8 ed40[0xC0];
 };
 extern "C" s32 func_00987000(T16O7000* s) {
     L l;
