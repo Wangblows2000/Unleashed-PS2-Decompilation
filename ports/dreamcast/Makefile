@@ -1,4 +1,4 @@
-# Sonic Unleashed Dreamcast port. Build: . ./env.sh && make -j4 gdi   (make run: boot in flycast)
+# Sonic Unleashed Dreamcast port. Build: . ./env.sh && make -j6 gdi   (make run: boot in flycast)
 TARGET  = build/unleashed.elf
 SRCS    = $(wildcard src/*.c src/platform/*.c)
 OBJS    = $(patsubst src/%.c,build/obj/%.o,$(SRCS))

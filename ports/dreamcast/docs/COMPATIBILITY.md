@@ -2,8 +2,8 @@
 
 | System | Status | Notes |
 |---|---|---|
-| Entry/boot | Replaced (platform) | KOS `main` in `src/main.c`; original `main` (SLUS) not yet linked. |
-| Video | Platform | PVR init/frame loop; VQ `.DT` texture upload (`dc_tex.c`). PS2 GS/VU1 renderer not yet replaced. |
+| Entry/boot | Retained | KOS `main` -> original main 0x004FF610 (asm, AOT-translated). Reaches SEGA NN library init. |
+| Video | In progress | Original packet builders retained. PS2 DMAC/VIF1/GIF/GS registers -> `dc_ps2hw.c` (chain walker, VIF/GIF parsers, stats). GS -> PVR backend not yet written. |
 | Input | Platform stub | Maple poll, START+A exit (test only). |
 | File system (game side) | Retained (planned) | `PS2Skeleton_vfunc08` callback table + request queue (`func_000D4AE0/BE0`, worker `func_000D4810`) stay original. |
 | CRI ADXF (library) | Replaced | `src/platform/cri_adxf_dc.c`. CRI is excluded from the decomp; same API, sector units, status codes, AFS ids. |
@@ -14,7 +14,21 @@
 | COP0 Status / DI / EI | Replaced (platform) | EIE virtualised; DI/EI -> KOS IRQ mask (also blocks pre-emption, as on EE). Count derived from KOS ns timer at 294.912 MHz. |
 | Static initialisation | Retained | Original sinit table 0x849AF0-0x84A0F0 run by original main; GCC init sections stripped from game objects. |
 | SDK libc/libm | Replaced | newlib equivalents for functions identified by disassembly (`src/game/sdk_map.txt`). |
+| IOP boot / SIF | Replaced (platform) | `dc_ps2iop.c`: InitRpc, CdInit, RebootIop, SyncIop, InitIopHeap, LoadFileInit, CdMmode, FsReset, LoadModule report success (no IOP on DC). kputs -> serial. |
+| GS path / DMAC setup | Replaced (platform) | `dc_ps2gs.c`: sceGsResetPath, sceDmaReset no-ops; sceGsResetGraph keeps GParam (0x77F440) bookkeeping, skips CSR/IMR/SetGsCrt. |
+| PS2 hardware registers | Replaced (platform, build-time) | mips2c constant-tracks lui/ori/addiu addresses; gamelink rewrites literal `(volatile T*)0x1...` in C. Both emit `dc_hw_r/wNN` calls (no runtime trapping). Unresolved accesses fault (pages unmapped). Timers COUNT derived from KOS ns clock per MODE.CLKS; GS CSR FINISH always set, FIELD = DC vblank parity. DMA completes synchronously. |
+| Memory map | Replaced (platform) | Data window 0x600000-0xA00000 + original malloc heap above it (RAM-backed, currently 4 MiB vs ~22 MB PS2), aliases at 0x20000000/0x30000000 (EE uncached/UCAB), scratchpad 16 KiB at 0x70000000. EndOfHeap/SetupHeap syscalls. |
+| VU0 macro mode | Translated (build-time) | mips2c: vector ops on CPU-global VU0 state; IEEE floats (EE VU clamps, no inf/NaN). |
 | All gameplay | Not yet integrated | — |
+
+## Temporary stubs (remove when the real implementation is needed)
+| Entry | Current behaviour | Real implementation needed |
+|---|---|---|
+| sceSdRemoteInit (game prints "RPC bind error") | IOP sound RPC fails, game continues | AICA replacement at the libsd/sound driver entry points |
+| PS2 timer interrupts (cause 9-12) | registered, not delivered | KOS timer-driven delivery if the game relies on them |
+| dc_ps2hw VIF1/GIF consumers | statistics only | GS -> PVR renderer; VU1 microprograms (if MPG/MSCAL seen) translated at build time |
+| dc_sceGsResetGraph | no video mode change | DC video mode follows game display settings |
+| trap stubs (`GAME: MISSING ...`) | halt with trace | compile failures / unsupported ops to fix |
 
 ## Known behavioural differences
 - EE thread scheduling has no time slicing between equal priorities; KOS time-slices. PS2 timer interrupts (cause 9-12, e.g. handler 0x006893E0) are registered but not delivered yet.

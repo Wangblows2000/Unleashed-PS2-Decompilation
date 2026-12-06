@@ -55,8 +55,12 @@ static void *intc_thread(void *p) {
     }
     return 0;
 }
+static volatile uint32_t vblank_count;
+static void intc_init(void);
+uint32_t dc_vblank_count(void) { intc_init(); return vblank_count; }   /* GS CSR.FIELD and frame pacing */
 static void vblank_irq(uint32_t code, void *data) {
     (void)code; (void)data;
+    vblank_count++;
     intc_pending_vblank++;
     sem_signal(&intc_wake);
 }

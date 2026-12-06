@@ -109,7 +109,7 @@ def target(op):
     if m: raise Unsupported('relative branch')
     return op
 
-def simple(mn, o):
+def simple_raw(mn, o):
     """Non-control instruction -> C statement."""
     if mn == 'nop': return ''
     if mn in ('addiu', 'addi'): return f'{R(o[0])} = {s32(f"(u32){R(o[1])} + {num(o[2])}")};'
@@ -362,6 +362,53 @@ def vu0(mn, o):
         return emit(lambda l: f'dc_vu0_acc[{l}] - {VF}[{a}][{(l + 1) % 3}] * {VF}[{b}][{(l + 2) % 3}]')
     raise Unsupported(mn)
 
+# ---------------- PS2 hardware register access (resolved at build time) ----------------
+# Within straight-line code, registers built by lui/ori/addiu hold known constants. A load/store whose effective
+# address is a known PS2 hardware address (DMAC/VIF/GIF/timers 0x1000xxxx, VU memory 0x1100xxxx, GS privileged
+# 0x1200xxxx) becomes a call into the native device layer (src/platform/dc_ps2hw.c). Unresolved accesses hit
+# unmapped pages and fault with the trace (never silently ignored).
+KNOWN = {}
+HW_LO, HW_HI = 0x10000000, 0x12010000
+def _sx16(v): return v - 0x10000 if v & 0x8000 else v
+def hw_ea(op):
+    m = re.fullmatch(r'(-?0x[0-9A-Fa-f]+|-?\d+)?\((\w+)\)', op.strip())
+    if not m or m.group(2) not in KNOWN: return None
+    ea = (KNOWN[m.group(2)] + num(m.group(1) or '0')) & 0xFFFFFFFF
+    return ea if HW_LO <= ea < HW_HI else None
+def hw_access(mn, o):
+    st = {'sb': 8, 'sh': 16, 'sw': 32, 'sd': 64, 'sq': 128}; ld = {'lb': ('s8', 8), 'lbu': ('u8', 8), 'lh': ('s16', 16),
+          'lhu': ('u16', 16), 'lw': ('s32', 32), 'lwu': ('u32', 32), 'ld': ('u64', 64), 'lq': ('u64', 128)}
+    if mn in st and len(o) == 2:
+        ea = hw_ea(o[1])
+        if ea is None: return None
+        if mn == 'sq': return f'dc_hw_w128(0x{ea:08X}u, {R(o[0])}, {"0" if o[0] == "zero" else "q_" + o[0]});'
+        return f'dc_hw_w{st[mn]}(0x{ea:08X}u, {R(o[0])});'
+    if mn in ld and len(o) == 2:
+        ea = hw_ea(o[1])
+        if ea is None: return None
+        t, w = ld[mn]
+        if mn == 'lq': return f'{{ u64 h_; {R(o[0])} = dc_hw_r128(0x{ea:08X}u, &h_); q_{o[0]} = h_; }}'
+        if mn == 'ld': return f'{R(o[0])} = dc_hw_r64(0x{ea:08X}u);'
+        return f'{R(o[0])} = (u64)(s64)({t})dc_hw_r{w}(0x{ea:08X}u);'
+    return None
+NOWRITE = {'sb', 'sh', 'sw', 'sd', 'sq', 'swc1', 'sqc2', 'sdl', 'sdr', 'swl', 'swr', 'nop', 'sync', 'mtc1', 'mtlo', 'mthi',
+           'mult', 'multu', 'div', 'divu', 'mult1', 'multu1', 'div1', 'divu1', 'ctc2.ni', 'qmtc2.ni', 'pref', 'syscall', 'di', 'ei'}
+def track(mn, o):
+    if mn == 'lui': KNOWN[o[0]] = (num(o[1]) & 0xFFFF) << 16; return
+    if mn in ('addiu', 'daddiu') and len(o) == 3 and o[1] in KNOWN:
+        KNOWN[o[0]] = (KNOWN[o[1]] + _sx16(num(o[2]) & 0xFFFF)) & 0xFFFFFFFF; return
+    if mn == 'ori' and len(o) == 3 and o[1] in KNOWN:
+        KNOWN[o[0]] = KNOWN[o[1]] | (num(o[2]) & 0xFFFF); return
+    if mn in ('daddu', 'addu', 'or') and len(o) == 3 and o[2] == 'zero' and o[1] in KNOWN:
+        KNOWN[o[0]] = KNOWN[o[1]]; return
+    if o and mn not in NOWRITE and not mn.startswith('v'): KNOWN.pop(o[0].strip(), None)
+    if mn in ('mult', 'multu', 'mult1', 'multu1', 'madd', 'madd1') and len(o) == 3: KNOWN.pop(o[0], None)
+def simple(mn, o):
+    r = hw_access(mn, o)
+    if r is None: r = simple_raw(mn, o)
+    track(mn, o)
+    return r
+
 def f0_read_after(body, i):
     """True if f0 is read after the call at body[i] before being written (float return)."""
     for kind, mn, ops in body[i + 2:i + 40]:
@@ -388,7 +435,7 @@ def translate_func(name, body, decls, ret_float):
                 addr += 4
             nb2.append(b)
         body = nb2
-    out = []; labels = [b[1] for b in body if b[0] == 'label']
+    out = []; labels = [b[1] for b in body if b[0] == 'label']; KNOWN.clear()
     used_q = set()
     # pre-decode raw words
     nb = []
@@ -413,7 +460,7 @@ def translate_func(name, body, decls, ret_float):
     i = 0
     while i < len(body):
         k, mn, ops = body[i]
-        if k == 'label': out.append(f'{mn}:;'); i += 1; continue
+        if k == 'label': out.append(f'{mn}:;'); KNOWN.clear(); i += 1; continue
         if mn in BRANCH:
             ds = body[i + 1] if i + 1 < len(body) else ('ins', 'nop', [])
             ds_label = None
@@ -452,8 +499,8 @@ def translate_func(name, body, decls, ret_float):
                 if not likely or mn not in ('beql', 'bnel', 'blezl', 'bgtzl', 'bltzl', 'bgezl', 'bc1tl', 'bc1fl'):
                     out.append(f'goto {skip};')
                 out.append(f'{ds_label}:;'); out.append(dss); out.append(f'{skip}:;')
-                i += 3; continue
-            i += 2; continue
+                KNOWN.clear(); i += 3; continue
+            KNOWN.clear(); i += 2; continue   # control flow: constants no longer known
         if mn == 'lui' and FUNCS and ((num(ops[1]) & 0xFFFF) << 16) in FUNCS:
             # a lone lui can build a 64 KiB-aligned function address: valid if no addiu/ori completes it
             v = (num(ops[1]) & 0xFFFF) << 16; lone = True
@@ -463,7 +510,7 @@ def translate_func(name, body, decls, ret_float):
                 if o2 and o2[0] == ops[0] and m2 not in ('sw', 'sd', 'sb', 'sh', 'sq') and not m2.startswith('b'): break
             if lone:
                 f = f'func_{v:08X}'; calls.add(f)
-                out.append(f'{R(ops[0])} = (u64)(s64)(s32)(u32)(uintptr_t)&{f};'); i += 1; continue
+                out.append(f'{R(ops[0])} = (u64)(s64)(s32)(u32)(uintptr_t)&{f};'); KNOWN.pop(ops[0], None); i += 1; continue
         if mn in ('addiu', 'ori') and FUNCS and i > 0:
             prev = None   # last instruction (same basic block, <=8 back) writing the base register
             for b in reversed(body[max(0, i - 8):i]):
@@ -474,7 +521,7 @@ def translate_func(name, body, decls, ret_float):
                 v &= 0xFFFFFFFF
                 if v in FUNCS:
                     f = f'func_{v:08X}'; calls.add(f)
-                    out.append(f'{R(ops[0])} = (u64)(s64)(s32)(u32)(uintptr_t)&{f};'); i += 1; continue
+                    out.append(f'{R(ops[0])} = (u64)(s64)(s32)(u32)(uintptr_t)&{f};'); KNOWN.pop(ops[0], None); i += 1; continue
         out.append(simple(mn, ops)); i += 1
     for m in re.finditer(r'q_(\w+)', '\n'.join(out)): used_q.add(m.group(1))
     ret = 'f0' if ret_float else '(u32)r_v0'
@@ -511,6 +558,9 @@ extern "C" void ps2_di(void); extern "C" void ps2_ei(void);
 extern "C" u32 ps2_syscall(s32 num, u32 a0, u32 a1, u32 a2, u32 a3, u32 t0);
 extern "C" void *mips_resolve(u32 addr);
 extern "C" f32 dc_vu0_vf[32][4]; extern "C" f32 dc_vu0_acc[4]; extern "C" f32 dc_vu0_q, dc_vu0_i; extern "C" u32 dc_vu0_vi[32]; extern "C" f32 dc_vu0_sink[4];
+extern "C" void dc_hw_w8(u32, u64); extern "C" void dc_hw_w16(u32, u64); extern "C" void dc_hw_w32(u32, u64); extern "C" void dc_hw_w64(u32, u64);
+extern "C" void dc_hw_w128(u32, u64, u64); extern "C" u32 dc_hw_r8(u32); extern "C" u32 dc_hw_r16(u32); extern "C" u32 dc_hw_r32(u32);
+extern "C" u64 dc_hw_r64(u32); extern "C" u64 dc_hw_r128(u32, u64 *);   /* PS2 hardware registers (dc_ps2hw.c) */
 extern "C" const char *volatile dc_trace[32]; extern "C" volatile u32 dc_trace_i;   /* debug entry trace */   /* PS2 code address -> SH-4 function (dc_mips_rt.c) */
 #define ULD_L(r, ea) do { u32 b_ = (ea) & ~7u; u32 n_ = (ea) & 7u; u64 w_ = *(u64*)b_; \\
     r = n_ == 7 ? w_ : (r & ((1ull << ((n_ + 1) * 8)) - 1)) | (w_ << ((7 - n_) * 8)); } while (0)

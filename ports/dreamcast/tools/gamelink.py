@@ -11,8 +11,8 @@ SRC = os.path.join(REPO, 'src'); OUT = os.path.join(PORT, 'build', 'game')
 BIN2ASM = os.environ.get('GAMELINK_BIN2ASM', '1') == '1'
 VTCSV = os.path.join(PORT, 'src', 'game', 'mw_vtables.csv')
 # Bump when compile flags / objcopy post-processing / source transforms change: all cached objects rebuild.
-OBJ_RECIPE = '2026-12-06.1'
-JOBS = int(os.environ.get('GAMELINK_JOBS', '4'))   # parallel compile workers
+OBJ_RECIPE = '2026-12-06.2'   # .2: hw register rewrite, sync barrier, __int128
+JOBS = int(os.environ.get('GAMELINK_JOBS', '6'))   # parallel compile workers
 CXX = os.environ.get('KOS_CCPLUS', 'kos-c++')
 FLAGS = ['-c', '-O2', '-fno-exceptions', '-fno-rtti', '-fno-strict-aliasing', '-w', '-I' + os.path.join(REPO, 'include')]
 MARK_RE = re.compile(r'^/\* SLUS_218\.46 0x([0-9A-F]{8})', re.M)
@@ -67,6 +67,14 @@ def compile_one(path, inst, addr=None):
                                capture_output=True, text=True)
             if r.returncode: return None, 'mwabi: ' + r.stderr.strip()[-160:]
         txt = open(src, errors='replace').read()
+        if '/mips2c/' not in src:
+            txt2, nhw = hw_rewrite(txt)
+            # EE `sync` barriers in inline asm: not SH-4 assembly; a compiler/memory barrier keeps the ordering intent
+            txt2, nsy = re.subn(r'(?:__)?asm(?:__)?\s*(?:volatile\s*|__volatile__\s*)?\(\s*"sync(?:\.[lp])?"\s*\)\s*;', '__sync_synchronize();', txt2)
+            nhw += nsy
+            if nhw:   # literal PS2 hardware register accesses -> dc_ps2hw.c
+                src2 = os.path.join(OUT, 'hw', os.path.basename(src)); os.makedirs(os.path.dirname(src2), exist_ok=True)
+                open(src2, 'w').write(txt2); src = src2; txt = txt2
         if '__int128' in txt:   # same EE quadword type spelled __int128: value type with identical size/alignment
             txt = ('struct __attribute__((aligned(16))) dc_q128 { unsigned long long lo, hi; dc_q128() {} '
                    'dc_q128(long long v) : lo(v), hi(v < 0 ? ~0ull : 0) {} };\n'
@@ -113,6 +121,29 @@ def nm(obj, flag):
     r = subprocess.run(['sh-elf-nm', flag, obj], capture_output=True, text=True).stdout
     return {l.split()[-1][1:] for l in r.splitlines() if l.strip() and l.split()[-1].startswith('_')}  # SH ELF: leading '_'
 
+HW_T = {'u8': 8, 's8': 8, 'u16': 16, 's16': 16, 'u32': 32, 's32': 32, 'int': 32, 'unsigned int': 32, 'unsigned': 32,
+        'u64': 64, 's64': 64, 'long long': 64, 'unsigned long long': 64}
+HW_P = (r'\*\s*\(\s*(?:volatile\s+)?(u8|s8|u16|s16|u32|s32|u64|s64|unsigned long long|long long|unsigned int|unsigned|int)'
+        r'\s*(?:volatile\s*)?\*\s*\)\s*\(?\s*(0x1[0-2][0-9A-Fa-f]{6})[uUlL]*\s*\)?')
+def hw_rewrite(txt):
+    """Decomp C accesses to literal PS2 hardware addresses -> native device layer calls (dc_ps2hw.c), at build time."""
+    if not re.search(HW_P, txt): return txt, 0
+    n = [0]
+    def asg(m):
+        n[0] += 1; w = HW_T[m.group(1)]; a = m.group(2); op = m.group(3); e = m.group(4)
+        if op == '=': return f'dc_hw_w{w}({a}u, (unsigned long long)({e}));'
+        return f'dc_hw_w{w}({a}u, (unsigned long long)(dc_hw_r{w}({a}u) {op[0]} ({e})));'
+    txt = re.sub(HW_P + r'\s*(\|=|&=|\^=|=)(?!=)\s*([^;]+);', asg, txt)
+    def rd(m):
+        n[0] += 1; w = HW_T[m.group(1)]; t = m.group(1)
+        return f'(({t})dc_hw_r{w}({m.group(2)}u))'
+    txt = re.sub(HW_P, rd, txt)
+    decl = ('extern "C" { void dc_hw_w8(unsigned, unsigned long long); void dc_hw_w16(unsigned, unsigned long long); '
+            'void dc_hw_w32(unsigned, unsigned long long); void dc_hw_w64(unsigned, unsigned long long); '
+            'unsigned dc_hw_r8(unsigned); unsigned dc_hw_r16(unsigned); unsigned dc_hw_r32(unsigned); '
+            'unsigned long long dc_hw_r64(unsigned); }\n')
+    return decl + txt, n[0]
+
 def obj_words(obj):
     """All 4-byte-aligned words in an SH ELF object's PROGBITS sections (literal pools hold full constants)."""
     import struct
@@ -142,6 +173,42 @@ def vtable_slots(img, inv):
             sl.append(w); o += 4
         vt[a] = sl
     return vt
+
+def mips_vtables(elf, inv_sorted, img, a, cache):
+    """Vtable-shaped data blocks addressed by the ORIGINAL MIPS code of the function at a (lui/addiu|ori pairs,
+    gp-relative addiu): {rtti|0, 0, slot0, ...} with slots = consecutive known function starts. Catches vtables
+    stored by sourceless/translated code that mw_vtables.csv (decomp-compiled ctors only) does not list."""
+    import struct, bisect
+    if a in cache: return cache[a]
+    k = bisect.bisect_right(inv_sorted, a); end = min(inv_sorted[k] if k < len(inv_sorted) else a + 0x10000, a + 0x10000)
+    hi = {}; consts = set()
+    for pc in range(a, end, 4):
+        off = pc - 0xD0000 + 0x200
+        if off + 4 > len(elf): break
+        w = struct.unpack_from('<I', elf, off)[0]; op = w >> 26; rs = (w >> 21) & 31; rt = (w >> 16) & 31; imm = w & 0xFFFF
+        if op == 0x0F: hi[rt] = imm << 16; continue
+        if op in (0x09, 0x0D):   # addiu / ori
+            if rs == 28: consts.add((0x00877F70 + (imm - 0x10000 if imm & 0x8000 else imm)) & 0xFFFFFFFF)
+            elif rs in hi: consts.add((hi[rs] + (imm if op == 0x0D else (imm - 0x10000 if imm & 0x8000 else imm))) & 0xFFFFFFFF)
+        if op not in (0x2B, 0x29, 0x28, 0x3F, 0x39, 0x01, 0x04, 0x05, 0x14, 0x15) and rt in hi: hi.pop(rt, None)
+    out = []
+    W = lambda x: struct.unpack_from('<I', img, x - 0x00600000)[0]
+    for c in sorted(consts):
+        if not (0x00600000 <= c and c + 12 <= 0x00600000 + len(img)) or c & 3: continue
+        r = W(c)
+        if W(c + 4) != 0 or W(c + 8) not in inv_sorted_set(inv_sorted): continue
+        if r and not (0x00600000 <= r < 0x00A00000): continue
+        o = c + 8; sl = []
+        while o + 4 <= 0x00600000 + len(img) and W(o) in inv_sorted_set(inv_sorted): sl.append(W(o)); o += 4
+        out.append((c, sl))
+    cache[a] = out
+    return out
+
+_INVSET = {}
+def inv_sorted_set(inv_sorted):
+    k = id(inv_sorted)
+    if k not in _INVSET: _INVSET[k] = set(inv_sorted)
+    return _INVSET[k]
 
 def expand_roots(roots):
     """'table:LO:HI' -> func_XXXXXXXX for every code pointer word in the data window range (e.g. the
@@ -185,7 +252,8 @@ def main(roots):
             inv.add(o2 - 0x200 + 0xD0000)
     open(fa, 'w').write(''.join(f'{a:08X}\n' for a in sorted(inv) if 0x000D0000 <= a < 0x008CEA00))
     os.environ['MIPS2C_FUNCS'] = fa
-    vtabs = vtable_slots(open(os.path.join(PORT, 'build', 'psdata.bin'), 'rb').read(), inv); vt_done = set()
+    img = open(os.path.join(PORT, 'build', 'psdata.bin'), 'rb').read()
+    vtabs = vtable_slots(img, inv); vt_done = set(); inv_sorted = sorted(inv); mvt_cache = {}
     want = list(roots); seen = set(); objs = []; addr_sym = {}; done_src = set(); defined = set(); undef = set(); fails = []; aliases = {}; mwref = {}; defmw = {}
     # Parallel build: the closure walk below stays serial (deterministic link order and duplicate handling);
     # a pool compiles the units of pending symbols ahead of it. Each unit is built once (futures keyed by unit).
@@ -279,6 +347,8 @@ def main(roots):
             # link them so the vtable words get patched to SH-4 code (virtual calls go straight through the slot)
             for w in obj_words(obj) & (set(vtabs) - vt_done):
                 vt_done.add(w); want += [f'func_{x:08X}' for x in vtabs[w]]
+            for w, sl in mips_vtables(elf, inv_sorted, img, a, mvt_cache):   # same, from the original code's constants
+                if w not in vt_done: vt_done.add(w); want += [f'func_{x:08X}' for x in sl]
     undef |= {r for r in roots if r.startswith('func_')}   # unresolved roots get trap stubs (and fnptr patches)
     undef -= defined
     wrappers = []   # MW destructors take (this, short flag): flag>0 -> operator delete (docs/COMPATIBILITY.md)

@@ -16,7 +16,7 @@ FLYCAST_SERIAL_CONSOLE=1 $F/flycast-headless --core $F/flycast_libretro.so --con
   --out build/run --system build/run/system --fields 300 --wall-limit 40 --png-at 200 \
   --opt reicast_hle_bios=enabled --opt reicast_threaded_rendering=disabled   # serial -> build/run/serial.txt
 ```
-Machine: i5-3210M 4 threads, 7.7 GB RAM. User allows `-j4`, gamelink 4 workers, unrestricted RAM/SSD.
+Machine: i5-3210M 4 threads, 7.7 GB RAM. User allows `-j6`, gamelink 6 workers (default), unrestricted RAM/SSD.
 
 ## Game data source
 Complete disc copy: `~/Desktop/game/` (read only). `~/Desktop/unleashedps2/PS2ROOT` is INCOMPLETE (sparse ONEPS2.AFS: entries >=2054 are zero; PS2_MOV empty) — do not use.

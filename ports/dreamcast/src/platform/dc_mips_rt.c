@@ -70,8 +70,18 @@ void dc_trace_dump(void) {
 }
 static void dc_fault_hook(irq_t code, irq_context_t *ctx, void *data) {
     (void)data;
-    printf("FAULT: evt %04x pc %08lx pr %08lx\n", (unsigned)code, (unsigned long)ctx->pc, (unsigned long)ctx->pr);
+    printf("FAULT: evt %04x pc %08lx pr %08lx tea %08lx\n", (unsigned)code, (unsigned long)ctx->pc, (unsigned long)ctx->pr,
+           (unsigned long)*(volatile uint32_t *)0xFF00000Cu);
     dc_trace_dump();
+    {   /* candidate return addresses on the SH-4 stack (symbolise with sh-elf-addr2line / nm) */
+        const uint32_t *sp = (const uint32_t *)ctx->r[15];
+        printf("STACK:");
+        for (int k = 0, n = 0; k < 2048 && n < 24; k++) {
+            uint32_t w = sp[k];
+            if (w > 0x8C010000u && w < 0x8C010000u + (6u << 20) && !(w & 1)) { printf(" %08lx", (unsigned long)w); n++; }
+        }
+        printf("\n");
+    }
     irq_cb_t p = dc_prev_fault[code / 0x20];
     if (p.hdl) p.hdl(code, ctx, p.data);
     else { printf("FAULT: no previous handler\n"); arch_exit(); }
