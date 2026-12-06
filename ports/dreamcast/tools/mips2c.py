@@ -53,8 +53,12 @@ def parse(text):
     funcs = []
     cur = None
     for line in text.splitlines():
-        m = re.match(r'extern "C" asm void (\w+)\(void\) \{', line)
-        if m: cur = (m.group(1), []); funcs.append(cur); continue
+        # any declared signature: registers carry the arguments (universal ABI); a float return type means f0
+        m = re.match(r'extern "C" asm\s+([\w\s\*]+?)\s*\b(\w+)\s*\([^)]*\)\s*\{', line)
+        if m:
+            cur = (m.group(2), []); funcs.append(cur)
+            if m.group(1).strip() in ('f32', 'float'): DECL_FLOAT_RET.add(m.group(2))
+            continue
         if cur is None: continue
         s = line.split('#')[0].strip()
         if not s: continue
@@ -515,6 +519,7 @@ extern "C" const char *volatile dc_trace[32]; extern "C" volatile u32 dc_trace_i
 '''
 
 FUNCS = set()
+DECL_FLOAT_RET = set()   # functions declared with a float return type
 
 def main():
     global FUNCS
@@ -528,7 +533,7 @@ def main():
     out = [PRELUDE]; allcalls = set(); defs = set()
     bodies = []
     for name, body in funcs:
-        b, calls = translate_func(name, body, None, name in float_ret)
+        b, calls = translate_func(name, body, None, name in float_ret or name in DECL_FLOAT_RET)
         bodies.append(b); allcalls |= calls; defs.add(name)
     for c in sorted(allcalls - defs): out.append(f'extern "C" void {c}(void);')
     out += bodies

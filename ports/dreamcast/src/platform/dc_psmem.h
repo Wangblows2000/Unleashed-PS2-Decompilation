@@ -10,4 +10,6 @@
 /* Loads the window image (tools/make_psdata.py output) from disc path and maps it.
  * Returns 0 on success. */
 int dc_psmem_init(const char *disc_path);
+/* End (PS2 virtual address) of the original malloc heap backed above the window: EndOfHeap(). */
+uint32_t dc_psheap_end(void);
 #endif

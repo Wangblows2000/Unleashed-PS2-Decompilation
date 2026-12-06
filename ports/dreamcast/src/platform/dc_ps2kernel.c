@@ -200,6 +200,11 @@ uint32_t ps2_syscall(int32_t num, uint32_t a0, uint32_t a1, uint32_t a2, uint32_
         if (n == 0x79) { uint32_t old = sifreg[r]; sifreg[r] = a1; return old; }
         return sifreg[r];
     }
+    case 0x3D:     /* SetupHeap(start, size): heap is fixed by dc_psmem (RAM-backed PS2 range); returns its end */
+    case 0x3E: {   /* EndOfHeap: end of the RAM-backed heap above _end (original sbrk bounds against it) */
+        extern uint32_t dc_psheap_end(void);
+        return dc_psheap_end();
+    }
     case 0x7F:     /* GetMemorySize: PS2 EE RAM */
         return 32u << 20;
     default:

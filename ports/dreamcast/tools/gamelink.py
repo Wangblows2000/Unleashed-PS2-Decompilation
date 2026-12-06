@@ -67,6 +67,12 @@ def compile_one(path, inst, addr=None):
                                capture_output=True, text=True)
             if r.returncode: return None, 'mwabi: ' + r.stderr.strip()[-160:]
         txt = open(src, errors='replace').read()
+        if '__int128' in txt:   # same EE quadword type spelled __int128: value type with identical size/alignment
+            txt = ('struct __attribute__((aligned(16))) dc_q128 { unsigned long long lo, hi; dc_q128() {} '
+                   'dc_q128(long long v) : lo(v), hi(v < 0 ? ~0ull : 0) {} };\n'
+                   + re.sub(r'(?:unsigned\s+|signed\s+)?__int128(?:_t)?', 'dc_q128', txt))
+            src2 = os.path.join(OUT, 'ti', os.path.basename(src)); os.makedirs(os.path.dirname(src2), exist_ok=True)
+            open(src2, 'w').write(txt); src = src2
         if 'mode(TI)' in txt:   # EE 128-bit integer (quadword): no TImode on SH-4 -> 16-byte aligned value type
             # used only for zero-fill / copy of 16-byte GS/VIF packet words: same size, alignment and semantics
             src2 = os.path.join(OUT, 'ti', os.path.basename(src)); os.makedirs(os.path.dirname(src2), exist_ok=True)
@@ -97,7 +103,7 @@ def compile_one(path, inst, addr=None):
                 subprocess.run(['sh-elf-objcopy', f'--redefine-sym={loc[0]}=_func_{addr:08X}', f'--globalize-symbol=_func_{addr:08X}', obj])
     return obj, None
 
-LIBC = {'dc_GetTimerSystemTime', 'dc_TimerBusClock2USec', 'dc_InitTimer', 'dc_sceSifInitRpc', 'dc_sceCdInit', 'dc_sceSifRebootIop', 'dc_sceSifSyncIop', 'dc_sceSifInitIopHeap', 'dc_sceSifLoadFileInit', 'dc_sceCdMmode', 'dc_sceFsReset', 'dc_sceSifLoadModule', 'dc_kputs', 'dc_sceGsResetPath', 'dc_sceDmaReset', 'dc_sceGsResetGraph', 'mips_bad_jump', 'dc_trace', 'dc_trace_i', 'dc_trace_dump', 'mips_trap_insn', 'mips_resolve', 'ps2_syscall', 'ps2_cop0_status', 'ps2_cop0_set_status', 'ps2_cop0_count', 'ps2_di', 'ps2_ei', '__register_global_object', 'abort', 'memcpy', 'memset', 'memmove', 'strlen', 'strcmp', 'strcpy', 'malloc', 'free', 'sqrtf', 'fabsf', 'sinf', 'cosf', 'atan2f', 'printf', 'sprintf', 'vsprintf'}
+LIBC = {'dc_GetTimerSystemTime', 'dc_TimerBusClock2USec', 'dc_InitTimer', 'dc_sceSifInitRpc', 'dc_sceCdInit', 'dc_sceSifRebootIop', 'dc_sceSifSyncIop', 'dc_sceSifInitIopHeap', 'dc_sceSifLoadFileInit', 'dc_sceCdMmode', 'dc_sceFsReset', 'dc_sceSifLoadModule', 'dc_kputs', 'dc_sceGsResetPath', 'dc_sceDmaReset', 'dc_sceGsResetGraph', 'mips_bad_jump', 'dc_trace', 'dc_trace_i', 'dc_trace_dump', 'mips_trap_insn', 'mips_resolve', 'ps2_syscall', 'ps2_cop0_status', 'ps2_cop0_set_status', 'ps2_cop0_count', 'ps2_di', 'ps2_ei', '__register_global_object', 'abort', 'memcpy', 'memset', 'memmove', 'strlen', 'strcmp', 'strcpy', 'malloc', 'free', 'sqrtf', 'fabsf', 'sinf', 'cosf', 'atan2f', 'printf', 'sprintf', 'vsprintf', 'dc_vu0_vf', 'dc_vu0_acc', 'dc_vu0_q', 'dc_vu0_i', 'dc_vu0_vi', 'dc_vu0_sink'}
 
 def tsyms(obj):
     r = subprocess.run(['sh-elf-nm', '--defined-only', obj], capture_output=True, text=True).stdout
@@ -334,7 +340,7 @@ def main(roots):
             if m.startswith('_Z'):   # unresolved C++ member: trap under its exact mangled name
                 c = re.sub(r'\W', '_', m)
                 f.write(f'void trap_{c}(void) __asm__("_{m}");\nvoid trap_{c}(void) {{ trap("{m}"); }}\n')
-            elif re.match(r'^[A-Za-z_]\w*$', m) and (not m.startswith('_') or m in names) and m not in LIBC:
+            elif re.match(r'^[A-Za-z_]\w*$', m) and (not m.startswith('_') or m in names) and m not in LIBC and not m.startswith('dc_'):
                 f.write(f'void {m}(void) {{ trap("{m}"); }}\n')
     # Code pointers inside the original data window (vtables, callback tables): words equal to the PS2 address
     # of a linked function are rewritten at boot to the SH-4 address (dc_psmem_patch).
