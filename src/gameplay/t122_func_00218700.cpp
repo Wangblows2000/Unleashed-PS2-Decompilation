@@ -18,11 +18,11 @@ public:
     bool operator!=(const CSDLIB_RCPtr_CSDLIB_CScene& o) const { void* x = func_00286520(&o); return func_00286520(this) != x; }
 };
 extern "C" CSDLIB_RCPtr_CSDLIB_CScene func_00218A10(void* self, void* a);
-extern "C" CSDLIB_RCPtr_CSDLIB_CScene func_002843D0(void* p, void* a);
+extern "C" CSDLIB_RCPtr_CSDLIB_CScene CsdmProject_GetSceneByKey(void* p, void* a);
 extern "C" void func_00218700(void** self, void* a, u32 n) {
     CSDLIB_RCPtr_CSDLIB_CScene r = func_00218A10(self, a);
     if (r != CSDLIB_RCPtr_CSDLIB_CScene()) {
-        CSDLIB_RCPtr_CSDLIB_CScene t = func_002843D0(*self, a);
+        CSDLIB_RCPtr_CSDLIB_CScene t = CsdmProject_GetSceneByKey(*self, a);
         if (func_00286520(&t)) {
             switch (n) {
             case 1:

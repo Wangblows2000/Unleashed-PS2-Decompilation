@@ -28,7 +28,7 @@ extern "C" void func_00188DC0(void);
 extern "C" void func_00189010(void);
 extern "C" void func_0018A7E0(void);
 extern "C" void func_0019ED40(void);
-extern "C" void func_0019F000(void);
+extern "C" void Message_MsgBeginBoost_MakeSharedPtr(void);
 extern "C" void func_0019F300(void);
 extern "C" void func_001D9C10(void);
 extern "C" void func_001DFCC0(void);
@@ -318,7 +318,7 @@ L0019E3D4:
     daddu a0, s2, zero
     lw v0, 0x4(v0)
     addiu a0, sp, 0x208
-    jal func_0019F000
+    jal Message_MsgBeginBoost_MakeSharedPtr
     sw v0, -0x50E4(gp)
     lw v1, 0x208(sp)
     lw v0, 0x20C(sp)

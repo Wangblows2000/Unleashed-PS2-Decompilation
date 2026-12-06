@@ -10,9 +10,9 @@ struct TIt_0010AE70 {
 };
 struct Tree_0010AE70;
 extern "C" TIt_0010AE70 func_0010AF00(Tree_0010AE70*);
-extern "C" TIt_0010AE70 func_00109BB0(Tree_0010AE70*, TIt_0010AE70, const int&);
+extern "C" TIt_0010AE70 List_InsertPtr(Tree_0010AE70*, TIt_0010AE70, const int&);
 extern "C" void func_0010AE70(Tree_0010AE70* t, LIt_0010AE70 first, LIt_0010AE70 last) {
     for (; first.n != last.n; ++first) {
-        func_00109BB0(t, func_0010AF00(t), first.n->val);
+        List_InsertPtr(t, func_0010AF00(t), first.n->val);
     }
 }

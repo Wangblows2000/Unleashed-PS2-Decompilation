@@ -3,7 +3,7 @@
 extern "C" void func_0013EAD0(void);
 extern "C" void __dla__FPv_thunk(void);
 extern "C" void func_001457E0(void);
-extern "C" void func_00145E10(void);
+extern "C" void SQSharedState_Init(void);
 extern "C" void SQVM_Construct(void);
 extern "C" void func_0014E200(void);
 #pragma schedule off
@@ -23,7 +23,7 @@ extern "C" asm void func_00116350(void) {
     daddu a0, s1, zero
     daddu a0, s1, zero
 L00116388:
-    jal func_00145E10
+    jal SQSharedState_Init
     nop
     jal func_0013EAD0
     addiu a0, zero, 0x9C

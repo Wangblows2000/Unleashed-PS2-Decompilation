@@ -2,7 +2,7 @@
  "template": "src/templates/w21_sp_byval_16E960_owner.cpp",
  "template_sha256": "ff053daab82ac9530d0e1e1cf82c5258d99506bfa1247ddb64486403c6cd4f4e",
  "generated_source": "src/families/w21_sp_byval_16E960_owner.cpp",
- "generated_source_sha256": "dd984b11d0771539aa594df51e62900a4df2707ab614bb549a2b2acde8c33b47",
+ "generated_source_sha256": "60e41b062d427b79c4f87b2a37829f5c23e37b12e4737c0b0c44feff219e8a0c",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -23,17 +23,19 @@
    "counts_as_match": true,
    "symbols": {
     "D_007CC980": "0x007CC980",
+    "Message_MsgFinishCrashWall_MakeSharedPtr": "0x0029D0F0",
     "func_00164070": "0x00164070",
     "func_0016E960": "0x0016E960",
     "func_0016EA00": "0x0016EA00",
-    "func_0020ABF0": "0x0020ABF0",
-    "func_0029D0F0": "0x0029D0F0"
+    "func_0020ABF0": "0x0020ABF0"
    },
    "original_bytes_sha256": "2f49288053f47fa5b8f3ed4fe34c56ef6d9f5c8ebf441656002b67b478219a5c",
    "compiled_function_sha256": "7518449954907111ff82ea3971a8a883981e2d817297b50adfce88a2569fcd77",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0029CFC0"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

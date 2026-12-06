@@ -22,9 +22,9 @@ extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void CVector_Construct36(void);
 extern "C" void func_00296C50(void);
 extern "C" void func_00296D00(void);
-extern "C" void func_00299DE0(void);
-extern "C" void func_00299F60(void);
-extern "C" void func_0029A0E0(void);
+extern "C" void Message_MsgChange3DMode_MakeSharedPtr(void);
+extern "C" void Message_MsgChange2DMode_MakeSharedPtr(void);
+extern "C" void Message_MsgChangeForwardMode_MakeSharedPtr(void);
 #pragma schedule off
 extern "C" asm void func_00296DC0(void) {
     addiu sp, sp, -0x120
@@ -58,7 +58,7 @@ extern "C" asm void func_00296DC0(void) {
     daddu s3, v0, zero
     bnel s3, zero, L00296F24
     addiu v0, zero, 0x1
-    jal func_00299DE0
+    jal Message_MsgChange3DMode_MakeSharedPtr
     addiu a0, sp, 0x118
     lw v1, 0x118(sp)
     lw v0, 0x11C(sp)
@@ -125,7 +125,7 @@ L00296F24:
     addiu v0, zero, 0x2
     bne s3, v0, L00297018
     nop
-    jal func_00299F60
+    jal Message_MsgChange2DMode_MakeSharedPtr
     addiu a0, sp, 0x108
     lw v1, 0x108(sp)
     lw v0, 0x10C(sp)
@@ -192,7 +192,7 @@ L0029701C:
     addiu v0, zero, 0x1
     bne s3, v0, L00297110
     nop
-    jal func_0029A0E0
+    jal Message_MsgChangeForwardMode_MakeSharedPtr
     addiu a0, sp, 0xF8
     lw v1, 0xF8(sp)
     lw v0, 0xFC(sp)

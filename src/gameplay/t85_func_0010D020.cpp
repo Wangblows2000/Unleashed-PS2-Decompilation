@@ -13,7 +13,7 @@ extern "C" void func_00365030(void* a, void* b);
 extern "C" void func_000FD190(void* q);
 extern "C" void func_00681230(char* d, char* f);
 extern "C" void func_000FD460(void* q, s32 a, s32 b, s32 c, s32 d);
-extern "C" s32 func_0010D020(char* self) {
+extern "C" s32 StartupDump_UpdateLoad(char* self) {
     s32 r = 0;
     HeapStack_Push(0xB);
     switch (*(u8*)(self + 0x84)) {
@@ -42,3 +42,4 @@ extern "C" s32 func_0010D020(char* self) {
     HeapStack_Pop();
     return r;
 }
+/* StartupDump_UpdateLoad was func_0010D020 (address 0x0010D020); evidence: analysis/naming/names.csv */

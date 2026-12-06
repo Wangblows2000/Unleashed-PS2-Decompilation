@@ -52,9 +52,10 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgCanCatching* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_002750F0() {
+extern "C" UnkSharedPtr Message_MsgCanCatching_MakeSharedPtr() {
     HeapStack_Push(2);
     Message_MsgCanCatching* p = new Message_MsgCanCatching();
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }
+/* Message_MsgCanCatching_MakeSharedPtr was func_002750F0 (address 0x002750F0); evidence: analysis/naming/names.csv */

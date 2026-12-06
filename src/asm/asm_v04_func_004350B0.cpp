@@ -5,7 +5,7 @@ extern "C" void func_001ED750(void);
 extern "C" void func_001F93A0(void);
 extern "C" void func_001F96E0(void);
 extern "C" void func_001F9C80(void);
-extern "C" void func_00390160(void);
+extern "C" void Message_MsgSetOutOfControl_MakeSharedPtr(void);
 extern "C" void func_003989F0(void);
 extern "C" void func_00433B10(void);
 extern "C" void func_00433BD0(void);
@@ -144,7 +144,7 @@ L0043528C:
     addiu a1, zero, 0x1
     lui a1, 0x80
     addiu a0, sp, 0x88
-    jal func_00390160
+    jal Message_MsgSetOutOfControl_MakeSharedPtr
     addiu a1, a1, -0x6458
     lw v1, 0x88(sp)
     lw v0, 0x8C(sp)

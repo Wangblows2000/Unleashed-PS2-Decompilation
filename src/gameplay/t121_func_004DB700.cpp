@@ -51,7 +51,7 @@ void func_001856E0(char*, int);
 void func_00188DC0(char*, s32);
 SP func_00162200(char*, SP, f32);
 }
-extern "C" void func_004DB700(char* s) {
+extern "C" void CSonicStateAirBoostLinear_EnterStateBegin(char* s) {
     char* p = func_00164070();
     func_001DC480(p);
     {
@@ -64,3 +64,4 @@ extern "C" void func_004DB700(char* s) {
     SP sp(new CSonicStateAirBoostLinear_CStateBegin);
     func_00162200(s + 0x68, sp, 0.0f);
 }
+/* CSonicStateAirBoostLinear_EnterStateBegin was func_004DB700 (address 0x004DB700); evidence: analysis/naming/names.csv */

@@ -59,7 +59,7 @@ static inline s32 sq_throwerror(SQVM* v, const char* err) {
     v->_lasterror = SQObjectPtr(func_0013EB80(v->_sharedstate, err, -1));
     return -1;
 }
-extern "C" s32 func_0011BD50(SQVM* v, s32 idx) {
+extern "C" s32 sq_getattributes(SQVM* v, s32 idx) {
     SQObjectPtr* o = 0;
     if (!sq_aux_gettypedarg(v, idx, OT_CLASS, &o)) return -1;
     SQObjectPtr& key = *func_00157770(v, -1);
@@ -76,3 +76,4 @@ extern "C" s32 func_0011BD50(SQVM* v, s32 idx) {
     }
     return sq_throwerror(v, D_007AAD80);
 }
+/* sq_getattributes was func_0011BD50 (address 0x0011BD50); evidence: analysis/naming/names.csv */

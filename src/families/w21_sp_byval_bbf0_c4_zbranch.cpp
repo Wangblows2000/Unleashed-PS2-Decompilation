@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x0038CE10 (288 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: z = *a ? 1 : 0; sp = func_00390280(z) (s32 passed by reference); InvokeTargetByIdWithFileLine(self + 32, D_007EE3D0, 1764, self->unkC4, sp) with the boost::shared_ptr
+// Family template: z = *a ? 1 : 0; sp = Message_MsgDisplayInvisible_MakeSharedPtr(z) (s32 passed by reference); InvokeTargetByIdWithFileLine(self + 32, D_007EE3D0, 1764, self->unkC4, sp) with the boost::shared_ptr
 // result copied into the by-value argument and both released; returns 1. Roles UNKNOWN (TENTATIVE).
 // SYMBOL: func_0038CE10
 #include "common.h"
@@ -78,7 +78,7 @@ struct W21Obj { u32 unk0; };
 struct W21SpObj { W21Obj* px; UnkSharedCount pn; };
 struct W21S { u8 pad[0xC4]; u32 unkC4; };
 extern u8 D_007EE3D0[];
-extern "C" W21SpObj func_00390280(const s32& z);
+extern "C" W21SpObj Message_MsgDisplayInvisible_MakeSharedPtr(const s32& z);
 extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, u32 c, W21SpObj sp);
 extern "C" s32 func_0038CE10(W21S* self, u32* a) {
     s32 z;
@@ -87,7 +87,7 @@ extern "C" s32 func_0038CE10(W21S* self, u32* a) {
     } else {
         z = 0;
     }
-    W21SpObj sp = func_00390280(z);
+    W21SpObj sp = Message_MsgDisplayInvisible_MakeSharedPtr(z);
     InvokeTargetByIdWithFileLine((u8*)self + 32, D_007EE3D0, 1764, self->unkC4, sp);
     return 1;
 }

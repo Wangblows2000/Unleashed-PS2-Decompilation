@@ -9,7 +9,7 @@ s32 sq_getstring_Wrapper(Z k, void* c, s32 d);
 s32 func_00119AD0(void* L);
 void func_00118F20(void* L);
 void sq_pushstring(void* L, const char* s, s32 n);
-s32 func_0011A5C0(void* L, s32 n);
+s32 sq_rawget(void* L, s32 n);
 void sq_settop(void* L, s32 n);
 void func_00119B80(void* L, s32 n);
 s32 sq_call(void* L, s32 a, s32 b, s32 c);
@@ -21,7 +21,7 @@ extern char D_007C5B68[];
 inline s32 prep(void* L, s32 top) {
     func_00118F20(L);
     sq_pushstring(L, D_007C5B68, -1);
-    if (func_0011A5C0(L, -2) < 0) {
+    if (sq_rawget(L, -2) < 0) {
         sq_settop(L, top);
         return 0;
     }

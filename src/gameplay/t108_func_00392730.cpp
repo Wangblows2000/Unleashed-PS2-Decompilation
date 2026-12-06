@@ -22,7 +22,7 @@ extern "C" void func_001EF120(void*);
 extern "C" void func_001EDFA0(void*);
 extern "C" void func_001EDF80(void*, void*);
 extern "C" Q func_00516E40(void*);
-extern "C" SP func_00392B60(int*, const CVector&, const Q&);
+extern "C" SP Message_MsgSetRestartInfo_MakeSharedPtr(int*, const CVector&, const Q&);
 extern "C" int func_001ED750(void*, int, int);
 extern "C" void InvokeTargetByIdWithFileLine(void*, char*, int, int, SP);
 extern "C" void func_00392910(void*);
@@ -41,7 +41,7 @@ extern "C" void GimRestartObject_SendRestartInfo(char* self) {
     int n = 0;
     CVector o(self + 0x178);
     {
-        SP r = func_00392B60(&n, o, func_00516E40(self + 0x184));
+        SP r = Message_MsgSetRestartInfo_MakeSharedPtr(&n, o, func_00516E40(self + 0x184));
         InvokeTargetByIdWithFileLine(self + 0x20, D_007EF110, 0xF3, func_001ED750(D_00872F48, 0, 0), r);
     }
     func_00392910(self);

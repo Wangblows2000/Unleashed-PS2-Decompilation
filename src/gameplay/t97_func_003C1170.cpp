@@ -22,7 +22,7 @@ struct SC {
 struct SP { void* px; SC pn; };
 extern "C" {
 s32 func_001ED750(void* p, s32 a, s32 b);
-SP func_003C2670(const char* s);
+SP Message_MsgEndEvilAction_MakeSharedPtr(const char* s);
 void InvokeTargetByIdWithFileLine(void* p, const char* s, s32 n, s32 h, SP sp);
 void func_003D82B0(void* p, s32 n);
 void func_003D83D0(void* p, f32 f);
@@ -35,7 +35,7 @@ extern char D_007F1FD0[];
 void func_003C1170(u8* self) {
     s32 h = func_001ED750(D_00872F48, 0, 0);
     {
-        SP sp = func_003C2670(D_007F1FF0);
+        SP sp = Message_MsgEndEvilAction_MakeSharedPtr(D_007F1FF0);
         InvokeTargetByIdWithFileLine(self + 0x20, D_007F1FD0, 0x187, h, sp);
     }
     func_003D82B0(self + 0x1E8, 1);

@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x0029CFC0 (292 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: e = func_00164070(); func_0020ABF0(self); sp = func_0029D0F0(); func_0016E960(e, D_007CC980, 42, func_0016EA00(e), sp, 0.0f) with the boost::shared_ptr result
+// Family template: e = func_00164070(); func_0020ABF0(self); sp = Message_MsgFinishCrashWall_MakeSharedPtr(); func_0016E960(e, D_007CC980, 42, func_0016EA00(e), sp, 0.0f) with the boost::shared_ptr result
 // copied into the by-value argument and both released. Roles UNKNOWN (TENTATIVE).
 // SYMBOL: func_0029CFC0
 #include "common.h"
@@ -79,13 +79,13 @@ struct W21SpObj { W21Obj* px; UnkSharedCount pn; };
 extern u8 D_007CC980[];
 extern "C" void* func_00164070();
 extern "C" void func_0020ABF0(void* p);
-extern "C" W21SpObj func_0029D0F0();
+extern "C" W21SpObj Message_MsgFinishCrashWall_MakeSharedPtr();
 extern "C" u32 func_0016EA00(void* e);
 extern "C" void func_0016E960(void* e, const void* a, u32 b, u32 c, W21SpObj sp, f32 f);
 extern "C" void func_0029CFC0(void* self) {
     void* e = func_00164070();
     func_0020ABF0(self);
-    W21SpObj sp = func_0029D0F0();
+    W21SpObj sp = Message_MsgFinishCrashWall_MakeSharedPtr();
     func_0016E960(e, D_007CC980, 42, func_0016EA00(e), sp, 0.0f);
 }
 #endif

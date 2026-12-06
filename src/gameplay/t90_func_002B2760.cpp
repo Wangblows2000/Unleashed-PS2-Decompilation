@@ -18,7 +18,7 @@ class boost_detail_sp_counted_impl_p_Message_MsgGet2DPathNT_Position : public bo
 class std_exception { public: virtual ~std_exception() {} };
 class std_bad_alloc : public std_exception { public: virtual ~std_bad_alloc() {} };
 struct SP { Message_MsgGet2DPathNT_Position* px; boost_detail_sp_counted_impl_p_Message_MsgGet2DPathNT_Position* pn; };
-extern "C" void func_002B2760(SP* out, f32* pf, void* b, void* c, void* d) {
+extern "C" void Message_MsgGet2DPathNT_Position_MakeSharedPtr(SP* out, f32* pf, void* b, void* c, void* d) {
     HeapStack_Push(2);
     Message_MsgGet2DPathNT_Position* p = new Message_MsgGet2DPathNT_Position(*pf, b, c, d);
     HeapStack_Pop();
@@ -32,3 +32,4 @@ extern "C" void func_002B2760(SP* out, f32* pf, void* b, void* c, void* d) {
     }
     func_000E9D30(&out->pn, p, p);
 }
+/* Message_MsgGet2DPathNT_Position_MakeSharedPtr was func_002B2760 (address 0x002B2760); evidence: analysis/naming/names.csv */

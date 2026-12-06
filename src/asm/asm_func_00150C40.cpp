@@ -31,7 +31,7 @@ extern "C" void func_0014EFB0(void);
 extern "C" void func_0014F060(void);
 extern "C" void func_0014F210(void);
 extern "C" void func_0014F640(void);
-extern "C" void func_0014F6F0(void);
+extern "C" void SQVM_FOREACH(void);
 extern "C" void func_0014FE80(void);
 extern "C" void func_0014FFE0(void);
 extern "C" void func_001503E0(void);
@@ -3537,7 +3537,7 @@ L00153F68:
     addiu v1, t1, 0x2
     addu v1, t0, v1
     sll v1, v1, 3
-    jal func_0014F6F0
+    jal SQVM_FOREACH
     addu t0, v0, v1
     bnel v0, zero, L00153FE8
     lw a0, 0x78(s4)

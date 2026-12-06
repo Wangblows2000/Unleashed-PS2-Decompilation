@@ -3,14 +3,14 @@
 extern "C" void func_000D23E0(void);
 extern "C" void func_000D2760(void);
 extern "C" void func_000DCC90(void);
-extern "C" void func_000FE660(void);
+extern "C" void Vector_Insert(void);
 extern "C" void func_00119B70(void);
 extern "C" void sq_pushobject(void);
 extern "C" void sq_getstring_Wrapper(void);
 extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SqObject_GetSize(void);
 extern "C" void SquirrelObject_GetValueInt(void);
-extern "C" void func_00220ED0(void);
+extern "C" void StdVectorString_Reserve(void);
 extern "C" void func_002B8D40(void);
 #pragma schedule off
 extern "C" asm void func_002BBD30(void) {
@@ -30,7 +30,7 @@ extern "C" asm void func_002BBD30(void) {
     jal SqObject_GetSize
     sw zero, 0x90(sp)
     daddu a1, v0, zero
-    jal func_00220ED0
+    jal StdVectorString_Reserve
     addiu a0, sp, 0x88
     b L002BBE10
     daddu s0, zero, zero
@@ -62,7 +62,7 @@ L002BBD80:
     sll v1, a1, 1
     addu v1, v1, a1
     sll v1, v1, 2
-    jal func_000FE660
+    jal Vector_Insert
     addu a1, v0, v1
     addiu a0, sp, 0x68
     jal func_000D2760

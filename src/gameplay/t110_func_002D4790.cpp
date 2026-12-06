@@ -13,7 +13,7 @@ extern "C" void func_002D4C60(V*, u32, u32, bool);
 extern "C" void func_002D4DB0(V*, u32*, u32, u32, u32);
 extern "C" u32* func_000D6BD0(u32);
 extern "C" void func_000D6BF0(void*);
-extern "C" void func_002D4790(V* v, It pos, u32 n, const bool& x) {
+extern "C" void VectorBool_InsertFill(V* v, It pos, u32 n, const bool& x) {
     if (n == 0) return;
     u32 ms = func_002D4FD0(v);
     if (n > ms || v->size > ms - n) {
@@ -52,3 +52,4 @@ extern "C" void func_002D4790(V* v, It pos, u32 n, const bool& x) {
     v->size = ns;
     v->cap = cap;
 }
+/* VectorBool_InsertFill was func_002D4790 (address 0x002D4790); evidence: analysis/naming/names.csv */

@@ -9,7 +9,7 @@ extern "C" void func_000D2760(void* p, s32 f);
 extern "C" void func_002CA6E0(void* p, s32 f);
 extern "C" void func_002CA680(void* p, s32 f);
 extern "C" void func_000F98C0(void* self, void* res);
-extern "C" s32 func_0030E550(void* self, char** src) {
+extern "C" s32 Matrix44_ToString(void* self, char** src) {
     char res[16];
     char a[0x70];
     boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char_Destruct(a, D_007D2E20);
@@ -40,3 +40,4 @@ extern "C" s32 func_0030E550(void* self, char** src) {
     func_000D2760(res, -1);
     return 0;
 }
+/* Matrix44_ToString was func_0030E550 (address 0x0030E550); evidence: analysis/naming/names.csv */

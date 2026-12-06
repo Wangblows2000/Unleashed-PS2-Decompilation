@@ -5,7 +5,7 @@ extern "C" void CSDLIB_RCPtrAbs_Construct(void* p);
 extern "C" void CsdmRCPtr_Assign(void* p, void* v);
 extern "C" void func_00286560(void* p, void* v);
 extern "C" u8 D_00850390[];
-extern "C" void func_002843D0(void* ret, char* m, int key) {
+extern "C" void CsdmProject_GetSceneByKey(void* ret, char* m, int key) {
     int k = key;
     char* b;
     char* a;
@@ -22,3 +22,4 @@ extern "C" void func_002843D0(void* ret, char* m, int key) {
         func_00286560(ret, 0);
     }
 }
+/* CsdmProject_GetSceneByKey was func_002843D0 (address 0x002843D0); evidence: analysis/naming/names.csv */

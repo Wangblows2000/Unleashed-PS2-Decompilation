@@ -78,7 +78,7 @@ static inline void* instC() {
     }
     return D_00872CD8;
 }
-extern "C" S* func_004AD1F0(S* s) {
+extern "C" S* MClearResult_Construct(S* s) {
     func_000D85D0(s);
     s->vt = D_0085BC20;
     T* p = (T*)func_000D6BD0(0x5B4);
@@ -99,3 +99,4 @@ extern "C" S* func_004AD1F0(S* s) {
     func_00680470(0xDEAD0CAB);
     return s;
 }
+/* MClearResult_Construct was func_004AD1F0 (address 0x004AD1F0); evidence: analysis/naming/names.csv */

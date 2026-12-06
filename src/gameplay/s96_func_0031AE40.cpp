@@ -2,7 +2,7 @@
 extern "C" s32 func_00119AD0(void);
 extern "C" void func_00118F20(void* L);
 extern "C" void sq_pushstring(void* L, const char* s, s32 n);
-extern "C" s32 func_0011A5C0(void* L, s32 i);
+extern "C" s32 sq_rawget(void* L, s32 i);
 extern "C" void sq_settop(void* L, s32 v);
 extern "C" void func_00119B80(void* L, s32 i);
 extern "C" s32 sq_call(void* L, s32 a, s32 b, s32 c);
@@ -16,7 +16,7 @@ extern "C" void Sq_PushCVectorInstance(void* L, void** p) {
     s32 ok;
     func_00118F20(L);
     sq_pushstring(L, D_007C5B68, -1);
-    if (func_0011A5C0(L, -2) < 0) {
+    if (sq_rawget(L, -2) < 0) {
         sq_settop(L, top);
         ok = 0;
     } else {

@@ -10,9 +10,9 @@ extern "C" void Message_MsgGetHorzVelocity_MakeSharedPtr(void);
 extern "C" void Message_MsgGetMaxSpeed_MakeSharedPtr(void);
 extern "C" void Message_MsgGetPlayerGimmickUsageCondition_MakeSharedPtr(void);
 extern "C" void Message_MsgGetHomingTargetID_MakeSharedPtr(void);
-extern "C" void func_003CDBF0(void);
-extern "C" void func_003CDD70(void);
-extern "C" void func_003CDEF0(void);
+extern "C" void Message_MsgIsBoostSpin_MakeSharedPtr(void);
+extern "C" void Message_MsgIsDrift_MakeSharedPtr(void);
+extern "C" void Message_MsgIsBoost_MakeSharedPtr(void);
 extern "C" void Message_MsgChaosEnergyLevel_MakeSharedPtr(void);
 extern "C" void func_0067AB60(void);
 extern "C" void func_00688688(void);
@@ -322,7 +322,7 @@ L003CCFB0:
 L003CCFB4:
     addiu a0, sp, 0xC8
     lbu v0, 0x14(v0)
-    jal func_003CDBF0
+    jal Message_MsgIsBoostSpin_MakeSharedPtr
     sb v0, 0xE3(sp)
     lw v1, 0xC8(sp)
     lw v0, 0xCC(sp)
@@ -365,7 +365,7 @@ L003CD050:
 L003CD054:
     addiu a0, sp, 0xC0
     lbu v0, 0x10(v0)
-    jal func_003CDD70
+    jal Message_MsgIsDrift_MakeSharedPtr
     sb v0, 0xE2(sp)
     lw v1, 0xC0(sp)
     lw v0, 0xC4(sp)
@@ -408,7 +408,7 @@ L003CD0F0:
 L003CD0F4:
     addiu a0, sp, 0xB8
     lbu v0, 0x10(v0)
-    jal func_003CDEF0
+    jal Message_MsgIsBoost_MakeSharedPtr
     sb v0, 0xE0(sp)
     lw v1, 0xB8(sp)
     lw v0, 0xBC(sp)

@@ -7,7 +7,7 @@ extern "C" void func_000D6BD0(void);
 extern "C" void func_000E9D30(void);
 extern "C" void func_001FA490(void);
 #pragma schedule off
-extern "C" asm void func_002305A0(void) {
+extern "C" asm void Message_MsgHitForwardPath_MakeSharedPtr(void) {
     addiu sp, sp, -0xD0
     sd ra, 0x70(sp)
     sq s6, 0x60(sp)
@@ -116,4 +116,4 @@ L00230700:
     addiu sp, sp, 0xD0
 }
 #pragma schedule on
-
+/* Message_MsgHitForwardPath_MakeSharedPtr was func_002305A0 (address 0x002305A0); evidence: analysis/naming/names.csv */

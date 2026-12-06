@@ -18,7 +18,7 @@ extern "C" void func_001FA1B0(void);
 extern "C" void func_001FD0F0(void);
 extern "C" void func_00201C00(void);
 extern "C" void Message_MsgIsGround_MakeSharedPtr(void);
-extern "C" void func_003D0910(void);
+extern "C" void Message_MsgSetPosition_MakeSharedPtr(void);
 #pragma schedule off
 extern "C" asm void func_003CFF00(void) {
     addiu sp, sp, -0x260
@@ -330,7 +330,7 @@ L003D0308:
     addiu v0, v0, -0x5D40
     addiu a1, sp, 0x1A0
     sw v0, 0x6C(sp)
-    jal func_003D0910
+    jal Message_MsgSetPosition_MakeSharedPtr
     sw v0, 0x7C(sp)
     lw v1, 0x208(sp)
     lw v0, 0x20C(sp)

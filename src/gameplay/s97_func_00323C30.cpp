@@ -68,14 +68,14 @@ extern "C" char D_007C2DE0[];
 extern "C" char D_007D44A0[];
 extern "C" char* func_00164070(void* a);
 extern "C" void func_001FA490(void* d, void* s);
-extern "C" UnkSharedPtr func_00323EC0(int* q, void* r);
+extern "C" UnkSharedPtr Message_MsgGetEventChangeCameraInfo_MakeSharedPtr(int* q, void* r);
 extern "C" void func_0010BEE0(void* a, char* s, int n, int m, UnkSharedPtr p);
 extern "C" int CSonic2PosCamera_GetEventChangeCameraInfo(void* t, void* a, int c) {
     char* o = func_00164070(a);
     int cv = c;
     L l;
     func_001FA490(&l, D_007C2DE0);
-    UnkSharedPtr p = func_00323EC0(&cv, &l);
+    UnkSharedPtr p = Message_MsgGetEventChangeCameraInfo_MakeSharedPtr(&cv, &l);
     func_0010BEE0(o + 0x20, D_007D44A0, 0x165, 8, p);
     func_001FA490(t, &l);
     return 0;

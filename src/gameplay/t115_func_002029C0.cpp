@@ -16,7 +16,7 @@ extern "C" void func_00202BF0();
 extern "C" s32 func_00119AD0(void* v);
 extern "C" void func_00118F20(void* v);
 extern "C" void sq_pushstring(void* v, const char* s, int n);
-extern "C" s32 func_0011A5C0(void* v, int i);
+extern "C" s32 sq_rawget(void* v, int i);
 extern "C" s32 func_0011C250(void* v, int i);
 extern "C" void sq_settop(void* v, s32 top);
 extern "C" void func_0011A930(void* v, int i, HO* o);
@@ -37,7 +37,7 @@ extern "C" bool SqPlus_CreateNativeClassInstance(void* v, const char* cls, void*
     s32 top = func_00119AD0(v);
     func_00118F20(v);
     sq_pushstring(v, cls, -1);
-    if (func_0011A5C0(v, -2) < 0) {
+    if (sq_rawget(v, -2) < 0) {
         sq_settop(v, top);
         return false;
     }

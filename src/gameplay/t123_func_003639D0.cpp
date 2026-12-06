@@ -30,16 +30,16 @@ struct S {
     It end() { return It(&head); }
 };
 extern "C" char D_007EAE40[];
-extern "C" SP func_00363CC0(const int& id, void* b);
-extern "C" SP func_00363E60(const int& id, void* b);
+extern "C" SP Message_MsgYouGoIntoSwitchID_MakeSharedPtr(const int& id, void* b);
+extern "C" SP Message_MsgYouGoOutFromSwitchID_MakeSharedPtr(const int& id, void* b);
 extern "C" void* func_0010BB70(void* p);
 extern "C" void InvokeTargetByIdWithFileLine(void*, char*, int, void*, SP);
 static inline void lgA(S* self, const int& id, const It& n) {
-    SP s = func_00363CC0(id, self->b4);
+    SP s = Message_MsgYouGoIntoSwitchID_MakeSharedPtr(id, self->b4);
     InvokeTargetByIdWithFileLine(self->p0, D_007EAE40, 0x5F, func_0010BB70(n->obj), s);
 }
 static inline void lgB(S* self, const int& id, const It& n) {
-    SP s = func_00363E60(id, self->b4);
+    SP s = Message_MsgYouGoOutFromSwitchID_MakeSharedPtr(id, self->b4);
     InvokeTargetByIdWithFileLine(self->p0, D_007EAE40, 0x62, func_0010BB70(n->obj), s);
 }
 extern "C" void func_003639D0(S* self, int flag, int id) {

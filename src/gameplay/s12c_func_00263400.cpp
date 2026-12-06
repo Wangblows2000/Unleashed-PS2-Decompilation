@@ -91,7 +91,7 @@ static inline void Spawn(void* a) {
     func_00163F80(a, 0.0f, sp);
 }
 
-extern "C" void func_00263400(void* a) {
+extern "C" void CPlayerSpeedPosture2DCommon_CStateNormal_vfunc05(void* a) {
     int s = func_00164070();
     func_00263F70(s);
     void* q = func_001847F0(func_00170A40(s)).px;
@@ -105,3 +105,4 @@ extern "C" void func_00263400(void* a) {
         if (far) Spawn(a);
     }
 }
+/* CPlayerSpeedPosture2DCommon_CStateNormal_vfunc05 was func_00263400 (address 0x00263400); evidence: analysis/naming/names.csv */

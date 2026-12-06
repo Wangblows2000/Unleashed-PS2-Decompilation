@@ -41,8 +41,9 @@ inline S1* getS() {
     }
     return D_00872CD8;
 }
-extern "C" void func_000D46D0() {
+extern "C" void FileIoSyncManager_CreateInstance() {
     if (!D_00872C6C) {
         D_00872C6C = new FileIoSyncManager(func_000E5540(getS(), 2));
     }
 }
+/* FileIoSyncManager_CreateInstance was func_000D46D0 (address 0x000D46D0); evidence: analysis/naming/names.csv */

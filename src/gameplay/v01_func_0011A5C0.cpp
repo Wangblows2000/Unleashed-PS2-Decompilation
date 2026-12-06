@@ -42,7 +42,7 @@ inline bool H3(Tbl* t, Val* a, Val* b) {
     }
     return false;
 }
-extern "C" s32 func_0011A5C0(void* self, s32 idx) {
+extern "C" s32 sq_rawget(void* self, s32 idx) {
     Op* op;
     if (idx >= 0) op = func_00157790(self, idx + *(s32*)((char*)self + 0x34) - 1);
     else op = (Op*)func_00157770(self, idx);
@@ -73,3 +73,4 @@ err:
     func_001575E0(self, 1);
     return sq_throwerror(self, D_007AACD0);
 }
+/* sq_rawget was func_0011A5C0 (address 0x0011A5C0); evidence: analysis/naming/names.csv */

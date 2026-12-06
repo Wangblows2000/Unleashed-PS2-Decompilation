@@ -95,7 +95,7 @@ extern "C" UnkSharedPtr func_00256DB0(const f32& a, const f32& b, const u32& c, 
 // (vptr 0084A2C0 at its +0xC; constructor calls func_001F9760(member, s)), f32 +0x30.
 // 0084A720 sp_counted_base, 0084A6A0 exception, 0084A6B0 bad_alloc, 000D15C0 throw_exception, 000E9D30 sp_enable_shared_from_this.
 // Field meanings UNKNOWN.
-// SYMBOL: func_002756D0
+// SYMBOL: Message_MsgShakeCamera_MakeSharedPtr2
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -167,7 +167,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgShakeCamera* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_002756D0(const f32& a, const f32& b, const u32& c, const char* s, const f32& d) {
+extern "C" UnkSharedPtr Message_MsgShakeCamera_MakeSharedPtr2(const f32& a, const f32& b, const u32& c, const char* s, const f32& d) {
     HeapStack_Push(2);
     Message_MsgShakeCamera* p = new Message_MsgShakeCamera(a, b, c, s, d);
     HeapStack_Pop();
@@ -182,7 +182,7 @@ extern "C" UnkSharedPtr func_002756D0(const f32& a, const f32& b, const u32& c, 
 // (vptr 0084A2C0 at its +0xC; constructor calls func_001F9760(member, s)), f32 +0x30.
 // 0084A720 sp_counted_base, 0084A6A0 exception, 0084A6B0 bad_alloc, 000D15C0 throw_exception, 000E9D30 sp_enable_shared_from_this.
 // Field meanings UNKNOWN.
-// SYMBOL: func_004A7670
+// SYMBOL: Message_MsgShakeCamera_MakeSharedPtr_2
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -254,7 +254,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgShakeCamera* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_004A7670(const f32& a, const f32& b, const u32& c, const char* s, const f32& d) {
+extern "C" UnkSharedPtr Message_MsgShakeCamera_MakeSharedPtr_2(const f32& a, const f32& b, const u32& c, const char* s, const f32& d) {
     HeapStack_Push(2);
     Message_MsgShakeCamera* p = new Message_MsgShakeCamera(a, b, c, s, d);
     HeapStack_Pop();

@@ -2,7 +2,7 @@
   "function": "0x000FE660",
   "module": "SLUS_218.46",
   "size": 1016,
-  "symbol": "func_000FE660",
+  "symbol": "Vector_Insert",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -177,13 +177,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "fccdf79ad68135f438e738034d357ed652dc30775f5fa041fd30b7cdb9d77416",
     "source": "src/asm/asm_s12d_func_000FE660.cpp",
-    "source_sha256": "6031cd58f0d3633f3436efb7258e640be175fd39539c49d69f4d198ab8f02062",
+    "source_sha256": "f8ff478696ceabf348dd8fc1b7cc4625f9bc4fcd0e3127fa530239b3b272ffbe",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "3eac73a70bc9daa9280449b204f3b4533d9789180eb646f53eb824db5f56539c",
+    "object_sha256": "555d842be9b39adc6febbedc9b6698c093c5725d7d505c8cda18ea575357f900",
     "compiled_function_sha256": "97602181d92ec0476c0e7cafa4eaa3d5d904c61b81681085054469fa7c4550ec"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-12-05"
+  "date": "2026-12-06"
 }

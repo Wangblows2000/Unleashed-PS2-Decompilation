@@ -18,7 +18,7 @@ struct Holder {
     Node* release() { Node* r = n; n = 0; return r; }
 };
 static inline Node* link(Node* p, Node* n) { p->prev->next = n; n->prev = p->prev; p->prev = n; n->next = p; return n; }
-extern "C" int func_00109BB0(It* out, List* l, It* pos, X* const* v) {
+extern "C" int List_InsertPtr(It* out, List* l, It* pos, X* const* v) {
     void* a = (char*)l + 4;
     Node* n = (Node*)func_000D6BD0(0xC);
     if (!n) {
@@ -32,3 +32,4 @@ extern "C" int func_00109BB0(It* out, List* l, It* pos, X* const* v) {
     out->p = nn;
     return 0;
 }
+/* List_InsertPtr was func_00109BB0 (address 0x00109BB0); evidence: analysis/naming/names.csv */

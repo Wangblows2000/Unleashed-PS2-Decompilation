@@ -40,7 +40,7 @@ extern "C" void HeapStack_Pop();
 extern "C" void func_000D15C0(const std_exception& e);
 extern "C" void func_000E9D30(void* pn, void* p, void* q);
 struct R { Message_MsgGetReactionPlateInfo* px; boost_detail_sp_counted_base* pi; };
-extern "C" void func_00192C70(R* t) {
+extern "C" void Message_MsgGetReactionPlateInfo_MakeSharedPtr(R* t) {
     HeapStack_Push(2);
     Message_MsgGetReactionPlateInfo* o = new Message_MsgGetReactionPlateInfo();
     HeapStack_Pop();
@@ -53,3 +53,4 @@ extern "C" void func_00192C70(R* t) {
     }
     func_000E9D30(&t->pi, o, o);
 }
+/* Message_MsgGetReactionPlateInfo_MakeSharedPtr was func_00192C70 (address 0x00192C70); evidence: analysis/naming/names.csv */

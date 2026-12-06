@@ -63,7 +63,7 @@ extern "C" void func_001FD0F0(void*, List*, s32);
 extern "C" UnkVirt_00487EA0* func_001ED790(void*, s32, s32);
 extern "C" s32 func_001ED750(void*, s32, s32);
 extern "C" f32 func_001F94F0(V*, V*);
-extern "C" SP func_00112470();
+extern "C" SP Message_MsgDead_MakeSharedPtr();
 extern "C" void InvokeTargetByIdWithFileLine(void*, const char*, s32, s32, SP);
 extern "C" void func_00487440(void*);
 extern "C" V func_000DB420(V*, const V*);
@@ -95,7 +95,7 @@ void O::func_00487EA0() {
                 c.y = 0.0f;
                 f32 d = func_001F94F0(&b, &c);
                 if (!(h <= a.y) && d < f1cc) {
-                    SP sp = func_00112470();
+                    SP sp = Message_MsgDead_MakeSharedPtr();
                     InvokeTargetByIdWithFileLine(m0c0 - 0xA0, D_007FEB80, 0x15F, func_001ED750(D_00872F48, 0, 0), sp);
                 }
             }

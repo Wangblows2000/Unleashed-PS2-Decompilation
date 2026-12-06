@@ -44,9 +44,10 @@ struct SP {
         func_000E9D30(&pn, p, p);
     }
 };
-extern "C" SP func_00231BF0(const SPC& a, const s32& b, const s32& c, const M& m, const s32& d) {
+extern "C" SP Message_MsgHit2DPath_MakeSharedPtr(const SPC& a, const s32& b, const s32& c, const M& m, const s32& d) {
     HeapStack_Push(2);
     T* p = new T(a, b, c, m, d);
     HeapStack_Pop();
     return SP(p);
 }
+/* Message_MsgHit2DPath_MakeSharedPtr was func_00231BF0 (address 0x00231BF0); evidence: analysis/naming/names.csv */

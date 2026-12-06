@@ -24,7 +24,7 @@ class boost_detail_sp_counted_impl_p_Message_MsgHitReactionPlate : public boost_
 class std_exception { public: virtual ~std_exception() {} };
 class std_bad_alloc : public std_exception { public: virtual ~std_bad_alloc() {} };
 struct SP { Message_MsgHitReactionPlate* px; boost_detail_sp_counted_impl_p_Message_MsgHitReactionPlate* pn; };
-extern "C" void func_00402C80(SP* out, s32* a, void* s1, void* s2, s32* dp) {
+extern "C" void Message_MsgHitReactionPlate_MakeSharedPtr(SP* out, s32* a, void* s1, void* s2, s32* dp) {
     HeapStack_Push(2);
     Message_MsgHitReactionPlate* p = new Message_MsgHitReactionPlate(*a, s1, s2, *dp);
     HeapStack_Pop();
@@ -38,3 +38,4 @@ extern "C" void func_00402C80(SP* out, s32* a, void* s1, void* s2, s32* dp) {
     }
     func_000E9D30(&out->pn, p, p);
 }
+/* Message_MsgHitReactionPlate_MakeSharedPtr was func_00402C80 (address 0x00402C80); evidence: analysis/naming/names.csv */

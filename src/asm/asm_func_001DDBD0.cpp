@@ -30,7 +30,7 @@ extern "C" void func_001EAB60(void);
 extern "C" void func_001EAB80(void);
 extern "C" void func_001EADF0(void);
 extern "C" void func_001EAE70(void);
-extern "C" void func_001EAE90(void);
+extern "C" void MslRbTree_EraseSubtree(void);
 extern "C" void func_001EB170(void);
 extern "C" void func_001EB1F0(void);
 extern "C" void func_001F8B20(void);
@@ -785,7 +785,7 @@ L001DE65C:
     sw v0, 0x3FC(sp)
     beqz a1, L001DE6DC
     sw v0, 0x42C(sp)
-    jal func_001EAE90
+    jal MslRbTree_EraseSubtree
     addiu a0, sp, 0x430
 L001DE6DC:
     lw s0, 0x504(sp)
@@ -852,7 +852,7 @@ L001DE794:
     sw v0, 0x3FC(sp)
     beqz a1, L001DE7CC
     sw v0, 0x42C(sp)
-    jal func_001EAE90
+    jal MslRbTree_EraseSubtree
     addiu a0, sp, 0x430
 L001DE7CC:
     jal func_001660F0

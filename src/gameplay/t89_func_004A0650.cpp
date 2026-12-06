@@ -38,7 +38,7 @@ extern "C" void HeapStack_Pop();
 extern "C" void func_000D15C0(const std_exception& e);
 extern "C" void func_000E9D30(void* pn, void* p, void* q);
 struct R { Message_MsgHomingAttackTargetInfo* px; boost_detail_sp_counted_base* pi; };
-extern "C" void func_004A0650(R* t, const int* a, const CVector* b) {
+extern "C" void Message_MsgHomingAttackTargetInfo_MakeSharedPtr(R* t, const int* a, const CVector* b) {
     HeapStack_Push(2);
     Message_MsgHomingAttackTargetInfo* o = new Message_MsgHomingAttackTargetInfo(*a, *b);
     HeapStack_Pop();
@@ -51,3 +51,4 @@ extern "C" void func_004A0650(R* t, const int* a, const CVector* b) {
     }
     func_000E9D30(&t->pi, o, o);
 }
+/* Message_MsgHomingAttackTargetInfo_MakeSharedPtr was func_004A0650 (address 0x004A0650); evidence: analysis/naming/names.csv */

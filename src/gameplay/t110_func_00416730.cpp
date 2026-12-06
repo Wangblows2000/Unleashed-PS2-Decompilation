@@ -38,12 +38,12 @@ extern "C" M44 func_001FA1B0(const Q&);
 extern "C" M44 func_001FA500(const M44&, const M44&);
 extern "C" CVector func_001DA790(const M44&, const CVector&);
 extern "C" CVector func_0016F6D0(const CVector&, f32);
-extern "C" SP func_00417230(const CVector&, const CVector&, const char*, const char*, const char*, const char*, const char*);
+extern "C" SP Message_MsgSpringImpulse_MakeSharedPtr4(const CVector&, const CVector&, const char*, const char*, const char*, const char*, const char*);
 static inline M44 rot(f32 k) { return func_001FA270(k); }
 extern "C" void GimSonicReel_SendSpringImpulse(char* t) {
     int s0 = func_001ED750(D_00872F48, 0, 0);
     CVector a(t + 0x17C);
     CVector b = func_0016F6D0(func_001DA790(func_001FA500(func_001FA1B0(func_00516E40(t + 0x188)), rot(1.2217305f)), CVector(0.0f, 0.0f, -1.0f)), 18.6f);
-    func_0010BD30(t + 0x20, D_007F78C0, 0x1C1, s0, 0.0f, SP((const SP&)func_00417230(a, b, D_007F78D8, D_007F78E0, D_007F78E8, D_007F78E8, D_007F78F0)));
+    func_0010BD30(t + 0x20, D_007F78C0, 0x1C1, s0, 0.0f, SP((const SP&)Message_MsgSpringImpulse_MakeSharedPtr4(a, b, D_007F78D8, D_007F78E0, D_007F78E8, D_007F78E8, D_007F78F0)));
 }
 /* GimSonicReel_SendSpringImpulse was func_00416730 (address 0x00416730); evidence: analysis/naming/names.csv */

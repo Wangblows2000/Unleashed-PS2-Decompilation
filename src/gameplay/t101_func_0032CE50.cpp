@@ -80,12 +80,12 @@ extern "C" CVector func_001F9CF0(void*);
 extern "C" CVector func_001F93C0(const CVector&);
 extern "C" f32 func_0032D2B0(void*);
 extern "C" CVector func_0016F6D0(const CVector&, f32);
-extern "C" UnkSharedPtr func_0032D6D0(const CVector&, const CVector&, const char*, const char*, const char*, const char*, const char*, const char*);
+extern "C" UnkSharedPtr Message_MsgSpringImpulse_MakeSharedPtr3(const CVector&, const CVector&, const char*, const char*, const char*, const char*, const char*, const char*);
 extern "C" void InvokeTargetByIdWithFileLine(void* a, char* s, int n, void* v, UnkSharedPtr p);
 extern "C" void GimSonicJumpPole_SendSpringImpulse(char* self) {
     CVector a(*(CVector*)(D_00872F48 + 0xD0));
     CVector b = func_0016F6D0(func_001F93C0(func_001F9CF0(self + 0xC0)), func_0032D2B0(self));
-    UnkSharedPtr p = func_0032D6D0(a, b, D_007D4A38, D_007D4A40, D_007D4A48, D_007D4A48, D_007D4A48, D_007D4A50);
+    UnkSharedPtr p = Message_MsgSpringImpulse_MakeSharedPtr3(a, b, D_007D4A38, D_007D4A40, D_007D4A48, D_007D4A48, D_007D4A48, D_007D4A50);
     InvokeTargetByIdWithFileLine(self + 0x20, D_007D4A20, 0x18D, *(void**)(self + 0x204), p);
 }
 /* GimSonicJumpPole_SendSpringImpulse was func_0032CE50 (address 0x0032CE50); evidence: analysis/naming/names.csv */

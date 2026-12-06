@@ -12,13 +12,13 @@
   "symbols": {
     "D_007D3730": "0x007D3730",
     "InvokeTargetByIdWithFileLine": "0x0010BBF0",
-    "func_002750F0": "0x002750F0"
+    "Message_MsgCanCatching_MakeSharedPtr": "0x002750F0"
   },
   "relocations": [
     {
       "offset": "0x18",
       "type": "R_MIPS_26",
-      "symbol": "func_002750F0"
+      "symbol": "Message_MsgCanCatching_MakeSharedPtr"
     },
     {
       "offset": "0x48",
@@ -63,11 +63,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "0064da8d70f8c85a91cd4e0d362b92bc3d367c0d1e40191d580a5ecee6b8cb64",
     "source": "src/library/w21_func_0031D9F0.cpp",
-    "source_sha256": "6f1683d3590f37fb5698865889db72d95bc84a63cbd5d7afab405291b00722ef",
+    "source_sha256": "326a8e10be931dc933d5627bcc01d90b5927564493957b63a96e82b58101a276",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "b2ebaefcb8cab0e53d5618474c6e672874a3ed561b0135fc3668b5c3017424b9",
+    "object_sha256": "fafaa1f6be33443e424ff06fe7c264439e7d6f36a1013aedec368b8a1f53fd88",
     "compiled_function_sha256": "09fa2ccb66ce59f92e46892620cdfd4f09a6e15ce5d8aff3c3bf2ec0a71d0499"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

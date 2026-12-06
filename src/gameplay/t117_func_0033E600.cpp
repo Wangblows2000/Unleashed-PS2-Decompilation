@@ -20,7 +20,7 @@ extern "C" void func_001ECED0(void*);
 extern "C" void func_002A6A30();
 extern "C" void func_001FF550();
 extern "C" void CMessageActor_Destruct(void*, s32);
-extern "C" void func_003204A0(void*, s32);
+extern "C" void MObjectSq_DeletingDestruct(void*, s32);
 extern "C" void func_000D6BF0(void*);
 inline M* inst() {
     if (!D_00873264) {
@@ -53,7 +53,7 @@ extern "C" S* MAdventure_Destruct(S* self, s16 flag) {
         func_002A6A30();
         func_001FF550();
         CMessageActor_Destruct(self->mC, 0);
-        func_003204A0(self, 0);
+        MObjectSq_DeletingDestruct(self, 0);
         if (flag > 0) func_000D6BF0(self);
     }
     return self;

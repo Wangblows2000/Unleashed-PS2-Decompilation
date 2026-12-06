@@ -90,8 +90,8 @@ extern "C" void func_00397D90(u8* self) {
 
 /* SLUS_218.46 0x00400060 (288 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: func_0010BD30(self + 32, D_007F6090, 497, func_001ED750(D_00872F48, 0, 0), sp = func_00400C30(), sp, 0.0f) with the boost::shared_ptr
-// returned by func_00400C30 copied into the by-value argument and both released. Roles UNKNOWN (TENTATIVE).
+// Family template: func_0010BD30(self + 32, D_007F6090, 497, func_001ED750(D_00872F48, 0, 0), sp = Message_MsgFireJumpSelector_MakeSharedPtr(), sp, 0.0f) with the boost::shared_ptr
+// returned by Message_MsgFireJumpSelector_MakeSharedPtr copied into the by-value argument and both released. Roles UNKNOWN (TENTATIVE).
 // SYMBOL: func_00400060
 #include "common.h"
 #ifndef DEF_W8_SP
@@ -166,11 +166,11 @@ struct W21SpObj { W21Obj* px; UnkSharedCount pn; };
 extern u8 D_007F6090[];
 extern void* D_00872F48;
 extern "C" void* func_001ED750(void* a, s32 b, s32 c);
-extern "C" W21SpObj func_00400C30();
+extern "C" W21SpObj Message_MsgFireJumpSelector_MakeSharedPtr();
 extern "C" void func_0010BD30(void* p, const void* a, u32 b, void* c, W21SpObj sp, f32 f);
 extern "C" void func_00400060(u8* self) {
     void* o = func_001ED750(D_00872F48, 0, 0);
-    W21SpObj sp = func_00400C30();
+    W21SpObj sp = Message_MsgFireJumpSelector_MakeSharedPtr();
     func_0010BD30(self + 32, D_007F6090, 497, o, sp, 0.0f);
 }
 #endif

@@ -70,10 +70,10 @@ struct W21Obj { u32 unk0; u32 unk4; u32 unk8; u32 unkC; s32 unk10; };
 struct W21SpObj { W21Obj* px; UnkSharedCount pn; };
 struct W21S { u8 pad[0x154]; u32 unk154; };
 extern u8 D_007D3730[];
-extern "C" W21SpObj func_002750F0();
+extern "C" W21SpObj Message_MsgCanCatching_MakeSharedPtr();
 extern "C" bool InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, u32 c, W21SpObj sp);
 extern "C" bool func_0031D9F0(W21S* self, void* a) {
-    W21SpObj sp = func_002750F0();
+    W21SpObj sp = Message_MsgCanCatching_MakeSharedPtr();
     bool r = InvokeTargetByIdWithFileLine(a, D_007D3730, 0x72, self->unk154, sp);
     if (r) {
         if (sp.px->unk10 == 3) r = false;

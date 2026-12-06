@@ -9,12 +9,12 @@ typedef CD_000D2760 Str;
 extern "C" Str func_00231AE0(const Str& a, const char* b);
 extern "C" void func_000FEAD0(Str* d, const Str* s);
 struct SVec;
-extern "C" void func_000FE660(SVec* v, Str* pos, u32 n, const Str* x);
+extern "C" void Vector_Insert(SVec* v, Str* pos, u32 n, const Str* x);
 struct SVec {
     u32 cap;
     u32 size;
     Str* data;
-    void push_back(const Str& x) { func_000FE660(this, data + size, 1, &x); }
+    void push_back(const Str& x) { Vector_Insert(this, data + size, 1, &x); }
 };
 struct Ent { const char* name; u32 x; };
 struct Node { s32 n0; u32 f4; Ent* d8; s32 nC; u32 f10; Ent* d14; };

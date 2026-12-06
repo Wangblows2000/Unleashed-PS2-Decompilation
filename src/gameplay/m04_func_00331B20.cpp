@@ -32,7 +32,7 @@ struct UnkSharedPtr {
 };
 extern "C" void* D_00872F48;
 extern "C" char D_007D4F90[];
-extern "C" UnkSharedPtr func_0033C510(const s32& a, const s32& b);
+extern "C" UnkSharedPtr Message_MsgScenarioStageFinishAction_MakeSharedPtr(const s32& a, const s32& b);
 extern "C" s32 func_001ED750(void* a, s32 b, s32 c);
 extern "C" void InvokeTargetByIdWithFileLine(void* q, const char* file, s32 line, s32 v, UnkSharedPtr sp);
 inline s32 conv331B20(s32 m) {
@@ -47,6 +47,6 @@ inline s32 conv331B20(s32 m) {
 extern "C" void func_00331B20(char* self, s32 mode) {
     s32 a = 2;
     s32 b = conv331B20(mode);
-    UnkSharedPtr p = func_0033C510(a, b);
+    UnkSharedPtr p = Message_MsgScenarioStageFinishAction_MakeSharedPtr(a, b);
     InvokeTargetByIdWithFileLine(self + 0x20, D_007D4F90, 0x39F, func_001ED750(D_00872F48, 0, 0), p);
 }

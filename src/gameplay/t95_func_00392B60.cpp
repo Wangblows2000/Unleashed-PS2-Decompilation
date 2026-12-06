@@ -24,7 +24,7 @@ class boost_detail_sp_counted_impl_p_Message_MsgSetRestartInfo : public boost_de
 class std_exception { public: virtual ~std_exception() {} };
 class std_bad_alloc : public std_exception { public: virtual ~std_bad_alloc() {} };
 struct SP { Message_MsgSetRestartInfo* px; boost_detail_sp_counted_impl_p_Message_MsgSetRestartInfo* pn; };
-extern "C" void func_00392B60(SP* out, s32* a, void* s1, const Q4* q) {
+extern "C" void Message_MsgSetRestartInfo_MakeSharedPtr(SP* out, s32* a, void* s1, const Q4* q) {
     HeapStack_Push(2);
     Message_MsgSetRestartInfo* p = new Message_MsgSetRestartInfo(*a, s1, *q);
     HeapStack_Pop();
@@ -38,3 +38,4 @@ extern "C" void func_00392B60(SP* out, s32* a, void* s1, const Q4* q) {
     }
     func_000E9D30(&out->pn, p, p);
 }
+/* Message_MsgSetRestartInfo_MakeSharedPtr was func_00392B60 (address 0x00392B60); evidence: analysis/naming/names.csv */

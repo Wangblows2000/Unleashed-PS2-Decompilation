@@ -12,14 +12,14 @@
   "symbols": {
     "D_007CE3A0": "0x007CE3A0",
     "InvokeTargetByIdWithFileLine": "0x0010BBF0",
-    "func_002BE210": "0x002BE210",
-    "func_002BE640": "0x002BE640"
+    "Message_MsgGetCatchedRigidBody_MakeSharedPtr": "0x002BE640",
+    "func_002BE210": "0x002BE210"
   },
   "relocations": [
     {
       "offset": "0x30",
       "type": "R_MIPS_26",
-      "symbol": "func_002BE640"
+      "symbol": "Message_MsgGetCatchedRigidBody_MakeSharedPtr"
     },
     {
       "offset": "0x60",
@@ -74,11 +74,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "98cf24a11800f4342f2d6ad43c8787869e32eadbbe480427e4c07707088ce3e1",
     "source": "src/library/w21_func_002BE0C0.cpp",
-    "source_sha256": "69179701290f4b46b5df93f220e339c7c8e56e80821a9154d1c257ba4a83c3de",
+    "source_sha256": "4aa4272152b49ba588c443537ebe4401f4f91865e0c60e16b0a63b02f560684f",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "b8c103ea51cc24971d3db36344aba43402f0099c17bceb3a141d35f2f7e8097a",
+    "object_sha256": "31509efddf062fa6cb1d8e441dbdf89a26301c08efcad943e0727a60a7af6100",
     "compiled_function_sha256": "9b1ca02835b07d8cb545cc8c0b5a31b424614033bacad89bdb86e313d4432230"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

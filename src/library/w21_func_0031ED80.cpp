@@ -71,11 +71,11 @@ struct W21SpObj { W21Obj* px; UnkSharedCount pn; W21Obj* operator->() const { re
 struct W21S { u8 pad[0x154]; u32 unk154; };
 struct W21B { u8 pad[0x5F0]; u32 unk5F0; u32 unk5F4; };
 extern u8 D_007D3730[];
-extern "C" W21SpObj func_0031F440(void* a);
+extern "C" W21SpObj Message_MsgSetCatchingInfo_MakeSharedPtr(void* a);
 extern "C" void func_001FA490(void* p, void* a);
 extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, u32 c, W21SpObj sp);
 extern "C" void func_0031ED80(W21S* self, W21B* b, void* c) {
-    W21SpObj sp = func_0031F440(c);
+    W21SpObj sp = Message_MsgSetCatchingInfo_MakeSharedPtr(c);
     sp->unk14 = b->unk5F0;
     sp->unk18 = b->unk5F4;
     InvokeTargetByIdWithFileLine((u8*)b + 0x20, D_007D3730, 0x236, self->unk154, sp);

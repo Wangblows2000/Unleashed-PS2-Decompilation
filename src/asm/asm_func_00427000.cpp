@@ -22,11 +22,11 @@ extern "C" void func_001FD0F0(void);
 extern "C" void func_00201C00(void);
 extern "C" void Message_MsgGetCenterPosition_MakeSharedPtr(void);
 extern "C" void Message_MsgIsGround_MakeSharedPtr(void);
-extern "C" void func_003D0910(void);
+extern "C" void Message_MsgSetPosition_MakeSharedPtr(void);
 extern "C" void Message_MsgGetRotation_MakeSharedPtr(void);
-extern "C" void func_00427E90(void);
-extern "C" void func_00427FD0(void);
-extern "C" void func_00428190(void);
+extern "C" void Message_MsgSetRotation_MakeSharedPtr(void);
+extern "C" void Message_MsgSetPositionPeculiarForSonic_MakeSharedPtr(void);
+extern "C" void Message_MsgSetPositionOnDodaiForEvil_MakeSharedPtr(void);
 extern "C" void Message_MsgRideOnUpdate_MakeSharedPtr(void);
 #pragma schedule off
 extern "C" asm void func_00427000(void) {
@@ -477,7 +477,7 @@ L0042753C:
     bnel v0, zero, L00427868
     addiu a0, sp, 0x268
     addiu a0, sp, 0x288
-    jal func_00427E90
+    jal Message_MsgSetRotation_MakeSharedPtr
     addiu a1, sp, 0x1E0
     lw v1, 0x288(sp)
     lw v0, 0x28C(sp)
@@ -539,7 +539,7 @@ L00427734:
 L0042777C:
     addiu a0, sp, 0x278
 L00427780:
-    jal func_00427FD0
+    jal Message_MsgSetPositionPeculiarForSonic_MakeSharedPtr
     addiu a1, sp, 0x1F0
     lw v1, 0x278(sp)
     lw v0, 0x27C(sp)
@@ -601,7 +601,7 @@ L00427818:
     b L00427BF8
     nop
 L00427868:
-    jal func_00428190
+    jal Message_MsgSetPositionOnDodaiForEvil_MakeSharedPtr
     addiu a1, sp, 0x1F0
     lw v1, 0x268(sp)
     lw v0, 0x26C(sp)
@@ -663,7 +663,7 @@ L00427900:
 L00427948:
     addiu a0, sp, 0x258
 L0042794C:
-    jal func_00427E90
+    jal Message_MsgSetRotation_MakeSharedPtr
     addiu a1, sp, 0x1E0
     lw v1, 0x258(sp)
     lw v0, 0x25C(sp)
@@ -725,7 +725,7 @@ L004279E4:
     b L00427BF8
     nop
 L00427A34:
-    jal func_003D0910
+    jal Message_MsgSetPosition_MakeSharedPtr
     addiu a1, sp, 0x1F0
     lw v1, 0x248(sp)
     lw v0, 0x24C(sp)
@@ -787,7 +787,7 @@ L00427ACC:
 L00427B14:
     addiu a0, sp, 0x238
 L00427B18:
-    jal func_00427E90
+    jal Message_MsgSetRotation_MakeSharedPtr
     addiu a1, sp, 0x1E0
     lw v1, 0x238(sp)
     lw v0, 0x23C(sp)

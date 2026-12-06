@@ -13,7 +13,7 @@ extern "C" void func_00183250(void);
 extern "C" void func_00189010(void);
 extern "C" void func_00189FD0(void);
 extern "C" void func_00192860(void);
-extern "C" void func_00192C70(void);
+extern "C" void Message_MsgGetReactionPlateInfo_MakeSharedPtr(void);
 extern "C" void func_001F9300(void);
 extern "C" void func_001F93C0(void);
 extern "C" void func_00206EC0(void);
@@ -32,7 +32,7 @@ extern "C" asm void func_001897B0(void) {
     b L00189AE0
     ld ra, 0x20(sp)
 L001897DC:
-    jal func_00192C70
+    jal Message_MsgGetReactionPlateInfo_MakeSharedPtr
     addiu a0, sp, 0xD8
     lw v1, 0xD8(sp)
     lw v0, 0xDC(sp)

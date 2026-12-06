@@ -4,7 +4,7 @@ extern "C" void func_000D2760(void);
 extern "C" void func_000DCC90(void);
 extern "C" void func_001932B0(void);
 extern "C" void func_001D1B40(void);
-extern "C" void func_001E99B0(void);
+extern "C" void SqTable_ReadUIntToAnyMap(void);
 extern "C" void SquirrelObject_Destruct(void);
 extern "C" void func_00307EC0(void);
 extern "C" void func_00307F60(void);
@@ -58,7 +58,7 @@ L0049CF5C:
     addiu a3, zero, 0x13E
     addiu t0, sp, 0x2D0
     addiu t1, s2, 0xD68
-    jal func_001E99B0
+    jal SqTable_ReadUIntToAnyMap
     addiu t2, zero, 0x32
     addiu a0, sp, 0x2D0
     jal func_000D2760
@@ -89,7 +89,7 @@ L0049CF5C:
     addiu a3, zero, 0x140
     addiu t0, sp, 0x2B0
     addiu t1, s2, 0xD68
-    jal func_001E99B0
+    jal SqTable_ReadUIntToAnyMap
     addiu t2, zero, 0x32
     addiu a0, sp, 0x2B0
     jal func_000D2760
@@ -104,7 +104,7 @@ L0049CF5C:
     addiu a3, zero, 0x141
     addiu t0, sp, 0x2A0
     addiu t1, s2, 0xD68
-    jal func_001E99B0
+    jal SqTable_ReadUIntToAnyMap
     addiu t2, zero, 0x32
     addiu a0, sp, 0x2A0
     jal func_000D2760
@@ -119,7 +119,7 @@ L0049CF5C:
     addiu a3, zero, 0x142
     addiu t0, sp, 0x290
     addiu t1, s2, 0xD68
-    jal func_001E99B0
+    jal SqTable_ReadUIntToAnyMap
     addiu t2, zero, 0x32
     addiu a0, sp, 0x290
     jal func_000D2760
@@ -134,7 +134,7 @@ L0049CF5C:
     addiu a3, zero, 0x143
     addiu t0, sp, 0x280
     addiu t1, s2, 0xD68
-    jal func_001E99B0
+    jal SqTable_ReadUIntToAnyMap
     addiu t2, zero, 0x32
     addiu a0, sp, 0x280
     jal func_000D2760
@@ -337,7 +337,7 @@ L0049CF5C:
     addiu a3, zero, 0x150
     addiu t0, sp, 0x1B0
     addiu t1, s2, 0xD68
-    jal func_001E99B0
+    jal SqTable_ReadUIntToAnyMap
     addiu t2, zero, 0x32
     addiu a0, sp, 0x1B0
     jal func_000D2760
@@ -589,7 +589,7 @@ L0049CF5C:
     addiu a3, zero, 0x160
     addiu t0, sp, 0xB0
     addiu t1, s2, 0xD68
-    jal func_001E99B0
+    jal SqTable_ReadUIntToAnyMap
     addiu t2, zero, 0x32
     addiu a0, sp, 0xB0
     jal func_000D2760
@@ -604,7 +604,7 @@ L0049CF5C:
     addiu a3, zero, 0x161
     addiu t0, sp, 0xA0
     addiu t1, s2, 0xD68
-    jal func_001E99B0
+    jal SqTable_ReadUIntToAnyMap
     addiu t2, zero, 0x32
     addiu a0, sp, 0xA0
     jal func_000D2760
@@ -619,7 +619,7 @@ L0049CF5C:
     addiu a3, zero, 0x162
     addiu t0, sp, 0x90
     addiu t1, s2, 0xD68
-    jal func_001E99B0
+    jal SqTable_ReadUIntToAnyMap
     addiu t2, zero, 0x32
     addiu a0, sp, 0x90
     jal func_000D2760
@@ -634,7 +634,7 @@ L0049CF5C:
     addiu a3, zero, 0x163
     addiu t0, sp, 0x80
     addiu t1, s2, 0xD68
-    jal func_001E99B0
+    jal SqTable_ReadUIntToAnyMap
     addiu t2, zero, 0x32
     addiu a0, sp, 0x80
     jal func_000D2760
@@ -649,7 +649,7 @@ L0049CF5C:
     addiu a3, zero, 0x164
     addiu t0, sp, 0x70
     addiu t1, s2, 0xD68
-    jal func_001E99B0
+    jal SqTable_ReadUIntToAnyMap
     addiu t2, zero, 0x32
     addiu a0, sp, 0x70
     jal func_000D2760
@@ -664,7 +664,7 @@ L0049CF5C:
     addiu a3, zero, 0x165
     addiu t0, sp, 0x60
     addiu t1, s2, 0xD68
-    jal func_001E99B0
+    jal SqTable_ReadUIntToAnyMap
     addiu t2, zero, 0x32
     addiu a0, sp, 0x60
     jal func_000D2760
@@ -679,7 +679,7 @@ L0049CF5C:
     addiu a3, zero, 0x166
     addiu t0, sp, 0x50
     addiu t1, s2, 0xD68
-    jal func_001E99B0
+    jal SqTable_ReadUIntToAnyMap
     addiu t2, zero, 0x32
     addiu a0, sp, 0x50
     jal func_000D2760
@@ -694,7 +694,7 @@ L0049CF5C:
     daddu a2, zero, zero
     addiu a3, zero, 0x167
     addiu t0, sp, 0x40
-    jal func_001E99B0
+    jal SqTable_ReadUIntToAnyMap
     addiu t2, zero, 0x32
     addiu a0, sp, 0x40
     jal func_000D2760

@@ -28,7 +28,7 @@ extern "C" void func_002021B0(void);
 extern "C" void func_002021F0(void);
 extern "C" void func_00202200(void);
 extern "C" void Message_MsgGetMaxPathLength_MakeSharedPtr(void);
-extern "C" void func_002AE0F0(void);
+extern "C" void Message_MsgGetPathPosFrom1DPos_MakeSharedPtr(void);
 extern "C" void Message_MsgGetPathController_MakeSharedPtr(void);
 #pragma schedule off
 extern "C" asm void CPyramidCollision_vfunc01(void) {
@@ -326,7 +326,7 @@ L002ACD10:
     sw v0, 0x30C(sp)
     jal Message_MsgGetMaxPathLength_MakeSharedPtr
     addiu a0, sp, 0x3D8
-    jal func_002AE0F0
+    jal Message_MsgGetPathPosFrom1DPos_MakeSharedPtr
     addiu a0, sp, 0x3D0
     lw v1, 0x3D8(sp)
     lw v0, 0x3DC(sp)

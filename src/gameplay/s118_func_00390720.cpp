@@ -31,7 +31,7 @@ extern "C" void HeapStack_Pop();
 extern "C" void func_000D15C0(const std_exception& e);
 extern "C" void func_000E9D30(void* pn, void* p, void* q);
 struct R { Message_MsgPlayActorMotion* px; boost_detail_sp_counted_base* pi; };
-extern "C" void func_00390720(R* t, int a, int b) {
+extern "C" void Message_MsgPlayActorMotion_MakeSharedPtr(R* t, int a, int b) {
     HeapStack_Push(2);
     Message_MsgPlayActorMotion* o = new Message_MsgPlayActorMotion(a, b);
     HeapStack_Pop();
@@ -44,3 +44,4 @@ extern "C" void func_00390720(R* t, int a, int b) {
     }
     func_000E9D30(&t->pi, o, o);
 }
+/* Message_MsgPlayActorMotion_MakeSharedPtr was func_00390720 (address 0x00390720); evidence: analysis/naming/names.csv */

@@ -5,7 +5,7 @@ extern "C" void func_00109540(void);
 extern "C" void func_00109B10(void);
 extern "C" void func_00109CA0(void);
 extern "C" void func_0010BD30(void);
-extern "C" void func_00112470(void);
+extern "C" void Message_MsgDead_MakeSharedPtr(void);
 extern "C" void func_001ED750(void);
 extern "C" void func_001F93A0(void);
 extern "C" void func_001F9D00(void);
@@ -129,7 +129,7 @@ L003D1634:
     c.lt.s $f0, $f1
     bc1f L003D1830
     nop
-    jal func_00112470
+    jal Message_MsgDead_MakeSharedPtr
     addiu a0, sp, 0xF0
     lw v1, 0xF0(sp)
     lw v0, 0xF4(sp)

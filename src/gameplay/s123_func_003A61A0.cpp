@@ -72,7 +72,7 @@ extern "C" int func_0010D330(void* a);
 extern "C" void func_00218350(void* a, void* b, int c);
 extern "C" void func_002178B0(void* a, void* b);
 extern "C" char* func_001ED970(void* a);
-extern "C" UnkSharedPtr func_0033C1F0(int* a);
+extern "C" UnkSharedPtr Message_MsgTellCSD_MakeSharedPtr(int* a);
 extern "C" void InvokeTargetByIdWithFileLine(void* a, char* s, int n, int v, UnkSharedPtr p);
 extern "C" void func_003A61A0(char* self) {
     *(u8*)(self + 0xA48) = 0;
@@ -87,7 +87,7 @@ extern "C" void func_003A61A0(char* self) {
     char* o = func_001ED970(D_00872F48);
     int v = D_008733F8;
     {
-        UnkSharedPtr p = func_0033C1F0(&one);
+        UnkSharedPtr p = Message_MsgTellCSD_MakeSharedPtr(&one);
         InvokeTargetByIdWithFileLine(o + 0x20, D_007F01E8, 0xA0A, v, p);
     }
 }

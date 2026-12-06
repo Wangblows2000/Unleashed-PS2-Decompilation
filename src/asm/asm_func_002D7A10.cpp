@@ -41,7 +41,7 @@ extern "C" void func_00212E20(void);
 extern "C" void func_00212E30(void);
 extern "C" void func_00212E80(void);
 extern "C" void func_002A9BE0(void);
-extern "C" void func_002D9450(void);
+extern "C" void Message_MsgGetForwardPathRunningInfo_MakeSharedPtr(void);
 extern "C" void func_00517E30(void);
 extern "C" void func_0067B4B8(void);
 #pragma schedule off
@@ -235,7 +235,7 @@ L002D7CBC:
     addiu a2, s1, 0x90
     addiu a3, s1, 0xB0
     addiu t0, s1, 0xA0
-    jal func_002D9450
+    jal Message_MsgGetForwardPathRunningInfo_MakeSharedPtr
     addiu t1, s1, 0xC0
     lw v1, 0x820(sp)
     lw v0, 0x824(sp)

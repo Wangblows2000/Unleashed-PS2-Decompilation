@@ -68,7 +68,7 @@ extern void* D_00870BA8;
 extern "C" char D_007B1930[];
 extern "C" void* func_0016E820(void*);
 extern "C" s32 func_00100740(void*, void*);
-extern "C" UnkSharedPtr func_00192C70();
+extern "C" UnkSharedPtr Message_MsgGetReactionPlateInfo_MakeSharedPtr();
 extern "C" void func_0016E8B0(void*, const char*, s32, s32, UnkSharedPtr);
 extern "C" void func_000DCC90(void*, void*);
 extern "C" void* func_0016E760(void*, void*);
@@ -84,7 +84,7 @@ static inline void* cur(void* self) {
 extern "C" void func_00189DE0(void* self, s32 a, s32 b, s32 c, s32 d) {
     void* g = *(void* volatile*)&D_00870BA8;
     if (!func_00100740(func_0016E820(self), g)) return;
-    UnkSharedPtr p = func_00192C70();
+    UnkSharedPtr p = Message_MsgGetReactionPlateInfo_MakeSharedPtr();
     func_0016E8B0(self, D_007B1930, 0x1159, a, p);
     func_00207570(cur(self), a, b, c, d, *(s32*)((char*)p.px + 0x3C));
 }

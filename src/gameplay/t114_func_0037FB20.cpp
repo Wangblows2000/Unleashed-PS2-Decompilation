@@ -64,7 +64,7 @@ void func_0067D008(void*, char*);
 void func_0067B560();
 s32 func_00100740(void*, char*);
 s32 func_002A5FC0(Bits*);
-UnkSharedPtr func_00380F80(s32*, CVector*, void*);
+UnkSharedPtr Message_MsgDamage_MakeSharedPtr_4(s32*, CVector*, void*);
 void InvokeTargetByIdWithFileLine(void* p, char* n, s32 k, s32 id, UnkSharedPtr sp);
 }
 inline Bits build(U a0, U a1) {
@@ -93,7 +93,7 @@ extern "C" s32 EnmBraveHeart_HandleExplodeEvent(char* self, char* ev) {
         CVector v(self + 0x520);
         Bits b1(D_00873210, D_00873218, Z());
         s32 u = func_002A5FC0(&b1);
-        InvokeTargetByIdWithFileLine(self + 0x20, D_007ECEF0, 0x50C, *(s32*)ev, cr(func_00380F80(&u, &v, self + 0xA50)));
+        InvokeTargetByIdWithFileLine(self + 0x20, D_007ECEF0, 0x50C, *(s32*)ev, cr(Message_MsgDamage_MakeSharedPtr_4(&u, &v, self + 0xA50)));
     }
     return 1;
 }

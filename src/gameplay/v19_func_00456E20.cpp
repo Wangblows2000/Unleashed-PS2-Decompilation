@@ -64,7 +64,7 @@ static inline M* getMgr() {
     return D_00873264;
 }
 struct S { void* vp; char pad4[0x6C - 4]; s32 h6C; s32 h70; char pad74[0x98 - 0x74]; char m98[0x108 - 0x98]; void* p108; };
-extern "C" S* func_00456E20(S* self, s16 flag) {
+extern "C" S* MEvilResult3_Destruct(S* self, s16 flag) {
     if (self) {
         self->vp = D_008599F0;
         getA()->v3(1.0f);
@@ -91,3 +91,4 @@ extern "C" S* func_00456E20(S* self, s16 flag) {
     }
     return self;
 }
+/* MEvilResult3_Destruct was func_00456E20 (address 0x00456E20); evidence: analysis/naming/names.csv */

@@ -3,7 +3,7 @@
 extern "C" void func_000D2760(void);
 extern "C" void func_0010BB70(void);
 extern "C" void InvokeTargetByIdWithFileLine(void);
-extern "C" void func_001F04F0(void);
+extern "C" void Message_MsgLeaveRigidBody_MakeSharedPtr(void);
 extern "C" void func_001FF1D0(void);
 extern "C" void func_00201C00(void);
 extern "C" void func_00201C10(void);
@@ -55,7 +55,7 @@ extern "C" asm void func_001F0280(void) {
     addiu a0, sp, 0x70
     addiu a0, sp, 0x68
     addiu a1, sp, 0x80
-    jal func_001F04F0
+    jal Message_MsgLeaveRigidBody_MakeSharedPtr
     addiu a2, sp, 0x70
     lw v1, 0x68(sp)
     lw v0, 0x6C(sp)

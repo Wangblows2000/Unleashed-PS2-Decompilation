@@ -12,7 +12,7 @@ extern s32 D_00870A38;
 extern "C" void func_0010A6C0(MIt* out, void* map, s32* key);
 extern "C" s32 func_0010BB70(V* v);
 extern "C" void func_0010AA10(PairRet* out, O* o, Pair* p);
-extern "C" int func_00109BB0(LIt* out, List* l, LIt* pos, V** v);
+extern "C" int List_InsertPtr(LIt* out, List* l, LIt* pos, V** v);
 extern "C" void func_0010BB80(V* v, O* o, s32 key);
 extern "C" int func_00109F00(O* o, s32 key, V* v) {
     MIt r;
@@ -31,7 +31,7 @@ extern "C" int func_00109F00(O* o, s32 key, V* v) {
     func_0010AA10(&pret, o, &pr);
     List* l = &r.p->val;
     e.p = (LNode*)&l->tail;
-    func_00109BB0(&ins, l, &e, &v);
+    List_InsertPtr(&ins, l, &e, &v);
     func_0010BB80(v, o, r.p->key);
     return 1;
 }

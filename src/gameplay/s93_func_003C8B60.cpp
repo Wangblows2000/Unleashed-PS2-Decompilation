@@ -2,7 +2,7 @@
 extern "C" int func_00119AD0(void*);
 extern "C" void func_00118F20(void*);
 extern "C" void sq_pushstring(void*, void*, int);
-extern "C" int func_0011A5C0(void*, int);
+extern "C" int sq_rawget(void*, int);
 extern "C" void sq_settop(void*, int);
 extern "C" void func_00119B80(void*, int);
 extern "C" int sq_call(void*, int, int, int);
@@ -15,7 +15,7 @@ extern "C" int SqPlus_CallFunctionReturningModeSwitch(void (*f)(), void* s1) {
   func_00118F20(s1);
   sq_pushstring(s1, D_007F28F8, -1);
   int ok;
-  if (func_0011A5C0(s1, -2) < 0) {
+  if (sq_rawget(s1, -2) < 0) {
     sq_settop(s1, s0);
     ok = 0;
   } else {

@@ -54,9 +54,10 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_Message_MsgLeaveEventCollision* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001FCCA0(const void* a, const void* b) {
+extern "C" UnkSharedPtr Message_MsgLeaveEventCollision_MakeSharedPtr(const void* a, const void* b) {
     HeapStack_Push(2);
     CC_Message_MsgLeaveEventCollision* p = new CC_Message_MsgLeaveEventCollision(Str(a), Str(b));
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }
+/* Message_MsgLeaveEventCollision_MakeSharedPtr was func_001FCCA0 (address 0x001FCCA0); evidence: analysis/naming/names.csv */

@@ -41,7 +41,7 @@ extern "C" void HeapStack_Pop();
 extern "C" void func_000D15C0(const std_exception& e);
 extern "C" void func_000E9D30(void* pn, void* p, void* q);
 struct R { Message_MsgHitTrickJump* px; boost_detail_sp_counted_base* pi; };
-extern "C" void func_00433970(R* t, const M1* a, const M2* b, const M2* c, const M2* d, const M2* e, const f32* g) {
+extern "C" void Message_MsgHitTrickJump_MakeSharedPtr_2(R* t, const M1* a, const M2* b, const M2* c, const M2* d, const M2* e, const f32* g) {
     HeapStack_Push(2);
     Message_MsgHitTrickJump* o = new Message_MsgHitTrickJump(*a, *b, *c, *d, *e, *g);
     HeapStack_Pop();
@@ -54,3 +54,4 @@ extern "C" void func_00433970(R* t, const M1* a, const M2* b, const M2* c, const
     }
     func_000E9D30(&t->pi, o, o);
 }
+/* Message_MsgHitTrickJump_MakeSharedPtr_2 was func_00433970 (address 0x00433970); evidence: analysis/naming/names.csv */

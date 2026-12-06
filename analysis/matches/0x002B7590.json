@@ -13,12 +13,12 @@
     "CBinaryStream_Construct": "0x002B7F50",
     "CBinaryStream_Destruct": "0x002B7F80",
     "CVector_Construct20": "0x00234E40",
+    "Vector_Insert": "0x000FE660",
     "func_000D2760": "0x000D2760",
     "func_000D6BD0": "0x000D6BD0",
     "func_000DB420": "0x000DB420",
     "func_000DCC90": "0x000DCC90",
     "func_000E9D30": "0x000E9D30",
-    "func_000FE660": "0x000FE660",
     "func_001FA1B0": "0x001FA1B0",
     "func_001FA410": "0x001FA410",
     "func_001FA490": "0x001FA490",
@@ -115,7 +115,7 @@
     {
       "offset": "0x148",
       "type": "R_MIPS_26",
-      "symbol": "func_000FE660"
+      "symbol": "Vector_Insert"
     },
     {
       "offset": "0x154",
@@ -695,11 +695,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "4d7c9771c4ec3a631542a8b069ca513a6e6b931c0c2804f540e4a83af9e54b2f",
     "source": "src/asm/asm_func_002B7590.cpp",
-    "source_sha256": "89dfbabc3f801def0389d1ccc854016018ab1344d172b0a65b3372ad858f1f9c",
+    "source_sha256": "40ef2802a399bbec1b45d71b506db5b28cabfc85f21ca453328fc667108b014a",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "8c4a7156d07dd346ad7599a8941d5bcf5f86ad66a16cdb7698c23d3db1183b99",
+    "object_sha256": "f10ebbd1bd2c702555f8cb61df338f03025d841d910728d4ac82ea1ba28d2d97",
     "compiled_function_sha256": "b4db21f26eddf8ec4faf202f099210d255da34c09a788a9c5563a211ada0b6d7"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

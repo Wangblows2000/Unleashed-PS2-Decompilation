@@ -17,7 +17,7 @@ extern "C" void func_00184920(void);
 extern "C" void func_001856D0(void);
 extern "C" void func_001859B0(void);
 extern "C" void func_0018A3D0(void);
-extern "C" void func_0019F000(void);
+extern "C" void Message_MsgBeginBoost_MakeSharedPtr(void);
 extern "C" void func_0019F300(void);
 extern "C" void Message_MsgGetVariable_MakeSharedPtr(void);
 extern "C" void func_001E9430(void);
@@ -281,7 +281,7 @@ L004DC6CC:
     lw t9, 0x98(t9)
     jalr ra, t9
     addiu a1, zero, 0x4
-    jal func_0019F000
+    jal Message_MsgBeginBoost_MakeSharedPtr
     addiu a0, sp, 0xD0
     lw v1, 0xD0(sp)
     lw v0, 0xD4(sp)

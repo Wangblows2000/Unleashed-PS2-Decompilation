@@ -15,7 +15,7 @@ class boost_detail_sp_counted_impl_p_Message_MsgIsDrift : public boost_detail_sp
 class std_exception { public: virtual ~std_exception() {} };
 class std_bad_alloc : public std_exception { public: virtual ~std_bad_alloc() { func_000D15C0(this); } };
 struct SP { Message_MsgIsDrift* p; boost_detail_sp_counted_base* c; };
-extern "C" void func_003CDD70(SP* s) {
+extern "C" void Message_MsgIsDrift_MakeSharedPtr(SP* s) {
   HeapStack_Push(2);
   Message_MsgIsDrift* p = new Message_MsgIsDrift;
   HeapStack_Pop();
@@ -28,3 +28,4 @@ extern "C" void func_003CDD70(SP* s) {
   }
   func_000E9D30(&s->c, p, p);
 }
+/* Message_MsgIsDrift_MakeSharedPtr was func_003CDD70 (address 0x003CDD70); evidence: analysis/naming/names.csv */

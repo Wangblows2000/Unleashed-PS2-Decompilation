@@ -31,4 +31,5 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgGetSonicGearMinVelicity* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0032F1A0(int* q, int r) { HeapStack_Push(2); Message_MsgGetSonicGearMinVelicity* p = new Message_MsgGetSonicGearMinVelicity(*q, r); HeapStack_Pop(); return UnkSharedPtr(p); }
+extern "C" UnkSharedPtr Message_MsgGetSonicGearMinVelicity_MakeSharedPtr(int* q, int r) { HeapStack_Push(2); Message_MsgGetSonicGearMinVelicity* p = new Message_MsgGetSonicGearMinVelicity(*q, r); HeapStack_Pop(); return UnkSharedPtr(p); }
+/* Message_MsgGetSonicGearMinVelicity_MakeSharedPtr was func_0032F1A0 (address 0x0032F1A0); evidence: analysis/naming/names.csv */

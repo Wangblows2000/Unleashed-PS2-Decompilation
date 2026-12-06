@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_001ED750(void);
-extern "C" void func_0033C510(void);
+extern "C" void Message_MsgScenarioStageFinishAction_MakeSharedPtr(void);
 #pragma schedule off
 extern "C" asm void func_00331C90(void) {
     addiu sp, sp, -0x40
@@ -35,7 +35,7 @@ L00331CF8:
     sw v0, 0x38(sp)
     addiu a0, sp, 0x30
     addiu a1, sp, 0x3C
-    jal func_0033C510
+    jal Message_MsgScenarioStageFinishAction_MakeSharedPtr
     addiu a2, sp, 0x38
     lw v1, 0x30(sp)
     lw v0, 0x34(sp)

@@ -11,7 +11,7 @@ extern "C" void func_00217A50(void);
 extern "C" void func_00218350(void);
 extern "C" void func_002194A0(void);
 extern "C" void CSDLIB_RCPtrAbs_Construct2(void);
-extern "C" void func_0033C1F0(void);
+extern "C" void Message_MsgTellCSD_MakeSharedPtr(void);
 extern "C" void func_003B3130(void);
 extern "C" void func_003B31E0(void);
 extern "C" void func_00681230(void);
@@ -69,7 +69,7 @@ L003AE42C:
     sw v0, 0xAC(sp)
     addiu a0, sp, 0x98
     lw s0, 0x0(s0)
-    jal func_0033C1F0
+    jal Message_MsgTellCSD_MakeSharedPtr
     addiu a1, sp, 0xAC
     lw v1, 0x98(sp)
     lw v0, 0x9C(sp)

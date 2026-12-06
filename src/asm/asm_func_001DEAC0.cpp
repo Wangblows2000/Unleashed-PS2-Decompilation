@@ -16,7 +16,7 @@ extern "C" void func_001E2400(void);
 extern "C" void func_001E24D0(void);
 extern "C" void func_001E2560(void);
 extern "C" void Message_MsgGetLightSpeedDashPriority_MakeSharedPtr(void);
-extern "C" void func_001E9700(void);
+extern "C" void Message_MsgGetLightSpeedDashPosition_MakeSharedPtr(void);
 extern "C" void func_001E9EB0(void);
 extern "C" void func_001E9EF0(void);
 extern "C" void func_001EB210(void);
@@ -155,7 +155,7 @@ L001DEC6C:
     addiu a0, sp, 0x328
     addiu a1, sp, 0x2E0
     addiu a2, sp, 0x3A8
-    jal func_001E9700
+    jal Message_MsgGetLightSpeedDashPosition_MakeSharedPtr
     addiu a3, sp, 0x3A4
     lw v1, 0x328(sp)
     lw v0, 0x32C(sp)

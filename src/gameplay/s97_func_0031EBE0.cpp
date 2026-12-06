@@ -74,7 +74,7 @@ extern "C" void CMessageManager_Construct(W19M* m);
 extern "C" void CMessageManager_Destruct();
 extern "C" void func_00539F80(W19M* m, void (*d)(), W19B* b);
 extern "C" int func_0010A090(W19M* m, int a);
-extern "C" UnkSharedPtr func_0031F2C0();
+extern "C" UnkSharedPtr Message_MsgSetYouEscaped_MakeSharedPtr();
 extern "C" void InvokeTargetByIdWithFileLine(void* a, char* s, int n, int v, UnkSharedPtr p);
 extern "C" void func_0031EBE0(char* t, char* a) {
     if (!D_00872D88) {
@@ -86,7 +86,7 @@ extern "C" void func_0031EBE0(char* t, char* a) {
         D_00872D88 = &D_0087C7C0;
     }
     if (func_0010A090(D_00872D88, *(int*)(t + 0x154))) {
-        UnkSharedPtr p = func_0031F2C0();
+        UnkSharedPtr p = Message_MsgSetYouEscaped_MakeSharedPtr();
         InvokeTargetByIdWithFileLine(a + 0x20, D_007D3730, 0x21F, *(int*)(t + 0x154), p);
     }
 }

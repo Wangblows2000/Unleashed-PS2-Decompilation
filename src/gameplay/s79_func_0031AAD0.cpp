@@ -9,7 +9,7 @@ extern "C" void func_002CA6E0(void*, int);
 extern "C" void func_002CA680(void*, int);
 extern "C" void func_000F98C0(void*, void*);
 extern "C" char D_007D34A0[];
-extern "C" int func_0031AAD0(void* self, int* p) {
+extern "C" int Vec3_ToString(void* self, int* p) {
     char t[0x10];
     char o[0x70];
     boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char_Destruct(o, D_007D34A0);
@@ -27,3 +27,4 @@ extern "C" int func_0031AAD0(void* self, int* p) {
     func_000D2760(t, -1);
     return 0;
 }
+/* Vec3_ToString was func_0031AAD0 (address 0x0031AAD0); evidence: analysis/naming/names.csv */

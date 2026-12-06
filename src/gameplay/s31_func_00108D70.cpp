@@ -8,7 +8,7 @@ class CC_CRigidBody_3 { public: virtual void v0(); virtual void v1(); virtual vo
 extern "C" void func_00215630(void* p, int a);
 extern "C" void func_002153F0(void* p, void* a);
 extern "C" void func_001ECFB0(int a, void* p);
-extern "C" void func_00109BB0(void* it, void* a, void* b, void* c);
+extern "C" void List_InsertPtr(void* it, void* a, void* b, void* c);
 extern "C" u8 D_007C2DD0[];
 extern int D_00872F94;
 extern int D_00872F48;
@@ -23,6 +23,6 @@ extern "C" int func_00108D70(Self108D70* self, int a1, int a2) {
     func_002153F0(v, D_007C2DD0);
     func_001ECFB0(D_00872F48, v);
     p = (char*)self + 0x110;
-    func_00109BB0(&it, (char*)self + 0x10C, &p, &v);
+    List_InsertPtr(&it, (char*)self + 0x10C, &p, &v);
     return 1;
 }

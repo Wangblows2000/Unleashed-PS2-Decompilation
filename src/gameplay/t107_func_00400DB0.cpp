@@ -67,9 +67,10 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgHitJumpSelector* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00400DB0(const CVector& a, const CVector& b, const f32& c, const CVector& d, const f32& e, const u8& f, const u32& g) {
+extern "C" UnkSharedPtr Message_MsgHitJumpSelector_MakeSharedPtr(const CVector& a, const CVector& b, const f32& c, const CVector& d, const f32& e, const u8& f, const u32& g) {
     HeapStack_Push(2);
     Message_MsgHitJumpSelector* o = new Message_MsgHitJumpSelector(a, b, c, d, e, f, g);
     HeapStack_Pop();
     return UnkSharedPtr(o);
 }
+/* Message_MsgHitJumpSelector_MakeSharedPtr was func_00400DB0 (address 0x00400DB0); evidence: analysis/naming/names.csv */

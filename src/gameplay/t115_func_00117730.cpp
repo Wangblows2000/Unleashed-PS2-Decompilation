@@ -30,7 +30,7 @@ extern "C" s32 sq_throwerror(void*, char*);
 extern "C" u8 D_007AAA40[];
 extern "C" u8 D_007AAAB0[];
 extern "C" char D_007AAAD0[];
-extern "C" int func_00117730(char* self, int idx, int pushval) {
+extern "C" int sq_arraypop(char* self, int idx, int pushval) {
     if (func_00119AD0(self) < 1) {
         func_00135B70(self, D_007AAAB0);
         return -1;
@@ -55,3 +55,4 @@ extern "C" int func_00117730(char* self, int idx, int pushval) {
     }
     return sq_throwerror(self, D_007AAAD0);
 }
+/* sq_arraypop was func_00117730 (address 0x00117730); evidence: analysis/naming/names.csv */

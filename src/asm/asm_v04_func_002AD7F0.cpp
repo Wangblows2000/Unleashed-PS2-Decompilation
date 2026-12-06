@@ -7,7 +7,7 @@ extern "C" void func_001F9310(void);
 extern "C" void Vec3_Normalize(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001F9760(void);
-extern "C" void func_002AE0F0(void);
+extern "C" void Message_MsgGetPathPosFrom1DPos_MakeSharedPtr(void);
 #pragma schedule off
 extern "C" asm void func_002AD7F0(void) {
     addiu sp, sp, -0x100
@@ -19,7 +19,7 @@ extern "C" asm void func_002AD7F0(void) {
     addiu a0, sp, 0xF8
     swc1 $f20, 0x0(sp)
     daddu s0, a1, zero
-    jal func_002AE0F0
+    jal Message_MsgGetPathPosFrom1DPos_MakeSharedPtr
     mov.s $f20, $f12
     lwc1 $f0, 0x134(s2)
     addiu a0, sp, 0xC0

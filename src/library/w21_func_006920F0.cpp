@@ -72,12 +72,12 @@ struct W21S { u8 pad[0x1AF]; u8 unk1AF; };
 struct W21G { u8 pad[0x17C]; u32 unk17C; };
 extern W21G* D_00872F48;
 extern u8 D_0082EAE0[];
-extern "C" W21SpObj func_00692BC0(const f32& a, const f32& b);
+extern "C" W21SpObj Message_MsgSetPosSlidingQTE_MakeSharedPtr(const f32& a, const f32& b);
 extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, u32 c, W21SpObj sp);
 extern "C" void func_006920F0(W21S* self, f32 a, f32 b) {
     u32 g = D_00872F48->unk17C;
     if (g != 0 && self->unk1AF != 0) {
-        W21SpObj sp = func_00692BC0(a, b);
+        W21SpObj sp = Message_MsgSetPosSlidingQTE_MakeSharedPtr(a, b);
         InvokeTargetByIdWithFileLine((u8*)self + 0x20, D_0082EAE0, 0xD0, g, sp);
     }
 }

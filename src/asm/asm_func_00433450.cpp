@@ -10,7 +10,7 @@ extern "C" void func_001ED750(void);
 extern "C" void func_001FA1B0(void);
 extern "C" void func_001FA270(void);
 extern "C" void func_001FA500(void);
-extern "C" void func_00433970(void);
+extern "C" void Message_MsgHitTrickJump_MakeSharedPtr_2(void);
 extern "C" void func_00516E40(void);
 #pragma schedule off
 extern "C" asm void GimSonicTrickStand_SendHitTrickJump(void) {
@@ -119,7 +119,7 @@ L004334D4:
     addiu a3, sp, 0x180
     addiu t0, s2, 0x250
     addiu t1, sp, 0x170
-    jal func_00433970
+    jal Message_MsgHitTrickJump_MakeSharedPtr_2
     addiu t2, s2, 0x1B4
     lw v1, 0x1E8(sp)
     lw v0, 0x1EC(sp)

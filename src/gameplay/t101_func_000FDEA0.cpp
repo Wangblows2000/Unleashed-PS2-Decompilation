@@ -9,7 +9,7 @@ extern "C" void func_000FDDD0(Str*);
 extern "C" void func_000FDC40(Str*);
 extern "C" void* func_0015BE80(const char*, s32*);
 extern "C" s32 func_0015C0A0(void*, const char*);
-extern "C" void func_000FE660(Vec*, Str*, s32, Str*);
+extern "C" void Vector_Insert(Vec*, Str*, s32, Str*);
 extern "C" void func_000D2760(Str*, s32);
 extern "C" void func_0015C020(void*);
 extern "C" void func_000FE4A0(Vec*, Str*, Str*, Tag);
@@ -33,7 +33,7 @@ extern "C" s32 func_000FDEA0(Vec* ret, O* o, const char* name) {
         if (func_0015C0A0(h, cs(&t))) {
             Str u;
             func_000DCC90(&u, o->e[i].f8);
-            func_000FE660(&v, v.data + v.size, 1, &u);
+            Vector_Insert(&v, v.data + v.size, 1, &u);
             func_000D2760(&u, -1);
         }
         func_000D2760(&t, -1);

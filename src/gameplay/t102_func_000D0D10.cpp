@@ -18,7 +18,7 @@ extern "C" UnkVirt_000D0D10* func_00462120();
 extern "C" bool func_00462890(void* p);
 extern "C" void func_000D0780();
 extern "C" void func_004635A0(void* p);
-extern "C" bool func_0010D020(void* p);
+extern "C" bool StartupDump_UpdateLoad(void* p);
 extern "C" bool func_0010D150(void* p);
 extern "C" void HeapStack_Push(int n);
 extern "C" void func_000D1470(void* self, int n);
@@ -33,7 +33,7 @@ extern "C" void func_000D0D10(char* self) {
             t = func_000E3100();
         }
     }
-    while (!func_0010D020(D_0087F7B0)) {
+    while (!StartupDump_UpdateLoad(D_0087F7B0)) {
         func_00462120()->v3(D_008709A8);
         D_00872C6C->v3(D_008709A8);
         func_000D0780();

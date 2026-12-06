@@ -31,7 +31,7 @@ extern "C" void HeapStack_Pop();
 extern "C" void func_000D15C0(const std_exception& e);
 extern "C" void func_000E9D30(void* pn, void* p, void* q);
 struct R { Message_MsgDisplayInvisible* px; boost_detail_sp_counted_base* pi; };
-extern "C" void func_00390280(R* t, const int* a) {
+extern "C" void Message_MsgDisplayInvisible_MakeSharedPtr(R* t, const int* a) {
     HeapStack_Push(2);
     Message_MsgDisplayInvisible* o = new Message_MsgDisplayInvisible(*a != 0);
     HeapStack_Pop();
@@ -44,3 +44,4 @@ extern "C" void func_00390280(R* t, const int* a) {
     }
     func_000E9D30(&t->pi, o, o);
 }
+/* Message_MsgDisplayInvisible_MakeSharedPtr was func_00390280 (address 0x00390280); evidence: analysis/naming/names.csv */

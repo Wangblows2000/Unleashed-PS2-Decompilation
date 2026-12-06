@@ -72,10 +72,10 @@ struct W21S { u8 pad[0x124]; void* unk124; };
 extern u8 D_007C6810[];
 extern "C" s32 func_00238FD0(void* a, void* b);
 extern "C" u32 func_00238EF0(void* a);
-extern "C" W21SpObj func_00231BF0(void* a, void* b, void* c, u32 d, const s32& e);
+extern "C" W21SpObj Message_MsgHit2DPath_MakeSharedPtr(void* a, void* b, void* c, u32 d, const s32& e);
 extern "C" void func_0010BD30(void* p, const void* a, u32 b, u32 c, W21SpObj sp, f32 f);
 extern "C" void func_00231420(W21S* self, W21Obj* a) {
     s32 x = func_00238FD0(self->unk124, a);
-    W21SpObj sp = func_00231BF0((u8*)self + 0x114, (u8*)self + 0x11C, (u8*)self + 0x120, func_00238EF0(self->unk124), x);
+    W21SpObj sp = Message_MsgHit2DPath_MakeSharedPtr((u8*)self + 0x114, (u8*)self + 0x11C, (u8*)self + 0x120, func_00238EF0(self->unk124), x);
     func_0010BD30((u8*)self + 0x20, D_007C6810, 0x7A, a->unk0, sp, 0.0f);
 }

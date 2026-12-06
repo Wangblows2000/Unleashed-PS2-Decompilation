@@ -4,7 +4,7 @@ extern "C" void func_002865A0(void* p, s32 v);
 class CSDLIB_RCPtr_CSDLIB_CScene : public CO_00286410_00286430 { public: CSDLIB_RCPtr_CSDLIB_CScene() { func_002865A0(this, 0); } CSDLIB_RCPtr_CSDLIB_CScene(const CSDLIB_RCPtr_CSDLIB_CScene&); virtual ~CSDLIB_RCPtr_CSDLIB_CScene() {} s32 a; };
 class CSDLIB_RCPtr_CSDLIB_CNode : public CO_00286410_00286430 { public: CSDLIB_RCPtr_CSDLIB_CNode() { func_002865A0(this, 0); } CSDLIB_RCPtr_CSDLIB_CNode(const CSDLIB_RCPtr_CSDLIB_CNode&); virtual ~CSDLIB_RCPtr_CSDLIB_CNode() {} s32 a; };
 extern "C" {
-CSDLIB_RCPtr_CSDLIB_CScene func_002843D0(void* o, void* a);
+CSDLIB_RCPtr_CSDLIB_CScene CsdmProject_GetSceneByKey(void* o, void* a);
 CSDLIB_RCPtr_CSDLIB_CNode func_00287870(void* v, void* b);
 void CsdmRCPtr_Assign(void* d, const void* s);
 s32 func_00286520(void* p);
@@ -16,7 +16,7 @@ extern "C" void func_00218A70(void** self, void* a, void* b, void* c) {
     CSDLIB_RCPtr_CSDLIB_CNode p2;
     if (*self == 0) return;
     {
-        CSDLIB_RCPtr_CSDLIB_CScene t = func_002843D0(*self, a);
+        CSDLIB_RCPtr_CSDLIB_CScene t = CsdmProject_GetSceneByKey(*self, a);
         CsdmRCPtr_Assign(&p1, &t);
     }
     if (!func_00286520(&p1)) return;

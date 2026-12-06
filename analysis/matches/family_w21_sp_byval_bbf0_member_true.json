@@ -2,7 +2,7 @@
  "template": "src/templates/w21_sp_byval_bbf0_member_true.cpp",
  "template_sha256": "0dd0255009655b9f911906d8308e02ed89ae68bf76cd8e3cb13629dbb6fe9bf3",
  "generated_source": "src/families/w21_sp_byval_bbf0_member_true.cpp",
- "generated_source_sha256": "82afe137275b054d3a1a9797dd4bd48a0296912f1806d13994e25e4388ee1133",
+ "generated_source_sha256": "bdc53567ea14997b144546ccbad5ee5d68fea41c7898ab96a35355390374ec09",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -24,11 +24,12 @@
    "symbols": {
     "D_007EE3D0": "0x007EE3D0",
     "InvokeTargetByIdWithFileLine": "0x0010BBF0",
-    "func_00390160": "0x00390160"
+    "Message_MsgSetOutOfControl_MakeSharedPtr": "0x00390160"
    },
    "original_bytes_sha256": "23a385ae8cbe54e78361fcc86a89717f768ceca04a3b1398848dbc8fba464b97",
    "compiled_function_sha256": "93fd54faf6c3a735ed8861eb8fd333c5a664a09b0ea19a041b1b87ec203fd20b",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0038C2E0"
   }
  ],
  "date": "2026-11-28",

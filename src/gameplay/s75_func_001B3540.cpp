@@ -71,7 +71,7 @@ extern "C" void func_001856E0(void*, s32);
 extern "C" void func_00185C20(void*);
 extern "C" void func_00176E00(void*);
 extern "C" s32 func_001E6A50(void*);
-extern "C" Sp func_001B3820();
+extern "C" Sp Message_MsgCameraEndQuickStep_MakeSharedPtr();
 extern "C" void* func_0016EA00(void*);
 extern "C" void func_0016E960(void*, const char*, s32, void*, Sp, f32);
 extern "C" void* func_00164070(void*);
@@ -83,7 +83,7 @@ extern "C" void CSonicContext_CStateQuickStep_Leave(void* a) {
     func_00185C20(s0);
     func_00176E00(a);
     if (!func_001E6A50(s0)) {
-        Sp sp = func_001B3820();
+        Sp sp = Message_MsgCameraEndQuickStep_MakeSharedPtr();
         func_0016E960(s0, D_007B6C10, 0x94, func_0016EA00(s0), sp, 0.0f);
     }
 }

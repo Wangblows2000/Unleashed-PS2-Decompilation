@@ -6,7 +6,7 @@ extern "C" void func_001ECED0(void* a);
 extern "C" void func_002A6A30();
 extern "C" void func_001FF550();
 extern "C" void func_000D91A0(void* a, int b);
-extern "C" void func_003204A0(void* a, int b);
+extern "C" void MObjectSq_DeletingDestruct(void* a, int b);
 extern "C" void func_000D6BF0(void* p);
 extern "C" void* D_00872F48;
 class MAttract {
@@ -23,5 +23,5 @@ MAttract::~MAttract() {
     func_002A6A30();
     func_001FF550();
     func_000D91A0(this, 0x3C);
-    func_003204A0(this, 0);
+    MObjectSq_DeletingDestruct(this, 0);
 }

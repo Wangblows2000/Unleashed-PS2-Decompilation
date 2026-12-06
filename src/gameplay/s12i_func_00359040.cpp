@@ -46,7 +46,7 @@ extern "C" CVector func_000DB420(CVector*, const CVector&);
 extern "C" CVector func_001F9C80(void*);
 extern "C" CVector func_0016F6D0(const CVector&, f32);
 extern "C" CVector func_0016FF70(const CVector&);
-extern "C" SP_00359040 func_00359D20(int*, const CVector&, const CVector&);
+extern "C" SP_00359040 Message_MsgDamage_MakeSharedPtr_3(int*, const CVector&, const CVector&);
 extern "C" void func_0010BD30(void*, void*, int, void*, f32, SP_00359040);
 extern "C" void func_00359650(void*, int);
 extern "C" void func_00359040(char* self) {
@@ -77,7 +77,7 @@ extern "C" void func_00359040(char* self) {
     func_000DB420(&up, func_0016F6D0(func_001F9C80(self + 0xC0), *(f32*)(D_007E99F8 + *(s32*)(self + 0x1A0) * 28)));
     if (dir.z < 0.0f) func_000DB420(&up, func_0016FF70(up));
     {
-        SP_00359040 sp = func_00359D20(&t, pos, up);
+        SP_00359040 sp = Message_MsgDamage_MakeSharedPtr_3(&t, pos, up);
         func_0010BD30(self + 0x20, D_007E9A30, 0x202, obj, 0.0f, sp);
     }
     func_00359650(self, 1);

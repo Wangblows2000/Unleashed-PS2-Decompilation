@@ -12,7 +12,7 @@ extern "C" void sq_getinstanceup(L* l, int i, void* out, void (*f)());
 extern "C" int func_00119AD0(L* l);
 extern "C" int func_00118F20(L* l);
 extern "C" void sq_pushstring(L* l, const char* s, int n);
-extern "C" int func_0011A5C0(L* l, int n);
+extern "C" int sq_rawget(L* l, int n);
 extern "C" void sq_settop(L* l, int n);
 extern "C" void func_00119B80(L* l, int n);
 extern "C" int sq_call(L* l, int a, int b, int c);
@@ -26,7 +26,7 @@ static inline int push(L* l) {
     int top = func_00119AD0(l);
     func_00118F20(l);
     sq_pushstring(l, D_007C5B58, -1);
-    if (func_0011A5C0(l, -2) < 0) { sq_settop(l, top); return 0; }
+    if (sq_rawget(l, -2) < 0) { sq_settop(l, top); return 0; }
     func_00119B80(l, -2);
     func_00118F20(l);
     if (sq_call(l, 1, 1, 1) < 0) { sq_settop(l, top); return 0; }

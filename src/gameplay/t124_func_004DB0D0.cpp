@@ -19,7 +19,7 @@ struct G { char pad[0xC4]; s32 fC4; char padC8[0x120 - 0xC8]; char m120[0x40]; }
 struct O { char pad[0x8C]; f32 f8C; f32 f90; s32 f94; f32 f98; };
 extern "C" {
 void* func_00164070(O*);
-SP func_004A7670(f32*, f32*, s32*, const CVector*, f32*);
+SP Message_MsgShakeCamera_MakeSharedPtr_2(f32*, f32*, s32*, const CVector*, f32*);
 void func_0016E8B0(void*, char*, s32, s32, SP);
 void func_001FA490(M*, void*);
 void func_001FA090(M*, f32, f32, f32);
@@ -60,7 +60,7 @@ extern "C" s32 func_004DB0D0(O* self) {
     M m;
     const CVector& up = CVector(0.0f, 1.0f, 0.0f);
     {
-        SP r = func_004A7670(&a, &b, &c, &up, &d);
+        SP r = Message_MsgShakeCamera_MakeSharedPtr_2(&a, &b, &c, &up, &d);
         func_0016E8B0(e, D_008055D0, 0xDC, D_00872F48->fC4, r);
     }
     func_001FA490(&m, D_00872F48->m120);

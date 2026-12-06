@@ -26,7 +26,7 @@ extern "C" void __dla__FPv_thunk(void);
 extern "C" void func_0013EB80(void);
 extern "C" void func_00680CC0(void);
 #pragma schedule off
-extern "C" asm void func_00135630(void) {
+extern "C" asm void SQCompiler_Compile(void) {
     addiu sp, sp, -0x310
     sd ra, 0x80(sp)
     sq s7, 0x70(sp)
@@ -263,4 +263,4 @@ L00135978:
     addiu sp, sp, 0x310
 }
 #pragma schedule on
-
+/* SQCompiler_Compile was func_00135630 (address 0x00135630); evidence: analysis/naming/names.csv */

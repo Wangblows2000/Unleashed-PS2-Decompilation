@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" char D_00850390[];
-extern "C" void func_002843D0(void*, int, int);
+extern "C" void CsdmProject_GetSceneByKey(void*, int, int);
 extern "C" int func_00286520(void*);
 extern "C" int func_002864C0(void*);
 extern "C" void func_00286E50(int, int);
@@ -13,7 +13,7 @@ struct L { void* vp; int pad; };
 extern "C" void func_00218350(int* t, int key, int x) {
   if (*t != 0) {
     L l;
-    func_002843D0(&l, *t, key);
+    CsdmProject_GetSceneByKey(&l, *t, key);
     if (func_00286520(&l)) {
       if (x) {
         func_00286E50(func_002864C0(&l), x);

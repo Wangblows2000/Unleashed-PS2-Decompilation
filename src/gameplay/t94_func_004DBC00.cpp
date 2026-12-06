@@ -35,7 +35,7 @@ extern "C" char D_00805710[];
 extern "C" UnkVirt_004DBC00* func_00164070(void*);
 extern "C" void func_001871F0(UnkVirt_004DBC00*);
 extern "C" void func_001856E0(UnkVirt_004DBC00*, int);
-extern "C" SP func_0019F180();
+extern "C" SP Message_MsgEndBoost_MakeSharedPtr();
 extern "C" int func_0016EA00(UnkVirt_004DBC00*);
 extern "C" void func_0016E960(UnkVirt_004DBC00*, const char*, int, int, f32, SP);
 extern "C" void func_002D6320(void*, int);
@@ -46,7 +46,7 @@ extern "C" void CSonicStateAirBoostLinear_vfunc06(void* a) {
     o->v37(0.5f, 4);
     func_001856E0(o, 0x15);
     {
-        SP p = func_0019F180();
+        SP p = Message_MsgEndBoost_MakeSharedPtr();
         func_0016E960(o, D_00805710, 0xA8, func_0016EA00(o), 0.0f, p);
     }
     func_002D6320((char*)o + 0x3FC, 0);

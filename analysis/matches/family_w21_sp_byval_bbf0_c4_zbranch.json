@@ -2,7 +2,7 @@
  "template": "src/templates/w21_sp_byval_bbf0_c4_zbranch.cpp",
  "template_sha256": "cd28c48499a7e794e6a8c6ef8f010e6704d7474e690a267042993eb0512ed88b",
  "generated_source": "src/families/w21_sp_byval_bbf0_c4_zbranch.cpp",
- "generated_source_sha256": "14a7667b1f7638409158ad8fbe604170189ab7ddaf0041293597bccf53e41b85",
+ "generated_source_sha256": "e8b6b9f7533bdd82071f5ac740c3206e9db8cadaa12a399fff9c52f7b151639b",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -24,11 +24,12 @@
    "symbols": {
     "D_007EE3D0": "0x007EE3D0",
     "InvokeTargetByIdWithFileLine": "0x0010BBF0",
-    "func_00390280": "0x00390280"
+    "Message_MsgDisplayInvisible_MakeSharedPtr": "0x00390280"
    },
    "original_bytes_sha256": "81cf61044feb523e32f020ef8bb156aff670676bed848acaeda5a346d1020c84",
    "compiled_function_sha256": "ef88337e934072b80e1feb22cdb3d74c4fa91d590ed2622be1758fb2bb6eb93f",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0038CE10"
   }
  ],
  "date": "2026-11-28",

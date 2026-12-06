@@ -7,7 +7,7 @@ extern "C" void func_001F9D00(void);
 extern "C" void func_002C2510(void);
 extern "C" void func_002C5000(void);
 extern "C" void func_00327F90(void);
-extern "C" void func_003C2670(void);
+extern "C" void Message_MsgEndEvilAction_MakeSharedPtr(void);
 extern "C" void func_003EC5F0(void);
 extern "C" void func_00412400(void);
 extern "C" void func_004124B0(void);
@@ -49,7 +49,7 @@ extern "C" asm void func_00411AA0(void) {
     lui a1, 0x7F
     addiu a0, sp, 0x68
     addiu a1, a1, 0x73A0
-    jal func_003C2670
+    jal Message_MsgEndEvilAction_MakeSharedPtr
     sb zero, 0x21A(s0)
     lw v1, 0x68(sp)
     lw v0, 0x6C(sp)

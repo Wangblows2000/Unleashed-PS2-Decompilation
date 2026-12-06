@@ -1,5 +1,5 @@
 #include "common.h"
-extern "C" void func_002843D0(void* d, void* s, int t);
+extern "C" void CsdmProject_GetSceneByKey(void* d, void* s, int t);
 extern "C" int func_00286520(void* p);
 extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 extern "C" void func_002851E0(void* d, void* s);
@@ -11,7 +11,7 @@ extern "C" Obj* func_002864C0(void* p);
 extern "C" void func_00218530(void** self, int t) {
     if (*self) {
         Loc a;
-        func_002843D0(&a, *self, t);
+        CsdmProject_GetSceneByKey(&a, *self, t);
         if (!func_00286520(&a)) {
             a.vp = D_00850390;
             CSDLIB_RCPtrAbs_Construct2(&a, 0);

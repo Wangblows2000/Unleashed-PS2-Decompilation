@@ -31,8 +31,8 @@ extern "C" void func_00201C00(void);
 extern "C" void func_002527B0(void);
 extern "C" void func_002F71D0(void);
 extern "C" void func_0031ED80(void);
-extern "C" void func_0031F140(void);
-extern "C" void func_0031F740(void);
+extern "C" void Message_MsgSetYouAreCatched_MakeSharedPtr(void);
+extern "C" void Message_MsgSetYouAreReleased_MakeSharedPtr(void);
 extern "C" void func_0067B4B8(void);
 #pragma schedule off
 extern "C" asm void func_0031E1D0(void) {
@@ -52,7 +52,7 @@ extern "C" asm void func_0031E1D0(void) {
     daddu s0, a1, zero
     beqz a2, L0031E334
     sw a2, 0x140(s1)
-    jal func_0031F140
+    jal Message_MsgSetYouAreCatched_MakeSharedPtr
     addiu a0, sp, 0x3B0
     lw v1, 0x3B0(sp)
     lw v0, 0x3B4(sp)
@@ -618,7 +618,7 @@ L0031EA38:
     addiu a3, sp, 0x3EF
     sw v0, 0x2BC(sp)
     sw v0, 0x2CC(sp)
-    jal func_0031F740
+    jal Message_MsgSetYouAreReleased_MakeSharedPtr
     sw v0, 0x2DC(sp)
     lw v1, 0x3A0(sp)
     lw v0, 0x3A4(sp)

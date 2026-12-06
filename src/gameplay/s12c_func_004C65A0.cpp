@@ -78,7 +78,7 @@ static inline int MsgId(int k) {
 
 struct S12c4C65A0 { char p0[0xC0]; char pos[0x19C - 0xC0]; int f19C; int f1A0; int f1A4; int f1A8; };
 
-extern "C" void func_004C65A0(S12c4C65A0* self) {
+extern "C" void GimEntrWarpGate_vfunc03(S12c4C65A0* self) {
     if (self->f1A0 == -1) return;
     switch (self->f1A8) {
     case 0:
@@ -119,3 +119,4 @@ extern "C" void func_004C65A0(S12c4C65A0* self) {
     }
     }
 }
+/* GimEntrWarpGate_vfunc03 was func_004C65A0 (address 0x004C65A0); evidence: analysis/naming/names.csv */

@@ -99,7 +99,7 @@ extern "C" UnkSharedPtr func_003FE820(const char* a0, const char* a1, const f32&
 // 0084A630, 0084A640, 0084E0C8) with fields from +0x10: ms ms rf rf rb rb rb z.
 // Overlay copies of the boost vtables: 0084E0B0 sp_counted_impl_p, 0084A720 sp_counted_base, 0084A6A0 exception, 0084A6B0 bad_alloc;
 // 000D15C0 throw_exception, 000E9D30 sp_enable_shared_from_this, 0084A2C0 vtable of the embedded member class. Field meanings UNKNOWN.
-// SYMBOL: func_00417230
+// SYMBOL: Message_MsgSpringImpulse_MakeSharedPtr4
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -175,7 +175,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgSpringImpulse* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00417230(const char* a0, const char* a1, const f32& a2, const f32& a3, const u8& a4, const u8& a5, const u8& a6) {
+extern "C" UnkSharedPtr Message_MsgSpringImpulse_MakeSharedPtr4(const char* a0, const char* a1, const f32& a2, const f32& a3, const u8& a4, const u8& a5, const u8& a6) {
     HeapStack_Push(2);
     Message_MsgSpringImpulse* p = new Message_MsgSpringImpulse(a0, a1, a2, a3, a4, a5, a6);
     HeapStack_Pop();

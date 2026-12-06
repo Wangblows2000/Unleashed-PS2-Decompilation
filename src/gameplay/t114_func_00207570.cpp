@@ -45,7 +45,7 @@ extern char D_007C40B0[];
 void* func_00164070(void*);
 void* func_00189FC0(void*);
 s32 func_0027DA80(void*);
-UnkSharedPtr func_00192C70();
+UnkSharedPtr Message_MsgGetReactionPlateInfo_MakeSharedPtr();
 void func_0016E8B0(void*, char*, s32, s32, UnkSharedPtr);
 void func_0027D8B0(void*, s32, f32);
 void func_0016DE50(void*, s32);
@@ -61,7 +61,7 @@ extern "C" void func_00207570(char* self, s32 a, s32 b, void* c, s32 d, s32 e) {
     void* o = func_00164070(self);
     q = func_00189FC0(o);
     if (func_0027DA80(q) == 0) {
-        UnkSharedPtr sp = func_00192C70();
+        UnkSharedPtr sp = Message_MsgGetReactionPlateInfo_MakeSharedPtr();
         func_0016E8B0(o, D_007C40B0, 0x99, a, sp);
         X* x = (X*)sp.px;
         func_0027D8B0(q, x->w10, x->f30);

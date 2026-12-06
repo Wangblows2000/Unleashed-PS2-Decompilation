@@ -46,7 +46,7 @@ void func_0016BED0(void* p, const UnkSharedPtr& sp);
 void func_0016E5A0(E* e, const CO_000DCC90_000D2760& s);
 void func_00185C20(E* e);
 void func_00176E00(void* p);
-UnkSharedPtr func_001B3820();
+UnkSharedPtr Message_MsgCameraEndQuickStep_MakeSharedPtr();
 void* func_0016EA00(E* e);
 void func_0016E960(E* e, char* s, int n, void* q, f32 f, UnkSharedPtr sp);
 s32 func_00191D50(E* e, int n);
@@ -70,7 +70,7 @@ extern "C" void CStateRunQuickStep_vfunc06(char* self) {
     func_001856E0(e, 0xC);
     func_00176E00(self);
     {
-        UnkSharedPtr p = func_001B3820();
+        UnkSharedPtr p = Message_MsgCameraEndQuickStep_MakeSharedPtr();
         func_0016E960(e, D_007B78A0, 0x1A3, func_0016EA00(e), 0.0f, p);
     }
     if (func_00191D50(e, 0xE)) func_00191D70(e);

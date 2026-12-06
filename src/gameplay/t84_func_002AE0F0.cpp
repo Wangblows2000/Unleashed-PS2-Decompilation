@@ -65,9 +65,10 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgGetPathPosFrom1DPos* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_002AE0F0() {
+extern "C" UnkSharedPtr Message_MsgGetPathPosFrom1DPos_MakeSharedPtr() {
     HeapStack_Push(2);
     Message_MsgGetPathPosFrom1DPos* p = new Message_MsgGetPathPosFrom1DPos();
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }
+/* Message_MsgGetPathPosFrom1DPos_MakeSharedPtr was func_002AE0F0 (address 0x002AE0F0); evidence: analysis/naming/names.csv */

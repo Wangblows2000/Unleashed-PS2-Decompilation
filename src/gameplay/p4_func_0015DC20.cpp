@@ -9,7 +9,7 @@ extern "C" int func_00119AD0(void*);
 extern "C" int func_0015C220(void*, const char*, const char**, const char**);
 extern "C" void func_00117010(void*);
 extern "C" void func_00116CB0(void*, int);
-extern "C" void func_00119CB0(void*, int);
+extern "C" void sq_rawset(void*, int);
 extern "C" int _regexp_search(void* v) {
     void* inst = 0;
     const char* str;
@@ -27,10 +27,10 @@ extern "C" int _regexp_search(void* v) {
         func_00117010(v);
         sq_pushstring(v, D_007AD098, -1);
         func_00116CB0(v, e1 - p);
-        func_00119CB0(v, -3);
+        sq_rawset(v, -3);
         sq_pushstring(v, D_007AD0A0, -1);
         func_00116CB0(v, e2 - p);
-        func_00119CB0(v, -3);
+        sq_rawset(v, -3);
         return 1;
     }
     return 0;

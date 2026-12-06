@@ -1,14 +1,14 @@
 #include "common.h"
 struct T { char pad[0xB0]; int fB0; };
 extern "C" u8 D_00850390[];
-extern "C" void func_002843D0(void* d, void* p, int a);
+extern "C" void CsdmProject_GetSceneByKey(void* d, void* p, int a);
 extern "C" int func_00286520(void* a);
 extern "C" T* func_002864C0(void* a);
 extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 struct L {
     void* vt;
     char pad[4];
-    L(void* p, int a) { func_002843D0(this, p, a); }
+    L(void* p, int a) { CsdmProject_GetSceneByKey(this, p, a); }
     bool atEnd() { return !(func_00286520(this) != 0); }
     ~L() { vt = D_00850390; CSDLIB_RCPtrAbs_Construct2(this, 0); }
 };

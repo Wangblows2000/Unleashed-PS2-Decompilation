@@ -10,8 +10,8 @@ extern "C" void func_00182C50(void);
 extern "C" void func_00182C80(void);
 extern "C" void func_00193180(void);
 extern "C" void func_001932B0(void);
-extern "C" void func_001934C0(void);
-extern "C" void func_001936D0(void);
+extern "C" void SqTable_ReadIntToAnyMap(void);
+extern "C" void SqTable_ReadBoolToAnyMap(void);
 extern "C" void func_001938E0(void);
 extern "C" void SquirrelObject_Destruct(void);
 extern "C" void func_00307EC0(void);
@@ -1332,7 +1332,7 @@ L001808BC:
     addiu a3, zero, 0x64
     addiu t0, sp, 0x770
     addiu t1, s2, 0xD68
-    jal func_001934C0
+    jal SqTable_ReadIntToAnyMap
     daddu t2, zero, zero
     addiu a0, sp, 0x770
     jal func_000D2760
@@ -1347,7 +1347,7 @@ L001808BC:
     addiu a3, zero, 0x65
     addiu t0, sp, 0x760
     addiu t1, s2, 0xD68
-    jal func_001934C0
+    jal SqTable_ReadIntToAnyMap
     daddu t2, zero, zero
     addiu a0, sp, 0x760
     jal func_000D2760
@@ -1362,7 +1362,7 @@ L001808BC:
     addiu a3, zero, 0x66
     addiu t0, sp, 0x750
     addiu t1, s2, 0xD68
-    jal func_001934C0
+    jal SqTable_ReadIntToAnyMap
     daddu t2, zero, zero
     addiu a0, sp, 0x750
     jal func_000D2760
@@ -1425,7 +1425,7 @@ L001808BC:
     addiu a3, zero, 0x19
     addiu t0, sp, 0x710
     addiu t1, s2, 0xD68
-    jal func_001936D0
+    jal SqTable_ReadBoolToAnyMap
     daddu t2, zero, zero
     addiu a0, sp, 0x710
     jal func_000D2760

@@ -1,7 +1,7 @@
 /*
  * func_00194E00 -- SLUS_218.46. Names are placeholders.
  * Calls func_001952D0, then pushes `new CC_000F3E00(global, functor)` 7+1 times onto the list object at
- * D_00880150 (func_00109BB0 = insert at end()), then sets D_00872E54 = 1. Same shape as v10_func_00497BB0.
+ * D_00880150 (List_InsertPtr = insert at end()), then sets D_00872E54 = 1. Same shape as v10_func_00497BB0.
  * TENTATIVE: all types and meanings.
  */
 #include "common.h"
@@ -26,11 +26,11 @@ struct It {
     It(const It& o) : n(o.n) {}
 };
 struct List;
-extern "C" It func_00109BB0(List* l, It pos, void* const& x);
+extern "C" It List_InsertPtr(List* l, It pos, void* const& x);
 struct List {
     void* head;
     char end_[8];
-    void push_back(void* const& x) { func_00109BB0(this, It(end_), x); }
+    void push_back(void* const& x) { List_InsertPtr(this, It(end_), x); }
 };
 extern "C" List D_00880150;
 extern "C" u8 D_00872E54;

@@ -4,7 +4,7 @@ extern "C" void func_000D0230(void);
 extern "C" void func_000D0890(void);
 extern "C" void func_000D2F60(void);
 extern "C" void DisplayerListArray_Create(void);
-extern "C" void func_000D46D0(void);
+extern "C" void FileIoSyncManager_CreateInstance(void);
 extern "C" void HeapStack_Push(void);
 extern "C" void HeapStack_Pop(void);
 extern "C" void func_000D7960(void);
@@ -220,7 +220,7 @@ L000D116C:
     jal func_002C03C0
     lw a0, 0x8(v0)
 L000D1174:
-    jal func_000D46D0
+    jal FileIoSyncManager_CreateInstance
     nop
     jal func_000D9450
     nop

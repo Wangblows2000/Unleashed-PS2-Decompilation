@@ -56,7 +56,7 @@ extern char* D_008712C0;
 extern f32 D_00873054;
 extern char D_007C4700[];
 O* func_00164070(void* self);
-UnkSharedPtr func_00209AC0();
+UnkSharedPtr Message_MsgStartCrashWall_MakeSharedPtr();
 s32 func_0016EA00(O* o);
 void func_0016E960(O* o, char* s, s32 n, s32 m, UnkSharedPtr p, f32 f);
 void func_0020A4C0(Self* self, s32 a);
@@ -76,7 +76,7 @@ inline f32 K(O* o, s32 id) {
 extern "C" void CPlayerSpeedStateCrashWall_vfunc04(Self* self) {
     O* o = func_00164070(self);
     {
-        UnkSharedPtr p = func_00209AC0();
+        UnkSharedPtr p = Message_MsgStartCrashWall_MakeSharedPtr();
         func_0016E960(o, D_007C4700, 0x12, func_0016EA00(o), p, 0.0f);
     }
     func_0020A4C0(self, 1);

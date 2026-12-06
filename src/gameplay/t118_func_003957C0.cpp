@@ -51,7 +51,7 @@ Q func_001F8B20(const CVector& a, f32 f);
 M func_001FA1B0(const Q& q);
 CVector func_001DA790(const M& m, R* r);
 CVector func_000DB420(const CVector& a, const CVector& b);
-UnkSharedPtr func_00395F70(const CVector& a, const CVector& b, f32* c, f32* d, char* e, char* f, char* g, char* h);
+UnkSharedPtr Message_MsgSpringImpulse_MakeSharedPtr2(const CVector& a, const CVector& b, f32* c, f32* d, char* e, char* f, char* g, char* h);
 void func_0010BD30(void* p, char* s, int n, void* q, f32 f, UnkSharedPtr sp);
 }
 extern void* D_00872F48;
@@ -66,7 +66,7 @@ extern "C" void GimSonicBobsleigh_SendSpringImpulse(char* self) {
     CVector e = func_001DA7A0(CVector(0.0f, 1.0f, 0.0f), func_001F93C0((R*)(self + 0x200)));
     Q q = func_001F8B20(e, 0.017453292f * -*(f32*)(self + 0x1A8));
     func_000DB420(b, func_001DA790(func_001FA1B0(q), (R*)(self + 0x200)));
-    UnkSharedPtr p = func_00395F70(a, b, &c, &d, D_007EF450, D_007EF458, D_007EF460, D_007EF468);
+    UnkSharedPtr p = Message_MsgSpringImpulse_MakeSharedPtr2(a, b, &c, &d, D_007EF450, D_007EF458, D_007EF460, D_007EF468);
     func_0010BD30(self + 0x20, D_007EF430, 0x252, s0, 0.0f, p);
 }
 /* GimSonicBobsleigh_SendSpringImpulse was func_003957C0 (address 0x003957C0); evidence: analysis/naming/names.csv */

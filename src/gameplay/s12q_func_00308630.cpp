@@ -64,7 +64,7 @@ extern "C" void sq_pushstring(void*, const char*, int);
 extern "C" void func_00116E00(void*, void*);
 extern "C" void func_00117E60(void*, Fn, int);
 extern "C" void sq_newslot(void*, int, int);
-extern "C" void func_0011A5C0(void*, int);
+extern "C" void sq_rawget(void*, int);
 extern "C" void func_001166E0(void*);
 extern "C" void func_00116600(void*);
 extern "C" void func_00119B60(void*, int);
@@ -84,7 +84,7 @@ extern "C" void ScriptBindings_RegisterAll(void** self) {
     func_00117E60(L, func_00308440, 1);
     sq_newslot(L, -3, 0);
     sq_pushstring(L, D_007D2848, -1);
-    func_0011A5C0(L, -2);
+    sq_rawget(L, -2);
     func_001166E0(L);
     func_00119B60(L, 1);
     func_00118F30(L);
@@ -93,7 +93,7 @@ extern "C" void ScriptBindings_RegisterAll(void** self) {
     func_00117E60(L, func_00308580, 1);
     sq_newslot(L, -3, 0);
     sq_pushstring(L, D_007D2860, -1);
-    func_0011A5C0(L, -2);
+    sq_rawget(L, -2);
     func_00116600(L);
     func_00119B60(L, 1);
     func_00116B60(L, 1);

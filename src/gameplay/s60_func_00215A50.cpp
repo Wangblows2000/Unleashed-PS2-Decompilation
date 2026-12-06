@@ -8,7 +8,7 @@ extern "C" void func_000E1FE0(int);
 extern "C" void func_00215B10(void*, int);
 extern "C" void func_000FD0C0(void*, int);
 extern "C" void CMessageActor_Destruct(void*, int);
-extern "C" void func_003204A0(void*, int);
+extern "C" void MObjectSq_DeletingDestruct(void*, int);
 extern "C" void func_000D6BF0(void*);
 extern "C" char* MTitle_Destruct(char* p, short f) {
   if (p) {
@@ -21,7 +21,7 @@ extern "C" char* MTitle_Destruct(char* p, short f) {
     func_00215B10(*(void**)(p + 0x50), 1);
     func_000FD0C0(p + 0x54, -1);
     CMessageActor_Destruct(p + 0xC, 0);
-    func_003204A0(p, 0);
+    MObjectSq_DeletingDestruct(p, 0);
     if (f > 0) func_000D6BF0(p);
   }
   return p;

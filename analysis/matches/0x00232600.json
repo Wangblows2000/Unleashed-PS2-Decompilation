@@ -11,8 +11,8 @@
   "reasons": [],
   "symbols": {
     "D_007C6A20": "0x007C6A20",
+    "Message_MsgHitGrindPath_MakeSharedPtr": "0x00232960",
     "func_0010BD30": "0x0010BD30",
-    "func_00232960": "0x00232960",
     "func_00238EF0": "0x00238EF0",
     "func_00238FD0": "0x00238FD0"
   },
@@ -30,7 +30,7 @@
     {
       "offset": "0x44",
       "type": "R_MIPS_26",
-      "symbol": "func_00232960"
+      "symbol": "Message_MsgHitGrindPath_MakeSharedPtr"
     },
     {
       "offset": "0x74",
@@ -85,13 +85,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "cb28bc663b5689e4880d3800736a01a3d08fb250888bb7c82b61ba1670145545",
     "source": "src/library/w21_func_00232600.cpp",
-    "source_sha256": "f744f6365eb61e6d39cfda6072ca1e1bec59d610b0fbc1aefb5e795f4f1956a2",
+    "source_sha256": "380dbd3b658768d09f38f097d6014938c084b121a368e6e66e6223c76d8b32f9",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "61932dd473c4e9431b388629f70defec903d033a7a81c148fd0aa88fe5883757",
+    "object_sha256": "b27a98158a79fd61989103e13eda67c3b315cd62fa01957d20aa557a65488bd2",
     "compiled_function_sha256": "83fa1bc8a3ffeb50ba1591f75ffca0d79c030f3f56db642674dd29d19b120d2c"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

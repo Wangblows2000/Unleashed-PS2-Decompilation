@@ -35,9 +35,10 @@ public:
     virtual void v0() {}
 };
 void* operator new(unsigned int n) { return func_000D6BD0(n); }
-extern "C" void* func_002F31D0(int x) {
+extern "C" void* CObjNutsBattle_CreateSingleton(int x) {
     if (D_008732C0) return D_008732C0;
     CObjNutsBattle* p = new CObjNutsBattle(sobj(9), x);
     D_008732C0 = p;
     return p;
 }
+/* CObjNutsBattle_CreateSingleton was func_002F31D0 (address 0x002F31D0); evidence: analysis/naming/names.csv */

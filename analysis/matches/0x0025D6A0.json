@@ -14,6 +14,8 @@
     "SqObject_GetSize": "0x001F4B60",
     "SquirrelObject_Destruct": "0x001F4700",
     "SquirrelObject_GetValueInt": "0x001F5080",
+    "StdVectorString_Reserve": "0x00220ED0",
+    "Vector_Insert": "0x000FE660",
     "func_000D2760": "0x000D2760",
     "func_000DCC90": "0x000DCC90",
     "func_000E1670": "0x000E1670",
@@ -21,10 +23,8 @@
     "func_000FD260": "0x000FD260",
     "func_000FD610": "0x000FD610",
     "func_000FDA60": "0x000FDA60",
-    "func_000FE660": "0x000FE660",
     "func_00119B70": "0x00119B70",
     "func_001F5340": "0x001F5340",
-    "func_00220ED0": "0x00220ED0",
     "func_0023BD30": "0x0023BD30",
     "func_0023BDB0": "0x0023BDB0",
     "func_0023BE20": "0x0023BE20",
@@ -94,7 +94,7 @@
     {
       "offset": "0x1ac",
       "type": "R_MIPS_26",
-      "symbol": "func_00220ED0"
+      "symbol": "StdVectorString_Reserve"
     },
     {
       "offset": "0x1c0",
@@ -124,7 +124,7 @@
     {
       "offset": "0x228",
       "type": "R_MIPS_26",
-      "symbol": "func_000FE660"
+      "symbol": "Vector_Insert"
     },
     {
       "offset": "0x234",
@@ -374,11 +374,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "1a9000d6b5d998d9fea79a30b817fc5120f8c5c5715b25293d8ddbacd87b051e",
     "source": "src/asm/asm_func_0025D6A0.cpp",
-    "source_sha256": "91dc41834aafbef5fcd5febf7f2f05899cdb01d833c02b7fce8404d4483235fc",
+    "source_sha256": "f9a56e29618b4b5cb4816cfdf71cdaf4f16884eb35ffe5eeb63ce3b44482b891",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "09f123c44210a6185676c4237d2d6f45dbd606b5563ae50fbc14700c1805c4fa",
+    "object_sha256": "f03750aed94b84c7e6fa07e26a491144df56d321b84357fb38ae40e1b71b3801",
     "compiled_function_sha256": "5b32b8e2d983fb77f271691b6bdd6dafdc94591e0c4910e3d8be8b1829c7016c"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

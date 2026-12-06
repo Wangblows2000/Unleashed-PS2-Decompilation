@@ -4,7 +4,7 @@ extern "C" void func_0016E8B0(void);
 extern "C" void func_001DEAC0(void);
 extern "C" void func_001E0B60(void);
 extern "C" void func_001E2420(void);
-extern "C" void func_001E9700(void);
+extern "C" void Message_MsgGetLightSpeedDashPosition_MakeSharedPtr(void);
 #pragma schedule off
 extern "C" asm void func_001E0460(void) {
     addiu sp, sp, -0x70
@@ -31,7 +31,7 @@ extern "C" asm void func_001E0460(void) {
     addiu a0, sp, 0x68
     addiu a1, s3, 0xFA0
     addiu a2, s3, 0xFB0
-    jal func_001E9700
+    jal Message_MsgGetLightSpeedDashPosition_MakeSharedPtr
     addiu a3, s3, 0xFB4
     lw v1, 0x68(sp)
     lw v0, 0x6C(sp)

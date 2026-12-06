@@ -7,7 +7,7 @@ extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void Message_MsgGetPosition_MakeSharedPtr(void);
 extern "C" void func_001F94C0(void);
 extern "C" void Message_MsgIsGround_MakeSharedPtr(void);
-extern "C" void func_003D0910(void);
+extern "C" void Message_MsgSetPosition_MakeSharedPtr(void);
 extern "C" void func_0040CCE0(void);
 #pragma schedule off
 extern "C" asm void func_0040C7A0(void) {
@@ -193,7 +193,7 @@ L0040CA34:
     addiu a0, sp, 0xB0
     addiu v0, v0, -0x5D40
     addiu a1, sp, 0x90
-    jal func_003D0910
+    jal Message_MsgSetPosition_MakeSharedPtr
     sw v0, 0x8C(sp)
     lw v1, 0xB0(sp)
     lw v0, 0xB4(sp)

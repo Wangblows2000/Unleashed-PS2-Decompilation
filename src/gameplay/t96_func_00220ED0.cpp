@@ -27,7 +27,7 @@ struct Vec {
         }
     }
 };
-extern "C" void func_00220ED0(Vec* v, u32 n) {
+extern "C" void StdVectorString_Reserve(Vec* v, u32 n) {
     if (v->cap < n) {
         if (n > 0x15555555) {
             func_0067D008(*(void**)(D_0077F760[0] + 0xC), D_007C57E0);
@@ -50,3 +50,4 @@ extern "C" void func_00220ED0(Vec* v, u32 n) {
         tmp.swap(*v);
     }
 }
+/* StdVectorString_Reserve was func_00220ED0 (address 0x00220ED0); evidence: analysis/naming/names.csv */

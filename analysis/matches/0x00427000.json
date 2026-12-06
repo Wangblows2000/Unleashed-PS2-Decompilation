@@ -16,6 +16,10 @@
     "Message_MsgGetRotation_MakeSharedPtr": "0x00427D70",
     "Message_MsgIsGround_MakeSharedPtr": "0x003D0780",
     "Message_MsgRideOnUpdate_MakeSharedPtr": "0x00428350",
+    "Message_MsgSetPositionOnDodaiForEvil_MakeSharedPtr": "0x00428190",
+    "Message_MsgSetPositionPeculiarForSonic_MakeSharedPtr": "0x00427FD0",
+    "Message_MsgSetPosition_MakeSharedPtr": "0x003D0910",
+    "Message_MsgSetRotation_MakeSharedPtr": "0x00427E90",
     "func_000DB420": "0x000DB420",
     "func_000ED2F0": "0x000ED2F0",
     "func_000ED300": "0x000ED300",
@@ -33,11 +37,7 @@
     "func_001F9D00": "0x001F9D00",
     "func_001FA300": "0x001FA300",
     "func_001FD0F0": "0x001FD0F0",
-    "func_00201C00": "0x00201C00",
-    "func_003D0910": "0x003D0910",
-    "func_00427E90": "0x00427E90",
-    "func_00427FD0": "0x00427FD0",
-    "func_00428190": "0x00428190"
+    "func_00201C00": "0x00201C00"
   },
   "relocations": [
     {
@@ -223,7 +223,7 @@
     {
       "offset": "0x69c",
       "type": "R_MIPS_26",
-      "symbol": "func_00427E90"
+      "symbol": "Message_MsgSetRotation_MakeSharedPtr"
     },
     {
       "offset": "0x6dc",
@@ -233,7 +233,7 @@
     {
       "offset": "0x780",
       "type": "R_MIPS_26",
-      "symbol": "func_00427FD0"
+      "symbol": "Message_MsgSetPositionPeculiarForSonic_MakeSharedPtr"
     },
     {
       "offset": "0x7c0",
@@ -243,7 +243,7 @@
     {
       "offset": "0x868",
       "type": "R_MIPS_26",
-      "symbol": "func_00428190"
+      "symbol": "Message_MsgSetPositionOnDodaiForEvil_MakeSharedPtr"
     },
     {
       "offset": "0x8a8",
@@ -253,7 +253,7 @@
     {
       "offset": "0x94c",
       "type": "R_MIPS_26",
-      "symbol": "func_00427E90"
+      "symbol": "Message_MsgSetRotation_MakeSharedPtr"
     },
     {
       "offset": "0x98c",
@@ -263,7 +263,7 @@
     {
       "offset": "0xa34",
       "type": "R_MIPS_26",
-      "symbol": "func_003D0910"
+      "symbol": "Message_MsgSetPosition_MakeSharedPtr"
     },
     {
       "offset": "0xa74",
@@ -273,7 +273,7 @@
     {
       "offset": "0xb18",
       "type": "R_MIPS_26",
-      "symbol": "func_00427E90"
+      "symbol": "Message_MsgSetRotation_MakeSharedPtr"
     },
     {
       "offset": "0xb58",
@@ -558,11 +558,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "0597b4f2a63442a57c3e1e0379fe069166206a06bc3e5b0e484a4c49c203320b",
     "source": "src/asm/asm_func_00427000.cpp",
-    "source_sha256": "e2ae1893fd0a9222b5bb3d1f43709dbe77104ea4e59bcc6e6d71dafd6bed9e68",
+    "source_sha256": "dd096cd69a0073903a490171e66cf72dcaaffa1864416b59011afd9d035c7383",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "f001af71162d1b2a1baaf9419cc4e1d176e28319d10b798e983d624bfc0b07a9",
+    "object_sha256": "72916b0ddeff19670c0ad25c050af01332313f8bd822478185160cec75c3d6a2",
     "compiled_function_sha256": "3852681a3e78f876142302e9efce0b02d02e5ceb66d13ba385212e7689ab4844"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

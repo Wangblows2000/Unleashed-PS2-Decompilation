@@ -31,4 +31,5 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgGetEventChangeCameraInfo* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00323EC0(int* q, int r) { HeapStack_Push(2); Message_MsgGetEventChangeCameraInfo* p = new Message_MsgGetEventChangeCameraInfo(*q, r); HeapStack_Pop(); return UnkSharedPtr(p); }
+extern "C" UnkSharedPtr Message_MsgGetEventChangeCameraInfo_MakeSharedPtr(int* q, int r) { HeapStack_Push(2); Message_MsgGetEventChangeCameraInfo* p = new Message_MsgGetEventChangeCameraInfo(*q, r); HeapStack_Pop(); return UnkSharedPtr(p); }
+/* Message_MsgGetEventChangeCameraInfo_MakeSharedPtr was func_00323EC0 (address 0x00323EC0); evidence: analysis/naming/names.csv */

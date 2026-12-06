@@ -28,7 +28,7 @@ extern "C" void func_002511C0(void);
 extern "C" void func_0025FE00(void);
 extern "C" void func_002676B0(void);
 extern "C" void func_002726A0(void);
-extern "C" void func_002756D0(void);
+extern "C" void Message_MsgShakeCamera_MakeSharedPtr2(void);
 extern "C" void func_002AF3C0(void);
 extern "C" void func_002AF780(void);
 extern "C" void func_002AFA80(void);
@@ -297,7 +297,7 @@ L0026F290:
     addiu a2, gp, -0x6BD0
     addiu a3, gp, -0x6BCC
     addiu t0, t0, -0x57E0
-    jal func_002756D0
+    jal Message_MsgShakeCamera_MakeSharedPtr2
     addiu t1, gp, -0x6BC8
     lw v1, 0x1B8(sp)
     lw v0, 0x1BC(sp)

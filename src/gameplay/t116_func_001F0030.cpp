@@ -27,7 +27,7 @@ extern "C" char* func_00201C00(void*);
 extern "C" int func_001FF1D0(int, int);
 extern "C" CVector func_001F11E0(int);
 extern "C" Str func_00201C10(void*);
-extern "C" SP func_001F07B0(Str, Str, const CVector&);
+extern "C" SP Message_MsgHitRigidBody_MakeSharedPtr(Str, Str, const CVector&);
 extern "C" int func_0010BB70(char*);
 extern "C" void InvokeTargetByIdWithFileLine(char*, const char*, int, int, SP2);
 extern "C" char D_007BE850[];
@@ -45,7 +45,7 @@ extern "C" void EntityUnit_SendMsgHitRigidBody(char* self, Q* q) {
             if (func_001FF1D0(a, b)) {
                 const CVector& v = func_001F11E0(q->x10);
                 InvokeTargetByIdWithFileLine(s1, D_007BE850, 0x3E, func_0010BB70(s0),
-                    func_001F07B0(func_00201C10(*(void**)(self + 8)), func_00201C10(s2), v));
+                    Message_MsgHitRigidBody_MakeSharedPtr(func_00201C10(*(void**)(self + 8)), func_00201C10(s2), v));
             }
         }
     }

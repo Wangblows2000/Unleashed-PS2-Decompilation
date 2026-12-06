@@ -13,10 +13,10 @@ extern "C" char D_007ECCF0[];
 extern "C" void* D_00872F48;
 extern "C" char* D_008733D0;
 extern "C" void* func_001ED750(void* o, s32 a, s32 b);
-extern "C" SP func_00112470();
+extern "C" SP Message_MsgDead_MakeSharedPtr();
 extern "C" void InvokeTargetByIdWithFileLine(void*, char*, int, void*, SP);
 static inline void lg(int line, int i) {
-    SP s = func_00112470();
+    SP s = Message_MsgDead_MakeSharedPtr();
     InvokeTargetByIdWithFileLine(D_008733D0 + 0x20, D_007ECCF0, line, func_001ED750(D_00872F48, i, 1), s);
 }
 extern "C" void func_0037B450(void* self) {

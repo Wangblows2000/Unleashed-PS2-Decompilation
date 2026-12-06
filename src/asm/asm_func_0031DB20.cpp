@@ -17,7 +17,7 @@ extern "C" void func_00201C00(void);
 extern "C" void func_002021B0(void);
 extern "C" void func_002021F0(void);
 extern "C" void func_00202200(void);
-extern "C" void func_002750F0(void);
+extern "C" void Message_MsgCanCatching_MakeSharedPtr(void);
 #pragma schedule off
 extern "C" asm void CPyramidCatch_vfunc01(void) {
     addiu sp, sp, -0x150
@@ -107,7 +107,7 @@ L0031DBDC:
     nop
     addiu a0, sp, 0x120
 L0031DC74:
-    jal func_002750F0
+    jal Message_MsgCanCatching_MakeSharedPtr
     nop
     lw v1, 0x120(sp)
     lw v0, 0x124(sp)

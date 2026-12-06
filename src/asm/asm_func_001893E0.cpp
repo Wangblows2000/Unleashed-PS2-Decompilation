@@ -15,7 +15,7 @@ extern "C" void func_00189010(void);
 extern "C" void func_00189370(void);
 extern "C" void func_00189FD0(void);
 extern "C" void func_00192860(void);
-extern "C" void func_00192C70(void);
+extern "C" void Message_MsgGetReactionPlateInfo_MakeSharedPtr(void);
 extern "C" void func_001F9300(void);
 extern "C" void func_001F93C0(void);
 extern "C" void func_001F9760(void);
@@ -43,7 +43,7 @@ L0018941C:
     lw t9, 0x70(t9)
     jalr ra, t9
     nop
-    jal func_00192C70
+    jal Message_MsgGetReactionPlateInfo_MakeSharedPtr
     addiu a0, sp, 0x128
     lw v1, 0x128(sp)
     lw v0, 0x12C(sp)

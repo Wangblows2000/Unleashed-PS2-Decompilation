@@ -119,7 +119,7 @@ extern "C" Snd* D_008733D0;
 extern "C" char D_007ECCF0[];
 extern "C" UnkVirt_0037B6E0* func_001ED790(s32 m, s32 a, s32 b);
 extern "C" s32 func_001ED750(s32 m, s32 a, s32 b);
-extern "C" SPD func_00112470();
+extern "C" SPD Message_MsgDead_MakeSharedPtr();
 extern "C" void InvokeTargetByIdWithFileLine(void* q, void* d, s32 n, s32 k, SP p);
 extern "C" void func_0037B6E0() {
     CVector pos;
@@ -132,8 +132,8 @@ extern "C" void func_0037B6E0() {
         if (pos.y < -25.0f) hit = 1;
     }
     if (hit) {
-        InvokeTargetByIdWithFileLine(D_008733D0->q, D_007ECCF0, 0x431, func_001ED750(D_00872F48, 0, 1), func_00112470());
-        InvokeTargetByIdWithFileLine(D_008733D0->q, D_007ECCF0, 0x432, func_001ED750(D_00872F48, 1, 1), func_00112470());
+        InvokeTargetByIdWithFileLine(D_008733D0->q, D_007ECCF0, 0x431, func_001ED750(D_00872F48, 0, 1), Message_MsgDead_MakeSharedPtr());
+        InvokeTargetByIdWithFileLine(D_008733D0->q, D_007ECCF0, 0x432, func_001ED750(D_00872F48, 1, 1), Message_MsgDead_MakeSharedPtr());
         D_008733D0->played = 1;
     }
 }

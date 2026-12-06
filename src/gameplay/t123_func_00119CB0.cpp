@@ -27,7 +27,7 @@ static inline bool setf(char* o, TObj* k, TObj* v) {
     func_001162C0(&l, -1);
     return false;
 }
-extern "C" int func_00119CB0(Lst* L, int idx) {
+extern "C" int sq_rawset(Lst* L, int idx) {
     TObj* t;
     if (idx >= 0) t = func_00157790(L, idx + L->base - 1);
     else t = func_00157770(L, idx);
@@ -65,3 +65,4 @@ extern "C" int func_00119CB0(Lst* L, int idx) {
     func_00135EF0(L, func_00157770(L, -2));
     return -1;
 }
+/* sq_rawset was func_00119CB0 (address 0x00119CB0); evidence: analysis/naming/names.csv */

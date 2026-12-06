@@ -15,7 +15,7 @@ class boost_detail_sp_counted_impl_p_Message_MsgStartPathKeepRun : public boost_
 class std_exception { public: virtual ~std_exception() {} };
 class std_bad_alloc : public std_exception { public: virtual ~std_bad_alloc() { func_000D15C0(this); } };
 struct SP { Message_MsgStartPathKeepRun* p; boost_detail_sp_counted_base* c; };
-extern "C" void func_0041A550(SP* s, f32* f, f32* g) {
+extern "C" void Message_MsgStartPathKeepRun_MakeSharedPtr(SP* s, f32* f, f32* g) {
   HeapStack_Push(2);
   Message_MsgStartPathKeepRun* p = new Message_MsgStartPathKeepRun(*f, *g);
   HeapStack_Pop();
@@ -28,3 +28,4 @@ extern "C" void func_0041A550(SP* s, f32* f, f32* g) {
   }
   func_000E9D30(&s->c, p, p);
 }
+/* Message_MsgStartPathKeepRun_MakeSharedPtr was func_0041A550 (address 0x0041A550); evidence: analysis/naming/names.csv */

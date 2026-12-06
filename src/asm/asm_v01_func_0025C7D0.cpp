@@ -21,7 +21,7 @@ extern "C" void func_0029DFE0(void);
 extern "C" void func_00539F80(void);
 extern "C" void func_00680470(void);
 #pragma schedule off
-extern "C" asm void func_0025C7D0(void) {
+extern "C" asm void MTestMovie_Construct(void) {
     addiu sp, sp, -0x50
     sd ra, 0x20(sp)
     sq s1, 0x10(sp)
@@ -214,4 +214,4 @@ L0025CA5C:
     addiu sp, sp, 0x50
 }
 #pragma schedule on
-
+/* MTestMovie_Construct was func_0025C7D0 (address 0x0025C7D0); evidence: analysis/naming/names.csv */

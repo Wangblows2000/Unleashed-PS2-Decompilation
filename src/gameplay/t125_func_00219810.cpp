@@ -56,7 +56,7 @@ struct Node {
     void* operator new(u32 n) { return func_0028DEE0()->v3(n, D_007A6350, 0x28); }
 };
 struct Src { void* p0; };
-extern "C" SP func_002843D0(void* p, s32 k);
+extern "C" SP CsdmProject_GetSceneByKey(void* p, s32 k);
 extern "C" s32 func_00286520(SP* t);
 extern "C" void* func_002864C0(const SP& t);
 extern "C" f32 func_00288040(void* p);
@@ -65,7 +65,7 @@ extern "C" SP func_00284F30(void* p, s32 a, s32 b, f32 f);
 extern "C" void CSDLIB_RCPtr_CSDLIB_CScene_Construct2(void* self, SP t);
 static inline f32 lookup(Src* s, s32 k) {
     if (s->p0) {
-        SP t = func_002843D0(s->p0, k);
+        SP t = CsdmProject_GetSceneByKey(s->p0, k);
         if (func_00286520(&t)) return func_00288040(func_002864C0(t));
     }
     return -1.0f;

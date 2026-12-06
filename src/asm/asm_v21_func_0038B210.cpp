@@ -14,7 +14,7 @@ extern "C" void func_001F9D00(void);
 extern "C" void func_001FA490(void);
 extern "C" void func_001FA590(void);
 extern "C" void func_00250AF0(void);
-extern "C" void func_003908C0(void);
+extern "C" void Message_MsgPlayPlayer_MakeSharedPtr(void);
 extern "C" void func_00681890(void);
 #pragma schedule off
 extern "C" asm void func_0038B210(void) {
@@ -159,7 +159,7 @@ L0038B42C:
 L0038B430:
     daddu a1, s1, zero
     addiu a2, s1, 0x4
-    jal func_003908C0
+    jal Message_MsgPlayPlayer_MakeSharedPtr
     addiu a3, s1, 0x8
     lw v1, 0x188(sp)
     lw v0, 0x18C(sp)

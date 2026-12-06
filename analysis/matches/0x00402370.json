@@ -12,6 +12,8 @@
   "symbols": {
     "D_007F6390": "0x007F6390",
     "D_00872F48": "0x00872F48",
+    "Message_MsgGetReactionPlateActorID_MakeSharedPtr": "0x00402AD0",
+    "Message_MsgHitReactionPlate_MakeSharedPtr": "0x00402C80",
     "__vt__7CVector": "0x0084A2C0",
     "func_000DB420": "0x000DB420",
     "func_000ED300": "0x000ED300",
@@ -22,9 +24,7 @@
     "func_001F93C0": "0x001F93C0",
     "func_001F9CF0": "0x001F9CF0",
     "func_001F9D00": "0x001F9D00",
-    "func_004022D0": "0x004022D0",
-    "func_00402AD0": "0x00402AD0",
-    "func_00402C80": "0x00402C80"
+    "func_004022D0": "0x004022D0"
   },
   "relocations": [
     {
@@ -70,7 +70,7 @@
     {
       "offset": "0x74",
       "type": "R_MIPS_26",
-      "symbol": "func_00402AD0"
+      "symbol": "Message_MsgGetReactionPlateActorID_MakeSharedPtr"
     },
     {
       "offset": "0xa0",
@@ -125,7 +125,7 @@
     {
       "offset": "0x210",
       "type": "R_MIPS_26",
-      "symbol": "func_00402C80"
+      "symbol": "Message_MsgHitReactionPlate_MakeSharedPtr"
     },
     {
       "offset": "0x23c",
@@ -285,11 +285,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "1a105c107393a35ab8ae8db0e65ae610e60375531959344d978cc719cd223592",
     "source": "src/gameplay/v20_func_00402370.cpp",
-    "source_sha256": "412e0e76d8f52bdf863dfd2aee12a04ae20d44f3af43d6829092d6d2fa227144",
+    "source_sha256": "0a066ef4324a0197648a4a13e4d8bf0d0969de34b70dfaab64e985843704f319",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "75007ab4999fbc98cbcae97db3ba7a382207cda76e2ea12321d602ca2548a55e",
+    "object_sha256": "3439cc19faf03116db21b99cf50e45c1bca1463a2bbd6edc6aaeb00ef49badfc",
     "compiled_function_sha256": "91a79bf6c06d197be9a182ad8f532bb471b002e8f80de24c0f00823181cd9cb0"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

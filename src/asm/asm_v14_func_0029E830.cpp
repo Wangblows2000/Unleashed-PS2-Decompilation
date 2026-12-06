@@ -10,7 +10,7 @@ extern "C" void func_000DB830(void);
 extern "C" void func_000DB920(void);
 extern "C" void func_000DCC90(void);
 extern "C" void func_0020EE70(void);
-extern "C" void func_002A2EB0(void);
+extern "C" void StdVector_AssignFill_U32(void);
 extern "C" void func_002E1CD0(void);
 extern "C" void func_002E2130(void);
 extern "C" void func_002E2170(void);
@@ -156,7 +156,7 @@ L0029E9D8:
     daddu s2, zero, zero
     daddu a1, v0, zero
     addiu a0, s0, 0x1DC
-    jal func_002A2EB0
+    jal StdVector_AssignFill_U32
     addiu a2, gp, -0x6B30
     b L0029EAE0
     daddu s1, zero, zero

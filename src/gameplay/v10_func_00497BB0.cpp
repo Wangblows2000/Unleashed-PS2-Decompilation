@@ -1,7 +1,7 @@
 /*
  * func_00497BB0 -- SLUS_218.46, 0x00497BB0, 4032 bytes. Names are placeholders.
  * Calls func_00498B70, then 27 times pushes `new CC_000F3E00(global, functor)` onto the list object at
- * D_00898230 (func_00109BB0 = insert at end(), end sentinel at D_00898234), then sets D_00873878 = 1.
+ * D_00898230 (List_InsertPtr = insert at end(), end sentinel at D_00898234), then sets D_00873878 = 1.
  * The functor temporary looks like a boost::function (vtable pointer + buffer, clear() on destruction).
  * TENTATIVE: all types and meanings.
  */
@@ -27,11 +27,11 @@ struct It {
     It(const It& o) : n(o.n) {}
 };
 struct List;
-extern "C" It func_00109BB0(List* l, It pos, void* const& x);
+extern "C" It List_InsertPtr(List* l, It pos, void* const& x);
 struct List {
     void* head;
     char end_[8];
-    void push_back(void* const& x) { func_00109BB0(this, It(end_), x); }
+    void push_back(void* const& x) { List_InsertPtr(this, It(end_), x); }
 };
 extern "C" List D_00898230;
 extern "C" u8 D_00873878;

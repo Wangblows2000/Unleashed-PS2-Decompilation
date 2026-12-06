@@ -32,4 +32,5 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgSetCatchingInfo* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0031F440(int s) { HeapStack_Push(2); Message_MsgSetCatchingInfo* p = new Message_MsgSetCatchingInfo(s); HeapStack_Pop(); return UnkSharedPtr(p); }
+extern "C" UnkSharedPtr Message_MsgSetCatchingInfo_MakeSharedPtr(int s) { HeapStack_Push(2); Message_MsgSetCatchingInfo* p = new Message_MsgSetCatchingInfo(s); HeapStack_Pop(); return UnkSharedPtr(p); }
+/* Message_MsgSetCatchingInfo_MakeSharedPtr was func_0031F440 (address 0x0031F440); evidence: analysis/naming/names.csv */

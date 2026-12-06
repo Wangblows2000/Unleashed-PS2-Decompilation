@@ -5,7 +5,7 @@ extern "C" void func_001165E0(void);
 extern "C" void func_00119AD0(void);
 extern "C" void func_00119B60(void);
 extern "C" void sq_throwerror(void);
-extern "C" void func_0011AE90(void);
+extern "C" void SQVM_WakeUp(void);
 extern "C" void func_0011C7D0(void);
 extern "C" void func_00157790(void);
 extern "C" asm void _thread_wakeup(void) {
@@ -113,7 +113,7 @@ L_00120B18:
 L_00120B48:
     daddu a0, s0, zero
     addiu a2, zero, 0x1
-    jal func_0011AE90
+    jal SQVM_WakeUp
     daddu a3, zero, zero
     bltzl v0, L_00120BDC
     lw v1, 0x48(sp)

@@ -15,7 +15,7 @@ extern "C" void GimExplosion_Construct(void);
 extern "C" void GimSonicBoxPiece_Construct(void);
 extern "C" void func_0044CE50(void);
 extern "C" void func_004D0B40(void);
-extern "C" void func_004D2C60(void);
+extern "C" void Message_MsgSetYouAreCatchObjectDeleted_MakeSharedPtr(void);
 extern "C" void func_004DE0A0(void);
 extern "C" void func_004E3900(void);
 #pragma schedule off
@@ -156,7 +156,7 @@ L004D11C8:
     jal func_001ED750
     daddu a2, zero, zero
     daddu s2, v0, zero
-    jal func_004D2C60
+    jal Message_MsgSetYouAreCatchObjectDeleted_MakeSharedPtr
     addiu a0, sp, 0xE0
     lw v1, 0xE0(sp)
     lw v0, 0xE4(sp)

@@ -10,7 +10,7 @@ extern "C" void func_0014A9A0(void);
 extern "C" void SQTable_Construct(void);
 extern "C" void func_0014B7D0(void);
 #pragma schedule off
-extern "C" asm void func_00145E10(void) {
+extern "C" asm void SQSharedState_Init(void) {
     addiu sp, sp, -0x270
     sd ra, 0x20(sp)
     sq s1, 0x10(sp)
@@ -3209,4 +3209,4 @@ L00148C2C:
     addiu sp, sp, 0x270
 }
 #pragma schedule on
-
+/* SQSharedState_Init was func_00145E10 (address 0x00145E10); evidence: analysis/naming/names.csv */

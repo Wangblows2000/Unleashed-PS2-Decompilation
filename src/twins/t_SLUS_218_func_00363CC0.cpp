@@ -57,9 +57,10 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgYouGoIntoSwitchID* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00363CC0(const u32& a, const u32& b) {
+extern "C" UnkSharedPtr Message_MsgYouGoIntoSwitchID_MakeSharedPtr(const u32& a, const u32& b) {
     HeapStack_Push(2);
     Message_MsgYouGoIntoSwitchID* p = new Message_MsgYouGoIntoSwitchID(a, b);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }
+/* Message_MsgYouGoIntoSwitchID_MakeSharedPtr was func_00363CC0 (address 0x00363CC0); evidence: analysis/naming/names.csv */

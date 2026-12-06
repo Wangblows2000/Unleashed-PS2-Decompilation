@@ -7,7 +7,7 @@ extern "C" void func_001F9760(void);
 extern "C" void func_0024F310(void);
 extern "C" void func_002676B0(void);
 extern "C" void func_00274450(void);
-extern "C" void func_002750F0(void);
+extern "C" void Message_MsgCanCatching_MakeSharedPtr(void);
 extern "C" void func_003EB6D0(void);
 #pragma schedule off
 extern "C" asm void func_00273890(void) {
@@ -84,7 +84,7 @@ L00273980:
     b L00273AA0
     daddu s0, v0, zero
 L0027399C:
-    jal func_002750F0
+    jal Message_MsgCanCatching_MakeSharedPtr
     addiu a0, sp, 0x88
     lw v1, 0x88(sp)
     lw v0, 0x8C(sp)

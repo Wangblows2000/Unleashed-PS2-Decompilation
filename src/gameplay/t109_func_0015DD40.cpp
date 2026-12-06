@@ -12,7 +12,7 @@ extern "C" void func_0015C2A0(void* o, int i, void* out);
 extern "C" void func_00117010(void* L);
 extern "C" void sq_pushstring(void* L, const char* s, int n);
 extern "C" void func_00116CB0(void* L, int v);
-extern "C" void func_00119CB0(void* L, int i);
+extern "C" void sq_rawset(void* L, int i);
 extern "C" void func_001174D0(void* L, int i);
 struct R15 { int a; int b; };
 extern "C" int _regexp_capture(void* L) {
@@ -40,18 +40,18 @@ extern "C" int _regexp_capture(void* L) {
             func_00117010(L);
             sq_pushstring(L, D_007AD098, -1);
             func_00116CB0(L, a - b);
-            func_00119CB0(L, -3);
+            sq_rawset(L, -3);
             sq_pushstring(L, D_007AD0A0, -1);
             func_00116CB0(L, e - b);
-            func_00119CB0(L, -3);
+            sq_rawset(L, -3);
         } else {
             func_00117010(L);
             sq_pushstring(L, D_007AD098, -1);
             func_00116CB0(L, 0);
-            func_00119CB0(L, -3);
+            sq_rawset(L, -3);
             sq_pushstring(L, D_007AD0A0, -1);
             func_00116CB0(L, 0);
-            func_00119CB0(L, -3);
+            sq_rawset(L, -3);
         }
         func_001174D0(L, -2);
     }

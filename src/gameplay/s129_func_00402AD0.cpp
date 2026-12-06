@@ -18,7 +18,7 @@ class boost_detail_sp_counted_impl_p_Message_MsgGetReactionPlateActorID : public
 class std_exception { public: virtual ~std_exception() {} };
 class std_bad_alloc : public std_exception { public: virtual ~std_bad_alloc() {} };
 struct SP { Message_MsgGetReactionPlateActorID* px; boost_detail_sp_counted_impl_p_Message_MsgGetReactionPlateActorID* pn; };
-extern "C" void func_00402AD0(SP* out, s32* a, s32* b) {
+extern "C" void Message_MsgGetReactionPlateActorID_MakeSharedPtr(SP* out, s32* a, s32* b) {
     HeapStack_Push(2);
     Message_MsgGetReactionPlateActorID* p = new Message_MsgGetReactionPlateActorID(*a, *b);
     HeapStack_Pop();
@@ -32,3 +32,4 @@ extern "C" void func_00402AD0(SP* out, s32* a, s32* b) {
     }
     func_000E9D30(&out->pn, p, p);
 }
+/* Message_MsgGetReactionPlateActorID_MakeSharedPtr was func_00402AD0 (address 0x00402AD0); evidence: analysis/naming/names.csv */

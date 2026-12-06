@@ -17,7 +17,7 @@ extern "C" int func_001ED750(int, int, int);
 extern "C" int func_003EC6A0();
 extern "C" void func_003D83D0(char*, f32);
 extern "C" SPD func_003C24E0(f32*);
-extern "C" SPD func_003C2670(char*);
+extern "C" SPD Message_MsgEndEvilAction_MakeSharedPtr(char*);
 extern "C" int func_003C1830(char*);
 extern "C" void InvokeTargetByIdWithFileLine(void*, char*, int, int, SP);
 extern "C" void func_003C0E90(char* self, f32 dt) {
@@ -37,7 +37,7 @@ extern "C" void func_003C0E90(char* self, f32 dt) {
         *(u8*)(self + 0x211) += 1;
     } else if (t <= 0.0f) {
         if (func_003C1830(self)) {
-            InvokeTargetByIdWithFileLine(self + 0x20, D_007F1FD0, 0x17B, r, func_003C2670(D_007F1FE8));
+            InvokeTargetByIdWithFileLine(self + 0x20, D_007F1FD0, 0x17B, r, Message_MsgEndEvilAction_MakeSharedPtr(D_007F1FE8));
             *(u8*)(self + 0x210) = 3;
             *(u8*)(self + 0x211) = 0;
         }

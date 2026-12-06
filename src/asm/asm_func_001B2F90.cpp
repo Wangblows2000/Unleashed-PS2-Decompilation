@@ -15,7 +15,7 @@ extern "C" void func_00176D50(void);
 extern "C" void func_001856D0(void);
 extern "C" void func_001856E0(void);
 extern "C" void func_00185AB0(void);
-extern "C" void func_001B36A0(void);
+extern "C" void Message_MsgCameraBeginQuickStep_MakeSharedPtr(void);
 extern "C" void func_001E6A50(void);
 extern "C" void func_001F9300(void);
 extern "C" void func_001F94C0(void);
@@ -189,7 +189,7 @@ L001B31CC:
     daddu a0, s1, zero
     bnel v0, zero, L001B32EC
     daddu a0, s1, zero
-    jal func_001B36A0
+    jal Message_MsgCameraBeginQuickStep_MakeSharedPtr
     addiu a0, sp, 0xE8
     lw v1, 0xE8(sp)
     lw v0, 0xEC(sp)

@@ -7,7 +7,7 @@ extern "C" void func_00193BA0(void);
 extern "C" void func_001ED750(void);
 extern "C" void func_001F9760(void);
 extern "C" void func_002A61B0(void);
-extern "C" void func_00359D20(void);
+extern "C" void Message_MsgDamage_MakeSharedPtr_3(void);
 extern "C" void func_0067B560(void);
 extern "C" void func_0067D008(void);
 #pragma schedule off
@@ -74,7 +74,7 @@ L004A8360:
     addiu a0, sp, 0x98
     addiu a1, sp, 0xAC
     addiu a2, sp, 0x80
-    jal func_00359D20
+    jal Message_MsgDamage_MakeSharedPtr_3
     addiu a3, sp, 0x70
     lw v1, 0x98(sp)
     lw v0, 0x9C(sp)

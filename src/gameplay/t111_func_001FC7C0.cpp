@@ -13,7 +13,7 @@ void func_00201C10(S12*, void*);
 s32 func_001FF1D0(void*, void*);
 s32 func_001FF250(K*, void*);
 s32 func_001FC7A0(void*);
-void func_001FCCA0(P8*, S12*, S12*);
+void Message_MsgLeaveEventCollision_MakeSharedPtr(P8*, S12*, S12*);
 void func_001FC690(P8*, P8*);
 void* func_0010BB70(void*);
 void func_0010BD30(void*, char*, s32, void*, P8*, f32);
@@ -36,7 +36,7 @@ extern "C" void func_001FC7C0(Self* self, void* unused, void* p) {
             if (func_001FF1D0(x, r->v4()) && !func_001FC7A0(a)) {
                 P8 t1;
                 P8 t2;
-                func_001FCCA0(&t1, &s2, &s1);
+                Message_MsgLeaveEventCollision_MakeSharedPtr(&t1, &s2, &s1);
                 func_001FC690(&t2, &t1);
                 func_0010BD30(a, D_007C2E90, 0x6C, func_0010BB70(b), &t2, 0.0f);
                 func_000ECFA0(&t2, -1);
@@ -47,7 +47,7 @@ extern "C" void func_001FC7C0(Self* self, void* unused, void* p) {
             if (func_001FF250(&k, self->f10->v4()) && !func_001FC7A0(b)) {
                 P8 t1;
                 P8 t2;
-                func_001FCCA0(&t1, &s1, &s2);
+                Message_MsgLeaveEventCollision_MakeSharedPtr(&t1, &s1, &s2);
                 func_001FC690(&t2, &t1);
                 func_0010BD30(b, D_007C2E90, 0x8D, func_0010BB70(a), &t2, 0.0f);
                 func_000ECFA0(&t2, -1);

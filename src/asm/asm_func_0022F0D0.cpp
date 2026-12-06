@@ -18,7 +18,7 @@ extern "C" void Message_MsgGetVelocity_MakeSharedPtr(void);
 extern "C" void Message_MsgGetOldPosition_MakeSharedPtr(void);
 extern "C" void Message_MsgGetOldVelocity_MakeSharedPtr(void);
 extern "C" void Message_MsgGetWallWalkVelocity_MakeSharedPtr(void);
-extern "C" void func_002305A0(void);
+extern "C" void Message_MsgHitForwardPath_MakeSharedPtr(void);
 extern "C" void func_00238EF0(void);
 extern "C" void func_00238FD0(void);
 #pragma schedule off
@@ -662,7 +662,7 @@ L0022FA20:
     addiu a1, s3, 0x114
     addiu a2, s3, 0x11C
     addiu t0, sp, 0x30F
-    jal func_002305A0
+    jal Message_MsgHitForwardPath_MakeSharedPtr
     addiu t1, sp, 0x308
     lw v1, 0x2A8(sp)
     lw v0, 0x2AC(sp)

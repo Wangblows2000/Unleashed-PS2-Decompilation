@@ -6,7 +6,7 @@ extern "C" void func_000E1FE0(int);
 extern "C" void func_00215B80(int);
 extern "C" void func_000FD0C0(void*, int);
 extern "C" void CMessageActor_Destruct(void*, int);
-extern "C" void func_003204A0(void*, int);
+extern "C" void MObjectSq_DeletingDestruct(void*, int);
 extern "C" void func_000D6BF0(void*);
 struct O { void* vt; char pad[0x30]; void* vt2; };
 extern "C" O* MAutoSave_Destruct(O* p, s16 flag) {
@@ -18,7 +18,7 @@ extern "C" O* MAutoSave_Destruct(O* p, s16 flag) {
         func_00215B80(1);
         func_000FD0C0((char*)p + 0x54, -1);
         CMessageActor_Destruct((char*)p + 0xC, 0);
-        func_003204A0(p, 0);
+        MObjectSq_DeletingDestruct(p, 0);
         if (flag > 0) func_000D6BF0(p);
     }
     return p;

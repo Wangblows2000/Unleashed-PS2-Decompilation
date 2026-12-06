@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000F3E00(void);
-extern "C" void func_00109BB0(void);
+extern "C" void List_InsertPtr(void);
 extern "C" void func_00198740(void);
 extern "C" void CPlayerSpeedPosture3DStandard_MakeSharedPtr_MakeFunction0(void);
 extern "C" void CPlayerSpeedPosture3DAir_MakeSharedPtr_MakeFunction0(void);
@@ -57,7 +57,7 @@ L0019797C:
     addiu a1, a1, 0x190
     addiu a2, sp, 0x3E8
     addiu a3, sp, 0x44C
-    jal func_00109BB0
+    jal List_InsertPtr
     sw s0, 0x44C(sp)
     beql s1, zero, L001979DC
     addiu a0, zero, 0x18
@@ -97,7 +97,7 @@ L00197A10:
     addiu a1, a1, 0x190
     addiu a2, sp, 0x3E0
     addiu a3, sp, 0x448
-    jal func_00109BB0
+    jal List_InsertPtr
     sw s0, 0x448(sp)
     beql s1, zero, L00197A70
     addiu a0, zero, 0x18
@@ -137,7 +137,7 @@ L00197AA4:
     addiu a1, a1, 0x190
     addiu a2, sp, 0x3D8
     addiu a3, sp, 0x444
-    jal func_00109BB0
+    jal List_InsertPtr
     sw s0, 0x444(sp)
     beql s1, zero, L00197B04
     addiu a0, zero, 0x18
@@ -177,7 +177,7 @@ L00197B38:
     addiu a1, a1, 0x190
     addiu a2, sp, 0x3D0
     addiu a3, sp, 0x440
-    jal func_00109BB0
+    jal List_InsertPtr
     sw s0, 0x440(sp)
     beql s1, zero, L00197B98
     addiu a0, zero, 0x18
@@ -217,7 +217,7 @@ L00197BCC:
     addiu a1, a1, 0x190
     addiu a2, sp, 0x3C8
     addiu a3, sp, 0x43C
-    jal func_00109BB0
+    jal List_InsertPtr
     sw s0, 0x43C(sp)
     beql s1, zero, L00197C2C
     addiu a0, zero, 0x18
@@ -257,7 +257,7 @@ L00197C60:
     addiu a1, a1, 0x190
     addiu a2, sp, 0x3C0
     addiu a3, sp, 0x438
-    jal func_00109BB0
+    jal List_InsertPtr
     sw s0, 0x438(sp)
     beql s1, zero, L00197CC0
     addiu a0, zero, 0x18
@@ -297,7 +297,7 @@ L00197CF4:
     addiu a1, a1, 0x190
     addiu a2, sp, 0x3B8
     addiu a3, sp, 0x434
-    jal func_00109BB0
+    jal List_InsertPtr
     sw s0, 0x434(sp)
     beql s1, zero, L00197D54
     addiu a0, zero, 0x18
@@ -337,7 +337,7 @@ L00197D88:
     addiu a1, a1, 0x190
     addiu a2, sp, 0x3B0
     addiu a3, sp, 0x430
-    jal func_00109BB0
+    jal List_InsertPtr
     sw s0, 0x430(sp)
     beql s1, zero, L00197DE8
     addiu a0, zero, 0x18
@@ -377,7 +377,7 @@ L00197E1C:
     addiu a1, a1, 0x190
     addiu a2, sp, 0x3A8
     addiu a3, sp, 0x42C
-    jal func_00109BB0
+    jal List_InsertPtr
     sw s0, 0x42C(sp)
     beql s1, zero, L00197E7C
     addiu a0, zero, 0x18
@@ -417,7 +417,7 @@ L00197EB0:
     addiu a1, a1, 0x190
     addiu a2, sp, 0x3A0
     addiu a3, sp, 0x428
-    jal func_00109BB0
+    jal List_InsertPtr
     sw s0, 0x428(sp)
     beql s1, zero, L00197F10
     addiu a0, zero, 0x18
@@ -457,7 +457,7 @@ L00197F44:
     addiu a1, a1, 0x190
     addiu a2, sp, 0x398
     addiu a3, sp, 0x424
-    jal func_00109BB0
+    jal List_InsertPtr
     sw s0, 0x424(sp)
     beql s1, zero, L00197FA4
     addiu a0, zero, 0x18
@@ -497,7 +497,7 @@ L00197FD8:
     addiu a1, a1, 0x190
     addiu a2, sp, 0x390
     addiu a3, sp, 0x420
-    jal func_00109BB0
+    jal List_InsertPtr
     sw s0, 0x420(sp)
     beql s1, zero, L00198038
     addiu a0, zero, 0x18
@@ -537,7 +537,7 @@ L0019806C:
     addiu a1, a1, 0x190
     addiu a2, sp, 0x388
     addiu a3, sp, 0x41C
-    jal func_00109BB0
+    jal List_InsertPtr
     sw s0, 0x41C(sp)
     beql s1, zero, L001980CC
     addiu a0, zero, 0x18
@@ -577,7 +577,7 @@ L00198100:
     addiu a1, a1, 0x190
     addiu a2, sp, 0x380
     addiu a3, sp, 0x418
-    jal func_00109BB0
+    jal List_InsertPtr
     sw s0, 0x418(sp)
     beql s1, zero, L00198160
     addiu a0, zero, 0x18
@@ -617,7 +617,7 @@ L00198194:
     addiu a1, a1, 0x190
     addiu a2, sp, 0x378
     addiu a3, sp, 0x414
-    jal func_00109BB0
+    jal List_InsertPtr
     sw s0, 0x414(sp)
     beql s1, zero, L001981F4
     addiu a0, zero, 0x18
@@ -657,7 +657,7 @@ L00198228:
     addiu a1, a1, 0x190
     addiu a2, sp, 0x370
     addiu a3, sp, 0x410
-    jal func_00109BB0
+    jal List_InsertPtr
     sw s0, 0x410(sp)
     beql s1, zero, L00198288
     addiu a0, zero, 0x18
@@ -697,7 +697,7 @@ L001982BC:
     addiu a1, a1, 0x190
     addiu a2, sp, 0x368
     addiu a3, sp, 0x40C
-    jal func_00109BB0
+    jal List_InsertPtr
     sw s0, 0x40C(sp)
     beql s1, zero, L0019831C
     addiu a0, zero, 0x18
@@ -737,7 +737,7 @@ L00198350:
     addiu a1, a1, 0x190
     addiu a2, sp, 0x360
     addiu a3, sp, 0x408
-    jal func_00109BB0
+    jal List_InsertPtr
     sw s0, 0x408(sp)
     beql s1, zero, L001983B0
     addiu a0, zero, 0x18
@@ -777,7 +777,7 @@ L001983E4:
     addiu a1, a1, 0x190
     addiu a2, sp, 0x358
     addiu a3, sp, 0x404
-    jal func_00109BB0
+    jal List_InsertPtr
     sw s0, 0x404(sp)
     beql s1, zero, L00198444
     addiu a0, zero, 0x18
@@ -817,7 +817,7 @@ L00198478:
     addiu a1, a1, 0x190
     addiu a2, sp, 0x350
     addiu a3, sp, 0x400
-    jal func_00109BB0
+    jal List_InsertPtr
     sw s0, 0x400(sp)
     beql s1, zero, L001984D8
     addiu a0, zero, 0x18
@@ -857,7 +857,7 @@ L0019850C:
     addiu a1, a1, 0x190
     addiu a2, sp, 0x348
     addiu a3, sp, 0x3FC
-    jal func_00109BB0
+    jal List_InsertPtr
     sw s0, 0x3FC(sp)
     beql s1, zero, L0019856C
     addiu a0, zero, 0x18
@@ -897,7 +897,7 @@ L001985A0:
     addiu a1, a1, 0x190
     addiu a2, sp, 0x340
     addiu a3, sp, 0x3F8
-    jal func_00109BB0
+    jal List_InsertPtr
     sw s0, 0x3F8(sp)
     beql s1, zero, L00198600
     addiu a0, zero, 0x18
@@ -937,7 +937,7 @@ L00198634:
     addiu a1, a1, 0x190
     addiu a2, sp, 0x338
     addiu a3, sp, 0x3F4
-    jal func_00109BB0
+    jal List_InsertPtr
     sw s0, 0x3F4(sp)
     beql s1, zero, L00198694
     addiu a0, zero, 0x18
@@ -974,7 +974,7 @@ L001986C0:
     addiu a1, a1, 0x190
     sw v0, 0x330(sp)
     addiu a2, sp, 0x330
-    jal func_00109BB0
+    jal List_InsertPtr
     addiu a3, sp, 0x3F0
     beql s0, zero, L0019871C
     addiu v1, zero, 0x1

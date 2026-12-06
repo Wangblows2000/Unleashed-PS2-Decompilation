@@ -176,7 +176,7 @@ extern "C" UnkSharedPtr func_00193000(const char* a0) {
 // 0084A630, 0084A640, 00856168) with fields from +0x10: ms.
 // Overlay copies of the boost vtables: 00856150 sp_counted_impl_p, 0084A720 sp_counted_base, 0084A6A0 exception, 0084A6B0 bad_alloc;
 // 000D15C0 throw_exception, 000E9D30 sp_enable_shared_from_this, 0084A2C0 vtable of the embedded member class. Field meanings UNKNOWN.
-// SYMBOL: func_00398B10
+// SYMBOL: Message_MsgSetExternalTakeOnVelocity_MakeSharedPtr2
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -245,7 +245,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgSetExternalTakeOnVelocity* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00398B10(const char* a0) {
+extern "C" UnkSharedPtr Message_MsgSetExternalTakeOnVelocity_MakeSharedPtr2(const char* a0) {
     HeapStack_Push(2);
     Message_MsgSetExternalTakeOnVelocity* p = new Message_MsgSetExternalTakeOnVelocity(a0);
     HeapStack_Pop();
@@ -260,7 +260,7 @@ extern "C" UnkSharedPtr func_00398B10(const char* a0) {
 // 0084A630, 0084A640, 0084A650) with fields from +0x10: ms.
 // Overlay copies of the boost vtables: 00856F10 sp_counted_impl_p, 0084A720 sp_counted_base, 0084A6A0 exception, 0084A6B0 bad_alloc;
 // 000D15C0 throw_exception, 000E9D30 sp_enable_shared_from_this, 0084A2C0 vtable of the embedded member class. Field meanings UNKNOWN.
-// SYMBOL: func_003D0910
+// SYMBOL: Message_MsgSetPosition_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -329,7 +329,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgSetPosition* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_003D0910(const char* a0) {
+extern "C" UnkSharedPtr Message_MsgSetPosition_MakeSharedPtr(const char* a0) {
     HeapStack_Push(2);
     Message_MsgSetPosition* p = new Message_MsgSetPosition(a0);
     HeapStack_Pop();
@@ -344,7 +344,7 @@ extern "C" UnkSharedPtr func_003D0910(const char* a0) {
 // 0084A630, 0084A640, 00856168) with fields from +0x10: ms.
 // Overlay copies of the boost vtables: 00856150 sp_counted_impl_p, 0084A720 sp_counted_base, 0084A6A0 exception, 0084A6B0 bad_alloc;
 // 000D15C0 throw_exception, 000E9D30 sp_enable_shared_from_this, 0084A2C0 vtable of the embedded member class. Field meanings UNKNOWN.
-// SYMBOL: func_004151B0
+// SYMBOL: Message_MsgSetExternalTakeOnVelocity_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -413,7 +413,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgSetExternalTakeOnVelocity* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_004151B0(const char* a0) {
+extern "C" UnkSharedPtr Message_MsgSetExternalTakeOnVelocity_MakeSharedPtr(const char* a0) {
     HeapStack_Push(2);
     Message_MsgSetExternalTakeOnVelocity* p = new Message_MsgSetExternalTakeOnVelocity(a0);
     HeapStack_Pop();
@@ -428,7 +428,7 @@ extern "C" UnkSharedPtr func_004151B0(const char* a0) {
 // 0084A630, 0084A640, 00858DD8) with fields from +0x10: ms.
 // Overlay copies of the boost vtables: 00858DC0 sp_counted_impl_p, 0084A720 sp_counted_base, 0084A6A0 exception, 0084A6B0 bad_alloc;
 // 000D15C0 throw_exception, 000E9D30 sp_enable_shared_from_this, 0084A2C0 vtable of the embedded member class. Field meanings UNKNOWN.
-// SYMBOL: func_00427FD0
+// SYMBOL: Message_MsgSetPositionPeculiarForSonic_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -497,7 +497,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgSetPositionPeculiarForSonic* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00427FD0(const char* a0) {
+extern "C" UnkSharedPtr Message_MsgSetPositionPeculiarForSonic_MakeSharedPtr(const char* a0) {
     HeapStack_Push(2);
     Message_MsgSetPositionPeculiarForSonic* p = new Message_MsgSetPositionPeculiarForSonic(a0);
     HeapStack_Pop();
@@ -512,7 +512,7 @@ extern "C" UnkSharedPtr func_00427FD0(const char* a0) {
 // 0084A630, 0084A640, 00858DA8) with fields from +0x10: ms.
 // Overlay copies of the boost vtables: 00858D90 sp_counted_impl_p, 0084A720 sp_counted_base, 0084A6A0 exception, 0084A6B0 bad_alloc;
 // 000D15C0 throw_exception, 000E9D30 sp_enable_shared_from_this, 0084A2C0 vtable of the embedded member class. Field meanings UNKNOWN.
-// SYMBOL: func_00428190
+// SYMBOL: Message_MsgSetPositionOnDodaiForEvil_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -581,7 +581,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgSetPositionOnDodaiForEvil* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00428190(const char* a0) {
+extern "C" UnkSharedPtr Message_MsgSetPositionOnDodaiForEvil_MakeSharedPtr(const char* a0) {
     HeapStack_Push(2);
     Message_MsgSetPositionOnDodaiForEvil* p = new Message_MsgSetPositionOnDodaiForEvil(a0);
     HeapStack_Pop();
@@ -596,7 +596,7 @@ extern "C" UnkSharedPtr func_00428190(const char* a0) {
 // 0084A630, 0084A640, 0085A828) with fields from +0x10: ms.
 // Overlay copies of the boost vtables: 0085A810 sp_counted_impl_p, 0084A720 sp_counted_base, 0084A6A0 exception, 0084A6B0 bad_alloc;
 // 000D15C0 throw_exception, 000E9D30 sp_enable_shared_from_this, 0084A2C0 vtable of the embedded member class. Field meanings UNKNOWN.
-// SYMBOL: func_00484C60
+// SYMBOL: Message_MsgExternalTakeAddVelocity_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -665,7 +665,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgExternalTakeAddVelocity* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00484C60(const char* a0) {
+extern "C" UnkSharedPtr Message_MsgExternalTakeAddVelocity_MakeSharedPtr(const char* a0) {
     HeapStack_Push(2);
     Message_MsgExternalTakeAddVelocity* p = new Message_MsgExternalTakeAddVelocity(a0);
     HeapStack_Pop();

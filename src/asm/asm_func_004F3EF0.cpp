@@ -4,7 +4,7 @@ extern "C" void func_000E1670(void);
 extern "C" void func_000E18A0(void);
 extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_001ED750(void);
-extern "C" void func_003C2670(void);
+extern "C" void Message_MsgEndEvilAction_MakeSharedPtr(void);
 extern "C" void func_003EC5F0(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
@@ -57,7 +57,7 @@ L004F3F78:
     lui a1, 0x81
     addiu a0, sp, 0x28
     addiu a1, a1, 0x4D38
-    jal func_003C2670
+    jal Message_MsgEndEvilAction_MakeSharedPtr
     sw zero, 0x210(s0)
     lw v1, 0x28(sp)
     lw v0, 0x2C(sp)

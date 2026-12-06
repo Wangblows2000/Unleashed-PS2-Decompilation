@@ -21,7 +21,7 @@ class boost_detail_sp_counted_impl_p_Message_MsgSetPlayerAutoWalk : public boost
 class std_exception { public: virtual ~std_exception() {} };
 class std_bad_alloc : public std_exception { public: virtual ~std_bad_alloc() {} };
 struct SP { Message_MsgSetPlayerAutoWalk* px; boost_detail_sp_counted_impl_p_Message_MsgSetPlayerAutoWalk* pn; };
-extern "C" void func_00390410(SP* out, void* s) {
+extern "C" void Message_MsgSetPlayerAutoWalk_MakeSharedPtr(SP* out, void* s) {
     HeapStack_Push(2);
     Message_MsgSetPlayerAutoWalk* p = new Message_MsgSetPlayerAutoWalk(s);
     HeapStack_Pop();
@@ -35,3 +35,4 @@ extern "C" void func_00390410(SP* out, void* s) {
     }
     func_000E9D30(&out->pn, p, p);
 }
+/* Message_MsgSetPlayerAutoWalk_MakeSharedPtr was func_00390410 (address 0x00390410); evidence: analysis/naming/names.csv */

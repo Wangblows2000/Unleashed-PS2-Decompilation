@@ -33,7 +33,7 @@ extern "C" s32 SQVM_Execute(S* s, TV* nil, s32 top, s32 a, s32 b, TV* res, s32 c
 extern "C" void SQVM_Push(S* s, TV* res);
 inline void seterr(S* s) { s->v40 = TV(0x08000010, func_0013EB80(s->f80, D_007AAD30, -1)); }
 inline s32 status(S* s) { if (s->f88) return 2; if (s->f64) return 1; return 0; }
-extern "C" s32 func_0011AE90(S* s, s32 a1, s32 a2, s32 a3) {
+extern "C" s32 SQVM_WakeUp(S* s, s32 a1, s32 a2, s32 a3) {
     TV res;
     if (s->f88 == 0) {
         seterr(s);
@@ -56,3 +56,4 @@ extern "C" s32 func_0011AE90(S* s, s32 a1, s32 a2, s32 a3) {
     if (a2) SQVM_Push(s, &res);
     return 0;
 }
+/* SQVM_WakeUp was func_0011AE90 (address 0x0011AE90); evidence: analysis/naming/names.csv */

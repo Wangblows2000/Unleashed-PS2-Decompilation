@@ -81,7 +81,7 @@ extern "C" void func_001EA0E0(W16Tree_001EA0E0* t, W16Node_001EA0E0* n) {
 // 001EB100 called, recursion calls itself), written out explicitly (reconstruction device). Level 0 inlines ~pair:
 // `if (&value)` around explicit member destructor calls (each inlined destructor adds its own `this` check).
 // STRUCTURE CONFIRMED by byte match; value types TENTATIVE (read from the code).
-// SYMBOL: func_001EAE90
+// SYMBOL: MslRbTree_EraseSubtree
 #include "common.h"
 void operator delete(void* p);
 #ifndef DEF_W16_C_0084A2C0
@@ -117,11 +117,11 @@ extern "C" void* func_001EB160(W16Tree_001EAE90* t);
 extern "C" void* func_001EB110(W16Tree_001EAE90* t);
 extern "C" void func_001EB120(void* alloc, CD_CVector_28* p);
 extern "C" void func_001EB100(void* alloc, W16Node_001EAE90* p, u32 n);
-extern "C" void func_001EAE90(W16Tree_001EAE90* t, W16Node_001EAE90* n);
+extern "C" void MslRbTree_EraseSubtree(W16Tree_001EAE90* t, W16Node_001EAE90* n);
 
 inline void w16_erase2_001EAE90(W16Tree_001EAE90* t, W16Node_001EAE90* n) {
-    if (n->left) func_001EAE90(t, n->left);
-    if (n->right) func_001EAE90(t, n->right);
+    if (n->left) MslRbTree_EraseSubtree(t, n->left);
+    if (n->right) MslRbTree_EraseSubtree(t, n->right);
     func_001EB120(func_001EB160(t), &n->value);
     func_001EB100(func_001EB110(t), n, 1);
 }
@@ -133,7 +133,7 @@ inline void w16_erase1_001EAE90(W16Tree_001EAE90* t, W16Node_001EAE90* n) {
     func_001EB110(t);
     operator delete(n);
 }
-extern "C" void func_001EAE90(W16Tree_001EAE90* t, W16Node_001EAE90* n) {
+extern "C" void MslRbTree_EraseSubtree(W16Tree_001EAE90* t, W16Node_001EAE90* n) {
     if (n->left) w16_erase1_001EAE90(t, n->left);
     if (n->right) w16_erase1_001EAE90(t, n->right);
     if (&n->value) n->value.second.~W16Hold_0084A2C0();

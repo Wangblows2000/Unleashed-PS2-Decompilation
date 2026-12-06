@@ -47,7 +47,7 @@ extern f32 D_00872E4C;
 extern "C" char D_007B1930[];
 extern "C" V D_007C2DD0;
 extern "C" {
-UnkSharedPtr func_00192C70();
+UnkSharedPtr Message_MsgGetReactionPlateInfo_MakeSharedPtr();
 void func_0016E8B0(S18* s, const char* f, s32 l, void* a, UnkSharedPtr sp);
 V func_0016DE60(S18* s);
 V func_000ED2F0(void* a, const V& b);
@@ -65,7 +65,7 @@ extern "C" void func_00189FD0(S18* s, void* arg) {
     if (arg) {
         u32 h;
         f32 sc;
-        UnkSharedPtr x = func_00192C70();
+        UnkSharedPtr x = Message_MsgGetReactionPlateInfo_MakeSharedPtr();
         func_0016E8B0(s, D_007B1930, 0x1183, arg, x);
         f32 lim;
         func_000DB420(&d, func_0016F6D0(func_001F93C0(func_000ED2F0((char*)x.px + 0x20, func_0016DE60(s))),

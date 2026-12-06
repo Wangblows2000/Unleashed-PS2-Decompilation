@@ -7,7 +7,7 @@ struct G { char pad[0xC]; int a; };
 extern "C" G* D_0077F760[];
 extern char D_007AD3D0[];
 struct T { int* p0; int* p4; };
-extern "C" T* func_00160510(T* t, int* a) {
+extern "C" T* RefCountedPtr_ConstructFromRaw(T* t, int* a) {
     t->p0 = a;
     t->p4 = 0;
     if (t->p0) {
@@ -22,3 +22,4 @@ extern "C" T* func_00160510(T* t, int* a) {
     }
     return t;
 }
+/* RefCountedPtr_ConstructFromRaw was func_00160510 (address 0x00160510); evidence: analysis/naming/names.csv */

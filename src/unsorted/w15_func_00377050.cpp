@@ -5,11 +5,11 @@
 #include "common.h"
 extern "C" void func_003206F0(void*);
 extern "C" void func_00320790(void*, s32);
-extern "C" s32 func_003204A0(void*, s32);
+extern "C" s32 MObjectSq_DeletingDestruct(void*, s32);
 extern "C" s32 func_00377050(s32 p0, s32 p1) {
     u32 l20[4];
     func_003206F0((u8*)&l20);
     func_00320790((u8*)&l20, p1);
-    s32 r2 = func_003204A0((u8*)&l20, -1);
+    s32 r2 = MObjectSq_DeletingDestruct((u8*)&l20, -1);
     return r2;
 }

@@ -31,7 +31,7 @@ extern "C" void HeapStack_Pop();
 extern "C" void func_000D15C0(const std_exception& e);
 extern "C" void func_000E9D30(void* pn, void* p, void* q);
 struct R { Message_MsgPlayPlayer* px; boost_detail_sp_counted_base* pi; };
-extern "C" void func_003908C0(R* t, const int* a, const f32* b, int c) {
+extern "C" void Message_MsgPlayPlayer_MakeSharedPtr(R* t, const int* a, const f32* b, int c) {
     HeapStack_Push(2);
     Message_MsgPlayPlayer* o = new Message_MsgPlayPlayer(*a, *b, c);
     HeapStack_Pop();
@@ -44,3 +44,4 @@ extern "C" void func_003908C0(R* t, const int* a, const f32* b, int c) {
     }
     func_000E9D30(&t->pi, o, o);
 }
+/* Message_MsgPlayPlayer_MakeSharedPtr was func_003908C0 (address 0x003908C0); evidence: analysis/naming/names.csv */

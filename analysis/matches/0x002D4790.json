@@ -2,7 +2,7 @@
   "function": "0x002D4790",
   "module": "SLUS_218.46",
   "size": 500,
-  "symbol": "func_002D4790",
+  "symbol": "VectorBool_InsertFill",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -231,13 +231,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "6b1dd4c9f4b44e3b8bb9aad0cf3461d66c5be6b0dfaba5e8e3eed99c4473f506",
     "source": "src/gameplay/t110_func_002D4790.cpp",
-    "source_sha256": "4b38d373cb0ebe1cdcd4223a1fe1eaf1b6431c16d64103552c8f3eaed9553634",
+    "source_sha256": "a3af30ca947d927280e2aff8eb2388e32bf4783103dcf032346af9c1c8c0e558",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "58b60b5eb75ae7c697983b3afe4eac39d3561eff02056ec26f99469c9dff3215",
+    "object_sha256": "f45d3db5107c4f5375b9a525795b0cfbcf034f5e77484e193998a15eba947325",
     "compiled_function_sha256": "df44e2066aceb7f592c6f511977badd8ed48f1fce3e5aa7ffff702faf1a7e92e"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

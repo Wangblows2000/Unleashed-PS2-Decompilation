@@ -8,7 +8,7 @@ struct Self1095A0 : A0, B1 { char rest[0x13C - 0x24 + 0x20]; };
 class CC_CCharacterProxy { public: virtual void v0(); char pad[0x1AC]; CC_CCharacterProxy(B1* b, int a, void* c, void* d, int e, void* f); };
 extern "C" int func_001F0E10(int a, int b, int* c);
 extern "C" void func_00212E30(void* p, void* q);
-extern "C" void func_00109BB0(void* it, void* a, void* b, void* c);
+extern "C" void List_InsertPtr(void* it, void* a, void* b, void* c);
 extern "C" u8 D_007C2DD0[];
 extern "C" u8 D_007C2DC0[];
 extern int D_00872F94;
@@ -24,10 +24,10 @@ extern "C" int func_001095A0(Self1095A0* self, int a1, int a2) {
     v = new CC_CCharacterProxy(self, y, D_007C2DD0, D_007C2DC0, D_00872F94, D_007C2DD0);
     func_00212E30(v, &CVector(0.0f, 1.0f, 0.0f));
     p1 = (char*)self + 0x140;
-    func_00109BB0(&it1, (char*)self + 0x13C, &p1, &x);
+    List_InsertPtr(&it1, (char*)self + 0x13C, &p1, &x);
     p2 = (char*)self + 0x14C;
-    func_00109BB0(&it2, (char*)self + 0x148, &p2, &y);
+    List_InsertPtr(&it2, (char*)self + 0x148, &p2, &y);
     p3 = (char*)self + 0x158;
-    func_00109BB0(&it3, (char*)self + 0x154, &p3, &v);
+    List_InsertPtr(&it3, (char*)self + 0x154, &p3, &v);
     return 1;
 }

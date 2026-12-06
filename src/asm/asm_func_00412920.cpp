@@ -9,7 +9,7 @@ extern "C" void func_001F94C0(void);
 extern "C" void func_001F94F0(void);
 extern "C" void func_001F9D00(void);
 extern "C" void func_001FA0A0(void);
-extern "C" void func_003C2360(void);
+extern "C" void Message_MsgStartEvilAction_MakeSharedPtr(void);
 extern "C" void func_003D7DB0(void);
 #pragma schedule off
 extern "C" asm void func_00412920(void) {
@@ -23,7 +23,7 @@ extern "C" asm void func_00412920(void) {
     swc1 $f20, 0x0(sp)
     daddu s0, a0, zero
     sb v0, 0x21A(a0)
-    jal func_003C2360
+    jal Message_MsgStartEvilAction_MakeSharedPtr
     addiu a0, sp, 0x138
     lw v1, 0x138(sp)
     lw v0, 0x13C(sp)

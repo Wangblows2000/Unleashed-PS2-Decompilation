@@ -15,7 +15,7 @@ class boost_detail_sp_counted_impl_p_Message_MsgSetPosSlidingQTE : public boost_
 class std_exception { public: virtual ~std_exception() {} };
 class std_bad_alloc : public std_exception { public: virtual ~std_bad_alloc() { func_000D15C0(this); } };
 struct SP { Message_MsgSetPosSlidingQTE* p; boost_detail_sp_counted_base* c; };
-extern "C" void func_00692BC0(SP* s, f32* f, f32* g) {
+extern "C" void Message_MsgSetPosSlidingQTE_MakeSharedPtr(SP* s, f32* f, f32* g) {
   HeapStack_Push(2);
   Message_MsgSetPosSlidingQTE* p = new Message_MsgSetPosSlidingQTE(*f, *g);
   HeapStack_Pop();
@@ -28,3 +28,4 @@ extern "C" void func_00692BC0(SP* s, f32* f, f32* g) {
   }
   func_000E9D30(&s->c, p, p);
 }
+/* Message_MsgSetPosSlidingQTE_MakeSharedPtr was func_00692BC0 (address 0x00692BC0); evidence: analysis/naming/names.csv */

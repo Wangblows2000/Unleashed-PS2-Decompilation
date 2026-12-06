@@ -56,7 +56,7 @@ extern "C" void func_000D15C0(const std_exception& e);
 extern "C" void func_000E9D30(void* pn, void* p, void* q);
 struct R { Message_MsgPushCameraController* px; boost_detail_sp_counted_base* pi; };
 inline void T102Throw() { std_bad_alloc e; func_000D15C0(e); }
-extern "C" void func_002DF3C0(R* t, const SP* a, const f32* b) {
+extern "C" void Message_MsgPushCameraController_MakeSharedPtr(R* t, const SP* a, const f32* b) {
     Tag tag;
     HeapStack_Push(2);
     Message_MsgPushCameraController* o = new Message_MsgPushCameraController(*a, *b, tag);
@@ -70,3 +70,4 @@ extern "C" void func_002DF3C0(R* t, const SP* a, const f32* b) {
     }
     func_000E9D30(&t->pi, o, o);
 }
+/* Message_MsgPushCameraController_MakeSharedPtr was func_002DF3C0 (address 0x002DF3C0); evidence: analysis/naming/names.csv */

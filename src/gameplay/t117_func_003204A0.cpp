@@ -64,7 +64,7 @@ struct S {
     void* vt;
     P* p;
 };
-extern "C" S* func_003204A0(S* self, s16 flag) {
+extern "C" S* MObjectSq_DeletingDestruct(S* self, s16 flag) {
     if (self) {
         *(void**)self = D_008540F0;
         P* p = self->p;
@@ -85,3 +85,4 @@ extern "C" S* func_003204A0(S* self, s16 flag) {
     }
     return self;
 }
+/* MObjectSq_DeletingDestruct was func_003204A0 (address 0x003204A0); evidence: analysis/naming/names.csv */

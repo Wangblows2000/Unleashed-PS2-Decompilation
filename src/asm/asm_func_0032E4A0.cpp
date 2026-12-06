@@ -16,9 +16,9 @@ extern "C" void func_001FA1B0(void);
 extern "C" void Message_MsgGetVelocity_MakeSharedPtr(void);
 extern "C" void Message_MsgGetOldPosition_MakeSharedPtr(void);
 extern "C" void Message_MsgGetMaxVelocity_MakeSharedPtr(void);
-extern "C" void func_0032F1A0(void);
+extern "C" void Message_MsgGetSonicGearMinVelicity_MakeSharedPtr(void);
 extern "C" void Message_MsgActionChain_MakeSharedPtr(void);
-extern "C" void func_0032F500(void);
+extern "C" void Message_MsgApplyImpulse_MakeSharedPtr2(void);
 extern "C" void func_00516E40(void);
 #pragma schedule off
 extern "C" asm void func_0032E4A0(void) {
@@ -320,7 +320,7 @@ L0032E7C4:
     addiu a1, sp, 0x5C
     addiu a2, sp, 0x26C
     sw zero, 0x26C(sp)
-    jal func_0032F1A0
+    jal Message_MsgGetSonicGearMinVelicity_MakeSharedPtr
     sw zero, 0x268(sp)
     lw v1, 0x228(sp)
     lw v0, 0x22C(sp)
@@ -495,7 +495,7 @@ L0032EAE8:
     addiu t1, t1, 0x4C28
     addiu t2, t2, 0x4C30
     addiu t3, t3, 0x4C38
-    jal func_0032F500
+    jal Message_MsgApplyImpulse_MakeSharedPtr2
     swc1 $f0, 0x264(sp)
     lw v1, 0x208(sp)
     lw v0, 0x20C(sp)

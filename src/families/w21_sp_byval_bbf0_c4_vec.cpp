@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x0038D1F0 (292 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: v = func_001F9C80(D_00872F48->unk120) (CVector vector temp returned by value); sp = func_00390410(&v); InvokeTargetByIdWithFileLine(self + 32, D_007EE3D0, 1855, self->unkC4, sp)
+// Family template: v = func_001F9C80(D_00872F48->unk120) (CVector vector temp returned by value); sp = Message_MsgSetPlayerAutoWalk_MakeSharedPtr(&v); InvokeTargetByIdWithFileLine(self + 32, D_007EE3D0, 1855, self->unkC4, sp)
 // with the boost::shared_ptr result copied into the by-value argument and released; returns 1. Roles UNKNOWN (TENTATIVE).
 // SYMBOL: func_0038D1F0
 #include "common.h"
@@ -85,11 +85,11 @@ struct W21G { u8 pad[0x120]; u8 unk120[16]; };
 extern W21G* D_00872F48;
 extern u8 D_007EE3D0[];
 extern "C" CVector func_001F9C80(void* a);
-extern "C" W21SpObj func_00390410(CVector* v);
+extern "C" W21SpObj Message_MsgSetPlayerAutoWalk_MakeSharedPtr(CVector* v);
 extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, u32 c, W21SpObj sp);
 extern "C" s32 func_0038D1F0(W21S* self) {
     CVector v = func_001F9C80(D_00872F48->unk120);
-    W21SpObj sp = func_00390410(&v);
+    W21SpObj sp = Message_MsgSetPlayerAutoWalk_MakeSharedPtr(&v);
     InvokeTargetByIdWithFileLine((u8*)self + 32, D_007EE3D0, 1855, self->unkC4, sp);
     return 1;
 }

@@ -9,7 +9,7 @@ extern "C" void func_002AFC50(void);
 extern "C" void func_002C2510(void);
 extern "C" void func_002C5000(void);
 extern "C" void func_002C5D30(void);
-extern "C" void func_004A7670(void);
+extern "C" void Message_MsgShakeCamera_MakeSharedPtr_2(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
 extern "C" asm void func_004A6CD0(void) {
@@ -205,7 +205,7 @@ L004A6F18:
     sw v1, 0x4C(sp)
     sw v0, 0x44(sp)
     sw zero, 0x40(sp)
-    jal func_004A7670
+    jal Message_MsgShakeCamera_MakeSharedPtr_2
     sw zero, 0x48(sp)
     lw v1, 0x58(sp)
     lw v0, 0x5C(sp)

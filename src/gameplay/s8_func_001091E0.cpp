@@ -8,7 +8,7 @@ struct CC_CShapeCollision {
 };
 struct It { int a; };
 extern "C" void func_001ECFB0(int, CC_CShapeCollision*);
-extern "C" void func_00109BB0(It*, char*, char**, CC_CShapeCollision**);
+extern "C" void List_InsertPtr(It*, char*, char**, CC_CShapeCollision**);
 extern int D_00872F94;
 extern int D_00872F48;
 extern "C" int func_001091E0(char* self, int a) {
@@ -17,6 +17,6 @@ extern "C" int func_001091E0(char* self, int a) {
     p->v3(D_00872F94);
     func_001ECFB0(D_00872F48, p);
     char* e = self + 0x134;
-    func_00109BB0(&out, self + 0x130, &e, &p);
+    List_InsertPtr(&out, self + 0x130, &e, &p);
     return 1;
 }

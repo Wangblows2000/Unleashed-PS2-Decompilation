@@ -6,7 +6,7 @@ extern char D_0084A6A0[];
 extern char D_007AD450[];
 int func_00681AF0(void* s);
 void* func_000D6BE0(int n);
-void func_00160510(void* p, void* q);
+void RefCountedPtr_ConstructFromRaw(void* p, void* q);
 void func_006819D8(void* d, void* s);
 void func_000D15C0(void* p);
 void func_00160490(void* p, int f);
@@ -19,7 +19,7 @@ void func_001602B0(int* t) {
         void** p = &l.m;
         l.vp = D_0084B350;
         int n = func_00681AF0(D_007AD450);
-        func_00160510(p, func_000D6BE0(n + 1));
+        RefCountedPtr_ConstructFromRaw(p, func_000D6BE0(n + 1));
         func_006819D8(*p, D_007AD450);
         l.vp = D_0084B340;
         func_000D15C0(&l);

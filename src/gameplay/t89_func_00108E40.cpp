@@ -18,7 +18,7 @@ extern "C" void* hkpRigidBody_Construct(void*, Desc*);
 extern "C" void func_00215630(CC_CRigidBody_2*, s32);
 extern "C" void func_002153F0(CC_CRigidBody_2*, void*);
 extern "C" void func_001ECFB0(s32, CC_CRigidBody_2*);
-extern "C" void func_00109BB0(void*, void*, void*, void*);
+extern "C" void List_InsertPtr(void*, void*, void*, void*);
 extern s32 D_00872F58;
 extern s32 D_00872F94;
 extern s32 D_00872F48;
@@ -46,8 +46,8 @@ extern "C" s32 func_00108E40(Obj* o, s32 k, f32 x, f32 y, f32 z) {
     func_002153F0(q, D_007C2DD0);
     func_001ECFB0(D_00872F48, q);
     t1 = o->m104;
-    func_00109BB0(&h1, o->m100, &t1, &r);
+    List_InsertPtr(&h1, o->m100, &t1, &r);
     t2 = o->m110;
-    func_00109BB0(&h2, o->m10C, &t2, &q);
+    List_InsertPtr(&h2, o->m10C, &t2, &q);
     return 1;
 }

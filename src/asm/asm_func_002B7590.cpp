@@ -5,7 +5,7 @@ extern "C" void func_000D6BD0(void);
 extern "C" void func_000DB420(void);
 extern "C" void func_000DCC90(void);
 extern "C" void func_000E9D30(void);
-extern "C" void func_000FE660(void);
+extern "C" void Vector_Insert(void);
 extern "C" void func_001FA1B0(void);
 extern "C" void func_001FA410(void);
 extern "C" void func_001FA490(void);
@@ -110,7 +110,7 @@ L002B7658:
     sll v1, a1, 1
     addu v1, v1, a1
     sll v1, v1, 2
-    jal func_000FE660
+    jal Vector_Insert
     addu a1, v0, v1
     addiu a0, sp, 0x2C0
     jal func_000D2760

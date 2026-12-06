@@ -7,7 +7,7 @@ extern "C" void func_0067B560();
 extern "C" void* func_000D6BD0(u32);
 extern "C" void func_000D6BF0(void*);
 struct V_002A2EB0 { u32 cap; u32 size; u32* data; };
-extern "C" void func_002A2EB0(V_002A2EB0* v, u32 n, u32* val) {
+extern "C" void StdVector_AssignFill_U32(V_002A2EB0* v, u32 n, u32* val) {
     if (v->cap < n) {
         if (n > 0x3FFFFFFFu) {
             func_0067D008(*(void**)(D_0077F760[0] + 0xC), D_007CCCD0);
@@ -37,3 +37,4 @@ extern "C" void func_002A2EB0(V_002A2EB0* v, u32 n, u32* val) {
     }
     v->size = n;
 }
+/* StdVector_AssignFill_U32 was func_002A2EB0 (address 0x002A2EB0); evidence: analysis/naming/names.csv */

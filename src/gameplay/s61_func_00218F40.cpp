@@ -1,5 +1,5 @@
 #include "common.h"
-extern "C" void func_002843D0(void* d, void* s, int t);
+extern "C" void CsdmProject_GetSceneByKey(void* d, void* s, int t);
 extern "C" int func_00286520(void* p);
 extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 extern "C" void func_00287870(void* d, void* s, void* t);
@@ -12,7 +12,7 @@ struct Loc { void* vp; int p; };
 extern "C" void* func_00218F40(void** self, int t, void* u) {
     if (*self) {
         Loc a;
-        func_002843D0(&a, *self, t);
+        CsdmProject_GetSceneByKey(&a, *self, t);
         if (func_00286520(&a)) {
             Loc b;
             func_00287870(&b, func_002864C0(&a), u);

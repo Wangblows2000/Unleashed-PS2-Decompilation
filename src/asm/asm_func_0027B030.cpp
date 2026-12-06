@@ -13,7 +13,7 @@ extern "C" void func_000FD090(void);
 extern "C" void func_000FD0C0(void);
 extern "C" void func_000FD520(void);
 extern "C" void func_000FDEA0(void);
-extern "C" void func_000FE660(void);
+extern "C" void Vector_Insert(void);
 extern "C" void func_000FEAD0(void);
 extern "C" void func_00119B70(void);
 extern "C" void sq_pushobject(void);
@@ -30,7 +30,7 @@ extern "C" void func_00217920(void);
 extern "C" void func_00219340(void);
 extern "C" void func_00219350(void);
 extern "C" void func_002194A0(void);
-extern "C" void func_00220ED0(void);
+extern "C" void StdVectorString_Reserve(void);
 extern "C" void func_00222FD0(void);
 extern "C" void func_00222FE0(void);
 extern "C" void LoadNcpFilesFromArchive(void);
@@ -146,7 +146,7 @@ L0027B178:
     jal SqObject_GetSize
     addiu a0, sp, 0xE8
     daddu a1, v0, zero
-    jal func_00220ED0
+    jal StdVectorString_Reserve
     addiu a0, s0, 0x44
     b L0027B254
     daddu s1, zero, zero
@@ -178,7 +178,7 @@ L0027B1C4:
     sll v1, a1, 1
     addu v1, v1, a1
     sll v1, v1, 2
-    jal func_000FE660
+    jal Vector_Insert
     addu a1, v0, v1
     addiu a0, sp, 0xB8
     jal func_000D2760

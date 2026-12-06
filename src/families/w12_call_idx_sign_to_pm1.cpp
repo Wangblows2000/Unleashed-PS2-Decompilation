@@ -3,12 +3,12 @@
 
 /* SLUS_218.46 0x00120D40 (40 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: `if (func_0011BD50(a, n) >= 0) return 1; return -1;` with n = (s16)N0 (e.g. -2: a Squirrel stack index). Real names unknown.
-// SYMBOL: func_00120D40
+// Family template: `if (sq_getattributes(a, n) >= 0) return 1; return -1;` with n = (s16)N0 (e.g. -2: a Squirrel stack index). Real names unknown.
+// SYMBOL: sq_getattributes_ToPlusMinus1
 #include "common.h"
-extern "C" s32 func_0011BD50(void* a, s32 n);
-extern "C" s32 func_00120D40(void* a) {
-    if (func_0011BD50(a, (s16)65534) >= 0) return 1;
+extern "C" s32 sq_getattributes(void* a, s32 n);
+extern "C" s32 sq_getattributes_ToPlusMinus1(void* a) {
+    if (sq_getattributes(a, (s16)65534) >= 0) return 1;
     return -1;
 }
 #endif

@@ -22,9 +22,9 @@ extern "C" void func_001FD0F0(void);
 extern "C" void func_001FE260(void);
 extern "C" void func_00201C00(void);
 extern "C" void Message_MsgIsGround_MakeSharedPtr(void);
-extern "C" void func_003D0910(void);
+extern "C" void Message_MsgSetPosition_MakeSharedPtr(void);
 extern "C" void Message_MsgGetRotation_MakeSharedPtr(void);
-extern "C" void func_00427E90(void);
+extern "C" void Message_MsgSetRotation_MakeSharedPtr(void);
 #pragma schedule off
 extern "C" asm void func_004D1A10(void) {
     addiu sp, sp, -0x320
@@ -447,7 +447,7 @@ L004D1F5C:
     lwc1 $f0, 0x7C(sp)
     swc1 $f2, 0x200(sp)
     swc1 $f1, 0x204(sp)
-    jal func_003D0910
+    jal Message_MsgSetPosition_MakeSharedPtr
     swc1 $f0, 0x20C(sp)
     lw v1, 0x2B8(sp)
     lw v0, 0x2BC(sp)
@@ -509,7 +509,7 @@ L004D20F4:
 L004D213C:
     addiu a0, sp, 0x2A8
 L004D2140:
-    jal func_00427E90
+    jal Message_MsgSetRotation_MakeSharedPtr
     addiu a1, sp, 0x200
     lw v1, 0x2A8(sp)
     lw v0, 0x2AC(sp)

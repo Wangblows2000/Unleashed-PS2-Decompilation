@@ -30,7 +30,7 @@ static inline s32 get_int(const CD_SquirrelObject& t) {
     func_00119B70(D_00872F70);
     return v;
 }
-extern "C" void func_001E99B0(void* src, void* map, s32 v, u32 key, const Str* name, s32 a, s32 b) {
+extern "C" void SqTable_ReadUIntToAnyMap(void* src, void* map, s32 v, u32 key, const Str* name, s32 a, s32 b) {
     put(map, key, v);
     Str* s = func_002E1810(a, b);
     if (func_002DDEC0(src, s->c_str())) {
@@ -41,3 +41,4 @@ extern "C" void func_001E99B0(void* src, void* map, s32 v, u32 key, const Str* n
         }
     }
 }
+/* SqTable_ReadUIntToAnyMap was func_001E99B0 (address 0x001E99B0); evidence: analysis/naming/names.csv */

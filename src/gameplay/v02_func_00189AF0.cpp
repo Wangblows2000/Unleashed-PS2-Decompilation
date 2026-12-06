@@ -37,7 +37,7 @@ public:
 extern "C" s32 D_00870BAC;
 extern "C" const char D_007B1930[];
 extern "C" void func_00189FD0(void* o, int f);
-extern "C" SP func_00192C70();
+extern "C" SP Message_MsgGetReactionPlateInfo_MakeSharedPtr();
 extern "C" void func_0016E8B0(void* o, const char* s, int n, void* a, SP p);
 extern "C" CVector func_00189010(void* o);
 extern "C" CVector func_0016FF70(const CVector& v);
@@ -51,7 +51,7 @@ extern "C" void func_00189AF0(char* o, void* a, void* b) {
         func_00189FD0(o, 0);
         return;
     }
-    SP s = func_00192C70();
+    SP s = Message_MsgGetReactionPlateInfo_MakeSharedPtr();
     func_0016E8B0(o, D_007B1930, 0x111A, a, s);
     if (b) {
         func_000DB420(o + 0x290, func_0016FF70(func_00189010(o)));

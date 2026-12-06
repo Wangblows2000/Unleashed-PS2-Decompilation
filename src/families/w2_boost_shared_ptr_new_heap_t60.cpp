@@ -311,7 +311,7 @@ extern "C" UnkSharedPtr func_003287D0(const u32& a, const void* b, const void* c
 // 0x50 whose inline constructor zeroes 3 words through a local pointer in a counted loop (indexing the member
 // array directly, or a pointer-walking element-array construction, gives different code); T's constructor takes a by value (the caller's load of a comes first). shared_count part as in boost_shared_ptr_new (fixed main-executable
 // addresses; impl vtable 0084EC20). Member names and argument types are unknown (TENTATIVE).
-// SYMBOL: func_00359D20
+// SYMBOL: Message_MsgDamage_MakeSharedPtr_3
 #include "common.h"
 #ifndef DEF_W2_SP_NEW_HEAP_COMMON
 #define DEF_W2_SP_NEW_HEAP_COMMON
@@ -393,7 +393,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgDamage* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00359D20(const u32& a, const void* b, const void* c) {
+extern "C" UnkSharedPtr Message_MsgDamage_MakeSharedPtr_3(const u32& a, const void* b, const void* c) {
     HeapStack_Push(2);
     Message_MsgDamage* p = new Message_MsgDamage(a, b, c);
     HeapStack_Pop();
@@ -411,7 +411,7 @@ extern "C" UnkSharedPtr func_00359D20(const u32& a, const void* b, const void* c
 // 0x50 whose inline constructor zeroes 3 words through a local pointer in a counted loop (indexing the member
 // array directly, or a pointer-walking element-array construction, gives different code); T's constructor takes a by value (the caller's load of a comes first). shared_count part as in boost_shared_ptr_new (fixed main-executable
 // addresses; impl vtable 0084EC20). Member names and argument types are unknown (TENTATIVE).
-// SYMBOL: func_00380F80
+// SYMBOL: Message_MsgDamage_MakeSharedPtr_4
 #include "common.h"
 #ifndef DEF_W2_SP_NEW_HEAP_COMMON
 #define DEF_W2_SP_NEW_HEAP_COMMON
@@ -493,7 +493,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgDamage* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00380F80(const u32& a, const void* b, const void* c) {
+extern "C" UnkSharedPtr Message_MsgDamage_MakeSharedPtr_4(const u32& a, const void* b, const void* c) {
     HeapStack_Push(2);
     Message_MsgDamage* p = new Message_MsgDamage(a, b, c);
     HeapStack_Pop();

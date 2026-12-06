@@ -32,7 +32,7 @@ extern "C" void HeapStack_Pop();
 extern "C" void func_000D15C0(const std_exception& e);
 extern "C" void func_000E9D30(void* pn, void* p, void* q);
 struct R { Message_MsgSetRotation* px; boost_detail_sp_counted_base* pi; };
-extern "C" void func_00427E90(R* t, const Q* a) {
+extern "C" void Message_MsgSetRotation_MakeSharedPtr(R* t, const Q* a) {
     HeapStack_Push(2);
     Message_MsgSetRotation* o = new Message_MsgSetRotation(*a);
     HeapStack_Pop();
@@ -45,3 +45,4 @@ extern "C" void func_00427E90(R* t, const Q* a) {
     }
     func_000E9D30(&t->pi, o, o);
 }
+/* Message_MsgSetRotation_MakeSharedPtr was func_00427E90 (address 0x00427E90); evidence: analysis/naming/names.csv */

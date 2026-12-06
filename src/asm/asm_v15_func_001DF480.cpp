@@ -15,7 +15,7 @@ extern "C" void func_00183250(void);
 extern "C" void func_001835D0(void);
 extern "C" void func_001856C0(void);
 extern "C" void func_001E8CD0(void);
-extern "C" void func_001E9700(void);
+extern "C" void Message_MsgGetLightSpeedDashPosition_MakeSharedPtr(void);
 extern "C" void func_001F8B20(void);
 extern "C" void func_001F93A0(void);
 extern "C" void func_001F93B0(void);
@@ -244,7 +244,7 @@ L001DF638:
     addiu a0, sp, 0x288
     addiu a1, sp, 0x1C0
     addiu a2, sp, 0x2E8
-    jal func_001E9700
+    jal Message_MsgGetLightSpeedDashPosition_MakeSharedPtr
     addiu a3, sp, 0x2E4
     lw v1, 0x288(sp)
     lw v0, 0x28C(sp)

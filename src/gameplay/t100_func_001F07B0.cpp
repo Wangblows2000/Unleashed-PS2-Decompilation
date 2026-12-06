@@ -48,9 +48,10 @@ struct SPT {
     SCT pn;
     SPT(CC_Message_MsgHitRigidBody* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" SPT func_001F07B0(const CC_000F98C0& a, const CC_000F98C0& b, void* c) {
+extern "C" SPT Message_MsgHitRigidBody_MakeSharedPtr(const CC_000F98C0& a, const CC_000F98C0& b, void* c) {
     HeapStack_Push(2);
     CC_Message_MsgHitRigidBody* p = new CC_Message_MsgHitRigidBody(a, b, c);
     HeapStack_Pop();
     return SPT(p);
 }
+/* Message_MsgHitRigidBody_MakeSharedPtr was func_001F07B0 (address 0x001F07B0); evidence: analysis/naming/names.csv */

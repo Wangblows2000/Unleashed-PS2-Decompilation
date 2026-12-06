@@ -15,7 +15,7 @@ class boost_detail_sp_counted_impl_p_Message_MsgIsBoostSpin : public boost_detai
 class std_exception { public: virtual ~std_exception() {} };
 class std_bad_alloc : public std_exception { public: virtual ~std_bad_alloc() { func_000D15C0(this); } };
 struct SP { Message_MsgIsBoostSpin* p; boost_detail_sp_counted_base* c; };
-extern "C" void func_003CDBF0(SP* s) {
+extern "C" void Message_MsgIsBoostSpin_MakeSharedPtr(SP* s) {
   HeapStack_Push(2);
   Message_MsgIsBoostSpin* p = new Message_MsgIsBoostSpin;
   HeapStack_Pop();
@@ -28,3 +28,4 @@ extern "C" void func_003CDBF0(SP* s) {
   }
   func_000E9D30(&s->c, p, p);
 }
+/* Message_MsgIsBoostSpin_MakeSharedPtr was func_003CDBF0 (address 0x003CDBF0); evidence: analysis/naming/names.csv */

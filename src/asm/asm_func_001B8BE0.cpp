@@ -13,7 +13,7 @@ extern "C" void func_00176D50(void);
 extern "C" void func_001856C0(void);
 extern "C" void func_001856D0(void);
 extern "C" void func_001856E0(void);
-extern "C" void func_001B36A0(void);
+extern "C" void Message_MsgCameraBeginQuickStep_MakeSharedPtr(void);
 extern "C" void func_001B8940(void);
 extern "C" void func_001B8A20(void);
 extern "C" void func_001E6A50(void);
@@ -154,7 +154,7 @@ L001B8DA8:
 L001B8DC0:
     jal func_00176D50
     nop
-    jal func_001B36A0
+    jal Message_MsgCameraBeginQuickStep_MakeSharedPtr
     addiu a0, sp, 0x98
     lw v1, 0x98(sp)
     lw v0, 0x9C(sp)

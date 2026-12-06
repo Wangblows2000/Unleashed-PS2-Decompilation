@@ -30,7 +30,7 @@ extern "C" CVector func_001F9CF0(void*);
 extern "C" CVector func_001F9C80(void*);
 extern "C" CVector func_001F93C0(const CVector&);
 extern "C" CVector func_0016F6D0(f32, const CVector&);
-extern "C" SpD func_003D78D0(const CVector&, const CVector&, const CVector&, const f32&, const bool&, const s32&, char*);
+extern "C" SpD Message_MsgApplyImpulse_MakeSharedPtr(const CVector&, const CVector&, const CVector&, const f32&, const bool&, const s32&, char*);
 extern "C" SpE Message_MsgActionChain_MakeSharedPtr(s32*, s32*, const s32&);
 extern "C" void func_0010BD30(void*, char*, s32, void*, Sp, f32);
 extern "C" void InvokeTargetByIdWithFileLine(void*, char*, s32, void*, Sp);
@@ -43,7 +43,7 @@ extern "C" void GimSonicDashPanel_SendApplyImpulse(Self* self) {
     bool on = self->x1A8 != 0;
     s32 n = 1;
     if (self->x19C == 1) n = 3;
-    func_0010BD30(self->x20, D_007F3540, 0x15E, h, func_003D78D0(a, b, e, f, on, n, D_007F3530), 0.0f);
+    func_0010BD30(self->x20, D_007F3540, 0x15E, h, Message_MsgApplyImpulse_MakeSharedPtr(a, b, e, f, on, n, D_007F3530), 0.0f);
     s32 m = 2;
     InvokeTargetByIdWithFileLine(self->x20, D_007F3540, 0x164, h, Message_MsgActionChain_MakeSharedPtr(&self->x194, &self->x198, m));
 }

@@ -39,7 +39,7 @@ extern "C" void func_00224C80();
 extern "C" s32 func_00119AD0(void*);
 extern "C" void func_00118F20(void*);
 extern "C" void sq_pushstring(void*, char*, s32);
-extern "C" s32 func_0011A5C0(void*, s32);
+extern "C" s32 sq_rawget(void*, s32);
 extern "C" void sq_settop(void*, s32);
 extern "C" void func_00119B80(void*, s32);
 extern "C" s32 sq_call(void*, s32, s32, s32);
@@ -49,7 +49,7 @@ extern "C" void func_002E69B0(void* L, T** src) {
     func_00118F20(L);
     sq_pushstring(L, D_007D0308, -1);
     s32 ok;
-    if (func_0011A5C0(L, -2) < 0) {
+    if (sq_rawget(L, -2) < 0) {
         sq_settop(L, top);
         ok = 0;
     } else {

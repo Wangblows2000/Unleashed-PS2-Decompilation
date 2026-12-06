@@ -2,7 +2,7 @@
 extern "C" int func_00119AD0(void*);
 extern "C" void func_00118F20(void*);
 extern "C" void sq_pushstring(void*, int, int);
-extern "C" int func_0011A5C0(void*, int);
+extern "C" int sq_rawget(void*, int);
 extern "C" void sq_settop(void*, int);
 extern "C" void func_00119B80(void*, int);
 extern "C" int sq_call(void*, int, int, int);
@@ -16,7 +16,7 @@ extern "C" void SquirrelObject_Destruct(void*, int);
 extern "C" int SquirrelObject_Construct(void*);
 extern "C" u8 func_0021D3C0[];
 static inline long A(void* L, int top) {
-    if (func_0011A5C0(L, -2) < 0) { sq_settop(L, top); return 0; }
+    if (sq_rawget(L, -2) < 0) { sq_settop(L, top); return 0; }
     func_00119B80(L, -2);
     func_00118F20(L);
     if (sq_call(L, 1, 1, 1) < 0) { sq_settop(L, top); return 0; }

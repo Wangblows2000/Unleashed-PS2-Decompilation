@@ -11,13 +11,13 @@ extern "C" void func_0017FAB0(void);
 extern "C" void func_00182C50(void);
 extern "C" void func_00193180(void);
 extern "C" void func_001932B0(void);
-extern "C" void func_001934C0(void);
-extern "C" void func_001936D0(void);
+extern "C" void SqTable_ReadIntToAnyMap(void);
+extern "C" void SqTable_ReadBoolToAnyMap(void);
 extern "C" void func_001938E0(void);
 extern "C" void func_00194AE0(void);
 extern "C" void func_001D7290(void);
-extern "C" void func_001E99B0(void);
-extern "C" void func_001E9BC0(void);
+extern "C" void SqTable_ReadUIntToAnyMap(void);
+extern "C" void SqTable_ReadUCharToAnyMap(void);
 extern "C" void func_001F4520(void);
 extern "C" void SquirrelObject_Destruct(void);
 extern "C" void func_001F5340(void);
@@ -154,7 +154,7 @@ L001D1BB4:
     addiu a3, zero, 0xAC
     addiu t0, sp, 0x11C0
     addiu t1, s2, 0xD68
-    jal func_001E99B0
+    jal SqTable_ReadUIntToAnyMap
     addiu t2, zero, 0x3
     addiu a0, sp, 0x11C0
     jal func_000D2760
@@ -499,7 +499,7 @@ L001D2200:
     addiu a3, zero, 0xCE
     addiu t0, sp, 0x10C0
     addiu t1, s2, 0xD68
-    jal func_001936D0
+    jal SqTable_ReadBoolToAnyMap
     addiu t2, zero, 0x1E
     addiu a0, sp, 0x10C0
     jal func_000D2760
@@ -578,7 +578,7 @@ L001D2200:
     addiu a3, zero, 0x7B
     addiu t0, sp, 0x1070
     addiu t1, s2, 0xD68
-    jal func_001934C0
+    jal SqTable_ReadIntToAnyMap
     daddu t2, zero, zero
     addiu a0, sp, 0x1070
     jal func_000D2760
@@ -593,7 +593,7 @@ L001D2200:
     addiu a3, zero, 0x7C
     addiu t0, sp, 0x1060
     addiu t1, s2, 0xD68
-    jal func_001934C0
+    jal SqTable_ReadIntToAnyMap
     daddu t2, zero, zero
     addiu a0, sp, 0x1060
     jal func_000D2760
@@ -688,7 +688,7 @@ L001D2200:
     addiu a3, zero, 0x135
     addiu t0, sp, 0x1000
     addiu t1, s2, 0xD68
-    jal func_001E99B0
+    jal SqTable_ReadUIntToAnyMap
     addiu t2, zero, 0x21
     addiu a0, sp, 0x1000
     jal func_000D2760
@@ -703,7 +703,7 @@ L001D2200:
     addiu a3, zero, 0x136
     addiu t0, sp, 0xFF0
     addiu t1, s2, 0xD68
-    jal func_001E99B0
+    jal SqTable_ReadUIntToAnyMap
     addiu t2, zero, 0x21
     addiu a0, sp, 0xFF0
     jal func_000D2760
@@ -718,7 +718,7 @@ L001D2200:
     addiu a3, zero, 0x137
     addiu t0, sp, 0xFE0
     addiu t1, s2, 0xD68
-    jal func_001E99B0
+    jal SqTable_ReadUIntToAnyMap
     addiu t2, zero, 0x21
     addiu a0, sp, 0xFE0
     jal func_000D2760
@@ -1393,7 +1393,7 @@ L001D2D00:
     addiu a3, zero, 0xE5
     addiu t0, sp, 0xE60
     addiu t1, s2, 0xD68
-    jal func_001936D0
+    jal SqTable_ReadBoolToAnyMap
     addiu t2, zero, 0x22
     addiu a0, sp, 0xE60
     jal func_000D2760
@@ -1533,7 +1533,7 @@ L001D2D00:
     addiu a3, zero, 0x104
     addiu t0, sp, 0xDD0
     addiu t1, s2, 0xD68
-    jal func_001936D0
+    jal SqTable_ReadBoolToAnyMap
     addiu t2, zero, 0x23
     addiu a0, sp, 0xDD0
     jal func_000D2760
@@ -2095,7 +2095,7 @@ L001D3A24:
     addiu a3, zero, 0x131
     addiu t0, sp, 0xC90
     addiu t1, s2, 0xD68
-    jal func_001936D0
+    jal SqTable_ReadBoolToAnyMap
     addiu t2, zero, 0x2C
     addiu a0, sp, 0xC90
     jal func_000D2760
@@ -2352,7 +2352,7 @@ L001D3E64:
     addiu a3, zero, 0xE3
     addiu t0, sp, 0xC70
     addiu t1, s2, 0xD68
-    jal func_001936D0
+    jal SqTable_ReadBoolToAnyMap
     daddu t2, zero, zero
     addiu a0, sp, 0xC70
     jal func_000D2760
@@ -3541,7 +3541,7 @@ L001D5038:
     addiu a3, zero, 0xAC
     addiu t0, sp, 0x8A0
     addiu t1, s2, 0xD68
-    jal func_001E99B0
+    jal SqTable_ReadUIntToAnyMap
     addiu t2, zero, 0x8
     addiu a0, sp, 0x8A0
     jal func_000D2760
@@ -5616,7 +5616,7 @@ L001D6DD4:
     addiu a3, zero, 0x138
     addiu t0, sp, 0x130
     addiu t1, s2, 0xD68
-    jal func_001936D0
+    jal SqTable_ReadBoolToAnyMap
     addiu t2, zero, 0x31
     addiu a0, sp, 0x130
     jal func_000D2760
@@ -5631,7 +5631,7 @@ L001D6DD4:
     addiu a3, zero, 0x139
     addiu t0, sp, 0x120
     addiu t1, s2, 0xD68
-    jal func_001E9BC0
+    jal SqTable_ReadUCharToAnyMap
     addiu t2, zero, 0x31
     addiu a0, sp, 0x120
     jal func_000D2760
@@ -5646,7 +5646,7 @@ L001D6DD4:
     addiu a3, zero, 0x13A
     addiu t0, sp, 0x110
     addiu t1, s2, 0xD68
-    jal func_001E9BC0
+    jal SqTable_ReadUCharToAnyMap
     addiu t2, zero, 0x31
     addiu a0, sp, 0x110
     jal func_000D2760
@@ -5661,7 +5661,7 @@ L001D6DD4:
     addiu a3, zero, 0x13B
     addiu t0, sp, 0x100
     addiu t1, s2, 0xD68
-    jal func_001E9BC0
+    jal SqTable_ReadUCharToAnyMap
     addiu t2, zero, 0x31
     addiu a0, sp, 0x100
     jal func_000D2760
@@ -5676,7 +5676,7 @@ L001D6DD4:
     addiu a3, zero, 0x13C
     addiu t0, sp, 0xF0
     addiu t1, s2, 0xD68
-    jal func_001E9BC0
+    jal SqTable_ReadUCharToAnyMap
     addiu t2, zero, 0x31
     addiu a0, sp, 0xF0
     jal func_000D2760
@@ -5691,7 +5691,7 @@ L001D6DD4:
     daddu a2, zero, zero
     addiu a3, zero, 0x13D
     addiu t0, sp, 0xE0
-    jal func_001E9BC0
+    jal SqTable_ReadUCharToAnyMap
     addiu t2, zero, 0x31
     addiu a0, sp, 0xE0
     jal func_000D2760

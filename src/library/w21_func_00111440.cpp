@@ -71,13 +71,13 @@ struct W21SpObj { W21Obj* px; UnkSharedCount pn; };
 struct W21S { u8 pad[0x9B4]; f32 unk9B4; };
 struct W21A { u32 unk0; };
 extern u8 D_007A9A70[];
-extern "C" W21SpObj func_00112470();
+extern "C" W21SpObj Message_MsgDead_MakeSharedPtr();
 extern "C" void func_0037B450(u32 a);
 extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, u32 c, W21SpObj sp);
 extern "C" s32 func_00111440(W21S* self, W21A* a) {
     if (self->unk9B4 > 0.0f) return 0;
     {
-        W21SpObj sp = func_00112470();
+        W21SpObj sp = Message_MsgDead_MakeSharedPtr();
         InvokeTargetByIdWithFileLine((u8*)self + 0x20, D_007A9A70, 0x82C, a->unk0, sp);
     }
     func_0037B450(a->unk0);

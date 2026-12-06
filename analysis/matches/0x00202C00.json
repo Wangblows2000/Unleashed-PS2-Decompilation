@@ -23,9 +23,9 @@
     "D_00871238": "0x00871238",
     "D_00873028": "0x00873028",
     "D_00880C80": "0x00880C80",
+    "List_InsertPtr": "0x00109BB0",
     "__ct__11CC_000F3E00FPvRC2Fn": "0x000F3E00",
     "__nw__FUi": "0x000D6BD0",
-    "func_00109BB0": "0x00109BB0",
     "func_00195560": "0x00195560",
     "func_00195700": "0x00195700",
     "func_002030D0": "0x002030D0"
@@ -79,7 +79,7 @@
     {
       "offset": "0x6c",
       "type": "R_MIPS_26",
-      "symbol": "func_00109BB0"
+      "symbol": "List_InsertPtr"
     },
     {
       "offset": "0xac",
@@ -124,7 +124,7 @@
     {
       "offset": "0x100",
       "type": "R_MIPS_26",
-      "symbol": "func_00109BB0"
+      "symbol": "List_InsertPtr"
     },
     {
       "offset": "0x140",
@@ -169,7 +169,7 @@
     {
       "offset": "0x194",
       "type": "R_MIPS_26",
-      "symbol": "func_00109BB0"
+      "symbol": "List_InsertPtr"
     },
     {
       "offset": "0x1d4",
@@ -214,7 +214,7 @@
     {
       "offset": "0x228",
       "type": "R_MIPS_26",
-      "symbol": "func_00109BB0"
+      "symbol": "List_InsertPtr"
     },
     {
       "offset": "0x268",
@@ -259,7 +259,7 @@
     {
       "offset": "0x2bc",
       "type": "R_MIPS_26",
-      "symbol": "func_00109BB0"
+      "symbol": "List_InsertPtr"
     },
     {
       "offset": "0x2fc",
@@ -304,7 +304,7 @@
     {
       "offset": "0x350",
       "type": "R_MIPS_26",
-      "symbol": "func_00109BB0"
+      "symbol": "List_InsertPtr"
     },
     {
       "offset": "0x390",
@@ -349,7 +349,7 @@
     {
       "offset": "0x3e4",
       "type": "R_MIPS_26",
-      "symbol": "func_00109BB0"
+      "symbol": "List_InsertPtr"
     },
     {
       "offset": "0x424",
@@ -384,7 +384,7 @@
     {
       "offset": "0x46c",
       "type": "R_MIPS_26",
-      "symbol": "func_00109BB0"
+      "symbol": "List_InsertPtr"
     },
     {
       "offset": "0x4ac",
@@ -759,11 +759,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "913fd2ccfc54d4269098a20fa32248e5f6a094513dd32a6abf933dc2bbe2051b",
     "source": "src/gameplay/s12p_func_00202C00.cpp",
-    "source_sha256": "b9e608ff9818ad98b720655494943b9ea12954c5fb5a09cb945cf7c58feb9b5b",
+    "source_sha256": "0bb3545d0578c5e64b33651f1f855becd155fae50648b56a98cb91668218442f",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "c790cd6442358f6f3149a7f67099cdadc5592d112e5b7d92b110b667ff085b6f",
+    "object_sha256": "d8700007a1cd67fca23a0deb89614c360371946a8d0ce3acf849df4c723cdc4b",
     "compiled_function_sha256": "f447c89674e54f86779b0968f2f77e952283eb492a16de1b70712fd965cc08d3"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

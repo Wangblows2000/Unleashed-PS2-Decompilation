@@ -8,7 +8,7 @@ extern "C" void func_000FEAD0(void);
 extern "C" void func_0067B560(void);
 extern "C" void func_0067D008(void);
 #pragma schedule off
-extern "C" asm void func_000FE660(void) {
+extern "C" asm void Vector_Insert(void) {
     addiu sp, sp, -0xB0
     sd ra, 0x90(sp)
     sq fp, 0x80(sp)
@@ -300,4 +300,4 @@ L000FEA2C:
     addiu sp, sp, 0xB0
 }
 #pragma schedule on
-
+/* Vector_Insert was func_000FE660 (address 0x000FE660); evidence: analysis/naming/names.csv */

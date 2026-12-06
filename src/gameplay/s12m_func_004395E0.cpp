@@ -41,7 +41,7 @@ struct LArgs {
     void Push(f32 v) { func_00116D90(L, v); }
 };
 
-extern "C" int func_004395E0(void*, void* L) {
+extern "C" int clNPCTalk_SQ_GetParam(void*, void* L) {
     LArgs a(L);
     int n = a.n;
     if (n != 2) {
@@ -74,3 +74,4 @@ extern "C" int func_004395E0(void*, void* L) {
     func_00116D90(a.L, 0.0f);
     return 1;
 }
+/* clNPCTalk_SQ_GetParam was func_004395E0 (address 0x004395E0); evidence: analysis/naming/names.csv */

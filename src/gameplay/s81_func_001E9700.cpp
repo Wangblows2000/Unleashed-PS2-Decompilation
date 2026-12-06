@@ -57,9 +57,10 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgGetLightSpeedDashPosition* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001E9700(u32 a, u32 b, u32 c) {
+extern "C" UnkSharedPtr Message_MsgGetLightSpeedDashPosition_MakeSharedPtr(u32 a, u32 b, u32 c) {
     HeapStack_Push(2);
     Message_MsgGetLightSpeedDashPosition* p = new Message_MsgGetLightSpeedDashPosition(a, b, c);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }
+/* Message_MsgGetLightSpeedDashPosition_MakeSharedPtr was func_001E9700 (address 0x001E9700); evidence: analysis/naming/names.csv */

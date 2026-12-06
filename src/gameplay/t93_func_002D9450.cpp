@@ -31,7 +31,7 @@ extern "C" void HeapStack_Pop();
 extern "C" void func_000D15C0(const std_exception& e);
 extern "C" void func_000E9D30(void* pn, void* p, void* q);
 struct R { Message_MsgGetForwardPathRunningInfo* px; boost_detail_sp_counted_base* pi; };
-extern "C" void func_002D9450(R* t, int a, int b, int c, int d, int e) {
+extern "C" void Message_MsgGetForwardPathRunningInfo_MakeSharedPtr(R* t, int a, int b, int c, int d, int e) {
     HeapStack_Push(2);
     Message_MsgGetForwardPathRunningInfo* o = new Message_MsgGetForwardPathRunningInfo(a, b, c, d, e);
     HeapStack_Pop();
@@ -44,3 +44,4 @@ extern "C" void func_002D9450(R* t, int a, int b, int c, int d, int e) {
     }
     func_000E9D30(&t->pi, o, o);
 }
+/* Message_MsgGetForwardPathRunningInfo_MakeSharedPtr was func_002D9450 (address 0x002D9450); evidence: analysis/naming/names.csv */

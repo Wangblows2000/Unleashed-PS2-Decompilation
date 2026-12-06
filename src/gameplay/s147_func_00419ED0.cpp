@@ -13,15 +13,15 @@ struct SP {
 };
 extern "C" void func_0010BD30(void*, const void*, int, int, f32, SP);
 extern "C" {
-SP func_0041A250();
-SP func_0041A3D0();
+SP Message_MsgLightSpeedDashOn_MakeSharedPtr();
+SP Message_MsgLightSpeedDashOff_MakeSharedPtr();
 extern char D_007F7DF0[];
 }
 extern "C" void GimTriggerPlaneControlSonic_SendLightSpeedDash(char* t, int a, int flag) {
   if (flag) {
-    func_0010BD30(t + 0x20, D_007F7DF0, 0x4B, a, 0.0f, SP((const SP&)func_0041A250()));
+    func_0010BD30(t + 0x20, D_007F7DF0, 0x4B, a, 0.0f, SP((const SP&)Message_MsgLightSpeedDashOn_MakeSharedPtr()));
   } else {
-    func_0010BD30(t + 0x20, D_007F7DF0, 0x4E, a, 0.0f, SP((const SP&)func_0041A3D0()));
+    func_0010BD30(t + 0x20, D_007F7DF0, 0x4E, a, 0.0f, SP((const SP&)Message_MsgLightSpeedDashOff_MakeSharedPtr()));
   }
 }
 /* GimTriggerPlaneControlSonic_SendLightSpeedDash was func_00419ED0 (address 0x00419ED0); evidence: analysis/naming/names.csv */

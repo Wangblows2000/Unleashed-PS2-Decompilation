@@ -23,7 +23,7 @@ class boost_detail_sp_counted_impl_p_Message_MsgApplyImpulse : public boost_deta
 class std_exception { public: virtual ~std_exception() {} };
 class std_bad_alloc : public std_exception { public: virtual ~std_bad_alloc() {} };
 struct SP { Message_MsgApplyImpulse* px; boost_detail_sp_counted_impl_p_Message_MsgApplyImpulse* pn; };
-extern "C" void func_0032F500(SP* out, void* s1, void* s2, void* s3, f32* pf, u8* pb, s32* pc, s32* pd) {
+extern "C" void Message_MsgApplyImpulse_MakeSharedPtr2(SP* out, void* s1, void* s2, void* s3, f32* pf, u8* pb, s32* pc, s32* pd) {
     HeapStack_Push(2);
     Message_MsgApplyImpulse* p = new Message_MsgApplyImpulse(s1, s2, s3, *pf, *pb, *pc, *pd);
     HeapStack_Pop();
@@ -37,3 +37,4 @@ extern "C" void func_0032F500(SP* out, void* s1, void* s2, void* s3, f32* pf, u8
     }
     func_000E9D30(&out->pn, p, p);
 }
+/* Message_MsgApplyImpulse_MakeSharedPtr2 was func_0032F500 (address 0x0032F500); evidence: analysis/naming/names.csv */

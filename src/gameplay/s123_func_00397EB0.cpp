@@ -70,13 +70,13 @@ class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 extern "C" CVector func_001F9CF0(void* a);
 extern "C" CVector func_001F93C0(const CVector& a);
 extern "C" CVector func_0016F6D0(const CVector& a, f32 f);
-extern "C" UnkSharedPtr func_00398B10(const CVector& a);
+extern "C" UnkSharedPtr Message_MsgSetExternalTakeOnVelocity_MakeSharedPtr2(const CVector& a);
 extern "C" void InvokeTargetByIdWithFileLine(void* a, char* s, int n, char* v, UnkSharedPtr p);
 extern "C" void GimSonicRocketSideF_SendTakeOnVelocity(char* self) {
     char* o = func_001ED750(D_00872F48, 0, 0);
     CVector c = func_0016F6D0(func_001F93C0(func_001F9CF0(self + 0x1F0)), *(f32*)(self + 0x274));
     {
-        UnkSharedPtr p = func_00398B10(c);
+        UnkSharedPtr p = Message_MsgSetExternalTakeOnVelocity_MakeSharedPtr2(c);
         InvokeTargetByIdWithFileLine(self + 0x20, D_007EF650, 0x1CB, o, p);
     }
 }

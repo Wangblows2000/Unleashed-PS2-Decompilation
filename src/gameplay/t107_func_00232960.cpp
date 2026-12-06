@@ -76,9 +76,10 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgHitGrindPath* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00232960(const SPc& a, const u32& b, const u32& c, const M40& d, const Trip& e, const u32& f) {
+extern "C" UnkSharedPtr Message_MsgHitGrindPath_MakeSharedPtr(const SPc& a, const u32& b, const u32& c, const M40& d, const Trip& e, const u32& f) {
     HeapStack_Push(2);
     Message_MsgHitGrindPath* o = new Message_MsgHitGrindPath(a, b, c, d, e, f);
     HeapStack_Pop();
     return UnkSharedPtr(o);
 }
+/* Message_MsgHitGrindPath_MakeSharedPtr was func_00232960 (address 0x00232960); evidence: analysis/naming/names.csv */

@@ -5,7 +5,7 @@ extern "C" void func_000E1DB0(void);
 extern "C" void func_00168CE0(void);
 extern "C" void func_0016E960(void);
 extern "C" void func_0016EA00(void);
-extern "C" void func_0019F180(void);
+extern "C" void Message_MsgEndBoost_MakeSharedPtr(void);
 extern "C" void func_002D6320(void);
 extern "C" void func_002F1870(void);
 extern "C" void func_00539F80(void);
@@ -33,7 +33,7 @@ extern "C" asm void CSonicStatePluginBoost_EndBoost(void) {
     lw t9, 0x9C(t9)
     jalr ra, t9
     addiu a1, zero, 0x4
-    jal func_0019F180
+    jal Message_MsgEndBoost_MakeSharedPtr
     addiu a0, sp, 0x38
     lw v1, 0x38(sp)
     lw v0, 0x3C(sp)

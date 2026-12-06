@@ -76,7 +76,7 @@ extern "C" UnkSharedPtr func_002793E0(const u32& a) {
 // word argument stored at +0x10 (object size 0x14): boost::shared_ptr<T>(new T(arg)) between heap push(2)/pop.
 // 0084A720 sp_counted_base, 0084A6A0 exception, 0084A6B0 bad_alloc, 000D15C0 throw_exception, 000E9D30 sp_enable_shared_from_this
 // (all placeholders, so main-executable and overlay copies both fit). Argument type UNKNOWN (stored as a word).
-// SYMBOL: func_00390160
+// SYMBOL: Message_MsgSetOutOfControl_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -131,7 +131,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgSetOutOfControl* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00390160(const u32& a) {
+extern "C" UnkSharedPtr Message_MsgSetOutOfControl_MakeSharedPtr(const u32& a) {
     HeapStack_Push(2);
     Message_MsgSetOutOfControl* p = new Message_MsgSetOutOfControl(a);
     HeapStack_Pop();

@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" char D_00850390[];
-extern "C" void func_002843D0(void*, int, int);
+extern "C" void CsdmProject_GetSceneByKey(void*, int, int);
 extern "C" int func_00286520(void*);
 extern "C" int func_002864C0(void*);
 extern "C" int func_00286EE0(int);
@@ -11,7 +11,7 @@ static inline void fin(L* l) { l->vp = D_00850390; CSDLIB_RCPtrAbs_Construct2(l,
 extern "C" int func_00217440(int* t, int key, int x) {
   if (*t != 0) {
     L l;
-    func_002843D0(&l, *t, key);
+    CsdmProject_GetSceneByKey(&l, *t, key);
     if (func_00286520(&l)) {
       int s = func_00286EE0(func_002864C0(&l));
       if (x) {

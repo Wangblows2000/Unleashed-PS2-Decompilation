@@ -5,7 +5,7 @@ extern "C" int func_00119AD0(void*);
 extern "C" void sq_pushobject(void*, u64);
 extern "C" void func_00116CB0(void*, int);
 extern "C" void sq_pushstring(void*, int, int);
-extern "C" int func_00119CB0(void*, int);
+extern "C" int sq_rawset(void*, int);
 extern "C" void sq_settop(void*, int);
 extern "C" int func_001F4BE0(U* p, int a, int b) {
   int r = 0;
@@ -13,7 +13,7 @@ extern "C" int func_001F4BE0(U* p, int a, int b) {
   sq_pushobject(D_00872F70, p->b);
   func_00116CB0(D_00872F70, a);
   sq_pushstring(D_00872F70, b, -1);
-  if (func_00119CB0(D_00872F70, -3) >= 0) r = 1;
+  if (sq_rawset(D_00872F70, -3) >= 0) r = 1;
   sq_settop(D_00872F70, s);
   return r;
 }

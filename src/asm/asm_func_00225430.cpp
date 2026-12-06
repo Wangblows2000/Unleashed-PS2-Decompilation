@@ -3,7 +3,7 @@
 extern "C" void func_000D2760(void);
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000DCC90(void);
-extern "C" void func_00109BB0(void);
+extern "C" void List_InsertPtr(void);
 extern "C" void func_001F25A0(void);
 extern "C" void CShapeCollision_Construct(void);
 extern "C" void func_001FE690(void);
@@ -112,7 +112,7 @@ L00225564:
     sw v0, 0x3A8(sp)
     addiu a1, s4, 0x18
     addiu a2, sp, 0x3A8
-    jal func_00109BB0
+    jal List_InsertPtr
     addiu a3, sp, 0x3CC
     lui a0, 0x83
     jal func_00553B80
@@ -464,7 +464,7 @@ L00225A28:
     sw v0, 0x3A0(sp)
     daddu a1, s4, zero
     addiu a2, sp, 0x3A0
-    jal func_00109BB0
+    jal List_InsertPtr
     addiu a3, sp, 0x3C4
     b L00225AA0
     nop
@@ -473,7 +473,7 @@ L00225A88:
     sw v0, 0x398(sp)
     daddu a1, s4, zero
     addiu a2, sp, 0x398
-    jal func_00109BB0
+    jal List_InsertPtr
     addiu a3, sp, 0x3C4
 L00225AA0:
     addiu s1, s1, 0x1

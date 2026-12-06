@@ -52,7 +52,7 @@ struct S { char pad[0x78]; u8 b78; };
 extern "C" f32 D_008733C4;
 extern "C" char D_007ECAC0[], D_007ECAE8[];
 extern "C" UnkVirt_00377C30* func_00164070();
-extern "C" UnkSharedPtr func_00209AC0();
+extern "C" UnkSharedPtr Message_MsgStartCrashWall_MakeSharedPtr();
 extern "C" s32 func_0016EA00(UnkVirt_00377C30* p);
 extern "C" void func_0016E960(UnkVirt_00377C30* p, const char* n, s32 k, s32 a, UnkSharedPtr sp, f32 t);
 extern "C" void func_0020A4C0(S* s, s32 a);
@@ -64,7 +64,7 @@ extern "C" void func_00209FB0(S* s);
 extern "C" void CPlayerSpeedStateCrashWallSlight_vfunc04(S* s) {
     UnkVirt_00377C30* p = func_00164070();
     {
-        UnkSharedPtr sp = func_00209AC0();
+        UnkSharedPtr sp = Message_MsgStartCrashWall_MakeSharedPtr();
         func_0016E960(p, D_007ECAC0, 0x12, func_0016EA00(p), sp, 0.0f);
     }
     func_0020A4C0(s, 1);

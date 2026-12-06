@@ -32,7 +32,7 @@ struct T {
     f32 f19C, f1A0, f1A4; char f1A8[4]; int f1AC;
 };
 extern "C" int func_001F8300(CVector* v, void* p);
-extern "C" SP func_004F5DE0(void* p);
+extern "C" SP Message_MsgSetRestartPoint_MakeSharedPtr(void* p);
 extern "C" void func_0010BEE0(void* a, const char* n, int b, int c, SP sp);
 extern "C" char D_00815010[];
 extern "C" void func_004F5C80(T* t) {
@@ -40,7 +40,7 @@ extern "C" void func_004F5C80(T* t) {
     if (func_001F8300(&v, t->fC0)) {
         if (t->f1AC == 0) {
             t->f1AC = 1;
-            SP sp = func_004F5DE0(t->f1A8);
+            SP sp = Message_MsgSetRestartPoint_MakeSharedPtr(t->f1A8);
             func_0010BEE0(t->f20, D_00815010, 0x4B, 6, sp);
         }
     } else {
