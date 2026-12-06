@@ -48,7 +48,7 @@ static inline void reg(void* L, CO_001F47C0_001F4700& o, void* p, void*& v) {
         }
     }
 }
-extern "C" s32 func_00305A40(void* L) {
+extern "C" s32 TObjCamera_SqCtor(void* L) {
     void* v;
     void** p = (void**)func_000D6BD0(4);
     if (p) {
@@ -62,3 +62,4 @@ extern "C" s32 func_00305A40(void* L) {
     sq_setreleasehook(L, 1, (void*)func_00305C00);
     return 1;
 }
+/* TObjCamera_SqCtor was func_00305A40 (address 0x00305A40); evidence: analysis/naming/names.csv */

@@ -29,7 +29,7 @@ extern "C" void func_00380570(void);
 extern "C" void func_00517E30(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
-extern "C" asm void func_00383F70(void) {
+extern "C" asm void EnmBraveHeart_CStateSpawn_vfunc05(void) {
     addiu sp, sp, -0x260
     sd ra, 0x20(sp)
     sq s1, 0x10(sp)
@@ -480,4 +480,4 @@ L003845F8:
     addiu sp, sp, 0x260
 }
 #pragma schedule on
-
+/* EnmBraveHeart_CStateSpawn_vfunc05 was func_00383F70 (address 0x00383F70); evidence: analysis/naming/names.csv */

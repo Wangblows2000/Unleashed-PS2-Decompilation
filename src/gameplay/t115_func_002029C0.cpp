@@ -31,7 +31,7 @@ extern "C" void func_00119B70(void* v);
 extern "C" void func_00119B80(void* v, int n);
 extern "C" s32 sq_setinstanceup(void* v, int i, void* name);
 extern "C" void sq_setreleasehook(void* v, int i, void* p);
-extern "C" bool func_002029C0(void* v, const char* cls, void* name, void* p) {
+extern "C" bool SqPlus_CreateNativeClassInstance(void* v, const char* cls, void* name, void* p) {
     s32 r;
     HO obj;
     s32 top = func_00119AD0(v);
@@ -70,3 +70,4 @@ extern "C" bool func_002029C0(void* v, const char* cls, void* name, void* p) {
     sq_setreleasehook(v, -1, p);
     return true;
 }
+/* SqPlus_CreateNativeClassInstance was func_002029C0 (address 0x002029C0); evidence: analysis/naming/names.csv */

@@ -16,7 +16,7 @@ extern "C" void func_00408B90(void);
 extern "C" void func_0067EB10(void);
 extern "C" void func_00681140(void);
 #pragma schedule off
-extern "C" asm void func_004080B0(void) {
+extern "C" asm void TNPCModel_SqRegisterClass(void) {
     addiu sp, sp, -0x410
     lui v0, 0x7F
     sd ra, 0x20(sp)
@@ -654,4 +654,4 @@ L004089FC:
     addiu sp, sp, 0x410
 }
 #pragma schedule on
-
+/* TNPCModel_SqRegisterClass was func_004080B0 (address 0x004080B0); evidence: analysis/naming/names.csv */

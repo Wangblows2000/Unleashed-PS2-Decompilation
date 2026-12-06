@@ -6,7 +6,7 @@
 // Family template: variant of w10_handle_msg_static_table (flag at +880, sub-handler at +376) that falls back to
 // the base-class handler func_00169BE0(this, msg) instead of returning 0.
 // Original description: message handler with a lazily built static table: on first call the table object D_0087FDB0 is
-// cleared (func_000FAF80, map clear-like) and filled by func_00178BE0(this, &table), guarded by the byte D_00872E40 ($gp).
+// cleared (func_000FAF80, map clear-like) and filled by CPlayerSpeed_BuildMessageTable(this, &table), guarded by the byte D_00872E40 ($gp).
 // Then the per-object flag is set once (counting objects in D_00872E44). A sub-handler embedded
 // gets the message first (virtual slot 0); otherwise func_0010C1A0(&this->m20, msg, &table) dispatches it.
 // Returns 1 if handled, else 0. Names and roles TENTATIVE (layout from the code).
@@ -39,13 +39,13 @@ extern "C" u8 D_00872E40;
 extern "C" W10HmTable D_0087FDB0;
 extern "C" s32 D_00872E44;
 extern "C" void func_000FAF80(W10HmTable* t);
-extern "C" void func_00178BE0(W10HbObj_00178AA0* self, W10HmTable* t);
+extern "C" void CPlayerSpeed_BuildMessageTable(W10HbObj_00178AA0* self, W10HmTable* t);
 extern "C" s32 func_0010C1A0(void* m, void* msg, W10HmTable* t);
 extern "C" s32 func_00169BE0(W10HbObj_00178AA0* self, void* msg);
 extern "C" s32 func_00178AA0(W10HbObj_00178AA0* self, void* msg) {
     if (!D_00872E40) {
         func_000FAF80(&D_0087FDB0);
-        func_00178BE0(self, &D_0087FDB0);
+        CPlayerSpeed_BuildMessageTable(self, &D_0087FDB0);
         D_00872E40 = 1;
     }
     W10HmTable* t = &D_0087FDB0;
@@ -65,7 +65,7 @@ extern "C" s32 func_00178AA0(W10HbObj_00178AA0* self, void* msg) {
 // Family template: variant of w10_handle_msg_static_table (flag at +912, sub-handler at +376) that falls back to
 // the base-class handler func_00178AA0(this, msg) instead of returning 0.
 // Original description: message handler with a lazily built static table: on first call the table object D_00880270 is
-// cleared (func_000FAF80, map clear-like) and filled by func_001BC4E0(this, &table), guarded by the byte D_00872EFC ($gp).
+// cleared (func_000FAF80, map clear-like) and filled by CSonic_BuildMessageTable(this, &table), guarded by the byte D_00872EFC ($gp).
 // Then the per-object flag is set once (counting objects in D_00872F00). A sub-handler embedded
 // gets the message first (virtual slot 0); otherwise func_0010C1A0(&this->m20, msg, &table) dispatches it.
 // Returns 1 if handled, else 0. Names and roles TENTATIVE (layout from the code).
@@ -98,13 +98,13 @@ extern "C" u8 D_00872EFC;
 extern "C" W10HmTable D_00880270;
 extern "C" s32 D_00872F00;
 extern "C" void func_000FAF80(W10HmTable* t);
-extern "C" void func_001BC4E0(W10HbObj_001BC3A0* self, W10HmTable* t);
+extern "C" void CSonic_BuildMessageTable(W10HbObj_001BC3A0* self, W10HmTable* t);
 extern "C" s32 func_0010C1A0(void* m, void* msg, W10HmTable* t);
 extern "C" s32 func_00178AA0(W10HbObj_001BC3A0* self, void* msg);
 extern "C" s32 func_001BC3A0(W10HbObj_001BC3A0* self, void* msg) {
     if (!D_00872EFC) {
         func_000FAF80(&D_00880270);
-        func_001BC4E0(self, &D_00880270);
+        CSonic_BuildMessageTable(self, &D_00880270);
         D_00872EFC = 1;
     }
     W10HmTable* t = &D_00880270;
@@ -124,7 +124,7 @@ extern "C" s32 func_001BC3A0(W10HbObj_001BC3A0* self, void* msg) {
 // Family template: variant of w10_handle_msg_static_table (flag at +1344, sub-handler at +376) that falls back to
 // the base-class handler func_001BC3A0(this, msg) instead of returning 0.
 // Original description: message handler with a lazily built static table: on first call the table object D_00898250 is
-// cleared (func_000FAF80, map clear-like) and filled by func_00499960(this, &table), guarded by the byte D_00873888 ($gp).
+// cleared (func_000FAF80, map clear-like) and filled by CSuperSonic_BuildMessageTable(this, &table), guarded by the byte D_00873888 ($gp).
 // Then the per-object flag is set once (counting objects in D_0087388C). A sub-handler embedded
 // gets the message first (virtual slot 0); otherwise func_0010C1A0(&this->m20, msg, &table) dispatches it.
 // Returns 1 if handled, else 0. Names and roles TENTATIVE (layout from the code).
@@ -157,13 +157,13 @@ extern "C" u8 D_00873888;
 extern "C" W10HmTable D_00898250;
 extern "C" s32 D_0087388C;
 extern "C" void func_000FAF80(W10HmTable* t);
-extern "C" void func_00499960(W10HbObj_00499820* self, W10HmTable* t);
+extern "C" void CSuperSonic_BuildMessageTable(W10HbObj_00499820* self, W10HmTable* t);
 extern "C" s32 func_0010C1A0(void* m, void* msg, W10HmTable* t);
 extern "C" s32 func_001BC3A0(W10HbObj_00499820* self, void* msg);
 extern "C" s32 func_00499820(W10HbObj_00499820* self, void* msg) {
     if (!D_00873888) {
         func_000FAF80(&D_00898250);
-        func_00499960(self, &D_00898250);
+        CSuperSonic_BuildMessageTable(self, &D_00898250);
         D_00873888 = 1;
     }
     W10HmTable* t = &D_00898250;

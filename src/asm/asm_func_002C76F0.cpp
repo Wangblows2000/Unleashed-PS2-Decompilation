@@ -32,7 +32,7 @@ extern "C" void func_00305870(void);
 extern "C" void func_0030A4A0(void);
 extern "C" void func_0031B570(void);
 #pragma schedule off
-extern "C" asm void func_002C76F0(void) {
+extern "C" asm void WorldMap_SqCtor(void) {
     addiu sp, sp, -0xA0
     sd ra, 0x40(sp)
     sq s3, 0x30(sp)
@@ -174,4 +174,4 @@ L002C78A4:
     addiu sp, sp, 0xA0
 }
 #pragma schedule on
-
+/* WorldMap_SqCtor was func_002C76F0 (address 0x002C76F0); evidence: analysis/naming/names.csv */

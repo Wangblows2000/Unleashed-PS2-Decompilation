@@ -21,7 +21,7 @@ extern "C" void func_001FA490(void);
 extern "C" void func_0030FA20(void);
 extern "C" void func_0030FA50(void);
 #pragma schedule off
-extern "C" asm void func_0030E180(void) {
+extern "C" asm void CMatrix_SqCtor(void) {
     addiu sp, sp, -0x100
     sd ra, 0x40(sp)
     sq s3, 0x30(sp)
@@ -265,4 +265,4 @@ L0030E4F0:
     addiu sp, sp, 0x100
 }
 #pragma schedule on
-
+/* CMatrix_SqCtor was func_0030E180 (address 0x0030E180); evidence: analysis/naming/names.csv */

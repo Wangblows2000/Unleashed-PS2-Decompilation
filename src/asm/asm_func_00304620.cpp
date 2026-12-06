@@ -7,8 +7,8 @@ extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SquirrelObject_OperatorAssign(void);
 extern "C" void CreateFunction(void);
 extern "C" void func_00304770(void);
-extern "C" void func_003073D0(void);
-extern "C" void func_00307630(void);
+extern "C" void SqPlus_RegisterInstanceVariable_CVector(void);
+extern "C" void SqPlus_RegisterInstanceVariable_float(void);
 #pragma schedule off
 extern "C" asm void func_00304620(void) {
     addiu sp, sp, -0x70
@@ -59,7 +59,7 @@ extern "C" asm void func_00304620(void) {
     addiu a2, v0, -0x1
     addiu a1, a1, 0x45D0
     addiu a3, a3, 0x2650
-    jal func_003073D0
+    jal SqPlus_RegisterInstanceVariable_CVector
     daddu t0, zero, zero
     addiu v0, zero, 0x9
     lui a1, 0x30
@@ -68,7 +68,7 @@ extern "C" asm void func_00304620(void) {
     addiu a2, v0, -0x1
     addiu a1, a1, 0x45D0
     addiu a3, a3, 0x2658
-    jal func_003073D0
+    jal SqPlus_RegisterInstanceVariable_CVector
     daddu t0, zero, zero
     addiu v0, zero, 0x11
     lui a1, 0x30
@@ -77,7 +77,7 @@ extern "C" asm void func_00304620(void) {
     addiu a2, v0, -0x1
     addiu a1, a1, 0x45D0
     addiu a3, a3, 0x2660
-    jal func_003073D0
+    jal SqPlus_RegisterInstanceVariable_CVector
     daddu t0, zero, zero
     addiu v0, zero, 0x19
     lui a1, 0x30
@@ -86,7 +86,7 @@ extern "C" asm void func_00304620(void) {
     addiu a2, v0, -0x1
     addiu a1, a1, 0x45D0
     addiu a3, a3, 0x2668
-    jal func_00307630
+    jal SqPlus_RegisterInstanceVariable_float
     daddu t0, zero, zero
     addiu a0, sp, 0x28
     jal SquirrelObject_Destruct

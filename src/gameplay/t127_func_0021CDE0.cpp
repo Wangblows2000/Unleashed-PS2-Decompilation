@@ -24,7 +24,7 @@ public:
 };
 extern "C" void CSDLIB_RCPtrAbs_Construct2(const CSDLIB_RCPtr_CSDLIB_CScene&, s32);
 static inline s32 arg(void* v, s32 n, s32 i) { s32 r = 0; if (n >= i) sq_getstring(v, i, &r); return r; }
-extern "C" s32 func_0021CDE0(void* self, void* v) {
+extern "C" s32 CAnim2dObject_SqPlay(void* self, void* v) {
     s32 n = func_00119AD0(v);
     if (n == 2) {
         CSDLIB_RCPtrAbs_Construct2(CSDLIB_RCPtr_CSDLIB_CScene(self, arg(v, n, 2)), 0);
@@ -51,3 +51,4 @@ extern "C" s32 func_0021CDE0(void* self, void* v) {
     }
     return sq_throwerror(v, D_007C5580);
 }
+/* CAnim2dObject_SqPlay was func_0021CDE0 (address 0x0021CDE0); evidence: analysis/naming/names.csv */

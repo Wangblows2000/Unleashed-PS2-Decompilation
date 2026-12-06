@@ -12,7 +12,7 @@ extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SquirrelObject_OperatorAssign(void);
 extern "C" void func_0067EB10(void);
 #pragma schedule off
-extern "C" asm void func_000D3760(void) {
+extern "C" asm void FadeAdaptor_SqBindMethods(void) {
     addiu sp, sp, -0x160
     lui v0, 0x7A
     sd ra, 0x10(sp)
@@ -332,4 +332,4 @@ extern "C" asm void func_000D3760(void) {
     addiu sp, sp, 0x160
 }
 #pragma schedule on
-
+/* FadeAdaptor_SqBindMethods was func_000D3760 (address 0x000D3760); evidence: analysis/naming/names.csv */

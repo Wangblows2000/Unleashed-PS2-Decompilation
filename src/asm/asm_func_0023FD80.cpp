@@ -17,7 +17,7 @@ extern "C" void func_001F5C00(void);
 extern "C" void CreateFunction_InObject(void);
 extern "C" void func_00240400(void);
 #pragma schedule off
-extern "C" asm void func_0023FD80(void) {
+extern "C" asm void SqPlus_RegisterVariable_func_0023FD80(void) {
     addiu sp, sp, -0x1F0
     sd ra, 0x40(sp)
     sq s3, 0x30(sp)
@@ -186,4 +186,4 @@ L0023FFDC:
     addiu sp, sp, 0x1F0
 }
 #pragma schedule on
-
+/* SqPlus_RegisterVariable_func_0023FD80 was func_0023FD80 (address 0x0023FD80); evidence: analysis/naming/names.csv */

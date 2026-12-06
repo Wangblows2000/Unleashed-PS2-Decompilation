@@ -28,7 +28,7 @@ extern "C" Tm* func_001FEA90(Tm*, int, int, int);
 extern "C" int func_001FEF90(void*, Tm*, Tm*);
 extern "C" int func_001FEE70(Tm*, Tm*);
 extern "C" int func_001ECFA0(void*);
-extern "C" void func_00225430(void*, int, int, int, int, void*, int, int);
+extern "C" void RigidBodyList_LoadPackfile(void*, int, int, int, int, void*, int, int);
 extern "C" int func_000F01E0(void*, int);
 extern "C" void func_005182E0(R40*, int);
 extern "C" void func_00225D00(void*, R40*);
@@ -80,7 +80,7 @@ body:
                 void* g = D_00872F48;
                 int fb = ((Ent*)func_000FDA10(&l, i))->b;
                 int fa = ((Ent*)func_000FDA10(&l, i))->a;
-                func_00225430(e + 0xF0, fa, fb, id, func_001ECFA0(g), base, c, last);
+                RigidBodyList_LoadPackfile(e + 0xF0, fa, fb, id, func_001ECFA0(g), base, c, last);
             }
             func_005182E0(&r, func_000F01E0(D_00872CE8, id));
             func_00225D00(e + 0xF0, &r);

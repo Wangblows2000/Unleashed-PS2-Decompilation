@@ -15,7 +15,7 @@ extern "C" void func_003FCA80(void);
 extern "C" void func_003FCEE0(void);
 extern "C" void func_0067EB10(void);
 #pragma schedule off
-extern "C" asm void func_003FC4F0(void) {
+extern "C" asm void CNutsMovie_SqRegisterClass(void) {
     addiu sp, sp, -0xD0
     lui v0, 0x7F
     sd ra, 0x10(sp)
@@ -195,4 +195,4 @@ extern "C" asm void func_003FC4F0(void) {
     addiu sp, sp, 0xD0
 }
 #pragma schedule on
-
+/* CNutsMovie_SqRegisterClass was func_003FC4F0 (address 0x003FC4F0); evidence: analysis/naming/names.csv */

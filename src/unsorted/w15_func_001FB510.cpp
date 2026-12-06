@@ -5,7 +5,7 @@
 #include "common.h"
 extern "C" u8 D_0084F520[];
 extern "C" void func_00201B20(void*);
-extern "C" void func_001FB890(void*, s32, s32, s32);
+extern "C" void CPhantomUnit_LoadPackfile(void*, s32, s32, s32);
 extern "C" u8* CPhantomUnit_Construct3(u8* p0, s32 p1, s32 p2, s32 p3, s32 p4) {
     func_00201B20(p0);
     *(void**)p0 = D_0084F520;
@@ -13,7 +13,7 @@ extern "C" u8* CPhantomUnit_Construct3(u8* p0, s32 p1, s32 p2, s32 p3, s32 p4) {
     *(u32*)(p0 + 0x28) = 0;
     *(u32*)(p0 + 0x2C) = 1;
     *(u32*)(p0 + 0x34) = 0;
-    func_001FB890(p0, p2, p3, p4);
+    CPhantomUnit_LoadPackfile(p0, p2, p3, p4);
     return p0;
 }
 /* CPhantomUnit_Construct3 was func_001FB510 (address 0x001FB510); evidence: analysis/naming/names.csv */

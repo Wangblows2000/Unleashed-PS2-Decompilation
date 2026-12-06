@@ -107,6 +107,12 @@ def main():
         have_name = {r[2] for r in rows if r[4] != 'TENTATIVE'}
         seen = defaultdict(list)
         mrows = [m for m in csv.DictReader(open(mp)) if m.get('addr')]
+        # one spelling per concept across worker rounds (Squirrel/SqPlus binding glue)
+        for m in mrows:
+            n = m['proposed_name']
+            n = re.sub(r'_(?:RegisterSqClass|RegisterScriptClass)$', '_SqRegisterClass', n)
+            n = re.sub(r'_(?:SqConstructor|SqConstruct)$', '_SqCtor', n)
+            m['proposed_name'] = n
         for m in mrows:
             seen[m['proposed_name']].append(m['addr'])
         rtti_at = {r[1]: i for i, r in enumerate(rows) if r[5] == 'rtti' and r[4] == 'STRONG HYPOTHESIS'}

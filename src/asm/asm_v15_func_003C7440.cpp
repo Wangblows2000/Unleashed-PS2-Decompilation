@@ -39,7 +39,7 @@ extern "C" void func_0030A630(void);
 extern "C" void func_0031B510(void);
 extern "C" void func_0031B5B0(void);
 extern "C" void func_0031B600(void);
-extern "C" void func_00320BB0(void);
+extern "C" void MObject_SqRegisterClass(void);
 extern "C" void func_0033F280(void);
 extern "C" void func_003FBD70(void);
 extern "C" void func_003FBD80(void);
@@ -228,7 +228,7 @@ L003C7628:
     addiu a0, sp, 0xD8
     jal func_000D2760
     addiu a1, zero, -0x1
-    jal func_00320BB0
+    jal MObject_SqRegisterClass
     nop
     lui a1, 0x7F
     addiu a0, s1, 0x18

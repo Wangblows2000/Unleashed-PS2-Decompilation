@@ -16,7 +16,7 @@ extern "C" void func_0030E080(void);
 extern "C" void func_0067EB10(void);
 extern "C" void func_00681140(void);
 #pragma schedule off
-extern "C" asm void func_0030B800(void) {
+extern "C" asm void CMatrix_SqRegisterClass(void) {
     addiu sp, sp, -0x600
     lui v0, 0x7D
     sd ra, 0x20(sp)
@@ -1364,4 +1364,4 @@ L0030C960:
     addiu sp, sp, 0x600
 }
 #pragma schedule on
-
+/* CMatrix_SqRegisterClass was func_0030B800 (address 0x0030B800); evidence: analysis/naming/names.csv */

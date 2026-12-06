@@ -20,7 +20,7 @@ extern "C" void func_001FEB90(void);
 extern "C" void func_001FEE70(void);
 extern "C" void func_002A5FC0(void);
 extern "C" void NNModel_Construct(void);
-extern "C" void func_004CE220(void);
+extern "C" void StaticGimEvilBox_CreateShapes(void);
 extern "C" void func_004CF700(void);
 extern "C" void func_004CF7D0(void);
 extern "C" void func_004CFA80(void);
@@ -258,7 +258,7 @@ L004CF474:
     lui v0, 0x86
     daddu a0, s0, zero
     addiu v0, v0, -0x37D0
-    jal func_004CE220
+    jal StaticGimEvilBox_CreateShapes
     sw v0, 0x1C(s0)
 L004CF49C:
     sw s0, -0x462C(gp)

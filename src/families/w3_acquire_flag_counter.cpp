@@ -1578,7 +1578,7 @@ extern "C" void func_004A8110(UnkAcqHolder_368* self, void* arg) {
 
 /* SLUS_218.46 0x004CE8C0 (136 bytes) */
 #if FAMILY_INSTANCE == 45
-// Family template: lazily initialises a shared global object D_008986F0 (func_000FAF80(obj), then func_004CE9B0(this, obj),
+// Family template: lazily initialises a shared global object D_008986F0 (func_000FAF80(obj), then GimEvilBox_RegisterMessageHandlers(this, obj),
 // guarded by the $gp byte D_0087394C), sets the byte flag at this+368 and increments the global counter D_00873950 the
 // first time, then calls func_0010C1A0(this + 32, arg, obj). Acquire counterpart of w3_release_flag_counter.
 // The obj pointer is taken into a local before the flag test (gives the hoisted lui/addiu). Names unknown.
@@ -1589,7 +1589,7 @@ extern s32 D_00873950;
 extern u8 D_008986F0[];
 void func_000FAF80(void* p);
 extern u8 D_0087394C;
-void func_004CE9B0(void* self, void* p);
+void GimEvilBox_RegisterMessageHandlers(void* self, void* p);
 void func_0010C1A0(void* a, void* b, void* c);
 }
 #ifndef DEF_W3_ACQUIRE_FLAG_COUNTER_368
@@ -1599,7 +1599,7 @@ struct UnkAcqHolder_368 { u8 unk0[368]; u8 flag; };
 extern "C" void func_004CE8C0(UnkAcqHolder_368* self, void* arg) {
     if (!D_0087394C) {
         func_000FAF80(D_008986F0);
-        func_004CE9B0(self, D_008986F0);
+        GimEvilBox_RegisterMessageHandlers(self, D_008986F0);
         D_0087394C = 1;
     }
     void* p = D_008986F0;

@@ -24,7 +24,7 @@ extern "C" void func_001F4A20(Str* s, void* c);
 extern "C" int func_001F5230(Str* s, char* a);
 extern "C" void CreateFunction_InObject(Str* r, Str* s, void (*f)(), char* a, char* b);
 extern "C" void func_001F4940(void* c, Str* s);
-extern "C" void func_0023FAE0(void* ctx, int v, const char* src, int o) {
+extern "C" void MovieManager_RegisterInstanceVariable(void* ctx, int v, const char* src, int o) {
     TN tn;
     Rec* r;
     Str m, t1, t2, t3, s, t5, t6;
@@ -80,3 +80,4 @@ extern "C" void func_0023FAE0(void* ctx, int v, const char* src, int o) {
     }
     SquirrelObject_Destruct(&m, -1);
 }
+/* MovieManager_RegisterInstanceVariable was func_0023FAE0 (address 0x0023FAE0); evidence: analysis/naming/names.csv */

@@ -5,7 +5,7 @@ extern "C" void func_00116CB0(void);
 extern "C" void func_00116D20(void);
 extern "C" void func_00116D90(void);
 extern "C" void func_00116E00(void);
-extern "C" void func_002029C0(void);
+extern "C" void SqPlus_CreateNativeClassInstance(void);
 extern "C" void func_00680420(void);
 extern "C" void func_00681140(void);
 #pragma schedule off
@@ -103,7 +103,7 @@ L001F3E28:
     addiu v0, zero, 0x1
     lw a0, 0x4(s1)
     lw a1, 0x14(s0)
-    jal func_002029C0
+    jal SqPlus_CreateNativeClassInstance
     daddu a3, zero, zero
     bnel v0, zero, L001F3F38
     addiu v0, zero, 0x1

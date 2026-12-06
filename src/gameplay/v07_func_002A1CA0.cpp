@@ -27,7 +27,7 @@ static inline bool run(S* self, char* a, bool b, bool c, f32 f) {
 static inline char* gs(void* L, s32 n, int i) { char* v = 0; if (n >= i) sq_getstring(L, i, &v); return v; }
 static inline s32 gi(void* L, s32 n, int i) { s32 v = 0; if (n >= i) sq_getinteger(L, i, &v); return v; }
 static inline f32 gf(void* L, s32 n, int i) { f32 v = 0.0f; if (n >= i) func_001191F0(L, i, &v); return v; }
-extern "C" int func_002A1CA0(S* self, void* L)
+extern "C" int SimpleModel_SqPlay(S* self, void* L)
 {
     s32 n = func_00119AD0(L);
     if (n == 2) {
@@ -55,3 +55,4 @@ extern "C" int func_002A1CA0(S* self, void* L)
     }
     return sq_throwerror(L, D_007CCC00);
 }
+/* SimpleModel_SqPlay was func_002A1CA0 (address 0x002A1CA0); evidence: analysis/naming/names.csv */

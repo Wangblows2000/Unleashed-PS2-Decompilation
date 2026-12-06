@@ -12,7 +12,7 @@ extern "C" void CVector_Construct65();
 extern "C" void CVector_Destruct75();
 struct S38;
 extern "C" f32 func_002A37F0(S38*, void*, char*, s32, const char*, f32);
-extern "C" f32 func_002A3970(S38*, void*, char*, s32, const char*, const char*, f32);
+extern "C" f32 ScriptTable_GetNestedFloat(S38*, void*, char*, s32, const char*, const char*, f32);
 extern "C" s32 func_002A46F0(S38*, void*, char*, s32, const char*, s32);
 extern "C" s32 func_002A4210(S38*, void*, char*, s32, const char*, s32);
 extern "C" char* func_002A5690(S38*, void*, char*, s32, const char*, const char*);
@@ -132,9 +132,9 @@ extern "C" void CNutsScenario_vfunc00(S38* s, void* node) {
     F(s32, 0x30) = func_002A46F0(s, node, name, i, D_007EE4B0, 0);
     F(s32, 0x34) = func_002A46F0(s, node, name, i, D_007EE4B8, 0);
     F(f32, 0x38) = func_002A37F0(s, node, name, i, D_007EE4C0, 1.0f);
-    F(f32, 0x40) = func_002A3970(s, node, name, i, D_007EE4C8, D_007EE4D8, 0.0f);
-    F(f32, 0x44) = func_002A3970(s, node, name, i, D_007EE4C8, D_007EE4E0, 0.0f);
-    F(f32, 0x48) = func_002A3970(s, node, name, i, D_007EE4C8, D_007EE4E8, 0.0f);
+    F(f32, 0x40) = ScriptTable_GetNestedFloat(s, node, name, i, D_007EE4C8, D_007EE4D8, 0.0f);
+    F(f32, 0x44) = ScriptTable_GetNestedFloat(s, node, name, i, D_007EE4C8, D_007EE4E0, 0.0f);
+    F(f32, 0x48) = ScriptTable_GetNestedFloat(s, node, name, i, D_007EE4C8, D_007EE4E8, 0.0f);
     F(s32, 0x50) = (s32)(func_002A37F0(s, node, name, i, D_007EE4F0, 0.0f) * 65536.0f / 360.0f);
     F(s32, 0x54) = func_002A4210(s, node, name, i, D_007EE4F8, 0);
   } else if (func_00681890(type, D_007EE508) == 0) {
@@ -243,9 +243,9 @@ extern "C" void CNutsScenario_vfunc00(S38* s, void* node) {
     F(s32, 0x4) = 18;
     F(s32, 0x10) = func_002A46F0(s, node, name, i, D_007EE4B0, 0);
     {
-        f32 x = func_002A3970(s, node, name, i, D_007EE4C8, D_007EE4D8, 0.0f);
-        f32 y = func_002A3970(s, node, name, i, D_007EE4C8, D_007EE4E0, 0.0f);
-        f32 z = func_002A3970(s, node, name, i, D_007EE4C8, D_007EE4E8, 0.0f);
+        f32 x = ScriptTable_GetNestedFloat(s, node, name, i, D_007EE4C8, D_007EE4D8, 0.0f);
+        f32 y = ScriptTable_GetNestedFloat(s, node, name, i, D_007EE4C8, D_007EE4E0, 0.0f);
+        f32 z = ScriptTable_GetNestedFloat(s, node, name, i, D_007EE4C8, D_007EE4E8, 0.0f);
         F(f32, 0x20) = x;
         F(f32, 0x24) = y;
         F(f32, 0x28) = z;
@@ -261,8 +261,8 @@ extern "C" void CNutsScenario_vfunc00(S38* s, void* node) {
     F(s32, 0x4) = 22;
     F(s32, 0x10) = func_002A46F0(s, node, name, i, D_007EE718, 0);
     F(s32, 0x14) = func_002A46F0(s, node, name, i, D_007EE720, 0);
-    F(f32, 0x18) = func_002A3970(s, node, name, i, D_007EE4C8, D_007EE4D8, 0.0f);
-    F(f32, 0x1C) = func_002A3970(s, node, name, i, D_007EE4C8, D_007EE4E0, 0.0f);
+    F(f32, 0x18) = ScriptTable_GetNestedFloat(s, node, name, i, D_007EE4C8, D_007EE4D8, 0.0f);
+    F(f32, 0x1C) = ScriptTable_GetNestedFloat(s, node, name, i, D_007EE4C8, D_007EE4E0, 0.0f);
   } else if (func_00681890(type, D_007EE730) == 0) {
     F(s32, 0x4) = 24;
     F(s32, 0x10) = func_002A46F0(s, node, name, i, D_007EE740, 0);

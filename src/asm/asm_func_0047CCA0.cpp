@@ -19,7 +19,7 @@ extern "C" void func_001F5340(void);
 extern "C" void func_001F5B10(void);
 extern "C" void TTalkQTE_Construct(void);
 #pragma schedule off
-extern "C" asm void func_0047CCA0(void) {
+extern "C" asm void TTalkQTE_SqCtor(void) {
     addiu sp, sp, -0xA0
     sd ra, 0x40(sp)
     sq s3, 0x30(sp)
@@ -141,4 +141,4 @@ L0047CE48:
     addiu sp, sp, 0xA0
 }
 #pragma schedule on
-
+/* TTalkQTE_SqCtor was func_0047CCA0 (address 0x0047CCA0); evidence: analysis/naming/names.csv */

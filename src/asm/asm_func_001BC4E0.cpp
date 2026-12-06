@@ -3,7 +3,7 @@
 extern "C" void func_000D6BD0(void);
 extern "C" void func_0010C250(void);
 #pragma schedule off
-extern "C" asm void func_001BC4E0(void) {
+extern "C" asm void CSonic_BuildMessageTable(void) {
     addiu sp, sp, -0x7A0
     addiu a0, zero, 0x18
     sd ra, 0x20(sp)
@@ -3049,4 +3049,4 @@ L001BF2CC:
     addiu sp, sp, 0x7A0
 }
 #pragma schedule on
-
+/* CSonic_BuildMessageTable was func_001BC4E0 (address 0x001BC4E0); evidence: analysis/naming/names.csv */

@@ -18,7 +18,7 @@ extern "C" void SquirrelObject_GetValueInt(void);
 extern "C" void func_001F5340(void);
 extern "C" void func_001F5B10(void);
 #pragma schedule off
-extern "C" asm void func_0042C490(void) {
+extern "C" asm void clNPCScreenEffect_SqCtor(void) {
     addiu sp, sp, -0xA0
     sd ra, 0x40(sp)
     sq s3, 0x30(sp)
@@ -135,4 +135,4 @@ L0042C5E0:
     addiu sp, sp, 0xA0
 }
 #pragma schedule on
-
+/* clNPCScreenEffect_SqCtor was func_0042C490 (address 0x0042C490); evidence: analysis/naming/names.csv */

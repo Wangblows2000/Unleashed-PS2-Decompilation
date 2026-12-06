@@ -16,7 +16,7 @@ extern "C" void func_003F6B40(void);
 extern "C" void func_0067EB10(void);
 extern "C" void func_00681140(void);
 #pragma schedule off
-extern "C" asm void func_003F5E70(void) {
+extern "C" asm void TChipTalk_SqBindMethods(void) {
     addiu sp, sp, -0x4E0
     lui v0, 0x7F
     sd ra, 0x20(sp)
@@ -784,4 +784,4 @@ L003F69AC:
     addiu sp, sp, 0x4E0
 }
 #pragma schedule on
-
+/* TChipTalk_SqBindMethods was func_003F5E70 (address 0x003F5E70); evidence: analysis/naming/names.csv */

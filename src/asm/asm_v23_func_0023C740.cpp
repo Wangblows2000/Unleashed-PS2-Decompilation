@@ -20,7 +20,7 @@ extern "C" void func_00539F80(void);
 extern "C" void func_0067EB10(void);
 extern "C" void func_00681140(void);
 #pragma schedule off
-extern "C" asm void func_0023C740(void) {
+extern "C" asm void MovieManager_SqRegisterClass(void) {
     addiu sp, sp, -0x830
     sd ra, 0x20(sp)
     sq s1, 0x10(sp)
@@ -1485,4 +1485,4 @@ L0023DD00:
     addiu sp, sp, 0x830
 }
 #pragma schedule on
-
+/* MovieManager_SqRegisterClass was func_0023C740 (address 0x0023C740); evidence: analysis/naming/names.csv */

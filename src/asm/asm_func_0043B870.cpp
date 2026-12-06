@@ -12,11 +12,11 @@ extern "C" void SquirrelObject_Construct(void);
 extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SquirrelObject_OperatorAssign(void);
 extern "C" void CreateFunction(void);
-extern "C" void func_0043BFD0(void);
+extern "C" void clNPCBg_RegisterClassType(void);
 extern "C" void func_0067EB10(void);
 extern "C" void func_00681140(void);
 #pragma schedule off
-extern "C" asm void func_0043B870(void) {
+extern "C" asm void clNPCBg_SqRegisterClass(void) {
     addiu sp, sp, -0x260
     sd ra, 0x90(sp)
     sq fp, 0x80(sp)
@@ -43,7 +43,7 @@ extern "C" asm void func_0043B870(void) {
     lw a1, 0x0(s3)
     lw a2, 0x4(s3)
     lw a3, 0x14(s3)
-    jal func_0043BFD0
+    jal clNPCBg_RegisterClassType
     nop
     addiu a0, s3, 0x8
     addiu a1, sp, 0x238
@@ -373,4 +373,4 @@ L0043BD70:
     nop
 }
 #pragma schedule on
-
+/* clNPCBg_SqRegisterClass was func_0043B870 (address 0x0043B870); evidence: analysis/naming/names.csv */

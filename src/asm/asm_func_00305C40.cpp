@@ -14,7 +14,7 @@ extern "C" void func_00306A30(void);
 extern "C" void func_0067EB10(void);
 extern "C" void func_00681140(void);
 #pragma schedule off
-extern "C" asm void func_00305C40(void) {
+extern "C" asm void TObjCamera_SqRegisterClass(void) {
     addiu sp, sp, -0x1F0
     lui v0, 0x7D
     sd ra, 0x20(sp)
@@ -384,4 +384,4 @@ L00305FC4:
     addiu sp, sp, 0x1F0
 }
 #pragma schedule on
-
+/* TObjCamera_SqRegisterClass was func_00305C40 (address 0x00305C40); evidence: analysis/naming/names.csv */

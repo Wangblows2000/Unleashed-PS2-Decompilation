@@ -18,7 +18,7 @@ extern "C" void func_00316070(void);
 extern "C" void func_003160A0(void);
 extern "C" void func_00316240(void);
 #pragma schedule off
-extern "C" asm void func_003163B0(void) {
+extern "C" asm void CQuaternionSq_SqRotation(void) {
     addiu sp, sp, -0x100
     sd ra, 0x40(sp)
     sq s3, 0x30(sp)
@@ -247,4 +247,4 @@ L003166E8:
     addiu sp, sp, 0x100
 }
 #pragma schedule on
-
+/* CQuaternionSq_SqRotation was func_003163B0 (address 0x003163B0); evidence: analysis/naming/names.csv */

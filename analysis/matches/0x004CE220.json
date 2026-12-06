@@ -2,7 +2,7 @@
   "function": "0x004CE220",
   "module": "SLUS_218.46",
   "size": 1024,
-  "symbol": "func_004CE220",
+  "symbol": "StaticGimEvilBox_CreateShapes",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -760,13 +760,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "32ea2f553d80fcdb83a8067d1d2cbc62de9fa38e1dee6fbe035067a60083ba0a",
     "source": "src/gameplay/s12e_func_004CE220.cpp",
-    "source_sha256": "5605fac11587f19c2469630e026955e1efcb596f058a8b9e2caa817cb9465a5f",
+    "source_sha256": "719abebf427c368535ed1dc1b541569a461e100b755585a488457c34fc992b99",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "c2e3e8c459c32924e672b90d8e784697acb1bb67619255a92ff6c40bdecd9eec",
+    "object_sha256": "5159f4c84e4c4b97c717dce35b32cd13a632d85dacb62578fbab992461e8297f",
     "compiled_function_sha256": "5f55932cad5519d429ddd6e5b60351bfdbb73afefa6e61d448c8d97bd9311715"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-12-05"
+  "date": "2026-12-06"
 }

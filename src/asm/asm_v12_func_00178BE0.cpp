@@ -3,7 +3,7 @@
 extern "C" void func_000D6BD0(void);
 extern "C" void func_0010C250(void);
 #pragma schedule off
-extern "C" asm void func_00178BE0(void) {
+extern "C" asm void CPlayerSpeed_BuildMessageTable(void) {
     addiu sp, sp, -0x310
     addiu a0, zero, 0x18
     sd ra, 0x20(sp)
@@ -1199,4 +1199,4 @@ L00179DCC:
     addiu sp, sp, 0x310
 }
 #pragma schedule on
-
+/* CPlayerSpeed_BuildMessageTable was func_00178BE0 (address 0x00178BE0); evidence: analysis/naming/names.csv */

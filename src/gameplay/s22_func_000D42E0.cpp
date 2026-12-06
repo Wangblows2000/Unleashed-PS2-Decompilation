@@ -14,7 +14,7 @@ extern "C" u8 D_007A64B8[];
 extern "C" u8 D_007A64B0[];
 extern "C" u8 D_007A64A8[];
 extern "C" u8 D_007A64A0[];
-extern "C" void func_000D42E0(void* self) {
+extern "C" void SqClass_InitObjectTableAndHierarchy(void* self) {
     Q q50; Q q40; Q q30; Q q20;
     if (!func_001F5230(self, D_007A64C0)) {
         func_001F5B10(&q50);
@@ -35,3 +35,4 @@ extern "C" void func_000D42E0(void* self) {
     func_001F4870(&q40, self);
     SquirrelObject_Destruct(&q40, -1);
 }
+/* SqClass_InitObjectTableAndHierarchy was func_000D42E0 (address 0x000D42E0); evidence: analysis/naming/names.csv */

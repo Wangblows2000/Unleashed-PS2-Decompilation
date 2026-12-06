@@ -40,7 +40,7 @@ extern "C" void func_004456E0(void);
 extern "C" void func_00681230(void);
 extern "C" void func_00681890(void);
 #pragma schedule off
-extern "C" asm void func_003A0770(void) {
+extern "C" asm void CsdDisp_HandleEvent(void) {
     addiu sp, sp, -0x260
     sd ra, 0x50(sp)
     sq s4, 0x40(sp)
@@ -1711,4 +1711,4 @@ L003A1FD0:
     addiu sp, sp, 0x260
 }
 #pragma schedule on
-
+/* CsdDisp_HandleEvent was func_003A0770 (address 0x003A0770); evidence: analysis/naming/names.csv */

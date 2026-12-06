@@ -16,7 +16,7 @@ extern "C" void func_0021F6E0(void);
 extern "C" void func_0067EB10(void);
 extern "C" void func_00681140(void);
 #pragma schedule off
-extern "C" asm void func_0021DF50(void) {
+extern "C" asm void CAnim2dScene_SqRegisterClass(void) {
     addiu sp, sp, -0x2F0
     lui v0, 0x7C
     sd ra, 0x20(sp)
@@ -650,4 +650,4 @@ L0021E650:
     addiu sp, sp, 0x2F0
 }
 #pragma schedule on
-
+/* CAnim2dScene_SqRegisterClass was func_0021DF50 (address 0x0021DF50); evidence: analysis/naming/names.csv */

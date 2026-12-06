@@ -15,7 +15,7 @@ extern "C" void func_003C9350(void);
 extern "C" void func_003C9630(void);
 extern "C" void func_0067EB10(void);
 #pragma schedule off
-extern "C" asm void func_003C9070(void) {
+extern "C" asm void CGameSetting_SqRegisterClass(void) {
     addiu sp, sp, -0x80
     lui v0, 0x7F
     sd ra, 0x10(sp)
@@ -112,4 +112,4 @@ extern "C" asm void func_003C9070(void) {
     addiu sp, sp, 0x80
 }
 #pragma schedule on
-
+/* CGameSetting_SqRegisterClass was func_003C9070 (address 0x003C9070); evidence: analysis/naming/names.csv */

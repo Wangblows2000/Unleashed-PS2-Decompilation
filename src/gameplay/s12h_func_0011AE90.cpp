@@ -29,7 +29,7 @@ extern "C" Obj* func_0013EB80(void* a, char* b, s32 c);
 extern "C" TV* func_00157770(S* s, s32 i);
 extern "C" TV* func_00157790(S* s, s32 i);
 extern "C" void func_00157540(S* s);
-extern "C" s32 func_00150C40(S* s, TV* nil, s32 top, s32 a, s32 b, TV* res, s32 c, s32 d);
+extern "C" s32 SQVM_Execute(S* s, TV* nil, s32 top, s32 a, s32 b, TV* res, s32 c, s32 d);
 extern "C" void SQVM_Push(S* s, TV* res);
 inline void seterr(S* s) { s->v40 = TV(0x08000010, func_0013EB80(s->f80, D_007AAD30, -1)); }
 inline s32 status(S* s) { if (s->f88) return 2; if (s->f64) return 1; return 0; }
@@ -46,7 +46,7 @@ extern "C" s32 func_0011AE90(S* s, s32 a1, s32 a2, s32 a3) {
     } else {
         *func_00157790(s, s->f34 + s->f90) = D_00872DC0;
     }
-    if (func_00150C40(s, &D_00872DC0, s->top, -1, -1, &res, a3, 2) == 0) return -1;
+    if (SQVM_Execute(s, &D_00872DC0, s->top, -1, -1, &res, a3, 2) == 0) return -1;
     if (status(s) == 0) {
         while (s->top >= 2) {
             s->top--;

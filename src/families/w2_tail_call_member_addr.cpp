@@ -413,10 +413,10 @@ extern "C" void func_00274AF0(u8* self) {
 #if FAMILY_INSTANCE == 34
 // Family template: forward the address of the member at offset 48 of `this` to another function, compiled as a
 // tail jump (`j func; addiu $a0, $a0, N`), e.g. a wrapper forwarding to a sub-object. 00286620 the callee.
-// SYMBOL: func_002851D0
+// SYMBOL: CsdmRCPtr_Assign_thunk_thisp30
 #include "common.h"
 extern "C" void CsdmRCPtr_Assign(void* p);
-extern "C" void func_002851D0(u8* self) {
+extern "C" void CsdmRCPtr_Assign_thunk_thisp30(u8* self) {
     CsdmRCPtr_Assign(self + 48);
 }
 #endif

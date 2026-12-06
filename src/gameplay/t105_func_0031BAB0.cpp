@@ -48,7 +48,7 @@ static inline void reg(void* L, CO_001F47C0_001F4700& o, void* p, void*& v) {
         }
     }
 }
-extern "C" s32 func_0031BAB0(void* L) {
+extern "C" s32 CPadInfo_SqCtor(void* L) {
     void* v;
     void** p = (void**)func_000D6BD0(4);
     if (p) {
@@ -62,3 +62,4 @@ extern "C" s32 func_0031BAB0(void* L) {
     sq_setreleasehook(L, 1, (void*)func_0031BC70);
     return 1;
 }
+/* CPadInfo_SqCtor was func_0031BAB0 (address 0x0031BAB0); evidence: analysis/naming/names.csv */

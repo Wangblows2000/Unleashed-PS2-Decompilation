@@ -33,7 +33,7 @@ static inline int push(L* l) {
     func_00119B80(l, -2);
     return 1;
 }
-extern "C" int func_00220260(O* o, PM* pm, L* l, int idx) {
+extern "C" int SqPlus_CallMethodReturningCAnim2dScene(O* o, PM* pm, L* l, int idx) {
     PM f = *pm;
     CSDLIB_RCPtr_CSDLIB_CScene r = (o->*f)(func_001F4550(T1(), l, idx));
     if (push(l)) {
@@ -42,3 +42,4 @@ extern "C" int func_00220260(O* o, PM* pm, L* l, int idx) {
     }
     return 1;
 }
+/* SqPlus_CallMethodReturningCAnim2dScene was func_00220260 (address 0x00220260); evidence: analysis/naming/names.csv */

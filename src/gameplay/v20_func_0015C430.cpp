@@ -19,7 +19,7 @@ extern "C" int sq_throwerror(void*, char*);
 extern "C" void func_00116CB0(void*, int);
 extern "C" void func_00116D90(void*, f32);
 extern "C" f32 func_00689188(double);
-extern "C" int func_0015C430(void* a0) {
+extern "C" int _stream_readn(void* a0) {
     UnkVirt_0015C430* x = 0;
     if (sq_getinstanceup(a0, 1, &x, 0x80000000) < 0) return sq_throwerror(a0, D_007ACE00);
     if (x->v6() == 0) return sq_throwerror(a0, D_007ACE20);
@@ -38,3 +38,4 @@ extern "C" int func_0015C430(void* a0) {
     }
     return 1;
 }
+/* _stream_readn was func_0015C430 (address 0x0015C430); evidence: analysis/naming/names.csv */

@@ -9,7 +9,7 @@ extern "C" void CreateFunction(void);
 extern "C" void func_0023FA00(void);
 extern "C" void func_00240000(void);
 extern "C" void func_003052C0(void);
-extern "C" void func_00307890(void);
+extern "C" void SqPlus_RegisterInstanceVariable_SFreeCameraParam(void);
 #pragma schedule off
 extern "C" asm void func_003051A0(void) {
     addiu sp, sp, -0x60
@@ -69,7 +69,7 @@ extern "C" asm void func_003051A0(void) {
     addiu a2, v0, -0x1
     addiu a1, a1, 0x5140
     addiu a3, a3, 0x2690
-    jal func_00307890
+    jal SqPlus_RegisterInstanceVariable_SFreeCameraParam
     daddu t0, zero, zero
     lui a1, 0x7D
     daddu a0, zero, zero

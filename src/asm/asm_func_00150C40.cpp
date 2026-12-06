@@ -56,7 +56,7 @@ extern "C" void func_001572A0(void);
 extern "C" void func_001575E0(void);
 extern "C" void SQVM_Push(void);
 #pragma schedule off
-extern "C" asm void func_00150C40(void) {
+extern "C" asm void SQVM_Execute(void) {
     addiu sp, sp, -0x220
     sd ra, 0xA0(sp)
     sq fp, 0x90(sp)
@@ -4234,4 +4234,4 @@ L001549C0:
     addiu sp, sp, 0x220
 }
 #pragma schedule on
-
+/* SQVM_Execute was func_00150C40 (address 0x00150C40); evidence: analysis/naming/names.csv */

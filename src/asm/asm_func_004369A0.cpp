@@ -12,11 +12,11 @@ extern "C" void SquirrelObject_Construct(void);
 extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SquirrelObject_OperatorAssign(void);
 extern "C" void CreateFunction(void);
-extern "C" void func_00439220(void);
+extern "C" void clNPCTalk_RegisterClassType(void);
 extern "C" void func_0067EB10(void);
 extern "C" void func_00681140(void);
 #pragma schedule off
-extern "C" asm void func_004369A0(void) {
+extern "C" asm void clNPCTalk_SqRegisterClass(void) {
     addiu sp, sp, -0xC70
     sd ra, 0x90(sp)
     sq fp, 0x80(sp)
@@ -57,7 +57,7 @@ extern "C" asm void func_004369A0(void) {
     daddu a1, a2, zero
     lw a2, 0x4(v1)
     lw a3, 0x14(v0)
-    jal func_00439220
+    jal clNPCTalk_RegisterClassType
     nop
     lw v0, 0xC6C(sp)
     addiu a0, v0, 0x8
@@ -2552,4 +2552,4 @@ L00438FB0:
     nop
 }
 #pragma schedule on
-
+/* clNPCTalk_SqRegisterClass was func_004369A0 (address 0x004369A0); evidence: analysis/naming/names.csv */

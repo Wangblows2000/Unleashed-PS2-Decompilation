@@ -4,7 +4,7 @@ extern "C" void sq_setinstanceup(void);
 extern "C" void sq_setreleasehook(void);
 extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SquirrelObject_ConstructFromHandle(void);
-extern "C" void func_00223730(void);
+extern "C" void SqPlus_PopulateAncestry(void);
 extern "C" void func_00223880(void);
 extern "C" void func_00223900(void);
 #pragma schedule off
@@ -33,7 +33,7 @@ extern "C" asm void func_00223680(void) {
     addiu a0, sp, 0x50
     daddu a0, s2, zero
     addiu a1, sp, 0x50
-    jal func_00223730
+    jal SqPlus_PopulateAncestry
     daddu a2, s1, zero
     daddu a2, s1, zero
     daddu a0, s2, zero

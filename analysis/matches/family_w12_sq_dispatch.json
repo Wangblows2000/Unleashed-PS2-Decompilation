@@ -2,7 +2,7 @@
  "template": "src/templates/w12_sq_dispatch.cpp",
  "template_sha256": "db535c68c27ca12df3974e3a012875fa158bb474837d5b379c3cf36e78397de8",
  "generated_source": "src/families/w12_sq_dispatch.cpp",
- "generated_source_sha256": "d625124b8698c80d3f44bd601b0749264a6394213172a03cede2030992eb34d9",
+ "generated_source_sha256": "2a0432d709e69b33d9b7d1fa6df97f0f208f3290f1864d038bcecb8e0d55522c",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -168,6 +168,7 @@
    "counts_as_match": true,
    "symbols": {
     "D_007C5AC0": "0x007C5AC0",
+    "SqPlus_CallMethodReturningCAnim2dScene": "0x00220260",
     "SquirrelObject_ConstructFromHandle": "0x001F47C0",
     "SquirrelObject_Destruct": "0x001F4700",
     "func_00119AD0": "0x00119AD0",
@@ -177,7 +178,6 @@
     "func_001F5340": "0x001F5340",
     "func_001F5720": "0x001F5720",
     "func_0021A250": "0x0021A250",
-    "func_00220260": "0x00220260",
     "sq_getinstanceup": "0x001199F0",
     "sq_getuserdata": "0x001194F0"
    },

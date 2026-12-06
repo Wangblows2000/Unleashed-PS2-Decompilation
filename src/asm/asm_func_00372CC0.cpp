@@ -16,7 +16,7 @@ extern "C" void func_00376CA0(void);
 extern "C" void func_00377100(void);
 extern "C" void func_0067EB10(void);
 #pragma schedule off
-extern "C" asm void func_00372CC0(void) {
+extern "C" asm void CScenarioManager_SqRegisterClass(void) {
     addiu sp, sp, -0xDD0
     lui v0, 0x7F
     sd ra, 0x10(sp)
@@ -3667,4 +3667,4 @@ extern "C" asm void func_00372CC0(void) {
     addiu sp, sp, 0xDD0
 }
 #pragma schedule on
-
+/* CScenarioManager_SqRegisterClass was func_00372CC0 (address 0x00372CC0); evidence: analysis/naming/names.csv */

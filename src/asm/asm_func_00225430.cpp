@@ -27,7 +27,7 @@ extern "C" void hkBinaryPackfileReader_Construct(void);
 extern "C" void func_00654FF0(void);
 extern "C" void func_00657D30(void);
 #pragma schedule off
-extern "C" asm void func_00225430(void) {
+extern "C" asm void RigidBodyList_LoadPackfile(void) {
     addiu sp, sp, -0x3D0
     sd ra, 0x90(sp)
     sq fp, 0x80(sp)
@@ -515,4 +515,4 @@ L00225AE8:
     addiu sp, sp, 0x3D0
 }
 #pragma schedule on
-
+/* RigidBodyList_LoadPackfile was func_00225430 (address 0x00225430); evidence: analysis/naming/names.csv */

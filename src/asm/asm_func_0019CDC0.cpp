@@ -9,7 +9,7 @@ extern "C" void func_00168BD0(void);
 extern "C" void func_00197280(void);
 extern "C" void func_0019DAB0(void);
 #pragma schedule off
-extern "C" asm void func_0019CDC0(void) {
+extern "C" asm void SonicStatePlugins_Register(void) {
     addiu sp, sp, -0x120
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)
@@ -891,4 +891,4 @@ L0019DA88:
     addiu sp, sp, 0x120
 }
 #pragma schedule on
-
+/* SonicStatePlugins_Register was func_0019CDC0 (address 0x0019CDC0); evidence: analysis/naming/names.csv */

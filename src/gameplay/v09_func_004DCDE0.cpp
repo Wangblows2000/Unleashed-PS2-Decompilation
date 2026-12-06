@@ -45,7 +45,7 @@ extern "C" const char D_00805790[];
 extern "C" const char D_008057A0[];
 extern "C" const char D_008057B8[];
 extern "C" const char* D_008727AC;
-extern "C" void func_004DCDE0(void* s) {
+extern "C" void CSonicStateAirBoostLinear_CStateFinish_vfunc05(void* s) {
     void* c = func_00164070(func_00164070(s));
     if (!func_0016E260(c)) return;
     func_0018A3D0(c, 1.0f, -1.0f);
@@ -61,3 +61,4 @@ extern "C" void func_004DCDE0(void* s) {
     func_00164070(s)->map[Str(D_008057B8)] = func_00164070(s)->camPos;
     func_0016E760(c, Str(D_008727AC));
 }
+/* CSonicStateAirBoostLinear_CStateFinish_vfunc05 was func_004DCDE0 (address 0x004DCDE0); evidence: analysis/naming/names.csv */

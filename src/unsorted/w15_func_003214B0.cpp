@@ -4,9 +4,9 @@
 // roles UNKNOWN.
 #include "common.h"
 extern "C" u8 D_007D4358[];
-extern "C" void func_002029C0(s32, void*, s32, s32);
+extern "C" void SqPlus_CreateNativeClassInstance(s32, void*, s32, s32);
 extern "C" s32 func_003214B0(s32 p0, s32 p1) {
     s32 r0 = ((s32 (*)())p0)();
-    func_002029C0(p1, D_007D4358, r0, 0);
+    SqPlus_CreateNativeClassInstance(p1, D_007D4358, r0, 0);
     return 1;
 }

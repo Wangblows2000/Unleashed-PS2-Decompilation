@@ -18,7 +18,7 @@ extern "C" u8 D_007D5690[];
 extern "C" u8 D_007D56B0[];
 extern "C" u8 D_007D56C8[];
 extern "C" u8 D_007D56D8[];
-extern "C" void func_00320BB0(void*);
+extern "C" void MObject_SqRegisterClass(void*);
 extern "C" void func_002CB6D0(void*, void*, s32);
 extern "C" void func_002CB5F0(void*, void*, s32);
 extern "C" void func_002CB580(void*, void*, s32);
@@ -26,7 +26,7 @@ extern "C" void func_002CB510(void*, void*, s32);
 extern "C" void func_0033F280(void*, void*, s32);
 extern "C" s32 func_0023FA00(s32, void*);
 extern "C" s32 func_0033DA20(u8* p0) {
-    func_00320BB0(p0);
+    MObject_SqRegisterClass(p0);
     func_002CB6D0(p0 + 0x3C0, D_007D5608, 0);
     func_002CB5F0(p0 + 0xC, D_007D5610, 0);
     func_002CB580(p0 + 0x14, D_007D5618, 0);

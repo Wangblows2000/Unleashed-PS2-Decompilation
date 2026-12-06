@@ -13,7 +13,7 @@ extern "C" void func_0023FA00(void);
 extern "C" void func_003213C0(void);
 extern "C" void func_0067EB10(void);
 #pragma schedule off
-extern "C" asm void func_00320BB0(void) {
+extern "C" asm void MObject_SqRegisterClass(void) {
     addiu sp, sp, -0xD0
     lui v0, 0x7D
     sd ra, 0x10(sp)
@@ -239,4 +239,4 @@ extern "C" asm void func_00320BB0(void) {
     addiu sp, sp, 0xD0
 }
 #pragma schedule on
-
+/* MObject_SqRegisterClass was func_00320BB0 (address 0x00320BB0); evidence: analysis/naming/names.csv */

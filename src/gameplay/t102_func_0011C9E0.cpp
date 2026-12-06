@@ -15,7 +15,7 @@ extern "C" void sq_newslot(void* L, int i, int f);
 extern "C" void func_00119030(void* L, int i);
 extern "C" void func_00119B60(void* L, int n);
 extern "C" char* func_0011A990(void* L, int id, int i);
-extern "C" int func_0011C9E0(void* L) {
+extern "C" int base_getstackinfos(void* L) {
     int id;
     T102Info info;
     sq_getinteger(L, -1, &id);
@@ -48,3 +48,4 @@ extern "C" int func_0011C9E0(void* L) {
     }
     return 0;
 }
+/* base_getstackinfos was func_0011C9E0 (address 0x0011C9E0); evidence: analysis/naming/names.csv */

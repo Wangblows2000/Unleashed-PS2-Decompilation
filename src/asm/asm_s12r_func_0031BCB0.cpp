@@ -12,7 +12,7 @@ extern "C" void SquirrelObject_OperatorAssign(void);
 extern "C" void func_0031C5D0(void);
 extern "C" void func_0067EB10(void);
 #pragma schedule off
-extern "C" asm void func_0031BCB0(void) {
+extern "C" asm void CPadInfo_SqRegisterClass(void) {
     addiu sp, sp, -0x160
     lui v0, 0x7D
     sd ra, 0x10(sp)
@@ -332,4 +332,4 @@ extern "C" asm void func_0031BCB0(void) {
     addiu sp, sp, 0x160
 }
 #pragma schedule on
-
+/* CPadInfo_SqRegisterClass was func_0031BCB0 (address 0x0031BCB0); evidence: analysis/naming/names.csv */

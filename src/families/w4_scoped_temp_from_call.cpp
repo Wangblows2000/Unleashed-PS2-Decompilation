@@ -4,7 +4,7 @@
 /* SLUS_218.46 0x0023FA60 (104 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: a scoped temporary constructed by SquirrelObject_CopyConstruct(&tmp, func_001F5C00(this)), used by
-// func_0023FAE0(&tmp, this, a, b), then destroyed by SquirrelObject_Destruct(&tmp, -1) (MW complete-object flag).
+// MovieManager_RegisterInstanceVariable(&tmp, this, a, b), then destroyed by SquirrelObject_Destruct(&tmp, -1) (MW complete-object flag).
 // Address-based calls because the class is unknown; the temporary occupies at most 16 bytes.
 // SYMBOL: func_0023FA60
 #include "common.h"
@@ -16,12 +16,12 @@ struct W4Tmp16 {
 #endif
 extern "C" void* func_001F5C00(void* self);
 extern "C" void SquirrelObject_CopyConstruct(W4Tmp16* tmp, void* src);
-extern "C" void func_0023FAE0(W4Tmp16* tmp, void* self, void* a, void* b);
+extern "C" void MovieManager_RegisterInstanceVariable(W4Tmp16* tmp, void* self, void* a, void* b);
 extern "C" void SquirrelObject_Destruct(W4Tmp16* tmp, s32 flags);
 extern "C" void func_0023FA60(void* self, void* a, void* b) {
     W4Tmp16 tmp;
     SquirrelObject_CopyConstruct(&tmp, func_001F5C00(self));
-    func_0023FAE0(&tmp, self, a, b);
+    MovieManager_RegisterInstanceVariable(&tmp, self, a, b);
     SquirrelObject_Destruct(&tmp, -1);
 }
 #endif
@@ -79,7 +79,7 @@ extern "C" void func_002CB580(void* self, void* a, void* b) {
 /* SLUS_218.46 0x002CB5F0 (104 bytes) */
 #if FAMILY_INSTANCE == 3
 // Family template: a scoped temporary constructed by SquirrelObject_CopyConstruct(&tmp, func_001F5C00(this)), used by
-// func_002CBE60(&tmp, this, a, b), then destroyed by SquirrelObject_Destruct(&tmp, -1) (MW complete-object flag).
+// SqRegisterVariable_CPadInfo(&tmp, this, a, b), then destroyed by SquirrelObject_Destruct(&tmp, -1) (MW complete-object flag).
 // Address-based calls because the class is unknown; the temporary occupies at most 16 bytes.
 // SYMBOL: func_002CB5F0
 #include "common.h"
@@ -91,12 +91,12 @@ struct W4Tmp16 {
 #endif
 extern "C" void* func_001F5C00(void* self);
 extern "C" void SquirrelObject_CopyConstruct(W4Tmp16* tmp, void* src);
-extern "C" void func_002CBE60(W4Tmp16* tmp, void* self, void* a, void* b);
+extern "C" void SqRegisterVariable_CPadInfo(W4Tmp16* tmp, void* self, void* a, void* b);
 extern "C" void SquirrelObject_Destruct(W4Tmp16* tmp, s32 flags);
 extern "C" void func_002CB5F0(void* self, void* a, void* b) {
     W4Tmp16 tmp;
     SquirrelObject_CopyConstruct(&tmp, func_001F5C00(self));
-    func_002CBE60(&tmp, self, a, b);
+    SqRegisterVariable_CPadInfo(&tmp, self, a, b);
     SquirrelObject_Destruct(&tmp, -1);
 }
 #endif
@@ -104,7 +104,7 @@ extern "C" void func_002CB5F0(void* self, void* a, void* b) {
 /* SLUS_218.46 0x002CB660 (104 bytes) */
 #if FAMILY_INSTANCE == 4
 // Family template: a scoped temporary constructed by SquirrelObject_CopyConstruct(&tmp, func_001F5C00(this)), used by
-// func_002CC100(&tmp, this, a, b), then destroyed by SquirrelObject_Destruct(&tmp, -1) (MW complete-object flag).
+// SqPlus_RegisterInstanceVar_Anim2dDataMan(&tmp, this, a, b), then destroyed by SquirrelObject_Destruct(&tmp, -1) (MW complete-object flag).
 // Address-based calls because the class is unknown; the temporary occupies at most 16 bytes.
 // SYMBOL: func_002CB660
 #include "common.h"
@@ -116,12 +116,12 @@ struct W4Tmp16 {
 #endif
 extern "C" void* func_001F5C00(void* self);
 extern "C" void SquirrelObject_CopyConstruct(W4Tmp16* tmp, void* src);
-extern "C" void func_002CC100(W4Tmp16* tmp, void* self, void* a, void* b);
+extern "C" void SqPlus_RegisterInstanceVar_Anim2dDataMan(W4Tmp16* tmp, void* self, void* a, void* b);
 extern "C" void SquirrelObject_Destruct(W4Tmp16* tmp, s32 flags);
 extern "C" void func_002CB660(void* self, void* a, void* b) {
     W4Tmp16 tmp;
     SquirrelObject_CopyConstruct(&tmp, func_001F5C00(self));
-    func_002CC100(&tmp, self, a, b);
+    SqPlus_RegisterInstanceVar_Anim2dDataMan(&tmp, self, a, b);
     SquirrelObject_Destruct(&tmp, -1);
 }
 #endif
@@ -129,7 +129,7 @@ extern "C" void func_002CB660(void* self, void* a, void* b) {
 /* SLUS_218.46 0x002CB6D0 (104 bytes) */
 #if FAMILY_INSTANCE == 5
 // Family template: a scoped temporary constructed by SquirrelObject_CopyConstruct(&tmp, func_001F5C00(this)), used by
-// func_002CC3A0(&tmp, this, a, b), then destroyed by SquirrelObject_Destruct(&tmp, -1) (MW complete-object flag).
+// SqPlus_RegisterInstanceVariable_clAllOne(&tmp, this, a, b), then destroyed by SquirrelObject_Destruct(&tmp, -1) (MW complete-object flag).
 // Address-based calls because the class is unknown; the temporary occupies at most 16 bytes.
 // SYMBOL: func_002CB6D0
 #include "common.h"
@@ -141,12 +141,12 @@ struct W4Tmp16 {
 #endif
 extern "C" void* func_001F5C00(void* self);
 extern "C" void SquirrelObject_CopyConstruct(W4Tmp16* tmp, void* src);
-extern "C" void func_002CC3A0(W4Tmp16* tmp, void* self, void* a, void* b);
+extern "C" void SqPlus_RegisterInstanceVariable_clAllOne(W4Tmp16* tmp, void* self, void* a, void* b);
 extern "C" void SquirrelObject_Destruct(W4Tmp16* tmp, s32 flags);
 extern "C" void func_002CB6D0(void* self, void* a, void* b) {
     W4Tmp16 tmp;
     SquirrelObject_CopyConstruct(&tmp, func_001F5C00(self));
-    func_002CC3A0(&tmp, self, a, b);
+    SqPlus_RegisterInstanceVariable_clAllOne(&tmp, self, a, b);
     SquirrelObject_Destruct(&tmp, -1);
 }
 #endif
@@ -154,7 +154,7 @@ extern "C" void func_002CB6D0(void* self, void* a, void* b) {
 /* SLUS_218.46 0x002CB740 (104 bytes) */
 #if FAMILY_INSTANCE == 6
 // Family template: a scoped temporary constructed by SquirrelObject_CopyConstruct(&tmp, func_001F5C00(this)), used by
-// func_002CC640(&tmp, this, a, b), then destroyed by SquirrelObject_Destruct(&tmp, -1) (MW complete-object flag).
+// SqPlus_RegisterVariable_WorldMap(&tmp, this, a, b), then destroyed by SquirrelObject_Destruct(&tmp, -1) (MW complete-object flag).
 // Address-based calls because the class is unknown; the temporary occupies at most 16 bytes.
 // SYMBOL: func_002CB740
 #include "common.h"
@@ -166,12 +166,12 @@ struct W4Tmp16 {
 #endif
 extern "C" void* func_001F5C00(void* self);
 extern "C" void SquirrelObject_CopyConstruct(W4Tmp16* tmp, void* src);
-extern "C" void func_002CC640(W4Tmp16* tmp, void* self, void* a, void* b);
+extern "C" void SqPlus_RegisterVariable_WorldMap(W4Tmp16* tmp, void* self, void* a, void* b);
 extern "C" void SquirrelObject_Destruct(W4Tmp16* tmp, s32 flags);
 extern "C" void func_002CB740(void* self, void* a, void* b) {
     W4Tmp16 tmp;
     SquirrelObject_CopyConstruct(&tmp, func_001F5C00(self));
-    func_002CC640(&tmp, self, a, b);
+    SqPlus_RegisterVariable_WorldMap(&tmp, self, a, b);
     SquirrelObject_Destruct(&tmp, -1);
 }
 #endif
@@ -254,7 +254,7 @@ extern "C" void func_003C9630(void* self, void* a, void* b) {
 /* SLUS_218.46 0x003FCEE0 (104 bytes) */
 #if FAMILY_INSTANCE == 10
 // Family template: a scoped temporary constructed by SquirrelObject_CopyConstruct(&tmp, func_001F5C00(this)), used by
-// func_003FCF50(&tmp, this, a, b), then destroyed by SquirrelObject_Destruct(&tmp, -1) (MW complete-object flag).
+// SqRegisterVariable_CNutsMovie(&tmp, this, a, b), then destroyed by SquirrelObject_Destruct(&tmp, -1) (MW complete-object flag).
 // Address-based calls because the class is unknown; the temporary occupies at most 16 bytes.
 // SYMBOL: func_003FCEE0
 #include "common.h"
@@ -266,12 +266,12 @@ struct W4Tmp16 {
 #endif
 extern "C" void* func_001F5C00(void* self);
 extern "C" void SquirrelObject_CopyConstruct(W4Tmp16* tmp, void* src);
-extern "C" void func_003FCF50(W4Tmp16* tmp, void* self, void* a, void* b);
+extern "C" void SqRegisterVariable_CNutsMovie(W4Tmp16* tmp, void* self, void* a, void* b);
 extern "C" void SquirrelObject_Destruct(W4Tmp16* tmp, s32 flags);
 extern "C" void func_003FCEE0(void* self, void* a, void* b) {
     W4Tmp16 tmp;
     SquirrelObject_CopyConstruct(&tmp, func_001F5C00(self));
-    func_003FCF50(&tmp, self, a, b);
+    SqRegisterVariable_CNutsMovie(&tmp, self, a, b);
     SquirrelObject_Destruct(&tmp, -1);
 }
 #endif
@@ -279,7 +279,7 @@ extern "C" void func_003FCEE0(void* self, void* a, void* b) {
 /* SLUS_218.46 0x004106A0 (104 bytes) */
 #if FAMILY_INSTANCE == 11
 // Family template: a scoped temporary constructed by SquirrelObject_CopyConstruct(&tmp, func_001F5C00(this)), used by
-// func_00410710(&tmp, this, a, b), then destroyed by SquirrelObject_Destruct(&tmp, -1) (MW complete-object flag).
+// SqPlus_RegisterInstanceVar_CMainSeqManager(&tmp, this, a, b), then destroyed by SquirrelObject_Destruct(&tmp, -1) (MW complete-object flag).
 // Address-based calls because the class is unknown; the temporary occupies at most 16 bytes.
 // SYMBOL: func_004106A0
 #include "common.h"
@@ -291,12 +291,12 @@ struct W4Tmp16 {
 #endif
 extern "C" void* func_001F5C00(void* self);
 extern "C" void SquirrelObject_CopyConstruct(W4Tmp16* tmp, void* src);
-extern "C" void func_00410710(W4Tmp16* tmp, void* self, void* a, void* b);
+extern "C" void SqPlus_RegisterInstanceVar_CMainSeqManager(W4Tmp16* tmp, void* self, void* a, void* b);
 extern "C" void SquirrelObject_Destruct(W4Tmp16* tmp, s32 flags);
 extern "C" void func_004106A0(void* self, void* a, void* b) {
     W4Tmp16 tmp;
     SquirrelObject_CopyConstruct(&tmp, func_001F5C00(self));
-    func_00410710(&tmp, self, a, b);
+    SqPlus_RegisterInstanceVar_CMainSeqManager(&tmp, self, a, b);
     SquirrelObject_Destruct(&tmp, -1);
 }
 #endif

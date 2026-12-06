@@ -23,8 +23,8 @@
     "D_0099F978": "0x0099F978",
     "D_0099F980": "0x0099F980",
     "D_0099F988": "0x0099F988",
+    "ScriptTable_GetNestedFloat": "0x002A3970",
     "func_002A37F0": "0x002A37F0",
-    "func_002A3970": "0x002A3970",
     "func_002A46F0": "0x002A46F0"
   },
   "relocations": [
@@ -91,7 +91,7 @@
     {
       "offset": "0xd8",
       "type": "R_MIPS_26",
-      "symbol": "func_002A3970"
+      "symbol": "ScriptTable_GetNestedFloat"
     },
     {
       "offset": "0xe4",
@@ -116,7 +116,7 @@
     {
       "offset": "0x104",
       "type": "R_MIPS_26",
-      "symbol": "func_002A3970"
+      "symbol": "ScriptTable_GetNestedFloat"
     },
     {
       "offset": "0x110",
@@ -141,7 +141,7 @@
     {
       "offset": "0x130",
       "type": "R_MIPS_26",
-      "symbol": "func_002A3970"
+      "symbol": "ScriptTable_GetNestedFloat"
     },
     {
       "offset": "0x13c",
@@ -166,7 +166,7 @@
     {
       "offset": "0x15c",
       "type": "R_MIPS_26",
-      "symbol": "func_002A3970"
+      "symbol": "ScriptTable_GetNestedFloat"
     },
     {
       "offset": "0x164",
@@ -196,7 +196,7 @@
     {
       "offset": "0x190",
       "type": "R_MIPS_26",
-      "symbol": "func_002A3970"
+      "symbol": "ScriptTable_GetNestedFloat"
     },
     {
       "offset": "0x198",
@@ -226,7 +226,7 @@
     {
       "offset": "0x1c4",
       "type": "R_MIPS_26",
-      "symbol": "func_002A3970"
+      "symbol": "ScriptTable_GetNestedFloat"
     },
     {
       "offset": "0x1cc",
@@ -256,7 +256,7 @@
     {
       "offset": "0x1f8",
       "type": "R_MIPS_26",
-      "symbol": "func_002A3970"
+      "symbol": "ScriptTable_GetNestedFloat"
     },
     {
       "offset": "0x204",
@@ -281,7 +281,7 @@
     {
       "offset": "0x224",
       "type": "R_MIPS_26",
-      "symbol": "func_002A3970"
+      "symbol": "ScriptTable_GetNestedFloat"
     },
     {
       "offset": "0x230",
@@ -306,7 +306,7 @@
     {
       "offset": "0x250",
       "type": "R_MIPS_26",
-      "symbol": "func_002A3970"
+      "symbol": "ScriptTable_GetNestedFloat"
     },
     {
       "offset": "0x25c",
@@ -626,13 +626,13 @@
     "executable_sha256": "2e7fe453d1e08b219a25aa2966cde5c5d3ef58bce877ebbc82a3f013b6683332",
     "original_bytes_sha256": "92bec190abb0417ce18d4b2e507a83d81746e97aabb9119dd7c7feb256879304",
     "source": "src/overlays/r01_func_00999330.cpp",
-    "source_sha256": "122d5c49184688cd0b94668c4bc4a5eff8843b0f1df12dff05cb24d427782346",
+    "source_sha256": "2df5a265fd68e32464f5292d180ff04059f8d73ff871dac9fee24bba76814c47",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "509ab418224f9b19c177f5f1b3e14d1368c2124517a02341fc952bf3c0a36014",
+    "object_sha256": "38f7643e8fccaa007b52a1a9db44e17dc65602c92766f95e0a9ab6f133b693fb",
     "compiled_function_sha256": "0180916359fc40755105d2f3ff79dd8f31219e7c7ba534de1349af58e1ecb7c0"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

@@ -2,7 +2,7 @@
   "function": "0x00197930",
   "module": "SLUS_218.46",
   "size": 3588,
-  "symbol": "func_00197930",
+  "symbol": "Sonic_RegisterPostures",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -1007,13 +1007,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "fb5d8e7fe46e2f280dd9f93cb6865ec6e476ac216ba8faf722bd0d68675abe26",
     "source": "src/asm/asm_func_00197930.cpp",
-    "source_sha256": "1aaf1270b9420d13c866086647f5b487fede67a2c84ec257867591eb21d6b34f",
+    "source_sha256": "24b151f0c7cf645ec26ddb5ca9381229f7d32b6cb0bacbd2c472fcc725838ff7",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "a07fb0351493f7545f43cd2291716ef4a95766937a4fb515de3a58b83d43e84a",
+    "object_sha256": "e17e49713faf8191ab665a5215ba547b89537756beb265e2af167d2cc007fb09",
     "compiled_function_sha256": "3797dc9d82e0b59c10fe92b392a10a8322864a77edad3e06f739f9ae28dc8eb5"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-12-05"
+  "date": "2026-12-06"
 }

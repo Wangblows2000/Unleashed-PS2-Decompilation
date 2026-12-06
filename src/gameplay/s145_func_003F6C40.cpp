@@ -22,7 +22,7 @@ extern "C" void SquirrelObject_Destruct(void* s, int f);
 extern "C" void sq_setinstanceup(void* o, int a, void* b);
 extern "C" void sq_setreleasehook(void* o, int a, void* b);
 extern "C" void func_003F5CB0(); extern "C" void func_003F6E10();
-extern "C" int func_003F6C40(void* o) {
+extern "C" int TChipTalk_SqCtor(void* o) {
     if (func_00119AD0(o) == 1) {
     void* h = func_000D6BD0(0x110);
     if (h) h = TChipTalk_Construct(h);
@@ -53,3 +53,4 @@ extern "C" int func_003F6C40(void* o) {
     }
     return -1;
 }
+/* TChipTalk_SqCtor was func_003F6C40 (address 0x003F6C40); evidence: analysis/naming/names.csv */

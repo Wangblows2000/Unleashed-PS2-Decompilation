@@ -10,7 +10,7 @@ extern "C" void func_00119B60(void*, int);
 struct E { void* a; int b; int c; int d; };
 extern E D_0075A220[];
 extern "C" u8 D_007AAF30[], D_007AAF40[], D_007AAF58[], D_007AAF68[];
-extern "C" void func_0011D160(void* self) {
+extern "C" void sq_base_register(void* self) {
     int i = 0;
     E* s0;
     func_00118F20(self);
@@ -36,3 +36,4 @@ test:
     sq_newslot(self, -3, 0);
     func_00119B60(self, 1);
 }
+/* sq_base_register was func_0011D160 (address 0x0011D160); evidence: analysis/naming/names.csv */

@@ -14,7 +14,7 @@ extern "C" void func_001F5B10(void);
 extern "C" void func_001F5C00(void);
 extern "C" void CreateFunction_InObject(void);
 #pragma schedule off
-extern "C" asm void func_003073D0(void) {
+extern "C" asm void SqPlus_RegisterInstanceVariable_CVector(void) {
     addiu sp, sp, -0x200
     addiu v0, zero, 0x5F
     sd ra, 0x70(sp)
@@ -175,4 +175,4 @@ L0030760C:
     addiu sp, sp, 0x200
 }
 #pragma schedule on
-
+/* SqPlus_RegisterInstanceVariable_CVector was func_003073D0 (address 0x003073D0); evidence: analysis/naming/names.csv */

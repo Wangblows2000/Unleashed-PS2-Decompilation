@@ -25,7 +25,7 @@ extern "C" void SquirrelObject_Destruct(void* s, int f);
 extern "C" void sq_setinstanceup(void* o, int a, void* b);
 extern "C" void sq_setreleasehook(void* o, int a, void* b);
 extern "C" void func_003FC490(); extern "C" void func_003FC430();
-extern "C" int func_003FC250(void* o) {
+extern "C" int CNutsMovie_SqCtor(void* o) {
     {
     char* h;
     if ((h = (char*)func_000D6BD0(0x840)) != 0) {
@@ -62,3 +62,4 @@ extern "C" int func_003FC250(void* o) {
     return 1;
     }
 }
+/* CNutsMovie_SqCtor was func_003FC250 (address 0x003FC250); evidence: analysis/naming/names.csv */

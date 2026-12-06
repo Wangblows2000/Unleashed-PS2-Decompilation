@@ -14,7 +14,7 @@ extern "C" void CreateFunction(void);
 extern "C" void func_002E5D80(void);
 extern "C" void func_0067EB10(void);
 #pragma schedule off
-extern "C" asm void func_002E52A0(void) {
+extern "C" asm void clAllOne_SqRegisterClass(void) {
     addiu sp, sp, -0x120
     lui v0, 0x7D
     sd ra, 0x10(sp)
@@ -270,4 +270,4 @@ extern "C" asm void func_002E52A0(void) {
     addiu sp, sp, 0x120
 }
 #pragma schedule on
-
+/* clAllOne_SqRegisterClass was func_002E52A0 (address 0x002E52A0); evidence: analysis/naming/names.csv */

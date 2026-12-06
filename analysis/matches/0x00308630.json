@@ -2,7 +2,7 @@
   "function": "0x00308630",
   "module": "SLUS_218.46",
   "size": 1248,
-  "symbol": "func_00308630",
+  "symbol": "ScriptBindings_RegisterAll",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -10,6 +10,18 @@
   "words_total": 312,
   "reasons": [],
   "symbols": {
+    "CAnim2dObject_SqRegisterClass": "0x0021A2A0",
+    "CAnim2dScene_SqRegisterClass": "0x0021DF50",
+    "CConverse_SqRegisterClass": "0x00352350",
+    "CGameSetting_SqRegisterClass": "0x003C9070",
+    "CMainSeqManager_SqRegisterClass": "0x0040EC80",
+    "CMatrix_SqRegisterClass": "0x0030B800",
+    "CNutsMovie_SqRegisterClass": "0x003FC4F0",
+    "CPadInfo_SqRegisterClass": "0x0031BCB0",
+    "CQuaternion_SqRegisterClass": "0x00312E00",
+    "CScenarioManager_SqRegisterClass": "0x00372CC0",
+    "CSoundSq_SqRegisterClass": "0x0035F5D0",
+    "CVectorSq_SqRegisterClass": "0x00317B20",
     "D_007D2848": "0x007D2848",
     "D_007D2860": "0x007D2860",
     "D_007D2878": "0x007D2878",
@@ -36,11 +48,27 @@
     "D_007D2A10": "0x007D2A10",
     "D_007D2A18": "0x007D2A18",
     "D_00872F70": "0x00872F70",
+    "FadeAdaptor_SqBindMethods": "0x000D3760",
+    "FreeCursor_SqRegisterClass": "0x002B9E10",
+    "HeapManager_SqRegisterClass": "0x0035A1D0",
+    "MObject_SqRegisterClass": "0x00320BB0",
+    "ModeSwitch_SqRegisterClass": "0x003C8370",
+    "MovieManager_SqRegisterClass": "0x0023C740",
+    "SimpleModel_SqRegisterClass": "0x002A0000",
+    "SquirrelPlus_Run2": "0x00309E30",
+    "TChipTalk_SqBindMethods": "0x003F5E70",
+    "TNPCModel_SqRegisterClass": "0x004080B0",
+    "TObjCamera_SqRegisterClass": "0x00305C40",
+    "TTalkQTE_SqRegisterClass": "0x0047C0C0",
     "__ct__20CO_00309C50_00308B10FPCci": "0x00309C50",
     "__ct__20CO_0030A320_00309DD0FPCci": "0x0030A320",
     "__dt__20CO_00309C50_00308B10Fv": "0x00308B10",
     "__dt__20CO_0030A320_00309DD0Fv": "0x00309DD0",
-    "func_000D3760": "0x000D3760",
+    "clAllOne_SqRegisterClass": "0x002E52A0",
+    "clNPCBg_SqRegisterClass": "0x0043B870",
+    "clNPCScreenEffect_SqRegisterClass": "0x0042C6C0",
+    "clNPCTalk_SqRegisterClass": "0x004369A0",
+    "clOneFileSp_SqRegisterClass": "0x002E2E20",
     "func_00116600": "0x00116600",
     "func_001166E0": "0x001166E0",
     "func_00116B60": "0x00116B60",
@@ -50,17 +78,9 @@
     "func_00119B60": "0x00119B60",
     "func_0011A5C0": "0x0011A5C0",
     "func_0011C830": "0x0011C830",
-    "func_0021A2A0": "0x0021A2A0",
-    "func_0021DF50": "0x0021DF50",
     "func_002239D0": "0x002239D0",
-    "func_0023C740": "0x0023C740",
-    "func_002A0000": "0x002A0000",
-    "func_002B9E10": "0x002B9E10",
-    "func_002E2E20": "0x002E2E20",
-    "func_002E52A0": "0x002E52A0",
     "func_00304620": "0x00304620",
     "func_003051A0": "0x003051A0",
-    "func_00305C40": "0x00305C40",
     "func_00308440": "0x00308440",
     "func_00308580": "0x00308580",
     "func_00308590": "0x00308590",
@@ -87,28 +107,8 @@
     "func_00309A70": "0x00309A70",
     "func_00309B20": "0x00309B20",
     "func_00309BB0": "0x00309BB0",
-    "func_00309E30": "0x00309E30",
     "func_0030A030": "0x0030A030",
     "func_0030A0C0": "0x0030A0C0",
-    "func_0030B800": "0x0030B800",
-    "func_00312E00": "0x00312E00",
-    "func_00317B20": "0x00317B20",
-    "func_0031BCB0": "0x0031BCB0",
-    "func_00320BB0": "0x00320BB0",
-    "func_00352350": "0x00352350",
-    "func_0035A1D0": "0x0035A1D0",
-    "func_0035F5D0": "0x0035F5D0",
-    "func_00372CC0": "0x00372CC0",
-    "func_003C8370": "0x003C8370",
-    "func_003C9070": "0x003C9070",
-    "func_003F5E70": "0x003F5E70",
-    "func_003FC4F0": "0x003FC4F0",
-    "func_004080B0": "0x004080B0",
-    "func_0040EC80": "0x0040EC80",
-    "func_0042C6C0": "0x0042C6C0",
-    "func_004369A0": "0x004369A0",
-    "func_0043B870": "0x0043B870",
-    "func_0047C0C0": "0x0047C0C0",
     "sq_newslot": "0x00119B90",
     "sq_pushstring": "0x00116C00"
   },
@@ -341,12 +341,12 @@
     {
       "offset": "0x168",
       "type": "R_MIPS_HI16",
-      "symbol": "func_00309E30"
+      "symbol": "SquirrelPlus_Run2"
     },
     {
       "offset": "0x178",
       "type": "R_MIPS_LO16",
-      "symbol": "func_00309E30"
+      "symbol": "SquirrelPlus_Run2"
     },
     {
       "offset": "0x16c",
@@ -991,52 +991,52 @@
     {
       "offset": "0x3d4",
       "type": "R_MIPS_26",
-      "symbol": "func_003C8370"
+      "symbol": "ModeSwitch_SqRegisterClass"
     },
     {
       "offset": "0x3dc",
       "type": "R_MIPS_26",
-      "symbol": "func_0035A1D0"
+      "symbol": "HeapManager_SqRegisterClass"
     },
     {
       "offset": "0x3e4",
       "type": "R_MIPS_26",
-      "symbol": "func_00320BB0"
+      "symbol": "MObject_SqRegisterClass"
     },
     {
       "offset": "0x3ec",
       "type": "R_MIPS_26",
-      "symbol": "func_00317B20"
+      "symbol": "CVectorSq_SqRegisterClass"
     },
     {
       "offset": "0x3f4",
       "type": "R_MIPS_26",
-      "symbol": "func_0030B800"
+      "symbol": "CMatrix_SqRegisterClass"
     },
     {
       "offset": "0x3fc",
       "type": "R_MIPS_26",
-      "symbol": "func_00312E00"
+      "symbol": "CQuaternion_SqRegisterClass"
     },
     {
       "offset": "0x404",
       "type": "R_MIPS_26",
-      "symbol": "func_0031BCB0"
+      "symbol": "CPadInfo_SqRegisterClass"
     },
     {
       "offset": "0x40c",
       "type": "R_MIPS_26",
-      "symbol": "func_002E2E20"
+      "symbol": "clOneFileSp_SqRegisterClass"
     },
     {
       "offset": "0x414",
       "type": "R_MIPS_26",
-      "symbol": "func_002E52A0"
+      "symbol": "clAllOne_SqRegisterClass"
     },
     {
       "offset": "0x41c",
       "type": "R_MIPS_26",
-      "symbol": "func_000D3760"
+      "symbol": "FadeAdaptor_SqBindMethods"
     },
     {
       "offset": "0x424",
@@ -1046,17 +1046,17 @@
     {
       "offset": "0x42c",
       "type": "R_MIPS_26",
-      "symbol": "func_0021A2A0"
+      "symbol": "CAnim2dObject_SqRegisterClass"
     },
     {
       "offset": "0x434",
       "type": "R_MIPS_26",
-      "symbol": "func_0021DF50"
+      "symbol": "CAnim2dScene_SqRegisterClass"
     },
     {
       "offset": "0x43c",
       "type": "R_MIPS_26",
-      "symbol": "func_00352350"
+      "symbol": "CConverse_SqRegisterClass"
     },
     {
       "offset": "0x444",
@@ -1071,77 +1071,77 @@
     {
       "offset": "0x454",
       "type": "R_MIPS_26",
-      "symbol": "func_00305C40"
+      "symbol": "TObjCamera_SqRegisterClass"
     },
     {
       "offset": "0x45c",
       "type": "R_MIPS_26",
-      "symbol": "func_002A0000"
+      "symbol": "SimpleModel_SqRegisterClass"
     },
     {
       "offset": "0x464",
       "type": "R_MIPS_26",
-      "symbol": "func_002B9E10"
+      "symbol": "FreeCursor_SqRegisterClass"
     },
     {
       "offset": "0x46c",
       "type": "R_MIPS_26",
-      "symbol": "func_004369A0"
+      "symbol": "clNPCTalk_SqRegisterClass"
     },
     {
       "offset": "0x474",
       "type": "R_MIPS_26",
-      "symbol": "func_0043B870"
+      "symbol": "clNPCBg_SqRegisterClass"
     },
     {
       "offset": "0x47c",
       "type": "R_MIPS_26",
-      "symbol": "func_004080B0"
+      "symbol": "TNPCModel_SqRegisterClass"
     },
     {
       "offset": "0x484",
       "type": "R_MIPS_26",
-      "symbol": "func_0042C6C0"
+      "symbol": "clNPCScreenEffect_SqRegisterClass"
     },
     {
       "offset": "0x48c",
       "type": "R_MIPS_26",
-      "symbol": "func_003F5E70"
+      "symbol": "TChipTalk_SqBindMethods"
     },
     {
       "offset": "0x494",
       "type": "R_MIPS_26",
-      "symbol": "func_0047C0C0"
+      "symbol": "TTalkQTE_SqRegisterClass"
     },
     {
       "offset": "0x49c",
       "type": "R_MIPS_26",
-      "symbol": "func_0035F5D0"
+      "symbol": "CSoundSq_SqRegisterClass"
     },
     {
       "offset": "0x4a4",
       "type": "R_MIPS_26",
-      "symbol": "func_0023C740"
+      "symbol": "MovieManager_SqRegisterClass"
     },
     {
       "offset": "0x4ac",
       "type": "R_MIPS_26",
-      "symbol": "func_003FC4F0"
+      "symbol": "CNutsMovie_SqRegisterClass"
     },
     {
       "offset": "0x4b4",
       "type": "R_MIPS_26",
-      "symbol": "func_00372CC0"
+      "symbol": "CScenarioManager_SqRegisterClass"
     },
     {
       "offset": "0x4bc",
       "type": "R_MIPS_26",
-      "symbol": "func_0040EC80"
+      "symbol": "CMainSeqManager_SqRegisterClass"
     },
     {
       "offset": "0x4c4",
       "type": "R_MIPS_26",
-      "symbol": "func_003C9070"
+      "symbol": "CGameSetting_SqRegisterClass"
     }
   ],
   "word_diffs": [
@@ -2181,11 +2181,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "bbc9b32cd016a2ea38062ebf2f909ed1a5c2b47cb2eefcc2c0b01efd50c2ffbf",
     "source": "src/gameplay/s12q_func_00308630.cpp",
-    "source_sha256": "2e5f9a0140a98884338bf620dd1f366eb02f62ba87f5326d2ade27c04be5b5d9",
+    "source_sha256": "51a7011d905cac7ebde73efe2b05d2c420cce1261de7e4f58d2a1d62ca859e36",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "9952953e3e29fc49ded3c4318ebc48c38d996b6b76ca664705f28ca4a73055ce",
+    "object_sha256": "302103dd5a70f115e87623ab80082c71986af3c3f02b3499d9e0162258dfb115",
     "compiled_function_sha256": "a187b9bf994298aaba81ea80454eb4490c46ca96e35a40e0a65f4e6a98ef1dcf"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

@@ -7,7 +7,7 @@ extern "C" void CSDLIB_CResourceBase_CSDLIB_FontList_Construct(void);
 extern "C" void CSDLIB_CFontList_Construct(void);
 extern "C" void func_00283ED0(void);
 extern "C" void func_00283EE0(void);
-extern "C" void func_002851D0(void);
+extern "C" void CsdmRCPtr_Assign_thunk_thisp30(void);
 extern "C" void func_00285230(void);
 extern "C" void CSDLIB_RCPtrAbs_Construct2(void);
 extern "C" void func_002864C0(void);
@@ -103,7 +103,7 @@ L00284038:
     beql s1, zero, L002840F4
     lw a0, 0x1A8(sp)
     daddu a0, s3, zero
-    jal func_002851D0
+    jal CsdmRCPtr_Assign_thunk_thisp30
     addiu a1, sp, 0x188
     b L002840F0
     nop

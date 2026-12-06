@@ -7,8 +7,8 @@ extern "C" u8 D_007AC950[];
 extern "C" u8 D_007ACA10[];
 extern "C" u8 D_0075A8E0[];
 extern "C" u8 D_0075A970[];
-extern "C" s32 func_0015D100(s32, void*, s32, void*, void*, void*);
+extern "C" s32 declare_stream(s32, void*, s32, void*, void*, void*);
 extern "C" s32 func_00158820(s32 p0) {
-    s32 r0 = func_0015D100(p0, D_007AC950, 0x80000002, D_007ACA10, D_0075A8E0, D_0075A970);
+    s32 r0 = declare_stream(p0, D_007AC950, 0x80000002, D_007ACA10, D_0075A8E0, D_0075A970);
     return r0;
 }

@@ -14,7 +14,7 @@ extern "C" void func_001F5B10(void);
 extern "C" void func_001F5C00(void);
 extern "C" void CreateFunction_InObject(void);
 #pragma schedule off
-extern "C" asm void func_00307890(void) {
+extern "C" asm void SqPlus_RegisterInstanceVariable_SFreeCameraParam(void) {
     addiu sp, sp, -0x200
     addiu v0, zero, 0x5F
     sd ra, 0x70(sp)
@@ -175,4 +175,4 @@ L00307ACC:
     addiu sp, sp, 0x200
 }
 #pragma schedule on
-
+/* SqPlus_RegisterInstanceVariable_SFreeCameraParam was func_00307890 (address 0x00307890); evidence: analysis/naming/names.csv */

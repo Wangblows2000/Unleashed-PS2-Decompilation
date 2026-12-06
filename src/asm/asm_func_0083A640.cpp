@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_00539F80(void);
 #pragma schedule off
-extern "C" asm void func_0083A640(void) {
+extern "C" asm void StaticInit_CVectorConstants(void) {
     addiu sp, sp, -0x10
     lui a0, 0x85
     sd ra, 0x0(sp)
@@ -484,4 +484,4 @@ extern "C" asm void func_0083A640(void) {
     addiu sp, sp, 0x10
 }
 #pragma schedule on
-
+/* StaticInit_CVectorConstants was func_0083A640 (address 0x0083A640); evidence: analysis/naming/names.csv */

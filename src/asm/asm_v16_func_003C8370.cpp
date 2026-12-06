@@ -14,7 +14,7 @@ extern "C" void CreateFunction(void);
 extern "C" void func_003C8880(void);
 extern "C" void func_0067EB10(void);
 #pragma schedule off
-extern "C" asm void func_003C8370(void) {
+extern "C" asm void ModeSwitch_SqRegisterClass(void) {
     addiu sp, sp, -0xE0
     lui v0, 0x7F
     sd ra, 0x10(sp)
@@ -222,4 +222,4 @@ extern "C" asm void func_003C8370(void) {
     addiu sp, sp, 0xE0
 }
 #pragma schedule on
-
+/* ModeSwitch_SqRegisterClass was func_003C8370 (address 0x003C8370); evidence: analysis/naming/names.csv */

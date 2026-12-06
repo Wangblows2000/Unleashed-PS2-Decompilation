@@ -7,11 +7,11 @@ void SquirrelObject_Destruct(void* o, int f);
 void SquirrelObject_CopyConstruct(void* d, void* s);
 s32 func_001F4170(void* a, void* o, void* fn, s32 c, s32 d);
 void CreateFunction_InObject(void* o, void* s, void* fn, void* d, s32 z);
-void func_000D42E0(void* o);
+void SqClass_InitObjectTableAndHierarchy(void* o);
 void func_0043B7E0(void);
 void func_0043B4C0(void);
 extern u8 D_007FA3D8[];
-s32 func_0043BFD0(void* a0, void* a1, s32 a2, s32 a3) {
+s32 clNPCBg_RegisterClassType(void* a0, void* a1, s32 a2, s32 a3) {
     void* s0 = func_00119AD0(a1);
     char l40[16];
     char l30[16];
@@ -21,7 +21,7 @@ s32 func_0043BFD0(void* a0, void* a1, s32 a2, s32 a3) {
         CreateFunction_InObject(l30, l40, (void*)func_0043B4C0, D_007FA3D8, 0);
         SquirrelObject_Destruct(l30, -1);
         SquirrelObject_CopyConstruct(l20, l40);
-        func_000D42E0(l20);
+        SqClass_InitObjectTableAndHierarchy(l20);
         SquirrelObject_Destruct(l20, -1);
     }
     sq_settop(a1, s0);
@@ -30,3 +30,4 @@ s32 func_0043BFD0(void* a0, void* a1, s32 a2, s32 a3) {
     return 0;
 }
 }
+/* clNPCBg_RegisterClassType was func_0043BFD0 (address 0x0043BFD0); evidence: analysis/naming/names.csv */

@@ -19,7 +19,7 @@ static inline f32 get_val(const P& t) {
     func_00119B70(D_00872F70);
     return v;
 }
-extern "C" f32 func_002A3970(void* self, const P& src, const char* k1, s32 idx, const char* k2, const char* k3, f32 def) {
+extern "C" f32 ScriptTable_GetNestedFloat(void* self, const P& src, const char* k1, s32 idx, const char* k2, const char* k3, f32 def) {
     if (func_001F5230(src, k1)) {
         s32 r;
         {
@@ -51,3 +51,4 @@ extern "C" f32 func_002A3970(void* self, const P& src, const char* k1, s32 idx, 
     }
     return def;
 }
+/* ScriptTable_GetNestedFloat was func_002A3970 (address 0x002A3970); evidence: analysis/naming/names.csv */

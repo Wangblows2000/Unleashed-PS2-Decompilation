@@ -11,7 +11,7 @@ extern "C" void func_00288430(void);
 extern "C" void func_002885A0(void);
 extern "C" void func_0028DEE0(void);
 #pragma schedule off
-extern "C" asm void func_00287970(void) {
+extern "C" asm void CsdmScene_GetOrCreateNode(void) {
     addiu sp, sp, -0xC0
     sd ra, 0x60(sp)
     sq s5, 0x50(sp)
@@ -174,4 +174,4 @@ L00287BB8:
     addiu sp, sp, 0xC0
 }
 #pragma schedule on
-
+/* CsdmScene_GetOrCreateNode was func_00287970 (address 0x00287970); evidence: analysis/naming/names.csv */

@@ -40,7 +40,7 @@ public:
     void* _handle;
     bool _owns;
 };
-extern "C" s32 func_00158C50(HSQUIRRELVM v) {
+extern "C" s32 sqstd_file_constructor(HSQUIRRELVM v) {
     const char* filename;
     const char* mode;
     bool owns = true;
@@ -65,3 +65,4 @@ extern "C" s32 func_00158C50(HSQUIRRELVM v) {
     sq_setreleasehook(v, 1, func_00158BA0);
     return 0;
 }
+/* sqstd_file_constructor was func_00158C50 (address 0x00158C50); evidence: analysis/naming/names.csv */

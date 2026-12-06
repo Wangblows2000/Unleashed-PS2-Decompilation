@@ -25,7 +25,7 @@ extern char D_007C2E90[];
 extern char D_0082B1E0[];
 extern char D_00828E40[];
 extern u8 D_0084F1E0[];
-void func_001FB890(char* self, void* p1, void* p2, s32 p3) {
+void CPhantomUnit_LoadPackfile(char* self, void* p1, void* p2, s32 p3) {
     char s[0x10];
     char a[0x20];
     char b[0x90];
@@ -57,3 +57,4 @@ void func_001FB890(char* self, void* p1, void* p2, s32 p3) {
     hkBaseObject_Construct39(a, -1);
 }
 }
+/* CPhantomUnit_LoadPackfile was func_001FB890 (address 0x001FB890); evidence: analysis/naming/names.csv */

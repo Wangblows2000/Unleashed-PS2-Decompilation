@@ -50,7 +50,7 @@ static inline void reg(void* L, CO_001F47C0_001F4700& o, void* p, void*& v) {
         }
     }
 }
-extern "C" s32 func_002A1770(void* L) {
+extern "C" s32 SimpleModel_SqCtor(void* L) {
     void* v;
     if (func_00119AD0(L) == 1) {
     void* p = func_000D6BD0(0x120);
@@ -63,3 +63,4 @@ extern "C" s32 func_002A1770(void* L) {
     }
     return -1;
 }
+/* SimpleModel_SqCtor was func_002A1770 (address 0x002A1770); evidence: analysis/naming/names.csv */

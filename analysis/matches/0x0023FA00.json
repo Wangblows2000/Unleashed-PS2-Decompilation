@@ -10,10 +10,10 @@
   "words_total": 22,
   "reasons": [],
   "symbols": {
+    "SqPlus_RegisterVariable_func_0023FD80": "0x0023FD80",
     "SquirrelObject_CopyConstruct": "0x001F4770",
     "SquirrelObject_Destruct": "0x001F4700",
-    "func_001F5C00": "0x001F5C00",
-    "func_0023FD80": "0x0023FD80"
+    "func_001F5C00": "0x001F5C00"
   },
   "relocations": [
     {
@@ -29,7 +29,7 @@
     {
       "offset": "0x30",
       "type": "R_MIPS_26",
-      "symbol": "func_0023FD80"
+      "symbol": "SqPlus_RegisterVariable_func_0023FD80"
     },
     {
       "offset": "0x3c",
@@ -64,11 +64,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "6e26a18f8e14aa0c8ae850aabe6ceda45d84ecb8aed4e8ae18dcd12080204c42",
     "source": "src/unsorted/w15_func_0023FA00.cpp",
-    "source_sha256": "07b98032f9d6da8cbe8f9959f711567e568ab18aea98d8f284da58c00568d366",
+    "source_sha256": "cfaecf71af1847c70bbde133d21aba84016edd738698f26ad80700a9db313e77",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "6fec66685912b201ea1f1f15b8cfc79afefdb54a4f03783a582ea15d0f571553",
+    "object_sha256": "1d313f26681a48c561a842b9899c3d7d5834121f1a67081cc1d8b7cc420f0064",
     "compiled_function_sha256": "d7c029773edeabfaadf6085c3f986d6ac632e71d362cf838656211c399bf1ffb"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

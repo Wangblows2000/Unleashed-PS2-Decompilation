@@ -11,7 +11,7 @@
   "reasons": [],
   "symbols": {
     "D_007D4358": "0x007D4358",
-    "func_002029C0": "0x002029C0"
+    "SqPlus_CreateNativeClassInstance": "0x002029C0"
   },
   "relocations": [
     {
@@ -27,7 +27,7 @@
     {
       "offset": "0x24",
       "type": "R_MIPS_26",
-      "symbol": "func_002029C0"
+      "symbol": "SqPlus_CreateNativeClassInstance"
     }
   ],
   "word_diffs": [
@@ -52,13 +52,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "7730c387b5f98e2fa67a0b696745b794f7e20b680963e008760d797490524af7",
     "source": "src/unsorted/w15_func_003214B0.cpp",
-    "source_sha256": "d1bf5e79c5b48decb1b4ba9fbcf87850cf91981cb4521a1e45dbd22b8112c639",
+    "source_sha256": "d480ea5bec03c546a3d5acbece6f224403be526916c560625ed631a24721d50b",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "e7430073f4a99ac4ee8d11318dd81cdd05b8aaca556542f23354a8ecda37d587",
+    "object_sha256": "dc7cc50abb66e994f75b41fd607c2aa4566bfc32a011e224c82d53c6470f91f9",
     "compiled_function_sha256": "54e543a5ba1cf9006ddb60952d1ef00f3a048156305324156855f07576aa76b2"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

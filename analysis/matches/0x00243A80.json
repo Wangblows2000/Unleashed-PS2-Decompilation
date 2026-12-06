@@ -2,7 +2,7 @@
   "function": "0x00243A80",
   "module": "SLUS_218.46",
   "size": 6612,
-  "symbol": "func_00243A80",
+  "symbol": "CEvilSonic_BuildMessageTable",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -1102,13 +1102,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "37942e6bda991cc55a0b8f77d331d1e60fd234236da48ebad9f82690e4080d9c",
     "source": "src/asm/asm_func_00243A80.cpp",
-    "source_sha256": "6d99fcd9f568a1e3ba3a5e5069f091dc19e7be77c7974147576e27981658a733",
+    "source_sha256": "86ef63f477395eb4f5aca11c43afee0b23e115dcfbed6b42fede7eccd906443d",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "49bf920b9e6b88d4194eec0a94bbb7c208e2c5147e2303cd7f0ff2d63f5feca9",
+    "object_sha256": "a88a2d74cd395f0210f76481acbed6ce64506c13ab4619147813aeb0f87f62f3",
     "compiled_function_sha256": "cc279fe767725f9f57cb917fd8f7af4e18be7b80867bab06cb9ae75402581eec"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-12-05"
+  "date": "2026-12-06"
 }

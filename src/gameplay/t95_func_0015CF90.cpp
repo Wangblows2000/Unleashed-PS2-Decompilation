@@ -13,7 +13,7 @@ extern "C" void func_00117E60(void* L, void* f, s32 n);
 extern "C" void func_001181E0(void* L, s32 a, s32 b);
 extern "C" void sq_newslot(void* L, s32 i, s32 n);
 extern "C" void func_00119B60(void* L, s32 n);
-extern "C" void func_0015CF90(void* L) {
+extern "C" void init_streamclass(void* L) {
     func_00118F30(L);
     sq_pushstring(L, D_007ACF20, -1);
     if (func_0011A500(L, -2) < 0) {
@@ -39,3 +39,4 @@ extern "C" void func_0015CF90(void* L) {
     }
     func_00119B60(L, 1);
 }
+/* init_streamclass was func_0015CF90 (address 0x0015CF90); evidence: analysis/naming/names.csv */

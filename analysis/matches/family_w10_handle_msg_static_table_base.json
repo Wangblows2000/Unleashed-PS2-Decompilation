@@ -2,7 +2,7 @@
  "template": "src/templates/w10_handle_msg_static_table_base.cpp",
  "template_sha256": "2b8e90cc491451bcd60f5e57bf666886dbaf99cc48507d068726c8c9cfb3926b",
  "generated_source": "src/families/w10_handle_msg_static_table_base.cpp",
- "generated_source_sha256": "893b92ff8d219ebddc1a8272772a00543aa9d034ee42f873837d4cb672fbc482",
+ "generated_source_sha256": "689398b85dec83e95d9046fe348787a84511bd4708de53edd87ae1416b20e705",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,17 +22,18 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "CPlayerSpeed_BuildMessageTable": "0x00178BE0",
     "D_00872E40": "0x00872E40",
     "D_00872E44": "0x00872E44",
     "D_0087FDB0": "0x0087FDB0",
     "func_000FAF80": "0x000FAF80",
     "func_0010C1A0": "0x0010C1A0",
-    "func_00169BE0": "0x00169BE0",
-    "func_00178BE0": "0x00178BE0"
+    "func_00169BE0": "0x00169BE0"
    },
    "original_bytes_sha256": "5d250210998d8d99e68f7bfa0a2437925f50c11b35af85f035633b5f1b77e68c",
    "compiled_function_sha256": "4793f5e31bfe68b6bee246e40faed9db7df823b7447310978c4a29cd38fc489f",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00178AA0"
   },
   {
    "module": "SLUS_218.46",
@@ -44,17 +45,18 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "CSonic_BuildMessageTable": "0x001BC4E0",
     "D_00872EFC": "0x00872EFC",
     "D_00872F00": "0x00872F00",
     "D_00880270": "0x00880270",
     "func_000FAF80": "0x000FAF80",
     "func_0010C1A0": "0x0010C1A0",
-    "func_00178AA0": "0x00178AA0",
-    "func_001BC4E0": "0x001BC4E0"
+    "func_00178AA0": "0x00178AA0"
    },
    "original_bytes_sha256": "9a08e1c0cc213d42e0291a0ba572afe41ba4d0ddcc3f1b732e77a3600da33725",
    "compiled_function_sha256": "341263b13c211d9215dda0e777f08ecaee1a5669243cb5885ea11e0e81ddc0f4",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_001BC3A0"
   },
   {
    "module": "SLUS_218.46",
@@ -66,17 +68,18 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "CSuperSonic_BuildMessageTable": "0x00499960",
     "D_00873888": "0x00873888",
     "D_0087388C": "0x0087388C",
     "D_00898250": "0x00898250",
     "func_000FAF80": "0x000FAF80",
     "func_0010C1A0": "0x0010C1A0",
-    "func_001BC3A0": "0x001BC3A0",
-    "func_00499960": "0x00499960"
+    "func_001BC3A0": "0x001BC3A0"
    },
    "original_bytes_sha256": "b7a653647500bb742f12fb57b07a1c647a2f9250e05e649e509f50a574e608e0",
    "compiled_function_sha256": "17bc55a0b5cd3c2bb9a62fd31f22f29bce3af83127f841a2fad62e20fc2878e8",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00499820"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
@@ -98,7 +101,8 @@
    },
    "original_bytes_sha256": "72d86bb7ef27730036eb8067ac2ff819ceee572fcd3e2f3b1986fc5d68304a30",
    "compiled_function_sha256": "64d895f75c3c9abda18a80c849ef63320c9da9992d730c29118fdcc42c85da5d",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008F4700"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
@@ -120,7 +124,8 @@
    },
    "original_bytes_sha256": "1193a71f21842c0eea790d8ac639e9914642bf4fa7122c5cd38e7166d5faf177",
    "compiled_function_sha256": "64d895f75c3c9abda18a80c849ef63320c9da9992d730c29118fdcc42c85da5d",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008FA620"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
@@ -142,7 +147,8 @@
    },
    "original_bytes_sha256": "4f5d09ef00a53c749f8793e59701847ee6ba8373bf6605b8cc65fb7f71ea576f",
    "compiled_function_sha256": "64d895f75c3c9abda18a80c849ef63320c9da9992d730c29118fdcc42c85da5d",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00902150"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
@@ -164,9 +170,11 @@
    },
    "original_bytes_sha256": "ecfd33b46657e732ce271c22de828967acc71b1e9f8ec75711ae33675cd92f33",
    "compiled_function_sha256": "64d895f75c3c9abda18a80c849ef63320c9da9992d730c29118fdcc42c85da5d",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00906B10"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

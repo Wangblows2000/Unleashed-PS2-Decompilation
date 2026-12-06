@@ -14,7 +14,7 @@ extern "C" T8_223730* func_00223860(X223730*);
 extern "C" void sq_pushobject(void*, T8_223730);
 extern "C" void sq_gettypetag(void*, s32, void**);
 extern "C" void func_00119B70(void*);
-extern "C" void func_00223730(void* L, void* tbl, void* ctx) {
+extern "C" void SqPlus_PopulateAncestry(void* L, void* tbl, void* ctx) {
     void* v;
     X223730 a;
     SqObject_RawSetIntUserPointer(&a, func_00223870(), ctx);
@@ -31,3 +31,4 @@ extern "C" void func_00223730(void* L, void* tbl, void* ctx) {
         }
     }
 }
+/* SqPlus_PopulateAncestry was func_00223730 (address 0x00223730); evidence: analysis/naming/names.csv */

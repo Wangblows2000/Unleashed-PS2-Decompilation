@@ -5,7 +5,7 @@ extern "C" void SqObject_GetSize(void);
 extern "C" void func_001F5230(void);
 extern "C" void func_001F5340(void);
 extern "C" void func_002A37F0(void);
-extern "C" void func_002A3970(void);
+extern "C" void ScriptTable_GetNestedFloat(void);
 extern "C" void func_00681230(void);
 #pragma schedule off
 extern "C" asm void CNutsStartPoint_vfunc00(void) {
@@ -59,7 +59,7 @@ L002F6548:
     addiu a2, sp, 0x80
     daddu a3, s1, zero
     addiu t0, t0, 0x1868
-    jal func_002A3970
+    jal ScriptTable_GetNestedFloat
     addiu t1, t1, 0x1668
     lui v0, 0x3F80
     lui t0, 0x7D
@@ -71,7 +71,7 @@ L002F6548:
     addiu a2, sp, 0x80
     daddu a3, s1, zero
     addiu t0, t0, 0x1868
-    jal func_002A3970
+    jal ScriptTable_GetNestedFloat
     addiu t1, t1, 0x1670
     lui t0, 0x7D
     lui t1, 0x7D
@@ -82,7 +82,7 @@ L002F6548:
     addiu a2, sp, 0x80
     daddu a3, s1, zero
     addiu t0, t0, 0x1868
-    jal func_002A3970
+    jal ScriptTable_GetNestedFloat
     addiu t1, t1, 0x1678
     lui v0, 0x4334
     lui t0, 0x7D

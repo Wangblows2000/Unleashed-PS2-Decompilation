@@ -12,7 +12,7 @@ extern "C" void func_001972B0(void);
 extern "C" void func_00386F60(void);
 extern "C" void CSonicPosturePluginForwardAutoRunQuickStep_Construct(void);
 #pragma schedule off
-extern "C" asm void func_00196550(void) {
+extern "C" asm void Sonic_RegisterPosturePlugins(void) {
     addiu sp, sp, -0x120
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)
@@ -850,4 +850,4 @@ L00197170:
     addiu sp, sp, 0x120
 }
 #pragma schedule on
-
+/* Sonic_RegisterPosturePlugins was func_00196550 (address 0x00196550); evidence: analysis/naming/names.csv */

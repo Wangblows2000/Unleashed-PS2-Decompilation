@@ -16,7 +16,7 @@ extern "C" void func_0040FDD0(void);
 extern "C" void func_004106A0(void);
 extern "C" void func_0067EB10(void);
 #pragma schedule off
-extern "C" asm void func_0040EC80(void) {
+extern "C" asm void CMainSeqManager_SqRegisterClass(void) {
     addiu sp, sp, -0x380
     lui v0, 0x7F
     sd ra, 0x10(sp)
@@ -949,4 +949,4 @@ extern "C" asm void func_0040EC80(void) {
     addiu sp, sp, 0x380
 }
 #pragma schedule on
-
+/* CMainSeqManager_SqRegisterClass was func_0040EC80 (address 0x0040EC80); evidence: analysis/naming/names.csv */

@@ -9,7 +9,7 @@ extern "C" void func_00309FD0(void* t, u32 a, const char* b, void* c);
 extern "C" void sq_pushobject(void* self, Pair p);
 extern "C" void SquirrelObject_Construct(void* o);
 extern "C" void SquirrelObject_Destruct(void* o, s32 n);
-extern "C" s32 func_00309E30(void* self) {
+extern "C" s32 SquirrelPlus_Run2(void* self) {
     u32 a2;
     u32 a3;
     u32 b3;
@@ -47,3 +47,4 @@ extern "C" s32 func_00309E30(void* self) {
     }
     return -1;
 }
+/* SquirrelPlus_Run2 was func_00309E30 (address 0x00309E30); evidence: analysis/naming/names.csv */

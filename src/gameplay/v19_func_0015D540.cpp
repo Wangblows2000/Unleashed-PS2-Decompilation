@@ -16,7 +16,7 @@ extern "C" char D_007ACFE0[];
 extern "C" char D_007AD010[];
 extern "C" char D_007AD040[];
 extern "C" char D_007AD068[];
-extern "C" s32 func_0015D540(L* l) {
+extern "C" s32 sqstd_string_format(L* l) {
     const char* fmt;
     s32 w;
     const char* str;
@@ -78,3 +78,4 @@ extern "C" s32 func_0015D540(L* l) {
     sq_pushstring(l, buf, out);
     return 1;
 }
+/* sqstd_string_format was func_0015D540 (address 0x0015D540); evidence: analysis/naming/names.csv */

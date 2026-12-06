@@ -21,7 +21,7 @@ extern "C" void SquirrelObject_Destruct(void* s, int f);
 extern "C" void sq_setinstanceup(void* o, int a, void* b);
 extern "C" void sq_setreleasehook(void* o, int a, void* b);
 extern "C" void func_00359FF0(); extern "C" void func_0035A1A0();
-extern "C" int func_0035A000(void* o) {
+extern "C" int HeapManager_SqCtor(void* o) {
     void* h = func_000D6BD0(1);
     int r; Sm s90; P8 u; P8 t; Str s70, s60;
     if (func_00119AD0(o) > 0) { func_0011AB60(&t); func_0011A930(o, 1, &t); }
@@ -48,3 +48,4 @@ extern "C" int func_0035A000(void* o) {
     SquirrelObject_Destruct(&s90, -1);
     return 1;
 }
+/* HeapManager_SqCtor was func_0035A000 (address 0x0035A000); evidence: analysis/naming/names.csv */

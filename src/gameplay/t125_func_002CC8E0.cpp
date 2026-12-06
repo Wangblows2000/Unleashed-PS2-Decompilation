@@ -12,7 +12,7 @@ extern "C" void CVector_Construct43(void);
 extern "C" void func_002CE7A0(void);
 extern "C" void func_0067B560(void);
 extern "C" void func_0067D008(void);
-extern "C" asm void func_002CC8E0(void) {
+extern "C" asm void StdVector_AssignRange_Elem50(void) {
     addiu sp, sp, -0xC0
     sd ra, 0x60(sp)
     sq s5, 0x50(sp)
@@ -206,3 +206,4 @@ L_002CCB78:
     jr ra
     addiu sp, sp, 0xC0
 }
+/* StdVector_AssignRange_Elem50 was func_002CC8E0 (address 0x002CC8E0); evidence: analysis/naming/names.csv */

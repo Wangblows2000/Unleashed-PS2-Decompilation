@@ -16,7 +16,7 @@ extern "C" void func_002A1670(void);
 extern "C" void func_0067EB10(void);
 extern "C" void func_00681140(void);
 #pragma schedule off
-extern "C" asm void func_002A0000(void) {
+extern "C" asm void SimpleModel_SqRegisterClass(void) {
     addiu sp, sp, -0x3E0
     lui v0, 0x7D
     sd ra, 0x20(sp)
@@ -763,4 +763,4 @@ L002A0944:
     addiu sp, sp, 0x3E0
 }
 #pragma schedule on
-
+/* SimpleModel_SqRegisterClass was func_002A0000 (address 0x002A0000); evidence: analysis/naming/names.csv */

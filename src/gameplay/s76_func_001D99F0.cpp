@@ -2,7 +2,7 @@
 extern "C" int func_00167510(int, void*, void*, int);
 extern "C" f32 func_00167660(int);
 extern "C" void* func_001ED970(void*);
-extern "C" void func_003A0770(void*, void*, void*);
+extern "C" void CsdDisp_HandleEvent(void*, void*, void*);
 extern "C" void* D_00872F48;
 extern "C" f32 D_00872F28;
 extern "C" char D_007BDD38[];
@@ -17,7 +17,7 @@ static inline f32 G(B* s) {
 }
 extern "C" void func_001D99F0(B* s) {
     s->n = s->n + 1;
-    func_003A0770(func_001ED970(D_00872F48), D_007BDD38, D_007BDD40);
+    CsdDisp_HandleEvent(func_001ED970(D_00872F48), D_007BDD38, D_007BDD40);
     f32 f20 = (f32)s->n * G(s);
     f32 lim = (f32)s->n * G(s);
     f32 v = s->w + f20;

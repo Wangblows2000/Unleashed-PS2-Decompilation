@@ -31,12 +31,12 @@
     "D_00979EB0": "0x00979EB0",
     "D_00979EB8": "0x00979EB8",
     "Heap_Alloc": "0x000D6550",
+    "ScriptTable_GetNestedFloat": "0x002A3970",
     "SqObject_GetSize": "0x001F4B60",
     "__dt__11CD_001F4700Fv": "0x001F4700",
     "func_001F5230": "0x001F5230",
     "func_001F5340": "0x001F5340",
     "func_002A37F0": "0x002A37F0",
-    "func_002A3970": "0x002A3970",
     "func_002A4170": "0x002A4170",
     "func_002A46F0": "0x002A46F0",
     "func_0067ECC8": "0x0067ECC8",
@@ -237,7 +237,7 @@
     {
       "offset": "0x1ac",
       "type": "R_MIPS_26",
-      "symbol": "func_002A3970"
+      "symbol": "ScriptTable_GetNestedFloat"
     },
     {
       "offset": "0x1b8",
@@ -272,7 +272,7 @@
     {
       "offset": "0x1e4",
       "type": "R_MIPS_26",
-      "symbol": "func_002A3970"
+      "symbol": "ScriptTable_GetNestedFloat"
     },
     {
       "offset": "0x1f8",
@@ -307,7 +307,7 @@
     {
       "offset": "0x220",
       "type": "R_MIPS_26",
-      "symbol": "func_002A3970"
+      "symbol": "ScriptTable_GetNestedFloat"
     },
     {
       "offset": "0x244",
@@ -972,11 +972,11 @@
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "e227e7ffaa7598d00c83f5113261194881577a073274e8153e5b0d4276adb849",
     "source": "src/overlays/t72_func_0091AA20.cpp",
-    "source_sha256": "90b8d3bccd7688d027d4b77fc3ab03f657036c0f1699282b34302e7c322e9224",
+    "source_sha256": "61ddbc3994c6e27a9c7ff35772a4cb4738690673a9cc1fc5e43382930634d7d8",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "5ddc271d3ac9c4185d1c3fa9e9376880729da0a2dcc9d39978b8abd36b57e52b",
+    "object_sha256": "b67deb7ef4052c88594672c22498f4cdc768c9455b1f282888aa1fcd4dab0185",
     "compiled_function_sha256": "2d42c753e85b35a4ca5b38a040f8d346679594b00518a5e07ddee371d6a5f582"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

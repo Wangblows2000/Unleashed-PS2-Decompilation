@@ -22,7 +22,7 @@ extern "C" void SquirrelObject_Destruct(void* s, int f);
 extern "C" void sq_setinstanceup(void* o, int a, void* b);
 extern "C" void sq_setreleasehook(void* o, int a, void* b);
 extern "C" void func_00407E50(); extern "C" void func_00408E60();
-extern "C" int func_00408C90(void* o) {
+extern "C" int TNPCModel_SqCtor(void* o) {
     if (func_00119AD0(o) == 1) {
     void* h = func_000D6BD0(0x290);
     if (h) h = TNPCModel_Construct(h);
@@ -53,3 +53,4 @@ extern "C" int func_00408C90(void* o) {
     }
     return -1;
 }
+/* TNPCModel_SqCtor was func_00408C90 (address 0x00408C90); evidence: analysis/naming/names.csv */

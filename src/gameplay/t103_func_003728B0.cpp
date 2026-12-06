@@ -22,7 +22,7 @@ extern "C" void SquirrelObject_Destruct(void* s, int f);
 extern "C" void sq_setinstanceup(void* o, int a, void* b);
 extern "C" void sq_setreleasehook(void* o, int a, void* b);
 extern "C" void func_00372AA0(); extern "C" void func_00372A70();
-extern "C" int func_003728B0(void* o) {
+extern "C" int CScenarioManager_SqDefaultConstruct(void* o) {
     void* h = func_000D6BD0(0xA054);
     if (h) h = func_00364EF0(h);
     int r; Sm s90; P8 u; P8 t; Str s70, s60;
@@ -50,3 +50,4 @@ extern "C" int func_003728B0(void* o) {
     SquirrelObject_Destruct(&s90, -1);
     return 1;
 }
+/* CScenarioManager_SqDefaultConstruct was func_003728B0 (address 0x003728B0); evidence: analysis/naming/names.csv */

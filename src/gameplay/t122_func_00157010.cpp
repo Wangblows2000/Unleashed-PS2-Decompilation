@@ -21,14 +21,14 @@ struct ObjPtr {
 };
 struct VM { char p0[0x18]; ObjPtr* m18; char p1[0x30 - 0x1C]; s32 m30; };
 extern "C" {
-bool func_00150C40(VM* vm, ObjPtr& closure, s32 target, s32 nargs, s32 stackbase, ObjPtr& outres, u32 raiseerror, s32 et);
+bool SQVM_Execute(VM* vm, ObjPtr& closure, s32 target, s32 nargs, s32 stackbase, ObjPtr& outres, u32 raiseerror, s32 et);
 bool func_001550D0(VM* vm, void* nclosure, s32 nargs, s32 stackbase, ObjPtr& outres, bool& suspend);
 bool func_00154C30(VM* vm, void* cls, ObjPtr& inst, ObjPtr& constr);
 }
 extern "C" bool func_00157010(VM* vm, ObjPtr& closure, s32 nparams, s32 stackbase, ObjPtr& outres, u32 raiseerror) {
     switch (closure._type) {
     case 0x08000100:
-        return func_00150C40(vm, closure, vm->m30 - nparams, nparams, stackbase, outres, raiseerror, 0);
+        return SQVM_Execute(vm, closure, vm->m30 - nparams, nparams, stackbase, outres, raiseerror, 0);
         break;
     case 0x08000200: {
         bool suspend;

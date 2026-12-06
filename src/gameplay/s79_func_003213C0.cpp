@@ -3,7 +3,7 @@ extern "C" int func_00119AD0(void*);
 extern "C" void SquirrelObject_Construct(void*);
 extern "C" int func_001F4170(void*, void*, void*, int, int);
 extern "C" void SquirrelObject_CopyConstruct(void*, void*);
-extern "C" void func_000D42E0(void*);
+extern "C" void SqClass_InitObjectTableAndHierarchy(void*);
 extern "C" void SquirrelObject_Destruct(void*, int);
 extern "C" void sq_settop(void*, int);
 extern "C" char D_00320B90[];
@@ -14,7 +14,7 @@ extern "C" int func_003213C0(void* out, void* h, int a, int b) {
     SquirrelObject_Construct(t);
     if (func_001F4170(h, t, D_00320B90, a, b)) {
         SquirrelObject_CopyConstruct(u, t);
-        func_000D42E0(u);
+        SqClass_InitObjectTableAndHierarchy(u);
         SquirrelObject_Destruct(u, -1);
     }
     sq_settop(h, s);

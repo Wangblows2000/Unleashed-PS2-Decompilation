@@ -16,7 +16,7 @@ extern "C" void func_0042CBD0(void);
 extern "C" void func_0067EB10(void);
 extern "C" void func_00681140(void);
 #pragma schedule off
-extern "C" asm void func_0042C6C0(void) {
+extern "C" asm void clNPCScreenEffect_SqRegisterClass(void) {
     addiu sp, sp, -0x1A0
     lui v0, 0x80
     sd ra, 0x20(sp)
@@ -264,4 +264,4 @@ L0042CA3C:
     addiu sp, sp, 0x1A0
 }
 #pragma schedule on
-
+/* clNPCScreenEffect_SqRegisterClass was func_0042C6C0 (address 0x0042C6C0); evidence: analysis/naming/names.csv */

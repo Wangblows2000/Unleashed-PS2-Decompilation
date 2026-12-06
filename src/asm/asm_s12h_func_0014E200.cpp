@@ -1,7 +1,7 @@
 /* ASM FALLBACK: 4 C attempts did not reproduce the original */
 #include "common.h"
 extern "C" void func_0011C850(void);
-extern "C" void func_0011D160(void);
+extern "C" void sq_base_register(void);
 extern "C" void func_0013EAD0(void);
 extern "C" void func_0013EAE0(void);
 extern "C" void SQTable_Construct(void);
@@ -289,7 +289,7 @@ L0014E5C4:
 L0014E5F8:
     daddu a0, s3, zero
 L0014E5FC:
-    jal func_0011D160
+    jal sq_base_register
     nop
     ld ra, 0x40(sp)
     addiu v0, zero, 0x1

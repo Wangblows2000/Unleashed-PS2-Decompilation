@@ -7,7 +7,7 @@ extern "C" void func_001F5230(void);
 extern "C" void func_001F5340(void);
 extern "C" void func_002A3640(void);
 extern "C" void func_002A37F0(void);
-extern "C" void func_002A3970(void);
+extern "C" void ScriptTable_GetNestedFloat(void);
 extern "C" void func_002A4650(void);
 extern "C" void func_002A46F0(void);
 extern "C" void func_0067ECC8(void);
@@ -69,7 +69,7 @@ L0048916C:
     daddu a2, s1, zero
     daddu a3, s2, zero
     addiu t0, t0, -0x1398
-    jal func_002A3970
+    jal ScriptTable_GetNestedFloat
     addiu t1, t1, -0x1388
     lw v1, 0xC(s4)
     lui v0, 0x3F80
@@ -83,7 +83,7 @@ L0048916C:
     daddu a3, s2, zero
     swc1 $f0, 0x0(v0)
     addiu t0, t0, -0x1398
-    jal func_002A3970
+    jal ScriptTable_GetNestedFloat
     addiu t1, t1, -0x1380
     lw v1, 0xC(s4)
     lui v0, 0x3F80
@@ -97,7 +97,7 @@ L0048916C:
     daddu a3, s2, zero
     swc1 $f0, 0x4(v0)
     addiu t0, t0, -0x1398
-    jal func_002A3970
+    jal ScriptTable_GetNestedFloat
     addiu t1, t1, -0x1378
     lw v1, 0xC(s4)
     lui v0, 0x3F80
@@ -111,7 +111,7 @@ L0048916C:
     daddu a3, s2, zero
     swc1 $f0, 0x8(v0)
     addiu t0, t0, -0x1370
-    jal func_002A3970
+    jal ScriptTable_GetNestedFloat
     addiu t1, t1, -0x1388
     lw v1, 0xC(s4)
     lui v0, 0x3F80
@@ -125,7 +125,7 @@ L0048916C:
     daddu a3, s2, zero
     swc1 $f0, 0xC(v0)
     addiu t0, t0, -0x1370
-    jal func_002A3970
+    jal ScriptTable_GetNestedFloat
     addiu t1, t1, -0x1380
     lw v1, 0xC(s4)
     lui v0, 0x3F80
@@ -139,7 +139,7 @@ L0048916C:
     daddu a3, s2, zero
     swc1 $f0, 0x10(v0)
     addiu t0, t0, -0x1370
-    jal func_002A3970
+    jal ScriptTable_GetNestedFloat
     addiu t1, t1, -0x1378
     lw v0, 0xC(s4)
     addiu s2, s2, 0x1
@@ -195,7 +195,7 @@ L00489358:
     daddu a2, s1, zero
     daddu a3, s2, zero
     addiu t0, t0, -0x1398
-    jal func_002A3970
+    jal ScriptTable_GetNestedFloat
     addiu t1, t1, -0x1388
     lw v1, 0x10(s4)
     lui v0, 0x3F80
@@ -209,7 +209,7 @@ L00489358:
     daddu a3, s2, zero
     swc1 $f0, 0x0(v0)
     addiu t0, t0, -0x1398
-    jal func_002A3970
+    jal ScriptTable_GetNestedFloat
     addiu t1, t1, -0x1380
     lw v1, 0x10(s4)
     lui v0, 0x3F80
@@ -223,7 +223,7 @@ L00489358:
     daddu a3, s2, zero
     swc1 $f0, 0x4(v0)
     addiu t0, t0, -0x1398
-    jal func_002A3970
+    jal ScriptTable_GetNestedFloat
     addiu t1, t1, -0x1378
     lw v1, 0x10(s4)
     lui v0, 0x3F80
@@ -237,7 +237,7 @@ L00489358:
     daddu a3, s2, zero
     swc1 $f0, 0x8(v0)
     addiu t0, t0, -0x1370
-    jal func_002A3970
+    jal ScriptTable_GetNestedFloat
     addiu t1, t1, -0x1388
     lw v1, 0x10(s4)
     lui v0, 0x3F80
@@ -251,7 +251,7 @@ L00489358:
     daddu a3, s2, zero
     swc1 $f0, 0xC(v0)
     addiu t0, t0, -0x1370
-    jal func_002A3970
+    jal ScriptTable_GetNestedFloat
     addiu t1, t1, -0x1380
     lw v1, 0x10(s4)
     lui v0, 0x3F80
@@ -265,7 +265,7 @@ L00489358:
     daddu a3, s2, zero
     swc1 $f0, 0x10(v0)
     addiu t0, t0, -0x1370
-    jal func_002A3970
+    jal ScriptTable_GetNestedFloat
     addiu t1, t1, -0x1378
     lw v0, 0x10(s4)
     addiu s2, s2, 0x1
@@ -317,7 +317,7 @@ L0048953C:
     daddu a3, s2, zero
     addiu t0, t0, -0x1360
     addiu t1, t1, -0x1350
-    jal func_002A3970
+    jal ScriptTable_GetNestedFloat
     sll s0, s2, 6
     lw v1, 0x14(s4)
     lui v0, 0x3F80
@@ -331,7 +331,7 @@ L0048953C:
     daddu a3, s2, zero
     swc1 $f0, 0x0(v0)
     addiu t0, t0, -0x1360
-    jal func_002A3970
+    jal ScriptTable_GetNestedFloat
     addiu t1, t1, -0x1348
     lw v1, 0x14(s4)
     lui v0, 0x3F80
@@ -345,7 +345,7 @@ L0048953C:
     daddu a3, s2, zero
     swc1 $f0, 0x4(v0)
     addiu t0, t0, -0x1360
-    jal func_002A3970
+    jal ScriptTable_GetNestedFloat
     addiu t1, t1, -0x1340
     lw v1, 0x14(s4)
     lui v0, 0x3F80
@@ -359,7 +359,7 @@ L0048953C:
     daddu a3, s2, zero
     swc1 $f0, 0x8(v0)
     addiu t0, t0, -0x1338
-    jal func_002A3970
+    jal ScriptTable_GetNestedFloat
     addiu t1, t1, -0x1350
     lw v1, 0x14(s4)
     lui v0, 0x3F80
@@ -373,7 +373,7 @@ L0048953C:
     daddu a3, s2, zero
     swc1 $f0, 0x10(v0)
     addiu t0, t0, -0x1338
-    jal func_002A3970
+    jal ScriptTable_GetNestedFloat
     addiu t1, t1, -0x1348
     lw v1, 0x14(s4)
     lui v0, 0x3F80
@@ -387,7 +387,7 @@ L0048953C:
     daddu a3, s2, zero
     swc1 $f0, 0x14(v0)
     addiu t0, t0, -0x1338
-    jal func_002A3970
+    jal ScriptTable_GetNestedFloat
     addiu t1, t1, -0x1340
     lw v1, 0x14(s4)
     lui v0, 0x3F80
@@ -401,7 +401,7 @@ L0048953C:
     daddu a3, s2, zero
     swc1 $f0, 0x18(v0)
     addiu t0, t0, -0x1330
-    jal func_002A3970
+    jal ScriptTable_GetNestedFloat
     addiu t1, t1, -0x1350
     lw v1, 0x14(s4)
     lui v0, 0x3F80
@@ -415,7 +415,7 @@ L0048953C:
     daddu a3, s2, zero
     swc1 $f0, 0x20(v0)
     addiu t0, t0, -0x1330
-    jal func_002A3970
+    jal ScriptTable_GetNestedFloat
     addiu t1, t1, -0x1348
     lw v1, 0x14(s4)
     lui v0, 0x3F80
@@ -429,7 +429,7 @@ L0048953C:
     daddu a3, s2, zero
     swc1 $f0, 0x24(v0)
     addiu t0, t0, -0x1330
-    jal func_002A3970
+    jal ScriptTable_GetNestedFloat
     addiu t1, t1, -0x1340
     lw v1, 0x14(s4)
     lui v0, 0x3F80

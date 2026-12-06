@@ -24,7 +24,7 @@ extern "C" void func_001F48E0(void);
 extern "C" void func_001F5B80(void);
 extern "C" void func_002E6640(void);
 #pragma schedule off
-extern "C" asm void func_002E6320(void) {
+extern "C" asm void clAllOne_SqGetList(void) {
     addiu sp, sp, -0xC0
     sd ra, 0x40(sp)
     sq s3, 0x30(sp)
@@ -232,4 +232,4 @@ L002E65FC:
     addiu sp, sp, 0xC0
 }
 #pragma schedule on
-
+/* clAllOne_SqGetList was func_002E6320 (address 0x002E6320); evidence: analysis/naming/names.csv */

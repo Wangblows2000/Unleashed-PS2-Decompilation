@@ -16,7 +16,7 @@ extern "C" void CreateFunction(void);
 extern "C" void func_0035F9F0(void);
 extern "C" void func_0067EB10(void);
 extern "C" void func_00681140(void);
-extern "C" asm void func_0035F5D0(void) {
+extern "C" asm void CSoundSq_SqRegisterClass(void) {
     addiu sp, sp, -0x140
     lui v0, 0x7F
     sd ra, 0x20(sp)
@@ -198,3 +198,4 @@ L_0035F854:
     jr ra
     addiu sp, sp, 0x140
 }
+/* CSoundSq_SqRegisterClass was func_0035F5D0 (address 0x0035F5D0); evidence: analysis/naming/names.csv */

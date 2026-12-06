@@ -16,7 +16,7 @@ extern "C" void func_0031A010(void);
 extern "C" void func_0067EB10(void);
 extern "C" void func_00681140(void);
 #pragma schedule off
-extern "C" asm void func_00317B20(void) {
+extern "C" asm void CVectorSq_SqRegisterClass(void) {
     addiu sp, sp, -0x490
     lui v0, 0x7D
     sd ra, 0x20(sp)
@@ -1104,4 +1104,4 @@ L00318274:
     addiu sp, sp, 0x490
 }
 #pragma schedule on
-
+/* CVectorSq_SqRegisterClass was func_00317B20 (address 0x00317B20); evidence: analysis/naming/names.csv */

@@ -28,7 +28,7 @@ extern "C" void func_0019B420(void);
 extern "C" void func_0019B640(void);
 extern "C" void func_0019B970(void);
 #pragma schedule off
-extern "C" asm void func_00197930(void) {
+extern "C" asm void Sonic_RegisterPostures(void) {
     addiu sp, sp, -0x450
     sd ra, 0x20(sp)
     sq s1, 0x10(sp)
@@ -1000,4 +1000,4 @@ L0019871C:
     addiu sp, sp, 0x450
 }
 #pragma schedule on
-
+/* Sonic_RegisterPostures was func_00197930 (address 0x00197930); evidence: analysis/naming/names.csv */

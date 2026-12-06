@@ -51,7 +51,7 @@ s32 func_001F5230(void* src, const char* key);
 CD_001F4700 func_001F5340(void* src, const char* key);
 s32 SqObject_GetSize(const CD_001F4700& t);
 f32 func_002A37F0(void* self, void* src, const char* key, s32 i, const char* name, f32 def);
-f32 func_002A3970(void* self, void* src, const char* key, s32 i, const char* name, const char* name2, f32 def);
+f32 ScriptTable_GetNestedFloat(void* self, void* src, const char* key, s32 i, const char* name, const char* name2, f32 def);
 s32 func_002A46F0(void* self, void* src, const char* key, s32 i, const char* name, s32 def);
 }
 extern "C" void func_0091AA20(S_0091AA20* self, void* src) {
@@ -70,9 +70,9 @@ extern "C" void func_0091AA20(S_0091AA20* self, void* src) {
             self->arr[i].h2 = func_002A46F0(self, src, D_00979E28, i, D_00979E40, 0);
             self->arr[i].h12 = func_002A46F0(self, src, D_00979E28, i, D_00979E48, 0);
             self->arr[i].f30 = func_002A37F0(self, src, D_00979E28, i, D_00979E58, 10.0f);
-            self->arr[i].f20 = func_002A3970(self, src, D_00979E28, i, D_00979E68, D_00979E70, 0.0f);
-            self->arr[i].f24 = func_002A3970(self, src, D_00979E28, i, D_00979E68, D_00979E78, 0.0f);
-            self->arr[i].f28 = func_002A3970(self, src, D_00979E28, i, D_00979E68, D_00979E80, 1.0f);
+            self->arr[i].f20 = ScriptTable_GetNestedFloat(self, src, D_00979E28, i, D_00979E68, D_00979E70, 0.0f);
+            self->arr[i].f24 = ScriptTable_GetNestedFloat(self, src, D_00979E28, i, D_00979E68, D_00979E78, 0.0f);
+            self->arr[i].f28 = ScriptTable_GetNestedFloat(self, src, D_00979E28, i, D_00979E68, D_00979E80, 1.0f);
         }
     }
     if (func_001F5230(src, D_00979DB8)) {

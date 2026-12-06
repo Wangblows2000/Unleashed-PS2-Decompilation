@@ -16,7 +16,7 @@ extern "C" void func_002BB990(void);
 extern "C" void func_0067EB10(void);
 extern "C" void func_00681140(void);
 #pragma schedule off
-extern "C" asm void func_002B9E10(void) {
+extern "C" asm void FreeCursor_SqRegisterClass(void) {
     addiu sp, sp, -0x390
     lui v0, 0x7D
     sd ra, 0x20(sp)
@@ -814,4 +814,4 @@ L002BAA30:
     addiu sp, sp, 0x390
 }
 #pragma schedule on
-
+/* FreeCursor_SqRegisterClass was func_002B9E10 (address 0x002B9E10); evidence: analysis/naming/names.csv */

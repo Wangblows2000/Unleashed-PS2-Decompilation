@@ -16,7 +16,7 @@ extern "C" void func_001F5B10(void);
 extern "C" void func_001F5C00(void);
 extern "C" void CreateFunction_InObject(void);
 #pragma schedule off
-extern "C" asm void func_003FCF50(void) {
+extern "C" asm void SqRegisterVariable_CNutsMovie(void) {
     addiu sp, sp, -0x210
     addiu v1, zero, 0x5F
     sd ra, 0x60(sp)
@@ -190,3 +190,4 @@ L003FD1BC:
     jr ra
     addiu sp, sp, 0x210
 }
+/* SqRegisterVariable_CNutsMovie was func_003FCF50 (address 0x003FCF50); evidence: analysis/naming/names.csv */

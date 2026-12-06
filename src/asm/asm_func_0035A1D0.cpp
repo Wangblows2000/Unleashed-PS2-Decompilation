@@ -14,7 +14,7 @@ extern "C" void CreateFunction(void);
 extern "C" void func_0035AC90(void);
 extern "C" void func_0067EB10(void);
 #pragma schedule off
-extern "C" asm void func_0035A1D0(void) {
+extern "C" asm void HeapManager_SqRegisterClass(void) {
     addiu sp, sp, -0xF0
     lui v0, 0x7F
     sd ra, 0x10(sp)
@@ -507,4 +507,4 @@ extern "C" asm void func_0035A1D0(void) {
     addiu sp, sp, 0xF0
 }
 #pragma schedule on
-
+/* HeapManager_SqRegisterClass was func_0035A1D0 (address 0x0035A1D0); evidence: analysis/naming/names.csv */

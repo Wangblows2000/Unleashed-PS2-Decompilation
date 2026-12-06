@@ -3,7 +3,7 @@ extern "C" u8 D_00873318;
 extern "C" int SquirrelObject_Construct(void*);
 extern "C" void func_001F5800();
 extern "C" void func_001F5750(int);
-extern "C" void func_00308630(void*);
+extern "C" void ScriptBindings_RegisterAll(void*);
 extern "C" void func_001F5920(void*, int, int);
 extern "C" int SquirrelObject_OperatorAssign(int, void*);
 extern "C" void SquirrelObject_CopyConstruct(void*, int);
@@ -14,7 +14,7 @@ extern "C" int func_0030A580(void* o, int* b, int c, int d) {
     }
     func_001F5800();
     func_001F5750(0);
-    func_00308630(b);
+    ScriptBindings_RegisterAll(b);
     char tmp[16];
     func_001F5920(tmp, c, d);
     SquirrelObject_CopyConstruct(o, SquirrelObject_OperatorAssign(*b, tmp));

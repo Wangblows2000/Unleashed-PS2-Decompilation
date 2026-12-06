@@ -63,7 +63,7 @@ static inline void reg(void* L, Obj& o, FadeAdaptor* h, s32& r) {
             }
         }
 }
-extern "C" s32 func_000D3500(void* L) {
+extern "C" s32 FadeAdaptor_SqCtor(void* L) {
     s32 r;
     FadeAdaptor* h = new FadeAdaptor();
     Obj o(getv(L));
@@ -72,3 +72,4 @@ extern "C" s32 func_000D3500(void* L) {
     sq_setreleasehook(L, 1, (void*)func_000D36E0);
     return 1;
 }
+/* FadeAdaptor_SqCtor was func_000D3500 (address 0x000D3500); evidence: analysis/naming/names.csv */

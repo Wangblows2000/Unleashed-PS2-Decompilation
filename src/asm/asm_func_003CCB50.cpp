@@ -18,7 +18,7 @@ extern "C" void func_0067AB60(void);
 extern "C" void func_00688688(void);
 extern "C" void func_00689188(void);
 #pragma schedule off
-extern "C" asm void func_003CCB50(void) {
+extern "C" asm void CSonicFovAnimPlugin_vfunc02(void) {
     addiu sp, sp, -0x100
     sd ra, 0x50(sp)
     sq s3, 0x40(sp)
@@ -770,4 +770,4 @@ L003CD5B0:
     addiu sp, sp, 0x100
 }
 #pragma schedule on
-
+/* CSonicFovAnimPlugin_vfunc02 was func_003CCB50 (address 0x003CCB50); evidence: analysis/naming/names.csv */

@@ -14,7 +14,7 @@ s32 func_00167510(void* a, s32* b, f32* c, s32 d);
 f32 func_00167660(s32 a);
 u32 func_001E98B0(s32 a);
 void* func_001ED970(void* p);
-void func_003A0770(void* p, char* a, char* b);
+void CsdDisp_HandleEvent(void* p, char* a, char* b);
 void func_001DA140(E* e, u32 n);
 }
 extern u32 D_00872F3C;
@@ -38,7 +38,7 @@ extern "C" void func_001D9EF0(E* self) {
         self->mE08--;
         f32 cur = self->mDFC;
         if (cur > fparam(self, 0x134) * (f32)self->mE08) self->mDFC = fparam(self, 0x134) * (f32)self->mE08;
-        func_003A0770(func_001ED970(D_00872F48), D_007BDD38, D_007BDD50);
+        CsdDisp_HandleEvent(func_001ED970(D_00872F48), D_007BDD38, D_007BDD50);
     }
     self->mE04 = 0;
     u32 k = self->s55();

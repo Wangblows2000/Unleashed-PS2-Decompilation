@@ -2,7 +2,7 @@
 extern "C" void TMainTask_Construct(void* p);
 extern "C" void func_00539F80(void* a, void* b, void* c);
 extern "C" void* func_000E5540(void* p, s32 n);
-extern "C" void func_004CE220(void* p);
+extern "C" void StaticGimEvilBox_CreateShapes(void* p);
 extern "C" u8 D_00877120[];
 extern "C" u8 D_000E4CE0[];
 extern "C" u8 D_008986D0[];
@@ -26,5 +26,5 @@ public:
   StaticGimEvilBox();
 };
 StaticGimEvilBox::StaticGimEvilBox() : CC_000E4520(getp()) {
-    func_004CE220(this);
+    StaticGimEvilBox_CreateShapes(this);
 }

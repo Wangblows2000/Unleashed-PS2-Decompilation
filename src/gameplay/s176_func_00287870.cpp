@@ -9,10 +9,10 @@ struct R {
 };
 struct T { f32 x, y, z; };
 extern "C" T func_00287900(void*);
-extern "C" R func_00287970(void*, const T&);
+extern "C" R CsdmScene_GetOrCreateNode(void*, const T&);
 extern "C" R func_00287870(void* a) {
     T t = func_00287900(a);
-    if (*(int*)&t.x) return func_00287970(a, t);
+    if (*(int*)&t.x) return CsdmScene_GetOrCreateNode(a, t);
     return R();
 }
 

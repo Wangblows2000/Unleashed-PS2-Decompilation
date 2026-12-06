@@ -27,8 +27,9 @@ struct S {
         func_001F46B0(T(), L, -1);
     }
 };
-extern "C" void func_004E0690(char* self) {
+extern "C" void CScenarioMovie_Render(char* self) {
     if (*(s32*)(self + 0x64) == 0) return;
     S s(D_00813E10);
     s.call();
 }
+/* CScenarioMovie_Render was func_004E0690 (address 0x004E0690); evidence: analysis/naming/names.csv */

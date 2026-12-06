@@ -13,7 +13,7 @@ struct Hd {
 class CC_00594890 : public Hd { char pad[0x30]; public: CC_00594890(f32, const Col&); };
 class CC_0059DE20 : public Hd { char pad[0x20]; public: CC_0059DE20(f32); };
 struct O { char pad[0x20]; CC_00594890* a[4]; CC_0059DE20* b[4]; CC_00594890* c[4]; CC_0059DE20* d[4]; };
-extern "C" void func_004CE220(O* s) {
+extern "C" void StaticGimEvilBox_CreateShapes(O* s) {
     s->a[0] = new CC_00594890(0.0f, Col(0.75f, 0.74f, 0.75f, 0.0f));
     s->a[1] = new CC_00594890(0.0f, Col(0.75f, 0.74f, 0.75f, 0.0f));
     s->a[2] = new CC_00594890(0.0f, Col(0.5f, 0.89f, 0.5f, 0.0f));
@@ -31,3 +31,4 @@ extern "C" void func_004CE220(O* s) {
     s->d[2] = new CC_0059DE20(0.4f);
     s->d[3] = new CC_0059DE20(0.4f);
 }
+/* StaticGimEvilBox_CreateShapes was func_004CE220 (address 0x004CE220); evidence: analysis/naming/names.csv */
