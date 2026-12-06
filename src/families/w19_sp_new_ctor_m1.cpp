@@ -4,7 +4,7 @@
 /* SLUS_218.46 0x001A2EE0 (232 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: boost::shared_ptr<T>(new T) by value, T (size 112) = out-of-line base ctor CC_00176CF0(-1), own vtable CPlayerSpeedContext_CStateLandJumpShort (inline ctor stores it). Variant of w19_sp_new_ctor_arg_call. Names unknown.
-// SYMBOL: func_001A2EE0
+// SYMBOL: CPlayerSpeedContext_CStateLandJumpShort_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -54,7 +54,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CPlayerSpeedContext_CStateLandJumpShort* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A2EE0() {
+extern "C" UnkSharedPtr CPlayerSpeedContext_CStateLandJumpShort_MakeSharedPtr() {
     return UnkSharedPtr(new CPlayerSpeedContext_CStateLandJumpShort());
 }
 #endif

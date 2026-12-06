@@ -83,6 +83,7 @@ addr,name,result,detail
 0x000DCE20,basic_string,skipped,confidence TENTATIVE
 0x000DD1C0,BasicString_Reserve,skipped,already applied
 0x000DD4A0,BasicString_ReplaceRange_AssignRange,skipped,confidence TENTATIVE
+0x000DD630,NeParticle_ResourceManagers_Construct,skipped,confidence TENTATIVE
 0x000DD6E0,NepsTextureMan_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x000DD740,NepsModelMan_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x000DD7A0,NepsModelMan_Destruct2,skipped,already applied
@@ -130,6 +131,7 @@ addr,name,result,detail
 0x000E86C0,boost_detail_sp_counted_base_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x000E8800,MActionSonic_vfunc01,skipped,already applied
 0x000E8920,MActionSonic_vfunc03,skipped,already applied
+0x000E9890,CreateCsdDisp,skipped,confidence TENTATIVE
 0x000E9DE0,std_exception_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x000E9E40,std_bad_alloc_Construct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x000E9E60,std_exception_Destruct2,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -337,15 +339,18 @@ addr,name,result,detail
 0x001089E0,Class0084AEA0_DeletingDtor,skipped,confidence TENTATIVE
 0x001089E0,Gimmick_Destruct,skipped,already applied
 0x001089E0,__dt__10CD_GimmickFv,skipped,confidence TENTATIVE
+0x00108E40,RigidBody_CreateAndRegister,skipped,confidence TENTATIVE
 0x001090D0,GetListNodeValueAt,skipped,confidence TENTATIVE
 0x00109470,hkBaseObject_Construct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x001094E0,CShapeCollision_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00109540,List_GetAt,skipped,confidence TENTATIVE
+0x001095A0,CharacterProxy_CreateAndAddToLists,skipped,confidence TENTATIVE
 0x001096B0,CharacterProxy_CreateAndAddToList,skipped,confidence TENTATIVE
 0x00109A80,hkBaseObject_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00109BB0,List_InsertPtr,skipped,already applied
 0x00109CD0,CMessageManager_Construct,skipped,already applied
 0x00109D60,CMessageManager_Destruct,skipped,already applied
+0x0010B1A0,RbTree_InsertNode_U32KeyElem8,skipped,confidence TENTATIVE
 0x0010BA30,CMessageActor_Construct,skipped,already applied
 0x0010BA30,__ct__16CC_CMessageActorFv,skipped,confidence TENTATIVE
 0x0010BA90,CMessageActor_Destruct,skipped,already applied
@@ -355,6 +360,8 @@ addr,name,result,detail
 0x0010C460,boost_detail_sp_counted_base_Destruct25,skipped,no source references it (function outside the in-scope inventory or template only)
 0x0010C4C0,boost_detail_sp_counted_impl_p_CMessageProcess_MessageCallBase_vfunc01,skipped,already applied
 0x0010C9A0,List_InsertRefCountedNode,skipped,confidence TENTATIVE
+0x0010CBB0,RbTree_InsertNode_S32Key,skipped,confidence TENTATIVE
+0x0010CCD0,RbTree_InsertNode_S32KeySharedPtr_3,skipped,already applied
 0x0010D020,StartupDump_UpdateLoad,skipped,already applied
 0x0010D150,StartupSave_UpdateState,skipped,confidence TENTATIVE
 0x0010DEB0,CGameSetting_CNutsMission_Construct,skipped,already applied
@@ -388,7 +395,10 @@ addr,name,result,detail
 0x00112A20,CSfxNodeInfoTerrain_Destruct,skipped,already applied
 0x00112A80,CStageChip_vfunc02,skipped,already applied
 0x00112BF0,CStageChip_vfunc03,skipped,already applied
+0x00112DE0,CStageChip_Create,skipped,confidence TENTATIVE
+0x00112EE0,StageChip2_Create,skipped,confidence TENTATIVE
 0x00113070,CStageChip_Initialize,skipped,already applied
+0x00113F10,SfxNodeInfoTerrain_BuildFromEfnEntries,skipped,confidence TENTATIVE
 0x00114310,CSfxNodeInfoTerrain_Construct,skipped,already applied
 0x00114C40,CVector_Construct4,skipped,already applied
 0x00114C90,CVector_Destruct4,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -402,6 +412,7 @@ addr,name,result,detail
 0x001181E0,sq_setparamscheck,skipped,already applied
 0x001183D0,sq_bindenv,skipped,already applied
 0x00118E30,SQCollectable_Construct,skipped,already applied
+0x00118E60,sq_clear,skipped,already applied
 0x00119170,sq_getinteger,skipped,already applied
 0x001192E0,sq_getstring,skipped,already applied
 0x00119400,sq_getsize,skipped,already applied
@@ -424,11 +435,13 @@ addr,name,result,detail
 0x0011AE90,SQVM_WakeUp,skipped,already applied
 0x0011B2B0,sq_setreleasehook,skipped,already applied
 0x0011BD50,sq_getattributes,skipped,already applied
+0x0011C0D0,sq_getclass,skipped,already applied
 0x0011C250,sq_createinstance,skipped,already applied
 0x0011C530,sq_getweakrefval,skipped,already applied
 0x0011C870,__dla__FPv_thunk_Forward,skipped,already applied
 0x0011C8D0,SQVM_Push_Wrapper,skipped,already applied
 0x0011C9E0,base_getstackinfos,skipped,already applied
+0x0011CB90,Sq_BaseAssert,skipped,already applied
 0x0011CDD0,base_compilestring,skipped,already applied
 0x0011D160,sq_base_register,skipped,already applied
 0x0011D340,_default_delegate_tofloat,skipped,confidence TENTATIVE
@@ -447,6 +460,7 @@ addr,name,result,detail
 0x00120C80,_thread_getstatus,skipped,already applied
 0x00120D40,sq_getattributes_ToPlusMinus1,skipped,already applied
 0x00120DA0,sq_createinstance_ToPlusMinus1,skipped,already applied
+0x00120DD0,sq_getclass_ToPlusMinus1,skipped,already applied
 0x00120E00,sq_getweakrefval_Arg1Sign,skipped,already applied
 0x00120E30,SQClass_Construct,skipped,already applied
 0x001216D0,SQClass_vfunc03,skipped,already applied
@@ -511,6 +525,7 @@ addr,name,result,detail
 0x0014C760,SQVM_Construct,skipped,already applied
 0x0014C9A0,SQVM_vfunc03,skipped,already applied
 0x0014CC80,SQCollectable_Destruct6,skipped,already applied
+0x0014D0F0,SQVM_NegateOp,skipped,already applied
 0x0014F5E0,SQVM_Suspend,skipped,already applied
 0x0014F6F0,SQVM_FOREACH,skipped,already applied
 0x00150520,SQVM_ClassOp,skipped,confidence TENTATIVE
@@ -522,6 +537,7 @@ addr,name,result,detail
 0x001576B0,SQVM_Push,skipped,already applied
 0x001577A0,SQVM_vfunc01,skipped,already applied
 0x001577E0,sqstd_printcallstack,skipped,already applied
+0x00157BC0,Sq_NativeErrorHandler,skipped,already applied
 0x00157D30,_blob_resize,skipped,already applied
 0x00158040,_blob__set,skipped,already applied
 0x00158110,_blob__get,skipped,already applied
@@ -562,13 +578,19 @@ addr,name,result,detail
 0x0015E310,CSonicAnimation_Construct,skipped,already applied
 0x0015E310,__ct__18CC_CSonicAnimationFv,skipped,confidence TENTATIVE
 0x0015E710,CSonicAnimation_Destruct,skipped,already applied
+0x0015FE80,RbTree_InsertNode_U32U8F32_InsertUnique,skipped,confidence TENTATIVE
+0x001601D0,RbTree_InsertNode_U32F32_InsertUnique,skipped,confidence TENTATIVE
 0x001602B0,BoostFunction_InvokeChecked_ReturnsF32,skipped,confidence TENTATIVE
 0x00160370,std_exception_Destruct3,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00160400,std_exception_Destruct4,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00160510,RefCountedPtr_ConstructFromRaw,skipped,already applied
+0x00160590,RbTree_InsertNode_U32U8F32,skipped,already applied
+0x001606C0,RbTree_InsertNode_U32F32,skipped,already applied
 0x00160820,CSonicAnimationInfo_Construct,skipped,already applied
 0x00160870,CSonicAnimationInfo_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00160870,__dt__22CD_CSonicAnimationInfoFv,skipped,confidence TENTATIVE
+0x00160E90,RbTree_InsertNode_U32KeyWords_InsertUnique,skipped,confidence TENTATIVE
+0x00161010,RbTree_InsertNode_U32KeyWords,skipped,already applied
 0x00161170,CSonicMotionExtend_Construct,skipped,already applied
 0x00161230,CSonicMotionExtend_Destruct,skipped,already applied
 0x00161C20,CStateMachineBase_Construct,skipped,already applied
@@ -577,8 +599,10 @@ addr,name,result,detail
 0x00162B20,boost_detail_sp_counted_impl_p_CStateMachineBase_CInterpolator_Construct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00163B90,CStateMachineBase_vfunc00,skipped,already applied
 0x00163E30,CStateMachineBase_CStateBase_Construct,skipped,already applied
+0x00164AF0,CStateMachineBase_CInterpolator_SharedCountConstruct,skipped,already applied
 0x001655F0,boost_detail_sp_counted_base_Destruct27,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00165650,boost_detail_sp_counted_impl_p_CStateMachineBase_CInterpolator_vfunc01,skipped,already applied
+0x001658A0,AllocElements16_OrReportFailure,skipped,confidence TENTATIVE
 0x00165FA0,StdList_InsertSharedPtrNode,skipped,confidence TENTATIVE
 0x00166440,BoostFunction_InvokeChecked_SelfArg,skipped,already applied
 0x00166DC0,Vector_Reserve,skipped,already applied
@@ -718,6 +742,7 @@ addr,name,result,detail
 0x0017CFC0,CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgHitEventCollision_vfunc01,skipped,already applied
 0x0017D010,CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgResetVelocity_vfunc01,skipped,already applied
 0x0017D060,CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetVelocity_vfunc01,skipped,already applied
+0x0017D8A0,VectorU32_ConstructRange,skipped,already applied
 0x0017D9A0,StdVector_AssignRange_Elem4,skipped,already applied
 0x0017DB20,CPlayerSpeedContext_Construct,skipped,already applied
 0x0017E580,CVector_Destruct6,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -765,6 +790,8 @@ addr,name,result,detail
 0x00194A10,boost_detail_sp_counted_impl_p_Message_MsgGetReactionPlateInfo_vfunc01,skipped,already applied
 0x00194A50,boost_detail_sp_counted_impl_p_Message_MsgExternalTakeExit_vfunc01,skipped,already applied
 0x00194A90,boost_detail_sp_counted_impl_p_Message_MsgGet2DPath_vfunc01,skipped,already applied
+0x00194B80,RbTree_InsertNode_IntClonedPtr,skipped,confidence TENTATIVE
+0x00194CD0,RbTree_InsertNode_Elem8_3,skipped,confidence TENTATIVE
 0x001953F0,CPlayerSpeedPostureInput3DStandard_MakeSharedPtr_MakeFunction0,skipped,already applied
 0x00195560,CPlayerSpeedPostureInputOutOfControl_MakeSharedPtr_MakeFunction0,skipped,already applied
 0x001955F0,CPlayerSpeedPostureInputOutOfControl_MakeSharedPtr,skipped,already applied
@@ -793,6 +820,7 @@ addr,name,result,detail
 0x00196470,boost_detail_sp_counted_impl_p_CPlayerSpeedPostureInputOutOfControl_vfunc01,skipped,already applied
 0x001964B0,boost_detail_sp_counted_impl_p_CPlayerSpeedPostureInput3DStandard_vfunc01,skipped,already applied
 0x00196550,Sonic_RegisterPosturePlugins,skipped,already applied
+0x00197190,CSonicPosturePluginForwardAutoRunQuickStep_SharedCountConstruct,skipped,already applied
 0x00197400,boost_detail_sp_counted_base_Destruct46,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00197460,boost_detail_sp_counted_base_Destruct47,skipped,no source references it (function outside the in-scope inventory or template only)
 0x001974C0,boost_detail_sp_counted_base_Destruct48,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -941,6 +969,10 @@ addr,name,result,detail
 0x001A28E0,CSonicContext_CStateBrakeEnd_MakeSharedPtr,skipped,already applied
 0x001A2A40,CSonicStateFall_MakeSharedPtr_MakeFunction0,skipped,already applied
 0x001A2AD0,CSonicStateFall_MakeSharedPtr,skipped,already applied
+0x001A2C50,CSonicStateLand_MakeSharedPtr_MakeFunction0,skipped,already applied
+0x001A2CE0,CSonicStateLand_MakeSharedPtr,skipped,already applied
+0x001A2E50,CPlayerSpeedContext_CStateLandJumpShort_MakeSharedPtr_MakeFunction0,skipped,already applied
+0x001A2EE0,CPlayerSpeedContext_CStateLandJumpShort_MakeSharedPtr,skipped,already applied
 0x001A2FD0,CSonicContext_CStateSquat_MakeSharedPtr_MakeFunction0,skipped,already applied
 0x001A3060,CSonicContext_CStateSquat_MakeSharedPtr,skipped,already applied
 0x001A33D0,CSonicContext_CStateSlidingEnd_MakeSharedPtr_MakeFunction0,skipped,already applied
@@ -1391,6 +1423,7 @@ addr,name,result,detail
 0x001B8650,CSonicStateLightSpeedDash_Update,skipped,already applied
 0x001B8BE0,CStateRunQuickStep_vfunc04,skipped,already applied
 0x001B8F30,CStateRunQuickStep_Update,skipped,already applied
+0x001B9390,CSonicPosturePluginForwardAutoRunQuickStep_SharedCountConstructB,skipped,already applied
 0x001B9480,CStateRunQuickStep_vfunc06,skipped,already applied
 0x001B96D0,CSonicStateSelectJump_Enter,skipped,already applied
 0x001B97F0,CSonicStateSelectJump_vfunc07,skipped,confidence TENTATIVE
@@ -1718,9 +1751,14 @@ addr,name,result,detail
 0x001EBBC0,boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathController_vfunc01,skipped,already applied
 0x001EBC00,boost_detail_sp_counted_impl_p_Message_MsgGetPathContainerAndIndex_vfunc01,skipped,already applied
 0x001EBD80,RbTree_InsertNode_U32CVectorFlag,skipped,confidence TENTATIVE
+0x001EBEE0,RbTree_InsertNode_U32Key,skipped,confidence TENTATIVE
+0x001EC000,RbTree_InsertNode_S32Key_2,skipped,confidence TENTATIVE
+0x001EC120,RbTree_InsertNode_Elem8,skipped,confidence TENTATIVE
 0x001EC250,RbTree_InsertNode_FloatCVector,skipped,confidence TENTATIVE
+0x001EC3B0,RbTree_InsertNode_Elem8_2,skipped,confidence TENTATIVE
 0x001EC510,CVector_Construct11,skipped,already applied
 0x001EC750,CVector_Destruct30,skipped,no source references it (function outside the in-scope inventory or template only)
+0x001ECFE0,CSystemActor_CreateForOwner,skipped,already applied
 0x001ED090,CSystemActor_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x001ED590,CMessage_Destruct33,skipped,no source references it (function outside the in-scope inventory or template only)
 0x001ED600,CMessage_Destruct34,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -1771,6 +1809,7 @@ addr,name,result,detail
 0x001F37D0,getInstanceVarInfo,skipped,already applied
 0x001F39C0,setVar,skipped,already applied
 0x001F3CE0,getVar,skipped,already applied
+0x001F4170,SqPlus_CreateClass,skipped,already applied
 0x001F4430,sq_getinteger_Wrapper,skipped,already applied
 0x001F4460,sq_getinteger_Wrapper2,skipped,already applied
 0x001F4490,sq_getinteger_Wrapper3,skipped,already applied
@@ -1788,14 +1827,20 @@ addr,name,result,detail
 0x001F4810,SquirrelObject_OperatorAssign,skipped,already applied
 0x001F4A20,SquirrelObject_GetDelegate,skipped,confidence TENTATIVE
 0x001F4B60,SqObject_GetSize,skipped,already applied
+0x001F4BE0,SqObject_RawSetIntString,skipped,confidence TENTATIVE
 0x001F4C90,SqObject_RawSetStringObject,skipped,already applied
 0x001F4D40,SqObject_RawSetIntUserPointer,skipped,already applied
 0x001F4DF0,SqObject_GetUserPointerByKey,skipped,confidence TENTATIVE
+0x001F4E40,SqObject_RawSetStringKeyWithTypeTag,skipped,confidence TENTATIVE
 0x001F5080,SquirrelObject_GetValueInt,skipped,already applied
 0x001F5230,SquirrelObject_Exists,skipped,confidence TENTATIVE
 0x001F5340,SquirrelObject_GetValue,skipped,confidence TENTATIVE
 0x001F5340,__ct__20CO_001F5340_001F4700FRC17CD_SquirrelObjectPc,skipped,confidence TENTATIVE
+0x001F54F0,SquirrelObject_GetIntegerByName,skipped,confidence TENTATIVE
+0x001F5580,SqObject_GetStringByKey,skipped,confidence TENTATIVE
 0x001F5720,SquirrelObject_GetTypeTag,skipped,confidence TENTATIVE
+0x001F5920,SquirrelObject_CompileScript,skipped,already applied
+0x001F5A30,SquirrelObject_CallClosure,skipped,confidence TENTATIVE
 0x001F5B10,SqObject_CreateTable,skipped,confidence TENTATIVE
 0x001F5C10,CreateFunction,skipped,already applied
 0x001F5D40,CreateFunction_InObject,skipped,already applied
@@ -1849,6 +1894,7 @@ addr,name,result,detail
 0x001FD270,hkpAllCdBodyPairCollector_Construct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x001FD4E0,hkpCdBodyPairCollector_Construct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x001FD570,hkpCdBodyPairCollector_Construct2,skipped,already applied
+0x001FD630,Havok_QueryClosestCdPoint,skipped,confidence TENTATIVE
 0x001FD770,hkpCdPointCollector_Construct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x001FD810,hkpCdPointCollector_Construct2,skipped,already applied
 0x001FDBB0,hkpCdPointCollector_Construct3,skipped,already applied
@@ -1861,9 +1907,12 @@ addr,name,result,detail
 0x00200970,__ct__18CC_CEventCollisionFUiUiUiUi,skipped,confidence TENTATIVE
 0x002009F0,CEventCollision_Construct2,skipped,no source references it (function outside the in-scope inventory or template only)
 0x002009F0,__ct__20CC_CEventCollision_2FUiUiUiUiUi,skipped,confidence TENTATIVE
+0x002017D0,RbTree_InsertNode_S32KeySharedPtr_2_InsertUnique,skipped,confidence TENTATIVE
+0x002018B0,RbTree_InsertNode_S32KeySharedPtr_2,skipped,already applied
 0x00201E30,CPhysicsUnit_vfunc03,skipped,already applied
 0x00201EC0,__ct__11CC_00201EC0FPvP14CC_hkpBoxShapePvPvPv,skipped,confidence TENTATIVE
 0x002029C0,SqPlus_CreateNativeClassInstance,skipped,already applied
+0x00202C00,PostureInputList_RegisterFactories,skipped,already applied
 0x002031F0,CPlayerSpeedPostureInput2DStandard_MakeSharedPtr_MakeFunction0,skipped,already applied
 0x00203280,CPlayerSpeedPostureInput2DStandard_MakeSharedPtr,skipped,already applied
 0x002033D0,CSonicPostureInput2DKeepRunning_MakeSharedPtr_MakeFunction0,skipped,already applied
@@ -1996,6 +2045,7 @@ addr,name,result,detail
 0x002158B0,boost_detail_sp_counted_impl_p_CRigidBody_vfunc01,skipped,already applied
 0x00215A50,MTitle_Destruct,skipped,already applied
 0x00215B90,MTitle_vfunc00,skipped,already applied
+0x00215E40,SharedPtr_ConstructFromRawPtr_C,skipped,already applied
 0x00216060,MTitle_vfunc02,skipped,already applied
 0x002161B0,MTitle_vfunc01,skipped,already applied
 0x002162C0,MTitle_vfunc03,skipped,already applied
@@ -2012,6 +2062,8 @@ addr,name,result,detail
 0x00217E20,CsdScene_SetNodeFloat2,skipped,confidence TENTATIVE
 0x002180B0,CsdScene_GetNodeFloat2,skipped,confidence TENTATIVE
 0x00218290,CsdmProject_GetSceneDurationByKey,skipped,confidence TENTATIVE
+0x00218660,CsdmProject_GetSceneKeyFloat,skipped,confidence TENTATIVE
+0x00218990,CsdmProject_HasSceneByKey,skipped,confidence TENTATIVE
 0x00218A70,CsdmProject_ApplyToSceneNodeByName,skipped,confidence TENTATIVE
 0x00219350,CsdmProject_GetSceneNameList,skipped,confidence TENTATIVE
 0x00219AC0,CSDLIB_RCPtr_char_Construct,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -2104,6 +2156,8 @@ addr,name,result,detail
 0x00228570,KeyframedPathScene_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00228CF0,PathAnimation_Entity_MakeSharedPtrByIndex,skipped,confidence TENTATIVE
 0x00228E10,KeyframedPathManager_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
+0x00228EA0,KeyframedPathManager_MakeSharedPtr,skipped,already applied
+0x00228F90,KeyframedPathScene_MakeSharedPtr,skipped,already applied
 0x00229150,boost_detail_sp_counted_base_Destruct240,skipped,no source references it (function outside the in-scope inventory or template only)
 0x002291B0,boost_detail_sp_counted_base_Destruct241,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00229210,boost_detail_sp_counted_base_Destruct242,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -2126,6 +2180,7 @@ addr,name,result,detail
 0x0022B8B0,boost_detail_sp_counted_base_Destruct246,skipped,no source references it (function outside the in-scope inventory or template only)
 0x0022B910,boost_detail_sp_counted_impl_p_std_vector_unsigned_short_std_allocator_unsigned_short_vfunc01,skipped,already applied
 0x0022B980,boost_detail_sp_counted_impl_p_std_vector_float_std_allocator_float_vfunc01,skipped,already applied
+0x0022BBB0,Vector44_ConstructFill,skipped,already applied
 0x0022BEA0,StdVector_InsertFill_U16,skipped,confidence TENTATIVE
 0x0022C170,CPathPhantomCollision_MakeSharedPtrInit,skipped,already applied
 0x0022C3B0,CPathPhantomCollision_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -2229,6 +2284,8 @@ addr,name,result,detail
 0x00236870,boost_detail_sp_counted_base_Destruct255,skipped,no source references it (function outside the in-scope inventory or template only)
 0x002368D0,boost_detail_sp_counted_impl_p_SplinePath_Instance_vfunc01,skipped,already applied
 0x002369C0,StdVector_InsertFill_Elem8_2,skipped,confidence TENTATIVE
+0x00237290,CPathContainer_MakeSharedPtr,skipped,already applied
+0x00237A00,CPathController_SharedCountConstruct,skipped,already applied
 0x00237F40,__ct__56CC_boost_detail_sp_counted_impl_p_SplinePath_SceneBinaryFP7W13UnkT,skipped,confidence TENTATIVE
 0x00237F40,boost_detail_sp_counted_impl_p_SplinePath_SceneBinary_Construct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00237F70,boost_detail_sp_counted_base_Destruct256,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -2238,6 +2295,7 @@ addr,name,result,detail
 0x002392E0,CPathDatabaseWrapper_Construct,skipped,already applied
 0x00239300,CPathDatabaseWrapper_Destruct,skipped,already applied
 0x0023A150,StdList_InsertNode_Name48RefPtr,skipped,confidence TENTATIVE
+0x0023A410,CConvexShape_MakeSharedPtr,skipped,already applied
 0x0023A9A0,boost_detail_sp_counted_base_Destruct259,skipped,no source references it (function outside the in-scope inventory or template only)
 0x0023AA00,boost_detail_sp_counted_impl_p_CConvexShape_vfunc01,skipped,already applied
 0x0023ABD0,CGameObject3D_Construct,skipped,already applied
@@ -2257,6 +2315,7 @@ addr,name,result,detail
 0x0023E6C0,MovieManager_SqCtor,skipped,confidence TENTATIVE
 0x0023F9A0,sq_getinstanceup_Wrapper4,skipped,already applied
 0x0023F9D0,sq_getinstanceup_Wrapper5,skipped,already applied
+0x0023FA00,SquirrelObject_RegisterVariableOnInstance,skipped,confidence TENTATIVE
 0x0023FAE0,MovieManager_RegisterInstanceVariable,skipped,already applied
 0x0023FD80,SqPlus_RegisterVariable_func_0023FD80,skipped,already applied
 0x00240000,SqRegisterVar_Int,skipped,confidence TENTATIVE
@@ -2433,6 +2492,8 @@ addr,name,result,detail
 0x00258910,LoadTableGrindSettings,skipped,confidence TENTATIVE
 0x00258F90,LoadTableHangSettings,skipped,confidence TENTATIVE
 0x00259420,TableGuide_Render,skipped,confidence TENTATIVE
+0x00259FC0,RbTree_InsertNode_S32KeySharedPtr_InsertUnique,skipped,confidence TENTATIVE
+0x0025A0A0,RbTree_InsertNode_S32KeySharedPtr,skipped,already applied
 0x0025A9F0,CAnalysisPadBase_Construct,skipped,already applied
 0x0025AA40,CAnalysisPadBase_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x0025AA40,__dt__19CD_CAnalysisPadBaseFv,skipped,confidence TENTATIVE
@@ -2547,6 +2608,7 @@ addr,name,result,detail
 0x0027E070,CEvilFollowCamera_vfunc04,skipped,confidence TENTATIVE
 0x0027E740,CMessage_Destruct62,skipped,no source references it (function outside the in-scope inventory or template only)
 0x0027F860,CSDLIB_RCPtr_unsigned_char_Construct2,skipped,no source references it (function outside the in-scope inventory or template only)
+0x0027FD90,RbTree_InsertNode_U32KeyElem8_2,skipped,confidence TENTATIVE
 0x0027FFF0,CSDLIB_CPlatform_Construct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00280180,CSDLIB_CTexListNN_Construct,skipped,already applied
 0x00280360,CSDLIB_CMotion_vfunc01,skipped,already applied
@@ -2579,6 +2641,7 @@ addr,name,result,detail
 0x00283180,CsdLibNodeFunctorBaseMap_EraseSubtree,skipped,confidence TENTATIVE
 0x002833F0,CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBase_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x002833F0,__dt__41CD_CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBaseFv,skipped,confidence TENTATIVE
+0x002834D0,RbTree_EraseNode_CsdlibRCPtr,skipped,confidence TENTATIVE
 0x002835E0,CsdLibNodeMap_EraseSubtree,skipped,confidence TENTATIVE
 0x00283920,CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBase_Construct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x002839A0,CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBase_vfunc01,skipped,already applied
@@ -2595,6 +2658,8 @@ addr,name,result,detail
 0x00285690,CsdmProject_CreateScene2,skipped,confidence TENTATIVE
 0x00285A90,CsdmSceneList_InsertNode,skipped,already applied
 0x00285BA0,StdList_InsertNode_U32F32,skipped,confidence TENTATIVE
+0x00285CC0,RcPtrMap_EraseNode2,skipped,confidence TENTATIVE
+0x00285E60,RcPtrMap_EraseNode,skipped,confidence TENTATIVE
 0x00285FD0,RbTree_InsertNode_U32KeyScenePtr2,skipped,already applied
 0x00286120,RbTree_InsertNode_F32KeyScenePtr,skipped,already applied
 0x00286270,CSDLIB_RCPtrAbs_RCObject_Construct11,skipped,already applied
@@ -2610,6 +2675,7 @@ addr,name,result,detail
 0x00287970,CsdmScene_GetOrCreateNode,skipped,already applied
 0x00287BE0,CsdmScene_GetOrCreateMotionPattern,skipped,already applied
 0x00287E00,CsdmScene_GetOrCreateMotionPattern_Wrapper,skipped,already applied
+0x00288050,CsdmScene_InitWithFontList,skipped,already applied
 0x00288680,RbTree_InsertNode_U64KeyNodePtr,skipped,already applied
 0x002889D0,RbTree_InsertNode_U32KeyScenePtr,skipped,already applied
 0x00288B20,CSDLIB_CSceneMotionRepeat_vfunc01,skipped,already applied
@@ -2637,6 +2703,7 @@ addr,name,result,detail
 0x002913F0,LoadStartAndCameraParamsFromSqTable,skipped,confidence TENTATIVE
 0x00297310,CameraChanger_SetCamera,skipped,confidence TENTATIVE
 0x00297800,CCameraChanger_SetCameraFromEntry,skipped,confidence TENTATIVE
+0x00298110,CameraChanger_PollTargetIsDead,skipped,confidence TENTATIVE
 0x00298290,CameraChanger_ApplyRestartInfo,skipped,confidence TENTATIVE
 0x00298520,CCameraChanger_EnablePlayerPadWhenGrounded,skipped,confidence TENTATIVE
 0x00299DE0,Message_MsgChange3DMode_MakeSharedPtr,skipped,already applied
@@ -2665,6 +2732,7 @@ addr,name,result,detail
 0x0029AB40,boost_detail_sp_counted_impl_p_Message_MsgChangeForwardMode_vfunc01,skipped,already applied
 0x0029AB80,boost_detail_sp_counted_impl_p_Message_MsgChange2DMode_vfunc01,skipped,already applied
 0x0029ABC0,boost_detail_sp_counted_impl_p_Message_MsgChange3DMode_vfunc01,skipped,already applied
+0x0029BF10,MmdData_Init,skipped,confidence TENTATIVE
 0x0029D0F0,Message_MsgFinishCrashWall_MakeSharedPtr,skipped,already applied
 0x0029D200,CMessage_Destruct68,skipped,no source references it (function outside the in-scope inventory or template only)
 0x0029D270,boost_detail_sp_counted_base_Destruct283,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -2687,10 +2755,17 @@ addr,name,result,detail
 0x002A2950,SqPlus_CallMethodReturningCVector_NoArgs_002A2950,skipped,already applied
 0x002A2A90,SqPlus_CallMethodReturningCQuaternion_NoArgs,skipped,already applied
 0x002A2EB0,StdVector_AssignFill_U32,skipped,already applied
+0x002A3640,ScriptTable_GetFloat,skipped,already applied
+0x002A36E0,ScriptTable_GetFloatAtKeyKey,skipped,already applied
+0x002A37F0,ScriptTable_GetFloatAtIdxKey,skipped,confidence TENTATIVE
 0x002A3970,ScriptTable_GetNestedFloat,skipped,already applied
 0x002A3B90,ScriptTable_GetFloatAtKeyIdxKeyIdx,skipped,confidence TENTATIVE
 0x002A3DA0,SqTable_GetNestedFloatOrDefault,skipped,confidence TENTATIVE
+0x002A4060,ScriptArray_GetFloatOrDefault,skipped,confidence TENTATIVE
+0x002A4170,ScriptTable_GetBoolOrDefault,skipped,already applied
 0x002A4390,ScriptTable_GetNestedBool,skipped,confidence TENTATIVE
+0x002A4650,ScriptTable_GetInt,skipped,already applied
+0x002A46F0,ScriptTable_GetIntAtIdxKey,skipped,confidence TENTATIVE
 0x002A4870,ScriptTable_GetIntAtKeyIdxKeyKey,skipped,confidence TENTATIVE
 0x002A50D0,SqTable_GetNestedIntOrDefault,skipped,confidence TENTATIVE
 0x002A5810,SqTable_GetNestedUIntByKeyOrDefault,skipped,confidence TENTATIVE
@@ -2748,6 +2823,8 @@ addr,name,result,detail
 0x002AF020,CVector_Destruct49,skipped,no source references it (function outside the in-scope inventory or template only)
 0x002AF020,__dt__13CD_CVector_49Fv,skipped,confidence TENTATIVE
 0x002AFBD0,PtrMap_EraseAndDeleteByKey,skipped,confidence TENTATIVE
+0x002B01D0,RbTree_InsertNode_U32Vec2_InsertUnique,skipped,confidence TENTATIVE
+0x002B02B0,RbTree_InsertNode_U32Vec2,skipped,already applied
 0x002B0B20,CPlayer2DNormalCameraNew_vfunc00,skipped,already applied
 0x002B0B20,CPlayer2DNormalCameraNew_vfunc01_AsBool,skipped,confidence TENTATIVE
 0x002B0B60,CPlayer2DNormalCameraNew_vfunc01,skipped,already applied
@@ -2763,6 +2840,7 @@ addr,name,result,detail
 0x002B2160,CMessage_Destruct74,skipped,no source references it (function outside the in-scope inventory or template only)
 0x002B21E0,CPlayer2DNormalCameraNew_RequestGet2DPath,skipped,already applied
 0x002B2410,CMessageProcess_MessageCallBase_Destruct228,skipped,no source references it (function outside the in-scope inventory or template only)
+0x002B2470,GetStaticString_Player2DNormal,skipped,already applied
 0x002B2550,CMessageProcess_CMessageCallImp_CPlayer2DNormalCameraNew_Message_MsgSetCamera2DParam_vfunc01,skipped,already applied
 0x002B25A0,Message_MsgGet2DPathPNT_MakeSharedPtr,skipped,already applied
 0x002B26F0,CMessage_Destruct75,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -2776,6 +2854,7 @@ addr,name,result,detail
 0x002B2B50,CPlayer3DNormalCamera3_vfunc01_AsBool,skipped,confidence TENTATIVE
 0x002B2B90,CPlayer3DNormalCamera3_vfunc01,skipped,already applied
 0x002B2C20,CPlayer3DNormalCamera3_vfunc02,skipped,already applied
+0x002B2C80,CPlayer3DNormalCamera3_BuildMessageTable,skipped,already applied
 0x002B2DC0,CPlayer3DNormalCamera3_Construct,skipped,already applied
 0x002B2DC0,__ct__25CC_CPlayer3DNormalCamera3Fv,skipped,confidence TENTATIVE
 0x002B3060,CPlayer3DNormalCamera3_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -2800,6 +2879,7 @@ addr,name,result,detail
 0x002B6E70,boost_detail_sp_counted_base_Destruct296,skipped,no source references it (function outside the in-scope inventory or template only)
 0x002B6ED0,CMessageProcess_MessageCallBase_Destruct229,skipped,no source references it (function outside the in-scope inventory or template only)
 0x002B6F30,CMessageProcess_MessageCallBase_Destruct230,skipped,no source references it (function outside the in-scope inventory or template only)
+0x002B6F90,GetStaticString_Player3DNormal,skipped,already applied
 0x002B6FF0,CPlayer3DNormalCamera3_vfunc07,skipped,already applied
 0x002B7030,CPlayer3DNormalCamera3_vfunc08,skipped,already applied
 0x002B7070,CMessageProcess_CMessageCallImp_CPlayer3DNormalCamera3_Message_MsgCameraEndQuickStep_vfunc01,skipped,already applied
@@ -2811,6 +2891,7 @@ addr,name,result,detail
 0x002B7480,boost_detail_sp_counted_base_Destruct298,skipped,no source references it (function outside the in-scope inventory or template only)
 0x002B74E0,boost_detail_sp_counted_impl_p_Message_MsgGetFrontDirection_vfunc01,skipped,already applied
 0x002B7520,boost_detail_sp_counted_impl_p_Message_MsgGetCameraTargetPosition_vfunc01,skipped,already applied
+0x002B7CC0,SplinePathInstance_SharedCountConstruct,skipped,already applied
 0x002B7F50,CBinaryStream_Construct,skipped,already applied
 0x002B7F80,CBinaryStream_Destruct,skipped,already applied
 0x002B8AD0,SceneState_PlayIdleMotion,skipped,confidence TENTATIVE
@@ -2820,6 +2901,7 @@ addr,name,result,detail
 0x002B8FA0,FreeCursor_HitCheckRange,skipped,confidence TENTATIVE
 0x002B9280,FreeCursor_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x002B9350,FreeCursor_Construct,skipped,already applied
+0x002B9750,FreeCursor_GetCenterPositionSq,skipped,confidence TENTATIVE
 0x002B9E10,FreeCursor_SqRegisterClass,skipped,already applied
 0x002BAA70,SqPlus_DispatchPmfCall_002BAA70,skipped,confidence TENTATIVE
 0x002BAFF0,SqPlus_CallMethodReturningCVector_NoArgs_002BC6D0_SqDispatch,skipped,already applied
@@ -2827,6 +2909,7 @@ addr,name,result,detail
 0x002BB6D0,FreeCursor_SqDispatchSetAnim2dObject,skipped,already applied
 0x002BB990,FreeCursor_SqRegisterClassType,skipped,already applied
 0x002BBAB0,FreeCursor_SqCtor,skipped,already applied
+0x002BBD30,SqArray_ReadStringVector,skipped,confidence TENTATIVE
 0x002BC130,FreeCursor_SqPlay,skipped,confidence TENTATIVE
 0x002BC360,sq_getinstanceup_Wrapper9,skipped,already applied
 0x002BC390,sq_getinstanceup_Wrapper10,skipped,already applied
@@ -2843,6 +2926,7 @@ addr,name,result,detail
 0x002BDC00,__ct__14CC_CPyramidBarFv,skipped,confidence TENTATIVE
 0x002BDE30,CPyramidBar_Destruct,skipped,already applied
 0x002BDF40,CPyramidBar_vfunc01,skipped,already applied
+0x002BE0C0,PyramidBar_QueryCatchedRigidBody,skipped,confidence TENTATIVE
 0x002BE640,Message_MsgGetCatchedRigidBody_MakeSharedPtr,skipped,already applied
 0x002BE750,CMessage_Destruct86,skipped,no source references it (function outside the in-scope inventory or template only)
 0x002BE7C0,boost_detail_sp_counted_base_Destruct299,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -2900,6 +2984,7 @@ addr,name,result,detail
 0x002CDE00,boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char_Destruct,skipped,already applied
 0x002CE8A0,basic_string,skipped,confidence TENTATIVE
 0x002CECA0,std_exception_Destruct10,skipped,no source references it (function outside the in-scope inventory or template only)
+0x002CF2B0,NewArray28_OrAbort_3,skipped,confidence TENTATIVE
 0x002CF9C0,std_exception_Destruct11,skipped,no source references it (function outside the in-scope inventory or template only)
 0x002CFA30,std_basic_ostream_char_std_char_traits_char_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x002CFB80,std_basic_ios_char_std_char_traits_char_Destruct,skipped,already applied
@@ -2918,13 +3003,16 @@ addr,name,result,detail
 0x002D5870,CParticleState_Destruct3,skipped,no source references it (function outside the in-scope inventory or template only)
 0x002D5910,CParticleState_Destruct4,skipped,no source references it (function outside the in-scope inventory or template only)
 0x002D5A90,CreateSonicEffects,skipped,confidence TENTATIVE
+0x002D6850,RbTree_InsertNode_S32KeyElem8,skipped,confidence TENTATIVE
 0x002D6980,CVector_Construct44,skipped,already applied
 0x002D6980,__ct__13CC_CVector_44Fv,skipped,confidence TENTATIVE
 0x002D6A00,CVector_Destruct51,skipped,no source references it (function outside the in-scope inventory or template only)
+0x002D6C70,GetStaticString_Player3DDead,skipped,already applied
 0x002D6D50,CPlayer3DForwardCamera_vfunc00,skipped,already applied
 0x002D6D50,CPlayer3DForwardCamera_vfunc01_AsBool,skipped,confidence TENTATIVE
 0x002D6D90,CPlayer3DForwardCamera_vfunc01,skipped,already applied
 0x002D6E20,CPlayer3DForwardCamera_vfunc02,skipped,already applied
+0x002D6E80,CPlayer3DForwardCamera_BuildMessageTable,skipped,already applied
 0x002D6FC0,CPlayer3DForwardCamera_Construct,skipped,already applied
 0x002D6FC0,__ct__25CC_CPlayer3DForwardCameraFv,skipped,confidence TENTATIVE
 0x002D70C0,CPlayer3DForwardCamera_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -2933,6 +3021,7 @@ addr,name,result,detail
 0x002D7A10,CPlayer3DForwardCamera_vfunc05,skipped,already applied
 0x002D9190,CMessage_Destruct87,skipped,no source references it (function outside the in-scope inventory or template only)
 0x002D9270,CMessageProcess_MessageCallBase_Destruct231,skipped,no source references it (function outside the in-scope inventory or template only)
+0x002D92D0,GetStaticString_Player3DForward,skipped,already applied
 0x002D9330,CPlayer3DForwardCamera_vfunc07,skipped,already applied
 0x002D9370,CPlayer3DForwardCamera_vfunc08,skipped,already applied
 0x002D9400,CMessageProcess_CMessageCallImp_CPlayer3DForwardCamera_Message_MsgBeginBoost_vfunc01,skipped,already applied
@@ -2941,6 +3030,8 @@ addr,name,result,detail
 0x002D9620,boost_detail_sp_counted_base_Destruct302,skipped,no source references it (function outside the in-scope inventory or template only)
 0x002D9680,boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathRunningInfo_vfunc01,skipped,already applied
 0x002D99D0,CParticleState_Destruct5,skipped,no source references it (function outside the in-scope inventory or template only)
+0x002D9AA0,EnemyShot_BuildMessageTable_LazyInitThenCall,skipped,confidence TENTATIVE
+0x002D9B90,EnemyShot_BuildMessageTable,skipped,already applied
 0x002D9CB0,EnemyShot_Construct,skipped,already applied
 0x002D9CB0,__ct__12CC_EnemyShotFRC11CC_002DAA20,skipped,confidence TENTATIVE
 0x002DA1B0,EnemyShot_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -2954,6 +3045,7 @@ addr,name,result,detail
 0x002DC710,CVector_Construct46,skipped,no source references it (function outside the in-scope inventory or template only)
 0x002DC710,__ct__13CC_CVector_46Fv,skipped,confidence TENTATIVE
 0x002DC820,CVector_Destruct52,skipped,no source references it (function outside the in-scope inventory or template only)
+0x002DDA70,GetStaticString_EvilPath,skipped,already applied
 0x002DDC70,CSonicProxyListener_Construct,skipped,already applied
 0x002DDCA0,CSonicProxyListener_vfunc01,skipped,already applied
 0x002DE130,Message_MsgExitedExternalControl_MakeSharedPtr,skipped,already applied
@@ -3001,6 +3093,7 @@ addr,name,result,detail
 0x002E67F0,sq_getinstanceup_Wrapper12,skipped,already applied
 0x002E69B0,SqPlus_PushClOneFileSpInstance,skipped,confidence TENTATIVE
 0x002E79E0,BinaryTree_CopySubtree,skipped,confidence TENTATIVE
+0x002E7E60,NewArray28_OrAbort_2,skipped,confidence TENTATIVE
 0x002E80C0,CSonicEffectRun_Construct,skipped,already applied
 0x002E8190,CParticleState_Destruct6,skipped,no source references it (function outside the in-scope inventory or template only)
 0x002E8A10,CSonicEffectBrakeS_Construct,skipped,already applied
@@ -3104,6 +3197,9 @@ addr,name,result,detail
 0x002F6EB0,__ct__13CC_CVector_50Fv,skipped,confidence TENTATIVE
 0x002F6F40,CVector_Destruct56,skipped,already applied
 0x002F6F40,__dt__13CD_CVector_56Fv,skipped,confidence TENTATIVE
+0x002F7150,ShapeCollisionOwner_Init,skipped,confidence TENTATIVE
+0x002F7DB0,CEvilEnemyMan_BuildMessageTable_LazyInitThenCall,skipped,confidence TENTATIVE
+0x002F7EA0,CEvilEnemyMan_BuildMessageTable,skipped,already applied
 0x002F7FC0,CVector_Construct51,skipped,already applied
 0x002F82D0,CEvilEnemyMan_Destruct,skipped,already applied
 0x002F8D50,CVector_Destruct57,skipped,already applied
@@ -3125,6 +3221,7 @@ addr,name,result,detail
 0x002FB670,CFontConverseData_Construct,skipped,already applied
 0x002FB6C0,CFontDataBase_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x002FBD60,CFontDataBase_Destruct2,skipped,no source references it (function outside the in-scope inventory or template only)
+0x002FBDF0,StdVector_RangeCtor_IntRcPtr,skipped,confidence TENTATIVE
 0x002FBF20,Vector_InsertFill,skipped,confidence TENTATIVE
 0x002FC770,CFontTextureData_Construct,skipped,already applied
 0x002FC7D0,CFontDataBase_Destruct3,skipped,already applied
@@ -3132,14 +3229,18 @@ addr,name,result,detail
 0x002FD430,boost_detail_sp_counted_impl_p_CFontConverseRuby_Construct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x002FD850,__ct__57CC_boost_detail_sp_counted_impl_p_CFontConverseCellStringFP7W13UnkT,skipped,confidence TENTATIVE
 0x002FD850,boost_detail_sp_counted_impl_p_CFontConverseCellString_Construct,skipped,no source references it (function outside the in-scope inventory or template only)
+0x002FDB50,SharedPtr_CFontConverseGroup_Construct,skipped,already applied
 0x002FDD30,boost_detail_sp_counted_base_Destruct342,skipped,no source references it (function outside the in-scope inventory or template only)
 0x002FDD90,boost_detail_sp_counted_base_Destruct343,skipped,no source references it (function outside the in-scope inventory or template only)
 0x002FDDF0,boost_detail_sp_counted_base_Destruct344,skipped,no source references it (function outside the in-scope inventory or template only)
 0x002FDE50,boost_detail_sp_counted_base_Destruct345,skipped,no source references it (function outside the in-scope inventory or template only)
 0x002FDEB0,boost_detail_sp_counted_impl_p_CFontConverseGroup_vfunc01,skipped,already applied
 0x002FDF20,boost_detail_sp_counted_impl_p_CFontConverseRuby_vfunc01,skipped,already applied
+0x002FEA20,SharedPtrVector_InsertFill,skipped,confidence TENTATIVE
 0x002FF8E0,boost_detail_sp_counted_base_Destruct346,skipped,no source references it (function outside the in-scope inventory or template only)
 0x002FF940,boost_detail_sp_counted_base_Destruct347,skipped,no source references it (function outside the in-scope inventory or template only)
+0x002FF9E0,SharedPtrVector_InsertFill_NamedRec,skipped,confidence TENTATIVE
+0x002FFEE0,SharedPtrVector_InsertFill_U32F32x4,skipped,confidence TENTATIVE
 0x00300430,CSonicPathCamera_vfunc00,skipped,already applied
 0x00300430,CSonicPathCamera_vfunc01_AsBool,skipped,confidence TENTATIVE
 0x00300470,CSonicPathCamera_vfunc01,skipped,already applied
@@ -3158,6 +3259,7 @@ addr,name,result,detail
 0x00303B50,CMessageProcess_MessageCallBase_Destruct239,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00303BB0,CMessageProcess_MessageCallBase_Destruct240,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00303C10,CMessageProcess_MessageCallBase_Destruct241,skipped,no source references it (function outside the in-scope inventory or template only)
+0x00303C70,GetStaticString_SonicPath,skipped,already applied
 0x00303CD0,CSonicPathCamera_vfunc07,skipped,already applied
 0x00303D10,CSonicPathCamera_vfunc08,skipped,already applied
 0x00303D50,CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgFinishCrashWall_vfunc01,skipped,already applied
@@ -3195,8 +3297,23 @@ addr,name,result,detail
 0x00307D70,SqPlus_CallMethodReturningCVector_InstanceArg,skipped,confidence TENTATIVE
 0x00308010,Std_SqCtor,skipped,confidence TENTATIVE
 0x00308630,ScriptBindings_RegisterAll,skipped,already applied
+0x00308FF0,Standard_SqMacroDegRad,skipped,confidence TENTATIVE
+0x003091E0,Standard_abs,skipped,already applied
+0x003092B0,Standard_SqMax,skipped,already applied
+0x003093B0,Standard_SqMin,skipped,already applied
+0x003094B0,Standard_SqSqrtf,skipped,already applied
+0x00309570,Standard_SqAtan2f,skipped,already applied
+0x00309640,Standard_SqAtanf,skipped,already applied
+0x00309730,Standard_SqAcosf,skipped,already applied
+0x00309820,Standard_SqAsinf,skipped,already applied
+0x00309910,Standard_SqTanf,skipped,already applied
+0x003099C0,Standard_SqCosf,skipped,already applied
+0x00309A70,Standard_SqSinf,skipped,already applied
+0x00309BB0,Standard_SqFabsf,skipped,already applied
 0x00309CD0,Std_SqRegisterClassType,skipped,confidence TENTATIVE
 0x00309E30,SquirrelPlus_Run2,skipped,already applied
+0x0030A580,SquirrelObject_CompileScriptWithBindings,skipped,confidence TENTATIVE
+0x0030A630,SquirrelObject_CallAndClear,skipped,confidence TENTATIVE
 0x0030B2E0,__nw__FUi_Wrapper,skipped,already applied
 0x0030B800,CMatrix_SqRegisterClass,skipped,already applied
 0x0030CCD0,CMatrix_SqDispatchSetTRS,skipped,already applied
@@ -3231,6 +3348,8 @@ addr,name,result,detail
 0x00315300,CQuaternion_SqRegisterClassType,skipped,already applied
 0x00315400,CQuaternionSq_SqCtor,skipped,already applied
 0x00315A20,Vec4_ToString,skipped,already applied
+0x00315B90,CQuaternionSq_SqSet,skipped,already applied
+0x00315D90,CQuaternionSq_SqGet,skipped,already applied
 0x00315F10,CQuaternionSq_SqMul,skipped,already applied
 0x00316070,sq_pushobject_Wrapper,skipped,already applied
 0x00316250,CQuaternionSq_SqDiv,skipped,already applied
@@ -3287,9 +3406,11 @@ addr,name,result,detail
 0x0031D720,CPyramidCatch_Construct,skipped,already applied
 0x0031D720,__ct__16CC_CPyramidCatchFv,skipped,confidence TENTATIVE
 0x0031D8E0,CPyramidCatch_Destruct,skipped,already applied
+0x0031D9F0,SendMsgCanCatching,skipped,already applied
 0x0031DB20,CPyramidCatch_vfunc01,skipped,already applied
 0x0031E060,PyramidCatch_GetTargetDirection,skipped,confidence TENTATIVE
 0x0031EBE0,PyramidCatch_SendMessageToTarget,skipped,confidence TENTATIVE
+0x0031ED80,GimPyramidCatch_SendMsgSetCatchingInfo,skipped,already applied
 0x0031EED0,GimPyramidCatch_SendCatchDamage,skipped,confidence TENTATIVE
 0x0031F140,Message_MsgSetYouAreCatched_MakeSharedPtr,skipped,already applied
 0x0031F250,CMessage_Destruct93,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -3315,14 +3436,17 @@ addr,name,result,detail
 0x00321260,MObject_SqDispatch00321560,skipped,confidence TENTATIVE
 0x00321260,SqPlus_CallMethodReturningCMatrix_NoArgs_00321560_SqDispatch,skipped,already applied
 0x00321560,SqPlus_CallMethodReturningCMatrix_NoArgs_00321560,skipped,already applied
+0x00323080,GetStaticString_SonicFix,skipped,already applied
 0x00323160,CVector_Construct53,skipped,already applied
 0x00323160,__ct__13CC_CVector_53Fv,skipped,confidence TENTATIVE
 0x00323240,CVector_Destruct60,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00323C30,CSonic2PosCamera_GetEventChangeCameraInfo,skipped,already applied
+0x00323DE0,GetStaticString_Sonic2PosC,skipped,already applied
 0x00323EC0,Message_MsgGetEventChangeCameraInfo_MakeSharedPtr,skipped,already applied
 0x00323FF0,CMessage_Destruct97,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00324060,boost_detail_sp_counted_base_Destruct352,skipped,no source references it (function outside the in-scope inventory or template only)
 0x003240C0,boost_detail_sp_counted_impl_p_Message_MsgGetEventChangeCameraInfo_vfunc01,skipped,already applied
+0x00324800,GetStaticString_Sonic2PosB,skipped,already applied
 0x00324F10,StaticGimEvilSpew_Construct,skipped,already applied
 0x00325020,StaticGimEvilSpew_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00325540,CVector_Construct54,skipped,already applied
@@ -3344,6 +3468,7 @@ addr,name,result,detail
 0x00328C80,CVector_Destruct62,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00328DC0,CSonicHorizonCamera_vfunc04,skipped,already applied
 0x00329160,SonicHorizonCamera_func_00329160,skipped,confidence TENTATIVE
+0x00329D70,GetStaticString_SonicHorizon,skipped,already applied
 0x00329E50,Message_MsgGetUpDirection_MakeSharedPtr,skipped,already applied
 0x00329F70,boost_detail_sp_counted_base_Destruct353,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00329FD0,boost_detail_sp_counted_impl_p_Message_MsgGetUpDirection_vfunc01,skipped,already applied
@@ -3351,6 +3476,7 @@ addr,name,result,detail
 0x0032A010,__ct__13CC_CVector_56Fv,skipped,confidence TENTATIVE
 0x0032A0E0,CVector_Destruct63,skipped,no source references it (function outside the in-scope inventory or template only)
 0x0032A210,CCharacterProxy_CreateWithSphereShape,skipped,confidence TENTATIVE
+0x0032B830,GetStaticString_SonicOffset,skipped,already applied
 0x0032BB30,GimSonicJumpPole_Construct_New,skipped,already applied
 0x0032BB80,GimSonicJumpPole_Construct,skipped,already applied
 0x0032BCF0,GimSonicJumpPole_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -3390,6 +3516,8 @@ addr,name,result,detail
 0x0032F9D0,boost_detail_sp_counted_impl_p_Message_MsgGetMaxVelocity_vfunc01,skipped,already applied
 0x0032FF30,CSonicStateWallWalk_Update,skipped,already applied
 0x00330A60,MLastResult_vfunc01,skipped,already applied
+0x00331B20,SendMsgScenarioStageFinishAction,skipped,already applied
+0x00331C90,MnResult_SendMsgScenarioStageFinishAction,skipped,already applied
 0x00331E10,SendMsgScenarioStageFinishReactionEnd,skipped,already applied
 0x00334B60,TimeRec_UpdateMedalState,skipped,confidence TENTATIVE
 0x00334D50,ResultScreen_UpdateEnemyRecGetMedal,skipped,confidence TENTATIVE
@@ -3444,6 +3572,7 @@ addr,name,result,detail
 0x0033E530,__ct__13CC_MAdventureFv,skipped,confidence TENTATIVE
 0x0033E600,MAdventure_Destruct,skipped,already applied
 0x0033E850,MAdventure_vfunc00,skipped,already applied
+0x0033ED40,SharedPtr_ConstructFromRawPtr_B,skipped,already applied
 0x0033EEE0,MAdventure_vfunc02,skipped,already applied
 0x0033F010,MAdventure_vfunc01,skipped,already applied
 0x0033F0C0,MAdventure_vfunc03,skipped,already applied
@@ -3522,6 +3651,7 @@ addr,name,result,detail
 0x0035B040,__ct__13CC_CVector_59Fv,skipped,confidence TENTATIVE
 0x0035B120,CVector_Destruct65,skipped,no source references it (function outside the in-scope inventory or template only)
 0x0035BB30,CEvil2PosCamera_QueryEventChangeCameraInfo,skipped,already applied
+0x0035BCE0,GetStaticString_Sonic2Pos,skipped,already applied
 0x0035BE60,MoveSystem_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x0035C180,MoveLineSystem_Construct,skipped,already applied
 0x0035C230,MoveSystem_Destruct2,skipped,already applied
@@ -3552,9 +3682,11 @@ addr,name,result,detail
 0x003606A0,CSonicStateJumpSelectorMiss_vfunc07,skipped,confidence TENTATIVE
 0x00360F60,WalkState_TryEnter,skipped,confidence TENTATIVE
 0x003617A0,CEvilFieldMan_Destruct,skipped,already applied
+0x003618C0,MessageActorTask_Create,skipped,confidence TENTATIVE
 0x00361AB0,CVector_Construct62,skipped,already applied
 0x00361AB0,__ct__13CC_CVector_62Fv,skipped,confidence TENTATIVE
 0x00361B60,CVector_Destruct67,skipped,no source references it (function outside the in-scope inventory or template only)
+0x00362EB0,GetStaticString_EvilPath2,skipped,already applied
 0x003637B0,CIdPostOffice_Construct,skipped,already applied
 0x003637F0,CIdPostOffice_Destruct,skipped,already applied
 0x003639D0,CIdPostOffice_NotifySwitchId,skipped,already applied
@@ -3567,6 +3699,7 @@ addr,name,result,detail
 0x00364290,boost_detail_sp_counted_base_Destruct365,skipped,no source references it (function outside the in-scope inventory or template only)
 0x003642F0,boost_detail_sp_counted_impl_p_Message_MsgYouGoOutFromSwitchID_vfunc01,skipped,already applied
 0x00364330,boost_detail_sp_counted_impl_p_Message_MsgYouGoIntoSwitchID_vfunc01,skipped,already applied
+0x003646D0,GetStaticString_SonicRestart,skipped,already applied
 0x003647B0,CNutsSce_vfunc00,skipped,already applied
 0x0036EA50,SqNative_SetFlagFromName,skipped,confidence TENTATIVE
 0x003728B0,CScenarioManager_SqDefaultConstruct,skipped,already applied
@@ -3727,6 +3860,7 @@ addr,name,result,detail
 0x00387F70,CVector_Destruct73,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00387F70,__dt__13CD_CVector_73Fv,skipped,confidence TENTATIVE
 0x00388010,CVector_Destruct74,skipped,already applied
+0x00388D30,CLCube_ConstructByKind,skipped,already applied
 0x00388E50,CLCubeBase_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00388F30,CLCubeDefault_Construct,skipped,already applied
 0x00388F50,CLCubeBase_Destruct2,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -3734,6 +3868,7 @@ addr,name,result,detail
 0x00389060,CLCubeBase_Destruct3,skipped,no source references it (function outside the in-scope inventory or template only)
 0x003890C0,CLCubeMovable_vfunc01,skipped,already applied
 0x003891D0,CLCubeMovable_vfunc02,skipped,already applied
+0x00389E90,CScenarioPlay_Create,skipped,confidence TENTATIVE
 0x0038A150,CScenarioPlay_Construct,skipped,already applied
 0x0038A450,CScenarioPlay_Destruct,skipped,already applied
 0x0038B210,CScenarioPlay_OpPlayPlayer,skipped,confidence TENTATIVE
@@ -3884,6 +4019,7 @@ addr,name,result,detail
 0x003A5CA0,BoostGaugeUi_Init,skipped,confidence TENTATIVE
 0x003A5F80,BgEffect_StartClose,skipped,confidence TENTATIVE
 0x003A60A0,BgEffect_StartOpen,skipped,confidence TENTATIVE
+0x003A61A0,CsdDisp_PlayBgEffectAndSendMsgTellCSD,skipped,confidence TENTATIVE
 0x003A6330,CsdDisp_PollGameOverSceneEvents,skipped,confidence TENTATIVE
 0x003A64E0,UpdateEvilCountHudScene,skipped,confidence TENTATIVE
 0x003A65B0,Hud_PlayBgEffectIdleOut,skipped,confidence TENTATIVE
@@ -3995,6 +4131,7 @@ addr,name,result,detail
 0x003B7E30,PauseUi_UpdateIndexScenes,skipped,confidence TENTATIVE
 0x003B81C0,PauseMenu_PlayCloseAnims,skipped,already applied
 0x003B83E0,SoPause_PlayDecideScene,skipped,confidence TENTATIVE
+0x003B8550,PauseMenu_UpdateCursorInput,skipped,already applied
 0x003B86C0,PauseMenu_UpdateIndexScenes,skipped,confidence TENTATIVE
 0x003B8840,PauseMenu_ConfirmSelection,skipped,already applied
 0x003B9260,PauseMenu_OpenScenes,skipped,confidence TENTATIVE
@@ -4034,7 +4171,9 @@ addr,name,result,detail
 0x003C0260,GimEvilShutter_Construct,skipped,already applied
 0x003C0410,GimEvilShutter_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x003C0930,StandPoint_CacheNodeTransformAndReset,skipped,confidence TENTATIVE
+0x003C0D30,GimEvilShutter_StartEvilAction,skipped,confidence TENTATIVE
 0x003C0E90,GimEvilShutter_UpdateRatio,skipped,confidence TENTATIVE
+0x003C1170,GimEvilShutter_BeginEndEvilAction,reverted,family_w15_pmf4_dispatch_u8.json: 0x003C0C50 MISMATCH R7 .data:@7 (12 bytes) content verified at 0x00761BB0
 0x003C1F10,GimEvilShutter_HandleGetPosition,skipped,confidence TENTATIVE
 0x003C2150,CMessageProcess_MessageCallBase_Destruct278,skipped,no source references it (function outside the in-scope inventory or template only)
 0x003C21B0,CMessageProcess_MessageCallBase_Destruct279,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -4219,6 +4358,7 @@ addr,name,result,detail
 0x003D9FD0,GimEvilLever_Construct,skipped,already applied
 0x003DA150,GimEvilLever_Destruct,skipped,already applied
 0x003DA6A0,StandPoint_CacheNodeTransform,skipped,confidence TENTATIVE
+0x003DA8D0,SendMsgStartEvilActionAndAdvance,skipped,confidence TENTATIVE
 0x003DAA00,GimEvilLever_UpdateTimer,skipped,confidence TENTATIVE
 0x003DB690,GimEvilLever_HandleGetPosition,skipped,confidence TENTATIVE
 0x003DB920,CMessageProcess_MessageCallBase_Destruct282,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -4237,6 +4377,7 @@ addr,name,result,detail
 0x003DDC80,WmWindow_UpdateIndexScenes,skipped,confidence TENTATIVE
 0x003DE460,WmWindow_PlayNewIconMoveMotions,skipped,confidence TENTATIVE
 0x003DE940,WmWindow_ScrollIndex,skipped,confidence TENTATIVE
+0x003DECF0,WmWindow_UpdateIndexIconPositions,skipped,confidence TENTATIVE
 0x003DF510,UiMainframe_PlayDemoRegionMotionA,skipped,confidence TENTATIVE
 0x003DF610,UiMainframe_PlayDemoRegionMotionB,skipped,confidence TENTATIVE
 0x003E0E70,WmWindow_PlayOpenAnims,skipped,confidence TENTATIVE
@@ -4303,6 +4444,7 @@ addr,name,result,detail
 0x003EC6C0,CVector_Construct71,skipped,already applied
 0x003EC6C0,__ct__13CC_CVector_71Fv,skipped,confidence TENTATIVE
 0x003ED820,CVector_Construct72,skipped,already applied
+0x003EDF90,SphereShapeCollision_CreateAndRegister,skipped,confidence TENTATIVE
 0x003EE540,Message_MsgPlayCSD_MakeSharedPtr_4,skipped,already applied
 0x003EE670,GimItems_Construct,skipped,already applied
 0x003EE670,__ct__11CC_GimItemsFi7CVector,skipped,confidence TENTATIVE
@@ -4312,6 +4454,7 @@ addr,name,result,detail
 0x003EEC40,GimCommonItemBox_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x003EECE0,GimCommonItemBox_vfunc02,skipped,already applied
 0x003EED60,GimCommonItemBox_vfunc03,skipped,already applied
+0x003EF110,GimCommonItemBox_TryCollect,skipped,confidence TENTATIVE
 0x003EF370,GimCommonItemBox_DispatchKindAction,skipped,confidence TENTATIVE
 0x003F0160,GimItemGet_Construct,skipped,already applied
 0x003F0160,__ct__13CC_GimItemGetFv,skipped,confidence TENTATIVE
@@ -4333,6 +4476,7 @@ addr,name,result,detail
 0x003F2830,CVector_Construct73,skipped,already applied
 0x003F2830,__ct__13CC_CVector_73Fv,skipped,confidence TENTATIVE
 0x003F28E0,CVector_Destruct80,skipped,no source references it (function outside the in-scope inventory or template only)
+0x003F34B0,GetStaticString_SonicPath2,skipped,already applied
 0x003F3630,TChipTalk_Construct,skipped,already applied
 0x003F38A0,TChipTalk_Destruct,skipped,already applied
 0x003F3A20,TChipTalk_vfunc02,skipped,already applied
@@ -4368,6 +4512,7 @@ addr,name,result,detail
 0x003F8DA0,CVector_Destruct82,skipped,already applied
 0x003F8DA0,__dt__13CD_CVector_82Fv,skipped,confidence TENTATIVE
 0x003FA7F0,TMovie_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
+0x003FABF0,InitMovieManagerAndMainTaskSingletons,skipped,confidence TENTATIVE
 0x003FAF20,MovieScript_Update_ThreeStaticsThenCheckGe2,skipped,already applied
 0x003FB310,MovieScript_Update,skipped,already applied
 0x003FB840,MMovie_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -4475,6 +4620,7 @@ addr,name,result,detail
 0x0040C7A0,GimCommonBeltConveyer_CarryObject,skipped,confidence TENTATIVE
 0x0040D040,MLoad_Destruct,skipped,already applied
 0x0040D150,MLoad_vfunc00,skipped,already applied
+0x0040D3B0,SharedPtr_ConstructFromRawPtr,skipped,already applied
 0x0040D5D0,MLoad_vfunc02,skipped,already applied
 0x0040D720,MLoad_vfunc01,skipped,already applied
 0x0040D830,MLoad_vfunc03,skipped,already applied
@@ -4723,6 +4869,8 @@ addr,name,result,detail
 0x00430910,GimSonicCannon_Construct,skipped,already applied
 0x00430910,__ct__17CC_GimSonicCannonFP1P,skipped,confidence TENTATIVE
 0x00430A90,GimSonicCannon_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
+0x004313F0,GimSonicCannon_SendMsgExternalTakeOn,skipped,already applied
+0x00431520,GimSonicCannon_SendMsgExternalTakeOff,skipped,already applied
 0x00431660,GimSonicCannon_SendHitTrickJump,skipped,already applied
 0x004321A0,CMessageProcess_MessageCallBase_Destruct308,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00432200,CMessageProcess_MessageCallBase_Destruct309,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -4767,6 +4915,9 @@ addr,name,result,detail
 0x00439220,clNPCTalk_RegisterClassType,skipped,already applied
 0x00439330,clNPCTalk_SqCtor,skipped,confidence TENTATIVE
 0x004395E0,clNPCTalk_SQ_GetParam,skipped,already applied
+0x00439A70,clNPCTalk_SqGetPadType,skipped,already applied
+0x00439B10,clNPCTalk_SQ_GetTime,skipped,confidence TENTATIVE
+0x00439BF0,clNPCTalk_SqGetPlatform,skipped,already applied
 0x0043A020,clNPCTalk_SqLoadTalkPack,skipped,already applied
 0x0043B4C0,clNPCBg_SqCtor,skipped,confidence TENTATIVE
 0x0043B870,clNPCBg_SqRegisterClass,skipped,already applied
@@ -5118,6 +5269,7 @@ addr,name,result,detail
 0x0047CA40,SqPlus_DispatchPmfCall_0047CA40,skipped,confidence TENTATIVE
 0x0047CBA0,TTalkQTE_SqRegisterClassType,skipped,already applied
 0x0047CCA0,TTalkQTE_SqCtor,skipped,already applied
+0x0047CEB0,SqNative_PushCaptalkQteLocalOneName,skipped,confidence TENTATIVE
 0x0047CEF0,TTalkQTE_SQ_SetTextData,skipped,already applied
 0x0047CFC0,TTalkQTE_SQ_SetBgData,skipped,already applied
 0x0047D080,TTalkQTE_SQ_SetBaseData,skipped,already applied
@@ -5243,6 +5395,7 @@ addr,name,result,detail
 0x00490B10,CMessageProcess_MessageCallBase_Destruct344,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00490B70,CMessageProcess_CMessageCallImp_CSonicBossShot_Message_MsgDamageSuccess_vfunc01,skipped,already applied
 0x00490BC0,CMessageProcess_CMessageCallImp_CSonicBossShot_Message_MsgHitEventCollision_vfunc01,skipped,already applied
+0x00491060,SonicPostureInput_RegisterFactories,skipped,confidence TENTATIVE
 0x00491770,CSSonicPostureInput3DStandard_MakeSharedPtr_MakeFunction0,skipped,already applied
 0x00491800,CSSonicPostureInput3DStandard_MakeSharedPtr,skipped,already applied
 0x004918E0,CSSonicPostureInput3DFly_MakeSharedPtr_MakeFunction0,skipped,already applied
@@ -5513,6 +5666,7 @@ addr,name,result,detail
 0x004C6400,GimEntrWarpGate_Construct,skipped,already applied
 0x004C6510,GimEntrWarpGate_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x004C65A0,GimEntrWarpGate_vfunc03,skipped,already applied
+0x004C6BD0,GimEntrWarpGate_SendMsgSetOutOfControl,skipped,already applied
 0x004C6FC0,GimEntrLight2_Construct_New,skipped,already applied
 0x004C7000,GimEntrLight2_Construct,skipped,already applied
 0x004C7190,GimEntrLight2_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -5524,6 +5678,7 @@ addr,name,result,detail
 0x004C8B20,GimRingGenerator3_Construct,skipped,already applied
 0x004C8B20,__ct__20CC_GimRingGenerator3FP7L4C8A70,skipped,confidence TENTATIVE
 0x004C8C20,GimRingGenerator3_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
+0x004C8D00,GimRingChain_SpawnMissingRings,skipped,confidence TENTATIVE
 0x004C8E80,GimRing_SpawnMissingRings,skipped,confidence TENTATIVE
 0x004C9890,GimDGBossRing_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x004C9A50,CSonicStateOnWaterWalk_vfunc07,skipped,confidence TENTATIVE
@@ -5531,6 +5686,7 @@ addr,name,result,detail
 0x004C9ED0,GimRing2_Construct,skipped,already applied
 0x004C9ED0,__ct__11CC_GimRing2FP7L4C9E30,skipped,confidence TENTATIVE
 0x004CA010,GimRing2_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
+0x004CA210,GimRing_TrySpawnRingGet,skipped,confidence TENTATIVE
 0x004CB6D0,CVector_Construct88,skipped,already applied
 0x004CB6D0,__ct__13CC_CVector_88Fi,skipped,confidence TENTATIVE
 0x004CB7C0,CVector_Destruct89,skipped,already applied
@@ -5616,8 +5772,10 @@ addr,name,result,detail
 0x004D7840,__ct__17CC_EnmDarkGaiaEyeFP7L4D7790,skipped,confidence TENTATIVE
 0x004D7A80,CStateMachineBase_Destruct13,skipped,no source references it (function outside the in-scope inventory or template only)
 0x004D7B30,EnmDarkGaiaEye_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
+0x004D7FA0,EnmDarkGaiaEye_ReplyDamageSuccess,skipped,confidence TENTATIVE
 0x004D8150,EnmDarkGaiaEye_vfunc02,skipped,already applied
 0x004D8250,EnmDarkGaiaEye_vfunc03,skipped,already applied
+0x004D8730,EnmDarkGaiaEye_StartStandbyState,skipped,already applied
 0x004D87E0,DarkGaiaEye_CreateSphereBody,skipped,confidence TENTATIVE
 0x004D8C00,CMessageProcess_MessageCallBase_Destruct383,skipped,no source references it (function outside the in-scope inventory or template only)
 0x004D8C60,CMessageProcess_MessageCallBase_Destruct384,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -5690,6 +5848,7 @@ addr,name,result,detail
 0x004E13F0,__ct__13CC_CVector_91Fv,skipped,confidence TENTATIVE
 0x004E1480,CVector_Destruct91,skipped,no source references it (function outside the in-scope inventory or template only)
 0x004E1880,CMessage_Destruct178,skipped,no source references it (function outside the in-scope inventory or template only)
+0x004E1900,GetStaticString_SonicAutoRun,skipped,already applied
 0x004E1B10,CNutsDarkGaiaEye_Construct,skipped,already applied
 0x004E1B50,CNutsDarkGaiaEye_vfunc00,skipped,already applied
 0x004E1F80,CTransformGimmickOpt_Construct,skipped,already applied
@@ -6759,6 +6918,7 @@ addr,name,result,detail
 0x00691910,GimSonicCollision2_Construct,skipped,already applied
 0x00691A30,GimSonicCollision2_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00691EC0,GimSonicCollision2_SetSlidingQTEState,skipped,already applied
+0x006920F0,SendMsgSetPosSlidingQTE,skipped,already applied
 0x006924C0,GimSonicCollision2_SendQuickStepQTE,skipped,already applied
 0x00692910,Message_MsgPlaySlidingQTE_MakeSharedPtr,skipped,already applied
 0x00692A30,CMessage_Destruct180,skipped,no source references it (function outside the in-scope inventory or template only)

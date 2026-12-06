@@ -10,7 +10,7 @@ extern "C" void func_00278A20(void);
 extern "C" void CVector_Construct49(void);
 extern "C" void func_002F37A0(void);
 extern "C" void func_00303F30(void);
-extern "C" void func_00388D30(void);
+extern "C" void CLCube_ConstructByKind(void);
 extern "C" void func_00405C40(void);
 extern "C" void func_00405CD0(void);
 extern "C" void func_00406020(void);
@@ -65,7 +65,7 @@ L00907B78:
     addiu v0, v0, -0x7F10
     daddu a1, zero, zero
     sw v0, 0x0(s2)
-    jal func_00388D30
+    jal CLCube_ConstructByKind
     addiu a2, zero, 0x1
     jal CVector_Construct49
     addiu a0, s1, 0xA80

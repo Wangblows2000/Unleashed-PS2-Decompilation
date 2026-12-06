@@ -75,7 +75,7 @@ static inline TR* make() {
 struct X { s32 x0; char x4[4]; };
 extern "C" s32 func_00228680(T* p, void* a);
 extern "C" void func_00229440(void* a, void* b);
-extern "C" SPT func_00228F90(X* x, void* a) {
+extern "C" SPT KeyframedPathScene_MakeSharedPtr(X* x, void* a) {
     AP ap((T*)make());
     if (!ap.get()) return SPT();
     if (!func_00228680(ap.get(), a)) return SPT();
@@ -83,3 +83,4 @@ extern "C" SPT func_00228F90(X* x, void* a) {
     ap->x4 = (s32)x;
     return SPT(ap.release());
 }
+/* KeyframedPathScene_MakeSharedPtr was func_00228F90 (address 0x00228F90); evidence: analysis/naming/names.csv */

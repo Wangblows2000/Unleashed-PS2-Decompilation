@@ -13,6 +13,7 @@
     "CBinaryStream_Construct": "0x002B7F50",
     "CBinaryStream_Destruct": "0x002B7F80",
     "CVector_Construct20": "0x00234E40",
+    "SplinePathInstance_SharedCountConstruct": "0x002B7CC0",
     "Vector_Insert": "0x000FE660",
     "func_000D2760": "0x000D2760",
     "func_000D6BD0": "0x000D6BD0",
@@ -28,7 +29,6 @@
     "func_00235F00": "0x00235F00",
     "func_002369C0": "0x002369C0",
     "func_00236EE0": "0x00236EE0",
-    "func_002B7CC0": "0x002B7CC0",
     "func_002B7E20": "0x002B7E20",
     "func_002B7FD0": "0x002B7FD0",
     "func_002B8020": "0x002B8020",
@@ -205,7 +205,7 @@
     {
       "offset": "0x258",
       "type": "R_MIPS_26",
-      "symbol": "func_002B7CC0"
+      "symbol": "SplinePathInstance_SharedCountConstruct"
     },
     {
       "offset": "0x26c",
@@ -695,11 +695,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "4d7c9771c4ec3a631542a8b069ca513a6e6b931c0c2804f540e4a83af9e54b2f",
     "source": "src/asm/asm_func_002B7590.cpp",
-    "source_sha256": "40ef2802a399bbec1b45d71b506db5b28cabfc85f21ca453328fc667108b014a",
+    "source_sha256": "ed99b1d66b23c82f9ea7b71969a68623077534ed95d43ce0dc803bd700d18d97",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "f10ebbd1bd2c702555f8cb61df338f03025d841d910728d4ac82ea1ba28d2d97",
+    "object_sha256": "a10bd5395a1c4637a0ba1cb537fed5e94850190062e149726c614a3adcf6eb87",
     "compiled_function_sha256": "b4db21f26eddf8ec4faf202f099210d255da34c09a788a9c5563a211ada0b6d7"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

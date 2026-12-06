@@ -4,7 +4,7 @@
 /* SLUS_218.46 0x001A2CE0 (244 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: boost::shared_ptr<T>(new T) by value, T (size 112) = out-of-line base ctor CC_00176CF0(-1), then two inline ctors (vtables 0084BED0, 008532B0). Variant of w19_sp_new_ctor_arg_call. Names unknown.
-// SYMBOL: func_001A2CE0
+// SYMBOL: CSonicStateLand_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -57,7 +57,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CSonicStateLand* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A2CE0() {
+extern "C" UnkSharedPtr CSonicStateLand_MakeSharedPtr() {
     return UnkSharedPtr(new CSonicStateLand());
 }
 #endif

@@ -2,7 +2,7 @@
  "template": "src/templates/w9_eval4_curves.cpp",
  "template_sha256": "18622dd40a4b0d64c9ae411b13759321d66e88696a7323302664929c3c94de56",
  "generated_source": "src/families/w9_eval4_curves.cpp",
- "generated_source_sha256": "f5df05c77c19ce0e78dfa865ea7239036c8f967f8e5f1b178009d855ae8a50eb",
+ "generated_source_sha256": "577a71bc5ee75cd752f7683ca02b2cf577cb44e46fd0d32df1667d658c001b8c",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -26,7 +26,7 @@
     "D_0093C458": "0x0093C458",
     "D_0093C468": "0x0093C468",
     "D_0093C480": "0x0093C480",
-    "func_002A3640": "0x002A3640"
+    "ScriptTable_GetFloat": "0x002A3640"
    },
    "original_bytes_sha256": "3dad9dba13cef7501236366b9fbb153474ada92de27477dadec69e35401d6740",
    "compiled_function_sha256": "b9b2dc1bb152396c4902baf10b09db281c7d82f692cbfc50cf00469fffecf76f",
@@ -47,7 +47,7 @@
     "D_0097E900": "0x0097E900",
     "D_0097E910": "0x0097E910",
     "D_0097E920": "0x0097E920",
-    "func_002A3640": "0x002A3640"
+    "ScriptTable_GetFloat": "0x002A3640"
    },
    "original_bytes_sha256": "9a252eff6b10b30a2efd0f86f02d37d5106995164ce40852ff5b20946cca95f1",
    "compiled_function_sha256": "b9b2dc1bb152396c4902baf10b09db281c7d82f692cbfc50cf00469fffecf76f",

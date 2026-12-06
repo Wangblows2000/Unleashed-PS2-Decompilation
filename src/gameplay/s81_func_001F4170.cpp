@@ -9,7 +9,7 @@ extern "C" void func_001F48E0(void* s, int a);
 extern "C" void sq_settypetag(void* s, int a, int b);
 extern "C" void sq_newslot(void* s, int a, int b);
 extern "C" void func_00119B60(void* s, int a);
-extern "C" int func_001F4170(void* s, void* x, int y, int z, int w) {
+extern "C" int SqPlus_CreateClass(void* s, void* x, int y, int z, int w) {
     int r = func_00119AD0();
     func_00118F20(s);
     sq_pushstring(s, z, -1);
@@ -30,3 +30,4 @@ extern "C" int func_001F4170(void* s, void* x, int y, int z, int w) {
     func_00119B60(s, 1);
     return 1;
 }
+/* SqPlus_CreateClass was func_001F4170 (address 0x001F4170); evidence: analysis/naming/names.csv */

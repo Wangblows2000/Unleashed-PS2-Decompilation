@@ -124,14 +124,14 @@ extern "C" void CPlayer2DNormalCameraNew_vfunc01(u8* self, void* arg) {
 /* SLUS_218.46 0x002B2B90 (136 bytes) */
 #if FAMILY_INSTANCE == 4
 // Family template: on first use (small-data byte D_00873254 clear) initialise the shared global object D_008855F0
-// with func_000FAF80 and register it with func_002B2C80(this, &D_008855F0), then set D_00873254. If this object's byte flag
+// with func_000FAF80 and register it with CPlayer3DNormalCamera3_BuildMessageTable(this, &D_008855F0), then set D_00873254. If this object's byte flag
 // at this+92 is clear, set it and increment the small-data counter D_00873258. Finally forward
 // (this, arg, &D_008855F0) to func_00161B80. Variant of w3_acquire_flag_counter that forwards this itself.
 // Real names unknown.
 // SYMBOL: CPlayer3DNormalCamera3_vfunc01
 #include "common.h"
 extern "C" void func_000FAF80(void* obj);
-extern "C" void func_002B2C80(void* self, void* obj);
+extern "C" void CPlayer3DNormalCamera3_BuildMessageTable(void* self, void* obj);
 extern "C" void func_00161B80(void* self, void* arg, void* obj);
 extern s32 D_00873258;
 extern u8 D_00873254;
@@ -139,7 +139,7 @@ extern u8 D_008855F0[];
 extern "C" void CPlayer3DNormalCamera3_vfunc01(u8* self, void* arg) {
     if (!D_00873254) {
         func_000FAF80(D_008855F0);
-        func_002B2C80(self, D_008855F0);
+        CPlayer3DNormalCamera3_BuildMessageTable(self, D_008855F0);
         D_00873254 = 1;
     }
     void* obj = D_008855F0;
@@ -154,14 +154,14 @@ extern "C" void CPlayer3DNormalCamera3_vfunc01(u8* self, void* arg) {
 /* SLUS_218.46 0x002D6D90 (136 bytes) */
 #if FAMILY_INSTANCE == 5
 // Family template: on first use (small-data byte D_00873288 clear) initialise the shared global object D_00885B50
-// with func_000FAF80 and register it with func_002D6E80(this, &D_00885B50), then set D_00873288. If this object's byte flag
+// with func_000FAF80 and register it with CPlayer3DForwardCamera_BuildMessageTable(this, &D_00885B50), then set D_00873288. If this object's byte flag
 // at this+92 is clear, set it and increment the small-data counter D_0087328C. Finally forward
 // (this, arg, &D_00885B50) to func_00161B80. Variant of w3_acquire_flag_counter that forwards this itself.
 // Real names unknown.
 // SYMBOL: CPlayer3DForwardCamera_vfunc01
 #include "common.h"
 extern "C" void func_000FAF80(void* obj);
-extern "C" void func_002D6E80(void* self, void* obj);
+extern "C" void CPlayer3DForwardCamera_BuildMessageTable(void* self, void* obj);
 extern "C" void func_00161B80(void* self, void* arg, void* obj);
 extern s32 D_0087328C;
 extern u8 D_00873288;
@@ -169,7 +169,7 @@ extern u8 D_00885B50[];
 extern "C" void CPlayer3DForwardCamera_vfunc01(u8* self, void* arg) {
     if (!D_00873288) {
         func_000FAF80(D_00885B50);
-        func_002D6E80(self, D_00885B50);
+        CPlayer3DForwardCamera_BuildMessageTable(self, D_00885B50);
         D_00873288 = 1;
     }
     void* obj = D_00885B50;

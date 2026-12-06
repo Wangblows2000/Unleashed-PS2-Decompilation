@@ -84,7 +84,7 @@ void func_001F9760(void* d, const void* s);
 void func_001FA490(void* d, const void* s);
 void func_008F3D50(void* p, const E1& a, const E2& b);
 void DisplayerBase_Construct2(void* p);
-void func_00388D30(void* p, s32 a, s32 b);
+void CLCube_ConstructByKind(void* p, s32 a, s32 b);
 void func_001FA0B0(void* m, const C_008621F8& v);
 Q8F0540 func_00516E40(const void* p);
 void func_001F9E80(void* m, const Q8F0540& q);
@@ -177,7 +177,7 @@ extern "C" u8* CVector_Construct3_ENM_DAY(u8* p, Prm8F0540* a, s32 b) {
     *(s32*)(p + 0xBD4) = 0;
     *(s32*)(p + 0xBD8) = 0;
     *(s32*)(p + 0xBDC) = 0;
-    func_00388D30(p + 0xBE0, 0, 1);
+    CLCube_ConstructByKind(p + 0xBE0, 0, 1);
     *(s32*)(p + 0xBE8) = 0;
     *(s32*)(p + 0xBEC) = 0;
     DisplayerBase_Construct2(p + 0xBF0);

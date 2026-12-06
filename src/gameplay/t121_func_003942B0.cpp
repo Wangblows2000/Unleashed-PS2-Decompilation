@@ -35,7 +35,7 @@ s32 func_000E5540(void*, int);
 void Gimmick_Construct2(void*, void*, s32);
 void NNModel_Construct(void*);
 void NNTexList_Construct(void*);
-void func_00388D30(void*, int, int);
+void CLCube_ConstructByKind(void*, int, int);
 void* func_000D6BD0(unsigned int);
 void TObject_Construct(void*, s32);
 void func_00394700(void*);
@@ -61,7 +61,7 @@ extern "C" char* GimSonicBobsleigh_Construct(char* s, B68* a) {
     *(B68*)(s + 0x174) = *a;
     NNModel_Construct(s + 0x1B8);
     NNTexList_Construct(s + 0x1D8);
-    func_00388D30(s + 0x1F0, 0, 0);
+    CLCube_ConstructByKind(s + 0x1F0, 0, 0);
     *(u8*)(s + 0x1F8) = 0;
     *(u8*)(s + 0x1F9) = 0;
     *(void**)(s + 0x20C) = D_0084A2C0;

@@ -12,6 +12,8 @@
   "symbols": {
     "HeapStack_Pop": "0x000D64A0",
     "HeapStack_Push": "0x000D6480",
+    "ScriptTable_GetFloatAtKeyKey": "0x002A36E0",
+    "ScriptTable_GetInt": "0x002A4650",
     "SqObject_GetSize": "0x001F4B60",
     "SquirrelObject_Destruct": "0x001F4700",
     "SquirrelObject_GetValueInt": "0x001F5080",
@@ -20,8 +22,6 @@
     "func_00119B70": "0x00119B70",
     "func_001F5230": "0x001F5230",
     "func_001F5340": "0x001F5340",
-    "func_002A36E0": "0x002A36E0",
-    "func_002A4650": "0x002A4650",
     "sq_getinteger_Wrapper": "0x001F4430",
     "sq_pushobject": "0x0011AAD0"
   },
@@ -89,42 +89,42 @@
     {
       "offset": "0x110",
       "type": "R_MIPS_26",
-      "symbol": "func_002A4650"
+      "symbol": "ScriptTable_GetInt"
     },
     {
       "offset": "0x12c",
       "type": "R_MIPS_26",
-      "symbol": "func_002A4650"
+      "symbol": "ScriptTable_GetInt"
     },
     {
       "offset": "0x148",
       "type": "R_MIPS_26",
-      "symbol": "func_002A4650"
+      "symbol": "ScriptTable_GetInt"
     },
     {
       "offset": "0x164",
       "type": "R_MIPS_26",
-      "symbol": "func_002A4650"
+      "symbol": "ScriptTable_GetInt"
     },
     {
       "offset": "0x180",
       "type": "R_MIPS_26",
-      "symbol": "func_002A4650"
+      "symbol": "ScriptTable_GetInt"
     },
     {
       "offset": "0x19c",
       "type": "R_MIPS_26",
-      "symbol": "func_002A4650"
+      "symbol": "ScriptTable_GetInt"
     },
     {
       "offset": "0x1c0",
       "type": "R_MIPS_26",
-      "symbol": "func_002A4650"
+      "symbol": "ScriptTable_GetInt"
     },
     {
       "offset": "0x1ec",
       "type": "R_MIPS_26",
-      "symbol": "func_002A36E0"
+      "symbol": "ScriptTable_GetFloatAtKeyKey"
     },
     {
       "offset": "0x218",
@@ -189,17 +189,17 @@
     {
       "offset": "0x328",
       "type": "R_MIPS_26",
-      "symbol": "func_002A4650"
+      "symbol": "ScriptTable_GetInt"
     },
     {
       "offset": "0x344",
       "type": "R_MIPS_26",
-      "symbol": "func_002A4650"
+      "symbol": "ScriptTable_GetInt"
     },
     {
       "offset": "0x360",
       "type": "R_MIPS_26",
-      "symbol": "func_002A4650"
+      "symbol": "ScriptTable_GetInt"
     },
     {
       "offset": "0x3c8",
@@ -404,11 +404,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "615ca553da6f534c84512110aac118116de005858a7a91ec4ca1144717df8a33",
     "source": "src/asm/asm_s12f_func_0010DEF0.cpp",
-    "source_sha256": "9d2927df7781a40a176db3db30a0448db9eed95b1bb9fbd53ecb2736335b175f",
+    "source_sha256": "827c28bd22b028073b793ebe937cb144db8b0ad96fda063839f7deab3bdde7ae",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "4d13410af36a9886188325d899c359ea71c83e5071a657a897357b0e6daa6897",
+    "object_sha256": "94c359feb55c47548ec598d44cb3e928d104a4077289324d92675a310dafe63f",
     "compiled_function_sha256": "f03facfde9ee9f5eb087ed2c55abc4a316fe377087491ea537cc57998c1e1345"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

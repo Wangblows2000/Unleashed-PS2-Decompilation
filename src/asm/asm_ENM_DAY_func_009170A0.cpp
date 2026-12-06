@@ -10,7 +10,7 @@ extern "C" void SqObject_GetSize(void);
 extern "C" void SquirrelObject_GetValueInt(void);
 extern "C" void func_001F5230(void);
 extern "C" void func_001F5340(void);
-extern "C" void func_002A4170(void);
+extern "C" void ScriptTable_GetBoolOrDefault(void);
 extern "C" void func_002A46F0(void);
 extern "C" void func_0067ECC8(void);
 #pragma schedule off
@@ -58,7 +58,7 @@ extern "C" asm void EnmAirChaser_CAirChaserParam_vfunc00_ENM_DAY(void) {
     daddu a0, s4, zero
     daddu a1, s3, zero
     addiu a2, a2, 0x3F80
-    jal func_002A4170
+    jal ScriptTable_GetBoolOrDefault
     addiu a3, zero, 0x1
     sw v0, 0x10(s4)
     daddu a0, s3, zero

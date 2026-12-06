@@ -56,7 +56,7 @@ class CC_00201EC0 { public: char pad[8]; CC_00201EC0(void* a, void* b, void* c, 
 struct X { char b[8]; X(const X&); };
 struct S { char pad[4]; UnkSharedPtr sp; char pC[0x60 - 0xC]; char m60[0x10]; char m70[0x10]; s32 n80; };
 extern "C" void* D_00872F48;
-extern "C" UnkSharedPtr func_0023A410();
+extern "C" UnkSharedPtr CConvexShape_MakeSharedPtr();
 extern "C" void* func_001ECFA0(void* p);
 extern "C" void* func_0023A590(void* p);
 extern "C" X func_002AE8D0(CC_00201EC0* o);
@@ -64,7 +64,7 @@ extern "C" void func_0017F770(X* x, void* p);
 extern "C" void func_0017E2C0(X* x, s32 f);
 extern "C" void func_002AE970(S* s) {
     {
-        UnkSharedPtr t = func_0023A410();
+        UnkSharedPtr t = CConvexShape_MakeSharedPtr();
         s->sp = t;
     }
     CC_00201EC0* o = new CC_00201EC0(func_001ECFA0(D_00872F48), func_0023A590(s->sp.px), s->m60, s->m70, s->n80);

@@ -2,7 +2,7 @@
  "template": "src/templates/w17_ctor_mi_members_gpword.cpp",
  "template_sha256": "8da32acadfae912810d453fd4e6cae70aed6e18b4ffe89f22bbbad8b4d1f3c60",
  "generated_source": "src/families/w17_ctor_mi_members_gpword.cpp",
- "generated_source_sha256": "d542e9ea43a757ce6880d7f0819065baf31045704764c8e27b7c8ac6ebd9426b",
+ "generated_source_sha256": "d368fff69c476ec52877fc51bc12dac83843005d5113c1cf5d7e1313a0688f1a",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,13 +22,13 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "CLCube_ConstructByKind": "0x00388D30",
     "CStateMachineBase_Construct": "0x00161C20",
     "D_00867E00": "0x00867E00",
     "D_00867E30": "0x00867E30",
     "D_00867EB0": "0x00867EB0",
     "D_00977BB8": "0x00977BB8",
     "EnmDarkFloat_Construct_ENM_NIGH": "0x008DE440",
-    "func_00388D30": "0x00388D30",
     "func_00406020": "0x00406020",
     "func_0041BBA0": "0x0041BBA0"
    },

@@ -178,7 +178,7 @@ extern "C" void func_00233D90(UnkAcqHolder_272* self, void* arg) {
 
 /* SLUS_218.46 0x002D9AA0 (136 bytes) */
 #if FAMILY_INSTANCE == 5
-// Family template: lazily initialises a shared global object D_00885B80 (func_000FAF80(obj), then func_002D9B90(this, obj),
+// Family template: lazily initialises a shared global object D_00885B80 (func_000FAF80(obj), then EnemyShot_BuildMessageTable(this, obj),
 // guarded by the $gp byte D_00873290), sets the byte flag at this+80 and increments the global counter D_00873294 the
 // first time, then calls func_0010C1A0(this + 32, arg, obj). Acquire counterpart of w3_release_flag_counter.
 // The obj pointer is taken into a local before the flag test (gives the hoisted lui/addiu). Names unknown.
@@ -189,7 +189,7 @@ extern s32 D_00873294;
 extern u8 D_00885B80[];
 void func_000FAF80(void* p);
 extern u8 D_00873290;
-void func_002D9B90(void* self, void* p);
+void EnemyShot_BuildMessageTable(void* self, void* p);
 void func_0010C1A0(void* a, void* b, void* c);
 }
 #ifndef DEF_W3_ACQUIRE_FLAG_COUNTER_80
@@ -199,7 +199,7 @@ struct UnkAcqHolder_80 { u8 unk0[80]; u8 flag; };
 extern "C" void func_002D9AA0(UnkAcqHolder_80* self, void* arg) {
     if (!D_00873290) {
         func_000FAF80(D_00885B80);
-        func_002D9B90(self, D_00885B80);
+        EnemyShot_BuildMessageTable(self, D_00885B80);
         D_00873290 = 1;
     }
     void* p = D_00885B80;
@@ -213,7 +213,7 @@ extern "C" void func_002D9AA0(UnkAcqHolder_80* self, void* arg) {
 
 /* SLUS_218.46 0x002F7DB0 (136 bytes) */
 #if FAMILY_INSTANCE == 6
-// Family template: lazily initialises a shared global object D_00885E70 (func_000FAF80(obj), then func_002F7EA0(this, obj),
+// Family template: lazily initialises a shared global object D_00885E70 (func_000FAF80(obj), then CEvilEnemyMan_BuildMessageTable(this, obj),
 // guarded by the $gp byte D_008732C8), sets the byte flag at this+76 and increments the global counter D_008732CC the
 // first time, then calls func_0010C1A0(this + 32, arg, obj). Acquire counterpart of w3_release_flag_counter.
 // The obj pointer is taken into a local before the flag test (gives the hoisted lui/addiu). Names unknown.
@@ -224,7 +224,7 @@ extern s32 D_008732CC;
 extern u8 D_00885E70[];
 void func_000FAF80(void* p);
 extern u8 D_008732C8;
-void func_002F7EA0(void* self, void* p);
+void CEvilEnemyMan_BuildMessageTable(void* self, void* p);
 void func_0010C1A0(void* a, void* b, void* c);
 }
 #ifndef DEF_W3_ACQUIRE_FLAG_COUNTER_76
@@ -234,7 +234,7 @@ struct UnkAcqHolder_76 { u8 unk0[76]; u8 flag; };
 extern "C" void func_002F7DB0(UnkAcqHolder_76* self, void* arg) {
     if (!D_008732C8) {
         func_000FAF80(D_00885E70);
-        func_002F7EA0(self, D_00885E70);
+        CEvilEnemyMan_BuildMessageTable(self, D_00885E70);
         D_008732C8 = 1;
     }
     void* p = D_00885E70;

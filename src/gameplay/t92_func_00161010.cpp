@@ -21,7 +21,7 @@ struct Tree {
     u32 f8;
     Node* leftmost;
 };
-extern "C" Node* func_00161010(Tree* t, Node* parent, s32 left, s32 lm, const Val* v) {
+extern "C" Node* RbTree_InsertNode_U32KeyWords(Tree* t, Node* parent, s32 left, s32 lm, const Val* v) {
     if (0xFFFFFFFEu < t->count) {
         func_0067D008(*(void**)(D_0077F760[0] + 0xC), D_007AD480);
         func_0067B560();
@@ -41,3 +41,4 @@ extern "C" Node* func_00161010(Tree* t, Node* parent, s32 left, s32 lm, const Va
     if (lm) t->leftmost = n;
     return n;
 }
+/* RbTree_InsertNode_U32KeyWords was func_00161010 (address 0x00161010); evidence: analysis/naming/names.csv */

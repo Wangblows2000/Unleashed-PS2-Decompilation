@@ -50,9 +50,10 @@ struct UnkSharedPtr {
     UnkObj* px;
     UnkSharedCount pn;
 };
-extern "C" UnkSharedPtr* func_002FDB50(UnkSharedPtr* t, UnkObj* p) {
+extern "C" UnkSharedPtr* SharedPtr_CFontConverseGroup_Construct(UnkSharedPtr* t, UnkObj* p) {
     t->px = p;
     t->pn.init(p);
     func_000E9D30(&t->pn, p, p);
     return t;
 }
+/* SharedPtr_CFontConverseGroup_Construct was func_002FDB50 (address 0x002FDB50); evidence: analysis/naming/names.csv */

@@ -11,7 +11,7 @@ void** func_000D6BE0(u32);
 void* func_000D6BD0(u32);
 s32 func_002A46F0(O*, void*, char*, u32, char*, s32);
 f32 func_002A37F0(O*, void*, char*, u32, char*, f32);
-f32 func_002A36E0(O*, void*, char*, char*, f32);
+f32 ScriptTable_GetFloatAtKeyKey(O*, void*, char*, char*, f32);
 void* CSonicBossBattery_Construct(void*, s32, s32, f32, f32);
 void* CSonicBossLaser_Construct(void*, s32, f32, f32);
 void func_0048EB00(O*, Str*, void**);
@@ -40,8 +40,8 @@ extern "C" void CSonicBossBatteryController_vfunc00(O* self, void* so) {
         }
     }
     if (func_001F5230(so, D_007FEF00)) {
-        f32 r = func_002A36E0(self, so, D_007FEF00, D_007FEEF0, 0.0f);
-        f32 l = func_002A36E0(self, so, D_007FEF00, D_007FEEF8, 0.0f);
+        f32 r = ScriptTable_GetFloatAtKeyKey(self, so, D_007FEF00, D_007FEEF0, 0.0f);
+        f32 l = ScriptTable_GetFloatAtKeyKey(self, so, D_007FEF00, D_007FEEF8, 0.0f);
         void* p = func_000D6BD0(0x490);
         if (p) p = CSonicBossLaser_Construct(p, 1, r, l);
         self->f28 = p;

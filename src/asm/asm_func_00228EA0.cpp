@@ -5,7 +5,7 @@ extern "C" void func_000D6BD0(void);
 extern "C" void func_000E9D30(void);
 extern "C" void func_00229370(void);
 #pragma schedule off
-extern "C" asm void func_00228EA0(void) {
+extern "C" asm void KeyframedPathManager_MakeSharedPtr(void) {
     addiu sp, sp, -0x40
     sd ra, 0x20(sp)
     sq s1, 0x10(sp)
@@ -69,4 +69,4 @@ L00228F64:
     addiu sp, sp, 0x40
 }
 #pragma schedule on
-
+/* KeyframedPathManager_MakeSharedPtr was func_00228EA0 (address 0x00228EA0); evidence: analysis/naming/names.csv */

@@ -12,8 +12,8 @@ extern "C" void SqObject_GetSize(void);
 extern "C" void SquirrelObject_GetValueInt(void);
 extern "C" void func_001F5230(void);
 extern "C" void func_001F5340(void);
-extern "C" void func_002A36E0(void);
-extern "C" void func_002A4650(void);
+extern "C" void ScriptTable_GetFloatAtKeyKey(void);
+extern "C" void ScriptTable_GetInt(void);
 #pragma schedule off
 extern "C" asm void CGameSetting_CNutsMission_vfunc00(void) {
     addiu sp, sp, -0xC0
@@ -86,42 +86,42 @@ L0010DFB0:
     addiu a1, sp, 0xA8
     addu s0, v0, v1
     addiu a2, a2, -0x6808
-    jal func_002A4650
+    jal ScriptTable_GetInt
     addiu a3, zero, -0x1
     lui a2, 0x7B
     sh v0, 0x0(s0)
     daddu a0, s4, zero
     addiu a1, sp, 0xA8
     addiu a2, a2, -0x6800
-    jal func_002A4650
+    jal ScriptTable_GetInt
     daddu a3, zero, zero
     lui a2, 0x7B
     sh v0, 0x2(s0)
     daddu a0, s4, zero
     addiu a1, sp, 0xA8
     addiu a2, a2, -0x67F0
-    jal func_002A4650
+    jal ScriptTable_GetInt
     daddu a3, zero, zero
     lui a2, 0x7B
     sh v0, 0x6(s0)
     daddu a0, s4, zero
     addiu a1, sp, 0xA8
     addiu a2, a2, -0x67E0
-    jal func_002A4650
+    jal ScriptTable_GetInt
     addiu a3, zero, -0x1
     lui a2, 0x7B
     sw v0, 0x8(s0)
     daddu a0, s4, zero
     addiu a1, sp, 0xA8
     addiu a2, a2, -0x67D0
-    jal func_002A4650
+    jal ScriptTable_GetInt
     addiu a3, zero, -0x1
     lui a2, 0x7B
     sh v0, 0x4(s0)
     daddu a0, s4, zero
     addiu a1, sp, 0xA8
     addiu a2, a2, -0x67C8
-    jal func_002A4650
+    jal ScriptTable_GetInt
     addiu a3, zero, 0x12C
     mtc1 v0, $f0
     lui a2, 0x7B
@@ -130,7 +130,7 @@ L0010DFB0:
     addiu a1, sp, 0xA8
     addiu a2, a2, -0x67B8
     addiu a3, zero, 0x1
-    jal func_002A4650
+    jal ScriptTable_GetInt
     swc1 $f0, 0xC(s0)
     sh v0, 0x30(s0)
     daddu s1, zero, zero
@@ -142,7 +142,7 @@ L0010E0C4:
     mtc1 zero, $f12
     addiu a1, sp, 0xA8
     addiu a2, a2, -0x67A8
-    jal func_002A36E0
+    jal ScriptTable_GetFloatAtKeyKey
     addiu a3, sp, 0xBF
     sll v0, s1, 2
     addu v0, s0, v0
@@ -224,21 +224,21 @@ L0010E208:
     daddu a0, s4, zero
     addiu a1, sp, 0xA8
     addiu a2, a2, -0x6780
-    jal func_002A4650
+    jal ScriptTable_GetInt
     daddu a3, zero, zero
     lui a2, 0x7B
     sh v0, 0x32(s0)
     daddu a0, s4, zero
     addiu a1, sp, 0xA8
     addiu a2, a2, -0x6770
-    jal func_002A4650
+    jal ScriptTable_GetInt
     daddu a3, zero, zero
     lui a2, 0x7B
     sh v0, 0x34(s0)
     daddu a0, s4, zero
     addiu a1, sp, 0xA8
     addiu a2, a2, -0x6760
-    jal func_002A4650
+    jal ScriptTable_GetInt
     daddu a3, zero, zero
     sh v0, 0x36(s0)
     lui v1, 0x7B

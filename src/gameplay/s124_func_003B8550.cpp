@@ -12,7 +12,7 @@ extern u8 D_00874C40[]; extern u8 D_00890FC0[];
 extern void* D_00872CC0;
 extern s8 D_00872C34;
 extern char D_007F1920[];
-extern "C" void func_003B8550(char* self) {
+extern "C" void PauseMenu_UpdateCursorInput(char* self) {
     if (!D_00872CC0) {
         if (!D_00872C34) {
             func_000E1670(D_00874C40);
@@ -44,3 +44,4 @@ extern "C" void func_003B8550(char* self) {
         func_003B86C0(self);
     }
 }
+/* PauseMenu_UpdateCursorInput was func_003B8550 (address 0x003B8550); evidence: analysis/naming/names.csv */

@@ -37,7 +37,7 @@ public:
 class std_exception { public: virtual ~std_exception() {} };
 class std_bad_alloc : public std_exception { public: virtual ~std_bad_alloc() {} };
 extern "C" void func_000D15C0(const std_bad_alloc&);
-extern "C" SC* func_00237A00(SC* t, Y* p) {
+extern "C" SC* CPathController_SharedCountConstruct(SC* t, Y* p) {
     t->pi = 0;
     t->pi = new boost_detail_sp_counted_impl_p_CPathController(p);
     if (t->pi == 0) {
@@ -46,3 +46,4 @@ extern "C" SC* func_00237A00(SC* t, Y* p) {
     }
     return t;
 }
+/* CPathController_SharedCountConstruct was func_00237A00 (address 0x00237A00); evidence: analysis/naming/names.csv */

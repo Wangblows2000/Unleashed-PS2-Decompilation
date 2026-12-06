@@ -20,7 +20,7 @@ struct R_004D8150 { char pad[0x50]; int p50; };
 extern "C" void* func_001F7C90(int a, int b);
 extern "C" void func_004D84C0(S_004D8150* s, void* q);
 extern "C" void func_004D85E0(S_004D8150* s, void* q);
-extern "C" void func_004D8730(S_004D8150* s);
+extern "C" void EnmDarkGaiaEye_StartStandbyState(S_004D8150* s);
 extern "C" void func_001F7BD0(S_004D8150* s, int a, int b);
 extern "C" CVector func_001F9D00(void* m);
 extern "C" void func_001F80F0(S_004D8150* s, const CVector& v);
@@ -33,7 +33,7 @@ extern "C" void EnmDarkGaiaEye_vfunc02(S_004D8150* self) {
     void* q = func_001F7C90(1, 0x34);
     func_004D84C0(self, q);
     func_004D85E0(self, q);
-    func_004D8730(self);
+    EnmDarkGaiaEye_StartStandbyState(self);
     func_001F7BD0(self, 4, 0x010003E8);
     func_001F80F0(self, func_001F9D00(self->m4D0));
     self->pE8 = self->m370;

@@ -4320,7 +4320,7 @@ extern "C" UnkFunction0 CSonicStateFall_MakeSharedPtr_MakeFunction0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A2CE0 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A2C50
+// SYMBOL: CSonicStateLand_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -4333,7 +4333,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A2CE0();
+void* CSonicStateLand_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -4376,8 +4376,8 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A2C50() {
-    return UnkFunction0(func_001A2CE0);
+extern "C" UnkFunction0 CSonicStateLand_MakeSharedPtr_MakeFunction0() {
+    return UnkFunction0(CSonicStateLand_MakeSharedPtr);
 }
 #endif
 
@@ -4393,7 +4393,7 @@ extern "C" UnkFunction0 func_001A2C50() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A2EE0 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A2E50
+// SYMBOL: CPlayerSpeedContext_CStateLandJumpShort_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -4406,7 +4406,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A2EE0();
+void* CPlayerSpeedContext_CStateLandJumpShort_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -4449,8 +4449,8 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A2E50() {
-    return UnkFunction0(func_001A2EE0);
+extern "C" UnkFunction0 CPlayerSpeedContext_CStateLandJumpShort_MakeSharedPtr_MakeFunction0() {
+    return UnkFunction0(CPlayerSpeedContext_CStateLandJumpShort_MakeSharedPtr);
 }
 #endif
 

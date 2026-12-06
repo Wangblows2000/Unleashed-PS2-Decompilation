@@ -8,7 +8,7 @@ extern "C" void func_000E1750(void*);
 extern "C" void func_001FA490(void*, const void*);
 extern "C" void func_001F94C0(void*);
 extern "C" void func_001EC880(void*);
-extern "C" void func_001ECFE0(void*);
+extern "C" void CSystemActor_CreateForOwner(void*);
 extern "C" s8 D_00872D50;
 extern "C" char* D_00872D88;
 extern "C" char D_0087C7C0[];
@@ -74,7 +74,7 @@ extern "C" S1E* CVector_Construct11(S1E* self) {
     instB();
     func_000E1750(instB());
     func_001EC880(self);
-    func_001ECFE0(self);
+    CSystemActor_CreateForOwner(self);
     return self;
 }
 /* CVector_Construct11 was func_001EC510 (address 0x001EC510); evidence: analysis/naming/names.csv */

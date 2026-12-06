@@ -20,13 +20,13 @@
     "D_007FEEF0": "0x007FEEF0",
     "D_007FEEF8": "0x007FEEF8",
     "D_007FEF00": "0x007FEF00",
+    "ScriptTable_GetFloatAtKeyKey": "0x002A36E0",
     "SqObject_GetSize": "0x001F4B60",
     "SquirrelObject_Destruct": "0x001F4700",
     "func_000D6BD0": "0x000D6BD0",
     "func_000D6BE0": "0x000D6BE0",
     "func_001F5230": "0x001F5230",
     "func_001F5340": "0x001F5340",
-    "func_002A36E0": "0x002A36E0",
     "func_002A37F0": "0x002A37F0",
     "func_002A46F0": "0x002A46F0",
     "func_0048CF50": "0x0048CF50",
@@ -216,7 +216,7 @@
     {
       "offset": "0x1b4",
       "type": "R_MIPS_26",
-      "symbol": "func_002A36E0"
+      "symbol": "ScriptTable_GetFloatAtKeyKey"
     },
     {
       "offset": "0x1bc",
@@ -241,7 +241,7 @@
     {
       "offset": "0x1d8",
       "type": "R_MIPS_26",
-      "symbol": "func_002A36E0"
+      "symbol": "ScriptTable_GetFloatAtKeyKey"
     },
     {
       "offset": "0x1e4",
@@ -521,11 +521,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "cd6f6c1dd5c9a4f4d8df2dfa6fd941472bfab55ca8807796fa3b480d9a3634db",
     "source": "src/gameplay/t124_func_0048E860.cpp",
-    "source_sha256": "6b0bc53eb5afd517c176d9d886c45d99d0a790513f7335459330859ca6dfd200",
+    "source_sha256": "d44097be3e4737811c9aa43e93e8b3eae4b8d8a990bb0b1dac4d21a919bf77bd",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "291f556f5f71e5eca4b68e77bf5d898ab79934fe1954bea5188a1e667d9b7ee9",
+    "object_sha256": "4b1db923b02b72f4ef0926855ba602e1b73f9c31352d667cc3b17538c7ac5b43",
     "compiled_function_sha256": "25b7ab39a48a326a0c763d62ef045dfed760357253fe72a7e1a7945e96818f36"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

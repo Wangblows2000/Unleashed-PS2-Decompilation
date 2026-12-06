@@ -6,7 +6,7 @@ extern "C" void func_000D6BF0(void);
 extern "C" void func_000E9D30(void);
 extern "C" void List_InsertPtr(void);
 extern "C" void func_00168BD0(void);
-extern "C" void func_00197190(void);
+extern "C" void CSonicPosturePluginForwardAutoRunQuickStep_SharedCountConstruct(void);
 extern "C" void func_00197280(void);
 extern "C" void func_001972B0(void);
 extern "C" void func_00386F60(void);
@@ -705,7 +705,7 @@ L00196F40:
 L00196F6C:
     addiu a0, sp, 0x54
     daddu a1, s0, zero
-    jal func_00197190
+    jal CSonicPosturePluginForwardAutoRunQuickStep_SharedCountConstruct
     sw s0, 0x50(sp)
     addiu a0, sp, 0x54
     daddu a1, s0, zero

@@ -35,7 +35,7 @@ void EnemyOpt_Construct(void* p, s32 a, s32 b, f32 c, f32 d);
 void CStateMachineBase_Construct(void* p);
 void func_001F94C0(void* v);
 void func_001F9760(void* d, const void* s);
-void func_00388D30(void* p, s32 a, s32 b);
+void CLCube_ConstructByKind(void* p, s32 a, s32 b);
 void func_001FA0B0(void* m, const C_008621F8& v);
 Q8CF5C0 func_00516E40(const void* p);
 void func_001F9E80(void* m, const Q8CF5C0& q);
@@ -77,7 +77,7 @@ extern "C" u8* EnmEggTyphoon_Construct_ENM_DAY(u8* p, Prm8CF5C0* a) {
     *(s32*)(p + 0xA84) = 0;
     *(s32*)(p + 0xA88) = 0;
     *(s32*)(p + 0xA8C) = 0;
-    func_00388D30(p + 0xA90, 0, 1);
+    CLCube_ConstructByKind(p + 0xA90, 0, 1);
     EnmEggTyphoon_CEggTyphoonParam_Construct_ENM_DAY(p + 0xAB0);
     C_008621F8 w(p + 0x99C);
     Q8CF5C0 q = func_00516E40(p + 0x9A8);

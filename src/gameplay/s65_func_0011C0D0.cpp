@@ -19,7 +19,7 @@ static inline void errp(char* self, HH* r) {
     func_00135B70(self, D_007AAA40, func_0014DF20(0xA008000), (char*)h.p + 0x1C);
 }
 struct HP { u32 flags; RC* p; };
-extern "C" int func_0011C0D0(char* self, int idx) {
+extern "C" int sq_getclass(char* self, int idx) {
     HH* r;
     HP t;
     if (idx >= 0) r = func_00157790(self, idx + *(int*)(self + 0x34) - 1);
@@ -36,3 +36,4 @@ extern "C" int func_0011C0D0(char* self, int idx) {
     if (t.flags & 0x8000000) { if (--t.p->rc == 0) t.p->v1(); }
     return 0;
 }
+/* sq_getclass was func_0011C0D0 (address 0x0011C0D0); evidence: analysis/naming/names.csv */

@@ -6,7 +6,7 @@ extern "C" void func_00116D90(void*, f32);
 extern "C" int sq_throwerror(void*, void*);
 extern "C" f32 func_0067B4B8(f32, f32);
 extern "C" char D_007D2B70[];
-extern "C" int func_00309570(void* p) {
+extern "C" int Standard_SqAtan2f(void* p) {
     if (func_00119AD0(p) == 3) {
         s32 i;
         f32 a, b;
@@ -20,3 +20,4 @@ extern "C" int func_00309570(void* p) {
 fail:
     return sq_throwerror(p, D_007D2B70);
 }
+/* Standard_SqAtan2f was func_00309570 (address 0x00309570); evidence: analysis/naming/names.csv */

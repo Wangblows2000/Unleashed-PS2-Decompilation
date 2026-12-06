@@ -8,7 +8,7 @@ extern "C" void func_0067B560();
 extern "C" void* func_000D6BD0(u32 n);
 struct Tag {};
 static inline void copy(u32* first, u32* last, u32* d, Tag) { while (first < last) *d++ = *first++; }
-extern "C" void func_0017D8A0(V* v, u32* first, u32* last) {
+extern "C" void VectorU32_ConstructRange(V* v, u32* first, u32* last) {
     u32 n = last - first;
     v->size = n;
     v->cap = n;
@@ -26,3 +26,4 @@ extern "C" void func_0017D8A0(V* v, u32* first, u32* last) {
     *pd = p;
     copy(first, last, v->data, Tag());
 }
+/* VectorU32_ConstructRange was func_0017D8A0 (address 0x0017D8A0); evidence: analysis/naming/names.csv */

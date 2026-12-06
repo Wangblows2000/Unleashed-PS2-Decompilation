@@ -14,7 +14,7 @@ struct Node { Node* left; Node* right; u32 parent; V v; };
 struct Tree { u32 count; void* header; char pad[4]; Node* xC; };
 inline void* operator new(unsigned int, void* p) { return p; }
 extern "C" void func_000DDCA0(Node* n, void* h);
-extern "C" Node* func_002018B0(Tree* t, Node* pos, s32 left, s32 setx, const V* val) {
+extern "C" Node* RbTree_InsertNode_S32KeySharedPtr_2(Tree* t, Node* pos, s32 left, s32 setx, const V* val) {
     if (t->count > 0xFFFFFFFE) {
         func_0067D008(D_0077F760[0]->c, D_007C32D0);
         func_0067B560();
@@ -34,3 +34,4 @@ extern "C" Node* func_002018B0(Tree* t, Node* pos, s32 left, s32 setx, const V* 
     if (setx) t->xC = n;
     return n;
 }
+/* RbTree_InsertNode_S32KeySharedPtr_2 was func_002018B0 (address 0x002018B0); evidence: analysis/naming/names.csv */

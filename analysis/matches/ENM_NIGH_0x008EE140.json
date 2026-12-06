@@ -24,7 +24,7 @@
     "D_00975AA0": "0x00975AA0",
     "D_00975AB0": "0x00975AB0",
     "D_00975AC0": "0x00975AC0",
-    "func_002A3640": "0x002A3640"
+    "ScriptTable_GetFloat": "0x002A3640"
   },
   "relocations": [
     {
@@ -40,7 +40,7 @@
     {
       "offset": "0x24",
       "type": "R_MIPS_26",
-      "symbol": "func_002A3640"
+      "symbol": "ScriptTable_GetFloat"
     },
     {
       "offset": "0x30",
@@ -55,7 +55,7 @@
     {
       "offset": "0x44",
       "type": "R_MIPS_26",
-      "symbol": "func_002A3640"
+      "symbol": "ScriptTable_GetFloat"
     },
     {
       "offset": "0x50",
@@ -70,7 +70,7 @@
     {
       "offset": "0x64",
       "type": "R_MIPS_26",
-      "symbol": "func_002A3640"
+      "symbol": "ScriptTable_GetFloat"
     },
     {
       "offset": "0x6c",
@@ -90,7 +90,7 @@
     {
       "offset": "0x94",
       "type": "R_MIPS_26",
-      "symbol": "func_002A3640"
+      "symbol": "ScriptTable_GetFloat"
     },
     {
       "offset": "0x9c",
@@ -110,7 +110,7 @@
     {
       "offset": "0xc4",
       "type": "R_MIPS_26",
-      "symbol": "func_002A3640"
+      "symbol": "ScriptTable_GetFloat"
     },
     {
       "offset": "0xfc",
@@ -125,7 +125,7 @@
     {
       "offset": "0x10c",
       "type": "R_MIPS_26",
-      "symbol": "func_002A3640"
+      "symbol": "ScriptTable_GetFloat"
     },
     {
       "offset": "0x144",
@@ -140,7 +140,7 @@
     {
       "offset": "0x154",
       "type": "R_MIPS_26",
-      "symbol": "func_002A3640"
+      "symbol": "ScriptTable_GetFloat"
     },
     {
       "offset": "0x160",
@@ -155,7 +155,7 @@
     {
       "offset": "0x174",
       "type": "R_MIPS_26",
-      "symbol": "func_002A3640"
+      "symbol": "ScriptTable_GetFloat"
     },
     {
       "offset": "0x180",
@@ -170,7 +170,7 @@
     {
       "offset": "0x194",
       "type": "R_MIPS_26",
-      "symbol": "func_002A3640"
+      "symbol": "ScriptTable_GetFloat"
     },
     {
       "offset": "0x1a0",
@@ -185,7 +185,7 @@
     {
       "offset": "0x1b4",
       "type": "R_MIPS_26",
-      "symbol": "func_002A3640"
+      "symbol": "ScriptTable_GetFloat"
     },
     {
       "offset": "0x1c0",
@@ -200,7 +200,7 @@
     {
       "offset": "0x1d4",
       "type": "R_MIPS_26",
-      "symbol": "func_002A3640"
+      "symbol": "ScriptTable_GetFloat"
     }
   ],
   "word_diffs": [
@@ -385,11 +385,11 @@
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "447aae9b7118ac4fee9559ae90eff12c65a1ee6294008291f60928e8a841bbe7",
     "source": "src/overlays/t28_func_008EE140.cpp",
-    "source_sha256": "fd2cf1b7ac5c9e364cf7df8e3e2e9c9a92473a93e4790392e804a3901d6b22ca",
+    "source_sha256": "f9be3db95a963c3417dc40cfa56babacc3046f0b484bc41d7cfe6ac81921857c",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "fdf66ef7aa4794dc547388c493dbc6488bb1a1d31b73ac5db4a072dacd5930af",
+    "object_sha256": "d73da21d28426ac2318a14944c47ac3a6477097ccacd54922d5ac28bd536d186",
     "compiled_function_sha256": "3d4016525244b093dbf4e7eae0c0c3c6acf4f6301ea1d8c7c3bbda7dfe4f396d"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

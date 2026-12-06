@@ -3,7 +3,7 @@ class Obj1BFD30 { public: char pad[0x1C]; virtual void v0(); virtual void v1(); 
 extern "C" void HeapStack_Push(int);
 extern "C" void HeapStack_Pop();
 extern "C" void func_00194E00();
-extern "C" void func_00202C00();
+extern "C" void PostureInputList_RegisterFactories();
 extern "C" void Sonic_RegisterPosturePlugins();
 extern "C" void SonicStatePlugins_Register();
 extern "C" void Sonic_RegisterPostures();
@@ -24,7 +24,7 @@ extern "C" void func_001C00C0(void*);
 extern "C" void func_001BFD30(Obj1BFD30* self, void* a1, void* a2, void* a3) {
     HeapStack_Push(3);
     func_00194E00();
-    func_00202C00();
+    PostureInputList_RegisterFactories();
     Sonic_RegisterPosturePlugins();
     SonicStatePlugins_Register();
     Sonic_RegisterPostures();

@@ -25,6 +25,7 @@
     "D_0087F7B0": "0x0087F7B0",
     "D_008985D0": "0x008985D0",
     "D_008985E0": "0x008985E0",
+    "GimEntrWarpGate_SendMsgSetOutOfControl": "0x004C6BD0",
     "__vt__24Message_MsgResetVelocity": "0x00855110",
     "__vt__7CVector": "0x0084A2C0",
     "__vt__8CMessage": "0x0084A630",
@@ -45,7 +46,6 @@
     "func_003684D0": "0x003684D0",
     "func_00368520": "0x00368520",
     "func_0036B990": "0x0036B990",
-    "func_004C6BD0": "0x004C6BD0",
     "func_004C6CF0": "0x004C6CF0",
     "func_00539F80": "0x00539F80"
   },
@@ -218,7 +218,7 @@
     {
       "offset": "0x154",
       "type": "R_MIPS_26",
-      "symbol": "func_004C6BD0"
+      "symbol": "GimEntrWarpGate_SendMsgSetOutOfControl"
     },
     {
       "offset": "0x15c",
@@ -318,7 +318,7 @@
     {
       "offset": "0x1e0",
       "type": "R_MIPS_26",
-      "symbol": "func_004C6BD0"
+      "symbol": "GimEntrWarpGate_SendMsgSetOutOfControl"
     },
     {
       "offset": "0x1e8",
@@ -1298,11 +1298,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "db14b2c70dd01969dd4bc0d4fcf34e9beeddb87bad8c2fe9e695a6df81f33059",
     "source": "src/gameplay/s12c_func_004C65A0.cpp",
-    "source_sha256": "8b264857060b0418f196f9c29e8d12a4cb41b78e25c0d7d69f17b70b57b97e5a",
+    "source_sha256": "54bb073cee6d562f6dade869cedddedd9e699c87b70e9e20e43849cb328c04e2",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "a80e97552c1e3ae993038d41761f878aa8534175fd93990cee4c189dfb0924bf",
+    "object_sha256": "4bcb132161ddb202cd294e259b6e68f7b936167194ccdd5f5143f0bae01a0164",
     "compiled_function_sha256": "4a0f6e442b2ef5686d49e398efac7b7ac47593e8ea1098bcee147f27ca6a44c6"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

@@ -16,7 +16,7 @@ extern "C" void func_00235BA0(void);
 extern "C" void func_00235F00(void);
 extern "C" void func_002369C0(void);
 extern "C" void func_00236EE0(void);
-extern "C" void func_002B7CC0(void);
+extern "C" void SplinePathInstance_SharedCountConstruct(void);
 extern "C" void func_002B7E20(void);
 extern "C" void CBinaryStream_Construct(void);
 extern "C" void CBinaryStream_Destruct(void);
@@ -181,7 +181,7 @@ L002B772C:
 L002B77E0:
     daddu a1, s0, zero
     addiu a0, v0, 0x4
-    jal func_002B7CC0
+    jal SplinePathInstance_SharedCountConstruct
     sw s0, 0x2E8(sp)
     addiu v0, sp, 0x2E8
     daddu a1, s0, zero

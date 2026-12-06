@@ -4,7 +4,7 @@ extern "C" void func_000D6BD0(void);
 extern "C" void func_000E9D30(void);
 extern "C" void func_00228CF0(void);
 extern "C" void func_0022A080(void);
-extern "C" void func_00237A00(void);
+extern "C" void CPathController_SharedCountConstruct(void);
 extern "C" void func_00238260(void);
 #pragma schedule off
 extern "C" asm void func_00237630(void) {
@@ -169,7 +169,7 @@ L00237860:
 L00237878:
     addiu a0, s0, 0x4
     daddu a1, s1, zero
-    jal func_00237A00
+    jal CPathController_SharedCountConstruct
     sw s1, 0x0(s0)
     addiu a0, s0, 0x4
     daddu a1, s1, zero

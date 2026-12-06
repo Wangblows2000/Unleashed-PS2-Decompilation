@@ -44,9 +44,10 @@ inline s32 conv331B20(s32 m) {
     }
     return 2;
 }
-extern "C" void func_00331B20(char* self, s32 mode) {
+extern "C" void SendMsgScenarioStageFinishAction(char* self, s32 mode) {
     s32 a = 2;
     s32 b = conv331B20(mode);
     UnkSharedPtr p = Message_MsgScenarioStageFinishAction_MakeSharedPtr(a, b);
     InvokeTargetByIdWithFileLine(self + 0x20, D_007D4F90, 0x39F, func_001ED750(D_00872F48, 0, 0), p);
 }
+/* SendMsgScenarioStageFinishAction was func_00331B20 (address 0x00331B20); evidence: analysis/naming/names.csv */

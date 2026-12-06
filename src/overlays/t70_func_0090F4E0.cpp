@@ -57,7 +57,7 @@ void func_00109F00(void* m, s32 a, BB* b);
 void EnemyOpt_Construct(void* p, s32 a, s32 b, f32 c, f32 d);
 void func_002F3960(void* p);
 void func_0029BB30(void* p);
-void func_00388D30(void* p, s32 a, s32 b);
+void CLCube_ConstructByKind(void* p, s32 a, s32 b);
 void EnmAirChaser_CAirChaserParam_Construct_ENM_DAY(void* p);
 void func_0067ECC8(void* p, s32 v, s32 n);
 Q90F4E0 func_00516E40(const void* p);
@@ -142,7 +142,7 @@ extern "C" u8* CVector_Construct4_ENM_DAY(u8* p, Prm90F4E0* a) {
     *(s32*)(p + 0xBD4) = 0;
     *(s32*)(p + 0xBD8) = 0;
     vdef(p + 0xD00);
-    func_00388D30(p + 0xD14, 0, 1);
+    CLCube_ConstructByKind(p + 0xD14, 0, 1);
     *(s32*)(p + 0xD20) = 0;
     *(s32*)(p + 0xD24) = -1;
     *(s32*)(p + 0xD28) = -1;

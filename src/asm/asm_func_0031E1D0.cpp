@@ -30,7 +30,7 @@ extern "C" void func_001FEF90(void);
 extern "C" void func_00201C00(void);
 extern "C" void func_002527B0(void);
 extern "C" void func_002F71D0(void);
-extern "C" void func_0031ED80(void);
+extern "C" void GimPyramidCatch_SendMsgSetCatchingInfo(void);
 extern "C" void Message_MsgSetYouAreCatched_MakeSharedPtr(void);
 extern "C" void Message_MsgSetYouAreReleased_MakeSharedPtr(void);
 extern "C" void func_0067B4B8(void);
@@ -568,7 +568,7 @@ L0031E970:
     daddu a0, s1, zero
 L0031E9B0:
     daddu a1, s0, zero
-    jal func_0031ED80
+    jal GimPyramidCatch_SendMsgSetCatchingInfo
     addiu a2, s1, 0x170
     b L0031E9E0
     addiu s2, zero, 0x1
@@ -590,7 +590,7 @@ L0031E9E0:
     addiu a1, sp, 0x370
     daddu a0, s1, zero
     daddu a1, s0, zero
-    jal func_0031ED80
+    jal GimPyramidCatch_SendMsgSetCatchingInfo
     addiu a2, s1, 0x170
     lw a1, 0x3BC(sp)
 L0031EA08:

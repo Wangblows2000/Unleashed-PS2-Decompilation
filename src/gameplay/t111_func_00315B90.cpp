@@ -9,7 +9,7 @@ void func_00116D90(void* L, f32 v);
 s32 sq_throwerror(void* L, char* m);
 }
 struct Q { f32 x, y, z, w; };
-extern "C" s32 func_00315B90(Q** self, void* L) {
+extern "C" s32 CQuaternionSq_SqSet(Q** self, void* L) {
     s32 top = func_00119AD0(L);
     char* s = 0;
     s32 k = 0;
@@ -53,3 +53,4 @@ extern "C" s32 func_00315B90(Q** self, void* L) {
 err:
     return sq_throwerror(L, D_007D31D0);
 }
+/* CQuaternionSq_SqSet was func_00315B90 (address 0x00315B90); evidence: analysis/naming/names.csv */

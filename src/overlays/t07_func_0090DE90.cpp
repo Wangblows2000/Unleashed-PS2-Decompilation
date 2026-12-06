@@ -20,7 +20,7 @@ void CMessageManager_Destruct(void* p, s32 f);
 void func_00539F80(void* obj, void* dtor, void* chain);
 void func_00109F00(void* m, s32 a, BB* b);
 void EnemyOpt_Construct(void* p, s32 a, s32 b, f32 c, f32 d);
-void func_00388D30(void* p, s32 a, s32 b);
+void CLCube_ConstructByKind(void* p, s32 a, s32 b);
 C_008621F8 func_001F9D00(const void* m);
 void func_00278B40(void* p, const C_008621F8& v);
 Q90DE90 func_001F8B90(const void* m);
@@ -55,7 +55,7 @@ extern "C" u8* func_0090DE90(u8* p, s32 a, const void* m, s32 b) {
     *(s32*)(p + 0x9B4) = 0;
     *(s32*)(p + 0x9B8) = 0;
     *(s32*)(p + 0x9BC) = 0;
-    func_00388D30(p + 0x9C4, 0, 1);
+    CLCube_ConstructByKind(p + 0x9C4, 0, 1);
     BB* bb = (BB*)(SS*)p;
     func_00109F00(GetMgr(), 1, bb);
     func_00278B40(p, func_001F9D00(m));

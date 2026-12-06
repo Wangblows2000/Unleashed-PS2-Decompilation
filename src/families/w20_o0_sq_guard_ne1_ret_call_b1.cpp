@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template (-O0): Squirrel-glue style binding: guard {func_00119AD0(L), L} on the stack; if (guard.v != 1) return
 // sq_throwerror(guard.L, D_007FA160); func_00116CB0(guard.L, 1); return 1. First argument unused. Real names unknown (TENTATIVE).
-// SYMBOL: func_00439BF0
+// SYMBOL: clNPCTalk_SqGetPlatform
 #include "common.h"
 extern "C" int func_00119AD0(void* L);
 extern "C" int sq_throwerror(void* L, void* s);
@@ -16,7 +16,7 @@ struct W20LuaGuard_00439BF0 {
     void* L;
     W20LuaGuard_00439BF0(void* l) : v(func_00119AD0(l)), L(l) {}
 };
-extern "C" int func_00439BF0(void* unused, void* L) {
+extern "C" int clNPCTalk_SqGetPlatform(void* unused, void* L) {
     W20LuaGuard_00439BF0 g(L);
     int t = g.v;
     if (t != 1) return sq_throwerror(g.L, D_007FA160);

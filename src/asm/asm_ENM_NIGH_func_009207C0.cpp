@@ -16,7 +16,7 @@ extern "C" void func_002F39C0(void);
 extern "C" void CVector_Construct50(void);
 extern "C" void func_00303F30(void);
 extern "C" void func_0034EEC0(void);
-extern "C" void func_00388D30(void);
+extern "C" void CLCube_ConstructByKind(void);
 extern "C" void NNOptMotionObject_Construct(void);
 extern "C" void func_00405C40(void);
 extern "C" void func_00405CD0(void);
@@ -63,7 +63,7 @@ L00920810:
     addiu a0, s1, 0xA30
     daddu a1, zero, zero
     addiu a2, zero, 0x1
-    jal func_00388D30
+    jal CLCube_ConstructByKind
     sw zero, 0xA2C(s1)
     jal CVector_Construct49
     addiu a0, s1, 0xA50

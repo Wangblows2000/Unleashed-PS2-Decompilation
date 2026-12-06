@@ -43,7 +43,7 @@ void func_00539F80(void* obj, void* dtor, void* chain);
 void func_00109ED0(void* m, BB* b);
 void EnemyOpt_Construct(void* p, s32 a, s32 b, f32 c, f32 d);
 void CStateMachineBase_Construct(void* p);
-void func_00388D30(void* p, s32 a, s32 b);
+void CLCube_ConstructByKind(void* p, s32 a, s32 b);
 void CVector_Construct49(void* p);
 void func_0034EEC0(void* p);
 void func_00405C40(void* p, s32 a);
@@ -113,7 +113,7 @@ extern "C" u8* EnmEggTyphoonNight_Construct_ENM_NIGH(u8* p, u8* a) {
     *(s32*)(p + 0xAD8) = 0;
     *(s32*)(p + 0xADC) = 0;
     *(s32*)(p + 0xAE0) = 0;
-    func_00388D30(p + 0xAE4, 0, 1);
+    CLCube_ConstructByKind(p + 0xAE4, 0, 1);
     CVector_Construct49(p + 0xAF0);
     vdef(p + 0xB20);
     vdef(p + 0xB30);

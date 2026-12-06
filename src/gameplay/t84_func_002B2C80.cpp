@@ -29,7 +29,7 @@ public:
     virtual void v0();
 };
 extern "C" void func_0010C250(void* p, T84Nm n, CMessageProcess_MessageCallBase* o);
-extern "C" void func_002B2C80(void* self, void* p) {
+extern "C" void CPlayer3DNormalCamera3_BuildMessageTable(void* self, void* p) {
     {
         T84Nm n(D_007B6DD8);
         func_0010C250(p, n, new CMessageProcess_CMessageCallImp_CPlayer3DNormalCamera3_Message_MsgCameraBeginQuickStep(D_0075EE28));
@@ -39,3 +39,4 @@ extern "C" void func_002B2C80(void* self, void* p) {
         func_0010C250(p, n, new CMessageProcess_CMessageCallImp_CPlayer3DNormalCamera3_Message_MsgCameraEndQuickStep(D_0075EE38));
     }
 }
+/* CPlayer3DNormalCamera3_BuildMessageTable was func_002B2C80 (address 0x002B2C80); evidence: analysis/naming/names.csv */

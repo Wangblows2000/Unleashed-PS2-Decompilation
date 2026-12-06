@@ -31,7 +31,7 @@ class std_exception { public: std_exception() {} virtual ~std_exception() {} vir
 class std_bad_alloc : public std_exception { public: std_bad_alloc() {} virtual const char* what() const; };
 extern "C" void func_000D15C0(const std_exception& e);
 struct SC { boost_detail_sp_counted_base* pi; };
-extern "C" SC* func_001B9390(SC* self, CSonicPosturePluginForwardAutoRunQuickStep* p) {
+extern "C" SC* CSonicPosturePluginForwardAutoRunQuickStep_SharedCountConstructB(SC* self, CSonicPosturePluginForwardAutoRunQuickStep* p) {
     self->pi = 0;
     self->pi = new boost_detail_sp_counted_impl_p_CSonicPosturePluginForwardAutoRunQuickStep(p);
     if (self->pi == 0) {
@@ -40,3 +40,4 @@ extern "C" SC* func_001B9390(SC* self, CSonicPosturePluginForwardAutoRunQuickSte
     }
     return self;
 }
+/* CSonicPosturePluginForwardAutoRunQuickStep_SharedCountConstructB was func_001B9390 (address 0x001B9390); evidence: analysis/naming/names.csv */

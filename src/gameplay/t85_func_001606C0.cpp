@@ -22,7 +22,7 @@ extern "C" char D_007AD3F0[];
 extern "C" char D_007AD410[];
 extern "C" void* func_000D6BD0(u32 n);
 extern "C" void func_000DDCA0(T85Node* n, T85Node* root);
-extern "C" T85Node* func_001606C0(T85Tree* t, T85Node* parent, bool comp, bool leftmost, const T85V8& v) {
+extern "C" T85Node* RbTree_InsertNode_U32F32(T85Tree* t, T85Node* parent, bool comp, bool leftmost, const T85V8& v) {
     if (t->size > 0xFFFFFFFEu) {
         func_0067D008(D_0077F760[0]->err, D_007AD3F0);
         func_0067B560();
@@ -43,3 +43,4 @@ extern "C" T85Node* func_001606C0(T85Tree* t, T85Node* parent, bool comp, bool l
     if (leftmost) *(void**)((u8*)t + 0xC) = n;
     return n;
 }
+/* RbTree_InsertNode_U32F32 was func_001606C0 (address 0x001606C0); evidence: analysis/naming/names.csv */

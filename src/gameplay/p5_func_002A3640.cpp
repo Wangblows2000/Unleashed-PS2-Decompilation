@@ -11,7 +11,7 @@ void func_00119B70(void* g);
 s32 func_001F5230(const P& a, const char* k);
 P func_001F5340(const P& a, const char* k);
 }
-extern "C" f32 func_002A3640(void* self, const P& src, const char* k, f32 def) {
+extern "C" f32 ScriptTable_GetFloat(void* self, const P& src, const char* k, f32 def) {
     if (func_001F5230(src, k)) {
         P t = func_001F5340(src, k);
         sq_pushobject(D_00872F70, t.b);
@@ -21,3 +21,4 @@ extern "C" f32 func_002A3640(void* self, const P& src, const char* k, f32 def) {
     }
     return def;
 }
+/* ScriptTable_GetFloat was func_002A3640 (address 0x002A3640); evidence: analysis/naming/names.csv */

@@ -31,13 +31,13 @@
     "D_00979EB0": "0x00979EB0",
     "D_00979EB8": "0x00979EB8",
     "Heap_Alloc": "0x000D6550",
+    "ScriptTable_GetBoolOrDefault": "0x002A4170",
     "ScriptTable_GetNestedFloat": "0x002A3970",
     "SqObject_GetSize": "0x001F4B60",
     "__dt__17CD_SquirrelObjectFv": "0x001F4700",
     "func_001F5230": "0x001F5230",
     "func_001F5340": "0x001F5340",
     "func_002A37F0": "0x002A37F0",
-    "func_002A4170": "0x002A4170",
     "func_002A46F0": "0x002A46F0",
     "func_0067ECC8": "0x0067ECC8",
     "func_00681230": "0x00681230",
@@ -62,7 +62,7 @@
     {
       "offset": "0x3c",
       "type": "R_MIPS_26",
-      "symbol": "func_002A4170"
+      "symbol": "ScriptTable_GetBoolOrDefault"
     },
     {
       "offset": "0x44",
@@ -972,11 +972,11 @@
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "e227e7ffaa7598d00c83f5113261194881577a073274e8153e5b0d4276adb849",
     "source": "src/overlays/t72_func_0091AA20.cpp",
-    "source_sha256": "c07f67ba2e8722868ade11f4930702a0992c872ca96aec2d4e15e811091b736f",
+    "source_sha256": "ed1f893dd36b4fd584d2a29ac8ebb50ac95da824e49e353e0df17d7a0a6cf341",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "383684c4d7b965c18ce288a60175c7a48411033c93683bb67e15667058a7e631",
+    "object_sha256": "6b9819270212dfbc9c6ba69eb062047b547b04434d2a71238400883e72a92e5a",
     "compiled_function_sha256": "2d42c753e85b35a4ca5b38a040f8d346679594b00518a5e07ddee371d6a5f582"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

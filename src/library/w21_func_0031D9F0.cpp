@@ -72,7 +72,7 @@ struct W21S { u8 pad[0x154]; u32 unk154; };
 extern u8 D_007D3730[];
 extern "C" W21SpObj Message_MsgCanCatching_MakeSharedPtr();
 extern "C" bool InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, u32 c, W21SpObj sp);
-extern "C" bool func_0031D9F0(W21S* self, void* a) {
+extern "C" bool SendMsgCanCatching(W21S* self, void* a) {
     W21SpObj sp = Message_MsgCanCatching_MakeSharedPtr();
     bool r = InvokeTargetByIdWithFileLine(a, D_007D3730, 0x72, self->unk154, sp);
     if (r) {
@@ -80,3 +80,4 @@ extern "C" bool func_0031D9F0(W21S* self, void* a) {
     }
     return r;
 }
+/* SendMsgCanCatching was func_0031D9F0 (address 0x0031D9F0); evidence: analysis/naming/names.csv */

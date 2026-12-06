@@ -7,7 +7,7 @@ extern "C" u8 D_00866548[];
 extern "C" u32 D_009749F0[];
 extern "C" void EnmDarkFloat_Construct_ENM_NIGH(u8* self);
 extern "C" void CStateMachineBase_Construct(void* p);
-extern "C" void func_00388D30(void* p, s32 a, s32 b);
+extern "C" void CLCube_ConstructByKind(void* p, s32 a, s32 b);
 extern "C" void func_001F94C0(void* p);
 extern "C" void func_00406020(void* p);
 extern "C" void func_0041BBA0(void* p, s32 a, s32 b, s32 c);
@@ -19,7 +19,7 @@ extern "C" u8* EnmDarkFloatCannon_Construct_ENM_NIGH(u8* self) {
     self[0xC10] = 0;
     CStateMachineBase_Construct(m);
     *(void**)m = D_00866DC0;
-    func_00388D30(self + 0xC6C, 0, 1);
+    CLCube_ConstructByKind(self + 0xC6C, 0, 1);
     *(u32*)(self + 0xC80) = 0;
     *(u32*)(self + 0xC8C) = 0;
     *(u32*)(self + 0xCE4) = 0;

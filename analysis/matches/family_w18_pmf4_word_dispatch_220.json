@@ -35,7 +35,8 @@
     "R7 .data:@9 (12 bytes) content verified at 0x0099D618",
     "R7 .data:@13 (12 bytes) content verified at 0x0099D638",
     "R7 .data:@11 (12 bytes) content verified at 0x0099D628"
-   ]
+   ],
+   "symbol_addr": "func_0098A470"
   },
   {
    "module": "PS2ROOT/BIN/MORAY.BIN",
@@ -60,9 +61,11 @@
     "R7 .data:@9 (12 bytes) content verified at 0x009A35C8",
     "R7 .data:@13 (12 bytes) content verified at 0x009A35E8",
     "R7 .data:@11 (12 bytes) content verified at 0x009A35D8"
-   ]
+   ],
+   "symbol_addr": "func_0099B960"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

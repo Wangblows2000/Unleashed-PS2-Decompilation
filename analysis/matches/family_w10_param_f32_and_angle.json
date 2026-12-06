@@ -2,7 +2,7 @@
  "template": "src/templates/w10_param_f32_and_angle.cpp",
  "template_sha256": "6f1a66be0afc21298c95994c3e039346bc2ef3352874dfd150743df6ba4d58c9",
  "generated_source": "src/families/w10_param_f32_and_angle.cpp",
- "generated_source_sha256": "52e1ecbb3fd15f36a33fe173da7f992827dfd971243364cde0636c78a2381a61",
+ "generated_source_sha256": "320e5fd3bc3e85fd2dfdb1d5b93e90d78e1df769f681a78cbb3ae492b80291cf",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -25,7 +25,7 @@
     "@7": "0x00870884",
     "D_0093E658": "0x0093E658",
     "D_0093E668": "0x0093E668",
-    "func_002A3640": "0x002A3640"
+    "ScriptTable_GetFloat": "0x002A3640"
    },
    "original_bytes_sha256": "612cd7c7db1be2669896bb095f15900c58605c2d8955a079b12e49624c5c981f",
    "compiled_function_sha256": "c97fac65f6a9819ddab89d9f086caaff405c45b5e6effac7a6ba90a20c0a50b4",
@@ -47,7 +47,7 @@
     "@7": "0x00870884",
     "D_0093E720": "0x0093E720",
     "D_0093E730": "0x0093E730",
-    "func_002A3640": "0x002A3640"
+    "ScriptTable_GetFloat": "0x002A3640"
    },
    "original_bytes_sha256": "ebb7463c1e08a616713d3074381f37b59d1f6c131341e499ef31426887e070af",
    "compiled_function_sha256": "c97fac65f6a9819ddab89d9f086caaff405c45b5e6effac7a6ba90a20c0a50b4",

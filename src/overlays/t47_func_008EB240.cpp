@@ -27,7 +27,7 @@ void func_00539F80(void* obj, void* dtor, void* chain);
 void func_00109F00(void* m, s32 a, BB* b);
 void EnemyOpt_Construct(void* p, s32 a, s32 b, f32 c, f32 d);
 void CStateMachineBase_Construct(void* p);
-void func_00388D30(void* p, s32 a, s32 b);
+void CLCube_ConstructByKind(void* p, s32 a, s32 b);
 void func_001FA0B0(void* m, const C_008621F8& v);
 Q8EB240 func_00516E40(const void* p);
 void func_001F9E80(void* m, const Q8EB240& q);
@@ -64,7 +64,7 @@ extern "C" u8* EnmMoleCannon_Construct_ENM_DAY(u8* p, Prm8EB240* a) {
     p[0xA5C] = 0;
     *(s32*)(p + 0xA60) = 0;
     *(s32*)(p + 0xA64) = 0;
-    func_00388D30(p + 0xA68, 2, 1);
+    CLCube_ConstructByKind(p + 0xA68, 2, 1);
     BB* bb = (BB*)(SS*)p;
     func_00109F00(GetMgr(), 1, bb);
     func_001FA0B0(p + 0x4D0, C_008621F8(p + 0x99C));

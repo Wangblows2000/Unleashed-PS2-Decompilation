@@ -5,10 +5,10 @@ extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SqObject_GetSize(void);
 extern "C" void func_001F5230(void);
 extern "C" void func_001F5340(void);
-extern "C" void func_002A3640(void);
+extern "C" void ScriptTable_GetFloat(void);
 extern "C" void func_002A37F0(void);
 extern "C" void ScriptTable_GetNestedFloat(void);
-extern "C" void func_002A4650(void);
+extern "C" void ScriptTable_GetInt(void);
 extern "C" void func_002A46F0(void);
 extern "C" void func_0067ECC8(void);
 extern "C" void func_00681230(void);
@@ -467,21 +467,21 @@ L004897A4:
     lui a2, 0x80
     daddu a0, s4, zero
     daddu a1, s3, zero
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0x1300
     lwc1 $f12, -0x7744(gp)
     lui a2, 0x80
     swc1 $f0, 0x18(s4)
     daddu a0, s4, zero
     daddu a1, s3, zero
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0x12F0
     lui a2, 0x80
     daddu a0, s4, zero
     swc1 $f0, 0x1C(s4)
     daddu a1, s3, zero
     mtc1 zero, $f12
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0x12E0
     lui v0, 0x3F80
     lui a2, 0x80
@@ -489,7 +489,7 @@ L004897A4:
     daddu a0, s4, zero
     mtc1 v0, $f12
     daddu a1, s3, zero
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0x12D0
     lui v0, 0x3F80
     lui a2, 0x80
@@ -497,7 +497,7 @@ L004897A4:
     daddu a0, s4, zero
     mtc1 v0, $f12
     daddu a1, s3, zero
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0x12B0
     lui v0, 0x4120
     lui a2, 0x80
@@ -505,7 +505,7 @@ L004897A4:
     daddu a0, s4, zero
     mtc1 v0, $f12
     daddu a1, s3, zero
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0x1298
     lui v0, 0x4120
     lui a2, 0x80
@@ -513,21 +513,21 @@ L004897A4:
     daddu a0, s4, zero
     mtc1 v0, $f12
     daddu a1, s3, zero
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0x1288
     lui a2, 0x80
     daddu a0, s4, zero
     swc1 $f0, 0x30(s4)
     daddu a1, s3, zero
     mtc1 zero, $f12
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0x1270
     lui a2, 0x80
     daddu a0, s4, zero
     swc1 $f0, 0x34(s4)
     daddu a1, s3, zero
     mtc1 zero, $f12
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0x1260
     lui v0, 0x4000
     lui a2, 0x80
@@ -535,7 +535,7 @@ L004897A4:
     daddu a0, s4, zero
     mtc1 v0, $f12
     daddu a1, s3, zero
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0x1250
     lui v0, 0x4000
     lui a2, 0x80
@@ -543,21 +543,21 @@ L004897A4:
     daddu a0, s4, zero
     mtc1 v0, $f12
     daddu a1, s3, zero
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0x1230
     lui a2, 0x80
     daddu a0, s4, zero
     swc1 $f0, 0x48(s4)
     daddu a1, s3, zero
     addiu a2, a2, -0x1218
-    jal func_002A4650
+    jal ScriptTable_GetInt
     addiu a3, zero, 0x3C
     lui a2, 0x80
     sw v0, 0x3C(s4)
     daddu a0, s4, zero
     daddu a1, s3, zero
     addiu a2, a2, -0x1208
-    jal func_002A4650
+    jal ScriptTable_GetInt
     addiu a3, zero, 0x3C
     sw v0, 0x40(s4)
     lui a2, 0x80
@@ -565,7 +565,7 @@ L004897A4:
     daddu a0, s4, zero
     mtc1 v0, $f12
     daddu a1, s3, zero
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0x11F8
     lui v0, 0x41A0
     lui a2, 0x80
@@ -573,7 +573,7 @@ L004897A4:
     daddu a0, s4, zero
     mtc1 v0, $f12
     daddu a1, s3, zero
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0x11E8
     lui v0, 0x42A0
     lui a2, 0x80
@@ -581,28 +581,28 @@ L004897A4:
     daddu a0, s4, zero
     mtc1 v0, $f12
     daddu a1, s3, zero
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0x11D8
     lui a2, 0x80
     daddu a0, s4, zero
     swc1 $f0, 0x54(s4)
     daddu a1, s3, zero
     addiu a2, a2, -0x11C0
-    jal func_002A4650
+    jal ScriptTable_GetInt
     daddu a3, zero, zero
     lui a2, 0x80
     sw v0, 0x58(s4)
     mtc1 zero, $f12
     daddu a0, s4, zero
     daddu a1, s3, zero
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0x11A8
     lui a2, 0x80
     daddu a0, s4, zero
     swc1 $f0, 0x60(s4)
     daddu a1, s3, zero
     mtc1 zero, $f12
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0x1198
     swc1 $f0, 0x64(s4)
     lw v1, 0x58(s4)

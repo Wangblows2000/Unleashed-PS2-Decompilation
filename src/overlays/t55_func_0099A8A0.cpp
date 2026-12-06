@@ -9,7 +9,7 @@ struct O {
     E44 e[7];
     f32 f21C[6]; s32 u234; s32 u238; s32 u23C; s32 u240; s32 u244;
 };
-extern "C" f32 func_002A3640(O*, void*, const char*, f32);
+extern "C" f32 ScriptTable_GetFloat(O*, void*, const char*, f32);
 extern "C" f32 func_002A37F0(O*, void*, const char*, s32, const char*, f32);
 extern "C" f32 ScriptTable_GetNestedFloat(O*, void*, const char*, s32, const char*, const char*, f32);
 extern "C" s32 func_002A4870(O*, void*, const char*, s32, const char*, const char*, s32);
@@ -42,7 +42,7 @@ extern "C" const char D_0099F010[];
 extern "C" const char D_0099F028[];
 extern "C" const char D_0099F030[];
 extern "C" void CNutsDarkGaiaThonicParam_vfunc00_KEEPER(O* s, void* p) {
-    s->f0C = func_002A3640(s, p, D_0099EEB0, 0.0f);
+    s->f0C = ScriptTable_GetFloat(s, p, D_0099EEB0, 0.0f);
     s->f10 = func_002A37F0(s, p, D_0099EEC0, 0, D_0099EED0, 0.0f);
     s->f14 = func_002A37F0(s, p, D_0099EEC0, 0, D_0099EED8, 0.0f);
     s->f18 = func_002A37F0(s, p, D_0099EEC0, 0, D_0099EEE0, 0.0f);

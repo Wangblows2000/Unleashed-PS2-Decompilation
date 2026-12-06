@@ -17,7 +17,7 @@ extern "C" void func_00445B30(void*);
 extern "C" void* func_001ED9C0(void*);
 extern "C" void func_00462940(void*);
 extern "C" void func_003B9260(void*);
-extern "C" void func_003B8550(void*);
+extern "C" void PauseMenu_UpdateCursorInput(void*);
 extern "C" void func_003B83E0(void*);
 struct S16 { u32 w0; char c[4]; u32 p; };
 #define CSTR(t) ((t.w0 & 1) ? (void*)t.p : (void*)((char*)&t + 1))
@@ -44,7 +44,7 @@ extern "C" void func_003B8B50(char* self) {
         }
         func_000D2760(&t, -1);
         if (!*(u8*)(self + 0xD2C)) {
-            func_003B8550(self);
+            PauseMenu_UpdateCursorInput(self);
             func_003B83E0(self);
         }
     }

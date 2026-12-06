@@ -20,11 +20,11 @@ public:
     char pad[0x50];
 };
 extern "C" UnkObj_001B8F30* CSonicPosturePluginForwardAutoRunQuickStep_Construct(UnkObj_001B8F30* p);
-extern "C" void func_001B9390(void* pn, UnkObj_001B8F30* p);
+extern "C" void CSonicPosturePluginForwardAutoRunQuickStep_SharedCountConstructB(void* pn, UnkObj_001B8F30* p);
 extern "C" void func_000E9D30(void* pn, UnkObj_001B8F30* p, UnkObj_001B8F30* q);
 struct SC {
     Cnt* pi;
-    SC(UnkObj_001B8F30* p) { func_001B9390(this, p); }
+    SC(UnkObj_001B8F30* p) { CSonicPosturePluginForwardAutoRunQuickStep_SharedCountConstructB(this, p); }
     SC(const SC& r) : pi(r.pi) { if (pi != 0) pi->add_ref(); }
     ~SC() { if (pi != 0) pi->release(); }
     SC& operator=(const SC& r) {

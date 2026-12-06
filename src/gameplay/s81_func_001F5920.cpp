@@ -9,7 +9,7 @@ extern "C" int func_0011C770(void* g, void* a, int b, int c, int d);
 extern "C" void func_00119B60(void* g, int a);
 extern "C" int func_00681AF0(void* a);
 extern "C" void* D_00872F70;
-extern "C" int func_001F5920(void* self, u16* a, int b) {
+extern "C" int SquirrelObject_CompileScript(void* self, u16* a, int b) {
     char tmp[16];
     SquirrelObject_Construct(tmp);
     if (*a == 0xFAFA) {
@@ -32,3 +32,4 @@ extern "C" int func_001F5920(void* self, u16* a, int b) {
     }
     SquirrelObject_Destruct(tmp, -1);
 }
+/* SquirrelObject_CompileScript was func_001F5920 (address 0x001F5920); evidence: analysis/naming/names.csv */

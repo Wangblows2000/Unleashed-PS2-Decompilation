@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w20_g_00431260.cpp",
  "template_sha256": "e8d0776a030d22d562a5ae2ef0ecb53331d4b31a189214b21d00c97466271a2c",
  "generated_source": "src/families/w20_g_00431260.cpp",
- "generated_source_sha256": "0532947e98bfaa961df6849b3371023826be857416693240bf2796169414b8bf",
+ "generated_source_sha256": "620724f755199eea3dacf2ee32e4f2a9f479d64b7e7ad6f85c65ef346347f7ee",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -23,7 +23,7 @@
    "counts_as_match": true,
    "symbols": {
     "GimSonicCannon_SendHitTrickJump": "0x00431660",
-    "func_00431520": "0x00431520",
+    "GimSonicCannon_SendMsgExternalTakeOff": "0x00431520",
     "func_00431950": "0x00431950",
     "func_00431C50": "0x00431C50"
    },

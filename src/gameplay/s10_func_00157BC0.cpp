@@ -6,7 +6,7 @@ extern "C" int sq_getstring(void*, int, int*);
 extern "C" void sqstd_printcallstack(void*);
 extern char D_007AC870[];
 extern char D_007AC890[];
-extern "C" int func_00157BC0(void* a0) {
+extern "C" int Sq_NativeErrorHandler(void* a0) {
     F f = func_0011C840();
     if (f) {
         int loc = 0;
@@ -18,3 +18,4 @@ extern "C" int func_00157BC0(void* a0) {
     }
     return 0;
 }
+/* Sq_NativeErrorHandler was func_00157BC0 (address 0x00157BC0); evidence: analysis/naming/names.csv */

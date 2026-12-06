@@ -105,8 +105,9 @@ struct UnkSharedPtr2 : UnkSharedPtr {
         func_000E9D30(&pn, p, p);
     }
 };
-extern "C" UnkSharedPtr func_00237290(u32 a, u32 b) {
+extern "C" UnkSharedPtr CPathContainer_MakeSharedPtr(u32 a, u32 b) {
     UnkSharedPtr2 t(new UnkObj());
     func_00237B80((UnkObj*)t.px, a, b);
     return t;
 }
+/* CPathContainer_MakeSharedPtr was func_00237290 (address 0x00237290); evidence: analysis/naming/names.csv */

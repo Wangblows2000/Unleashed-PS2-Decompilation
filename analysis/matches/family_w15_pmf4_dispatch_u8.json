@@ -35,7 +35,8 @@
     "R7 .data:@9 (12 bytes) content verified at 0x00761BC0",
     "R7 .data:@13 (12 bytes) content verified at 0x00761BE0",
     "R7 .data:@11 (12 bytes) content verified at 0x00761BD0"
-   ]
+   ],
+   "symbol_addr": "func_003C0C50"
   },
   {
    "module": "SLUS_218.46",
@@ -60,7 +61,8 @@
     "R7 .data:@9 (12 bytes) content verified at 0x00764760",
     "R7 .data:@13 (12 bytes) content verified at 0x00764780",
     "R7 .data:@11 (12 bytes) content verified at 0x00764770"
-   ]
+   ],
+   "symbol_addr": "func_0042A450"
   },
   {
    "module": "SLUS_218.46",
@@ -85,7 +87,8 @@
     "R7 .data:@9 (12 bytes) content verified at 0x00765A90",
     "R7 .data:@13 (12 bytes) content verified at 0x00765AB0",
     "R7 .data:@11 (12 bytes) content verified at 0x00765AA0"
-   ]
+   ],
+   "symbol_addr": "func_0045F6E0"
   },
   {
    "module": "SLUS_218.46",
@@ -110,7 +113,8 @@
     "R7 .data:@9 (12 bytes) content verified at 0x00765B10",
     "R7 .data:@13 (12 bytes) content verified at 0x00765B30",
     "R7 .data:@11 (12 bytes) content verified at 0x00765B20"
-   ]
+   ],
+   "symbol_addr": "func_0045FE50"
   },
   {
    "module": "SLUS_218.46",
@@ -135,7 +139,8 @@
     "R7 .data:@9 (12 bytes) content verified at 0x00765B90",
     "R7 .data:@13 (12 bytes) content verified at 0x00765BB0",
     "R7 .data:@11 (12 bytes) content verified at 0x00765BA0"
-   ]
+   ],
+   "symbol_addr": "func_00460620"
   },
   {
    "module": "SLUS_218.46",
@@ -160,7 +165,8 @@
     "R7 .data:@9 (12 bytes) content verified at 0x00765C10",
     "R7 .data:@13 (12 bytes) content verified at 0x00765C30",
     "R7 .data:@11 (12 bytes) content verified at 0x00765C20"
-   ]
+   ],
+   "symbol_addr": "func_00460E30"
   },
   {
    "module": "SLUS_218.46",
@@ -185,7 +191,8 @@
     "R7 .data:@9 (12 bytes) content verified at 0x00767240",
     "R7 .data:@13 (12 bytes) content verified at 0x00767260",
     "R7 .data:@11 (12 bytes) content verified at 0x00767250"
-   ]
+   ],
+   "symbol_addr": "func_004C2980"
   },
   {
    "module": "SLUS_218.46",
@@ -210,9 +217,11 @@
     "R7 .data:@9 (12 bytes) content verified at 0x00767280",
     "R7 .data:@13 (12 bytes) content verified at 0x007672A0",
     "R7 .data:@11 (12 bytes) content verified at 0x00767290"
-   ]
+   ],
+   "symbol_addr": "func_004C34F0"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

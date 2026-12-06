@@ -7,7 +7,7 @@
 // w3_register_new_vec3_obj: key from address D_007A9938 / D_007B8438 via a one-word key object (sign-extended to long);
 // objects CMessageProcess_CMessageCallImp_EnemyShot_Message_MsgHitEventCollision / CMessageProcess_CMessageCallImp_EnemyShot_Message_MsgDamage (size 0x18) derive from CMessageProcess_MessageCallBase (inline empty constructor) and take a 3-float vector
 // by value (D_0075F170 / D_0075F180) into x/y/z, clearing the byte at +0x10. First argument unused. Names unknown.
-// SYMBOL: func_002D9B90
+// SYMBOL: EnemyShot_BuildMessageTable
 #include "common.h"
 #ifndef DEF_W3_UNKVEC3_ARR
 #define DEF_W3_UNKVEC3_ARR
@@ -51,7 +51,7 @@ extern UnkVec3Arr D_0075F180;
 extern u8 D_007B8438[];
 void func_0010C250(void* list, long key, CMessageProcess_MessageCallBase* obj);
 }
-extern "C" void func_002D9B90(void* self, void* list) {
+extern "C" void EnemyShot_BuildMessageTable(void* self, void* list) {
     {
         UnkKeyFromAddr k(D_007A9938);
         func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnemyShot_Message_MsgHitEventCollision(D_0075F170));

@@ -26,7 +26,7 @@ public:
     virtual void v1(void*);
 };
 struct S { char pad[0x88]; CSDLIB_CFontList* x88; char pad2[0xD0 - 0x8C]; f32 xD0; char pad3[0xE4 - 0xD4]; s32 xE4; char pad4[0xF0 - 0xE8]; s32 xF0; char* xF4; };
-extern "C" void func_00288050(S* s, s32 a, s32 b, void* c, f32 f) {
+extern "C" void CsdmScene_InitWithFontList(S* s, s32 a, s32 b, void* c, f32 f) {
     CsdmScene_ResetState(s);
     s->xF0 = a;
     s->xE4 = b;
@@ -35,3 +35,4 @@ extern "C" void func_00288050(S* s, s32 a, s32 b, void* c, f32 f) {
         s->x88 = new (s->xF4) CSDLIB_CFontList(c);
     }
 }
+/* CsdmScene_InitWithFontList was func_00288050 (address 0x00288050); evidence: analysis/naming/names.csv */

@@ -9,7 +9,7 @@ extern "C" void func_0014C190(void* p);
 extern "C" s32 sq_throwerror(O* o, char* s);
 extern s32 D_00872DC0;
 extern char D_007AAB90[];
-extern "C" s32 func_00118E60(O* o, s32 idx) {
+extern "C" s32 sq_clear(O* o, s32 idx) {
     T* t = idx >= 0 ? func_00157790(o, idx + o->lo - 1) : func_00157770(o);
     switch (t->e) {
     case 0x0A000020:
@@ -26,3 +26,4 @@ extern "C" s32 func_00118E60(O* o, s32 idx) {
     }
     return 0;
 }
+/* sq_clear was func_00118E60 (address 0x00118E60); evidence: analysis/naming/names.csv */

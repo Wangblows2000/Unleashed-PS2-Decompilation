@@ -38,7 +38,7 @@ void Enemy_Construct2(void* p, s32 a, f32 b, f32 c);
 void DisplayerBase_Construct2(void* p);
 void func_001FA490(void* d, const void* s);
 void func_001F94C0(void* v);
-void func_00388D30(void* p, s32 a, s32 b);
+void CLCube_ConstructByKind(void* p, s32 a, s32 b);
 void func_00278B40(void* p, const C_008621F8& v);
 void func_00278BB0(void* p, const QEF260& q);
 void func_008EF820(void* p);
@@ -84,7 +84,7 @@ extern "C" u8* EnmMoleCannonBullet_Construct_ENM_DAY(u8* p, PEF260* a) {
     vcopy(p + 0x690, D_007C2DD0);
     *(void**)(p + 0x6AC) = D_008621F8;
     func_001F94C0(p + 0x6A0);
-    func_00388D30(p + 0x6B0, 0, 1);
+    CLCube_ConstructByKind(p + 0x6B0, 0, 1);
     BB* bb = (BB*)(SS*)p;
     func_00109F00(GetMgr(), 1, bb);
     C_008621F8 t(*(C_008621F8*)(p + 0x5E0));

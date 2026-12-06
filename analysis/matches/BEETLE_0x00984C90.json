@@ -21,6 +21,7 @@
     "BossEggBeetle_CStateScissor_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE": "0x0098E140",
     "BossEggBeetle_CStateScissors2DFront_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE": "0x0098EBC0",
     "BossEggBeetle_CStateScissors2DSide_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE": "0x0098EA40",
+    "CLCube_ConstructByKind": "0x00388D30",
     "CMessageManager_Construct": "0x00109CD0",
     "CStateMachineBase_Construct": "0x00161C20",
     "EnemyOpt_Construct": "0x00417440",
@@ -37,7 +38,6 @@
     "func_001FA0B0": "0x001FA0B0",
     "func_00278B20": "0x00278B20",
     "func_00278B80": "0x00278B80",
-    "func_00388D30": "0x00388D30",
     "func_0038AF20": "0x0038AF20",
     "func_0039C850": "0x0039C850",
     "func_0039C910": "0x0039C910",
@@ -842,7 +842,7 @@
     {
       "offset": "0xcdc",
       "type": "R_MIPS_26",
-      "symbol": "func_00388D30"
+      "symbol": "CLCube_ConstructByKind"
     },
     {
       "offset": "0xcf0",
@@ -1677,11 +1677,11 @@
     "executable_sha256": "37b31e79cdfc6e159983df2a3edf213685cd5ff3c787626dd858d38f3ac0ffce",
     "original_bytes_sha256": "ac0c7f0c85e976629d59c219c4ff74c68b498048f3325a8af8f99bea6dcea1ca",
     "source": "src/asm/asm_BEETLE_func_00984C90.cpp",
-    "source_sha256": "0351d139bf1eed728b8b88d7a0589f5ee27c2b813036f893b0b13ce49bcc8e0b",
+    "source_sha256": "fb192332bf14943d99b3a917b4111039b7a1022fa17af7f5df2cd48699186b08",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "67c402bc4a122aa1a1332ad4314917121a67f679d24774ab707596f4d1f6a5ea",
+    "object_sha256": "f121452bd91c19c39ac6d0f5e2b3a23034bac81edadc2501a1c72b1444127c35",
     "compiled_function_sha256": "69e2686fef7871b89e1c54402f3b9b7d37a5596aacac86a13893043773c79f1e"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

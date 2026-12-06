@@ -46,7 +46,7 @@ void func_00405C40(void* p, s32 a);
 void func_0041BB00(void* p);
 void CStateMachineBase_Construct(void* p);
 void CVector_Construct49(void* p);
-void func_00388D30(void* p, s32 a, s32 b);
+void CLCube_ConstructByKind(void* p, s32 a, s32 b);
 void func_00303F30(void* p);
 void func_0095D680(void* p);
 void func_0095D740(void* p);
@@ -99,7 +99,7 @@ extern "C" u8* EnmReckLess_Construct_ENM_NIGH(u8* p, Prm* prm) {
     CStateMachineBase_Construct(q);
     *(void**)q = D_0086AF50;
     CVector_Construct49(p + 0xCB0);
-    func_00388D30(p + 0xCE0, 0, 1);
+    CLCube_ConstructByKind(p + 0xCE0, 0, 1);
     CVector_Construct50(p + 0xCF0);
     func_00303F30(p + 0xD80);
     *(void**)p = D_00980BA8[0];

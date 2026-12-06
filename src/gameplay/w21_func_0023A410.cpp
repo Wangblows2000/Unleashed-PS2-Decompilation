@@ -105,8 +105,9 @@ struct UnkSharedPtr2 : UnkSharedPtr {
         func_000E9D30(&pn, p, p);
     }
 };
-extern "C" UnkSharedPtr func_0023A410(float a, float b) {
+extern "C" UnkSharedPtr CConvexShape_MakeSharedPtr(float a, float b) {
     UnkSharedPtr2 t(new UnkObj());
     func_0023A8E0((UnkObj*)t.px, a, b);
     return t;
 }
+/* CConvexShape_MakeSharedPtr was func_0023A410 (address 0x0023A410); evidence: analysis/naming/names.csv */

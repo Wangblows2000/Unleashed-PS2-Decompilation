@@ -10,7 +10,7 @@ extern "C" void func_001F9D00(void);
 extern "C" void func_0029DDC0(void);
 extern "C" void func_00517E30(void);
 extern "C" void GimSonicCollision2_SetSlidingQTEState(void);
-extern "C" void func_006920F0(void);
+extern "C" void SendMsgSetPosSlidingQTE(void);
 #pragma schedule off
 extern "C" asm void func_00691CE0(void) {
     addiu sp, sp, -0xD0
@@ -120,7 +120,7 @@ L00691E38:
     addiu a1, zero, 0x1
     lwc1 $f12, 0xB8(sp)
     lwc1 $f13, 0xBC(sp)
-    jal func_006920F0
+    jal SendMsgSetPosSlidingQTE
     daddu a0, s1, zero
     b L00691EA0
     nop

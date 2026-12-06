@@ -12,7 +12,7 @@ extern "C" s32 func_0014E080(In* in);
 extern "C" void func_00135B70(void* self, char* fmt, s32 v);
 extern "C" char D_007AC0C0[];
 static inline void rel(Var* v) { if (v->flags & 0x8000000) { if (--v->u.p->rc == 0) v->u.p->v1(); } }
-extern "C" s32 func_0014D0F0(char* self, Var* out, In* in) {
+extern "C" s32 SQVM_NegateOp(char* self, Var* out, In* in) {
     switch (in->flags) {
     case 0x05000002: {
         s32 n = -in->u.i;
@@ -47,3 +47,4 @@ extern "C" s32 func_0014D0F0(char* self, Var* out, In* in) {
     func_00135B70(self, D_007AC0C0, func_0014E080(in));
     return 0;
 }
+/* SQVM_NegateOp was func_0014D0F0 (address 0x0014D0F0); evidence: analysis/naming/names.csv */

@@ -90,7 +90,7 @@ extern "C" void* func_002AC5D0(void) {
 // (`static T obj(D_007CDCF0); return &obj;`); here the compiler-generated guard byte (small data D_00872D0C),
 // object (D_0087C690) and 12-byte destructor-chain node (D_00885560) are written out explicitly with
 // address-based names, because the class is unknown. Same code; real names unknown.
-// SYMBOL: func_002B2470
+// SYMBOL: GetStaticString_Player2DNormal
 #include "common.h"
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void func_000DCC90(void* self, const void* arg);
@@ -99,7 +99,7 @@ extern u8 D_007CDCF0[];
 extern u8 D_0087C690[];
 extern s8 D_00872D0C;
 extern u8 D_00885560[];
-extern "C" void* func_002B2470(void) {
+extern "C" void* GetStaticString_Player2DNormal(void) {
     if (!D_00872D0C) {
         func_000DCC90(D_0087C690, D_007CDCF0);
         __register_global_object(D_0087C690, (void*)func_000D2760, D_00885560);
@@ -117,7 +117,7 @@ extern "C" void* func_002B2470(void) {
 // (`static T obj(D_007CDFD0); return &obj;`); here the compiler-generated guard byte (small data D_00872D00),
 // object (D_0087C660) and 12-byte destructor-chain node (D_008855D0) are written out explicitly with
 // address-based names, because the class is unknown. Same code; real names unknown.
-// SYMBOL: func_002B6F90
+// SYMBOL: GetStaticString_Player3DNormal
 #include "common.h"
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void func_000DCC90(void* self, const void* arg);
@@ -126,7 +126,7 @@ extern u8 D_007CDFD0[];
 extern u8 D_0087C660[];
 extern s8 D_00872D00;
 extern u8 D_008855D0[];
-extern "C" void* func_002B6F90(void) {
+extern "C" void* GetStaticString_Player3DNormal(void) {
     if (!D_00872D00) {
         func_000DCC90(D_0087C660, D_007CDFD0);
         __register_global_object(D_0087C660, (void*)func_000D2760, D_008855D0);
@@ -144,7 +144,7 @@ extern "C" void* func_002B6F90(void) {
 // (`static T obj(D_007CF210); return &obj;`); here the compiler-generated guard byte (small data D_00872D04),
 // object (D_0087C670) and 12-byte destructor-chain node (D_00885B20) are written out explicitly with
 // address-based names, because the class is unknown. Same code; real names unknown.
-// SYMBOL: func_002D6C70
+// SYMBOL: GetStaticString_Player3DDead
 #include "common.h"
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void func_000DCC90(void* self, const void* arg);
@@ -153,7 +153,7 @@ extern u8 D_007CF210[];
 extern u8 D_0087C670[];
 extern s8 D_00872D04;
 extern u8 D_00885B20[];
-extern "C" void* func_002D6C70(void) {
+extern "C" void* GetStaticString_Player3DDead(void) {
     if (!D_00872D04) {
         func_000DCC90(D_0087C670, D_007CF210);
         __register_global_object(D_0087C670, (void*)func_000D2760, D_00885B20);
@@ -171,7 +171,7 @@ extern "C" void* func_002D6C70(void) {
 // (`static T obj(D_007CF3D0); return &obj;`); here the compiler-generated guard byte (small data D_00872D08),
 // object (D_0087C680) and 12-byte destructor-chain node (D_00885B30) are written out explicitly with
 // address-based names, because the class is unknown. Same code; real names unknown.
-// SYMBOL: func_002D92D0
+// SYMBOL: GetStaticString_Player3DForward
 #include "common.h"
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void func_000DCC90(void* self, const void* arg);
@@ -180,7 +180,7 @@ extern u8 D_007CF3D0[];
 extern u8 D_0087C680[];
 extern s8 D_00872D08;
 extern u8 D_00885B30[];
-extern "C" void* func_002D92D0(void) {
+extern "C" void* GetStaticString_Player3DForward(void) {
     if (!D_00872D08) {
         func_000DCC90(D_0087C680, D_007CF3D0);
         __register_global_object(D_0087C680, (void*)func_000D2760, D_00885B30);
@@ -198,7 +198,7 @@ extern "C" void* func_002D92D0(void) {
 // (`static T obj(D_007CF6A0); return &obj;`); here the compiler-generated guard byte (small data D_00872D3C),
 // object (D_0087C750) and 12-byte destructor-chain node (D_00885DB0) are written out explicitly with
 // address-based names, because the class is unknown. Same code; real names unknown.
-// SYMBOL: func_002DDA70
+// SYMBOL: GetStaticString_EvilPath
 #include "common.h"
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void func_000DCC90(void* self, const void* arg);
@@ -207,7 +207,7 @@ extern u8 D_007CF6A0[];
 extern u8 D_0087C750[];
 extern s8 D_00872D3C;
 extern u8 D_00885DB0[];
-extern "C" void* func_002DDA70(void) {
+extern "C" void* GetStaticString_EvilPath(void) {
     if (!D_00872D3C) {
         func_000DCC90(D_0087C750, D_007CF6A0);
         __register_global_object(D_0087C750, (void*)func_000D2760, D_00885DB0);
@@ -225,7 +225,7 @@ extern "C" void* func_002DDA70(void) {
 // (`static T obj(D_007D2590); return &obj;`); here the compiler-generated guard byte (small data D_00872D10),
 // object (D_0087C6A0) and 12-byte destructor-chain node (D_00885EC0) are written out explicitly with
 // address-based names, because the class is unknown. Same code; real names unknown.
-// SYMBOL: func_00303C70
+// SYMBOL: GetStaticString_SonicPath
 #include "common.h"
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void func_000DCC90(void* self, const void* arg);
@@ -234,7 +234,7 @@ extern u8 D_007D2590[];
 extern u8 D_0087C6A0[];
 extern s8 D_00872D10;
 extern u8 D_00885EC0[];
-extern "C" void* func_00303C70(void) {
+extern "C" void* GetStaticString_SonicPath(void) {
     if (!D_00872D10) {
         func_000DCC90(D_0087C6A0, D_007D2590);
         __register_global_object(D_0087C6A0, (void*)func_000D2760, D_00885EC0);
@@ -252,7 +252,7 @@ extern "C" void* func_00303C70(void) {
 // (`static T obj(D_007D4490); return &obj;`); here the compiler-generated guard byte (small data D_00872D14),
 // object (D_0087C6B0) and 12-byte destructor-chain node (D_00886860) are written out explicitly with
 // address-based names, because the class is unknown. Same code; real names unknown.
-// SYMBOL: func_00323080
+// SYMBOL: GetStaticString_SonicFix
 #include "common.h"
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void func_000DCC90(void* self, const void* arg);
@@ -261,7 +261,7 @@ extern u8 D_007D4490[];
 extern u8 D_0087C6B0[];
 extern s8 D_00872D14;
 extern u8 D_00886860[];
-extern "C" void* func_00323080(void) {
+extern "C" void* GetStaticString_SonicFix(void) {
     if (!D_00872D14) {
         func_000DCC90(D_0087C6B0, D_007D4490);
         __register_global_object(D_0087C6B0, (void*)func_000D2760, D_00886860);
@@ -279,7 +279,7 @@ extern "C" void* func_00323080(void) {
 // (`static T obj(D_007D45C0); return &obj;`); here the compiler-generated guard byte (small data D_00872D18),
 // object (D_0087C6C0) and 12-byte destructor-chain node (D_00886870) are written out explicitly with
 // address-based names, because the class is unknown. Same code; real names unknown.
-// SYMBOL: func_00323DE0
+// SYMBOL: GetStaticString_Sonic2PosC
 #include "common.h"
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void func_000DCC90(void* self, const void* arg);
@@ -288,7 +288,7 @@ extern u8 D_007D45C0[];
 extern u8 D_0087C6C0[];
 extern s8 D_00872D18;
 extern u8 D_00886870[];
-extern "C" void* func_00323DE0(void) {
+extern "C" void* GetStaticString_Sonic2PosC(void) {
     if (!D_00872D18) {
         func_000DCC90(D_0087C6C0, D_007D45C0);
         __register_global_object(D_0087C6C0, (void*)func_000D2760, D_00886870);
@@ -306,7 +306,7 @@ extern "C" void* func_00323DE0(void) {
 // (`static T obj(D_007D4620); return &obj;`); here the compiler-generated guard byte (small data D_00872D1C),
 // object (D_0087C6D0) and 12-byte destructor-chain node (D_00886880) are written out explicitly with
 // address-based names, because the class is unknown. Same code; real names unknown.
-// SYMBOL: func_00324800
+// SYMBOL: GetStaticString_Sonic2PosB
 #include "common.h"
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void func_000DCC90(void* self, const void* arg);
@@ -315,7 +315,7 @@ extern u8 D_007D4620[];
 extern u8 D_0087C6D0[];
 extern s8 D_00872D1C;
 extern u8 D_00886880[];
-extern "C" void* func_00324800(void) {
+extern "C" void* GetStaticString_Sonic2PosB(void) {
     if (!D_00872D1C) {
         func_000DCC90(D_0087C6D0, D_007D4620);
         __register_global_object(D_0087C6D0, (void*)func_000D2760, D_00886880);
@@ -333,7 +333,7 @@ extern "C" void* func_00324800(void) {
 // (`static T obj(D_007D48E8); return &obj;`); here the compiler-generated guard byte (small data D_00872D20),
 // object (D_0087C6E0) and 12-byte destructor-chain node (D_008868E0) are written out explicitly with
 // address-based names, because the class is unknown. Same code; real names unknown.
-// SYMBOL: func_00329D70
+// SYMBOL: GetStaticString_SonicHorizon
 #include "common.h"
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void func_000DCC90(void* self, const void* arg);
@@ -342,7 +342,7 @@ extern u8 D_007D48E8[];
 extern u8 D_0087C6E0[];
 extern s8 D_00872D20;
 extern u8 D_008868E0[];
-extern "C" void* func_00329D70(void) {
+extern "C" void* GetStaticString_SonicHorizon(void) {
     if (!D_00872D20) {
         func_000DCC90(D_0087C6E0, D_007D48E8);
         __register_global_object(D_0087C6E0, (void*)func_000D2760, D_008868E0);
@@ -360,7 +360,7 @@ extern "C" void* func_00329D70(void) {
 // (`static T obj(D_007D4950); return &obj;`); here the compiler-generated guard byte (small data D_00872D24),
 // object (D_0087C6F0) and 12-byte destructor-chain node (D_008868F0) are written out explicitly with
 // address-based names, because the class is unknown. Same code; real names unknown.
-// SYMBOL: func_0032B830
+// SYMBOL: GetStaticString_SonicOffset
 #include "common.h"
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void func_000DCC90(void* self, const void* arg);
@@ -369,7 +369,7 @@ extern u8 D_007D4950[];
 extern u8 D_0087C6F0[];
 extern s8 D_00872D24;
 extern u8 D_008868F0[];
-extern "C" void* func_0032B830(void) {
+extern "C" void* GetStaticString_SonicOffset(void) {
     if (!D_00872D24) {
         func_000DCC90(D_0087C6F0, D_007D4950);
         __register_global_object(D_0087C6F0, (void*)func_000D2760, D_008868F0);
@@ -387,7 +387,7 @@ extern "C" void* func_0032B830(void) {
 // (`static T obj(D_007E9D30); return &obj;`); here the compiler-generated guard byte (small data D_00872D40),
 // object (D_0087C760) and 12-byte destructor-chain node (D_00886B20) are written out explicitly with
 // address-based names, because the class is unknown. Same code; real names unknown.
-// SYMBOL: func_0035BCE0
+// SYMBOL: GetStaticString_Sonic2Pos
 #include "common.h"
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void func_000DCC90(void* self, const void* arg);
@@ -396,7 +396,7 @@ extern u8 D_007E9D30[];
 extern u8 D_0087C760[];
 extern s8 D_00872D40;
 extern u8 D_00886B20[];
-extern "C" void* func_0035BCE0(void) {
+extern "C" void* GetStaticString_Sonic2Pos(void) {
     if (!D_00872D40) {
         func_000DCC90(D_0087C760, D_007E9D30);
         __register_global_object(D_0087C760, (void*)func_000D2760, D_00886B20);
@@ -414,7 +414,7 @@ extern "C" void* func_0035BCE0(void) {
 // (`static T obj(D_007EAE30); return &obj;`); here the compiler-generated guard byte (small data D_00872D44),
 // object (D_0087C770) and 12-byte destructor-chain node (D_00886B70) are written out explicitly with
 // address-based names, because the class is unknown. Same code; real names unknown.
-// SYMBOL: func_00362EB0
+// SYMBOL: GetStaticString_EvilPath2
 #include "common.h"
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void func_000DCC90(void* self, const void* arg);
@@ -423,7 +423,7 @@ extern u8 D_007EAE30[];
 extern u8 D_0087C770[];
 extern s8 D_00872D44;
 extern u8 D_00886B70[];
-extern "C" void* func_00362EB0(void) {
+extern "C" void* GetStaticString_EvilPath2(void) {
     if (!D_00872D44) {
         func_000DCC90(D_0087C770, D_007EAE30);
         __register_global_object(D_0087C770, (void*)func_000D2760, D_00886B70);
@@ -441,7 +441,7 @@ extern "C" void* func_00362EB0(void) {
 // (`static T obj(D_007EAFA0); return &obj;`); here the compiler-generated guard byte (small data D_00872D28),
 // object (D_0087C700) and 12-byte destructor-chain node (D_00886B80) are written out explicitly with
 // address-based names, because the class is unknown. Same code; real names unknown.
-// SYMBOL: func_003646D0
+// SYMBOL: GetStaticString_SonicRestart
 #include "common.h"
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void func_000DCC90(void* self, const void* arg);
@@ -450,7 +450,7 @@ extern u8 D_007EAFA0[];
 extern u8 D_0087C700[];
 extern s8 D_00872D28;
 extern u8 D_00886B80[];
-extern "C" void* func_003646D0(void) {
+extern "C" void* GetStaticString_SonicRestart(void) {
     if (!D_00872D28) {
         func_000DCC90(D_0087C700, D_007EAFA0);
         __register_global_object(D_0087C700, (void*)func_000D2760, D_00886B80);
@@ -468,7 +468,7 @@ extern "C" void* func_003646D0(void) {
 // (`static T obj(D_007F57F0); return &obj;`); here the compiler-generated guard byte (small data D_00872D2C),
 // object (D_0087C710) and 12-byte destructor-chain node (D_00891560) are written out explicitly with
 // address-based names, because the class is unknown. Same code; real names unknown.
-// SYMBOL: func_003F34B0
+// SYMBOL: GetStaticString_SonicPath2
 #include "common.h"
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void func_000DCC90(void* self, const void* arg);
@@ -477,7 +477,7 @@ extern u8 D_007F57F0[];
 extern u8 D_0087C710[];
 extern s8 D_00872D2C;
 extern u8 D_00891560[];
-extern "C" void* func_003F34B0(void) {
+extern "C" void* GetStaticString_SonicPath2(void) {
     if (!D_00872D2C) {
         func_000DCC90(D_0087C710, D_007F57F0);
         __register_global_object(D_0087C710, (void*)func_000D2760, D_00891560);
@@ -495,7 +495,7 @@ extern "C" void* func_003F34B0(void) {
 // (`static T obj(D_00813F00); return &obj;`); here the compiler-generated guard byte (small data D_00872D30),
 // object (D_0087C720) and 12-byte destructor-chain node (D_00898890) are written out explicitly with
 // address-based names, because the class is unknown. Same code; real names unknown.
-// SYMBOL: func_004E1900
+// SYMBOL: GetStaticString_SonicAutoRun
 #include "common.h"
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void func_000DCC90(void* self, const void* arg);
@@ -504,7 +504,7 @@ extern u8 D_00813F00[];
 extern u8 D_0087C720[];
 extern s8 D_00872D30;
 extern u8 D_00898890[];
-extern "C" void* func_004E1900(void) {
+extern "C" void* GetStaticString_SonicAutoRun(void) {
     if (!D_00872D30) {
         func_000DCC90(D_0087C720, D_00813F00);
         __register_global_object(D_0087C720, (void*)func_000D2760, D_00898890);

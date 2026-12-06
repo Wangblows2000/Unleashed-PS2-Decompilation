@@ -2,7 +2,7 @@
  "template": "src/templates/w3_acquire_flag_counter.cpp",
  "template_sha256": "a5546892b30398a41e5dae86c44416c36469d6c492c4e035da4b4affbb026639",
  "generated_source": "src/families/w3_acquire_flag_counter.cpp",
- "generated_source_sha256": "efd76035b127bc35672a405de644ea9ed001ad16d526f6e002fefb636f633a8c",
+ "generated_source_sha256": "38c34bdf8e8165a88c1d283ef4b0eefe329a6367160804933eb46c607e97e769",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -135,9 +135,9 @@
     "D_00873290": "0x00873290",
     "D_00873294": "0x00873294",
     "D_00885B80": "0x00885B80",
+    "EnemyShot_BuildMessageTable": "0x002D9B90",
     "func_000FAF80": "0x000FAF80",
-    "func_0010C1A0": "0x0010C1A0",
-    "func_002D9B90": "0x002D9B90"
+    "func_0010C1A0": "0x0010C1A0"
    },
    "original_bytes_sha256": "e6ff608b573b4b312cb9505fb4adfae9a69f429ed7cde066ace070e1b85fd5a0",
    "compiled_function_sha256": "8890913ff5c0552bb1bfcfcb722dd448cf6d22980200d169be496db741bf12cb",
@@ -154,12 +154,12 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "CEvilEnemyMan_BuildMessageTable": "0x002F7EA0",
     "D_008732C8": "0x008732C8",
     "D_008732CC": "0x008732CC",
     "D_00885E70": "0x00885E70",
     "func_000FAF80": "0x000FAF80",
-    "func_0010C1A0": "0x0010C1A0",
-    "func_002F7EA0": "0x002F7EA0"
+    "func_0010C1A0": "0x0010C1A0"
    },
    "original_bytes_sha256": "b54a4b859d4ef336688030f2078810034f6860a8eb135718e725c65ed264f5a8",
    "compiled_function_sha256": "9539d2f8289f67ad9970cafd5facfa9c4db6decbf899668cf066c516ee1d3fb5",

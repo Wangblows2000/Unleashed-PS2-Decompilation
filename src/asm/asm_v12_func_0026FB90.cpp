@@ -40,7 +40,7 @@ extern "C" void func_002C5000(void);
 extern "C" void func_002C5C30(void);
 extern "C" void func_002F1700(void);
 extern "C" void func_002F7220(void);
-extern "C" void func_0031D9F0(void);
+extern "C" void SendMsgCanCatching(void);
 extern "C" void func_0031E060(void);
 extern "C" void func_0031E1D0(void);
 extern "C" void func_0031EBE0(void);
@@ -294,7 +294,7 @@ L0026FECC:
     daddu a1, s2, zero
     addiu a1, s2, 0x20
 L0026FF1C:
-    jal func_0031D9F0
+    jal SendMsgCanCatching
     addiu a0, s3, 0x3E0
     beql v0, zero, L0026FF64
     addiu v0, zero, 0x3
@@ -336,7 +336,7 @@ L0026FFA0:
     daddu a1, s2, zero
     addiu a1, s2, 0x20
 L0026FFAC:
-    jal func_0031D9F0
+    jal SendMsgCanCatching
     addiu a0, s3, 0x3E0
     beql v0, zero, L0026FFF8
     addiu v1, zero, 0x3

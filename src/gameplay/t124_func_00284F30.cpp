@@ -32,7 +32,7 @@ void CSDLIB_CSceneMotionRepeat_Construct2(void*);
 void func_00219CD0(void*);
 void CSDLIB_RCPtr_char_Construct2(void*);
 void CsdmScene_ResetState(void*);
-void func_00288050(void*, Obj*, void*, s32, f32);
+void CsdmScene_InitWithFontList(void*, Obj*, void*, s32, f32);
 void func_00284830(Obj*, void*);
 }
 static inline void ctora(H* h, void* p, Z z) {
@@ -81,7 +81,7 @@ extern "C" s32 func_00284F30(H* out, Obj* o, const char* str, Src* src, f32 f) {
     }
     CsdmRCPtr_Assign(func_002864C0(&b) + 0xE8, &a);
     char* pa = func_002864C0(&a);
-    func_00288050(func_002864C0(&b), o, pa, o->f38, f);
+    CsdmScene_InitWithFontList(func_002864C0(&b), o, pa, o->f38, f);
     func_00284830(o, &b);
     CSDLIB_RCPtrAbs_Construct(out);
     out->vt = D_00850390;

@@ -25,7 +25,7 @@ extern "C" void func_002A3540(void);
 extern "C" void func_002F3960(void);
 extern "C" void func_002F39C0(void);
 extern "C" void func_002F3A00(void);
-extern "C" void func_00388D30(void);
+extern "C" void CLCube_ConstructByKind(void);
 extern "C" void func_0039C850(void);
 extern "C" void func_0039C910(void);
 extern "C" void EnemyOpt_Construct(void);
@@ -92,7 +92,7 @@ L00984048:
     addiu a1, a1, 0x8
     addiu a0, s2, 0xA50
     daddu a1, zero, zero
-    jal func_00388D30
+    jal CLCube_ConstructByKind
     addiu a2, zero, 0x1
     jal func_002F3960
     addiu a0, s2, 0xA58

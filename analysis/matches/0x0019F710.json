@@ -11,6 +11,7 @@
   "reasons": [],
   "symbols": {
     "CPlayerSpeedContext_CStateJumpSpring_MakeSharedPtr_MakeFunction0": "0x001A35C0",
+    "CPlayerSpeedContext_CStateLandJumpShort_MakeSharedPtr_MakeFunction0": "0x001A2E50",
     "CPlayerSpeedStateBattery_MakeSharedPtr_MakeFunction0": "0x001A8C40",
     "CPlayerSpeedStateCrashWallDown_MakeSharedPtr_MakeFunction0": "0x001A4380",
     "CPlayerSpeedStateCrashWallRecover_MakeSharedPtr_MakeFunction0": "0x001AA380",
@@ -88,6 +89,7 @@
     "CSonicStateJumpSelectorUp_MakeSharedPtr_MakeFunction0": "0x001A5AF0",
     "CSonicStateJumpSelector_MakeSharedPtr_MakeFunction0": "0x001A5920",
     "CSonicStateLandGrindJumpShort_MakeSharedPtr_MakeFunction0": "0x001A52A0",
+    "CSonicStateLand_MakeSharedPtr_MakeFunction0": "0x001A2C50",
     "CSonicStateLightSpeedDash_MakeSharedPtr_MakeFunction0": "0x001A8860",
     "CSonicStateOnWaterWalk_MakeSharedPtr_MakeFunction0": "0x001ADD70",
     "CSonicStateRunDamageMiddle_MakeSharedPtr_MakeFunction0": "0x001A8E20",
@@ -115,8 +117,6 @@
     "func_000F3E00": "0x000F3E00",
     "func_001A1D00": "0x001A1D00",
     "func_001A1D80": "0x001A1D80",
-    "func_001A2C50": "0x001A2C50",
-    "func_001A2E50": "0x001A2E50",
     "func_001A31D0": "0x001A31D0",
     "func_001A37D0": "0x001A37D0",
     "func_001A3A90": "0x001A3A90"
@@ -310,7 +310,7 @@
     {
       "offset": "0x2b0",
       "type": "R_MIPS_26",
-      "symbol": "func_001A2C50"
+      "symbol": "CSonicStateLand_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x2c4",
@@ -335,7 +335,7 @@
     {
       "offset": "0x30c",
       "type": "R_MIPS_26",
-      "symbol": "func_001A2E50"
+      "symbol": "CPlayerSpeedContext_CStateLandJumpShort_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x320",
@@ -5390,11 +5390,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "ad2a51c210c545eeecc0d6c8d1570116e6189e6bb55f608b6ee2e67f4ce2b8bd",
     "source": "src/asm/asm_func_0019F710.cpp",
-    "source_sha256": "9c5307cbf0cf5572123fcd25f25e6ae685d27d43cf690bafd2e7072acb6a6d55",
+    "source_sha256": "fb7486c9dab74f94577b2b5d3bc1840f346aa6e2cb1de33b1806e3f1b7f7bb17",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "a266ee729c5f6232a97e3f2ba48b94e9527cb5c674456ae46364c9f4645a48be",
+    "object_sha256": "0217d5c1fe9c246183038ee30bcc427d30aad84b4759663a3c24417cbf0710f6",
     "compiled_function_sha256": "9549e45ecf252d10e5a2b518c2b03f70c93f4859e61d7804cbbd474ca0fb5b31"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

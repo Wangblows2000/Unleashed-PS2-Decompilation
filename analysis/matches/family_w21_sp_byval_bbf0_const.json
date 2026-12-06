@@ -2,7 +2,7 @@
  "template": "src/templates/w21_sp_byval_bbf0_const.cpp",
  "template_sha256": "6b17f65a635f5aa23f337e1fe3ffaf88cbd59c11cdf412a226ee15eca194cd90",
  "generated_source": "src/families/w21_sp_byval_bbf0_const.cpp",
- "generated_source_sha256": "988b4f91f0ab9e6bfc02de073ca82de4d1f4655e2971865bda7a167763cb1912",
+ "generated_source_sha256": "cf1b75f5a61c947afc088cf414fbbbdc832d97c010d444fefd89a25451586840",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x004313F0",
    "size": 296,
-   "symbol": "func_004313F0",
+   "symbol": "GimSonicCannon_SendMsgExternalTakeOn",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -30,7 +30,8 @@
    },
    "original_bytes_sha256": "2b42ae50f3e3d282cb266a272ee9df71c7ba4b22be444148e64b8ca1584e34e2",
    "compiled_function_sha256": "b256f6cb21bc08175fe46c81fdfab750d98b7a16c127207fa8789caac629011a",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_004313F0"
   }
  ],
  "date": "2026-11-28",

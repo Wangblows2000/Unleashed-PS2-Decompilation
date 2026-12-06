@@ -6,10 +6,10 @@ extern "C" void SqObject_GetSize(void);
 extern "C" void SquirrelObject_GetValueInt(void);
 extern "C" void func_001F5230(void);
 extern "C" void func_001F5340(void);
-extern "C" void func_002A36E0(void);
+extern "C" void ScriptTable_GetFloatAtKeyKey(void);
 extern "C" void func_002A37F0(void);
 extern "C" void ScriptTable_GetNestedFloat(void);
-extern "C" void func_002A4170(void);
+extern "C" void ScriptTable_GetBoolOrDefault(void);
 extern "C" void func_002A46F0(void);
 extern "C" void func_002A50D0(void);
 extern "C" void func_002F1A10(void);
@@ -49,7 +49,7 @@ L002F1BB4:
     daddu a0, s4, zero
     daddu a1, s3, zero
     addiu a2, a2, 0x1088
-    jal func_002A4170
+    jal ScriptTable_GetBoolOrDefault
     daddu a3, zero, zero
     sw v0, 0xC(s4)
     daddu s0, zero, zero
@@ -1036,7 +1036,7 @@ L002F2A68:
     daddu a0, s4, zero
     daddu a1, s3, zero
     addiu a2, sp, 0x130
-    jal func_002A36E0
+    jal ScriptTable_GetFloatAtKeyKey
     addiu a3, a3, 0x1278
     lui v1, 0x41F0
     lui v0, 0x44FA
@@ -1048,7 +1048,7 @@ L002F2A68:
     addiu a2, sp, 0x130
     addiu a3, a3, 0x1288
     mtc1 v0, $f12
-    jal func_002A36E0
+    jal ScriptTable_GetFloatAtKeyKey
     swc1 $f0, 0x230(s1)
     lui v1, 0x41F0
     lui a3, 0x7D
@@ -1061,7 +1061,7 @@ L002F2A68:
     addiu a3, a3, 0x1298
     swc1 $f0, 0x234(s1)
     mtc1 v0, $f0
-    jal func_002A36E0
+    jal ScriptTable_GetFloatAtKeyKey
     cvt.s.w $f12, $f0
     lui v1, 0x41F0
     lui v0, 0x3F80
@@ -1073,7 +1073,7 @@ L002F2A68:
     addiu a2, sp, 0x130
     addiu a3, a3, 0x12A8
     mtc1 v0, $f12
-    jal func_002A36E0
+    jal ScriptTable_GetFloatAtKeyKey
     swc1 $f0, 0x238(s1)
     swc1 $f0, 0x23C(s1)
     addiu s2, s2, 0x1
@@ -1402,7 +1402,7 @@ L002F3034:
     mtc1 v0, $f12
     daddu a0, s4, zero
     addiu a2, a2, 0x1360
-    jal func_002A36E0
+    jal ScriptTable_GetFloatAtKeyKey
     addiu a3, a3, 0x10A8
     swc1 $f0, 0x628(s4)
     ld ra, 0x90(sp)

@@ -43,7 +43,7 @@ extern char D_009742A0[];
 extern char D_009742A8[];
 extern char D_009742B0[];
 void func_008DDAF0(void* self);
-s32 func_002A4170(void* self, void* src, const char* key, s32 def);
+s32 ScriptTable_GetBoolOrDefault(void* self, void* src, const char* key, s32 def);
 void* Heap_Alloc(u32 n, s32 a, s32 b, s32 c);
 void func_0067ECC8(void* p, s32 v, u32 n);
 void func_00681230(char* buf, const char* fmt, s32 n);
@@ -59,7 +59,7 @@ extern "C" void CNutsNightmareBattle_vfunc00_ENM_NIGH(S_008DDBA0* self, void* sr
     s32 k;
     s32 j;
     func_008DDAF0(self);
-    self->unkC = func_002A4170(self, src, D_00974208, 0);
+    self->unkC = ScriptTable_GetBoolOrDefault(self, src, D_00974208, 0);
     if (func_001F5230(src, D_00974210)) {
         self->n = SqObject_GetSize(func_001F5340(src, D_00974210));
         u32 n = self->n << 6;

@@ -8,7 +8,7 @@ extern "C" int sq_throwerror(void*, void*);
 extern "C" char D_007D2BD0[];
 template <class T> static inline const T& mx(const T& a, const T& b) { return (a < b) ? b : a; }
 template <class T> static inline const T& mn(const T& a, const T& b) { return (b < a) ? b : a; }
-extern "C" int func_003093B0(void* p) {
+extern "C" int Standard_SqMin(void* p) {
     if (func_00119AD0(p) == 3) {
         s32 a, b;
         f32 fa, fb;
@@ -23,3 +23,4 @@ extern "C" int func_003093B0(void* p) {
     }
     return sq_throwerror(p, D_007D2BD0);
 }
+/* Standard_SqMin was func_003093B0 (address 0x003093B0); evidence: analysis/naming/names.csv */

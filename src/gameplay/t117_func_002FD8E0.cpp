@@ -36,7 +36,7 @@ struct T {
 };
 struct Raw { void* a; void* b; };
 struct SPT;
-extern "C" void func_002FDB50(Raw*, T*);
+extern "C" void SharedPtr_CFontConverseGroup_Construct(Raw*, T*);
 extern "C" void func_002FDB20(Raw*, SPT*);
 extern "C" void func_002FB7D0(Raw*, s32);
 struct SPT {
@@ -45,7 +45,7 @@ struct SPT {
     SPT() : px(0) {}
     void reset(T* p) {
         Raw tmp;
-        func_002FDB50(&tmp, p);
+        SharedPtr_CFontConverseGroup_Construct(&tmp, p);
         func_002FDB20(&tmp, this);
         func_002FB7D0(&tmp, -1);
     }

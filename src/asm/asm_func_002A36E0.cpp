@@ -7,7 +7,7 @@ extern "C" void SquirrelObject_Destruct(void);
 extern "C" void func_001F5230(void);
 extern "C" void func_001F5340(void);
 #pragma schedule off
-extern "C" asm void func_002A36E0(void) {
+extern "C" asm void ScriptTable_GetFloatAtKeyKey(void) {
     addiu sp, sp, -0x90
     sd ra, 0x50(sp)
     sq s3, 0x40(sp)
@@ -79,4 +79,4 @@ L002A37CC:
     addiu sp, sp, 0x90
 }
 #pragma schedule on
-
+/* ScriptTable_GetFloatAtKeyKey was func_002A36E0 (address 0x002A36E0); evidence: analysis/naming/names.csv */

@@ -10,6 +10,7 @@
   "words_total": 704,
   "reasons": [],
   "symbols": {
+    "CLCube_ConstructByKind": "0x00388D30",
     "CMessageManager_Construct": "0x00109CD0",
     "CSonicBossBatteryController_Construct": "0x0048CE70",
     "CSonicBossShotController_Construct": "0x0048FE90",
@@ -30,7 +31,6 @@
     "func_001FA0B0": "0x001FA0B0",
     "func_00278B20": "0x00278B20",
     "func_00278B80": "0x00278B80",
-    "func_00388D30": "0x00388D30",
     "func_00516E40": "0x00516E40",
     "func_00517E30": "0x00517E30",
     "func_00539F80": "0x00539F80",
@@ -95,7 +95,7 @@
     {
       "offset": "0x14c",
       "type": "R_MIPS_26",
-      "symbol": "func_00388D30"
+      "symbol": "CLCube_ConstructByKind"
     },
     {
       "offset": "0x1c8",
@@ -955,11 +955,11 @@
     "executable_sha256": "aa93c1f533b95c8a26994472e419d5cd623af45df9ee5586e693eabfec89b086",
     "original_bytes_sha256": "bfb221c41e49a0bb7c3523a01bc091e58ff732612c0dd6f86a3dd9577bdda456",
     "source": "src/asm/asm_LANCER_func_00984030.cpp",
-    "source_sha256": "ce02dbc8788d69fb791bf6fe5b4e9d914b38c6c7d5bacd0981b3846cce068d5a",
+    "source_sha256": "5295e9e2ad4390be4777762662c06186f6d340386c95da52650b4599c688de52",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "1e0b1c0ecefb2a9312a07686a557cf82ac5981c56a3aa0dac363d67c4bc1622e",
+    "object_sha256": "ea410a5b3effe711261d6471be2631fb5c977f9a45a8ae4a28c221750c11cbba",
     "compiled_function_sha256": "c945e7a05a9d8eb4d24131c1d5c92afaef3bb2a0afe00184637d2460a462b2ad"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

@@ -5,7 +5,7 @@ extern "C" s32 func_0030A6E0(void* out, void* L, s32 i);
 extern "C" void func_00116D90(void* L, f32 v);
 extern "C" s32 sq_throwerror(void* L, const char* s);
 extern "C" char D_007D3200[];
-extern "C" s32 func_00315D90(f32** self, void* L) {
+extern "C" s32 CQuaternionSq_SqGet(f32** self, void* L) {
     func_00119AD0(L);
     s8* t = 0;
     s32 u = 0;
@@ -39,3 +39,4 @@ extern "C" s32 func_00315D90(f32** self, void* L) {
 err:
     return sq_throwerror(L, D_007D3200);
 }
+/* CQuaternionSq_SqGet was func_00315D90 (address 0x00315D90); evidence: analysis/naming/names.csv */

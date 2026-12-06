@@ -43,7 +43,7 @@ extern char D_00979EA8[];
 extern char D_00979EB0[];
 extern char D_00979EB8[];
 void func_0091A970(void* self);
-s32 func_002A4170(void* self, void* src, const char* key, s32 def);
+s32 ScriptTable_GetBoolOrDefault(void* self, void* src, const char* key, s32 def);
 void* Heap_Alloc(u32 n, s32 a, s32 b, s32 c);
 void func_0067ECC8(void* p, s32 v, u32 n);
 void func_00681230(char* buf, const char* fmt, s32 n);
@@ -59,7 +59,7 @@ extern "C" void CNutsTitanBattle_vfunc00_ENM_NIGH(S_0091AA20* self, void* src) {
     s32 k;
     s32 j;
     func_0091A970(self);
-    self->unkC = func_002A4170(self, src, D_00979E20, 0);
+    self->unkC = ScriptTable_GetBoolOrDefault(self, src, D_00979E20, 0);
     if (func_001F5230(src, D_00979E28)) {
         self->n = SqObject_GetSize(func_001F5340(src, D_00979E28));
         u32 n = self->n << 6;

@@ -21,7 +21,7 @@ extern "C" void SQTable_Construct(void);
 extern "C" void func_0014B650(void);
 extern "C" void func_0014C2E0(void);
 extern "C" void func_0014C440(void);
-extern "C" void func_0014D0F0(void);
+extern "C" void SQVM_NegateOp(void);
 extern "C" void func_0014D740(void);
 extern "C" void func_0014DF20(void);
 extern "C" void func_0014E090(void);
@@ -3146,7 +3146,7 @@ L001539BC:
     sll v1, v1, 3
     addu a1, a2, v1
     sll v0, v0, 3
-    jal func_0014D0F0
+    jal SQVM_NegateOp
     addu a2, a2, v0
     bnez v0, L00150D74
     nop

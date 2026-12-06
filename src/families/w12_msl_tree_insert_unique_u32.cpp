@@ -64,7 +64,7 @@ extern "C" W12InsUResult func_0010AA10(W12InsUTree* t, const u32& v) {
 // Family template: insert_unique-style walk of a red-black tree with a one-word unsigned key at node + 0xC
 // (node {left, right, parent, key}; header at tree + 4, root = header's first link). Walk:
 // `y = x; if (v < x->key) { comp = true; x = x->left; } else { j = x; comp = false; x = x->right; leftmost = false; }`;
-// if no such j or j->key < v, the node is inserted by func_00161010(tree, y, comp, leftmost, v) and the result is
+// if no such j or j->key < v, the node is inserted by RbTree_InsertNode_U32KeyWords(tree, y, comp, leftmost, v) and the result is
 // {node, D_00870AE0}; otherwise {j, D_00870AE4}. The two bools are loaded from small-data globals D_00870AE0/D_00870AE4
 // (meaning UNKNOWN; true/false constants by position). Returned through the hidden pointer.
 // MSL layout and names TENTATIVE.
@@ -88,7 +88,7 @@ struct W12InsUResult {
     W12InsUResult(W12InsUNode* n, bool b) : node(n), inserted(b) {}
 };
 #endif
-extern "C" W12InsUNode* func_00161010(W12InsUTree* t, W12InsUNode* parent, bool comp, bool leftmost, const u32& v);
+extern "C" W12InsUNode* RbTree_InsertNode_U32KeyWords(W12InsUTree* t, W12InsUNode* parent, bool comp, bool leftmost, const u32& v);
 extern "C" bool D_00870AE0;
 extern "C" bool D_00870AE4;
 extern "C" W12InsUResult func_00160E90(W12InsUTree* t, const u32& v) {
@@ -110,7 +110,7 @@ extern "C" W12InsUResult func_00160E90(W12InsUTree* t, const u32& v) {
         }
     }
     if (j == 0 || j->key < v) {
-        W12InsUNode* n = func_00161010(t, y, comp, leftmost, v);
+        W12InsUNode* n = RbTree_InsertNode_U32KeyWords(t, y, comp, leftmost, v);
         return W12InsUResult(n, D_00870AE0);
     }
     return W12InsUResult(j, D_00870AE4);
@@ -238,7 +238,7 @@ extern "C" W12InsUResult func_001EA750(W12InsUTree* t, const u32& v) {
 // Family template: insert_unique-style walk of a red-black tree with a one-word unsigned key at node + 0xC
 // (node {left, right, parent, key}; header at tree + 4, root = header's first link). Walk:
 // `y = x; if (v < x->key) { comp = true; x = x->left; } else { j = x; comp = false; x = x->right; leftmost = false; }`;
-// if no such j or j->key < v, the node is inserted by func_002018B0(tree, y, comp, leftmost, v) and the result is
+// if no such j or j->key < v, the node is inserted by RbTree_InsertNode_S32KeySharedPtr_2(tree, y, comp, leftmost, v) and the result is
 // {node, D_00871218}; otherwise {j, D_0087121C}. The two bools are loaded from small-data globals D_00871218/D_0087121C
 // (meaning UNKNOWN; true/false constants by position). Returned through the hidden pointer.
 // MSL layout and names TENTATIVE.
@@ -262,7 +262,7 @@ struct W12InsUResult {
     W12InsUResult(W12InsUNode* n, bool b) : node(n), inserted(b) {}
 };
 #endif
-extern "C" W12InsUNode* func_002018B0(W12InsUTree* t, W12InsUNode* parent, bool comp, bool leftmost, const u32& v);
+extern "C" W12InsUNode* RbTree_InsertNode_S32KeySharedPtr_2(W12InsUTree* t, W12InsUNode* parent, bool comp, bool leftmost, const u32& v);
 extern "C" bool D_00871218;
 extern "C" bool D_0087121C;
 extern "C" W12InsUResult func_002017D0(W12InsUTree* t, const u32& v) {
@@ -284,7 +284,7 @@ extern "C" W12InsUResult func_002017D0(W12InsUTree* t, const u32& v) {
         }
     }
     if (j == 0 || j->key < v) {
-        W12InsUNode* n = func_002018B0(t, y, comp, leftmost, v);
+        W12InsUNode* n = RbTree_InsertNode_S32KeySharedPtr_2(t, y, comp, leftmost, v);
         return W12InsUResult(n, D_00871218);
     }
     return W12InsUResult(j, D_0087121C);
@@ -296,7 +296,7 @@ extern "C" W12InsUResult func_002017D0(W12InsUTree* t, const u32& v) {
 // Family template: insert_unique-style walk of a red-black tree with a one-word unsigned key at node + 0xC
 // (node {left, right, parent, key}; header at tree + 4, root = header's first link). Walk:
 // `y = x; if (v < x->key) { comp = true; x = x->left; } else { j = x; comp = false; x = x->right; leftmost = false; }`;
-// if no such j or j->key < v, the node is inserted by func_0025A0A0(tree, y, comp, leftmost, v) and the result is
+// if no such j or j->key < v, the node is inserted by RbTree_InsertNode_S32KeySharedPtr(tree, y, comp, leftmost, v) and the result is
 // {node, D_0087134C}; otherwise {j, D_00871350}. The two bools are loaded from small-data globals D_0087134C/D_00871350
 // (meaning UNKNOWN; true/false constants by position). Returned through the hidden pointer.
 // MSL layout and names TENTATIVE.
@@ -320,7 +320,7 @@ struct W12InsUResult {
     W12InsUResult(W12InsUNode* n, bool b) : node(n), inserted(b) {}
 };
 #endif
-extern "C" W12InsUNode* func_0025A0A0(W12InsUTree* t, W12InsUNode* parent, bool comp, bool leftmost, const u32& v);
+extern "C" W12InsUNode* RbTree_InsertNode_S32KeySharedPtr(W12InsUTree* t, W12InsUNode* parent, bool comp, bool leftmost, const u32& v);
 extern "C" bool D_0087134C;
 extern "C" bool D_00871350;
 extern "C" W12InsUResult func_00259FC0(W12InsUTree* t, const u32& v) {
@@ -342,7 +342,7 @@ extern "C" W12InsUResult func_00259FC0(W12InsUTree* t, const u32& v) {
         }
     }
     if (j == 0 || j->key < v) {
-        W12InsUNode* n = func_0025A0A0(t, y, comp, leftmost, v);
+        W12InsUNode* n = RbTree_InsertNode_S32KeySharedPtr(t, y, comp, leftmost, v);
         return W12InsUResult(n, D_0087134C);
     }
     return W12InsUResult(j, D_00871350);

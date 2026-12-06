@@ -23,7 +23,7 @@ extern "C" void func_0034EEC0(void* p);
 extern "C" void func_0029BB30(void* p);
 extern "C" void CVector_Construct50(void* p);
 extern "C" void CVector_Construct49(void* p);
-extern "C" void func_00388D30(void* p, s32 a, s32 b);
+extern "C" void CLCube_ConstructByKind(void* p, s32 a, s32 b);
 extern "C" void func_00303F30(void* p);
 extern "C" void CMessageManager_Construct(S509*);
 extern "C" void CMessageManager_Destruct();
@@ -75,7 +75,7 @@ extern "C" char* EnmBraveHeart_Construct(char* t, Prm* p) {
     func_0029BB30(t + 0xCB0);
     CVector_Construct50(t + 0xCF0);
     CVector_Construct49(t + 0xD90);
-    func_00388D30(t + 0xDC4, 0, 1);
+    CLCube_ConstructByKind(t + 0xDC4, 0, 1);
     func_00303F30(t + 0xDCC);
     VAT(0) = D_007ECDB8[0];
     char* m = t;

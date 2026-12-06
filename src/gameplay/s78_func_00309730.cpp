@@ -6,7 +6,7 @@ extern "C" void func_00116D90(void*, f32);
 extern "C" int sq_throwerror(void*, void*);
 extern "C" f32 func_0067B488(f32);
 extern "C" char D_007D2B10[];
-extern "C" int func_00309730(void* p) {
+extern "C" int Standard_SqAcosf(void* p) {
     if (func_00119AD0(p) == 2) {
         s32 i;
         f32 f;
@@ -23,3 +23,4 @@ extern "C" int func_00309730(void* p) {
     }
     return sq_throwerror(p, D_007D2B10);
 }
+/* Standard_SqAcosf was func_00309730 (address 0x00309730); evidence: analysis/naming/names.csv */

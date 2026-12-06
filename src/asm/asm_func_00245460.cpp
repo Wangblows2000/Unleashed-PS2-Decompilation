@@ -33,7 +33,7 @@ extern "C" void CVector_Construct50(void);
 extern "C" void func_00303F30(void);
 extern "C" void func_0034EEC0(void);
 extern "C" void CVector_Construct61(void);
-extern "C" void func_00388D30(void);
+extern "C" void CLCube_ConstructByKind(void);
 extern "C" void CNutsEvil_Construct(void);
 extern "C" void func_003D9970(void);
 extern "C" void CVector_Construct69(void);
@@ -250,7 +250,7 @@ extern "C" asm void CEvilSonic_Construct(void) {
     sw zero, 0x279C(s3)
     addiu a0, s3, 0x2810
     daddu a1, zero, zero
-    jal func_00388D30
+    jal CLCube_ConstructByKind
     daddu a2, zero, zero
     jal func_00253910
     addiu a0, s3, 0x2818

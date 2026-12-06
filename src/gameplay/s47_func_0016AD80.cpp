@@ -4,7 +4,7 @@ class B { public: char pad[0x1C]; virtual void v0(); virtual void v1(); virtual 
 extern "C" {
 void* func_000D6BD0(unsigned n);
 void* CSonicAnimation_Construct(void* p);
-void* func_00388D30(void* p, int a, int b);
+void* CLCube_ConstructByKind(void* p, int a, int b);
 void* func_002F3960(void* p);
 void func_0016AE90(void* o, void* a);
 void func_0016AE60(void* o, void* a);
@@ -19,7 +19,7 @@ void func_0016AD80(B* t) {
     }
     if (!t->f118) {
         void* p = func_000D6BD0(8);
-        if (p) p = func_00388D30(p, 0, 0);
+        if (p) p = CLCube_ConstructByKind(p, 0, 0);
         t->f118 = p;
     }
     void* q = func_000D6BD0(1);

@@ -11,7 +11,7 @@ extern "C" void func_000D15C0(void* a);
 static inline void mid(char* t) { if (t) { char* q = *(char**)(t + 4); if (q) func_000F1B70(t, q); } }
 static inline void dd(char* t) { if (t) { mid(t); func_000D6BF0(t); } }
 struct Obj { void* p; char* cnt; };
-extern "C" Obj* func_0033ED40(Obj* self, char* a1) {
+extern "C" Obj* SharedPtr_ConstructFromRawPtr_B(Obj* self, char* a1) {
     self->p = a1;
     self->cnt = 0;
     char* c = (char*)func_000D6BD0(0x20);
@@ -31,3 +31,4 @@ extern "C" Obj* func_0033ED40(Obj* self, char* a1) {
     func_000E9D30(&self->cnt, a1, a1);
     return self;
 }
+/* SharedPtr_ConstructFromRawPtr_B was func_0033ED40 (address 0x0033ED40); evidence: analysis/naming/names.csv */

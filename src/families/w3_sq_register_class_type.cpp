@@ -25,14 +25,14 @@ void SqClass_InitObjectTableAndHierarchy(UnkSqObject* cls);
 void SquirrelObject_Construct(UnkSqObject* self);
 void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
-s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
+s32 SqPlus_CreateClass(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 FadeAdaptor_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
-    if (func_001F4170(v, &newClass, (void*)func_000D3720, name, base)) {
+    if (SqPlus_CreateClass(v, &newClass, (void*)func_000D3720, name, base)) {
         UnkSqObject f;
         CreateFunction_InObject(&f, &newClass, (void*)FadeAdaptor_SqCtor, D_007A6490, 0);
         SquirrelObject_Destruct(&f, -1);
@@ -72,14 +72,14 @@ void SqClass_InitObjectTableAndHierarchy(UnkSqObject* cls);
 void SquirrelObject_Construct(UnkSqObject* self);
 void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
-s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
+s32 SqPlus_CreateClass(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 CAnim2dObject_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
-    if (func_001F4170(v, &newClass, (void*)func_0021A250, name, base)) {
+    if (SqPlus_CreateClass(v, &newClass, (void*)func_0021A250, name, base)) {
         UnkSqObject f;
         CreateFunction_InObject(&f, &newClass, (void*)func_00219F80, D_007C5B48, 0);
         SquirrelObject_Destruct(&f, -1);
@@ -119,14 +119,14 @@ void SqClass_InitObjectTableAndHierarchy(UnkSqObject* cls);
 void SquirrelObject_Construct(UnkSqObject* self);
 void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
-s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
+s32 SqPlus_CreateClass(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 CAnim2dScene_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
-    if (func_001F4170(v, &newClass, (void*)func_0021D3C0, name, base)) {
+    if (SqPlus_CreateClass(v, &newClass, (void*)func_0021D3C0, name, base)) {
         UnkSqObject f;
         CreateFunction_InObject(&f, &newClass, (void*)func_0021DD30, D_007C5AA8, 0);
         SquirrelObject_Destruct(&f, -1);
@@ -166,14 +166,14 @@ void SqClass_InitObjectTableAndHierarchy(UnkSqObject* cls);
 void SquirrelObject_Construct(UnkSqObject* self);
 void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
-s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
+s32 SqPlus_CreateClass(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 MovieInitializeParameter_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
-    if (func_001F4170(v, &newClass, (void*)func_0023B3F0, name, base)) {
+    if (SqPlus_CreateClass(v, &newClass, (void*)func_0023B3F0, name, base)) {
         UnkSqObject f;
         CreateFunction_InObject(&f, &newClass, (void*)func_0023B200, D_007C7718, 0);
         SquirrelObject_Destruct(&f, -1);
@@ -213,14 +213,14 @@ void SqClass_InitObjectTableAndHierarchy(UnkSqObject* cls);
 void SquirrelObject_Construct(UnkSqObject* self);
 void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
-s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
+s32 SqPlus_CreateClass(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 MovieManager_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
-    if (func_001F4170(v, &newClass, (void*)func_0023C690, name, base)) {
+    if (SqPlus_CreateClass(v, &newClass, (void*)func_0023C690, name, base)) {
         UnkSqObject f;
         CreateFunction_InObject(&f, &newClass, (void*)func_0023C490, D_007C76F8, 0);
         SquirrelObject_Destruct(&f, -1);
@@ -260,14 +260,14 @@ void SqClass_InitObjectTableAndHierarchy(UnkSqObject* cls);
 void SquirrelObject_Construct(UnkSqObject* self);
 void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
-s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
+s32 SqPlus_CreateClass(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 SimpleModel_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
-    if (func_001F4170(v, &newClass, (void*)func_0029FDF0, name, base)) {
+    if (SqPlus_CreateClass(v, &newClass, (void*)func_0029FDF0, name, base)) {
         UnkSqObject f;
         CreateFunction_InObject(&f, &newClass, (void*)func_0029FE00, D_007CCD68, 0);
         SquirrelObject_Destruct(&f, -1);
@@ -307,14 +307,14 @@ void SqClass_InitObjectTableAndHierarchy(UnkSqObject* cls);
 void SquirrelObject_Construct(UnkSqObject* self);
 void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
-s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
+s32 SqPlus_CreateClass(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 FreeCursor_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
-    if (func_001F4170(v, &newClass, (void*)func_002B9BB0, name, base)) {
+    if (SqPlus_CreateClass(v, &newClass, (void*)func_002B9BB0, name, base)) {
         UnkSqObject f;
         CreateFunction_InObject(&f, &newClass, (void*)func_002B9BC0, D_007CE378, 0);
         SquirrelObject_Destruct(&f, -1);
@@ -354,14 +354,14 @@ void SqClass_InitObjectTableAndHierarchy(UnkSqObject* cls);
 void SquirrelObject_Construct(UnkSqObject* self);
 void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
-s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
+s32 SqPlus_CreateClass(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 WorldMap_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
-    if (func_001F4170(v, &newClass, (void*)func_002C7C60, name, base)) {
+    if (SqPlus_CreateClass(v, &newClass, (void*)func_002C7C60, name, base)) {
         UnkSqObject f;
         CreateFunction_InObject(&f, &newClass, (void*)WorldMap_SqCtor, D_007CEF00, 0);
         SquirrelObject_Destruct(&f, -1);
@@ -401,14 +401,14 @@ void SqClass_InitObjectTableAndHierarchy(UnkSqObject* cls);
 void SquirrelObject_Construct(UnkSqObject* self);
 void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
-s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
+s32 SqPlus_CreateClass(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 clOneFileSp_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
-    if (func_001F4170(v, &newClass, (void*)func_00224C80, name, base)) {
+    if (SqPlus_CreateClass(v, &newClass, (void*)func_00224C80, name, base)) {
         UnkSqObject f;
         CreateFunction_InObject(&f, &newClass, (void*)func_002E2B30, D_007D02F8, 0);
         SquirrelObject_Destruct(&f, -1);
@@ -448,14 +448,14 @@ void SqClass_InitObjectTableAndHierarchy(UnkSqObject* cls);
 void SquirrelObject_Construct(UnkSqObject* self);
 void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
-s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
+s32 SqPlus_CreateClass(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 clAllOne_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
-    if (func_001F4170(v, &newClass, (void*)func_002CB7D0, name, base)) {
+    if (SqPlus_CreateClass(v, &newClass, (void*)func_002CB7D0, name, base)) {
         UnkSqObject f;
         CreateFunction_InObject(&f, &newClass, (void*)func_002E5040, D_007D02A8, 0);
         SquirrelObject_Destruct(&f, -1);
@@ -495,14 +495,14 @@ void SqClass_InitObjectTableAndHierarchy(UnkSqObject* cls);
 void SquirrelObject_Construct(UnkSqObject* self);
 void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
-s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
+s32 SqPlus_CreateClass(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 SFreeCameraParam_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
-    if (func_001F4170(v, &newClass, (void*)func_003045D0, name, base)) {
+    if (SqPlus_CreateClass(v, &newClass, (void*)func_003045D0, name, base)) {
         UnkSqObject f;
         CreateFunction_InObject(&f, &newClass, (void*)func_00304380, D_007D2800, 0);
         SquirrelObject_Destruct(&f, -1);
@@ -542,14 +542,14 @@ void SqClass_InitObjectTableAndHierarchy(UnkSqObject* cls);
 void SquirrelObject_Construct(UnkSqObject* self);
 void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
-s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
+s32 SqPlus_CreateClass(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 CameraControlParameter_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
-    if (func_001F4170(v, &newClass, (void*)func_00305140, name, base)) {
+    if (SqPlus_CreateClass(v, &newClass, (void*)func_00305140, name, base)) {
         UnkSqObject f;
         CreateFunction_InObject(&f, &newClass, (void*)func_00304EE0, D_007D27E0, 0);
         SquirrelObject_Destruct(&f, -1);
@@ -589,14 +589,14 @@ void SqClass_InitObjectTableAndHierarchy(UnkSqObject* cls);
 void SquirrelObject_Construct(UnkSqObject* self);
 void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
-s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
+s32 SqPlus_CreateClass(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 TObjCamera_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
-    if (func_001F4170(v, &newClass, (void*)func_002CB7C0, name, base)) {
+    if (SqPlus_CreateClass(v, &newClass, (void*)func_002CB7C0, name, base)) {
         UnkSqObject f;
         CreateFunction_InObject(&f, &newClass, (void*)TObjCamera_SqCtor, D_007D27C0, 0);
         SquirrelObject_Destruct(&f, -1);
@@ -636,14 +636,14 @@ void SqClass_InitObjectTableAndHierarchy(UnkSqObject* cls);
 void SquirrelObject_Construct(UnkSqObject* self);
 void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
-s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
+s32 SqPlus_CreateClass(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 func_00309CD0(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
-    if (func_001F4170(v, &newClass, (void*)func_003081E0, name, base)) {
+    if (SqPlus_CreateClass(v, &newClass, (void*)func_003081E0, name, base)) {
         UnkSqObject f;
         CreateFunction_InObject(&f, &newClass, (void*)func_00308010, D_007D2968, 0);
         SquirrelObject_Destruct(&f, -1);
@@ -683,14 +683,14 @@ void SqClass_InitObjectTableAndHierarchy(UnkSqObject* cls);
 void SquirrelObject_Construct(UnkSqObject* self);
 void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
-s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
+s32 SqPlus_CreateClass(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 func_0030A3A0(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
-    if (func_001F4170(v, &newClass, (void*)func_003083E0, name, base)) {
+    if (SqPlus_CreateClass(v, &newClass, (void*)func_003083E0, name, base)) {
         UnkSqObject f;
         CreateFunction_InObject(&f, &newClass, (void*)func_003081F0, D_007D2928, 0);
         SquirrelObject_Destruct(&f, -1);
@@ -730,14 +730,14 @@ void SqClass_InitObjectTableAndHierarchy(UnkSqObject* cls);
 void SquirrelObject_Construct(UnkSqObject* self);
 void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
-s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
+s32 SqPlus_CreateClass(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 CMatrix_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
-    if (func_001F4170(v, &newClass, (void*)func_003073C0, name, base)) {
+    if (SqPlus_CreateClass(v, &newClass, (void*)func_003073C0, name, base)) {
         UnkSqObject f;
         CreateFunction_InObject(&f, &newClass, (void*)func_0030B600, D_007D2FD8, 0);
         SquirrelObject_Destruct(&f, -1);
@@ -777,14 +777,14 @@ void SqClass_InitObjectTableAndHierarchy(UnkSqObject* cls);
 void SquirrelObject_Construct(UnkSqObject* self);
 void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
-s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
+s32 SqPlus_CreateClass(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 CQuaternion_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
-    if (func_001F4170(v, &newClass, (void*)func_002A2710, name, base)) {
+    if (SqPlus_CreateClass(v, &newClass, (void*)func_002A2710, name, base)) {
         UnkSqObject f;
         CreateFunction_InObject(&f, &newClass, (void*)func_00312C00, D_007D3330, 0);
         SquirrelObject_Destruct(&f, -1);
@@ -824,14 +824,14 @@ void SqClass_InitObjectTableAndHierarchy(UnkSqObject* cls);
 void SquirrelObject_Construct(UnkSqObject* self);
 void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
-s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
+s32 SqPlus_CreateClass(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 CVectorSq_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
-    if (func_001F4170(v, &newClass, (void*)func_0021FF90, name, base)) {
+    if (SqPlus_CreateClass(v, &newClass, (void*)func_0021FF90, name, base)) {
         UnkSqObject f;
         CreateFunction_InObject(&f, &newClass, (void*)func_00317900, D_007D3558, 0);
         SquirrelObject_Destruct(&f, -1);
@@ -871,14 +871,14 @@ void SqClass_InitObjectTableAndHierarchy(UnkSqObject* cls);
 void SquirrelObject_Construct(UnkSqObject* self);
 void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
-s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
+s32 SqPlus_CreateClass(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 CPadInfo_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
-    if (func_001F4170(v, &newClass, (void*)func_002BC350, name, base)) {
+    if (SqPlus_CreateClass(v, &newClass, (void*)func_002BC350, name, base)) {
         UnkSqObject f;
         CreateFunction_InObject(&f, &newClass, (void*)CPadInfo_SqCtor, D_007D36B8, 0);
         SquirrelObject_Destruct(&f, -1);
@@ -918,14 +918,14 @@ void SqClass_InitObjectTableAndHierarchy(UnkSqObject* cls);
 void SquirrelObject_Construct(UnkSqObject* self);
 void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
-s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
+s32 SqPlus_CreateClass(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 CConverse_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
-    if (func_001F4170(v, &newClass, (void*)func_00352100, name, base)) {
+    if (SqPlus_CreateClass(v, &newClass, (void*)func_00352100, name, base)) {
         UnkSqObject f;
         CreateFunction_InObject(&f, &newClass, (void*)func_00351EA0, D_007E9970, 0);
         SquirrelObject_Destruct(&f, -1);
@@ -965,14 +965,14 @@ void SqClass_InitObjectTableAndHierarchy(UnkSqObject* cls);
 void SquirrelObject_Construct(UnkSqObject* self);
 void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
-s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
+s32 SqPlus_CreateClass(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 HeapManager_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
-    if (func_001F4170(v, &newClass, (void*)func_00359FF0, name, base)) {
+    if (SqPlus_CreateClass(v, &newClass, (void*)func_00359FF0, name, base)) {
         UnkSqObject f;
         CreateFunction_InObject(&f, &newClass, (void*)HeapManager_SqCtor, D_007E9CB8, 0);
         SquirrelObject_Destruct(&f, -1);
@@ -1012,14 +1012,14 @@ void SqClass_InitObjectTableAndHierarchy(UnkSqObject* cls);
 void SquirrelObject_Construct(UnkSqObject* self);
 void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
-s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
+s32 SqPlus_CreateClass(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 CSoundSq_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
-    if (func_001F4170(v, &newClass, (void*)func_0035F5C0, name, base)) {
+    if (SqPlus_CreateClass(v, &newClass, (void*)func_0035F5C0, name, base)) {
         UnkSqObject f;
         CreateFunction_InObject(&f, &newClass, (void*)func_0035F3C0, D_007EACD0, 0);
         SquirrelObject_Destruct(&f, -1);
@@ -1059,14 +1059,14 @@ void SqClass_InitObjectTableAndHierarchy(UnkSqObject* cls);
 void SquirrelObject_Construct(UnkSqObject* self);
 void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
-s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
+s32 SqPlus_CreateClass(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 CScenarioManager_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
-    if (func_001F4170(v, &newClass, (void*)func_00372AA0, name, base)) {
+    if (SqPlus_CreateClass(v, &newClass, (void*)func_00372AA0, name, base)) {
         UnkSqObject f;
         CreateFunction_InObject(&f, &newClass, (void*)CScenarioManager_SqDefaultConstruct, D_007EC988, 0);
         SquirrelObject_Destruct(&f, -1);
@@ -1106,14 +1106,14 @@ void SqClass_InitObjectTableAndHierarchy(UnkSqObject* cls);
 void SquirrelObject_Construct(UnkSqObject* self);
 void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
-s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
+s32 SqPlus_CreateClass(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 ModeSwitch_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
-    if (func_001F4170(v, &newClass, (void*)func_003C8360, name, base)) {
+    if (SqPlus_CreateClass(v, &newClass, (void*)func_003C8360, name, base)) {
         UnkSqObject f;
         CreateFunction_InObject(&f, &newClass, (void*)func_003C8190, D_007F28E8, 0);
         SquirrelObject_Destruct(&f, -1);
@@ -1153,14 +1153,14 @@ void SqClass_InitObjectTableAndHierarchy(UnkSqObject* cls);
 void SquirrelObject_Construct(UnkSqObject* self);
 void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
-s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
+s32 SqPlus_CreateClass(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 CGameSetting_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
-    if (func_001F4170(v, &newClass, (void*)func_003C9060, name, base)) {
+    if (SqPlus_CreateClass(v, &newClass, (void*)func_003C9060, name, base)) {
         UnkSqObject f;
         CreateFunction_InObject(&f, &newClass, (void*)func_003C8E90, D_007F29B8, 0);
         SquirrelObject_Destruct(&f, -1);
@@ -1200,14 +1200,14 @@ void SqClass_InitObjectTableAndHierarchy(UnkSqObject* cls);
 void SquirrelObject_Construct(UnkSqObject* self);
 void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
-s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
+s32 SqPlus_CreateClass(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 TChipTalk_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
-    if (func_001F4170(v, &newClass, (void*)func_003F5CB0, name, base)) {
+    if (SqPlus_CreateClass(v, &newClass, (void*)func_003F5CB0, name, base)) {
         UnkSqObject f;
         CreateFunction_InObject(&f, &newClass, (void*)func_003F5AB0, D_007F5B80, 0);
         SquirrelObject_Destruct(&f, -1);
@@ -1247,14 +1247,14 @@ void SqClass_InitObjectTableAndHierarchy(UnkSqObject* cls);
 void SquirrelObject_Construct(UnkSqObject* self);
 void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
-s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
+s32 SqPlus_CreateClass(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 CNutsMovie_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
-    if (func_001F4170(v, &newClass, (void*)func_003FC490, name, base)) {
+    if (SqPlus_CreateClass(v, &newClass, (void*)func_003FC490, name, base)) {
         UnkSqObject f;
         CreateFunction_InObject(&f, &newClass, (void*)CNutsMovie_SqCtor, D_007F5E78, 0);
         SquirrelObject_Destruct(&f, -1);
@@ -1294,14 +1294,14 @@ void SqClass_InitObjectTableAndHierarchy(UnkSqObject* cls);
 void SquirrelObject_Construct(UnkSqObject* self);
 void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
-s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
+s32 SqPlus_CreateClass(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 TNPCModel_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
-    if (func_001F4170(v, &newClass, (void*)func_00407E50, name, base)) {
+    if (SqPlus_CreateClass(v, &newClass, (void*)func_00407E50, name, base)) {
         UnkSqObject f;
         CreateFunction_InObject(&f, &newClass, (void*)func_00407C50, D_007F6D68, 0);
         SquirrelObject_Destruct(&f, -1);
@@ -1341,14 +1341,14 @@ void SqClass_InitObjectTableAndHierarchy(UnkSqObject* cls);
 void SquirrelObject_Construct(UnkSqObject* self);
 void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
-s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
+s32 SqPlus_CreateClass(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 CMainSeqManager_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
-    if (func_001F4170(v, &newClass, (void*)func_0040EC00, name, base)) {
+    if (SqPlus_CreateClass(v, &newClass, (void*)func_0040EC00, name, base)) {
         UnkSqObject f;
         CreateFunction_InObject(&f, &newClass, (void*)func_0040E9E0, D_007F7328, 0);
         SquirrelObject_Destruct(&f, -1);
@@ -1388,14 +1388,14 @@ void SqClass_InitObjectTableAndHierarchy(UnkSqObject* cls);
 void SquirrelObject_Construct(UnkSqObject* self);
 void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
-s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
+s32 SqPlus_CreateClass(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 clNPCScreenEffect_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
-    if (func_001F4170(v, &newClass, (void*)func_0042C680, name, base)) {
+    if (SqPlus_CreateClass(v, &newClass, (void*)func_0042C680, name, base)) {
         UnkSqObject f;
         CreateFunction_InObject(&f, &newClass, (void*)clNPCScreenEffect_SqCtor, D_007F8FF0, 0);
         SquirrelObject_Destruct(&f, -1);
@@ -1435,14 +1435,14 @@ void SqClass_InitObjectTableAndHierarchy(UnkSqObject* cls);
 void SquirrelObject_Construct(UnkSqObject* self);
 void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
-s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
+s32 SqPlus_CreateClass(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 TTalkQTE_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
-    if (func_001F4170(v, &newClass, (void*)func_0047BBA0, name, base)) {
+    if (SqPlus_CreateClass(v, &newClass, (void*)func_0047BBA0, name, base)) {
         UnkSqObject f;
         CreateFunction_InObject(&f, &newClass, (void*)func_0047B9A0, D_007FE2A8, 0);
         SquirrelObject_Destruct(&f, -1);

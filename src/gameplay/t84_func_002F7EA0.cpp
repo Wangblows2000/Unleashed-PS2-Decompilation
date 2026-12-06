@@ -29,7 +29,7 @@ public:
     virtual void v0();
 };
 extern "C" void func_0010C250(void* p, T84Nm n, CMessageProcess_MessageCallBase* o);
-extern "C" void func_002F7EA0(void* self, void* p) {
+extern "C" void CEvilEnemyMan_BuildMessageTable(void* self, void* p) {
     {
         T84Nm n(D_007A9978);
         func_0010C250(p, n, new CMessageProcess_CMessageCallImp_CEvilEnemyMan_Message_MsgYouGoIntoSwitchID(D_0075F350));
@@ -39,3 +39,4 @@ extern "C" void func_002F7EA0(void* self, void* p) {
         func_0010C250(p, n, new CMessageProcess_CMessageCallImp_CEvilEnemyMan_Message_MsgYouGoOutFromSwitchID(D_0075F360));
     }
 }
+/* CEvilEnemyMan_BuildMessageTable was func_002F7EA0 (address 0x002F7EA0); evidence: analysis/naming/names.csv */

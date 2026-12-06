@@ -25,7 +25,7 @@ void func_00539F80(void*, void (*)(), void*);
 int func_002AF780(char*, int, void*, int, int);
 int func_001ED7D0(int, int, int);
 UnkVirt_004C65A0* func_001ED790(int, int, int);
-void func_004C6BD0(void*, int);
+void GimEntrWarpGate_SendMsgSetOutOfControl(void*, int);
 void func_004C6CF0(void*);
 int func_002AF860(char*, int);
 int func_00364F90();
@@ -91,7 +91,7 @@ extern "C" void GimEntrWarpGate_vfunc03(S12c4C65A0* self) {
                 o->v45(&m);
             }
         }
-        func_004C6BD0(self, 1);
+        GimEntrWarpGate_SendMsgSetOutOfControl(self, 1);
         func_004C6CF0(self);
         self->f1A8 = 1;
         break;
@@ -99,7 +99,7 @@ extern "C" void GimEntrWarpGate_vfunc03(S12c4C65A0* self) {
         if (!func_002AF860(GetA(), self->f1A4)) self->f1A8 = 2;
         break;
     case 2: {
-        func_004C6BD0(self, 0);
+        GimEntrWarpGate_SendMsgSetOutOfControl(self, 0);
         int k = self->f19C;
         func_0036B990(func_00364F90(), 1);
         switch (func_00368520(func_00364F90())) {

@@ -3,7 +3,7 @@
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000E9D30(void);
 extern "C" void func_00164940(void);
-extern "C" void func_00164AF0(void);
+extern "C" void CStateMachineBase_CInterpolator_SharedCountConstruct(void);
 #pragma schedule off
 extern "C" asm void func_00164990(void) {
     addiu sp, sp, -0x80
@@ -49,7 +49,7 @@ L00164A28:
     addiu s2, s5, 0x10
     daddu a1, s0, zero
     addiu a0, s2, 0x4
-    jal func_00164AF0
+    jal CStateMachineBase_CInterpolator_SharedCountConstruct
     sw s0, 0x10(s5)
     addiu a0, s2, 0x4
     daddu a1, s0, zero

@@ -53,7 +53,7 @@ extern "C" void func_000EA310(void* self) {
 
 /* SLUS_218.46 0x00215E00 (64 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: a scoped temporary object: constructed by func_00215E40(&tmp), used by
+// Family template: a scoped temporary object: constructed by SharedPtr_ConstructFromRawPtr_C(&tmp), used by
 // func_000EA220(&tmp, this), then destroyed by its destructor func_000E8590(&tmp, -1) (MW complete-object flag).
 // Written with address-based calls because the class is unknown; the temporary occupies 8 bytes.
 // SYMBOL: func_00215E00
@@ -65,12 +65,12 @@ struct W4Tmp8 {
     u32 unk4;
 };
 #endif
-extern "C" void func_00215E40(W4Tmp8* tmp);
+extern "C" void SharedPtr_ConstructFromRawPtr_C(W4Tmp8* tmp);
 extern "C" void func_000EA220(W4Tmp8* tmp, void* self);
 extern "C" void func_000E8590(W4Tmp8* tmp, s32 flags);
 extern "C" void func_00215E00(void* self) {
     W4Tmp8 tmp;
-    func_00215E40(&tmp);
+    SharedPtr_ConstructFromRawPtr_C(&tmp);
     func_000EA220(&tmp, self);
     func_000E8590(&tmp, -1);
 }
@@ -103,7 +103,7 @@ extern "C" void func_00215F20(void* self) {
 
 /* SLUS_218.46 0x0040D370 (64 bytes) */
 #if FAMILY_INSTANCE == 4
-// Family template: a scoped temporary object: constructed by func_0040D3B0(&tmp), used by
+// Family template: a scoped temporary object: constructed by SharedPtr_ConstructFromRawPtr(&tmp), used by
 // func_000EA220(&tmp, this), then destroyed by its destructor func_000E8590(&tmp, -1) (MW complete-object flag).
 // Written with address-based calls because the class is unknown; the temporary occupies 8 bytes.
 // SYMBOL: func_0040D370
@@ -115,12 +115,12 @@ struct W4Tmp8 {
     u32 unk4;
 };
 #endif
-extern "C" void func_0040D3B0(W4Tmp8* tmp);
+extern "C" void SharedPtr_ConstructFromRawPtr(W4Tmp8* tmp);
 extern "C" void func_000EA220(W4Tmp8* tmp, void* self);
 extern "C" void func_000E8590(W4Tmp8* tmp, s32 flags);
 extern "C" void func_0040D370(void* self) {
     W4Tmp8 tmp;
-    func_0040D3B0(&tmp);
+    SharedPtr_ConstructFromRawPtr(&tmp);
     func_000EA220(&tmp, self);
     func_000E8590(&tmp, -1);
 }

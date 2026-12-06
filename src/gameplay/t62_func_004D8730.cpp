@@ -18,7 +18,7 @@ extern "C" s32 D_00804F98[];
 extern "C" T62Fn EnmDarkGaiaEye_CStateStandby_MakeSharedPtr_MakeFunction0();
 extern "C" void func_00161CB0(UnkVirt_004D8730* m, CO_000DCC90_000D2760* a, T62Fn* f);
 extern "C" void func_00163B50(UnkVirt_004D8730* m);
-extern "C" void func_004D8730(T62Owner* s) {
+extern "C" void EnmDarkGaiaEye_StartStandbyState(T62Owner* s) {
     s->m.v2(s);
     {
         CO_000DCC90_000D2760 a(D_00804F98[0]);
@@ -27,3 +27,4 @@ extern "C" void func_004D8730(T62Owner* s) {
     }
     func_00163B50(&s->m);
 }
+/* EnmDarkGaiaEye_StartStandbyState was func_004D8730 (address 0x004D8730); evidence: analysis/naming/names.csv */

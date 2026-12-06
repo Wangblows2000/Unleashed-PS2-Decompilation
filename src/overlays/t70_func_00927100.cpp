@@ -46,9 +46,9 @@ s32 sq_getinteger_Wrapper4(T70Z c, void* d, s32 n);
 void func_00119B70(void* d);
 void* func_000D6BE0(int n);
 void func_0067ECC8(void* p, s32 v, s32 n);
-s32 func_002A4170(void* self, void* src, const char* key, s32 def);
-f32 func_002A36E0(void* self, const CD_SquirrelObject& t, const char* k1, const char* k2, f32 def);
-s32 func_002A4650(void* self, const CD_SquirrelObject& t, const char* key, s32 def);
+s32 ScriptTable_GetBoolOrDefault(void* self, void* src, const char* key, s32 def);
+f32 ScriptTable_GetFloatAtKeyKey(void* self, const CD_SquirrelObject& t, const char* k1, const char* k2, f32 def);
+s32 ScriptTable_GetInt(void* self, const CD_SquirrelObject& t, const char* key, s32 def);
 }
 static inline s32 get_int(const CD_SquirrelObject& t) {
     sq_pushobject(D_00872F70, t.y);
@@ -65,24 +65,24 @@ extern "C" void EnmBigChaser_CBigChaserParam_vfunc00_ENM_DAY(S_00927100* self, v
             self->p64[i] = get_int(SquirrelObject_GetValueInt(func_001F5340(src, D_00944A90), i));
         }
     }
-    self->i60 = func_002A4170(self, src, D_00944A98, 0);
+    self->i60 = ScriptTable_GetBoolOrDefault(self, src, D_00944A98, 0);
     if (func_001F5230(src, D_00944AA8)) {
         CD_SquirrelObject t = func_001F5340(src, D_00944AA8);
-        self->f20 = func_002A36E0(self, t, D_00944AB8, D_00944AC8, 0.0f);
-        self->f24 = func_002A36E0(self, t, D_00944AB8, D_00944AD0, 1.0f);
-        self->f28 = func_002A36E0(self, t, D_00944AB8, D_00944AD8, -14.0f);
-        self->f30 = func_002A36E0(self, t, D_00944AE0, D_00944AC8, 0.0f);
-        self->f34 = func_002A36E0(self, t, D_00944AE0, D_00944AD0, 0.0f);
-        self->f38 = func_002A36E0(self, t, D_00944AE0, D_00944AD8, 0.0f);
+        self->f20 = ScriptTable_GetFloatAtKeyKey(self, t, D_00944AB8, D_00944AC8, 0.0f);
+        self->f24 = ScriptTable_GetFloatAtKeyKey(self, t, D_00944AB8, D_00944AD0, 1.0f);
+        self->f28 = ScriptTable_GetFloatAtKeyKey(self, t, D_00944AB8, D_00944AD8, -14.0f);
+        self->f30 = ScriptTable_GetFloatAtKeyKey(self, t, D_00944AE0, D_00944AC8, 0.0f);
+        self->f34 = ScriptTable_GetFloatAtKeyKey(self, t, D_00944AE0, D_00944AD0, 0.0f);
+        self->f38 = ScriptTable_GetFloatAtKeyKey(self, t, D_00944AE0, D_00944AD8, 0.0f);
     }
     if (func_001F5230(src, D_00944AF0)) {
         CD_SquirrelObject t = func_001F5340(src, D_00944AF0);
-        self->f40 = func_002A36E0(self, t, D_00944AB8, D_00944AC8, 0.0f);
-        self->f44 = func_002A36E0(self, t, D_00944AB8, D_00944AD0, 1.0f);
-        self->f48 = func_002A36E0(self, t, D_00944AB8, D_00944AD8, -14.0f);
-        self->f50 = func_002A36E0(self, t, D_00944AE0, D_00944AC8, 0.0f);
-        self->f54 = func_002A36E0(self, t, D_00944AE0, D_00944AD0, 0.0f);
-        self->f58 = func_002A36E0(self, t, D_00944AE0, D_00944AD8, 0.0f);
+        self->f40 = ScriptTable_GetFloatAtKeyKey(self, t, D_00944AB8, D_00944AC8, 0.0f);
+        self->f44 = ScriptTable_GetFloatAtKeyKey(self, t, D_00944AB8, D_00944AD0, 1.0f);
+        self->f48 = ScriptTable_GetFloatAtKeyKey(self, t, D_00944AB8, D_00944AD8, -14.0f);
+        self->f50 = ScriptTable_GetFloatAtKeyKey(self, t, D_00944AE0, D_00944AC8, 0.0f);
+        self->f54 = ScriptTable_GetFloatAtKeyKey(self, t, D_00944AE0, D_00944AD0, 0.0f);
+        self->f58 = ScriptTable_GetFloatAtKeyKey(self, t, D_00944AE0, D_00944AD8, 0.0f);
     }
     if (func_001F5230(src, D_00944B08)) {
         CD_SquirrelObject t = func_001F5340(src, D_00944B08);
@@ -99,9 +99,9 @@ extern "C" void EnmBigChaser_CBigChaserParam_vfunc00_ENM_DAY(S_00927100* self, v
                     E3* e3 = e2->p;
                     for (s32 k = 0; k < e2->n; k++, e3++) {
                         CD_SquirrelObject c = SquirrelObject_GetValueInt(SquirrelObject_GetValueInt(t, j), k);
-                        e3->type = func_002A4650(self, c, D_00944B18, -1);
-                        e3->val = (f32)func_002A4650(self, c, D_00944B28, -1);
-                        e3->h = func_002A4650(self, c, D_00944B30, e3->type == 5 ? 0xB4 : 0);
+                        e3->type = ScriptTable_GetInt(self, c, D_00944B18, -1);
+                        e3->val = (f32)ScriptTable_GetInt(self, c, D_00944B28, -1);
+                        e3->h = ScriptTable_GetInt(self, c, D_00944B30, e3->type == 5 ? 0xB4 : 0);
                         if (e3->type >= 0 && e3->val >= 0.0f) e3->flag = 1;
                     }
                 }

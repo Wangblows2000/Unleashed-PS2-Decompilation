@@ -4,7 +4,7 @@ extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_001ED750(void);
 extern "C" void Message_MsgScenarioStageFinishAction_MakeSharedPtr(void);
 #pragma schedule off
-extern "C" asm void func_00331C90(void) {
+extern "C" asm void MnResult_SendMsgScenarioStageFinishAction(void) {
     addiu sp, sp, -0x40
     addiu v0, zero, 0x1
     sd ra, 0x10(sp)
@@ -106,4 +106,4 @@ L00331DF8:
     addiu sp, sp, 0x40
 }
 #pragma schedule on
-
+/* MnResult_SendMsgScenarioStageFinishAction was func_00331C90 (address 0x00331C90); evidence: analysis/naming/names.csv */

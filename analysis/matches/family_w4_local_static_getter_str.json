@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w4_local_static_getter_str.cpp",
  "template_sha256": "6aa2a9bc654190597633af77ada7a900fa227a4dedccc4cc87bccc7703f0f595",
  "generated_source": "src/families/w4_local_static_getter_str.cpp",
- "generated_source_sha256": "be38a596de3994c6745b41a86356de223d67b1421430f2614fd135098e714b5b",
+ "generated_source_sha256": "ff0a4e5a76bbe0af8f693927e740c0024d20119d4c58035259c54cf9cf9483bc",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -32,7 +32,8 @@
    },
    "original_bytes_sha256": "366dd38217a82e3fa5d27d6a202c6b29e6ed31da3687b08522203e1e1de5e45b",
    "compiled_function_sha256": "a6083c0b95ef2946ae3caf2a5bb3f48019f49c6abefd7395597c2056547f1627",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00266DB0"
   },
   {
    "module": "SLUS_218.46",
@@ -54,7 +55,8 @@
    },
    "original_bytes_sha256": "4a8d971017ba9ce038ed25e0286f1095ad8b7a9c3f2cff0ab92e7b9a98379b35",
    "compiled_function_sha256": "a6083c0b95ef2946ae3caf2a5bb3f48019f49c6abefd7395597c2056547f1627",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0027F480"
   },
   {
    "module": "SLUS_218.46",
@@ -76,13 +78,14 @@
    },
    "original_bytes_sha256": "8d9909af79a49416d617e4c9da89e816dc1c3b1cc74e71fe0d2d986b736e9c60",
    "compiled_function_sha256": "a6083c0b95ef2946ae3caf2a5bb3f48019f49c6abefd7395597c2056547f1627",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_002AC5D0"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x002B2470",
    "size": 96,
-   "symbol": "func_002B2470",
+   "symbol": "GetStaticString_Player2DNormal",
    "instance": 3,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -98,13 +101,14 @@
    },
    "original_bytes_sha256": "9fca87d7ae9624e562b2bbbab703450c57c9fb899c00f8249ef15d09eac72a3d",
    "compiled_function_sha256": "a6083c0b95ef2946ae3caf2a5bb3f48019f49c6abefd7395597c2056547f1627",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_002B2470"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x002B6F90",
    "size": 96,
-   "symbol": "func_002B6F90",
+   "symbol": "GetStaticString_Player3DNormal",
    "instance": 4,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -120,13 +124,14 @@
    },
    "original_bytes_sha256": "fafdfd35781f718cf13b2bd96b73b83398ae83e7e8d83415ffc5329a98d8763b",
    "compiled_function_sha256": "a6083c0b95ef2946ae3caf2a5bb3f48019f49c6abefd7395597c2056547f1627",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_002B6F90"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x002D6C70",
    "size": 96,
-   "symbol": "func_002D6C70",
+   "symbol": "GetStaticString_Player3DDead",
    "instance": 5,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -142,13 +147,14 @@
    },
    "original_bytes_sha256": "2fd854e964985b34d6e2bb9e454b40dee314dc861fca55caedce09a4ac2b27d8",
    "compiled_function_sha256": "a6083c0b95ef2946ae3caf2a5bb3f48019f49c6abefd7395597c2056547f1627",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_002D6C70"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x002D92D0",
    "size": 96,
-   "symbol": "func_002D92D0",
+   "symbol": "GetStaticString_Player3DForward",
    "instance": 6,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -164,13 +170,14 @@
    },
    "original_bytes_sha256": "c02063e73e1058290082484da778f58e8650721e96dabacb1f6ad27a0d4b21f8",
    "compiled_function_sha256": "a6083c0b95ef2946ae3caf2a5bb3f48019f49c6abefd7395597c2056547f1627",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_002D92D0"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x002DDA70",
    "size": 96,
-   "symbol": "func_002DDA70",
+   "symbol": "GetStaticString_EvilPath",
    "instance": 7,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -186,13 +193,14 @@
    },
    "original_bytes_sha256": "e4e684023be2fa61c79cadb691fa0662096ff034b191c2193a8ab273d84f27ae",
    "compiled_function_sha256": "a6083c0b95ef2946ae3caf2a5bb3f48019f49c6abefd7395597c2056547f1627",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_002DDA70"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00303C70",
    "size": 96,
-   "symbol": "func_00303C70",
+   "symbol": "GetStaticString_SonicPath",
    "instance": 8,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -208,13 +216,14 @@
    },
    "original_bytes_sha256": "971a1002a82b14c6d9b3d246a5e4f1c5fdb7eada2bda9e3d4f4cb5e4a47610c1",
    "compiled_function_sha256": "a6083c0b95ef2946ae3caf2a5bb3f48019f49c6abefd7395597c2056547f1627",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00303C70"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00323080",
    "size": 96,
-   "symbol": "func_00323080",
+   "symbol": "GetStaticString_SonicFix",
    "instance": 9,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -230,13 +239,14 @@
    },
    "original_bytes_sha256": "e54f795edaaba4588f42af3a890b652fc41c538c63f3e3d61a724c9c94d2407a",
    "compiled_function_sha256": "a6083c0b95ef2946ae3caf2a5bb3f48019f49c6abefd7395597c2056547f1627",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00323080"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00323DE0",
    "size": 96,
-   "symbol": "func_00323DE0",
+   "symbol": "GetStaticString_Sonic2PosC",
    "instance": 10,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -252,13 +262,14 @@
    },
    "original_bytes_sha256": "fef7ef36bd95a987251122f856e7bc5be2bc5957e6f3486ba3a53628134fc9a4",
    "compiled_function_sha256": "a6083c0b95ef2946ae3caf2a5bb3f48019f49c6abefd7395597c2056547f1627",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00323DE0"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00324800",
    "size": 96,
-   "symbol": "func_00324800",
+   "symbol": "GetStaticString_Sonic2PosB",
    "instance": 11,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -274,13 +285,14 @@
    },
    "original_bytes_sha256": "c64f05d046ec50046567e064833a47e44f3be8d1704f0129f214f64db6776f47",
    "compiled_function_sha256": "a6083c0b95ef2946ae3caf2a5bb3f48019f49c6abefd7395597c2056547f1627",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00324800"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00329D70",
    "size": 96,
-   "symbol": "func_00329D70",
+   "symbol": "GetStaticString_SonicHorizon",
    "instance": 12,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -296,13 +308,14 @@
    },
    "original_bytes_sha256": "9fae34b22c9e6927e784616c7f93eddad3678f5bfc3330aa77e61e9e1b4c0e57",
    "compiled_function_sha256": "a6083c0b95ef2946ae3caf2a5bb3f48019f49c6abefd7395597c2056547f1627",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00329D70"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x0032B830",
    "size": 96,
-   "symbol": "func_0032B830",
+   "symbol": "GetStaticString_SonicOffset",
    "instance": 13,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -318,13 +331,14 @@
    },
    "original_bytes_sha256": "7ca811d1fdbdfd6a6827ee5fc3ea82732ac438b7d300e5da314815ce55cf84c3",
    "compiled_function_sha256": "a6083c0b95ef2946ae3caf2a5bb3f48019f49c6abefd7395597c2056547f1627",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0032B830"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x0035BCE0",
    "size": 96,
-   "symbol": "func_0035BCE0",
+   "symbol": "GetStaticString_Sonic2Pos",
    "instance": 14,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -340,13 +354,14 @@
    },
    "original_bytes_sha256": "6401412e65dba2f8f2dc5bff372c3040bda7ee36a2fea48f8a2820135b90b2db",
    "compiled_function_sha256": "a6083c0b95ef2946ae3caf2a5bb3f48019f49c6abefd7395597c2056547f1627",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0035BCE0"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00362EB0",
    "size": 96,
-   "symbol": "func_00362EB0",
+   "symbol": "GetStaticString_EvilPath2",
    "instance": 15,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -362,13 +377,14 @@
    },
    "original_bytes_sha256": "d17808b828ae4ef8bbf0e0c6f95fe30db135527c1d2cc0aba6a8f7ba170793ae",
    "compiled_function_sha256": "a6083c0b95ef2946ae3caf2a5bb3f48019f49c6abefd7395597c2056547f1627",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00362EB0"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x003646D0",
    "size": 96,
-   "symbol": "func_003646D0",
+   "symbol": "GetStaticString_SonicRestart",
    "instance": 16,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -384,13 +400,14 @@
    },
    "original_bytes_sha256": "da1558df759c952df5bb02d93be742ca80434a7c9b10e8ec885831d973e509d5",
    "compiled_function_sha256": "a6083c0b95ef2946ae3caf2a5bb3f48019f49c6abefd7395597c2056547f1627",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_003646D0"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x003F34B0",
    "size": 96,
-   "symbol": "func_003F34B0",
+   "symbol": "GetStaticString_SonicPath2",
    "instance": 17,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -406,13 +423,14 @@
    },
    "original_bytes_sha256": "f4858a09a659d316fe997e742b3e9d33a97e490e9e97e2ce2fcebc54313d2b0f",
    "compiled_function_sha256": "a6083c0b95ef2946ae3caf2a5bb3f48019f49c6abefd7395597c2056547f1627",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_003F34B0"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x004E1900",
    "size": 96,
-   "symbol": "func_004E1900",
+   "symbol": "GetStaticString_SonicAutoRun",
    "instance": 18,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -428,9 +446,11 @@
    },
    "original_bytes_sha256": "7b372d43da712cbf1958c92868b74c997a49ab856f17467e86ea69a3d0c1e752",
    "compiled_function_sha256": "a6083c0b95ef2946ae3caf2a5bb3f48019f49c6abefd7395597c2056547f1627",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_004E1900"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

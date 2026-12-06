@@ -69,13 +69,13 @@ struct UnkSharedPtr {
 // unk18 is read through a volatile lvalue only to reproduce the original load order (unk18 before unk14).
 struct W21Node { u8 pad[0x14]; u32 unk14; u32 unk18; };
 extern "C" W21Node* func_00239B70(void* self, void* key);
-extern "C" UnkSharedPtr func_00237290(u32 a, u32 b, s32 c);
+extern "C" UnkSharedPtr CPathContainer_MakeSharedPtr(u32 a, u32 b, s32 c);
 extern "C" void func_00239A60(void* self, UnkSharedPtr sp, void* key);
 extern "C" UnkSharedPtr func_00239910(void* self, void* key) {
     W21Node* n = func_00239B70(self, key);
     u32 b = *(volatile u32*)&n->unk18;
     u32 a = n->unk14;
-    UnkSharedPtr sp = func_00237290(a, b, 1);
+    UnkSharedPtr sp = CPathContainer_MakeSharedPtr(a, b, 1);
     func_00239A60(self, sp, key);
     return sp;
 }

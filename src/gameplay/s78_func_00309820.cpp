@@ -6,7 +6,7 @@ extern "C" void func_00116D90(void*, f32);
 extern "C" int sq_throwerror(void*, void*);
 extern "C" f32 func_0067B4A0(f32);
 extern "C" char D_007D2AE0[];
-extern "C" int func_00309820(void* p) {
+extern "C" int Standard_SqAsinf(void* p) {
     if (func_00119AD0(p) == 2) {
         s32 i;
         f32 f;
@@ -23,3 +23,4 @@ extern "C" int func_00309820(void* p) {
     }
     return sq_throwerror(p, D_007D2AE0);
 }
+/* Standard_SqAsinf was func_00309820 (address 0x00309820); evidence: analysis/naming/names.csv */

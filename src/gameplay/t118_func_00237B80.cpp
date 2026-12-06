@@ -49,17 +49,17 @@ class CC_002B7560 { public: char pad[0x28]; CC_002B7560(); };
 struct CO_00237E00_002284C0 { void* px; void* pi; CO_00237E00_002284C0(CC_002B7560* p); ~CO_00237E00_002284C0(); };
 struct S { UnkSharedPtr sp0; UnkSharedPtr sp8; UnkSharedPtr sp10; };
 extern "C" {
-UnkSharedPtr func_00228EA0();
+UnkSharedPtr KeyframedPathManager_MakeSharedPtr();
 void func_00237DD0(void* a, void* b);
 void func_002B7590(CC_002B7560* p, void* a, unsigned long b);
-UnkSharedPtr func_00228F90(void* p, UnkSharedPtr* q);
+UnkSharedPtr KeyframedPathScene_MakeSharedPtr(void* p, UnkSharedPtr* q);
 }
 static inline void swp(const CO_00237E00_002284C0& t, void* s) { func_00237DD0((void*)&t, s); }
 static inline void reset(void* s, CC_002B7560* p) { swp(CO_00237E00_002284C0(p), s); }
 extern "C" void func_00237B80(S* self, void* a, u32 b) {
-    self->sp0 = func_00228EA0();
+    self->sp0 = KeyframedPathManager_MakeSharedPtr();
     CC_002B7560* q = new CC_002B7560;
     reset(&self->sp8, q);
     func_002B7590(q, a, b);
-    self->sp10 = func_00228F90(self->sp0.px, &self->sp8);
+    self->sp10 = KeyframedPathScene_MakeSharedPtr(self->sp0.px, &self->sp8);
 }

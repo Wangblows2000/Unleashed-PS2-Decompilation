@@ -9,10 +9,10 @@ extern "C" void SqObject_GetSize(void);
 extern "C" void SquirrelObject_GetValueInt(void);
 extern "C" void func_001F5230(void);
 extern "C" void func_001F5340(void);
-extern "C" void func_002A3640(void);
-extern "C" void func_002A36E0(void);
+extern "C" void ScriptTable_GetFloat(void);
+extern "C" void ScriptTable_GetFloatAtKeyKey(void);
 extern "C" void func_002A37F0(void);
-extern "C" void func_002A4650(void);
+extern "C" void ScriptTable_GetInt(void);
 extern "C" void func_002A53F0(void);
 extern "C" void func_0067ECC8(void);
 extern "C" void func_00999330(void);
@@ -31,28 +31,28 @@ extern "C" asm void CNutsDarkGaiaSecond_vfunc00_GAIA_2ND(void) {
     daddu s3, a1, zero
     sq s1, 0x20(sp)
     sq s0, 0x10(sp)
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     swc1 $f20, 0x0(sp)
     lui a2, 0x9A
     daddu a0, s4, zero
     swc1 $f0, 0xC(s4)
     daddu a1, s3, zero
     mtc1 zero, $f12
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0xB80
     lui a2, 0x9A
     daddu a0, s4, zero
     swc1 $f0, 0x10(s4)
     daddu a1, s3, zero
     mtc1 zero, $f12
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0xB70
     lui a2, 0x9A
     daddu a0, s4, zero
     swc1 $f0, 0x14(s4)
     daddu a1, s3, zero
     mtc1 zero, $f12
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0xB60
     lui v0, 0x4270
     lui a2, 0x9A
@@ -60,7 +60,7 @@ extern "C" asm void CNutsDarkGaiaSecond_vfunc00_GAIA_2ND(void) {
     daddu a0, s4, zero
     mtc1 v0, $f12
     daddu a1, s3, zero
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0xB50
     lui v0, 0x4270
     lui a2, 0x9A
@@ -68,7 +68,7 @@ extern "C" asm void CNutsDarkGaiaSecond_vfunc00_GAIA_2ND(void) {
     daddu a0, s4, zero
     mtc1 v0, $f12
     daddu a1, s3, zero
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0xB40
     lui v0, 0x4270
     lui a2, 0x9A
@@ -76,7 +76,7 @@ extern "C" asm void CNutsDarkGaiaSecond_vfunc00_GAIA_2ND(void) {
     daddu a0, s4, zero
     mtc1 v0, $f12
     daddu a1, s3, zero
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0xB30
     lui a2, 0x9A
     lui a3, 0x9A
@@ -85,7 +85,7 @@ extern "C" asm void CNutsDarkGaiaSecond_vfunc00_GAIA_2ND(void) {
     mtc1 zero, $f12
     daddu a1, s3, zero
     addiu a2, a2, -0xB20
-    jal func_002A36E0
+    jal ScriptTable_GetFloatAtKeyKey
     addiu a3, a3, -0xB10
     lui a2, 0x9A
     lui a3, 0x9A
@@ -94,7 +94,7 @@ extern "C" asm void CNutsDarkGaiaSecond_vfunc00_GAIA_2ND(void) {
     mtc1 zero, $f12
     daddu a1, s3, zero
     addiu a2, a2, -0xB20
-    jal func_002A36E0
+    jal ScriptTable_GetFloatAtKeyKey
     addiu a3, a3, -0xB08
     lui a2, 0x9A
     lui a3, 0x9A
@@ -103,7 +103,7 @@ extern "C" asm void CNutsDarkGaiaSecond_vfunc00_GAIA_2ND(void) {
     mtc1 zero, $f12
     daddu a1, s3, zero
     addiu a2, a2, -0xB20
-    jal func_002A36E0
+    jal ScriptTable_GetFloatAtKeyKey
     addiu a3, a3, -0xB00
     lui v0, 0x4120
     lui a2, 0x9A
@@ -111,7 +111,7 @@ extern "C" asm void CNutsDarkGaiaSecond_vfunc00_GAIA_2ND(void) {
     daddu a0, s4, zero
     mtc1 v0, $f12
     daddu a1, s3, zero
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0xAF0
     lui v0, 0x4120
     lui a2, 0x9A
@@ -119,7 +119,7 @@ extern "C" asm void CNutsDarkGaiaSecond_vfunc00_GAIA_2ND(void) {
     daddu a0, s4, zero
     mtc1 v0, $f12
     daddu a1, s3, zero
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0xAE0
     lui v0, 0x4120
     lui a2, 0x9A
@@ -127,7 +127,7 @@ extern "C" asm void CNutsDarkGaiaSecond_vfunc00_GAIA_2ND(void) {
     daddu a0, s4, zero
     mtc1 v0, $f12
     daddu a1, s3, zero
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0xAD0
     lui v0, 0x4120
     lui a2, 0x9A
@@ -135,7 +135,7 @@ extern "C" asm void CNutsDarkGaiaSecond_vfunc00_GAIA_2ND(void) {
     daddu a0, s4, zero
     mtc1 v0, $f12
     daddu a1, s3, zero
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0xAC0
     lui v0, 0x4120
     lui a2, 0x9A
@@ -143,7 +143,7 @@ extern "C" asm void CNutsDarkGaiaSecond_vfunc00_GAIA_2ND(void) {
     daddu a0, s4, zero
     mtc1 v0, $f12
     daddu a1, s3, zero
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0xAB0
     lui v0, 0x4120
     lui a2, 0x9A
@@ -151,7 +151,7 @@ extern "C" asm void CNutsDarkGaiaSecond_vfunc00_GAIA_2ND(void) {
     daddu a0, s4, zero
     mtc1 v0, $f12
     daddu a1, s3, zero
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0xAA0
     lui v0, 0x4234
     lui a2, 0x9A
@@ -159,7 +159,7 @@ extern "C" asm void CNutsDarkGaiaSecond_vfunc00_GAIA_2ND(void) {
     daddu a0, s4, zero
     mtc1 v0, $f12
     daddu a1, s3, zero
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0xA90
     lui v0, 0xC47A
     lui a2, 0x9A
@@ -167,7 +167,7 @@ extern "C" asm void CNutsDarkGaiaSecond_vfunc00_GAIA_2ND(void) {
     daddu a0, s4, zero
     mtc1 v0, $f12
     daddu a1, s3, zero
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0xA80
     lui v0, 0x4170
     lui a2, 0x9A
@@ -175,7 +175,7 @@ extern "C" asm void CNutsDarkGaiaSecond_vfunc00_GAIA_2ND(void) {
     daddu a0, s4, zero
     mtc1 v0, $f12
     daddu a1, s3, zero
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0xA70
     lui v0, 0x4120
     lui a2, 0x9A
@@ -183,7 +183,7 @@ extern "C" asm void CNutsDarkGaiaSecond_vfunc00_GAIA_2ND(void) {
     daddu a0, s4, zero
     mtc1 v0, $f12
     daddu a1, s3, zero
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0xA60
     lui v0, 0x4120
     lui a2, 0x9A
@@ -191,7 +191,7 @@ extern "C" asm void CNutsDarkGaiaSecond_vfunc00_GAIA_2ND(void) {
     daddu a0, s4, zero
     mtc1 v0, $f12
     daddu a1, s3, zero
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0xA50
     lui v0, 0x4000
     lui a2, 0x9A
@@ -199,7 +199,7 @@ extern "C" asm void CNutsDarkGaiaSecond_vfunc00_GAIA_2ND(void) {
     daddu a0, s4, zero
     mtc1 v0, $f12
     daddu a1, s3, zero
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0xA40
     lui v0, 0x4120
     lui a2, 0x9A
@@ -207,7 +207,7 @@ extern "C" asm void CNutsDarkGaiaSecond_vfunc00_GAIA_2ND(void) {
     daddu a0, s4, zero
     mtc1 v0, $f12
     daddu a1, s3, zero
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0xA30
     lui v0, 0x4120
     lui a2, 0x9A
@@ -215,14 +215,14 @@ extern "C" asm void CNutsDarkGaiaSecond_vfunc00_GAIA_2ND(void) {
     daddu a0, s4, zero
     mtc1 v0, $f12
     daddu a1, s3, zero
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0xA20
     lui a2, 0x9A
     daddu a0, s4, zero
     swc1 $f0, 0x308(s4)
     daddu a1, s3, zero
     addiu a2, a2, -0xA08
-    jal func_002A4650
+    jal ScriptTable_GetInt
     addiu a3, zero, 0x3
     sw v0, 0x30C(s4)
     lui a2, 0x9A
@@ -230,7 +230,7 @@ extern "C" asm void CNutsDarkGaiaSecond_vfunc00_GAIA_2ND(void) {
     daddu a0, s4, zero
     mtc1 v0, $f12
     daddu a1, s3, zero
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0x9F0
     lui v0, 0x4F00
     mtc1 v0, $f1
@@ -255,7 +255,7 @@ L009989B8:
     mtc1 v0, $f12
     daddu a0, s4, zero
     daddu a1, s3, zero
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0x9D0
     lui v0, 0x42C8
     lui a2, 0x9A
@@ -263,14 +263,14 @@ L009989B8:
     daddu a0, s4, zero
     mtc1 v0, $f12
     daddu a1, s3, zero
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0x9B0
     lui a2, 0x9A
     daddu a0, s4, zero
     swc1 $f0, 0x314(s4)
     daddu a1, s3, zero
     addiu a2, a2, -0x998
-    jal func_002A4650
+    jal ScriptTable_GetInt
     addiu a3, zero, 0x64
     sw v0, 0x318(s4)
     lui a2, 0x9A
@@ -278,7 +278,7 @@ L009989B8:
     daddu a0, s4, zero
     mtc1 v0, $f12
     daddu a1, s3, zero
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0x988
     lui v0, 0x3F80
     lui a2, 0x9A
@@ -286,7 +286,7 @@ L009989B8:
     daddu a0, s4, zero
     mtc1 v0, $f12
     daddu a1, s3, zero
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0x970
     lui v0, 0x3F80
     lui a2, 0x9A
@@ -294,7 +294,7 @@ L009989B8:
     daddu a0, s4, zero
     mtc1 v0, $f12
     daddu a1, s3, zero
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0x950
     swc1 $f0, 0x384(s4)
     lui v0, 0x4000
@@ -728,7 +728,7 @@ L0099905C:
     mtc1 v0, $f12
     daddu a1, s3, zero
     addiu a2, a2, -0x8A8
-    jal func_002A36E0
+    jal ScriptTable_GetFloatAtKeyKey
     addiu a3, a3, -0x898
     lui v0, 0x3F80
     lui a2, 0x9A
@@ -738,7 +738,7 @@ L0099905C:
     daddu a1, s3, zero
     mtc1 v0, $f12
     addiu a2, a2, -0x8A8
-    jal func_002A36E0
+    jal ScriptTable_GetFloatAtKeyKey
     addiu a3, a3, -0x888
     lui a2, 0x9A
     lui a3, 0x9A
@@ -819,7 +819,7 @@ L0099905C:
     daddu a0, s4, zero
     daddu a1, s3, zero
     addiu a2, a2, -0x7F8
-    jal func_002A36E0
+    jal ScriptTable_GetFloatAtKeyKey
     addiu a3, a3, -0x7E8
     lui a2, 0x9A
     lui a3, 0x9A
@@ -828,7 +828,7 @@ L0099905C:
     mtc1 zero, $f12
     daddu a1, s3, zero
     addiu a2, a2, -0x7F8
-    jal func_002A36E0
+    jal ScriptTable_GetFloatAtKeyKey
     addiu a3, a3, -0x7E0
     lui a2, 0x9A
     lui a3, 0x9A
@@ -837,21 +837,21 @@ L0099905C:
     mtc1 zero, $f12
     daddu a1, s3, zero
     addiu a2, a2, -0x7F8
-    jal func_002A36E0
+    jal ScriptTable_GetFloatAtKeyKey
     addiu a3, a3, -0x7D8
     lui a2, 0x9A
     daddu a0, s4, zero
     swc1 $f0, 0x390(s4)
     daddu a1, s3, zero
     mtc1 zero, $f12
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0x7D0
     lui a2, 0x9A
     daddu a0, s4, zero
     swc1 $f0, 0x394(s4)
     daddu a1, s3, zero
     mtc1 zero, $f12
-    jal func_002A3640
+    jal ScriptTable_GetFloat
     addiu a2, a2, -0x7C0
     swc1 $f0, 0x398(s4)
     daddu s0, zero, zero

@@ -34,7 +34,7 @@ class std_exception { public: virtual ~std_exception() {} };
 class std_bad_alloc : public std_exception { public: std_bad_alloc() {} virtual ~std_bad_alloc() {} };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-SC* func_00164AF0(SC* self, Y* p) {
+SC* CStateMachineBase_CInterpolator_SharedCountConstruct(SC* self, Y* p) {
     self->pi = 0;
     self->pi = new boost_detail_sp_counted_impl_p_CStateMachineBase_CInterpolator(p);
     if (self->pi == 0) {
@@ -44,3 +44,4 @@ SC* func_00164AF0(SC* self, Y* p) {
     return self;
 }
 }
+/* CStateMachineBase_CInterpolator_SharedCountConstruct was func_00164AF0 (address 0x00164AF0); evidence: analysis/naming/names.csv */

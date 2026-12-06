@@ -18,7 +18,7 @@ extern "C" void func_001FF310(void);
 extern "C" void func_00222DC0(void);
 extern "C" void func_002A67A0(void);
 extern "C" void func_0033CE50(void);
-extern "C" void func_0033ED40(void);
+extern "C" void SharedPtr_ConstructFromRawPtr_B(void);
 extern "C" void func_0033EE20(void);
 extern "C" void func_00364F90(void);
 extern "C" void func_00365170(void);
@@ -102,7 +102,7 @@ L0033E90C:
 L0033E954:
     daddu a1, s0, zero
     lw s0, 0x3C(s4)
-    jal func_0033ED40
+    jal SharedPtr_ConstructFromRawPtr_B
     addiu a0, sp, 0x98
     daddu a1, s0, zero
     jal func_000EA220
@@ -126,7 +126,7 @@ L0033E954:
     daddu a0, v0, zero
     daddu a1, v0, zero
 L0033E9B8:
-    jal func_0033ED40
+    jal SharedPtr_ConstructFromRawPtr_B
     daddu a0, s1, zero
     jal func_000D6BD0
     addiu a0, zero, 0x10

@@ -17,7 +17,7 @@ extern "C" void func_001F9E80(void);
 extern "C" void func_001FA0B0(void);
 extern "C" void func_00278B20(void);
 extern "C" void func_00278B80(void);
-extern "C" void func_00388D30(void);
+extern "C" void CLCube_ConstructByKind(void);
 extern "C" void EnemyOpt_Construct(void);
 extern "C" void CSonicBossBatteryController_Construct(void);
 extern "C" void CSonicBossShotController_Construct(void);
@@ -131,7 +131,7 @@ L0098408C:
     addiu a2, zero, 0x1
     addiu a0, s0, 0xF70
     sw a2, 0xD04(s0)
-    jal func_00388D30
+    jal CLCube_ConstructByKind
     daddu a1, zero, zero
     sw zero, 0xF80(s0)
     addiu v0, s0, 0xF80

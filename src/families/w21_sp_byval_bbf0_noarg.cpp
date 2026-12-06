@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template: InvokeTargetByIdWithFileLine(self + 32, D_007F9850, 483, func_001ED750(D_00872F48, 0, 0), sp = func_0032D3C0(), sp) with the boost::shared_ptr
 // returned by func_0032D3C0 copied into the by-value argument and both released. Roles UNKNOWN (TENTATIVE).
-// SYMBOL: func_00431520
+// SYMBOL: GimSonicCannon_SendMsgExternalTakeOff
 #include "common.h"
 #ifndef DEF_W8_SP
 #define DEF_W8_SP
@@ -81,7 +81,7 @@ extern void* D_00872F48;
 extern "C" void* func_001ED750(void* a, s32 b, s32 c);
 extern "C" W21SpObj func_0032D3C0();
 extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, void* c, W21SpObj sp);
-extern "C" void func_00431520(u8* self) {
+extern "C" void GimSonicCannon_SendMsgExternalTakeOff(u8* self) {
     void* o = func_001ED750(D_00872F48, 0, 0);
     W21SpObj sp = func_0032D3C0();
     InvokeTargetByIdWithFileLine(self + 32, D_007F9850, 483, o, sp);

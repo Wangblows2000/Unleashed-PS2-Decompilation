@@ -8,7 +8,7 @@ extern "C" CD_SquirrelObject func_001F5340(void* a, void* b);
 extern "C" void sq_pushobject(void* d, T62Y y);
 extern "C" s32 sq_getinteger_Wrapper4(T62Z c, void* d, s32 n);
 extern "C" void func_00119B70(void* d);
-extern "C" s32 func_002A4650(void* self, void* a, void* b, s32 def) {
+extern "C" s32 ScriptTable_GetInt(void* self, void* a, void* b, s32 def) {
     if (func_001F5230(a, b)) {
         CD_SquirrelObject t = func_001F5340(a, b);
         sq_pushobject(D_00872F70, t.y);
@@ -17,3 +17,4 @@ extern "C" s32 func_002A4650(void* self, void* a, void* b, s32 def) {
     }
     return def;
 }
+/* ScriptTable_GetInt was func_002A4650 (address 0x002A4650); evidence: analysis/naming/names.csv */

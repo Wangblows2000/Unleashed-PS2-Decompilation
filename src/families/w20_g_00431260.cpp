@@ -6,12 +6,12 @@
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
 // SYMBOL: func_00431260
 #include "common.h"
-extern "C" void* func_00431520(void*);
+extern "C" void* GimSonicCannon_SendMsgExternalTakeOff(void*);
 extern "C" void* GimSonicCannon_SendHitTrickJump(void*);
 extern "C" void* func_00431950(void*);
 extern "C" void* func_00431C50(void*, void*);
 extern "C" void func_00431260(void* p0) {
-    void* r1 = func_00431520(p0);
+    void* r1 = GimSonicCannon_SendMsgExternalTakeOff(p0);
     void* r2 = GimSonicCannon_SendHitTrickJump(p0);
     void* r3 = func_00431950(p0);
     void* r4 = func_00431C50(p0, (void*)3);

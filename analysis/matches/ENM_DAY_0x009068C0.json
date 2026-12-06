@@ -33,7 +33,7 @@
     "D_00942A40": "0x00942A40",
     "D_00942A60": "0x00942A60",
     "D_00942A80": "0x00942A80",
-    "func_002A3640": "0x002A3640",
+    "ScriptTable_GetFloat": "0x002A3640",
     "func_00942980": "0x00942980"
   },
   "relocations": [
@@ -55,7 +55,7 @@
     {
       "offset": "0x20",
       "type": "R_MIPS_26",
-      "symbol": "func_002A3640"
+      "symbol": "ScriptTable_GetFloat"
     },
     {
       "offset": "0x2c",
@@ -70,7 +70,7 @@
     {
       "offset": "0x40",
       "type": "R_MIPS_26",
-      "symbol": "func_002A3640"
+      "symbol": "ScriptTable_GetFloat"
     },
     {
       "offset": "0x4c",
@@ -85,7 +85,7 @@
     {
       "offset": "0x60",
       "type": "R_MIPS_26",
-      "symbol": "func_002A3640"
+      "symbol": "ScriptTable_GetFloat"
     },
     {
       "offset": "0x68",
@@ -105,7 +105,7 @@
     {
       "offset": "0x7c",
       "type": "R_MIPS_26",
-      "symbol": "func_002A3640"
+      "symbol": "ScriptTable_GetFloat"
     },
     {
       "offset": "0x84",
@@ -125,7 +125,7 @@
     {
       "offset": "0x98",
       "type": "R_MIPS_26",
-      "symbol": "func_002A3640"
+      "symbol": "ScriptTable_GetFloat"
     },
     {
       "offset": "0xa0",
@@ -145,7 +145,7 @@
     {
       "offset": "0xb4",
       "type": "R_MIPS_26",
-      "symbol": "func_002A3640"
+      "symbol": "ScriptTable_GetFloat"
     },
     {
       "offset": "0xc0",
@@ -160,7 +160,7 @@
     {
       "offset": "0xd4",
       "type": "R_MIPS_26",
-      "symbol": "func_002A3640"
+      "symbol": "ScriptTable_GetFloat"
     },
     {
       "offset": "0xdc",
@@ -180,7 +180,7 @@
     {
       "offset": "0x104",
       "type": "R_MIPS_26",
-      "symbol": "func_002A3640"
+      "symbol": "ScriptTable_GetFloat"
     },
     {
       "offset": "0x110",
@@ -195,7 +195,7 @@
     {
       "offset": "0x124",
       "type": "R_MIPS_26",
-      "symbol": "func_002A3640"
+      "symbol": "ScriptTable_GetFloat"
     },
     {
       "offset": "0x130",
@@ -210,7 +210,7 @@
     {
       "offset": "0x144",
       "type": "R_MIPS_26",
-      "symbol": "func_002A3640"
+      "symbol": "ScriptTable_GetFloat"
     },
     {
       "offset": "0x150",
@@ -225,7 +225,7 @@
     {
       "offset": "0x164",
       "type": "R_MIPS_26",
-      "symbol": "func_002A3640"
+      "symbol": "ScriptTable_GetFloat"
     },
     {
       "offset": "0x170",
@@ -240,7 +240,7 @@
     {
       "offset": "0x184",
       "type": "R_MIPS_26",
-      "symbol": "func_002A3640"
+      "symbol": "ScriptTable_GetFloat"
     },
     {
       "offset": "0x190",
@@ -255,7 +255,7 @@
     {
       "offset": "0x1a4",
       "type": "R_MIPS_26",
-      "symbol": "func_002A3640"
+      "symbol": "ScriptTable_GetFloat"
     },
     {
       "offset": "0x1b0",
@@ -270,7 +270,7 @@
     {
       "offset": "0x1c4",
       "type": "R_MIPS_26",
-      "symbol": "func_002A3640"
+      "symbol": "ScriptTable_GetFloat"
     },
     {
       "offset": "0x1d0",
@@ -285,7 +285,7 @@
     {
       "offset": "0x1e4",
       "type": "R_MIPS_26",
-      "symbol": "func_002A3640"
+      "symbol": "ScriptTable_GetFloat"
     }
   ],
   "word_diffs": [
@@ -545,11 +545,11 @@
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "9c30238c17ee272ada981ece67a5ef9f02a55e8e68b0e38cf516d28994f6457e",
     "source": "src/overlays/ENM_DAY/w15_func_009068C0.cpp",
-    "source_sha256": "f2232ce965e5a4b3cd939401ff1d556e2af3e5597cd5d83af7a2474484a60c9b",
+    "source_sha256": "6a6c9df3b3e70598b20c6612763ba8a57170937b84c2868c9cf021b8d12fc7bf",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "bf453e5b471ea8fe6a3f21727ebf071ee1c46af291dfcc4344bf642e47b33bc5",
+    "object_sha256": "7e27da8e19e25b7ca9e96b7c953faa558e6effad952e7cdbda24a013eb5edb2b",
     "compiled_function_sha256": "5ad8e3797cf9984164dc5251ea7a33df9e2d2e9f590f972e8e2a618d11291fa5"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

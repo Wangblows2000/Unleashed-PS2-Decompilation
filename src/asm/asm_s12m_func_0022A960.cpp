@@ -21,7 +21,7 @@ extern "C" void func_0022B9F0(void);
 extern "C" void func_0022BA60(void);
 extern "C" void func_0022BAD0(void);
 extern "C" void func_0022BB40(void);
-extern "C" void func_0022BBB0(void);
+extern "C" void Vector44_ConstructFill(void);
 extern "C" void func_0022BCF0(void);
 #pragma schedule off
 extern "C" asm void func_0022A960(void) {
@@ -62,7 +62,7 @@ L0022A9D0:
     bnez v0, L0022A9D0
     nop
 L0022A9EC:
-    jal func_0022BBB0
+    jal Vector44_ConstructFill
     daddu a1, s3, zero
     lw a1, 0x1C8(sp)
     jal func_00227A80

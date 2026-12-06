@@ -1,5 +1,5 @@
 /*
- * func_00202C00 -- SLUS_218.46. Names are placeholders.
+ * PostureInputList_RegisterFactories -- SLUS_218.46. Names are placeholders.
  * Calls func_002030D0, then pushes `new CC_000F3E00(global, functor)` 7+1 times onto the list object at
  * D_00880C80 (List_InsertPtr = insert at end()), then sets D_00873028 = 1. Same shape as v10_func_00497BB0.
  * TENTATIVE: all types and meanings.
@@ -49,7 +49,7 @@ extern "C" void* D_00871234;
 extern "C" Fn CSonicPostureInputWallJumpReady_MakeSharedPtr_MakeFunction0();
 extern "C" void* D_00871238;
 extern "C" Fn CPlayerSpeedPostureInput2DStandard_MakeSharedPtr_MakeFunction0();
-extern "C" void func_00202C00() {
+extern "C" void PostureInputList_RegisterFactories() {
     func_002030D0();
     D_00880C80.push_back(new CC_000F3E00(D_00871220, CPlayerSpeedPostureInput2DStandard_MakeSharedPtr_MakeFunction0()));
     D_00880C80.push_back(new CC_000F3E00(D_00871224, CPlayerSpeedPostureInputOutOfControl_MakeSharedPtr_MakeFunction0()));
@@ -61,3 +61,4 @@ extern "C" void func_00202C00() {
     D_00880C80.push_back(new CC_000F3E00(0, Fn()));
     D_00873028 = 1;
 }
+/* PostureInputList_RegisterFactories was func_00202C00 (address 0x00202C00); evidence: analysis/naming/names.csv */

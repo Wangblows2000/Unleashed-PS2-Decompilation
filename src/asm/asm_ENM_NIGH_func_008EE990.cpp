@@ -13,7 +13,7 @@ extern "C" void func_002F37A0(void);
 extern "C" void func_002F3960(void);
 extern "C" void func_002F39C0(void);
 extern "C" void func_00303F30(void);
-extern "C" void func_00388D30(void);
+extern "C" void CLCube_ConstructByKind(void);
 extern "C" void func_00405C40(void);
 extern "C" void func_00405CD0(void);
 extern "C" void func_00406020(void);
@@ -122,7 +122,7 @@ L008EE9E4:
     sw v0, 0x0(s0)
     addiu a0, s1, 0xC80
     daddu a1, zero, zero
-    jal func_00388D30
+    jal CLCube_ConstructByKind
     addiu a2, zero, 0x1
     jal func_00303F30
     addiu a0, s1, 0xC88

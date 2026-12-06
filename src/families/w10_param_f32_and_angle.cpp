@@ -3,9 +3,9 @@
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008E7320 (116 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: this->unkC = func_002A3640(this, src, D_0093E658, 0.0f); this->unk10 = (s32)(182.04443f *
-// func_002A3640(this, src, D_0093E668, 3.0f)) (degrees to 16-bit angle units; the literal is 0x43360B60, one ulp below
-// 65536/360). func_002A3640 looks like a named f32 parameter lookup with a default (D_ = name strings). TENTATIVE.
+// Family template: this->unkC = ScriptTable_GetFloat(this, src, D_0093E658, 0.0f); this->unk10 = (s32)(182.04443f *
+// ScriptTable_GetFloat(this, src, D_0093E668, 3.0f)) (degrees to 16-bit angle units; the literal is 0x43360B60, one ulp below
+// 65536/360). ScriptTable_GetFloat looks like a named f32 parameter lookup with a default (D_ = name strings). TENTATIVE.
 // SYMBOL: CNutsSpinner_vfunc00_ENM_DAY
 #include "common.h"
 extern "C" const char D_0093E658[];
@@ -15,18 +15,18 @@ struct W10PfObj {
     f32 unkC;
     s32 unk10;
 };
-extern "C" f32 func_002A3640(W10PfObj* self, void* src, const char* name, f32 def);
+extern "C" f32 ScriptTable_GetFloat(W10PfObj* self, void* src, const char* name, f32 def);
 extern "C" void CNutsSpinner_vfunc00_ENM_DAY(W10PfObj* self, void* src) {
-    self->unkC = func_002A3640(self, src, D_0093E658, 0.0f);
-    self->unk10 = (s32)(182.04443359375f * func_002A3640(self, src, D_0093E668, 3.0f));
+    self->unkC = ScriptTable_GetFloat(self, src, D_0093E658, 0.0f);
+    self->unk10 = (s32)(182.04443359375f * ScriptTable_GetFloat(self, src, D_0093E668, 3.0f));
 }
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008E76B0 (116 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: this->unkC = func_002A3640(this, src, D_0093E720, 0.0f); this->unk10 = (s32)(182.04443f *
-// func_002A3640(this, src, D_0093E730, 3.0f)) (degrees to 16-bit angle units; the literal is 0x43360B60, one ulp below
-// 65536/360). func_002A3640 looks like a named f32 parameter lookup with a default (D_ = name strings). TENTATIVE.
+// Family template: this->unkC = ScriptTable_GetFloat(this, src, D_0093E720, 0.0f); this->unk10 = (s32)(182.04443f *
+// ScriptTable_GetFloat(this, src, D_0093E730, 3.0f)) (degrees to 16-bit angle units; the literal is 0x43360B60, one ulp below
+// 65536/360). ScriptTable_GetFloat looks like a named f32 parameter lookup with a default (D_ = name strings). TENTATIVE.
 // SYMBOL: CNutsSpanner_vfunc00_ENM_DAY
 #include "common.h"
 extern "C" const char D_0093E720[];
@@ -36,9 +36,9 @@ struct W10PfObj {
     f32 unkC;
     s32 unk10;
 };
-extern "C" f32 func_002A3640(W10PfObj* self, void* src, const char* name, f32 def);
+extern "C" f32 ScriptTable_GetFloat(W10PfObj* self, void* src, const char* name, f32 def);
 extern "C" void CNutsSpanner_vfunc00_ENM_DAY(W10PfObj* self, void* src) {
-    self->unkC = func_002A3640(self, src, D_0093E720, 0.0f);
-    self->unk10 = (s32)(182.04443359375f * func_002A3640(self, src, D_0093E730, 3.0f));
+    self->unkC = ScriptTable_GetFloat(self, src, D_0093E720, 0.0f);
+    self->unk10 = (s32)(182.04443359375f * ScriptTable_GetFloat(self, src, D_0093E730, 3.0f));
 }
 #endif

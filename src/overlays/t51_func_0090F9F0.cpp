@@ -46,7 +46,7 @@ void func_00405C40(void* p, s32 a);
 void func_0041BB00(void* p);
 void CStateMachineBase_Construct(void* p);
 void CVector_Construct49(void* p);
-void func_00388D30(void* p, s32 a, s32 b);
+void CLCube_ConstructByKind(void* p, s32 a, s32 b);
 void func_00303F30(void* p);
 void func_00910700(void* p);
 void func_009103D0(void* p);
@@ -88,7 +88,7 @@ extern "C" u8* EnmTitan_Construct_ENM_NIGH(u8* p, Prm* prm) {
     u8* q = p + 0xA0C;
     CStateMachineBase_Construct(q);
     *(void**)q = D_008685A0;
-    func_00388D30(p + 0xA64, 0, 1);
+    CLCube_ConstructByKind(p + 0xA64, 0, 1);
     CVector_Construct49(p + 0xA80);
     __construct_array(p + 0xAB0, (void*)CVector_Construct50, (void*)CVector_Destruct56, 0x90, 4);
     func_0091AF30(p + 0xCF8);

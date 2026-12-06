@@ -43,7 +43,7 @@ struct T {
 class std_exception { public: virtual ~std_exception() {} };
 class std_bad_alloc : public std_exception { public: virtual ~std_bad_alloc() {} };
 extern "C" void func_000D15C0(const std_exception* e);
-extern "C" SCount* func_002B7CC0(SCount* self, T* p) {
+extern "C" SCount* SplinePathInstance_SharedCountConstruct(SCount* self, T* p) {
     self->pi = 0;
     self->pi = new boost_detail_sp_counted_impl_p_SplinePath_Instance(p);
     if (self->pi == 0) {
@@ -53,3 +53,4 @@ extern "C" SCount* func_002B7CC0(SCount* self, T* p) {
     }
     return self;
 }
+/* SplinePathInstance_SharedCountConstruct was func_002B7CC0 (address 0x002B7CC0); evidence: analysis/naming/names.csv */

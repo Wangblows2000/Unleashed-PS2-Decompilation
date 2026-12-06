@@ -8,7 +8,7 @@ extern "C" int func_00688688(f32);
 extern "C" int func_0067A730(int);
 extern "C" f32 func_00689188(int);
 extern "C" char D_007D2C10[];
-extern "C" int func_003091E0(void* p) {
+extern "C" int Standard_abs(void* p) {
     if (func_00119AD0(p) == 2) {
         s32 i;
         f32 f;
@@ -23,3 +23,4 @@ extern "C" int func_003091E0(void* p) {
     }
     return sq_throwerror(p, D_007D2C10);
 }
+/* Standard_abs was func_003091E0 (address 0x003091E0); evidence: analysis/naming/names.csv */

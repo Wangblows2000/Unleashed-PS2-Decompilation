@@ -9,7 +9,7 @@ extern "C" void func_00278A20(void);
 extern "C" void CVector_Construct49(void);
 extern "C" void func_002F3960(void);
 extern "C" void func_002F39C0(void);
-extern "C" void func_00388D30(void);
+extern "C" void CLCube_ConstructByKind(void);
 extern "C" void func_00405C40(void);
 extern "C" void func_00405CD0(void);
 extern "C" void EnemyOpt_Construct(void);
@@ -54,7 +54,7 @@ L008DE490:
     addiu a0, s1, 0xA34
     daddu a1, zero, zero
     addiu a2, zero, 0x1
-    jal func_00388D30
+    jal CLCube_ConstructByKind
     sw zero, 0xA30(s1)
     sw zero, 0xA50(s1)
     addiu a0, s1, 0xA60
