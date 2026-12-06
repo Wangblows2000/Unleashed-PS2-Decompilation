@@ -27,3 +27,9 @@ Raw: movies 1.57 GB, textures 0.76 GB, audio 0.53 GB — conversion must reduce 
 - `func_000FE1E0`: per-language id remap (6 language codes, 2,570 pairs). Explains duplicated entries (e.g. `sonic_always.one` at 735/1254/1773). Base ids not in either table are numeric constants in code.
 - Manifest `metadata` carries `logical_path=` and `langN_of=<base id>`.
 - `.nut` = compiled Squirrel bytecode (`FA FA 'RIQS'`), verified; game scripts (`clOneFileSp` etc. bindings).
+
+## Audio (`tools/audio_inventory.py` -> `audio_inventory.csv`, needs vgmstream-cli built at ~/src/vgmstream)
+258 files, 0 errors, 9,669 s total. 195 × 24 kHz mono (voice/SFX), 54 × 48 kHz stereo, 9 AIX 48 kHz with two stereo layers (`S2[L2L2]`, stage music). 48 have loop points (in CSV). All CRI ADX 4-bit ADPCM, so the size matches AICA 4-bit ADPCM; no size win from format change alone.
+
+## Movies (`tools/sfd_inventory.py` -> `sfd_inventory.csv`)
+58 SFD, 4,194 s, 1.57 GB. Every file: MPEG-1 program stream; video 0xE0 MPEG-1 512×360 @30 (2 files @29.97); audio 0xC0 stereo 48 kHz ADX; 0xBB/0xBE/0xBF Sofdec system/padding/private. This matches the Sofdec v1 layout `sfd-muxer` supports. Budget: movies must shrink to roughly 250–300 MB, and the SH-4 must decode them in real time (lower bitrate, possibly lower resolution; decision pending profiling).
