@@ -34,6 +34,10 @@ int main(int argc, char **argv) {
             }
         }
     }
+    {
+        extern int showcase_run(int afs_id, const char *music, int frames);
+        showcase_run(3479, "ADX\\SYS\\MENU.ADX", 600);
+    }
     /* Frame loop: clear screen, poll input, exit on START+A. */
     for (int frame = 0; frame < 600; frame++) {
         dc_platform_begin_frame();
