@@ -18,7 +18,13 @@ ci.Config.set_library_file('/usr/lib/llvm-19/lib/libclang-19.so')
 K = ci.CursorKind
 
 def main():
-    src, dst, defs = sys.argv[1], sys.argv[2], sys.argv[3:]
+    src, dst, defs = sys.argv[1], sys.argv[2], [a for a in sys.argv[3:] if not a.startswith('--vtables=')]
+    vt = {}
+    for a in sys.argv[3:]:
+        if a.startswith('--vtables='):
+            for l in open(a[10:]).read().splitlines()[1:]:
+                k, v = l.split(',')
+                if v != 'CONFLICT': vt[k] = int(v, 16)
     text = open(src, encoding='utf-8', errors='replace').read()
     raw = text.encode('utf-8')
     args = ['-x', 'c++', '-std=gnu++11', '--target=mipsel-unknown-elf', '-fsyntax-only', '-w', '-Wno-error=address-of-temporary',
@@ -84,6 +90,19 @@ def main():
             end = c.extent.end.offset - 1  # before '}'
             while raw[end:end + 1] != b'}': end -= 1
             edits.append((end, end, ' ' + ''.join(disp)))
+    # MWCC constructors/destructors store the class's own vtable (after base construction / at destructor
+    # entry). GCC no longer does, so emit the store with the original address (tools/mw_vtables.py).
+    for c in tu.cursor.walk_preorder():
+        if c.kind in (K.CONSTRUCTOR, K.DESTRUCTOR) and c.is_definition() and in_file(c):
+            cls = c.semantic_parent; d = info(cls)
+            if d['slots'] is None: continue
+            name = cls.spelling; key = f'__vt__{len(name)}{name}'
+            if key not in vt:
+                print(f'mwabi: NO_VTABLE_ADDR {key} at {src}:{c.location.line}', file=sys.stderr); continue
+            body = [ch for ch in c.get_children() if ch.kind == K.COMPOUND_STMT]
+            if not body: continue
+            b = body[0].extent.start.offset + 1
+            edits.append((b, b, f' {d["vp"]} = (void*)0x{vt[key]:08X}u; '))
     for c in tu.cursor.walk_preorder():
         if not in_file(c): continue
         if c.kind == K.CALL_EXPR and c.referenced is not None and c.referenced.kind == K.CXX_METHOD and c.referenced.is_virtual_method():

@@ -6,6 +6,7 @@ SDK refs -> src/game/sdk_map.txt aliases; anything unresolved -> trap stub (repo
 import os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); PORT = os.path.dirname(HERE); REPO = os.path.dirname(os.path.dirname(PORT))
 SRC = os.path.join(REPO, 'src'); OUT = os.path.join(PORT, 'build', 'game')
+VTCSV = os.path.join(PORT, 'src', 'game', 'mw_vtables.csv')
 CXX = os.environ.get('KOS_CCPLUS', 'kos-c++')
 FLAGS = ['-c', '-O2', '-fno-exceptions', '-fno-rtti', '-fno-strict-aliasing', '-w', '-I' + os.path.join(REPO, 'include')]
 MARK_RE = re.compile(r'^/\* SLUS_218\.46 0x([0-9A-F]{8})', re.M)
@@ -46,7 +47,7 @@ def compile_one(path, inst):
         if 'virtual' in open(path, errors='replace').read():   # MWCC C++ ABI rewrite (tools/mwabi.py)
             src = os.path.join(OUT, 'mwabi', rel.replace('.cpp', tag + '.cpp'))
             os.makedirs(os.path.dirname(src), exist_ok=True)
-            r = subprocess.run([os.path.expanduser('~/src/venv/bin/python'), os.path.join(HERE, 'mwabi.py'), path, src] + defs,
+            r = subprocess.run([os.path.expanduser('~/src/venv/bin/python'), os.path.join(HERE, 'mwabi.py'), path, src] + defs + [f'--vtables={VTCSV}'] * os.path.exists(VTCSV),
                                capture_output=True, text=True)
             if r.returncode: return None, 'mwabi: ' + r.stderr.strip()[-160:]
         r = subprocess.run([CXX] + FLAGS + defs + [src, '-o', obj], capture_output=True, text=True)
