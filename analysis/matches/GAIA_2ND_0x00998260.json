@@ -2,7 +2,7 @@
   "function": "0x00998260",
   "module": "PS2ROOT/BIN/GAIA_2ND.BIN",
   "size": 268,
-  "symbol": "func_00998260",
+  "symbol": "CDarkGaiaSecondOpenEyeCam_vfunc01_GAIA_2ND",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -182,13 +182,13 @@
     "executable_sha256": "2e7fe453d1e08b219a25aa2966cde5c5d3ef58bce877ebbc82a3f013b6683332",
     "original_bytes_sha256": "9687228be398f766abc5be6d5ecabab2b61815272e636e6f16df7cf3e24c5601",
     "source": "src/overlays/t31_func_00998260.cpp",
-    "source_sha256": "ee7b80e09d2350766597d4fd8d87f2d3228704f5745407e79fea334a4ee6e33b",
+    "source_sha256": "69add95741ec4299df839373b2add6275b723d046716f440830158a9a32a2e7b",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "5c51e2e3145cd543bcf8481c2536fc41c0c49a1cc75db626bce9a2b407e0a23e",
+    "object_sha256": "4c198ad6556646918fa42aa4cad6346278a1115689c6770b2e8f9f45c6ddc5e1",
     "compiled_function_sha256": "25a93aa1b317eedd4ef826b61ea96bd41fea0a46ab51c47a98c7e30f9764b7b1"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

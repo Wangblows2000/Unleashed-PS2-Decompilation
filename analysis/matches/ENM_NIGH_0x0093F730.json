@@ -2,7 +2,7 @@
   "function": "0x0093F730",
   "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
   "size": 1088,
-  "symbol": "func_0093F730",
+  "symbol": "EnmEggTyphoonNight_Construct_ENM_NIGH",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -25,6 +25,7 @@
     "D_00983230": "0x00983230",
     "D_00983950": "0x00983950",
     "EnemyOpt_Construct": "0x00417440",
+    "EnmEggTyphoonNight_CEggTyphoonParam_Construct_ENM_NIGH": "0x009419E0",
     "__ct__11CC_002F3960Fv": "0x002F3960",
     "__ct__20CO_0093FC20_008CFFC0FP11CC_002F3960": "0x0093FC20",
     "__dt__20CO_0093FC20_008CFFC0Fv": "0x008CFFC0",
@@ -51,8 +52,7 @@
     "func_00516E40": "0x00516E40",
     "func_00517E30": "0x00517E30",
     "func_00539F80": "0x00539F80",
-    "func_008D0070": "0x008D0070",
-    "func_009419E0": "0x009419E0"
+    "func_008D0070": "0x008D0070"
   },
   "relocations": [
     {
@@ -233,7 +233,7 @@
     {
       "offset": "0x1e4",
       "type": "R_MIPS_26",
-      "symbol": "func_009419E0"
+      "symbol": "EnmEggTyphoonNight_CEggTyphoonParam_Construct_ENM_NIGH"
     },
     {
       "offset": "0x1ec",
@@ -1043,11 +1043,11 @@
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "6468f89b973d8f50c91fc1c318fce65f7c15698b81f004199ac195610b2e3eca",
     "source": "src/overlays/t71_func_0093F730.cpp",
-    "source_sha256": "7ce2e2f1f1cbf61dcde3962a30086d1e10c3554447be070d9bfe13c6fffdc23e",
+    "source_sha256": "70525201605a0dbcccd050451cbdbb89be9c3005a12129b4c35e160f8cffccd3",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "f12ac6916508295e9bf0c3e2e3bc8b2b4289b24d5275704124a52a4723d24f59",
+    "object_sha256": "4e7342200733e503b531663b0107aef4f9d729848d217b6f23f732268876e2cc",
     "compiled_function_sha256": "5915cafbc6a35f550986c54b4247d88906076bb5c09a049c698ece12a6441433"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

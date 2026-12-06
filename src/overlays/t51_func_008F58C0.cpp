@@ -74,7 +74,7 @@ inline void* GetMgr() {
     }
     return D_00873234;
 }
-extern "C" void func_008F58C0(T* self) {
+extern "C" void EnmKillerBee_CStateSpawn_vfunc04_ENM_NIGH(T* self) {
     O* o = func_00164070(self);
     self->i64 = 0;
     self->i5C = 0;

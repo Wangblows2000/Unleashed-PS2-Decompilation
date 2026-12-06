@@ -51,7 +51,7 @@ inline void* Inst() {
     }
     return D_00873234;
 }
-extern "C" void func_0095B780(Ctx* c) {
+extern "C" void EnmThunderMaster_CStateAvoid_vfunc04_ENM_NIGH(Ctx* c) {
     E* s = func_00164070(c);
     c->f80 = 0.0f;
     c->f88 = 0.0f;

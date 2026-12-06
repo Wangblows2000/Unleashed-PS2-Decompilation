@@ -10,7 +10,7 @@ extern "C" s32 func_008D5A70(void*);
 extern "C" void func_008D4910(void*, s32);
 extern "C" s32 func_008D4AA0(void*, f32);
 extern "C" void func_008D4330(void*, s32, s32, f32);
-extern "C" void func_008D9180(u8* st, u8* self) {
+extern "C" void CStateSpawn_vfunc01_ENM_NIGH(u8* st, u8* self) {
     if (*(u8*)(self + 0xA10) != 0) {
         *(f32*)(self + 0xCC0) = 0.0f;
         *(f32*)(self + 0xCC8) = 0.0f;

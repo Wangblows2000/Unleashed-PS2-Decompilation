@@ -15,7 +15,7 @@ extern "C" void func_00913110(void);
 extern "C" void func_009134D0(void);
 extern "C" void func_00914400(void);
 #pragma schedule off
-extern "C" asm void func_00917D00(void) {
+extern "C" asm void EnmTitan_CStateSpawn_vfunc05_ENM_NIGH(void) {
     addiu sp, sp, -0x80
     sd ra, 0x20(sp)
     sq s1, 0x10(sp)

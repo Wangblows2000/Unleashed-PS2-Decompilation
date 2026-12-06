@@ -11,10 +11,10 @@ struct V4 { f32 x, y, z, w; };
 struct Q { u8 b[0x40]; };
 extern "C" u8 D_0086BA78[];
 extern "C" R func_00984190(void* a, const void* b);
-extern "C" void func_00984110(void*, s32);
+extern "C" void CVector_Destruct_PHOENIX(void*, s32);
 extern "C" void func_00984160(V4*, const V4*);
 static inline void kill(const R& r) { ((R*)&r)->vt = D_0086BA78; }
-static inline void kill2(const R& r) { func_00984110((void*)&r, -1); }
+static inline void kill2(const R& r) { CVector_Destruct_PHOENIX((void*)&r, -1); }
 struct P {
     V4 q; C_0086BA78 v10, v20, v30, v40; s32 f50; f32 f54; s32 f58; f32 f5C; s32 f60, f64;
 };

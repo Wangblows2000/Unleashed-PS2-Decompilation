@@ -10,7 +10,7 @@ struct E12 { s32 a, b, c; };
 extern "C" E12 D_00997530[][2];
 extern "C" O* func_00164070();
 extern "C" s32 func_00680488();
-extern "C" void func_0098ADF0(T* s) {
+extern "C" void BossEggBeetle_CStateMissile2D_vfunc04_BEETLE(T* s) {
     s->u5C = func_00164070();
     s->u64 = s->u5C->u994;
     O* o = s->u5C;

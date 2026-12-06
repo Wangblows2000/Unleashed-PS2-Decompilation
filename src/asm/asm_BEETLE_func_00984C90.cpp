@@ -36,9 +36,9 @@ extern "C" void func_0098E8C0(void);
 extern "C" void func_0098EA40(void);
 extern "C" void func_0098EBC0(void);
 extern "C" void func_0098F3A0(void);
-extern "C" void func_00991A60(void);
+extern "C" void BossEggBeetleDice_Construct_BEETLE(void);
 #pragma schedule off
-extern "C" asm void func_00984C90(void) {
+extern "C" asm void BossEggBeetle_Construct_BEETLE(void) {
     addiu sp, sp, -0x240
     daddu a2, zero, zero
     sd ra, 0x30(sp)
@@ -906,7 +906,7 @@ L00985990:
     addiu a0, zero, 0x730
     beql v0, zero, L009859BC
     addu v1, s0, s2
-    jal func_00991A60
+    jal BossEggBeetleDice_Construct_BEETLE
     daddu a0, v0, zero
     addu v1, s0, s2
 L009859BC:

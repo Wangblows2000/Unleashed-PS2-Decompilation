@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template: state entry: e = func_00164070(this) (owner, vptr at +0x1C); this->unk5C = 0; SetMotion-like
 // e->v26(3, 0, 0, 0.2f). Roles UNKNOWN (TENTATIVE).
-// SYMBOL: func_0093A800
+// SYMBOL: EnmEggTyphoon_CStateDamage_vfunc04_ENM_DAY
 #include "common.h"
 #ifndef DEF_W10_ENEMY
 #define DEF_W10_ENEMY
@@ -46,7 +46,7 @@ struct W10State {
 };
 #endif
 extern "C" W10Enemy* func_00164070(W10State* s);
-extern "C" void func_0093A800(W10State* self) {
+extern "C" void EnmEggTyphoon_CStateDamage_vfunc04_ENM_DAY(W10State* self) {
     W10Enemy* e = func_00164070(self);
     self->unk5C = 0;
     e->SetMotion(3, 0, 0, 0.2f);
@@ -57,7 +57,7 @@ extern "C" void func_0093A800(W10State* self) {
 #if FAMILY_INSTANCE == 1
 // Family template: state entry: e = func_00164070(this) (owner, vptr at +0x1C); this->unk5C = 0; SetMotion-like
 // e->v26(11, 0, 0, 0.2f). Roles UNKNOWN (TENTATIVE).
-// SYMBOL: func_0093AB60
+// SYMBOL: EnmEggTyphoon_CStateOverheat_vfunc04_ENM_DAY
 #include "common.h"
 #ifndef DEF_W10_ENEMY
 #define DEF_W10_ENEMY
@@ -98,7 +98,7 @@ struct W10State {
 };
 #endif
 extern "C" W10Enemy* func_00164070(W10State* s);
-extern "C" void func_0093AB60(W10State* self) {
+extern "C" void EnmEggTyphoon_CStateOverheat_vfunc04_ENM_DAY(W10State* self) {
     W10Enemy* e = func_00164070(self);
     self->unk5C = 0;
     e->SetMotion(11, 0, 0, 0.2f);

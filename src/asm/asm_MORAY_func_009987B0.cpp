@@ -17,7 +17,7 @@ extern "C" void func_00539F80(void);
 extern "C" void func_00984220(void);
 extern "C" void func_00998A60(void);
 #pragma schedule off
-extern "C" asm void func_009987B0(void) {
+extern "C" asm void BossIceBreath_Construct_MORAY(void) {
     addiu sp, sp, -0xC0
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)

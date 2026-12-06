@@ -38,7 +38,7 @@ extern "C" C_0086CAC8 func_00984220(C_0086CAC8*, const C_0086CAC8*);
 struct BA { char pad[0x20]; };
 struct BB { s32 x; };
 struct SS : BA, BB {};
-extern "C" char* func_0099FE60(char* p, s32 a, const C_0086CAC8* v, f32 f) {
+extern "C" char* BossResetAttack_Construct_MORAY(char* p, s32 a, const C_0086CAC8* v, f32 f) {
     Enemy_Construct2(p, 0, 0.0f, 0.0f);
     *(void**)(p + 0x1C) = D_0086D330;
     *(void**)(p + 0x48) = D_0086D360;

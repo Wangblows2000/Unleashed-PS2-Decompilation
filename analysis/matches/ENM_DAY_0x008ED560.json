@@ -2,7 +2,7 @@
   "function": "0x008ED560",
   "module": "PS2ROOT/BIN/ENM_DAY.BIN",
   "size": 156,
-  "symbol": "func_008ED560",
+  "symbol": "EnmMoleCannon_CStateOverheat_vfunc05_ENM_DAY",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -74,13 +74,13 @@
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "dc18c260d420221f3f8009093cc12b296b56b633b56afb6b4f98b32feca2d2e5",
     "source": "src/overlays/ENM_DAY/w22_008ED560.cpp",
-    "source_sha256": "47e4367384362c1e44eecd7371d9206166942a802915159c38fd12f7522e3d53",
+    "source_sha256": "423fef54e227170bec235010cb116fb21511b67d81c58083b31ac813d7e114cc",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "15b4d7ead72903d49cc00d9861ddc33294647a2912c8228eaa08096fade2ca3e",
+    "object_sha256": "4561257c71153d6565c12be3039ce9606acf8aa5b8d0a95bc3f3b68747e4597e",
     "compiled_function_sha256": "11d1d0e9ea176099f2d8f05f7da7917a5656b0d30eed0299c30f204854642835"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

@@ -10,9 +10,9 @@
   "words_total": 44,
   "reasons": [],
   "symbols": {
+    "EnmEggBlizzardNight_Construct_ENM_NIGH": "0x0093BEE0",
     "func_000D6BD0": "0x000D6BD0",
-    "func_00265B20": "0x00265B20",
-    "func_0093BEE0": "0x0093BEE0"
+    "func_00265B20": "0x00265B20"
   },
   "relocations": [
     {
@@ -28,7 +28,7 @@
     {
       "offset": "0x9c",
       "type": "R_MIPS_26",
-      "symbol": "func_0093BEE0"
+      "symbol": "EnmEggBlizzardNight_Construct_ENM_NIGH"
     }
   ],
   "word_diffs": [
@@ -53,13 +53,13 @@
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "f5247c9971b1e1806980a91f30ba80ffc957dfda9da3588f83c29e720441abba",
     "source": "src/overlays/u06_func_0093BDE0.cpp",
-    "source_sha256": "d4b00beecbac34a249a3aada056f7566f5305839e765948da2f900ece348e614",
+    "source_sha256": "e3f00070df06a826ce21dd4c2be7ef66b10fed09f8180eaffd0777532bc5b0ff",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "fb3addb0cca297ea769d7cccb94d637a094d9a8f01f3606aef580adcf55e61ef",
+    "object_sha256": "3a54f262fd76dfc99f41f0ea77db64e54a963d3281b8f8880bde0a6e5603662c",
     "compiled_function_sha256": "a5aff5939bef657020c5cd833287335816f31b5da4227592a244ae4768f4ed00"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

@@ -69,7 +69,7 @@ void func_00968ED0(Owner_0096F690* o, const char* n);
 void func_00969BF0(Owner_0096F690* o, s32 a, s32 b, s32 c, f32 f);
 void func_00969D60(Owner_0096F690* o, s32 id, s32 f);
 }
-extern "C" void func_0096F690(T_0096F690* s) {
+extern "C" void EnmSpooky_CStateDamage_vfunc05_ENM_NIGH(T_0096F690* s) {
     s32 flag;
     Owner_0096F690* o = func_00164070();
     f32 dt = D_0087006C * *func_00164090(s);

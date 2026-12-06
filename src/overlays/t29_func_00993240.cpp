@@ -21,7 +21,7 @@ extern "C" void func_001FA0A0(UnkMtx44*);
 extern "C" void func_001FA0B0(UnkMtx44*, C_0086C1D8*);
 extern "C" void func_001F9E80(UnkMtx44*, R*);
 extern "C" void func_0023B010(O*, UnkMtx44*);
-extern "C" void func_00993240(T* s) {
+extern "C" void BossEggBeetleDice_CStateRotate_vfunc05_BEETLE(T* s) {
     O* o = s->u5C;
     if (o->u690 < 0) {
         o->u694++;

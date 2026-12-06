@@ -2,7 +2,7 @@
   "function": "0x008FA560",
   "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
   "size": 224,
-  "symbol": "func_008FA560",
+  "symbol": "EnmThunderFloat_Construct_ENM_NIGH",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -17,18 +17,18 @@
     "D_00867860": "0x00867860",
     "D_008678E0": "0x008678E0",
     "D_00976AE8": "0x00976AE8",
+    "EnmDarkFloat_Construct_ENM_NIGH": "0x008DE440",
     "func_001F94C0": "0x001F94C0",
     "func_002F37A0": "0x002F37A0",
     "func_00388D30": "0x00388D30",
     "func_00406020": "0x00406020",
-    "func_0041BBA0": "0x0041BBA0",
-    "func_008DE440": "0x008DE440"
+    "func_0041BBA0": "0x0041BBA0"
   },
   "relocations": [
     {
       "offset": "0x10",
       "type": "R_MIPS_26",
-      "symbol": "func_008DE440"
+      "symbol": "EnmDarkFloat_Construct_ENM_NIGH"
     },
     {
       "offset": "0x18",
@@ -213,11 +213,11 @@
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "cb6f0e338f7bf8ffdc6c41e1e118cd61f57066d4fd0918a815d8f67ca27fae04",
     "source": "src/overlays/ENM_NIGH/w17_008FA560.cpp",
-    "source_sha256": "8ce323b97a1e4ed3c3328971c118a2517b4f3320dce8b1b2b4b341a8c3d0b3a2",
+    "source_sha256": "9320e65dafa246969e6052667eafb972abea921db4556406b704847930b7182c",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "e607c1ab6ba2dd5080f37c55a2912e25b7986053c13ca34950840adb940e3c07",
+    "object_sha256": "cc99b1649a4558d764bc7fe06e7529daacc38185586688d98819ca2b6d717eff",
     "compiled_function_sha256": "e4ee2d844cb5c859de77a6376d99030bde90f73f5458011ef2a10b8b1addc609"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

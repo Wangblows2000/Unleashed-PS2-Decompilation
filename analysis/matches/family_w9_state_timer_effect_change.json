@@ -2,7 +2,7 @@
  "template": "src/templates/w9_state_timer_effect_change.cpp",
  "template_sha256": "c68ca2950db1604fabe03b1d41dfacf1e9ba574689cb402f1cf142856c4f7519",
  "generated_source": "src/families/w9_state_timer_effect_change.cpp",
- "generated_source_sha256": "956be5d7e944bcaec8f9ecc97f145de68531458a317933f5dd37441860e59da8",
+ "generated_source_sha256": "6bb41a1ed63f2597a6e6d2943c0c2b8b4d27242e83537df876d603d3237a2766",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x0090CC10",
    "size": 136,
-   "symbol": "func_0090CC10",
+   "symbol": "EnmBigMother_CStateSleep_vfunc05_ENM_NIGH",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -33,9 +33,11 @@
    "compiled_function_sha256": "aff80c25e6e3184a731856d6602a10809a90ff2e148328d09b04d9510b4b0b1a",
    "reasons": [
     "R7 .lit4:@13 (4 bytes) content verified at 0x0087006C"
-   ]
+   ],
+   "symbol_addr": "func_0090CC10"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

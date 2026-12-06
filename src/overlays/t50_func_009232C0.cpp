@@ -19,7 +19,7 @@ extern "C" u8 D_0097ACF0[];
 extern "C" u8 D_0097AD10[];
 extern "C" u8 D_0097AD30[];
 extern "C" f32 func_002A3640(void*, s32, void*, f32);
-extern "C" void func_009232C0(u8* p, s32 a) {
+extern "C" void CNutsCureMaster_vfunc00_ENM_NIGH(u8* p, s32 a) {
     *(f32*)(p + 0xC) = func_002A3640(p, a, D_0097ABA0, 3.0f);
     *(f32*)(p + 0x10) = func_002A3640(p, a, D_0097ABB0, 1.5f);
     *(f32*)(p + 0x14) = (f32)(s32)(182.04443f * func_002A3640(p, a, D_0097ABC0, 5.0f));

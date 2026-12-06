@@ -7,7 +7,7 @@
 // this->word92/96/100 = 0, this->word104 = -1; func_008CF260(o + 2736, D_007C2DD0) (C_008621F8 result discarded).
 // Seed ENM_DAY 0x008E52D0. Names UNKNOWN.
 // C_008621F8 is the vector class (vtable C_008621F8 in ENM_DAY/main; overlays carry their own copy).
-// SYMBOL: func_008E52D0
+// SYMBOL: EnmSpinnerBase_CStateAttack_vfunc04_ENM_DAY
 #include "common.h"
 #ifndef DEF_C_008621F8
 #define DEF_C_008621F8
@@ -30,7 +30,7 @@ struct W15Enemy_008E52D0 : W15NpBase1C_008E52D0 {
 extern "C" W15Enemy_008E52D0* func_00164070();
 extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
 extern "C" const C_008621F8 D_007C2DD0;
-extern "C" void func_008E52D0(u8* s) {
+extern "C" void EnmSpinnerBase_CStateAttack_vfunc04_ENM_DAY(u8* s) {
     W15Enemy_008E52D0* o = func_00164070();
     o->v26(0.2f, 3, 0, 0);
     *(s32*)(s + 92) = 0;

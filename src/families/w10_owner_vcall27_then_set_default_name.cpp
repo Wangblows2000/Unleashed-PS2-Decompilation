@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template: e = func_00164070() (owner, vptr at +0x1C); e->v27(17, 1, 0, 0.2f); then
 // func_008CF260(&e->unkB00, D_007C2DD0) (name-like class C_008621F8 assigned, copy discarded). Roles UNKNOWN (TENTATIVE).
-// SYMBOL: func_00903640
+// SYMBOL: EnmEggFighterSpring_CStateStandby_vfunc04_ENM_DAY
 #include "common.h"
 struct C_008621F8 {
     u32 unk0[3];
@@ -34,7 +34,7 @@ struct W10Enemy27 : W10Enemy27Base {
 extern "C" W10Enemy27* func_00164070();
 extern "C" const C_008621F8 D_007C2DD0;
 extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
-extern "C" void func_00903640() {
+extern "C" void EnmEggFighterSpring_CStateStandby_vfunc04_ENM_DAY() {
     W10Enemy27* e = func_00164070();
     e->v27(17, 1, 0, 0.2f);
     func_008CF260(e->unkB00, D_007C2DD0);
@@ -45,7 +45,7 @@ extern "C" void func_00903640() {
 #if FAMILY_INSTANCE == 1
 // Family template: e = func_00164070() (owner, vptr at +0x1C); e->v27(6, 1, 0, 0.2f); then
 // func_008CF260(&e->unkB00, D_007C2DD0) (name-like class C_008621F8 assigned, copy discarded). Roles UNKNOWN (TENTATIVE).
-// SYMBOL: func_00908860
+// SYMBOL: EnmEggFighterSword_CStateStandby_vfunc04_ENM_DAY
 #include "common.h"
 struct C_008621F8 {
     u32 unk0[3];
@@ -74,7 +74,7 @@ struct W10Enemy27 : W10Enemy27Base {
 extern "C" W10Enemy27* func_00164070();
 extern "C" const C_008621F8 D_007C2DD0;
 extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
-extern "C" void func_00908860() {
+extern "C" void EnmEggFighterSword_CStateStandby_vfunc04_ENM_DAY() {
     W10Enemy27* e = func_00164070();
     e->v27(6, 1, 0, 0.2f);
     func_008CF260(e->unkB00, D_007C2DD0);

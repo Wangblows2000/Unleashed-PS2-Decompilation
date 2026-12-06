@@ -7,7 +7,7 @@
 // Singleton: pointer D_00873234; on first use a function-local static object D_009A02A0 built by func_002AF3C0, destructor
 // func_002AF400 registered with __register_global_object(obj, dtor, node D_009A0290), guard byte D_00874464 (written out
 // with address-based names as in w4_local_static_getter). Names TENTATIVE.
-// SYMBOL: func_00990C10
+// SYMBOL: BossDarkGaiaSecond_CStateAtk8_vfunc06_GAIA_2ND
 #include "common.h"
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 struct UnkMgr_00990C10;
@@ -29,7 +29,7 @@ inline UnkMgr_00990C10* w11_get_mgr_00990C10() {
     return D_00873234;
 }
 extern "C" void func_002AFC50(UnkMgr_00990C10* m, s32 id);
-extern "C" void func_00990C10(u8* s) {
+extern "C" void BossDarkGaiaSecond_CStateAtk8_vfunc06_GAIA_2ND(u8* s) {
     if (*(s32*)(s + 120) == -1) return;
     func_002AFC50(w11_get_mgr_00990C10(), *(s32*)(s + 120));
     *(s32*)(s + 120) = -1;

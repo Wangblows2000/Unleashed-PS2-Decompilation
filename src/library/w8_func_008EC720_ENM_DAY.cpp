@@ -79,7 +79,7 @@ extern u32 D_0093ED98[];
 extern "C" u8* func_00164070();
 extern "C" u8 func_00278970(void* p, f32 a, f32 b, f32 c);
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
-extern "C" void func_008EC720() {
+extern "C" void EnmMoleCannon_CStateIdle_vfunc05_ENM_DAY() {
     u8* p = func_00164070();
     u8 r = func_00278970(p, *(f32*)(p + 0x9D8), *(f32*)(p + 0x9DC), *(f32*)(p + 0x9E0));
     if (*(u32*)(p + 0xA40) != r) {

@@ -42,7 +42,7 @@ inline Mgr1* GetMgr1() {
     }
     return D_00873264;
 }
-extern "C" void func_009705E0(u8* self) {
+extern "C" void EnmSpooky_CStatePiyori_vfunc06_ENM_NIGH(u8* self) {
     u8* o = func_00164070();
     *(s32*)(o + 0xA40) = 0;
     s32 id = *(s32*)(self + 0x68);

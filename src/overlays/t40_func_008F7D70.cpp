@@ -35,7 +35,7 @@ void func_001F94D0(void* v, f32 k);
 s32 func_008F1A90(void* o);
 void func_008F0970(void* o, void* p);
 }
-extern "C" void func_008F7D70(u8* self) {
+extern "C" void EnmKillerBee_CStateAvoid_vfunc05_ENM_NIGH(u8* self) {
     UnkVirt_008F7D70* obj = func_00164070(self);
     u8* o = (u8*)obj;
     M40 m(obj->v24());

@@ -91,7 +91,7 @@ inline void* GetMgr_00957730() {
     }
     return D_00873234;
 }
-extern "C" void func_00957730(T_00957730* s) {
+extern "C" void EnmThunderMaster_CStateSpawn_vfunc05_ENM_NIGH(T_00957730* s) {
     Owner_00957730* o = func_00164070();
     s32 st = s->state;
     if (st == 0) {

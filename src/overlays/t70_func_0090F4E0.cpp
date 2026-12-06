@@ -58,7 +58,7 @@ void EnemyOpt_Construct(void* p, s32 a, s32 b, f32 c, f32 d);
 void func_002F3960(void* p);
 void func_0029BB30(void* p);
 void func_00388D30(void* p, s32 a, s32 b);
-void func_00916FC0(void* p);
+void EnmAirChaser_CAirChaserParam_Construct_ENM_DAY(void* p);
 void func_0067ECC8(void* p, s32 v, s32 n);
 Q90F4E0 func_00516E40(const void* p);
 void func_001FA0B0(void* m, const C_008621F8& v);
@@ -97,7 +97,7 @@ static inline void vdef(u8* v) {
     func_001F94C0(v);
 }
 #define SETI(i) { s32 t = func_000FDA10(func_000FDA10(r, 2), i)->f18; func_0039C910(p + 0x5A0, i, func_000FDA10(func_000FDA10(r, 2), i)->f14, t); }
-extern "C" u8* func_0090F4E0(u8* p, Prm90F4E0* a) {
+extern "C" u8* CVector_Construct4_ENM_DAY(u8* p, Prm90F4E0* a) {
     EnemyOpt_Construct(p, 1, 0, ((volatile f32*)a)[12], ((volatile f32*)a)[13]);
     *(void**)(p + 0x1C) = D_00865160;
     *(void**)(p + 0x48) = D_00865190;
@@ -146,7 +146,7 @@ extern "C" u8* func_0090F4E0(u8* p, Prm90F4E0* a) {
     *(s32*)(p + 0xD20) = 0;
     *(s32*)(p + 0xD24) = -1;
     *(s32*)(p + 0xD28) = -1;
-    func_00916FC0(p + 0xD2C);
+    EnmAirChaser_CAirChaserParam_Construct_ENM_DAY(p + 0xD2C);
     func_0067ECC8(p + 0xBC0, 0, 0x10);
     func_0067ECC8(p + 0xBDC, -1, 8);
     func_0067ECC8(p + 0xBE4, -1, 0x10);

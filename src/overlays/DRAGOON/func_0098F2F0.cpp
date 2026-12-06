@@ -35,7 +35,7 @@ struct A {
 struct T { u8 p0[0x5C]; s32 unk5C; s32 unk60; };
 extern "C" A* func_00164070(T* s);
 extern "C" void func_00994690(void* p, s32 a, f32 b);
-extern "C" void func_0098F2F0(T* s) {
+extern "C" void BossEggDragoon_CState_Excite_vfunc04_DRAGOON(T* s) {
     A* u = func_00164070(s);
     s->unk5C = 0;
     s->unk60 = 0;

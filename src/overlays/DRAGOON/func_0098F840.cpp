@@ -33,7 +33,7 @@ struct A {
     virtual s32 v29();
 };
 extern "C" A* func_00164070(void* s);
-extern "C" void func_0098F840(void* s) {
+extern "C" void BossEggDragoon_CState_Escape_vfunc04_DRAGOON(void* s) {
     A* u = func_00164070(s);
     *(s32*)((u8*)s + 0x5C) = 0;
     *(s32*)((u8*)u + 0xF24) = 0;

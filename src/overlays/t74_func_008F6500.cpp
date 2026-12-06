@@ -84,7 +84,7 @@ extern "C" C_00866548 func_001F9C90(const Mtx& m);
 extern "C" C_00866548 func_001F9CA0(const Mtx& m);
 extern "C" C_00866548 func_008D29B0(const C_00866548& v, f32 f);
 extern "C" C_00866548 func_008D1D10(const C_00866548& a, const C_00866548& b);
-extern "C" void func_008F6500(T* s) {
+extern "C" void EnmKillerBee_CStateChase_vfunc05_ENM_NIGH(T* s) {
     O* o = func_00164070();
     f32 dt = 0.016666668f * *func_00164090(s);
     s->f64 += dt;

@@ -60,7 +60,7 @@ extern "C" void func_00447460(void*, f32);
 extern "C" void func_00987A70(UnkVirt_0098FAA0*, s32);
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_00993B40_009968C0& a, f32 f);
 extern "C" void func_00298CE0(void*, s32, W16*, W16*, W16*, f32);
-extern "C" void func_0098FAA0(A_0098FAA0* a) {
+extern "C" void BossEggLancer_CStateDamage_vfunc05_LANCER(A_0098FAA0* a) {
     UnkVirt_0098FAA0* s = func_00164070(a);
     s->uAC0 *= 0.98f;
     func_00447460(a->u5C, s->uAC0);

@@ -21,7 +21,7 @@ public:
     virtual void v35(); virtual void v36();
     virtual void v37();
 };
-extern "C" u8* func_00927D80(u8* self, s32 a, s32 b, s32 c, s32 d, s32 e, void* v, s32 g,
+extern "C" u8* CEnmSpringShield_Construct_ENM_DAY(u8* self, s32 a, s32 b, s32 c, s32 d, s32 e, void* v, s32 g,
                              f32 x, f32 y, f32 z, s32 h, s32 i) {
     func_0090DE90(self, a, b, d);
     *(void**)(self + 0x1C) = D_00865670;

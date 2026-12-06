@@ -6,7 +6,7 @@
 // Family template: p = func_00164070(); if (p->field 2768 == 1) func_001620C0(p + 2592, CO_008D6760_008D7720(D_0097EF78), 0.0f); whose boost::shared_ptr return value is
 // discarded (sp_counted_base::release() inlined). The argument is an expression temporary of an unknown 12-byte class
 // (constructor 008D6760 taking the word D_0097EF78 (not small data), destructor 008D7720). Names unknown.
-// SYMBOL: func_00944DD0
+// SYMBOL: EnmEggTyphoonNight_CStateFallDeath_vfunc05_ENM_NIGH
 #include "common.h"
 #ifndef DEF_W8_SP
 #define DEF_W8_SP
@@ -85,7 +85,7 @@ struct CO_008D6760_008D7720 {
 extern u32 D_0097EF78[];
 extern "C" u8* func_00164070();
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D6760_008D7720& a, f32 f);
-extern "C" void func_00944DD0() {
+extern "C" void EnmEggTyphoonNight_CStateFallDeath_vfunc05_ENM_NIGH() {
     u8* p = func_00164070();
     if (*(s32*)(p + 2768) == 1) {
         func_001620C0(p + 2592, CO_008D6760_008D7720(D_0097EF78[0]), 0.0f);

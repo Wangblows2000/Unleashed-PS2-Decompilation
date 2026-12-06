@@ -6,7 +6,7 @@ extern "C" M* func_00164070();
 extern "C" void func_00992660(E*);
 extern "C" void func_00447C80(s32);
 extern "C" void func_00447FE0(s32, f32, s32, s32);
-extern "C" void func_00988960(O* s) {
+extern "C" void BossEggBeetle_CStateDice_vfunc04_BEETLE(O* s) {
     s->u5C = func_00164070();
     s->u6C = s->u5C->u994;
     s->u60 = s->u5C->uA38;

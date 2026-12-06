@@ -5,11 +5,11 @@
 #if FAMILY_INSTANCE == 0
 // Family template (TENTATIVE): owner = func_00164070(state); state->unk5C = 0; state->unk60 = -1; state->unk64 = 0;
 // owner->unk4496 = 1; func_00913110(owner, 0, 0, 0, 1.0f). Names UNKNOWN.
-// SYMBOL: func_00919500
+// SYMBOL: EnmTitan_CStateAttackRef_vfunc04_ENM_NIGH
 #include "common.h"
 extern "C" u8* func_00164070(void* state);
 extern "C" void func_00913110(void* owner, s32 a, s32 b, s32 c, f32 t);
-extern "C" void func_00919500(u8* state) {
+extern "C" void EnmTitan_CStateAttackRef_vfunc04_ENM_NIGH(u8* state) {
     u8* o = func_00164070(state);
     *(u32*)(state + 0x5C) = 0;
     *(s32*)(state + 0x60) = -1;

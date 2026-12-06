@@ -5,14 +5,14 @@ extern "C" u8 D_00866D40[];
 extern "C" u8 D_00866DC0[];
 extern "C" u8 D_00866548[];
 extern "C" u32 D_009749F0[];
-extern "C" void func_008DE440(u8* self);
+extern "C" void EnmDarkFloat_Construct_ENM_NIGH(u8* self);
 extern "C" void CStateMachineBase_Construct(void* p);
 extern "C" void func_00388D30(void* p, s32 a, s32 b);
 extern "C" void func_001F94C0(void* p);
 extern "C" void func_00406020(void* p);
 extern "C" void func_0041BBA0(void* p, s32 a, s32 b, s32 c);
-extern "C" u8* func_008E4160(u8* self) {
-    func_008DE440(self);
+extern "C" u8* EnmDarkFloatCannon_Construct_ENM_NIGH(u8* self) {
+    EnmDarkFloat_Construct_ENM_NIGH(self);
     *(void**)(self + 0x1C) = D_00866D10;
     *(void**)(self + 0x48) = D_00866D40;
     u8* m = self + 0xC14;

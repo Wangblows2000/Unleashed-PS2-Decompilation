@@ -72,7 +72,7 @@ inline void* GetMgr() {
     }
     return D_00873234;
 }
-extern "C" void func_0095AB20(u8* self) {
+extern "C" void EnmThunderMaster_CStateDeath_vfunc05_ENM_NIGH(u8* self) {
     u8* o = func_00164070(self);
     f32 dt = 0.016666668f * *func_00164090(self);
     if (func_002AF860(GetMgr(), *(s32*)(o + 0xFEC))) {

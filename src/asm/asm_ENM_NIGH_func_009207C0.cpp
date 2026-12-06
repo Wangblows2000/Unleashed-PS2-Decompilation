@@ -29,7 +29,7 @@ extern "C" void func_008D0070(void);
 extern "C" void func_00920A70(void);
 extern "C" void func_00920EB0(void);
 #pragma schedule off
-extern "C" asm void func_009207C0(void) {
+extern "C" asm void EnmMaster_Construct_ENM_NIGH(void) {
     addiu sp, sp, -0x40
     sd ra, 0x20(sp)
     sq s1, 0x10(sp)

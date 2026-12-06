@@ -33,7 +33,7 @@ u8* func_002EEE00();
 C_00866548 func_008D1D10(const C_00866548& a, const C_00866548& b);
 void func_0041BD50(void* p, const C_00866548* v, f32 a, f32 b);
 }
-extern "C" void func_008FBBA0(UnkVirt_008FBBA0* self) {
+extern "C" void EnmThunderFloat_vfunc05_ENM_NIGH(UnkVirt_008FBBA0* self) {
     u8* s = (u8*)self;
     if (*(s32*)(s + 0xBC0) != 0 && *(s32*)(s + 0xBC4) != 0) {
         func_000D9530(s + 0x4B0);

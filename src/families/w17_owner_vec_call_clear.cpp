@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template: o = func_00164070() (owner getter); discarded vector temporary func_008D0250(o+2704, &D_007C2DD0) (vptr
 // C_00866548); func_009431F0(o,2,0,0,0,D_00870468); o word +3124 = 0. TENTATIVE roles. 100 bytes.
-// SYMBOL: func_00947230
+// SYMBOL: EnmEggTyphoonNight_CStateCatched_vfunc04_ENM_NIGH
 #include "common.h"
 struct C_00866548 {
     f32 x;
@@ -20,7 +20,7 @@ void func_009431F0(void* o, s32 a, s32 b, s32 c, s32 d, f32 f);
 extern u8 D_007C2DD0[];
 extern f32 D_00870468;
 }
-extern "C" void func_00947230() {
+extern "C" void EnmEggTyphoonNight_CStateCatched_vfunc04_ENM_NIGH() {
     u8* o = (u8*)func_00164070();
     func_008D0250(o + 2704, D_007C2DD0);
     func_009431F0(o, 2, 0, 0, 0, D_00870468);

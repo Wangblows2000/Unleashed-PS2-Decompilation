@@ -46,7 +46,7 @@ inline void* GetMgr() {
     }
     return D_00873234;
 }
-extern "C" void func_00957550(S94CE10* self) {
+extern "C" void EnmThunderMaster_CStateSpawn_vfunc04_ENM_NIGH(S94CE10* self) {
     UnkVirt_00957550* s = func_00164070(self);
     char* b = (char*)s;
     self->u80 = 0;

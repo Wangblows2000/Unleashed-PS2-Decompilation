@@ -6,7 +6,7 @@
 // Family template: as w17_state_enter_half_scale, with an element lookup: func_008D1D70(owner,18,1); owner+2616=0;
 // owner f32 +3264 = 0.5f*+3392; owner f32 +3272 = 0.5f*+3400; state+4=0; owner u8 +2582=1; r = func_008D4A50(owner,3);
 // if (r) func_008D58B0(r,owner,0); func_008D22E0(owner,0); func_008D1AD0(owner,0x21CAE); owner u8 +2590=1. TENTATIVE roles. 180 bytes.
-// SYMBOL: func_008DA6E0
+// SYMBOL: CStateGuard_vfunc00_ENM_NIGH
 #include "common.h"
 extern "C" {
 void func_008D1D70(void* o, s32 a, s32 b);
@@ -15,7 +15,7 @@ void func_008D58B0(void* r, void* o, s32 a);
 void func_008D22E0(void* o, s32 a);
 void func_008D1AD0(void* o, s32 a);
 }
-extern "C" void func_008DA6E0(u32* self, u8* o) {
+extern "C" void CStateGuard_vfunc00_ENM_NIGH(u32* self, u8* o) {
     func_008D1D70(o, 18, 1);
     *(u32*)(o + 2616) = 0;
     *(f32*)(o + 3264) = 0.5f * *(f32*)(o + 3392);

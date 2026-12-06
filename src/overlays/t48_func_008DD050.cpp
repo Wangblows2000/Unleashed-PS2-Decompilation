@@ -58,7 +58,7 @@ extern "C" C_008621F8 func_008CF260(const C_008621F8& a, const C_008621F8& b);
 extern "C" C_008621F8 func_008D0870(const C_008621F8& a, const C_008621F8& b);
 extern "C" void func_00531710(s32 a, f32 f);
 extern "C" void func_000D9CF0(M4* m, void* p, s32 a, s32 b);
-extern "C" void func_008DD050(O8DD050* self) {
+extern "C" void EnmEggFlameCyclone_vfunc05_ENM_DAY(O8DD050* self) {
     f32 r = func_008DE3A0(self);
     f32 g = func_008DE3C0(self);
     f32 b = func_008DE3E0(self);

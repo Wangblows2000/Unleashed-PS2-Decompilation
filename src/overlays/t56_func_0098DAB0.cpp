@@ -77,7 +77,7 @@ static inline s32 name(O* o, f32 sc) { \
 }
 SND(sndA, D_0099D290, D_0099D294, D_0099D29C)
 SND(sndB, D_0099D2A0, D_0099D2A4, D_0099D2AC)
-extern "C" void func_0098DAB0(T* t) {
+extern "C" void BossDarkGaiaSecond_CStateOpenEye_vfunc05_GAIA_2ND(T* t) {
     O* o = t->o;
     switch (o->u5A00) {
     case 0: {

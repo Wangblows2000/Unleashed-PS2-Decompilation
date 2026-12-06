@@ -9,7 +9,7 @@
 // Seed ENM_DAY 0x008FCBE0 (variant of w15_owner_spawn_vcall26_reset). Names UNKNOWN.
 // Manager singleton (as w11_mgr_release_word): pointer D_00873234, function-local static D_00948170 built by func_002AF3C0,
 // dtor func_002AF400 registered with __register_global_object(obj, dtor, node D_009487F0), guard byte D_00873F90.
-// SYMBOL: func_008FCBE0
+// SYMBOL: EnmEggFighterShield_CStateMidairAppear_vfunc04_ENM_DAY
 #include "common.h"
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 struct UnkMgr_008FCBE0;
@@ -44,7 +44,7 @@ extern "C" u8 D_0093FB70[];
 extern "C" s32 func_002AF780(UnkMgr_008FCBE0* g, s32 a, UnkMtx_008FCBE0* m, s32 b, s32 c);
 extern "C" void func_008F2490(W15Enemy_008FCBE0* o, s32 a);
 extern "C" void func_008F2D70(W15Enemy_008FCBE0* o, s32 a);
-extern "C" void func_008FCBE0(u8* s) {
+extern "C" void EnmEggFighterShield_CStateMidairAppear_vfunc04_ENM_DAY(u8* s) {
     W15Enemy_008FCBE0* o = func_00164070(s);
     UnkMtx_008FCBE0 m;
     func_001FA490(&m, (u8*)o + 1232);
@@ -69,7 +69,7 @@ extern "C" void func_008FCBE0(u8* s) {
 // Seed ENM_DAY 0x008FCBE0 (variant of w15_owner_spawn_vcall26_reset). Names UNKNOWN.
 // Manager singleton (as w11_mgr_release_word): pointer D_00873234, function-local static D_00948170 built by func_002AF3C0,
 // dtor func_002AF400 registered with __register_global_object(obj, dtor, node D_00948850), guard byte D_00873F90.
-// SYMBOL: func_00908EE0
+// SYMBOL: EnmEggFighterSword_CStateMidairAppear_vfunc04_ENM_DAY
 #include "common.h"
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 struct UnkMgr_00908EE0;
@@ -104,7 +104,7 @@ extern "C" u8 D_0093FB70[];
 extern "C" s32 func_002AF780(UnkMgr_00908EE0* g, s32 a, UnkMtx_00908EE0* m, s32 b, s32 c);
 extern "C" void func_008F2490(W15Enemy_00908EE0* o, s32 a);
 extern "C" void func_008F2D70(W15Enemy_00908EE0* o, s32 a);
-extern "C" void func_00908EE0(u8* s) {
+extern "C" void EnmEggFighterSword_CStateMidairAppear_vfunc04_ENM_DAY(u8* s) {
     W15Enemy_00908EE0* o = func_00164070(s);
     UnkMtx_00908EE0 m;
     func_001FA490(&m, (u8*)o + 1232);

@@ -79,7 +79,7 @@ inline void* GetMgr() {
     }
     return D_00872D88;
 }
-extern "C" u8* func_0090F9F0(u8* p, Prm* prm) {
+extern "C" u8* EnmTitan_Construct_ENM_NIGH(u8* p, Prm* prm) {
     EnemyOpt_Construct(p, 1, prm->i2C, *(volatile f32*)&prm->f30, *(volatile f32*)&prm->f34);
     *(void**)(p + 0x1C) = D_008684F0;
     *(void**)(p + 0x48) = D_00868520;

@@ -23,7 +23,7 @@ extern "C" void func_00909EB0(void);
 extern "C" void func_0090A050(void);
 extern "C" void func_0090A1C0(void);
 #pragma schedule off
-extern "C" asm void func_0090CEF0(void) {
+extern "C" asm void EnmBigMother_CStateSpawn_vfunc05_ENM_NIGH(void) {
     addiu sp, sp, -0x150
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)

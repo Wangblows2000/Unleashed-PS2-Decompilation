@@ -22,7 +22,7 @@ extern "C" void func_008D0AE0(void);
 extern "C" void func_008D2760(void);
 extern "C" void func_0092CFF0(void);
 #pragma schedule off
-extern "C" asm void func_0092E550(void) {
+extern "C" asm void EnmEggShackle_CStateDrop_vfunc04_ENM_DAY(void) {
     addiu sp, sp, -0x1B0
     sd ra, 0x50(sp)
     sq s3, 0x40(sp)

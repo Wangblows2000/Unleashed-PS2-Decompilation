@@ -170,7 +170,7 @@ static inline void fxKillIf(s32& h) {
     }
 }
 static inline f32 mulf(f32 a, f32 b) { return a * b; }
-extern "C" void func_0098EDC0(T* t) {
+extern "C" void BossDarkGaiaSecond_CStateAtk7_vfunc05_GAIA_2ND(T* t) {
     t->f68 += t->o->w1();
     O* o = t->o;
     f32 f = t->f68 * (0.45f * (0.5f * (*(volatile f32*)&o->f5A08 * 60.0f))) - 21.0f;

@@ -6,7 +6,7 @@
 // Family template: obj = func_00164070() (owner/manager getter); obj->vslot26(11, 0, 0, 0.2f) through a vptr at +0x1C;
 // then func_008CF260(&obj->unkB00, D_007C2DD0) (assigns the 16-byte name-like class C_008621F8 and returns a copy, which is
 // discarded). Roles TENTATIVE (layout from the code).
-// SYMBOL: func_008F7070
+// SYMBOL: EnmEggFighterNormal_CStateSeek_vfunc04_ENM_DAY
 #include "common.h"
 #ifndef DEF_W10_OWNER_VCALL26
 #define DEF_W10_OWNER_VCALL26
@@ -34,7 +34,7 @@ struct W10OvObj_008F7070 : W10OvBase {
 extern "C" W10OvObj_008F7070* func_00164070();
 extern "C" const C_008621F8 D_007C2DD0;
 extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
-extern "C" void func_008F7070() {
+extern "C" void EnmEggFighterNormal_CStateSeek_vfunc04_ENM_DAY() {
     W10OvObj_008F7070* obj = func_00164070();
     obj->unk_v26(11, 0, 0, 0.2f);
     func_008CF260(obj->unkB00, D_007C2DD0);
@@ -46,7 +46,7 @@ extern "C" void func_008F7070() {
 // Family template: obj = func_00164070() (owner/manager getter); obj->vslot26(8, 0, 0, 0.2f) through a vptr at +0x1C;
 // then func_008CF260(&obj->unkB00, D_007C2DD0) (assigns the 16-byte name-like class C_008621F8 and returns a copy, which is
 // discarded). Roles TENTATIVE (layout from the code).
-// SYMBOL: func_008F77C0
+// SYMBOL: EnmEggFighterNormal_CStateAttackEndWait_vfunc04_ENM_DAY
 #include "common.h"
 #ifndef DEF_W10_OWNER_VCALL26
 #define DEF_W10_OWNER_VCALL26
@@ -74,7 +74,7 @@ struct W10OvObj_008F77C0 : W10OvBase {
 extern "C" W10OvObj_008F77C0* func_00164070();
 extern "C" const C_008621F8 D_007C2DD0;
 extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
-extern "C" void func_008F77C0() {
+extern "C" void EnmEggFighterNormal_CStateAttackEndWait_vfunc04_ENM_DAY() {
     W10OvObj_008F77C0* obj = func_00164070();
     obj->unk_v26(8, 0, 0, 0.2f);
     func_008CF260(obj->unkB00, D_007C2DD0);
@@ -86,7 +86,7 @@ extern "C" void func_008F77C0() {
 // Family template: obj = func_00164070() (owner/manager getter); obj->vslot26(9, 0, 0, 0.2f) through a vptr at +0x1C;
 // then func_008CF260(&obj->unkB00, D_007C2DD0) (assigns the 16-byte name-like class C_008621F8 and returns a copy, which is
 // discarded). Roles TENTATIVE (layout from the code).
-// SYMBOL: func_008FD970
+// SYMBOL: EnmEggFighterShield_CStateSeek_vfunc04_ENM_DAY
 #include "common.h"
 #ifndef DEF_W10_OWNER_VCALL26
 #define DEF_W10_OWNER_VCALL26
@@ -114,7 +114,7 @@ struct W10OvObj_008FD970 : W10OvBase {
 extern "C" W10OvObj_008FD970* func_00164070();
 extern "C" const C_008621F8 D_007C2DD0;
 extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
-extern "C" void func_008FD970() {
+extern "C" void EnmEggFighterShield_CStateSeek_vfunc04_ENM_DAY() {
     W10OvObj_008FD970* obj = func_00164070();
     obj->unk_v26(9, 0, 0, 0.2f);
     func_008CF260(obj->unkB00, D_007C2DD0);
@@ -126,7 +126,7 @@ extern "C" void func_008FD970() {
 // Family template: obj = func_00164070() (owner/manager getter); obj->vslot26(7, 0, 0, 0.2f) through a vptr at +0x1C;
 // then func_008CF260(&obj->unkB00, D_007C2DD0) (assigns the 16-byte name-like class C_008621F8 and returns a copy, which is
 // discarded). Roles TENTATIVE (layout from the code).
-// SYMBOL: func_008FE0C0
+// SYMBOL: EnmEggFighterShield_CStateAttackEndWait_vfunc04_ENM_DAY
 #include "common.h"
 #ifndef DEF_W10_OWNER_VCALL26
 #define DEF_W10_OWNER_VCALL26
@@ -154,7 +154,7 @@ struct W10OvObj_008FE0C0 : W10OvBase {
 extern "C" W10OvObj_008FE0C0* func_00164070();
 extern "C" const C_008621F8 D_007C2DD0;
 extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
-extern "C" void func_008FE0C0() {
+extern "C" void EnmEggFighterShield_CStateAttackEndWait_vfunc04_ENM_DAY() {
     W10OvObj_008FE0C0* obj = func_00164070();
     obj->unk_v26(7, 0, 0, 0.2f);
     func_008CF260(obj->unkB00, D_007C2DD0);

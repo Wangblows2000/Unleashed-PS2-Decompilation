@@ -101,7 +101,7 @@ extern "C" C_00866548 func_001F9CF0(const Mtx& m);
 extern "C" C_00866548 func_008D29B0(const C_00866548& v, f32 f);
 extern "C" C_00866548 func_008D1D10(const C_00866548& a, const C_00866548& b);
 extern "C" void func_00954130(T* s, const C_00866548& v);
-extern "C" void func_00953860(T* s) {
+extern "C" void EnmSpookyMaster_CStateKamae_vfunc05_ENM_NIGH(T* s) {
     O* o = func_00164070();
     if (func_002F9570()) {
         func_00925050(o, D_00980120);

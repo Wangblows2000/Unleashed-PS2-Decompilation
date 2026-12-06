@@ -15,7 +15,7 @@ extern "C" u8 D_00982B20[];
 extern "C" u8 D_00982B28[];
 extern "C" u8 D_00982B40[];
 extern "C" f32 func_002A3640(void* p, s32 b, void* name, f32 def);
-extern "C" void func_009715F0(u8* self, s32 blk) {
+extern "C" void CNutsRedSpooky_vfunc00_ENM_NIGH(u8* self, s32 blk) {
     *(f32*)(self + 0xC) = func_002A3640(self, blk, D_00982A48, 3.0f);
     *(f32*)(self + 0x10) = func_002A3640(self, blk, D_00982A60, 2.0f);
     *(f32*)(self + 0x14) = func_002A3640(self, blk, D_00982A80, 2.0f);

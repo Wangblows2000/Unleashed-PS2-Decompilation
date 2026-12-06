@@ -2,7 +2,7 @@
   "function": "0x009861E0",
   "module": "PS2ROOT/BIN/RAYBIRD.BIN",
   "size": 160,
-  "symbol": "func_009861E0",
+  "symbol": "BossEggRaybird_vfunc05_RAYBIRD",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -85,13 +85,13 @@
     "executable_sha256": "e8e05e01f6202febae7f7c9b18c97f0f7bada5190aeb033ad1e24ba3a24fdf55",
     "original_bytes_sha256": "034d412b38bcd11aa9120403b6cb13c05348cd7c0507d0d298d4c0bffbd2c7aa",
     "source": "src/overlays/RAYBIRD/func_009861E0.cpp",
-    "source_sha256": "42f01329ae7d0be10faba76cbd90b62a764489ff378914f58240e51bae10cce6",
+    "source_sha256": "a6e829994b6d8a9f660be1af01503815a117db824e89d28833bd731c046beebe",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "c3f23b158b860ca8cb168b8e073412b865cf9ea8486734fab940f3e17eedcf1f",
+    "object_sha256": "ccb0ad80583ca892a2aa3e512e28f7a3641e108c8a42731f4b0c1d1b300aa43d",
     "compiled_function_sha256": "2e26120a3482d882db61374b9e339fe34b9ea3813926869bb6204f265801c809"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

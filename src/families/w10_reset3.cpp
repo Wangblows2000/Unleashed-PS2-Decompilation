@@ -5,12 +5,12 @@
 #if FAMILY_INSTANCE == 0
 // Family template: func_00388EE0(this + 2688); func_000D9530(this + 0x4B0); func_000D98A0(this + 0x4D0, word at +1432,
 // word at +1428, 0x80000000, 0, 1) (unconditional form of w10_if_active_reset3). Roles UNKNOWN (TENTATIVE).
-// SYMBOL: func_008E82C0
+// SYMBOL: EnmThunderBall_vfunc05_ENM_DAY
 #include "common.h"
 extern "C" void func_00388EE0(void* p);
 extern "C" void func_000D9530(void* p);
 extern "C" void func_000D98A0(void* p, u32 a, u32 b, u32 c, s32 d, s32 e);
-extern "C" void func_008E82C0(u8* self) {
+extern "C" void EnmThunderBall_vfunc05_ENM_DAY(u8* self) {
     func_00388EE0(self + 2688);
     func_000D9530(self + 0x4B0);
     func_000D98A0(self + 0x4D0, *(u32*)(self + 1432), *(u32*)(self + 1428), 0x80000000, 0, 1);
@@ -21,12 +21,12 @@ extern "C" void func_008E82C0(u8* self) {
 #if FAMILY_INSTANCE == 1
 // Family template: func_00388EE0(this + 2664); func_000D9530(this + 0x4B0); func_000D98A0(this + 0x4D0, word at +1432,
 // word at +1428, 0x80000000, 0, 1) (unconditional form of w10_if_active_reset3). Roles UNKNOWN (TENTATIVE).
-// SYMBOL: func_008EBB10
+// SYMBOL: EnmMoleCannon_vfunc05_ENM_DAY
 #include "common.h"
 extern "C" void func_00388EE0(void* p);
 extern "C" void func_000D9530(void* p);
 extern "C" void func_000D98A0(void* p, u32 a, u32 b, u32 c, s32 d, s32 e);
-extern "C" void func_008EBB10(u8* self) {
+extern "C" void EnmMoleCannon_vfunc05_ENM_DAY(u8* self) {
     func_00388EE0(self + 2664);
     func_000D9530(self + 0x4B0);
     func_000D98A0(self + 0x4D0, *(u32*)(self + 1432), *(u32*)(self + 1428), 0x80000000, 0, 1);

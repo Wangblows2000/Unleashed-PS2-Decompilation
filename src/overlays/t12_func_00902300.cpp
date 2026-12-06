@@ -4,7 +4,7 @@
 extern "C" u8* func_00164070(void* s);
 extern "C" s32 func_00680488();
 extern "C" void func_008FBF00(u8* o, s32 mode, s32 b, s32 c, f32 f);
-extern "C" void func_00902300(u8* self) {
+extern "C" void EnmThunderFloat_CStateChase_vfunc04_ENM_NIGH(u8* self) {
     u8* o = func_00164070(self);
     *(s32*)(o + 0xBF4) = 0;
     *(s32*)(o + 0xC8C) = 1;

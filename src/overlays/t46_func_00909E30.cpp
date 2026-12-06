@@ -95,7 +95,7 @@ extern "C" C_008621F8 D_007C2DD0;
 extern "C" u32 D_0093FA38[];
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
 extern "C" void func_008F2FF0(void* o, s32 f, f32 a, f32 b);
-extern "C" void func_00909E30(u8* self) {
+extern "C" void EnmEggFighterSword_CStateReturn_vfunc05_ENM_DAY(u8* self) {
     u8* p = func_00164070(self);
     C_008621F8 v;
     func_008CF260(&v, func_008D0AE0(*(C_008621F8*)(p + 0xAF0), p + 0x520));

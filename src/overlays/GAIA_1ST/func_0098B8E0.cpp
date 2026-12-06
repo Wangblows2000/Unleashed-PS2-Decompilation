@@ -35,7 +35,7 @@ struct A {
 struct T { u8 p0[0x5C]; s32 unk5C; s32 unk60; f32 unk64; u8 unk68; };
 extern "C" A* func_00164070(T* s);
 extern "C" s32 func_00985D40(A* u, s32 a, void* b);
-extern "C" void func_0098B8E0(T* s) {
+extern "C" void BossDarkGaiaFirst_CStateGrapple_vfunc04_GAIA_1ST(T* s) {
     A* u = func_00164070(s);
     u->v26(0.2f, 5, 0, 0);
     s->unk68 = 0;

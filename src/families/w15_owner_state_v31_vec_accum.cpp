@@ -7,7 +7,7 @@
 // func_008CF260(o + 2816, D_007C2DD0) (vector result discarded); t = func_008D0AE0(o + 2976, o + 1312);
 // o->word1352 += func_00279060(o, o->word1352, func_00279020(o, &t), 0x8000); func_008F3430(o). Seed ENM_DAY 0x008FE8C0.
 // Names UNKNOWN.
-// SYMBOL: func_008FE8C0
+// SYMBOL: EnmEggFighterShield_CStateDamage_vfunc04_ENM_DAY
 #include "common.h"
 #ifndef DEF_C_008621F8_C3
 #define DEF_C_008621F8_C3
@@ -40,7 +40,7 @@ extern "C" s32 func_00279020(void* o, C_008621F8* v);
 extern "C" s32 func_00279060(void* o, s32 cur, s32 target, s32 step);
 extern "C" void func_008F3430(void* o);
 struct W15Acc_008FE8C0 { u8 pad[1352]; s32 w; };
-extern "C" void func_008FE8C0() {
+extern "C" void EnmEggFighterShield_CStateDamage_vfunc04_ENM_DAY() {
     W15Enemy_008FE8C0* o = func_00164070();
     o->v26(0.2f, 3, 0, 0);
     o->v31(D_0093F9F8[0]);

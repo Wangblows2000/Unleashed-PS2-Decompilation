@@ -23,7 +23,7 @@ extern "C" C_00866548 func_008DEE50(void* a, void* b);
 extern "C" s32 func_008DF940(u8* o, void* a);
 extern "C" void func_00278BB0(u8* o, const Q& q);
 extern "C" void func_00279180(u8* o);
-extern "C" void func_008E23E0() {
+extern "C" void EnmDarkFloatNormal_CStateDeath_vfunc06_ENM_NIGH() {
     u8* o = func_00164070();
     if (*(s32*)(o + 0xC4) != 0) {
         *(u8*)(o + 0xB90) = 1;

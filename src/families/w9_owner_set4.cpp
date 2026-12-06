@@ -4,10 +4,10 @@
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00948D20 (48 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (TENTATIVE): owner = func_00164070(state); owner words +3428 = 1, +3432 = 1, +3492 = 0, +3444 = 0.
-// SYMBOL: func_00948D20
+// SYMBOL: EnmCureMaster_CStateSpawn_vfunc06_ENM_NIGH
 #include "common.h"
 extern "C" u8* func_00164070(void* state);
-extern "C" void func_00948D20(void* state) {
+extern "C" void EnmCureMaster_CStateSpawn_vfunc06_ENM_NIGH(void* state) {
     u8* o = func_00164070(state);
     *(u32*)(o + 3428) = 1;
     *(u32*)(o + 3432) = 1;
@@ -19,10 +19,10 @@ extern "C" void func_00948D20(void* state) {
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00953400 (48 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template (TENTATIVE): owner = func_00164070(state); owner words +3428 = 1, +3432 = 1, +3492 = 0, +3444 = 0.
-// SYMBOL: func_00953400
+// SYMBOL: EnmSpookyMaster_CStateSpawn_vfunc06_ENM_NIGH
 #include "common.h"
 extern "C" u8* func_00164070(void* state);
-extern "C" void func_00953400(void* state) {
+extern "C" void EnmSpookyMaster_CStateSpawn_vfunc06_ENM_NIGH(void* state) {
     u8* o = func_00164070(state);
     *(u32*)(o + 3428) = 1;
     *(u32*)(o + 3432) = 1;
@@ -34,10 +34,10 @@ extern "C" void func_00953400(void* state) {
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00957D90 (48 bytes) */
 #if FAMILY_INSTANCE == 2
 // Family template (TENTATIVE): owner = func_00164070(state); owner words +3428 = 1, +3432 = 1, +3492 = 0, +3444 = 0.
-// SYMBOL: func_00957D90
+// SYMBOL: EnmThunderMaster_CStateSpawn_vfunc06_ENM_NIGH
 #include "common.h"
 extern "C" u8* func_00164070(void* state);
-extern "C" void func_00957D90(void* state) {
+extern "C" void EnmThunderMaster_CStateSpawn_vfunc06_ENM_NIGH(void* state) {
     u8* o = func_00164070(state);
     *(u32*)(o + 3428) = 1;
     *(u32*)(o + 3432) = 1;

@@ -130,7 +130,7 @@ void func_009317F0(Owner_00958C00* o, s32 a);
 void func_00931600(Owner_00958C00* o, const char* n);
 }
 inline void* CC_008FF8E0::operator new(unsigned int n) { return func_000D6BD0(n); }
-extern "C" void func_00958C00(T_00958C00* s) {
+extern "C" void EnmThunderMaster_CStateAttack_vfunc05_ENM_NIGH(T_00958C00* s) {
     Owner_00958C00* o = func_00164070();
     C_00866548 t = func_00922820(o);
     func_009217F0(o, func_008D2A00(t, o->v520), (s32)*(f32*)(func_002EF490() + 0x14));

@@ -16,7 +16,7 @@ extern "C" s32 func_00680488();
 extern "C" f32 func_001F93B0(const C_00866548&);
 extern "C" void func_008D4910(void*, s32);
 extern "C" void func_008D2A20(void*);
-extern "C" void func_008D8C40(u8* st, u8* self) {
+extern "C" void CStateLooking_vfunc01_ENM_NIGH(u8* st, u8* self) {
     C_00866548 v = func_008D2A00(self + 0xD00, self + 0x520);
     s32 k = func_008D2A30(self, v);
     s32 step;

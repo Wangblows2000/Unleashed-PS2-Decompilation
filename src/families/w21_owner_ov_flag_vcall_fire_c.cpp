@@ -6,7 +6,7 @@
 // Family template: owner e = func_00164070() (vptr at +0x1C); if (e->unkA98 && self->unk60 == 0) { func_008F2D70(e, 1); e->v26(16, 1.0f, 0, 0); self->unk60 = 1; }
 // else if (self->unk60 != 0 && e->v28()) fire func_001620C0(e + 0xC38, CO_008D2510_008D3660(func_008F0260(e->unk9D4)), 0.0f) (shared_ptr result discarded).
 // Roles UNKNOWN (TENTATIVE).
-// SYMBOL: func_00909000
+// SYMBOL: EnmEggFighterSword_CStateMidairAppear_vfunc05_ENM_DAY
 #include "common.h"
 #ifndef DEF_W8_SP
 #define DEF_W8_SP
@@ -105,7 +105,7 @@ extern "C" W21OwnerB* func_00164070();
 extern "C" void func_008F2D70(void* e, s32 a);
 extern "C" u32 func_008F0260(u32 a);
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
-extern "C" void func_00909000(W21SelfB* self) {
+extern "C" void EnmEggFighterSword_CStateMidairAppear_vfunc05_ENM_DAY(W21SelfB* self) {
     W21OwnerB* e = func_00164070();
     if (e->unkA98 && self->unk60 == 0) {
         func_008F2D70(e, 1);

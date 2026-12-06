@@ -16,7 +16,7 @@ extern "C" void func_000D9880(void*, void*, s32, s32, s32);
 extern "C" C_0086E170 func_001F9D00(const void*);
 extern "C" C_0086E170 func_00985890(const C_0086E170&, const C_0086E170&);
 extern "C" void func_003F96B0(void*);
-extern "C" void func_0098AE60(S* s) {
+extern "C" void BossEggDragoon_vfunc05_DRAGOON(S* s) {
     if (s->u594 != 0) {
         func_000D9530(s->u4B0);
         func_000D9BE0(s->u4D0, s->u594, s->u594, s->u9BC, 0x80000000, 0, 1);

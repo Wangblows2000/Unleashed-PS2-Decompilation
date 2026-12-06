@@ -77,7 +77,7 @@ static inline void Play(s32 id, s32 v) {
     SndMgr* m = Mgr();
     if (m && m->on && m->dev) func_002C1A00(m->dev, id, v);
 }
-extern "C" void func_0098B470(T* s) {
+extern "C" void BossEggBeetle_CStateScissors2DSide_vfunc05_BEETLE(T* s) {
     if (s->u5C->uD64 <= 0) {
         C_0086C1D8 p(s->u60->u90);
         func_004475C0(s->u60, &p);

@@ -110,7 +110,7 @@ static inline void play(char* p, const char* n) {
     CO_0098D2F0_0098F3A0 c(n);
     func_001620C0(p + 0x59C, c, 0.0f);
 }
-extern "C" char* func_00991A60(char* p) {
+extern "C" char* BossEggBeetleDice_Construct_BEETLE(char* p) {
     Enemy_Construct2(p, 0, 0.0f, 0.0f);
     *(void**)(p + 0x1C) = D_0086C660;
     *(void**)(p + 0x48) = D_0086C690;

@@ -2,7 +2,7 @@
  "template": "src/templates/w15_owner_state_vec_rate_reset.cpp",
  "template_sha256": "66f5b8ed87e72398ee63d533fae1bbea99243c2dab45d62128a809c3a26d54db",
  "generated_source": "src/families/w15_owner_state_vec_rate_reset.cpp",
- "generated_source_sha256": "e9b1b23a0a548423293d001531618161d848cec46101bdeb373f36cf194ec67b",
+ "generated_source_sha256": "d6a0486f89faaac6ecf2a38828310be3105030b09d50a157f386d5aad16e4e77",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x0092DFD0",
    "size": 176,
-   "symbol": "func_0092DFD0",
+   "symbol": "EnmEggShackle_CStateShackle_vfunc04_ENM_DAY",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -38,9 +38,11 @@
     "R7 .lit4:@18 (4 bytes) content verified at 0x00870468",
     "R7 .lit4:@19 (4 bytes) content verified at 0x008700DC",
     "R7 .lit4:@20 (4 bytes) content verified at 0x00870654"
-   ]
+   ],
+   "symbol_addr": "func_0092DFD0"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

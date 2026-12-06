@@ -27,7 +27,7 @@ void CMessageManager_Construct(void* p);
 void CMessageManager_Destruct(void* p, s32 f);
 void func_00539F80(void* obj, void* dtor, void* chain);
 void func_00109ED0(void* m, BB* b);
-void func_008D0890(void* p);
+void EnmEggTyphoon_CEggTyphoonParam_Construct_ENM_DAY(void* p);
 void func_00278A30(void* p, f32 f);
 void func_00278B10(void* p, f32 x, f32 y, f32 z);
 void func_008D1EF0(void* p);
@@ -56,7 +56,7 @@ inline void* GetMgr() {
     }
     return D_00872D88;
 }
-extern "C" u8* func_008CF5C0(u8* p, Prm8CF5C0* a) {
+extern "C" u8* EnmEggTyphoon_Construct_ENM_DAY(u8* p, Prm8CF5C0* a) {
     EnemyOpt_Construct(p, 1, 0, ((volatile f32*)a)[12], ((volatile f32*)a)[13]);
     *(void**)(p + 0x1C) = D_008620E0;
     *(void**)(p + 0x48) = D_00862110;
@@ -78,7 +78,7 @@ extern "C" u8* func_008CF5C0(u8* p, Prm8CF5C0* a) {
     *(s32*)(p + 0xA88) = 0;
     *(s32*)(p + 0xA8C) = 0;
     func_00388D30(p + 0xA90, 0, 1);
-    func_008D0890(p + 0xAB0);
+    EnmEggTyphoon_CEggTyphoonParam_Construct_ENM_DAY(p + 0xAB0);
     C_008621F8 w(p + 0x99C);
     Q8CF5C0 q = func_00516E40(p + 0x9A8);
     BB* bb = (BB*)(SS*)p;

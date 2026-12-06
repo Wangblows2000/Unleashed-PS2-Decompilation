@@ -6,7 +6,7 @@
 // Family template: self->unk5C += func_001EC4E0(func_001640A0(self)); e = func_00164070() (owner, vptr at +0x1C);
 // if (e->v28()) func_001620C0(e + 0xA04, CO_008D2510_008D3660(D_00946D18[0]), 0.0f) with the boost::shared_ptr result discarded.
 // CO: unknown 12-byte temporary. Roles UNKNOWN (TENTATIVE).
-// SYMBOL: func_0093A850
+// SYMBOL: EnmEggTyphoon_CStateDamage_vfunc05_ENM_DAY
 #include "common.h"
 #ifndef DEF_W8_SP
 #define DEF_W8_SP
@@ -107,7 +107,7 @@ extern "C" W21Owner28* func_00164070();
 extern "C" f32 func_001640A0(void* p);
 extern "C" f32 func_001EC4E0(f32 f);
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
-extern "C" void func_0093A850(W21Self* self) {
+extern "C" void EnmEggTyphoon_CStateDamage_vfunc05_ENM_DAY(W21Self* self) {
     W21Owner28* e = func_00164070();
     self->unk5C = self->unk5C + func_001EC4E0(func_001640A0(self));
     if (e->v28()) {
@@ -121,7 +121,7 @@ extern "C" void func_0093A850(W21Self* self) {
 // Family template: self->unk5C += func_001EC4E0(func_001640A0(self)); e = func_00164070() (owner, vptr at +0x1C);
 // if (e->v28()) func_001620C0(e + 0xA04, CO_008D2510_008D3660(D_00946D88[0]), 0.0f) with the boost::shared_ptr result discarded.
 // CO: unknown 12-byte temporary. Roles UNKNOWN (TENTATIVE).
-// SYMBOL: func_0093ABB0
+// SYMBOL: EnmEggTyphoon_CStateOverheat_vfunc05_ENM_DAY
 #include "common.h"
 #ifndef DEF_W8_SP
 #define DEF_W8_SP
@@ -222,7 +222,7 @@ extern "C" W21Owner28* func_00164070();
 extern "C" f32 func_001640A0(void* p);
 extern "C" f32 func_001EC4E0(f32 f);
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
-extern "C" void func_0093ABB0(W21Self* self) {
+extern "C" void EnmEggTyphoon_CStateOverheat_vfunc05_ENM_DAY(W21Self* self) {
     W21Owner28* e = func_00164070();
     self->unk5C = self->unk5C + func_001EC4E0(func_001640A0(self));
     if (e->v28()) {

@@ -49,7 +49,7 @@ extern "C" C_008621F8 func_001F9D00(const M4* m);
 extern "C" C_008621F8 func_008CF250(const C_008621F8& a, f32 f);
 extern "C" void func_001F9D70(M4* m, const C_008621F8* v);
 extern "C" void* func_000D6BD0(s32 n);
-extern "C" char* func_00919B10(void* self, const void* m, const void* m2, const void* v, s32 n, f32 f);
+extern "C" char* EnmAirChaserMissile_Construct_ENM_DAY(void* self, const void* m, const void* m2, const void* v, s32 n, f32 f);
 extern "C" void func_0091AD40(char* p, s32 a);
 extern "C" void func_001FA090(M4* m, f32 x, f32 y, f32 z);
 extern "C" void func_001FA0D0(M4* m, f32 x, f32 y, f32 z);
@@ -77,7 +77,7 @@ extern "C" C_008621F8 func_00915A20(O915A20* self, s32 flag, s32 a, s32 b) {
             func_001F9D70(&m, &func_008CF250(func_001F9D00(&m), 2.0f));
             void* p = func_000D6BD0(0xFD0);
             if (p) {
-                p = func_00919B10(p, &m, self->unk4D0, self->unkB00, flag, 2.0f);
+                p = EnmAirChaserMissile_Construct_ENM_DAY(p, &m, self->unk4D0, self->unkB00, flag, 2.0f);
             }
             self->unkBC0[i] = (char*)p;
             *(s32*)((char*)p + 0x5D0) = id;

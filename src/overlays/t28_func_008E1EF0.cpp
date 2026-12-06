@@ -37,7 +37,7 @@ extern "C" void Vec3_Normalize(C_00866548* v);
 extern "C" s32 func_008DFF30(E* s);
 extern "C" void func_00905D20(E* s, s32 a, s32 b, s32 c);
 extern "C" void func_00905680(E* s, const void* st);
-extern "C" void func_008E1EF0(Ctx* c) {
+extern "C" void EnmDarkFloatNormal_CStateDamage_vfunc05_ENM_NIGH(Ctx* c) {
     E* s = func_00164070();
     s->vB10.x *= 0.9f;
     s->vB10.z *= 0.9f;

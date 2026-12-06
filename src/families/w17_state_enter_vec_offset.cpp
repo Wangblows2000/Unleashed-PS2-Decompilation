@@ -7,7 +7,7 @@
 // +0x514,+0x518); func_008D1ED0(owner,39,1,1.0f,D_00870468); func_008D2FA0(owner); vector temporary v (vptr C_00866548) copied
 // from owner+0x520; v.y += D_00870490; func_008D4B80(owner,41,1,&v); second copy; func_008D1AD0(owner,7342); owner u8 +2591=1;
 // func_008D22E0(owner,2). TENTATIVE roles. 232 bytes.
-// SYMBOL: func_008D9310
+// SYMBOL: CStateCreepOut_vfunc00_ENM_NIGH
 #include "common.h"
 extern "C" void func_001F9760(void* self, const void* v);
 struct C_00866548 {
@@ -27,7 +27,7 @@ void func_008D22E0(void* o, s32 a);
 extern f32 D_00870468;
 extern f32 D_00870490;
 }
-extern "C" void func_008D9310(u32* self, u8* o) {
+extern "C" void CStateCreepOut_vfunc00_ENM_NIGH(u32* self, u8* o) {
     self[1] = 0;
     *(u32*)(o + 2616) = 0;
     self[2] = 0;

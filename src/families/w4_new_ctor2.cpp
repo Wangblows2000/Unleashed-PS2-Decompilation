@@ -8,11 +8,11 @@
 // plus an address-based constructor call because the class is unknown (see w4_new_ctor1).
 // SYMBOL: func_0099B4D0
 #include "common.h"
-extern "C" void* func_0099B280(void* self, void* a, void* b);
+extern "C" void* CVector_Construct2_GAIA_2ND(void* self, void* a, void* b);
 extern "C" void* func_0099B4D0(void* a, void* b) {
     void* p = ::operator new(15008);
     if (p) {
-        p = func_0099B280(p, a, b);
+        p = CVector_Construct2_GAIA_2ND(p, a, b);
     }
     return p;
 }

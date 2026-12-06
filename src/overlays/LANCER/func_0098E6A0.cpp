@@ -21,7 +21,7 @@ extern "C" Q* func_00164070();
 extern "C" S* func_00164120(void*);
 extern "C" void func_006819D8(void*, const char*);
 extern "C" void func_00447B60(W*);
-extern "C" void func_0098E6A0(O* s) {
+extern "C" void BossEggLancer_CStateFootWorkWV_vfunc04_LANCER(O* s) {
     Q* q = func_00164070();
     s->unk5C = q->unk994;
     if (!q->v36(0xC)) q->v26(0xC, 1, 0, 0.2f);

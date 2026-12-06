@@ -6,7 +6,7 @@
 // Family template: obj = func_00164070(this); func_008D0250(obj + 3280, D_007C2DD0) returns by value a 16-byte
 // object of class C_00866548 (vptr at +0xC, inline empty virtual destructor) that is discarded; then
 // func_0091D790(obj, 27, 1, 0, 0, 0.2f). Meanings unknown (looks like a request/event with id 27).
-// SYMBOL: func_00948E70
+// SYMBOL: EnmCureMaster_CStateIdle_vfunc04_ENM_NIGH
 #include "common.h"
 #ifndef DEF_C_00866548_TMP
 #define DEF_C_00866548_TMP
@@ -19,7 +19,7 @@ extern u8 D_007C2DD0[];
 extern "C" u8* func_00164070(void* self);
 extern "C" C_00866548 func_008D0250(void* p, u8* key);
 extern "C" void func_0091D790(void* obj, s32 id, s32 a, s32 b, s32 c, f32 t);
-extern "C" void func_00948E70(void* self) {
+extern "C" void EnmCureMaster_CStateIdle_vfunc04_ENM_NIGH(void* self) {
     u8* obj = func_00164070(self);
     func_008D0250(obj + 3280, D_007C2DD0);
     func_0091D790(obj, 27, 1, 0, 0, 0.2f);
@@ -31,7 +31,7 @@ extern "C" void func_00948E70(void* self) {
 // Family template: obj = func_00164070(this); func_008D0250(obj + 3280, D_007C2DD0) returns by value a 16-byte
 // object of class C_00866548 (vptr at +0xC, inline empty virtual destructor) that is discarded; then
 // func_0091D790(obj, 30, 1, 0, 0, 0.2f). Meanings unknown (looks like a request/event with id 30).
-// SYMBOL: func_00948F50
+// SYMBOL: EnmCureMaster_CStateChase_vfunc04_ENM_NIGH
 #include "common.h"
 #ifndef DEF_C_00866548_TMP
 #define DEF_C_00866548_TMP
@@ -44,7 +44,7 @@ extern u8 D_007C2DD0[];
 extern "C" u8* func_00164070(void* self);
 extern "C" C_00866548 func_008D0250(void* p, u8* key);
 extern "C" void func_0091D790(void* obj, s32 id, s32 a, s32 b, s32 c, f32 t);
-extern "C" void func_00948F50(void* self) {
+extern "C" void EnmCureMaster_CStateChase_vfunc04_ENM_NIGH(void* self) {
     u8* obj = func_00164070(self);
     func_008D0250(obj + 3280, D_007C2DD0);
     func_0091D790(obj, 30, 1, 0, 0, 0.2f);
@@ -56,7 +56,7 @@ extern "C" void func_00948F50(void* self) {
 // Family template: obj = func_00164070(this); func_008D0250(obj + 3280, D_007C2DD0) returns by value a 16-byte
 // object of class C_00866548 (vptr at +0xC, inline empty virtual destructor) that is discarded; then
 // func_0092C160(obj, 27, 1, 0, 0, 0.2f). Meanings unknown (looks like a request/event with id 27).
-// SYMBOL: func_0094D800
+// SYMBOL: EnmFireMaster_CStateIdle_vfunc04_ENM_NIGH
 #include "common.h"
 #ifndef DEF_C_00866548_TMP
 #define DEF_C_00866548_TMP
@@ -69,7 +69,7 @@ extern u8 D_007C2DD0[];
 extern "C" u8* func_00164070(void* self);
 extern "C" C_00866548 func_008D0250(void* p, u8* key);
 extern "C" void func_0092C160(void* obj, s32 id, s32 a, s32 b, s32 c, f32 t);
-extern "C" void func_0094D800(void* self) {
+extern "C" void EnmFireMaster_CStateIdle_vfunc04_ENM_NIGH(void* self) {
     u8* obj = func_00164070(self);
     func_008D0250(obj + 3280, D_007C2DD0);
     func_0092C160(obj, 27, 1, 0, 0, 0.2f);
@@ -81,7 +81,7 @@ extern "C" void func_0094D800(void* self) {
 // Family template: obj = func_00164070(this); func_008D0250(obj + 3280, D_007C2DD0) returns by value a 16-byte
 // object of class C_00866548 (vptr at +0xC, inline empty virtual destructor) that is discarded; then
 // func_0092C160(obj, 30, 1, 0, 0, 0.2f). Meanings unknown (looks like a request/event with id 30).
-// SYMBOL: func_0094D8E0
+// SYMBOL: EnmFireMaster_CStateChase_vfunc04_ENM_NIGH
 #include "common.h"
 #ifndef DEF_C_00866548_TMP
 #define DEF_C_00866548_TMP
@@ -94,7 +94,7 @@ extern u8 D_007C2DD0[];
 extern "C" u8* func_00164070(void* self);
 extern "C" C_00866548 func_008D0250(void* p, u8* key);
 extern "C" void func_0092C160(void* obj, s32 id, s32 a, s32 b, s32 c, f32 t);
-extern "C" void func_0094D8E0(void* self) {
+extern "C" void EnmFireMaster_CStateChase_vfunc04_ENM_NIGH(void* self) {
     u8* obj = func_00164070(self);
     func_008D0250(obj + 3280, D_007C2DD0);
     func_0092C160(obj, 30, 1, 0, 0, 0.2f);
@@ -106,7 +106,7 @@ extern "C" void func_0094D8E0(void* self) {
 // Family template: obj = func_00164070(this); func_008D0250(obj + 3280, D_007C2DD0) returns by value a 16-byte
 // object of class C_00866548 (vptr at +0xC, inline empty virtual destructor) that is discarded; then
 // func_00925AE0(obj, 27, 1, 0, 0, 0.2f). Meanings unknown (looks like a request/event with id 27).
-// SYMBOL: func_00953550
+// SYMBOL: EnmSpookyMaster_CStateIdle_vfunc04_ENM_NIGH
 #include "common.h"
 #ifndef DEF_C_00866548_TMP
 #define DEF_C_00866548_TMP
@@ -119,7 +119,7 @@ extern u8 D_007C2DD0[];
 extern "C" u8* func_00164070(void* self);
 extern "C" C_00866548 func_008D0250(void* p, u8* key);
 extern "C" void func_00925AE0(void* obj, s32 id, s32 a, s32 b, s32 c, f32 t);
-extern "C" void func_00953550(void* self) {
+extern "C" void EnmSpookyMaster_CStateIdle_vfunc04_ENM_NIGH(void* self) {
     u8* obj = func_00164070(self);
     func_008D0250(obj + 3280, D_007C2DD0);
     func_00925AE0(obj, 27, 1, 0, 0, 0.2f);
@@ -131,7 +131,7 @@ extern "C" void func_00953550(void* self) {
 // Family template: obj = func_00164070(this); func_008D0250(obj + 3280, D_007C2DD0) returns by value a 16-byte
 // object of class C_00866548 (vptr at +0xC, inline empty virtual destructor) that is discarded; then
 // func_00925AE0(obj, 30, 1, 0, 0, 0.2f). Meanings unknown (looks like a request/event with id 30).
-// SYMBOL: func_00953630
+// SYMBOL: EnmSpookyMaster_CStateChase_vfunc04_ENM_NIGH
 #include "common.h"
 #ifndef DEF_C_00866548_TMP
 #define DEF_C_00866548_TMP
@@ -144,7 +144,7 @@ extern u8 D_007C2DD0[];
 extern "C" u8* func_00164070(void* self);
 extern "C" C_00866548 func_008D0250(void* p, u8* key);
 extern "C" void func_00925AE0(void* obj, s32 id, s32 a, s32 b, s32 c, f32 t);
-extern "C" void func_00953630(void* self) {
+extern "C" void EnmSpookyMaster_CStateChase_vfunc04_ENM_NIGH(void* self) {
     u8* obj = func_00164070(self);
     func_008D0250(obj + 3280, D_007C2DD0);
     func_00925AE0(obj, 30, 1, 0, 0, 0.2f);
@@ -156,7 +156,7 @@ extern "C" void func_00953630(void* self) {
 // Family template: obj = func_00164070(this); func_008D0250(obj + 3280, D_007C2DD0) returns by value a 16-byte
 // object of class C_00866548 (vptr at +0xC, inline empty virtual destructor) that is discarded; then
 // func_00932160(obj, 27, 1, 0, 0, 0.2f). Meanings unknown (looks like a request/event with id 27).
-// SYMBOL: func_00957EE0
+// SYMBOL: EnmThunderMaster_CStateIdle_vfunc04_ENM_NIGH
 #include "common.h"
 #ifndef DEF_C_00866548_TMP
 #define DEF_C_00866548_TMP
@@ -169,7 +169,7 @@ extern u8 D_007C2DD0[];
 extern "C" u8* func_00164070(void* self);
 extern "C" C_00866548 func_008D0250(void* p, u8* key);
 extern "C" void func_00932160(void* obj, s32 id, s32 a, s32 b, s32 c, f32 t);
-extern "C" void func_00957EE0(void* self) {
+extern "C" void EnmThunderMaster_CStateIdle_vfunc04_ENM_NIGH(void* self) {
     u8* obj = func_00164070(self);
     func_008D0250(obj + 3280, D_007C2DD0);
     func_00932160(obj, 27, 1, 0, 0, 0.2f);
@@ -181,7 +181,7 @@ extern "C" void func_00957EE0(void* self) {
 // Family template: obj = func_00164070(this); func_008D0250(obj + 3280, D_007C2DD0) returns by value a 16-byte
 // object of class C_00866548 (vptr at +0xC, inline empty virtual destructor) that is discarded; then
 // func_00932160(obj, 30, 1, 0, 0, 0.2f). Meanings unknown (looks like a request/event with id 30).
-// SYMBOL: func_00957FC0
+// SYMBOL: EnmThunderMaster_CStateChase_vfunc04_ENM_NIGH
 #include "common.h"
 #ifndef DEF_C_00866548_TMP
 #define DEF_C_00866548_TMP
@@ -194,7 +194,7 @@ extern u8 D_007C2DD0[];
 extern "C" u8* func_00164070(void* self);
 extern "C" C_00866548 func_008D0250(void* p, u8* key);
 extern "C" void func_00932160(void* obj, s32 id, s32 a, s32 b, s32 c, f32 t);
-extern "C" void func_00957FC0(void* self) {
+extern "C" void EnmThunderMaster_CStateChase_vfunc04_ENM_NIGH(void* self) {
     u8* obj = func_00164070(self);
     func_008D0250(obj + 3280, D_007C2DD0);
     func_00932160(obj, 30, 1, 0, 0, 0.2f);

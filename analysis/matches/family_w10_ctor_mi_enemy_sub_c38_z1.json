@@ -2,7 +2,7 @@
  "template": "src/templates/w10_ctor_mi_enemy_sub_c38_z1.cpp",
  "template_sha256": "d7c26046acb043d275ea883e6872381a9ba1b13896d15ce04b091d465db2467d",
  "generated_source": "src/families/w10_ctor_mi_enemy_sub_c38_z1.cpp",
- "generated_source_sha256": "fb60a17178ca6ff654150caf0b62c71a428f83d2afa4b0a0cc8af9a49a1217e2",
+ "generated_source_sha256": "cba7ec596925d590225350e2b90c160b7da21803741c5a877bd0a0573c801f9d",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,22 +16,23 @@
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x00902540",
    "size": 128,
-   "symbol": "func_00902540",
+   "symbol": "EnmEggFighterSpring_Construct_ENM_DAY",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "CStateMachineBase_Construct": "0x00161C20",
+    "CVector_Construct3_ENM_DAY": "0x008F0540",
     "D_008646D0": "0x008646D0",
     "D_00864700": "0x00864700",
     "D_008647A0": "0x008647A0",
-    "D_00941E90": "0x00941E90",
-    "func_008F0540": "0x008F0540"
+    "D_00941E90": "0x00941E90"
    },
    "original_bytes_sha256": "d5a004ddae19c7ebbfd66a3cde727c0c3879b8dabb64dad19784518420a94cc7",
    "compiled_function_sha256": "ae32cd7016a06385c0d33ab9082dab09192bfc5d5e71082d7bbfbf630cac6d17",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00902540"
   }
  ],
  "date": "2026-11-25",

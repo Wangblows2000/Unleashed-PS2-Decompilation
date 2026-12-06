@@ -27,7 +27,7 @@ inline void set_0098D390(O_0098D390* s, f32 x, f32 y, s32 z) {
 extern "C" O_0098D390* func_00164070(Out_0098D390*);
 extern "C" s32 func_00680488();
 extern "C" void func_00447B60(void*);
-extern "C" void func_0098D390(Out_0098D390* out) {
+extern "C" void BossEggLancer_CStateWideLaserAttack_vfunc04_LANCER(Out_0098D390* out) {
     O_0098D390* s = func_00164070(out);
     s->u9F4 = 0;
     out->u60 = s->u9D8->u8C;

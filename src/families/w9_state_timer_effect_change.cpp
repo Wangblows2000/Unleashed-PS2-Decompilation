@@ -6,7 +6,7 @@
 // Family template (TENTATIVE): owner = func_00164070(state); state->unk5C += (1/60) * *func_00164090(state); if
 // state->unk5C > state->unk60: { if owner->unk2552 then func_002F9510(owner->unk2552, owner); func_00909450(owner, &D_00978AC0) }.
 // Names UNKNOWN.
-// SYMBOL: func_0090CC10
+// SYMBOL: EnmBigMother_CStateSleep_vfunc05_ENM_NIGH
 #include "common.h"
 struct W9TimerState {
     u8 unk0[0x5C];
@@ -20,7 +20,7 @@ f32* func_00164090(void* state);
 void func_002F9510(void* p, void* owner);
 void func_00909450(void* owner, void* desc);
 }
-extern "C" void func_0090CC10(W9TimerState* state) {
+extern "C" void EnmBigMother_CStateSleep_vfunc05_ENM_NIGH(W9TimerState* state) {
     u8* owner = func_00164070(state);
     state->unk5C = state->unk5C + 0.016666668f * *func_00164090(state);
     if (state->unk5C > state->unk60) {

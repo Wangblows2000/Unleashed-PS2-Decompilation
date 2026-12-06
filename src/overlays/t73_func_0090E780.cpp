@@ -114,7 +114,7 @@ inline void* GetMgr_0090E780() {
     }
     return D_00873234;
 }
-extern "C" void func_0090E780(T_0090E780* s) {
+extern "C" void EnmBigMother_CStateDeath_vfunc05_ENM_NIGH(T_0090E780* s) {
     s32 flag;
     s32 id;
     Owner_0090E780* o = func_00164070();

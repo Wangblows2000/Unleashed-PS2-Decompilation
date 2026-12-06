@@ -96,7 +96,7 @@ inline void StopSe_0098D7A0(s32 id) {
     UnkSnd_0098D7A0* p = GetSnd_0098D7A0();
     if (p && p->unk0 && p->unk4) func_002C5000(p->unk4, id, v, -1);
 }
-extern "C" void func_0098D7A0(T* t) {
+extern "C" void BossDarkGaiaSecond_CStatePiyo_vfunc06_GAIA_2ND(T* t) {
     t->o->f5A0C = 1.0f;
     if (t->u68 != -1) {
         func_002AFC50(GetInst_0098D7A0(), t->u68);

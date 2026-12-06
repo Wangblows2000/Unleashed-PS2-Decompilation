@@ -15,7 +15,7 @@ extern "C" C_00866548 func_001F93C0(const C_00866548& a);
 extern "C" C_00866548 func_008DB220(const C_00866548& a, const C_00866548& b);
 extern "C" void func_008F1B80(u8* o, s32 id);
 extern "C" void func_008F1960(u8* o, s32 mode, s32 b, s32 c, f32 f);
-extern "C" void func_008F7C30(u8* self) {
+extern "C" void EnmKillerBee_CStateAvoid_vfunc04_ENM_NIGH(u8* self) {
     u8* o = func_00164070(self);
     *(s32*)(o + 0xA14) = 1;
     *(s32*)(o + 0xA50) = 1;

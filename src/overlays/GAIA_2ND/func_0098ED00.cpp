@@ -13,7 +13,7 @@ struct O { u8 u0[0x5C]; M* u5C; f32 u60; f32 u64; s32 u68; u8 u6C; u8 pp[3]; s32
 extern "C" M* func_00164070();
 extern "C" void func_0098F8E0(O*);
 extern "C" void func_0098FA20(O*, f32);
-extern "C" void func_0098ED00(O* s) {
+extern "C" void BossDarkGaiaSecond_CStateAtk7_vfunc04_GAIA_2ND(O* s) {
     s->u5C = func_00164070();
     s->uBC = -1;
     s->uB8 = -1;

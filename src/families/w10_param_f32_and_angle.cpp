@@ -6,7 +6,7 @@
 // Family template: this->unkC = func_002A3640(this, src, D_0093E658, 0.0f); this->unk10 = (s32)(182.04443f *
 // func_002A3640(this, src, D_0093E668, 3.0f)) (degrees to 16-bit angle units; the literal is 0x43360B60, one ulp below
 // 65536/360). func_002A3640 looks like a named f32 parameter lookup with a default (D_ = name strings). TENTATIVE.
-// SYMBOL: func_008E7320
+// SYMBOL: CNutsSpinner_vfunc00_ENM_DAY
 #include "common.h"
 extern "C" const char D_0093E658[];
 extern "C" const char D_0093E668[];
@@ -16,7 +16,7 @@ struct W10PfObj {
     s32 unk10;
 };
 extern "C" f32 func_002A3640(W10PfObj* self, void* src, const char* name, f32 def);
-extern "C" void func_008E7320(W10PfObj* self, void* src) {
+extern "C" void CNutsSpinner_vfunc00_ENM_DAY(W10PfObj* self, void* src) {
     self->unkC = func_002A3640(self, src, D_0093E658, 0.0f);
     self->unk10 = (s32)(182.04443359375f * func_002A3640(self, src, D_0093E668, 3.0f));
 }
@@ -27,7 +27,7 @@ extern "C" void func_008E7320(W10PfObj* self, void* src) {
 // Family template: this->unkC = func_002A3640(this, src, D_0093E720, 0.0f); this->unk10 = (s32)(182.04443f *
 // func_002A3640(this, src, D_0093E730, 3.0f)) (degrees to 16-bit angle units; the literal is 0x43360B60, one ulp below
 // 65536/360). func_002A3640 looks like a named f32 parameter lookup with a default (D_ = name strings). TENTATIVE.
-// SYMBOL: func_008E76B0
+// SYMBOL: CNutsSpanner_vfunc00_ENM_DAY
 #include "common.h"
 extern "C" const char D_0093E720[];
 extern "C" const char D_0093E730[];
@@ -37,7 +37,7 @@ struct W10PfObj {
     s32 unk10;
 };
 extern "C" f32 func_002A3640(W10PfObj* self, void* src, const char* name, f32 def);
-extern "C" void func_008E76B0(W10PfObj* self, void* src) {
+extern "C" void CNutsSpanner_vfunc00_ENM_DAY(W10PfObj* self, void* src) {
     self->unkC = func_002A3640(self, src, D_0093E720, 0.0f);
     self->unk10 = (s32)(182.04443359375f * func_002A3640(self, src, D_0093E730, 3.0f));
 }

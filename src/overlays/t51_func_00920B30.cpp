@@ -42,7 +42,7 @@ inline void RefReset(R** pp) {
     }
 }
 inline void VD(u8* v) { if (v) *(void**)(v + 0xC) = D_00866548; }
-extern "C" u8* func_00920B30(u8* p, s16 f) {
+extern "C" u8* EnmMaster_Destruct_ENM_NIGH(u8* p, s16 f) {
     if (p) {
         *(void**)(p + 0x1C) = D_00868D60;
         *(void**)(p + 0x48) = D_00868D90;

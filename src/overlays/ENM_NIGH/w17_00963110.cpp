@@ -6,7 +6,7 @@ extern "C" u8* func_00164070();
 extern "C" f32* func_00164090(u8* self);
 extern "C" void func_002F9510(void* a, void* b);
 extern "C" void func_0095E930(u8* o, void* p);
-extern "C" void func_00963110(u8* self) {
+extern "C" void EnmReckLess_CStateSleep_vfunc05_ENM_NIGH(u8* self) {
     u8* o = func_00164070();
     f32 t = *(f32*)(self + 0x60) + D_0087006C * *func_00164090(self);
     *(f32*)(self + 0x60) = t;

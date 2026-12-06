@@ -47,11 +47,11 @@ extern "C" void func_004F3DA0(u8* self) {
 #if FAMILY_INSTANCE == 3
 // Family template: func_000D9530(this + 1200); func_000D9580(this + 1232, this + 880, 0x80000000, 0).
 // Meanings unknown.
-// SYMBOL: func_008DAA00
+// SYMBOL: EnmAirCannonShot_vfunc05_ENM_DAY
 #include "common.h"
 extern "C" void func_000D9530(void* a);
 extern "C" void func_000D9580(void* a, void* b, u32 c, u32 d);
-extern "C" void func_008DAA00(u8* self) {
+extern "C" void EnmAirCannonShot_vfunc05_ENM_DAY(u8* self) {
     func_000D9530(self + 1200);
     func_000D9580(self + 1232, self + 880, 0x80000000, 0);
 }
@@ -61,11 +61,11 @@ extern "C" void func_008DAA00(u8* self) {
 #if FAMILY_INSTANCE == 4
 // Family template: func_000D9530(this + 1200); func_000D9580(this + 1232, this + 880, 0x80000000, 0).
 // Meanings unknown.
-// SYMBOL: func_0099CA30
+// SYMBOL: CDarkGaiaSecondRock_vfunc05_GAIA_2ND
 #include "common.h"
 extern "C" void func_000D9530(void* a);
 extern "C" void func_000D9580(void* a, void* b, u32 c, u32 d);
-extern "C" void func_0099CA30(u8* self) {
+extern "C" void CDarkGaiaSecondRock_vfunc05_GAIA_2ND(u8* self) {
     func_000D9530(self + 1200);
     func_000D9580(self + 1232, self + 880, 0x80000000, 0);
 }
@@ -75,11 +75,11 @@ extern "C" void func_0099CA30(u8* self) {
 #if FAMILY_INSTANCE == 5
 // Family template: func_000D9530(this + 1460); func_000D9DD0(this + 1232, this + 1428, 0x80000000, 0).
 // Meanings unknown.
-// SYMBOL: func_00998FA0
+// SYMBOL: BossIceBreath_vfunc05_MORAY
 #include "common.h"
 extern "C" void func_000D9530(void* a);
 extern "C" void func_000D9DD0(void* a, void* b, u32 c, u32 d);
-extern "C" void func_00998FA0(u8* self) {
+extern "C" void BossIceBreath_vfunc05_MORAY(u8* self) {
     func_000D9530(self + 1460);
     func_000D9DD0(self + 1232, self + 1428, 0x80000000, 0);
 }
@@ -89,11 +89,11 @@ extern "C" void func_00998FA0(u8* self) {
 #if FAMILY_INSTANCE == 6
 // Family template: func_000D9530(this + 1200); func_000D9580(this + 1232, this + 880, 0x80000000, 0).
 // Meanings unknown.
-// SYMBOL: func_00984590
+// SYMBOL: BossHomingFeather_vfunc05_PHOENIX
 #include "common.h"
 extern "C" void func_000D9530(void* a);
 extern "C" void func_000D9580(void* a, void* b, u32 c, u32 d);
-extern "C" void func_00984590(u8* self) {
+extern "C" void BossHomingFeather_vfunc05_PHOENIX(u8* self) {
     func_000D9530(self + 1200);
     func_000D9580(self + 1232, self + 880, 0x80000000, 0);
 }
@@ -103,11 +103,11 @@ extern "C" void func_00984590(u8* self) {
 #if FAMILY_INSTANCE == 7
 // Family template: func_000D9530(this + 1200); func_000D9580(this + 1232, this + 880, 0x80000000, 0).
 // Meanings unknown.
-// SYMBOL: func_0099B950
+// SYMBOL: BossFeatherBalkan_vfunc05_PHOENIX
 #include "common.h"
 extern "C" void func_000D9530(void* a);
 extern "C" void func_000D9580(void* a, void* b, u32 c, u32 d);
-extern "C" void func_0099B950(u8* self) {
+extern "C" void BossFeatherBalkan_vfunc05_PHOENIX(u8* self) {
     func_000D9530(self + 1200);
     func_000D9580(self + 1232, self + 880, 0x80000000, 0);
 }

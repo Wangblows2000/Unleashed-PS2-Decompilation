@@ -13,7 +13,7 @@ void func_0095F6F0(O* o, s32 a, s32 b, s32 c, f32 f);
 void func_0095F8D0(O* o, s32 a, s32 b);
 }
 extern "C" C_00866548 func_008D0250(void* a, void* b);
-extern "C" void func_00964130(Self* self) {
+extern "C" void EnmReckLess_CStateEscape_vfunc04_ENM_NIGH(Self* self) {
     O* o = func_00164070();
     self->f68 = func_0095FAF0(o, o->f9F0, o->f9F4);
     self->f6C = 0;

@@ -2,7 +2,7 @@
   "function": "0x0098D280",
   "module": "PS2ROOT/BIN/LANCER.BIN",
   "size": 264,
-  "symbol": "func_0098D280",
+  "symbol": "BossEggLancer_CStateFootWorkFV_vfunc05_LANCER",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -75,13 +75,13 @@
     "executable_sha256": "aa93c1f533b95c8a26994472e419d5cd623af45df9ee5586e693eabfec89b086",
     "original_bytes_sha256": "f946dd03856888ab7fca489d94eff34f7af52a76d5b15b7a0faa63e99dfab6f5",
     "source": "src/overlays/LANCER/w21_func_0098D280.cpp",
-    "source_sha256": "a22fcb598f48ef3edc444f5591a1ef4ece6186c7d1435afe5465eacb7e0f9b2f",
+    "source_sha256": "4013540c17d6bfde2a70a2ac5f7f0a9131db4200af65695bbb0c807f9b0630c2",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "e1f081aeef54b35744734d0559dd386548f2f5bc4c4e8dd4d519692e64433a13",
+    "object_sha256": "b442d77ef5ab66e4e73f5c636984090cecdc8948ebbb9f89023cddf1a7897a84",
     "compiled_function_sha256": "fa9ffb27e99da4b151705f94cf2e86368fbfa6c8e49b23ca3425c28fba0d3da4"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

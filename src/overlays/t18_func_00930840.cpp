@@ -28,7 +28,7 @@ static inline void* Reg() {
     }
     return D_00872D88;
 }
-extern "C" u8* func_00930840(u8* self, void* h) {
+extern "C" u8* CVector_Construct5_ENM_DAY(u8* self, void* h) {
     TObject_Construct(self, h);
     CMessageActor_Construct(self + 0x20);
     *(void**)(self + 0x1C) = D_00865D10;

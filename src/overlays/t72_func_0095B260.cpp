@@ -48,7 +48,7 @@ u8* func_002EF490();
 s32 func_00921960(u8* o, const V& v, f32 r);
 s32 func_00922850(u8* o, f32 r);
 }
-extern "C" void func_0095B260(u8* self) {
+extern "C" void EnmThunderMaster_CStateReleased_vfunc05_ENM_NIGH(u8* self) {
     s32 flag;
     u8* o;
     o = func_00164070(self);

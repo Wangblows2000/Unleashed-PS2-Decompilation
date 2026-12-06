@@ -6,7 +6,7 @@
 // Family template: state helper (state, owner): func_008D1D70(owner,4,1); func_008D4C50(owner,2.0f); owner+2616=0;
 // owner f32 +3264 = 0.5f*owner f32 +3392; owner f32 +3272 = 0.5f*owner f32 +3400; state+4=0; owner u8 +2582=0;
 // func_008D22E0(owner,0); func_008D1AD0(owner,0x21CAE). TENTATIVE roles. 148 bytes.
-// SYMBOL: func_008DA910
+// SYMBOL: CStateReactiveArmor_vfunc00_ENM_NIGH
 #include "common.h"
 extern "C" {
 void func_008D1D70(void* o, s32 a, s32 b);
@@ -14,7 +14,7 @@ void func_008D4C50(void* o, f32 f);
 void func_008D22E0(void* o, s32 a);
 void func_008D1AD0(void* o, s32 a);
 }
-extern "C" void func_008DA910(u32* self, u8* o) {
+extern "C" void CStateReactiveArmor_vfunc00_ENM_NIGH(u32* self, u8* o) {
     func_008D1D70(o, 4, 1);
     func_008D4C50(o, 2.0f);
     *(u32*)(o + 2616) = 0;

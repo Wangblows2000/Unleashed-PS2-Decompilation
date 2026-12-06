@@ -79,7 +79,7 @@ extern u32 D_00946070[];
 extern "C" u8* func_00164070();
 extern "C" s32 func_00278970(void* p, f32 a, f32 b, f32 c);
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
-extern "C" void func_00933430() {
+extern "C" void EnmEggFighterMissile_CStateStandby_vfunc05_ENM_DAY() {
     u8* p = func_00164070();
     if (func_00278970(p, *(f32*)(p + 0x9EC), *(f32*)(p + 0x9F4), *(f32*)(p + 0x9F0))) {
         func_001620C0(p + 0xA14, CO_008D2510_008D3660(D_00946070[0]), 0.0f);

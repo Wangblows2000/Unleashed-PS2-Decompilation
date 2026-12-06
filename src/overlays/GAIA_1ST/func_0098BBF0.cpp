@@ -33,7 +33,7 @@ struct Q : Q_B {
 extern "C" Q* func_00164070();
 extern "C" void func_00985370(Q*, s32);
 extern "C" void func_00985D40(Q*, s32, void*);
-extern "C" void func_0098BBF0() {
+extern "C" void BossDarkGaiaFirst_CStateDamage_vfunc04_GAIA_1ST() {
     Q* q = func_00164070();
     q->unk1058 = -1;
     if (q->unk1030c == 1) {

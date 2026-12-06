@@ -7,7 +7,7 @@
 // (see w10_ctor_mi_vptr1c48_word0): base constructor func_0090DE90(this, a, b, d); vptrs D_00865060 / D_00865090; byte at
 // +2512 = 0; this->v37() through the vptr at +0x1C; func_0090E0B0(this, c, e, 0.56f, 0.8f, 0.08f); this->unk0 =
 // D_00943C38[0]. Returns this. Interpretation TENTATIVE.
-// SYMBOL: func_0090EA00
+// SYMBOL: CEnmNormalShield_Construct_ENM_DAY
 #include "common.h"
 #ifndef DEF_W10_VC37
 #define DEF_W10_VC37
@@ -32,7 +32,7 @@ extern "C" u8 D_00865090[];
 extern "C" u32 D_00943C38[];
 extern "C" void func_0090DE90(W10Vc37* self, void* a, void* b, void* d);
 extern "C" void func_0090E0B0(W10Vc37* self, void* c, void* e, f32 x, f32 y, f32 z);
-extern "C" W10Vc37* func_0090EA00(W10Vc37* self, void* a, void* b, void* c, void* d, void* e) {
+extern "C" W10Vc37* CEnmNormalShield_Construct_ENM_DAY(W10Vc37* self, void* a, void* b, void* c, void* d, void* e) {
     func_0090DE90(self, a, b, d);
     *(void**)((u8*)self + 0x1C) = D_00865060;
     *(void**)((u8*)self + 0x48) = D_00865090;

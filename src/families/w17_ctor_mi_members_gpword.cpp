@@ -4,22 +4,22 @@
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009047B0 (156 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: constructor of a class with two vtable pointers (+0x1C, +0x48), written out as a plain function
-// (cf. w10_ctor_mi_vptr1c48_gp_name): base constructor func_008DE440(this); vptrs D_00867E00 / D_00867E30; byte +3088 = 0; a
+// (cf. w10_ctor_mi_vptr1c48_gp_name): base constructor EnmDarkFloat_Construct_ENM_NIGH(this); vptrs D_00867E00 / D_00867E30; byte +3088 = 0; a
 // member at +3092 built by CStateMachineBase_Construct(this+3092) then given vptr D_00867EB0; func_00388D30(this+3180,0,1);
 // func_00406020(this+3188); this->unk0 = D_00977BB8[0]; func_0041BBA0(this+2712, 0xB, word +2532, 0). Returns this. TENTATIVE.
-// SYMBOL: func_009047B0
+// SYMBOL: EnmDarkFloatNormal_Construct_ENM_NIGH
 #include "common.h"
 extern "C" u8 D_00867E00[];
 extern "C" u8 D_00867E30[];
 extern "C" u8 D_00867EB0[];
 extern "C" u32 D_00977BB8[];
-extern "C" void func_008DE440(u8* self);
+extern "C" void EnmDarkFloat_Construct_ENM_NIGH(u8* self);
 extern "C" void CStateMachineBase_Construct(void* p);
 extern "C" void func_00388D30(void* p, s32 a, s32 b);
 extern "C" void func_00406020(void* p);
 extern "C" void func_0041BBA0(void* p, s32 a, s32 b, s32 c);
-extern "C" u8* func_009047B0(u8* self) {
-    func_008DE440(self);
+extern "C" u8* EnmDarkFloatNormal_Construct_ENM_NIGH(u8* self) {
+    EnmDarkFloat_Construct_ENM_NIGH(self);
     *(void**)(self + 0x1C) = D_00867E00;
     *(void**)(self + 0x48) = D_00867E30;
     u8* m = self + 3092;

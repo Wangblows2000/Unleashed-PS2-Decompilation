@@ -7,7 +7,7 @@ extern "C" W22O* func_00164070(void* a);
 extern "C" f32 func_001640A0(void* a);
 extern "C" f32 func_001EC4E0(f32 a);
 extern "C" void func_008ED600(void* a);
-extern "C" void func_008ED560(W22S* self) {
+extern "C" void EnmMoleCannon_CStateOverheat_vfunc05_ENM_DAY(W22S* self) {
     W22O* o = func_00164070(self);
     if (o->unkA50) {
         func_008ED600(self);

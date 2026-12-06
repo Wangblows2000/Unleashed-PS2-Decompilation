@@ -49,7 +49,7 @@ union U { f32 f; s32 i; };
 struct S { u8 p[0xC]; U w[0x2E]; };
 extern "C" f32 func_002A3640(S*, void*, const char*, f32);
 extern "C" s32 func_002A4650(S*, void*, const char*, s32);
-extern "C" void func_0099AED0(S* s, void* a) {
+extern "C" void CNutsEggLancer_vfunc00_LANCER(S* s, void* a) {
     s->w[(0xC - 0xC) / 4].f = func_002A3640(s, a, D_0099F4C0, 30.0f);
     s->w[(0x10 - 0xC) / 4].f = func_002A3640(s, a, D_0099F4E0, 5.0f);
     s->w[(0x14 - 0xC) / 4].f = func_002A3640(s, a, D_0099F500, 2.7f);

@@ -99,7 +99,7 @@ inline void* GetMgr() {
     }
     return D_00873234;
 }
-extern "C" void func_00939140(u8* self) {
+extern "C" void EnmEggFlameNight_CStatePreAttack_vfunc04_ENM_NIGH(u8* self) {
     u8* o = func_00164070(self);
     *(s32*)(self + 0x5C) = 0;
     *(s32*)(self + 0x60) = 0;

@@ -2,7 +2,7 @@
  "template": "src/templates/w10_ctor_mi_vcall37_init3f.cpp",
  "template_sha256": "b32868189e6b9b2faaed06ca6e3995ec027bf7e9185fec287a742aa67f4a389f",
  "generated_source": "src/families/w10_ctor_mi_vcall37_init3f.cpp",
- "generated_source_sha256": "f4f36d5c04c64b72cc13d31e946dedca5fd08160d0321f66b681e613249ea289",
+ "generated_source_sha256": "5ffd0ea83c68af91fa9c886e393236b0ae2f2c565ab68664dd6230ce4b7e4c78",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x0090EA00",
    "size": 152,
-   "symbol": "func_0090EA00",
+   "symbol": "CEnmNormalShield_Construct_ENM_DAY",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -37,9 +37,11 @@
     "R7 .lit4:@11 (4 bytes) content verified at 0x00870858",
     "R7 .lit4:@12 (4 bytes) content verified at 0x00870654",
     "R7 .lit4:@13 (4 bytes) content verified at 0x00870768"
-   ]
+   ],
+   "symbol_addr": "func_0090EA00"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

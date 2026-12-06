@@ -8,7 +8,7 @@ extern "C" void func_0029BC40(void*);
 extern "C" void func_000D9530(void*);
 extern "C" void func_000D99E0(void*, s32, s32, s32, s32, s32);
 extern "C" void func_000D9880(void*, s32, s32, s32, s32);
-extern "C" void func_0098CC00(O* s) {
+extern "C" void BossDarkGaiaThonic_vfunc05_KEEPER(O* s) {
     if (s->u594 != 0 && s->uA44 != 0) {
         func_0029BBF0(s->uA10);
         func_000D9530(s->u4B0);

@@ -119,7 +119,7 @@ inline void* GetMgr() {
     }
     return D_00873234;
 }
-extern "C" void func_0094DAC0(T* s) {
+extern "C" void EnmFireMaster_CStateKamae_vfunc05_ENM_NIGH(T* s) {
     O* o = func_00164070();
     if (func_002F9570()) {
         func_0092AC70(o, D_0097FB90);

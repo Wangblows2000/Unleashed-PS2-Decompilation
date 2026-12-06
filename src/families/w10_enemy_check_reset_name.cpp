@@ -6,7 +6,7 @@
 // Family template: enemy update step on the owner object from func_00164070() (vptr at +0x1C): if v32() >= 25.0f,
 // reset the name-like member at +0xB00 to D_007C2DD0 (func_008CF260, copy of C_008621F8 returned and discarded); if v28(),
 // reset it again, call v42() and set bit 0 of the u16 at +4. Slot roles UNKNOWN (TENTATIVE).
-// SYMBOL: func_008F7D50
+// SYMBOL: EnmEggFighterNormal_CStateBlowEnd_vfunc05_ENM_DAY
 #include "common.h"
 #ifndef DEF_W10_ENEMY
 #define DEF_W10_ENEMY
@@ -47,7 +47,7 @@ struct C_008621F8 {
 extern "C" W10Enemy* func_00164070();
 extern "C" const C_008621F8 D_007C2DD0;
 extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
-extern "C" void func_008F7D50() {
+extern "C" void EnmEggFighterNormal_CStateBlowEnd_vfunc05_ENM_DAY() {
     W10Enemy* e = func_00164070();
     if (e->v32() >= 25.0f) {
         func_008CF260(e->unkB00, D_007C2DD0);
@@ -65,7 +65,7 @@ extern "C" void func_008F7D50() {
 // Family template: enemy update step on the owner object from func_00164070() (vptr at +0x1C): if v32() >= 25.0f,
 // reset the name-like member at +0xB00 to D_007C2DD0 (func_008CF260, copy of C_008621F8 returned and discarded); if v28(),
 // reset it again, call v42() and set bit 0 of the u16 at +4. Slot roles UNKNOWN (TENTATIVE).
-// SYMBOL: func_008FECF0
+// SYMBOL: EnmEggFighterShield_CStateBlowEnd_vfunc05_ENM_DAY
 #include "common.h"
 #ifndef DEF_W10_ENEMY
 #define DEF_W10_ENEMY
@@ -106,7 +106,7 @@ struct C_008621F8 {
 extern "C" W10Enemy* func_00164070();
 extern "C" const C_008621F8 D_007C2DD0;
 extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
-extern "C" void func_008FECF0() {
+extern "C" void EnmEggFighterShield_CStateBlowEnd_vfunc05_ENM_DAY() {
     W10Enemy* e = func_00164070();
     if (e->v32() >= 25.0f) {
         func_008CF260(e->unkB00, D_007C2DD0);
@@ -124,7 +124,7 @@ extern "C" void func_008FECF0() {
 // Family template: enemy update step on the owner object from func_00164070() (vptr at +0x1C): if v32() >= 25.0f,
 // reset the name-like member at +0xB00 to D_007C2DD0 (func_008CF260, copy of C_008621F8 returned and discarded); if v28(),
 // reset it again, call v42() and set bit 0 of the u16 at +4. Slot roles UNKNOWN (TENTATIVE).
-// SYMBOL: func_00904A30
+// SYMBOL: EnmEggFighterSpring_CStateBlowEnd_vfunc05_ENM_DAY
 #include "common.h"
 #ifndef DEF_W10_ENEMY
 #define DEF_W10_ENEMY
@@ -165,7 +165,7 @@ struct C_008621F8 {
 extern "C" W10Enemy* func_00164070();
 extern "C" const C_008621F8 D_007C2DD0;
 extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
-extern "C" void func_00904A30() {
+extern "C" void EnmEggFighterSpring_CStateBlowEnd_vfunc05_ENM_DAY() {
     W10Enemy* e = func_00164070();
     if (e->v32() >= 25.0f) {
         func_008CF260(e->unkB00, D_007C2DD0);
@@ -183,7 +183,7 @@ extern "C" void func_00904A30() {
 // Family template: enemy update step on the owner object from func_00164070() (vptr at +0x1C): if v32() >= 25.0f,
 // reset the name-like member at +0xB00 to D_007C2DD0 (func_008CF260, copy of C_008621F8 returned and discarded); if v28(),
 // reset it again, call v42() and set bit 0 of the u16 at +4. Slot roles UNKNOWN (TENTATIVE).
-// SYMBOL: func_0090ADB0
+// SYMBOL: EnmEggFighterSword_CStateBlowEnd_vfunc05_ENM_DAY
 #include "common.h"
 #ifndef DEF_W10_ENEMY
 #define DEF_W10_ENEMY
@@ -224,7 +224,7 @@ struct C_008621F8 {
 extern "C" W10Enemy* func_00164070();
 extern "C" const C_008621F8 D_007C2DD0;
 extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
-extern "C" void func_0090ADB0() {
+extern "C" void EnmEggFighterSword_CStateBlowEnd_vfunc05_ENM_DAY() {
     W10Enemy* e = func_00164070();
     if (e->v32() >= 25.0f) {
         func_008CF260(e->unkB00, D_007C2DD0);

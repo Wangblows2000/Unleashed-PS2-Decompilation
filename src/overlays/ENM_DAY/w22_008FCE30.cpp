@@ -46,7 +46,7 @@ struct W22S { u8 unk0[0x5C]; f32 unk5C; u8 unk60[0x70 - 0x60]; u32 unk70; u8 unk
 extern "C" W22O* func_00164070(void* a);
 extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
 extern "C" s32 func_008F2030(void* a);
-extern "C" void func_008FCE30(W22S* self) {
+extern "C" void EnmEggFighterShield_CStateSideSlideAppear_vfunc04_ENM_DAY(W22S* self) {
     W22O* o = func_00164070(self);
     func_008CF260((u8*)self + 0x60, o->unkAE0);
     self->unk70 = 0;

@@ -4,7 +4,7 @@ extern "C" u8* func_00164070();
 extern "C" void func_0023B0D0(u8* p, s32 a);
 extern "C" u8* func_002EEFB0();
 extern "C" s32 func_00680488();
-extern "C" void func_009175D0(u8* self) {
+extern "C" void EnmTitan_CStateSleep_vfunc04_ENM_NIGH(u8* self) {
     u8* o = func_00164070();
     *(f32*)(self + 0x60) = 0.0f;
     func_0023B0D0(o, 0);

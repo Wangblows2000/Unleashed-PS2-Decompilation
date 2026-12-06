@@ -2037,7 +2037,7 @@ extern "C" void func_008DA130(UnkAcqHolder_3696* self, void* arg) {
 // guarded by the $gp byte D_00873FB0), sets the byte flag at this+80 and increments the global counter D_00873FB4 the
 // first time, then calls func_0010C1A0(this + 32, arg, obj). Acquire counterpart of w3_release_flag_counter.
 // The obj pointer is taken into a local before the flag test (gives the hoisted lui/addiu). Names unknown.
-// SYMBOL: func_008DBBB0
+// SYMBOL: EnmEggTyphoonCyclone_vfunc07_ENM_DAY
 #include "common.h"
 extern "C" {
 extern s32 D_00873FB4;
@@ -2051,7 +2051,7 @@ void func_0010C1A0(void* a, void* b, void* c);
 #define DEF_W3_ACQUIRE_FLAG_COUNTER_80
 struct UnkAcqHolder_80 { u8 unk0[80]; u8 flag; };
 #endif
-extern "C" void func_008DBBB0(UnkAcqHolder_80* self, void* arg) {
+extern "C" void EnmEggTyphoonCyclone_vfunc07_ENM_DAY(UnkAcqHolder_80* self, void* arg) {
     if (!D_00873FB0) {
         func_008D4320(D_00948560);
         func_008DBCA0(self, D_00948560);
@@ -2247,7 +2247,7 @@ extern "C" void func_0090F0B0(UnkAcqHolder_2448* self, void* arg) {
 // guarded by the $gp byte D_008740AC), sets the byte flag at this+820 and increments the global counter D_008740B0 the
 // first time, then calls func_0010C1A0(this + 32, arg, obj). Acquire counterpart of w3_release_flag_counter.
 // The obj pointer is taken into a local before the flag test (gives the hoisted lui/addiu). Names unknown.
-// SYMBOL: func_009181E0
+// SYMBOL: EnmAirChaserLaser_vfunc07_ENM_DAY
 #include "common.h"
 extern "C" {
 extern s32 D_008740B0;
@@ -2261,7 +2261,7 @@ void func_0010C1A0(void* a, void* b, void* c);
 #define DEF_W3_ACQUIRE_FLAG_COUNTER_820
 struct UnkAcqHolder_820 { u8 unk0[820]; u8 flag; };
 #endif
-extern "C" void func_009181E0(UnkAcqHolder_820* self, void* arg) {
+extern "C" void EnmAirChaserLaser_vfunc07_ENM_DAY(UnkAcqHolder_820* self, void* arg) {
     if (!D_008740AC) {
         func_008D4320(D_009488F0);
         func_009182D0(self, D_009488F0);
@@ -2317,7 +2317,7 @@ extern "C" void func_00919980(UnkAcqHolder_4032* self, void* arg) {
 // guarded by the $gp byte D_008740BC), sets the byte flag at this+156 and increments the global counter D_008740C0 the
 // first time, then calls func_0010C1A0(this + 32, arg, obj). Acquire counterpart of w3_release_flag_counter.
 // The obj pointer is taken into a local before the flag test (gives the hoisted lui/addiu). Names unknown.
-// SYMBOL: func_0091BC00
+// SYMBOL: EnmAirChaserMissileExplode_vfunc06_ENM_DAY
 #include "common.h"
 extern "C" {
 extern s32 D_008740C0;
@@ -2331,7 +2331,7 @@ void func_0010C1A0(void* a, void* b, void* c);
 #define DEF_W3_ACQUIRE_FLAG_COUNTER_156
 struct UnkAcqHolder_156 { u8 unk0[156]; u8 flag; };
 #endif
-extern "C" void func_0091BC00(UnkAcqHolder_156* self, void* arg) {
+extern "C" void EnmAirChaserMissileExplode_vfunc06_ENM_DAY(UnkAcqHolder_156* self, void* arg) {
     if (!D_008740BC) {
         func_008D4320(D_00948990);
         func_0091BCF0(self, D_00948990);
@@ -2702,7 +2702,7 @@ extern "C" void func_00935C20(UnkAcqHolder_368* self, void* arg) {
 // guarded by the $gp byte D_00874278), sets the byte flag at this+80 and increments the global counter D_0087427C the
 // first time, then calls func_0010C1A0(this + 32, arg, obj). Acquire counterpart of w3_release_flag_counter.
 // The obj pointer is taken into a local before the flag test (gives the hoisted lui/addiu). Names unknown.
-// SYMBOL: func_0093DEA0
+// SYMBOL: EnmEggTyphoonCycloneNight_vfunc07_ENM_NIGH
 #include "common.h"
 extern "C" {
 extern s32 D_0087427C;
@@ -2716,7 +2716,7 @@ void func_0010C1A0(void* a, void* b, void* c);
 #define DEF_W3_ACQUIRE_FLAG_COUNTER_80
 struct UnkAcqHolder_80 { u8 unk0[80]; u8 flag; };
 #endif
-extern "C" void func_0093DEA0(UnkAcqHolder_80* self, void* arg) {
+extern "C" void EnmEggTyphoonCycloneNight_vfunc07_ENM_NIGH(UnkAcqHolder_80* self, void* arg) {
     if (!D_00874278) {
         func_008D7790(D_009838F0);
         func_0093DF90(self, D_009838F0);
@@ -2982,7 +2982,7 @@ extern "C" void func_00983BC0(UnkAcqHolder_2448* self, void* arg) {
 // guarded by the $gp byte D_008743D4), sets the byte flag at this+80 and increments the global counter D_008743D8 the
 // first time, then calls func_0010C1A0(this + 32, arg, obj). Acquire counterpart of w3_release_flag_counter.
 // The obj pointer is taken into a local before the flag test (gives the hoisted lui/addiu). Names unknown.
-// SYMBOL: func_00991C60
+// SYMBOL: BossEggLancer_WarpObject_vfunc06_LANCER
 #include "common.h"
 extern "C" {
 extern s32 D_008743D8;
@@ -2996,7 +2996,7 @@ void func_0010C1A0(void* a, void* b, void* c);
 #define DEF_W3_ACQUIRE_FLAG_COUNTER_80
 struct UnkAcqHolder_80 { u8 unk0[80]; u8 flag; };
 #endif
-extern "C" void func_00991C60(UnkAcqHolder_80* self, void* arg) {
+extern "C" void BossEggLancer_WarpObject_vfunc06_LANCER(UnkAcqHolder_80* self, void* arg) {
     if (!D_008743D4) {
         func_00997960(D_0099FFD0);
         func_00991D50(self, D_0099FFD0);
@@ -3052,7 +3052,7 @@ extern "C" void func_00998E90(UnkAcqHolder_1424* self, void* arg) {
 // guarded by the $gp byte D_008743F8), sets the byte flag at this+80 and increments the global counter D_008743FC the
 // first time, then calls func_0010C1A0(this + 32, arg, obj). Acquire counterpart of w3_release_flag_counter.
 // The obj pointer is taken into a local before the flag test (gives the hoisted lui/addiu). Names unknown.
-// SYMBOL: func_0099B4D0
+// SYMBOL: BossEggLancerRock_vfunc06_LANCER
 #include "common.h"
 extern "C" {
 extern s32 D_008743FC;
@@ -3066,7 +3066,7 @@ void func_0010C1A0(void* a, void* b, void* c);
 #define DEF_W3_ACQUIRE_FLAG_COUNTER_80
 struct UnkAcqHolder_80 { u8 unk0[80]; u8 flag; };
 #endif
-extern "C" void func_0099B4D0(UnkAcqHolder_80* self, void* arg) {
+extern "C" void BossEggLancerRock_vfunc06_LANCER(UnkAcqHolder_80* self, void* arg) {
     if (!D_008743F8) {
         func_00997960(D_009A00D0);
         func_0099B5C0(self, D_009A00D0);

@@ -4,7 +4,7 @@
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090A090 (136 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: o = func_00164070(self); *(u8*)(this+N0) = 0; o->vslot26(o->wN1 ? 0 : 0x13, 0, 0, 0.2f); func_008CF260(tmp, o+N2, D_007C2DD0) (16-byte class C_008621F8 discarded); this->wN3 = 1.
-// SYMBOL: func_0090A090
+// SYMBOL: EnmEggFighterSword_CStateAttack_vfunc04_ENM_DAY
 #include "common.h"
 struct C_008621F8 {
     u32 unk0[3];
@@ -44,7 +44,7 @@ struct W22O_0090A090 : W22Base_0090A090 {
 extern "C" const C_008621F8 D_007C2DD0;
 extern "C" W22O_0090A090* func_00164070(void* a);
 extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
-extern "C" void func_0090A090(u8* self) {
+extern "C" void EnmEggFighterSword_CStateAttack_vfunc04_ENM_DAY(u8* self) {
     W22O_0090A090* o = func_00164070(self);
     *(u8*)(self + 92) = 0;
     o->unk_v26(*(u32*)((u8*)o + 2744) ? 0 : 0x13, 0, 0, 0.2f);

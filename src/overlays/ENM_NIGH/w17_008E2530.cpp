@@ -10,7 +10,7 @@ extern "C" void func_001F94D0(void* v, f32 f);
 extern "C" void func_001F92E0(void* v, void* src);
 extern "C" void func_00905D20(u8* o, s32 a, s32 b, s32 c);
 extern "C" void func_0023B0D0(u8* o, s32 a);
-extern "C" void func_008E2530(u8* self) {
+extern "C" void EnmDarkFloatNormal_CStateFindMoveLinear_vfunc04_ENM_NIGH(u8* self) {
     u8* o = func_00164070();
     func_008D0250(self + 0x60, o + 0xAF0);
     func_001F94D0(self + 0x60, *(f32*)(o + 0x9F4));

@@ -122,7 +122,7 @@ extern u32 D_0093FA78[];
 extern f32 D_0087082C;
 extern "C" W21E* func_00164070();
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
-extern "C" void func_008FC5C0() {
+extern "C" void EnmEggFighterShield_CStateIdle_vfunc04_ENM_DAY() {
     W21E* e = func_00164070();
     C_008621F8 t(e->unkB00, D_007C2DD0);
     if (e->unkB84) {

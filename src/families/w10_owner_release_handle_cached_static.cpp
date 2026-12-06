@@ -7,7 +7,7 @@
 // returned by func_00164070(); the manager is a function-local static of this overlay (object D_00948170, guard byte D_00873F90,
 // destructor-chain node D_009485D0) behind the shared pointer cache D_00873234; constructor func_002AF3C0, destructor
 // func_002AF400, release func_002AFBD0(manager, handle); then the handle is set to -1. Names UNKNOWN.
-// SYMBOL: func_008DEA40
+// SYMBOL: EnmEggFlame_CStatePreAttack_vfunc06_ENM_DAY
 #include "common.h"
 #ifndef DEF_W10_HANDLE_MANAGER
 #define DEF_W10_HANDLE_MANAGER
@@ -21,7 +21,7 @@ extern s8 D_00873F90;
 extern u8 D_00948170[];
 extern u8 D_009485D0[];
 extern "C" u8* func_00164070();
-extern "C" void func_008DEA40() {
+extern "C" void EnmEggFlame_CStatePreAttack_vfunc06_ENM_DAY() {
     u8* e = func_00164070();
     if (*(s32*)(e + 2560) != -1) {
         if (!D_00873234) {
@@ -44,7 +44,7 @@ extern "C" void func_008DEA40() {
 // returned by func_00164070(); the manager is a function-local static of this overlay (object D_00948170, guard byte D_00873F90,
 // destructor-chain node D_009485E0) behind the shared pointer cache D_00873234; constructor func_002AF3C0, destructor
 // func_002AF400, release func_002AFBD0(manager, handle); then the handle is set to -1. Names UNKNOWN.
-// SYMBOL: func_008E0D40
+// SYMBOL: EnmEggBlizzard_CStatePreAttack_vfunc06_ENM_DAY
 #include "common.h"
 #ifndef DEF_W10_HANDLE_MANAGER
 #define DEF_W10_HANDLE_MANAGER
@@ -58,7 +58,7 @@ extern s8 D_00873F90;
 extern u8 D_00948170[];
 extern u8 D_009485E0[];
 extern "C" u8* func_00164070();
-extern "C" void func_008E0D40() {
+extern "C" void EnmEggBlizzard_CStatePreAttack_vfunc06_ENM_DAY() {
     u8* e = func_00164070();
     if (*(s32*)(e + 2560) != -1) {
         if (!D_00873234) {
@@ -81,7 +81,7 @@ extern "C" void func_008E0D40() {
 // returned by func_00164070(); the manager is a function-local static of this overlay (object D_00948170, guard byte D_00873F90,
 // destructor-chain node D_00948CD0) behind the shared pointer cache D_00873234; constructor func_002AF3C0, destructor
 // func_002AF400, release func_002AFBD0(manager, handle); then the handle is set to -1. Names UNKNOWN.
-// SYMBOL: func_0093AFB0
+// SYMBOL: EnmEggTyphoon_CStatePreAttack_vfunc06_ENM_DAY
 #include "common.h"
 #ifndef DEF_W10_HANDLE_MANAGER
 #define DEF_W10_HANDLE_MANAGER
@@ -95,7 +95,7 @@ extern s8 D_00873F90;
 extern u8 D_00948170[];
 extern u8 D_00948CD0[];
 extern "C" u8* func_00164070();
-extern "C" void func_0093AFB0() {
+extern "C" void EnmEggTyphoon_CStatePreAttack_vfunc06_ENM_DAY() {
     u8* e = func_00164070();
     if (*(s32*)(e + 2560) != -1) {
         if (!D_00873234) {

@@ -16,7 +16,7 @@ extern "C" f32 func_001F93A0(const V& v);
 extern "C" V func_008D1D10(const V& a, const V& b);
 extern "C" V func_008E2840(const V& v, f32 s);
 extern "C" void func_0023B0D0(u8* o, s32 a);
-extern "C" void func_008EDDD0(u8* t) {
+extern "C" void EnmDarkFloatCannon_CStateFindMoveJump_vfunc04_ENM_NIGH(u8* t) {
     u8* o = func_00164070();
     *(s32*)(t + 0x5C) = 0;
     *(f32*)(t + 0x60) = 3.0f;

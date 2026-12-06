@@ -56,7 +56,7 @@ extern "C" f32 func_00278A40(S* self);
 extern "C" G* func_002EF2E0();
 extern "C" C_00866548 func_008D1D10(const C_00866548& a, const C_00866548& b);
 extern "C" void func_0041BD50(void* p, const C_00866548& v, f32 a, f32 b);
-extern "C" void func_00924EE0(S* self) {
+extern "C" void EnmSpookyMaster_vfunc05_ENM_NIGH(S* self) {
     if (!self->b() || !self->a()) return;
     {
         func_00388EE0(self->mA30);

@@ -80,7 +80,7 @@ extern "C" void func_0098C3B0(void* e);
 extern "C" f32 func_001640A0(void* p);
 extern "C" void func_009862B0(void* e, s32 a);
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_00990B00_00991A50& a, f32 f);
-extern "C" void func_0099D410(void* self) {
+extern "C" void BossMoray_CStateDrop_vfunc05_MORAY(void* self) {
     W21E* e = func_00164070();
     func_0098C3B0(e);
     e->unkA84 += func_001640A0(self);

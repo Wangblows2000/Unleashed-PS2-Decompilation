@@ -6,7 +6,7 @@ extern "C" void func_000D9530(void*);
 extern "C" void func_000D9880(void*, s32, s32, s32, s32);
 extern "C" void func_000D9BE0(void*, s32, s32, void*, s32, s32, s32);
 extern "C" void func_003F96B0(void*);
-extern "C" void func_00986790(S* s) {
+extern "C" void BossDarkGaiaFirst_vfunc05_GAIA_1ST(S* s) {
     func_0029BBF0(s->uA44);
     func_000D9530(s->u4B0);
     func_000D9880(s->u4D0, s->w594, 0x80000000, 0, 1);

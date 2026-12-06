@@ -23,7 +23,7 @@ extern "C" void func_008F2480(u8* o, V* v, s32 n, f32 f);
 extern "C" s32 func_008F0C30(u8* o, const V& v);
 extern "C" s32 func_008F1C20(u8* o, s32 a, s32 b, s32 c);
 extern "C" void func_008F1C70(u8* o);
-extern "C" void func_008F9480(u8* self) {
+extern "C" void EnmKillerBee_CStateEvilDie_vfunc05_ENM_NIGH(u8* self) {
     u8* o = func_00164070(self);
     if (!func_002F9570()) {
         func_008F0970(o, D_009764B0);

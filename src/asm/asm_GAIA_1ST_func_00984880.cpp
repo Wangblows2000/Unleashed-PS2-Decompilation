@@ -11,9 +11,9 @@ extern "C" void func_00984D20(void);
 extern "C" void func_00984F00(void);
 extern "C" void func_009858D0(void);
 extern "C" void func_00989DB0(void);
-extern "C" void func_0098D300(void);
+extern "C" void CNutsDarkGaiaFirst_Destruct_GAIA_1ST(void);
 #pragma schedule off
-extern "C" asm void func_00984880(void) {
+extern "C" asm void BossDarkGaiaFirst_Destruct_GAIA_1ST(void) {
     addiu sp, sp, -0x70
     sd ra, 0x60(sp)
     sq s5, 0x50(sp)
@@ -98,7 +98,7 @@ L00984988:
 L009849A8:
     addiu a0, s4, 0xA8C
 L009849AC:
-    jal func_0098D300
+    jal CNutsDarkGaiaFirst_Destruct_GAIA_1ST
     addiu a1, zero, -0x1
     addiu a0, s4, 0xA78
     jal func_004CC700

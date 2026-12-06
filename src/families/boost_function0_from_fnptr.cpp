@@ -37621,7 +37621,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_00992400(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_009923F0(UnkAnyPointer& functor);
-void* func_00992F80();
+void* boost_detail_sp_counted_impl_p_Message_MsgDamage_vfunc00_GAIA_2ND();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -37665,7 +37665,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00992EF0() {
-    return UnkFunction0(func_00992F80);
+    return UnkFunction0(boost_detail_sp_counted_impl_p_Message_MsgDamage_vfunc00_GAIA_2ND);
 }
 #endif
 

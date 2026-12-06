@@ -4,7 +4,7 @@
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008FC930 (152 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: o = func_00164070(self); func_008CF260(this+N0, *(C_008621F8*)(o+N1)); this->wN2 = 0; this->fN3 = o->ptrN4->fN5; o->vslot26(o->wN6 ? 0x14 : 8, 1, 0, 0.2f); func_00164070(self)->wN7 = 1.
-// SYMBOL: func_008FC930
+// SYMBOL: EnmEggFighterShield_CStateMove2Point_vfunc04_ENM_DAY
 #include "common.h"
 struct C_008621F8 {
     u32 unk0[3];
@@ -43,7 +43,7 @@ struct W22O_008FC930 : W22Base_008FC930 {
 };
 extern "C" W22O_008FC930* func_00164070(void* a);
 extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
-extern "C" void func_008FC930(u8* self) {
+extern "C" void EnmEggFighterShield_CStateMove2Point_vfunc04_ENM_DAY(u8* self) {
     W22O_008FC930* o = func_00164070(self);
     func_008CF260(self + 96, *(C_008621F8*)((u8*)o + 2800));
     *(u32*)(self + 112) = 0;

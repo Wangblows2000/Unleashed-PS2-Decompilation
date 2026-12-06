@@ -2,7 +2,7 @@
  "template": "src/templates/w17_state_reset_enter.cpp",
  "template_sha256": "e116edc6165275e9769074da9c82c735b962579984d41e52cd3c56caaf53da30",
  "generated_source": "src/families/w17_state_reset_enter.cpp",
- "generated_source_sha256": "acbded776f05519d9996374dd5cae79cc28666ef1071371da2b04e42fc1e9f41",
+ "generated_source_sha256": "b04efa9b82645ec373118ac1b933ea59da1126faab00c2c0581453fae21bff2a",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x008D83F0",
    "size": 136,
-   "symbol": "func_008D83F0",
+   "symbol": "CStateIdle_vfunc00_ENM_NIGH",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -29,9 +29,11 @@
    },
    "original_bytes_sha256": "9179a5811dc63bae1a239c35f350a8c72fb3cd5e127f36f7e2e2d70c4cefa09b",
    "compiled_function_sha256": "16d58dce4d74ff08fd0b3f22c9f11aefaa1bcb6918709656456151ca3e26fba3",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008D83F0"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

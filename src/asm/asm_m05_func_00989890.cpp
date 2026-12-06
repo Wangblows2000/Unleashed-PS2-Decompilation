@@ -7,7 +7,7 @@ extern "C" void func_00447FE0(void);
 extern "C" void func_0098D2F0(void);
 extern "C" void func_0098F3A0(void);
 #pragma schedule off
-extern "C" asm void func_00989890(void) {
+extern "C" asm void BossEggBeetle_CStateDamage_vfunc05_BEETLE(void) {
     addiu sp, sp, -0x80
     sd ra, 0x20(sp)
     sq s1, 0x10(sp)

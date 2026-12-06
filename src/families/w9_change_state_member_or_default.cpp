@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template (TENTATIVE): owner = func_00164070(state); if func_0095F380(owner): func_0095E930(owner, owner->unk2588 if set,
 // else &D_009816B8) (two call sites). Names UNKNOWN.
-// SYMBOL: func_00965DD0
+// SYMBOL: EnmReckLess_CStateCatcheAvoid_vfunc05_ENM_NIGH
 #include "common.h"
 extern "C" {
 extern u8 D_009816B8[];
@@ -13,7 +13,7 @@ u8* func_00164070(void* state);
 s32 func_0095F380(void* owner);
 void func_0095E930(void* owner, void* desc);
 }
-extern "C" void func_00965DD0(void* state) {
+extern "C" void EnmReckLess_CStateCatcheAvoid_vfunc05_ENM_NIGH(void* state) {
     u8* o = func_00164070(state);
     if (func_0095F380(o)) {
         if (*(void**)(o + 2588)) {

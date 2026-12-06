@@ -96,7 +96,7 @@ extern "C" void func_008F3430(void* e);
 extern "C" f32 func_001640A0(void* p);
 extern "C" f32 func_001EC4E0(f32 f);
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
-extern "C" void func_0090A680(W21SelfC* self) {
+extern "C" void EnmEggFighterSword_CStateGuard_vfunc05_ENM_DAY(W21SelfC* self) {
     W21OwnerC* e = func_00164070();
     C_008621F8 v = func_008D0AE0(e->unkBA0, e->unk520);
     e->unk548 += func_00279060(e, e->unk548, func_00279020(e, &v), 0x8000);

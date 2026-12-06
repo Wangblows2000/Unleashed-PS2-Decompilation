@@ -25,7 +25,7 @@ void func_00905680(u8* o, u32 a);
 f32 func_001F96E0(const void* a, const void* b);
 }
 inline s32 Rand(f32 m) { return (s32)(m * (4.656613e-10f * (f32)func_00680488())); }
-extern "C" void func_008E1BA0(u8* self) {
+extern "C" void EnmDarkFloatNormal_CStateDamage_vfunc04_ENM_NIGH(u8* self) {
     u8* o = func_00164070(self);
     *(s32*)(self + 0x5C) = 0;
     *(s32*)(self + 0x60) = 0;

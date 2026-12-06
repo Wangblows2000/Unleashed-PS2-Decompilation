@@ -12,7 +12,7 @@ extern "C" C_00866548 func_008D0250(void* a, void* b);
 extern "C" void func_008DFAE0(u8* o, void* p);
 extern "C" void func_008DF280(u8* o);
 extern "C" void func_008FBF00(u8* o, s32 a, s32 b, s32 c, f32 f);
-extern "C" void func_00901030(u8* self) {
+extern "C" void EnmThunderFloat_CStateSpawn_vfunc04_ENM_NIGH(u8* self) {
     u8* o = func_00164070();
     *(s32*)(o + 0xBC8) = 1;
     func_008DFAE0(o, D_00977660);

@@ -24,7 +24,7 @@ extern s8 D_00874140;
 extern s32 D_0087413C;
 extern f32 D_008709B4;
 void func_00539F80(void* obj, void* dtor, void* chain);
-void func_008CFF70(void* p, s32 f);
+void CVector_vfunc00_ENM_NIGH(void* p, s32 f);
 C_00866548 func_008D0250(void* d, const C_00866548& s);
 C_00866548 func_008D1D10(const C_00866548& a, const C_00866548& b);
 void func_00212DD0(void* a, C_00866548* v);
@@ -115,7 +115,7 @@ extern "C" void func_008D2560(u8* s, f32 dt) {
         D_00983270.x = 0.0f;
         D_00983270.y = 1.0f;
         D_00983270.z = 0.0f;
-        func_00539F80(&D_00983270, (void*)func_008CFF70, D_00983258);
+        func_00539F80(&D_00983270, (void*)CVector_vfunc00_ENM_NIGH, D_00983258);
         D_00874140 = 1;
     }
     func_00278B40(s, b);

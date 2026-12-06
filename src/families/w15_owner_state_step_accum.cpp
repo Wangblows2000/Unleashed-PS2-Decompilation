@@ -7,7 +7,7 @@
 // t = func_008D0AE0(o + 2976, o + 1312) (C_008621F8 by value); o->word1352 += func_00279060(o, o->word1352,
 // func_00279020(o, &t), 0x8000); func_008F3430(o). Seed ENM_DAY 0x00904630. Names UNKNOWN.
 // C_008621F8 is the vector class (vtable C_008621F8 in ENM_DAY/main; overlays carry their own copy).
-// SYMBOL: func_00904630
+// SYMBOL: EnmEggFighterSpring_CStateKnockBack_vfunc04_ENM_DAY
 #include "common.h"
 #ifndef DEF_C_008621F8
 #define DEF_C_008621F8
@@ -33,7 +33,7 @@ extern "C" s32 func_00279020(void* o, C_008621F8* v);
 extern "C" s32 func_00279060(void* o, s32 cur, s32 target, s32 step);
 extern "C" void func_008F3430(void* o);
 struct W15Acc_00904630 { u8 pad[1352]; s32 w; };
-extern "C" void func_00904630() {
+extern "C" void EnmEggFighterSpring_CStateKnockBack_vfunc04_ENM_DAY() {
     W15Enemy_00904630* o = func_00164070();
     o->v26(0.2f, 18, 0, 0);
     C_008621F8 t = func_008D0AE0((u8*)o + 2976, (u8*)o + 1312);

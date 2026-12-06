@@ -7,7 +7,7 @@
 // Singleton: pointer D_00873234; on first use a function-local static object D_009999D0 built by func_002AF3C0, destructor
 // func_002AF400 registered with __register_global_object(obj, dtor, node D_00999C90), guard byte D_008742FC (written out
 // with address-based names as in w4_local_static_getter). Names TENTATIVE.
-// SYMBOL: func_00993520
+// SYMBOL: BossEggBeetleDice_CStateExplosion_vfunc05_BEETLE
 #include "common.h"
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 struct UnkMgr_00993520;
@@ -32,7 +32,7 @@ struct UnkOwner_00993520 { u8 p0[0x6A8]; s32 unk6A8; s32 unk6AC; u8 p1[0x704 - 0
 struct UnkT_00993520 { u8 p0[0x5C]; UnkOwner_00993520* unk5C; s32 unk60; };
 extern "C" s32 func_002AF860(UnkMgr_00993520* m, s32 id);
 extern "C" void func_0023B100(UnkOwner_00993520* o, s32 a, s32 b, s32 c);
-extern "C" void func_00993520(UnkT_00993520* s) {
+extern "C" void BossEggBeetleDice_CStateExplosion_vfunc05_BEETLE(UnkT_00993520* s) {
     if (func_002AF860(w11_get_mgr_00993520(), s->unk60)) return;
     UnkOwner_00993520* o = s->unk5C;
     o->unk6A8 = 0;

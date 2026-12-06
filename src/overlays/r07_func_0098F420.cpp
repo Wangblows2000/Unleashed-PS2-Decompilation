@@ -27,7 +27,7 @@ inline void set_0098F420(O_0098F420* s, f32 x, f32 y, s32 z) {
 extern "C" O_0098F420* func_00164070(Out_0098F420*);
 extern "C" O_0098F420* func_00164070(Out_0098F420*);
 extern "C" s32 func_00680488();
-extern "C" void func_0098F420(Out_0098F420* out) {
+extern "C" void BossEggLancer_CStateWideRandom_vfunc04_LANCER(Out_0098F420* out) {
     O_0098F420* s = func_00164070(out);
     s->uAE8 = (func_00680488() % 2) != 0;
     s->uCE0 = 0;

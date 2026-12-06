@@ -119,7 +119,7 @@ extern f32 D_0087082C;
 extern "C" W21E* func_00164070();
 extern "C" void func_008E2E80(void* e, s32 a);
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
-extern "C" void func_008E36A0() {
+extern "C" void EnmSpinnerBase_CStateIdle_vfunc04_ENM_DAY() {
     W21E* e = func_00164070();
     C_008621F8 t(e->unkAB0, D_007C2DD0);
     if (e->unk_v28()) {

@@ -11,7 +11,7 @@ extern "C" C_00866548 func_001F9D00(W17M* m);
 extern "C" W17Q func_001F8B90(W17M* m);
 extern "C" void func_00265B90(void* b, s32 n, u32 f, void* a, void* c);
 extern "C" void* func_000D6BD0(s32 n);
-extern "C" void* func_00935EA0(void* p, void* b, void* s, f32 a, f32 c);
+extern "C" void* EnmEggFlameCycloneNight_Construct_ENM_NIGH(void* p, void* b, void* s, f32 a, f32 c);
 extern "C" void func_00938890(u8* self, f32 dt) {
     if (*(s32*)(self + 0xA14) >= 0) return;
     W17M m = func_00942430(0.0f, self);
@@ -27,6 +27,6 @@ extern "C" void func_00938890(u8* self, f32 dt) {
     *(s32*)(b + 0x3C) = 0;
     *(f32*)(b + 0x30) = *(f32*)(self + 0x9E4);
     void* p = func_000D6BD0(0x1480);
-    if (p) p = func_00935EA0(p, b, self + 0xA14, off, dt);
+    if (p) p = EnmEggFlameCycloneNight_Construct_ENM_NIGH(p, b, self + 0xA14, off, dt);
     *(void**)(self + 0xCC0) = p;
 }

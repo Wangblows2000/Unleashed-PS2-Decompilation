@@ -67,7 +67,7 @@ static inline void approach(f32& v, f32 tgt, f32 step) {
         if (tgt <= v) v = tgt;
     }
 }
-extern "C" void func_00990B70(T* t) {
+extern "C" void BossEggDragoon_CState_Electric_vfunc05_DRAGOON(T* t) {
     A* u = func_00164070(t);
     t->f60 += func_001640A0(t);
     switch (t->w5C) {

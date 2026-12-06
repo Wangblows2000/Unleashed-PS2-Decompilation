@@ -9,7 +9,7 @@ extern "C" u8* func_00164070();
 extern "C" C_00866548 func_008D0250(void* a, void* b);
 extern "C" void func_00921BE0(u8* o, s32 a);
 extern "C" void func_00922D30(u8* o, s32 a, s32 b, s32 c);
-extern "C" void func_00956190(u8* self) {
+extern "C" void EnmSpookyMaster_CStateAvoid_vfunc04_ENM_NIGH(u8* self) {
     u8* o = func_00164070();
     *(u32*)(self + 0x80) = 0;
     *(u32*)(self + 0x88) = 0;

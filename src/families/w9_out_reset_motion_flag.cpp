@@ -5,12 +5,12 @@
 #if FAMILY_INSTANCE == 0
 // Family template (TENTATIVE): func_008D1D70(o, 30, 0); func_008D2EE0(o, 0); out->unk8 = 0; o->unk2590 (u8) = 0;
 // out->unkC = func_002F9570() ? 1 : 0. Names UNKNOWN.
-// SYMBOL: func_008DB230
+// SYMBOL: CStateRunaway_vfunc00_ENM_NIGH
 #include "common.h"
 extern "C" void func_008D1D70(void* o, s32 id, s32 a);
 extern "C" void func_008D2EE0(void* o, s32 a);
 extern "C" s32 func_002F9570();
-extern "C" void func_008DB230(u8* out, u8* o) {
+extern "C" void CStateRunaway_vfunc00_ENM_NIGH(u8* out, u8* o) {
     func_008D1D70(o, 30, 0);
     func_008D2EE0(o, 0);
     *(u32*)(out + 8) = 0;

@@ -2,7 +2,7 @@
   "function": "0x009A2960",
   "module": "PS2ROOT/BIN/MORAY.BIN",
   "size": 60,
-  "symbol": "func_009A2960",
+  "symbol": "BossBarrierDevice_vfunc05_MORAY",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -42,13 +42,13 @@
     "executable_sha256": "04c01f1ef474b3bf07ce08b390dbed0ef31dbf49bd2855ea0ae17bc0285905df",
     "original_bytes_sha256": "feb26e00a52190a14eaa663953bfc22543007907e36de4ba344d321d3221fbee",
     "source": "src/overlays/MORAY/func_009A2960.cpp",
-    "source_sha256": "bfde2f90f14dc5a3cf262dc9025974b37a47d17d280e5d8ca996a880c7b25885",
+    "source_sha256": "0f735d946f6f2077463e148177e5a95103dbc2eddc17071f15930f2f348a1e6d",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "31fd8648aa1dca123b8f81caa4674f5d907f017dab3000642448e0c524bcc937",
+    "object_sha256": "4be58b911e65466bccc3a12e9e257e748734529a9eae8f5f0837619ea2363992",
     "compiled_function_sha256": "f5c62d827969eaf885dd769e4d7caaf70d08b854ff8ef98107995f042501b018"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-25"
+  "date": "2026-12-06"
 }

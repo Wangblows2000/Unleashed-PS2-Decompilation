@@ -46,7 +46,7 @@ f32 func_001EC4E0(f32 v);
 void func_001FA090(M8E9DF0* m, f32 x, f32 y, f32 z);
 void func_00278AB0(UnkVirt_008E9DF0* o);
 }
-extern "C" void func_008E9DF0(S8E9DF0* self) {
+extern "C" void EnmThunderBall_CStateBlow_vfunc05_ENM_DAY(S8E9DF0* self) {
     UnkVirt_008E9DF0* o = func_00164070(self);
     M8E9DF0 m = func_001F8A30(o->unk530);
     func_001F9F50(&m, (s32)(182.04445f * self->angX));

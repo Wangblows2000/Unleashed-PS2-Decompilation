@@ -29,7 +29,7 @@ s32 func_009130F0(void* o);
 void func_00913110(void* o, s32 a, s32 b, s32 c, f32 k);
 s32 func_00680488();
 }
-extern "C" void func_009181B0(u8* self) {
+extern "C" void EnmTitan_CStateIdle_vfunc05_ENM_NIGH(u8* self) {
     u8* o = func_00164070(self);
     f32 dt = 0.016666668f * *func_00164090(self);
     C_00866548 a(*(C_00866548*)(o + 0x1070));

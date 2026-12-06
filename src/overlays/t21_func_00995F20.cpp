@@ -33,7 +33,7 @@ static inline void* Heap() {
 }
 struct M { u8 b[0x40]; };
 struct P { f32 x, y, z, w; u8 v10[0x10]; u8 v20[0x10]; };
-extern "C" char* func_00995F20(char* p, P* s) {
+extern "C" char* BossIceBomb_Construct_MORAY(char* p, P* s) {
     Gimmick_Construct(p, func_000E5540(Heap(), 8));
     *(void**)(p + 0x1C) = D_0086CD30;
     *(void**)(p + 0x48) = D_0086CD60;

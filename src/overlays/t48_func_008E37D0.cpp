@@ -125,7 +125,7 @@ inline void UpdSe(Obj* o, s32& id) {
         SePos(id, &p);
     }
 }
-extern "C" void func_008E37D0(u8* self) {
+extern "C" void EnmSpinnerBase_CStateIdle_vfunc05_ENM_DAY(u8* self) {
     s32 id;
     Obj* o = func_00164070(self);
     if (o->unkB08 != -1) {

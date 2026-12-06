@@ -2,7 +2,7 @@
   "function": "0x00997CC0",
   "module": "PS2ROOT/BIN/GAIA_2ND.BIN",
   "size": 412,
-  "symbol": "func_00997CC0",
+  "symbol": "CSSonicFlyAttackCam_vfunc02_GAIA_2ND",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -305,13 +305,13 @@
     "executable_sha256": "2e7fe453d1e08b219a25aa2966cde5c5d3ef58bce877ebbc82a3f013b6683332",
     "original_bytes_sha256": "58e4a726ea59b8058d1eaacb436e1cc8ce8f2d4b1e8cbcfb2512bed8cacea071",
     "source": "src/overlays/t31_func_00997CC0.cpp",
-    "source_sha256": "bc423914d9e4b5af6847162e0d57e8706e6538b7ef671a51643b3a8983e9e864",
+    "source_sha256": "5e7b420d7e6603a980f1a666cbd76ff6f4e4fc160549c4770606924af7e67283",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "9c4bd7b22ab1cd7eb036cb972aa2e866a7dc340d7ec6f1273d11088d7073bb9e",
+    "object_sha256": "740a2364c5eb9cb17ced30ab4de4e7901918fd213f7e1fae7c6e55c78477a2e2",
     "compiled_function_sha256": "bf76986d1da379e3a9ff0620ad6905a8c68d88d7391e157a8b7cbbb97524def9"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

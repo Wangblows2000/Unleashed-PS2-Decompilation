@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template: e = func_00164070() (owner, vptr at +0x1C); if (e->v28()) e->v26(2, 1, 0, 0.2f);
 // func_008E2E80(e, 1); func_00163EF0(this). Roles UNKNOWN (TENTATIVE).
-// SYMBOL: func_008E3B00
+// SYMBOL: EnmSpinnerBase_CStateIdle_vfunc08_ENM_DAY
 #include "common.h"
 #ifndef DEF_W10_ENEMY
 #define DEF_W10_ENEMY
@@ -41,7 +41,7 @@ struct W10Enemy : W10EnemyBase {
 extern "C" W10Enemy* func_00164070();
 extern "C" void func_008E2E80(W10Enemy* e, s32 a);
 extern "C" void func_00163EF0(void* self);
-extern "C" void func_008E3B00(void* self) {
+extern "C" void EnmSpinnerBase_CStateIdle_vfunc08_ENM_DAY(void* self) {
     W10Enemy* e = func_00164070();
     if (e->v28()) e->SetMotion(2, 1, 0, 0.2f);
     func_008E2E80(e, 1);

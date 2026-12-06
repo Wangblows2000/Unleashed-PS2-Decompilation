@@ -2,7 +2,7 @@
  "template": "src/templates/w9_state_enter_timer_set.cpp",
  "template_sha256": "a524cbb009e582cfd104d6a86c042247d8b5dea92680972be3aef37bf7c5c5e4",
  "generated_source": "src/families/w9_state_enter_timer_set.cpp",
- "generated_source_sha256": "6fc30b73eda28aa20b1bb5ab6357b6277381a61fbfff0a8381436abd936857c1",
+ "generated_source_sha256": "062fea9119db70f024b8c9440633fe56422e734a78ffd44a414d3b8c44d5f702",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x00948D50",
    "size": 132,
-   "symbol": "func_00948D50",
+   "symbol": "EnmCureMaster_CStateFindMoveLinear_vfunc04_ENM_NIGH",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -34,13 +34,14 @@
    "compiled_function_sha256": "a0ec32290e91a74617880f807c91784b2b2f0db87c39d6f47f4095bdaf01ea0f",
    "reasons": [
     "R7 .lit4:@18 (4 bytes) content verified at 0x00870468"
-   ]
+   ],
+   "symbol_addr": "func_00948D50"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x0094D6E0",
    "size": 132,
-   "symbol": "func_0094D6E0",
+   "symbol": "EnmFireMaster_CStateFindMoveLinear_vfunc04_ENM_NIGH",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -58,13 +59,14 @@
    "compiled_function_sha256": "a0ec32290e91a74617880f807c91784b2b2f0db87c39d6f47f4095bdaf01ea0f",
    "reasons": [
     "R7 .lit4:@18 (4 bytes) content verified at 0x00870468"
-   ]
+   ],
+   "symbol_addr": "func_0094D6E0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x00953430",
    "size": 132,
-   "symbol": "func_00953430",
+   "symbol": "EnmSpookyMaster_CStateFindMoveLinear_vfunc04_ENM_NIGH",
    "instance": 2,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -82,13 +84,14 @@
    "compiled_function_sha256": "a0ec32290e91a74617880f807c91784b2b2f0db87c39d6f47f4095bdaf01ea0f",
    "reasons": [
     "R7 .lit4:@18 (4 bytes) content verified at 0x00870468"
-   ]
+   ],
+   "symbol_addr": "func_00953430"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x00957DC0",
    "size": 132,
-   "symbol": "func_00957DC0",
+   "symbol": "EnmThunderMaster_CStateFindMoveLinear_vfunc04_ENM_NIGH",
    "instance": 3,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -106,9 +109,11 @@
    "compiled_function_sha256": "a0ec32290e91a74617880f807c91784b2b2f0db87c39d6f47f4095bdaf01ea0f",
    "reasons": [
     "R7 .lit4:@18 (4 bytes) content verified at 0x00870468"
-   ]
+   ],
+   "symbol_addr": "func_00957DC0"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

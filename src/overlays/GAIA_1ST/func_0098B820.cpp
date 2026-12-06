@@ -11,7 +11,7 @@ extern "C" void func_003A2060(void*, void*);
 extern void* D_00872F48;
 extern u8 D_0098EE18[];
 extern u8 D_0098EE28[];
-extern "C" void func_0098B820() {
+extern "C" void BossDarkGaiaFirst_CStateAttack_vfunc06_GAIA_1ST() {
     void* m = func_00164070();
     func_009854D0(m, 0);
     func_009854D0(m, 1);

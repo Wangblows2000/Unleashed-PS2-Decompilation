@@ -6,7 +6,7 @@
 // Family template (TENTATIVE): owner = func_00164070(state); owner->unk3452 = 0; owner->unk3444 = 0;
 // owner->unk3448 = func_00909FE0(owner, owner->unk2544, owner->unk2548) (f32, random in range); owner words
 // +3480[0..2] = 0. Names UNKNOWN.
-// SYMBOL: func_0090E3A0
+// SYMBOL: EnmBigMother_CStateAttack_vfunc06_ENM_NIGH
 #include "common.h"
 struct W9Arr3 {
     u8 pad[3480];
@@ -14,7 +14,7 @@ struct W9Arr3 {
 };
 extern "C" u8* func_00164070(void* state);
 extern "C" f32 func_00909FE0(void* owner, f32 lo, f32 hi);
-extern "C" void func_0090E3A0(void* state) {
+extern "C" void EnmBigMother_CStateAttack_vfunc06_ENM_NIGH(void* state) {
     u8* o = func_00164070(state);
     u32 i;
     *(u32*)(o + 3452) = 0;

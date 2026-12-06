@@ -48,7 +48,7 @@ inline void* GetMgr() {
     }
     return D_00873234;
 }
-extern "C" u8* func_008E9B50(u8* self, s16 flag) {
+extern "C" u8* EnmDarkFloatCannonShot_Destruct_ENM_NIGH(u8* self, s16 flag) {
     if (self) {
         *(void**)(self + 0x1C) = D_00866FC0;
         *(void**)(self + 0x48) = D_00866FF0;

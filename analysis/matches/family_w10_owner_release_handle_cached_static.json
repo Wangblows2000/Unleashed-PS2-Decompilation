@@ -2,7 +2,7 @@
  "template": "src/templates/w10_owner_release_handle_cached_static.cpp",
  "template_sha256": "5a437ada5ba60fa68ff3c5f48325c1e9f1eb28336c17e6d606d9e7f2701082e0",
  "generated_source": "src/families/w10_owner_release_handle_cached_static.cpp",
- "generated_source_sha256": "46ed9d60b7e3fd76437195bb168fe57504435e7b9badeb968c023c4b701e1551",
+ "generated_source_sha256": "41002974cfe2c27560484371fcaa5b491059f94b518b24f8e3c013d16b900c9b",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008DEA40",
    "size": 152,
-   "symbol": "func_008DEA40",
+   "symbol": "EnmEggFlame_CStatePreAttack_vfunc06_ENM_DAY",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -34,13 +34,14 @@
    },
    "original_bytes_sha256": "3a43c3f90f602f2169fe91a88aab15f0284c6d8c3810f119cdc14a4de078a98b",
    "compiled_function_sha256": "5862af3535e50aa3234b8734ed28a552a87fd7f75b3b4f73d9bc8ac652e62bb8",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008DEA40"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008E0D40",
    "size": 152,
-   "symbol": "func_008E0D40",
+   "symbol": "EnmEggBlizzard_CStatePreAttack_vfunc06_ENM_DAY",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -58,13 +59,14 @@
    },
    "original_bytes_sha256": "0e45900f6a572e7190dad5b3365e761e33b50bd6f5bacf84b5d7cd6da1ec6704",
    "compiled_function_sha256": "5862af3535e50aa3234b8734ed28a552a87fd7f75b3b4f73d9bc8ac652e62bb8",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008E0D40"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x0093AFB0",
    "size": 152,
-   "symbol": "func_0093AFB0",
+   "symbol": "EnmEggTyphoon_CStatePreAttack_vfunc06_ENM_DAY",
    "instance": 2,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -82,9 +84,11 @@
    },
    "original_bytes_sha256": "bde7aaf595afd0f06574e014ab3efe822acdefa69ff24bf465cbdead549d6649",
    "compiled_function_sha256": "5862af3535e50aa3234b8734ed28a552a87fd7f75b3b4f73d9bc8ac652e62bb8",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0093AFB0"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

@@ -76,7 +76,7 @@ static inline void* Reg2() {
     }
     return D_00872D88;
 }
-extern "C" S* func_0093E150(S* self, const void* v, s32* out, f32 a, f32 b, f32 c) {
+extern "C" S* EnmEggTyphoonCycloneNight_Construct_ENM_NIGH(S* self, const void* v, s32* out, f32 a, f32 b, f32 c) {
     CGameObject3D_Construct(self, func_000E5540(Reg1(), 7));
     self->vt1C = D_00869EE0;
     self->vt48 = D_00869F10;

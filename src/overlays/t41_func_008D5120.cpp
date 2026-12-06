@@ -44,7 +44,7 @@ static inline void* Reg() {
     }
     return D_00873234;
 }
-extern "C" void func_008D5120(S* s, s32 on, const void* mtx, s32 a3) {
+extern "C" void CSfxNodeInfoNightmare_vfunc01_ENM_NIGH(S* s, s32 on, const void* mtx, s32 a3) {
     if (on && s->f70 == 1) {
         Mtx m(mtx);
         Mtx n;

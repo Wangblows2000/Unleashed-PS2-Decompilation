@@ -11,7 +11,7 @@ extern "C" C_00866548 func_008D0250(void* a, void* b);
 extern "C" f32 func_008E0170(u8* o, f32 a, f32 b);
 extern "C" void func_002F37D0(void* p);
 extern "C" void func_008FBF00(u8* o, s32 a, s32 b, s32 c, f32 f);
-extern "C" void func_009026A0(u8* self) {
+extern "C" void EnmThunderFloat_CStateAttack_vfunc04_ENM_NIGH(u8* self) {
     u8* o = func_00164070();
     *(s32*)(o + 0xBF4) = 1;
     func_008D0250(o + 0xB10, D_007C2DD0);

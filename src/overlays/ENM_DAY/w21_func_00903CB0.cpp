@@ -110,7 +110,7 @@ extern "C" W21E* func_00164070();
 extern "C" void func_008F2D70(void* e, s32 a);
 extern "C" u32 func_008F0260(u32 a);
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
-extern "C" void func_00903CB0(W21Self* self) {
+extern "C" void EnmEggFighterSpring_CStateMidairAppear_vfunc05_ENM_DAY(W21Self* self) {
     W21E* e = func_00164070();
     if (e->unkA98 && self->unk60 == 0) {
         func_008F2D70(e, 1);

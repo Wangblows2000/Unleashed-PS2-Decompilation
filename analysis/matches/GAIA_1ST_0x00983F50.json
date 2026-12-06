@@ -2,7 +2,7 @@
   "function": "0x00983F50",
   "module": "PS2ROOT/BIN/GAIA_1ST.BIN",
   "size": 1036,
-  "symbol": "func_00983F50",
+  "symbol": "BossDarkGaiaFirst_Construct_GAIA_1ST",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -11,6 +11,7 @@
   "reasons": [],
   "symbols": {
     "CMessageManager_Construct": "0x00109CD0",
+    "CNutsDarkGaiaFirst_Construct_GAIA_1ST": "0x0098D2C0",
     "CStateMachineBase_Construct": "0x00161C20",
     "CVector_Construct49": "0x002F36C0",
     "EnemyOpt_Construct": "0x00417440",
@@ -40,8 +41,7 @@
     "func_00984B80": "0x00984B80",
     "func_00984C20": "0x00984C20",
     "func_00988050": "0x00988050",
-    "func_009890F0": "0x009890F0",
-    "func_0098D2C0": "0x0098D2C0"
+    "func_009890F0": "0x009890F0"
   },
   "relocations": [
     {
@@ -72,7 +72,7 @@
     {
       "offset": "0xb0",
       "type": "R_MIPS_26",
-      "symbol": "func_0098D2C0"
+      "symbol": "CNutsDarkGaiaFirst_Construct_GAIA_1ST"
     },
     {
       "offset": "0xbc",
@@ -422,11 +422,11 @@
     "executable_sha256": "c9b99debdd3f8bba8598335eb992057ce8e3bd040849d8a72ec51078dfbcdeed",
     "original_bytes_sha256": "807db36d758273820ca0446eaca5a0208ac23129258f71e398e7637a6e944987",
     "source": "src/asm/asm_GAIA_1ST_func_00983F50.cpp",
-    "source_sha256": "019f1505d7f4b83438b0c5c68df437cd8d36167b111cd089c870dc1862022ca3",
+    "source_sha256": "33dacafff0b1c19eee81ac9f321b067db7b480d8f741e398cd3f2307dfabcd9c",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "52dee5b094dfbf771602b931cdb954b274fd1dab5d84aea5dba0a2cc81abbf90",
+    "object_sha256": "ba9a301c27fc69860835107aa0dc1e6b2a116a8b6045fe543fc7bc5357797bbd",
     "compiled_function_sha256": "05058d62dfcbc135554078deced07331965b34a42423971699eb87b8464de694"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

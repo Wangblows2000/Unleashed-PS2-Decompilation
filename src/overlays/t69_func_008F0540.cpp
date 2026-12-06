@@ -109,7 +109,7 @@ inline void* GetMgr() {
     }
     return D_00872D88;
 }
-extern "C" u8* func_008F0540(u8* p, Prm8F0540* a, s32 b) {
+extern "C" u8* CVector_Construct3_ENM_DAY(u8* p, Prm8F0540* a, s32 b) {
     E1 e1;
     E2 e2;
     EnemyOpt_Construct(p, 1, 0, ((volatile f32*)a)[12], 0.0f);

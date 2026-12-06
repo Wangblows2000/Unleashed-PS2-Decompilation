@@ -16,7 +16,7 @@ extern "C" void func_00517E30(void);
 extern "C" void func_00539F80(void);
 extern "C" void func_0092D0D0(void);
 #pragma schedule off
-extern "C" asm void func_0092B1F0(void) {
+extern "C" asm void EnmEggShackle_Construct_ENM_DAY(void) {
     addiu sp, sp, -0x80
     daddu a2, zero, zero
     sd ra, 0x30(sp)

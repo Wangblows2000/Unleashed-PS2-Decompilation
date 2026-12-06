@@ -2,7 +2,7 @@
  "template": "src/templates/w15_owner_vcall26_vec_const_set2.cpp",
  "template_sha256": "fc624bfd8d1f1bcfa7b45950e93efe331efa4acb34b42cf3ab8cd65d1e714f17",
  "generated_source": "src/families/w15_owner_vcall26_vec_const_set2.cpp",
- "generated_source_sha256": "7a3b6f94db979ae54d11ffcb22413ea314111babd05ad50744e4a34315f5083c",
+ "generated_source_sha256": "5bffde4dc7e9bb83808bc94700c5cc2788f505b7ae0ae3274987dd19c3a38b5d",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008FE640",
    "size": 112,
-   "symbol": "func_008FE640",
+   "symbol": "EnmEggFighterShield_CStateGuardIdle_vfunc04_ENM_DAY",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -32,9 +32,11 @@
    "compiled_function_sha256": "984d544acb5b018178d6dcab3cc0f25463744eb9f0f088ede9b3cdfd0666ef66",
    "reasons": [
     "R7 .lit4:@17 (4 bytes) content verified at 0x0087082C"
-   ]
+   ],
+   "symbol_addr": "func_008FE640"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

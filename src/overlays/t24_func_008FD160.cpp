@@ -66,7 +66,7 @@ extern "C" C_008621F8 func_008CF260(void* a, const C_008621F8& b);
 extern "C" s32 func_00680488();
 extern "C" M8FD160 func_001FA2C0(s32 ang);
 extern "C" C_008621F8 func_008D5DE0(const M8FD160& m, const C_008621F8& v);
-extern "C" void func_008FD160(O8FD160* self) {
+extern "C" void EnmEggFighterShield_CStateWander_vfunc04_ENM_DAY(O8FD160* self) {
     UnkVirt_008FD160* o = func_00164070(self);
     s32 id = o->unkAB8 ? 0x19 : 0xA;
     if (!o->v36(id)) o->v26(id, 1, 0, 0.2f);

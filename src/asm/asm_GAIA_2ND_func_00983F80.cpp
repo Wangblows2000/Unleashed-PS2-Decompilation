@@ -60,10 +60,10 @@ extern "C" void func_00993970(void);
 extern "C" void func_00993AF0(void);
 extern "C" void func_00993C70(void);
 extern "C" void func_00994490(void);
-extern "C" void func_009969A0(void);
+extern "C" void CVector_Construct_GAIA_2ND(void);
 extern "C" void func_0099B4D0(void);
 #pragma schedule off
-extern "C" asm void func_00983F80(void) {
+extern "C" asm void BossDarkGaiaSecond_Construct_GAIA_2ND(void) {
     addiu sp, sp, -0x3B0
     daddu a2, zero, zero
     sd ra, 0x50(sp)
@@ -92,7 +92,7 @@ extern "C" asm void func_00983F80(void) {
     addiu v0, v0, -0xF70
     jal func_001F94C0
     sw v0, 0x9EC(s0)
-    jal func_009969A0
+    jal CVector_Construct_GAIA_2ND
     addiu a0, s0, 0x9F0
     jal func_000D6BD0
     addiu a0, zero, 0x4

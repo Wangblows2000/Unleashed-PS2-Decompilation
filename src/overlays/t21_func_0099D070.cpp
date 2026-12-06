@@ -7,7 +7,7 @@ public:
 };
 typedef void (O::*PM)();
 extern "C" O* func_00164070();
-extern "C" void func_0099D070() {
+extern "C" void BossMoray_CStateAttack_vfunc04_MORAY() {
     O* s = func_00164070();
     PM tab[4] = { &O::func_00989070, &O::func_0098A830, &O::func_0098B8B0, &O::func_0098BE60 };
     s->wA04 = 4;

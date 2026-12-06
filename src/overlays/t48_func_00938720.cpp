@@ -29,7 +29,7 @@ public:
     virtual void v2(s32 a);
 };
 struct M { u8 b[0x40]; };
-extern "C" char* func_00938720(char* self, const void* m, const void* m2, s32 n) {
+extern "C" char* EnmVerticalMissile_Construct_ENM_DAY(char* self, const void* m, const void* m2, s32 n) {
     Enemy_Construct2(self, 0, 0.0f, 0.0f);
     *(void**)(self + 0x1C) = D_008661E0;
     *(void**)(self + 0x48) = D_00866210;

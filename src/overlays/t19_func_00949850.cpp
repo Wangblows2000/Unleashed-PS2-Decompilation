@@ -12,7 +12,7 @@ extern "C" void func_00921CA0(char* s, s32 a);
 extern "C" void func_0091D790(char* s, s32 a, s32 b, s32 c, s32 d, f32 e);
 extern "C" C_00866548 func_00922820(char* s);
 extern "C" f32 func_00922960(char* s, const C_00866548& v);
-extern "C" void func_00949850(char* self) {
+extern "C" void EnmCureMaster_CStateAttack_vfunc04_ENM_NIGH(char* self) {
     char* s = func_00164070(self);
     *(s32*)(self + 0x5C) = 0;
     *(s32*)(self + 0x60) = 0;

@@ -4,7 +4,7 @@ extern "C" void func_00164070(void);
 extern "C" void func_00680488(void);
 extern "C" void func_00989590(void);
 #pragma schedule off
-extern "C" asm void func_0098FF70(void) {
+extern "C" asm void BossEggDragoon_CState_Gatling_vfunc04_DRAGOON(void) {
     addiu sp, sp, -0x60
     sd ra, 0x20(sp)
     sq s1, 0x10(sp)

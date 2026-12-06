@@ -6,7 +6,7 @@ extern "C" void func_001FA490(M*, void*);
 extern "C" void func_001FA090(M*, f32, f32, f32);
 extern "C" void func_000D9530(void*);
 extern "C" void func_000D9580(M*, void*, s32, s32);
-extern "C" void func_00997ED0(O* s) {
+extern "C" void clsBossEggDragoonIceWall_vfunc05_DRAGOON(O* s) {
     M m;
     func_001FA490(&m, s->unk4D0);
     func_001FA090(&m, s->unkE88, s->unkE88, s->unkE88);

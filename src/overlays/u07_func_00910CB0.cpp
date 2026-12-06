@@ -24,7 +24,7 @@ extern "C" void func_001FA090(M910CB0* m, f32 x, f32 y, f32 z);
 extern "C" void func_000D9880(M910CB0* m, void* a, u32 b, s32 c, s32 d);
 extern "C" void func_0029BC40(void* p);
 extern "C" void func_002F39F0(void* p);
-extern "C" void func_00910CB0(S910CB0* s) {
+extern "C" void EnmAirChaser_vfunc05_ENM_DAY(S910CB0* s) {
     if (s->uAA0 == 0) return;
     if (!isCur(func_001F8060(), D_0087F7BC[0])) return;
     func_00388EE0(s->uD14);

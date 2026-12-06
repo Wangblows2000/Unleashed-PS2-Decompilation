@@ -7,7 +7,7 @@ extern "C" void func_008D3660(void);
 extern "C" void func_008F2240(void);
 extern "C" void func_008F24D0(void);
 #pragma schedule off
-extern "C" asm void func_008FD5B0(void) {
+extern "C" asm void EnmEggFighterShield_CStateChase_vfunc04_ENM_DAY(void) {
     addiu sp, sp, -0x60
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)

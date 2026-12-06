@@ -82,7 +82,7 @@ test:
     if (i < 14) goto body;
     return 1;
 }
-extern "C" void func_0098AFC0(T* s) {
+extern "C" void BossEggBeetle_CStateMissile2D_vfunc05_BEETLE(T* s) {
     {
         C_0086C1D8 p(s->u64->u90);
         func_004475C0(s->u64, &p);

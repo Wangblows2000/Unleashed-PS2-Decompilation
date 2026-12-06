@@ -6,13 +6,13 @@
 // Family template (TENTATIVE): owner = func_00164070(state); owner->unk3380 = 0; owner->unk3480 = 1; owner->unk3476 = 0;
 // func_002F72F0(owner + 2880, 0, owner); func_00921BE0(owner, 0); func_00921CA0(owner, 1); owner->unk3484 = owner->unk3488 = 1.
 // Variant of w9_state_enter_flags_effect. Names UNKNOWN.
-// SYMBOL: func_009517A0
+// SYMBOL: EnmFireMaster_CStateAvoid_vfunc06_ENM_NIGH
 #include "common.h"
 extern "C" u8* func_00164070(void* state);
 extern "C" void func_002F72F0(void* p, s32 a, void* owner);
 extern "C" void func_00921BE0(void* owner, s32 a);
 extern "C" void func_00921CA0(void* owner, s32 a);
-extern "C" void func_009517A0(void* state) {
+extern "C" void EnmFireMaster_CStateAvoid_vfunc06_ENM_NIGH(void* state) {
     u8* o = func_00164070(state);
     *(u32*)(o + 3380) = 0;
     *(u32*)(o + 3480) = 1;

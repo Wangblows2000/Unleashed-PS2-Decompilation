@@ -69,7 +69,7 @@ void func_001F94D0(void* v, f32 k);
 s32 func_00969840(Owner_00970B10* o);
 void func_00968ED0(Owner_00970B10* o, const char* n);
 }
-extern "C" void func_00970B10(T_00970B10* s) {
+extern "C" void EnmSpooky_CStateReleased_vfunc05_ENM_NIGH(T_00970B10* s) {
     s32 done;
     Owner_00970B10* o = func_00164070(s);
     done = 0;

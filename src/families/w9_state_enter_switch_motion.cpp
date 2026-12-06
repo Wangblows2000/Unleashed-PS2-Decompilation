@@ -6,7 +6,7 @@
 // Family template: enemy state enter handler (TENTATIVE): owner = func_00164070(state); func_008D0250(owner + 0xCD0,
 // D_007C2DD0) returns a 16-byte object (vptr C_00866548 at +0xC, trivially destroyed); then a switch on owner->unkAF4 (0..10)
 // selects (id, flag, blend) for func_0091D790(owner, id, flag, 0, 0, blend). Names UNKNOWN.
-// SYMBOL: func_0094B770
+// SYMBOL: EnmCureMaster_CStateCatched_vfunc05_ENM_NIGH
 #include "common.h"
 struct C_00866548 {
     u32 unk0;
@@ -20,7 +20,7 @@ u8* func_00164070(void* state);
 C_00866548 func_008D0250(void* dst, const char* s);
 void func_0091D790(void* owner, s32 id, s32 a, s32 b, s32 c, f32 t);
 }
-extern "C" void func_0094B770(void* state) {
+extern "C" void EnmCureMaster_CStateCatched_vfunc05_ENM_NIGH(void* state) {
     u8* owner = func_00164070(state);
     s32 id;
     s32 flag;
@@ -76,7 +76,7 @@ extern "C" void func_0094B770(void* state) {
 // Family template: enemy state enter handler (TENTATIVE): owner = func_00164070(state); func_008D0250(owner + 0xCD0,
 // D_007C2DD0) returns a 16-byte object (vptr C_00866548 at +0xC, trivially destroyed); then a switch on owner->unkAF4 (0..10)
 // selects (id, flag, blend) for func_0092C160(owner, id, flag, 0, 0, blend). Names UNKNOWN.
-// SYMBOL: func_00950330
+// SYMBOL: EnmFireMaster_CStateCatched_vfunc05_ENM_NIGH
 #include "common.h"
 struct C_00866548 {
     u32 unk0;
@@ -90,7 +90,7 @@ u8* func_00164070(void* state);
 C_00866548 func_008D0250(void* dst, const char* s);
 void func_0092C160(void* owner, s32 id, s32 a, s32 b, s32 c, f32 t);
 }
-extern "C" void func_00950330(void* state) {
+extern "C" void EnmFireMaster_CStateCatched_vfunc05_ENM_NIGH(void* state) {
     u8* owner = func_00164070(state);
     s32 id;
     s32 flag;
@@ -146,7 +146,7 @@ extern "C" void func_00950330(void* state) {
 // Family template: enemy state enter handler (TENTATIVE): owner = func_00164070(state); func_008D0250(owner + 0xCD0,
 // D_007C2DD0) returns a 16-byte object (vptr C_00866548 at +0xC, trivially destroyed); then a switch on owner->unkAF4 (0..10)
 // selects (id, flag, blend) for func_00925AE0(owner, id, flag, 0, 0, blend). Names UNKNOWN.
-// SYMBOL: func_00955A10
+// SYMBOL: EnmSpookyMaster_CStateCatched_vfunc05_ENM_NIGH
 #include "common.h"
 struct C_00866548 {
     u32 unk0;
@@ -160,7 +160,7 @@ u8* func_00164070(void* state);
 C_00866548 func_008D0250(void* dst, const char* s);
 void func_00925AE0(void* owner, s32 id, s32 a, s32 b, s32 c, f32 t);
 }
-extern "C" void func_00955A10(void* state) {
+extern "C" void EnmSpookyMaster_CStateCatched_vfunc05_ENM_NIGH(void* state) {
     u8* owner = func_00164070(state);
     s32 id;
     s32 flag;
@@ -216,7 +216,7 @@ extern "C" void func_00955A10(void* state) {
 // Family template: enemy state enter handler (TENTATIVE): owner = func_00164070(state); func_008D0250(owner + 0xCD0,
 // D_007C2DD0) returns a 16-byte object (vptr C_00866548 at +0xC, trivially destroyed); then a switch on owner->unkAF4 (0..10)
 // selects (id, flag, blend) for func_00932160(owner, id, flag, 0, 0, blend). Names UNKNOWN.
-// SYMBOL: func_0095B000
+// SYMBOL: EnmThunderMaster_CStateCatched_vfunc05_ENM_NIGH
 #include "common.h"
 struct C_00866548 {
     u32 unk0;
@@ -230,7 +230,7 @@ u8* func_00164070(void* state);
 C_00866548 func_008D0250(void* dst, const char* s);
 void func_00932160(void* owner, s32 id, s32 a, s32 b, s32 c, f32 t);
 }
-extern "C" void func_0095B000(void* state) {
+extern "C" void EnmThunderMaster_CStateCatched_vfunc05_ENM_NIGH(void* state) {
     u8* owner = func_00164070(state);
     s32 id;
     s32 flag;

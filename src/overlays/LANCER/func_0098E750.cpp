@@ -92,7 +92,7 @@ inline s32 W21Own::tick() {
     return 0;
 }
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_00993B40_009968C0& a, f32 f);
-extern "C" void func_0098E750(O* s) {
+extern "C" void BossEggLancer_CStateFootWorkWV_vfunc05_LANCER(O* s) {
     W21Own* e = func_00164070();
     func_00447B60(s->w5C);
     s32 r = e->tick();

@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template: as w15_owner_state_v31_vec_accum, then func_008F1F80(o, 2, 0).
 // Seed ENM_DAY 0x0090A7B0. Names UNKNOWN.
-// SYMBOL: func_0090A7B0
+// SYMBOL: EnmEggFighterSword_CStateDamage_vfunc04_ENM_DAY
 #include "common.h"
 #ifndef DEF_C_008621F8_C3
 #define DEF_C_008621F8_C3
@@ -39,7 +39,7 @@ extern "C" s32 func_00279060(void* o, s32 cur, s32 target, s32 step);
 extern "C" void func_008F3430(void* o);
 extern "C" void func_008F1F80(void* o, s32 a, s32 b);
 struct W15Acc_0090A7B0 { u8 pad[1352]; s32 w; };
-extern "C" void func_0090A7B0() {
+extern "C" void EnmEggFighterSword_CStateDamage_vfunc04_ENM_DAY() {
     W15Enemy_0090A7B0* o = func_00164070();
     o->v26(0.2f, 11, 0, 0);
     o->v31(D_0093F9F8[0]);

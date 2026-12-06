@@ -167,7 +167,7 @@ static inline void sndUpd2(s32 h) {
         if (m && m->on && m->dev) func_002C50D0(m->dev, h, &w);
     }
 }
-extern "C" void func_0098E140(T* t) {
+extern "C" void BossDarkGaiaSecond_CStateAtkNormal_vfunc05_GAIA_2ND(T* t) {
     O* o = t->o;
     if (o->f5A0C != o->f13BC) {
         if (o->v32() >= t->p7C->f4) t->o->f5A0C = t->o->f13BC;

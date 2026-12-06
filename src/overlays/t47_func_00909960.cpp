@@ -115,7 +115,7 @@ struct O909960 {
     u8 vC38[4];
 };
 struct A909960 { u8 pad[0x5C]; f32 f5C; };
-extern "C" void func_00909960(A909960* arg) {
+extern "C" void EnmEggFighterSword_CStateChase_vfunc05_ENM_DAY(A909960* arg) {
     O909960* o = (O909960*)func_00164070(arg);
     C_008621F8 v = func_008D0AE0(o->vBA0, o->v520);
     s32 r = func_00279020(o, &v);

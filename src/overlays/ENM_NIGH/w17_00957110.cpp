@@ -12,7 +12,7 @@ void func_002AFBD0(void* p, s32 a);
 void func_00539F80(void* obj, void* dtor, void* chain);
 void func_002AF400(void* p, s32 f);
 }
-extern "C" void func_00957110(u8* self) {
+extern "C" void EnmSpookyMaster_CStateSummon_vfunc06_ENM_NIGH(u8* self) {
     u8* o = func_00164070();
     if (!D_00873234) {
         if (!D_00874144) {

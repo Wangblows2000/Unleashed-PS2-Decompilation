@@ -4,20 +4,20 @@
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008F4A80 (124 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: enemy constructor with two vtable pointers (+0x1C, +0x48), written out as a plain function
-// (see w10_ctor_mi_vptr1c48_word0): g = D_0093FE40 (read once); base constructor func_008F0540(this, a, g); vptrs
+// (see w10_ctor_mi_vptr1c48_word0): g = D_0093FE40 (read once); base constructor CVector_Construct3_ENM_DAY(this, a, g); vptrs
 // D_00863B10 / D_00863B40; byte at +0xC30 = 0; embedded handler at +0xC38 built by CStateMachineBase_Construct(sub) then given vptr
 // D_00863BD0; this->unk0 = g. Returns this. Interpretation TENTATIVE.
-// SYMBOL: func_008F4A80
+// SYMBOL: EnmEggFighterNormal_Construct_ENM_DAY
 #include "common.h"
 extern "C" const u32 D_0093FE40[];
 extern "C" u8 D_00863B10[];
 extern "C" u8 D_00863B40[];
 extern "C" u8 D_00863BD0[];
-extern "C" void func_008F0540(u8* self, void* a, u32 g);
+extern "C" void CVector_Construct3_ENM_DAY(u8* self, void* a, u32 g);
 extern "C" void CStateMachineBase_Construct(u8* sub);
-extern "C" u8* func_008F4A80(u8* self, void* a) {
+extern "C" u8* EnmEggFighterNormal_Construct_ENM_DAY(u8* self, void* a) {
     u32 g = D_0093FE40[0];
-    func_008F0540(self, a, g);
+    CVector_Construct3_ENM_DAY(self, a, g);
     *(void**)(self + 0x1C) = D_00863B10;
     *(void**)(self + 0x48) = D_00863B40;
     u8* sub = self + 0xC38;

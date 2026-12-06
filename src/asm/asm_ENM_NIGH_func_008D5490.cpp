@@ -12,7 +12,7 @@ extern "C" void func_002AFA30(void);
 extern "C" void func_00539F80(void);
 extern "C" void func_008D0240(void);
 #pragma schedule off
-extern "C" asm void func_008D5490(void) {
+extern "C" asm void CSfxNodeInfoNightmare_vfunc02_ENM_NIGH(void) {
     addiu sp, sp, -0x100
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)

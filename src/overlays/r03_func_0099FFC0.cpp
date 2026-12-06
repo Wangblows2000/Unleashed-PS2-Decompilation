@@ -33,7 +33,7 @@ extern "C" void DisplayerBase_Destruct(char* p, s32 f);
 extern "C" void Enemy_Destruct(char* p, s32 f);
 extern "C" void func_000D6BF0(char* p);
 inline void dv(char* p) { if (p) *(void**)(p + 0xC) = D_0086CAC8; }
-extern "C" char* func_0099FFC0(char* self, s16 flag) {
+extern "C" char* BossResetAttack_Destruct_MORAY(char* self, s16 flag) {
     if (self) {
         *(void**)(self + 0x1C) = D_0086D330;
         *(void**)(self + 0x48) = D_0086D360;

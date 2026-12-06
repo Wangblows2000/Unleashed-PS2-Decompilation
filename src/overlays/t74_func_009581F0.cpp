@@ -82,7 +82,7 @@ extern "C" C_00866548 func_008D2A00(const C_00866548& a, const C_00866548& b);
 extern "C" C_00866548 func_008DB220(const C_00866548& a, const C_00866548& b);
 extern "C" C_00866548 func_008D29C0(const C_00866548& v);
 extern "C" void func_009589E0(T* s, const C_00866548& v);
-extern "C" void func_009581F0(T* s) {
+extern "C" void EnmThunderMaster_CStateKamae_vfunc05_ENM_NIGH(T* s) {
     O* o = func_00164070();
     if (func_002F9570()) {
         func_00931600(o, D_00980660);

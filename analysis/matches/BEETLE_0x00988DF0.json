@@ -2,7 +2,7 @@
   "function": "0x00988DF0",
   "module": "PS2ROOT/BIN/BEETLE.BIN",
   "size": 124,
-  "symbol": "func_00988DF0",
+  "symbol": "BossEggBeetle_CStateScissor_vfunc04_BEETLE",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -53,13 +53,13 @@
     "executable_sha256": "37b31e79cdfc6e159983df2a3edf213685cd5ff3c787626dd858d38f3ac0ffce",
     "original_bytes_sha256": "d188de786555cf47670db268fc1c7e96945a5dee2dcbf280dd764b68b9c4840c",
     "source": "src/overlays/BEETLE/func_00988DF0.cpp",
-    "source_sha256": "b752eeb8c9ce6a7051e7c46d225fa599844d905e7508abfedc7bd6e095155c6a",
+    "source_sha256": "7670a5ba89fa05cc52316a3d71ea4fef5a1eb76451a5fe7020e742dd52062010",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "bde1a3295efe74f0be1b556e1ed6169bc2414a931eafd112e4b75ed44afa97d8",
+    "object_sha256": "e0e1e3171fb6a663c85d4a3ade0abea5484a88dd6299bb084c9993f3157f1306",
     "compiled_function_sha256": "2df33c7efd452fd3170f61f5a4f99c2aeb8c7bfd68a998beb4fabb3c80c2e4fd"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-25"
+  "date": "2026-12-06"
 }

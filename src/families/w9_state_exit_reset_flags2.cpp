@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template (TENTATIVE, variant of w9_state_exit_reset_flags): owner = func_00164070(state); if func_00278A50(owner) then func_00921BE0(owner, 0);
 // func_00921CA0(owner, 2); owner words +3444, +3492, +3464 = 0. Names UNKNOWN.
-// SYMBOL: func_0095B720
+// SYMBOL: EnmThunderMaster_CStateReleased_vfunc06_ENM_NIGH
 #include "common.h"
 extern "C" {
 u8* func_00164070(void* state);
@@ -13,7 +13,7 @@ s32 func_00278A50(void* owner);
 void func_00921BE0(void* owner, s32 a);
 void func_00921CA0(void* owner, s32 a);
 }
-extern "C" void func_0095B720(void* state) {
+extern "C" void EnmThunderMaster_CStateReleased_vfunc06_ENM_NIGH(void* state) {
     u8* o = func_00164070(state);
     if (func_00278A50(o)) {
         func_00921BE0(o, 0);

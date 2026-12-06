@@ -10,7 +10,7 @@ extern "C" void func_000D9530(void*);
 extern "C" void func_001FA490(Q*, void*);
 extern "C" void func_001FA090(Q*, f32, f32, f32);
 extern "C" void func_000D98A0(Q*, s32, s32, s32, s32, s32);
-extern "C" void func_00986600(O* s) {
+extern "C" void BossEggLancer_vfunc05_LANCER(O* s) {
     if (s->u598 != 0 && s->u9DC != 0) {
         if (s->u9FC > 0) {
             if (s->u9FC % 8 >= 3) D_00873190 = 1;

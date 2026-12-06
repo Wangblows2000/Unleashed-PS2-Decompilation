@@ -33,7 +33,7 @@ extern "C" void func_0098A980(A*, s32);
 extern "C" void func_0098AE60(P*);
 extern "C" void* func_001ED970(void*);
 extern "C" void func_003A2060(void*, void*);
-extern "C" void func_0098B290(P* p) {
+extern "C" void BossDarkGaiaFirst_CStateAttack_vfunc05_GAIA_1ST(P* p) {
     A* u = func_00164070(p);
     f32 f = u->v32();
     if (p->t74) p->t74++;

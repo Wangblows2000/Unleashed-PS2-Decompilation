@@ -2,7 +2,7 @@
  "template": "src/templates/w17_owner_vec_motion_reset.cpp",
  "template_sha256": "8611c8dc384c8e006a224737d30b8eecd6cf380d60108c54baa024199ad4392d",
  "generated_source": "src/families/w17_owner_vec_motion_reset.cpp",
- "generated_source_sha256": "3949fc8d97e5c0438236b375c2e9821e8f383a3a7de4aa5f6d2d523464b1c556",
+ "generated_source_sha256": "df3c42852647f3cd7b27e1b3c91513045b48418a70a5d2ec5b16e083cf33b855",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x008F52E0",
    "size": 140,
-   "symbol": "func_008F52E0",
+   "symbol": "EnmKillerBee_CStateFindMoveLinear_vfunc04_ENM_NIGH",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -33,9 +33,11 @@
    },
    "original_bytes_sha256": "f9db0937bde07a2b75d5d2d14a6303912e03d0e8421de3c9d4209a10d2fc4257",
    "compiled_function_sha256": "f70415363cc851efb4633a4896c33fce463a57a116291324cfb29ab898fa5696",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008F52E0"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

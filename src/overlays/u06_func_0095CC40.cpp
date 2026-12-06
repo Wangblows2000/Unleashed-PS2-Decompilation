@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_000D6BD0(void);
 extern "C" void func_00265B20(void);
-extern "C" void func_0095CD40(void);
+extern "C" void EnmReckLess_Construct_ENM_NIGH(void);
 #pragma schedule off
 extern "C" asm void func_0095CC40(void) {
     addiu sp, sp, -0x90
@@ -44,7 +44,7 @@ extern "C" asm void func_0095CC40(void) {
     beql v0, zero, L0095CCE8
     ld ra, 0x0(sp)
     daddu a0, v0, zero
-    jal func_0095CD40
+    jal EnmReckLess_Construct_ENM_NIGH
     addiu a1, sp, 0x10
     ld ra, 0x0(sp)
 L0095CCE8:

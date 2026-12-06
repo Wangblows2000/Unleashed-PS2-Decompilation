@@ -6,7 +6,7 @@
 // Family template: enemy state entry on the owner object from func_00164070() (vptr at +0x1C): func_008F31C0(e, 1); then
 // SetMotion-like v26(6, 0, 0, blend) with blend 1.0f when the word at +0xAC8 is set, else 0.2f; then v31(3.0f).
 // Slot roles UNKNOWN (TENTATIVE).
-// SYMBOL: func_008F7C90
+// SYMBOL: EnmEggFighterNormal_CStateBlowEnd_vfunc04_ENM_DAY
 #include "common.h"
 #ifndef DEF_W10_ENEMY
 #define DEF_W10_ENEMY
@@ -41,7 +41,7 @@ struct W10Enemy : W10EnemyBase {
 #endif
 extern "C" W10Enemy* func_00164070();
 extern "C" void func_008F31C0(W10Enemy* e, s32 a);
-extern "C" void func_008F7C90() {
+extern "C" void EnmEggFighterNormal_CStateBlowEnd_vfunc04_ENM_DAY() {
     W10Enemy* e = func_00164070();
     func_008F31C0(e, 1);
     if (e->unkAC8) {
@@ -59,7 +59,7 @@ extern "C" void func_008F7C90() {
 // Family template: enemy state entry on the owner object from func_00164070() (vptr at +0x1C): func_008F31C0(e, 1); then
 // SetMotion-like v26(6, 0, 0, blend) with blend 1.0f when the word at +0xAC8 is set, else 0.2f; then v31(3.0f).
 // Slot roles UNKNOWN (TENTATIVE).
-// SYMBOL: func_008FEC30
+// SYMBOL: EnmEggFighterShield_CStateBlowEnd_vfunc04_ENM_DAY
 #include "common.h"
 #ifndef DEF_W10_ENEMY
 #define DEF_W10_ENEMY
@@ -94,7 +94,7 @@ struct W10Enemy : W10EnemyBase {
 #endif
 extern "C" W10Enemy* func_00164070();
 extern "C" void func_008F31C0(W10Enemy* e, s32 a);
-extern "C" void func_008FEC30() {
+extern "C" void EnmEggFighterShield_CStateBlowEnd_vfunc04_ENM_DAY() {
     W10Enemy* e = func_00164070();
     func_008F31C0(e, 1);
     if (e->unkAC8) {
@@ -112,7 +112,7 @@ extern "C" void func_008FEC30() {
 // Family template: enemy state entry on the owner object from func_00164070() (vptr at +0x1C): func_008F31C0(e, 1); then
 // SetMotion-like v26(6, 0, 0, blend) with blend 1.0f when the word at +0xAC8 is set, else 0.2f; then v31(3.0f).
 // Slot roles UNKNOWN (TENTATIVE).
-// SYMBOL: func_00904970
+// SYMBOL: EnmEggFighterSpring_CStateBlowEnd_vfunc04_ENM_DAY
 #include "common.h"
 #ifndef DEF_W10_ENEMY
 #define DEF_W10_ENEMY
@@ -147,7 +147,7 @@ struct W10Enemy : W10EnemyBase {
 #endif
 extern "C" W10Enemy* func_00164070();
 extern "C" void func_008F31C0(W10Enemy* e, s32 a);
-extern "C" void func_00904970() {
+extern "C" void EnmEggFighterSpring_CStateBlowEnd_vfunc04_ENM_DAY() {
     W10Enemy* e = func_00164070();
     func_008F31C0(e, 1);
     if (e->unkAC8) {
@@ -165,7 +165,7 @@ extern "C" void func_00904970() {
 // Family template: enemy state entry on the owner object from func_00164070() (vptr at +0x1C): func_008F31C0(e, 1); then
 // SetMotion-like v26(14, 0, 0, blend) with blend 1.0f when the word at +0xAC8 is set, else 0.2f; then v31(3.0f).
 // Slot roles UNKNOWN (TENTATIVE).
-// SYMBOL: func_0090ACF0
+// SYMBOL: EnmEggFighterSword_CStateBlowEnd_vfunc04_ENM_DAY
 #include "common.h"
 #ifndef DEF_W10_ENEMY
 #define DEF_W10_ENEMY
@@ -200,7 +200,7 @@ struct W10Enemy : W10EnemyBase {
 #endif
 extern "C" W10Enemy* func_00164070();
 extern "C" void func_008F31C0(W10Enemy* e, s32 a);
-extern "C" void func_0090ACF0() {
+extern "C" void EnmEggFighterSword_CStateBlowEnd_vfunc04_ENM_DAY() {
     W10Enemy* e = func_00164070();
     func_008F31C0(e, 1);
     if (e->unkAC8) {

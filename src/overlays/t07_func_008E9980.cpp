@@ -40,7 +40,7 @@ inline void* GetMgr2() {
     }
     return D_00873234;
 }
-extern "C" void func_008E9980(void* self) {
+extern "C" void EnmThunderBall_CStateAttack_vfunc06_ENM_DAY(void* self) {
     u8* o = func_00164070(self);
     *(s32*)(o + 0xA74) = 0;
     s32 id = *(s32*)(o + 0xA7C);

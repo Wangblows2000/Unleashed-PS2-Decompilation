@@ -94,7 +94,7 @@ static inline void sndUpd(s32 h, O* o, f32 sc) {
         if (m && m->on && m->dev) func_002C50D0(m->dev, h, &w);
     }
 }
-extern "C" void func_0098CF90(T* t) {
+extern "C" void BossDarkGaiaSecond_CStateRoar_vfunc05_GAIA_2ND(T* t) {
     O* o = t->o;
     switch (o->u5A00) {
     case 0:

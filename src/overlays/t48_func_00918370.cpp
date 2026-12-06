@@ -37,7 +37,7 @@ public:
     virtual void v1();
     virtual void v2(s32 a);
 };
-extern "C" char* func_00918370(char* self, const void* m, const void* m2, f32 x, f32 y) {
+extern "C" char* EnmAirChaserLaser_Construct_ENM_DAY(char* self, const void* m, const void* m2, f32 x, f32 y) {
     if (!D_00872CD8) {
         if (!D_00873FAC) {
             TMainTask_Construct(D_009484D0);

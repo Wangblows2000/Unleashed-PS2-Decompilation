@@ -41,7 +41,7 @@ extern "C" const char D_0099EFF8[];
 extern "C" const char D_0099F010[];
 extern "C" const char D_0099F028[];
 extern "C" const char D_0099F030[];
-extern "C" void func_0099A8A0(O* s, void* p) {
+extern "C" void CNutsDarkGaiaThonicParam_vfunc00_KEEPER(O* s, void* p) {
     s->f0C = func_002A3640(s, p, D_0099EEB0, 0.0f);
     s->f10 = func_002A37F0(s, p, D_0099EEC0, 0, D_0099EED0, 0.0f);
     s->f14 = func_002A37F0(s, p, D_0099EEC0, 0, D_0099EED8, 0.0f);

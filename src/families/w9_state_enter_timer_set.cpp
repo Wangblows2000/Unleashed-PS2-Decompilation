@@ -7,7 +7,7 @@
 // func_008D0250(&state->unk60, owner + 0xCB0) returns a 16-byte object by value (vptr C_00866548 at +0xC, trivially
 // destroyed); func_001F94D0(&state->unk60, owner->unk9E0); func_001F92E0(&state->unk60, owner + 0x520);
 // func_0091D790(owner, 30, 1, 0, 0, 0.2f). Names UNKNOWN.
-// SYMBOL: func_00948D50
+// SYMBOL: EnmCureMaster_CStateFindMoveLinear_vfunc04_ENM_NIGH
 #include "common.h"
 struct C_00866548 {
     u32 unk0;
@@ -22,7 +22,7 @@ void func_001F94D0(void* timer, f32 t);
 void func_001F92E0(void* timer, void* src);
 void func_0091D790(void* owner, s32 id, s32 a, s32 b, s32 c, f32 t);
 }
-extern "C" void func_00948D50(u8* state) {
+extern "C" void EnmCureMaster_CStateFindMoveLinear_vfunc04_ENM_NIGH(u8* state) {
     u8* owner = func_00164070(state);
     *(u32*)(state + 0x70) = 0;
     func_008D0250(state + 0x60, owner + 0xCB0);
@@ -38,7 +38,7 @@ extern "C" void func_00948D50(u8* state) {
 // func_008D0250(&state->unk60, owner + 0xCB0) returns a 16-byte object by value (vptr C_00866548 at +0xC, trivially
 // destroyed); func_001F94D0(&state->unk60, owner->unk9E0); func_001F92E0(&state->unk60, owner + 0x520);
 // func_0092C160(owner, 30, 1, 0, 0, 0.2f). Names UNKNOWN.
-// SYMBOL: func_0094D6E0
+// SYMBOL: EnmFireMaster_CStateFindMoveLinear_vfunc04_ENM_NIGH
 #include "common.h"
 struct C_00866548 {
     u32 unk0;
@@ -53,7 +53,7 @@ void func_001F94D0(void* timer, f32 t);
 void func_001F92E0(void* timer, void* src);
 void func_0092C160(void* owner, s32 id, s32 a, s32 b, s32 c, f32 t);
 }
-extern "C" void func_0094D6E0(u8* state) {
+extern "C" void EnmFireMaster_CStateFindMoveLinear_vfunc04_ENM_NIGH(u8* state) {
     u8* owner = func_00164070(state);
     *(u32*)(state + 0x70) = 0;
     func_008D0250(state + 0x60, owner + 0xCB0);
@@ -69,7 +69,7 @@ extern "C" void func_0094D6E0(u8* state) {
 // func_008D0250(&state->unk60, owner + 0xCB0) returns a 16-byte object by value (vptr C_00866548 at +0xC, trivially
 // destroyed); func_001F94D0(&state->unk60, owner->unk9E0); func_001F92E0(&state->unk60, owner + 0x520);
 // func_00925AE0(owner, 30, 1, 0, 0, 0.2f). Names UNKNOWN.
-// SYMBOL: func_00953430
+// SYMBOL: EnmSpookyMaster_CStateFindMoveLinear_vfunc04_ENM_NIGH
 #include "common.h"
 struct C_00866548 {
     u32 unk0;
@@ -84,7 +84,7 @@ void func_001F94D0(void* timer, f32 t);
 void func_001F92E0(void* timer, void* src);
 void func_00925AE0(void* owner, s32 id, s32 a, s32 b, s32 c, f32 t);
 }
-extern "C" void func_00953430(u8* state) {
+extern "C" void EnmSpookyMaster_CStateFindMoveLinear_vfunc04_ENM_NIGH(u8* state) {
     u8* owner = func_00164070(state);
     *(u32*)(state + 0x70) = 0;
     func_008D0250(state + 0x60, owner + 0xCB0);
@@ -100,7 +100,7 @@ extern "C" void func_00953430(u8* state) {
 // func_008D0250(&state->unk60, owner + 0xCB0) returns a 16-byte object by value (vptr C_00866548 at +0xC, trivially
 // destroyed); func_001F94D0(&state->unk60, owner->unk9E0); func_001F92E0(&state->unk60, owner + 0x520);
 // func_00932160(owner, 30, 1, 0, 0, 0.2f). Names UNKNOWN.
-// SYMBOL: func_00957DC0
+// SYMBOL: EnmThunderMaster_CStateFindMoveLinear_vfunc04_ENM_NIGH
 #include "common.h"
 struct C_00866548 {
     u32 unk0;
@@ -115,7 +115,7 @@ void func_001F94D0(void* timer, f32 t);
 void func_001F92E0(void* timer, void* src);
 void func_00932160(void* owner, s32 id, s32 a, s32 b, s32 c, f32 t);
 }
-extern "C" void func_00957DC0(u8* state) {
+extern "C" void EnmThunderMaster_CStateFindMoveLinear_vfunc04_ENM_NIGH(u8* state) {
     u8* owner = func_00164070(state);
     *(u32*)(state + 0x70) = 0;
     func_008D0250(state + 0x60, owner + 0xCB0);

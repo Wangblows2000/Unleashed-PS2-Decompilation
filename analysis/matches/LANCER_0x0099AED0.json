@@ -2,7 +2,7 @@
   "function": "0x0099AED0",
   "module": "PS2ROOT/BIN/LANCER.BIN",
   "size": 1468,
-  "symbol": "func_0099AED0",
+  "symbol": "CNutsEggLancer_vfunc00_LANCER",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -1553,13 +1553,13 @@
     "executable_sha256": "aa93c1f533b95c8a26994472e419d5cd623af45df9ee5586e693eabfec89b086",
     "original_bytes_sha256": "ef66993536fb6bca25d8d5325e3c1dd396e64fa246c9e35dd9159286cac61872",
     "source": "src/overlays/t57_func_0099AED0.cpp",
-    "source_sha256": "fe4b85885dcb7fb74486c083dd6e45048636d6b7721ea41edc9166323ec284c5",
+    "source_sha256": "df6e742bc517287a3629ed7b3d7d601d1cb5ecf666f020e2f575122467f0ca92",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "e6fe0b0d51220a7e99f210d41ff5c754261030756a8bf1f61f3503e82daf7b32",
+    "object_sha256": "00c22aaab10f6a37c7bb2ce7013d75155b8f94bb7a6a7ffd0938b00e8f8269c3",
     "compiled_function_sha256": "2fd01b949bfb1d561d72aa03472a0b07cf4049450c53e4b45be7a6a418208ecf"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

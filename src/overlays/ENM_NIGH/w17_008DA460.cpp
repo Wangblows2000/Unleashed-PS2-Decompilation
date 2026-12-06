@@ -12,7 +12,7 @@ void func_002C2570(void* p, s32 f);
 void func_00539F80(void* obj, void* dtor, void* chain);
 void func_002C5000(void* t, s32 a, s32 b, s32 c);
 }
-extern "C" void func_008DA460(u8* self, u8* a) {
+extern "C" void CStatePiyori_vfunc02_ENM_NIGH(u8* self, u8* a) {
     u8* r = func_008D4A50(a, 2);
     if (r) *(s32*)(r + 0x70) = 0;
     s32 id = *(s32*)(self + 8);

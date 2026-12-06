@@ -31,7 +31,7 @@ void func_001F94C0(void*);
 void NNModel_Construct(void*);
 void NNTexList_Construct(void*);
 void __construct_array(void*, void*, void*, s32, s32);
-void func_009354B0(void*);
+void CVector_Construct3_ENM_NIGH(void*);
 void func_00935550(void*, s32);
 void func_002F37A0(void*);
 s32 func_0010BB70(void*);
@@ -57,7 +57,7 @@ static inline void vec(u8* v) {
     *(void**)(v + 0xC) = D_00866548;
     func_001F94C0(v);
 }
-extern "C" u8* func_00935EA0(u8* p, P48* a, s32* out, f32 fa, f32 fb) {
+extern "C" u8* EnmEggFlameCycloneNight_Construct_ENM_NIGH(u8* p, P48* a, s32* out, f32 fa, f32 fb) {
     Gimmick_Construct2(p, a, func_000E5540(GetMgrX(), 8));
     *(void**)(p + 0x1C) = D_008698C0;
     *(void**)(p + 0x48) = D_008698F0;
@@ -77,7 +77,7 @@ extern "C" u8* func_00935EA0(u8* p, P48* a, s32* out, f32 fa, f32 fb) {
     *(f32*)(p + 0x240) = fb;
     *(f32*)(p + 0x244) = fa;
     *(s32*)(p + 0x248) = 0;
-    __construct_array(p + 0x250, (void*)func_009354B0, (void*)func_00935550, 0x90, 0x20);
+    __construct_array(p + 0x250, (void*)CVector_Construct3_ENM_NIGH, (void*)func_00935550, 0x90, 0x20);
     vec(p + 0x1450);
     *(s32*)(p + 0x1460) = 0;
     *(s32*)(p + 0x1464) = -1;

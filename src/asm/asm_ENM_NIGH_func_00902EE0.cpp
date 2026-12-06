@@ -22,7 +22,7 @@ extern "C" void func_008E0000(void);
 extern "C" void func_008FBCE0(void);
 extern "C" void func_008FBD00(void);
 #pragma schedule off
-extern "C" asm void func_00902EE0(void) {
+extern "C" asm void EnmThunderFloat_CStateReturn_vfunc05_ENM_NIGH(void) {
     addiu sp, sp, -0xE0
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)

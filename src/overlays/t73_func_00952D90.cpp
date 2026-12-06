@@ -93,7 +93,7 @@ inline void* GetMgr_00952D90() {
     }
     return D_00873234;
 }
-extern "C" void func_00952D90(T_00952D90* s) {
+extern "C" void EnmSpookyMaster_CStateSpawn_vfunc05_ENM_NIGH(T_00952D90* s) {
     Owner_00952D90* o = func_00164070();
     s32 st = s->state;
     if (st == 0) {

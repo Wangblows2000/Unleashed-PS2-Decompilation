@@ -51,7 +51,7 @@ static inline void* mgr() {
     }
     return D_00873234;
 }
-extern "C" void func_00965690(Self* self) {
+extern "C" void EnmReckLess_CStatePiyori_vfunc04_ENM_NIGH(Self* self) {
     O* o = func_00164070();
     self->f5C = 0;
     self->f60 = 0;

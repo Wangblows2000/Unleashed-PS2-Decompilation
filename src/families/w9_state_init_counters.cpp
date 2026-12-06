@@ -5,10 +5,10 @@
 #if FAMILY_INSTANCE == 0
 // Family template (TENTATIVE): func_00164070(state) (result unused); state words +0x5C = 1, +0x60 = 0, +0x64 = 0,
 // +0x68 = 0. Names UNKNOWN.
-// SYMBOL: func_009490F0
+// SYMBOL: EnmCureMaster_CStateKamae_vfunc04_ENM_NIGH
 #include "common.h"
 extern "C" void* func_00164070(void* state);
-extern "C" void func_009490F0(u8* state) {
+extern "C" void EnmCureMaster_CStateKamae_vfunc04_ENM_NIGH(u8* state) {
     func_00164070(state);
     *(u32*)(state + 0x5C) = 1;
     *(u32*)(state + 0x60) = 0;
@@ -21,10 +21,10 @@ extern "C" void func_009490F0(u8* state) {
 #if FAMILY_INSTANCE == 1
 // Family template (TENTATIVE): func_00164070(state) (result unused); state words +0x5C = 1, +0x60 = 0, +0x64 = 0,
 // +0x68 = 0. Names UNKNOWN.
-// SYMBOL: func_0094DA80
+// SYMBOL: EnmFireMaster_CStateKamae_vfunc04_ENM_NIGH
 #include "common.h"
 extern "C" void* func_00164070(void* state);
-extern "C" void func_0094DA80(u8* state) {
+extern "C" void EnmFireMaster_CStateKamae_vfunc04_ENM_NIGH(u8* state) {
     func_00164070(state);
     *(u32*)(state + 0x5C) = 1;
     *(u32*)(state + 0x60) = 0;

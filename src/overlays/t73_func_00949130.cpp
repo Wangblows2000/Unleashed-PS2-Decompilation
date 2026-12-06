@@ -84,7 +84,7 @@ void func_001F94D0(C_00866548& v, f32 f);
 C_00866548 func_008D1D10(const C_00866548& a, const C_00866548& b);
 C_00866548 func_008D29C0(const C_00866548& v);
 }
-extern "C" void func_00949130(T_00949130* s) {
+extern "C" void EnmCureMaster_CStateKamae_vfunc05_ENM_NIGH(T_00949130* s) {
     Owner_00949130* o = func_00164070();
     if (func_002F9570()) {
         func_0091CB80(o, D_0097F650);

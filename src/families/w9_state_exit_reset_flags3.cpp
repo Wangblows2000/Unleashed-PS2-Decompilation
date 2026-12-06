@@ -7,7 +7,7 @@
 // owner = func_00164070(state); if func_00278A50(owner) then func_00921BE0(owner, 0);
 // func_00921CA0(owner, 0); owner words +3444, +3492, +3464 = 0;
 // if owner->unk1060 == 1 then owner->unkD34 = 4, owner->unk10C0 = 0. Names UNKNOWN.
-// SYMBOL: func_00950A80
+// SYMBOL: EnmFireMaster_CStateReleased_vfunc06_ENM_NIGH
 #include "common.h"
 extern "C" {
 u8* func_00164070(void* state);
@@ -15,7 +15,7 @@ s32 func_00278A50(void* owner);
 void func_00921BE0(void* owner, s32 a);
 void func_00921CA0(void* owner, s32 a);
 }
-extern "C" void func_00950A80(void* state) {
+extern "C" void EnmFireMaster_CStateReleased_vfunc06_ENM_NIGH(void* state) {
     u8* o = func_00164070(state);
     if (func_00278A50(o)) {
         func_00921BE0(o, 0);

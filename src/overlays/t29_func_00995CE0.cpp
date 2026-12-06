@@ -34,7 +34,7 @@ extern "C" void func_00278B40(O*, C_0086C1D8*);
 extern "C" void func_00994F90(O*, s32);
 extern "C" SP func_001620C0(void*, const CO_0098D2F0_0098F3A0&, f32);
 extern "C" void func_00995190(O*, C_0086C1D8*, void*);
-extern "C" void func_00995CE0(T* s) {
+extern "C" void BossEggBeetleMissile_CStateFire_vfunc05_BEETLE(T* s) {
     C_0086C1D8 a;
     C_0086C1D8 b;
     func_00987430(s->u5C->u594, &a, s->u5C->u7F8);

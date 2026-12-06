@@ -23,7 +23,7 @@ extern "C" s32 func_00680488();
 extern "C" M40 func_001FA2C0(s32 ang);
 extern "C" C_008621F8 func_008D5DE0(const M40& m, const void* v);
 extern "C" void func_008F3320(void* o);
-extern "C" void func_00909460(u8* self) {
+extern "C" void EnmEggFighterSword_CStateWander_vfunc04_ENM_DAY(u8* self) {
     UnkVirt_00909460* ov = func_00164070(self);
     u8* o = (u8*)ov;
     ov->v26(*(s32*)(o + 0xAB8) ? 0xA : 0x18, 1, 0, 0.2f);

@@ -2,7 +2,7 @@
   "function": "0x0098BE40",
   "module": "PS2ROOT/BIN/RAYBIRD.BIN",
   "size": 128,
-  "symbol": "func_0098BE40",
+  "symbol": "Message_MsgDamageSuccess_Construct_RAYBIRD",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -115,13 +115,13 @@
     "executable_sha256": "e8e05e01f6202febae7f7c9b18c97f0f7bada5190aeb033ad1e24ba3a24fdf55",
     "original_bytes_sha256": "8b16a653886c6607dd1e3f6217c6613a77bdbf47e1b043524d274252a35b88ca",
     "source": "src/overlays/RAYBIRD/w15_func_0098BE40.cpp",
-    "source_sha256": "2e7fb68c64831407e29e6f0da5f593c71bfe882edc9a431b5d3983df47ddfd84",
+    "source_sha256": "d2d1eb293d3361af933b0946a02a51b6bd9ba4d5f901e9967fcfd54acd2d77e3",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "9abbd31d29977e032b399b2e6b5c3612ebd7bac0f8b482758316d766f03a0ff4",
+    "object_sha256": "7ce8bef21b7114addc4bf83b34d7febff5f3d8f63d5dda4702550fe92c1f4733",
     "compiled_function_sha256": "fadd974b7fab2d909e8fc1276c5cf2b10f51d83d7939e1406e63a893e0f49441"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

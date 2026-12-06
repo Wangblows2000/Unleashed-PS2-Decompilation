@@ -2,7 +2,7 @@
  "template": "src/templates/w9_state_enter_clear_set.cpp",
  "template_sha256": "23b4ad24c690dc43c48ec20a5fe27328e0995a25fab8f6a00daa34f93acd57e1",
  "generated_source": "src/families/w9_state_enter_clear_set.cpp",
- "generated_source_sha256": "53cb95ac8f9fa6d7c8e9aac7a855c7c465456a37e202cdc723fc8ffb6d5c5311",
+ "generated_source_sha256": "21d2069af26556f0f85bbad644e74f88616802cb206edb471379fb5157a16602",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x0094CB00",
    "size": 68,
-   "symbol": "func_0094CB00",
+   "symbol": "EnmCureMaster_CStateEvilDie_vfunc04_ENM_NIGH",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -30,13 +30,14 @@
    "compiled_function_sha256": "0e1d71638e19b82cc9141d71f07c1bf744dba834099f8f5cc0d08feb5fe2f3ca",
    "reasons": [
     "R7 .lit4:@7 (4 bytes) content verified at 0x00870468"
-   ]
+   ],
+   "symbol_addr": "func_0094CB00"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x009528C0",
    "size": 68,
-   "symbol": "func_009528C0",
+   "symbol": "EnmFireMaster_CStateEvilDie_vfunc04_ENM_NIGH",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -50,13 +51,14 @@
    "compiled_function_sha256": "0e1d71638e19b82cc9141d71f07c1bf744dba834099f8f5cc0d08feb5fe2f3ca",
    "reasons": [
     "R7 .lit4:@7 (4 bytes) content verified at 0x00870468"
-   ]
+   ],
+   "symbol_addr": "func_009528C0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x00957220",
    "size": 68,
-   "symbol": "func_00957220",
+   "symbol": "EnmSpookyMaster_CStateEvilDie_vfunc04_ENM_NIGH",
    "instance": 2,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -70,13 +72,14 @@
    "compiled_function_sha256": "0e1d71638e19b82cc9141d71f07c1bf744dba834099f8f5cc0d08feb5fe2f3ca",
    "reasons": [
     "R7 .lit4:@7 (4 bytes) content verified at 0x00870468"
-   ]
+   ],
+   "symbol_addr": "func_00957220"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x0095C360",
    "size": 68,
-   "symbol": "func_0095C360",
+   "symbol": "EnmThunderMaster_CStateEvilDie_vfunc04_ENM_NIGH",
    "instance": 3,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -90,9 +93,11 @@
    "compiled_function_sha256": "0e1d71638e19b82cc9141d71f07c1bf744dba834099f8f5cc0d08feb5fe2f3ca",
    "reasons": [
     "R7 .lit4:@7 (4 bytes) content verified at 0x00870468"
-   ]
+   ],
+   "symbol_addr": "func_0095C360"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

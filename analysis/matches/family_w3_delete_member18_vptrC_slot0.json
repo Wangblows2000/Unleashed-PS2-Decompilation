@@ -2,7 +2,7 @@
  "template": "src/templates/w3_delete_member18_vptrC_slot0.cpp",
  "template_sha256": "2af0c2e28f62bd553e8040de9fae90bb51f188dfa16353f9c2b927677f3b2691",
  "generated_source": "src/families/w3_delete_member18_vptrC_slot0.cpp",
- "generated_source_sha256": "61e66ad70bb01103c430bba7a67a30960c400d2584f5b01bffeb29b11fc8945e",
+ "generated_source_sha256": "696e9ee9a3490521b528e3c2b99c3d64fe7c974ec51319227d8aabaf537d7abd",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -24,7 +24,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgDead_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -38,7 +39,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetPathDistance_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -52,7 +54,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetReactionPlateInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -66,7 +69,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgExternalTakeExit_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -80,7 +84,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGet2DPath_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -94,7 +99,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgShakeCamera_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -108,7 +114,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgEndBoost_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -122,7 +129,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgBeginBoost_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -136,7 +144,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgCameraEndQuickStep_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -150,7 +159,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgCameraBeginQuickStep_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -164,7 +174,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgSpringImpulse_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -178,7 +189,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgResultJumpSelector_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -192,7 +204,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgDecideHomingAttackTarget_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -206,7 +219,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgDamage_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -220,7 +234,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgBobsleighTakeOff_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -234,7 +249,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetVariable_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -248,7 +264,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -262,7 +279,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgSwitchOn_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -276,7 +294,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetLightSpeedDashPosition_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -290,7 +309,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetHomingAttackPosition_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -304,7 +324,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetHomingAttackPriority_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -318,7 +339,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetPosition_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -332,7 +354,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetLightSpeedDashPriority_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -346,7 +369,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgChangeAdsorbRing_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -360,7 +384,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathIsWallWalk_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -374,7 +399,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathController_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -388,7 +414,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetPathContainerAndIndex_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -402,7 +429,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgHitRigidBody_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -416,7 +444,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgLeaveRigidBody_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -430,7 +459,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgLeaveEventCollision_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -444,7 +474,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgHitEventCollision_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -458,7 +489,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgStartCrashWall_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -472,7 +504,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgIsBrokenForecast_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -486,7 +519,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgHitForwardPath_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -500,7 +534,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetWallWalkVelocity_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -514,7 +549,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetOldVelocity_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -528,7 +564,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetOldPosition_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -542,7 +579,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetVelocity_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -556,7 +594,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgHit2DPath_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -570,7 +609,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00232CB0"
   },
   {
    "module": "SLUS_218.46",
@@ -584,7 +624,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgPlayCSD_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -598,7 +639,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetDamageSuccessInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -612,7 +654,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetAttackerPosition_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -626,7 +669,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -640,7 +684,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgExitEvilAction_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -654,7 +699,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgIsFloating_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -668,7 +714,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgCatchBarStatus_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -682,7 +729,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetActionInfoEvilAction_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -696,7 +744,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgCanCatching_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -710,7 +759,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgForReadyEvilAction_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -724,7 +774,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgSetOutOfControl_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -738,7 +789,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -752,7 +804,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetGroundInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -766,7 +819,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetRestartInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -780,7 +834,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgIsDead_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -794,7 +849,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgChangeForwardMode_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -808,7 +864,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgChange2DMode_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -822,7 +879,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgChange3DMode_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -836,7 +894,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgFinishCrashWall_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -850,7 +909,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetPathController_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -864,7 +924,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetPathPosFrom1DPos_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -878,7 +939,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetMaxPathLength_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -892,7 +954,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGet2DPathNT_Position_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -906,7 +969,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGet2DPathPNT_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -920,7 +984,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetFrontDirection_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -934,7 +999,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetCameraTargetPosition_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -948,7 +1014,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetCatchedRigidBody_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -962,7 +1029,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathRunningInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -976,7 +1044,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgExitedExternalControl_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -990,7 +1059,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgPushCameraController_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1004,7 +1074,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgCanAttack_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1018,7 +1089,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgSetYouAreReleased_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1032,7 +1104,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgSetCatchingInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1046,7 +1119,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgSetYouEscaped_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1060,7 +1134,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgSetYouAreCatched_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1074,7 +1149,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetEventChangeCameraInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1088,7 +1164,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetUpDirection_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1102,7 +1179,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgExternalTakeOn_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1116,7 +1194,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgExternalTakeOff_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1130,7 +1209,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgApplyImpulse_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1144,7 +1224,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgActionChain_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1158,7 +1239,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetSonicGearMinVelicity_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1172,7 +1254,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetMaxVelocity_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1186,7 +1269,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgScenarioStageFinishAction_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1200,7 +1284,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgScenarioStageFinishReactionEnd_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1214,7 +1299,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgTellCSD_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1228,7 +1314,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetExternalTakeOnInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1242,7 +1329,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgYouGoOutFromSwitchID_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1256,7 +1344,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgYouGoIntoSwitchID_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1270,7 +1359,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgPlayPlayer_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1284,7 +1374,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgPlayActorMotion_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1298,7 +1389,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgSetPlayerAutoWalk_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1312,7 +1404,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgDisplayInvisible_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1326,7 +1419,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgPlayActorRelease_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1340,7 +1434,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgIsAbsoluteStop_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1354,7 +1449,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgPlayActorMotionCheck_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1368,7 +1464,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetMoveIdle_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1382,7 +1479,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgSetRestartInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1396,7 +1494,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgBobsleighTakeOn_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1410,7 +1509,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgSetExternalTakeOnVelocity_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1424,7 +1524,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetActionLinkInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1438,7 +1539,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetBattleStatus_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1452,7 +1554,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetBattleChain_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1466,7 +1569,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgEndEvilAction_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1480,7 +1584,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgSetRatioEvilAction_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1494,7 +1599,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgStartEvilAction_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1508,7 +1614,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgAddExternalForceReserve_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1522,7 +1629,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetCenterPosition_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1536,7 +1644,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgChaosEnergyLevel_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1550,7 +1659,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgIsBoost_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1564,7 +1674,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgIsDrift_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1578,7 +1689,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgIsBoostSpin_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1592,7 +1704,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetHomingTargetID_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1606,7 +1719,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetPlayerGimmickUsageCondition_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1620,7 +1734,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetMaxSpeed_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1634,7 +1749,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetHorzVelocity_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1648,7 +1764,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgSetPosition_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1662,7 +1779,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgIsGround_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1676,7 +1794,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgChangeCamera_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1690,7 +1809,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgTakeObject_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1704,7 +1824,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgHitJumpSelector_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1718,7 +1839,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgFireJumpSelector_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1732,7 +1854,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgHitReactionPlate_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1746,7 +1869,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetReactionPlateActorID_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1760,7 +1884,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgStartPathKeepRun_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1774,7 +1899,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgLightSpeedDashOff_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1788,7 +1914,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgLightSpeedDashOn_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1802,7 +1929,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgFinishPathKeepRun_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1816,7 +1944,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgRideOnUpdate_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1830,7 +1959,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgSetPositionOnDodaiForEvil_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1844,7 +1974,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgSetPositionPeculiarForSonic_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1858,7 +1989,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgSetRotation_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1872,7 +2004,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgGetRotation_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1886,7 +2019,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgHitTrickJump_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1900,7 +2034,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgExternalTakeAddVelocity_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1914,7 +2049,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgExternalTakeGetVelocity_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1928,7 +2064,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgHomingAttackTargetInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1942,7 +2079,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgSetYouAreCatchObjectDeleted_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1956,7 +2094,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgSetRestartPoint_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1970,7 +2109,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgPlayQuickStepQTE_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1984,7 +2124,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgSetPosSlidingQTE_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1998,7 +2139,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgPlaySlidingQTE_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2012,13 +2154,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_Message_MsgSonicReactionAttackPosition_vfunc01"
   },
   {
    "module": "PS2ROOT/BIN/BEETLE.BIN",
    "function": "0x00990CC0",
    "size": 48,
-   "symbol": "func_00990CC0",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgDamage_vfunc01_BEETLE",
    "instance": 143,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2026,13 +2169,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00990CC0"
   },
   {
    "module": "PS2ROOT/BIN/BEETLE.BIN",
    "function": "0x00990D00",
    "size": 48,
-   "symbol": "func_00990D00",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_vfunc01_BEETLE",
    "instance": 144,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2040,13 +2184,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00990D00"
   },
   {
    "module": "PS2ROOT/BIN/BEETLE.BIN",
    "function": "0x00990D40",
    "size": 48,
-   "symbol": "func_00990D40",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgGetPosition_vfunc01_BEETLE",
    "instance": 145,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2054,13 +2199,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00990D40"
   },
   {
    "module": "PS2ROOT/BIN/BEETLE.BIN",
    "function": "0x00990D80",
    "size": 48,
-   "symbol": "func_00990D80",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgForwardAutoRunMode_vfunc01_BEETLE",
    "instance": 146,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2068,13 +2214,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00990D80"
   },
   {
    "module": "PS2ROOT/BIN/BEETLE.BIN",
    "function": "0x00990DC0",
    "size": 48,
-   "symbol": "func_00990DC0",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgFinishForwardAutoRunMode_vfunc01_BEETLE",
    "instance": 147,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2082,13 +2229,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00990DC0"
   },
   {
    "module": "PS2ROOT/BIN/DRAGOON.BIN",
    "function": "0x0098DDB0",
    "size": 48,
-   "symbol": "func_0098DDB0",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgDamage_vfunc01_DRAGOON",
    "instance": 148,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2096,13 +2244,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0098DDB0"
   },
   {
    "module": "PS2ROOT/BIN/DRAGOON.BIN",
    "function": "0x0098DDF0",
    "size": 48,
-   "symbol": "func_0098DDF0",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_vfunc01_DRAGOON",
    "instance": 149,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2110,13 +2259,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0098DDF0"
   },
   {
    "module": "PS2ROOT/BIN/DRAGOON.BIN",
    "function": "0x0098DE30",
    "size": 48,
-   "symbol": "func_0098DE30",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_vfunc01_DRAGOON",
    "instance": 150,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2124,13 +2274,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0098DE30"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008D4540",
    "size": 48,
-   "symbol": "func_008D4540",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgActionChain_vfunc01_ENM_DAY",
    "instance": 151,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2138,13 +2289,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008D4540"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008D4580",
    "size": 48,
-   "symbol": "func_008D4580",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgAddExternalForceReserve_vfunc01_ENM_DAY",
    "instance": 152,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2152,13 +2304,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008D4580"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008D45C0",
    "size": 48,
-   "symbol": "func_008D45C0",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_vfunc01_ENM_DAY",
    "instance": 153,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2166,13 +2319,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008D45C0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008D7500",
    "size": 48,
-   "symbol": "func_008D7500",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgGetPosition_vfunc01_ENM_DAY",
    "instance": 154,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2180,13 +2334,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008D7500"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008DA070",
    "size": 48,
-   "symbol": "func_008DA070",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgGetVelocity_vfunc01_ENM_DAY",
    "instance": 155,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2194,13 +2349,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008DA070"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008DA0B0",
    "size": 48,
-   "symbol": "func_008DA0B0",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgIsPlayerDamaging_vfunc01_ENM_DAY",
    "instance": 156,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2208,13 +2364,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008DA0B0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x00901DF0",
    "size": 48,
-   "symbol": "func_00901DF0",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgBreakShield_vfunc01_ENM_DAY",
    "instance": 157,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2222,13 +2379,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00901DF0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x0090DBF0",
    "size": 48,
-   "symbol": "func_0090DBF0",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgShieldIsSparking_vfunc01_ENM_DAY",
    "instance": 158,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2236,13 +2394,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0090DBF0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x00918020",
    "size": 48,
-   "symbol": "func_00918020",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathInfo_vfunc01_ENM_DAY",
    "instance": 159,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2250,13 +2409,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00918020"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x00918060",
    "size": 48,
-   "symbol": "func_00918060",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgForwardAutoRunMode_vfunc01_ENM_DAY",
    "instance": 160,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2264,13 +2424,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00918060"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x009180A0",
    "size": 48,
-   "symbol": "func_009180A0",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgGetMaxVelocity_vfunc01_ENM_DAY",
    "instance": 161,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2278,13 +2439,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_009180A0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x009180E0",
    "size": 48,
-   "symbol": "func_009180E0",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgChangeForwardMode_vfunc01_ENM_DAY",
    "instance": 162,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2292,13 +2454,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_009180E0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x00918120",
    "size": 48,
-   "symbol": "func_00918120",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgFinishForwardAutoRunMode_vfunc01_ENM_DAY",
    "instance": 163,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2306,13 +2469,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00918120"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x0091BB40",
    "size": 48,
-   "symbol": "func_0091BB40",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgGetGroundInfo_vfunc01_ENM_DAY",
    "instance": 164,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2320,13 +2484,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0091BB40"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x00927A40",
    "size": 48,
-   "symbol": "func_00927A40",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_vfunc01_ENM_DAY",
    "instance": 165,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2334,13 +2499,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00927A40"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x00928E40",
    "size": 48,
-   "symbol": "func_00928E40",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgSpringImpulse_vfunc01_ENM_DAY",
    "instance": 166,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2348,13 +2514,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00928E40"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x008D7950",
    "size": 48,
-   "symbol": "func_008D7950",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgDamage_vfunc01_ENM_NIGH",
    "instance": 167,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2362,13 +2529,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008D7950"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x008D7990",
    "size": 48,
-   "symbol": "func_008D7990",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_vfunc01_ENM_NIGH",
    "instance": 168,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2376,13 +2544,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008D7990"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x008D79D0",
    "size": 48,
-   "symbol": "func_008D79D0",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgNightMareEliteOrder_vfunc01_ENM_NIGH",
    "instance": 169,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2390,13 +2559,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008D79D0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x008D7A10",
    "size": 48,
-   "symbol": "func_008D7A10",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_vfunc01_ENM_NIGH",
    "instance": 170,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2404,13 +2574,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008D7A10"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x008EB080",
    "size": 48,
-   "symbol": "func_008EB080",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgGetPosition_vfunc01_ENM_NIGH",
    "instance": 171,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2418,13 +2589,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008EB080"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x0090CB00",
    "size": 48,
-   "symbol": "func_0090CB00",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgShakeCamera_vfunc01_ENM_NIGH",
    "instance": 172,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2432,13 +2604,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0090CB00"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x009440F0",
    "size": 48,
-   "symbol": "func_009440F0",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgAddExternalForceReserve_vfunc01_ENM_NIGH",
    "instance": 173,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2446,13 +2619,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_009440F0"
   },
   {
    "module": "PS2ROOT/BIN/GAIA_1ST.BIN",
    "function": "0x00989F30",
    "size": 48,
-   "symbol": "func_00989F30",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgDamage_vfunc01_GAIA_1ST",
    "instance": 174,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2460,13 +2634,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00989F30"
   },
   {
    "module": "PS2ROOT/BIN/GAIA_1ST.BIN",
    "function": "0x00989F70",
    "size": 48,
-   "symbol": "func_00989F70",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_vfunc01_GAIA_1ST",
    "instance": 175,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2474,13 +2649,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00989F70"
   },
   {
    "module": "PS2ROOT/BIN/GAIA_1ST.BIN",
    "function": "0x00989FB0",
    "size": 48,
-   "symbol": "func_00989FB0",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_vfunc01_GAIA_1ST",
    "instance": 176,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2488,13 +2664,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00989FB0"
   },
   {
    "module": "PS2ROOT/BIN/GAIA_2ND.BIN",
    "function": "0x00995DA0",
    "size": 48,
-   "symbol": "func_00995DA0",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgDamage_vfunc01_GAIA_2ND",
    "instance": 177,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2502,13 +2679,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00995DA0"
   },
   {
    "module": "PS2ROOT/BIN/GAIA_2ND.BIN",
    "function": "0x00995DE0",
    "size": 48,
-   "symbol": "func_00995DE0",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgSetDeadHeight_vfunc01_GAIA_2ND",
    "instance": 178,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2516,13 +2694,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00995DE0"
   },
   {
    "module": "PS2ROOT/BIN/KEEPER.BIN",
    "function": "0x00992FE0",
    "size": 48,
-   "symbol": "func_00992FE0",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgShakeCamera_vfunc01_KEEPER",
    "instance": 179,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2530,13 +2709,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00992FE0"
   },
   {
    "module": "PS2ROOT/BIN/KEEPER.BIN",
    "function": "0x00993020",
    "size": 48,
-   "symbol": "func_00993020",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgDamage_vfunc01_KEEPER",
    "instance": 180,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2544,13 +2724,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00993020"
   },
   {
    "module": "PS2ROOT/BIN/KEEPER.BIN",
    "function": "0x00993060",
    "size": 48,
-   "symbol": "func_00993060",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_vfunc01_KEEPER",
    "instance": 181,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2558,13 +2739,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00993060"
   },
   {
    "module": "PS2ROOT/BIN/KEEPER.BIN",
    "function": "0x009930A0",
    "size": 48,
-   "symbol": "func_009930A0",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_vfunc01_KEEPER",
    "instance": 182,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2572,13 +2754,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_009930A0"
   },
   {
    "module": "PS2ROOT/BIN/KEEPER.BIN",
    "function": "0x0099C380",
    "size": 48,
-   "symbol": "func_0099C380",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgIsGuarding_vfunc01_KEEPER",
    "instance": 183,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2586,13 +2769,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0099C380"
   },
   {
    "module": "PS2ROOT/BIN/LANCER.BIN",
    "function": "0x00998580",
    "size": 48,
-   "symbol": "func_00998580",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgShakeCamera_vfunc01_LANCER",
    "instance": 184,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2600,13 +2784,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00998580"
   },
   {
    "module": "PS2ROOT/BIN/LANCER.BIN",
    "function": "0x009985C0",
    "size": 48,
-   "symbol": "func_009985C0",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgDamage_vfunc01_LANCER",
    "instance": 185,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2614,13 +2799,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_009985C0"
   },
   {
    "module": "PS2ROOT/BIN/LANCER.BIN",
    "function": "0x00998600",
    "size": 48,
-   "symbol": "func_00998600",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_vfunc01_LANCER",
    "instance": 186,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2628,13 +2814,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00998600"
   },
   {
    "module": "PS2ROOT/BIN/LANCER.BIN",
    "function": "0x00998640",
    "size": 48,
-   "symbol": "func_00998640",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_vfunc01_LANCER",
    "instance": 187,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2642,13 +2829,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00998640"
   },
   {
    "module": "PS2ROOT/BIN/LANCER.BIN",
    "function": "0x00998680",
    "size": 48,
-   "symbol": "func_00998680",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgForwardAutoRunEnableJump_vfunc01_LANCER",
    "instance": 188,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2656,13 +2844,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00998680"
   },
   {
    "module": "PS2ROOT/BIN/LANCER.BIN",
    "function": "0x009986C0",
    "size": 48,
-   "symbol": "func_009986C0",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgForwardAutoRunMode_vfunc01_LANCER",
    "instance": 189,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2670,13 +2859,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_009986C0"
   },
   {
    "module": "PS2ROOT/BIN/LANCER.BIN",
    "function": "0x00998700",
    "size": 48,
-   "symbol": "func_00998700",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgGetPosition_vfunc01_LANCER",
    "instance": 190,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2684,13 +2874,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00998700"
   },
   {
    "module": "PS2ROOT/BIN/LANCER.BIN",
    "function": "0x00998740",
    "size": 48,
-   "symbol": "func_00998740",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgFinishForwardAutoRunMode_vfunc01_LANCER",
    "instance": 191,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2698,13 +2889,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00998740"
   },
   {
    "module": "PS2ROOT/BIN/MORAY.BIN",
    "function": "0x009928A0",
    "size": 48,
-   "symbol": "func_009928A0",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgDamage_vfunc01_MORAY",
    "instance": 192,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2712,13 +2904,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_009928A0"
   },
   {
    "module": "PS2ROOT/BIN/MORAY.BIN",
    "function": "0x009928E0",
    "size": 48,
-   "symbol": "func_009928E0",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_vfunc01_MORAY",
    "instance": 193,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2726,13 +2919,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_009928E0"
   },
   {
    "module": "PS2ROOT/BIN/MORAY.BIN",
    "function": "0x00992920",
    "size": 48,
-   "symbol": "func_00992920",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_vfunc01_MORAY",
    "instance": 194,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2740,13 +2934,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00992920"
   },
   {
    "module": "PS2ROOT/BIN/MORAY.BIN",
    "function": "0x00992960",
    "size": 48,
-   "symbol": "func_00992960",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgIsFrozen_vfunc01_MORAY",
    "instance": 195,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2754,13 +2949,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00992960"
   },
   {
    "module": "PS2ROOT/BIN/MORAY.BIN",
    "function": "0x009A1180",
    "size": 48,
-   "symbol": "func_009A1180",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgGetPosition_vfunc01_MORAY",
    "instance": 196,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2768,13 +2964,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_009A1180"
   },
   {
    "module": "PS2ROOT/BIN/PHOENIX.BIN",
    "function": "0x00985C80",
    "size": 48,
-   "symbol": "func_00985C80",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgDamage_vfunc01_PHOENIX",
    "instance": 197,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2782,13 +2979,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00985C80"
   },
   {
    "module": "PS2ROOT/BIN/PHOENIX.BIN",
    "function": "0x00995310",
    "size": 48,
-   "symbol": "func_00995310",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgShakeCamera_vfunc01_PHOENIX",
    "instance": 198,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2796,13 +2994,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00995310"
   },
   {
    "module": "PS2ROOT/BIN/PHOENIX.BIN",
    "function": "0x00995350",
    "size": 48,
-   "symbol": "func_00995350",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_vfunc01_PHOENIX",
    "instance": 199,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2810,13 +3009,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00995350"
   },
   {
    "module": "PS2ROOT/BIN/PHOENIX.BIN",
    "function": "0x00995390",
    "size": 48,
-   "symbol": "func_00995390",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_vfunc01_PHOENIX",
    "instance": 200,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2824,13 +3024,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00995390"
   },
   {
    "module": "PS2ROOT/BIN/PHOENIX.BIN",
    "function": "0x009953D0",
    "size": 48,
-   "symbol": "func_009953D0",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgIsGround_vfunc01_PHOENIX",
    "instance": 201,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2838,13 +3039,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_009953D0"
   },
   {
    "module": "PS2ROOT/BIN/PHOENIX.BIN",
    "function": "0x0099D030",
    "size": 48,
-   "symbol": "func_0099D030",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgIsGuarding_vfunc01_PHOENIX",
    "instance": 202,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2852,13 +3054,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0099D030"
   },
   {
    "module": "PS2ROOT/BIN/RAYBIRD.BIN",
    "function": "0x0098C700",
    "size": 48,
-   "symbol": "func_0098C700",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_vfunc01_RAYBIRD",
    "instance": 203,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2866,13 +3069,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0098C700"
   },
   {
    "module": "PS2ROOT/BIN/RAYBIRD.BIN",
    "function": "0x0098C740",
    "size": 48,
-   "symbol": "func_0098C740",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgForwardAutoRunMode_vfunc01_RAYBIRD",
    "instance": 204,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2880,13 +3084,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0098C740"
   },
   {
    "module": "PS2ROOT/BIN/RAYBIRD.BIN",
    "function": "0x0098C780",
    "size": 48,
-   "symbol": "func_0098C780",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_vfunc01_RAYBIRD",
    "instance": 205,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2894,13 +3099,14 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0098C780"
   },
   {
    "module": "PS2ROOT/BIN/RAYBIRD.BIN",
    "function": "0x0098C7C0",
    "size": 48,
-   "symbol": "func_0098C7C0",
+   "symbol": "boost_detail_sp_counted_impl_p_Message_MsgFinishForwardAutoRunMode_vfunc01_RAYBIRD",
    "instance": 206,
    "category": "EXACT",
    "symbols_verified": true,
@@ -2908,7 +3114,8 @@
    "symbols": {},
    "original_bytes_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
    "compiled_function_sha256": "af3f6950067a7ad68b6867e6f3b43eb1da915681817b980235237822128ecd79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0098C7C0"
   }
  ],
  "date": "2026-11-25",

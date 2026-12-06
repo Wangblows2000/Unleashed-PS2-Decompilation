@@ -41,7 +41,7 @@ void func_0039C070(s32 h, f32 k);
 s32 func_0095F380(void* o);
 void func_0095E930(void* o, void* p);
 }
-extern "C" void func_009660F0(u8* self) {
+extern "C" void EnmReckLess_CStateReleased_vfunc05_ENM_NIGH(u8* self) {
     s32 flag;
     u8* o = func_00164070(self);
     flag = 0;

@@ -47,7 +47,7 @@ void func_002AFBD0(void* m, s32 id);
 void func_00943280(void* p, s32 a, s32 b, s32 c);
 void func_009422F0(void* p);
 void func_008D7790(void* p);
-void func_00941A20(void* p, s32 a);
+void EnmEggTyphoonNight_CEggTyphoonParam_Destruct_ENM_NIGH(void* p, s32 a);
 void func_0041BB40(void* p, s32 a);
 void func_00405C70(void* p, s32 a);
 void func_00388DD0(void* p, s32 a);
@@ -66,7 +66,7 @@ inline void* GetMgr() {
     }
     return D_00873234;
 }
-extern "C" u8* func_0093FCE0(u8* self, s16 flag) {
+extern "C" u8* EnmEggTyphoonNight_Destruct_ENM_NIGH(u8* self, s16 flag) {
     if (self) {
         *(void**)(self + 0x1C) = D_00869F60;
         *(void**)(self + 0x48) = D_00869F90;
@@ -106,7 +106,7 @@ extern "C" u8* func_0093FCE0(u8* self, s16 flag) {
                 self[0x990] = 0;
             }
         }
-        func_00941A20(self + 0xC98, -1);
+        EnmEggTyphoonNight_CEggTyphoonParam_Destruct_ENM_NIGH(self + 0xC98, -1);
         if (self + 0xC8C) {
             if (self + 0xC90) {
                 Cnt* c = *(Cnt**)(self + 0xC90);

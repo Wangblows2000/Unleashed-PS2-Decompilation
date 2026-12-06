@@ -12,7 +12,7 @@ extern "C" s32 func_0095F380(u8* o);
 extern "C" s32 func_00680488();
 extern "C" f32 func_0095F940(u8* o);
 extern "C" void func_0095E930(u8* o, void* p);
-extern "C" void func_00963920(u8* self) {
+extern "C" void EnmReckLess_CStateIdle_vfunc05_ENM_NIGH(u8* self) {
     u8* o = func_00164070();
     s32 st = *(s32*)(self + 0x5C);
     if (st == 0) {

@@ -46,7 +46,7 @@ f32 func_001EC4E0(f32 v);
 void func_001FA090(M8E5900* m, f32 x, f32 y, f32 z);
 void func_00278AB0(UnkVirt_008E5900* o);
 }
-extern "C" void func_008E5900(S8E5900* self) {
+extern "C" void EnmSpinnerBase_CStateBlow_vfunc05_ENM_DAY(S8E5900* self) {
     UnkVirt_008E5900* o = func_00164070(self);
     M8E5900 m = func_001F8A30(o->unk530);
     func_001F9F50(&m, (s32)(182.04445f * self->angX));

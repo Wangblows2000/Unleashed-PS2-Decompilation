@@ -7,7 +7,7 @@
 // { CC_001FA490 m(owner->v24()); func_00405E10(&m); }; owner->unkB40 = 0; func_0041B9C0(19, owner + 0x520,
 // owner->v53()->unk44, 0, (s8)owner->unkB06); if owner->unk9DC then func_002F9530(owner); set bit 0 of the halfword +4.
 // Virtual slots 24 (vtable +0x68) and 53 (+0xDC). Names UNKNOWN.
-// SYMBOL: func_00939080
+// SYMBOL: EnmEggFlameNight_CStateExplode_vfunc05_ENM_NIGH
 #include "common.h"
 struct W9Info {
     u8 unk0[0x44];
@@ -91,7 +91,7 @@ void func_00405E10(CC_001FA490* m);
 void func_0041B9C0(s32 id, void* pos, u32 a, s32 b, s32 c);
 void func_002F9530(void* owner);
 }
-extern "C" void func_00939080(void* state) {
+extern "C" void EnmEggFlameNight_CStateExplode_vfunc05_ENM_NIGH(void* state) {
     W9VObj* o = func_00164070(state);
     if (o->unk_v53()->unk7C == 1) {
         CC_001FA490 m(o->unk_v24());
@@ -113,7 +113,7 @@ extern "C" void func_00939080(void* state) {
 // { CC_001FA490 m(owner->v24()); func_00405E10(&m); }; owner->unkB40 = 0; func_0041B9C0(20, owner + 0x520,
 // owner->v53()->unk44, 0, (s8)owner->unkB06); if owner->unk9DC then func_002F9530(owner); set bit 0 of the halfword +4.
 // Virtual slots 24 (vtable +0x68) and 53 (+0xDC). Names UNKNOWN.
-// SYMBOL: func_0093C8C0
+// SYMBOL: EnmEggBlizzardNight_CStateExplode_vfunc05_ENM_NIGH
 #include "common.h"
 struct W9Info {
     u8 unk0[0x44];
@@ -197,7 +197,7 @@ void func_00405E10(CC_001FA490* m);
 void func_0041B9C0(s32 id, void* pos, u32 a, s32 b, s32 c);
 void func_002F9530(void* owner);
 }
-extern "C" void func_0093C8C0(void* state) {
+extern "C" void EnmEggBlizzardNight_CStateExplode_vfunc05_ENM_NIGH(void* state) {
     W9VObj* o = func_00164070(state);
     if (o->unk_v53()->unk7C == 1) {
         CC_001FA490 m(o->unk_v24());
@@ -219,7 +219,7 @@ extern "C" void func_0093C8C0(void* state) {
 // { CC_001FA490 m(owner->v24()); func_00405E10(&m); }; owner->unkB40 = 0; func_0041B9C0(18, owner + 0x520,
 // owner->v53()->unk44, 0, (s8)owner->unkB06); if owner->unk9DC then func_002F9530(owner); set bit 0 of the halfword +4.
 // Virtual slots 24 (vtable +0x68) and 53 (+0xDC). Names UNKNOWN.
-// SYMBOL: func_00946470
+// SYMBOL: EnmEggTyphoonNight_CStateExplode_vfunc05_ENM_NIGH
 #include "common.h"
 struct W9Info {
     u8 unk0[0x44];
@@ -303,7 +303,7 @@ void func_00405E10(CC_001FA490* m);
 void func_0041B9C0(s32 id, void* pos, u32 a, s32 b, s32 c);
 void func_002F9530(void* owner);
 }
-extern "C" void func_00946470(void* state) {
+extern "C" void EnmEggTyphoonNight_CStateExplode_vfunc05_ENM_NIGH(void* state) {
     W9VObj* o = func_00164070(state);
     if (o->unk_v53()->unk7C == 1) {
         CC_001FA490 m(o->unk_v24());

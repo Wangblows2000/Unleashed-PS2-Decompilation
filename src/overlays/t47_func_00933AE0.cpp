@@ -55,7 +55,7 @@ C_008621F8 func_008D0AE0(const void* a, const void* b);
 void Vec3_Normalize(C_008621F8* v);
 C_008621F8 func_008D5DE0(const M933AE0& m, const C_008621F8& v);
 }
-extern "C" void func_00933AE0(A933AE0* arg) {
+extern "C" void EnmEggFighterMissile_CStateIdle_vfunc04_ENM_DAY(A933AE0* arg) {
     O933AE0* o = func_00164070(arg);
     arg->i5C = o->i9E0;
     arg->i60 = 0;

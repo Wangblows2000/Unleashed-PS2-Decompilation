@@ -2375,7 +2375,7 @@ extern "C" void func_008DA1C0(W4RefHolder_008DA1C0* self) {
 // small-data counter D_00873FB4 is positive, decrement it; when it reaches zero call func_008D4320(&D_00948560)
 // (release of a shared global object) and clear the small-data byte D_00873FB0; then clear the flag.
 // Real names unknown.
-// SYMBOL: func_008DBC40
+// SYMBOL: EnmEggTyphoonCyclone_vfunc08_ENM_DAY
 #include "common.h"
 #ifndef DEF_W4_RELEASE_SHARED_COUNTER_008D4320
 #define DEF_W4_RELEASE_SHARED_COUNTER_008D4320
@@ -2388,7 +2388,7 @@ struct W4RefHolder_008DBC40 {
     u8 unk0[80];
     u8 unk_flag;
 };
-extern "C" void func_008DBC40(W4RefHolder_008DBC40* self) {
+extern "C" void EnmEggTyphoonCyclone_vfunc08_ENM_DAY(W4RefHolder_008DBC40* self) {
     if (self->unk_flag) {
         if (D_00873FB4 > 0) {
             if (--D_00873FB4 == 0) {
@@ -2567,7 +2567,7 @@ extern "C" void func_0090F140(W4RefHolder_0090F140* self) {
 // small-data counter D_008740B0 is positive, decrement it; when it reaches zero call func_008D4320(&D_009488F0)
 // (release of a shared global object) and clear the small-data byte D_008740AC; then clear the flag.
 // Real names unknown.
-// SYMBOL: func_00918270
+// SYMBOL: EnmAirChaserLaser_vfunc08_ENM_DAY
 #include "common.h"
 #ifndef DEF_W4_RELEASE_SHARED_COUNTER_008D4320
 #define DEF_W4_RELEASE_SHARED_COUNTER_008D4320
@@ -2580,7 +2580,7 @@ struct W4RefHolder_00918270 {
     u8 unk0[820];
     u8 unk_flag;
 };
-extern "C" void func_00918270(W4RefHolder_00918270* self) {
+extern "C" void EnmAirChaserLaser_vfunc08_ENM_DAY(W4RefHolder_00918270* self) {
     if (self->unk_flag) {
         if (D_008740B0 > 0) {
             if (--D_008740B0 == 0) {
@@ -2631,7 +2631,7 @@ extern "C" void func_00919A10(W4RefHolder_00919A10* self) {
 // small-data counter D_008740C0 is positive, decrement it; when it reaches zero call func_008D4320(&D_00948990)
 // (release of a shared global object) and clear the small-data byte D_008740BC; then clear the flag.
 // Real names unknown.
-// SYMBOL: func_0091BC90
+// SYMBOL: EnmAirChaserMissileExplode_vfunc07_ENM_DAY
 #include "common.h"
 #ifndef DEF_W4_RELEASE_SHARED_COUNTER_008D4320
 #define DEF_W4_RELEASE_SHARED_COUNTER_008D4320
@@ -2644,7 +2644,7 @@ struct W4RefHolder_0091BC90 {
     u8 unk0[156];
     u8 unk_flag;
 };
-extern "C" void func_0091BC90(W4RefHolder_0091BC90* self) {
+extern "C" void EnmAirChaserMissileExplode_vfunc07_ENM_DAY(W4RefHolder_0091BC90* self) {
     if (self->unk_flag) {
         if (D_008740C0 > 0) {
             if (--D_008740C0 == 0) {
@@ -2983,7 +2983,7 @@ extern "C" void func_00935CB0(W4RefHolder_00935CB0* self) {
 // small-data counter D_0087427C is positive, decrement it; when it reaches zero call func_008D7790(&D_009838F0)
 // (release of a shared global object) and clear the small-data byte D_00874278; then clear the flag.
 // Real names unknown.
-// SYMBOL: func_0093DF30
+// SYMBOL: EnmEggTyphoonCycloneNight_vfunc08_ENM_NIGH
 #include "common.h"
 #ifndef DEF_W4_RELEASE_SHARED_COUNTER_008D7790
 #define DEF_W4_RELEASE_SHARED_COUNTER_008D7790
@@ -2996,7 +2996,7 @@ struct W4RefHolder_0093DF30 {
     u8 unk0[80];
     u8 unk_flag;
 };
-extern "C" void func_0093DF30(W4RefHolder_0093DF30* self) {
+extern "C" void EnmEggTyphoonCycloneNight_vfunc08_ENM_NIGH(W4RefHolder_0093DF30* self) {
     if (self->unk_flag) {
         if (D_0087427C > 0) {
             if (--D_0087427C == 0) {
@@ -3239,7 +3239,7 @@ extern "C" void func_00983C50(W4RefHolder_00983C50* self) {
 // small-data counter D_008743D8 is positive, decrement it; when it reaches zero call func_00997960(&D_0099FFD0)
 // (release of a shared global object) and clear the small-data byte D_008743D4; then clear the flag.
 // Real names unknown.
-// SYMBOL: func_00991CF0
+// SYMBOL: BossEggLancer_WarpObject_vfunc07_LANCER
 #include "common.h"
 #ifndef DEF_W4_RELEASE_SHARED_COUNTER_00997960
 #define DEF_W4_RELEASE_SHARED_COUNTER_00997960
@@ -3252,7 +3252,7 @@ struct W4RefHolder_00991CF0 {
     u8 unk0[80];
     u8 unk_flag;
 };
-extern "C" void func_00991CF0(W4RefHolder_00991CF0* self) {
+extern "C" void BossEggLancer_WarpObject_vfunc07_LANCER(W4RefHolder_00991CF0* self) {
     if (self->unk_flag) {
         if (D_008743D8 > 0) {
             if (--D_008743D8 == 0) {
@@ -3303,7 +3303,7 @@ extern "C" void func_00998F20(W4RefHolder_00998F20* self) {
 // small-data counter D_008743FC is positive, decrement it; when it reaches zero call func_00997960(&D_009A00D0)
 // (release of a shared global object) and clear the small-data byte D_008743F8; then clear the flag.
 // Real names unknown.
-// SYMBOL: func_0099B560
+// SYMBOL: BossEggLancerRock_vfunc07_LANCER
 #include "common.h"
 #ifndef DEF_W4_RELEASE_SHARED_COUNTER_00997960
 #define DEF_W4_RELEASE_SHARED_COUNTER_00997960
@@ -3316,7 +3316,7 @@ struct W4RefHolder_0099B560 {
     u8 unk0[80];
     u8 unk_flag;
 };
-extern "C" void func_0099B560(W4RefHolder_0099B560* self) {
+extern "C" void BossEggLancerRock_vfunc07_LANCER(W4RefHolder_0099B560* self) {
     if (self->unk_flag) {
         if (D_008743FC > 0) {
             if (--D_008743FC == 0) {

@@ -8,7 +8,7 @@
 // constructor func_002AF3C0, destructor func_002AF400 registered via node D_00999CF0) with
 // func_002AF780(mgr, 5, m + 1232, 0, 1) -> self->96; then two slot initialisers
 // func_00995A00(m, m + 2088, 2, 0) and func_00995A00(m, m + 2100, 0, 0); m->2084 = 0. Roles TENTATIVE.
-// SYMBOL: func_00996640
+// SYMBOL: BossEggBeetleMissile_CStateExplosion_vfunc04_BEETLE
 #include "common.h"
 #ifndef DEF_W18_INIT_MGR
 #define DEF_W18_INIT_MGR
@@ -23,7 +23,7 @@ extern s8 D_008742FC;
 extern u8 D_009999D0[];
 extern u8 D_00999CF0[];
 extern "C" void func_00995A00(void*, void*, s32, s32);
-extern "C" void func_00996640(u8* s) {
+extern "C" void BossEggBeetleMissile_CStateExplosion_vfunc04_BEETLE(u8* s) {
     *(u8**)(s + 92) = func_00164070();
     if (!D_00873234) {
         if (!D_008742FC) {

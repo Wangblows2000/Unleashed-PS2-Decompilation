@@ -6,7 +6,7 @@
 // Family template: o = func_00164070() (owner getter); n = (s32)(func_002EEAA0()->f32 +16); func_008DF820(o, self+0x60,
 // func_002EEAA0()->f32 +12, n); if (!func_008DFA50(o, self+0x60, 1.0f, 1)) { o word +3020 = 1; func_00905680(o, D_00974450[0]); }
 // TENTATIVE roles. 156 bytes.
-// SYMBOL: func_008E25E0
+// SYMBOL: EnmDarkFloatNormal_CStateFindMoveLinear_vfunc05_ENM_NIGH
 #include "common.h"
 extern "C" {
 void* func_00164070();
@@ -16,7 +16,7 @@ bool func_008DFA50(void* o, void* out, f32 thr, s32 flag);
 void func_00905680(void* o, s32 a);
 extern s32 D_00974450[];
 }
-extern "C" void func_008E25E0(u8* self) {
+extern "C" void EnmDarkFloatNormal_CStateFindMoveLinear_vfunc05_ENM_NIGH(u8* self) {
     u8* o = (u8*)func_00164070();
     s32 n = (s32)*(f32*)(func_002EEAA0() + 16);
     func_008DF820(o, self + 0x60, *(f32*)(func_002EEAA0() + 12), n);

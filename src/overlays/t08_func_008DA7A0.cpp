@@ -17,7 +17,7 @@ extern "C" void func_008D2EE0(void*, s32);
 extern "C" void func_008D4910(void*, s32);
 extern "C" s32 func_00680488();
 extern "C" void func_008D4330(void*, s32, s32, f32);
-extern "C" void func_008DA7A0(u8* st, u8* self) {
+extern "C" void CStateGuard_vfunc01_ENM_NIGH(u8* st, u8* self) {
     C_00866548 v = func_008D2A00(self + 0xD00, self + 0x520);
     s32 k = func_008D2A30(self, v);
     *(s32*)(self + 0xA3C) = *(s32*)(self + 0xA3C) + func_008D2D30(self, *(s32*)(self + 0xA3C), k, 0x800);

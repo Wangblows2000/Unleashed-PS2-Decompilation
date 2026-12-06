@@ -7,7 +7,7 @@
 // func_008CF260(o + 2816, D_007C2DD0) (C_008621F8 result discarded); o->word2748 = 1; o->word3032 = 1.
 // Seed ENM_DAY 0x008FE640. Names UNKNOWN.
 // C_008621F8 is the vector class (vtable C_008621F8 in ENM_DAY/main; overlays carry their own copy).
-// SYMBOL: func_008FE640
+// SYMBOL: EnmEggFighterShield_CStateGuardIdle_vfunc04_ENM_DAY
 #include "common.h"
 #ifndef DEF_C_008621F8
 #define DEF_C_008621F8
@@ -27,7 +27,7 @@ struct W15Enemy_008FE640 : W15NpBase1C_008FE640 {
 extern "C" W15Enemy_008FE640* func_00164070();
 extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
 extern "C" const C_008621F8 D_007C2DD0;
-extern "C" void func_008FE640() {
+extern "C" void EnmEggFighterShield_CStateGuardIdle_vfunc04_ENM_DAY() {
     W15Enemy_008FE640* o = func_00164070();
     o->v26(0.2f, 15, 1, 0);
     func_008CF260((u8*)o + 2816, D_007C2DD0);

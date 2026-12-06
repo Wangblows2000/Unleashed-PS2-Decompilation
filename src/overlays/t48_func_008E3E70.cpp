@@ -132,7 +132,7 @@ inline void Rot(Obj* o) {
     func_00278BB0(o, &func_001F8AC0(D_0093DDF0, o->unk548));
     func_008CF260(o->unkAC0, func_008D5DE0(func_001F8A30(o->unk530), D_0093DE00));
 }
-extern "C" void func_008E3E70(O8E3E70* self) {
+extern "C" void EnmSpinnerBase_CStateMove2Points_vfunc05_ENM_DAY(O8E3E70* self) {
     Obj* o = func_00164070(self);
     func_008CF260(self->unk60, func_008D0AE0(self->unkA0, o->unk520));
     Vec3_Normalize(&self->unk60);

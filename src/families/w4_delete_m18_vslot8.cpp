@@ -424,7 +424,7 @@ extern "C" void boost_detail_sp_counted_impl_p_CSSonicContext_vfunc01(W4UnkHolde
 // Family template: deletes a polymorphic object held at this+0x18 whose virtual destructor is its first
 // virtual function (vtable +0x8), vptr at +0. Called with flags 1 (deleting). No relocations.
 // Enclosing class and real names unknown; free function with the address-based name.
-// SYMBOL: func_00992190
+// SYMBOL: boost_detail_sp_counted_impl_p_CDarkGaiaSecondOpenEyeCam_vfunc01_GAIA_2ND
 #include "common.h"
 #ifndef DEF_W4_DELETE_M18_VSLOT8
 #define DEF_W4_DELETE_M18_VSLOT8
@@ -436,7 +436,7 @@ struct W4UnkHolder18 {
     W4UnkPoly0* unk18;
 };
 #endif
-extern "C" void func_00992190(W4UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_CDarkGaiaSecondOpenEyeCam_vfunc01_GAIA_2ND(W4UnkHolder18* self) {
     delete self->unk18;
 }
 #endif
@@ -446,7 +446,7 @@ extern "C" void func_00992190(W4UnkHolder18* self) {
 // Family template: deletes a polymorphic object held at this+0x18 whose virtual destructor is its first
 // virtual function (vtable +0x8), vptr at +0. Called with flags 1 (deleting). No relocations.
 // Enclosing class and real names unknown; free function with the address-based name.
-// SYMBOL: func_009921D0
+// SYMBOL: boost_detail_sp_counted_impl_p_CDarkGaiaSecondDamageCam_vfunc01_GAIA_2ND
 #include "common.h"
 #ifndef DEF_W4_DELETE_M18_VSLOT8
 #define DEF_W4_DELETE_M18_VSLOT8
@@ -458,7 +458,7 @@ struct W4UnkHolder18 {
     W4UnkPoly0* unk18;
 };
 #endif
-extern "C" void func_009921D0(W4UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_CDarkGaiaSecondDamageCam_vfunc01_GAIA_2ND(W4UnkHolder18* self) {
     delete self->unk18;
 }
 #endif
@@ -468,7 +468,7 @@ extern "C" void func_009921D0(W4UnkHolder18* self) {
 // Family template: deletes a polymorphic object held at this+0x18 whose virtual destructor is its first
 // virtual function (vtable +0x8), vptr at +0. Called with flags 1 (deleting). No relocations.
 // Enclosing class and real names unknown; free function with the address-based name.
-// SYMBOL: func_00992210
+// SYMBOL: boost_detail_sp_counted_impl_p_CSSonicFlyAttackCam_vfunc01_GAIA_2ND
 #include "common.h"
 #ifndef DEF_W4_DELETE_M18_VSLOT8
 #define DEF_W4_DELETE_M18_VSLOT8
@@ -480,7 +480,7 @@ struct W4UnkHolder18 {
     W4UnkPoly0* unk18;
 };
 #endif
-extern "C" void func_00992210(W4UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_CSSonicFlyAttackCam_vfunc01_GAIA_2ND(W4UnkHolder18* self) {
     delete self->unk18;
 }
 #endif
@@ -490,7 +490,7 @@ extern "C" void func_00992210(W4UnkHolder18* self) {
 // Family template: deletes a polymorphic object held at this+0x18 whose virtual destructor is its first
 // virtual function (vtable +0x8), vptr at +0. Called with flags 1 (deleting). No relocations.
 // Enclosing class and real names unknown; free function with the address-based name.
-// SYMBOL: func_00992250
+// SYMBOL: boost_detail_sp_counted_impl_p_CSSonicFlyAtkStartCam_vfunc01_GAIA_2ND
 #include "common.h"
 #ifndef DEF_W4_DELETE_M18_VSLOT8
 #define DEF_W4_DELETE_M18_VSLOT8
@@ -502,7 +502,7 @@ struct W4UnkHolder18 {
     W4UnkPoly0* unk18;
 };
 #endif
-extern "C" void func_00992250(W4UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_CSSonicFlyAtkStartCam_vfunc01_GAIA_2ND(W4UnkHolder18* self) {
     delete self->unk18;
 }
 #endif
@@ -512,7 +512,7 @@ extern "C" void func_00992250(W4UnkHolder18* self) {
 // Family template: deletes a polymorphic object held at this+0x18 whose virtual destructor is its first
 // virtual function (vtable +0x8), vptr at +0. Called with flags 1 (deleting). No relocations.
 // Enclosing class and real names unknown; free function with the address-based name.
-// SYMBOL: func_00992290
+// SYMBOL: boost_detail_sp_counted_impl_p_CSSonicFlyCam_vfunc01_GAIA_2ND
 #include "common.h"
 #ifndef DEF_W4_DELETE_M18_VSLOT8
 #define DEF_W4_DELETE_M18_VSLOT8
@@ -524,7 +524,7 @@ struct W4UnkHolder18 {
     W4UnkPoly0* unk18;
 };
 #endif
-extern "C" void func_00992290(W4UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_CSSonicFlyCam_vfunc01_GAIA_2ND(W4UnkHolder18* self) {
     delete self->unk18;
 }
 #endif
@@ -534,7 +534,7 @@ extern "C" void func_00992290(W4UnkHolder18* self) {
 // Family template: deletes a polymorphic object held at this+0x18 whose virtual destructor is its first
 // virtual function (vtable +0x8), vptr at +0. Called with flags 1 (deleting). No relocations.
 // Enclosing class and real names unknown; free function with the address-based name.
-// SYMBOL: func_009922D0
+// SYMBOL: boost_detail_sp_counted_impl_p_CEmptyCam_vfunc01_GAIA_2ND
 #include "common.h"
 #ifndef DEF_W4_DELETE_M18_VSLOT8
 #define DEF_W4_DELETE_M18_VSLOT8
@@ -546,7 +546,7 @@ struct W4UnkHolder18 {
     W4UnkPoly0* unk18;
 };
 #endif
-extern "C" void func_009922D0(W4UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_CEmptyCam_vfunc01_GAIA_2ND(W4UnkHolder18* self) {
     delete self->unk18;
 }
 #endif

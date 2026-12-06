@@ -9,7 +9,7 @@ struct E {
 };
 extern G* D_00872CE8;
 extern "C" void func_00985ED0(s32, s32, void*, s32, f32, f32, f32, f32, f32, f32, f32);
-extern "C" E* func_009944D0(E* s, s32 a) {
+extern "C" E* CVector_Construct5_DRAGOON(E* s, s32 a) {
     s->v0C = D_0086E170; func_001F94C0(s);
     s->f10 = 0; s->f14 = 0; s->f18 = a; s->f1C = 0; s->f20 = 0;
     s->v3C = D_0086E170; func_001F94C0(s->c30);

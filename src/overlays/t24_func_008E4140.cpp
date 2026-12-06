@@ -77,7 +77,7 @@ extern "C" s32 func_00680488();
 extern "C" M8E4140 func_001FA2C0(s32 ang);
 extern "C" C_008621F8 func_008D5DE0(const M8E4140& m, const C_008621F8& v);
 extern "C" void func_008E2E80(UnkVirt_008E4140* o, s32 a);
-extern "C" void func_008E4140(O8E4140* self) {
+extern "C" void EnmSpinnerBase_CStateMoveWander_vfunc04_ENM_DAY(O8E4140* self) {
     UnkVirt_008E4140* o = func_00164070(self);
     self->unk80 = o->unk9E4;
     self->unk84 = o->unkA9C;

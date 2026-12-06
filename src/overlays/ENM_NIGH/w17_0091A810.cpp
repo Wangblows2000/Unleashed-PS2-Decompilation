@@ -4,7 +4,7 @@ extern "C" u8 D_008689D0[];
 extern "C" u8 D_00866548[];
 extern "C" void func_002A34D0(u8* self);
 extern "C" void func_001F94C0(void* p);
-extern "C" u8* func_0091A810(u8* self) {
+extern "C" u8* CNutsTitanBattle_Construct_ENM_NIGH(u8* self) {
     func_002A34D0(self);
     *(void**)(self + 0x8) = D_008689D0;
     u8* m = self + 0x40;

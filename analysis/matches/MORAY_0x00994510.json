@@ -2,7 +2,7 @@
   "function": "0x00994510",
   "module": "PS2ROOT/BIN/MORAY.BIN",
   "size": 40,
-  "symbol": "func_00994510",
+  "symbol": "BossIceBall_vfunc05_MORAY",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -31,13 +31,13 @@
     "executable_sha256": "04c01f1ef474b3bf07ce08b390dbed0ef31dbf49bd2855ea0ae17bc0285905df",
     "original_bytes_sha256": "32447d0d0279bd03c7267ebec6a153ca2716352d4eabfda2ab1f186803e9ee68",
     "source": "src/overlays/MORAY/func_00994510.cpp",
-    "source_sha256": "5ad14b2b992f435d2cac341b0d631dbcfce394fa9be7c48bfd5c3a350bae26e3",
+    "source_sha256": "848ba9ff6d6db0dc5cd25546e687b83f9c10cb28036c2106368c4fdbd82d40c6",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "be1cf6c77865c3fba2d0ab9b99c838a7124cce0f29bd8ce426852260d6414d1a",
+    "object_sha256": "44317d806b2d116e27f724a24106f911583ce36831344b0a413cde1887777192",
     "compiled_function_sha256": "ed0befa3701b4984d03ec9512e98662bf5a89b139a1d17053afaee5ad2e34b31"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-25"
+  "date": "2026-12-06"
 }

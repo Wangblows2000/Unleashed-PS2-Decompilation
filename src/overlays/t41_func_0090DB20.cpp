@@ -73,7 +73,7 @@ static inline void* Reg() {
     }
     return D_00873234;
 }
-extern "C" void func_0090DB20(St* st) {
+extern "C" void EnmBigMother_CStateChase_vfunc05_ENM_NIGH(St* st) {
     s32 h;
     O* o = func_00164070(st);
     M* mm = o->f594;

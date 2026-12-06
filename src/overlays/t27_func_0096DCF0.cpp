@@ -10,7 +10,7 @@ extern "C" void func_00969D60(u8* o, s32 a, s32 b);
 extern "C" void func_00969BF0(u8* o, s32 a, s32 b, s32 c, f32 f);
 extern "C" s32 func_00969840(u8* o);
 extern "C" void func_00968ED0(u8* o, void* p);
-extern "C" void func_0096DCF0(S96DCF0* self) {
+extern "C" void EnmSpooky_CStateIdle_vfunc05_ENM_NIGH(S96DCF0* self) {
     u8* o = func_00164070(self);
     *(f32*)(o + 0xA70) *= 0.9f;
     *(f32*)(o + 0xA78) *= 0.9f;

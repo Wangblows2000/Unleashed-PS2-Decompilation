@@ -101,7 +101,7 @@ extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f3
 extern "C" s32 func_008F24D0(UnkVirt_0090A360* o);
 extern "C" s32 func_008F2350(UnkVirt_0090A360* o);
 extern "C" s32 func_008F20F0(UnkVirt_0090A360* o, C_008621F8 v, f32 f);
-extern "C" void func_0090A360(u8* self) {
+extern "C" void EnmEggFighterSword_CStateAttackEndWait_vfunc05_ENM_DAY(u8* self) {
     UnkVirt_0090A360* o = func_00164070(self);
     if (o->v28()) {
         if (func_008F24D0(o)) {

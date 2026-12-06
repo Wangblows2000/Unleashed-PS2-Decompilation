@@ -2,7 +2,7 @@
  "template": "src/templates/w18_init_mgr_static_two_slots.cpp",
  "template_sha256": "64b551736c774e169800b732bde190df424b6d6d08920610b6f6949e044fe23b",
  "generated_source": "src/families/w18_init_mgr_static_two_slots.cpp",
- "generated_source_sha256": "56895ba57bef050b19a20d7af8e991ee76512b696ebe3c9a5dd18b047f1c0b92",
+ "generated_source_sha256": "002849df79bf1ed1ebed050b9f88a098dd52ffcb6f07c77883340c7d97da9e13",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "PS2ROOT/BIN/BEETLE.BIN",
    "function": "0x00996640",
    "size": 204,
-   "symbol": "func_00996640",
+   "symbol": "BossEggBeetleMissile_CStateExplosion_vfunc04_BEETLE",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -35,9 +35,11 @@
    },
    "original_bytes_sha256": "82dd634f9c7e85b8fa0390e7c31e52f40cbeeecdd648f1bf4ca38afb79990dc0",
    "compiled_function_sha256": "6408a6bc53a4f41b841863e6d6f46859ddc7b9bee8b68f121343ec1df464f1fc",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00996640"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

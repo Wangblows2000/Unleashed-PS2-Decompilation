@@ -2,7 +2,7 @@
  "template": "src/templates/w15_owner_spawn_vcall26_v30_reset.cpp",
  "template_sha256": "4d921a9880f779b1ec8785bc6a8ff3cdaa0f6a610d3f7067977cd3acd22ee003",
  "generated_source": "src/families/w15_owner_spawn_vcall26_v30_reset.cpp",
- "generated_source_sha256": "4dabf1fbe591eed8efa638f9b5c5adea52c9093de3111acbfc3eb3e25df91b1c",
+ "generated_source_sha256": "92dd1b8347c38553e1aed01439414529879dd4d497f5eec74b381aa9dcab77a6",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008FCBE0",
    "size": 280,
-   "symbol": "func_008FCBE0",
+   "symbol": "EnmEggFighterShield_CStateMidairAppear_vfunc04_ENM_DAY",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -42,13 +42,14 @@
    "compiled_function_sha256": "97694d60b0a8dc140617d07b6434292275bf4551bc9f20094f5f6835efb27448",
    "reasons": [
     "R7 .lit4:@21 (4 bytes) content verified at 0x0087082C"
-   ]
+   ],
+   "symbol_addr": "func_008FCBE0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x00908EE0",
    "size": 280,
-   "symbol": "func_00908EE0",
+   "symbol": "EnmEggFighterSword_CStateMidairAppear_vfunc04_ENM_DAY",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -74,9 +75,11 @@
    "compiled_function_sha256": "73ce7ae1ad1db6ebf9cd09daad6bbd19f1c17d615bf36a3f450b843218d24add",
    "reasons": [
     "R7 .lit4:@21 (4 bytes) content verified at 0x0087082C"
-   ]
+   ],
+   "symbol_addr": "func_00908EE0"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

@@ -66,7 +66,7 @@ inline void Play(int h, Sub* s, V* v, const C_0086F090* p) {
     func_001F97A0(&v[2], &s->v10);
     func_00298CE0(1.0471336841583252f, h, s->id, &v[2], &v[1], &v[0]);
 }
-extern "C" void func_00997900(P* t, O* o) {
+extern "C" void CSSonicFlyAttackCam_vfunc01_GAIA_2ND(P* t, O* o) {
     V v[3];
     o->flag = 0;
     int h = D_00872CE8->h;

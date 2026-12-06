@@ -52,7 +52,7 @@ extern "C" f32 func_001640A0(T* t);
 extern "C" void func_00987980(S* s, s32 a, M* m);
 extern "C" s32 func_0098D780(S* s, s32 a, s32 b, s32 c);
 extern "C" void func_009862B0(S* s, s32 a);
-extern "C" void func_0099DAF0(T* t) {
+extern "C" void BossMoray_CStateDie_vfunc04_MORAY(T* t) {
     t->u5C = 0;
     S* s = func_00164070(t);
     s->uA04 = 8;

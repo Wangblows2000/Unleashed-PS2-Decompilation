@@ -117,7 +117,7 @@ struct W21Self { u8 unk0[0x64]; s32 unk64; };
 extern "C" W21E* func_00164070();
 extern "C" void func_00987A70(void* e, s32 a);
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_00993B40_009968C0& a, f32 f);
-extern "C" void func_0098F100(W21Self* self) {
+extern "C" void BossEggLancer_CStateRockDamage_vfunc05_LANCER(W21Self* self) {
     W21E* e = func_00164070();
     f32 f = e->unk_v32();
     f32 z = 0.0f;

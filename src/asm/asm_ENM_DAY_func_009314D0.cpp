@@ -7,7 +7,7 @@ extern "C" void EnemyOpt_Destruct(void);
 extern "C" void func_008CFB60(void);
 extern "C" void func_008D4320(void);
 #pragma schedule off
-extern "C" asm void func_009314D0(void) {
+extern "C" asm void EnmEggFighterMissile_Destruct_ENM_DAY(void) {
     addiu sp, sp, -0x40
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)

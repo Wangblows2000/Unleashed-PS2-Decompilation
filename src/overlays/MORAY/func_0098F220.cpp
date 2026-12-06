@@ -7,7 +7,7 @@ extern "C" void func_000D9880(void*, void*, u32, s32, s32);
 extern "C" void func_0029BC40(void*);
 extern "C" s32 func_0039CC90(void*);
 extern "C" void func_0067EB10(void*, void*, s32);
-extern "C" void func_0098F220(S* s) {
+extern "C" void BossMoray_vfunc05_MORAY(S* s) {
     func_0029BBF0(s->u1038);
     func_000D9530(s->u4B0);
     func_000D9880(s->u4D0, s->w594, 0x80000000, 0, 1);

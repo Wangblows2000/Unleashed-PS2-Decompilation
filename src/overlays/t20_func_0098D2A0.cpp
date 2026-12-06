@@ -65,7 +65,7 @@ inline Obj8* GetInst_0098D2A0() {
     }
     return D_00873234;
 }
-extern "C" void func_0098D2A0(T* t) {
+extern "C" void BossDarkGaiaSecond_CStatePiyo_vfunc04_GAIA_2ND(T* t) {
     t->o = func_00164070(t);
     t->u6C = -1;
     t->u70 = -1;

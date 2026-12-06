@@ -2,7 +2,7 @@
   "function": "0x00983B80",
   "module": "PS2ROOT/BIN/DRAGOON.BIN",
   "size": 5324,
-  "symbol": "func_00983B80",
+  "symbol": "CNutsEggDragoonParam_vfunc00_DRAGOON",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -6137,13 +6137,13 @@
     "executable_sha256": "d92b121e4d49570d3cc3b7d21c2e06268f9212e3dd815dee132cea03956b9988",
     "original_bytes_sha256": "275436d9763768d444137d86704e798b34f25b0de4cb68a843c61a460fda06d5",
     "source": "src/overlays/t39_func_00983B80.cpp",
-    "source_sha256": "849d6ae5927e6e12ba367e611b778cdd247baad37175a846a2f044585ce9a6b1",
+    "source_sha256": "c973459c623dfa4b2656243100360fd5d6d301b7e60bda66781e229e9467c611",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "fc024085417023c4fcf07b1d4401468cdf8be195a7fc38f058a2904b35069e08",
+    "object_sha256": "c4644b920ffc77096d8e7aa7f1d53c8c3a205c830deb6cd95e8248d423cc870c",
     "compiled_function_sha256": "5a59b65957a1a924af82ba719df6a1b4a8b7304cee56e7804b507bc955a90b10"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

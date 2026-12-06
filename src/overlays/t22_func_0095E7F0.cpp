@@ -52,7 +52,7 @@ extern "C" G* func_002EE590();
 extern "C" G* func_002EE3E0();
 extern "C" C_00866548 func_008D1D10(const C_00866548& a, const C_00866548& b);
 extern "C" void func_0041BD50(void* p, const C_00866548& v, f32 a, f32 b);
-extern "C" void func_0095E7F0(S* self) {
+extern "C" void EnmReckLess_vfunc05_ENM_NIGH(S* self) {
     if (self->fA2C && self->fA34) {
         func_00388EE0(self->mCE0);
         func_000D9530(self->m4B0);

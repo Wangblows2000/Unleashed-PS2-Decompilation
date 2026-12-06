@@ -4,11 +4,11 @@
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0093AB30 (48 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: e = func_00164070() (owner); func_008D1F40(e, e + 2712, 2, 0). Roles UNKNOWN.
-// SYMBOL: func_0093AB30
+// SYMBOL: EnmEggTyphoon_CStateTurn_vfunc06_ENM_DAY
 #include "common.h"
 extern "C" u8* func_00164070();
 extern "C" void func_008D1F40(u8* e, void* p, s32 a, s32 b);
-extern "C" void func_0093AB30() {
+extern "C" void EnmEggTyphoon_CStateTurn_vfunc06_ENM_DAY() {
     u8* e = func_00164070();
     func_008D1F40(e, e + 2712, 2, 0);
 }
@@ -17,11 +17,11 @@ extern "C" void func_0093AB30() {
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0093B2A0 (48 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: e = func_00164070() (owner); func_008D1F40(e, e + 2728, 2, 0). Roles UNKNOWN.
-// SYMBOL: func_0093B2A0
+// SYMBOL: EnmEggTyphoon_CStateAttack_vfunc06_ENM_DAY
 #include "common.h"
 extern "C" u8* func_00164070();
 extern "C" void func_008D1F40(u8* e, void* p, s32 a, s32 b);
-extern "C" void func_0093B2A0() {
+extern "C" void EnmEggTyphoon_CStateAttack_vfunc06_ENM_DAY() {
     u8* e = func_00164070();
     func_008D1F40(e, e + 2728, 2, 0);
 }

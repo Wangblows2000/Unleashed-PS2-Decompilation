@@ -5,12 +5,12 @@
 #if FAMILY_INSTANCE == 0
 // Family template (TENTATIVE): owner = func_00164070(state); state words +0x5C, +0x60, +0x64 = 0; state->unk68 = 4.0f;
 // func_0023B0D0(owner, 0); func_008F1960(owner, 8, 0, 0, 0.2f); owner->unk2580 = 1. Names UNKNOWN.
-// SYMBOL: func_008F8E80
+// SYMBOL: EnmKillerBee_CStateDeath_vfunc04_ENM_NIGH
 #include "common.h"
 extern "C" u8* func_00164070(void* state);
 extern "C" void func_0023B0D0(void* owner, s32 a);
 extern "C" void func_008F1960(void* owner, s32 id, s32 b, s32 c, f32 t);
-extern "C" void func_008F8E80(u8* state) {
+extern "C" void EnmKillerBee_CStateDeath_vfunc04_ENM_NIGH(u8* state) {
     u8* o = func_00164070(state);
     *(u32*)(state + 0x5C) = 0;
     *(u32*)(state + 0x60) = 0;

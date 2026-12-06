@@ -37,7 +37,7 @@ extern f32 D_0099A0B8[];
 extern "C" M* func_00164070();
 extern "C" void func_00989770(M*, s32);
 extern "C" void func_00989590(M*, s32, s32, s32, void*);
-extern "C" void func_0098F4C0(O* s) {
+extern "C" void BossEggDragoon_CState_Move_vfunc04_DRAGOON(O* s) {
     M* m = func_00164070();
     s->w5C = 0;
     if (m->w990 == 0) m->w990 = (m->wF8C & 1) + 1;

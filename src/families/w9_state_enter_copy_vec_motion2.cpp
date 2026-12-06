@@ -6,7 +6,7 @@
 // Family template (TENTATIVE): owner = func_00164070(state); owner->unk3060 = 1; state->unk5C = 0;
 // func_008D0250(state + 0x60, owner + 2928) (vector assign, result with vptr C_00866548 discarded); owner->unk3200 = 0;
 // owner->unk3212 = 0; func_008FBF00(owner, 6, 1, 0, 0.2f). Names UNKNOWN.
-// SYMBOL: func_00902E60
+// SYMBOL: EnmThunderFloat_CStateReturn_vfunc04_ENM_NIGH
 #include "common.h"
 struct C_00866548 {
     f32 x;
@@ -19,7 +19,7 @@ u8* func_00164070(void* state);
 C_00866548 func_008D0250(void* dst, const void* src);
 void func_008FBF00(void* owner, s32 id, s32 a, s32 b, f32 t);
 }
-extern "C" void func_00902E60(u8* state) {
+extern "C" void EnmThunderFloat_CStateReturn_vfunc04_ENM_NIGH(u8* state) {
     u8* o = func_00164070(state);
     *(u32*)(o + 3060) = 1;
     *(u32*)(state + 0x5C) = 0;

@@ -5,7 +5,7 @@ extern "C" void func_0039CC40(void);
 extern "C" void func_008D1D70(void);
 extern "C" void func_008D22E0(void);
 #pragma schedule off
-extern "C" asm void func_008DB4A0(void) {
+extern "C" asm void CStateDeath_vfunc00_ENM_NIGH(void) {
     addiu sp, sp, -0x30
     sd ra, 0x20(sp)
     sq s1, 0x10(sp)

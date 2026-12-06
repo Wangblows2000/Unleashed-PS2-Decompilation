@@ -7,7 +7,7 @@ extern s32 D_00873190;
 extern "C" void func_00388EE0(void*);
 extern "C" void func_000D9530(void*);
 extern "C" void func_000D98A0(void*, s32, s32, s32, s32, s32);
-extern "C" void func_00986EA0(O* s) {
+extern "C" void BossEggBeetle_vfunc05_BEETLE(O* s) {
     if (s->uD8C != 0 && s->u598 != 0) {
         if (s->uD74 > 0) {
             if (s->uD74 % 8 >= 3) D_00873190 = 1;

@@ -67,7 +67,7 @@ inline void* GetMgr3() {
     }
     return D_00873234;
 }
-extern "C" u8* func_0091BD90(u8* self, void* m) {
+extern "C" u8* EnmAirChaserMissileExplode_Construct_ENM_DAY(u8* self, void* m) {
     CGameObject3D_Construct(self, func_000E5540(GetMgr1(), 7));
     *(void**)(self + 0x1C) = D_00865490;
     *(void**)(self + 0x48) = D_008654C0;

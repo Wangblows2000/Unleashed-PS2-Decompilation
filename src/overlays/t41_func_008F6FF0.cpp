@@ -45,7 +45,7 @@ extern "C" C_00866548 func_008D2A00(const C_00866548& a, const C_00866548& b);
 extern "C" C_00866548 func_008D29B0(const C_00866548& a, f32 s);
 extern "C" C_00866548 func_008D29C0(const C_00866548& a);
 extern "C" f32 Vec3_Normalize(C_00866548* v);
-extern "C" void func_008F6FF0(St* st) {
+extern "C" void EnmKillerBee_CStateAttack_vfunc04_ENM_NIGH(St* st) {
     O* o = func_00164070(st);
     st->f84 = 0;
     func_008D0250(&o->vA90, *(C_00866548*)D_007C2DD0);

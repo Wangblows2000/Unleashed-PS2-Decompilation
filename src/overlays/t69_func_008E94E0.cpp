@@ -174,7 +174,7 @@ extern "C" s32 func_002C5D30(s32 id, const V3_8E94E0& v, f32 f, s32 a, s32 b);
 extern "C" s32 func_00278880(UnkVirt_008E94E0* o, f32 f);
 extern "C" void* const D_0093E7A8[];
 extern "C" void* const D_0093E798[];
-extern "C" void func_008E94E0(S8E94E0* self) {
+extern "C" void EnmThunderBall_CStateAttack_vfunc05_ENM_DAY(S8E94E0* self) {
     UnkVirt_008E94E0* o = func_00164070(self);
     self->unk5C += func_001EC4E0(func_001640A0(self));
     M8E94E0 m;

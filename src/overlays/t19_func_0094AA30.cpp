@@ -44,7 +44,7 @@ inline void* GetMgr() {
     }
     return D_00873234;
 }
-extern "C" void func_0094AA30(char* self) {
+extern "C" void EnmCureMaster_CStatePiyori_vfunc04_ENM_NIGH(char* self) {
     UnkVirt_0094AA30* s = func_00164070(self);
     char* b = (char*)s;
     *(s32*)(self + 0x5C) = 0;

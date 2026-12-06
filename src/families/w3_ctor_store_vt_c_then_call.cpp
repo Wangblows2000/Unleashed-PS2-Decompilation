@@ -81,7 +81,7 @@ extern "C" UnkObjC* CVector_Construct92(UnkObjC* self, void* a) {
 #if FAMILY_INSTANCE == 4
 // Family template: this->unkC = D_0086E170 (vtable-like address); func_001F94C0(this, a); return this.
 // Shape of an inlined constructor; real types and names unknown.
-// SYMBOL: func_00988480
+// SYMBOL: CVector_Construct_DRAGOON
 #include "common.h"
 extern "C" void func_001F94C0(void* a, void* b);
 extern "C" u8 D_0086E170[];
@@ -89,7 +89,7 @@ extern "C" u8 D_0086E170[];
 #define DEF_W3_UNKOBJC
 struct UnkObjC { u8 unk0[0xC]; void* unkC; };
 #endif
-extern "C" UnkObjC* func_00988480(UnkObjC* self, void* a) {
+extern "C" UnkObjC* CVector_Construct_DRAGOON(UnkObjC* self, void* a) {
     self->unkC = D_0086E170;
     func_001F94C0(self, a);
     return self;
@@ -100,7 +100,7 @@ extern "C" UnkObjC* func_00988480(UnkObjC* self, void* a) {
 #if FAMILY_INSTANCE == 5
 // Family template: this->unkC = D_0086E170 (vtable-like address); func_001F9760(this, a); return this.
 // Shape of an inlined constructor; real types and names unknown.
-// SYMBOL: func_0098AE20
+// SYMBOL: CVector_Construct4_DRAGOON
 #include "common.h"
 extern "C" void func_001F9760(void* a, void* b);
 extern "C" u8 D_0086E170[];
@@ -108,7 +108,7 @@ extern "C" u8 D_0086E170[];
 #define DEF_W3_UNKOBJC
 struct UnkObjC { u8 unk0[0xC]; void* unkC; };
 #endif
-extern "C" UnkObjC* func_0098AE20(UnkObjC* self, void* a) {
+extern "C" UnkObjC* CVector_Construct4_DRAGOON(UnkObjC* self, void* a) {
     self->unkC = D_0086E170;
     func_001F9760(self, a);
     return self;
@@ -119,7 +119,7 @@ extern "C" UnkObjC* func_0098AE20(UnkObjC* self, void* a) {
 #if FAMILY_INSTANCE == 6
 // Family template: this->unkC = D_00866548 (vtable-like address); func_001F94C0(this, a); return this.
 // Shape of an inlined constructor; real types and names unknown.
-// SYMBOL: func_00929650
+// SYMBOL: CVector_Construct2_ENM_NIGH
 #include "common.h"
 extern "C" void func_001F94C0(void* a, void* b);
 extern "C" u8 D_00866548[];
@@ -127,7 +127,7 @@ extern "C" u8 D_00866548[];
 #define DEF_W3_UNKOBJC
 struct UnkObjC { u8 unk0[0xC]; void* unkC; };
 #endif
-extern "C" UnkObjC* func_00929650(UnkObjC* self, void* a) {
+extern "C" UnkObjC* CVector_Construct2_ENM_NIGH(UnkObjC* self, void* a) {
     self->unkC = D_00866548;
     func_001F94C0(self, a);
     return self;
@@ -138,7 +138,7 @@ extern "C" UnkObjC* func_00929650(UnkObjC* self, void* a) {
 #if FAMILY_INSTANCE == 7
 // Family template: this->unkC = D_0086F090 (vtable-like address); func_001F94C0(this, a); return this.
 // Shape of an inlined constructor; real types and names unknown.
-// SYMBOL: func_0099C0A0
+// SYMBOL: CVector_Construct4_GAIA_2ND
 #include "common.h"
 extern "C" void func_001F94C0(void* a, void* b);
 extern "C" u8 D_0086F090[];
@@ -146,7 +146,7 @@ extern "C" u8 D_0086F090[];
 #define DEF_W3_UNKOBJC
 struct UnkObjC { u8 unk0[0xC]; void* unkC; };
 #endif
-extern "C" UnkObjC* func_0099C0A0(UnkObjC* self, void* a) {
+extern "C" UnkObjC* CVector_Construct4_GAIA_2ND(UnkObjC* self, void* a) {
     self->unkC = D_0086F090;
     func_001F94C0(self, a);
     return self;
@@ -157,7 +157,7 @@ extern "C" UnkObjC* func_0099C0A0(UnkObjC* self, void* a) {
 #if FAMILY_INSTANCE == 8
 // Family template: this->unkC = D_0086FC70 (vtable-like address); func_001F94C0(this, a); return this.
 // Shape of an inlined constructor; real types and names unknown.
-// SYMBOL: func_0098BF80
+// SYMBOL: CVector_Construct_KEEPER
 #include "common.h"
 extern "C" void func_001F94C0(void* a, void* b);
 extern "C" u8 D_0086FC70[];
@@ -165,7 +165,7 @@ extern "C" u8 D_0086FC70[];
 #define DEF_W3_UNKOBJC
 struct UnkObjC { u8 unk0[0xC]; void* unkC; };
 #endif
-extern "C" UnkObjC* func_0098BF80(UnkObjC* self, void* a) {
+extern "C" UnkObjC* CVector_Construct_KEEPER(UnkObjC* self, void* a) {
     self->unkC = D_0086FC70;
     func_001F94C0(self, a);
     return self;
@@ -176,7 +176,7 @@ extern "C" UnkObjC* func_0098BF80(UnkObjC* self, void* a) {
 #if FAMILY_INSTANCE == 9
 // Family template: this->unkC = D_0086BA78 (vtable-like address); func_001F94C0(this, a); return this.
 // Shape of an inlined constructor; real types and names unknown.
-// SYMBOL: func_00991C00
+// SYMBOL: CVector_Construct2_PHOENIX
 #include "common.h"
 extern "C" void func_001F94C0(void* a, void* b);
 extern "C" u8 D_0086BA78[];
@@ -184,7 +184,7 @@ extern "C" u8 D_0086BA78[];
 #define DEF_W3_UNKOBJC
 struct UnkObjC { u8 unk0[0xC]; void* unkC; };
 #endif
-extern "C" UnkObjC* func_00991C00(UnkObjC* self, void* a) {
+extern "C" UnkObjC* CVector_Construct2_PHOENIX(UnkObjC* self, void* a) {
     self->unkC = D_0086BA78;
     func_001F94C0(self, a);
     return self;

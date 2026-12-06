@@ -92,7 +92,7 @@ void func_00941C30(void* p);
 CD_008D7720 func_008D6760(void* p);
 SpObj func_001620C0(void* p, const CD_008D7720& a, f32 k);
 }
-extern "C" void func_00945E80(u8* self) {
+extern "C" void EnmEggTyphoonNight_CStateTurn_vfunc05_ENM_NIGH(u8* self) {
     u8* o = func_00164070(self);
     if (func_00405E90(C_00866548(o + 0x520), -10.0f) && *(s32*)(o + 0xAD0) == 0 && func_00278A50(o)) {
         CD_008D7720 a = func_008D6760(D_0097EF90[0]);

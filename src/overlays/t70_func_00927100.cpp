@@ -56,7 +56,7 @@ static inline s32 get_int(const CD_001F4700& t) {
     func_00119B70(D_00872F70);
     return v;
 }
-extern "C" void func_00927100(S_00927100* self, void* src) {
+extern "C" void EnmBigChaser_CBigChaserParam_vfunc00_ENM_DAY(S_00927100* self, void* src) {
     func_00926F80(self, src);
     if (func_001F5230(src, D_00944A90)) {
         self->n68 = SqObject_GetSize(func_001F5340(src, D_00944A90));

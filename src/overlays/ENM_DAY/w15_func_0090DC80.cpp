@@ -1,4 +1,4 @@
-// func_0090DC80 (PS2ROOT/BIN/ENM_DAY.BIN, 516 bytes): straight-line function reconstructed from the original instruction sequence by a small
+// CNutsEggFighterSword_vfunc00_ENM_DAY (PS2ROOT/BIN/ENM_DAY.BIN, 516 bytes): straight-line function reconstructed from the original instruction sequence by a small
 // generator (w15 autodc: calls, stores, loads and returns in program order). Parameter and field types are
 // inferred from register use only (u8* for bases, s32 for integers, f32 for float registers); names and
 // roles UNKNOWN.
@@ -19,7 +19,7 @@ extern "C" u8 D_00943B40[];
 extern "C" u8 D_00943B60[];
 extern "C" u8 D_00943B78[];
 extern "C" f32 func_002A3640(void*, s32, void*, f32);
-extern "C" void func_0090DC80(u8* p0, s32 p1) {
+extern "C" void CNutsEggFighterSword_vfunc00_ENM_DAY(u8* p0, s32 p1) {
     f32 r0 = func_002A3640(p0, p1, D_00943A50, 0.6f);
     *(f32*)(p0 + 0xC) = r0;
     f32 r1 = func_002A3640(p0, p1, D_00943A60, 5.0f);

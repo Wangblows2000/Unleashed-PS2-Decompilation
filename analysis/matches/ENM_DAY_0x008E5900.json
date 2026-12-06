@@ -2,7 +2,7 @@
   "function": "0x008E5900",
   "module": "PS2ROOT/BIN/ENM_DAY.BIN",
   "size": 372,
-  "symbol": "func_008E5900",
+  "symbol": "EnmSpinnerBase_CStateBlow_vfunc05_ENM_DAY",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -362,13 +362,13 @@
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "c67b33fe46b492b8a60f5d037f97d0dff4697f0ffb56afc8a19dd70c0aac57ee",
     "source": "src/overlays/t05_func_008E5900.cpp",
-    "source_sha256": "2b3c291d4709c311bc32641a147d412b0c42641bb149805dd3f79d5aa1288e7e",
+    "source_sha256": "efed752e4621daf873cc097a2a79192a4c355c4330d05c76ed9f3fce708a6ac2",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "86974f1df62c7628a3cd688bc562439b523154a80b276fa084c65c4cdef6626d",
+    "object_sha256": "a53696909efa304b883c5851bdf8299f567055d5053eaaef38875124279b02d2",
     "compiled_function_sha256": "63beae6d31d6be000348a750a10a7a35d3a6ffac06adc3de54bba89c008c876b"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

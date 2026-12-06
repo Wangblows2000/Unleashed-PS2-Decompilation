@@ -57,7 +57,7 @@ inline void* GetMgr() {
     }
     return D_00873234;
 }
-extern "C" void func_00949990(u8* self) {
+extern "C" void EnmCureMaster_CStateAttack_vfunc05_ENM_NIGH(u8* self) {
     u8* o = func_00164070(self);
     V t = func_00922820(o);
     *(f32*)(o + 0xCD0) *= 0.9f;

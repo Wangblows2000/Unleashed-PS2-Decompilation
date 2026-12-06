@@ -12,7 +12,7 @@ extern "C" void func_00987D20(void);
 extern "C" void func_00988330(void);
 extern "C" void func_00990440(void);
 #pragma schedule off
-extern "C" asm void func_00985E50(void) {
+extern "C" asm void BossEggBeetle_Destruct_BEETLE(void) {
     addiu sp, sp, -0x60
     sd ra, 0x50(sp)
     sq s4, 0x40(sp)

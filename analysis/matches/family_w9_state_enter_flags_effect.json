@@ -2,7 +2,7 @@
  "template": "src/templates/w9_state_enter_flags_effect.cpp",
  "template_sha256": "d69b471a075a221f7df9f9e2d8ab3683b42237e2515f6d469c3746c84f591d63",
  "generated_source": "src/families/w9_state_enter_flags_effect.cpp",
- "generated_source_sha256": "07dc7110afbaab472c1ddff890c239c056e25c2bf59038ff1822564e3646c2b4",
+ "generated_source_sha256": "08a740e0cecb3becb782d57ec0724aed8e4bf97f7d8002d22294dfe45d32f24c",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x00956BB0",
    "size": 92,
-   "symbol": "func_00956BB0",
+   "symbol": "EnmSpookyMaster_CStateAvoid_vfunc06_ENM_NIGH",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -28,9 +28,11 @@
    },
    "original_bytes_sha256": "8f8f6243dbe24d2ec342f6a40cba0b27128c061f7792c86566b5df5370ba2ca2",
    "compiled_function_sha256": "3bbae474728d554ad6c3d35f7f1eba2d3635bb6c4bd9b51b6ebe87621e96d0ec",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00956BB0"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

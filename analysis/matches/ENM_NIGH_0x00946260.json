@@ -2,7 +2,7 @@
   "function": "0x00946260",
   "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
   "size": 76,
-  "symbol": "func_00946260",
+  "symbol": "EnmEggTyphoonNight_CStateOverheat_vfunc04_ENM_NIGH",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -55,13 +55,13 @@
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "72e1845276b534f22cfa59931b33723f5950305684826927af77601e2933d2b3",
     "source": "src/overlays/ENM_NIGH/w15_func_00946260.cpp",
-    "source_sha256": "78c7de90404ef1af4934b8e216a7bbd5d528f1e638ad7ad07de9aa675f92d1c9",
+    "source_sha256": "55e26c2668ca26354a2548fb9e2403256d12f2ae2a1d6a95aba37f5dab2cfb1e",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "642cd67fcc86f1bf5f149cfa0b185bceba6253dc525fc939f3be1f2b76c0b145",
+    "object_sha256": "d2563d73aa0e23a3e8fd7430eb5d2eeb187c688385c342f04b9343367bd66332",
     "compiled_function_sha256": "5bfd99ced48c8906272ee07afd5f5a6a8ddf8c755f21a00e7a9c9bc4e924f982"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

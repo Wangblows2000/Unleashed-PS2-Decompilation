@@ -9,7 +9,7 @@ extern "C" M* func_00164070();
 extern "C" s32 func_00680488();
 extern "C" void func_00985730(M*, s32, s32);
 extern s32 D_0098EB60[];
-extern "C" void func_0098AC80() {
+extern "C" void BossDarkGaiaFirst_CStateIdle_vfunc04_GAIA_1ST() {
     M* m = func_00164070();
     m->v26(0xC, 1, 0, 0.1f);
     m->w1054 = -1;

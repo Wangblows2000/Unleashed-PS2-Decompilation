@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template (TENTATIVE): owner = func_00164070(state); func_008D0250(owner + 2704, D_007C2DD0) (zero vector assign, result
 // with vptr C_00866548 discarded); func_0095F6F0(owner, 4, 0, 0, 1.0f). Names UNKNOWN.
-// SYMBOL: func_00965D70
+// SYMBOL: EnmReckLess_CStateCatcheAvoid_vfunc04_ENM_NIGH
 #include "common.h"
 struct C_00866548 {
     f32 x;
@@ -19,7 +19,7 @@ u8* func_00164070(void* state);
 C_00866548 func_008D0250(void* dst, const C_00866548& v);
 void func_0095F6F0(void* owner, s32 id, s32 a, s32 b, f32 t);
 }
-extern "C" void func_00965D70(void* state) {
+extern "C" void EnmReckLess_CStateCatcheAvoid_vfunc04_ENM_NIGH(void* state) {
     u8* o = func_00164070(state);
     func_008D0250(o + 2704, D_007C2DD0);
     func_0095F6F0(o, 4, 0, 0, 1.0f);

@@ -22,7 +22,7 @@ s32 SqObject_GetSize(const CD_001F4700& t);
 f32 func_002A37F0(void* self, void* src, const char* key, s32 i, const char* name, f32 def);
 s32 func_002A46F0(void* self, void* src, const char* key, s32 i, const char* name, s32 def);
 }
-extern "C" void func_008DE210(S_008DE210* self, void* src) {
+extern "C" void CNutsNightmareMotion_vfunc00_ENM_NIGH(S_008DE210* self, void* src) {
     s32 k;
     s32 i;
     s32 j;

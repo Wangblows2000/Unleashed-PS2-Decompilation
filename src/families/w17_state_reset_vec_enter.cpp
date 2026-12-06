@@ -6,7 +6,7 @@
 // Family template: state helper (state, owner): owner+2616=0; func_008D1D70(owner,31,0); discarded vector temporary
 // func_008D0250(state+0x10, owner+0x520) (vptr C_00866548); state+4,+8,+0xC=0; func_008D2480(owner,0); func_008D22E0(owner,0);
 // func_008D2EE0(owner,0); owner u8 +2585=0; owner u8 +2590=0. TENTATIVE roles. 148 bytes.
-// SYMBOL: func_008D8760
+// SYMBOL: CStateOutOfSight_vfunc00_ENM_NIGH
 #include "common.h"
 struct C_00866548 {
     f32 x;
@@ -27,7 +27,7 @@ void func_008D2480(void* o, s32 a);
 void func_008D22E0(void* o, s32 a);
 void func_008D2EE0(void* o, s32 a);
 }
-extern "C" void func_008D8760(u8* self, u8* o) {
+extern "C" void CStateOutOfSight_vfunc00_ENM_NIGH(u8* self, u8* o) {
     *(u32*)(o + 2616) = 0;
     func_008D1D70(o, 31, 0);
     func_008D0250(self + 0x10, o + 0x520);

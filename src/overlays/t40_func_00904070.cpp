@@ -19,7 +19,7 @@ struct P_00904070 {
     u8 pad0[0xC];
     f32 f0C, f10, f14, f18, f1C, f20, f24, f28, f2C, f30, f34, f38, f3C;
 };
-extern "C" void func_00904070(P_00904070* p, void* src) {
+extern "C" void CNutsThunderFloat_vfunc00_ENM_NIGH(P_00904070* p, void* src) {
     p->f0C = func_002A3640(p, src, D_009779F8, 3.0f);
     p->f10 = func_002A3640(p, src, D_00977A08, 1.0f);
     p->f14 = (f32)(s32)(182.04443359375f * func_002A3640(p, src, D_00977A18, 5.0f));

@@ -7,7 +7,7 @@
 // (0.2f, 0, 0, 0); func_008CF260(o + 2816, D_007C2DD0) (C_008621F8 result discarded); func_008F1F80(o, 2, 2);
 // this->word96 = 1. Seed ENM_DAY 0x008F7560. Names UNKNOWN.
 // C_008621F8 is the vector class (vtable C_008621F8 in ENM_DAY/main; overlays carry their own copy).
-// SYMBOL: func_008F7560
+// SYMBOL: EnmEggFighterNormal_CStateAttack_vfunc04_ENM_DAY
 #include "common.h"
 #ifndef DEF_C_008621F8
 #define DEF_C_008621F8
@@ -31,7 +31,7 @@ extern "C" W15Enemy_008F7560* func_00164070();
 extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
 extern "C" const C_008621F8 D_007C2DD0;
 extern "C" void func_008F1F80(W15Enemy_008F7560* o, s32 a, s32 b);
-extern "C" void func_008F7560(u8* s) {
+extern "C" void EnmEggFighterNormal_CStateAttack_vfunc04_ENM_DAY(u8* s) {
     W15Enemy_008F7560* o = func_00164070();
     *(u8*)(s + 92) = 0;
     o->v26(0.2f, 0, 0, 0);
@@ -47,7 +47,7 @@ extern "C" void func_008F7560(u8* s) {
 // (0.2f, 0, 0, 0); func_008CF260(o + 2816, D_007C2DD0) (C_008621F8 result discarded); func_008F1F80(o, 2, 2);
 // this->word96 = 1. Seed ENM_DAY 0x008F7560. Names UNKNOWN.
 // C_008621F8 is the vector class (vtable C_008621F8 in ENM_DAY/main; overlays carry their own copy).
-// SYMBOL: func_008FDE60
+// SYMBOL: EnmEggFighterShield_CStateAttack_vfunc04_ENM_DAY
 #include "common.h"
 #ifndef DEF_C_008621F8
 #define DEF_C_008621F8
@@ -71,7 +71,7 @@ extern "C" W15Enemy_008FDE60* func_00164070();
 extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
 extern "C" const C_008621F8 D_007C2DD0;
 extern "C" void func_008F1F80(W15Enemy_008FDE60* o, s32 a, s32 b);
-extern "C" void func_008FDE60(u8* s) {
+extern "C" void EnmEggFighterShield_CStateAttack_vfunc04_ENM_DAY(u8* s) {
     W15Enemy_008FDE60* o = func_00164070();
     *(u8*)(s + 92) = 0;
     o->v26(0.2f, 0, 0, 0);

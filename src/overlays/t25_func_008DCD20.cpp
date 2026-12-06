@@ -30,7 +30,7 @@ void* func_000E5540(void* h, s32 n);
 void Gimmick_Construct2(void* self, void* src, void* h);
 void NNModel_Construct(void* p);
 void NNTexList_Construct(void* p);
-void func_008DC4F0(void* p);
+void CVector_Construct_ENM_DAY(void* p);
 void func_008DC580(void* p, s32 f);
 void __construct_array(void* p, void* ctor, void* dtor, u32 size, u32 n);
 void func_001F94C0(void* p);
@@ -51,7 +51,7 @@ static inline void* Heap() {
     }
     return D_00872CD8;
 }
-extern "C" u8* func_008DCD20(u8* self, S72* src, u32* out, f32 a, f32 b) {
+extern "C" u8* EnmEggFlameCyclone_Construct_ENM_DAY(u8* self, S72* src, u32* out, f32 a, f32 b) {
     Gimmick_Construct2(self, src, func_000E5540(Heap(), 8));
     *(void**)(self + 0x1C) = D_008627E0;
     *(void**)(self + 0x48) = D_00862810;
@@ -69,7 +69,7 @@ extern "C" u8* func_008DCD20(u8* self, S72* src, u32* out, f32 a, f32 b) {
     *(f32*)(self + 0x20C) = b;
     *(f32*)(self + 0x210) = a;
     *(s32*)(self + 0x214) = 0;
-    __construct_array(self + 0x220, (void*)func_008DC4F0, (void*)func_008DC580, 0x50, 0x30);
+    __construct_array(self + 0x220, (void*)CVector_Construct_ENM_DAY, (void*)func_008DC580, 0x50, 0x30);
     *(void**)(self + 0x112C) = D_008621F8;
     func_001F94C0(self + 0x1120);
     *(s32*)(self + 0x1130) = 0;

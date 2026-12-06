@@ -137,7 +137,7 @@ s32 func_0039CCF0(void* o, const char* n, CC_001FA490* out, CC_001FA490* m);
 void func_0034EF60(Owner_009474F0* o, const C_00866548& v, void* b, s32 c, s32 d, f32 f);
 UnkSharedPtr func_001620C0(void* p, const CO_008D6760_008D7720& a, f32 f);
 }
-extern "C" void func_009474F0(T_009474F0* s) {
+extern "C" void EnmEggTyphoonNight_CStateReleased_vfunc05_ENM_NIGH(T_009474F0* s) {
     s32 flag;
     Owner_009474F0* o = func_00164070();
     flag = 0;

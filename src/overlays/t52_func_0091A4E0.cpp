@@ -51,7 +51,7 @@ struct P_0091A4E0 {
     f32 f5C;
     f32 f60;
 };
-extern "C" void func_0091A4E0(P_0091A4E0* p, void* src) {
+extern "C" void CNutsTitan_vfunc00_ENM_NIGH(P_0091A4E0* p, void* src) {
     p->fC = func_002A3640(p, src, D_00979C78, 3.0f);
     p->f10 = (f32)(s32)(182.04443359375f * func_002A3640(p, src, D_00979C88, 1.0f));
     p->f14 = -func_002A3640(p, src, D_00979CA0, 7.0f);

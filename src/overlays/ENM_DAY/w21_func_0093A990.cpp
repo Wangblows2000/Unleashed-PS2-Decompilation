@@ -88,7 +88,7 @@ extern "C" s32 func_008D1410(void* e, f32 a);
 extern "C" void func_008D1F40(void* e, void* a, s32 b, s32 c);
 extern "C" void func_008D0AF0(void* e);
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
-extern "C" void func_0093A990(W21Self* self) {
+extern "C" void EnmEggTyphoon_CStateTurn_vfunc05_ENM_DAY(W21Self* self) {
     W21E* e = func_00164070();
     self->unk5C += func_001EC4E0(func_001640A0(self));
     func_008D1F40(e, e->unkA98, 1, 0);

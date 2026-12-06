@@ -11,7 +11,7 @@ extern "C" u8 D_00978EC0[];
 extern "C" u8 D_00978EE0[];
 extern "C" u8 D_00978F00[];
 extern "C" f32 func_002A3640(void* p, s32 b, void* name, f32 def);
-extern "C" void func_0090F260(u8* self, s32 blk) {
+extern "C" void CNutsBigMother_vfunc00_ENM_NIGH(u8* self, s32 blk) {
     *(f32*)(self + 0xC) = func_002A3640(self, blk, D_00978E48, 3.0f);
     *(f32*)(self + 0x10) = func_002A3640(self, blk, D_00978E58, 3.0f);
     *(f32*)(self + 0x14) = (f32)(s32)(182.04443f * func_002A3640(self, blk, D_00978E68, 3.75f));

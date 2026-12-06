@@ -35,7 +35,7 @@ struct A {
 extern "C" A* func_00164070(void* s);
 extern "C" void func_0098A980(A* u, s32 a);
 extern "C" void func_009853A0(A* u);
-extern "C" void func_0098BCA0(void* s) {
+extern "C" void BossDarkGaiaFirst_CStateDamage_vfunc05_GAIA_1ST(void* s) {
     A* u = func_00164070(s);
     if (u->v29()) {
         *((u8*)u + 0x1030) = 0;

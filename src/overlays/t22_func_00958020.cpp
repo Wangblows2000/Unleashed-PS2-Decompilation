@@ -20,7 +20,7 @@ void func_00931600(O* o, void* s);
 }
 extern "C" C_00866548 func_008D0250(void* a, void* b);
 extern "C" C_00866548 func_00922820(O* o);
-extern "C" void func_00958020(void* self) {
+extern "C" void EnmThunderMaster_CStateChase_vfunc05_ENM_NIGH(void* self) {
     s32 n;
     O* o = func_00164070();
     func_00164090(self);

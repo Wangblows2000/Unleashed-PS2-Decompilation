@@ -48,7 +48,7 @@ void CVector_Construct49(void* p);
 void func_0034EEC0(void* p);
 void func_00405C40(void* p, s32 a);
 void func_0041BB00(void* p);
-void func_009419E0(void* p);
+void EnmEggTyphoonNight_CEggTyphoonParam_Construct_ENM_NIGH(void* p);
 Q_0093F730 func_00516E40(const void* p);
 void func_001FA0B0(void* m, const C_00866548& v);
 void func_001F9E80(void* m, const Q_0093F730& q);
@@ -87,7 +87,7 @@ static inline void vcopy(u8* v, const C_00866548& s) {
     *(void**)(v + 0xC) = *(void**)((u8*)&s + 0xC);
     func_001F9760(v, &s);
 }
-extern "C" u8* func_0093F730(u8* p, u8* a) {
+extern "C" u8* EnmEggTyphoonNight_Construct_ENM_NIGH(u8* p, u8* a) {
     EnemyOpt_Construct(p, 1, *(s32*)(a + 0x2C), ((volatile f32*)a)[12], ((volatile f32*)a)[13]);
     *(void**)(p + 0x1C) = D_00869F60;
     *(void**)(p + 0x48) = D_00869F90;
@@ -138,7 +138,7 @@ extern "C" u8* func_0093F730(u8* p, u8* a) {
     *(s32*)(p + 0xC8C) = 0;
     *(s32*)(p + 0xC90) = 0;
     *(s32*)(p + 0xC94) = 0;
-    func_009419E0(p + 0xC98);
+    EnmEggTyphoonNight_CEggTyphoonParam_Construct_ENM_NIGH(p + 0xC98);
     C_00866548 v(p + 0x99C);
     Q_0093F730 q = func_00516E40(p + 0x9A8);
     BB* bb = (BB*)(SS*)p;

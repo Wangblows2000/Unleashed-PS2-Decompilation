@@ -25,7 +25,7 @@ extern "C" void func_00925AE0(void* s, s32 a, s32 b, s32 c, s32 d, f32 e);
 extern "C" void func_003BFB50(void* p, s32 a);
 extern "C" void func_001FA490(void* m, void* p);
 extern "C" void func_002F9510(void* p, void* s);
-extern "C" void func_00952C00(char* self) {
+extern "C" void EnmSpookyMaster_CStateSpawn_vfunc04_ENM_NIGH(char* self) {
     UnkVirt_00952C00* s = func_00164070(self);
     char* b = (char*)s;
     *(s32*)(self + 0x80) = 0;

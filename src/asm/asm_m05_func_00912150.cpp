@@ -12,7 +12,7 @@ extern "C" void func_00388EE0(void);
 extern "C" void func_0041BD50(void);
 extern "C" void func_008D1D10(void);
 #pragma schedule off
-extern "C" asm void func_00912150(void) {
+extern "C" asm void EnmTitan_vfunc05_ENM_NIGH(void) {
     addiu sp, sp, -0xD0
     sd ra, 0x20(sp)
     sq s0, 0x10(sp)

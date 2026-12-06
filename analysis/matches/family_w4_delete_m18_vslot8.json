@@ -2,7 +2,7 @@
  "template": "src/templates/w4_delete_m18_vslot8.cpp",
  "template_sha256": "f61e51f369ae232637fba7ce36dc00f2cb396b516aecc376edd08568309e55a8",
  "generated_source": "src/families/w4_delete_m18_vslot8.cpp",
- "generated_source_sha256": "04d2cd6f495323e37c97cb3d0cd6b656e33ed22740f7524f1fd97b26fb26b972",
+ "generated_source_sha256": "e5a764d7a16f081985598729f139108bb4cbc107a240db5056e39f8c74c2013b",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -24,7 +24,8 @@
    "symbols": {},
    "original_bytes_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
    "compiled_function_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_CMessageProcess_MessageCallBase_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -38,7 +39,8 @@
    "symbols": {},
    "original_bytes_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
    "compiled_function_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_CMatrixNodeNormal_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -52,7 +54,8 @@
    "symbols": {},
    "original_bytes_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
    "compiled_function_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_CSonicContext_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -66,7 +69,8 @@
    "symbols": {},
    "original_bytes_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
    "compiled_function_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_CSonicProxyListener_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -80,7 +84,8 @@
    "symbols": {},
    "original_bytes_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
    "compiled_function_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_001E86D0"
   },
   {
    "module": "SLUS_218.46",
@@ -94,7 +99,8 @@
    "symbols": {},
    "original_bytes_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
    "compiled_function_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00200AE0"
   },
   {
    "module": "SLUS_218.46",
@@ -108,7 +114,8 @@
    "symbols": {},
    "original_bytes_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
    "compiled_function_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_002022A0"
   },
   {
    "module": "SLUS_218.46",
@@ -122,7 +129,8 @@
    "symbols": {},
    "original_bytes_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
    "compiled_function_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_CRigidBody_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -136,7 +144,8 @@
    "symbols": {},
    "original_bytes_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
    "compiled_function_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_KeyframedPathScene_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -150,7 +159,8 @@
    "symbols": {},
    "original_bytes_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
    "compiled_function_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_KeyframedPathManager_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -164,7 +174,8 @@
    "symbols": {},
    "original_bytes_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
    "compiled_function_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_PathAnimation_Entity_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -178,7 +189,8 @@
    "symbols": {},
    "original_bytes_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
    "compiled_function_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_KeyframedPath_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -192,7 +204,8 @@
    "symbols": {},
    "original_bytes_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
    "compiled_function_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_PathAnimation_Controller_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -206,7 +219,8 @@
    "symbols": {},
    "original_bytes_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
    "compiled_function_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0022C680"
   },
   {
    "module": "SLUS_218.46",
@@ -220,7 +234,8 @@
    "symbols": {},
    "original_bytes_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
    "compiled_function_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0022CC80"
   },
   {
    "module": "SLUS_218.46",
@@ -234,7 +249,8 @@
    "symbols": {},
    "original_bytes_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
    "compiled_function_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0022DD00"
   },
   {
    "module": "SLUS_218.46",
@@ -248,7 +264,8 @@
    "symbols": {},
    "original_bytes_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
    "compiled_function_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_EnmSearchEye_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -262,7 +279,8 @@
    "symbols": {},
    "original_bytes_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
    "compiled_function_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -276,13 +294,14 @@
    "symbols": {},
    "original_bytes_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
    "compiled_function_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_CSSonicContext_vfunc01"
   },
   {
    "module": "PS2ROOT/BIN/GAIA_2ND.BIN",
    "function": "0x00992190",
    "size": 48,
-   "symbol": "func_00992190",
+   "symbol": "boost_detail_sp_counted_impl_p_CDarkGaiaSecondOpenEyeCam_vfunc01_GAIA_2ND",
    "instance": 19,
    "category": "EXACT",
    "symbols_verified": true,
@@ -290,13 +309,14 @@
    "symbols": {},
    "original_bytes_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
    "compiled_function_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00992190"
   },
   {
    "module": "PS2ROOT/BIN/GAIA_2ND.BIN",
    "function": "0x009921D0",
    "size": 48,
-   "symbol": "func_009921D0",
+   "symbol": "boost_detail_sp_counted_impl_p_CDarkGaiaSecondDamageCam_vfunc01_GAIA_2ND",
    "instance": 20,
    "category": "EXACT",
    "symbols_verified": true,
@@ -304,13 +324,14 @@
    "symbols": {},
    "original_bytes_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
    "compiled_function_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_009921D0"
   },
   {
    "module": "PS2ROOT/BIN/GAIA_2ND.BIN",
    "function": "0x00992210",
    "size": 48,
-   "symbol": "func_00992210",
+   "symbol": "boost_detail_sp_counted_impl_p_CSSonicFlyAttackCam_vfunc01_GAIA_2ND",
    "instance": 21,
    "category": "EXACT",
    "symbols_verified": true,
@@ -318,13 +339,14 @@
    "symbols": {},
    "original_bytes_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
    "compiled_function_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00992210"
   },
   {
    "module": "PS2ROOT/BIN/GAIA_2ND.BIN",
    "function": "0x00992250",
    "size": 48,
-   "symbol": "func_00992250",
+   "symbol": "boost_detail_sp_counted_impl_p_CSSonicFlyAtkStartCam_vfunc01_GAIA_2ND",
    "instance": 22,
    "category": "EXACT",
    "symbols_verified": true,
@@ -332,13 +354,14 @@
    "symbols": {},
    "original_bytes_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
    "compiled_function_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00992250"
   },
   {
    "module": "PS2ROOT/BIN/GAIA_2ND.BIN",
    "function": "0x00992290",
    "size": 48,
-   "symbol": "func_00992290",
+   "symbol": "boost_detail_sp_counted_impl_p_CSSonicFlyCam_vfunc01_GAIA_2ND",
    "instance": 23,
    "category": "EXACT",
    "symbols_verified": true,
@@ -346,13 +369,14 @@
    "symbols": {},
    "original_bytes_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
    "compiled_function_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00992290"
   },
   {
    "module": "PS2ROOT/BIN/GAIA_2ND.BIN",
    "function": "0x009922D0",
    "size": 48,
-   "symbol": "func_009922D0",
+   "symbol": "boost_detail_sp_counted_impl_p_CEmptyCam_vfunc01_GAIA_2ND",
    "instance": 24,
    "category": "EXACT",
    "symbols_verified": true,
@@ -360,7 +384,8 @@
    "symbols": {},
    "original_bytes_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
    "compiled_function_sha256": "0aa74b826ed118d63f0a5743087c634d456802129d8da33d525648b60efc32d9",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_009922D0"
   }
  ],
  "date": "2026-11-25",

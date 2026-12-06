@@ -100,7 +100,7 @@ extern "C" UnkVirt_009900F0* func_001ED790(void*, s32, s32);
 extern "C" void func_002AFC50(Obj8*, s32);
 extern "C" void* func_0042D1F0();
 extern "C" void func_0042D560(void*, s32);
-extern "C" void func_009900F0(T* t) {
+extern "C" void BossDarkGaiaSecond_CStateAtk8_vfunc04_GAIA_2ND(T* t) {
     t->o = func_00164070(t);
     t->o->v26(0xA, 0, 0, 0.2f);
     t->o->f5A0C = 1.0f;

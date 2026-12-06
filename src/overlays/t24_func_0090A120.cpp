@@ -100,7 +100,7 @@ extern "C" u32 D_0093FAD0[];
 extern "C" UnkVirt_0090A120* func_00164070(O90A120* s);
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
 extern "C" void func_008F2D00(UnkVirt_0090A120* o);
-extern "C" void func_0090A120(O90A120* self) {
+extern "C" void EnmEggFighterSword_CStateAttack_vfunc05_ENM_DAY(O90A120* self) {
     UnkVirt_0090A120* o = func_00164070(self);
     if (o->v28()) {
         switch (self->unk5C) {

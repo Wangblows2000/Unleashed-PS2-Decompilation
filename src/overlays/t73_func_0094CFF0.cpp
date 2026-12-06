@@ -91,7 +91,7 @@ inline void* GetMgr_0094CFF0() {
     }
     return D_00873234;
 }
-extern "C" void func_0094CFF0(T_0094CFF0* s) {
+extern "C" void EnmFireMaster_CStateSpawn_vfunc05_ENM_NIGH(T_0094CFF0* s) {
     Owner_0094CFF0* o = func_00164070();
     s32 st = s->state;
     if (st == 0) {

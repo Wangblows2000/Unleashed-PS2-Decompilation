@@ -53,7 +53,7 @@ inline void* GetMgr() {
     }
     return D_00873234;
 }
-extern "C" void func_00963570(T* self) {
+extern "C" void EnmReckLess_CStateSpawn_vfunc05_ENM_NIGH(T* self) {
     O* o = func_00164070(self);
     if (self->i5C == 0) {
         func_001F94D0(o->mA90, 0.92f);

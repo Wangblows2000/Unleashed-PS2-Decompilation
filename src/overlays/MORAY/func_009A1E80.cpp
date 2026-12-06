@@ -3,7 +3,7 @@ extern "C" void func_001F9760(void*, const void*);
 extern f32 D_007C2DC0[4];
 extern u8 D_0086CAC8[];
 extern u8 D_007C2DD0[];
-extern "C" u8* func_009A1E80(u8* s) {
+extern "C" u8* CVector_Construct5_MORAY(u8* s) {
     ((f32*)s)[0] = D_007C2DC0[0];
     ((f32*)s)[1] = D_007C2DC0[1];
     ((f32*)s)[2] = D_007C2DC0[2];

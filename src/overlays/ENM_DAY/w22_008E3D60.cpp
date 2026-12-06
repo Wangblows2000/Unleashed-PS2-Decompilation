@@ -25,7 +25,7 @@ extern "C" extern const C_008621F8 D_007C2DD0;
 extern "C" W22O* func_00164070(void* a);
 extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
 extern "C" void func_008E2E80(void* o, s32 a);
-extern "C" void func_008E3D60(W22S* self) {
+extern "C" void EnmSpinnerBase_CStateMove2Points_vfunc04_ENM_DAY(W22S* self) {
     W22O* o = func_00164070(self);
     self->unk8C = 0;
     self->unk84 = o->unkA9C;

@@ -3,10 +3,10 @@
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00938650 (144 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: constructor with two vtable pointers (+0x1C, +0x48), plain function: base constructor func_0093F730(this);
+// Family template: constructor with two vtable pointers (+0x1C, +0x48), plain function: base constructor EnmEggTyphoonNight_Construct_ENM_NIGH(this);
 // vptrs D_00869970 / D_008699A0; word +3264 = 0; this->unk0 = D_00872A28 ($gp word); func_001F80F0(this, temporary C_00866548 built
 // by func_00517E30(&tmp, this+2460)); func_0041BBA0(this+3188, 19, 0, 0). Returns this. TENTATIVE.
-// SYMBOL: func_00938650
+// SYMBOL: EnmEggFlameNight_Construct_ENM_NIGH
 #include "common.h"
 extern "C" u8 D_00869970[];
 extern "C" u8 D_008699A0[];
@@ -19,11 +19,11 @@ struct C_00866548 {
     C_00866548(void* src) { func_00517E30(this, src); }
     virtual ~C_00866548() {}
 };
-extern "C" void func_0093F730(u8* self);
+extern "C" void EnmEggTyphoonNight_Construct_ENM_NIGH(u8* self);
 extern "C" void func_001F80F0(void* self, const C_00866548& v);
 extern "C" void func_0041BBA0(void* p, s32 a, s32 b, s32 c);
-extern "C" u8* func_00938650(u8* self) {
-    func_0093F730(self);
+extern "C" u8* EnmEggFlameNight_Construct_ENM_NIGH(u8* self) {
+    EnmEggTyphoonNight_Construct_ENM_NIGH(self);
     *(void**)(self + 0x1C) = D_00869970;
     *(void**)(self + 0x48) = D_008699A0;
     *(u32*)(self + 3264) = 0;
@@ -36,10 +36,10 @@ extern "C" u8* func_00938650(u8* self) {
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0093BEE0 (144 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: constructor with two vtable pointers (+0x1C, +0x48), plain function: base constructor func_0093F730(this);
+// Family template: constructor with two vtable pointers (+0x1C, +0x48), plain function: base constructor EnmEggTyphoonNight_Construct_ENM_NIGH(this);
 // vptrs D_00869CD0 / D_00869D00; word +3264 = 0; this->unk0 = D_00872A30 ($gp word); func_001F80F0(this, temporary C_00866548 built
 // by func_00517E30(&tmp, this+2460)); func_0041BBA0(this+3188, 20, 0, 0). Returns this. TENTATIVE.
-// SYMBOL: func_0093BEE0
+// SYMBOL: EnmEggBlizzardNight_Construct_ENM_NIGH
 #include "common.h"
 extern "C" u8 D_00869CD0[];
 extern "C" u8 D_00869D00[];
@@ -52,11 +52,11 @@ struct C_00866548 {
     C_00866548(void* src) { func_00517E30(this, src); }
     virtual ~C_00866548() {}
 };
-extern "C" void func_0093F730(u8* self);
+extern "C" void EnmEggTyphoonNight_Construct_ENM_NIGH(u8* self);
 extern "C" void func_001F80F0(void* self, const C_00866548& v);
 extern "C" void func_0041BBA0(void* p, s32 a, s32 b, s32 c);
-extern "C" u8* func_0093BEE0(u8* self) {
-    func_0093F730(self);
+extern "C" u8* EnmEggBlizzardNight_Construct_ENM_NIGH(u8* self) {
+    EnmEggTyphoonNight_Construct_ENM_NIGH(self);
     *(void**)(self + 0x1C) = D_00869CD0;
     *(void**)(self + 0x48) = D_00869D00;
     *(u32*)(self + 3264) = 0;

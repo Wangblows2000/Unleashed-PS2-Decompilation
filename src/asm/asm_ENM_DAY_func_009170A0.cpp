@@ -14,7 +14,7 @@ extern "C" void func_002A4170(void);
 extern "C" void func_002A46F0(void);
 extern "C" void func_0067ECC8(void);
 #pragma schedule off
-extern "C" asm void func_009170A0(void) {
+extern "C" asm void EnmAirChaser_CAirChaserParam_vfunc00_ENM_DAY(void) {
     addiu sp, sp, -0x90
     lui a2, 0x94
     sd ra, 0x50(sp)

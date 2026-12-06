@@ -64,7 +64,7 @@ static inline s32 coin() {
     if (func_00680488() % 2 == 0) return 1;
     return 0;
 }
-extern "C" void func_00988A20(T* s) {
+extern "C" void BossEggBeetle_CStateDice_vfunc05_BEETLE(T* s) {
     switch (s->u5C->uD64) {
     case 0:
         if (func_00447BB0(s->u6C) && func_00447B60(s->u6C)) {

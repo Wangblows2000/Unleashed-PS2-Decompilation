@@ -77,7 +77,7 @@ s32 func_00921960(Owner_0094A2F0* o, C_00866548* v, f32 f);
 s32 func_00922850(Owner_0094A2F0* o, f32 f);
 }
 inline bool Far_0094A2F0(Owner_0094A2F0* o) { f32 r = func_0039C0D0(o->p594); return o->p594->f110 > r - 10.0f; }
-extern "C" void func_0094A2F0(T_0094A2F0* s) {
+extern "C" void EnmCureMaster_CStateDamage_vfunc05_ENM_NIGH(T_0094A2F0* s) {
     Owner_0094A2F0* o = func_00164070();
     f32 dt = D_0087006C * *func_00164090(s);
     if (o->iD78) {

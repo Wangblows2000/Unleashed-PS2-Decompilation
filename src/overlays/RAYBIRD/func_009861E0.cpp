@@ -5,7 +5,7 @@ extern "C" void func_00388EE0(void*);
 extern "C" void func_000D9530(void*);
 extern "C" void func_000D9880(void*, s32, s32, s32, s32);
 extern "C" void func_002F39F0(void*);
-extern "C" void func_009861E0(S* s) {
+extern "C" void BossEggRaybird_vfunc05_RAYBIRD(S* s) {
     if (s->uAB0 == 0) {
         if (s->uABC > 0) {
             if (s->uABC % 8 >= 3) D_00873190 = 1;

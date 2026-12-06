@@ -83,7 +83,7 @@ extern "C" s32 D_00872B6C;
 extern "C" void* func_001ED790(void*, s32, s32);
 extern "C" void* func_0016B850(void*);
 extern "C" s32 func_009941A0(void*, s32);
-extern "C" void func_0098D460(T* t) {
+extern "C" void BossDarkGaiaSecond_CStatePiyo_vfunc05_GAIA_2ND(T* t) {
     void* s = func_0016B850(func_001ED790(D_00872F48, 0, 0));
     if (t->h70 == -1) t->h70 = sndA(t->o, 1.0f);
     O* o = t->o;

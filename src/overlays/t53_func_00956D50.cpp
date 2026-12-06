@@ -49,7 +49,7 @@ inline void* GetMgr() {
     }
     return D_00873234;
 }
-extern "C" void func_00956D50(u8* self) {
+extern "C" void EnmSpookyMaster_CStateSummon_vfunc05_ENM_NIGH(u8* self) {
     u8* o = func_00164070(self);
     UnkVirt_00956D50* v = (UnkVirt_00956D50*)o;
     s32 st = *(s32*)(self + 0x60);

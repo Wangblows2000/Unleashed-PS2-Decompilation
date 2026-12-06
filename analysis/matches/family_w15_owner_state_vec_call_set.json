@@ -2,7 +2,7 @@
  "template": "src/templates/w15_owner_state_vec_call_set.cpp",
  "template_sha256": "b0392ea35c7e4429688cb9711d5a2ef6348f38a9e6d95a1b22192f61f563a7cf",
  "generated_source": "src/families/w15_owner_state_vec_call_set.cpp",
- "generated_source_sha256": "da0428058a6ec5b784e95e57afe062cb33f72567c983df1d3c119557c6a31a39",
+ "generated_source_sha256": "b8f02ac056044b47f5b803bf8bedf1a008d135728eca5710f2dfabf5a57af74e",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008F7560",
    "size": 140,
-   "symbol": "func_008F7560",
+   "symbol": "EnmEggFighterNormal_CStateAttack_vfunc04_ENM_DAY",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -33,13 +33,14 @@
    "compiled_function_sha256": "f43701fd5cd38bedf1b7773ed3bc34772202753e9b837dcfa2c9879e1c6fb627",
    "reasons": [
     "R7 .lit4:@18 (4 bytes) content verified at 0x0087082C"
-   ]
+   ],
+   "symbol_addr": "func_008F7560"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008FDE60",
    "size": 140,
-   "symbol": "func_008FDE60",
+   "symbol": "EnmEggFighterShield_CStateAttack_vfunc04_ENM_DAY",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -56,9 +57,11 @@
    "compiled_function_sha256": "f43701fd5cd38bedf1b7773ed3bc34772202753e9b837dcfa2c9879e1c6fb627",
    "reasons": [
     "R7 .lit4:@18 (4 bytes) content verified at 0x0087082C"
-   ]
+   ],
+   "symbol_addr": "func_008FDE60"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

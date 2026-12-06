@@ -146,11 +146,11 @@ extern "C" void func_00392FE0() {
 // Family template: `g(f());` with no arguments to f and no return value: two calls in a small frame.
 // 00164070 f, 00942260 g (may be the same function: both declared variadic so one declaration fits both uses; the
 // call code for these arguments is the same as with prototypes). Owners unknown; address-based free functions.
-// SYMBOL: func_009396F0
+// SYMBOL: EnmEggFlameNight_CStatePreAttack_vfunc06_ENM_NIGH
 #include "common.h"
 extern "C" void* func_00164070(...);
 extern "C" void* func_00942260(...);
-extern "C" void func_009396F0() {
+extern "C" void EnmEggFlameNight_CStatePreAttack_vfunc06_ENM_NIGH() {
     func_00942260(func_00164070());
 }
 #endif
@@ -160,11 +160,11 @@ extern "C" void func_009396F0() {
 // Family template: `g(f());` with no arguments to f and no return value: two calls in a small frame.
 // 00164070 f, 00942260 g (may be the same function: both declared variadic so one declaration fits both uses; the
 // call code for these arguments is the same as with prototypes). Owners unknown; address-based free functions.
-// SYMBOL: func_0093CF30
+// SYMBOL: EnmEggBlizzardNight_CStatePreAttack_vfunc06_ENM_NIGH
 #include "common.h"
 extern "C" void* func_00164070(...);
 extern "C" void* func_00942260(...);
-extern "C" void func_0093CF30() {
+extern "C" void EnmEggBlizzardNight_CStatePreAttack_vfunc06_ENM_NIGH() {
     func_00942260(func_00164070());
 }
 #endif
@@ -174,11 +174,11 @@ extern "C" void func_0093CF30() {
 // Family template: `g(f());` with no arguments to f and no return value: two calls in a small frame.
 // 00164070 f, 00942260 g (may be the same function: both declared variadic so one declaration fits both uses; the
 // call code for these arguments is the same as with prototypes). Owners unknown; address-based free functions.
-// SYMBOL: func_00946AE0
+// SYMBOL: EnmEggTyphoonNight_CStatePreAttack_vfunc06_ENM_NIGH
 #include "common.h"
 extern "C" void* func_00164070(...);
 extern "C" void* func_00942260(...);
-extern "C" void func_00946AE0() {
+extern "C" void EnmEggTyphoonNight_CStatePreAttack_vfunc06_ENM_NIGH() {
     func_00942260(func_00164070());
 }
 #endif

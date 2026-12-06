@@ -176,7 +176,7 @@ inline void* GetEff() {
     }
     return D_00873234;
 }
-extern "C" void func_008ECDC0(St8ECDC0* st) {
+extern "C" void EnmMoleCannon_CStateAttack_vfunc05_ENM_DAY(St8ECDC0* st) {
     O8ECDC0* o = func_00164070(st);
     if (st->i64 == 0) {
         CC_002DAA20 p;

@@ -8,7 +8,7 @@
 // 0x008E9280. Names TENTATIVE.
 // Manager singleton (as w11_mgr_release_word): pointer D_00873264, function-local static D_009481A0 built by func_002C2510,
 // dtor func_002C2570 registered with __register_global_object(obj, dtor, node D_00948690), guard byte D_00873F94.
-// SYMBOL: func_008E9280
+// SYMBOL: EnmThunderBall_CStateIdle_vfunc06_ENM_DAY
 #include "common.h"
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 struct UnkMgr_008E9280;
@@ -43,7 +43,7 @@ struct UnkMgr_008E9280 {
 struct UnkVec_008E9280 { f32 v[4]; };
 extern "C" u8* func_00164070();
 extern "C" void func_001F97A0(UnkVec_008E9280* out, void* in);
-extern "C" void func_008E9280() {
+extern "C" void EnmThunderBall_CStateIdle_vfunc06_ENM_DAY() {
     u8* o = func_00164070();
     UnkVec_008E9280 v;
     func_001F97A0(&v, o + 1312);

@@ -6,7 +6,7 @@ extern "C" s32 func_008D2A10(u8* o);
 extern "C" void func_008D1D70(u8* o, s32 a, s32 b);
 extern "C" void func_008D3010(u8* o, s32 a);
 extern "C" void func_008D4330(u8* o, s32 a, s32 b, f32 t);
-extern "C" void func_008DC5D0(u8* out, u8* o) {
+extern "C" void CStateOrder_vfunc01_ENM_NIGH(u8* out, u8* o) {
     if (*(s32*)(out + 4) != 2) {
         s32 h = *(s32*)(o + 0xFB8);
         if (*(f32*)(o + 0xA64) != 1.0f) {

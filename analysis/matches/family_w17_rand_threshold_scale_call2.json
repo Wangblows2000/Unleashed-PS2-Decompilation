@@ -2,7 +2,7 @@
  "template": "src/templates/w17_rand_threshold_scale_call2.cpp",
  "template_sha256": "2168ac59d7664aa846614b7a2a1da3b0c42ba4a0e40340dcdca6e5a70837dba2",
  "generated_source": "src/families/w17_rand_threshold_scale_call2.cpp",
- "generated_source_sha256": "fd9f5a6367f903b163677be7203408c4d4dcb8bab8c6a64d890ac88da94b44e2",
+ "generated_source_sha256": "8a6a83b87e4ec333b9c16297fb77ce5846fd236bc7657113e3c55f7b73860cd8",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x00952AD0",
    "size": 168,
-   "symbol": "func_00952AD0",
+   "symbol": "EnmSpookyMaster_CStateSleep_vfunc04_ENM_NIGH",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -30,9 +30,11 @@
    },
    "original_bytes_sha256": "277059357163433877cda5ad6c6bc3eeed28cf074a55073814ef70301ae8d349",
    "compiled_function_sha256": "60c3d0ca6df10e3dc24a4b2b4e9c224f2cf6bfd7fb922a4a4f85ccbec811f691",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00952AD0"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

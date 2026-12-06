@@ -5,13 +5,13 @@
 #if FAMILY_INSTANCE == 0
 // Family template (TENTATIVE): enemy state enter: owner = func_00164070(state); state->unk5C = 0; state->unk60 = 0;
 // func_00909EB0(owner, 16, 1, 0, 0.2f). Names UNKNOWN.
-// SYMBOL: func_0090D700
+// SYMBOL: EnmBigMother_CStateWalk_vfunc04_ENM_NIGH
 #include "common.h"
 extern "C" {
 void* func_00164070(void* state);
 void func_00909EB0(void* owner, s32 id, s32 a, s32 b, f32 t);
 }
-extern "C" void func_0090D700(u8* state) {
+extern "C" void EnmBigMother_CStateWalk_vfunc04_ENM_NIGH(u8* state) {
     void* owner = func_00164070(state);
     *(u32*)(state + 0x5C) = 0;
     *(u32*)(state + 0x60) = 0;
@@ -23,13 +23,13 @@ extern "C" void func_0090D700(u8* state) {
 #if FAMILY_INSTANCE == 1
 // Family template (TENTATIVE): enemy state enter: owner = func_00164070(state); state->unk5C = 0; state->unk60 = 0;
 // func_00909EB0(owner, 16, 1, 0, 0.2f). Names UNKNOWN.
-// SYMBOL: func_0090DAD0
+// SYMBOL: EnmBigMother_CStateChase_vfunc04_ENM_NIGH
 #include "common.h"
 extern "C" {
 void* func_00164070(void* state);
 void func_00909EB0(void* owner, s32 id, s32 a, s32 b, f32 t);
 }
-extern "C" void func_0090DAD0(u8* state) {
+extern "C" void EnmBigMother_CStateChase_vfunc04_ENM_NIGH(u8* state) {
     void* owner = func_00164070(state);
     *(u32*)(state + 0x5C) = 0;
     *(u32*)(state + 0x60) = 0;

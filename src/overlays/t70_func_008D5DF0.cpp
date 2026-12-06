@@ -65,7 +65,7 @@ void EnemyOpt_Construct(void* p, s32 a, s32 b, f32 c, f32 d);
 void func_002F3960(void* p);
 void func_0029BB30(void* p);
 void func_00388D30(void* p, s32 a, s32 b);
-void func_00916FC0(void* p);
+void EnmAirChaser_CAirChaserParam_Construct_ENM_DAY(void* p);
 void func_0067ECC8(void* p, s32 v, s32 n);
 Q8D5DF0 func_00516E40(const void* p);
 void func_001FA0B0(void* m, const C_008621F8& v);
@@ -125,7 +125,7 @@ static inline void SetupAnim(u8* p, CO_000FD090_000FD0C0& o) {
             CD_000FD0C0 t = func_000FE1A0(func_000FDA10(func_000FDA10(&o, 4), k)); \
             func_002A3540(p + 0xB0C, t.f14); \
         } }
-extern "C" u8* func_008D5DF0(u8* p, Prm8D5DF0* a) {
+extern "C" u8* EnmAirCannon_Construct_ENM_DAY(u8* p, Prm8D5DF0* a) {
     EnemyOpt_Construct(p, 1, 0, ((volatile f32*)a)[12], ((volatile f32*)a)[13]);
     *(void**)(p + 0x1C) = D_00862370;
     *(void**)(p + 0x48) = D_008623A0;

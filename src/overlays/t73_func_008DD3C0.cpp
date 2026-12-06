@@ -48,7 +48,7 @@ extern char D_009741F0[];
 f32 func_002A3640(u8* s, void* cfg, const char* name, f32 def);
 s32 func_002A4170(u8* s, void* cfg, const char* name, s32 def);
 }
-extern "C" void func_008DD3C0(u8* s, void* cfg) {
+extern "C" void CNutsNightmare_vfunc00_ENM_NIGH(u8* s, void* cfg) {
     s32 a;
     s32 b;
     *(f32*)(s + 0xC) = func_002A3640(s, cfg, D_00973E10, 1.3f);

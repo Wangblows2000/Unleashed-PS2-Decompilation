@@ -10,7 +10,7 @@ extern "C" u8* func_00164070();
 extern "C" C_00866548 func_008D0250(void* a, void* b);
 extern "C" void func_00932160(u8* o, s32 a, s32 b, s32 c, s32 d, f32 f);
 extern "C" s32 func_00922D30(u8* o, s32 t, s32 flag, s32 id);
-extern "C" void func_00958B40(u8* self) {
+extern "C" void EnmThunderMaster_CStateAttack_vfunc04_ENM_NIGH(u8* self) {
     u8* o = func_00164070();
     *(s32*)(self + 0x5C) = 0;
     *(s32*)(self + 0x64) = 0;

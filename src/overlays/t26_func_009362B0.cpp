@@ -30,7 +30,7 @@ extern "C" void func_000D9530(void* p);
 extern "C" V func_00936450(P9362B0* p);
 extern "C" void func_001FA070(M40* m, const V& v);
 extern "C" void func_000D9CF0(M40* m, void* model, u32 a, u32 b);
-extern "C" void func_009362B0(S9362B0* s) {
+extern "C" void EnmEggFlameCycloneNight_vfunc05_ENM_NIGH(S9362B0* s) {
     f32 r = func_00937B10(s);
     f32 g = func_00937B30(s);
     f32 b = func_00937B50(s);

@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template (TENTATIVE): owner = func_00164070(state); state->unk5C = 0; func_008D0250(owner + 3328, D_007C2DD0) (zero
 // vector assign, result with vptr C_00866548 discarded); owner->unk3492 = 1; func_00909EB0(owner, 0, 0, 0, 0.2f).
-// SYMBOL: func_0090DD90
+// SYMBOL: EnmBigMother_CStateDelivery_vfunc04_ENM_NIGH
 #include "common.h"
 struct C_00866548 {
     f32 x;
@@ -19,7 +19,7 @@ u8* func_00164070(void* state);
 C_00866548 func_008D0250(void* dst, const C_00866548& v);
 void func_00909EB0(void* owner, s32 a, s32 b, s32 c, f32 t);
 }
-extern "C" void func_0090DD90(u8* state) {
+extern "C" void EnmBigMother_CStateDelivery_vfunc04_ENM_NIGH(u8* state) {
     u8* o = func_00164070(state);
     *(u32*)(state + 0x5C) = 0;
     func_008D0250(o + 3328, D_007C2DD0);

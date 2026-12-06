@@ -4,10 +4,10 @@
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0093AD50 (40 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: sets bit 0 of the u16 at +4 of the owner object func_00164070(). Roles UNKNOWN.
-// SYMBOL: func_0093AD50
+// SYMBOL: EnmEggTyphoon_CStateExplode_vfunc05_ENM_DAY
 #include "common.h"
 extern "C" u8* func_00164070();
-extern "C" void func_0093AD50() {
+extern "C" void EnmEggTyphoon_CStateExplode_vfunc05_ENM_DAY() {
     u8* e = func_00164070();
     *(u16*)(e + 4) |= 1;
 }

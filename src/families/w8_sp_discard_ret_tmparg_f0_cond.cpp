@@ -6,7 +6,7 @@
 // Family template: p = func_00164070(); if (func_008F2320(p)) func_001620C0(p + 3128, CO_008D2510_008D3660(func_008F0240(p->field 2516)), 0.0f);
 // the boost::shared_ptr returned by func_001620C0 is discarded (sp_counted_base::release() inlined). Same unknown 12-byte
 // argument class as w8_sp_discard_ret_tmparg_f0. Names and types unknown.
-// SYMBOL: func_008F5D30
+// SYMBOL: EnmEggFighterNormal_CStateStandby_vfunc05_ENM_DAY
 #include "common.h"
 #ifndef DEF_W8_SP
 #define DEF_W8_SP
@@ -88,7 +88,7 @@ extern "C" u8* func_00164070();
 extern "C" s32 func_008F2320(u8* p);
 extern "C" u32 func_008F0240(u32 v);
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
-extern "C" void func_008F5D30() {
+extern "C" void EnmEggFighterNormal_CStateStandby_vfunc05_ENM_DAY() {
     u8* p = func_00164070();
     if (func_008F2320(p)) {
         func_001620C0(p + 3128, CO_008D2510_008D3660(func_008F0240(*(u32*)(p + 2516))), 0.0f);
@@ -101,7 +101,7 @@ extern "C" void func_008F5D30() {
 // Family template: p = func_00164070(); if (func_008F2320(p)) func_001620C0(p + 3128, CO_008D2510_008D3660(func_008F0240(p->field 2516)), 0.0f);
 // the boost::shared_ptr returned by func_001620C0 is discarded (sp_counted_base::release() inlined). Same unknown 12-byte
 // argument class as w8_sp_discard_ret_tmparg_f0. Names and types unknown.
-// SYMBOL: func_008FC500
+// SYMBOL: EnmEggFighterShield_CStateStandby_vfunc05_ENM_DAY
 #include "common.h"
 #ifndef DEF_W8_SP
 #define DEF_W8_SP
@@ -183,7 +183,7 @@ extern "C" u8* func_00164070();
 extern "C" s32 func_008F2320(u8* p);
 extern "C" u32 func_008F0240(u32 v);
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
-extern "C" void func_008FC500() {
+extern "C" void EnmEggFighterShield_CStateStandby_vfunc05_ENM_DAY() {
     u8* p = func_00164070();
     if (func_008F2320(p)) {
         func_001620C0(p + 3128, CO_008D2510_008D3660(func_008F0240(*(u32*)(p + 2516))), 0.0f);
@@ -196,7 +196,7 @@ extern "C" void func_008FC500() {
 // Family template: p = func_00164070(); if (func_008F2320(p)) func_001620C0(p + 3128, CO_008D2510_008D3660(func_008F0240(p->field 2516)), 0.0f);
 // the boost::shared_ptr returned by func_001620C0 is discarded (sp_counted_base::release() inlined). Same unknown 12-byte
 // argument class as w8_sp_discard_ret_tmparg_f0. Names and types unknown.
-// SYMBOL: func_009036B0
+// SYMBOL: EnmEggFighterSpring_CStateStandby_vfunc05_ENM_DAY
 #include "common.h"
 #ifndef DEF_W8_SP
 #define DEF_W8_SP
@@ -278,7 +278,7 @@ extern "C" u8* func_00164070();
 extern "C" s32 func_008F2320(u8* p);
 extern "C" u32 func_008F0240(u32 v);
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
-extern "C" void func_009036B0() {
+extern "C" void EnmEggFighterSpring_CStateStandby_vfunc05_ENM_DAY() {
     u8* p = func_00164070();
     if (func_008F2320(p)) {
         func_001620C0(p + 3128, CO_008D2510_008D3660(func_008F0240(*(u32*)(p + 2516))), 0.0f);
@@ -291,7 +291,7 @@ extern "C" void func_009036B0() {
 // Family template: p = func_00164070(); if (func_008F2320(p)) func_001620C0(p + 3128, CO_008D2510_008D3660(func_008F0240(p->field 2516)), 0.0f);
 // the boost::shared_ptr returned by func_001620C0 is discarded (sp_counted_base::release() inlined). Same unknown 12-byte
 // argument class as w8_sp_discard_ret_tmparg_f0. Names and types unknown.
-// SYMBOL: func_009088D0
+// SYMBOL: EnmEggFighterSword_CStateStandby_vfunc05_ENM_DAY
 #include "common.h"
 #ifndef DEF_W8_SP
 #define DEF_W8_SP
@@ -373,7 +373,7 @@ extern "C" u8* func_00164070();
 extern "C" s32 func_008F2320(u8* p);
 extern "C" u32 func_008F0240(u32 v);
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
-extern "C" void func_009088D0() {
+extern "C" void EnmEggFighterSword_CStateStandby_vfunc05_ENM_DAY() {
     u8* p = func_00164070();
     if (func_008F2320(p)) {
         func_001620C0(p + 3128, CO_008D2510_008D3660(func_008F0240(*(u32*)(p + 2516))), 0.0f);

@@ -4,13 +4,13 @@
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00919510 (132 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: if (this->wN0 == 1 && this->wN1) { f0(this+N2); u8 tmp[0x40]; f1(tmp, this+N3, this+N4); f2(tmp, this+N5); f2(tmp, this+N6); f3(tmp, this+N7, this+N8, 0x80000000, 0); }
-// SYMBOL: func_00919510
+// SYMBOL: EnmAirChaserLaser_vfunc05_ENM_DAY
 #include "common.h"
 extern "C" void func_000D9530(void* p);
 extern "C" void func_001FA500(void* t, void* a, void* b);
 extern "C" void func_001F9E70(void* t, void* a);
 extern "C" void func_000D9650(void* t, void* a, void* b, u32 c, u32 d);
-extern "C" void func_00919510(u8* self) {
+extern "C" void EnmAirChaserLaser_vfunc05_ENM_DAY(u8* self) {
     if (*(s32*)(self + 764) == 1) {
         if (*(u32*)(self + 760)) {
             func_000D9530(self + 400);

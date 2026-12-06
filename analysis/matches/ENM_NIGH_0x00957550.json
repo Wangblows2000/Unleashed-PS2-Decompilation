@@ -2,7 +2,7 @@
   "function": "0x00957550",
   "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
   "size": 472,
-  "symbol": "func_00957550",
+  "symbol": "EnmThunderMaster_CStateSpawn_vfunc04_ENM_NIGH",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -446,13 +446,13 @@
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "cec41c56bbd1f845330e057229d622a4ddb684411fdb05e28030e476d8fc0e62",
     "source": "src/overlays/t27_func_00957550.cpp",
-    "source_sha256": "b6add5c2dd1846d5a068b72e1d4403c9312f113cf62dddfa7663c40e79a2428e",
+    "source_sha256": "968b2884334f9e0a3061fe97a35a06f0f652f10d699a889a8b0d50c0b293664f",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "66acf18638929caad40f84ed61c59648c8e14b6b2160f7f2bd523710c4717f5b",
+    "object_sha256": "5244c6b208fc3dde8f00862621521521a4bc547196712ae5d47cd9c6a2bd7854",
     "compiled_function_sha256": "29db4925cf1de76be279d8236812cb41e2897962fdec993946e8ddd68bd8ce79"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

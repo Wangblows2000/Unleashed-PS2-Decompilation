@@ -4,10 +4,10 @@
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00918B20 (56 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (TENTATIVE): func_00164070(state) (result unused); state words +0x80, +0x60, +0x84, +0x88, +0x8C = 0.
-// SYMBOL: func_00918B20
+// SYMBOL: EnmTitan_CStateRotation_vfunc04_ENM_NIGH
 #include "common.h"
 extern "C" void* func_00164070(void* state);
-extern "C" void func_00918B20(u8* state) {
+extern "C" void EnmTitan_CStateRotation_vfunc04_ENM_NIGH(u8* state) {
     func_00164070(state);
     *(u32*)(state + 0x80) = 0;
     *(u32*)(state + 0x60) = 0;

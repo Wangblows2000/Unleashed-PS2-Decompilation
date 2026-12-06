@@ -4,7 +4,7 @@
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008E9470 (112 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: o = func_00164070(); o->vslot26(3, 0, 0, 0.2f); this->wN0 = 0; this->wN1 = 0; this->fN2 = o->unkN3 ? 1.0f : o->fN4. (vptr of o at +0x1C)
-// SYMBOL: func_008E9470
+// SYMBOL: EnmThunderBall_CStateAttack_vfunc04_ENM_DAY
 #include "common.h"
 struct W22Base_008E9470 { u8 unk0[0x1C]; };
 struct W22O_008E9470 : W22Base_008E9470 {
@@ -37,7 +37,7 @@ struct W22O_008E9470 : W22Base_008E9470 {
     virtual void unk_v26(s32 a, s32 b, s32 c, f32 d);
 };
 extern "C" W22O_008E9470* func_00164070();
-extern "C" void func_008E9470(u8* self) {
+extern "C" void EnmThunderBall_CStateAttack_vfunc04_ENM_DAY(u8* self) {
     W22O_008E9470* o = func_00164070();
     o->unk_v26(3, 0, 0, 0.2f);
     *(u32*)(self + 92) = 0;

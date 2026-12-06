@@ -53,7 +53,7 @@ inline void* GetMgr2() {
     }
     return D_00873234;
 }
-extern "C" void func_0096FE20(Self* self) {
+extern "C" void EnmSpooky_CStateDeath_vfunc05_ENM_NIGH(Self* self) {
     O* o = func_00164070(self);
     f32 dt = 0.016666668f * *func_00164090(self);
     s32 st = self->i60;

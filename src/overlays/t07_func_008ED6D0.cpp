@@ -15,7 +15,7 @@ extern "C" V3 func_001F97A0(void* p);
 extern "C" void func_002C5D30(s32 id, V3* v, s32 a, s32 b, f32 f);
 extern "C" void* D_008713BC;
 extern "C" u8* D_00872F48;
-extern "C" void func_008ED6D0(u8* self) {
+extern "C" void EnmMoleCannon_CStateHide_vfunc04_ENM_DAY(u8* self) {
     UnkVirt_008ED6D0* o = func_00164070(self);
     o->v26(4, 0, 1, 0.2f);
     if (D_008713BC && *(s32*)(D_00872F48 + 0x34) == 0) {

@@ -54,7 +54,7 @@ f32 func_002A37F0(void* self, void* src, const char* key, s32 i, const char* nam
 f32 ScriptTable_GetNestedFloat(void* self, void* src, const char* key, s32 i, const char* name, const char* name2, f32 def);
 s32 func_002A46F0(void* self, void* src, const char* key, s32 i, const char* name, s32 def);
 }
-extern "C" void func_008DDBA0(S_008DDBA0* self, void* src) {
+extern "C" void CNutsNightmareBattle_vfunc00_ENM_NIGH(S_008DDBA0* self, void* src) {
     s32 i;
     s32 k;
     s32 j;

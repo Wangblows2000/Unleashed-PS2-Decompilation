@@ -6,7 +6,7 @@
 // Family template (TENTATIVE): owner = func_00164070(state); owner->unk3060 = 1; state->unk5C = 0; state->unk60 = 0;
 // state->unk64 = 2.0f; func_0023B0D0(owner, 0); func_008DF4F0(owner); owner->unk3028 = 1; owner->unk3212 = 0;
 // owner->unk2852 = func_002EEC50()->unk1C; func_008E5C70(owner, 1, 0, 0, 0.2f). Names UNKNOWN.
-// SYMBOL: func_008ED8C0
+// SYMBOL: EnmDarkFloatCannon_CStateDeath_vfunc04_ENM_NIGH
 #include "common.h"
 struct W9Params1C {
     u8 unk0[0x1C];
@@ -19,7 +19,7 @@ void func_008DF4F0(void* owner);
 W9Params1C* func_002EEC50();
 void func_008E5C70(void* owner, s32 a, s32 b, s32 c, f32 t);
 }
-extern "C" void func_008ED8C0(u8* state) {
+extern "C" void EnmDarkFloatCannon_CStateDeath_vfunc04_ENM_NIGH(u8* state) {
     u8* o = func_00164070(state);
     *(u32*)(o + 3060) = 1;
     *(u32*)(state + 0x5C) = 0;
@@ -39,7 +39,7 @@ extern "C" void func_008ED8C0(u8* state) {
 // Family template (TENTATIVE): owner = func_00164070(state); owner->unk3060 = 1; state->unk5C = 0; state->unk60 = 0;
 // state->unk64 = 2.0f; func_0023B0D0(owner, 0); func_008DF4F0(owner); owner->unk3028 = 1; owner->unk3212 = 0;
 // owner->unk2852 = func_002EEE00()->unk1C; func_008FBF00(owner, 1, 0, 0, 0.2f). Names UNKNOWN.
-// SYMBOL: func_009037F0
+// SYMBOL: EnmThunderFloat_CStateDeath_vfunc04_ENM_NIGH
 #include "common.h"
 struct W9Params1C {
     u8 unk0[0x1C];
@@ -52,7 +52,7 @@ void func_008DF4F0(void* owner);
 W9Params1C* func_002EEE00();
 void func_008FBF00(void* owner, s32 a, s32 b, s32 c, f32 t);
 }
-extern "C" void func_009037F0(u8* state) {
+extern "C" void EnmThunderFloat_CStateDeath_vfunc04_ENM_NIGH(u8* state) {
     u8* o = func_00164070(state);
     *(u32*)(o + 3060) = 1;
     *(u32*)(state + 0x5C) = 0;

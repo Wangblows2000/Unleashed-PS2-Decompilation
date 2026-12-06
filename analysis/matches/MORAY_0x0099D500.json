@@ -2,7 +2,7 @@
   "function": "0x0099D500",
   "module": "PS2ROOT/BIN/MORAY.BIN",
   "size": 44,
-  "symbol": "func_0099D500",
+  "symbol": "BossMoray_CStateFreeze_vfunc04_MORAY",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -31,13 +31,13 @@
     "executable_sha256": "04c01f1ef474b3bf07ce08b390dbed0ef31dbf49bd2855ea0ae17bc0285905df",
     "original_bytes_sha256": "c6ca2e6ff71a2bd05e52834562b7aa475dd44e127a2946ffa3fba947820e7fe8",
     "source": "src/overlays/MORAY/func_0099D500.cpp",
-    "source_sha256": "902bbab8db34b54e162093492668ed26a3af32e7a02939cceea43d4c440b08c6",
+    "source_sha256": "039dbd62409447261cd580a782bb9027a712a26015523f915a25050308426745",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "fd51c9b620c6bbeb2d0be8835439b4039e49ff63867e9e9ca560f525dd8e65ad",
+    "object_sha256": "9f694968752ec4f818576869403f77025df8b75dfdd25503dc7c19ed9c88abc3",
     "compiled_function_sha256": "d1068410ab5207fe45a203cb49a52609e883524137c495c5c1754ec537f423f2"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-25"
+  "date": "2026-12-06"
 }

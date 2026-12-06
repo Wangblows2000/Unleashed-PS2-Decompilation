@@ -7,7 +7,7 @@
 // C_008621F8 assigned, copy discarded); unk70 = 0; f5C/f80/f84 copied from e->unkC34 params (+0x14/+0x18/+0x1C);
 // motion id 13 if func_008F2030(e) else 12, e->v26(id, 1, 0, 0.2f); unk88 = 0; func_00164070(this)->unkAA8 = 1.
 // Roles UNKNOWN (TENTATIVE).
-// SYMBOL: func_008F65F0
+// SYMBOL: EnmEggFighterNormal_CStateSideSlideAppear_vfunc04_ENM_DAY
 #include "common.h"
 struct C_008621F8 {
     u32 unk0[3];
@@ -55,7 +55,7 @@ struct W10EpEnemy_008F65F0 : W10EpBase {
 extern "C" W10EpEnemy_008F65F0* func_00164070(W10EpState* s);
 extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
 extern "C" s32 func_008F2030(W10EpEnemy_008F65F0* e);
-extern "C" void func_008F65F0(W10EpState* self) {
+extern "C" void EnmEggFighterNormal_CStateSideSlideAppear_vfunc04_ENM_DAY(W10EpState* self) {
     W10EpEnemy_008F65F0* e = func_00164070(self);
     func_008CF260(self->unk60, e->unkAE0);
     self->unk70 = 0;
@@ -75,7 +75,7 @@ extern "C" void func_008F65F0(W10EpState* self) {
 // C_008621F8 assigned, copy discarded); unk70 = 0; f5C/f80/f84 copied from e->unkC34 params (+0x14/+0x18/+0x1C);
 // motion id 22 if func_008F2030(e) else 21, e->v26(id, 1, 0, 0.2f); unk88 = 0; func_00164070(this)->unkAA8 = 1.
 // Roles UNKNOWN (TENTATIVE).
-// SYMBOL: func_00903DE0
+// SYMBOL: EnmEggFighterSpring_CStateSideSlideAppear_vfunc04_ENM_DAY
 #include "common.h"
 struct C_008621F8 {
     u32 unk0[3];
@@ -123,7 +123,7 @@ struct W10EpEnemy_00903DE0 : W10EpBase {
 extern "C" W10EpEnemy_00903DE0* func_00164070(W10EpState* s);
 extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
 extern "C" s32 func_008F2030(W10EpEnemy_00903DE0* e);
-extern "C" void func_00903DE0(W10EpState* self) {
+extern "C" void EnmEggFighterSpring_CStateSideSlideAppear_vfunc04_ENM_DAY(W10EpState* self) {
     W10EpEnemy_00903DE0* e = func_00164070(self);
     func_008CF260(self->unk60, e->unkAE0);
     self->unk70 = 0;
@@ -143,7 +143,7 @@ extern "C" void func_00903DE0(W10EpState* self) {
 // C_008621F8 assigned, copy discarded); unk70 = 0; f5C/f80/f84 copied from e->unkC34 params (+0x14/+0x18/+0x1C);
 // motion id 18 if func_008F2030(e) else 17, e->v26(id, 1, 0, 0.2f); unk88 = 0; func_00164070(this)->unkAA8 = 1.
 // Roles UNKNOWN (TENTATIVE).
-// SYMBOL: func_00909130
+// SYMBOL: EnmEggFighterSword_CStateSideSlideAppear_vfunc04_ENM_DAY
 #include "common.h"
 struct C_008621F8 {
     u32 unk0[3];
@@ -191,7 +191,7 @@ struct W10EpEnemy_00909130 : W10EpBase {
 extern "C" W10EpEnemy_00909130* func_00164070(W10EpState* s);
 extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
 extern "C" s32 func_008F2030(W10EpEnemy_00909130* e);
-extern "C" void func_00909130(W10EpState* self) {
+extern "C" void EnmEggFighterSword_CStateSideSlideAppear_vfunc04_ENM_DAY(W10EpState* self) {
     W10EpEnemy_00909130* e = func_00164070(self);
     func_008CF260(self->unk60, e->unkAE0);
     self->unk70 = 0;

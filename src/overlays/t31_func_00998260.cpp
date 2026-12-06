@@ -17,7 +17,7 @@ inline void Play(int h, Sub* s, V* v, const C_0086F090* p) {
     func_00298CE0(1.0471336841583252f, h, s->id, &v[2], &v[1], &v[0]);
 }
 extern "C" void func_00988BD0(O*, int, int, int, f32);
-extern "C" void func_00998260(void*, O* o) {
+extern "C" void CDarkGaiaSecondOpenEyeCam_vfunc01_GAIA_2ND(void*, O* o) {
     V v[3];
     o->flag = 0;
     int h = D_00872CE8->h;

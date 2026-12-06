@@ -36,7 +36,7 @@ extern "C" void func_00984190(void);
 extern "C" void func_00985040(void);
 extern "C" void func_00985AF0(void);
 #pragma schedule off
-extern "C" asm void func_009913D0(void) {
+extern "C" asm void CVector_Construct_PHOENIX(void) {
     addiu sp, sp, -0x2A0
     daddu a2, zero, zero
     sd ra, 0x50(sp)

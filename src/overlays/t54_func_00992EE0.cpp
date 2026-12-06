@@ -60,7 +60,7 @@ extern "C" SP func_001620C0(void*, const CO_0098D2F0_0098F3A0&, f32);
 extern "C" void func_00278B40(O*, const C_0086C1D8*);
 extern "C" void func_00278BB0(O*, const R*);
 extern "C" void func_00279180(O*);
-extern "C" void func_00992EE0(T* s) {
+extern "C" void BossEggBeetleDice_CStateShoot_vfunc05_BEETLE(T* s) {
     C_0086C1D8 pos;
     O* o = s->u5C;
     R q;

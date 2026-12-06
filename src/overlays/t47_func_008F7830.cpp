@@ -88,7 +88,7 @@ extern "C" s32 func_008F24D0(void* p);
 extern "C" s32 func_008F2350(void* p);
 extern "C" s32 func_008F2160(void* p, void* q, f32 f);
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
-extern "C" void func_008F7830(void* arg) {
+extern "C" void EnmEggFighterNormal_CStateAttackEndWait_vfunc05_ENM_DAY(void* arg) {
     UnkVirt_008F7830* o = func_00164070(arg);
     u8* p = (u8*)o;
     if (o->v28()) {

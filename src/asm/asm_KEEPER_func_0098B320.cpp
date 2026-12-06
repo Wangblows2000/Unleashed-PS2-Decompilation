@@ -57,7 +57,7 @@ extern "C" void func_00991D20(void);
 extern "C" void func_00992D50(void);
 extern "C" void func_0099AF30(void);
 #pragma schedule off
-extern "C" asm void func_0098B320(void) {
+extern "C" asm void BossDarkGaiaThonic_Construct_KEEPER(void) {
     addiu sp, sp, -0x280
     daddu a2, zero, zero
     sd ra, 0x50(sp)

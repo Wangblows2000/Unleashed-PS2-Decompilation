@@ -90,7 +90,7 @@ extern "C" UnkVirt_00934D60* func_00164070(void* self);
 extern "C" V934D60 func_001F97A0(void* src);
 extern "C" s32 func_002C5D30(s32 id, const V934D60* p, s32 a, s32 b, f32 c);
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
-extern "C" void func_00934D60(void* self) {
+extern "C" void EnmEggFighterMissile_CStateBlow_vfunc05_ENM_DAY(void* self) {
     UnkVirt_00934D60* o = func_00164070(self);
     if (o->v28()) {
         if (D_008713BC && D_00872F48->unk34 == 0) {

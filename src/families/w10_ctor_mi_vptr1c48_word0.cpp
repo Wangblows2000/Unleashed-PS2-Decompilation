@@ -5,17 +5,17 @@
 #if FAMILY_INSTANCE == 0
 // Family template: constructor of a class with two vtable pointers (+0x1C primary, +0x48 secondary: multiple
 // inheritance), written out as a plain function because the vtable and constructor naming conventions cannot both
-// verify: g = D_0093DD20 (read once); base constructor func_008E1D90(this, a, g); vptrs D_00862AE0 / D_00862B10; this->unk0 = g;
+// verify: g = D_0093DD20 (read once); base constructor CVector_Construct2_ENM_DAY(this, a, g); vptrs D_00862AE0 / D_00862B10; this->unk0 = g;
 // returns this. Interpretation TENTATIVE.
-// SYMBOL: func_008E17D0
+// SYMBOL: EnmSpinner_Construct_ENM_DAY
 #include "common.h"
 extern "C" u32 D_0093DD20[];
 extern "C" u8 D_00862AE0[];
 extern "C" u8 D_00862B10[];
-extern "C" void func_008E1D90(u8* self, void* a, u32 g);
-extern "C" u8* func_008E17D0(u8* self, void* a) {
+extern "C" void CVector_Construct2_ENM_DAY(u8* self, void* a, u32 g);
+extern "C" u8* EnmSpinner_Construct_ENM_DAY(u8* self, void* a) {
     u32 g = D_0093DD20[0];
-    func_008E1D90(self, a, g);
+    CVector_Construct2_ENM_DAY(self, a, g);
     *(void**)(self + 0x1C) = D_00862AE0;
     *(void**)(self + 0x48) = D_00862B10;
     *(u32*)self = g;
@@ -27,17 +27,17 @@ extern "C" u8* func_008E17D0(u8* self, void* a) {
 #if FAMILY_INSTANCE == 1
 // Family template: constructor of a class with two vtable pointers (+0x1C primary, +0x48 secondary: multiple
 // inheritance), written out as a plain function because the vtable and constructor naming conventions cannot both
-// verify: g = D_0093E6B0 (read once); base constructor func_008E1D90(this, a, g); vptrs D_00862FA0 / D_00862FD0; this->unk0 = g;
+// verify: g = D_0093E6B0 (read once); base constructor CVector_Construct2_ENM_DAY(this, a, g); vptrs D_00862FA0 / D_00862FD0; this->unk0 = g;
 // returns this. Interpretation TENTATIVE.
-// SYMBOL: func_008E74B0
+// SYMBOL: EnmSpanner_Construct_ENM_DAY
 #include "common.h"
 extern "C" u32 D_0093E6B0[];
 extern "C" u8 D_00862FA0[];
 extern "C" u8 D_00862FD0[];
-extern "C" void func_008E1D90(u8* self, void* a, u32 g);
-extern "C" u8* func_008E74B0(u8* self, void* a) {
+extern "C" void CVector_Construct2_ENM_DAY(u8* self, void* a, u32 g);
+extern "C" u8* EnmSpanner_Construct_ENM_DAY(u8* self, void* a) {
     u32 g = D_0093E6B0[0];
-    func_008E1D90(self, a, g);
+    CVector_Construct2_ENM_DAY(self, a, g);
     *(void**)(self + 0x1C) = D_00862FA0;
     *(void**)(self + 0x48) = D_00862FD0;
     *(u32*)self = g;

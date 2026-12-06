@@ -25,7 +25,7 @@ void func_008F1960(u8* o, s32 a, s32 b, s32 c, f32 f);
 s32 func_008F2790(u8* o, s32 a);
 void func_008F1B80(u8* o, s32 a);
 }
-extern "C" void func_008F8360(u8* self) {
+extern "C" void EnmKillerBee_CStateDamage_vfunc05_ENM_NIGH(u8* self) {
     u8* o = func_00164070(self);
     *(f32*)(self + 0x5C) += 0.016666668f * *func_00164090(self);
     if (*(s32*)(o + 0xA18) != 0) {

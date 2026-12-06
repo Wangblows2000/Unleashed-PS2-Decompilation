@@ -105,7 +105,7 @@ extern u32 D_0093DE88[];
 extern "C" W21E* func_00164070();
 extern "C" void func_008E2E80(void* e, s32 a);
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
-extern "C" void func_008E4790(W21Self* self) {
+extern "C" void EnmSpinnerBase_CStateFindMoveLinear_vfunc04_ENM_DAY(W21Self* self) {
     W21E* e = func_00164070();
     if (!e->unk9DC) {
         func_001620C0(e->unkA24, CO_008D2510_008D3660(D_0093DE88[e->unk9E0]), 0.0f);

@@ -25,7 +25,7 @@ extern "C" void func_0092A120(void);
 extern "C" void func_0092AC70(void);
 extern "C" void func_0092C160(void);
 #pragma schedule off
-extern "C" asm void func_0094E410(void) {
+extern "C" asm void EnmFireMaster_CStateAttack_vfunc05_ENM_NIGH(void) {
     addiu sp, sp, -0x100
     sd ra, 0x20(sp)
     sq s1, 0x10(sp)

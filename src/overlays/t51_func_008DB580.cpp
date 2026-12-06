@@ -70,7 +70,7 @@ void func_008D0720(O* o);
 void func_00278B20(O* o, void* p);
 void func_00278B80(O* o, void* p);
 }
-extern "C" void func_008DB580(T* self, O* o) {
+extern "C" void CStateDeath_vfunc01_ENM_NIGH(T* self, O* o) {
     o->fCC0 *= 0.92f;
     o->fCC8 *= 0.92f;
     f32 dt = o->fA54;

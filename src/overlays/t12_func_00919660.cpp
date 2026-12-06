@@ -7,7 +7,7 @@ extern "C" f32 func_001F96E0(void* a, void* b);
 extern "C" void func_00913110(u8* o, s32 mode, s32 b, s32 c, f32 f);
 extern "C" void func_00914400(u8* o, s32 id, s32 a);
 extern "C" void func_009122B0(u8* o, void* a);
-extern "C" void func_00919660(u8* self) {
+extern "C" void EnmTitan_CStateDamage_vfunc04_ENM_NIGH(u8* self) {
     u8* o = func_00164070(self);
     *(s32*)(self + 0x5C) = 0;
     if (func_00278A50(o) != 0) {

@@ -55,7 +55,7 @@ struct P_00935160 {
     f32 f64;
     f32 f68;
 };
-extern "C" void func_00935160(P_00935160* p, void* src) {
+extern "C" void CNutsThunderMaster_vfunc00_ENM_NIGH(P_00935160* p, void* src) {
     p->fC = func_002A3640(p, src, D_0097D690, 3.0f);
     p->f10 = func_002A3640(p, src, D_0097D6A0, 1.5f);
     p->f14 = (f32)(s32)(182.04443359375f * func_002A3640(p, src, D_0097D6B0, 5.0f));

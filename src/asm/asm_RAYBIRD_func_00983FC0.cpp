@@ -46,7 +46,7 @@ extern "C" void func_0067ECC8(void);
 extern "C" void func_0098B630(void);
 extern "C" void func_0098C4B0(void);
 #pragma schedule off
-extern "C" asm void func_00983FC0(void) {
+extern "C" asm void CVector_Construct_RAYBIRD(void) {
     addiu sp, sp, -0xF0
     daddu a2, zero, zero
     sd ra, 0x30(sp)

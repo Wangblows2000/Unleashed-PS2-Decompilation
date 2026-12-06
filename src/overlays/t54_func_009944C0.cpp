@@ -87,7 +87,7 @@ W15RsFunction func_00996C50();
 W15RsFunction func_00996DD0();
 W15RsFunction func_00996F50();
 }
-extern "C" char* func_009944C0(char* p, void* owner, const void* pos, const void* rot, s32 mode, s32 n) {
+extern "C" char* BossEggBeetleMissile_Construct_BEETLE(char* p, void* owner, const void* pos, const void* rot, s32 mode, s32 n) {
     Enemy_Construct2(p, 0, 0.0f, 0.0f);
     *(void**)(p + 0x1C) = D_0086C890;
     *(void**)(p + 0x48) = D_0086C8C0;

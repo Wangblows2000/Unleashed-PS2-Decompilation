@@ -20,7 +20,7 @@ extern "C" V func_008D29C0(void* p);
 extern "C" s32 func_00921960(u8* o, const V& v, f32 r);
 extern "C" V func_008D0250(void* a, const void* b);
 extern "C" void func_00925AE0(u8* o, s32 a, s32 b, s32 c, s32 d, f32 f);
-extern "C" void func_00957270(u8* self) {
+extern "C" void EnmSpookyMaster_CStateEvilDie_vfunc05_ENM_NIGH(u8* self) {
     u8* o = func_00164070(self);
     V t = func_00922820(o);
     if (!func_002F9570()) {

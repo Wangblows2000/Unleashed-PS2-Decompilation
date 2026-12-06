@@ -2,7 +2,7 @@
  "template": "src/templates/w9_state_enter_reset_vectors.cpp",
  "template_sha256": "c6a94d460c5c989bccbe106429eedb942f4c112a4869b9e6d1f4abf07f7a94fb",
  "generated_source": "src/families/w9_state_enter_reset_vectors.cpp",
- "generated_source_sha256": "1f607bb50cae5d49b37693a80a2d0f02e9256957be48824319401fde72a30b77",
+ "generated_source_sha256": "e72a581e1aaf9554362f3ba86799991f6e82ed705cd7132a8b721e3b0277b871",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x008EB230",
    "size": 216,
-   "symbol": "func_008EB230",
+   "symbol": "EnmDarkFloatCannon_CStateSpawn_vfunc04_ENM_NIGH",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -36,9 +36,11 @@
    "compiled_function_sha256": "c25ce0afb834a31cbe92a7c56bcabc219593eeab58078203628ae946673cd0a9",
    "reasons": [
     "R7 .lit4:@26 (4 bytes) content verified at 0x00870468"
-   ]
+   ],
+   "symbol_addr": "func_008EB230"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

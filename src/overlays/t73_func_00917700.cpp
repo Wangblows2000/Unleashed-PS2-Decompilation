@@ -105,7 +105,7 @@ inline void* GetMgr_00917700() {
     }
     return D_00873234;
 }
-extern "C" void func_00917700(T_00917700* s) {
+extern "C" void EnmTitan_CStateSpawn_vfunc04_ENM_NIGH(T_00917700* s) {
     Owner_00917700* o = func_00164070();
     o->i1140 = 1;
     o->i1144 = 1;

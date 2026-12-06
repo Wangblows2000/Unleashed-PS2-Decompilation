@@ -42,7 +42,7 @@ extern "C" void func_00681890(void);
 extern "C" void func_00984220(void);
 extern "C" void func_00985B10(void);
 #pragma schedule off
-extern "C" asm void func_0098D870(void) {
+extern "C" asm void BossMoray_Construct_MORAY(void) {
     addiu sp, sp, -0x2F0
     daddu a2, zero, zero
     sd ra, 0x50(sp)

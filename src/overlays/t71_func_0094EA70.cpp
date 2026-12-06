@@ -27,7 +27,7 @@ inline void Sub(u8* o, f32 d) {
         *(s32*)(o + 0xD74) = 1;
     }
 }
-extern "C" void func_0094EA70(u8* self) {
+extern "C" void EnmFireMaster_CStateDamage_vfunc04_ENM_NIGH(u8* self) {
     u8* o = func_00164070(self);
     *(s32*)(self + 0x5C) = 0;
     *(s32*)(self + 0x64) = 0;

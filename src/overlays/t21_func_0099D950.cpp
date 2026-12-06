@@ -41,7 +41,7 @@ extern "C" f32 func_0098D430(S* s);
 extern "C" s32 func_0098D780(S* s, s32 a, s32 b, s32 c);
 extern "C" void func_00987A10(S* s);
 extern "C" void func_009862B0(S* s, s32 a);
-extern "C" void func_0099D950() {
+extern "C" void BossMoray_CStateDamage_vfunc05_MORAY() {
     S* s = func_00164070();
     if (s->uA54 == 1) {
         M m;

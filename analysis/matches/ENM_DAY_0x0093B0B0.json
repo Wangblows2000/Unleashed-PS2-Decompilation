@@ -2,7 +2,7 @@
   "function": "0x0093B0B0",
   "module": "PS2ROOT/BIN/ENM_DAY.BIN",
   "size": 484,
-  "symbol": "func_0093B0B0",
+  "symbol": "EnmEggTyphoon_CStateAttack_vfunc05_ENM_DAY",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -213,13 +213,13 @@
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "3516753c5c6829c62212dcb105dedd7c7f1d9c5cb64ab2648a528790ad7b67eb",
     "source": "src/overlays/t25_func_0093B0B0.cpp",
-    "source_sha256": "f804baec423648e53a72c2935f938152c762d254c5eb8b89fa15664b41004c6c",
+    "source_sha256": "d2852b6ed2a5bb0cabbe3b7ac3f544994aa197dfdd0973f7504fd733903f4317",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "ac41a7abba2106e4aa6cdb1434c5fb14ca6015602101ba9ad05f495c56ad49bf",
+    "object_sha256": "569346d1913a229f13e0e2a2a80b0f2794d3e3c271e58b1221edca2907b0ab7c",
     "compiled_function_sha256": "1db1bada077c320a7021b5ca6527e1cbfbd8a8fa1485fbc376774beceb0c5271"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

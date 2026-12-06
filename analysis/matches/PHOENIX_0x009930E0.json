@@ -2,7 +2,7 @@
   "function": "0x009930E0",
   "module": "PS2ROOT/BIN/PHOENIX.BIN",
   "size": 76,
-  "symbol": "func_009930E0",
+  "symbol": "BossPhoenix_vfunc05_PHOENIX",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -42,13 +42,13 @@
     "executable_sha256": "d2de0284bc1783e04b1fa55aff130d5ae72cc461acc9fbf7bf5e640e323e45fa",
     "original_bytes_sha256": "4ab65e1fbbd45e077c4aa4605eab140ab071f2eb963086cc6e3a449221bb7f88",
     "source": "src/overlays/PHOENIX/func_009930E0.cpp",
-    "source_sha256": "dd8eb882b416329534f3591686cafff72fc1da01ea0b486cd0a453c27d3b545f",
+    "source_sha256": "c21c131b593362a825e59d7545f084efdd68f61ab36491a0cf3039fa92eec074",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "ff4997f5b5abb5f4ee04aeaf809a655f03fbc4a64cf737e361c2a7e80ca8eedc",
+    "object_sha256": "e3b862b6720e670c35a6ed5a459ff65b1e4300ef67495703c76b849ce3210207",
     "compiled_function_sha256": "0d7abbffd6a09ad2988922aaf9cab681f733a0ba2e2bab2214e42f410fbfc2db"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

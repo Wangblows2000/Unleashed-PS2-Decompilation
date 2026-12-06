@@ -4,12 +4,12 @@
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008DEDB0 (64 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: e = func_00164070() (owner); func_008D1F40(e, e + 0xAA8, 2, 0); func_008D1060(e). Roles UNKNOWN.
-// SYMBOL: func_008DEDB0
+// SYMBOL: EnmEggFlame_CStateAttack_vfunc06_ENM_DAY
 #include "common.h"
 extern "C" u8* func_00164070();
 extern "C" void func_008D1F40(u8* e, void* p, s32 a, s32 b);
 extern "C" void func_008D1060(u8* e);
-extern "C" void func_008DEDB0() {
+extern "C" void EnmEggFlame_CStateAttack_vfunc06_ENM_DAY() {
     u8* e = func_00164070();
     func_008D1F40(e, e + 0xAA8, 2, 0);
     func_008D1060(e);
@@ -19,12 +19,12 @@ extern "C" void func_008DEDB0() {
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008E10B0 (64 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: e = func_00164070() (owner); func_008D1F40(e, e + 0xAA8, 2, 0); func_008D1060(e). Roles UNKNOWN.
-// SYMBOL: func_008E10B0
+// SYMBOL: EnmEggBlizzard_CStateAttack_vfunc06_ENM_DAY
 #include "common.h"
 extern "C" u8* func_00164070();
 extern "C" void func_008D1F40(u8* e, void* p, s32 a, s32 b);
 extern "C" void func_008D1060(u8* e);
-extern "C" void func_008E10B0() {
+extern "C" void EnmEggBlizzard_CStateAttack_vfunc06_ENM_DAY() {
     u8* e = func_00164070();
     func_008D1F40(e, e + 0xAA8, 2, 0);
     func_008D1060(e);

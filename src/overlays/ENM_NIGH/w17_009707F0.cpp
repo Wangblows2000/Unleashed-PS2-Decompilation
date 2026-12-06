@@ -9,7 +9,7 @@ extern "C" u8 D_007C2DD0[];
 extern "C" u8* func_00164070();
 extern "C" C_00866548 func_008D0250(void* a, void* b);
 extern "C" void func_00969BF0(u8* o, s32 id, s32 flag, s32 c, f32 t);
-extern "C" void func_009707F0() {
+extern "C" void EnmSpooky_CStateCatched_vfunc05_ENM_NIGH() {
     u8* o = func_00164070();
     func_008D0250(o + 0xA70, D_007C2DD0);
     s32 id = -1;

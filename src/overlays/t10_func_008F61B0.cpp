@@ -9,7 +9,7 @@ extern "C" u8* func_00164070();
 extern "C" s32 func_00680488();
 extern "C" void func_008F1960(u8* o, s32 a, s32 b, s32 c, f32 t);
 extern "C" C_00866548 func_008D0250(void* a, void* b);
-extern "C" void func_008F61B0(u8* t) {
+extern "C" void EnmKillerBee_CStateIdle_vfunc04_ENM_NIGH(u8* t) {
     u8* o = func_00164070();
     *(s32*)(t + 0x5C) = 0;
     *(s32*)(t + 0x60) = 0;

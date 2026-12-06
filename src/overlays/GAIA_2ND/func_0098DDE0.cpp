@@ -180,7 +180,7 @@ extern "C" void* D_00872F48;
 extern "C" R* func_001ED790(void* g, s32 a, s32 b);
 struct T { u8 p[0x1021]; u8 u1021; u8 u1022; };
 struct O { u8 p[0x5C]; T* w5C; };
-extern "C" void func_0098DDE0(O* s) {
+extern "C" void BossDarkGaiaSecond_CStateOpenEye_vfunc06_GAIA_2ND(O* s) {
     C_0086EE00 a(1);
     func_001ED790(D_00872F48, 0, 0)->v105(&a);
     R* r = func_001ED790(D_00872F48, 0, 0);

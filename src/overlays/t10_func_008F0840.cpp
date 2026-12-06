@@ -27,7 +27,7 @@ extern "C" f32 func_00278A40(O* o);
 extern "C" u8* func_002EE230();
 extern "C" C_00866548 func_008D1D10(void* a, const C_00866548& b);
 extern "C" void func_0041BD50(void* p, const C_00866548& v, f32 a, f32 b);
-extern "C" void func_008F0840(O* o) {
+extern "C" void EnmKillerBee_vfunc05_ENM_NIGH(O* o) {
     u8* p = (u8*)o;
     if (*(s32*)(p + 0xA20) == 0) return;
     if (*(s32*)(p + 0xA28) == 0) return;

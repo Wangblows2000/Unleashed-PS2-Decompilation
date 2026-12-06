@@ -1,4 +1,4 @@
-/* w22: ENM_DAY 0x008F1950. Allocates a 0x9F0-byte object (new + out-of-line constructor func_00929180), stores it at +0xBD0 and sets +0xAB8. Roles TENTATIVE. */
+/* w22: ENM_DAY 0x008F1950. Allocates a 0x9F0-byte object (new + out-of-line constructor CEnmThunderShield_Construct_ENM_DAY), stores it at +0xBD0 and sets +0xAB8. Roles TENTATIVE. */
 #include "common.h"
 extern "C" void* func_0010BB70(void* a);
 struct CC_00929180 { u8 raw[0x9F0]; CC_00929180(void* a, void* b, s32 c, s32 d, u32 e, f32 f, f32 g); };

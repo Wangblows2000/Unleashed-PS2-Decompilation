@@ -8,7 +8,7 @@ struct S {
 extern "C" void func_00388EE0(void*);
 extern "C" void func_000D9530(void*);
 extern "C" void func_000D9720(void*, void*, u32, s32, s32);
-extern "C" void func_00992290(S* s) {
+extern "C" void BossEggBeetleDice_vfunc05_BEETLE(S* s) {
     if (!s->a() || !s->b()) return;
     if (s->wE8) {
         func_00388EE0(s->w720);

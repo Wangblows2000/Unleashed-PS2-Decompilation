@@ -8,7 +8,7 @@
 // then func_008D1F40(o, o + 2720, 0, 0). Seed ENM_DAY 0x0093AD80. Names UNKNOWN.
 // Manager singleton (as w11_mgr_release_word): pointer D_00873234, function-local static D_00948170 built by func_002AF3C0,
 // dtor func_002AF400 registered with __register_global_object(obj, dtor, node D_00948CD0), guard byte D_00873F90.
-// SYMBOL: func_0093AD80
+// SYMBOL: EnmEggTyphoon_CStatePreAttack_vfunc04_ENM_DAY
 #include "common.h"
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 struct UnkMgr_0093AD80;
@@ -39,7 +39,7 @@ extern "C" W15Enemy_0093AD80* func_00164070(void* self);
 extern "C" void func_008D1320(UnkMtx_0093AD80* out, W15Enemy_0093AD80* o);
 extern "C" s32 func_002AF780(UnkMgr_0093AD80* g, s32 a, UnkMtx_0093AD80* m, s32 b, s32 c);
 extern "C" void func_008D1F40(W15Enemy_0093AD80* o, void* p, s32 a, s32 b);
-extern "C" void func_0093AD80(u8* s) {
+extern "C" void EnmEggTyphoon_CStatePreAttack_vfunc04_ENM_DAY(u8* s) {
     W15Enemy_0093AD80* o = func_00164070(s);
     *(s32*)(s + 92) = 0;
     UnkMtx_0093AD80 m;

@@ -29,16 +29,16 @@ void func_00987D60(void* p);
 void func_00995480(void* p);
 void NNOptMotionObject_Destruct(void* p, s32 a);
 void func_005396D0(void* p, void* dtor, s32 size, s32 n);
-void func_00985450(void* p, s32 a);
+void CVector_Destruct2_GAIA_2ND(void* p, s32 a);
 void func_002A34F0(void* p, s32 a);
 void func_0098A7F0(void* p, s32 a);
 void func_009850C0(void* p, s32 a);
-void func_009853A0(void* p, s32 a);
+void CVector_Destruct_GAIA_2ND(void* p, s32 a);
 void func_0020EE00(void* p, s32 a);
 void EnemyOpt_Destruct(void* p, s32 a);
 void func_000D6BF0(void* p);
 }
-extern "C" u8* func_009855D0(u8* self, s16 flag) {
+extern "C" u8* BossDarkGaiaSecond_Destruct_GAIA_2ND(u8* self, s16 flag) {
     if (self) {
         *(void**)(self + 0x1C) = D_0086F100;
         *(void**)(self + 0x48) = D_0086F130;
@@ -62,7 +62,7 @@ extern "C" u8* func_009855D0(u8* self, s16 flag) {
         if (self + 0x59F0) *(void**)(self + 0x59FC) = D_0086F090;
         if (self + 0x1040) {
             *(void**)(self + 0x1048) = D_0086F4A0;
-            func_005396D0(self + 0x13E0, (void*)func_00985450, 0x50, 0xE0);
+            func_005396D0(self + 0x13E0, (void*)CVector_Destruct2_GAIA_2ND, 0x50, 0xE0);
             if (self + 0x1070) *(void**)(self + 0x107C) = D_0086F090;
             func_002A34F0(self + 0x1040, 0);
         }
@@ -78,14 +78,14 @@ extern "C" u8* func_009855D0(u8* self, s16 flag) {
             }
         }
         if (self + 0x9F0) {
-            func_009853A0(self + 0xA70, -1);
-            func_009853A0(self + 0xA60, -1);
-            func_009853A0(self + 0xA50, -1);
-            func_009853A0(self + 0xA40, -1);
-            func_009853A0(self + 0xA30, -1);
-            func_009853A0(self + 0xA20, -1);
-            func_009853A0(self + 0xA10, -1);
-            func_009853A0(self + 0xA00, -1);
+            CVector_Destruct_GAIA_2ND(self + 0xA70, -1);
+            CVector_Destruct_GAIA_2ND(self + 0xA60, -1);
+            CVector_Destruct_GAIA_2ND(self + 0xA50, -1);
+            CVector_Destruct_GAIA_2ND(self + 0xA40, -1);
+            CVector_Destruct_GAIA_2ND(self + 0xA30, -1);
+            CVector_Destruct_GAIA_2ND(self + 0xA20, -1);
+            CVector_Destruct_GAIA_2ND(self + 0xA10, -1);
+            CVector_Destruct_GAIA_2ND(self + 0xA00, -1);
         }
         if (self + 0x9E0) *(void**)(self + 0x9EC) = D_0086F090;
         func_0020EE00(self + 0x994, -1);

@@ -126,7 +126,7 @@ inline void Effect(UnkVirt_0092E080* o) {
     func_001FA090(&s, 0.75f, 0.75f, 0.75f);
     func_002AF780(GetMgr(), 0, &s, 0, 1);
 }
-extern "C" void func_0092E080(S92E080* self) {
+extern "C" void EnmEggShackle_CStateShackle_vfunc05_ENM_DAY(S92E080* self) {
     UnkVirt_0092E080* o = func_00164070(self);
     self->unk5C += func_001EC4E0(func_001640A0(self));
     {

@@ -7,7 +7,7 @@
 // D_007C2DD0) returns a 16-byte object (vptr C_00866548 at +0xC, trivially destroyed); func_0091D790(owner, 10, 1, 0, 0, 0.2f);
 // func_00921CA0(owner, 4); func_00921BE0(owner, 1); owner->unkD74 = 1; with probability 1/2 (rand-like func_00680488)
 // func_00922D30(owner, 0x833AE, 0, -1). Names UNKNOWN.
-// SYMBOL: func_0094B690
+// SYMBOL: EnmCureMaster_CStateCatched_vfunc04_ENM_NIGH
 #include "common.h"
 struct C_00866548 {
     u32 unk0;
@@ -25,7 +25,7 @@ void func_00921BE0(void* owner, s32 a);
 s32 func_00680488();
 void func_00922D30(void* owner, s32 id, s32 a, s32 b);
 }
-extern "C" void func_0094B690(void* state) {
+extern "C" void EnmCureMaster_CStateCatched_vfunc04_ENM_NIGH(void* state) {
     u8* owner = func_00164070(state);
     func_008D0250(owner + 0xCD0, D_007C2DD0);
     func_0091D790(owner, 10, 1, 0, 0, 0.2f);
@@ -44,7 +44,7 @@ extern "C" void func_0094B690(void* state) {
 // D_007C2DD0) returns a 16-byte object (vptr C_00866548 at +0xC, trivially destroyed); func_0092C160(owner, 10, 1, 0, 0, 0.2f);
 // func_00921CA0(owner, 4); func_00921BE0(owner, 1); owner->unkD74 = 1; with probability 1/2 (rand-like func_00680488)
 // func_00922D30(owner, 0x833AE, 0, -1). Names UNKNOWN.
-// SYMBOL: func_00950250
+// SYMBOL: EnmFireMaster_CStateCatched_vfunc04_ENM_NIGH
 #include "common.h"
 struct C_00866548 {
     u32 unk0;
@@ -62,7 +62,7 @@ void func_00921BE0(void* owner, s32 a);
 s32 func_00680488();
 void func_00922D30(void* owner, s32 id, s32 a, s32 b);
 }
-extern "C" void func_00950250(void* state) {
+extern "C" void EnmFireMaster_CStateCatched_vfunc04_ENM_NIGH(void* state) {
     u8* owner = func_00164070(state);
     func_008D0250(owner + 0xCD0, D_007C2DD0);
     func_0092C160(owner, 10, 1, 0, 0, 0.2f);
@@ -81,7 +81,7 @@ extern "C" void func_00950250(void* state) {
 // D_007C2DD0) returns a 16-byte object (vptr C_00866548 at +0xC, trivially destroyed); func_00925AE0(owner, 10, 1, 0, 0, 0.2f);
 // func_00921CA0(owner, 4); func_00921BE0(owner, 1); owner->unkD74 = 1; with probability 1/2 (rand-like func_00680488)
 // func_00922D30(owner, 0x833AE, 0, -1). Names UNKNOWN.
-// SYMBOL: func_00955930
+// SYMBOL: EnmSpookyMaster_CStateCatched_vfunc04_ENM_NIGH
 #include "common.h"
 struct C_00866548 {
     u32 unk0;
@@ -99,7 +99,7 @@ void func_00921BE0(void* owner, s32 a);
 s32 func_00680488();
 void func_00922D30(void* owner, s32 id, s32 a, s32 b);
 }
-extern "C" void func_00955930(void* state) {
+extern "C" void EnmSpookyMaster_CStateCatched_vfunc04_ENM_NIGH(void* state) {
     u8* owner = func_00164070(state);
     func_008D0250(owner + 0xCD0, D_007C2DD0);
     func_00925AE0(owner, 10, 1, 0, 0, 0.2f);
@@ -118,7 +118,7 @@ extern "C" void func_00955930(void* state) {
 // D_007C2DD0) returns a 16-byte object (vptr C_00866548 at +0xC, trivially destroyed); func_00932160(owner, 10, 1, 0, 0, 0.2f);
 // func_00921CA0(owner, 4); func_00921BE0(owner, 1); owner->unkD74 = 1; with probability 1/2 (rand-like func_00680488)
 // func_00922D30(owner, 0x833AE, 0, -1). Names UNKNOWN.
-// SYMBOL: func_0095AF20
+// SYMBOL: EnmThunderMaster_CStateCatched_vfunc04_ENM_NIGH
 #include "common.h"
 struct C_00866548 {
     u32 unk0;
@@ -136,7 +136,7 @@ void func_00921BE0(void* owner, s32 a);
 s32 func_00680488();
 void func_00922D30(void* owner, s32 id, s32 a, s32 b);
 }
-extern "C" void func_0095AF20(void* state) {
+extern "C" void EnmThunderMaster_CStateCatched_vfunc04_ENM_NIGH(void* state) {
     u8* owner = func_00164070(state);
     func_008D0250(owner + 0xCD0, D_007C2DD0);
     func_00932160(owner, 10, 1, 0, 0, 0.2f);

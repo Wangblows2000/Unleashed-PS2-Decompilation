@@ -6,7 +6,7 @@
 // Family template: o = func_00164070() (owner getter); self+112 = 0; discarded vector temporary func_008D0250(self+0x60, o+2672)
 // (vptr C_00866548); func_001F94D0(self+0x60, f32 o+2536); func_001F92E0(self+0x60, o+0x520); func_0023B0D0(o, 0);
 // func_008F1960(o, 10, 0, 0, D_00870468). TENTATIVE roles. 140 bytes.
-// SYMBOL: func_008F52E0
+// SYMBOL: EnmKillerBee_CStateFindMoveLinear_vfunc04_ENM_NIGH
 #include "common.h"
 struct C_00866548 {
     f32 x;
@@ -23,7 +23,7 @@ void func_0023B0D0(void* o, s32 a);
 void func_008F1960(void* o, s32 a, s32 b, s32 c, f32 f);
 extern f32 D_00870468;
 }
-extern "C" void func_008F52E0(u8* self) {
+extern "C" void EnmKillerBee_CStateFindMoveLinear_vfunc04_ENM_NIGH(u8* self) {
     u8* o = (u8*)func_00164070();
     *(u32*)(self + 112) = 0;
     func_008D0250(self + 0x60, o + 2672);

@@ -15,7 +15,7 @@ extern "C" void func_008D2DD0(void*);
 extern "C" s32 func_008D2A10(void*);
 extern "C" void func_008D2A20(void*);
 extern "C" void func_008D4330(void*, s32, s32, f32);
-extern "C" void func_008DA590(u8* st, u8* self) {
+extern "C" void CStateJoy_vfunc01_ENM_NIGH(u8* st, u8* self) {
     C_00866548 v = func_008D2A00(self + 0xD00, self + 0x520);
     s32 k = func_008D2A30(self, v);
     s32 step;

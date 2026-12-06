@@ -36,7 +36,7 @@ C_00866548 func_001F93C0(const void* p);
 f32 func_001F96E0(C_00866548* a, void* b);
 s32 func_002F8B40(O* o, C_00866548* v);
 }
-extern "C" void func_008D8480(T* self, O* o) {
+extern "C" void CStateIdle_vfunc01_ENM_NIGH(T* self, O* o) {
     f32 k = 1.0f;
     s32 anim = -1;
     C_00866548 d = func_008D2A00(o->mD00, o->m520);

@@ -4,7 +4,7 @@
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008E20E0 (96 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (TENTATIVE): as w9_owner_clear2_set_vec_const, then func_008E01E0(owner, 0, D_007A7090.y).
-// SYMBOL: func_008E20E0
+// SYMBOL: EnmDarkFloatNormal_CStateDamage_vfunc06_ENM_NIGH
 #include "common.h"
 struct C_00866548 {
     f32 x;
@@ -18,7 +18,7 @@ u8* func_00164070(void* state);
 C_00866548 func_008D0250(void* dst, const C_00866548& v);
 void func_008E01E0(void* owner, s32 on, f32 y);
 }
-extern "C" void func_008E20E0(void* state) {
+extern "C" void EnmDarkFloatNormal_CStateDamage_vfunc06_ENM_NIGH(void* state) {
     u8* o = func_00164070(state);
     *(u32*)(o + 3044) = 0;
     *(u32*)(o + 3028) = 0;

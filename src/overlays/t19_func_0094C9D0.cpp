@@ -22,7 +22,7 @@ inline void* GetMgr() {
     }
     return D_00873234;
 }
-extern "C" void func_0094C9D0() {
+extern "C" void EnmCureMaster_CStateAvoid_vfunc06_ENM_NIGH() {
     char* s = func_00164070();
     *(s32*)(s + 0xD34) = 0;
     *(s32*)(s + 0xD98) = 1;

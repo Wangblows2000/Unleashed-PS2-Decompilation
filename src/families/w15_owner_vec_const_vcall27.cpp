@@ -6,7 +6,7 @@
 // Family template: o = func_00164070(); func_008CF260(o + 2816, D_007C2DD0) (C_008621F8 result discarded); then o's
 // virtual slot 27 (vptr +0x1C) with (0.2f, 17, 1, 0). Seed ENM_DAY 0x00903770. Names UNKNOWN.
 // C_008621F8 is the vector class (vtable C_008621F8 in ENM_DAY/main; overlays carry their own copy).
-// SYMBOL: func_00903770
+// SYMBOL: EnmEggFighterSpring_CStateIdle_vfunc04_ENM_DAY
 #include "common.h"
 #ifndef DEF_C_008621F8
 #define DEF_C_008621F8
@@ -26,7 +26,7 @@ struct W15Enemy_00903770 : W15NpBase1C_00903770 {
 extern "C" W15Enemy_00903770* func_00164070();
 extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
 extern "C" const C_008621F8 D_007C2DD0;
-extern "C" void func_00903770() {
+extern "C" void EnmEggFighterSpring_CStateIdle_vfunc04_ENM_DAY() {
     W15Enemy_00903770* o = func_00164070();
     func_008CF260((u8*)o + 2816, D_007C2DD0);
     o->v27(0.2f, 17, 1, 0);

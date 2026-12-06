@@ -11,7 +11,7 @@ extern "C" s32 func_00680488();
 extern "C" s32 func_00909E90(u8* o);
 extern "C" C_00866548 func_008D0250(void* a, void* b);
 extern "C" void func_00909EB0(u8* o, s32 a, s32 b, s32 c, f32 f);
-extern "C" void func_0090D2D0(u8* self) {
+extern "C" void EnmBigMother_CStateIdle_vfunc04_ENM_NIGH(u8* self) {
     u8* o = func_00164070();
     *(f32*)(self + 0x64) = 0.0f;
     *(f32*)(self + 0x5C) = 0.0f;

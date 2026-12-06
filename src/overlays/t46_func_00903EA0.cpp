@@ -91,7 +91,7 @@ inline u8 Far(u8* self) {
     c.y = *(f32*)(o + 0x524);
     return !func_008F20F0(o, c, 0.29999998f);
 }
-extern "C" void func_00903EA0(u8* self) {
+extern "C" void EnmEggFighterSpring_CStateSideSlideAppear_vfunc05_ENM_DAY(u8* self) {
     u8* o = func_00164070(self);
     C_008621F8 v = func_008D0AE0(self + 0x60, o + 0x520);
     v.y = 0.0f;

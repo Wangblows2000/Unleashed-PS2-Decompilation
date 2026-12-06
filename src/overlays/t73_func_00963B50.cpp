@@ -90,7 +90,7 @@ inline void* GetMgr_00963B50() {
     return D_00873234;
 }
 inline bool Far_00963B50(Owner_00963B50* o) { f32 r = func_0039C0D0(o->p594); return o->p594->f110 > r - 8.0f; }
-extern "C" void func_00963B50(T_00963B50* s) {
+extern "C" void EnmReckLess_CStateAttack_vfunc05_ENM_NIGH(T_00963B50* s) {
     s32 id; s32 id2;
     Owner_00963B50* o = func_00164070();
     s32 st = s->state;

@@ -4,7 +4,7 @@ struct Self { char pad[0x5C]; s32 f5C; s32 f60; f32 f64; };
 extern "C" O* func_00164070();
 extern "C" s32 func_00680488();
 extern "C" void func_0095F6F0(O* o, s32 a, s32 b, s32 c, f32 f);
-extern "C" void func_00963880(Self* self) {
+extern "C" void EnmReckLess_CStateIdle_vfunc04_ENM_NIGH(Self* self) {
     O* o = func_00164070();
     self->f5C = 0;
     self->f60 = 0;

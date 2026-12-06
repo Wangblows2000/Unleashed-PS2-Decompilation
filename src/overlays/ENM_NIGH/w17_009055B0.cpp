@@ -19,7 +19,7 @@ extern "C" void func_000D98A0(W17M* m, void* a, void* b, u32 c, s32 d, s32 e);
 extern "C" void func_002F39F0(void* p);
 extern "C" void func_00278A40(void* o);
 extern "C" void func_002EEAA0();
-extern "C" void func_009055B0(W17Self* self) {
+extern "C" void EnmDarkFloatNormal_vfunc05_ENM_NIGH(W17Self* self) {
     u8* s = (u8*)self;
     if (*(s32*)(s + 0xBC0) != 0) {
         if (*(s32*)(s + 0xBC4) != 0) {

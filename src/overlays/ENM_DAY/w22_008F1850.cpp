@@ -1,4 +1,4 @@
-/* w22: ENM_DAY 0x008F1850. Same shape as func_008F1950 with more forwarded arguments: allocates a 0xA60-byte object (new + out-of-line constructor func_00927D80), stores it at +0xBD0 and sets +0xAB8. Roles TENTATIVE. */
+/* w22: ENM_DAY 0x008F1850. Same shape as func_008F1950 with more forwarded arguments: allocates a 0xA60-byte object (new + out-of-line constructor CEnmSpringShield_Construct_ENM_DAY), stores it at +0xBD0 and sets +0xAB8. Roles TENTATIVE. */
 #include "common.h"
 extern "C" void* func_0010BB70(void* a);
 struct CC_00927D80 { u8 raw[0xA60]; CC_00927D80(void* a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i, f32 x, f32 y, f32 z); };

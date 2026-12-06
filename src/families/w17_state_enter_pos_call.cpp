@@ -6,7 +6,7 @@
 // Family template: state helper (state, owner): state+4=0; owner+2616=0; func_00278B10(owner, f32 +0x510,+0x514,+0x518);
 // func_008D1D70(owner,36,0); func_008D2FA0(owner); owner u8 +2577=1; owner f32 +0x524 += 5.0f; owner words +0xCC0,+0xCC4,
 // +0xCC8 = 0; owner u8 +2576=0; func_008D0BB0(owner); owner u8 +0xA0C,+0xA0D,+0xA1F = 1. TENTATIVE roles. 152 bytes.
-// SYMBOL: func_008D90E0
+// SYMBOL: CStateSpawn_vfunc00_ENM_NIGH
 #include "common.h"
 extern "C" {
 void func_00278B10(void* o, f32 x, f32 y, f32 z);
@@ -14,7 +14,7 @@ void func_008D1D70(void* o, s32 a, s32 b);
 void func_008D2FA0(void* o);
 void func_008D0BB0(void* o);
 }
-extern "C" void func_008D90E0(u32* self, u8* o) {
+extern "C" void CStateSpawn_vfunc00_ENM_NIGH(u32* self, u8* o) {
     self[1] = 0;
     *(u32*)(o + 2616) = 0;
     func_00278B10(o, *(f32*)(o + 0x510), *(f32*)(o + 0x514), *(f32*)(o + 0x518));

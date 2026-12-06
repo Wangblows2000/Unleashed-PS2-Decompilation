@@ -1917,11 +1917,11 @@ extern "C" void* func_00696050(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_009861D0
 #include "common.h"
-extern "C" void* func_00984C90(void* self, void* arg);
+extern "C" void* BossEggBeetle_Construct_BEETLE(void* self, void* arg);
 extern "C" void* func_009861D0(void* arg) {
     void* p = ::operator new(3888);
     if (p) {
-        p = func_00984C90(p, arg);
+        p = BossEggBeetle_Construct_BEETLE(p, arg);
     }
     return p;
 }
@@ -1935,11 +1935,11 @@ extern "C" void* func_009861D0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_009855E0
 #include "common.h"
-extern "C" void* func_00987800(void* self, void* arg);
+extern "C" void* BossEggDragoon_Construct_DRAGOON(void* self, void* arg);
 extern "C" void* func_009855E0(void* arg) {
     void* p = ::operator new(4256);
     if (p) {
-        p = func_00987800(p, arg);
+        p = BossEggDragoon_Construct_DRAGOON(p, arg);
     }
     return p;
 }
@@ -1953,11 +1953,11 @@ extern "C" void* func_009855E0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_008CEE60
 #include "common.h"
-extern "C" void* func_008CF5C0(void* self, void* arg);
+extern "C" void* EnmEggTyphoon_Construct_ENM_DAY(void* self, void* arg);
 extern "C" void* func_008CEE60(void* arg) {
     void* p = ::operator new(2768);
     if (p) {
-        p = func_008CF5C0(p, arg);
+        p = EnmEggTyphoon_Construct_ENM_DAY(p, arg);
     }
     return p;
 }
@@ -1971,11 +1971,11 @@ extern "C" void* func_008CEE60(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_008D50B0
 #include "common.h"
-extern "C" void* func_008D5DF0(void* self, void* arg);
+extern "C" void* EnmAirCannon_Construct_ENM_DAY(void* self, void* arg);
 extern "C" void* func_008D50B0(void* arg) {
     void* p = ::operator new(2848);
     if (p) {
-        p = func_008D5DF0(p, arg);
+        p = EnmAirCannon_Construct_ENM_DAY(p, arg);
     }
     return p;
 }
@@ -1989,11 +1989,11 @@ extern "C" void* func_008D50B0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_008DAFA0
 #include "common.h"
-extern "C" void* func_008DAFF0(void* self, void* arg);
+extern "C" void* EnmEggBlizzard_Construct_ENM_DAY(void* self, void* arg);
 extern "C" void* func_008DAFA0(void* arg) {
     void* p = ::operator new(2768);
     if (p) {
-        p = func_008DAFF0(p, arg);
+        p = EnmEggBlizzard_Construct_ENM_DAY(p, arg);
     }
     return p;
 }
@@ -2007,11 +2007,11 @@ extern "C" void* func_008DAFA0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_008DB600
 #include "common.h"
-extern "C" void* func_008DB650(void* self, void* arg);
+extern "C" void* EnmEggFlame_Construct_ENM_DAY(void* self, void* arg);
 extern "C" void* func_008DB600(void* arg) {
     void* p = ::operator new(2768);
     if (p) {
-        p = func_008DB650(p, arg);
+        p = EnmEggFlame_Construct_ENM_DAY(p, arg);
     }
     return p;
 }
@@ -2025,11 +2025,11 @@ extern "C" void* func_008DB600(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_008E1780
 #include "common.h"
-extern "C" void* func_008E17D0(void* self, void* arg);
+extern "C" void* EnmSpinner_Construct_ENM_DAY(void* self, void* arg);
 extern "C" void* func_008E1780(void* arg) {
     void* p = ::operator new(2864);
     if (p) {
-        p = func_008E17D0(p, arg);
+        p = EnmSpinner_Construct_ENM_DAY(p, arg);
     }
     return p;
 }
@@ -2043,11 +2043,11 @@ extern "C" void* func_008E1780(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_008E7460
 #include "common.h"
-extern "C" void* func_008E74B0(void* self, void* arg);
+extern "C" void* EnmSpanner_Construct_ENM_DAY(void* self, void* arg);
 extern "C" void* func_008E7460(void* arg) {
     void* p = ::operator new(2864);
     if (p) {
-        p = func_008E74B0(p, arg);
+        p = EnmSpanner_Construct_ENM_DAY(p, arg);
     }
     return p;
 }
@@ -2061,11 +2061,11 @@ extern "C" void* func_008E7460(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_008E7B30
 #include "common.h"
-extern "C" void* func_008E7B80(void* self, void* arg);
+extern "C" void* EnmThunderBall_Construct_ENM_DAY(void* self, void* arg);
 extern "C" void* func_008E7B30(void* arg) {
     void* p = ::operator new(2704);
     if (p) {
-        p = func_008E7B80(p, arg);
+        p = EnmThunderBall_Construct_ENM_DAY(p, arg);
     }
     return p;
 }
@@ -2079,11 +2079,11 @@ extern "C" void* func_008E7B30(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_008EB1F0
 #include "common.h"
-extern "C" void* func_008EB240(void* self, void* arg);
+extern "C" void* EnmMoleCannon_Construct_ENM_DAY(void* self, void* arg);
 extern "C" void* func_008EB1F0(void* arg) {
     void* p = ::operator new(2672);
     if (p) {
-        p = func_008EB240(p, arg);
+        p = EnmMoleCannon_Construct_ENM_DAY(p, arg);
     }
     return p;
 }
@@ -2097,11 +2097,11 @@ extern "C" void* func_008EB1F0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_008F4A30
 #include "common.h"
-extern "C" void* func_008F4A80(void* self, void* arg);
+extern "C" void* EnmEggFighterNormal_Construct_ENM_DAY(void* self, void* arg);
 extern "C" void* func_008F4A30(void* arg) {
     void* p = ::operator new(3232);
     if (p) {
-        p = func_008F4A80(p, arg);
+        p = EnmEggFighterNormal_Construct_ENM_DAY(p, arg);
     }
     return p;
 }
@@ -2115,11 +2115,11 @@ extern "C" void* func_008F4A30(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_008FAA40
 #include "common.h"
-extern "C" void* func_008FAA90(void* self, void* arg);
+extern "C" void* EnmEggFighterShield_Construct_ENM_DAY(void* self, void* arg);
 extern "C" void* func_008FAA40(void* arg) {
     void* p = ::operator new(3232);
     if (p) {
-        p = func_008FAA90(p, arg);
+        p = EnmEggFighterShield_Construct_ENM_DAY(p, arg);
     }
     return p;
 }
@@ -2133,11 +2133,11 @@ extern "C" void* func_008FAA40(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_009024F0
 #include "common.h"
-extern "C" void* func_00902540(void* self, void* arg);
+extern "C" void* EnmEggFighterSpring_Construct_ENM_DAY(void* self, void* arg);
 extern "C" void* func_009024F0(void* arg) {
     void* p = ::operator new(3232);
     if (p) {
-        p = func_00902540(p, arg);
+        p = EnmEggFighterSpring_Construct_ENM_DAY(p, arg);
     }
     return p;
 }
@@ -2151,11 +2151,11 @@ extern "C" void* func_009024F0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00906F20
 #include "common.h"
-extern "C" void* func_00906F70(void* self, void* arg);
+extern "C" void* EnmEggFighterSword_Construct_ENM_DAY(void* self, void* arg);
 extern "C" void* func_00906F20(void* arg) {
     void* p = ::operator new(3232);
     if (p) {
-        p = func_00906F70(p, arg);
+        p = EnmEggFighterSword_Construct_ENM_DAY(p, arg);
     }
     return p;
 }
@@ -2169,11 +2169,11 @@ extern "C" void* func_00906F20(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_0090F490
 #include "common.h"
-extern "C" void* func_0090F4E0(void* self, void* arg);
+extern "C" void* CVector_Construct4_ENM_DAY(void* self, void* arg);
 extern "C" void* func_0090F490(void* arg) {
     void* p = ::operator new(3408);
     if (p) {
-        p = func_0090F4E0(p, arg);
+        p = CVector_Construct4_ENM_DAY(p, arg);
     }
     return p;
 }
@@ -2187,11 +2187,11 @@ extern "C" void* func_0090F490(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_0091C720
 #include "common.h"
-extern "C" void* func_0091C770(void* self, void* arg);
+extern "C" void* EnmBigChaser_Construct_ENM_DAY(void* self, void* arg);
 extern "C" void* func_0091C720(void* arg) {
     void* p = ::operator new(6048);
     if (p) {
-        p = func_0091C770(p, arg);
+        p = EnmBigChaser_Construct_ENM_DAY(p, arg);
     }
     return p;
 }
@@ -2205,11 +2205,11 @@ extern "C" void* func_0091C720(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_0092B1A0
 #include "common.h"
-extern "C" void* func_0092B1F0(void* self, void* arg);
+extern "C" void* EnmEggShackle_Construct_ENM_DAY(void* self, void* arg);
 extern "C" void* func_0092B1A0(void* arg) {
     void* p = ::operator new(2912);
     if (p) {
-        p = func_0092B1F0(p, arg);
+        p = EnmEggShackle_Construct_ENM_DAY(p, arg);
     }
     return p;
 }
@@ -2223,11 +2223,11 @@ extern "C" void* func_0092B1A0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00930FF0
 #include "common.h"
-extern "C" void* func_00931040(void* self, void* arg);
+extern "C" void* EnmEggFighterMissile_Construct_ENM_DAY(void* self, void* arg);
 extern "C" void* func_00930FF0(void* arg) {
     void* p = ::operator new(2880);
     if (p) {
-        p = func_00931040(p, arg);
+        p = EnmEggFighterMissile_Construct_ENM_DAY(p, arg);
     }
     return p;
 }
@@ -2241,11 +2241,11 @@ extern "C" void* func_00930FF0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_008E4110
 #include "common.h"
-extern "C" void* func_008E4160(void* self, void* arg);
+extern "C" void* EnmDarkFloatCannon_Construct_ENM_NIGH(void* self, void* arg);
 extern "C" void* func_008E4110(void* arg) {
     void* p = ::operator new(3360);
     if (p) {
-        p = func_008E4160(p, arg);
+        p = EnmDarkFloatCannon_Construct_ENM_NIGH(p, arg);
     }
     return p;
 }
@@ -2259,11 +2259,11 @@ extern "C" void* func_008E4110(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_008EE940
 #include "common.h"
-extern "C" void* func_008EE990(void* self, void* arg);
+extern "C" void* EnmKillerBee_Construct_ENM_NIGH(void* self, void* arg);
 extern "C" void* func_008EE940(void* arg) {
     void* p = ::operator new(3312);
     if (p) {
-        p = func_008EE990(p, arg);
+        p = EnmKillerBee_Construct_ENM_NIGH(p, arg);
     }
     return p;
 }
@@ -2277,11 +2277,11 @@ extern "C" void* func_008EE940(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_008FA510
 #include "common.h"
-extern "C" void* func_008FA560(void* self, void* arg);
+extern "C" void* EnmThunderFloat_Construct_ENM_NIGH(void* self, void* arg);
 extern "C" void* func_008FA510(void* arg) {
     void* p = ::operator new(3504);
     if (p) {
-        p = func_008FA560(p, arg);
+        p = EnmThunderFloat_Construct_ENM_NIGH(p, arg);
     }
     return p;
 }
@@ -2295,11 +2295,11 @@ extern "C" void* func_008FA510(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00904760
 #include "common.h"
-extern "C" void* func_009047B0(void* self, void* arg);
+extern "C" void* EnmDarkFloatNormal_Construct_ENM_NIGH(void* self, void* arg);
 extern "C" void* func_00904760(void* arg) {
     void* p = ::operator new(3216);
     if (p) {
-        p = func_009047B0(p, arg);
+        p = EnmDarkFloatNormal_Construct_ENM_NIGH(p, arg);
     }
     return p;
 }
@@ -2313,11 +2313,11 @@ extern "C" void* func_00904760(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00907AD0
 #include "common.h"
-extern "C" void* func_00907B20(void* self, void* arg);
+extern "C" void* EnmBigMother_Construct_ENM_NIGH(void* self, void* arg);
 extern "C" void* func_00907AD0(void* arg) {
     void* p = ::operator new(3504);
     if (p) {
-        p = func_00907B20(p, arg);
+        p = EnmBigMother_Construct_ENM_NIGH(p, arg);
     }
     return p;
 }
@@ -2331,11 +2331,11 @@ extern "C" void* func_00907AD0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_0091B6D0
 #include "common.h"
-extern "C" void* func_0091B720(void* self, void* arg);
+extern "C" void* EnmCureMaster_Construct_ENM_NIGH(void* self, void* arg);
 extern "C" void* func_0091B6D0(void* arg) {
     void* p = ::operator new(4208);
     if (p) {
-        p = func_0091B720(p, arg);
+        p = EnmCureMaster_Construct_ENM_NIGH(p, arg);
     }
     return p;
 }
@@ -2349,11 +2349,11 @@ extern "C" void* func_0091B6D0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00923C70
 #include "common.h"
-extern "C" void* func_00923CC0(void* self, void* arg);
+extern "C" void* EnmSpookyMaster_Construct_ENM_NIGH(void* self, void* arg);
 extern "C" void* func_00923C70(void* arg) {
     void* p = ::operator new(4288);
     if (p) {
-        p = func_00923CC0(p, arg);
+        p = EnmSpookyMaster_Construct_ENM_NIGH(p, arg);
     }
     return p;
 }
@@ -2367,11 +2367,11 @@ extern "C" void* func_00923C70(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_009294A0
 #include "common.h"
-extern "C" void* func_009294F0(void* self, void* arg);
+extern "C" void* EnmFireMaster_Construct_ENM_NIGH(void* self, void* arg);
 extern "C" void* func_009294A0(void* arg) {
     void* p = ::operator new(4304);
     if (p) {
-        p = func_009294F0(p, arg);
+        p = EnmFireMaster_Construct_ENM_NIGH(p, arg);
     }
     return p;
 }
@@ -2385,11 +2385,11 @@ extern "C" void* func_009294A0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00930200
 #include "common.h"
-extern "C" void* func_00930250(void* self, void* arg);
+extern "C" void* EnmThunderMaster_Construct_ENM_NIGH(void* self, void* arg);
 extern "C" void* func_00930200(void* arg) {
     void* p = ::operator new(4096);
     if (p) {
-        p = func_00930250(p, arg);
+        p = EnmThunderMaster_Construct_ENM_NIGH(p, arg);
     }
     return p;
 }
@@ -2403,11 +2403,11 @@ extern "C" void* func_00930200(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00938600
 #include "common.h"
-extern "C" void* func_00938650(void* self, void* arg);
+extern "C" void* EnmEggFlameNight_Construct_ENM_NIGH(void* self, void* arg);
 extern "C" void* func_00938600(void* arg) {
     void* p = ::operator new(3280);
     if (p) {
-        p = func_00938650(p, arg);
+        p = EnmEggFlameNight_Construct_ENM_NIGH(p, arg);
     }
     return p;
 }
@@ -2421,11 +2421,11 @@ extern "C" void* func_00938600(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_0093BE90
 #include "common.h"
-extern "C" void* func_0093BEE0(void* self, void* arg);
+extern "C" void* EnmEggBlizzardNight_Construct_ENM_NIGH(void* self, void* arg);
 extern "C" void* func_0093BE90(void* arg) {
     void* p = ::operator new(3280);
     if (p) {
-        p = func_0093BEE0(p, arg);
+        p = EnmEggBlizzardNight_Construct_ENM_NIGH(p, arg);
     }
     return p;
 }
@@ -2439,11 +2439,11 @@ extern "C" void* func_0093BE90(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_0093F000
 #include "common.h"
-extern "C" void* func_0093F730(void* self, void* arg);
+extern "C" void* EnmEggTyphoonNight_Construct_ENM_NIGH(void* self, void* arg);
 extern "C" void* func_0093F000(void* arg) {
     void* p = ::operator new(3264);
     if (p) {
-        p = func_0093F730(p, arg);
+        p = EnmEggTyphoonNight_Construct_ENM_NIGH(p, arg);
     }
     return p;
 }
@@ -2457,11 +2457,11 @@ extern "C" void* func_0093F000(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_0095CCF0
 #include "common.h"
-extern "C" void* func_0095CD40(void* self, void* arg);
+extern "C" void* EnmReckLess_Construct_ENM_NIGH(void* self, void* arg);
 extern "C" void* func_0095CCF0(void* arg) {
     void* p = ::operator new(3552);
     if (p) {
-        p = func_0095CD40(p, arg);
+        p = EnmReckLess_Construct_ENM_NIGH(p, arg);
     }
     return p;
 }
@@ -2475,11 +2475,11 @@ extern "C" void* func_0095CCF0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_009672D0
 #include "common.h"
-extern "C" void* func_00967320(void* self, void* arg);
+extern "C" void* EnmSpooky_Construct_ENM_NIGH(void* self, void* arg);
 extern "C" void* func_009672D0(void* arg) {
     void* p = ::operator new(3328);
     if (p) {
-        p = func_00967320(p, arg);
+        p = EnmSpooky_Construct_ENM_NIGH(p, arg);
     }
     return p;
 }
@@ -2493,11 +2493,11 @@ extern "C" void* func_009672D0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00987E10
 #include "common.h"
-extern "C" void* func_00983F80(void* self, void* arg);
+extern "C" void* BossDarkGaiaSecond_Construct_GAIA_2ND(void* self, void* arg);
 extern "C" void* func_00987E10(void* arg) {
     void* p = ::operator new(23456);
     if (p) {
-        p = func_00983F80(p, arg);
+        p = BossDarkGaiaSecond_Construct_GAIA_2ND(p, arg);
     }
     return p;
 }
@@ -2511,11 +2511,11 @@ extern "C" void* func_00987E10(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_009841C0
 #include "common.h"
-extern "C" void* func_0098B320(void* self, void* arg);
+extern "C" void* BossDarkGaiaThonic_Construct_KEEPER(void* self, void* arg);
 extern "C" void* func_009841C0(void* arg) {
     void* p = ::operator new(5568);
     if (p) {
-        p = func_0098B320(p, arg);
+        p = BossDarkGaiaThonic_Construct_KEEPER(p, arg);
     }
     return p;
 }
@@ -2547,11 +2547,11 @@ extern "C" void* func_00983FE0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00984040
 #include "common.h"
-extern "C" void* func_0098D870(void* self, void* arg);
+extern "C" void* BossMoray_Construct_MORAY(void* self, void* arg);
 extern "C" void* func_00984040(void* arg) {
     void* p = ::operator new(4304);
     if (p) {
-        p = func_0098D870(p, arg);
+        p = BossMoray_Construct_MORAY(p, arg);
     }
     return p;
 }
@@ -2565,11 +2565,11 @@ extern "C" void* func_00984040(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00986760
 #include "common.h"
-extern "C" void* func_009913D0(void* self, void* arg);
+extern "C" void* CVector_Construct_PHOENIX(void* self, void* arg);
 extern "C" void* func_00986760(void* arg) {
     void* p = ::operator new(4384);
     if (p) {
-        p = func_009913D0(p, arg);
+        p = CVector_Construct_PHOENIX(p, arg);
     }
     return p;
 }
@@ -2583,11 +2583,11 @@ extern "C" void* func_00986760(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00983F70
 #include "common.h"
-extern "C" void* func_00983FC0(void* self, void* arg);
+extern "C" void* CVector_Construct_RAYBIRD(void* self, void* arg);
 extern "C" void* func_00983F70(void* arg) {
     void* p = ::operator new(3264);
     if (p) {
-        p = func_00983FC0(p, arg);
+        p = CVector_Construct_RAYBIRD(p, arg);
     }
     return p;
 }

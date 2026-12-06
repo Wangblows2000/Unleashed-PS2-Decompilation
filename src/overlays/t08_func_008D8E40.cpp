@@ -17,7 +17,7 @@ extern "C" void func_008D4910(void*, s32);
 extern "C" s32 func_008D2A10(void*);
 extern "C" s32 func_00680488();
 extern "C" void func_008D2A20(void*);
-extern "C" void func_008D8E40(u8* st, u8* self) {
+extern "C" void CStateChase_vfunc01_ENM_NIGH(u8* st, u8* self) {
     f32 sc;
     if (*(s32*)(self + 0x9E8) != 1) {
         sc = *(f32*)(func_002ED320() + 0x1C);

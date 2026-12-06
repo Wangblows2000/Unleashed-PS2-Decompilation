@@ -6,7 +6,7 @@ extern "C" s32 func_00680488();
 extern "C" f32 func_00913460(u8* o, f32 a, f32 b);
 extern "C" s32 func_009130F0(u8* o);
 extern "C" void func_00913110(u8* o, s32 a, s32 b, s32 c, f32 f);
-extern "C" void func_009180D0(u8* self) {
+extern "C" void EnmTitan_CStateIdle_vfunc04_ENM_NIGH(u8* self) {
     u8* o = func_00164070();
     *(u32*)(self + 0x6C) = 0;
     f32 k = 4.656613e-10f * (f32)func_00680488();

@@ -5,11 +5,11 @@
 #if FAMILY_INSTANCE == 0
 // Family template: if the word at +2656 is set: func_000D9530(this + 0x4B0); func_000D9580(this + 0x4D0, this + 880,
 // 0x80000000, 0). Roles UNKNOWN (TENTATIVE).
-// SYMBOL: func_009371C0
+// SYMBOL: EnmHorizontalMissile_vfunc05_ENM_DAY
 #include "common.h"
 extern "C" void func_000D9530(void* p);
 extern "C" void func_000D9580(void* p, void* q, u32 c, s32 d);
-extern "C" void func_009371C0(u8* self) {
+extern "C" void EnmHorizontalMissile_vfunc05_ENM_DAY(u8* self) {
     if (*(u32*)(self + 2656)) {
         func_000D9530(self + 0x4B0);
         func_000D9580(self + 0x4D0, self + 880, 0x80000000, 0);
@@ -21,11 +21,11 @@ extern "C" void func_009371C0(u8* self) {
 #if FAMILY_INSTANCE == 1
 // Family template: if the word at +2592 is set: func_000D9530(this + 0x4B0); func_000D9580(this + 0x4D0, this + 880,
 // 0x80000000, 0). Roles UNKNOWN (TENTATIVE).
-// SYMBOL: func_009395E0
+// SYMBOL: EnmVerticalMissile_vfunc05_ENM_DAY
 #include "common.h"
 extern "C" void func_000D9530(void* p);
 extern "C" void func_000D9580(void* p, void* q, u32 c, s32 d);
-extern "C" void func_009395E0(u8* self) {
+extern "C" void EnmVerticalMissile_vfunc05_ENM_DAY(u8* self) {
     if (*(u32*)(self + 2592)) {
         func_000D9530(self + 0x4B0);
         func_000D9580(self + 0x4D0, self + 880, 0x80000000, 0);

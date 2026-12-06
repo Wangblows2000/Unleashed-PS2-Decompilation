@@ -2,7 +2,7 @@
   "function": "0x0098CC00",
   "module": "PS2ROOT/BIN/KEEPER.BIN",
   "size": 160,
-  "symbol": "func_0098CC00",
+  "symbol": "BossDarkGaiaThonic_vfunc05_KEEPER",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -85,13 +85,13 @@
     "executable_sha256": "fb0287538e53a2031a4c67eed7608f3a9f7383c1be63c0caacc3e4be23cfbd95",
     "original_bytes_sha256": "6ed623651cba7295e2fab94bf4d57d134cd7ac19bf004ac5ff336084514300b7",
     "source": "src/overlays/KEEPER/func_0098CC00.cpp",
-    "source_sha256": "cc7252c57f26a0d3165caac9fce390e2080775f98c564e6e4c4e7584515aad25",
+    "source_sha256": "c17a4aa7790993340e705446f29635ded5c13e2166e43c4c08a39a5b29e5ffde",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "29696e7fc27ae92c3f8b84f5bc7f4bbd903761a7a202d5f9e8b698473001d7d2",
+    "object_sha256": "4ead169f70c7f99ad7638821740ac0efaeccccf216b0555aa894e61c2ac61fcd",
     "compiled_function_sha256": "dcb22c2805909a530fe92c3e88e9b721c07bd4619f5a42776cd6cc0e18c27675"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

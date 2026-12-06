@@ -34,7 +34,7 @@ extern "C" void func_00383DD0(W9TimerState* state) {
 #if FAMILY_INSTANCE == 1
 // Family template (TENTATIVE): enemy state update: owner = func_00164070(state); if func_00278A00(owner): state->unk5C +=
 // (1/60) * *func_00164090(state); if state->unk5C > state->unk60 then func_008F0970(owner, &D_009764B8). Names UNKNOWN.
-// SYMBOL: func_008F5830
+// SYMBOL: EnmKillerBee_CStateSleep_vfunc05_ENM_NIGH
 #include "common.h"
 struct W9TimerState {
     u8 unk0[0x5C];
@@ -48,7 +48,7 @@ s32 func_00278A00(void* owner);
 f32* func_00164090(void* state);
 void func_008F0970(void* owner, void* desc);
 }
-extern "C" void func_008F5830(W9TimerState* state) {
+extern "C" void EnmKillerBee_CStateSleep_vfunc05_ENM_NIGH(W9TimerState* state) {
     void* owner = func_00164070(state);
     if (func_00278A00(owner)) {
         state->unk5C = state->unk5C + 0.016666668f * *func_00164090(state);

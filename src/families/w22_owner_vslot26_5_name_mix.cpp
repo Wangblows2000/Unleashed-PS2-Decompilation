@@ -4,7 +4,7 @@
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008FEA50 (220 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: o = func_00164070(self); o->vslot26(5, 0, 0, 0.2f); C t = func_008D0AE0(o+N0, o+N1); r = func_00279020(o, t); v = func_00279060(o, o->wN2, r, 0x8000); o->wN2 += v; func_008F3430(o); func_008CF260(o+N3, o+N4) (name assign, discarded); o->wN5 = 0; func_00164070(self)->wN6 = 1; func_008F2240(o, 0).
-// SYMBOL: func_008FEA50
+// SYMBOL: EnmEggFighterShield_CStateBlow_vfunc04_ENM_DAY
 #include "common.h"
 struct C_008621F8 {
     u32 unk0[3];
@@ -50,7 +50,7 @@ extern "C" s32 func_00279060(void* o, s32 a, s32 b, s32 c);
 extern "C" void func_008F3430(void* o);
 extern "C" C_008621F8 func_008CF260(void* dst, void* src);
 extern "C" void func_008F2240(void* o, s32 a);
-extern "C" void func_008FEA50(u8* self) {
+extern "C" void EnmEggFighterShield_CStateBlow_vfunc04_ENM_DAY(u8* self) {
     W22O_008FEA50* o = func_00164070(self);
     o->unk_v26(5, 0, 0, 0.2f);
     C_008621F8 t = func_008D0AE0((u8*)o + 2976, (u8*)o + 1312);
@@ -69,7 +69,7 @@ extern "C" void func_008FEA50(u8* self) {
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00904790 (220 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: o = func_00164070(self); o->vslot26(5, 0, 0, 0.2f); C t = func_008D0AE0(o+N0, o+N1); r = func_00279020(o, t); v = func_00279060(o, o->wN2, r, 0x8000); o->wN2 += v; func_008F3430(o); func_008CF260(o+N3, o+N4) (name assign, discarded); o->wN5 = 0; func_00164070(self)->wN6 = 1; func_008F2240(o, 0).
-// SYMBOL: func_00904790
+// SYMBOL: EnmEggFighterSpring_CStateBlow_vfunc04_ENM_DAY
 #include "common.h"
 struct C_008621F8 {
     u32 unk0[3];
@@ -115,7 +115,7 @@ extern "C" s32 func_00279060(void* o, s32 a, s32 b, s32 c);
 extern "C" void func_008F3430(void* o);
 extern "C" C_008621F8 func_008CF260(void* dst, void* src);
 extern "C" void func_008F2240(void* o, s32 a);
-extern "C" void func_00904790(u8* self) {
+extern "C" void EnmEggFighterSpring_CStateBlow_vfunc04_ENM_DAY(u8* self) {
     W22O_00904790* o = func_00164070(self);
     o->unk_v26(5, 0, 0, 0.2f);
     C_008621F8 t = func_008D0AE0((u8*)o + 2976, (u8*)o + 1312);

@@ -46,7 +46,7 @@ inline void* GetMgr() {
     }
     return D_00872D88;
 }
-extern "C" u8* func_008EB240(u8* p, Prm8EB240* a) {
+extern "C" u8* EnmMoleCannon_Construct_ENM_DAY(u8* p, Prm8EB240* a) {
     EnemyOpt_Construct(p, 1, 0, ((volatile f32*)a)[12], ((volatile f32*)a)[13]);
     *(void**)(p + 0x1C) = D_00863470;
     *(void**)(p + 0x48) = D_008634A0;

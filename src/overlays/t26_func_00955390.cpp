@@ -42,7 +42,7 @@ inline Mgr1* GetMgr1() {
     }
     return D_00873264;
 }
-extern "C" void func_00955390(u8* self) {
+extern "C" void EnmSpookyMaster_CStatePiyori_vfunc06_ENM_NIGH(u8* self) {
     u8* o = func_00164070();
     if (func_002AF860(GetMgr0(), *(s32*)(self + 0x64))) {
         func_002AFBD0(GetMgr0(), *(s32*)(self + 0x64));

@@ -82,7 +82,7 @@ extern "C" s32 func_008FCB60(void* s);
 extern "C" u32 D_0093FA38[];
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
 extern "C" void func_008F2FF0(void* o, s32 f, f32 a, f32 b);
-extern "C" void func_008FC9D0(u8* self) {
+extern "C" void EnmEggFighterShield_CStateMove2Point_vfunc05_ENM_DAY(u8* self) {
     u8* o = func_00164070(self);
     C_008621F8 v = func_008D0AE0(self + 0x60, o + 0x520);
     v.y = 0.0f;

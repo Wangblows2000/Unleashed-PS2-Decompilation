@@ -111,7 +111,7 @@ extern "C" C_008621F8 func_008D5DE0(const M4& m, const C_008621F8& v);
 extern "C" C_008621F8 func_008CF260(const C_008621F8& a, const C_008621F8& b);
 extern "C" void func_001F92E0(C_008621F8* a, const C_008621F8* b);
 extern "C" void func_00214F30(void* p, const C_008621F8* v);
-extern "C" void func_008EC8A0(u8* self) {
+extern "C" void EnmMoleCannon_CStateSpawn_vfunc05_ENM_DAY(u8* self) {
     UnkVirt_008EC8A0* o = func_00164070(self);
     if (o->v28()) {
         func_001620C0(o->unk9E4, CO_008D2510_008D3660(D_0093EDB0[0]), 0.0f);

@@ -62,7 +62,7 @@ struct S { u8 p0[0x5C]; Q* q; };
 extern "C" void func_00994F90(Q* q, s32 n);
 extern "C" void func_009955C0(Q* q);
 extern "C" void func_000DBC90(s32 a, s32 b, M* c, M* d);
-extern "C" void func_00996040(S* s) {
+extern "C" void BossEggBeetleMissile_CStateReady_vfunc05_BEETLE(S* s) {
     Q* q = s->q;
     q->f624 += q->f628;
     if (q->f624 >= 0.03f && q->f628 > 0.0f) {

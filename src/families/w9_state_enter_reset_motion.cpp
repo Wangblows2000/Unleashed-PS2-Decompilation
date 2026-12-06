@@ -7,7 +7,7 @@
 // state->unk60 = 0; state->unk64 = 1.0f; if owner->unkD78 then owner->unkD8C = 0; if !owner->unkD8C then
 // func_0092C160(owner, 22, 0, 0, 0, 0.2f); func_00921BE0(owner, 2); if !owner->unkDA4 then owner->unkD74 = 1;
 // owner->unkD9C = 0. Names UNKNOWN.
-// SYMBOL: func_0094FD80
+// SYMBOL: EnmFireMaster_CStateDeath_vfunc04_ENM_NIGH
 #include "common.h"
 struct W9State {
     u8 unk0[0x5C];
@@ -33,7 +33,7 @@ W9Owner* func_00164070(void* state);
 void func_0092C160(void* owner, s32 id, s32 a, s32 b, s32 c, f32 t);
 void func_00921BE0(void* owner, s32 a);
 }
-extern "C" void func_0094FD80(W9State* state) {
+extern "C" void EnmFireMaster_CStateDeath_vfunc04_ENM_NIGH(W9State* state) {
     W9Owner* o = func_00164070(state);
     o->unkDAC = 0;
     state->unk5C = 0;
@@ -59,7 +59,7 @@ extern "C" void func_0094FD80(W9State* state) {
 // state->unk60 = 0; state->unk64 = 1.0f; if owner->unkD78 then owner->unkD8C = 0; if !owner->unkD8C then
 // func_00925AE0(owner, 22, 0, 0, 0, 0.2f); func_00921BE0(owner, 2); if !owner->unkDA4 then owner->unkD74 = 1;
 // owner->unkD9C = 0. Names UNKNOWN.
-// SYMBOL: func_00955540
+// SYMBOL: EnmSpookyMaster_CStateDeath_vfunc04_ENM_NIGH
 #include "common.h"
 struct W9State {
     u8 unk0[0x5C];
@@ -85,7 +85,7 @@ W9Owner* func_00164070(void* state);
 void func_00925AE0(void* owner, s32 id, s32 a, s32 b, s32 c, f32 t);
 void func_00921BE0(void* owner, s32 a);
 }
-extern "C" void func_00955540(W9State* state) {
+extern "C" void EnmSpookyMaster_CStateDeath_vfunc04_ENM_NIGH(W9State* state) {
     W9Owner* o = func_00164070(state);
     o->unkDAC = 0;
     state->unk5C = 0;
@@ -111,7 +111,7 @@ extern "C" void func_00955540(W9State* state) {
 // state->unk60 = 0; state->unk64 = 1.0f; if owner->unkD78 then owner->unkD8C = 0; if !owner->unkD8C then
 // func_00932160(owner, 22, 0, 0, 0, 0.2f); func_00921BE0(owner, 2); if !owner->unkDA4 then owner->unkD74 = 1;
 // owner->unkD9C = 0. Names UNKNOWN.
-// SYMBOL: func_0095AA80
+// SYMBOL: EnmThunderMaster_CStateDeath_vfunc04_ENM_NIGH
 #include "common.h"
 struct W9State {
     u8 unk0[0x5C];
@@ -137,7 +137,7 @@ W9Owner* func_00164070(void* state);
 void func_00932160(void* owner, s32 id, s32 a, s32 b, s32 c, f32 t);
 void func_00921BE0(void* owner, s32 a);
 }
-extern "C" void func_0095AA80(W9State* state) {
+extern "C" void EnmThunderMaster_CStateDeath_vfunc04_ENM_NIGH(W9State* state) {
     W9Owner* o = func_00164070(state);
     o->unkDAC = 0;
     state->unk5C = 0;

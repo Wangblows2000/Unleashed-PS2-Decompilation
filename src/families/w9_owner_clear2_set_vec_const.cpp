@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template (TENTATIVE): owner = func_00164070(state); owner->unk3044 = 0; owner->unk3028 = 0;
 // func_008D0250(owner + 2848, D_007A7090) (constant vector; result, vptr C_00866548 at +0xC, discarded). Names UNKNOWN.
-// SYMBOL: func_008ED870
+// SYMBOL: EnmDarkFloatCannon_CStateDamage_vfunc06_ENM_NIGH
 #include "common.h"
 struct C_00866548 {
     f32 x;
@@ -18,7 +18,7 @@ extern C_00866548 D_007A7090;
 u8* func_00164070(void* state);
 C_00866548 func_008D0250(void* dst, const C_00866548& v);
 }
-extern "C" void func_008ED870(void* state) {
+extern "C" void EnmDarkFloatCannon_CStateDamage_vfunc06_ENM_NIGH(void* state) {
     u8* o = func_00164070(state);
     *(u32*)(o + 3044) = 0;
     *(u32*)(o + 3028) = 0;
@@ -30,7 +30,7 @@ extern "C" void func_008ED870(void* state) {
 #if FAMILY_INSTANCE == 1
 // Family template (TENTATIVE): owner = func_00164070(state); owner->unk3044 = 0; owner->unk3028 = 0;
 // func_008D0250(owner + 2848, D_007A7090) (constant vector; result, vptr C_00866548 at +0xC, discarded). Names UNKNOWN.
-// SYMBOL: func_009037A0
+// SYMBOL: EnmThunderFloat_CStateDamage_vfunc06_ENM_NIGH
 #include "common.h"
 struct C_00866548 {
     f32 x;
@@ -43,7 +43,7 @@ extern C_00866548 D_007A7090;
 u8* func_00164070(void* state);
 C_00866548 func_008D0250(void* dst, const C_00866548& v);
 }
-extern "C" void func_009037A0(void* state) {
+extern "C" void EnmThunderFloat_CStateDamage_vfunc06_ENM_NIGH(void* state) {
     u8* o = func_00164070(state);
     *(u32*)(o + 3044) = 0;
     *(u32*)(o + 3028) = 0;

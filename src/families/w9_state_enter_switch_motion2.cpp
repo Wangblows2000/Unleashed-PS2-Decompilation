@@ -7,7 +7,7 @@
 // four-integer motion call: owner = func_00164070(state); func_008D0250(owner + 0xA90,
 // D_007C2DD0) returns a 16-byte object (vptr C_00866548 at +0xC, trivially destroyed); then a switch on owner->unkC04 (0..10)
 // selects (id, flag, blend) for func_0095F6F0(owner, id, flag, 0, blend). Names UNKNOWN.
-// SYMBOL: func_00965EB0
+// SYMBOL: EnmReckLess_CStateCatched_vfunc05_ENM_NIGH
 #include "common.h"
 struct C_00866548 {
     u32 unk0;
@@ -21,7 +21,7 @@ u8* func_00164070(void* state);
 C_00866548 func_008D0250(void* dst, const char* s);
 void func_0095F6F0(void* owner, s32 id, s32 a, s32 b, f32 t);
 }
-extern "C" void func_00965EB0(void* state) {
+extern "C" void EnmReckLess_CStateCatched_vfunc05_ENM_NIGH(void* state) {
     u8* owner = func_00164070(state);
     s32 id;
     s32 flag;

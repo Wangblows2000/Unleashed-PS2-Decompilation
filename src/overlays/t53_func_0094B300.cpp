@@ -55,7 +55,7 @@ inline void* GetMgr() {
     }
     return D_00873234;
 }
-extern "C" void func_0094B300(u8* self) {
+extern "C" void EnmCureMaster_CStateDeath_vfunc05_ENM_NIGH(u8* self) {
     u8* o = func_00164070(self);
     f32 dt = 0.016666668f * *func_00164090(self);
     s32 st = *(s32*)(self + 0x5C);

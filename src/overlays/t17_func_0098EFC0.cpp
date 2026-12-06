@@ -36,7 +36,7 @@ extern "C" void func_00447FE0(P_0098EFC0*, s32, s32, f32);
 extern "C" void func_00987A70(UnkVirt_0098EFC0*, s32);
 extern "C" void func_00988E30(UnkVirt_0098EFC0*, void*, s32, s32);
 extern "C" void func_0023B100(UnkVirt_0098EFC0*, s32, s32, s32);
-extern "C" void func_0098EFC0(T_0098EFC0* t) {
+extern "C" void BossEggLancer_CStateRockDamage_vfunc04_LANCER(T_0098EFC0* t) {
     UnkVirt_0098EFC0* u = func_00164070(t);
     t->u60 = u->u994;
     u->v26(0xD, 0, 0, 0.2f);

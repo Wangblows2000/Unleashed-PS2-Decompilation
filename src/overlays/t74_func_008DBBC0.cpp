@@ -71,7 +71,7 @@ extern "C" C_00866548 func_00215030(s32 a);
 extern "C" Q func_001F8970();
 extern "C" C_00866548 func_008D2AF0(O* o);
 extern "C" C_00866548 func_008D2A00(const C_00866548& a, const C_00866548& b);
-extern "C" void func_008DBBC0(S* s, O* o) {
+extern "C" void CStateReleased_vfunc01_ENM_NIGH(S* s, O* o) {
     C_00866548 v;
     s32 flag = 0;
     if (o->bA1C == 0) {

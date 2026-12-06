@@ -30,7 +30,7 @@ void func_008D2A20(void* o);
 s32 func_008D4AA0(void* o, f32 k);
 s32 func_00680488();
 }
-extern "C" void func_008D8800(S* s, u8* o) {
+extern "C" void CStateOutOfSight_vfunc01_ENM_NIGH(S* s, u8* o) {
     f32 k = 1.0f;
     s32 id = -1;
     C_00866548 d = func_008D2A00(o + 0xD00, o + 0x520);

@@ -261,7 +261,7 @@ extern "C" void func_00447FE0(Q994*, s32, s32, f32);
 extern "C" UnkSharedPtr func_00993C70();
 struct SP2 { void* px; UnkSharedCount pn; SP2(const UnkSharedPtr& r) : px(r.px), pn(r.pn) {} };
 extern "C" void InvokeTargetByIdWithFileLine(void*, const char*, s32, void*, SP2);
-extern "C" void func_0098FC70(S* s) {
+extern "C" void BossEggLancer_CStateDie_vfunc04_LANCER(S* s) {
     E* e = func_00164070(s);
     s->w64 = e->p994;
     e->e26(0.2f, 1, 0, 0);

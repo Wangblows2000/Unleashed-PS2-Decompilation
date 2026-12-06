@@ -5,7 +5,7 @@ extern f32 D_0099A0B8[];
 extern "C" O* func_00164070();
 extern "C" void func_00989770(O*, s32);
 extern "C" void func_00989590(O*, s32, s32, s32, s32);
-extern "C" void func_0098F790() {
+extern "C" void BossEggDragoon_CState_Move_vfunc06_DRAGOON() {
     O* s = func_00164070();
     func_00989770(s, 0);
     func_00989770(s, 1);

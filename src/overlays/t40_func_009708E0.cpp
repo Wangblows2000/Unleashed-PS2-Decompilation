@@ -19,7 +19,7 @@ void func_009695F0(void* o, s32 a);
 void func_00969BF0(void* o, s32 a, s32 b, s32 c, f32 k);
 void func_00969990(void* o, const C_00866548& v, s32 n);
 }
-extern "C" void func_009708E0(u8* self) {
+extern "C" void EnmSpooky_CStateReleased_vfunc04_ENM_NIGH(u8* self) {
     u8* o = func_00164070(self);
     *(s32*)(self + 0x5C) = 0;
     *(s32*)(self + 0x60) = 0;

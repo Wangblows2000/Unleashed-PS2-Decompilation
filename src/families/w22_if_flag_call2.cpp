@@ -20,12 +20,12 @@ extern "C" void func_004A60A0(u8* self) {
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008D6C60 (72 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: if (this->unkN0) { func_000D9530(this+N1); func_000D9880(this+N2, this->unkN3, 0x80000000, 0, 1); }
-// SYMBOL: func_008D6C60
+// SYMBOL: EnmAirCannon_vfunc05_ENM_DAY
 #include "common.h"
 struct W22S_008D6C60 { u8 unk0[2796]; u32 unkN; };
 extern "C" void func_000D9530(void* p);
 extern "C" void func_000D9880(void* p, u32 a, u32 b, u32 c, u32 d);
-extern "C" void func_008D6C60(u8* self) {
+extern "C" void EnmAirCannon_vfunc05_ENM_DAY(u8* self) {
     if (*(u32*)(self + 2796)) {
         func_000D9530(self + 1200);
         func_000D9880(self + 1232, *(u32*)(self + 1428), 0x80000000, 0, 1);

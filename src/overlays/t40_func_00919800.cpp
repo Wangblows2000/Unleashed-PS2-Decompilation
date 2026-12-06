@@ -27,7 +27,7 @@ inline void* GetMgr() {
     }
     return D_00873234;
 }
-extern "C" void func_00919800(u8* self) {
+extern "C" void EnmTitan_CStateDeath_vfunc04_ENM_NIGH(u8* self) {
     u32 i;
     u8* o = func_00164070(self);
     for (i = 0; i < 2; i++) {

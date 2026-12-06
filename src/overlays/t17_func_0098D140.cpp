@@ -21,7 +21,7 @@ extern "C" void func_0023B100(UnkVirt_0098D140*, s32, s32, s32);
 extern "C" Str_0098D140* func_00164120(void*);
 extern "C" void func_006819D8(void*, const char*);
 inline const char* data_0098D140(Str_0098D140* s) { return (s->w0 & 1) ? s->p8 : (char*)s + 1; }
-extern "C" void func_0098D140(T_0098D140* t) {
+extern "C" void BossEggLancer_CStateFootWorkFV_vfunc04_LANCER(T_0098D140* t) {
     UnkVirt_0098D140* u = func_00164070(t);
     t->u5C = u->u994;
     if (!u->v36(0xC)) {

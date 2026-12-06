@@ -6,7 +6,7 @@
 // Family template: o = func_00164070(); virtual slot 26 of o (vptr +0x1C) with (0.2f, 0, 1, 0);
 // this->float96 = 2.0f / o->float2568, then scaled by the gp float D_008709B4; this->word92 = 0;
 // func_0092CFF0(o, 4). Seed ENM_DAY 0x0092EA40. Names UNKNOWN.
-// SYMBOL: func_0092EA40
+// SYMBOL: EnmEggShackle_CStateBurst_vfunc04_ENM_DAY
 #include "common.h"
 struct W15NpBase1C_0092EA40 { u8 pad[0x1C]; };
 struct W15Enemy_0092EA40 : W15NpBase1C_0092EA40 {
@@ -19,7 +19,7 @@ struct W15Enemy_0092EA40 : W15NpBase1C_0092EA40 {
 extern "C" W15Enemy_0092EA40* func_00164070();
 extern "C" f32 D_008709B4;
 extern "C" void func_0092CFF0(W15Enemy_0092EA40* o, s32 a);
-extern "C" void func_0092EA40(u8* s) {
+extern "C" void EnmEggShackle_CStateBurst_vfunc04_ENM_DAY(u8* s) {
     W15Enemy_0092EA40* o = func_00164070();
     o->v26(0.2f, 0, 1, 0);
     *(f32*)(s + 96) = 2.0f / *(f32*)((u8*)o + 2568);

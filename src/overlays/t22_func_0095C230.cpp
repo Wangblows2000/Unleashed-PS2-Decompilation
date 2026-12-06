@@ -30,7 +30,7 @@ static inline void* mgr() {
     }
     return D_00873234;
 }
-extern "C" void func_0095C230() {
+extern "C" void EnmThunderMaster_CStateAvoid_vfunc06_ENM_NIGH() {
     O* o = func_00164070();
     o->fD34 = 0;
     o->fD98 = 1;

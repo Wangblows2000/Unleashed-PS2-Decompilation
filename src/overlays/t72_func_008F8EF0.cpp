@@ -91,7 +91,7 @@ inline void* GetMgr() {
         } \
     } \
     func_008F49E0(o + 0xB14, It(*(void**)(o + 0xB1C)), It(o + 0xB18));
-extern "C" void func_008F8EF0(u8* self) {
+extern "C" void EnmKillerBee_CStateDeath_vfunc05_ENM_NIGH(u8* self) {
     u8* o = func_00164070(self);
     f32 dt = 0.016666668f * *func_00164090(self);
     if (*(s32*)(o + 0xA18) != 0) {

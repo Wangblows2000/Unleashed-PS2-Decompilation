@@ -10,7 +10,7 @@ struct S {
 extern "C" void func_001FA090(Mtx*, f32, f32, f32);
 extern "C" void func_000D9530(void*);
 extern "C" void func_000D9720(void*, void*, u32, s32, s32);
-extern "C" void func_00999DD0(S* s) {
+extern "C" void BossEggLancerNapalm_vfunc05_LANCER(S* s) {
     if (!s->a() || !s->b()) return;
     if (!s->w5CC) {
         Mtx m(s->u4D0);

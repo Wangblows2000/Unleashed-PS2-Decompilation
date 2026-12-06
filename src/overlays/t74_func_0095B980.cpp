@@ -106,7 +106,7 @@ inline void* GetMgr() {
     }
     return D_00873234;
 }
-extern "C" void func_0095B980(T* s) {
+extern "C" void EnmThunderMaster_CStateAvoid_vfunc05_ENM_NIGH(T* s) {
     O* o = func_00164070();
     s32 st = s->st;
     if (st == 0) {

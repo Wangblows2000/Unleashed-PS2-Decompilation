@@ -33,7 +33,7 @@ inline void* GetMgr() {
     }
     return D_00873234;
 }
-extern "C" void func_00950B00(u8* self) {
+extern "C" void EnmFireMaster_CStateAvoid_vfunc04_ENM_NIGH(u8* self) {
     u8* o = func_00164070(self);
     *(s32*)(self + 0x80) = 0;
     *(s32*)(self + 0x88) = 0;

@@ -82,7 +82,7 @@ void func_008D1D70(Owner_008DAAF0* o, s32 m, s32 a);
 void func_008D2A20(Owner_008DAAF0* o);
 }
 inline s32 NZ_008DAAF0(s32 v) { return v != 0; }
-extern "C" void func_008DAAF0(T_008DAAF0* s, Owner_008DAAF0* o) {
+extern "C" void CStateFormation_vfunc01_ENM_NIGH(T_008DAAF0* s, Owner_008DAAF0* o) {
     s32 motion = -1;
     if (o->i9E8 == 1 && o->i9FC == 1) {
         if (o->iA5C > 0 && o->iA5C > 3) {

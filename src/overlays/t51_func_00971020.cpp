@@ -38,7 +38,7 @@ void func_00969990(O* o, const C_00866548& v, s32 n);
 C_00866548 func_008D29C0(const void* p);
 s32 func_00969840(O* o);
 }
-extern "C" void func_00971020(T* self) {
+extern "C" void EnmSpooky_CStateEvilDie_vfunc05_ENM_NIGH(T* self) {
     O* o = func_00164070(self);
     if (!func_002F9570()) {
         func_00968ED0(o, D_00982618);

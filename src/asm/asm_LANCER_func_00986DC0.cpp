@@ -4,7 +4,7 @@ extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_001ED750(void);
 extern "C" void func_001F9760(void);
 extern "C" void func_00447FE0(void);
-extern "C" void func_00987620(void);
+extern "C" void CVector_Construct_LANCER(void);
 extern "C" void func_00994060(void);
 #pragma schedule off
 extern "C" asm void func_00986DC0(void) {
@@ -101,7 +101,7 @@ L00986F08:
     lwc1 $f0, 0xFBC(s2)
     addiu a0, sp, 0x80
     addiu a1, s2, 0xFC0
-    jal func_00987620
+    jal CVector_Construct_LANCER
     swc1 $f0, 0x7C(sp)
     lw v1, 0x9D8(s2)
     mtc1 zero, $f12
@@ -176,7 +176,7 @@ L00987030:
     lwc1 $f0, 0x103C(s2)
     addiu a0, sp, 0x80
     addiu a1, s2, 0x1040
-    jal func_00987620
+    jal CVector_Construct_LANCER
     swc1 $f0, 0x7C(sp)
     lw v1, 0x9D8(s2)
     lw v0, 0x994(s2)
@@ -243,7 +243,7 @@ L00987138:
     lwc1 $f0, 0x10BC(s2)
     addiu a0, sp, 0x80
     addiu a1, s2, 0x10C0
-    jal func_00987620
+    jal CVector_Construct_LANCER
     swc1 $f0, 0x7C(sp)
     lw v1, 0x9D8(s2)
     lw v0, 0x994(s2)
@@ -289,7 +289,7 @@ L009871EC:
     lwc1 $f0, 0xFBC(s2)
     addiu a0, sp, 0x80
     addiu a1, s2, 0xFC0
-    jal func_00987620
+    jal CVector_Construct_LANCER
     swc1 $f0, 0x7C(sp)
     lw v1, 0x9D8(s2)
     lw v0, 0x994(s2)
@@ -358,7 +358,7 @@ L009872FC:
     lwc1 $f0, 0x103C(s2)
     addiu a0, sp, 0x80
     addiu a1, s2, 0x1040
-    jal func_00987620
+    jal CVector_Construct_LANCER
     swc1 $f0, 0x7C(sp)
     lw v1, 0x9D8(s2)
     lw v0, 0x994(s2)
@@ -403,7 +403,7 @@ L009873AC:
     lwc1 $f0, 0xFBC(s2)
     addiu a0, sp, 0x80
     addiu a1, s2, 0xFC0
-    jal func_00987620
+    jal CVector_Construct_LANCER
     swc1 $f0, 0x7C(sp)
     lw v1, 0x9D8(s2)
     mtc1 zero, $f12
@@ -458,7 +458,7 @@ L00987484:
     lwc1 $f0, 0xFBC(s2)
     addiu a0, sp, 0x80
     addiu a1, s2, 0xFC0
-    jal func_00987620
+    jal CVector_Construct_LANCER
     swc1 $f0, 0x7C(sp)
     lw v1, 0x9D8(s2)
     mtc1 zero, $f12

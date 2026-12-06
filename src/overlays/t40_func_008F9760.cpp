@@ -20,7 +20,7 @@ struct P_008F9760 {
     u8 pad0[0xC];
     f32 f0C, f10, f14, f18, f1C, f20, f24, f28, f2C, f30, f34, f38, f3C, f40;
 };
-extern "C" void func_008F9760(P_008F9760* p, void* src) {
+extern "C" void CNutsKillerBee_vfunc00_ENM_NIGH(P_008F9760* p, void* src) {
     p->f0C = func_002A3640(p, src, D_00976900, 8.0f);
     p->f10 = (f32)(s32)(182.04443359375f * func_002A3640(p, src, D_00976910, 5.0f));
     p->f14 = -func_002A3640(p, src, D_00976920, 7.0f);

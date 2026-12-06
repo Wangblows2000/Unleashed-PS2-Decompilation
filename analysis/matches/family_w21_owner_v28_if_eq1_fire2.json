@@ -2,7 +2,7 @@
  "template": "src/templates/w21_owner_v28_if_eq1_fire2.cpp",
  "template_sha256": "e5a58e9bbcf13188b84d0b7b0360e3897dc64d3cb51722328a8f36911630f620",
  "generated_source": "src/families/w21_owner_v28_if_eq1_fire2.cpp",
- "generated_source_sha256": "111ac4c5fce6e71d89e3c1bb0bb8a9f175c6a5a2c92c9731fd05f3f7d47be43d",
+ "generated_source_sha256": "8bf8ac27f5f704470a40eb160ddee54d085d2ecb65b25ade873eda53c1f3a78c",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008F70E0",
    "size": 328,
-   "symbol": "func_008F70E0",
+   "symbol": "EnmEggFighterNormal_CStateSeek_vfunc05_ENM_DAY",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -31,13 +31,14 @@
    },
    "original_bytes_sha256": "9e4e001af2d376949773ae2986fa73c938ca2ee77a099ccec0514f174915c284",
    "compiled_function_sha256": "e37505928cdafcd0e02ab13d45e121eef9d91e9a1fbc8e6f911906fab8b98405",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008F70E0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008FD9E0",
    "size": 328,
-   "symbol": "func_008FD9E0",
+   "symbol": "EnmEggFighterShield_CStateSeek_vfunc05_ENM_DAY",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -52,13 +53,14 @@
    },
    "original_bytes_sha256": "9e4e001af2d376949773ae2986fa73c938ca2ee77a099ccec0514f174915c284",
    "compiled_function_sha256": "e37505928cdafcd0e02ab13d45e121eef9d91e9a1fbc8e6f911906fab8b98405",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008FD9E0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x00909C60",
    "size": 328,
-   "symbol": "func_00909C60",
+   "symbol": "EnmEggFighterSword_CStateSeek_vfunc05_ENM_DAY",
    "instance": 2,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -73,9 +75,11 @@
    },
    "original_bytes_sha256": "9e4e001af2d376949773ae2986fa73c938ca2ee77a099ccec0514f174915c284",
    "compiled_function_sha256": "e37505928cdafcd0e02ab13d45e121eef9d91e9a1fbc8e6f911906fab8b98405",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00909C60"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

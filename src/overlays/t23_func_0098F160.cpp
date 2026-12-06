@@ -42,7 +42,7 @@ static inline bool done(u8* m) {
     f32 t = *(f32*)(m + 0x110);
     return func_0039C0D0(m) - 1.0f <= t;
 }
-extern "C" void func_0098F160(T* t) {
+extern "C" void BossEggDragoon_CState_Idle_vfunc05_DRAGOON(T* t) {
     A* u = func_00164070(t);
     bool b = done(u->u594);
     if (b) {

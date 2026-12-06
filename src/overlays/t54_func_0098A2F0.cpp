@@ -87,7 +87,7 @@ extern "C" void func_001ECC90(Cam*, s32);
 extern "C" f32 func_001F7DE0();
 extern "C" void func_001EE310(Cam*, f32);
 extern "C" void func_001ECAA0(Cam*);
-extern "C" void func_0098A2F0(T* s) {
+extern "C" void BossEggBeetle_CStateDie_vfunc05_BEETLE(T* s) {
     const char* tbl[11] = { D_009978B0, D_00997860, D_00997890, D_009979F0, D_009978B0, D_009978B0,
                             D_00997870, D_009978B0, D_00997A30, D_00997890, D_009978B0 };
     M m3;

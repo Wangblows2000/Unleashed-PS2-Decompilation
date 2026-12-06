@@ -15,7 +15,7 @@ public:
     s32 unkA8C;
 };
 extern "C" UnkVirt_0092D8D0* func_00164070(void* self);
-extern "C" void func_0092D8D0(void* self) {
+extern "C" void EnmEggShackle_CStateStandby_vfunc04_ENM_DAY(void* self) {
     UnkVirt_0092D8D0* o = func_00164070(self);
     if (o->unk9D8 != 3) {
         o->v26(1, 1, 0, 0.2f);

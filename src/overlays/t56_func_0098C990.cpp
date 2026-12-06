@@ -66,7 +66,7 @@ extern "C" void func_001F9F50(Q_0098C990*, s32);
 extern "C" V4_0098C990 func_001F8B90(const Q_0098C990&);
 extern "C" void func_001F94E0(C_0086F090*, const Q_0098C990*);
 extern "C" void func_001F92E0(C_0086F090*, const void*);
-extern "C" void func_0098C990(T* t) {
+extern "C" void BossDarkGaiaSecond_CStateDie_vfunc04_GAIA_2ND(T* t) {
     t->o = func_00164070(t);
     t->u60 = -1;
     t->o->u5A00 = 0;

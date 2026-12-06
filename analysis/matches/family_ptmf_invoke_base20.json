@@ -2,7 +2,7 @@
  "template": "src/templates/ptmf_invoke_base20.cpp",
  "template_sha256": "f6a2a609cc06819aadd2b8cb6affe5f2589d20b1b6d7f9cbf22e70f1f7e07bb4",
  "generated_source": "src/families/ptmf_invoke_base20.cpp",
- "generated_source_sha256": "973e1d7d51e6918d7bfe357dddd55cd52f84b99ba40875ec324f0db68586ceb6",
+ "generated_source_sha256": "cab7a550c84d45485e394afc0c4c4dc92d70a1750e3bbcc68b219e503e300454",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s",
@@ -25,7 +25,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgSetPosition_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -41,7 +42,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgShakeCamera_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -57,7 +59,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgGetCameraProjectionInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -73,7 +76,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgGetCameraNameListOnStack_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -89,7 +93,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgSetCameraTarget_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -105,7 +110,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgCameraReset_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -121,7 +127,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgClearCameraStack_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -137,7 +144,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgPopCameraController_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -153,7 +161,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgPushCameraController_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -169,7 +178,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgChangeCameraController_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -185,7 +195,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CStageDisplay_Message_MsgYouGoOutFromSwitchID_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -201,7 +212,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CStageDisplay_Message_MsgYouGoIntoSwitchID_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -217,7 +229,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CStageDisplay_Message_MsgHitEventCollision_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -233,7 +246,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetRestartInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -249,7 +263,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayer_Message_MsgSetRestartInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -265,7 +280,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayer_Message_MsgResetForRestartStage_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -281,7 +297,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayer_Message_MsgSetStartTransform_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -297,7 +314,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetCameraTargetPosition_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -313,7 +331,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetMatrixReflectOneTimeRotation_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -329,7 +348,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetMatrix_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -345,7 +365,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayer_Message_MsgSetPosition_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -361,7 +382,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetRotation_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -377,7 +399,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetPosition_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -393,7 +416,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetPlayerAutoWalk_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -409,7 +433,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetAirLimitationVelocity_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -425,7 +450,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgIsGround_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -441,7 +467,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetWallWalkVelocity_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -457,7 +484,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetSonicGearMinVelicity_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -473,7 +501,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetSonicGearType_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -489,7 +518,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetOldVelocity_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -505,7 +535,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetOldPosition_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -521,7 +552,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetRotation_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -537,7 +569,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetPosition_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -553,7 +586,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgFinishSideViewPathHoldingMode_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -569,7 +603,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgStartSideViewPathHoldingMode_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -585,7 +620,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetGravity_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -601,7 +637,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgChangeMotionInExternalControl_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -617,7 +654,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgFinishExternalControl_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -633,7 +671,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgStartExternalControl_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -649,7 +688,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgPlayerGoal_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -665,7 +705,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgIsDead_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -681,7 +722,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgDead_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -697,7 +739,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetDeadHeight_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -713,7 +756,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgHitTrickJump_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -729,7 +773,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgHitReactionPlate_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -745,7 +790,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgIsExternalTakeOn_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -761,7 +807,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetExternalTakeOnVelocity_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -777,7 +824,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgExternalTakeMidstCommand_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -793,7 +841,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgExternalTakeOff_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -809,7 +858,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgExternalTakeOn_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -825,7 +875,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetGroundInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -841,7 +892,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgApplyImpulse_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -857,7 +909,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgWideSpringImpulse_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -873,7 +926,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSpringImpulse_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -889,7 +943,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetRightDirection_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -905,7 +960,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetFrontDirection_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -921,7 +977,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetUpDirection_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -937,7 +994,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgHitEventCollision_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -953,7 +1011,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgResetVelocity_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -969,7 +1028,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetVelocity_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -985,7 +1045,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgFinishPathKeepRun_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1001,7 +1062,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgStartPathKeepRun_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1017,7 +1079,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunIsEnableJump_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1033,7 +1096,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunEnableJump_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1049,7 +1113,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgSetPositionPeculiarForSonic_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1065,7 +1130,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayCSD_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1081,7 +1147,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsAbsoluteStop_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1097,7 +1164,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsStomping_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1113,7 +1181,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsInvincible_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1129,7 +1198,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgDisplayInvisible_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1145,7 +1215,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgEnableSliding_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1161,7 +1232,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgEnableRunQuickStep_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1177,7 +1249,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioGetFinishMotionForSonic_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1193,7 +1266,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioPlayMotionForSonic_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1209,7 +1283,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgSonicActionMoveStop_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1225,7 +1300,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgSetOutOfControl_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1241,7 +1317,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgActionChain_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1257,7 +1334,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsQuickStep_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1273,7 +1351,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsBobsleighInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1289,7 +1368,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsBobsleigh_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1305,7 +1385,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsWallWalk_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1321,7 +1402,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunCamDirectionInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1337,7 +1419,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsForwardAutoRunMode_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1353,7 +1436,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunCamTargetInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1369,7 +1453,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgFinishForwardAutoRunMode_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1385,7 +1470,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunChangeSpeed_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1401,7 +1487,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunMode_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1417,7 +1504,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgChaosEnergyLevel_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1433,7 +1521,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayerVelocityPenalty_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1449,7 +1538,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetPlayerGimmickUsageCondition_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1465,7 +1555,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetActionLinkInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1481,7 +1572,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgFinishBoostSpin_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1497,7 +1589,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgStartBoostSpin_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1513,7 +1606,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgBobsleighTakeOff_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1529,7 +1623,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgBobsleighTakeOn_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1545,7 +1640,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetPlayerPad_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1561,7 +1657,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayerAppear_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1577,7 +1674,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayerDisappear_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1593,7 +1691,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetMoveIdle_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1609,7 +1708,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioStageFinishAction_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1625,7 +1725,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioStageStartAction_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1641,7 +1742,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioStageFinishReactionEnd_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1657,7 +1759,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioStageFinishGoalPoseEnd_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1673,7 +1776,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayPlayer_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1689,7 +1793,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgEnablePlayerPad_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1705,7 +1810,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeState_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1721,7 +1827,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetMaxVelocity_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1737,7 +1844,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgAddExternalForceReserve_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1753,7 +1861,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeEventCollisionTypeInExternalControl_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1769,7 +1878,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgApplyImpulse_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1785,7 +1895,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgEnterWater_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1801,7 +1912,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetCameraTargetPosition_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1817,7 +1929,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgDamageSuccess_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1833,7 +1946,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetForCamera3DState_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1849,7 +1963,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgFinishKeepRunning_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1865,7 +1980,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgStartKeepRunning_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1881,7 +1997,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsPlayerDamaging_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1897,7 +2014,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetHomingTargetID_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1913,7 +2031,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetHomingAttackTargetInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1929,7 +2048,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetMaxSpeed_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1945,7 +2065,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetBoostMaxSpeed_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1961,7 +2082,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitJumpBoard_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1977,7 +2099,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsSquat_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -1993,7 +2116,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsGrind_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2009,7 +2133,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsBoostSpin_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2025,7 +2150,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsBoost_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2041,7 +2167,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsJump_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2057,7 +2184,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsDrift_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2073,7 +2201,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetDriftState_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2089,7 +2218,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgSpringImpulse_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2105,7 +2235,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitEventCollision_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2121,7 +2252,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgIs2DMode_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2137,7 +2269,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitJumpSelector_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2153,7 +2286,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitSelectJump_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2169,7 +2303,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetForwardPathRunningInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2185,7 +2320,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetForwardPathInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2201,7 +2337,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetHorzVelocity_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2217,7 +2354,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetRingNum_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2233,7 +2371,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetChaosEnergyGauge_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2249,7 +2388,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetChaosEnergyRate_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2265,7 +2405,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgDamage_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2281,7 +2422,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgTakeObject_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2297,7 +2439,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeBossLookDownMode_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2313,7 +2456,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeBoss3DMode_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2329,7 +2473,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeBoss2DMode_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2345,7 +2490,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeForwardMode_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2361,7 +2507,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgChange3DMode_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2377,7 +2524,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgChange2DMode_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2393,7 +2541,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitGrindPath_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2409,7 +2558,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitForwardPath_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2425,7 +2575,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgHit2DPath_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2441,7 +2592,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgGet2DPathNT_Position_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2457,7 +2609,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgGet2DPathPNT_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2473,7 +2626,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetCollisionRadius_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2489,7 +2643,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetCenterPosition_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2505,7 +2660,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgGetForwardPathIsWallWalk_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2521,7 +2677,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgGetForwardPathController_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2537,7 +2694,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgHitEventCollision_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2553,7 +2711,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CObj2DPath_Message_MsgGetPathDistance_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2569,7 +2728,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CObj2DPath_Message_MsgGet2DPath_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2585,7 +2745,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CObj2DPath_Message_MsgHitEventCollision_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2601,7 +2762,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CObjGrindPath_Message_MsgHitEventCollision_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2617,7 +2779,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CObjPathBase_Message_MsgGetPathContainerAndIndex_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2633,7 +2796,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CObjPathBase_Message_MsgGetPathController_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2649,7 +2813,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CObjPathBase_Message_MsgGetPathDistance_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2665,7 +2830,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetMaxPathLength_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2681,7 +2847,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathPosFrom1DPos_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2697,7 +2864,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathController_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2713,7 +2881,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathDistance_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2729,7 +2898,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetPlayerAutoWalk_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2745,7 +2915,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgDisplayInvisible_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2761,7 +2932,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetYouAreCatchObjectDeleted_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2777,7 +2949,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetDamagePosition_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2793,7 +2966,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsGround_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2809,7 +2983,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetRestartInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2825,7 +3000,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsAbsoluteStop_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2841,7 +3017,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetMoveIdle_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2857,7 +3034,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsBerserk_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2873,7 +3051,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetRankTime_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2889,7 +3068,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetSecretNum_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2905,7 +3085,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetKillNum_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2921,7 +3102,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgTakeObject_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2937,7 +3119,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetCollisionRadius_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2953,7 +3136,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetCenterPosition_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2969,7 +3153,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetOutOfControl_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -2985,7 +3170,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsLiftingSomething_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3001,7 +3187,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsFrozen_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3017,7 +3204,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetRatioEvilAction_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3033,7 +3221,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgEndEvilAction_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3049,7 +3238,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgStartEvilAction_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3065,7 +3255,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetEvilBerserkOrb_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3081,7 +3272,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetEvilLifeOrb_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3097,7 +3289,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetRestartInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3113,7 +3306,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgDead_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3129,7 +3323,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsPlayerDamaging_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3145,7 +3340,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgResetForRestartStageBeforeSet_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3161,7 +3357,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgResetForRestartStage_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3177,7 +3374,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsDead_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3193,7 +3391,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetRingNum_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3209,7 +3408,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsPlayerInput_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3225,7 +3425,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetBattleStatus_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3241,7 +3442,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgPlayPlayer_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3257,7 +3459,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetBattleChain_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3273,7 +3476,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgPlayerAppear_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3289,7 +3493,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgPlayerDisappear_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3305,7 +3510,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsGuarding_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3321,7 +3527,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgAddExternalForceReserve_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3337,7 +3544,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetDamageInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3353,7 +3561,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgDamage_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3369,7 +3578,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgDamageSuccess_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3385,7 +3595,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetBerserk_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3401,7 +3612,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetEvilLife_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3417,7 +3629,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetVelocity_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3433,7 +3646,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetGroundInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3449,7 +3663,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetPositionOnDodaiForEvil_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3465,7 +3680,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetMatrix_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3481,7 +3697,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetRotation_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3497,7 +3714,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetRotation_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3513,7 +3731,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetPosition_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3529,7 +3748,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetPosition_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3545,7 +3765,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgLeaveEventCollision_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3561,7 +3782,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgHitEventCollision_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3577,7 +3799,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_EnemyShot_Message_MsgDamage_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3593,7 +3816,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_EnemyShot_Message_MsgHitEventCollision_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3609,7 +3833,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilEnemyMan_Message_MsgYouGoOutFromSwitchID_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3625,7 +3850,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEvilEnemyMan_Message_MsgYouGoIntoSwitchID_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3641,7 +3867,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilSpew_Message_MsgDamageSuccess_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3657,7 +3884,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilSpew_Message_MsgGetDamageInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3673,7 +3901,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicJumpPole_Message_MsgGetExternalTakeOnInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3689,7 +3918,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilFlame_Message_MsgGetDamageInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3705,7 +3935,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilFlame_Message_MsgDamage_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3721,7 +3952,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilPendulum_Message_MsgDamageSuccess_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3737,7 +3969,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilPendulum_Message_MsgGetDamageInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3753,7 +3986,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEntrance_Message_MsgPlayerHaveDisappeared_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3769,7 +4003,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgNightMareEliteOrder_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3785,7 +4020,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgIsFloating_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3801,7 +4037,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgGetDamageInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3817,7 +4054,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgSetCatchingInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3833,7 +4071,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgSetYouAreReleased_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3849,7 +4088,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgSetYouAreCatched_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3865,7 +4105,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgCanCatching_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3881,7 +4122,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgHitEventCollision_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3897,7 +4139,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgDamage_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3913,7 +4156,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgGetPosition_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3929,7 +4173,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CScenarioPlay_Message_MsgTellCSD_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3945,7 +4190,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CScenarioPlay_Message_MsgHitEventCollision_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3961,7 +4207,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicBobsleigh_Message_MsgBobsleighTakeOff_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3977,7 +4224,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicRocketSideF_Message_MsgExternalTakeExit_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -3993,7 +4241,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicRocketSideF_Message_MsgGetExternalTakeOnInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4009,7 +4258,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicRocketWall_Message_MsgDamage_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4025,7 +4275,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgSetPosSlidingQTE_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4041,7 +4292,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlaySlidingQTE_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4057,7 +4309,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlayQuickStepQTE_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4073,7 +4326,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgActionLinkFinishCombo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4089,7 +4343,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgHomingAttackTargetInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4105,7 +4360,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgAreaTimerEnd_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4121,7 +4377,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgAreaTimerStart_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4137,7 +4394,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgGetCSD_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4153,7 +4411,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlayCSD_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4169,7 +4428,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlayQTE_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4185,7 +4445,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlayGimmickQTE_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4201,7 +4462,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgGetRingNum_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4217,7 +4479,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilShutter_Message_MsgExitEvilAction_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4233,7 +4496,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilShutter_Message_MsgForReadyEvilAction_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4249,7 +4513,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilShutter_Message_MsgGetActionInfoEvilAction_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4265,7 +4530,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CExpOrb_Message_MsgDamage_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4281,7 +4547,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilLever_Message_MsgExitEvilAction_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4297,7 +4564,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilLever_Message_MsgForReadyEvilAction_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4313,7 +4581,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilLever_Message_MsgGetActionInfoEvilAction_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4329,7 +4598,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicSpring_Message_MsgGetHomingAttackPosition_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4345,7 +4615,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicSpring_Message_MsgGetHomingAttackPriority_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4361,7 +4632,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicJumpSelector_Message_MsgResultJumpSelector_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4377,7 +4649,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicReactionPlate_Message_MsgGetReactionPlateActorID_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4393,7 +4666,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicReactionPlate_Message_MsgGetReactionPlateInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4409,7 +4683,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicReactionPlate_Message_MsgDeactivate_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4425,7 +4700,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CEnemyLinker_Message_MsgHitEventCollision_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4441,7 +4717,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilCrank_Message_MsgExitEvilAction_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4457,7 +4734,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilCrank_Message_MsgForReadyEvilAction_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4473,7 +4751,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilCrank_Message_MsgGetActionInfoEvilAction_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4489,7 +4768,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgGetHomingAttackPosition_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4505,7 +4785,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgGetHomingAttackPriority_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4521,7 +4802,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgDeactivate_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4537,7 +4819,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgExternalTakeExit_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4553,7 +4836,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgGetExternalTakeOnInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4569,7 +4853,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicReel_Message_MsgExternalTakeExit_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4585,7 +4870,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicReel_Message_MsgGetExternalTakeOnInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4601,7 +4887,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicReel_Message_MsgGetHomingAttackPosition_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4617,7 +4904,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicReel_Message_MsgGetHomingAttackPriority_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4633,7 +4921,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimTriggerPlaneChangeCamera_Message_MsgGetEventChangeCameraInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4649,7 +4938,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimRing_Message_MsgChangeAdsorbRing_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4665,7 +4955,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimRing_Message_MsgGetLightSpeedDashPosition_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4681,7 +4972,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimRing_Message_MsgGetLightSpeedDashPriority_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4697,7 +4989,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicCannon_Message_MsgExternalTakeExit_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4713,7 +5006,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicCannon_Message_MsgGetExternalTakeOnInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4729,7 +5023,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgExternalTakeGetVelocity_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4745,7 +5040,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgExternalTakeAddVelocity_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4761,7 +5057,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgExternalTakeExit_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4777,7 +5074,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgGetExternalTakeOnInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4793,7 +5091,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetHomingAttackPosition_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4809,7 +5108,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetHomingAttackPriority_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4825,7 +5125,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgExternalTakeExit_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4841,7 +5142,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetExternalTakeOnInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4857,7 +5159,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgGetPosition_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4873,7 +5176,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgIsBrokenForecast_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4889,7 +5193,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgGetHomingAttackPosition_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4905,7 +5210,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgGetHomingAttackPriority_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4921,7 +5227,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgDamage_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4937,7 +5244,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilBreakable_Message_MsgGetPosition_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4953,7 +5261,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilBreakable_Message_MsgDamage_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4969,7 +5278,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilNeedleCommon_Message_MsgGetDamageInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -4985,7 +5295,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilCircleEdge_Message_MsgDamageSuccess_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5001,7 +5312,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilCircleEdge_Message_MsgGetDamageInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5017,7 +5329,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilDamagable_Message_MsgDamageSuccess_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5033,7 +5346,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilDamagable_Message_MsgGetDamageInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5049,7 +5363,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilBreakable2_Message_MsgGetPosition_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5065,7 +5380,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilBreakable2_Message_MsgDamage_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5081,7 +5397,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicShrineRobo_Message_MsgDamageSuccess_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5097,7 +5414,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicShrineRobo_Message_MsgGetDamageInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5113,7 +5431,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicShrineRobo_Message_MsgHitEventCollision_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5129,7 +5448,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicShrineRobo_Message_MsgDamage_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5145,7 +5465,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicBar_Message_MsgExternalTakeExit_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5161,7 +5482,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicBar_Message_MsgGetExternalTakeOnInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5177,7 +5499,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicBar_Message_MsgGetHomingAttackPosition_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5193,7 +5516,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicBar_Message_MsgGetHomingAttackPriority_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5209,7 +5533,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonicBossBattery_Message_MsgHitEventCollision_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5225,7 +5550,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonicBossLaser_Message_MsgDamageSuccess_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5241,7 +5567,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonicBossLaser_Message_MsgHitEventCollision_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5257,7 +5584,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonicBossShot_Message_MsgDamageSuccess_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5273,7 +5601,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSonicBossShot_Message_MsgHitEventCollision_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5289,7 +5618,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetRockHitData_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5305,7 +5635,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetRingConsume_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5321,7 +5652,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetMoveRadius_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5337,7 +5669,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetFlyAttackMode_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5353,7 +5686,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetCenterPos_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5369,7 +5703,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetCamMoveRad_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5385,7 +5720,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetAttackDisable_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5401,7 +5737,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetChipTalkPlayFlag_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5417,7 +5754,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoIsChipTalkPlay_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5433,7 +5771,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoIsDisableBallHit_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5449,7 +5788,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoIsBallReflect_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5465,7 +5805,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAtkTgtStartPos_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5481,7 +5822,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAtkMtx_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5497,7 +5839,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAtkMoveMtx_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5513,7 +5856,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAttackSpeed_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5529,7 +5873,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoIsAtkData_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5545,7 +5890,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAtkRingNum_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5561,7 +5907,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetConsumeRingInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5577,7 +5924,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgDamage_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5593,7 +5941,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_EnmDarkGaiaFlyingHand_Message_MsgHitEventCollision_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5609,7 +5958,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimSonicDGFeeler_Message_MsgHitEventCollision_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5625,7 +5975,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgIsBrokenForecast_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5641,7 +5992,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgRideOnUpdate_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5657,7 +6009,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgIsGround_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5673,7 +6026,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetYouAreReleased_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5689,7 +6043,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetCatchingInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5705,7 +6060,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetYouAreCatched_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5721,7 +6077,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetRotation_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5737,7 +6094,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetRotation_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5753,7 +6111,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetPosition_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5769,7 +6128,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetPosition_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5785,7 +6145,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetCenterPosition_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5801,7 +6162,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgCanCatching_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5817,7 +6179,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgDamage_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5833,7 +6196,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgDead_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5849,7 +6213,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilDamagable2_Message_MsgDamageSuccess_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5865,7 +6230,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilDamagable2_Message_MsgGetDamageInfo_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5881,7 +6247,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilDamagable2_Message_MsgDamage_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5897,7 +6264,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgSwitchOn_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5913,7 +6281,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgDamage_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5929,7 +6298,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgGetHomingAttackPosition_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5945,7 +6315,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgGetHomingAttackPriority_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5961,7 +6332,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgGetVariable_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5977,7 +6349,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgHitEventCollision_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -5993,7 +6366,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilCrank2_Message_MsgExitEvilAction_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -6009,7 +6383,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilCrank2_Message_MsgForReadyEvilAction_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -6025,7 +6400,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimEvilCrank2_Message_MsgGetActionInfoEvilAction_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -6041,13 +6417,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CMessageProcess_CMessageCallImp_GimCommonRestartPoint_Message_MsgSetRestartPoint_vfunc01"
   },
   {
    "module": "PS2ROOT/BIN/BEETLE.BIN",
    "function": "0x0098D0C0",
    "size": 76,
-   "symbol": "func_0098D0C0",
+   "symbol": "CMessageProcess_CMessageCallImp_BossEggBeetle_Message_MsgPlayActorRelease_vfunc01_BEETLE",
    "instance": 377,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6057,13 +6434,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0098D0C0"
   },
   {
    "module": "PS2ROOT/BIN/BEETLE.BIN",
    "function": "0x00993820",
    "size": 76,
-   "symbol": "func_00993820",
+   "symbol": "CMessageProcess_CMessageCallImp_BossEggBeetleDice_Message_MsgHitEventCollision_vfunc01_BEETLE",
    "instance": 378,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6073,13 +6451,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00993820"
   },
   {
    "module": "PS2ROOT/BIN/BEETLE.BIN",
    "function": "0x00996A80",
    "size": 76,
-   "symbol": "func_00996A80",
+   "symbol": "CMessageProcess_CMessageCallImp_BossEggBeetleMissile_Message_MsgHitEventCollision_vfunc01_BEETLE",
    "instance": 379,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6089,13 +6468,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00996A80"
   },
   {
    "module": "PS2ROOT/BIN/DRAGOON.BIN",
    "function": "0x0098B450",
    "size": 76,
-   "symbol": "func_0098B450",
+   "symbol": "CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgPlayActorRelease_vfunc01_DRAGOON",
    "instance": 380,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6105,13 +6485,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0098B450"
   },
   {
    "module": "PS2ROOT/BIN/DRAGOON.BIN",
    "function": "0x00996030",
    "size": 76,
-   "symbol": "func_00996030",
+   "symbol": "CMessageProcess_CMessageCallImp_clsBossEggDragoonGatling_Message_MsgDamageSuccess_vfunc01_DRAGOON",
    "instance": 381,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6121,13 +6502,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00996030"
   },
   {
    "module": "PS2ROOT/BIN/DRAGOON.BIN",
    "function": "0x00997140",
    "size": 76,
-   "symbol": "func_00997140",
+   "symbol": "CMessageProcess_CMessageCallImp_clsBossEggDragoonIce_Message_MsgHitEventCollision_vfunc01_DRAGOON",
    "instance": 382,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6137,13 +6519,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00997140"
   },
   {
    "module": "PS2ROOT/BIN/DRAGOON.BIN",
    "function": "0x00998070",
    "size": 76,
-   "symbol": "func_00998070",
+   "symbol": "CMessageProcess_CMessageCallImp_clsBossEggDragoonIceWall_Message_MsgDamageSuccess_vfunc01_DRAGOON",
    "instance": 383,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6153,13 +6536,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00998070"
   },
   {
    "module": "PS2ROOT/BIN/DRAGOON.BIN",
    "function": "0x00998E60",
    "size": 76,
-   "symbol": "func_00998E60",
+   "symbol": "CMessageProcess_CMessageCallImp_clsBossEggDragoonIceChill_Message_MsgDamageSuccess_vfunc01_DRAGOON",
    "instance": 384,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6169,13 +6553,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00998E60"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008D23D0",
    "size": 76,
-   "symbol": "func_008D23D0",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmEggTyphoon_Message_MsgGetHomingAttackPosition_vfunc01_ENM_DAY",
    "instance": 385,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6185,13 +6570,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008D23D0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008D7220",
    "size": 76,
-   "symbol": "func_008D7220",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmAirCannon_Message_MsgGetHomingAttackPosition_vfunc01_ENM_DAY",
    "instance": 386,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6201,13 +6587,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008D7220"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008DAE70",
    "size": 76,
-   "symbol": "func_008DAE70",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmAirCannonShot_Message_MsgHitEventCollision_vfunc01_ENM_DAY",
    "instance": 387,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6217,13 +6604,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008DAE70"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008DC460",
    "size": 76,
-   "symbol": "func_008DC460",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmEggTyphoonCyclone_Message_MsgDamage_vfunc01_ENM_DAY",
    "instance": 388,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6233,13 +6621,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008DC460"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008DE4A0",
    "size": 76,
-   "symbol": "func_008DE4A0",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmEggFlameCyclone_Message_MsgDamage_vfunc01_ENM_DAY",
    "instance": 389,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6249,13 +6638,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008DE4A0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008E6180",
    "size": 76,
-   "symbol": "func_008E6180",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmSpinnerBase_Message_MsgGetHomingAttackPosition_vfunc01_ENM_DAY",
    "instance": 390,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6265,13 +6655,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008E6180"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008EA370",
    "size": 76,
-   "symbol": "func_008EA370",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmThunderBall_Message_MsgGetHomingAttackPosition_vfunc01_ENM_DAY",
    "instance": 391,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6281,13 +6672,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008EA370"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008EDFD0",
    "size": 76,
-   "symbol": "func_008EDFD0",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmMoleCannon_Message_MsgGetHomingAttackPosition_vfunc01_ENM_DAY",
    "instance": 392,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6297,13 +6689,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008EDFD0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008EFEC0",
    "size": 76,
-   "symbol": "func_008EFEC0",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmMoleCannonBullet_Message_MsgHitEventCollision_vfunc01_ENM_DAY",
    "instance": 393,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6313,13 +6706,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008EFEC0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008F37E0",
    "size": 76,
-   "symbol": "func_008F37E0",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmEggFighter_Message_MsgGetHomingAttackPosition_vfunc01_ENM_DAY",
    "instance": 394,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6329,13 +6723,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008F37E0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008F8620",
    "size": 76,
-   "symbol": "func_008F8620",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmEggFighterNormal_Message_MsgHitEventCollision_vfunc01_ENM_DAY",
    "instance": 395,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6345,13 +6740,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008F8620"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008FF7D0",
    "size": 76,
-   "symbol": "func_008FF7D0",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmEggFighterShield_Message_MsgIsBrokenForecast_vfunc01_ENM_DAY",
    "instance": 396,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6361,13 +6757,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008FF7D0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x009051D0",
    "size": 76,
-   "symbol": "func_009051D0",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmEggFighterSpring_Message_MsgBreakShield_vfunc01_ENM_DAY",
    "instance": 397,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6377,13 +6774,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_009051D0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x0090B820",
    "size": 76,
-   "symbol": "func_0090B820",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmEggFighterSword_Message_MsgBreakShield_vfunc01_ENM_DAY",
    "instance": 398,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6393,13 +6791,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0090B820"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x0090EF90",
    "size": 76,
-   "symbol": "func_0090EF90",
+   "symbol": "CMessageProcess_CMessageCallImp_CEnmNormalShield_Message_MsgIsBrokenForecast_vfunc01_ENM_DAY",
    "instance": 399,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6409,13 +6808,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0090EF90"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x009174B0",
    "size": 76,
-   "symbol": "func_009174B0",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmAirChaser_Message_MsgDecideHomingAttackTarget_vfunc01_ENM_DAY",
    "instance": 400,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6425,13 +6825,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_009174B0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x009198B0",
    "size": 76,
-   "symbol": "func_009198B0",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmAirChaserLaser_Message_MsgHitEventCollision_vfunc01_ENM_DAY",
    "instance": 401,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6441,13 +6842,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_009198B0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x0091B970",
    "size": 76,
-   "symbol": "func_0091B970",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmAirChaserMissile_Message_MsgHitEventCollision_vfunc01_ENM_DAY",
    "instance": 402,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6457,13 +6859,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0091B970"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x0091C3C0",
    "size": 76,
-   "symbol": "func_0091C3C0",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmAirChaserMissileExplode_Message_MsgHitEventCollision_vfunc01_ENM_DAY",
    "instance": 403,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6473,13 +6876,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0091C3C0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x00927770",
    "size": 76,
-   "symbol": "func_00927770",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmBigChaser_Message_MsgHitEventCollision_vfunc01_ENM_DAY",
    "instance": 404,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6489,13 +6893,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00927770"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x00928A80",
    "size": 76,
-   "symbol": "func_00928A80",
+   "symbol": "CMessageProcess_CMessageCallImp_CEnmSpringShield_Message_MsgIsBrokenForecast_vfunc01_ENM_DAY",
    "instance": 405,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6505,13 +6910,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00928A80"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x00929FF0",
    "size": 76,
-   "symbol": "func_00929FF0",
+   "symbol": "CMessageProcess_CMessageCallImp_CEnmThunderShield_Message_MsgShieldIsSparking_vfunc01_ENM_DAY",
    "instance": 406,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6521,13 +6927,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00929FF0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x0092AAC0",
    "size": 76,
-   "symbol": "func_0092AAC0",
+   "symbol": "CMessageProcess_CMessageCallImp_CThunderSword_Message_MsgHitEventCollision_vfunc01_ENM_DAY",
    "instance": 407,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6537,13 +6944,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0092AAC0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x0092F210",
    "size": 76,
-   "symbol": "func_0092F210",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmEggShackle_Message_MsgGetHomingAttackPosition_vfunc01_ENM_DAY",
    "instance": 408,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6553,13 +6961,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0092F210"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x00935640",
    "size": 76,
-   "symbol": "func_00935640",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmEggFighterMissile_Message_MsgGetHomingAttackPosition_vfunc01_ENM_DAY",
    "instance": 409,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6569,13 +6978,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00935640"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x009384C0",
    "size": 76,
-   "symbol": "func_009384C0",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmHorizontalMissile_Message_MsgHitEventCollision_vfunc01_ENM_DAY",
    "instance": 410,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6585,13 +6995,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_009384C0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x0093A2C0",
    "size": 76,
-   "symbol": "func_0093A2C0",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmVerticalMissile_Message_MsgHitEventCollision_vfunc01_ENM_DAY",
    "instance": 411,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6601,13 +7012,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0093A2C0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x008D61F0",
    "size": 76,
-   "symbol": "func_008D61F0",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgDead_vfunc01_ENM_NIGH",
    "instance": 412,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6617,13 +7029,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008D61F0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x008E64F0",
    "size": 76,
-   "symbol": "func_008E64F0",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgCanCatching_vfunc01_ENM_NIGH",
    "instance": 413,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6633,13 +7046,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008E64F0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x008EAB40",
    "size": 76,
-   "symbol": "func_008EAB40",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmDarkFloatCannonShot_Message_MsgGetDamageInfo_vfunc01_ENM_NIGH",
    "instance": 414,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6649,13 +7063,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008EAB40"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x008F2D10",
    "size": 76,
-   "symbol": "func_008F2D10",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgGetDamageInfo_vfunc01_ENM_NIGH",
    "instance": 415,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6665,13 +7080,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008F2D10"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x008FD220",
    "size": 76,
-   "symbol": "func_008FD220",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmThunderFloat_Message_MsgDamageSuccess_vfunc01_ENM_NIGH",
    "instance": 416,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6681,13 +7097,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008FD220"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x00900DD0",
    "size": 76,
-   "symbol": "func_00900DD0",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmThunderFloatShot_Message_MsgGetAttackerPosition_vfunc01_ENM_NIGH",
    "instance": 417,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6697,13 +7114,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00900DD0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x00906010",
    "size": 76,
-   "symbol": "func_00906010",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmDarkFloatNormal_Message_MsgCanCatching_vfunc01_ENM_NIGH",
    "instance": 418,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6713,13 +7131,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00906010"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x0090ACA0",
    "size": 76,
-   "symbol": "func_0090ACA0",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmBigMother_Message_MsgDead_vfunc01_ENM_NIGH",
    "instance": 419,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6729,13 +7148,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0090ACA0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x009155F0",
    "size": 76,
-   "symbol": "func_009155F0",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmTitan_Message_MsgDead_vfunc01_ENM_NIGH",
    "instance": 420,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6745,13 +7165,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_009155F0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x0091DE10",
    "size": 76,
-   "symbol": "func_0091DE10",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgDead_vfunc01_ENM_NIGH",
    "instance": 421,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6761,13 +7182,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0091DE10"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x00926090",
    "size": 76,
-   "symbol": "func_00926090",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmSpookyMaster_Message_MsgDead_vfunc01_ENM_NIGH",
    "instance": 422,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6777,13 +7199,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00926090"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x0092C7D0",
    "size": 76,
-   "symbol": "func_0092C7D0",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmFireMaster_Message_MsgDead_vfunc01_ENM_NIGH",
    "instance": 423,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6793,13 +7216,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0092C7D0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x00932770",
    "size": 76,
-   "symbol": "func_00932770",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmThunderMaster_Message_MsgDead_vfunc01_ENM_NIGH",
    "instance": 424,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6809,13 +7233,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00932770"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x00938000",
    "size": 76,
-   "symbol": "func_00938000",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmEggFlameCycloneNight_Message_MsgDamage_vfunc01_ENM_NIGH",
    "instance": 425,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6825,13 +7250,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00938000"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x0093E800",
    "size": 76,
-   "symbol": "func_0093E800",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmEggTyphoonCycloneNight_Message_MsgDamage_vfunc01_ENM_NIGH",
    "instance": 426,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6841,13 +7267,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0093E800"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x00943740",
    "size": 76,
-   "symbol": "func_00943740",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgIsFloating_vfunc01_ENM_NIGH",
    "instance": 427,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6857,13 +7284,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00943740"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x00960C40",
    "size": 76,
-   "symbol": "func_00960C40",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmReckLess_Message_MsgDead_vfunc01_ENM_NIGH",
    "instance": 428,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6873,13 +7301,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00960C40"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x0096B0A0",
    "size": 76,
-   "symbol": "func_0096B0A0",
+   "symbol": "CMessageProcess_CMessageCallImp_EnmSpooky_Message_MsgDead_vfunc01_ENM_NIGH",
    "instance": 429,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6889,13 +7318,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0096B0A0"
   },
   {
    "module": "PS2ROOT/BIN/GAIA_1ST.BIN",
    "function": "0x00987EC0",
    "size": 76,
-   "symbol": "func_00987EC0",
+   "symbol": "CMessageProcess_CMessageCallImp_BossDarkGaiaFirst_Message_MsgDamageSuccess_vfunc01_GAIA_1ST",
    "instance": 430,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6905,13 +7335,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00987EC0"
   },
   {
    "module": "PS2ROOT/BIN/GAIA_2ND.BIN",
    "function": "0x00991FC0",
    "size": 76,
-   "symbol": "func_00991FC0",
+   "symbol": "CMessageProcess_CMessageCallImp_BossDarkGaiaSecond_Message_MsgDecideHomingAttackTarget_vfunc01_GAIA_2ND",
    "instance": 431,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6921,13 +7352,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00991FC0"
   },
   {
    "module": "PS2ROOT/BIN/GAIA_2ND.BIN",
    "function": "0x0099B1F0",
    "size": 76,
-   "symbol": "func_0099B1F0",
+   "symbol": "CMessageProcess_CMessageCallImp_CDarkGaiaSecondBall_Message_MsgHitEventCollision_vfunc01_GAIA_2ND",
    "instance": 432,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6937,13 +7369,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0099B1F0"
   },
   {
    "module": "PS2ROOT/BIN/GAIA_2ND.BIN",
    "function": "0x0099CF10",
    "size": 76,
-   "symbol": "func_0099CF10",
+   "symbol": "CMessageProcess_CMessageCallImp_CDarkGaiaSecondRock_Message_MsgHitEventCollision_vfunc01_GAIA_2ND",
    "instance": 433,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6953,13 +7386,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0099CF10"
   },
   {
    "module": "PS2ROOT/BIN/KEEPER.BIN",
    "function": "0x00991A30",
    "size": 76,
-   "symbol": "func_00991A30",
+   "symbol": "CMessageProcess_CMessageCallImp_BossDarkGaiaThonic_Message_MsgPlayActorMotionCheck_vfunc01_KEEPER",
    "instance": 434,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6969,13 +7403,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00991A30"
   },
   {
    "module": "PS2ROOT/BIN/KEEPER.BIN",
    "function": "0x0099C090",
    "size": 76,
-   "symbol": "func_0099C090",
+   "symbol": "CMessageProcess_CMessageCallImp_BossDarkGaiaThonicThunder_Message_MsgGetDamageInfo_vfunc01_KEEPER",
    "instance": 435,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -6985,13 +7420,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0099C090"
   },
   {
    "module": "PS2ROOT/BIN/KEEPER.BIN",
    "function": "0x0099D2F0",
    "size": 76,
-   "symbol": "func_0099D2F0",
+   "symbol": "CMessageProcess_CMessageCallImp_BossDarkGaiaThonicShockWave_Message_MsgGetDamageInfo_vfunc01_KEEPER",
    "instance": 436,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -7001,13 +7437,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0099D2F0"
   },
   {
    "module": "PS2ROOT/BIN/LANCER.BIN",
    "function": "0x00993910",
    "size": 76,
-   "symbol": "func_00993910",
+   "symbol": "CMessageProcess_CMessageCallImp_BossEggLancer_WarpObject_Message_MsgHitEventCollision_vfunc01_LANCER",
    "instance": 437,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -7017,13 +7454,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00993910"
   },
   {
    "module": "PS2ROOT/BIN/LANCER.BIN",
    "function": "0x0099AE20",
    "size": 76,
-   "symbol": "func_0099AE20",
+   "symbol": "CMessageProcess_CMessageCallImp_BossEggLancerNapalm_Message_MsgHitEventCollision_vfunc01_LANCER",
    "instance": 438,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -7033,13 +7471,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0099AE20"
   },
   {
    "module": "PS2ROOT/BIN/LANCER.BIN",
    "function": "0x0099CD40",
    "size": 76,
-   "symbol": "func_0099CD40",
+   "symbol": "CMessageProcess_CMessageCallImp_BossEggLancerRock_Message_MsgHitEventCollision_vfunc01_LANCER",
    "instance": 439,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -7049,13 +7488,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0099CD40"
   },
   {
    "module": "PS2ROOT/BIN/MORAY.BIN",
    "function": "0x00990970",
    "size": 76,
-   "symbol": "func_00990970",
+   "symbol": "CMessageProcess_CMessageCallImp_BossMoray_Message_MsgGetDamageSuccessInfo_vfunc01_MORAY",
    "instance": 440,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -7065,13 +7505,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00990970"
   },
   {
    "module": "PS2ROOT/BIN/MORAY.BIN",
    "function": "0x00995440",
    "size": 76,
-   "symbol": "func_00995440",
+   "symbol": "CMessageProcess_CMessageCallImp_BossIceBall_Message_MsgDamageSuccess_vfunc01_MORAY",
    "instance": 441,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -7081,13 +7522,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00995440"
   },
   {
    "module": "PS2ROOT/BIN/MORAY.BIN",
    "function": "0x00997ED0",
    "size": 76,
-   "symbol": "func_00997ED0",
+   "symbol": "CMessageProcess_CMessageCallImp_BossIceBomb_Message_MsgHitEventCollision_vfunc01_MORAY",
    "instance": 442,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -7097,13 +7539,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00997ED0"
   },
   {
    "module": "PS2ROOT/BIN/MORAY.BIN",
    "function": "0x00999930",
    "size": 76,
-   "symbol": "func_00999930",
+   "symbol": "CMessageProcess_CMessageCallImp_BossIceBreath_Message_MsgHitEventCollision_vfunc01_MORAY",
    "instance": 443,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -7113,13 +7556,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00999930"
   },
   {
    "module": "PS2ROOT/BIN/MORAY.BIN",
    "function": "0x0099AE90",
    "size": 76,
-   "symbol": "func_0099AE90",
+   "symbol": "CMessageProcess_CMessageCallImp_BossIceWall_Message_MsgGetDamageSuccessInfo_vfunc01_MORAY",
    "instance": 444,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -7129,13 +7573,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0099AE90"
   },
   {
    "module": "PS2ROOT/BIN/MORAY.BIN",
    "function": "0x0099C900",
    "size": 76,
-   "symbol": "func_0099C900",
+   "symbol": "CMessageProcess_CMessageCallImp_BossMorayBarrier_Message_MsgGetDamageSuccessInfo_vfunc01_MORAY",
    "instance": 445,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -7145,13 +7590,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0099C900"
   },
   {
    "module": "PS2ROOT/BIN/MORAY.BIN",
    "function": "0x009A0D40",
    "size": 76,
-   "symbol": "func_009A0D40",
+   "symbol": "CMessageProcess_CMessageCallImp_BossResetAttack_Message_MsgHitEventCollision_vfunc01_MORAY",
    "instance": 446,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -7161,13 +7607,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_009A0D40"
   },
   {
    "module": "PS2ROOT/BIN/MORAY.BIN",
    "function": "0x009A3010",
    "size": 76,
-   "symbol": "func_009A3010",
+   "symbol": "CMessageProcess_CMessageCallImp_BossBarrierDevice_Message_MsgDamage_vfunc01_MORAY",
    "instance": 447,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -7177,13 +7624,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_009A3010"
   },
   {
    "module": "PS2ROOT/BIN/PHOENIX.BIN",
    "function": "0x00984F00",
    "size": 76,
-   "symbol": "func_00984F00",
+   "symbol": "CMessageProcess_CMessageCallImp_BossHomingFeather_Message_MsgGetAttackerPosition_vfunc01_PHOENIX",
    "instance": 448,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -7193,13 +7641,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00984F00"
   },
   {
    "module": "PS2ROOT/BIN/PHOENIX.BIN",
    "function": "0x00994710",
    "size": 76,
-   "symbol": "func_00994710",
+   "symbol": "CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgGetDamageInfo_vfunc01_PHOENIX",
    "instance": 449,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -7209,13 +7658,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00994710"
   },
   {
    "module": "PS2ROOT/BIN/PHOENIX.BIN",
    "function": "0x0099BE00",
    "size": 76,
-   "symbol": "func_0099BE00",
+   "symbol": "CMessageProcess_CMessageCallImp_BossFeatherBalkan_Message_MsgGetAttackerPosition_vfunc01_PHOENIX",
    "instance": 450,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -7225,13 +7675,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0099BE00"
   },
   {
    "module": "PS2ROOT/BIN/PHOENIX.BIN",
    "function": "0x0099CDB0",
    "size": 76,
-   "symbol": "func_0099CDB0",
+   "symbol": "CMessageProcess_CMessageCallImp_BossShockWave_Message_MsgGetDamageInfo_vfunc01_PHOENIX",
    "instance": 451,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -7241,13 +7692,14 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0099CDB0"
   },
   {
    "module": "PS2ROOT/BIN/RAYBIRD.BIN",
    "function": "0x0098B4F0",
    "size": 76,
-   "symbol": "func_0098B4F0",
+   "symbol": "CMessageProcess_CMessageCallImp_BossEggRaybird_Message_MsgDecideHomingAttackTarget_vfunc01_RAYBIRD",
    "instance": 452,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -7257,7 +7709,8 @@
    },
    "original_bytes_sha256": "7a072f07f9fcc0f4ff7c4633f768cdbc7ff2482ff5896ad9840adb2b6e633ca2",
    "compiled_function_sha256": "df224f45966dad9bb9e65401c68274b9a732a6caffea949502bf93f3942bb193",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0098B4F0"
   }
  ],
  "date": "2026-11-25",

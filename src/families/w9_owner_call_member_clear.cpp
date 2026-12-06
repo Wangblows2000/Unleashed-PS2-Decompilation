@@ -4,11 +4,11 @@
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0090DF00 (48 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (TENTATIVE): owner = func_00164070(state); func_003BFAC0(owner->unk3168); owner->unk3492 = 0.
-// SYMBOL: func_0090DF00
+// SYMBOL: EnmBigMother_CStateDelivery_vfunc06_ENM_NIGH
 #include "common.h"
 extern "C" u8* func_00164070(void* state);
 extern "C" void func_003BFAC0(void* p);
-extern "C" void func_0090DF00(void* state) {
+extern "C" void EnmBigMother_CStateDelivery_vfunc06_ENM_NIGH(void* state) {
     u8* o = func_00164070(state);
     func_003BFAC0(*(void**)(o + 3168));
     *(u32*)(o + 3492) = 0;

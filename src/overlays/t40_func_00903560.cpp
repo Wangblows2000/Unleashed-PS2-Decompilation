@@ -19,7 +19,7 @@ s32 func_00278A50(void* o);
 void func_008FBF00(void* o, s32 a, s32 b, s32 c, f32 k);
 void func_008FBD00(void* o, void* p);
 }
-extern "C" void func_00903560(u8* self) {
+extern "C" void EnmThunderFloat_CStateDamage_vfunc05_ENM_NIGH(u8* self) {
     u8* o = func_00164070(self);
     *(f32*)(o + 0xB10) = *(f32*)(o + 0xB10) * 0.9f;
     *(f32*)(o + 0xB18) = *(f32*)(o + 0xB18) * 0.9f;

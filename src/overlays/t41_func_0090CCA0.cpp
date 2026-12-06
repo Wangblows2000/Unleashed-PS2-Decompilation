@@ -71,7 +71,7 @@ static inline void* Reg() {
     }
     return D_00873234;
 }
-extern "C" void func_0090CCA0(St* st) {
+extern "C" void EnmBigMother_CStateSpawn_vfunc04_ENM_NIGH(St* st) {
     O* o = func_00164070(st);
     st->f68 = 0;
     st->f64 = 0;

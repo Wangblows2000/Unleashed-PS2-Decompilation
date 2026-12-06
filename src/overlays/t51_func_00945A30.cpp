@@ -107,7 +107,7 @@ inline void* GetMgr() {
     }
     return D_00873234;
 }
-extern "C" void func_00945A30(u8* self) {
+extern "C" void EnmEggTyphoonNight_CStatePiyori_vfunc05_ENM_NIGH(u8* self) {
     u8* o = func_00164070(self);
     if (func_00405E90(-10.0f, *(C_00866548*)(o + 0x520))) {
         if (*(s32*)(o + 0xAD0) == 0) {

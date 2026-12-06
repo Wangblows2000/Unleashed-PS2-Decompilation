@@ -115,7 +115,7 @@ struct O8F6DD0 {
     u8 vC38[4];
 };
 struct A8F6DD0 { u8 pad[0x5C]; f32 f5C; u8 pad60[0x80 - 0x60]; s32 i80; };
-extern "C" void func_008F6DD0(A8F6DD0* arg) {
+extern "C" void EnmEggFighterNormal_CStateChase_vfunc05_ENM_DAY(A8F6DD0* arg) {
     O8F6DD0* o = (O8F6DD0*)func_00164070(arg);
     C_008621F8 v = func_008D0AE0(o->vBA0, o->v520);
     s32 r = func_00279020(o, &v);

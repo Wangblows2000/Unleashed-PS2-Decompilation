@@ -11,7 +11,7 @@ void func_00539630(void* p, void* dtor);
 void* func_000D6BE0(u32 n);
 void* func_00539830(void* p, void* ctor, void* dtor, s32 sz, s32 n);
 void func_008D50D0(void* p);
-void func_008D06C0(void* p, s32 f);
+void CSfxNodeInfoNightmare_Destruct_ENM_NIGH(void* p, s32 f);
 void func_008D5980(void* p, f32 x, f32 y, f32 z);
 u8* func_008D4A50(u8* self, s32 i);
 }
@@ -34,10 +34,10 @@ extern "C" s32 func_008D4480(u8* self) {
     }
     if (n <= 0) return 0;
     if (*(void**)(self + 0xA80)) {
-        func_00539630(*(void**)(self + 0xA80), (void*)func_008D06C0);
+        func_00539630(*(void**)(self + 0xA80), (void*)CSfxNodeInfoNightmare_Destruct_ENM_NIGH);
         *(void**)(self + 0xA80) = 0;
     }
-    void* p = func_00539830(func_000D6BE0((n << 7) + 0x10), (void*)func_008D50D0, (void*)func_008D06C0, 0x80, n);
+    void* p = func_00539830(func_000D6BE0((n << 7) + 0x10), (void*)func_008D50D0, (void*)CSfxNodeInfoNightmare_Destruct_ENM_NIGH, 0x80, n);
     *(void**)(self + 0xA80) = p;
     if (!p) return 0;
     *(s32*)(self + 0xA84) = n;

@@ -86,7 +86,7 @@ extern "C" f32 func_001640A0(void* p);
 extern "C" f32 func_001EC4E0(f32 f);
 extern "C" s32 func_00278970(void* e, f32 a, f32 b, f32 c);
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
-extern "C" void func_008ECBB0(W21Self* self) {
+extern "C" void EnmMoleCannon_CStateSpawnIdle_vfunc05_ENM_DAY(W21Self* self) {
     W21E* e = func_00164070();
     self->unk5C += func_001EC4E0(func_001640A0(self));
     if (e->unkA40 == 0 && !(u8)func_00278970(e, e->unk9D8, e->unk9DC, e->unk9E0)) {

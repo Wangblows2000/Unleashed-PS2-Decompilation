@@ -93,7 +93,7 @@ static inline void sndUpd(s32 h, O* o, f32 sc) {
         if (m && m->on && m->dev) func_002C50D0(m->dev, h, &w);
     }
 }
-extern "C" void func_0098C5E0(T* t) {
+extern "C" void BossDarkGaiaSecond_CStatePRockHit_vfunc05_GAIA_2ND(T* t) {
     if (t->o->v32() >= 50.0f) {
         if (t->u64 == -1) {
             t->u64 = snd(t->o, 1.0f);

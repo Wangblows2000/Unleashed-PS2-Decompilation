@@ -8,7 +8,7 @@ extern "C" void func_00539F80(void);
 extern "C" void func_00994F90(void);
 extern "C" void func_009955C0(void);
 #pragma schedule off
-extern "C" asm void func_009963B0(void) {
+extern "C" asm void BossEggBeetleMissile_CStateStart_vfunc05_BEETLE(void) {
     addiu sp, sp, -0x90
     sd ra, 0x40(sp)
     lwc1 $f0, -0x7E1C(gp)

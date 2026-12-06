@@ -25,7 +25,7 @@ extern "C" const char D_0099F7A0[];
 extern "C" const char D_0099F7A8[];
 extern "C" f32 func_002A37F0(O*, void*, const char*, s32, const char*, f32);
 extern "C" s32 func_002A46F0(O*, void*, const char*, s32, const char*, s32);
-extern "C" void func_0099AB90(O* s, void* p) {
+extern "C" void CNutsPhoenixParam_vfunc00_PHOENIX(O* s, void* p) {
     s->u20 = func_002A37F0(s, p, D_0099F6C0, 0, D_0099F6D8, 0.0f);
     s->u24 = func_002A37F0(s, p, D_0099F6C0, 0, D_0099F6E0, 0.0f);
     s->u28 = func_002A37F0(s, p, D_0099F6C0, 0, D_0099F6E8, 0.0f);

@@ -2,7 +2,7 @@
   "function": "0x00996040",
   "module": "PS2ROOT/BIN/BEETLE.BIN",
   "size": 832,
-  "symbol": "func_00996040",
+  "symbol": "BossEggBeetleMissile_CStateReady_vfunc05_BEETLE",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -601,13 +601,13 @@
     "executable_sha256": "37b31e79cdfc6e159983df2a3edf213685cd5ff3c787626dd858d38f3ac0ffce",
     "original_bytes_sha256": "279a375543e13284ec29cd2264899405eec19271952f4bab0330dbf2b5e41697",
     "source": "src/overlays/r10_func_00996040.cpp",
-    "source_sha256": "57488fe64f64d8760ea8dd8c24311fd6ffcbb21b1895846685e095555581dc47",
+    "source_sha256": "8ce49704cee7a35e46b346b691185813760bc95f1f7c114c9fbf63a5dd7909fe",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "795ac28afbf426033f120379903e075fb986e179277ede411f4f0685485624d7",
+    "object_sha256": "2f68211e743103f4eae154a7643f91ed7364c276ff20f06a11143027ff634434",
     "compiled_function_sha256": "e599494ac9cf6db5df4e11735f09f8d010c19b276c4b2d483ae7ccc5cd738889"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

@@ -5,11 +5,11 @@
 #if FAMILY_INSTANCE == 0
 // Family template: e = func_00164070(this); f32 at e + 204 = 1.0f; func_008F3320(e); func_00164070(this)->word at +2728 = 0.
 // Roles UNKNOWN.
-// SYMBOL: func_008FD930
+// SYMBOL: EnmEggFighterShield_CStateChase_vfunc06_ENM_DAY
 #include "common.h"
 extern "C" u8* func_00164070(void* s);
 extern "C" void func_008F3320(u8* e);
-extern "C" void func_008FD930(void* self) {
+extern "C" void EnmEggFighterShield_CStateChase_vfunc06_ENM_DAY(void* self) {
     u8* e = func_00164070(self);
     *(f32*)(e + 204) = 1.0f;
     func_008F3320(e);
@@ -22,11 +22,11 @@ extern "C" void func_008FD930(void* self) {
 #if FAMILY_INSTANCE == 1
 // Family template: e = func_00164070(this); f32 at e + 204 = 1.0f; func_008F3320(e); func_00164070(this)->word at +2728 = 0.
 // Roles UNKNOWN.
-// SYMBOL: func_00909BB0
+// SYMBOL: EnmEggFighterSword_CStateChase_vfunc06_ENM_DAY
 #include "common.h"
 extern "C" u8* func_00164070(void* s);
 extern "C" void func_008F3320(u8* e);
-extern "C" void func_00909BB0(void* self) {
+extern "C" void EnmEggFighterSword_CStateChase_vfunc06_ENM_DAY(void* self) {
     u8* e = func_00164070(self);
     *(f32*)(e + 204) = 1.0f;
     func_008F3320(e);

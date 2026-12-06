@@ -2,7 +2,7 @@
   "function": "0x0099C6F0",
   "module": "PS2ROOT/BIN/KEEPER.BIN",
   "size": 728,
-  "symbol": "func_0099C6F0",
+  "symbol": "BossDarkGaiaThonicShockWave_Construct_KEEPER",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -11,6 +11,8 @@
   "reasons": [],
   "symbols": {
     "CMessageManager_Construct": "0x00109CD0",
+    "CVector_Construct3_KEEPER": "0x0099C400",
+    "CVector_Destruct_KEEPER": "0x00983B80",
     "DisplayerBase_Construct2": "0x000D2930",
     "Enemy_Construct2": "0x00277820",
     "func_00109F00": "0x00109F00",
@@ -21,9 +23,7 @@
     "func_002AF3C0": "0x002AF3C0",
     "func_002AF780": "0x002AF780",
     "func_00539F80": "0x00539F80",
-    "func_00983B80": "0x00983B80",
-    "func_00984890": "0x00984890",
-    "func_0099C400": "0x0099C400"
+    "func_00984890": "0x00984890"
   },
   "relocations": [
     {
@@ -39,7 +39,7 @@
     {
       "offset": "0x50",
       "type": "R_MIPS_26",
-      "symbol": "func_0099C400"
+      "symbol": "CVector_Construct3_KEEPER"
     },
     {
       "offset": "0x64",
@@ -69,7 +69,7 @@
     {
       "offset": "0xf8",
       "type": "R_MIPS_26",
-      "symbol": "func_00983B80"
+      "symbol": "CVector_Destruct_KEEPER"
     },
     {
       "offset": "0x108",
@@ -79,7 +79,7 @@
     {
       "offset": "0x114",
       "type": "R_MIPS_26",
-      "symbol": "func_00983B80"
+      "symbol": "CVector_Destruct_KEEPER"
     },
     {
       "offset": "0x190",
@@ -234,11 +234,11 @@
     "executable_sha256": "fb0287538e53a2031a4c67eed7608f3a9f7383c1be63c0caacc3e4be23cfbd95",
     "original_bytes_sha256": "0329add16717af9b579e756b994affdc709da7157215b35f6453e0236d05379e",
     "source": "src/asm/asm_KEEPER_func_0099C6F0.cpp",
-    "source_sha256": "04a65fd59ca56ff55cd30e40489118d7177c46a3ef22759fc73e081890bda7bf",
+    "source_sha256": "5a84501facd58435026f993f47e862f005dfa174f20b650806f339ba5200c148",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "4388dcd4c47f9616bc1b4d81ba33b1ddde9781a2554b4a7bfb1bac598c04d6ea",
+    "object_sha256": "6b103dc1d35053c1e34d895c1b159736c2e3fb92b9f569f0a1d42cc07cc581b3",
     "compiled_function_sha256": "eab332a40e42247f3a7470a72606c1d83cd0f3eb7994a19a60f4743656f5a715"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

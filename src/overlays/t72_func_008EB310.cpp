@@ -72,7 +72,7 @@ inline u8* GetPl() {
     u8** q = *D_00872D68;
     return q ? *q : 0;
 }
-extern "C" void func_008EB310(u8* self) {
+extern "C" void EnmDarkFloatCannon_CStateSpawn_vfunc05_ENM_NIGH(u8* self) {
     u8* o = func_00164070(self);
     switch (*(s32*)(self + 0x80)) {
     case 0:

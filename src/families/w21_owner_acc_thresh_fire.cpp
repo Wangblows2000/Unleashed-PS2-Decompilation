@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template: self->f68 += self->owner->v1() (owner = *(self + 0x5C), vptr at +0x1C); if (self->f68 >= 0.5f)
 // func_001620C0(owner + 2776, CO_00992360_00994490(D_0099D928), 0.0f) with the boost::shared_ptr result discarded. Roles UNKNOWN (TENTATIVE).
-// SYMBOL: func_0098C3C0
+// SYMBOL: BossDarkGaiaSecond_CStatePRockHitFront_vfunc05_GAIA_2ND
 #include "common.h"
 #ifndef DEF_W8_SP
 #define DEF_W8_SP
@@ -95,7 +95,7 @@ struct W21Self {
 };
 extern u32 D_0099D928[];
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_00992360_00994490& a, f32 f);
-extern "C" void func_0098C3C0(W21Self* self) {
+extern "C" void BossDarkGaiaSecond_CStatePRockHitFront_vfunc05_GAIA_2ND(W21Self* self) {
     self->unk68 += self->owner->v1();
     if (self->unk68 >= 0.5f) {
         func_001620C0((u8*)self->owner + 2776, CO_00992360_00994490(D_0099D928), 0.0f);

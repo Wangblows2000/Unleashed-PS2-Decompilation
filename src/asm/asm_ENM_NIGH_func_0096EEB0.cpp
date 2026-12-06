@@ -18,7 +18,7 @@ extern "C" void func_00969D60(void);
 extern "C" void func_00969DE0(void);
 extern "C" void func_0096A3A0(void);
 #pragma schedule off
-extern "C" asm void func_0096EEB0(void) {
+extern "C" asm void EnmSpooky_CStateAttack_vfunc05_ENM_NIGH(void) {
     addiu sp, sp, -0x80
     sd ra, 0x20(sp)
     sq s1, 0x10(sp)

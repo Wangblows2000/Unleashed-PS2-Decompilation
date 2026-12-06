@@ -122,7 +122,7 @@ void func_00943280(Owner_00945250* o, s32 id, s32 f, s32 h);
 UnkSharedPtr func_001620C0(void* p, const CO_008D6760_008D7720& a, f32 f);
 }
 inline bool Far_00945250(Owner_00945250* o) { f32 r = func_0039C0D0(o->p594); return o->p594->f110 > r - 10.0f; }
-extern "C" void func_00945250(T_00945250* s) {
+extern "C" void EnmEggTyphoonNight_CStateDamage_vfunc05_ENM_NIGH(T_00945250* s) {
     Owner_00945250* o = func_00164070();
     f32 dt = D_0087006C * *func_00164090(s);
     if (o->iAD0) {

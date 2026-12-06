@@ -20,7 +20,7 @@ struct P_009667B0 {
     u8 pad0[0xC];
     f32 f0C, f10, f14, f18, f1C, f20, f24, f28, f2C, f30, f34, f38, f3C, f40;
 };
-extern "C" void func_009667B0(P_009667B0* p, void* src) {
+extern "C" void CNutsLittleReckLess_vfunc00_ENM_NIGH(P_009667B0* p, void* src) {
     p->f0C = func_002A3640(p, src, D_00981AD8, 8.0f);
     p->f10 = func_002A3640(p, src, D_00981AE8, 6.0f);
     p->f14 = (f32)(s32)(182.04443359375f * func_002A3640(p, src, D_00981AF8, 10.0f));

@@ -38,7 +38,7 @@ extern s8 D_00874130;
 extern u8 D_00983210[];
 void func_008D2EE0(void* p, s32 a);
 void func_00539630(void* p, void* f);
-void func_008D06C0(void* p);
+void CSfxNodeInfoNightmare_Destruct_ENM_NIGH(void* p);
 void func_008D7790(void* p);
 void DisplayerBase_Destruct(void* p, s32 a);
 void func_0041BB40(void* p, s32 a);
@@ -59,7 +59,7 @@ static inline void RelRef(UnkRef_008D02A0*& r) {
         r = 0;
     }
 }
-extern "C" u8* func_008D02A0(u8* self, s16 flag) {
+extern "C" u8* EnmNightmare_Destruct_ENM_NIGH(u8* self, s16 flag) {
     if (self) {
         *(void**)(self + 0x1C) = D_00866440;
         *(void**)(self + 0x48) = D_00866470;
@@ -74,7 +74,7 @@ extern "C" u8* func_008D02A0(u8* self, s16 flag) {
         }
         RelRef(*(UnkRef_008D02A0**)(self + 0xA70));
         if (*(void**)(self + 0xA80)) {
-            func_00539630(*(void**)(self + 0xA80), (void*)func_008D06C0);
+            func_00539630(*(void**)(self + 0xA80), (void*)CSfxNodeInfoNightmare_Destruct_ENM_NIGH);
             *(void**)(self + 0xA80) = 0;
         }
         if (self[0x990]) {

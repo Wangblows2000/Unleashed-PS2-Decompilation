@@ -18,10 +18,10 @@ extern "C" void func_00386210(void* self) {
 #if FAMILY_INSTANCE == 1
 // Family template: calls func_00164070(this) and stores the constant 1 into the 32-bit member at offset
 // 2712 of the returned object. Meanings unknown.
-// SYMBOL: func_008E52A0
+// SYMBOL: EnmSpinnerBase_CStateFindMoveJump_vfunc06_ENM_DAY
 #include "common.h"
 extern "C" u8* func_00164070(void* self);
-extern "C" void func_008E52A0(void* self) {
+extern "C" void EnmSpinnerBase_CStateFindMoveJump_vfunc06_ENM_DAY(void* self) {
     u8* p = func_00164070(self);
     *(s32*)(p + 2712) = 1;
 }
@@ -31,10 +31,10 @@ extern "C" void func_008E52A0(void* self) {
 #if FAMILY_INSTANCE == 2
 // Family template: calls func_00164070(this) and stores the constant 1 into the 32-bit member at offset
 // 2728 of the returned object. Meanings unknown.
-// SYMBOL: func_008F60E0
+// SYMBOL: EnmEggFighterNormal_CStateMove_vfunc04_ENM_DAY
 #include "common.h"
 extern "C" u8* func_00164070(void* self);
-extern "C" void func_008F60E0(void* self) {
+extern "C" void EnmEggFighterNormal_CStateMove_vfunc04_ENM_DAY(void* self) {
     u8* p = func_00164070(self);
     *(s32*)(p + 2728) = 1;
 }
@@ -44,10 +44,10 @@ extern "C" void func_008F60E0(void* self) {
 #if FAMILY_INSTANCE == 3
 // Family template: calls func_00164070(this) and stores the constant 1 into the 32-bit member at offset
 // 2728 of the returned object. Meanings unknown.
-// SYMBOL: func_008FC8E0
+// SYMBOL: EnmEggFighterShield_CStateMove_vfunc04_ENM_DAY
 #include "common.h"
 extern "C" u8* func_00164070(void* self);
-extern "C" void func_008FC8E0(void* self) {
+extern "C" void EnmEggFighterShield_CStateMove_vfunc04_ENM_DAY(void* self) {
     u8* p = func_00164070(self);
     *(s32*)(p + 2728) = 1;
 }
@@ -57,10 +57,10 @@ extern "C" void func_008FC8E0(void* self) {
 #if FAMILY_INSTANCE == 4
 // Family template: calls func_00164070(this) and stores the constant 1 into the 32-bit member at offset
 // 2728 of the returned object. Meanings unknown.
-// SYMBOL: func_009038B0
+// SYMBOL: EnmEggFighterSpring_CStateMove_vfunc04_ENM_DAY
 #include "common.h"
 extern "C" u8* func_00164070(void* self);
-extern "C" void func_009038B0(void* self) {
+extern "C" void EnmEggFighterSpring_CStateMove_vfunc04_ENM_DAY(void* self) {
     u8* p = func_00164070(self);
     *(s32*)(p + 2728) = 1;
 }
@@ -70,10 +70,10 @@ extern "C" void func_009038B0(void* self) {
 #if FAMILY_INSTANCE == 5
 // Family template: calls func_00164070(this) and stores the constant 1 into the 32-bit member at offset
 // 2728 of the returned object. Meanings unknown.
-// SYMBOL: func_00908BF0
+// SYMBOL: EnmEggFighterSword_CStateMove_vfunc04_ENM_DAY
 #include "common.h"
 extern "C" u8* func_00164070(void* self);
-extern "C" void func_00908BF0(void* self) {
+extern "C" void EnmEggFighterSword_CStateMove_vfunc04_ENM_DAY(void* self) {
     u8* p = func_00164070(self);
     *(s32*)(p + 2728) = 1;
 }

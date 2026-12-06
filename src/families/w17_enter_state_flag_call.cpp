@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template: o = func_00164070() (owner getter); self+0x5C = 0; self+0x60 = 0; self f32 +0x64 = 2.0f; func_0023B0D0(o, 0);
 // func_008DF4F0(o); o word +3028 = 1; func_00905D20(o, 1, 0, 0). TENTATIVE roles. 108 bytes.
-// SYMBOL: func_008E2140
+// SYMBOL: EnmDarkFloatNormal_CStateDeath_vfunc04_ENM_NIGH
 #include "common.h"
 extern "C" {
 void* func_00164070();
@@ -13,7 +13,7 @@ void func_0023B0D0(void* o, s32 a);
 void func_008DF4F0(void* o);
 void func_00905D20(void* o, s32 a, s32 b, s32 c);
 }
-extern "C" void func_008E2140(u8* self) {
+extern "C" void EnmDarkFloatNormal_CStateDeath_vfunc04_ENM_NIGH(u8* self) {
     u8* o = (u8*)func_00164070();
     *(u32*)(self + 0x5C) = 0;
     *(u32*)(self + 0x60) = 0;

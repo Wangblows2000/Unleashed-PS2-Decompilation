@@ -47,7 +47,7 @@ extern "C" Prm* func_002ED320();
 extern "C" s32 func_002F9570();
 extern "C" void func_008D4330(S* s, s32 a, s32 b, f32 k);
 extern "C" void func_008D4910(S* s, s32 a);
-extern "C" void func_008DB2A0(Ctx* c, S* s) {
+extern "C" void CStateRunaway_vfunc01_ENM_NIGH(Ctx* c, S* s) {
     C_00866548 v;
     if (c->f8 == 0) {
         func_008D0250(&v, func_008D2A00(s->m1060, s->m520));

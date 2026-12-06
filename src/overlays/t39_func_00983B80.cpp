@@ -251,7 +251,7 @@ struct S {
     f32 f1F4;
     f32 f1F8;
 };
-extern "C" void func_00983B80(S* s, void* p) {
+extern "C" void CNutsEggDragoonParam_vfunc00_DRAGOON(S* s, void* p) {
     s->f10 = func_002A37F0(s, p, D_009991A0, 0, D_009991B0, -1.0f);
     s->f18 = func_002A37F0(s, p, D_009991A0, 0, D_009991C0, -1.0f);
     s->f20 = func_002A37F0(s, p, D_009991A0, 0, D_009991D0, -1.0f);

@@ -70,7 +70,7 @@ struct CO_008D6760_008D7720 { u32 unk0, unk4, unk8; CO_008D6760_008D7720(u32 a);
 extern "C" const u32 D_0097EF78[];
 extern "C" u8* func_00164070(void* s);
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D6760_008D7720& a, f32 f);
-extern "C" void func_00944790(u8* self) {
+extern "C" void EnmEggTyphoonNight_CStateSpawn_vfunc05_ENM_NIGH(u8* self) {
     u8* o = func_00164070(self);
     switch (*(s32*)(self + 0x5C)) {
     case 0:

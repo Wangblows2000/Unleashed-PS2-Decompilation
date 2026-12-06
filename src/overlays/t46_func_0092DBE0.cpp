@@ -94,7 +94,7 @@ extern "C" void func_0092CFF0(void* o, s32 a);
 extern "C" u32 D_009454D8[];
 extern "C" u32 D_009454A8[];
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
-extern "C" void func_0092DBE0(void* self) {
+extern "C" void EnmEggShackle_CStateAppear_vfunc05_ENM_DAY(void* self) {
     UnkVirt_0092DBE0* o = func_00164070(self);
     u8* p = (u8*)o;
     switch (*(s32*)(p + 0x9D8)) {

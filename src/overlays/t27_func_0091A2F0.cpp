@@ -19,7 +19,7 @@ extern "C" f32 func_001F96E0(const V& a, const V& b);
 extern "C" s32 func_009130E0(u8* o);
 extern "C" s32 func_009127B0(u8* o, const V& v, f32 r);
 extern "C" void func_00913110(u8* o, s32 a, s32 b, s32 c, f32 f);
-extern "C" void func_0091A2F0(u8* self) {
+extern "C" void EnmTitan_CStateEvilDie_vfunc05_ENM_NIGH(u8* self) {
     u8* o = func_00164070(self);
     if (!func_002F9570()) {
         func_009122B0(o, D_00979878);

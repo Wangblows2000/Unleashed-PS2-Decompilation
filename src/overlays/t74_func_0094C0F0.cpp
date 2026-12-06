@@ -118,7 +118,7 @@ inline void* GetMgr() {
     }
     return D_00873234;
 }
-extern "C" void func_0094C0F0(T* s) {
+extern "C" void EnmCureMaster_CStateAvoid_vfunc05_ENM_NIGH(T* s) {
     O* o = func_00164070();
     s32 st = s->st;
     if (st == 0) {

@@ -2,7 +2,7 @@
  "template": "src/templates/w11_mgr_release_word_chk.cpp",
  "template_sha256": "d9d5f038b66b64c73b1583f7394eb49ca681a82cf7d3e470069e2bc0b34e7775",
  "generated_source": "src/families/w11_mgr_release_word_chk.cpp",
- "generated_source_sha256": "7e7b883c2ba13f8dacdca2c814ee9b4e131613e1c03369cee650d7d7536e5903",
+ "generated_source_sha256": "08458052e7de60c6a5fa8ca41d8baf3d6d4fb7d5c41bff12a8436aa524e985b1",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "PS2ROOT/BIN/GAIA_2ND.BIN",
    "function": "0x00990C10",
    "size": 152,
-   "symbol": "func_00990C10",
+   "symbol": "BossDarkGaiaSecond_CStateAtk8_vfunc06_GAIA_2ND",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -33,9 +33,11 @@
    },
    "original_bytes_sha256": "79cd0268abfca9e1633fbfa98ed5f110d1c5b6e720ad54baa98dc4636239fa64",
    "compiled_function_sha256": "0a5a4ef102c547e5127cead92a19a2fbf8017eea664f92963044574b6fb9bef3",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00990C10"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

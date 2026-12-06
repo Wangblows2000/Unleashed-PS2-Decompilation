@@ -105,7 +105,7 @@ UnkSharedPtr func_001620C0(void* p, const CO_008D6760_008D7720& a, f32 f);
 void func_009431F0(void* o, s32 a, s32 b, s32 c, s32 d, f32 k);
 void func_00943280(void* o, s32 a, s32 b, s32 c);
 }
-extern "C" void func_00939370(u8* self) {
+extern "C" void EnmEggFlameNight_CStatePreAttack_vfunc05_ENM_NIGH(u8* self) {
     u8* o = func_00164070(self);
     if (func_00405E90(-10.0f, *(C_00866548*)(o + 0x520))) {
         if (*(s32*)(o + 0xAD0) == 0) {

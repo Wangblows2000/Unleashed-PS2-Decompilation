@@ -2,7 +2,7 @@
   "function": "0x008CF520",
   "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
   "size": 2512,
-  "symbol": "func_008CF520",
+  "symbol": "EnmNightmare_Construct_ENM_NIGH",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -11,7 +11,9 @@
   "reasons": [],
   "symbols": {
     "CMessageManager_Construct": "0x00109CD0",
+    "CStateSleep_Construct_ENM_NIGH": "0x008DCF40",
     "CVector_Construct49": "0x002F36C0",
+    "CVector_Construct_ENM_NIGH": "0x008D1040",
     "DisplayerBase_Construct2": "0x000D2930",
     "EnemyOpt_Construct": "0x00417440",
     "__construct_array": "0x00539740",
@@ -63,11 +65,9 @@
     "func_008D00A0": "0x008D00A0",
     "func_008D0240": "0x008D0240",
     "func_008D0250": "0x008D0250",
-    "func_008D1040": "0x008D1040",
     "func_008D2A30": "0x008D2A30",
     "func_008D4FF0": "0x008D4FF0",
     "func_008D5990": "0x008D5990",
-    "func_008DCF40": "0x008DCF40",
     "func_008DD190": "0x008DD190",
     "func_008DE0B0": "0x008DE0B0"
   },
@@ -90,7 +90,7 @@
     {
       "offset": "0x98",
       "type": "R_MIPS_26",
-      "symbol": "func_008DCF40"
+      "symbol": "CStateSleep_Construct_ENM_NIGH"
     },
     {
       "offset": "0xa0",
@@ -170,7 +170,7 @@
     {
       "offset": "0x19c",
       "type": "R_MIPS_26",
-      "symbol": "func_008D1040"
+      "symbol": "CVector_Construct_ENM_NIGH"
     },
     {
       "offset": "0x1a4",
@@ -1230,11 +1230,11 @@
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "aeb54532878a392c7ef0e749ae5f1a6f341b177db1aae487df781f2bcfc7a3cb",
     "source": "src/asm/asm_ENM_NIGH_func_008CF520.cpp",
-    "source_sha256": "77bfa95f00c6786642cb5cd19a4a64d1bb0a8c7bd0c53e326685097499a10a54",
+    "source_sha256": "94123aee5d325b3954b816d40f960773023892492849ea3945f311cb38304653",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "0a0e202d4044371b015dac07c714491501789555c7e30d8ea1ce542b8b248945",
+    "object_sha256": "12485bbca03dec3082900062b6c8a30040bc95ed764106e59087ca91bf78ae34",
     "compiled_function_sha256": "a3bdd8a4cd465e25c2170f7a349ec6e6a96173b0d2c572a64cbec2e825c46504"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

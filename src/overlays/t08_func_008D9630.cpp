@@ -6,7 +6,7 @@ extern "C" s32 func_008D4C40(void*);
 extern "C" s32 func_008D2A10(void*);
 extern "C" void func_008D4910(void*, s32);
 extern "C" void func_008D4330(void*, s32, s32, f32);
-extern "C" void func_008D9630(u8* st, u8* self) {
+extern "C" void CStateAttack_vfunc01_ENM_NIGH(u8* st, u8* self) {
     if (*(u8*)(self + 0xA14) != 0) {
         *(u8*)(self + 0xA14) = 0;
         Prm* p = D_008732BC->prm;

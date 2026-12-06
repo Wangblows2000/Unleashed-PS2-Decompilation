@@ -18,7 +18,7 @@ void func_0095F4D0(O* o, const C_00866548* v, s32 a);
 }
 extern "C" C_00866548 func_0095ED10(O* o);
 extern "C" C_00866548 func_008D2A00(const C_00866548& a, const C_00866548& b);
-extern "C" void func_00965FA0(Self* self) {
+extern "C" void EnmReckLess_CStateReleased_vfunc04_ENM_NIGH(Self* self) {
     O* o = func_00164070();
     self->f5C = 0;
     self->f60 = 0;

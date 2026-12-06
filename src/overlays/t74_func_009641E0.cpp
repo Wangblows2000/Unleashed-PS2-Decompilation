@@ -106,7 +106,7 @@ inline void* GetMgr() {
     return D_00873234;
 }
 inline Prm* GetPrm(O* o) { return o->f9EC ? func_002EE590() : func_002EE3E0(); }
-extern "C" void func_009641E0(Self* self) {
+extern "C" void EnmReckLess_CStateEscape_vfunc05_ENM_NIGH(Self* self) {
     s32 id;
     s32 id2;
     s32 r3;

@@ -17,7 +17,7 @@ extern "C" void func_00388EE0(void* p);
 extern "C" void func_000D9530(void* p);
 extern "C" void func_000D9880(void* m, void* p, u32 a, s32 b, s32 c);
 extern "C" void func_002F39F0(void* p);
-extern "C" void func_0091E350(O_0091E350* self) {
+extern "C" void EnmBigChaser_vfunc05_ENM_DAY(O_0091E350* self) {
     if (self->iC80) {
         if (self->iC84) {
             if (self->iD28 > 0) {

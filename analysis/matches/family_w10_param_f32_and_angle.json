@@ -2,7 +2,7 @@
  "template": "src/templates/w10_param_f32_and_angle.cpp",
  "template_sha256": "6f1a66be0afc21298c95994c3e039346bc2ef3352874dfd150743df6ba4d58c9",
  "generated_source": "src/families/w10_param_f32_and_angle.cpp",
- "generated_source_sha256": "3e942895c2feb9969cafb100256d2a1c2dc921e9c1f6f4f7f276a756b8155d3d",
+ "generated_source_sha256": "52e1ecbb3fd15f36a33fe173da7f992827dfd971243364cde0636c78a2381a61",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008E7320",
    "size": 116,
-   "symbol": "func_008E7320",
+   "symbol": "CNutsSpinner_vfunc00_ENM_DAY",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -31,13 +31,14 @@
    "compiled_function_sha256": "c97fac65f6a9819ddab89d9f086caaff405c45b5e6effac7a6ba90a20c0a50b4",
    "reasons": [
     "R7 .lit4:@7 (4 bytes) content verified at 0x00870884"
-   ]
+   ],
+   "symbol_addr": "func_008E7320"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008E76B0",
    "size": 116,
-   "symbol": "func_008E76B0",
+   "symbol": "CNutsSpanner_vfunc00_ENM_DAY",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -52,9 +53,11 @@
    "compiled_function_sha256": "c97fac65f6a9819ddab89d9f086caaff405c45b5e6effac7a6ba90a20c0a50b4",
    "reasons": [
     "R7 .lit4:@7 (4 bytes) content verified at 0x00870884"
-   ]
+   ],
+   "symbol_addr": "func_008E76B0"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

@@ -11,11 +11,11 @@ extern "C" void Enemy_Construct2(void);
 extern "C" void func_002AF3C0(void);
 extern "C" void func_002AF780(void);
 extern "C" void func_00539F80(void);
-extern "C" void func_00983B80(void);
+extern "C" void CVector_Destruct_KEEPER(void);
 extern "C" void func_00984890(void);
-extern "C" void func_0099C400(void);
+extern "C" void CVector_Construct3_KEEPER(void);
 #pragma schedule off
-extern "C" asm void func_0099C6F0(void) {
+extern "C" asm void BossDarkGaiaThonicShockWave_Construct_KEEPER(void) {
     addiu sp, sp, -0xC0
     sd ra, 0x30(sp)
     mtc1 zero, $f12
@@ -36,7 +36,7 @@ extern "C" asm void func_0099C6F0(void) {
     jal DisplayerBase_Construct2
     sw v0, 0x48(s2)
     addiu a0, s2, 0x5D0
-    jal func_0099C400
+    jal CVector_Construct3_KEEPER
     sw zero, 0x5BC(s2)
     lui v0, 0x87
     addiu a0, s2, 0x630
@@ -81,14 +81,14 @@ L0099C7C8:
     jal func_00984890
     daddu a2, s1, zero
     addiu a0, sp, 0x50
-    jal func_00983B80
+    jal CVector_Destruct_KEEPER
     addiu a1, zero, -0x1
     addiu a0, sp, 0x40
     addiu a1, s2, 0x5E0
     jal func_00984890
     addiu a2, s1, 0x10
     addiu a0, sp, 0x40
-    jal func_00983B80
+    jal CVector_Destruct_KEEPER
     addiu a1, zero, -0x1
     lw v0, 0x20(s1)
     addiu a0, sp, 0x70

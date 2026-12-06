@@ -7,7 +7,7 @@
 // of o with (0.2f, 0, 1, 0); o->word2704 = 1; o->float2816 = 0.66f; this->word92 = 0; this->float96 = 0.8f,
 // then scaled by the gp float D_008709B4; o->word2728 = o->word2724 = 0; func_0092CFF0(o, 2); this->word100 = 0.
 // Seed ENM_DAY 0x0092DFD0. Names UNKNOWN.
-// SYMBOL: func_0092DFD0
+// SYMBOL: EnmEggShackle_CStateShackle_vfunc04_ENM_DAY
 #include "common.h"
 #ifndef DEF_C_008621F8
 #define DEF_C_008621F8
@@ -33,7 +33,7 @@ extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
 extern "C" const C_008621F8 D_007C2DD0;
 extern "C" f32 D_008709B4;
 extern "C" void func_0092CFF0(W15Enemy_0092DFD0* o, s32 a);
-extern "C" void func_0092DFD0(u8* s) {
+extern "C" void EnmEggShackle_CStateShackle_vfunc04_ENM_DAY(u8* s) {
     W15Enemy_0092DFD0* o = func_00164070();
     func_008CF260((u8*)o + 2736, D_007C2DD0);
     o->v26(0.2f, 0, 1, 0);

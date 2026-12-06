@@ -11,7 +11,7 @@ extern "C" s32 func_00680488();
 extern "C" f32 func_008F2990(u8* o, f32 a, f32 b);
 extern "C" C_00866548 func_008D0250(void* a, void* b);
 extern "C" void func_008F1960(u8* o, s32 a, s32 b, s32 c, f32 f);
-extern "C" void func_008F6420(u8* self) {
+extern "C" void EnmKillerBee_CStateChase_vfunc04_ENM_NIGH(u8* self) {
     u8* o = func_00164070();
     *(f32*)(self + 0x5C) = func_008F2990(o, *(f32*)(o + 0x9EC), *(f32*)(o + 0x9F0));
     *(f32*)(self + 0x60) = (f32)(func_00680488() % 5 + 1);

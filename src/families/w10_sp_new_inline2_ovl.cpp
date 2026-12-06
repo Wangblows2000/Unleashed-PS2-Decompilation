@@ -15088,7 +15088,7 @@ extern "C" UnkSharedPtr func_00992E00() {
 // 0086EBD0 and 0086EDA0. Inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0086F2D0 : 0086F030), BOOST_NO_EXCEPTIONS
 // path (virtual delete p; throw_exception 000D15C0 (bad_alloc 0086EFF0 : exception 0086F000)), then
 // sp_enable_shared_from_this 00985540. All boost addresses are placeholders (overlay copies).
-// SYMBOL: func_00992F80
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgDamage_vfunc00_GAIA_2ND
 #include "common.h"
 struct CC_00163E30 {
     CC_00163E30();
@@ -15141,7 +15141,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(BossDarkGaiaSecond_CStateNoDamage* p) : px(p), pn(p) { func_00985540(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00992F80() {
+extern "C" UnkSharedPtr boost_detail_sp_counted_impl_p_Message_MsgDamage_vfunc00_GAIA_2ND() {
     return UnkSharedPtr(new BossDarkGaiaSecond_CStateNoDamage());
 }
 #endif

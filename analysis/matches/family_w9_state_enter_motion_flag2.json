@@ -2,7 +2,7 @@
  "template": "src/templates/w9_state_enter_motion_flag2.cpp",
  "template_sha256": "c10d4dee890b1135ce538cfa09d242e5f957f8b83035bfbea9d9a74a7d2099a5",
  "generated_source": "src/families/w9_state_enter_motion_flag2.cpp",
- "generated_source_sha256": "17018d851efe2d9ceaced4e8aeefe25106e29bd5dc0fe482ba3a38f6b63d72d2",
+ "generated_source_sha256": "d1cd28b442f6308225cede47dcf240c4388c7d94216ead4cf846943bcd4f484e",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x0096EE40",
    "size": 104,
-   "symbol": "func_0096EE40",
+   "symbol": "EnmSpooky_CStateAttack_vfunc04_ENM_NIGH",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -31,9 +31,11 @@
    "compiled_function_sha256": "564d93bf57ebf614d88af2c1721b8a934d5c98b48ff79d1369d329a6665f9c97",
    "reasons": [
     "R7 .lit4:@7 (4 bytes) content verified at 0x00870468"
-   ]
+   ],
+   "symbol_addr": "func_0096EE40"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

@@ -83,7 +83,7 @@ extern "C" s32 func_002F9570();
 extern "C" s32 func_002F9560();
 extern "C" void func_009431F0(void* e, s32 a, s32 b, s32 c, s32 d, f32 f);
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D6760_008D7720& a, f32 f);
-extern "C" void func_00944870(W21Self* self) {
+extern "C" void EnmEggTyphoonNight_CStateIdle_vfunc04_ENM_NIGH(W21Self* self) {
     W21E* e = func_00164070();
     u32 v = e->unkA00;
     if (v == 0 || v == 3 || func_002F9570() || func_002F9560()) {

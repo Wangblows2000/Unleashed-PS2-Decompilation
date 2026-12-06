@@ -47,7 +47,7 @@ inline void Change(u8* o, void* n) {
     CD_008D7720 a = func_008D6760(n);
     SpObj r = func_001620C0(o + 0xA20, a, 0.0f);
 }
-extern "C" void func_00944980(u8* self) {
+extern "C" void EnmEggTyphoonNight_CStateIdle_vfunc05_ENM_NIGH(u8* self) {
     u8* o = func_00164070(self);
     if (func_00405E90(*(C_00866548*)(o + 0x520), -10.0f)) {
         if (*(s32*)(o + 0xAD0) == 0 && func_00278A50(o)) {

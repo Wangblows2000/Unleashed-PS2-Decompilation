@@ -178,7 +178,7 @@ struct Message_MsgSSoSetRingConsume : C_0086EFB8 { u8 unk10; Message_MsgSSoSetRi
 struct Message_MsgSSoSetAttackDisable : C_0086EFB8 { u8 unk10; Message_MsgSSoSetAttackDisable(u8 v) : unk10(v) {} virtual void v0(); };
 extern "C" void* D_00872F48;
 extern "C" R* func_001ED790(void* g, s32 a, s32 b);
-extern "C" void func_0098C8B0() {
+extern "C" void BossDarkGaiaSecond_CStatePRockHit_vfunc06_GAIA_2ND() {
     C_0086EE00 a(1);
     func_001ED790(D_00872F48, 0, 0)->v105(&a);
     R* r = func_001ED790(D_00872F48, 0, 0);

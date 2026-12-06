@@ -24,7 +24,7 @@ extern "C" void func_008D3660(void);
 extern "C" void func_008D5DE0(void);
 extern "C" void func_008E2E80(void);
 #pragma schedule off
-extern "C" asm void func_008E4310(void) {
+extern "C" asm void EnmSpinnerBase_CStateMoveWander_vfunc05_ENM_DAY(void) {
     addiu sp, sp, -0x170
     sd ra, 0x40(sp)
     sq s2, 0x30(sp)

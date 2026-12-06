@@ -8,7 +8,7 @@
 // 0x008E5760. Names UNKNOWN.
 // Manager singleton (as w11_mgr_release_word): pointer D_00873234, function-local static D_00948170 built by func_002AF3C0,
 // dtor func_002AF400 registered with __register_global_object(obj, dtor, node D_00948640), guard byte D_00873F90.
-// SYMBOL: func_008E5760
+// SYMBOL: EnmSpinnerBase_CStateAttack_vfunc06_ENM_DAY
 #include "common.h"
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 struct UnkMgr_008E5760;
@@ -37,7 +37,7 @@ struct W15Enemy_008E5760 : W15NpBase1C_008E5760 {
 extern "C" W15Enemy_008E5760* func_00164070();
 extern "C" void func_002AFBD0(UnkMgr_008E5760* g, s32 id);
 extern "C" void func_008E2E80(W15Enemy_008E5760* o, s32 a);
-extern "C" void func_008E5760(u8* s) {
+extern "C" void EnmSpinnerBase_CStateAttack_vfunc06_ENM_DAY(u8* s) {
     W15Enemy_008E5760* o = func_00164070();
     *(s32*)((u8*)o + 2720) = 0;
     o->v30();

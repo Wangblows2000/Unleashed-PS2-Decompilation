@@ -88,7 +88,7 @@ static inline void setv(S_00997300* s, const C_0086F090& a, const C_0086F090& b)
     func_009853F0(s->v10, a);
     func_009853F0(s->v20, b);
 }
-extern "C" void func_00997300(A_00997300* a, O_00997300* o) {
+extern "C" void CSSonicFlyAtkStartCam_vfunc01_GAIA_2ND(A_00997300* a, O_00997300* o) {
     o->s.b90 = 0;
     S_00997300* s = &o->s;
     start3D(s, o->v9E0);

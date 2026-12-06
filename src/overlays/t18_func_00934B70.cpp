@@ -59,7 +59,7 @@ static inline bool IsFar(S934B70* self, UnkVirt_00934B70* o) {
     f32 len = func_001F93A0(C_008621F8(Addr(func_008D0AE0(b, o->unk520))));
     return 50.0f <= len;
 }
-extern "C" void func_00934B70(S934B70* self) {
+extern "C" void EnmEggFighterMissile_CStateRunAway_vfunc05_ENM_DAY(S934B70* self) {
     UnkVirt_00934B70* o = func_00164070(self);
     if (self->unk88 == 0) {
         if (!IsFar(self, o)) {

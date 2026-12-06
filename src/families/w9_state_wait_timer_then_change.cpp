@@ -6,7 +6,7 @@
 // Family template: enemy state handler (TENTATIVE): owner = func_00164070(state); p = func_002EF9B0() (twice, a parameter
 // block); func_00921750(owner, &state->unk60, (s32)p->unk14, p->unkC); if !func_00921960(owner, &state->unk60, 0.5f) then
 // func_0091CB80(owner, &D_0097F638) (state change to a descriptor). Names UNKNOWN.
-// SYMBOL: func_00948DE0
+// SYMBOL: EnmCureMaster_CStateFindMoveLinear_vfunc05_ENM_NIGH
 #include "common.h"
 struct W9Params {
     u8 unk0[0xC];
@@ -22,7 +22,7 @@ void func_00921750(void* owner, void* timer, s32 n, f32 t);
 s32 func_00921960(void* owner, void* timer, f32 t);
 void func_0091CB80(void* owner, void* desc);
 }
-extern "C" void func_00948DE0(u8* state) {
+extern "C" void EnmCureMaster_CStateFindMoveLinear_vfunc05_ENM_NIGH(u8* state) {
     void* owner = func_00164070(state);
     s32 n = (s32)func_002EF9B0()->unk14;
     func_00921750(owner, state + 0x60, n, func_002EF9B0()->unkC);
@@ -37,7 +37,7 @@ extern "C" void func_00948DE0(u8* state) {
 // Family template: enemy state handler (TENTATIVE): owner = func_00164070(state); p = func_002EF640() (twice, a parameter
 // block); func_00921750(owner, &state->unk60, (s32)p->unk14, p->unkC); if !func_00921960(owner, &state->unk60, 0.5f) then
 // func_0092AC70(owner, &D_0097FB78) (state change to a descriptor). Names UNKNOWN.
-// SYMBOL: func_0094D770
+// SYMBOL: EnmFireMaster_CStateFindMoveLinear_vfunc05_ENM_NIGH
 #include "common.h"
 struct W9Params {
     u8 unk0[0xC];
@@ -53,7 +53,7 @@ void func_00921750(void* owner, void* timer, s32 n, f32 t);
 s32 func_00921960(void* owner, void* timer, f32 t);
 void func_0092AC70(void* owner, void* desc);
 }
-extern "C" void func_0094D770(u8* state) {
+extern "C" void EnmFireMaster_CStateFindMoveLinear_vfunc05_ENM_NIGH(u8* state) {
     void* owner = func_00164070(state);
     s32 n = (s32)func_002EF640()->unk14;
     func_00921750(owner, state + 0x60, n, func_002EF640()->unkC);
@@ -68,7 +68,7 @@ extern "C" void func_0094D770(u8* state) {
 // Family template: enemy state handler (TENTATIVE): owner = func_00164070(state); p = func_002EF2E0() (twice, a parameter
 // block); func_00921750(owner, &state->unk60, (s32)p->unk14, p->unkC); if !func_00921960(owner, &state->unk60, 0.5f) then
 // func_00925050(owner, &D_00980108) (state change to a descriptor). Names UNKNOWN.
-// SYMBOL: func_009534C0
+// SYMBOL: EnmSpookyMaster_CStateFindMoveLinear_vfunc05_ENM_NIGH
 #include "common.h"
 struct W9Params {
     u8 unk0[0xC];
@@ -84,7 +84,7 @@ void func_00921750(void* owner, void* timer, s32 n, f32 t);
 s32 func_00921960(void* owner, void* timer, f32 t);
 void func_00925050(void* owner, void* desc);
 }
-extern "C" void func_009534C0(u8* state) {
+extern "C" void EnmSpookyMaster_CStateFindMoveLinear_vfunc05_ENM_NIGH(u8* state) {
     void* owner = func_00164070(state);
     s32 n = (s32)func_002EF2E0()->unk14;
     func_00921750(owner, state + 0x60, n, func_002EF2E0()->unkC);
@@ -99,7 +99,7 @@ extern "C" void func_009534C0(u8* state) {
 // Family template: enemy state handler (TENTATIVE): owner = func_00164070(state); p = func_002EF490() (twice, a parameter
 // block); func_00921750(owner, &state->unk60, (s32)p->unk14, p->unkC); if !func_00921960(owner, &state->unk60, 0.5f) then
 // func_00931600(owner, &D_00980648) (state change to a descriptor). Names UNKNOWN.
-// SYMBOL: func_00957E50
+// SYMBOL: EnmThunderMaster_CStateFindMoveLinear_vfunc05_ENM_NIGH
 #include "common.h"
 struct W9Params {
     u8 unk0[0xC];
@@ -115,7 +115,7 @@ void func_00921750(void* owner, void* timer, s32 n, f32 t);
 s32 func_00921960(void* owner, void* timer, f32 t);
 void func_00931600(void* owner, void* desc);
 }
-extern "C" void func_00957E50(u8* state) {
+extern "C" void EnmThunderMaster_CStateFindMoveLinear_vfunc05_ENM_NIGH(u8* state) {
     void* owner = func_00164070(state);
     s32 n = (s32)func_002EF490()->unk14;
     func_00921750(owner, state + 0x60, n, func_002EF490()->unkC);

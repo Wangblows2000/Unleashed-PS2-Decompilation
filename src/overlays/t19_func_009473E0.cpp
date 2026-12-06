@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" char* func_00164070(void* a);
 extern "C" void func_009431F0(char* p, s32 id, s32 fl, s32 a, s32 b, f32 k);
-extern "C" void func_009473E0(char* self) {
+extern "C" void EnmEggTyphoonNight_CStateReleased_vfunc04_ENM_NIGH(char* self) {
     char* s = func_00164070(self);
     *(s32*)(self + 0x5C) = 0;
     *(s32*)(self + 0x60) = 0;

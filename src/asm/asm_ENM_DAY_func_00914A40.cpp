@@ -23,7 +23,7 @@ extern "C" void func_00910FA0(void);
 extern "C" void func_00911040(void);
 extern "C" void func_00912AA0(void);
 extern "C" void func_009166E0(void);
-extern "C" void func_00918370(void);
+extern "C" void EnmAirChaserLaser_Construct_ENM_DAY(void);
 extern "C" void func_009195A0(void);
 #pragma schedule off
 extern "C" asm void func_00914A40(void) {
@@ -207,7 +207,7 @@ L00914BE8:
     daddu a0, s1, zero
     addiu a1, sp, 0xC0
     mtc1 v0, $f13
-    jal func_00918370
+    jal EnmAirChaserLaser_Construct_ENM_DAY
     addiu a2, sp, 0x100
     daddu s1, v0, zero
     lui v0, 0x3F00

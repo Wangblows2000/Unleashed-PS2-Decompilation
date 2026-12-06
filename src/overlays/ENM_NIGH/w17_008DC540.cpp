@@ -7,7 +7,7 @@ struct C_00866548 {
 extern "C" u8 D_007C2DD0[];
 extern "C" C_00866548 func_008D0250(void* a, void* b);
 extern "C" void func_008D1D70(u8* o, s32 a, s32 b);
-extern "C" void func_008DC540(u8* out, u8* o) {
+extern "C" void CStateOrder_vfunc00_ENM_NIGH(u8* out, u8* o) {
     *(u32*)(out + 4) = 0;
     *(f32*)(out + 8) = 1.0f;
     *(u32*)(o + 0xA60) = 0;

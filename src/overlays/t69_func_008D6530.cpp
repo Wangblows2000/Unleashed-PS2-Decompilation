@@ -67,7 +67,7 @@ inline void DelPtr(u8* slot) {
         *(void**)slot = 0;
     }
 }
-extern "C" u8* func_008D6530(u8* self, s16 flag) {
+extern "C" u8* EnmAirCannon_Destruct_ENM_DAY(u8* self, s16 flag) {
     if (self) {
         *(void**)(self + 0x1C) = D_00862370;
         *(void**)(self + 0x48) = D_008623A0;

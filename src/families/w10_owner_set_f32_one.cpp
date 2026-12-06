@@ -4,10 +4,10 @@
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008ED3C0 (36 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: func_00164070()->f32 at +204 = 1.0f (owner getter). Roles UNKNOWN.
-// SYMBOL: func_008ED3C0
+// SYMBOL: EnmMoleCannon_CStateAttack_vfunc06_ENM_DAY
 #include "common.h"
 extern "C" u8* func_00164070();
-extern "C" void func_008ED3C0() {
+extern "C" void EnmMoleCannon_CStateAttack_vfunc06_ENM_DAY() {
     u8* e = func_00164070();
     *(f32*)(e + 204) = 1.0f;
 }

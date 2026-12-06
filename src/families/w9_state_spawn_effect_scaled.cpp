@@ -8,7 +8,7 @@
 // func_00943280(owner, 0xC3EAE, 0, -1); owner->unkC34 = 0. cached_static() is the inlined accessor of
 // w4_cached_static_getter (pointer cache D_00873234, object D_00983290 built by func_002AF3C0, guard D_00874144,
 // __register_global_object(obj, func_002AF400, D_009838B8)). Names UNKNOWN.
-// SYMBOL: func_00938FA0
+// SYMBOL: EnmEggFlameNight_CStateExplode_vfunc04_ENM_NIGH
 #include "common.h"
 struct CC_001FA490 {
     u32 unk0[16];
@@ -25,7 +25,7 @@ extern void* D_00873234;
 extern u8 D_00983290[];
 extern s8 D_00874144;
 extern u8 D_009838B8[];
-extern "C" void func_00938FA0(void* state) {
+extern "C" void EnmEggFlameNight_CStateExplode_vfunc04_ENM_NIGH(void* state) {
     u8* o = func_00164070(state);
     CC_001FA490 m(o + 0x4D0);
     func_001FA090(&m, 3.0f, 3.0f, 3.0f);
@@ -50,7 +50,7 @@ extern "C" void func_00938FA0(void* state) {
 // func_00943280(owner, 0xC3EAE, 0, -1); owner->unkC34 = 0. cached_static() is the inlined accessor of
 // w4_cached_static_getter (pointer cache D_00873234, object D_00983290 built by func_002AF3C0, guard D_00874144,
 // __register_global_object(obj, func_002AF400, D_00983970)). Names UNKNOWN.
-// SYMBOL: func_00946390
+// SYMBOL: EnmEggTyphoonNight_CStateExplode_vfunc04_ENM_NIGH
 #include "common.h"
 struct CC_001FA490 {
     u32 unk0[16];
@@ -67,7 +67,7 @@ extern void* D_00873234;
 extern u8 D_00983290[];
 extern s8 D_00874144;
 extern u8 D_00983970[];
-extern "C" void func_00946390(void* state) {
+extern "C" void EnmEggTyphoonNight_CStateExplode_vfunc04_ENM_NIGH(void* state) {
     u8* o = func_00164070(state);
     CC_001FA490 m(o + 0x4D0);
     func_001FA090(&m, 3.0f, 3.0f, 3.0f);

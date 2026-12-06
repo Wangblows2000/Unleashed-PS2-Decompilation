@@ -34,7 +34,7 @@ void func_008DFF80(void* o);
 #define I(o, x) (*(s32*)((o) + (x)))
 inline void Leave(u8* o, void* str) { I(o, 0xC8C) = 0; func_008E5A70(o, str); }
 inline f32 GetDt(void* s) { return *func_00164090(s); }
-extern "C" void func_008EC5D0(T* self) {
+extern "C" void EnmDarkFloatCannon_CStateChase_vfunc05_ENM_NIGH(T* self) {
     u8* o = func_00164070(self);
     if (func_002F9570()) {
         I(o, 0xC80) = 0;

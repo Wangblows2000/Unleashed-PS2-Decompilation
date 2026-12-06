@@ -81,7 +81,7 @@ static inline void StopSnd(s32 id, u8* self) {
         *(s32*)(self + 0x68) = -1;
     }
 }
-extern "C" void func_0094F7B0(u8* self) {
+extern "C" void EnmFireMaster_CStatePiyori_vfunc05_ENM_NIGH(u8* self) {
     UnkVirt_0094F7B0* o = func_00164070(self);
     s32 st = *(s32*)(self + 0x60);
     if (st == 0) {

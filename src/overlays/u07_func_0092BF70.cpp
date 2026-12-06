@@ -35,7 +35,7 @@ extern "C" s32 func_008D33A0(Name92BF70* n, void* s);
 extern "C" C_008621F8 func_008D0870(const void* p, const C_008621F8& o);
 extern "C" void func_001F9D70(M92BF70* m, const C_008621F8& v);
 extern "C" void func_000D98A0(M92BF70* m, void* a, void* b, u32 c, s32 d, s32 e);
-extern "C" void func_0092BF70(S92BF70* s) {
+extern "C" void EnmEggShackle_vfunc05_ENM_DAY(S92BF70* s) {
     if (s->uA8C != 0) {
         func_000D9530(s->u4B0);
         M92BF70 m;

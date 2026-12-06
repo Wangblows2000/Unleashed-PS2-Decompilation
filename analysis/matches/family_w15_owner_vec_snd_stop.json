@@ -2,7 +2,7 @@
  "template": "src/templates/w15_owner_vec_snd_stop.cpp",
  "template_sha256": "52740c47a76b6a21aec372e27164a1317789f7d24d9d91a66e30cafa719f5ad9",
  "generated_source": "src/families/w15_owner_vec_snd_stop.cpp",
- "generated_source_sha256": "b741de5b7c7cec9fc7a05b2ec23566431744b079cdd9a40d5660383614f9f7e9",
+ "generated_source_sha256": "86d5a9dd4050a435264c2041ac8f42eba8dc4a6ef488a0b42a8a4d76d47dc4b2",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008E9280",
    "size": 216,
-   "symbol": "func_008E9280",
+   "symbol": "EnmThunderBall_CStateIdle_vfunc06_ENM_DAY",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -35,9 +35,11 @@
    },
    "original_bytes_sha256": "7217dd8d798179af7dccd7c2ec18237c399332464f74ca2ab3a7923539672b58",
    "compiled_function_sha256": "d7ef4eebe7cf88e75c7951ee667b03127ca8393c89620caa6dc609002e7a783a",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008E9280"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

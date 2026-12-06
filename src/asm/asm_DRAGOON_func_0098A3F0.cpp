@@ -34,7 +34,7 @@ extern "C" void func_005188F0(void);
 extern "C" void func_00520C60(void);
 extern "C" void func_00521110(void);
 extern "C" void func_00539F80(void);
-extern "C" void func_00985050(void);
+extern "C" void CVector_Destruct_DRAGOON(void);
 extern "C" void func_00985630(void);
 extern "C" void func_00985890(void);
 extern "C" void func_009858E0(void);
@@ -55,11 +55,11 @@ extern "C" void func_0098AC50(void);
 extern "C" void func_0098ACC0(void);
 extern "C" void func_0098ACD0(void);
 extern "C" void func_0098ACE0(void);
-extern "C" void func_0098AD10(void);
+extern "C" void CVector_Destruct3_DRAGOON(void);
 extern "C" void func_0098AD90(void);
-extern "C" void func_0098ADD0(void);
+extern "C" void CVector_Construct3_DRAGOON(void);
 extern "C" void func_0098AE10(void);
-extern "C" void func_0098AE20(void);
+extern "C" void CVector_Construct4_DRAGOON(void);
 extern "C" void func_0098B060(void);
 extern "C" void func_0098D010(void);
 extern "C" void func_009947B0(void);
@@ -249,14 +249,14 @@ L0098A6A0:
     jal func_00161D50
     addiu a1, sp, 0x318
     addiu a0, sp, 0x190
-    jal func_0098AE20
+    jal CVector_Construct4_DRAGOON
     addiu a1, s2, 0x1020
     addiu a0, sp, 0x120
     addiu a1, s2, 0x1010
     jal func_00985890
     addiu a2, s2, 0x520
     addiu a0, sp, 0x120
-    jal func_00985050
+    jal CVector_Destruct_DRAGOON
     addiu a1, zero, -0x1
     lw a0, 0x1008(s2)
     jal func_00212DD0
@@ -272,7 +272,7 @@ L0098A6A0:
     lw a1, 0x1008(s2)
     jal func_00212E20
     addiu a0, sp, 0x180
-    jal func_0098ADD0
+    jal CVector_Construct3_DRAGOON
     addiu a0, sp, 0x140
     addiu a0, sp, 0x130
     jal func_0098AD90
@@ -285,10 +285,10 @@ L0098A6A0:
     jal func_00985890
     addiu a2, sp, 0x110
     addiu a0, sp, 0x100
-    jal func_00985050
+    jal CVector_Destruct_DRAGOON
     addiu a1, zero, -0x1
     addiu a0, sp, 0x110
-    jal func_00985050
+    jal CVector_Destruct_DRAGOON
     addiu a1, zero, -0x1
     addiu a0, sp, 0xF0
     jal func_0098AD90
@@ -302,26 +302,26 @@ L0098A6A0:
     jal func_00211A00
     addiu a3, zero, 0x1
     addiu a0, sp, 0xF0
-    jal func_00985050
+    jal CVector_Destruct_DRAGOON
     addiu a1, zero, -0x1
     addiu a0, sp, 0xE0
     addiu a1, s2, 0x520
     jal func_00985890
     addiu a2, sp, 0x180
     addiu a0, sp, 0xE0
-    jal func_00985050
+    jal CVector_Destruct_DRAGOON
     addiu a1, zero, -0x1
     addiu a0, sp, 0x130
-    jal func_00985050
+    jal CVector_Destruct_DRAGOON
     addiu a1, zero, -0x1
     addiu a0, sp, 0x140
-    jal func_0098AD10
+    jal CVector_Destruct3_DRAGOON
     addiu a1, zero, -0x1
     addiu a0, sp, 0x180
-    jal func_00985050
+    jal CVector_Destruct_DRAGOON
     addiu a1, zero, -0x1
     addiu a0, sp, 0x190
-    jal func_00985050
+    jal CVector_Destruct_DRAGOON
     addiu a1, zero, -0x1
     lui v0, 0x87
     addiu a0, sp, 0x2C0

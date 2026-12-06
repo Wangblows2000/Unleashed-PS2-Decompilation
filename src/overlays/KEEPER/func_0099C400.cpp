@@ -2,7 +2,7 @@
 extern "C" void func_001F9760(void*, const void*);
 extern u8 D_0086FC70[];
 extern u8 D_007C2DD0[];
-extern "C" u8* func_0099C400(u8* s) {
+extern "C" u8* CVector_Construct3_KEEPER(u8* s) {
     *(void**)(s + 0xC) = D_0086FC70;
     func_001F9760(s, D_007C2DD0);
     *(void**)(s + 0x1C) = D_0086FC70;

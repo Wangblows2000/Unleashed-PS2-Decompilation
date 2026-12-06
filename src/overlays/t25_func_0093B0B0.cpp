@@ -95,7 +95,7 @@ extern "C" void func_008D0DB0(void* o, f32 f);
 extern "C" u32 D_00946D68[];
 extern "C" u32 D_00946D18[];
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
-extern "C" void func_0093B0B0(u8* self) {
+extern "C" void EnmEggTyphoon_CStateAttack_vfunc05_ENM_DAY(u8* self) {
     UnkVirt_0093B0B0* o = func_00164070(self);
     u8* p = (u8*)o;
     o->v48(*(f32*)(self + 0x5C) += func_001EC4E0(func_001640A0(self)));

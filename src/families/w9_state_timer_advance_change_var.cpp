@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template (TENTATIVE): as w9_state_timer_advance_change, but the state change takes the value of the global
 // word D_009755D0 (not its address): if state->unk60 > state->unk64 then func_008E5A70(owner, D_009755D0). Names UNKNOWN.
-// SYMBOL: func_008EB1B0
+// SYMBOL: EnmDarkFloatCannon_CStateSleep_vfunc05_ENM_NIGH
 #include "common.h"
 struct W9TimerState {
     u8 unk0[0x60];
@@ -18,7 +18,7 @@ void* func_00164070(void* state);
 f32* func_00164090(void* state);
 void func_008E5A70(void* owner, u32 desc);
 }
-extern "C" void func_008EB1B0(W9TimerState* state) {
+extern "C" void EnmDarkFloatCannon_CStateSleep_vfunc05_ENM_NIGH(W9TimerState* state) {
     void* owner = func_00164070(state);
     state->unk60 = state->unk60 + 0.016666668f * *func_00164090(state);
     if (state->unk60 > state->unk64) {
@@ -31,7 +31,7 @@ extern "C" void func_008EB1B0(W9TimerState* state) {
 #if FAMILY_INSTANCE == 1
 // Family template (TENTATIVE): as w9_state_timer_advance_change, but the state change takes the value of the global
 // word D_009775E8 (not its address): if state->unk60 > state->unk64 then func_008FBD00(owner, D_009775E8). Names UNKNOWN.
-// SYMBOL: func_00900FB0
+// SYMBOL: EnmThunderFloat_CStateSleep_vfunc05_ENM_NIGH
 #include "common.h"
 struct W9TimerState {
     u8 unk0[0x60];
@@ -44,7 +44,7 @@ void* func_00164070(void* state);
 f32* func_00164090(void* state);
 void func_008FBD00(void* owner, u32 desc);
 }
-extern "C" void func_00900FB0(W9TimerState* state) {
+extern "C" void EnmThunderFloat_CStateSleep_vfunc05_ENM_NIGH(W9TimerState* state) {
     void* owner = func_00164070(state);
     state->unk60 = state->unk60 + 0.016666668f * *func_00164090(state);
     if (state->unk60 > state->unk64) {

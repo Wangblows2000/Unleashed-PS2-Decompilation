@@ -2,7 +2,7 @@
  "template": "src/templates/w9_state_enter_reset_motion.cpp",
  "template_sha256": "3329f61c675d43fae37f3fc9fc5cd54ea2490ec7c7c32e38edfab37265f58190",
  "generated_source": "src/families/w9_state_enter_reset_motion.cpp",
- "generated_source_sha256": "7fa80bcabb3a3df4387b633c5f6c48ce524c957318d5c429be6a4472e002ffd3",
+ "generated_source_sha256": "34ffb9b5861c18c4ed13e75abf3db7d4dee7cfb0fc85f18e3a5e3492bf5f5127",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x0094FD80",
    "size": 160,
-   "symbol": "func_0094FD80",
+   "symbol": "EnmFireMaster_CStateDeath_vfunc04_ENM_NIGH",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -31,13 +31,14 @@
    "compiled_function_sha256": "433b4c61ff6131308a62e5abca10b73a5144b9cfdc3cd64ec7b2b93866c0cdaa",
    "reasons": [
     "R7 .lit4:@13 (4 bytes) content verified at 0x00870468"
-   ]
+   ],
+   "symbol_addr": "func_0094FD80"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x00955540",
    "size": 160,
-   "symbol": "func_00955540",
+   "symbol": "EnmSpookyMaster_CStateDeath_vfunc04_ENM_NIGH",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -52,13 +53,14 @@
    "compiled_function_sha256": "433b4c61ff6131308a62e5abca10b73a5144b9cfdc3cd64ec7b2b93866c0cdaa",
    "reasons": [
     "R7 .lit4:@13 (4 bytes) content verified at 0x00870468"
-   ]
+   ],
+   "symbol_addr": "func_00955540"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x0095AA80",
    "size": 160,
-   "symbol": "func_0095AA80",
+   "symbol": "EnmThunderMaster_CStateDeath_vfunc04_ENM_NIGH",
    "instance": 2,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -73,9 +75,11 @@
    "compiled_function_sha256": "433b4c61ff6131308a62e5abca10b73a5144b9cfdc3cd64ec7b2b93866c0cdaa",
    "reasons": [
     "R7 .lit4:@13 (4 bytes) content verified at 0x00870468"
-   ]
+   ],
+   "symbol_addr": "func_0095AA80"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

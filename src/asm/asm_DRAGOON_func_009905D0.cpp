@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_00164070(void);
 #pragma schedule off
-extern "C" asm void func_009905D0(void) {
+extern "C" asm void BossEggDragoon_CState_Ice_vfunc04_DRAGOON(void) {
     addiu sp, sp, -0x40
     sd ra, 0x10(sp)
     sq s0, 0x0(sp)

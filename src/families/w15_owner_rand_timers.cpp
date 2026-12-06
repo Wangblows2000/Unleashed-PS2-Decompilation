@@ -6,7 +6,7 @@
 // Family template: o = func_00164070(); func_001F92E0(o + 2736, o + 2800); o->float2740 += 6 + rand() % 10;
 // this->float164 = 5 + rand() % 20; this->float168 = 5 + rand() % 20 (rand = func_00680488); this->word160 = 0;
 // then virtual slot 30 of o (vptr +0x1C). Seed ENM_DAY 0x008E5810. Names UNKNOWN.
-// SYMBOL: func_008E5810
+// SYMBOL: EnmSpinnerBase_CStateBlow_vfunc04_ENM_DAY
 #include "common.h"
 struct W15NpBase1C_008E5810 { u8 pad[0x1C]; };
 struct W15Enemy_008E5810 : W15NpBase1C_008E5810 {
@@ -20,7 +20,7 @@ struct W15Enemy_008E5810 : W15NpBase1C_008E5810 {
 extern "C" W15Enemy_008E5810* func_00164070();
 extern "C" void func_001F92E0(void* a, void* b);
 extern "C" s32 func_00680488();
-extern "C" void func_008E5810(u8* s) {
+extern "C" void EnmSpinnerBase_CStateBlow_vfunc04_ENM_DAY(u8* s) {
     W15Enemy_008E5810* o = func_00164070();
     func_001F92E0((u8*)o + 2736, (u8*)o + 2800);
     *(f32*)((u8*)o + 2740) += 6.0f + (f32)(func_00680488() % 10);

@@ -79,7 +79,7 @@ extern u32 D_00945498[];
 extern "C" u8* func_00164070();
 extern "C" s32 func_00278970(void* p, f32 a, f32 b, f32 c);
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
-extern "C" void func_0092D960() {
+extern "C" void EnmEggShackle_CStateStandby_vfunc05_ENM_DAY() {
     u8* p = func_00164070();
     if (func_00278970(p, *(f32*)(p + 0x9E0), *(f32*)(p + 0x9E4), 360.0f)) {
         *(s32*)(p + 0xA8C) = 1;

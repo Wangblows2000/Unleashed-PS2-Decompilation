@@ -31,7 +31,7 @@ inline void StopH_0098F510(s32& h) {
     }
 }
 struct T { char p0[0x70]; s32 a[6]; s32 b[6]; s32 c[6]; };
-extern "C" void func_0098F510(T* t) {
+extern "C" void BossDarkGaiaSecond_CStateAtk7_vfunc06_GAIA_2ND(T* t) {
     for (u32 i = 0; i < 6; i++) {
         StopH_0098F510(t->a[i]);
         StopH_0098F510(t->b[i]);

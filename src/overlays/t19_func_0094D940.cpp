@@ -17,7 +17,7 @@ extern "C" s32 func_00922850(char* s, f32 k);
 extern "C" C_00866548 func_008D0250(void* a, void* b);
 extern "C" void func_0092C160(char* s, s32 a, s32 b, s32 c, s32 d, f32 e);
 extern "C" void func_0092AC70(char* s, void* st);
-extern "C" void func_0094D940(s32 a) {
+extern "C" void EnmFireMaster_CStateChase_vfunc05_ENM_NIGH(s32 a) {
     char* s = func_00164070();
     func_00164090(a);
     a = (s32)*(f32*)(func_002EF640() + 0x14);

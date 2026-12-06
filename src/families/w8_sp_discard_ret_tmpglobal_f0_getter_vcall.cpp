@@ -6,7 +6,7 @@
 // Family template: p = func_00164070(); if (p->vslot 28 ()) func_001620C0(p + 2532, CO_008D2510_008D3660(D_0093ED88), 0.0f); (vptr of p at 0x1C) whose boost::shared_ptr return value is
 // discarded (sp_counted_base::release() inlined). The argument is an expression temporary of an unknown 12-byte class
 // (constructor 008D2510 taking the word D_0093ED88 (not small data), destructor 008D3660). Names unknown.
-// SYMBOL: func_008ED450
+// SYMBOL: EnmMoleCannon_CStateDamage_vfunc05_ENM_DAY
 #include "common.h"
 #ifndef DEF_W8_SP
 #define DEF_W8_SP
@@ -117,7 +117,7 @@ struct W8VObj_008ED450 {
 };
 extern "C" W8VObj_008ED450* func_00164070();
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
-extern "C" void func_008ED450() {
+extern "C" void EnmMoleCannon_CStateDamage_vfunc05_ENM_DAY() {
     W8VObj_008ED450* p = func_00164070();
     if (p->v28()) {
         func_001620C0((u8*)p + 2532, CO_008D2510_008D3660(D_0093ED88[0]), 0.0f);
@@ -130,7 +130,7 @@ extern "C" void func_008ED450() {
 // Family template: p = func_00164070(); if (p->vslot 28 ()) func_001620C0(p + 3128, CO_008D2510_008D3660(D_0093FAF8), 0.0f); (vptr of p at 0x1C) whose boost::shared_ptr return value is
 // discarded (sp_counted_base::release() inlined). The argument is an expression temporary of an unknown 12-byte class
 // (constructor 008D2510 taking the word D_0093FAF8 (not small data), destructor 008D3660). Names unknown.
-// SYMBOL: func_009046D0
+// SYMBOL: EnmEggFighterSpring_CStateKnockBack_vfunc05_ENM_DAY
 #include "common.h"
 #ifndef DEF_W8_SP
 #define DEF_W8_SP
@@ -241,7 +241,7 @@ struct W8VObj_009046D0 {
 };
 extern "C" W8VObj_009046D0* func_00164070();
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
-extern "C" void func_009046D0() {
+extern "C" void EnmEggFighterSpring_CStateKnockBack_vfunc05_ENM_DAY() {
     W8VObj_009046D0* p = func_00164070();
     if (p->v28()) {
         func_001620C0((u8*)p + 3128, CO_008D2510_008D3660(D_0093FAF8[0]), 0.0f);

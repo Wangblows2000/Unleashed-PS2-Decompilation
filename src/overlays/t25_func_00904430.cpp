@@ -104,7 +104,7 @@ inline void SetAnim(UnkVirt_00904430* o, s32 id) {
         func_008F3320(o);
     }
 }
-extern "C" void func_00904430(void* self) {
+extern "C" void EnmEggFighterSpring_CStateGuardIdle_vfunc05_ENM_DAY(void* self) {
     UnkVirt_00904430* o = func_00164070(self);
     u8* p = (u8*)o;
     if (*(s32*)(p + 0xBDC)) {

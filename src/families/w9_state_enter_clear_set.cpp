@@ -5,13 +5,13 @@
 #if FAMILY_INSTANCE == 0
 // Family template: enemy state enter handler (TENTATIVE): owner = func_00164070(state); state->unk92 = 0;
 // func_0091D790(owner, 29, 1, 0, 0, 0.2f). Names UNKNOWN.
-// SYMBOL: func_0094CB00
+// SYMBOL: EnmCureMaster_CStateEvilDie_vfunc04_ENM_NIGH
 #include "common.h"
 extern "C" {
 void* func_00164070(void* state);
 void func_0091D790(void* owner, s32 id, s32 a, s32 b, s32 c, f32 t);
 }
-extern "C" void func_0094CB00(u8* state) {
+extern "C" void EnmCureMaster_CStateEvilDie_vfunc04_ENM_NIGH(u8* state) {
     void* owner = func_00164070(state);
     *(u32*)(state + 92) = 0;
     func_0091D790(owner, 29, 1, 0, 0, 0.2f);
@@ -22,13 +22,13 @@ extern "C" void func_0094CB00(u8* state) {
 #if FAMILY_INSTANCE == 1
 // Family template: enemy state enter handler (TENTATIVE): owner = func_00164070(state); state->unk92 = 0;
 // func_0092C160(owner, 29, 1, 0, 0, 0.2f). Names UNKNOWN.
-// SYMBOL: func_009528C0
+// SYMBOL: EnmFireMaster_CStateEvilDie_vfunc04_ENM_NIGH
 #include "common.h"
 extern "C" {
 void* func_00164070(void* state);
 void func_0092C160(void* owner, s32 id, s32 a, s32 b, s32 c, f32 t);
 }
-extern "C" void func_009528C0(u8* state) {
+extern "C" void EnmFireMaster_CStateEvilDie_vfunc04_ENM_NIGH(u8* state) {
     void* owner = func_00164070(state);
     *(u32*)(state + 92) = 0;
     func_0092C160(owner, 29, 1, 0, 0, 0.2f);
@@ -39,13 +39,13 @@ extern "C" void func_009528C0(u8* state) {
 #if FAMILY_INSTANCE == 2
 // Family template: enemy state enter handler (TENTATIVE): owner = func_00164070(state); state->unk92 = 0;
 // func_00925AE0(owner, 29, 1, 0, 0, 0.2f). Names UNKNOWN.
-// SYMBOL: func_00957220
+// SYMBOL: EnmSpookyMaster_CStateEvilDie_vfunc04_ENM_NIGH
 #include "common.h"
 extern "C" {
 void* func_00164070(void* state);
 void func_00925AE0(void* owner, s32 id, s32 a, s32 b, s32 c, f32 t);
 }
-extern "C" void func_00957220(u8* state) {
+extern "C" void EnmSpookyMaster_CStateEvilDie_vfunc04_ENM_NIGH(u8* state) {
     void* owner = func_00164070(state);
     *(u32*)(state + 92) = 0;
     func_00925AE0(owner, 29, 1, 0, 0, 0.2f);
@@ -56,13 +56,13 @@ extern "C" void func_00957220(u8* state) {
 #if FAMILY_INSTANCE == 3
 // Family template: enemy state enter handler (TENTATIVE): owner = func_00164070(state); state->unk92 = 0;
 // func_00932160(owner, 29, 1, 0, 0, 0.2f). Names UNKNOWN.
-// SYMBOL: func_0095C360
+// SYMBOL: EnmThunderMaster_CStateEvilDie_vfunc04_ENM_NIGH
 #include "common.h"
 extern "C" {
 void* func_00164070(void* state);
 void func_00932160(void* owner, s32 id, s32 a, s32 b, s32 c, f32 t);
 }
-extern "C" void func_0095C360(u8* state) {
+extern "C" void EnmThunderMaster_CStateEvilDie_vfunc04_ENM_NIGH(u8* state) {
     void* owner = func_00164070(state);
     *(u32*)(state + 92) = 0;
     func_00932160(owner, 29, 1, 0, 0, 0.2f);

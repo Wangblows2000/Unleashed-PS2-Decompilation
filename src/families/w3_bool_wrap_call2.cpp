@@ -966,12 +966,12 @@ extern "C" bool func_008DA0F0(void* a, void* b) {
 // Family template: forwards its two arguments unchanged to one function and converts the result to a bool via
 // a local flag (`r = false; if (f(a, b)) r = true;`), which gives the $s0 save/restore and beql shape.
 // Argument types and real names unknown (the callee at the seed uses $a0 and $a1).
-// SYMBOL: func_008DBB70
+// SYMBOL: EnmEggTyphoonCyclone_vfunc06_ENM_DAY
 #include "common.h"
-extern "C" s32 func_008DBBB0(void* a, void* b);
-extern "C" bool func_008DBB70(void* a, void* b) {
+extern "C" s32 EnmEggTyphoonCyclone_vfunc07_ENM_DAY(void* a, void* b);
+extern "C" bool EnmEggTyphoonCyclone_vfunc06_ENM_DAY(void* a, void* b) {
     bool r = false;
-    if (func_008DBBB0(a, b)) r = true;
+    if (EnmEggTyphoonCyclone_vfunc07_ENM_DAY(a, b)) r = true;
     return r;
 }
 #endif
@@ -1161,12 +1161,12 @@ extern "C" bool func_0090F070(void* a, void* b) {
 // Family template: forwards its two arguments unchanged to one function and converts the result to a bool via
 // a local flag (`r = false; if (f(a, b)) r = true;`), which gives the $s0 save/restore and beql shape.
 // Argument types and real names unknown (the callee at the seed uses $a0 and $a1).
-// SYMBOL: func_009181A0
+// SYMBOL: EnmAirChaserLaser_vfunc06_ENM_DAY
 #include "common.h"
-extern "C" s32 func_009181E0(void* a, void* b);
-extern "C" bool func_009181A0(void* a, void* b) {
+extern "C" s32 EnmAirChaserLaser_vfunc07_ENM_DAY(void* a, void* b);
+extern "C" bool EnmAirChaserLaser_vfunc06_ENM_DAY(void* a, void* b) {
     bool r = false;
-    if (func_009181E0(a, b)) r = true;
+    if (EnmAirChaserLaser_vfunc07_ENM_DAY(a, b)) r = true;
     return r;
 }
 #endif
@@ -1191,12 +1191,12 @@ extern "C" bool func_00919940(void* a, void* b) {
 // Family template: forwards its two arguments unchanged to one function and converts the result to a bool via
 // a local flag (`r = false; if (f(a, b)) r = true;`), which gives the $s0 save/restore and beql shape.
 // Argument types and real names unknown (the callee at the seed uses $a0 and $a1).
-// SYMBOL: func_0091BBC0
+// SYMBOL: EnmAirChaserMissileExplode_vfunc05_ENM_DAY
 #include "common.h"
-extern "C" s32 func_0091BC00(void* a, void* b);
-extern "C" bool func_0091BBC0(void* a, void* b) {
+extern "C" s32 EnmAirChaserMissileExplode_vfunc06_ENM_DAY(void* a, void* b);
+extern "C" bool EnmAirChaserMissileExplode_vfunc05_ENM_DAY(void* a, void* b) {
     bool r = false;
-    if (func_0091BC00(a, b)) r = true;
+    if (EnmAirChaserMissileExplode_vfunc06_ENM_DAY(a, b)) r = true;
     return r;
 }
 #endif
@@ -1506,12 +1506,12 @@ extern "C" bool func_00935BE0(void* a, void* b) {
 // Family template: forwards its two arguments unchanged to one function and converts the result to a bool via
 // a local flag (`r = false; if (f(a, b)) r = true;`), which gives the $s0 save/restore and beql shape.
 // Argument types and real names unknown (the callee at the seed uses $a0 and $a1).
-// SYMBOL: func_0093DE60
+// SYMBOL: EnmEggTyphoonCycloneNight_vfunc06_ENM_NIGH
 #include "common.h"
-extern "C" s32 func_0093DEA0(void* a, void* b);
-extern "C" bool func_0093DE60(void* a, void* b) {
+extern "C" s32 EnmEggTyphoonCycloneNight_vfunc07_ENM_NIGH(void* a, void* b);
+extern "C" bool EnmEggTyphoonCycloneNight_vfunc06_ENM_NIGH(void* a, void* b) {
     bool r = false;
-    if (func_0093DEA0(a, b)) r = true;
+    if (EnmEggTyphoonCycloneNight_vfunc07_ENM_NIGH(a, b)) r = true;
     return r;
 }
 #endif
@@ -1641,12 +1641,12 @@ extern "C" bool func_00983B80(void* a, void* b) {
 // Family template: forwards its two arguments unchanged to one function and converts the result to a bool via
 // a local flag (`r = false; if (f(a, b)) r = true;`), which gives the $s0 save/restore and beql shape.
 // Argument types and real names unknown (the callee at the seed uses $a0 and $a1).
-// SYMBOL: func_00991C20
+// SYMBOL: BossEggLancer_WarpObject_vfunc05_LANCER
 #include "common.h"
-extern "C" s32 func_00991C60(void* a, void* b);
-extern "C" bool func_00991C20(void* a, void* b) {
+extern "C" s32 BossEggLancer_WarpObject_vfunc06_LANCER(void* a, void* b);
+extern "C" bool BossEggLancer_WarpObject_vfunc05_LANCER(void* a, void* b) {
     bool r = false;
-    if (func_00991C60(a, b)) r = true;
+    if (BossEggLancer_WarpObject_vfunc06_LANCER(a, b)) r = true;
     return r;
 }
 #endif

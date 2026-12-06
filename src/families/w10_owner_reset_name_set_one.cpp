@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template: e = func_00164070() (owner); func_008CF260(e + 2736, D_007C2DD0) (name-like class C_008621F8 assigned, copy
 // discarded); then the f32 at e + 204 = 1.0f. Roles UNKNOWN (TENTATIVE).
-// SYMBOL: func_0092DDF0
+// SYMBOL: EnmEggShackle_CStateAppear_vfunc06_ENM_DAY
 #include "common.h"
 struct C_008621F8 {
     u32 unk0[3];
@@ -15,7 +15,7 @@ struct C_008621F8 {
 extern "C" u8* func_00164070();
 extern "C" const C_008621F8 D_007C2DD0;
 extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
-extern "C" void func_0092DDF0() {
+extern "C" void EnmEggShackle_CStateAppear_vfunc06_ENM_DAY() {
     u8* e = func_00164070();
     func_008CF260(e + 2736, D_007C2DD0);
     *(f32*)(e + 204) = 1.0f;
@@ -26,7 +26,7 @@ extern "C" void func_0092DDF0() {
 #if FAMILY_INSTANCE == 1
 // Family template: e = func_00164070() (owner); func_008CF260(e + 2720, D_007C2DD0) (name-like class C_008621F8 assigned, copy
 // discarded); then the f32 at e + 204 = 1.0f. Roles UNKNOWN (TENTATIVE).
-// SYMBOL: func_009339C0
+// SYMBOL: EnmEggFighterMissile_CStateAppear_vfunc06_ENM_DAY
 #include "common.h"
 struct C_008621F8 {
     u32 unk0[3];
@@ -36,7 +36,7 @@ struct C_008621F8 {
 extern "C" u8* func_00164070();
 extern "C" const C_008621F8 D_007C2DD0;
 extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
-extern "C" void func_009339C0() {
+extern "C" void EnmEggFighterMissile_CStateAppear_vfunc06_ENM_DAY() {
     u8* e = func_00164070();
     func_008CF260(e + 2720, D_007C2DD0);
     *(f32*)(e + 204) = 1.0f;

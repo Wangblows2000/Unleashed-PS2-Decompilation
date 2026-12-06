@@ -40,7 +40,7 @@ inline void Play(int h, Sub* s, V* v, const C_0086F090& dir) {
     func_00298CE0(1.0471336841583252f, h, s->id, &v[2], &v[1], &v[0]);
 }
 struct O { char pad[0x9F0]; Sub s; };
-extern "C" void func_009976A0(void*, O* o) {
+extern "C" void CSSonicFlyAtkStartCam_vfunc02_GAIA_2ND(void*, O* o) {
     V v[3];
     UnkVirt_009976A0* g;
     int h = D_00872CE8->h;

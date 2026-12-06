@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template: e = func_00164070(); if (func_00278970(e, e->f2556, 1000.0f, 180.0f) && e->u322744) func_001620C0(e + 3128,
 // CO_008D2510_008D3660(D_0093FAE0[0]), 0.0f) with the boost::shared_ptr result discarded. Roles UNKNOWN (TENTATIVE).
-// SYMBOL: func_009037E0
+// SYMBOL: EnmEggFighterSpring_CStateIdle_vfunc05_ENM_DAY
 #include "common.h"
 #ifndef DEF_W8_SP
 #define DEF_W8_SP
@@ -86,7 +86,7 @@ extern u32 D_0093FAE0[];
 extern "C" u8* func_00164070();
 extern "C" s32 func_00278970(void* p, f32 a, f32 b, f32 c);
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
-extern "C" void func_009037E0() {
+extern "C" void EnmEggFighterSpring_CStateIdle_vfunc05_ENM_DAY() {
     u8* e = func_00164070();
     if (func_00278970(e, *(f32*)(e + 2556), 1000.0f, 180.0f)) {
         if (*(u32*)(e + 2744)) func_001620C0(e + 3128, CO_008D2510_008D3660(D_0093FAE0[0]), 0.0f);

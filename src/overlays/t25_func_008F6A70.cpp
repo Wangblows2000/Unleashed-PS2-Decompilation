@@ -77,7 +77,7 @@ extern "C" u32 D_0093FA88[];
 extern "C" const u32 D_0093FA98[];
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
 extern "C" void func_008F2FF0(void* o, s32 f, f32 a, f32 b);
-extern "C" void func_008F6A70(u8* self) {
+extern "C" void EnmEggFighterNormal_CStateWander_vfunc05_ENM_DAY(u8* self) {
     u8* o = func_00164070(self);
     *(s32*)(o + 0x548) += func_00279060(o, *(s32*)(o + 0x548), func_00279020(o, self + 0x60), *(s32*)(*(u8**)(o + 0xC34) + 0x28));
     func_008F3430(o);

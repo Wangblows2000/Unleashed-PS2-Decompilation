@@ -15,7 +15,7 @@ extern "C" char D_00975AA0[];
 extern "C" char D_00975AB0[];
 extern "C" char D_00975AC0[];
 extern "C" f32 func_002A3640(P* self, void* params, const char* name, f32 def);
-extern "C" void func_008EE140(P* self, void* params) {
+extern "C" void CNutsDarkFloatCannon_vfunc00_ENM_NIGH(P* self, void* params) {
     self->fC = func_002A3640(self, params, D_00975A18, 3.0f);
     self->f10 = func_002A3640(self, params, D_00975A28, 1.0f);
     self->f14 = (s32)(182.04443359375f * func_002A3640(self, params, D_00975A38, 5.0f));

@@ -1,4 +1,4 @@
-// func_009A1800 (PS2ROOT/BIN/MORAY.BIN, 1656 bytes): straight-line function reconstructed from the original instruction sequence by a small
+// CNutsMoray_vfunc00_MORAY (PS2ROOT/BIN/MORAY.BIN, 1656 bytes): straight-line function reconstructed from the original instruction sequence by a small
 // generator (w15 autodc: calls, stores, loads and returns in program order). Parameter and field types are
 // inferred from register use only (u8* for bases, s32 for integers, f32 for float registers); names and
 // roles UNKNOWN.
@@ -57,7 +57,7 @@ extern "C" u8 D_009A5EE8[];
 extern "C" u8 D_009A5EF8[];
 extern "C" f32 func_002A3640(void*, s32, void*, f32);
 extern "C" s32 func_002A4650(void*, s32, void*, s32);
-extern "C" void func_009A1800(u8* p0, s32 p1) {
+extern "C" void CNutsMoray_vfunc00_MORAY(u8* p0, s32 p1) {
     f32 r0 = func_002A3640(p0, p1, D_009A5980, 300.0f);
     *(f32*)(p0 + 0xC) = r0;
     f32 r1 = func_002A3640(p0, p1, D_009A5988, 100.0f);

@@ -17,13 +17,13 @@ extern "C" void func_005396D0(void);
 extern "C" void func_00539F80(void);
 extern "C" void func_00988290(void);
 extern "C" void func_0098CF90(void);
-extern "C" void func_0098CFA0(void);
+extern "C" void cale_min_vfunc00_DRAGOON(void);
 extern "C" void func_0098D010(void);
 extern "C" void func_0098D020(void);
 extern "C" void func_0098DC30(void);
-extern "C" void func_009945D0(void);
+extern "C" void CVector_Destruct4_DRAGOON(void);
 #pragma schedule off
-extern "C" asm void func_009884C0(void) {
+extern "C" asm void BossEggDragoon_Destruct_DRAGOON(void) {
     addiu sp, sp, -0x60
     sd ra, 0x40(sp)
     sq s3, 0x30(sp)
@@ -156,7 +156,7 @@ L00988670:
     jal func_0098D010
     addiu a0, s1, 0x108C
     lw a0, 0x998(s1)
-    jal func_009945D0
+    jal CVector_Destruct4_DRAGOON
     addiu a1, zero, 0x1
     addiu s3, s1, 0xFF4
     daddu s2, zero, zero
@@ -279,7 +279,7 @@ L0098884C:
     addiu v0, s1, 0x1050
     beqz a0, L00988864
     nop
-    jal func_0098CFA0
+    jal cale_min_vfunc00_DRAGOON
     daddu a1, zero, zero
 L00988864:
     addiu v0, s1, 0x1050

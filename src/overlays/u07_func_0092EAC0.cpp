@@ -51,7 +51,7 @@ inline void* GetMgr92EAC0() {
     }
     return D_00873234;
 }
-extern "C" void func_0092EAC0(T92EAC0* s) {
+extern "C" void EnmEggShackle_CStateBurst_vfunc05_ENM_DAY(T92EAC0* s) {
     Owner92EAC0* o = func_00164070(s);
     s->f5C += func_001EC4E0(func_001640A0(s));
     if (s->f5C > 0.0f) {

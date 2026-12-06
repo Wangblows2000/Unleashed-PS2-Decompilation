@@ -4,12 +4,12 @@
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0092E9D0 (104 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: o = func_00164070(); f = func_001640A0(this); t = this->fN0 - func_001EC4E0(f); this->fN0 = t; if (t <= 0.0f) *(u16*)(o+N1) |= 1.
-// SYMBOL: func_0092E9D0
+// SYMBOL: EnmEggShackle_CStateDrop_vfunc05_ENM_DAY
 #include "common.h"
 extern "C" u8* func_00164070();
 extern "C" f32 func_001640A0(void* self);
 extern "C" f32 func_001EC4E0(f32 a);
-extern "C" void func_0092E9D0(u8* self) {
+extern "C" void EnmEggShackle_CStateDrop_vfunc05_ENM_DAY(u8* self) {
     u8* o = func_00164070();
     f32 t = *(f32*)(self + 92) - func_001EC4E0(func_001640A0(self));
     *(f32*)(self + 92) = t;

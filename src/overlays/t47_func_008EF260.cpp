@@ -59,7 +59,7 @@ static inline void vcopy(u8* d, const void* s) {
     *(void**)(d + 0xC) = D_008621F8;
     func_001F9760(d, s);
 }
-extern "C" u8* func_008EF260(u8* p, PEF260* a) {
+extern "C" u8* EnmMoleCannonBullet_Construct_ENM_DAY(u8* p, PEF260* a) {
     Enemy_Construct2(p, 0, 0.0f, 0.0f);
     *(void**)(p + 0x1C) = D_00863670;
     *(void**)(p + 0x48) = D_008636A0;

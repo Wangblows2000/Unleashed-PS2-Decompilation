@@ -8,7 +8,7 @@ extern "C" u8 D_009748B8[];
 extern "C" u8 D_009748C8[];
 extern "C" u8 D_009748E0[];
 extern "C" f32 func_002A3640(void*, s32, void*, f32);
-extern "C" void func_008E3730(u8* p, s32 a) {
+extern "C" void CNutsDarkFloat_vfunc00_ENM_NIGH(u8* p, s32 a) {
     *(f32*)(p + 0xC) = func_002A3640(p, a, D_00974868, 3.0f);
     *(f32*)(p + 0x10) = (f32)(s32)(182.04443f * func_002A3640(p, a, D_00974878, 5.0f));
     *(f32*)(p + 0x14) = -func_002A3640(p, a, D_00974890, 7.0f);

@@ -180,7 +180,7 @@ struct O { u8 p[0x5C]; void* w5C; u8 p1[4]; s32 w64; s32 w68; };
 extern "C" void* D_00872F48;
 extern "C" R* func_001ED790(void* g, s32 a, s32 b);
 extern "C" void* func_00164070();
-extern "C" void func_0098C2E0(O* s) {
+extern "C" void BossDarkGaiaSecond_CStatePRockHitFront_vfunc04_GAIA_2ND(O* s) {
     s->w5C = func_00164070();
     s->w64 = -1;
     R* r = func_001ED790(D_00872F48, 0, 0);

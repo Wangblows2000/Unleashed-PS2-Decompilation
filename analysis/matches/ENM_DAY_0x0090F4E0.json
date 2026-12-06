@@ -2,7 +2,7 @@
   "function": "0x0090F4E0",
   "module": "PS2ROOT/BIN/ENM_DAY.BIN",
   "size": 2520,
-  "symbol": "func_0090F4E0",
+  "symbol": "CVector_Construct4_ENM_DAY",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -26,6 +26,7 @@
     "D_00948130": "0x00948130",
     "D_009488B0": "0x009488B0",
     "EnemyOpt_Construct": "0x00417440",
+    "EnmAirChaser_CAirChaserParam_Construct_ENM_DAY": "0x00916FC0",
     "__ct__11CC_00201E80FPv": "0x00201E80",
     "__dt__11CD_000FD0C0Fv": "0x000FD0C0",
     "__vt__10C_008621F8": "0x008621F8",
@@ -61,8 +62,7 @@
     "func_00517E30": "0x00517E30",
     "func_00539F80": "0x00539F80",
     "func_0067ECC8": "0x0067ECC8",
-    "func_00681230": "0x00681230",
-    "func_00916FC0": "0x00916FC0"
+    "func_00681230": "0x00681230"
   },
   "relocations": [
     {
@@ -338,7 +338,7 @@
     {
       "offset": "0x230",
       "type": "R_MIPS_26",
-      "symbol": "func_00916FC0"
+      "symbol": "EnmAirChaser_CAirChaserParam_Construct_ENM_DAY"
     },
     {
       "offset": "0x240",
@@ -2143,11 +2143,11 @@
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "a16d1a4763513a03cebb6de871fa05a49d5ba17bb3d3a12b47bb13782491b582",
     "source": "src/overlays/t70_func_0090F4E0.cpp",
-    "source_sha256": "56e9cf37219fe20230b61f87b7f2b50c18c0345b68e88ce7a33f6e7ea2e53d2e",
+    "source_sha256": "7b66ab6b317ae1a974738baa63acd5acc186dace51fe0f8b66c03ac9821fdd7d",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "0b2a392cad12a1bf4f6fec570d936ea0b22d599769b193c792d79b067e6b9744",
+    "object_sha256": "f038e80bea631fbd7a91fc542cf18e99b35940ebdeacba011d47d8a3d8dc0e73",
     "compiled_function_sha256": "6050b6dc23025a3a2b2856c6e7c0011c0de7442253e73524a7a2f97cd49b6af5"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

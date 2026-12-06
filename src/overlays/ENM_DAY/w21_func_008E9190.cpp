@@ -109,7 +109,7 @@ extern u32 D_0093E7A8[];
 extern "C" W21E* func_00164070();
 extern "C" s32 func_00278880(void* e, f32 f);
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
-extern "C" void func_008E9190(W21Self* self) {
+extern "C" void EnmThunderBall_CStateIdle_vfunc05_ENM_DAY(W21Self* self) {
     W21E* e = func_00164070();
     if (!self->unk60) {
         if (func_00278880(e, e->unk9DC)) self->unk60 = 1;

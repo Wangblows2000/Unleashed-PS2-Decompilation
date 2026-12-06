@@ -22,7 +22,7 @@ static inline void* Heap() {
     }
     return D_00872CD8;
 }
-extern "C" char* func_009A1200(char* p) {
+extern "C" char* BossIceWallManager_Construct_MORAY(char* p) {
     TObject_Construct(p, func_000E5540(Heap(), 8));
     *(void**)(p + 0x1C) = D_0086D420;
     *(s32*)(p + 0x80) = 0;

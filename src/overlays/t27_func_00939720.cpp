@@ -82,7 +82,7 @@ extern "C" s32 func_002F9570();
 extern "C" void func_009431F0(O939720* o, f32 f, s32 a, s32 b, s32 c, s32 d);
 extern "C" s32 func_00943280(O939720* o, s32 a, s32 b, s32 c);
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D6760_008D7720& a, f32 f);
-extern "C" void func_00939720(u8* self) {
+extern "C" void EnmEggFlameNight_CStateAttack_vfunc04_ENM_NIGH(u8* self) {
     O939720* o = func_00164070(self);
     *(s32*)(self + 0x5C) = 0;
     if (func_002F9560()) {

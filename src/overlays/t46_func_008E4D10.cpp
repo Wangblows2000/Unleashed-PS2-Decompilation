@@ -86,7 +86,7 @@ extern "C" void func_008E2E80(void* o, s32 a);
 extern "C" C_008621F8 D_007C2DD0;
 extern "C" u32 D_0093DE88[];
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
-extern "C" void func_008E4D10(u8* self) {
+extern "C" void EnmSpinnerBase_CStateFindMoveJump_vfunc04_ENM_DAY(u8* self) {
     u8* p = func_00164070(self);
     if (*(s32*)(p + 0x9DC) == 0) {
         func_001620C0(p + 0xA24, CO_008D2510_008D3660(D_0093DE88[*(s32*)(p + 0x9E0)]), 0.0f);

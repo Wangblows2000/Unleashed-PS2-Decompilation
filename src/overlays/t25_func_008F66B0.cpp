@@ -83,7 +83,7 @@ extern "C" s32 func_008F2160(void* o, void* p, f32 f);
 extern "C" u32 func_008F0260(s32 a);
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
 inline u8 Far(u8* self) { return !func_008F2160(func_00164070(self), self + 0x60, 0.29999998f); }
-extern "C" void func_008F66B0(u8* self) {
+extern "C" void EnmEggFighterNormal_CStateSideSlideAppear_vfunc05_ENM_DAY(u8* self) {
     u8* o = func_00164070(self);
     C_008621F8 v = func_008D0AE0(self + 0x60, o + 0x520);
     v.y = 0.0f;

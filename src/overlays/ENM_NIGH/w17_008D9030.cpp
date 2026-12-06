@@ -3,7 +3,7 @@
 extern "C" u8* D_008732BC;
 extern "C" u8* func_002ED320();
 extern "C" void func_008D4330(u8* o, s32 a, s32 b, f32 f);
-extern "C" void func_008D9030(u8* self, u8* o) {
+extern "C" void CStateRunning_vfunc01_ENM_NIGH(u8* self, u8* o) {
     f32 k;
     if (*(s32*)(o + 0x9E8) != 1) {
         k = *(f32*)(func_002ED320() + 0x1C);

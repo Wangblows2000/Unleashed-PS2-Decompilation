@@ -48,7 +48,7 @@ extern "C" void func_00447FE0(B*, s32, s32, f32);
 extern "C" void func_004475C0(B*, C_0086C1D8*);
 extern "C" s32 func_00447530(B*, s32, f32, f32);
 extern "C" SP func_001620C0(void*, const CO_0098D2F0_0098F3A0&, f32);
-extern "C" void func_0098AAD0(T* s) {
+extern "C" void BossEggBeetle_CStateFootWork2D_vfunc05_BEETLE(T* s) {
     UnkVirt_0098AAD0* v = func_001ED790(D_00872F48, 0, 0);
     if (v) {
         C_0086C160 l;

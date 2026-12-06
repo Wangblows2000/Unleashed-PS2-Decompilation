@@ -6,7 +6,7 @@
 // Family template: func_008CF260(owner + 2720, D_007C2DD0) with owner = func_00164070(); the C_008621F8 vector returned
 // by value is discarded (trivially destroyed; vptr at +0xC). Seed ENM_DAY 0x009340F0. Names UNKNOWN.
 // C_008621F8 is the vector class (vtable C_008621F8 in ENM_DAY/main; overlays carry their own copy).
-// SYMBOL: func_009340F0
+// SYMBOL: EnmEggFighterMissile_CStateIdle_vfunc06_ENM_DAY
 #include "common.h"
 #ifndef DEF_C_008621F8
 #define DEF_C_008621F8
@@ -21,7 +21,7 @@ struct C_008621F8 {
 extern "C" u8* func_00164070();
 extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
 extern "C" const C_008621F8 D_007C2DD0;
-extern "C" void func_009340F0() {
+extern "C" void EnmEggFighterMissile_CStateIdle_vfunc06_ENM_DAY() {
     func_008CF260(func_00164070() + 2720, D_007C2DD0);
 }
 #endif

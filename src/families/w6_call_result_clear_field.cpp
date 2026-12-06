@@ -17,10 +17,10 @@ extern "C" void func_008FC910(void* self) {
 #if FAMILY_INSTANCE == 1
 // Family template: calls func_00164070(this) and clears the 32-bit member at offset 3032 of the returned
 // object. Meanings unknown.
-// SYMBOL: func_008FE8A0
+// SYMBOL: EnmEggFighterShield_CStateGuardIdle_vfunc06_ENM_DAY
 #include "common.h"
 extern "C" u8* func_00164070(void* self);
-extern "C" void func_008FE8A0(void* self) {
+extern "C" void EnmEggFighterShield_CStateGuardIdle_vfunc06_ENM_DAY(void* self) {
     *(s32*)(func_00164070(self) + 3032) = 0;
 }
 #endif
@@ -41,10 +41,10 @@ extern "C" void func_009038E0(void* self) {
 #if FAMILY_INSTANCE == 3
 // Family template: calls func_00164070(this) and clears the 32-bit member at offset 3032 of the returned
 // object. Meanings unknown.
-// SYMBOL: func_00904610
+// SYMBOL: EnmEggFighterSpring_CStateGuardIdle_vfunc06_ENM_DAY
 #include "common.h"
 extern "C" u8* func_00164070(void* self);
-extern "C" void func_00904610(void* self) {
+extern "C" void EnmEggFighterSpring_CStateGuardIdle_vfunc06_ENM_DAY(void* self) {
     *(s32*)(func_00164070(self) + 3032) = 0;
 }
 #endif
@@ -65,10 +65,10 @@ extern "C" void func_00908C20(void* self) {
 #if FAMILY_INSTANCE == 5
 // Family template: calls func_00164070(this) and clears the 32-bit member at offset 2740 of the returned
 // object. Meanings unknown.
-// SYMBOL: func_0090A2D0
+// SYMBOL: EnmEggFighterSword_CStateAttack_vfunc06_ENM_DAY
 #include "common.h"
 extern "C" u8* func_00164070(void* self);
-extern "C" void func_0090A2D0(void* self) {
+extern "C" void EnmEggFighterSword_CStateAttack_vfunc06_ENM_DAY(void* self) {
     *(s32*)(func_00164070(self) + 2740) = 0;
 }
 #endif
@@ -77,10 +77,10 @@ extern "C" void func_0090A2D0(void* self) {
 #if FAMILY_INSTANCE == 6
 // Family template: calls func_00164070(this) and clears the 32-bit member at offset 2704 of the returned
 // object. Meanings unknown.
-// SYMBOL: func_00934D00
+// SYMBOL: EnmEggFighterMissile_CStateRunAway_vfunc06_ENM_DAY
 #include "common.h"
 extern "C" u8* func_00164070(void* self);
-extern "C" void func_00934D00(void* self) {
+extern "C" void EnmEggFighterMissile_CStateRunAway_vfunc06_ENM_DAY(void* self) {
     *(s32*)(func_00164070(self) + 2704) = 0;
 }
 #endif
@@ -89,10 +89,10 @@ extern "C" void func_00934D00(void* self) {
 #if FAMILY_INSTANCE == 7
 // Family template: calls func_00164070(this) and clears the 32-bit member at offset 4404 of the returned
 // object. Meanings unknown.
-// SYMBOL: func_00919020
+// SYMBOL: EnmTitan_CStateRotation_vfunc06_ENM_NIGH
 #include "common.h"
 extern "C" u8* func_00164070(void* self);
-extern "C" void func_00919020(void* self) {
+extern "C" void EnmTitan_CStateRotation_vfunc06_ENM_NIGH(void* self) {
     *(s32*)(func_00164070(self) + 4404) = 0;
 }
 #endif
@@ -101,10 +101,10 @@ extern "C" void func_00919020(void* self) {
 #if FAMILY_INSTANCE == 8
 // Family template: calls func_00164070(this) and clears the 32-bit member at offset 4496 of the returned
 // object. Meanings unknown.
-// SYMBOL: func_00919640
+// SYMBOL: EnmTitan_CStateAttackRef_vfunc06_ENM_NIGH
 #include "common.h"
 extern "C" u8* func_00164070(void* self);
-extern "C" void func_00919640(void* self) {
+extern "C" void EnmTitan_CStateAttackRef_vfunc06_ENM_NIGH(void* self) {
     *(s32*)(func_00164070(self) + 4496) = 0;
 }
 #endif
@@ -113,10 +113,10 @@ extern "C" void func_00919640(void* self) {
 #if FAMILY_INSTANCE == 9
 // Family template: calls func_00164070(this) and clears the 32-bit member at offset 4448 of the returned
 // object. Meanings unknown.
-// SYMBOL: func_009197E0
+// SYMBOL: EnmTitan_CStateDamage_vfunc06_ENM_NIGH
 #include "common.h"
 extern "C" u8* func_00164070(void* self);
-extern "C" void func_009197E0(void* self) {
+extern "C" void EnmTitan_CStateDamage_vfunc06_ENM_NIGH(void* self) {
     *(s32*)(func_00164070(self) + 4448) = 0;
 }
 #endif
@@ -125,10 +125,10 @@ extern "C" void func_009197E0(void* self) {
 #if FAMILY_INSTANCE == 10
 // Family template: calls func_00164070(this) and clears the 32-bit member at offset 3444 of the returned
 // object. Meanings unknown.
-// SYMBOL: func_0094AA10
+// SYMBOL: EnmCureMaster_CStateDamage_vfunc06_ENM_NIGH
 #include "common.h"
 extern "C" u8* func_00164070(void* self);
-extern "C" void func_0094AA10(void* self) {
+extern "C" void EnmCureMaster_CStateDamage_vfunc06_ENM_NIGH(void* self) {
     *(s32*)(func_00164070(self) + 3444) = 0;
 }
 #endif
@@ -137,10 +137,10 @@ extern "C" void func_0094AA10(void* self) {
 #if FAMILY_INSTANCE == 11
 // Family template: calls func_00164070(this) and clears the 32-bit member at offset 3444 of the returned
 // object. Meanings unknown.
-// SYMBOL: func_00954DD0
+// SYMBOL: EnmSpookyMaster_CStateDamage_vfunc06_ENM_NIGH
 #include "common.h"
 extern "C" u8* func_00164070(void* self);
-extern "C" void func_00954DD0(void* self) {
+extern "C" void EnmSpookyMaster_CStateDamage_vfunc06_ENM_NIGH(void* self) {
     *(s32*)(func_00164070(self) + 3444) = 0;
 }
 #endif
@@ -149,10 +149,10 @@ extern "C" void func_00954DD0(void* self) {
 #if FAMILY_INSTANCE == 12
 // Family template: calls func_00164070(this) and clears the 32-bit member at offset 2660 of the returned
 // object. Meanings unknown.
-// SYMBOL: func_00963AC0
+// SYMBOL: EnmReckLess_CStateIdle_vfunc06_ENM_NIGH
 #include "common.h"
 extern "C" u8* func_00164070(void* self);
-extern "C" void func_00963AC0(void* self) {
+extern "C" void EnmReckLess_CStateIdle_vfunc06_ENM_NIGH(void* self) {
     *(s32*)(func_00164070(self) + 2660) = 0;
 }
 #endif
@@ -161,10 +161,10 @@ extern "C" void func_00963AC0(void* self) {
 #if FAMILY_INSTANCE == 13
 // Family template: calls func_00164070(this) and clears the 32-bit member at offset 2660 of the returned
 // object. Meanings unknown.
-// SYMBOL: func_00964970
+// SYMBOL: EnmReckLess_CStateEscape_vfunc06_ENM_NIGH
 #include "common.h"
 extern "C" u8* func_00164070(void* self);
-extern "C" void func_00964970(void* self) {
+extern "C" void EnmReckLess_CStateEscape_vfunc06_ENM_NIGH(void* self) {
     *(s32*)(func_00164070(self) + 2660) = 0;
 }
 #endif
@@ -173,10 +173,10 @@ extern "C" void func_00964970(void* self) {
 #if FAMILY_INSTANCE == 14
 // Family template: calls func_00164070(this) and clears the 32-bit member at offset 2620 of the returned
 // object. Meanings unknown.
-// SYMBOL: func_00965300
+// SYMBOL: EnmReckLess_CStateDamage_vfunc06_ENM_NIGH
 #include "common.h"
 extern "C" u8* func_00164070(void* self);
-extern "C" void func_00965300(void* self) {
+extern "C" void EnmReckLess_CStateDamage_vfunc06_ENM_NIGH(void* self) {
     *(s32*)(func_00164070(self) + 2620) = 0;
 }
 #endif

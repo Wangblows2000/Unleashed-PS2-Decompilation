@@ -6,14 +6,14 @@
 // Family template (TENTATIVE, variant of w9_out_reset_motion_buffers with func_008D2EE0(o, 1)): func_008D1D70(o, 42, 0);
 // func_008D2480(o, 0); func_008D22E0(o, 0); func_008D2EE0(o, 1); byte o->unkA1E = 1;
 // func_008D50C0(o + 0x1070); out->unk4 = 0. Names UNKNOWN.
-// SYMBOL: func_008D8DC0
+// SYMBOL: CStateChase_vfunc00_ENM_NIGH
 #include "common.h"
 extern "C" void func_008D1D70(void* o, s32 id, s32 a);
 extern "C" void func_008D2480(void* o, s32 a);
 extern "C" void func_008D22E0(void* o, s32 a);
 extern "C" void func_008D50C0(void* p);
 extern "C" void func_008D2EE0(void* o, s32 a);
-extern "C" void func_008D8DC0(u8* out, u8* o) {
+extern "C" void CStateChase_vfunc00_ENM_NIGH(u8* out, u8* o) {
     func_008D1D70(o, 42, 0);
     func_008D2480(o, 0);
     func_008D22E0(o, 0);

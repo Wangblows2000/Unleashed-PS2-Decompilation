@@ -6,7 +6,7 @@
 // Family template: state entry: e = func_00164070(this) (owner); func_008CF260(&this->unk60, name-like C_008621F8 at e + 2800)
 // (copy discarded); unk70 = 0; f5C = e->unkC34->f10; e->v26(20, 1, 0, 0.2f); func_00164070(this)->unkAA8 = 1.
 // Roles UNKNOWN (TENTATIVE).
-// SYMBOL: func_00903900
+// SYMBOL: EnmEggFighterSpring_CStateMove2Point_vfunc04_ENM_DAY
 #include "common.h"
 struct C_008621F8 {
     u32 unk0[3];
@@ -54,7 +54,7 @@ struct W10Ep2Enemy_00903900 : W10Ep2Base {
 };
 extern "C" W10Ep2Enemy_00903900* func_00164070(W10Ep2State* s);
 extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
-extern "C" void func_00903900(W10Ep2State* self) {
+extern "C" void EnmEggFighterSpring_CStateMove2Point_vfunc04_ENM_DAY(W10Ep2State* self) {
     W10Ep2Enemy_00903900* e = func_00164070(self);
     func_008CF260(self->unk60, *(C_008621F8*)((u8*)e + 2800));
     self->unk70 = 0;
@@ -70,7 +70,7 @@ extern "C" void func_00903900(W10Ep2State* self) {
 // Family template: state entry: e = func_00164070(this) (owner); func_008CF260(&this->unk60, name-like C_008621F8 at e + 2800)
 // (copy discarded); unk70 = 0; f5C = e->unkC34->f10; e->v26(8, 1, 0, 0.2f); func_00164070(this)->unkAA8 = 1.
 // Roles UNKNOWN (TENTATIVE).
-// SYMBOL: func_00908C40
+// SYMBOL: EnmEggFighterSword_CStateMove2Point_vfunc04_ENM_DAY
 #include "common.h"
 struct C_008621F8 {
     u32 unk0[3];
@@ -118,7 +118,7 @@ struct W10Ep2Enemy_00908C40 : W10Ep2Base {
 };
 extern "C" W10Ep2Enemy_00908C40* func_00164070(W10Ep2State* s);
 extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
-extern "C" void func_00908C40(W10Ep2State* self) {
+extern "C" void EnmEggFighterSword_CStateMove2Point_vfunc04_ENM_DAY(W10Ep2State* self) {
     W10Ep2Enemy_00908C40* e = func_00164070(self);
     func_008CF260(self->unk60, *(C_008621F8*)((u8*)e + 2800));
     self->unk70 = 0;

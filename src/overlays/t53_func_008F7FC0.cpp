@@ -20,7 +20,7 @@ void func_008F0970(void* o, void* p);
 void func_008F1960(void* o, s32 a, s32 b, s32 c, f32 k);
 void func_008F1AA0(void* o, s32 a);
 }
-extern "C" void func_008F7FC0(u8* self) {
+extern "C" void EnmKillerBee_CStateDamage_vfunc04_ENM_NIGH(u8* self) {
     s32 flag;
     u8* o = func_00164070(self);
     *(s32*)(self + 0x5C) = 0;

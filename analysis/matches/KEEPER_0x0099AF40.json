@@ -2,7 +2,7 @@
   "function": "0x0099AF40",
   "module": "PS2ROOT/BIN/KEEPER.BIN",
   "size": 108,
-  "symbol": "func_0099AF40",
+  "symbol": "CVector_Construct2_KEEPER",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -123,13 +123,13 @@
     "executable_sha256": "fb0287538e53a2031a4c67eed7608f3a9f7383c1be63c0caacc3e4be23cfbd95",
     "original_bytes_sha256": "eff37cdcf30f7ad794decafb1bc60b6ae18d01e30e7390ae1f6d37360cede8ea",
     "source": "src/overlays/KEEPER/func_0099AF40.cpp",
-    "source_sha256": "a18391523a3bffd8e83a6039dad5dde480e2121ca749ae33d7d4e1ed6c3c3526",
+    "source_sha256": "932952738dcf97761d52b967cc65599091693ea1256796768ff939c0067c3aef",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "b764223a643a20560268f60b74db6236aea30961c93e6523dd2ac627acebf070",
+    "object_sha256": "e832b620db034256b6aff5f511f1b967075e99a85f0cd2fbbdd4a9643613e8e9",
     "compiled_function_sha256": "1598d412834e6046130e5b83ac6f5a64ad2f4f4d47c1ec8218b054a7e20dc385"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

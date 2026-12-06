@@ -2,7 +2,7 @@
   "function": "0x00993240",
   "module": "PS2ROOT/BIN/BEETLE.BIN",
   "size": 492,
-  "symbol": "func_00993240",
+  "symbol": "BossEggBeetleDice_CStateRotate_vfunc05_BEETLE",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -180,13 +180,13 @@
     "executable_sha256": "37b31e79cdfc6e159983df2a3edf213685cd5ff3c787626dd858d38f3ac0ffce",
     "original_bytes_sha256": "630f95ee946d683949b0c452492ef9087f263baec508cadba3d466a83e24144a",
     "source": "src/overlays/t29_func_00993240.cpp",
-    "source_sha256": "3310c977b0b890b73e0fcfa27a7561fa2107e146d97acc9cc1330f6da1d60bf2",
+    "source_sha256": "6a0221d8e146ddb881a075ab92ed04de500df90727688e6779e2af7ab350043b",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "22ded9d9202a90eb1523909ee3e67ab5c8f37c16295b78b9129a640df1a78a4b",
+    "object_sha256": "eebcf70ddca54e97575ae492672eecdae97f23f7f0a1a90bf01f66e3af992b92",
     "compiled_function_sha256": "bfb0bd80c4801365c656d9b31e4aed949afaee45cf22f8a028500f4840ff6a00"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

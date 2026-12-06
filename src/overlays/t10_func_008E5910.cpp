@@ -29,7 +29,7 @@ extern "C" f32 func_00278A40(O* o);
 extern "C" u8* func_002EEC50();
 extern "C" C_00866548 func_008D1D10(void* a, const C_00866548& b);
 extern "C" void func_0041BD50(void* p, const C_00866548& v, f32 a, f32 b);
-extern "C" void func_008E5910(O* o) {
+extern "C" void EnmDarkFloatCannon_vfunc05_ENM_NIGH(O* o) {
     u8* p = (u8*)o;
     if (*(s32*)(p + 0xBC0) == 0) return;
     if (*(s32*)(p + 0xBC4) == 0) return;

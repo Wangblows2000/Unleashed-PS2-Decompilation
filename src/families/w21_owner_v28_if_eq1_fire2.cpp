@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template: e = func_00164070(); if (e->v28()) { if (e->u322948 == 1) func_001620C0(e + 3128, CO_008D2510_008D3660(D_0093FAA8[0]), 0.0f);
 // else func_001620C0(e + 3128, CO_008D2510_008D3660(D_0093FA78[0]), 0.0f); } with the boost::shared_ptr results discarded. Roles UNKNOWN (TENTATIVE).
-// SYMBOL: func_008F70E0
+// SYMBOL: EnmEggFighterNormal_CStateSeek_vfunc05_ENM_DAY
 #include "common.h"
 #ifndef DEF_W8_SP
 #define DEF_W8_SP
@@ -99,7 +99,7 @@ extern u32 D_0093FAA8[];
 extern u32 D_0093FA78[];
 extern "C" W21Owner28* func_00164070();
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
-extern "C" void func_008F70E0() {
+extern "C" void EnmEggFighterNormal_CStateSeek_vfunc05_ENM_DAY() {
     W21Owner28* e = func_00164070();
     if (e->v28()) {
         if (*(u32*)((u8*)e + 2948) == 1) {
@@ -115,7 +115,7 @@ extern "C" void func_008F70E0() {
 #if FAMILY_INSTANCE == 1
 // Family template: e = func_00164070(); if (e->v28()) { if (e->u322948 == 1) func_001620C0(e + 3128, CO_008D2510_008D3660(D_0093FAA8[0]), 0.0f);
 // else func_001620C0(e + 3128, CO_008D2510_008D3660(D_0093FA78[0]), 0.0f); } with the boost::shared_ptr results discarded. Roles UNKNOWN (TENTATIVE).
-// SYMBOL: func_008FD9E0
+// SYMBOL: EnmEggFighterShield_CStateSeek_vfunc05_ENM_DAY
 #include "common.h"
 #ifndef DEF_W8_SP
 #define DEF_W8_SP
@@ -209,7 +209,7 @@ extern u32 D_0093FAA8[];
 extern u32 D_0093FA78[];
 extern "C" W21Owner28* func_00164070();
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
-extern "C" void func_008FD9E0() {
+extern "C" void EnmEggFighterShield_CStateSeek_vfunc05_ENM_DAY() {
     W21Owner28* e = func_00164070();
     if (e->v28()) {
         if (*(u32*)((u8*)e + 2948) == 1) {
@@ -225,7 +225,7 @@ extern "C" void func_008FD9E0() {
 #if FAMILY_INSTANCE == 2
 // Family template: e = func_00164070(); if (e->v28()) { if (e->u322948 == 1) func_001620C0(e + 3128, CO_008D2510_008D3660(D_0093FAA8[0]), 0.0f);
 // else func_001620C0(e + 3128, CO_008D2510_008D3660(D_0093FA78[0]), 0.0f); } with the boost::shared_ptr results discarded. Roles UNKNOWN (TENTATIVE).
-// SYMBOL: func_00909C60
+// SYMBOL: EnmEggFighterSword_CStateSeek_vfunc05_ENM_DAY
 #include "common.h"
 #ifndef DEF_W8_SP
 #define DEF_W8_SP
@@ -319,7 +319,7 @@ extern u32 D_0093FAA8[];
 extern u32 D_0093FA78[];
 extern "C" W21Owner28* func_00164070();
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
-extern "C" void func_00909C60() {
+extern "C" void EnmEggFighterSword_CStateSeek_vfunc05_ENM_DAY() {
     W21Owner28* e = func_00164070();
     if (e->v28()) {
         if (*(u32*)((u8*)e + 2948) == 1) {

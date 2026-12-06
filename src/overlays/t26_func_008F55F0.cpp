@@ -21,7 +21,7 @@ extern "C" s32 func_00279020(u8* o, const V& v);
 extern "C" s32 func_008F1C20(u8* o, s32 a, s32 b, s32 c);
 extern "C" void func_008F1C70(u8* o);
 extern "C" void func_008F0970(u8* o, void* p);
-extern "C" void func_008F55F0(u8* t) {
+extern "C" void EnmKillerBee_CStateFindMoveJump_vfunc05_ENM_NIGH(u8* t) {
     u8* o = func_00164070();
     f32 v = *(f32*)(t + 0x64) + func_00689188(func_00688D68(1.0, func_00688688(*(f32*)(t + 0x68))));
     *(f32*)(t + 0x64) = v;

@@ -44,9 +44,9 @@ extern "C" void func_00539F80(void);
 extern "C" void func_00985890(void);
 extern "C" void func_0098B680(void);
 extern "C" void func_0098C4C0(void);
-extern "C" void func_009944D0(void);
+extern "C" void CVector_Construct5_DRAGOON(void);
 #pragma schedule off
-extern "C" asm void func_00987800(void) {
+extern "C" asm void BossEggDragoon_Construct_DRAGOON(void) {
     addiu sp, sp, -0x2C0
     daddu a2, zero, zero
     sd ra, 0x40(sp)
@@ -530,7 +530,7 @@ L00987F14:
     beql v0, zero, L00987F6C
     sw v0, 0x998(s0)
     daddu a0, v0, zero
-    jal func_009944D0
+    jal CVector_Construct5_DRAGOON
     daddu a1, s0, zero
     sw v0, 0x998(s0)
 L00987F6C:

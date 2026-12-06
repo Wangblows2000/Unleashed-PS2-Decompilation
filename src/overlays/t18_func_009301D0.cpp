@@ -25,7 +25,7 @@ static inline void* Reg() {
     }
     return D_00872D88;
 }
-extern "C" u8* func_009301D0(u8* self, s16 flag) {
+extern "C" u8* EnmEggShackleManager_Destruct_ENM_DAY(u8* self, s16 flag) {
     if (self) {
         *(void**)(self + 0x1C) = D_00865D10;
         *(void**)(self + 0x48) = D_00865D40;

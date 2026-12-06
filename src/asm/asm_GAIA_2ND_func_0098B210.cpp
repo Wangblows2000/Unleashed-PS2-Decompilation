@@ -6,7 +6,7 @@ extern "C" void func_002C5D30(void);
 extern "C" void func_00985A60(void);
 extern "C" void func_0098B470(void);
 #pragma schedule off
-extern "C" asm void func_0098B210(void) {
+extern "C" asm void BossDarkGaiaSecond_CStateWait_vfunc05_GAIA_2ND(void) {
     addiu sp, sp, -0x50
     addiu v1, zero, 0x1
     sd ra, 0x30(sp)

@@ -18,7 +18,7 @@ extern "C" void func_008D3660(void);
 extern "C" void func_00932A30(void);
 extern "C" void func_00932C00(void);
 #pragma schedule off
-extern "C" asm void func_009341B0(void) {
+extern "C" asm void EnmEggFighterMissile_CStateTurn_vfunc05_ENM_DAY(void) {
     addiu sp, sp, -0xB0
     sd ra, 0x20(sp)
     sq s1, 0x10(sp)

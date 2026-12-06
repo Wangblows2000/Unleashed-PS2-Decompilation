@@ -122,7 +122,7 @@ inline void* GetMgr() {
     }
     return D_00873234;
 }
-extern "C" void func_008E5360(S8E5360* self) {
+extern "C" void EnmSpinnerBase_CStateAttack_vfunc05_ENM_DAY(S8E5360* self) {
     UnkVirt_008E5360* o = func_00164070(self);
     self->unk5C += func_001EC4E0(func_001640A0(self));
     M8E5360 m;

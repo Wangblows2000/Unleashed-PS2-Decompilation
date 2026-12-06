@@ -6,7 +6,7 @@
 // Family template: state helper (state, owner): owner+2616=0; func_008D1D70(owner,19,0); owner+3264=0; owner+3272=0;
 // state+4,+8,+0xC=0; func_008D2480(owner,0); func_008D22E0(owner,0); func_008D2EE0(owner,0); owner u8 +2585=0; owner u8 +2590=0;
 // owner word +2696=1. TENTATIVE roles (layout from the code). 136 bytes.
-// SYMBOL: func_008D83F0
+// SYMBOL: CStateIdle_vfunc00_ENM_NIGH
 #include "common.h"
 struct W17State_008D83F0 {
     u32 unk0;
@@ -20,7 +20,7 @@ void func_008D2480(void* o, s32 a);
 void func_008D22E0(void* o, s32 a);
 void func_008D2EE0(void* o, s32 a);
 }
-extern "C" void func_008D83F0(W17State_008D83F0* self, u8* o) {
+extern "C" void CStateIdle_vfunc00_ENM_NIGH(W17State_008D83F0* self, u8* o) {
     *(u32*)(o + 2616) = 0;
     func_008D1D70(o, 19, 0);
     *(u32*)(o + 3264) = 0;

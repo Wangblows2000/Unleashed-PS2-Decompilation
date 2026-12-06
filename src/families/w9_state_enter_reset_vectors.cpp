@@ -7,7 +7,7 @@
 // func_008D0250(owner + 2832, D_007C2DD0) (vector assign, zero vector constant; result discarded); func_008DF280(owner);
 // state->unk80 = 0; state->unk88 = 0; state->unk8C = 1.5f; state->unk60 = state->unk70 = D_007C2DD0;
 // func_008E5C70(owner, 2, 1, 0, 0.2f). Vector class: vptr C_00866548 at +0xC. Names UNKNOWN.
-// SYMBOL: func_008EB230
+// SYMBOL: EnmDarkFloatCannon_CStateSpawn_vfunc04_ENM_NIGH
 #include "common.h"
 struct C_00866548 {
     f32 x;
@@ -24,7 +24,7 @@ C_00866548 func_008D0250(void* dst, const C_00866548& v);
 void func_008DF280(void* owner);
 void func_008E5C70(void* owner, s32 id, s32 a, s32 b, f32 t);
 }
-extern "C" void func_008EB230(u8* state) {
+extern "C" void EnmDarkFloatCannon_CStateSpawn_vfunc04_ENM_NIGH(u8* state) {
     u8* o = func_00164070(state);
     *(u32*)(o + 3016) = 1;
     func_008DFAE0(o, D_00975650);

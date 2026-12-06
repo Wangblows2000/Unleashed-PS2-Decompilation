@@ -10,7 +10,7 @@ extern "C" s32 func_008F2460(O8F6260* o, f32 r);
 extern "C" void func_008F0970(O8F6260* o, void* p);
 extern "C" void func_008F1960(O8F6260* o, s32 a, s32 b, s32 c, f32 f);
 extern "C" s32 func_00680488();
-extern "C" void func_008F6260(S8F6260* self) {
+extern "C" void EnmKillerBee_CStateIdle_vfunc05_ENM_NIGH(S8F6260* self) {
     O8F6260* o = func_00164070(self);
     if (!func_008F1A90(o)) return;
     switch (self->u5C) {

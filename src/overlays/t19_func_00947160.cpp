@@ -4,7 +4,7 @@ extern "C" void func_00942390(char* s);
 extern "C" void func_00942260(char* s);
 extern "C" s32 func_00943280(char* p, s32 a, s32 b, s32 c);
 extern "C" s32 func_00680488();
-extern "C" void func_00947160() {
+extern "C" void EnmEggTyphoonNight_CStateAttack_vfunc06_ENM_NIGH() {
     char* s = func_00164070();
     func_00942390(s);
     func_00942260(s);

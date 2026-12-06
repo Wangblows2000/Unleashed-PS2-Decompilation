@@ -57,7 +57,7 @@ inline void* GetMgr() {
     }
     return D_00873234;
 }
-extern "C" void func_009631A0(u8* self) {
+extern "C" void EnmReckLess_CStateSpawn_vfunc04_ENM_NIGH(u8* self) {
     s32 id;
     s32 r;
     u8* o = func_00164070(self);

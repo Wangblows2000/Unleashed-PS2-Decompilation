@@ -44,7 +44,7 @@ inline void Offset(M40& m) {
     C_00866548 at = func_008D1D10(pos, off);
     func_001F9D70(&m, at);
 }
-extern "C" void func_008F8890(u8* self) {
+extern "C" void EnmKillerBee_CStatePiyori_vfunc04_ENM_NIGH(u8* self) {
     UnkVirt_008F8890* o = func_00164070(self);
     u8* p = (u8*)o;
     *(s32*)(self + 0x5C) = 0;

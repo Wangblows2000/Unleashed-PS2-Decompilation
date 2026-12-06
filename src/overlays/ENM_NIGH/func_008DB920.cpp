@@ -1,5 +1,5 @@
 /*
- * func_008DB920 -- PS2ROOT/BIN/ENM_NIGH.BIN, runtime 0x008DB920 (enemy overlay, gameplay). 11-case switch
+ * CStateCatched_vfunc01_ENM_NIGH -- PS2ROOT/BIN/ENM_NIGH.BIN, runtime 0x008DB920 (enemy overlay, gameplay). 11-case switch
  * (jump table @nn verified by content at 0x00973A10) selecting a blend value, then a call to
  * func_008D1ED0(obj, id, 0, blend, 0.2f). Names/types TENTATIVE; switch structure and call registers proven.
  */
@@ -12,7 +12,7 @@ struct UnkEnm8DB920 {
 };
 /* 0.2f is a compiler-local .lit4 literal reached via $gp (R_MIPS_LITERAL); verified by content at 0x00870468. */
 extern "C" void func_008D1ED0(UnkEnm8DB920* obj, s32 id, s32 arg, f32 a, f32 b);
-extern "C" void func_008DB920(void* self, UnkEnm8DB920* obj) {
+extern "C" void CStateCatched_vfunc01_ENM_NIGH(void* self, UnkEnm8DB920* obj) {
     s32 loop = 0;
     s32 id = -1;
     f32 blend;

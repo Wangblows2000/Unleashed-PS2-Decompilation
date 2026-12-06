@@ -10,6 +10,7 @@
   "words_total": 167,
   "reasons": [],
   "symbols": {
+    "BossEggLancer_CNutsEventManager_Destruct_LANCER": "0x00990D20",
     "CVector_Destruct85": "0x00446430",
     "D_00872F48": "0x00872F48",
     "D_008743C0": "0x008743C0",
@@ -30,7 +31,6 @@
     "func_009868E0": "0x009868E0",
     "func_00987A70": "0x00987A70",
     "func_00988E30": "0x00988E30",
-    "func_00990D20": "0x00990D20",
     "func_00997960": "0x00997960"
   },
   "relocations": [
@@ -117,7 +117,7 @@
     {
       "offset": "0x138",
       "type": "R_MIPS_26",
-      "symbol": "func_00990D20"
+      "symbol": "BossEggLancer_CNutsEventManager_Destruct_LANCER"
     },
     {
       "offset": "0x148",
@@ -412,11 +412,11 @@
     "executable_sha256": "aa93c1f533b95c8a26994472e419d5cd623af45df9ee5586e693eabfec89b086",
     "original_bytes_sha256": "5ada489ea4dcf8cc3be10d45ca7a8d1c604568a920e57786f0eeb63cba10dca5",
     "source": "src/overlays/t57_func_00985060.cpp",
-    "source_sha256": "80ae7352a18e18b137644a542519b9dc8baf6b738a00035a819e8134615402d6",
+    "source_sha256": "305ffade7704566d07d8c76a37bde23c194088a5a8605a4f64b4416a7fa9a8dd",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "edf63b0b38fbd56662eb5a97345307be74ded10141b95a98d75c54f6888c76b1",
+    "object_sha256": "ce93bd812b460fc7fb4749910cf5de76dbfdab347ba06b293a84d3ed92152a47",
     "compiled_function_sha256": "e2cd72dc33e10382d16ffb019a86da146492678b02fcb28648915a15bbd94744"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

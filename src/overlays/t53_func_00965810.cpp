@@ -80,7 +80,7 @@ inline void StopSe(s32& r) {
         r = -1;
     }
 }
-extern "C" void func_00965810(u8* self) {
+extern "C" void EnmReckLess_CStatePiyori_vfunc05_ENM_NIGH(u8* self) {
     u8* o = func_00164070(self);
     s32 st = *(s32*)(self + 0x60);
     if (st == 0) {

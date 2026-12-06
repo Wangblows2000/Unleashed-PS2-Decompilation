@@ -53,7 +53,7 @@ static inline void* mgr() {
     }
     return D_00873234;
 }
-extern "C" void func_009700A0(Self* self) {
+extern "C" void EnmSpooky_CStatePiyori_vfunc04_ENM_NIGH(Self* self) {
     O* o = func_00164070();
     self->f5C = 0;
     self->f60 = 0;

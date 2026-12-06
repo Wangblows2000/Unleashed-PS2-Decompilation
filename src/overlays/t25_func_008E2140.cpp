@@ -26,7 +26,7 @@ extern "C" void func_00388DD0(void* p, s32 a);
 extern "C" void func_008CFB60(void* p, s32 a);
 extern "C" void EnemyOpt_Destruct(void* p, s32 a);
 extern "C" void func_000D6BF0(void* p);
-extern "C" u8* func_008E2140(u8* self, s16 flag) {
+extern "C" u8* CVector_Destruct2_ENM_DAY(u8* self, s16 flag) {
     if (self) {
         *(void**)(self + 0x1C) = D_00862DA0;
         *(void**)(self + 0x48) = D_00862DD0;

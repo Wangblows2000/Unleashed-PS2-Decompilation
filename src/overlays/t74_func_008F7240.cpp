@@ -111,7 +111,7 @@ inline void* GetMgr() {
     }
     return D_00873234;
 }
-extern "C" void func_008F7240(T* s) {
+extern "C" void EnmKillerBee_CStateAttack_vfunc05_ENM_NIGH(T* s) {
     s32 r0;
     s32 r1;
     s32 spd;

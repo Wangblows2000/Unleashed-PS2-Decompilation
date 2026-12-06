@@ -51,7 +51,7 @@ struct RC { virtual ~RC() {} u16 unk4; s16 unk6; };
 class C_0086F090 { public: f32 x, y, z; virtual ~C_0086F090() {} };
 struct H { char p[0xEE8]; s32 h[2]; };
 struct M { char pad[0x10]; C_0086F090 a, b, c; };
-extern "C" void* func_00999A60(char* t, s16 flag) {
+extern "C" void* CDarkGaiaSecondBall_Destruct_GAIA_2ND(char* t, s16 flag) {
     if (t) {
         *(void**)(t + 0x1C) = D_0086F4E0;
         *(void**)(t + 0x48) = D_0086F510;

@@ -20,7 +20,7 @@ S* func_00164070(T* t);
 f32 func_001640A0(T* t);
 void func_00475160(void* p);
 }
-extern "C" void func_0098BD70(T* t) {
+extern "C" void BossDarkGaiaFirst_CStateDead_vfunc05_GAIA_1ST(T* t) {
     S* s = func_00164070(t);
     if (t->u5C == 0.0f) {
         if (s->v29()) {

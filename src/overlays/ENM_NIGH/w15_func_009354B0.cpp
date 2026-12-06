@@ -1,4 +1,4 @@
-// func_009354B0 (PS2ROOT/BIN/ENM_NIGH.BIN, 156 bytes): straight-line function reconstructed from the original instruction sequence by a small
+// CVector_Construct3_ENM_NIGH (PS2ROOT/BIN/ENM_NIGH.BIN, 156 bytes): straight-line function reconstructed from the original instruction sequence by a small
 // generator (w15 autodc: calls, stores, loads and returns in program order). Parameter and field types are
 // inferred from register use only (u8* for bases, s32 for integers, f32 for float registers); names and
 // roles UNKNOWN.
@@ -8,7 +8,7 @@ extern "C" u8 D_007C2DD0[];
 extern "C" u8 D_007C2DE0[];
 extern "C" void func_001F9760(void*, void*);
 extern "C" void func_001FA490(void*, void*);
-extern "C" u8* func_009354B0(u8* p0) {
+extern "C" u8* CVector_Construct3_ENM_NIGH(u8* p0) {
     *(u8*)p0 = 0;
     *(u8*)(p0 + 0x1) = 0;
     *(u32*)(p0 + 0x4) = 0;

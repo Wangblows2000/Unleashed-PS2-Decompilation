@@ -7,7 +7,7 @@ the full symbol map (rule R6), and rewrites the evidence only if every instance 
 does. Instance symbols are mapped through the applied names.
 Usage: python3 tools/naming/famverify.py analysis/matches/family_X.json [...]
 """
-import json, sys, tempfile
+import json, re, sys, tempfile
 from pathlib import Path
 
 R = Path(__file__).resolve().parents[2]
@@ -15,6 +15,24 @@ sys.path.insert(0, str(R / 'tools/scripts'))
 import mwmatch                     # noqa: E402
 import match_function as mf        # noqa: E402
 import match_family as fam         # noqa: E402
+
+
+_OVL = (None, {})
+
+
+def overlay_names():
+    """(module stem, func_<ADDR>) -> name, from config/symbols.txt lines written by tools/naming/apply_overlays.py."""
+    global _OVL
+    mt = mf.SYMBOLS.stat().st_mtime_ns
+    if _OVL[0] == mt:
+        return _OVL[1]
+    out = {}
+    for line in mf.SYMBOLS.read_text().splitlines():
+        m = re.match(r'\s*([A-Za-z_]\w*)\s*=\s*0x([0-9A-Fa-f]{8});.*overlay naming \((\w+)\)', line)
+        if m:
+            out[(m.group(3), 'func_' + m.group(2).upper())] = m.group(1)
+    _OVL = (mt, out)
+    return out
 
 
 def reverify(evp: Path) -> tuple[bool, str]:
@@ -42,6 +60,8 @@ def reverify(evp: Path) -> tuple[bool, str]:
                     return False, 'instance %d compile failed: %s' % (it['instance'], log[:300])
             base = it.get('symbol_addr', it.get('symbol'))       # address-based symbol as first recorded
             sym = fam.apply_names(base) if base else base
+            if base and it['module'] != 'SLUS_218.46':
+                sym = overlay_names().get((Path(it['module']).stem, base), sym)
             mod, addr, size = it['module'], int(it['function'], 16), it['size']
             try:
                 comp = mwmatch.read_object(obj, sym)

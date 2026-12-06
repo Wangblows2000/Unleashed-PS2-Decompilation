@@ -76,7 +76,7 @@ inline void* GetMgr() {
     }
     return D_00873234;
 }
-extern "C" char* func_008FF8E0(char* self, const u8* prm, s32 n, f32 fa, f32 fb) {
+extern "C" char* EnmThunderFloatShot_Construct_ENM_NIGH(char* self, const u8* prm, s32 n, f32 fa, f32 fb) {
     Enemy_Construct2(self, 0, 1.0f, 0.0f);
     *(void**)(self + 0x1C) = D_00867B10;
     *(void**)(self + 0x48) = D_00867B40;

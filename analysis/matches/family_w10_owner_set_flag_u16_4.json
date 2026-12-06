@@ -2,7 +2,7 @@
  "template": "src/templates/w10_owner_set_flag_u16_4.cpp",
  "template_sha256": "bd328557fc57baef7f79730f4e6b38f927f9cffe7c2a6daf7ac1307e4dd7003e",
  "generated_source": "src/families/w10_owner_set_flag_u16_4.cpp",
- "generated_source_sha256": "9a57bc02a1e0c2bb24c3d74ef347335614cabadb7709820a85f60c9e0c36c64b",
+ "generated_source_sha256": "f4a3c2d8262f0eea6f2219580ba7f3950118fecd4f37c399aa3367d45a42ad49",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x0093AD50",
    "size": 40,
-   "symbol": "func_0093AD50",
+   "symbol": "EnmEggTyphoon_CStateExplode_vfunc05_ENM_DAY",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -26,9 +26,11 @@
    },
    "original_bytes_sha256": "486cb33ef19bba3bb24bb89eebe6dbb735b624daaa3a764e3de1871728554d23",
    "compiled_function_sha256": "35499ec82882809749a199d7d9ea882d1cd0cffe329db947ba0616896b6c9e16",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0093AD50"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

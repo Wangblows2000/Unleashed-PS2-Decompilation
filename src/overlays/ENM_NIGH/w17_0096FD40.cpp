@@ -5,7 +5,7 @@ extern "C" void func_00969780(u8* o, s32 a);
 extern "C" void func_009695F0(u8* o, s32 a);
 extern "C" s32 func_0039CC40(u8* p);
 extern "C" void func_00969BF0(u8* o, s32 id, s32 b, s32 c, f32 t);
-extern "C" void func_0096FD40(u8* self) {
+extern "C" void EnmSpooky_CStateDeath_vfunc04_ENM_NIGH(u8* self) {
     u8* o = func_00164070();
     *(u32*)(self + 0x60) = 0;
     *(u32*)(self + 0x5C) = 0;

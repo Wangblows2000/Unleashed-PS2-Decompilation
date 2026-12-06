@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template (TENTATIVE): this->unkC/+0x10/+0x14/+0x18 = func_002A3640(this, arg, &D_0093C448..0093C480, +-1.0f): four
 // evaluations against consecutive tables, scale 1, 1, -1, -1. Names UNKNOWN.
-// SYMBOL: func_008D0930
+// SYMBOL: EnmEggTyphoon_CEggTyphoonParam_vfunc00_ENM_DAY
 #include "common.h"
 struct W9Curves {
     u8 unk0[0xC];
@@ -21,7 +21,7 @@ extern u8 D_0093C468[];
 extern u8 D_0093C480[];
 f32 func_002A3640(void* self, void* arg, void* tbl, f32 s);
 }
-extern "C" void func_008D0930(W9Curves* self, void* arg) {
+extern "C" void EnmEggTyphoon_CEggTyphoonParam_vfunc00_ENM_DAY(W9Curves* self, void* arg) {
     self->unkC = func_002A3640(self, arg, D_0093C448, 1.0f);
     self->unk10 = func_002A3640(self, arg, D_0093C458, 1.0f);
     self->unk14 = func_002A3640(self, arg, D_0093C468, -1.0f);
@@ -33,7 +33,7 @@ extern "C" void func_008D0930(W9Curves* self, void* arg) {
 #if FAMILY_INSTANCE == 1
 // Family template (TENTATIVE): this->unkC/+0x10/+0x14/+0x18 = func_002A3640(this, arg, &D_0097E8F0..0097E920, +-1.0f): four
 // evaluations against consecutive tables, scale 1, 1, -1, -1. Names UNKNOWN.
-// SYMBOL: func_00941A80
+// SYMBOL: EnmEggTyphoonNight_CEggTyphoonParam_vfunc00_ENM_NIGH
 #include "common.h"
 struct W9Curves {
     u8 unk0[0xC];
@@ -49,7 +49,7 @@ extern u8 D_0097E910[];
 extern u8 D_0097E920[];
 f32 func_002A3640(void* self, void* arg, void* tbl, f32 s);
 }
-extern "C" void func_00941A80(W9Curves* self, void* arg) {
+extern "C" void EnmEggTyphoonNight_CEggTyphoonParam_vfunc00_ENM_NIGH(W9Curves* self, void* arg) {
     self->unkC = func_002A3640(self, arg, D_0097E8F0, 1.0f);
     self->unk10 = func_002A3640(self, arg, D_0097E900, 1.0f);
     self->unk14 = func_002A3640(self, arg, D_0097E910, -1.0f);

@@ -58,7 +58,7 @@ void func_005F4340(void* p);
 void func_008D4320(void* p);
 void func_009102E0(void* p);
 void func_00912DF0(void* p);
-void func_00917010(void* p, s32 a);
+void EnmAirChaser_CAirChaserParam_Destruct_ENM_DAY(void* p, s32 a);
 void func_00388DD0(void* p, s32 a);
 void func_0029BB80(void* p, s32 a);
 void func_002F3970(void* p, s32 a);
@@ -94,7 +94,7 @@ inline void DelPtr(u8* slot) {
         *(void**)slot = 0;
     }
 }
-extern "C" u8* func_0090FEC0(u8* self, s16 flag) {
+extern "C" u8* EnmAirChaser_Destruct_ENM_DAY(u8* self, s16 flag) {
     if (self) {
         *(void**)(self + 0x1C) = D_00865160;
         *(void**)(self + 0x48) = D_00865190;
@@ -125,7 +125,7 @@ extern "C" u8* func_0090FEC0(u8* self, s16 flag) {
                 self[0x990] = 0;
             }
         }
-        func_00917010(self + 0xD2C, -1);
+        EnmAirChaser_CAirChaserParam_Destruct_ENM_DAY(self + 0xD2C, -1);
         func_00388DD0(self + 0xD14, -1);
         if (self + 0xD00) *(void**)(self + 0xD0C) = D_008621F8;
         if (self + 0xB70) *(void**)(self + 0xB7C) = D_008621F8;

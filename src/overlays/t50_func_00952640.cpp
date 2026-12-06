@@ -44,7 +44,7 @@ inline void* GetMgr2() {
     }
     return D_00873234;
 }
-extern "C" void func_00952640(Self* self) {
+extern "C" void EnmFireMaster_CStateFireCharge_vfunc06_ENM_NIGH(Self* self) {
     O* o = func_00164070(self);
     s32 id = self->i68;
     if (id != -1) {

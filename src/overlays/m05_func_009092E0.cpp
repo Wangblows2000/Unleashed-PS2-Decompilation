@@ -47,7 +47,7 @@ extern "C" f32 func_00278A40(S* self);
 extern "C" G* func_002EE080();
 extern "C" C_00866548 func_008D1D10(const C_00866548& a, const C_00866548& b);
 extern "C" void func_0041BD50(void* p, const C_00866548& v, f32 a, f32 b);
-extern "C" void func_009092E0(S* self) {
+extern "C" void EnmBigMother_vfunc05_ENM_NIGH(S* self) {
     if (!self->a() || !self->b()) return;
     func_000D9530(self->m4B0);
     func_00388EE0(self->mA5C);

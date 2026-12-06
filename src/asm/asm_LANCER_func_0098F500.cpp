@@ -15,7 +15,7 @@ extern "C" void func_00988BB0(void);
 extern "C" void func_00993B40(void);
 extern "C" void func_009968C0(void);
 #pragma schedule off
-extern "C" asm void func_0098F500(void) {
+extern "C" asm void BossEggLancer_CStateWideRandom_vfunc05_LANCER(void) {
     addiu sp, sp, -0x70
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)

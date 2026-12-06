@@ -4,10 +4,10 @@
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008DAFF0 (120 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: constructor of a class with two vtable pointers (+0x1C, +0x48), written out as a plain
-// function (see w10_ctor_mi_vptr1c48_word0): base constructor func_008CF5C0(this); vptrs D_008625B0 / D_008625E0;
+// function (see w10_ctor_mi_vptr1c48_word0): base constructor EnmEggTyphoon_Construct_ENM_DAY(this); vptrs D_008625B0 / D_008625E0;
 // this->unk0 = D_00872940 ($gp word); then a temporary of the 16-byte name-like class C_008621F8 built by
 // func_00517E30(&tmp, this + 2460) is passed to func_001F80F0(this, &tmp). Returns this. Interpretation TENTATIVE.
-// SYMBOL: func_008DAFF0
+// SYMBOL: EnmEggBlizzard_Construct_ENM_DAY
 #include "common.h"
 extern "C" u8 D_008625B0[];
 extern "C" u8 D_008625E0[];
@@ -20,10 +20,10 @@ struct C_008621F8 {
     virtual ~C_008621F8() {}
     virtual void unk_v1();
 };
-extern "C" void func_008CF5C0(u8* self);
+extern "C" void EnmEggTyphoon_Construct_ENM_DAY(u8* self);
 extern "C" void func_001F80F0(u8* self, const C_008621F8& n);
-extern "C" u8* func_008DAFF0(u8* self) {
-    func_008CF5C0(self);
+extern "C" u8* EnmEggBlizzard_Construct_ENM_DAY(u8* self) {
+    EnmEggTyphoon_Construct_ENM_DAY(self);
     *(void**)(self + 0x1C) = D_008625B0;
     *(void**)(self + 0x48) = D_008625E0;
     *(u32*)self = D_00872940;
@@ -35,10 +35,10 @@ extern "C" u8* func_008DAFF0(u8* self) {
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008DB650 (120 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: constructor of a class with two vtable pointers (+0x1C, +0x48), written out as a plain
-// function (see w10_ctor_mi_vptr1c48_word0): base constructor func_008CF5C0(this); vptrs D_00862690 / D_008626C0;
+// function (see w10_ctor_mi_vptr1c48_word0): base constructor EnmEggTyphoon_Construct_ENM_DAY(this); vptrs D_00862690 / D_008626C0;
 // this->unk0 = D_00872948 ($gp word); then a temporary of the 16-byte name-like class C_008621F8 built by
 // func_00517E30(&tmp, this + 2460) is passed to func_001F80F0(this, &tmp). Returns this. Interpretation TENTATIVE.
-// SYMBOL: func_008DB650
+// SYMBOL: EnmEggFlame_Construct_ENM_DAY
 #include "common.h"
 extern "C" u8 D_00862690[];
 extern "C" u8 D_008626C0[];
@@ -51,10 +51,10 @@ struct C_008621F8 {
     virtual ~C_008621F8() {}
     virtual void unk_v1();
 };
-extern "C" void func_008CF5C0(u8* self);
+extern "C" void EnmEggTyphoon_Construct_ENM_DAY(u8* self);
 extern "C" void func_001F80F0(u8* self, const C_008621F8& n);
-extern "C" u8* func_008DB650(u8* self) {
-    func_008CF5C0(self);
+extern "C" u8* EnmEggFlame_Construct_ENM_DAY(u8* self) {
+    EnmEggTyphoon_Construct_ENM_DAY(self);
     *(void**)(self + 0x1C) = D_00862690;
     *(void**)(self + 0x48) = D_008626C0;
     *(u32*)self = D_00872948;

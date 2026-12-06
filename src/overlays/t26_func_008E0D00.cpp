@@ -21,7 +21,7 @@ extern "C" V func_008D0250(void* a, const V& b);
 extern "C" void func_001F94D0(void* v, f32 s);
 extern "C" void func_001F92E0(void* d, void* s);
 extern "C" void func_00905D20(u8* o, s32 a, s32 b, s32 c);
-extern "C" void func_008E0D00(u8* t) {
+extern "C" void EnmDarkFloatNormal_CStateWalk_vfunc04_ENM_NIGH(u8* t) {
     u8* o = func_00164070();
     *(s32*)(t + 0x90) = *(s32*)(o + 0x9F0);
     *(s32*)(t + 0x5C) = 0;

@@ -121,7 +121,7 @@ void func_001F94D0(C_00866548& v, f32 f);
 void func_008E00F0(Owner_008EC980* o, s32 id);
 }
 inline void* CC_008E96A0::operator new(unsigned int n) { return func_000D6BD0(n); }
-extern "C" void func_008EC980(T_008EC980* s) {
+extern "C" void EnmDarkFloatCannon_CStateAttack_vfunc05_ENM_NIGH(T_008EC980* s) {
     Owner_008EC980* o = func_00164070();
     o->iB10 = 0;
     o->iB18 = 0;

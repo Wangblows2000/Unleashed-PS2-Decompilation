@@ -5,11 +5,11 @@
 #if FAMILY_INSTANCE == 0
 // Family template: func_008F3320(func_00164070(this)); func_00164070(this)->word at +2728 = 0 (func_00164070 = owner getter).
 // Roles UNKNOWN.
-// SYMBOL: func_008FDE20
+// SYMBOL: EnmEggFighterShield_CStateReturn_vfunc06_ENM_DAY
 #include "common.h"
 extern "C" u8* func_00164070(void* s);
 extern "C" void func_008F3320(u8* e);
-extern "C" void func_008FDE20(void* self) {
+extern "C" void EnmEggFighterShield_CStateReturn_vfunc06_ENM_DAY(void* self) {
     func_008F3320(func_00164070(self));
     u8* e = func_00164070(self);
     *(u32*)(e + 2728) = 0;
@@ -20,11 +20,11 @@ extern "C" void func_008FDE20(void* self) {
 #if FAMILY_INSTANCE == 1
 // Family template: func_008F3320(func_00164070(this)); func_00164070(this)->word at +2728 = 0 (func_00164070 = owner getter).
 // Roles UNKNOWN.
-// SYMBOL: func_0090A050
+// SYMBOL: EnmEggFighterSword_CStateReturn_vfunc06_ENM_DAY
 #include "common.h"
 extern "C" u8* func_00164070(void* s);
 extern "C" void func_008F3320(u8* e);
-extern "C" void func_0090A050(void* self) {
+extern "C" void EnmEggFighterSword_CStateReturn_vfunc06_ENM_DAY(void* self) {
     func_008F3320(func_00164070(self));
     u8* e = func_00164070(self);
     *(u32*)(e + 2728) = 0;

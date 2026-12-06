@@ -7,7 +7,7 @@ extern "C" u8* func_00164070(void* s);
 extern "C" void func_002F37D0(u8* p);
 extern "C" C_00866548 func_008D0250(u8* v, void* t);
 extern "C" void func_00909EB0(u8* o, s32 mode, s32 b, s32 c, f32 f);
-extern "C" void func_0090DF30(u8* self) {
+extern "C" void EnmBigMother_CStateAttack_vfunc04_ENM_NIGH(u8* self) {
     u8* o = func_00164070(self);
     *(s32*)(self + 0x64) = 0;
     *(s32*)(self + 0x68) = 0;

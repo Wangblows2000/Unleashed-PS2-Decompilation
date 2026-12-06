@@ -2,7 +2,7 @@
  "template": "src/templates/w22_if_eq1_flag_call5_tmp40.cpp",
  "template_sha256": "32b4df208ec3a4bcb2044b13918ef49b4f5c07eeca42bdcd2f1f000724f84dce",
  "generated_source": "src/families/w22_if_eq1_flag_call5_tmp40.cpp",
- "generated_source_sha256": "9bd0f4091419ba76e343034c6f3b86b0590418f97a3ae81d30bc923eccf3ea94",
+ "generated_source_sha256": "4dba664ba4696bb77cd33bdd2ed7addb1eb931dc74d269ad717cfe20e28487ad",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x00919510",
    "size": 132,
-   "symbol": "func_00919510",
+   "symbol": "EnmAirChaserLaser_vfunc05_ENM_DAY",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -29,9 +29,11 @@
    },
    "original_bytes_sha256": "add5fbbe0d58ed44c9a0ddc46e96d70ead5cd873416cf68d5ce5fa48ae2bac8a",
    "compiled_function_sha256": "a340caa53f2db6e5138e4f506af863dd076ffbd5809fc9b53996b039eb18df84",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00919510"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

@@ -20,7 +20,7 @@ extern "C" void func_00517E30(void);
 extern "C" void func_00539F80(void);
 extern "C" void func_008CF260(void);
 #pragma schedule off
-extern "C" asm void func_008E1D90(void) {
+extern "C" asm void CVector_Construct2_ENM_DAY(void) {
     addiu sp, sp, -0xE0
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)

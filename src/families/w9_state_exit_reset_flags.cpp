@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template (TENTATIVE): owner = func_00164070(state); if func_00278A50(owner) then func_00921BE0(owner, 0);
 // func_00921CA0(owner, 0); owner words +3444, +3492, +3464 = 0. Names UNKNOWN.
-// SYMBOL: func_0094BE90
+// SYMBOL: EnmCureMaster_CStateReleased_vfunc06_ENM_NIGH
 #include "common.h"
 extern "C" {
 u8* func_00164070(void* state);
@@ -13,7 +13,7 @@ s32 func_00278A50(void* owner);
 void func_00921BE0(void* owner, s32 a);
 void func_00921CA0(void* owner, s32 a);
 }
-extern "C" void func_0094BE90(void* state) {
+extern "C" void EnmCureMaster_CStateReleased_vfunc06_ENM_NIGH(void* state) {
     u8* o = func_00164070(state);
     if (func_00278A50(o)) {
         func_00921BE0(o, 0);
@@ -29,7 +29,7 @@ extern "C" void func_0094BE90(void* state) {
 #if FAMILY_INSTANCE == 1
 // Family template (TENTATIVE): owner = func_00164070(state); if func_00278A50(owner) then func_00921BE0(owner, 0);
 // func_00921CA0(owner, 0); owner words +3444, +3492, +3464 = 0. Names UNKNOWN.
-// SYMBOL: func_00956130
+// SYMBOL: EnmSpookyMaster_CStateReleased_vfunc06_ENM_NIGH
 #include "common.h"
 extern "C" {
 u8* func_00164070(void* state);
@@ -37,7 +37,7 @@ s32 func_00278A50(void* owner);
 void func_00921BE0(void* owner, s32 a);
 void func_00921CA0(void* owner, s32 a);
 }
-extern "C" void func_00956130(void* state) {
+extern "C" void EnmSpookyMaster_CStateReleased_vfunc06_ENM_NIGH(void* state) {
     u8* o = func_00164070(state);
     if (func_00278A50(o)) {
         func_00921BE0(o, 0);

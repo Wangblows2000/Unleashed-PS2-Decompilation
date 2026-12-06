@@ -6,7 +6,7 @@ extern "C" s32 func_00680488();
 extern "C" void func_008D1ED0(u8* o, s32 a, s32 b, f32 x, f32 y);
 extern "C" void func_00278B20(u8* o, u8* p);
 extern "C" void func_008D2EE0(u8* o, s32 a);
-extern "C" void func_008D80E0(u8* self, u8* o) {
+extern "C" void CStateSleep_vfunc00_ENM_NIGH(u8* self, u8* o) {
     *(f32*)(self + 4) = 0.0f;
     f32 v = *(f32*)(o + 0x9EC);
     if (v < 0.0f) {

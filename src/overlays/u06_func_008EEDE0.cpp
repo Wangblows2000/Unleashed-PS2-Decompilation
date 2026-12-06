@@ -35,7 +35,7 @@ extern "C" void func_000D6BF0(void* p);
 static inline void vdt(char* v) {
     if (v != 0) *(void**)(v + 0xC) = D_00866548;
 }
-extern "C" char* func_008EEDE0(char* p, s16 f) {
+extern "C" char* EnmKillerBee_Destruct_ENM_NIGH(char* p, s16 f) {
     if (p != 0) {
         *(void**)(p + 0x1C) = D_008672E0;
         *(void**)(p + 0x48) = D_00867310;

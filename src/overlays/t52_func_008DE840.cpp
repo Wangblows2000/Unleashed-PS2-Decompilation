@@ -52,7 +52,7 @@ inline void RelCount(u8* c) {
         if (pi) pi->release();
     }
 }
-extern "C" u8* func_008DE840(u8* self, s16 flag) {
+extern "C" u8* EnmDarkFloat_Destruct_ENM_NIGH(u8* self, s16 flag) {
     if (self) {
         *(void**)(self + 0x1C) = D_00866A80;
         *(void**)(self + 0x48) = D_00866AB0;

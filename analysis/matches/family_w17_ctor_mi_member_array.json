@@ -2,7 +2,7 @@
  "template": "src/templates/w17_ctor_mi_member_array.cpp",
  "template_sha256": "4334579aefcf2166e6eee55febbfc6372ff5be50269544271bff6a92aa64af25",
  "generated_source": "src/families/w17_ctor_mi_member_array.cpp",
- "generated_source_sha256": "7f299ee680de802f4181dc36b24bee28c90f42bf682a42bae1a20f72cf4b6a30",
+ "generated_source_sha256": "faa8298b5824bfa06f24c07a8a5bb3df3fd4e65ab4dfabcf72464c05654f02dd",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,27 +16,28 @@
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x009294F0",
    "size": 172,
-   "symbol": "func_009294F0",
+   "symbol": "EnmFireMaster_Construct_ENM_NIGH",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "CStateMachineBase_Construct": "0x00161C20",
+    "CVector_Construct2_ENM_NIGH": "0x00929650",
     "CVector_Construct50": "0x002F6EB0",
+    "CVector_vfunc00_ENM_NIGH": "0x008CFF70",
     "D_00869180": "0x00869180",
     "D_008691B0": "0x008691B0",
     "D_00869230": "0x00869230",
     "D_0097BB08": "0x0097BB08",
+    "EnmMaster_Construct_ENM_NIGH": "0x009207C0",
     "__construct_array": "0x00539740",
-    "func_0041BBA0": "0x0041BBA0",
-    "func_008CFF70": "0x008CFF70",
-    "func_009207C0": "0x009207C0",
-    "func_00929650": "0x00929650"
+    "func_0041BBA0": "0x0041BBA0"
    },
    "original_bytes_sha256": "6ce08c9e49c336169d0102b35890208c4a474aeb1725df38edee8ed70ce326bd",
    "compiled_function_sha256": "663c9367fe7dd64d3c706d124661189ffea749d848f6ed4e2d3a68dc4d86ca88",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_009294F0"
   }
  ],
  "date": "2026-11-28",

@@ -5,7 +5,7 @@ struct Q { u8 unk0[0x994]; W* unk994; u8 pad[0x9D8 - 0x998]; X* unk9D8; u8 pad2[
 struct O { u8 unk0[0x5C]; s32 unk5C; u8 pad[0x6C - 0x60]; f32 unk6C; u8 pad2[0x74 - 0x70]; W* unk74; };
 extern "C" Q* func_00164070();
 extern "C" void func_00447FE0(W*, s32, s32, f32);
-extern "C" void func_0098E1D0(O* s) {
+extern "C" void BossEggLancer_CStateNapalmAttack_vfunc04_LANCER(O* s) {
     Q* q = func_00164070();
     s->unk74 = q->unk994;
     q->unk9F4 = 0;

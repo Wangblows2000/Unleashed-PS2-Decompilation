@@ -37,7 +37,7 @@ extern f32 D_00870468;
 extern "C" M* func_00164070();
 extern "C" void func_00447FE0(void*, s32, s32, f32);
 extern "C" void func_00987A10(M*, s32);
-extern "C" void func_0098A9E0(O* s) {
+extern "C" void BossEggBeetle_CStateFootWork2D_vfunc04_BEETLE(O* s) {
     M* m = func_00164070();
     s->w5C = m;
     void* g = m->w994;

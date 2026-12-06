@@ -6,7 +6,7 @@ extern "C" u8* func_00164070(void* s);
 extern "C" s32 func_00909E80(u8* o);
 extern "C" u32 func_003BFB10(void* p);
 extern "C" void func_00909450(u8* o, void* a);
-extern "C" void func_0090E510(u8* self) {
+extern "C" void EnmBigMother_CStateDamage_vfunc05_ENM_NIGH(u8* self) {
     u8* o = func_00164070(self);
     if (*(s32*)(o + 0xD90) != 0) {
         *(f32*)(o + 0xD00) *= 0.9f;

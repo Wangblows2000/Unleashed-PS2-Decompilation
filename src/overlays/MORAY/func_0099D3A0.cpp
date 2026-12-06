@@ -4,7 +4,7 @@ extern "C" U* func_00164070(void* s);
 extern "C" void func_009862B0(U* u, s32 v);
 extern "C" void func_0098C190(U* u);
 extern "C" void func_002C5C30(u32 a, s32 b, s32 c, s32 d);
-extern "C" void func_0099D3A0(void* s) {
+extern "C" void BossMoray_CStateDrop_vfunc04_MORAY(void* s) {
     U* u = func_00164070(s);
     u->unkA04 = 5;
     u->unkA84 = 0;

@@ -53,15 +53,15 @@ extern "C" void func_008D0070(void);
 extern "C" void func_008D00A0(void);
 extern "C" void func_008D0240(void);
 extern "C" void func_008D0250(void);
-extern "C" void func_008D1040(void);
+extern "C" void CVector_Construct_ENM_NIGH(void);
 extern "C" void func_008D2A30(void);
 extern "C" void func_008D4FF0(void);
 extern "C" void func_008D5990(void);
-extern "C" void func_008DCF40(void);
+extern "C" void CStateSleep_Construct_ENM_NIGH(void);
 extern "C" void func_008DD190(void);
 extern "C" void func_008DE0B0(void);
 #pragma schedule off
-extern "C" asm void func_008CF520(void) {
+extern "C" asm void EnmNightmare_Construct_ENM_NIGH(void) {
     addiu sp, sp, -0x2B0
     sd ra, 0x50(sp)
     sq s4, 0x40(sp)
@@ -101,7 +101,7 @@ L008CF580:
     sb zero, 0xA34(s0)
     jal func_00406020
     addiu a0, s0, 0xA90
-    jal func_008DCF40
+    jal CStateSleep_Construct_ENM_NIGH
     addiu a0, s0, 0xAB0
     jal func_0029BB30
     addiu a0, s0, 0xC08
@@ -166,7 +166,7 @@ L008CF580:
     addiu t0, zero, 0x4
     jal CVector_Construct49
     addiu a0, s0, 0x1020
-    jal func_008D1040
+    jal CVector_Construct_ENM_NIGH
     addiu a0, s0, 0x1050
     jal func_008D4FF0
     addiu a0, s0, 0x1070

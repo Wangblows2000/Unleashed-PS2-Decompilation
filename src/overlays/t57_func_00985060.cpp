@@ -6,7 +6,7 @@ extern "C" void func_00988E30(void*, void*, s32, s32);
 extern "C" void CVector_Destruct85(void*, s32);
 extern "C" void func_009868E0(void*);
 extern "C" void func_00997960(void*);
-extern "C" void func_00990D20(void*, s32);
+extern "C" void BossEggLancer_CNutsEventManager_Destruct_LANCER(void*, s32);
 extern void* D_00872F48;
 extern s32 D_008743C4;
 extern s8 D_008743C0;
@@ -77,7 +77,7 @@ BossEggLancer::~BossEggLancer() {
     }
     if (p1220) p1220->h4 |= 1;
     if (w1100) {
-        func_00990D20(w1100, 1);
+        BossEggLancer_CNutsEventManager_Destruct_LANCER(w1100, 1);
         w1100 = 0;
     }
 }

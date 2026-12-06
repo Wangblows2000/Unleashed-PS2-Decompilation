@@ -5,13 +5,13 @@
 #if FAMILY_INSTANCE == 0
 // Family template (TENTATIVE): o->unkA38 = 0; func_008D1D70(o, 27, 0); o->unkCC0 = 0; o->unkCC8 = 0; out->unk4 = 0;
 // func_008D2480(o, 0); func_008D22E0(o, 1); func_008D2EE0(o, 0); bytes o->unkA19 = o->unkA1E = 0. Names UNKNOWN.
-// SYMBOL: func_008DB8A0
+// SYMBOL: CStateCatched_vfunc00_ENM_NIGH
 #include "common.h"
 extern "C" void func_008D1D70(void* o, s32 id, s32 a);
 extern "C" void func_008D2480(void* o, s32 a);
 extern "C" void func_008D22E0(void* o, s32 a);
 extern "C" void func_008D2EE0(void* o, s32 a);
-extern "C" void func_008DB8A0(u8* out, u8* o) {
+extern "C" void CStateCatched_vfunc00_ENM_NIGH(u8* out, u8* o) {
     *(u32*)(o + 0xA38) = 0;
     func_008D1D70(o, 27, 0);
     *(u32*)(o + 0xCC0) = 0;

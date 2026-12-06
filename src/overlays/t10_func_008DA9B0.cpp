@@ -10,7 +10,7 @@ extern "C" s32 func_008D2D30(u8* o, s32 a, s32 b, s32 c);
 extern "C" void func_008D2DD0(u8* o);
 extern "C" s32 func_008D4C40(u8* o);
 extern "C" void func_008D4910(u8* o, s32 s);
-extern "C" void func_008DA9B0(void* out, u8* o) {
+extern "C" void CStateReactiveArmor_vfunc01_ENM_NIGH(void* out, u8* o) {
     C_00866548 v = func_008D2A00(o + 0xD00, o + 0x520);
     s32 r = func_008D2A30(o, &v);
     *(s32*)(o + 0xA3C) += func_008D2D30(o, *(s32*)(o + 0xA3C), r, 0x800);

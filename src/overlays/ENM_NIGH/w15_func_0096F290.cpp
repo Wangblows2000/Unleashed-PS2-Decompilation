@@ -1,11 +1,11 @@
-// func_0096F290 (PS2ROOT/BIN/ENM_NIGH.BIN, 60 bytes): straight-line function reconstructed from the original instruction sequence by a small
+// EnmSpooky_CStateAttack_vfunc06_ENM_NIGH (PS2ROOT/BIN/ENM_NIGH.BIN, 60 bytes): straight-line function reconstructed from the original instruction sequence by a small
 // generator (w15 autodc: calls, stores, loads and returns in program order). Parameter and field types are
 // inferred from register use only (u8* for bases, s32 for integers, f32 for float registers); names and
 // roles UNKNOWN.
 #include "common.h"
 extern "C" u8* func_00164070(s32);
 extern "C" f32 func_0096A020(void*, f32, f32);
-extern "C" void func_0096F290(s32 p0) {
+extern "C" void EnmSpooky_CStateAttack_vfunc06_ENM_NIGH(s32 p0) {
     u8* r0 = func_00164070(p0);
     *(u32*)(r0 + 0xA0C) = 0;
     f32 r1 = func_0096A020(r0, *(f32*)(r0 + 0x9F0), *(f32*)(r0 + 0x9F4));

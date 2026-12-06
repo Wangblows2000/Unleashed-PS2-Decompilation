@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template (TENTATIVE): flag = !func_008D1B90(this); for each of the unkA84 elements (0x80 bytes each) of the array
 // at this->unkA80: func_0031D690(&elem, flag). Names UNKNOWN.
-// SYMBOL: func_008D1B10
+// SYMBOL: EnmNightmare_vfunc05_ENM_NIGH
 #include "common.h"
 struct W9Elem80 {
     u8 unk0[0x80];
@@ -17,7 +17,7 @@ struct W9ElemOwner {
 };
 extern "C" s32 func_008D1B90(void* self);
 extern "C" void func_0031D690(W9Elem80* e, s32 flag);
-extern "C" void func_008D1B10(W9ElemOwner* self) {
+extern "C" void EnmNightmare_vfunc05_ENM_NIGH(W9ElemOwner* self) {
     s32 flag = 0;
     W9Elem80* p;
     s32 i;

@@ -149,7 +149,7 @@ extern "C" void func_00388DD0(void* p, s32 f);
 extern "C" void func_0029BB80(void* p, s32 f);
 extern "C" void EnemyOpt_Destruct(void* p, s32 f);
 extern "C" void func_000D6BF0(void* p);
-extern "C" O_008F0A10* func_008F0A10(O_008F0A10* self, s32 flags) {
+extern "C" O_008F0A10* CVector_Destruct3_ENM_DAY(O_008F0A10* self, s32 flags) {
     if (self) {
         self->vt1C = D_00863750;
         self->vt48 = D_00863780;

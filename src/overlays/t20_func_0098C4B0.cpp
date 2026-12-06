@@ -57,7 +57,7 @@ struct T { char p0[0x5C]; O* o; s32 u60; s32 u64; };
 extern "C" void* D_00872F48;
 extern "C" O* func_00164070(T*);
 extern "C" UnkVirt_0098C4B0* func_001ED790(void*, s32, s32);
-extern "C" void func_0098C4B0(T* t) {
+extern "C" void BossDarkGaiaSecond_CStatePRockHit_vfunc04_GAIA_2ND(T* t) {
     t->o = func_00164070(t);
     t->u64 = -1;
     t->o->v26(0x10, 0, 0, 0.2f);

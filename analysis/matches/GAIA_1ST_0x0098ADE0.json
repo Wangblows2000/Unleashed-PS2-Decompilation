@@ -2,7 +2,7 @@
   "function": "0x0098ADE0",
   "module": "PS2ROOT/BIN/GAIA_1ST.BIN",
   "size": 68,
-  "symbol": "func_0098ADE0",
+  "symbol": "BossDarkGaiaFirst_CStateIdle_vfunc06_GAIA_1ST",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -52,13 +52,13 @@
     "executable_sha256": "c9b99debdd3f8bba8598335eb992057ce8e3bd040849d8a72ec51078dfbcdeed",
     "original_bytes_sha256": "2e8ba7852abdb96f887208d3787ab882080d7e86bbaa7500463963a4a963c318",
     "source": "src/overlays/GAIA_1ST/func_0098ADE0.cpp",
-    "source_sha256": "a151c8669ed3ac13877ac5956c103f85c90370abc3e3dbad3260665018f0c5e6",
+    "source_sha256": "1ac8f11013d19b5a7cf635a00a91b537e2617c54c36af2de8a4e90c10574f4cf",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "393f7aab5d1fc431ba958c8332f14aa9df7c01f32907d646d042e0ae83cd0c8b",
+    "object_sha256": "a6e2f929871694caca2b16da5bd42c99b11f18e1c6f75d23395f3283f3d337f1",
     "compiled_function_sha256": "431b9ef5af29b00547bff18e6343cb1bd05ae781f2e8e6281bf4feaa5210a7c5"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-25"
+  "date": "2026-12-06"
 }

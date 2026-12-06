@@ -14,7 +14,7 @@ extern "C" V func_008D2A00(const V& a, const V& b);
 extern "C" void func_00912690(u8* o, const V& v);
 extern "C" s32 func_009130E0(u8* o);
 extern "C" void func_009122B0(u8* o, void* p);
-extern "C" void func_009192F0(u8* self) {
+extern "C" void EnmTitan_CStateAttack_vfunc05_ENM_NIGH(u8* self) {
     u8* o = func_00164070(self);
     func_00164090(self);
     V d = func_008D2A00(func_00912800(o), *(V*)(o + 0x520));

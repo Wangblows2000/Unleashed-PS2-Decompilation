@@ -65,7 +65,7 @@ static inline s32 snd(O* o, f32 sc) {
     }
     return sndAt(flag, D_007C2DD0);
 }
-extern "C" void func_0098CD50(T* t) {
+extern "C" void BossDarkGaiaSecond_CStateDie_vfunc05_GAIA_2ND(T* t) {
     O* o = t->o;
     switch (o->state) {
     case 0:

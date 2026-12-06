@@ -5,11 +5,11 @@
 #if FAMILY_INSTANCE == 0
 // Family template (TENTATIVE): as w9_state_init_counters, then state->unk6C = 0.5f + 0.5f * (rand-like func_00680488()
 // / 2^31) and state->unk70 = 0. Names UNKNOWN.
-// SYMBOL: func_009537E0
+// SYMBOL: EnmSpookyMaster_CStateKamae_vfunc04_ENM_NIGH
 #include "common.h"
 extern "C" void* func_00164070(void* state);
 extern "C" s32 func_00680488();
-extern "C" void func_009537E0(u8* state) {
+extern "C" void EnmSpookyMaster_CStateKamae_vfunc04_ENM_NIGH(u8* state) {
     func_00164070(state);
     *(u32*)(state + 0x5C) = 1;
     *(u32*)(state + 0x60) = 0;
@@ -24,11 +24,11 @@ extern "C" void func_009537E0(u8* state) {
 #if FAMILY_INSTANCE == 1
 // Family template (TENTATIVE): as w9_state_init_counters, then state->unk6C = 0.5f + 0.5f * (rand-like func_00680488()
 // / 2^31) and state->unk70 = 0. Names UNKNOWN.
-// SYMBOL: func_00958170
+// SYMBOL: EnmThunderMaster_CStateKamae_vfunc04_ENM_NIGH
 #include "common.h"
 extern "C" void* func_00164070(void* state);
 extern "C" s32 func_00680488();
-extern "C" void func_00958170(u8* state) {
+extern "C" void EnmThunderMaster_CStateKamae_vfunc04_ENM_NIGH(u8* state) {
     func_00164070(state);
     *(u32*)(state + 0x5C) = 1;
     *(u32*)(state + 0x60) = 0;

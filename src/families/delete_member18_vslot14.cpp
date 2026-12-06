@@ -5982,7 +5982,7 @@ extern "C" void boost_detail_sp_counted_impl_p_CSonicStateAirBoostLinear_CStateB
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00990A40
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissors2DFront_vfunc01_BEETLE
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -5997,7 +5997,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00990A40(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissors2DFront_vfunc01_BEETLE(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6007,7 +6007,7 @@ extern "C" void func_00990A40(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00990A80
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissors2DSide_vfunc01_BEETLE
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6022,7 +6022,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00990A80(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissors2DSide_vfunc01_BEETLE(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6032,7 +6032,7 @@ extern "C" void func_00990A80(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00990AC0
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggBeetle_CStateMissile2D_vfunc01_BEETLE
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6047,7 +6047,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00990AC0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggBeetle_CStateMissile2D_vfunc01_BEETLE(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6057,7 +6057,7 @@ extern "C" void func_00990AC0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00990B00
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggBeetle_CStateFootWork2D_vfunc01_BEETLE
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6072,7 +6072,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00990B00(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggBeetle_CStateFootWork2D_vfunc01_BEETLE(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6082,7 +6082,7 @@ extern "C" void func_00990B00(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00990B40
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDie_vfunc01_BEETLE
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6097,7 +6097,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00990B40(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDie_vfunc01_BEETLE(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6107,7 +6107,7 @@ extern "C" void func_00990B40(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00990B80
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggBeetle_CStatePushedDamage_vfunc01_BEETLE
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6122,7 +6122,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00990B80(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggBeetle_CStatePushedDamage_vfunc01_BEETLE(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6132,7 +6132,7 @@ extern "C" void func_00990B80(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00990BC0
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDamage_vfunc01_BEETLE
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6147,7 +6147,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00990BC0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDamage_vfunc01_BEETLE(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6157,7 +6157,7 @@ extern "C" void func_00990BC0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00990C00
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissor_vfunc01_BEETLE
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6172,7 +6172,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00990C00(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissor_vfunc01_BEETLE(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6182,7 +6182,7 @@ extern "C" void func_00990C00(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00990C40
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDice_vfunc01_BEETLE
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6197,7 +6197,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00990C40(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDice_vfunc01_BEETLE(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6207,7 +6207,7 @@ extern "C" void func_00990C40(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00990C80
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggBeetle_CStateFootWork_vfunc01_BEETLE
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6222,7 +6222,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00990C80(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggBeetle_CStateFootWork_vfunc01_BEETLE(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6232,7 +6232,7 @@ extern "C" void func_00990C80(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00993E10
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateExplosion_vfunc01_BEETLE
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6247,7 +6247,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00993E10(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateExplosion_vfunc01_BEETLE(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6257,7 +6257,7 @@ extern "C" void func_00993E10(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00993E50
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateRotate_vfunc01_BEETLE
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6272,7 +6272,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00993E50(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateRotate_vfunc01_BEETLE(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6282,7 +6282,7 @@ extern "C" void func_00993E50(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00993E90
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateShoot_vfunc01_BEETLE
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6297,7 +6297,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00993E90(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateShoot_vfunc01_BEETLE(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6307,7 +6307,7 @@ extern "C" void func_00993E90(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00997250
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateExplosion_vfunc01_BEETLE
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6322,7 +6322,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00997250(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateExplosion_vfunc01_BEETLE(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6332,7 +6332,7 @@ extern "C" void func_00997250(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00997290
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateStart_vfunc01_BEETLE
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6347,7 +6347,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00997290(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateStart_vfunc01_BEETLE(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6357,7 +6357,7 @@ extern "C" void func_00997290(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_009972D0
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateReady_vfunc01_BEETLE
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6372,7 +6372,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_009972D0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateReady_vfunc01_BEETLE(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6382,7 +6382,7 @@ extern "C" void func_009972D0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00997310
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateFire_vfunc01_BEETLE
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6397,7 +6397,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00997310(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateFire_vfunc01_BEETLE(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6407,7 +6407,7 @@ extern "C" void func_00997310(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_009941D0
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Dead_vfunc01_DRAGOON
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6422,7 +6422,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_009941D0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Dead_vfunc01_DRAGOON(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6432,7 +6432,7 @@ extern "C" void func_009941D0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00994210
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Damage_vfunc01_DRAGOON
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6447,7 +6447,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00994210(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Damage_vfunc01_DRAGOON(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6457,7 +6457,7 @@ extern "C" void func_00994210(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00994250
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Electric_vfunc01_DRAGOON
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6472,7 +6472,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00994250(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Electric_vfunc01_DRAGOON(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6482,7 +6482,7 @@ extern "C" void func_00994250(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00994290
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Ice_vfunc01_DRAGOON
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6497,7 +6497,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00994290(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Ice_vfunc01_DRAGOON(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6507,7 +6507,7 @@ extern "C" void func_00994290(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_009942D0
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Gatling_vfunc01_DRAGOON
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6522,7 +6522,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_009942D0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Gatling_vfunc01_DRAGOON(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6532,7 +6532,7 @@ extern "C" void func_009942D0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00994310
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Fall_vfunc01_DRAGOON
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6547,7 +6547,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00994310(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Fall_vfunc01_DRAGOON(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6557,7 +6557,7 @@ extern "C" void func_00994310(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00994350
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggDragoon_CState_DrillCrush_vfunc01_DRAGOON
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6572,7 +6572,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00994350(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggDragoon_CState_DrillCrush_vfunc01_DRAGOON(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6582,7 +6582,7 @@ extern "C" void func_00994350(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00994390
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Escape_vfunc01_DRAGOON
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6597,7 +6597,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00994390(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Escape_vfunc01_DRAGOON(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6607,7 +6607,7 @@ extern "C" void func_00994390(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_009943D0
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Move_vfunc01_DRAGOON
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6622,7 +6622,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_009943D0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Move_vfunc01_DRAGOON(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6632,7 +6632,7 @@ extern "C" void func_009943D0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00994410
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Excite_vfunc01_DRAGOON
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6647,7 +6647,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00994410(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Excite_vfunc01_DRAGOON(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6657,7 +6657,7 @@ extern "C" void func_00994410(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00994450
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Idle_vfunc01_DRAGOON
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6672,7 +6672,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00994450(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Idle_vfunc01_DRAGOON(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6682,7 +6682,7 @@ extern "C" void func_00994450(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00994490
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Start_vfunc01_DRAGOON
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6697,7 +6697,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00994490(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Start_vfunc01_DRAGOON(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6707,7 +6707,7 @@ extern "C" void func_00994490(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008E0670
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFlame_CStatePreAttack_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6722,7 +6722,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008E0670(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFlame_CStatePreAttack_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6732,7 +6732,7 @@ extern "C" void func_008E0670(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008E06B0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFlame_CStateAttack_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6747,7 +6747,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008E06B0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFlame_CStateAttack_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6757,7 +6757,7 @@ extern "C" void func_008E06B0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008E06F0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateExplode_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6772,7 +6772,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008E06F0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateExplode_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6782,7 +6782,7 @@ extern "C" void func_008E06F0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008E0730
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateOverheat_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6797,7 +6797,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008E0730(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateOverheat_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6807,7 +6807,7 @@ extern "C" void func_008E0730(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008E0770
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateTurn_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6822,7 +6822,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008E0770(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateTurn_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6832,7 +6832,7 @@ extern "C" void func_008E0770(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008E07B0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateDamage_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6847,7 +6847,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008E07B0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateDamage_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6857,7 +6857,7 @@ extern "C" void func_008E07B0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008E07F0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateIdle_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6872,7 +6872,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008E07F0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateIdle_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6882,7 +6882,7 @@ extern "C" void func_008E07F0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008E1640
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggBlizzard_CStatePreAttack_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6897,7 +6897,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008E1640(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggBlizzard_CStatePreAttack_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6907,7 +6907,7 @@ extern "C" void func_008E1640(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008E1680
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggBlizzard_CStateAttack_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6922,7 +6922,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008E1680(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggBlizzard_CStateAttack_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6932,7 +6932,7 @@ extern "C" void func_008E1680(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008E7160
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateBlow_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6947,7 +6947,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008E7160(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateBlow_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6957,7 +6957,7 @@ extern "C" void func_008E7160(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008E71A0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateAttack_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6972,7 +6972,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008E71A0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateAttack_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -6982,7 +6982,7 @@ extern "C" void func_008E71A0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008E71E0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateFindMoveJump_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -6997,7 +6997,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008E71E0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateFindMoveJump_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7007,7 +7007,7 @@ extern "C" void func_008E71E0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008E7220
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateFindMoveLinear_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7022,7 +7022,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008E7220(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateFindMoveLinear_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7032,7 +7032,7 @@ extern "C" void func_008E7220(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008E7260
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateMoveWander_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7047,7 +7047,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008E7260(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateMoveWander_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7057,7 +7057,7 @@ extern "C" void func_008E7260(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008E72A0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateMove2Points_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7072,7 +7072,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008E72A0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateMove2Points_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7082,7 +7082,7 @@ extern "C" void func_008E72A0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008E72E0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateIdle_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7097,7 +7097,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008E72E0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateIdle_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7107,7 +7107,7 @@ extern "C" void func_008E72E0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008EAC30
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmThunderBall_CStateBlow_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7122,7 +7122,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008EAC30(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmThunderBall_CStateBlow_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7132,7 +7132,7 @@ extern "C" void func_008EAC30(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008EAC70
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmThunderBall_CStateAttack_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7147,7 +7147,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008EAC70(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmThunderBall_CStateAttack_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7157,7 +7157,7 @@ extern "C" void func_008EAC70(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008EACB0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmThunderBall_CStateDamage_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7172,7 +7172,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008EACB0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmThunderBall_CStateDamage_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7182,7 +7182,7 @@ extern "C" void func_008EACB0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008EACF0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmThunderBall_CStateIdle_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7197,7 +7197,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008EACF0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmThunderBall_CStateIdle_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7207,7 +7207,7 @@ extern "C" void func_008EACF0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008EEE80
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateHide_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7222,7 +7222,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008EEE80(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateHide_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7232,7 +7232,7 @@ extern "C" void func_008EEE80(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008EEEC0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateOverheat_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7247,7 +7247,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008EEEC0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateOverheat_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7257,7 +7257,7 @@ extern "C" void func_008EEEC0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008EEF00
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateDamage_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7272,7 +7272,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008EEF00(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateDamage_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7282,7 +7282,7 @@ extern "C" void func_008EEF00(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008EEF40
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateAttack_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7297,7 +7297,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008EEF40(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateAttack_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7307,7 +7307,7 @@ extern "C" void func_008EEF40(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008EEF80
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateSpawnIdle_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7322,7 +7322,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008EEF80(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateSpawnIdle_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7332,7 +7332,7 @@ extern "C" void func_008EEF80(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008EEFC0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateSpawn_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7347,7 +7347,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008EEFC0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateSpawn_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7357,7 +7357,7 @@ extern "C" void func_008EEFC0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008EF000
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateIdle_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7372,7 +7372,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008EF000(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateIdle_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7382,7 +7382,7 @@ extern "C" void func_008EF000(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008FA080
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateBlowEnd_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7397,7 +7397,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008FA080(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateBlowEnd_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7407,7 +7407,7 @@ extern "C" void func_008FA080(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008FA0C0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateBlow_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7422,7 +7422,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008FA0C0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateBlow_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7432,7 +7432,7 @@ extern "C" void func_008FA0C0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008FA100
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateAttackEndWait_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7447,7 +7447,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008FA100(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateAttackEndWait_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7457,7 +7457,7 @@ extern "C" void func_008FA100(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008FA140
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateAttack_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7472,7 +7472,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008FA140(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateAttack_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7482,7 +7482,7 @@ extern "C" void func_008FA140(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008FA180
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateReturn_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7497,7 +7497,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008FA180(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateReturn_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7507,7 +7507,7 @@ extern "C" void func_008FA180(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008FA1C0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateSeek_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7522,7 +7522,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008FA1C0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateSeek_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7532,7 +7532,7 @@ extern "C" void func_008FA1C0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008FA200
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateChase_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7547,7 +7547,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008FA200(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateChase_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7557,7 +7557,7 @@ extern "C" void func_008FA200(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008FA240
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateWander_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7572,7 +7572,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008FA240(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateWander_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7582,7 +7582,7 @@ extern "C" void func_008FA240(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008FA280
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateSideSlideAppear_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7597,7 +7597,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008FA280(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateSideSlideAppear_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7607,7 +7607,7 @@ extern "C" void func_008FA280(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008FA2C0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateMidairAppear_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7622,7 +7622,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008FA2C0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateMidairAppear_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7632,7 +7632,7 @@ extern "C" void func_008FA2C0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008FA300
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateMove2Point_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7647,7 +7647,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008FA300(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateMove2Point_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7657,7 +7657,7 @@ extern "C" void func_008FA300(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008FA340
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateIdle_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7672,7 +7672,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008FA340(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateIdle_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7682,7 +7682,7 @@ extern "C" void func_008FA340(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008FA380
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateStandby_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7697,7 +7697,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008FA380(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateStandby_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7707,7 +7707,7 @@ extern "C" void func_008FA380(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_009019F0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateBlowEnd_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7722,7 +7722,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_009019F0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateBlowEnd_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7732,7 +7732,7 @@ extern "C" void func_009019F0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00901A30
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateBlow_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7747,7 +7747,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00901A30(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateBlow_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7757,7 +7757,7 @@ extern "C" void func_00901A30(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00901A70
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateDamage_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7772,7 +7772,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00901A70(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateDamage_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7782,7 +7782,7 @@ extern "C" void func_00901A70(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00901AB0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateGuardIdle_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7797,7 +7797,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00901AB0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateGuardIdle_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7807,7 +7807,7 @@ extern "C" void func_00901AB0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00901AF0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateGuard_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7822,7 +7822,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00901AF0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateGuard_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7832,7 +7832,7 @@ extern "C" void func_00901AF0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00901B30
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateAttackEndWait_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7847,7 +7847,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00901B30(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateAttackEndWait_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7857,7 +7857,7 @@ extern "C" void func_00901B30(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00901B70
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateAttack_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7872,7 +7872,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00901B70(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateAttack_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7882,7 +7882,7 @@ extern "C" void func_00901B70(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00901BB0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateReturn_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7897,7 +7897,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00901BB0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateReturn_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7907,7 +7907,7 @@ extern "C" void func_00901BB0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00901BF0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateSeek_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7922,7 +7922,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00901BF0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateSeek_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7932,7 +7932,7 @@ extern "C" void func_00901BF0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00901C30
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateChase_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7947,7 +7947,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00901C30(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateChase_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7957,7 +7957,7 @@ extern "C" void func_00901C30(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00901C70
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateWander_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7972,7 +7972,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00901C70(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateWander_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -7982,7 +7982,7 @@ extern "C" void func_00901C70(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00901CB0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateSideSlideAppear_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -7997,7 +7997,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00901CB0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateSideSlideAppear_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8007,7 +8007,7 @@ extern "C" void func_00901CB0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00901CF0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateMove2Point_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8022,7 +8022,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00901CF0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateMove2Point_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8032,7 +8032,7 @@ extern "C" void func_00901CF0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00901D30
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateMidairAppear_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8047,7 +8047,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00901D30(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateMidairAppear_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8057,7 +8057,7 @@ extern "C" void func_00901D30(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00901D70
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateIdle_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8072,7 +8072,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00901D70(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateIdle_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8082,7 +8082,7 @@ extern "C" void func_00901D70(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00901DB0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateStandby_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8097,7 +8097,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00901DB0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateStandby_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8107,7 +8107,7 @@ extern "C" void func_00901DB0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_009065F0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateBlowEnd_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8122,7 +8122,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_009065F0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateBlowEnd_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8132,7 +8132,7 @@ extern "C" void func_009065F0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00906630
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateBlow_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8147,7 +8147,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00906630(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateBlow_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8157,7 +8157,7 @@ extern "C" void func_00906630(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00906670
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateKnockBack_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8172,7 +8172,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00906670(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateKnockBack_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8182,7 +8182,7 @@ extern "C" void func_00906670(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_009066B0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateGuardIdle_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8197,7 +8197,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_009066B0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateGuardIdle_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8207,7 +8207,7 @@ extern "C" void func_009066B0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_009066F0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateGuard_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8222,7 +8222,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_009066F0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateGuard_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8232,7 +8232,7 @@ extern "C" void func_009066F0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00906730
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateSideSlideAppear_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8247,7 +8247,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00906730(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateSideSlideAppear_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8257,7 +8257,7 @@ extern "C" void func_00906730(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00906770
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateMove2Point_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8272,7 +8272,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00906770(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateMove2Point_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8282,7 +8282,7 @@ extern "C" void func_00906770(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_009067B0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateMidairAppear_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8297,7 +8297,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_009067B0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateMidairAppear_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8307,7 +8307,7 @@ extern "C" void func_009067B0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_009067F0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateIdle_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8322,7 +8322,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_009067F0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateIdle_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8332,7 +8332,7 @@ extern "C" void func_009067F0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00906830
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateStandby_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8347,7 +8347,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00906830(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateStandby_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8357,7 +8357,7 @@ extern "C" void func_00906830(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0090D830
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateBlowEnd_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8372,7 +8372,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0090D830(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateBlowEnd_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8382,7 +8382,7 @@ extern "C" void func_0090D830(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0090D870
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateBlow_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8397,7 +8397,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0090D870(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateBlow_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8407,7 +8407,7 @@ extern "C" void func_0090D870(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0090D8B0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateDamage_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8422,7 +8422,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0090D8B0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateDamage_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8432,7 +8432,7 @@ extern "C" void func_0090D8B0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0090D8F0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateGuard_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8447,7 +8447,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0090D8F0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateGuard_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8457,7 +8457,7 @@ extern "C" void func_0090D8F0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0090D930
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateAttackEndWait_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8472,7 +8472,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0090D930(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateAttackEndWait_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8482,7 +8482,7 @@ extern "C" void func_0090D930(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0090D970
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateAttack_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8497,7 +8497,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0090D970(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateAttack_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8507,7 +8507,7 @@ extern "C" void func_0090D970(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0090D9B0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateReturn_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8522,7 +8522,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0090D9B0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateReturn_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8532,7 +8532,7 @@ extern "C" void func_0090D9B0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0090D9F0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateSeek_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8547,7 +8547,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0090D9F0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateSeek_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8557,7 +8557,7 @@ extern "C" void func_0090D9F0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0090DA30
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateChase_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8572,7 +8572,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0090DA30(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateChase_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8582,7 +8582,7 @@ extern "C" void func_0090DA30(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0090DA70
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateWander_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8597,7 +8597,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0090DA70(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateWander_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8607,7 +8607,7 @@ extern "C" void func_0090DA70(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0090DAB0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateSideSlideAppear_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8622,7 +8622,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0090DAB0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateSideSlideAppear_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8632,7 +8632,7 @@ extern "C" void func_0090DAB0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0090DAF0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateMove2Point_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8647,7 +8647,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0090DAF0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateMove2Point_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8657,7 +8657,7 @@ extern "C" void func_0090DAF0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0090DB30
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateMidairAppear_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8672,7 +8672,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0090DB30(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateMidairAppear_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8682,7 +8682,7 @@ extern "C" void func_0090DB30(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0090DB70
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateIdle_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8697,7 +8697,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0090DB70(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateIdle_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8707,7 +8707,7 @@ extern "C" void func_0090DB70(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0090DBB0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateStandby_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8722,7 +8722,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0090DBB0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateStandby_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8732,7 +8732,7 @@ extern "C" void func_0090DBB0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0092FF40
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggShackle_CStateBurst_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8747,7 +8747,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0092FF40(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggShackle_CStateBurst_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8757,7 +8757,7 @@ extern "C" void func_0092FF40(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0092FF80
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggShackle_CStateDrop_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8772,7 +8772,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0092FF80(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggShackle_CStateDrop_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8782,7 +8782,7 @@ extern "C" void func_0092FF80(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0092FFC0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggShackle_CStateShackle_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8797,7 +8797,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0092FFC0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggShackle_CStateShackle_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8807,7 +8807,7 @@ extern "C" void func_0092FFC0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00930000
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggShackle_CStateIdle_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8822,7 +8822,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00930000(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggShackle_CStateIdle_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8832,7 +8832,7 @@ extern "C" void func_00930000(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00930040
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggShackle_CStateAppear_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8847,7 +8847,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00930040(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggShackle_CStateAppear_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8857,7 +8857,7 @@ extern "C" void func_00930040(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00930080
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggShackle_CStateStandby_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8872,7 +8872,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00930080(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggShackle_CStateStandby_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8882,7 +8882,7 @@ extern "C" void func_00930080(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_009366D0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateBlowEnd_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8897,7 +8897,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_009366D0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateBlowEnd_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8907,7 +8907,7 @@ extern "C" void func_009366D0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00936710
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateBlow_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8922,7 +8922,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00936710(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateBlow_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8932,7 +8932,7 @@ extern "C" void func_00936710(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00936750
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateRunAway_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8947,7 +8947,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00936750(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateRunAway_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8957,7 +8957,7 @@ extern "C" void func_00936750(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00936790
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateAttack_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8972,7 +8972,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00936790(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateAttack_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -8982,7 +8982,7 @@ extern "C" void func_00936790(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_009367D0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateTurn_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -8997,7 +8997,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_009367D0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateTurn_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9007,7 +9007,7 @@ extern "C" void func_009367D0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00936810
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateAppear_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9022,7 +9022,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00936810(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateAppear_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9032,7 +9032,7 @@ extern "C" void func_00936810(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00936850
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateIdle_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9047,7 +9047,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00936850(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateIdle_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9057,7 +9057,7 @@ extern "C" void func_00936850(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00936890
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateStandby_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9072,7 +9072,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00936890(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateStandby_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9082,7 +9082,7 @@ extern "C" void func_00936890(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0093B770
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStatePreAttack_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9097,7 +9097,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0093B770(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStatePreAttack_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9107,7 +9107,7 @@ extern "C" void func_0093B770(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0093B7B0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateAttack_vfunc01_ENM_DAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9122,7 +9122,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0093B7B0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateAttack_vfunc01_ENM_DAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9132,7 +9132,7 @@ extern "C" void func_0093B7B0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008E8F20
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateDeath_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9147,7 +9147,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008E8F20(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateDeath_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9157,7 +9157,7 @@ extern "C" void func_008E8F20(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008E8F60
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateDamage_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9172,7 +9172,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008E8F60(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateDamage_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9182,7 +9182,7 @@ extern "C" void func_008E8F60(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008E8FA0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateAttack_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9197,7 +9197,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008E8FA0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateAttack_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9207,7 +9207,7 @@ extern "C" void func_008E8FA0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008E8FE0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateChase_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9222,7 +9222,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008E8FE0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateChase_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9232,7 +9232,7 @@ extern "C" void func_008E8FE0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008E9020
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateWalk_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9247,7 +9247,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008E9020(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateWalk_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9257,7 +9257,7 @@ extern "C" void func_008E9020(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008E9060
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateFindMoveJump_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9272,7 +9272,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008E9060(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateFindMoveJump_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9282,7 +9282,7 @@ extern "C" void func_008E9060(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008E90A0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateFindMoveLinear_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9297,7 +9297,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008E90A0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateFindMoveLinear_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9307,7 +9307,7 @@ extern "C" void func_008E90A0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008E90E0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateReturn_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9322,7 +9322,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008E90E0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateReturn_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9332,7 +9332,7 @@ extern "C" void func_008E90E0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008E9120
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateIdle_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9347,7 +9347,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008E9120(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateIdle_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9357,7 +9357,7 @@ extern "C" void func_008E9120(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008E9160
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateSpawn_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9372,7 +9372,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008E9160(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateSpawn_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9382,7 +9382,7 @@ extern "C" void func_008E9160(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008E91A0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateSleep_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9397,7 +9397,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008E91A0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateSleep_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9407,7 +9407,7 @@ extern "C" void func_008E91A0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008F4F90
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmKillerBee_CStateEvilDie_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9422,7 +9422,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008F4F90(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmKillerBee_CStateEvilDie_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9432,7 +9432,7 @@ extern "C" void func_008F4F90(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008F4FD0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmKillerBee_CStateDeath_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9447,7 +9447,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008F4FD0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmKillerBee_CStateDeath_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9457,7 +9457,7 @@ extern "C" void func_008F4FD0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008F5010
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmKillerBee_CStateAvoid_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9472,7 +9472,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008F5010(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmKillerBee_CStateAvoid_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9482,7 +9482,7 @@ extern "C" void func_008F5010(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008F5050
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmKillerBee_CStatePiyori_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9497,7 +9497,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008F5050(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmKillerBee_CStatePiyori_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9507,7 +9507,7 @@ extern "C" void func_008F5050(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008F5090
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmKillerBee_CStateDamage_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9522,7 +9522,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008F5090(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmKillerBee_CStateDamage_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9532,7 +9532,7 @@ extern "C" void func_008F5090(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008F50D0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmKillerBee_CStateAttack_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9547,7 +9547,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008F50D0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmKillerBee_CStateAttack_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9557,7 +9557,7 @@ extern "C" void func_008F50D0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008F5110
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmKillerBee_CStateChase_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9572,7 +9572,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008F5110(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmKillerBee_CStateChase_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9582,7 +9582,7 @@ extern "C" void func_008F5110(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008F5150
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmKillerBee_CStateIdle_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9597,7 +9597,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008F5150(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmKillerBee_CStateIdle_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9607,7 +9607,7 @@ extern "C" void func_008F5150(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008F5190
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmKillerBee_CStateSpawn_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9622,7 +9622,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008F5190(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmKillerBee_CStateSpawn_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9632,7 +9632,7 @@ extern "C" void func_008F5190(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008F51D0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmKillerBee_CStateSleep_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9647,7 +9647,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008F51D0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmKillerBee_CStateSleep_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9657,7 +9657,7 @@ extern "C" void func_008F51D0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008F5210
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmKillerBee_CStateFindMoveJump_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9672,7 +9672,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008F5210(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmKillerBee_CStateFindMoveJump_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9682,7 +9682,7 @@ extern "C" void func_008F5210(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008F5250
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmKillerBee_CStateFindMoveLinear_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9697,7 +9697,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008F5250(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmKillerBee_CStateFindMoveLinear_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9707,7 +9707,7 @@ extern "C" void func_008F5250(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008FF160
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateDeath_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9722,7 +9722,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008FF160(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateDeath_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9732,7 +9732,7 @@ extern "C" void func_008FF160(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008FF1A0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateDamage_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9747,7 +9747,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008FF1A0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateDamage_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9757,7 +9757,7 @@ extern "C" void func_008FF1A0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008FF1E0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateAttack_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9772,7 +9772,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008FF1E0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateAttack_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9782,7 +9782,7 @@ extern "C" void func_008FF1E0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008FF220
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateChase_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9797,7 +9797,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008FF220(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateChase_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9807,7 +9807,7 @@ extern "C" void func_008FF220(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008FF260
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateWalk_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9822,7 +9822,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008FF260(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateWalk_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9832,7 +9832,7 @@ extern "C" void func_008FF260(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008FF2A0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateFindMoveJump_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9847,7 +9847,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008FF2A0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateFindMoveJump_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9857,7 +9857,7 @@ extern "C" void func_008FF2A0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008FF2E0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateFindMoveLinear_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9872,7 +9872,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008FF2E0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateFindMoveLinear_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9882,7 +9882,7 @@ extern "C" void func_008FF2E0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008FF320
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateReturn_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9897,7 +9897,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008FF320(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateReturn_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9907,7 +9907,7 @@ extern "C" void func_008FF320(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008FF360
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateIdle_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9922,7 +9922,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008FF360(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateIdle_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9932,7 +9932,7 @@ extern "C" void func_008FF360(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008FF3A0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateSpawn_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9947,7 +9947,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008FF3A0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateSpawn_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9957,7 +9957,7 @@ extern "C" void func_008FF3A0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_008FF3E0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateSleep_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9972,7 +9972,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_008FF3E0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateSleep_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -9982,7 +9982,7 @@ extern "C" void func_008FF3E0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00907390
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateDeath_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -9997,7 +9997,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00907390(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateDeath_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10007,7 +10007,7 @@ extern "C" void func_00907390(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_009073D0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateDamage_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10022,7 +10022,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_009073D0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateDamage_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10032,7 +10032,7 @@ extern "C" void func_009073D0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00907410
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateWalk_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10047,7 +10047,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00907410(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateWalk_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10057,7 +10057,7 @@ extern "C" void func_00907410(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00907450
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateFindMoveJump_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10072,7 +10072,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00907450(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateFindMoveJump_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10082,7 +10082,7 @@ extern "C" void func_00907450(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00907490
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateFindMoveLinear_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10097,7 +10097,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00907490(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateFindMoveLinear_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10107,7 +10107,7 @@ extern "C" void func_00907490(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_009074D0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateReturn_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10122,7 +10122,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_009074D0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateReturn_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10132,7 +10132,7 @@ extern "C" void func_009074D0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00907510
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateIdle_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10147,7 +10147,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00907510(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateIdle_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10157,7 +10157,7 @@ extern "C" void func_00907510(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00907550
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateSpawn_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10172,7 +10172,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00907550(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateSpawn_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10182,7 +10182,7 @@ extern "C" void func_00907550(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00907590
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateSleep_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10197,7 +10197,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00907590(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateSleep_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10207,7 +10207,7 @@ extern "C" void func_00907590(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0090C880
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmBigMother_CStateEvilDie_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10222,7 +10222,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0090C880(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmBigMother_CStateEvilDie_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10232,7 +10232,7 @@ extern "C" void func_0090C880(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0090C8C0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmBigMother_CStateChase_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10247,7 +10247,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0090C8C0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmBigMother_CStateChase_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10257,7 +10257,7 @@ extern "C" void func_0090C8C0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0090C900
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmBigMother_CStateWalk_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10272,7 +10272,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0090C900(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmBigMother_CStateWalk_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10282,7 +10282,7 @@ extern "C" void func_0090C900(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0090C940
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmBigMother_CStateDeath_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10297,7 +10297,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0090C940(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmBigMother_CStateDeath_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10307,7 +10307,7 @@ extern "C" void func_0090C940(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0090C980
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmBigMother_CStateDamage_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10322,7 +10322,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0090C980(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmBigMother_CStateDamage_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10332,7 +10332,7 @@ extern "C" void func_0090C980(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0090C9C0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmBigMother_CStateAttack_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10347,7 +10347,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0090C9C0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmBigMother_CStateAttack_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10357,7 +10357,7 @@ extern "C" void func_0090C9C0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0090CA00
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmBigMother_CStateDelivery_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10372,7 +10372,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0090CA00(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmBigMother_CStateDelivery_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10382,7 +10382,7 @@ extern "C" void func_0090CA00(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0090CA40
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmBigMother_CStateIdle_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10397,7 +10397,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0090CA40(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmBigMother_CStateIdle_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10407,7 +10407,7 @@ extern "C" void func_0090CA40(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0090CA80
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmBigMother_CStateSpawn_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10422,7 +10422,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0090CA80(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmBigMother_CStateSpawn_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10432,7 +10432,7 @@ extern "C" void func_0090CA80(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0090CAC0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmBigMother_CStateSleep_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10447,7 +10447,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0090CAC0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmBigMother_CStateSleep_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10457,7 +10457,7 @@ extern "C" void func_0090CAC0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_009172C0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmTitan_CStateEvilDie_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10472,7 +10472,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_009172C0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmTitan_CStateEvilDie_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10482,7 +10482,7 @@ extern "C" void func_009172C0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00917300
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmTitan_CStateRotation_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10497,7 +10497,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00917300(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmTitan_CStateRotation_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10507,7 +10507,7 @@ extern "C" void func_00917300(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00917340
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmTitan_CStateWalk_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10522,7 +10522,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00917340(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmTitan_CStateWalk_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10532,7 +10532,7 @@ extern "C" void func_00917340(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00917380
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmTitan_CStateDeath_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10547,7 +10547,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00917380(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmTitan_CStateDeath_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10557,7 +10557,7 @@ extern "C" void func_00917380(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_009173C0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmTitan_CStateDamage_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10572,7 +10572,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_009173C0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmTitan_CStateDamage_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10582,7 +10582,7 @@ extern "C" void func_009173C0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00917400
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmTitan_CStateAttackRef_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10597,7 +10597,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00917400(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmTitan_CStateAttackRef_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10607,7 +10607,7 @@ extern "C" void func_00917400(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00917440
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmTitan_CStateAttack_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10622,7 +10622,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00917440(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmTitan_CStateAttack_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10632,7 +10632,7 @@ extern "C" void func_00917440(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00917480
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmTitan_CStateChase_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10647,7 +10647,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00917480(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmTitan_CStateChase_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10657,7 +10657,7 @@ extern "C" void func_00917480(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_009174C0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmTitan_CStateIdle_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10672,7 +10672,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_009174C0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmTitan_CStateIdle_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10682,7 +10682,7 @@ extern "C" void func_009174C0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00917500
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmTitan_CStateSpawn_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10697,7 +10697,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00917500(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmTitan_CStateSpawn_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10707,7 +10707,7 @@ extern "C" void func_00917500(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00917540
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmTitan_CStateSleep_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10722,7 +10722,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00917540(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmTitan_CStateSleep_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10732,7 +10732,7 @@ extern "C" void func_00917540(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_009203F0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmCureMaster_CStateEvilDie_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10747,7 +10747,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_009203F0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmCureMaster_CStateEvilDie_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10757,7 +10757,7 @@ extern "C" void func_009203F0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00920430
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmCureMaster_CStateAvoid_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10772,7 +10772,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00920430(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmCureMaster_CStateAvoid_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10782,7 +10782,7 @@ extern "C" void func_00920430(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00920470
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmCureMaster_CStateReleased_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10797,7 +10797,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00920470(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmCureMaster_CStateReleased_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10807,7 +10807,7 @@ extern "C" void func_00920470(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_009204B0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmCureMaster_CStateCatched_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10822,7 +10822,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_009204B0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmCureMaster_CStateCatched_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10832,7 +10832,7 @@ extern "C" void func_009204B0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_009204F0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmCureMaster_CStateDeath_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10847,7 +10847,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_009204F0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmCureMaster_CStateDeath_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10857,7 +10857,7 @@ extern "C" void func_009204F0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00920530
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmCureMaster_CStatePiyori_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10872,7 +10872,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00920530(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmCureMaster_CStatePiyori_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10882,7 +10882,7 @@ extern "C" void func_00920530(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00920570
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmCureMaster_CStateDamage_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10897,7 +10897,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00920570(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmCureMaster_CStateDamage_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10907,7 +10907,7 @@ extern "C" void func_00920570(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_009205B0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmCureMaster_CStateAttack_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10922,7 +10922,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_009205B0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmCureMaster_CStateAttack_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10932,7 +10932,7 @@ extern "C" void func_009205B0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_009205F0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmCureMaster_CStateKamae_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10947,7 +10947,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_009205F0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmCureMaster_CStateKamae_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10957,7 +10957,7 @@ extern "C" void func_009205F0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00920630
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmCureMaster_CStateChase_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10972,7 +10972,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00920630(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmCureMaster_CStateChase_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -10982,7 +10982,7 @@ extern "C" void func_00920630(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00920670
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmCureMaster_CStateIdle_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -10997,7 +10997,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00920670(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmCureMaster_CStateIdle_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11007,7 +11007,7 @@ extern "C" void func_00920670(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_009206B0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmCureMaster_CStateFindMoveLinear_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11022,7 +11022,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_009206B0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmCureMaster_CStateFindMoveLinear_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11032,7 +11032,7 @@ extern "C" void func_009206B0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_009206F0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmCureMaster_CStateSpawn_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11047,7 +11047,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_009206F0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmCureMaster_CStateSpawn_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11057,7 +11057,7 @@ extern "C" void func_009206F0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00920730
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmCureMaster_CStateSleep_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11072,7 +11072,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00920730(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmCureMaster_CStateSleep_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11082,7 +11082,7 @@ extern "C" void func_00920730(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00928620
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateEvilDie_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11097,7 +11097,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00928620(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateEvilDie_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11107,7 +11107,7 @@ extern "C" void func_00928620(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00928660
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateSummon_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11122,7 +11122,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00928660(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateSummon_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11132,7 +11132,7 @@ extern "C" void func_00928660(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_009286A0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateAvoid_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11147,7 +11147,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_009286A0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateAvoid_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11157,7 +11157,7 @@ extern "C" void func_009286A0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_009286E0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateReleased_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11172,7 +11172,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_009286E0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateReleased_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11182,7 +11182,7 @@ extern "C" void func_009286E0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00928720
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateCatched_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11197,7 +11197,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00928720(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateCatched_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11207,7 +11207,7 @@ extern "C" void func_00928720(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00928760
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateDeath_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11222,7 +11222,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00928760(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateDeath_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11232,7 +11232,7 @@ extern "C" void func_00928760(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_009287A0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStatePiyori_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11247,7 +11247,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_009287A0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStatePiyori_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11257,7 +11257,7 @@ extern "C" void func_009287A0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_009287E0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateDamage_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11272,7 +11272,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_009287E0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateDamage_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11282,7 +11282,7 @@ extern "C" void func_009287E0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00928820
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateKamae_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11297,7 +11297,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00928820(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateKamae_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11307,7 +11307,7 @@ extern "C" void func_00928820(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00928860
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateChase_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11322,7 +11322,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00928860(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateChase_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11332,7 +11332,7 @@ extern "C" void func_00928860(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_009288A0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateIdle_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11347,7 +11347,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_009288A0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateIdle_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11357,7 +11357,7 @@ extern "C" void func_009288A0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_009288E0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateFindMoveLinear_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11372,7 +11372,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_009288E0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateFindMoveLinear_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11382,7 +11382,7 @@ extern "C" void func_009288E0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00928920
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateSpawn_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11397,7 +11397,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00928920(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateSpawn_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11407,7 +11407,7 @@ extern "C" void func_00928920(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00928960
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateSleep_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11422,7 +11422,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00928960(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateSleep_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11432,7 +11432,7 @@ extern "C" void func_00928960(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0092F050
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmFireMaster_CStateEvilDie_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11447,7 +11447,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0092F050(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmFireMaster_CStateEvilDie_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11457,7 +11457,7 @@ extern "C" void func_0092F050(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0092F090
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmFireMaster_CStateFireCharge_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11472,7 +11472,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0092F090(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmFireMaster_CStateFireCharge_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11482,7 +11482,7 @@ extern "C" void func_0092F090(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0092F0D0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmFireMaster_CStateAvoid_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11497,7 +11497,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0092F0D0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmFireMaster_CStateAvoid_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11507,7 +11507,7 @@ extern "C" void func_0092F0D0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0092F110
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmFireMaster_CStateReleased_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11522,7 +11522,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0092F110(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmFireMaster_CStateReleased_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11532,7 +11532,7 @@ extern "C" void func_0092F110(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0092F150
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmFireMaster_CStateCatched_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11547,7 +11547,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0092F150(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmFireMaster_CStateCatched_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11557,7 +11557,7 @@ extern "C" void func_0092F150(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0092F190
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmFireMaster_CStateDeath_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11572,7 +11572,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0092F190(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmFireMaster_CStateDeath_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11582,7 +11582,7 @@ extern "C" void func_0092F190(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0092F1D0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmFireMaster_CStatePiyori_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11597,7 +11597,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0092F1D0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmFireMaster_CStatePiyori_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11607,7 +11607,7 @@ extern "C" void func_0092F1D0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0092F210
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmFireMaster_CStateDamage_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11622,7 +11622,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0092F210(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmFireMaster_CStateDamage_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11632,7 +11632,7 @@ extern "C" void func_0092F210(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0092F250
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmFireMaster_CStateAttack_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11647,7 +11647,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0092F250(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmFireMaster_CStateAttack_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11657,7 +11657,7 @@ extern "C" void func_0092F250(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0092F290
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmFireMaster_CStateKamae_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11672,7 +11672,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0092F290(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmFireMaster_CStateKamae_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11682,7 +11682,7 @@ extern "C" void func_0092F290(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0092F2D0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmFireMaster_CStateChase_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11697,7 +11697,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0092F2D0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmFireMaster_CStateChase_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11707,7 +11707,7 @@ extern "C" void func_0092F2D0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0092F310
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmFireMaster_CStateIdle_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11722,7 +11722,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0092F310(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmFireMaster_CStateIdle_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11732,7 +11732,7 @@ extern "C" void func_0092F310(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0092F350
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmFireMaster_CStateFindMoveLinear_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11747,7 +11747,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0092F350(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmFireMaster_CStateFindMoveLinear_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11757,7 +11757,7 @@ extern "C" void func_0092F350(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0092F390
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmFireMaster_CStateSpawn_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11772,7 +11772,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0092F390(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmFireMaster_CStateSpawn_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11782,7 +11782,7 @@ extern "C" void func_0092F390(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0092F3D0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmFireMaster_CStateSleep_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11797,7 +11797,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0092F3D0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmFireMaster_CStateSleep_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11807,7 +11807,7 @@ extern "C" void func_0092F3D0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00934D50
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateEvilDie_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11822,7 +11822,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00934D50(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateEvilDie_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11832,7 +11832,7 @@ extern "C" void func_00934D50(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00934D90
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateAvoid_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11847,7 +11847,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00934D90(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateAvoid_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11857,7 +11857,7 @@ extern "C" void func_00934D90(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00934DD0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateReleased_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11872,7 +11872,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00934DD0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateReleased_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11882,7 +11882,7 @@ extern "C" void func_00934DD0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00934E10
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateCatched_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11897,7 +11897,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00934E10(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateCatched_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11907,7 +11907,7 @@ extern "C" void func_00934E10(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00934E50
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateDeath_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11922,7 +11922,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00934E50(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateDeath_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11932,7 +11932,7 @@ extern "C" void func_00934E50(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00934E90
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmThunderMaster_CStatePiyori_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11947,7 +11947,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00934E90(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmThunderMaster_CStatePiyori_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11957,7 +11957,7 @@ extern "C" void func_00934E90(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00934ED0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateDamage_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11972,7 +11972,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00934ED0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateDamage_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -11982,7 +11982,7 @@ extern "C" void func_00934ED0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00934F10
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateAttack_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -11997,7 +11997,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00934F10(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateAttack_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12007,7 +12007,7 @@ extern "C" void func_00934F10(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00934F50
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateKamae_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12022,7 +12022,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00934F50(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateKamae_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12032,7 +12032,7 @@ extern "C" void func_00934F50(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00934F90
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateChase_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12047,7 +12047,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00934F90(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateChase_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12057,7 +12057,7 @@ extern "C" void func_00934F90(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00934FD0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateIdle_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12072,7 +12072,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00934FD0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateIdle_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12082,7 +12082,7 @@ extern "C" void func_00934FD0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00935010
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateFindMoveLinear_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12097,7 +12097,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00935010(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateFindMoveLinear_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12107,7 +12107,7 @@ extern "C" void func_00935010(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00935050
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateSpawn_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12122,7 +12122,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00935050(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateSpawn_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12132,7 +12132,7 @@ extern "C" void func_00935050(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00935090
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateSleep_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12147,7 +12147,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00935090(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateSleep_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12157,7 +12157,7 @@ extern "C" void func_00935090(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0093BAE0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateReleased_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12172,7 +12172,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0093BAE0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateReleased_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12182,7 +12182,7 @@ extern "C" void func_0093BAE0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0093BB20
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateCatched_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12197,7 +12197,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0093BB20(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateCatched_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12207,7 +12207,7 @@ extern "C" void func_0093BB20(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0093BB60
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStatePreAttack_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12222,7 +12222,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0093BB60(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStatePreAttack_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12232,7 +12232,7 @@ extern "C" void func_0093BB60(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0093BBA0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStateAttack_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12247,7 +12247,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0093BBA0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStateAttack_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12257,7 +12257,7 @@ extern "C" void func_0093BBA0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0093BBE0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStateExplode_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12272,7 +12272,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0093BBE0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStateExplode_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12282,7 +12282,7 @@ extern "C" void func_0093BBE0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0093BC20
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateOverheat_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12297,7 +12297,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0093BC20(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateOverheat_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12307,7 +12307,7 @@ extern "C" void func_0093BC20(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0093BC60
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateTurn_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12322,7 +12322,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0093BC60(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateTurn_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12332,7 +12332,7 @@ extern "C" void func_0093BC60(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0093BCA0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStatePiyori_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12347,7 +12347,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0093BCA0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStatePiyori_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12357,7 +12357,7 @@ extern "C" void func_0093BCA0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0093BCE0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateDamage_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12372,7 +12372,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0093BCE0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateDamage_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12382,7 +12382,7 @@ extern "C" void func_0093BCE0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0093BD20
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateFallDeath_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12397,7 +12397,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0093BD20(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateFallDeath_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12407,7 +12407,7 @@ extern "C" void func_0093BD20(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0093BD60
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateIdle_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12422,7 +12422,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0093BD60(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateIdle_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12432,7 +12432,7 @@ extern "C" void func_0093BD60(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0093BDA0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateSpawn_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12447,7 +12447,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0093BDA0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateSpawn_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12457,7 +12457,7 @@ extern "C" void func_0093BDA0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0093DDA0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStatePreAttack_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12472,7 +12472,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0093DDA0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStatePreAttack_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12482,7 +12482,7 @@ extern "C" void func_0093DDA0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0093DDE0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStateAttack_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12497,7 +12497,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0093DDE0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStateAttack_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12507,7 +12507,7 @@ extern "C" void func_0093DDE0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0093DE20
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStateExplode_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12522,7 +12522,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0093DE20(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStateExplode_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12532,7 +12532,7 @@ extern "C" void func_0093DE20(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_009481E0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStatePreAttack_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12547,7 +12547,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_009481E0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStatePreAttack_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12557,7 +12557,7 @@ extern "C" void func_009481E0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00948220
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateAttack_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12572,7 +12572,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00948220(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateAttack_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12582,7 +12582,7 @@ extern "C" void func_00948220(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00948260
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateExplode_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12597,7 +12597,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00948260(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateExplode_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12607,7 +12607,7 @@ extern "C" void func_00948260(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00962CE0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmReckLess_CStateEvilDie_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12622,7 +12622,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00962CE0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmReckLess_CStateEvilDie_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12632,7 +12632,7 @@ extern "C" void func_00962CE0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00962D20
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmReckLess_CStateCatcheAvoid_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12647,7 +12647,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00962D20(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmReckLess_CStateCatcheAvoid_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12657,7 +12657,7 @@ extern "C" void func_00962D20(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00962D60
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmReckLess_CStateReleased_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12672,7 +12672,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00962D60(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmReckLess_CStateReleased_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12682,7 +12682,7 @@ extern "C" void func_00962D60(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00962DA0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmReckLess_CStateCatched_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12697,7 +12697,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00962DA0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmReckLess_CStateCatched_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12707,7 +12707,7 @@ extern "C" void func_00962DA0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00962DE0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmReckLess_CStatePiyori_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12722,7 +12722,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00962DE0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmReckLess_CStatePiyori_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12732,7 +12732,7 @@ extern "C" void func_00962DE0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00962E20
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmReckLess_CStateDeath_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12747,7 +12747,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00962E20(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmReckLess_CStateDeath_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12757,7 +12757,7 @@ extern "C" void func_00962E20(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00962E60
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmReckLess_CStateDamage_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12772,7 +12772,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00962E60(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmReckLess_CStateDamage_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12782,7 +12782,7 @@ extern "C" void func_00962E60(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00962EA0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmReckLess_CStateEscape_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12797,7 +12797,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00962EA0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmReckLess_CStateEscape_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12807,7 +12807,7 @@ extern "C" void func_00962EA0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00962EE0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmReckLess_CStateAttack_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12822,7 +12822,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00962EE0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmReckLess_CStateAttack_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12832,7 +12832,7 @@ extern "C" void func_00962EE0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00962F20
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmReckLess_CStateIdle_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12847,7 +12847,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00962F20(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmReckLess_CStateIdle_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12857,7 +12857,7 @@ extern "C" void func_00962F20(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00962F60
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmReckLess_CStateSpawn_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12872,7 +12872,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00962F60(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmReckLess_CStateSpawn_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12882,7 +12882,7 @@ extern "C" void func_00962F60(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00962FA0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmReckLess_CStateSleep_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12897,7 +12897,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00962FA0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmReckLess_CStateSleep_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12907,7 +12907,7 @@ extern "C" void func_00962FA0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0096D100
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmSpooky_CStateEvilDie_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12922,7 +12922,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0096D100(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmSpooky_CStateEvilDie_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12932,7 +12932,7 @@ extern "C" void func_0096D100(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0096D140
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmSpooky_CStateKamae_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12947,7 +12947,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0096D140(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmSpooky_CStateKamae_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12957,7 +12957,7 @@ extern "C" void func_0096D140(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0096D180
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmSpooky_CStateChase_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12972,7 +12972,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0096D180(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmSpooky_CStateChase_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -12982,7 +12982,7 @@ extern "C" void func_0096D180(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0096D1C0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmSpooky_CStateReleased_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -12997,7 +12997,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0096D1C0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmSpooky_CStateReleased_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -13007,7 +13007,7 @@ extern "C" void func_0096D1C0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0096D200
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmSpooky_CStateCatched_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -13022,7 +13022,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0096D200(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmSpooky_CStateCatched_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -13032,7 +13032,7 @@ extern "C" void func_0096D200(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0096D240
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmSpooky_CStatePiyori_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -13047,7 +13047,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0096D240(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmSpooky_CStatePiyori_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -13057,7 +13057,7 @@ extern "C" void func_0096D240(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0096D280
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmSpooky_CStateDeath_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -13072,7 +13072,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0096D280(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmSpooky_CStateDeath_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -13082,7 +13082,7 @@ extern "C" void func_0096D280(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0096D2C0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmSpooky_CStateDamage_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -13097,7 +13097,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0096D2C0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmSpooky_CStateDamage_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -13107,7 +13107,7 @@ extern "C" void func_0096D2C0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0096D300
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmSpooky_CStateAttack_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -13122,7 +13122,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0096D300(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmSpooky_CStateAttack_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -13132,7 +13132,7 @@ extern "C" void func_0096D300(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0096D340
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmSpooky_CStateIdle_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -13147,7 +13147,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0096D340(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmSpooky_CStateIdle_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -13157,7 +13157,7 @@ extern "C" void func_0096D340(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0096D380
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmSpooky_CStateSpawn_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -13172,7 +13172,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0096D380(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmSpooky_CStateSpawn_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -13182,7 +13182,7 @@ extern "C" void func_0096D380(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0096D3C0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmSpooky_CStateSleep_vfunc01_ENM_NIGH
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -13197,7 +13197,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0096D3C0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmSpooky_CStateSleep_vfunc01_ENM_NIGH(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -13207,7 +13207,7 @@ extern "C" void func_0096D3C0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0098D180
+// SYMBOL: boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateGrapple_vfunc01_GAIA_1ST
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -13222,7 +13222,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0098D180(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateGrapple_vfunc01_GAIA_1ST(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -13232,7 +13232,7 @@ extern "C" void func_0098D180(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0098D1C0
+// SYMBOL: boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateDead_vfunc01_GAIA_1ST
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -13247,7 +13247,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0098D1C0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateDead_vfunc01_GAIA_1ST(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -13257,7 +13257,7 @@ extern "C" void func_0098D1C0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0098D200
+// SYMBOL: boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateDamage_vfunc01_GAIA_1ST
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -13272,7 +13272,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0098D200(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateDamage_vfunc01_GAIA_1ST(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -13282,7 +13282,7 @@ extern "C" void func_0098D200(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0098D240
+// SYMBOL: boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateAttack_vfunc01_GAIA_1ST
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -13297,7 +13297,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0098D240(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateAttack_vfunc01_GAIA_1ST(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -13307,7 +13307,7 @@ extern "C" void func_0098D240(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0098D280
+// SYMBOL: boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateIdle_vfunc01_GAIA_1ST
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -13322,7 +13322,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0098D280(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateIdle_vfunc01_GAIA_1ST(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -13332,7 +13332,7 @@ extern "C" void func_0098D280(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00995A60
+// SYMBOL: boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateAtk8_vfunc01_GAIA_2ND
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -13347,7 +13347,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00995A60(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateAtk8_vfunc01_GAIA_2ND(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -13357,7 +13357,7 @@ extern "C" void func_00995A60(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00995AA0
+// SYMBOL: boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateAtk7_vfunc01_GAIA_2ND
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -13372,7 +13372,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00995AA0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateAtk7_vfunc01_GAIA_2ND(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -13382,7 +13382,7 @@ extern "C" void func_00995AA0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00995AE0
+// SYMBOL: boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateAtkNormal_vfunc01_GAIA_2ND
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -13397,7 +13397,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00995AE0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateAtkNormal_vfunc01_GAIA_2ND(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -13407,7 +13407,7 @@ extern "C" void func_00995AE0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00995B20
+// SYMBOL: boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateOpenEye_vfunc01_GAIA_2ND
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -13422,7 +13422,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00995B20(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateOpenEye_vfunc01_GAIA_2ND(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -13432,7 +13432,7 @@ extern "C" void func_00995B20(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00995B60
+// SYMBOL: boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePiyo_vfunc01_GAIA_2ND
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -13447,7 +13447,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00995B60(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePiyo_vfunc01_GAIA_2ND(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -13457,7 +13457,7 @@ extern "C" void func_00995B60(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00995BA0
+// SYMBOL: boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateRoar_vfunc01_GAIA_2ND
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -13472,7 +13472,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00995BA0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateRoar_vfunc01_GAIA_2ND(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -13482,7 +13482,7 @@ extern "C" void func_00995BA0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00995BE0
+// SYMBOL: boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateDie_vfunc01_GAIA_2ND
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -13497,7 +13497,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00995BE0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateDie_vfunc01_GAIA_2ND(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -13507,7 +13507,7 @@ extern "C" void func_00995BE0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00995C20
+// SYMBOL: boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHit_vfunc01_GAIA_2ND
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -13522,7 +13522,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00995C20(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHit_vfunc01_GAIA_2ND(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -13532,7 +13532,7 @@ extern "C" void func_00995C20(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00995C60
+// SYMBOL: boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHitFront_vfunc01_GAIA_2ND
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -13547,7 +13547,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00995C60(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHitFront_vfunc01_GAIA_2ND(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -13557,7 +13557,7 @@ extern "C" void func_00995C60(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00995CA0
+// SYMBOL: boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateNoDamage_vfunc01_GAIA_2ND
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -13572,7 +13572,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00995CA0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateNoDamage_vfunc01_GAIA_2ND(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -13582,7 +13582,7 @@ extern "C" void func_00995CA0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00995CE0
+// SYMBOL: boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateDamage_vfunc01_GAIA_2ND
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -13597,7 +13597,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00995CE0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateDamage_vfunc01_GAIA_2ND(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -13607,7 +13607,7 @@ extern "C" void func_00995CE0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00995D20
+// SYMBOL: boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateAtkWait_vfunc01_GAIA_2ND
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -13622,7 +13622,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00995D20(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateAtkWait_vfunc01_GAIA_2ND(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -13632,7 +13632,7 @@ extern "C" void func_00995D20(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00995D60
+// SYMBOL: boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateWait_vfunc01_GAIA_2ND
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -13647,7 +13647,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00995D60(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateWait_vfunc01_GAIA_2ND(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -13657,7 +13657,7 @@ extern "C" void func_00995D60(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00998200
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggLancer_CStateDie_vfunc01_LANCER
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -13672,7 +13672,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00998200(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggLancer_CStateDie_vfunc01_LANCER(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -13682,7 +13682,7 @@ extern "C" void func_00998200(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00998240
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggLancer_CStateRockDamage_vfunc01_LANCER
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -13697,7 +13697,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00998240(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggLancer_CStateRockDamage_vfunc01_LANCER(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -13707,7 +13707,7 @@ extern "C" void func_00998240(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00998280
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggLancer_CStateDamage_vfunc01_LANCER
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -13722,7 +13722,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00998280(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggLancer_CStateDamage_vfunc01_LANCER(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -13732,7 +13732,7 @@ extern "C" void func_00998280(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_009982C0
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggLancer_CStateFootWorkQTE_vfunc01_LANCER
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -13747,7 +13747,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_009982C0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggLancer_CStateFootWorkQTE_vfunc01_LANCER(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -13782,7 +13782,7 @@ extern "C" void func_00998300(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00998340
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggLancer_CStateFootWorkTV_vfunc01_LANCER
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -13797,7 +13797,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00998340(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggLancer_CStateFootWorkTV_vfunc01_LANCER(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -13807,7 +13807,7 @@ extern "C" void func_00998340(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00998380
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggLancer_CStateWallCrash_vfunc01_LANCER
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -13822,7 +13822,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00998380(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggLancer_CStateWallCrash_vfunc01_LANCER(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -13832,7 +13832,7 @@ extern "C" void func_00998380(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_009983C0
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggLancer_CStateWallLaser_vfunc01_LANCER
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -13847,7 +13847,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_009983C0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggLancer_CStateWallLaser_vfunc01_LANCER(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -13857,7 +13857,7 @@ extern "C" void func_009983C0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00998400
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggLancer_CStateFootWorkWV_vfunc01_LANCER
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -13872,7 +13872,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00998400(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggLancer_CStateFootWorkWV_vfunc01_LANCER(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -13882,7 +13882,7 @@ extern "C" void func_00998400(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00998440
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggLancer_CStateWideLaserAttack_vfunc01_LANCER
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -13897,7 +13897,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00998440(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggLancer_CStateWideLaserAttack_vfunc01_LANCER(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -13907,7 +13907,7 @@ extern "C" void func_00998440(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00998480
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggLancer_CStateNapalmAttack_vfunc01_LANCER
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -13922,7 +13922,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00998480(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggLancer_CStateNapalmAttack_vfunc01_LANCER(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -13957,7 +13957,7 @@ extern "C" void func_009984C0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00998500
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggLancer_CStateFootWorkFV_vfunc01_LANCER
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -13972,7 +13972,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00998500(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggLancer_CStateFootWorkFV_vfunc01_LANCER(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -13982,7 +13982,7 @@ extern "C" void func_00998500(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_00998540
+// SYMBOL: boost_detail_sp_counted_impl_p_BossEggLancer_CStateSpawn_vfunc01_LANCER
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -13997,7 +13997,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_00998540(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossEggLancer_CStateSpawn_vfunc01_LANCER(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -14007,7 +14007,7 @@ extern "C" void func_00998540(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0099F6E0
+// SYMBOL: boost_detail_sp_counted_impl_p_BossMoray_CStateDie_vfunc01_MORAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -14022,7 +14022,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0099F6E0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossMoray_CStateDie_vfunc01_MORAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -14032,7 +14032,7 @@ extern "C" void func_0099F6E0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0099F720
+// SYMBOL: boost_detail_sp_counted_impl_p_BossMoray_CStateDamage_vfunc01_MORAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -14047,7 +14047,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0099F720(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossMoray_CStateDamage_vfunc01_MORAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -14057,7 +14057,7 @@ extern "C" void func_0099F720(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0099F760
+// SYMBOL: boost_detail_sp_counted_impl_p_BossMoray_CStateFreeze_vfunc01_MORAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -14072,7 +14072,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0099F760(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossMoray_CStateFreeze_vfunc01_MORAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -14082,7 +14082,7 @@ extern "C" void func_0099F760(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0099F7A0
+// SYMBOL: boost_detail_sp_counted_impl_p_BossMoray_CStateDrop_vfunc01_MORAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -14097,7 +14097,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0099F7A0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossMoray_CStateDrop_vfunc01_MORAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -14107,7 +14107,7 @@ extern "C" void func_0099F7A0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0099F7E0
+// SYMBOL: boost_detail_sp_counted_impl_p_BossMoray_CStateAttack_vfunc01_MORAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -14122,7 +14122,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0099F7E0(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossMoray_CStateAttack_vfunc01_MORAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -14132,7 +14132,7 @@ extern "C" void func_0099F7E0(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0099F820
+// SYMBOL: boost_detail_sp_counted_impl_p_BossMoray_CStateMove_vfunc01_MORAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -14147,7 +14147,7 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0099F820(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossMoray_CStateMove_vfunc01_MORAY(UnkHolder18* self) {
     delete self->unk18;
 }
 
@@ -14157,7 +14157,7 @@ extern "C" void func_0099F820(UnkHolder18* self) {
 // called with flags 1 (deleting). No relocations: all instances are byte-identical.
 // The enclosing class and the member function's real name are unknown; a free function with the
 // address-based name is used.
-// SYMBOL: func_0099F860
+// SYMBOL: boost_detail_sp_counted_impl_p_BossMoray_CStateSpawn_vfunc01_MORAY
 #include "common.h"
 #ifndef DEF_DELETE_MEMBER18_VSLOT14
 #define DEF_DELETE_MEMBER18_VSLOT14
@@ -14172,6 +14172,6 @@ struct UnkHolder18 {
     UnkPolyVslot14* unk18;
 };
 #endif
-extern "C" void func_0099F860(UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_BossMoray_CStateSpawn_vfunc01_MORAY(UnkHolder18* self) {
     delete self->unk18;
 }

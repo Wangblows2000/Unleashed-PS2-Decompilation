@@ -5,7 +5,7 @@ extern "C" void func_00985C90(Q*);
 extern "C" void func_00988630(Q*);
 extern "C" f32 func_001640A0(void*);
 extern "C" void func_00987A10(Q*);
-extern "C" void func_0099D000(void* s) {
+extern "C" void BossMoray_CStateMove_vfunc05_MORAY(void* s) {
     Q* q = func_00164070();
     func_00985C90(q);
     func_00988630(q);

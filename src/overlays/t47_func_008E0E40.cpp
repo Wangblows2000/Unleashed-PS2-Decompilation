@@ -118,7 +118,7 @@ inline void* GetMgr8E0E40() {
     }
     return D_00873234;
 }
-extern "C" void func_008E0E40(u8* arg) {
+extern "C" void EnmEggBlizzard_CStateAttack_vfunc05_ENM_DAY(u8* arg) {
     UnkVirt_008E0E40* o = func_00164070(arg);
     u8* p = (u8*)o;
     *(f32*)(arg + 0x5C) += func_001EC4E0(func_001640A0(arg));
