@@ -4,8 +4,11 @@ usage: gamelink.py ROOT_SYMBOL... -> build/game/{obj/*.o, objs.list, syms.ld, st
 Undefined func refs -> decomp file by address; D_XXXXXXXX -> absolute symbol (PS2 data window, see dc_psmem.h);
 SDK refs -> src/game/sdk_map.txt aliases; anything unresolved -> trap stub (reported, prints and halts)."""
 import os, re, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mwmangle
 HERE = os.path.dirname(os.path.abspath(__file__)); PORT = os.path.dirname(HERE); REPO = os.path.dirname(os.path.dirname(PORT))
 SRC = os.path.join(REPO, 'src'); OUT = os.path.join(PORT, 'build', 'game')
+BIN2ASM = os.environ.get('GAMELINK_BIN2ASM', '1') == '1'
 VTCSV = os.path.join(PORT, 'src', 'game', 'mw_vtables.csv')
 CXX = os.environ.get('KOS_CCPLUS', 'kos-c++')
 FLAGS = ['-c', '-O2', '-fno-exceptions', '-fno-rtti', '-fno-strict-aliasing', '-w', '-I' + os.path.join(REPO, 'include')]
@@ -38,13 +41,18 @@ def addr_of(sym, names):
     return int(m.group(1), 16) if m else names.get(sym)
 
 def compile_one(path, inst):
-    rel = os.path.relpath(path, SRC); tag = '' if inst is None else f'.{inst}'
+    rel = os.path.relpath(path, SRC) if path.startswith(SRC) else os.path.relpath(path, OUT); tag = '' if inst is None else f'.{inst}'
     obj = os.path.join(OUT, 'obj', rel + tag + '.o')
     defs = [] if inst is None else [f'-DFAMILY_INSTANCE={inst}']
     if not os.path.exists(obj) or os.path.getmtime(obj) < os.path.getmtime(path):
         os.makedirs(os.path.dirname(obj), exist_ok=True)
         src = path
-        if 'virtual' in open(path, errors='replace').read():   # MWCC C++ ABI rewrite (tools/mwabi.py)
+        if '/asm/' in path:   # MIPS asm fallback -> C (tools/mips2c.py)
+            src = os.path.join(OUT, 'mips2c', os.path.basename(path))
+            os.makedirs(os.path.dirname(src), exist_ok=True)
+            r = subprocess.run(['python3', os.path.join(HERE, 'mips2c.py'), path, src], capture_output=True, text=True)
+            if r.returncode: return None, 'mips2c: ' + r.stderr.strip()[-160:]
+        elif 'virtual' in open(path, errors='replace').read():   # MWCC C++ ABI rewrite (tools/mwabi.py)
             src = os.path.join(OUT, 'mwabi', rel.replace('.cpp', tag + '.cpp'))
             os.makedirs(os.path.dirname(src), exist_ok=True)
             r = subprocess.run([os.path.expanduser('~/src/venv/bin/python'), os.path.join(HERE, 'mwabi.py'), path, src] + defs + [f'--vtables={VTCSV}'] * os.path.exists(VTCSV),
@@ -52,34 +60,103 @@ def compile_one(path, inst):
             if r.returncode: return None, 'mwabi: ' + r.stderr.strip()[-160:]
         r = subprocess.run([CXX] + FLAGS + defs + [src, '-o', obj], capture_output=True, text=True)
         if r.returncode: return None, r.stderr.strip().splitlines()[-1] if r.stderr else 'error'
+        # decomp files may each define the game's operator new/delete (identical bodies): keep one
+        # D_XXXXXXXX storage lives in the mapped PS2 data window (syms.ld absolute symbols win over weak defs)
+        dsyms = [l.split()[-1] for l in subprocess.run(['sh-elf-nm', '--defined-only', obj], capture_output=True, text=True).stdout.splitlines()
+                 if re.match(r'^_D_[0-9A-F]{8}$', l.split()[-1])]
+        subprocess.run(['sh-elf-objcopy'] + [f'--weaken-symbol={w}' for w in ('__Znwj', '__Znaj', '__ZdlPv', '__ZdaPv', '__ZdlPvj')]
+                       + [f'--weaken-symbol={w}' for w in dsyms]
+                       # static construction is done by the ORIGINAL sinit table (run by game main via
+                       # func_00539FB0); GCC's own constructors for decomp globals must not also run at boot
+                       + ['--remove-section=.ctors', '--remove-section=.init_array', '--remove-section=.dtors',
+                          '--remove-section=.fini_array'] + [obj])
     return obj, None
+
+LIBC = {'mips_bad_jump', 'mips_trap_insn', '__register_global_object', 'abort', 'memcpy', 'memset', 'memmove', 'strlen', 'strcmp', 'strcpy', 'malloc', 'free', 'sqrtf', 'fabsf', 'sinf', 'cosf', 'atan2f', 'printf', 'sprintf', 'vsprintf'}
+
+def tsyms(obj):
+    r = subprocess.run(['sh-elf-nm', '--defined-only', obj], capture_output=True, text=True).stdout
+    return {l.split()[-1][1:] for l in r.splitlines() if len(l.split()) == 3 and l.split()[1] == 'T'}
 
 def nm(obj, flag):
     r = subprocess.run(['sh-elf-nm', flag, obj], capture_output=True, text=True).stdout
     return {l.split()[-1][1:] for l in r.splitlines() if l.strip() and l.split()[-1].startswith('_')}  # SH ELF: leading '_'
 
+def expand_roots(roots):
+    """'table:LO:HI' -> func_XXXXXXXX for every code pointer word in the data window range (e.g. the
+    static-initializer table 0x849AF0-0x84A0F0 run by func_00539FB0)."""
+    import struct
+    out = []
+    img = None
+    for r in roots:
+        if r.startswith('table:'):
+            if img is None: img = open(os.path.join(PORT, 'build', 'psdata.bin'), 'rb').read()
+            lo, hi = (int(x, 16) for x in r.split(':')[1:])
+            out += [f'func_{struct.unpack_from("<I", img, a - 0x00600000)[0]:08X}' for a in range(lo, hi, 4)]
+        else: out.append(r)
+    return out
+
 def main(roots):
+    roots = expand_roots(roots)
     by_addr, names, sdk = index()
-    want = list(roots); seen = set(); objs = []; addr_sym = {}; done_src = set(); defined = set(); undef = set(); fails = []; aliases = {}
+    want = list(roots); seen = set(); objs = []; addr_sym = {}; done_src = set(); defined = set(); undef = set(); fails = []; aliases = {}; mwref = {}; defmw = {}
     while want:
         s = want.pop()
         if s in seen: continue
         seen.add(s)
         a = addr_of(s, names)
+        if a is None and s.startswith('_Z'):     # GCC-mangled member -> MW name -> original address
+            cv = mwmangle.convert(s)
+            if cv and cv[0] in names: a = names[cv[0]]; mwref[s] = (a, cv[1])
+            else:   # placeholder names carry the address: method func_XXXXXXXX, class CC_/CD_<addr> ctor/dtor
+                m = re.search(r'\d+func_([0-9A-F]{8})E', s) or re.search(r'N\d+C[CD]_([0-9A-F]{8})(C[12]|D[012])E', s)
+                if m and cv: a = int(m.group(1), 16); mwref[s] = (a, cv[1])
         if a is None: continue
         if a in sdk: aliases[s] = sdk[a]; continue
-        for path, inst in by_addr.get(a, [])[:1]:
+        srcs = by_addr.get(a, [])
+        if not srcs and 0x000D0000 <= a < 0x008CEA00 and BIN2ASM:   # no decomp source: translate the original binary
+            gen = os.path.join(OUT, 'bin2asm', 'asm', f'func_{a:08X}.cpp'); os.makedirs(os.path.dirname(gen), exist_ok=True)
+            if not os.path.exists(gen):
+                r = subprocess.run([os.path.expanduser('~/src/venv/bin/python'), os.path.join(HERE, 'bin2asm.py'), f'{a:08X}'],
+                                   capture_output=True, text=True)
+                if r.returncode == 0: open(gen, 'w').write(r.stdout)
+            if os.path.exists(gen): srcs = [(gen, None)]
+        for path, inst in srcs[:1]:
             if (path, inst) in done_src: continue
             done_src.add((path, inst))
             obj, err = compile_one(path, inst)
             if not obj: fails.append((s, os.path.relpath(path, REPO), err)); continue
             objs.append(obj); dd = nm(obj, '--defined-only'); defined |= dd
             if s in dd: addr_sym[a] = s
+            for x in dd:
+                if addr_of(x, names) == a: addr_sym.setdefault(a, x)
+                cv = mwmangle.convert(x) if x.startswith('_Z') else None
+                if cv and cv[0] in names: defmw.setdefault(names[cv[0]], (x, cv[1]))
+            if a not in defmw and (inst is not None or ADDR_RE.search(path)):   # one-function unit: by position
+                cands = [(x, mwmangle.convert(x)) for x in sorted(dd) if x.startswith('_Z') and x in tsyms(obj)]
+                cands = [(x, c[1]) for x, c in cands if c]
+                pick = [c for c in cands if re.search(r'(C1|D1)E', c[0])] or [c for c in cands if c[1] == 'method']
+                if len(pick) == 1: defmw[a] = pick[0]
             for u in nm(obj, '-u'):
                 undef.add(u)
                 if not u.startswith('D_'): want.append(u)
+    undef |= {r for r in roots if r.startswith('func_')}   # unresolved roots get trap stubs (and fnptr patches)
     undef -= defined
-    data = sorted(u for u in undef if re.match(r'^D_[0-9A-F]{8}$', u))
+    wrappers = []   # MW destructors take (this, short flag): flag>0 -> operator delete (docs/COMPATIBILITY.md)
+    for g, (a, kind) in mwref.items():
+        if g in defined or a not in addr_sym: continue
+        if kind.startswith('dtor'): wrappers.append((g, addr_sym[a], 1 if kind == 'dtor0' else 0))
+        else: aliases[g] = addr_sym[a]
+    # extern "C" references (X_Construct / X_Destruct / func_ADDR) to members GCC defined under C++ names
+    cwrap = []
+    for u in sorted(undef - defined - set(aliases)):
+        a = addr_of(u, names)
+        if a is None or a not in defmw: continue
+        x, kind = defmw[a]
+        if kind == 'method': aliases[u] = x
+        else: cwrap.append((u, x, kind))
+    undef -= set(aliases) | {w[0] for w in wrappers} | {w[0] for w in cwrap}
+    data = sorted({u for u in undef | defined if re.match(r'^D_[0-9A-F]{8}$', u)})
     missing = sorted(u for u in undef if u not in data and u not in aliases)
     os.makedirs(OUT, exist_ok=True)
     open(os.path.join(OUT, 'objs.list'), 'w').write('\n'.join(objs) + '\n')
@@ -88,14 +165,32 @@ def main(roots):
         for s, t in sorted(aliases.items()): f.write(f'_{s} = _{t};\n')
     with open(os.path.join(OUT, 'stubs.c'), 'w') as f:
         f.write('/* generated by tools/gamelink.py: unresolved symbols trap */\n#include <stdio.h>\n#include <arch/arch.h>\n')
+        for g, t, fl in wrappers:
+            f.write(f'extern void *{t}(void *, int);\nvoid __mwdt_{t}_{fl}(void *p) __asm__("_{g}");\n'
+                    f'void __mwdt_{t}_{fl}(void *p) {{ {t}(p, {fl}); }}\n')
+        U = 'unsigned a1, unsigned a2, unsigned a3, unsigned t0, unsigned t1, unsigned t2, unsigned t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19'
+        A = 'a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19'
+        if cwrap: f.write('extern void func_000D6BF0(void *);  /* game operator delete (__dl__FPv) */\n')
+        for u, x, kind in cwrap:
+            if kind == 'ctor':   # MW constructors return this; GCC ones return void
+                f.write(f'typedef void (*{u}_t)(void *, {U});\nextern void {u}_impl(void) __asm__("_{x}");\n'
+                        f'void *{u}(void *p, {U}) {{ (({u}_t){u}_impl)(p, {A}); return p; }}\n')
+            else:                # MW destructor (this, short flag): flag>0 -> delete; returns this
+                f.write(f'extern void {u}_impl(void *) __asm__("_{x}");\n'
+                        f'void *{u}(void *p, int flag) {{ if (p) {{ {u}_impl(p); if ((short)flag > 0) func_000D6BF0(p); }} return p; }}\n')
         f.write('static void trap(const char *n) { printf("GAME: MISSING %s\\n", n); arch_exit(); }\n')
         for m in missing:
-            if re.match(r'^[A-Za-z_]\w*$', m) and not m.startswith('_Z'):
+            if m.startswith('_Z'):   # unresolved C++ member: trap under its exact mangled name
+                c = re.sub(r'\W', '_', m)
+                f.write(f'void trap_{c}(void) __asm__("_{m}");\nvoid trap_{c}(void) {{ trap("{m}"); }}\n')
+            elif re.match(r'^[A-Za-z_]\w*$', m) and (not m.startswith('_') or m in names) and m not in LIBC:
                 f.write(f'void {m}(void) {{ trap("{m}"); }}\n')
     # Code pointers inside the original data window (vtables, callback tables): words equal to the PS2 address
     # of a linked function are rewritten at boot to the SH-4 address (dc_psmem_patch).
     import struct
     img = open(os.path.join(PORT, 'build', 'psdata.bin'), 'rb').read(); lo = 0x00600000
+    for m in undef - defined:
+        if re.match(r'^func_[0-9A-F]{8}$', m) and m not in aliases: addr_sym.setdefault(int(m[5:], 16), m)
     pats = [(lo + i, addr_sym[w]) for i in range(0, len(img) - 3, 4)
             for w in [struct.unpack_from('<I', img, i)[0]] if w in addr_sym]
     with open(os.path.join(OUT, 'fnptr.c'), 'w') as f:

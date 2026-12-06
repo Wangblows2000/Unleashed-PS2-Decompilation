@@ -149,6 +149,10 @@ def simple(mn, o):
         t = 's32' if mn == 'div' else 'u32'
         return (f'if ((u32){R(src[1])}) {{ lo = (u64)(s64)(s32)(({t}){R(src[0])} / ({t}){R(src[1])}); '
                 f'hi = (u64)(s64)(s32)(({t}){R(src[0])} % ({t}){R(src[1])}); }}')
+    if mn == 'movz': return f'if ({R(o[2])} == 0) {R(o[0])} = {R(o[1])};'
+    if mn == 'movn': return f'if ({R(o[2])} != 0) {R(o[0])} = {R(o[1])};'
+    if mn in ('syscall', 'break', 'mfc0', 'mtc0', 'sync', 'ei', 'di', 'cache', 'psubb', 'eret'):
+        return f'mips_trap_insn("{mn}", __func__);'   # PS2 kernel/privileged: needs a platform replacement
     if mn == 'mfhi': return f'{R(o[0])} = hi;'
     if mn == 'mflo': return f'{R(o[0])} = lo;'
     # memory
@@ -228,6 +232,9 @@ def translate_func(name, body, decls, ret_float):
         if k == 'label': out.append(f'{mn}:;'); i += 1; continue
         if mn in BRANCH:
             ds = body[i + 1] if i + 1 < len(body) else ('ins', 'nop', [])
+            ds_label = None
+            if ds[0] == 'label':   # another branch targets this delay slot: emit it again after the label
+                ds_label = ds[1]; ds = body[i + 2] if i + 2 < len(body) else ('ins', 'nop', [])
             if ds[0] != 'ins' or ds[1] in BRANCH: raise Unsupported('delay slot')
             dss = simple(ds[1], ds[2])
             likely = mn in ('beql', 'bnel', 'blezl', 'bgtzl', 'bltzl', 'bgezl', 'bc1tl', 'bc1fl')
@@ -256,6 +263,12 @@ def translate_func(name, body, decls, ret_float):
                 if t not in labels: raise Unsupported('branch target ' + t)
                 if likely: out.append(f'if ({c}) {{ {dss} goto {t}; }}')
                 else: out.append(f'{{ int bc = ({c}); {dss} if (bc) goto {t}; }}')
+            if ds_label:
+                skip = f'{ds_label}_ds'
+                if not likely or mn not in ('beql', 'bnel', 'blezl', 'bgtzl', 'bltzl', 'bgezl', 'bc1tl', 'bc1fl'):
+                    out.append(f'goto {skip};')
+                out.append(f'{ds_label}:;'); out.append(dss); out.append(f'{skip}:;')
+                i += 3; continue
             i += 2; continue
         out.append(simple(mn, ops)); i += 1
     for m in re.finditer(r'q_(\w+)', '\n'.join(out)): used_q.add(m.group(1))
@@ -286,6 +299,7 @@ typedef uint32_t u32; typedef int32_t s32; typedef uint64_t u64; typedef int64_t
 typedef u32 (*MIPS_FN_I)(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
 typedef f32 (*MIPS_FN_F)(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
 extern "C" void mips_bad_jump(const char *fn, u32 target);
+extern "C" void mips_trap_insn(const char *insn, const char *fn);
 #define ULD_L(r, ea) do { u32 b_ = (ea) & ~7u; u32 n_ = (ea) & 7u; u64 w_ = *(u64*)b_; \\
     r = n_ == 7 ? w_ : (r & ((1ull << ((n_ + 1) * 8)) - 1)) | (w_ << ((7 - n_) * 8)); } while (0)
 #define ULD_R(r, ea) do { u32 b_ = (ea) & ~7u; u32 n_ = (ea) & 7u; u64 w_ = *(u64*)b_; \\

@@ -11,7 +11,7 @@ build/obj/%.o: src/%.c
 	kos-cc $(KOS_CFLAGS) -MMD -c $< -o $@
 
 # Retained original game code (decomp ../../src), closure resolved by tools/gamelink.py from GAME_ROOTS.
-GAME_ROOTS = func_004DEE60
+GAME_ROOTS = func_004DEE60 func_004FF610 table:0x00849AF0:0x0084A0F0
 build/game/objs.list: tools/gamelink.py src/game/sdk_map.txt Makefile
 	python3 tools/gamelink.py $(GAME_ROOTS)
 build/game/stubs.o: build/game/objs.list

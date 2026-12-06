@@ -1,3 +1,14 @@
 # PS2 SDK / libc functions (not decompiled) -> Dreamcast newlib/platform equivalents.
 # Format: <PS2 address> <DC symbol>  # evidence. Add only after checking the disassembly.
 0x00681890 strcmp   # EE-optimised newlib strcmp: 8/16-byte aligned word compare with 0x0101../0x8080.. NUL test, byte loop tail (show_asm.py 0x00681890)
+# CRI ADXF (library excluded from decomp) -> Dreamcast replacement src/platform/cri_adxf_dc.c.
+# Evidence: call sites/arguments in OnePs2Afs_InitAndWait 0x00504D20 and PS2Skeleton_vfunc08 callbacks (STRONG HYPOTHESIS, see cri_adxf_dc.h).
+0x006A03A8 ADXF_LoadPartitionNw
+0x006A0D90 ADXF_GetPtStat
+0x006A15C8 ADXF_Open
+0x006A1BF0 ADXF_OpenAfs
+0x006A1D38 ADXF_Close
+0x006A2370 ADXF_ReadNw
+0x006A29F8 ADXF_GetFsizeSct
+0x006A2D00 ADXF_GetStat
+0x0067ECC8 memset   # EE-optimised newlib memset: a0 dst, a1 masked to byte and replicated (dsll 8/or), a2 count, 16-byte aligned fast path (show_asm.py 0x0067ECC8)

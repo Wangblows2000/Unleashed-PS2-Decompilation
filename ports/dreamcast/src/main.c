@@ -44,6 +44,11 @@ int main(int argc, char **argv) {
         printf("UNLEASHED-DC: GetFileIdByPath adventure %d, test_tes_npc %d, bogus %d\n",
                func_004DEE60("load_etc/adventure.one"), func_004DEE60("load_etc/test_tes_npc.one"),
                func_004DEE60("load_etc/none.one"));
+        /* Original game main (asm fallback 0x004FF610, translated by tools/mips2c.py). */
+        extern unsigned func_004FF610(void);
+        printf("UNLEASHED-DC: entering original main\n");
+        func_004FF610();
+        printf("UNLEASHED-DC: original main returned\n");
     }
     {
         extern int showcase_run(int afs_id, const char *music, int frames);
