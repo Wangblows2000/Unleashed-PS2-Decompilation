@@ -21,7 +21,7 @@ def main():
     src, dst, defs = sys.argv[1], sys.argv[2], sys.argv[3:]
     text = open(src, encoding='utf-8', errors='replace').read()
     raw = text.encode('utf-8')
-    args = ['-x', 'c++', '-std=gnu++98', '--target=mipsel-unknown-elf', '-fsyntax-only', '-w',
+    args = ['-x', 'c++', '-std=gnu++11', '--target=mipsel-unknown-elf', '-fsyntax-only', '-w', '-Wno-error=address-of-temporary',
             '-I' + __import__('os').path.join(__import__('os').path.dirname(__file__), '..', '..', '..', 'include')] + defs
     tu = ci.Index.create().parse(src, args=args, unsaved_files=[(src, text)])
     errs = [d for d in tu.diagnostics if d.severity >= ci.Diagnostic.Error]
@@ -45,7 +45,14 @@ def main():
         own = methods(c)
         for m in own:
             if sig(m) not in slots: slots.append(sig(m))
-        d = {'cursor': c, 'slots': slots if (own or poly_base) else None, 'root': bool(own) and not poly_base}
+        pb = None
+        for b in bases(c):
+            if info(b)['slots'] is not None: pb = b; break
+        d = {'cursor': c, 'slots': slots if (own or poly_base) else None, 'root': bool(own) and not poly_base,
+             'vproot': None}
+        if d['slots'] is not None:
+            d['vproot'] = c.type.spelling if d['root'] else info(pb)['vproot']
+        d['vp'] = 'this->__mwvp' if d['root'] or not d['vproot'] else f"this->{d['vproot']}::__mwvp"
         classes[u] = d
         return d
     tokens_cache = {}
@@ -72,7 +79,7 @@ def main():
                 ps = [a.type.spelling for a in m.get_arguments()]
                 params = ', '.join(f'{p} __a{i}' for i, p in enumerate(ps))
                 fty = f'{rt} (*)(void*{"".join(", " + p for p in ps)})'
-                call = f'(({fty})((void**)this->__mwvp)[{2 + n}])((void*)this{"".join(f", __a{i}" for i in range(len(ps)))})'
+                call = f'(({fty})((void**){d["vp"]})[{2 + n}])((void*)this{"".join(f", __a{i}" for i in range(len(ps)))})'
                 disp.append(f'{rt} __mw_{m.spelling}({params}) {{ return {call}; }} ')
             end = c.extent.end.offset - 1  # before '}'
             while raw[end:end + 1] != b'}': end -= 1
