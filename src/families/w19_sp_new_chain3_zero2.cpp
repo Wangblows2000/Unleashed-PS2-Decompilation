@@ -8,7 +8,7 @@
 // final class CPlayerSpeedStatePressDead; CPlayerSpeedContext_CStateSpeedBase zeroes the 64-bit value at +0x60. Heap-allocated shared_count (impl vtable 0084D710; fixed base
 // vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in
 // boost_shared_ptr_new. Names and fields UNKNOWN.
-// SYMBOL: func_001A81F0
+// SYMBOL: CPlayerSpeedStatePressDead_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -69,7 +69,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CPlayerSpeedStatePressDead* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A81F0() {
+extern "C" UnkSharedPtr CPlayerSpeedStatePressDead_MakeSharedPtr() {
     return UnkSharedPtr(new CPlayerSpeedStatePressDead());
 }
 #endif
@@ -81,7 +81,7 @@ extern "C" UnkSharedPtr func_001A81F0() {
 // final class CSonicStateLightSpeedDash; CPlayerSpeedContext_CStateSpeedBase zeroes the 64-bit value at +0x60. Heap-allocated shared_count (impl vtable 0084D6B0; fixed base
 // vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in
 // boost_shared_ptr_new. Names and fields UNKNOWN.
-// SYMBOL: func_001A88F0
+// SYMBOL: CSonicStateLightSpeedDash_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -142,7 +142,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CSonicStateLightSpeedDash* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A88F0() {
+extern "C" UnkSharedPtr CSonicStateLightSpeedDash_MakeSharedPtr() {
     return UnkSharedPtr(new CSonicStateLightSpeedDash());
 }
 #endif
@@ -154,7 +154,7 @@ extern "C" UnkSharedPtr func_001A88F0() {
 // final class CSonicStateBobsleigh; CPlayerSpeedContext_CStateSpeedBase zeroes the 64-bit value at +0x60. Heap-allocated shared_count (impl vtable 0084D1B0; fixed base
 // vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in
 // boost_shared_ptr_new. Names and fields UNKNOWN.
-// SYMBOL: func_001AD5C0
+// SYMBOL: CSonicStateBobsleigh_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -215,7 +215,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CSonicStateBobsleigh* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001AD5C0() {
+extern "C" UnkSharedPtr CSonicStateBobsleigh_MakeSharedPtr() {
     return UnkSharedPtr(new CSonicStateBobsleigh());
 }
 #endif

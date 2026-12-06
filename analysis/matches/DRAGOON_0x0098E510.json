@@ -10,6 +10,18 @@
   "words_total": 356,
   "reasons": [],
   "symbols": {
+    "BossEggDragoon_CState_Damage_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON": "0x00993660",
+    "BossEggDragoon_CState_Dead_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON": "0x009937E0",
+    "BossEggDragoon_CState_DrillCrush_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON": "0x00992EA0",
+    "BossEggDragoon_CState_Electric_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON": "0x009934D0",
+    "BossEggDragoon_CState_Escape_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON": "0x00992D20",
+    "BossEggDragoon_CState_Excite_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON": "0x00992A10",
+    "BossEggDragoon_CState_Fall_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON": "0x00993030",
+    "BossEggDragoon_CState_Gatling_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON": "0x009931B0",
+    "BossEggDragoon_CState_Ice_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON": "0x00993340",
+    "BossEggDragoon_CState_Idle_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON": "0x00992890",
+    "BossEggDragoon_CState_Move_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON": "0x00992B90",
+    "BossEggDragoon_CState_Start_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON": "0x00992710",
     "D_00872CE8": "0x00872CE8",
     "D_0099ACD8": "0x0099ACD8",
     "D_0099ACE8": "0x0099ACE8",
@@ -27,19 +39,7 @@
     "__dt__20CO_0098B680_0098C4C0Fv": "0x0098C4C0",
     "func_00161CB0": "0x00161CB0",
     "func_001620C0": "0x001620C0",
-    "func_00163B50": "0x00163B50",
-    "func_00992710": "0x00992710",
-    "func_00992890": "0x00992890",
-    "func_00992A10": "0x00992A10",
-    "func_00992B90": "0x00992B90",
-    "func_00992D20": "0x00992D20",
-    "func_00992EA0": "0x00992EA0",
-    "func_00993030": "0x00993030",
-    "func_009931B0": "0x009931B0",
-    "func_00993340": "0x00993340",
-    "func_009934D0": "0x009934D0",
-    "func_00993660": "0x00993660",
-    "func_009937E0": "0x009937E0"
+    "func_00163B50": "0x00163B50"
   },
   "relocations": [
     {
@@ -60,7 +60,7 @@
     {
       "offset": "0x40",
       "type": "R_MIPS_26",
-      "symbol": "func_00992710"
+      "symbol": "BossEggDragoon_CState_Start_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON"
     },
     {
       "offset": "0x50",
@@ -90,7 +90,7 @@
     {
       "offset": "0xa4",
       "type": "R_MIPS_26",
-      "symbol": "func_00992890"
+      "symbol": "BossEggDragoon_CState_Idle_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON"
     },
     {
       "offset": "0xb4",
@@ -120,7 +120,7 @@
     {
       "offset": "0x104",
       "type": "R_MIPS_26",
-      "symbol": "func_00992A10"
+      "symbol": "BossEggDragoon_CState_Excite_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON"
     },
     {
       "offset": "0x114",
@@ -150,7 +150,7 @@
     {
       "offset": "0x164",
       "type": "R_MIPS_26",
-      "symbol": "func_00992B90"
+      "symbol": "BossEggDragoon_CState_Move_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON"
     },
     {
       "offset": "0x174",
@@ -180,7 +180,7 @@
     {
       "offset": "0x1c4",
       "type": "R_MIPS_26",
-      "symbol": "func_00992D20"
+      "symbol": "BossEggDragoon_CState_Escape_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON"
     },
     {
       "offset": "0x1d4",
@@ -210,7 +210,7 @@
     {
       "offset": "0x224",
       "type": "R_MIPS_26",
-      "symbol": "func_00992EA0"
+      "symbol": "BossEggDragoon_CState_DrillCrush_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON"
     },
     {
       "offset": "0x234",
@@ -240,7 +240,7 @@
     {
       "offset": "0x284",
       "type": "R_MIPS_26",
-      "symbol": "func_00993030"
+      "symbol": "BossEggDragoon_CState_Fall_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON"
     },
     {
       "offset": "0x294",
@@ -270,7 +270,7 @@
     {
       "offset": "0x2e4",
       "type": "R_MIPS_26",
-      "symbol": "func_009931B0"
+      "symbol": "BossEggDragoon_CState_Gatling_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON"
     },
     {
       "offset": "0x2f4",
@@ -300,7 +300,7 @@
     {
       "offset": "0x344",
       "type": "R_MIPS_26",
-      "symbol": "func_00993340"
+      "symbol": "BossEggDragoon_CState_Ice_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON"
     },
     {
       "offset": "0x354",
@@ -330,7 +330,7 @@
     {
       "offset": "0x3a4",
       "type": "R_MIPS_26",
-      "symbol": "func_009934D0"
+      "symbol": "BossEggDragoon_CState_Electric_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON"
     },
     {
       "offset": "0x3b4",
@@ -360,7 +360,7 @@
     {
       "offset": "0x404",
       "type": "R_MIPS_26",
-      "symbol": "func_00993660"
+      "symbol": "BossEggDragoon_CState_Damage_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON"
     },
     {
       "offset": "0x414",
@@ -390,7 +390,7 @@
     {
       "offset": "0x464",
       "type": "R_MIPS_26",
-      "symbol": "func_009937E0"
+      "symbol": "BossEggDragoon_CState_Dead_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON"
     },
     {
       "offset": "0x474",
@@ -820,13 +820,13 @@
     "executable_sha256": "d92b121e4d49570d3cc3b7d21c2e06268f9212e3dd815dee132cea03956b9988",
     "original_bytes_sha256": "d9f9052f8d84de7a6c0f6d0ba5988f729a3ef4fc4ed9a9bba1febf039615d0be",
     "source": "src/overlays/t39_func_0098E510.cpp",
-    "source_sha256": "b53237d2db805691c8c8372eccba8bbbd963a4c860373e99484fc458180e3cd4",
+    "source_sha256": "e95945d7da0ab9bc649b10fe524fa4abf8f434c376818894f294d33345c8f76f",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "c71061acf0bb1a5810645f9b194000cd4db9aaf6bd658ff2360240dd23682b65",
+    "object_sha256": "c25172ab433bf474472f9362b8f2ecf4a52371fb0473645b022a2ae35de6310c",
     "compiled_function_sha256": "2b3ace27c199ebf4bb2c8e5f8481ac73565c5f023aae3db55ae9adb672287b87"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

@@ -2,7 +2,7 @@
  "template": "src/templates/w15_reg_states7.cpp",
  "template_sha256": "27f8c1d00dd80b5649c0a6575f30f3ae3a9a486a82d8ef2c1b2be011b0c960b1",
  "generated_source": "src/families/w15_reg_states7.cpp",
- "generated_source_sha256": "eb40d66be5cdd4041382673092af3fc1756b8094af5feda2f4eeec52fbb960e2",
+ "generated_source_sha256": "ca1c2fd7b828b510d25feb715f2eb275f7474bcff69ae9e26bb564ce15de5d64",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -29,21 +29,22 @@
     "D_0093D650": "0x0093D650",
     "D_0093D660": "0x0093D660",
     "D_0093D670": "0x0093D670",
+    "EnmEggFlame_CStateAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x008DFCF0",
+    "EnmEggFlame_CStatePreAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x008DFE70",
+    "EnmEggTyphoon_CStateDamage_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x008DF530",
+    "EnmEggTyphoon_CStateExplode_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x008DFB00",
+    "EnmEggTyphoon_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x008DF290",
+    "EnmEggTyphoon_CStateOverheat_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x008DF910",
+    "EnmEggTyphoon_CStateTurn_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x008DF720",
     "__ct__20CO_008D2510_008D3660FUi": "0x008D2510",
     "__dt__20CO_008D2510_008D3660Fv": "0x008D3660",
     "func_00161CB0": "0x00161CB0",
-    "func_00163B50": "0x00163B50",
-    "func_008DF290": "0x008DF290",
-    "func_008DF530": "0x008DF530",
-    "func_008DF720": "0x008DF720",
-    "func_008DF910": "0x008DF910",
-    "func_008DFB00": "0x008DFB00",
-    "func_008DFCF0": "0x008DFCF0",
-    "func_008DFE70": "0x008DFE70"
+    "func_00163B50": "0x00163B50"
    },
    "original_bytes_sha256": "87e576151a0b9b9776d3efd970616e8630b7f59e634d54c4f321061f8003ae64",
    "compiled_function_sha256": "efafded2e1c61b63696a686e64fd91a3055a99033b469f9b990b9d7a606fa325",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008DE530"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
@@ -62,21 +63,22 @@
     "D_0093DB38": "0x0093DB38",
     "D_0093DB48": "0x0093DB48",
     "D_0093DB58": "0x0093DB58",
+    "EnmEggBlizzard_CStateAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x008E1280",
+    "EnmEggBlizzard_CStatePreAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x008E1400",
+    "EnmEggTyphoon_CStateDamage_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x008DF530",
+    "EnmEggTyphoon_CStateExplode_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x008DFB00",
+    "EnmEggTyphoon_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x008DF290",
+    "EnmEggTyphoon_CStateOverheat_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x008DF910",
+    "EnmEggTyphoon_CStateTurn_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x008DF720",
     "__ct__20CO_008D2510_008D3660FUi": "0x008D2510",
     "__dt__20CO_008D2510_008D3660Fv": "0x008D3660",
     "func_00161CB0": "0x00161CB0",
-    "func_00163B50": "0x00163B50",
-    "func_008DF290": "0x008DF290",
-    "func_008DF530": "0x008DF530",
-    "func_008DF720": "0x008DF720",
-    "func_008DF910": "0x008DF910",
-    "func_008DFB00": "0x008DFB00",
-    "func_008E1280": "0x008E1280",
-    "func_008E1400": "0x008E1400"
+    "func_00163B50": "0x00163B50"
    },
    "original_bytes_sha256": "18ede80fa4c8ba8fd374ab7f316201ea7933a654649f5c9d725d0c1b5b280689",
    "compiled_function_sha256": "efafded2e1c61b63696a686e64fd91a3055a99033b469f9b990b9d7a606fa325",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008E0830"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
@@ -95,21 +97,22 @@
     "D_0093DE60": "0x0093DE60",
     "D_0093DE70": "0x0093DE70",
     "D_0093DE80": "0x0093DE80",
+    "EnmSpinnerBase_CStateAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x008E6B80",
+    "EnmSpinnerBase_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x008E62C0",
     "__ct__20CO_008D2510_008D3660FUi": "0x008D2510",
     "__dt__20CO_008D2510_008D3660Fv": "0x008D3660",
     "func_00161CB0": "0x00161CB0",
     "func_00163B50": "0x00163B50",
-    "func_008E62C0": "0x008E62C0",
     "func_008E6440": "0x008E6440",
     "func_008E6610": "0x008E6610",
     "func_008E67E0": "0x008E67E0",
     "func_008E69A0": "0x008E69A0",
-    "func_008E6B80": "0x008E6B80",
     "func_008E6D00": "0x008E6D00"
    },
    "original_bytes_sha256": "f044b5f711120e0fc818a37770e27a5fa2e7181c5e16bfb50e94d3687a34163a",
    "compiled_function_sha256": "dc3ae47c91992932660c42bf6b147a652b1c5560a99f699b04d3a70704f2188b",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008E2910"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
@@ -128,21 +131,22 @@
     "D_0093EDD0": "0x0093EDD0",
     "D_0093EDE0": "0x0093EDE0",
     "D_0093EDF8": "0x0093EDF8",
+    "EnmMoleCannon_CStateAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x008EE5E0",
+    "EnmMoleCannon_CStateDamage_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x008EE760",
+    "EnmMoleCannon_CStateHide_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x008EEA60",
+    "EnmMoleCannon_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x008EE160",
+    "EnmMoleCannon_CStateOverheat_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x008EE8E0",
+    "EnmMoleCannon_CStateSpawnIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x008EE460",
+    "EnmMoleCannon_CStateSpawn_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x008EE2E0",
     "__ct__20CO_008D2510_008D3660FUi": "0x008D2510",
     "__dt__20CO_008D2510_008D3660Fv": "0x008D3660",
     "func_00161CB0": "0x00161CB0",
-    "func_00163B50": "0x00163B50",
-    "func_008EE160": "0x008EE160",
-    "func_008EE2E0": "0x008EE2E0",
-    "func_008EE460": "0x008EE460",
-    "func_008EE5E0": "0x008EE5E0",
-    "func_008EE760": "0x008EE760",
-    "func_008EE8E0": "0x008EE8E0",
-    "func_008EEA60": "0x008EEA60"
+    "func_00163B50": "0x00163B50"
    },
    "original_bytes_sha256": "7b5d6219c76a8b2283ea8c4345682f17187b351d34cea8296cec934360787b10",
    "compiled_function_sha256": "e769cc3a99ef6549f5c30162af8710aaf5368da8ab96953630b5573e9bab0cb5",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008EC0A0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
@@ -161,23 +165,25 @@
     "D_00946D68": "0x00946D68",
     "D_00946D78": "0x00946D78",
     "D_00946D88": "0x00946D88",
+    "EnmEggTyphoon_CStateAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x0093B3B0",
+    "EnmEggTyphoon_CStateDamage_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x008DF530",
+    "EnmEggTyphoon_CStateExplode_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x008DFB00",
+    "EnmEggTyphoon_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x008DF290",
+    "EnmEggTyphoon_CStateOverheat_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x008DF910",
+    "EnmEggTyphoon_CStatePreAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x0093B530",
+    "EnmEggTyphoon_CStateTurn_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x008DF720",
     "__ct__20CO_008D2510_008D3660FUi": "0x008D2510",
     "__dt__20CO_008D2510_008D3660Fv": "0x008D3660",
     "func_00161CB0": "0x00161CB0",
-    "func_00163B50": "0x00163B50",
-    "func_008DF290": "0x008DF290",
-    "func_008DF530": "0x008DF530",
-    "func_008DF720": "0x008DF720",
-    "func_008DF910": "0x008DF910",
-    "func_008DFB00": "0x008DFB00",
-    "func_0093B3B0": "0x0093B3B0",
-    "func_0093B530": "0x0093B530"
+    "func_00163B50": "0x00163B50"
    },
    "original_bytes_sha256": "cb3c369e17ba7f76633035ffdbbc5cb300f5a0c55cdd90a5a8c2608c1f9231dd",
    "compiled_function_sha256": "efafded2e1c61b63696a686e64fd91a3055a99033b469f9b990b9d7a606fa325",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0093A350"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

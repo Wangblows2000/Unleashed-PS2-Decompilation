@@ -7,7 +7,7 @@
 // constructor CC_00176CF0(1), own vtable CSonicContext_CStateSquat, whose inline constructor then calls func_00176C80(this, 4).
 // Heap-allocated shared_count (impl vtable 0084DC50; fixed base vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure
 // path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new. Names and fields UNKNOWN.
-// SYMBOL: func_001A3060
+// SYMBOL: CSonicContext_CStateSquat_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -58,7 +58,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CSonicContext_CStateSquat* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A3060() {
+extern "C" UnkSharedPtr CSonicContext_CStateSquat_MakeSharedPtr() {
     return UnkSharedPtr(new CSonicContext_CStateSquat());
 }
 #endif
@@ -69,7 +69,7 @@ extern "C" UnkSharedPtr func_001A3060() {
 // constructor CC_00176CF0(1), own vtable CSonicContext_CStateStandToSquat, whose inline constructor then calls func_00176C80(this, 4).
 // Heap-allocated shared_count (impl vtable 0084D570; fixed base vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure
 // path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new. Names and fields UNKNOWN.
-// SYMBOL: func_001A9C20
+// SYMBOL: CSonicContext_CStateStandToSquat_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -120,7 +120,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CSonicContext_CStateStandToSquat* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A9C20() {
+extern "C" UnkSharedPtr CSonicContext_CStateStandToSquat_MakeSharedPtr() {
     return UnkSharedPtr(new CSonicContext_CStateStandToSquat());
 }
 #endif
@@ -131,7 +131,7 @@ extern "C" UnkSharedPtr func_001A9C20() {
 // constructor CC_00176CF0(1), own vtable CSonicContext_CStateSlidingToSquat, whose inline constructor then calls func_00176C80(this, 4).
 // Heap-allocated shared_count (impl vtable 0084D530; fixed base vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure
 // path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new. Names and fields UNKNOWN.
-// SYMBOL: func_001AA010
+// SYMBOL: CSonicContext_CStateSlidingToSquat_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -182,7 +182,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CSonicContext_CStateSlidingToSquat* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001AA010() {
+extern "C" UnkSharedPtr CSonicContext_CStateSlidingToSquat_MakeSharedPtr() {
     return UnkSharedPtr(new CSonicContext_CStateSlidingToSquat());
 }
 #endif
@@ -193,7 +193,7 @@ extern "C" UnkSharedPtr func_001AA010() {
 // constructor CC_00176CF0(1), own vtable CSonicContext_CStateSquatWalk, whose inline constructor then calls func_00176C80(this, 4).
 // Heap-allocated shared_count (impl vtable 0084D510; fixed base vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure
 // path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new. Names and fields UNKNOWN.
-// SYMBOL: func_001AA210
+// SYMBOL: CSonicContext_CStateSquatWalk_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -244,7 +244,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CSonicContext_CStateSquatWalk* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001AA210() {
+extern "C" UnkSharedPtr CSonicContext_CStateSquatWalk_MakeSharedPtr() {
     return UnkSharedPtr(new CSonicContext_CStateSquatWalk());
 }
 #endif

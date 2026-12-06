@@ -48,7 +48,7 @@ extern "C" s32 func_00279020(O_008F28F0* o, const C_008621F8* v);
 extern "C" s32 func_00279060(O_008F28F0* o, s32 a, s32 b, s32 c);
 extern "C" s32 func_002AEC70(void* p, C_008621F8* v, f32 r);
 extern "C" M_008F28F0 func_001FA2C0(s32 yaw);
-extern "C" void func_001F9E70(M_008F28F0* d, const M_008F28F0* s);
+extern "C" void Matrix4_Multiply_InPlace(M_008F28F0* d, const M_008F28F0* s);
 extern "C" C_008621F8 func_001F9C80(const M_008F28F0* m);
 extern "C" Q_008F28F0 func_001F8BE0(const C_008621F8* a, const C_008621F8* b);
 extern "C" C_008621F8 func_001F93C0(const C_008621F8* v);
@@ -77,7 +77,7 @@ extern "C" void func_008F28F0(O_008F28F0* self) {
     Q_008F28F0 rot = D_007C2DC0;
     if (!(b.y - 1.2f < c.y)) {
         M_008F28F0 m = *self->v24();
-        func_001F9E70(&m, &func_001FA2C0(yaw));
+        Matrix4_Multiply_InPlace(&m, &func_001FA2C0(yaw));
         C_008621F8 fwd = func_001F9C80(&m);
         Q_008F28F0 side = func_001F8BE0(&fwd, &C_008621F8(0.0f, 0.0f, 1.0f));
         C_008621F8 n = func_001F93C0(&C_008621F8(func_008D0AE0(&b, &c)));

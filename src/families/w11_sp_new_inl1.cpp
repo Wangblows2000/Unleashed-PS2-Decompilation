@@ -7,7 +7,7 @@
 // inline: out-of-line base constructor CC_00177830, then one inline vtable store CSonicContext_CStateJumpShort. Boost pieces
 // are placeholders (main or overlay copies): 0084A720 sp_counted_base, 0084DD50 sp_counted_impl_p<T>, 0084A6A0 exception,
 // 0084A6B0 bad_alloc, 000D15C0 throw_exception, 000E9D30 sp_enable_shared_from_this. Delete through virtual slot 3.
-// SYMBOL: func_001A2110
+// SYMBOL: CSonicContext_CStateJumpShort_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -54,7 +54,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CSonicContext_CStateJumpShort* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A2110() {
+extern "C" UnkSharedPtr CSonicContext_CStateJumpShort_MakeSharedPtr() {
     return UnkSharedPtr(new CSonicContext_CStateJumpShort());
 }
 #endif
@@ -65,7 +65,7 @@ extern "C" UnkSharedPtr func_001A2110() {
 // inline: out-of-line base constructor CC_00176E30, then one inline vtable store CSonicContext_CStateBrake. Boost pieces
 // are placeholders (main or overlay copies): 0084A720 sp_counted_base, 0084DCF0 sp_counted_impl_p<T>, 0084A6A0 exception,
 // 0084A6B0 bad_alloc, 000D15C0 throw_exception, 000E9D30 sp_enable_shared_from_this. Delete through virtual slot 3.
-// SYMBOL: func_001A26F0
+// SYMBOL: CSonicContext_CStateBrake_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -112,7 +112,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CSonicContext_CStateBrake* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A26F0() {
+extern "C" UnkSharedPtr CSonicContext_CStateBrake_MakeSharedPtr() {
     return UnkSharedPtr(new CSonicContext_CStateBrake());
 }
 #endif
@@ -123,7 +123,7 @@ extern "C" UnkSharedPtr func_001A26F0() {
 // inline: out-of-line base constructor CC_00177350, then one inline vtable store CSonicContext_CStateBrakeEnd. Boost pieces
 // are placeholders (main or overlay copies): 0084A720 sp_counted_base, 0084DCD0 sp_counted_impl_p<T>, 0084A6A0 exception,
 // 0084A6B0 bad_alloc, 000D15C0 throw_exception, 000E9D30 sp_enable_shared_from_this. Delete through virtual slot 3.
-// SYMBOL: func_001A28E0
+// SYMBOL: CSonicContext_CStateBrakeEnd_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -170,7 +170,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CSonicContext_CStateBrakeEnd* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A28E0() {
+extern "C" UnkSharedPtr CSonicContext_CStateBrakeEnd_MakeSharedPtr() {
     return UnkSharedPtr(new CSonicContext_CStateBrakeEnd());
 }
 #endif
@@ -181,7 +181,7 @@ extern "C" UnkSharedPtr func_001A28E0() {
 // inline: out-of-line base constructor CC_0020AAB0, then one inline vtable store CPlayerSpeedStateDamageMiddleDown. Boost pieces
 // are placeholders (main or overlay copies): 0084A720 sp_counted_base, 0084DB70 sp_counted_impl_p<T>, 0084A6A0 exception,
 // 0084A6B0 bad_alloc, 000D15C0 throw_exception, 000E9D30 sp_enable_shared_from_this. Delete through virtual slot 3.
-// SYMBOL: func_001A3F50
+// SYMBOL: CPlayerSpeedStateDamageMiddleDown_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -228,7 +228,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CPlayerSpeedStateDamageMiddleDown* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A3F50() {
+extern "C" UnkSharedPtr CPlayerSpeedStateDamageMiddleDown_MakeSharedPtr() {
     return UnkSharedPtr(new CPlayerSpeedStateDamageMiddleDown());
 }
 #endif
@@ -239,7 +239,7 @@ extern "C" UnkSharedPtr func_001A3F50() {
 // inline: out-of-line base constructor CC_00209F30, then one inline vtable store CPlayerSpeedStateCrashWall. Boost pieces
 // are placeholders (main or overlay copies): 0084A720 sp_counted_base, 0084DB50 sp_counted_impl_p<T>, 0084A6A0 exception,
 // 0084A6B0 bad_alloc, 000D15C0 throw_exception, 000E9D30 sp_enable_shared_from_this. Delete through virtual slot 3.
-// SYMBOL: func_001A41B0
+// SYMBOL: CPlayerSpeedStateCrashWall_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -286,7 +286,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CPlayerSpeedStateCrashWall* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A41B0() {
+extern "C" UnkSharedPtr CPlayerSpeedStateCrashWall_MakeSharedPtr() {
     return UnkSharedPtr(new CPlayerSpeedStateCrashWall());
 }
 #endif
@@ -297,7 +297,7 @@ extern "C" UnkSharedPtr func_001A41B0() {
 // inline: out-of-line base constructor CC_0020AAB0, then one inline vtable store CPlayerSpeedStateCrashWallDown. Boost pieces
 // are placeholders (main or overlay copies): 0084A720 sp_counted_base, 0084DB30 sp_counted_impl_p<T>, 0084A6A0 exception,
 // 0084A6B0 bad_alloc, 000D15C0 throw_exception, 000E9D30 sp_enable_shared_from_this. Delete through virtual slot 3.
-// SYMBOL: func_001A4410
+// SYMBOL: CPlayerSpeedStateCrashWallDown_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -344,7 +344,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CPlayerSpeedStateCrashWallDown* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A4410() {
+extern "C" UnkSharedPtr CPlayerSpeedStateCrashWallDown_MakeSharedPtr() {
     return UnkSharedPtr(new CPlayerSpeedStateCrashWallDown());
 }
 #endif
@@ -355,7 +355,7 @@ extern "C" UnkSharedPtr func_001A4410() {
 // inline: out-of-line base constructor CC_00209F30, then one inline vtable store CPlayerSpeedStateCrashWallSlight. Boost pieces
 // are placeholders (main or overlay copies): 0084A720 sp_counted_base, 0084DB10 sp_counted_impl_p<T>, 0084A6A0 exception,
 // 0084A6B0 bad_alloc, 000D15C0 throw_exception, 000E9D30 sp_enable_shared_from_this. Delete through virtual slot 3.
-// SYMBOL: func_001A4600
+// SYMBOL: CPlayerSpeedStateCrashWallSlight_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -402,7 +402,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CPlayerSpeedStateCrashWallSlight* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A4600() {
+extern "C" UnkSharedPtr CPlayerSpeedStateCrashWallSlight_MakeSharedPtr() {
     return UnkSharedPtr(new CPlayerSpeedStateCrashWallSlight());
 }
 #endif
@@ -413,7 +413,7 @@ extern "C" UnkSharedPtr func_001A4600() {
 // inline: out-of-line base constructor CC_002DF920, then one inline vtable store CSonicStateShoesSliding. Boost pieces
 // are placeholders (main or overlay copies): 0084A720 sp_counted_base, 0084D630 sp_counted_impl_p<T>, 0084A6A0 exception,
 // 0084A6B0 bad_alloc, 000D15C0 throw_exception, 000E9D30 sp_enable_shared_from_this. Delete through virtual slot 3.
-// SYMBOL: func_001A9090
+// SYMBOL: CSonicStateShoesSliding_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -460,7 +460,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CSonicStateShoesSliding* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A9090() {
+extern "C" UnkSharedPtr CSonicStateShoesSliding_MakeSharedPtr() {
     return UnkSharedPtr(new CSonicStateShoesSliding());
 }
 #endif
@@ -471,7 +471,7 @@ extern "C" UnkSharedPtr func_001A9090() {
 // inline: out-of-line base constructor CC_0020AAB0, then one inline vtable store CPlayerSpeedStateCrashWallRecover. Boost pieces
 // are placeholders (main or overlay copies): 0084A720 sp_counted_base, 0084D4F0 sp_counted_impl_p<T>, 0084A6A0 exception,
 // 0084A6B0 bad_alloc, 000D15C0 throw_exception, 000E9D30 sp_enable_shared_from_this. Delete through virtual slot 3.
-// SYMBOL: func_001AA410
+// SYMBOL: CPlayerSpeedStateCrashWallRecover_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -518,7 +518,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CPlayerSpeedStateCrashWallRecover* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001AA410() {
+extern "C" UnkSharedPtr CPlayerSpeedStateCrashWallRecover_MakeSharedPtr() {
     return UnkSharedPtr(new CPlayerSpeedStateCrashWallRecover());
 }
 #endif

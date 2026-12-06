@@ -5,7 +5,7 @@ extern "C" void func_000DFAD0(void);
 extern "C" void func_000E05F0(void);
 extern "C" void func_000F60E0(void);
 extern "C" void func_000F6240(void);
-extern "C" void func_001F9E70(void);
+extern "C" void Matrix4_Multiply_InPlace(void);
 extern "C" void func_001FA1B0(void);
 extern "C" void func_001FA390(void);
 extern "C" void func_001FA410(void);
@@ -250,25 +250,25 @@ L004D5D34:
     jal func_001FA410
     addiu a1, s1, 0x4E0
     addiu a0, s1, 0x510
-    jal func_001F9E70
+    jal Matrix4_Multiply_InPlace
     addiu a1, sp, 0x140
     addiu a0, sp, 0x100
     jal func_001FA390
     addiu a1, s1, 0x500
     addiu a0, s1, 0x510
-    jal func_001F9E70
+    jal Matrix4_Multiply_InPlace
     addiu a1, sp, 0x100
     addiu a0, sp, 0xC0
     jal func_001FA1B0
     addiu a1, s1, 0x4F0
     addiu a0, s1, 0x510
-    jal func_001F9E70
+    jal Matrix4_Multiply_InPlace
     addiu a1, sp, 0xC0
     addiu a0, sp, 0x80
     jal func_001FA410
     addiu a1, s1, 0x4D0
     addiu a0, s1, 0x510
-    jal func_001F9E70
+    jal Matrix4_Multiply_InPlace
     addiu a1, sp, 0x80
 L004D5DA4:
     ld ra, 0x20(sp)

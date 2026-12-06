@@ -17,7 +17,7 @@ extern "C" void Message_MsgGetVelocity_MakeSharedPtr(void);
 extern "C" void Message_MsgGetOldPosition_MakeSharedPtr(void);
 extern "C" void Message_MsgGetMaxVelocity_MakeSharedPtr(void);
 extern "C" void func_0032F1A0(void);
-extern "C" void func_0032F340(void);
+extern "C" void Message_MsgActionChain_MakeSharedPtr(void);
 extern "C" void func_0032F500(void);
 extern "C" void func_00516E40(void);
 #pragma schedule off
@@ -561,7 +561,7 @@ L0032EC80:
     sw v0, 0x260(sp)
     addiu a1, s1, 0x194
     addiu a2, s1, 0x198
-    jal func_0032F340
+    jal Message_MsgActionChain_MakeSharedPtr
     addiu a3, sp, 0x260
     lw v1, 0x1F8(sp)
     lw v0, 0x1FC(sp)

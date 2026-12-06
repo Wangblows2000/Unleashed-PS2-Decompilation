@@ -13,7 +13,7 @@
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872D5C guard byte, 00872D60 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 000F7610 the stored function (e.g. Create<T>).
-// SYMBOL: func_000F7580
+// SYMBOL: CFreeCamera_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -69,7 +69,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_000F7580() {
+extern "C" UnkFunction0 CFreeCamera_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CFreeCamera_MakeSharedPtr);
 }
 #endif
@@ -86,7 +86,7 @@ extern "C" UnkFunction0 func_000F7580() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872D5C guard byte, 00872D60 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 000F7780 the stored function (e.g. Create<T>).
-// SYMBOL: func_000F76F0
+// SYMBOL: CSonicTestCamera_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -142,7 +142,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_000F76F0() {
+extern "C" UnkFunction0 CSonicTestCamera_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicTestCamera_MakeSharedPtr);
 }
 #endif
@@ -159,7 +159,7 @@ extern "C" UnkFunction0 func_000F76F0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872D5C guard byte, 00872D60 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 000F7A80 the stored function (e.g. Create<T>).
-// SYMBOL: func_000F79F0
+// SYMBOL: CPlayer3DNormalCamera3_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -215,7 +215,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_000F79F0() {
+extern "C" UnkFunction0 CPlayer3DNormalCamera3_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CPlayer3DNormalCamera3_MakeSharedPtr);
 }
 #endif
@@ -232,7 +232,7 @@ extern "C" UnkFunction0 func_000F79F0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872D5C guard byte, 00872D60 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 000F7BF0 the stored function (e.g. Create<T>).
-// SYMBOL: func_000F7B60
+// SYMBOL: CPlayer3DDeadCamera_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -288,7 +288,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_000F7B60() {
+extern "C" UnkFunction0 CPlayer3DDeadCamera_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CPlayer3DDeadCamera_MakeSharedPtr);
 }
 #endif
@@ -305,7 +305,7 @@ extern "C" UnkFunction0 func_000F7B60() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872D5C guard byte, 00872D60 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 000F7D60 the stored function (e.g. Create<T>).
-// SYMBOL: func_000F7CD0
+// SYMBOL: CPlayer3DForwardCamera_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -361,7 +361,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_000F7CD0() {
+extern "C" UnkFunction0 CPlayer3DForwardCamera_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CPlayer3DForwardCamera_MakeSharedPtr);
 }
 #endif
@@ -378,7 +378,7 @@ extern "C" UnkFunction0 func_000F7CD0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872D5C guard byte, 00872D60 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 000F7ED0 the stored function (e.g. Create<T>).
-// SYMBOL: func_000F7E40
+// SYMBOL: CPlayer2DNormalCameraNew_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -434,7 +434,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_000F7E40() {
+extern "C" UnkFunction0 CPlayer2DNormalCameraNew_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CPlayer2DNormalCameraNew_MakeSharedPtr);
 }
 #endif
@@ -451,7 +451,7 @@ extern "C" UnkFunction0 func_000F7E40() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872D5C guard byte, 00872D60 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 000F8040 the stored function (e.g. Create<T>).
-// SYMBOL: func_000F7FB0
+// SYMBOL: CSonicPathCamera_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -507,7 +507,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_000F7FB0() {
+extern "C" UnkFunction0 CSonicPathCamera_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicPathCamera_MakeSharedPtr);
 }
 #endif
@@ -524,7 +524,7 @@ extern "C" UnkFunction0 func_000F7FB0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872D5C guard byte, 00872D60 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 000F81B0 the stored function (e.g. Create<T>).
-// SYMBOL: func_000F8120
+// SYMBOL: CSonicFixCamera_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -580,7 +580,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_000F8120() {
+extern "C" UnkFunction0 CSonicFixCamera_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicFixCamera_MakeSharedPtr);
 }
 #endif
@@ -597,7 +597,7 @@ extern "C" UnkFunction0 func_000F8120() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872D5C guard byte, 00872D60 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 000F8320 the stored function (e.g. Create<T>).
-// SYMBOL: func_000F8290
+// SYMBOL: CSonic2PosCamera_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -653,7 +653,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_000F8290() {
+extern "C" UnkFunction0 CSonic2PosCamera_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonic2PosCamera_MakeSharedPtr);
 }
 #endif
@@ -670,7 +670,7 @@ extern "C" UnkFunction0 func_000F8290() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872D5C guard byte, 00872D60 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 000F8490 the stored function (e.g. Create<T>).
-// SYMBOL: func_000F8400
+// SYMBOL: CSonicVerticalCamera_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -726,7 +726,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_000F8400() {
+extern "C" UnkFunction0 CSonicVerticalCamera_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicVerticalCamera_MakeSharedPtr);
 }
 #endif
@@ -743,7 +743,7 @@ extern "C" UnkFunction0 func_000F8400() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872D5C guard byte, 00872D60 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 000F8600 the stored function (e.g. Create<T>).
-// SYMBOL: func_000F8570
+// SYMBOL: CSonicHorizonCamera_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -799,7 +799,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_000F8570() {
+extern "C" UnkFunction0 CSonicHorizonCamera_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicHorizonCamera_MakeSharedPtr);
 }
 #endif
@@ -816,7 +816,7 @@ extern "C" UnkFunction0 func_000F8570() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872D5C guard byte, 00872D60 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 000F8770 the stored function (e.g. Create<T>).
-// SYMBOL: func_000F86E0
+// SYMBOL: CSonicOffsetCamera_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -872,7 +872,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_000F86E0() {
+extern "C" UnkFunction0 CSonicOffsetCamera_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicOffsetCamera_MakeSharedPtr);
 }
 #endif
@@ -889,7 +889,7 @@ extern "C" UnkFunction0 func_000F86E0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872D5C guard byte, 00872D60 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 000F88E0 the stored function (e.g. Create<T>).
-// SYMBOL: func_000F8850
+// SYMBOL: CSonicRestartCamera_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -945,7 +945,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_000F8850() {
+extern "C" UnkFunction0 CSonicRestartCamera_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicRestartCamera_MakeSharedPtr);
 }
 #endif
@@ -962,7 +962,7 @@ extern "C" UnkFunction0 func_000F8850() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872D5C guard byte, 00872D60 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 000F8A50 the stored function (e.g. Create<T>).
-// SYMBOL: func_000F89C0
+// SYMBOL: CSonicPath2Camera_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -1018,7 +1018,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_000F89C0() {
+extern "C" UnkFunction0 CSonicPath2Camera_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicPath2Camera_MakeSharedPtr);
 }
 #endif
@@ -1035,7 +1035,7 @@ extern "C" UnkFunction0 func_000F89C0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872D5C guard byte, 00872D60 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 000F8BC0 the stored function (e.g. Create<T>).
-// SYMBOL: func_000F8B30
+// SYMBOL: CSonicAutoRunCamera_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -1091,7 +1091,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_000F8B30() {
+extern "C" UnkFunction0 CSonicAutoRunCamera_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicAutoRunCamera_MakeSharedPtr);
 }
 #endif
@@ -1108,7 +1108,7 @@ extern "C" UnkFunction0 func_000F8B30() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872D5C guard byte, 00872D60 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 000F8D30 the stored function (e.g. Create<T>).
-// SYMBOL: func_000F8CA0
+// SYMBOL: CEvilFollowCamera_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -1164,7 +1164,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_000F8CA0() {
+extern "C" UnkFunction0 CEvilFollowCamera_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CEvilFollowCamera_MakeSharedPtr);
 }
 #endif
@@ -1181,7 +1181,7 @@ extern "C" UnkFunction0 func_000F8CA0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872D5C guard byte, 00872D60 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 000F8EA0 the stored function (e.g. Create<T>).
-// SYMBOL: func_000F8E10
+// SYMBOL: CEvilFixCamera_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -1237,7 +1237,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_000F8E10() {
+extern "C" UnkFunction0 CEvilFixCamera_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CEvilFixCamera_MakeSharedPtr);
 }
 #endif
@@ -1254,7 +1254,7 @@ extern "C" UnkFunction0 func_000F8E10() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872D5C guard byte, 00872D60 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 000F9010 the stored function (e.g. Create<T>).
-// SYMBOL: func_000F8F80
+// SYMBOL: CEvilPathCamera_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -1310,7 +1310,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_000F8F80() {
+extern "C" UnkFunction0 CEvilPathCamera_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CEvilPathCamera_MakeSharedPtr);
 }
 #endif
@@ -1327,7 +1327,7 @@ extern "C" UnkFunction0 func_000F8F80() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872D5C guard byte, 00872D60 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 000F9180 the stored function (e.g. Create<T>).
-// SYMBOL: func_000F90F0
+// SYMBOL: CEvil2PosCamera_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -1383,7 +1383,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_000F90F0() {
+extern "C" UnkFunction0 CEvil2PosCamera_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CEvil2PosCamera_MakeSharedPtr);
 }
 #endif
@@ -1400,7 +1400,7 @@ extern "C" UnkFunction0 func_000F90F0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872D5C guard byte, 00872D60 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 000F92F0 the stored function (e.g. Create<T>).
-// SYMBOL: func_000F9260
+// SYMBOL: CEvilPath2Camera_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -1456,7 +1456,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_000F9260() {
+extern "C" UnkFunction0 CEvilPath2Camera_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CEvilPath2Camera_MakeSharedPtr);
 }
 #endif
@@ -1473,7 +1473,7 @@ extern "C" UnkFunction0 func_000F9260() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872D5C guard byte, 00872D60 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 000F9460 the stored function (e.g. Create<T>).
-// SYMBOL: func_000F93D0
+// SYMBOL: CTestCamera_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -1529,7 +1529,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_000F93D0() {
+extern "C" UnkFunction0 CTestCamera_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CTestCamera_MakeSharedPtr);
 }
 #endif
@@ -1546,7 +1546,7 @@ extern "C" UnkFunction0 func_000F93D0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872D5C guard byte, 00872D60 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 000F9640 the stored function (e.g. Create<T>).
-// SYMBOL: func_000F95B0
+// SYMBOL: CStateMachineBase_CStateBase_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -1602,7 +1602,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_000F95B0() {
+extern "C" UnkFunction0 CStateMachineBase_CStateBase_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CStateMachineBase_CStateBase_MakeSharedPtr);
 }
 #endif
@@ -1619,7 +1619,7 @@ extern "C" UnkFunction0 func_000F95B0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E58 guard byte, 00872E60 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00195480 the stored function (e.g. Create<T>).
-// SYMBOL: func_001953F0
+// SYMBOL: CPlayerSpeedPostureInput3DStandard_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -1675,7 +1675,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001953F0() {
+extern "C" UnkFunction0 CPlayerSpeedPostureInput3DStandard_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CPlayerSpeedPostureInput3DStandard_MakeSharedPtr);
 }
 #endif
@@ -1838,7 +1838,7 @@ extern "C" UnkFunction0 func_00195700() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E58 guard byte, 00872E60 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001959A0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00195910
+// SYMBOL: CSonicPostureInput3DKeepRunning_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -1894,7 +1894,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00195910() {
+extern "C" UnkFunction0 CSonicPostureInput3DKeepRunning_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicPostureInput3DKeepRunning_MakeSharedPtr);
 }
 #endif
@@ -1911,7 +1911,7 @@ extern "C" UnkFunction0 func_00195910() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E58 guard byte, 00872E60 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00195B80 the stored function (e.g. Create<T>).
-// SYMBOL: func_00195AF0
+// SYMBOL: CSonicPostureInputPathKeepRun_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -1967,7 +1967,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00195AF0() {
+extern "C" UnkFunction0 CSonicPostureInputPathKeepRun_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicPostureInputPathKeepRun_MakeSharedPtr);
 }
 #endif
@@ -1984,7 +1984,7 @@ extern "C" UnkFunction0 func_00195AF0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E58 guard byte, 00872E60 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00195D60 the stored function (e.g. Create<T>).
-// SYMBOL: func_00195CD0
+// SYMBOL: CSonicPostureInputWallJumpReady_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -2040,7 +2040,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00195CD0() {
+extern "C" UnkFunction0 CSonicPostureInputWallJumpReady_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicPostureInputWallJumpReady_MakeSharedPtr);
 }
 #endif
@@ -2057,7 +2057,7 @@ extern "C" UnkFunction0 func_00195CD0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E58 guard byte, 00872E60 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00195F40 the stored function (e.g. Create<T>).
-// SYMBOL: func_00195EB0
+// SYMBOL: CSonicPostureInputForwardAutoRun_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -2113,7 +2113,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00195EB0() {
+extern "C" UnkFunction0 CSonicPostureInputForwardAutoRun_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicPostureInputForwardAutoRun_MakeSharedPtr);
 }
 #endif
@@ -2130,7 +2130,7 @@ extern "C" UnkFunction0 func_00195EB0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E70 guard byte, 00872E78 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001988F0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00198860
+// SYMBOL: CPlayerSpeedPosture3DStandard_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -2186,7 +2186,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00198860() {
+extern "C" UnkFunction0 CPlayerSpeedPosture3DStandard_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CPlayerSpeedPosture3DStandard_MakeSharedPtr);
 }
 #endif
@@ -2203,7 +2203,7 @@ extern "C" UnkFunction0 func_00198860() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E70 guard byte, 00872E78 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00198A60 the stored function (e.g. Create<T>).
-// SYMBOL: func_001989D0
+// SYMBOL: CPlayerSpeedPosture3DAir_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -2259,7 +2259,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001989D0() {
+extern "C" UnkFunction0 CPlayerSpeedPosture3DAir_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CPlayerSpeedPosture3DAir_MakeSharedPtr);
 }
 #endif
@@ -2276,7 +2276,7 @@ extern "C" UnkFunction0 func_001989D0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E70 guard byte, 00872E78 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00198C40 the stored function (e.g. Create<T>).
-// SYMBOL: func_00198BB0
+// SYMBOL: CPlayerSpeedPosture3DVerticalAir_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -2332,7 +2332,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00198BB0() {
+extern "C" UnkFunction0 CPlayerSpeedPosture3DVerticalAir_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CPlayerSpeedPosture3DVerticalAir_MakeSharedPtr);
 }
 #endif
@@ -2349,7 +2349,7 @@ extern "C" UnkFunction0 func_00198BB0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E70 guard byte, 00872E78 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00198E20 the stored function (e.g. Create<T>).
-// SYMBOL: func_00198D90
+// SYMBOL: TPostureBrake_CPlayerSpeedPosture3DCommon_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -2405,7 +2405,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00198D90() {
+extern "C" UnkFunction0 TPostureBrake_CPlayerSpeedPosture3DCommon_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(TPostureBrake_CPlayerSpeedPosture3DCommon_MakeSharedPtr);
 }
 #endif
@@ -2422,7 +2422,7 @@ extern "C" UnkFunction0 func_00198D90() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E70 guard byte, 00872E78 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00199040 the stored function (e.g. Create<T>).
-// SYMBOL: func_00198FB0
+// SYMBOL: TPostureStop_CPlayerSpeedPosture3DCommon_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -2478,7 +2478,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00198FB0() {
+extern "C" UnkFunction0 TPostureStop_CPlayerSpeedPosture3DCommon_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(TPostureStop_CPlayerSpeedPosture3DCommon_MakeSharedPtr);
 }
 #endif
@@ -2495,7 +2495,7 @@ extern "C" UnkFunction0 func_00198FB0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E70 guard byte, 00872E78 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00199260 the stored function (e.g. Create<T>).
-// SYMBOL: func_001991D0
+// SYMBOL: CSonicPosture3DSliding_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -2551,7 +2551,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001991D0() {
+extern "C" UnkFunction0 CSonicPosture3DSliding_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicPosture3DSliding_MakeSharedPtr);
 }
 #endif
@@ -2568,7 +2568,7 @@ extern "C" UnkFunction0 func_001991D0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E70 guard byte, 00872E78 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00199440 the stored function (e.g. Create<T>).
-// SYMBOL: func_001993B0
+// SYMBOL: CSonicPostureGrind_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -2624,7 +2624,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001993B0() {
+extern "C" UnkFunction0 CSonicPostureGrind_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicPostureGrind_MakeSharedPtr);
 }
 #endif
@@ -2641,7 +2641,7 @@ extern "C" UnkFunction0 func_001993B0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E70 guard byte, 00872E78 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00199620 the stored function (e.g. Create<T>).
-// SYMBOL: func_00199590
+// SYMBOL: CSonicPostureDrift_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -2697,7 +2697,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00199590() {
+extern "C" UnkFunction0 CSonicPostureDrift_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicPostureDrift_MakeSharedPtr);
 }
 #endif
@@ -2714,7 +2714,7 @@ extern "C" UnkFunction0 func_00199590() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E70 guard byte, 00872E78 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00199800 the stored function (e.g. Create<T>).
-// SYMBOL: func_00199770
+// SYMBOL: CPlayerSpeedPostureReference_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -2770,7 +2770,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00199770() {
+extern "C" UnkFunction0 CPlayerSpeedPostureReference_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CPlayerSpeedPostureReference_MakeSharedPtr);
 }
 #endif
@@ -2787,7 +2787,7 @@ extern "C" UnkFunction0 func_00199770() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E70 guard byte, 00872E78 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001999E0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00199950
+// SYMBOL: CPlayerSpeedPostureStopAndIgnoreTerrain_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -2843,7 +2843,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00199950() {
+extern "C" UnkFunction0 CPlayerSpeedPostureStopAndIgnoreTerrain_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CPlayerSpeedPostureStopAndIgnoreTerrain_MakeSharedPtr);
 }
 #endif
@@ -2860,7 +2860,7 @@ extern "C" UnkFunction0 func_00199950() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E70 guard byte, 00872E78 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00199BC0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00199B30
+// SYMBOL: TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -2916,7 +2916,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00199B30() {
+extern "C" UnkFunction0 TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon_MakeSharedPtr);
 }
 #endif
@@ -2933,7 +2933,7 @@ extern "C" UnkFunction0 func_00199B30() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E70 guard byte, 00872E78 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00199FD0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00199F40
+// SYMBOL: CSonicPostureQuickStepPath_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -2989,7 +2989,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00199F40() {
+extern "C" UnkFunction0 CSonicPostureQuickStepPath_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicPostureQuickStepPath_MakeSharedPtr);
 }
 #endif
@@ -3006,7 +3006,7 @@ extern "C" UnkFunction0 func_00199F40() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E70 guard byte, 00872E78 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 0019A1F0 the stored function (e.g. Create<T>).
-// SYMBOL: func_0019A160
+// SYMBOL: CSonicPostureGrindJump_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -3062,7 +3062,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0019A160() {
+extern "C" UnkFunction0 CSonicPostureGrindJump_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicPostureGrindJump_MakeSharedPtr);
 }
 #endif
@@ -3079,7 +3079,7 @@ extern "C" UnkFunction0 func_0019A160() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E70 guard byte, 00872E78 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 0019A3D0 the stored function (e.g. Create<T>).
-// SYMBOL: func_0019A340
+// SYMBOL: CSonicPostureGrindJumpConstant_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -3135,7 +3135,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0019A340() {
+extern "C" UnkFunction0 CSonicPostureGrindJumpConstant_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicPostureGrindJumpConstant_MakeSharedPtr);
 }
 #endif
@@ -3152,7 +3152,7 @@ extern "C" UnkFunction0 func_0019A340() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E70 guard byte, 00872E78 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 0019A5D0 the stored function (e.g. Create<T>).
-// SYMBOL: func_0019A540
+// SYMBOL: CSonicPostureGrindSideJump_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -3208,7 +3208,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0019A540() {
+extern "C" UnkFunction0 CSonicPostureGrindSideJump_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicPostureGrindSideJump_MakeSharedPtr);
 }
 #endif
@@ -3225,7 +3225,7 @@ extern "C" UnkFunction0 func_0019A540() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E70 guard byte, 00872E78 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 0019A820 the stored function (e.g. Create<T>).
-// SYMBOL: func_0019A790
+// SYMBOL: TPostureShoesSliding_CPlayerSpeedPosture3DCommon_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -3281,7 +3281,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0019A790() {
+extern "C" UnkFunction0 TPostureShoesSliding_CPlayerSpeedPosture3DCommon_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(TPostureShoesSliding_CPlayerSpeedPosture3DCommon_MakeSharedPtr);
 }
 #endif
@@ -3298,7 +3298,7 @@ extern "C" UnkFunction0 func_0019A790() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E70 guard byte, 00872E78 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 0019AAC0 the stored function (e.g. Create<T>).
-// SYMBOL: func_0019AA30
+// SYMBOL: TPostureWallJumpReady_CPlayerSpeedPosture3DCommon_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -3354,7 +3354,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0019AA30() {
+extern "C" UnkFunction0 TPostureWallJumpReady_CPlayerSpeedPosture3DCommon_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(TPostureWallJumpReady_CPlayerSpeedPosture3DCommon_MakeSharedPtr);
 }
 #endif
@@ -3371,7 +3371,7 @@ extern "C" UnkFunction0 func_0019AA30() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E70 guard byte, 00872E78 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 0019AD60 the stored function (e.g. Create<T>).
-// SYMBOL: func_0019ACD0
+// SYMBOL: TPostureWallWalkReady_CPlayerSpeedPosture3DCommon_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -3427,7 +3427,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0019ACD0() {
+extern "C" UnkFunction0 TPostureWallWalkReady_CPlayerSpeedPosture3DCommon_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(TPostureWallWalkReady_CPlayerSpeedPosture3DCommon_MakeSharedPtr);
 }
 #endif
@@ -3444,7 +3444,7 @@ extern "C" UnkFunction0 func_0019ACD0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E70 guard byte, 00872E78 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 0019B000 the stored function (e.g. Create<T>).
-// SYMBOL: func_0019AF70
+// SYMBOL: TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -3500,7 +3500,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0019AF70() {
+extern "C" UnkFunction0 TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon_MakeSharedPtr);
 }
 #endif
@@ -3517,7 +3517,7 @@ extern "C" UnkFunction0 func_0019AF70() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E70 guard byte, 00872E78 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 0019B2D0 the stored function (e.g. Create<T>).
-// SYMBOL: func_0019B240
+// SYMBOL: CSonicPosture3DBobsleigh_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -3573,7 +3573,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0019B240() {
+extern "C" UnkFunction0 CSonicPosture3DBobsleigh_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicPosture3DBobsleigh_MakeSharedPtr);
 }
 #endif
@@ -3590,7 +3590,7 @@ extern "C" UnkFunction0 func_0019B240() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E70 guard byte, 00872E78 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 0019B4B0 the stored function (e.g. Create<T>).
-// SYMBOL: func_0019B420
+// SYMBOL: CSonicPostureForwardAutoRun_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -3646,7 +3646,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0019B420() {
+extern "C" UnkFunction0 CSonicPostureForwardAutoRun_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicPostureForwardAutoRun_MakeSharedPtr);
 }
 #endif
@@ -3663,7 +3663,7 @@ extern "C" UnkFunction0 func_0019B420() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E70 guard byte, 00872E78 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 0019B6D0 the stored function (e.g. Create<T>).
-// SYMBOL: func_0019B640
+// SYMBOL: CSonicPostureForwardAutoRunConst_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -3719,7 +3719,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0019B640() {
+extern "C" UnkFunction0 CSonicPostureForwardAutoRunConst_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicPostureForwardAutoRunConst_MakeSharedPtr);
 }
 #endif
@@ -3736,7 +3736,7 @@ extern "C" UnkFunction0 func_0019B640() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E70 guard byte, 00872E78 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 0019BA00 the stored function (e.g. Create<T>).
-// SYMBOL: func_0019B970
+// SYMBOL: CPlayerSpeedPostureStop3D_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -3792,7 +3792,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0019B970() {
+extern "C" UnkFunction0 CPlayerSpeedPostureStop3D_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CPlayerSpeedPostureStop3D_MakeSharedPtr);
 }
 #endif
@@ -3809,7 +3809,7 @@ extern "C" UnkFunction0 func_0019B970() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A1F30 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A1EA0
+// SYMBOL: CSonicContext_CStateWalk_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -3865,7 +3865,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A1EA0() {
+extern "C" UnkFunction0 CSonicContext_CStateWalk_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicContext_CStateWalk_MakeSharedPtr);
 }
 #endif
@@ -3895,7 +3895,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A2110();
+void* CSonicContext_CStateJumpShort_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -3939,7 +3939,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A2080() {
-    return UnkFunction0(func_001A2110);
+    return UnkFunction0(CSonicContext_CStateJumpShort_MakeSharedPtr);
 }
 #endif
 
@@ -3955,7 +3955,7 @@ extern "C" UnkFunction0 func_001A2080() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A2300 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A2270
+// SYMBOL: CSonicStateJumpBall_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -4011,7 +4011,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A2270() {
+extern "C" UnkFunction0 CSonicStateJumpBall_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateJumpBall_MakeSharedPtr);
 }
 #endif
@@ -4028,7 +4028,7 @@ extern "C" UnkFunction0 func_001A2270() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A24F0 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A2460
+// SYMBOL: CSonicContext_CStateJumpHurdle_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -4084,7 +4084,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A2460() {
+extern "C" UnkFunction0 CSonicContext_CStateJumpHurdle_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicContext_CStateJumpHurdle_MakeSharedPtr);
 }
 #endif
@@ -4114,7 +4114,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A26F0();
+void* CSonicContext_CStateBrake_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -4158,7 +4158,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A2660() {
-    return UnkFunction0(func_001A26F0);
+    return UnkFunction0(CSonicContext_CStateBrake_MakeSharedPtr);
 }
 #endif
 
@@ -4187,7 +4187,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A28E0();
+void* CSonicContext_CStateBrakeEnd_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -4231,7 +4231,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A2850() {
-    return UnkFunction0(func_001A28E0);
+    return UnkFunction0(CSonicContext_CStateBrakeEnd_MakeSharedPtr);
 }
 #endif
 
@@ -4260,7 +4260,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A2AD0();
+void* CSonicStateFall_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -4304,7 +4304,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A2A40() {
-    return UnkFunction0(func_001A2AD0);
+    return UnkFunction0(CSonicStateFall_MakeSharedPtr);
 }
 #endif
 
@@ -4479,7 +4479,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A3060();
+void* CSonicContext_CStateSquat_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -4523,7 +4523,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A2FD0() {
-    return UnkFunction0(func_001A3060);
+    return UnkFunction0(CSonicContext_CStateSquat_MakeSharedPtr);
 }
 #endif
 
@@ -4904,7 +4904,7 @@ extern "C" UnkFunction0 func_001A3A90() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A3D70 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A3CE0
+// SYMBOL: CPlayerSpeedStateDamageMiddle_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -4960,7 +4960,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A3CE0() {
+extern "C" UnkFunction0 CPlayerSpeedStateDamageMiddle_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CPlayerSpeedStateDamageMiddle_MakeSharedPtr);
 }
 #endif
@@ -4990,7 +4990,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A3F50();
+void* CPlayerSpeedStateDamageMiddleDown_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -5034,7 +5034,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A3EC0() {
-    return UnkFunction0(func_001A3F50);
+    return UnkFunction0(CPlayerSpeedStateDamageMiddleDown_MakeSharedPtr);
 }
 #endif
 
@@ -5063,7 +5063,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A41B0();
+void* CPlayerSpeedStateCrashWall_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -5107,7 +5107,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A4120() {
-    return UnkFunction0(func_001A41B0);
+    return UnkFunction0(CPlayerSpeedStateCrashWall_MakeSharedPtr);
 }
 #endif
 
@@ -5136,7 +5136,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A4410();
+void* CPlayerSpeedStateCrashWallDown_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -5180,7 +5180,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A4380() {
-    return UnkFunction0(func_001A4410);
+    return UnkFunction0(CPlayerSpeedStateCrashWallDown_MakeSharedPtr);
 }
 #endif
 
@@ -5209,7 +5209,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A4600();
+void* CPlayerSpeedStateCrashWallSlight_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -5253,7 +5253,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A4570() {
-    return UnkFunction0(func_001A4600);
+    return UnkFunction0(CPlayerSpeedStateCrashWallSlight_MakeSharedPtr);
 }
 #endif
 
@@ -5269,7 +5269,7 @@ extern "C" UnkFunction0 func_001A4570() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A47F0 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A4760
+// SYMBOL: CSonicContext_CStateStumbleAir_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -5325,7 +5325,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A4760() {
+extern "C" UnkFunction0 CSonicContext_CStateStumbleAir_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicContext_CStateStumbleAir_MakeSharedPtr);
 }
 #endif
@@ -5342,7 +5342,7 @@ extern "C" UnkFunction0 func_001A4760() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A49D0 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A4940
+// SYMBOL: CSonicContext_CStateStumbleGround_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -5398,7 +5398,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A4940() {
+extern "C" UnkFunction0 CSonicContext_CStateStumbleGround_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicContext_CStateStumbleGround_MakeSharedPtr);
 }
 #endif
@@ -5415,7 +5415,7 @@ extern "C" UnkFunction0 func_001A4940() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A4BB0 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A4B20
+// SYMBOL: CSonicStateGrind_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -5471,7 +5471,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A4B20() {
+extern "C" UnkFunction0 CSonicStateGrind_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateGrind_MakeSharedPtr);
 }
 #endif
@@ -5488,7 +5488,7 @@ extern "C" UnkFunction0 func_001A4B20() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A4D90 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A4D00
+// SYMBOL: CSonicStateGrindSquat_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -5544,7 +5544,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A4D00() {
+extern "C" UnkFunction0 CSonicStateGrindSquat_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateGrindSquat_MakeSharedPtr);
 }
 #endif
@@ -5561,7 +5561,7 @@ extern "C" UnkFunction0 func_001A4D00() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A4F70 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A4EE0
+// SYMBOL: CSonicStateGrindJumpShort_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -5617,7 +5617,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A4EE0() {
+extern "C" UnkFunction0 CSonicStateGrindJumpShort_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateGrindJumpShort_MakeSharedPtr);
 }
 #endif
@@ -5634,7 +5634,7 @@ extern "C" UnkFunction0 func_001A4EE0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A5150 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A50C0
+// SYMBOL: CSonicStateGrindJumpBall_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -5690,7 +5690,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A50C0() {
+extern "C" UnkFunction0 CSonicStateGrindJumpBall_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateGrindJumpBall_MakeSharedPtr);
 }
 #endif
@@ -5707,7 +5707,7 @@ extern "C" UnkFunction0 func_001A50C0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A5330 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A52A0
+// SYMBOL: CSonicStateLandGrindJumpShort_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -5763,7 +5763,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A52A0() {
+extern "C" UnkFunction0 CSonicStateLandGrindJumpShort_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateLandGrindJumpShort_MakeSharedPtr);
 }
 #endif
@@ -5780,7 +5780,7 @@ extern "C" UnkFunction0 func_001A52A0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A5510 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A5480
+// SYMBOL: CSonicStateGrindJumpSide_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -5836,7 +5836,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A5480() {
+extern "C" UnkFunction0 CSonicStateGrindJumpSide_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateGrindJumpSide_MakeSharedPtr);
 }
 #endif
@@ -5999,7 +5999,7 @@ extern "C" UnkFunction0 func_001A5920() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A5B80 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A5AF0
+// SYMBOL: CSonicStateJumpSelectorUp_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -6055,7 +6055,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A5AF0() {
+extern "C" UnkFunction0 CSonicStateJumpSelectorUp_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateJumpSelectorUp_MakeSharedPtr);
 }
 #endif
@@ -6072,7 +6072,7 @@ extern "C" UnkFunction0 func_001A5AF0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A5D60 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A5CD0
+// SYMBOL: CSonicStateJumpSelectorFront_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -6128,7 +6128,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A5CD0() {
+extern "C" UnkFunction0 CSonicStateJumpSelectorFront_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateJumpSelectorFront_MakeSharedPtr);
 }
 #endif
@@ -6145,7 +6145,7 @@ extern "C" UnkFunction0 func_001A5CD0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A5F40 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A5EB0
+// SYMBOL: CSonicStateJumpSelectorMiss_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -6201,7 +6201,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A5EB0() {
+extern "C" UnkFunction0 CSonicStateJumpSelectorMiss_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateJumpSelectorMiss_MakeSharedPtr);
 }
 #endif
@@ -6218,7 +6218,7 @@ extern "C" UnkFunction0 func_001A5EB0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A6120 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A6090
+// SYMBOL: CSonicStateJumpPoleJump_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -6274,7 +6274,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A6090() {
+extern "C" UnkFunction0 CSonicStateJumpPoleJump_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateJumpPoleJump_MakeSharedPtr);
 }
 #endif
@@ -6291,7 +6291,7 @@ extern "C" UnkFunction0 func_001A6090() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A6300 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A6270
+// SYMBOL: CSonicStateJumpRainbowCircle_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -6347,7 +6347,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A6270() {
+extern "C" UnkFunction0 CSonicStateJumpRainbowCircle_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateJumpRainbowCircle_MakeSharedPtr);
 }
 #endif
@@ -6364,7 +6364,7 @@ extern "C" UnkFunction0 func_001A6270() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A64E0 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A6450
+// SYMBOL: CSonicStateHomingAttack_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -6420,7 +6420,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A6450() {
+extern "C" UnkFunction0 CSonicStateHomingAttack_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateHomingAttack_MakeSharedPtr);
 }
 #endif
@@ -6437,7 +6437,7 @@ extern "C" UnkFunction0 func_001A6450() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A66D0 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A6640
+// SYMBOL: CSonicStateHomingAttackAfter_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -6493,7 +6493,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A6640() {
+extern "C" UnkFunction0 CSonicStateHomingAttackAfter_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateHomingAttackAfter_MakeSharedPtr);
 }
 #endif
@@ -6510,7 +6510,7 @@ extern "C" UnkFunction0 func_001A6640() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A68D0 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A6840
+// SYMBOL: CSonicStateDrift_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -6566,7 +6566,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A6840() {
+extern "C" UnkFunction0 CSonicStateDrift_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateDrift_MakeSharedPtr);
 }
 #endif
@@ -6583,7 +6583,7 @@ extern "C" UnkFunction0 func_001A6840() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A6AB0 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A6A20
+// SYMBOL: CSonicStateDriftEnd_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -6639,7 +6639,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A6A20() {
+extern "C" UnkFunction0 CSonicStateDriftEnd_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateDriftEnd_MakeSharedPtr);
 }
 #endif
@@ -6669,7 +6669,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A6C90();
+void* CSonicStateStomping_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -6713,7 +6713,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A6C00() {
-    return UnkFunction0(func_001A6C90);
+    return UnkFunction0(CSonicStateStomping_MakeSharedPtr);
 }
 #endif
 
@@ -6729,7 +6729,7 @@ extern "C" UnkFunction0 func_001A6C00() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A6E90 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A6E00
+// SYMBOL: CSonicStateStompingLand_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -6785,7 +6785,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A6E00() {
+extern "C" UnkFunction0 CSonicStateStompingLand_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateStompingLand_MakeSharedPtr);
 }
 #endif
@@ -6875,7 +6875,7 @@ extern "C" UnkFunction0 func_001A6FE0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A72B0 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A7220
+// SYMBOL: CPlayerSpeedStateReactionJump_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -6931,7 +6931,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A7220() {
+extern "C" UnkFunction0 CPlayerSpeedStateReactionJump_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CPlayerSpeedStateReactionJump_MakeSharedPtr);
 }
 #endif
@@ -6948,7 +6948,7 @@ extern "C" UnkFunction0 func_001A7220() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A74D0 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A7440
+// SYMBOL: CPlayerSpeedStateReactionLand_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -7004,7 +7004,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A7440() {
+extern "C" UnkFunction0 CPlayerSpeedStateReactionLand_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CPlayerSpeedStateReactionLand_MakeSharedPtr);
 }
 #endif
@@ -7021,7 +7021,7 @@ extern "C" UnkFunction0 func_001A7440() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A76D0 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A7640
+// SYMBOL: CPlayerSpeedStateReactionAttack_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -7077,7 +7077,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A7640() {
+extern "C" UnkFunction0 CPlayerSpeedStateReactionAttack_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CPlayerSpeedStateReactionAttack_MakeSharedPtr);
 }
 #endif
@@ -7094,7 +7094,7 @@ extern "C" UnkFunction0 func_001A7640() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A7840 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A77B0
+// SYMBOL: CPlayerSpeedStateReactionParabolical_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -7150,7 +7150,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A77B0() {
+extern "C" UnkFunction0 CPlayerSpeedStateReactionParabolical_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CPlayerSpeedStateReactionParabolical_MakeSharedPtr);
 }
 #endif
@@ -7167,7 +7167,7 @@ extern "C" UnkFunction0 func_001A77B0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A79B0 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A7920
+// SYMBOL: CPlayerSpeedStateTrickJump_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -7223,7 +7223,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A7920() {
+extern "C" UnkFunction0 CPlayerSpeedStateTrickJump_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CPlayerSpeedStateTrickJump_MakeSharedPtr);
 }
 #endif
@@ -7240,7 +7240,7 @@ extern "C" UnkFunction0 func_001A7920() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A7C30 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A7BA0
+// SYMBOL: CPlayerSpeedStateDamageDead_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -7296,7 +7296,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A7BA0() {
+extern "C" UnkFunction0 CPlayerSpeedStateDamageDead_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CPlayerSpeedStateDamageDead_MakeSharedPtr);
 }
 #endif
@@ -7313,7 +7313,7 @@ extern "C" UnkFunction0 func_001A7BA0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A7E10 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A7D80
+// SYMBOL: CPlayerSpeedStateDamageDeadDown_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -7369,7 +7369,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A7D80() {
+extern "C" UnkFunction0 CPlayerSpeedStateDamageDeadDown_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CPlayerSpeedStateDamageDeadDown_MakeSharedPtr);
 }
 #endif
@@ -7399,7 +7399,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A7FF0();
+void* CPlayerSpeedStateFallDead_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -7443,7 +7443,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A7F60() {
-    return UnkFunction0(func_001A7FF0);
+    return UnkFunction0(CPlayerSpeedStateFallDead_MakeSharedPtr);
 }
 #endif
 
@@ -7472,7 +7472,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A81F0();
+void* CPlayerSpeedStatePressDead_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -7516,7 +7516,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A8160() {
-    return UnkFunction0(func_001A81F0);
+    return UnkFunction0(CPlayerSpeedStatePressDead_MakeSharedPtr);
 }
 #endif
 
@@ -7545,7 +7545,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A83F0();
+void* CSonicStateWallJumpReady_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -7589,7 +7589,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A8360() {
-    return UnkFunction0(func_001A83F0);
+    return UnkFunction0(CSonicStateWallJumpReady_MakeSharedPtr);
 }
 #endif
 
@@ -7618,7 +7618,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A8670();
+void* CSonicStateWallJump_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -7662,7 +7662,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A85E0() {
-    return UnkFunction0(func_001A8670);
+    return UnkFunction0(CSonicStateWallJump_MakeSharedPtr);
 }
 #endif
 
@@ -7691,7 +7691,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A88F0();
+void* CSonicStateLightSpeedDash_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -7735,7 +7735,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A8860() {
-    return UnkFunction0(func_001A88F0);
+    return UnkFunction0(CSonicStateLightSpeedDash_MakeSharedPtr);
 }
 #endif
 
@@ -7751,7 +7751,7 @@ extern "C" UnkFunction0 func_001A8860() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A8AF0 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A8A60
+// SYMBOL: CSonicStateGrindDamageMiddle_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -7807,7 +7807,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A8A60() {
+extern "C" UnkFunction0 CSonicStateGrindDamageMiddle_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateGrindDamageMiddle_MakeSharedPtr);
 }
 #endif
@@ -7824,7 +7824,7 @@ extern "C" UnkFunction0 func_001A8A60() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A8CD0 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A8C40
+// SYMBOL: CPlayerSpeedStateBattery_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -7880,7 +7880,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A8C40() {
+extern "C" UnkFunction0 CPlayerSpeedStateBattery_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CPlayerSpeedStateBattery_MakeSharedPtr);
 }
 #endif
@@ -7897,7 +7897,7 @@ extern "C" UnkFunction0 func_001A8C40() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A8EB0 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A8E20
+// SYMBOL: CSonicStateRunDamageMiddle_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -7953,7 +7953,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A8E20() {
+extern "C" UnkFunction0 CSonicStateRunDamageMiddle_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateRunDamageMiddle_MakeSharedPtr);
 }
 #endif
@@ -7983,7 +7983,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A9090();
+void* CSonicStateShoesSliding_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -8027,7 +8027,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A9000() {
-    return UnkFunction0(func_001A9090);
+    return UnkFunction0(CSonicStateShoesSliding_MakeSharedPtr);
 }
 #endif
 
@@ -8056,7 +8056,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A92F0();
+void* CPlayerSpeedStateGoalAir_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -8100,7 +8100,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A9260() {
-    return UnkFunction0(func_001A92F0);
+    return UnkFunction0(CPlayerSpeedStateGoalAir_MakeSharedPtr);
 }
 #endif
 
@@ -8189,7 +8189,7 @@ extern "C" UnkFunction0 func_001A9460() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A9860 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A97D0
+// SYMBOL: CPlayerSpeedStateExternalControl_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -8245,7 +8245,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A97D0() {
+extern "C" UnkFunction0 CPlayerSpeedStateExternalControl_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CPlayerSpeedStateExternalControl_MakeSharedPtr);
 }
 #endif
@@ -8262,7 +8262,7 @@ extern "C" UnkFunction0 func_001A97D0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A9A40 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A99B0
+// SYMBOL: CPlayerSpeedStateTrickJumpSuccess_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -8318,7 +8318,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A99B0() {
+extern "C" UnkFunction0 CPlayerSpeedStateTrickJumpSuccess_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CPlayerSpeedStateTrickJumpSuccess_MakeSharedPtr);
 }
 #endif
@@ -8348,7 +8348,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A9C20();
+void* CSonicContext_CStateStandToSquat_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -8392,7 +8392,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A9B90() {
-    return UnkFunction0(func_001A9C20);
+    return UnkFunction0(CSonicContext_CStateStandToSquat_MakeSharedPtr);
 }
 #endif
 
@@ -8494,7 +8494,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001AA010();
+void* CSonicContext_CStateSlidingToSquat_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -8538,7 +8538,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A9F80() {
-    return UnkFunction0(func_001AA010);
+    return UnkFunction0(CSonicContext_CStateSlidingToSquat_MakeSharedPtr);
 }
 #endif
 
@@ -8567,7 +8567,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001AA210();
+void* CSonicContext_CStateSquatWalk_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -8611,7 +8611,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001AA180() {
-    return UnkFunction0(func_001AA210);
+    return UnkFunction0(CSonicContext_CStateSquatWalk_MakeSharedPtr);
 }
 #endif
 
@@ -8640,7 +8640,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001AA410();
+void* CPlayerSpeedStateCrashWallRecover_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -8684,7 +8684,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001AA380() {
-    return UnkFunction0(func_001AA410);
+    return UnkFunction0(CPlayerSpeedStateCrashWallRecover_MakeSharedPtr);
 }
 #endif
 
@@ -8846,7 +8846,7 @@ extern "C" UnkFunction0 func_001AA7E0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001AAA70 the stored function (e.g. Create<T>).
-// SYMBOL: func_001AA9E0
+// SYMBOL: CSonicStateWallWalkReady_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -8902,7 +8902,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001AA9E0() {
+extern "C" UnkFunction0 CSonicStateWallWalkReady_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateWallWalkReady_MakeSharedPtr);
 }
 #endif
@@ -8919,7 +8919,7 @@ extern "C" UnkFunction0 func_001AA9E0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001AAC50 the stored function (e.g. Create<T>).
-// SYMBOL: func_001AABC0
+// SYMBOL: CSonicStateWallWalk_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -8975,7 +8975,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001AABC0() {
+extern "C" UnkFunction0 CSonicStateWallWalk_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateWallWalk_MakeSharedPtr);
 }
 #endif
@@ -8992,7 +8992,7 @@ extern "C" UnkFunction0 func_001AABC0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001AAE30 the stored function (e.g. Create<T>).
-// SYMBOL: func_001AADA0
+// SYMBOL: CSonicStateBoostBlunder_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -9048,7 +9048,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001AADA0() {
+extern "C" UnkFunction0 CSonicStateBoostBlunder_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateBoostBlunder_MakeSharedPtr);
 }
 #endif
@@ -9065,7 +9065,7 @@ extern "C" UnkFunction0 func_001AADA0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001AB010 the stored function (e.g. Create<T>).
-// SYMBOL: func_001AAF80
+// SYMBOL: CPlayerSpeedStateRubWall_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -9121,7 +9121,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001AAF80() {
+extern "C" UnkFunction0 CPlayerSpeedStateRubWall_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CPlayerSpeedStateRubWall_MakeSharedPtr);
 }
 #endif
@@ -9138,7 +9138,7 @@ extern "C" UnkFunction0 func_001AAF80() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001AB1F0 the stored function (e.g. Create<T>).
-// SYMBOL: func_001AB160
+// SYMBOL: CSonicStateSpinDashGround_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -9194,7 +9194,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001AB160() {
+extern "C" UnkFunction0 CSonicStateSpinDashGround_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateSpinDashGround_MakeSharedPtr);
 }
 #endif
@@ -9211,7 +9211,7 @@ extern "C" UnkFunction0 func_001AB160() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001AB3D0 the stored function (e.g. Create<T>).
-// SYMBOL: func_001AB340
+// SYMBOL: CSonicStateSpinJumpGround_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -9267,7 +9267,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001AB340() {
+extern "C" UnkFunction0 CSonicStateSpinJumpGround_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateSpinJumpGround_MakeSharedPtr);
 }
 #endif
@@ -9284,7 +9284,7 @@ extern "C" UnkFunction0 func_001AB340() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001AB5B0 the stored function (e.g. Create<T>).
-// SYMBOL: func_001AB520
+// SYMBOL: CSonicStateSpinStartingDemo_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -9340,7 +9340,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001AB520() {
+extern "C" UnkFunction0 CSonicStateSpinStartingDemo_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateSpinStartingDemo_MakeSharedPtr);
 }
 #endif
@@ -9357,7 +9357,7 @@ extern "C" UnkFunction0 func_001AB520() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001AB790 the stored function (e.g. Create<T>).
-// SYMBOL: func_001AB700
+// SYMBOL: CSonicStateSpinStartingDash_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -9413,7 +9413,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001AB700() {
+extern "C" UnkFunction0 CSonicStateSpinStartingDash_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateSpinStartingDash_MakeSharedPtr);
 }
 #endif
@@ -9430,7 +9430,7 @@ extern "C" UnkFunction0 func_001AB700() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001AB970 the stored function (e.g. Create<T>).
-// SYMBOL: func_001AB8E0
+// SYMBOL: CSonicStateSpinStartingStumble_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -9486,7 +9486,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001AB8E0() {
+extern "C" UnkFunction0 CSonicStateSpinStartingStumble_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateSpinStartingStumble_MakeSharedPtr);
 }
 #endif
@@ -9503,7 +9503,7 @@ extern "C" UnkFunction0 func_001AB8E0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001ABB50 the stored function (e.g. Create<T>).
-// SYMBOL: func_001ABAC0
+// SYMBOL: CSonicStateScenarioStageStart_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -9559,7 +9559,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001ABAC0() {
+extern "C" UnkFunction0 CSonicStateScenarioStageStart_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateScenarioStageStart_MakeSharedPtr);
 }
 #endif
@@ -9576,7 +9576,7 @@ extern "C" UnkFunction0 func_001ABAC0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001ABD30 the stored function (e.g. Create<T>).
-// SYMBOL: func_001ABCA0
+// SYMBOL: CSonicStateScenarioStageFinishGoal_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -9632,7 +9632,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001ABCA0() {
+extern "C" UnkFunction0 CSonicStateScenarioStageFinishGoal_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateScenarioStageFinishGoal_MakeSharedPtr);
 }
 #endif
@@ -9649,7 +9649,7 @@ extern "C" UnkFunction0 func_001ABCA0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001ABF10 the stored function (e.g. Create<T>).
-// SYMBOL: func_001ABE80
+// SYMBOL: CSonicStateScenarioStageFinishLookat_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -9705,7 +9705,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001ABE80() {
+extern "C" UnkFunction0 CSonicStateScenarioStageFinishLookat_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateScenarioStageFinishLookat_MakeSharedPtr);
 }
 #endif
@@ -9722,7 +9722,7 @@ extern "C" UnkFunction0 func_001ABE80() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001AC0F0 the stored function (e.g. Create<T>).
-// SYMBOL: func_001AC060
+// SYMBOL: CSonicStateScenarioStageFinishReaction_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -9778,7 +9778,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001AC060() {
+extern "C" UnkFunction0 CSonicStateScenarioStageFinishReaction_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateScenarioStageFinishReaction_MakeSharedPtr);
 }
 #endif
@@ -9795,7 +9795,7 @@ extern "C" UnkFunction0 func_001AC060() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001AC2D0 the stored function (e.g. Create<T>).
-// SYMBOL: func_001AC240
+// SYMBOL: CSonicStateHangOnPulley_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -9851,7 +9851,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001AC240() {
+extern "C" UnkFunction0 CSonicStateHangOnPulley_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateHangOnPulley_MakeSharedPtr);
 }
 #endif
@@ -9868,7 +9868,7 @@ extern "C" UnkFunction0 func_001AC240() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001AC4B0 the stored function (e.g. Create<T>).
-// SYMBOL: func_001AC420
+// SYMBOL: CSonicStateHangOnString_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -9924,7 +9924,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001AC420() {
+extern "C" UnkFunction0 CSonicStateHangOnString_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateHangOnString_MakeSharedPtr);
 }
 #endif
@@ -9941,7 +9941,7 @@ extern "C" UnkFunction0 func_001AC420() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001AC690 the stored function (e.g. Create<T>).
-// SYMBOL: func_001AC600
+// SYMBOL: CSonicStateHangOnPoleJump_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -9997,7 +9997,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001AC600() {
+extern "C" UnkFunction0 CSonicStateHangOnPoleJump_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateHangOnPoleJump_MakeSharedPtr);
 }
 #endif
@@ -10014,7 +10014,7 @@ extern "C" UnkFunction0 func_001AC600() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001AC870 the stored function (e.g. Create<T>).
-// SYMBOL: func_001AC7E0
+// SYMBOL: CSonicStateHangOnRocket_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -10070,7 +10070,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001AC7E0() {
+extern "C" UnkFunction0 CSonicStateHangOnRocket_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateHangOnRocket_MakeSharedPtr);
 }
 #endif
@@ -10087,7 +10087,7 @@ extern "C" UnkFunction0 func_001AC7E0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001ACA50 the stored function (e.g. Create<T>).
-// SYMBOL: func_001AC9C0
+// SYMBOL: CSonicStateHangOnFerrisWheel_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -10143,7 +10143,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001AC9C0() {
+extern "C" UnkFunction0 CSonicStateHangOnFerrisWheel_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateHangOnFerrisWheel_MakeSharedPtr);
 }
 #endif
@@ -10160,7 +10160,7 @@ extern "C" UnkFunction0 func_001AC9C0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001ACC70 the stored function (e.g. Create<T>).
-// SYMBOL: func_001ACBE0
+// SYMBOL: CSonicStateHangOnFerrisWheelJump_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -10216,7 +10216,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001ACBE0() {
+extern "C" UnkFunction0 CSonicStateHangOnFerrisWheelJump_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateHangOnFerrisWheelJump_MakeSharedPtr);
 }
 #endif
@@ -10233,7 +10233,7 @@ extern "C" UnkFunction0 func_001ACBE0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001ACDE0 the stored function (e.g. Create<T>).
-// SYMBOL: func_001ACD50
+// SYMBOL: CSonicStateHangOnCannon_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -10289,7 +10289,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001ACD50() {
+extern "C" UnkFunction0 CSonicStateHangOnCannon_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateHangOnCannon_MakeSharedPtr);
 }
 #endif
@@ -10306,7 +10306,7 @@ extern "C" UnkFunction0 func_001ACD50() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001ACFC0 the stored function (e.g. Create<T>).
-// SYMBOL: func_001ACF30
+// SYMBOL: CSonicStateHangOnCannonFire_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -10362,7 +10362,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001ACF30() {
+extern "C" UnkFunction0 CSonicStateHangOnCannonFire_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateHangOnCannonFire_MakeSharedPtr);
 }
 #endif
@@ -10379,7 +10379,7 @@ extern "C" UnkFunction0 func_001ACF30() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001AD1A0 the stored function (e.g. Create<T>).
-// SYMBOL: func_001AD110
+// SYMBOL: CSonicStateHangOnIvy_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -10435,7 +10435,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001AD110() {
+extern "C" UnkFunction0 CSonicStateHangOnIvy_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateHangOnIvy_MakeSharedPtr);
 }
 #endif
@@ -10465,7 +10465,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001AD3C0();
+void* CSonicStateBobsleighRideOn_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -10509,7 +10509,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001AD330() {
-    return UnkFunction0(func_001AD3C0);
+    return UnkFunction0(CSonicStateBobsleighRideOn_MakeSharedPtr);
 }
 #endif
 
@@ -10538,7 +10538,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001AD5C0();
+void* CSonicStateBobsleigh_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -10582,7 +10582,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001AD530() {
-    return UnkFunction0(func_001AD5C0);
+    return UnkFunction0(CSonicStateBobsleigh_MakeSharedPtr);
 }
 #endif
 
@@ -10611,7 +10611,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001AD7C0();
+void* CSonicStateBobsleighJump_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -10655,7 +10655,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001AD730() {
-    return UnkFunction0(func_001AD7C0);
+    return UnkFunction0(CSonicStateBobsleighJump_MakeSharedPtr);
 }
 #endif
 
@@ -10817,7 +10817,7 @@ extern "C" UnkFunction0 func_001ADB40() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001ADE00 the stored function (e.g. Create<T>).
-// SYMBOL: func_001ADD70
+// SYMBOL: CSonicStateOnWaterWalk_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -10873,7 +10873,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001ADD70() {
+extern "C" UnkFunction0 CSonicStateOnWaterWalk_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateOnWaterWalk_MakeSharedPtr);
 }
 #endif
@@ -10890,7 +10890,7 @@ extern "C" UnkFunction0 func_001ADD70() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001ADFE0 the stored function (e.g. Create<T>).
-// SYMBOL: func_001ADF50
+// SYMBOL: CPlayerSpeedStateStop_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -10946,7 +10946,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001ADF50() {
+extern "C" UnkFunction0 CPlayerSpeedStateStop_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CPlayerSpeedStateStop_MakeSharedPtr);
 }
 #endif
@@ -10963,7 +10963,7 @@ extern "C" UnkFunction0 func_001ADF50() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001AE1C0 the stored function (e.g. Create<T>).
-// SYMBOL: func_001AE130
+// SYMBOL: CSonicStateForwardAutoRunDamage_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -11019,7 +11019,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001AE130() {
+extern "C" UnkFunction0 CSonicStateForwardAutoRunDamage_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateForwardAutoRunDamage_MakeSharedPtr);
 }
 #endif
@@ -11036,7 +11036,7 @@ extern "C" UnkFunction0 func_001AE130() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001AE3A0 the stored function (e.g. Create<T>).
-// SYMBOL: func_001AE310
+// SYMBOL: CSonicStateHomingAttackDG_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -11092,7 +11092,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001AE310() {
+extern "C" UnkFunction0 CSonicStateHomingAttackDG_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateHomingAttackDG_MakeSharedPtr);
 }
 #endif
@@ -11109,7 +11109,7 @@ extern "C" UnkFunction0 func_001AE310() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001AE5A0 the stored function (e.g. Create<T>).
-// SYMBOL: func_001AE510
+// SYMBOL: CSonicStateHomingAttackAfterDG_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -11165,7 +11165,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001AE510() {
+extern "C" UnkFunction0 CSonicStateHomingAttackAfterDG_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateHomingAttackAfterDG_MakeSharedPtr);
 }
 #endif
@@ -11182,7 +11182,7 @@ extern "C" UnkFunction0 func_001AE510() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001AE800 the stored function (e.g. Create<T>).
-// SYMBOL: func_001AE770
+// SYMBOL: CSonicStateAirBoostLinear_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -11238,7 +11238,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001AE770() {
+extern "C" UnkFunction0 CSonicStateAirBoostLinear_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateAirBoostLinear_MakeSharedPtr);
 }
 #endif
@@ -11255,7 +11255,7 @@ extern "C" UnkFunction0 func_001AE770() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001AEA40 the stored function (e.g. Create<T>).
-// SYMBOL: func_001AE9B0
+// SYMBOL: CSonicStateScenarioPlayMotion_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -11311,7 +11311,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001AE9B0() {
+extern "C" UnkFunction0 CSonicStateScenarioPlayMotion_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateScenarioPlayMotion_MakeSharedPtr);
 }
 #endif
@@ -11328,7 +11328,7 @@ extern "C" UnkFunction0 func_001AE9B0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001AEBB0 the stored function (e.g. Create<T>).
-// SYMBOL: func_001AEB20
+// SYMBOL: CSonicStateDamageFreeze_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -11384,7 +11384,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001AEB20() {
+extern "C" UnkFunction0 CSonicStateDamageFreeze_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicStateDamageFreeze_MakeSharedPtr);
 }
 #endif
@@ -11401,7 +11401,7 @@ extern "C" UnkFunction0 func_001AEB20() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087302C guard byte, 00873030 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00203280 the stored function (e.g. Create<T>).
-// SYMBOL: func_002031F0
+// SYMBOL: CPlayerSpeedPostureInput2DStandard_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -11457,7 +11457,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_002031F0() {
+extern "C" UnkFunction0 CPlayerSpeedPostureInput2DStandard_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CPlayerSpeedPostureInput2DStandard_MakeSharedPtr);
 }
 #endif
@@ -11474,7 +11474,7 @@ extern "C" UnkFunction0 func_002031F0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087302C guard byte, 00873030 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00203460 the stored function (e.g. Create<T>).
-// SYMBOL: func_002033D0
+// SYMBOL: CSonicPostureInput2DKeepRunning_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -11530,7 +11530,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_002033D0() {
+extern "C" UnkFunction0 CSonicPostureInput2DKeepRunning_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicPostureInput2DKeepRunning_MakeSharedPtr);
 }
 #endif
@@ -11547,7 +11547,7 @@ extern "C" UnkFunction0 func_002033D0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087303C guard byte, 00873040 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00204580 the stored function (e.g. Create<T>).
-// SYMBOL: func_002044F0
+// SYMBOL: CPlayerSpeedPosture2DStandard_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -11603,7 +11603,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_002044F0() {
+extern "C" UnkFunction0 CPlayerSpeedPosture2DStandard_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CPlayerSpeedPosture2DStandard_MakeSharedPtr);
 }
 #endif
@@ -11620,7 +11620,7 @@ extern "C" UnkFunction0 func_002044F0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087303C guard byte, 00873040 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00204830 the stored function (e.g. Create<T>).
-// SYMBOL: func_002047A0
+// SYMBOL: CPlayerSpeedPosture2DVerticalAir_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -11676,7 +11676,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_002047A0() {
+extern "C" UnkFunction0 CPlayerSpeedPosture2DVerticalAir_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CPlayerSpeedPosture2DVerticalAir_MakeSharedPtr);
 }
 #endif
@@ -11693,7 +11693,7 @@ extern "C" UnkFunction0 func_002047A0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087303C guard byte, 00873040 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00204A30 the stored function (e.g. Create<T>).
-// SYMBOL: func_002049A0
+// SYMBOL: TPostureBrake_CPlayerSpeedPosture2DCommon_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -11749,7 +11749,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_002049A0() {
+extern "C" UnkFunction0 TPostureBrake_CPlayerSpeedPosture2DCommon_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(TPostureBrake_CPlayerSpeedPosture2DCommon_MakeSharedPtr);
 }
 #endif
@@ -11766,7 +11766,7 @@ extern "C" UnkFunction0 func_002049A0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087303C guard byte, 00873040 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00204C50 the stored function (e.g. Create<T>).
-// SYMBOL: func_00204BC0
+// SYMBOL: TPostureStop_CPlayerSpeedPosture2DCommon_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -11822,7 +11822,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00204BC0() {
+extern "C" UnkFunction0 TPostureStop_CPlayerSpeedPosture2DCommon_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(TPostureStop_CPlayerSpeedPosture2DCommon_MakeSharedPtr);
 }
 #endif
@@ -11839,7 +11839,7 @@ extern "C" UnkFunction0 func_00204BC0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087303C guard byte, 00873040 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00204E70 the stored function (e.g. Create<T>).
-// SYMBOL: func_00204DE0
+// SYMBOL: CSonicPosture2DSliding_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -11895,7 +11895,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00204DE0() {
+extern "C" UnkFunction0 CSonicPosture2DSliding_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicPosture2DSliding_MakeSharedPtr);
 }
 #endif
@@ -11912,7 +11912,7 @@ extern "C" UnkFunction0 func_00204DE0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087303C guard byte, 00873040 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00205070 the stored function (e.g. Create<T>).
-// SYMBOL: func_00204FE0
+// SYMBOL: TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -11968,7 +11968,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00204FE0() {
+extern "C" UnkFunction0 TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon_MakeSharedPtr);
 }
 #endif
@@ -11985,7 +11985,7 @@ extern "C" UnkFunction0 func_00204FE0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087303C guard byte, 00873040 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 002052D0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00205240
+// SYMBOL: TPostureShoesSliding_CPlayerSpeedPosture2DCommon_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -12041,7 +12041,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00205240() {
+extern "C" UnkFunction0 TPostureShoesSliding_CPlayerSpeedPosture2DCommon_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(TPostureShoesSliding_CPlayerSpeedPosture2DCommon_MakeSharedPtr);
 }
 #endif
@@ -12058,7 +12058,7 @@ extern "C" UnkFunction0 func_00205240() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087303C guard byte, 00873040 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 002054F0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00205460
+// SYMBOL: TPostureWallJumpReady_CPlayerSpeedPosture2DCommon_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -12114,7 +12114,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00205460() {
+extern "C" UnkFunction0 TPostureWallJumpReady_CPlayerSpeedPosture2DCommon_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(TPostureWallJumpReady_CPlayerSpeedPosture2DCommon_MakeSharedPtr);
 }
 #endif
@@ -12131,7 +12131,7 @@ extern "C" UnkFunction0 func_00205460() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087303C guard byte, 00873040 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00205710 the stored function (e.g. Create<T>).
-// SYMBOL: func_00205680
+// SYMBOL: TPostureWallWalkReady_CPlayerSpeedPosture2DCommon_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -12187,7 +12187,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00205680() {
+extern "C" UnkFunction0 TPostureWallWalkReady_CPlayerSpeedPosture2DCommon_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(TPostureWallWalkReady_CPlayerSpeedPosture2DCommon_MakeSharedPtr);
 }
 #endif
@@ -12204,7 +12204,7 @@ extern "C" UnkFunction0 func_00205680() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087303C guard byte, 00873040 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00205930 the stored function (e.g. Create<T>).
-// SYMBOL: func_002058A0
+// SYMBOL: TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -12260,7 +12260,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_002058A0() {
+extern "C" UnkFunction0 TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon_MakeSharedPtr);
 }
 #endif
@@ -12277,7 +12277,7 @@ extern "C" UnkFunction0 func_002058A0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087303C guard byte, 00873040 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00205B60 the stored function (e.g. Create<T>).
-// SYMBOL: func_00205AD0
+// SYMBOL: CSonicPosture2DBobsleigh_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -12333,7 +12333,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00205AD0() {
+extern "C" UnkFunction0 CSonicPosture2DBobsleigh_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSonicPosture2DBobsleigh_MakeSharedPtr);
 }
 #endif
@@ -12350,7 +12350,7 @@ extern "C" UnkFunction0 func_00205AD0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087303C guard byte, 00873040 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00205D60 the stored function (e.g. Create<T>).
-// SYMBOL: func_00205CD0
+// SYMBOL: CPlayerSpeedPostureStop2D_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -12406,7 +12406,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00205CD0() {
+extern "C" UnkFunction0 CPlayerSpeedPostureStop2D_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CPlayerSpeedPostureStop2D_MakeSharedPtr);
 }
 #endif
@@ -12423,7 +12423,7 @@ extern "C" UnkFunction0 func_00205CD0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008733E0 guard byte, 008733E8 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 003811C0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00381130
+// SYMBOL: EnmBraveHeart_CStateFindMoveLinear_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -12479,7 +12479,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00381130() {
+extern "C" UnkFunction0 EnmBraveHeart_CStateFindMoveLinear_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(EnmBraveHeart_CStateFindMoveLinear_MakeSharedPtr);
 }
 #endif
@@ -12509,7 +12509,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_003814A0();
+void* EnmBraveHeart_CStateFindMoveJump_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -12553,7 +12553,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00381410() {
-    return UnkFunction0(func_003814A0);
+    return UnkFunction0(EnmBraveHeart_CStateFindMoveJump_MakeSharedPtr);
 }
 #endif
 
@@ -12569,7 +12569,7 @@ extern "C" UnkFunction0 func_00381410() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008733E0 guard byte, 008733E8 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00381750 the stored function (e.g. Create<T>).
-// SYMBOL: func_003816C0
+// SYMBOL: EnmBraveHeart_CStateSleep_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -12625,7 +12625,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_003816C0() {
+extern "C" UnkFunction0 EnmBraveHeart_CStateSleep_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(EnmBraveHeart_CStateSleep_MakeSharedPtr);
 }
 #endif
@@ -12642,7 +12642,7 @@ extern "C" UnkFunction0 func_003816C0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008733E0 guard byte, 008733E8 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00381940 the stored function (e.g. Create<T>).
-// SYMBOL: func_003818B0
+// SYMBOL: EnmBraveHeart_CStateIdle_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -12698,7 +12698,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_003818B0() {
+extern "C" UnkFunction0 EnmBraveHeart_CStateIdle_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(EnmBraveHeart_CStateIdle_MakeSharedPtr);
 }
 #endif
@@ -12715,7 +12715,7 @@ extern "C" UnkFunction0 func_003818B0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008733E0 guard byte, 008733E8 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00381B30 the stored function (e.g. Create<T>).
-// SYMBOL: func_00381AA0
+// SYMBOL: EnmBraveHeart_CStateWalk_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -12771,7 +12771,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00381AA0() {
+extern "C" UnkFunction0 EnmBraveHeart_CStateWalk_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(EnmBraveHeart_CStateWalk_MakeSharedPtr);
 }
 #endif
@@ -12788,7 +12788,7 @@ extern "C" UnkFunction0 func_00381AA0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008733E0 guard byte, 008733E8 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00381D60 the stored function (e.g. Create<T>).
-// SYMBOL: func_00381CD0
+// SYMBOL: EnmBraveHeart_CStateReturn_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -12844,7 +12844,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00381CD0() {
+extern "C" UnkFunction0 EnmBraveHeart_CStateReturn_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(EnmBraveHeart_CStateReturn_MakeSharedPtr);
 }
 #endif
@@ -12861,7 +12861,7 @@ extern "C" UnkFunction0 func_00381CD0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008733E0 guard byte, 008733E8 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00381F50 the stored function (e.g. Create<T>).
-// SYMBOL: func_00381EC0
+// SYMBOL: EnmBraveHeart_CStateDamage_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -12917,7 +12917,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00381EC0() {
+extern "C" UnkFunction0 EnmBraveHeart_CStateDamage_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(EnmBraveHeart_CStateDamage_MakeSharedPtr);
 }
 #endif
@@ -12934,7 +12934,7 @@ extern "C" UnkFunction0 func_00381EC0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008733E0 guard byte, 008733E8 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00382180 the stored function (e.g. Create<T>).
-// SYMBOL: func_003820F0
+// SYMBOL: EnmBraveHeart_CStateChase_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -12990,7 +12990,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_003820F0() {
+extern "C" UnkFunction0 EnmBraveHeart_CStateChase_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(EnmBraveHeart_CStateChase_MakeSharedPtr);
 }
 #endif
@@ -13020,7 +13020,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00382370();
+void* EnmBraveHeart_CStateSpawn_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -13064,7 +13064,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_003822E0() {
-    return UnkFunction0(func_00382370);
+    return UnkFunction0(EnmBraveHeart_CStateSpawn_MakeSharedPtr);
 }
 #endif
 
@@ -13080,7 +13080,7 @@ extern "C" UnkFunction0 func_003822E0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008733E0 guard byte, 008733E8 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 003825D0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00382540
+// SYMBOL: EnmBraveHeart_CStateDeath_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -13136,7 +13136,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00382540() {
+extern "C" UnkFunction0 EnmBraveHeart_CStateDeath_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(EnmBraveHeart_CStateDeath_MakeSharedPtr);
 }
 #endif
@@ -13153,7 +13153,7 @@ extern "C" UnkFunction0 func_00382540() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008733E0 guard byte, 008733E8 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 003827C0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00382730
+// SYMBOL: EnmBraveHeart_CStateExplode_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -13209,7 +13209,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00382730() {
+extern "C" UnkFunction0 EnmBraveHeart_CStateExplode_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(EnmBraveHeart_CStateExplode_MakeSharedPtr);
 }
 #endif
@@ -13226,7 +13226,7 @@ extern "C" UnkFunction0 func_00382730() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008733E0 guard byte, 008733E8 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 003829B0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00382920
+// SYMBOL: EnmBraveHeart_CStateFormation_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -13282,7 +13282,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00382920() {
+extern "C" UnkFunction0 EnmBraveHeart_CStateFormation_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(EnmBraveHeart_CStateFormation_MakeSharedPtr);
 }
 #endif
@@ -13299,7 +13299,7 @@ extern "C" UnkFunction0 func_00382920() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008733E0 guard byte, 008733E8 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00382BA0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00382B10
+// SYMBOL: EnmBraveHeart_CStateCatched_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -13355,7 +13355,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00382B10() {
+extern "C" UnkFunction0 EnmBraveHeart_CStateCatched_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(EnmBraveHeart_CStateCatched_MakeSharedPtr);
 }
 #endif
@@ -13372,7 +13372,7 @@ extern "C" UnkFunction0 func_00382B10() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008733E0 guard byte, 008733E8 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00382D90 the stored function (e.g. Create<T>).
-// SYMBOL: func_00382D00
+// SYMBOL: EnmBraveHeart_CStateReleased_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -13428,7 +13428,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00382D00() {
+extern "C" UnkFunction0 EnmBraveHeart_CStateReleased_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(EnmBraveHeart_CStateReleased_MakeSharedPtr);
 }
 #endif
@@ -13445,7 +13445,7 @@ extern "C" UnkFunction0 func_00382D00() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008733E0 guard byte, 008733E8 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00382F80 the stored function (e.g. Create<T>).
-// SYMBOL: func_00382EF0
+// SYMBOL: EnmBraveHeart_CStateOrder_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -13501,7 +13501,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00382EF0() {
+extern "C" UnkFunction0 EnmBraveHeart_CStateOrder_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(EnmBraveHeart_CStateOrder_MakeSharedPtr);
 }
 #endif
@@ -13518,7 +13518,7 @@ extern "C" UnkFunction0 func_00382EF0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008733E0 guard byte, 008733E8 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00383170 the stored function (e.g. Create<T>).
-// SYMBOL: func_003830E0
+// SYMBOL: EnmBraveHeart_CStateEvilDie_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -13574,7 +13574,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_003830E0() {
+extern "C" UnkFunction0 EnmBraveHeart_CStateEvilDie_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(EnmBraveHeart_CStateEvilDie_MakeSharedPtr);
 }
 #endif
@@ -13591,7 +13591,7 @@ extern "C" UnkFunction0 func_003830E0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008737D0 guard byte, 008737D8 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 004720A0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00472010
+// SYMBOL: GimSonicShrineRobo_CStateIdle_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -13647,7 +13647,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00472010() {
+extern "C" UnkFunction0 GimSonicShrineRobo_CStateIdle_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(GimSonicShrineRobo_CStateIdle_MakeSharedPtr);
 }
 #endif
@@ -13664,7 +13664,7 @@ extern "C" UnkFunction0 func_00472010() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008737D0 guard byte, 008737D8 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00472220 the stored function (e.g. Create<T>).
-// SYMBOL: func_00472190
+// SYMBOL: GimSonicShrineRobo_CStateAttack_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -13720,7 +13720,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00472190() {
+extern "C" UnkFunction0 GimSonicShrineRobo_CStateAttack_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(GimSonicShrineRobo_CStateAttack_MakeSharedPtr);
 }
 #endif
@@ -13737,7 +13737,7 @@ extern "C" UnkFunction0 func_00472190() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008737D0 guard byte, 008737D8 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 004723A0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00472310
+// SYMBOL: GimSonicShrineRobo_CStateAvoid_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -13793,7 +13793,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00472310() {
+extern "C" UnkFunction0 GimSonicShrineRobo_CStateAvoid_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(GimSonicShrineRobo_CStateAvoid_MakeSharedPtr);
 }
 #endif
@@ -13810,7 +13810,7 @@ extern "C" UnkFunction0 func_00472310() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008737D0 guard byte, 008737D8 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00472520 the stored function (e.g. Create<T>).
-// SYMBOL: func_00472490
+// SYMBOL: GimSonicShrineRobo_CStateDamage_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -13866,7 +13866,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00472490() {
+extern "C" UnkFunction0 GimSonicShrineRobo_CStateDamage_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(GimSonicShrineRobo_CStateDamage_MakeSharedPtr);
 }
 #endif
@@ -13883,7 +13883,7 @@ extern "C" UnkFunction0 func_00472490() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008737D0 guard byte, 008737D8 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 004726A0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00472610
+// SYMBOL: GimSonicShrineRobo_CStateDounced_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -13939,7 +13939,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00472610() {
+extern "C" UnkFunction0 GimSonicShrineRobo_CStateDounced_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(GimSonicShrineRobo_CStateDounced_MakeSharedPtr);
 }
 #endif
@@ -13956,7 +13956,7 @@ extern "C" UnkFunction0 func_00472610() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008737D0 guard byte, 008737D8 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00472820 the stored function (e.g. Create<T>).
-// SYMBOL: func_00472790
+// SYMBOL: GimSonicShrineRobo_CStateDead_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -14012,7 +14012,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00472790() {
+extern "C" UnkFunction0 GimSonicShrineRobo_CStateDead_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(GimSonicShrineRobo_CStateDead_MakeSharedPtr);
 }
 #endif
@@ -14029,7 +14029,7 @@ extern "C" UnkFunction0 func_00472790() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008737D0 guard byte, 008737D8 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 004729A0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00472910
+// SYMBOL: GimSonicShrineRobo_CStateGrapple_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -14085,7 +14085,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00472910() {
+extern "C" UnkFunction0 GimSonicShrineRobo_CStateGrapple_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(GimSonicShrineRobo_CStateGrapple_MakeSharedPtr);
 }
 #endif
@@ -14102,7 +14102,7 @@ extern "C" UnkFunction0 func_00472910() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00873854 guard byte, 00873858 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00491800 the stored function (e.g. Create<T>).
-// SYMBOL: func_00491770
+// SYMBOL: CSSonicPostureInput3DStandard_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -14158,7 +14158,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00491770() {
+extern "C" UnkFunction0 CSSonicPostureInput3DStandard_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSSonicPostureInput3DStandard_MakeSharedPtr);
 }
 #endif
@@ -14175,7 +14175,7 @@ extern "C" UnkFunction0 func_00491770() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00873854 guard byte, 00873858 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00491970 the stored function (e.g. Create<T>).
-// SYMBOL: func_004918E0
+// SYMBOL: CSSonicPostureInput3DFly_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -14231,7 +14231,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_004918E0() {
+extern "C" UnkFunction0 CSSonicPostureInput3DFly_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSSonicPostureInput3DFly_MakeSharedPtr);
 }
 #endif
@@ -14248,7 +14248,7 @@ extern "C" UnkFunction0 func_004918E0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00873854 guard byte, 00873858 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00491AE0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00491A50
+// SYMBOL: CSSonicPostureInput3DFlyAttack_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -14304,7 +14304,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00491A50() {
+extern "C" UnkFunction0 CSSonicPostureInput3DFlyAttack_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSSonicPostureInput3DFlyAttack_MakeSharedPtr);
 }
 #endif
@@ -14321,7 +14321,7 @@ extern "C" UnkFunction0 func_00491A50() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00873864 guard byte, 00873868 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00494FF0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00494F60
+// SYMBOL: CSSonicContext_CStateWalk_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -14377,7 +14377,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00494F60() {
+extern "C" UnkFunction0 CSSonicContext_CStateWalk_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSSonicContext_CStateWalk_MakeSharedPtr);
 }
 #endif
@@ -14394,7 +14394,7 @@ extern "C" UnkFunction0 func_00494F60() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00873864 guard byte, 00873868 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00495160 the stored function (e.g. Create<T>).
-// SYMBOL: func_004950D0
+// SYMBOL: CSSonicStateDamageMiddle_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -14450,7 +14450,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_004950D0() {
+extern "C" UnkFunction0 CSSonicStateDamageMiddle_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSSonicStateDamageMiddle_MakeSharedPtr);
 }
 #endif
@@ -14467,7 +14467,7 @@ extern "C" UnkFunction0 func_004950D0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00873864 guard byte, 00873868 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00495340 the stored function (e.g. Create<T>).
-// SYMBOL: func_004952B0
+// SYMBOL: CSSonicStateDamageDead_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -14523,7 +14523,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_004952B0() {
+extern "C" UnkFunction0 CSSonicStateDamageDead_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSSonicStateDamageDead_MakeSharedPtr);
 }
 #endif
@@ -14540,7 +14540,7 @@ extern "C" UnkFunction0 func_004952B0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00873864 guard byte, 00873868 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00495520 the stored function (e.g. Create<T>).
-// SYMBOL: func_00495490
+// SYMBOL: CSSonicStateScenarioStageStart_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -14596,7 +14596,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00495490() {
+extern "C" UnkFunction0 CSSonicStateScenarioStageStart_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSSonicStateScenarioStageStart_MakeSharedPtr);
 }
 #endif
@@ -14613,7 +14613,7 @@ extern "C" UnkFunction0 func_00495490() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00873864 guard byte, 00873868 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00495690 the stored function (e.g. Create<T>).
-// SYMBOL: func_00495600
+// SYMBOL: CSSonicStateScenarioStageFinishGoal_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -14669,7 +14669,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00495600() {
+extern "C" UnkFunction0 CSSonicStateScenarioStageFinishGoal_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSSonicStateScenarioStageFinishGoal_MakeSharedPtr);
 }
 #endif
@@ -14686,7 +14686,7 @@ extern "C" UnkFunction0 func_00495600() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00873864 guard byte, 00873868 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00495870 the stored function (e.g. Create<T>).
-// SYMBOL: func_004957E0
+// SYMBOL: CSSonicStateScenarioStageFinishLookat_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -14742,7 +14742,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_004957E0() {
+extern "C" UnkFunction0 CSSonicStateScenarioStageFinishLookat_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSSonicStateScenarioStageFinishLookat_MakeSharedPtr);
 }
 #endif
@@ -14759,7 +14759,7 @@ extern "C" UnkFunction0 func_004957E0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00873864 guard byte, 00873868 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00495A50 the stored function (e.g. Create<T>).
-// SYMBOL: func_004959C0
+// SYMBOL: CSSonicStateScenarioStageFinishReaction_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -14815,7 +14815,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_004959C0() {
+extern "C" UnkFunction0 CSSonicStateScenarioStageFinishReaction_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSSonicStateScenarioStageFinishReaction_MakeSharedPtr);
 }
 #endif
@@ -14832,7 +14832,7 @@ extern "C" UnkFunction0 func_004959C0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00873864 guard byte, 00873868 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00495C30 the stored function (e.g. Create<T>).
-// SYMBOL: func_00495BA0
+// SYMBOL: CSSonicContext_CStateFly_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -14888,7 +14888,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00495BA0() {
+extern "C" UnkFunction0 CSSonicContext_CStateFly_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSSonicContext_CStateFly_MakeSharedPtr);
 }
 #endif
@@ -14905,7 +14905,7 @@ extern "C" UnkFunction0 func_00495BA0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00873864 guard byte, 00873868 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00495DA0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00495D10
+// SYMBOL: CSSonicContext_CStateFlyReflect_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -14961,7 +14961,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00495D10() {
+extern "C" UnkFunction0 CSSonicContext_CStateFlyReflect_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSSonicContext_CStateFlyReflect_MakeSharedPtr);
 }
 #endif
@@ -14978,7 +14978,7 @@ extern "C" UnkFunction0 func_00495D10() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00873864 guard byte, 00873868 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00495F10 the stored function (e.g. Create<T>).
-// SYMBOL: func_00495E80
+// SYMBOL: CSSonicContext_CStateFlyAttack_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -15034,7 +15034,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00495E80() {
+extern "C" UnkFunction0 CSSonicContext_CStateFlyAttack_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSSonicContext_CStateFlyAttack_MakeSharedPtr);
 }
 #endif
@@ -15051,7 +15051,7 @@ extern "C" UnkFunction0 func_00495E80() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00873864 guard byte, 00873868 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00496080 the stored function (e.g. Create<T>).
-// SYMBOL: func_00495FF0
+// SYMBOL: CSSonicContext_CStateFlyAtkStart_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -15107,7 +15107,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00495FF0() {
+extern "C" UnkFunction0 CSSonicContext_CStateFlyAtkStart_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSSonicContext_CStateFlyAtkStart_MakeSharedPtr);
 }
 #endif
@@ -15124,7 +15124,7 @@ extern "C" UnkFunction0 func_00495FF0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00873864 guard byte, 00873868 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 004961F0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00496160
+// SYMBOL: CSSonicStateDead_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -15180,7 +15180,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00496160() {
+extern "C" UnkFunction0 CSSonicStateDead_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSSonicStateDead_MakeSharedPtr);
 }
 #endif
@@ -15197,7 +15197,7 @@ extern "C" UnkFunction0 func_00496160() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087387C guard byte, 00873880 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00498D20 the stored function (e.g. Create<T>).
-// SYMBOL: func_00498C90
+// SYMBOL: CSSonicPosture3DStandard_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -15253,7 +15253,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00498C90() {
+extern "C" UnkFunction0 CSSonicPosture3DStandard_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSSonicPosture3DStandard_MakeSharedPtr);
 }
 #endif
@@ -15270,7 +15270,7 @@ extern "C" UnkFunction0 func_00498C90() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087387C guard byte, 00873880 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00498E90 the stored function (e.g. Create<T>).
-// SYMBOL: func_00498E00
+// SYMBOL: CSSonicPosture3DFly_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -15326,7 +15326,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00498E00() {
+extern "C" UnkFunction0 CSSonicPosture3DFly_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSSonicPosture3DFly_MakeSharedPtr);
 }
 #endif
@@ -15343,7 +15343,7 @@ extern "C" UnkFunction0 func_00498E00() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087387C guard byte, 00873880 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00499000 the stored function (e.g. Create<T>).
-// SYMBOL: func_00498F70
+// SYMBOL: CSSonicPosture3DFlyAttack_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -15399,7 +15399,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00498F70() {
+extern "C" UnkFunction0 CSSonicPosture3DFlyAttack_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSSonicPosture3DFlyAttack_MakeSharedPtr);
 }
 #endif
@@ -15416,7 +15416,7 @@ extern "C" UnkFunction0 func_00498F70() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087387C guard byte, 00873880 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00499170 the stored function (e.g. Create<T>).
-// SYMBOL: func_004990E0
+// SYMBOL: CSSonicPosture3DFlyAtkStart_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -15472,7 +15472,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_004990E0() {
+extern "C" UnkFunction0 CSSonicPosture3DFlyAtkStart_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSSonicPosture3DFlyAtkStart_MakeSharedPtr);
 }
 #endif
@@ -15489,7 +15489,7 @@ extern "C" UnkFunction0 func_004990E0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087387C guard byte, 00873880 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00499370 the stored function (e.g. Create<T>).
-// SYMBOL: func_004992E0
+// SYMBOL: CSSonicPosture3DFlyDead_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -15545,7 +15545,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_004992E0() {
+extern "C" UnkFunction0 CSSonicPosture3DFlyDead_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CSSonicPosture3DFlyDead_MakeSharedPtr);
 }
 #endif
@@ -15562,7 +15562,7 @@ extern "C" UnkFunction0 func_004992E0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008738A8 guard byte, 008738B0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 004A7890 the stored function (e.g. Create<T>).
-// SYMBOL: func_004A7800
+// SYMBOL: EnmDarkGaiaFlyingHand_CStateStandby_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -15618,7 +15618,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_004A7800() {
+extern "C" UnkFunction0 EnmDarkGaiaFlyingHand_CStateStandby_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(EnmDarkGaiaFlyingHand_CStateStandby_MakeSharedPtr);
 }
 #endif
@@ -15635,7 +15635,7 @@ extern "C" UnkFunction0 func_004A7800() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008738A8 guard byte, 008738B0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 004A7A10 the stored function (e.g. Create<T>).
-// SYMBOL: func_004A7980
+// SYMBOL: EnmDarkGaiaFlyingHand_CStateFallStart_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -15691,7 +15691,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_004A7980() {
+extern "C" UnkFunction0 EnmDarkGaiaFlyingHand_CStateFallStart_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(EnmDarkGaiaFlyingHand_CStateFallStart_MakeSharedPtr);
 }
 #endif
@@ -15708,7 +15708,7 @@ extern "C" UnkFunction0 func_004A7980() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008738A8 guard byte, 008738B0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 004A7B90 the stored function (e.g. Create<T>).
-// SYMBOL: func_004A7B00
+// SYMBOL: EnmDarkGaiaFlyingHand_CStateFalling_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -15764,7 +15764,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_004A7B00() {
+extern "C" UnkFunction0 EnmDarkGaiaFlyingHand_CStateFalling_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(EnmDarkGaiaFlyingHand_CStateFalling_MakeSharedPtr);
 }
 #endif
@@ -15781,7 +15781,7 @@ extern "C" UnkFunction0 func_004A7B00() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008738A8 guard byte, 008738B0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 004A7D10 the stored function (e.g. Create<T>).
-// SYMBOL: func_004A7C80
+// SYMBOL: EnmDarkGaiaFlyingHand_CStateExplosion_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -15837,7 +15837,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_004A7C80() {
+extern "C" UnkFunction0 EnmDarkGaiaFlyingHand_CStateExplosion_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(EnmDarkGaiaFlyingHand_CStateExplosion_MakeSharedPtr);
 }
 #endif
@@ -15854,7 +15854,7 @@ extern "C" UnkFunction0 func_004A7C80() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00873970 guard byte, 00873978 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 004D90B0 the stored function (e.g. Create<T>).
-// SYMBOL: func_004D9020
+// SYMBOL: EnmDarkGaiaEye_CStateStandby_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -15910,7 +15910,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_004D9020() {
+extern "C" UnkFunction0 EnmDarkGaiaEye_CStateStandby_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(EnmDarkGaiaEye_CStateStandby_MakeSharedPtr);
 }
 #endif
@@ -15927,7 +15927,7 @@ extern "C" UnkFunction0 func_004D9020() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874308 guard byte, 00874310 static vtable {manager, invoker}, 0098D380 invoker, 0098D390 functor_manager<F>::manage,
 // 0098DED0 the stored function (e.g. Create<T>).
-// SYMBOL: func_0098DE40
+// SYMBOL: BossEggBeetle_CStateFootWork_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -15983,7 +15983,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0098DE40() {
+extern "C" UnkFunction0 BossEggBeetle_CStateFootWork_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE() {
     return UnkFunction0(BossEggBeetle_CStateFootWork_MakeSharedPtr_BEETLE);
 }
 #endif
@@ -16000,7 +16000,7 @@ extern "C" UnkFunction0 func_0098DE40() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874308 guard byte, 00874310 static vtable {manager, invoker}, 0098D380 invoker, 0098D390 functor_manager<F>::manage,
 // 0098E050 the stored function (e.g. Create<T>).
-// SYMBOL: func_0098DFC0
+// SYMBOL: BossEggBeetle_CStateDice_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -16056,7 +16056,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0098DFC0() {
+extern "C" UnkFunction0 BossEggBeetle_CStateDice_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE() {
     return UnkFunction0(BossEggBeetle_CStateDice_MakeSharedPtr_BEETLE);
 }
 #endif
@@ -16073,7 +16073,7 @@ extern "C" UnkFunction0 func_0098DFC0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874308 guard byte, 00874310 static vtable {manager, invoker}, 0098D380 invoker, 0098D390 functor_manager<F>::manage,
 // 0098E1D0 the stored function (e.g. Create<T>).
-// SYMBOL: func_0098E140
+// SYMBOL: BossEggBeetle_CStateScissor_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -16129,7 +16129,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0098E140() {
+extern "C" UnkFunction0 BossEggBeetle_CStateScissor_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE() {
     return UnkFunction0(BossEggBeetle_CStateScissor_MakeSharedPtr_BEETLE);
 }
 #endif
@@ -16146,7 +16146,7 @@ extern "C" UnkFunction0 func_0098E140() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874308 guard byte, 00874310 static vtable {manager, invoker}, 0098D380 invoker, 0098D390 functor_manager<F>::manage,
 // 0098E350 the stored function (e.g. Create<T>).
-// SYMBOL: func_0098E2C0
+// SYMBOL: BossEggBeetle_CStateDamage_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -16202,7 +16202,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0098E2C0() {
+extern "C" UnkFunction0 BossEggBeetle_CStateDamage_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE() {
     return UnkFunction0(BossEggBeetle_CStateDamage_MakeSharedPtr_BEETLE);
 }
 #endif
@@ -16219,7 +16219,7 @@ extern "C" UnkFunction0 func_0098E2C0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874308 guard byte, 00874310 static vtable {manager, invoker}, 0098D380 invoker, 0098D390 functor_manager<F>::manage,
 // 0098E4D0 the stored function (e.g. Create<T>).
-// SYMBOL: func_0098E440
+// SYMBOL: BossEggBeetle_CStatePushedDamage_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -16275,7 +16275,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0098E440() {
+extern "C" UnkFunction0 BossEggBeetle_CStatePushedDamage_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE() {
     return UnkFunction0(BossEggBeetle_CStatePushedDamage_MakeSharedPtr_BEETLE);
 }
 #endif
@@ -16292,7 +16292,7 @@ extern "C" UnkFunction0 func_0098E440() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874308 guard byte, 00874310 static vtable {manager, invoker}, 0098D380 invoker, 0098D390 functor_manager<F>::manage,
 // 0098E650 the stored function (e.g. Create<T>).
-// SYMBOL: func_0098E5C0
+// SYMBOL: BossEggBeetle_CStateDie_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -16348,7 +16348,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0098E5C0() {
+extern "C" UnkFunction0 BossEggBeetle_CStateDie_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE() {
     return UnkFunction0(BossEggBeetle_CStateDie_MakeSharedPtr_BEETLE);
 }
 #endif
@@ -16365,7 +16365,7 @@ extern "C" UnkFunction0 func_0098E5C0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874308 guard byte, 00874310 static vtable {manager, invoker}, 0098D380 invoker, 0098D390 functor_manager<F>::manage,
 // 0098E7D0 the stored function (e.g. Create<T>).
-// SYMBOL: func_0098E740
+// SYMBOL: BossEggBeetle_CStateFootWork2D_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -16421,7 +16421,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0098E740() {
+extern "C" UnkFunction0 BossEggBeetle_CStateFootWork2D_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE() {
     return UnkFunction0(BossEggBeetle_CStateFootWork2D_MakeSharedPtr_BEETLE);
 }
 #endif
@@ -16438,7 +16438,7 @@ extern "C" UnkFunction0 func_0098E740() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874308 guard byte, 00874310 static vtable {manager, invoker}, 0098D380 invoker, 0098D390 functor_manager<F>::manage,
 // 0098E950 the stored function (e.g. Create<T>).
-// SYMBOL: func_0098E8C0
+// SYMBOL: BossEggBeetle_CStateMissile2D_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -16494,7 +16494,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0098E8C0() {
+extern "C" UnkFunction0 BossEggBeetle_CStateMissile2D_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE() {
     return UnkFunction0(BossEggBeetle_CStateMissile2D_MakeSharedPtr_BEETLE);
 }
 #endif
@@ -16511,7 +16511,7 @@ extern "C" UnkFunction0 func_0098E8C0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874308 guard byte, 00874310 static vtable {manager, invoker}, 0098D380 invoker, 0098D390 functor_manager<F>::manage,
 // 0098EAD0 the stored function (e.g. Create<T>).
-// SYMBOL: func_0098EA40
+// SYMBOL: BossEggBeetle_CStateScissors2DSide_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -16567,7 +16567,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0098EA40() {
+extern "C" UnkFunction0 BossEggBeetle_CStateScissors2DSide_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE() {
     return UnkFunction0(BossEggBeetle_CStateScissors2DSide_MakeSharedPtr_BEETLE);
 }
 #endif
@@ -16584,7 +16584,7 @@ extern "C" UnkFunction0 func_0098EA40() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874308 guard byte, 00874310 static vtable {manager, invoker}, 0098D380 invoker, 0098D390 functor_manager<F>::manage,
 // 0098EC50 the stored function (e.g. Create<T>).
-// SYMBOL: func_0098EBC0
+// SYMBOL: BossEggBeetle_CStateScissors2DFront_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -16640,7 +16640,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0098EBC0() {
+extern "C" UnkFunction0 BossEggBeetle_CStateScissors2DFront_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE() {
     return UnkFunction0(BossEggBeetle_CStateScissors2DFront_MakeSharedPtr_BEETLE);
 }
 #endif
@@ -16657,7 +16657,7 @@ extern "C" UnkFunction0 func_0098EBC0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874320 guard byte, 00874328 static vtable {manager, invoker}, 0098D380 invoker, 0098D390 functor_manager<F>::manage,
 // 00993900 the stored function (e.g. Create<T>).
-// SYMBOL: func_00993870
+// SYMBOL: BossEggBeetleDice_CStateShoot_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -16713,7 +16713,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00993870() {
+extern "C" UnkFunction0 BossEggBeetleDice_CStateShoot_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE() {
     return UnkFunction0(BossEggBeetleDice_CStateShoot_MakeSharedPtr_BEETLE);
 }
 #endif
@@ -16730,7 +16730,7 @@ extern "C" UnkFunction0 func_00993870() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874320 guard byte, 00874328 static vtable {manager, invoker}, 0098D380 invoker, 0098D390 functor_manager<F>::manage,
 // 00993A80 the stored function (e.g. Create<T>).
-// SYMBOL: func_009939F0
+// SYMBOL: BossEggBeetleDice_CStateRotate_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -16786,7 +16786,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_009939F0() {
+extern "C" UnkFunction0 BossEggBeetleDice_CStateRotate_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE() {
     return UnkFunction0(BossEggBeetleDice_CStateRotate_MakeSharedPtr_BEETLE);
 }
 #endif
@@ -16803,7 +16803,7 @@ extern "C" UnkFunction0 func_009939F0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874320 guard byte, 00874328 static vtable {manager, invoker}, 0098D380 invoker, 0098D390 functor_manager<F>::manage,
 // 00993C00 the stored function (e.g. Create<T>).
-// SYMBOL: func_00993B70
+// SYMBOL: BossEggBeetleDice_CStateExplosion_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -16859,7 +16859,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00993B70() {
+extern "C" UnkFunction0 BossEggBeetleDice_CStateExplosion_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE() {
     return UnkFunction0(BossEggBeetleDice_CStateExplosion_MakeSharedPtr_BEETLE);
 }
 #endif
@@ -16876,7 +16876,7 @@ extern "C" UnkFunction0 func_00993B70() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874338 guard byte, 00874340 static vtable {manager, invoker}, 0098D380 invoker, 0098D390 functor_manager<F>::manage,
 // 00996B60 the stored function (e.g. Create<T>).
-// SYMBOL: func_00996AD0
+// SYMBOL: BossEggBeetleMissile_CStateFire_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -16932,7 +16932,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00996AD0() {
+extern "C" UnkFunction0 BossEggBeetleMissile_CStateFire_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE() {
     return UnkFunction0(BossEggBeetleMissile_CStateFire_MakeSharedPtr_BEETLE);
 }
 #endif
@@ -16949,7 +16949,7 @@ extern "C" UnkFunction0 func_00996AD0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874338 guard byte, 00874340 static vtable {manager, invoker}, 0098D380 invoker, 0098D390 functor_manager<F>::manage,
 // 00996CE0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00996C50
+// SYMBOL: BossEggBeetleMissile_CStateReady_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -17005,7 +17005,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00996C50() {
+extern "C" UnkFunction0 BossEggBeetleMissile_CStateReady_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE() {
     return UnkFunction0(BossEggBeetleMissile_CStateReady_MakeSharedPtr_BEETLE);
 }
 #endif
@@ -17022,7 +17022,7 @@ extern "C" UnkFunction0 func_00996C50() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874338 guard byte, 00874340 static vtable {manager, invoker}, 0098D380 invoker, 0098D390 functor_manager<F>::manage,
 // 00996E60 the stored function (e.g. Create<T>).
-// SYMBOL: func_00996DD0
+// SYMBOL: BossEggBeetleMissile_CStateStart_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -17078,7 +17078,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00996DD0() {
+extern "C" UnkFunction0 BossEggBeetleMissile_CStateStart_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE() {
     return UnkFunction0(BossEggBeetleMissile_CStateStart_MakeSharedPtr_BEETLE);
 }
 #endif
@@ -17095,7 +17095,7 @@ extern "C" UnkFunction0 func_00996DD0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874338 guard byte, 00874340 static vtable {manager, invoker}, 0098D380 invoker, 0098D390 functor_manager<F>::manage,
 // 00996FE0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00996F50
+// SYMBOL: BossEggBeetleMissile_CStateExplosion_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -17151,7 +17151,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00996F50() {
+extern "C" UnkFunction0 BossEggBeetleMissile_CStateExplosion_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE() {
     return UnkFunction0(BossEggBeetleMissile_CStateExplosion_MakeSharedPtr_BEETLE);
 }
 #endif
@@ -17168,7 +17168,7 @@ extern "C" UnkFunction0 func_00996F50() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087441C guard byte, 00874420 static vtable {manager, invoker}, 00992670 invoker, 00992680 functor_manager<F>::manage,
 // 009927A0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00992710
+// SYMBOL: BossEggDragoon_CState_Start_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -17224,7 +17224,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00992710() {
+extern "C" UnkFunction0 BossEggDragoon_CState_Start_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON() {
     return UnkFunction0(BossEggDragoon_CState_Start_MakeSharedPtr_DRAGOON);
 }
 #endif
@@ -17241,7 +17241,7 @@ extern "C" UnkFunction0 func_00992710() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087441C guard byte, 00874420 static vtable {manager, invoker}, 00992670 invoker, 00992680 functor_manager<F>::manage,
 // 00992920 the stored function (e.g. Create<T>).
-// SYMBOL: func_00992890
+// SYMBOL: BossEggDragoon_CState_Idle_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -17297,7 +17297,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00992890() {
+extern "C" UnkFunction0 BossEggDragoon_CState_Idle_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON() {
     return UnkFunction0(BossEggDragoon_CState_Idle_MakeSharedPtr_DRAGOON);
 }
 #endif
@@ -17314,7 +17314,7 @@ extern "C" UnkFunction0 func_00992890() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087441C guard byte, 00874420 static vtable {manager, invoker}, 00992670 invoker, 00992680 functor_manager<F>::manage,
 // 00992AA0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00992A10
+// SYMBOL: BossEggDragoon_CState_Excite_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -17370,7 +17370,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00992A10() {
+extern "C" UnkFunction0 BossEggDragoon_CState_Excite_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON() {
     return UnkFunction0(BossEggDragoon_CState_Excite_MakeSharedPtr_DRAGOON);
 }
 #endif
@@ -17387,7 +17387,7 @@ extern "C" UnkFunction0 func_00992A10() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087441C guard byte, 00874420 static vtable {manager, invoker}, 00992670 invoker, 00992680 functor_manager<F>::manage,
 // 00992C20 the stored function (e.g. Create<T>).
-// SYMBOL: func_00992B90
+// SYMBOL: BossEggDragoon_CState_Move_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -17443,7 +17443,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00992B90() {
+extern "C" UnkFunction0 BossEggDragoon_CState_Move_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON() {
     return UnkFunction0(BossEggDragoon_CState_Move_MakeSharedPtr_DRAGOON);
 }
 #endif
@@ -17460,7 +17460,7 @@ extern "C" UnkFunction0 func_00992B90() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087441C guard byte, 00874420 static vtable {manager, invoker}, 00992670 invoker, 00992680 functor_manager<F>::manage,
 // 00992DB0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00992D20
+// SYMBOL: BossEggDragoon_CState_Escape_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -17516,7 +17516,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00992D20() {
+extern "C" UnkFunction0 BossEggDragoon_CState_Escape_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON() {
     return UnkFunction0(BossEggDragoon_CState_Escape_MakeSharedPtr_DRAGOON);
 }
 #endif
@@ -17533,7 +17533,7 @@ extern "C" UnkFunction0 func_00992D20() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087441C guard byte, 00874420 static vtable {manager, invoker}, 00992670 invoker, 00992680 functor_manager<F>::manage,
 // 00992F30 the stored function (e.g. Create<T>).
-// SYMBOL: func_00992EA0
+// SYMBOL: BossEggDragoon_CState_DrillCrush_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -17589,7 +17589,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00992EA0() {
+extern "C" UnkFunction0 BossEggDragoon_CState_DrillCrush_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON() {
     return UnkFunction0(BossEggDragoon_CState_DrillCrush_MakeSharedPtr_DRAGOON);
 }
 #endif
@@ -17606,7 +17606,7 @@ extern "C" UnkFunction0 func_00992EA0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087441C guard byte, 00874420 static vtable {manager, invoker}, 00992670 invoker, 00992680 functor_manager<F>::manage,
 // 009930C0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00993030
+// SYMBOL: BossEggDragoon_CState_Fall_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -17662,7 +17662,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00993030() {
+extern "C" UnkFunction0 BossEggDragoon_CState_Fall_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON() {
     return UnkFunction0(BossEggDragoon_CState_Fall_MakeSharedPtr_DRAGOON);
 }
 #endif
@@ -17679,7 +17679,7 @@ extern "C" UnkFunction0 func_00993030() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087441C guard byte, 00874420 static vtable {manager, invoker}, 00992670 invoker, 00992680 functor_manager<F>::manage,
 // 00993240 the stored function (e.g. Create<T>).
-// SYMBOL: func_009931B0
+// SYMBOL: BossEggDragoon_CState_Gatling_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -17735,7 +17735,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_009931B0() {
+extern "C" UnkFunction0 BossEggDragoon_CState_Gatling_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON() {
     return UnkFunction0(BossEggDragoon_CState_Gatling_MakeSharedPtr_DRAGOON);
 }
 #endif
@@ -17752,7 +17752,7 @@ extern "C" UnkFunction0 func_009931B0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087441C guard byte, 00874420 static vtable {manager, invoker}, 00992670 invoker, 00992680 functor_manager<F>::manage,
 // 009933D0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00993340
+// SYMBOL: BossEggDragoon_CState_Ice_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -17808,7 +17808,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00993340() {
+extern "C" UnkFunction0 BossEggDragoon_CState_Ice_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON() {
     return UnkFunction0(BossEggDragoon_CState_Ice_MakeSharedPtr_DRAGOON);
 }
 #endif
@@ -17825,7 +17825,7 @@ extern "C" UnkFunction0 func_00993340() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087441C guard byte, 00874420 static vtable {manager, invoker}, 00992670 invoker, 00992680 functor_manager<F>::manage,
 // 00993560 the stored function (e.g. Create<T>).
-// SYMBOL: func_009934D0
+// SYMBOL: BossEggDragoon_CState_Electric_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -17881,7 +17881,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_009934D0() {
+extern "C" UnkFunction0 BossEggDragoon_CState_Electric_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON() {
     return UnkFunction0(BossEggDragoon_CState_Electric_MakeSharedPtr_DRAGOON);
 }
 #endif
@@ -17898,7 +17898,7 @@ extern "C" UnkFunction0 func_009934D0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087441C guard byte, 00874420 static vtable {manager, invoker}, 00992670 invoker, 00992680 functor_manager<F>::manage,
 // 009936F0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00993660
+// SYMBOL: BossEggDragoon_CState_Damage_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -17954,7 +17954,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00993660() {
+extern "C" UnkFunction0 BossEggDragoon_CState_Damage_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON() {
     return UnkFunction0(BossEggDragoon_CState_Damage_MakeSharedPtr_DRAGOON);
 }
 #endif
@@ -17971,7 +17971,7 @@ extern "C" UnkFunction0 func_00993660() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087441C guard byte, 00874420 static vtable {manager, invoker}, 00992670 invoker, 00992680 functor_manager<F>::manage,
 // 00993870 the stored function (e.g. Create<T>).
-// SYMBOL: func_009937E0
+// SYMBOL: BossEggDragoon_CState_Dead_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -18027,7 +18027,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_009937E0() {
+extern "C" UnkFunction0 BossEggDragoon_CState_Dead_MakeSharedPtr_DRAGOON_MakeFunction0_DRAGOON() {
     return UnkFunction0(BossEggDragoon_CState_Dead_MakeSharedPtr_DRAGOON);
 }
 #endif
@@ -18044,7 +18044,7 @@ extern "C" UnkFunction0 func_009937E0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00873FC0 guard byte, 00873FC8 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 008DF320 the stored function (e.g. Create<T>).
-// SYMBOL: func_008DF290
+// SYMBOL: EnmEggTyphoon_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -18100,7 +18100,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008DF290() {
+extern "C" UnkFunction0 EnmEggTyphoon_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggTyphoon_CStateIdle_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -18117,7 +18117,7 @@ extern "C" UnkFunction0 func_008DF290() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00873FC0 guard byte, 00873FC8 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 008DF5C0 the stored function (e.g. Create<T>).
-// SYMBOL: func_008DF530
+// SYMBOL: EnmEggTyphoon_CStateDamage_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -18173,7 +18173,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008DF530() {
+extern "C" UnkFunction0 EnmEggTyphoon_CStateDamage_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggTyphoon_CStateDamage_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -18190,7 +18190,7 @@ extern "C" UnkFunction0 func_008DF530() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00873FC0 guard byte, 00873FC8 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 008DF7B0 the stored function (e.g. Create<T>).
-// SYMBOL: func_008DF720
+// SYMBOL: EnmEggTyphoon_CStateTurn_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -18246,7 +18246,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008DF720() {
+extern "C" UnkFunction0 EnmEggTyphoon_CStateTurn_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggTyphoon_CStateTurn_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -18263,7 +18263,7 @@ extern "C" UnkFunction0 func_008DF720() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00873FC0 guard byte, 00873FC8 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 008DF9A0 the stored function (e.g. Create<T>).
-// SYMBOL: func_008DF910
+// SYMBOL: EnmEggTyphoon_CStateOverheat_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -18319,7 +18319,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008DF910() {
+extern "C" UnkFunction0 EnmEggTyphoon_CStateOverheat_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggTyphoon_CStateOverheat_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -18336,7 +18336,7 @@ extern "C" UnkFunction0 func_008DF910() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00873FC0 guard byte, 00873FC8 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 008DFB90 the stored function (e.g. Create<T>).
-// SYMBOL: func_008DFB00
+// SYMBOL: EnmEggTyphoon_CStateExplode_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -18392,7 +18392,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008DFB00() {
+extern "C" UnkFunction0 EnmEggTyphoon_CStateExplode_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggTyphoon_CStateExplode_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -18409,7 +18409,7 @@ extern "C" UnkFunction0 func_008DFB00() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00873FC0 guard byte, 00873FC8 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 008DFD80 the stored function (e.g. Create<T>).
-// SYMBOL: func_008DFCF0
+// SYMBOL: EnmEggFlame_CStateAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -18465,7 +18465,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008DFCF0() {
+extern "C" UnkFunction0 EnmEggFlame_CStateAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFlame_CStateAttack_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -18482,7 +18482,7 @@ extern "C" UnkFunction0 func_008DFCF0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00873FC0 guard byte, 00873FC8 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 008DFF00 the stored function (e.g. Create<T>).
-// SYMBOL: func_008DFE70
+// SYMBOL: EnmEggFlame_CStatePreAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -18538,7 +18538,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008DFE70() {
+extern "C" UnkFunction0 EnmEggFlame_CStatePreAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFlame_CStatePreAttack_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -18555,7 +18555,7 @@ extern "C" UnkFunction0 func_008DFE70() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00873FD0 guard byte, 00873FD8 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 008E1310 the stored function (e.g. Create<T>).
-// SYMBOL: func_008E1280
+// SYMBOL: EnmEggBlizzard_CStateAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -18611,7 +18611,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008E1280() {
+extern "C" UnkFunction0 EnmEggBlizzard_CStateAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggBlizzard_CStateAttack_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -18628,7 +18628,7 @@ extern "C" UnkFunction0 func_008E1280() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00873FD0 guard byte, 00873FD8 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 008E1490 the stored function (e.g. Create<T>).
-// SYMBOL: func_008E1400
+// SYMBOL: EnmEggBlizzard_CStatePreAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -18684,7 +18684,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008E1400() {
+extern "C" UnkFunction0 EnmEggBlizzard_CStatePreAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggBlizzard_CStatePreAttack_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -18701,7 +18701,7 @@ extern "C" UnkFunction0 func_008E1400() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00873FE8 guard byte, 00873FF0 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 008E6350 the stored function (e.g. Create<T>).
-// SYMBOL: func_008E62C0
+// SYMBOL: EnmSpinnerBase_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -18757,7 +18757,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008E62C0() {
+extern "C" UnkFunction0 EnmSpinnerBase_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmSpinnerBase_CStateIdle_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -19066,7 +19066,7 @@ extern "C" UnkFunction0 func_008E69A0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00873FE8 guard byte, 00873FF0 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 008E6C10 the stored function (e.g. Create<T>).
-// SYMBOL: func_008E6B80
+// SYMBOL: EnmSpinnerBase_CStateAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -19122,7 +19122,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008E6B80() {
+extern "C" UnkFunction0 EnmSpinnerBase_CStateAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmSpinnerBase_CStateAttack_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -19212,7 +19212,7 @@ extern "C" UnkFunction0 func_008E6D00() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874000 guard byte, 00874008 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 008EA540 the stored function (e.g. Create<T>).
-// SYMBOL: func_008EA4B0
+// SYMBOL: EnmThunderBall_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -19268,7 +19268,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008EA4B0() {
+extern "C" UnkFunction0 EnmThunderBall_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmThunderBall_CStateIdle_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -19285,7 +19285,7 @@ extern "C" UnkFunction0 func_008EA4B0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874000 guard byte, 00874008 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 008EA6C0 the stored function (e.g. Create<T>).
-// SYMBOL: func_008EA630
+// SYMBOL: EnmThunderBall_CStateDamage_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -19341,7 +19341,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008EA630() {
+extern "C" UnkFunction0 EnmThunderBall_CStateDamage_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmThunderBall_CStateDamage_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -19358,7 +19358,7 @@ extern "C" UnkFunction0 func_008EA630() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874000 guard byte, 00874008 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 008EA840 the stored function (e.g. Create<T>).
-// SYMBOL: func_008EA7B0
+// SYMBOL: EnmThunderBall_CStateAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -19414,7 +19414,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008EA7B0() {
+extern "C" UnkFunction0 EnmThunderBall_CStateAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmThunderBall_CStateAttack_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -19431,7 +19431,7 @@ extern "C" UnkFunction0 func_008EA7B0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874000 guard byte, 00874008 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 008EA9C0 the stored function (e.g. Create<T>).
-// SYMBOL: func_008EA930
+// SYMBOL: EnmThunderBall_CStateBlow_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -19487,7 +19487,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008EA930() {
+extern "C" UnkFunction0 EnmThunderBall_CStateBlow_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmThunderBall_CStateBlow_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -19504,7 +19504,7 @@ extern "C" UnkFunction0 func_008EA930() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874018 guard byte, 00874020 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 008EE1F0 the stored function (e.g. Create<T>).
-// SYMBOL: func_008EE160
+// SYMBOL: EnmMoleCannon_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -19560,7 +19560,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008EE160() {
+extern "C" UnkFunction0 EnmMoleCannon_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmMoleCannon_CStateIdle_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -19577,7 +19577,7 @@ extern "C" UnkFunction0 func_008EE160() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874018 guard byte, 00874020 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 008EE370 the stored function (e.g. Create<T>).
-// SYMBOL: func_008EE2E0
+// SYMBOL: EnmMoleCannon_CStateSpawn_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -19633,7 +19633,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008EE2E0() {
+extern "C" UnkFunction0 EnmMoleCannon_CStateSpawn_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmMoleCannon_CStateSpawn_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -19650,7 +19650,7 @@ extern "C" UnkFunction0 func_008EE2E0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874018 guard byte, 00874020 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 008EE4F0 the stored function (e.g. Create<T>).
-// SYMBOL: func_008EE460
+// SYMBOL: EnmMoleCannon_CStateSpawnIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -19706,7 +19706,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008EE460() {
+extern "C" UnkFunction0 EnmMoleCannon_CStateSpawnIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmMoleCannon_CStateSpawnIdle_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -19723,7 +19723,7 @@ extern "C" UnkFunction0 func_008EE460() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874018 guard byte, 00874020 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 008EE670 the stored function (e.g. Create<T>).
-// SYMBOL: func_008EE5E0
+// SYMBOL: EnmMoleCannon_CStateAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -19779,7 +19779,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008EE5E0() {
+extern "C" UnkFunction0 EnmMoleCannon_CStateAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmMoleCannon_CStateAttack_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -19796,7 +19796,7 @@ extern "C" UnkFunction0 func_008EE5E0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874018 guard byte, 00874020 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 008EE7F0 the stored function (e.g. Create<T>).
-// SYMBOL: func_008EE760
+// SYMBOL: EnmMoleCannon_CStateDamage_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -19852,7 +19852,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008EE760() {
+extern "C" UnkFunction0 EnmMoleCannon_CStateDamage_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmMoleCannon_CStateDamage_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -19869,7 +19869,7 @@ extern "C" UnkFunction0 func_008EE760() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874018 guard byte, 00874020 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 008EE970 the stored function (e.g. Create<T>).
-// SYMBOL: func_008EE8E0
+// SYMBOL: EnmMoleCannon_CStateOverheat_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -19925,7 +19925,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008EE8E0() {
+extern "C" UnkFunction0 EnmMoleCannon_CStateOverheat_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmMoleCannon_CStateOverheat_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -19942,7 +19942,7 @@ extern "C" UnkFunction0 func_008EE8E0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874018 guard byte, 00874020 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 008EEAF0 the stored function (e.g. Create<T>).
-// SYMBOL: func_008EEA60
+// SYMBOL: EnmMoleCannon_CStateHide_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -19998,7 +19998,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008EEA60() {
+extern "C" UnkFunction0 EnmMoleCannon_CStateHide_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmMoleCannon_CStateHide_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -20015,7 +20015,7 @@ extern "C" UnkFunction0 func_008EEA60() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874040 guard byte, 00874048 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 008F8750 the stored function (e.g. Create<T>).
-// SYMBOL: func_008F86C0
+// SYMBOL: EnmEggFighterNormal_CStateStandby_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -20071,7 +20071,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008F86C0() {
+extern "C" UnkFunction0 EnmEggFighterNormal_CStateStandby_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterNormal_CStateStandby_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -20088,7 +20088,7 @@ extern "C" UnkFunction0 func_008F86C0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874040 guard byte, 00874048 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 008F88D0 the stored function (e.g. Create<T>).
-// SYMBOL: func_008F8840
+// SYMBOL: EnmEggFighterNormal_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -20144,7 +20144,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008F8840() {
+extern "C" UnkFunction0 EnmEggFighterNormal_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterNormal_CStateIdle_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -20174,7 +20174,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008F8A50();
+void* EnmEggFighterNormal_CStateMove2Point_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -20218,7 +20218,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008F89C0() {
-    return UnkFunction0(func_008F8A50);
+    return UnkFunction0(EnmEggFighterNormal_CStateMove2Point_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -20234,7 +20234,7 @@ extern "C" UnkFunction0 func_008F89C0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874040 guard byte, 00874048 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 008F8BF0 the stored function (e.g. Create<T>).
-// SYMBOL: func_008F8B60
+// SYMBOL: EnmEggFighterNormal_CStateMidairAppear_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -20290,7 +20290,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008F8B60() {
+extern "C" UnkFunction0 EnmEggFighterNormal_CStateMidairAppear_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterNormal_CStateMidairAppear_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -20320,7 +20320,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008F8D80();
+void* EnmEggFighterNormal_CStateSideSlideAppear_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -20364,7 +20364,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008F8CF0() {
-    return UnkFunction0(func_008F8D80);
+    return UnkFunction0(EnmEggFighterNormal_CStateSideSlideAppear_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -20393,7 +20393,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008F8F30();
+void* EnmEggFighterNormal_CStateWander_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -20437,7 +20437,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008F8EA0() {
-    return UnkFunction0(func_008F8F30);
+    return UnkFunction0(EnmEggFighterNormal_CStateWander_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -20466,7 +20466,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008F90D0();
+void* EnmEggFighterNormal_CStateChase_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -20510,7 +20510,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008F9040() {
-    return UnkFunction0(func_008F90D0);
+    return UnkFunction0(EnmEggFighterNormal_CStateChase_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -20526,7 +20526,7 @@ extern "C" UnkFunction0 func_008F9040() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874040 guard byte, 00874048 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 008F9270 the stored function (e.g. Create<T>).
-// SYMBOL: func_008F91E0
+// SYMBOL: EnmEggFighterNormal_CStateSeek_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -20582,7 +20582,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008F91E0() {
+extern "C" UnkFunction0 EnmEggFighterNormal_CStateSeek_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterNormal_CStateSeek_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -20599,7 +20599,7 @@ extern "C" UnkFunction0 func_008F91E0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874040 guard byte, 00874048 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 008F93F0 the stored function (e.g. Create<T>).
-// SYMBOL: func_008F9360
+// SYMBOL: EnmEggFighterNormal_CStateReturn_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -20655,7 +20655,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008F9360() {
+extern "C" UnkFunction0 EnmEggFighterNormal_CStateReturn_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterNormal_CStateReturn_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -20672,7 +20672,7 @@ extern "C" UnkFunction0 func_008F9360() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874040 guard byte, 00874048 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 008F9580 the stored function (e.g. Create<T>).
-// SYMBOL: func_008F94F0
+// SYMBOL: EnmEggFighterNormal_CStateAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -20728,7 +20728,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008F94F0() {
+extern "C" UnkFunction0 EnmEggFighterNormal_CStateAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterNormal_CStateAttack_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -20745,7 +20745,7 @@ extern "C" UnkFunction0 func_008F94F0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874040 guard byte, 00874048 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 008F9700 the stored function (e.g. Create<T>).
-// SYMBOL: func_008F9670
+// SYMBOL: EnmEggFighterNormal_CStateAttackEndWait_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -20801,7 +20801,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008F9670() {
+extern "C" UnkFunction0 EnmEggFighterNormal_CStateAttackEndWait_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterNormal_CStateAttackEndWait_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -20818,7 +20818,7 @@ extern "C" UnkFunction0 func_008F9670() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874040 guard byte, 00874048 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 008F9880 the stored function (e.g. Create<T>).
-// SYMBOL: func_008F97F0
+// SYMBOL: EnmEggFighterNormal_CStateBlow_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -20874,7 +20874,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008F97F0() {
+extern "C" UnkFunction0 EnmEggFighterNormal_CStateBlow_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterNormal_CStateBlow_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -20891,7 +20891,7 @@ extern "C" UnkFunction0 func_008F97F0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874040 guard byte, 00874048 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 008F9A10 the stored function (e.g. Create<T>).
-// SYMBOL: func_008F9980
+// SYMBOL: EnmEggFighterNormal_CStateBlowEnd_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -20947,7 +20947,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008F9980() {
+extern "C" UnkFunction0 EnmEggFighterNormal_CStateBlowEnd_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterNormal_CStateBlowEnd_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -20964,7 +20964,7 @@ extern "C" UnkFunction0 func_008F9980() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874058 guard byte, 00874060 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 008FFB60 the stored function (e.g. Create<T>).
-// SYMBOL: func_008FFAD0
+// SYMBOL: EnmEggFighterShield_CStateStandby_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -21020,7 +21020,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008FFAD0() {
+extern "C" UnkFunction0 EnmEggFighterShield_CStateStandby_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterShield_CStateStandby_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -21037,7 +21037,7 @@ extern "C" UnkFunction0 func_008FFAD0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874058 guard byte, 00874060 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 008FFCE0 the stored function (e.g. Create<T>).
-// SYMBOL: func_008FFC50
+// SYMBOL: EnmEggFighterShield_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -21093,7 +21093,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008FFC50() {
+extern "C" UnkFunction0 EnmEggFighterShield_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterShield_CStateIdle_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -21110,7 +21110,7 @@ extern "C" UnkFunction0 func_008FFC50() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874058 guard byte, 00874060 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 008FFE60 the stored function (e.g. Create<T>).
-// SYMBOL: func_008FFDD0
+// SYMBOL: EnmEggFighterShield_CStateMidairAppear_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -21166,7 +21166,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008FFDD0() {
+extern "C" UnkFunction0 EnmEggFighterShield_CStateMidairAppear_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterShield_CStateMidairAppear_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -21196,7 +21196,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008FFFF0();
+void* EnmEggFighterShield_CStateMove2Point_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -21240,7 +21240,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008FFF60() {
-    return UnkFunction0(func_008FFFF0);
+    return UnkFunction0(EnmEggFighterShield_CStateMove2Point_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -21269,7 +21269,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_00900190();
+void* EnmEggFighterShield_CStateSideSlideAppear_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -21313,7 +21313,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00900100() {
-    return UnkFunction0(func_00900190);
+    return UnkFunction0(EnmEggFighterShield_CStateSideSlideAppear_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -21342,7 +21342,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_00900340();
+void* EnmEggFighterShield_CStateWander_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -21386,7 +21386,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_009002B0() {
-    return UnkFunction0(func_00900340);
+    return UnkFunction0(EnmEggFighterShield_CStateWander_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -21415,7 +21415,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_009004E0();
+void* EnmEggFighterShield_CStateChase_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -21459,7 +21459,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00900450() {
-    return UnkFunction0(func_009004E0);
+    return UnkFunction0(EnmEggFighterShield_CStateChase_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -21475,7 +21475,7 @@ extern "C" UnkFunction0 func_00900450() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874058 guard byte, 00874060 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 00900680 the stored function (e.g. Create<T>).
-// SYMBOL: func_009005F0
+// SYMBOL: EnmEggFighterShield_CStateSeek_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -21531,7 +21531,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_009005F0() {
+extern "C" UnkFunction0 EnmEggFighterShield_CStateSeek_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterShield_CStateSeek_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -21548,7 +21548,7 @@ extern "C" UnkFunction0 func_009005F0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874058 guard byte, 00874060 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 00900800 the stored function (e.g. Create<T>).
-// SYMBOL: func_00900770
+// SYMBOL: EnmEggFighterShield_CStateReturn_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -21604,7 +21604,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00900770() {
+extern "C" UnkFunction0 EnmEggFighterShield_CStateReturn_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterShield_CStateReturn_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -21621,7 +21621,7 @@ extern "C" UnkFunction0 func_00900770() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874058 guard byte, 00874060 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 00900990 the stored function (e.g. Create<T>).
-// SYMBOL: func_00900900
+// SYMBOL: EnmEggFighterShield_CStateAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -21677,7 +21677,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00900900() {
+extern "C" UnkFunction0 EnmEggFighterShield_CStateAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterShield_CStateAttack_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -21694,7 +21694,7 @@ extern "C" UnkFunction0 func_00900900() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874058 guard byte, 00874060 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 00900B10 the stored function (e.g. Create<T>).
-// SYMBOL: func_00900A80
+// SYMBOL: EnmEggFighterShield_CStateAttackEndWait_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -21750,7 +21750,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00900A80() {
+extern "C" UnkFunction0 EnmEggFighterShield_CStateAttackEndWait_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterShield_CStateAttackEndWait_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -21767,7 +21767,7 @@ extern "C" UnkFunction0 func_00900A80() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874058 guard byte, 00874060 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 00900C90 the stored function (e.g. Create<T>).
-// SYMBOL: func_00900C00
+// SYMBOL: EnmEggFighterShield_CStateGuard_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -21823,7 +21823,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00900C00() {
+extern "C" UnkFunction0 EnmEggFighterShield_CStateGuard_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterShield_CStateGuard_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -21840,7 +21840,7 @@ extern "C" UnkFunction0 func_00900C00() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874058 guard byte, 00874060 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 00900E10 the stored function (e.g. Create<T>).
-// SYMBOL: func_00900D80
+// SYMBOL: EnmEggFighterShield_CStateGuardIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -21896,7 +21896,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00900D80() {
+extern "C" UnkFunction0 EnmEggFighterShield_CStateGuardIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterShield_CStateGuardIdle_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -21913,7 +21913,7 @@ extern "C" UnkFunction0 func_00900D80() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874058 guard byte, 00874060 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 00900F90 the stored function (e.g. Create<T>).
-// SYMBOL: func_00900F00
+// SYMBOL: EnmEggFighterShield_CStateDamage_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -21969,7 +21969,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00900F00() {
+extern "C" UnkFunction0 EnmEggFighterShield_CStateDamage_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterShield_CStateDamage_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -21986,7 +21986,7 @@ extern "C" UnkFunction0 func_00900F00() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874058 guard byte, 00874060 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 00901110 the stored function (e.g. Create<T>).
-// SYMBOL: func_00901080
+// SYMBOL: EnmEggFighterShield_CStateBlow_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -22042,7 +22042,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00901080() {
+extern "C" UnkFunction0 EnmEggFighterShield_CStateBlow_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterShield_CStateBlow_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -22059,7 +22059,7 @@ extern "C" UnkFunction0 func_00901080() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874058 guard byte, 00874060 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 009012A0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00901210
+// SYMBOL: EnmEggFighterShield_CStateBlowEnd_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -22115,7 +22115,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00901210() {
+extern "C" UnkFunction0 EnmEggFighterShield_CStateBlowEnd_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterShield_CStateBlowEnd_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -22132,7 +22132,7 @@ extern "C" UnkFunction0 func_00901210() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874070 guard byte, 00874078 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 00905350 the stored function (e.g. Create<T>).
-// SYMBOL: func_009052C0
+// SYMBOL: EnmEggFighterSpring_CStateStandby_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -22188,7 +22188,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_009052C0() {
+extern "C" UnkFunction0 EnmEggFighterSpring_CStateStandby_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterSpring_CStateStandby_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -22205,7 +22205,7 @@ extern "C" UnkFunction0 func_009052C0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874070 guard byte, 00874078 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 009054D0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00905440
+// SYMBOL: EnmEggFighterSpring_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -22261,7 +22261,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00905440() {
+extern "C" UnkFunction0 EnmEggFighterSpring_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterSpring_CStateIdle_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -22278,7 +22278,7 @@ extern "C" UnkFunction0 func_00905440() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874070 guard byte, 00874078 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 00905650 the stored function (e.g. Create<T>).
-// SYMBOL: func_009055C0
+// SYMBOL: EnmEggFighterSpring_CStateMidairAppear_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -22334,7 +22334,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_009055C0() {
+extern "C" UnkFunction0 EnmEggFighterSpring_CStateMidairAppear_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterSpring_CStateMidairAppear_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -22364,7 +22364,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_009057E0();
+void* EnmEggFighterSpring_CStateMove2Point_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -22408,7 +22408,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00905750() {
-    return UnkFunction0(func_009057E0);
+    return UnkFunction0(EnmEggFighterSpring_CStateMove2Point_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -22437,7 +22437,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_00905980();
+void* EnmEggFighterSpring_CStateSideSlideAppear_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -22481,7 +22481,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_009058F0() {
-    return UnkFunction0(func_00905980);
+    return UnkFunction0(EnmEggFighterSpring_CStateSideSlideAppear_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -22497,7 +22497,7 @@ extern "C" UnkFunction0 func_009058F0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874070 guard byte, 00874078 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 00905B30 the stored function (e.g. Create<T>).
-// SYMBOL: func_00905AA0
+// SYMBOL: EnmEggFighterSpring_CStateGuard_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -22553,7 +22553,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00905AA0() {
+extern "C" UnkFunction0 EnmEggFighterSpring_CStateGuard_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterSpring_CStateGuard_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -22570,7 +22570,7 @@ extern "C" UnkFunction0 func_00905AA0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874070 guard byte, 00874078 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 00905CB0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00905C20
+// SYMBOL: EnmEggFighterSpring_CStateGuardIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -22626,7 +22626,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00905C20() {
+extern "C" UnkFunction0 EnmEggFighterSpring_CStateGuardIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterSpring_CStateGuardIdle_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -22643,7 +22643,7 @@ extern "C" UnkFunction0 func_00905C20() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874070 guard byte, 00874078 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 00905E30 the stored function (e.g. Create<T>).
-// SYMBOL: func_00905DA0
+// SYMBOL: EnmEggFighterSpring_CStateKnockBack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -22699,7 +22699,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00905DA0() {
+extern "C" UnkFunction0 EnmEggFighterSpring_CStateKnockBack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterSpring_CStateKnockBack_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -22716,7 +22716,7 @@ extern "C" UnkFunction0 func_00905DA0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874070 guard byte, 00874078 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 00905FB0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00905F20
+// SYMBOL: EnmEggFighterSpring_CStateBlow_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -22772,7 +22772,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00905F20() {
+extern "C" UnkFunction0 EnmEggFighterSpring_CStateBlow_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterSpring_CStateBlow_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -22789,7 +22789,7 @@ extern "C" UnkFunction0 func_00905F20() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874070 guard byte, 00874078 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 00906140 the stored function (e.g. Create<T>).
-// SYMBOL: func_009060B0
+// SYMBOL: EnmEggFighterSpring_CStateBlowEnd_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -22845,7 +22845,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_009060B0() {
+extern "C" UnkFunction0 EnmEggFighterSpring_CStateBlowEnd_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterSpring_CStateBlowEnd_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -22862,7 +22862,7 @@ extern "C" UnkFunction0 func_009060B0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874088 guard byte, 00874090 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 0090BB80 the stored function (e.g. Create<T>).
-// SYMBOL: func_0090BAF0
+// SYMBOL: EnmEggFighterSword_CStateStandby_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -22918,7 +22918,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0090BAF0() {
+extern "C" UnkFunction0 EnmEggFighterSword_CStateStandby_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterSword_CStateStandby_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -22935,7 +22935,7 @@ extern "C" UnkFunction0 func_0090BAF0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874088 guard byte, 00874090 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 0090BD00 the stored function (e.g. Create<T>).
-// SYMBOL: func_0090BC70
+// SYMBOL: EnmEggFighterSword_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -22991,7 +22991,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0090BC70() {
+extern "C" UnkFunction0 EnmEggFighterSword_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterSword_CStateIdle_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -23008,7 +23008,7 @@ extern "C" UnkFunction0 func_0090BC70() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874088 guard byte, 00874090 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 0090BE80 the stored function (e.g. Create<T>).
-// SYMBOL: func_0090BDF0
+// SYMBOL: EnmEggFighterSword_CStateMidairAppear_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -23064,7 +23064,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0090BDF0() {
+extern "C" UnkFunction0 EnmEggFighterSword_CStateMidairAppear_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterSword_CStateMidairAppear_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -23094,7 +23094,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_0090C010();
+void* EnmEggFighterSword_CStateMove2Point_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -23138,7 +23138,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0090BF80() {
-    return UnkFunction0(func_0090C010);
+    return UnkFunction0(EnmEggFighterSword_CStateMove2Point_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -23167,7 +23167,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_0090C1B0();
+void* EnmEggFighterSword_CStateSideSlideAppear_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -23211,7 +23211,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0090C120() {
-    return UnkFunction0(func_0090C1B0);
+    return UnkFunction0(EnmEggFighterSword_CStateSideSlideAppear_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -23240,7 +23240,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_0090C360();
+void* EnmEggFighterSword_CStateWander_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -23284,7 +23284,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0090C2D0() {
-    return UnkFunction0(func_0090C360);
+    return UnkFunction0(EnmEggFighterSword_CStateWander_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -23313,7 +23313,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_0090C500();
+void* EnmEggFighterSword_CStateChase_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -23357,7 +23357,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0090C470() {
-    return UnkFunction0(func_0090C500);
+    return UnkFunction0(EnmEggFighterSword_CStateChase_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -23373,7 +23373,7 @@ extern "C" UnkFunction0 func_0090C470() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874088 guard byte, 00874090 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 0090C6A0 the stored function (e.g. Create<T>).
-// SYMBOL: func_0090C610
+// SYMBOL: EnmEggFighterSword_CStateSeek_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -23429,7 +23429,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0090C610() {
+extern "C" UnkFunction0 EnmEggFighterSword_CStateSeek_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterSword_CStateSeek_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -23446,7 +23446,7 @@ extern "C" UnkFunction0 func_0090C610() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874088 guard byte, 00874090 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 0090C820 the stored function (e.g. Create<T>).
-// SYMBOL: func_0090C790
+// SYMBOL: EnmEggFighterSword_CStateReturn_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -23502,7 +23502,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0090C790() {
+extern "C" UnkFunction0 EnmEggFighterSword_CStateReturn_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterSword_CStateReturn_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -23519,7 +23519,7 @@ extern "C" UnkFunction0 func_0090C790() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874088 guard byte, 00874090 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 0090C9B0 the stored function (e.g. Create<T>).
-// SYMBOL: func_0090C920
+// SYMBOL: EnmEggFighterSword_CStateAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -23575,7 +23575,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0090C920() {
+extern "C" UnkFunction0 EnmEggFighterSword_CStateAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterSword_CStateAttack_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -23592,7 +23592,7 @@ extern "C" UnkFunction0 func_0090C920() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874088 guard byte, 00874090 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 0090CB30 the stored function (e.g. Create<T>).
-// SYMBOL: func_0090CAA0
+// SYMBOL: EnmEggFighterSword_CStateAttackEndWait_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -23648,7 +23648,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0090CAA0() {
+extern "C" UnkFunction0 EnmEggFighterSword_CStateAttackEndWait_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterSword_CStateAttackEndWait_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -23665,7 +23665,7 @@ extern "C" UnkFunction0 func_0090CAA0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874088 guard byte, 00874090 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 0090CCB0 the stored function (e.g. Create<T>).
-// SYMBOL: func_0090CC20
+// SYMBOL: EnmEggFighterSword_CStateGuard_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -23721,7 +23721,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0090CC20() {
+extern "C" UnkFunction0 EnmEggFighterSword_CStateGuard_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterSword_CStateGuard_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -23738,7 +23738,7 @@ extern "C" UnkFunction0 func_0090CC20() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874088 guard byte, 00874090 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 0090CE30 the stored function (e.g. Create<T>).
-// SYMBOL: func_0090CDA0
+// SYMBOL: EnmEggFighterSword_CStateDamage_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -23794,7 +23794,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0090CDA0() {
+extern "C" UnkFunction0 EnmEggFighterSword_CStateDamage_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterSword_CStateDamage_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -23811,7 +23811,7 @@ extern "C" UnkFunction0 func_0090CDA0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874088 guard byte, 00874090 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 0090CFB0 the stored function (e.g. Create<T>).
-// SYMBOL: func_0090CF20
+// SYMBOL: EnmEggFighterSword_CStateBlow_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -23867,7 +23867,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0090CF20() {
+extern "C" UnkFunction0 EnmEggFighterSword_CStateBlow_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterSword_CStateBlow_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -23884,7 +23884,7 @@ extern "C" UnkFunction0 func_0090CF20() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874088 guard byte, 00874090 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 0090D140 the stored function (e.g. Create<T>).
-// SYMBOL: func_0090D0B0
+// SYMBOL: EnmEggFighterSword_CStateBlowEnd_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -23940,7 +23940,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0090D0B0() {
+extern "C" UnkFunction0 EnmEggFighterSword_CStateBlowEnd_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterSword_CStateBlowEnd_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -23957,7 +23957,7 @@ extern "C" UnkFunction0 func_0090D0B0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008740EC guard byte, 008740F0 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 0092F490 the stored function (e.g. Create<T>).
-// SYMBOL: func_0092F400
+// SYMBOL: EnmEggShackle_CStateStandby_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -24013,7 +24013,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0092F400() {
+extern "C" UnkFunction0 EnmEggShackle_CStateStandby_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggShackle_CStateStandby_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -24030,7 +24030,7 @@ extern "C" UnkFunction0 func_0092F400() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008740EC guard byte, 008740F0 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 0092F610 the stored function (e.g. Create<T>).
-// SYMBOL: func_0092F580
+// SYMBOL: EnmEggShackle_CStateAppear_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -24086,7 +24086,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0092F580() {
+extern "C" UnkFunction0 EnmEggShackle_CStateAppear_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggShackle_CStateAppear_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -24103,7 +24103,7 @@ extern "C" UnkFunction0 func_0092F580() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008740EC guard byte, 008740F0 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 0092F790 the stored function (e.g. Create<T>).
-// SYMBOL: func_0092F700
+// SYMBOL: EnmEggShackle_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -24159,7 +24159,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0092F700() {
+extern "C" UnkFunction0 EnmEggShackle_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggShackle_CStateIdle_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -24176,7 +24176,7 @@ extern "C" UnkFunction0 func_0092F700() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008740EC guard byte, 008740F0 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 0092F910 the stored function (e.g. Create<T>).
-// SYMBOL: func_0092F880
+// SYMBOL: EnmEggShackle_CStateShackle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -24232,7 +24232,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0092F880() {
+extern "C" UnkFunction0 EnmEggShackle_CStateShackle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggShackle_CStateShackle_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -24249,7 +24249,7 @@ extern "C" UnkFunction0 func_0092F880() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008740EC guard byte, 008740F0 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 0092FA90 the stored function (e.g. Create<T>).
-// SYMBOL: func_0092FA00
+// SYMBOL: EnmEggShackle_CStateDrop_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -24305,7 +24305,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0092FA00() {
+extern "C" UnkFunction0 EnmEggShackle_CStateDrop_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggShackle_CStateDrop_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -24322,7 +24322,7 @@ extern "C" UnkFunction0 func_0092FA00() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008740EC guard byte, 008740F0 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 0092FC10 the stored function (e.g. Create<T>).
-// SYMBOL: func_0092FB80
+// SYMBOL: EnmEggShackle_CStateBurst_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -24378,7 +24378,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0092FB80() {
+extern "C" UnkFunction0 EnmEggShackle_CStateBurst_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggShackle_CStateBurst_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -24395,7 +24395,7 @@ extern "C" UnkFunction0 func_0092FB80() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874104 guard byte, 00874108 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 00935810 the stored function (e.g. Create<T>).
-// SYMBOL: func_00935780
+// SYMBOL: EnmEggFighterMissile_CStateStandby_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -24451,7 +24451,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00935780() {
+extern "C" UnkFunction0 EnmEggFighterMissile_CStateStandby_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterMissile_CStateStandby_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -24468,7 +24468,7 @@ extern "C" UnkFunction0 func_00935780() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874104 guard byte, 00874108 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 00935990 the stored function (e.g. Create<T>).
-// SYMBOL: func_00935900
+// SYMBOL: EnmEggFighterMissile_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -24524,7 +24524,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00935900() {
+extern "C" UnkFunction0 EnmEggFighterMissile_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterMissile_CStateIdle_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -24541,7 +24541,7 @@ extern "C" UnkFunction0 func_00935900() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874104 guard byte, 00874108 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 00935B30 the stored function (e.g. Create<T>).
-// SYMBOL: func_00935AA0
+// SYMBOL: EnmEggFighterMissile_CStateAppear_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -24597,7 +24597,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00935AA0() {
+extern "C" UnkFunction0 EnmEggFighterMissile_CStateAppear_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterMissile_CStateAppear_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -24614,7 +24614,7 @@ extern "C" UnkFunction0 func_00935AA0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874104 guard byte, 00874108 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 00935CB0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00935C20
+// SYMBOL: EnmEggFighterMissile_CStateTurn_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -24670,7 +24670,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00935C20() {
+extern "C" UnkFunction0 EnmEggFighterMissile_CStateTurn_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterMissile_CStateTurn_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -24687,7 +24687,7 @@ extern "C" UnkFunction0 func_00935C20() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874104 guard byte, 00874108 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 00935E30 the stored function (e.g. Create<T>).
-// SYMBOL: func_00935DA0
+// SYMBOL: EnmEggFighterMissile_CStateAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -24743,7 +24743,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00935DA0() {
+extern "C" UnkFunction0 EnmEggFighterMissile_CStateAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterMissile_CStateAttack_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -24760,7 +24760,7 @@ extern "C" UnkFunction0 func_00935DA0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874104 guard byte, 00874108 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 00935FB0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00935F20
+// SYMBOL: EnmEggFighterMissile_CStateRunAway_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -24816,7 +24816,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00935F20() {
+extern "C" UnkFunction0 EnmEggFighterMissile_CStateRunAway_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterMissile_CStateRunAway_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -24833,7 +24833,7 @@ extern "C" UnkFunction0 func_00935F20() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874104 guard byte, 00874108 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 00936160 the stored function (e.g. Create<T>).
-// SYMBOL: func_009360D0
+// SYMBOL: EnmEggFighterMissile_CStateBlow_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -24889,7 +24889,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_009360D0() {
+extern "C" UnkFunction0 EnmEggFighterMissile_CStateBlow_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterMissile_CStateBlow_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -24906,7 +24906,7 @@ extern "C" UnkFunction0 func_009360D0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874104 guard byte, 00874108 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 009362E0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00936250
+// SYMBOL: EnmEggFighterMissile_CStateBlowEnd_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -24962,7 +24962,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00936250() {
+extern "C" UnkFunction0 EnmEggFighterMissile_CStateBlowEnd_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggFighterMissile_CStateBlowEnd_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -24979,7 +24979,7 @@ extern "C" UnkFunction0 func_00936250() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874120 guard byte, 00874128 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 0093B440 the stored function (e.g. Create<T>).
-// SYMBOL: func_0093B3B0
+// SYMBOL: EnmEggTyphoon_CStateAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -25035,7 +25035,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0093B3B0() {
+extern "C" UnkFunction0 EnmEggTyphoon_CStateAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggTyphoon_CStateAttack_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -25052,7 +25052,7 @@ extern "C" UnkFunction0 func_0093B3B0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874120 guard byte, 00874128 static vtable {manager, invoker}, 008DF1F0 invoker, 008DF200 functor_manager<F>::manage,
 // 0093B5C0 the stored function (e.g. Create<T>).
-// SYMBOL: func_0093B530
+// SYMBOL: EnmEggTyphoon_CStatePreAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -25108,7 +25108,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0093B530() {
+extern "C" UnkFunction0 EnmEggTyphoon_CStatePreAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY() {
     return UnkFunction0(EnmEggTyphoon_CStatePreAttack_MakeSharedPtr_ENM_DAY);
 }
 #endif
@@ -25125,7 +25125,7 @@ extern "C" UnkFunction0 func_0093B530() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874158 guard byte, 00874160 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 008E67B0 the stored function (e.g. Create<T>).
-// SYMBOL: func_008E6720
+// SYMBOL: EnmDarkFloatCannon_CStateSleep_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -25181,7 +25181,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008E6720() {
+extern "C" UnkFunction0 EnmDarkFloatCannon_CStateSleep_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmDarkFloatCannon_CStateSleep_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -25198,7 +25198,7 @@ extern "C" UnkFunction0 func_008E6720() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874158 guard byte, 00874160 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 008E6A50 the stored function (e.g. Create<T>).
-// SYMBOL: func_008E69C0
+// SYMBOL: EnmDarkFloatCannon_CStateSpawn_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -25254,7 +25254,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008E69C0() {
+extern "C" UnkFunction0 EnmDarkFloatCannon_CStateSpawn_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmDarkFloatCannon_CStateSpawn_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -25271,7 +25271,7 @@ extern "C" UnkFunction0 func_008E69C0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874158 guard byte, 00874160 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 008E6CB0 the stored function (e.g. Create<T>).
-// SYMBOL: func_008E6C20
+// SYMBOL: EnmDarkFloatCannon_CStateIdle_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -25327,7 +25327,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008E6C20() {
+extern "C" UnkFunction0 EnmDarkFloatCannon_CStateIdle_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmDarkFloatCannon_CStateIdle_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -25344,7 +25344,7 @@ extern "C" UnkFunction0 func_008E6C20() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874158 guard byte, 00874160 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 008E6EA0 the stored function (e.g. Create<T>).
-// SYMBOL: func_008E6E10
+// SYMBOL: EnmDarkFloatCannon_CStateReturn_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -25400,7 +25400,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008E6E10() {
+extern "C" UnkFunction0 EnmDarkFloatCannon_CStateReturn_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmDarkFloatCannon_CStateReturn_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -25417,7 +25417,7 @@ extern "C" UnkFunction0 func_008E6E10() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874158 guard byte, 00874160 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 008E70D0 the stored function (e.g. Create<T>).
-// SYMBOL: func_008E7040
+// SYMBOL: EnmDarkFloatCannon_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -25473,7 +25473,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008E7040() {
+extern "C" UnkFunction0 EnmDarkFloatCannon_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmDarkFloatCannon_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -25503,7 +25503,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_008E7300();
+void* EnmDarkFloatCannon_CStateFindMoveJump_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -25547,7 +25547,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008E7270() {
-    return UnkFunction0(func_008E7300);
+    return UnkFunction0(EnmDarkFloatCannon_CStateFindMoveJump_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -25576,7 +25576,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_008E75B0();
+void* EnmDarkFloatCannon_CStateWalk_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -25620,7 +25620,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008E7520() {
-    return UnkFunction0(func_008E75B0);
+    return UnkFunction0(EnmDarkFloatCannon_CStateWalk_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -25636,7 +25636,7 @@ extern "C" UnkFunction0 func_008E7520() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874158 guard byte, 00874160 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 008E7810 the stored function (e.g. Create<T>).
-// SYMBOL: func_008E7780
+// SYMBOL: EnmDarkFloatCannon_CStateChase_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -25692,7 +25692,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008E7780() {
+extern "C" UnkFunction0 EnmDarkFloatCannon_CStateChase_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmDarkFloatCannon_CStateChase_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -25709,7 +25709,7 @@ extern "C" UnkFunction0 func_008E7780() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874158 guard byte, 00874160 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 008E7A00 the stored function (e.g. Create<T>).
-// SYMBOL: func_008E7970
+// SYMBOL: EnmDarkFloatCannon_CStateAttack_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -25765,7 +25765,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008E7970() {
+extern "C" UnkFunction0 EnmDarkFloatCannon_CStateAttack_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmDarkFloatCannon_CStateAttack_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -25782,7 +25782,7 @@ extern "C" UnkFunction0 func_008E7970() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874158 guard byte, 00874160 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 008E7C30 the stored function (e.g. Create<T>).
-// SYMBOL: func_008E7BA0
+// SYMBOL: EnmDarkFloatCannon_CStateDamage_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -25838,7 +25838,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008E7BA0() {
+extern "C" UnkFunction0 EnmDarkFloatCannon_CStateDamage_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmDarkFloatCannon_CStateDamage_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -25855,7 +25855,7 @@ extern "C" UnkFunction0 func_008E7BA0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874158 guard byte, 00874160 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 008E7E60 the stored function (e.g. Create<T>).
-// SYMBOL: func_008E7DD0
+// SYMBOL: EnmDarkFloatCannon_CStateDeath_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -25911,7 +25911,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008E7DD0() {
+extern "C" UnkFunction0 EnmDarkFloatCannon_CStateDeath_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmDarkFloatCannon_CStateDeath_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -25928,7 +25928,7 @@ extern "C" UnkFunction0 func_008E7DD0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874178 guard byte, 00874180 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 008F3020 the stored function (e.g. Create<T>).
-// SYMBOL: func_008F2F90
+// SYMBOL: EnmKillerBee_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -25984,7 +25984,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008F2F90() {
+extern "C" UnkFunction0 EnmKillerBee_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmKillerBee_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -26014,7 +26014,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_008F3300();
+void* EnmKillerBee_CStateFindMoveJump_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -26058,7 +26058,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008F3270() {
-    return UnkFunction0(func_008F3300);
+    return UnkFunction0(EnmKillerBee_CStateFindMoveJump_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -26074,7 +26074,7 @@ extern "C" UnkFunction0 func_008F3270() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874178 guard byte, 00874180 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 008F35B0 the stored function (e.g. Create<T>).
-// SYMBOL: func_008F3520
+// SYMBOL: EnmKillerBee_CStateSleep_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -26130,7 +26130,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008F3520() {
+extern "C" UnkFunction0 EnmKillerBee_CStateSleep_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmKillerBee_CStateSleep_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -26160,7 +26160,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_008F37A0();
+void* EnmKillerBee_CStateSpawn_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -26204,7 +26204,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008F3710() {
-    return UnkFunction0(func_008F37A0);
+    return UnkFunction0(EnmKillerBee_CStateSpawn_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -26220,7 +26220,7 @@ extern "C" UnkFunction0 func_008F3710() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874178 guard byte, 00874180 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 008F3A00 the stored function (e.g. Create<T>).
-// SYMBOL: func_008F3970
+// SYMBOL: EnmKillerBee_CStateIdle_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -26276,7 +26276,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008F3970() {
+extern "C" UnkFunction0 EnmKillerBee_CStateIdle_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmKillerBee_CStateIdle_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -26306,7 +26306,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_008F3BF0();
+void* EnmKillerBee_CStateChase_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -26350,7 +26350,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008F3B60() {
-    return UnkFunction0(func_008F3BF0);
+    return UnkFunction0(EnmKillerBee_CStateChase_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -26366,7 +26366,7 @@ extern "C" UnkFunction0 func_008F3B60() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874178 guard byte, 00874180 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 008F3E20 the stored function (e.g. Create<T>).
-// SYMBOL: func_008F3D90
+// SYMBOL: EnmKillerBee_CStateAttack_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -26422,7 +26422,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008F3D90() {
+extern "C" UnkFunction0 EnmKillerBee_CStateAttack_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmKillerBee_CStateAttack_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -26512,7 +26512,7 @@ extern "C" UnkFunction0 func_008F3FC0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874178 guard byte, 00874180 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 008F42B0 the stored function (e.g. Create<T>).
-// SYMBOL: func_008F4220
+// SYMBOL: EnmKillerBee_CStatePiyori_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -26568,7 +26568,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008F4220() {
+extern "C" UnkFunction0 EnmKillerBee_CStatePiyori_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmKillerBee_CStatePiyori_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -26585,7 +26585,7 @@ extern "C" UnkFunction0 func_008F4220() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874178 guard byte, 00874180 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 008F44A0 the stored function (e.g. Create<T>).
-// SYMBOL: func_008F4410
+// SYMBOL: EnmKillerBee_CStateAvoid_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -26641,7 +26641,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008F4410() {
+extern "C" UnkFunction0 EnmKillerBee_CStateAvoid_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmKillerBee_CStateAvoid_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -26658,7 +26658,7 @@ extern "C" UnkFunction0 func_008F4410() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874178 guard byte, 00874180 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 008F4690 the stored function (e.g. Create<T>).
-// SYMBOL: func_008F4600
+// SYMBOL: EnmKillerBee_CStateDeath_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -26714,7 +26714,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008F4600() {
+extern "C" UnkFunction0 EnmKillerBee_CStateDeath_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmKillerBee_CStateDeath_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -26731,7 +26731,7 @@ extern "C" UnkFunction0 func_008F4600() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874178 guard byte, 00874180 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 008F4880 the stored function (e.g. Create<T>).
-// SYMBOL: func_008F47F0
+// SYMBOL: EnmKillerBee_CStateEvilDie_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -26787,7 +26787,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008F47F0() {
+extern "C" UnkFunction0 EnmKillerBee_CStateEvilDie_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmKillerBee_CStateEvilDie_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -26804,7 +26804,7 @@ extern "C" UnkFunction0 func_008F47F0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874190 guard byte, 00874198 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 008FD530 the stored function (e.g. Create<T>).
-// SYMBOL: func_008FD4A0
+// SYMBOL: EnmThunderFloat_CStateSleep_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -26860,7 +26860,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008FD4A0() {
+extern "C" UnkFunction0 EnmThunderFloat_CStateSleep_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmThunderFloat_CStateSleep_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -26877,7 +26877,7 @@ extern "C" UnkFunction0 func_008FD4A0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874190 guard byte, 00874198 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 008FD7D0 the stored function (e.g. Create<T>).
-// SYMBOL: func_008FD740
+// SYMBOL: EnmThunderFloat_CStateSpawn_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -26933,7 +26933,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008FD740() {
+extern "C" UnkFunction0 EnmThunderFloat_CStateSpawn_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmThunderFloat_CStateSpawn_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -26950,7 +26950,7 @@ extern "C" UnkFunction0 func_008FD740() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874190 guard byte, 00874198 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 008FDA30 the stored function (e.g. Create<T>).
-// SYMBOL: func_008FD9A0
+// SYMBOL: EnmThunderFloat_CStateIdle_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -27006,7 +27006,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008FD9A0() {
+extern "C" UnkFunction0 EnmThunderFloat_CStateIdle_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmThunderFloat_CStateIdle_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -27023,7 +27023,7 @@ extern "C" UnkFunction0 func_008FD9A0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874190 guard byte, 00874198 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 008FDC20 the stored function (e.g. Create<T>).
-// SYMBOL: func_008FDB90
+// SYMBOL: EnmThunderFloat_CStateReturn_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -27079,7 +27079,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008FDB90() {
+extern "C" UnkFunction0 EnmThunderFloat_CStateReturn_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmThunderFloat_CStateReturn_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -27096,7 +27096,7 @@ extern "C" UnkFunction0 func_008FDB90() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874190 guard byte, 00874198 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 008FDE50 the stored function (e.g. Create<T>).
-// SYMBOL: func_008FDDC0
+// SYMBOL: EnmThunderFloat_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -27152,7 +27152,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008FDDC0() {
+extern "C" UnkFunction0 EnmThunderFloat_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmThunderFloat_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -27182,7 +27182,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_008FE080();
+void* EnmThunderFloat_CStateFindMoveJump_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -27226,7 +27226,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008FDFF0() {
-    return UnkFunction0(func_008FE080);
+    return UnkFunction0(EnmThunderFloat_CStateFindMoveJump_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -27255,7 +27255,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_008FE330();
+void* EnmThunderFloat_CStateWalk_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -27299,7 +27299,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008FE2A0() {
-    return UnkFunction0(func_008FE330);
+    return UnkFunction0(EnmThunderFloat_CStateWalk_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -27315,7 +27315,7 @@ extern "C" UnkFunction0 func_008FE2A0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874190 guard byte, 00874198 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 008FE590 the stored function (e.g. Create<T>).
-// SYMBOL: func_008FE500
+// SYMBOL: EnmThunderFloat_CStateChase_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -27371,7 +27371,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008FE500() {
+extern "C" UnkFunction0 EnmThunderFloat_CStateChase_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmThunderFloat_CStateChase_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -27388,7 +27388,7 @@ extern "C" UnkFunction0 func_008FE500() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874190 guard byte, 00874198 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 008FE780 the stored function (e.g. Create<T>).
-// SYMBOL: func_008FE6F0
+// SYMBOL: EnmThunderFloat_CStateAttack_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -27444,7 +27444,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008FE6F0() {
+extern "C" UnkFunction0 EnmThunderFloat_CStateAttack_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmThunderFloat_CStateAttack_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -27461,7 +27461,7 @@ extern "C" UnkFunction0 func_008FE6F0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874190 guard byte, 00874198 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 008FE9B0 the stored function (e.g. Create<T>).
-// SYMBOL: func_008FE920
+// SYMBOL: EnmThunderFloat_CStateDamage_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -27517,7 +27517,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008FE920() {
+extern "C" UnkFunction0 EnmThunderFloat_CStateDamage_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmThunderFloat_CStateDamage_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -27534,7 +27534,7 @@ extern "C" UnkFunction0 func_008FE920() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874190 guard byte, 00874198 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 008FEBE0 the stored function (e.g. Create<T>).
-// SYMBOL: func_008FEB50
+// SYMBOL: EnmThunderFloat_CStateDeath_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -27590,7 +27590,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_008FEB50() {
+extern "C" UnkFunction0 EnmThunderFloat_CStateDeath_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmThunderFloat_CStateDeath_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -27607,7 +27607,7 @@ extern "C" UnkFunction0 func_008FEB50() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741B0 guard byte, 008741B8 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00906230 the stored function (e.g. Create<T>).
-// SYMBOL: func_009061A0
+// SYMBOL: EnmDarkFloatNormal_CStateSleep_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -27663,7 +27663,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_009061A0() {
+extern "C" UnkFunction0 EnmDarkFloatNormal_CStateSleep_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmDarkFloatNormal_CStateSleep_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -27680,7 +27680,7 @@ extern "C" UnkFunction0 func_009061A0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741B0 guard byte, 008741B8 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 009063B0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00906320
+// SYMBOL: EnmDarkFloatNormal_CStateSpawn_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -27736,7 +27736,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00906320() {
+extern "C" UnkFunction0 EnmDarkFloatNormal_CStateSpawn_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmDarkFloatNormal_CStateSpawn_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -27753,7 +27753,7 @@ extern "C" UnkFunction0 func_00906320() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741B0 guard byte, 008741B8 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00906560 the stored function (e.g. Create<T>).
-// SYMBOL: func_009064D0
+// SYMBOL: EnmDarkFloatNormal_CStateIdle_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -27809,7 +27809,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_009064D0() {
+extern "C" UnkFunction0 EnmDarkFloatNormal_CStateIdle_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmDarkFloatNormal_CStateIdle_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -27826,7 +27826,7 @@ extern "C" UnkFunction0 func_009064D0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741B0 guard byte, 008741B8 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 009066E0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00906650
+// SYMBOL: EnmDarkFloatNormal_CStateReturn_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -27882,7 +27882,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00906650() {
+extern "C" UnkFunction0 EnmDarkFloatNormal_CStateReturn_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmDarkFloatNormal_CStateReturn_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -27899,7 +27899,7 @@ extern "C" UnkFunction0 func_00906650() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741B0 guard byte, 008741B8 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00906880 the stored function (e.g. Create<T>).
-// SYMBOL: func_009067F0
+// SYMBOL: EnmDarkFloatNormal_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -27955,7 +27955,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_009067F0() {
+extern "C" UnkFunction0 EnmDarkFloatNormal_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmDarkFloatNormal_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -27985,7 +27985,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00906A20();
+void* EnmDarkFloatNormal_CStateFindMoveJump_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -28029,7 +28029,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00906990() {
-    return UnkFunction0(func_00906A20);
+    return UnkFunction0(EnmDarkFloatNormal_CStateFindMoveJump_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -28058,7 +28058,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00906BF0();
+void* EnmDarkFloatNormal_CStateWalk_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -28102,7 +28102,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00906B60() {
-    return UnkFunction0(func_00906BF0);
+    return UnkFunction0(EnmDarkFloatNormal_CStateWalk_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -28118,7 +28118,7 @@ extern "C" UnkFunction0 func_00906B60() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741B0 guard byte, 008741B8 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00906DA0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00906D10
+// SYMBOL: EnmDarkFloatNormal_CStateDamage_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -28174,7 +28174,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00906D10() {
+extern "C" UnkFunction0 EnmDarkFloatNormal_CStateDamage_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmDarkFloatNormal_CStateDamage_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -28191,7 +28191,7 @@ extern "C" UnkFunction0 func_00906D10() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741B0 guard byte, 008741B8 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00906F40 the stored function (e.g. Create<T>).
-// SYMBOL: func_00906EB0
+// SYMBOL: EnmDarkFloatNormal_CStateDeath_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -28247,7 +28247,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00906EB0() {
+extern "C" UnkFunction0 EnmDarkFloatNormal_CStateDeath_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmDarkFloatNormal_CStateDeath_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -28264,7 +28264,7 @@ extern "C" UnkFunction0 func_00906EB0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741C8 guard byte, 008741D0 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0090B0E0 the stored function (e.g. Create<T>).
-// SYMBOL: func_0090B050
+// SYMBOL: EnmBigMother_CStateSleep_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -28320,7 +28320,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0090B050() {
+extern "C" UnkFunction0 EnmBigMother_CStateSleep_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmBigMother_CStateSleep_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -28337,7 +28337,7 @@ extern "C" UnkFunction0 func_0090B050() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741C8 guard byte, 008741D0 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0090B380 the stored function (e.g. Create<T>).
-// SYMBOL: func_0090B2F0
+// SYMBOL: EnmBigMother_CStateSpawn_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -28393,7 +28393,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0090B2F0() {
+extern "C" UnkFunction0 EnmBigMother_CStateSpawn_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmBigMother_CStateSpawn_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -28410,7 +28410,7 @@ extern "C" UnkFunction0 func_0090B2F0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741C8 guard byte, 008741D0 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0090B570 the stored function (e.g. Create<T>).
-// SYMBOL: func_0090B4E0
+// SYMBOL: EnmBigMother_CStateIdle_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -28466,7 +28466,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0090B4E0() {
+extern "C" UnkFunction0 EnmBigMother_CStateIdle_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmBigMother_CStateIdle_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -28483,7 +28483,7 @@ extern "C" UnkFunction0 func_0090B4E0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741C8 guard byte, 008741D0 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0090B760 the stored function (e.g. Create<T>).
-// SYMBOL: func_0090B6D0
+// SYMBOL: EnmBigMother_CStateDelivery_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -28539,7 +28539,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0090B6D0() {
+extern "C" UnkFunction0 EnmBigMother_CStateDelivery_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmBigMother_CStateDelivery_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -28556,7 +28556,7 @@ extern "C" UnkFunction0 func_0090B6D0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741C8 guard byte, 008741D0 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0090B950 the stored function (e.g. Create<T>).
-// SYMBOL: func_0090B8C0
+// SYMBOL: EnmBigMother_CStateAttack_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -28612,7 +28612,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0090B8C0() {
+extern "C" UnkFunction0 EnmBigMother_CStateAttack_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmBigMother_CStateAttack_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -28629,7 +28629,7 @@ extern "C" UnkFunction0 func_0090B8C0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741C8 guard byte, 008741D0 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0090BB40 the stored function (e.g. Create<T>).
-// SYMBOL: func_0090BAB0
+// SYMBOL: EnmBigMother_CStateDamage_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -28685,7 +28685,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0090BAB0() {
+extern "C" UnkFunction0 EnmBigMother_CStateDamage_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmBigMother_CStateDamage_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -28702,7 +28702,7 @@ extern "C" UnkFunction0 func_0090BAB0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741C8 guard byte, 008741D0 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0090BD30 the stored function (e.g. Create<T>).
-// SYMBOL: func_0090BCA0
+// SYMBOL: EnmBigMother_CStateDeath_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -28758,7 +28758,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0090BCA0() {
+extern "C" UnkFunction0 EnmBigMother_CStateDeath_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmBigMother_CStateDeath_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -28775,7 +28775,7 @@ extern "C" UnkFunction0 func_0090BCA0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741C8 guard byte, 008741D0 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0090BF20 the stored function (e.g. Create<T>).
-// SYMBOL: func_0090BE90
+// SYMBOL: EnmBigMother_CStateWalk_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -28831,7 +28831,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0090BE90() {
+extern "C" UnkFunction0 EnmBigMother_CStateWalk_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmBigMother_CStateWalk_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -28848,7 +28848,7 @@ extern "C" UnkFunction0 func_0090BE90() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741C8 guard byte, 008741D0 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0090C110 the stored function (e.g. Create<T>).
-// SYMBOL: func_0090C080
+// SYMBOL: EnmBigMother_CStateChase_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -28904,7 +28904,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0090C080() {
+extern "C" UnkFunction0 EnmBigMother_CStateChase_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmBigMother_CStateChase_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -28921,7 +28921,7 @@ extern "C" UnkFunction0 func_0090C080() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741C8 guard byte, 008741D0 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0090C300 the stored function (e.g. Create<T>).
-// SYMBOL: func_0090C270
+// SYMBOL: EnmBigMother_CStateEvilDie_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -28977,7 +28977,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0090C270() {
+extern "C" UnkFunction0 EnmBigMother_CStateEvilDie_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmBigMother_CStateEvilDie_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -28994,7 +28994,7 @@ extern "C" UnkFunction0 func_0090C270() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741E0 guard byte, 008741E8 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 009158B0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00915820
+// SYMBOL: EnmTitan_CStateSleep_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -29050,7 +29050,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00915820() {
+extern "C" UnkFunction0 EnmTitan_CStateSleep_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmTitan_CStateSleep_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -29067,7 +29067,7 @@ extern "C" UnkFunction0 func_00915820() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741E0 guard byte, 008741E8 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00915B50 the stored function (e.g. Create<T>).
-// SYMBOL: func_00915AC0
+// SYMBOL: EnmTitan_CStateSpawn_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -29123,7 +29123,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00915AC0() {
+extern "C" UnkFunction0 EnmTitan_CStateSpawn_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmTitan_CStateSpawn_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -29140,7 +29140,7 @@ extern "C" UnkFunction0 func_00915AC0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741E0 guard byte, 008741E8 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00915D40 the stored function (e.g. Create<T>).
-// SYMBOL: func_00915CB0
+// SYMBOL: EnmTitan_CStateIdle_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -29196,7 +29196,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00915CB0() {
+extern "C" UnkFunction0 EnmTitan_CStateIdle_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmTitan_CStateIdle_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -29213,7 +29213,7 @@ extern "C" UnkFunction0 func_00915CB0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741E0 guard byte, 008741E8 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00915F30 the stored function (e.g. Create<T>).
-// SYMBOL: func_00915EA0
+// SYMBOL: EnmTitan_CStateChase_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -29269,7 +29269,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00915EA0() {
+extern "C" UnkFunction0 EnmTitan_CStateChase_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmTitan_CStateChase_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -29286,7 +29286,7 @@ extern "C" UnkFunction0 func_00915EA0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741E0 guard byte, 008741E8 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00916120 the stored function (e.g. Create<T>).
-// SYMBOL: func_00916090
+// SYMBOL: EnmTitan_CStateAttack_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -29342,7 +29342,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00916090() {
+extern "C" UnkFunction0 EnmTitan_CStateAttack_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmTitan_CStateAttack_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -29359,7 +29359,7 @@ extern "C" UnkFunction0 func_00916090() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741E0 guard byte, 008741E8 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00916310 the stored function (e.g. Create<T>).
-// SYMBOL: func_00916280
+// SYMBOL: EnmTitan_CStateAttackRef_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -29415,7 +29415,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00916280() {
+extern "C" UnkFunction0 EnmTitan_CStateAttackRef_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmTitan_CStateAttackRef_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -29432,7 +29432,7 @@ extern "C" UnkFunction0 func_00916280() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741E0 guard byte, 008741E8 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00916500 the stored function (e.g. Create<T>).
-// SYMBOL: func_00916470
+// SYMBOL: EnmTitan_CStateDamage_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -29488,7 +29488,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00916470() {
+extern "C" UnkFunction0 EnmTitan_CStateDamage_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmTitan_CStateDamage_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -29505,7 +29505,7 @@ extern "C" UnkFunction0 func_00916470() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741E0 guard byte, 008741E8 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 009166F0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00916660
+// SYMBOL: EnmTitan_CStateDeath_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -29561,7 +29561,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00916660() {
+extern "C" UnkFunction0 EnmTitan_CStateDeath_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmTitan_CStateDeath_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -29578,7 +29578,7 @@ extern "C" UnkFunction0 func_00916660() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741E0 guard byte, 008741E8 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 009168E0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00916850
+// SYMBOL: EnmTitan_CStateWalk_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -29634,7 +29634,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00916850() {
+extern "C" UnkFunction0 EnmTitan_CStateWalk_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmTitan_CStateWalk_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -29651,7 +29651,7 @@ extern "C" UnkFunction0 func_00916850() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741E0 guard byte, 008741E8 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00916B10 the stored function (e.g. Create<T>).
-// SYMBOL: func_00916A80
+// SYMBOL: EnmTitan_CStateRotation_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -29707,7 +29707,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00916A80() {
+extern "C" UnkFunction0 EnmTitan_CStateRotation_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmTitan_CStateRotation_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -29724,7 +29724,7 @@ extern "C" UnkFunction0 func_00916A80() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741E0 guard byte, 008741E8 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00916D40 the stored function (e.g. Create<T>).
-// SYMBOL: func_00916CB0
+// SYMBOL: EnmTitan_CStateEvilDie_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -29780,7 +29780,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00916CB0() {
+extern "C" UnkFunction0 EnmTitan_CStateEvilDie_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmTitan_CStateEvilDie_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -29797,7 +29797,7 @@ extern "C" UnkFunction0 func_00916CB0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741F8 guard byte, 00874200 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0091E210 the stored function (e.g. Create<T>).
-// SYMBOL: func_0091E180
+// SYMBOL: EnmCureMaster_CStateSleep_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -29853,7 +29853,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0091E180() {
+extern "C" UnkFunction0 EnmCureMaster_CStateSleep_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmCureMaster_CStateSleep_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -29870,7 +29870,7 @@ extern "C" UnkFunction0 func_0091E180() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741F8 guard byte, 00874200 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0091E4B0 the stored function (e.g. Create<T>).
-// SYMBOL: func_0091E420
+// SYMBOL: EnmCureMaster_CStateSpawn_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -29926,7 +29926,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0091E420() {
+extern "C" UnkFunction0 EnmCureMaster_CStateSpawn_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmCureMaster_CStateSpawn_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -29943,7 +29943,7 @@ extern "C" UnkFunction0 func_0091E420() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741F8 guard byte, 00874200 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0091E710 the stored function (e.g. Create<T>).
-// SYMBOL: func_0091E680
+// SYMBOL: EnmCureMaster_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -29999,7 +29999,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0091E680() {
+extern "C" UnkFunction0 EnmCureMaster_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmCureMaster_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -30016,7 +30016,7 @@ extern "C" UnkFunction0 func_0091E680() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741F8 guard byte, 00874200 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0091E940 the stored function (e.g. Create<T>).
-// SYMBOL: func_0091E8B0
+// SYMBOL: EnmCureMaster_CStateIdle_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -30072,7 +30072,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0091E8B0() {
+extern "C" UnkFunction0 EnmCureMaster_CStateIdle_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmCureMaster_CStateIdle_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -30089,7 +30089,7 @@ extern "C" UnkFunction0 func_0091E8B0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741F8 guard byte, 00874200 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0091EB30 the stored function (e.g. Create<T>).
-// SYMBOL: func_0091EAA0
+// SYMBOL: EnmCureMaster_CStateChase_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -30145,7 +30145,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0091EAA0() {
+extern "C" UnkFunction0 EnmCureMaster_CStateChase_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmCureMaster_CStateChase_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -30162,7 +30162,7 @@ extern "C" UnkFunction0 func_0091EAA0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741F8 guard byte, 00874200 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0091ED20 the stored function (e.g. Create<T>).
-// SYMBOL: func_0091EC90
+// SYMBOL: EnmCureMaster_CStateKamae_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -30218,7 +30218,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0091EC90() {
+extern "C" UnkFunction0 EnmCureMaster_CStateKamae_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmCureMaster_CStateKamae_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -30235,7 +30235,7 @@ extern "C" UnkFunction0 func_0091EC90() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741F8 guard byte, 00874200 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0091EF10 the stored function (e.g. Create<T>).
-// SYMBOL: func_0091EE80
+// SYMBOL: EnmCureMaster_CStateAttack_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -30291,7 +30291,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0091EE80() {
+extern "C" UnkFunction0 EnmCureMaster_CStateAttack_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmCureMaster_CStateAttack_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -30308,7 +30308,7 @@ extern "C" UnkFunction0 func_0091EE80() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741F8 guard byte, 00874200 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0091F100 the stored function (e.g. Create<T>).
-// SYMBOL: func_0091F070
+// SYMBOL: EnmCureMaster_CStateDamage_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -30364,7 +30364,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0091F070() {
+extern "C" UnkFunction0 EnmCureMaster_CStateDamage_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmCureMaster_CStateDamage_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -30381,7 +30381,7 @@ extern "C" UnkFunction0 func_0091F070() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741F8 guard byte, 00874200 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0091F330 the stored function (e.g. Create<T>).
-// SYMBOL: func_0091F2A0
+// SYMBOL: EnmCureMaster_CStatePiyori_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -30437,7 +30437,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0091F2A0() {
+extern "C" UnkFunction0 EnmCureMaster_CStatePiyori_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmCureMaster_CStatePiyori_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -30454,7 +30454,7 @@ extern "C" UnkFunction0 func_0091F2A0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741F8 guard byte, 00874200 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0091F520 the stored function (e.g. Create<T>).
-// SYMBOL: func_0091F490
+// SYMBOL: EnmCureMaster_CStateDeath_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -30510,7 +30510,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0091F490() {
+extern "C" UnkFunction0 EnmCureMaster_CStateDeath_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmCureMaster_CStateDeath_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -30527,7 +30527,7 @@ extern "C" UnkFunction0 func_0091F490() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741F8 guard byte, 00874200 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0091F710 the stored function (e.g. Create<T>).
-// SYMBOL: func_0091F680
+// SYMBOL: EnmCureMaster_CStateCatched_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -30583,7 +30583,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0091F680() {
+extern "C" UnkFunction0 EnmCureMaster_CStateCatched_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmCureMaster_CStateCatched_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -30600,7 +30600,7 @@ extern "C" UnkFunction0 func_0091F680() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741F8 guard byte, 00874200 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0091F900 the stored function (e.g. Create<T>).
-// SYMBOL: func_0091F870
+// SYMBOL: EnmCureMaster_CStateReleased_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -30656,7 +30656,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0091F870() {
+extern "C" UnkFunction0 EnmCureMaster_CStateReleased_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmCureMaster_CStateReleased_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -30673,7 +30673,7 @@ extern "C" UnkFunction0 func_0091F870() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741F8 guard byte, 00874200 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0091FAF0 the stored function (e.g. Create<T>).
-// SYMBOL: func_0091FA60
+// SYMBOL: EnmCureMaster_CStateAvoid_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -30729,7 +30729,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0091FA60() {
+extern "C" UnkFunction0 EnmCureMaster_CStateAvoid_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmCureMaster_CStateAvoid_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -30746,7 +30746,7 @@ extern "C" UnkFunction0 func_0091FA60() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008741F8 guard byte, 00874200 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0091FD50 the stored function (e.g. Create<T>).
-// SYMBOL: func_0091FCC0
+// SYMBOL: EnmCureMaster_CStateEvilDie_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -30802,7 +30802,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0091FCC0() {
+extern "C" UnkFunction0 EnmCureMaster_CStateEvilDie_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmCureMaster_CStateEvilDie_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -30819,7 +30819,7 @@ extern "C" UnkFunction0 func_0091FCC0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874210 guard byte, 00874218 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00926440 the stored function (e.g. Create<T>).
-// SYMBOL: func_009263B0
+// SYMBOL: EnmSpookyMaster_CStateSleep_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -30875,7 +30875,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_009263B0() {
+extern "C" UnkFunction0 EnmSpookyMaster_CStateSleep_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmSpookyMaster_CStateSleep_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -30892,7 +30892,7 @@ extern "C" UnkFunction0 func_009263B0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874210 guard byte, 00874218 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 009266E0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00926650
+// SYMBOL: EnmSpookyMaster_CStateSpawn_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -30948,7 +30948,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00926650() {
+extern "C" UnkFunction0 EnmSpookyMaster_CStateSpawn_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmSpookyMaster_CStateSpawn_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -30965,7 +30965,7 @@ extern "C" UnkFunction0 func_00926650() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874210 guard byte, 00874218 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00926940 the stored function (e.g. Create<T>).
-// SYMBOL: func_009268B0
+// SYMBOL: EnmSpookyMaster_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -31021,7 +31021,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_009268B0() {
+extern "C" UnkFunction0 EnmSpookyMaster_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmSpookyMaster_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -31038,7 +31038,7 @@ extern "C" UnkFunction0 func_009268B0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874210 guard byte, 00874218 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00926B70 the stored function (e.g. Create<T>).
-// SYMBOL: func_00926AE0
+// SYMBOL: EnmSpookyMaster_CStateIdle_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -31094,7 +31094,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00926AE0() {
+extern "C" UnkFunction0 EnmSpookyMaster_CStateIdle_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmSpookyMaster_CStateIdle_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -31111,7 +31111,7 @@ extern "C" UnkFunction0 func_00926AE0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874210 guard byte, 00874218 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00926D60 the stored function (e.g. Create<T>).
-// SYMBOL: func_00926CD0
+// SYMBOL: EnmSpookyMaster_CStateChase_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -31167,7 +31167,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00926CD0() {
+extern "C" UnkFunction0 EnmSpookyMaster_CStateChase_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmSpookyMaster_CStateChase_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -31184,7 +31184,7 @@ extern "C" UnkFunction0 func_00926CD0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874210 guard byte, 00874218 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00926F50 the stored function (e.g. Create<T>).
-// SYMBOL: func_00926EC0
+// SYMBOL: EnmSpookyMaster_CStateKamae_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -31240,7 +31240,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00926EC0() {
+extern "C" UnkFunction0 EnmSpookyMaster_CStateKamae_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmSpookyMaster_CStateKamae_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -31257,7 +31257,7 @@ extern "C" UnkFunction0 func_00926EC0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874210 guard byte, 00874218 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00927140 the stored function (e.g. Create<T>).
-// SYMBOL: func_009270B0
+// SYMBOL: EnmSpookyMaster_CStateDamage_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -31313,7 +31313,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_009270B0() {
+extern "C" UnkFunction0 EnmSpookyMaster_CStateDamage_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmSpookyMaster_CStateDamage_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -31330,7 +31330,7 @@ extern "C" UnkFunction0 func_009270B0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874210 guard byte, 00874218 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00927370 the stored function (e.g. Create<T>).
-// SYMBOL: func_009272E0
+// SYMBOL: EnmSpookyMaster_CStatePiyori_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -31386,7 +31386,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_009272E0() {
+extern "C" UnkFunction0 EnmSpookyMaster_CStatePiyori_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmSpookyMaster_CStatePiyori_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -31403,7 +31403,7 @@ extern "C" UnkFunction0 func_009272E0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874210 guard byte, 00874218 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00927560 the stored function (e.g. Create<T>).
-// SYMBOL: func_009274D0
+// SYMBOL: EnmSpookyMaster_CStateDeath_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -31459,7 +31459,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_009274D0() {
+extern "C" UnkFunction0 EnmSpookyMaster_CStateDeath_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmSpookyMaster_CStateDeath_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -31476,7 +31476,7 @@ extern "C" UnkFunction0 func_009274D0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874210 guard byte, 00874218 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00927750 the stored function (e.g. Create<T>).
-// SYMBOL: func_009276C0
+// SYMBOL: EnmSpookyMaster_CStateCatched_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -31532,7 +31532,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_009276C0() {
+extern "C" UnkFunction0 EnmSpookyMaster_CStateCatched_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmSpookyMaster_CStateCatched_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -31549,7 +31549,7 @@ extern "C" UnkFunction0 func_009276C0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874210 guard byte, 00874218 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00927940 the stored function (e.g. Create<T>).
-// SYMBOL: func_009278B0
+// SYMBOL: EnmSpookyMaster_CStateReleased_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -31605,7 +31605,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_009278B0() {
+extern "C" UnkFunction0 EnmSpookyMaster_CStateReleased_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmSpookyMaster_CStateReleased_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -31622,7 +31622,7 @@ extern "C" UnkFunction0 func_009278B0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874210 guard byte, 00874218 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00927B30 the stored function (e.g. Create<T>).
-// SYMBOL: func_00927AA0
+// SYMBOL: EnmSpookyMaster_CStateAvoid_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -31678,7 +31678,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00927AA0() {
+extern "C" UnkFunction0 EnmSpookyMaster_CStateAvoid_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmSpookyMaster_CStateAvoid_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -31695,7 +31695,7 @@ extern "C" UnkFunction0 func_00927AA0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874210 guard byte, 00874218 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00927D90 the stored function (e.g. Create<T>).
-// SYMBOL: func_00927D00
+// SYMBOL: EnmSpookyMaster_CStateSummon_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -31751,7 +31751,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00927D00() {
+extern "C" UnkFunction0 EnmSpookyMaster_CStateSummon_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmSpookyMaster_CStateSummon_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -31768,7 +31768,7 @@ extern "C" UnkFunction0 func_00927D00() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874210 guard byte, 00874218 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00927F80 the stored function (e.g. Create<T>).
-// SYMBOL: func_00927EF0
+// SYMBOL: EnmSpookyMaster_CStateEvilDie_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -31824,7 +31824,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00927EF0() {
+extern "C" UnkFunction0 EnmSpookyMaster_CStateEvilDie_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmSpookyMaster_CStateEvilDie_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -31841,7 +31841,7 @@ extern "C" UnkFunction0 func_00927EF0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874228 guard byte, 00874230 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0092CC20 the stored function (e.g. Create<T>).
-// SYMBOL: func_0092CB90
+// SYMBOL: EnmFireMaster_CStateSleep_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -31897,7 +31897,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0092CB90() {
+extern "C" UnkFunction0 EnmFireMaster_CStateSleep_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmFireMaster_CStateSleep_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -31914,7 +31914,7 @@ extern "C" UnkFunction0 func_0092CB90() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874228 guard byte, 00874230 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0092CEC0 the stored function (e.g. Create<T>).
-// SYMBOL: func_0092CE30
+// SYMBOL: EnmFireMaster_CStateSpawn_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -31970,7 +31970,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0092CE30() {
+extern "C" UnkFunction0 EnmFireMaster_CStateSpawn_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmFireMaster_CStateSpawn_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -31987,7 +31987,7 @@ extern "C" UnkFunction0 func_0092CE30() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874228 guard byte, 00874230 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0092D120 the stored function (e.g. Create<T>).
-// SYMBOL: func_0092D090
+// SYMBOL: EnmFireMaster_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -32043,7 +32043,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0092D090() {
+extern "C" UnkFunction0 EnmFireMaster_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmFireMaster_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -32060,7 +32060,7 @@ extern "C" UnkFunction0 func_0092D090() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874228 guard byte, 00874230 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0092D350 the stored function (e.g. Create<T>).
-// SYMBOL: func_0092D2C0
+// SYMBOL: EnmFireMaster_CStateIdle_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -32116,7 +32116,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0092D2C0() {
+extern "C" UnkFunction0 EnmFireMaster_CStateIdle_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmFireMaster_CStateIdle_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -32133,7 +32133,7 @@ extern "C" UnkFunction0 func_0092D2C0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874228 guard byte, 00874230 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0092D540 the stored function (e.g. Create<T>).
-// SYMBOL: func_0092D4B0
+// SYMBOL: EnmFireMaster_CStateChase_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -32189,7 +32189,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0092D4B0() {
+extern "C" UnkFunction0 EnmFireMaster_CStateChase_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmFireMaster_CStateChase_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -32206,7 +32206,7 @@ extern "C" UnkFunction0 func_0092D4B0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874228 guard byte, 00874230 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0092D730 the stored function (e.g. Create<T>).
-// SYMBOL: func_0092D6A0
+// SYMBOL: EnmFireMaster_CStateKamae_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -32262,7 +32262,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0092D6A0() {
+extern "C" UnkFunction0 EnmFireMaster_CStateKamae_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmFireMaster_CStateKamae_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -32279,7 +32279,7 @@ extern "C" UnkFunction0 func_0092D6A0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874228 guard byte, 00874230 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0092D920 the stored function (e.g. Create<T>).
-// SYMBOL: func_0092D890
+// SYMBOL: EnmFireMaster_CStateAttack_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -32335,7 +32335,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0092D890() {
+extern "C" UnkFunction0 EnmFireMaster_CStateAttack_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmFireMaster_CStateAttack_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -32352,7 +32352,7 @@ extern "C" UnkFunction0 func_0092D890() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874228 guard byte, 00874230 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0092DB10 the stored function (e.g. Create<T>).
-// SYMBOL: func_0092DA80
+// SYMBOL: EnmFireMaster_CStateDamage_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -32408,7 +32408,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0092DA80() {
+extern "C" UnkFunction0 EnmFireMaster_CStateDamage_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmFireMaster_CStateDamage_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -32425,7 +32425,7 @@ extern "C" UnkFunction0 func_0092DA80() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874228 guard byte, 00874230 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0092DD40 the stored function (e.g. Create<T>).
-// SYMBOL: func_0092DCB0
+// SYMBOL: EnmFireMaster_CStatePiyori_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -32481,7 +32481,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0092DCB0() {
+extern "C" UnkFunction0 EnmFireMaster_CStatePiyori_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmFireMaster_CStatePiyori_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -32498,7 +32498,7 @@ extern "C" UnkFunction0 func_0092DCB0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874228 guard byte, 00874230 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0092DF30 the stored function (e.g. Create<T>).
-// SYMBOL: func_0092DEA0
+// SYMBOL: EnmFireMaster_CStateDeath_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -32554,7 +32554,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0092DEA0() {
+extern "C" UnkFunction0 EnmFireMaster_CStateDeath_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmFireMaster_CStateDeath_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -32571,7 +32571,7 @@ extern "C" UnkFunction0 func_0092DEA0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874228 guard byte, 00874230 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0092E120 the stored function (e.g. Create<T>).
-// SYMBOL: func_0092E090
+// SYMBOL: EnmFireMaster_CStateCatched_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -32627,7 +32627,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0092E090() {
+extern "C" UnkFunction0 EnmFireMaster_CStateCatched_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmFireMaster_CStateCatched_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -32644,7 +32644,7 @@ extern "C" UnkFunction0 func_0092E090() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874228 guard byte, 00874230 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0092E310 the stored function (e.g. Create<T>).
-// SYMBOL: func_0092E280
+// SYMBOL: EnmFireMaster_CStateReleased_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -32700,7 +32700,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0092E280() {
+extern "C" UnkFunction0 EnmFireMaster_CStateReleased_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmFireMaster_CStateReleased_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -32717,7 +32717,7 @@ extern "C" UnkFunction0 func_0092E280() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874228 guard byte, 00874230 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0092E500 the stored function (e.g. Create<T>).
-// SYMBOL: func_0092E470
+// SYMBOL: EnmFireMaster_CStateAvoid_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -32773,7 +32773,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0092E470() {
+extern "C" UnkFunction0 EnmFireMaster_CStateAvoid_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmFireMaster_CStateAvoid_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -32790,7 +32790,7 @@ extern "C" UnkFunction0 func_0092E470() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874228 guard byte, 00874230 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0092E760 the stored function (e.g. Create<T>).
-// SYMBOL: func_0092E6D0
+// SYMBOL: EnmFireMaster_CStateFireCharge_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -32846,7 +32846,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0092E6D0() {
+extern "C" UnkFunction0 EnmFireMaster_CStateFireCharge_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmFireMaster_CStateFireCharge_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -32863,7 +32863,7 @@ extern "C" UnkFunction0 func_0092E6D0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874228 guard byte, 00874230 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0092E950 the stored function (e.g. Create<T>).
-// SYMBOL: func_0092E8C0
+// SYMBOL: EnmFireMaster_CStateEvilDie_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -32919,7 +32919,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0092E8C0() {
+extern "C" UnkFunction0 EnmFireMaster_CStateEvilDie_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmFireMaster_CStateEvilDie_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -32936,7 +32936,7 @@ extern "C" UnkFunction0 func_0092E8C0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874240 guard byte, 00874248 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00932B70 the stored function (e.g. Create<T>).
-// SYMBOL: func_00932AE0
+// SYMBOL: EnmThunderMaster_CStateSleep_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -32992,7 +32992,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00932AE0() {
+extern "C" UnkFunction0 EnmThunderMaster_CStateSleep_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmThunderMaster_CStateSleep_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -33009,7 +33009,7 @@ extern "C" UnkFunction0 func_00932AE0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874240 guard byte, 00874248 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00932E10 the stored function (e.g. Create<T>).
-// SYMBOL: func_00932D80
+// SYMBOL: EnmThunderMaster_CStateSpawn_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -33065,7 +33065,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00932D80() {
+extern "C" UnkFunction0 EnmThunderMaster_CStateSpawn_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmThunderMaster_CStateSpawn_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -33082,7 +33082,7 @@ extern "C" UnkFunction0 func_00932D80() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874240 guard byte, 00874248 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00933070 the stored function (e.g. Create<T>).
-// SYMBOL: func_00932FE0
+// SYMBOL: EnmThunderMaster_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -33138,7 +33138,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00932FE0() {
+extern "C" UnkFunction0 EnmThunderMaster_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmThunderMaster_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -33155,7 +33155,7 @@ extern "C" UnkFunction0 func_00932FE0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874240 guard byte, 00874248 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 009332A0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00933210
+// SYMBOL: EnmThunderMaster_CStateIdle_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -33211,7 +33211,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00933210() {
+extern "C" UnkFunction0 EnmThunderMaster_CStateIdle_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmThunderMaster_CStateIdle_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -33228,7 +33228,7 @@ extern "C" UnkFunction0 func_00933210() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874240 guard byte, 00874248 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00933490 the stored function (e.g. Create<T>).
-// SYMBOL: func_00933400
+// SYMBOL: EnmThunderMaster_CStateChase_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -33284,7 +33284,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00933400() {
+extern "C" UnkFunction0 EnmThunderMaster_CStateChase_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmThunderMaster_CStateChase_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -33301,7 +33301,7 @@ extern "C" UnkFunction0 func_00933400() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874240 guard byte, 00874248 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00933680 the stored function (e.g. Create<T>).
-// SYMBOL: func_009335F0
+// SYMBOL: EnmThunderMaster_CStateKamae_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -33357,7 +33357,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_009335F0() {
+extern "C" UnkFunction0 EnmThunderMaster_CStateKamae_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmThunderMaster_CStateKamae_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -33374,7 +33374,7 @@ extern "C" UnkFunction0 func_009335F0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874240 guard byte, 00874248 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00933870 the stored function (e.g. Create<T>).
-// SYMBOL: func_009337E0
+// SYMBOL: EnmThunderMaster_CStateAttack_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -33430,7 +33430,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_009337E0() {
+extern "C" UnkFunction0 EnmThunderMaster_CStateAttack_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmThunderMaster_CStateAttack_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -33460,7 +33460,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00933A60();
+void* EnmThunderMaster_CStateDamage_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -33504,7 +33504,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_009339D0() {
-    return UnkFunction0(func_00933A60);
+    return UnkFunction0(EnmThunderMaster_CStateDamage_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -33520,7 +33520,7 @@ extern "C" UnkFunction0 func_009339D0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874240 guard byte, 00874248 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00933C90 the stored function (e.g. Create<T>).
-// SYMBOL: func_00933C00
+// SYMBOL: EnmThunderMaster_CStatePiyori_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -33576,7 +33576,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00933C00() {
+extern "C" UnkFunction0 EnmThunderMaster_CStatePiyori_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmThunderMaster_CStatePiyori_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -33593,7 +33593,7 @@ extern "C" UnkFunction0 func_00933C00() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874240 guard byte, 00874248 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00933E80 the stored function (e.g. Create<T>).
-// SYMBOL: func_00933DF0
+// SYMBOL: EnmThunderMaster_CStateDeath_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -33649,7 +33649,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00933DF0() {
+extern "C" UnkFunction0 EnmThunderMaster_CStateDeath_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmThunderMaster_CStateDeath_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -33666,7 +33666,7 @@ extern "C" UnkFunction0 func_00933DF0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874240 guard byte, 00874248 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00934070 the stored function (e.g. Create<T>).
-// SYMBOL: func_00933FE0
+// SYMBOL: EnmThunderMaster_CStateCatched_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -33722,7 +33722,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00933FE0() {
+extern "C" UnkFunction0 EnmThunderMaster_CStateCatched_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmThunderMaster_CStateCatched_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -33739,7 +33739,7 @@ extern "C" UnkFunction0 func_00933FE0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874240 guard byte, 00874248 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00934260 the stored function (e.g. Create<T>).
-// SYMBOL: func_009341D0
+// SYMBOL: EnmThunderMaster_CStateReleased_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -33795,7 +33795,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_009341D0() {
+extern "C" UnkFunction0 EnmThunderMaster_CStateReleased_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmThunderMaster_CStateReleased_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -33812,7 +33812,7 @@ extern "C" UnkFunction0 func_009341D0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874240 guard byte, 00874248 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00934450 the stored function (e.g. Create<T>).
-// SYMBOL: func_009343C0
+// SYMBOL: EnmThunderMaster_CStateAvoid_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -33868,7 +33868,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_009343C0() {
+extern "C" UnkFunction0 EnmThunderMaster_CStateAvoid_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmThunderMaster_CStateAvoid_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -33885,7 +33885,7 @@ extern "C" UnkFunction0 func_009343C0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874240 guard byte, 00874248 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 009346B0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00934620
+// SYMBOL: EnmThunderMaster_CStateEvilDie_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -33941,7 +33941,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00934620() {
+extern "C" UnkFunction0 EnmThunderMaster_CStateEvilDie_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmThunderMaster_CStateEvilDie_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -33958,7 +33958,7 @@ extern "C" UnkFunction0 func_00934620() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087425C guard byte, 00874260 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0093A050 the stored function (e.g. Create<T>).
-// SYMBOL: func_00939FC0
+// SYMBOL: EnmEggTyphoonNight_CStateSpawn_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -34014,7 +34014,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00939FC0() {
+extern "C" UnkFunction0 EnmEggTyphoonNight_CStateSpawn_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmEggTyphoonNight_CStateSpawn_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -34031,7 +34031,7 @@ extern "C" UnkFunction0 func_00939FC0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087425C guard byte, 00874260 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0093A2F0 the stored function (e.g. Create<T>).
-// SYMBOL: func_0093A260
+// SYMBOL: EnmEggTyphoonNight_CStateIdle_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -34087,7 +34087,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0093A260() {
+extern "C" UnkFunction0 EnmEggTyphoonNight_CStateIdle_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmEggTyphoonNight_CStateIdle_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -34104,7 +34104,7 @@ extern "C" UnkFunction0 func_0093A260() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087425C guard byte, 00874260 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0093A4E0 the stored function (e.g. Create<T>).
-// SYMBOL: func_0093A450
+// SYMBOL: EnmEggTyphoonNight_CStateFallDeath_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -34160,7 +34160,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0093A450() {
+extern "C" UnkFunction0 EnmEggTyphoonNight_CStateFallDeath_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmEggTyphoonNight_CStateFallDeath_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -34177,7 +34177,7 @@ extern "C" UnkFunction0 func_0093A450() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087425C guard byte, 00874260 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0093A6D0 the stored function (e.g. Create<T>).
-// SYMBOL: func_0093A640
+// SYMBOL: EnmEggTyphoonNight_CStateDamage_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -34233,7 +34233,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0093A640() {
+extern "C" UnkFunction0 EnmEggTyphoonNight_CStateDamage_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmEggTyphoonNight_CStateDamage_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -34250,7 +34250,7 @@ extern "C" UnkFunction0 func_0093A640() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087425C guard byte, 00874260 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0093A8C0 the stored function (e.g. Create<T>).
-// SYMBOL: func_0093A830
+// SYMBOL: EnmEggTyphoonNight_CStatePiyori_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -34306,7 +34306,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0093A830() {
+extern "C" UnkFunction0 EnmEggTyphoonNight_CStatePiyori_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmEggTyphoonNight_CStatePiyori_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -34323,7 +34323,7 @@ extern "C" UnkFunction0 func_0093A830() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087425C guard byte, 00874260 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0093AAB0 the stored function (e.g. Create<T>).
-// SYMBOL: func_0093AA20
+// SYMBOL: EnmEggTyphoonNight_CStateTurn_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -34379,7 +34379,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0093AA20() {
+extern "C" UnkFunction0 EnmEggTyphoonNight_CStateTurn_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmEggTyphoonNight_CStateTurn_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -34396,7 +34396,7 @@ extern "C" UnkFunction0 func_0093AA20() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087425C guard byte, 00874260 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0093ACA0 the stored function (e.g. Create<T>).
-// SYMBOL: func_0093AC10
+// SYMBOL: EnmEggTyphoonNight_CStateOverheat_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -34452,7 +34452,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0093AC10() {
+extern "C" UnkFunction0 EnmEggTyphoonNight_CStateOverheat_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmEggTyphoonNight_CStateOverheat_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -34469,7 +34469,7 @@ extern "C" UnkFunction0 func_0093AC10() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087425C guard byte, 00874260 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0093AE90 the stored function (e.g. Create<T>).
-// SYMBOL: func_0093AE00
+// SYMBOL: EnmEggFlameNight_CStateExplode_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -34525,7 +34525,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0093AE00() {
+extern "C" UnkFunction0 EnmEggFlameNight_CStateExplode_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmEggFlameNight_CStateExplode_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -34542,7 +34542,7 @@ extern "C" UnkFunction0 func_0093AE00() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087425C guard byte, 00874260 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0093B010 the stored function (e.g. Create<T>).
-// SYMBOL: func_0093AF80
+// SYMBOL: EnmEggFlameNight_CStateAttack_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -34598,7 +34598,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0093AF80() {
+extern "C" UnkFunction0 EnmEggFlameNight_CStateAttack_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmEggFlameNight_CStateAttack_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -34615,7 +34615,7 @@ extern "C" UnkFunction0 func_0093AF80() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087425C guard byte, 00874260 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0093B190 the stored function (e.g. Create<T>).
-// SYMBOL: func_0093B100
+// SYMBOL: EnmEggFlameNight_CStatePreAttack_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -34671,7 +34671,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0093B100() {
+extern "C" UnkFunction0 EnmEggFlameNight_CStatePreAttack_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmEggFlameNight_CStatePreAttack_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -34688,7 +34688,7 @@ extern "C" UnkFunction0 func_0093B100() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087425C guard byte, 00874260 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0093B310 the stored function (e.g. Create<T>).
-// SYMBOL: func_0093B280
+// SYMBOL: EnmEggTyphoonNight_CStateCatched_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -34744,7 +34744,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0093B280() {
+extern "C" UnkFunction0 EnmEggTyphoonNight_CStateCatched_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmEggTyphoonNight_CStateCatched_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -34761,7 +34761,7 @@ extern "C" UnkFunction0 func_0093B280() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 0087425C guard byte, 00874260 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0093B500 the stored function (e.g. Create<T>).
-// SYMBOL: func_0093B470
+// SYMBOL: EnmEggTyphoonNight_CStateReleased_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -34817,7 +34817,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0093B470() {
+extern "C" UnkFunction0 EnmEggTyphoonNight_CStateReleased_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmEggTyphoonNight_CStateReleased_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -34834,7 +34834,7 @@ extern "C" UnkFunction0 func_0093B470() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874268 guard byte, 00874270 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0093D890 the stored function (e.g. Create<T>).
-// SYMBOL: func_0093D800
+// SYMBOL: EnmEggBlizzardNight_CStateExplode_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -34890,7 +34890,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0093D800() {
+extern "C" UnkFunction0 EnmEggBlizzardNight_CStateExplode_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmEggBlizzardNight_CStateExplode_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -34907,7 +34907,7 @@ extern "C" UnkFunction0 func_0093D800() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874268 guard byte, 00874270 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0093DA10 the stored function (e.g. Create<T>).
-// SYMBOL: func_0093D980
+// SYMBOL: EnmEggBlizzardNight_CStateAttack_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -34963,7 +34963,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0093D980() {
+extern "C" UnkFunction0 EnmEggBlizzardNight_CStateAttack_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmEggBlizzardNight_CStateAttack_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -34980,7 +34980,7 @@ extern "C" UnkFunction0 func_0093D980() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874268 guard byte, 00874270 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0093DB90 the stored function (e.g. Create<T>).
-// SYMBOL: func_0093DB00
+// SYMBOL: EnmEggBlizzardNight_CStatePreAttack_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -35036,7 +35036,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0093DB00() {
+extern "C" UnkFunction0 EnmEggBlizzardNight_CStatePreAttack_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmEggBlizzardNight_CStatePreAttack_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -35053,7 +35053,7 @@ extern "C" UnkFunction0 func_0093DB00() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874288 guard byte, 00874290 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00947CD0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00947C40
+// SYMBOL: EnmEggTyphoonNight_CStateExplode_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -35109,7 +35109,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00947C40() {
+extern "C" UnkFunction0 EnmEggTyphoonNight_CStateExplode_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmEggTyphoonNight_CStateExplode_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -35126,7 +35126,7 @@ extern "C" UnkFunction0 func_00947C40() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874288 guard byte, 00874290 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00947E50 the stored function (e.g. Create<T>).
-// SYMBOL: func_00947DC0
+// SYMBOL: EnmEggTyphoonNight_CStateAttack_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -35182,7 +35182,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00947DC0() {
+extern "C" UnkFunction0 EnmEggTyphoonNight_CStateAttack_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmEggTyphoonNight_CStateAttack_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -35199,7 +35199,7 @@ extern "C" UnkFunction0 func_00947DC0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874288 guard byte, 00874290 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00947FD0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00947F40
+// SYMBOL: EnmEggTyphoonNight_CStatePreAttack_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -35255,7 +35255,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00947F40() {
+extern "C" UnkFunction0 EnmEggTyphoonNight_CStatePreAttack_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmEggTyphoonNight_CStatePreAttack_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -35272,7 +35272,7 @@ extern "C" UnkFunction0 func_00947F40() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008742A0 guard byte, 008742A8 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00961040 the stored function (e.g. Create<T>).
-// SYMBOL: func_00960FB0
+// SYMBOL: EnmReckLess_CStateSleep_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -35328,7 +35328,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00960FB0() {
+extern "C" UnkFunction0 EnmReckLess_CStateSleep_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmReckLess_CStateSleep_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -35345,7 +35345,7 @@ extern "C" UnkFunction0 func_00960FB0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008742A0 guard byte, 008742A8 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 009612E0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00961250
+// SYMBOL: EnmReckLess_CStateSpawn_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -35401,7 +35401,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00961250() {
+extern "C" UnkFunction0 EnmReckLess_CStateSpawn_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmReckLess_CStateSpawn_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -35418,7 +35418,7 @@ extern "C" UnkFunction0 func_00961250() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008742A0 guard byte, 008742A8 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00961510 the stored function (e.g. Create<T>).
-// SYMBOL: func_00961480
+// SYMBOL: EnmReckLess_CStateIdle_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -35474,7 +35474,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00961480() {
+extern "C" UnkFunction0 EnmReckLess_CStateIdle_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmReckLess_CStateIdle_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -35491,7 +35491,7 @@ extern "C" UnkFunction0 func_00961480() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008742A0 guard byte, 008742A8 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00961700 the stored function (e.g. Create<T>).
-// SYMBOL: func_00961670
+// SYMBOL: EnmReckLess_CStateAttack_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -35547,7 +35547,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00961670() {
+extern "C" UnkFunction0 EnmReckLess_CStateAttack_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmReckLess_CStateAttack_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -35577,7 +35577,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_009618F0();
+void* EnmReckLess_CStateEscape_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -35621,7 +35621,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00961860() {
-    return UnkFunction0(func_009618F0);
+    return UnkFunction0(EnmReckLess_CStateEscape_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -35637,7 +35637,7 @@ extern "C" UnkFunction0 func_00961860() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008742A0 guard byte, 008742A8 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00961B20 the stored function (e.g. Create<T>).
-// SYMBOL: func_00961A90
+// SYMBOL: EnmReckLess_CStateDamage_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -35693,7 +35693,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00961A90() {
+extern "C" UnkFunction0 EnmReckLess_CStateDamage_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmReckLess_CStateDamage_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -35710,7 +35710,7 @@ extern "C" UnkFunction0 func_00961A90() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008742A0 guard byte, 008742A8 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00961D50 the stored function (e.g. Create<T>).
-// SYMBOL: func_00961CC0
+// SYMBOL: EnmReckLess_CStateDeath_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -35766,7 +35766,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00961CC0() {
+extern "C" UnkFunction0 EnmReckLess_CStateDeath_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmReckLess_CStateDeath_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -35783,7 +35783,7 @@ extern "C" UnkFunction0 func_00961CC0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008742A0 guard byte, 008742A8 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00961F40 the stored function (e.g. Create<T>).
-// SYMBOL: func_00961EB0
+// SYMBOL: EnmReckLess_CStatePiyori_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -35839,7 +35839,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00961EB0() {
+extern "C" UnkFunction0 EnmReckLess_CStatePiyori_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmReckLess_CStatePiyori_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -35856,7 +35856,7 @@ extern "C" UnkFunction0 func_00961EB0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008742A0 guard byte, 008742A8 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00962130 the stored function (e.g. Create<T>).
-// SYMBOL: func_009620A0
+// SYMBOL: EnmReckLess_CStateCatched_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -35912,7 +35912,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_009620A0() {
+extern "C" UnkFunction0 EnmReckLess_CStateCatched_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmReckLess_CStateCatched_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -35929,7 +35929,7 @@ extern "C" UnkFunction0 func_009620A0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008742A0 guard byte, 008742A8 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00962320 the stored function (e.g. Create<T>).
-// SYMBOL: func_00962290
+// SYMBOL: EnmReckLess_CStateReleased_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -35985,7 +35985,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00962290() {
+extern "C" UnkFunction0 EnmReckLess_CStateReleased_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmReckLess_CStateReleased_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -36002,7 +36002,7 @@ extern "C" UnkFunction0 func_00962290() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008742A0 guard byte, 008742A8 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00962510 the stored function (e.g. Create<T>).
-// SYMBOL: func_00962480
+// SYMBOL: EnmReckLess_CStateCatcheAvoid_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -36058,7 +36058,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00962480() {
+extern "C" UnkFunction0 EnmReckLess_CStateCatcheAvoid_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmReckLess_CStateCatcheAvoid_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -36075,7 +36075,7 @@ extern "C" UnkFunction0 func_00962480() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008742A0 guard byte, 008742A8 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 00962700 the stored function (e.g. Create<T>).
-// SYMBOL: func_00962670
+// SYMBOL: EnmReckLess_CStateEvilDie_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -36131,7 +36131,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00962670() {
+extern "C" UnkFunction0 EnmReckLess_CStateEvilDie_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmReckLess_CStateEvilDie_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -36148,7 +36148,7 @@ extern "C" UnkFunction0 func_00962670() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008742B8 guard byte, 008742C0 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0096B400 the stored function (e.g. Create<T>).
-// SYMBOL: func_0096B370
+// SYMBOL: EnmSpooky_CStateSleep_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -36204,7 +36204,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0096B370() {
+extern "C" UnkFunction0 EnmSpooky_CStateSleep_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmSpooky_CStateSleep_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -36221,7 +36221,7 @@ extern "C" UnkFunction0 func_0096B370() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008742B8 guard byte, 008742C0 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0096B6A0 the stored function (e.g. Create<T>).
-// SYMBOL: func_0096B610
+// SYMBOL: EnmSpooky_CStateSpawn_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -36277,7 +36277,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0096B610() {
+extern "C" UnkFunction0 EnmSpooky_CStateSpawn_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmSpooky_CStateSpawn_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -36294,7 +36294,7 @@ extern "C" UnkFunction0 func_0096B610() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008742B8 guard byte, 008742C0 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0096B900 the stored function (e.g. Create<T>).
-// SYMBOL: func_0096B870
+// SYMBOL: EnmSpooky_CStateIdle_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -36350,7 +36350,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0096B870() {
+extern "C" UnkFunction0 EnmSpooky_CStateIdle_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmSpooky_CStateIdle_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -36367,7 +36367,7 @@ extern "C" UnkFunction0 func_0096B870() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008742B8 guard byte, 008742C0 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0096BAF0 the stored function (e.g. Create<T>).
-// SYMBOL: func_0096BA60
+// SYMBOL: EnmSpooky_CStateAttack_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -36423,7 +36423,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0096BA60() {
+extern "C" UnkFunction0 EnmSpooky_CStateAttack_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmSpooky_CStateAttack_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -36513,7 +36513,7 @@ extern "C" UnkFunction0 func_0096BC50() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008742B8 guard byte, 008742C0 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0096BF40 the stored function (e.g. Create<T>).
-// SYMBOL: func_0096BEB0
+// SYMBOL: EnmSpooky_CStateDeath_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -36569,7 +36569,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0096BEB0() {
+extern "C" UnkFunction0 EnmSpooky_CStateDeath_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmSpooky_CStateDeath_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -36586,7 +36586,7 @@ extern "C" UnkFunction0 func_0096BEB0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008742B8 guard byte, 008742C0 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0096C130 the stored function (e.g. Create<T>).
-// SYMBOL: func_0096C0A0
+// SYMBOL: EnmSpooky_CStatePiyori_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -36642,7 +36642,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0096C0A0() {
+extern "C" UnkFunction0 EnmSpooky_CStatePiyori_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmSpooky_CStatePiyori_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -36659,7 +36659,7 @@ extern "C" UnkFunction0 func_0096C0A0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008742B8 guard byte, 008742C0 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0096C320 the stored function (e.g. Create<T>).
-// SYMBOL: func_0096C290
+// SYMBOL: EnmSpooky_CStateCatched_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -36715,7 +36715,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0096C290() {
+extern "C" UnkFunction0 EnmSpooky_CStateCatched_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmSpooky_CStateCatched_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -36732,7 +36732,7 @@ extern "C" UnkFunction0 func_0096C290() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008742B8 guard byte, 008742C0 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0096C510 the stored function (e.g. Create<T>).
-// SYMBOL: func_0096C480
+// SYMBOL: EnmSpooky_CStateReleased_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -36788,7 +36788,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0096C480() {
+extern "C" UnkFunction0 EnmSpooky_CStateReleased_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmSpooky_CStateReleased_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -36805,7 +36805,7 @@ extern "C" UnkFunction0 func_0096C480() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008742B8 guard byte, 008742C0 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0096C740 the stored function (e.g. Create<T>).
-// SYMBOL: func_0096C6B0
+// SYMBOL: EnmSpooky_CStateChase_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -36861,7 +36861,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0096C6B0() {
+extern "C" UnkFunction0 EnmSpooky_CStateChase_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmSpooky_CStateChase_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -36878,7 +36878,7 @@ extern "C" UnkFunction0 func_0096C6B0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008742B8 guard byte, 008742C0 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0096C930 the stored function (e.g. Create<T>).
-// SYMBOL: func_0096C8A0
+// SYMBOL: EnmSpooky_CStateKamae_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -36934,7 +36934,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0096C8A0() {
+extern "C" UnkFunction0 EnmSpooky_CStateKamae_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmSpooky_CStateKamae_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -36951,7 +36951,7 @@ extern "C" UnkFunction0 func_0096C8A0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008742B8 guard byte, 008742C0 static vtable {manager, invoker}, 008E6680 invoker, 008E6690 functor_manager<F>::manage,
 // 0096CB20 the stored function (e.g. Create<T>).
-// SYMBOL: func_0096CA90
+// SYMBOL: EnmSpooky_CStateEvilDie_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -37007,7 +37007,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0096CA90() {
+extern "C" UnkFunction0 EnmSpooky_CStateEvilDie_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH() {
     return UnkFunction0(EnmSpooky_CStateEvilDie_MakeSharedPtr_ENM_NIGH);
 }
 #endif
@@ -37024,7 +37024,7 @@ extern "C" UnkFunction0 func_0096CA90() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008744A4 guard byte, 008744A8 static vtable {manager, invoker}, 0098C3A0 invoker, 0098C3B0 functor_manager<F>::manage,
 // 0098C4D0 the stored function (e.g. Create<T>).
-// SYMBOL: func_0098C440
+// SYMBOL: BossDarkGaiaFirst_CStateIdle_MakeSharedPtr_GAIA_1ST_MakeFunction0_GAIA_1ST
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -37080,7 +37080,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0098C440() {
+extern "C" UnkFunction0 BossDarkGaiaFirst_CStateIdle_MakeSharedPtr_GAIA_1ST_MakeFunction0_GAIA_1ST() {
     return UnkFunction0(BossDarkGaiaFirst_CStateIdle_MakeSharedPtr_GAIA_1ST);
 }
 #endif
@@ -37097,7 +37097,7 @@ extern "C" UnkFunction0 func_0098C440() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008744A4 guard byte, 008744A8 static vtable {manager, invoker}, 0098C3A0 invoker, 0098C3B0 functor_manager<F>::manage,
 // 0098C650 the stored function (e.g. Create<T>).
-// SYMBOL: func_0098C5C0
+// SYMBOL: BossDarkGaiaFirst_CStateAttack_MakeSharedPtr_GAIA_1ST_MakeFunction0_GAIA_1ST
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -37153,7 +37153,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0098C5C0() {
+extern "C" UnkFunction0 BossDarkGaiaFirst_CStateAttack_MakeSharedPtr_GAIA_1ST_MakeFunction0_GAIA_1ST() {
     return UnkFunction0(BossDarkGaiaFirst_CStateAttack_MakeSharedPtr_GAIA_1ST);
 }
 #endif
@@ -37170,7 +37170,7 @@ extern "C" UnkFunction0 func_0098C5C0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008744A4 guard byte, 008744A8 static vtable {manager, invoker}, 0098C3A0 invoker, 0098C3B0 functor_manager<F>::manage,
 // 0098C7D0 the stored function (e.g. Create<T>).
-// SYMBOL: func_0098C740
+// SYMBOL: BossDarkGaiaFirst_CStateDamage_MakeSharedPtr_GAIA_1ST_MakeFunction0_GAIA_1ST
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -37226,7 +37226,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0098C740() {
+extern "C" UnkFunction0 BossDarkGaiaFirst_CStateDamage_MakeSharedPtr_GAIA_1ST_MakeFunction0_GAIA_1ST() {
     return UnkFunction0(BossDarkGaiaFirst_CStateDamage_MakeSharedPtr_GAIA_1ST);
 }
 #endif
@@ -37243,7 +37243,7 @@ extern "C" UnkFunction0 func_0098C740() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008744A4 guard byte, 008744A8 static vtable {manager, invoker}, 0098C3A0 invoker, 0098C3B0 functor_manager<F>::manage,
 // 0098C950 the stored function (e.g. Create<T>).
-// SYMBOL: func_0098C8C0
+// SYMBOL: BossDarkGaiaFirst_CStateDead_MakeSharedPtr_GAIA_1ST_MakeFunction0_GAIA_1ST
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -37299,7 +37299,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0098C8C0() {
+extern "C" UnkFunction0 BossDarkGaiaFirst_CStateDead_MakeSharedPtr_GAIA_1ST_MakeFunction0_GAIA_1ST() {
     return UnkFunction0(BossDarkGaiaFirst_CStateDead_MakeSharedPtr_GAIA_1ST);
 }
 #endif
@@ -37316,7 +37316,7 @@ extern "C" UnkFunction0 func_0098C8C0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 008744A4 guard byte, 008744A8 static vtable {manager, invoker}, 0098C3A0 invoker, 0098C3B0 functor_manager<F>::manage,
 // 0098CAD0 the stored function (e.g. Create<T>).
-// SYMBOL: func_0098CA40
+// SYMBOL: BossDarkGaiaFirst_CStateGrapple_MakeSharedPtr_GAIA_1ST_MakeFunction0_GAIA_1ST
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -37372,7 +37372,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0098CA40() {
+extern "C" UnkFunction0 BossDarkGaiaFirst_CStateGrapple_MakeSharedPtr_GAIA_1ST_MakeFunction0_GAIA_1ST() {
     return UnkFunction0(BossDarkGaiaFirst_CStateGrapple_MakeSharedPtr_GAIA_1ST);
 }
 #endif
@@ -37389,7 +37389,7 @@ extern "C" UnkFunction0 func_0098CA40() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874468 guard byte, 00874470 static vtable {manager, invoker}, 009923F0 invoker, 00992400 functor_manager<F>::manage,
 // 00992B00 the stored function (e.g. Create<T>).
-// SYMBOL: func_00992A70
+// SYMBOL: BossDarkGaiaSecond_CStateWait_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -37445,7 +37445,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00992A70() {
+extern "C" UnkFunction0 BossDarkGaiaSecond_CStateWait_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND() {
     return UnkFunction0(BossDarkGaiaSecond_CStateWait_MakeSharedPtr_GAIA_2ND);
 }
 #endif
@@ -37535,7 +37535,7 @@ extern "C" UnkFunction0 func_00992BF0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874468 guard byte, 00874470 static vtable {manager, invoker}, 009923F0 invoker, 00992400 functor_manager<F>::manage,
 // 00992E00 the stored function (e.g. Create<T>).
-// SYMBOL: func_00992D70
+// SYMBOL: BossDarkGaiaSecond_CStateDamage_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -37591,7 +37591,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00992D70() {
+extern "C" UnkFunction0 BossDarkGaiaSecond_CStateDamage_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND() {
     return UnkFunction0(BossDarkGaiaSecond_CStateDamage_MakeSharedPtr_GAIA_2ND);
 }
 #endif
@@ -37681,7 +37681,7 @@ extern "C" UnkFunction0 boost_detail_sp_counted_impl_p_Message_MsgDamage_vfunc00
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874468 guard byte, 00874470 static vtable {manager, invoker}, 009923F0 invoker, 00992400 functor_manager<F>::manage,
 // 00993100 the stored function (e.g. Create<T>).
-// SYMBOL: func_00993070
+// SYMBOL: BossDarkGaiaSecond_CStatePRockHitFront_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -37737,7 +37737,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00993070() {
+extern "C" UnkFunction0 BossDarkGaiaSecond_CStatePRockHitFront_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND() {
     return UnkFunction0(BossDarkGaiaSecond_CStatePRockHitFront_MakeSharedPtr_GAIA_2ND);
 }
 #endif
@@ -37754,7 +37754,7 @@ extern "C" UnkFunction0 func_00993070() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874468 guard byte, 00874470 static vtable {manager, invoker}, 009923F0 invoker, 00992400 functor_manager<F>::manage,
 // 00993280 the stored function (e.g. Create<T>).
-// SYMBOL: func_009931F0
+// SYMBOL: BossDarkGaiaSecond_CStatePRockHit_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -37810,7 +37810,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_009931F0() {
+extern "C" UnkFunction0 BossDarkGaiaSecond_CStatePRockHit_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND() {
     return UnkFunction0(BossDarkGaiaSecond_CStatePRockHit_MakeSharedPtr_GAIA_2ND);
 }
 #endif
@@ -37827,7 +37827,7 @@ extern "C" UnkFunction0 func_009931F0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874468 guard byte, 00874470 static vtable {manager, invoker}, 009923F0 invoker, 00992400 functor_manager<F>::manage,
 // 00993400 the stored function (e.g. Create<T>).
-// SYMBOL: func_00993370
+// SYMBOL: BossDarkGaiaSecond_CStateDie_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -37883,7 +37883,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00993370() {
+extern "C" UnkFunction0 BossDarkGaiaSecond_CStateDie_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND() {
     return UnkFunction0(BossDarkGaiaSecond_CStateDie_MakeSharedPtr_GAIA_2ND);
 }
 #endif
@@ -37900,7 +37900,7 @@ extern "C" UnkFunction0 func_00993370() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874468 guard byte, 00874470 static vtable {manager, invoker}, 009923F0 invoker, 00992400 functor_manager<F>::manage,
 // 00993580 the stored function (e.g. Create<T>).
-// SYMBOL: func_009934F0
+// SYMBOL: BossDarkGaiaSecond_CStateRoar_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -37956,7 +37956,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_009934F0() {
+extern "C" UnkFunction0 BossDarkGaiaSecond_CStateRoar_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND() {
     return UnkFunction0(BossDarkGaiaSecond_CStateRoar_MakeSharedPtr_GAIA_2ND);
 }
 #endif
@@ -37973,7 +37973,7 @@ extern "C" UnkFunction0 func_009934F0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874468 guard byte, 00874470 static vtable {manager, invoker}, 009923F0 invoker, 00992400 functor_manager<F>::manage,
 // 00993700 the stored function (e.g. Create<T>).
-// SYMBOL: func_00993670
+// SYMBOL: BossDarkGaiaSecond_CStatePiyo_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -38029,7 +38029,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00993670() {
+extern "C" UnkFunction0 BossDarkGaiaSecond_CStatePiyo_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND() {
     return UnkFunction0(BossDarkGaiaSecond_CStatePiyo_MakeSharedPtr_GAIA_2ND);
 }
 #endif
@@ -38119,7 +38119,7 @@ extern "C" UnkFunction0 func_009937F0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874468 guard byte, 00874470 static vtable {manager, invoker}, 009923F0 invoker, 00992400 functor_manager<F>::manage,
 // 00993A00 the stored function (e.g. Create<T>).
-// SYMBOL: func_00993970
+// SYMBOL: BossDarkGaiaSecond_CStateAtkNormal_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -38175,7 +38175,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00993970() {
+extern "C" UnkFunction0 BossDarkGaiaSecond_CStateAtkNormal_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND() {
     return UnkFunction0(BossDarkGaiaSecond_CStateAtkNormal_MakeSharedPtr_GAIA_2ND);
 }
 #endif
@@ -38192,7 +38192,7 @@ extern "C" UnkFunction0 func_00993970() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874468 guard byte, 00874470 static vtable {manager, invoker}, 009923F0 invoker, 00992400 functor_manager<F>::manage,
 // 00993B80 the stored function (e.g. Create<T>).
-// SYMBOL: func_00993AF0
+// SYMBOL: BossDarkGaiaSecond_CStateAtk7_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -38248,7 +38248,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00993AF0() {
+extern "C" UnkFunction0 BossDarkGaiaSecond_CStateAtk7_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND() {
     return UnkFunction0(BossDarkGaiaSecond_CStateAtk7_MakeSharedPtr_GAIA_2ND);
 }
 #endif
@@ -39360,7 +39360,7 @@ extern "C" UnkFunction0 func_009960E0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874388 guard byte, 00874390 static vtable {manager, invoker}, 0099E540 invoker, 0099E550 functor_manager<F>::manage,
 // 0099E670 the stored function (e.g. Create<T>).
-// SYMBOL: func_0099E5E0
+// SYMBOL: BossMoray_CStateSpawn_MakeSharedPtr_MORAY_MakeFunction0_MORAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -39416,7 +39416,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0099E5E0() {
+extern "C" UnkFunction0 BossMoray_CStateSpawn_MakeSharedPtr_MORAY_MakeFunction0_MORAY() {
     return UnkFunction0(BossMoray_CStateSpawn_MakeSharedPtr_MORAY);
 }
 #endif
@@ -39433,7 +39433,7 @@ extern "C" UnkFunction0 func_0099E5E0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874388 guard byte, 00874390 static vtable {manager, invoker}, 0099E540 invoker, 0099E550 functor_manager<F>::manage,
 // 0099E7F0 the stored function (e.g. Create<T>).
-// SYMBOL: func_0099E760
+// SYMBOL: BossMoray_CStateMove_MakeSharedPtr_MORAY_MakeFunction0_MORAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -39489,7 +39489,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0099E760() {
+extern "C" UnkFunction0 BossMoray_CStateMove_MakeSharedPtr_MORAY_MakeFunction0_MORAY() {
     return UnkFunction0(BossMoray_CStateMove_MakeSharedPtr_MORAY);
 }
 #endif
@@ -39506,7 +39506,7 @@ extern "C" UnkFunction0 func_0099E760() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874388 guard byte, 00874390 static vtable {manager, invoker}, 0099E540 invoker, 0099E550 functor_manager<F>::manage,
 // 0099E970 the stored function (e.g. Create<T>).
-// SYMBOL: func_0099E8E0
+// SYMBOL: BossMoray_CStateAttack_MakeSharedPtr_MORAY_MakeFunction0_MORAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -39562,7 +39562,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0099E8E0() {
+extern "C" UnkFunction0 BossMoray_CStateAttack_MakeSharedPtr_MORAY_MakeFunction0_MORAY() {
     return UnkFunction0(BossMoray_CStateAttack_MakeSharedPtr_MORAY);
 }
 #endif
@@ -39579,7 +39579,7 @@ extern "C" UnkFunction0 func_0099E8E0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874388 guard byte, 00874390 static vtable {manager, invoker}, 0099E540 invoker, 0099E550 functor_manager<F>::manage,
 // 0099EAF0 the stored function (e.g. Create<T>).
-// SYMBOL: func_0099EA60
+// SYMBOL: BossMoray_CStateDrop_MakeSharedPtr_MORAY_MakeFunction0_MORAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -39635,7 +39635,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0099EA60() {
+extern "C" UnkFunction0 BossMoray_CStateDrop_MakeSharedPtr_MORAY_MakeFunction0_MORAY() {
     return UnkFunction0(BossMoray_CStateDrop_MakeSharedPtr_MORAY);
 }
 #endif
@@ -39652,7 +39652,7 @@ extern "C" UnkFunction0 func_0099EA60() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874388 guard byte, 00874390 static vtable {manager, invoker}, 0099E540 invoker, 0099E550 functor_manager<F>::manage,
 // 0099EC70 the stored function (e.g. Create<T>).
-// SYMBOL: func_0099EBE0
+// SYMBOL: BossMoray_CStateFreeze_MakeSharedPtr_MORAY_MakeFunction0_MORAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -39708,7 +39708,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0099EBE0() {
+extern "C" UnkFunction0 BossMoray_CStateFreeze_MakeSharedPtr_MORAY_MakeFunction0_MORAY() {
     return UnkFunction0(BossMoray_CStateFreeze_MakeSharedPtr_MORAY);
 }
 #endif
@@ -39725,7 +39725,7 @@ extern "C" UnkFunction0 func_0099EBE0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874388 guard byte, 00874390 static vtable {manager, invoker}, 0099E540 invoker, 0099E550 functor_manager<F>::manage,
 // 0099EDF0 the stored function (e.g. Create<T>).
-// SYMBOL: func_0099ED60
+// SYMBOL: BossMoray_CStateDamage_MakeSharedPtr_MORAY_MakeFunction0_MORAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -39781,7 +39781,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0099ED60() {
+extern "C" UnkFunction0 BossMoray_CStateDamage_MakeSharedPtr_MORAY_MakeFunction0_MORAY() {
     return UnkFunction0(BossMoray_CStateDamage_MakeSharedPtr_MORAY);
 }
 #endif
@@ -39798,7 +39798,7 @@ extern "C" UnkFunction0 func_0099ED60() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874388 guard byte, 00874390 static vtable {manager, invoker}, 0099E540 invoker, 0099E550 functor_manager<F>::manage,
 // 0099EF70 the stored function (e.g. Create<T>).
-// SYMBOL: func_0099EEE0
+// SYMBOL: BossMoray_CStateDie_MakeSharedPtr_MORAY_MakeFunction0_MORAY
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -39854,7 +39854,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_0099EEE0() {
+extern "C" UnkFunction0 BossMoray_CStateDie_MakeSharedPtr_MORAY_MakeFunction0_MORAY() {
     return UnkFunction0(BossMoray_CStateDie_MakeSharedPtr_MORAY);
 }
 #endif

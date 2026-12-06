@@ -347,7 +347,7 @@ extern "C" UnkSharedPtr func_00993C70() {
 // for overlay members that use their own module's copies of the sp_counted_base / exception / bad_alloc vtables
 // (weak vtables emitted per module): 0086CAB0 sp_counted_base, 0086CBE0 exception, 0086CBD0 bad_alloc, 000D15C0 throw_exception,
 // 00990DB0 sp_enable_shared_from_this. Heap push/pop 0x000D6480 / 0x000D64A0 are main-executable functions.
-// SYMBOL: func_00990B90
+// SYMBOL: Message_MsgIsFrozen_MakeSharedPtr_MORAY
 #include "common.h"
 struct C_0086CAB0 {
     long use_count_;
@@ -401,7 +401,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgIsFrozen* p) : px(p), pn(p) { func_00990DB0(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00990B90() {
+extern "C" UnkSharedPtr Message_MsgIsFrozen_MakeSharedPtr_MORAY() {
     HeapStack_Push(2);
     Message_MsgIsFrozen* p = new Message_MsgIsFrozen();
     HeapStack_Pop();

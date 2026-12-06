@@ -2,8 +2,8 @@
 #include "common.h"
 extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_00297BE0(void);
-extern "C" void func_0029A4F0(void);
-extern "C" void func_0029A610(void);
+extern "C" void Message_MsgGetGroundInfo_MakeSharedPtr(void);
+extern "C" void Message_MsgEnablePlayerPad_MakeSharedPtr(void);
 #pragma schedule off
 extern "C" asm void func_00298520(void) {
     addiu sp, sp, -0x60
@@ -18,7 +18,7 @@ extern "C" asm void func_00298520(void) {
     addiu v1, zero, 0x1
     bnel a0, v1, L00298780
     ld ra, 0x20(sp)
-    jal func_0029A4F0
+    jal Message_MsgGetGroundInfo_MakeSharedPtr
     addiu a0, sp, 0x50
     lw v1, 0x50(sp)
     lw v0, 0x54(sp)
@@ -103,7 +103,7 @@ L00298664:
     nop
     sb v1, 0x5F(sp)
     addiu a0, sp, 0x40
-    jal func_0029A610
+    jal Message_MsgEnablePlayerPad_MakeSharedPtr
     addiu a1, sp, 0x5F
     lw v1, 0x40(sp)
     lw v0, 0x44(sp)

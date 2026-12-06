@@ -31,7 +31,7 @@ extern "C" V func_001F9CF0(void* p);
 extern "C" V func_001F93C0(const V& v);
 extern "C" V func_0016F6D0(const V& v, f32 s);
 extern "C" SP func_003FE820(const V& a, const V& b, const f32& c, const f32& d, const bool& e, const bool& f, const bool& g);
-extern "C" SP func_0032F340(void* a, void* b, const int& c);
+extern "C" SP Message_MsgActionChain_MakeSharedPtr(void* a, void* b, const int& c);
 extern "C" void func_0010BD30(f32 f, char* p, char* s, int n, void* h, const SP& sp);
 extern "C" u8 InvokeTargetByIdWithFileLine(char* p, char* s, int n, void* h, const SP& sp);
 extern "C" void func_003FDED0(char* self) {
@@ -50,7 +50,7 @@ extern "C" void func_003FDED0(char* self) {
     }
     {
         int k = 2;
-        SP r = func_0032F340(self + 0x198, self + 0x19C, k);
+        SP r = Message_MsgActionChain_MakeSharedPtr(self + 0x198, self + 0x19C, k);
         SP c = r;
         InvokeTargetByIdWithFileLine(self + 0x20, D_007F5F00, 0x15F, h, c);
     }

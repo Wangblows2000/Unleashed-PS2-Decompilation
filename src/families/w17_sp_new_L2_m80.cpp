@@ -6,7 +6,7 @@
 // Family template: sp_new, 2 levels, member 0x80.
 // Inline shared_count: new sp_counted_impl_p<T> (vtables 008674F0 : 00866530), BOOST_NO_EXCEPTIONS path (virtual delete p;
 // throw_exception 0x000D15C0 (bad_alloc 008664F0 : exception 00866500)), then sp_enable_shared_from_this 008D0210. TENTATIVE.
-// SYMBOL: func_008F3BF0
+// SYMBOL: EnmKillerBee_CStateChase_MakeSharedPtr_ENM_NIGH
 #include "common.h"
 extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_008F3BF0 {
@@ -71,7 +71,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmKillerBee_CStateChase* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_008F3BF0() {
+extern "C" UnkSharedPtr EnmKillerBee_CStateChase_MakeSharedPtr_ENM_NIGH() {
     return UnkSharedPtr(new EnmKillerBee_CStateChase());
 }
 #endif
@@ -81,7 +81,7 @@ extern "C" UnkSharedPtr func_008F3BF0() {
 // Family template: sp_new, 2 levels, member 0x80.
 // Inline shared_count: new sp_counted_impl_p<T> (vtables 00869780 : 00866530), BOOST_NO_EXCEPTIONS path (virtual delete p;
 // throw_exception 0x000D15C0 (bad_alloc 008664F0 : exception 00866500)), then sp_enable_shared_from_this 008D0210. TENTATIVE.
-// SYMBOL: func_00933A60
+// SYMBOL: EnmThunderMaster_CStateDamage_MakeSharedPtr_ENM_NIGH
 #include "common.h"
 extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_00933A60 {
@@ -146,7 +146,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmThunderMaster_CStateDamage* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00933A60() {
+extern "C" UnkSharedPtr EnmThunderMaster_CStateDamage_MakeSharedPtr_ENM_NIGH() {
     return UnkSharedPtr(new EnmThunderMaster_CStateDamage());
 }
 #endif
@@ -156,7 +156,7 @@ extern "C" UnkSharedPtr func_00933A60() {
 // Family template: sp_new, 2 levels, member 0x80.
 // Inline shared_count: new sp_counted_impl_p<T> (vtables 0086B100 : 00866530), BOOST_NO_EXCEPTIONS path (virtual delete p;
 // throw_exception 0x000D15C0 (bad_alloc 008664F0 : exception 00866500)), then sp_enable_shared_from_this 008D0210. TENTATIVE.
-// SYMBOL: func_009618F0
+// SYMBOL: EnmReckLess_CStateEscape_MakeSharedPtr_ENM_NIGH
 #include "common.h"
 extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_009618F0 {
@@ -221,7 +221,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmReckLess_CStateEscape* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_009618F0() {
+extern "C" UnkSharedPtr EnmReckLess_CStateEscape_MakeSharedPtr_ENM_NIGH() {
     return UnkSharedPtr(new EnmReckLess_CStateEscape());
 }
 #endif

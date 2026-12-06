@@ -8,7 +8,7 @@
 // final class CSonicStateFall; CPlayerSpeedContext_CStateSpeedBase zeroes the 64-bit value at +0x60. Heap-allocated shared_count (impl vtable 0084DCB0; fixed base
 // vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in
 // boost_shared_ptr_new. Names and fields UNKNOWN.
-// SYMBOL: func_001A2AD0
+// SYMBOL: CSonicStateFall_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -73,7 +73,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CSonicStateFall* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A2AD0() {
+extern "C" UnkSharedPtr CSonicStateFall_MakeSharedPtr() {
     return UnkSharedPtr(new CSonicStateFall());
 }
 #endif
@@ -85,7 +85,7 @@ extern "C" UnkSharedPtr func_001A2AD0() {
 // final class CSonicStateWallJumpReady; CPlayerSpeedContext_CStateSpeedBase zeroes the 64-bit value at +0x60. Heap-allocated shared_count (impl vtable 0084D6F0; fixed base
 // vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in
 // boost_shared_ptr_new. Names and fields UNKNOWN.
-// SYMBOL: func_001A83F0
+// SYMBOL: CSonicStateWallJumpReady_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -150,7 +150,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CSonicStateWallJumpReady* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A83F0() {
+extern "C" UnkSharedPtr CSonicStateWallJumpReady_MakeSharedPtr() {
     return UnkSharedPtr(new CSonicStateWallJumpReady());
 }
 #endif
@@ -162,7 +162,7 @@ extern "C" UnkSharedPtr func_001A83F0() {
 // final class CSonicStateWallJump; CPlayerSpeedContext_CStateSpeedBase zeroes the 64-bit value at +0x60. Heap-allocated shared_count (impl vtable 0084D6D0; fixed base
 // vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in
 // boost_shared_ptr_new. Names and fields UNKNOWN.
-// SYMBOL: func_001A8670
+// SYMBOL: CSonicStateWallJump_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -227,7 +227,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CSonicStateWallJump* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A8670() {
+extern "C" UnkSharedPtr CSonicStateWallJump_MakeSharedPtr() {
     return UnkSharedPtr(new CSonicStateWallJump());
 }
 #endif

@@ -2,7 +2,7 @@
  "template": "src/templates/w15_reg_states6_t.cpp",
  "template_sha256": "3766c18cb8120e0c078aeaf21bdd8e3c3011f596eba70d26f0bad58b128d6d06",
  "generated_source": "src/families/w15_reg_states6_t.cpp",
- "generated_source_sha256": "fbdf660451f400bc494939a115bae0a777f1a9cd7c44d2add71e5b98a46339f2",
+ "generated_source_sha256": "4ce12fad8293316ad19d8da5af4a055feb5f98206d0cc562090a4b2be26f56d3",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -28,22 +28,24 @@
     "D_009454B8": "0x009454B8",
     "D_009454C8": "0x009454C8",
     "D_009454D8": "0x009454D8",
+    "EnmEggShackle_CStateAppear_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x0092F580",
+    "EnmEggShackle_CStateBurst_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x0092FB80",
+    "EnmEggShackle_CStateDrop_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x0092FA00",
+    "EnmEggShackle_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x0092F700",
+    "EnmEggShackle_CStateShackle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x0092F880",
+    "EnmEggShackle_CStateStandby_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x0092F400",
     "__ct__20CO_008D2510_008D3660FUi": "0x008D2510",
     "__dt__20CO_008D2510_008D3660Fv": "0x008D3660",
     "func_00161CB0": "0x00161CB0",
-    "func_00163B50": "0x00163B50",
-    "func_0092F400": "0x0092F400",
-    "func_0092F580": "0x0092F580",
-    "func_0092F700": "0x0092F700",
-    "func_0092F880": "0x0092F880",
-    "func_0092FA00": "0x0092FA00",
-    "func_0092FB80": "0x0092FB80"
+    "func_00163B50": "0x00163B50"
    },
    "original_bytes_sha256": "ca566adea5bd8e9207387f9339ceb2997c0e9534d3c7a70fb0abb88d07fc8769",
    "compiled_function_sha256": "345d6b5973504a0ab4048dcd37a640a87df369bfb20250c0a52696a2126465ac",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0092C140"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

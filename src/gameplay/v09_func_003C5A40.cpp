@@ -43,7 +43,7 @@ extern "C" void* func_00201C00(void*);
 extern "C" void* func_0010BB70(void*);
 extern "C" SP Message_MsgGetCenterPosition_MakeSharedPtr(const CVector&);
 extern "C" SP Message_MsgGetPosition_MakeSharedPtr(const CVector&);
-extern "C" SP func_003C6660(const CVector&, void*);
+extern "C" SP Message_MsgAddExternalForceReserve_MakeSharedPtr(const CVector&, void*);
 extern "C" bool InvokeTargetByIdWithFileLine(void*, const char*, s32, void*, SPB);
 extern "C" void func_0010BD30(void*, const char*, s32, void*, SPB, f32);
 extern "C" CVector func_001F9C80(void*);
@@ -102,7 +102,7 @@ extern "C" void func_003C5A40(char* s) {
                 func_000DB420(&d, func_0016FF70(func_001F9C80(s + 0xC0)));
             }
             func_001F94D0(&d, 10.0f);
-            func_0010BD30(s + 0x20, D_007F2570, 0x1EE, o, func_003C6660(d, s + 0x174), 0.0f);
+            func_0010BD30(s + 0x20, D_007F2570, 0x1EE, o, Message_MsgAddExternalForceReserve_MakeSharedPtr(d, s + 0x174), 0.0f);
             func_000DB420(&a, func_001DA790(&inv, a));
             a.z = 0.0f;
             func_000DB420(&a, func_001DA790(s + 0xC0, a));

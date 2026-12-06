@@ -8,7 +8,7 @@
 // 0084A630, 0084A640, 008545F8) with fields from +0x10: rw rw rw.
 // Overlay copies of the boost vtables: 008545E0 sp_counted_impl_p, 0084A720 sp_counted_base, 0084A6A0 exception, 0084A6B0 bad_alloc;
 // 000D15C0 throw_exception, 000E9D30 sp_enable_shared_from_this. Field meanings UNKNOWN.
-// SYMBOL: func_0032F340
+// SYMBOL: Message_MsgActionChain_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -68,7 +68,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgActionChain* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0032F340(const u32& a0, const u32& a1, const u32& a2) {
+extern "C" UnkSharedPtr Message_MsgActionChain_MakeSharedPtr(const u32& a0, const u32& a1, const u32& a2) {
     HeapStack_Push(2);
     Message_MsgActionChain* p = new Message_MsgActionChain(a0, a1, a2);
     HeapStack_Pop();
@@ -83,7 +83,7 @@ extern "C" UnkSharedPtr func_0032F340(const u32& a0, const u32& a1, const u32& a
 // 0084A630, 0084A640, 00856FE8) with fields from +0x10: rw rw rw.
 // Overlay copies of the boost vtables: 00856FD0 sp_counted_impl_p, 0084A720 sp_counted_base, 0084A6A0 exception, 0084A6B0 bad_alloc;
 // 000D15C0 throw_exception, 000E9D30 sp_enable_shared_from_this. Field meanings UNKNOWN.
-// SYMBOL: func_003D20C0
+// SYMBOL: Message_MsgChangeCamera_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -143,7 +143,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgChangeCamera* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_003D20C0(const u32& a0, const u32& a1, const u32& a2) {
+extern "C" UnkSharedPtr Message_MsgChangeCamera_MakeSharedPtr(const u32& a0, const u32& a1, const u32& a2) {
     HeapStack_Push(2);
     Message_MsgChangeCamera* p = new Message_MsgChangeCamera(a0, a1, a2);
     HeapStack_Pop();

@@ -5,14 +5,14 @@ extern "C" void func_000F3E00(void);
 extern "C" void func_00109BB0(void);
 extern "C" void func_00195560(void);
 extern "C" void func_00195700(void);
-extern "C" void func_00195910(void);
-extern "C" void func_00195AF0(void);
-extern "C" void func_00195CD0(void);
-extern "C" void func_00195EB0(void);
+extern "C" void CSonicPostureInput3DKeepRunning_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicPostureInputPathKeepRun_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicPostureInputWallJumpReady_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicPostureInputForwardAutoRun_MakeSharedPtr_MakeFunction0(void);
 extern "C" void func_00491650(void);
-extern "C" void func_00491770(void);
-extern "C" void func_004918E0(void);
-extern "C" void func_00491A50(void);
+extern "C" void CSSonicPostureInput3DStandard_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSSonicPostureInput3DFly_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSSonicPostureInput3DFlyAttack_MakeSharedPtr_MakeFunction0(void);
 #pragma schedule off
 extern "C" asm void func_00491060(void) {
     addiu sp, sp, -0x1E0
@@ -26,7 +26,7 @@ extern "C" asm void func_00491060(void) {
     daddu s0, v0, zero
     beqz s0, L004910AC
     nop
-    jal func_00491770
+    jal CSSonicPostureInput3DStandard_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x150
     lw a1, -0x5B58(gp)
     daddu a0, s0, zero
@@ -146,7 +146,7 @@ L00491234:
     daddu s0, v0, zero
     beqz s0, L00491268
     nop
-    jal func_00195910
+    jal CSonicPostureInput3DKeepRunning_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0xF0
     lw a1, -0x5B4C(gp)
     daddu a0, s0, zero
@@ -186,7 +186,7 @@ L004912C8:
     daddu s0, v0, zero
     beqz s0, L004912FC
     nop
-    jal func_00195AF0
+    jal CSonicPostureInputPathKeepRun_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0xD0
     lw a1, -0x5B48(gp)
     daddu a0, s0, zero
@@ -226,7 +226,7 @@ L0049135C:
     daddu s0, v0, zero
     beqz s0, L00491390
     nop
-    jal func_00195CD0
+    jal CSonicPostureInputWallJumpReady_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0xB0
     lw a1, -0x5B44(gp)
     daddu a0, s0, zero
@@ -266,7 +266,7 @@ L004913F0:
     daddu s0, v0, zero
     beqz s0, L00491424
     nop
-    jal func_00195EB0
+    jal CSonicPostureInputForwardAutoRun_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x90
     lw a1, -0x5B40(gp)
     daddu a0, s0, zero
@@ -306,7 +306,7 @@ L00491484:
     daddu s0, v0, zero
     beqz s0, L004914B8
     nop
-    jal func_004918E0
+    jal CSSonicPostureInput3DFly_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x70
     lw a1, -0x5B3C(gp)
     daddu a0, s0, zero
@@ -346,7 +346,7 @@ L00491518:
     daddu s0, v0, zero
     beqz s0, L0049154C
     nop
-    jal func_00491A50
+    jal CSSonicPostureInput3DFlyAttack_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x50
     lw a1, -0x5B38(gp)
     daddu a0, s0, zero

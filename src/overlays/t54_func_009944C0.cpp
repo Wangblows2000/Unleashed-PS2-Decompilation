@@ -82,10 +82,10 @@ void func_00278BB0(void*, const R*);
 void func_00278B40(void*, const void*);
 void func_00161CB0(W15RsMachine* m, const CO_0098D2F0_0098F3A0& name, const W15RsFunction& f);
 void func_00163B50(W15RsMachine* m);
-W15RsFunction func_00996AD0();
-W15RsFunction func_00996C50();
-W15RsFunction func_00996DD0();
-W15RsFunction func_00996F50();
+W15RsFunction BossEggBeetleMissile_CStateFire_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE();
+W15RsFunction BossEggBeetleMissile_CStateReady_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE();
+W15RsFunction BossEggBeetleMissile_CStateStart_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE();
+W15RsFunction BossEggBeetleMissile_CStateExplosion_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE();
 }
 extern "C" char* BossEggBeetleMissile_Construct_BEETLE(char* p, void* owner, const void* pos, const void* rot, s32 mode, s32 n) {
     Enemy_Construct2(p, 0, 0.0f, 0.0f);
@@ -133,10 +133,10 @@ extern "C" char* BossEggBeetleMissile_Construct_BEETLE(char* p, void* owner, con
     func_00278BB0(p, &q);
     func_00278B40(p, pos);
     ((W15RsMachine*)(p + 0x5A0))->begin(p);
-    func_00161CB0((W15RsMachine*)(p + 0x5A0), CO_0098D2F0_0098F3A0(D_009991E0), func_00996AD0());
-    func_00161CB0((W15RsMachine*)(p + 0x5A0), CO_0098D2F0_0098F3A0(D_009991E8), func_00996C50());
-    func_00161CB0((W15RsMachine*)(p + 0x5A0), CO_0098D2F0_0098F3A0(D_009991F0), func_00996DD0());
-    func_00161CB0((W15RsMachine*)(p + 0x5A0), CO_0098D2F0_0098F3A0(D_009991D0), func_00996F50());
+    func_00161CB0((W15RsMachine*)(p + 0x5A0), CO_0098D2F0_0098F3A0(D_009991E0), BossEggBeetleMissile_CStateFire_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE());
+    func_00161CB0((W15RsMachine*)(p + 0x5A0), CO_0098D2F0_0098F3A0(D_009991E8), BossEggBeetleMissile_CStateReady_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE());
+    func_00161CB0((W15RsMachine*)(p + 0x5A0), CO_0098D2F0_0098F3A0(D_009991F0), BossEggBeetleMissile_CStateStart_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE());
+    func_00161CB0((W15RsMachine*)(p + 0x5A0), CO_0098D2F0_0098F3A0(D_009991D0), BossEggBeetleMissile_CStateExplosion_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE());
     func_00163B50((W15RsMachine*)(p + 0x5A0));
     *(CC_00388D30**)(p + 0x844) = new CC_00388D30(0, 1);
     return p;

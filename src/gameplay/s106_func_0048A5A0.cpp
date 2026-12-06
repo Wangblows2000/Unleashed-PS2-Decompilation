@@ -4,7 +4,7 @@ extern "C" f32 D_00870488;
 extern "C" void func_001FA500(Mm*, void*, void*);
 extern "C" void func_001FA490(Mm*, void*);
 extern "C" void func_001FA090(Mm*, f32, f32, f32);
-extern "C" void func_001F9E70(Mm*, Mm*);
+extern "C" void Matrix4_Multiply_InPlace(Mm*, Mm*);
 extern "C" void func_000D9530(void*);
 extern "C" void func_000D9650(Mm*, void*, void*, unsigned, int);
 extern "C" void func_0048A5A0(u8* self) {
@@ -27,7 +27,7 @@ extern "C" void func_0048A5A0(u8* self) {
             s1 = self + 0x60;
             s0 = self + 0x310;
         }
-        func_001F9E70(&a, &b);
+        Matrix4_Multiply_InPlace(&a, &b);
         func_000D9530(s2);
         func_000D9650(&a, s1, s0, 0x80000000u, 0);
     }

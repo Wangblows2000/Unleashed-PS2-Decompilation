@@ -10,6 +10,11 @@
   "words_total": 170,
   "reasons": [],
   "symbols": {
+    "BossDarkGaiaFirst_CStateAttack_MakeSharedPtr_GAIA_1ST_MakeFunction0_GAIA_1ST": "0x0098C5C0",
+    "BossDarkGaiaFirst_CStateDamage_MakeSharedPtr_GAIA_1ST_MakeFunction0_GAIA_1ST": "0x0098C740",
+    "BossDarkGaiaFirst_CStateDead_MakeSharedPtr_GAIA_1ST_MakeFunction0_GAIA_1ST": "0x0098C8C0",
+    "BossDarkGaiaFirst_CStateGrapple_MakeSharedPtr_GAIA_1ST_MakeFunction0_GAIA_1ST": "0x0098CA40",
+    "BossDarkGaiaFirst_CStateIdle_MakeSharedPtr_GAIA_1ST_MakeFunction0_GAIA_1ST": "0x0098C440",
     "D_0098EB10": "0x0098EB10",
     "D_0098EB20": "0x0098EB20",
     "D_0098EB30": "0x0098EB30",
@@ -19,12 +24,7 @@
     "__dt__20CO_00988050_009890F0Fv": "0x009890F0",
     "func_00161CB0": "0x00161CB0",
     "func_001620C0": "0x001620C0",
-    "func_00163B50": "0x00163B50",
-    "func_0098C440": "0x0098C440",
-    "func_0098C5C0": "0x0098C5C0",
-    "func_0098C740": "0x0098C740",
-    "func_0098C8C0": "0x0098C8C0",
-    "func_0098CA40": "0x0098CA40"
+    "func_00163B50": "0x00163B50"
   },
   "relocations": [
     {
@@ -45,7 +45,7 @@
     {
       "offset": "0x3c",
       "type": "R_MIPS_26",
-      "symbol": "func_0098C440"
+      "symbol": "BossDarkGaiaFirst_CStateIdle_MakeSharedPtr_GAIA_1ST_MakeFunction0_GAIA_1ST"
     },
     {
       "offset": "0x4c",
@@ -75,7 +75,7 @@
     {
       "offset": "0x9c",
       "type": "R_MIPS_26",
-      "symbol": "func_0098C5C0"
+      "symbol": "BossDarkGaiaFirst_CStateAttack_MakeSharedPtr_GAIA_1ST_MakeFunction0_GAIA_1ST"
     },
     {
       "offset": "0xac",
@@ -105,7 +105,7 @@
     {
       "offset": "0xfc",
       "type": "R_MIPS_26",
-      "symbol": "func_0098C740"
+      "symbol": "BossDarkGaiaFirst_CStateDamage_MakeSharedPtr_GAIA_1ST_MakeFunction0_GAIA_1ST"
     },
     {
       "offset": "0x10c",
@@ -135,7 +135,7 @@
     {
       "offset": "0x15c",
       "type": "R_MIPS_26",
-      "symbol": "func_0098C8C0"
+      "symbol": "BossDarkGaiaFirst_CStateDead_MakeSharedPtr_GAIA_1ST_MakeFunction0_GAIA_1ST"
     },
     {
       "offset": "0x16c",
@@ -165,7 +165,7 @@
     {
       "offset": "0x1bc",
       "type": "R_MIPS_26",
-      "symbol": "func_0098CA40"
+      "symbol": "BossDarkGaiaFirst_CStateGrapple_MakeSharedPtr_GAIA_1ST_MakeFunction0_GAIA_1ST"
     },
     {
       "offset": "0x1cc",
@@ -375,13 +375,13 @@
     "executable_sha256": "c9b99debdd3f8bba8598335eb992057ce8e3bd040849d8a72ec51078dfbcdeed",
     "original_bytes_sha256": "a34ab82f6f450724e61ed979e1a850954b667e9060395c3ea97195d44f351646",
     "source": "src/overlays/r09_func_0098A690.cpp",
-    "source_sha256": "b66403044c700e91bca6b11238acf66e9fc47cf90017ba3d8308215a2d802f30",
+    "source_sha256": "ca0b423bd036d31abb98dbbd308ee1fd6b89b7ea9dd28a540ca1343201e7e703",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "9a722aea3903b59fdf948581aa650ad593649660ae7a45ff7b8675e9d956014a",
+    "object_sha256": "e2cc49d78f5b0ab146affc34f8f87aeb1c7d58b9cf83c8dc51f747da9defc9fe",
     "compiled_function_sha256": "78cd5ca97e48e37230cf0e27e465bdb9a196686a9711f0ab7ac83530ca378100"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

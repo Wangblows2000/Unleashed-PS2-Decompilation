@@ -15,7 +15,7 @@ extern "C" void func_001F9D70(M*, C_0086F090*);
 extern "C" void func_001F92E0(C_0086F090*, const C_0086F090&);
 extern "C" C_0086F090 func_001F9D00(const M&);
 extern "C" void func_001FA0B0(M*, const C_0086F090&);
-extern "C" void func_001F9E70(M*, const M&);
+extern "C" void Matrix4_Multiply_InPlace(M*, const M&);
 extern "C" void func_00990CB0(T* t, M* out, C_0086F090* off) {
     func_0039CCF0(t->o->u594, D_0099D618[0], out, t->o->u4D0);
     C_0086F090 v(0.0f, 0.0f, 0.0f);
@@ -29,7 +29,7 @@ extern "C" void func_00990CB0(T* t, M* out, C_0086F090* off) {
     M r;
     func_001FA490(&r, D_007C2DE0);
     func_001FA0B0(&r, func_001F9D00(*out));
-    func_001F9E70(&r, m);
+    Matrix4_Multiply_InPlace(&r, m);
     func_001FA0B0(&r, v);
     func_001FA490(out, &r);
 }

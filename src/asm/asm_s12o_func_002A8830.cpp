@@ -15,7 +15,7 @@ extern "C" void func_00176A80(void);
 extern "C" void func_00176AD0(void);
 extern "C" void func_00185AB0(void);
 extern "C" void func_001D7EC0(void);
-extern "C" void func_001E8750(void);
+extern "C" void Message_MsgGetPathContainerAndIndex_MakeSharedPtr(void);
 extern "C" void func_001F9300(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001F94D0(void);
@@ -160,7 +160,7 @@ L002A8A14:
     addiu a2, sp, 0x90
     beql v0, zero, L002A8BC0
     lw a1, -0x6B1C(gp)
-    jal func_001E8750
+    jal Message_MsgGetPathContainerAndIndex_MakeSharedPtr
     addiu a0, sp, 0xF8
     lw v1, 0xF8(sp)
     lw v0, 0xFC(sp)

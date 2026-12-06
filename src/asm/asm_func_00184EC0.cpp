@@ -4,7 +4,7 @@ extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_0016DE60(void);
 extern "C" void func_00184520(void);
 extern "C" void func_00184B90(void);
-extern "C" void func_001928F0(void);
+extern "C" void Message_MsgGet2DPath_MakeSharedPtr(void);
 extern "C" void func_002384D0(void);
 extern "C" void func_00238B30(void);
 extern "C" void func_00238B40(void);
@@ -35,7 +35,7 @@ extern "C" asm void func_00184EC0(void) {
     b L001850D0
     daddu v0, zero, zero
 L00184F20:
-    jal func_001928F0
+    jal Message_MsgGet2DPath_MakeSharedPtr
     addiu a0, sp, 0x80
     lw v1, 0x80(sp)
     lw v0, 0x84(sp)

@@ -13,7 +13,7 @@ extern "C" void func_001FA0A0(void);
 extern "C" void func_001FA0B0(void);
 extern "C" void func_002AF3C0(void);
 extern "C" void func_002AF780(void);
-extern "C" void func_0032F340(void);
+extern "C" void Message_MsgActionChain_MakeSharedPtr(void);
 extern "C" void func_003D6660(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
@@ -213,7 +213,7 @@ L003D62A4:
     sw v0, 0x14C(sp)
     addiu a1, s2, 0x194
     addiu a2, s2, 0x198
-    jal func_0032F340
+    jal Message_MsgActionChain_MakeSharedPtr
     addiu a3, sp, 0x14C
     lw v1, 0x130(sp)
     lw v0, 0x134(sp)

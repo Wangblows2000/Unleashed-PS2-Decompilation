@@ -33,7 +33,7 @@ extern "C" void func_001FA490(M* d, const void* s);
 extern "C" SP Message_MsgGetExternalTakeOnInfo_MakeSharedPtr(const M& m);
 extern "C" u8 InvokeTargetByIdWithFileLine(char* p, char* s, int n, void* h, const SP& sp);
 extern "C" void func_001F9D70(M* m, void* q);
-extern "C" void func_001F9E70(M* d, M* s);
+extern "C" void Matrix4_Multiply_InPlace(M* d, M* s);
 extern "C" V func_001F9D00(M* m);
 extern "C" void func_001F8B90(Q* q, M* m);
 extern "C" V func_0016DE60(char* p);
@@ -56,7 +56,7 @@ extern "C" void func_0034E9C0(char* self) {
     M m2;
     func_001FA490(&m2, D_007C2DE0);
     func_001F9D70(&m2, self + 0x70);
-    func_001F9E70(&m, &m2);
+    Matrix4_Multiply_InPlace(&m, &m2);
     V p = func_001F9D00(&m);
     Q q;
     func_001F8B90(&q, &m);

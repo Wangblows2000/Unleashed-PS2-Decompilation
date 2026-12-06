@@ -3,25 +3,25 @@
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000F3E00(void);
 extern "C" void func_00109BB0(void);
-extern "C" void func_001993B0(void);
-extern "C" void func_00199770(void);
-extern "C" void func_00199950(void);
-extern "C" void func_0019A160(void);
-extern "C" void func_0019A340(void);
-extern "C" void func_0019A540(void);
+extern "C" void CSonicPostureGrind_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CPlayerSpeedPostureReference_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CPlayerSpeedPostureStopAndIgnoreTerrain_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicPostureGrindJump_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicPostureGrindJumpConstant_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicPostureGrindSideJump_MakeSharedPtr_MakeFunction0(void);
 extern "C" void func_002043D0(void);
-extern "C" void func_002044F0(void);
-extern "C" void func_002047A0(void);
-extern "C" void func_002049A0(void);
-extern "C" void func_00204BC0(void);
-extern "C" void func_00204DE0(void);
-extern "C" void func_00204FE0(void);
-extern "C" void func_00205240(void);
-extern "C" void func_00205460(void);
-extern "C" void func_00205680(void);
-extern "C" void func_002058A0(void);
-extern "C" void func_00205AD0(void);
-extern "C" void func_00205CD0(void);
+extern "C" void CPlayerSpeedPosture2DStandard_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CPlayerSpeedPosture2DVerticalAir_MakeSharedPtr_MakeFunction0(void);
+extern "C" void TPostureBrake_CPlayerSpeedPosture2DCommon_MakeSharedPtr_MakeFunction0(void);
+extern "C" void TPostureStop_CPlayerSpeedPosture2DCommon_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicPosture2DSliding_MakeSharedPtr_MakeFunction0(void);
+extern "C" void TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon_MakeSharedPtr_MakeFunction0(void);
+extern "C" void TPostureShoesSliding_CPlayerSpeedPosture2DCommon_MakeSharedPtr_MakeFunction0(void);
+extern "C" void TPostureWallJumpReady_CPlayerSpeedPosture2DCommon_MakeSharedPtr_MakeFunction0(void);
+extern "C" void TPostureWallWalkReady_CPlayerSpeedPosture2DCommon_MakeSharedPtr_MakeFunction0(void);
+extern "C" void TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicPosture2DBobsleigh_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CPlayerSpeedPostureStop2D_MakeSharedPtr_MakeFunction0(void);
 #pragma schedule off
 extern "C" asm void func_002036F0(void) {
     addiu sp, sp, -0x3F0
@@ -35,7 +35,7 @@ extern "C" asm void func_002036F0(void) {
     daddu s0, v0, zero
     beqz s0, L0020373C
     nop
-    jal func_002044F0
+    jal CPlayerSpeedPosture2DStandard_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x2D0
     lw a1, -0x6D34(gp)
     daddu a0, s0, zero
@@ -75,7 +75,7 @@ L0020379C:
     daddu s0, v0, zero
     beqz s0, L002037D0
     nop
-    jal func_002044F0
+    jal CPlayerSpeedPosture2DStandard_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x2B0
     lw a1, -0x6D30(gp)
     daddu a0, s0, zero
@@ -115,7 +115,7 @@ L00203830:
     daddu s0, v0, zero
     beqz s0, L00203864
     nop
-    jal func_002047A0
+    jal CPlayerSpeedPosture2DVerticalAir_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x290
     lw a1, -0x6D2C(gp)
     daddu a0, s0, zero
@@ -155,7 +155,7 @@ L002038C4:
     daddu s0, v0, zero
     beqz s0, L002038F8
     nop
-    jal func_002049A0
+    jal TPostureBrake_CPlayerSpeedPosture2DCommon_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x270
     lw a1, -0x6D28(gp)
     daddu a0, s0, zero
@@ -195,7 +195,7 @@ L00203958:
     daddu s0, v0, zero
     beqz s0, L0020398C
     nop
-    jal func_00204BC0
+    jal TPostureStop_CPlayerSpeedPosture2DCommon_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x250
     lw a1, -0x6D24(gp)
     daddu a0, s0, zero
@@ -235,7 +235,7 @@ L002039EC:
     daddu s0, v0, zero
     beqz s0, L00203A20
     nop
-    jal func_00204DE0
+    jal CSonicPosture2DSliding_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x230
     lw a1, -0x6D0C(gp)
     daddu a0, s0, zero
@@ -275,7 +275,7 @@ L00203A80:
     daddu s0, v0, zero
     beqz s0, L00203AB4
     nop
-    jal func_001993B0
+    jal CSonicPostureGrind_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x210
     lw a1, -0x6D08(gp)
     daddu a0, s0, zero
@@ -315,7 +315,7 @@ L00203B14:
     daddu s0, v0, zero
     beqz s0, L00203B48
     nop
-    jal func_00199770
+    jal CPlayerSpeedPostureReference_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x1F0
     lw a1, -0x6D20(gp)
     daddu a0, s0, zero
@@ -355,7 +355,7 @@ L00203BA8:
     daddu s0, v0, zero
     beqz s0, L00203BDC
     nop
-    jal func_00199950
+    jal CPlayerSpeedPostureStopAndIgnoreTerrain_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x1D0
     lw a1, -0x6D1C(gp)
     daddu a0, s0, zero
@@ -395,7 +395,7 @@ L00203C3C:
     daddu s0, v0, zero
     beqz s0, L00203C70
     nop
-    jal func_00204FE0
+    jal TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x1B0
     lw a1, -0x6D04(gp)
     daddu a0, s0, zero
@@ -435,7 +435,7 @@ L00203CD0:
     daddu s0, v0, zero
     beqz s0, L00203D04
     nop
-    jal func_0019A160
+    jal CSonicPostureGrindJump_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x190
     lw a1, -0x6D00(gp)
     daddu a0, s0, zero
@@ -475,7 +475,7 @@ L00203D64:
     daddu s0, v0, zero
     beqz s0, L00203D98
     nop
-    jal func_0019A340
+    jal CSonicPostureGrindJumpConstant_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x170
     lw a1, -0x6CFC(gp)
     daddu a0, s0, zero
@@ -515,7 +515,7 @@ L00203DF8:
     daddu s0, v0, zero
     beqz s0, L00203E2C
     nop
-    jal func_0019A540
+    jal CSonicPostureGrindSideJump_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x150
     lw a1, -0x6CF8(gp)
     daddu a0, s0, zero
@@ -555,7 +555,7 @@ L00203E8C:
     daddu s0, v0, zero
     beqz s0, L00203EC0
     nop
-    jal func_00205240
+    jal TPostureShoesSliding_CPlayerSpeedPosture2DCommon_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x130
     lw a1, -0x6D18(gp)
     daddu a0, s0, zero
@@ -595,7 +595,7 @@ L00203F20:
     daddu s0, v0, zero
     beqz s0, L00203F54
     nop
-    jal func_00205460
+    jal TPostureWallJumpReady_CPlayerSpeedPosture2DCommon_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x110
     lw a1, -0x6CF4(gp)
     daddu a0, s0, zero
@@ -635,7 +635,7 @@ L00203FB4:
     daddu s0, v0, zero
     beqz s0, L00203FE8
     nop
-    jal func_00205680
+    jal TPostureWallWalkReady_CPlayerSpeedPosture2DCommon_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0xF0
     lw a1, -0x6CF0(gp)
     daddu a0, s0, zero
@@ -675,7 +675,7 @@ L00204048:
     daddu s0, v0, zero
     beqz s0, L0020407C
     nop
-    jal func_002058A0
+    jal TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0xD0
     lw a1, -0x6D14(gp)
     daddu a0, s0, zero
@@ -715,7 +715,7 @@ L002040DC:
     daddu s0, v0, zero
     beqz s0, L00204110
     nop
-    jal func_00205AD0
+    jal CSonicPosture2DBobsleigh_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0xB0
     lw a1, -0x6CEC(gp)
     daddu a0, s0, zero
@@ -755,7 +755,7 @@ L00204170:
     daddu s0, v0, zero
     beqz s0, L002041A4
     nop
-    jal func_002044F0
+    jal CPlayerSpeedPosture2DStandard_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x90
     lw a1, -0x6CE8(gp)
     daddu a0, s0, zero
@@ -795,7 +795,7 @@ L00204204:
     daddu s0, v0, zero
     beqz s0, L00204238
     nop
-    jal func_002044F0
+    jal CPlayerSpeedPosture2DStandard_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x70
     lw a1, -0x6CE4(gp)
     daddu a0, s0, zero
@@ -835,7 +835,7 @@ L00204298:
     daddu s0, v0, zero
     beqz s0, L002042CC
     nop
-    jal func_00205CD0
+    jal CPlayerSpeedPostureStop2D_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x50
     lw a1, -0x6D10(gp)
     daddu a0, s0, zero

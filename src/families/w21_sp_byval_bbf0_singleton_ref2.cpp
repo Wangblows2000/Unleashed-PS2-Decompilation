@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x003D18A0 (324 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: s0 = (D_00872D68->a ? D_00872D68->a->x : 0); n = func_001F8060(self)->unk50; sp = func_003D20C0(self + 420, self + 424, n);
+// Family template: s0 = (D_00872D68->a ? D_00872D68->a->x : 0); n = func_001F8060(self)->unk50; sp = Message_MsgChangeCamera_MakeSharedPtr(self + 420, self + 424, n);
 // InvokeTargetByIdWithFileLine(self + 0x20, D_007F3120, 478, func_0010BB70(s0 + 0x20), sp) with the boost::shared_ptr result copied into the by-value argument and both
 // released. Roles UNKNOWN (TENTATIVE).
 // SYMBOL: func_003D18A0
@@ -83,21 +83,21 @@ struct W21SpObj { W21Obj* px; UnkSharedCount pn; };
 extern W21B* D_00872D68;
 extern u8 D_007F3120[];
 extern "C" W21Q* func_001F8060(void* p);
-extern "C" W21SpObj func_003D20C0(void* a, void* b, const s32& n);
+extern "C" W21SpObj Message_MsgChangeCamera_MakeSharedPtr(void* a, void* b, const s32& n);
 extern "C" void* func_0010BB70(void* p);
 extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, void* c, W21SpObj sp);
 extern "C" void func_003D18A0(u8* self) {
     W21A* a = D_00872D68->a;
     u32 s0 = a ? a->x : 0;
     s32 n = func_001F8060(self)->unk50;
-    W21SpObj sp = func_003D20C0(self + 420, self + 424, n);
+    W21SpObj sp = Message_MsgChangeCamera_MakeSharedPtr(self + 420, self + 424, n);
     InvokeTargetByIdWithFileLine(self + 0x20, D_007F3120, 478, func_0010BB70((u8*)s0 + 0x20), sp);
 }
 #endif
 
 /* SLUS_218.46 0x004196B0 (324 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: s0 = (D_00872D68->a ? D_00872D68->a->x : 0); n = func_001F8060(self)->unk50; sp = func_003D20C0(self + 420, self + 424, n);
+// Family template: s0 = (D_00872D68->a ? D_00872D68->a->x : 0); n = func_001F8060(self)->unk50; sp = Message_MsgChangeCamera_MakeSharedPtr(self + 420, self + 424, n);
 // InvokeTargetByIdWithFileLine(self + 0x20, D_007F7CD0, 74, func_0010BB70(s0 + 0x20), sp) with the boost::shared_ptr result copied into the by-value argument and both
 // released. Roles UNKNOWN (TENTATIVE).
 // SYMBOL: func_004196B0
@@ -177,21 +177,21 @@ struct W21SpObj { W21Obj* px; UnkSharedCount pn; };
 extern W21B* D_00872D68;
 extern u8 D_007F7CD0[];
 extern "C" W21Q* func_001F8060(void* p);
-extern "C" W21SpObj func_003D20C0(void* a, void* b, const s32& n);
+extern "C" W21SpObj Message_MsgChangeCamera_MakeSharedPtr(void* a, void* b, const s32& n);
 extern "C" void* func_0010BB70(void* p);
 extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, void* c, W21SpObj sp);
 extern "C" void func_004196B0(u8* self) {
     W21A* a = D_00872D68->a;
     u32 s0 = a ? a->x : 0;
     s32 n = func_001F8060(self)->unk50;
-    W21SpObj sp = func_003D20C0(self + 420, self + 424, n);
+    W21SpObj sp = Message_MsgChangeCamera_MakeSharedPtr(self + 420, self + 424, n);
     InvokeTargetByIdWithFileLine(self + 0x20, D_007F7CD0, 74, func_0010BB70((u8*)s0 + 0x20), sp);
 }
 #endif
 
 /* SLUS_218.46 0x00419800 (324 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: s0 = (D_00872D68->a ? D_00872D68->a->x : 0); n = func_001F8060(self)->unk50; sp = func_003D20C0(self + 428, self + 432, n);
+// Family template: s0 = (D_00872D68->a ? D_00872D68->a->x : 0); n = func_001F8060(self)->unk50; sp = Message_MsgChangeCamera_MakeSharedPtr(self + 428, self + 432, n);
 // InvokeTargetByIdWithFileLine(self + 0x20, D_007F7CD0, 87, func_0010BB70(s0 + 0x20), sp) with the boost::shared_ptr result copied into the by-value argument and both
 // released. Roles UNKNOWN (TENTATIVE).
 // SYMBOL: func_00419800
@@ -271,14 +271,14 @@ struct W21SpObj { W21Obj* px; UnkSharedCount pn; };
 extern W21B* D_00872D68;
 extern u8 D_007F7CD0[];
 extern "C" W21Q* func_001F8060(void* p);
-extern "C" W21SpObj func_003D20C0(void* a, void* b, const s32& n);
+extern "C" W21SpObj Message_MsgChangeCamera_MakeSharedPtr(void* a, void* b, const s32& n);
 extern "C" void* func_0010BB70(void* p);
 extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, void* c, W21SpObj sp);
 extern "C" void func_00419800(u8* self) {
     W21A* a = D_00872D68->a;
     u32 s0 = a ? a->x : 0;
     s32 n = func_001F8060(self)->unk50;
-    W21SpObj sp = func_003D20C0(self + 428, self + 432, n);
+    W21SpObj sp = Message_MsgChangeCamera_MakeSharedPtr(self + 428, self + 432, n);
     InvokeTargetByIdWithFileLine(self + 0x20, D_007F7CD0, 87, func_0010BB70((u8*)s0 + 0x20), sp);
 }
 #endif

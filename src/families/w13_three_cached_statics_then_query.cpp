@@ -338,7 +338,7 @@ extern "C" s32 func_003C7080(void* self) {
 // call through its vptr at +0x1C, slot 3, with 1.0f; D_00874500 (ctor func_000D0230, dtor func_000D02D0) has its
 // word at +0x24 incremented. Then `return MovieScript_Update(this, 1.0f) >= 2 ? 2 : 0;` (s8 result). 1.0f is the small-data
 // constant D_008709A8. Address-based names; real names unknown.
-// SYMBOL: func_003FAF20
+// SYMBOL: MovieScript_Update_ThreeStaticsThenCheckGe2
 #include "common.h"
 #ifndef DEF_W13_THREE_CACHED_STATICS
 #define DEF_W13_THREE_CACHED_STATICS
@@ -376,7 +376,7 @@ extern u8 D_00891608[];
 extern u8 D_008915F8[];
 extern u8 D_00891EA0[];
 extern "C" s8 MovieScript_Update(void* self, f32 v);
-extern "C" s32 func_003FAF20(void* self) {
+extern "C" s32 MovieScript_Update_ThreeStaticsThenCheckGe2(void* self) {
     if (!D_00872CC0) {
         if (!D_00872C34) {
             func_000E1670(D_00874C40);

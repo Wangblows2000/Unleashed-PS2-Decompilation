@@ -5,13 +5,13 @@ extern "C" void func_000DCC90(void);
 extern "C" void func_00161CB0(void);
 extern "C" void func_001620C0(void);
 extern "C" void func_00163B50(void);
-extern "C" void func_00472010(void);
-extern "C" void func_00472190(void);
-extern "C" void func_00472310(void);
-extern "C" void func_00472490(void);
-extern "C" void func_00472610(void);
-extern "C" void func_00472790(void);
-extern "C" void func_00472910(void);
+extern "C" void GimSonicShrineRobo_CStateIdle_MakeSharedPtr_MakeFunction0(void);
+extern "C" void GimSonicShrineRobo_CStateAttack_MakeSharedPtr_MakeFunction0(void);
+extern "C" void GimSonicShrineRobo_CStateAvoid_MakeSharedPtr_MakeFunction0(void);
+extern "C" void GimSonicShrineRobo_CStateDamage_MakeSharedPtr_MakeFunction0(void);
+extern "C" void GimSonicShrineRobo_CStateDounced_MakeSharedPtr_MakeFunction0(void);
+extern "C" void GimSonicShrineRobo_CStateDead_MakeSharedPtr_MakeFunction0(void);
+extern "C" void GimSonicShrineRobo_CStateGrapple_MakeSharedPtr_MakeFunction0(void);
 #pragma schedule off
 extern "C" asm void func_00470550(void) {
     addiu sp, sp, -0x190
@@ -29,7 +29,7 @@ extern "C" asm void func_00470550(void) {
     lw s0, -0x2E20(v0)
     jal func_000DCC90
     daddu a1, s0, zero
-    jal func_00472010
+    jal GimSonicShrineRobo_CStateIdle_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0xF0
     addiu a0, s1, 0x504
     addiu a1, sp, 0x180
@@ -55,7 +55,7 @@ L004705D4:
     lw a1, -0x2E10(v0)
     jal func_000DCC90
     addiu a0, sp, 0x170
-    jal func_00472190
+    jal GimSonicShrineRobo_CStateAttack_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0xD0
     addiu a0, s1, 0x504
     addiu a1, sp, 0x170
@@ -81,7 +81,7 @@ L00470634:
     lw a1, -0x2E00(v0)
     jal func_000DCC90
     addiu a0, sp, 0x160
-    jal func_00472310
+    jal GimSonicShrineRobo_CStateAvoid_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0xB0
     addiu a0, s1, 0x504
     addiu a1, sp, 0x160
@@ -107,7 +107,7 @@ L00470694:
     lw a1, -0x2DE0(v0)
     jal func_000DCC90
     addiu a0, sp, 0x150
-    jal func_00472490
+    jal GimSonicShrineRobo_CStateDamage_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x90
     addiu a0, s1, 0x504
     addiu a1, sp, 0x150
@@ -133,7 +133,7 @@ L004706F4:
     lw a1, -0x2DD0(v0)
     jal func_000DCC90
     addiu a0, sp, 0x140
-    jal func_00472610
+    jal GimSonicShrineRobo_CStateDounced_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x70
     addiu a0, s1, 0x504
     addiu a1, sp, 0x140
@@ -159,7 +159,7 @@ L00470754:
     lw a1, -0x2DC0(v0)
     jal func_000DCC90
     addiu a0, sp, 0x130
-    jal func_00472790
+    jal GimSonicShrineRobo_CStateDead_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x50
     addiu a0, s1, 0x504
     addiu a1, sp, 0x130
@@ -185,7 +185,7 @@ L004707B4:
     lw a1, -0x2DF0(v0)
     jal func_000DCC90
     addiu a0, sp, 0x120
-    jal func_00472910
+    jal GimSonicShrineRobo_CStateGrapple_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x30
     addiu a0, s1, 0x504
     addiu a1, sp, 0x120

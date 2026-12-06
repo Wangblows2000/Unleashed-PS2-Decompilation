@@ -8,7 +8,7 @@ extern "C" void func_00167510(void);
 extern "C" void func_00167660(void);
 extern "C" void func_0016DE60(void);
 extern "C" void func_00185700(void);
-extern "C" void func_001928F0(void);
+extern "C" void Message_MsgGet2DPath_MakeSharedPtr(void);
 extern "C" void func_00193000(void);
 extern "C" void func_00194480(void);
 extern "C" void func_00194770(void);
@@ -118,7 +118,7 @@ L00185258:
     daddu s0, v0, zero
     beql s0, zero, L001855C8
     addiu a0, sp, 0x13C
-    jal func_001928F0
+    jal Message_MsgGet2DPath_MakeSharedPtr
     addiu a0, sp, 0x118
     lw v1, 0x118(sp)
     lw v0, 0x11C(sp)

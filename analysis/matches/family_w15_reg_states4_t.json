@@ -2,7 +2,7 @@
  "template": "src/templates/w15_reg_states4_t.cpp",
  "template_sha256": "2f0981c591065740d33af60f9e919148c835e3ce6a0a2cefcc90ff3a2a670e82",
  "generated_source": "src/families/w15_reg_states4_t.cpp",
- "generated_source_sha256": "23d12ba987efcb6cec73a6bd46c50180f1338f1793195216359790764fc50ccf",
+ "generated_source_sha256": "6770ccef9556a148f5a57cb02bc2eeb9308f19280321be601ecc7abff8c2622e",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -26,18 +26,19 @@
     "D_00801F08": "0x00801F08",
     "D_00801F18": "0x00801F18",
     "D_00801F30": "0x00801F30",
+    "EnmDarkGaiaFlyingHand_CStateExplosion_MakeSharedPtr_MakeFunction0": "0x004A7C80",
+    "EnmDarkGaiaFlyingHand_CStateFallStart_MakeSharedPtr_MakeFunction0": "0x004A7980",
+    "EnmDarkGaiaFlyingHand_CStateFalling_MakeSharedPtr_MakeFunction0": "0x004A7B00",
+    "EnmDarkGaiaFlyingHand_CStateStandby_MakeSharedPtr_MakeFunction0": "0x004A7800",
     "__ct__20CO_000DCC90_000D2760FUi": "0x000DCC90",
     "__dt__20CO_000DCC90_000D2760Fv": "0x000D2760",
     "func_00161CB0": "0x00161CB0",
-    "func_00163B50": "0x00163B50",
-    "func_004A7800": "0x004A7800",
-    "func_004A7980": "0x004A7980",
-    "func_004A7B00": "0x004A7B00",
-    "func_004A7C80": "0x004A7C80"
+    "func_00163B50": "0x00163B50"
    },
    "original_bytes_sha256": "9eb0b177afbddd1daf5d1d5fdd189373ccae29a86c0bdee781068780b57215ab",
    "compiled_function_sha256": "b1a5b02d0c4a3d014f88895fb23ad60f06efcf197ff794ab73c437f98cd02a28",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_004A6270"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
@@ -53,20 +54,22 @@
     "D_0093E7A8": "0x0093E7A8",
     "D_0093E7B8": "0x0093E7B8",
     "D_0093E7C8": "0x0093E7C8",
+    "EnmThunderBall_CStateAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x008EA7B0",
+    "EnmThunderBall_CStateBlow_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x008EA930",
+    "EnmThunderBall_CStateDamage_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x008EA630",
+    "EnmThunderBall_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY": "0x008EA4B0",
     "__ct__20CO_008D2510_008D3660FUi": "0x008D2510",
     "__dt__20CO_008D2510_008D3660Fv": "0x008D3660",
     "func_00161CB0": "0x00161CB0",
-    "func_00163B50": "0x00163B50",
-    "func_008EA4B0": "0x008EA4B0",
-    "func_008EA630": "0x008EA630",
-    "func_008EA7B0": "0x008EA7B0",
-    "func_008EA930": "0x008EA930"
+    "func_00163B50": "0x00163B50"
    },
    "original_bytes_sha256": "5778a1d646254a24dce981c17e841d6a266d7be46d8fcee40dd91e9f2fbb8e7e",
    "compiled_function_sha256": "332f4053bef70f445ec7fc84a2361302b5784b7de535d0971e89f78886667208",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008E8420"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

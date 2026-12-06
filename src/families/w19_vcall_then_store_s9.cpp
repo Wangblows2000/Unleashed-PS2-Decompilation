@@ -4,7 +4,7 @@
 /* SLUS_218.46 0x00201E30 (60 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: this->slot9(); *(s32*)(self+20) = a (vtable offset 0x2C). Real names unknown.
-// SYMBOL: func_00201E30
+// SYMBOL: CPhysicsUnit_vfunc03
 #include "common.h"
 struct W19Vf_00201E30 {
     virtual void unk_v0();
@@ -20,7 +20,7 @@ struct W19Vf_00201E30 {
     u8 pad[20];
     s32 m;
 };
-extern "C" void func_00201E30(W19Vf_00201E30* self, s32 a) {
+extern "C" void CPhysicsUnit_vfunc03(W19Vf_00201E30* self, s32 a) {
     self->unk_v9();
     *(s32*)((u8*)self + 20) = a;
 }

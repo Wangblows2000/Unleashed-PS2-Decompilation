@@ -57,12 +57,12 @@ struct P { char pad[0x10]; UnkSharedPtr m10; };
 extern "C" {
 extern char D_007BDD00[];
 bool func_001D7D80(void* self, s32* key, CVector v, f32 f);
-UnkSharedPtr func_001E8950();
+UnkSharedPtr Message_MsgGetForwardPathController_MakeSharedPtr();
 bool InvokeTargetByIdWithFileLine(void* a, char* s, int n, s32 v, UnkSharedPtr p);
 }
 extern "C" bool func_001E6690(char* self, const CVector* a, UnkSharedPtr* out, s32* key, f32 f) {
     if (func_001D7D80(self, key, *a, f)) {
-        UnkSharedPtr p = func_001E8950();
+        UnkSharedPtr p = Message_MsgGetForwardPathController_MakeSharedPtr();
         if (InvokeTargetByIdWithFileLine(*(char**)(self + 0xD0) + 0x20, D_007BDD00, 0x2294, *key, p)) {
             *out = ((P*)p.px)->m10;
             UnkVirt_001E6690* o = (UnkVirt_001E6690*)out->px;

@@ -32,3 +32,113 @@ src/templates/w17_sp_new_L2_m60.cpp,{A3}_MakeSharedPtr,STRONG HYPOTHESIS,returns
 src/templates/w13_sp_new_heap_inline3_arg2.cpp,{A2}_MakeSharedPtr,STRONG HYPOTHESIS,"returns shared_ptr(new C_@A2@(a, b)) between heap push(2)/pop; C_@A2@ is T"
 src/templates/w10_sp_new_L2_m60m70.cpp,{A2}_MakeSharedPtr,STRONG HYPOTHESIS,returns shared_ptr(new C_@A2@) with members at 0x60/0x70; C_@A2@ is T
 src/templates/w4_call_if_member.cpp,{A0}_IfMemberSet,STRONG HYPOTHESIS,"if pointer member at this+N0 is non-null, func_@A0@(member)"
+src/templates/w6_strrep_call_size.cpp,{A0}_AssignRange,TENTATIVE,"func_@A0@(this, 0, size(), a, b, tag): replaces whole content; A0 distinct per instance"
+src/templates/w3_sq_float_math_chain.cpp,{A2}_SqFloatGlue,TENTATIVE,"reads float arg 2, f32->s32 A1, s32->s32 A2, s32->f32 A3, pushes result; only A2 varies"
+src/templates/w8_msl_tree_wrapsp_erase.cpp,{A3}_TreeEraseSubtree,TENTATIVE,"MSL tree erase(x) recursion, destroy pair and deallocate node via func_@A3@; A3 distinct"
+src/templates/w10_handle_msg_static_table_n.cpp,{A3}_LazyInitThenHandle,TENTATIVE,"once: func_@A2@ + func_@A3@(this, table); sub-handler slot 0, else func_@A5@(m20, msg, table); A5 shared"
+src/templates/w10_str_ctor_cstr.cpp,{A2}_InitFromCStr,TENTATIVE,"zero 3 words, strlen-like A0, reserve-like A1, func_@A2@(this,0,0,s,s+len,tag); returns this; one per module"
+src/templates/w4_scoped_temp_from_call.cpp,{A2}_WithScopedTemp,STRONG HYPOTHESIS,"tmp = func_@A1@(func_@A0@(this)); func_@A2@(&tmp, this, a, b); ~tmp; only A2 varies"
+src/templates/w3_two_calls_store_vt_c.cpp,{A0}_CallTwiceStoreC,STRONG HYPOTHESIS,"func_@A0@(a, b); this->unkC = D_@A1@; func_@A0@(this, a)"
+src/templates/w16_msl_str_replace_range_tag.cpp,{A3}_ReplaceRange,TENTATIVE,"MSL-like basic_string::replace(pos, n1, first, last); A3 builds temp string from range; one per module"
+src/templates/w13_three_cached_statics_then_query.cpp,{A3}_ThreeStaticsThenCheckGe2,STRONG HYPOTHESIS,"three shared static accessors touched, then return func_@A3@(this, 1.0f) >= 2 ? 2 : 0"
+src/templates/w4_two_cached_statics_then_query.cpp,{A2}_TwoStaticsThenCheckGe2,STRONG HYPOTHESIS,"two shared static accessors called with 1.0f, then return func_@A2@(this, 1.0f) >= 2 ? 2 : 0"
+src/templates/w6_strrep_replace_cstr.cpp,{A1}_AssignCStr,TENTATIVE,"func_@A1@(this, 0, size(), s, strlen-like(s)): replaces whole content with C string"
+src/templates/w2_tail_call_arg_zero.cpp,{A0}_WithZero,STRONG HYPOTHESIS,"tail jump to func_@A0@(p, 0)"
+src/templates/w4_scoped_temp_call.cpp,{A0}_ScopedTempCall,STRONG HYPOTHESIS,"tmp ctor func_@A0@(&tmp); func_@A1@(&tmp, this); dtor func_@A2@(&tmp, -1); only A0 distinct"
+src/templates/w6_if_arg_call_sub_m1.cpp,{A0}_IfNonNullMinus1,STRONG HYPOTHESIS,"if p non-null: func_@A0@(p + N0, -1)"
+src/templates/w8_msl_tree_strfunc_erase.cpp,{A3}_TreeEraseSubtree,TENTATIVE,"MSL tree erase(x) recursion for map<string, function>; deallocate via func_@A3@; A3 distinct"
+src/templates/w11_sp_new_inl1.cpp,{A2}_MakeSharedPtr,STRONG HYPOTHESIS,returns shared_ptr(new C_@A2@) with one inline vtable level; C_@A2@ is T
+src/templates/w6_vec_neg_ret.cpp,{A0}_Negate,STRONG HYPOTHESIS,"returns C_@A0@(-v.x, -v.y, -v.z) by value"
+src/templates/w4_local40_fill_then_use.cpp,{A0}_FillTempThenUse,STRONG HYPOTHESIS,"func_@A0@(&tmp64); func_@A1@(this, &tmp64); A1 only 2 values"
+src/templates/w16_tree_erase_str_ownptr.cpp,{A3}_TreeEraseSubtree,TENTATIVE,"MSL tree erase(x) recursion for map<string, owner ptr>; deallocate via func_@A3@; A3 distinct"
+src/templates/w4_call_then_call_if_zero.cpp,{A1}_IfArgZero,STRONG HYPOTHESIS,"func_@A0@(this); if (!arg) func_@A1@(this, 0); A0 only 2 values"
+src/templates/w4_local_static_getter.cpp,{A0}_LocalStatic,STRONG HYPOTHESIS,"returns function-local static built by ctor func_@A0@, dtor func_@A2@ registered once"
+src/templates/w10_sp_new_heap_inline3_tail_ovl.cpp,{A2}_MakeSharedPtr,STRONG HYPOTHESIS,returns shared_ptr(new C_@A2@) between heap push(2)/pop; C_@A2@ is T
+src/templates/w12_msl_tree_insert_unique_u32.cpp,{A0}_InsertUnique,TENTATIVE,"insert_unique walk on u32 key; inserts via func_@A0@(tree, y, comp, leftmost, v)"
+src/templates/w12_lazy_sdata_create.cpp,{A1}_LazyGet,STRONG HYPOTHESIS,if (!D_@A0@) D_@A0@ = func_@A1@(); return D_@A0@
+src/templates/w2_boost_shared_ptr_new_heap_inline3_ovl.cpp,{A2}_MakeSharedPtr,STRONG HYPOTHESIS,returns shared_ptr(new C_@A2@) between heap push(2)/pop; C_@A2@ is T
+src/templates/w10_sp_new_L3_m60.cpp,{A3}_MakeSharedPtr,STRONG HYPOTHESIS,"returns shared_ptr(new C_@A3@) with 3 inline levels, members at 0x60; C_@A3@ is T"
+src/templates/w3_register_new_vec3_obj_x3.cpp,{A0}_NewAndRegister3,TENTATIVE,"three func_0010C250(list, key, new C_(vec3)); first class C_@A0@; register role from header"
+src/templates/w4_call_sub_ret_this.cpp,{A0}_OnMemberRetThis,STRONG HYPOTHESIS,func_@A0@(this + N0); return this
+src/templates/w2_tail_call_arg_twice.cpp,{A0}_SameArgTwice,STRONG HYPOTHESIS,"tail jump to func_@A0@(p, p)"
+src/templates/w12_msl_tree_insert_unique_s32.cpp,{A0}_InsertUnique,TENTATIVE,"insert_unique walk on s32 key; inserts via func_@A0@(tree, y, comp, leftmost, v)"
+src/templates/w6_tail_call_reciprocal.cpp,{A0}_WithReciprocal,STRONG HYPOTHESIS,tail-calls func_@A0@(1.0f / x)
+src/templates/w4_store_vec4_result.cpp,{A0}_StoreResult,STRONG HYPOTHESIS,*out = func_@A0@() for 16-byte four-float struct
+src/templates/w10_handle_msg_static_table_base.cpp,{A3}_LazyInitHandleOrBase,TENTATIVE,as static-table handler with func_@A3@ table fill; falls back to base handler func_@A6@
+src/templates/w10_str_copy_ctor.cpp,{A1}_CopyConstruct,TENTATIVE,"short form copied whole; long form reserve A0 + func_@A1@(this,0,0,data,data+size,tag); one per module"
+src/templates/w16_tree_erase_pair_vobj.cpp,{A3}_TreeEraseSubtree,TENTATIVE,"MSL tree erase(x) recursion for map<u32, polymorphic V>; deallocate via func_@A3@; A3 distinct"
+src/templates/w19_call_eqn_call_else_gp_f32_reset.cpp,{A3}_IfEqCallElseGlobal,STRONG HYPOTHESIS,"if func_@A3@(self) == N0 return func_@A4@(self); else sync gp floats, return D_@A0@"
+src/templates/w12_msl_tree_insert_node_vx.cpp,{A8}_TreeInsertNode,TENTATIVE,"tree insert-node: new node, value copy-constructed by func_@A8@, link, ++size, rebalance; A8 only varying role"
+src/templates/w4_call2_then_cached_static.cpp,{A0}_CallsThenStatic,TENTATIVE,func_@A0@(this); func_@A1@(this); func_@A6@ on shared local static; A0/A1 distinct
+src/templates/w9_node_child_xform.cpp,{A0}_FromChildNodes,TENTATIVE,n = func_@A1@(func_@A0@()); members set from child nodes 0 and 1 of n; only A0 distinct
+src/templates/w10_sp_new_heap_rb.cpp,{A2}_MakeSharedPtr,STRONG HYPOTHESIS,returns shared_ptr(new C_@A2@(a0)) between heap push(2)/pop; C_@A2@ is T
+src/templates/w13_leaf_tail_call_sdata_arg.cpp,{A0}_WithGlobal,STRONG HYPOTHESIS,"tail call func_@A0@(D_@A1@, a), D_@A1@ small-data word"
+src/templates/w4_static_accessors_scale_calls.cpp,{A1}_StaticsInterleaved,TENTATIVE,"static0 call, func_@A1@(this), static1 call, func_@A3@(this); A1 and A3 distinct"
+src/templates/w10_lookup_param_store_member.cpp,{A4}_FromParamNode,TENTATIVE,"param node lookup wrapped in temp; func_@A4@(D_@A5@, temp+0x14); copies D_@A5@ field to this"
+src/templates/w20_o0_sq_getc_ptr_set.cpp,{A2}_SqGetterGlue,TENTATIVE,"guard {func_@A0@(L), L}; x = func_@A2@(func_@A1@()); func_@A3@(L, x); returns 1; only A2 varies"
+src/templates/w3_register_new_vec3_obj_x3_b00862240.cpp,{A0}_NewAndRegister3,TENTATIVE,"three func_0010C250(list, key, new C_(vec3)) on overlay base; first class C_@A0@; register role from header"
+src/templates/w20_o0_sq_getc_u8_set.cpp,{A2}_SqGetterGlueU8,TENTATIVE,"guard {func_@A0@(L), L}; x = (u8)func_@A2@(func_@A1@()); func_@A3@(L, x); returns 1; only A2 varies"
+src/templates/w9_change_anim_if_differs.cpp,{A1}_IfIdChanged,STRONG HYPOTHESIS,"if member obj and (force or func_@A0@(obj) != id): func_@A1@(this, id), func_@A2@(obj, id, ...)"
+src/templates/w12_sq_new_object.cpp,{A0}_SqConstructor,TENTATIVE,"SQFUNCTION: operator new + ctor func_@A0@, tag registration, bind to slot 1 with finaliser func_@A4@"
+src/templates/w4_if_not_call_then_call5.cpp,{A0}_IfNotThenCall,STRONG HYPOTHESIS,"if (!func_@A0@(this)) func_@A1@(this + N0, N1, N2, 0, 0)"
+src/templates/w4_query_member_then_call.cpp,{A0}_OnMemberThenCall,STRONG HYPOTHESIS,"r = func_@A0@(this->mN0); func_@A1@(this, arg); return r"
+src/templates/w17_sp_new_L2_m70m80m90mA0.cpp,{A3}_MakeSharedPtr,STRONG HYPOTHESIS,returns shared_ptr(new C_@A3@) with members 0x70..0xA0; C_@A3@ is T
+src/templates/w4_member_vcall_s90_then_call.cpp,{A0}_OnMemberV90,STRONG HYPOTHESIS,func_@A0@(this->mN0->virtual at vtable +0x90())
+src/templates/w17_sp_new_L2_m70m80.cpp,{A3}_MakeSharedPtr,STRONG HYPOTHESIS,returns shared_ptr(new C_@A3@) with members 0x70/0x80; C_@A3@ is T
+src/templates/w4_flag_member_branch_call.cpp,{A1}_IfFlagClear,STRONG HYPOTHESIS,if (this->mN0) func_@A0@(this->mN1); else func_@A1@(this)
+src/templates/w6_if_call_set_flag_call_ret1.cpp,{A1}_IfCheckSetFlag,STRONG HYPOTHESIS,"if func_@A0@(this): member N0 = 1, func_@A1@(this, D_@A2@), return 1; else 0"
+src/templates/w19_sp_new_chain3_zero2b.cpp,{A0}_MakeSharedPtr,STRONG HYPOTHESIS,returns shared_ptr(new C_@A0@) over 3-level chain; C_@A0@ is T
+src/templates/w13_leaf_tail_call_sdata_only.cpp,{A0}_OnGlobal,STRONG HYPOTHESIS,"tail call func_@A0@(D_@A1@), D_@A1@ small-data word"
+src/templates/w12_tail_call_a_a_b.cpp,{A0}_InPlace,STRONG HYPOTHESIS,"tail call return func_@A0@(a, a, b)"
+src/templates/w20_gp_call_add4_call_s8.cpp,{A2}_WithS8Lookup,TENTATIVE,"func_@A2@(self, (s8)func_@A1@(func_@A0@(D_@A3@) + 4)); only A2 varies"
+src/templates/w10_sp_new_L4_m60_enmday.cpp,{A4}_MakeSharedPtr,STRONG HYPOTHESIS,returns shared_ptr(new C_@A4@()); C_@A4@ is the most-derived T of the 4-level chain
+src/templates/w10_sp_new_L3_m70.cpp,{A3}_MakeSharedPtr,STRONG HYPOTHESIS,returns shared_ptr(new C_@A3@()); C_@A3@ is the most-derived T
+src/templates/w19_sp_new_heap_inline3_zero2_n.cpp,{A2}_MakeSharedPtr,STRONG HYPOTHESIS,returns shared_ptr(new C_@A2@()) between heap push(2)/pop; C_@A2@ is T
+src/templates/w19_sp_new_ctor_arg_call.cpp,{A0}_MakeSharedPtr,STRONG HYPOTHESIS,returns shared_ptr(new C_@A0@()); C_@A0@ is T
+src/templates/w19_sp_new_chain3_zero2.cpp,{A0}_MakeSharedPtr,STRONG HYPOTHESIS,returns shared_ptr(new C_@A0@()); C_@A0@ is the most-derived T
+src/templates/w17_sp_new_L2_m80.cpp,{A3}_MakeSharedPtr,STRONG HYPOTHESIS,returns shared_ptr(new C_@A3@()); C_@A3@ is the most-derived T
+src/templates/w19_sp_new_chain4_zero2.cpp,{A0}_MakeSharedPtr,STRONG HYPOTHESIS,returns shared_ptr(new C_@A0@()); C_@A0@ is the most-derived T
+src/templates/w10_sp_new_heap_m.cpp,{A2}_MakeSharedPtr,STRONG HYPOTHESIS,returns shared_ptr(new C_@A2@()) between heap push(2)/pop; C_@A2@ is T
+src/templates/w10_sp_new_heap_rw3.cpp,{A2}_MakeSharedPtr,STRONG HYPOTHESIS,"returns shared_ptr(new C_@A2@(a0, a1, a2)) between heap push(2)/pop; C_@A2@ is T"
+src/templates/w9_boost_shared_ptr_new_heap_t30_ovl.cpp,{A2}_MakeSharedPtr,STRONG HYPOTHESIS,"returns shared_ptr(new C_@A2@(s, c)) between heap push(2)/pop; C_@A2@ is T"
+src/templates/w12_call_twice_result.cpp,{A2}_InPlaceOnGlobal,TENTATIVE,"x = func_@A1@(global word); func_@A2@(x, x, arg); A1 shared by all instances"
+src/templates/w10_call_with_strlen.cpp,{A1}_WithStrLen,TENTATIVE,"forwards (a, s, b) to func_@A1@ plus func_@A0@(s); strlen role of A0 from header only"
+src/templates/w12_call_idx_sign_to_pm1.cpp,{A0}_ToPlusMinus1,STRONG HYPOTHESIS,"returns 1 if func_@A0@(a, N0) >= 0, else -1"
+src/templates/w4_local40_fill_then_use2.cpp,{A0}_MultiplySelf,STRONG HYPOTHESIS,"tmp 4x4 built by func_@A0@(&tmp); Matrix4_Multiply(this, this, &tmp)"
+src/templates/w19_angle_to_s32_call_then_call.cpp,{A0}_MultiplySelfRad,STRONG HYPOTHESIS,"tmp = func_@A0@(&t, rad * 65536/(2*pi)); Matrix4_Multiply(this, this, &t)"
+src/templates/w20_lookup_gp_toggle_ret1.cpp,{A1}_LookupThenCall,TENTATIVE,"s = func_@A1@(func_@A0@(this), u16 field); gp calls; if s returns func_@A4@(this) else 1"
+src/templates/w16_v3_call_seq5.cpp,{A2}_SqNewSlot,TENTATIVE,"sq_pushobject, sq_pushstring(key), func_@A2@(h, a, vec3, 0), sq_newslot(h, -3, 0), func_@A4@(h)"
+src/templates/w16_fwd_v3_s8_call.cpp,{A1}_ForwardRetSelf,TENTATIVE,"func_@A1@(this->unk0, *func_@A0@(&this->unk8), 0, vec3 copy, x); returns this"
+src/templates/w12_return_value_from_init.cpp,{A1}_ByValue,STRONG HYPOTHESIS,C_@A0@ tmp; func_@A1@(&tmp); returns tmp by value
+src/templates/w12_return_value_from_init2.cpp,{A1}_ByValue,STRONG HYPOTHESIS,"C_@A0@ tmp; func_@A1@(&tmp, a, b); returns tmp by value"
+src/templates/w20_call_get_then_call_if_nz.cpp,{A1}_OnResultIfNonNull,STRONG HYPOTHESIS,r = func_@A0@(); if (r) func_@A1@(r)
+src/templates/w20_call_get1_then_call_if_nz.cpp,{A1}_OnResultIfNonNull,STRONG HYPOTHESIS,"r = func_@A0@(a, 0); if (r) func_@A1@(r)"
+src/templates/w17_guard_handle_change.cpp,{A1}_IfChanged,TENTATIVE,"if handle set and not (c == 0 and a == func_@A0@(h)): func_@A1@(this, a), func_@A2@(h, ...)"
+src/templates/w13_leaf_tail_call_sdata_arg2.cpp,{A0}_OnGlobal,STRONG HYPOTHESIS,"tail call func_@A0@(gp global word, a, b)"
+src/templates/w20_h_00536960.cpp,{A0}_OnGlobal,STRONG HYPOTHESIS,"returns func_@A0@(global word, p0, p1, p2)"
+src/templates/w4_call_int_ret1.cpp,{A0}_ConstArgRet1,STRONG HYPOTHESIS,"func_@A0@(a, N0); returns 1"
+src/templates/w19_get_or_throw_first.cpp,{A0}_DerefOrThrow,STRONG HYPOTHESIS,p = func_@A0@(); if null throw boost_bad_any_cast; returns s32 at p
+src/templates/w19_get_or_throw_first_u8.cpp,{A0}_DerefU8OrThrow,STRONG HYPOTHESIS,p = func_@A0@(); if null throw boost_bad_any_cast; returns u8 at p
+src/templates/w12_fwd_vec3_byval.cpp,{A0}_Forward,STRONG HYPOTHESIS,"returns func_@A0@(a, v) with vec3 v passed on by value"
+src/templates/w12_pair_result_call4.cpp,{A1}_From{A0},STRONG HYPOTHESIS,"r = func_@A0@(this) (8-byte result); func_@A1@(r.a, r.b, this, 2)"
+src/templates/w20_sq_push_u64_reg_cfunc.cpp,{A4}_SqRegisterFunc,TENTATIVE,"sq_pushobject, sq_pushstring(name), 4-byte userdata, func_@A5@(L, func_@A4@, 1), sq_newslot; A5 role not named"
+src/templates/w20_idx_advance_while_pred.cpp,{A1}_AndAdvance,TENTATIVE,"func_@A1@(o, a); ++index; while index < limit and func_@A2@(o + 0xC, index) ++index; returns o"
+src/templates/w3_register_new_vec3_obj_x3_b00866670.cpp,{A0}_And{A3}_And{A6}_NewAndRegister,TENTATIVE,"three func_0010C250(list, key, new C_(vec3)) calls for C_@A0@, C_@A3@, C_@A6@; register role from header"
+src/templates/w12_push_vec3_then_callback.cpp,{A0}_PushVec3Callback,TENTATIVE,"copies vec3 into func_00116E70(self, 12) block, then func_00117E60(self, func_@A0@, arg + 1)"
+src/templates/w9_flag_then_name_check.cpp,{A3}_IfNameMatch,TENTATIVE,"if func_@A0@(this): set flag; if func_@A1@(member, D_@A2@) then func_@A3@(this, D_@A2@); compare role of A1 assumed"
+src/templates/w20_new_n40_from_tmp40_store.cpp,{A0}_NewFromTemp,TENTATIVE,"tmp = func_@A0@(*a, *b); p = new N0 bytes; func_@A1@(p, tmp) if non-null; *out = p"
+src/templates/w9_turn_toward_call_scale.cpp,{A3}_TurnScaled,TENTATIVE,"angle += func_@A3@(this, angle, want, lim); then func_@A4@; two fields scaled by scale; A2, A4 also vary"
+src/templates/w20_g_0028CDC0.cpp,{A0}_Then{A1},STRONG HYPOTHESIS,calls func_@A0@() then func_@A1@(); results unused
+src/templates/w9_node_query_temp_dtor.cpp,{A4}_WithNodeQuery,TENTATIVE,"t = func_@A3@(nested func_@A2@/func_@A1@ lookups); func_@A4@(global, t.unk14)"
+src/templates/w9_msg_set_pose_change.cpp,{A7}_OnMsg,TENTATIVE,"message handler: stores msg fields, pose calls, then func_@A7@(this, D_@A8@) (state change per header); returns 1"
+src/templates/w12_call_two_outs_ret_this.cpp,{A0}_DiscardOutsRetThis,STRONG HYPOTHESIS,"func_@A0@(this, &a, &b) with outs unused; returns this"
+src/templates/w12_call_sdata_then_call_arg.cpp,{A1}_ResultWithArg,TENTATIVE,"func_@A2@(func_@A1@(gp global word), arg); A2 shared by all instances"
+src/templates/w20_owner_flag_zero_call.cpp,{A1}_IfByteClear,STRONG HYPOTHESIS,if func_@A0@(this)[N0] == 0 then func_@A1@(this)
+src/templates/w19_map_find_if_found_call.cpp,{A1}_IfKeyFound,STRONG HYPOTHESIS,"func_@A0@(&it, map at +4, &key); if it != end: func_@A1@(node value, x)"
+src/templates/w20_h_00312580.cpp,{A0}_BuildAndApply,TENTATIVE,"func_@A0@(&tmp16, *p1, *p2); func_@A1@(p0, &tmp16); roles unknown"
+src/templates/w12_value_if_enabled_named.cpp,{A0}_IfEnabledNamed,TENTATIVE,0 unless enabled and (s null or name match); then obj ? func_@A0@(obj) : 0
+src/templates/w13_leaf_tail_call_a_b_0.cpp,{A0}_WithZero,STRONG HYPOTHESIS,"tail call func_@A0@(a, b, 0)"
+src/templates/w20_tmp16_vptr_c_call_ret0.cpp,{A2}_SqConstruct,TENTATIVE,"func_@A2@(tmp, *a, func_@A0@(b)); CVectorSq_Construct4(self, tmp); returns 0"
+src/templates/w20_sq_check2_get_call_else_err.cpp,{A4}_SqGlue,TENTATIVE,"arg count check, func_@A3@ reads int, func_@A4@(self, v); else sq_throwerror(L, D_@A2@)"
+src/templates/w19_tmp_pair_call_getter_b10.cpp,{A1}_WithTemps,TENTATIVE,"func_@A1@(t1, func_@A0@()); func_@A2@(t2, b->unk10, t1); temps destroyed, results unused"
+src/templates/w15_sqplus_call_i_ud1.cpp,{A0}_SqDispatchPmfRetInt,TENTATIVE,SqPlus PMF call with userdata arg typed by tag func_@A0@; int result pushed; method itself not a placeholder

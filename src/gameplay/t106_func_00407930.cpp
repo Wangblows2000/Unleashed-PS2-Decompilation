@@ -44,7 +44,7 @@ extern "C" char D_007C2DE0[];
 extern "C" void func_0051D470(D40*, void*, s32, s32, f32);
 extern "C" M40 func_001FA3D0(f32, f32, f32);
 extern "C" M40 func_001FA450(f32, f32, f32);
-extern "C" void func_001F9E70(M40*, const M40&);
+extern "C" void Matrix4_Multiply_InPlace(M40*, const M40&);
 extern "C" Q40 func_00516E40(const Q40&);
 extern "C" M40 func_001FA1B0(const Q40&);
 extern "C" void func_00406DF0(void*, CVector);
@@ -59,9 +59,9 @@ static inline M40 calc(T407930* s) {
     d.z *= 100.0f;
     d.y = d.y * -1.0f;
     M40 r(D_007C2DE0);
-    func_001F9E70(&r, func_001FA3D0(d.sx, d.sy, d.sz));
-    func_001F9E70(&r, func_001FA450(d.x, d.y, d.z));
-    func_001F9E70(&r, func_001FA1B0(func_00516E40(d.q)));
+    Matrix4_Multiply_InPlace(&r, func_001FA3D0(d.sx, d.sy, d.sz));
+    Matrix4_Multiply_InPlace(&r, func_001FA450(d.x, d.y, d.z));
+    Matrix4_Multiply_InPlace(&r, func_001FA1B0(func_00516E40(d.q)));
     return r;
 }
 static inline void setMat(T407930* s, M40 m) { s->mA0 = m; s->bE4 = 1; }

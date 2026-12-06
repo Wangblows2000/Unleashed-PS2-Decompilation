@@ -46,18 +46,18 @@ extern "C" void func_0098A8C0(void);
 extern "C" void func_0098A980(void);
 extern "C" void func_0098A9F0(void);
 extern "C" void func_00992360(void);
-extern "C" void func_00992A70(void);
+extern "C" void BossDarkGaiaSecond_CStateWait_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND(void);
 extern "C" void func_00992BF0(void);
-extern "C" void func_00992D70(void);
+extern "C" void BossDarkGaiaSecond_CStateDamage_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND(void);
 extern "C" void boost_detail_sp_counted_impl_p_Message_MsgDamage_vfunc00_GAIA_2ND_MakeFunction0_GAIA_2ND(void);
-extern "C" void func_00993070(void);
-extern "C" void func_009931F0(void);
-extern "C" void func_00993370(void);
-extern "C" void func_009934F0(void);
-extern "C" void func_00993670(void);
+extern "C" void BossDarkGaiaSecond_CStatePRockHitFront_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND(void);
+extern "C" void BossDarkGaiaSecond_CStatePRockHit_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND(void);
+extern "C" void BossDarkGaiaSecond_CStateDie_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND(void);
+extern "C" void BossDarkGaiaSecond_CStateRoar_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND(void);
+extern "C" void BossDarkGaiaSecond_CStatePiyo_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND(void);
 extern "C" void func_009937F0(void);
-extern "C" void func_00993970(void);
-extern "C" void func_00993AF0(void);
+extern "C" void BossDarkGaiaSecond_CStateAtkNormal_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND(void);
+extern "C" void BossDarkGaiaSecond_CStateAtk7_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND(void);
 extern "C" void func_00993C70(void);
 extern "C" void func_00994490(void);
 extern "C" void CVector_Construct_GAIA_2ND(void);
@@ -341,7 +341,7 @@ L009842E8:
     addiu a0, sp, 0x390
     jal func_00992360
     addiu a1, a1, -0x2718
-    jal func_00992A70
+    jal BossDarkGaiaSecond_CStateWait_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND
     addiu a0, sp, 0x1F0
     addiu a0, s0, 0xAD8
     addiu a1, sp, 0x390
@@ -393,7 +393,7 @@ L00984454:
     addiu a0, sp, 0x370
     jal func_00992360
     addiu a1, a1, -0x2700
-    jal func_00992D70
+    jal BossDarkGaiaSecond_CStateDamage_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND
     addiu a0, sp, 0x1B0
     addiu a0, s0, 0xAD8
     addiu a1, sp, 0x370
@@ -445,7 +445,7 @@ L00984514:
     addiu a0, sp, 0x350
     jal func_00992360
     addiu a1, a1, -0x26E8
-    jal func_00993070
+    jal BossDarkGaiaSecond_CStatePRockHitFront_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND
     addiu a0, sp, 0x170
     addiu a0, s0, 0xAD8
     addiu a1, sp, 0x350
@@ -471,7 +471,7 @@ L00984574:
     addiu a0, sp, 0x340
     jal func_00992360
     addiu a1, a1, -0x26D8
-    jal func_009931F0
+    jal BossDarkGaiaSecond_CStatePRockHit_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND
     addiu a0, sp, 0x150
     addiu a0, s0, 0xAD8
     addiu a1, sp, 0x340
@@ -497,7 +497,7 @@ L009845D4:
     addiu a0, sp, 0x330
     jal func_00992360
     addiu a1, a1, -0x26C8
-    jal func_00993370
+    jal BossDarkGaiaSecond_CStateDie_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND
     addiu a0, sp, 0x130
     addiu a0, s0, 0xAD8
     addiu a1, sp, 0x330
@@ -523,7 +523,7 @@ L00984634:
     addiu a0, sp, 0x320
     jal func_00992360
     addiu a1, a1, -0x26C0
-    jal func_009934F0
+    jal BossDarkGaiaSecond_CStateRoar_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND
     addiu a0, sp, 0x110
     addiu a0, s0, 0xAD8
     addiu a1, sp, 0x320
@@ -549,7 +549,7 @@ L00984694:
     addiu a0, sp, 0x310
     jal func_00992360
     addiu a1, a1, -0x26B8
-    jal func_00993670
+    jal BossDarkGaiaSecond_CStatePiyo_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND
     addiu a0, sp, 0xF0
     addiu a0, s0, 0xAD8
     addiu a1, sp, 0x310
@@ -601,7 +601,7 @@ L00984754:
     addiu a0, sp, 0x2F0
     jal func_00992360
     addiu a1, a1, -0x26A0
-    jal func_00993970
+    jal BossDarkGaiaSecond_CStateAtkNormal_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND
     addiu a0, sp, 0xB0
     addiu a0, s0, 0xAD8
     addiu a1, sp, 0x2F0
@@ -627,7 +627,7 @@ L009847B4:
     addiu a0, sp, 0x2E0
     jal func_00992360
     addiu a1, a1, -0x2690
-    jal func_00993AF0
+    jal BossDarkGaiaSecond_CStateAtk7_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND
     addiu a0, sp, 0x90
     addiu a0, s0, 0xAD8
     addiu a1, sp, 0x2E0

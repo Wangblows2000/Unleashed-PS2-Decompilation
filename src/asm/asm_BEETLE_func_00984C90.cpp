@@ -25,16 +25,16 @@ extern "C" void func_00517E30(void);
 extern "C" void func_00539F80(void);
 extern "C" void func_0067ECC8(void);
 extern "C" void func_0098D2F0(void);
-extern "C" void func_0098DE40(void);
-extern "C" void func_0098DFC0(void);
-extern "C" void func_0098E140(void);
-extern "C" void func_0098E2C0(void);
-extern "C" void func_0098E440(void);
-extern "C" void func_0098E5C0(void);
-extern "C" void func_0098E740(void);
-extern "C" void func_0098E8C0(void);
-extern "C" void func_0098EA40(void);
-extern "C" void func_0098EBC0(void);
+extern "C" void BossEggBeetle_CStateFootWork_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE(void);
+extern "C" void BossEggBeetle_CStateDice_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE(void);
+extern "C" void BossEggBeetle_CStateScissor_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE(void);
+extern "C" void BossEggBeetle_CStateDamage_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE(void);
+extern "C" void BossEggBeetle_CStatePushedDamage_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE(void);
+extern "C" void BossEggBeetle_CStateDie_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE(void);
+extern "C" void BossEggBeetle_CStateFootWork2D_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE(void);
+extern "C" void BossEggBeetle_CStateMissile2D_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE(void);
+extern "C" void BossEggBeetle_CStateScissors2DSide_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE(void);
+extern "C" void BossEggBeetle_CStateScissors2DFront_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE(void);
 extern "C" void func_0098F3A0(void);
 extern "C" void BossEggBeetleDice_Construct_BEETLE(void);
 #pragma schedule off
@@ -608,7 +608,7 @@ L00984F04:
     addiu a0, sp, 0x230
     jal func_0098D2F0
     addiu a1, a1, 0x7938
-    jal func_0098DE40
+    jal BossEggBeetle_CStateFootWork_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE
     addiu a0, sp, 0x160
     addiu a0, s0, 0x9DC
     addiu a1, sp, 0x230
@@ -634,7 +634,7 @@ L009855AC:
     addiu a0, sp, 0x220
     jal func_0098D2F0
     addiu a1, a1, 0x7948
-    jal func_0098DFC0
+    jal BossEggBeetle_CStateDice_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE
     addiu a0, sp, 0x140
     addiu a0, s0, 0x9DC
     addiu a1, sp, 0x220
@@ -660,7 +660,7 @@ L0098560C:
     addiu a0, sp, 0x210
     jal func_0098D2F0
     addiu a1, a1, 0x7950
-    jal func_0098E140
+    jal BossEggBeetle_CStateScissor_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE
     addiu a0, sp, 0x120
     addiu a0, s0, 0x9DC
     addiu a1, sp, 0x210
@@ -686,7 +686,7 @@ L0098566C:
     addiu a0, sp, 0x200
     jal func_0098D2F0
     addiu a1, a1, 0x7918
-    jal func_0098E2C0
+    jal BossEggBeetle_CStateDamage_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE
     addiu a0, sp, 0x100
     addiu a0, s0, 0x9DC
     addiu a1, sp, 0x200
@@ -712,7 +712,7 @@ L009856CC:
     addiu a0, sp, 0x1F0
     jal func_0098D2F0
     addiu a1, a1, 0x7928
-    jal func_0098E440
+    jal BossEggBeetle_CStatePushedDamage_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE
     addiu a0, sp, 0xE0
     addiu a0, s0, 0x9DC
     addiu a1, sp, 0x1F0
@@ -738,7 +738,7 @@ L0098572C:
     addiu a0, sp, 0x1E0
     jal func_0098D2F0
     addiu a1, a1, 0x7920
-    jal func_0098E5C0
+    jal BossEggBeetle_CStateDie_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE
     addiu a0, sp, 0xC0
     addiu a0, s0, 0x9DC
     addiu a1, sp, 0x1E0
@@ -764,7 +764,7 @@ L0098578C:
     addiu a0, sp, 0x1D0
     jal func_0098D2F0
     addiu a1, a1, 0x7958
-    jal func_0098E740
+    jal BossEggBeetle_CStateFootWork2D_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE
     addiu a0, sp, 0xA0
     addiu a0, s0, 0x9DC
     addiu a1, sp, 0x1D0
@@ -790,7 +790,7 @@ L009857EC:
     addiu a0, sp, 0x1C0
     jal func_0098D2F0
     addiu a1, a1, 0x7968
-    jal func_0098E8C0
+    jal BossEggBeetle_CStateMissile2D_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE
     addiu a0, sp, 0x80
     addiu a0, s0, 0x9DC
     addiu a1, sp, 0x1C0
@@ -816,7 +816,7 @@ L0098584C:
     addiu a0, sp, 0x1B0
     jal func_0098D2F0
     addiu a1, a1, 0x7978
-    jal func_0098EA40
+    jal BossEggBeetle_CStateScissors2DSide_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE
     addiu a0, sp, 0x60
     addiu a0, s0, 0x9DC
     addiu a1, sp, 0x1B0
@@ -842,7 +842,7 @@ L009858AC:
     addiu a0, sp, 0x1A0
     jal func_0098D2F0
     addiu a1, a1, 0x7990
-    jal func_0098EBC0
+    jal BossEggBeetle_CStateScissors2DFront_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE
     addiu a0, sp, 0x40
     addiu a0, s0, 0x9DC
     addiu a1, sp, 0x1A0

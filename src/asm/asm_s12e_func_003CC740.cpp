@@ -4,8 +4,8 @@ extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_00168CE0(void);
 extern "C" void func_001F93A0(void);
 extern "C" void func_001F9760(void);
-extern "C" void func_003CD630(void);
-extern "C" void func_003CD7E0(void);
+extern "C" void Message_MsgGetHorzVelocity_MakeSharedPtr(void);
+extern "C" void Message_MsgGetMaxSpeed_MakeSharedPtr(void);
 extern "C" void Message_MsgChaosEnergyLevel_MakeSharedPtr(void);
 #pragma schedule off
 extern "C" asm void CSonicFovAnimPlugin_vfunc00(void) {
@@ -32,7 +32,7 @@ L003CC76C:
     daddu a0, s1, zero
     lw s0, 0x344(v0)
     daddu s2, v0, zero
-    jal func_003CD630
+    jal Message_MsgGetHorzVelocity_MakeSharedPtr
     addiu a0, sp, 0xA0
     lw v1, 0xA0(sp)
     lw v0, 0xA4(sp)
@@ -104,7 +104,7 @@ L003CC830:
     jalr ra, t9
     daddu a0, s3, zero
 L003CC8A8:
-    jal func_003CD7E0
+    jal Message_MsgGetMaxSpeed_MakeSharedPtr
     addiu a0, sp, 0x98
     lw v1, 0x98(sp)
     lw v0, 0x9C(sp)

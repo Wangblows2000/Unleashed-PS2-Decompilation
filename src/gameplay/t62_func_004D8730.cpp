@@ -15,14 +15,14 @@ struct T62Fn {
 };
 class CO_000DCC90_000D2760 { public: CO_000DCC90_000D2760(s32 v); ~CO_000DCC90_000D2760(); char pad[0x10]; };
 extern "C" s32 D_00804F98[];
-extern "C" T62Fn func_004D9020();
+extern "C" T62Fn EnmDarkGaiaEye_CStateStandby_MakeSharedPtr_MakeFunction0();
 extern "C" void func_00161CB0(UnkVirt_004D8730* m, CO_000DCC90_000D2760* a, T62Fn* f);
 extern "C" void func_00163B50(UnkVirt_004D8730* m);
 extern "C" void func_004D8730(T62Owner* s) {
     s->m.v2(s);
     {
         CO_000DCC90_000D2760 a(D_00804F98[0]);
-        T62Fn f = func_004D9020();
+        T62Fn f = EnmDarkGaiaEye_CStateStandby_MakeSharedPtr_MakeFunction0();
         func_00161CB0(&s->m, &a, &f);
     }
     func_00163B50(&s->m);

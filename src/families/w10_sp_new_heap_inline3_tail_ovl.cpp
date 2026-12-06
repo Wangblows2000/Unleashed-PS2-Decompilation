@@ -8,7 +8,7 @@
 // for overlay members that use their own module's copies of the sp_counted_base / exception / bad_alloc vtables
 // (weak vtables emitted per module): 0084A720 sp_counted_base, 0084A6A0 exception, 0084A6B0 bad_alloc, 000D15C0 throw_exception,
 // 000E9D30 sp_enable_shared_from_this. Heap push/pop 0x000D6480 / 0x000D64A0 are main-executable functions.
-// SYMBOL: func_001E8B50
+// SYMBOL: Message_MsgGetForwardPathIsWallWalk_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -63,7 +63,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgGetForwardPathIsWallWalk* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001E8B50() {
+extern "C" UnkSharedPtr Message_MsgGetForwardPathIsWallWalk_MakeSharedPtr() {
     HeapStack_Push(2);
     Message_MsgGetForwardPathIsWallWalk* p = new Message_MsgGetForwardPathIsWallWalk();
     HeapStack_Pop();
@@ -78,7 +78,7 @@ extern "C" UnkSharedPtr func_001E8B50() {
 // for overlay members that use their own module's copies of the sp_counted_base / exception / bad_alloc vtables
 // (weak vtables emitted per module): 0084A720 sp_counted_base, 0084A6A0 exception, 0084A6B0 bad_alloc, 000D15C0 throw_exception,
 // 000E9D30 sp_enable_shared_from_this. Heap push/pop 0x000D6480 / 0x000D64A0 are main-executable functions.
-// SYMBOL: func_002ADF70
+// SYMBOL: Message_MsgGetMaxPathLength_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -133,7 +133,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgGetMaxPathLength* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_002ADF70() {
+extern "C" UnkSharedPtr Message_MsgGetMaxPathLength_MakeSharedPtr() {
     HeapStack_Push(2);
     Message_MsgGetMaxPathLength* p = new Message_MsgGetMaxPathLength();
     HeapStack_Pop();
@@ -148,7 +148,7 @@ extern "C" UnkSharedPtr func_002ADF70() {
 // for overlay members that use their own module's copies of the sp_counted_base / exception / bad_alloc vtables
 // (weak vtables emitted per module): 0084A720 sp_counted_base, 0084A6A0 exception, 0084A6B0 bad_alloc, 000D15C0 throw_exception,
 // 000E9D30 sp_enable_shared_from_this. Heap push/pop 0x000D6480 / 0x000D64A0 are main-executable functions.
-// SYMBOL: func_003BAF70
+// SYMBOL: Message_MsgGetBattleChain_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -203,7 +203,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgGetBattleChain* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_003BAF70() {
+extern "C" UnkSharedPtr Message_MsgGetBattleChain_MakeSharedPtr() {
     HeapStack_Push(2);
     Message_MsgGetBattleChain* p = new Message_MsgGetBattleChain();
     HeapStack_Pop();
@@ -218,7 +218,7 @@ extern "C" UnkSharedPtr func_003BAF70() {
 // for overlay members that use their own module's copies of the sp_counted_base / exception / bad_alloc vtables
 // (weak vtables emitted per module): 0084A720 sp_counted_base, 0084A6A0 exception, 0084A6B0 bad_alloc, 000D15C0 throw_exception,
 // 000E9D30 sp_enable_shared_from_this. Heap push/pop 0x000D6480 / 0x000D64A0 are main-executable functions.
-// SYMBOL: func_003BB080
+// SYMBOL: Message_MsgGetBattleStatus_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -273,7 +273,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgGetBattleStatus* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_003BB080() {
+extern "C" UnkSharedPtr Message_MsgGetBattleStatus_MakeSharedPtr() {
     HeapStack_Push(2);
     Message_MsgGetBattleStatus* p = new Message_MsgGetBattleStatus();
     HeapStack_Pop();
@@ -288,7 +288,7 @@ extern "C" UnkSharedPtr func_003BB080() {
 // for overlay members that use their own module's copies of the sp_counted_base / exception / bad_alloc vtables
 // (weak vtables emitted per module): 0084A720 sp_counted_base, 0084A6A0 exception, 0084A6B0 bad_alloc, 000D15C0 throw_exception,
 // 000E9D30 sp_enable_shared_from_this. Heap push/pop 0x000D6480 / 0x000D64A0 are main-executable functions.
-// SYMBOL: func_003CD7E0
+// SYMBOL: Message_MsgGetMaxSpeed_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -343,7 +343,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgGetMaxSpeed* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_003CD7E0() {
+extern "C" UnkSharedPtr Message_MsgGetMaxSpeed_MakeSharedPtr() {
     HeapStack_Push(2);
     Message_MsgGetMaxSpeed* p = new Message_MsgGetMaxSpeed();
     HeapStack_Pop();
@@ -358,7 +358,7 @@ extern "C" UnkSharedPtr func_003CD7E0() {
 // for overlay members that use their own module's copies of the sp_counted_base / exception / bad_alloc vtables
 // (weak vtables emitted per module): 0084A720 sp_counted_base, 0084A6A0 exception, 0084A6B0 bad_alloc, 000D15C0 throw_exception,
 // 000E9D30 sp_enable_shared_from_this. Heap push/pop 0x000D6480 / 0x000D64A0 are main-executable functions.
-// SYMBOL: func_003CD960
+// SYMBOL: Message_MsgGetPlayerGimmickUsageCondition_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -413,7 +413,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgGetPlayerGimmickUsageCondition* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_003CD960() {
+extern "C" UnkSharedPtr Message_MsgGetPlayerGimmickUsageCondition_MakeSharedPtr() {
     HeapStack_Push(2);
     Message_MsgGetPlayerGimmickUsageCondition* p = new Message_MsgGetPlayerGimmickUsageCondition();
     HeapStack_Pop();
@@ -428,7 +428,7 @@ extern "C" UnkSharedPtr func_003CD960() {
 // for overlay members that use their own module's copies of the sp_counted_base / exception / bad_alloc vtables
 // (weak vtables emitted per module): 0084A720 sp_counted_base, 0084A6A0 exception, 0084A6B0 bad_alloc, 000D15C0 throw_exception,
 // 000E9D30 sp_enable_shared_from_this. Heap push/pop 0x000D6480 / 0x000D64A0 are main-executable functions.
-// SYMBOL: func_003CDAE0
+// SYMBOL: Message_MsgGetHomingTargetID_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -483,7 +483,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgGetHomingTargetID* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_003CDAE0() {
+extern "C" UnkSharedPtr Message_MsgGetHomingTargetID_MakeSharedPtr() {
     HeapStack_Push(2);
     Message_MsgGetHomingTargetID* p = new Message_MsgGetHomingTargetID();
     HeapStack_Pop();

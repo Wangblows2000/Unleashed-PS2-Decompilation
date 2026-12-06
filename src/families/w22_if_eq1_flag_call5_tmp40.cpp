@@ -8,7 +8,7 @@
 #include "common.h"
 extern "C" void func_000D9530(void* p);
 extern "C" void func_001FA500(void* t, void* a, void* b);
-extern "C" void func_001F9E70(void* t, void* a);
+extern "C" void Matrix4_Multiply_InPlace(void* t, void* a);
 extern "C" void func_000D9650(void* t, void* a, void* b, u32 c, u32 d);
 extern "C" void EnmAirChaserLaser_vfunc05_ENM_DAY(u8* self) {
     if (*(s32*)(self + 764) == 1) {
@@ -16,8 +16,8 @@ extern "C" void EnmAirChaserLaser_vfunc05_ENM_DAY(u8* self) {
             func_000D9530(self + 400);
             u8 tmp[0x40];
             func_001FA500(tmp, self + 496, self + 560);
-            func_001F9E70(tmp, self + 624);
-            func_001F9E70(tmp, self + 688);
+            Matrix4_Multiply_InPlace(tmp, self + 624);
+            Matrix4_Multiply_InPlace(tmp, self + 688);
             func_000D9650(tmp, self + 80, self + 424, 0x80000000, 0);
         }
     }

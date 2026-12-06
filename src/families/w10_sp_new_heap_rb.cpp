@@ -8,7 +8,7 @@
 // 0084A630, 0084A640, 008520A8) with fields from +0x10: rb.
 // Overlay copies of the boost vtables: 00852090 sp_counted_impl_p, 0084A720 sp_counted_base, 0084A6A0 exception, 0084A6B0 bad_alloc;
 // 000D15C0 throw_exception, 000E9D30 sp_enable_shared_from_this. Field meanings UNKNOWN.
-// SYMBOL: func_0029A610
+// SYMBOL: Message_MsgEnablePlayerPad_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -66,7 +66,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgEnablePlayerPad* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0029A610(const u8& a0) {
+extern "C" UnkSharedPtr Message_MsgEnablePlayerPad_MakeSharedPtr(const u8& a0) {
     HeapStack_Push(2);
     Message_MsgEnablePlayerPad* p = new Message_MsgEnablePlayerPad(a0);
     HeapStack_Pop();
@@ -227,7 +227,7 @@ extern "C" UnkSharedPtr func_00927850(const u8& a0) {
 // 0086DB50, 0086DB10, 0086DF48) with fields from +0x10: rb.
 // Overlay copies of the boost vtables: 0086DF30 sp_counted_impl_p, 0086DC10 sp_counted_base, 0086DFD0 exception, 0086DFC0 bad_alloc;
 // 000D15C0 throw_exception, 00993E30 sp_enable_shared_from_this. Field meanings UNKNOWN.
-// SYMBOL: func_00994200
+// SYMBOL: Message_MsgForwardAutoRunEnableJump_MakeSharedPtr_LANCER
 #include "common.h"
 struct C_0086DC10 {
     long use_count_;
@@ -285,7 +285,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgForwardAutoRunEnableJump* p) : px(p), pn(p) { func_00993E30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00994200(const u8& a0) {
+extern "C" UnkSharedPtr Message_MsgForwardAutoRunEnableJump_MakeSharedPtr_LANCER(const u8& a0) {
     HeapStack_Push(2);
     Message_MsgForwardAutoRunEnableJump* p = new Message_MsgForwardAutoRunEnableJump(a0);
     HeapStack_Pop();

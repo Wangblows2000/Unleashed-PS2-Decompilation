@@ -43,7 +43,7 @@ extern "C" void func_004D6F90(P* p, const V& v);
 extern "C" Q func_001F8AC0(const V& axis, s32 ang);
 extern "C" M func_001FA410(const V& v);
 extern "C" M func_001FA390(const V& v);
-extern "C" void func_001F9E70(M* m, const M& r);
+extern "C" void Matrix4_Multiply_InPlace(M* m, const M& r);
 extern "C" void func_004D6C80(S* self, f32 dt) {
     if (self->on == 0) return;
     if (self->dir == 0) {
@@ -65,9 +65,9 @@ extern "C" void func_004D6C80(S* self, f32 dt) {
     self->p->q = func_001F8AC0(V(0.0f, 1.0f, 0.0f), (s32)(182.04445f * a));
     if (self->id == -1) return;
     M m(D_007C2DE0);
-    func_001F9E70(&m, func_001FA410(V(0.0f, D_00872780 + D_00873964, 0.0f)));
-    func_001F9E70(&m, func_001FA390(V(D_0087278C, D_0087278C, D_0087278C)));
-    func_001F9E70(&m, func_001FA390(V(self->t, self->t, self->t)));
+    Matrix4_Multiply_InPlace(&m, func_001FA410(V(0.0f, D_00872780 + D_00873964, 0.0f)));
+    Matrix4_Multiply_InPlace(&m, func_001FA390(V(D_0087278C, D_0087278C, D_0087278C)));
+    Matrix4_Multiply_InPlace(&m, func_001FA390(V(self->t, self->t, self->t)));
     func_002AFA30(GetMgr(), self->id, &m);
     func_002AFAE0(GetMgr(), self->id, 0);
 }

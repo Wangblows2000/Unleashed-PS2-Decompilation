@@ -24,7 +24,7 @@ extern "C" C_0086CAC8 func_001F9D00(const C_0086CAC8*);
 extern "C" C_0086CAC8 func_00985B10(const C_0086CAC8*, const C_0086CAC8*);
 extern "C" f32 func_0067B4B8(f32, f32);
 extern "C" f32 func_00278F40(S*, f32);
-extern "C" SP func_00990B90();
+extern "C" SP Message_MsgIsFrozen_MakeSharedPtr_MORAY();
 extern "C" s32 func_001ED750(G*, s32, s32);
 extern "C" u8 InvokeTargetByIdWithFileLine(void*, void*, s32, s32, SP);
 extern "C" void func_00985860(S* s) {
@@ -38,7 +38,7 @@ extern "C" void func_00985860(S* s) {
     s->wC80 = 0;
     u8 r;
     {
-        SP t = func_00990B90();
+        SP t = Message_MsgIsFrozen_MakeSharedPtr_MORAY();
         r = InvokeTargetByIdWithFileLine(s->u20, D_009A39F0, 0x310, func_001ED750(D_00872F48, 0, 0), t);
     }
     if (r) {

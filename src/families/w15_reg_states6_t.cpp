@@ -16,17 +16,17 @@
 #define W15RS6_CAT2(a, b) a##b
 #define W15RS6_CAT(a, b) W15RS6_CAT2(a, b)
 #define W15RS6_ID0_0092C140 D_00945488
-#define W15RS6_F0_0092C140 func_0092F400
+#define W15RS6_F0_0092C140 EnmEggShackle_CStateStandby_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #define W15RS6_ID1_0092C140 D_00945498
-#define W15RS6_F1_0092C140 func_0092F580
+#define W15RS6_F1_0092C140 EnmEggShackle_CStateAppear_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #define W15RS6_ID2_0092C140 D_009454A8
-#define W15RS6_F2_0092C140 func_0092F700
+#define W15RS6_F2_0092C140 EnmEggShackle_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #define W15RS6_ID3_0092C140 D_009454B8
-#define W15RS6_F3_0092C140 func_0092F880
+#define W15RS6_F3_0092C140 EnmEggShackle_CStateShackle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #define W15RS6_ID4_0092C140 D_009454C8
-#define W15RS6_F4_0092C140 func_0092FA00
+#define W15RS6_F4_0092C140 EnmEggShackle_CStateDrop_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #define W15RS6_ID5_0092C140 D_009454D8
-#define W15RS6_F5_0092C140 func_0092FB80
+#define W15RS6_F5_0092C140 EnmEggShackle_CStateBurst_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #endif
 #ifndef DEF_W15RS_008D2510_008D3660
 #define DEF_W15RS_008D2510_008D3660

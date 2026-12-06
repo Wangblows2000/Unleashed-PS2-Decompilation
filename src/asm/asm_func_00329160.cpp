@@ -21,7 +21,7 @@ extern "C" void func_001F94C0(void);
 extern "C" void func_001F9760(void);
 extern "C" void func_001F9A20(void);
 extern "C" void Message_MsgGetVelocity_MakeSharedPtr(void);
-extern "C" void func_0029A4F0(void);
+extern "C" void Message_MsgGetGroundInfo_MakeSharedPtr(void);
 extern "C" void func_002B25A0(void);
 extern "C" void Message_MsgGetCameraTargetPosition_MakeSharedPtr(void);
 extern "C" void Message_MsgGetFrontDirection_MakeSharedPtr(void);
@@ -312,7 +312,7 @@ L00329534:
 L0032957C:
     addiu a0, sp, 0x310
 L00329580:
-    jal func_0029A4F0
+    jal Message_MsgGetGroundInfo_MakeSharedPtr
     nop
     lw v1, 0x310(sp)
     lw v0, 0x314(sp)

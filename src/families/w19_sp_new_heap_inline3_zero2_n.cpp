@@ -10,7 +10,7 @@
 // shared_count(p) as in boost_shared_ptr_new (sp_counted_base 0x0084A720, impl 0084C6B0, BOOST_NO_EXCEPTIONS path with
 // delete p through virtual slot 0, bad_alloc 0x0084A6B0 : exception 0x0084A6A0), sp_enable_shared_from_this
 // 0x000E9D30. Argument types unknown (32-bit words).
-// SYMBOL: func_001928F0
+// SYMBOL: Message_MsgGet2DPath_MakeSharedPtr
 #include "common.h"
 #ifndef DEF_W13_SP_NEW_HEAP_COMMON
 #define DEF_W13_SP_NEW_HEAP_COMMON
@@ -70,7 +70,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgGet2DPath* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001928F0() {
+extern "C" UnkSharedPtr Message_MsgGet2DPath_MakeSharedPtr() {
     HeapStack_Push(2);
     Message_MsgGet2DPath* p = new Message_MsgGet2DPath();
     HeapStack_Pop();
@@ -87,7 +87,7 @@ extern "C" UnkSharedPtr func_001928F0() {
 // shared_count(p) as in boost_shared_ptr_new (sp_counted_base 0x0084A720, impl 0084F010, BOOST_NO_EXCEPTIONS path with
 // delete p through virtual slot 0, bad_alloc 0x0084A6B0 : exception 0x0084A6A0), sp_enable_shared_from_this
 // 0x000E9D30. Argument types unknown (32-bit words).
-// SYMBOL: func_001E8750
+// SYMBOL: Message_MsgGetPathContainerAndIndex_MakeSharedPtr
 #include "common.h"
 #ifndef DEF_W13_SP_NEW_HEAP_COMMON
 #define DEF_W13_SP_NEW_HEAP_COMMON
@@ -147,7 +147,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgGetPathContainerAndIndex* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001E8750() {
+extern "C" UnkSharedPtr Message_MsgGetPathContainerAndIndex_MakeSharedPtr() {
     HeapStack_Push(2);
     Message_MsgGetPathContainerAndIndex* p = new Message_MsgGetPathContainerAndIndex();
     HeapStack_Pop();
@@ -164,7 +164,7 @@ extern "C" UnkSharedPtr func_001E8750() {
 // shared_count(p) as in boost_shared_ptr_new (sp_counted_base 0x0084A720, impl 0084EFE0, BOOST_NO_EXCEPTIONS path with
 // delete p through virtual slot 0, bad_alloc 0x0084A6B0 : exception 0x0084A6A0), sp_enable_shared_from_this
 // 0x000E9D30. Argument types unknown (32-bit words).
-// SYMBOL: func_001E8950
+// SYMBOL: Message_MsgGetForwardPathController_MakeSharedPtr
 #include "common.h"
 #ifndef DEF_W13_SP_NEW_HEAP_COMMON
 #define DEF_W13_SP_NEW_HEAP_COMMON
@@ -224,7 +224,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgGetForwardPathController* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001E8950() {
+extern "C" UnkSharedPtr Message_MsgGetForwardPathController_MakeSharedPtr() {
     HeapStack_Push(2);
     Message_MsgGetForwardPathController* p = new Message_MsgGetForwardPathController();
     HeapStack_Pop();
@@ -241,7 +241,7 @@ extern "C" UnkSharedPtr func_001E8950() {
 // shared_count(p) as in boost_shared_ptr_new (sp_counted_base 0x0084A720, impl 00852860, BOOST_NO_EXCEPTIONS path with
 // delete p through virtual slot 0, bad_alloc 0x0084A6B0 : exception 0x0084A6A0), sp_enable_shared_from_this
 // 0x000E9D30. Argument types unknown (32-bit words).
-// SYMBOL: func_002AE2A0
+// SYMBOL: Message_MsgGetPathController_MakeSharedPtr
 #include "common.h"
 #ifndef DEF_W13_SP_NEW_HEAP_COMMON
 #define DEF_W13_SP_NEW_HEAP_COMMON
@@ -301,7 +301,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgGetPathController* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_002AE2A0() {
+extern "C" UnkSharedPtr Message_MsgGetPathController_MakeSharedPtr() {
     HeapStack_Push(2);
     Message_MsgGetPathController* p = new Message_MsgGetPathController();
     HeapStack_Pop();

@@ -11,8 +11,8 @@ extern "C" void func_00189010(void);
 extern "C" void func_0018B310(void);
 extern "C" void func_001DC800(void);
 extern "C" void func_001E6A50(void);
-extern "C" void func_001E8950(void);
-extern "C" void func_001E8B50(void);
+extern "C" void Message_MsgGetForwardPathController_MakeSharedPtr(void);
+extern "C" void Message_MsgGetForwardPathIsWallWalk_MakeSharedPtr(void);
 extern "C" void func_001F9300(void);
 extern "C" void func_001F93C0(void);
 extern "C" void func_001F94C0(void);
@@ -31,7 +31,7 @@ extern "C" asm void func_001D8350(void) {
     daddu s1, a0, zero
     daddu s0, a2, zero
     addiu a0, sp, 0x118
-    jal func_001E8950
+    jal Message_MsgGetForwardPathController_MakeSharedPtr
     swc1 $f20, 0x0(sp)
     lw v1, 0x118(sp)
     lw v0, 0x11C(sp)
@@ -73,7 +73,7 @@ L001D83B0:
 L001D841C:
     beql s2, zero, L001D8890
     lw s0, 0x11C(sp)
-    jal func_001E8B50
+    jal Message_MsgGetForwardPathIsWallWalk_MakeSharedPtr
     addiu a0, sp, 0x110
     lw v1, 0x110(sp)
     lw v0, 0x114(sp)

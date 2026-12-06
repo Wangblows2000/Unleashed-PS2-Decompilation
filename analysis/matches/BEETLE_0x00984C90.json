@@ -11,6 +11,16 @@
   "reasons": [],
   "symbols": {
     "BossEggBeetleDice_Construct_BEETLE": "0x00991A60",
+    "BossEggBeetle_CStateDamage_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE": "0x0098E2C0",
+    "BossEggBeetle_CStateDice_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE": "0x0098DFC0",
+    "BossEggBeetle_CStateDie_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE": "0x0098E5C0",
+    "BossEggBeetle_CStateFootWork2D_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE": "0x0098E740",
+    "BossEggBeetle_CStateFootWork_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE": "0x0098DE40",
+    "BossEggBeetle_CStateMissile2D_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE": "0x0098E8C0",
+    "BossEggBeetle_CStatePushedDamage_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE": "0x0098E440",
+    "BossEggBeetle_CStateScissor_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE": "0x0098E140",
+    "BossEggBeetle_CStateScissors2DFront_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE": "0x0098EBC0",
+    "BossEggBeetle_CStateScissors2DSide_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE": "0x0098EA40",
     "CMessageManager_Construct": "0x00109CD0",
     "CStateMachineBase_Construct": "0x00161C20",
     "EnemyOpt_Construct": "0x00417440",
@@ -36,16 +46,6 @@
     "func_00539F80": "0x00539F80",
     "func_0067ECC8": "0x0067ECC8",
     "func_0098D2F0": "0x0098D2F0",
-    "func_0098DE40": "0x0098DE40",
-    "func_0098DFC0": "0x0098DFC0",
-    "func_0098E140": "0x0098E140",
-    "func_0098E2C0": "0x0098E2C0",
-    "func_0098E440": "0x0098E440",
-    "func_0098E5C0": "0x0098E5C0",
-    "func_0098E740": "0x0098E740",
-    "func_0098E8C0": "0x0098E8C0",
-    "func_0098EA40": "0x0098EA40",
-    "func_0098EBC0": "0x0098EBC0",
     "func_0098F3A0": "0x0098F3A0"
   },
   "relocations": [
@@ -627,7 +627,7 @@
     {
       "offset": "0x8d4",
       "type": "R_MIPS_26",
-      "symbol": "func_0098DE40"
+      "symbol": "BossEggBeetle_CStateFootWork_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE"
     },
     {
       "offset": "0x8e4",
@@ -647,7 +647,7 @@
     {
       "offset": "0x934",
       "type": "R_MIPS_26",
-      "symbol": "func_0098DFC0"
+      "symbol": "BossEggBeetle_CStateDice_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE"
     },
     {
       "offset": "0x944",
@@ -667,7 +667,7 @@
     {
       "offset": "0x994",
       "type": "R_MIPS_26",
-      "symbol": "func_0098E140"
+      "symbol": "BossEggBeetle_CStateScissor_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE"
     },
     {
       "offset": "0x9a4",
@@ -687,7 +687,7 @@
     {
       "offset": "0x9f4",
       "type": "R_MIPS_26",
-      "symbol": "func_0098E2C0"
+      "symbol": "BossEggBeetle_CStateDamage_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE"
     },
     {
       "offset": "0xa04",
@@ -707,7 +707,7 @@
     {
       "offset": "0xa54",
       "type": "R_MIPS_26",
-      "symbol": "func_0098E440"
+      "symbol": "BossEggBeetle_CStatePushedDamage_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE"
     },
     {
       "offset": "0xa64",
@@ -727,7 +727,7 @@
     {
       "offset": "0xab4",
       "type": "R_MIPS_26",
-      "symbol": "func_0098E5C0"
+      "symbol": "BossEggBeetle_CStateDie_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE"
     },
     {
       "offset": "0xac4",
@@ -747,7 +747,7 @@
     {
       "offset": "0xb14",
       "type": "R_MIPS_26",
-      "symbol": "func_0098E740"
+      "symbol": "BossEggBeetle_CStateFootWork2D_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE"
     },
     {
       "offset": "0xb24",
@@ -767,7 +767,7 @@
     {
       "offset": "0xb74",
       "type": "R_MIPS_26",
-      "symbol": "func_0098E8C0"
+      "symbol": "BossEggBeetle_CStateMissile2D_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE"
     },
     {
       "offset": "0xb84",
@@ -787,7 +787,7 @@
     {
       "offset": "0xbd4",
       "type": "R_MIPS_26",
-      "symbol": "func_0098EA40"
+      "symbol": "BossEggBeetle_CStateScissors2DSide_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE"
     },
     {
       "offset": "0xbe4",
@@ -807,7 +807,7 @@
     {
       "offset": "0xc34",
       "type": "R_MIPS_26",
-      "symbol": "func_0098EBC0"
+      "symbol": "BossEggBeetle_CStateScissors2DFront_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE"
     },
     {
       "offset": "0xc44",
@@ -1677,11 +1677,11 @@
     "executable_sha256": "37b31e79cdfc6e159983df2a3edf213685cd5ff3c787626dd858d38f3ac0ffce",
     "original_bytes_sha256": "ac0c7f0c85e976629d59c219c4ff74c68b498048f3325a8af8f99bea6dcea1ca",
     "source": "src/asm/asm_BEETLE_func_00984C90.cpp",
-    "source_sha256": "a60b80a2e4c7561643aa49747fa6a1485dc8c1402283e188c9ea6081dd3114d4",
+    "source_sha256": "0351d139bf1eed728b8b88d7a0589f5ee27c2b813036f893b0b13ce49bcc8e0b",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "18d58d05d1b2c4bfd89c7f72ba3399238170524302fcb65039723895b464f5b9",
+    "object_sha256": "67c402bc4a122aa1a1332ad4314917121a67f679d24774ab707596f4d1f6a5ea",
     "compiled_function_sha256": "69e2686fef7871b89e1c54402f3b9b7d37a5596aacac86a13893043773c79f1e"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

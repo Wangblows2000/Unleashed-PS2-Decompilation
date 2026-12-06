@@ -3,7 +3,7 @@
 
 /* PS2ROOT/BIN/LANCER.BIN 0x0098A930 (284 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: u8 z = 0; sp = func_00994200(z) (u8 passed by reference); InvokeTargetByIdWithFileLine(self + 32, D_0099D460, 2546, func_001ED750(D_00872F48, 0, 0), sp) with
+// Family template: u8 z = 0; sp = Message_MsgForwardAutoRunEnableJump_MakeSharedPtr_LANCER(z) (u8 passed by reference); InvokeTargetByIdWithFileLine(self + 32, D_0099D460, 2546, func_001ED750(D_00872F48, 0, 0), sp) with
 // the boost::shared_ptr result copied into the by-value argument and both released; returns true. Roles UNKNOWN (TENTATIVE).
 // SYMBOL: func_0098A930
 #include "common.h"
@@ -79,11 +79,11 @@ struct W21SpObj { W21Obj* px; UnkSharedCount pn; };
 extern u8 D_0099D460[];
 extern void* D_00872F48;
 extern "C" void* func_001ED750(void* a, s32 b, s32 c);
-extern "C" W21SpObj func_00994200(const u8& z);
+extern "C" W21SpObj Message_MsgForwardAutoRunEnableJump_MakeSharedPtr_LANCER(const u8& z);
 extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, void* c, W21SpObj sp);
 extern "C" bool func_0098A930(u8* self) {
     u8 z = 0;
-    W21SpObj sp = func_00994200(z);
+    W21SpObj sp = Message_MsgForwardAutoRunEnableJump_MakeSharedPtr_LANCER(z);
     InvokeTargetByIdWithFileLine(self + 32, D_0099D460, 2546, func_001ED750(D_00872F48, 0, 0), sp);
     return true;
 }

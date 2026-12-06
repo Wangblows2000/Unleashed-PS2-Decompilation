@@ -13,7 +13,7 @@ struct P8DD6C0 {
     void func_008DDC10(f32 dt);
 };
 extern "C" void func_001FA2C0(M8DD6C0* m, s32 a);
-extern "C" void func_001F9E70(void* dst, M8DD6C0* m);
+extern "C" void Matrix4_Multiply_InPlace(void* dst, M8DD6C0* m);
 extern "C" void func_008DDF70(P8DD6C0* self, f32 dt);
 extern "C" void func_008DD6C0(P8DD6C0* self, f32 dt) {
     void (P8DD6C0::*tbl[3])(f32) = { &P8DD6C0::func_008DD820, &P8DD6C0::func_008DD990, &P8DD6C0::func_008DDC10 };
@@ -27,7 +27,7 @@ extern "C" void func_008DD6C0(P8DD6C0* self, f32 dt) {
     if (self->flag) {
         M8DD6C0 m;
         func_001FA2C0(&m, (s32)(182.04445f * self->angle));
-        func_001F9E70(self->unkC0, &m);
+        Matrix4_Multiply_InPlace(self->unkC0, &m);
     }
     func_008DDF70(self, dt);
 }

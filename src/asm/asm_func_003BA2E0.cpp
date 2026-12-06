@@ -6,8 +6,8 @@ extern "C" void func_000FC7F0(void);
 extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_001ED7D0(void);
 extern "C" void func_001F94C0(void);
-extern "C" void func_003BAF70(void);
-extern "C" void func_003BB080(void);
+extern "C" void Message_MsgGetBattleChain_MakeSharedPtr(void);
+extern "C" void Message_MsgGetBattleStatus_MakeSharedPtr(void);
 #pragma schedule off
 extern "C" asm void func_003BA2E0(void) {
     addiu sp, sp, -0x110
@@ -40,7 +40,7 @@ extern "C" asm void func_003BA2E0(void) {
     lui v0, 0x85
     addiu a0, sp, 0x108
     addiu v0, v0, -0x5D40
-    jal func_003BAF70
+    jal Message_MsgGetBattleChain_MakeSharedPtr
     sw v0, 0xCC(sp)
     lw v1, 0x108(sp)
     lw v0, 0x10C(sp)
@@ -82,7 +82,7 @@ L003BA3EC:
     lw v0, 0x108(sp)
 L003BA3F0:
     lw s3, 0x10(v0)
-    jal func_003BB080
+    jal Message_MsgGetBattleStatus_MakeSharedPtr
     addiu a0, sp, 0x100
     lw v1, 0x100(sp)
     lw v0, 0x104(sp)

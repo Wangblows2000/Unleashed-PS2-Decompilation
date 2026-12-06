@@ -2,14 +2,14 @@
 #include "common.h"
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000F3E00(void);
-extern "C" void func_000F95B0(void);
+extern "C" void CStateMachineBase_CStateBase_MakeSharedPtr_MakeFunction0(void);
 extern "C" void func_001A1D00(void);
 extern "C" void func_001A1D50(void);
 extern "C" void func_001A1D80(void);
-extern "C" void func_001A1EA0(void);
+extern "C" void CSonicContext_CStateWalk_MakeSharedPtr_MakeFunction0(void);
 extern "C" void func_001A2080(void);
-extern "C" void func_001A2270(void);
-extern "C" void func_001A2460(void);
+extern "C" void CSonicStateJumpBall_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicContext_CStateJumpHurdle_MakeSharedPtr_MakeFunction0(void);
 extern "C" void func_001A2660(void);
 extern "C" void func_001A2850(void);
 extern "C" void func_001A2A40(void);
@@ -21,53 +21,53 @@ extern "C" void func_001A33D0(void);
 extern "C" void func_001A35C0(void);
 extern "C" void func_001A37D0(void);
 extern "C" void func_001A3A90(void);
-extern "C" void func_001A3CE0(void);
+extern "C" void CPlayerSpeedStateDamageMiddle_MakeSharedPtr_MakeFunction0(void);
 extern "C" void func_001A3EC0(void);
 extern "C" void func_001A4120(void);
 extern "C" void func_001A4380(void);
 extern "C" void func_001A4570(void);
-extern "C" void func_001A4760(void);
-extern "C" void func_001A4940(void);
-extern "C" void func_001A4B20(void);
-extern "C" void func_001A4D00(void);
-extern "C" void func_001A4EE0(void);
-extern "C" void func_001A50C0(void);
-extern "C" void func_001A52A0(void);
-extern "C" void func_001A5480(void);
+extern "C" void CSonicContext_CStateStumbleAir_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicContext_CStateStumbleGround_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateGrind_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateGrindSquat_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateGrindJumpShort_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateGrindJumpBall_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateLandGrindJumpShort_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateGrindJumpSide_MakeSharedPtr_MakeFunction0(void);
 extern "C" void func_001A56D0(void);
 extern "C" void func_001A5920(void);
-extern "C" void func_001A5AF0(void);
-extern "C" void func_001A5CD0(void);
-extern "C" void func_001A5EB0(void);
-extern "C" void func_001A6090(void);
-extern "C" void func_001A6270(void);
-extern "C" void func_001A6450(void);
-extern "C" void func_001A6640(void);
-extern "C" void func_001A6840(void);
-extern "C" void func_001A6A20(void);
+extern "C" void CSonicStateJumpSelectorUp_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateJumpSelectorFront_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateJumpSelectorMiss_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateJumpPoleJump_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateJumpRainbowCircle_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateHomingAttack_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateHomingAttackAfter_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateDrift_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateDriftEnd_MakeSharedPtr_MakeFunction0(void);
 extern "C" void func_001A6C00(void);
-extern "C" void func_001A6E00(void);
+extern "C" void CSonicStateStompingLand_MakeSharedPtr_MakeFunction0(void);
 extern "C" void func_001A6FE0(void);
-extern "C" void func_001A7220(void);
-extern "C" void func_001A7440(void);
-extern "C" void func_001A7640(void);
-extern "C" void func_001A77B0(void);
-extern "C" void func_001A7920(void);
-extern "C" void func_001A7BA0(void);
-extern "C" void func_001A7D80(void);
+extern "C" void CPlayerSpeedStateReactionJump_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CPlayerSpeedStateReactionLand_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CPlayerSpeedStateReactionAttack_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CPlayerSpeedStateReactionParabolical_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CPlayerSpeedStateTrickJump_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CPlayerSpeedStateDamageDead_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CPlayerSpeedStateDamageDeadDown_MakeSharedPtr_MakeFunction0(void);
 extern "C" void func_001A7F60(void);
 extern "C" void func_001A8160(void);
 extern "C" void func_001A8360(void);
 extern "C" void func_001A85E0(void);
 extern "C" void func_001A8860(void);
-extern "C" void func_001A8A60(void);
-extern "C" void func_001A8C40(void);
-extern "C" void func_001A8E20(void);
+extern "C" void CSonicStateGrindDamageMiddle_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CPlayerSpeedStateBattery_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateRunDamageMiddle_MakeSharedPtr_MakeFunction0(void);
 extern "C" void func_001A9000(void);
 extern "C" void func_001A9260(void);
 extern "C" void func_001A9460(void);
-extern "C" void func_001A97D0(void);
-extern "C" void func_001A99B0(void);
+extern "C" void CPlayerSpeedStateExternalControl_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CPlayerSpeedStateTrickJumpSuccess_MakeSharedPtr_MakeFunction0(void);
 extern "C" void func_001A9B90(void);
 extern "C" void func_001A9D90(void);
 extern "C" void func_001A9F80(void);
@@ -75,41 +75,41 @@ extern "C" void func_001AA180(void);
 extern "C" void func_001AA380(void);
 extern "C" void func_001AA570(void);
 extern "C" void func_001AA7E0(void);
-extern "C" void func_001AA9E0(void);
-extern "C" void func_001AABC0(void);
-extern "C" void func_001AADA0(void);
-extern "C" void func_001AAF80(void);
-extern "C" void func_001AB160(void);
-extern "C" void func_001AB340(void);
-extern "C" void func_001AB520(void);
-extern "C" void func_001AB700(void);
-extern "C" void func_001AB8E0(void);
-extern "C" void func_001ABAC0(void);
-extern "C" void func_001ABCA0(void);
-extern "C" void func_001ABE80(void);
-extern "C" void func_001AC060(void);
-extern "C" void func_001AC240(void);
-extern "C" void func_001AC420(void);
-extern "C" void func_001AC600(void);
-extern "C" void func_001AC7E0(void);
-extern "C" void func_001AC9C0(void);
-extern "C" void func_001ACBE0(void);
-extern "C" void func_001ACD50(void);
-extern "C" void func_001ACF30(void);
-extern "C" void func_001AD110(void);
+extern "C" void CSonicStateWallWalkReady_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateWallWalk_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateBoostBlunder_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CPlayerSpeedStateRubWall_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateSpinDashGround_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateSpinJumpGround_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateSpinStartingDemo_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateSpinStartingDash_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateSpinStartingStumble_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateScenarioStageStart_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateScenarioStageFinishGoal_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateScenarioStageFinishLookat_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateScenarioStageFinishReaction_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateHangOnPulley_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateHangOnString_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateHangOnPoleJump_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateHangOnRocket_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateHangOnFerrisWheel_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateHangOnFerrisWheelJump_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateHangOnCannon_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateHangOnCannonFire_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateHangOnIvy_MakeSharedPtr_MakeFunction0(void);
 extern "C" void func_001AD330(void);
 extern "C" void func_001AD530(void);
 extern "C" void func_001AD730(void);
 extern "C" void func_001AD930(void);
 extern "C" void func_001ADB40(void);
-extern "C" void func_001ADD70(void);
-extern "C" void func_001ADF50(void);
-extern "C" void func_001AE130(void);
-extern "C" void func_001AE310(void);
-extern "C" void func_001AE510(void);
-extern "C" void func_001AE770(void);
-extern "C" void func_001AE9B0(void);
-extern "C" void func_001AEB20(void);
+extern "C" void CSonicStateOnWaterWalk_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CPlayerSpeedStateStop_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateForwardAutoRunDamage_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateHomingAttackDG_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateHomingAttackAfterDG_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateAirBoostLinear_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateScenarioPlayMotion_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateDamageFreeze_MakeSharedPtr_MakeFunction0(void);
 #pragma schedule off
 extern "C" asm void func_0019F710(void) {
     addiu sp, sp, -0xEF0
@@ -123,7 +123,7 @@ extern "C" asm void func_0019F710(void) {
     daddu s0, v0, zero
     beqz s0, L0019F75C
     nop
-    jal func_001A1EA0
+    jal CSonicContext_CStateWalk_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0xD30
     lw a1, -0x722C(gp)
     daddu a0, s0, zero
@@ -173,7 +173,7 @@ L0019F7E0:
     daddu s0, v0, zero
     beqz s0, L0019F814
     nop
-    jal func_001A2270
+    jal CSonicStateJumpBall_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0xCF0
     lw a1, -0x7224(gp)
     daddu a0, s0, zero
@@ -198,7 +198,7 @@ L0019F83C:
     daddu s0, v0, zero
     beqz s0, L0019F870
     nop
-    jal func_001A2460
+    jal CSonicContext_CStateJumpHurdle_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0xCD0
     lw a1, -0x71A0(gp)
     daddu a0, s0, zero
@@ -498,7 +498,7 @@ L0019FC8C:
     daddu s0, v0, zero
     beqz s0, L0019FCC0
     nop
-    jal func_001A3CE0
+    jal CPlayerSpeedStateDamageMiddle_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0xB50
     lw a1, -0x71F4(gp)
     daddu a0, s0, zero
@@ -623,7 +623,7 @@ L0019FE58:
     daddu s0, v0, zero
     beqz s0, L0019FE8C
     nop
-    jal func_001A4760
+    jal CSonicContext_CStateStumbleAir_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0xAB0
     lw a1, -0x7188(gp)
     daddu a0, s0, zero
@@ -648,7 +648,7 @@ L0019FEB4:
     daddu s0, v0, zero
     beqz s0, L0019FEE8
     nop
-    jal func_001A4940
+    jal CSonicContext_CStateStumbleGround_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0xA90
     lw a1, -0x7184(gp)
     daddu a0, s0, zero
@@ -673,7 +673,7 @@ L0019FF10:
     daddu s0, v0, zero
     beqz s0, L0019FF44
     nop
-    jal func_001A4B20
+    jal CSonicStateGrind_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0xA70
     lw a1, -0x7180(gp)
     daddu a0, s0, zero
@@ -698,7 +698,7 @@ L0019FF6C:
     daddu s0, v0, zero
     beqz s0, L0019FFA0
     nop
-    jal func_001A4D00
+    jal CSonicStateGrindSquat_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0xA50
     lw a1, -0x717C(gp)
     daddu a0, s0, zero
@@ -723,7 +723,7 @@ L0019FFC8:
     daddu s0, v0, zero
     beqz s0, L0019FFFC
     nop
-    jal func_001A4EE0
+    jal CSonicStateGrindJumpShort_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0xA30
     lw a1, -0x7178(gp)
     daddu a0, s0, zero
@@ -748,7 +748,7 @@ L001A0024:
     daddu s0, v0, zero
     beqz s0, L001A0058
     nop
-    jal func_001A50C0
+    jal CSonicStateGrindJumpBall_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0xA10
     lw a1, -0x7174(gp)
     daddu a0, s0, zero
@@ -773,7 +773,7 @@ L001A0080:
     daddu s0, v0, zero
     beqz s0, L001A00B4
     nop
-    jal func_001A52A0
+    jal CSonicStateLandGrindJumpShort_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x9F0
     lw a1, -0x7170(gp)
     daddu a0, s0, zero
@@ -798,7 +798,7 @@ L001A00DC:
     daddu s0, v0, zero
     beqz s0, L001A0110
     nop
-    jal func_001A5480
+    jal CSonicStateGrindJumpSide_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x9D0
     lw a1, -0x716C(gp)
     daddu a0, s0, zero
@@ -873,7 +873,7 @@ L001A01F0:
     daddu s0, v0, zero
     beqz s0, L001A0224
     nop
-    jal func_001A5AF0
+    jal CSonicStateJumpSelectorUp_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x970
     lw a1, -0x7160(gp)
     daddu a0, s0, zero
@@ -898,7 +898,7 @@ L001A024C:
     daddu s0, v0, zero
     beqz s0, L001A0280
     nop
-    jal func_001A5CD0
+    jal CSonicStateJumpSelectorFront_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x950
     lw a1, -0x715C(gp)
     daddu a0, s0, zero
@@ -923,7 +923,7 @@ L001A02A8:
     daddu s0, v0, zero
     beqz s0, L001A02DC
     nop
-    jal func_001A5EB0
+    jal CSonicStateJumpSelectorMiss_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x930
     lw a1, -0x7158(gp)
     daddu a0, s0, zero
@@ -948,7 +948,7 @@ L001A0304:
     daddu s0, v0, zero
     beqz s0, L001A0338
     nop
-    jal func_001A6090
+    jal CSonicStateJumpPoleJump_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x910
     lw a1, -0x7154(gp)
     daddu a0, s0, zero
@@ -973,7 +973,7 @@ L001A0360:
     daddu s0, v0, zero
     beqz s0, L001A0394
     nop
-    jal func_001A6270
+    jal CSonicStateJumpRainbowCircle_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x8F0
     lw a1, -0x7150(gp)
     daddu a0, s0, zero
@@ -998,7 +998,7 @@ L001A03BC:
     daddu s0, v0, zero
     beqz s0, L001A03F0
     nop
-    jal func_001A6450
+    jal CSonicStateHomingAttack_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x8D0
     lw a1, -0x714C(gp)
     daddu a0, s0, zero
@@ -1023,7 +1023,7 @@ L001A0418:
     daddu s0, v0, zero
     beqz s0, L001A044C
     nop
-    jal func_001A6640
+    jal CSonicStateHomingAttackAfter_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x8B0
     lw a1, -0x7148(gp)
     daddu a0, s0, zero
@@ -1048,7 +1048,7 @@ L001A0474:
     daddu s0, v0, zero
     beqz s0, L001A04A8
     nop
-    jal func_001A6840
+    jal CSonicStateDrift_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x890
     lw a1, -0x7144(gp)
     daddu a0, s0, zero
@@ -1073,7 +1073,7 @@ L001A04D0:
     daddu s0, v0, zero
     beqz s0, L001A0504
     nop
-    jal func_001A6A20
+    jal CSonicStateDriftEnd_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x870
     lw a1, -0x7140(gp)
     daddu a0, s0, zero
@@ -1123,7 +1123,7 @@ L001A0588:
     daddu s0, v0, zero
     beqz s0, L001A05BC
     nop
-    jal func_001A6E00
+    jal CSonicStateStompingLand_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x830
     lw a1, -0x7138(gp)
     daddu a0, s0, zero
@@ -1173,7 +1173,7 @@ L001A0640:
     daddu s0, v0, zero
     beqz s0, L001A0674
     nop
-    jal func_001A7220
+    jal CPlayerSpeedStateReactionJump_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x7F0
     lw a1, -0x7208(gp)
     daddu a0, s0, zero
@@ -1198,7 +1198,7 @@ L001A069C:
     daddu s0, v0, zero
     beqz s0, L001A06D0
     nop
-    jal func_001A7440
+    jal CPlayerSpeedStateReactionLand_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x7D0
     lw a1, -0x7204(gp)
     daddu a0, s0, zero
@@ -1223,7 +1223,7 @@ L001A06F8:
     daddu s0, v0, zero
     beqz s0, L001A072C
     nop
-    jal func_001A7640
+    jal CPlayerSpeedStateReactionAttack_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x7B0
     lw a1, -0x7200(gp)
     daddu a0, s0, zero
@@ -1248,7 +1248,7 @@ L001A0754:
     daddu s0, v0, zero
     beqz s0, L001A0788
     nop
-    jal func_001A77B0
+    jal CPlayerSpeedStateReactionParabolical_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x790
     lw a1, -0x71FC(gp)
     daddu a0, s0, zero
@@ -1273,7 +1273,7 @@ L001A07B0:
     daddu s0, v0, zero
     beqz s0, L001A07E4
     nop
-    jal func_001A7920
+    jal CPlayerSpeedStateTrickJump_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x770
     lw a1, -0x71F8(gp)
     daddu a0, s0, zero
@@ -1298,7 +1298,7 @@ L001A080C:
     daddu s0, v0, zero
     beqz s0, L001A0840
     nop
-    jal func_001A7BA0
+    jal CPlayerSpeedStateDamageDead_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x750
     lw a1, -0x71E0(gp)
     daddu a0, s0, zero
@@ -1323,7 +1323,7 @@ L001A0868:
     daddu s0, v0, zero
     beqz s0, L001A089C
     nop
-    jal func_001A7D80
+    jal CPlayerSpeedStateDamageDeadDown_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x730
     lw a1, -0x71DC(gp)
     daddu a0, s0, zero
@@ -1473,7 +1473,7 @@ L001A0A90:
     daddu s0, v0, zero
     beqz s0, L001A0AC4
     nop
-    jal func_001A8A60
+    jal CSonicStateGrindDamageMiddle_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x670
     lw a1, -0x712C(gp)
     daddu a0, s0, zero
@@ -1498,7 +1498,7 @@ L001A0AEC:
     daddu s0, v0, zero
     beqz s0, L001A0B20
     nop
-    jal func_001A8C40
+    jal CPlayerSpeedStateBattery_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x650
     lw a1, -0x71C8(gp)
     daddu a0, s0, zero
@@ -1523,7 +1523,7 @@ L001A0B48:
     daddu s0, v0, zero
     beqz s0, L001A0B7C
     nop
-    jal func_001A8E20
+    jal CSonicStateRunDamageMiddle_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x630
     lw a1, -0x7128(gp)
     daddu a0, s0, zero
@@ -1623,7 +1623,7 @@ L001A0CB8:
     daddu s0, v0, zero
     beqz s0, L001A0CEC
     nop
-    jal func_001A97D0
+    jal CPlayerSpeedStateExternalControl_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x5B0
     lw a1, -0x71B8(gp)
     daddu a0, s0, zero
@@ -1648,7 +1648,7 @@ L001A0D14:
     daddu s0, v0, zero
     beqz s0, L001A0D48
     nop
-    jal func_001A99B0
+    jal CPlayerSpeedStateTrickJumpSuccess_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x590
     lw a1, -0x71B4(gp)
     daddu a0, s0, zero
@@ -1848,7 +1848,7 @@ L001A0FF4:
     daddu s0, v0, zero
     beqz s0, L001A1028
     nop
-    jal func_001AA9E0
+    jal CSonicStateWallWalkReady_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x490
     lw a1, -0x710C(gp)
     daddu a0, s0, zero
@@ -1873,7 +1873,7 @@ L001A1050:
     daddu s0, v0, zero
     beqz s0, L001A1084
     nop
-    jal func_001AABC0
+    jal CSonicStateWallWalk_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x470
     lw a1, -0x7108(gp)
     daddu a0, s0, zero
@@ -1898,7 +1898,7 @@ L001A10AC:
     daddu s0, v0, zero
     beqz s0, L001A10E0
     nop
-    jal func_001AADA0
+    jal CSonicStateBoostBlunder_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x450
     lw a1, -0x7104(gp)
     daddu a0, s0, zero
@@ -1923,7 +1923,7 @@ L001A1108:
     daddu s0, v0, zero
     beqz s0, L001A113C
     nop
-    jal func_001AAF80
+    jal CPlayerSpeedStateRubWall_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x430
     lw a1, -0x71AC(gp)
     daddu a0, s0, zero
@@ -1948,7 +1948,7 @@ L001A1164:
     daddu s0, v0, zero
     beqz s0, L001A1198
     nop
-    jal func_001AB160
+    jal CSonicStateSpinDashGround_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x410
     lw a1, -0x7100(gp)
     daddu a0, s0, zero
@@ -1973,7 +1973,7 @@ L001A11C0:
     daddu s0, v0, zero
     beqz s0, L001A11F4
     nop
-    jal func_001AB340
+    jal CSonicStateSpinJumpGround_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x3F0
     lw a1, -0x70FC(gp)
     daddu a0, s0, zero
@@ -1998,7 +1998,7 @@ L001A121C:
     daddu s0, v0, zero
     beqz s0, L001A1250
     nop
-    jal func_001AB520
+    jal CSonicStateSpinStartingDemo_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x3D0
     lw a1, -0x70F8(gp)
     daddu a0, s0, zero
@@ -2023,7 +2023,7 @@ L001A1278:
     daddu s0, v0, zero
     beqz s0, L001A12AC
     nop
-    jal func_001AB700
+    jal CSonicStateSpinStartingDash_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x3B0
     lw a1, -0x70F4(gp)
     daddu a0, s0, zero
@@ -2048,7 +2048,7 @@ L001A12D4:
     daddu s0, v0, zero
     beqz s0, L001A1308
     nop
-    jal func_001AB8E0
+    jal CSonicStateSpinStartingStumble_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x390
     lw a1, -0x70F0(gp)
     daddu a0, s0, zero
@@ -2073,7 +2073,7 @@ L001A1330:
     daddu s0, v0, zero
     beqz s0, L001A1364
     nop
-    jal func_001ABAC0
+    jal CSonicStateScenarioStageStart_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x370
     lw a1, -0x70EC(gp)
     daddu a0, s0, zero
@@ -2098,7 +2098,7 @@ L001A138C:
     daddu s0, v0, zero
     beqz s0, L001A13C0
     nop
-    jal func_001ABCA0
+    jal CSonicStateScenarioStageFinishGoal_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x350
     lw a1, -0x70E8(gp)
     daddu a0, s0, zero
@@ -2123,7 +2123,7 @@ L001A13E8:
     daddu s0, v0, zero
     beqz s0, L001A141C
     nop
-    jal func_001ABE80
+    jal CSonicStateScenarioStageFinishLookat_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x330
     lw a1, -0x70E4(gp)
     daddu a0, s0, zero
@@ -2148,7 +2148,7 @@ L001A1444:
     daddu s0, v0, zero
     beqz s0, L001A1478
     nop
-    jal func_001AC060
+    jal CSonicStateScenarioStageFinishReaction_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x310
     lw a1, -0x70E0(gp)
     daddu a0, s0, zero
@@ -2173,7 +2173,7 @@ L001A14A0:
     daddu s0, v0, zero
     beqz s0, L001A14D4
     nop
-    jal func_001AC240
+    jal CSonicStateHangOnPulley_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x2F0
     lw a1, -0x70DC(gp)
     daddu a0, s0, zero
@@ -2198,7 +2198,7 @@ L001A14FC:
     daddu s0, v0, zero
     beqz s0, L001A1530
     nop
-    jal func_001AC420
+    jal CSonicStateHangOnString_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x2D0
     lw a1, -0x70D8(gp)
     daddu a0, s0, zero
@@ -2223,7 +2223,7 @@ L001A1558:
     daddu s0, v0, zero
     beqz s0, L001A158C
     nop
-    jal func_001AC600
+    jal CSonicStateHangOnPoleJump_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x2B0
     lw a1, -0x70D4(gp)
     daddu a0, s0, zero
@@ -2248,7 +2248,7 @@ L001A15B4:
     daddu s0, v0, zero
     beqz s0, L001A15E8
     nop
-    jal func_001AC7E0
+    jal CSonicStateHangOnRocket_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x290
     lw a1, -0x70D0(gp)
     daddu a0, s0, zero
@@ -2273,7 +2273,7 @@ L001A1610:
     daddu s0, v0, zero
     beqz s0, L001A1644
     nop
-    jal func_001AC9C0
+    jal CSonicStateHangOnFerrisWheel_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x270
     lw a1, -0x70CC(gp)
     daddu a0, s0, zero
@@ -2298,7 +2298,7 @@ L001A166C:
     daddu s0, v0, zero
     beqz s0, L001A16A0
     nop
-    jal func_001ACBE0
+    jal CSonicStateHangOnFerrisWheelJump_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x250
     lw a1, -0x70C8(gp)
     daddu a0, s0, zero
@@ -2323,7 +2323,7 @@ L001A16C8:
     daddu s0, v0, zero
     beqz s0, L001A16FC
     nop
-    jal func_001ACD50
+    jal CSonicStateHangOnCannon_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x230
     lw a1, -0x70C4(gp)
     daddu a0, s0, zero
@@ -2348,7 +2348,7 @@ L001A1724:
     daddu s0, v0, zero
     beqz s0, L001A1758
     nop
-    jal func_001ACF30
+    jal CSonicStateHangOnCannonFire_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x210
     lw a1, -0x70C0(gp)
     daddu a0, s0, zero
@@ -2373,7 +2373,7 @@ L001A1780:
     daddu s0, v0, zero
     beqz s0, L001A17B4
     nop
-    jal func_001AD110
+    jal CSonicStateHangOnIvy_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x1F0
     lw a1, -0x70BC(gp)
     daddu a0, s0, zero
@@ -2523,7 +2523,7 @@ L001A19A8:
     daddu s0, v0, zero
     beqz s0, L001A19DC
     nop
-    jal func_001ADD70
+    jal CSonicStateOnWaterWalk_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x130
     lw a1, -0x71A8(gp)
     daddu a0, s0, zero
@@ -2548,7 +2548,7 @@ L001A1A04:
     daddu s0, v0, zero
     beqz s0, L001A1A38
     nop
-    jal func_001ADF50
+    jal CPlayerSpeedStateStop_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x110
     lw a1, -0x71A4(gp)
     daddu a0, s0, zero
@@ -2573,7 +2573,7 @@ L001A1A60:
     daddu s0, v0, zero
     beqz s0, L001A1A94
     nop
-    jal func_001AE130
+    jal CSonicStateForwardAutoRunDamage_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0xF0
     lw a1, -0x70A4(gp)
     daddu a0, s0, zero
@@ -2598,7 +2598,7 @@ L001A1ABC:
     daddu s0, v0, zero
     beqz s0, L001A1AF0
     nop
-    jal func_001AE310
+    jal CSonicStateHomingAttackDG_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0xD0
     lw a1, -0x70A0(gp)
     daddu a0, s0, zero
@@ -2623,7 +2623,7 @@ L001A1B18:
     daddu s0, v0, zero
     beqz s0, L001A1B4C
     nop
-    jal func_001AE510
+    jal CSonicStateHomingAttackAfterDG_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0xB0
     lw a1, -0x709C(gp)
     daddu a0, s0, zero
@@ -2648,7 +2648,7 @@ L001A1B74:
     daddu s0, v0, zero
     beqz s0, L001A1BA8
     nop
-    jal func_001AE770
+    jal CSonicStateAirBoostLinear_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x90
     lw a1, -0x7098(gp)
     daddu a0, s0, zero
@@ -2673,7 +2673,7 @@ L001A1BD0:
     daddu s0, v0, zero
     beqz s0, L001A1C04
     nop
-    jal func_001AE9B0
+    jal CSonicStateScenarioPlayMotion_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x70
     lw a1, -0x7094(gp)
     daddu a0, s0, zero
@@ -2698,7 +2698,7 @@ L001A1C2C:
     daddu s0, v0, zero
     beqz s0, L001A1C60
     nop
-    jal func_001AEB20
+    jal CSonicStateDamageFreeze_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x50
     lw a1, -0x7090(gp)
     daddu a0, s0, zero
@@ -2723,7 +2723,7 @@ L001A1C88:
     daddu s0, v0, zero
     beqz s0, L001A1CBC
     nop
-    jal func_000F95B0
+    jal CStateMachineBase_CStateBase_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x30
     daddu a0, s0, zero
     daddu a1, zero, zero

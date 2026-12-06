@@ -6,7 +6,7 @@
 // Family template: sp_new, 2 levels, members 0x70..0xA0 (cf. w10_sp_new_L3_m60).
 // Inline shared_count: new sp_counted_impl_p<T> (vtables 00855500 : 0084A720), BOOST_NO_EXCEPTIONS path (virtual delete p;
 // throw_exception 0x000D15C0 (bad_alloc 0084A6B0 : exception 0084A6A0)), then sp_enable_shared_from_this 000E9D30. TENTATIVE.
-// SYMBOL: func_003814A0
+// SYMBOL: EnmBraveHeart_CStateFindMoveJump_MakeSharedPtr
 #include "common.h"
 extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_003814A0 {
@@ -74,7 +74,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmBraveHeart_CStateFindMoveJump* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_003814A0() {
+extern "C" UnkSharedPtr EnmBraveHeart_CStateFindMoveJump_MakeSharedPtr() {
     return UnkSharedPtr(new EnmBraveHeart_CStateFindMoveJump());
 }
 #endif
@@ -84,7 +84,7 @@ extern "C" UnkSharedPtr func_003814A0() {
 // Family template: sp_new, 2 levels, members 0x70..0xA0 (cf. w10_sp_new_L3_m60).
 // Inline shared_count: new sp_counted_impl_p<T> (vtables 00866ED0 : 00866530), BOOST_NO_EXCEPTIONS path (virtual delete p;
 // throw_exception 0x000D15C0 (bad_alloc 008664F0 : exception 00866500)), then sp_enable_shared_from_this 008D0210. TENTATIVE.
-// SYMBOL: func_008E7300
+// SYMBOL: EnmDarkFloatCannon_CStateFindMoveJump_MakeSharedPtr_ENM_NIGH
 #include "common.h"
 extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_008E7300 {
@@ -152,7 +152,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmDarkFloatCannon_CStateFindMoveJump* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_008E7300() {
+extern "C" UnkSharedPtr EnmDarkFloatCannon_CStateFindMoveJump_MakeSharedPtr_ENM_NIGH() {
     return UnkSharedPtr(new EnmDarkFloatCannon_CStateFindMoveJump());
 }
 #endif
@@ -162,7 +162,7 @@ extern "C" UnkSharedPtr func_008E7300() {
 // Family template: sp_new, 2 levels, members 0x70..0xA0 (cf. w10_sp_new_L3_m60).
 // Inline shared_count: new sp_counted_impl_p<T> (vtables 00867570 : 00866530), BOOST_NO_EXCEPTIONS path (virtual delete p;
 // throw_exception 0x000D15C0 (bad_alloc 008664F0 : exception 00866500)), then sp_enable_shared_from_this 008D0210. TENTATIVE.
-// SYMBOL: func_008F3300
+// SYMBOL: EnmKillerBee_CStateFindMoveJump_MakeSharedPtr_ENM_NIGH
 #include "common.h"
 extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_008F3300 {
@@ -230,7 +230,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmKillerBee_CStateFindMoveJump* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_008F3300() {
+extern "C" UnkSharedPtr EnmKillerBee_CStateFindMoveJump_MakeSharedPtr_ENM_NIGH() {
     return UnkSharedPtr(new EnmKillerBee_CStateFindMoveJump());
 }
 #endif
@@ -240,7 +240,7 @@ extern "C" UnkSharedPtr func_008F3300() {
 // Family template: sp_new, 2 levels, members 0x70..0xA0 (cf. w10_sp_new_L3_m60).
 // Inline shared_count: new sp_counted_impl_p<T> (vtables 00867A20 : 00866530), BOOST_NO_EXCEPTIONS path (virtual delete p;
 // throw_exception 0x000D15C0 (bad_alloc 008664F0 : exception 00866500)), then sp_enable_shared_from_this 008D0210. TENTATIVE.
-// SYMBOL: func_008FE080
+// SYMBOL: EnmThunderFloat_CStateFindMoveJump_MakeSharedPtr_ENM_NIGH
 #include "common.h"
 extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_008FE080 {
@@ -308,7 +308,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmThunderFloat_CStateFindMoveJump* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_008FE080() {
+extern "C" UnkSharedPtr EnmThunderFloat_CStateFindMoveJump_MakeSharedPtr_ENM_NIGH() {
     return UnkSharedPtr(new EnmThunderFloat_CStateFindMoveJump());
 }
 #endif
@@ -318,7 +318,7 @@ extern "C" UnkSharedPtr func_008FE080() {
 // Family template: sp_new, 2 levels, members 0x70..0xA0 (cf. w10_sp_new_L3_m60).
 // Inline shared_count: new sp_counted_impl_p<T> (vtables 00867F80 : 00866530), BOOST_NO_EXCEPTIONS path (virtual delete p;
 // throw_exception 0x000D15C0 (bad_alloc 008664F0 : exception 00866500)), then sp_enable_shared_from_this 008D0210. TENTATIVE.
-// SYMBOL: func_00906A20
+// SYMBOL: EnmDarkFloatNormal_CStateFindMoveJump_MakeSharedPtr_ENM_NIGH
 #include "common.h"
 extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_00906A20 {
@@ -386,7 +386,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmDarkFloatNormal_CStateFindMoveJump* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00906A20() {
+extern "C" UnkSharedPtr EnmDarkFloatNormal_CStateFindMoveJump_MakeSharedPtr_ENM_NIGH() {
     return UnkSharedPtr(new EnmDarkFloatNormal_CStateFindMoveJump());
 }
 #endif

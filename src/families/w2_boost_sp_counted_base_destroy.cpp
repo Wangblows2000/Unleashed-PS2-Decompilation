@@ -7,14 +7,14 @@
 // declares long use_count_, weak_count_ before its virtuals, so MW puts the vptr at 0x10; the virtual destructor is
 // the first virtual (vtable +8). 0x000E8690 is slot +0x10 of the sp_counted_base vtable 0x0084A720 and is
 // inherited by every sp_counted_impl_p<T> vtable of the boost_shared_ptr_new family (CONFIRMED from the vtables).
-// SYMBOL: func_000E8690
+// SYMBOL: boost_detail_sp_counted_base_vfunc02
 #include "common.h"
 struct UnkSpCountedBase {
     long use_count_;
     long weak_count_;
     virtual ~UnkSpCountedBase();
 };
-extern "C" void func_000E8690(UnkSpCountedBase* self) {
+extern "C" void boost_detail_sp_counted_base_vfunc02(UnkSpCountedBase* self) {
     delete self;
 }
 #endif

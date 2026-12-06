@@ -16,13 +16,13 @@
 #define W15RS4_CAT2(a, b) a##b
 #define W15RS4_CAT(a, b) W15RS4_CAT2(a, b)
 #define W15RS4_ID0_004A6270 D_00801EF0
-#define W15RS4_F0_004A6270 func_004A7800
+#define W15RS4_F0_004A6270 EnmDarkGaiaFlyingHand_CStateStandby_MakeSharedPtr_MakeFunction0
 #define W15RS4_ID1_004A6270 D_00801F08
-#define W15RS4_F1_004A6270 func_004A7980
+#define W15RS4_F1_004A6270 EnmDarkGaiaFlyingHand_CStateFallStart_MakeSharedPtr_MakeFunction0
 #define W15RS4_ID2_004A6270 D_00801F18
-#define W15RS4_F2_004A6270 func_004A7B00
+#define W15RS4_F2_004A6270 EnmDarkGaiaFlyingHand_CStateFalling_MakeSharedPtr_MakeFunction0
 #define W15RS4_ID3_004A6270 D_00801F30
-#define W15RS4_F3_004A6270 func_004A7C80
+#define W15RS4_F3_004A6270 EnmDarkGaiaFlyingHand_CStateExplosion_MakeSharedPtr_MakeFunction0
 #define W15RS4_ID0_008E8420 D_0093E798
 #define W15RS4_F0_008E8420 func_008EA4B0
 #define W15RS4_ID1_008E8420 D_0093E7B8
@@ -92,21 +92,21 @@ extern "C" void func_004A6270(W15RsObj_004A6270* self) {
 #define W15RS4_CAT2(a, b) a##b
 #define W15RS4_CAT(a, b) W15RS4_CAT2(a, b)
 #define W15RS4_ID0_004A6270 D_00801EF0
-#define W15RS4_F0_004A6270 func_004A7800
+#define W15RS4_F0_004A6270 EnmDarkGaiaFlyingHand_CStateStandby_MakeSharedPtr_MakeFunction0
 #define W15RS4_ID1_004A6270 D_00801F08
-#define W15RS4_F1_004A6270 func_004A7980
+#define W15RS4_F1_004A6270 EnmDarkGaiaFlyingHand_CStateFallStart_MakeSharedPtr_MakeFunction0
 #define W15RS4_ID2_004A6270 D_00801F18
-#define W15RS4_F2_004A6270 func_004A7B00
+#define W15RS4_F2_004A6270 EnmDarkGaiaFlyingHand_CStateFalling_MakeSharedPtr_MakeFunction0
 #define W15RS4_ID3_004A6270 D_00801F30
-#define W15RS4_F3_004A6270 func_004A7C80
+#define W15RS4_F3_004A6270 EnmDarkGaiaFlyingHand_CStateExplosion_MakeSharedPtr_MakeFunction0
 #define W15RS4_ID0_008E8420 D_0093E798
-#define W15RS4_F0_008E8420 func_008EA4B0
+#define W15RS4_F0_008E8420 EnmThunderBall_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #define W15RS4_ID1_008E8420 D_0093E7B8
-#define W15RS4_F1_008E8420 func_008EA630
+#define W15RS4_F1_008E8420 EnmThunderBall_CStateDamage_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #define W15RS4_ID2_008E8420 D_0093E7A8
-#define W15RS4_F2_008E8420 func_008EA7B0
+#define W15RS4_F2_008E8420 EnmThunderBall_CStateAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #define W15RS4_ID3_008E8420 D_0093E7C8
-#define W15RS4_F3_008E8420 func_008EA930
+#define W15RS4_F3_008E8420 EnmThunderBall_CStateBlow_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY
 #endif
 #ifndef DEF_W15RS_008D2510_008D3660
 #define DEF_W15RS_008D2510_008D3660

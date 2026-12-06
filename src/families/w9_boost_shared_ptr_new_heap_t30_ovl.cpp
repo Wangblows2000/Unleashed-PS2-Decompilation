@@ -7,7 +7,7 @@
 // vptr +0xC): member +0x10 built from s, word +0x20 = c (taken by reference inside the constructor).
 // 0084A720 sp_counted_base, 0084A6A0 exception, 0084A6B0 bad_alloc, 000D15C0 throw_exception, 000E9D30 sp_enable_shared_from_this,
 // 0084A2C0 vtable of the embedded member class whose constructor calls func_001F9760(member, s). Field meanings UNKNOWN.
-// SYMBOL: func_003C6660
+// SYMBOL: Message_MsgAddExternalForceReserve_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -76,7 +76,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgAddExternalForceReserve* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_003C6660(const char* s, const u32& c) {
+extern "C" UnkSharedPtr Message_MsgAddExternalForceReserve_MakeSharedPtr(const char* s, const u32& c) {
     HeapStack_Push(2);
     Message_MsgAddExternalForceReserve* p = new Message_MsgAddExternalForceReserve(s, c);
     HeapStack_Pop();

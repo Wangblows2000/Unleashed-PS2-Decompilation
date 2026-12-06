@@ -10,6 +10,13 @@
   "words_total": 256,
   "reasons": [],
   "symbols": {
+    "BossMoray_CStateAttack_MakeSharedPtr_MORAY_MakeFunction0_MORAY": "0x0099E8E0",
+    "BossMoray_CStateDamage_MakeSharedPtr_MORAY_MakeFunction0_MORAY": "0x0099ED60",
+    "BossMoray_CStateDie_MakeSharedPtr_MORAY_MakeFunction0_MORAY": "0x0099EEE0",
+    "BossMoray_CStateDrop_MakeSharedPtr_MORAY_MakeFunction0_MORAY": "0x0099EA60",
+    "BossMoray_CStateFreeze_MakeSharedPtr_MORAY_MakeFunction0_MORAY": "0x0099EBE0",
+    "BossMoray_CStateMove_MakeSharedPtr_MORAY_MakeFunction0_MORAY": "0x0099E760",
+    "BossMoray_CStateSpawn_MakeSharedPtr_MORAY_MakeFunction0_MORAY": "0x0099E5E0",
     "D_009A5050": "0x009A5050",
     "D_009A5060": "0x009A5060",
     "D_009A5070": "0x009A5070",
@@ -22,14 +29,7 @@
     "func_001620C0": "0x001620C0",
     "func_00163B50": "0x00163B50",
     "func_009862B0": "0x009862B0",
-    "func_00991A50": "0x00991A50",
-    "func_0099E5E0": "0x0099E5E0",
-    "func_0099E760": "0x0099E760",
-    "func_0099E8E0": "0x0099E8E0",
-    "func_0099EA60": "0x0099EA60",
-    "func_0099EBE0": "0x0099EBE0",
-    "func_0099ED60": "0x0099ED60",
-    "func_0099EEE0": "0x0099EEE0"
+    "func_00991A50": "0x00991A50"
   },
   "relocations": [
     {
@@ -50,7 +50,7 @@
     {
       "offset": "0x40",
       "type": "R_MIPS_26",
-      "symbol": "func_0099E5E0"
+      "symbol": "BossMoray_CStateSpawn_MakeSharedPtr_MORAY_MakeFunction0_MORAY"
     },
     {
       "offset": "0x50",
@@ -80,7 +80,7 @@
     {
       "offset": "0xa4",
       "type": "R_MIPS_26",
-      "symbol": "func_0099E760"
+      "symbol": "BossMoray_CStateMove_MakeSharedPtr_MORAY_MakeFunction0_MORAY"
     },
     {
       "offset": "0xb4",
@@ -110,7 +110,7 @@
     {
       "offset": "0x104",
       "type": "R_MIPS_26",
-      "symbol": "func_0099E8E0"
+      "symbol": "BossMoray_CStateAttack_MakeSharedPtr_MORAY_MakeFunction0_MORAY"
     },
     {
       "offset": "0x114",
@@ -140,7 +140,7 @@
     {
       "offset": "0x164",
       "type": "R_MIPS_26",
-      "symbol": "func_0099EA60"
+      "symbol": "BossMoray_CStateDrop_MakeSharedPtr_MORAY_MakeFunction0_MORAY"
     },
     {
       "offset": "0x174",
@@ -170,7 +170,7 @@
     {
       "offset": "0x1c4",
       "type": "R_MIPS_26",
-      "symbol": "func_0099EBE0"
+      "symbol": "BossMoray_CStateFreeze_MakeSharedPtr_MORAY_MakeFunction0_MORAY"
     },
     {
       "offset": "0x1d4",
@@ -200,7 +200,7 @@
     {
       "offset": "0x224",
       "type": "R_MIPS_26",
-      "symbol": "func_0099ED60"
+      "symbol": "BossMoray_CStateDamage_MakeSharedPtr_MORAY_MakeFunction0_MORAY"
     },
     {
       "offset": "0x234",
@@ -230,7 +230,7 @@
     {
       "offset": "0x284",
       "type": "R_MIPS_26",
-      "symbol": "func_0099EEE0"
+      "symbol": "BossMoray_CStateDie_MakeSharedPtr_MORAY_MakeFunction0_MORAY"
     },
     {
       "offset": "0x294",
@@ -540,13 +540,13 @@
     "executable_sha256": "04c01f1ef474b3bf07ce08b390dbed0ef31dbf49bd2855ea0ae17bc0285905df",
     "original_bytes_sha256": "c2d370884e362e2702f0914577c87defd74d2692f855670c9c2fd943ab0296be",
     "source": "src/overlays/t42_func_0099CA80.cpp",
-    "source_sha256": "6e3baa63bf5635b216c24ac95a51394a5eb74c93acb50399555b77b3c196d313",
+    "source_sha256": "9e2a7c7f1d8573a3ab499c338d6fc71ab8bb4fe6c552f5c2d2f412d33e3ce1b7",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "162a1006033a54b94984774d36e299b4fa4a1bc2adcdc6a4ef74246bd6368e4b",
+    "object_sha256": "12a7aa4485f7fe9ec5135acd34afc06c09895336a87a0e37a52c7aef5da5a62d",
     "compiled_function_sha256": "eecf00ef5f5588b9450a80b4d672512cfa81dd958f0dc83261d70cb7f155f182"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

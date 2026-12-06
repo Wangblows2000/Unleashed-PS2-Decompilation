@@ -10,6 +10,15 @@
   "words_total": 779,
   "reasons": [],
   "symbols": {
+    "BossDarkGaiaSecond_CStateAtk7_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND": "0x00993AF0",
+    "BossDarkGaiaSecond_CStateAtkNormal_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND": "0x00993970",
+    "BossDarkGaiaSecond_CStateDamage_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND": "0x00992D70",
+    "BossDarkGaiaSecond_CStateDie_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND": "0x00993370",
+    "BossDarkGaiaSecond_CStatePRockHitFront_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND": "0x00993070",
+    "BossDarkGaiaSecond_CStatePRockHit_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND": "0x009931F0",
+    "BossDarkGaiaSecond_CStatePiyo_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND": "0x00993670",
+    "BossDarkGaiaSecond_CStateRoar_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND": "0x009934F0",
+    "BossDarkGaiaSecond_CStateWait_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND": "0x00992A70",
     "CMessageManager_Construct": "0x00109CD0",
     "CStateMachineBase_Construct": "0x00161C20",
     "CVector_Construct_GAIA_2ND": "0x009969A0",
@@ -58,17 +67,8 @@
     "func_0098A980": "0x0098A980",
     "func_0098A9F0": "0x0098A9F0",
     "func_00992360": "0x00992360",
-    "func_00992A70": "0x00992A70",
     "func_00992BF0": "0x00992BF0",
-    "func_00992D70": "0x00992D70",
-    "func_00993070": "0x00993070",
-    "func_009931F0": "0x009931F0",
-    "func_00993370": "0x00993370",
-    "func_009934F0": "0x009934F0",
-    "func_00993670": "0x00993670",
     "func_009937F0": "0x009937F0",
-    "func_00993970": "0x00993970",
-    "func_00993AF0": "0x00993AF0",
     "func_00993C70": "0x00993C70",
     "func_00994490": "0x00994490",
     "func_0099B4D0": "0x0099B4D0"
@@ -282,7 +282,7 @@
     {
       "offset": "0x42c",
       "type": "R_MIPS_26",
-      "symbol": "func_00992A70"
+      "symbol": "BossDarkGaiaSecond_CStateWait_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND"
     },
     {
       "offset": "0x43c",
@@ -322,7 +322,7 @@
     {
       "offset": "0x4ec",
       "type": "R_MIPS_26",
-      "symbol": "func_00992D70"
+      "symbol": "BossDarkGaiaSecond_CStateDamage_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND"
     },
     {
       "offset": "0x4fc",
@@ -362,7 +362,7 @@
     {
       "offset": "0x5ac",
       "type": "R_MIPS_26",
-      "symbol": "func_00993070"
+      "symbol": "BossDarkGaiaSecond_CStatePRockHitFront_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND"
     },
     {
       "offset": "0x5bc",
@@ -382,7 +382,7 @@
     {
       "offset": "0x60c",
       "type": "R_MIPS_26",
-      "symbol": "func_009931F0"
+      "symbol": "BossDarkGaiaSecond_CStatePRockHit_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND"
     },
     {
       "offset": "0x61c",
@@ -402,7 +402,7 @@
     {
       "offset": "0x66c",
       "type": "R_MIPS_26",
-      "symbol": "func_00993370"
+      "symbol": "BossDarkGaiaSecond_CStateDie_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND"
     },
     {
       "offset": "0x67c",
@@ -422,7 +422,7 @@
     {
       "offset": "0x6cc",
       "type": "R_MIPS_26",
-      "symbol": "func_009934F0"
+      "symbol": "BossDarkGaiaSecond_CStateRoar_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND"
     },
     {
       "offset": "0x6dc",
@@ -442,7 +442,7 @@
     {
       "offset": "0x72c",
       "type": "R_MIPS_26",
-      "symbol": "func_00993670"
+      "symbol": "BossDarkGaiaSecond_CStatePiyo_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND"
     },
     {
       "offset": "0x73c",
@@ -482,7 +482,7 @@
     {
       "offset": "0x7ec",
       "type": "R_MIPS_26",
-      "symbol": "func_00993970"
+      "symbol": "BossDarkGaiaSecond_CStateAtkNormal_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND"
     },
     {
       "offset": "0x7fc",
@@ -502,7 +502,7 @@
     {
       "offset": "0x84c",
       "type": "R_MIPS_26",
-      "symbol": "func_00993AF0"
+      "symbol": "BossDarkGaiaSecond_CStateAtk7_MakeSharedPtr_GAIA_2ND_MakeFunction0_GAIA_2ND"
     },
     {
       "offset": "0x85c",
@@ -1172,11 +1172,11 @@
     "executable_sha256": "2e7fe453d1e08b219a25aa2966cde5c5d3ef58bce877ebbc82a3f013b6683332",
     "original_bytes_sha256": "22057d450695ffbfb7373a73a6ed986f59e183c87ef26dbc42baaedfc7fb4b9c",
     "source": "src/asm/asm_GAIA_2ND_func_00983F80.cpp",
-    "source_sha256": "05d859a77ea1852092ec686c9c1ed42875147fcb06f83c470516343445c12a21",
+    "source_sha256": "e800094fb420ebb6fcc9947dbc7f1c9cef2c2bf61beeeaef7830969ca19e4fed",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "a778b2b10e06b3ed356c3e0ab20755c717254b8ba248103c2f74bcda54afef8a",
+    "object_sha256": "746de9cd9caf28e0ac67deaf8a934d30e7661415c70435e095fa73b5739620ff",
     "compiled_function_sha256": "a16b75e3572a472168887456cf80c2ef25ddcc2267c712811307a204c72d7fd6"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

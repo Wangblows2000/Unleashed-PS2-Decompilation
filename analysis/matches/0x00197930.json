@@ -10,33 +10,33 @@
   "words_total": 897,
   "reasons": [],
   "symbols": {
+    "CPlayerSpeedPosture3DAir_MakeSharedPtr_MakeFunction0": "0x001989D0",
+    "CPlayerSpeedPosture3DStandard_MakeSharedPtr_MakeFunction0": "0x00198860",
+    "CPlayerSpeedPosture3DVerticalAir_MakeSharedPtr_MakeFunction0": "0x00198BB0",
+    "CPlayerSpeedPostureReference_MakeSharedPtr_MakeFunction0": "0x00199770",
+    "CPlayerSpeedPostureStop3D_MakeSharedPtr_MakeFunction0": "0x0019B970",
+    "CPlayerSpeedPostureStopAndIgnoreTerrain_MakeSharedPtr_MakeFunction0": "0x00199950",
+    "CSonicPosture3DBobsleigh_MakeSharedPtr_MakeFunction0": "0x0019B240",
+    "CSonicPosture3DSliding_MakeSharedPtr_MakeFunction0": "0x001991D0",
+    "CSonicPostureDrift_MakeSharedPtr_MakeFunction0": "0x00199590",
+    "CSonicPostureForwardAutoRunConst_MakeSharedPtr_MakeFunction0": "0x0019B640",
+    "CSonicPostureForwardAutoRun_MakeSharedPtr_MakeFunction0": "0x0019B420",
+    "CSonicPostureGrindJumpConstant_MakeSharedPtr_MakeFunction0": "0x0019A340",
+    "CSonicPostureGrindJump_MakeSharedPtr_MakeFunction0": "0x0019A160",
+    "CSonicPostureGrindSideJump_MakeSharedPtr_MakeFunction0": "0x0019A540",
+    "CSonicPostureGrind_MakeSharedPtr_MakeFunction0": "0x001993B0",
+    "CSonicPostureQuickStepPath_MakeSharedPtr_MakeFunction0": "0x00199F40",
+    "TPostureBrake_CPlayerSpeedPosture3DCommon_MakeSharedPtr_MakeFunction0": "0x00198D90",
+    "TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon_MakeSharedPtr_MakeFunction0": "0x0019AF70",
+    "TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon_MakeSharedPtr_MakeFunction0": "0x00199B30",
+    "TPostureShoesSliding_CPlayerSpeedPosture3DCommon_MakeSharedPtr_MakeFunction0": "0x0019A790",
+    "TPostureStop_CPlayerSpeedPosture3DCommon_MakeSharedPtr_MakeFunction0": "0x00198FB0",
+    "TPostureWallJumpReady_CPlayerSpeedPosture3DCommon_MakeSharedPtr_MakeFunction0": "0x0019AA30",
+    "TPostureWallWalkReady_CPlayerSpeedPosture3DCommon_MakeSharedPtr_MakeFunction0": "0x0019ACD0",
     "func_000D6BD0": "0x000D6BD0",
     "func_000F3E00": "0x000F3E00",
     "func_00109BB0": "0x00109BB0",
-    "func_00198740": "0x00198740",
-    "func_00198860": "0x00198860",
-    "func_001989D0": "0x001989D0",
-    "func_00198BB0": "0x00198BB0",
-    "func_00198D90": "0x00198D90",
-    "func_00198FB0": "0x00198FB0",
-    "func_001991D0": "0x001991D0",
-    "func_001993B0": "0x001993B0",
-    "func_00199590": "0x00199590",
-    "func_00199770": "0x00199770",
-    "func_00199950": "0x00199950",
-    "func_00199B30": "0x00199B30",
-    "func_00199F40": "0x00199F40",
-    "func_0019A160": "0x0019A160",
-    "func_0019A340": "0x0019A340",
-    "func_0019A540": "0x0019A540",
-    "func_0019A790": "0x0019A790",
-    "func_0019AA30": "0x0019AA30",
-    "func_0019ACD0": "0x0019ACD0",
-    "func_0019AF70": "0x0019AF70",
-    "func_0019B240": "0x0019B240",
-    "func_0019B420": "0x0019B420",
-    "func_0019B640": "0x0019B640",
-    "func_0019B970": "0x0019B970"
+    "func_00198740": "0x00198740"
   },
   "relocations": [
     {
@@ -52,7 +52,7 @@
     {
       "offset": "0x2c",
       "type": "R_MIPS_26",
-      "symbol": "func_00198860"
+      "symbol": "CPlayerSpeedPosture3DStandard_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x40",
@@ -72,7 +72,7 @@
     {
       "offset": "0xc0",
       "type": "R_MIPS_26",
-      "symbol": "func_001989D0"
+      "symbol": "CPlayerSpeedPosture3DAir_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0xd4",
@@ -92,7 +92,7 @@
     {
       "offset": "0x154",
       "type": "R_MIPS_26",
-      "symbol": "func_00198BB0"
+      "symbol": "CPlayerSpeedPosture3DVerticalAir_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x168",
@@ -112,7 +112,7 @@
     {
       "offset": "0x1e8",
       "type": "R_MIPS_26",
-      "symbol": "func_00198D90"
+      "symbol": "TPostureBrake_CPlayerSpeedPosture3DCommon_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x1fc",
@@ -132,7 +132,7 @@
     {
       "offset": "0x27c",
       "type": "R_MIPS_26",
-      "symbol": "func_00198FB0"
+      "symbol": "TPostureStop_CPlayerSpeedPosture3DCommon_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x290",
@@ -152,7 +152,7 @@
     {
       "offset": "0x310",
       "type": "R_MIPS_26",
-      "symbol": "func_001991D0"
+      "symbol": "CSonicPosture3DSliding_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x324",
@@ -172,7 +172,7 @@
     {
       "offset": "0x3a4",
       "type": "R_MIPS_26",
-      "symbol": "func_001993B0"
+      "symbol": "CSonicPostureGrind_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x3b8",
@@ -192,7 +192,7 @@
     {
       "offset": "0x438",
       "type": "R_MIPS_26",
-      "symbol": "func_00199590"
+      "symbol": "CSonicPostureDrift_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x44c",
@@ -212,7 +212,7 @@
     {
       "offset": "0x4cc",
       "type": "R_MIPS_26",
-      "symbol": "func_00199770"
+      "symbol": "CPlayerSpeedPostureReference_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x4e0",
@@ -232,7 +232,7 @@
     {
       "offset": "0x560",
       "type": "R_MIPS_26",
-      "symbol": "func_00199950"
+      "symbol": "CPlayerSpeedPostureStopAndIgnoreTerrain_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x574",
@@ -252,7 +252,7 @@
     {
       "offset": "0x5f4",
       "type": "R_MIPS_26",
-      "symbol": "func_00199B30"
+      "symbol": "TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x608",
@@ -272,7 +272,7 @@
     {
       "offset": "0x688",
       "type": "R_MIPS_26",
-      "symbol": "func_00199F40"
+      "symbol": "CSonicPostureQuickStepPath_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x69c",
@@ -292,7 +292,7 @@
     {
       "offset": "0x71c",
       "type": "R_MIPS_26",
-      "symbol": "func_0019A160"
+      "symbol": "CSonicPostureGrindJump_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x730",
@@ -312,7 +312,7 @@
     {
       "offset": "0x7b0",
       "type": "R_MIPS_26",
-      "symbol": "func_0019A340"
+      "symbol": "CSonicPostureGrindJumpConstant_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x7c4",
@@ -332,7 +332,7 @@
     {
       "offset": "0x844",
       "type": "R_MIPS_26",
-      "symbol": "func_0019A540"
+      "symbol": "CSonicPostureGrindSideJump_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x858",
@@ -352,7 +352,7 @@
     {
       "offset": "0x8d8",
       "type": "R_MIPS_26",
-      "symbol": "func_0019A790"
+      "symbol": "TPostureShoesSliding_CPlayerSpeedPosture3DCommon_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x8ec",
@@ -372,7 +372,7 @@
     {
       "offset": "0x96c",
       "type": "R_MIPS_26",
-      "symbol": "func_0019AA30"
+      "symbol": "TPostureWallJumpReady_CPlayerSpeedPosture3DCommon_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x980",
@@ -392,7 +392,7 @@
     {
       "offset": "0xa00",
       "type": "R_MIPS_26",
-      "symbol": "func_0019ACD0"
+      "symbol": "TPostureWallWalkReady_CPlayerSpeedPosture3DCommon_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0xa14",
@@ -412,7 +412,7 @@
     {
       "offset": "0xa94",
       "type": "R_MIPS_26",
-      "symbol": "func_0019AF70"
+      "symbol": "TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0xaa8",
@@ -432,7 +432,7 @@
     {
       "offset": "0xb28",
       "type": "R_MIPS_26",
-      "symbol": "func_0019B240"
+      "symbol": "CSonicPosture3DBobsleigh_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0xb3c",
@@ -452,7 +452,7 @@
     {
       "offset": "0xbbc",
       "type": "R_MIPS_26",
-      "symbol": "func_0019B420"
+      "symbol": "CSonicPostureForwardAutoRun_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0xbd0",
@@ -472,7 +472,7 @@
     {
       "offset": "0xc50",
       "type": "R_MIPS_26",
-      "symbol": "func_0019B640"
+      "symbol": "CSonicPostureForwardAutoRunConst_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0xc64",
@@ -492,7 +492,7 @@
     {
       "offset": "0xce4",
       "type": "R_MIPS_26",
-      "symbol": "func_0019B970"
+      "symbol": "CPlayerSpeedPostureStop3D_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0xcf8",
@@ -1007,11 +1007,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "fb5d8e7fe46e2f280dd9f93cb6865ec6e476ac216ba8faf722bd0d68675abe26",
     "source": "src/asm/asm_func_00197930.cpp",
-    "source_sha256": "24b151f0c7cf645ec26ddb5ca9381229f7d32b6cb0bacbd2c472fcc725838ff7",
+    "source_sha256": "16b6ac8636efdd8973cb2fac08cc1e120ab2ce8c1f166865c56269badca3c4da",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "e17e49713faf8191ab665a5215ba547b89537756beb265e2af167d2cc007fb09",
+    "object_sha256": "90345d001ecd323b786aa8ac04ba4ca20595012f9a4dbae821827248eb478081",
     "compiled_function_sha256": "3797dc9d82e0b59c10fe92b392a10a8322864a77edad3e06f739f9ae28dc8eb5"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

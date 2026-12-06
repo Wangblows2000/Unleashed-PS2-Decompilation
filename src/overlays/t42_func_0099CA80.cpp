@@ -29,13 +29,13 @@ extern "C" void func_00161CB0(Cm*, CO_00990B00_00991A50*, const F&);
 extern "C" ShP func_001620C0(Cm*, CO_00990B00_00991A50*, f32);
 extern "C" void func_00163B50(Cm*);
 extern "C" void func_009862B0(S*, s32);
-extern "C" F func_0099E5E0();
-extern "C" F func_0099E760();
-extern "C" F func_0099E8E0();
-extern "C" F func_0099EA60();
-extern "C" F func_0099EBE0();
-extern "C" F func_0099ED60();
-extern "C" F func_0099EEE0();
+extern "C" F BossMoray_CStateSpawn_MakeSharedPtr_MORAY_MakeFunction0_MORAY();
+extern "C" F BossMoray_CStateMove_MakeSharedPtr_MORAY_MakeFunction0_MORAY();
+extern "C" F BossMoray_CStateAttack_MakeSharedPtr_MORAY_MakeFunction0_MORAY();
+extern "C" F BossMoray_CStateDrop_MakeSharedPtr_MORAY_MakeFunction0_MORAY();
+extern "C" F BossMoray_CStateFreeze_MakeSharedPtr_MORAY_MakeFunction0_MORAY();
+extern "C" F BossMoray_CStateDamage_MakeSharedPtr_MORAY_MakeFunction0_MORAY();
+extern "C" F BossMoray_CStateDie_MakeSharedPtr_MORAY_MakeFunction0_MORAY();
 extern "C" const char* const D_009A5050[];
 extern "C" const char* const D_009A5060[];
 extern "C" const char* D_009A5070[];
@@ -46,13 +46,13 @@ extern "C" const char* D_009A50B0[];
 #define REG(N, FN) { CO_00990B00_00991A50 a(N); func_00161CB0(&s->uA88, &a, FN()); func_00991A50(&a, -1); }
 extern "C" void func_0099CA80(S* s) {
     s->uA88.v2(s);
-    REG(D_009A5050[0], func_0099E5E0)
-    REG(D_009A5060[0], func_0099E760)
-    REG(D_009A5070[0], func_0099E8E0)
-    REG(D_009A5080[0], func_0099EA60)
-    REG(D_009A5090[0], func_0099EBE0)
-    REG(D_009A50A0[0], func_0099ED60)
-    REG(D_009A50B0[0], func_0099EEE0)
+    REG(D_009A5050[0], BossMoray_CStateSpawn_MakeSharedPtr_MORAY_MakeFunction0_MORAY)
+    REG(D_009A5060[0], BossMoray_CStateMove_MakeSharedPtr_MORAY_MakeFunction0_MORAY)
+    REG(D_009A5070[0], BossMoray_CStateAttack_MakeSharedPtr_MORAY_MakeFunction0_MORAY)
+    REG(D_009A5080[0], BossMoray_CStateDrop_MakeSharedPtr_MORAY_MakeFunction0_MORAY)
+    REG(D_009A5090[0], BossMoray_CStateFreeze_MakeSharedPtr_MORAY_MakeFunction0_MORAY)
+    REG(D_009A50A0[0], BossMoray_CStateDamage_MakeSharedPtr_MORAY_MakeFunction0_MORAY)
+    REG(D_009A50B0[0], BossMoray_CStateDie_MakeSharedPtr_MORAY_MakeFunction0_MORAY)
     func_00163B50(&s->uA88);
     if (s->u10CC != 0) {
         CO_00990B00_00991A50 b(D_009A5060[0]);

@@ -10,18 +10,18 @@
   "words_total": 216,
   "reasons": [],
   "symbols": {
+    "GimSonicShrineRobo_CStateAttack_MakeSharedPtr_MakeFunction0": "0x00472190",
+    "GimSonicShrineRobo_CStateAvoid_MakeSharedPtr_MakeFunction0": "0x00472310",
+    "GimSonicShrineRobo_CStateDamage_MakeSharedPtr_MakeFunction0": "0x00472490",
+    "GimSonicShrineRobo_CStateDead_MakeSharedPtr_MakeFunction0": "0x00472790",
+    "GimSonicShrineRobo_CStateDounced_MakeSharedPtr_MakeFunction0": "0x00472610",
+    "GimSonicShrineRobo_CStateGrapple_MakeSharedPtr_MakeFunction0": "0x00472910",
+    "GimSonicShrineRobo_CStateIdle_MakeSharedPtr_MakeFunction0": "0x00472010",
     "func_000D2760": "0x000D2760",
     "func_000DCC90": "0x000DCC90",
     "func_00161CB0": "0x00161CB0",
     "func_001620C0": "0x001620C0",
-    "func_00163B50": "0x00163B50",
-    "func_00472010": "0x00472010",
-    "func_00472190": "0x00472190",
-    "func_00472310": "0x00472310",
-    "func_00472490": "0x00472490",
-    "func_00472610": "0x00472610",
-    "func_00472790": "0x00472790",
-    "func_00472910": "0x00472910"
+    "func_00163B50": "0x00163B50"
   },
   "relocations": [
     {
@@ -32,7 +32,7 @@
     {
       "offset": "0x3c",
       "type": "R_MIPS_26",
-      "symbol": "func_00472010"
+      "symbol": "GimSonicShrineRobo_CStateIdle_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x4c",
@@ -52,7 +52,7 @@
     {
       "offset": "0x9c",
       "type": "R_MIPS_26",
-      "symbol": "func_00472190"
+      "symbol": "GimSonicShrineRobo_CStateAttack_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0xac",
@@ -72,7 +72,7 @@
     {
       "offset": "0xfc",
       "type": "R_MIPS_26",
-      "symbol": "func_00472310"
+      "symbol": "GimSonicShrineRobo_CStateAvoid_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x10c",
@@ -92,7 +92,7 @@
     {
       "offset": "0x15c",
       "type": "R_MIPS_26",
-      "symbol": "func_00472490"
+      "symbol": "GimSonicShrineRobo_CStateDamage_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x16c",
@@ -112,7 +112,7 @@
     {
       "offset": "0x1bc",
       "type": "R_MIPS_26",
-      "symbol": "func_00472610"
+      "symbol": "GimSonicShrineRobo_CStateDounced_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x1cc",
@@ -132,7 +132,7 @@
     {
       "offset": "0x21c",
       "type": "R_MIPS_26",
-      "symbol": "func_00472790"
+      "symbol": "GimSonicShrineRobo_CStateDead_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x22c",
@@ -152,7 +152,7 @@
     {
       "offset": "0x27c",
       "type": "R_MIPS_26",
-      "symbol": "func_00472910"
+      "symbol": "GimSonicShrineRobo_CStateGrapple_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x28c",
@@ -352,13 +352,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "a45823dc740f9bb3fa5c33718923044c420292a29703cf971d661706d2f1ddde",
     "source": "src/asm/asm_v20_func_00470550.cpp",
-    "source_sha256": "52bae8df384460441c655b63b16d83f07903df91c5e41440c9f9f0940a99fe23",
+    "source_sha256": "a342d87d358c525994cbdf561e85a5c773dffc10282f5eba7a6b3e28f9bafa41",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "d012d344d9b75be50f3ea606a7135c41f74c9a7e936dfd68e182731f13276dc6",
+    "object_sha256": "6718ae00a5e9d79eed516559e2a40cabf4538cfc3195afd7626efd37cb4feff3",
     "compiled_function_sha256": "16397b8d3366bdfaeb855c0f4affe603de918a37f16f7631a769b4dde2bd8e1d"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

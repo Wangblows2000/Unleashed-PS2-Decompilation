@@ -9,7 +9,7 @@ extern "C" void func_001EF290(void);
 extern "C" void func_001EF3D0(void);
 extern "C" void func_001EF3E0(void);
 extern "C" void func_001F9760(void);
-extern "C" void func_001F9E70(void);
+extern "C" void Matrix4_Multiply_InPlace(void);
 extern "C" void func_001FA270(void);
 extern "C" void func_001FA300(void);
 extern "C" void func_001FA6B0(void);
@@ -78,7 +78,7 @@ L0029ED54:
     jal func_001FA300
     nop
     addiu a0, sp, 0xC0
-    jal func_001F9E70
+    jal Matrix4_Multiply_InPlace
     addiu a1, sp, 0x80
     lwc1 $f1, 0x104(sp)
     lui v0, 0x4000
@@ -91,7 +91,7 @@ L0029ED54:
     jal func_001FA270
     nop
     addiu a0, sp, 0xC0
-    jal func_001F9E70
+    jal Matrix4_Multiply_InPlace
     addiu a1, sp, 0x40
     addiu a0, sp, 0xC0
     jal func_001FA6B0

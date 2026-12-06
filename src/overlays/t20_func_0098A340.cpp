@@ -30,7 +30,7 @@ extern "C" void Vec3_Normalize(C_0086F090*);
 extern "C" void func_001F94D0(C_0086F090*, f32);
 extern "C" void func_001FA0B0(M*, const C_0086F090&);
 extern "C" M func_001F9E20(const M&);
-extern "C" void func_001F9E70(M*, const M&);
+extern "C" void Matrix4_Multiply_InPlace(M*, const M&);
 extern "C" void func_001FA0D0(M*, f32, f32, f32);
 extern "C" void func_001FA020(M*, f32);
 extern "C" void func_0098A340(T* s, M* out, f32* rot, f32* range) {
@@ -43,7 +43,7 @@ extern "C" void func_0098A340(T* s, M* out, f32* rot, f32* range) {
     func_001FA0B0(out, d);
     M m;
     func_001FA490(&m, s->u9A0);
-    func_001F9E70(out, func_001F9E20(m));
+    Matrix4_Multiply_InPlace(out, func_001F9E20(m));
     func_001FA0D0(out, rot[0], rot[1], 0.0f);
     func_001FA020(out, rot[2]);
     f32 v = s->v32();

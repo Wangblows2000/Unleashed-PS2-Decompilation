@@ -31,7 +31,7 @@ extern "C" CVector func_001F9CF0(void*);
 extern "C" CVector func_001F93C0(const CVector&);
 extern "C" CVector func_0016F6D0(f32, const CVector&);
 extern "C" SpD func_003FE820(const CVector&, const CVector&, const f32&, const f32&, const bool&, const bool&, const bool&);
-extern "C" SpE func_0032F340(s32*, s32*, const s32&);
+extern "C" SpE Message_MsgActionChain_MakeSharedPtr(s32*, s32*, const s32&);
 extern "C" void func_0010BD30(void*, char*, s32, void*, Sp, f32);
 extern "C" void InvokeTargetByIdWithFileLine(void*, char*, s32, void*, Sp);
 extern "C" void func_0042BD70(Self* self) {
@@ -47,5 +47,5 @@ extern "C" void func_0042BD70(Self* self) {
     bool b3 = self->x1B8 != 0;
     func_0010BD30(self->x20, D_007F8E60, 0x49, h, func_003FE820(a, e, f, g, b1, b2, b3), 0.0f);
     s32 m = 2;
-    InvokeTargetByIdWithFileLine(self->x20, D_007F8E60, 0x4F, h, func_0032F340(&self->x198, &self->x19C, m));
+    InvokeTargetByIdWithFileLine(self->x20, D_007F8E60, 0x4F, h, Message_MsgActionChain_MakeSharedPtr(&self->x198, &self->x19C, m));
 }

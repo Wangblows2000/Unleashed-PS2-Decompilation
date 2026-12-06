@@ -8,7 +8,7 @@
 // 0084A630, 0084A600, 00851D80) with fields from +0x10: m.
 // Overlay copies of the boost vtables: 008520C0 sp_counted_impl_p, 0084A720 sp_counted_base, 0084A6A0 exception, 0084A6B0 bad_alloc;
 // 000D15C0 throw_exception, 000E9D30 sp_enable_shared_from_this, 0084A2C0 vtable of the embedded member class. Field meanings UNKNOWN.
-// SYMBOL: func_0029A4F0
+// SYMBOL: Message_MsgGetGroundInfo_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -77,7 +77,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgGetGroundInfo* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0029A4F0() {
+extern "C" UnkSharedPtr Message_MsgGetGroundInfo_MakeSharedPtr() {
     HeapStack_Push(2);
     Message_MsgGetGroundInfo* p = new Message_MsgGetGroundInfo();
     HeapStack_Pop();
@@ -92,7 +92,7 @@ extern "C" UnkSharedPtr func_0029A4F0() {
 // 0084A630, 0084A600, 00856DA8) with fields from +0x10: m.
 // Overlay copies of the boost vtables: 00856D90 sp_counted_impl_p, 0084A720 sp_counted_base, 0084A6A0 exception, 0084A6B0 bad_alloc;
 // 000D15C0 throw_exception, 000E9D30 sp_enable_shared_from_this, 0084A2C0 vtable of the embedded member class. Field meanings UNKNOWN.
-// SYMBOL: func_003CD630
+// SYMBOL: Message_MsgGetHorzVelocity_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -161,7 +161,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgGetHorzVelocity* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_003CD630() {
+extern "C" UnkSharedPtr Message_MsgGetHorzVelocity_MakeSharedPtr() {
     HeapStack_Push(2);
     Message_MsgGetHorzVelocity* p = new Message_MsgGetHorzVelocity();
     HeapStack_Pop();

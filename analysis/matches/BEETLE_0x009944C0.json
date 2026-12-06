@@ -10,6 +10,10 @@
   "words_total": 272,
   "reasons": [],
   "symbols": {
+    "BossEggBeetleMissile_CStateExplosion_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE": "0x00996F50",
+    "BossEggBeetleMissile_CStateFire_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE": "0x00996AD0",
+    "BossEggBeetleMissile_CStateReady_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE": "0x00996C50",
+    "BossEggBeetleMissile_CStateStart_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE": "0x00996DD0",
     "CMessageManager_Construct": "0x00109CD0",
     "CMessageManager_Destruct": "0x00109D60",
     "CStateMachineBase_Construct": "0x00161C20",
@@ -42,11 +46,7 @@
     "func_001F9760": "0x001F9760",
     "func_00278B40": "0x00278B40",
     "func_00278BB0": "0x00278BB0",
-    "func_00539F80": "0x00539F80",
-    "func_00996AD0": "0x00996AD0",
-    "func_00996C50": "0x00996C50",
-    "func_00996DD0": "0x00996DD0",
-    "func_00996F50": "0x00996F50"
+    "func_00539F80": "0x00539F80"
   },
   "relocations": [
     {
@@ -297,7 +297,7 @@
     {
       "offset": "0x278",
       "type": "R_MIPS_26",
-      "symbol": "func_00996AD0"
+      "symbol": "BossEggBeetleMissile_CStateFire_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE"
     },
     {
       "offset": "0x288",
@@ -327,7 +327,7 @@
     {
       "offset": "0x2d8",
       "type": "R_MIPS_26",
-      "symbol": "func_00996C50"
+      "symbol": "BossEggBeetleMissile_CStateReady_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE"
     },
     {
       "offset": "0x2e8",
@@ -357,7 +357,7 @@
     {
       "offset": "0x338",
       "type": "R_MIPS_26",
-      "symbol": "func_00996DD0"
+      "symbol": "BossEggBeetleMissile_CStateStart_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE"
     },
     {
       "offset": "0x348",
@@ -387,7 +387,7 @@
     {
       "offset": "0x398",
       "type": "R_MIPS_26",
-      "symbol": "func_00996F50"
+      "symbol": "BossEggBeetleMissile_CStateExplosion_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE"
     },
     {
       "offset": "0x3a8",
@@ -787,11 +787,11 @@
     "executable_sha256": "37b31e79cdfc6e159983df2a3edf213685cd5ff3c787626dd858d38f3ac0ffce",
     "original_bytes_sha256": "0062084736ca56b38ed11557273d30544d95442b2c25edecf348eb875e38659e",
     "source": "src/overlays/t54_func_009944C0.cpp",
-    "source_sha256": "77dc07fb4ac2144c55306c9add6b9d3dbe4abc8bf5cb243ca47c6756012c6620",
+    "source_sha256": "799502577454a05ea593acee51918beba7d435ec7a834d86488f19c5f513c521",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "9173db7f611023bca7f48b9b3f93fa812704f627a47ee99a9fef0581d2105c82",
+    "object_sha256": "3b9baf89528446460f4b6aae8b567e44cb655829fdf0987fcf411bcde87f4181",
     "compiled_function_sha256": "673e1c704155fb84f88ef3e8ee711021acb73bfb343ca1e8c9cc491dbce474d0"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

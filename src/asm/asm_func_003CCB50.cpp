@@ -6,10 +6,10 @@ extern "C" void func_00168CE0(void);
 extern "C" void func_00168D00(void);
 extern "C" void func_001F93A0(void);
 extern "C" void func_001F9760(void);
-extern "C" void func_003CD630(void);
-extern "C" void func_003CD7E0(void);
-extern "C" void func_003CD960(void);
-extern "C" void func_003CDAE0(void);
+extern "C" void Message_MsgGetHorzVelocity_MakeSharedPtr(void);
+extern "C" void Message_MsgGetMaxSpeed_MakeSharedPtr(void);
+extern "C" void Message_MsgGetPlayerGimmickUsageCondition_MakeSharedPtr(void);
+extern "C" void Message_MsgGetHomingTargetID_MakeSharedPtr(void);
 extern "C" void func_003CDBF0(void);
 extern "C" void func_003CDD70(void);
 extern "C" void func_003CDEF0(void);
@@ -37,7 +37,7 @@ extern "C" asm void CSonicFovAnimPlugin_vfunc02(void) {
     lw s0, 0x344(s1)
     lwc1 $f20, 0x14(s2)
     mov.s $f21, $f0
-    jal func_003CD630
+    jal Message_MsgGetHorzVelocity_MakeSharedPtr
     addiu a0, sp, 0xF0
     lw v1, 0xF0(sp)
     lw v0, 0xF4(sp)
@@ -109,7 +109,7 @@ L003CCC30:
     jalr ra, t9
     daddu a0, s3, zero
 L003CCCA8:
-    jal func_003CD7E0
+    jal Message_MsgGetMaxSpeed_MakeSharedPtr
     addiu a0, sp, 0xE8
     lw v1, 0xE8(sp)
     lw v0, 0xEC(sp)
@@ -238,7 +238,7 @@ L003CCE38:
 L003CCE80:
     addiu a0, sp, 0xD8
 L003CCE84:
-    jal func_003CD960
+    jal Message_MsgGetPlayerGimmickUsageCondition_MakeSharedPtr
     nop
     lw v1, 0xD8(sp)
     lw v0, 0xDC(sp)
@@ -279,7 +279,7 @@ L003CCEB0:
 L003CCF18:
     addiu a0, sp, 0xD0
 L003CCF1C:
-    jal func_003CDAE0
+    jal Message_MsgGetHomingTargetID_MakeSharedPtr
     nop
     lw v1, 0xD0(sp)
     lw v0, 0xD4(sp)

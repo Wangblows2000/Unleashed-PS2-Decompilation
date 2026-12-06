@@ -12,7 +12,7 @@ extern "C" u8 D_0097E8D0[];
 extern "C" u8 D_0097E8E0[];
 extern "C" s32 func_0039CCF0(void* h, void* key, W17M* out, s32 z);
 extern "C" void func_001F9E60(W17M* m);
-extern "C" void func_001F9E70(W17M* m, W17M* r);
+extern "C" void Matrix4_Multiply_InPlace(W17M* m, W17M* r);
 extern "C" W17M func_001FA500(void* a, W17M* b);
 extern "C" W17M func_009416B0(u8* o) {
     W17M a = D_007C2DE0;
@@ -22,7 +22,7 @@ extern "C" W17M func_009416B0(u8* o) {
     if (func_0039CCF0(*(void**)(o + 0x594), key, &q, 0)) {
         func_001F9E60(&q);
         b = func_001FA500(o + 0xBA0, &q);
-        func_001F9E70(&b, &a);
+        Matrix4_Multiply_InPlace(&b, &a);
     }
     return b;
 }

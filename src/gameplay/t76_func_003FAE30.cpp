@@ -6,7 +6,7 @@ public:
 };
 struct S { UnkVirt_003FAE30* obj; };
 extern "C" s32 D_008709A4;
-extern "C" s32 func_003FAF20(S*);
+extern "C" s32 MovieScript_Update_ThreeStaticsThenCheckGe2(S*);
 extern "C" s32 func_003FB090(S*);
 extern "C" void func_000D93D0(UnkVirt_003FAE30*);
 extern "C" void func_003FB190(S*);
@@ -22,7 +22,7 @@ extern "C" s32 func_003FAE30(S* self) {
     n = D_008709A4;
     while (!((s32)(n != 0) ^ 1) && r == 0) {
         if (D_008709A4 != 0) {
-            r = func_003FAF20(self);
+            r = MovieScript_Update_ThreeStaticsThenCheckGe2(self);
             D_008709A4--;
         } else {
             r = func_003FB090(self);

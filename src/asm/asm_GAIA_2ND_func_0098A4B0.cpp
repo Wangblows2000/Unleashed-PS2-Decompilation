@@ -5,7 +5,7 @@ extern "C" void Vec3_Normalize(void);
 extern "C" void func_001F94D0(void);
 extern "C" void func_001F9760(void);
 extern "C" void func_001F9E20(void);
-extern "C" void func_001F9E70(void);
+extern "C" void Matrix4_Multiply_InPlace(void);
 extern "C" void func_001FA020(void);
 extern "C" void func_001FA0B0(void);
 extern "C" void func_001FA0D0(void);
@@ -64,7 +64,7 @@ extern "C" asm void func_0098A4B0(void) {
     jal func_001F9E20
     addiu a1, sp, 0xA0
     daddu a0, s2, zero
-    jal func_001F9E70
+    jal Matrix4_Multiply_InPlace
     addiu a1, sp, 0x60
     lwc1 $f12, 0x0(s1)
     lwc1 $f13, 0x4(s1)

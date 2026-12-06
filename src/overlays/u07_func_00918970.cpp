@@ -41,7 +41,7 @@ struct S918970 {
 extern "C" u8 D_009445C0[];
 extern "C" void func_0023AF60(S918970* s, s32 h);
 extern "C" void func_001FA500(M918970* m, void* a, void* b);
-extern "C" void func_001F9E70(M918970* m, void* a);
+extern "C" void Matrix4_Multiply_InPlace(M918970* m, void* a);
 extern "C" s32 func_0023AD70(S918970* s, const CO_008D2510_008D3660& n, CC_hkpCapsuleShape* p, void* d, M918970* m);
 extern "C" void func_001FA0A0(void* m);
 extern "C" void func_001FA090(void* m, f32 x, f32 y, f32 z);
@@ -59,7 +59,7 @@ extern "C" void func_00918970(S918970* s, f32 r) {
     s->u1B4 = new CC_hkpCapsuleShape(0.4f, V4(0.0f, 0.0f, 0.0f, 0.0f), V4(0.0f, s->u328, 0.0f, 0.0f));
     M918970 m;
     func_001FA500(&m, s->u1F0, s->u230);
-    func_001F9E70(&m, s->u270);
+    Matrix4_Multiply_InPlace(&m, s->u270);
     s->u2F0 = func_0023AD70(s, CO_008D2510_008D3660(D_009445C0), s->u1B4, D_00872FA4, &m);
     func_001FA0A0(s->u2B0);
     func_001FA090(s->u2B0, 0.2f, 1.0f, 0.2f);

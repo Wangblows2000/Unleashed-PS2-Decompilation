@@ -41,10 +41,10 @@ extern "C" void* func_001F92F0(void* a, void* b) {
 #if FAMILY_INSTANCE == 3
 // Family template: forwarder `return Matrix4_Multiply(a, a, b);` emitted as a tail call (e.g. an in-place operation
 // `x = x op y`). Real names unknown.
-// SYMBOL: func_001F9E70
+// SYMBOL: Matrix4_Multiply_InPlace
 #include "common.h"
 extern "C" void* Matrix4_Multiply(void* dst, void* a, void* b);
-extern "C" void* func_001F9E70(void* a, void* b) {
+extern "C" void* Matrix4_Multiply_InPlace(void* a, void* b) {
     return Matrix4_Multiply(a, a, b);
 }
 #endif

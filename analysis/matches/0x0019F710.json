@@ -10,16 +10,77 @@
   "words_total": 2427,
   "reasons": [],
   "symbols": {
+    "CPlayerSpeedStateBattery_MakeSharedPtr_MakeFunction0": "0x001A8C40",
+    "CPlayerSpeedStateDamageDeadDown_MakeSharedPtr_MakeFunction0": "0x001A7D80",
+    "CPlayerSpeedStateDamageDead_MakeSharedPtr_MakeFunction0": "0x001A7BA0",
+    "CPlayerSpeedStateDamageMiddle_MakeSharedPtr_MakeFunction0": "0x001A3CE0",
+    "CPlayerSpeedStateExternalControl_MakeSharedPtr_MakeFunction0": "0x001A97D0",
+    "CPlayerSpeedStateReactionAttack_MakeSharedPtr_MakeFunction0": "0x001A7640",
+    "CPlayerSpeedStateReactionJump_MakeSharedPtr_MakeFunction0": "0x001A7220",
+    "CPlayerSpeedStateReactionLand_MakeSharedPtr_MakeFunction0": "0x001A7440",
+    "CPlayerSpeedStateReactionParabolical_MakeSharedPtr_MakeFunction0": "0x001A77B0",
+    "CPlayerSpeedStateRubWall_MakeSharedPtr_MakeFunction0": "0x001AAF80",
+    "CPlayerSpeedStateStop_MakeSharedPtr_MakeFunction0": "0x001ADF50",
+    "CPlayerSpeedStateTrickJumpSuccess_MakeSharedPtr_MakeFunction0": "0x001A99B0",
+    "CPlayerSpeedStateTrickJump_MakeSharedPtr_MakeFunction0": "0x001A7920",
+    "CSonicContext_CStateJumpHurdle_MakeSharedPtr_MakeFunction0": "0x001A2460",
+    "CSonicContext_CStateStumbleAir_MakeSharedPtr_MakeFunction0": "0x001A4760",
+    "CSonicContext_CStateStumbleGround_MakeSharedPtr_MakeFunction0": "0x001A4940",
+    "CSonicContext_CStateWalk_MakeSharedPtr_MakeFunction0": "0x001A1EA0",
+    "CSonicStateAirBoostLinear_MakeSharedPtr_MakeFunction0": "0x001AE770",
+    "CSonicStateBoostBlunder_MakeSharedPtr_MakeFunction0": "0x001AADA0",
+    "CSonicStateDamageFreeze_MakeSharedPtr_MakeFunction0": "0x001AEB20",
+    "CSonicStateDriftEnd_MakeSharedPtr_MakeFunction0": "0x001A6A20",
+    "CSonicStateDrift_MakeSharedPtr_MakeFunction0": "0x001A6840",
+    "CSonicStateForwardAutoRunDamage_MakeSharedPtr_MakeFunction0": "0x001AE130",
+    "CSonicStateGrindDamageMiddle_MakeSharedPtr_MakeFunction0": "0x001A8A60",
+    "CSonicStateGrindJumpBall_MakeSharedPtr_MakeFunction0": "0x001A50C0",
+    "CSonicStateGrindJumpShort_MakeSharedPtr_MakeFunction0": "0x001A4EE0",
+    "CSonicStateGrindJumpSide_MakeSharedPtr_MakeFunction0": "0x001A5480",
+    "CSonicStateGrindSquat_MakeSharedPtr_MakeFunction0": "0x001A4D00",
+    "CSonicStateGrind_MakeSharedPtr_MakeFunction0": "0x001A4B20",
+    "CSonicStateHangOnCannonFire_MakeSharedPtr_MakeFunction0": "0x001ACF30",
+    "CSonicStateHangOnCannon_MakeSharedPtr_MakeFunction0": "0x001ACD50",
+    "CSonicStateHangOnFerrisWheelJump_MakeSharedPtr_MakeFunction0": "0x001ACBE0",
+    "CSonicStateHangOnFerrisWheel_MakeSharedPtr_MakeFunction0": "0x001AC9C0",
+    "CSonicStateHangOnIvy_MakeSharedPtr_MakeFunction0": "0x001AD110",
+    "CSonicStateHangOnPoleJump_MakeSharedPtr_MakeFunction0": "0x001AC600",
+    "CSonicStateHangOnPulley_MakeSharedPtr_MakeFunction0": "0x001AC240",
+    "CSonicStateHangOnRocket_MakeSharedPtr_MakeFunction0": "0x001AC7E0",
+    "CSonicStateHangOnString_MakeSharedPtr_MakeFunction0": "0x001AC420",
+    "CSonicStateHomingAttackAfterDG_MakeSharedPtr_MakeFunction0": "0x001AE510",
+    "CSonicStateHomingAttackAfter_MakeSharedPtr_MakeFunction0": "0x001A6640",
+    "CSonicStateHomingAttackDG_MakeSharedPtr_MakeFunction0": "0x001AE310",
+    "CSonicStateHomingAttack_MakeSharedPtr_MakeFunction0": "0x001A6450",
+    "CSonicStateJumpBall_MakeSharedPtr_MakeFunction0": "0x001A2270",
+    "CSonicStateJumpPoleJump_MakeSharedPtr_MakeFunction0": "0x001A6090",
+    "CSonicStateJumpRainbowCircle_MakeSharedPtr_MakeFunction0": "0x001A6270",
+    "CSonicStateJumpSelectorFront_MakeSharedPtr_MakeFunction0": "0x001A5CD0",
+    "CSonicStateJumpSelectorMiss_MakeSharedPtr_MakeFunction0": "0x001A5EB0",
+    "CSonicStateJumpSelectorUp_MakeSharedPtr_MakeFunction0": "0x001A5AF0",
+    "CSonicStateLandGrindJumpShort_MakeSharedPtr_MakeFunction0": "0x001A52A0",
+    "CSonicStateOnWaterWalk_MakeSharedPtr_MakeFunction0": "0x001ADD70",
+    "CSonicStateRunDamageMiddle_MakeSharedPtr_MakeFunction0": "0x001A8E20",
+    "CSonicStateScenarioPlayMotion_MakeSharedPtr_MakeFunction0": "0x001AE9B0",
+    "CSonicStateScenarioStageFinishGoal_MakeSharedPtr_MakeFunction0": "0x001ABCA0",
+    "CSonicStateScenarioStageFinishLookat_MakeSharedPtr_MakeFunction0": "0x001ABE80",
+    "CSonicStateScenarioStageFinishReaction_MakeSharedPtr_MakeFunction0": "0x001AC060",
+    "CSonicStateScenarioStageStart_MakeSharedPtr_MakeFunction0": "0x001ABAC0",
+    "CSonicStateSpinDashGround_MakeSharedPtr_MakeFunction0": "0x001AB160",
+    "CSonicStateSpinJumpGround_MakeSharedPtr_MakeFunction0": "0x001AB340",
+    "CSonicStateSpinStartingDash_MakeSharedPtr_MakeFunction0": "0x001AB700",
+    "CSonicStateSpinStartingDemo_MakeSharedPtr_MakeFunction0": "0x001AB520",
+    "CSonicStateSpinStartingStumble_MakeSharedPtr_MakeFunction0": "0x001AB8E0",
+    "CSonicStateStompingLand_MakeSharedPtr_MakeFunction0": "0x001A6E00",
+    "CSonicStateWallWalkReady_MakeSharedPtr_MakeFunction0": "0x001AA9E0",
+    "CSonicStateWallWalk_MakeSharedPtr_MakeFunction0": "0x001AABC0",
+    "CStateMachineBase_CStateBase_MakeSharedPtr_MakeFunction0": "0x000F95B0",
     "func_000D6BD0": "0x000D6BD0",
     "func_000F3E00": "0x000F3E00",
-    "func_000F95B0": "0x000F95B0",
     "func_001A1D00": "0x001A1D00",
     "func_001A1D50": "0x001A1D50",
     "func_001A1D80": "0x001A1D80",
-    "func_001A1EA0": "0x001A1EA0",
     "func_001A2080": "0x001A2080",
-    "func_001A2270": "0x001A2270",
-    "func_001A2460": "0x001A2460",
     "func_001A2660": "0x001A2660",
     "func_001A2850": "0x001A2850",
     "func_001A2A40": "0x001A2A40",
@@ -31,53 +92,22 @@
     "func_001A35C0": "0x001A35C0",
     "func_001A37D0": "0x001A37D0",
     "func_001A3A90": "0x001A3A90",
-    "func_001A3CE0": "0x001A3CE0",
     "func_001A3EC0": "0x001A3EC0",
     "func_001A4120": "0x001A4120",
     "func_001A4380": "0x001A4380",
     "func_001A4570": "0x001A4570",
-    "func_001A4760": "0x001A4760",
-    "func_001A4940": "0x001A4940",
-    "func_001A4B20": "0x001A4B20",
-    "func_001A4D00": "0x001A4D00",
-    "func_001A4EE0": "0x001A4EE0",
-    "func_001A50C0": "0x001A50C0",
-    "func_001A52A0": "0x001A52A0",
-    "func_001A5480": "0x001A5480",
     "func_001A56D0": "0x001A56D0",
     "func_001A5920": "0x001A5920",
-    "func_001A5AF0": "0x001A5AF0",
-    "func_001A5CD0": "0x001A5CD0",
-    "func_001A5EB0": "0x001A5EB0",
-    "func_001A6090": "0x001A6090",
-    "func_001A6270": "0x001A6270",
-    "func_001A6450": "0x001A6450",
-    "func_001A6640": "0x001A6640",
-    "func_001A6840": "0x001A6840",
-    "func_001A6A20": "0x001A6A20",
     "func_001A6C00": "0x001A6C00",
-    "func_001A6E00": "0x001A6E00",
     "func_001A6FE0": "0x001A6FE0",
-    "func_001A7220": "0x001A7220",
-    "func_001A7440": "0x001A7440",
-    "func_001A7640": "0x001A7640",
-    "func_001A77B0": "0x001A77B0",
-    "func_001A7920": "0x001A7920",
-    "func_001A7BA0": "0x001A7BA0",
-    "func_001A7D80": "0x001A7D80",
     "func_001A7F60": "0x001A7F60",
     "func_001A8160": "0x001A8160",
     "func_001A8360": "0x001A8360",
     "func_001A85E0": "0x001A85E0",
     "func_001A8860": "0x001A8860",
-    "func_001A8A60": "0x001A8A60",
-    "func_001A8C40": "0x001A8C40",
-    "func_001A8E20": "0x001A8E20",
     "func_001A9000": "0x001A9000",
     "func_001A9260": "0x001A9260",
     "func_001A9460": "0x001A9460",
-    "func_001A97D0": "0x001A97D0",
-    "func_001A99B0": "0x001A99B0",
     "func_001A9B90": "0x001A9B90",
     "func_001A9D90": "0x001A9D90",
     "func_001A9F80": "0x001A9F80",
@@ -85,41 +115,11 @@
     "func_001AA380": "0x001AA380",
     "func_001AA570": "0x001AA570",
     "func_001AA7E0": "0x001AA7E0",
-    "func_001AA9E0": "0x001AA9E0",
-    "func_001AABC0": "0x001AABC0",
-    "func_001AADA0": "0x001AADA0",
-    "func_001AAF80": "0x001AAF80",
-    "func_001AB160": "0x001AB160",
-    "func_001AB340": "0x001AB340",
-    "func_001AB520": "0x001AB520",
-    "func_001AB700": "0x001AB700",
-    "func_001AB8E0": "0x001AB8E0",
-    "func_001ABAC0": "0x001ABAC0",
-    "func_001ABCA0": "0x001ABCA0",
-    "func_001ABE80": "0x001ABE80",
-    "func_001AC060": "0x001AC060",
-    "func_001AC240": "0x001AC240",
-    "func_001AC420": "0x001AC420",
-    "func_001AC600": "0x001AC600",
-    "func_001AC7E0": "0x001AC7E0",
-    "func_001AC9C0": "0x001AC9C0",
-    "func_001ACBE0": "0x001ACBE0",
-    "func_001ACD50": "0x001ACD50",
-    "func_001ACF30": "0x001ACF30",
-    "func_001AD110": "0x001AD110",
     "func_001AD330": "0x001AD330",
     "func_001AD530": "0x001AD530",
     "func_001AD730": "0x001AD730",
     "func_001AD930": "0x001AD930",
-    "func_001ADB40": "0x001ADB40",
-    "func_001ADD70": "0x001ADD70",
-    "func_001ADF50": "0x001ADF50",
-    "func_001AE130": "0x001AE130",
-    "func_001AE310": "0x001AE310",
-    "func_001AE510": "0x001AE510",
-    "func_001AE770": "0x001AE770",
-    "func_001AE9B0": "0x001AE9B0",
-    "func_001AEB20": "0x001AEB20"
+    "func_001ADB40": "0x001ADB40"
   },
   "relocations": [
     {
@@ -135,7 +135,7 @@
     {
       "offset": "0x2c",
       "type": "R_MIPS_26",
-      "symbol": "func_001A1EA0"
+      "symbol": "CSonicContext_CStateWalk_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x40",
@@ -185,7 +185,7 @@
     {
       "offset": "0xe4",
       "type": "R_MIPS_26",
-      "symbol": "func_001A2270"
+      "symbol": "CSonicStateJumpBall_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0xf8",
@@ -210,7 +210,7 @@
     {
       "offset": "0x140",
       "type": "R_MIPS_26",
-      "symbol": "func_001A2460"
+      "symbol": "CSonicContext_CStateJumpHurdle_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x154",
@@ -510,7 +510,7 @@
     {
       "offset": "0x590",
       "type": "R_MIPS_26",
-      "symbol": "func_001A3CE0"
+      "symbol": "CPlayerSpeedStateDamageMiddle_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x5a4",
@@ -635,7 +635,7 @@
     {
       "offset": "0x75c",
       "type": "R_MIPS_26",
-      "symbol": "func_001A4760"
+      "symbol": "CSonicContext_CStateStumbleAir_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x770",
@@ -660,7 +660,7 @@
     {
       "offset": "0x7b8",
       "type": "R_MIPS_26",
-      "symbol": "func_001A4940"
+      "symbol": "CSonicContext_CStateStumbleGround_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x7cc",
@@ -685,7 +685,7 @@
     {
       "offset": "0x814",
       "type": "R_MIPS_26",
-      "symbol": "func_001A4B20"
+      "symbol": "CSonicStateGrind_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x828",
@@ -710,7 +710,7 @@
     {
       "offset": "0x870",
       "type": "R_MIPS_26",
-      "symbol": "func_001A4D00"
+      "symbol": "CSonicStateGrindSquat_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x884",
@@ -735,7 +735,7 @@
     {
       "offset": "0x8cc",
       "type": "R_MIPS_26",
-      "symbol": "func_001A4EE0"
+      "symbol": "CSonicStateGrindJumpShort_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x8e0",
@@ -760,7 +760,7 @@
     {
       "offset": "0x928",
       "type": "R_MIPS_26",
-      "symbol": "func_001A50C0"
+      "symbol": "CSonicStateGrindJumpBall_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x93c",
@@ -785,7 +785,7 @@
     {
       "offset": "0x984",
       "type": "R_MIPS_26",
-      "symbol": "func_001A52A0"
+      "symbol": "CSonicStateLandGrindJumpShort_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x998",
@@ -810,7 +810,7 @@
     {
       "offset": "0x9e0",
       "type": "R_MIPS_26",
-      "symbol": "func_001A5480"
+      "symbol": "CSonicStateGrindJumpSide_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x9f4",
@@ -885,7 +885,7 @@
     {
       "offset": "0xaf4",
       "type": "R_MIPS_26",
-      "symbol": "func_001A5AF0"
+      "symbol": "CSonicStateJumpSelectorUp_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0xb08",
@@ -910,7 +910,7 @@
     {
       "offset": "0xb50",
       "type": "R_MIPS_26",
-      "symbol": "func_001A5CD0"
+      "symbol": "CSonicStateJumpSelectorFront_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0xb64",
@@ -935,7 +935,7 @@
     {
       "offset": "0xbac",
       "type": "R_MIPS_26",
-      "symbol": "func_001A5EB0"
+      "symbol": "CSonicStateJumpSelectorMiss_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0xbc0",
@@ -960,7 +960,7 @@
     {
       "offset": "0xc08",
       "type": "R_MIPS_26",
-      "symbol": "func_001A6090"
+      "symbol": "CSonicStateJumpPoleJump_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0xc1c",
@@ -985,7 +985,7 @@
     {
       "offset": "0xc64",
       "type": "R_MIPS_26",
-      "symbol": "func_001A6270"
+      "symbol": "CSonicStateJumpRainbowCircle_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0xc78",
@@ -1010,7 +1010,7 @@
     {
       "offset": "0xcc0",
       "type": "R_MIPS_26",
-      "symbol": "func_001A6450"
+      "symbol": "CSonicStateHomingAttack_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0xcd4",
@@ -1035,7 +1035,7 @@
     {
       "offset": "0xd1c",
       "type": "R_MIPS_26",
-      "symbol": "func_001A6640"
+      "symbol": "CSonicStateHomingAttackAfter_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0xd30",
@@ -1060,7 +1060,7 @@
     {
       "offset": "0xd78",
       "type": "R_MIPS_26",
-      "symbol": "func_001A6840"
+      "symbol": "CSonicStateDrift_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0xd8c",
@@ -1085,7 +1085,7 @@
     {
       "offset": "0xdd4",
       "type": "R_MIPS_26",
-      "symbol": "func_001A6A20"
+      "symbol": "CSonicStateDriftEnd_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0xde8",
@@ -1135,7 +1135,7 @@
     {
       "offset": "0xe8c",
       "type": "R_MIPS_26",
-      "symbol": "func_001A6E00"
+      "symbol": "CSonicStateStompingLand_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0xea0",
@@ -1185,7 +1185,7 @@
     {
       "offset": "0xf44",
       "type": "R_MIPS_26",
-      "symbol": "func_001A7220"
+      "symbol": "CPlayerSpeedStateReactionJump_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0xf58",
@@ -1210,7 +1210,7 @@
     {
       "offset": "0xfa0",
       "type": "R_MIPS_26",
-      "symbol": "func_001A7440"
+      "symbol": "CPlayerSpeedStateReactionLand_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0xfb4",
@@ -1235,7 +1235,7 @@
     {
       "offset": "0xffc",
       "type": "R_MIPS_26",
-      "symbol": "func_001A7640"
+      "symbol": "CPlayerSpeedStateReactionAttack_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x1010",
@@ -1260,7 +1260,7 @@
     {
       "offset": "0x1058",
       "type": "R_MIPS_26",
-      "symbol": "func_001A77B0"
+      "symbol": "CPlayerSpeedStateReactionParabolical_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x106c",
@@ -1285,7 +1285,7 @@
     {
       "offset": "0x10b4",
       "type": "R_MIPS_26",
-      "symbol": "func_001A7920"
+      "symbol": "CPlayerSpeedStateTrickJump_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x10c8",
@@ -1310,7 +1310,7 @@
     {
       "offset": "0x1110",
       "type": "R_MIPS_26",
-      "symbol": "func_001A7BA0"
+      "symbol": "CPlayerSpeedStateDamageDead_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x1124",
@@ -1335,7 +1335,7 @@
     {
       "offset": "0x116c",
       "type": "R_MIPS_26",
-      "symbol": "func_001A7D80"
+      "symbol": "CPlayerSpeedStateDamageDeadDown_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x1180",
@@ -1485,7 +1485,7 @@
     {
       "offset": "0x1394",
       "type": "R_MIPS_26",
-      "symbol": "func_001A8A60"
+      "symbol": "CSonicStateGrindDamageMiddle_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x13a8",
@@ -1510,7 +1510,7 @@
     {
       "offset": "0x13f0",
       "type": "R_MIPS_26",
-      "symbol": "func_001A8C40"
+      "symbol": "CPlayerSpeedStateBattery_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x1404",
@@ -1535,7 +1535,7 @@
     {
       "offset": "0x144c",
       "type": "R_MIPS_26",
-      "symbol": "func_001A8E20"
+      "symbol": "CSonicStateRunDamageMiddle_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x1460",
@@ -1635,7 +1635,7 @@
     {
       "offset": "0x15bc",
       "type": "R_MIPS_26",
-      "symbol": "func_001A97D0"
+      "symbol": "CPlayerSpeedStateExternalControl_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x15d0",
@@ -1660,7 +1660,7 @@
     {
       "offset": "0x1618",
       "type": "R_MIPS_26",
-      "symbol": "func_001A99B0"
+      "symbol": "CPlayerSpeedStateTrickJumpSuccess_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x162c",
@@ -1860,7 +1860,7 @@
     {
       "offset": "0x18f8",
       "type": "R_MIPS_26",
-      "symbol": "func_001AA9E0"
+      "symbol": "CSonicStateWallWalkReady_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x190c",
@@ -1885,7 +1885,7 @@
     {
       "offset": "0x1954",
       "type": "R_MIPS_26",
-      "symbol": "func_001AABC0"
+      "symbol": "CSonicStateWallWalk_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x1968",
@@ -1910,7 +1910,7 @@
     {
       "offset": "0x19b0",
       "type": "R_MIPS_26",
-      "symbol": "func_001AADA0"
+      "symbol": "CSonicStateBoostBlunder_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x19c4",
@@ -1935,7 +1935,7 @@
     {
       "offset": "0x1a0c",
       "type": "R_MIPS_26",
-      "symbol": "func_001AAF80"
+      "symbol": "CPlayerSpeedStateRubWall_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x1a20",
@@ -1960,7 +1960,7 @@
     {
       "offset": "0x1a68",
       "type": "R_MIPS_26",
-      "symbol": "func_001AB160"
+      "symbol": "CSonicStateSpinDashGround_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x1a7c",
@@ -1985,7 +1985,7 @@
     {
       "offset": "0x1ac4",
       "type": "R_MIPS_26",
-      "symbol": "func_001AB340"
+      "symbol": "CSonicStateSpinJumpGround_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x1ad8",
@@ -2010,7 +2010,7 @@
     {
       "offset": "0x1b20",
       "type": "R_MIPS_26",
-      "symbol": "func_001AB520"
+      "symbol": "CSonicStateSpinStartingDemo_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x1b34",
@@ -2035,7 +2035,7 @@
     {
       "offset": "0x1b7c",
       "type": "R_MIPS_26",
-      "symbol": "func_001AB700"
+      "symbol": "CSonicStateSpinStartingDash_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x1b90",
@@ -2060,7 +2060,7 @@
     {
       "offset": "0x1bd8",
       "type": "R_MIPS_26",
-      "symbol": "func_001AB8E0"
+      "symbol": "CSonicStateSpinStartingStumble_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x1bec",
@@ -2085,7 +2085,7 @@
     {
       "offset": "0x1c34",
       "type": "R_MIPS_26",
-      "symbol": "func_001ABAC0"
+      "symbol": "CSonicStateScenarioStageStart_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x1c48",
@@ -2110,7 +2110,7 @@
     {
       "offset": "0x1c90",
       "type": "R_MIPS_26",
-      "symbol": "func_001ABCA0"
+      "symbol": "CSonicStateScenarioStageFinishGoal_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x1ca4",
@@ -2135,7 +2135,7 @@
     {
       "offset": "0x1cec",
       "type": "R_MIPS_26",
-      "symbol": "func_001ABE80"
+      "symbol": "CSonicStateScenarioStageFinishLookat_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x1d00",
@@ -2160,7 +2160,7 @@
     {
       "offset": "0x1d48",
       "type": "R_MIPS_26",
-      "symbol": "func_001AC060"
+      "symbol": "CSonicStateScenarioStageFinishReaction_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x1d5c",
@@ -2185,7 +2185,7 @@
     {
       "offset": "0x1da4",
       "type": "R_MIPS_26",
-      "symbol": "func_001AC240"
+      "symbol": "CSonicStateHangOnPulley_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x1db8",
@@ -2210,7 +2210,7 @@
     {
       "offset": "0x1e00",
       "type": "R_MIPS_26",
-      "symbol": "func_001AC420"
+      "symbol": "CSonicStateHangOnString_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x1e14",
@@ -2235,7 +2235,7 @@
     {
       "offset": "0x1e5c",
       "type": "R_MIPS_26",
-      "symbol": "func_001AC600"
+      "symbol": "CSonicStateHangOnPoleJump_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x1e70",
@@ -2260,7 +2260,7 @@
     {
       "offset": "0x1eb8",
       "type": "R_MIPS_26",
-      "symbol": "func_001AC7E0"
+      "symbol": "CSonicStateHangOnRocket_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x1ecc",
@@ -2285,7 +2285,7 @@
     {
       "offset": "0x1f14",
       "type": "R_MIPS_26",
-      "symbol": "func_001AC9C0"
+      "symbol": "CSonicStateHangOnFerrisWheel_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x1f28",
@@ -2310,7 +2310,7 @@
     {
       "offset": "0x1f70",
       "type": "R_MIPS_26",
-      "symbol": "func_001ACBE0"
+      "symbol": "CSonicStateHangOnFerrisWheelJump_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x1f84",
@@ -2335,7 +2335,7 @@
     {
       "offset": "0x1fcc",
       "type": "R_MIPS_26",
-      "symbol": "func_001ACD50"
+      "symbol": "CSonicStateHangOnCannon_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x1fe0",
@@ -2360,7 +2360,7 @@
     {
       "offset": "0x2028",
       "type": "R_MIPS_26",
-      "symbol": "func_001ACF30"
+      "symbol": "CSonicStateHangOnCannonFire_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x203c",
@@ -2385,7 +2385,7 @@
     {
       "offset": "0x2084",
       "type": "R_MIPS_26",
-      "symbol": "func_001AD110"
+      "symbol": "CSonicStateHangOnIvy_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x2098",
@@ -2535,7 +2535,7 @@
     {
       "offset": "0x22ac",
       "type": "R_MIPS_26",
-      "symbol": "func_001ADD70"
+      "symbol": "CSonicStateOnWaterWalk_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x22c0",
@@ -2560,7 +2560,7 @@
     {
       "offset": "0x2308",
       "type": "R_MIPS_26",
-      "symbol": "func_001ADF50"
+      "symbol": "CPlayerSpeedStateStop_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x231c",
@@ -2585,7 +2585,7 @@
     {
       "offset": "0x2364",
       "type": "R_MIPS_26",
-      "symbol": "func_001AE130"
+      "symbol": "CSonicStateForwardAutoRunDamage_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x2378",
@@ -2610,7 +2610,7 @@
     {
       "offset": "0x23c0",
       "type": "R_MIPS_26",
-      "symbol": "func_001AE310"
+      "symbol": "CSonicStateHomingAttackDG_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x23d4",
@@ -2635,7 +2635,7 @@
     {
       "offset": "0x241c",
       "type": "R_MIPS_26",
-      "symbol": "func_001AE510"
+      "symbol": "CSonicStateHomingAttackAfterDG_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x2430",
@@ -2660,7 +2660,7 @@
     {
       "offset": "0x2478",
       "type": "R_MIPS_26",
-      "symbol": "func_001AE770"
+      "symbol": "CSonicStateAirBoostLinear_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x248c",
@@ -2685,7 +2685,7 @@
     {
       "offset": "0x24d4",
       "type": "R_MIPS_26",
-      "symbol": "func_001AE9B0"
+      "symbol": "CSonicStateScenarioPlayMotion_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x24e8",
@@ -2710,7 +2710,7 @@
     {
       "offset": "0x2530",
       "type": "R_MIPS_26",
-      "symbol": "func_001AEB20"
+      "symbol": "CSonicStateDamageFreeze_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x2544",
@@ -2735,7 +2735,7 @@
     {
       "offset": "0x258c",
       "type": "R_MIPS_26",
-      "symbol": "func_000F95B0"
+      "symbol": "CStateMachineBase_CStateBase_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x25a0",
@@ -5390,13 +5390,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "ad2a51c210c545eeecc0d6c8d1570116e6189e6bb55f608b6ee2e67f4ce2b8bd",
     "source": "src/asm/asm_func_0019F710.cpp",
-    "source_sha256": "f387ab6388f82e3e74274be75c582dd1b519cfb8617df54c12df4ed203468307",
+    "source_sha256": "b1afb08edcf86305bcedabedd075338d00d8f37300641d8b4becbc526c73db56",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "567e3b9c8abf3c998a928eb776f38c3645d85036e563c477a9e9dd84611c1017",
+    "object_sha256": "9bed887e98cbc2b0decaa9d4ff3f22a815dbfa2285c61d30bda06aba5c73ce38",
     "compiled_function_sha256": "9549e45ecf252d10e5a2b518c2b03f70c93f4859e61d7804cbbd474ca0fb5b31"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-12-05"
+  "date": "2026-12-06"
 }

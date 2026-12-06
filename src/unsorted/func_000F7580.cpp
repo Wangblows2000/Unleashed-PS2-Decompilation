@@ -1,5 +1,5 @@
 /*
- * func_000F7580 -- SLUS_218.46, 0x000F7580, 144 bytes. Hand reconstruction (representative of a 546-member family).
+ * CFreeCamera_MakeSharedPtr_MakeFunction0 -- SLUS_218.46, 0x000F7580, 144 bytes. Hand reconstruction (representative of a 546-member family).
  * boost::function<R()> constructed from the constant function pointer CFreeCamera_MakeSharedPtr and returned through the
  * hidden return pointer ($a0). Inlined boost 1.34-style pieces: function_base() sets vtable = 0; assign_to(f)
  * lazily initialises a guarded static stored_vtable {manager = func_000F74F0 (functor_manager::manage),
@@ -63,6 +63,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_000F7580() {
+extern "C" UnkFunction0 CFreeCamera_MakeSharedPtr_MakeFunction0() {
     return UnkFunction0(CFreeCamera_MakeSharedPtr);
 }
+/* CFreeCamera_MakeSharedPtr_MakeFunction0 was func_000F7580 (address 0x000F7580); evidence: analysis/naming/names.csv */

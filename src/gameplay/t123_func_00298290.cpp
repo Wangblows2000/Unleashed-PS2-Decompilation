@@ -18,12 +18,12 @@ struct S {
 extern "C" char D_007CBEE0[];
 extern "C" void* D_00872F48;
 extern "C" SP func_0029A370();
-extern "C" SP func_0029A610(const u8& b);
+extern "C" SP Message_MsgEnablePlayerPad_MakeSharedPtr(const u8& b);
 extern "C" int* func_001EDBA0(void* o);
 extern "C" void func_001EDBB0(void* o);
 extern "C" void InvokeTargetByIdWithFileLine(void*, char*, int, void*, SP);
 static inline void lg(S* self, int line, const SP& s) { InvokeTargetByIdWithFileLine(self->p20 + 0x20, D_007CBEE0, line, self->p24, s); }
-static inline void lg2(S* self) { u8 one = 1; SP s = func_0029A610(one); lg(self, 0x8DE, s); }
+static inline void lg2(S* self) { u8 one = 1; SP s = Message_MsgEnablePlayerPad_MakeSharedPtr(one); lg(self, 0x8DE, s); }
 extern "C" void func_00298290(S* self) {
     self->b155 = 0;
     self->i1B0 = 2;

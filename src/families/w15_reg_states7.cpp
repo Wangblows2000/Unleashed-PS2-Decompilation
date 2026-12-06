@@ -41,20 +41,20 @@ extern "C" void func_00163B50(W15RsMachine* m);
 extern "C" {
 extern u32 D_0093D600[]; extern u32 D_0093D610[]; extern u32 D_0093D620[]; extern u32 D_0093D638[]; extern u32 D_0093D670[]; extern u32 D_0093D660[];
 extern u32 D_0093D650[];
-W15RsFunction func_008DF290(); W15RsFunction func_008DF530(); W15RsFunction func_008DF720(); W15RsFunction func_008DF910();
-W15RsFunction func_008DFB00(); W15RsFunction func_008DFCF0(); W15RsFunction func_008DFE70();
+W15RsFunction EnmEggTyphoon_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY(); W15RsFunction EnmEggTyphoon_CStateDamage_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY(); W15RsFunction EnmEggTyphoon_CStateTurn_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY(); W15RsFunction EnmEggTyphoon_CStateOverheat_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY();
+W15RsFunction EnmEggTyphoon_CStateExplode_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY(); W15RsFunction EnmEggFlame_CStateAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY(); W15RsFunction EnmEggFlame_CStatePreAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY();
 void func_00161CB0(W15RsMachine* m, const CO_008D2510_008D3660& name, const W15RsFunction& f);
 }
 struct W15RsObj_008DE530 { u8 pad[2564]; W15RsMachine sm; };
 extern "C" void func_008DE530(W15RsObj_008DE530* self) {
     self->sm.begin(self);
-    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093D600[0]), func_008DF290());
-    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093D610[0]), func_008DF530());
-    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093D620[0]), func_008DF720());
-    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093D638[0]), func_008DF910());
-    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093D670[0]), func_008DFB00());
-    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093D660[0]), func_008DFCF0());
-    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093D650[0]), func_008DFE70());
+    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093D600[0]), EnmEggTyphoon_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY());
+    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093D610[0]), EnmEggTyphoon_CStateDamage_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY());
+    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093D620[0]), EnmEggTyphoon_CStateTurn_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY());
+    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093D638[0]), EnmEggTyphoon_CStateOverheat_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY());
+    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093D670[0]), EnmEggTyphoon_CStateExplode_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY());
+    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093D660[0]), EnmEggFlame_CStateAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY());
+    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093D650[0]), EnmEggFlame_CStatePreAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY());
     func_00163B50(&self->sm);
 }
 #endif
@@ -99,20 +99,20 @@ extern "C" void func_00163B50(W15RsMachine* m);
 extern "C" {
 extern u32 D_0093DAE8[]; extern u32 D_0093DAF8[]; extern u32 D_0093DB08[]; extern u32 D_0093DB20[]; extern u32 D_0093DB58[]; extern u32 D_0093DB48[];
 extern u32 D_0093DB38[];
-W15RsFunction func_008DF290(); W15RsFunction func_008DF530(); W15RsFunction func_008DF720(); W15RsFunction func_008DF910();
-W15RsFunction func_008DFB00(); W15RsFunction func_008E1280(); W15RsFunction func_008E1400();
+W15RsFunction EnmEggTyphoon_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY(); W15RsFunction EnmEggTyphoon_CStateDamage_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY(); W15RsFunction EnmEggTyphoon_CStateTurn_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY(); W15RsFunction EnmEggTyphoon_CStateOverheat_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY();
+W15RsFunction EnmEggTyphoon_CStateExplode_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY(); W15RsFunction EnmEggBlizzard_CStateAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY(); W15RsFunction EnmEggBlizzard_CStatePreAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY();
 void func_00161CB0(W15RsMachine* m, const CO_008D2510_008D3660& name, const W15RsFunction& f);
 }
 struct W15RsObj_008E0830 { u8 pad[2564]; W15RsMachine sm; };
 extern "C" void func_008E0830(W15RsObj_008E0830* self) {
     self->sm.begin(self);
-    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093DAE8[0]), func_008DF290());
-    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093DAF8[0]), func_008DF530());
-    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093DB08[0]), func_008DF720());
-    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093DB20[0]), func_008DF910());
-    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093DB58[0]), func_008DFB00());
-    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093DB48[0]), func_008E1280());
-    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093DB38[0]), func_008E1400());
+    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093DAE8[0]), EnmEggTyphoon_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY());
+    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093DAF8[0]), EnmEggTyphoon_CStateDamage_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY());
+    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093DB08[0]), EnmEggTyphoon_CStateTurn_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY());
+    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093DB20[0]), EnmEggTyphoon_CStateOverheat_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY());
+    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093DB58[0]), EnmEggTyphoon_CStateExplode_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY());
+    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093DB48[0]), EnmEggBlizzard_CStateAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY());
+    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093DB38[0]), EnmEggBlizzard_CStatePreAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY());
     func_00163B50(&self->sm);
 }
 #endif
@@ -157,19 +157,19 @@ extern "C" void func_00163B50(W15RsMachine* m);
 extern "C" {
 extern u32 D_0093DE18[]; extern u32 D_0093DE40[]; extern u32 D_0093DE28[]; extern u32 D_0093DE50[]; extern u32 D_0093DE60[]; extern u32 D_0093DE80[];
 extern u32 D_0093DE70[];
-W15RsFunction func_008E62C0(); W15RsFunction func_008E6440(); W15RsFunction func_008E6610(); W15RsFunction func_008E67E0();
-W15RsFunction func_008E69A0(); W15RsFunction func_008E6B80(); W15RsFunction func_008E6D00();
+W15RsFunction EnmSpinnerBase_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY(); W15RsFunction func_008E6440(); W15RsFunction func_008E6610(); W15RsFunction func_008E67E0();
+W15RsFunction func_008E69A0(); W15RsFunction EnmSpinnerBase_CStateAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY(); W15RsFunction func_008E6D00();
 void func_00161CB0(W15RsMachine* m, const CO_008D2510_008D3660& name, const W15RsFunction& f);
 }
 struct W15RsObj_008E2910 { u8 pad[2596]; W15RsMachine sm; };
 extern "C" void func_008E2910(W15RsObj_008E2910* self) {
     self->sm.begin(self);
-    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093DE18[0]), func_008E62C0());
+    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093DE18[0]), EnmSpinnerBase_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY());
     func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093DE40[0]), func_008E6440());
     func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093DE28[0]), func_008E6610());
     func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093DE50[0]), func_008E67E0());
     func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093DE60[0]), func_008E69A0());
-    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093DE80[0]), func_008E6B80());
+    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093DE80[0]), EnmSpinnerBase_CStateAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY());
     func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093DE70[0]), func_008E6D00());
     func_00163B50(&self->sm);
 }
@@ -215,20 +215,20 @@ extern "C" void func_00163B50(W15RsMachine* m);
 extern "C" {
 extern u32 D_0093ED88[]; extern u32 D_0093ED98[]; extern u32 D_0093EDB0[]; extern u32 D_0093EDD0[]; extern u32 D_0093EDE0[]; extern u32 D_0093EDF8[];
 extern u32 D_0093EDC0[];
-W15RsFunction func_008EE160(); W15RsFunction func_008EE2E0(); W15RsFunction func_008EE460(); W15RsFunction func_008EE5E0();
-W15RsFunction func_008EE760(); W15RsFunction func_008EE8E0(); W15RsFunction func_008EEA60();
+W15RsFunction EnmMoleCannon_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY(); W15RsFunction EnmMoleCannon_CStateSpawn_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY(); W15RsFunction EnmMoleCannon_CStateSpawnIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY(); W15RsFunction EnmMoleCannon_CStateAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY();
+W15RsFunction EnmMoleCannon_CStateDamage_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY(); W15RsFunction EnmMoleCannon_CStateOverheat_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY(); W15RsFunction EnmMoleCannon_CStateHide_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY();
 void func_00161CB0(W15RsMachine* m, const CO_008D2510_008D3660& name, const W15RsFunction& f);
 }
 struct W15RsObj_008EC0A0 { u8 pad[2532]; W15RsMachine sm; };
 extern "C" void func_008EC0A0(W15RsObj_008EC0A0* self) {
     self->sm.begin(self);
-    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093ED88[0]), func_008EE160());
-    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093ED98[0]), func_008EE2E0());
-    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093EDB0[0]), func_008EE460());
-    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093EDD0[0]), func_008EE5E0());
-    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093EDE0[0]), func_008EE760());
-    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093EDF8[0]), func_008EE8E0());
-    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093EDC0[0]), func_008EEA60());
+    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093ED88[0]), EnmMoleCannon_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY());
+    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093ED98[0]), EnmMoleCannon_CStateSpawn_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY());
+    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093EDB0[0]), EnmMoleCannon_CStateSpawnIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY());
+    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093EDD0[0]), EnmMoleCannon_CStateAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY());
+    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093EDE0[0]), EnmMoleCannon_CStateDamage_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY());
+    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093EDF8[0]), EnmMoleCannon_CStateOverheat_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY());
+    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_0093EDC0[0]), EnmMoleCannon_CStateHide_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY());
     func_00163B50(&self->sm);
 }
 #endif
@@ -273,20 +273,20 @@ extern "C" void func_00163B50(W15RsMachine* m);
 extern "C" {
 extern u32 D_00946D18[]; extern u32 D_00946D28[]; extern u32 D_00946D38[]; extern u32 D_00946D50[]; extern u32 D_00946D88[]; extern u32 D_00946D78[];
 extern u32 D_00946D68[];
-W15RsFunction func_008DF290(); W15RsFunction func_008DF530(); W15RsFunction func_008DF720(); W15RsFunction func_008DF910();
-W15RsFunction func_008DFB00(); W15RsFunction func_0093B3B0(); W15RsFunction func_0093B530();
+W15RsFunction EnmEggTyphoon_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY(); W15RsFunction EnmEggTyphoon_CStateDamage_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY(); W15RsFunction EnmEggTyphoon_CStateTurn_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY(); W15RsFunction EnmEggTyphoon_CStateOverheat_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY();
+W15RsFunction EnmEggTyphoon_CStateExplode_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY(); W15RsFunction EnmEggTyphoon_CStateAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY(); W15RsFunction EnmEggTyphoon_CStatePreAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY();
 void func_00161CB0(W15RsMachine* m, const CO_008D2510_008D3660& name, const W15RsFunction& f);
 }
 struct W15RsObj_0093A350 { u8 pad[2564]; W15RsMachine sm; };
 extern "C" void func_0093A350(W15RsObj_0093A350* self) {
     self->sm.begin(self);
-    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_00946D18[0]), func_008DF290());
-    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_00946D28[0]), func_008DF530());
-    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_00946D38[0]), func_008DF720());
-    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_00946D50[0]), func_008DF910());
-    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_00946D88[0]), func_008DFB00());
-    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_00946D78[0]), func_0093B3B0());
-    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_00946D68[0]), func_0093B530());
+    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_00946D18[0]), EnmEggTyphoon_CStateIdle_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY());
+    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_00946D28[0]), EnmEggTyphoon_CStateDamage_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY());
+    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_00946D38[0]), EnmEggTyphoon_CStateTurn_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY());
+    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_00946D50[0]), EnmEggTyphoon_CStateOverheat_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY());
+    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_00946D88[0]), EnmEggTyphoon_CStateExplode_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY());
+    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_00946D78[0]), EnmEggTyphoon_CStateAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY());
+    func_00161CB0(&self->sm, CO_008D2510_008D3660(D_00946D68[0]), EnmEggTyphoon_CStatePreAttack_MakeSharedPtr_ENM_DAY_MakeFunction0_ENM_DAY());
     func_00163B50(&self->sm);
 }
 #endif

@@ -9,7 +9,7 @@
 // func_001F94C0(this) after the vptr store). level 3: members at 0x70.
 // Inline shared_count: new sp_counted_impl_p<T> (vtables 00863CD0 : 008621C0), BOOST_NO_EXCEPTIONS path (virtual delete p;
 // throw_exception 0x000D15C0 (bad_alloc 00862320 : exception 00862330)), then sp_enable_shared_from_this 008D2760. TENTATIVE.
-// SYMBOL: func_008F90D0
+// SYMBOL: EnmEggFighterNormal_CStateChase_MakeSharedPtr_ENM_DAY
 #include "common.h"
 extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_008F90D0 {
@@ -80,7 +80,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmEggFighterNormal_CStateChase* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_008F90D0() {
+extern "C" UnkSharedPtr EnmEggFighterNormal_CStateChase_MakeSharedPtr_ENM_DAY() {
     return UnkSharedPtr(new EnmEggFighterNormal_CStateChase());
 }
 #endif
@@ -93,7 +93,7 @@ extern "C" UnkSharedPtr func_008F90D0() {
 // func_001F94C0(this) after the vptr store). level 3: members at 0x70.
 // Inline shared_count: new sp_counted_impl_p<T> (vtables 00864370 : 008621C0), BOOST_NO_EXCEPTIONS path (virtual delete p;
 // throw_exception 0x000D15C0 (bad_alloc 00862320 : exception 00862330)), then sp_enable_shared_from_this 008D2760. TENTATIVE.
-// SYMBOL: func_009004E0
+// SYMBOL: EnmEggFighterShield_CStateChase_MakeSharedPtr_ENM_DAY
 #include "common.h"
 extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_009004E0 {
@@ -164,7 +164,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmEggFighterShield_CStateChase* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_009004E0() {
+extern "C" UnkSharedPtr EnmEggFighterShield_CStateChase_MakeSharedPtr_ENM_DAY() {
     return UnkSharedPtr(new EnmEggFighterShield_CStateChase());
 }
 #endif
@@ -177,7 +177,7 @@ extern "C" UnkSharedPtr func_009004E0() {
 // func_001F94C0(this) after the vptr store). level 3: members at 0x70.
 // Inline shared_count: new sp_counted_impl_p<T> (vtables 00864E90 : 008621C0), BOOST_NO_EXCEPTIONS path (virtual delete p;
 // throw_exception 0x000D15C0 (bad_alloc 00862320 : exception 00862330)), then sp_enable_shared_from_this 008D2760. TENTATIVE.
-// SYMBOL: func_0090C500
+// SYMBOL: EnmEggFighterSword_CStateChase_MakeSharedPtr_ENM_DAY
 #include "common.h"
 extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_0090C500 {
@@ -248,7 +248,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmEggFighterSword_CStateChase* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0090C500() {
+extern "C" UnkSharedPtr EnmEggFighterSword_CStateChase_MakeSharedPtr_ENM_DAY() {
     return UnkSharedPtr(new EnmEggFighterSword_CStateChase());
 }
 #endif

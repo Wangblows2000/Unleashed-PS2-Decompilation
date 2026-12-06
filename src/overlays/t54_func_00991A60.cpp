@@ -98,9 +98,9 @@ void func_00278BB0(void*, const R*);
 void func_00278B40(void*, const void*);
 void func_00161CB0(W15RsMachine* m, const CO_0098D2F0_0098F3A0& name, const W15RsFunction& f);
 void func_00163B50(W15RsMachine* m);
-W15RsFunction func_00993870();
-W15RsFunction func_009939F0();
-W15RsFunction func_00993B70();
+W15RsFunction BossEggBeetleDice_CStateShoot_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE();
+W15RsFunction BossEggBeetleDice_CStateRotate_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE();
+W15RsFunction BossEggBeetleDice_CStateExplosion_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE();
 SP func_001EDAF0(void*, s32);
 SP func_001620C0(void*, const CO_0098D2F0_0098F3A0&, f32);
 void func_00991660(void*);
@@ -151,9 +151,9 @@ extern "C" char* BossEggBeetleDice_Construct_BEETLE(char* p) {
         }
     }
     ((W15RsMachine*)(p + 0x59C))->begin(p);
-    func_00161CB0((W15RsMachine*)(p + 0x59C), CO_0098D2F0_0098F3A0(D_00998DC0), func_00993870());
-    func_00161CB0((W15RsMachine*)(p + 0x59C), CO_0098D2F0_0098F3A0(D_00998DC8), func_009939F0());
-    func_00161CB0((W15RsMachine*)(p + 0x59C), CO_0098D2F0_0098F3A0(D_00998DB0), func_00993B70());
+    func_00161CB0((W15RsMachine*)(p + 0x59C), CO_0098D2F0_0098F3A0(D_00998DC0), BossEggBeetleDice_CStateShoot_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE());
+    func_00161CB0((W15RsMachine*)(p + 0x59C), CO_0098D2F0_0098F3A0(D_00998DC8), BossEggBeetleDice_CStateRotate_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE());
+    func_00161CB0((W15RsMachine*)(p + 0x59C), CO_0098D2F0_0098F3A0(D_00998DB0), BossEggBeetleDice_CStateExplosion_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE());
     func_00163B50((W15RsMachine*)(p + 0x59C));
     *(CC_00388D30**)(p + 0x720) = new CC_00388D30(0, 1);
     func_00991660(p);
