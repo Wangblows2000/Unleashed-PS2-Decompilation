@@ -20,9 +20,11 @@ def find_end(addr):
     while a < addr + 0x10000:
         i = ins(a)
         if i.isBranch() and not i.isJump():
-            far = max(far, a + 4 + i.getBranchOffset())
+            far = max(far, a + i.getBranchOffset())
         if i.getOpcodeName() == 'jr' and i.disassemble().split()[-1] in ('$ra', 'ra') and a + 8 > far:
             return a + 8 - addr
+        if i.getOpcodeName() == 'j' and not (addr <= i.getInstrIndexAsVram() < a) and a + 8 > far:
+            return a + 8 - addr   # tail call out of the function
         a += 4
     raise SystemExit(f'bin2asm: no end found for {addr:08X}')
 
@@ -32,7 +34,7 @@ def main():
     labels = set(); lines = []; calls = set()
     for a in range(addr, addr + size, 4):
         i = ins(a)
-        if i.isBranch() and not i.isJump(): labels.add(a + 4 + i.getBranchOffset())
+        if i.isBranch() and not i.isJump(): labels.add(a + i.getBranchOffset())
         if i.getOpcodeName() == 'j' and addr <= i.getInstrIndexAsVram() < addr + size: labels.add(i.getInstrIndexAsVram())
     for a in range(addr, addr + size, 4):
         i = ins(a); name = i.getOpcodeName()
@@ -44,7 +46,7 @@ def main():
         parts = txt.split(None, 1)
         ops = parts[1] if len(parts) > 1 else ''
         if i.isBranch() and not i.isJump():
-            t = a + 4 + i.getBranchOffset()
+            t = a + i.getBranchOffset()
             ops = ', '.join([o.strip() for o in ops.split(',')[:-1]] + [f'L{t:08X}'])
         elif name in ('jal', 'j'):
             t = i.getInstrIndexAsVram()

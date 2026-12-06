@@ -79,7 +79,7 @@ def compile_one(path, inst, addr=None):
                 subprocess.run(['sh-elf-objcopy', f'--redefine-sym={loc[0]}=_func_{addr:08X}', f'--globalize-symbol=_func_{addr:08X}', obj])
     return obj, None
 
-LIBC = {'mips_bad_jump', 'mips_trap_insn', 'mips_resolve', 'ps2_syscall', 'ps2_cop0_status', 'ps2_cop0_set_status', 'ps2_cop0_count', 'ps2_di', 'ps2_ei', '__register_global_object', 'abort', 'memcpy', 'memset', 'memmove', 'strlen', 'strcmp', 'strcpy', 'malloc', 'free', 'sqrtf', 'fabsf', 'sinf', 'cosf', 'atan2f', 'printf', 'sprintf', 'vsprintf'}
+LIBC = {'dc_GetTimerSystemTime', 'dc_TimerBusClock2USec', 'dc_InitTimer', 'mips_bad_jump', 'mips_trap_insn', 'mips_resolve', 'ps2_syscall', 'ps2_cop0_status', 'ps2_cop0_set_status', 'ps2_cop0_count', 'ps2_di', 'ps2_ei', '__register_global_object', 'abort', 'memcpy', 'memset', 'memmove', 'strlen', 'strcmp', 'strcpy', 'malloc', 'free', 'sqrtf', 'fabsf', 'sinf', 'cosf', 'atan2f', 'printf', 'sprintf', 'vsprintf'}
 
 def tsyms(obj):
     r = subprocess.run(['sh-elf-nm', '--defined-only', obj], capture_output=True, text=True).stdout
