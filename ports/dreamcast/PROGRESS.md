@@ -6,10 +6,11 @@
 
 ## Outstanding
 - DONE: path->AFS id mapping (afs_pathmap.csv, afs_langremap.csv; see assets/README.md). FS plug-in point = PS2Skeleton_vfunc08 callback table.
+- DONE: audio_inventory.csv (258 ADX/AIX, loops) and sfd_inventory.csv (58 MPEG-1 512x360 + ADX).
+- DONE: CRI ADXF replacement (src/platform/cri_adxf_dc.c), host-tested against real AFS.
+- DONE: SH-4 compile survey 9,323/9,355 non-asm sources OK.
 - Parse/verify unknown formats (see assets/README.md).
-- SFD stream layout per movie; ADX loop metadata via vgmstream (not installed).
 - Shared header reconstruction for decomp sources; translate MIPS `asm` fallbacks needed for first milestone.
-- Push: remote needs GitHub credentials (no `gh`, no SSH key). Local repo only.
 
 ## Known issues
 - `unleashedps2/PS2ROOT` disc copy is incomplete; use `~/Desktop/game`.
