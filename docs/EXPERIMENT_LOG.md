@@ -480,3 +480,14 @@ classes renamed. 24,611/24,611 still matched; every renamed source/family re-rec
 - Remaining: unnamed functions mostly lack strings, RTTI links and named callees; 767 TENTATIVE rows; 19 overlay
   names revert on verification (left unnamed). Workers reported one doubtful applied-name candidate
   (0x003910F0 sits in a Leave slot; it was never applied).
+
+## 2026-12-06 — X34: Phase 4, targeted asm-to-C conversion (first 400)
+- Candidates: 1,634 single-evidence ASM FALLBACK sources outside 0x00510000-0x0053FFFF with no COP2/VU0, ldl/ldr,
+  sync/ei, COP0 or MMI instructions; sorted by size, then unfilled delay slots, then non-standard prologue; first 400
+  (20-332 bytes) in 16 lists of 25 (/home/claude/vtool/p4/), Opus workers, at most 2 new C attempts each.
+- Result: 40 converted (10 %), all EXACT/NORMALIZED with symbols verified, recorded, asm sources deleted;
+  ASM FALLBACK sources 1,957 -> 1,917. 24,611/24,611 still matched; no stale evidence.
+- Cost: about 3.6M worker tokens, about 90k per conversion. These functions already failed up to 4 C attempts in
+  sessions 10-12, so 2 more attempts rarely suffice. Most failures were one fix away: argument load order, s-register
+  choice, stack-slot order, beqz+nop vs beql (known compiler block). Workers listed near misses per address.
+- New idiom: a gp-relative global loaded before the prologue = `extern "C" const T D_x __attribute__((section(".sdata")));`.

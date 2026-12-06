@@ -150,7 +150,13 @@ CONFIRMED: hashes; ELF/MWo3 layout; overlay ↔ segment mapping; MW `.comment`; 
 STRONG HYPOTHESIS: compiler build/flags; library ranges; static-initialiser area at `0x0083A0E0+`.
 TENTATIVE: class interpretations beyond destructors; source parameter order where ints and floats mix.
 
-## 17-s13. Naming state (session 12, Phase 3 maximised) — start here
+## 17-s14. Phase 4 state (asm-to-C, X34) — start here
+First 400 candidates done (40 converted; ASM FALLBACK sources now 1,917). Candidate filter and lists:
+/home/claude/vtool/p4/ (not in git); rebuild by re-running the selection in X34 if missing. Remaining candidates
+1,234 (larger than 332 B) plus the 360 unconverted of the first 400 (near misses noted in X34 worker reports).
+Expected yield at 2 attempts is about 10 %; a third attempt on the noted near misses is the cheapest next step.
+
+## 17-s13. Naming state (session 12, Phase 3 maximised)
 Matching unchanged: 24,611/24,611 in-scope (100 %). Naming coverage (`python3 tools/naming/coverage.py` ->
 `analysis/naming/coverage.md`): see X33 in EXPERIMENT_LOG for the latest totals.
 **Pipeline (all deterministic, rerunnable; run in this order after any change):**
