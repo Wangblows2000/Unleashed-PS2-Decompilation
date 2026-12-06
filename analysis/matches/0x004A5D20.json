@@ -298,7 +298,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "272be31cf0ce44a701c81608a1ccedb048ae80a823c2658fe78f315c7e98d4bb",
-    "source": "src/gameplay/p5_func_004A5D20.cpp",
+    "source": "src/gameplay/EnmDarkGaiaFlyingHand_vfunc02_004A5D20.cpp",
     "source_sha256": "228f3b2ec8543a06c1a191347113952c6d8f0913b0b5da64ecaf989e3867b5c9",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

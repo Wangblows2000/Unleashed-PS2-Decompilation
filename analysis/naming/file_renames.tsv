@@ -2129,3 +2129,9 @@ src/gameplay/p5_func_0011A3E0.cpp	src/gameplay/sq_getdelegate_0011A3E0.cpp	SLUS_
 src/gameplay/p5_func_00288C80.cpp	src/gameplay/CSDLIB_CSceneObserver_Construct_00288C80.cpp	SLUS_218.46	0x00288C80	CSDLIB_CSceneObserver_Construct
 src/gameplay/p5_func_003051A0.cpp	src/gameplay/CameraControlParameter_SqRegisterClass_003051A0.cpp	SLUS_218.46	0x003051A0	CameraControlParameter_SqRegisterClass
 src/gameplay/p5_func_003F6FC0.cpp	src/gameplay/TChipTalk_SQ_SetTextData_003F6FC0.cpp	SLUS_218.46	0x003F6FC0	TChipTalk_SQ_SetTextData
+src/gameplay/p5_func_000DCA10.cpp	src/gameplay/NepsTexture_vfunc02_000DCA10.cpp	SLUS_218.46	0x000DCA10	NepsTexture_vfunc02
+src/gameplay/p5_func_001F3690.cpp	src/gameplay/getVarInfo_001F3690.cpp	SLUS_218.46	0x001F3690	getVarInfo
+src/gameplay/p5_func_0031ABA0.cpp	src/gameplay/CVector_Destruct59_0031ABA0.cpp	SLUS_218.46	0x0031ABA0	CVector_Destruct59
+src/gameplay/p5_func_004A5D20.cpp	src/gameplay/EnmDarkGaiaFlyingHand_vfunc02_004A5D20.cpp	SLUS_218.46	0x004A5D20	EnmDarkGaiaFlyingHand_vfunc02
+src/gameplay/p5_func_0053C270.cpp	src/gameplay/hkBaseObject_Construct7_0053C270.cpp	SLUS_218.46	0x0053C270	hkBaseObject_Construct7
+src/gameplay/p5_func_0053C890.cpp	src/gameplay/hkBaseObject_Construct10_0053C890.cpp	SLUS_218.46	0x0053C890	hkBaseObject_Construct10
