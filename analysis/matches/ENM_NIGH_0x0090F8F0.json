@@ -6,10 +6,13 @@
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
-  "words_equal": 40,
+  "words_equal": 39,
   "words_total": 43,
-  "reasons": [],
+  "reasons": [
+    "R7 .lit4:@30 (4 bytes) content verified at 0x00870788"
+  ],
   "symbols": {
+    "@30": "0x00870788",
     "EnmTitan_Construct_ENM_NIGH": "0x0090F9F0",
     "func_000D6BD0": "0x000D6BD0",
     "func_00265B20": "0x00265B20"
@@ -19,6 +22,11 @@
       "offset": "0x18",
       "type": "R_MIPS_26",
       "symbol": "func_00265B20"
+    },
+    {
+      "offset": "0x30",
+      "type": "R_MIPS_LITERAL",
+      "symbol": "@30"
     },
     {
       "offset": "0x84",
@@ -38,6 +46,11 @@
       "verdict": "relocated field only"
     },
     {
+      "offset": "0x30",
+      "reloc": "R_MIPS_LITERAL",
+      "verdict": "relocated field only"
+    },
+    {
       "offset": "0x84",
       "reloc": "R_MIPS_26",
       "verdict": "relocated field only"
@@ -52,13 +65,13 @@
     "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "354f8709d3f8e30bff0756ad11f84affde7e7bb28256a8da98e3bc55f2fdb228",
-    "source": "src/overlays/u06_func_0090F8F0.cpp",
-    "source_sha256": "d742e247468f6d904fecd0a6880be216adc6984500bd6dbff5e46506120756a9",
+    "source": "src/overlays/p5_ENM_NIGH_func_0090F8F0.cpp",
+    "source_sha256": "ddc6c69ebbf468e94c47da9572fdedbb5e4a1d55e68ee20fe3dde8a6f089f5de",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "d55403860d95ea8f7d3777623830c3f40ca1ab1333c18cc8c2cdc6b3e54ea38c",
-    "compiled_function_sha256": "7078f5ff11a6545824f1690500d16350ac8fa39a4452be2f64daf883dcde5d79"
+    "object_sha256": "24220f4e2d86695742d26c1754d58398183e2581fb3cbf79702881886b05fb40",
+    "compiled_function_sha256": "b3b5547fe1f376dd7ec3699c3b0121498e7c5ad5960a97cece69e72c1c35b382"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
   "date": "2026-12-06"

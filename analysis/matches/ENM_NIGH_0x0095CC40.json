@@ -6,10 +6,11 @@
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
-  "words_equal": 41,
+  "words_equal": 40,
   "words_total": 44,
   "reasons": [],
   "symbols": {
+    "D_008705D8": "0x008705D8",
     "EnmReckLess_Construct_ENM_NIGH": "0x0095CD40",
     "func_000D6BD0": "0x000D6BD0",
     "func_00265B20": "0x00265B20"
@@ -19,6 +20,11 @@
       "offset": "0x18",
       "type": "R_MIPS_26",
       "symbol": "func_00265B20"
+    },
+    {
+      "offset": "0x28",
+      "type": "R_MIPS_GPREL16",
+      "symbol": "D_008705D8"
     },
     {
       "offset": "0x88",
@@ -38,6 +44,11 @@
       "verdict": "relocated field only"
     },
     {
+      "offset": "0x28",
+      "reloc": "R_MIPS_GPREL16",
+      "verdict": "relocated field only"
+    },
+    {
       "offset": "0x88",
       "reloc": "R_MIPS_26",
       "verdict": "relocated field only"
@@ -52,13 +63,13 @@
     "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "d73fa76b465813001531b054cf45d872fae1441064414ec22d168f70e7d741a1",
-    "source": "src/overlays/u06_func_0095CC40.cpp",
-    "source_sha256": "2205509f11509ad3a2d4d190a8aafddec57bbd53b0b9d05d6d6b8fdbcae3fad4",
+    "source": "src/overlays/p5_ENM_NIGH_func_0095CC40.cpp",
+    "source_sha256": "6857f531a60a13c9b255ef12f5f972449c3aa80f86d80165269b7101004c38ff",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "3ecb138865b1fbd15365cd380009756b7c213c1683599be124fff842cbf5b44b",
-    "compiled_function_sha256": "66757741df9515ed41fe3d9866cbba2f58e1f5679b8761ed2c0edc18ff9b8a39"
+    "object_sha256": "9f424b3256c15f1c2cd70ea41abf5cb3ee6698399a62b965736e9aaeadcaf1bd",
+    "compiled_function_sha256": "a6eb2b3d39bd9ac5909cf358f8fc44d17f1c27326883014d100f491e2ad449db"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
   "date": "2026-12-06"

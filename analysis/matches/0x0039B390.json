@@ -30,14 +30,14 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "f12c63c2c700da1a9e0c262742c0ecc26a48343d0d0897e272ca8fcd6d152054",
-    "source": "src/asm/asm_func_0039B390.cpp",
-    "source_sha256": "43dda203ccae4b1244c0e49f4d093efbf129de219c0e0167b7a39ec8cb3b7f50",
-    "compiler": "mwcps2-3.0.1b210-060308",
-    "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+    "source": "src/gameplay/p5_func_0039B390.cpp",
+    "source_sha256": "78b6052d2e2d1ccfeb7289f3db926862c062f9eec48e32a6beaa8486d62d2f26",
+    "compiler": "mwcps2-3.0.1b103-040528",
+    "compiler_sha256": "c3593e2e1e80b0b4eaec4d597f4b513c2176c4de1887171275a5242247bcdab1",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
     "object_sha256": "2b7b678ec49172651bd67fad664fb11123f109b91ccb344c424d05673e1c47a8",
     "compiled_function_sha256": "16c396a05871a446ec890e3385c8a491b38b4ff34edf59f5f38117d40a7a325f"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }
