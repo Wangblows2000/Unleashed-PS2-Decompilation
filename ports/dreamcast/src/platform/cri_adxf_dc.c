@@ -7,17 +7,40 @@
 #include <stdio.h>
 #include <string.h>
 
+/* ---- I/O backend: KOS raw GD-ROM sectors, or host stdio ---- */
+#ifdef _arch_dreamcast
+#include "dc_disc.h"
+typedef struct { int open; dc_disc_file f; } IOH;
+static int io_open(IOH *h, const char *path) { h->open = dc_disc_open(path, &h->f) == 0; return h->open ? 0 : -1; }
+static uint32_t io_size(IOH *h) { return h->f.size; }
+static void io_close(IOH *h) { h->open = 0; }
+static int io_read_sct(IOH *h, uint32_t sct, uint32_t n, void *buf) { return dc_disc_read(&h->f, sct, n, buf); }
+#else
+typedef struct { int open; FILE *fp; } IOH;
+static int io_open(IOH *h, const char *path) { h->fp = fopen(path, "rb"); h->open = h->fp != 0; return h->open ? 0 : -1; }
+static uint32_t io_size(IOH *h) { long n; fseek(h->fp, 0, SEEK_END); n = ftell(h->fp); return (uint32_t)n; }
+static void io_close(IOH *h) { if (h->fp) fclose(h->fp); h->fp = 0; h->open = 0; }
+static int io_read_sct(IOH *h, uint32_t sct, uint32_t n, void *buf) {
+    size_t got;
+    if (fseek(h->fp, (long)sct * 2048, SEEK_SET)) return -1;
+    got = fread(buf, 1, (size_t)n * 2048, h->fp);
+    if (got < (size_t)n * 2048) memset((char *)buf + got, 0, (size_t)n * 2048 - got);  /* EOF padding */
+    return 0;
+}
+#endif
+
 typedef struct {
     int      used, stat;
-    FILE    *fp;
+    IOH      io;
     uint32_t nfiles;
     uint32_t base_sct[8192];   /* start sector of each entry */
     uint32_t size_byte[8192];  /* exact byte size of each entry */
 } PART;
 
 struct ADXF_OBJ {
-    int      used, stat, own_fp;
-    FILE    *fp;
+    int      used, stat, own_io;
+    IOH      own;
+    IOH     *io;
     uint32_t base_sct, size_byte, pos_sct, nread_sct;
 };
 
@@ -29,12 +52,12 @@ void ADXF_DcSetRoot(const char *root) {
     strncpy(g_root, root ? root : "", sizeof g_root - 1);
 }
 
-static FILE *open_path(const char *fname) {
+static int open_path(IOH *h, const char *fname) {
     char p[256];
     size_t i, n;
     snprintf(p, sizeof p, "%s%s%s", g_root, (g_root[0] && fname[0] != '/' && fname[0] != '\\') ? "/" : "", fname);
     for (i = 0, n = strlen(p); i < n; i++) if (p[i] == '\\') p[i] = '/';
-    return fopen(p, "rb");
+    return io_open(h, p);
 }
 
 static uint32_t rd32(const unsigned char *b) {
@@ -43,23 +66,24 @@ static uint32_t rd32(const unsigned char *b) {
 
 int32_t ADXF_LoadPartitionNw(int32_t ptid, const char *fname, void *dir, void *ptinfo) {
     PART *pt;
-    unsigned char h[8], e[8];
-    uint32_t i;
+    static unsigned char hdr[2048 * 33];   /* header + table for up to 8191 entries, read in sector units */
+    uint32_t i, tsct;
     (void)dir; (void)ptinfo;
     if (ptid < 0 || ptid >= ADXF_PART_MAX || !fname) return -1;
     pt = &g_part[ptid];
-    if (pt->fp) fclose(pt->fp);
+    if (pt->io.open) io_close(&pt->io);
     memset(pt, 0, sizeof *pt);
     pt->used = 1;
     pt->stat = ADXF_STAT_ERROR;
-    if (!(pt->fp = open_path(fname))) return -1;
-    if (fread(h, 1, 8, pt->fp) != 8 || memcmp(h, "AFS", 4) != 0) return -1;   /* "Illigal format(not AFS)" */
-    pt->nfiles = rd32(h + 4);
-    if (pt->nfiles == 0 || pt->nfiles > 8192) return -1;                     /* "Illigal number of file" */
+    if (open_path(&pt->io, fname)) return -1;
+    if (io_read_sct(&pt->io, 0, 1, hdr) || memcmp(hdr, "AFS", 4) != 0) return -1;  /* "Illigal format(not AFS)" */
+    pt->nfiles = rd32(hdr + 4);
+    if (pt->nfiles == 0 || pt->nfiles > 8191) return -1;                         /* "Illigal number of file" */
+    tsct = (8 + pt->nfiles * 8 + 2047) / 2048;
+    if (tsct > 1 && io_read_sct(&pt->io, 1, tsct - 1, hdr + 2048)) return -1;
     for (i = 0; i < pt->nfiles; i++) {
-        if (fread(e, 1, 8, pt->fp) != 8) return -1;
-        pt->base_sct[i]  = rd32(e) / ADXF_SCT_SIZE;
-        pt->size_byte[i] = rd32(e + 4);
+        pt->base_sct[i]  = rd32(hdr + 8 + i * 8) / ADXF_SCT_SIZE;
+        pt->size_byte[i] = rd32(hdr + 12 + i * 8);
     }
     pt->stat = ADXF_STAT_READEND;
     return 0;
@@ -84,13 +108,11 @@ static ADXF alloc_handle(void) {
 
 ADXF ADXF_Open(const char *fname, void *atr) {
     ADXF f;
-    FILE *fp;
-    long sz;
+    IOH h;
     (void)atr;
-    if (!fname || !(fp = open_path(fname))) return 0;
-    if (!(f = alloc_handle())) { fclose(fp); return 0; }
-    fseek(fp, 0, SEEK_END); sz = ftell(fp);
-    f->fp = fp; f->own_fp = 1; f->base_sct = 0; f->size_byte = (uint32_t)sz;
+    if (!fname || open_path(&h, fname)) return 0;
+    if (!(f = alloc_handle())) { io_close(&h); return 0; }
+    f->own = h; f->io = &f->own; f->own_io = 1; f->base_sct = 0; f->size_byte = io_size(&f->own);
     return f;
 }
 
@@ -101,14 +123,14 @@ ADXF ADXF_OpenAfs(int32_t ptid, int32_t flid) {
     pt = &g_part[ptid];
     if (pt->stat != ADXF_STAT_READEND || flid < 0 || (uint32_t)flid >= pt->nfiles) return 0;
     if (!(f = alloc_handle())) return 0;
-    f->fp = pt->fp; f->own_fp = 0;
+    f->io = &pt->io; f->own_io = 0;
     f->base_sct = pt->base_sct[flid]; f->size_byte = pt->size_byte[flid];
     return f;
 }
 
 void ADXF_Close(ADXF f) {
     if (!f || !f->used) return;
-    if (f->own_fp && f->fp) fclose(f->fp);
+    if (f->own_io) io_close(&f->own);
     f->used = 0;
 }
 
@@ -132,26 +154,18 @@ int32_t ADXF_Seek(ADXF f, int32_t pos, int32_t type) {
     return pos;
 }
 
-/* Reads up to nsct sectors from the current position into buf. The final
- * partial sector is zero-padded, as a CD sector read would deliver padding. */
+/* Reads up to nsct sectors from the current position into buf (whole
+ * sectors, as the CRI library does; bytes past EOF are whatever the disc
+ * holds there: zero padding in AFS, zero-filled on host). */
 int32_t ADXF_ReadNw(ADXF f, int32_t nsct, void *buf) {
     int32_t avail;
-    uint32_t want, got;
     if (!f || !buf || nsct < 0) return -1;                                     /* "'nsct' is negative" */
     avail = ADXF_GetFsizeSct(f) - (int32_t)f->pos_sct;
     if (nsct > avail) nsct = avail;
     f->nread_sct = 0;
     if (nsct <= 0) { f->stat = ADXF_STAT_READEND; return 0; }
-    want = (uint32_t)nsct * ADXF_SCT_SIZE;
-    if (f->pos_sct * ADXF_SCT_SIZE + want > f->size_byte) {
-        uint32_t tail = f->size_byte - f->pos_sct * ADXF_SCT_SIZE;
-        memset((char *)buf + tail, 0, want - tail);
-        want = tail;
-    }
     f->stat = ADXF_STAT_READING;
-    if (fseek(f->fp, (long)(f->base_sct + f->pos_sct) * ADXF_SCT_SIZE, SEEK_SET) != 0) { f->stat = ADXF_STAT_ERROR; return -1; }
-    got = (uint32_t)fread(buf, 1, want, f->fp);
-    if (got != want) { f->stat = ADXF_STAT_ERROR; return -1; }
+    if (io_read_sct(f->io, f->base_sct + f->pos_sct, (uint32_t)nsct, buf)) { f->stat = ADXF_STAT_ERROR; return -1; }
     f->pos_sct += (uint32_t)nsct;
     f->nread_sct = (uint32_t)nsct;
     f->stat = ADXF_STAT_READEND;
