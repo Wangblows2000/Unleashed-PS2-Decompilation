@@ -41,3 +41,17 @@ void *mips_resolve(uint32_t addr) {
     arch_exit();
     return 0;
 }
+
+/* Debug watchdog: prints the saved PC/PR of the thread that called dc_watchdog_start (the game main
+ * thread) once per second, so long-running or spinning original code can be located (sh-elf-addr2line). */
+#include <kos/thread.h>
+static kthread_t *wd_target;
+static void *wd_thread(void *p) {
+    (void)p;
+    for (int n = 0; n < 120; n++) {
+        thd_sleep(1000);
+        printf("WD: main pc %08lx pr %08lx\n", (unsigned long)wd_target->context.pc, (unsigned long)wd_target->context.pr);
+    }
+    return 0;
+}
+void dc_watchdog_start(void) { wd_target = thd_get_current(); thd_create(1, wd_thread, 0); }
