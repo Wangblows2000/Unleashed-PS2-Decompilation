@@ -2125,3 +2125,7 @@ src/gameplay/p5_func_00539740.cpp	src/gameplay/__construct_array_00539740.cpp	SL
 src/overlays/p5_DRAGOON_func_009905D0.cpp	src/overlays/BossEggDragoon_CState_Ice_vfunc04_DRAGOON_009905D0.cpp	PS2ROOT/BIN/DRAGOON.BIN	0x009905D0	BossEggDragoon_CState_Ice_vfunc04_DRAGOON
 src/overlays/p5_ENM_NIGH_func_008DB4A0.cpp	src/overlays/CStateDeath_vfunc00_ENM_NIGH_008DB4A0.cpp	PS2ROOT/BIN/ENM_NIGH.BIN	0x008DB4A0	CStateDeath_vfunc00_ENM_NIGH
 src/gameplay/p5_func_002A36E0.cpp	src/gameplay/ScriptTable_GetFloatAtKeyKey_002A36E0.cpp	SLUS_218.46	0x002A36E0	ScriptTable_GetFloatAtKeyKey
+src/gameplay/p5_func_0011A3E0.cpp	src/gameplay/sq_getdelegate_0011A3E0.cpp	SLUS_218.46	0x0011A3E0	sq_getdelegate
+src/gameplay/p5_func_00288C80.cpp	src/gameplay/CSDLIB_CSceneObserver_Construct_00288C80.cpp	SLUS_218.46	0x00288C80	CSDLIB_CSceneObserver_Construct
+src/gameplay/p5_func_003051A0.cpp	src/gameplay/CameraControlParameter_SqRegisterClass_003051A0.cpp	SLUS_218.46	0x003051A0	CameraControlParameter_SqRegisterClass
+src/gameplay/p5_func_003F6FC0.cpp	src/gameplay/TChipTalk_SQ_SetTextData_003F6FC0.cpp	SLUS_218.46	0x003F6FC0	TChipTalk_SQ_SetTextData

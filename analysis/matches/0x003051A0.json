@@ -368,7 +368,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "8eb55d3cbb4ee46700686fcdac5b208990d3059417c25f8ad68589fa0a4fe106",
-    "source": "src/gameplay/p5_func_003051A0.cpp",
+    "source": "src/gameplay/CameraControlParameter_SqRegisterClass_003051A0.cpp",
     "source_sha256": "e0dab457a583d275618a41c5108e172b1e1ff7b15a9bedf6634278f8a325bc41",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

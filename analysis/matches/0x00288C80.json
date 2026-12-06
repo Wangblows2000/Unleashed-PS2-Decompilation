@@ -83,7 +83,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "54d0698620f24fdce351cfd9875eba4808762eaf061627f9c24447390e373623",
-    "source": "src/gameplay/p5_func_00288C80.cpp",
+    "source": "src/gameplay/CSDLIB_CSceneObserver_Construct_00288C80.cpp",
     "source_sha256": "0f2334c1940e1fd97d90fb7d2dbcaeab397b797761a484024aba00800c3e2c09",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
