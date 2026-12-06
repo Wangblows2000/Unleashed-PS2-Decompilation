@@ -491,3 +491,17 @@ classes renamed. 24,611/24,611 still matched; every renamed source/family re-rec
   sessions 10-12, so 2 more attempts rarely suffice. Most failures were one fix away: argument load order, s-register
   choice, stack-slot order, beqz+nop vs beql (known compiler block). Workers listed near misses per address.
 - New idiom: a gp-relative global loaded before the prologue = `extern "C" const T D_x __attribute__((section(".sdata")));`.
+
+## 2026-12-06 — X35: Phase 3 continued (naming), Phase 4b paused
+- Phase 4b (asm-to-C, 25 attempts per function, chunks of 50): chunks 1-4 converted 101 functions (ASM FALLBACK
+  1,917 -> 1,816) at about 50k tokens per conversion; chunk 5 was interrupted by the usage limit and then paused on
+  user instruction (cursor 250 of 1,917 in /home/claude/vtool/p5/queue.txt). Tools: tools/session/cdiff.py,
+  perm.py, order_search.py, csweep.py (other mwcps2 builds remove some "compiler blocks": b198, 3.0b38, b103, b151).
+  Drafts of failures are in near_miss/.
+- Naming blockers fixed: match_family.py now maps module-scoped overlay names when rendering (overlay names survive
+  regeneration); classes.py names overlay copies of RTTI classes (one vtable per module) as <Class>_<MODULE>
+  (228 classes).
+- Model review with Sonnet (cheaper than Opus): rounds n7 (1,680 functions) and n8 (320, re-ranked by current
+  names). Yield per wave of 320 functions (about 0.8-1.0M tokens): 151, 98, 111, 108, 88, then 52 applied names.
+  Stopped at that point as low yield; remaining candidates have no strings and at most one named callee.
+- Coverage (tools/naming/coverage.py): 8,799 of 25,120 matched functions carry evidence-backed names (was 7,985).
