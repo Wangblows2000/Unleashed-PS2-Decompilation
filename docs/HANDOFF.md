@@ -158,7 +158,14 @@ their family names.
 Phase 4b (asm-to-C): chunks 6-9 done (X37); ASM FALLBACK sources 1,692. Resume at queue cursor 450
 (/home/claude/vtool/p5: `python3 mkchunk.py 10`, 8 workers on prompt.txt with c010_<n>.txt, then
 `bash finish.sh "<message>"`, which commits, renames and pushes). Chunk 5 (cursor 200-249) was cut short by the
-usage limit: 41 of its targets are still asm and need a pass. Near-miss drafts accumulate in near_miss/.
+usage limit: all 50 of its targets are still asm; they are in /home/claude/vtool/p5/retry.txt, which
+`mkchunk.py` consumes before the cursor. Near-miss drafts accumulate in near_miss/.
+Before chunk 10 (X38): `tools/session/triage.py` pre-triages each target from its asm (no model tokens).
+`mkchunk.py` adds its tag as a sixth HINT column (LIB, FLOAT, VU, PMF, O0, SPLIT, NOPBR, NM<n>), writes SKIP rows
+(t9-input, register-context save, no-return fragment, sqrt barrier with reloaded constants) to skipped.txt
+instead of a list, and sorts by size before dealing. prompt.txt now caps 15 compiles per target and stops after
+4 without gain (untested change; old prompt in prompt.pre10.txt). Near-miss second pass: `python3 nm2.py <n>`
+writes nm<n>_<k>.txt for drafts whose header says <=4 words differ (14 now); workers use nm_prompt.txt.
 
 ## 17-s15. State after X35
 Naming: 8,799 / 25,120 named; automated sources exhausted (RTTI incl. overlays and module copies, vtables,

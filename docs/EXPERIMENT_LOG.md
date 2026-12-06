@@ -552,3 +552,14 @@ classes renamed. 24,611/24,611 still matched; every renamed source/family re-rec
   - unreachable filler instructions;
   - DRAGOON 0x00997DD0: NORMALIZED, but the soft-float helper calls (fptodp/dpmul/dptofp) have no verified symbols, so it is not recorded.
 - Named converted sources were renamed by rename_files.py after each chunk (16 files).
+
+## X38. Pre-triage and near-miss pass for Phase 4b (before chunk 10)
+- `tools/session/triage.py` tags each ASM FALLBACK target from its asm body. Check on the 273 asm sources
+  converted to C in the last 40 conversion commits: 272 got no SKIP tag; 1 (0x0034C480, all branches nop-padded)
+  would have been skipped, so that pattern is a hint (NOPBR), not a skip. On the 1,917-row queue: 18 SKIP
+  (13 sqrt barrier with reloaded constants, 3 no-return fragments, 2 t9-input), 226 already converted.
+- FLOAT is on about 60 % of targets and carries little information; LIB, NM and NOPBR are the useful hints.
+- Near-miss headers are not consistent: some workers wrote equal/total, some differing/total. The prompt now
+  says equal words. `nm2.py` reads the header as equal/total; 14 drafts qualify at <=4 differing.
+- Chunk 5 (queue 200-249): all 50 still asm (handoff said 41); queued in retry.txt.
+- Untested: 15-compile cap instead of 25. Measure on chunk 10 against chunks 6-9 (124/200 converted).
