@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Decoder for Sonic Unleashed PS2 SVR textures (GBIX + PVRT header, PS2 pixel layouts).
+
+Header: 'GBIX' u32 len, global index...; 'PVRT' u32 len, u8 pixel_fmt, u8 data_fmt, u16 0, u16 w, u16 h.
+pixel_fmt: 8 = RGB5A3 (16-bit), 9 = ARGB8888 (stored R,G,B,A bytes, PS2 alpha 0..0x80).
+data_fmt : 0x60 direct, 0x66/0x68 4-bit indexed (16/32-bit palette), 0x6A/0x6C 8-bit indexed.
+Validated: palette precedes indices; 8-bit CLUT in PS2 CSM1 order; swizzle rule in swizzled().
+decode(path) -> PIL RGBA image.
+"""
+import struct, sys
+import numpy as np
+from PIL import Image
+
+def header(b):
+    assert b[:4] == b'GBIX'
+    o = 8 + struct.unpack_from('<I', b, 4)[0]
+    assert b[o:o + 4] == b'PVRT', 'no PVRT'
+    ln = struct.unpack_from('<I', b, o + 4)[0]
+    pf, df = b[o + 8], b[o + 9]
+    w, h = struct.unpack_from('<HH', b, o + 12)
+    return pf, df, w, h, o + 16, ln
+
+def colors16(a):
+    a = a.astype(np.uint32)
+    out = np.zeros(a.shape + (4,), np.uint8)
+    op = (a & 0x8000) != 0
+    r5, g5, b5 = (a >> 10) & 31, (a >> 5) & 31, a & 31
+    out[..., 0] = np.where(op, (r5 << 3) | (r5 >> 2), ((a >> 8) & 15) * 17)
+    out[..., 1] = np.where(op, (g5 << 3) | (g5 >> 2), ((a >> 4) & 15) * 17)
+    out[..., 2] = np.where(op, (b5 << 3) | (b5 >> 2), (a & 15) * 17)
+    out[..., 3] = np.where(op, 255, ((a >> 12) & 7) * 255 // 7)
+    return out
+
+def colors32(raw):
+    c = np.frombuffer(raw, np.uint8).reshape(-1, 4).copy()   # R,G,B,A
+    c[:, 3] = np.minimum(c[:, 3].astype(np.uint16) * 255 // 128, 255).astype(np.uint8)
+    return c
+
+_MAP8, _MAP4 = {}, {}
+
+def map8(w, h):
+    """PS2 PSMT8 -> linear byte index map (GS swizzle as stored by the original tools)."""
+    if (w, h) not in _MAP8:
+        y, x = np.mgrid[0:h, 0:w]
+        block = (y & ~0xf) * w + (x & ~0xf) * 2
+        swap = (((y + 2) >> 2) & 1) * 4
+        py = (((y & ~3) >> 1) + (y & 1)) & 7
+        col = py * w * 2 + ((x + swap) & 7) * 4
+        byte = ((y >> 1) & 1) + ((x >> 2) & 2)
+        _MAP8[(w, h)] = (block + col + byte).ravel()
+    return _MAP8[(w, h)]
+
+def map4(w, h, S=None):
+    """PS2 PSMT4 -> linear nibble index map."""
+    if (w, h) not in _MAP4:
+        S = min(w, h)            # row stride term; validated on square and 2:1 / 1:2 / 4:1 textures
+        y, x = np.mgrid[0:h, 0:w]
+        ph = (w + 127) // 128; pv = (h + 127) // 128
+        pn = (y // 128) * ph + (x // 128)
+        page = (pn // pv) * 32 * S * 2 + (pn % pv) * 64 * 4
+        lx, ly = x & 0x7f, y & 0x7f
+        block = ((lx & ~0x1f) >> 1) * S + (ly & ~0xf) * 2
+        swap = (((y + 2) >> 2) & 1) * 4
+        py = (((y & ~3) >> 1) + (y & 1)) & 7
+        col = py * S * 2 + ((x + swap) & 7) * 4
+        byte = (x >> 3) & 3
+        bits = (y >> 1) & 1
+        _MAP4[(w, h)] = ((page + block + col + byte) * 2 + bits).ravel()
+    return _MAP4[(w, h)]
+
+def unswizzle8(data, w, h):
+    return np.asarray(data)[map8(w, h)]
+
+def unswizzle4(nib, w, h):
+    return np.asarray(nib)[map4(w, h)]
+
+def clut_csm1(p):
+    p = p.copy()
+    if len(p) == 256:
+        for i in range(256):
+            if (i & 0x18) == 8:
+                p[i], p[i + 8] = p[i + 8].copy(), p[i].copy()
+    return p
+
+def swizzled(bits, w, h):
+    # PS2 GS page sizes: PSMT8 128x64, PSMT4 128x128. Textures at least one page are stored swizzled.
+    return (w >= 128 and h >= 64) if bits == 8 else (w >= 128 and h >= 128)
+
+def decode(path, pal_first=True, swz=None, csm=True):
+    b = open(path, 'rb').read()
+    pf, df, w, h, o, ln = header(b)
+    if df in (0x60, 0x61):
+        if pf == 9: px = colors32(b[o:o + w * h * 4])
+        else: px = colors16(np.frombuffer(b[o:o + w * h * 2], '<u2'))
+        return Image.fromarray(px[:w * h].reshape(h, w, 4), 'RGBA')
+    bits = 4 if df in (0x66, 0x67, 0x68, 0x69) else 8
+    n = 16 if bits == 4 else 256
+    psz = n * (4 if pf == 9 else 2)
+    dsz = w * h * bits // 8
+    if pal_first: praw, draw = b[o:o + psz], b[o + psz:o + psz + dsz]
+    else: draw, praw = b[o:o + dsz], b[o + dsz:o + dsz + psz]
+    pal = colors32(praw) if pf == 9 else colors16(np.frombuffer(praw, '<u2'))
+    if csm: pal = clut_csm1(pal)
+    d = np.frombuffer(draw, np.uint8)
+    if swz is None: swz = swizzled(bits, w, h)
+    if bits == 4:
+        idx = np.empty(w * h, np.uint8); idx[0::2] = d & 15; idx[1::2] = d >> 4
+        if swz: idx = unswizzle4(idx, w, h)
+    else:
+        idx = unswizzle8(d, w, h) if swz else d
+    return Image.fromarray(pal[idx].reshape(h, w, 4), 'RGBA')
+
+if __name__ == '__main__':
+    decode(sys.argv[1]).save(sys.argv[2])

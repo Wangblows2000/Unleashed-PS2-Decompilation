@@ -21,9 +21,9 @@ clean:
 
 # Host-side tests (native cc): make test GAME=~/Desktop/game
 GAME ?= $(HOME)/Desktop/game
-build/test_adxf: tests/test_adxf.c src/platform/cri_adxf_dc.c src/platform/cri_adxf_dc.h
+build/test_adxf: tests/test_adxf.c src/platform/cri_adxf_dc.c src/platform/cri_adxf_dc.h src/platform/dc_inflate.c
 	@mkdir -p build
-	cc -O2 -Wall -Isrc/platform tests/test_adxf.c src/platform/cri_adxf_dc.c -o $@
+	cc -O2 -Wall -Isrc/platform tests/test_adxf.c src/platform/cri_adxf_dc.c src/platform/dc_inflate.c -o $@
 test: build/test_adxf
 	build/test_adxf $(GAME)/PS2ROOT assets/extracted/oneps2/raw
 .PHONY: test

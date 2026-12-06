@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Convert every unique SVR texture to a Dreamcast .DT texture (pvrtex, VQ-compressed, twiddled).
+
+usage: convert_textures.py ASSETS_DIR [--jobs N] [--pvrtex PATH]
+Reads extracted/oneps2/unpacked/**.svr, writes converted/tex/<sha1-of-svr>.dt (+ textures.csv).
+Content-addressed: identical SVRs (35,399 files, 9,153 unique) convert once; reruns skip existing outputs.
+Format choice: pvrtex -f AUTO (RGB565 opaque / ARGB1555 1-bit alpha / ARGB4444 graded alpha) with VQ
+(-c small: codebook sized to the texture). Dimensions are kept (all SVRs are power-of-two 8..1024).
+"""
+import csv, hashlib, os, subprocess, sys, tempfile
+from multiprocessing import Pool
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import svr
+
+PVRTEX = os.path.expanduser('~/src/pvrtex/pvrtex')
+
+def conv(job):
+    h, src, out = job
+    if os.path.exists(out): return h, 'cached', os.path.getsize(out), ''
+    try:
+        im = svr.decode(src)
+        w, hh = im.size
+        with tempfile.TemporaryDirectory() as t:
+            png = os.path.join(t, 'i.png'); im.save(png)
+            args = [PVRTEX, '-i', png, '-o', out + '.tmp.dt', '-f', 'AUTO']
+            if w * hh >= 32 * 32: args += ['-c', 'small']     # tiny textures: VQ codebook would exceed raw size
+            if w < 8 or hh < 8 or (w & (w - 1)) or (hh & (hh - 1)): args += ['-r', 'NEAR']
+            r = subprocess.run(args, capture_output=True, text=True)
+            if r.returncode or not os.path.exists(out + '.tmp.dt'):
+                return h, 'error', 0, (r.stderr or r.stdout).strip().splitlines()[-1:]
+            os.replace(out + '.tmp.dt', out)
+        return h, 'ok', os.path.getsize(out), ''
+    except Exception as e:
+        return h, 'error', 0, repr(e)
+
+def main(a):
+    assets = a[0]
+    jobs_n = int(a[a.index('--jobs') + 1]) if '--jobs' in a else 2
+    global PVRTEX
+    if '--pvrtex' in a: PVRTEX = a[a.index('--pvrtex') + 1]
+    src_root = os.path.join(assets, 'extracted/oneps2/unpacked')
+    out_dir = os.path.join(assets, 'converted/tex'); os.makedirs(out_dir, exist_ok=True)
+    uniq = {}; refs = {}
+    for root, _, fs in os.walk(src_root):
+        for f in fs:
+            if f.lower().endswith('.svr'):
+                p = os.path.join(root, f)
+                h = hashlib.sha1(open(p, 'rb').read()).hexdigest()
+                uniq.setdefault(h, p); refs[h] = refs.get(h, 0) + 1
+    jobs = [(h, p, os.path.join(out_dir, h + '.dt')) for h, p in sorted(uniq.items())]
+    res = []
+    with Pool(jobs_n) as pool:
+        for i, r in enumerate(pool.imap_unordered(conv, jobs, chunksize=8)):
+            res.append(r)
+            if i % 500 == 0: print(f'{i}/{len(jobs)}', flush=True)
+    srcsz = {h: os.path.getsize(p) for h, p in uniq.items()}
+    with open(os.path.join(assets, 'converted/textures.csv'), 'w', newline='') as g:
+        w = csv.writer(g); w.writerow(['sha1', 'example_source', 'refs', 'status', 'svr_bytes', 'dt_bytes', 'note'])
+        for h, st, sz, note in sorted(res):
+            w.writerow([h, os.path.relpath(uniq[h], src_root), refs[h], st, srcsz[h], sz, note])
+    ok = [r for r in res if r[1] != 'error']
+    print(f'unique {len(jobs)}, converted {len(ok)}, errors {len(res) - len(ok)}, '
+          f'svr {sum(srcsz.values())/1e6:.1f} MB -> dt {sum(r[2] for r in ok)/1e6:.1f} MB')
+
+if __name__ == '__main__':
+    main(sys.argv[1:])

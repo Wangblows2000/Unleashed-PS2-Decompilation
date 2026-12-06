@@ -4,7 +4,9 @@
  * GetStat returns READEND on the first poll (game polls in a loop, so
  * the observable result is the same; load timing is shorter). */
 #include "cri_adxf_dc.h"
+#include "dc_inflate.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 /* ---- I/O backend: KOS raw GD-ROM sectors, or host stdio ---- */
@@ -39,6 +41,8 @@ typedef struct {
 
 struct ADXF_OBJ {
     int      used, stat, own_io;
+    uint32_t zsize;            /* compressed entry ('DCZ1'): stream bytes; 0 = stored */
+    uint8_t *zcache;           /* inflated copy, only for partial/non-zero-offset reads */
     IOH      own;
     IOH     *io;
     uint32_t base_sct, size_byte, pos_sct, nread_sct;
@@ -125,11 +129,19 @@ ADXF ADXF_OpenAfs(int32_t ptid, int32_t flid) {
     if (!(f = alloc_handle())) return 0;
     f->io = &pt->io; f->own_io = 0;
     f->base_sct = pt->base_sct[flid]; f->size_byte = pt->size_byte[flid];
+    if (f->size_byte >= 16) {   /* compressed entry? present the inflated size to the game */
+        static uint8_t s0[2048] __attribute__((aligned(32)));
+        if (io_read_sct(f->io, f->base_sct, 1, s0) == 0 && !memcmp(s0, "DCZ1", 4)) {
+            f->zsize = rd32(s0 + 8);
+            f->size_byte = rd32(s0 + 4);
+        }
+    }
     return f;
 }
 
 void ADXF_Close(ADXF f) {
     if (!f || !f->used) return;
+    free(f->zcache);
     if (f->own_io) io_close(&f->own);
     f->used = 0;
 }
@@ -154,6 +166,18 @@ int32_t ADXF_Seek(ADXF f, int32_t pos, int32_t type) {
     return pos;
 }
 
+/* Inflate a DCZ1 entry into dst (capacity >= size_byte). */
+static int inflate_entry(ADXF f, uint8_t *dst) {
+    uint32_t total = 16 + f->zsize, nsct = (total + ADXF_SCT_SIZE - 1) / ADXF_SCT_SIZE;
+    uint8_t *z = (uint8_t *)malloc((size_t)nsct * ADXF_SCT_SIZE);
+    long r;
+    if (!z) return -1;
+    if (io_read_sct(f->io, f->base_sct, nsct, z)) { free(z); return -1; }
+    r = dc_inflate(dst, f->size_byte, z + 16, f->zsize);
+    free(z);
+    return r == (long)f->size_byte ? 0 : -1;
+}
+
 /* Reads up to nsct sectors from the current position into buf (whole
  * sectors, as the CRI library does; bytes past EOF are whatever the disc
  * holds there: zero padding in AFS, zero-filled on host). */
@@ -165,7 +189,25 @@ int32_t ADXF_ReadNw(ADXF f, int32_t nsct, void *buf) {
     f->nread_sct = 0;
     if (nsct <= 0) { f->stat = ADXF_STAT_READEND; return 0; }
     f->stat = ADXF_STAT_READING;
-    if (io_read_sct(f->io, f->base_sct + f->pos_sct, (uint32_t)nsct, buf)) { f->stat = ADXF_STAT_ERROR; return -1; }
+    if (f->zsize) {
+        uint32_t off = f->pos_sct * ADXF_SCT_SIZE, want = (uint32_t)nsct * ADXF_SCT_SIZE;
+        if (!f->zcache && off == 0 && want >= f->size_byte) {
+            /* common case: whole-file read straight into the caller's buffer */
+            if (inflate_entry(f, (uint8_t *)buf)) { f->stat = ADXF_STAT_ERROR; return -1; }
+            memset((uint8_t *)buf + f->size_byte, 0, want - f->size_byte);
+        } else {
+            uint32_t n;
+            if (!f->zcache) {
+                if (!(f->zcache = (uint8_t *)malloc(f->size_byte)) || inflate_entry(f, f->zcache)) {
+                    free(f->zcache); f->zcache = 0; f->stat = ADXF_STAT_ERROR; return -1;
+                }
+            }
+            n = off < f->size_byte ? f->size_byte - off : 0;
+            if (n > want) n = want;
+            memcpy(buf, f->zcache + off, n);
+            memset((uint8_t *)buf + n, 0, want - n);
+        }
+    } else if (io_read_sct(f->io, f->base_sct + f->pos_sct, (uint32_t)nsct, buf)) { f->stat = ADXF_STAT_ERROR; return -1; }
     f->pos_sct += (uint32_t)nsct;
     f->nread_sct = (uint32_t)nsct;
     f->stat = ADXF_STAT_READEND;
