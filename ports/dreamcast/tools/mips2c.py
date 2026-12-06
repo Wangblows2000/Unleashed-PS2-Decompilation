@@ -1,0 +1,313 @@
+#!/usr/bin/env python3
+"""Translate a decomp asm-fallback file (MIPS R5900, src/asm/*.cpp) into C++ for the SH-4 build.
+usage: mips2c.py IN.cpp OUT.cpp
+
+Model (see ports/dreamcast/CLAUDE.md "Retained-code architecture"):
+  * GPRs are 64-bit locals (EE 64-bit ops); upper 64 bits of 128-bit regs only for lq/sq/pcpy*.
+  * Each translated function has its own MIPS stack frame (local array); callee-saved registers need no
+    preservation across C functions, so save/restore code is kept but harmless.
+  * gp = 0x00877F70 (SLUS .reginfo); data addresses are valid via the MMU data window.
+  * Calls use one universal C signature: 8 integer args (a0-a3, t0-t3) + 8 float args (f12-f19).
+    On SH-4 GCC this matches any callee with <=8 int and <=8 float args. Return in v0 (int) or f0
+    (float): float when the caller reads f0 after the call before writing it.
+  * Branch delay slots are emitted in MIPS order: condition first, then delay slot, then branch.
+    Likely branches execute the delay slot only when taken.
+  * Computed `jr reg` (jump tables) -> switch over every label address of the function.
+Known differences: EE float is not IEEE (no inf/NaN, saturating); SH-4 float is IEEE.
+"""
+import re, sys
+
+REGS = ['zero', 'at', 'v0', 'v1', 'a0', 'a1', 'a2', 'a3', 't0', 't1', 't2', 't3', 't4', 't5', 't6', 't7',
+        's0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 't8', 't9', 'k0', 'k1', 'gp', 'sp', 'fp', 'ra']
+GP = 0x00877F70
+FRAME = 0x1000          # bytes of MIPS stack per translated call (max addiu sp seen is checked)
+
+class Unsupported(Exception): pass
+
+def num(s):
+    s = s.strip()
+    return int(s, 0) if not s.startswith('-') else -int(s[1:], 0)
+
+def R(r):
+    r = r.strip()
+    if r == 'zero': return '((u64)0)'
+    if r not in REGS: raise Unsupported('reg ' + r)
+    return 'r_' + r
+
+def F(r):
+    r = r.strip()
+    m = re.fullmatch(r'\$?f(\d+)', r)
+    if not m: raise Unsupported('freg ' + r)
+    return f'f{m.group(1)}'
+
+def mem(op):
+    m = re.fullmatch(r'(-?0x[0-9A-Fa-f]+|-?\d+)?\((\w+)\)', op.strip())
+    if not m: raise Unsupported('mem ' + op)
+    off = num(m.group(1) or '0')
+    return f'(u32)({R(m.group(2))} + {off})'
+
+def s32(x): return f'(u64)(s64)(s32)({x})'
+
+def parse(text):
+    """-> list of functions: (name, [(label|None, mnemonic, ops)])"""
+    funcs = []
+    cur = None
+    for line in text.splitlines():
+        m = re.match(r'extern "C" asm void (\w+)\(void\) \{', line)
+        if m: cur = (m.group(1), []); funcs.append(cur); continue
+        if cur is None: continue
+        s = line.split('#')[0].strip()
+        if not s: continue
+        if s == '}': cur = None; continue
+        if s.startswith('.set') or s.startswith('nop') and False: continue
+        m = re.fullmatch(r'(\w+):', s)
+        if m: cur[1].append(('label', m.group(1), [])); continue
+        if s.startswith('.word'): cur[1].append(('word', s.split()[1], [])); continue
+        parts = s.split(None, 1)
+        ops = [o.strip() for o in parts[1].split(',')] if len(parts) > 1 else []
+        cur[1].append(('ins', parts[0], ops))
+    return funcs
+
+def decode_word(w):
+    """A few raw .word entries are branch-likely encodings the assembler rejected; decode the ones seen."""
+    w = int(w, 16); op = w >> 26; rs = REGS[(w >> 21) & 31]; rt = REGS[(w >> 16) & 31]; imm = w & 0xFFFF
+    if imm & 0x8000: imm -= 0x10000
+    if op == 0x15: return ('bnel', [rs, rt], imm)
+    if op == 0x14: return ('beql', [rs, rt], imm)
+    if op == 0x23: return ('lw', [rt, f'{imm}({rs})'], None)
+    if op == 0x25: return ('lhu', [rt, f'{imm}({rs})'], None)
+    raise Unsupported(f'.word {w:08X}')
+
+BRANCH = {'b', 'beq', 'bne', 'beqz', 'bnez', 'blez', 'bgtz', 'bltz', 'bgez', 'beql', 'bnel', 'blezl', 'bgtzl',
+          'bltzl', 'bgezl', 'bc1t', 'bc1f', 'bc1tl', 'bc1fl', 'j', 'jal', 'jalr', 'jr', 'bc0f'}
+
+def cond(mn, ops):
+    a = lambda i: f'(s64){R(ops[i])}'
+    base = mn[:-1] if mn.endswith('l') and mn not in ('bc1fl', 'bc1tl') and mn != 'bnel' and mn != 'beql' else mn
+    if mn in ('beql', 'bnel'): base = mn[:-1]
+    if mn in ('bc1tl', 'bc1fl'): base = mn[:-1]
+    if base == 'b': return '1'
+    if base == 'beq': return f'{R(ops[0])} == {R(ops[1])}'
+    if base == 'bne': return f'{R(ops[0])} != {R(ops[1])}'
+    if base == 'beqz': return f'{R(ops[0])} == 0'
+    if base == 'bnez': return f'{R(ops[0])} != 0'
+    if base == 'blez': return f'{a(0)} <= 0'
+    if base == 'bgtz': return f'{a(0)} > 0'
+    if base == 'bltz': return f'{a(0)} < 0'
+    if base == 'bgez': return f'{a(0)} >= 0'
+    if base == 'bc1t': return 'fcc'
+    if base == 'bc1f': return '!fcc'
+    raise Unsupported('branch ' + mn)
+
+def target(op):
+    op = op.strip()
+    m = re.fullmatch(r'\.\s*\+\s*4\s*\+\s*\(0x([0-9A-Fa-f]+) << 2\)', op)
+    if m: raise Unsupported('relative branch')
+    return op
+
+def simple(mn, o):
+    """Non-control instruction -> C statement."""
+    if mn == 'nop': return ''
+    if mn in ('addiu', 'addi'): return f'{R(o[0])} = {s32(f"(u32){R(o[1])} + {num(o[2])}")};'
+    if mn == 'daddiu': return f'{R(o[0])} = {R(o[1])} + (u64)(s64){num(o[2])};'
+    if mn in ('addu', 'add'): return f'{R(o[0])} = {s32(f"(u32){R(o[1])} + (u32){R(o[2])}")};'
+    if mn == 'daddu': return f'{R(o[0])} = {R(o[1])} + {R(o[2])};'
+    if mn in ('subu', 'sub'): return f'{R(o[0])} = {s32(f"(u32){R(o[1])} - (u32){R(o[2])}")};'
+    if mn == 'dsubu': return f'{R(o[0])} = {R(o[1])} - {R(o[2])};'
+    if mn == 'negu': return f'{R(o[0])} = {s32(f"0u - (u32){R(o[1])}")};'
+    if mn == 'lui': return f'{R(o[0])} = (u64)(s64)(s32)({num(o[1]) & 0xFFFF}u << 16);'
+    if mn == 'ori': return f'{R(o[0])} = {R(o[1])} | {num(o[2]) & 0xFFFF}u;'
+    if mn == 'andi': return f'{R(o[0])} = {R(o[1])} & {num(o[2]) & 0xFFFF}u;'
+    if mn == 'xori': return f'{R(o[0])} = {R(o[1])} ^ {num(o[2]) & 0xFFFF}u;'
+    if mn == 'and': return f'{R(o[0])} = {R(o[1])} & {R(o[2])};'
+    if mn == 'or': return f'{R(o[0])} = {R(o[1])} | {R(o[2])};'
+    if mn == 'xor': return f'{R(o[0])} = {R(o[1])} ^ {R(o[2])};'
+    if mn == 'nor': return f'{R(o[0])} = ~({R(o[1])} | {R(o[2])});'
+    if mn == 'not': return f'{R(o[0])} = ~{R(o[1])};'
+    if mn == 'slt': return f'{R(o[0])} = (s64){R(o[1])} < (s64){R(o[2])};'
+    if mn == 'sltu': return f'{R(o[0])} = {R(o[1])} < {R(o[2])};'
+    if mn == 'slti': return f'{R(o[0])} = (s64){R(o[1])} < (s64){num(o[2])};'
+    if mn == 'sltiu': return f'{R(o[0])} = {R(o[1])} < (u64)(s64){num(o[2])};'
+    if mn == 'sll': return f'{R(o[0])} = {s32(f"(u32){R(o[1])} << {num(o[2])}")};'
+    if mn == 'srl': return f'{R(o[0])} = {s32(f"(u32){R(o[1])} >> {num(o[2])}")};'
+    if mn == 'sra': return f'{R(o[0])} = {s32(f"(s32){R(o[1])} >> {num(o[2])}")};'
+    if mn == 'sllv': return f'{R(o[0])} = {s32(f"(u32){R(o[1])} << ({R(o[2])} & 31)")};'
+    if mn == 'srlv': return f'{R(o[0])} = {s32(f"(u32){R(o[1])} >> ({R(o[2])} & 31)")};'
+    if mn == 'srav': return f'{R(o[0])} = {s32(f"(s32){R(o[1])} >> ({R(o[2])} & 31)")};'
+    if mn == 'dsll': return f'{R(o[0])} = {R(o[1])} << {num(o[2])};'
+    if mn == 'dsrl': return f'{R(o[0])} = {R(o[1])} >> {num(o[2])};'
+    if mn == 'dsll32': return f'{R(o[0])} = {R(o[1])} << {32 + num(o[2])};'
+    if mn == 'dsrl32': return f'{R(o[0])} = {R(o[1])} >> {32 + num(o[2])};'
+    if mn == 'dsra32': return f'{R(o[0])} = (u64)((s64){R(o[1])} >> {32 + num(o[2])});'
+    if mn == 'dsllv': return f'{R(o[0])} = {R(o[1])} << ({R(o[2])} & 63);'
+    if mn in ('mult', 'mult1'):
+        d = f'{R(o[0])} = ' if len(o) == 3 else ''
+        src = o[1:] if len(o) == 3 else o
+        return f'{{ s64 p = (s64)(s32){R(src[0])} * (s32){R(src[1])}; lo = (u64)(s64)(s32)p; hi = (u64)(s64)(s32)(p >> 32); {d + "lo;" if d else ""} }}'
+    if mn in ('div', 'divu'):
+        src = o[1:] if len(o) == 3 and o[0] == 'zero' else o
+        t = 's32' if mn == 'div' else 'u32'
+        return (f'if ((u32){R(src[1])}) {{ lo = (u64)(s64)(s32)(({t}){R(src[0])} / ({t}){R(src[1])}); '
+                f'hi = (u64)(s64)(s32)(({t}){R(src[0])} % ({t}){R(src[1])}); }}')
+    if mn == 'mfhi': return f'{R(o[0])} = hi;'
+    if mn == 'mflo': return f'{R(o[0])} = lo;'
+    # memory
+    ld = {'lb': 's8', 'lbu': 'u8', 'lh': 's16', 'lhu': 'u16', 'lw': 's32', 'lwu': 'u32', 'ld': 'u64'}
+    if mn in ld: return f'{R(o[0])} = (u64)(s64)*({ld[mn]}*){mem(o[1])};' if mn != 'ld' else f'{R(o[0])} = *(u64*){mem(o[1])};'
+    st = {'sb': 'u8', 'sh': 'u16', 'sw': 'u32', 'sd': 'u64'}
+    if mn in st: return f'*({st[mn]}*){mem(o[1])} = ({st[mn]}){R(o[0])};'
+    if mn == 'lq': return f'{{ u32 ea = {mem(o[1])} & ~15u; {R(o[0])} = *(u64*)ea; q_{o[0]} = *(u64*)(ea + 8); }}'
+    if mn == 'sq': return f'{{ u32 ea = {mem(o[1])} & ~15u; *(u64*)ea = {R(o[0])}; *(u64*)(ea + 8) = {"0" if o[0] == "zero" else "q_" + o[0]}; }}'
+    if mn in ('ldl', 'ldr'):  # unaligned 64-bit load pair (memcpy-like); ldl+ldr together = unaligned load
+        return f'{{ u32 ea = {mem(o[1])}; {"ULD_L" if mn == "ldl" else "ULD_R"}({R(o[0])}, ea); }}'
+    if mn == 'pcpyld': return f'{{ u64 t = {R(o[2])}; q_{o[0]} = {R(o[1])}; {R(o[0])} = t; }}'
+    if mn == 'lwc1': return f'{F(o[0])} = *(f32*){mem(o[1])};'
+    if mn == 'swc1': return f'*(f32*){mem(o[1])} = {F(o[0])};'
+    if mn == 'mtc1': return f'{{ u32 t = (u32){R(o[0])}; memcpy(&{F(o[1])}, &t, 4); }}'
+    if mn == 'mfc1': return f'{{ s32 t; memcpy(&t, &{F(o[1])}, 4); {R(o[0])} = (u64)(s64)t; }}'
+    if mn == 'mov.s': return f'{F(o[0])} = {F(o[1])};'
+    if mn == 'neg.s': return f'{F(o[0])} = -{F(o[1])};'
+    if mn == 'abs.s': return f'{F(o[0])} = fabsf({F(o[1])});'
+    if mn == 'sqrt.s': return f'{F(o[0])} = sqrtf(fabsf({F(o[1])}));'
+    if mn == 'rsqrt.s': return f'{F(o[0])} = {F(o[1])} / sqrtf(fabsf({F(o[2])}));'
+    for k, op in (('add.s', '+'), ('sub.s', '-'), ('mul.s', '*'), ('div.s', '/')):
+        if mn == k: return f'{F(o[0])} = {F(o[1])} {op} {F(o[2])};'
+    if mn == 'adda.s': return f'acc = {F(o[0])} + {F(o[1])};'
+    if mn == 'mula.s': return f'acc = {F(o[0])} * {F(o[1])};'
+    if mn == 'madda.s': return f'acc = acc + {F(o[0])} * {F(o[1])};'
+    if mn == 'msuba.s': return f'acc = acc - {F(o[0])} * {F(o[1])};'
+    if mn == 'madd.s': return f'{F(o[0])} = acc + {F(o[1])} * {F(o[2])};'
+    if mn == 'msub.s': return f'{F(o[0])} = acc - {F(o[1])} * {F(o[2])};'
+    if mn == 'cvt.s.w': return f'{{ s32 t; memcpy(&t, &{F(o[1])}, 4); {F(o[0])} = (f32)t; }}'
+    if mn == 'cvt.w.s': return f'{{ s32 t = (s32){F(o[1])}; memcpy(&{F(o[0])}, &t, 4); }}'
+    if mn == 'c.lt.s': return f'fcc = {F(o[0])} < {F(o[1])};'
+    if mn == 'c.le.s': return f'fcc = {F(o[0])} <= {F(o[1])};'
+    if mn == 'c.eq.s': return f'fcc = {F(o[0])} == {F(o[1])};'
+    raise Unsupported(mn)
+
+def f0_read_after(body, i):
+    """True if f0 is read after the call at body[i] before being written (float return)."""
+    for kind, mn, ops in body[i + 2:i + 40]:
+        if kind != 'ins': return False
+        if mn in BRANCH: return False
+        fo = [o for o in ops if re.fullmatch(r'\$?f\d+', o)]
+        if not fo: continue
+        writes = mn not in ('swc1', 'mfc1') and not mn.startswith('c.') and not mn.endswith('a.s')
+        reads = fo[1:] if writes else fo
+        if mn in ('madda.s', 'mula.s', 'adda.s', 'msuba.s'): reads = fo
+        if 'f0' in [F(x) for x in reads]: return True
+        if writes and F(fo[0]) == 'f0': return False
+    return False
+
+def translate_func(name, body, decls, ret_float):
+    out = []; labels = [b[1] for b in body if b[0] == 'label']
+    used_q = set()
+    # pre-decode raw words
+    nb = []
+    for k, mn, ops in body:
+        if k == 'word':
+            dmn, dops, imm = decode_word(mn)
+            if imm is not None: raise Unsupported('.word branch')
+            nb.append(('ins', dmn, dops))
+        else: nb.append((k, mn, ops))
+    body = nb
+    calls = set()
+    fs = [num(o[2]) for k2, m2, o in body if k2 == 'ins' and m2 in ('addiu', 'daddiu') and o[:2] == ['sp', 'sp'] and num(o[2]) < 0]
+    frame = ((max([-x for x in fs] + [0]) + 64 + 15) // 16) * 16   # own frame + caller arg-area margin
+    def call(tgt, i, indirect=False):
+        fl = f0_read_after(body, i)
+        rt = 'f32' if fl else 'u32'
+        fn = f'((MIPS_FN_{"F" if fl else "I"})({"(uintptr_t)(u32)r_jt" if indirect else "&" + tgt}))'
+        if not indirect: calls.add(tgt)
+        args = 'ARGS'
+        if fl: return f'f0 = {fn}({args});'
+        return f'r_v0 = (u64)(s64)(s32){fn}({args});'
+    i = 0
+    while i < len(body):
+        k, mn, ops = body[i]
+        if k == 'label': out.append(f'{mn}:;'); i += 1; continue
+        if mn in BRANCH:
+            ds = body[i + 1] if i + 1 < len(body) else ('ins', 'nop', [])
+            if ds[0] != 'ins' or ds[1] in BRANCH: raise Unsupported('delay slot')
+            dss = simple(ds[1], ds[2])
+            likely = mn in ('beql', 'bnel', 'blezl', 'bgtzl', 'bltzl', 'bgezl', 'bc1tl', 'bc1fl')
+            if mn == 'jal':
+                out.append(dss); out.append(call(ops[0], i))
+            elif mn == 'jalr':
+                tgt = ops[-1]
+                out.append(f'{{ u64 jt = {R(tgt)}; {dss} r_jt = jt; }}'); out.append(call('jt', i, True))
+            elif mn == 'jr':
+                if ops[0] == 'ra':
+                    out.append(dss); out.append('return RET;')
+                else:
+                    out.append(f'{{ u32 jt = (u32){R(ops[0])}; {dss} switch (jt) {{')
+                    for L in labels:
+                        m = re.fullmatch(r'L([0-9A-F]{8})', L)
+                        if m: out.append(f'case 0x{m.group(1)}u: goto {L};')
+                    out.append(f'default: mips_bad_jump("{name}", jt); return RET; }} }}')
+            elif mn == 'j':
+                t = ops[0]
+                if t in labels: out.append(dss); out.append(f'goto {t};')
+                else: out.append(dss); out.append(call(t, i)); out.append('return RET;')
+            elif mn == 'bc0f':
+                raise Unsupported('bc0f')
+            else:
+                t = target(ops[-1]); c = cond(mn, ops[:-1])
+                if t not in labels: raise Unsupported('branch target ' + t)
+                if likely: out.append(f'if ({c}) {{ {dss} goto {t}; }}')
+                else: out.append(f'{{ int bc = ({c}); {dss} if (bc) goto {t}; }}')
+            i += 2; continue
+        out.append(simple(mn, ops)); i += 1
+    for m in re.finditer(r'q_(\w+)', '\n'.join(out)): used_q.add(m.group(1))
+    ret = 'f0' if ret_float else '(u32)r_v0'
+    rtype = 'f32' if ret_float else 'u32'
+    regs = ', '.join('r_' + r for r in REGS[1:]) + ', r_jt'
+    qs = ''.join(f' u64 q_{q} = 0;' for q in sorted(used_q) if q != 'zero')
+    head = [f'extern "C" {rtype} {name}(u32 a0_, u32 a1_, u32 a2_, u32 a3_, u32 t0_, u32 t1_, u32 t2_, u32 t3_,',
+            '    f32 f12_, f32 f13_, f32 f14_, f32 f15_, f32 f16_, f32 f17_, f32 f18_, f32 f19_) {',
+            f'  u64 {regs};{qs} u64 hi = 0, lo = 0; int fcc = 0; f32 acc = 0;',
+            '  f32 f0=0,f1=0,f2=0,f3=0,f4=0,f5=0,f6=0,f7=0,f8=0,f9=0,f10=0,f11=0,f12=f12_,f13=f13_,f14=f14_,f15=f15_,'
+            'f16=f16_,f17=f17_,f18=f18_,f19=f19_,f20=0,f21=0,f22=0,f23=0,f24=0,f25=0,f26=0,f27=0,f28=0,f29=0,f30=0,f31=0;',
+            f'  static u8 __attribute__((aligned(16))) dummy; (void)dummy; u8 frame[{frame}] __attribute__((aligned(16)));',
+            '  r_at=r_v0=r_v1=r_t4=r_t5=r_t6=r_t7=r_s0=r_s1=r_s2=r_s3=r_s4=r_s5=r_s6=r_s7=r_t8=r_t9=r_k0=r_k1=r_fp=r_ra=r_jt=0;',
+            '  r_a0=(u64)(s64)(s32)a0_; r_a1=(u64)(s64)(s32)a1_; r_a2=(u64)(s64)(s32)a2_; r_a3=(u64)(s64)(s32)a3_;',
+            '  r_t0=(u64)(s64)(s32)t0_; r_t1=(u64)(s64)(s32)t1_; r_t2=(u64)(s64)(s32)t2_; r_t3=(u64)(s64)(s32)t3_;',
+            f'  r_gp = 0x{GP:08X}u; r_sp = (u64)(s64)(s32)(u32)(uintptr_t)(frame + {frame - 64});']
+    body_txt = '\n'.join('  ' + l for l in out if l)
+    body_txt = body_txt.replace('RET', ret).replace('ARGS', '(u32)r_a0, (u32)r_a1, (u32)r_a2, (u32)r_a3, (u32)r_t0, (u32)r_t1, (u32)r_t2, (u32)r_t3, f12, f13, f14, f15, f16, f17, f18, f19')
+    return '\n'.join(head) + '\n' + body_txt + '\n  return ' + ret + ';\n}\n', calls
+
+PRELUDE = '''/* generated by ports/dreamcast/tools/mips2c.py from a decomp asm fallback -- do not edit */
+#include <stdint.h>
+#include <string.h>
+#include <math.h>
+typedef uint8_t u8; typedef int8_t s8; typedef uint16_t u16; typedef int16_t s16;
+typedef uint32_t u32; typedef int32_t s32; typedef uint64_t u64; typedef int64_t s64; typedef float f32;
+typedef u32 (*MIPS_FN_I)(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+typedef f32 (*MIPS_FN_F)(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+extern "C" void mips_bad_jump(const char *fn, u32 target);
+#define ULD_L(r, ea) do { u32 b_ = (ea) & ~7u; u32 n_ = (ea) & 7u; u64 w_ = *(u64*)b_; \\
+    r = n_ == 7 ? w_ : (r & ((1ull << ((n_ + 1) * 8)) - 1)) | (w_ << ((7 - n_) * 8)); } while (0)
+#define ULD_R(r, ea) do { u32 b_ = (ea) & ~7u; u32 n_ = (ea) & 7u; u64 w_ = *(u64*)b_; \\
+    r = n_ == 0 ? w_ : (r & ~((~0ull) >> (n_ * 8))) | (w_ >> (n_ * 8)); } while (0)
+'''
+
+def main():
+    src, dst = sys.argv[1], sys.argv[2]
+    float_ret = set(sys.argv[3].split(',')) if len(sys.argv) > 3 and sys.argv[3] else set()
+    text = open(src, errors='replace').read()
+    funcs = parse(text)
+    if not funcs: raise SystemExit('mips2c: no asm function')
+    out = [PRELUDE]; allcalls = set(); defs = set()
+    bodies = []
+    for name, body in funcs:
+        b, calls = translate_func(name, body, None, name in float_ret)
+        bodies.append(b); allcalls |= calls; defs.add(name)
+    for c in sorted(allcalls - defs): out.append(f'extern "C" void {c}(void);')
+    out += bodies
+    open(dst, 'w').write('\n'.join(out))
+
+if __name__ == '__main__':
+    try: main()
+    except Unsupported as e:
+        print('mips2c: unsupported', e, file=sys.stderr); sys.exit(3)
