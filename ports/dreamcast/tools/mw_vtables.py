@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Recover the original vtable address of every MWCC class vtable referenced by decomp functions.
+usage: mw_vtables.py OUT.csv [FILE...]   (default: every non-template, non-asm .cpp containing 'virtual')
+
+Each file is compiled with the matched MW compiler (tools/local/mwcps2 via wibo, flags from
+config/compiler.json). For every global FUNC whose original address is known (file name `_XXXXXXXX.cpp` or
+family `/* SLUS_218.46 0x... */` marker + `// SYMBOL:`), HI16/LO16 relocation pairs against `__vt__*`
+symbols are resolved from the ORIGINAL instruction words at that address (functions are matched, so the
+relocation offsets line up). Output rows: class_symbol, vtable_address, file, function_address.
+Classes resolving to more than one address are reported as conflicts (row value 'CONFLICT')."""
+import json, os, re, struct, subprocess, sys, tempfile, shutil
+from concurrent.futures import ThreadPoolExecutor
+HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+SRC = os.path.join(REPO, 'src'); LOCAL = os.path.join(REPO, 'tools', 'local')
+CFG = json.load(open(os.path.join(REPO, 'config', 'compiler.json')))
+CDIR = os.path.join(LOCAL, 'mwcps2', CFG['default_compiler'])
+ELF = open(os.path.join(REPO, 'orig', 'SLUS_218.46'), 'rb').read()
+BASE, FOFF = 0x000D0000, 0x200
+
+def orig_word(addr):
+    return struct.unpack_from('<I', ELF, FOFF + addr - BASE)[0]
+
+def compile_mw(path):
+    with tempfile.TemporaryDirectory() as td:
+        for f in os.listdir(CDIR): shutil.copy(os.path.join(CDIR, f), td)
+        env = dict(os.environ, MWCIncludes=os.path.join(REPO, 'include'))
+        r = subprocess.run([os.path.join(LOCAL, 'wibo'), './mwccps2.exe', *CFG['default_flags'].split(), '-c', os.path.abspath(path), '-o', 'out.o'],
+                           cwd=td, env=env, capture_output=True, text=True, timeout=300)
+        p = os.path.join(td, 'out.o')
+        return open(p, 'rb').read() if r.returncode == 0 and os.path.exists(p) else None
+
+def elf_funcs_relocs(d):
+    shoff, = struct.unpack_from('<I', d, 0x20); shnum, shstr = struct.unpack_from('<HH', d, 0x30)
+    sh = [struct.unpack_from('<10I', d, shoff + 40 * i) for i in range(shnum)]
+    def sname(tab, off):
+        b = sh[tab][4] + off; return d[b:d.index(b'\0', b)].decode('latin1')
+    syms = []; funcs = {}; rels = []
+    for i, s in enumerate(sh):
+        if s[1] == 2:  # SYMTAB
+            for j in range(s[5] // 16):
+                nm, val, sz, info, oth, shn = struct.unpack_from('<IIIBBH', d, s[4] + 16 * j)
+                name = sname(s[6], nm); syms.append(name)
+                if info & 15 == 2 and (info >> 4) == 1: funcs[name] = (shn, val, sz)
+    for i, s in enumerate(sh):
+        if s[1] == 9:  # REL
+            for j in range(s[5] // 8):
+                off, info = struct.unpack_from('<II', d, s[4] + 8 * j)
+                rels.append((s[7], off, info & 0xFF, syms[info >> 8]))
+    secoff = {i: s[4] for i, s in enumerate(sh)}
+    return funcs, rels, secoff
+
+def targets(path):
+    """function symbol -> original address"""
+    t = open(path, errors='replace').read(); out = {}
+    m = re.search(r'_([0-9A-F]{8})\.cpp$', path)
+    for mm in re.finditer(r'/\* SLUS_218\.46 0x([0-9A-F]{8}).*?\n(?:.*\n){0,12}?// SYMBOL: (\S+)', t):
+        out[mm.group(2)] = int(mm.group(1), 16)
+    if m and not out:
+        sm = re.search(r'// SYMBOL: (\S+)', t)
+        out[sm.group(1) if sm else f'func_{m.group(1)}'] = int(m.group(1), 16)
+        out['*'] = int(m.group(1), 16)
+    return out
+
+def one(path):
+    rows = []
+    d = compile_mw(path)
+    if d is None: return path, None
+    funcs, rels, secoff = elf_funcs_relocs(d)
+    tg = targets(path)
+    if '*' in tg and len(funcs) >= 1 and not any(n in funcs for n in tg if n != '*'):
+        cand = [n for n in funcs if not n.startswith('__dt__') or len(funcs) == 1]
+        if len(cand) == 1: tg[cand[0]] = tg['*']
+    for fname, addr in tg.items():
+        if fname not in funcs: continue
+        shn, val, sz = funcs[fname]
+        his = {}
+        for sec, off, typ, sym in sorted(rels, key=lambda r: r[1]):
+            if sec != shn or not (val <= off < val + sz) or not sym.startswith('__vt__'): continue
+            w = orig_word(addr + off - val)
+            cw = struct.unpack_from('<I', d, secoff[shn] + off)[0]   # compiled word: in-place addend (REL)
+            if typ == 5: his[(sym, (w >> 16) & 31)] = ((w & 0xFFFF) << 16, (cw & 0xFFFF) << 16)   # key: lui rt
+            elif typ == 6 and (sym, (w >> 21) & 31) in his:   # LO16 base register rs pairs with that lui
+                hv = his[(sym, (w >> 21) & 31)]
+                sx = lambda v: (v & 0xFFFF) - 0x10000 if v & 0x8000 else v & 0xFFFF
+                val_o = hv[0] + sx(w); add = hv[1] + sx(cw)
+                rows.append((sym, (val_o - add) & 0xFFFFFFFF, os.path.relpath(path, REPO), addr))
+    return path, rows
+
+def main():
+    out = sys.argv[1]; files = sys.argv[2:]
+    if not files:
+        for dd, _, fs in os.walk(SRC):
+            if '/asm' in dd or '/templates' in dd: continue
+            files += [os.path.join(dd, f) for f in fs if f.endswith('.cpp') and 'virtual' in open(os.path.join(dd, f), errors='replace').read()]
+    res = list(ThreadPoolExecutor(2).map(one, files))
+    vt = {}; fails = 0
+    for p, rows in res:
+        if rows is None: fails += 1; continue
+        for sym, a, f, fa in rows: vt.setdefault(sym, set()).add(a)
+    with open(out, 'w') as fh:
+        fh.write('class_symbol,vtable_address\n')
+        for sym in sorted(vt):
+            fh.write(f'{sym},{"CONFLICT" if len(vt[sym]) > 1 else "0x%08X" % next(iter(vt[sym]))}\n')
+    print(f'files {len(files)} mw_compile_fail {fails} vtable_symbols {len(vt)} conflicts {sum(len(v) > 1 for v in vt.values())}')
+
+if __name__ == '__main__': main()
