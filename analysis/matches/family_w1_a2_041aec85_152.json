@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_041aec85_152.cpp",
  "template_sha256": "5612107e93f6fca0d33852f90249881f24f42004f6a96ef2abca5bbc6f81086d",
  "generated_source": "src/families/w1_a2_041aec85_152.cpp",
- "generated_source_sha256": "dbd5b25f5100e214f3b4ca8e52cf6199423412591dd5401d01dd6eb3d6a1b15d",
+ "generated_source_sha256": "13cc41f605f3c31533efee9163fab215600b8135ee91980358a45ea2efc88597",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -90,7 +90,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000DB3D0Fv": "0x000DB3D0",
+    "__dt__10CD_CVectorFv": "0x000DB3D0",
     "__dt__11CD_0016F2A0Fv": "0x0016F2A0",
     "__vt__29CSSonicPostureInput3DStandard": "0x0085AD00",
     "__vt__34CPlayerSpeedPostureInput3DStandard": "0x0084B9C0"

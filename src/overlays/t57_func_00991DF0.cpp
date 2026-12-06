@@ -60,9 +60,9 @@ struct Ap {
     Ap() : w0(0), w1(0), w2(0), w3(0), w4(0), w5(0), w6(0), w7(0), w8(0), w9(0), w10(0), w11(0), w12(0), w13(0), s(1.0f), t(10.0f) {}
 };
 extern "C" void* func_00552A30(void*, u32, s32);
-struct CC_00594890 {
+struct CC_hkpBoxShape {
     char pad[0x30];
-    CC_00594890(f32, const Q&);
+    CC_hkpBoxShape(f32, const Q&);
     void* operator new(unsigned int n) { void* p = func_00552A30(D_00872F58, n, 0x26); *(u16*)((char*)p + 4) = n; return p; }
 };
 struct CO_00993B40_009968C0 { char pad[0x10]; CO_00993B40_009968C0(const u8*); ~CO_00993B40_009968C0(); };
@@ -70,19 +70,19 @@ struct B1 { char pad[0x1C];
     virtual ~B1(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
     virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); };
 struct B2 { char pad[0x28]; virtual void w0(); };
-struct CC_0023ABD0 : B1, B2 { CC_0023ABD0(void*); };
+struct CC_CGameObject3D : B1, B2 { CC_CGameObject3D(void*); };
 extern "C" void func_001F9D70(M*, const C_0086DC28*);
 extern "C" void func_001FA070(M*, const C_0086DC28*);
 class BossEggLancer_WarpObject;
 extern "C" void func_0023AD20(BossEggLancer_WarpObject*);
-extern "C" s32 func_0023AD70(BossEggLancer_WarpObject*, const CO_00993B40_009968C0&, CC_00594890*, s32, M*);
+extern "C" s32 func_0023AD70(BossEggLancer_WarpObject*, const CO_00993B40_009968C0&, CC_hkpBoxShape*, s32, M*);
 extern "C" void func_0023B100(BossEggLancer_WarpObject*, s32, s32, s32);
 extern "C" void func_0023B0A0(BossEggLancer_WarpObject*, s32);
-class BossEggLancer_WarpObject : public CC_0023ABD0 {
+class BossEggLancer_WarpObject : public CC_CGameObject3D {
 public:
     u8 b4C[4]; u8 b50; char p51[0x60 - 0x51];
     M m60; C_0086DC28 vA0;
-    CC_00594890* wB0; s32 wB4; s32 wB8; s32 wBC; s32 wC0; char pC4[0xC];
+    CC_hkpBoxShape* wB0; s32 wB4; s32 wB8; s32 wBC; s32 wC0; char pC4[0xC];
     C_0086DC28 vD0; f32 fE0; s32 wE4; char pE8[8];
     Ap aF0;
     void setup(const C_0086DC28& p, f32 a, f32 b) {
@@ -91,12 +91,12 @@ public:
         M m(D_007C2DE0);
         func_001F9D70(&m60, &p);
         func_001FA070(&m60, &C_0086DC28(a, b, a));
-        wB0 = new CC_00594890(0.05f, l);
+        wB0 = new CC_hkpBoxShape(0.05f, l);
     }
     BossEggLancer_WarpObject(const C_0086DC28& p, const C_0086DC28& q, f32 a, f32 b, f32 c);
 };
 BossEggLancer_WarpObject::BossEggLancer_WarpObject(const C_0086DC28& p, const C_0086DC28& q, f32 a, f32 b, f32 c)
-    : CC_0023ABD0(func_000E5540(Mgr3(), 7)), b50(0), m60(D_007C2DE0), vA0(p),
+    : CC_CGameObject3D(func_000E5540(Mgr3(), 7)), b50(0), m60(D_007C2DE0), vA0(p),
       wB0(0), wB4(0), wB8(0), wBC(0), wC0(1), vD0(q), fE0(c), wE4(0) {
     func_00109ED0(Mgr4(), (B2*)this);
     setup(p, a, b);

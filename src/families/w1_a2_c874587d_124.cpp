@@ -13,16 +13,16 @@
 extern "C" void func_000D6700(void* p);
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
 #if 28 > 0
     u8 unk0[28];
 #endif
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
 };
 #endif
 #ifndef DEF_C_0084A230
 #define DEF_C_0084A230
-struct FileIoSyncManager : CD_000E45D0 {
+struct FileIoSyncManager : CD_TObject {
 #if (28) - (28 + 4) > 0
     u8 pad1[(28) - (28 + 4)];
 #endif

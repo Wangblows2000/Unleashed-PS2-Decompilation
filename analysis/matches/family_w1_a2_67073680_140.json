@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_67073680_140.cpp",
  "template_sha256": "183e7729fee5a952ff518a6a1f5cde9015ad4fba8e23c326607783fa2744dc51",
  "generated_source": "src/families/w1_a2_67073680_140.cpp",
- "generated_source_sha256": "5c3b63b4102e1e363f0c236d716ed2ee3770679ab2cd603213641cff8f8c839a",
+ "generated_source_sha256": "f0c43f7ab6bf9c5835b49dcd3020b6b501bbfca432e0605524b7dc183aeed7a0",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -324,9 +324,9 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000DB3D0Fv": "0x000DB3D0",
+    "__dt__10CD_CVectorFv": "0x000DB3D0",
     "__dt__11CD_00173340Fv": "0x00173340",
-    "__dt__11CD_002046F0Fv": "0x002046F0",
+    "__dt__22CD_CStateMachineBase_8Fv": "0x002046F0",
     "__vt__27CPlayerSpeedPosture2DCommon": "0x00851980",
     "__vt__29CPlayerSpeedPosture2DStandard": "0x00851820"
    },
@@ -346,9 +346,9 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000DB3D0Fv": "0x000DB3D0",
+    "__dt__10CD_CVectorFv": "0x000DB3D0",
     "__dt__11CD_00173340Fv": "0x00173340",
-    "__dt__11CD_002046F0Fv": "0x002046F0",
+    "__dt__22CD_CStateMachineBase_8Fv": "0x002046F0",
     "__vt__27CPlayerSpeedPosture2DCommon": "0x00851980",
     "__vt__32CPlayerSpeedPosture2DVerticalAir": "0x008573E0"
    },
@@ -368,9 +368,9 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000DB3D0Fv": "0x000DB3D0",
+    "__dt__10CD_CVectorFv": "0x000DB3D0",
     "__dt__11CD_00173340Fv": "0x00173340",
-    "__dt__11CD_002046F0Fv": "0x002046F0",
+    "__dt__22CD_CStateMachineBase_8Fv": "0x002046F0",
     "__vt__22CSonicPosture2DSliding": "0x008519C0",
     "__vt__27CPlayerSpeedPosture2DCommon": "0x00851980"
    },
@@ -390,9 +390,9 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000DB3D0Fv": "0x000DB3D0",
+    "__dt__10CD_CVectorFv": "0x000DB3D0",
     "__dt__11CD_00173340Fv": "0x00173340",
-    "__dt__11CD_002046F0Fv": "0x002046F0",
+    "__dt__22CD_CStateMachineBase_8Fv": "0x002046F0",
     "__vt__24CSonicPosture2DBobsleigh": "0x00856540",
     "__vt__27CPlayerSpeedPosture2DCommon": "0x00851980"
    },
@@ -412,9 +412,9 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000DB3D0Fv": "0x000DB3D0",
+    "__dt__10CD_CVectorFv": "0x000DB3D0",
     "__dt__11CD_00173340Fv": "0x00173340",
-    "__dt__11CD_002046F0Fv": "0x002046F0",
+    "__dt__22CD_CStateMachineBase_8Fv": "0x002046F0",
     "__vt__25CPlayerSpeedPostureStop2D": "0x0085C440",
     "__vt__27CPlayerSpeedPosture2DCommon": "0x00851980"
    },

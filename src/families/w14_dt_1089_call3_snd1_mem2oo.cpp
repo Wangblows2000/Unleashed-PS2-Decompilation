@@ -3,9 +3,9 @@
 
 /* SLUS_218.46 0x003CF6B0 (408 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of GimSonicST2Floor (vtable 00856EA0) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimSonicST2Floor (vtable 00856EA0) : CD_Gimmick (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: func_003CFCA0(this);
-// func_003CFB00(this); func_003CF960(this). Members: CD_003D7AE0 at +424, CD_000DA130 at +456 (out of line, flags -1);
+// func_003CFB00(this); func_003CF960(this). Members: CD_NNModel at +424, CD_NNTexList at +456 (out of line, flags -1);
 // a one-slot sound holder at +496 whose inline destructor finds its slot, stops the slot's handle through the
 // shared sound manager (function-local static D_00874A00 behind an inlined accessor: pointer cache D_00873264, guard
 // D_00872C2C, constructor func_002C2510, destructor func_002C2570, node D_008912A0; func_002C5000(impl, handle, -1, -1)
@@ -17,11 +17,11 @@ extern "C" void func_003CFB00(void* self);
 extern "C" void func_003CF960(void* self);
 #ifndef DEF_CD_003D7AE0
 #define DEF_CD_003D7AE0
-struct CD_003D7AE0 { u8 d[0x20]; ~CD_003D7AE0(); };
+struct CD_NNModel { u8 d[0x20]; ~CD_NNModel(); };
 #endif
 #ifndef DEF_CD_000DA130
 #define DEF_CD_000DA130
-struct CD_000DA130 { u8 d[0x18]; ~CD_000DA130(); };
+struct CD_NNTexList { u8 d[0x18]; ~CD_NNTexList(); };
 #endif
 #ifndef DEF_W14_SNDMGR
 #define DEF_W14_SNDMGR
@@ -108,17 +108,17 @@ struct UnkQ_003CF6B0 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_003CF6B0, UnkQ_003CF6B0 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_003CF6B0, UnkQ_003CF6B0 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimSonicST2Floor : CD_001089E0 {
+struct GimSonicST2Floor : CD_Gimmick {
     u8 pad0[424 - 0x4C];
-    CD_003D7AE0 m0;
+    CD_NNModel m0;
 #if 456 - 424 - 0x20 > 0
     u8 pad1[456 - 424 - 0x20];
 #endif
-    CD_000DA130 m1;
+    CD_NNTexList m1;
 #if 496 - 456 - 0x18 > 0
     u8 pad2[496 - 456 - 0x18];
 #endif

@@ -7,7 +7,7 @@
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: shared-flag
 // release (u8 flag at +3952; global count D_00874224; func_008D7790(&D_009837B0) when it reaches zero; global u8 D_00874220
 // cleared; flag cleared). Members: +3956 of class CStateMachine_EnmFireMaster (vptr +0, inline empty destructor) : CD_008E44F0 (out of
-// line, flags 0) and +4048 of class CD_002F6F40 (out of line, flags -1); array at +4208 of 3 x 16-byte CD_008CFF70 (out of line, __destroy_arr). Class names are placeholders.
+// line, flags 0) and +4048 of class CD_CVector_56 (out of line, flags -1); array at +4208 of 3 x 16-byte CD_008CFF70 (out of line, __destroy_arr). Class names are placeholders.
 // SYMBOL: __dt__13EnmFireMasterFv
 #include "common.h"
 extern s32 D_00874224;
@@ -39,9 +39,9 @@ struct CD_00920B30 : UnkP_00929690, UnkQ_00929690 {
 #endif
 #ifndef DEF_CD_002F6F40
 #define DEF_CD_002F6F40
-struct CD_002F6F40 {
+struct CD_CVector_56 {
     u32 unk0;
-    ~CD_002F6F40();
+    ~CD_CVector_56();
 };
 #endif
 #ifndef DEF_CD_008CFF70
@@ -69,7 +69,7 @@ struct EnmFireMaster : CD_00920B30 {
     u8 pad1[3956 - 3952 - 1];
     CStateMachine_EnmFireMaster m;
     u8 pad2[4048 - 3956 - 4];
-    CD_002F6F40 m2;
+    CD_CVector_56 m2;
     u8 pad3[4208 - 4048 - 4];
     CD_008CFF70 arr[3];
     virtual ~EnmFireMaster();

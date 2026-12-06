@@ -17,12 +17,12 @@ extern "C" void* func_000D6BD0(unsigned int);
 extern "C" void* Heap_Alloc(int, int, int, int);
 extern "C" void func_0067ECC8(void*, int, int);
 void* operator new(unsigned int n) { return func_000D6BD0(n); }
-class CC_000E4520 { public: char pad[0x1C]; virtual void v0() {} CC_000E4520(void* r); };
-class FileIoSyncManager : public CC_000E4520 {
+class CC_TObject { public: char pad[0x1C]; virtual void v0() {} CC_TObject(void* r); };
+class FileIoSyncManager : public CC_TObject {
 public:
     u32 f20; void* f24; void* f28; u32 f2C; u32 f30; u32 f34;
     virtual void v0() {}
-    FileIoSyncManager(void* r) : CC_000E4520(r) {
+    FileIoSyncManager(void* r) : CC_TObject(r) {
         f28 = Heap_Alloc(0x1580, 0, 0, 0);
         func_0067ECC8(f28, 0, 0x1580);
         f20 = 0; f2C = 0x20; f30 = 0; f34 = 0;

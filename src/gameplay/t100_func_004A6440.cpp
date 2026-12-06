@@ -31,16 +31,16 @@ public:
     virtual void* v24();
 };
 struct V4 { f32 x, y, z; s32 w; void set(f32 a, f32 b, f32 c) { x = a; y = b; z = c; w = 0; } };
-class CC_0059DE20 {
+class CC_hkpSphereShape {
 public:
     char pad[0x20];
-    CC_0059DE20(f32 k);
+    CC_hkpSphereShape(f32 k);
     static void* operator new(u32 n) { return heapNew(n); }
 };
-class CC_00594890 {
+class CC_hkpBoxShape {
 public:
     char pad[0x30];
-    CC_00594890(f32 k, const V4& v);
+    CC_hkpBoxShape(f32 k, const V4& v);
     static void* operator new(u32 n) { return heapNew(n); }
 };
 extern "C" void func_004A6440(UnkVirt_004A6440* self) {
@@ -53,7 +53,7 @@ extern "C" void func_004A6440(UnkVirt_004A6440* self) {
         u32 b1[4];
         u32 a2[4];
         u32 b2[4];
-        *(void**)(s + 0xA88) = new CC_0059DE20(*(f32*)(s + 0xA04));
+        *(void**)(s + 0xA88) = new CC_hkpSphereShape(*(f32*)(s + 0xA04));
         func_0023AD20(self);
         func_000DCC90(s1, D_00801F58[0]);
         void* f = func_001FEE70(func_001FE690(a1), func_001FE9D0(b1, 0xB, 0x10));
@@ -61,7 +61,7 @@ extern "C" void func_004A6440(UnkVirt_004A6440* self) {
         func_000D2760(s1, -1);
         func_0023B0A0(self, 1);
         v.set(*(f32*)(s + 0x9F0), *(f32*)(s + 0x9F4), *(f32*)(s + 0x9F8));
-        *(void**)(s + 0xA8C) = new CC_00594890(0.05f, v);
+        *(void**)(s + 0xA8C) = new CC_hkpBoxShape(0.05f, v);
         func_000DCC90(s2, D_00801F80[0]);
         f = func_001FEE70(func_001FE690(a2), Bitset128_ConstructWithBit(b2, 0x10));
         *(void**)(s + 0xA84) = func_0023AD70(self, s2, *(void**)(s + 0xA8C), f, s + 0xAB0);

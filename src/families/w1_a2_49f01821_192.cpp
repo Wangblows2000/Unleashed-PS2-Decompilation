@@ -13,11 +13,11 @@
 extern "C" void func_000D6C10(void* p);
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
 #if 28 > 0
     u8 unk0[28];
 #endif
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
 };
 #endif
 #ifndef DEF_C_0084A2C0
@@ -53,21 +53,21 @@ struct UnkObj2_00407680 {
 };
 #ifndef DEF_CD_00406220
 #define DEF_CD_00406220
-struct CD_00406220 {
+struct CD_CVector_83 {
     s32 unk0;
-    ~CD_00406220();
+    ~CD_CVector_83();
 };
 #endif
 #ifndef DEF_CD_000D2850
 #define DEF_CD_000D2850
-struct CD_000D2850 {
+struct CD_DisplayerBase {
     s32 unk0;
-    ~CD_000D2850();
+    ~CD_DisplayerBase();
 };
 #endif
 #ifndef DEF_C_00857D10
 #define DEF_C_00857D10
-struct TNPCModel : CD_000E45D0 {
+struct TNPCModel : CD_TObject {
 #if (28) - (28 + 4) > 0
     u8 pad1[(28) - (28 + 4)];
 #endif
@@ -75,11 +75,11 @@ struct TNPCModel : CD_000E45D0 {
 #if (32) - (28 + 4) > 0
     u8 pad2[(32) - (28 + 4)];
 #endif
-    CD_000D2850 m7;
+    CD_DisplayerBase m7;
 #if (80) - (32 + 4) > 0
     u8 pad3[(80) - (32 + 4)];
 #endif
-    CD_00406220 m6;
+    CD_CVector_83 m6;
 #if (560) - (80 + 4) > 0
     u8 pad4[(560) - (80 + 4)];
 #endif

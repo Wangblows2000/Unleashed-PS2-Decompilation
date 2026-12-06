@@ -23,10 +23,10 @@ extern f32 D_00946BE8[];
 extern char D_00946C00[];
 void* func_00552A30(void* pool, u32 n, s32 tag);
 }
-class CC_00595780 {
+class CC_hkpCapsuleShape {
 public:
     char pad[0x40];
-    CC_00595780(const V4_939A30& a, const V4_939A30& b, f32 f);
+    CC_hkpCapsuleShape(const V4_939A30& a, const V4_939A30& b, f32 f);
     void* operator new(unsigned int n) {
         void* p = func_00552A30(D_00872F58, n, 0x26);
         *(u16*)((u8*)p + 4) = n;
@@ -80,7 +80,7 @@ Q939A30 func_001F8550(const Q939A30& a, const Q939A30& b);
 Q939A30 func_001F8890(const Q939A30& q);
 void func_0093A0D0(void* s);
 }
-inline CC_00595780* MakeFx() { return new CC_00595780(V4_939A30(0.0f, 0.2f, 0.0f, 0.0f), V4_939A30(0.0f, 1.5f, 0.0f, 0.0f), 0.3f); }
+inline CC_hkpCapsuleShape* MakeFx() { return new CC_hkpCapsuleShape(V4_939A30(0.0f, 0.2f, 0.0f, 0.0f), V4_939A30(0.0f, 1.5f, 0.0f, 0.0f), 0.3f); }
 inline Q939A30 operator*(const Q939A30& q, f32 f) { return func_001F8930(q, f); }
 inline Q939A30 operator+(const Q939A30& a, const Q939A30& b) { return func_001F8550(a, b); }
 extern "C" void func_00939A30(S_00939A30* s) {

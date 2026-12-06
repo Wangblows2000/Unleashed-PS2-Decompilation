@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x004D34E0 (456 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of GimEvilDamagable2 (vtable 0085C890) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimEvilDamagable2 (vtable 0085C890) : CD_Gimmick (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body:
 // func_004D3F60(this); func_004D3E00(this); then the shared-flag release (u8 flag at +368; global count
 // D_00873958; func_000FAF80(&D_00898720) at zero; global u8 D_00873954 cleared; flag cleared). Members (out of
-// line, flags -1; classes fixed by address): CD_003D7AE0 at +440, CD_000DA130 at +472, a one-slot
+// line, flags -1; classes fixed by address): CD_NNModel at +440, CD_NNTexList at +472, a one-slot
 // sound holder (inline destructor stops the slot handle through the shared sound manager: static
 // D_00874A00, cache D_00873264, guard D_00872C2C, node D_00898740) at +500. Class names are placeholders.
 // SYMBOL: __dt__17GimEvilDamagable2Fv
@@ -86,11 +86,11 @@ struct UnkSndHold_004D34E0 {
 };
 #ifndef DEF_CD_003D7AE0
 #define DEF_CD_003D7AE0
-struct CD_003D7AE0 { u8 d[4]; ~CD_003D7AE0(); };
+struct CD_NNModel { u8 d[4]; ~CD_NNModel(); };
 #endif
 #ifndef DEF_CD_000DA130
 #define DEF_CD_000DA130
-struct CD_000DA130 { u8 d[4]; ~CD_000DA130(); };
+struct CD_NNTexList { u8 d[4]; ~CD_NNTexList(); };
 #endif
 struct UnkP_004D34E0 {
     u8 unk0[0x1C];
@@ -111,21 +111,21 @@ struct UnkQ_004D34E0 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_004D34E0, UnkQ_004D34E0 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_004D34E0, UnkQ_004D34E0 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimEvilDamagable2 : CD_001089E0 {
+struct GimEvilDamagable2 : CD_Gimmick {
     u8 pad0[368 - 0x4C];
     u8 flag;
 #if 440 - (368 + 1) > 0
     u8 pad1[440 - (368 + 1)];
 #endif
-    CD_003D7AE0 m0;
+    CD_NNModel m0;
 #if 472 - (440 + 4) > 0
     u8 pad2[472 - (440 + 4)];
 #endif
-    CD_000DA130 m1;
+    CD_NNTexList m1;
 #if 500 - (472 + 4) > 0
     u8 pad3[500 - (472 + 4)];
 #endif

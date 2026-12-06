@@ -8,14 +8,14 @@ public:
 };
 struct M3BB5A0 { char pad[0x10]; CVector v; ~M3BB5A0() {} };
 class UnkVirt_003BB5A0 { public: char pad[0x18]; virtual ~UnkVirt_003BB5A0(); };
-class CD_000E45D0 {
+class CD_TObject {
 public:
     char pad[0x1C];
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
     void operator delete(void* p) { func_000D6BF0(p); }
 };
 #define V4(n) virtual void v##n##a(); virtual void v##n##b(); virtual void v##n##c(); virtual void v##n##d();
-class CParticleState : public CD_000E45D0 {
+class CParticleState : public CD_TObject {
 public:
     virtual ~CParticleState() { v12(); }
     V4(1) V4(2) virtual void v9(); virtual void v10(); virtual void v11();

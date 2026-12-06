@@ -3,7 +3,7 @@
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x00997650 (248 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of clsBossEggDragoonIceWall (vtable 0086E9B0) : CD_00378480 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of clsBossEggDragoonIceWall (vtable 0086E9B0) : CD_EnemyShotBase (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: release the
 // intrusive reference at +3704 (object {vptr, u16 counted +4, s16 count +6}; delete at zero; clear), then the
 // shared-flag release (u8 flag at +3696; global count D_00874440; func_0098DC30(&D_0099D6B0) when it reaches zero; global u8
@@ -41,11 +41,11 @@ struct UnkQ_00997650 {
 };
 #ifndef DEF_CD_00378480
 #define DEF_CD_00378480
-struct CD_00378480 : UnkP_00997650, UnkQ_00997650 {
-    virtual ~CD_00378480();
+struct CD_EnemyShotBase : UnkP_00997650, UnkQ_00997650 {
+    virtual ~CD_EnemyShotBase();
 };
 #endif
-struct clsBossEggDragoonIceWall : CD_00378480 {
+struct clsBossEggDragoonIceWall : CD_EnemyShotBase {
     u8 pad0[3704 - 0x4C];
     W14RefObj* p;
     u8 pad1[(3696 - 3704 - 4) > 0 ? (3696 - 3704 - 4) : 1];
@@ -76,7 +76,7 @@ clsBossEggDragoonIceWall::~clsBossEggDragoonIceWall() {
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0091BFB0 (248 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW C++ virtual destructor of EnmAirChaserMissileExplode (vtable 00865490) : CD_0023AC20 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of EnmAirChaserMissileExplode (vtable 00865490) : CD_CGameObject3D (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: release the
 // intrusive reference at +144 (object {vptr, u16 counted +4, s16 count +6}; delete at zero; clear), then the
 // shared-flag release (u8 flag at +156; global count D_008740C0; func_008D4320(&D_00948990) when it reaches zero; global u8
@@ -114,11 +114,11 @@ struct UnkQ_0091BFB0 {
 };
 #ifndef DEF_CD_0023AC20
 #define DEF_CD_0023AC20
-struct CD_0023AC20 : UnkP_0091BFB0, UnkQ_0091BFB0 {
-    virtual ~CD_0023AC20();
+struct CD_CGameObject3D : UnkP_0091BFB0, UnkQ_0091BFB0 {
+    virtual ~CD_CGameObject3D();
 };
 #endif
-struct EnmAirChaserMissileExplode : CD_0023AC20 {
+struct EnmAirChaserMissileExplode : CD_CGameObject3D {
     u8 pad0[144 - 0x4C];
     W14RefObj* p;
     u8 pad1[(156 - 144 - 4) > 0 ? (156 - 144 - 4) : 1];

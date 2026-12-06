@@ -3,24 +3,24 @@
 
 /* SLUS_218.46 0x002CE7A0 (108 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: clear() of a vector-like container {word; size at +4; data at +8} of 80-byte elements CD_002CA5D0
+// Family template: clear() of a vector-like container {word; size at +4; data at +8} of 80-byte elements CD_CVector_50
 // with an out-of-line destructor: destroys the elements from the back (`(--e)->~T()`, non-deleting) and sets the
 // size to 0. Layout read from the code; container identity TENTATIVE.
 // SYMBOL: func_002CE7A0
 #include "common.h"
-struct CD_002CA5D0 {
+struct CD_CVector_50 {
     u32 unk[20];
-    ~CD_002CA5D0();
+    ~CD_CVector_50();
 };
 struct W16Vec80_002CA5D0 {
     u32 unk0;
     u32 size;
-    CD_002CA5D0* data;
+    CD_CVector_50* data;
 };
 extern "C" void func_002CE7A0(W16Vec80_002CA5D0* v) {
-    CD_002CA5D0* b = v->data;
-    CD_002CA5D0* e = b + v->size;
-    while (b < e) (--e)->~CD_002CA5D0();
+    CD_CVector_50* b = v->data;
+    CD_CVector_50* e = b + v->size;
+    while (b < e) (--e)->~CD_CVector_50();
     v->size = 0;
 }
 #endif

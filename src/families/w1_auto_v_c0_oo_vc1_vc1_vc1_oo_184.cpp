@@ -11,11 +11,11 @@
 #include "common.h"
 #ifndef DEF_CD_002BD140
 #define DEF_CD_002BD140
-struct CD_002BD140 {
+struct CD_CPyramidBase {
 #if 296 > 0
     u8 unk0[296];
 #endif
-    virtual ~CD_002BD140();
+    virtual ~CD_CPyramidBase();
 };
 #endif
 #ifndef DEF_C_0084A2C0
@@ -47,12 +47,12 @@ struct CVector {
 #endif
 #ifndef DEF_CD_002BFA30
 #define DEF_CD_002BFA30
-struct CD_002BFA30 {
+struct CD_CBoxCastColumn {
     s32 unk0;
-    ~CD_002BFA30();
+    ~CD_CBoxCastColumn();
 };
 #endif
-struct CPyramidColumn : CD_002BD140 {
+struct CPyramidColumn : CD_CPyramidBase {
     virtual ~CPyramidColumn();
 #if 304 - (296 + 4) > 0
     u8 pad0[304 - (296 + 4)];
@@ -69,7 +69,7 @@ struct CPyramidColumn : CD_002BD140 {
 #if 400 - (364 + 4) > 0
     u8 pad3[400 - (364 + 4)];
 #endif
-    CD_002BFA30 m4;
+    CD_CBoxCastColumn m4;
 };
 CPyramidColumn::~CPyramidColumn() {}
 #endif

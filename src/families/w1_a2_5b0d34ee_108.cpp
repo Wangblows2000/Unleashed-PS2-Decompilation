@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__11CD_00221460Fv
+// SYMBOL: __dt__42CD_CSDLIB_RCPtr_CSDLIB_CScene_CFunctorBaseFv
 #include "common.h"
 #ifndef DEF_CD_00286430
 #define DEF_CD_00286430
@@ -28,14 +28,14 @@ struct CSDLIB_RCPtr_CSDLIB_CScene_CFunctorBase : CD_00286430 {
     virtual ~CSDLIB_RCPtr_CSDLIB_CScene_CFunctorBase() {}
 };
 #endif
-struct CD_00221460 {
-    ~CD_00221460();
+struct CD_CSDLIB_RCPtr_CSDLIB_CScene_CFunctorBase {
+    ~CD_CSDLIB_RCPtr_CSDLIB_CScene_CFunctorBase();
 #if (4) - (0) > 0
     u8 pad1[(4) - (0)];
 #endif
     CSDLIB_RCPtr_CSDLIB_CScene_CFunctorBase m1;
 };
-CD_00221460::~CD_00221460() {}
+CD_CSDLIB_RCPtr_CSDLIB_CScene_CFunctorBase::~CD_CSDLIB_RCPtr_CSDLIB_CScene_CFunctorBase() {}
 #endif
 
 /* SLUS_218.46 0x002217D0 (108 bytes) */
@@ -45,7 +45,7 @@ CD_00221460::~CD_00221460() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__11CD_002217D0Fv
+// SYMBOL: __dt__28CD_CSDLIB_RCPtr_CSDLIB_CNodeFv
 #include "common.h"
 #ifndef DEF_CD_00286430
 #define DEF_CD_00286430
@@ -65,14 +65,14 @@ struct CSDLIB_RCPtr_CSDLIB_CNode : CD_00286430 {
     virtual ~CSDLIB_RCPtr_CSDLIB_CNode() {}
 };
 #endif
-struct CD_002217D0 {
-    ~CD_002217D0();
+struct CD_CSDLIB_RCPtr_CSDLIB_CNode {
+    ~CD_CSDLIB_RCPtr_CSDLIB_CNode();
 #if (8) - (0) > 0
     u8 pad1[(8) - (0)];
 #endif
     CSDLIB_RCPtr_CSDLIB_CNode m1;
 };
-CD_002217D0::~CD_002217D0() {}
+CD_CSDLIB_RCPtr_CSDLIB_CNode::~CD_CSDLIB_RCPtr_CSDLIB_CNode() {}
 #endif
 
 /* SLUS_218.46 0x00221B40 (108 bytes) */
@@ -82,7 +82,7 @@ CD_002217D0::~CD_002217D0() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__11CD_00221B40Fv
+// SYMBOL: __dt__31CD_CSDLIB_RCPtr_CSDLIB_CScene_3Fv
 #include "common.h"
 #ifndef DEF_CD_00286430
 #define DEF_CD_00286430
@@ -102,14 +102,14 @@ struct CSDLIB_RCPtr_CSDLIB_CScene : CD_00286430 {
     virtual ~CSDLIB_RCPtr_CSDLIB_CScene() {}
 };
 #endif
-struct CD_00221B40 {
-    ~CD_00221B40();
+struct CD_CSDLIB_RCPtr_CSDLIB_CScene_3 {
+    ~CD_CSDLIB_RCPtr_CSDLIB_CScene_3();
 #if (4) - (0) > 0
     u8 pad1[(4) - (0)];
 #endif
     CSDLIB_RCPtr_CSDLIB_CScene m1;
 };
-CD_00221B40::~CD_00221B40() {}
+CD_CSDLIB_RCPtr_CSDLIB_CScene_3::~CD_CSDLIB_RCPtr_CSDLIB_CScene_3() {}
 #endif
 
 /* SLUS_218.46 0x00221EB0 (108 bytes) */
@@ -119,7 +119,7 @@ CD_00221B40::~CD_00221B40() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__11CD_00221EB0Fv
+// SYMBOL: __dt__31CD_CSDLIB_RCPtr_CSDLIB_CScene_4Fv
 #include "common.h"
 #ifndef DEF_CD_00286430
 #define DEF_CD_00286430
@@ -139,14 +139,14 @@ struct CSDLIB_RCPtr_CSDLIB_CScene : CD_00286430 {
     virtual ~CSDLIB_RCPtr_CSDLIB_CScene() {}
 };
 #endif
-struct CD_00221EB0 {
-    ~CD_00221EB0();
+struct CD_CSDLIB_RCPtr_CSDLIB_CScene_4 {
+    ~CD_CSDLIB_RCPtr_CSDLIB_CScene_4();
 #if (4) - (0) > 0
     u8 pad1[(4) - (0)];
 #endif
     CSDLIB_RCPtr_CSDLIB_CScene m1;
 };
-CD_00221EB0::~CD_00221EB0() {}
+CD_CSDLIB_RCPtr_CSDLIB_CScene_4::~CD_CSDLIB_RCPtr_CSDLIB_CScene_4() {}
 #endif
 
 /* SLUS_218.46 0x00282B60 (108 bytes) */
@@ -156,7 +156,7 @@ CD_00221EB0::~CD_00221EB0() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__11CD_00282B60Fv
+// SYMBOL: __dt__30CD_CSDLIB_RCPtr_CSDLIB_CNode_2Fv
 #include "common.h"
 #ifndef DEF_CD_00286430
 #define DEF_CD_00286430
@@ -176,14 +176,14 @@ struct CSDLIB_RCPtr_CSDLIB_CNode : CD_00286430 {
     virtual ~CSDLIB_RCPtr_CSDLIB_CNode() {}
 };
 #endif
-struct CD_00282B60 {
-    ~CD_00282B60();
+struct CD_CSDLIB_RCPtr_CSDLIB_CNode_2 {
+    ~CD_CSDLIB_RCPtr_CSDLIB_CNode_2();
 #if (4) - (0) > 0
     u8 pad1[(4) - (0)];
 #endif
     CSDLIB_RCPtr_CSDLIB_CNode m1;
 };
-CD_00282B60::~CD_00282B60() {}
+CD_CSDLIB_RCPtr_CSDLIB_CNode_2::~CD_CSDLIB_RCPtr_CSDLIB_CNode_2() {}
 #endif
 
 /* SLUS_218.46 0x002833F0 (108 bytes) */
@@ -193,7 +193,7 @@ CD_00282B60::~CD_00282B60() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__11CD_002833F0Fv
+// SYMBOL: __dt__41CD_CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBaseFv
 #include "common.h"
 #ifndef DEF_CD_00286430
 #define DEF_CD_00286430
@@ -213,14 +213,14 @@ struct CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBase : CD_00286430 {
     virtual ~CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBase() {}
 };
 #endif
-struct CD_002833F0 {
-    ~CD_002833F0();
+struct CD_CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBase {
+    ~CD_CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBase();
 #if (4) - (0) > 0
     u8 pad1[(4) - (0)];
 #endif
     CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBase m1;
 };
-CD_002833F0::~CD_002833F0() {}
+CD_CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBase::~CD_CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBase() {}
 #endif
 
 /* SLUS_218.46 0x0028C870 (108 bytes) */
@@ -230,7 +230,7 @@ CD_002833F0::~CD_002833F0() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__11CD_0028C870Fv
+// SYMBOL: __dt__33CD_CSDLIB_RCPtr_CSDLIB_CTexList_4Fv
 #include "common.h"
 #ifndef DEF_CD_00286430
 #define DEF_CD_00286430
@@ -250,12 +250,12 @@ struct CSDLIB_RCPtr_CSDLIB_CTexList : CD_00286430 {
     virtual ~CSDLIB_RCPtr_CSDLIB_CTexList() {}
 };
 #endif
-struct CD_0028C870 {
-    ~CD_0028C870();
+struct CD_CSDLIB_RCPtr_CSDLIB_CTexList_4 {
+    ~CD_CSDLIB_RCPtr_CSDLIB_CTexList_4();
 #if (12) - (0) > 0
     u8 pad1[(12) - (0)];
 #endif
     CSDLIB_RCPtr_CSDLIB_CTexList m1;
 };
-CD_0028C870::~CD_0028C870() {}
+CD_CSDLIB_RCPtr_CSDLIB_CTexList_4::~CD_CSDLIB_RCPtr_CSDLIB_CTexList_4() {}
 #endif

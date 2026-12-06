@@ -13,13 +13,13 @@ struct S2 {
     char pad[8];
     S2() : z0(0), z1(0), z2(0), z3(0), v(D_007C2DD0), flag(1), g1(0.15f), g2(0.15f), g3(0.03f), h0(0), h1(7) {}
 };
-class CC_0043D750 {
+class CC_CVector_82 {
 public:
     CVector a, b, c;
     S3 d;
     u8 e; char pad[0xF];
     S2 f;
     int g;
-    CC_0043D750();
+    CC_CVector_82();
 };
-CC_0043D750::CC_0043D750() : a(D_007C2DD0), b(D_007C2DD0), c(D_007C2DD0), e(0), g(0) {}
+CC_CVector_82::CC_CVector_82() : a(D_007C2DD0), b(D_007C2DD0), c(D_007C2DD0), e(0), g(0) {}

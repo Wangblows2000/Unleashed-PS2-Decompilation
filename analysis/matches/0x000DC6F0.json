@@ -17,7 +17,7 @@
     "D_00873C08": "0x00873C08",
     "D_00877240": "0x00877240",
     "D_0087C230": "0x0087C230",
-    "__dt__11CD_00101060Fv": "0x00101060",
+    "__dt__21CD_NeParticle_TextureFv": "0x00101060",
     "__vt__11NepsTexture": "0x0084A330",
     "func_000D6700": "0x000D6700",
     "func_000D6BF0": "0x000D6BF0",
@@ -250,7 +250,7 @@
     {
       "offset": "0x128",
       "type": "R_MIPS_26",
-      "symbol": "__dt__11CD_00101060Fv"
+      "symbol": "__dt__21CD_NeParticle_TextureFv"
     },
     {
       "offset": "0x140",
@@ -495,11 +495,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "a1297cfeced26bc07d4c251a52d2ab1ad9ac79112086766f1e10d5c79b18d25a",
     "source": "src/gameplay/s58_func_000DC6F0.cpp",
-    "source_sha256": "590b8450d992794781bcbd27b3a74b22fdb9e9fabf9ea8fa3abf47ed477eb3bb",
+    "source_sha256": "278a3a2d8179bbb1e72cb481445bf9ee0473127cf97fcebe85e09f14cc74b07f",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "fe265640e650061f7ed15abbcbec91b638bcab501f32b332b7a075c29ad0365a",
+    "object_sha256": "9cb320acfa96e8dc60345cdf89ad49d87ae7d0662bad3f1de5dc900c0ca48b41",
     "compiled_function_sha256": "05e2459b0e29e86cd6287bb773ff4678d937803403b2395e02876b6e3674964b"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

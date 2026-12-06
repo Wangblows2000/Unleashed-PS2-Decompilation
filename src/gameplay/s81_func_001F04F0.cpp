@@ -27,21 +27,21 @@ struct Str {
     Str(const void* s) { func_000F98C0(this, s); }
     ~Str() { if (w0 & 1) func_000D6BF0(data); }
 };
-struct CC_001F0740 {
+struct CC_Message_MsgLeaveRigidBody {
     char pad[0xC];
-    virtual ~CC_001F0740();
+    virtual ~CC_Message_MsgLeaveRigidBody();
     char pad2[0x28 - 0x10];
-    CC_001F0740(const Str& a, const Str& b);
+    CC_Message_MsgLeaveRigidBody(const Str& a, const Str& b);
 };
 struct boost_detail_sp_counted_impl_p_Message_MsgLeaveRigidBody : boost_detail_sp_counted_base {
-    CC_001F0740* px_;
-    boost_detail_sp_counted_impl_p_Message_MsgLeaveRigidBody(CC_001F0740* p) : px_(p) {}
+    CC_Message_MsgLeaveRigidBody* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgLeaveRigidBody(CC_Message_MsgLeaveRigidBody* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_Message_MsgLeaveRigidBody();
 };
-extern "C" void func_000E9D30(void* pn, CC_001F0740* p, CC_001F0740* q);
+extern "C" void func_000E9D30(void* pn, CC_Message_MsgLeaveRigidBody* p, CC_Message_MsgLeaveRigidBody* q);
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_001F0740* p) : pi_(0) {
+    UnkSharedCount(CC_Message_MsgLeaveRigidBody* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_Message_MsgLeaveRigidBody(p);
         if (pi_ == 0) {
             delete p;
@@ -50,13 +50,13 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    CC_001F0740* px;
+    CC_Message_MsgLeaveRigidBody* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_001F0740* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_Message_MsgLeaveRigidBody* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_001F04F0(const void* a, const void* b) {
     HeapStack_Push(2);
-    CC_001F0740* p = new CC_001F0740(Str(a), Str(b));
+    CC_Message_MsgLeaveRigidBody* p = new CC_Message_MsgLeaveRigidBody(Str(a), Str(b));
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }

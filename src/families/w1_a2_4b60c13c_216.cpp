@@ -12,11 +12,11 @@
 #include "common.h"
 #ifndef DEF_CD_002BD140
 #define DEF_CD_002BD140
-struct CD_002BD140 {
+struct CD_CPyramidBase {
 #if 296 > 0
     u8 unk0[296];
 #endif
-    virtual ~CD_002BD140();
+    virtual ~CD_CPyramidBase();
 };
 #endif
 #ifndef DEF_C_0084A2C0
@@ -66,7 +66,7 @@ struct CVector {
 #endif
 #ifndef DEF_C_00852840
 #define DEF_C_00852840
-struct CPyramidCollision : CD_002BD140 {
+struct CPyramidCollision : CD_CPyramidBase {
 #if (296) - (296 + 4) > 0
     u8 pad1[(296) - (296 + 4)];
 #endif

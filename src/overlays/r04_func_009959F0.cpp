@@ -5,9 +5,9 @@ struct V4 {
     f32 x, y, z, w;
     V4(f32 a, f32 b, f32 c, f32 d) : x(a), y(b), z(c), w(d) {}
 };
-struct CC_00595780 {
+struct CC_hkpCapsuleShape {
     u8 raw[0x40];
-    CC_00595780(f32 r, const V4& a, const V4& b);
+    CC_hkpCapsuleShape(f32 r, const V4& a, const V4& b);
     static void* operator new(unsigned int n) {
         void* p = func_00552A30(D_00872F58, n, 0x26);
         ((u16*)p)[2] = n;
@@ -48,7 +48,7 @@ struct PE74 { u8 p0[0xC84]; f32 fC84; u8 pC88[0xC90 - 0xC88]; f32 fC90; };
 struct S {
     u8 p0[0x4D0]; M m4D0; u8 p510[0x520 - 0x510]; C_0086E170 v520; u8 p530[0x5A0 - 0x530];
     C_0086E170 v5A0; u8 p5B0[0x5C0 - 0x5B0]; C_0086E170 v5C0;
-    u8 p5D0[0xE74 - 0x5D0]; PE74* pE74; CC_00595780* pE78; s32 wE7C; s32 wE80; u8 pE84[4]; f32 fE88;
+    u8 p5D0[0xE74 - 0x5D0]; PE74* pE74; CC_hkpCapsuleShape* pE78; s32 wE7C; s32 wE80; u8 pE84[4]; f32 fE88;
 };
 extern "C" char D_0099B8C0[];
 extern "C" void func_00378650(f32);
@@ -62,7 +62,7 @@ extern "C" C_0086E170 func_009858E0(const C_0086E170&, const C_0086E170&);
 extern "C" void Vec3_Normalize(C_0086E170*);
 extern "C" C_0086E170 func_00986D20(const C_0086E170&, f32);
 extern "C" void func_0023AD20(S*);
-extern "C" s32 func_0023AD70(S*, const CO_0098B680_0098C4C0&, CC_00595780*, s32, M*);
+extern "C" s32 func_0023AD70(S*, const CO_0098B680_0098C4C0&, CC_hkpCapsuleShape*, s32, M*);
 extern "C" void func_0023B0A0(S*, s32);
 extern "C" void func_00989590(PE74* s, s32 id, s32 a, s32 b, C_0086E170* c);
 static inline f32 rnd(f32 w) {
@@ -83,7 +83,7 @@ extern "C" void func_009959F0(S* s) {
     Vec3_Normalize(&s->v5C0);
     func_00985890(&s->v5A0, func_00986D20(s->v5C0, s->pE74->fC84));
     func_0023AD20(s);
-    s->pE78 = new CC_00595780(0.3f, V4(0.0f, -0.075f, 0.0f, 0.0f), V4(0.0f, 0.075f, 0.0f, 0.0f));
+    s->pE78 = new CC_hkpCapsuleShape(0.3f, V4(0.0f, -0.075f, 0.0f, 0.0f), V4(0.0f, 0.075f, 0.0f, 0.0f));
     s32 f = func_001FEE70(CC_001FE690(), CC_001FE9D0(0x10, 0xB));
     s->wE7C = func_0023AD70(s, CO_0098B680_0098C4C0(D_0099B890[0]), s->pE78, f, &s->m4D0);
     func_0023B0A0(s, 1);

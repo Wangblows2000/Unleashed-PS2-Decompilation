@@ -3,21 +3,21 @@
 
 /* SLUS_218.46 0x000E4CE0 (100 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of TMainTask (vtable 0084A4F0, vptr at +28) : CD_000E45D0 (destructor out of
+// Family template: MW C++ virtual destructor of TMainTask (vtable 0084A4F0, vptr at +28) : CD_TObject (destructor out of
 // line, called with flags 0) with a user body that clears the word at +36.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__9TMainTaskFv
 #include "common.h"
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
 #if 28 > 0
     u8 unk0[28];
 #endif
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
 };
 #endif
-struct TMainTask : CD_000E45D0 {
+struct TMainTask : CD_TObject {
     virtual ~TMainTask();
 #if 36 - 28 - 4 > 0
     u8 pad0[36 - 28 - 4];

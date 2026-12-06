@@ -2,7 +2,7 @@
  "template": "src/templates/w14_a_m_00179EE0.cpp",
  "template_sha256": "b7003cb59a09215fa20939b1bedafd9f05c2717f930ca1f8278aaf5d921c91ae",
  "generated_source": "src/families/w14_a_m_00179EE0.cpp",
- "generated_source_sha256": "2619da64a97b76769cae1726b586762326fcfe1de6bd2badc4db33ffe3852ed8",
+ "generated_source_sha256": "8aa1f0c84bf57df0aadbcaa6668ee05e198aadb53634307065c08e672d91baa9",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -26,7 +26,7 @@
     "D_00872E44": "0x00872E44",
     "D_0087FDB0": "0x0087FDB0",
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_0016A780Fv": "0x0016A780",
+    "__dt__21CD_CTransformObject_2Fv": "0x0016A780",
     "__vt__12CPlayerSpeed": "0x0084C1D0",
     "func_000FAF80": "0x000FAF80",
     "func_00169CB0": "0x00169CB0"

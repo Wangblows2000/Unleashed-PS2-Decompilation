@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template: out-of-line boost::shared_ptr<T>::shared_ptr(T* p) : px(p), pn(p) { sp_enable_shared_from_this(
 // pn, p, p); } returning this (boost 1.34, BOOST_NO_EXCEPTIONS, -Cpp_exceptions off) where nothing of shared_count
-// is inlined: pi_ = new sp_counted_impl_p<T>(p) (operator new(0x20), out-of-line constructor CC_00162B20); on failure
+// is inlined: pi_ = new sp_counted_impl_p<T>(p) (operator new(0x20), out-of-line constructor CC_boost_detail_sp_counted_impl_p_CStateMachineBase_CInterpolator); on failure
 // boost::checked_delete(p) (func_00162A10, out of line) and throw_exception(bad_alloc()) (0x000D15C0) with bad_alloc's
 // out-of-line constructor 0x000E9E40 and destructor 0x000E9DE0 on a stack temporary; sp_enable_shared_from_this
 // 0x000E9D30. The shared_ptr class is named after the constructor's address (CC_<address>); T is unknown.
@@ -24,15 +24,15 @@ void func_000D15C0(const CO_000E9E40_000E9DE0& e);
 void func_000E9D30(void* pn, W13UnkT* p, W13UnkT* q);
 }
 #endif
-struct CC_00162B20 {
+struct CC_boost_detail_sp_counted_impl_p_CStateMachineBase_CInterpolator {
     u8 unk[0x20];
-    CC_00162B20(W13UnkT* p);
+    CC_boost_detail_sp_counted_impl_p_CStateMachineBase_CInterpolator(W13UnkT* p);
 };
 extern "C" void func_00162A10(W13UnkT* p);
 struct W13SharedCount_00162970 {
-    CC_00162B20* pi_;
+    CC_boost_detail_sp_counted_impl_p_CStateMachineBase_CInterpolator* pi_;
     W13SharedCount_00162970(W13UnkT* p) : pi_(0) {
-        pi_ = new CC_00162B20(p);
+        pi_ = new CC_boost_detail_sp_counted_impl_p_CStateMachineBase_CInterpolator(p);
         if (pi_ == 0) {
             func_00162A10(p);
             func_000D15C0(CO_000E9E40_000E9DE0());
@@ -53,7 +53,7 @@ CC_00162970::CC_00162970(W13UnkT* p) : px(p), pn(p) {
 #if FAMILY_INSTANCE == 1
 // Family template: out-of-line boost::shared_ptr<T>::shared_ptr(T* p) : px(p), pn(p) { sp_enable_shared_from_this(
 // pn, p, p); } returning this (boost 1.34, BOOST_NO_EXCEPTIONS, -Cpp_exceptions off) where nothing of shared_count
-// is inlined: pi_ = new sp_counted_impl_p<T>(p) (operator new(0x20), out-of-line constructor CC_0017F8E0); on failure
+// is inlined: pi_ = new sp_counted_impl_p<T>(p) (operator new(0x20), out-of-line constructor CC_boost_detail_sp_counted_impl_p_CShapeCastCollision); on failure
 // boost::checked_delete(p) (func_0017F840, out of line) and throw_exception(bad_alloc()) (0x000D15C0) with bad_alloc's
 // out-of-line constructor 0x000E9E40 and destructor 0x000E9DE0 on a stack temporary; sp_enable_shared_from_this
 // 0x000E9D30. The shared_ptr class is named after the constructor's address (CC_<address>); T is unknown.
@@ -72,15 +72,15 @@ void func_000D15C0(const CO_000E9E40_000E9DE0& e);
 void func_000E9D30(void* pn, W13UnkT* p, W13UnkT* q);
 }
 #endif
-struct CC_0017F8E0 {
+struct CC_boost_detail_sp_counted_impl_p_CShapeCastCollision {
     u8 unk[0x20];
-    CC_0017F8E0(W13UnkT* p);
+    CC_boost_detail_sp_counted_impl_p_CShapeCastCollision(W13UnkT* p);
 };
 extern "C" void func_0017F840(W13UnkT* p);
 struct W13SharedCount_0017F7A0 {
-    CC_0017F8E0* pi_;
+    CC_boost_detail_sp_counted_impl_p_CShapeCastCollision* pi_;
     W13SharedCount_0017F7A0(W13UnkT* p) : pi_(0) {
-        pi_ = new CC_0017F8E0(p);
+        pi_ = new CC_boost_detail_sp_counted_impl_p_CShapeCastCollision(p);
         if (pi_ == 0) {
             func_0017F840(p);
             func_000D15C0(CO_000E9E40_000E9DE0());
@@ -101,7 +101,7 @@ CC_0017F7A0::CC_0017F7A0(W13UnkT* p) : px(p), pn(p) {
 #if FAMILY_INSTANCE == 2
 // Family template: out-of-line boost::shared_ptr<T>::shared_ptr(T* p) : px(p), pn(p) { sp_enable_shared_from_this(
 // pn, p, p); } returning this (boost 1.34, BOOST_NO_EXCEPTIONS, -Cpp_exceptions off) where nothing of shared_count
-// is inlined: pi_ = new sp_counted_impl_p<T>(p) (operator new(0x20), out-of-line constructor CC_00182D80); on failure
+// is inlined: pi_ = new sp_counted_impl_p<T>(p) (operator new(0x20), out-of-line constructor CC_boost_detail_sp_counted_impl_p_CParameter); on failure
 // boost::checked_delete(p) (func_00182D20, out of line) and throw_exception(bad_alloc()) (0x000D15C0) with bad_alloc's
 // out-of-line constructor 0x000E9E40 and destructor 0x000E9DE0 on a stack temporary; sp_enable_shared_from_this
 // 0x000E9D30. The shared_ptr class is named after the constructor's address (CC_<address>); T is unknown.
@@ -120,15 +120,15 @@ void func_000D15C0(const CO_000E9E40_000E9DE0& e);
 void func_000E9D30(void* pn, W13UnkT* p, W13UnkT* q);
 }
 #endif
-struct CC_00182D80 {
+struct CC_boost_detail_sp_counted_impl_p_CParameter {
     u8 unk[0x20];
-    CC_00182D80(W13UnkT* p);
+    CC_boost_detail_sp_counted_impl_p_CParameter(W13UnkT* p);
 };
 extern "C" void func_00182D20(W13UnkT* p);
 struct W13SharedCount_00182C80 {
-    CC_00182D80* pi_;
+    CC_boost_detail_sp_counted_impl_p_CParameter* pi_;
     W13SharedCount_00182C80(W13UnkT* p) : pi_(0) {
-        pi_ = new CC_00182D80(p);
+        pi_ = new CC_boost_detail_sp_counted_impl_p_CParameter(p);
         if (pi_ == 0) {
             func_00182D20(p);
             func_000D15C0(CO_000E9E40_000E9DE0());
@@ -149,7 +149,7 @@ CC_00182C80::CC_00182C80(W13UnkT* p) : px(p), pn(p) {
 #if FAMILY_INSTANCE == 3
 // Family template: out-of-line boost::shared_ptr<T>::shared_ptr(T* p) : px(p), pn(p) { sp_enable_shared_from_this(
 // pn, p, p); } returning this (boost 1.34, BOOST_NO_EXCEPTIONS, -Cpp_exceptions off) where nothing of shared_count
-// is inlined: pi_ = new sp_counted_impl_p<T>(p) (operator new(0x20), out-of-line constructor CC_0017F8E0); on failure
+// is inlined: pi_ = new sp_counted_impl_p<T>(p) (operator new(0x20), out-of-line constructor CC_boost_detail_sp_counted_impl_p_CShapeCastCollision); on failure
 // boost::checked_delete(p) (func_0017F840, out of line) and throw_exception(bad_alloc()) (0x000D15C0) with bad_alloc's
 // out-of-line constructor 0x000E9E40 and destructor 0x000E9DE0 on a stack temporary; sp_enable_shared_from_this
 // 0x000E9D30. The shared_ptr class is named after the constructor's address (CC_<address>); T is unknown.
@@ -168,15 +168,15 @@ void func_000D15C0(const CO_000E9E40_000E9DE0& e);
 void func_000E9D30(void* pn, W13UnkT* p, W13UnkT* q);
 }
 #endif
-struct CC_0017F8E0 {
+struct CC_boost_detail_sp_counted_impl_p_CShapeCastCollision {
     u8 unk[0x20];
-    CC_0017F8E0(W13UnkT* p);
+    CC_boost_detail_sp_counted_impl_p_CShapeCastCollision(W13UnkT* p);
 };
 extern "C" void func_0017F840(W13UnkT* p);
 struct W13SharedCount_001D1810 {
-    CC_0017F8E0* pi_;
+    CC_boost_detail_sp_counted_impl_p_CShapeCastCollision* pi_;
     W13SharedCount_001D1810(W13UnkT* p) : pi_(0) {
-        pi_ = new CC_0017F8E0(p);
+        pi_ = new CC_boost_detail_sp_counted_impl_p_CShapeCastCollision(p);
         if (pi_ == 0) {
             func_0017F840(p);
             func_000D15C0(CO_000E9E40_000E9DE0());
@@ -197,7 +197,7 @@ CC_001D1810::CC_001D1810(W13UnkT* p) : px(p), pn(p) {
 #if FAMILY_INSTANCE == 4
 // Family template: out-of-line boost::shared_ptr<T>::shared_ptr(T* p) : px(p), pn(p) { sp_enable_shared_from_this(
 // pn, p, p); } returning this (boost 1.34, BOOST_NO_EXCEPTIONS, -Cpp_exceptions off) where nothing of shared_count
-// is inlined: pi_ = new sp_counted_impl_p<T>(p) (operator new(0x20), out-of-line constructor CC_00182D80); on failure
+// is inlined: pi_ = new sp_counted_impl_p<T>(p) (operator new(0x20), out-of-line constructor CC_boost_detail_sp_counted_impl_p_CParameter); on failure
 // boost::checked_delete(p) (func_00182D20, out of line) and throw_exception(bad_alloc()) (0x000D15C0) with bad_alloc's
 // out-of-line constructor 0x000E9E40 and destructor 0x000E9DE0 on a stack temporary; sp_enable_shared_from_this
 // 0x000E9D30. The shared_ptr class is named after the constructor's address (CC_<address>); T is unknown.
@@ -216,15 +216,15 @@ void func_000D15C0(const CO_000E9E40_000E9DE0& e);
 void func_000E9D30(void* pn, W13UnkT* p, W13UnkT* q);
 }
 #endif
-struct CC_00182D80 {
+struct CC_boost_detail_sp_counted_impl_p_CParameter {
     u8 unk[0x20];
-    CC_00182D80(W13UnkT* p);
+    CC_boost_detail_sp_counted_impl_p_CParameter(W13UnkT* p);
 };
 extern "C" void func_00182D20(W13UnkT* p);
 struct W13SharedCount_001D7290 {
-    CC_00182D80* pi_;
+    CC_boost_detail_sp_counted_impl_p_CParameter* pi_;
     W13SharedCount_001D7290(W13UnkT* p) : pi_(0) {
-        pi_ = new CC_00182D80(p);
+        pi_ = new CC_boost_detail_sp_counted_impl_p_CParameter(p);
         if (pi_ == 0) {
             func_00182D20(p);
             func_000D15C0(CO_000E9E40_000E9DE0());
@@ -245,7 +245,7 @@ CC_001D7290::CC_001D7290(W13UnkT* p) : px(p), pn(p) {
 #if FAMILY_INSTANCE == 5
 // Family template: out-of-line boost::shared_ptr<T>::shared_ptr(T* p) : px(p), pn(p) { sp_enable_shared_from_this(
 // pn, p, p); } returning this (boost 1.34, BOOST_NO_EXCEPTIONS, -Cpp_exceptions off) where nothing of shared_count
-// is inlined: pi_ = new sp_counted_impl_p<T>(p) (operator new(0x20), out-of-line constructor CC_0022AF10); on failure
+// is inlined: pi_ = new sp_counted_impl_p<T>(p) (operator new(0x20), out-of-line constructor CC_boost_detail_sp_counted_impl_p_std_vector_unsigned_short_std_allocator_unsigned_short); on failure
 // boost::checked_delete(p) (func_0022AEB0, out of line) and throw_exception(bad_alloc()) (0x000D15C0) with bad_alloc's
 // out-of-line constructor 0x000E9E40 and destructor 0x000E9DE0 on a stack temporary; sp_enable_shared_from_this
 // 0x000E9D30. The shared_ptr class is named after the constructor's address (CC_<address>); T is unknown.
@@ -264,15 +264,15 @@ void func_000D15C0(const CO_000E9E40_000E9DE0& e);
 void func_000E9D30(void* pn, W13UnkT* p, W13UnkT* q);
 }
 #endif
-struct CC_0022AF10 {
+struct CC_boost_detail_sp_counted_impl_p_std_vector_unsigned_short_std_allocator_unsigned_short {
     u8 unk[0x20];
-    CC_0022AF10(W13UnkT* p);
+    CC_boost_detail_sp_counted_impl_p_std_vector_unsigned_short_std_allocator_unsigned_short(W13UnkT* p);
 };
 extern "C" void func_0022AEB0(W13UnkT* p);
 struct W13SharedCount_0022AE10 {
-    CC_0022AF10* pi_;
+    CC_boost_detail_sp_counted_impl_p_std_vector_unsigned_short_std_allocator_unsigned_short* pi_;
     W13SharedCount_0022AE10(W13UnkT* p) : pi_(0) {
-        pi_ = new CC_0022AF10(p);
+        pi_ = new CC_boost_detail_sp_counted_impl_p_std_vector_unsigned_short_std_allocator_unsigned_short(p);
         if (pi_ == 0) {
             func_0022AEB0(p);
             func_000D15C0(CO_000E9E40_000E9DE0());
@@ -293,7 +293,7 @@ CC_0022AE10::CC_0022AE10(W13UnkT* p) : px(p), pn(p) {
 #if FAMILY_INSTANCE == 6
 // Family template: out-of-line boost::shared_ptr<T>::shared_ptr(T* p) : px(p), pn(p) { sp_enable_shared_from_this(
 // pn, p, p); } returning this (boost 1.34, BOOST_NO_EXCEPTIONS, -Cpp_exceptions off) where nothing of shared_count
-// is inlined: pi_ = new sp_counted_impl_p<T>(p) (operator new(0x20), out-of-line constructor CC_0022B070); on failure
+// is inlined: pi_ = new sp_counted_impl_p<T>(p) (operator new(0x20), out-of-line constructor CC_boost_detail_sp_counted_impl_p_std_vector_float_std_allocator_float); on failure
 // boost::checked_delete(p) (func_0022B010, out of line) and throw_exception(bad_alloc()) (0x000D15C0) with bad_alloc's
 // out-of-line constructor 0x000E9E40 and destructor 0x000E9DE0 on a stack temporary; sp_enable_shared_from_this
 // 0x000E9D30. The shared_ptr class is named after the constructor's address (CC_<address>); T is unknown.
@@ -312,15 +312,15 @@ void func_000D15C0(const CO_000E9E40_000E9DE0& e);
 void func_000E9D30(void* pn, W13UnkT* p, W13UnkT* q);
 }
 #endif
-struct CC_0022B070 {
+struct CC_boost_detail_sp_counted_impl_p_std_vector_float_std_allocator_float {
     u8 unk[0x20];
-    CC_0022B070(W13UnkT* p);
+    CC_boost_detail_sp_counted_impl_p_std_vector_float_std_allocator_float(W13UnkT* p);
 };
 extern "C" void func_0022B010(W13UnkT* p);
 struct W13SharedCount_0022AF70 {
-    CC_0022B070* pi_;
+    CC_boost_detail_sp_counted_impl_p_std_vector_float_std_allocator_float* pi_;
     W13SharedCount_0022AF70(W13UnkT* p) : pi_(0) {
-        pi_ = new CC_0022B070(p);
+        pi_ = new CC_boost_detail_sp_counted_impl_p_std_vector_float_std_allocator_float(p);
         if (pi_ == 0) {
             func_0022B010(p);
             func_000D15C0(CO_000E9E40_000E9DE0());
@@ -341,7 +341,7 @@ CC_0022AF70::CC_0022AF70(W13UnkT* p) : px(p), pn(p) {
 #if FAMILY_INSTANCE == 7
 // Family template: out-of-line boost::shared_ptr<T>::shared_ptr(T* p) : px(p), pn(p) { sp_enable_shared_from_this(
 // pn, p, p); } returning this (boost 1.34, BOOST_NO_EXCEPTIONS, -Cpp_exceptions off) where nothing of shared_count
-// is inlined: pi_ = new sp_counted_impl_p<T>(p) (operator new(0x20), out-of-line constructor CC_00237F40); on failure
+// is inlined: pi_ = new sp_counted_impl_p<T>(p) (operator new(0x20), out-of-line constructor CC_boost_detail_sp_counted_impl_p_SplinePath_SceneBinary); on failure
 // boost::checked_delete(p) (func_00237EA0, out of line) and throw_exception(bad_alloc()) (0x000D15C0) with bad_alloc's
 // out-of-line constructor 0x000E9E40 and destructor 0x000E9DE0 on a stack temporary; sp_enable_shared_from_this
 // 0x000E9D30. The shared_ptr class is named after the constructor's address (CC_<address>); T is unknown.
@@ -360,15 +360,15 @@ void func_000D15C0(const CO_000E9E40_000E9DE0& e);
 void func_000E9D30(void* pn, W13UnkT* p, W13UnkT* q);
 }
 #endif
-struct CC_00237F40 {
+struct CC_boost_detail_sp_counted_impl_p_SplinePath_SceneBinary {
     u8 unk[0x20];
-    CC_00237F40(W13UnkT* p);
+    CC_boost_detail_sp_counted_impl_p_SplinePath_SceneBinary(W13UnkT* p);
 };
 extern "C" void func_00237EA0(W13UnkT* p);
 struct W13SharedCount_00237E00 {
-    CC_00237F40* pi_;
+    CC_boost_detail_sp_counted_impl_p_SplinePath_SceneBinary* pi_;
     W13SharedCount_00237E00(W13UnkT* p) : pi_(0) {
-        pi_ = new CC_00237F40(p);
+        pi_ = new CC_boost_detail_sp_counted_impl_p_SplinePath_SceneBinary(p);
         if (pi_ == 0) {
             func_00237EA0(p);
             func_000D15C0(CO_000E9E40_000E9DE0());
@@ -389,7 +389,7 @@ CC_00237E00::CC_00237E00(W13UnkT* p) : px(p), pn(p) {
 #if FAMILY_INSTANCE == 8
 // Family template: out-of-line boost::shared_ptr<T>::shared_ptr(T* p) : px(p), pn(p) { sp_enable_shared_from_this(
 // pn, p, p); } returning this (boost 1.34, BOOST_NO_EXCEPTIONS, -Cpp_exceptions off) where nothing of shared_count
-// is inlined: pi_ = new sp_counted_impl_p<T>(p) (operator new(0x20), out-of-line constructor CC_0017F8E0); on failure
+// is inlined: pi_ = new sp_counted_impl_p<T>(p) (operator new(0x20), out-of-line constructor CC_boost_detail_sp_counted_impl_p_CShapeCastCollision); on failure
 // boost::checked_delete(p) (func_0017F840, out of line) and throw_exception(bad_alloc()) (0x000D15C0) with bad_alloc's
 // out-of-line constructor 0x000E9E40 and destructor 0x000E9DE0 on a stack temporary; sp_enable_shared_from_this
 // 0x000E9D30. The shared_ptr class is named after the constructor's address (CC_<address>); T is unknown.
@@ -408,15 +408,15 @@ void func_000D15C0(const CO_000E9E40_000E9DE0& e);
 void func_000E9D30(void* pn, W13UnkT* p, W13UnkT* q);
 }
 #endif
-struct CC_0017F8E0 {
+struct CC_boost_detail_sp_counted_impl_p_CShapeCastCollision {
     u8 unk[0x20];
-    CC_0017F8E0(W13UnkT* p);
+    CC_boost_detail_sp_counted_impl_p_CShapeCastCollision(W13UnkT* p);
 };
 extern "C" void func_0017F840(W13UnkT* p);
 struct W13SharedCount_002AE8D0 {
-    CC_0017F8E0* pi_;
+    CC_boost_detail_sp_counted_impl_p_CShapeCastCollision* pi_;
     W13SharedCount_002AE8D0(W13UnkT* p) : pi_(0) {
-        pi_ = new CC_0017F8E0(p);
+        pi_ = new CC_boost_detail_sp_counted_impl_p_CShapeCastCollision(p);
         if (pi_ == 0) {
             func_0017F840(p);
             func_000D15C0(CO_000E9E40_000E9DE0());
@@ -437,7 +437,7 @@ CC_002AE8D0::CC_002AE8D0(W13UnkT* p) : px(p), pn(p) {
 #if FAMILY_INSTANCE == 9
 // Family template: out-of-line boost::shared_ptr<T>::shared_ptr(T* p) : px(p), pn(p) { sp_enable_shared_from_this(
 // pn, p, p); } returning this (boost 1.34, BOOST_NO_EXCEPTIONS, -Cpp_exceptions off) where nothing of shared_count
-// is inlined: pi_ = new sp_counted_impl_p<T>(p) (operator new(0x20), out-of-line constructor CC_002B3DF0); on failure
+// is inlined: pi_ = new sp_counted_impl_p<T>(p) (operator new(0x20), out-of-line constructor CC_boost_detail_sp_counted_impl_p_CBoostCameraPlugin); on failure
 // boost::checked_delete(p) (CBoostCameraPlugin_Destruct, out of line) and throw_exception(bad_alloc()) (0x000D15C0) with bad_alloc's
 // out-of-line constructor 0x000E9E40 and destructor 0x000E9DE0 on a stack temporary; sp_enable_shared_from_this
 // 0x000E9D30. The shared_ptr class is named after the constructor's address (CC_<address>); T is unknown.
@@ -456,15 +456,15 @@ void func_000D15C0(const CO_000E9E40_000E9DE0& e);
 void func_000E9D30(void* pn, W13UnkT* p, W13UnkT* q);
 }
 #endif
-struct CC_002B3DF0 {
+struct CC_boost_detail_sp_counted_impl_p_CBoostCameraPlugin {
     u8 unk[0x20];
-    CC_002B3DF0(W13UnkT* p);
+    CC_boost_detail_sp_counted_impl_p_CBoostCameraPlugin(W13UnkT* p);
 };
 extern "C" void CBoostCameraPlugin_Destruct(W13UnkT* p);
 struct W13SharedCount_002B3CF0 {
-    CC_002B3DF0* pi_;
+    CC_boost_detail_sp_counted_impl_p_CBoostCameraPlugin* pi_;
     W13SharedCount_002B3CF0(W13UnkT* p) : pi_(0) {
-        pi_ = new CC_002B3DF0(p);
+        pi_ = new CC_boost_detail_sp_counted_impl_p_CBoostCameraPlugin(p);
         if (pi_ == 0) {
             CBoostCameraPlugin_Destruct(p);
             func_000D15C0(CO_000E9E40_000E9DE0());
@@ -485,7 +485,7 @@ CC_002B3CF0::CC_002B3CF0(W13UnkT* p) : px(p), pn(p) {
 #if FAMILY_INSTANCE == 10
 // Family template: out-of-line boost::shared_ptr<T>::shared_ptr(T* p) : px(p), pn(p) { sp_enable_shared_from_this(
 // pn, p, p); } returning this (boost 1.34, BOOST_NO_EXCEPTIONS, -Cpp_exceptions off) where nothing of shared_count
-// is inlined: pi_ = new sp_counted_impl_p<T>(p) (operator new(0x20), out-of-line constructor CC_002B3DF0); on failure
+// is inlined: pi_ = new sp_counted_impl_p<T>(p) (operator new(0x20), out-of-line constructor CC_boost_detail_sp_counted_impl_p_CBoostCameraPlugin); on failure
 // boost::checked_delete(p) (CBoostCameraPlugin_Destruct, out of line) and throw_exception(bad_alloc()) (0x000D15C0) with bad_alloc's
 // out-of-line constructor 0x000E9E40 and destructor 0x000E9DE0 on a stack temporary; sp_enable_shared_from_this
 // 0x000E9D30. The shared_ptr class is named after the constructor's address (CC_<address>); T is unknown.
@@ -504,15 +504,15 @@ void func_000D15C0(const CO_000E9E40_000E9DE0& e);
 void func_000E9D30(void* pn, W13UnkT* p, W13UnkT* q);
 }
 #endif
-struct CC_002B3DF0 {
+struct CC_boost_detail_sp_counted_impl_p_CBoostCameraPlugin {
     u8 unk[0x20];
-    CC_002B3DF0(W13UnkT* p);
+    CC_boost_detail_sp_counted_impl_p_CBoostCameraPlugin(W13UnkT* p);
 };
 extern "C" void CBoostCameraPlugin_Destruct(W13UnkT* p);
 struct W13SharedCount_002D78D0 {
-    CC_002B3DF0* pi_;
+    CC_boost_detail_sp_counted_impl_p_CBoostCameraPlugin* pi_;
     W13SharedCount_002D78D0(W13UnkT* p) : pi_(0) {
-        pi_ = new CC_002B3DF0(p);
+        pi_ = new CC_boost_detail_sp_counted_impl_p_CBoostCameraPlugin(p);
         if (pi_ == 0) {
             CBoostCameraPlugin_Destruct(p);
             func_000D15C0(CO_000E9E40_000E9DE0());
@@ -533,7 +533,7 @@ CC_002D78D0::CC_002D78D0(W13UnkT* p) : px(p), pn(p) {
 #if FAMILY_INSTANCE == 11
 // Family template: out-of-line boost::shared_ptr<T>::shared_ptr(T* p) : px(p), pn(p) { sp_enable_shared_from_this(
 // pn, p, p); } returning this (boost 1.34, BOOST_NO_EXCEPTIONS, -Cpp_exceptions off) where nothing of shared_count
-// is inlined: pi_ = new sp_counted_impl_p<T>(p) (operator new(0x20), out-of-line constructor CC_002FD430); on failure
+// is inlined: pi_ = new sp_counted_impl_p<T>(p) (operator new(0x20), out-of-line constructor CC_boost_detail_sp_counted_impl_p_CFontConverseRuby); on failure
 // boost::checked_delete(p) (func_002FD3C0, out of line) and throw_exception(bad_alloc()) (0x000D15C0) with bad_alloc's
 // out-of-line constructor 0x000E9E40 and destructor 0x000E9DE0 on a stack temporary; sp_enable_shared_from_this
 // 0x000E9D30. The shared_ptr class is named after the constructor's address (CC_<address>); T is unknown.
@@ -552,15 +552,15 @@ void func_000D15C0(const CO_000E9E40_000E9DE0& e);
 void func_000E9D30(void* pn, W13UnkT* p, W13UnkT* q);
 }
 #endif
-struct CC_002FD430 {
+struct CC_boost_detail_sp_counted_impl_p_CFontConverseRuby {
     u8 unk[0x20];
-    CC_002FD430(W13UnkT* p);
+    CC_boost_detail_sp_counted_impl_p_CFontConverseRuby(W13UnkT* p);
 };
 extern "C" void func_002FD3C0(W13UnkT* p);
 struct W13SharedCount_002FD320 {
-    CC_002FD430* pi_;
+    CC_boost_detail_sp_counted_impl_p_CFontConverseRuby* pi_;
     W13SharedCount_002FD320(W13UnkT* p) : pi_(0) {
-        pi_ = new CC_002FD430(p);
+        pi_ = new CC_boost_detail_sp_counted_impl_p_CFontConverseRuby(p);
         if (pi_ == 0) {
             func_002FD3C0(p);
             func_000D15C0(CO_000E9E40_000E9DE0());
@@ -581,7 +581,7 @@ CC_002FD320::CC_002FD320(W13UnkT* p) : px(p), pn(p) {
 #if FAMILY_INSTANCE == 12
 // Family template: out-of-line boost::shared_ptr<T>::shared_ptr(T* p) : px(p), pn(p) { sp_enable_shared_from_this(
 // pn, p, p); } returning this (boost 1.34, BOOST_NO_EXCEPTIONS, -Cpp_exceptions off) where nothing of shared_count
-// is inlined: pi_ = new sp_counted_impl_p<T>(p) (operator new(0x20), out-of-line constructor CC_002FD850); on failure
+// is inlined: pi_ = new sp_counted_impl_p<T>(p) (operator new(0x20), out-of-line constructor CC_boost_detail_sp_counted_impl_p_CFontConverseCellString); on failure
 // boost::checked_delete(p) (func_002FD780, out of line) and throw_exception(bad_alloc()) (0x000D15C0) with bad_alloc's
 // out-of-line constructor 0x000E9E40 and destructor 0x000E9DE0 on a stack temporary; sp_enable_shared_from_this
 // 0x000E9D30. The shared_ptr class is named after the constructor's address (CC_<address>); T is unknown.
@@ -600,15 +600,15 @@ void func_000D15C0(const CO_000E9E40_000E9DE0& e);
 void func_000E9D30(void* pn, W13UnkT* p, W13UnkT* q);
 }
 #endif
-struct CC_002FD850 {
+struct CC_boost_detail_sp_counted_impl_p_CFontConverseCellString {
     u8 unk[0x20];
-    CC_002FD850(W13UnkT* p);
+    CC_boost_detail_sp_counted_impl_p_CFontConverseCellString(W13UnkT* p);
 };
 extern "C" void func_002FD780(W13UnkT* p);
 struct W13SharedCount_002FD6E0 {
-    CC_002FD850* pi_;
+    CC_boost_detail_sp_counted_impl_p_CFontConverseCellString* pi_;
     W13SharedCount_002FD6E0(W13UnkT* p) : pi_(0) {
-        pi_ = new CC_002FD850(p);
+        pi_ = new CC_boost_detail_sp_counted_impl_p_CFontConverseCellString(p);
         if (pi_ == 0) {
             func_002FD780(p);
             func_000D15C0(CO_000E9E40_000E9DE0());
@@ -629,7 +629,7 @@ CC_002FD6E0::CC_002FD6E0(W13UnkT* p) : px(p), pn(p) {
 #if FAMILY_INSTANCE == 13
 // Family template: out-of-line boost::shared_ptr<T>::shared_ptr(T* p) : px(p), pn(p) { sp_enable_shared_from_this(
 // pn, p, p); } returning this (boost 1.34, BOOST_NO_EXCEPTIONS, -Cpp_exceptions off) where nothing of shared_count
-// is inlined: pi_ = new sp_counted_impl_p<T>(p) (operator new(0x20), out-of-line constructor CC_002B3DF0); on failure
+// is inlined: pi_ = new sp_counted_impl_p<T>(p) (operator new(0x20), out-of-line constructor CC_boost_detail_sp_counted_impl_p_CBoostCameraPlugin); on failure
 // boost::checked_delete(p) (CBoostCameraPlugin_Destruct, out of line) and throw_exception(bad_alloc()) (0x000D15C0) with bad_alloc's
 // out-of-line constructor 0x000E9E40 and destructor 0x000E9DE0 on a stack temporary; sp_enable_shared_from_this
 // 0x000E9D30. The shared_ptr class is named after the constructor's address (CC_<address>); T is unknown.
@@ -648,15 +648,15 @@ void func_000D15C0(const CO_000E9E40_000E9DE0& e);
 void func_000E9D30(void* pn, W13UnkT* p, W13UnkT* q);
 }
 #endif
-struct CC_002B3DF0 {
+struct CC_boost_detail_sp_counted_impl_p_CBoostCameraPlugin {
     u8 unk[0x20];
-    CC_002B3DF0(W13UnkT* p);
+    CC_boost_detail_sp_counted_impl_p_CBoostCameraPlugin(W13UnkT* p);
 };
 extern "C" void CBoostCameraPlugin_Destruct(W13UnkT* p);
 struct W13SharedCount_00301660 {
-    CC_002B3DF0* pi_;
+    CC_boost_detail_sp_counted_impl_p_CBoostCameraPlugin* pi_;
     W13SharedCount_00301660(W13UnkT* p) : pi_(0) {
-        pi_ = new CC_002B3DF0(p);
+        pi_ = new CC_boost_detail_sp_counted_impl_p_CBoostCameraPlugin(p);
         if (pi_ == 0) {
             CBoostCameraPlugin_Destruct(p);
             func_000D15C0(CO_000E9E40_000E9DE0());
@@ -677,7 +677,7 @@ CC_00301660::CC_00301660(W13UnkT* p) : px(p), pn(p) {
 #if FAMILY_INSTANCE == 14
 // Family template: out-of-line boost::shared_ptr<T>::shared_ptr(T* p) : px(p), pn(p) { sp_enable_shared_from_this(
 // pn, p, p); } returning this (boost 1.34, BOOST_NO_EXCEPTIONS, -Cpp_exceptions off) where nothing of shared_count
-// is inlined: pi_ = new sp_counted_impl_p<T>(p) (operator new(0x20), out-of-line constructor CC_0017F8E0); on failure
+// is inlined: pi_ = new sp_counted_impl_p<T>(p) (operator new(0x20), out-of-line constructor CC_boost_detail_sp_counted_impl_p_CShapeCastCollision); on failure
 // boost::checked_delete(p) (func_0017F840, out of line) and throw_exception(bad_alloc()) (0x000D15C0) with bad_alloc's
 // out-of-line constructor 0x000E9E40 and destructor 0x000E9DE0 on a stack temporary; sp_enable_shared_from_this
 // 0x000E9D30. The shared_ptr class is named after the constructor's address (CC_<address>); T is unknown.
@@ -696,15 +696,15 @@ void func_000D15C0(const CO_000E9E40_000E9DE0& e);
 void func_000E9D30(void* pn, W13UnkT* p, W13UnkT* q);
 }
 #endif
-struct CC_0017F8E0 {
+struct CC_boost_detail_sp_counted_impl_p_CShapeCastCollision {
     u8 unk[0x20];
-    CC_0017F8E0(W13UnkT* p);
+    CC_boost_detail_sp_counted_impl_p_CShapeCastCollision(W13UnkT* p);
 };
 extern "C" void func_0017F840(W13UnkT* p);
 struct W13SharedCount_0049FD90 {
-    CC_0017F8E0* pi_;
+    CC_boost_detail_sp_counted_impl_p_CShapeCastCollision* pi_;
     W13SharedCount_0049FD90(W13UnkT* p) : pi_(0) {
-        pi_ = new CC_0017F8E0(p);
+        pi_ = new CC_boost_detail_sp_counted_impl_p_CShapeCastCollision(p);
         if (pi_ == 0) {
             func_0017F840(p);
             func_000D15C0(CO_000E9E40_000E9DE0());

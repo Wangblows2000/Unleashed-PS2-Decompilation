@@ -5,11 +5,11 @@ struct Hd36 {
     ~Hd36() { if (flags & 0x08000000) { if (--p->rc == 0) p->v1(); } }
 };
 extern "C" void func_000D6BF0(void*);
-class CD_0013ED80 {
+class CD_SQRefCounted {
 public:
-    virtual ~CD_0013ED80();
+    virtual ~CD_SQRefCounted();
 };
-class C_0084B100 : public CD_0013ED80 {
+class C_0084B100 : public CD_SQRefCounted {
 public:
     char pad[8];
     Hd36 a;

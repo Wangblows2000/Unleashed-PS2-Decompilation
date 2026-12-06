@@ -7,7 +7,7 @@
 // Classes are placeholders named C_<vtable address> (inline destructors) or CD_<destructor address> (out of
 // line). Member offsets are @N@ integers; member sizes are unknown and modelled with u8 padding.
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
-// SYMBOL: __dt__11CD_002AF020Fv
+// SYMBOL: __dt__13CD_CVector_49Fv
 #include "common.h"
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
@@ -29,20 +29,20 @@ struct CVector {
 #endif
 #ifndef DEF_CD_002796B0
 #define DEF_CD_002796B0
-struct CD_002796B0 {
+struct CD_CVector_43 {
     s32 unk0;
-    ~CD_002796B0();
+    ~CD_CVector_43();
 };
 #endif
 #ifndef DEF_CD_0027C8D0
 #define DEF_CD_0027C8D0
-struct CD_0027C8D0 {
+struct CD_CVector_44 {
     s32 unk0;
-    ~CD_0027C8D0();
+    ~CD_CVector_44();
 };
 #endif
-struct CD_002AF020 {
-    ~CD_002AF020();
+struct CD_CVector_49 {
+    ~CD_CVector_49();
 #if 16 - (0) > 0
     u8 pad0[16 - (0)];
 #endif
@@ -54,11 +54,11 @@ struct CD_002AF020 {
 #if 48 - (44 + 4) > 0
     u8 pad2[48 - (44 + 4)];
 #endif
-    CD_002796B0 m3;
+    CD_CVector_43 m3;
 #if 112 - (48 + 4) > 0
     u8 pad3[112 - (48 + 4)];
 #endif
-    CD_0027C8D0 m4;
+    CD_CVector_44 m4;
 };
-CD_002AF020::~CD_002AF020() {}
+CD_CVector_49::~CD_CVector_49() {}
 #endif

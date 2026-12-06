@@ -27,10 +27,10 @@
     "MovieManager_Destruct": "0x0023B990",
     "TMainTask_Construct": "0x000E4C90",
     "TMainTask_Destruct": "0x000E4CE0",
-    "__dt__11CD_000D31A0Fv": "0x000D31A0",
     "__dt__11CD_000D85F0Fv": "0x000D85F0",
     "__dt__11CD_000FD0C0Fv": "0x000FD0C0",
     "__dt__11CD_00222E30Fv": "0x00222E30",
+    "__dt__14CD_FadeAdaptorFv": "0x000D31A0",
     "__register_global_object": "0x00539F80",
     "__vt__10MTestMovie": "0x008517B0",
     "func_000D23E0": "0x000D23E0",
@@ -547,7 +547,7 @@
     {
       "offset": "0x274",
       "type": "R_MIPS_26",
-      "symbol": "__dt__11CD_000D31A0Fv"
+      "symbol": "__dt__14CD_FadeAdaptorFv"
     },
     {
       "offset": "0x280",
@@ -1102,11 +1102,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "34b7fbc921533e731e3d09d81527adada7041b2a6ba4ad7642597108cadd116d",
     "source": "src/gameplay/t127_func_0025CAA0.cpp",
-    "source_sha256": "aacf59060dffcfb66c76f29ca4ea0be3b21c4150a52ff660984054f16605beb9",
+    "source_sha256": "29a40c6c1ae02751fcd97882c58fcecdccb8c9e7f2936f6426519e9baba982f2",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "acac89935fc716fe9b5da889996db274e3d280206c4cc7cbc9efda69bf5371c6",
+    "object_sha256": "1ca025f22ec140740328900721d51fdbb4f128070f726877a00dff6814009e22",
     "compiled_function_sha256": "bcc594d28c21e9ec1e3b90291568d0a5b369f851ce2062b115722b8d3b94c422"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

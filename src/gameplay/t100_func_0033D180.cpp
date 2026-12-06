@@ -42,7 +42,7 @@ static inline char* GetB() {
 }
 class CD_0031B510 { public: char pad[8]; ~CD_0031B510(); };
 class CD_00305810 { public: char pad[0x10]; ~CD_00305810(); };
-class CD_004F26E0 { public: char pad[0x370]; ~CD_004F26E0(); };
+class CD_CNutsWorld { public: char pad[0x370]; ~CD_CNutsWorld(); };
 class CD_000FD0C0 { public: char pad[0x2C]; ~CD_000FD0C0(); };
 class CD_002E4B50 { public: char pad[4]; ~CD_002E4B50(); };
 struct H {
@@ -58,7 +58,7 @@ public:
     char pad4[8];
     CD_0031B510 mC;
     CD_00305810 m14;
-    CD_004F26E0 m24;
+    CD_CNutsWorld m24;
     CD_000FD0C0 m394;
     CD_002E4B50 m3C0;
     H h3C4;

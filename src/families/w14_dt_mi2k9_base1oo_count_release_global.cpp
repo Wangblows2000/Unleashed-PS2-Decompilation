@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x003D7350 (156 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of GimSonicDashPanel (vtable 00857220) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimSonicDashPanel (vtable 00857220) : CD_Gimmick (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: decrement the
 // global count D_00873550; if the global object pointer D_0087354C is set and the count reached zero, set bit 0 of its
 // u16 at +4 and clear the pointer. Class names are placeholders.
@@ -34,11 +34,11 @@ struct UnkQ_003D7350 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_003D7350, UnkQ_003D7350 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_003D7350, UnkQ_003D7350 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimSonicDashPanel : CD_001089E0 {
+struct GimSonicDashPanel : CD_Gimmick {
     virtual ~GimSonicDashPanel();
 };
 GimSonicDashPanel::~GimSonicDashPanel() {

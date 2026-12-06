@@ -239,13 +239,13 @@ CC_002770B0::CC_002770B0(UnkObj* p) : px(p), pn(p) {
 // throw_exception(bad_alloc()) 000D15C0 with bad_alloc 0084A6B0 : exception 0084A6A0 (temporary on the stack); then
 // sp_enable_shared_from_this 000E9D30 (the variadic no-op). Same pieces as boost_shared_ptr_new.
 // The shared_ptr class is named after the constructor's address (CC_<address>).
-// SYMBOL: __ct__11CC_002B3C00FP11CD_003CC6F0
+// SYMBOL: __ct__11CC_002B3C00FP22CD_CSonicFovAnimPlugin
 #include "common.h"
-struct CD_003CC6F0 {
+struct CD_CSonicFovAnimPlugin {
     u32 unk0;
-    ~CD_003CC6F0();
+    ~CD_CSonicFovAnimPlugin();
 };
-typedef CD_003CC6F0 UnkObj;
+typedef CD_CSonicFovAnimPlugin UnkObj;
 struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;

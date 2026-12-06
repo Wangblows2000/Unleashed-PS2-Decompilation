@@ -6,24 +6,24 @@ struct CC_005D16F0 { u8 p0[4]; void* w4; u8 p8[0xA8]; u8 bB0; CC_005D16F0(); };
 struct S1 { u8 p[0x20]; };
 struct B2 { u8 q[0x4B0]; };
 extern "C" void* func_000D6BD0(unsigned int);
-struct CC_002147D0 {
+struct CC_CRigidBody_2 {
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(void*);
     u8 pad[0xCC];
-    CC_002147D0(B2*, void*);
+    CC_CRigidBody_2(B2*, void*);
     void* operator new(unsigned int n) { return func_000D6BD0(n); }
 };
-struct S : S1, B2 { u8 u4D0[0xBB0 - 0x4D0]; void* wBB0; void* wBB4[5]; CC_002147D0* wBC8[5]; };
+struct S : S1, B2 { u8 u4D0[0xBB0 - 0x4D0]; void* wBB0; void* wBB4[5]; CC_CRigidBody_2* wBC8[5]; };
 extern "C" void* D_00872F58;
 extern "C" void* D_00872F48;
 extern "C" void* func_00552A30(void*, s32, s32);
 extern "C" void* hkpCapsuleShape_Construct(void*, V4*, V4*, f32);
 extern "C" void* hkpRigidBody_Construct(void*, CC_005D16F0*);
-extern "C" void func_00215630(CC_002147D0*, s32);
+extern "C" void func_00215630(CC_CRigidBody_2*, s32);
 extern "C" void* func_001FE7A0(Q*, s32, s32);
 extern "C" void* func_001FE6E0(Q*);
 extern "C" void* func_001FEE70(void*, void*);
-extern "C" void func_002152F0(CC_002147D0*, void*);
-extern "C" void func_001ECFB0(void*, CC_002147D0*);
+extern "C" void func_002152F0(CC_CRigidBody_2*, void*);
+extern "C" void func_001ECFB0(void*, CC_CRigidBody_2*);
 extern "C" void func_00984640(S*);
 extern "C" void func_009844A0(S* s) {
     CC_005D16F0 p;
@@ -52,7 +52,7 @@ extern "C" void func_009844A0(S* s) {
         void* t = m;
         if (m) t = hkpRigidBody_Construct(m, &p);
         s->wBB4[i] = t;
-        s->wBC8[i] = new CC_002147D0(s, s->wBB4[i]);
+        s->wBC8[i] = new CC_CRigidBody_2(s, s->wBB4[i]);
         func_00215630(s->wBC8[i], 1);
         Q qa;
         Q qb;

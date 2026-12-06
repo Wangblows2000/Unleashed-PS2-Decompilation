@@ -122,34 +122,34 @@ extern "C" CC_008DE0D0* func_002ED650(W13LazyHolder_002ED650* self, void* arg) {
 #if FAMILY_INSTANCE == 3
 // Family template: lazily creates an object held by a boost::shared_ptr member at +248 and returns its raw pointer:
 // if (m.get()) return m.get(); m.reset(new T()); if (m.get()) m->Init(arg); return m.get(). T (sizeof 64) has an
-// out-of-line constructor CC_00386D20; reset(p) is boost's this_type(p).swap(*this) with every piece out of line:
+// out-of-line constructor CC_CNutsBraveHeart; reset(p) is boost's this_type(p).swap(*this) with every piece out of line:
 // shared_ptr<T>(T*) 002EDFA0, swap 002EDF70, ~shared_ptr 002EAB70 (MW flag -1); Init = func_002A3540(T*, arg). The shared_ptr
 // class is named after its constructor and destructor (CO_<ctor>_<dtor>); swap is written as a plain call.
 // Real names unknown.
 // SYMBOL: func_002EDEE0
 #include "common.h"
-struct CC_00386D20 {
+struct CC_CNutsBraveHeart {
     u8 unk[64];
-    CC_00386D20();
+    CC_CNutsBraveHeart();
 };
 struct CO_002EDFA0_002EAB70 {
-    CC_00386D20* px;
+    CC_CNutsBraveHeart* px;
     void* pn;
-    CO_002EDFA0_002EAB70(CC_00386D20* p);
+    CO_002EDFA0_002EAB70(CC_CNutsBraveHeart* p);
     ~CO_002EDFA0_002EAB70();
 };
 extern "C" {
 void func_002EDF70(CO_002EDFA0_002EAB70* self, CO_002EDFA0_002EAB70* other);
-void func_002A3540(CC_00386D20* self, void* arg);
+void func_002A3540(CC_CNutsBraveHeart* self, void* arg);
 }
 struct W13LazyHolder_002EDEE0 {
     u8 unk0[248];
     CO_002EDFA0_002EAB70 m;
 };
-extern "C" CC_00386D20* func_002EDEE0(W13LazyHolder_002EDEE0* self, void* arg) {
+extern "C" CC_CNutsBraveHeart* func_002EDEE0(W13LazyHolder_002EDEE0* self, void* arg) {
     if (self->m.px) return self->m.px;
     {
-        CO_002EDFA0_002EAB70 tmp(new CC_00386D20());
+        CO_002EDFA0_002EAB70 tmp(new CC_CNutsBraveHeart());
         func_002EDF70(&tmp, &self->m);
     }
     if (self->m.px) func_002A3540(self->m.px, arg);

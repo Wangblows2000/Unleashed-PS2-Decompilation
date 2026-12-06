@@ -2,7 +2,7 @@
  "template": "src/templates/w19_sp_count_ctor_ool.cpp",
  "template_sha256": "8e7bdc677995587c3d23aadc93eff7d8934b1fe8e5ac03f2dae28e705048224d",
  "generated_source": "src/families/w19_sp_count_ctor_ool.cpp",
- "generated_source_sha256": "82d2a064606a616f216913802a8e530fd3695012be126a87635d844874c2d37c",
+ "generated_source_sha256": "4d04e3ea4c802643dd654ff684471f79e098aceb9873e5a93969d717a9a8b7df",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,8 +22,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_000E9EC0FP6UnkObj": "0x000E9EC0",
     "__ct__20CO_000E9E40_000E9DE0Fv": "0x000E9E40",
+    "__ct__47CC_boost_detail_sp_counted_impl_p_Anim2dDataManFP6UnkObj": "0x000E9EC0",
     "__dt__20CO_000E9E40_000E9DE0Fv": "0x000E9DE0",
     "__nw__FUi": "0x000D6BD0",
     "func_000D15C0": "0x000D15C0",
@@ -31,7 +31,8 @@
    },
    "original_bytes_sha256": "a18f4f15a2ca06cb5d0cf87c7c2d647db2b3186d56df84841a8fcbe41816aea3",
    "compiled_function_sha256": "e9ee0747bf48f3d6df7c3845ec1d1445fc3386f1cc44f088b07c7101883eed62",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__ct__11CC_000E9D60FP6UnkObj"
   },
   {
    "module": "SLUS_218.46",
@@ -52,7 +53,8 @@
    },
    "original_bytes_sha256": "a9d9caa8433bea143368372978d286776cbd7f5aa31a0f6b08ae869b18bb540b",
    "compiled_function_sha256": "e9ee0747bf48f3d6df7c3845ec1d1445fc3386f1cc44f088b07c7101883eed62",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__ct__11CC_000E9F80FP6UnkObj"
   },
   {
    "module": "SLUS_218.46",
@@ -64,8 +66,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_000F14E0FP6UnkObj": "0x000F14E0",
     "__ct__20CO_000E9E40_000E9DE0Fv": "0x000E9E40",
+    "__ct__74CC_boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStageBeforeSetFP6UnkObj": "0x000F14E0",
     "__dt__20CO_000E9E40_000E9DE0Fv": "0x000E9DE0",
     "__nw__FUi": "0x000D6BD0",
     "func_000D15C0": "0x000D15C0",
@@ -73,7 +75,8 @@
    },
    "original_bytes_sha256": "e37bfdc94a15a9e682b2b4385823111b8a610ae630b885ea24a64042831290d9",
    "compiled_function_sha256": "e9ee0747bf48f3d6df7c3845ec1d1445fc3386f1cc44f088b07c7101883eed62",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__ct__11CC_000F13D0FP6UnkObj"
   },
   {
    "module": "SLUS_218.46",
@@ -85,8 +88,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_000F1750FP6UnkObj": "0x000F1750",
     "__ct__20CO_000E9E40_000E9DE0Fv": "0x000E9E40",
+    "__ct__65CC_boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStageFP6UnkObj": "0x000F1750",
     "__dt__20CO_000E9E40_000E9DE0Fv": "0x000E9DE0",
     "__nw__FUi": "0x000D6BD0",
     "func_000D15C0": "0x000D15C0",
@@ -94,7 +97,8 @@
    },
    "original_bytes_sha256": "2ade0ea622161757e65798f16ac2c63289d0b914b9d6ace1d7fad96fa8393101",
    "compiled_function_sha256": "e9ee0747bf48f3d6df7c3845ec1d1445fc3386f1cc44f088b07c7101883eed62",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__ct__11CC_000F1640FP6UnkObj"
   },
   {
    "module": "SLUS_218.46",
@@ -106,8 +110,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_000F19E0FP6UnkObj": "0x000F19E0",
     "__ct__20CO_000E9E40_000E9DE0Fv": "0x000E9E40",
+    "__ct__62CC_boost_detail_sp_counted_impl_p_Message_MsgSetStartTransformFP6UnkObj": "0x000F19E0",
     "__dt__20CO_000E9E40_000E9DE0Fv": "0x000E9DE0",
     "__nw__FUi": "0x000D6BD0",
     "func_000D15C0": "0x000D15C0",
@@ -115,9 +119,11 @@
    },
    "original_bytes_sha256": "cbd5abea458bfd3c4496f709b124e4a8ee8443c8f147d4404a129cec73fbde4f",
    "compiled_function_sha256": "e9ee0747bf48f3d6df7c3845ec1d1445fc3386f1cc44f088b07c7101883eed62",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__ct__11CC_000F18C0FP6UnkObj"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

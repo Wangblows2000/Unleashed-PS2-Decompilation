@@ -31,7 +31,7 @@ void* operator new(unsigned int n) { return func_000D6BD0(n); }
 class CC_00481260 { public: char pad[0x14]; CC_00481260(); };
 class CC_00222DC0 { public: char pad[0x10]; CC_00222DC0(); };
 class CC_000EA2A0 { public: char pad[0x10]; CC_000EA2A0(); };
-class CC_003B3F00 { public: char pad[0x54]; CC_003B3F00(void*); };
+class CC_CsdDisp { public: char pad[0x54]; CC_CsdDisp(void*); };
 class CO_000E9BA0_000E8710 { public: char pad[8]; CO_000E9BA0_000E8710(void*); ~CO_000E9BA0_000E8710(); };
 class CO_000E9C70_000E9A10 { public: char pad[0x18]; CO_000E9C70_000E9A10(); ~CO_000E9C70_000E9A10(); };
 extern "C" void* func_000E9C00(const CO_000E9C70_000E9A10&, void*);
@@ -55,7 +55,7 @@ extern "C" void MSaveMain_vfunc00(T* s) {
         func_00481160(s->a50 + 8, new CC_00222DC0);
         func_00481040(s->a50, new CC_000EA2A0);
         func_000EA170(s->a50 + 0x10, 0);
-        CC_003B3F00* t = new CC_003B3F00(func_000E9A80(func_000E9C00(CO_000E9C70_000E9A10(), s->a50), CO_000E9BA0_000E8710(s->a50 + 8)));
+        CC_CsdDisp* t = new CC_CsdDisp(func_000E9A80(func_000E9C00(CO_000E9C70_000E9A10(), s->a50), CO_000E9BA0_000E8710(s->a50 + 8)));
         func_000EA170(s->a50 + 0x10, t);
         func_001ED930(func_000E77B0(), t);
     }

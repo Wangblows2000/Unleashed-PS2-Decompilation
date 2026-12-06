@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template: virtual destructor of EnmSearchEye (vtable 008528E8, vptr at 0, no base) with members boost::shared_ptr a
 // (+4), boost::shared_ptr b (+0xC), a polymorphic 16-byte CVector (vptr at +0xC, inline empty virtual destructor)
-// at +0x60 and a member wrapping an array of eight 16-byte CD_000DB3D0 (out-of-line destructor) at +0x90 (`this` check), destroyed through the MW
+// at +0x60 and a member wrapping an array of eight 16-byte CD_CVector (out-of-line destructor) at +0x90 (`this` check), destroyed through the MW
 // runtime __destroy_arr; trivially destructible words between. Deleting path calls operator delete. Layout read
 // from the code; roles TENTATIVE.
 // SYMBOL: __dt__12EnmSearchEyeFv
@@ -52,12 +52,12 @@ struct CVector {
     virtual ~CVector() {}
 };
 #endif
-struct CD_000DB3D0 {
+struct CD_CVector {
     u32 unk[4];
-    ~CD_000DB3D0();
+    ~CD_CVector();
 };
 struct W16Arr8_000DB3D0 {
-    CD_000DB3D0 e[8];
+    CD_CVector e[8];
 };
 struct EnmSearchEye {
     virtual ~EnmSearchEye();

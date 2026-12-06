@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x00214AC0 (484 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of CRigidBody (vtable 00850280, vptr 0) : CD_001EF8F0 (out of line, flags 0).
+// Family template: MW C++ virtual destructor of CRigidBody (vtable 00850280, vptr 0) : CD_CEntityUnit (out of line, flags 0).
 // Body: `if (pC8) pC8->release();` (intrusive count: u16 active at +4, s16 count at +6, virtual delete at zero).
 // Members: boost::shared_ptr at +0xB0, +0xB8, +0xC0. Deleting path calls operator delete. Roles TENTATIVE.
 // SYMBOL: __dt__10CRigidBodyFv
@@ -53,12 +53,12 @@ struct W16Ref3_00214AC0 {
 };
 #ifndef DEF_CD_001EF8F0
 #define DEF_CD_001EF8F0
-struct CD_001EF8F0 {
-    virtual ~CD_001EF8F0();
+struct CD_CEntityUnit {
+    virtual ~CD_CEntityUnit();
     u8 unk4[0xAC];
 };
 #endif
-struct CRigidBody : CD_001EF8F0 {
+struct CRigidBody : CD_CEntityUnit {
     W16SharedPtr sp0;
     W16SharedPtr sp1;
     W16SharedPtr sp2;

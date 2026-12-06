@@ -5,7 +5,7 @@ struct T {
 };
 extern "C" void func_00265B20(void* d, s32 a, s32 b, void* c);
 extern "C" void* func_000D6BD0(u32 n);
-class CC_004A5670 { public: char pad[0xB40]; CC_004A5670(void* a); };
+class CC_EnmDarkGaiaFlyingHand { public: char pad[0xB40]; CC_EnmDarkGaiaFlyingHand(void* a); };
 void* operator new(unsigned int n) { return func_000D6BD0(n); }
 extern f32 D_008705CC, D_008706FC;
 extern "C" void* func_004A5540(f32* self) {
@@ -33,5 +33,5 @@ extern "C" void* func_004A5540(f32* self) {
     t.f84 = 2.0f;
     t.f88 = 7;
     t.f8c = 0.5f;
-    return new CC_004A5670(&t);
+    return new CC_EnmDarkGaiaFlyingHand(&t);
 }

@@ -9,8 +9,8 @@ struct std_exception { virtual ~std_exception() {} };
 struct std_bad_alloc : std_exception {};
 extern "C" void func_000D15C0(const std_exception& e);
 extern "C" void func_001F94C0(void*);
-struct CC_00161C20 { virtual void v0(); u8 pad[0x54]; CC_00161C20(); };
-struct CStateMachine_CPlayerSpeedStateGoal : CC_00161C20 { CStateMachine_CPlayerSpeedStateGoal() {} virtual ~CStateMachine_CPlayerSpeedStateGoal(); };
+struct CC_CStateMachineBase { virtual void v0(); u8 pad[0x54]; CC_CStateMachineBase(); };
+struct CStateMachine_CPlayerSpeedStateGoal : CC_CStateMachineBase { CStateMachine_CPlayerSpeedStateGoal() {} virtual ~CStateMachine_CPlayerSpeedStateGoal(); };
 struct UnkSub { CStateMachine_CPlayerSpeedStateGoal m; UnkSub() {} };
 struct UnkObjBase {
     virtual void unk_v0(); virtual void unk_v1(); virtual void unk_v2(); virtual ~UnkObjBase();

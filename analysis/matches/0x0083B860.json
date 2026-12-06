@@ -25,7 +25,7 @@
     "D_00880F70": "0x00880F70",
     "D_00880F90": "0x00880F90",
     "__ct__20CO_000FC6E0_000FC700FRC7UnkArgARC7UnkArgB": "0x000FC6E0",
-    "__dt__11CD_000DB3D0Fv": "0x000DB3D0",
+    "__dt__10CD_CVectorFv": "0x000DB3D0",
     "__dt__20CO_000FC6E0_000FC700Fv": "0x000FC700",
     "__register_global_object": "0x00539F80"
   },
@@ -63,12 +63,12 @@
     {
       "offset": "0x1c",
       "type": "R_MIPS_HI16",
-      "symbol": "__dt__11CD_000DB3D0Fv"
+      "symbol": "__dt__10CD_CVectorFv"
     },
     {
       "offset": "0x44",
       "type": "R_MIPS_LO16",
-      "symbol": "__dt__11CD_000DB3D0Fv"
+      "symbol": "__dt__10CD_CVectorFv"
     },
     {
       "offset": "0x20",
@@ -128,12 +128,12 @@
     {
       "offset": "0x54",
       "type": "R_MIPS_HI16",
-      "symbol": "__dt__11CD_000DB3D0Fv"
+      "symbol": "__dt__10CD_CVectorFv"
     },
     {
       "offset": "0x8c",
       "type": "R_MIPS_LO16",
-      "symbol": "__dt__11CD_000DB3D0Fv"
+      "symbol": "__dt__10CD_CVectorFv"
     },
     {
       "offset": "0x5c",
@@ -263,12 +263,12 @@
     {
       "offset": "0xcc",
       "type": "R_MIPS_HI16",
-      "symbol": "__dt__11CD_000DB3D0Fv"
+      "symbol": "__dt__10CD_CVectorFv"
     },
     {
       "offset": "0x104",
       "type": "R_MIPS_LO16",
-      "symbol": "__dt__11CD_000DB3D0Fv"
+      "symbol": "__dt__10CD_CVectorFv"
     },
     {
       "offset": "0xd4",
@@ -648,13 +648,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "d9ff3c0021bf53782b584875d8d73be8f262192a20da8f83b82a6e76f28aa863",
     "source": "src/gameplay/t84_func_0083B860.cpp",
-    "source_sha256": "55fbed3561008402c575467d2d40e8d152331269e6c18c5a1997fc861d29b3c3",
+    "source_sha256": "2a03012deb3d5e3a028e4f92b05df0b4b5a5648665e43f577d5eb8f28598e38e",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "301dc3521fbea0e7b51b531fd6f085a16537b328e57d1a422fe2c1de6eaf1e31",
+    "object_sha256": "83f999d9c457f909931d84a890ee62561bc969d6e11f02eee35bfdd7224dfba5",
     "compiled_function_sha256": "0de43587f0dcbe762f94b5b05c6950233e50d54eccaffcd9debc3dc70bef4d96"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

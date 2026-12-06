@@ -3,16 +3,16 @@
 
 /* SLUS_218.46 0x003D2B80 (44 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: factory `return new CC_003D2820;` -- operator new(15056) then, if non-null, the out-of-line
+// Family template: factory `return new CC_CExpOrb;` -- operator new(15056) then, if non-null, the out-of-line
 // default constructor at 003D2820. Object size is an integer placeholder; class name is a placeholder
 // (CC_<constructor address>).
 // SYMBOL: func_003D2B80
 #include "common.h"
-struct CC_003D2820 {
-    CC_003D2820();
+struct CC_CExpOrb {
+    CC_CExpOrb();
     u8 unk0[15056];
 };
-extern "C" CC_003D2820* func_003D2B80(void) {
-    return new CC_003D2820;
+extern "C" CC_CExpOrb* func_003D2B80(void) {
+    return new CC_CExpOrb;
 }
 #endif

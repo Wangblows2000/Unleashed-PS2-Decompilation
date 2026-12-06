@@ -66,12 +66,12 @@ struct UnkSharedPtr {
     void reset() { UnkSharedPtr().swap(*this); }
 };
 #endif
-struct CC_00200970 {
-    virtual ~CC_00200970();
+struct CC_CEventCollision {
+    virtual ~CC_CEventCollision();
     u32 unk4[14];
-    CC_00200970(u32 a, u32 b, u32 c, u32 d);
+    CC_CEventCollision(u32 a, u32 b, u32 c, u32 d);
 };
-typedef CC_00200970 UnkObj;
+typedef CC_CEventCollision UnkObj;
 struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;

@@ -6,12 +6,12 @@ void func_000D15C0(void*);
 void func_000E9D30(void*, void*, void*);
 }
 void* operator new(unsigned n) { return func_000D6BD0(n); }
-struct CD_000DB3D0 { char pad[0x10]; ~CD_000DB3D0(); };
+struct CD_CVector { char pad[0x10]; ~CD_CVector(); };
 class CD_002A34F0 { public: char pad[8]; virtual void v0(); ~CD_002A34F0(); };
 class C_00869520 : public CD_002A34F0 {
 public:
     char pad2[4];
-    CD_000DB3D0 arr[3];
+    CD_CVector arr[3];
     ~C_00869520() {}
     void operator delete(void* p) { func_000D6BF0(p); }
 };

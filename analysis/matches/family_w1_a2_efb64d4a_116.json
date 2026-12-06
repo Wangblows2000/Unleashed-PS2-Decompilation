@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_efb64d4a_116.cpp",
  "template_sha256": "9ed79d49ef4481bd118b38ce72d7ef85cf14cf2537e81a9fc54a42dfc6eeb944",
  "generated_source": "src/families/w1_a2_efb64d4a_116.cpp",
- "generated_source_sha256": "3b5b25ef74381425feedc04f22e632e951d5e6b2532b9a456eaa01c31c3b3459",
+ "generated_source_sha256": "70e80a8843cc0a3a6e5c5dc6440b38bd1d2e74c66afc1d377f98decfec2c7a99",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -228,7 +228,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_002C24C0Fv": "0x002C24C0",
+    "__dt__24CD_SoundStreamPlayerBaseFv": "0x002C24C0",
     "__vt__9ADXPlayer": "0x00852CF0"
    },
    "original_bytes_sha256": "be417494e473d0efbd08e407fd4af219dd9c9e48d2c9dd162a7aec153535ce60",
@@ -247,7 +247,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_002C24C0Fv": "0x002C24C0",
+    "__dt__24CD_SoundStreamPlayerBaseFv": "0x002C24C0",
     "__vt__9AIXPlayer": "0x00853F60"
    },
    "original_bytes_sha256": "833ad168ec629efbad986b6d91e42066551f31239f22fce658547921ba7cd01a",

@@ -154,7 +154,7 @@ extern "C" UnkSharedPtr TPostureStop_CPlayerSpeedPosture3DCommon_MakeSharedPtr()
 /* SLUS_218.46 0x00199BC0 (280 bytes) */
 #if FAMILY_INSTANCE == 2
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (size 192) = out-of-line base
-// constructor CC_0020B660 (class of size 0x5C), own vtable TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon, then an owned member at +0x5C replaced with
+// constructor CC_CVector_19 (class of size 0x5C), own vtable TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon, then an owned member at +0x5C replaced with
 // `new CC_001733B0` (size 92; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
 // (impl vtable 0084CBE0; fixed bases vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new.
 // Names and fields UNKNOWN.
@@ -182,9 +182,9 @@ struct CC_001733B0 : UnkObjBase {
     u8 unk[92 - 4];
     CC_001733B0();
 };
-struct CC_0020B660 : UnkObjBase {
+struct CC_CVector_19 : UnkObjBase {
     u8 unk[0x5C - 4];
-    CC_0020B660();
+    CC_CVector_19();
 };
 struct UnkOwner {
     UnkObjBase* p;
@@ -194,7 +194,7 @@ struct UnkOwner {
     void swap(UnkOwner& o) { UnkObjBase* t = p; p = o.p; o.p = t; }
     void reset(UnkObjBase* q) { UnkOwner(q).swap(*this); }
 };
-struct TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon : CC_0020B660 {
+struct TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon : CC_CVector_19 {
     UnkOwner unkm;
     u8 unkt[192 - 0x5C - 4];
     TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon() { UnkOwner t(new CC_001733B0()); t.swap(unkm); }
@@ -454,7 +454,7 @@ extern "C" UnkSharedPtr TPostureWallWalkReady_CPlayerSpeedPosture3DCommon_MakeSh
 /* SLUS_218.46 0x0019B000 (280 bytes) */
 #if FAMILY_INSTANCE == 6
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (size 144) = out-of-line base
-// constructor CC_0034E650 (class of size 0x5C), own vtable TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon, then an owned member at +0x5C replaced with
+// constructor CC_CVector_57 (class of size 0x5C), own vtable TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon, then an owned member at +0x5C replaced with
 // `new CC_001733B0` (size 92; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
 // (impl vtable 0084C9E0; fixed bases vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new.
 // Names and fields UNKNOWN.
@@ -482,9 +482,9 @@ struct CC_001733B0 : UnkObjBase {
     u8 unk[92 - 4];
     CC_001733B0();
 };
-struct CC_0034E650 : UnkObjBase {
+struct CC_CVector_57 : UnkObjBase {
     u8 unk[0x5C - 4];
-    CC_0034E650();
+    CC_CVector_57();
 };
 struct UnkOwner {
     UnkObjBase* p;
@@ -494,7 +494,7 @@ struct UnkOwner {
     void swap(UnkOwner& o) { UnkObjBase* t = p; p = o.p; o.p = t; }
     void reset(UnkObjBase* q) { UnkOwner(q).swap(*this); }
 };
-struct TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon : CC_0034E650 {
+struct TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon : CC_CVector_57 {
     UnkOwner unkm;
     u8 unkt[144 - 0x5C - 4];
     TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon() { UnkOwner t(new CC_001733B0()); t.swap(unkm); }
@@ -530,7 +530,7 @@ extern "C" UnkSharedPtr TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon_M
 #if FAMILY_INSTANCE == 7
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (size 104) = out-of-line base
 // constructor CC_00175550 (class of size 0x5C), own vtable TPostureBrake_CPlayerSpeedPosture2DCommon, then an owned member at +0x5C replaced with
-// `new CC_00260DA0` (size 224; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
+// `new CC_CVector_26` (size 224; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
 // (impl vtable 0084F9C0; fixed bases vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new.
 // Names and fields UNKNOWN.
 // SYMBOL: TPostureBrake_CPlayerSpeedPosture2DCommon_MakeSharedPtr
@@ -553,9 +553,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_00260DA0 : UnkObjBase {
+struct CC_CVector_26 : UnkObjBase {
     u8 unk[224 - 4];
-    CC_00260DA0();
+    CC_CVector_26();
 };
 struct CC_00175550 : UnkObjBase {
     u8 unk[0x5C - 4];
@@ -572,7 +572,7 @@ struct UnkOwner {
 struct TPostureBrake_CPlayerSpeedPosture2DCommon : CC_00175550 {
     UnkOwner unkm;
     u8 unkt[104 - 0x5C - 4];
-    TPostureBrake_CPlayerSpeedPosture2DCommon() { UnkOwner t(new CC_00260DA0()); t.swap(unkm); }
+    TPostureBrake_CPlayerSpeedPosture2DCommon() { UnkOwner t(new CC_CVector_26()); t.swap(unkm); }
     virtual ~TPostureBrake_CPlayerSpeedPosture2DCommon();
 };
 struct boost_detail_sp_counted_impl_p_TPostureBrake_CPlayerSpeedPosture2DCommon : boost_detail_sp_counted_base {
@@ -605,7 +605,7 @@ extern "C" UnkSharedPtr TPostureBrake_CPlayerSpeedPosture2DCommon_MakeSharedPtr(
 #if FAMILY_INSTANCE == 8
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (size 96) = out-of-line base
 // constructor CC_00175220 (class of size 0x5C), own vtable TPostureStop_CPlayerSpeedPosture2DCommon, then an owned member at +0x5C replaced with
-// `new CC_00260DA0` (size 224; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
+// `new CC_CVector_26` (size 224; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
 // (impl vtable 0084F960; fixed bases vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new.
 // Names and fields UNKNOWN.
 // SYMBOL: TPostureStop_CPlayerSpeedPosture2DCommon_MakeSharedPtr
@@ -628,9 +628,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_00260DA0 : UnkObjBase {
+struct CC_CVector_26 : UnkObjBase {
     u8 unk[224 - 4];
-    CC_00260DA0();
+    CC_CVector_26();
 };
 struct CC_00175220 : UnkObjBase {
     u8 unk[0x5C - 4];
@@ -647,7 +647,7 @@ struct UnkOwner {
 struct TPostureStop_CPlayerSpeedPosture2DCommon : CC_00175220 {
     UnkOwner unkm;
     u8 unkt[96 - 0x5C - 4];
-    TPostureStop_CPlayerSpeedPosture2DCommon() { UnkOwner t(new CC_00260DA0()); t.swap(unkm); }
+    TPostureStop_CPlayerSpeedPosture2DCommon() { UnkOwner t(new CC_CVector_26()); t.swap(unkm); }
     virtual ~TPostureStop_CPlayerSpeedPosture2DCommon();
 };
 struct boost_detail_sp_counted_impl_p_TPostureStop_CPlayerSpeedPosture2DCommon : boost_detail_sp_counted_base {
@@ -679,8 +679,8 @@ extern "C" UnkSharedPtr TPostureStop_CPlayerSpeedPosture2DCommon_MakeSharedPtr()
 /* SLUS_218.46 0x00205070 (280 bytes) */
 #if FAMILY_INSTANCE == 9
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (size 192) = out-of-line base
-// constructor CC_0020B660 (class of size 0x5C), own vtable TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon, then an owned member at +0x5C replaced with
-// `new CC_00260DA0` (size 224; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
+// constructor CC_CVector_19 (class of size 0x5C), own vtable TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon, then an owned member at +0x5C replaced with
+// `new CC_CVector_26` (size 224; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
 // (impl vtable 0084F8E0; fixed bases vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new.
 // Names and fields UNKNOWN.
 // SYMBOL: TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon_MakeSharedPtr
@@ -703,13 +703,13 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_00260DA0 : UnkObjBase {
+struct CC_CVector_26 : UnkObjBase {
     u8 unk[224 - 4];
-    CC_00260DA0();
+    CC_CVector_26();
 };
-struct CC_0020B660 : UnkObjBase {
+struct CC_CVector_19 : UnkObjBase {
     u8 unk[0x5C - 4];
-    CC_0020B660();
+    CC_CVector_19();
 };
 struct UnkOwner {
     UnkObjBase* p;
@@ -719,10 +719,10 @@ struct UnkOwner {
     void swap(UnkOwner& o) { UnkObjBase* t = p; p = o.p; o.p = t; }
     void reset(UnkObjBase* q) { UnkOwner(q).swap(*this); }
 };
-struct TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon : CC_0020B660 {
+struct TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon : CC_CVector_19 {
     UnkOwner unkm;
     u8 unkt[192 - 0x5C - 4];
-    TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon() { UnkOwner t(new CC_00260DA0()); t.swap(unkm); }
+    TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon() { UnkOwner t(new CC_CVector_26()); t.swap(unkm); }
     virtual ~TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon();
 };
 struct boost_detail_sp_counted_impl_p_TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon : boost_detail_sp_counted_base {
@@ -755,7 +755,7 @@ extern "C" UnkSharedPtr TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon_MakeS
 #if FAMILY_INSTANCE == 10
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (size 96) = out-of-line base
 // constructor CC_002E0540 (class of size 0x5C), own vtable TPostureShoesSliding_CPlayerSpeedPosture2DCommon, then an owned member at +0x5C replaced with
-// `new CC_00260DA0` (size 224; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
+// `new CC_CVector_26` (size 224; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
 // (impl vtable 0084F880; fixed bases vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new.
 // Names and fields UNKNOWN.
 // SYMBOL: TPostureShoesSliding_CPlayerSpeedPosture2DCommon_MakeSharedPtr
@@ -778,9 +778,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_00260DA0 : UnkObjBase {
+struct CC_CVector_26 : UnkObjBase {
     u8 unk[224 - 4];
-    CC_00260DA0();
+    CC_CVector_26();
 };
 struct CC_002E0540 : UnkObjBase {
     u8 unk[0x5C - 4];
@@ -797,7 +797,7 @@ struct UnkOwner {
 struct TPostureShoesSliding_CPlayerSpeedPosture2DCommon : CC_002E0540 {
     UnkOwner unkm;
     u8 unkt[96 - 0x5C - 4];
-    TPostureShoesSliding_CPlayerSpeedPosture2DCommon() { UnkOwner t(new CC_00260DA0()); t.swap(unkm); }
+    TPostureShoesSliding_CPlayerSpeedPosture2DCommon() { UnkOwner t(new CC_CVector_26()); t.swap(unkm); }
     virtual ~TPostureShoesSliding_CPlayerSpeedPosture2DCommon();
 };
 struct boost_detail_sp_counted_impl_p_TPostureShoesSliding_CPlayerSpeedPosture2DCommon : boost_detail_sp_counted_base {
@@ -830,7 +830,7 @@ extern "C" UnkSharedPtr TPostureShoesSliding_CPlayerSpeedPosture2DCommon_MakeSha
 #if FAMILY_INSTANCE == 11
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (size 96) = out-of-line base
 // constructor CC_00321A80 (class of size 0x5C), own vtable TPostureWallJumpReady_CPlayerSpeedPosture2DCommon, then an owned member at +0x5C replaced with
-// `new CC_00260DA0` (size 224; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
+// `new CC_CVector_26` (size 224; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
 // (impl vtable 0084F820; fixed bases vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new.
 // Names and fields UNKNOWN.
 // SYMBOL: TPostureWallJumpReady_CPlayerSpeedPosture2DCommon_MakeSharedPtr
@@ -853,9 +853,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_00260DA0 : UnkObjBase {
+struct CC_CVector_26 : UnkObjBase {
     u8 unk[224 - 4];
-    CC_00260DA0();
+    CC_CVector_26();
 };
 struct CC_00321A80 : UnkObjBase {
     u8 unk[0x5C - 4];
@@ -872,7 +872,7 @@ struct UnkOwner {
 struct TPostureWallJumpReady_CPlayerSpeedPosture2DCommon : CC_00321A80 {
     UnkOwner unkm;
     u8 unkt[96 - 0x5C - 4];
-    TPostureWallJumpReady_CPlayerSpeedPosture2DCommon() { UnkOwner t(new CC_00260DA0()); t.swap(unkm); }
+    TPostureWallJumpReady_CPlayerSpeedPosture2DCommon() { UnkOwner t(new CC_CVector_26()); t.swap(unkm); }
     virtual ~TPostureWallJumpReady_CPlayerSpeedPosture2DCommon();
 };
 struct boost_detail_sp_counted_impl_p_TPostureWallJumpReady_CPlayerSpeedPosture2DCommon : boost_detail_sp_counted_base {
@@ -905,7 +905,7 @@ extern "C" UnkSharedPtr TPostureWallJumpReady_CPlayerSpeedPosture2DCommon_MakeSh
 #if FAMILY_INSTANCE == 12
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (size 96) = out-of-line base
 // constructor CC_0033C8D0 (class of size 0x5C), own vtable TPostureWallWalkReady_CPlayerSpeedPosture2DCommon, then an owned member at +0x5C replaced with
-// `new CC_00260DA0` (size 224; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
+// `new CC_CVector_26` (size 224; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
 // (impl vtable 0084F7C0; fixed bases vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new.
 // Names and fields UNKNOWN.
 // SYMBOL: TPostureWallWalkReady_CPlayerSpeedPosture2DCommon_MakeSharedPtr
@@ -928,9 +928,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_00260DA0 : UnkObjBase {
+struct CC_CVector_26 : UnkObjBase {
     u8 unk[224 - 4];
-    CC_00260DA0();
+    CC_CVector_26();
 };
 struct CC_0033C8D0 : UnkObjBase {
     u8 unk[0x5C - 4];
@@ -947,7 +947,7 @@ struct UnkOwner {
 struct TPostureWallWalkReady_CPlayerSpeedPosture2DCommon : CC_0033C8D0 {
     UnkOwner unkm;
     u8 unkt[96 - 0x5C - 4];
-    TPostureWallWalkReady_CPlayerSpeedPosture2DCommon() { UnkOwner t(new CC_00260DA0()); t.swap(unkm); }
+    TPostureWallWalkReady_CPlayerSpeedPosture2DCommon() { UnkOwner t(new CC_CVector_26()); t.swap(unkm); }
     virtual ~TPostureWallWalkReady_CPlayerSpeedPosture2DCommon();
 };
 struct boost_detail_sp_counted_impl_p_TPostureWallWalkReady_CPlayerSpeedPosture2DCommon : boost_detail_sp_counted_base {
@@ -979,8 +979,8 @@ extern "C" UnkSharedPtr TPostureWallWalkReady_CPlayerSpeedPosture2DCommon_MakeSh
 /* SLUS_218.46 0x00205930 (280 bytes) */
 #if FAMILY_INSTANCE == 13
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (size 144) = out-of-line base
-// constructor CC_0034E650 (class of size 0x5C), own vtable TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon, then an owned member at +0x5C replaced with
-// `new CC_00260DA0` (size 224; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
+// constructor CC_CVector_57 (class of size 0x5C), own vtable TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon, then an owned member at +0x5C replaced with
+// `new CC_CVector_26` (size 224; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
 // (impl vtable 0084F760; fixed bases vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new.
 // Names and fields UNKNOWN.
 // SYMBOL: TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon_MakeSharedPtr
@@ -1003,13 +1003,13 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_00260DA0 : UnkObjBase {
+struct CC_CVector_26 : UnkObjBase {
     u8 unk[224 - 4];
-    CC_00260DA0();
+    CC_CVector_26();
 };
-struct CC_0034E650 : UnkObjBase {
+struct CC_CVector_57 : UnkObjBase {
     u8 unk[0x5C - 4];
-    CC_0034E650();
+    CC_CVector_57();
 };
 struct UnkOwner {
     UnkObjBase* p;
@@ -1019,10 +1019,10 @@ struct UnkOwner {
     void swap(UnkOwner& o) { UnkObjBase* t = p; p = o.p; o.p = t; }
     void reset(UnkObjBase* q) { UnkOwner(q).swap(*this); }
 };
-struct TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon : CC_0034E650 {
+struct TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon : CC_CVector_57 {
     UnkOwner unkm;
     u8 unkt[144 - 0x5C - 4];
-    TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon() { UnkOwner t(new CC_00260DA0()); t.swap(unkm); }
+    TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon() { UnkOwner t(new CC_CVector_26()); t.swap(unkm); }
     virtual ~TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon();
 };
 struct boost_detail_sp_counted_impl_p_TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon : boost_detail_sp_counted_base {

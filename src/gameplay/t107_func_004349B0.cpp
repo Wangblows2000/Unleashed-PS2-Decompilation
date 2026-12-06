@@ -73,11 +73,11 @@ struct UnkSndHold_004349B0 {
 };
 #ifndef DEF_CD_003D7AE0
 #define DEF_CD_003D7AE0
-struct CD_003D7AE0 { u8 d[0x20]; ~CD_003D7AE0(); };
+struct CD_NNModel { u8 d[0x20]; ~CD_NNModel(); };
 #endif
 #ifndef DEF_CD_000DA130
 #define DEF_CD_000DA130
-struct CD_000DA130 { u8 d[4]; ~CD_000DA130(); };
+struct CD_NNTexList { u8 d[4]; ~CD_NNTexList(); };
 #endif
 struct UnkP_004349B0 {
     u8 unk0[0x1C];
@@ -98,18 +98,18 @@ struct UnkQ_004349B0 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_004349B0, UnkQ_004349B0 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_004349B0, UnkQ_004349B0 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimSonicIvy : CD_001089E0 {
+struct GimSonicIvy : CD_Gimmick {
     u8 pad0[0x170 - 0x4C];
     u8 flag;
 #if 0x1A8 - (0x170 + 1) > 0
     u8 pad1[0x1A8 - (0x170 + 1)];
 #endif
-    CD_003D7AE0 m0[5];
-    CD_000DA130 m1;
+    CD_NNModel m0[5];
+    CD_NNTexList m1;
 #if 0x280 - (0x248 + 4) > 0
     u8 pad3[0x280 - (0x248 + 4)];
 #endif

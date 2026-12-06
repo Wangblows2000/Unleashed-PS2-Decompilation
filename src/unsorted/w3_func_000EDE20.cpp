@@ -3,12 +3,12 @@
  * Class names are placeholders (C_<vtable address>, CC_<out-of-line constructor address>); member names unknown.
  */
 #include "common.h"
-struct CC_000EDE60 {
+struct CC_CMessageTypeGet {
     u8 unk0[0xC];
-    CC_000EDE60();
-    virtual ~CC_000EDE60();
+    CC_CMessageTypeGet();
+    virtual ~CC_CMessageTypeGet();
 };
-struct Message_MsgIsDead : CC_000EDE60 {
+struct Message_MsgIsDead : CC_CMessageTypeGet {
     Message_MsgIsDead();
     virtual ~Message_MsgIsDead();
 };

@@ -10,25 +10,25 @@ struct Hd {
         return p;
     }
 };
-class CC_00594890 : public Hd { char pad[0x30]; public: CC_00594890(f32, const Col&); };
-class CC_0059DE20 : public Hd { char pad[0x20]; public: CC_0059DE20(f32); };
-struct O { char pad[0x20]; CC_00594890* a[4]; CC_0059DE20* b[4]; CC_00594890* c[4]; CC_0059DE20* d[4]; };
+class CC_hkpBoxShape : public Hd { char pad[0x30]; public: CC_hkpBoxShape(f32, const Col&); };
+class CC_hkpSphereShape : public Hd { char pad[0x20]; public: CC_hkpSphereShape(f32); };
+struct O { char pad[0x20]; CC_hkpBoxShape* a[4]; CC_hkpSphereShape* b[4]; CC_hkpBoxShape* c[4]; CC_hkpSphereShape* d[4]; };
 extern "C" void StaticGimEvilBox_CreateShapes(O* s) {
-    s->a[0] = new CC_00594890(0.0f, Col(0.75f, 0.74f, 0.75f, 0.0f));
-    s->a[1] = new CC_00594890(0.0f, Col(0.75f, 0.74f, 0.75f, 0.0f));
-    s->a[2] = new CC_00594890(0.0f, Col(0.5f, 0.89f, 0.5f, 0.0f));
-    s->a[3] = new CC_00594890(0.0f, Col(0.5f, 0.89f, 0.5f, 0.0f));
-    s->b[0] = new CC_0059DE20(0.74f);
-    s->b[1] = new CC_0059DE20(0.74f);
-    s->b[2] = new CC_0059DE20(0.89f);
-    s->b[3] = new CC_0059DE20(0.89f);
-    s->c[0] = new CC_00594890(D_008711E0, Col(0.7f, 0.05f, 0.7f, 0.0f));
-    s->c[1] = new CC_00594890(D_008711E0, Col(0.7f, 0.05f, 0.7f, 0.0f));
-    s->c[2] = new CC_00594890(D_008711E0, Col(0.45f, 0.05f, 0.45f, 0.0f));
-    s->c[3] = new CC_00594890(D_008711E0, Col(0.45f, 0.05f, 0.45f, 0.0f));
-    s->d[0] = new CC_0059DE20(0.65f);
-    s->d[1] = new CC_0059DE20(0.65f);
-    s->d[2] = new CC_0059DE20(0.4f);
-    s->d[3] = new CC_0059DE20(0.4f);
+    s->a[0] = new CC_hkpBoxShape(0.0f, Col(0.75f, 0.74f, 0.75f, 0.0f));
+    s->a[1] = new CC_hkpBoxShape(0.0f, Col(0.75f, 0.74f, 0.75f, 0.0f));
+    s->a[2] = new CC_hkpBoxShape(0.0f, Col(0.5f, 0.89f, 0.5f, 0.0f));
+    s->a[3] = new CC_hkpBoxShape(0.0f, Col(0.5f, 0.89f, 0.5f, 0.0f));
+    s->b[0] = new CC_hkpSphereShape(0.74f);
+    s->b[1] = new CC_hkpSphereShape(0.74f);
+    s->b[2] = new CC_hkpSphereShape(0.89f);
+    s->b[3] = new CC_hkpSphereShape(0.89f);
+    s->c[0] = new CC_hkpBoxShape(D_008711E0, Col(0.7f, 0.05f, 0.7f, 0.0f));
+    s->c[1] = new CC_hkpBoxShape(D_008711E0, Col(0.7f, 0.05f, 0.7f, 0.0f));
+    s->c[2] = new CC_hkpBoxShape(D_008711E0, Col(0.45f, 0.05f, 0.45f, 0.0f));
+    s->c[3] = new CC_hkpBoxShape(D_008711E0, Col(0.45f, 0.05f, 0.45f, 0.0f));
+    s->d[0] = new CC_hkpSphereShape(0.65f);
+    s->d[1] = new CC_hkpSphereShape(0.65f);
+    s->d[2] = new CC_hkpSphereShape(0.4f);
+    s->d[3] = new CC_hkpSphereShape(0.4f);
 }
 /* StaticGimEvilBox_CreateShapes was func_004CE220 (address 0x004CE220); evidence: analysis/naming/names.csv */

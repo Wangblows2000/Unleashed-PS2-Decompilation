@@ -17,9 +17,9 @@ struct Name937E40 {
     ~Name937E40() { func_008D3660(this, -1); }
 };
 extern "C" void* func_00552A30(void* heap, unsigned int n, s32 tag);
-struct CC_00595780 {
+struct CC_hkpCapsuleShape {
     u8 raw[0x40];
-    CC_00595780(const Q937E40& a, const Q937E40& b, f32 f);
+    CC_hkpCapsuleShape(const Q937E40& a, const Q937E40& b, f32 f);
     static void* operator new(unsigned int n, void* heap, s32 tag) {
         void* p = func_00552A30(heap, n, tag);
         ((u16*)p)[2] = n;
@@ -32,7 +32,7 @@ struct O937E40 {
     C_008621F8 v520;
     u8 pad530[0x5A0 - 0x530];
     u8 m5A0[0x62C - 0x5A0];
-    CC_00595780* p62C;
+    CC_hkpCapsuleShape* p62C;
     u8 pad630[0x66C - 0x630];
     s32 w66C;
     C_008621F8 v670;
@@ -65,7 +65,7 @@ C_008621F8 func_001FA620(const M937E40& m, const C_008621F8& v);
 void func_001F92E0(C_008621F8* v, const C_008621F8& b);
 f32 func_001F94F0(const C_008621F8* a, const C_008621F8* b);
 void func_0023AD20(O937E40* s);
-s32 func_0023AD70(O937E40* s, const Name937E40& n, CC_00595780* p, void* d, void* m);
+s32 func_0023AD70(O937E40* s, const Name937E40& n, CC_hkpCapsuleShape* p, void* d, void* m);
 void func_00937210(O937E40* s);
 C_008621F8 func_001F9D00(const void* m);
 C_008621F8 func_001F9C80(const void* m);
@@ -76,8 +76,8 @@ void func_001F94D0(C_008621F8* v, f32 f);
 void Vec3_Normalize(C_008621F8* v);
 void func_009382F0(O937E40* s);
 }
-inline CC_00595780* Make() {
-    return new (D_00872F58, 0x26) CC_00595780(Q937E40(0.0f, 0.2f, 0.0f, 0.0f), Q937E40(0.0f, 1.5f, 0.0f, 0.0f), 0.3f);
+inline CC_hkpCapsuleShape* Make() {
+    return new (D_00872F58, 0x26) CC_hkpCapsuleShape(Q937E40(0.0f, 0.2f, 0.0f, 0.0f), Q937E40(0.0f, 1.5f, 0.0f, 0.0f), 0.3f);
 }
 extern "C" void func_00937E40(O937E40* s) {
     func_008CF260(&s->v670, s->v680);

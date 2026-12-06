@@ -1,24 +1,24 @@
 #include "common.h"
-class CC_000E4520 { public: char pad[0x1C]; virtual void v0() {} CC_000E4520(); };
-struct CC_000D2930 { char pad[0x2C]; CC_000D2930(); };
-struct CC_000DACB0 { char pad[0x140]; CC_000DACB0(); };
-struct CC_0039BCD0 { char pad[0x150]; CC_0039BCD0(); };
-struct CC_000DA100 { char pad[0x18]; CC_000DA100(); };
+class CC_TObject { public: char pad[0x1C]; virtual void v0() {} CC_TObject(); };
+struct CC_DisplayerBase_2 { char pad[0x2C]; CC_DisplayerBase_2(); };
+struct CC_NNMotionObject { char pad[0x140]; CC_NNMotionObject(); };
+struct CC_NNOptMotionObject { char pad[0x150]; CC_NNOptMotionObject(); };
+struct CC_NNTexList { char pad[0x18]; CC_NNTexList(); };
 struct CC_0020EDC0 { char pad[0x18]; CC_0020EDC0(); };
-struct CC_003517C0 { char pad[0xE8]; CC_003517C0(); };
+struct CC_CVector_58 { char pad[0xE8]; CC_CVector_58(); };
 extern "C" void func_001F94C0(void*);
 class CVector { public: char pad[0xC]; virtual void v0(); CVector() { func_001F94C0(this); } };
 extern "C" void func_004D6AA0(void*);
 extern "C" void func_004D5130(void*);
-class clConsoleModel : public CC_000E4520 {
+class clConsoleModel : public CC_TObject {
 public:
-    CC_000D2930 m20, m4C, m78;
+    CC_DisplayerBase_2 m20, m4C, m78;
     char g[0xC];
-    CC_000DACB0 mB0;
-    CC_0039BCD0 m1F0;
-    CC_000DA100 m340;
+    CC_NNMotionObject mB0;
+    CC_NNOptMotionObject m1F0;
+    CC_NNTexList m340;
     CC_0020EDC0 m358;
-    CC_003517C0 m370;
+    CC_CVector_58 m370;
     s32 f458, f45C, f460;
     char g2[0x6C];
     CVector v4D0;

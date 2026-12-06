@@ -3,18 +3,18 @@
 
 /* SLUS_218.46 0x001F3610 (124 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of CAreaRoot (vtable 0084F3E0, vptr at +28) : CD_000E45D0 (destructor out of
+// Family template: MW C++ virtual destructor of CAreaRoot (vtable 0084F3E0, vptr at +28) : CD_TObject (destructor out of
 // line, flags 0) with a member array at +48 of 64 elements of 32 bytes whose destructor CD_001F33D0 is out of line
 // (destroyed with __destroy_arr). Deleting path calls operator delete (__dl__FPv). Placeholder class names.
 // SYMBOL: __dt__9CAreaRootFv
 #include "common.h"
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
 #if 28 > 0
     u8 unk0[28];
 #endif
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
 };
 #endif
 #ifndef DEF_CD_001F33D0
@@ -24,7 +24,7 @@ struct CD_001F33D0 {
     ~CD_001F33D0();
 };
 #endif
-struct CAreaRoot : CD_000E45D0 {
+struct CAreaRoot : CD_TObject {
     virtual ~CAreaRoot();
 #if 48 - 28 - 4 > 0
     u8 pad0[48 - 28 - 4];

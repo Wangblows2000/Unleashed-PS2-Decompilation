@@ -1,6 +1,6 @@
 #include "common.h"
 // Creates an object from a descriptor (TENTATIVE): fills a local descriptor (func_005D16F0, type 7, ref r),
-// allocates a CC_005D07D0 from heap D_00872F58, releases one reference of r, registers the object
+// allocates a CC_hkpRigidBody from heap D_00872F58, releases one reference of r, registers the object
 // (func_00214CB0, func_005F4340), calls virtual slot 3 with a, sets name D_007C6280 and notifies D_00872F48.
 extern "C" void* func_00552A30(void* heap, u32 size, s32 tag);
 extern void* D_00872F58;
@@ -19,9 +19,9 @@ struct T85Desc_0022CAD0 {
     u8 type;
     char padB1[0xF];
 };
-struct CC_005D07D0 {
+struct CC_hkpRigidBody {
     u8 raw[0x200];
-    CC_005D07D0(T85Desc_0022CAD0* d);
+    CC_hkpRigidBody(T85Desc_0022CAD0* d);
     static void* operator new(unsigned int n) {
         void* p = func_00552A30(D_00872F58, n, 0x2C);
         ((u16*)p)[2] = n;
@@ -36,8 +36,8 @@ public:
     virtual void v3(void* a);
 };
 extern "C" void func_005D16F0(T85Desc_0022CAD0* d);
-extern "C" void func_00214CB0(UnkVirt_0022CAD0* s, CC_005D07D0* o);
-extern "C" void func_005F4340(CC_005D07D0* o);
+extern "C" void func_00214CB0(UnkVirt_0022CAD0* s, CC_hkpRigidBody* o);
+extern "C" void func_005F4340(CC_hkpRigidBody* o);
 extern "C" void func_000DCC90(void* s, const char* t);
 extern "C" void func_00201C40(UnkVirt_0022CAD0* s, void* n);
 extern "C" void func_000D2760(void* s, s32 f);
@@ -48,7 +48,7 @@ extern "C" void func_0022CAD0(UnkVirt_0022CAD0* self, UnkVirt_0022CAD0_R* r, voi
     func_005D16F0(&d);
     d.type = 7;
     d.r = r;
-    CC_005D07D0* o = new CC_005D07D0(&d);
+    CC_hkpRigidBody* o = new CC_hkpRigidBody(&d);
     if (r->h4 != 0) {
         if (--r->h6 == 0) delete r;
     }

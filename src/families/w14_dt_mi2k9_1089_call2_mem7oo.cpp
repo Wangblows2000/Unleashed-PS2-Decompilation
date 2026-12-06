@@ -3,9 +3,9 @@
 
 /* SLUS_218.46 0x004C42F0 (208 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of GimCommonIFPlayItem (vtable 0085BF70) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimCommonIFPlayItem (vtable 0085BF70) : CD_Gimmick (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: func_004C46F0(this);
-// func_004C4660(this). Members (out of line, flags -1): two groups of CD_003D7AE0, CD_000DA130, CD_003D7EA0 at +420/452/476 and
+// func_004C4660(this). Members (out of line, flags -1): two groups of CD_NNModel, CD_NNTexList, CD_NNMotion at +420/452/476 and
 // +516/548/572, then CD_002F3970 at +620. Class names are placeholders.
 // SYMBOL: __dt__19GimCommonIFPlayItemFv
 #include "common.h"
@@ -14,23 +14,23 @@ extern "C" void func_004C46F0(void* self);
 extern "C" void func_004C4660(void* self);
 #ifndef DEF_CD_003D7AE0
 #define DEF_CD_003D7AE0
-struct CD_003D7AE0 {
+struct CD_NNModel {
     u8 unk0[452 - 420];
-    ~CD_003D7AE0();
+    ~CD_NNModel();
 };
 #endif
 #ifndef DEF_CD_000DA130
 #define DEF_CD_000DA130
-struct CD_000DA130 {
+struct CD_NNTexList {
     u8 unk0[476 - 452];
-    ~CD_000DA130();
+    ~CD_NNTexList();
 };
 #endif
 #ifndef DEF_CD_003D7EA0
 #define DEF_CD_003D7EA0
-struct CD_003D7EA0 {
+struct CD_NNMotion {
     u32 unk0;
-    ~CD_003D7EA0();
+    ~CD_NNMotion();
 };
 #endif
 #ifndef DEF_CD_002F3970
@@ -59,19 +59,19 @@ struct UnkQ_004C42F0 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_004C42F0, UnkQ_004C42F0 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_004C42F0, UnkQ_004C42F0 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimCommonIFPlayItem : CD_001089E0 {
+struct GimCommonIFPlayItem : CD_Gimmick {
     u8 pad0[420 - 0x4C];
-    CD_003D7AE0 m0;
-    CD_000DA130 m1;
-    CD_003D7EA0 m2;
+    CD_NNModel m0;
+    CD_NNTexList m1;
+    CD_NNMotion m2;
     u8 pad1[W14PAD(516 - 476 - 4)];
-    CD_003D7AE0 m3;
-    CD_000DA130 m4;
-    CD_003D7EA0 m5;
+    CD_NNModel m3;
+    CD_NNTexList m4;
+    CD_NNMotion m5;
     u8 pad2[W14PAD(620 - 572 - 4)];
     CD_002F3970 m6;
     virtual ~GimCommonIFPlayItem();

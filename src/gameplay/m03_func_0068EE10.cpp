@@ -8,8 +8,8 @@ extern "C" void func_000D02D0();
 extern "C" void func_00539F80(void* p, void (*f)(), void* o);
 extern "C" void* func_000D6BD0(u32 n);
 struct NB68 { static void* operator new(unsigned int n) { return func_000D6BD0(n); } };
-class CC_0068F1D0 : public NB68 { public: char pad[0x98]; CC_0068F1D0(); };
-class CC_006904B0 : public NB68 { public: char pad[0x98]; CC_006904B0(); };
+class CC_CChangeProgressive : public NB68 { public: char pad[0x98]; CC_CChangeProgressive(); };
+class CC_CChangePAL_NTSC : public NB68 { public: char pad[0x98]; CC_CChangePAL_NTSC(); };
 inline char* inst() {
     if (D_00872C08 == 0) {
         if (D_00872C04 == 0) {
@@ -24,9 +24,9 @@ inline char* inst() {
 extern "C" void* func_0068EE10() {
     switch (*(s8*)(inst() + 5)) {
     case 1:
-        return new CC_0068F1D0;
+        return new CC_CChangeProgressive;
     case 2:
-        return new CC_006904B0;
+        return new CC_CChangePAL_NTSC;
     }
     return 0;
 }

@@ -12,11 +12,11 @@
 #include "common.h"
 #ifndef DEF_CD_000DBD90
 #define DEF_CD_000DBD90
-struct CD_000DBD90 {
+struct CD_NNObject {
 #if 0 > 0
     u8 unk0[0];
 #endif
-    virtual ~CD_000DBD90();
+    virtual ~CD_NNObject();
     virtual void unk_v1();
 };
 #endif
@@ -31,7 +31,7 @@ struct CVector {
 #endif
 #ifndef DEF_C_00851800
 #define DEF_C_00851800
-struct NNhkMotionObject : CD_000DBD90 {
+struct NNhkMotionObject : CD_NNObject {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif

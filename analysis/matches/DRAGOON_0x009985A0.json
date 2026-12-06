@@ -19,7 +19,7 @@
     "D_0087440C": "0x0087440C",
     "D_0099C600": "0x0099C600",
     "D_0099D710": "0x0099D710",
-    "__ct__11CC_003783C0Fv": "0x003783C0",
+    "__ct__16CC_EnemyShotBaseFv": "0x003783C0",
     "__vt__10C_0086E170": "0x0086E170",
     "__vt__25clsBossEggDragoonIceChill": "0x0086EAA0",
     "func_00109F00": "0x00109F00",
@@ -32,7 +32,7 @@
     {
       "offset": "0x20",
       "type": "R_MIPS_26",
-      "symbol": "__ct__11CC_003783C0Fv"
+      "symbol": "__ct__16CC_EnemyShotBaseFv"
     },
     {
       "offset": "0x28",
@@ -357,11 +357,11 @@
     "executable_sha256": "d92b121e4d49570d3cc3b7d21c2e06268f9212e3dd815dee132cea03956b9988",
     "original_bytes_sha256": "b7a697aea489ebbb42c07c6f18e05694bac936e6df470ede0c9112bcc6c6fc97",
     "source": "src/overlays/t23_func_009985A0.cpp",
-    "source_sha256": "d3b8c0112e9867734c10bea919c1e8d92643501ea99a9a1b9c06caf31d395c01",
+    "source_sha256": "ee91aafe64a97f06bbcfc54580a712eba7352a110bd5a55f3a0c6bc18b0767c4",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "6b8857fca52cf472e42bcfe44c68a33408da4ac361577cb5c36c48b6db2da8e7",
+    "object_sha256": "dd4ebf2090be4529af7e2d40f9c61e3dedbb0a43dbfb10fe949b43a1b1d101ed",
     "compiled_function_sha256": "86e10a5b9064474e0a4a7ea55c1a449ab86aeda1f7cd9cf7d2aee66cdac5f879"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

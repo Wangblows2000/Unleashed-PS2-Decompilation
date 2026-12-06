@@ -23,11 +23,11 @@ struct UnkA_0099B180 {
     virtual void a5(); virtual void a6(); virtual void a7(); virtual void a8(); virtual void a9();
 };
 struct UnkB_0099B180 { char pad[0x28]; virtual void b0(); };
-struct CC_00277820 : public UnkA_0099B180, public UnkB_0099B180 {
+struct CC_Enemy_2 : public UnkA_0099B180, public UnkB_0099B180 {
     char p4C[0x4D0 - 0x4C]; u8 m4D0[0x40]; u8 p510[0x10]; C_0086FC70 v520; u8 p530[0x590 - 0x530];
-    CC_00277820(s32, f32, f32);
+    CC_Enemy_2(s32, f32, f32);
 };
-struct CC_000D2930 { char b[0x2C]; CC_000D2930(); };
+struct CC_DisplayerBase_2 { char b[0x2C]; CC_DisplayerBase_2(); };
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void CMessageManager_Construct(void* obj);
 extern "C" void CMessageManager_Destruct(void* obj, s32 flags);
@@ -66,13 +66,13 @@ static inline void* Mgr() {
     return D_00873234;
 }
 struct Q { u8 b[0x40]; };
-class BossDarkGaiaThonicThunder : public CC_00277820 {
+class BossDarkGaiaThonicThunder : public CC_Enemy_2 {
 public:
-    CC_000D2930 o590; s32 u5BC; s32 u5C0; u8 p5C4[0x5D0 - 0x5C4];
+    CC_DisplayerBase_2 o590; s32 u5BC; s32 u5C0; u8 p5C4[0x5D0 - 0x5C4];
     P2 p; s32 u600; u8 p604[0x610 - 0x604]; C_0086FC70 v610; s32 p620; s32 u624; s32 u628; s32 p62C; s32 u630; s32 u634; u8 b638;
     BossDarkGaiaThonicThunder(const P2& src);
 };
-BossDarkGaiaThonicThunder::BossDarkGaiaThonicThunder(const P2& src) : CC_00277820(0, 0.0f, 0.0f), u5BC(0), u5C0(0), p(src), b638(0) {
+BossDarkGaiaThonicThunder::BossDarkGaiaThonicThunder(const P2& src) : CC_Enemy_2(0, 0.0f, 0.0f), u5BC(0), u5C0(0), p(src), b638(0) {
     func_00109F00(Mgr2(), 1, (UnkB_0099B180*)this);
     u634 = 1;
     u600 = 0;

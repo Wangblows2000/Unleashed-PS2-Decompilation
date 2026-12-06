@@ -3,21 +3,21 @@
 
 /* SLUS_218.46 0x004CA010 (140 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of GimRing2 (vtable 0085C2D0) deriving from CD_001089E0 (destructor out of
+// Family template: MW C++ virtual destructor of GimRing2 (vtable 0085C2D0) deriving from CD_Gimmick (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (vptr at 28, destructor plus 9 more virtual functions,
 // so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). User body: func_004CA1E0(this). Members with
-// out-of-line destructors (flags -1): CD_003D7AE0 at +412 and CD_000DA130 at +444.
+// out-of-line destructors (flags -1): CD_NNModel at +412 and CD_NNTexList at +444.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>); virtual names unknown.
 // SYMBOL: __dt__8GimRing2Fv
 #include "common.h"
 extern "C" void func_004CA1E0(void* self);
 #ifndef DEF_CD_003D7AE0
 #define DEF_CD_003D7AE0
-struct CD_003D7AE0 { s32 unk0; ~CD_003D7AE0(); };
+struct CD_NNModel { s32 unk0; ~CD_NNModel(); };
 #endif
 #ifndef DEF_CD_000DA130
 #define DEF_CD_000DA130
-struct CD_000DA130 { s32 unk0; ~CD_000DA130(); };
+struct CD_NNTexList { s32 unk0; ~CD_NNTexList(); };
 #endif
 struct UnkP_004CA010 {
 #if 28 > 0
@@ -42,16 +42,16 @@ struct UnkQ_004CA010 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_004CA010, UnkQ_004CA010 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_004CA010, UnkQ_004CA010 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimRing2 : CD_001089E0 {
+struct GimRing2 : CD_Gimmick {
     virtual ~GimRing2();
     u8 pad0[412 - 72 - 4];
-    CD_003D7AE0 a;
+    CD_NNModel a;
     u8 pad1[444 - 412 - 4];
-    CD_000DA130 b;
+    CD_NNTexList b;
 };
 GimRing2::~GimRing2() {
     func_004CA1E0(this);

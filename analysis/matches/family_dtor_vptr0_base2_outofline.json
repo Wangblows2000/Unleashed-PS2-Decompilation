@@ -2,7 +2,7 @@
  "template": "src/templates/dtor_vptr0_base2_outofline.cpp",
  "template_sha256": "c931adaf7ef21dd7aa4965eabb0ccb7c48235d920e8782b5ad6f6144953a48ab",
  "generated_source": "src/families/dtor_vptr0_base2_outofline.cpp",
- "generated_source_sha256": "fe0b93624cc16c9ebb2ec63613a25afa73fa5d51335f0fe1a6e9ae51532c2ffb",
+ "generated_source_sha256": "d6b1b1606e0ea9c5739007d785ed49144a109ceffcde7fa8630add4f3e806680",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s",
@@ -82,7 +82,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_0013ED80Fv": "0x0013ED80",
+    "__dt__15CD_SQRefCountedFv": "0x0013ED80",
     "__vt__11SQDelegable": "0x0084B1B0",
     "__vt__13SQCollectable": "0x0084B0A0"
    },

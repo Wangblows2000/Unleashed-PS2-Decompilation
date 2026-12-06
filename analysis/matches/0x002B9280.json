@@ -10,11 +10,11 @@
   "words_total": 52,
   "reasons": [],
   "symbols": {
+    "__dt__10CD_TObjectFv": "0x000E45D0",
     "__dt__11CD_000D2760Fv": "0x000D2760",
-    "__dt__11CD_000D2850Fv": "0x000D2850",
-    "__dt__11CD_000E45D0Fv": "0x000E45D0",
     "__dt__11CD_002BD000Fv": "0x002BD000",
-    "__dt__11CD_003171F0Fv": "0x003171F0",
+    "__dt__12CD_CVectorSqFv": "0x003171F0",
+    "__dt__16CD_DisplayerBaseFv": "0x000D2850",
     "__vt__10FreeCursor": "0x00852B60",
     "func_000D6BF0": "0x000D6BF0"
   },
@@ -37,7 +37,7 @@
     {
       "offset": "0x58",
       "type": "R_MIPS_26",
-      "symbol": "__dt__11CD_003171F0Fv"
+      "symbol": "__dt__12CD_CVectorSqFv"
     },
     {
       "offset": "0x70",
@@ -52,12 +52,12 @@
     {
       "offset": "0x88",
       "type": "R_MIPS_26",
-      "symbol": "__dt__11CD_000D2850Fv"
+      "symbol": "__dt__16CD_DisplayerBaseFv"
     },
     {
       "offset": "0x94",
       "type": "R_MIPS_26",
-      "symbol": "__dt__11CD_000E45D0Fv"
+      "symbol": "__dt__10CD_TObjectFv"
     },
     {
       "offset": "0xac",
@@ -117,11 +117,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "ce8d37c2b3e21d943a426bc6dd7c27b140b23f8a9a7966c7f8d8ebb77ba3f851",
     "source": "src/gameplay/t67_func_002B9280.cpp",
-    "source_sha256": "d98afb7df2d806499c69fbe3e37bb79e0baf0d3de41f9f4cf4c5f5ad6d111775",
+    "source_sha256": "9d1868f9b48b764069b9229a9fa12dc5ff4d791a724529847bb2725562557f66",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "ccf88fc363b272e0e6711de32c3d62d0ee0cc2cd3f5ef987bb046a9bf6098a71",
+    "object_sha256": "0d6223f1af452bb53c19a3e4e962073f506ce16a9f3057634cebd17895133d57",
     "compiled_function_sha256": "7388ecd9fb6d0553cd936130b78777cf2d70b1df7122f1d72d0b987720815144"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

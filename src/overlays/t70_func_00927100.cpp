@@ -1,6 +1,6 @@
 #include "common.h"
 struct T70Y { s32 a, b; };
-class CD_001F4700 { public: CD_001F4700() {} ~CD_001F4700(); s32 h; T70Y y; };
+class CD_SquirrelObject { public: CD_SquirrelObject() {} ~CD_SquirrelObject(); s32 h; T70Y y; };
 struct T70Z { s8 v; };
 struct E3 { s32 flag; s32 type; f32 val; s16 h; };
 struct E2 { E3* p; s32 n; };
@@ -38,19 +38,19 @@ extern char D_00944B28[];
 extern char D_00944B30[];
 void func_00926F80(void* self, void* src);
 s32 func_001F5230(void* src, const char* key);
-CD_001F4700 func_001F5340(void* src, const char* key);
-s32 SqObject_GetSize(const CD_001F4700& t);
-CD_001F4700 SquirrelObject_GetValueInt(const CD_001F4700& t, s32 i);
+CD_SquirrelObject func_001F5340(void* src, const char* key);
+s32 SqObject_GetSize(const CD_SquirrelObject& t);
+CD_SquirrelObject SquirrelObject_GetValueInt(const CD_SquirrelObject& t, s32 i);
 void sq_pushobject(void* d, T70Y y);
 s32 func_001F44C0(T70Z c, void* d, s32 n);
 void func_00119B70(void* d);
 void* func_000D6BE0(int n);
 void func_0067ECC8(void* p, s32 v, s32 n);
 s32 func_002A4170(void* self, void* src, const char* key, s32 def);
-f32 func_002A36E0(void* self, const CD_001F4700& t, const char* k1, const char* k2, f32 def);
-s32 func_002A4650(void* self, const CD_001F4700& t, const char* key, s32 def);
+f32 func_002A36E0(void* self, const CD_SquirrelObject& t, const char* k1, const char* k2, f32 def);
+s32 func_002A4650(void* self, const CD_SquirrelObject& t, const char* key, s32 def);
 }
-static inline s32 get_int(const CD_001F4700& t) {
+static inline s32 get_int(const CD_SquirrelObject& t) {
     sq_pushobject(D_00872F70, t.y);
     s32 v = func_001F44C0(T70Z(), D_00872F70, -1);
     func_00119B70(D_00872F70);
@@ -67,7 +67,7 @@ extern "C" void EnmBigChaser_CBigChaserParam_vfunc00_ENM_DAY(S_00927100* self, v
     }
     self->i60 = func_002A4170(self, src, D_00944A98, 0);
     if (func_001F5230(src, D_00944AA8)) {
-        CD_001F4700 t = func_001F5340(src, D_00944AA8);
+        CD_SquirrelObject t = func_001F5340(src, D_00944AA8);
         self->f20 = func_002A36E0(self, t, D_00944AB8, D_00944AC8, 0.0f);
         self->f24 = func_002A36E0(self, t, D_00944AB8, D_00944AD0, 1.0f);
         self->f28 = func_002A36E0(self, t, D_00944AB8, D_00944AD8, -14.0f);
@@ -76,7 +76,7 @@ extern "C" void EnmBigChaser_CBigChaserParam_vfunc00_ENM_DAY(S_00927100* self, v
         self->f38 = func_002A36E0(self, t, D_00944AE0, D_00944AD8, 0.0f);
     }
     if (func_001F5230(src, D_00944AF0)) {
-        CD_001F4700 t = func_001F5340(src, D_00944AF0);
+        CD_SquirrelObject t = func_001F5340(src, D_00944AF0);
         self->f40 = func_002A36E0(self, t, D_00944AB8, D_00944AC8, 0.0f);
         self->f44 = func_002A36E0(self, t, D_00944AB8, D_00944AD0, 1.0f);
         self->f48 = func_002A36E0(self, t, D_00944AB8, D_00944AD8, -14.0f);
@@ -85,7 +85,7 @@ extern "C" void EnmBigChaser_CBigChaserParam_vfunc00_ENM_DAY(S_00927100* self, v
         self->f58 = func_002A36E0(self, t, D_00944AE0, D_00944AD8, 0.0f);
     }
     if (func_001F5230(src, D_00944B08)) {
-        CD_001F4700 t = func_001F5340(src, D_00944B08);
+        CD_SquirrelObject t = func_001F5340(src, D_00944B08);
         self->n10 = SqObject_GetSize(t);
         if (self->n10 > 0) {
             self->p0C = (E2*)func_000D6BE0(self->n10 << 3);
@@ -98,7 +98,7 @@ extern "C" void EnmBigChaser_CBigChaserParam_vfunc00_ENM_DAY(S_00927100* self, v
                     func_0067ECC8(e2->p, 0, e2->n << 4);
                     E3* e3 = e2->p;
                     for (s32 k = 0; k < e2->n; k++, e3++) {
-                        CD_001F4700 c = SquirrelObject_GetValueInt(SquirrelObject_GetValueInt(t, j), k);
+                        CD_SquirrelObject c = SquirrelObject_GetValueInt(SquirrelObject_GetValueInt(t, j), k);
                         e3->type = func_002A4650(self, c, D_00944B18, -1);
                         e3->val = (f32)func_002A4650(self, c, D_00944B28, -1);
                         e3->h = func_002A4650(self, c, D_00944B30, e3->type == 5 ? 0xB4 : 0);

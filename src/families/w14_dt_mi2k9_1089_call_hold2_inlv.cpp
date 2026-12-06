@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x004C7190 (208 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template (offsets fixed): MW C++ virtual destructor of GimEntrLight2 (vtable 0085C0C0) : CD_001089E0 (out of line,
+// Family template (offsets fixed): MW C++ virtual destructor of GimEntrLight2 (vtable 0085C0C0) : CD_Gimmick (out of line,
 // flags 0; two polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body:
 // func_004C7340(this). Members: +0x1C0 a holder (inline destructor) with two objects of class CVector (16 bytes, vptr
 // +0xC, inline empty destructor) at +0x10 and +0x20; +0x200 a holder with one CVector at +0. Class names are
@@ -48,11 +48,11 @@ struct UnkQ_004C7190 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_004C7190, UnkQ_004C7190 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_004C7190, UnkQ_004C7190 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimEntrLight2 : CD_001089E0 {
+struct GimEntrLight2 : CD_Gimmick {
     u8 pad0[0x1C0 - 0x4C];
     UnkW1_004C7190 w1;
     UnkW2_004C7190 w2;

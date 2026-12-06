@@ -18,15 +18,15 @@ struct Planes { void* data; s32 size; u32 cap; Planes() : data(0), size(0), cap(
 extern "C" void* D_00872F58;
 extern "C" void* func_00552A30(void* m, u32 n, s32 cls);
 extern "C" void func_006461B0(SV* sv, Geom* g, Planes* p, s32 n);
-class CC_005992B0 {
+class CC_hkpConvexVerticesShape {
 public:
-    CC_005992B0(const SV& sv, const Planes& p, f32 r);
+    CC_hkpConvexVerticesShape(const SV& sv, const Planes& p, f32 r);
     void* operator new(unsigned int n) { void* b = func_00552A30(D_00872F58, n, 0x26); ((u16*)b)[2] = n; return b; }
     char pad[0x10];
     f32 f10;
     char pad14[0x60 - 0x14];
 };
-extern "C" void func_0023A650(CC_005992B0** out, f32* verts) {
+extern "C" void func_0023A650(CC_hkpConvexVerticesShape** out, f32* verts) {
     Vec v;
     for (u32 i = 0; i < 8; i++) {
         f32* p = verts + i * 4;
@@ -44,7 +44,7 @@ extern "C" void func_0023A650(CC_005992B0** out, f32* verts) {
     sv.stride = 16;
     sv.num = geom.verts.size;
     sv.verts = (f32*)geom.verts.data;
-    CC_005992B0* s = new CC_005992B0(sv, planes, 0.05f);
+    CC_hkpConvexVerticesShape* s = new CC_hkpConvexVerticesShape(sv, planes, 0.05f);
     *out = s;
     s->f10 = 0.01f;
 }

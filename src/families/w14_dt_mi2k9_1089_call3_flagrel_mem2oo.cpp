@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x00465450 (212 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of GimEvilDamagable (vtable 00859ED0) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimEvilDamagable (vtable 00859ED0) : CD_Gimmick (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: func_004658D0(this); func_00465890(this); func_004656B0(this);
 // then the shared-flag release (u8 flag at +368; global count D_00873788; func_000FAF80(&D_00897E30) at zero; global u8
-// D_00873784 cleared; flag cleared). Members (out of line, flags -1): CD_003D7AE0 at +420, CD_000DA130 at +452.
+// D_00873784 cleared; flag cleared). Members (out of line, flags -1): CD_NNModel at +420, CD_NNTexList at +452.
 // Class names are placeholders.
 // SYMBOL: __dt__16GimEvilDamagableFv
 #include "common.h"
@@ -19,16 +19,16 @@ extern u8 D_00873784;
 extern "C" void func_000FAF80(void* p);
 #ifndef DEF_CD_003D7AE0
 #define DEF_CD_003D7AE0
-struct CD_003D7AE0 {
+struct CD_NNModel {
     u8 unk0[452 - 420];
-    ~CD_003D7AE0();
+    ~CD_NNModel();
 };
 #endif
 #ifndef DEF_CD_000DA130
 #define DEF_CD_000DA130
-struct CD_000DA130 {
+struct CD_NNTexList {
     u32 unk0;
-    ~CD_000DA130();
+    ~CD_NNTexList();
 };
 #endif
 struct UnkP_00465450 {
@@ -50,16 +50,16 @@ struct UnkQ_00465450 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_00465450, UnkQ_00465450 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_00465450, UnkQ_00465450 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimEvilDamagable : CD_001089E0 {
+struct GimEvilDamagable : CD_Gimmick {
     u8 pad0[368 - 0x4C];
     u8 flag;
     u8 pad1[420 - 368 - 1];
-    CD_003D7AE0 m0;
-    CD_000DA130 m1;
+    CD_NNModel m0;
+    CD_NNTexList m1;
     virtual ~GimEvilDamagable();
 };
 GimEvilDamagable::~GimEvilDamagable() {

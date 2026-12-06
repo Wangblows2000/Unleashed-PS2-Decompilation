@@ -2,8 +2,8 @@
 extern void* D_00872F58;
 extern "C" u8 D_00819360[];
 extern "C" void* func_00552A30(void*, u32, s32);
-struct CC_005427A0 {
-    virtual ~CC_005427A0();
+struct CC_hkaDefaultAnimationControl {
+    virtual ~CC_hkaDefaultAnimationControl();
     u16 size;
     s16 ref;
     u8 pad8[0x30 - 8];
@@ -14,13 +14,13 @@ struct CC_005427A0 {
     f32 f70, f74;
     s32 x78;
     u8 pad7C[0x90 - 0x7C];
-    CC_005427A0(void* a, s32 b, s32 c);
+    CC_hkaDefaultAnimationControl(void* a, s32 b, s32 c);
     void* operator new(unsigned int n) { void* p = func_00552A30(D_00872F58, n, 0x3B); *(u16*)((char*)p + 4) = n; return p; }
     void release() { if (size) { if (--ref == 0) delete this; } }
     s8 idle() { return x78 == 0 && f74 != 0.0f; }
     void flip() { f32 v; if (idle()) v = 1.0f - f74; else v = 0.0f; f74 = v; }
 };
-typedef CC_005427A0 X;
+typedef CC_hkaDefaultAnimationControl X;
 struct R { u8 pad[8]; void** p8; u8 padC[4]; void** p10; };
 struct D { u8 pad[0x14]; s32 x14; s32 x18; };
 struct S { u8 pad[0x2C]; void* p2C; u8 pad30[8]; void** p38; void** p3C; X** p40; };

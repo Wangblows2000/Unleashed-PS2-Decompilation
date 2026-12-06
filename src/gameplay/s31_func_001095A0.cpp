@@ -5,7 +5,7 @@ class CVector { public: f32 x, y, z; CVector(f32 a, f32 b, f32 c) : x(a), y(b), 
 struct A0 { char pad[0x20]; };
 struct B1 { char pad[4]; };
 struct Self1095A0 : A0, B1 { char rest[0x13C - 0x24 + 0x20]; };
-class CC_0020EFE0 { public: virtual void v0(); char pad[0x1AC]; CC_0020EFE0(B1* b, int a, void* c, void* d, int e, void* f); };
+class CC_CCharacterProxy { public: virtual void v0(); char pad[0x1AC]; CC_CCharacterProxy(B1* b, int a, void* c, void* d, int e, void* f); };
 extern "C" int func_001F0E10(int a, int b, int* c);
 extern "C" void func_00212E30(void* p, void* q);
 extern "C" void func_00109BB0(void* it, void* a, void* b, void* c);
@@ -16,12 +16,12 @@ struct It { int a; };
 extern "C" int func_001095A0(Self1095A0* self, int a1, int a2) {
     int x;
     int y;
-    CC_0020EFE0* v;
+    CC_CCharacterProxy* v;
     It it1; char* p1;
     It it2; char* p2;
     It it3; char* p3;
     y = func_001F0E10(a1, a2, &x);
-    v = new CC_0020EFE0(self, y, D_007C2DD0, D_007C2DC0, D_00872F94, D_007C2DD0);
+    v = new CC_CCharacterProxy(self, y, D_007C2DD0, D_007C2DC0, D_00872F94, D_007C2DD0);
     func_00212E30(v, &CVector(0.0f, 1.0f, 0.0f));
     p1 = (char*)self + 0x140;
     func_00109BB0(&it1, (char*)self + 0x13C, &p1, &x);

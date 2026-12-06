@@ -25,16 +25,16 @@ static inline int get_00691910() {
 class B1_00691910 { public: char pad[0x1C]; virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); };
 class B1b_00691910 : public B1_00691910 { public: char pad2[0x48 - 0x20]; };
 class B2_00691910 { public: virtual void w0(); };
-class CC_00108940 : public B1b_00691910, public B2_00691910 { public: CC_00108940(u32*, int); };
+class CC_Gimmick_2 : public B1b_00691910, public B2_00691910 { public: CC_Gimmick_2(u32*, int); };
 struct W15_00691910 { u32 w[15]; };
-class GimSonicCollision2 : public CC_00108940 {
+class GimSonicCollision2 : public CC_Gimmick_2 {
 public:
     char pad3[0x170 - 0x4C];
     W15_00691910 m170;
     u8 b1AC, b1AD, b1AE, b1AF;
     GimSonicCollision2(u32* src);
 };
-GimSonicCollision2::GimSonicCollision2(u32* src) : CC_00108940(src, get_00691910()) {
+GimSonicCollision2::GimSonicCollision2(u32* src) : CC_Gimmick_2(src, get_00691910()) {
     m170 = *(W15_00691910*)src;
     b1AC = 0;
     b1AD = 0;

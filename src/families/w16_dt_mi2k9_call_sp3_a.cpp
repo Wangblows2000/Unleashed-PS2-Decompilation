@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x002323F0 (424 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template (layout of w16_dt_mi2k9_flagrel_sp3_a: shared_ptr at 0x114, 0x120, 0x128): MW C++ virtual destructor of CObjPathBase (vtable 00850B60) : CD_00241210 (out of line, flags 0; two
+// Family template (layout of w16_dt_mi2k9_flagrel_sp3_a: shared_ptr at 0x114, 0x120, 0x128): MW C++ virtual destructor of CObjPathBase (vtable 00850B60) : CD_CTransformObject_3 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48); base layout as in
 // w14_dt_mi2k9_base1oo_flagrel_meminl_memoo). User body: one call
 // of the out-of-line member func_00232E00(this) (cleanup).
@@ -62,11 +62,11 @@ struct UnkQ_002323F0 {
 };
 #ifndef DEF_CD_00241210
 #define DEF_CD_00241210
-struct CD_00241210 : UnkP_002323F0, UnkQ_002323F0 {
-    virtual ~CD_00241210();
+struct CD_CTransformObject_3 : UnkP_002323F0, UnkQ_002323F0 {
+    virtual ~CD_CTransformObject_3();
 };
 #endif
-struct CObjPathBase : CD_00241210 {
+struct CObjPathBase : CD_CTransformObject_3 {
     u8 pad0[0x110 - 0x4C];
     u8 flag_unused;
 #if 0x114 - 0x110 - 1 > 0

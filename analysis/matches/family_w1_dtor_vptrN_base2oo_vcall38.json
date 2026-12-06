@@ -2,7 +2,7 @@
  "template": "src/templates/w1_dtor_vptrN_base2oo_vcall38.cpp",
  "template_sha256": "9d77d328945653b9a95f8044dc4643d781fcc2d52613f35e71145b6d7b02b18f",
  "generated_source": "src/families/w1_dtor_vptrN_base2oo_vcall38.cpp",
- "generated_source_sha256": "a1096d545e20b5beac755aa11a7bffd3c76f4d665741b8a24a69d6d4e168e1dd",
+ "generated_source_sha256": "3a418711eeb19d7aafaa2b9a34f9de459d8085f9032888adf58ce6d4980fa307",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -23,7 +23,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000E45D0Fv": "0x000E45D0",
+    "__dt__10CD_TObjectFv": "0x000E45D0",
     "__vt__14CParticleState": "0x00853060",
     "__vt__17CSonicEffectBoost": "0x00852F70"
    },
@@ -43,7 +43,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000E45D0Fv": "0x000E45D0",
+    "__dt__10CD_TObjectFv": "0x000E45D0",
     "__vt__14CParticleState": "0x00853060",
     "__vt__26CSonicEffectStompingFollow": "0x00852FC0"
    },
@@ -63,7 +63,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000E45D0Fv": "0x000E45D0",
+    "__dt__10CD_TObjectFv": "0x000E45D0",
     "__vt__14CParticleState": "0x00853060",
     "__vt__20CSonicEffectStomping": "0x00853010"
    },
@@ -83,7 +83,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000E45D0Fv": "0x000E45D0",
+    "__dt__10CD_TObjectFv": "0x000E45D0",
     "__vt__14CParticleState": "0x00853060",
     "__vt__22CSonicEffectNormalLand": "0x00853190"
    },
@@ -103,7 +103,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000E45D0Fv": "0x000E45D0",
+    "__dt__10CD_TObjectFv": "0x000E45D0",
     "__vt__14CParticleState": "0x00853060",
     "__vt__15CSonicEffectRun": "0x008536D0"
    },
@@ -123,7 +123,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000E45D0Fv": "0x000E45D0",
+    "__dt__10CD_TObjectFv": "0x000E45D0",
     "__vt__14CParticleState": "0x00853060",
     "__vt__18CSonicEffectBrakeS": "0x00853720"
    },
@@ -143,7 +143,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000E45D0Fv": "0x000E45D0",
+    "__dt__10CD_TObjectFv": "0x000E45D0",
     "__vt__14CParticleState": "0x00853060",
     "__vt__26CSonicEffectLightSpeedDash": "0x008537F0"
    },
@@ -163,7 +163,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000E45D0Fv": "0x000E45D0",
+    "__dt__10CD_TObjectFv": "0x000E45D0",
     "__vt__14CParticleState": "0x00853060",
     "__vt__24CSonicEffectHomingAttack": "0x008558A0"
    },
@@ -183,7 +183,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000E45D0Fv": "0x000E45D0",
+    "__dt__10CD_TObjectFv": "0x000E45D0",
     "__vt__14CParticleState": "0x00853060",
     "__vt__22CSonicEffectGrindSpark": "0x008558F0"
    },
@@ -203,7 +203,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000E45D0Fv": "0x000E45D0",
+    "__dt__10CD_TObjectFv": "0x000E45D0",
     "__vt__14CParticleState": "0x00853060",
     "__vt__24CSonicEffectRubHandSpark": "0x00855940"
    },
@@ -223,7 +223,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000E45D0Fv": "0x000E45D0",
+    "__dt__10CD_TObjectFv": "0x000E45D0",
     "__vt__14CParticleState": "0x00853060",
     "__vt__16CSonicEffectSpin": "0x00855EB0"
    },
@@ -243,7 +243,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000E45D0Fv": "0x000E45D0",
+    "__dt__10CD_TObjectFv": "0x000E45D0",
     "__vt__14CParticleState": "0x00853060",
     "__vt__24CSonicEffectBoostOnWater": "0x00856BF0"
    },
@@ -263,7 +263,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000E45D0Fv": "0x000E45D0",
+    "__dt__10CD_TObjectFv": "0x000E45D0",
     "__vt__14CParticleState": "0x00853060",
     "__vt__18CSonicEffectRipple": "0x00856DC0"
    },
@@ -283,7 +283,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000E45D0Fv": "0x000E45D0",
+    "__dt__10CD_TObjectFv": "0x000E45D0",
     "__vt__14CParticleState": "0x00853060",
     "__vt__16CSonicEffectWalk": "0x00857420"
    },
@@ -303,7 +303,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000E45D0Fv": "0x000E45D0",
+    "__dt__10CD_TObjectFv": "0x000E45D0",
     "__vt__14CParticleState": "0x00853060",
     "__vt__22CSonicEffectDriftSpark": "0x00858B90"
    },
@@ -323,7 +323,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000E45D0Fv": "0x000E45D0",
+    "__dt__10CD_TObjectFv": "0x000E45D0",
     "__vt__14CParticleState": "0x00853060",
     "__vt__22CSonicEffectInvincible": "0x0085A790"
    },
@@ -343,7 +343,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000E45D0Fv": "0x000E45D0",
+    "__dt__10CD_TObjectFv": "0x000E45D0",
     "__vt__14CParticleState": "0x00853060",
     "__vt__19CSonicEffectHitMark": "0x0085BEB0"
    },
@@ -363,7 +363,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000E45D0Fv": "0x000E45D0",
+    "__dt__10CD_TObjectFv": "0x000E45D0",
     "__vt__14CParticleState": "0x00853060",
     "__vt__21CSonicEffectWaterWalk": "0x0085D090"
    },
@@ -383,7 +383,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000E45D0Fv": "0x000E45D0",
+    "__dt__10CD_TObjectFv": "0x000E45D0",
     "__vt__14CParticleState": "0x00853060",
     "__vt__23CSonicEffectFreezeBreak": "0x0085D250"
    },
@@ -403,7 +403,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000E45D0Fv": "0x000E45D0",
+    "__dt__10CD_TObjectFv": "0x000E45D0",
     "__vt__14CParticleState": "0x00853060",
     "__vt__27CSonicEffectReactionSuccess": "0x00861EE0"
    },

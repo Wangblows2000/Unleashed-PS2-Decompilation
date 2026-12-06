@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_64533bc1_264.cpp",
  "template_sha256": "55d61d19bee026ebff1cb24185f003005e0500315fd4e26937395df9ae7ac752",
  "generated_source": "src/families/w1_a2_64533bc1_264.cpp",
- "generated_source_sha256": "fabc50a9e2127d2bd4f0ffb4d34a180f22a137fac45e0dd88157fe454abfe303",
+ "generated_source_sha256": "5d594ad4c8aa892068a586bf6449ece7b431b8bcdb731624a87618bfe66c4e28",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -66,7 +66,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_002BD140Fv": "0x002BD140",
+    "__dt__15CD_CPyramidBaseFv": "0x002BD140",
     "__vt__11CPyramidBar": "0x00852BD0",
     "__vt__7CVector": "0x0084A2C0"
    },

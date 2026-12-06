@@ -10,8 +10,8 @@ class R { public: virtual ~R(); u16 u4; s16 u6; };
 class A1 { public: char pad1[0x1C]; virtual ~A1(); virtual void a1(); virtual void a2(); virtual void a3();
     virtual void a4(); virtual void a5(); virtual void a6(); virtual void a7(); virtual void a8(); virtual void a9(); };
 class A2 { public: char pad2[0x28]; virtual void w0(); };
-class CD_00277AB0 : public A1, public A2 { public: ~CD_00277AB0(); };
-class CDarkGaiaSecondRock : public CD_00277AB0 {
+class CD_Enemy : public A1, public A2 { public: ~CD_Enemy(); };
+class CDarkGaiaSecondRock : public CD_Enemy {
 public:
     char pad3[0x590 - 0x4C];
     u8 b590;

@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__11CD_001D0110Fv
+// SYMBOL: __dt__13CD_CVector_27Fv
 #include "common.h"
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
@@ -26,14 +26,14 @@ struct UnkObj1_001D0110 {
 #endif
     CVector m2;
 };
-struct CD_001D0110 {
-    ~CD_001D0110();
+struct CD_CVector_27 {
+    ~CD_CVector_27();
 #if (64) - (0) > 0
     u8 pad1[(64) - (0)];
 #endif
     UnkObj1_001D0110 m3;
 };
-CD_001D0110::~CD_001D0110() {}
+CD_CVector_27::~CD_CVector_27() {}
 #endif
 
 /* SLUS_218.46 0x001DE910 (104 bytes) */
@@ -43,7 +43,7 @@ CD_001D0110::~CD_001D0110() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__11CD_001DE910Fv
+// SYMBOL: __dt__13CD_CVector_28Fv
 #include "common.h"
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
@@ -61,14 +61,14 @@ struct UnkObj1_001DE910 {
 #endif
     CVector m2;
 };
-struct CD_001DE910 {
-    ~CD_001DE910();
+struct CD_CVector_28 {
+    ~CD_CVector_28();
 #if (16) - (0) > 0
     u8 pad1[(16) - (0)];
 #endif
     UnkObj1_001DE910 m3;
 };
-CD_001DE910::~CD_001DE910() {}
+CD_CVector_28::~CD_CVector_28() {}
 #endif
 
 /* SLUS_218.46 0x001DE980 (104 bytes) */
@@ -78,7 +78,7 @@ CD_001DE910::~CD_001DE910() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__11CD_001DE980Fv
+// SYMBOL: __dt__13CD_CVector_29Fv
 #include "common.h"
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
@@ -96,12 +96,12 @@ struct UnkObj1_001DE980 {
 #endif
     CVector m2;
 };
-struct CD_001DE980 {
-    ~CD_001DE980();
+struct CD_CVector_29 {
+    ~CD_CVector_29();
 #if (16) - (0) > 0
     u8 pad1[(16) - (0)];
 #endif
     UnkObj1_001DE980 m3;
 };
-CD_001DE980::~CD_001DE980() {}
+CD_CVector_29::~CD_CVector_29() {}
 #endif

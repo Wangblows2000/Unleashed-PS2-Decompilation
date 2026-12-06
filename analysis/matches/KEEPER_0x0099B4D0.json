@@ -14,8 +14,8 @@
     "D_008744C4": "0x008744C4",
     "D_008744C8": "0x008744C8",
     "D_0099F7D0": "0x0099F7D0",
-    "__dt__11CD_000D2850Fv": "0x000D2850",
-    "__dt__11CD_00277AB0Fv": "0x00277AB0",
+    "__dt__16CD_DisplayerBaseFv": "0x000D2850",
+    "__dt__8CD_EnemyFv": "0x00277AB0",
     "__vt__10C_0086FC70": "0x0086FC70",
     "__vt__25BossDarkGaiaThonicThunder": "0x0086FD90",
     "func_000D6BF0": "0x000D6BF0",
@@ -116,12 +116,12 @@
     {
       "offset": "0x154",
       "type": "R_MIPS_26",
-      "symbol": "__dt__11CD_000D2850Fv"
+      "symbol": "__dt__16CD_DisplayerBaseFv"
     },
     {
       "offset": "0x160",
       "type": "R_MIPS_26",
-      "symbol": "__dt__11CD_00277AB0Fv"
+      "symbol": "__dt__8CD_EnemyFv"
     },
     {
       "offset": "0x178",
@@ -241,11 +241,11 @@
     "executable_sha256": "fb0287538e53a2031a4c67eed7608f3a9f7383c1be63c0caacc3e4be23cfbd95",
     "original_bytes_sha256": "7547991a94ee2bd56a74625d1de0dca57e0aa2d9cd2875b29a94824e36800590",
     "source": "src/overlays/t14_func_0099B4D0.cpp",
-    "source_sha256": "5f2de52cbfe2005234fe912dd4fa6032df9b40ae034230026513045eab32c3d2",
+    "source_sha256": "ce7a409276d0572cd537df0f4d7b2edc0b6581c36cb29909dd88863ea695fa61",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "11a37b5fada7c3455eb6025e97bb1a2488d6417290862439c4baa78d3d97bc34",
+    "object_sha256": "003f266cdc3c9c641a87779ef13944e10096071f17e331fed6d53c96549ae78d",
     "compiled_function_sha256": "177a874be1b73f06c4c5862593be2f70bf138997719500859911b7518399289e"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

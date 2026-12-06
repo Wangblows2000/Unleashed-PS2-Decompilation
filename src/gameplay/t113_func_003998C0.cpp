@@ -69,9 +69,9 @@ struct UnkSharedPtr {
 class CVector { public: f32 x, y, z; virtual ~CVector() {} };
 typedef CVector V;
 extern "C" void* func_000D6BD0(unsigned int n);
-struct CC_00448FB0 {
+struct CC_GimSonicBreakablePiece {
     u8 pad[0x1A0];
-    CC_00448FB0(void* a, const V& b, void* c, f32 f);
+    CC_GimSonicBreakablePiece(void* a, const V& b, void* c, f32 f);
     static void* operator new(unsigned int n) { return func_000D6BD0(n); }
 };
 struct RC { virtual ~RC(); u16 size; s16 ref; void release() { if (size) { if (--ref == 0) delete this; } } };
@@ -91,7 +91,7 @@ extern "C" s32 func_003998C0(S* self, P* p) {
         InvokeTargetByIdWithFileLine(self->a20, D_007EF880, 0xAD, p->n0, sp);
     }
     void* x = func_001F7D20(D_007EF870[self->x1A0]);
-    new CC_00448FB0(x, func_001F9D00(self->mC0), p->m30, 1.0f);
+    new CC_GimSonicBreakablePiece(x, func_001F9D00(self->mC0), p->m30, 1.0f);
     func_00108F90(self);
     if (self->p1DC) {
         self->p1DC->release();

@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x004098D0 (420 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of GimCommonDoor (vtable 00857D40) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimCommonDoor (vtable 00857D40) : CD_Gimmick (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body:
 // func_00409F10(this); func_00409DC0(this); func_00409BF0(this). Members (out of line, flags -1; classes fixed by
-// address): CD_003D7AE0 at +428, CD_000DA130 at +460, CD_003D7EA0 at +484, a one-slot sound holder
+// address): CD_NNModel at +428, CD_NNTexList at +460, CD_NNMotion at +484, a one-slot sound holder
 // (inline destructor stops the slot handle through the shared sound manager: static D_00874A00, cache
 // D_00873264, guard D_00872C2C, node D_00892000) at +536. Class names are placeholders.
 // SYMBOL: __dt__13GimCommonDoorFv
@@ -82,15 +82,15 @@ struct UnkSndHold_004098D0 {
 };
 #ifndef DEF_CD_003D7AE0
 #define DEF_CD_003D7AE0
-struct CD_003D7AE0 { u8 d[4]; ~CD_003D7AE0(); };
+struct CD_NNModel { u8 d[4]; ~CD_NNModel(); };
 #endif
 #ifndef DEF_CD_000DA130
 #define DEF_CD_000DA130
-struct CD_000DA130 { u8 d[4]; ~CD_000DA130(); };
+struct CD_NNTexList { u8 d[4]; ~CD_NNTexList(); };
 #endif
 #ifndef DEF_CD_003D7EA0
 #define DEF_CD_003D7EA0
-struct CD_003D7EA0 { u8 d[4]; ~CD_003D7EA0(); };
+struct CD_NNMotion { u8 d[4]; ~CD_NNMotion(); };
 #endif
 struct UnkP_004098D0 {
     u8 unk0[0x1C];
@@ -111,23 +111,23 @@ struct UnkQ_004098D0 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_004098D0, UnkQ_004098D0 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_004098D0, UnkQ_004098D0 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimCommonDoor : CD_001089E0 {
+struct GimCommonDoor : CD_Gimmick {
 #if 428 - 0x4C > 0
     u8 pad1[428 - 0x4C];
 #endif
-    CD_003D7AE0 m0;
+    CD_NNModel m0;
 #if 460 - (428 + 4) > 0
     u8 pad2[460 - (428 + 4)];
 #endif
-    CD_000DA130 m1;
+    CD_NNTexList m1;
 #if 484 - (460 + 4) > 0
     u8 pad3[484 - (460 + 4)];
 #endif
-    CD_003D7EA0 m2;
+    CD_NNMotion m2;
 #if 536 - (484 + 4) > 0
     u8 pad4[536 - (484 + 4)];
 #endif
@@ -143,10 +143,10 @@ GimCommonDoor::~GimCommonDoor() {
 
 /* SLUS_218.46 0x0047EDF0 (420 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW C++ virtual destructor of GimEvilDrawbridge (vtable 0085A590) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimEvilDrawbridge (vtable 0085A590) : CD_Gimmick (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body:
 // func_0047F390(this); func_0047F330(this); func_0047F220(this). Members (out of line, flags -1; classes fixed by
-// address): CD_003D7AE0 at +420, CD_000DA130 at +452, CD_003D7EA0 at +476, a one-slot sound holder
+// address): CD_NNModel at +420, CD_NNTexList at +452, CD_NNMotion at +476, a one-slot sound holder
 // (inline destructor stops the slot handle through the shared sound manager: static D_00874A00, cache
 // D_00873264, guard D_00872C2C, node D_00898060) at +528. Class names are placeholders.
 // SYMBOL: __dt__17GimEvilDrawbridgeFv
@@ -222,15 +222,15 @@ struct UnkSndHold_0047EDF0 {
 };
 #ifndef DEF_CD_003D7AE0
 #define DEF_CD_003D7AE0
-struct CD_003D7AE0 { u8 d[4]; ~CD_003D7AE0(); };
+struct CD_NNModel { u8 d[4]; ~CD_NNModel(); };
 #endif
 #ifndef DEF_CD_000DA130
 #define DEF_CD_000DA130
-struct CD_000DA130 { u8 d[4]; ~CD_000DA130(); };
+struct CD_NNTexList { u8 d[4]; ~CD_NNTexList(); };
 #endif
 #ifndef DEF_CD_003D7EA0
 #define DEF_CD_003D7EA0
-struct CD_003D7EA0 { u8 d[4]; ~CD_003D7EA0(); };
+struct CD_NNMotion { u8 d[4]; ~CD_NNMotion(); };
 #endif
 struct UnkP_0047EDF0 {
     u8 unk0[0x1C];
@@ -251,23 +251,23 @@ struct UnkQ_0047EDF0 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_0047EDF0, UnkQ_0047EDF0 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_0047EDF0, UnkQ_0047EDF0 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimEvilDrawbridge : CD_001089E0 {
+struct GimEvilDrawbridge : CD_Gimmick {
 #if 420 - 0x4C > 0
     u8 pad1[420 - 0x4C];
 #endif
-    CD_003D7AE0 m0;
+    CD_NNModel m0;
 #if 452 - (420 + 4) > 0
     u8 pad2[452 - (420 + 4)];
 #endif
-    CD_000DA130 m1;
+    CD_NNTexList m1;
 #if 476 - (452 + 4) > 0
     u8 pad3[476 - (452 + 4)];
 #endif
-    CD_003D7EA0 m2;
+    CD_NNMotion m2;
 #if 528 - (476 + 4) > 0
     u8 pad4[528 - (476 + 4)];
 #endif

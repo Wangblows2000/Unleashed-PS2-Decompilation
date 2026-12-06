@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x004BE090 (112 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of TTextGallery (vtable 0085BDB0, vptr at +28) : CD_000E45D0 (destructor out of
+// Family template: MW C++ virtual destructor of TTextGallery (vtable 0085BDB0, vptr at +28) : CD_TObject (destructor out of
 // line, called with flags 0) with a user body: delete the buffer at +32 (trivial type, no null check) and clear
 // the global D_00873908. Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__12TTextGalleryFv
@@ -14,14 +14,14 @@ struct W7Pod {
 };
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
 #if 28 > 0
     u8 unk0[28];
 #endif
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
 };
 #endif
-struct TTextGallery : CD_000E45D0 {
+struct TTextGallery : CD_TObject {
     virtual ~TTextGallery();
 #if 32 - 28 - 4 > 0
     u8 pad0[32 - 28 - 4];

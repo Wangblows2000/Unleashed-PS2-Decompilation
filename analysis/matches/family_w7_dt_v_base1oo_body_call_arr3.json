@@ -2,7 +2,7 @@
  "template": "src/templates/w7_dt_v_base1oo_body_call_arr3.cpp",
  "template_sha256": "d66ef018300fe2a6040e98ea974af724da2e713e80263cf6dc9ad83bb5905cf3",
  "generated_source": "src/families/w7_dt_v_base1oo_body_call_arr3.cpp",
- "generated_source_sha256": "b88015d92785b6ba4f0db327c57ad9282a2066695e2820f6b4b8693d63ab4e3a",
+ "generated_source_sha256": "766607219d1088522f73424380d50698cbff2a2f89896faa19e0efeee212a6d2",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -24,10 +24,10 @@
    "symbols": {
     "__destroy_arr": "0x005396D0",
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000DA130Fv": "0x000DA130",
-    "__dt__11CD_000E45D0Fv": "0x000E45D0",
-    "__dt__11CD_003D7AE0Fv": "0x003D7AE0",
+    "__dt__10CD_NNModelFv": "0x003D7AE0",
+    "__dt__10CD_TObjectFv": "0x000E45D0",
     "__dt__11CD_003D8580Fv": "0x003D8580",
+    "__dt__12CD_NNTexListFv": "0x000DA130",
     "__vt__23StaticGimSonicDashPanel": "0x00857290",
     "func_003D6D60": "0x003D6D60"
    },

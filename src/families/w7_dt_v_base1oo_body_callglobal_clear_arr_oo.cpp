@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x0047DC90 (152 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template (single layout): MW C++ virtual destructor of CExpUpOrb (vtable 0085A520, vptr at +0x1C) : CD_000E45D0
+// Family template (single layout): MW C++ virtual destructor of CExpUpOrb (vtable 0085A520, vptr at +0x1C) : CD_TObject
 // (destructor out of line, flags 0) with a user body: func_000DA210(&D_00897FE0); D_00873800 = 0. Members: array of 32 x
 // 0x158-byte CD_0047E870 at +0x20 (__destroy_arr) and CD_000FD0C0 at +0x2B20 (out-of-line destructor, flags -1).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
@@ -14,9 +14,9 @@ extern u8 D_00897FE0[];
 extern void* D_00873800;
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
     u8 unk0[0x1C];
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
 };
 #endif
 #ifndef DEF_CD_0047E870
@@ -27,7 +27,7 @@ struct CD_0047E870 { u8 d[0x158]; ~CD_0047E870(); };
 #define DEF_CD_000FD0C0
 struct CD_000FD0C0 { s32 unk0; ~CD_000FD0C0(); };
 #endif
-struct CExpUpOrb : CD_000E45D0 {
+struct CExpUpOrb : CD_TObject {
     virtual ~CExpUpOrb();
     CD_0047E870 a[32];
     CD_000FD0C0 m;

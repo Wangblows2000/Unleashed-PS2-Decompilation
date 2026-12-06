@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x001BF3B0 (196 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template Generated (w14 gen2): MW C++ destructor of CSonic with base CD_00179EE0 (K9 layout)
+// Family template Generated (w14 gen2): MW C++ destructor of CSonic with base CD_CPlayerSpeed (K9 layout)
 // body: ('vthis', 28); ('fr', 912, 1027968, 8913520, 8859392, 8859388); ('call', 1543040)
 // members: . Concrete addresses; class names are placeholders.
 // SYMBOL: __dt__6CSonicFv
@@ -32,11 +32,11 @@ struct UnkQ_X {
 };
 #ifndef DEF_CD_00179EE0
 #define DEF_CD_00179EE0
-struct CD_00179EE0 : UnkP_X, UnkQ_X {
-    virtual ~CD_00179EE0();
+struct CD_CPlayerSpeed : UnkP_X, UnkQ_X {
+    virtual ~CD_CPlayerSpeed();
 };
 #endif
-struct CSonic : CD_00179EE0 {
+struct CSonic : CD_CPlayerSpeed {
     u8 pad0[0x344];
     u8 flag390;
     virtual ~CSonic();

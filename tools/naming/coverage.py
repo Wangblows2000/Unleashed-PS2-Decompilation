@@ -8,6 +8,7 @@ from pathlib import Path
 
 R = Path(__file__).resolve().parents[2]
 ADDR = re.compile(r'(?:func|sym|C|CC|CD|CO|Unk|UnkVirt)_[0-9A-F]{8}')
+# CD_<Class>/CC_<Class> (tools/naming/cdcc.py) count as named
 c, seen = Counter(), set()
 for p in sorted(glob.glob(str(R / 'analysis/matches/*.json'))):
     e = json.load(open(p))

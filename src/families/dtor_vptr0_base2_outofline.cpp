@@ -79,19 +79,19 @@ CCameraController::~CCameraController() {}
 /* SLUS_218.46 0x00116FA0 (112 bytes) */
 #if FAMILY_INSTANCE == 3
 // Family template: MW C++ virtual destructor of SQDelegable (vtable 0084B1B0) : SQCollectable (vtable 0084B0A0, inline empty
-// destructor) : CD_0013ED80 (destructor out of line at 0013ED80, called non-deleting). vptr at offset 0.
+// destructor) : CD_SQRefCounted (destructor out of line at 0013ED80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
 // SYMBOL: __dt__11SQDelegableFv
 #include "common.h"
 
 
-struct CD_0013ED80 {
-    virtual ~CD_0013ED80();
+struct CD_SQRefCounted {
+    virtual ~CD_SQRefCounted();
 };
 
 
 
-struct SQCollectable : CD_0013ED80 {
+struct SQCollectable : CD_SQRefCounted {
     virtual ~SQCollectable() {}
 };
 

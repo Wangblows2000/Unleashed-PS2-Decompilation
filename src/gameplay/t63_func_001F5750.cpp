@@ -11,14 +11,14 @@ extern "C" void func_0015E030(void* L);
 extern "C" void func_00157CE0(void* L);
 extern "C" void func_001F48E0(void* p, int k);
 extern "C" void func_00119B60(void* L, int k);
-class CC_001F46C0 {
+class CC_SquirrelObject {
 public:
     char pad[0xC];
-    CC_001F46C0();
+    CC_SquirrelObject();
     void* operator new(unsigned int n) { return func_000D6BD0(n); }
 };
 extern "C" void* D_00872F70;
-extern "C" CC_001F46C0* D_00872F74;
+extern "C" CC_SquirrelObject* D_00872F74;
 extern "C" void func_001F5750(void* L) {
     if (L == 0) {
         D_00872F70 = func_00116350(0x400);
@@ -33,7 +33,7 @@ extern "C" void func_001F5750(void* L) {
         D_00872F70 = L;
         func_00118F20(D_00872F70);
     }
-    D_00872F74 = new CC_001F46C0;
+    D_00872F74 = new CC_SquirrelObject;
     func_001F48E0(D_00872F74, -1);
     func_00119B60(D_00872F70, 1);
 }

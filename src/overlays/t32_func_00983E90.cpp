@@ -31,7 +31,7 @@ struct CC_0099BF30 {
         f50 = o->f50; f54 = o->f54; f58 = o->f58; f5C = o->f5C; f60 = o->f60; f64 = o->f64;
     }
 };
-struct CC_000D2930 { u8 b[0x2C]; CC_000D2930(); };
+struct CC_DisplayerBase_2 { u8 b[0x2C]; CC_DisplayerBase_2(); };
 class M370 {
 public:
     virtual void a0(); virtual void a1(); virtual void a2(s32);
@@ -48,15 +48,15 @@ public:
     char b2pad[0x28];
     virtual void w0();
 };
-class CC_003783C0 : public B1, public B2 {
+class CC_EnemyShotBase : public B1, public B2 {
 public:
     char p0[0x370 - 0x4C]; M370 m370; u8 m4B0[0x20]; Q m4D0; u8 p510[0x10]; C_0086BA78 u520; u8 p530[0x70];
     C_0086BA78 u5A0; u8 p5B0[0x30]; s32 u5E0, u5E4; u8 p5E8[0xE70 - 0x5E8];
-    CC_003783C0(void*);
+    CC_EnemyShotBase(void*);
 };
-class BossHomingFeather : public CC_003783C0 {
+class BossHomingFeather : public CC_EnemyShotBase {
 public:
-    CC_000D2930 mE70; s32 uE9C; C_0086BA78 uEA0, uEB0; CC_0099BF30 mEC0; u8 uF34;
+    CC_DisplayerBase_2 mE70; s32 uE9C; C_0086BA78 uEA0, uEB0; CC_0099BF30 mEC0; u8 uF34;
     BossHomingFeather(P* a);
 };
 extern void* D_00872D88;
@@ -86,7 +86,7 @@ static inline void* GetX() {
     }
     return D_00872D88;
 }
-BossHomingFeather::BossHomingFeather(P* a) : CC_003783C0(a), uE9C(0), uF34(0) {
+BossHomingFeather::BossHomingFeather(P* a) : CC_EnemyShotBase(a), uE9C(0), uF34(0) {
     func_00109F00(GetX(), 1, this);
     void* g = func_001F7C90(1, 0x17);
     m370.a2(func_000FDA10(func_000FDA10(g, 0), 3)->u14);

@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x0032BCF0 (216 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of GimSonicJumpPole (vtable 00854450) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimSonicJumpPole (vtable 00854450) : CD_Gimmick (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: func_0032C100(this); func_0032BFD0(this);
 // then the shared-flag release (u8 flag at +368; global count D_00873350; func_000FAF80(&D_00886910) at zero; global u8
-// D_0087334C cleared; flag cleared). Members (out of line, flags -1): CD_003D7AE0 at +416, CD_000DA130 at +448,
-// CD_003D7EA0 at +472.
+// D_0087334C cleared; flag cleared). Members (out of line, flags -1): CD_NNModel at +416, CD_NNTexList at +448,
+// CD_NNMotion at +472.
 // Class names are placeholders.
 // SYMBOL: __dt__16GimSonicJumpPoleFv
 #include "common.h"
@@ -19,23 +19,23 @@ extern u8 D_0087334C;
 extern "C" void func_000FAF80(void* p);
 #ifndef DEF_CD_003D7AE0
 #define DEF_CD_003D7AE0
-struct CD_003D7AE0 {
+struct CD_NNModel {
     u8 unk0[448 - 416];
-    ~CD_003D7AE0();
+    ~CD_NNModel();
 };
 #endif
 #ifndef DEF_CD_003D7EA0
 #define DEF_CD_003D7EA0
-struct CD_003D7EA0 {
+struct CD_NNMotion {
     u32 unk0;
-    ~CD_003D7EA0();
+    ~CD_NNMotion();
 };
 #endif
 #ifndef DEF_CD_000DA130
 #define DEF_CD_000DA130
-struct CD_000DA130 {
+struct CD_NNTexList {
     u8 unk0[472 - 448];
-    ~CD_000DA130();
+    ~CD_NNTexList();
 };
 #endif
 struct UnkP_0032BCF0 {
@@ -57,17 +57,17 @@ struct UnkQ_0032BCF0 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_0032BCF0, UnkQ_0032BCF0 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_0032BCF0, UnkQ_0032BCF0 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimSonicJumpPole : CD_001089E0 {
+struct GimSonicJumpPole : CD_Gimmick {
     u8 pad0[368 - 0x4C];
     u8 flag;
     u8 pad1[416 - 368 - 1];
-    CD_003D7AE0 m0;
-    CD_000DA130 m1;
-    CD_003D7EA0 m2;
+    CD_NNModel m0;
+    CD_NNTexList m1;
+    CD_NNMotion m2;
     virtual ~GimSonicJumpPole();
 };
 GimSonicJumpPole::~GimSonicJumpPole() {

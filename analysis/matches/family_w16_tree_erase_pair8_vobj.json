@@ -2,7 +2,7 @@
  "template": "src/templates/w16_tree_erase_pair8_vobj.cpp",
  "template_sha256": "a1511d22349db94fd7ee3850d1f6dd1df247c402f421f8fbb3e1443f3c796dc0",
  "generated_source": "src/families/w16_tree_erase_pair8_vobj.cpp",
- "generated_source_sha256": "f04fa34dccc0d0a4a631dfb6937234420d2495634798dc2371cee9b477a0770e",
+ "generated_source_sha256": "033ad529a526a449704be92e47d9f8c25ac7e425630a41678ae4acfdb654ff4c",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -23,8 +23,8 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_002217D0Fv": "0x002217D0",
     "__dt__11CD_00286430Fv": "0x00286430",
+    "__dt__28CD_CSDLIB_RCPtr_CSDLIB_CNodeFv": "0x002217D0",
     "__vt__25CSDLIB_RCPtr_CSDLIB_CNode": "0x00850380",
     "func_00221560": "0x00221560",
     "func_00221840": "0x00221840",

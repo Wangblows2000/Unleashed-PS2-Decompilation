@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x004491E0 (180 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of GimSonicBreakablePiece (vtable 00859550) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimSonicBreakablePiece (vtable 00859550) : CD_Gimmick (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: func_00449790(this);
 // func_00449470(this); decrement the global count D_008736E8; if the global object pointer D_008736E4 is set and the count
-// reached zero, set bit 0 of its u16 at +4 and clear the pointer. Members (out of line, flags -1): CD_000DA130 at +380. Class names are placeholders.
+// reached zero, set bit 0 of its u16 at +4 and clear the pointer. Members (out of line, flags -1): CD_NNTexList at +380. Class names are placeholders.
 // SYMBOL: __dt__22GimSonicBreakablePieceFv
 #include "common.h"
 extern "C" void func_00449790(void* self);
@@ -19,9 +19,9 @@ extern s32 D_008736E8;
 extern UnkObj_004491E0* D_008736E4;
 #ifndef DEF_CD_000DA130
 #define DEF_CD_000DA130
-struct CD_000DA130 {
+struct CD_NNTexList {
     u32 unk0;
-    ~CD_000DA130();
+    ~CD_NNTexList();
 };
 #endif
 struct UnkP_004491E0 {
@@ -43,13 +43,13 @@ struct UnkQ_004491E0 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_004491E0, UnkQ_004491E0 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_004491E0, UnkQ_004491E0 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimSonicBreakablePiece : CD_001089E0 {
+struct GimSonicBreakablePiece : CD_Gimmick {
     u8 pad0[380 - 0x4C];
-    CD_000DA130 m1;
+    CD_NNTexList m1;
     virtual ~GimSonicBreakablePiece();
 };
 GimSonicBreakablePiece::~GimSonicBreakablePiece() {

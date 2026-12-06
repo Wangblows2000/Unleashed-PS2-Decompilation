@@ -23,9 +23,9 @@ static inline int getv() {
     }
     return func_000E5540(D_00872CD8, 8);
 }
-class CC_00108940 { public: char pad[0x1C]; virtual void v0() {} CC_00108940(void* p, int b); };
+class CC_Gimmick_2 { public: char pad[0x1C]; virtual void v0() {} CC_Gimmick_2(void* p, int b); };
 struct W17 { u32 w[17]; };
-class GimSonicJumpSelector : public CC_00108940 {
+class GimSonicJumpSelector : public CC_Gimmick_2 {
 public:
     char pad2[0x170 - 0x20];
     u8 f170;
@@ -41,7 +41,7 @@ public:
     virtual void v15() {} virtual void v16() {} virtual void v17() {} virtual void v18() {}
     virtual void v19(int, int);
 };
-GimSonicJumpSelector::GimSonicJumpSelector(void* p) : CC_00108940(p, getv()) {
+GimSonicJumpSelector::GimSonicJumpSelector(void* p) : CC_Gimmick_2(p, getv()) {
     *(void**)((char*)this + 0x48) = D_00857A90;
     f170 = 0;
     w174 = *(W17*)p;

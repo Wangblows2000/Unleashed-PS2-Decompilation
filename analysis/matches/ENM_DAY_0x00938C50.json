@@ -18,8 +18,8 @@
     "D_007C2DC0": "0x007C2DC0",
     "D_00872F58": "0x00872F58",
     "D_00872FAC": "0x00872FAC",
-    "__ct__11CC_0020EFE0FP9B2_938C50P11CC_00595780PvPvPvRC10C_008621F8": "0x0020EFE0",
-    "__ct__11CC_00595780FRC7V938C50RC7V938C50f": "0x00595780",
+    "__ct__18CC_CCharacterProxyFP9B2_938C50P18CC_hkpCapsuleShapePvPvPvRC10C_008621F8": "0x0020EFE0",
+    "__ct__18CC_hkpCapsuleShapeFRC7V938C50RC7V938C50f": "0x00595780",
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_008621F8": "0x008621F8",
     "func_002115A0": "0x002115A0",
@@ -47,7 +47,7 @@
     {
       "offset": "0x6c",
       "type": "R_MIPS_26",
-      "symbol": "__ct__11CC_00595780FRC7V938C50RC7V938C50f"
+      "symbol": "__ct__18CC_hkpCapsuleShapeFRC7V938C50RC7V938C50f"
     },
     {
       "offset": "0x80",
@@ -72,7 +72,7 @@
     {
       "offset": "0xd0",
       "type": "R_MIPS_26",
-      "symbol": "__ct__11CC_0020EFE0FP9B2_938C50P11CC_00595780PvPvPvRC10C_008621F8"
+      "symbol": "__ct__18CC_CCharacterProxyFP9B2_938C50P18CC_hkpCapsuleShapePvPvPvRC10C_008621F8"
     },
     {
       "offset": "0xe4",
@@ -257,13 +257,13 @@
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "a20a7f856ef692b43432823020ac318c862725d88ed4e83edcecc24a9f396c7f",
     "source": "src/overlays/t18_func_00938C50.cpp",
-    "source_sha256": "cc02ef03986a8496abcc47f1193d2345f4d17e87e0feb48021f7bd6d22d27dad",
+    "source_sha256": "dcf68c395a30e72a823c54692899b107c4b3b42a48551104e8196305efb6f2f8",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "756ff9c0db1b8a473d5e59d22ced4350dce45da618003dfd56327f68149227a9",
+    "object_sha256": "75716fea5c56a343dcbf1ded49cb6b26c0a8ab30adea4648156edc5b0e929407",
     "compiled_function_sha256": "e4e895e0668f65dccf49c21d311e721980272df27bf34ede7862c198d9538fb1"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

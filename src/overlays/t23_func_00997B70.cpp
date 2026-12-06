@@ -3,9 +3,9 @@ extern "C" void* func_00552A30(void* heap, u32 size, s32 tag);
 extern void* D_00872F58;
 struct C_0086E170 { f32 x, y, z; C_0086E170() {} virtual ~C_0086E170() {} };
 struct V4 { f32 x, y, z, w; V4(f32 a, f32 b, f32 c, f32 d) : x(a), y(b), z(c), w(d) {} };
-struct CC_00595780 {
+struct CC_hkpCapsuleShape {
     u8 raw[0x40];
-    CC_00595780(f32 s, const V4& a, const V4& b);
+    CC_hkpCapsuleShape(f32 s, const V4& a, const V4& b);
     static void* operator new(unsigned int n) {
         void* p = func_00552A30(D_00872F58, n, 0x26);
         ((u16*)p)[2] = n;
@@ -27,7 +27,7 @@ public:
     virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18();
     virtual void v19(s32 a, s32 b);
     u8 p20[0x4D0 - 0x20]; u8 u4D0[0x50]; C_0086E170 u520; u8 p530[0x5A0 - 0x530]; C_0086E170 u5A0;
-    u8 p5B0[0x10]; C_0086E170 u5C0; u8 p5D0[0xE74 - 0x5D0]; E* uE74; CC_00595780* uE78; s32 uE7C;
+    u8 p5B0[0x10]; C_0086E170 u5C0; u8 p5D0[0xE74 - 0x5D0]; E* uE74; CC_hkpCapsuleShape* uE78; s32 uE7C;
 };
 typedef UnkVirt_00997B70 S;
 extern "C" const char* D_0099BC90[];
@@ -39,7 +39,7 @@ extern "C" void Vec3_Normalize(C_0086E170*);
 extern "C" C_0086E170 func_00986D20(const C_0086E170&, f32);
 extern "C" void func_0023AD20(S*);
 extern "C" s32 func_001FEE70(const CC_001FE690&, const CC_001FEA90&);
-extern "C" s32 func_0023AD70(S*, const CO_0098B680_0098C4C0&, CC_00595780*, s32, void*);
+extern "C" s32 func_0023AD70(S*, const CO_0098B680_0098C4C0&, CC_hkpCapsuleShape*, s32, void*);
 extern "C" void func_00989590(E*, s32, s32, s32, void*);
 extern "C" void func_00997B70(S* s) {
     s->v19(4, 0x10003E8);
@@ -49,7 +49,7 @@ extern "C" void func_00997B70(S* s) {
     Vec3_Normalize(&s->u5C0);
     func_00985890(s->u5A0, func_00986D20(s->u5C0, s->uE74->uC84));
     func_0023AD20(s);
-    s->uE78 = new CC_00595780(1.0f, V4(0.0f, 0.0f, 0.0f, 0.0f), V4(0.0f, 1.0f, 0.0f, 0.0f));
+    s->uE78 = new CC_hkpCapsuleShape(1.0f, V4(0.0f, 0.0f, 0.0f, 0.0f), V4(0.0f, 1.0f, 0.0f, 0.0f));
     s32 z = func_001FEE70(CC_001FE690(), CC_001FEA90(0x10, 0xB, 0x12));
     s->uE7C = func_0023AD70(s, CO_0098B680_0098C4C0(D_0099BC90[0]), s->uE78, z, s->u4D0);
     func_00989590(s->uE74, 0x1724AE, 3, -1, &s->u520);

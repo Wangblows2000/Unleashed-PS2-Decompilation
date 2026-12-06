@@ -6,7 +6,7 @@ extern "C" void GimAdsorbRing_Construct(void*, void*, int, f32, f32);
 extern "C" CVector func_001F9D00(void*);
 extern "C" int func_001F81F0(const CVector&, f32);
 void* operator new(unsigned int n) { return func_000D6BD0(n); }
-class CC_0041EEF0 { public: char pad[0x180]; CC_0041EEF0(const CVector&, int); };
+class CC_GimRingGet { public: char pad[0x180]; CC_GimRingGet(const CVector&, int); };
 extern "C" void func_0041DC30(void*, int);
 extern "C" void func_0041DB30(char* self) {
     if (func_001099E0(self, 1)) {
@@ -20,7 +20,7 @@ extern "C" void func_0041DB30(char* self) {
             r = func_001F81F0(t, *(f32*)(self + 0x1A8));
         }
         if (r) {
-            new CC_0041EEF0(func_001F9D00(self + 0xC0), *(int*)(self + 0x1A0));
+            new CC_GimRingGet(func_001F9D00(self + 0xC0), *(int*)(self + 0x1A0));
             func_0041DC30(self, 0);
             *(u16*)(self + 4) |= 1;
         }

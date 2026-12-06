@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x00419600 (168 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of GimTriggerPlaneChangeCamera (vtable 00858330) : CD_0041B560 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimTriggerPlaneChangeCamera (vtable 00858330) : CD_GimTriggerPlane (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)).
 // User body: the shared-flag release (u8 flag at +528; global count D_00873660; func_000FAF80(&D_00892250) when it reaches zero; global u8 D_0087365C cleared; flag
 // cleared). Class names are placeholders; virtual names unknown.
@@ -32,12 +32,12 @@ struct UnkQ_00419600 {
 };
 #ifndef DEF_CD_0041B560
 #define DEF_CD_0041B560
-struct CD_0041B560 : UnkP_00419600, UnkQ_00419600 {
-    virtual ~CD_0041B560();
+struct CD_GimTriggerPlane : UnkP_00419600, UnkQ_00419600 {
+    virtual ~CD_GimTriggerPlane();
     u8 padA[528 - 0x4C];
 };
 #endif
-struct GimTriggerPlaneChangeCamera : CD_0041B560 {
+struct GimTriggerPlaneChangeCamera : CD_GimTriggerPlane {
     u8 flag;
     virtual ~GimTriggerPlaneChangeCamera();
 };
@@ -56,7 +56,7 @@ GimTriggerPlaneChangeCamera::~GimTriggerPlaneChangeCamera() {
 
 /* SLUS_218.46 0x004F5800 (168 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW C++ virtual destructor of GimCommonRestartPoint (vtable 0085D350) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimCommonRestartPoint (vtable 0085D350) : CD_Gimmick (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)).
 // User body: the shared-flag release (u8 flag at +368; global count D_008739D4; func_000FAF80(&D_008989C0) when it reaches zero; global u8 D_008739D0 cleared; flag
 // cleared). Class names are placeholders; virtual names unknown.
@@ -85,12 +85,12 @@ struct UnkQ_004F5800 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_004F5800, UnkQ_004F5800 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_004F5800, UnkQ_004F5800 {
+    virtual ~CD_Gimmick();
     u8 padA[368 - 0x4C];
 };
 #endif
-struct GimCommonRestartPoint : CD_001089E0 {
+struct GimCommonRestartPoint : CD_Gimmick {
     u8 flag;
     virtual ~GimCommonRestartPoint();
 };
@@ -109,7 +109,7 @@ GimCommonRestartPoint::~GimCommonRestartPoint() {
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x009986F0 (168 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: MW C++ virtual destructor of clsBossEggDragoonIceChill (vtable 0086EAA0) : CD_00378480 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of clsBossEggDragoonIceChill (vtable 0086EAA0) : CD_EnemyShotBase (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)).
 // User body: the shared-flag release (u8 flag at +3696; global count D_00874448; func_0098DC30(&D_0099D700) when it reaches zero; global u8 D_00874444 cleared; flag
 // cleared). Class names are placeholders; virtual names unknown.
@@ -138,12 +138,12 @@ struct UnkQ_009986F0 {
 };
 #ifndef DEF_CD_00378480
 #define DEF_CD_00378480
-struct CD_00378480 : UnkP_009986F0, UnkQ_009986F0 {
-    virtual ~CD_00378480();
+struct CD_EnemyShotBase : UnkP_009986F0, UnkQ_009986F0 {
+    virtual ~CD_EnemyShotBase();
     u8 padA[3696 - 0x4C];
 };
 #endif
-struct clsBossEggDragoonIceChill : CD_00378480 {
+struct clsBossEggDragoonIceChill : CD_EnemyShotBase {
     u8 flag;
     virtual ~clsBossEggDragoonIceChill();
 };

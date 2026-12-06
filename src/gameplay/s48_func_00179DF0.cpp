@@ -8,7 +8,7 @@ extern "C" s8 D_00872C48;
 extern "C" void CPlayer_Construct(void*);
 extern "C" void* func_000D6BD0(unsigned int);
 void* operator new(unsigned int n) { return func_000D6BD0(n); }
-class CC_0017B520 { public: char pad[0x24]; CC_0017B520(void*, void*); };
+class CC_CPlayerSpeed_CPostPlayer { public: char pad[0x24]; CC_CPlayerSpeed_CPostPlayer(void*, void*); };
 extern "C" void TMainTask_Construct(void*);
 extern "C" void TMainTask_Destruct();
 extern "C" void func_00539F80(void*, void (*)(), void*);
@@ -34,7 +34,7 @@ extern "C" char* CPlayerSpeed_Construct(char* self) {
     *(s32*)(self + 0x37C) = 0;
     *(s32*)(self + 0x380) = 0;
     *(s32*)(self + 0x384) = 0;
-    *(CC_0017B520**)(self + 0x384) = new CC_0017B520(func_000E5540(getS(), 0xF), self);
+    *(CC_CPlayerSpeed_CPostPlayer**)(self + 0x384) = new CC_CPlayerSpeed_CPostPlayer(func_000E5540(getS(), 0xF), self);
     return self;
 }
 /* CPlayerSpeed_Construct was func_00179DF0 (address 0x00179DF0); evidence: analysis/naming/names.csv */

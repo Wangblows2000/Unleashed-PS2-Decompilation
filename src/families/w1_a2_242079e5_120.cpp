@@ -13,9 +13,9 @@
 extern "C" void func_0068E430(void* self);
 #ifndef DEF_CD_00216D00
 #define DEF_CD_00216D00
-struct CD_00216D00 {
+struct CD_CSDLIB_RCPtr_CSDLIB_CTexList {
     s32 unk0;
-    ~CD_00216D00();
+    ~CD_CSDLIB_RCPtr_CSDLIB_CTexList();
 };
 #endif
 #ifndef DEF_CD_000FD0C0
@@ -34,7 +34,7 @@ struct CD_0068E280 {
 #if (44) - (4) > 0
     u8 pad2[(44) - (4)];
 #endif
-    CD_00216D00* f1;
+    CD_CSDLIB_RCPtr_CSDLIB_CTexList* f1;
 };
 CD_0068E280::~CD_0068E280() {
         func_0068E430(this);

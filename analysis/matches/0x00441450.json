@@ -10,7 +10,7 @@
   "words_total": 20,
   "reasons": [],
   "symbols": {
-    "__ct__11CC_004414F0FP1L": "0x004414F0",
+    "__ct__22CC_GimSonicFerrisWheelFP1L": "0x004414F0",
     "func_000D6BD0": "0x000D6BD0",
     "func_00265B20": "0x00265B20"
   },
@@ -28,7 +28,7 @@
     {
       "offset": "0x3c",
       "type": "R_MIPS_26",
-      "symbol": "__ct__11CC_004414F0FP1L"
+      "symbol": "__ct__22CC_GimSonicFerrisWheelFP1L"
     }
   ],
   "word_diffs": [
@@ -53,13 +53,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "58f164ffe4486d21d77da62d7d91acfcca2e9662df708a86b6e02dae865e4211",
     "source": "src/gameplay/s168_func_00441450.cpp",
-    "source_sha256": "1e1e5d32e4aab16cd50f427af4383072b5069e321e9f296db2d18614ab52944e",
+    "source_sha256": "42d7e7e86a83c5d9e04a3396eb22430511058f3c776ed853a9e7246d1d2c89da",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "368d52d1b2f86e36b865901ab208d931ea6872f792b0dc3f5fef43789986a19b",
+    "object_sha256": "075018fce647e6221922a280c08851856f7e84848867e3c769a0500de9606e38",
     "compiled_function_sha256": "9036abadef8764813947fee766f8eb8995f25bebde7eeb970e23a93d8ef30a16"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

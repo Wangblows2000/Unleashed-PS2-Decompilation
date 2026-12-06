@@ -37,11 +37,11 @@ extern "C" void NNObject_Destruct(void* p, s32 f);
 extern "C" void __construct_array(void* p, void* c, void* d, s32 sz, s32 n);
 struct Arr3 { u8 b[0x54]; Arr3() { __construct_array(this, (void*)NNObject_Construct, (void*)NNObject_Destruct, 0x1C, 3); } };
 struct CO_000DA100_000DA130 { u8 b[0x18]; CO_000DA100_000DA130(); ~CO_000DA100_000DA130(); };
-struct CC_002F36C0 { u8 b[0x30]; CC_002F36C0(); };
+struct CC_CVector_49 { u8 b[0x30]; CC_CVector_49(); };
 class B1 { public: u8 pad[0x1C]; virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); };
 class B2 { public: u8 pad[0x28]; virtual void w0(); };
-class CC_00108840 : public B1, public B2 { public: u8 p4C[0x170 - 0x4C]; CC_00108840(void* h); };
-class BossBarrierDevice : public CC_00108840 {
+class CC_Gimmick : public B1, public B2 { public: u8 p4C[0x170 - 0x4C]; CC_Gimmick(void* h); };
+class BossBarrierDevice : public CC_Gimmick {
 public:
     u8 u170; u8 p171[0x180 - 0x171];
     P m180;
@@ -52,11 +52,11 @@ public:
     Q m230;
     C_0086CAC8 m240;
     s32 m250; s32 m254; f32 m258; u8 p25C[0x260 - 0x25C];
-    CC_002F36C0 m260;
+    CC_CVector_49 m260;
     u8 m290;
     BossBarrierDevice(const P& s);
 };
-BossBarrierDevice::BossBarrierDevice(const P& s) : CC_00108840(func_000E5540(Heap(), 8)), u170(0), m180(s), m21C(0), m220(0), m230(s.q), m240(s.v), m250(0), m258(s.f24) {
+BossBarrierDevice::BossBarrierDevice(const P& s) : CC_Gimmick(func_000E5540(Heap(), 8)), u170(0), m180(s), m21C(0), m220(0), m230(s.q), m240(s.v), m250(0), m258(s.f24) {
     m290 = 0;
     *(char**)this = D_009A5F58[0];
     func_001FA490((char*)this + 0xC0, D_007C2DE0);

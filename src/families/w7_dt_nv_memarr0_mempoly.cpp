@@ -3,16 +3,16 @@
 
 /* SLUS_218.46 0x003F8CC0 (124 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ non-virtual destructor of CD_003F8CC0 with a member array at +0 of 3 elements of 0x10
-// bytes (out-of-line destructor CD_000DB3D0, destroyed with __destroy_arr) and a member at +0x30 of polymorphic class
+// Family template: MW C++ non-virtual destructor of CD_CVector_81 with a member array at +0 of 3 elements of 0x10
+// bytes (out-of-line destructor CD_CVector, destroyed with __destroy_arr) and a member at +0x30 of polymorphic class
 // CVector (inline empty destructor, vptr at +0xC inside). Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__11CD_003F8CC0Fv
+// SYMBOL: __dt__13CD_CVector_81Fv
 #include "common.h"
 #ifndef DEF_CD_000DB3D0
 #define DEF_CD_000DB3D0
-struct CD_000DB3D0 {
+struct CD_CVector {
     u8 d[0x10];
-    ~CD_000DB3D0();
+    ~CD_CVector();
 };
 #endif
 #ifndef DEF_C_0084A2C0
@@ -22,10 +22,10 @@ struct CVector {
     virtual ~CVector() {}
 };
 #endif
-struct CD_003F8CC0 {
-    CD_000DB3D0 a[3];
+struct CD_CVector_81 {
+    CD_CVector a[3];
     CVector m;
-    ~CD_003F8CC0();
+    ~CD_CVector_81();
 };
-CD_003F8CC0::~CD_003F8CC0() {}
+CD_CVector_81::~CD_CVector_81() {}
 #endif

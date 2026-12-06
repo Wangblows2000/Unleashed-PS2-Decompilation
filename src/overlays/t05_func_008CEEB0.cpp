@@ -15,9 +15,9 @@ struct V4 {
     f32 x, y, z, w;
     V4(f32 a, f32 b, f32 c, f32 d) : x(a), y(b), z(c), w(d) {}
 };
-struct CC_00595780 {
+struct CC_hkpCapsuleShape {
     u8 raw[0x40];
-    CC_00595780(f32 r, const V4& a, const V4& b);
+    CC_hkpCapsuleShape(f32 r, const V4& a, const V4& b);
     static void* operator new(unsigned int n) {
         void* p = func_00552A30(D_00872F58, n, 0x26);
         ((u16*)p)[2] = n;
@@ -32,14 +32,14 @@ struct O8CEEB0 : public B0, public B1 {
     V3 unk520;
     V3 unk530;
     u8 pad540[0xA60 - 0x540];
-    CC_00595780* shape;
+    CC_hkpCapsuleShape* shape;
     void* coll;
     const V3& GetA() { return unk520; }
     const V3& GetB() { return unk530; }
 };
-struct CC_0020EFE0 {
+struct CC_CCharacterProxy {
     u8 raw[0x1B0];
-    CC_0020EFE0(B1* owner, CC_00595780* shape, const V3& a, const V3& b, s32 c, const char* d);
+    CC_CCharacterProxy(B1* owner, CC_hkpCapsuleShape* shape, const V3& a, const V3& b, s32 c, const char* d);
 };
 struct CC_001FE690 { u8 b[0x10]; CC_001FE690(); };
 struct CC_001FE960 { u8 b[0x10]; CC_001FE960(s32 a); };
@@ -52,9 +52,9 @@ extern "C" void func_008CEEB0(O8CEEB0* self, f32 a, f32 b) {
     if (self->coll == 0) {
         V4 p0(0.0f, a, 0.0f, 0.0f);
         V4 p1(0.0f, b - a, 0.0f, 0.0f);
-        self->shape = new CC_00595780(a, p0, p1);
+        self->shape = new CC_hkpCapsuleShape(a, p0, p1);
         s32 f = func_001FEF90(D_00872FCC, CC_001FE690(), CC_001FE960(0x13));
-        self->coll = new CC_0020EFE0(self, self->shape, self->GetA(), self->GetB(), f, D_007A7090);
+        self->coll = new CC_CCharacterProxy(self, self->shape, self->GetA(), self->GetB(), f, D_007A7090);
         func_00201C50(self->coll, 0x2002, D_008731BC);
         func_00213000(self->coll, 0.1f);
         func_002115A0(self->coll, C_008621F8(0.0f, 0.0f, 0.0f));

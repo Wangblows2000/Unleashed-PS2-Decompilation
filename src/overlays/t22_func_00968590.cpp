@@ -2,9 +2,9 @@
 extern "C" void* D_00872F58;
 extern "C" void* func_00552A30(void* a, s32 n, s32 c);
 struct V4 { f32 x, y, z, w; V4(f32 a, f32 b, f32 c, f32 d) { x = a; y = b; z = c; w = d; } };
-struct CC_00595780 {
+struct CC_hkpCapsuleShape {
     char pad0[0x40];
-    CC_00595780(const V4& p, const V4& q, f32 r);
+    CC_hkpCapsuleShape(const V4& p, const V4& q, f32 r);
     void* operator new(u32 n) { void* p = func_00552A30(D_00872F58, n, 0x26); ((u16*)p)[2] = n; return p; }
 };
 class CO_008D6760_008D7720 {
@@ -25,7 +25,7 @@ public:
 };
 struct S : public UnkVirt_00968590 {
     char pad0[0xC54 - 0x20];
-    CC_00595780* pC54;
+    CC_hkpCapsuleShape* pC54;
 };
 struct CC_001FE730 { u32 w[4]; CC_001FE730(s32 n); };
 struct CC_001FE6E0 { u32 w[4]; CC_001FE6E0(); };
@@ -39,10 +39,10 @@ extern "C" void func_0023AD70(S* self, CO_008D6760_008D7720* c, void* p, void* h
 extern "C" void func_0023B0A0(S* self, s32 n);
 static inline void* makeH2() { return func_001FEE70(CC_001FE730(0x23), CC_001FE6E0()); }
 static inline void* makeH() { return makeH2(); }
-static inline CC_00595780* makeShape() {
+static inline CC_hkpCapsuleShape* makeShape() {
     V4 a(0.0f, D_00870684, 0.0f, 0.0f);
     V4 b(0.0f, D_00870468, 0.0f, 0.0f);
-    return new CC_00595780(a, b, D_00870648);
+    return new CC_hkpCapsuleShape(a, b, D_00870648);
 }
 extern "C" void func_00968590(S* self) {
     if (self->pC54 == 0) {

@@ -2,7 +2,7 @@
  "template": "src/templates/w14_dt_mi2k9_base1oo_count_release_global.cpp",
  "template_sha256": "33e8229007a7f26ad8a941ba63fc8874317d092038dfc8598426d13c9500c92d",
  "generated_source": "src/families/w14_dt_mi2k9_base1oo_count_release_global.cpp",
- "generated_source_sha256": "934443717c2b41a406800a63a90a91ebc01164e3564fbf4795411a15aeca10c6",
+ "generated_source_sha256": "0a2b27c1c59bd8c874526bdb5fae88b9ac3c40f444c54fda51f353ead7e4648b",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -25,7 +25,7 @@
     "D_0087354C": "0x0087354C",
     "D_00873550": "0x00873550",
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_001089E0Fv": "0x001089E0",
+    "__dt__10CD_GimmickFv": "0x001089E0",
     "__vt__17GimSonicDashPanel": "0x00857220"
    },
    "original_bytes_sha256": "f04c44d8e5cb5b64f2b39455246133b56549e993be6afd622f7632dbf945cfa1",

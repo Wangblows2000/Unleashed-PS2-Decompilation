@@ -49,9 +49,9 @@ struct CC_002DAA20 {
     CC_002DAA20();
 };
 extern "C" void* func_000D6BD0(unsigned int n);
-struct CC_002D9CB0 {
+struct CC_EnemyShot {
     u8 raw[0x140];
-    CC_002D9CB0(const CC_002DAA20& p);
+    CC_EnemyShot(const CC_002DAA20& p);
     static void* operator new(unsigned int n) { return func_000D6BD0(n); }
 };
 class UnkVirt_008E5360 {
@@ -144,7 +144,7 @@ extern "C" void EnmSpinnerBase_CStateAttack_vfunc05_ENM_DAY(S8E5360* self) {
             p.u84 = o->unkA1C;
             p.u90 = 0;
             p.u94 = 0;
-            new CC_002D9CB0(p);
+            new CC_EnemyShot(p);
             self->unk64 = func_002AF780(GetMgr(), 0x62, &m, o, 1);
             func_008E2E80(o, 3);
             self->unk60 = 1;

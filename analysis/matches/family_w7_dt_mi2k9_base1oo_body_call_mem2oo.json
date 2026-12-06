@@ -2,7 +2,7 @@
  "template": "src/templates/w7_dt_mi2k9_base1oo_body_call_mem2oo.cpp",
  "template_sha256": "ede85494aa7e978a94751f0acca34c27a3de0db9ac88cc0abacbbf56ac442e13",
  "generated_source": "src/families/w7_dt_mi2k9_base1oo_body_call_mem2oo.cpp",
- "generated_source_sha256": "a66fb7f08183f78b8c4ae10ed40a05fe8ee5fb0ffb5181ec1177f76e2d6f1cd2",
+ "generated_source_sha256": "17edef847de03c3428144484c55d32aab4e7a03d17157c4cb740604515696157",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -23,9 +23,9 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000DA130Fv": "0x000DA130",
-    "__dt__11CD_001089E0Fv": "0x001089E0",
-    "__dt__11CD_003D7AE0Fv": "0x003D7AE0",
+    "__dt__10CD_GimmickFv": "0x001089E0",
+    "__dt__10CD_NNModelFv": "0x003D7AE0",
+    "__dt__12CD_NNTexListFv": "0x000DA130",
     "__vt__8GimRing2": "0x0085C2D0",
     "func_004CA1E0": "0x004CA1E0"
    },

@@ -2,15 +2,15 @@
 struct L { char pad[0x2C]; int f2C; int f30; int f34; int f38; int f3C; };
 extern "C" void func_00265B20(L* l, int n, int id, void* o);
 extern "C" void* func_000D6BD0(unsigned int n);
-class CC_00460980 {
+class CC_GimEvilNeedle4 {
 public:
     char pad[0x2B0];
-    CC_00460980(L* l);
+    CC_GimEvilNeedle4(L* l);
     void* operator new(unsigned int n) { return func_000D6BD0(n); }
 };
-extern "C" CC_00460980* func_004608D0(void* o) {
+extern "C" CC_GimEvilNeedle4* func_004608D0(void* o) {
     L l;
     func_00265B20(&l, sizeof(L), 0x10030013, o);
     l.f2C = 0; l.f30 = 0; l.f38 = 0; l.f34 = 0;
-    return new CC_00460980(&l);
+    return new CC_GimEvilNeedle4(&l);
 }

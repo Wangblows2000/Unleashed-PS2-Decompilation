@@ -4,7 +4,7 @@
 /* SLUS_218.46 0x000F7610 (220 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: boost::shared_ptr<Base>(new T) returned by value (hidden pointer): operator new(208), out-of-line
-// T constructor CC_00265DA0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084ACD0 : 0084A720,
+// T constructor CC_CVector_28 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084ACD0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
 // SYMBOL: CFreeCamera_MakeSharedPtr
@@ -15,9 +15,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_00265DA0 : UnkObjBase {
+struct CC_CVector_28 : UnkObjBase {
     u8 unk[208 - 4];
-    CC_00265DA0();
+    CC_CVector_28();
 };
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -26,8 +26,8 @@ struct boost_detail_sp_counted_base {
     virtual ~boost_detail_sp_counted_base() {}
 };
 struct boost_detail_sp_counted_impl_p_CFreeCamera : boost_detail_sp_counted_base {
-    CC_00265DA0* px_;
-    boost_detail_sp_counted_impl_p_CFreeCamera(CC_00265DA0* p) : px_(p) {}
+    CC_CVector_28* px_;
+    boost_detail_sp_counted_impl_p_CFreeCamera(CC_CVector_28* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CFreeCamera();
 };
 struct std_exception {
@@ -37,11 +37,11 @@ struct std_bad_alloc : std_exception {
 };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-void func_000E9D30(void* pn, CC_00265DA0* p, CC_00265DA0* q);
+void func_000E9D30(void* pn, CC_CVector_28* p, CC_CVector_28* q);
 }
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_00265DA0* p) : pi_(0) {
+    UnkSharedCount(CC_CVector_28* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CFreeCamera(p);
         if (pi_ == 0) {
             delete p;
@@ -52,10 +52,10 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     UnkObjBase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_00265DA0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CVector_28* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr CFreeCamera_MakeSharedPtr() {
-    return UnkSharedPtr(new CC_00265DA0());
+    return UnkSharedPtr(new CC_CVector_28());
 }
 #endif
 
@@ -120,7 +120,7 @@ extern "C" UnkSharedPtr CSonicTestCamera_MakeSharedPtr() {
 /* SLUS_218.46 0x000F7A80 (220 bytes) */
 #if FAMILY_INSTANCE == 2
 // Family template: boost::shared_ptr<Base>(new T) returned by value (hidden pointer): operator new(432), out-of-line
-// T constructor CC_002B2DC0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AC20 : 0084A720,
+// T constructor CC_CPlayer3DNormalCamera3 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AC20 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
 // SYMBOL: CPlayer3DNormalCamera3_MakeSharedPtr
@@ -131,9 +131,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_002B2DC0 : UnkObjBase {
+struct CC_CPlayer3DNormalCamera3 : UnkObjBase {
     u8 unk[432 - 4];
-    CC_002B2DC0();
+    CC_CPlayer3DNormalCamera3();
 };
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -142,8 +142,8 @@ struct boost_detail_sp_counted_base {
     virtual ~boost_detail_sp_counted_base() {}
 };
 struct boost_detail_sp_counted_impl_p_CPlayer3DNormalCamera3 : boost_detail_sp_counted_base {
-    CC_002B2DC0* px_;
-    boost_detail_sp_counted_impl_p_CPlayer3DNormalCamera3(CC_002B2DC0* p) : px_(p) {}
+    CC_CPlayer3DNormalCamera3* px_;
+    boost_detail_sp_counted_impl_p_CPlayer3DNormalCamera3(CC_CPlayer3DNormalCamera3* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CPlayer3DNormalCamera3();
 };
 struct std_exception {
@@ -153,11 +153,11 @@ struct std_bad_alloc : std_exception {
 };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-void func_000E9D30(void* pn, CC_002B2DC0* p, CC_002B2DC0* q);
+void func_000E9D30(void* pn, CC_CPlayer3DNormalCamera3* p, CC_CPlayer3DNormalCamera3* q);
 }
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_002B2DC0* p) : pi_(0) {
+    UnkSharedCount(CC_CPlayer3DNormalCamera3* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CPlayer3DNormalCamera3(p);
         if (pi_ == 0) {
             delete p;
@@ -168,17 +168,17 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     UnkObjBase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_002B2DC0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CPlayer3DNormalCamera3* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr CPlayer3DNormalCamera3_MakeSharedPtr() {
-    return UnkSharedPtr(new CC_002B2DC0());
+    return UnkSharedPtr(new CC_CPlayer3DNormalCamera3());
 }
 #endif
 
 /* SLUS_218.46 0x000F7BF0 (220 bytes) */
 #if FAMILY_INSTANCE == 3
 // Family template: boost::shared_ptr<Base>(new T) returned by value (hidden pointer): operator new(128), out-of-line
-// T constructor CC_002D6980 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AC00 : 0084A720,
+// T constructor CC_CVector_44 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AC00 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
 // SYMBOL: CPlayer3DDeadCamera_MakeSharedPtr
@@ -189,9 +189,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_002D6980 : UnkObjBase {
+struct CC_CVector_44 : UnkObjBase {
     u8 unk[128 - 4];
-    CC_002D6980();
+    CC_CVector_44();
 };
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -200,8 +200,8 @@ struct boost_detail_sp_counted_base {
     virtual ~boost_detail_sp_counted_base() {}
 };
 struct boost_detail_sp_counted_impl_p_CPlayer3DDeadCamera : boost_detail_sp_counted_base {
-    CC_002D6980* px_;
-    boost_detail_sp_counted_impl_p_CPlayer3DDeadCamera(CC_002D6980* p) : px_(p) {}
+    CC_CVector_44* px_;
+    boost_detail_sp_counted_impl_p_CPlayer3DDeadCamera(CC_CVector_44* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CPlayer3DDeadCamera();
 };
 struct std_exception {
@@ -211,11 +211,11 @@ struct std_bad_alloc : std_exception {
 };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-void func_000E9D30(void* pn, CC_002D6980* p, CC_002D6980* q);
+void func_000E9D30(void* pn, CC_CVector_44* p, CC_CVector_44* q);
 }
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_002D6980* p) : pi_(0) {
+    UnkSharedCount(CC_CVector_44* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CPlayer3DDeadCamera(p);
         if (pi_ == 0) {
             delete p;
@@ -226,17 +226,17 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     UnkObjBase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_002D6980* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CVector_44* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr CPlayer3DDeadCamera_MakeSharedPtr() {
-    return UnkSharedPtr(new CC_002D6980());
+    return UnkSharedPtr(new CC_CVector_44());
 }
 #endif
 
 /* SLUS_218.46 0x000F7D60 (220 bytes) */
 #if FAMILY_INSTANCE == 4
 // Family template: boost::shared_ptr<Base>(new T) returned by value (hidden pointer): operator new(288), out-of-line
-// T constructor CC_002D6FC0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084ABE0 : 0084A720,
+// T constructor CC_CPlayer3DForwardCamera (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084ABE0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
 // SYMBOL: CPlayer3DForwardCamera_MakeSharedPtr
@@ -247,9 +247,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_002D6FC0 : UnkObjBase {
+struct CC_CPlayer3DForwardCamera : UnkObjBase {
     u8 unk[288 - 4];
-    CC_002D6FC0();
+    CC_CPlayer3DForwardCamera();
 };
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -258,8 +258,8 @@ struct boost_detail_sp_counted_base {
     virtual ~boost_detail_sp_counted_base() {}
 };
 struct boost_detail_sp_counted_impl_p_CPlayer3DForwardCamera : boost_detail_sp_counted_base {
-    CC_002D6FC0* px_;
-    boost_detail_sp_counted_impl_p_CPlayer3DForwardCamera(CC_002D6FC0* p) : px_(p) {}
+    CC_CPlayer3DForwardCamera* px_;
+    boost_detail_sp_counted_impl_p_CPlayer3DForwardCamera(CC_CPlayer3DForwardCamera* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CPlayer3DForwardCamera();
 };
 struct std_exception {
@@ -269,11 +269,11 @@ struct std_bad_alloc : std_exception {
 };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-void func_000E9D30(void* pn, CC_002D6FC0* p, CC_002D6FC0* q);
+void func_000E9D30(void* pn, CC_CPlayer3DForwardCamera* p, CC_CPlayer3DForwardCamera* q);
 }
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_002D6FC0* p) : pi_(0) {
+    UnkSharedCount(CC_CPlayer3DForwardCamera* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CPlayer3DForwardCamera(p);
         if (pi_ == 0) {
             delete p;
@@ -284,17 +284,17 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     UnkObjBase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_002D6FC0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CPlayer3DForwardCamera* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr CPlayer3DForwardCamera_MakeSharedPtr() {
-    return UnkSharedPtr(new CC_002D6FC0());
+    return UnkSharedPtr(new CC_CPlayer3DForwardCamera());
 }
 #endif
 
 /* SLUS_218.46 0x000F7ED0 (220 bytes) */
 #if FAMILY_INSTANCE == 5
 // Family template: boost::shared_ptr<Base>(new T) returned by value (hidden pointer): operator new(304), out-of-line
-// T constructor CC_002B0D90 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084ABC0 : 0084A720,
+// T constructor CC_CPlayer2DNormalCameraNew (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084ABC0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
 // SYMBOL: CPlayer2DNormalCameraNew_MakeSharedPtr
@@ -305,9 +305,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_002B0D90 : UnkObjBase {
+struct CC_CPlayer2DNormalCameraNew : UnkObjBase {
     u8 unk[304 - 4];
-    CC_002B0D90();
+    CC_CPlayer2DNormalCameraNew();
 };
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -316,8 +316,8 @@ struct boost_detail_sp_counted_base {
     virtual ~boost_detail_sp_counted_base() {}
 };
 struct boost_detail_sp_counted_impl_p_CPlayer2DNormalCameraNew : boost_detail_sp_counted_base {
-    CC_002B0D90* px_;
-    boost_detail_sp_counted_impl_p_CPlayer2DNormalCameraNew(CC_002B0D90* p) : px_(p) {}
+    CC_CPlayer2DNormalCameraNew* px_;
+    boost_detail_sp_counted_impl_p_CPlayer2DNormalCameraNew(CC_CPlayer2DNormalCameraNew* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CPlayer2DNormalCameraNew();
 };
 struct std_exception {
@@ -327,11 +327,11 @@ struct std_bad_alloc : std_exception {
 };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-void func_000E9D30(void* pn, CC_002B0D90* p, CC_002B0D90* q);
+void func_000E9D30(void* pn, CC_CPlayer2DNormalCameraNew* p, CC_CPlayer2DNormalCameraNew* q);
 }
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_002B0D90* p) : pi_(0) {
+    UnkSharedCount(CC_CPlayer2DNormalCameraNew* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CPlayer2DNormalCameraNew(p);
         if (pi_ == 0) {
             delete p;
@@ -342,17 +342,17 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     UnkObjBase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_002B0D90* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CPlayer2DNormalCameraNew* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr CPlayer2DNormalCameraNew_MakeSharedPtr() {
-    return UnkSharedPtr(new CC_002B0D90());
+    return UnkSharedPtr(new CC_CPlayer2DNormalCameraNew());
 }
 #endif
 
 /* SLUS_218.46 0x000F8040 (220 bytes) */
 #if FAMILY_INSTANCE == 6
 // Family template: boost::shared_ptr<Base>(new T) returned by value (hidden pointer): operator new(288), out-of-line
-// T constructor CC_003008D0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084ABA0 : 0084A720,
+// T constructor CC_CSonicPathCamera (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084ABA0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
 // SYMBOL: CSonicPathCamera_MakeSharedPtr
@@ -363,9 +363,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_003008D0 : UnkObjBase {
+struct CC_CSonicPathCamera : UnkObjBase {
     u8 unk[288 - 4];
-    CC_003008D0();
+    CC_CSonicPathCamera();
 };
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -374,8 +374,8 @@ struct boost_detail_sp_counted_base {
     virtual ~boost_detail_sp_counted_base() {}
 };
 struct boost_detail_sp_counted_impl_p_CSonicPathCamera : boost_detail_sp_counted_base {
-    CC_003008D0* px_;
-    boost_detail_sp_counted_impl_p_CSonicPathCamera(CC_003008D0* p) : px_(p) {}
+    CC_CSonicPathCamera* px_;
+    boost_detail_sp_counted_impl_p_CSonicPathCamera(CC_CSonicPathCamera* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CSonicPathCamera();
 };
 struct std_exception {
@@ -385,11 +385,11 @@ struct std_bad_alloc : std_exception {
 };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-void func_000E9D30(void* pn, CC_003008D0* p, CC_003008D0* q);
+void func_000E9D30(void* pn, CC_CSonicPathCamera* p, CC_CSonicPathCamera* q);
 }
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_003008D0* p) : pi_(0) {
+    UnkSharedCount(CC_CSonicPathCamera* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CSonicPathCamera(p);
         if (pi_ == 0) {
             delete p;
@@ -400,10 +400,10 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     UnkObjBase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_003008D0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CSonicPathCamera* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr CSonicPathCamera_MakeSharedPtr() {
-    return UnkSharedPtr(new CC_003008D0());
+    return UnkSharedPtr(new CC_CSonicPathCamera());
 }
 #endif
 
@@ -468,7 +468,7 @@ extern "C" UnkSharedPtr CSonicFixCamera_MakeSharedPtr() {
 /* SLUS_218.46 0x000F8320 (220 bytes) */
 #if FAMILY_INSTANCE == 8
 // Family template: boost::shared_ptr<Base>(new T) returned by value (hidden pointer): operator new(224), out-of-line
-// T constructor CC_00323160 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AB60 : 0084A720,
+// T constructor CC_CVector_53 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AB60 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
 // SYMBOL: CSonic2PosCamera_MakeSharedPtr
@@ -479,9 +479,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_00323160 : UnkObjBase {
+struct CC_CVector_53 : UnkObjBase {
     u8 unk[224 - 4];
-    CC_00323160();
+    CC_CVector_53();
 };
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -490,8 +490,8 @@ struct boost_detail_sp_counted_base {
     virtual ~boost_detail_sp_counted_base() {}
 };
 struct boost_detail_sp_counted_impl_p_CSonic2PosCamera : boost_detail_sp_counted_base {
-    CC_00323160* px_;
-    boost_detail_sp_counted_impl_p_CSonic2PosCamera(CC_00323160* p) : px_(p) {}
+    CC_CVector_53* px_;
+    boost_detail_sp_counted_impl_p_CSonic2PosCamera(CC_CVector_53* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CSonic2PosCamera();
 };
 struct std_exception {
@@ -501,11 +501,11 @@ struct std_bad_alloc : std_exception {
 };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-void func_000E9D30(void* pn, CC_00323160* p, CC_00323160* q);
+void func_000E9D30(void* pn, CC_CVector_53* p, CC_CVector_53* q);
 }
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_00323160* p) : pi_(0) {
+    UnkSharedCount(CC_CVector_53* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CSonic2PosCamera(p);
         if (pi_ == 0) {
             delete p;
@@ -516,10 +516,10 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     UnkObjBase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_00323160* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CVector_53* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr CSonic2PosCamera_MakeSharedPtr() {
-    return UnkSharedPtr(new CC_00323160());
+    return UnkSharedPtr(new CC_CVector_53());
 }
 #endif
 
@@ -584,7 +584,7 @@ extern "C" UnkSharedPtr CSonicVerticalCamera_MakeSharedPtr() {
 /* SLUS_218.46 0x000F8600 (220 bytes) */
 #if FAMILY_INSTANCE == 10
 // Family template: boost::shared_ptr<Base>(new T) returned by value (hidden pointer): operator new(256), out-of-line
-// T constructor CC_00328B60 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AB20 : 0084A720,
+// T constructor CC_CVector_55 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AB20 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
 // SYMBOL: CSonicHorizonCamera_MakeSharedPtr
@@ -595,9 +595,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_00328B60 : UnkObjBase {
+struct CC_CVector_55 : UnkObjBase {
     u8 unk[256 - 4];
-    CC_00328B60();
+    CC_CVector_55();
 };
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -606,8 +606,8 @@ struct boost_detail_sp_counted_base {
     virtual ~boost_detail_sp_counted_base() {}
 };
 struct boost_detail_sp_counted_impl_p_CSonicHorizonCamera : boost_detail_sp_counted_base {
-    CC_00328B60* px_;
-    boost_detail_sp_counted_impl_p_CSonicHorizonCamera(CC_00328B60* p) : px_(p) {}
+    CC_CVector_55* px_;
+    boost_detail_sp_counted_impl_p_CSonicHorizonCamera(CC_CVector_55* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CSonicHorizonCamera();
 };
 struct std_exception {
@@ -617,11 +617,11 @@ struct std_bad_alloc : std_exception {
 };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-void func_000E9D30(void* pn, CC_00328B60* p, CC_00328B60* q);
+void func_000E9D30(void* pn, CC_CVector_55* p, CC_CVector_55* q);
 }
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_00328B60* p) : pi_(0) {
+    UnkSharedCount(CC_CVector_55* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CSonicHorizonCamera(p);
         if (pi_ == 0) {
             delete p;
@@ -632,17 +632,17 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     UnkObjBase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_00328B60* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CVector_55* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr CSonicHorizonCamera_MakeSharedPtr() {
-    return UnkSharedPtr(new CC_00328B60());
+    return UnkSharedPtr(new CC_CVector_55());
 }
 #endif
 
 /* SLUS_218.46 0x000F8770 (220 bytes) */
 #if FAMILY_INSTANCE == 11
 // Family template: boost::shared_ptr<Base>(new T) returned by value (hidden pointer): operator new(208), out-of-line
-// T constructor CC_0032A010 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AB00 : 0084A720,
+// T constructor CC_CVector_56 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AB00 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
 // SYMBOL: CSonicOffsetCamera_MakeSharedPtr
@@ -653,9 +653,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_0032A010 : UnkObjBase {
+struct CC_CVector_56 : UnkObjBase {
     u8 unk[208 - 4];
-    CC_0032A010();
+    CC_CVector_56();
 };
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -664,8 +664,8 @@ struct boost_detail_sp_counted_base {
     virtual ~boost_detail_sp_counted_base() {}
 };
 struct boost_detail_sp_counted_impl_p_CSonicOffsetCamera : boost_detail_sp_counted_base {
-    CC_0032A010* px_;
-    boost_detail_sp_counted_impl_p_CSonicOffsetCamera(CC_0032A010* p) : px_(p) {}
+    CC_CVector_56* px_;
+    boost_detail_sp_counted_impl_p_CSonicOffsetCamera(CC_CVector_56* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CSonicOffsetCamera();
 };
 struct std_exception {
@@ -675,11 +675,11 @@ struct std_bad_alloc : std_exception {
 };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-void func_000E9D30(void* pn, CC_0032A010* p, CC_0032A010* q);
+void func_000E9D30(void* pn, CC_CVector_56* p, CC_CVector_56* q);
 }
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_0032A010* p) : pi_(0) {
+    UnkSharedCount(CC_CVector_56* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CSonicOffsetCamera(p);
         if (pi_ == 0) {
             delete p;
@@ -690,10 +690,10 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     UnkObjBase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_0032A010* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CVector_56* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr CSonicOffsetCamera_MakeSharedPtr() {
-    return UnkSharedPtr(new CC_0032A010());
+    return UnkSharedPtr(new CC_CVector_56());
 }
 #endif
 
@@ -758,7 +758,7 @@ extern "C" UnkSharedPtr CSonicRestartCamera_MakeSharedPtr() {
 /* SLUS_218.46 0x000F8A50 (220 bytes) */
 #if FAMILY_INSTANCE == 13
 // Family template: boost::shared_ptr<Base>(new T) returned by value (hidden pointer): operator new(192), out-of-line
-// T constructor CC_003F2830 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AAC0 : 0084A720,
+// T constructor CC_CVector_73 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AAC0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
 // SYMBOL: CSonicPath2Camera_MakeSharedPtr
@@ -769,9 +769,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_003F2830 : UnkObjBase {
+struct CC_CVector_73 : UnkObjBase {
     u8 unk[192 - 4];
-    CC_003F2830();
+    CC_CVector_73();
 };
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -780,8 +780,8 @@ struct boost_detail_sp_counted_base {
     virtual ~boost_detail_sp_counted_base() {}
 };
 struct boost_detail_sp_counted_impl_p_CSonicPath2Camera : boost_detail_sp_counted_base {
-    CC_003F2830* px_;
-    boost_detail_sp_counted_impl_p_CSonicPath2Camera(CC_003F2830* p) : px_(p) {}
+    CC_CVector_73* px_;
+    boost_detail_sp_counted_impl_p_CSonicPath2Camera(CC_CVector_73* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CSonicPath2Camera();
 };
 struct std_exception {
@@ -791,11 +791,11 @@ struct std_bad_alloc : std_exception {
 };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-void func_000E9D30(void* pn, CC_003F2830* p, CC_003F2830* q);
+void func_000E9D30(void* pn, CC_CVector_73* p, CC_CVector_73* q);
 }
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_003F2830* p) : pi_(0) {
+    UnkSharedCount(CC_CVector_73* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CSonicPath2Camera(p);
         if (pi_ == 0) {
             delete p;
@@ -806,17 +806,17 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     UnkObjBase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_003F2830* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CVector_73* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr CSonicPath2Camera_MakeSharedPtr() {
-    return UnkSharedPtr(new CC_003F2830());
+    return UnkSharedPtr(new CC_CVector_73());
 }
 #endif
 
 /* SLUS_218.46 0x000F8BC0 (220 bytes) */
 #if FAMILY_INSTANCE == 14
 // Family template: boost::shared_ptr<Base>(new T) returned by value (hidden pointer): operator new(160), out-of-line
-// T constructor CC_004E13F0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AAA0 : 0084A720,
+// T constructor CC_CVector_91 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AAA0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
 // SYMBOL: CSonicAutoRunCamera_MakeSharedPtr
@@ -827,9 +827,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_004E13F0 : UnkObjBase {
+struct CC_CVector_91 : UnkObjBase {
     u8 unk[160 - 4];
-    CC_004E13F0();
+    CC_CVector_91();
 };
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -838,8 +838,8 @@ struct boost_detail_sp_counted_base {
     virtual ~boost_detail_sp_counted_base() {}
 };
 struct boost_detail_sp_counted_impl_p_CSonicAutoRunCamera : boost_detail_sp_counted_base {
-    CC_004E13F0* px_;
-    boost_detail_sp_counted_impl_p_CSonicAutoRunCamera(CC_004E13F0* p) : px_(p) {}
+    CC_CVector_91* px_;
+    boost_detail_sp_counted_impl_p_CSonicAutoRunCamera(CC_CVector_91* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CSonicAutoRunCamera();
 };
 struct std_exception {
@@ -849,11 +849,11 @@ struct std_bad_alloc : std_exception {
 };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-void func_000E9D30(void* pn, CC_004E13F0* p, CC_004E13F0* q);
+void func_000E9D30(void* pn, CC_CVector_91* p, CC_CVector_91* q);
 }
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_004E13F0* p) : pi_(0) {
+    UnkSharedCount(CC_CVector_91* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CSonicAutoRunCamera(p);
         if (pi_ == 0) {
             delete p;
@@ -864,17 +864,17 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     UnkObjBase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_004E13F0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CVector_91* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr CSonicAutoRunCamera_MakeSharedPtr() {
-    return UnkSharedPtr(new CC_004E13F0());
+    return UnkSharedPtr(new CC_CVector_91());
 }
 #endif
 
 /* SLUS_218.46 0x000F8D30 (220 bytes) */
 #if FAMILY_INSTANCE == 15
 // Family template: boost::shared_ptr<Base>(new T) returned by value (hidden pointer): operator new(240), out-of-line
-// T constructor CC_0027DE20 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AA80 : 0084A720,
+// T constructor CC_CVector_35 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AA80 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
 // SYMBOL: CEvilFollowCamera_MakeSharedPtr
@@ -885,9 +885,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_0027DE20 : UnkObjBase {
+struct CC_CVector_35 : UnkObjBase {
     u8 unk[240 - 4];
-    CC_0027DE20();
+    CC_CVector_35();
 };
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -896,8 +896,8 @@ struct boost_detail_sp_counted_base {
     virtual ~boost_detail_sp_counted_base() {}
 };
 struct boost_detail_sp_counted_impl_p_CEvilFollowCamera : boost_detail_sp_counted_base {
-    CC_0027DE20* px_;
-    boost_detail_sp_counted_impl_p_CEvilFollowCamera(CC_0027DE20* p) : px_(p) {}
+    CC_CVector_35* px_;
+    boost_detail_sp_counted_impl_p_CEvilFollowCamera(CC_CVector_35* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CEvilFollowCamera();
 };
 struct std_exception {
@@ -907,11 +907,11 @@ struct std_bad_alloc : std_exception {
 };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-void func_000E9D30(void* pn, CC_0027DE20* p, CC_0027DE20* q);
+void func_000E9D30(void* pn, CC_CVector_35* p, CC_CVector_35* q);
 }
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_0027DE20* p) : pi_(0) {
+    UnkSharedCount(CC_CVector_35* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CEvilFollowCamera(p);
         if (pi_ == 0) {
             delete p;
@@ -922,17 +922,17 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     UnkObjBase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_0027DE20* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CVector_35* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr CEvilFollowCamera_MakeSharedPtr() {
-    return UnkSharedPtr(new CC_0027DE20());
+    return UnkSharedPtr(new CC_CVector_35());
 }
 #endif
 
 /* SLUS_218.46 0x000F8EA0 (220 bytes) */
 #if FAMILY_INSTANCE == 16
 // Family template: boost::shared_ptr<Base>(new T) returned by value (hidden pointer): operator new(192), out-of-line
-// T constructor CC_002ABB20 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AA60 : 0084A720,
+// T constructor CC_CVector_39 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AA60 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
 // SYMBOL: CEvilFixCamera_MakeSharedPtr
@@ -943,9 +943,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_002ABB20 : UnkObjBase {
+struct CC_CVector_39 : UnkObjBase {
     u8 unk[192 - 4];
-    CC_002ABB20();
+    CC_CVector_39();
 };
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -954,8 +954,8 @@ struct boost_detail_sp_counted_base {
     virtual ~boost_detail_sp_counted_base() {}
 };
 struct boost_detail_sp_counted_impl_p_CEvilFixCamera : boost_detail_sp_counted_base {
-    CC_002ABB20* px_;
-    boost_detail_sp_counted_impl_p_CEvilFixCamera(CC_002ABB20* p) : px_(p) {}
+    CC_CVector_39* px_;
+    boost_detail_sp_counted_impl_p_CEvilFixCamera(CC_CVector_39* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CEvilFixCamera();
 };
 struct std_exception {
@@ -965,11 +965,11 @@ struct std_bad_alloc : std_exception {
 };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-void func_000E9D30(void* pn, CC_002ABB20* p, CC_002ABB20* q);
+void func_000E9D30(void* pn, CC_CVector_39* p, CC_CVector_39* q);
 }
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_002ABB20* p) : pi_(0) {
+    UnkSharedCount(CC_CVector_39* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CEvilFixCamera(p);
         if (pi_ == 0) {
             delete p;
@@ -980,17 +980,17 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     UnkObjBase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_002ABB20* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CVector_39* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr CEvilFixCamera_MakeSharedPtr() {
-    return UnkSharedPtr(new CC_002ABB20());
+    return UnkSharedPtr(new CC_CVector_39());
 }
 #endif
 
 /* SLUS_218.46 0x000F9010 (220 bytes) */
 #if FAMILY_INSTANCE == 17
 // Family template: boost::shared_ptr<Base>(new T) returned by value (hidden pointer): operator new(256), out-of-line
-// T constructor CC_002DC710 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AA40 : 0084A720,
+// T constructor CC_CVector_46 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AA40 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
 // SYMBOL: CEvilPathCamera_MakeSharedPtr
@@ -1001,9 +1001,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_002DC710 : UnkObjBase {
+struct CC_CVector_46 : UnkObjBase {
     u8 unk[256 - 4];
-    CC_002DC710();
+    CC_CVector_46();
 };
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -1012,8 +1012,8 @@ struct boost_detail_sp_counted_base {
     virtual ~boost_detail_sp_counted_base() {}
 };
 struct boost_detail_sp_counted_impl_p_CEvilPathCamera : boost_detail_sp_counted_base {
-    CC_002DC710* px_;
-    boost_detail_sp_counted_impl_p_CEvilPathCamera(CC_002DC710* p) : px_(p) {}
+    CC_CVector_46* px_;
+    boost_detail_sp_counted_impl_p_CEvilPathCamera(CC_CVector_46* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CEvilPathCamera();
 };
 struct std_exception {
@@ -1023,11 +1023,11 @@ struct std_bad_alloc : std_exception {
 };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-void func_000E9D30(void* pn, CC_002DC710* p, CC_002DC710* q);
+void func_000E9D30(void* pn, CC_CVector_46* p, CC_CVector_46* q);
 }
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_002DC710* p) : pi_(0) {
+    UnkSharedCount(CC_CVector_46* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CEvilPathCamera(p);
         if (pi_ == 0) {
             delete p;
@@ -1038,17 +1038,17 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     UnkObjBase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_002DC710* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CVector_46* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr CEvilPathCamera_MakeSharedPtr() {
-    return UnkSharedPtr(new CC_002DC710());
+    return UnkSharedPtr(new CC_CVector_46());
 }
 #endif
 
 /* SLUS_218.46 0x000F9180 (220 bytes) */
 #if FAMILY_INSTANCE == 18
 // Family template: boost::shared_ptr<Base>(new T) returned by value (hidden pointer): operator new(224), out-of-line
-// T constructor CC_0035B040 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AA20 : 0084A720,
+// T constructor CC_CVector_59 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AA20 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
 // SYMBOL: CEvil2PosCamera_MakeSharedPtr
@@ -1059,9 +1059,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_0035B040 : UnkObjBase {
+struct CC_CVector_59 : UnkObjBase {
     u8 unk[224 - 4];
-    CC_0035B040();
+    CC_CVector_59();
 };
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -1070,8 +1070,8 @@ struct boost_detail_sp_counted_base {
     virtual ~boost_detail_sp_counted_base() {}
 };
 struct boost_detail_sp_counted_impl_p_CEvil2PosCamera : boost_detail_sp_counted_base {
-    CC_0035B040* px_;
-    boost_detail_sp_counted_impl_p_CEvil2PosCamera(CC_0035B040* p) : px_(p) {}
+    CC_CVector_59* px_;
+    boost_detail_sp_counted_impl_p_CEvil2PosCamera(CC_CVector_59* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CEvil2PosCamera();
 };
 struct std_exception {
@@ -1081,11 +1081,11 @@ struct std_bad_alloc : std_exception {
 };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-void func_000E9D30(void* pn, CC_0035B040* p, CC_0035B040* q);
+void func_000E9D30(void* pn, CC_CVector_59* p, CC_CVector_59* q);
 }
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_0035B040* p) : pi_(0) {
+    UnkSharedCount(CC_CVector_59* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CEvil2PosCamera(p);
         if (pi_ == 0) {
             delete p;
@@ -1096,17 +1096,17 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     UnkObjBase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_0035B040* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CVector_59* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr CEvil2PosCamera_MakeSharedPtr() {
-    return UnkSharedPtr(new CC_0035B040());
+    return UnkSharedPtr(new CC_CVector_59());
 }
 #endif
 
 /* SLUS_218.46 0x000F92F0 (220 bytes) */
 #if FAMILY_INSTANCE == 19
 // Family template: boost::shared_ptr<Base>(new T) returned by value (hidden pointer): operator new(192), out-of-line
-// T constructor CC_00361AB0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AA00 : 0084A720,
+// T constructor CC_CVector_62 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AA00 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
 // SYMBOL: CEvilPath2Camera_MakeSharedPtr
@@ -1117,9 +1117,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_00361AB0 : UnkObjBase {
+struct CC_CVector_62 : UnkObjBase {
     u8 unk[192 - 4];
-    CC_00361AB0();
+    CC_CVector_62();
 };
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -1128,8 +1128,8 @@ struct boost_detail_sp_counted_base {
     virtual ~boost_detail_sp_counted_base() {}
 };
 struct boost_detail_sp_counted_impl_p_CEvilPath2Camera : boost_detail_sp_counted_base {
-    CC_00361AB0* px_;
-    boost_detail_sp_counted_impl_p_CEvilPath2Camera(CC_00361AB0* p) : px_(p) {}
+    CC_CVector_62* px_;
+    boost_detail_sp_counted_impl_p_CEvilPath2Camera(CC_CVector_62* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CEvilPath2Camera();
 };
 struct std_exception {
@@ -1139,11 +1139,11 @@ struct std_bad_alloc : std_exception {
 };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-void func_000E9D30(void* pn, CC_00361AB0* p, CC_00361AB0* q);
+void func_000E9D30(void* pn, CC_CVector_62* p, CC_CVector_62* q);
 }
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_00361AB0* p) : pi_(0) {
+    UnkSharedCount(CC_CVector_62* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CEvilPath2Camera(p);
         if (pi_ == 0) {
             delete p;
@@ -1154,10 +1154,10 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     UnkObjBase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_00361AB0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CVector_62* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr CEvilPath2Camera_MakeSharedPtr() {
-    return UnkSharedPtr(new CC_00361AB0());
+    return UnkSharedPtr(new CC_CVector_62());
 }
 #endif
 
@@ -1280,7 +1280,7 @@ extern "C" UnkSharedPtr CStateMachineBase_CStateBase_MakeSharedPtr() {
 /* SLUS_218.46 0x00195480 (220 bytes) */
 #if FAMILY_INSTANCE == 22
 // Family template: boost::shared_ptr<Base>(new T) returned by value (hidden pointer): operator new(176), out-of-line
-// T constructor CC_0016F310 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084C7A0 : 0084A720,
+// T constructor CC_CVector_5 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084C7A0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
 // SYMBOL: CPlayerSpeedPostureInput3DStandard_MakeSharedPtr
@@ -1291,9 +1291,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_0016F310 : UnkObjBase {
+struct CC_CVector_5 : UnkObjBase {
     u8 unk[176 - 4];
-    CC_0016F310();
+    CC_CVector_5();
 };
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -1302,8 +1302,8 @@ struct boost_detail_sp_counted_base {
     virtual ~boost_detail_sp_counted_base() {}
 };
 struct boost_detail_sp_counted_impl_p_CPlayerSpeedPostureInput3DStandard : boost_detail_sp_counted_base {
-    CC_0016F310* px_;
-    boost_detail_sp_counted_impl_p_CPlayerSpeedPostureInput3DStandard(CC_0016F310* p) : px_(p) {}
+    CC_CVector_5* px_;
+    boost_detail_sp_counted_impl_p_CPlayerSpeedPostureInput3DStandard(CC_CVector_5* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedPostureInput3DStandard();
 };
 struct std_exception {
@@ -1313,11 +1313,11 @@ struct std_bad_alloc : std_exception {
 };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-void func_000E9D30(void* pn, CC_0016F310* p, CC_0016F310* q);
+void func_000E9D30(void* pn, CC_CVector_5* p, CC_CVector_5* q);
 }
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_0016F310* p) : pi_(0) {
+    UnkSharedCount(CC_CVector_5* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CPlayerSpeedPostureInput3DStandard(p);
         if (pi_ == 0) {
             delete p;
@@ -1328,10 +1328,10 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     UnkObjBase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_0016F310* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CVector_5* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr CPlayerSpeedPostureInput3DStandard_MakeSharedPtr() {
-    return UnkSharedPtr(new CC_0016F310());
+    return UnkSharedPtr(new CC_CVector_5());
 }
 #endif
 
@@ -2034,7 +2034,7 @@ extern "C" UnkSharedPtr CPlayerSpeedPostureStopAndIgnoreTerrain_MakeSharedPtr() 
 /* SLUS_218.46 0x00199FD0 (220 bytes) */
 #if FAMILY_INSTANCE == 35
 // Family template: boost::shared_ptr<Base>(new T) returned by value (hidden pointer): operator new(144), out-of-line
-// T constructor CC_001F5EE0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084CBC0 : 0084A720,
+// T constructor CC_CVector_14 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084CBC0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
 // SYMBOL: CSonicPostureQuickStepPath_MakeSharedPtr
@@ -2045,9 +2045,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_001F5EE0 : UnkObjBase {
+struct CC_CVector_14 : UnkObjBase {
     u8 unk[144 - 4];
-    CC_001F5EE0();
+    CC_CVector_14();
 };
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -2056,8 +2056,8 @@ struct boost_detail_sp_counted_base {
     virtual ~boost_detail_sp_counted_base() {}
 };
 struct boost_detail_sp_counted_impl_p_CSonicPostureQuickStepPath : boost_detail_sp_counted_base {
-    CC_001F5EE0* px_;
-    boost_detail_sp_counted_impl_p_CSonicPostureQuickStepPath(CC_001F5EE0* p) : px_(p) {}
+    CC_CVector_14* px_;
+    boost_detail_sp_counted_impl_p_CSonicPostureQuickStepPath(CC_CVector_14* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CSonicPostureQuickStepPath();
 };
 struct std_exception {
@@ -2067,11 +2067,11 @@ struct std_bad_alloc : std_exception {
 };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-void func_000E9D30(void* pn, CC_001F5EE0* p, CC_001F5EE0* q);
+void func_000E9D30(void* pn, CC_CVector_14* p, CC_CVector_14* q);
 }
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_001F5EE0* p) : pi_(0) {
+    UnkSharedCount(CC_CVector_14* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CSonicPostureQuickStepPath(p);
         if (pi_ == 0) {
             delete p;
@@ -2082,10 +2082,10 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     UnkObjBase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_001F5EE0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CVector_14* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr CSonicPostureQuickStepPath_MakeSharedPtr() {
-    return UnkSharedPtr(new CC_001F5EE0());
+    return UnkSharedPtr(new CC_CVector_14());
 }
 #endif
 
@@ -2150,7 +2150,7 @@ extern "C" UnkSharedPtr CSonicPostureGrindJump_MakeSharedPtr() {
 /* SLUS_218.46 0x0019A3D0 (220 bytes) */
 #if FAMILY_INSTANCE == 37
 // Family template: boost::shared_ptr<Base>(new T) returned by value (hidden pointer): operator new(128), out-of-line
-// T constructor CC_0035D080 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084CB80 : 0084A720,
+// T constructor CC_CVector_60 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084CB80 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
 // SYMBOL: CSonicPostureGrindJumpConstant_MakeSharedPtr
@@ -2161,9 +2161,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_0035D080 : UnkObjBase {
+struct CC_CVector_60 : UnkObjBase {
     u8 unk[128 - 4];
-    CC_0035D080();
+    CC_CVector_60();
 };
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -2172,8 +2172,8 @@ struct boost_detail_sp_counted_base {
     virtual ~boost_detail_sp_counted_base() {}
 };
 struct boost_detail_sp_counted_impl_p_CSonicPostureGrindJumpConstant : boost_detail_sp_counted_base {
-    CC_0035D080* px_;
-    boost_detail_sp_counted_impl_p_CSonicPostureGrindJumpConstant(CC_0035D080* p) : px_(p) {}
+    CC_CVector_60* px_;
+    boost_detail_sp_counted_impl_p_CSonicPostureGrindJumpConstant(CC_CVector_60* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CSonicPostureGrindJumpConstant();
 };
 struct std_exception {
@@ -2183,11 +2183,11 @@ struct std_bad_alloc : std_exception {
 };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-void func_000E9D30(void* pn, CC_0035D080* p, CC_0035D080* q);
+void func_000E9D30(void* pn, CC_CVector_60* p, CC_CVector_60* q);
 }
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_0035D080* p) : pi_(0) {
+    UnkSharedCount(CC_CVector_60* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CSonicPostureGrindJumpConstant(p);
         if (pi_ == 0) {
             delete p;
@@ -2198,10 +2198,10 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     UnkObjBase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_0035D080* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CVector_60* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr CSonicPostureGrindJumpConstant_MakeSharedPtr() {
-    return UnkSharedPtr(new CC_0035D080());
+    return UnkSharedPtr(new CC_CVector_60());
 }
 #endif
 
@@ -2324,7 +2324,7 @@ extern "C" UnkSharedPtr CSonicPosture3DBobsleigh_MakeSharedPtr() {
 /* SLUS_218.46 0x0019B4B0 (220 bytes) */
 #if FAMILY_INSTANCE == 40
 // Family template: boost::shared_ptr<Base>(new T) returned by value (hidden pointer): operator new(224), out-of-line
-// T constructor CC_0042DBC0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084C9A0 : 0084A720,
+// T constructor CC_CVector_78 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084C9A0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
 // SYMBOL: CSonicPostureForwardAutoRun_MakeSharedPtr
@@ -2335,9 +2335,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_0042DBC0 : UnkObjBase {
+struct CC_CVector_78 : UnkObjBase {
     u8 unk[224 - 4];
-    CC_0042DBC0();
+    CC_CVector_78();
 };
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -2346,8 +2346,8 @@ struct boost_detail_sp_counted_base {
     virtual ~boost_detail_sp_counted_base() {}
 };
 struct boost_detail_sp_counted_impl_p_CSonicPostureForwardAutoRun : boost_detail_sp_counted_base {
-    CC_0042DBC0* px_;
-    boost_detail_sp_counted_impl_p_CSonicPostureForwardAutoRun(CC_0042DBC0* p) : px_(p) {}
+    CC_CVector_78* px_;
+    boost_detail_sp_counted_impl_p_CSonicPostureForwardAutoRun(CC_CVector_78* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CSonicPostureForwardAutoRun();
 };
 struct std_exception {
@@ -2357,11 +2357,11 @@ struct std_bad_alloc : std_exception {
 };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-void func_000E9D30(void* pn, CC_0042DBC0* p, CC_0042DBC0* q);
+void func_000E9D30(void* pn, CC_CVector_78* p, CC_CVector_78* q);
 }
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_0042DBC0* p) : pi_(0) {
+    UnkSharedCount(CC_CVector_78* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CSonicPostureForwardAutoRun(p);
         if (pi_ == 0) {
             delete p;
@@ -2372,17 +2372,17 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     UnkObjBase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_0042DBC0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CVector_78* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr CSonicPostureForwardAutoRun_MakeSharedPtr() {
-    return UnkSharedPtr(new CC_0042DBC0());
+    return UnkSharedPtr(new CC_CVector_78());
 }
 #endif
 
 /* SLUS_218.46 0x0019B6D0 (220 bytes) */
 #if FAMILY_INSTANCE == 41
 // Family template: boost::shared_ptr<Base>(new T) returned by value (hidden pointer): operator new(640), out-of-line
-// T constructor CC_0043D6D0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084C940 : 0084A720,
+// T constructor CC_CVector_81 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084C940 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
 // SYMBOL: CSonicPostureForwardAutoRunConst_MakeSharedPtr
@@ -2393,9 +2393,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_0043D6D0 : UnkObjBase {
+struct CC_CVector_81 : UnkObjBase {
     u8 unk[640 - 4];
-    CC_0043D6D0();
+    CC_CVector_81();
 };
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -2404,8 +2404,8 @@ struct boost_detail_sp_counted_base {
     virtual ~boost_detail_sp_counted_base() {}
 };
 struct boost_detail_sp_counted_impl_p_CSonicPostureForwardAutoRunConst : boost_detail_sp_counted_base {
-    CC_0043D6D0* px_;
-    boost_detail_sp_counted_impl_p_CSonicPostureForwardAutoRunConst(CC_0043D6D0* p) : px_(p) {}
+    CC_CVector_81* px_;
+    boost_detail_sp_counted_impl_p_CSonicPostureForwardAutoRunConst(CC_CVector_81* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CSonicPostureForwardAutoRunConst();
 };
 struct std_exception {
@@ -2415,11 +2415,11 @@ struct std_bad_alloc : std_exception {
 };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-void func_000E9D30(void* pn, CC_0043D6D0* p, CC_0043D6D0* q);
+void func_000E9D30(void* pn, CC_CVector_81* p, CC_CVector_81* q);
 }
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_0043D6D0* p) : pi_(0) {
+    UnkSharedCount(CC_CVector_81* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CSonicPostureForwardAutoRunConst(p);
         if (pi_ == 0) {
             delete p;
@@ -2430,10 +2430,10 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     UnkObjBase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_0043D6D0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CVector_81* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr CSonicPostureForwardAutoRunConst_MakeSharedPtr() {
-    return UnkSharedPtr(new CC_0043D6D0());
+    return UnkSharedPtr(new CC_CVector_81());
 }
 #endif
 
@@ -2556,7 +2556,7 @@ extern "C" UnkSharedPtr CSonicContext_CStateWalk_MakeSharedPtr() {
 /* SLUS_218.46 0x001A2300 (220 bytes) */
 #if FAMILY_INSTANCE == 44
 // Family template: boost::shared_ptr<Base>(new T) returned by value (hidden pointer): operator new(136), out-of-line
-// T constructor CC_001B6A40 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084DD30 : 0084A720,
+// T constructor CC_CSonicStateJumpBall (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084DD30 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
 // SYMBOL: CSonicStateJumpBall_MakeSharedPtr
@@ -2567,9 +2567,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_001B6A40 : UnkObjBase {
+struct CC_CSonicStateJumpBall : UnkObjBase {
     u8 unk[136 - 4];
-    CC_001B6A40();
+    CC_CSonicStateJumpBall();
 };
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -2578,8 +2578,8 @@ struct boost_detail_sp_counted_base {
     virtual ~boost_detail_sp_counted_base() {}
 };
 struct boost_detail_sp_counted_impl_p_CSonicStateJumpBall : boost_detail_sp_counted_base {
-    CC_001B6A40* px_;
-    boost_detail_sp_counted_impl_p_CSonicStateJumpBall(CC_001B6A40* p) : px_(p) {}
+    CC_CSonicStateJumpBall* px_;
+    boost_detail_sp_counted_impl_p_CSonicStateJumpBall(CC_CSonicStateJumpBall* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CSonicStateJumpBall();
 };
 struct std_exception {
@@ -2589,11 +2589,11 @@ struct std_bad_alloc : std_exception {
 };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-void func_000E9D30(void* pn, CC_001B6A40* p, CC_001B6A40* q);
+void func_000E9D30(void* pn, CC_CSonicStateJumpBall* p, CC_CSonicStateJumpBall* q);
 }
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_001B6A40* p) : pi_(0) {
+    UnkSharedCount(CC_CSonicStateJumpBall* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CSonicStateJumpBall(p);
         if (pi_ == 0) {
             delete p;
@@ -2604,17 +2604,17 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     UnkObjBase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_001B6A40* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CSonicStateJumpBall* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr CSonicStateJumpBall_MakeSharedPtr() {
-    return UnkSharedPtr(new CC_001B6A40());
+    return UnkSharedPtr(new CC_CSonicStateJumpBall());
 }
 #endif
 
 /* SLUS_218.46 0x001A24F0 (220 bytes) */
 #if FAMILY_INSTANCE == 45
 // Family template: boost::shared_ptr<Base>(new T) returned by value (hidden pointer): operator new(128), out-of-line
-// T constructor CC_001B4F10 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084DD10 : 0084A720,
+// T constructor CC_CVector_7 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084DD10 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
 // SYMBOL: CSonicContext_CStateJumpHurdle_MakeSharedPtr
@@ -2625,9 +2625,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_001B4F10 : UnkObjBase {
+struct CC_CVector_7 : UnkObjBase {
     u8 unk[128 - 4];
-    CC_001B4F10();
+    CC_CVector_7();
 };
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -2636,8 +2636,8 @@ struct boost_detail_sp_counted_base {
     virtual ~boost_detail_sp_counted_base() {}
 };
 struct boost_detail_sp_counted_impl_p_CSonicContext_CStateJumpHurdle : boost_detail_sp_counted_base {
-    CC_001B4F10* px_;
-    boost_detail_sp_counted_impl_p_CSonicContext_CStateJumpHurdle(CC_001B4F10* p) : px_(p) {}
+    CC_CVector_7* px_;
+    boost_detail_sp_counted_impl_p_CSonicContext_CStateJumpHurdle(CC_CVector_7* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CSonicContext_CStateJumpHurdle();
 };
 struct std_exception {
@@ -2647,11 +2647,11 @@ struct std_bad_alloc : std_exception {
 };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-void func_000E9D30(void* pn, CC_001B4F10* p, CC_001B4F10* q);
+void func_000E9D30(void* pn, CC_CVector_7* p, CC_CVector_7* q);
 }
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_001B4F10* p) : pi_(0) {
+    UnkSharedCount(CC_CVector_7* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CSonicContext_CStateJumpHurdle(p);
         if (pi_ == 0) {
             delete p;
@@ -2662,10 +2662,10 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     UnkObjBase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_001B4F10* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CVector_7* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr CSonicContext_CStateJumpHurdle_MakeSharedPtr() {
-    return UnkSharedPtr(new CC_001B4F10());
+    return UnkSharedPtr(new CC_CVector_7());
 }
 #endif
 
@@ -3484,7 +3484,7 @@ extern "C" UnkSharedPtr CSonicStateJumpRainbowCircle_MakeSharedPtr() {
 /* SLUS_218.46 0x001A64E0 (220 bytes) */
 #if FAMILY_INSTANCE == 60
 // Family template: boost::shared_ptr<Base>(new T) returned by value (hidden pointer): operator new(128), out-of-line
-// T constructor CC_001BB2C0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D910 : 0084A720,
+// T constructor CC_CSonicStateHomingAttack (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D910 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
 // SYMBOL: CSonicStateHomingAttack_MakeSharedPtr
@@ -3495,9 +3495,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_001BB2C0 : UnkObjBase {
+struct CC_CSonicStateHomingAttack : UnkObjBase {
     u8 unk[128 - 4];
-    CC_001BB2C0();
+    CC_CSonicStateHomingAttack();
 };
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -3506,8 +3506,8 @@ struct boost_detail_sp_counted_base {
     virtual ~boost_detail_sp_counted_base() {}
 };
 struct boost_detail_sp_counted_impl_p_CSonicStateHomingAttack : boost_detail_sp_counted_base {
-    CC_001BB2C0* px_;
-    boost_detail_sp_counted_impl_p_CSonicStateHomingAttack(CC_001BB2C0* p) : px_(p) {}
+    CC_CSonicStateHomingAttack* px_;
+    boost_detail_sp_counted_impl_p_CSonicStateHomingAttack(CC_CSonicStateHomingAttack* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CSonicStateHomingAttack();
 };
 struct std_exception {
@@ -3517,11 +3517,11 @@ struct std_bad_alloc : std_exception {
 };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-void func_000E9D30(void* pn, CC_001BB2C0* p, CC_001BB2C0* q);
+void func_000E9D30(void* pn, CC_CSonicStateHomingAttack* p, CC_CSonicStateHomingAttack* q);
 }
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_001BB2C0* p) : pi_(0) {
+    UnkSharedCount(CC_CSonicStateHomingAttack* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CSonicStateHomingAttack(p);
         if (pi_ == 0) {
             delete p;
@@ -3532,17 +3532,17 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     UnkObjBase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_001BB2C0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CSonicStateHomingAttack* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr CSonicStateHomingAttack_MakeSharedPtr() {
-    return UnkSharedPtr(new CC_001BB2C0());
+    return UnkSharedPtr(new CC_CSonicStateHomingAttack());
 }
 #endif
 
 /* SLUS_218.46 0x001A66D0 (220 bytes) */
 #if FAMILY_INSTANCE == 61
 // Family template: boost::shared_ptr<Base>(new T) returned by value (hidden pointer): operator new(112), out-of-line
-// T constructor CC_001BBDC0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D8F0 : 0084A720,
+// T constructor CC_CVector_8 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D8F0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
 // SYMBOL: CSonicStateHomingAttackAfter_MakeSharedPtr
@@ -3553,9 +3553,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_001BBDC0 : UnkObjBase {
+struct CC_CVector_8 : UnkObjBase {
     u8 unk[112 - 4];
-    CC_001BBDC0();
+    CC_CVector_8();
 };
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -3564,8 +3564,8 @@ struct boost_detail_sp_counted_base {
     virtual ~boost_detail_sp_counted_base() {}
 };
 struct boost_detail_sp_counted_impl_p_CSonicStateHomingAttackAfter : boost_detail_sp_counted_base {
-    CC_001BBDC0* px_;
-    boost_detail_sp_counted_impl_p_CSonicStateHomingAttackAfter(CC_001BBDC0* p) : px_(p) {}
+    CC_CVector_8* px_;
+    boost_detail_sp_counted_impl_p_CSonicStateHomingAttackAfter(CC_CVector_8* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CSonicStateHomingAttackAfter();
 };
 struct std_exception {
@@ -3575,11 +3575,11 @@ struct std_bad_alloc : std_exception {
 };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-void func_000E9D30(void* pn, CC_001BBDC0* p, CC_001BBDC0* q);
+void func_000E9D30(void* pn, CC_CVector_8* p, CC_CVector_8* q);
 }
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_001BBDC0* p) : pi_(0) {
+    UnkSharedCount(CC_CVector_8* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CSonicStateHomingAttackAfter(p);
         if (pi_ == 0) {
             delete p;
@@ -3590,10 +3590,10 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     UnkObjBase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_001BBDC0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CVector_8* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr CSonicStateHomingAttackAfter_MakeSharedPtr() {
-    return UnkSharedPtr(new CC_001BBDC0());
+    return UnkSharedPtr(new CC_CVector_8());
 }
 #endif
 
@@ -3774,7 +3774,7 @@ extern "C" UnkSharedPtr CSonicStateStompingLand_MakeSharedPtr() {
 /* SLUS_218.46 0x001A72B0 (220 bytes) */
 #if FAMILY_INSTANCE == 65
 // Family template: boost::shared_ptr<Base>(new T) returned by value (hidden pointer): operator new(176), out-of-line
-// T constructor CC_00206990 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D830 : 0084A720,
+// T constructor CC_CVector_16 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D830 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
 // SYMBOL: CPlayerSpeedStateReactionJump_MakeSharedPtr
@@ -3785,9 +3785,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_00206990 : UnkObjBase {
+struct CC_CVector_16 : UnkObjBase {
     u8 unk[176 - 4];
-    CC_00206990();
+    CC_CVector_16();
 };
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -3796,8 +3796,8 @@ struct boost_detail_sp_counted_base {
     virtual ~boost_detail_sp_counted_base() {}
 };
 struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionJump : boost_detail_sp_counted_base {
-    CC_00206990* px_;
-    boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionJump(CC_00206990* p) : px_(p) {}
+    CC_CVector_16* px_;
+    boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionJump(CC_CVector_16* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionJump();
 };
 struct std_exception {
@@ -3807,11 +3807,11 @@ struct std_bad_alloc : std_exception {
 };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-void func_000E9D30(void* pn, CC_00206990* p, CC_00206990* q);
+void func_000E9D30(void* pn, CC_CVector_16* p, CC_CVector_16* q);
 }
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_00206990* p) : pi_(0) {
+    UnkSharedCount(CC_CVector_16* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionJump(p);
         if (pi_ == 0) {
             delete p;
@@ -3822,17 +3822,17 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     UnkObjBase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_00206990* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CVector_16* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr CPlayerSpeedStateReactionJump_MakeSharedPtr() {
-    return UnkSharedPtr(new CC_00206990());
+    return UnkSharedPtr(new CC_CVector_16());
 }
 #endif
 
 /* SLUS_218.46 0x001A74D0 (220 bytes) */
 #if FAMILY_INSTANCE == 66
 // Family template: boost::shared_ptr<Base>(new T) returned by value (hidden pointer): operator new(128), out-of-line
-// T constructor CC_002072B0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D810 : 0084A720,
+// T constructor CC_CVector_17 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D810 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
 // SYMBOL: CPlayerSpeedStateReactionLand_MakeSharedPtr
@@ -3843,9 +3843,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_002072B0 : UnkObjBase {
+struct CC_CVector_17 : UnkObjBase {
     u8 unk[128 - 4];
-    CC_002072B0();
+    CC_CVector_17();
 };
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -3854,8 +3854,8 @@ struct boost_detail_sp_counted_base {
     virtual ~boost_detail_sp_counted_base() {}
 };
 struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionLand : boost_detail_sp_counted_base {
-    CC_002072B0* px_;
-    boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionLand(CC_002072B0* p) : px_(p) {}
+    CC_CVector_17* px_;
+    boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionLand(CC_CVector_17* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionLand();
 };
 struct std_exception {
@@ -3865,11 +3865,11 @@ struct std_bad_alloc : std_exception {
 };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-void func_000E9D30(void* pn, CC_002072B0* p, CC_002072B0* q);
+void func_000E9D30(void* pn, CC_CVector_17* p, CC_CVector_17* q);
 }
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_002072B0* p) : pi_(0) {
+    UnkSharedCount(CC_CVector_17* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionLand(p);
         if (pi_ == 0) {
             delete p;
@@ -3880,17 +3880,17 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     UnkObjBase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_002072B0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CVector_17* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr CPlayerSpeedStateReactionLand_MakeSharedPtr() {
-    return UnkSharedPtr(new CC_002072B0());
+    return UnkSharedPtr(new CC_CVector_17());
 }
 #endif
 
 /* SLUS_218.46 0x001A76D0 (220 bytes) */
 #if FAMILY_INSTANCE == 67
 // Family template: boost::shared_ptr<Base>(new T) returned by value (hidden pointer): operator new(192), out-of-line
-// T constructor CC_00694210 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D7F0 : 0084A720,
+// T constructor CC_CPlayerSpeedStateReactionAttack (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D7F0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
 // SYMBOL: CPlayerSpeedStateReactionAttack_MakeSharedPtr
@@ -3901,9 +3901,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_00694210 : UnkObjBase {
+struct CC_CPlayerSpeedStateReactionAttack : UnkObjBase {
     u8 unk[192 - 4];
-    CC_00694210();
+    CC_CPlayerSpeedStateReactionAttack();
 };
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -3912,8 +3912,8 @@ struct boost_detail_sp_counted_base {
     virtual ~boost_detail_sp_counted_base() {}
 };
 struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionAttack : boost_detail_sp_counted_base {
-    CC_00694210* px_;
-    boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionAttack(CC_00694210* p) : px_(p) {}
+    CC_CPlayerSpeedStateReactionAttack* px_;
+    boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionAttack(CC_CPlayerSpeedStateReactionAttack* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionAttack();
 };
 struct std_exception {
@@ -3923,11 +3923,11 @@ struct std_bad_alloc : std_exception {
 };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-void func_000E9D30(void* pn, CC_00694210* p, CC_00694210* q);
+void func_000E9D30(void* pn, CC_CPlayerSpeedStateReactionAttack* p, CC_CPlayerSpeedStateReactionAttack* q);
 }
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_00694210* p) : pi_(0) {
+    UnkSharedCount(CC_CPlayerSpeedStateReactionAttack* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionAttack(p);
         if (pi_ == 0) {
             delete p;
@@ -3938,17 +3938,17 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     UnkObjBase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_00694210* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CPlayerSpeedStateReactionAttack* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr CPlayerSpeedStateReactionAttack_MakeSharedPtr() {
-    return UnkSharedPtr(new CC_00694210());
+    return UnkSharedPtr(new CC_CPlayerSpeedStateReactionAttack());
 }
 #endif
 
 /* SLUS_218.46 0x001A7840 (220 bytes) */
 #if FAMILY_INSTANCE == 68
 // Family template: boost::shared_ptr<Base>(new T) returned by value (hidden pointer): operator new(240), out-of-line
-// T constructor CC_00694E90 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D7D0 : 0084A720,
+// T constructor CC_CVector_96 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D7D0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
 // SYMBOL: CPlayerSpeedStateReactionParabolical_MakeSharedPtr
@@ -3959,9 +3959,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_00694E90 : UnkObjBase {
+struct CC_CVector_96 : UnkObjBase {
     u8 unk[240 - 4];
-    CC_00694E90();
+    CC_CVector_96();
 };
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -3970,8 +3970,8 @@ struct boost_detail_sp_counted_base {
     virtual ~boost_detail_sp_counted_base() {}
 };
 struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionParabolical : boost_detail_sp_counted_base {
-    CC_00694E90* px_;
-    boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionParabolical(CC_00694E90* p) : px_(p) {}
+    CC_CVector_96* px_;
+    boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionParabolical(CC_CVector_96* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionParabolical();
 };
 struct std_exception {
@@ -3981,11 +3981,11 @@ struct std_bad_alloc : std_exception {
 };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-void func_000E9D30(void* pn, CC_00694E90* p, CC_00694E90* q);
+void func_000E9D30(void* pn, CC_CVector_96* p, CC_CVector_96* q);
 }
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_00694E90* p) : pi_(0) {
+    UnkSharedCount(CC_CVector_96* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionParabolical(p);
         if (pi_ == 0) {
             delete p;
@@ -3996,17 +3996,17 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     UnkObjBase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_00694E90* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CVector_96* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr CPlayerSpeedStateReactionParabolical_MakeSharedPtr() {
-    return UnkSharedPtr(new CC_00694E90());
+    return UnkSharedPtr(new CC_CVector_96());
 }
 #endif
 
 /* SLUS_218.46 0x001A79B0 (220 bytes) */
 #if FAMILY_INSTANCE == 69
 // Family template: boost::shared_ptr<Base>(new T) returned by value (hidden pointer): operator new(288), out-of-line
-// T constructor CC_00207790 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D7B0 : 0084A720,
+// T constructor CC_CVector_18 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D7B0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
 // SYMBOL: CPlayerSpeedStateTrickJump_MakeSharedPtr
@@ -4017,9 +4017,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_00207790 : UnkObjBase {
+struct CC_CVector_18 : UnkObjBase {
     u8 unk[288 - 4];
-    CC_00207790();
+    CC_CVector_18();
 };
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -4028,8 +4028,8 @@ struct boost_detail_sp_counted_base {
     virtual ~boost_detail_sp_counted_base() {}
 };
 struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJump : boost_detail_sp_counted_base {
-    CC_00207790* px_;
-    boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJump(CC_00207790* p) : px_(p) {}
+    CC_CVector_18* px_;
+    boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJump(CC_CVector_18* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJump();
 };
 struct std_exception {
@@ -4039,11 +4039,11 @@ struct std_bad_alloc : std_exception {
 };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-void func_000E9D30(void* pn, CC_00207790* p, CC_00207790* q);
+void func_000E9D30(void* pn, CC_CVector_18* p, CC_CVector_18* q);
 }
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_00207790* p) : pi_(0) {
+    UnkSharedCount(CC_CVector_18* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJump(p);
         if (pi_ == 0) {
             delete p;
@@ -4054,10 +4054,10 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     UnkObjBase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_00207790* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CVector_18* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr CPlayerSpeedStateTrickJump_MakeSharedPtr() {
-    return UnkSharedPtr(new CC_00207790());
+    return UnkSharedPtr(new CC_CVector_18());
 }
 #endif
 
@@ -5456,7 +5456,7 @@ extern "C" UnkSharedPtr CSonicStateHangOnRocket_MakeSharedPtr() {
 /* SLUS_218.46 0x001ACA50 (220 bytes) */
 #if FAMILY_INSTANCE == 94
 // Family template: boost::shared_ptr<Base>(new T) returned by value (hidden pointer): operator new(160), out-of-line
-// T constructor CC_0046FBC0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D270 : 0084A720,
+// T constructor CC_CVector_83 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D270 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
 // SYMBOL: CSonicStateHangOnFerrisWheel_MakeSharedPtr
@@ -5467,9 +5467,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_0046FBC0 : UnkObjBase {
+struct CC_CVector_83 : UnkObjBase {
     u8 unk[160 - 4];
-    CC_0046FBC0();
+    CC_CVector_83();
 };
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -5478,8 +5478,8 @@ struct boost_detail_sp_counted_base {
     virtual ~boost_detail_sp_counted_base() {}
 };
 struct boost_detail_sp_counted_impl_p_CSonicStateHangOnFerrisWheel : boost_detail_sp_counted_base {
-    CC_0046FBC0* px_;
-    boost_detail_sp_counted_impl_p_CSonicStateHangOnFerrisWheel(CC_0046FBC0* p) : px_(p) {}
+    CC_CVector_83* px_;
+    boost_detail_sp_counted_impl_p_CSonicStateHangOnFerrisWheel(CC_CVector_83* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CSonicStateHangOnFerrisWheel();
 };
 struct std_exception {
@@ -5489,11 +5489,11 @@ struct std_bad_alloc : std_exception {
 };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-void func_000E9D30(void* pn, CC_0046FBC0* p, CC_0046FBC0* q);
+void func_000E9D30(void* pn, CC_CVector_83* p, CC_CVector_83* q);
 }
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_0046FBC0* p) : pi_(0) {
+    UnkSharedCount(CC_CVector_83* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CSonicStateHangOnFerrisWheel(p);
         if (pi_ == 0) {
             delete p;
@@ -5504,17 +5504,17 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     UnkObjBase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_0046FBC0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CVector_83* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr CSonicStateHangOnFerrisWheel_MakeSharedPtr() {
-    return UnkSharedPtr(new CC_0046FBC0());
+    return UnkSharedPtr(new CC_CVector_83());
 }
 #endif
 
 /* SLUS_218.46 0x001ACC70 (220 bytes) */
 #if FAMILY_INSTANCE == 95
 // Family template: boost::shared_ptr<Base>(new T) returned by value (hidden pointer): operator new(144), out-of-line
-// T constructor CC_0047D6E0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D250 : 0084A720,
+// T constructor CC_CSonicStateHangOnFerrisWheelJump (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D250 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
 // SYMBOL: CSonicStateHangOnFerrisWheelJump_MakeSharedPtr
@@ -5525,9 +5525,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_0047D6E0 : UnkObjBase {
+struct CC_CSonicStateHangOnFerrisWheelJump : UnkObjBase {
     u8 unk[144 - 4];
-    CC_0047D6E0();
+    CC_CSonicStateHangOnFerrisWheelJump();
 };
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -5536,8 +5536,8 @@ struct boost_detail_sp_counted_base {
     virtual ~boost_detail_sp_counted_base() {}
 };
 struct boost_detail_sp_counted_impl_p_CSonicStateHangOnFerrisWheelJump : boost_detail_sp_counted_base {
-    CC_0047D6E0* px_;
-    boost_detail_sp_counted_impl_p_CSonicStateHangOnFerrisWheelJump(CC_0047D6E0* p) : px_(p) {}
+    CC_CSonicStateHangOnFerrisWheelJump* px_;
+    boost_detail_sp_counted_impl_p_CSonicStateHangOnFerrisWheelJump(CC_CSonicStateHangOnFerrisWheelJump* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CSonicStateHangOnFerrisWheelJump();
 };
 struct std_exception {
@@ -5547,11 +5547,11 @@ struct std_bad_alloc : std_exception {
 };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-void func_000E9D30(void* pn, CC_0047D6E0* p, CC_0047D6E0* q);
+void func_000E9D30(void* pn, CC_CSonicStateHangOnFerrisWheelJump* p, CC_CSonicStateHangOnFerrisWheelJump* q);
 }
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_0047D6E0* p) : pi_(0) {
+    UnkSharedCount(CC_CSonicStateHangOnFerrisWheelJump* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CSonicStateHangOnFerrisWheelJump(p);
         if (pi_ == 0) {
             delete p;
@@ -5562,10 +5562,10 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     UnkObjBase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_0047D6E0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CSonicStateHangOnFerrisWheelJump* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr CSonicStateHangOnFerrisWheelJump_MakeSharedPtr() {
-    return UnkSharedPtr(new CC_0047D6E0());
+    return UnkSharedPtr(new CC_CSonicStateHangOnFerrisWheelJump());
 }
 #endif
 
@@ -5688,7 +5688,7 @@ extern "C" UnkSharedPtr CSonicStateHangOnCannonFire_MakeSharedPtr() {
 /* SLUS_218.46 0x001AD1A0 (220 bytes) */
 #if FAMILY_INSTANCE == 98
 // Family template: boost::shared_ptr<Base>(new T) returned by value (hidden pointer): operator new(224), out-of-line
-// T constructor CC_00483FC0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D1F0 : 0084A720,
+// T constructor CC_CVector_84 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D1F0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
 // SYMBOL: CSonicStateHangOnIvy_MakeSharedPtr
@@ -5699,9 +5699,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_00483FC0 : UnkObjBase {
+struct CC_CVector_84 : UnkObjBase {
     u8 unk[224 - 4];
-    CC_00483FC0();
+    CC_CVector_84();
 };
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -5710,8 +5710,8 @@ struct boost_detail_sp_counted_base {
     virtual ~boost_detail_sp_counted_base() {}
 };
 struct boost_detail_sp_counted_impl_p_CSonicStateHangOnIvy : boost_detail_sp_counted_base {
-    CC_00483FC0* px_;
-    boost_detail_sp_counted_impl_p_CSonicStateHangOnIvy(CC_00483FC0* p) : px_(p) {}
+    CC_CVector_84* px_;
+    boost_detail_sp_counted_impl_p_CSonicStateHangOnIvy(CC_CVector_84* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CSonicStateHangOnIvy();
 };
 struct std_exception {
@@ -5721,11 +5721,11 @@ struct std_bad_alloc : std_exception {
 };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-void func_000E9D30(void* pn, CC_00483FC0* p, CC_00483FC0* q);
+void func_000E9D30(void* pn, CC_CVector_84* p, CC_CVector_84* q);
 }
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_00483FC0* p) : pi_(0) {
+    UnkSharedCount(CC_CVector_84* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CSonicStateHangOnIvy(p);
         if (pi_ == 0) {
             delete p;
@@ -5736,10 +5736,10 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     UnkObjBase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_00483FC0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CVector_84* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr CSonicStateHangOnIvy_MakeSharedPtr() {
-    return UnkSharedPtr(new CC_00483FC0());
+    return UnkSharedPtr(new CC_CVector_84());
 }
 #endif
 
@@ -5920,7 +5920,7 @@ extern "C" UnkSharedPtr CSonicStateForwardAutoRunDamage_MakeSharedPtr() {
 /* SLUS_218.46 0x001AE3A0 (220 bytes) */
 #if FAMILY_INSTANCE == 102
 // Family template: boost::shared_ptr<Base>(new T) returned by value (hidden pointer): operator new(160), out-of-line
-// T constructor CC_004D9FF0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D0D0 : 0084A720,
+// T constructor CC_CSonicStateHomingAttackDG (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D0D0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
 // SYMBOL: CSonicStateHomingAttackDG_MakeSharedPtr
@@ -5931,9 +5931,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_004D9FF0 : UnkObjBase {
+struct CC_CSonicStateHomingAttackDG : UnkObjBase {
     u8 unk[160 - 4];
-    CC_004D9FF0();
+    CC_CSonicStateHomingAttackDG();
 };
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -5942,8 +5942,8 @@ struct boost_detail_sp_counted_base {
     virtual ~boost_detail_sp_counted_base() {}
 };
 struct boost_detail_sp_counted_impl_p_CSonicStateHomingAttackDG : boost_detail_sp_counted_base {
-    CC_004D9FF0* px_;
-    boost_detail_sp_counted_impl_p_CSonicStateHomingAttackDG(CC_004D9FF0* p) : px_(p) {}
+    CC_CSonicStateHomingAttackDG* px_;
+    boost_detail_sp_counted_impl_p_CSonicStateHomingAttackDG(CC_CSonicStateHomingAttackDG* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CSonicStateHomingAttackDG();
 };
 struct std_exception {
@@ -5953,11 +5953,11 @@ struct std_bad_alloc : std_exception {
 };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-void func_000E9D30(void* pn, CC_004D9FF0* p, CC_004D9FF0* q);
+void func_000E9D30(void* pn, CC_CSonicStateHomingAttackDG* p, CC_CSonicStateHomingAttackDG* q);
 }
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_004D9FF0* p) : pi_(0) {
+    UnkSharedCount(CC_CSonicStateHomingAttackDG* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CSonicStateHomingAttackDG(p);
         if (pi_ == 0) {
             delete p;
@@ -5968,17 +5968,17 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     UnkObjBase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_004D9FF0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CSonicStateHomingAttackDG* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr CSonicStateHomingAttackDG_MakeSharedPtr() {
-    return UnkSharedPtr(new CC_004D9FF0());
+    return UnkSharedPtr(new CC_CSonicStateHomingAttackDG());
 }
 #endif
 
 /* SLUS_218.46 0x001AE5A0 (220 bytes) */
 #if FAMILY_INSTANCE == 103
 // Family template: boost::shared_ptr<Base>(new T) returned by value (hidden pointer): operator new(224), out-of-line
-// T constructor CC_004D9290 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D0B0 : 0084A720,
+// T constructor CC_CVector_89 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D0B0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
 // SYMBOL: CSonicStateHomingAttackAfterDG_MakeSharedPtr
@@ -5989,9 +5989,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_004D9290 : UnkObjBase {
+struct CC_CVector_89 : UnkObjBase {
     u8 unk[224 - 4];
-    CC_004D9290();
+    CC_CVector_89();
 };
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -6000,8 +6000,8 @@ struct boost_detail_sp_counted_base {
     virtual ~boost_detail_sp_counted_base() {}
 };
 struct boost_detail_sp_counted_impl_p_CSonicStateHomingAttackAfterDG : boost_detail_sp_counted_base {
-    CC_004D9290* px_;
-    boost_detail_sp_counted_impl_p_CSonicStateHomingAttackAfterDG(CC_004D9290* p) : px_(p) {}
+    CC_CVector_89* px_;
+    boost_detail_sp_counted_impl_p_CSonicStateHomingAttackAfterDG(CC_CVector_89* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CSonicStateHomingAttackAfterDG();
 };
 struct std_exception {
@@ -6011,11 +6011,11 @@ struct std_bad_alloc : std_exception {
 };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-void func_000E9D30(void* pn, CC_004D9290* p, CC_004D9290* q);
+void func_000E9D30(void* pn, CC_CVector_89* p, CC_CVector_89* q);
 }
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_004D9290* p) : pi_(0) {
+    UnkSharedCount(CC_CVector_89* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CSonicStateHomingAttackAfterDG(p);
         if (pi_ == 0) {
             delete p;
@@ -6026,17 +6026,17 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     UnkObjBase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_004D9290* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CVector_89* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr CSonicStateHomingAttackAfterDG_MakeSharedPtr() {
-    return UnkSharedPtr(new CC_004D9290());
+    return UnkSharedPtr(new CC_CVector_89());
 }
 #endif
 
 /* SLUS_218.46 0x001AE800 (220 bytes) */
 #if FAMILY_INSTANCE == 104
 // Family template: boost::shared_ptr<Base>(new T) returned by value (hidden pointer): operator new(464), out-of-line
-// T constructor CC_004DB530 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D090 : 0084A720,
+// T constructor CC_CVector_90 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D090 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
 // SYMBOL: CSonicStateAirBoostLinear_MakeSharedPtr
@@ -6047,9 +6047,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_004DB530 : UnkObjBase {
+struct CC_CVector_90 : UnkObjBase {
     u8 unk[464 - 4];
-    CC_004DB530();
+    CC_CVector_90();
 };
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -6058,8 +6058,8 @@ struct boost_detail_sp_counted_base {
     virtual ~boost_detail_sp_counted_base() {}
 };
 struct boost_detail_sp_counted_impl_p_CSonicStateAirBoostLinear : boost_detail_sp_counted_base {
-    CC_004DB530* px_;
-    boost_detail_sp_counted_impl_p_CSonicStateAirBoostLinear(CC_004DB530* p) : px_(p) {}
+    CC_CVector_90* px_;
+    boost_detail_sp_counted_impl_p_CSonicStateAirBoostLinear(CC_CVector_90* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CSonicStateAirBoostLinear();
 };
 struct std_exception {
@@ -6069,11 +6069,11 @@ struct std_bad_alloc : std_exception {
 };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-void func_000E9D30(void* pn, CC_004DB530* p, CC_004DB530* q);
+void func_000E9D30(void* pn, CC_CVector_90* p, CC_CVector_90* q);
 }
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_004DB530* p) : pi_(0) {
+    UnkSharedCount(CC_CVector_90* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CSonicStateAirBoostLinear(p);
         if (pi_ == 0) {
             delete p;
@@ -6084,10 +6084,10 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     UnkObjBase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_004DB530* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CVector_90* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr CSonicStateAirBoostLinear_MakeSharedPtr() {
-    return UnkSharedPtr(new CC_004DB530());
+    return UnkSharedPtr(new CC_CVector_90());
 }
 #endif
 
@@ -7602,7 +7602,7 @@ extern "C" UnkSharedPtr CSSonicPosture3DFly_MakeSharedPtr() {
 /* SLUS_218.46 0x00499000 (220 bytes) */
 #if FAMILY_INSTANCE == 131
 // Family template: boost::shared_ptr<Base>(new T) returned by value (hidden pointer): operator new(112), out-of-line
-// T constructor CC_00496AC0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0085B0D0 : 0084A720,
+// T constructor CC_CVector_86 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0085B0D0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
 // SYMBOL: CSSonicPosture3DFlyAttack_MakeSharedPtr
@@ -7613,9 +7613,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_00496AC0 : UnkObjBase {
+struct CC_CVector_86 : UnkObjBase {
     u8 unk[112 - 4];
-    CC_00496AC0();
+    CC_CVector_86();
 };
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -7624,8 +7624,8 @@ struct boost_detail_sp_counted_base {
     virtual ~boost_detail_sp_counted_base() {}
 };
 struct boost_detail_sp_counted_impl_p_CSSonicPosture3DFlyAttack : boost_detail_sp_counted_base {
-    CC_00496AC0* px_;
-    boost_detail_sp_counted_impl_p_CSSonicPosture3DFlyAttack(CC_00496AC0* p) : px_(p) {}
+    CC_CVector_86* px_;
+    boost_detail_sp_counted_impl_p_CSSonicPosture3DFlyAttack(CC_CVector_86* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CSSonicPosture3DFlyAttack();
 };
 struct std_exception {
@@ -7635,11 +7635,11 @@ struct std_bad_alloc : std_exception {
 };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-void func_000E9D30(void* pn, CC_00496AC0* p, CC_00496AC0* q);
+void func_000E9D30(void* pn, CC_CVector_86* p, CC_CVector_86* q);
 }
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_00496AC0* p) : pi_(0) {
+    UnkSharedCount(CC_CVector_86* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CSSonicPosture3DFlyAttack(p);
         if (pi_ == 0) {
             delete p;
@@ -7650,17 +7650,17 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     UnkObjBase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_00496AC0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CVector_86* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr CSSonicPosture3DFlyAttack_MakeSharedPtr() {
-    return UnkSharedPtr(new CC_00496AC0());
+    return UnkSharedPtr(new CC_CVector_86());
 }
 #endif
 
 /* SLUS_218.46 0x00499170 (220 bytes) */
 #if FAMILY_INSTANCE == 132
 // Family template: boost::shared_ptr<Base>(new T) returned by value (hidden pointer): operator new(112), out-of-line
-// T constructor CC_004C7F60 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0085B0B0 : 0084A720,
+// T constructor CC_CVector_87 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0085B0B0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
 // SYMBOL: CSSonicPosture3DFlyAtkStart_MakeSharedPtr
@@ -7671,9 +7671,9 @@ struct UnkObjBase {
     virtual void unk_v2();
     virtual ~UnkObjBase();
 };
-struct CC_004C7F60 : UnkObjBase {
+struct CC_CVector_87 : UnkObjBase {
     u8 unk[112 - 4];
-    CC_004C7F60();
+    CC_CVector_87();
 };
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -7682,8 +7682,8 @@ struct boost_detail_sp_counted_base {
     virtual ~boost_detail_sp_counted_base() {}
 };
 struct boost_detail_sp_counted_impl_p_CSSonicPosture3DFlyAtkStart : boost_detail_sp_counted_base {
-    CC_004C7F60* px_;
-    boost_detail_sp_counted_impl_p_CSSonicPosture3DFlyAtkStart(CC_004C7F60* p) : px_(p) {}
+    CC_CVector_87* px_;
+    boost_detail_sp_counted_impl_p_CSSonicPosture3DFlyAtkStart(CC_CVector_87* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CSSonicPosture3DFlyAtkStart();
 };
 struct std_exception {
@@ -7693,11 +7693,11 @@ struct std_bad_alloc : std_exception {
 };
 extern "C" {
 void func_000D15C0(const std_exception& e);
-void func_000E9D30(void* pn, CC_004C7F60* p, CC_004C7F60* q);
+void func_000E9D30(void* pn, CC_CVector_87* p, CC_CVector_87* q);
 }
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_004C7F60* p) : pi_(0) {
+    UnkSharedCount(CC_CVector_87* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CSSonicPosture3DFlyAtkStart(p);
         if (pi_ == 0) {
             delete p;
@@ -7708,10 +7708,10 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     UnkObjBase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_004C7F60* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CVector_87* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr CSSonicPosture3DFlyAtkStart_MakeSharedPtr() {
-    return UnkSharedPtr(new CC_004C7F60());
+    return UnkSharedPtr(new CC_CVector_87());
 }
 #endif
 

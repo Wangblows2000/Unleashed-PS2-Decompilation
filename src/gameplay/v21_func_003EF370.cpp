@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" void* func_000D6BD0(unsigned int n);
-class CC_003F0540 { public: char pad[0x180]; CC_003F0540(u8 a, u16 b); void* operator new(unsigned int n) { return func_000D6BD0(n); } };
+class CC_GimItemResult { public: char pad[0x180]; CC_GimItemResult(u8 a, u16 b); void* operator new(unsigned int n) { return func_000D6BD0(n); } };
 class CB { public: s64 use; s64 weak; virtual ~CB(); virtual void dispose(); virtual void destroy();
     void add_ref_copy() { ++use; }
     void weak_release() { if (--weak == 0) destroy(); }
@@ -41,7 +41,7 @@ extern "C" void func_003EF370(O* self) {
     switch (self->kind) {
     case 2:
         if (func_0010D330(D_0087F7B0)) {
-            new CC_003F0540(self->kind, self->arg);
+            new CC_GimItemResult(self->kind, self->arg);
         }
         break;
     case 5:
@@ -50,7 +50,7 @@ extern "C" void func_003EF370(O* self) {
     case 8:
     case 9:
         if (func_0010D330(D_0087F7B0)) {
-            new CC_003F0540(self->kind, self->arg);
+            new CC_GimItemResult(self->kind, self->arg);
         } else {
             SP sp = Message_MsgPlayCSD_MakeSharedPtr_5(D_007F5318, D_007F5320);
             func_0010BD30(self->log, D_007F5330, 0x14A, D_00872F48->v, 0.0f, sp);

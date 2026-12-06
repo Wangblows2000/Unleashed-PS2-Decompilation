@@ -3,8 +3,8 @@
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x00991FF0 (552 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of BossEggBeetleDice (vtable 0086C660) : CD_00277AB0 (out of line, flags 0; bases UnkP
-// vptr 0x1C / UnkQ vptr 0x48 as in w14_dt_mi2k9_base1oo_flagrel_meminl_memoo; CD_00277AB0 is the w16 destructor
+// Family template: MW C++ virtual destructor of BossEggBeetleDice (vtable 0086C660) : CD_Enemy (out of line, flags 0; bases UnkP
+// vptr 0x1C / UnkQ vptr 0x48 as in w14_dt_mi2k9_base1oo_flagrel_meminl_memoo; CD_Enemy is the w16 destructor
 // w16_dt_mi2k9_call2_sp2_mem4_vobj2 in the main ELF). Body: `if (p720) { delete p720; p720 = 0; }` (CD_00388DD0, out of
 // line, deleting form called directly); intrusive release of p700 (u16 flag at +4, s16 count at +6; virtual
 // delete at zero); shared-flag release (u8 flag +0x590; count D_0087431C; func_00990440(D_00999C60) at zero; u8 D_00874318
@@ -68,8 +68,8 @@ struct UnkQ_00991FF0 {
 };
 #ifndef DEF_CD_00277AB0
 #define DEF_CD_00277AB0
-struct CD_00277AB0 : UnkP_00991FF0, UnkQ_00991FF0 {
-    virtual ~CD_00277AB0();
+struct CD_Enemy : UnkP_00991FF0, UnkQ_00991FF0 {
+    virtual ~CD_Enemy();
 };
 #endif
 struct CD_00388DD0 {
@@ -107,7 +107,7 @@ struct C_0086C1D8 {
     virtual ~C_0086C1D8() {}
 };
 #endif
-struct BossEggBeetleDice : CD_00277AB0 {
+struct BossEggBeetleDice : CD_Enemy {
     u8 pad0[0x590 - 0x4C];
     u8 flag;
     u8 pad1[3];

@@ -39,16 +39,16 @@ struct CVector {
 #endif
 #ifndef DEF_CD_000F4F80
 #define DEF_CD_000F4F80
-struct CD_000F4F80 {
+struct CD_CStateMachineBase {
 #if (96) - (96) > 0
     u8 unk0[(96) - (96)];
 #endif
-    virtual ~CD_000F4F80();
+    virtual ~CD_CStateMachineBase();
 };
 #endif
 #ifndef DEF_C_0084FA40
 #define DEF_C_0084FA40
-struct CStateMachine_CPlayerSpeedPosture2DCommon : CD_000F4F80 {
+struct CStateMachine_CPlayerSpeedPosture2DCommon : CD_CStateMachineBase {
 #if (96) - (96 + 4) > 0
     u8 pad1[(96) - (96 + 4)];
 #endif

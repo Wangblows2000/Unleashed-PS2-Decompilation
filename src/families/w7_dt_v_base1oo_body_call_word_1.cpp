@@ -32,7 +32,7 @@ MWorld::~MWorld() {
 
 /* SLUS_218.46 0x004F25B0 (112 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW C++ virtual destructor of TWorld (vtable 0085D1B0, vptr at +28) : CD_000E45D0 (destructor out of
+// Family template: MW C++ virtual destructor of TWorld (vtable 0085D1B0, vptr at +28) : CD_TObject (destructor out of
 // line, called with flags 0) with a user body that calls CVector_Destruct95(word at +32, 1).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__6TWorldFv
@@ -40,14 +40,14 @@ MWorld::~MWorld() {
 extern "C" void CVector_Destruct95(void* p, s32 n);
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
 #if 28 > 0
     u8 unk0[28];
 #endif
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
 };
 #endif
-struct TWorld : CD_000E45D0 {
+struct TWorld : CD_TObject {
     virtual ~TWorld();
 #if 32 - 28 - 4 > 0
     u8 pad0[32 - 28 - 4];

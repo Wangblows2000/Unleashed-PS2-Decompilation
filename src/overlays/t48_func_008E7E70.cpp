@@ -31,9 +31,9 @@ public:
     virtual void a5(); virtual void a6(); virtual void a7(); virtual void a8(); virtual void a9();
 };
 class UnkB2_008E7E70 { public: char pad[0x28]; virtual void w0(); };
-class CD_004174B0 : public UnkX_008E7E70, public UnkB2_008E7E70 {
+class CD_EnemyOpt : public UnkX_008E7E70, public UnkB2_008E7E70 {
 public:
-    virtual ~CD_004174B0();
+    virtual ~CD_EnemyOpt();
 };
 class EnmThunderBall;
 extern "C" void func_00278190(EnmThunderBall* p);
@@ -48,7 +48,7 @@ inline SeMgr* GetSe() {
     }
     return D_00873264;
 }
-class EnmThunderBall : public CD_004174B0 {
+class EnmThunderBall : public CD_EnemyOpt {
 public:
     char p0[0x5A0 - 0x4C];
     UnkM_008E7E70 m5a0;

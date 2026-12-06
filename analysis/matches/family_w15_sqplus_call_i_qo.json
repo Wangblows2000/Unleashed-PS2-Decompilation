@@ -2,7 +2,7 @@
  "template": "src/templates/w15_sqplus_call_i_qo.cpp",
  "template_sha256": "f8d0982c1ea43bc6b35ecc04158919502d47d0d5512dbd3c28ef22f4bfc00071",
  "generated_source": "src/families/w15_sqplus_call_i_qo.cpp",
- "generated_source_sha256": "a107c36f798755a9a9029ffa2d11c9f78e36539c70d7c098dee11facba6e636b",
+ "generated_source_sha256": "5d59ae454a65cbfc12a502ff9e0a80e60c73f6359c19fcdaa03be2b7f4ee4d4d",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,7 +22,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__dt__11CD_001F4700Fv": "0x001F4700",
+    "__dt__17CD_SquirrelObjectFv": "0x001F4700",
     "__ptmf_scall": "0x0053A030",
     "func_001F42A0": "0x001F42A0",
     "func_001F45E0": "0x001F45E0",

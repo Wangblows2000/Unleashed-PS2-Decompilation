@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template: MW C++ virtual destructor of CNutsScenario (vtable 008559F8, vptr at +8) : CD_002A34F0 (destructor out of
 // line, flags 0) with a user body: if the array pointer at +12 is set, delete[] it (elements with out-of-line
-// destructor CD_0038DF60: __destroy_new_array) and clear it. Deleting path calls operator delete (__dl__FPv).
+// destructor CD_CVector_75: __destroy_new_array) and clear it. Deleting path calls operator delete (__dl__FPv).
 // SYMBOL: __dt__13CNutsScenarioFv
 #include "common.h"
 #ifndef DEF_CD_002A34F0
@@ -19,14 +19,14 @@ struct CD_002A34F0 {
 #endif
 #ifndef DEF_CD_0038DF60
 #define DEF_CD_0038DF60
-struct CD_0038DF60 { s32 unk0; ~CD_0038DF60(); };
+struct CD_CVector_75 { s32 unk0; ~CD_CVector_75(); };
 #endif
 struct CNutsScenario : CD_002A34F0 {
     virtual ~CNutsScenario();
 #if 12 - 8 - 4 > 0
     u8 pad0[12 - 8 - 4];
 #endif
-    CD_0038DF60* p;
+    CD_CVector_75* p;
 };
 CNutsScenario::~CNutsScenario() {
     if (p) {

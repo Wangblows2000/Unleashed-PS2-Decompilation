@@ -2,7 +2,7 @@
  "template": "src/templates/w1_dtor_mi2_base1oo.cpp",
  "template_sha256": "2495a956f73236cbd197573f5ba3e62d944e5e9395890942a814b4205ac7052c",
  "generated_source": "src/families/w1_dtor_mi2_base1oo.cpp",
- "generated_source_sha256": "727f0c829db643a648e9ed1ceca93fa155774f5ea1d4348f2496beebc9cf3287",
+ "generated_source_sha256": "bba505b376249587450e9f3242b713bfa6a1db4065f180436ed1f16bc9c1be47",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -180,7 +180,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_0039BD80Fv": "0x0039BD80",
+    "__dt__20CD_NNOptMotionObjectFv": "0x0039BD80",
     "__vt__16CSonicViewObject": "0x00851770"
    },
    "original_bytes_sha256": "9c34a8a0308b896d55a5ba0dc499e34890501ae366bfd2bfc1da95d3ad7a185a",

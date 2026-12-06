@@ -25,8 +25,8 @@ inline S5* getS() {
     }
     return D_00873C08;
 }
-class CD_00101060 { public: char pad0[0xC]; void* f0C; char pad1[8]; virtual ~CD_00101060(); };
-class NepsTexture : public CD_00101060 {
+class CD_NeParticle_Texture { public: char pad0[0xC]; void* f0C; char pad1[8]; virtual ~CD_NeParticle_Texture(); };
+class NepsTexture : public CD_NeParticle_Texture {
 public:
     int f1C;
     virtual ~NepsTexture();

@@ -23,15 +23,15 @@ extern "C" void* func_002BD070(SQVM* L, s32 idx);
 static inline void* W15GetQ0_002BC810(W15TypeWrapper<void*>, SQVM* L, s32 idx) { return func_002BD070(L, idx); }
 #ifndef DEF_W15_LPCD_OBJ
 #define DEF_W15_LPCD_OBJ
-struct CD_001F4700 {
+struct CD_SquirrelObject {
     u32 w[3];
-    ~CD_001F4700();
+    ~CD_SquirrelObject();
 };
 #endif
-extern "C" CD_001F4700 func_001F45E0(W15TypeWrapper<CD_001F4700>, SQVM* L, s32 idx);
+extern "C" CD_SquirrelObject func_001F45E0(W15TypeWrapper<CD_SquirrelObject>, SQVM* L, s32 idx);
 extern "C" void func_001F42A0(SQVM* L, s32 v);
-extern "C" s32 func_002BC810(W15LpcdCallee* callee, s32 (W15LpcdCallee::*func)(void*, const CD_001F4700&), SQVM* L, s32 idx) {
-    s32 r = (callee->*func)(W15GetQ0_002BC810(W15TypeWrapper<void*>(), L, idx), func_001F45E0(W15TypeWrapper<CD_001F4700>(), L, idx + 1));
+extern "C" s32 func_002BC810(W15LpcdCallee* callee, s32 (W15LpcdCallee::*func)(void*, const CD_SquirrelObject&), SQVM* L, s32 idx) {
+    s32 r = (callee->*func)(W15GetQ0_002BC810(W15TypeWrapper<void*>(), L, idx), func_001F45E0(W15TypeWrapper<CD_SquirrelObject>(), L, idx + 1));
     func_001F42A0(L, r);
     return 1;
 }

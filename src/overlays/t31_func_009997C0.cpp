@@ -35,14 +35,14 @@ namespace N { extern "C" CD_009853A0 func_009853F0(void*, const void*); }
 struct P { char p0[0x10]; u8 v10[0x10]; u8 v20[0x10]; u8 v30[0x10]; s32 a40; f32 a44; s32 a48; f32 a4C; s32 a50; s32 a54; };
 class A { public: char pa[0x1C]; virtual void a0(); virtual void a1(); virtual void a2(); virtual void a3(); virtual void a4(); virtual void a5(); virtual void a6(); virtual void a7(); virtual void a8(); virtual void a9(); };
 class B { public: char pb[0x28]; virtual void b0(); };
-class CC_003783C0 : public A, public B {
+class CC_EnemyShotBase : public A, public B {
 public:
     char pc[0x4D0 - 0x4C]; u8 mtx[0x40]; char p510[0x10]; u8 v520[0x10]; char p530[0x70]; u8 v5A0[0x10]; char p5B0[0x30];
     s32 x5E0; s32 x5E4; char p5E8[0xE70 - 0x5E8];
-    CC_003783C0();
+    CC_EnemyShotBase();
 };
 struct Sub { char p[0x10]; C_0086F090 a, b, c; Sub() {} };
-class CDarkGaiaSecondBall : public CC_003783C0 {
+class CDarkGaiaSecondBall : public CC_EnemyShotBase {
 public:
     s32 e70; s32 e74; char p78[8]; Sub e80;
     s32 ec0; f32 ec4; s32 ec8; f32 ecc; s32 ed0; s32 ed4; char pd8[8];

@@ -22,19 +22,19 @@ extern "C" s32 D_00872CE8;
 extern "C" s32 D_0087F7BC[];
 extern "C" char D_007C83B0[];
 extern "C" char D_007C83B8[];
-class CC_00245460 {
+class CC_CEvilSonic {
 public:
     char pad[0x3550];
     void* operator new(u32 n) { return func_000D6BD0(n); }
-    CC_00245460(Str a, Str b, Str c, Str d);
+    CC_CEvilSonic(Str a, Str b, Str c, Str d);
 };
-extern "C" CC_00245460* func_0024B640(void* p) {
+extern "C" CC_CEvilSonic* func_0024B640(void* p) {
     Str a(*func_000FDA10(p, 0));
     Str b(*func_000FDA10(p, 2));
     Str c(*func_000FDA10(p, 1));
     Str d(*func_000FDA10(p, 3));
     char buf[0x40];
-    CC_00245460* o = new CC_00245460(a, b, c, d);
+    CC_CEvilSonic* o = new CC_CEvilSonic(a, b, c, d);
     if (o) {
         func_002A3540((char*)o + 0x1260, *(s32*)((char*)func_000FDA10(p, 4) + 0x14));
         *(s32*)((char*)o + 0x560) = func_002F31C0();

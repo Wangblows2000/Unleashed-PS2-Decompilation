@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x003CEBB0 (124 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of GimExplosion (vtable 00856E30) deriving from CD_001089E0 (destructor out of
+// Family template: MW C++ virtual destructor of GimExplosion (vtable 00856E30) deriving from CD_Gimmick (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (28 bytes of data, vptr at 28, 9 virtual functions
 // after the destructor, so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the
 // primary vtable at 28 and the secondary sub-table (same vtable object, +0x30) at 72.
@@ -36,11 +36,11 @@ struct UnkQ_003CEBB0 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_003CEBB0, UnkQ_003CEBB0 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_003CEBB0, UnkQ_003CEBB0 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimExplosion : CD_001089E0 {
+struct GimExplosion : CD_Gimmick {
     virtual ~GimExplosion();
 };
 GimExplosion::~GimExplosion() {
@@ -51,7 +51,7 @@ GimExplosion::~GimExplosion() {
 
 /* SLUS_218.46 0x004C6510 (124 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW C++ virtual destructor of GimEntrWarpGate (vtable 0085C050) deriving from CD_001089E0 (destructor out of
+// Family template: MW C++ virtual destructor of GimEntrWarpGate (vtable 0085C050) deriving from CD_Gimmick (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (28 bytes of data, vptr at 28, 9 virtual functions
 // after the destructor, so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the
 // primary vtable at 28 and the secondary sub-table (same vtable object, +0x30) at 72.
@@ -84,11 +84,11 @@ struct UnkQ_004C6510 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_004C6510, UnkQ_004C6510 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_004C6510, UnkQ_004C6510 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimEntrWarpGate : CD_001089E0 {
+struct GimEntrWarpGate : CD_Gimmick {
     virtual ~GimEntrWarpGate();
 };
 GimEntrWarpGate::~GimEntrWarpGate() {

@@ -3,9 +3,9 @@
 
 /* SLUS_218.46 0x00325020 (172 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template (single layout): MW C++ virtual destructor of StaticGimEvilSpew (vtable 00854370, vptr at +0x1C) : CD_000E45D0
-// (destructor out of line, flags 0) with a user body func_00325500(this); func_003253C0(this). Members: CD_000D2850 at +0x20
-// (out of line, flags -1), arrays of 2 x 0x20-byte CD_003D7AE0 at +0x4C and 2 x 0x18-byte CD_000DA130 at +0x8C.
+// Family template (single layout): MW C++ virtual destructor of StaticGimEvilSpew (vtable 00854370, vptr at +0x1C) : CD_TObject
+// (destructor out of line, flags 0) with a user body func_00325500(this); func_003253C0(this). Members: CD_DisplayerBase at +0x20
+// (out of line, flags -1), arrays of 2 x 0x20-byte CD_NNModel at +0x4C and 2 x 0x18-byte CD_NNTexList at +0x8C.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__17StaticGimEvilSpewFv
 #include "common.h"
@@ -13,29 +13,29 @@ extern "C" void func_00325500(void* self);
 extern "C" void func_003253C0(void* self);
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
     u8 unk0[0x1C];
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
 };
 #endif
 #ifndef DEF_CD_000D2850
 #define DEF_CD_000D2850
-struct CD_000D2850 { s32 unk0; ~CD_000D2850(); };
+struct CD_DisplayerBase { s32 unk0; ~CD_DisplayerBase(); };
 #endif
 #ifndef DEF_CD_003D7AE0
 #define DEF_CD_003D7AE0
-struct CD_003D7AE0 { u8 d[0x20]; ~CD_003D7AE0(); };
+struct CD_NNModel { u8 d[0x20]; ~CD_NNModel(); };
 #endif
 #ifndef DEF_CD_000DA130
 #define DEF_CD_000DA130
-struct CD_000DA130 { u8 d[0x18]; ~CD_000DA130(); };
+struct CD_NNTexList { u8 d[0x18]; ~CD_NNTexList(); };
 #endif
-struct StaticGimEvilSpew : CD_000E45D0 {
+struct StaticGimEvilSpew : CD_TObject {
     virtual ~StaticGimEvilSpew();
-    CD_000D2850 m20;
+    CD_DisplayerBase m20;
     u8 pad0[0x28];
-    CD_003D7AE0 a[2];
-    CD_000DA130 b[2];
+    CD_NNModel a[2];
+    CD_NNTexList b[2];
 };
 StaticGimEvilSpew::~StaticGimEvilSpew() {
     func_00325500(this);

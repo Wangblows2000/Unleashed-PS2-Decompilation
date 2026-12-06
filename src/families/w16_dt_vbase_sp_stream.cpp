@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template: MW C++ virtual destructor of boost_io_basic_oaltstringstream_char_std_char_traits_char_std_allocator_char (vtable 00852F10) with a virtual base (iostream-style class
 // TENTATIVE): boost_io_basic_oaltstringstream_char_std_char_traits_char_std_allocator_char : H (boost::shared_ptr holder at 0), std_basic_ostream_char_std_char_traits_char (at +8: virtual-base pointer at +0, vptr +4,
-// inline empty destructor) where std_basic_ostream_char_std_char_traits_char : virtual std_basic_ios_char_std_char_traits_char (inline empty destructor) : CD_0053BA00 (vptr 0, out of
+// inline empty destructor) where std_basic_ostream_char_std_char_traits_char : virtual std_basic_ios_char_std_char_traits_char (inline empty destructor) : CD_std_ios_base (vptr 0, out of
 // line; word +4 and 8-byte-aligned data +8..+0x47, then the MW virtual-base displacement word at +0x48).
 // boost_io_basic_oaltstringstream_char_std_char_traits_char_std_allocator_char adds its own vptr (+0x10); the 8-aligned virtual base sits at +0x18 and is destroyed only for the complete object.
 // Layout and vtable order verified by byte match; class identities TENTATIVE.
@@ -46,15 +46,15 @@ struct W16HoldSp {
 #endif
 #ifndef DEF_CD_0053BA00
 #define DEF_CD_0053BA00
-struct CD_0053BA00 {
-    virtual ~CD_0053BA00();
+struct CD_std_ios_base {
+    virtual ~CD_std_ios_base();
     u32 unk4;
     long unk8[8];
 };
 #endif
 #ifndef DEF_C_00852EC8
 #define DEF_C_00852EC8
-struct std_basic_ios_char_std_char_traits_char : CD_0053BA00 {
+struct std_basic_ios_char_std_char_traits_char : CD_std_ios_base {
     virtual ~std_basic_ios_char_std_char_traits_char() {}
 };
 #endif

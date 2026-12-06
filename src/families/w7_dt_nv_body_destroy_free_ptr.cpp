@@ -4,7 +4,7 @@
 /* SLUS_218.46 0x0030A500 (124 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: MW C++ non-virtual destructor of CD_0030A500 with a user body: if the pointer at +0 is set,
-// destroy the object explicitly (out-of-line destructor CD_001F4700) and free it with operator delete; then call
+// destroy the object explicitly (out-of-line destructor CD_SquirrelObject) and free it with operator delete; then call
 // func_001F5800(). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__11CD_0030A500Fv
 #include "common.h"
@@ -12,16 +12,16 @@ extern "C" void func_001F5800();
 extern "C" void __dl__FPv(void* p);
 #ifndef DEF_CD_001F4700
 #define DEF_CD_001F4700
-struct CD_001F4700 { s32 unk0; ~CD_001F4700(); };
+struct CD_SquirrelObject { s32 unk0; ~CD_SquirrelObject(); };
 #endif
 struct CD_0030A500 {
-    CD_001F4700* p;
+    CD_SquirrelObject* p;
     ~CD_0030A500();
 };
 CD_0030A500::~CD_0030A500() {
-    CD_001F4700* q = p;
+    CD_SquirrelObject* q = p;
     if (q) {
-        q->~CD_001F4700();
+        q->~CD_SquirrelObject();
         __dl__FPv(q);
     }
     func_001F5800();

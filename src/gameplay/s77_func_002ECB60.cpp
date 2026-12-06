@@ -3,7 +3,7 @@ extern "C" void TMainTask_Construct(void* o);
 extern "C" void func_00539F80(void* o, void* d, void* t);
 extern "C" void* func_000E5540(void* o, int n);
 extern "C" void* func_000D6BD0(unsigned int n);
-class CC_002EA8D0 { public: char pad[0x11C]; CC_002EA8D0(void* a); };
+class CC_CEnemiesNutsPool { public: char pad[0x11C]; CC_CEnemiesNutsPool(void* a); };
 void* operator new(unsigned int n) { return func_000D6BD0(n); }
 extern "C" u8 D_00877120[];
 extern "C" u8 D_000E4CE0[];
@@ -24,5 +24,5 @@ static inline void* sobj(int n) {
 }
 extern "C" void* func_002ECB60() {
     if (D_008732BC) return 0;
-    return new CC_002EA8D0(sobj(0xC));
+    return new CC_CEnemiesNutsPool(sobj(0xC));
 }

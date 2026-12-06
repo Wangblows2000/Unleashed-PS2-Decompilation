@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_auto_nv_c0_oo_oo_oo_112.cpp",
  "template_sha256": "78342d02abee8fb720f28935ae122378b4a3734ee9da1fdcb25cbad455d47e69",
  "generated_source": "src/families/w1_auto_nv_c0_oo_oo_oo_112.cpp",
- "generated_source_sha256": "b174eb653aa397813fddc4ed894df2ac96d9e2ae07645a5a0a7906ec603034f5",
+ "generated_source_sha256": "060225e488769cdc1901fadc4cc82fdea4c95fc0686ec690b2a8debe46d549a0",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -228,15 +228,17 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000D2850Fv": "0x000D2850",
-    "__dt__11CD_00216D00Fv": "0x00216D00",
-    "__dt__11CD_00222E30Fv": "0x00222E30"
+    "__dt__11CD_00222E30Fv": "0x00222E30",
+    "__dt__16CD_DisplayerBaseFv": "0x000D2850",
+    "__dt__31CD_CSDLIB_RCPtr_CSDLIB_CTexListFv": "0x00216D00"
    },
    "original_bytes_sha256": "47bad6b361881e807eea64ae3629ca5b5684d813075acd69e356faf1d793e4c5",
    "compiled_function_sha256": "4ec97a36763a776c0310f748b1b8730c73c39123acf947ae0d6989f2d196ba66",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__11CD_00462440Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

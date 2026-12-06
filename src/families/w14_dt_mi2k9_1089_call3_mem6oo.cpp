@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x004BF460 (204 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of GimEntrDoor (vtable 0085BDF0) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimEntrDoor (vtable 0085BDF0) : CD_Gimmick (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: func_004BFBA0(this);
-// func_004BFA00(this); func_004BF800(this). Members (out of line, flags -1): CD_003D7AE0, CD_000DA130, CD_003D7EA0 at +444/476/500,
-// then CD_003D7AE0, CD_000DA130, CD_003D8580 at +540/572/596. Class names are placeholders.
+// func_004BFA00(this); func_004BF800(this). Members (out of line, flags -1): CD_NNModel, CD_NNTexList, CD_NNMotion at +444/476/500,
+// then CD_NNModel, CD_NNTexList, CD_003D8580 at +540/572/596. Class names are placeholders.
 // SYMBOL: __dt__11GimEntrDoorFv
 #include "common.h"
 #define W14PAD(n) (((n) > 0) ? (n) : 1)
@@ -15,23 +15,23 @@ extern "C" void func_004BFA00(void* self);
 extern "C" void func_004BF800(void* self);
 #ifndef DEF_CD_003D7AE0
 #define DEF_CD_003D7AE0
-struct CD_003D7AE0 {
+struct CD_NNModel {
     u8 unk0[476 - 444];
-    ~CD_003D7AE0();
+    ~CD_NNModel();
 };
 #endif
 #ifndef DEF_CD_000DA130
 #define DEF_CD_000DA130
-struct CD_000DA130 {
+struct CD_NNTexList {
     u8 unk0[500 - 476];
-    ~CD_000DA130();
+    ~CD_NNTexList();
 };
 #endif
 #ifndef DEF_CD_003D7EA0
 #define DEF_CD_003D7EA0
-struct CD_003D7EA0 {
+struct CD_NNMotion {
     u32 unk0;
-    ~CD_003D7EA0();
+    ~CD_NNMotion();
 };
 #endif
 #ifndef DEF_CD_003D8580
@@ -60,18 +60,18 @@ struct UnkQ_004BF460 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_004BF460, UnkQ_004BF460 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_004BF460, UnkQ_004BF460 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimEntrDoor : CD_001089E0 {
+struct GimEntrDoor : CD_Gimmick {
     u8 pad0[444 - 0x4C];
-    CD_003D7AE0 m0;
-    CD_000DA130 m1;
-    CD_003D7EA0 m2;
+    CD_NNModel m0;
+    CD_NNTexList m1;
+    CD_NNMotion m2;
     u8 pad1[W14PAD(540 - 500 - 4)];
-    CD_003D7AE0 m3;
-    CD_000DA130 m4;
+    CD_NNModel m3;
+    CD_NNTexList m4;
     CD_003D8580 m5;
     virtual ~GimEntrDoor();
 };

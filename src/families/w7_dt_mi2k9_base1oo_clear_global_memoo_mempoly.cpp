@@ -3,9 +3,9 @@
 
 /* SLUS_218.46 0x003F85A0 (148 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of CSun (vtable 00857860) deriving from CD_0023AC20 (destructor out of
+// Family template: MW C++ virtual destructor of CSun (vtable 00857860) deriving from CD_CGameObject3D (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (vptr at 28, destructor plus 9 more virtual functions,
-// so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). User body: D_008735B8 = 0. Members: CD_000D2850 at
+// so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). User body: D_008735B8 = 0. Members: CD_DisplayerBase at
 // +464 (out-of-line destructor, flags -1) and polymorphic CVector at +512 (inline empty destructor, vptr at
 // +524 absolute). Class names are placeholders; virtual names unknown.
 // SYMBOL: __dt__4CSunFv
@@ -13,7 +13,7 @@
 extern void* D_008735B8;
 #ifndef DEF_CD_000D2850
 #define DEF_CD_000D2850
-struct CD_000D2850 { s32 unk0; ~CD_000D2850(); };
+struct CD_DisplayerBase { s32 unk0; ~CD_DisplayerBase(); };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
@@ -47,14 +47,14 @@ struct UnkQ_003F85A0 {
 };
 #ifndef DEF_CD_0023AC20
 #define DEF_CD_0023AC20
-struct CD_0023AC20 : UnkP_003F85A0, UnkQ_003F85A0 {
-    virtual ~CD_0023AC20();
+struct CD_CGameObject3D : UnkP_003F85A0, UnkQ_003F85A0 {
+    virtual ~CD_CGameObject3D();
 };
 #endif
-struct CSun : CD_0023AC20 {
+struct CSun : CD_CGameObject3D {
     virtual ~CSun();
     u8 pad0[464 - 72 - 4];
-    CD_000D2850 a;
+    CD_DisplayerBase a;
     u8 pad1[512 - 464 - 4];
     CVector b;
 };

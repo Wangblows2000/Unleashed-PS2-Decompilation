@@ -4,7 +4,7 @@ void* operator new(unsigned int n) { return func_000D6BD0(n); }
 struct CC_00481260 { CC_00481260(); char pad[0x14]; };
 struct CC_00222DC0 { CC_00222DC0(); char pad[0x10]; };
 struct CC_000EA2A0 { CC_000EA2A0(); char pad[0x10]; };
-struct CC_003B3F00 { CC_003B3F00(int); char pad[0x54]; };
+struct CC_CsdDisp { CC_CsdDisp(int); char pad[0x54]; };
 struct CO_000E9BA0_000E8710 { CO_000E9BA0_000E8710(void*); ~CO_000E9BA0_000E8710(); char pad[0x8]; };
 struct CO_000E9C70_000E9A10 { CO_000E9C70_000E9A10(); ~CO_000E9C70_000E9A10(); char pad[0x18]; };
 extern "C" void func_000E5AD0(void*);
@@ -55,7 +55,7 @@ extern "C" void MSaveMain_vfunc00(S48* self) {
         func_00481160(self->x50 + 8, new CC_00222DC0);
         func_00481040(self->x50, new CC_000EA2A0);
         func_000EA170(self->x50 + 0x10, 0);
-        CC_003B3F00* p = new CC_003B3F00(func_000E9A80(func_000E9C00(CO_000E9C70_000E9A10(), self->x50), CO_000E9BA0_000E8710(self->x50 + 8)));
+        CC_CsdDisp* p = new CC_CsdDisp(func_000E9A80(func_000E9C00(CO_000E9C70_000E9A10(), self->x50), CO_000E9BA0_000E8710(self->x50 + 8)));
         func_000EA170(self->x50 + 0x10, p);
         func_001ED930(func_000E77B0(), p);
     }

@@ -2,7 +2,7 @@
  "template": "src/templates/w16_dt_mi2k9_call_sp3_a.cpp",
  "template_sha256": "4124def60ed28707d9af3dd9dbe81479d0912724b9226edf7f430e7ce52a0d5b",
  "generated_source": "src/families/w16_dt_mi2k9_call_sp3_a.cpp",
- "generated_source_sha256": "69357d1febbd3312be9610ce60ee3b2ae884221cbbef66c689c619b6944a28d2",
+ "generated_source_sha256": "260d8328db8f9de3786026b641a0ebae2d9d812623bf80fe125d7aa19d08cd9d",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -23,7 +23,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_00241210Fv": "0x00241210",
+    "__dt__21CD_CTransformObject_3Fv": "0x00241210",
     "__vt__12CObjPathBase": "0x00850B60",
     "func_00232E00": "0x00232E00"
    },

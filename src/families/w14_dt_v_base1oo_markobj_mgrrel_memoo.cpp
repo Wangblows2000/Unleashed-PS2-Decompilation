@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x004D6B60 (260 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of clItemGetItemDisp (vtable 0085CA10, vptr at +0x1C) : CD_000E45D0 (out of line,
+// Family template: MW C++ virtual destructor of clItemGetItemDisp (vtable 0085CA10, vptr at +0x1C) : CD_TObject (out of line,
 // flags 0; data before its vptr). User body: if the object pointer at +80 is set, set bit 0 of its u16 at +4;
 // clear the pointer; if the handle at +88 is not -1, release it through the shared static manager
 // (function-local static D_0087C600 behind an inlined accessor: pointer cache D_00873234, guard byte D_00872CEC, node
-// D_00898770) with func_002AFBD0(manager, handle) and set it to -1. Member at +32 of class CD_000D2850 (out of line,
+// D_00898770) with func_002AFBD0(manager, handle) and set it to -1. Member at +32 of class CD_DisplayerBase (out of line,
 // flags -1). Class names are placeholders.
 // SYMBOL: __dt__17clItemGetItemDispFv
 #include "common.h"
@@ -39,23 +39,23 @@ struct UnkObj_004D6B60 {
 };
 #ifndef DEF_CD_000D2850
 #define DEF_CD_000D2850
-struct CD_000D2850 {
+struct CD_DisplayerBase {
     u32 unk0;
-    ~CD_000D2850();
+    ~CD_DisplayerBase();
 };
 #endif
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
     u8 unk0[0x1C];
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
 };
 #endif
-struct clItemGetItemDisp : CD_000E45D0 {
+struct clItemGetItemDisp : CD_TObject {
 #if 32 - 0x20 > 0
     u8 pad0[32 - 0x20];
 #endif
-    CD_000D2850 m;
+    CD_DisplayerBase m;
     u8 pad1[80 - 32 - 4];
     UnkObj_004D6B60* obj;
     u8 pad2[88 - 80 - 4];

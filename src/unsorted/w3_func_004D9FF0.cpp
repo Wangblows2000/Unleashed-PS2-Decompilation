@@ -3,11 +3,11 @@
  * Class names are placeholders (C_<vtable address>, CC_<out-of-line constructor address>); member names unknown.
  */
 #include "common.h"
-struct CC_001BB2C0 {
-    CC_001BB2C0();
-    virtual ~CC_001BB2C0();
+struct CC_CSonicStateHomingAttack {
+    CC_CSonicStateHomingAttack();
+    virtual ~CC_CSonicStateHomingAttack();
 };
-struct CSonicStateHomingAttackDG : CC_001BB2C0 {
+struct CSonicStateHomingAttackDG : CC_CSonicStateHomingAttack {
     u8 pad80[0x7C];
     u8 unk80;
     CSonicStateHomingAttackDG();

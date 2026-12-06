@@ -3,14 +3,14 @@
 
 /* SLUS_218.46 0x003BEF00 (64 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW constructor of C_00856640 : CC_003BF880 (base built out of line, vptr at +28, base size 72);
+// Family template: MW constructor of C_00856640 : CC_ObjectGenerator (base built out of line, vptr at +28, base size 72);
 // stores its vtable at +28, then constructs a member at +72 whose class C_00856670 has only an inline constructor
 // storing its vtable; returns this. Class names are placeholders.
 // SYMBOL: __ct__10C_00856640Fv
 #include "common.h"
-struct CC_003BF880 {
+struct CC_ObjectGenerator {
     u8 unk0[28];
-    CC_003BF880();
+    CC_ObjectGenerator();
     virtual void unk_v0();
     u8 unk1[72 - 28 - 4];
 };
@@ -18,7 +18,7 @@ struct C_00856670 {
     C_00856670() {}
     virtual void unk_v0();
 };
-struct C_00856640 : CC_003BF880 {
+struct C_00856640 : CC_ObjectGenerator {
     C_00856670 member;
     C_00856640();
     virtual void unk_v0();
@@ -28,14 +28,14 @@ C_00856640::C_00856640() {}
 
 /* SLUS_218.46 0x0045F260 (64 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW constructor of C_00859BC0 : CC_0045E370 (base built out of line, vptr at +28, base size 72);
+// Family template: MW constructor of C_00859BC0 : CC_GimEvilNeedleCommon (base built out of line, vptr at +28, base size 72);
 // stores its vtable at +28, then constructs a member at +72 whose class C_00859BF0 has only an inline constructor
 // storing its vtable; returns this. Class names are placeholders.
 // SYMBOL: __ct__10C_00859BC0Fv
 #include "common.h"
-struct CC_0045E370 {
+struct CC_GimEvilNeedleCommon {
     u8 unk0[28];
-    CC_0045E370();
+    CC_GimEvilNeedleCommon();
     virtual void unk_v0();
     u8 unk1[72 - 28 - 4];
 };
@@ -43,7 +43,7 @@ struct C_00859BF0 {
     C_00859BF0() {}
     virtual void unk_v0();
 };
-struct C_00859BC0 : CC_0045E370 {
+struct C_00859BC0 : CC_GimEvilNeedleCommon {
     C_00859BF0 member;
     C_00859BC0();
     virtual void unk_v0();
@@ -53,14 +53,14 @@ C_00859BC0::C_00859BC0() {}
 
 /* SLUS_218.46 0x0045F9D0 (64 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: MW constructor of C_00859B40 : CC_0045E370 (base built out of line, vptr at +28, base size 72);
+// Family template: MW constructor of C_00859B40 : CC_GimEvilNeedleCommon (base built out of line, vptr at +28, base size 72);
 // stores its vtable at +28, then constructs a member at +72 whose class C_00859B70 has only an inline constructor
 // storing its vtable; returns this. Class names are placeholders.
 // SYMBOL: __ct__10C_00859B40Fv
 #include "common.h"
-struct CC_0045E370 {
+struct CC_GimEvilNeedleCommon {
     u8 unk0[28];
-    CC_0045E370();
+    CC_GimEvilNeedleCommon();
     virtual void unk_v0();
     u8 unk1[72 - 28 - 4];
 };
@@ -68,7 +68,7 @@ struct C_00859B70 {
     C_00859B70() {}
     virtual void unk_v0();
 };
-struct C_00859B40 : CC_0045E370 {
+struct C_00859B40 : CC_GimEvilNeedleCommon {
     C_00859B70 member;
     C_00859B40();
     virtual void unk_v0();
@@ -78,14 +78,14 @@ C_00859B40::C_00859B40() {}
 
 /* SLUS_218.46 0x00460980 (64 bytes) */
 #if FAMILY_INSTANCE == 3
-// Family template: MW constructor of C_00859A40 : CC_0045E370 (base built out of line, vptr at +28, base size 72);
+// Family template: MW constructor of C_00859A40 : CC_GimEvilNeedleCommon (base built out of line, vptr at +28, base size 72);
 // stores its vtable at +28, then constructs a member at +72 whose class C_00859A70 has only an inline constructor
 // storing its vtable; returns this. Class names are placeholders.
 // SYMBOL: __ct__10C_00859A40Fv
 #include "common.h"
-struct CC_0045E370 {
+struct CC_GimEvilNeedleCommon {
     u8 unk0[28];
-    CC_0045E370();
+    CC_GimEvilNeedleCommon();
     virtual void unk_v0();
     u8 unk1[72 - 28 - 4];
 };
@@ -93,7 +93,7 @@ struct C_00859A70 {
     C_00859A70() {}
     virtual void unk_v0();
 };
-struct C_00859A40 : CC_0045E370 {
+struct C_00859A40 : CC_GimEvilNeedleCommon {
     C_00859A70 member;
     C_00859A40();
     virtual void unk_v0();
@@ -103,14 +103,14 @@ C_00859A40::C_00859A40() {}
 
 /* SLUS_218.46 0x00485000 (64 bytes) */
 #if FAMILY_INSTANCE == 4
-// Family template: MW constructor of C_0085A870 : CC_00428F40 (base built out of line, vptr at +28, base size 72);
+// Family template: MW constructor of C_0085A870 : CC_GimCommonFloor4 (base built out of line, vptr at +28, base size 72);
 // stores its vtable at +28, then constructs a member at +72 whose class C_0085A8A0 has only an inline constructor
 // storing its vtable; returns this. Class names are placeholders.
 // SYMBOL: __ct__10C_0085A870Fv
 #include "common.h"
-struct CC_00428F40 {
+struct CC_GimCommonFloor4 {
     u8 unk0[28];
-    CC_00428F40();
+    CC_GimCommonFloor4();
     virtual void unk_v0();
     u8 unk1[72 - 28 - 4];
 };
@@ -118,7 +118,7 @@ struct C_0085A8A0 {
     C_0085A8A0() {}
     virtual void unk_v0();
 };
-struct C_0085A870 : CC_00428F40 {
+struct C_0085A870 : CC_GimCommonFloor4 {
     C_0085A8A0 member;
     C_0085A870();
     virtual void unk_v0();

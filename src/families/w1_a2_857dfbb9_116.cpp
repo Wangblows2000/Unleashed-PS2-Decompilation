@@ -12,11 +12,11 @@
 #include "common.h"
 #ifndef DEF_CD_00502870
 #define DEF_CD_00502870
-struct CD_00502870 {
+struct CD_CAnalysisPad {
 #if 272 > 0
     u8 unk0[272];
 #endif
-    virtual ~CD_00502870();
+    virtual ~CD_CAnalysisPad();
     virtual void unk_v1();
     virtual void unk_v2();
     virtual void unk_v3();
@@ -24,7 +24,7 @@ struct CD_00502870 {
 #endif
 #ifndef DEF_C_00850180
 #define DEF_C_00850180
-struct CPadControl : CD_00502870 {
+struct CPadControl : CD_CAnalysisPad {
 #if (272) - (272 + 4) > 0
     u8 pad1[(272) - (272 + 4)];
 #endif

@@ -3,7 +3,7 @@
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x009953E0 (368 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of clsBossEggDragoonGatling (vtable 0086E7F0) : CD_00378480 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of clsBossEggDragoonGatling (vtable 0086E7F0) : CD_EnemyShotBase (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: if the handle at +3712 is not -1, release it through the shared static manager
 // (function-local static D_0099C5D0 behind an inlined accessor: pointer cache D_00873234, guard byte D_00874408, node
 // D_0099D630) with func_002AFBD0 and set it to -1; release the
@@ -54,11 +54,11 @@ struct UnkQ_009953E0 {
 };
 #ifndef DEF_CD_00378480
 #define DEF_CD_00378480
-struct CD_00378480 : UnkP_009953E0, UnkQ_009953E0 {
-    virtual ~CD_00378480();
+struct CD_EnemyShotBase : UnkP_009953E0, UnkQ_009953E0 {
+    virtual ~CD_EnemyShotBase();
 };
 #endif
-struct clsBossEggDragoonGatling : CD_00378480 {
+struct clsBossEggDragoonGatling : CD_EnemyShotBase {
     u8 pad0[3696 - 0x4C];
     u8 flag;
     u8 pad1[(3704 - 3696 - 1) > 0 ? (3704 - 3696 - 1) : 1];

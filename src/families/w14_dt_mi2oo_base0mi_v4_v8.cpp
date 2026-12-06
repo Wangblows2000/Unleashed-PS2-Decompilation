@@ -4,8 +4,8 @@
 /* SLUS_218.46 0x00161230 (136 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: MW C++ virtual destructor of CSonicMotionExtend (vtable 0084B370) with two bases whose destructors are out of
-// line (flags 0): CD_0039BD80 at +0 (itself with two polymorphic bases: UnkP at +0 with vptr +0 and UnkQ at +228;
-// size 336) and CD_00160870 at +336 (vptr at +352 absolute). Primary sub-table 0x18 bytes (destructor + 3
+// line (flags 0): CD_NNOptMotionObject at +0 (itself with two polymorphic bases: UnkP at +0 with vptr +0 and UnkQ at +228;
+// size 336) and CD_CSonicAnimationInfo at +336 (vptr at +352 absolute). Primary sub-table 0x18 bytes (destructor + 3
 // virtual functions), UnkQ sub-table 0x28 bytes (destructor + 7). No body. Class names are placeholders.
 // SYMBOL: __dt__18CSonicMotionExtendFv
 #include "common.h"
@@ -29,20 +29,20 @@ struct UnkQ_00161230 {
 };
 #ifndef DEF_CD_0039BD80
 #define DEF_CD_0039BD80
-struct CD_0039BD80 : UnkP_00161230, UnkQ_00161230 {
-    virtual ~CD_0039BD80();
+struct CD_NNOptMotionObject : UnkP_00161230, UnkQ_00161230 {
+    virtual ~CD_NNOptMotionObject();
 };
 #endif
 #ifndef DEF_CD_00160870
 #define DEF_CD_00160870
-struct CD_00160870 {
+struct CD_CSonicAnimationInfo {
 #if 352 - 336 > 0
     u8 unk0[352 - 336];
 #endif
-    virtual ~CD_00160870();
+    virtual ~CD_CSonicAnimationInfo();
 };
 #endif
-struct CSonicMotionExtend : CD_0039BD80, CD_00160870 {
+struct CSonicMotionExtend : CD_NNOptMotionObject, CD_CSonicAnimationInfo {
     virtual ~CSonicMotionExtend();
 };
 CSonicMotionExtend::~CSonicMotionExtend() {}

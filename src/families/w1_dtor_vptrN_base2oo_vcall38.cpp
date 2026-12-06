@@ -4,16 +4,16 @@
 /* SLUS_218.46 0x002D5170 (132 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: MW C++ virtual destructor of CSonicEffectBoost (vtable 00852F70) : CParticleState (vtable 00853060, inline destructor
-// whose body makes a virtual call to slot 12, vtable +0x38) : CD_000E45D0 (destructor out of line, flags 0).
+// whose body makes a virtual call to slot 12, vtable +0x38) : CD_TObject (destructor out of line, flags 0).
 // 28 bytes of data precede the shared vptr at 28. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders; virtual function names are unknown (unk_vK).
 // SYMBOL: __dt__17CSonicEffectBoostFv
 #include "common.h"
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
     u8 unk0[28];
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
     virtual void unk_v1();
     virtual void unk_v2();
     virtual void unk_v3();
@@ -28,7 +28,7 @@ struct CD_000E45D0 {
     virtual void unk_v12();
 };
 #endif
-struct CParticleState : CD_000E45D0 {
+struct CParticleState : CD_TObject {
     virtual ~CParticleState() { unk_v12(); }
 };
 struct CSonicEffectBoost : CParticleState {
@@ -40,16 +40,16 @@ CSonicEffectBoost::~CSonicEffectBoost() {}
 /* SLUS_218.46 0x002D5870 (132 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: MW C++ virtual destructor of CSonicEffectStompingFollow (vtable 00852FC0) : CParticleState (vtable 00853060, inline destructor
-// whose body makes a virtual call to slot 12, vtable +0x38) : CD_000E45D0 (destructor out of line, flags 0).
+// whose body makes a virtual call to slot 12, vtable +0x38) : CD_TObject (destructor out of line, flags 0).
 // 28 bytes of data precede the shared vptr at 28. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders; virtual function names are unknown (unk_vK).
 // SYMBOL: __dt__26CSonicEffectStompingFollowFv
 #include "common.h"
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
     u8 unk0[28];
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
     virtual void unk_v1();
     virtual void unk_v2();
     virtual void unk_v3();
@@ -64,7 +64,7 @@ struct CD_000E45D0 {
     virtual void unk_v12();
 };
 #endif
-struct CParticleState : CD_000E45D0 {
+struct CParticleState : CD_TObject {
     virtual ~CParticleState() { unk_v12(); }
 };
 struct CSonicEffectStompingFollow : CParticleState {
@@ -76,16 +76,16 @@ CSonicEffectStompingFollow::~CSonicEffectStompingFollow() {}
 /* SLUS_218.46 0x002D5910 (132 bytes) */
 #if FAMILY_INSTANCE == 2
 // Family template: MW C++ virtual destructor of CSonicEffectStomping (vtable 00853010) : CParticleState (vtable 00853060, inline destructor
-// whose body makes a virtual call to slot 12, vtable +0x38) : CD_000E45D0 (destructor out of line, flags 0).
+// whose body makes a virtual call to slot 12, vtable +0x38) : CD_TObject (destructor out of line, flags 0).
 // 28 bytes of data precede the shared vptr at 28. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders; virtual function names are unknown (unk_vK).
 // SYMBOL: __dt__20CSonicEffectStompingFv
 #include "common.h"
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
     u8 unk0[28];
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
     virtual void unk_v1();
     virtual void unk_v2();
     virtual void unk_v3();
@@ -100,7 +100,7 @@ struct CD_000E45D0 {
     virtual void unk_v12();
 };
 #endif
-struct CParticleState : CD_000E45D0 {
+struct CParticleState : CD_TObject {
     virtual ~CParticleState() { unk_v12(); }
 };
 struct CSonicEffectStomping : CParticleState {
@@ -112,16 +112,16 @@ CSonicEffectStomping::~CSonicEffectStomping() {}
 /* SLUS_218.46 0x002D99D0 (132 bytes) */
 #if FAMILY_INSTANCE == 3
 // Family template: MW C++ virtual destructor of CSonicEffectNormalLand (vtable 00853190) : CParticleState (vtable 00853060, inline destructor
-// whose body makes a virtual call to slot 12, vtable +0x38) : CD_000E45D0 (destructor out of line, flags 0).
+// whose body makes a virtual call to slot 12, vtable +0x38) : CD_TObject (destructor out of line, flags 0).
 // 28 bytes of data precede the shared vptr at 28. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders; virtual function names are unknown (unk_vK).
 // SYMBOL: __dt__22CSonicEffectNormalLandFv
 #include "common.h"
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
     u8 unk0[28];
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
     virtual void unk_v1();
     virtual void unk_v2();
     virtual void unk_v3();
@@ -136,7 +136,7 @@ struct CD_000E45D0 {
     virtual void unk_v12();
 };
 #endif
-struct CParticleState : CD_000E45D0 {
+struct CParticleState : CD_TObject {
     virtual ~CParticleState() { unk_v12(); }
 };
 struct CSonicEffectNormalLand : CParticleState {
@@ -148,16 +148,16 @@ CSonicEffectNormalLand::~CSonicEffectNormalLand() {}
 /* SLUS_218.46 0x002E8190 (132 bytes) */
 #if FAMILY_INSTANCE == 4
 // Family template: MW C++ virtual destructor of CSonicEffectRun (vtable 008536D0) : CParticleState (vtable 00853060, inline destructor
-// whose body makes a virtual call to slot 12, vtable +0x38) : CD_000E45D0 (destructor out of line, flags 0).
+// whose body makes a virtual call to slot 12, vtable +0x38) : CD_TObject (destructor out of line, flags 0).
 // 28 bytes of data precede the shared vptr at 28. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders; virtual function names are unknown (unk_vK).
 // SYMBOL: __dt__15CSonicEffectRunFv
 #include "common.h"
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
     u8 unk0[28];
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
     virtual void unk_v1();
     virtual void unk_v2();
     virtual void unk_v3();
@@ -172,7 +172,7 @@ struct CD_000E45D0 {
     virtual void unk_v12();
 };
 #endif
-struct CParticleState : CD_000E45D0 {
+struct CParticleState : CD_TObject {
     virtual ~CParticleState() { unk_v12(); }
 };
 struct CSonicEffectRun : CParticleState {
@@ -184,16 +184,16 @@ CSonicEffectRun::~CSonicEffectRun() {}
 /* SLUS_218.46 0x002E8AE0 (132 bytes) */
 #if FAMILY_INSTANCE == 5
 // Family template: MW C++ virtual destructor of CSonicEffectBrakeS (vtable 00853720) : CParticleState (vtable 00853060, inline destructor
-// whose body makes a virtual call to slot 12, vtable +0x38) : CD_000E45D0 (destructor out of line, flags 0).
+// whose body makes a virtual call to slot 12, vtable +0x38) : CD_TObject (destructor out of line, flags 0).
 // 28 bytes of data precede the shared vptr at 28. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders; virtual function names are unknown (unk_vK).
 // SYMBOL: __dt__18CSonicEffectBrakeSFv
 #include "common.h"
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
     u8 unk0[28];
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
     virtual void unk_v1();
     virtual void unk_v2();
     virtual void unk_v3();
@@ -208,7 +208,7 @@ struct CD_000E45D0 {
     virtual void unk_v12();
 };
 #endif
-struct CParticleState : CD_000E45D0 {
+struct CParticleState : CD_TObject {
     virtual ~CParticleState() { unk_v12(); }
 };
 struct CSonicEffectBrakeS : CParticleState {
@@ -220,16 +220,16 @@ CSonicEffectBrakeS::~CSonicEffectBrakeS() {}
 /* SLUS_218.46 0x002EA360 (132 bytes) */
 #if FAMILY_INSTANCE == 6
 // Family template: MW C++ virtual destructor of CSonicEffectLightSpeedDash (vtable 008537F0) : CParticleState (vtable 00853060, inline destructor
-// whose body makes a virtual call to slot 12, vtable +0x38) : CD_000E45D0 (destructor out of line, flags 0).
+// whose body makes a virtual call to slot 12, vtable +0x38) : CD_TObject (destructor out of line, flags 0).
 // 28 bytes of data precede the shared vptr at 28. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders; virtual function names are unknown (unk_vK).
 // SYMBOL: __dt__26CSonicEffectLightSpeedDashFv
 #include "common.h"
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
     u8 unk0[28];
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
     virtual void unk_v1();
     virtual void unk_v2();
     virtual void unk_v3();
@@ -244,7 +244,7 @@ struct CD_000E45D0 {
     virtual void unk_v12();
 };
 #endif
-struct CParticleState : CD_000E45D0 {
+struct CParticleState : CD_TObject {
     virtual ~CParticleState() { unk_v12(); }
 };
 struct CSonicEffectLightSpeedDash : CParticleState {
@@ -256,16 +256,16 @@ CSonicEffectLightSpeedDash::~CSonicEffectLightSpeedDash() {}
 /* SLUS_218.46 0x00387140 (132 bytes) */
 #if FAMILY_INSTANCE == 7
 // Family template: MW C++ virtual destructor of CSonicEffectHomingAttack (vtable 008558A0) : CParticleState (vtable 00853060, inline destructor
-// whose body makes a virtual call to slot 12, vtable +0x38) : CD_000E45D0 (destructor out of line, flags 0).
+// whose body makes a virtual call to slot 12, vtable +0x38) : CD_TObject (destructor out of line, flags 0).
 // 28 bytes of data precede the shared vptr at 28. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders; virtual function names are unknown (unk_vK).
 // SYMBOL: __dt__24CSonicEffectHomingAttackFv
 #include "common.h"
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
     u8 unk0[28];
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
     virtual void unk_v1();
     virtual void unk_v2();
     virtual void unk_v3();
@@ -280,7 +280,7 @@ struct CD_000E45D0 {
     virtual void unk_v12();
 };
 #endif
-struct CParticleState : CD_000E45D0 {
+struct CParticleState : CD_TObject {
     virtual ~CParticleState() { unk_v12(); }
 };
 struct CSonicEffectHomingAttack : CParticleState {
@@ -292,16 +292,16 @@ CSonicEffectHomingAttack::~CSonicEffectHomingAttack() {}
 /* SLUS_218.46 0x003875A0 (132 bytes) */
 #if FAMILY_INSTANCE == 8
 // Family template: MW C++ virtual destructor of CSonicEffectGrindSpark (vtable 008558F0) : CParticleState (vtable 00853060, inline destructor
-// whose body makes a virtual call to slot 12, vtable +0x38) : CD_000E45D0 (destructor out of line, flags 0).
+// whose body makes a virtual call to slot 12, vtable +0x38) : CD_TObject (destructor out of line, flags 0).
 // 28 bytes of data precede the shared vptr at 28. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders; virtual function names are unknown (unk_vK).
 // SYMBOL: __dt__22CSonicEffectGrindSparkFv
 #include "common.h"
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
     u8 unk0[28];
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
     virtual void unk_v1();
     virtual void unk_v2();
     virtual void unk_v3();
@@ -316,7 +316,7 @@ struct CD_000E45D0 {
     virtual void unk_v12();
 };
 #endif
-struct CParticleState : CD_000E45D0 {
+struct CParticleState : CD_TObject {
     virtual ~CParticleState() { unk_v12(); }
 };
 struct CSonicEffectGrindSpark : CParticleState {
@@ -328,16 +328,16 @@ CSonicEffectGrindSpark::~CSonicEffectGrindSpark() {}
 /* SLUS_218.46 0x00387AE0 (132 bytes) */
 #if FAMILY_INSTANCE == 9
 // Family template: MW C++ virtual destructor of CSonicEffectRubHandSpark (vtable 00855940) : CParticleState (vtable 00853060, inline destructor
-// whose body makes a virtual call to slot 12, vtable +0x38) : CD_000E45D0 (destructor out of line, flags 0).
+// whose body makes a virtual call to slot 12, vtable +0x38) : CD_TObject (destructor out of line, flags 0).
 // 28 bytes of data precede the shared vptr at 28. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders; virtual function names are unknown (unk_vK).
 // SYMBOL: __dt__24CSonicEffectRubHandSparkFv
 #include "common.h"
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
     u8 unk0[28];
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
     virtual void unk_v1();
     virtual void unk_v2();
     virtual void unk_v3();
@@ -352,7 +352,7 @@ struct CD_000E45D0 {
     virtual void unk_v12();
 };
 #endif
-struct CParticleState : CD_000E45D0 {
+struct CParticleState : CD_TObject {
     virtual ~CParticleState() { unk_v12(); }
 };
 struct CSonicEffectRubHandSpark : CParticleState {
@@ -364,16 +364,16 @@ CSonicEffectRubHandSpark::~CSonicEffectRubHandSpark() {}
 /* SLUS_218.46 0x00393300 (132 bytes) */
 #if FAMILY_INSTANCE == 10
 // Family template: MW C++ virtual destructor of CSonicEffectSpin (vtable 00855EB0) : CParticleState (vtable 00853060, inline destructor
-// whose body makes a virtual call to slot 12, vtable +0x38) : CD_000E45D0 (destructor out of line, flags 0).
+// whose body makes a virtual call to slot 12, vtable +0x38) : CD_TObject (destructor out of line, flags 0).
 // 28 bytes of data precede the shared vptr at 28. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders; virtual function names are unknown (unk_vK).
 // SYMBOL: __dt__16CSonicEffectSpinFv
 #include "common.h"
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
     u8 unk0[28];
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
     virtual void unk_v1();
     virtual void unk_v2();
     virtual void unk_v3();
@@ -388,7 +388,7 @@ struct CD_000E45D0 {
     virtual void unk_v12();
 };
 #endif
-struct CParticleState : CD_000E45D0 {
+struct CParticleState : CD_TObject {
     virtual ~CParticleState() { unk_v12(); }
 };
 struct CSonicEffectSpin : CParticleState {
@@ -400,16 +400,16 @@ CSonicEffectSpin::~CSonicEffectSpin() {}
 /* SLUS_218.46 0x003CC350 (132 bytes) */
 #if FAMILY_INSTANCE == 11
 // Family template: MW C++ virtual destructor of CSonicEffectBoostOnWater (vtable 00856BF0) : CParticleState (vtable 00853060, inline destructor
-// whose body makes a virtual call to slot 12, vtable +0x38) : CD_000E45D0 (destructor out of line, flags 0).
+// whose body makes a virtual call to slot 12, vtable +0x38) : CD_TObject (destructor out of line, flags 0).
 // 28 bytes of data precede the shared vptr at 28. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders; virtual function names are unknown (unk_vK).
 // SYMBOL: __dt__24CSonicEffectBoostOnWaterFv
 #include "common.h"
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
     u8 unk0[28];
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
     virtual void unk_v1();
     virtual void unk_v2();
     virtual void unk_v3();
@@ -424,7 +424,7 @@ struct CD_000E45D0 {
     virtual void unk_v12();
 };
 #endif
-struct CParticleState : CD_000E45D0 {
+struct CParticleState : CD_TObject {
     virtual ~CParticleState() { unk_v12(); }
 };
 struct CSonicEffectBoostOnWater : CParticleState {
@@ -436,16 +436,16 @@ CSonicEffectBoostOnWater::~CSonicEffectBoostOnWater() {}
 /* SLUS_218.46 0x003CE750 (132 bytes) */
 #if FAMILY_INSTANCE == 12
 // Family template: MW C++ virtual destructor of CSonicEffectRipple (vtable 00856DC0) : CParticleState (vtable 00853060, inline destructor
-// whose body makes a virtual call to slot 12, vtable +0x38) : CD_000E45D0 (destructor out of line, flags 0).
+// whose body makes a virtual call to slot 12, vtable +0x38) : CD_TObject (destructor out of line, flags 0).
 // 28 bytes of data precede the shared vptr at 28. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders; virtual function names are unknown (unk_vK).
 // SYMBOL: __dt__18CSonicEffectRippleFv
 #include "common.h"
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
     u8 unk0[28];
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
     virtual void unk_v1();
     virtual void unk_v2();
     virtual void unk_v3();
@@ -460,7 +460,7 @@ struct CD_000E45D0 {
     virtual void unk_v12();
 };
 #endif
-struct CParticleState : CD_000E45D0 {
+struct CParticleState : CD_TObject {
     virtual ~CParticleState() { unk_v12(); }
 };
 struct CSonicEffectRipple : CParticleState {
@@ -472,16 +472,16 @@ CSonicEffectRipple::~CSonicEffectRipple() {}
 /* SLUS_218.46 0x003DD280 (132 bytes) */
 #if FAMILY_INSTANCE == 13
 // Family template: MW C++ virtual destructor of CSonicEffectWalk (vtable 00857420) : CParticleState (vtable 00853060, inline destructor
-// whose body makes a virtual call to slot 12, vtable +0x38) : CD_000E45D0 (destructor out of line, flags 0).
+// whose body makes a virtual call to slot 12, vtable +0x38) : CD_TObject (destructor out of line, flags 0).
 // 28 bytes of data precede the shared vptr at 28. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders; virtual function names are unknown (unk_vK).
 // SYMBOL: __dt__16CSonicEffectWalkFv
 #include "common.h"
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
     u8 unk0[28];
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
     virtual void unk_v1();
     virtual void unk_v2();
     virtual void unk_v3();
@@ -496,7 +496,7 @@ struct CD_000E45D0 {
     virtual void unk_v12();
 };
 #endif
-struct CParticleState : CD_000E45D0 {
+struct CParticleState : CD_TObject {
     virtual ~CParticleState() { unk_v12(); }
 };
 struct CSonicEffectWalk : CParticleState {
@@ -508,16 +508,16 @@ CSonicEffectWalk::~CSonicEffectWalk() {}
 /* SLUS_218.46 0x00424830 (132 bytes) */
 #if FAMILY_INSTANCE == 14
 // Family template: MW C++ virtual destructor of CSonicEffectDriftSpark (vtable 00858B90) : CParticleState (vtable 00853060, inline destructor
-// whose body makes a virtual call to slot 12, vtable +0x38) : CD_000E45D0 (destructor out of line, flags 0).
+// whose body makes a virtual call to slot 12, vtable +0x38) : CD_TObject (destructor out of line, flags 0).
 // 28 bytes of data precede the shared vptr at 28. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders; virtual function names are unknown (unk_vK).
 // SYMBOL: __dt__22CSonicEffectDriftSparkFv
 #include "common.h"
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
     u8 unk0[28];
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
     virtual void unk_v1();
     virtual void unk_v2();
     virtual void unk_v3();
@@ -532,7 +532,7 @@ struct CD_000E45D0 {
     virtual void unk_v12();
 };
 #endif
-struct CParticleState : CD_000E45D0 {
+struct CParticleState : CD_TObject {
     virtual ~CParticleState() { unk_v12(); }
 };
 struct CSonicEffectDriftSpark : CParticleState {
@@ -544,16 +544,16 @@ CSonicEffectDriftSpark::~CSonicEffectDriftSpark() {}
 /* SLUS_218.46 0x00483D60 (132 bytes) */
 #if FAMILY_INSTANCE == 15
 // Family template: MW C++ virtual destructor of CSonicEffectInvincible (vtable 0085A790) : CParticleState (vtable 00853060, inline destructor
-// whose body makes a virtual call to slot 12, vtable +0x38) : CD_000E45D0 (destructor out of line, flags 0).
+// whose body makes a virtual call to slot 12, vtable +0x38) : CD_TObject (destructor out of line, flags 0).
 // 28 bytes of data precede the shared vptr at 28. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders; virtual function names are unknown (unk_vK).
 // SYMBOL: __dt__22CSonicEffectInvincibleFv
 #include "common.h"
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
     u8 unk0[28];
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
     virtual void unk_v1();
     virtual void unk_v2();
     virtual void unk_v3();
@@ -568,7 +568,7 @@ struct CD_000E45D0 {
     virtual void unk_v12();
 };
 #endif
-struct CParticleState : CD_000E45D0 {
+struct CParticleState : CD_TObject {
     virtual ~CParticleState() { unk_v12(); }
 };
 struct CSonicEffectInvincible : CParticleState {
@@ -580,16 +580,16 @@ CSonicEffectInvincible::~CSonicEffectInvincible() {}
 /* SLUS_218.46 0x004C2590 (132 bytes) */
 #if FAMILY_INSTANCE == 16
 // Family template: MW C++ virtual destructor of CSonicEffectHitMark (vtable 0085BEB0) : CParticleState (vtable 00853060, inline destructor
-// whose body makes a virtual call to slot 12, vtable +0x38) : CD_000E45D0 (destructor out of line, flags 0).
+// whose body makes a virtual call to slot 12, vtable +0x38) : CD_TObject (destructor out of line, flags 0).
 // 28 bytes of data precede the shared vptr at 28. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders; virtual function names are unknown (unk_vK).
 // SYMBOL: __dt__19CSonicEffectHitMarkFv
 #include "common.h"
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
     u8 unk0[28];
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
     virtual void unk_v1();
     virtual void unk_v2();
     virtual void unk_v3();
@@ -604,7 +604,7 @@ struct CD_000E45D0 {
     virtual void unk_v12();
 };
 #endif
-struct CParticleState : CD_000E45D0 {
+struct CParticleState : CD_TObject {
     virtual ~CParticleState() { unk_v12(); }
 };
 struct CSonicEffectHitMark : CParticleState {
@@ -616,16 +616,16 @@ CSonicEffectHitMark::~CSonicEffectHitMark() {}
 /* SLUS_218.46 0x004E24F0 (132 bytes) */
 #if FAMILY_INSTANCE == 17
 // Family template: MW C++ virtual destructor of CSonicEffectWaterWalk (vtable 0085D090) : CParticleState (vtable 00853060, inline destructor
-// whose body makes a virtual call to slot 12, vtable +0x38) : CD_000E45D0 (destructor out of line, flags 0).
+// whose body makes a virtual call to slot 12, vtable +0x38) : CD_TObject (destructor out of line, flags 0).
 // 28 bytes of data precede the shared vptr at 28. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders; virtual function names are unknown (unk_vK).
 // SYMBOL: __dt__21CSonicEffectWaterWalkFv
 #include "common.h"
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
     u8 unk0[28];
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
     virtual void unk_v1();
     virtual void unk_v2();
     virtual void unk_v3();
@@ -640,7 +640,7 @@ struct CD_000E45D0 {
     virtual void unk_v12();
 };
 #endif
-struct CParticleState : CD_000E45D0 {
+struct CParticleState : CD_TObject {
     virtual ~CParticleState() { unk_v12(); }
 };
 struct CSonicEffectWaterWalk : CParticleState {
@@ -652,16 +652,16 @@ CSonicEffectWaterWalk::~CSonicEffectWaterWalk() {}
 /* SLUS_218.46 0x004F34D0 (132 bytes) */
 #if FAMILY_INSTANCE == 18
 // Family template: MW C++ virtual destructor of CSonicEffectFreezeBreak (vtable 0085D250) : CParticleState (vtable 00853060, inline destructor
-// whose body makes a virtual call to slot 12, vtable +0x38) : CD_000E45D0 (destructor out of line, flags 0).
+// whose body makes a virtual call to slot 12, vtable +0x38) : CD_TObject (destructor out of line, flags 0).
 // 28 bytes of data precede the shared vptr at 28. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders; virtual function names are unknown (unk_vK).
 // SYMBOL: __dt__23CSonicEffectFreezeBreakFv
 #include "common.h"
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
     u8 unk0[28];
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
     virtual void unk_v1();
     virtual void unk_v2();
     virtual void unk_v3();
@@ -676,7 +676,7 @@ struct CD_000E45D0 {
     virtual void unk_v12();
 };
 #endif
-struct CParticleState : CD_000E45D0 {
+struct CParticleState : CD_TObject {
     virtual ~CParticleState() { unk_v12(); }
 };
 struct CSonicEffectFreezeBreak : CParticleState {
@@ -688,16 +688,16 @@ CSonicEffectFreezeBreak::~CSonicEffectFreezeBreak() {}
 /* SLUS_218.46 0x00695C40 (132 bytes) */
 #if FAMILY_INSTANCE == 19
 // Family template: MW C++ virtual destructor of CSonicEffectReactionSuccess (vtable 00861EE0) : CParticleState (vtable 00853060, inline destructor
-// whose body makes a virtual call to slot 12, vtable +0x38) : CD_000E45D0 (destructor out of line, flags 0).
+// whose body makes a virtual call to slot 12, vtable +0x38) : CD_TObject (destructor out of line, flags 0).
 // 28 bytes of data precede the shared vptr at 28. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders; virtual function names are unknown (unk_vK).
 // SYMBOL: __dt__27CSonicEffectReactionSuccessFv
 #include "common.h"
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
     u8 unk0[28];
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
     virtual void unk_v1();
     virtual void unk_v2();
     virtual void unk_v3();
@@ -712,7 +712,7 @@ struct CD_000E45D0 {
     virtual void unk_v12();
 };
 #endif
-struct CParticleState : CD_000E45D0 {
+struct CParticleState : CD_TObject {
     virtual ~CParticleState() { unk_v12(); }
 };
 struct CSonicEffectReactionSuccess : CParticleState {

@@ -35,11 +35,11 @@ extern "C" void func_0049E440(void* self);
 extern "C" void func_0049CD20(void* self);
 #ifndef DEF_CD_001D0340
 #define DEF_CD_001D0340
-struct CD_001D0340 {
+struct CD_CSonicContext {
 #if 0 > 0
     u8 unk0[0];
 #endif
-    virtual ~CD_001D0340();
+    virtual ~CD_CSonicContext();
 };
 #endif
 struct UnkObj2_0049C670 {
@@ -152,7 +152,7 @@ struct CVector {
 #endif
 #ifndef DEF_C_0085B560
 #define DEF_C_0085B560
-struct CSSonicContext : CD_001D0340 {
+struct CSSonicContext : CD_CSonicContext {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif

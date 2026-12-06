@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template (single layout): MW C++ non-virtual destructor of CD_00506F90 with a user body: if the pointer at
 // +0x514 is set, delete it (trivial type) and clear it; func_00508170(this); func_00508620(this, this + 0x120); for the
-// pointers at +0x1AC, +0x1B0, +0x1B4: if set, func_000D6700(p) and clear. Member: array of 3 x 0x1C-byte CD_000DBD90 at
+// pointers at +0x1AC, +0x1B0, +0x1B4: if set, func_000D6700(p) and clear. Member: array of 3 x 0x1C-byte CD_NNObject at
 // +0x1BC (__destroy_arr). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__11CD_00506F90Fv
 #include "common.h"
@@ -15,7 +15,7 @@ extern "C" void func_000D6700(void* p);
 struct W7Pod { s32 unk0; };
 #ifndef DEF_CD_000DBD90
 #define DEF_CD_000DBD90
-struct CD_000DBD90 { u8 d[0x1C]; ~CD_000DBD90(); };
+struct CD_NNObject { u8 d[0x1C]; ~CD_NNObject(); };
 #endif
 struct CD_00506F90 {
     u8 pad0[0x120];
@@ -25,7 +25,7 @@ struct CD_00506F90 {
     void* p1;
     void* p2;
     u8 pad2[4];
-    CD_000DBD90 a[3];
+    CD_NNObject a[3];
     u8 pad3[0x514 - 0x1BC - 3 * 0x1C];
     W7Pod* q;
     ~CD_00506F90();

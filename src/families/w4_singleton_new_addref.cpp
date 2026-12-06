@@ -4,19 +4,19 @@
 /* SLUS_218.46 0x0034FCA0 (80 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: create-on-first-use singleton with a reference count: if the small-data pointer D_00873388 is
-// null, store `new CC_0034FCF0` (size 40, out-of-line default constructor at 0034FCF0) there; then increment the
+// null, store `new CC_StaticGimEvilFlame` (size 40, out-of-line default constructor at 0034FCF0) there; then increment the
 // small-data count D_0087338C. Class name is a placeholder (CC_<constructor address>).
 // SYMBOL: func_0034FCA0
 #include "common.h"
-struct CC_0034FCF0 {
-    CC_0034FCF0();
+struct CC_StaticGimEvilFlame {
+    CC_StaticGimEvilFlame();
     u8 unk0[40];
 };
-extern CC_0034FCF0* D_00873388;
+extern CC_StaticGimEvilFlame* D_00873388;
 extern s32 D_0087338C;
 extern "C" void func_0034FCA0(void) {
     if (!D_00873388) {
-        D_00873388 = new CC_0034FCF0;
+        D_00873388 = new CC_StaticGimEvilFlame;
     }
     D_0087338C++;
 }
@@ -25,19 +25,19 @@ extern "C" void func_0034FCA0(void) {
 /* SLUS_218.46 0x00424D00 (80 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: create-on-first-use singleton with a reference count: if the small-data pointer D_0087367C is
-// null, store `new CC_00424D50` (size 236, out-of-line default constructor at 00424D50) there; then increment the
+// null, store `new CC_StaticGimCommonFloor` (size 236, out-of-line default constructor at 00424D50) there; then increment the
 // small-data count D_00873680. Class name is a placeholder (CC_<constructor address>).
 // SYMBOL: func_00424D00
 #include "common.h"
-struct CC_00424D50 {
-    CC_00424D50();
+struct CC_StaticGimCommonFloor {
+    CC_StaticGimCommonFloor();
     u8 unk0[236];
 };
-extern CC_00424D50* D_0087367C;
+extern CC_StaticGimCommonFloor* D_0087367C;
 extern s32 D_00873680;
 extern "C" void func_00424D00(void) {
     if (!D_0087367C) {
-        D_0087367C = new CC_00424D50;
+        D_0087367C = new CC_StaticGimCommonFloor;
     }
     D_00873680++;
 }
@@ -46,19 +46,19 @@ extern "C" void func_00424D00(void) {
 /* SLUS_218.46 0x004302C0 (80 bytes) */
 #if FAMILY_INSTANCE == 2
 // Family template: create-on-first-use singleton with a reference count: if the small-data pointer D_00873690 is
-// null, store `new CC_00430310` (size 40, out-of-line default constructor at 00430310) there; then increment the
+// null, store `new CC_StaticGimSonicCannon` (size 40, out-of-line default constructor at 00430310) there; then increment the
 // small-data count D_00873694. Class name is a placeholder (CC_<constructor address>).
 // SYMBOL: func_004302C0
 #include "common.h"
-struct CC_00430310 {
-    CC_00430310();
+struct CC_StaticGimSonicCannon {
+    CC_StaticGimSonicCannon();
     u8 unk0[40];
 };
-extern CC_00430310* D_00873690;
+extern CC_StaticGimSonicCannon* D_00873690;
 extern s32 D_00873694;
 extern "C" void func_004302C0(void) {
     if (!D_00873690) {
-        D_00873690 = new CC_00430310;
+        D_00873690 = new CC_StaticGimSonicCannon;
     }
     D_00873694++;
 }
@@ -67,19 +67,19 @@ extern "C" void func_004302C0(void) {
 /* SLUS_218.46 0x00449910 (80 bytes) */
 #if FAMILY_INSTANCE == 3
 // Family template: create-on-first-use singleton with a reference count: if the small-data pointer D_008736EC is
-// null, store `new CC_00449960` (size 48, out-of-line default constructor at 00449960) there; then increment the
+// null, store `new CC_StaticGimSonicBox` (size 48, out-of-line default constructor at 00449960) there; then increment the
 // small-data count D_008736F0. Class name is a placeholder (CC_<constructor address>).
 // SYMBOL: func_00449910
 #include "common.h"
-struct CC_00449960 {
-    CC_00449960();
+struct CC_StaticGimSonicBox {
+    CC_StaticGimSonicBox();
     u8 unk0[48];
 };
-extern CC_00449960* D_008736EC;
+extern CC_StaticGimSonicBox* D_008736EC;
 extern s32 D_008736F0;
 extern "C" void func_00449910(void) {
     if (!D_008736EC) {
-        D_008736EC = new CC_00449960;
+        D_008736EC = new CC_StaticGimSonicBox;
     }
     D_008736F0++;
 }
@@ -88,19 +88,19 @@ extern "C" void func_00449910(void) {
 /* SLUS_218.46 0x004CE080 (80 bytes) */
 #if FAMILY_INSTANCE == 4
 // Family template: create-on-first-use singleton with a reference count: if the small-data pointer D_00873944 is
-// null, store `new CC_004CE110` (size 96, out-of-line default constructor at 004CE110) there; then increment the
+// null, store `new CC_StaticGimEvilBox` (size 96, out-of-line default constructor at 004CE110) there; then increment the
 // small-data count D_00873948. Class name is a placeholder (CC_<constructor address>).
 // SYMBOL: func_004CE080
 #include "common.h"
-struct CC_004CE110 {
-    CC_004CE110();
+struct CC_StaticGimEvilBox {
+    CC_StaticGimEvilBox();
     u8 unk0[96];
 };
-extern CC_004CE110* D_00873944;
+extern CC_StaticGimEvilBox* D_00873944;
 extern s32 D_00873948;
 extern "C" void func_004CE080(void) {
     if (!D_00873944) {
-        D_00873944 = new CC_004CE110;
+        D_00873944 = new CC_StaticGimEvilBox;
     }
     D_00873948++;
 }

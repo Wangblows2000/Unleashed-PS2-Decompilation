@@ -28,9 +28,9 @@ static inline M2* Mgr2() {
     return D_00873264;
 }
 struct C_0086DC28 { f32 x, y, z; virtual ~C_0086DC28() {} };
-struct CD_000DA130 { char pad[0x20]; ~CD_000DA130(); };
-struct CD_000DAD50 { char pad[0x10]; ~CD_000DAD50(); };
-struct CD_000D2850 { char pad[0x10]; ~CD_000D2850(); };
+struct CD_NNTexList { char pad[0x20]; ~CD_NNTexList(); };
+struct CD_NNMotionObject { char pad[0x10]; ~CD_NNMotionObject(); };
+struct CD_DisplayerBase { char pad[0x10]; ~CD_DisplayerBase(); };
 struct V5 { virtual void v0(); virtual void v1(); };
 struct D5 { virtual ~D5(); };
 struct H { virtual ~H(); u16 h4; s16 h6; };
@@ -38,19 +38,19 @@ struct B1 { char pad[0x1C];
     virtual ~B1(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
     virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); };
 struct B2 { char pad[0x28]; virtual void w0(); };
-struct CD_0023AC20 : B1, B2 { ~CD_0023AC20(); };
+struct CD_CGameObject3D : B1, B2 { ~CD_CGameObject3D(); };
 static inline void rel(H* p) {
     if (p->h4) {
         if (--p->h6 == 0) delete p;
     }
 }
-class BossEggLancerRock : public CD_0023AC20 {
+class BossEggLancerRock : public CD_CGameObject3D {
 public:
     u8 b4C; char p4D[3]; u8 b50; char p51[7]; H* p58; D5* p5C;
     char p60[0xA4 - 0x60];
-    CD_000D2850 mA4; char pB4[0xD0 - 0xB4];
-    CD_000DAD50 mD0; char pE0[0x210 - 0xE0];
-    CD_000DA130 m210;
+    CD_DisplayerBase mA4; char pB4[0xD0 - 0xB4];
+    CD_NNMotionObject mD0; char pE0[0x210 - 0xE0];
+    CD_NNTexList m210;
     C_0086DC28 v230; char p240[0x250 - 0x240];
     C_0086DC28 v250; C_0086DC28 v260; C_0086DC28 v270; C_0086DC28 v280;
     char p290[4]; s32 w294;

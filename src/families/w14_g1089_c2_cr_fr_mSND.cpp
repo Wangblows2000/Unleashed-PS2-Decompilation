@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x003503D0 (476 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of GimEvilFlame (vtable 008549E0) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimEvilFlame (vtable 008549E0) : CD_Gimmick (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body:
 // func_00350700(this); func_003506C0(this); then decrement the global count D_0087338C and, if the global object
 // pointer D_00873388 is set and the count reached zero, set bit 0 of its u16 at +4 and clear it; then the
@@ -110,11 +110,11 @@ struct UnkQ_003503D0 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_003503D0, UnkQ_003503D0 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_003503D0, UnkQ_003503D0 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimEvilFlame : CD_001089E0 {
+struct GimEvilFlame : CD_Gimmick {
     u8 pad0[368 - 0x4C];
     u8 flag;
 #if 420 - (368 + 1) > 0

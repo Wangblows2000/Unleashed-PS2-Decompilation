@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x003C3EF0 (192 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of GimEvilHandle (vtable 008569B0) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimEvilHandle (vtable 008569B0) : CD_Gimmick (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: func_003C41A0(this);
 // func_003C40A0(this); decrement the global count D_008734CC; if the global object pointer D_008734C8 is set and the count
-// reached zero, set bit 0 of its u16 at +4 and clear the pointer. Members (out of line, flags -1): CD_003D7AE0 at +416,
-// CD_000DA130 at +448. Class names are placeholders.
+// reached zero, set bit 0 of its u16 at +4 and clear the pointer. Members (out of line, flags -1): CD_NNModel at +416,
+// CD_NNTexList at +448. Class names are placeholders.
 // SYMBOL: __dt__13GimEvilHandleFv
 #include "common.h"
 extern "C" void func_003C41A0(void* self);
@@ -20,16 +20,16 @@ extern s32 D_008734CC;
 extern UnkObj_003C3EF0* D_008734C8;
 #ifndef DEF_CD_003D7AE0
 #define DEF_CD_003D7AE0
-struct CD_003D7AE0 {
+struct CD_NNModel {
     u8 unk0[448 - 416];
-    ~CD_003D7AE0();
+    ~CD_NNModel();
 };
 #endif
 #ifndef DEF_CD_000DA130
 #define DEF_CD_000DA130
-struct CD_000DA130 {
+struct CD_NNTexList {
     u32 unk0;
-    ~CD_000DA130();
+    ~CD_NNTexList();
 };
 #endif
 struct UnkP_003C3EF0 {
@@ -51,14 +51,14 @@ struct UnkQ_003C3EF0 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_003C3EF0, UnkQ_003C3EF0 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_003C3EF0, UnkQ_003C3EF0 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimEvilHandle : CD_001089E0 {
+struct GimEvilHandle : CD_Gimmick {
     u8 pad0[416 - 0x4C];
-    CD_003D7AE0 m0;
-    CD_000DA130 m1;
+    CD_NNModel m0;
+    CD_NNTexList m1;
     virtual ~GimEvilHandle();
 };
 GimEvilHandle::~GimEvilHandle() {

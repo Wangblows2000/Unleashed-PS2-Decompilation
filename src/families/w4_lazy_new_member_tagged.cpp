@@ -3,20 +3,20 @@
 
 /* SLUS_218.46 0x000E5B50 (88 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: `func_00680470(0xDEAD0CAB); if (!this->m) this->m = new CC_000D3160; return 1;` -- lazily
+// Family template: `func_00680470(0xDEAD0CAB); if (!this->m) this->m = new CC_FadeAdaptor; return 1;` -- lazily
 // create a default-constructed object (size 20) for the pointer member at this+8, after a call that
 // takes the 0xDEAD0CAB marker. Class name is a placeholder (CC_<constructor address>).
 // SYMBOL: func_000E5B50
 #include "common.h"
 extern "C" void func_00680470(u32 tag);
-struct CC_000D3160 {
-    CC_000D3160();
+struct CC_FadeAdaptor {
+    CC_FadeAdaptor();
     u8 unk0[20];
 };
 extern "C" s32 func_000E5B50(u8* self) {
     func_00680470(0xDEAD0CAB);
-    if (!*(CC_000D3160**)(self + 8)) {
-        *(CC_000D3160**)(self + 8) = new CC_000D3160;
+    if (!*(CC_FadeAdaptor**)(self + 8)) {
+        *(CC_FadeAdaptor**)(self + 8) = new CC_FadeAdaptor;
     }
     return 1;
 }
@@ -24,20 +24,20 @@ extern "C" s32 func_000E5B50(u8* self) {
 
 /* SLUS_218.46 0x002160C0 (88 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: `func_00680470(0xDEAD0CAB); if (!this->m) this->m = new CC_000D3160; return 1;` -- lazily
+// Family template: `func_00680470(0xDEAD0CAB); if (!this->m) this->m = new CC_FadeAdaptor; return 1;` -- lazily
 // create a default-constructed object (size 20) for the pointer member at this+60, after a call that
 // takes the 0xDEAD0CAB marker. Class name is a placeholder (CC_<constructor address>).
 // SYMBOL: func_002160C0
 #include "common.h"
 extern "C" void func_00680470(u32 tag);
-struct CC_000D3160 {
-    CC_000D3160();
+struct CC_FadeAdaptor {
+    CC_FadeAdaptor();
     u8 unk0[20];
 };
 extern "C" s32 func_002160C0(u8* self) {
     func_00680470(0xDEAD0CAB);
-    if (!*(CC_000D3160**)(self + 60)) {
-        *(CC_000D3160**)(self + 60) = new CC_000D3160;
+    if (!*(CC_FadeAdaptor**)(self + 60)) {
+        *(CC_FadeAdaptor**)(self + 60) = new CC_FadeAdaptor;
     }
     return 1;
 }
@@ -45,20 +45,20 @@ extern "C" s32 func_002160C0(u8* self) {
 
 /* SLUS_218.46 0x0025B850 (88 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: `func_00680470(0xDEAD0CAB); if (!this->m) this->m = new CC_000D3160; return 1;` -- lazily
+// Family template: `func_00680470(0xDEAD0CAB); if (!this->m) this->m = new CC_FadeAdaptor; return 1;` -- lazily
 // create a default-constructed object (size 20) for the pointer member at this+8, after a call that
 // takes the 0xDEAD0CAB marker. Class name is a placeholder (CC_<constructor address>).
 // SYMBOL: func_0025B850
 #include "common.h"
 extern "C" void func_00680470(u32 tag);
-struct CC_000D3160 {
-    CC_000D3160();
+struct CC_FadeAdaptor {
+    CC_FadeAdaptor();
     u8 unk0[20];
 };
 extern "C" s32 func_0025B850(u8* self) {
     func_00680470(0xDEAD0CAB);
-    if (!*(CC_000D3160**)(self + 8)) {
-        *(CC_000D3160**)(self + 8) = new CC_000D3160;
+    if (!*(CC_FadeAdaptor**)(self + 8)) {
+        *(CC_FadeAdaptor**)(self + 8) = new CC_FadeAdaptor;
     }
     return 1;
 }
@@ -66,20 +66,20 @@ extern "C" s32 func_0025B850(u8* self) {
 
 /* SLUS_218.46 0x0040D630 (88 bytes) */
 #if FAMILY_INSTANCE == 3
-// Family template: `func_00680470(0xDEAD0CAB); if (!this->m) this->m = new CC_000D3160; return 1;` -- lazily
+// Family template: `func_00680470(0xDEAD0CAB); if (!this->m) this->m = new CC_FadeAdaptor; return 1;` -- lazily
 // create a default-constructed object (size 20) for the pointer member at this+60, after a call that
 // takes the 0xDEAD0CAB marker. Class name is a placeholder (CC_<constructor address>).
 // SYMBOL: func_0040D630
 #include "common.h"
 extern "C" void func_00680470(u32 tag);
-struct CC_000D3160 {
-    CC_000D3160();
+struct CC_FadeAdaptor {
+    CC_FadeAdaptor();
     u8 unk0[20];
 };
 extern "C" s32 func_0040D630(u8* self) {
     func_00680470(0xDEAD0CAB);
-    if (!*(CC_000D3160**)(self + 60)) {
-        *(CC_000D3160**)(self + 60) = new CC_000D3160;
+    if (!*(CC_FadeAdaptor**)(self + 60)) {
+        *(CC_FadeAdaptor**)(self + 60) = new CC_FadeAdaptor;
     }
     return 1;
 }
@@ -87,20 +87,20 @@ extern "C" s32 func_0040D630(u8* self) {
 
 /* SLUS_218.46 0x0040DF70 (88 bytes) */
 #if FAMILY_INSTANCE == 4
-// Family template: `func_00680470(0xDEAD0CAB); if (!this->m) this->m = new CC_000D3160; return 1;` -- lazily
+// Family template: `func_00680470(0xDEAD0CAB); if (!this->m) this->m = new CC_FadeAdaptor; return 1;` -- lazily
 // create a default-constructed object (size 20) for the pointer member at this+16, after a call that
 // takes the 0xDEAD0CAB marker. Class name is a placeholder (CC_<constructor address>).
 // SYMBOL: func_0040DF70
 #include "common.h"
 extern "C" void func_00680470(u32 tag);
-struct CC_000D3160 {
-    CC_000D3160();
+struct CC_FadeAdaptor {
+    CC_FadeAdaptor();
     u8 unk0[20];
 };
 extern "C" s32 func_0040DF70(u8* self) {
     func_00680470(0xDEAD0CAB);
-    if (!*(CC_000D3160**)(self + 16)) {
-        *(CC_000D3160**)(self + 16) = new CC_000D3160;
+    if (!*(CC_FadeAdaptor**)(self + 16)) {
+        *(CC_FadeAdaptor**)(self + 16) = new CC_FadeAdaptor;
     }
     return 1;
 }
@@ -108,20 +108,20 @@ extern "C" s32 func_0040DF70(u8* self) {
 
 /* SLUS_218.46 0x00481F40 (88 bytes) */
 #if FAMILY_INSTANCE == 5
-// Family template: `func_00680470(0xDEAD0CAB); if (!this->m) this->m = new CC_000D3160; return 1;` -- lazily
+// Family template: `func_00680470(0xDEAD0CAB); if (!this->m) this->m = new CC_FadeAdaptor; return 1;` -- lazily
 // create a default-constructed object (size 20) for the pointer member at this+60, after a call that
 // takes the 0xDEAD0CAB marker. Class name is a placeholder (CC_<constructor address>).
 // SYMBOL: func_00481F40
 #include "common.h"
 extern "C" void func_00680470(u32 tag);
-struct CC_000D3160 {
-    CC_000D3160();
+struct CC_FadeAdaptor {
+    CC_FadeAdaptor();
     u8 unk0[20];
 };
 extern "C" s32 func_00481F40(u8* self) {
     func_00680470(0xDEAD0CAB);
-    if (!*(CC_000D3160**)(self + 60)) {
-        *(CC_000D3160**)(self + 60) = new CC_000D3160;
+    if (!*(CC_FadeAdaptor**)(self + 60)) {
+        *(CC_FadeAdaptor**)(self + 60) = new CC_FadeAdaptor;
     }
     return 1;
 }
@@ -129,20 +129,20 @@ extern "C" s32 func_00481F40(u8* self) {
 
 /* SLUS_218.46 0x004A4B10 (88 bytes) */
 #if FAMILY_INSTANCE == 6
-// Family template: `func_00680470(0xDEAD0CAB); if (!this->m) this->m = new CC_000D3160; return 1;` -- lazily
+// Family template: `func_00680470(0xDEAD0CAB); if (!this->m) this->m = new CC_FadeAdaptor; return 1;` -- lazily
 // create a default-constructed object (size 20) for the pointer member at this+8, after a call that
 // takes the 0xDEAD0CAB marker. Class name is a placeholder (CC_<constructor address>).
 // SYMBOL: func_004A4B10
 #include "common.h"
 extern "C" void func_00680470(u32 tag);
-struct CC_000D3160 {
-    CC_000D3160();
+struct CC_FadeAdaptor {
+    CC_FadeAdaptor();
     u8 unk0[20];
 };
 extern "C" s32 func_004A4B10(u8* self) {
     func_00680470(0xDEAD0CAB);
-    if (!*(CC_000D3160**)(self + 8)) {
-        *(CC_000D3160**)(self + 8) = new CC_000D3160;
+    if (!*(CC_FadeAdaptor**)(self + 8)) {
+        *(CC_FadeAdaptor**)(self + 8) = new CC_FadeAdaptor;
     }
     return 1;
 }

@@ -7,7 +7,7 @@
 // Classes are placeholders named C_<vtable address> (inline destructors) or CD_<destructor address> (out of
 // line). Member offsets are @N@ integers; member sizes are unknown and modelled with u8 padding.
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
-// SYMBOL: __dt__11CD_000E5E80Fv
+// SYMBOL: __dt__12CD_CVector_2Fv
 #include "common.h"
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
@@ -18,14 +18,14 @@ struct CVector {
     virtual ~CVector() {}
 };
 #endif
-struct CD_000E5E80 {
-    ~CD_000E5E80();
+struct CD_CVector_2 {
+    ~CD_CVector_2();
 #if 16 - (0) > 0
     u8 pad0[16 - (0)];
 #endif
     CVector m1;
 };
-CD_000E5E80::~CD_000E5E80() {}
+CD_CVector_2::~CD_CVector_2() {}
 #endif
 
 /* SLUS_218.46 0x00199E80 (92 bytes) */
@@ -34,7 +34,7 @@ CD_000E5E80::~CD_000E5E80() {}
 // Classes are placeholders named C_<vtable address> (inline destructors) or CD_<destructor address> (out of
 // line). Member offsets are @N@ integers; member sizes are unknown and modelled with u8 padding.
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
-// SYMBOL: __dt__11CD_00199E80Fv
+// SYMBOL: __dt__12CD_CVector_8Fv
 #include "common.h"
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
@@ -45,14 +45,14 @@ struct CVector {
     virtual ~CVector() {}
 };
 #endif
-struct CD_00199E80 {
-    ~CD_00199E80();
+struct CD_CVector_8 {
+    ~CD_CVector_8();
 #if 16 - (0) > 0
     u8 pad0[16 - (0)];
 #endif
     CVector m1;
 };
-CD_00199E80::~CD_00199E80() {}
+CD_CVector_8::~CD_CVector_8() {}
 #endif
 
 /* SLUS_218.46 0x00245C10 (92 bytes) */
@@ -61,7 +61,7 @@ CD_00199E80::~CD_00199E80() {}
 // Classes are placeholders named C_<vtable address> (inline destructors) or CD_<destructor address> (out of
 // line). Member offsets are @N@ integers; member sizes are unknown and modelled with u8 padding.
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
-// SYMBOL: __dt__11CD_00245C10Fv
+// SYMBOL: __dt__13CD_CVector_33Fv
 #include "common.h"
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
@@ -72,14 +72,14 @@ struct CVector {
     virtual ~CVector() {}
 };
 #endif
-struct CD_00245C10 {
-    ~CD_00245C10();
+struct CD_CVector_33 {
+    ~CD_CVector_33();
 #if 64 - (0) > 0
     u8 pad0[64 - (0)];
 #endif
     CVector m1;
 };
-CD_00245C10::~CD_00245C10() {}
+CD_CVector_33::~CD_CVector_33() {}
 #endif
 
 /* SLUS_218.46 0x002F8D50 (92 bytes) */
@@ -88,7 +88,7 @@ CD_00245C10::~CD_00245C10() {}
 // Classes are placeholders named C_<vtable address> (inline destructors) or CD_<destructor address> (out of
 // line). Member offsets are @N@ integers; member sizes are unknown and modelled with u8 padding.
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
-// SYMBOL: __dt__11CD_002F8D50Fv
+// SYMBOL: __dt__13CD_CVector_57Fv
 #include "common.h"
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
@@ -99,14 +99,14 @@ struct CVector {
     virtual ~CVector() {}
 };
 #endif
-struct CD_002F8D50 {
-    ~CD_002F8D50();
+struct CD_CVector_57 {
+    ~CD_CVector_57();
 #if 16 - (0) > 0
     u8 pad0[16 - (0)];
 #endif
     CVector m1;
 };
-CD_002F8D50::~CD_002F8D50() {}
+CD_CVector_57::~CD_CVector_57() {}
 #endif
 
 /* SLUS_218.46 0x003BA230 (92 bytes) */
@@ -115,7 +115,7 @@ CD_002F8D50::~CD_002F8D50() {}
 // Classes are placeholders named C_<vtable address> (inline destructors) or CD_<destructor address> (out of
 // line). Member offsets are @N@ integers; member sizes are unknown and modelled with u8 padding.
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
-// SYMBOL: __dt__11CD_003BA230Fv
+// SYMBOL: __dt__13CD_CVector_77Fv
 #include "common.h"
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
@@ -126,14 +126,14 @@ struct CVector {
     virtual ~CVector() {}
 };
 #endif
-struct CD_003BA230 {
-    ~CD_003BA230();
+struct CD_CVector_77 {
+    ~CD_CVector_77();
 #if 48 - (0) > 0
     u8 pad0[48 - (0)];
 #endif
     CVector m1;
 };
-CD_003BA230::~CD_003BA230() {}
+CD_CVector_77::~CD_CVector_77() {}
 #endif
 
 /* SLUS_218.46 0x003EC320 (92 bytes) */
@@ -142,7 +142,7 @@ CD_003BA230::~CD_003BA230() {}
 // Classes are placeholders named C_<vtable address> (inline destructors) or CD_<destructor address> (out of
 // line). Member offsets are @N@ integers; member sizes are unknown and modelled with u8 padding.
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
-// SYMBOL: __dt__11CD_003EC320Fv
+// SYMBOL: __dt__13CD_CVector_79Fv
 #include "common.h"
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
@@ -153,14 +153,14 @@ struct CVector {
     virtual ~CVector() {}
 };
 #endif
-struct CD_003EC320 {
-    ~CD_003EC320();
+struct CD_CVector_79 {
+    ~CD_CVector_79();
 #if 16 - (0) > 0
     u8 pad0[16 - (0)];
 #endif
     CVector m1;
 };
-CD_003EC320::~CD_003EC320() {}
+CD_CVector_79::~CD_CVector_79() {}
 #endif
 
 /* SLUS_218.46 0x004E6C80 (92 bytes) */
@@ -169,7 +169,7 @@ CD_003EC320::~CD_003EC320() {}
 // Classes are placeholders named C_<vtable address> (inline destructors) or CD_<destructor address> (out of
 // line). Member offsets are @N@ integers; member sizes are unknown and modelled with u8 padding.
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
-// SYMBOL: __dt__11CD_004E6C80Fv
+// SYMBOL: __dt__13CD_CVector_93Fv
 #include "common.h"
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
@@ -180,14 +180,14 @@ struct CVector {
     virtual ~CVector() {}
 };
 #endif
-struct CD_004E6C80 {
-    ~CD_004E6C80();
+struct CD_CVector_93 {
+    ~CD_CVector_93();
 #if 16 - (0) > 0
     u8 pad0[16 - (0)];
 #endif
     CVector m1;
 };
-CD_004E6C80::~CD_004E6C80() {}
+CD_CVector_93::~CD_CVector_93() {}
 #endif
 
 /* PS2ROOT/BIN/MORAY.BIN 0x0098E5F0 (92 bytes) */

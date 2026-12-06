@@ -22,12 +22,12 @@ static inline void* sobj(int n) {
     }
     return func_000E5540(D_00872CD8, n);
 }
-class CC_002F1910 { public: char pad[0x630]; CC_002F1910(); };
-class CC_000E4520 { public: int g0; char pad[0x18]; virtual void v0() {} CC_000E4520(void* a); };
-class CObjNutsBattle : public CC_000E4520 {
+class CC_CNutsBattle { public: char pad[0x630]; CC_CNutsBattle(); };
+class CC_TObject { public: int g0; char pad[0x18]; virtual void v0() {} CC_TObject(void* a); };
+class CObjNutsBattle : public CC_TObject {
 public:
-    CC_002F1910 m; int tail; char pad2[0xC];
-    CObjNutsBattle(void* a, int x) : CC_000E4520(a) {
+    CC_CNutsBattle m; int tail; char pad2[0xC];
+    CObjNutsBattle(void* a, int x) : CC_TObject(a) {
         g0 = D_0087189C;
         func_002A3540(&m, x);
         tail = 0;

@@ -22,14 +22,14 @@ static inline void* w94() {
     if (!D_00872CD8) { if (!D_00872C48) { TMainTask_Construct(D_00877120); func_00539F80(D_00877120, (void*)TMainTask_Destruct, D_00891400); D_00872C48 = 1; } D_00872CD8 = (S94W*)D_00877120; }
     return func_000E5540(D_00872CD8, 3);
 }
-class CC_000E4520 { public: char pad[0x1C]; virtual void v0() {} CC_000E4520(void* a); };
-class StaticGimSonicDashPanel : public CC_000E4520 {
+class CC_TObject { public: char pad[0x1C]; virtual void v0() {} CC_TObject(void* a); };
+class StaticGimSonicDashPanel : public CC_TObject {
 public:
     char pad2[0x94];
     StaticGimSonicDashPanel();
     virtual void v0() {}
 };
-StaticGimSonicDashPanel::StaticGimSonicDashPanel() : CC_000E4520(w94()) {
+StaticGimSonicDashPanel::StaticGimSonicDashPanel() : CC_TObject(w94()) {
     __construct_array(pad2, (void*)NNModel_Construct, (void*)NNModel_Destruct, 0x20, 2);
     __construct_array(pad2 + 0x40, (void*)NNTexList_Construct, (void*)NNTexList_Destruct, 0x18, 2);
     __construct_array(pad2 + 0x70, (void*)func_003D8560, (void*)func_003D8580, 0x10, 2);

@@ -23,7 +23,7 @@ void* func_000D3110(void*, int);
 extern char D_0075DFC0[];
 }
 void* operator new(unsigned int n) { return func_000D6BD0(n); }
-class CC_000D27D0 { public: char pad[0x2C]; CC_000D27D0(void*, void*, void*); };
+class CC_DisplayerBase { public: char pad[0x2C]; CC_DisplayerBase(void*, void*, void*); };
 class UnkVirt_0025B100 { public: virtual void v0(); virtual void v1(); virtual void v2(char* p); };
 extern "C" void func_0025B100(char* self, void* node) {
     char* n3 = func_000EA5D0(func_000FDA10(func_000FDA10(func_000FDA10(node, 0), 0), 0));
@@ -47,6 +47,6 @@ extern "C" void func_0025B100(char* self, void* node) {
     func_001EF1E0(self, &v);
     CVector_Destruct(&v, -1);
     if (*(void**)(self + 0x28C) == 0) {
-        *(void**)(self + 0x28C) = new CC_000D27D0(self, func_000D3110(func_000E59B0(), 2), D_0075DFC0);
+        *(void**)(self + 0x28C) = new CC_DisplayerBase(self, func_000D3110(func_000E59B0(), 2), D_0075DFC0);
     }
 }

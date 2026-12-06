@@ -19,9 +19,9 @@ struct CC_003BF830 {
 };
 extern "C" void* func_000D6BD0(unsigned int);
 struct G294 { u8 p[0x294]; f32 f294; };
-struct CC_003BEF00 {
+struct CC_EnemyGenerator {
     u8 p[0x2A0];
-    CC_003BEF00(CC_003BF830*);
+    CC_EnemyGenerator(CC_003BF830*);
     void* operator new(unsigned int n) { return func_000D6BD0(n); }
 };
 class UnkVirt_00924700 {
@@ -39,7 +39,7 @@ public:
     u8 p20[0x594 - 0x20]; s32 f594;
     u8 p598[0x9F8 - 0x598]; s32 i9F8; s32 i9FC;
     u8 pA00[0xB00 - 0xA00]; u8 mB00[0xFCC - 0xB00];
-    CC_003BEF00* pFCC;
+    CC_EnemyGenerator* pFCC;
     u8 mFD0[0x1064 - 0xFD0];
     s32 i1064, i1068, i106C;
     u8 m1070[0x40];
@@ -68,7 +68,7 @@ void func_001FA490(void* d, const void* s);
 void func_0029BBE0(void*, s32);
 void func_0029BC90(void*, s32);
 void func_0029BC70(void*, s32);
-void func_003BFAC0(CC_003BEF00*);
+void func_003BFAC0(CC_EnemyGenerator*);
 void* func_001FE690(B16*);
 void* func_001FECE0(B16*, s32, s32, s32, s32, s32);
 void* func_001FEE70(void*, void*);
@@ -107,7 +107,7 @@ extern "C" void func_00924700(S* s) {
     p.x50 = s->i9FC;
     p.x54 = 0;
     p.x58 = 0;
-    s->pFCC = new CC_003BEF00(&p);
+    s->pFCC = new CC_EnemyGenerator(&p);
     func_003BFAC0(s->pFCC);
     ((G294*)s->pFCC)->f294 = 0.35f;
     void* ka = func_001FE690(&B16());

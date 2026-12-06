@@ -4,7 +4,7 @@ inline void* operator new(unsigned int n) { return func_000D6BD0(n); }
 class CC_00216020 { public: char pad[0x14]; CC_00216020(); };
 class CC_00222DC0 { public: char pad[0x10]; CC_00222DC0(); };
 class CC_000EA2A0 { public: char pad[0x10]; CC_000EA2A0(); };
-class CC_003B3F00 { public: char pad[0x54]; CC_003B3F00(void* p); };
+class CC_CsdDisp { public: char pad[0x54]; CC_CsdDisp(void* p); };
 struct CO_000E9C70_000E9A10 { char pad[0x18]; CO_000E9C70_000E9A10(); ~CO_000E9C70_000E9A10(); };
 struct CD_000E8710 { char pad[8]; ~CD_000E8710(); };
 struct S21 { char pad[0x38]; s32 m38; char pad2[4]; s32 m40; char pad3[0xC]; char* m50; };
@@ -66,7 +66,7 @@ extern "C" void MTitle_vfunc00(S21* s) {
     func_00215F20(s->m50 + 8, new CC_00222DC0);
     func_00215E00(s->m50, new CC_000EA2A0);
     func_000EA170(s->m50 + 0x10, 0);
-    CC_003B3F00* n = new CC_003B3F00(func_000E9A80(func_000E9C00(CO_000E9C70_000E9A10(), s->m50), func_000E9BA0(s->m50 + 8)));
+    CC_CsdDisp* n = new CC_CsdDisp(func_000E9A80(func_000E9C00(CO_000E9C70_000E9A10(), s->m50), func_000E9BA0(s->m50 + 8)));
     func_000EA170(s->m50 + 0x10, n);
     func_001ED930(func_000E77B0(), n);
     func_00365180(func_00364F90());

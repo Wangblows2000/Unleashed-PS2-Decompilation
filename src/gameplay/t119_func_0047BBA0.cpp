@@ -4,7 +4,7 @@ static inline void CF(F3* d, F3* s) { f32 x = *(volatile f32*)&s->x; f32 y = *(v
 struct B3 { u8 a, b, c; };
 static inline void CB(B3* d, B3* s) { u8 a = *(volatile u8*)&s->a; u8 b = *(volatile u8*)&s->b; u8 c = *(volatile u8*)&s->c; d->a = a; d->b = b; d->c = c; }
 struct Ob { char p0[0x434]; F3 m434; B3 m440; char p443[0x5AC - 0x443]; F3 m5AC; };
-class CD_000DB3D0 { public: char b[16]; ~CD_000DB3D0(); };
+class CD_CVector { public: char b[16]; ~CD_CVector(); };
 extern "C" {
 void func_003F5E20(void* d, void* s);
 void func_0047C040(void* d, void* s);
@@ -15,7 +15,7 @@ void func_002C7F40(void* d, void* s);
 void func_0029F720(void* d, void* s);
 void func_00407FA0(void* d, void* s);
 void func_00407F20(void* d, void* s);
-CD_000DB3D0 func_000DB420(void* d, void* s);
+CD_CVector func_000DB420(void* d, void* s);
 void func_0047BFA0(void* d, void* s);
 void func_0047BF00(void* d, void* s);
 void func_0047BE00(void* d, void* s);

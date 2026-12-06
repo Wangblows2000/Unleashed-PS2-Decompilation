@@ -3,7 +3,7 @@
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00967750 (560 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template (ENM_NIGH layout, offsets fixed): MW C++ virtual destructor of EnmSpooky (vtable 0086B430) : CD_004174B0
+// Family template (ENM_NIGH layout, offsets fixed): MW C++ virtual destructor of EnmSpooky (vtable 0086B430) : CD_EnemyOpt
 // (out of line, flags 0; two polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)).
 // User body: func_00968390(this); func_009686A0(this); shared-flag release (u8 flag at +0x990; global count D_008742B4;
 // func_008D7790(&D_00983A70) at zero; global u8 D_008742B0 cleared; flag cleared). Members: boost::shared_ptr-like pair at
@@ -79,7 +79,7 @@ struct CStateMachine_EnmSpooky : CD_008E44F0 {
 struct CD_00405C70 { u8 d[8]; ~CD_00405C70(); };
 struct CD_0041BB40 { u8 d[0xC]; ~CD_0041BB40(); };
 struct CD_00388DD0 { u8 d[0x10]; ~CD_00388DD0(); };
-struct CD_002F6F40 { u32 d; ~CD_002F6F40(); };
+struct CD_CVector_56 { u32 d; ~CD_CVector_56(); };
 struct UnkP_00967750 {
     u8 unk0[0x1C];
     virtual ~UnkP_00967750();
@@ -99,12 +99,12 @@ struct UnkQ_00967750 {
 };
 #ifndef DEF_CD_004174B0
 #define DEF_CD_004174B0
-struct CD_004174B0 : UnkP_00967750, UnkQ_00967750 {
-    virtual ~CD_004174B0();
+struct CD_EnemyOpt : UnkP_00967750, UnkQ_00967750 {
+    virtual ~CD_EnemyOpt();
 };
 #endif
 
-struct EnmSpooky : CD_004174B0 {
+struct EnmSpooky : CD_EnemyOpt {
     u8 pad0[0x990 - 0x4C];
     u8 flag;
     u8 pad1[0xA00 - 0x991];

@@ -51,16 +51,16 @@ struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
 #endif
 #ifndef DEF_CD_000F4F80
 #define DEF_CD_000F4F80
-struct CD_000F4F80 {
+struct CD_CStateMachineBase {
 #if (112) - (112) > 0
     u8 unk0[(112) - (112)];
 #endif
-    virtual ~CD_000F4F80();
+    virtual ~CD_CStateMachineBase();
 };
 #endif
 #ifndef DEF_C_0084D5F0
 #define DEF_C_0084D5F0
-struct CStateMachine_CPlayerSpeedStateGoal : CD_000F4F80 {
+struct CStateMachine_CPlayerSpeedStateGoal : CD_CStateMachineBase {
 #if (112) - (112 + 4) > 0
     u8 pad1[(112) - (112 + 4)];
 #endif

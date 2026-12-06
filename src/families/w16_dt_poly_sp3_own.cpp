@@ -4,7 +4,7 @@
 /* SLUS_218.46 0x000FC930 (448 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: out-of-line destructor of CD_000FC930 = {pointer p0 at 0 to a polymorphic class (vptr at +0xD4,
-// virtual destructor in vtable slot 3); boost::shared_ptr at +4, +0xC, +0x14; pointer p1 at +0x1C to CD_000DD7A0
+// virtual destructor in vtable slot 3); boost::shared_ptr at +4, +0xC, +0x14; pointer p1 at +0x1C to CD_NepsModelMan_2
 // (out-of-line destructor, deleting form called directly)}. Body: `if (p1) { delete p1; p1 = 0; } if (p0) { delete p0; p0 = 0; }`
 // then the shared_ptr members in reverse order; deleting path calls operator delete. Roles TENTATIVE.
 // SYMBOL: __dt__11CD_000FC930Fv
@@ -42,9 +42,9 @@ struct W16HoldSp {
     W16SharedPtr sp;
 };
 #endif
-struct CD_000DD7A0 {
+struct CD_NepsModelMan_2 {
     u32 unk0;
-    ~CD_000DD7A0();
+    ~CD_NepsModelMan_2();
 };
 struct W16PolyD4_000FC930 {
     u32 data[53];
@@ -58,7 +58,7 @@ struct CD_000FC930 {
     W16SharedPtr a;
     W16SharedPtr b;
     W16SharedPtr c;
-    CD_000DD7A0* p1;
+    CD_NepsModelMan_2* p1;
     ~CD_000FC930();
 };
 CD_000FC930::~CD_000FC930() {

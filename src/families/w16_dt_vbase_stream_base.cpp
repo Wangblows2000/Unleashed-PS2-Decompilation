@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x002CFCA0 (152 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of std_basic_ostream_char_std_char_traits_char : virtual std_basic_ios_char_std_char_traits_char : CD_0053BA00 (the virtual-base class of
+// Family template: MW C++ virtual destructor of std_basic_ostream_char_std_char_traits_char : virtual std_basic_ios_char_std_char_traits_char : CD_std_ios_base (the virtual-base class of
 // w16_dt_vbase_sp_stream, out of line here): virtual-base pointer at +0, vptr +4, virtual base at +8 (destroyed
 // only for the complete object). Layout verified by byte match; identities TENTATIVE (basic_ios-style base).
 // SYMBOL: __dt__43std_basic_ostream_char_std_char_traits_charFv
@@ -11,15 +11,15 @@
 void operator delete(void* p);
 #ifndef DEF_CD_0053BA00
 #define DEF_CD_0053BA00
-struct CD_0053BA00 {
-    virtual ~CD_0053BA00();
+struct CD_std_ios_base {
+    virtual ~CD_std_ios_base();
     u32 unk4;
     long unk8[8];
 };
 #endif
 #ifndef DEF_C_00852EC8
 #define DEF_C_00852EC8
-struct std_basic_ios_char_std_char_traits_char : CD_0053BA00 {
+struct std_basic_ios_char_std_char_traits_char : CD_std_ios_base {
     virtual ~std_basic_ios_char_std_char_traits_char() {}
 };
 #endif

@@ -2,7 +2,7 @@
  "template": "src/templates/w14_dt_mi2k9_1089_call2_mem3oo.cpp",
  "template_sha256": "cd687d113525557e71309bc7cd04f94e8477e51c4e2348c548ed8d838de91a71",
  "generated_source": "src/families/w14_dt_mi2k9_1089_call2_mem3oo.cpp",
- "generated_source_sha256": "f5d52b3b48a39928d549587e532fed456587437168352a6c897b4902d740f16b",
+ "generated_source_sha256": "9585865f50e605e32c09f04283da18d9efac5e9a83caad05bbe099a513146231",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -23,10 +23,10 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000DA130Fv": "0x000DA130",
-    "__dt__11CD_001089E0Fv": "0x001089E0",
+    "__dt__10CD_GimmickFv": "0x001089E0",
+    "__dt__10CD_NNModelFv": "0x003D7AE0",
     "__dt__11CD_002F3970Fv": "0x002F3970",
-    "__dt__11CD_003D7AE0Fv": "0x003D7AE0",
+    "__dt__12CD_NNTexListFv": "0x000DA130",
     "__vt__16GimCommonItemBox": "0x008576D0",
     "func_003EEF10": "0x003EEF10",
     "func_003EF010": "0x003EF010"
@@ -47,10 +47,10 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000DA130Fv": "0x000DA130",
-    "__dt__11CD_001089E0Fv": "0x001089E0",
-    "__dt__11CD_003D7AE0Fv": "0x003D7AE0",
-    "__dt__11CD_003D7EA0Fv": "0x003D7EA0",
+    "__dt__10CD_GimmickFv": "0x001089E0",
+    "__dt__10CD_NNModelFv": "0x003D7AE0",
+    "__dt__11CD_NNMotionFv": "0x003D7EA0",
+    "__dt__12CD_NNTexListFv": "0x000DA130",
     "__vt__19GimMissTreasureItem": "0x0085CE40",
     "func_004DE540": "0x004DE540",
     "func_004DE5B0": "0x004DE5B0"

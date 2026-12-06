@@ -3,18 +3,18 @@
 
 /* SLUS_218.46 0x004FF7B0 (112 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of PS2Skeleton (vtable 0085D5E0, vptr at +4) : CD_000E34D0 (destructor out of
+// Family template: MW C++ virtual destructor of PS2Skeleton (vtable 0085D5E0, vptr at +4) : CD_SKELETON (destructor out of
 // line, called with flags 0) with a byte-aligned member at +5381 whose destructor CD_005090F0 is out of line (flags -1).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__11PS2SkeletonFv
 #include "common.h"
 #ifndef DEF_CD_000E34D0
 #define DEF_CD_000E34D0
-struct CD_000E34D0 {
+struct CD_SKELETON {
 #if 4 > 0
     u8 unk0[4];
 #endif
-    virtual ~CD_000E34D0();
+    virtual ~CD_SKELETON();
 };
 #endif
 #ifndef DEF_CD_005090F0
@@ -24,7 +24,7 @@ struct CD_005090F0 {
     ~CD_005090F0();
 };
 #endif
-struct PS2Skeleton : CD_000E34D0 {
+struct PS2Skeleton : CD_SKELETON {
     virtual ~PS2Skeleton();
     u8 pad0[5381 - 4 - 4];
     CD_005090F0 m;

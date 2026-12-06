@@ -4,20 +4,20 @@
 /* SLUS_218.46 0x002BD140 (116 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: MW C++ virtual destructor of CPyramidBase (vtable 00852BB0, no base) with a member array at +0 of 8
-// elements of 0x10 bytes (out-of-line destructor CD_000DB3D0, destroyed with __destroy_arr) followed by the vptr at
+// elements of 0x10 bytes (out-of-line destructor CD_CVector, destroyed with __destroy_arr) followed by the vptr at
 // +0x128. User body: func_002BD660(this). Deleting path calls operator delete (__dl__FPv). Placeholder class names.
 // SYMBOL: __dt__12CPyramidBaseFv
 #include "common.h"
 extern "C" void func_002BD660(void* self);
 #ifndef DEF_CD_000DB3D0
 #define DEF_CD_000DB3D0
-struct CD_000DB3D0 {
+struct CD_CVector {
     u8 d[0x10];
-    ~CD_000DB3D0();
+    ~CD_CVector();
 };
 #endif
 struct CPyramidBase {
-    CD_000DB3D0 a[8];
+    CD_CVector a[8];
     u8 pad0[0x128 - 0x80];
     virtual ~CPyramidBase();
 };

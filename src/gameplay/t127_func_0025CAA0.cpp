@@ -79,7 +79,7 @@ static inline void* Mgr3() {
 }
 class UnkVirt_0025CAA0 { public: char pad[0x1C]; virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(f32); };
 struct CD_000FD0C0 { char pad[0x2C]; ~CD_000FD0C0(); };
-struct CD_000D31A0 { char pad[0x14]; ~CD_000D31A0(); };
+struct CD_FadeAdaptor { char pad[0x14]; ~CD_FadeAdaptor(); };
 struct CD_00222E30 { char pad[0x14]; ~CD_00222E30(); };
 struct M68;
 static inline void h68b(M68* t) { if (t) func_000D23E0(t, 0); }
@@ -87,7 +87,7 @@ struct M68 { s32 w[5]; ~M68() { h68b(this); } };
 struct P58;
 struct P58 { void* p; ~P58() { CSDLIB_RCPtr_CSDLIB_CTexList_Destruct(p, 1); } };
 struct In {
-    void* owner; CD_000FD0C0 a; CD_000D31A0 b; CD_00222E30 c;
+    void* owner; CD_000FD0C0 a; CD_FadeAdaptor b; CD_00222E30 c;
     P58 m58; char p5C[0xC]; M68 m68;
     static void operator delete(void* p) { func_000D6BF0(p); }
 };

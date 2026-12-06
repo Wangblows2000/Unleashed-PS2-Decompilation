@@ -12,7 +12,7 @@ extern "C" CVector func_000DB420(const CVector& a, const CVector& b);
 extern "C" CVector D_007C2DD0;
 extern "C" char D_007C2DE0[];
 extern "C" s32 D_00815CA0[4];
-class CC_00406110 {
+class CC_CVector_77 {
 public:
     s32 w0, w4, w8, wC;
     s32 t[4];
@@ -26,9 +26,9 @@ public:
     u8 f94;
     char pad95[0x1D8 - 0x95];
     s32 f1D8;
-    CC_00406110();
+    CC_CVector_77();
 };
-CC_00406110::CC_00406110() {
+CC_CVector_77::CC_CVector_77() {
     w0 = 0; w4 = 0; w8 = 0; wC = 0;
     for (int i = 0; i < 4; i++) t[i] = -1;
     f20 = D_00815CA0[0];

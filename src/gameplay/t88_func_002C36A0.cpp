@@ -7,10 +7,10 @@ public:
     virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9();
     virtual void v10(s8 i);
 };
-class CD_000E45D0 {
+class CD_TObject {
 public:
     char pad[0x1C];
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
     static void operator delete(void* p) { func_000D6BF0(p); }
 };
 class TObjBGM;
@@ -18,7 +18,7 @@ struct Mgr { char pad[0x1AC]; TObjBGM* a[1]; };
 extern "C" void* func_000E7FB0();
 extern "C" Mgr* func_000E7FA0(void* p);
 inline Mgr* mgr() { return func_000E7FA0(func_000E7FB0()); }
-class TObjBGM : public CD_000E45D0 {
+class TObjBGM : public CD_TObject {
 public:
     s8 b20;
     char pad2[0x148 - 0x21];

@@ -12,7 +12,7 @@
   "symbols": {
     "HeapStack_Pop": "0x000D64A0",
     "HeapStack_Push": "0x000D6480",
-    "__ct__11CC_001FCC30FRC3StrRC3Str": "0x001FCC30",
+    "__ct__31CC_Message_MsgHitEventCollisionFRC3StrRC3Str": "0x001FCC30",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",
@@ -47,7 +47,7 @@
     {
       "offset": "0x78",
       "type": "R_MIPS_26",
-      "symbol": "__ct__11CC_001FCC30FRC3StrRC3Str"
+      "symbol": "__ct__31CC_Message_MsgHitEventCollisionFRC3StrRC3Str"
     },
     {
       "offset": "0x9c",
@@ -222,11 +222,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "a4666c3556bcea855e3aacd648d9df227c0db137ab6cb6fa222dab5ed98fefa8",
     "source": "src/twins/t_SLUS_218_func_001FC9E0.cpp",
-    "source_sha256": "ce8185c02811c491910a952a862e9d4b341e3644ce2a21f459464d144c4b5d40",
+    "source_sha256": "9045936f4b33e14e7aa8c1558436d938b2824b96f2d4c3fb530663e921b39421",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "cfb6c1c10aaf4026d5b5e5e271656e497706365b5a60e9dab2fede0192615ad1",
+    "object_sha256": "a9bbc91004e9c7c427af54c55274965127be9df7efaae7f24e227bcb4017197b",
     "compiled_function_sha256": "e2d4b6006f0f6cb6fa7a481865aa2f1323ec22505c140afffdb4ca529962fc15"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

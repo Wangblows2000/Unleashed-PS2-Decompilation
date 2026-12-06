@@ -94,7 +94,7 @@ struct C_0086DC28 {
 struct Q { f32 x, y, z, w; Q(const Q& o) : x(o.x), y(o.y), z(o.z), w(o.w) {} };
 extern "C" const C_0086DC28 D_007C2DD0;
 extern "C" const Q D_007C2DC0;
-struct CC_000D2930 { char pad[0x10]; CC_000D2930(); };
+struct CC_DisplayerBase_2 { char pad[0x10]; CC_DisplayerBase_2(); };
 struct E { s32 a; s32 b; s32 c; s32 d; };
 struct V370 { virtual void v0(); virtual void v1(); virtual void v2(s32); };
 struct N { char pad[0x14]; s32 w14; };
@@ -107,18 +107,18 @@ struct B1 { char pad[0x1C];
     virtual ~B1(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
     virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); };
 struct B2 { char pad[0x28]; virtual void w0(); };
-struct CC_00277820 : B1, B2 { char p4C[0x590 - 0x4C]; CC_00277820(s32, f32, f32); };
-class BossEggLancerNapalm : public CC_00277820 {
+struct CC_Enemy_2 : B1, B2 { char p4C[0x590 - 0x4C]; CC_Enemy_2(s32, f32, f32); };
+class BossEggLancerNapalm : public CC_Enemy_2 {
 public:
     u8 b590; char p591[3]; UnkSharedPtr sp594; E a59C[3];
     s32 w5CC; s32 w5D0; s32 w5D4; s32 w5D8; s32 w5DC; s32 w5E0; s32 w5E4; s32 w5E8; f32 f5EC;
     C_0086DC28 v5F0; C_0086DC28 v600; Q q610; C_0086DC28 v620; C_0086DC28 v630; C_0086DC28 v640;
     C_0086DC28 v650; C_0086DC28 v660; s32 w670; s32 w674; char p678[0x69C - 0x678];
-    UnkSharedPtr sp69C; CC_000D2930 m6A4;
+    UnkSharedPtr sp69C; CC_DisplayerBase_2 m6A4;
     BossEggLancerNapalm();
 };
 BossEggLancerNapalm::BossEggLancerNapalm()
-    : CC_00277820(0, 0.0f, 0.0f), b590(0), sp594(), w5CC(0), w5D4(0), w5D8(0), w5DC(0), w5E0(0), f5EC(0.0f),
+    : CC_Enemy_2(0, 0.0f, 0.0f), b590(0), sp594(), w5CC(0), w5D4(0), w5D8(0), w5DC(0), w5E0(0), f5EC(0.0f),
       v5F0(D_007C2DD0), v600(D_007C2DD0), q610(D_007C2DC0), v620(D_007C2DD0), v630(D_007C2DD0), v640(D_007C2DD0),
       v650(D_007C2DD0), v660(D_007C2DD0), w670(0), w674(0), sp69C() {
     sp69C.reset();

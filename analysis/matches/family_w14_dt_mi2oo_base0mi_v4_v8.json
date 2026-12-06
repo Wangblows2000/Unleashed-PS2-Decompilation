@@ -2,7 +2,7 @@
  "template": "src/templates/w14_dt_mi2oo_base0mi_v4_v8.cpp",
  "template_sha256": "3fa04c88d28261c3591ab8eea8fd2105ebd4c8c8d7cfb94fd75033d2463597e7",
  "generated_source": "src/families/w14_dt_mi2oo_base0mi_v4_v8.cpp",
- "generated_source_sha256": "42d5dd8a62f33b4e912bb8cf11eb5941720f90a2c38e9707168a2daeb16cdb51",
+ "generated_source_sha256": "9c97ab29fa5c1687caab042cf21720a9188f89df6a6f024fd710050150800d8a",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -23,8 +23,8 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_00160870Fv": "0x00160870",
-    "__dt__11CD_0039BD80Fv": "0x0039BD80",
+    "__dt__20CD_NNOptMotionObjectFv": "0x0039BD80",
+    "__dt__22CD_CSonicAnimationInfoFv": "0x00160870",
     "__vt__18CSonicMotionExtend": "0x0084B370"
    },
    "original_bytes_sha256": "a8112e5ef603950ad9cf7c5a26bb4b5a6e8da619a40919593ee83a7e7219f17c",

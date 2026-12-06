@@ -49,9 +49,9 @@ struct CC_002DAA20 {
     CC_002DAA20();
 };
 extern "C" void* func_000D6BD0(unsigned int n);
-struct CC_002D9CB0 {
+struct CC_EnemyShot {
     u8 raw[0x140];
-    CC_002D9CB0(const CC_002DAA20& p);
+    CC_EnemyShot(const CC_002DAA20& p);
     static void* operator new(unsigned int n) { return func_000D6BD0(n); }
 };
 class UnkVirt_008E94E0 {

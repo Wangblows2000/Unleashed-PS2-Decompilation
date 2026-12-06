@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x0022FC80 (476 bytes) */
 #if FAMILY_INSTANCE == 0
-// Fixed-layout copy of w16_dt_mi2k9_flagrel_sp3 (flag 0x110; shared_ptr at 0x114, 0x120, 0x128). Family template: MW C++ virtual destructor of CObjForwardPath (vtable 00850850) : CD_00241210 (out of line, flags 0; two
+// Fixed-layout copy of w16_dt_mi2k9_flagrel_sp3 (flag 0x110; shared_ptr at 0x114, 0x120, 0x128). Family template: MW C++ virtual destructor of CObjForwardPath (vtable 00850850) : CD_CTransformObject_3 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48); base layout as in
 // w14_dt_mi2k9_base1oo_flagrel_meminl_memoo). User body: shared-flag release as in the w14 template (u8 flag at +0x110;
 // global count D_0087308C; func_000FAF80(D_00880D40) when it reaches zero; global u8 D_00873088 cleared; flag cleared).
@@ -65,11 +65,11 @@ struct UnkQ_0022FC80 {
 };
 #ifndef DEF_CD_00241210
 #define DEF_CD_00241210
-struct CD_00241210 : UnkP_0022FC80, UnkQ_0022FC80 {
-    virtual ~CD_00241210();
+struct CD_CTransformObject_3 : UnkP_0022FC80, UnkQ_0022FC80 {
+    virtual ~CD_CTransformObject_3();
 };
 #endif
-struct CObjForwardPath : CD_00241210 {
+struct CObjForwardPath : CD_CTransformObject_3 {
     u8 pad0[0x110 - 0x4C];
     u8 flag;
 #if 0x114 - 0x110 - 1 > 0
@@ -101,7 +101,7 @@ CObjForwardPath::~CObjForwardPath() {
 
 /* SLUS_218.46 0x002343F0 (476 bytes) */
 #if FAMILY_INSTANCE == 1
-// Fixed-layout copy of w16_dt_mi2k9_flagrel_sp3 (flag 0x110; shared_ptr at 0x114, 0x120, 0x128). Family template: MW C++ virtual destructor of CObjHangPath (vtable 00850C80) : CD_00241210 (out of line, flags 0; two
+// Fixed-layout copy of w16_dt_mi2k9_flagrel_sp3 (flag 0x110; shared_ptr at 0x114, 0x120, 0x128). Family template: MW C++ virtual destructor of CObjHangPath (vtable 00850C80) : CD_CTransformObject_3 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48); base layout as in
 // w14_dt_mi2k9_base1oo_flagrel_meminl_memoo). User body: shared-flag release as in the w14 template (u8 flag at +0x110;
 // global count D_008730AC; func_000FAF80(D_00880E00) when it reaches zero; global u8 D_008730A8 cleared; flag cleared).
@@ -163,11 +163,11 @@ struct UnkQ_002343F0 {
 };
 #ifndef DEF_CD_00241210
 #define DEF_CD_00241210
-struct CD_00241210 : UnkP_002343F0, UnkQ_002343F0 {
-    virtual ~CD_00241210();
+struct CD_CTransformObject_3 : UnkP_002343F0, UnkQ_002343F0 {
+    virtual ~CD_CTransformObject_3();
 };
 #endif
-struct CObjHangPath : CD_00241210 {
+struct CObjHangPath : CD_CTransformObject_3 {
     u8 pad0[0x110 - 0x4C];
     u8 flag;
 #if 0x114 - 0x110 - 1 > 0

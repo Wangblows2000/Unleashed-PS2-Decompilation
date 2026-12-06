@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x003C4A10 (204 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template (single layout): MW C++ virtual destructor of GimEvilFieldWall (vtable 00856AB0) deriving from CD_001089E0
+// Family template (single layout): MW C++ virtual destructor of GimEvilFieldWall (vtable 00856AB0) deriving from CD_Gimmick
 // (destructor out of line, flags 0), which has two polymorphic bases: UnkP (vptr at 0x1C, destructor plus 9 more
 // virtual functions, primary sub-table 0x30 bytes) and UnkQ (vptr at 0x48). User body: func_003C5210(this);
-// func_003C50D0(this); func_003C4DF0(this). Members: arrays of 3 x 0x20-byte CD_003D7AE0 at +0x1AC, 3 x 0x18-byte CD_000DA130 at
+// func_003C50D0(this); func_003C4DF0(this). Members: arrays of 3 x 0x20-byte CD_NNModel at +0x1AC, 3 x 0x18-byte CD_NNTexList at
 // +0x210 and 3 x 0x10-byte CD_003D8580 at +0x25C (__destroy_arr). Class names are placeholders.
 // SYMBOL: __dt__16GimEvilFieldWallFv
 #include "common.h"
@@ -15,11 +15,11 @@ extern "C" void func_003C50D0(void* self);
 extern "C" void func_003C4DF0(void* self);
 #ifndef DEF_CD_003D7AE0
 #define DEF_CD_003D7AE0
-struct CD_003D7AE0 { u8 d[0x20]; ~CD_003D7AE0(); };
+struct CD_NNModel { u8 d[0x20]; ~CD_NNModel(); };
 #endif
 #ifndef DEF_CD_000DA130
 #define DEF_CD_000DA130
-struct CD_000DA130 { u8 d[0x18]; ~CD_000DA130(); };
+struct CD_NNTexList { u8 d[0x18]; ~CD_NNTexList(); };
 #endif
 #ifndef DEF_CD_003D8580
 #define DEF_CD_003D8580
@@ -44,16 +44,16 @@ struct UnkQ_003C4A10 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_003C4A10, UnkQ_003C4A10 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_003C4A10, UnkQ_003C4A10 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimEvilFieldWall : CD_001089E0 {
+struct GimEvilFieldWall : CD_Gimmick {
     virtual ~GimEvilFieldWall();
     u8 pad0[0x1AC - 0x4C];
-    CD_003D7AE0 a[3];
+    CD_NNModel a[3];
     u8 pad1[4];
-    CD_000DA130 b[3];
+    CD_NNTexList b[3];
     u8 pad2[4];
     CD_003D8580 c[3];
 };

@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x004C5510 (196 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of GimCommonIFPlayEmblem (vtable 0085BFE0) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimCommonIFPlayEmblem (vtable 0085BFE0) : CD_Gimmick (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: func_004C5930(this);
-// func_004C58C0(this). Members (out of line, flags -1): CD_003D7AE0, CD_000DA130, CD_003D7EA0 at +440/472/496,
-// then CD_003D7AE0, CD_000DA130, CD_003D8580 at +536/568/592. Class names are placeholders.
+// func_004C58C0(this). Members (out of line, flags -1): CD_NNModel, CD_NNTexList, CD_NNMotion at +440/472/496,
+// then CD_NNModel, CD_NNTexList, CD_003D8580 at +536/568/592. Class names are placeholders.
 // SYMBOL: __dt__21GimCommonIFPlayEmblemFv
 #include "common.h"
 #define W14PAD(n) (((n) > 0) ? (n) : 1)
@@ -14,23 +14,23 @@ extern "C" void func_004C5930(void* self);
 extern "C" void func_004C58C0(void* self);
 #ifndef DEF_CD_003D7AE0
 #define DEF_CD_003D7AE0
-struct CD_003D7AE0 {
+struct CD_NNModel {
     u8 unk0[472 - 440];
-    ~CD_003D7AE0();
+    ~CD_NNModel();
 };
 #endif
 #ifndef DEF_CD_000DA130
 #define DEF_CD_000DA130
-struct CD_000DA130 {
+struct CD_NNTexList {
     u8 unk0[496 - 472];
-    ~CD_000DA130();
+    ~CD_NNTexList();
 };
 #endif
 #ifndef DEF_CD_003D7EA0
 #define DEF_CD_003D7EA0
-struct CD_003D7EA0 {
+struct CD_NNMotion {
     u32 unk0;
-    ~CD_003D7EA0();
+    ~CD_NNMotion();
 };
 #endif
 #ifndef DEF_CD_003D8580
@@ -59,18 +59,18 @@ struct UnkQ_004C5510 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_004C5510, UnkQ_004C5510 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_004C5510, UnkQ_004C5510 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimCommonIFPlayEmblem : CD_001089E0 {
+struct GimCommonIFPlayEmblem : CD_Gimmick {
     u8 pad0[440 - 0x4C];
-    CD_003D7AE0 m0;
-    CD_000DA130 m1;
-    CD_003D7EA0 m2;
+    CD_NNModel m0;
+    CD_NNTexList m1;
+    CD_NNMotion m2;
     u8 pad1[W14PAD(536 - 496 - 4)];
-    CD_003D7AE0 m3;
-    CD_000DA130 m4;
+    CD_NNModel m3;
+    CD_NNTexList m4;
     CD_003D8580 m5;
     virtual ~GimCommonIFPlayEmblem();
 };

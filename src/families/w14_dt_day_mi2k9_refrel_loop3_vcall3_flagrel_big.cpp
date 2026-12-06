@@ -3,7 +3,7 @@
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008CFCF0 (560 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template (ENM_DAY layout, offsets fixed): MW C++ virtual destructor of EnmEggTyphoon (vtable 008620E0) : CD_004174B0 (out
+// Family template (ENM_DAY layout, offsets fixed): MW C++ virtual destructor of EnmEggTyphoon (vtable 008620E0) : CD_EnemyOpt (out
 // of line, flags 0; two polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User
 // body: release the intrusive reference at +0xA88 (clear it); for each of 3 8-byte entries at +0xA98 whose first
 // word is not -1, func_008D1F40(this, &entry, 2, 0); release the object at +0xA60 (inline Release, not cleared); delete
@@ -104,12 +104,12 @@ struct UnkQ_008CFCF0 {
 };
 #ifndef DEF_CD_004174B0
 #define DEF_CD_004174B0
-struct CD_004174B0 : UnkP_008CFCF0, UnkQ_008CFCF0 {
-    virtual ~CD_004174B0();
+struct CD_EnemyOpt : UnkP_008CFCF0, UnkQ_008CFCF0 {
+    virtual ~CD_EnemyOpt();
 };
 #endif
 
-struct EnmEggTyphoon : CD_004174B0 {
+struct EnmEggTyphoon : CD_EnemyOpt {
     u8 pad0[0x5A0 - 0x4C];
     UnkM_008CFCF0 m5a0;
     u8 pad1[0x6F0 - 0x5A4];

@@ -12,7 +12,7 @@ extern "C" s32 func_000D3110(W19M* m, s32 a);
 struct W19T { u32 d[4]; };
 extern W19T D_0075ADA0;
 struct W19S { u8 p[0x11C]; void* f11C; };
-struct CC_000D27D0 { u32 d[11]; CC_000D27D0(W19S* s, s32 a, W19T* t); };
+struct CC_DisplayerBase { u32 d[11]; CC_DisplayerBase(W19S* s, s32 a, W19T* t); };
 static inline W19M* W19Inst() {
     if (!D_00872C64) {
         if (!D_00872C54) {
@@ -26,6 +26,6 @@ static inline W19M* W19Inst() {
 }
 extern "C" void func_0016AF50(W19S* s) {
     if (!s->f11C) {
-        s->f11C = new CC_000D27D0(s, func_000D3110(W19Inst(), 2), &D_0075ADA0);
+        s->f11C = new CC_DisplayerBase(s, func_000D3110(W19Inst(), 2), &D_0075ADA0);
     }
 }

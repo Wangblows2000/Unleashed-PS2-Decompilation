@@ -4,7 +4,7 @@ public:
     f32 x, y, z;
     virtual ~C_008621F8() {}
 };
-struct CD_000D2850 { char b[0x2C]; ~CD_000D2850(); };
+struct CD_DisplayerBase { char b[0x2C]; ~CD_DisplayerBase(); };
 class UnkRef0_009389A0 { public: virtual ~UnkRef0_009389A0(); };
 class UnkRef_009389A0 : public UnkRef0_009389A0 { public: u16 u4; s16 u6; };
 class UnkM_009389A0 { public: virtual void a0(); virtual void a1(); };
@@ -28,11 +28,11 @@ public:
     virtual void a5(); virtual void a6(); virtual void a7(); virtual void a8(); virtual void a9();
 };
 class UnkB2_009389A0 { public: char pad[0x28]; virtual void w0(); };
-class CD_00277AB0 : public UnkX_009389A0, public UnkB2_009389A0 {
+class CD_Enemy : public UnkX_009389A0, public UnkB2_009389A0 {
 public:
-    virtual ~CD_00277AB0();
+    virtual ~CD_Enemy();
 };
-class EnmVerticalMissile : public CD_00277AB0 {
+class EnmVerticalMissile : public CD_Enemy {
 public:
     char p0[0x370 - 0x4C];
     UnkM_009389A0 m370;
@@ -42,7 +42,7 @@ public:
     UnkRef_009389A0* p5e4;
     UnkRef0_009389A0* p5e8;
     UnkRef_009389A0* p5ec;
-    CD_000D2850 m5f0;
+    CD_DisplayerBase m5f0;
     char p3[0x630 - 0x61C];
     C_008621F8 m630, m640, m650, m660, m670, m680;
     char p4[0x6A4 - 0x690];

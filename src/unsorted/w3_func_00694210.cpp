@@ -3,11 +3,11 @@
  * Class names are placeholders (C_<vtable address>, CC_<out-of-line constructor address>); member names unknown.
  */
 #include "common.h"
-struct CC_00206990 {
-    CC_00206990();
-    virtual ~CC_00206990();
+struct CC_CVector_16 {
+    CC_CVector_16();
+    virtual ~CC_CVector_16();
 };
-struct CPlayerSpeedStateReactionAttack : CC_00206990 {
+struct CPlayerSpeedStateReactionAttack : CC_CVector_16 {
     u8 padB0[0xAC];
     u8 unkB0;
     CPlayerSpeedStateReactionAttack();

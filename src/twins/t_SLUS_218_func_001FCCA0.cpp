@@ -27,21 +27,21 @@ struct Str {
     Str(const void* s) { func_000F98C0(this, s); }
     ~Str() { if (w0 & 1) func_000D6BF0(data); }
 };
-struct CC_001FCEF0 {
+struct CC_Message_MsgLeaveEventCollision {
     char pad[0xC];
-    virtual ~CC_001FCEF0();
+    virtual ~CC_Message_MsgLeaveEventCollision();
     char pad2[0x28 - 0x10];
-    CC_001FCEF0(const Str& a, const Str& b);
+    CC_Message_MsgLeaveEventCollision(const Str& a, const Str& b);
 };
 struct boost_detail_sp_counted_impl_p_Message_MsgLeaveEventCollision : boost_detail_sp_counted_base {
-    CC_001FCEF0* px_;
-    boost_detail_sp_counted_impl_p_Message_MsgLeaveEventCollision(CC_001FCEF0* p) : px_(p) {}
+    CC_Message_MsgLeaveEventCollision* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgLeaveEventCollision(CC_Message_MsgLeaveEventCollision* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_Message_MsgLeaveEventCollision();
 };
-extern "C" void func_000E9D30(void* pn, CC_001FCEF0* p, CC_001FCEF0* q);
+extern "C" void func_000E9D30(void* pn, CC_Message_MsgLeaveEventCollision* p, CC_Message_MsgLeaveEventCollision* q);
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_001FCEF0* p) : pi_(0) {
+    UnkSharedCount(CC_Message_MsgLeaveEventCollision* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_Message_MsgLeaveEventCollision(p);
         if (pi_ == 0) {
             delete p;
@@ -50,13 +50,13 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    CC_001FCEF0* px;
+    CC_Message_MsgLeaveEventCollision* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_001FCEF0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_Message_MsgLeaveEventCollision* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_001FCCA0(const void* a, const void* b) {
     HeapStack_Push(2);
-    CC_001FCEF0* p = new CC_001FCEF0(Str(a), Str(b));
+    CC_Message_MsgLeaveEventCollision* p = new CC_Message_MsgLeaveEventCollision(Str(a), Str(b));
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }

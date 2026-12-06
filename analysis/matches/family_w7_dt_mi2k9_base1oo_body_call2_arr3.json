@@ -2,7 +2,7 @@
  "template": "src/templates/w7_dt_mi2k9_base1oo_body_call2_arr3.cpp",
  "template_sha256": "f1f5b25a35b301654a7b78d6fa79ef5692392ed27ab922c06c05b1d827709244",
  "generated_source": "src/families/w7_dt_mi2k9_base1oo_body_call2_arr3.cpp",
- "generated_source_sha256": "dfb5ec01ef4a27ee67727d7302850f25edbde1222bb83d2307d87810ffa88623",
+ "generated_source_sha256": "5c2b6f92b5535b29e1eb2e31ea74344fb96f1fb48a7778a6f6b8ea7135d3096c",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -24,10 +24,10 @@
    "symbols": {
     "__destroy_arr": "0x005396D0",
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000DA130Fv": "0x000DA130",
-    "__dt__11CD_001089E0Fv": "0x001089E0",
-    "__dt__11CD_003D7AE0Fv": "0x003D7AE0",
-    "__dt__11CD_003D7EA0Fv": "0x003D7EA0",
+    "__dt__10CD_GimmickFv": "0x001089E0",
+    "__dt__10CD_NNModelFv": "0x003D7AE0",
+    "__dt__11CD_NNMotionFv": "0x003D7EA0",
+    "__dt__12CD_NNTexListFv": "0x000DA130",
     "__vt__18GimMissPointMarker": "0x0085CEB0",
     "func_004DF790": "0x004DF790",
     "func_004DF870": "0x004DF870"

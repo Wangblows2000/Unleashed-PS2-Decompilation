@@ -25,9 +25,9 @@
     "D_00872F70": "0x00872F70",
     "SqObject_GetSize": "0x001F4B60",
     "SquirrelObject_GetValueInt": "0x001F5080",
-    "__ct__11CC_0048F5A0FP11CC_00595780": "0x0048F5A0",
-    "__ct__11CC_00595780FfRC2V4RC2V4": "0x00595780",
-    "__dt__11CD_001F4700Fv": "0x001F4700",
+    "__ct__17CC_CSonicBossShotFP18CC_hkpCapsuleShape": "0x0048F5A0",
+    "__ct__18CC_hkpCapsuleShapeFfRC2V4RC2V4": "0x00595780",
+    "__dt__17CD_SquirrelObjectFv": "0x001F4700",
     "__nw__FUi": "0x000D6BD0",
     "func_000D6BE0": "0x000D6BE0",
     "func_00119B70": "0x00119B70",
@@ -124,12 +124,12 @@
     {
       "offset": "0xac",
       "type": "R_MIPS_26",
-      "symbol": "__dt__11CD_001F4700Fv"
+      "symbol": "__dt__17CD_SquirrelObjectFv"
     },
     {
       "offset": "0xb8",
       "type": "R_MIPS_26",
-      "symbol": "__dt__11CD_001F4700Fv"
+      "symbol": "__dt__17CD_SquirrelObjectFv"
     },
     {
       "offset": "0xc0",
@@ -194,12 +194,12 @@
     {
       "offset": "0x120",
       "type": "R_MIPS_26",
-      "symbol": "__dt__11CD_001F4700Fv"
+      "symbol": "__dt__17CD_SquirrelObjectFv"
     },
     {
       "offset": "0x12c",
       "type": "R_MIPS_26",
-      "symbol": "__dt__11CD_001F4700Fv"
+      "symbol": "__dt__17CD_SquirrelObjectFv"
     },
     {
       "offset": "0x154",
@@ -214,7 +214,7 @@
     {
       "offset": "0x1a0",
       "type": "R_MIPS_26",
-      "symbol": "__ct__11CC_00595780FfRC2V4RC2V4"
+      "symbol": "__ct__18CC_hkpCapsuleShapeFfRC2V4RC2V4"
     },
     {
       "offset": "0x1b4",
@@ -229,7 +229,7 @@
     {
       "offset": "0x1dc",
       "type": "R_MIPS_26",
-      "symbol": "__ct__11CC_0048F5A0FP11CC_00595780"
+      "symbol": "__ct__17CC_CSonicBossShotFP18CC_hkpCapsuleShape"
     },
     {
       "offset": "0x208",
@@ -334,7 +334,7 @@
     {
       "offset": "0x31c",
       "type": "R_MIPS_26",
-      "symbol": "__dt__11CD_001F4700Fv"
+      "symbol": "__dt__17CD_SquirrelObjectFv"
     },
     {
       "offset": "0x330",
@@ -414,12 +414,12 @@
     {
       "offset": "0x440",
       "type": "R_MIPS_26",
-      "symbol": "__dt__11CD_001F4700Fv"
+      "symbol": "__dt__17CD_SquirrelObjectFv"
     },
     {
       "offset": "0x460",
       "type": "R_MIPS_26",
-      "symbol": "__dt__11CD_001F4700Fv"
+      "symbol": "__dt__17CD_SquirrelObjectFv"
     }
   ],
   "word_diffs": [
@@ -809,11 +809,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "f031c82b8ef149a4cf1306570dd14dfe93b7ad1bcdf8fad362c2144450c7c1d2",
     "source": "src/gameplay/s12n_func_00490620.cpp",
-    "source_sha256": "6fa715e3ae7c6ad03390d9cb4e3fcfe7128e978c0c7ac853ab738f30a0f01bbb",
+    "source_sha256": "9889ce7904eacb2c7fc9a628e5a5af2e32320eee4664426222b875cc0884aab9",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "511d2e92f213e10ce84fb3812abf39c1293d92c81ad9325a34c44aa9ac3357f4",
+    "object_sha256": "10f24470a0bdffaefb761fe317b31bff6c81f5c268453168ebad12d70ce3e568",
     "compiled_function_sha256": "7fce8aa69769c0c58037fe85a8667b986b6c7472a2436c6872baa734427514b0"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

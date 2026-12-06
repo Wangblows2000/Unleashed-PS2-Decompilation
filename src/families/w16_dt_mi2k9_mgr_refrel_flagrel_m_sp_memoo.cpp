@@ -3,12 +3,12 @@
 
 /* SLUS_218.46 0x002DA1B0 (480 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of EnemyShot (vtable 008531E0) : CD_0023AC20 (out of line, flags 0; bases UnkP
+// Family template: MW C++ virtual destructor of EnemyShot (vtable 008531E0) : CD_CGameObject3D (out of line, flags 0; bases UnkP
 // vptr 0x1C / UnkQ vptr 0x48 as in w14_dt_mi2k9_base1oo_flagrel_meminl_memoo). Body: `if (sp.px)
 // func_001ECFC0(D_00872F48, sp.px);` (D_00872F48: global pointer); intrusive release of p108 (u16 active +4, s16 count +6,
 // virtual delete at zero); shared-flag release (u8 flag +0x50; count D_00873294; func_000FAF80(D_00885B80) at zero; u8
 // D_00873290 cleared). Members: M at +0x60 {N {4 words; CVector at +0x10}; CVector at +0x60 and +0x70 of M} (CVector:
-// 16 bytes, vptr +0xC, inline empty virtual destructor); boost::shared_ptr +0x100; CD_000D2850 +0x10C (out of line).
+// 16 bytes, vptr +0xC, inline empty virtual destructor); boost::shared_ptr +0x100; CD_DisplayerBase +0x10C (out of line).
 // Roles TENTATIVE.
 // SYMBOL: __dt__9EnemyShotFv
 #include "common.h"
@@ -69,8 +69,8 @@ struct UnkQ_002DA1B0 {
 };
 #ifndef DEF_CD_0023AC20
 #define DEF_CD_0023AC20
-struct CD_0023AC20 : UnkP_002DA1B0, UnkQ_002DA1B0 {
-    virtual ~CD_0023AC20();
+struct CD_CGameObject3D : UnkP_002DA1B0, UnkQ_002DA1B0 {
+    virtual ~CD_CGameObject3D();
 };
 #endif
 #ifndef DEF_W16_C_0084A2C0
@@ -92,9 +92,9 @@ struct W16M_002DA1B0 {
     CVector b;
     CVector c;
 };
-struct CD_000D2850 {
+struct CD_DisplayerBase {
     u32 unk0;
-    ~CD_000D2850();
+    ~CD_DisplayerBase();
 };
 struct W16Ref4_002DA1B0 {
     virtual ~W16Ref4_002DA1B0();
@@ -106,7 +106,7 @@ struct W16Ref4_002DA1B0 {
         }
     }
 };
-struct EnemyShot : CD_0023AC20 {
+struct EnemyShot : CD_CGameObject3D {
     u8 pad0[0x50 - 0x4C];
     u8 flag;
     u8 pad1[0x60 - 0x51];
@@ -114,7 +114,7 @@ struct EnemyShot : CD_0023AC20 {
     u8 pad2[0x100 - 0xE0];
     W16SharedPtr sp;
     W16Ref4_002DA1B0* p108;
-    CD_000D2850 d;
+    CD_DisplayerBase d;
     virtual ~EnemyShot();
 };
 EnemyShot::~EnemyShot() {

@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x0049A310 (196 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template Generated (w14 gen2): MW C++ destructor of CSuperSonic with base CD_001BF3B0 (K9 layout)
+// Family template Generated (w14 gen2): MW C++ destructor of CSuperSonic with base CD_CSonic (K9 layout)
 // body: ('vthis', 28); ('fr', 1344, 1027968, 9011792, 8861836, 8861832); ('call', 1819776)
 // members: . Concrete addresses; class names are placeholders.
 // SYMBOL: __dt__11CSuperSonicFv
@@ -32,11 +32,11 @@ struct UnkQ_X {
 };
 #ifndef DEF_CD_001BF3B0
 #define DEF_CD_001BF3B0
-struct CD_001BF3B0 : UnkP_X, UnkQ_X {
-    virtual ~CD_001BF3B0();
+struct CD_CSonic : UnkP_X, UnkQ_X {
+    virtual ~CD_CSonic();
 };
 #endif
-struct CSuperSonic : CD_001BF3B0 {
+struct CSuperSonic : CD_CSonic {
     u8 pad0[0x4F4];
     u8 flag540;
     virtual ~CSuperSonic();

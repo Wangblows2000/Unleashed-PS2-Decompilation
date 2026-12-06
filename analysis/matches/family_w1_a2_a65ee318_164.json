@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_a65ee318_164.cpp",
  "template_sha256": "7c5fad40b0232cd492f5445c21880cd174c9cba8d39d5584b3531ec2acd63668",
  "generated_source": "src/families/w1_a2_a65ee318_164.cpp",
- "generated_source_sha256": "5c80d402361a7f929995d074be2025a9c98b2d3d8d1c8290bc23d5f6caa95e45",
+ "generated_source_sha256": "88049aa4131764dabca37d05726a5f03e27e35953b55de2d7e9ce843fca9642c",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -132,10 +132,10 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000DB3D0Fv": "0x000DB3D0",
+    "__dt__10CD_CVectorFv": "0x000DB3D0",
     "__dt__11CD_00175280Fv": "0x00175280",
-    "__dt__11CD_00199E80Fv": "0x00199E80",
     "__dt__11CD_00199EE0Fv": "0x00199EE0",
+    "__dt__12CD_CVector_8Fv": "0x00199E80",
     "__vt__27CSonicPostureLightSpeedDash": "0x0084FFA0",
     "__vt__50TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon": "0x0084CC00"
    },
@@ -155,10 +155,10 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000DB3D0Fv": "0x000DB3D0",
+    "__dt__10CD_CVectorFv": "0x000DB3D0",
     "__dt__11CD_00175280Fv": "0x00175280",
-    "__dt__11CD_00199E80Fv": "0x00199E80",
     "__dt__11CD_00199EE0Fv": "0x00199EE0",
+    "__dt__12CD_CVector_8Fv": "0x00199E80",
     "__vt__27CSonicPostureLightSpeedDash": "0x0084FFA0",
     "__vt__50TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon": "0x0084F900"
    },

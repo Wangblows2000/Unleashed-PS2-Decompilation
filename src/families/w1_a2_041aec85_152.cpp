@@ -21,23 +21,23 @@ struct CD_0016F2A0 {
 #endif
 #ifndef DEF_CD_000DB3D0
 #define DEF_CD_000DB3D0
-struct CD_000DB3D0 {
+struct CD_CVector {
     s32 unk0;
-    ~CD_000DB3D0();
+    ~CD_CVector();
 };
 #endif
 #ifndef DEF_CD_000DB3D0
 #define DEF_CD_000DB3D0
-struct CD_000DB3D0 {
+struct CD_CVector {
     s32 unk0;
-    ~CD_000DB3D0();
+    ~CD_CVector();
 };
 #endif
 #ifndef DEF_CD_000DB3D0
 #define DEF_CD_000DB3D0
-struct CD_000DB3D0 {
+struct CD_CVector {
     s32 unk0;
-    ~CD_000DB3D0();
+    ~CD_CVector();
 };
 #endif
 #ifndef DEF_C_0084B9C0
@@ -50,15 +50,15 @@ struct CPlayerSpeedPostureInput3DStandard : CD_0016F2A0 {
 #if (96) - (0 + 4) > 0
     u8 pad2[(96) - (0 + 4)];
 #endif
-    CD_000DB3D0 m3;
+    CD_CVector m3;
 #if (112) - (96 + 4) > 0
     u8 pad3[(112) - (96 + 4)];
 #endif
-    CD_000DB3D0 m2;
+    CD_CVector m2;
 #if (144) - (112 + 4) > 0
     u8 pad4[(144) - (112 + 4)];
 #endif
-    CD_000DB3D0 m1;
+    CD_CVector m1;
 };
 #endif
 #ifndef DEF_C_0085AD00

@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x003D2A90 (240 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template (single layout): MW C++ virtual destructor of CExpOrb (vtable 00857070) deriving from CD_0023AC20
+// Family template (single layout): MW C++ virtual destructor of CExpOrb (vtable 00857070) deriving from CD_CGameObject3D
 // (out of line, flags 0; two polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)).
 // User body: func_000DA210(&m3AA8); shared-flag release (u8 flag at +0x3AC0, global count D_0087353C, func_000FAF80(&D_008912F0)
-// when it reaches zero, global u8 D_00873538 cleared); D_00873540 = 0. Members: array of 32 x 0x1D0-byte CD_003D3DB0 at +0x50
-// (__destroy_arr), CD_000FD0C0 at +0x3A50, CD_000D2850 at +0x3A7C, CD_000DA130 at +0x3AA8 (flags -1).
+// when it reaches zero, global u8 D_00873538 cleared); D_00873540 = 0. Members: array of 32 x 0x1D0-byte CD_CVector_78 at +0x50
+// (__destroy_arr), CD_000FD0C0 at +0x3A50, CD_DisplayerBase at +0x3A7C, CD_NNTexList at +0x3AA8 (flags -1).
 // SYMBOL: __dt__7CExpOrbFv
 #include "common.h"
 extern "C" void func_000DA210(void* p);
@@ -18,11 +18,11 @@ extern u8 D_00873538;
 extern s32 D_00873540;
 #ifndef DEF_CD_003D3DB0
 #define DEF_CD_003D3DB0
-struct CD_003D3DB0 { u8 d[0x1D0]; ~CD_003D3DB0(); };
+struct CD_CVector_78 { u8 d[0x1D0]; ~CD_CVector_78(); };
 #endif
 struct CD_000FD0C0 { s32 unk0; ~CD_000FD0C0(); };
-struct CD_000D2850 { s32 unk0; ~CD_000D2850(); };
-struct CD_000DA130 { s32 unk0; ~CD_000DA130(); };
+struct CD_DisplayerBase { s32 unk0; ~CD_DisplayerBase(); };
+struct CD_NNTexList { s32 unk0; ~CD_NNTexList(); };
 struct UnkP_003D2A90 {
     u8 unk0[0x1C];
     virtual ~UnkP_003D2A90();
@@ -42,19 +42,19 @@ struct UnkQ_003D2A90 {
 };
 #ifndef DEF_CD_0023AC20
 #define DEF_CD_0023AC20
-struct CD_0023AC20 : UnkP_003D2A90, UnkQ_003D2A90 {
-    virtual ~CD_0023AC20();
+struct CD_CGameObject3D : UnkP_003D2A90, UnkQ_003D2A90 {
+    virtual ~CD_CGameObject3D();
 };
 #endif
-struct CExpOrb : CD_0023AC20 {
+struct CExpOrb : CD_CGameObject3D {
     virtual ~CExpOrb();
     u8 pad0[4];
-    CD_003D3DB0 a[32];
+    CD_CVector_78 a[32];
     CD_000FD0C0 m3a50;
     u8 pad1[0x28];
-    CD_000D2850 m3a7c;
+    CD_DisplayerBase m3a7c;
     u8 pad2[0x28];
-    CD_000DA130 m3aa8;
+    CD_NNTexList m3aa8;
     u8 pad3[0x14];
     u8 flag;
 };

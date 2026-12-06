@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x0010E300 (172 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template (single layout): MW C++ non-virtual destructor of CD_0010E300 with members CD_000FD0C0 at +0x2C and
+// Family template (single layout): MW C++ non-virtual destructor of CD_CGameSetting_CNutsMission with members CD_000FD0C0 at +0x2C and
 // +0x58 (out of line, flags -1) and, at +0xD4, a polymorphic CGameSetting_CNutsMission : CD_002A34F0 (vptr at +8 inside; inline destructor
 // body: if the buffer at +0xC is set, delete[] it through an inline helper taking the pointer by reference and
 // clear the count at +0x10; then the base destructor, flags 0). Deleting path: __dl__FPv. Placeholder names.
-// SYMBOL: __dt__11CD_0010E300Fv
+// SYMBOL: __dt__28CD_CGameSetting_CNutsMissionFv
 #include "common.h"
 static inline void W7SafeDeleteArray(u8*& p) {
     if (p) {
@@ -39,14 +39,14 @@ struct CGameSetting_CNutsMission : CD_002A34F0 {
     }
 };
 #endif
-struct CD_0010E300 {
+struct CD_CGameSetting_CNutsMission {
     u8 pad0[0x2C];
     CD_000FD0C0 a;
     u8 pad1[0x28];
     CD_000FD0C0 b;
     u8 pad2[0x78];
     CGameSetting_CNutsMission c;
-    ~CD_0010E300();
+    ~CD_CGameSetting_CNutsMission();
 };
-CD_0010E300::~CD_0010E300() {}
+CD_CGameSetting_CNutsMission::~CD_CGameSetting_CNutsMission() {}
 #endif

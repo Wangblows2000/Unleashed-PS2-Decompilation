@@ -10,10 +10,10 @@ extern "C" char D_00877240[];
 extern "C" char D_008915E8[];
 extern "C" void* D_00873C08;
 extern "C" s8 D_00872C60;
-struct CD_003F8CC0 { char pad[0x40]; ~CD_003F8CC0(); };
-struct CD_000DB3D0 { char pad[0x10]; ~CD_000DB3D0(); };
+struct CD_CVector_81 { char pad[0x40]; ~CD_CVector_81(); };
+struct CD_CVector { char pad[0x10]; ~CD_CVector(); };
 class CVector { public: char pad[0xC]; virtual ~CVector() {} };
-class CD_003F8DA0 {
+class CD_CVector_82 {
 public:
     char pad0[0x14];
     s32 n14;
@@ -21,15 +21,15 @@ public:
     char* p28;
     void* p2C;
     char pad30[0x40 - 0x30];
-    CD_003F8CC0 a40[0x40];
+    CD_CVector_81 a40[0x40];
     CVector m1040;
     CVector m1050;
     CVector m1060;
-    CD_000DB3D0 a1070[2];
-    ~CD_003F8DA0();
+    CD_CVector a1070[2];
+    ~CD_CVector_82();
     void operator delete(void* p) { func_000D6BF0(p); }
 };
-CD_003F8DA0::~CD_003F8DA0() {
+CD_CVector_82::~CD_CVector_82() {
     if (!D_00873C08) {
         if (!D_00872C60) {
             CTextureSwap_Construct(D_00877240);

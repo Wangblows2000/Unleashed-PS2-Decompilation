@@ -32,9 +32,9 @@ static inline char* inst() {
     return D_00872CD8;
 }
 struct V4 { f32 x, y, z, w; V4(f32 a, f32 b, f32 c, f32 d) : x(a), y(b), z(c), w(d) {} };
-struct CC_00594890 {
+struct CC_hkpBoxShape {
     void* operator new(unsigned int n) { char* r = func_00552A30(D_00872F58, n, 0x26); *(s16*)(r + 4) = n; return r; }
-    CC_00594890(const V4& v, f32 f);
+    CC_hkpBoxShape(const V4& v, f32 f);
     char pad[0x30];
 };
 static inline void initX(char* pad) {
@@ -42,7 +42,7 @@ static inline void initX(char* pad) {
         TObject_Construct(pad, func_000E5540(inst(), 3));
         *(void**)(pad + 0x1C) = D_008595C0;
         *(void**)(pad + 0x20) = 0;
-        *(void**)(pad + 0x20) = new CC_00594890(V4(0.1f, 0.1f, 0.1f, 0.0f), 0.05f);
+        *(void**)(pad + 0x20) = new CC_hkpBoxShape(V4(0.1f, 0.1f, 0.1f, 0.0f), 0.05f);
     }
 }
 class UnkVirt_00448FB0 { public: char pad[0x1C];

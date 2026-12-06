@@ -5,14 +5,14 @@
 #if FAMILY_INSTANCE == 0
 // Family template: out-of-line boost::detail::shared_count(T* p) : pi_(0) { pi_ = new sp_counted_impl_p<T>(p);
 // if (pi_ == 0) { sp_delete(p) (out of line func_000E9EB0); throw_exception(bad_alloc()) 000D15C0 } } with the impl
-// constructor out of line (CC_000E9EC0, 0x20 bytes) and bad_alloc's constructor/destructor out of line (CO_000E9E40_000E9DE0);
+// constructor out of line (CC_boost_detail_sp_counted_impl_p_Anim2dDataMan, 0x20 bytes) and bad_alloc's constructor/destructor out of line (CO_000E9E40_000E9DE0);
 // returns this. Real names unknown.
 // SYMBOL: __ct__11CC_000E9D60FP6UnkObj
 #include "common.h"
 struct UnkObj;
-struct CC_000E9EC0 {
+struct CC_boost_detail_sp_counted_impl_p_Anim2dDataMan {
     u8 unk[0x20];
-    CC_000E9EC0(UnkObj* p);
+    CC_boost_detail_sp_counted_impl_p_Anim2dDataMan(UnkObj* p);
 };
 struct CO_000E9E40_000E9DE0 {
     u32 unk0;
@@ -22,11 +22,11 @@ struct CO_000E9E40_000E9DE0 {
 extern "C" void func_000E9EB0(UnkObj* p);
 extern "C" void func_000D15C0(const CO_000E9E40_000E9DE0& e);
 struct CC_000E9D60 {
-    CC_000E9EC0* pi_;
+    CC_boost_detail_sp_counted_impl_p_Anim2dDataMan* pi_;
     CC_000E9D60(UnkObj* p);
 };
 CC_000E9D60::CC_000E9D60(UnkObj* p) : pi_(0) {
-    pi_ = new CC_000E9EC0(p);
+    pi_ = new CC_boost_detail_sp_counted_impl_p_Anim2dDataMan(p);
     if (pi_ == 0) {
         func_000E9EB0(p);
         func_000D15C0(CO_000E9E40_000E9DE0());
@@ -71,14 +71,14 @@ CC_000E9F80::CC_000E9F80(UnkObj* p) : pi_(0) {
 #if FAMILY_INSTANCE == 2
 // Family template: out-of-line boost::detail::shared_count(T* p) : pi_(0) { pi_ = new sp_counted_impl_p<T>(p);
 // if (pi_ == 0) { sp_delete(p) (out of line func_000F1450); throw_exception(bad_alloc()) 000D15C0 } } with the impl
-// constructor out of line (CC_000F14E0, 0x20 bytes) and bad_alloc's constructor/destructor out of line (CO_000E9E40_000E9DE0);
+// constructor out of line (CC_boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStageBeforeSet, 0x20 bytes) and bad_alloc's constructor/destructor out of line (CO_000E9E40_000E9DE0);
 // returns this. Real names unknown.
 // SYMBOL: __ct__11CC_000F13D0FP6UnkObj
 #include "common.h"
 struct UnkObj;
-struct CC_000F14E0 {
+struct CC_boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStageBeforeSet {
     u8 unk[0x20];
-    CC_000F14E0(UnkObj* p);
+    CC_boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStageBeforeSet(UnkObj* p);
 };
 struct CO_000E9E40_000E9DE0 {
     u32 unk0;
@@ -88,11 +88,11 @@ struct CO_000E9E40_000E9DE0 {
 extern "C" void func_000F1450(UnkObj* p);
 extern "C" void func_000D15C0(const CO_000E9E40_000E9DE0& e);
 struct CC_000F13D0 {
-    CC_000F14E0* pi_;
+    CC_boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStageBeforeSet* pi_;
     CC_000F13D0(UnkObj* p);
 };
 CC_000F13D0::CC_000F13D0(UnkObj* p) : pi_(0) {
-    pi_ = new CC_000F14E0(p);
+    pi_ = new CC_boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStageBeforeSet(p);
     if (pi_ == 0) {
         func_000F1450(p);
         func_000D15C0(CO_000E9E40_000E9DE0());
@@ -104,14 +104,14 @@ CC_000F13D0::CC_000F13D0(UnkObj* p) : pi_(0) {
 #if FAMILY_INSTANCE == 3
 // Family template: out-of-line boost::detail::shared_count(T* p) : pi_(0) { pi_ = new sp_counted_impl_p<T>(p);
 // if (pi_ == 0) { sp_delete(p) (out of line func_000F16C0); throw_exception(bad_alloc()) 000D15C0 } } with the impl
-// constructor out of line (CC_000F1750, 0x20 bytes) and bad_alloc's constructor/destructor out of line (CO_000E9E40_000E9DE0);
+// constructor out of line (CC_boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStage, 0x20 bytes) and bad_alloc's constructor/destructor out of line (CO_000E9E40_000E9DE0);
 // returns this. Real names unknown.
 // SYMBOL: __ct__11CC_000F1640FP6UnkObj
 #include "common.h"
 struct UnkObj;
-struct CC_000F1750 {
+struct CC_boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStage {
     u8 unk[0x20];
-    CC_000F1750(UnkObj* p);
+    CC_boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStage(UnkObj* p);
 };
 struct CO_000E9E40_000E9DE0 {
     u32 unk0;
@@ -121,11 +121,11 @@ struct CO_000E9E40_000E9DE0 {
 extern "C" void func_000F16C0(UnkObj* p);
 extern "C" void func_000D15C0(const CO_000E9E40_000E9DE0& e);
 struct CC_000F1640 {
-    CC_000F1750* pi_;
+    CC_boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStage* pi_;
     CC_000F1640(UnkObj* p);
 };
 CC_000F1640::CC_000F1640(UnkObj* p) : pi_(0) {
-    pi_ = new CC_000F1750(p);
+    pi_ = new CC_boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStage(p);
     if (pi_ == 0) {
         func_000F16C0(p);
         func_000D15C0(CO_000E9E40_000E9DE0());
@@ -137,14 +137,14 @@ CC_000F1640::CC_000F1640(UnkObj* p) : pi_(0) {
 #if FAMILY_INSTANCE == 4
 // Family template: out-of-line boost::detail::shared_count(T* p) : pi_(0) { pi_ = new sp_counted_impl_p<T>(p);
 // if (pi_ == 0) { sp_delete(p) (out of line func_000F1940); throw_exception(bad_alloc()) 000D15C0 } } with the impl
-// constructor out of line (CC_000F19E0, 0x20 bytes) and bad_alloc's constructor/destructor out of line (CO_000E9E40_000E9DE0);
+// constructor out of line (CC_boost_detail_sp_counted_impl_p_Message_MsgSetStartTransform, 0x20 bytes) and bad_alloc's constructor/destructor out of line (CO_000E9E40_000E9DE0);
 // returns this. Real names unknown.
 // SYMBOL: __ct__11CC_000F18C0FP6UnkObj
 #include "common.h"
 struct UnkObj;
-struct CC_000F19E0 {
+struct CC_boost_detail_sp_counted_impl_p_Message_MsgSetStartTransform {
     u8 unk[0x20];
-    CC_000F19E0(UnkObj* p);
+    CC_boost_detail_sp_counted_impl_p_Message_MsgSetStartTransform(UnkObj* p);
 };
 struct CO_000E9E40_000E9DE0 {
     u32 unk0;
@@ -154,11 +154,11 @@ struct CO_000E9E40_000E9DE0 {
 extern "C" void func_000F1940(UnkObj* p);
 extern "C" void func_000D15C0(const CO_000E9E40_000E9DE0& e);
 struct CC_000F18C0 {
-    CC_000F19E0* pi_;
+    CC_boost_detail_sp_counted_impl_p_Message_MsgSetStartTransform* pi_;
     CC_000F18C0(UnkObj* p);
 };
 CC_000F18C0::CC_000F18C0(UnkObj* p) : pi_(0) {
-    pi_ = new CC_000F19E0(p);
+    pi_ = new CC_boost_detail_sp_counted_impl_p_Message_MsgSetStartTransform(p);
     if (pi_ == 0) {
         func_000F1940(p);
         func_000D15C0(CO_000E9E40_000E9DE0());

@@ -8,11 +8,11 @@ class B { public: char pad[0x1C];
     virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23();
     virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27(); virtual void v28(); virtual void v29();
     virtual void v30(void* a, void* b, int c); };
-class CC_000D3160 { public: char b[0x14]; CC_000D3160(); };
-class CC_001BF2F0 : public B { public: char b2[0x540 - 0x20]; CC_001BF2F0(); };
-class CC_0049A2C0 : public B { public: char b2[0x660 - 0x20]; CC_0049A2C0(); };
+class CC_FadeAdaptor { public: char b[0x14]; CC_FadeAdaptor(); };
+class CC_CSonic : public B { public: char b2[0x540 - 0x20]; CC_CSonic(); };
+class CC_CSuperSonic : public B { public: char b2[0x660 - 0x20]; CC_CSuperSonic(); };
 class CD_000FD0C0 { public: char b[0x30]; CD_000FD0C0(const CD_000FD0C0&); ~CD_000FD0C0(); };
-struct S { char pad[8]; CC_000D3160* x8; B* xC; B* x10; B* x14; s32 x18; char pad2[0x124 - 0x1C]; char m124[0x79C - 0x124]; s32 x79C; };
+struct S { char pad[8]; CC_FadeAdaptor* x8; B* xC; B* x10; B* x14; s32 x18; char pad2[0x124 - 0x1C]; char m124[0x79C - 0x124]; s32 x79C; };
 extern "C" char D_0087F7B0[];
 extern "C" void func_00680470(u32 seed);
 extern "C" s32 func_001101F0();
@@ -37,7 +37,7 @@ extern "C" B* func_0024B640(const CD_000FD0C0& t);
 extern "C" void func_001ED280(void* p, int a, B* b, int c);
 extern "C" int func_000E80E0(S* s) {
     func_00680470(0xDEAD0CAB);
-    if (!s->x8) s->x8 = new CC_000D3160;
+    if (!s->x8) s->x8 = new CC_FadeAdaptor;
     s->x18 = func_001101F0();
     s->x79C = -1;
     func_0010D4D0(D_0087F7B0, -1);
@@ -56,7 +56,7 @@ extern "C" int func_000E80E0(S* s) {
     if (func_000E7490(D_0087F7B0) == 0x58) { b = 0; a = 0; }
     if (a) {
         HeapStack_Push(3);
-        s->x10 = s->xC = new CC_001BF2F0;
+        s->x10 = s->xC = new CC_CSonic;
         void* g = func_000E77B0();
         s->xC->v30(g, func_000FDA10(s->m124, 0), 0);
         HeapStack_Pop();
@@ -72,7 +72,7 @@ extern "C" int func_000E80E0(S* s) {
     }
     if (!a && !b) {
         HeapStack_Push(3);
-        s->x10 = s->xC = new CC_0049A2C0;
+        s->x10 = s->xC = new CC_CSuperSonic;
         void* g = func_000E77B0();
         s->xC->v30(g, func_000FDA10(s->m124, 0), 0);
         HeapStack_Pop();

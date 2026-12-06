@@ -23,9 +23,9 @@ static inline void* Mgr2() {
     }
     return D_00873234;
 }
-struct CC_0059DE20 {
+struct CC_hkpSphereShape {
     u8 raw[0x20];
-    CC_0059DE20(f32 r);
+    CC_hkpSphereShape(f32 r);
     static void* operator new(unsigned int n) {
         void* p = func_00552A30(D_00872F58, n, 0x26);
         ((u16*)p)[2] = n;
@@ -44,16 +44,16 @@ extern "C" void func_001F92E0(C_0086F090*, const C_0086F090*);
 extern "C" void func_001F94D0(C_0086F090*, f32);
 extern "C" s32 func_002C5D30(s32 id, C_0086F090* v, s32 a, s32 b, f32 f);
 struct Q { char pad[0x5A28]; int cnt; };
-struct S { char p0[0x4D0]; u8 mtx[0x40]; char p1[0xE70 - 0x510]; Q* q; CC_0059DE20* e74; char p2[0xEC8 - 0xE78]; s32 ec8;
+struct S { char p0[0x4D0]; u8 mtx[0x40]; char p1[0xE70 - 0x510]; Q* q; CC_hkpSphereShape* e74; char p2[0xEC8 - 0xE78]; s32 ec8;
     char p3[0xEE8 - 0xECC]; s32 ee8; s32 eec; s32 ef0; s32 ef4; };
 extern "C" void func_0023AD20(S*);
-extern "C" s32 func_0023AD70(S*, CO_00992360_00994490*, CC_0059DE20*, s32, void*);
+extern "C" s32 func_0023AD70(S*, CO_00992360_00994490*, CC_hkpSphereShape*, s32, void*);
 extern "C" void func_0023B0A0(S*, s32);
 extern "C" void func_0023B0D0(S*, s32);
 extern "C" s32 func_002AF780(void*, s32, Mtx*, S*, s32);
 extern "C" void func_00999D00(S* s) {
     func_0023AD20(s);
-    s->e74 = new CC_0059DE20(7.5f);
+    s->e74 = new CC_hkpSphereShape(7.5f);
     {
         CO_00992360_00994490 t(D_0099F9F0);
         s->ef0 = func_0023AD70(s, &t, s->e74, s->ec8, s->mtx);

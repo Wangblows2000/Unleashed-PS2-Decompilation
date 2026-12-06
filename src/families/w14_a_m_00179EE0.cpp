@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x00179EE0 (216 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template Generated (w14 gen2): MW C++ destructor of CPlayerSpeed with base CD_0016A780 (K9 layout)
+// Family template Generated (w14 gen2): MW C++ destructor of CPlayerSpeed with base CD_CTransformObject_2 (K9 layout)
 // body: ('vthis', 28); ('fr', 880, 1027968, 8912304, 8859204, 8859200); ('call', 1481904); ('mark', 900, False, True)
 // members: . Concrete addresses; class names are placeholders.
 // SYMBOL: __dt__12CPlayerSpeedFv
@@ -33,11 +33,11 @@ struct UnkQ_X {
 };
 #ifndef DEF_CD_0016A780
 #define DEF_CD_0016A780
-struct CD_0016A780 : UnkP_X, UnkQ_X {
-    virtual ~CD_0016A780();
+struct CD_CTransformObject_2 : UnkP_X, UnkQ_X {
+    virtual ~CD_CTransformObject_2();
 };
 #endif
-struct CPlayerSpeed : CD_0016A780 {
+struct CPlayerSpeed : CD_CTransformObject_2 {
     u8 pad0[0x324];
     u8 flag370;
     u8 pad1[0x13];

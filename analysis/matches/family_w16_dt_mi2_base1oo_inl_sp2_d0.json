@@ -2,7 +2,7 @@
  "template": "src/templates/w16_dt_mi2_base1oo_inl_sp2_d0.cpp",
  "template_sha256": "1839062729158ebbc315ab482b28d9e794b4927d392c3912a1ab9c5c5fb2f985",
  "generated_source": "src/families/w16_dt_mi2_base1oo_inl_sp2_d0.cpp",
- "generated_source_sha256": "0049dbda9c18009e80e6ae704b824efa58613a1b32ba52df08f34a1570efa992",
+ "generated_source_sha256": "e3df1a63c700f98223d3e87846a54771005b634bc0b010a7568b3b124c15ad3f",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -23,7 +23,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_00214AC0Fv": "0x00214AC0",
+    "__dt__13CD_CRigidBodyFv": "0x00214AC0",
     "__vt__18CPathCollisionBase": "0x00850640",
     "__vt__23CPathRigidBodyCollision": "0x008506E0"
    },

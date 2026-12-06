@@ -23,7 +23,7 @@ struct SC {
     SC(const SC& r) : pi(r.pi) { if (pi != 0) pi->add_ref(); }
     ~SC() { if (pi != 0) pi->release(); }
 };
-struct CC_002AAEF0 {
+struct CC_CShakeCameraPlugin {
     char pad[0x14];
     f32 f14;
     f32 f18;
@@ -31,9 +31,9 @@ struct CC_002AAEF0 {
     CVector v20;
     f32 f30;
     char pad34[0xB0 - 0x34];
-    CC_002AAEF0();
+    CC_CShakeCameraPlugin();
 };
-typedef CC_002AAEF0 X;
+typedef CC_CShakeCameraPlugin X;
 struct SP {
     X* px;
     SC pn;

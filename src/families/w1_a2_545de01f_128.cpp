@@ -256,9 +256,9 @@ struct CD_00175280 {
 #endif
 #ifndef DEF_CD_000DB3D0
 #define DEF_CD_000DB3D0
-struct CD_000DB3D0 {
+struct CD_CVector {
     s32 unk0;
-    ~CD_000DB3D0();
+    ~CD_CVector();
 };
 #endif
 #ifndef DEF_C_00854970
@@ -271,7 +271,7 @@ struct CPlayerSpeedPostureExternalTakeObject : CD_00175280 {
 #if (112) - (0 + 4) > 0
     u8 pad2[(112) - (0 + 4)];
 #endif
-    CD_000DB3D0 m1;
+    CD_CVector m1;
 };
 #endif
 #ifndef DEF_C_0084CA00
@@ -303,9 +303,9 @@ struct CD_00176100 {
 #endif
 #ifndef DEF_CD_000DB3D0
 #define DEF_CD_000DB3D0
-struct CD_000DB3D0 {
+struct CD_CVector {
     s32 unk0;
-    ~CD_000DB3D0();
+    ~CD_CVector();
 };
 #endif
 #ifndef DEF_C_0084E1D0
@@ -318,7 +318,7 @@ struct CSonicStateAirBoost : CD_00176100 {
 #if (112) - (0 + 4) > 0
     u8 pad2[(112) - (0 + 4)];
 #endif
-    CD_000DB3D0 m1;
+    CD_CVector m1;
 };
 #endif
 #ifndef DEF_C_00862030
@@ -350,9 +350,9 @@ struct CD_00175280 {
 #endif
 #ifndef DEF_CD_000DB3D0
 #define DEF_CD_000DB3D0
-struct CD_000DB3D0 {
+struct CD_CVector {
     s32 unk0;
-    ~CD_000DB3D0();
+    ~CD_CVector();
 };
 #endif
 #ifndef DEF_C_00854970
@@ -365,7 +365,7 @@ struct CPlayerSpeedPostureExternalTakeObject : CD_00175280 {
 #if (112) - (0 + 4) > 0
     u8 pad2[(112) - (0 + 4)];
 #endif
-    CD_000DB3D0 m1;
+    CD_CVector m1;
 };
 #endif
 #ifndef DEF_C_0084F780
@@ -397,9 +397,9 @@ struct CD_00173AE0 {
 #endif
 #ifndef DEF_CD_00173BC0
 #define DEF_CD_00173BC0
-struct CD_00173BC0 {
+struct CD_CStateMachineBase_4 {
     s32 unk0;
-    ~CD_00173BC0();
+    ~CD_CStateMachineBase_4();
 };
 #endif
 #ifndef DEF_C_0084BBA0
@@ -412,7 +412,7 @@ struct CPlayerSpeedPosture3DStandard : CD_00173AE0 {
 #if (92) - (0 + 4) > 0
     u8 pad2[(92) - (0 + 4)];
 #endif
-    CD_00173BC0 m1;
+    CD_CStateMachineBase_4 m1;
 };
 #endif
 #ifndef DEF_C_0085B050

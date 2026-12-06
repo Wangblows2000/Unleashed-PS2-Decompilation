@@ -9,7 +9,7 @@ extern char D_00890C70[];
 extern char D_00872C48;
 extern void* D_00872CD8;
 void* operator new(unsigned int n) { return func_000D6BD0(n); }
-class CC_00379180 { public: char pad[0xB0]; CC_00379180(void*, void*); };
+class CC_CVector_63 { public: char pad[0xB0]; CC_CVector_63(void*, void*); };
 static inline void* getS() {
     if (D_00872CD8 == 0) {
         if (D_00872C48 == 0) {
@@ -21,6 +21,6 @@ static inline void* getS() {
     }
     return func_000E5540(D_00872CD8, 0xC);
 }
-extern "C" CC_00379180* func_0037A700(void* a) {
-    return new CC_00379180(a, getS());
+extern "C" CC_CVector_63* func_0037A700(void* a) {
+    return new CC_CVector_63(a, getS());
 }

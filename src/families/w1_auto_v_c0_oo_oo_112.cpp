@@ -11,26 +11,26 @@
 #include "common.h"
 #ifndef DEF_CD_000ECCD0
 #define DEF_CD_000ECCD0
-struct CD_000ECCD0 {
+struct CD_CMessage {
 #if 12 > 0
     u8 unk0[12];
 #endif
-    virtual ~CD_000ECCD0();
+    virtual ~CD_CMessage();
 };
 #endif
 #ifndef DEF_CD_000DB3D0
 #define DEF_CD_000DB3D0
-struct CD_000DB3D0 {
+struct CD_CVector {
     s32 unk0;
-    ~CD_000DB3D0();
+    ~CD_CVector();
 };
 #endif
-struct Message_MsgSetPosition : CD_000ECCD0 {
+struct Message_MsgSetPosition : CD_CMessage {
     virtual ~Message_MsgSetPosition();
 #if 16 - (12 + 4) > 0
     u8 pad0[16 - (12 + 4)];
 #endif
-    CD_000DB3D0 m1;
+    CD_CVector m1;
 };
 Message_MsgSetPosition::~Message_MsgSetPosition() {}
 #endif
@@ -45,26 +45,26 @@ Message_MsgSetPosition::~Message_MsgSetPosition() {}
 #include "common.h"
 #ifndef DEF_CD_000ECCD0
 #define DEF_CD_000ECCD0
-struct CD_000ECCD0 {
+struct CD_CMessage {
 #if 12 > 0
     u8 unk0[12];
 #endif
-    virtual ~CD_000ECCD0();
+    virtual ~CD_CMessage();
 };
 #endif
 #ifndef DEF_CD_000DB3D0
 #define DEF_CD_000DB3D0
-struct CD_000DB3D0 {
+struct CD_CVector {
     s32 unk0;
-    ~CD_000DB3D0();
+    ~CD_CVector();
 };
 #endif
-struct Message_MsgSetStartTransform : CD_000ECCD0 {
+struct Message_MsgSetStartTransform : CD_CMessage {
     virtual ~Message_MsgSetStartTransform();
 #if 16 - (12 + 4) > 0
     u8 pad0[16 - (12 + 4)];
 #endif
-    CD_000DB3D0 m1;
+    CD_CVector m1;
 };
 Message_MsgSetStartTransform::~Message_MsgSetStartTransform() {}
 #endif
@@ -79,26 +79,26 @@ Message_MsgSetStartTransform::~Message_MsgSetStartTransform() {}
 #include "common.h"
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
 #if 28 > 0
     u8 unk0[28];
 #endif
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
 };
 #endif
 #ifndef DEF_CD_000D2850
 #define DEF_CD_000D2850
-struct CD_000D2850 {
+struct CD_DisplayerBase {
     s32 unk0;
-    ~CD_000D2850();
+    ~CD_DisplayerBase();
 };
 #endif
-struct TAdventure : CD_000E45D0 {
+struct TAdventure : CD_TObject {
     virtual ~TAdventure();
 #if 32 - (28 + 4) > 0
     u8 pad0[32 - (28 + 4)];
 #endif
-    CD_000D2850 m1;
+    CD_DisplayerBase m1;
 };
 TAdventure::~TAdventure() {}
 #endif
@@ -113,26 +113,26 @@ TAdventure::~TAdventure() {}
 #include "common.h"
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
 #if 28 > 0
     u8 unk0[28];
 #endif
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
 };
 #endif
 #ifndef DEF_CD_000D2850
 #define DEF_CD_000D2850
-struct CD_000D2850 {
+struct CD_DisplayerBase {
     s32 unk0;
-    ~CD_000D2850();
+    ~CD_DisplayerBase();
 };
 #endif
-struct TMovie : CD_000E45D0 {
+struct TMovie : CD_TObject {
     virtual ~TMovie();
 #if 32 - (28 + 4) > 0
     u8 pad0[32 - (28 + 4)];
 #endif
-    CD_000D2850 m1;
+    CD_DisplayerBase m1;
 };
 TMovie::~TMovie() {}
 #endif
@@ -181,26 +181,26 @@ CNutsMovie::~CNutsMovie() {}
 #include "common.h"
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
 #if 28 > 0
     u8 unk0[28];
 #endif
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
 };
 #endif
 #ifndef DEF_CD_000D2850
 #define DEF_CD_000D2850
-struct CD_000D2850 {
+struct CD_DisplayerBase {
     s32 unk0;
-    ~CD_000D2850();
+    ~CD_DisplayerBase();
 };
 #endif
-struct ClearResult_TCSDDraw : CD_000E45D0 {
+struct ClearResult_TCSDDraw : CD_TObject {
     virtual ~ClearResult_TCSDDraw();
 #if 32 - (28 + 4) > 0
     u8 pad0[32 - (28 + 4)];
 #endif
-    CD_000D2850 m1;
+    CD_DisplayerBase m1;
 };
 ClearResult_TCSDDraw::~ClearResult_TCSDDraw() {}
 #endif
@@ -215,26 +215,26 @@ ClearResult_TCSDDraw::~ClearResult_TCSDDraw() {}
 #include "common.h"
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
 #if 28 > 0
     u8 unk0[28];
 #endif
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
 };
 #endif
 #ifndef DEF_CD_000D2850
 #define DEF_CD_000D2850
-struct CD_000D2850 {
+struct CD_DisplayerBase {
     s32 unk0;
-    ~CD_000D2850();
+    ~CD_DisplayerBase();
 };
 #endif
-struct World_TCSDDraw : CD_000E45D0 {
+struct World_TCSDDraw : CD_TObject {
     virtual ~World_TCSDDraw();
 #if 32 - (28 + 4) > 0
     u8 pad0[32 - (28 + 4)];
 #endif
-    CD_000D2850 m1;
+    CD_DisplayerBase m1;
 };
 World_TCSDDraw::~World_TCSDDraw() {}
 #endif
@@ -249,11 +249,11 @@ World_TCSDDraw::~World_TCSDDraw() {}
 #include "common.h"
 #ifndef DEF_CD_000E34D0
 #define DEF_CD_000E34D0
-struct CD_000E34D0 {
+struct CD_SKELETON {
 #if 4 > 0
     u8 unk0[4];
 #endif
-    virtual ~CD_000E34D0();
+    virtual ~CD_SKELETON();
 };
 #endif
 #ifndef DEF_CD_005090F0
@@ -263,7 +263,7 @@ struct CD_005090F0 {
     ~CD_005090F0();
 };
 #endif
-struct PS2Skeleton : CD_000E34D0 {
+struct PS2Skeleton : CD_SKELETON {
     virtual ~PS2Skeleton();
 #if 5381 - (4 + 4) > 0
     u8 pad0[5381 - (4 + 4)];

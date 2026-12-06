@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x0022C930 (336 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template (variant of w16_dt_mi2_base1oo_inl_sp2): MW C++ virtual destructor of CPathRigidBodyCollision (vtable 008506E0) : CD_00214AC0 (vptr 0, out of line, flags 0;
+// Family template (variant of w16_dt_mi2_base1oo_inl_sp2): MW C++ virtual destructor of CPathRigidBodyCollision (vtable 008506E0) : CD_CRigidBody (vptr 0, out of line, flags 0;
 // destructor + 12 virtuals, so the secondary sub-table starts at vtable + 0x3C), CPathCollisionBase at +0xD0 (vptr 0, inline
 // empty virtual destructor; members boost::shared_ptr at +4 and +0xC). No body. Roles TENTATIVE.
 // SYMBOL: __dt__23CPathRigidBodyCollisionFv
@@ -42,8 +42,8 @@ struct W16HoldSp {
 #endif
 #ifndef DEF_CD_00214AC0
 #define DEF_CD_00214AC0
-struct CD_00214AC0 {
-    virtual ~CD_00214AC0();
+struct CD_CRigidBody {
+    virtual ~CD_CRigidBody();
     virtual void unk_v1();
     virtual void unk_v2();
     virtual void unk_v3();
@@ -67,7 +67,7 @@ struct CPathCollisionBase {
     W16SharedPtr b;
 };
 #endif
-struct CPathRigidBodyCollision : CD_00214AC0, CPathCollisionBase {
+struct CPathRigidBodyCollision : CD_CRigidBody, CPathCollisionBase {
     virtual ~CPathRigidBodyCollision();
 };
 CPathRigidBodyCollision::~CPathRigidBodyCollision() {}

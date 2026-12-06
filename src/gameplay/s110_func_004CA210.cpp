@@ -6,12 +6,12 @@ extern "C" CVector func_001F9D00(void*);
 extern "C" s32 func_001F81F0(const CVector&, f32);
 extern "C" void func_004CA2E0(void*);
 extern "C" void func_004CA410(void*);
-class CC_0041EEF0 { public: char pad[0x180]; CC_0041EEF0(const CVector&, int); };
+class CC_GimRingGet { public: char pad[0x180]; CC_GimRingGet(const CVector&, int); };
 extern "C" void func_004CA210(char* self) {
     if (func_001F81F0(func_001F9D00(self + 0xC0), 0.5f)) {
         func_004CA2E0(self);
         func_004CA410(self);
-        new CC_0041EEF0(func_001F9D00(self + 0xC0), 0);
+        new CC_GimRingGet(func_001F9D00(self + 0xC0), 0);
         *(u16*)(self + 4) |= 1;
     }
 }

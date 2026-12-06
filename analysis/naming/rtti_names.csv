@@ -76,6 +76,7 @@ MAIN,0x000E6DE0,MTestHavok_vfunc03,"R1 entry 3 of vtable 0x0084A5B0; RTTI class 
 MAIN,0x000E7930,MActionSonic_Destruct,"R2 stores vtable 0x0084A6C0 (RTTI ""MActionSonic"") to 0(this); calls operator delete 0x000D6BF0",STRONG HYPOTHESIS,rtti
 MAIN,0x000E7AA0,MActionSonic_vfunc00,"R1 entry 0 of vtable 0x0084A6C0; RTTI class ""MActionSonic"" (type_info 0x007A7698)",STRONG HYPOTHESIS,rtti
 MAIN,0x000E7DC0,MActionSonic_vfunc02,"R1 entry 2 of vtable 0x0084A6C0; RTTI class ""MActionSonic"" (type_info 0x007A7698)",STRONG HYPOTHESIS,rtti
+MAIN,0x000E8690,boost_detail_sp_counted_base_vfunc02,"R1c entry 2 of 434 vtables whose classes all derive from RTTI ""boost::detail::sp_counted_base"" (type_info 0x007A75D0), the most derived common ancestor",STRONG HYPOTHESIS,rtti
 MAIN,0x000E86C0,boost_detail_sp_counted_base_Destruct,"R2 stores vtable 0x0084A720 (RTTI ""boost::detail::sp_counted_base"") to 16(this); calls operator delete 0x000D6BF0",STRONG HYPOTHESIS,rtti
 MAIN,0x000E8800,MActionSonic_vfunc01,"R1 entry 1 of vtable 0x0084A6C0; RTTI class ""MActionSonic"" (type_info 0x007A7698)",STRONG HYPOTHESIS,rtti
 MAIN,0x000E8920,MActionSonic_vfunc03,"R1 entry 3 of vtable 0x0084A6C0; RTTI class ""MActionSonic"" (type_info 0x007A7698)",STRONG HYPOTHESIS,rtti
@@ -279,6 +280,7 @@ MAIN,0x00139BB0,SQFunctionProto_Destruct,"R2 stores vtable 0x0084B100 (RTTI ""SQ
 MAIN,0x0013ED80,SQRefCounted_Destruct,"R2 stores vtable 0x0084B1E0 (RTTI ""SQRefCounted"") to 0(this); calls operator delete 0x000D6BF0",STRONG HYPOTHESIS,rtti
 MAIN,0x0013EDF0,SQWeakRef_vfunc01,"R1 entry 1 of vtable 0x0084B1D0; RTTI class ""SQWeakRef"" (type_info 0x007ABE20)",STRONG HYPOTHESIS,rtti
 MAIN,0x0013EE50,SQRefCounted_Destruct2,"R2 stores vtable 0x0084B1E0 (RTTI ""SQRefCounted"") to 0(this); calls operator delete 0x000D6BF0",STRONG HYPOTHESIS,rtti
+MAIN,0x0013EED0,SQDelegable_vfunc04,"R1c entry 4 of 2 vtables whose classes all derive from RTTI ""SQDelegable"" (type_info 0x007AB388), the most derived common ancestor",STRONG HYPOTHESIS,rtti
 MAIN,0x00144120,SQVM_vfunc02,"R1 entry 2 of vtable 0x0084B220; RTTI class ""SQVM"" (type_info 0x007AC6F8)",STRONG HYPOTHESIS,rtti
 MAIN,0x00144220,SQArray_vfunc02,"R1 entry 2 of vtable 0x0084B190; RTTI class ""SQArray"" (type_info 0x007ABDF8)",STRONG HYPOTHESIS,rtti
 MAIN,0x001442C0,SQTable_vfunc02,"R1 entry 2 of vtable 0x0084B200; RTTI class ""SQTable"" (type_info 0x007ABFE0)",STRONG HYPOTHESIS,rtti
@@ -1172,6 +1174,7 @@ MAIN,0x001FDBB0,hkpCdPointCollector_Construct3,"R3 stores vtable 0x0084F600 (RTT
 MAIN,0x00200760,CEventCollision_Destruct,"R2 stores vtable 0x0084F630 (RTTI ""CEventCollision"") to 0(this); calls operator delete 0x000D6BF0",STRONG HYPOTHESIS,rtti
 MAIN,0x00200970,CEventCollision_Construct,"R3 stores vtable 0x0084F630 (RTTI ""CEventCollision"") to 0(this), returns this",STRONG HYPOTHESIS,rtti
 MAIN,0x002009F0,CEventCollision_Construct2,"R3 stores vtable 0x0084F630 (RTTI ""CEventCollision"") to 0(this), returns this",STRONG HYPOTHESIS,rtti
+MAIN,0x00201E30,CPhysicsUnit_vfunc03,"R1c entry 3 of 6 vtables whose classes all derive from RTTI ""CPhysicsUnit"" (type_info 0x007A8FC0), the most derived common ancestor",STRONG HYPOTHESIS,rtti
 MAIN,0x002035B0,boost_detail_sp_counted_base_Destruct219,"R2 stores vtable 0x0084A720 (RTTI ""boost::detail::sp_counted_base"") to 16(this); calls operator delete 0x000D6BF0",STRONG HYPOTHESIS,rtti
 MAIN,0x00203610,boost_detail_sp_counted_base_Destruct220,"R2 stores vtable 0x0084A720 (RTTI ""boost::detail::sp_counted_base"") to 16(this); calls operator delete 0x000D6BF0",STRONG HYPOTHESIS,rtti
 MAIN,0x00203670,boost_detail_sp_counted_impl_p_CSonicPostureInput2DKeepRunning_vfunc01,"R1 entry 1 of vtable 0x0084F6E0; RTTI class ""boost::detail::sp_counted_impl_p<CSonicPostureInput2DKeepRunning>"" (type_info 0x007C3458)",STRONG HYPOTHESIS,rtti
@@ -3734,6 +3737,7 @@ MAIN,0x00581A60,hkpSymmetricAgentLinearCast_hkpTransformAgent_vfunc06,"R1b entry
 MAIN,0x00581E00,hkpSymmetricAgentLinearCast_hkpTransformAgent_vfunc04,"R1b entry 4 of vtable 0x0085ED30 (RTTI ""hkpSymmetricAgentLinearCast<hkpTransformAgent>""), inherited unchanged by 1 derived classes (RTTI base lists)",STRONG HYPOTHESIS,rtti
 MAIN,0x00581EA0,hkpSymmetricAgentLinearCast_hkpTransformAgent_vfunc03,"R1b entry 3 of vtable 0x0085ED30 (RTTI ""hkpSymmetricAgentLinearCast<hkpTransformAgent>""), inherited unchanged by 1 derived classes (RTTI base lists)",STRONG HYPOTHESIS,rtti
 MAIN,0x00581EF0,hkpSymmetricAgent_hkpTransformAgent_vfunc05,"R1 entry 5 of vtable 0x0085ECF0; RTTI class ""hkpSymmetricAgent<hkpTransformAgent>"" (type_info 0x0081CA30)",STRONG HYPOTHESIS,rtti
+MAIN,0x00582040,hkpIterativeLinearCastAgent_vfunc05,"R1c entry 5 of 15 vtables whose classes all derive from RTTI ""hkpIterativeLinearCastAgent"" (type_info 0x0081C130), the most derived common ancestor",STRONG HYPOTHESIS,rtti
 MAIN,0x00582D50,hkpNullAgent_Construct,"R3 stores vtable 0x0085EDB0 (RTTI ""hkpNullAgent"") to 0(this), returns this",STRONG HYPOTHESIS,rtti
 MAIN,0x00582DF0,hkBaseObject_Construct109,"R3 stores vtable 0x0084AE90 (RTTI ""hkBaseObject"") to 0(this), returns this",STRONG HYPOTHESIS,rtti
 MAIN,0x00582ED0,hkpSymmetricAgentFlipCollector_vfunc01,"R1 entry 1 of vtable 0x0085EE10; RTTI class ""hkpSymmetricAgentFlipCollector"" (type_info 0x0081CAA8)",STRONG HYPOTHESIS,rtti
@@ -3884,9 +3888,11 @@ MAIN,0x005A8F70,hkBaseObject_Construct155,"R3 stores vtable 0x0084AE90 (RTTI ""h
 MAIN,0x005A8FF0,hkBaseObject_Construct156,"R3 stores vtable 0x0084AE90 (RTTI ""hkBaseObject"") to 0(this), returns this",STRONG HYPOTHESIS,rtti
 MAIN,0x005B84E0,hkBaseObject_Construct157,"R3 stores vtable 0x0084AE90 (RTTI ""hkBaseObject"") to 0(this), returns this",STRONG HYPOTHESIS,rtti
 MAIN,0x005B8570,hkpBinaryAction_Construct,"R3 stores vtable 0x0085FF30 (RTTI ""hkpBinaryAction"") to 0(this), returns this",STRONG HYPOTHESIS,rtti
+MAIN,0x005B8680,hkpBinaryAction_vfunc04,"R1c entry 4 of 3 vtables whose classes all derive from RTTI ""hkpBinaryAction"" (type_info 0x00820970), the most derived common ancestor",STRONG HYPOTHESIS,rtti
 MAIN,0x005B8730,hkBaseObject_Construct158,"R3 stores vtable 0x0084AE90 (RTTI ""hkBaseObject"") to 0(this), returns this",STRONG HYPOTHESIS,rtti
 MAIN,0x005B8800,hkpUnaryAction_Construct,"R3 stores vtable 0x0085FF60 (RTTI ""hkpUnaryAction"") to 0(this), returns this",STRONG HYPOTHESIS,rtti
 MAIN,0x005B88C0,hkBaseObject_Construct159,"R3 stores vtable 0x0084AE90 (RTTI ""hkBaseObject"") to 0(this), returns this",STRONG HYPOTHESIS,rtti
+MAIN,0x005B8970,hkpUnaryAction_vfunc04,"R1c entry 4 of 3 vtables whose classes all derive from RTTI ""hkpUnaryAction"" (type_info 0x00820A00), the most derived common ancestor",STRONG HYPOTHESIS,rtti
 MAIN,0x005B8A00,hkpReportContactMgr_Construct,"R3 stores vtable 0x0085FFD0 (RTTI ""hkpReportContactMgr"") to 0(this), returns this",STRONG HYPOTHESIS,rtti
 MAIN,0x005B8A70,hkBaseObject_Construct160,"R3 stores vtable 0x0084AE90 (RTTI ""hkBaseObject"") to 0(this), returns this",STRONG HYPOTHESIS,rtti
 MAIN,0x005B8B00,hkBaseObject_Construct161,"R3 stores vtable 0x0084AE90 (RTTI ""hkBaseObject"") to 0(this), returns this",STRONG HYPOTHESIS,rtti

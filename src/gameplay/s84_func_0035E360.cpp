@@ -9,10 +9,10 @@ extern "C" H* func_00552A30(void* g, s32 a, s32 b);
 extern "C" void* hkpCylinderShape_Construct(H* h, Q* a, Q* b, f32 f, f32 g);
 extern "C" void* func_000D6BD0(unsigned n);
 extern "C" void func_001ECFB0(void* g, void* p);
-class CC_001FD0A0 {
+class CC_CShapeCollision {
 public:
     char pad[0x44];
-    CC_001FD0A0(void* a, void* b);
+    CC_CShapeCollision(void* a, void* b);
     static void* operator new(unsigned n) { return func_000D6BD0(n); }
 };
 extern "C" void func_0035E360(O* o) {
@@ -26,7 +26,7 @@ extern "C" void func_0035E360(O* o) {
         o->r24 = r;
     }
     if (!o->r28) {
-        o->r28 = new CC_001FD0A0(o->r24, o->r1C);
+        o->r28 = new CC_CShapeCollision(o->r24, o->r1C);
         func_001ECFB0(D_00872F48, o->r28);
     }
 }

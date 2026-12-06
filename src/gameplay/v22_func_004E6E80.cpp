@@ -28,10 +28,10 @@ class CVector { public: f32 x, y, z; virtual ~CVector() {} };
 class D { public: char pad[0x10]; virtual ~D(); };
 struct CD_00222E30 { char pad[4]; ~CD_00222E30(); };
 struct CD_002E4B50 { char pad[4]; ~CD_002E4B50(); };
-struct CD_004E6D20 { char pad[0x70]; ~CD_004E6D20(); };
-struct CD_004E6C80 { char pad[0x30]; ~CD_004E6C80(); };
-struct CD_00216D00 { char pad[0x18]; ~CD_00216D00(); };
-struct CD_000D2850 { char pad[0x2C]; ~CD_000D2850(); };
+struct CD_CVector_94 { char pad[0x70]; ~CD_CVector_94(); };
+struct CD_CVector_93 { char pad[0x30]; ~CD_CVector_93(); };
+struct CD_CSDLIB_RCPtr_CSDLIB_CTexList { char pad[0x18]; ~CD_CSDLIB_RCPtr_CSDLIB_CTexList(); };
+struct CD_DisplayerBase { char pad[0x2C]; ~CD_DisplayerBase(); };
 struct It {
     R** p;
     It(R** q) : p(q) {}
@@ -51,30 +51,30 @@ static inline void rel(R*& p) {
 static inline void rel2(R*& p) {
     if (p) { p->h4 |= 1; p = 0; }
 }
-class CD_004E6E80 {
+class CD_CVector_95 {
 public:
     char p0[0xC];
     CD_002E4B50 m0C;
     R* p10; R* p14;
     Out v18;
     R* p24; char p1[8];
-    CD_004E6D20 a30[8];
+    CD_CVector_94 a30[8];
     S3B0 m3B0; char p2[0x3E0 - 0x3D0];
-    CD_004E6C80 a3E0[3]; char p3[0x4A0 - 0x470];
+    CD_CVector_93 a3E0[3]; char p3[0x4A0 - 0x470];
     CVector m4A0; char p4[0x10];
     S4C0 m4C0; char p5[0x530 - 0x500];
     void* p530; char p6[0x694 - 0x534];
     CD_00222E30* p694;
-    CD_00216D00 a698[5];
-    CD_000D2850 m710, m73C, m768;
+    CD_CSDLIB_RCPtr_CSDLIB_CTexList a698[5];
+    CD_DisplayerBase m710, m73C, m768;
     D* p794;
     s32 a798[2];
     char p7[8];
     R* p7A8; R* p7AC;
-    ~CD_004E6E80();
+    ~CD_CVector_95();
     static void operator delete(void* p) { func_000D6BF0(p); }
 };
-CD_004E6E80::~CD_004E6E80() {
+CD_CVector_95::~CD_CVector_95() {
     rel(p10);
     rel(p14);
     for (It it = v18.m.a.begin(); it != v18.m.a.end(); ++it) (*it)->h4 |= 1;

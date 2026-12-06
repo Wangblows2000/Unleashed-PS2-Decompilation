@@ -3,21 +3,21 @@
 
 /* SLUS_218.46 0x002CA5D0 (168 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template Generated (w14 gen2): MW C++ destructor of CD_002CA5D0
+// Family template Generated (w14 gen2): MW C++ destructor of CD_CVector_50
 // body: none
 // members: inlv@0x0, inlv@0x10, inlv@0x20, mem@0x30, mem@0x3C. Concrete addresses; class names are placeholders.
-// SYMBOL: __dt__11CD_002CA5D0Fv
+// SYMBOL: __dt__13CD_CVector_50Fv
 #include "common.h"
 struct CVector { u8 unk0[0xC]; virtual ~CVector() {} };
 struct CD_000D2760 { u8 d[12]; ~CD_000D2760(); };
-struct CD_002CA5D0 {
+struct CD_CVector_50 {
     CVector v0;
     CVector v10;
     CVector v20;
     CD_000D2760 m30;
     CD_000D2760 m3C;
-    ~CD_002CA5D0();
+    ~CD_CVector_50();
 };
-CD_002CA5D0::~CD_002CA5D0() {
+CD_CVector_50::~CD_CVector_50() {
 }
 #endif

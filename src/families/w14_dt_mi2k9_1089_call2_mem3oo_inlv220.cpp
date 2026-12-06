@@ -3,9 +3,9 @@
 
 /* SLUS_218.46 0x003D5B60 (184 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of GimSonicDashCircle (vtable 008571B0) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimSonicDashCircle (vtable 008571B0) : CD_Gimmick (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: func_003D5F20(this); func_003D5E40(this).
-// Members (out of line, flags -1): CD_003D7AE0 at +0x1B8, CD_000DA130 at +0x1D8, CD_003D7EA0 at +0x1F0; and
+// Members (out of line, flags -1): CD_NNModel at +0x1B8, CD_NNTexList at +0x1D8, CD_NNMotion at +0x1F0; and
 // CVector at +0x220 (vptr +0xC, inline empty destructor). Offsets fixed. Class names are
 // placeholders.
 // SYMBOL: __dt__18GimSonicDashCircleFv
@@ -14,16 +14,16 @@ extern "C" void func_003D5F20(void* self);
 extern "C" void func_003D5E40(void* self);
 #ifndef DEF_CD_003D7AE0
 #define DEF_CD_003D7AE0
-struct CD_003D7AE0 {
+struct CD_NNModel {
     u8 unk0[0x1D8 - 0x1B8];
-    ~CD_003D7AE0();
+    ~CD_NNModel();
 };
 #endif
 #ifndef DEF_CD_000DA130
 #define DEF_CD_000DA130
-struct CD_000DA130 {
+struct CD_NNTexList {
     u8 unk0[0x1F0 - 0x1D8];
-    ~CD_000DA130();
+    ~CD_NNTexList();
 };
 #endif
 #ifndef DEF_C_0084A2C0
@@ -35,9 +35,9 @@ struct CVector {
 #endif
 #ifndef DEF_CD_003D7EA0
 #define DEF_CD_003D7EA0
-struct CD_003D7EA0 {
+struct CD_NNMotion {
     u32 unk0;
-    ~CD_003D7EA0();
+    ~CD_NNMotion();
 };
 #endif
 struct UnkP_003D5B60 {
@@ -59,15 +59,15 @@ struct UnkQ_003D5B60 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_003D5B60, UnkQ_003D5B60 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_003D5B60, UnkQ_003D5B60 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimSonicDashCircle : CD_001089E0 {
+struct GimSonicDashCircle : CD_Gimmick {
     u8 pad0[0x1B8 - 0x4C];
-    CD_003D7AE0 m0;
-    CD_000DA130 m1;
-    CD_003D7EA0 m2;
+    CD_NNModel m0;
+    CD_NNTexList m1;
+    CD_NNMotion m2;
     u8 pad1[0x220 - 0x1F4];
     CVector m3;
     virtual ~GimSonicDashCircle();

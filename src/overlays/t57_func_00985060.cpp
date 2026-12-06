@@ -16,8 +16,8 @@ struct Y { char pad[0x10]; C_0086DC28 v; char pad2[0x20]; };
 struct X { char pad[0x40]; Y y; };
 struct CD_00984EC0 { virtual ~CD_00984EC0(); };
 struct CStateMachine_BossEggLancer : CD_00984EC0 { virtual ~CStateMachine_BossEggLancer() {} };
-struct CD_0048CEE0 { char pad[0x10]; ~CD_0048CEE0(); };
-struct CD_0048FEF0 { char pad[0x10]; ~CD_0048FEF0(); };
+struct CD_CSonicBossBatteryController { char pad[0x10]; ~CD_CSonicBossBatteryController(); };
+struct CD_CSonicBossShotController { char pad[0x10]; ~CD_CSonicBossShotController(); };
 struct CD_0099C760 { char pad[0x10]; ~CD_0099C760(); };
 struct CD_00388DD0 { char pad[0x10]; ~CD_00388DD0(); };
 struct CD_00992800 { char pad[0x10]; ~CD_00992800(); };
@@ -27,8 +27,8 @@ struct B1 { char pad[0x1C];
     virtual ~B1(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
     virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); };
 struct B2 { char pad[0x28]; virtual void w0(); };
-struct CD_004174B0 : B1, B2 { ~CD_004174B0(); };
-class BossEggLancer : public CD_004174B0 {
+struct CD_EnemyOpt : B1, B2 { ~CD_EnemyOpt(); };
+class BossEggLancer : public CD_EnemyOpt {
 public:
     char p4C[0x5A0 - 0x4C];
     char m5A0[0x990 - 0x5A0];
@@ -36,8 +36,8 @@ public:
     char p998[0xA60 - 0x998];
     CStateMachine_BossEggLancer mA60; char pA64[0xAD0 - 0xA64];
     C_0086DC28 vAD0; char pAE0[0xB68 - 0xAE0];
-    CD_0048CEE0 mB68; char pB78[0xBB0 - 0xB78];
-    CD_0048FEF0 mBB0; char pBC0[0xC40 - 0xBC0];
+    CD_CSonicBossBatteryController mB68; char pB78[0xBB0 - 0xB78];
+    CD_CSonicBossShotController mBB0; char pBC0[0xC40 - 0xBC0];
     CD_0099C760 mC40; char pC50[0xCF0 - 0xC50];
     C_0086DC28 vCF0; char pD00[0xF70 - 0xD00];
     CD_00388DD0 mF70;

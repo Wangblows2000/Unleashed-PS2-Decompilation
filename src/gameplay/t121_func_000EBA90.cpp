@@ -1,5 +1,5 @@
 #include "common.h"
-struct CD_000DB3D0 { char pad[0x10]; ~CD_000DB3D0(); };
+struct CD_CVector { char pad[0x10]; ~CD_CVector(); };
 struct B16 { char pad[0x10]; };
 struct H { char p0[0x36]; u16 h36; };
 extern "C" {
@@ -32,13 +32,13 @@ extern "C" void func_000EBA90(char* s) {
         if (c % 2 == 0) {
             int target;
             if (half == 0) {
-                CD_000DB3D0 a;
+                CD_CVector a;
                 CVector_Construct2(&a);
                 B16 b;
                 func_000EBD50(&b);
                 func_000ED0C0(s, &a, &b);
                 {
-                    CD_000DB3D0 t;
+                    CD_CVector t;
                     CVector_Construct(&t, &a);
                     target = func_00115F40(s + 0x5B0, &t, func_000E77C0(D_0087F7B0));
                 }

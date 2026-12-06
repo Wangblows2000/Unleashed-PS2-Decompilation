@@ -111,9 +111,9 @@ CD_00222E30::~CD_00222E30() {}
 #include "common.h"
 #ifndef DEF_CD_00216D00
 #define DEF_CD_00216D00
-struct CD_00216D00 {
+struct CD_CSDLIB_RCPtr_CSDLIB_CTexList {
     s32 unk0;
-    ~CD_00216D00();
+    ~CD_CSDLIB_RCPtr_CSDLIB_CTexList();
 };
 #endif
 struct CD_004A9CE0 {
@@ -121,7 +121,7 @@ struct CD_004A9CE0 {
 #if 0 - (0) > 0
     u8 pad0[0 - (0)];
 #endif
-    CD_00216D00 m1;
+    CD_CSDLIB_RCPtr_CSDLIB_CTexList m1;
 };
 CD_004A9CE0::~CD_004A9CE0() {}
 #endif

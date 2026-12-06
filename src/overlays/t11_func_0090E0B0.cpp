@@ -6,18 +6,18 @@ struct V4 {
     f32 x, y, z, w;
     V4(f32 a, f32 b, f32 c, f32 d) : x(a), y(b), z(c), w(d) {}
 };
-struct CC_00594890 {
+struct CC_hkpBoxShape {
     u8 raw[0x30];
-    CC_00594890(f32 r, const V4& v);
+    CC_hkpBoxShape(f32 r, const V4& v);
     static void* operator new(unsigned int n) {
         void* p = func_00552A30(D_00872F58, n, 0x26);
         ((u16*)p)[2] = n;
         return p;
     }
 };
-struct CC_002F6EB0 {
+struct CC_CVector_50 {
     u8 raw[0x90];
-    CC_002F6EB0();
+    CC_CVector_50();
 };
 struct CO_008D2510_008D3660 {
     char pad[0x10];
@@ -38,8 +38,8 @@ public:
 class O_0090E0B0 : public UnkVirt_0090E0B0 {
 public:
     u8 pad20[0x990 - 0x20];
-    CC_00594890* p990;
-    CC_002F6EB0* p994;
+    CC_hkpBoxShape* p990;
+    CC_CVector_50* p994;
     const char* p998;
     u8 pad99C[0x9A0 - 0x99C];
     s32 i9A0;
@@ -47,15 +47,15 @@ public:
     void* p9B4;
     void* p9B8;
 };
-extern "C" void func_002F7110(CC_002F6EB0* a, const char* b, CC_00594890* c, void* d);
-extern "C" void func_002F7280(CC_002F6EB0* a, void* b, const char* c);
+extern "C" void func_002F7110(CC_CVector_50* a, const char* b, CC_hkpBoxShape* c, void* d);
+extern "C" void func_002F7280(CC_CVector_50* a, void* b, const char* c);
 extern "C" void func_0023AD20(O_0090E0B0* t);
 extern "C" void* func_0023AD70(O_0090E0B0* t, CO_008D2510_008D3660* s, void* o, void* d, void* q);
 extern "C" void func_0023B0A0(O_0090E0B0* t, s32 f);
 extern "C" void func_0090E0B0(O_0090E0B0* self, void* a, void* b, f32 x, f32 y, f32 z) {
     self->p9B4 = a;
-    self->p994 = new CC_002F6EB0;
-    self->p990 = new CC_00594890(0.05f, V4(x, y, z, 0.0f));
+    self->p994 = new CC_CVector_50;
+    self->p990 = new CC_hkpBoxShape(0.05f, V4(x, y, z, 0.0f));
     func_002F7110(self->p994, self->p998, self->p990, self->p9B4);
     func_002F7280(self->p994, b, self->p998);
     func_0023AD20(self);

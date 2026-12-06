@@ -66,13 +66,13 @@ struct UnkSharedPtr {
     void reset() { UnkSharedPtr().swap(*this); }
 };
 #endif
-struct CC_0022C500 {
-    virtual ~CC_0022C500();
+struct CC_CPathPhantomCollision {
+    virtual ~CC_CPathPhantomCollision();
     u32 unk4[14];
     u32 unk3C[5];
-    CC_0022C500(u32 a);
+    CC_CPathPhantomCollision(u32 a);
 };
-typedef CC_0022C500 UnkObj;
+typedef CC_CPathPhantomCollision UnkObj;
 struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;

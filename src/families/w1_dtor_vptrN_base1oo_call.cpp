@@ -53,7 +53,7 @@ CNutsSeeThrough::~CNutsSeeThrough() {
 
 /* SLUS_218.46 0x0034FDA0 (104 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: MW C++ virtual destructor of StaticGimEvilFlame (vtable 00854A80) : CD_000E45D0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of StaticGimEvilFlame (vtable 00854A80) : CD_TObject (destructor out of line, called
 // with flags 0); the body calls func_0034FEF0(this) (name unknown). 28 bytes of data precede the vptr at 28.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__18StaticGimEvilFlameFv
@@ -61,14 +61,14 @@ CNutsSeeThrough::~CNutsSeeThrough() {
 extern "C" void func_0034FEF0(void* self);
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
 #if 28 > 0
     u8 unk0[28];
 #endif
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
 };
 #endif
-struct StaticGimEvilFlame : CD_000E45D0 {
+struct StaticGimEvilFlame : CD_TObject {
     virtual ~StaticGimEvilFlame();
 };
 StaticGimEvilFlame::~StaticGimEvilFlame() {
@@ -78,7 +78,7 @@ StaticGimEvilFlame::~StaticGimEvilFlame() {
 
 /* SLUS_218.46 0x00393EF0 (104 bytes) */
 #if FAMILY_INSTANCE == 3
-// Family template: MW C++ virtual destructor of StaticGimSonicBobsleigh (vtable 00855FF0) : CD_000E45D0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of StaticGimSonicBobsleigh (vtable 00855FF0) : CD_TObject (destructor out of line, called
 // with flags 0); the body calls func_00393F60(this) (name unknown). 28 bytes of data precede the vptr at 28.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__23StaticGimSonicBobsleighFv
@@ -86,14 +86,14 @@ StaticGimEvilFlame::~StaticGimEvilFlame() {
 extern "C" void func_00393F60(void* self);
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
 #if 28 > 0
     u8 unk0[28];
 #endif
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
 };
 #endif
-struct StaticGimSonicBobsleigh : CD_000E45D0 {
+struct StaticGimSonicBobsleigh : CD_TObject {
     virtual ~StaticGimSonicBobsleigh();
 };
 StaticGimSonicBobsleigh::~StaticGimSonicBobsleigh() {
@@ -103,7 +103,7 @@ StaticGimSonicBobsleigh::~StaticGimSonicBobsleigh() {
 
 /* SLUS_218.46 0x00398F00 (104 bytes) */
 #if FAMILY_INSTANCE == 4
-// Family template: MW C++ virtual destructor of StaticGimSonicRocket (vtable 00856180) : CD_000E45D0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of StaticGimSonicRocket (vtable 00856180) : CD_TObject (destructor out of line, called
 // with flags 0); the body calls func_00399060(this) (name unknown). 28 bytes of data precede the vptr at 28.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__20StaticGimSonicRocketFv
@@ -111,14 +111,14 @@ StaticGimSonicBobsleigh::~StaticGimSonicBobsleigh() {
 extern "C" void func_00399060(void* self);
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
 #if 28 > 0
     u8 unk0[28];
 #endif
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
 };
 #endif
-struct StaticGimSonicRocket : CD_000E45D0 {
+struct StaticGimSonicRocket : CD_TObject {
     virtual ~StaticGimSonicRocket();
 };
 StaticGimSonicRocket::~StaticGimSonicRocket() {
@@ -128,7 +128,7 @@ StaticGimSonicRocket::~StaticGimSonicRocket() {
 
 /* SLUS_218.46 0x003FD2C0 (104 bytes) */
 #if FAMILY_INSTANCE == 5
-// Family template: MW C++ virtual destructor of StaticGimSonicSpring (vtable 00857A30) : CD_000E45D0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of StaticGimSonicSpring (vtable 00857A30) : CD_TObject (destructor out of line, called
 // with flags 0); the body calls func_003FD330(this) (name unknown). 28 bytes of data precede the vptr at 28.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__20StaticGimSonicSpringFv
@@ -136,14 +136,14 @@ StaticGimSonicRocket::~StaticGimSonicRocket() {
 extern "C" void func_003FD330(void* self);
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
 #if 28 > 0
     u8 unk0[28];
 #endif
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
 };
 #endif
-struct StaticGimSonicSpring : CD_000E45D0 {
+struct StaticGimSonicSpring : CD_TObject {
     virtual ~StaticGimSonicSpring();
 };
 StaticGimSonicSpring::~StaticGimSonicSpring() {
@@ -178,7 +178,7 @@ CNutsEnemyLink::~CNutsEnemyLink() {
 
 /* SLUS_218.46 0x00424DF0 (104 bytes) */
 #if FAMILY_INSTANCE == 7
-// Family template: MW C++ virtual destructor of StaticGimCommonFloor (vtable 00858C80) : CD_000E45D0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of StaticGimCommonFloor (vtable 00858C80) : CD_TObject (destructor out of line, called
 // with flags 0); the body calls func_00424FC0(this) (name unknown). 28 bytes of data precede the vptr at 28.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__20StaticGimCommonFloorFv
@@ -186,14 +186,14 @@ CNutsEnemyLink::~CNutsEnemyLink() {
 extern "C" void func_00424FC0(void* self);
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
 #if 28 > 0
     u8 unk0[28];
 #endif
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
 };
 #endif
-struct StaticGimCommonFloor : CD_000E45D0 {
+struct StaticGimCommonFloor : CD_TObject {
     virtual ~StaticGimCommonFloor();
 };
 StaticGimCommonFloor::~StaticGimCommonFloor() {
@@ -203,7 +203,7 @@ StaticGimCommonFloor::~StaticGimCommonFloor() {
 
 /* SLUS_218.46 0x004303C0 (104 bytes) */
 #if FAMILY_INSTANCE == 8
-// Family template: MW C++ virtual destructor of StaticGimSonicCannon (vtable 00859230) : CD_000E45D0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of StaticGimSonicCannon (vtable 00859230) : CD_TObject (destructor out of line, called
 // with flags 0); the body calls func_00430520(this) (name unknown). 28 bytes of data precede the vptr at 28.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__20StaticGimSonicCannonFv
@@ -211,14 +211,14 @@ StaticGimCommonFloor::~StaticGimCommonFloor() {
 extern "C" void func_00430520(void* self);
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
 #if 28 > 0
     u8 unk0[28];
 #endif
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
 };
 #endif
-struct StaticGimSonicCannon : CD_000E45D0 {
+struct StaticGimSonicCannon : CD_TObject {
     virtual ~StaticGimSonicCannon();
 };
 StaticGimSonicCannon::~StaticGimSonicCannon() {
@@ -228,7 +228,7 @@ StaticGimSonicCannon::~StaticGimSonicCannon() {
 
 /* SLUS_218.46 0x00441030 (104 bytes) */
 #if FAMILY_INSTANCE == 9
-// Family template: MW C++ virtual destructor of StaticGimSonicFerrisWheel (vtable 00859510) : CD_000E45D0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of StaticGimSonicFerrisWheel (vtable 00859510) : CD_TObject (destructor out of line, called
 // with flags 0); the body calls func_004410A0(this) (name unknown). 28 bytes of data precede the vptr at 28.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__25StaticGimSonicFerrisWheelFv
@@ -236,14 +236,14 @@ StaticGimSonicCannon::~StaticGimSonicCannon() {
 extern "C" void func_004410A0(void* self);
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
 #if 28 > 0
     u8 unk0[28];
 #endif
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
 };
 #endif
-struct StaticGimSonicFerrisWheel : CD_000E45D0 {
+struct StaticGimSonicFerrisWheel : CD_TObject {
     virtual ~StaticGimSonicFerrisWheel();
 };
 StaticGimSonicFerrisWheel::~StaticGimSonicFerrisWheel() {
@@ -253,7 +253,7 @@ StaticGimSonicFerrisWheel::~StaticGimSonicFerrisWheel() {
 
 /* SLUS_218.46 0x00448E60 (104 bytes) */
 #if FAMILY_INSTANCE == 10
-// Family template: MW C++ virtual destructor of StaticGimSonicBreakablePiece (vtable 008595C0) : CD_000E45D0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of StaticGimSonicBreakablePiece (vtable 008595C0) : CD_TObject (destructor out of line, called
 // with flags 0); the body calls func_00448F40(this) (name unknown). 28 bytes of data precede the vptr at 28.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__28StaticGimSonicBreakablePieceFv
@@ -261,14 +261,14 @@ StaticGimSonicFerrisWheel::~StaticGimSonicFerrisWheel() {
 extern "C" void func_00448F40(void* self);
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
 #if 28 > 0
     u8 unk0[28];
 #endif
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
 };
 #endif
-struct StaticGimSonicBreakablePiece : CD_000E45D0 {
+struct StaticGimSonicBreakablePiece : CD_TObject {
     virtual ~StaticGimSonicBreakablePiece();
 };
 StaticGimSonicBreakablePiece::~StaticGimSonicBreakablePiece() {
@@ -278,7 +278,7 @@ StaticGimSonicBreakablePiece::~StaticGimSonicBreakablePiece() {
 
 /* SLUS_218.46 0x00449A00 (104 bytes) */
 #if FAMILY_INSTANCE == 11
-// Family template: MW C++ virtual destructor of StaticGimSonicBox (vtable 008597A0) : CD_000E45D0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of StaticGimSonicBox (vtable 008597A0) : CD_TObject (destructor out of line, called
 // with flags 0); the body calls func_00449BC0(this) (name unknown). 28 bytes of data precede the vptr at 28.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__17StaticGimSonicBoxFv
@@ -286,14 +286,14 @@ StaticGimSonicBreakablePiece::~StaticGimSonicBreakablePiece() {
 extern "C" void func_00449BC0(void* self);
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
 #if 28 > 0
     u8 unk0[28];
 #endif
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
 };
 #endif
-struct StaticGimSonicBox : CD_000E45D0 {
+struct StaticGimSonicBox : CD_TObject {
     virtual ~StaticGimSonicBox();
 };
 StaticGimSonicBox::~StaticGimSonicBox() {
@@ -353,7 +353,7 @@ CSonicBossShotController::~CSonicBossShotController() {
 
 /* SLUS_218.46 0x004CE1B0 (104 bytes) */
 #if FAMILY_INSTANCE == 14
-// Family template: MW C++ virtual destructor of StaticGimEvilBox (vtable 0085C830) : CD_000E45D0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of StaticGimEvilBox (vtable 0085C830) : CD_TObject (destructor out of line, called
 // with flags 0); the body calls func_004CE620(this) (name unknown). 28 bytes of data precede the vptr at 28.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__16StaticGimEvilBoxFv
@@ -361,14 +361,14 @@ CSonicBossShotController::~CSonicBossShotController() {
 extern "C" void func_004CE620(void* self);
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
 #if 28 > 0
     u8 unk0[28];
 #endif
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
 };
 #endif
-struct StaticGimEvilBox : CD_000E45D0 {
+struct StaticGimEvilBox : CD_TObject {
     virtual ~StaticGimEvilBox();
 };
 StaticGimEvilBox::~StaticGimEvilBox() {
@@ -378,7 +378,7 @@ StaticGimEvilBox::~StaticGimEvilBox() {
 
 /* SLUS_218.46 0x00502870 (104 bytes) */
 #if FAMILY_INSTANCE == 15
-// Family template: MW C++ virtual destructor of CAnalysisPad (vtable 0085D620) : CD_0025AA40 (destructor out of line, called
+// Family template: MW C++ virtual destructor of CAnalysisPad (vtable 0085D620) : CD_CAnalysisPadBase (destructor out of line, called
 // with flags 0); the body calls func_00503040(this) (name unknown). 272 bytes of data precede the vptr at 272.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__12CAnalysisPadFv
@@ -386,14 +386,14 @@ StaticGimEvilBox::~StaticGimEvilBox() {
 extern "C" void func_00503040(void* self);
 #ifndef DEF_CD_0025AA40
 #define DEF_CD_0025AA40
-struct CD_0025AA40 {
+struct CD_CAnalysisPadBase {
 #if 272 > 0
     u8 unk0[272];
 #endif
-    virtual ~CD_0025AA40();
+    virtual ~CD_CAnalysisPadBase();
 };
 #endif
-struct CAnalysisPad : CD_0025AA40 {
+struct CAnalysisPad : CD_CAnalysisPadBase {
     virtual ~CAnalysisPad();
 };
 CAnalysisPad::~CAnalysisPad() {

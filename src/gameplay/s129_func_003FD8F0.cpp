@@ -9,10 +9,10 @@ extern "C" s32 D_008735C0;
 extern "C" Hn* D_008735BC;
 extern "C" s32 D_008735C8;
 extern "C" s8 D_008735C4;
-class CD_001089E0 {
+class CD_Gimmick {
 public:
     char pad[0x1C];
-    virtual ~CD_001089E0();
+    virtual ~CD_Gimmick();
     virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5();
     virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10();
     virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
@@ -21,18 +21,18 @@ public:
     virtual void v26();
 };
 extern "C" u8 D_008579B0[];
-struct CD_003D7EA0 { char pad[0x18]; ~CD_003D7EA0(); };
-struct CD_000DA130 { char pad[0x18]; ~CD_000DA130(); };
-struct CD_003D7AE0 { char pad[0x20]; ~CD_003D7AE0(); };
+struct CD_NNMotion { char pad[0x18]; ~CD_NNMotion(); };
+struct CD_NNTexList { char pad[0x18]; ~CD_NNTexList(); };
+struct CD_NNModel { char pad[0x20]; ~CD_NNModel(); };
 class CVector { public: char pad[0xC]; virtual ~CVector() {} };
-class GimSonicSpring : public CD_001089E0 {
+class GimSonicSpring : public CD_Gimmick {
 public:
     char pad2[0x170 - 0x20];
     u8 f170;
     char pad3[0x1C4 - 0x171];
-    CD_003D7AE0 m1C4;
-    CD_000DA130 m1E4;
-    CD_003D7EA0 m1FC;
+    CD_NNModel m1C4;
+    CD_NNTexList m1E4;
+    CD_NNMotion m1FC;
     char pad4[0x230 - 0x214];
     CVector m230;
     CVector m240;

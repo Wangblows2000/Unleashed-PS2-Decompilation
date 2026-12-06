@@ -28,8 +28,8 @@ static inline Mgr* inst() {
     }
     return D_00873264;
 }
-struct CD_000E45D0 { char pad[0x1C]; virtual ~CD_000E45D0(); };
-class TObjVOICE : public CD_000E45D0 {
+struct CD_TObject { char pad[0x1C]; virtual ~CD_TObject(); };
+class TObjVOICE : public CD_TObject {
 public:
     char pad2[4];
     s32 id;

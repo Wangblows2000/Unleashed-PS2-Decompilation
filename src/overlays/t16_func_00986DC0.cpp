@@ -11,18 +11,18 @@ struct CC_005D16F0 {
     u8 p3[0xB0 - 0xA4]; u8 ub0; u8 p4[0xC0 - 0xB1];
     CC_005D16F0();
 };
-struct CC_0059DE20 {
+struct CC_hkpSphereShape {
     u8 raw[0x20];
-    CC_0059DE20(f32 r);
+    CC_hkpSphereShape(f32 r);
     static void* operator new(unsigned int n) {
         void* p = func_00552A30(D_00872F58, n, 0x26);
         ((u16*)p)[2] = n;
         return p;
     }
 };
-struct CC_005D07D0 {
+struct CC_hkpRigidBody {
     u8 raw[0x200];
-    CC_005D07D0(CC_005D16F0* d);
+    CC_hkpRigidBody(CC_005D16F0* d);
     static void* operator new(unsigned int n) {
         void* p = func_00552A30(D_00872F58, n, 0x2C);
         ((u16*)p)[2] = n;
@@ -31,31 +31,31 @@ struct CC_005D07D0 {
 };
 struct M { u8 b[0x40]; };
 struct Y6DC0 { u8 b[0x10]; };
-class CC_002147D0 {
+class CC_CRigidBody_2 {
 public:
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(s32 f);
     u8 raw[0xCC];
-    CC_002147D0(Y6DC0* o, CC_005D07D0* p);
+    CC_CRigidBody_2(Y6DC0* o, CC_hkpRigidBody* p);
 };
-extern "C" void func_00215630(CC_002147D0* p, s32 a);
+extern "C" void func_00215630(CC_CRigidBody_2* p, s32 a);
 extern "C" s32 func_009875B0(void* s, s32 id, M* out);
-extern "C" void func_002152F0(CC_002147D0* p, M* m);
-extern "C" void func_001ECFB0(void* g, CC_002147D0* p);
+extern "C" void func_002152F0(CC_CRigidBody_2* p, M* m);
+extern "C" void func_001ECFB0(void* g, CC_CRigidBody_2* p);
 struct X6DC0 { u8 b[0x20]; };
 struct O : public X6DC0, public Y6DC0 {
-    u8 p0[0x110C - 0x30]; CC_0059DE20* p110c; CC_005D07D0* p1110; CC_002147D0* p1114;
+    u8 p0[0x110C - 0x30]; CC_hkpSphereShape* p110c; CC_hkpRigidBody* p1110; CC_CRigidBody_2* p1114;
 };
 extern "C" void func_00986DC0(O* s) {
     s32 f = func_001FEF90(D_00872FAC, CC_001FE860(8, 0x2B, 0x25), CC_001FEA90(0x2B, 0x1B, 7));
     CC_005D16F0 d;
-    s->p110c = new CC_0059DE20(3.0f);
+    s->p110c = new CC_hkpSphereShape(3.0f);
     d.ub0 = 1;
     d.u4 = s->p110c;
     d.ua0 = 0.4f;
     d.u90 = 1.0f;
     d.u9c = 0.5f;
-    s->p1110 = new CC_005D07D0(&d);
-    s->p1114 = new CC_002147D0(s, s->p1110);
+    s->p1110 = new CC_hkpRigidBody(&d);
+    s->p1114 = new CC_CRigidBody_2(s, s->p1110);
     func_00215630(s->p1114, 1);
     s->p1114->v3(f);
     M m;

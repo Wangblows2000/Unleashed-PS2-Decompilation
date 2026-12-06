@@ -2,7 +2,7 @@
  "template": "src/templates/w3_ctor_vptr0_base_outofline.cpp",
  "template_sha256": "54a0f43c3d033fb785daae8c5fb7b045dd2cfb86a74ebff952b79786c7635cae",
  "generated_source": "src/families/w3_ctor_vptr0_base_outofline.cpp",
- "generated_source_sha256": "a52d126a01e07cb52341e1938bbfc2f8669708359f26777c03b626ca0227bd20",
+ "generated_source_sha256": "e0597426950a2422b0666a7152b8cf97d90cf0f36d207c629089b9f52cfdc5da",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -166,7 +166,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_00260DA0Fv": "0x00260DA0",
+    "__ct__13CC_CVector_26Fv": "0x00260DA0",
     "__vt__29CPlayerSpeedPosture2DStandard": "0x00851820"
    },
    "original_bytes_sha256": "7bebe0cccf95ea0677ac0a791daa1a37ad807ba05fba5550ccdda52d17128a59",
@@ -184,7 +184,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_00260DA0Fv": "0x00260DA0",
+    "__ct__13CC_CVector_26Fv": "0x00260DA0",
     "__vt__22CSonicPosture2DSliding": "0x008519C0"
    },
    "original_bytes_sha256": "f396d1012c4493a74920ad9432ba5fcc23775fcb2b0353fa1c560fe3f1e92932",
@@ -382,7 +382,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_00260DA0Fv": "0x00260DA0",
+    "__ct__13CC_CVector_26Fv": "0x00260DA0",
     "__vt__24CSonicPosture2DBobsleigh": "0x00856540"
    },
    "original_bytes_sha256": "431669ac46d1d37fa396a9cf8eba6f37c93d98233ec3da283e2015c5f9cee6f0",
@@ -418,7 +418,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_00260DA0Fv": "0x00260DA0",
+    "__ct__13CC_CVector_26Fv": "0x00260DA0",
     "__vt__32CPlayerSpeedPosture2DVerticalAir": "0x008573E0"
    },
    "original_bytes_sha256": "6c2d0fb76dfc1f91d36156c9c91ff6ffbe8660622a0cf2e2f9fe57b768d36923",
@@ -454,7 +454,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_0016F310Fv": "0x0016F310",
+    "__ct__12CC_CVector_5Fv": "0x0016F310",
     "__vt__29CSSonicPostureInput3DStandard": "0x0085AD00"
    },
    "original_bytes_sha256": "de81201f9f61b2968bdd6a9f62077e37aea002f5c7f738ffca532865015d58b3",
@@ -580,7 +580,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_00260DA0Fv": "0x00260DA0",
+    "__ct__13CC_CVector_26Fv": "0x00260DA0",
     "__vt__25CPlayerSpeedPostureStop2D": "0x0085C440"
    },
    "original_bytes_sha256": "e1a75cc51aabc69881fe7daede06fb47fb0126ee590aee66276feeaae3d44406",
@@ -634,7 +634,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_0055A370Fv": "0x0055A370",
+    "__ct__17CC_hkpBvTreeAgentFv": "0x0055A370",
     "__vt__12hkpMoppAgent": "0x0085E120"
    },
    "original_bytes_sha256": "d8a4e61898e81a217e4f7d3e7ec2129aff053e8b3310abe4826eaa020654de53",

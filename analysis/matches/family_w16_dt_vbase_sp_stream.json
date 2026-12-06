@@ -2,7 +2,7 @@
  "template": "src/templates/w16_dt_vbase_sp_stream.cpp",
  "template_sha256": "42344d9c856b68cca1161ffff236952badee1f14c37d6873650b1ceca8f587d9",
  "generated_source": "src/families/w16_dt_vbase_sp_stream.cpp",
- "generated_source_sha256": "9ba5bd56009f38c9b2ac3ea8e31a83e32bc2de7adac214413722f96316944bb1",
+ "generated_source_sha256": "be47c576da2deee5f2abc2579b678880ac92e11a18f4309e92592d2cb9c503f9",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -23,7 +23,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_0053BA00Fv": "0x0053BA00",
+    "__dt__15CD_std_ios_baseFv": "0x0053BA00",
     "__vt__39std_basic_ios_char_std_char_traits_char": "0x00852EC8",
     "__vt__43std_basic_ostream_char_std_char_traits_char": "0x00852EE0",
     "__vt__76boost_io_basic_oaltstringstream_char_std_char_traits_char_std_allocator_char": "0x00852F10"

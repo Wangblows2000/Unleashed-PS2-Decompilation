@@ -6,7 +6,7 @@ public:
     C_00866548(const void* in) { func_001F9760(this, in); }
     virtual ~C_00866548() {}
 };
-struct CD_000D2850 { char b[0x40]; ~CD_000D2850(); };
+struct CD_DisplayerBase { char b[0x40]; ~CD_DisplayerBase(); };
 class UnkRef0_008FFD70 { public: virtual ~UnkRef0_008FFD70(); };
 class UnkRef_008FFD70 : public UnkRef0_008FFD70 { public: u16 u4; s16 u6; };
 struct T53G { s8 f; s32 n; };
@@ -44,13 +44,13 @@ public:
     virtual void a5(); virtual void a6(); virtual void a7(); virtual void a8(); virtual void a9();
 };
 class UnkB2_008FFD70 { public: char pad[0x28]; virtual void w0(); };
-class CD_00277AB0 : public UnkX_008FFD70, public UnkB2_008FFD70 {
+class CD_Enemy : public UnkX_008FFD70, public UnkB2_008FFD70 {
 public:
-    virtual ~CD_00277AB0();
+    virtual ~CD_Enemy();
 };
 struct M5A0B { char pad[0x10]; C_00866548 c10; };
 struct M5A0 : M5A0B { char pad2[0x60 - 0x20]; C_00866548 c60; C_00866548 c70; };
-class EnmThunderFloatShot : public CD_00277AB0 {
+class EnmThunderFloatShot : public CD_Enemy {
 public:
     char p0[0x590 - 0x4C];
     u8 u590;
@@ -64,7 +64,7 @@ public:
     UnkRef_008FFD70* p648;
     char p4[0x650 - 0x64C];
     C_00866548 m650;
-    CD_000D2850 m660;
+    CD_DisplayerBase m660;
     C_00866548 m6a0, m6b0, m6c0, m6d0, m6e0, m6f0;
     s32 u700;
     virtual ~EnmThunderFloatShot();

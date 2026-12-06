@@ -3,14 +3,14 @@
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0093E390 (352 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of EnmEggTyphoonCycloneNight (vtable 00869EE0) : CD_0023AC20 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of EnmEggTyphoonCycloneNight (vtable 00869EE0) : CD_CGameObject3D (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: if the handle
 // at +0xD4 is >= 0, release it through the shared static manager (function-local static D_00983290 behind an inlined
 // accessor: pointer cache D_00873234 and guard byte D_00874144, constructor func_002AF3C0, destructor func_002AF400
 // registered with node D_00983900) with func_002AFBD0(manager, handle), set the handle to -1 and the f32 at +0xD0
 // to -1.0f; then the shared-flag release (u8 flag at +0x50; global count D_0087427C; func_008D7790(&D_009838F0) at zero;
 // global u8 D_00874278 cleared; flag cleared). Members: two 16-byte objects of class C_00866548 (vptr +0xC, inline empty
-// destructor) at +0x60, and CD_000D2850 (out of line, flags -1) at +0xD8. Statics use address-based names.
+// destructor) at +0x60, and CD_DisplayerBase (out of line, flags -1) at +0xD8. Statics use address-based names.
 // SYMBOL: __dt__25EnmEggTyphoonCycloneNightFv
 #include "common.h"
 #ifndef DEF_W14_HANDLE_MANAGER
@@ -30,9 +30,9 @@ extern u8 D_00874278;
 extern "C" void func_008D7790(void* p);
 #ifndef DEF_CD_000D2850
 #define DEF_CD_000D2850
-struct CD_000D2850 {
+struct CD_DisplayerBase {
     u32 unk0;
-    ~CD_000D2850();
+    ~CD_DisplayerBase();
 };
 #endif
 #ifndef DEF_C_00866548
@@ -61,11 +61,11 @@ struct UnkQ_0093E390 {
 };
 #ifndef DEF_CD_0023AC20
 #define DEF_CD_0023AC20
-struct CD_0023AC20 : UnkP_0093E390, UnkQ_0093E390 {
-    virtual ~CD_0023AC20();
+struct CD_CGameObject3D : UnkP_0093E390, UnkQ_0093E390 {
+    virtual ~CD_CGameObject3D();
 };
 #endif
-struct EnmEggTyphoonCycloneNight : CD_0023AC20 {
+struct EnmEggTyphoonCycloneNight : CD_CGameObject3D {
     u8 pad0[0x50 - 0x4C];
     u8 flag;
     u8 pad1[0x60 - 0x50 - 1];
@@ -80,7 +80,7 @@ struct EnmEggTyphoonCycloneNight : CD_0023AC20 {
 #if 0xD8 - 0xD4 - 4 > 0
     u8 pad4[0xD8 - 0xD4 - 4];
 #endif
-    CD_000D2850 m;
+    CD_DisplayerBase m;
     virtual ~EnmEggTyphoonCycloneNight();
 };
 EnmEggTyphoonCycloneNight::~EnmEggTyphoonCycloneNight() {

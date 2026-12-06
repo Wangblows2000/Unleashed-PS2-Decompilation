@@ -2,7 +2,7 @@
  "template": "src/templates/w7_dt_v_base1oo_clear_singleton_mem2oo.cpp",
  "template_sha256": "3b9f21d20def4eea2633a1bbceaae8bba08990c7c95db44cc99c6d0a73ca3a99",
  "generated_source": "src/families/w7_dt_v_base1oo_clear_singleton_mem2oo.cpp",
- "generated_source_sha256": "9edf33e113135f85ce7fab834e331a4ba197fba99998ddb1fdd212ea26233e98",
+ "generated_source_sha256": "75ef78936975c190392bd3ec6c12b3daef9ed152d35cbfcac0bc991cbb66ad0c",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -24,8 +24,8 @@
    "symbols": {
     "D_008730D8": "0x008730D8",
     "__dl__FPv": "0x000D6BF0",
+    "__dt__10CD_CVectorFv": "0x000DB3D0",
     "__dt__11CD_000D85F0Fv": "0x000D85F0",
-    "__dt__11CD_000DB3D0Fv": "0x000DB3D0",
     "__vt__21ModeSonicMotionViewer": "0x008516B0"
    },
    "original_bytes_sha256": "1107c440d1cdfdc1337d8fe02bc9696bc2dc8cfca259bd6a833c60721b75d1d2",

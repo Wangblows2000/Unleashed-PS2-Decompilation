@@ -7,7 +7,7 @@
 // Classes are placeholders named C_<vtable address> (inline destructors) or CD_<destructor address> (out of
 // line). Member offsets are @N@ integers; member sizes are unknown and modelled with u8 padding.
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
-// SYMBOL: __dt__11CD_00235840Fv
+// SYMBOL: __dt__13CD_CVector_32Fv
 #include "common.h"
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
@@ -36,8 +36,8 @@ struct CVector {
     virtual ~CVector() {}
 };
 #endif
-struct CD_00235840 {
-    ~CD_00235840();
+struct CD_CVector_32 {
+    ~CD_CVector_32();
 #if 16 - (0) > 0
     u8 pad0[16 - (0)];
 #endif
@@ -51,7 +51,7 @@ struct CD_00235840 {
 #endif
     CVector m3;
 };
-CD_00235840::~CD_00235840() {}
+CD_CVector_32::~CD_CVector_32() {}
 #endif
 
 /* SLUS_218.46 0x0028F930 (140 bytes) */
@@ -60,7 +60,7 @@ CD_00235840::~CD_00235840() {}
 // Classes are placeholders named C_<vtable address> (inline destructors) or CD_<destructor address> (out of
 // line). Member offsets are @N@ integers; member sizes are unknown and modelled with u8 padding.
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
-// SYMBOL: __dt__11CD_0028F930Fv
+// SYMBOL: __dt__13CD_CVector_46Fv
 #include "common.h"
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
@@ -89,8 +89,8 @@ struct CVector {
     virtual ~CVector() {}
 };
 #endif
-struct CD_0028F930 {
-    ~CD_0028F930();
+struct CD_CVector_46 {
+    ~CD_CVector_46();
 #if 16 - (0) > 0
     u8 pad0[16 - (0)];
 #endif
@@ -104,7 +104,7 @@ struct CD_0028F930 {
 #endif
     CVector m3;
 };
-CD_0028F930::~CD_0028F930() {}
+CD_CVector_46::~CD_CVector_46() {}
 #endif
 
 /* SLUS_218.46 0x003255D0 (140 bytes) */
@@ -113,7 +113,7 @@ CD_0028F930::~CD_0028F930() {}
 // Classes are placeholders named C_<vtable address> (inline destructors) or CD_<destructor address> (out of
 // line). Member offsets are @N@ integers; member sizes are unknown and modelled with u8 padding.
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
-// SYMBOL: __dt__11CD_003255D0Fv
+// SYMBOL: __dt__13CD_CVector_61Fv
 #include "common.h"
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
@@ -142,8 +142,8 @@ struct CVector {
     virtual ~CVector() {}
 };
 #endif
-struct CD_003255D0 {
-    ~CD_003255D0();
+struct CD_CVector_61 {
+    ~CD_CVector_61();
 #if 16 - (0) > 0
     u8 pad0[16 - (0)];
 #endif
@@ -157,7 +157,7 @@ struct CD_003255D0 {
 #endif
     CVector m3;
 };
-CD_003255D0::~CD_003255D0() {}
+CD_CVector_61::~CD_CVector_61() {}
 #endif
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x00985450 (140 bytes) */

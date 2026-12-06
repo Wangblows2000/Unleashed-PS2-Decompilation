@@ -3,9 +3,9 @@
 
 /* SLUS_218.46 0x00417C20 (164 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template (single layout): MW C++ virtual destructor of CBoostOrb (vtable 00858270, vptr at +0x1C) : CD_000E45D0
+// Family template (single layout): MW C++ virtual destructor of CBoostOrb (vtable 00858270, vptr at +0x1C) : CD_TObject
 // (destructor out of line, flags 0) with a user body: func_000DA210(&D_00892190); D_00873620 = 0. Members: array of 8 x
-// 0x128-byte CD_00418980 at +0x20 (__destroy_arr), CD_000FD0C0 at +0x960 and CD_000D2850 at +0x98C (flags -1).
+// 0x128-byte CD_00418980 at +0x20 (__destroy_arr), CD_000FD0C0 at +0x960 and CD_DisplayerBase at +0x98C (flags -1).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__9CBoostOrbFv
 #include "common.h"
@@ -14,9 +14,9 @@ extern u8 D_00892190[];
 extern void* D_00873620;
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
     u8 unk0[0x1C];
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
 };
 #endif
 #ifndef DEF_CD_00418980
@@ -29,14 +29,14 @@ struct CD_000FD0C0 { s32 unk0; ~CD_000FD0C0(); };
 #endif
 #ifndef DEF_CD_000D2850
 #define DEF_CD_000D2850
-struct CD_000D2850 { s32 unk0; ~CD_000D2850(); };
+struct CD_DisplayerBase { s32 unk0; ~CD_DisplayerBase(); };
 #endif
-struct CBoostOrb : CD_000E45D0 {
+struct CBoostOrb : CD_TObject {
     virtual ~CBoostOrb();
     CD_00418980 a[8];
     CD_000FD0C0 m960;
     u8 pad[0x28];
-    CD_000D2850 m98c;
+    CD_DisplayerBase m98c;
 };
 CBoostOrb::~CBoostOrb() {
     func_000DA210(D_00892190);

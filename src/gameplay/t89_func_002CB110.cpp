@@ -4,12 +4,12 @@ extern "C" void func_001ECED0(s32);
 extern "C" void func_002A6A30();
 extern "C" void func_001FF550();
 extern s32 D_00872F48;
-class CD_000E45D0 { public: char pad[0x1C]; virtual ~CD_000E45D0(); };
+class CD_TObject { public: char pad[0x1C]; virtual ~CD_TObject(); };
 struct CD_00276DE0 { char pad[0x3C]; ~CD_00276DE0(); };
 struct CD_0030A500 { char pad[0x4]; ~CD_0030A500(); };
-struct CD_001F4700 { char pad[0x40]; ~CD_001F4700(); };
-struct CD_00216D00 { char pad[0x18]; ~CD_00216D00(); };
-struct CD_000D2850 { char pad[0x2C]; ~CD_000D2850(); };
+struct CD_SquirrelObject { char pad[0x40]; ~CD_SquirrelObject(); };
+struct CD_CSDLIB_RCPtr_CSDLIB_CTexList { char pad[0x18]; ~CD_CSDLIB_RCPtr_CSDLIB_CTexList(); };
+struct CD_DisplayerBase { char pad[0x2C]; ~CD_DisplayerBase(); };
 struct CD_002C75F0 { char pad[0xC]; ~CD_002C75F0(); };
 struct CD_002C7590 { char pad[0x1C]; ~CD_002C7590(); };
 struct CD_000D2760 { char pad[0xC]; ~CD_000D2760(); };
@@ -22,9 +22,9 @@ struct Inner {
     s32 f0;
     CD_00276DE0 m4;
     CD_0030A500 m40;
-    CD_001F4700 m44;
-    CD_00216D00 m84;
-    CD_000D2850 m9C;
+    CD_SquirrelObject m44;
+    CD_CSDLIB_RCPtr_CSDLIB_CTexList m84;
+    CD_DisplayerBase m9C;
     CD_002C75F0 mC8;
     CD_002C7590 mD4;
     CD_000D2760 mF0;
@@ -37,7 +37,7 @@ struct Inner {
     CD_002E1CD0 m134;
     void operator delete(void* p) { func_000D6BF0(p); }
 };
-class WorldMap : public CD_000E45D0 {
+class WorldMap : public CD_TObject {
 public:
     Inner* p20;
     virtual ~WorldMap();

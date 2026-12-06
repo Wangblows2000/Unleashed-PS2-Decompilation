@@ -34,17 +34,17 @@ class CC_004AD1F0 : public Base { public: char pad[0x4]; CC_004AD1F0(); };
 class CC_00330480 : public Base { public: char pad[0x4]; CC_00330480(); };
 class CC_00456AD0 : public Base { public: char pad[0x108]; CC_00456AD0(); };
 class CC_004C0600 : public Base { public: char pad[0x4]; CC_004C0600(); };
-class CC_0033E530 : public Base { public: char pad[0x3C]; CC_0033E530(); };
-class CC_00275AE0 : public Base { public: char pad[0xC]; CC_00275AE0(); };
-class CC_003D43D0 : public Base { public: char pad[0x10]; CC_003D43D0(); };
-class CC_004A47A0 : public Base { public: char pad[0x1C]; CC_004A47A0(); };
-class CC_00480C10 : public Base { public: char pad[0x80]; CC_00480C10(); };
-class CC_00481C80 : public Base { public: char pad[0x80]; CC_00481C80(); };
+class CC_MAdventure : public Base { public: char pad[0x3C]; CC_MAdventure(); };
+class CC_MWorld : public Base { public: char pad[0xC]; CC_MWorld(); };
+class CC_MScenario : public Base { public: char pad[0x10]; CC_MScenario(); };
+class CC_MCredit : public Base { public: char pad[0x1C]; CC_MCredit(); };
+class CC_MSaveMain : public Base { public: char pad[0x80]; CC_MSaveMain(); };
+class CC_MAutoSave : public Base { public: char pad[0x80]; CC_MAutoSave(); };
 class CC_0025C7D0 : public Base { public: char pad[0x4]; CC_0025C7D0(); };
-class CC_0025B520 : public Base { public: char pad[0x5C]; CC_0025B520(); };
+class CC_ModeSonicMotionViewer : public Base { public: char pad[0x5C]; CC_ModeSonicMotionViewer(); };
 class CC_0027A090 : public Base { public: char pad[0x4]; CC_0027A090(); };
-class CC_0068E680 : public Base { public: char pad[0xC]; CC_0068E680(); };
-class CC_006FDB80 : public Base { public: char pad[0x28]; CC_006FDB80(); };
+class CC_MChangeScreenModeSeq : public Base { public: char pad[0xC]; CC_MChangeScreenModeSeq(); };
+class CC_MMCTest : public Base { public: char pad[0x28]; CC_MMCTest(); };
 struct Inst { char pad[0x28]; s32 f28; char pad2C[4]; s32 f30; };
 extern "C" s32 D_0087099C;
 extern "C" s32 D_00870998;
@@ -156,35 +156,35 @@ extern "C" void func_000D8640(s32 id) {
         break;
     case 6:
         D_0087099C = 6;
-        D_00872CAC = new CC_0033E530();
+        D_00872CAC = new CC_MAdventure();
         break;
     case 14:
         D_0087099C = 14;
-        D_00872CAC = new CC_00275AE0();
+        D_00872CAC = new CC_MWorld();
         break;
     case 15:
         D_0087099C = 15;
-        D_00872CAC = new CC_003D43D0();
+        D_00872CAC = new CC_MScenario();
         break;
     case 16:
         D_0087099C = 16;
-        D_00872CAC = new CC_004A47A0();
+        D_00872CAC = new CC_MCredit();
         break;
     case 17:
         D_0087099C = 17;
-        D_00872CAC = new CC_00480C10();
+        D_00872CAC = new CC_MSaveMain();
         break;
     case 18:
         D_0087099C = 18;
-        D_00872CAC = new CC_00481C80();
+        D_00872CAC = new CC_MAutoSave();
         break;
     case 19:
         D_0087099C = 19;
-        D_00872CAC = new CC_00481C80();
+        D_00872CAC = new CC_MAutoSave();
         break;
     case 20:
         D_0087099C = 20;
-        D_00872CAC = new CC_00481C80();
+        D_00872CAC = new CC_MAutoSave();
         break;
     case 5:
         D_0087099C = 5;
@@ -192,7 +192,7 @@ extern "C" void func_000D8640(s32 id) {
         break;
     case 28:
         D_0087099C = 28;
-        D_00872CAC = new CC_0025B520();
+        D_00872CAC = new CC_ModeSonicMotionViewer();
         break;
     case 30:
         D_0087099C = 30;
@@ -200,11 +200,11 @@ extern "C" void func_000D8640(s32 id) {
         break;
     case 31:
         D_0087099C = 31;
-        D_00872CAC = new CC_0068E680();
+        D_00872CAC = new CC_MChangeScreenModeSeq();
         break;
     case 32:
         D_0087099C = 32;
-        D_00872CAC = new CC_006FDB80();
+        D_00872CAC = new CC_MMCTest();
         break;
     }
     HeapStack_Pop();

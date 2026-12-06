@@ -2,7 +2,7 @@
  "template": "src/templates/w14_dt_mi2k9_base1oo_memvcall_clear2_memoo.cpp",
  "template_sha256": "2558bec282e869e5830111c186615aebdb2f8cd47e95c2a51efef360ad17e62d",
  "generated_source": "src/families/w14_dt_mi2k9_base1oo_memvcall_clear2_memoo.cpp",
- "generated_source_sha256": "7286dc7c5958e73bc7436525b0b8eae23a9a8d35272adb214aca17ade32a8af6",
+ "generated_source_sha256": "6782efbdf2710984f754b01c97d7ef8ae2c5ddc9447e8beef28e561a6f74c30c",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -23,8 +23,8 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_0039BD80Fv": "0x0039BD80",
-    "__dt__11CD_00473000Fv": "0x00473000",
+    "__dt__20CD_CTransformGimmickFv": "0x00473000",
+    "__dt__20CD_NNOptMotionObjectFv": "0x0039BD80",
     "__vt__20CTransformGimmickOpt": "0x0085D000"
    },
    "original_bytes_sha256": "847571caf01afb609036f62b2c85d02afb8b2f7129329594a6d18ba1c90b286b",

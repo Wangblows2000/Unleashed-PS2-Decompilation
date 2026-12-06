@@ -4,20 +4,20 @@
 /* SLUS_218.46 0x00308B10 (96 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: MW C++ non-virtual destructor of CD_00308B10 whose member at +0 (inline destructor) contains a
-// sub-object at +8 with an out-of-line destructor CD_001F4700 (called with flags -1).
+// sub-object at +8 with an out-of-line destructor CD_SquirrelObject (called with flags -1).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__11CD_00308B10Fv
 #include "common.h"
 #ifndef DEF_CD_001F4700
 #define DEF_CD_001F4700
-struct CD_001F4700 {
+struct CD_SquirrelObject {
     s32 unk0;
-    ~CD_001F4700();
+    ~CD_SquirrelObject();
 };
 #endif
 struct W7Holder_001F4700 {
     u8 pad0[8];
-    CD_001F4700 sub;
+    CD_SquirrelObject sub;
     ~W7Holder_001F4700() {}
 };
 struct CD_00308B10 {
@@ -30,20 +30,20 @@ CD_00308B10::~CD_00308B10() {}
 /* SLUS_218.46 0x00309DD0 (96 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: MW C++ non-virtual destructor of CD_00309DD0 whose member at +0 (inline destructor) contains a
-// sub-object at +8 with an out-of-line destructor CD_001F4700 (called with flags -1).
+// sub-object at +8 with an out-of-line destructor CD_SquirrelObject (called with flags -1).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__11CD_00309DD0Fv
 #include "common.h"
 #ifndef DEF_CD_001F4700
 #define DEF_CD_001F4700
-struct CD_001F4700 {
+struct CD_SquirrelObject {
     s32 unk0;
-    ~CD_001F4700();
+    ~CD_SquirrelObject();
 };
 #endif
 struct W7Holder_001F4700 {
     u8 pad0[8];
-    CD_001F4700 sub;
+    CD_SquirrelObject sub;
     ~W7Holder_001F4700() {}
 };
 struct CD_00309DD0 {

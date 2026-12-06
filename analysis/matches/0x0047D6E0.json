@@ -10,14 +10,14 @@
   "words_total": 14,
   "reasons": [],
   "symbols": {
-    "__ct__11CC_001B6A40Fv": "0x001B6A40",
+    "__ct__22CC_CSonicStateJumpBallFv": "0x001B6A40",
     "__vt__32CSonicStateHangOnFerrisWheelJump": "0x0085A4F0"
   },
   "relocations": [
     {
       "offset": "0xc",
       "type": "R_MIPS_26",
-      "symbol": "__ct__11CC_001B6A40Fv"
+      "symbol": "__ct__22CC_CSonicStateJumpBallFv"
     },
     {
       "offset": "0x14",
@@ -52,11 +52,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "6a3119ceeeedb04593770915542e5a6e5f9c7177baf7beeef892812d8deb18ac",
     "source": "src/unsorted/w3_func_0047D6E0.cpp",
-    "source_sha256": "7f774e8e8a36d91fa9ed2d62c8af70a9735274186600a7f9756fbaaa8a0a60c9",
+    "source_sha256": "1194a9b7025752e7cd7e4a4fe95a7690b274a6946e3ac07f7ae56c565ffe2af4",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "0f81ddf91064198a35ae0b0c2b8441c403b7ab84c46a2a146c017909057fb12e",
+    "object_sha256": "3371e881fcc7dc8679bc0e0a41e699e499c5266aa5f7a8dd2f462e3912919b8d",
     "compiled_function_sha256": "fb6d3f379d76b3803fe977a61944aa4b448f5441f25f1220b04c57853af01b4c"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

@@ -3,12 +3,12 @@
 
 /* SLUS_218.46 0x00463D30 (488 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of GimEvilCircleEdge (vtable 00859E30) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimEvilCircleEdge (vtable 00859E30) : CD_Gimmick (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body:
 // func_00464350(this); func_00464270(this); func_00464090(this); then the shared-flag release (u8 flag at +368;
 // global count D_00873780; func_000FAF80(&D_00897DE0) at zero; global u8 D_0087377C cleared; flag cleared).
-// Members (out of line, flags -1; classes fixed by address): CD_003D7AE0 at +432, CD_000DA130 at
-// +464, CD_003D7EA0 at +488, CD_0035C230 at +528, a one-slot sound holder (inline destructor stops
+// Members (out of line, flags -1; classes fixed by address): CD_NNModel at +432, CD_NNTexList at
+// +464, CD_NNMotion at +488, CD_MoveSystem_2 at +528, a one-slot sound holder (inline destructor stops
 // the slot handle through the shared sound manager: static D_00874A00, cache D_00873264, guard
 // D_00872C2C, node D_00897E00) at +616. Class names are placeholders.
 // SYMBOL: __dt__17GimEvilCircleEdgeFv
@@ -88,19 +88,19 @@ struct UnkSndHold_00463D30 {
 };
 #ifndef DEF_CD_003D7AE0
 #define DEF_CD_003D7AE0
-struct CD_003D7AE0 { u8 d[4]; ~CD_003D7AE0(); };
+struct CD_NNModel { u8 d[4]; ~CD_NNModel(); };
 #endif
 #ifndef DEF_CD_000DA130
 #define DEF_CD_000DA130
-struct CD_000DA130 { u8 d[4]; ~CD_000DA130(); };
+struct CD_NNTexList { u8 d[4]; ~CD_NNTexList(); };
 #endif
 #ifndef DEF_CD_003D7EA0
 #define DEF_CD_003D7EA0
-struct CD_003D7EA0 { u8 d[4]; ~CD_003D7EA0(); };
+struct CD_NNMotion { u8 d[4]; ~CD_NNMotion(); };
 #endif
 #ifndef DEF_CD_0035C230
 #define DEF_CD_0035C230
-struct CD_0035C230 { u8 d[4]; ~CD_0035C230(); };
+struct CD_MoveSystem_2 { u8 d[4]; ~CD_MoveSystem_2(); };
 #endif
 struct UnkP_00463D30 {
     u8 unk0[0x1C];
@@ -121,29 +121,29 @@ struct UnkQ_00463D30 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_00463D30, UnkQ_00463D30 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_00463D30, UnkQ_00463D30 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimEvilCircleEdge : CD_001089E0 {
+struct GimEvilCircleEdge : CD_Gimmick {
     u8 pad0[368 - 0x4C];
     u8 flag;
 #if 432 - (368 + 1) > 0
     u8 pad1[432 - (368 + 1)];
 #endif
-    CD_003D7AE0 m0;
+    CD_NNModel m0;
 #if 464 - (432 + 4) > 0
     u8 pad2[464 - (432 + 4)];
 #endif
-    CD_000DA130 m1;
+    CD_NNTexList m1;
 #if 488 - (464 + 4) > 0
     u8 pad3[488 - (464 + 4)];
 #endif
-    CD_003D7EA0 m2;
+    CD_NNMotion m2;
 #if 528 - (488 + 4) > 0
     u8 pad4[528 - (488 + 4)];
 #endif
-    CD_0035C230 m3;
+    CD_MoveSystem_2 m3;
 #if 616 - (528 + 4) > 0
     u8 pad5[616 - (528 + 4)];
 #endif

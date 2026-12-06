@@ -1,7 +1,7 @@
 #include "common.h"
 struct S8 { s32 x, y; };
-class CD_001F4700 { public: s32 a; S8 b; CD_001F4700(const CD_001F4700&); ~CD_001F4700(); };
-typedef CD_001F4700 P;
+class CD_SquirrelObject { public: s32 a; S8 b; CD_SquirrelObject(const CD_SquirrelObject&); ~CD_SquirrelObject(); };
+typedef CD_SquirrelObject P;
 struct Z { s8 v; };
 struct SgA { int a, b; };
 struct M2579B0 { f32 m[12]; };

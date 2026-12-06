@@ -12,9 +12,9 @@ extern s8 D_00872D50;
 extern s32 D_008733CC;
 extern s8 D_008733C8;
 extern s32 D_008733D0;
-class CD_000E45D0 { public: char pad[0x1C]; virtual ~CD_000E45D0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); };
-class CD_0010BA90 { public: char pad[0x28]; virtual ~CD_0010BA90(); };
-extern "C" void func_00109FD0(void*, CD_0010BA90*);
+class CD_TObject { public: char pad[0x1C]; virtual ~CD_TObject(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); };
+class CD_CMessageActor { public: char pad[0x28]; virtual ~CD_CMessageActor(); };
+extern "C" void func_00109FD0(void*, CD_CMessageActor*);
 class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 inline void* inst() {
     if (!D_00872D88) {
@@ -27,7 +27,7 @@ inline void* inst() {
     }
     return D_00872D88;
 }
-class CEntrance : public CD_000E45D0, public CD_0010BA90 {
+class CEntrance : public CD_TObject, public CD_CMessageActor {
 public:
     u8 b4C;
     char pad4D[0x33];

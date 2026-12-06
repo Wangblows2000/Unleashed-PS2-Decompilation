@@ -9,13 +9,13 @@ struct P {
 };
 extern "C" void func_00265B20(P* p, int size, int id, void* owner);
 extern "C" void* func_000D6BD0(int n);
-class CC_00430910 {
+class CC_GimSonicCannon {
 public:
     char pad[0x280];
-    CC_00430910(P* p);
+    CC_GimSonicCannon(P* p);
     void* operator new(unsigned int n) { return func_000D6BD0(n); }
 };
-extern "C" CC_00430910* func_00430830(void* owner) {
+extern "C" CC_GimSonicCannon* func_00430830(void* owner) {
     P p;
     func_00265B20(&p, 0x58, 0x10020013, owner);
     p.a0 = 40.0f;
@@ -29,5 +29,5 @@ extern "C" CC_00430910* func_00430830(void* owner) {
     p.e0 = -1;
     p.e1 = -1;
     p.e2 = -1;
-    return new CC_00430910(&p);
+    return new CC_GimSonicCannon(&p);
 }

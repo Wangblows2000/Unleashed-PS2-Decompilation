@@ -10,10 +10,10 @@
 struct S12nY00490620 {
     s32 a, b;
 };
-class CD_001F4700 {
+class CD_SquirrelObject {
 public:
-    CD_001F4700() {}
-    ~CD_001F4700();
+    CD_SquirrelObject() {}
+    ~CD_SquirrelObject();
     s32 h;
     S12nY00490620 y;
 };
@@ -26,10 +26,10 @@ struct V4 {
 };
 extern "C" s32 D_00872F58;
 extern "C" void* func_00552A30(s32 pool, u32 n, s32 tag);
-class CC_00595780 {
+class CC_hkpCapsuleShape {
 public:
     char pad[0x40];
-    CC_00595780(f32 f, const V4& a, const V4& b);
+    CC_hkpCapsuleShape(f32 f, const V4& a, const V4& b);
     static void* operator new(unsigned int n) {
         void* p = func_00552A30(D_00872F58, n, 0x26);
         *(u16*)((char*)p + 4) = n;
@@ -40,10 +40,10 @@ extern "C" void* func_000D6BD0(unsigned int n);
 void* operator new(unsigned int n) {
     return func_000D6BD0(n);
 }
-class CC_0048F5A0 {
+class CC_CSonicBossShot {
 public:
     char pad[0x290];
-    CC_0048F5A0(CC_00595780* o);
+    CC_CSonicBossShot(CC_hkpCapsuleShape* o);
 };
 struct S12nPair00490620 {
     f32 a, b;
@@ -55,8 +55,8 @@ struct S12nRec00490620 {
 };
 struct S12nSelf00490620 {
     u8 pad0[0xC];
-    CC_00595780* wC;
-    CC_0048F5A0** w10;
+    CC_hkpCapsuleShape* wC;
+    CC_CSonicBossShot** w10;
     u32 w14;
     S12nRec00490620* w18;
     u32 w1C;
@@ -76,24 +76,24 @@ extern char D_007FF290[];
 extern char D_007FF2A0[];
 void func_0048FF60(S12nSelf00490620* self);
 s32 func_001F5230(void* src, const char* key);
-CD_001F4700 func_001F5340(const void* src, const char* key);
-CD_001F4700 SquirrelObject_GetValueInt(const CD_001F4700& t, s32 i);
-s32 SqObject_GetSize(const CD_001F4700& t);
+CD_SquirrelObject func_001F5340(const void* src, const char* key);
+CD_SquirrelObject SquirrelObject_GetValueInt(const CD_SquirrelObject& t, s32 i);
+s32 SqObject_GetSize(const CD_SquirrelObject& t);
 void sq_pushobject(void* d, S12nY00490620 y);
 s32 func_001F44C0(S12nZ00490620 c, void* d, s32 n);
 f32 func_001F4520(S12nZ00490620 c, void* d, s32 n);
 void func_00119B70(void* d);
 void* func_000D6BE0(int n);
-f32 func_002A4060(S12nSelf00490620* self, const CD_001F4700& t, s32 i, const char* key, f32 def);
+f32 func_002A4060(S12nSelf00490620* self, const CD_SquirrelObject& t, s32 i, const char* key, f32 def);
 }
 
-static inline s32 GetInt(const CD_001F4700& t) {
+static inline s32 GetInt(const CD_SquirrelObject& t) {
     sq_pushobject(D_00872F70, t.y);
     s32 v = func_001F44C0(S12nZ00490620(), D_00872F70, -1);
     func_00119B70(D_00872F70);
     return v;
 }
-static inline f32 GetFloat(const CD_001F4700& t) {
+static inline f32 GetFloat(const CD_SquirrelObject& t) {
     sq_pushobject(D_00872F70, t.y);
     f32 v = func_001F4520(S12nZ00490620(), D_00872F70, -1);
     func_00119B70(D_00872F70);
@@ -111,14 +111,14 @@ extern "C" void CSonicBossShotController_vfunc00(S12nSelf00490620* self, void* s
         return;
     }
     if (f > 0.0f) {
-        self->wC = new CC_00595780(f, V4(0.0f, -5.0f, 0.0f, 0.0f), V4(0.0f, 0.0f, 0.0f, 0.0f));
+        self->wC = new CC_hkpCapsuleShape(f, V4(0.0f, -5.0f, 0.0f, 0.0f), V4(0.0f, 0.0f, 0.0f, 0.0f));
     }
-    self->w10 = (CC_0048F5A0**)func_000D6BE0(self->w14 << 2);
+    self->w10 = (CC_CSonicBossShot**)func_000D6BE0(self->w14 << 2);
     for (u32 i = 0; i < self->w14; i++) {
-        self->w10[i] = new CC_0048F5A0(self->wC);
+        self->w10[i] = new CC_CSonicBossShot(self->wC);
     }
     if (func_001F5230(src, D_007FF230)) {
-        CD_001F4700 t = func_001F5340(src, D_007FF230);
+        CD_SquirrelObject t = func_001F5340(src, D_007FF230);
         self->w1C = SqObject_GetSize(t);
         self->w18 = (S12nRec00490620*)func_000D6BE0(self->w1C * 24);
         for (u32 j = 0; j < self->w1C; j++) {
@@ -134,9 +134,9 @@ extern "C" void CSonicBossShotController_vfunc00(S12nSelf00490620* self, void* s
     if (!func_001F5230(src, D_007FF280)) {
         return;
     }
-    CD_001F4700 g = func_001F5340(src, D_007FF280);
+    CD_SquirrelObject g = func_001F5340(src, D_007FF280);
     for (u32 k = 0; k < self->w1C; k++) {
-        CD_001F4700 h = SquirrelObject_GetValueInt(g, k);
+        CD_SquirrelObject h = SquirrelObject_GetValueInt(g, k);
         self->w18[k].n14 = SqObject_GetSize(h);
         if (self->w18[k].n14 != 0) {
             self->w18[k].p10 = (S12nPair00490620*)func_000D6BE0(self->w18[k].n14 * 8);

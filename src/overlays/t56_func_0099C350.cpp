@@ -13,7 +13,7 @@ struct UnkA_0099C350 {
 };
 struct UnkB_0099C350 { char pad[0x28]; virtual void b0(); };
 struct X370_0099C350 { virtual void x0(); virtual void x1(); virtual void x2(s32); };
-struct CC_00277820 : public UnkA_0099C350, public UnkB_0099C350 {
+struct CC_Enemy_2 : public UnkA_0099C350, public UnkB_0099C350 {
     char p4C[0x370 - 0x4C];
     X370_0099C350 m370;
     char p374[0x4B0 - 0x374];
@@ -21,7 +21,7 @@ struct CC_00277820 : public UnkA_0099C350, public UnkB_0099C350 {
     f32 f510, f514, f518;
     char p51C[0x520 - 0x51C];
     u8 v520[0x590 - 0x520];
-    CC_00277820(s32, f32, f32);
+    CC_Enemy_2(s32, f32, f32);
 };
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void CMessageManager_Construct(void* obj);
@@ -89,7 +89,7 @@ extern "C" void func_001F9D70(M_0099C350*, const void*);
 extern "C" V4_0099C350 func_001F8B90(const M_0099C350&);
 extern "C" void func_00278BB0(void*, V4_0099C350*);
 extern "C" void func_00279180(void*);
-class CDarkGaiaSecondRock : public CC_00277820 {
+class CDarkGaiaSecondRock : public CC_Enemy_2 {
 public:
     u8 b590; u8 p591[3];
     s32 u594;
@@ -99,7 +99,7 @@ public:
     s32 u5F0;
     CDarkGaiaSecondRock(s32 a, const P_0099C350& p);
 };
-CDarkGaiaSecondRock::CDarkGaiaSecondRock(s32 a, const P_0099C350& p) : CC_00277820(0, 0.0f, 0.0f), b590(0), u594(a), u5F0(0) {
+CDarkGaiaSecondRock::CDarkGaiaSecondRock(s32 a, const P_0099C350& p) : CC_Enemy_2(0, 0.0f, 0.0f), b590(0), u594(a), u5F0(0) {
     func_00109F00(Mgr2(), 1, (UnkB_0099C350*)this);
     void* n = func_001F7C90(1, 0x2C);
     m370.x2(func_000FDA10(func_000FDA10(n, 0), 0)->u14);

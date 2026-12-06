@@ -10,7 +10,7 @@ public:
 };
 struct B3 { u8 a, b, c; B3() : a(0), b(0), c(0) {} };
 struct Box { CVector a, b, c, d; };
-class CC_00108940 {
+class CC_Gimmick_2 {
 public:
     char pad[0x1C];
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
@@ -19,13 +19,13 @@ public:
     virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18();
     virtual void v19(s32, s32); virtual void v20(); virtual void v21(s32, s32);
     char pad2[0x48 - 0x20];
-    CC_00108940(const P* p, s32 x);
+    CC_Gimmick_2(const P* p, s32 x);
 };
 extern "C" u8 D_0085AAC0[];
 struct V48 { void* vt; V48() { vt = D_0085AAC0; } };
-class CC_003D7AB0 { public: char pad[0x20]; CC_003D7AB0(); };
-class CC_000DA100 { public: char pad[0x18]; CC_000DA100(); };
-class CC_003D7E60 { public: char pad[0x28]; CC_003D7E60(); };
+class CC_NNModel { public: char pad[0x20]; CC_NNModel(); };
+class CC_NNTexList { public: char pad[0x18]; CC_NNTexList(); };
+class CC_NNMotion { public: char pad[0x28]; CC_NNMotion(); };
 extern "C" void TMainTask_Construct(void*);
 extern "C" void TMainTask_Destruct();
 extern "C" void func_00539F80(void*, void*, void*);
@@ -51,16 +51,16 @@ extern "C" void func_00487C20(GimEvilBigElevator*);
 extern "C" void func_00487D90(GimEvilBigElevator*);
 extern "C" CVector func_001F9D00(const M&);
 extern "C" void func_001F80F0(GimEvilBigElevator*, const CVector&);
-class GimEvilBigElevator : public CC_00108940 {
+class GimEvilBigElevator : public CC_Gimmick_2 {
 public:
     V48 m48;
     char pad3[0xC0 - 0x4C];
     M mC0;
     char pad4[0x170 - 0x100];
     P p;
-    CC_003D7AB0 m1D0;
-    CC_000DA100 m1F0;
-    CC_003D7E60 m208;
+    CC_NNModel m1D0;
+    CC_NNTexList m1F0;
+    CC_NNMotion m208;
     B3 b230;
     char pad5[0x240 - 0x233];
     Box box;
@@ -71,7 +71,7 @@ public:
     virtual void v0();
     GimEvilBigElevator(const P* q);
 };
-GimEvilBigElevator::GimEvilBigElevator(const P* q) : CC_00108940(q, func_000E5540(Mgr(), 8)), p(*q) {
+GimEvilBigElevator::GimEvilBigElevator(const P* q) : CC_Gimmick_2(q, func_000E5540(Mgr(), 8)), p(*q) {
     i2C0 = -1;
     i2C4 = -1;
     func_00487B70(this);

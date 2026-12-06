@@ -131,7 +131,29 @@ def class_map() -> dict[str, str]:
     return cm
 
 
+_CDCC: dict[str, str] | None = None
+
+
+def cdcc_map() -> dict[str, str]:
+    """CD_/CC_<ADDR> -> identifier (analysis/naming/cdcc_map.tsv, written by tools/naming/cdcc.py)."""
+    global _CDCC
+    m = _CDCC
+    if m is None:
+        m = {}
+        p = REPO / "analysis" / "naming" / "cdcc_map.tsv"
+        if p.exists():
+            for r in csv.DictReader(p.open(), delimiter="\t"):
+                m[r["address_class"]] = r["identifier"]
+        _CDCC = m
+    return m
+
+
 def apply_names(s: str) -> str:
+    dm = cdcc_map()
+    if dm:
+        s = re.sub(r"(?<![0-9])11(C[DC]_[0-9A-F]{8})",
+                   lambda x: f"{len(dm[x.group(1)])}{dm[x.group(1)]}" if x.group(1) in dm else x.group(0), s)
+        s = re.sub(r"\b(C[DC]_[0-9A-F]{8})\b", lambda x: dm.get(x.group(1), x.group(0)), s)
     names = applied_names()
     if names:
         s = re.sub(r"\bfunc_[0-9A-F]{8}\b", lambda m: names.get(m.group(0), m.group(0)), s)

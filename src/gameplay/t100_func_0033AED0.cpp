@@ -39,10 +39,10 @@ static inline char* GetMgr() {
     }
     return D_00872D88;
 }
-class CC_000E4520 { public: char pad[0x1C]; virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); CC_000E4520(void* task); };
-class CC_0010BA30 { public: char pad[0x28]; virtual void w0(); CC_0010BA30(); };
+class CC_TObject { public: char pad[0x1C]; virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); CC_TObject(void* task); };
+class CC_CMessageActor { public: char pad[0x28]; virtual void w0(); CC_CMessageActor(); };
 class CC_00222DC0 { public: char pad[0x10]; CC_00222DC0(); };
-class CC_000D2930 { public: char pad[0x2C]; CC_000D2930(); };
+class CC_DisplayerBase_2 { public: char pad[0x2C]; CC_DisplayerBase_2(); };
 class CC_00216C70 { public: char pad[0x18]; CC_00216C70(); };
 class CC_003457F0 {
 public:
@@ -50,11 +50,11 @@ public:
     CC_003457F0(void* owner);
     static void* operator new(u32 n) { return func_000D6BD0(n); }
 };
-class TResult : public CC_000E4520, public CC_0010BA30 {
+class TResult : public CC_TObject, public CC_CMessageActor {
 public:
     char buf[0x104];
     CC_00222DC0 m150;
-    CC_000D2930 m160;
+    CC_DisplayerBase_2 m160;
     CC_00216C70 m18C;
     CC_00216C70 m1A4;
     CC_00216C70 m1BC;
@@ -65,8 +65,8 @@ public:
     virtual void v0();
     virtual void w0();
 };
-TResult::TResult() : CC_000E4520(func_000E5540(GetTask(), 0xD)), p1D4(0), f1F0(0) {
-    func_00109ED0(GetMgr(), static_cast<CC_0010BA30*>(this));
+TResult::TResult() : CC_TObject(func_000E5540(GetTask(), 0xD)), p1D4(0), f1F0(0) {
+    func_00109ED0(GetMgr(), static_cast<CC_CMessageActor*>(this));
     func_000E5580(this, 4);
     func_0067ECC8(buf, 0, 0x104);
     p1D4 = new CC_003457F0(this);

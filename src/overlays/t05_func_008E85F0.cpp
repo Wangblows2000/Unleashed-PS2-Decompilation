@@ -10,9 +10,9 @@ public:
     virtual ~C_008621F8() {}
 };
 struct Q8E85F0 { f32 x, y, z, w; };
-struct CC_0059DE20 {
+struct CC_hkpSphereShape {
     u8 raw[0x20];
-    CC_0059DE20(f32 r);
+    CC_hkpSphereShape(f32 r);
     static void* operator new(unsigned int n) {
         void* p = func_00552A30(D_00872F58, n, 0x26);
         ((u16*)p)[2] = n;
@@ -23,13 +23,13 @@ struct O8E85F0 {
     u8 pad0[0x99C];
     u8 unk99C[0xC];
     u8 unk9A8[0x48];
-    CC_0059DE20* shape;
+    CC_hkpSphereShape* shape;
 };
 extern "C" void func_00517E30(C_008621F8* out, void* src);
 extern "C" void func_00516E40(Q8E85F0* out, void* src);
-extern "C" void func_00277C60(O8E85F0* self, s32 kind, void* g, CC_0059DE20* shape, C_008621F8* pos, C_008621F8* scale, Q8E85F0* rot, s32 flag);
+extern "C" void func_00277C60(O8E85F0* self, s32 kind, void* g, CC_hkpSphereShape* shape, C_008621F8* pos, C_008621F8* scale, Q8E85F0* rot, s32 flag);
 extern "C" void func_008E85F0(O8E85F0* self) {
-    self->shape = new CC_0059DE20(0.8f);
+    self->shape = new CC_hkpSphereShape(0.8f);
     C_008621F8 pos;
     func_00517E30(&pos, self->unk99C);
     C_008621F8 scale(1.0f, 1.0f, 1.0f);

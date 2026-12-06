@@ -12,8 +12,8 @@ extern "C" void* func_002864C0(void*);
 extern "C" void func_000FEA60(It*);
 extern "C" void CsdmRCPtr_Assign(void*, void*);
 extern "C" void func_00286560(void*, s32);
-struct CC_00286410 { CC_00286410(); };
-class CSDLIB_RCPtr_CSDLIB_CScene : public CC_00286410 {
+struct CC_CSDLIB_RCPtrAbs { CC_CSDLIB_RCPtrAbs(); };
+class CSDLIB_RCPtr_CSDLIB_CScene : public CC_CSDLIB_RCPtrAbs {
 public:
     CSDLIB_RCPtr_CSDLIB_CScene(void* v) { CsdmRCPtr_Assign(this, v); }
     CSDLIB_RCPtr_CSDLIB_CScene(s32 z) { func_00286560(this, z); }

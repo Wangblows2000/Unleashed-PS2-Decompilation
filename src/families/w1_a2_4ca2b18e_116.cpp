@@ -12,11 +12,11 @@
 #include "common.h"
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
 #if 28 > 0
     u8 unk0[28];
 #endif
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
     virtual void unk_v1();
     virtual void unk_v2();
     virtual void unk_v3();
@@ -33,7 +33,7 @@ struct CD_000E45D0 {
 #endif
 #ifndef DEF_C_00853060
 #define DEF_C_00853060
-struct CParticleState : CD_000E45D0 {
+struct CParticleState : CD_TObject {
 #if (28) - (28 + 4) > 0
     u8 pad1[(28) - (28 + 4)];
 #endif

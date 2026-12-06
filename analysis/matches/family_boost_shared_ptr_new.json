@@ -2,7 +2,7 @@
  "template": "src/templates/boost_shared_ptr_new.cpp",
  "template_sha256": "149e8b98bfd4f8603653abf8f99568e614401190be8886d6f061cfaa56af8ac2",
  "generated_source": "src/families/boost_shared_ptr_new.cpp",
- "generated_source_sha256": "04555bb7cc54b38ebdfe61f17d517de5c58a7f41fc0e21b38803172a4d162bd8",
+ "generated_source_sha256": "0eb5d6068d4860e5c31679c157409e7939f114c8685fa675985630ea27c21af3",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,7 +22,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_00265DA0Fv": "0x00265DA0",
+    "__ct__13CC_CVector_28Fv": "0x00265DA0",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",
@@ -70,7 +70,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_002B2DC0Fv": "0x002B2DC0",
+    "__ct__25CC_CPlayer3DNormalCamera3Fv": "0x002B2DC0",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",
@@ -94,7 +94,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_002D6980Fv": "0x002D6980",
+    "__ct__13CC_CVector_44Fv": "0x002D6980",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",
@@ -118,7 +118,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_002D6FC0Fv": "0x002D6FC0",
+    "__ct__25CC_CPlayer3DForwardCameraFv": "0x002D6FC0",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",
@@ -142,7 +142,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_002B0D90Fv": "0x002B0D90",
+    "__ct__27CC_CPlayer2DNormalCameraNewFv": "0x002B0D90",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",
@@ -166,7 +166,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_003008D0Fv": "0x003008D0",
+    "__ct__19CC_CSonicPathCameraFv": "0x003008D0",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",
@@ -214,7 +214,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_00323160Fv": "0x00323160",
+    "__ct__13CC_CVector_53Fv": "0x00323160",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",
@@ -262,7 +262,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_00328B60Fv": "0x00328B60",
+    "__ct__13CC_CVector_55Fv": "0x00328B60",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",
@@ -286,7 +286,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_0032A010Fv": "0x0032A010",
+    "__ct__13CC_CVector_56Fv": "0x0032A010",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",
@@ -334,7 +334,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_003F2830Fv": "0x003F2830",
+    "__ct__13CC_CVector_73Fv": "0x003F2830",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",
@@ -358,7 +358,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_004E13F0Fv": "0x004E13F0",
+    "__ct__13CC_CVector_91Fv": "0x004E13F0",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",
@@ -382,7 +382,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_0027DE20Fv": "0x0027DE20",
+    "__ct__13CC_CVector_35Fv": "0x0027DE20",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",
@@ -406,7 +406,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_002ABB20Fv": "0x002ABB20",
+    "__ct__13CC_CVector_39Fv": "0x002ABB20",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",
@@ -430,7 +430,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_002DC710Fv": "0x002DC710",
+    "__ct__13CC_CVector_46Fv": "0x002DC710",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",
@@ -454,7 +454,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_0035B040Fv": "0x0035B040",
+    "__ct__13CC_CVector_59Fv": "0x0035B040",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",
@@ -478,7 +478,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_00361AB0Fv": "0x00361AB0",
+    "__ct__13CC_CVector_62Fv": "0x00361AB0",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",
@@ -550,7 +550,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_0016F310Fv": "0x0016F310",
+    "__ct__12CC_CVector_5Fv": "0x0016F310",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",
@@ -862,7 +862,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_001F5EE0Fv": "0x001F5EE0",
+    "__ct__13CC_CVector_14Fv": "0x001F5EE0",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",
@@ -910,7 +910,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_0035D080Fv": "0x0035D080",
+    "__ct__13CC_CVector_60Fv": "0x0035D080",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",
@@ -982,7 +982,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_0042DBC0Fv": "0x0042DBC0",
+    "__ct__13CC_CVector_78Fv": "0x0042DBC0",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",
@@ -1006,7 +1006,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_0043D6D0Fv": "0x0043D6D0",
+    "__ct__13CC_CVector_81Fv": "0x0043D6D0",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",
@@ -1078,7 +1078,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_001B6A40Fv": "0x001B6A40",
+    "__ct__22CC_CSonicStateJumpBallFv": "0x001B6A40",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",
@@ -1102,7 +1102,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_001B4F10Fv": "0x001B4F10",
+    "__ct__12CC_CVector_7Fv": "0x001B4F10",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",
@@ -1462,7 +1462,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_001BB2C0Fv": "0x001BB2C0",
+    "__ct__26CC_CSonicStateHomingAttackFv": "0x001BB2C0",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",
@@ -1486,7 +1486,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_001BBDC0Fv": "0x001BBDC0",
+    "__ct__12CC_CVector_8Fv": "0x001BBDC0",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",
@@ -1582,7 +1582,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_00206990Fv": "0x00206990",
+    "__ct__13CC_CVector_16Fv": "0x00206990",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",
@@ -1606,7 +1606,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_002072B0Fv": "0x002072B0",
+    "__ct__13CC_CVector_17Fv": "0x002072B0",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",
@@ -1630,7 +1630,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_00694210Fv": "0x00694210",
+    "__ct__34CC_CPlayerSpeedStateReactionAttackFv": "0x00694210",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",
@@ -1654,7 +1654,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_00694E90Fv": "0x00694E90",
+    "__ct__13CC_CVector_96Fv": "0x00694E90",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",
@@ -1678,7 +1678,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_00207790Fv": "0x00207790",
+    "__ct__13CC_CVector_18Fv": "0x00207790",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",
@@ -2278,7 +2278,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_0046FBC0Fv": "0x0046FBC0",
+    "__ct__13CC_CVector_83Fv": "0x0046FBC0",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",
@@ -2302,7 +2302,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_0047D6E0Fv": "0x0047D6E0",
+    "__ct__35CC_CSonicStateHangOnFerrisWheelJumpFv": "0x0047D6E0",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",
@@ -2374,7 +2374,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_00483FC0Fv": "0x00483FC0",
+    "__ct__13CC_CVector_84Fv": "0x00483FC0",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",
@@ -2470,7 +2470,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_004D9FF0Fv": "0x004D9FF0",
+    "__ct__28CC_CSonicStateHomingAttackDGFv": "0x004D9FF0",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",
@@ -2494,7 +2494,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_004D9290Fv": "0x004D9290",
+    "__ct__13CC_CVector_89Fv": "0x004D9290",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",
@@ -2518,7 +2518,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_004DB530Fv": "0x004DB530",
+    "__ct__13CC_CVector_90Fv": "0x004DB530",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",
@@ -3166,7 +3166,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_00496AC0Fv": "0x00496AC0",
+    "__ct__13CC_CVector_86Fv": "0x00496AC0",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",
@@ -3190,7 +3190,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__ct__11CC_004C7F60Fv": "0x004C7F60",
+    "__ct__13CC_CVector_87Fv": "0x004C7F60",
     "__nw__FUi": "0x000D6BD0",
     "__vt__13std_bad_alloc": "0x0084A6B0",
     "__vt__13std_exception": "0x0084A6A0",

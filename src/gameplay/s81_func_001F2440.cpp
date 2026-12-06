@@ -31,16 +31,16 @@ struct OwnB {
     ~OwnB() { func_0064C8B0(p, 1); }
 };
 class CVector { public: char pad[0xC]; virtual ~CVector() {} };
-class CD_001F2440 {
+class CD_CVector_31 {
 public:
     Ref a;
     OwnB b;
     char pad[8];
     CVector v;
-    ~CD_001F2440();
+    ~CD_CVector_31();
     static void operator delete(void* p) { func_000D6BF0(p); }
 };
-CD_001F2440::~CD_001F2440() {
+CD_CVector_31::~CD_CVector_31() {
         if (b.p) func_0064CB60(b.p);
         Obj* o = a.p;
         func_0054A410(o->f98);

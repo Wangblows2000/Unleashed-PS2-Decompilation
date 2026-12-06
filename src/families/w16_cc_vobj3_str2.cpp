@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x002CCBA0 (352 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: copy constructor of CC_002CCBA0 = {three CVector (vptr +0xC; data = CC_001F9760 with an
+// Family template: copy constructor of CC_CVector_43 = {three CVector (vptr +0xC; data = CC_001F9760 with an
 // out-of-line copy constructor) at 0, +0x10, +0x20; two MSL strings at +0x30, +0x3C (inline copy constructor:
 // short form copied as 12 raw bytes, long form reserved through func_000DD1C0 and filled through the w16 replace
 // func_000DCE20)}. Roles TENTATIVE.
-// SYMBOL: __ct__11CC_002CCBA0FRC11CC_002CCBA0
+// SYMBOL: __ct__13CC_CVector_43FRC13CC_CVector_43
 #include "common.h"
 #ifndef DEF_W16STR_TAGFWD
 #define DEF_W16STR_TAGFWD
@@ -63,13 +63,13 @@ struct CVector {
     virtual ~CVector() {}
 };
 #endif
-struct CC_002CCBA0 {
+struct CC_CVector_43 {
     CVector a;
     CVector b;
     CVector c;
     W16CStrM s1;
     W16CStrM s2;
-    CC_002CCBA0(const CC_002CCBA0& o);
+    CC_CVector_43(const CC_CVector_43& o);
 };
-CC_002CCBA0::CC_002CCBA0(const CC_002CCBA0& o) : a(o.a), b(o.b), c(o.c), s1(o.s1), s2(o.s2) {}
+CC_CVector_43::CC_CVector_43(const CC_CVector_43& o) : a(o.a), b(o.b), c(o.c), s1(o.s1), s2(o.s2) {}
 #endif

@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_4a60d9c0_164.cpp",
  "template_sha256": "cf93889848c9585f7eeef8dd9f83863ad9deba1f4695cd9421fae975d635f8ad",
  "generated_source": "src/families/w1_a2_4a60d9c0_164.cpp",
- "generated_source_sha256": "6028b6e934056cfdb83834ee690722be044a8a81da8292c2f33e0dcbca917ff3",
+ "generated_source_sha256": "e427596c64c083b684a6f3fb8a4b32bafbcd7e0c37f15a231dc4de16641732ab",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -114,7 +114,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000F4F80Fv": "0x000F4F80",
+    "__dt__20CD_CStateMachineBaseFv": "0x000F4F80",
     "__vt__18CShakeCameraPlugin": "0x008527E0",
     "__vt__32CStateMachine_CShakeCameraPlugin": "0x0084A840",
     "__vt__7CVector": "0x0084A2C0"

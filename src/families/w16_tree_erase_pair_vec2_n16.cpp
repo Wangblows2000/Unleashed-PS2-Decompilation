@@ -6,7 +6,7 @@
 // Family template: MSL red-black tree subtree destroy (erase(x) { erase(x->left); erase(x->right);
 // value_alloc().destroy(&x->value); node_alloc().deallocate(x, 1); }, node {left 0, right 4, parent 8, value 0x10})
 // for a map<K, V> with node value at +0x10 (node {left, right, parent, word}) and K, V the same polymorphic 16-byte class CVector {3 words; vptr at +0xC; inline empty virtual destructor}: pair = {CVector first; CVector second at +0x10};
-// value_type pair CD_00110170 has an out-of-line destructor. Same two-level recursion pattern as
+// value_type pair CD_CVector_3 has an out-of-line destructor. Same two-level recursion pattern as
 // w8_msl_tree_strfunc_erase (level 1: getters 00194760/00194710 and ~pair called; level 2: destroy 00194720 and deallocate
 // 00194700 called, recursion calls itself), written out explicitly (reconstruction device). Level 0 inlines ~pair:
 // `if (&value)` around explicit member destructor calls (each inlined destructor adds its own `this` check).
@@ -23,22 +23,22 @@ struct CVector {
     virtual ~CVector() {}
 };
 #endif
-struct CD_00110170 {
+struct CD_CVector_3 {
     CVector first;
     CVector second;
-    ~CD_00110170();
+    ~CD_CVector_3();
 };
 struct W16Node_00194480 {
     W16Node_00194480* left;
     W16Node_00194480* right;
     W16Node_00194480* parent;
     u32 color;
-    CD_00110170 value;
+    CD_CVector_3 value;
 };
 struct W16Tree_00194480;
 extern "C" void* func_00194760(W16Tree_00194480* t);
 extern "C" void* func_00194710(W16Tree_00194480* t);
-extern "C" void func_00194720(void* alloc, CD_00110170* p);
+extern "C" void func_00194720(void* alloc, CD_CVector_3* p);
 extern "C" void func_00194700(void* alloc, W16Node_00194480* p, u32 n);
 extern "C" void func_00194480(W16Tree_00194480* t, W16Node_00194480* n);
 
@@ -52,7 +52,7 @@ inline void w16_erase1_00194480(W16Tree_00194480* t, W16Node_00194480* n) {
     if (n->left) w16_erase2_00194480(t, n->left);
     if (n->right) w16_erase2_00194480(t, n->right);
     func_00194760(t);
-    n->value.~CD_00110170();
+    n->value.~CD_CVector_3();
     func_00194710(t);
     operator delete(n);
 }

@@ -1,6 +1,6 @@
 #include "common.h"
 // Picks the first of three slots whose id is not already present in the 0x30-stride table; stores it in D_00872CF0 (TENTATIVE).
-struct CD_000DB3D0 { char pad[0xC]; CD_000DB3D0(); ~CD_000DB3D0(); };
+struct CD_CVector { char pad[0xC]; CD_CVector(); ~CD_CVector(); };
 struct T102K { int id; char pad[0x2C]; };
 struct T102E { int a; int b; char pad[0x2C]; };
 struct T102S { char pad[0x1A8]; T102K k[3]; char pad2[0x5B0 - 0x238]; char m5B0[0x728 - 0x5B0]; T102E e[3]; };
@@ -10,8 +10,8 @@ extern "C" int func_000EB880(void* p);
 extern "C" f32 func_000E73C0(int a);
 extern "C" void* func_000E77B0();
 extern "C" void* func_000EE320(void* p);
-extern "C" CD_000DB3D0 CVector_Construct(void* p);
-extern "C" int func_00116020(void* m, int a, const CD_000DB3D0* t, f32 f);
+extern "C" CD_CVector CVector_Construct(void* p);
+extern "C" int func_00116020(void* m, int a, const CD_CVector* t, f32 f);
 extern "C" int func_000EE170(T102S* self) {
     if (func_000EB880(D_0087F7B0)) return 0;
     int flag = 0;

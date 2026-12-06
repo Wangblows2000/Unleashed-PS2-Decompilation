@@ -22,11 +22,11 @@ static inline void* w94() {
     if (!D_00872CD8) { if (!D_00872C48) { TMainTask_Construct(D_00877120); func_00539F80(D_00877120, (void*)TMainTask_Destruct, D_00891480); D_00872C48 = 1; } D_00872CD8 = (S94W*)D_00877120; }
     return func_000E5540(D_00872CD8, 0x11);
 }
-class CC_000E4520 { public: char pad[4]; u16 flags; char pad2[0x16]; virtual void v0() {} CC_000E4520(void* a); };
-class CParticleState : public CC_000E4520 {
+class CC_TObject { public: char pad[4]; u16 flags; char pad2[0x16]; virtual void v0() {} CC_TObject(void* a); };
+class CParticleState : public CC_TObject {
 public:
     s32 f20;
-    CParticleState(void* v, s32 a) : CC_000E4520(v) { f20 = a; flags |= 8; }
+    CParticleState(void* v, s32 a) : CC_TObject(v) { f20 = a; flags |= 8; }
     virtual void v0() {}
 };
 class CSonicEffectWalk : public CParticleState {

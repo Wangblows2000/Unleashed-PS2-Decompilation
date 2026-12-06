@@ -35,15 +35,15 @@ struct CC_001FE730 : B16 { CC_001FE730(s32); };
 struct CC_001FE6E0 : B16 { CC_001FE6E0(); };
 struct CC_001FE960 : B16 { CC_001FE960(s32); };
 struct Q { f32 x, y, z, w; };
-struct CC_00595780;
-struct CC_0020EFE0;
+struct CC_hkpCapsuleShape;
+struct CC_CCharacterProxy;
 struct E { s32 w0; char name[0x20]; f32 f24, f28, f2C, f30, f34, f38, f3C; u8 p40[0x10]; s32 w50; };
 struct S0 { u8 p0[0x20]; };
 struct SB { u8 b[0x4D0 - 0x20]; };
 struct S : S0, SB {
     M m4D0; u8 p510[0x530 - 0x510]; Q q530; u8 p540[0x594 - 0x540];
     void* p594; u8 p598[0x998 - 0x598]; s32 w998; u8 p99C[0xBA0 - 0x99C]; u8 uBA0[0xFEC - 0xBA0];
-    s32 aFEC[2]; CC_00595780* aFF4[2]; s32 aFFC[2]; CC_00595780* p1004; CC_0020EFE0* p1008; u8 p100C[0x1080 - 0x100C];
+    s32 aFEC[2]; CC_hkpCapsuleShape* aFF4[2]; s32 aFFC[2]; CC_hkpCapsuleShape* p1004; CC_CCharacterProxy* p1008; u8 p100C[0x1080 - 0x100C];
     u8 u1080[4]; s32 u1084; L* u1088;
 };
 extern "C" void func_0098C600(void*, L*, s32, L*);
@@ -67,14 +67,14 @@ extern "C" void func_001F7BD0(S*, s32, s32);
 extern "C" void* func_00989550(u32);
 extern "C" void* func_000D6BD0(u32);
 extern "C" s32 func_00989520();
-struct CC_00595780 {
+struct CC_hkpCapsuleShape {
     u8 pad[0x40];
-    CC_00595780(const CC_00989530&, const CC_00989530&, f32);
+    CC_hkpCapsuleShape(const CC_00989530&, const CC_00989530&, f32);
     void* operator new(unsigned int n) { return func_00989550(n); }
 };
-struct CC_0020EFE0 {
+struct CC_CCharacterProxy {
     u8 pad[0x1B0];
-    CC_0020EFE0(SB*, CC_00595780*, const void*, const void*, void*, s32);
+    CC_CCharacterProxy(SB*, CC_hkpCapsuleShape*, const void*, const void*, void*, s32);
     void* operator new(unsigned int n) { return func_000D6BD0(n); }
 };
 extern "C" void func_00213000(void*, f32);
@@ -86,7 +86,7 @@ extern "C" void func_00989490(CC_009894F0*, const void*);
 extern "C" void func_00989460(CC_009894C0*, const void*);
 extern "C" void func_00985630(S*, E*, CC_009894F0*);
 extern "C" s32 func_001FEE70(const B16&, const B16&);
-extern "C" s32 func_0023AD70(S*, const CO_0098B680_0098C4C0&, CC_00595780*, s32, CC_009894F0*);
+extern "C" s32 func_0023AD70(S*, const CO_0098B680_0098C4C0&, CC_hkpCapsuleShape*, s32, CC_009894F0*);
 extern "C" void func_0023B100(S*, s32, s32, s32);
 extern "C" void func_0023B0A0(S*, s32);
 extern "C" void func_00987610(S*, s32, s32);
@@ -122,7 +122,7 @@ static inline void setupParts(S* s) {
         else q = func_001FEE70(CC_001FE730(0x12), CC_001FE960(0x10));
         CC_00989530 lo(e->f24, e->f28, e->f2C, 0.0f);
         CC_00989530 hi(e->f30, e->f34, e->f38, 0.0f);
-        s->aFF4[e->w0] = new CC_00595780(lo, hi, e->f3C);
+        s->aFF4[e->w0] = new CC_hkpCapsuleShape(lo, hi, e->f3C);
         s->aFEC[e->w0] = func_0023AD70(s, CO_0098B680_0098C4C0(e->name), s->aFF4[e->w0], q, &m2);
         func_0023B100(s, 1, s->aFEC[e->w0], 0);
         s->aFFC[e->w0] = 1;
@@ -130,9 +130,9 @@ static inline void setupParts(S* s) {
 }
 extern "C" void func_00988A30(S* s) {
     func_001F7BD0(s, 2, 0x10003E8);
-    s->p1004 = new CC_00595780(CC_00989530(0.0f, 0.0f, 0.0f, 0.0f), CC_00989530(0.0f, 1.0f, 0.0f, 0.0f), 0.01f);
+    s->p1004 = new CC_hkpCapsuleShape(CC_00989530(0.0f, 0.0f, 0.0f, 0.0f), CC_00989530(0.0f, 1.0f, 0.0f, 0.0f), 0.01f);
     void* g = D_00872FA4;
-    CC_0020EFE0* p = new CC_0020EFE0(s, s->p1004, D_007C2DD0, D_007C2DC0, g, func_00989520());
+    CC_CCharacterProxy* p = new CC_CCharacterProxy(s, s->p1004, D_007C2DD0, D_007C2DC0, g, func_00989520());
     s->p1008 = p;
     func_00213000(p, 0.1f);
     func_002115A0(s->p1008, CO_00989500_00985050(0.0f, 0.0f, 0.0f));

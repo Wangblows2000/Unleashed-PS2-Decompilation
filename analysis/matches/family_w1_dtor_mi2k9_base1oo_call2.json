@@ -2,7 +2,7 @@
  "template": "src/templates/w1_dtor_mi2k9_base1oo_call2.cpp",
  "template_sha256": "1bcd47f24985111637c20b040a85b91f1d2f45671fb968d09ce6c9439198e933",
  "generated_source": "src/families/w1_dtor_mi2k9_base1oo_call2.cpp",
- "generated_source_sha256": "af8cd4a970b6fbe8bd4d10c5e354f680486a89491a9b43cee857d339179c48f5",
+ "generated_source_sha256": "21ab7e05ef9815fbd2a73d7de2b21d433aa9e34eddf7b45123792d2d7e14bdcf",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -23,7 +23,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_001089E0Fv": "0x001089E0",
+    "__dt__10CD_GimmickFv": "0x001089E0",
     "__vt__12GimExplosion": "0x00856E30",
     "func_003CED20": "0x003CED20",
     "func_003CEEF0": "0x003CEEF0"
@@ -44,7 +44,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_001089E0Fv": "0x001089E0",
+    "__dt__10CD_GimmickFv": "0x001089E0",
     "__vt__15GimEntrWarpGate": "0x0085C050",
     "func_001F8110": "0x001F8110",
     "func_004C6AC0": "0x004C6AC0"

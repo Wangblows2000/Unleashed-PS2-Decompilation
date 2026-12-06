@@ -2,7 +2,7 @@
  "template": "src/templates/w14_dt_v_base1oo_release_ptr_array_count.cpp",
  "template_sha256": "8c6254ba2f45105f44c63fe0ca854b5da37878bac32bb315f0d6bd040c558a01",
  "generated_source": "src/families/w14_dt_v_base1oo_release_ptr_array_count.cpp",
- "generated_source_sha256": "3c6008388fcaa21ef92c5b53ba611eae705cdf7273bd6d18b43a9cd5889ae294",
+ "generated_source_sha256": "f8f3f8ae8ba8ccb044180d7d0f11bdacc76535dcf01ee3b9cd3eab1eea5ad981",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -23,7 +23,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000E45D0Fv": "0x000E45D0",
+    "__dt__10CD_TObjectFv": "0x000E45D0",
     "__vt__18BossIceWallManager": "0x0086D420"
    },
    "original_bytes_sha256": "ff6cc56c4694ec825ee48a75bcc6b924dd648b913671fd403c0c56a5921d2bf3",

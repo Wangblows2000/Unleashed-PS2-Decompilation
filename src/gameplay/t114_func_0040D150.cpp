@@ -20,7 +20,7 @@ public:
     CO_000E9C70_000E9A10& f(S* s);
     CO_000E9C70_000E9A10& g(const CO_000E9BA0_000E8710& x) { return func_000E9A80(this, x); }
 };
-class CC_003B3F00 { public: CC_003B3F00(const CO_000E9C70_000E9A10& x); char pad[0x54]; };
+class CC_CsdDisp { public: CC_CsdDisp(const CO_000E9C70_000E9A10& x); char pad[0x54]; };
 struct S { char pad[0x38]; s32 w38; char pad3c[4]; s32 w40; char pad44[0xC]; char* p50; };
 extern "C" {
 extern char D_007A6CD8[];
@@ -41,9 +41,9 @@ void func_000E5300(void*);
 void func_000E52F0(void*, s32);
 void func_0040D490(void*, CC_00222DC0*);
 void func_0040D370(void*, CC_000EA2A0*);
-void func_000EA170(void*, CC_003B3F00*);
+void func_000EA170(void*, CC_CsdDisp*);
 void* func_000E77B0();
-void func_001ED930(void*, CC_003B3F00*);
+void func_001ED930(void*, CC_CsdDisp*);
 void* func_00364F90();
 void func_00365180(void*);
 void func_003651B0(void*, s32, s32);
@@ -66,7 +66,7 @@ extern "C" void MLoad_vfunc00(S* self) {
     func_0040D490(self->p50 + 8, new CC_00222DC0);
     func_0040D370(self->p50, new CC_000EA2A0);
     func_000EA170(self->p50 + 0x10, 0);
-    CC_003B3F00* d = new CC_003B3F00(CO_000E9C70_000E9A10().f(self).g(CO_000E9BA0_000E8710(self->p50 + 8)));
+    CC_CsdDisp* d = new CC_CsdDisp(CO_000E9C70_000E9A10().f(self).g(CO_000E9BA0_000E8710(self->p50 + 8)));
     func_000EA170(self->p50 + 0x10, d);
     func_001ED930(func_000E77B0(), d);
     func_00365180(func_00364F90());

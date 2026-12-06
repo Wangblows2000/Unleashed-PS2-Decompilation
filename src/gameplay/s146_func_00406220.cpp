@@ -13,7 +13,7 @@ extern "C" void* D_00873C08;
 extern "C" s8 D_00872C60;
 extern "C" s32 D_00815CA0[4];
 class CVector { public: char pad[0xC]; virtual ~CVector() {} };
-class CD_00406220 {
+class CD_CVector_83 {
 public:
     char pad0[4];
     char* p4;
@@ -24,10 +24,10 @@ public:
     char pad24[0xC];
     CVector m30;
     CVector m40;
-    ~CD_00406220();
+    ~CD_CVector_83();
     void operator delete(void* p) { func_000D6BF0(p); }
 };
-CD_00406220::~CD_00406220() {
+CD_CVector_83::~CD_CVector_83() {
     s32 s1 = D_00815CA0[0];
     if (n20 != *(volatile s32*)&D_00815CA0[0]) {
         if (!D_00873C08) {

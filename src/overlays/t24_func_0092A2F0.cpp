@@ -36,9 +36,9 @@ public:
     virtual void a5(); virtual void a6(); virtual void a7(); virtual void a8(); virtual void a9();
 };
 class UnkB2_0092A2F0 { public: char pad[0x28]; virtual void w0(); };
-class CC_00277820 : public UnkX_0092A2F0, public UnkB2_0092A2F0 {
+class CC_Enemy_2 : public UnkX_0092A2F0, public UnkB2_0092A2F0 {
 public:
-    CC_00277820(s32 a, f32 b, f32 c);
+    CC_Enemy_2(s32 a, f32 b, f32 c);
 };
 extern "C" C_008621F8 func_001F9D00(void* m);
 extern "C" Q92A2F0 func_001F8B90(void* m);
@@ -46,7 +46,7 @@ extern "C" void func_00278B40(void* self, const C_008621F8& v);
 extern "C" void func_00278BB0(void* self, Q92A2F0* q);
 extern "C" void func_0092A660(void* self);
 extern "C" void func_0092A6F0(void* self, s32 a);
-class CThunderSword : public CC_00277820 {
+class CThunderSword : public CC_Enemy_2 {
 public:
     char p0[0x4D0 - 0x4C];
     u8 u4d0[0x40];
@@ -69,7 +69,7 @@ public:
     virtual ~CThunderSword();
 };
 CThunderSword::CThunderSword(s32 a, void* m, s32 b, s32 c, s32 d)
-    : CC_00277820(0, 1.0f, 0.0f), u590(0), u594(0), u598(0), u59c(c), u5a0(1), u5a4(1), u5a8(0),
+    : CC_Enemy_2(0, 1.0f, 0.0f), u590(0), u594(0), u598(0), u59c(c), u5a0(1), u5a4(1), u5a8(0),
       u5ac(a), u5b0(b), u5b8(0), m600(0, 1) {
     func_00109F00(T24Mgr3(), 1, (UnkB2_0092A2F0*)this);
     func_00278B40(this, func_001F9D00(m));

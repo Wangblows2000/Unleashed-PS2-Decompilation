@@ -7,7 +7,7 @@
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: shared-flag
 // release (u8 flag at +3952; global count D_0087420C; func_008D7790(&D_00983790) when it reaches zero; global u8 D_00874208
 // cleared; flag cleared), then func_00923EF0(this) if the word at +4044 is set. Members: +3956 of class CStateMachine_EnmSpookyMaster (vptr +0, inline empty destructor) : CD_008E44F0 (out of
-// line, flags 0) and +4048 of class CD_002F6F40 (out of line, flags -1). Class names are placeholders.
+// line, flags 0) and +4048 of class CD_CVector_56 (out of line, flags -1). Class names are placeholders.
 // SYMBOL: __dt__15EnmSpookyMasterFv
 #include "common.h"
 extern s32 D_0087420C;
@@ -40,9 +40,9 @@ struct CD_00920B30 : UnkP_00923E00, UnkQ_00923E00 {
 #endif
 #ifndef DEF_CD_002F6F40
 #define DEF_CD_002F6F40
-struct CD_002F6F40 {
+struct CD_CVector_56 {
     u32 unk0;
-    ~CD_002F6F40();
+    ~CD_CVector_56();
 };
 #endif
 #ifndef DEF_CD_008E44F0
@@ -67,7 +67,7 @@ struct EnmSpookyMaster : CD_00920B30 {
 #if 4048 - 4044 - 4 > 0
     u8 pad4[4048 - 4044 - 4];
 #endif
-    CD_002F6F40 m2;
+    CD_CVector_56 m2;
     virtual ~EnmSpookyMaster();
 };
 EnmSpookyMaster::~EnmSpookyMaster() {

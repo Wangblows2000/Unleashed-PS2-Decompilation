@@ -3,13 +3,13 @@
 
 /* SLUS_218.46 0x00401D40 (260 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of GimSonicReactionPlate (vtable 00857B50) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimSonicReactionPlate (vtable 00857B50) : CD_Gimmick (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body:
 // func_00402050(this); func_00402100(this); then decrement the global count D_008735D8 and, if the global object
 // pointer D_008735D4 is set and the count reached zero, set bit 0 of its u16 at +4 and clear it; then the
 // shared-flag release (u8 flag at +368; global count D_008735E0; func_000FAF80(&D_00891F60) at zero; global
 // u8 D_008735DC cleared; flag cleared). Members (out of line, flags -1; classes fixed by address):
-// CD_003D7AE0 at +448, CD_000DA130 at +480, CD_003D7EA0 at +504. Class names are placeholders.
+// CD_NNModel at +448, CD_NNTexList at +480, CD_NNMotion at +504. Class names are placeholders.
 // SYMBOL: __dt__21GimSonicReactionPlateFv
 #include "common.h"
 extern "C" void func_00402050(void* self);
@@ -26,15 +26,15 @@ extern u8 D_008735DC;
 extern "C" void func_000FAF80(void* p);
 #ifndef DEF_CD_003D7AE0
 #define DEF_CD_003D7AE0
-struct CD_003D7AE0 { u8 d[4]; ~CD_003D7AE0(); };
+struct CD_NNModel { u8 d[4]; ~CD_NNModel(); };
 #endif
 #ifndef DEF_CD_000DA130
 #define DEF_CD_000DA130
-struct CD_000DA130 { u8 d[4]; ~CD_000DA130(); };
+struct CD_NNTexList { u8 d[4]; ~CD_NNTexList(); };
 #endif
 #ifndef DEF_CD_003D7EA0
 #define DEF_CD_003D7EA0
-struct CD_003D7EA0 { u8 d[4]; ~CD_003D7EA0(); };
+struct CD_NNMotion { u8 d[4]; ~CD_NNMotion(); };
 #endif
 struct UnkP_00401D40 {
     u8 unk0[0x1C];
@@ -55,25 +55,25 @@ struct UnkQ_00401D40 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_00401D40, UnkQ_00401D40 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_00401D40, UnkQ_00401D40 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimSonicReactionPlate : CD_001089E0 {
+struct GimSonicReactionPlate : CD_Gimmick {
     u8 pad0[368 - 0x4C];
     u8 flag;
 #if 448 - (368 + 1) > 0
     u8 pad1[448 - (368 + 1)];
 #endif
-    CD_003D7AE0 m0;
+    CD_NNModel m0;
 #if 480 - (448 + 4) > 0
     u8 pad2[480 - (448 + 4)];
 #endif
-    CD_000DA130 m1;
+    CD_NNTexList m1;
 #if 504 - (480 + 4) > 0
     u8 pad3[504 - (480 + 4)];
 #endif
-    CD_003D7EA0 m2;
+    CD_NNMotion m2;
     virtual ~GimSonicReactionPlate();
 };
 GimSonicReactionPlate::~GimSonicReactionPlate() {

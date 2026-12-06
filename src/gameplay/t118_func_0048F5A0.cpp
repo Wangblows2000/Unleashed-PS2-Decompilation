@@ -50,23 +50,23 @@ struct CO_000DCC90_000D2760 {
 class CC_001FA490 { public: char b[0x40]; CC_001FA490(const CC_001FA490&); };
 extern CC_001FA490 D_007C2DE0;
 extern "C" CC_001FA490 func_001FA500(CC_001FA490* a, CC_001FA490* b);
-class CC_000DACB0 { public: virtual void v0(); virtual void v1(); virtual void v2(int); char pad[0x13C]; CC_000DACB0(); };
-class CC_000DA100 { public: char pad[0x18]; CC_000DA100(); };
-class CC_000D2930 { public: char pad[0x30]; CC_000D2930(); };
-extern "C" void func_000DA520(CC_000DA100* p, CC_000DACB0* q, char* r);
+class CC_NNMotionObject { public: virtual void v0(); virtual void v1(); virtual void v2(int); char pad[0x13C]; CC_NNMotionObject(); };
+class CC_NNTexList { public: char pad[0x18]; CC_NNTexList(); };
+class CC_DisplayerBase_2 { public: char pad[0x30]; CC_DisplayerBase_2(); };
+extern "C" void func_000DA520(CC_NNTexList* p, CC_NNMotionObject* q, char* r);
 class CVector { public: f32 x, y, z; virtual ~CVector(); CVector() { func_001F94C0(this); } };
 class B1 { public: char pad[0x1C]; virtual void u0(); virtual void k1(); virtual void k2(); virtual void k3(); virtual void k4(); virtual void k5(); virtual void k6(); virtual void k7(); virtual void k8(); virtual void k9(); };
 class B2 { public: char pad[0x28]; virtual void w0(); };
-class CC_0023ABD0 : public B1, public B2 { public: char f4C[4]; CC_0023ABD0(void* r); };
+class CC_CGameObject3D : public B1, public B2 { public: char f4C[4]; CC_CGameObject3D(void* r); };
 class CSonicBossShot;
 extern "C" s32 func_0023AD70(CSonicBossShot* s, const CO_000DCC90_000D2760& n, s32 a, s32 b, const CC_001FA490& m);
-class CSonicBossShot : public CC_0023ABD0 {
+class CSonicBossShot : public CC_CGameObject3D {
 public:
-    CC_000DACB0 m50;
-    CC_000DA100 m190;
+    CC_NNMotionObject m50;
+    CC_NNTexList m190;
     s32 f1A8;
     s32 f1AC;
-    CC_000D2930 m1B0;
+    CC_DisplayerBase_2 m1B0;
     CC_001FA490 m1E0;
     CC_001FA490 m220;
     s32 f260;
@@ -77,7 +77,7 @@ public:
     virtual void u0();
     CSonicBossShot(s32 a);
 };
-CSonicBossShot::CSonicBossShot(s32 a) : CC_0023ABD0(func_000E5540(get1(), 7)), f1A8(0), f1AC(a),
+CSonicBossShot::CSonicBossShot(s32 a) : CC_CGameObject3D(func_000E5540(get1(), 7)), f1A8(0), f1AC(a),
     m1E0(D_007C2DE0), m220(D_007C2DE0), f260(-1), f280(0), f284(0) {
     func_00109F00(get2(), 1, (B2*)this);
     void* s0 = func_001F7DA0(0x12);

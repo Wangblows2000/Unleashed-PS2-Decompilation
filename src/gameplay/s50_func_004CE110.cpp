@@ -19,12 +19,12 @@ static inline void* getp() {
     }
     return func_000E5540(D_00872CD8, 3);
 }
-class CC_000E4520 { public: char pad[0x1C]; virtual void v0() {} CC_000E4520(void* p); };
-class StaticGimEvilBox : public CC_000E4520 {
+class CC_TObject { public: char pad[0x1C]; virtual void v0() {} CC_TObject(void* p); };
+class StaticGimEvilBox : public CC_TObject {
 public:
   virtual void v0() {}
   StaticGimEvilBox();
 };
-StaticGimEvilBox::StaticGimEvilBox() : CC_000E4520(getp()) {
+StaticGimEvilBox::StaticGimEvilBox() : CC_TObject(getp()) {
     StaticGimEvilBox_CreateShapes(this);
 }

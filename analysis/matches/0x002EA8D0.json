@@ -11,14 +11,14 @@
   "reasons": [],
   "symbols": {
     "D_008732BC": "0x008732BC",
-    "__ct__11CC_000E4520Fv": "0x000E4520",
+    "__ct__10CC_TObjectFv": "0x000E4520",
     "__vt__16CEnemiesNutsPool": "0x00853C00"
   },
   "relocations": [
     {
       "offset": "0xc",
       "type": "R_MIPS_26",
-      "symbol": "__ct__11CC_000E4520Fv"
+      "symbol": "__ct__10CC_TObjectFv"
     },
     {
       "offset": "0x14",
@@ -63,11 +63,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "5e95f35e3e10da27488c2e4d8e41496f6d3522d007ba03858bdb85834377cae0",
     "source": "src/gameplay/t87_func_002EA8D0.cpp",
-    "source_sha256": "e187d351d6aae896dbb56e34f98865cf9bd9acf93ba22957b337ced270006ae4",
+    "source_sha256": "4d596ca6c5db04aa66c454ed863a88ba941a47381cda4eccada596a78f28a048",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "41d729822aeea902d0e8124cbba9a6cdf7aa47c56b8ed2bab01bc7ed644d6f0d",
+    "object_sha256": "a103d26b27f805d1a9744bcac2cd7e0c93cf42d534f1575f672bde9d35d90226",
     "compiled_function_sha256": "19375561950178e1b8eaff797647e9127083282f959096bda4077a416d954fc6"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

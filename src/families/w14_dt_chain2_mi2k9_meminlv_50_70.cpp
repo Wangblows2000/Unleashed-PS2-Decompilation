@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x00241210 (184 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of CPathObject (vtable 00850E40) : CTransformObject (inline empty destructor) : CD_0023AC20
+// Family template: MW C++ virtual destructor of CPathObject (vtable 00850E40) : CTransformObject (inline empty destructor) : CD_CGameObject3D
 // (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)), no body. Members at +0x50
 // and +0x70 of class CVector (16 bytes, vptr +0xC, inline empty destructor). Class names are placeholders.
@@ -35,13 +35,13 @@ struct UnkQ_00241210 {
 };
 #ifndef DEF_CD_0023AC20
 #define DEF_CD_0023AC20
-struct CD_0023AC20 : UnkP_00241210, UnkQ_00241210 {
-    virtual ~CD_0023AC20();
+struct CD_CGameObject3D : UnkP_00241210, UnkQ_00241210 {
+    virtual ~CD_CGameObject3D();
 };
 #endif
 #ifndef DEF_C_0084B520
 #define DEF_C_0084B520
-struct CTransformObject : CD_0023AC20 {
+struct CTransformObject : CD_CGameObject3D {
     u8 pad0[0x50 - 0x4C];
     CVector m0;
     u8 pad1[0x70 - 0x60];

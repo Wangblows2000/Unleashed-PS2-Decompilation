@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_d811a74d_172.cpp",
  "template_sha256": "6d5b5dca5f5674192c390df018284694068422423a1a030c735b1fe29089b360",
  "generated_source": "src/families/w1_a2_d811a74d_172.cpp",
- "generated_source_sha256": "dc1d8917e9a0f593495671e0cc50cac38700536c4f1cde06974c3c5d1c3c919a",
+ "generated_source_sha256": "ab31ca7cc40fce518e5b02cf67f111bdeba089fd855025a5f20b38419948aed4",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -138,8 +138,8 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000F4F80Fv": "0x000F4F80",
     "__dt__11CD_00169A80Fv": "0x00169A80",
+    "__dt__20CD_CStateMachineBaseFv": "0x000F4F80",
     "__vt__25CPlayerSpeedPostureCommon": "0x0084BA50",
     "__vt__27CPlayerSpeedPosture2DCommon": "0x00851980",
     "__vt__41CStateMachine_CPlayerSpeedPosture2DCommon": "0x0084FA40",

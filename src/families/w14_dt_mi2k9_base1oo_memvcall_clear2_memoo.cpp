@@ -3,16 +3,16 @@
 
 /* SLUS_218.46 0x004E1FE0 (148 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of CTransformGimmickOpt (vtable 0085D000) : CD_00473000 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of CTransformGimmickOpt (vtable 0085D000) : CD_CTransformGimmick (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: virtual slot 1
-// on the member at +896, then clear the words at +884 and +888. Member at +896 of class CD_0039BD80 (polymorphic,
+// on the member at +896, then clear the words at +884 and +888. Member at +896 of class CD_NNOptMotionObject (polymorphic,
 // vptr +0, destructor out of line, flags -1). Class names are placeholders; virtual names unknown.
 // SYMBOL: __dt__20CTransformGimmickOptFv
 #include "common.h"
 #ifndef DEF_CD_0039BD80
 #define DEF_CD_0039BD80
-struct CD_0039BD80 {
-    virtual ~CD_0039BD80();
+struct CD_NNOptMotionObject {
+    virtual ~CD_NNOptMotionObject();
     virtual void unk_v1();
 };
 #endif
@@ -35,11 +35,11 @@ struct UnkQ_004E1FE0 {
 };
 #ifndef DEF_CD_00473000
 #define DEF_CD_00473000
-struct CD_00473000 : UnkP_004E1FE0, UnkQ_004E1FE0 {
-    virtual ~CD_00473000();
+struct CD_CTransformGimmick : UnkP_004E1FE0, UnkQ_004E1FE0 {
+    virtual ~CD_CTransformGimmick();
 };
 #endif
-struct CTransformGimmickOpt : CD_00473000 {
+struct CTransformGimmickOpt : CD_CTransformGimmick {
     u8 pad0[884 - 0x4C];
     u32 w0;
 #if 888 - 884 - 4 > 0
@@ -49,7 +49,7 @@ struct CTransformGimmickOpt : CD_00473000 {
 #if 896 - 888 - 4 > 0
     u8 pad2[896 - 888 - 4];
 #endif
-    CD_0039BD80 m;
+    CD_NNOptMotionObject m;
     virtual ~CTransformGimmickOpt();
 };
 CTransformGimmickOpt::~CTransformGimmickOpt() {

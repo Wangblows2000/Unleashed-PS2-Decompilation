@@ -16,14 +16,14 @@ struct A1 {
 };
 struct A2 { char pad[0x28]; virtual void b0(); };
 struct V5A0 { virtual void v0(); virtual void v1(); char pad[0xC]; };
-class CD_004174B0 : public A1, public A2 {
+class CD_EnemyOpt : public A1, public A2 {
 public:
     char p4C[0x5A0 - 0x4C];
     V5A0 m5A0;
     char p5B0[0x990 - 0x5B0];
     u8 u990;
     char p991[0xA10 - 0x991];
-    ~CD_004174B0();
+    ~CD_EnemyOpt();
 };
 struct UnkSpCountedBase {
     long use_count_;
@@ -63,14 +63,14 @@ public:
     CD_00983B80 arr[2];
     virtual ~CNutsDarkGaiaThonicParam() {}
 };
-struct CD_002F6F40 { char pad[0x90]; ~CD_002F6F40(); };
+struct CD_CVector_56 { char pad[0x90]; ~CD_CVector_56(); };
 struct S11C0 { char pad[0x20]; C_0086FC70 v; };
 struct E1128 { s32 flag; R* p; };
 struct E12A0 { s32 id; s32 b; };
-class CD_000DAD50 { public: virtual ~CD_000DAD50(); virtual void v1(); char pad[0x14C]; };
-class CD_0039BD80 { public: virtual ~CD_0039BD80(); virtual void v1(); char pad[0x14C]; };
-struct CD_000DA130 { char pad[0x10]; ~CD_000DA130(); };
-extern "C" void func_000DA190(CD_000DA130*);
+class CD_NNMotionObject { public: virtual ~CD_NNMotionObject(); virtual void v1(); char pad[0x14C]; };
+class CD_NNOptMotionObject { public: virtual ~CD_NNOptMotionObject(); virtual void v1(); char pad[0x14C]; };
+struct CD_NNTexList { char pad[0x10]; ~CD_NNTexList(); };
+extern "C" void func_000DA190(CD_NNTexList*);
 extern "C" void func_000D6C10(void*);
 extern "C" void func_002AF3C0(void*);
 extern "C" void func_002AF400(void*, s32);
@@ -101,7 +101,7 @@ static inline void rel(R* p) {
         if (--p->c == 0) delete p;
     }
 }
-class BossDarkGaiaThonic : public CD_004174B0 {
+class BossDarkGaiaThonic : public CD_EnemyOpt {
 public:
     CD_0029BB80 mA10;
     CNutsDarkGaiaThonicParam mA90;
@@ -115,11 +115,11 @@ public:
     C_0086FC70 vD80;
     C_0086FC70 vD90;
     char pDA0[0x20];
-    CD_002F6F40 aDC0[4];
+    CD_CVector_56 aDC0[4];
     char p1000[0x50];
     C_0086FC70 v1050;
     C_0086FC70 v1060;
-    CD_002F6F40 m1070;
+    CD_CVector_56 m1070;
     char p1100[0x28];
     E1128 a1128[9];
     R* m1170;
@@ -142,9 +142,9 @@ public:
     UnkSharedPtr m1298;
     E12A0 a12A0[10];
     char p12F0[0x10];
-    CD_000DAD50 m1300;
-    CD_0039BD80 m1450;
-    CD_000DA130 m15A0;
+    CD_NNMotionObject m1300;
+    CD_NNOptMotionObject m1450;
+    CD_NNTexList m15A0;
     virtual ~BossDarkGaiaThonic();
     static void operator delete(void* p) { func_000D6BF0(p); }
 };

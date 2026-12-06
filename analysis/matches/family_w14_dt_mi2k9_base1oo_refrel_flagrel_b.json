@@ -2,7 +2,7 @@
  "template": "src/templates/w14_dt_mi2k9_base1oo_refrel_flagrel_b.cpp",
  "template_sha256": "9b7af278133478b232645a390fca19af87fd476974b311799c4312d2daf61139",
  "generated_source": "src/families/w14_dt_mi2k9_base1oo_refrel_flagrel_b.cpp",
- "generated_source_sha256": "e39b1d910f834e559122a51e97347fb0c8640f89239047172694e9ad5279f651",
+ "generated_source_sha256": "99f9d5f576281a9c05566bbb9e48df75718b84571ab9d6e630edec30539b71e6",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -26,7 +26,7 @@
     "D_00874440": "0x00874440",
     "D_0099D6B0": "0x0099D6B0",
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_00378480Fv": "0x00378480",
+    "__dt__16CD_EnemyShotBaseFv": "0x00378480",
     "__vt__24clsBossEggDragoonIceWall": "0x0086E9B0",
     "func_0098DC30": "0x0098DC30"
    },

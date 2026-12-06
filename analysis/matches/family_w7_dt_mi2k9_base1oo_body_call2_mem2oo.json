@@ -2,7 +2,7 @@
  "template": "src/templates/w7_dt_mi2k9_base1oo_body_call2_mem2oo.cpp",
  "template_sha256": "0755edb4e4821ff239c4e1e91ca6039e56b5fca2eb0faad227079639f327f6c7",
  "generated_source": "src/families/w7_dt_mi2k9_base1oo_body_call2_mem2oo.cpp",
- "generated_source_sha256": "f7049858f7ec19171da26c61e760cef3e8d1828cc2753afd83287ee9172a2c4f",
+ "generated_source_sha256": "e8ad0b6a9d285796de362ce1919e60077f101c2585e0546d6129d5aee4c6f738",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -23,9 +23,9 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000DA130Fv": "0x000DA130",
-    "__dt__11CD_001089E0Fv": "0x001089E0",
-    "__dt__11CD_003D7AE0Fv": "0x003D7AE0",
+    "__dt__10CD_GimmickFv": "0x001089E0",
+    "__dt__10CD_NNModelFv": "0x003D7AE0",
+    "__dt__12CD_NNTexListFv": "0x000DA130",
     "__vt__17GimCommonGoalRing": "0x00859020",
     "func_0042AE80": "0x0042AE80",
     "func_0042B090": "0x0042B090"
@@ -46,9 +46,9 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000DA130Fv": "0x000DA130",
-    "__dt__11CD_001089E0Fv": "0x001089E0",
-    "__dt__11CD_003D7AE0Fv": "0x003D7AE0",
+    "__dt__10CD_GimmickFv": "0x001089E0",
+    "__dt__10CD_NNModelFv": "0x003D7AE0",
+    "__dt__12CD_NNTexListFv": "0x000DA130",
     "__vt__19GimCommonDecoration": "0x00859CD0",
     "func_00461540": "0x00461540",
     "func_00461680": "0x00461680"

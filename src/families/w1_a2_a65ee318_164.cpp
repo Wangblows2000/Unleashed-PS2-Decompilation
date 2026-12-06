@@ -28,23 +28,23 @@ struct CD_00199EE0 {
 #endif
 #ifndef DEF_CD_00199E80
 #define DEF_CD_00199E80
-struct CD_00199E80 {
+struct CD_CVector_8 {
     s32 unk0;
-    ~CD_00199E80();
+    ~CD_CVector_8();
 };
 #endif
 #ifndef DEF_CD_000DB3D0
 #define DEF_CD_000DB3D0
-struct CD_000DB3D0 {
+struct CD_CVector {
     s32 unk0;
-    ~CD_000DB3D0();
+    ~CD_CVector();
 };
 #endif
 #ifndef DEF_CD_000DB3D0
 #define DEF_CD_000DB3D0
-struct CD_000DB3D0 {
+struct CD_CVector {
     s32 unk0;
-    ~CD_000DB3D0();
+    ~CD_CVector();
 };
 #endif
 #ifndef DEF_C_0084FFA0
@@ -57,15 +57,15 @@ struct CSonicPostureLightSpeedDash : CD_00175280 {
 #if (96) - (0 + 4) > 0
     u8 pad2[(96) - (0 + 4)];
 #endif
-    CD_000DB3D0 m4;
+    CD_CVector m4;
 #if (112) - (96 + 4) > 0
     u8 pad3[(112) - (96 + 4)];
 #endif
-    CD_000DB3D0 m3;
+    CD_CVector m3;
 #if (128) - (112 + 4) > 0
     u8 pad4[(128) - (112 + 4)];
 #endif
-    CD_00199E80 m2;
+    CD_CVector_8 m2;
 #if (176) - (128 + 4) > 0
     u8 pad5[(176) - (128 + 4)];
 #endif
@@ -108,23 +108,23 @@ struct CD_00199EE0 {
 #endif
 #ifndef DEF_CD_00199E80
 #define DEF_CD_00199E80
-struct CD_00199E80 {
+struct CD_CVector_8 {
     s32 unk0;
-    ~CD_00199E80();
+    ~CD_CVector_8();
 };
 #endif
 #ifndef DEF_CD_000DB3D0
 #define DEF_CD_000DB3D0
-struct CD_000DB3D0 {
+struct CD_CVector {
     s32 unk0;
-    ~CD_000DB3D0();
+    ~CD_CVector();
 };
 #endif
 #ifndef DEF_CD_000DB3D0
 #define DEF_CD_000DB3D0
-struct CD_000DB3D0 {
+struct CD_CVector {
     s32 unk0;
-    ~CD_000DB3D0();
+    ~CD_CVector();
 };
 #endif
 #ifndef DEF_C_0084FFA0
@@ -137,15 +137,15 @@ struct CSonicPostureLightSpeedDash : CD_00175280 {
 #if (96) - (0 + 4) > 0
     u8 pad2[(96) - (0 + 4)];
 #endif
-    CD_000DB3D0 m4;
+    CD_CVector m4;
 #if (112) - (96 + 4) > 0
     u8 pad3[(112) - (96 + 4)];
 #endif
-    CD_000DB3D0 m3;
+    CD_CVector m3;
 #if (128) - (112 + 4) > 0
     u8 pad4[(128) - (112 + 4)];
 #endif
-    CD_00199E80 m2;
+    CD_CVector_8 m2;
 #if (176) - (128 + 4) > 0
     u8 pad5[(176) - (128 + 4)];
 #endif

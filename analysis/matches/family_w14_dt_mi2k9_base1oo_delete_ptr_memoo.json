@@ -2,7 +2,7 @@
  "template": "src/templates/w14_dt_mi2k9_base1oo_delete_ptr_memoo.cpp",
  "template_sha256": "96300341c0d74905f7e0592469cace6fd879216a22a8bb7c4c69bafa658ac2f8",
  "generated_source": "src/families/w14_dt_mi2k9_base1oo_delete_ptr_memoo.cpp",
- "generated_source_sha256": "1b88926b7bacc9fa5eba42b90af30d2cb9a6e463f85a56a6961d84e8371189a4",
+ "generated_source_sha256": "573dec7fec94ac0cc57d3702a2361c9763396bcc61aece4af59f49e93c89fb32",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -23,9 +23,9 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_002F6F40Fv": "0x002F6F40",
     "__dt__11CD_00388DD0Fv": "0x00388DD0",
-    "__dt__11CD_004174B0Fv": "0x004174B0",
+    "__dt__11CD_EnemyOptFv": "0x004174B0",
+    "__dt__13CD_CVector_56Fv": "0x002F6F40",
     "__vt__18CEnmEquippedShield": "0x00864FB0"
    },
    "original_bytes_sha256": "4cdb2601008a692bf4fef4d5b9ceb87f41fbe22697f06709b47a8d422f2d1b21",

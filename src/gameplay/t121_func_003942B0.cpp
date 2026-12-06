@@ -2,19 +2,19 @@
 extern "C" void* func_00552A30(void* heap, u32 size, s32 tag);
 extern "C" void* D_00872F58;
 struct V4 { f32 x, y, z, w; V4(f32 a, f32 b, f32 c, f32 d) : x(a), y(b), z(c), w(d) {} };
-struct CC_00594890 {
+struct CC_hkpBoxShape {
     u8 raw[0x30];
-    CC_00594890(f32 r, const V4& a);
+    CC_hkpBoxShape(f32 r, const V4& a);
     static void* operator new(unsigned int n) { void* p = func_00552A30(D_00872F58, n, 0x26); ((u16*)p)[2] = n; return p; }
 };
-struct CC_0059DE20 {
+struct CC_hkpSphereShape {
     u8 raw[0x20];
-    CC_0059DE20(f32 r);
+    CC_hkpSphereShape(f32 r);
     static void* operator new(unsigned int n) { void* p = func_00552A30(D_00872F58, n, 0x26); ((u16*)p)[2] = n; return p; }
 };
 extern "C" void func_001F9760(void*, const void*);
 struct B68 { s32 w[17]; };
-struct M { char p0[0x1C]; void* vt; CC_00594890* a; CC_0059DE20* b; };
+struct M { char p0[0x1C]; void* vt; CC_hkpBoxShape* a; CC_hkpSphereShape* b; };
 class UnkVirt_003942B0 { public: char pad[0x1C]; virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18();  virtual void v19(int, int); };
 extern "C" {
 extern void* D_00872CD8;
@@ -74,8 +74,8 @@ extern "C" char* GimSonicBobsleigh_Construct(char* s, B68* a) {
             m->vt = D_00855FF0;
             m->a = 0;
             m->b = 0;
-            m->a = new CC_00594890(0.05f, V4(0.5f, 0.02f, 0.5f, 0.0f));
-            m->b = new CC_0059DE20(1.0f);
+            m->a = new CC_hkpBoxShape(0.05f, V4(0.5f, 0.02f, 0.5f, 0.0f));
+            m->b = new CC_hkpSphereShape(1.0f);
         }
         D_00873418 = m;
     }

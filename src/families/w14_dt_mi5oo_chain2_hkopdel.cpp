@@ -6,8 +6,8 @@
 // Family template: MW C++ virtual destructor of CCollisionFilter (vtable 0084F290) : hkpCollisionFilter (inline empty destructor), where
 // hkpCollisionFilter has five polymorphic bases with out-of-line destructors (flags 0): CD_00109470 at +0 (Havok-style referenced
 // object: destructor plus 2 virtuals, u16 size at +4, class operator delete through func_00552AF0(D_00872F58, p, size,
-// 38)), CD_001F2370 (+8; destructor + 1 virtual), CD_001F2320 (+0xC; destructor + 3), CD_001F22D0 (+0x10; destructor + 1),
-// CD_001F2280 (+0x14). Interpretation TENTATIVE. Class names are placeholders.
+// 38)), CD_hkpCollidableCollidableFilter (+8; destructor + 1 virtual), CD_001F2320 (+0xC; destructor + 3), CD_001F22D0 (+0x10; destructor + 1),
+// CD_hkpRayCollidableFilter (+0x14). Interpretation TENTATIVE. Class names are placeholders.
 // SYMBOL: __dt__16CCollisionFilterFv
 #include "common.h"
 extern void* D_00872F58;
@@ -27,8 +27,8 @@ struct CD_00109470 {
 #endif
 #ifndef DEF_CD_001F2370
 #define DEF_CD_001F2370
-struct CD_001F2370 {
-    virtual ~CD_001F2370();
+struct CD_hkpCollidableCollidableFilter {
+    virtual ~CD_hkpCollidableCollidableFilter();
     virtual void unk_c1();
 };
 #endif
@@ -50,13 +50,13 @@ struct CD_001F22D0 {
 #endif
 #ifndef DEF_CD_001F2280
 #define DEF_CD_001F2280
-struct CD_001F2280 {
-    virtual ~CD_001F2280();
+struct CD_hkpRayCollidableFilter {
+    virtual ~CD_hkpRayCollidableFilter();
 };
 #endif
 #ifndef DEF_C_0084F310
 #define DEF_C_0084F310
-struct hkpCollisionFilter : CD_00109470, CD_001F2370, CD_001F2320, CD_001F22D0, CD_001F2280 {
+struct hkpCollisionFilter : CD_00109470, CD_hkpCollidableCollidableFilter, CD_001F2320, CD_001F22D0, CD_hkpRayCollidableFilter {
     virtual ~hkpCollisionFilter() {}
 };
 #endif

@@ -3,9 +3,9 @@
 
 /* SLUS_218.46 0x0032DC10 (216 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of GimSonicJumpStand (vtable 00854540) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimSonicJumpStand (vtable 00854540) : CD_Gimmick (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: func_0032E1E0(this); func_0032E100(this); func_0032DEC0(this).
-// Members (out of line, flags -1): CD_003D7AE0 at +0x1B4, CD_000DA130 at +0x1D4, CD_003D8580 at +0x1EC; and
+// Members (out of line, flags -1): CD_NNModel at +0x1B4, CD_NNTexList at +0x1D4, CD_003D8580 at +0x1EC; and
 // CVector at +0x200 and +0x210 (vptr +0xC, inline empty destructor). Offsets fixed. Class names are
 // placeholders.
 // SYMBOL: __dt__17GimSonicJumpStandFv
@@ -15,16 +15,16 @@ extern "C" void func_0032E100(void* self);
 extern "C" void func_0032DEC0(void* self);
 #ifndef DEF_CD_003D7AE0
 #define DEF_CD_003D7AE0
-struct CD_003D7AE0 {
+struct CD_NNModel {
     u8 unk0[0x1D4 - 0x1B4];
-    ~CD_003D7AE0();
+    ~CD_NNModel();
 };
 #endif
 #ifndef DEF_CD_000DA130
 #define DEF_CD_000DA130
-struct CD_000DA130 {
+struct CD_NNTexList {
     u8 unk0[0x1EC - 0x1D4];
-    ~CD_000DA130();
+    ~CD_NNTexList();
 };
 #endif
 #ifndef DEF_C_0084A2C0
@@ -60,14 +60,14 @@ struct UnkQ_0032DC10 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_0032DC10, UnkQ_0032DC10 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_0032DC10, UnkQ_0032DC10 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimSonicJumpStand : CD_001089E0 {
+struct GimSonicJumpStand : CD_Gimmick {
     u8 pad0[0x1B4 - 0x4C];
-    CD_003D7AE0 m0;
-    CD_000DA130 m1;
+    CD_NNModel m0;
+    CD_NNTexList m1;
     CD_003D8580 m2;
     u8 pad1[0x200 - 0x1F0];
     CVector m3;

@@ -3,7 +3,7 @@
 
 /* PS2ROOT/BIN/MORAY.BIN 0x009A12C0 (168 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of BossIceWallManager (vtable 0086D420, vptr at +0x1C) : CD_000E45D0 (out of line,
+// Family template: MW C++ virtual destructor of BossIceWallManager (vtable 0086D420, vptr at +0x1C) : CD_TObject (out of line,
 // flags 0; data before its vptr). User body: for each of the 24 object pointers at +32: if set, set bit 0 of
 // the object's u16 at +4, clear the pointer and decrement the count at +128. Class names are placeholders.
 // the object's u16 at +4, clear the pointer and decrement the count at +128. Class names are placeholders.
@@ -15,12 +15,12 @@ struct UnkObj_009A12C0 {
 };
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
-struct CD_000E45D0 {
+struct CD_TObject {
     u8 unk0[0x1C];
-    virtual ~CD_000E45D0();
+    virtual ~CD_TObject();
 };
 #endif
-struct BossIceWallManager : CD_000E45D0 {
+struct BossIceWallManager : CD_TObject {
 #if 32 - 0x20 > 0
     u8 pad0[32 - 0x20];
 #endif

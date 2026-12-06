@@ -57,16 +57,16 @@ struct CVector {
 #endif
 #ifndef DEF_CD_000F4F80
 #define DEF_CD_000F4F80
-struct CD_000F4F80 {
+struct CD_CStateMachineBase {
 #if (104) - (104) > 0
     u8 unk0[(104) - (104)];
 #endif
-    virtual ~CD_000F4F80();
+    virtual ~CD_CStateMachineBase();
 };
 #endif
 #ifndef DEF_C_0084D070
 #define DEF_C_0084D070
-struct CStateMachine_CSonicStateAirBoostLinear : CD_000F4F80 {
+struct CStateMachine_CSonicStateAirBoostLinear : CD_CStateMachineBase {
 #if (104) - (104 + 4) > 0
     u8 pad1[(104) - (104 + 4)];
 #endif

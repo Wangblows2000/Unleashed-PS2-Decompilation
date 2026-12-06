@@ -12,25 +12,25 @@ void func_000DA330(void*, u32, s32, s32);
 void func_000DAC00(void*);
 }
 class C_0086F090 { public: f32 x, y, z; C_0086F090() { func_001F94C0(this); } virtual ~C_0086F090() {} };
-class CC_000E4520 { public: s32 x0; u16 x4; char p6[0x1C - 6]; virtual void v0(); CC_000E4520(s32 a); };
+class CC_TObject { public: s32 x0; u16 x4; char p6[0x1C - 6]; virtual void v0(); CC_TObject(s32 a); };
 extern "C" void __construct_array(void* p, void* c, void* d, u32 sz, u32 n);
 extern "C" void CVector_Construct3_GAIA_2ND(void*);
 extern "C" void CVector_Destruct3_GAIA_2ND(void*, s32);
 struct Arr { char b[32 * 0x1D0]; Arr() { __construct_array(this, (void*)CVector_Construct3_GAIA_2ND, (void*)CVector_Destruct3_GAIA_2ND, 0x1D0, 0x20); } };
 class CC_000FD090 { public: char b[0x18]; s32 n; char b2[0x2C - 0x1C]; CC_000FD090(); };
-class CC_000D2930 { public: char b[0x2C]; CC_000D2930(); };
-class CC_000DA100 { public: char b[0x18]; CC_000DA100(); };
-class CDarkGaiaSecondShotOrb : public CC_000E4520 {
+class CC_DisplayerBase_2 { public: char b[0x2C]; CC_DisplayerBase_2(); };
+class CC_NNTexList { public: char b[0x18]; CC_NNTexList(); };
+class CDarkGaiaSecondShotOrb : public CC_TObject {
 public:
     Arr arr;
     CC_000FD090 m1;
-    CC_000D2930 m2;
-    CC_000DA100 m3;
+    CC_DisplayerBase_2 m2;
+    CC_NNTexList m3;
     C_0086F090 v;
     CDarkGaiaSecondShotOrb(s32 a, void* p);
     virtual void v0();
 };
-CDarkGaiaSecondShotOrb::CDarkGaiaSecondShotOrb(s32 a, void* p) : CC_000E4520(a) {
+CDarkGaiaSecondShotOrb::CDarkGaiaSecondShotOrb(s32 a, void* p) : CC_TObject(a) {
     x0 = D_00872B98;
     D_00874480 = this;
     if (D_00872CE8) {

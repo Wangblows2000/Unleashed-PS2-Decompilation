@@ -2,7 +2,7 @@
  "template": "src/templates/w7_dt_v_base1oo_body_delete_clear_global.cpp",
  "template_sha256": "6dbcc5a5e6de247cdc3ad5d9c288c2705a7bd1e2b7cc02b726e763b88087c0b5",
  "generated_source": "src/families/w7_dt_v_base1oo_body_delete_clear_global.cpp",
- "generated_source_sha256": "b7b5d0d5ff3f3449009ffde1fe5d801ac9579e07b5113e05d4e0dcf7f990237f",
+ "generated_source_sha256": "aac322557a1df086a6e18c9b8058b39147c2120a3af5a83806482cc6994ae98f",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -24,7 +24,7 @@
    "symbols": {
     "D_00873908": "0x00873908",
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000E45D0Fv": "0x000E45D0",
+    "__dt__10CD_TObjectFv": "0x000E45D0",
     "__vt__12TTextGallery": "0x0085BDB0"
    },
    "original_bytes_sha256": "c1694172e8345b792aa8e999e048789608ee97265710f37b0432c476d4a57f18",

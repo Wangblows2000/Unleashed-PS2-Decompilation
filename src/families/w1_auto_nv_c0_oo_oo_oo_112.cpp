@@ -11,16 +11,16 @@
 #include "common.h"
 #ifndef DEF_CD_000D2850
 #define DEF_CD_000D2850
-struct CD_000D2850 {
+struct CD_DisplayerBase {
     s32 unk0;
-    ~CD_000D2850();
+    ~CD_DisplayerBase();
 };
 #endif
 #ifndef DEF_CD_00216D00
 #define DEF_CD_00216D00
-struct CD_00216D00 {
+struct CD_CSDLIB_RCPtr_CSDLIB_CTexList {
     s32 unk0;
-    ~CD_00216D00();
+    ~CD_CSDLIB_RCPtr_CSDLIB_CTexList();
 };
 #endif
 #ifndef DEF_CD_00222E30
@@ -35,11 +35,11 @@ struct CD_00462440 {
 #if 12 - (0) > 0
     u8 pad0[12 - (0)];
 #endif
-    CD_000D2850 m1;
+    CD_DisplayerBase m1;
 #if 56 - (12 + 4) > 0
     u8 pad1[56 - (12 + 4)];
 #endif
-    CD_00216D00 m2;
+    CD_CSDLIB_RCPtr_CSDLIB_CTexList m2;
 #if 80 - (56 + 4) > 0
     u8 pad2[80 - (56 + 4)];
 #endif

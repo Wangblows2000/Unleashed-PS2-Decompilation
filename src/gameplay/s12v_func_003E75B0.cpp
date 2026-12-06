@@ -1,14 +1,14 @@
 #include "common.h"
 typedef f32 Col;
-class CC_000D3160 {
+class CC_FadeAdaptor {
 public:
     char pad[0x10];
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
     virtual void v4(); virtual void v5(); virtual void v6(f32 k); virtual void v7(Col* c);
-    CC_000D3160();
+    CC_FadeAdaptor();
 };
 extern "C" void* func_000D6BD0(unsigned int n);
-typedef CC_000D3160 Fx;
+typedef CC_FadeAdaptor Fx;
 extern "C" u8 D_0085D220[];
 extern "C" void FadeAdaptor_Construct(void* p);
 static inline Fx* MakeFx() {

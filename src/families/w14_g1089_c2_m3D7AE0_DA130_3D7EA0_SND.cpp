@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x003D0DA0 (412 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of GimSonicST2Wall (vtable 00856F60) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimSonicST2Wall (vtable 00856F60) : CD_Gimmick (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body:
 // func_003D1300(this); func_003D1110(this). Members (out of line, flags -1; classes fixed by address):
-// CD_003D7AE0 at +432, CD_000DA130 at +464, CD_003D7EA0 at +488, a one-slot sound holder (inline
+// CD_NNModel at +432, CD_NNTexList at +464, CD_NNMotion at +488, a one-slot sound holder (inline
 // destructor stops the slot handle through the shared sound manager: static D_00874A00, cache
 // D_00873264, guard D_00872C2C, node D_008912C0) at +540. Class names are placeholders.
 // SYMBOL: __dt__15GimSonicST2WallFv
@@ -81,15 +81,15 @@ struct UnkSndHold_003D0DA0 {
 };
 #ifndef DEF_CD_003D7AE0
 #define DEF_CD_003D7AE0
-struct CD_003D7AE0 { u8 d[4]; ~CD_003D7AE0(); };
+struct CD_NNModel { u8 d[4]; ~CD_NNModel(); };
 #endif
 #ifndef DEF_CD_000DA130
 #define DEF_CD_000DA130
-struct CD_000DA130 { u8 d[4]; ~CD_000DA130(); };
+struct CD_NNTexList { u8 d[4]; ~CD_NNTexList(); };
 #endif
 #ifndef DEF_CD_003D7EA0
 #define DEF_CD_003D7EA0
-struct CD_003D7EA0 { u8 d[4]; ~CD_003D7EA0(); };
+struct CD_NNMotion { u8 d[4]; ~CD_NNMotion(); };
 #endif
 struct UnkP_003D0DA0 {
     u8 unk0[0x1C];
@@ -110,23 +110,23 @@ struct UnkQ_003D0DA0 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_003D0DA0, UnkQ_003D0DA0 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_003D0DA0, UnkQ_003D0DA0 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimSonicST2Wall : CD_001089E0 {
+struct GimSonicST2Wall : CD_Gimmick {
 #if 432 - 0x4C > 0
     u8 pad1[432 - 0x4C];
 #endif
-    CD_003D7AE0 m0;
+    CD_NNModel m0;
 #if 464 - (432 + 4) > 0
     u8 pad2[464 - (432 + 4)];
 #endif
-    CD_000DA130 m1;
+    CD_NNTexList m1;
 #if 488 - (464 + 4) > 0
     u8 pad3[488 - (464 + 4)];
 #endif
-    CD_003D7EA0 m2;
+    CD_NNMotion m2;
 #if 540 - (488 + 4) > 0
     u8 pad4[540 - (488 + 4)];
 #endif

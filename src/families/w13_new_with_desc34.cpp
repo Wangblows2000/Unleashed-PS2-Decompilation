@@ -4,7 +4,7 @@
 /* SLUS_218.46 0x0044A010 (80 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: builds a 0x34-byte descriptor on the stack with func_00265B20(&d, 0x34, id, arg) (id =
-// (4098 << 16) | 23), clears its words at +0x2C and +0x30, then `new CC_0044A0B0(d)` (operator new(480), out-of-line
+// (4098 << 16) | 23), clears its words at +0x2C and +0x30, then `new CC_GimSonicBox(d)` (operator new(480), out-of-line
 // constructor taking the descriptor by reference), returned. Real names and the descriptor layout unknown.
 // SYMBOL: func_0044A010
 #include "common.h"
@@ -17,23 +17,23 @@ struct W13Desc34 {
 };
 extern "C" void func_00265B20(W13Desc34* d, u32 size, u32 id, void* arg);
 #endif
-struct CC_0044A0B0 {
+struct CC_GimSonicBox {
     u8 unk[480];
-    CC_0044A0B0(const W13Desc34& d);
+    CC_GimSonicBox(const W13Desc34& d);
 };
-extern "C" CC_0044A0B0* func_0044A010(void* arg) {
+extern "C" CC_GimSonicBox* func_0044A010(void* arg) {
     W13Desc34 d;
     func_00265B20(&d, 0x34, ((u32)4098 << 16) | 23, arg);
     d.unk2C = 0;
     d.unk30 = 0;
-    return new CC_0044A0B0(d);
+    return new CC_GimSonicBox(d);
 }
 #endif
 
 /* SLUS_218.46 0x0047EBF0 (80 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: builds a 0x34-byte descriptor on the stack with func_00265B20(&d, 0x34, id, arg) (id =
-// (4099 << 16) | 23), clears its words at +0x2C and +0x30, then `new CC_0047EC90(d)` (operator new(544), out-of-line
+// (4099 << 16) | 23), clears its words at +0x2C and +0x30, then `new CC_GimEvilDrawbridge(d)` (operator new(544), out-of-line
 // constructor taking the descriptor by reference), returned. Real names and the descriptor layout unknown.
 // SYMBOL: func_0047EBF0
 #include "common.h"
@@ -46,23 +46,23 @@ struct W13Desc34 {
 };
 extern "C" void func_00265B20(W13Desc34* d, u32 size, u32 id, void* arg);
 #endif
-struct CC_0047EC90 {
+struct CC_GimEvilDrawbridge {
     u8 unk[544];
-    CC_0047EC90(const W13Desc34& d);
+    CC_GimEvilDrawbridge(const W13Desc34& d);
 };
-extern "C" CC_0047EC90* func_0047EBF0(void* arg) {
+extern "C" CC_GimEvilDrawbridge* func_0047EBF0(void* arg) {
     W13Desc34 d;
     func_00265B20(&d, 0x34, ((u32)4099 << 16) | 23, arg);
     d.unk2C = 0;
     d.unk30 = 0;
-    return new CC_0047EC90(d);
+    return new CC_GimEvilDrawbridge(d);
 }
 #endif
 
 /* SLUS_218.46 0x004CF070 (80 bytes) */
 #if FAMILY_INSTANCE == 2
 // Family template: builds a 0x34-byte descriptor on the stack with func_00265B20(&d, 0x34, id, arg) (id =
-// (4099 << 16) | 26), clears its words at +0x2C and +0x30, then `new CC_004CF120(d)` (operator new(624), out-of-line
+// (4099 << 16) | 26), clears its words at +0x2C and +0x30, then `new CC_GimEvilBox(d)` (operator new(624), out-of-line
 // constructor taking the descriptor by reference), returned. Real names and the descriptor layout unknown.
 // SYMBOL: func_004CF070
 #include "common.h"
@@ -75,23 +75,23 @@ struct W13Desc34 {
 };
 extern "C" void func_00265B20(W13Desc34* d, u32 size, u32 id, void* arg);
 #endif
-struct CC_004CF120 {
+struct CC_GimEvilBox {
     u8 unk[624];
-    CC_004CF120(const W13Desc34& d);
+    CC_GimEvilBox(const W13Desc34& d);
 };
-extern "C" CC_004CF120* func_004CF070(void* arg) {
+extern "C" CC_GimEvilBox* func_004CF070(void* arg) {
     W13Desc34 d;
     func_00265B20(&d, 0x34, ((u32)4099 << 16) | 26, arg);
     d.unk2C = 0;
     d.unk30 = 0;
-    return new CC_004CF120(d);
+    return new CC_GimEvilBox(d);
 }
 #endif
 
 /* SLUS_218.46 0x004DE050 (80 bytes) */
 #if FAMILY_INSTANCE == 3
 // Family template: builds a 0x34-byte descriptor on the stack with func_00265B20(&d, 0x34, id, arg) (id =
-// (4102 << 16) | 1), clears its words at +0x2C and +0x30, then `new CC_004DE150(d)` (operator new(528), out-of-line
+// (4102 << 16) | 1), clears its words at +0x2C and +0x30, then `new CC_GimMissTreasureItem(d)` (operator new(528), out-of-line
 // constructor taking the descriptor by reference), returned. Real names and the descriptor layout unknown.
 // SYMBOL: func_004DE050
 #include "common.h"
@@ -104,23 +104,23 @@ struct W13Desc34 {
 };
 extern "C" void func_00265B20(W13Desc34* d, u32 size, u32 id, void* arg);
 #endif
-struct CC_004DE150 {
+struct CC_GimMissTreasureItem {
     u8 unk[528];
-    CC_004DE150(const W13Desc34& d);
+    CC_GimMissTreasureItem(const W13Desc34& d);
 };
-extern "C" CC_004DE150* func_004DE050(void* arg) {
+extern "C" CC_GimMissTreasureItem* func_004DE050(void* arg) {
     W13Desc34 d;
     func_00265B20(&d, 0x34, ((u32)4102 << 16) | 1, arg);
     d.unk2C = 0;
     d.unk30 = 0;
-    return new CC_004DE150(d);
+    return new CC_GimMissTreasureItem(d);
 }
 #endif
 
 /* SLUS_218.46 0x00695CD0 (80 bytes) */
 #if FAMILY_INSTANCE == 4
 // Family template: builds a 0x34-byte descriptor on the stack with func_00265B20(&d, 0x34, id, arg) (id =
-// (4097 << 16) | 20), clears its words at +0x2C and +0x30, then `new CC_00695D60(d)` (operator new(432), out-of-line
+// (4097 << 16) | 20), clears its words at +0x2C and +0x30, then `new CC_GimCommonTalk2(d)` (operator new(432), out-of-line
 // constructor taking the descriptor by reference), returned. Real names and the descriptor layout unknown.
 // SYMBOL: func_00695CD0
 #include "common.h"
@@ -133,15 +133,15 @@ struct W13Desc34 {
 };
 extern "C" void func_00265B20(W13Desc34* d, u32 size, u32 id, void* arg);
 #endif
-struct CC_00695D60 {
+struct CC_GimCommonTalk2 {
     u8 unk[432];
-    CC_00695D60(const W13Desc34& d);
+    CC_GimCommonTalk2(const W13Desc34& d);
 };
-extern "C" CC_00695D60* func_00695CD0(void* arg) {
+extern "C" CC_GimCommonTalk2* func_00695CD0(void* arg) {
     W13Desc34 d;
     func_00265B20(&d, 0x34, ((u32)4097 << 16) | 20, arg);
     d.unk2C = 0;
     d.unk30 = 0;
-    return new CC_00695D60(d);
+    return new CC_GimCommonTalk2(d);
 }
 #endif

@@ -81,11 +81,11 @@ public:
     char pad4[0x94];
     CC_000D85D0();
 };
-class CC_000DA100 { public: char pad[0x68]; CC_000DA100(); };
+class CC_NNTexList { public: char pad[0x68]; CC_NNTexList(); };
 struct H { char pad[0x100]; s16 h100; };
 class MEvilResult3 : public CC_000D85D0 {
 public:
-    CC_000DA100 m98;
+    CC_NNTexList m98;
     s32 f100;
     char pad104[4];
     H* f108;

@@ -42,10 +42,10 @@ public:
     }
     virtual void Release();
 };
-class CC_0014ADD0 { public: char pad[0x18]; void* _delegate; char pad2[0x10]; CC_0014ADD0(SQSharedState* ss, s32 n); };
-inline CC_0014ADD0* TableCreate(SQSharedState* ss, s32 n) {
-    CC_0014ADD0* t = (CC_0014ADD0*)func_0013EAD0(0x2C);
-    new (t) CC_0014ADD0(ss, n);
+class CC_SQTable { public: char pad[0x18]; void* _delegate; char pad2[0x10]; CC_SQTable(SQSharedState* ss, s32 n); };
+inline CC_SQTable* TableCreate(SQSharedState* ss, s32 n) {
+    CC_SQTable* t = (CC_SQTable*)func_0013EAD0(0x2C);
+    new (t) CC_SQTable(ss, n);
     t->_delegate = 0;
     return t;
 }
@@ -57,10 +57,10 @@ inline SQNativeClosure* NCCreate(SQSharedState* ss, void* f) {
 struct SQRegFunction { const char* name; void* f; s32 nparamscheck; const char* typemask; };
 extern "C" C_0084B1E0* func_0013EB80(SQSharedState* ss, const char* s, s32 len);
 extern "C" s32 func_001458A0(sqvector* tc, const char* mask);
-extern "C" void func_0014B7D0(CC_0014ADD0* t, const SQObjectPtr& k, const SQObjectPtr& v);
-extern "C" CC_0014ADD0* func_00145AF0(SQSharedState* ss, SQRegFunction* funcz) {
+extern "C" void func_0014B7D0(CC_SQTable* t, const SQObjectPtr& k, const SQObjectPtr& v);
+extern "C" CC_SQTable* func_00145AF0(SQSharedState* ss, SQRegFunction* funcz) {
     s32 i = 0;
-    CC_0014ADD0* t = TableCreate(ss, 0);
+    CC_SQTable* t = TableCreate(ss, 0);
     while (funcz[i].name != 0) {
         SQNativeClosure* nc = NCCreate(ss, funcz[i].f);
         nc->_nparamscheck = funcz[i].nparamscheck;

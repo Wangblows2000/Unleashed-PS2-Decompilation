@@ -24,11 +24,11 @@ public:
     CO_000E5EE0_000E5E20();
     ~CO_000E5EE0_000E5E20();
 };
-class CD_000DB3D0 {
+class CD_CVector {
 public:
     char b[0x10];
-    CD_000DB3D0(const CD_000DB3D0&);
-    ~CD_000DB3D0();
+    CD_CVector(const CD_CVector&);
+    ~CD_CVector();
 };
 extern "C" char D_007CA100[];
 struct V3 { f32 x, y, z; };
@@ -44,7 +44,7 @@ extern "C" void* func_000FC7F0(s32);
 extern "C" void func_000F5D60(void*);
 extern "C" void func_000DECA0(void*, f32*);
 extern "C" void func_000F6A30(void*, s32, f32, CO_000E5EE0_000E5E20*, s32);
-extern "C" CD_000DB3D0 func_0025BDC0(void*, f32*);
+extern "C" CD_CVector func_0025BDC0(void*, f32*);
 extern "C" void func_0025BE10();
 extern "C" void func_0025BFF0(void*);
 struct S {

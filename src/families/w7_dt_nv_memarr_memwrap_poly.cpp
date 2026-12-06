@@ -3,17 +3,17 @@
 
 /* SLUS_218.46 0x002F9630 (136 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ non-virtual destructor of CD_002F9630 with a member array at +0x30 of 16 elements of 0x20
-// bytes (out-of-line destructor CD_002F8D50, destroyed with __destroy_arr) and a member at +0x230 (inline destructor)
+// Family template: MW C++ non-virtual destructor of CD_CVector_58 with a member array at +0x30 of 16 elements of 0x20
+// bytes (out-of-line destructor CD_CVector_57, destroyed with __destroy_arr) and a member at +0x230 (inline destructor)
 // holding a polymorphic CVector at +0x240 (inline empty destructor, vptr at +0x24C).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__11CD_002F9630Fv
+// SYMBOL: __dt__13CD_CVector_58Fv
 #include "common.h"
 #ifndef DEF_CD_002F8D50
 #define DEF_CD_002F8D50
-struct CD_002F8D50 {
+struct CD_CVector_57 {
     u8 d[0x20];
-    ~CD_002F8D50();
+    ~CD_CVector_57();
 };
 #endif
 #ifndef DEF_C_0084A2C0
@@ -28,11 +28,11 @@ struct W7Hold_0084A2C0 {
     CVector p;
     ~W7Hold_0084A2C0() {}
 };
-struct CD_002F9630 {
+struct CD_CVector_58 {
     u8 pad0[0x30];
-    CD_002F8D50 a[16];
+    CD_CVector_57 a[16];
     W7Hold_0084A2C0 m;
-    ~CD_002F9630();
+    ~CD_CVector_58();
 };
-CD_002F9630::~CD_002F9630() {}
+CD_CVector_58::~CD_CVector_58() {}
 #endif

@@ -4,14 +4,14 @@ class CVector { public: f32 x, y, z; CVector() { func_001F94C0(this); } CVector(
 struct V4 { f32 x, y, z, w; };
 class CC_001FE690 { public: char pad[16]; CC_001FE690(); };
 class CC_001FE9D0 { public: char pad[16]; CC_001FE9D0(int a, int b); };
-class CC_002BD0A0 { public: char pad[0x128]; CC_002BD0A0(); };
+class CC_CPyramidBase { public: char pad[0x128]; CC_CPyramidBase(); };
 extern "C" CVector D_007C2DD0;
 extern "C" V4 D_007C2DB0;
 extern "C" CVector func_000DB420(void* a, const CVector& b);
 extern "C" void func_002BD1C0(void* p, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f, f32 g, const CVector& v);
 extern "C" void* func_001FEE70(const CC_001FE690& a, const CC_001FE9D0& b);
 extern "C" void func_002BD5D0(void* p, void* q);
-class CPyramidBar : public CC_002BD0A0 {
+class CPyramidBar : public CC_CPyramidBase {
 public:
     virtual void v0();
     char pad12C[4];

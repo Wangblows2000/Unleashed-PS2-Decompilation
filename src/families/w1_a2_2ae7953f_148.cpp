@@ -30,16 +30,16 @@ struct CPlayerSpeedPosture3DCommon : CD_00173340 {
 #endif
 #ifndef DEF_CD_000F4F80
 #define DEF_CD_000F4F80
-struct CD_000F4F80 {
+struct CD_CStateMachineBase {
 #if (92) - (92) > 0
     u8 unk0[(92) - (92)];
 #endif
-    virtual ~CD_000F4F80();
+    virtual ~CD_CStateMachineBase();
 };
 #endif
 #ifndef DEF_C_0084BBE0
 #define DEF_C_0084BBE0
-struct CStateMachine_CPlayerSpeedPosture3DStandard : CD_000F4F80 {
+struct CStateMachine_CPlayerSpeedPosture3DStandard : CD_CStateMachineBase {
 #if (92) - (92 + 4) > 0
     u8 pad1[(92) - (92 + 4)];
 #endif

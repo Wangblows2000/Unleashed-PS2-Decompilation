@@ -2,7 +2,7 @@
  "template": "src/templates/w14_dt_mi2k9_base1oo_vcall3mem_refrel2_flagrel_meminl_memoo.cpp",
  "template_sha256": "5c1e844f5732b222795c81ba535482e32021a071e5cab51a6bb313913b5e5299",
  "generated_source": "src/families/w14_dt_mi2k9_base1oo_vcall3mem_refrel2_flagrel_meminl_memoo.cpp",
- "generated_source_sha256": "16b7a1e249458f0616e23c43aa0b61f3a8dc0b73a58f2f7ebff2e02fb020fdb2",
+ "generated_source_sha256": "8717eb7220e06c307b4fece53fa20c0c7bc03ced7ec0b5a9f153e6dc2556b1ba",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -27,8 +27,8 @@
     "D_009486C0": "0x009486C0",
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_00388DD0Fv": "0x00388DD0",
-    "__dt__11CD_004174B0Fv": "0x004174B0",
     "__dt__11CD_008CFB60Fv": "0x008CFB60",
+    "__dt__11CD_EnemyOptFv": "0x004174B0",
     "__vt__13EnmMoleCannon": "0x00863470",
     "__vt__27CStateMachine_EnmMoleCannon": "0x00863520",
     "func_008D4320": "0x008D4320"

@@ -5,7 +5,7 @@ struct S_008DE210 {
     E* ent[8];
     s32 cnt[8];
 };
-class CD_001F4700 { public: CD_001F4700(const CD_001F4700&); ~CD_001F4700(); char pad[0xC]; };
+class CD_SquirrelObject { public: CD_SquirrelObject(const CD_SquirrelObject&); ~CD_SquirrelObject(); char pad[0xC]; };
 extern "C" {
 extern char D_009742B8[];
 extern char D_00974298[];
@@ -17,8 +17,8 @@ void* Heap_Alloc(u32 n, s32 a, s32 b, s32 c);
 void func_0067ECC8(void* p, s32 v, u32 n);
 void func_00681230(char* buf, const char* fmt, s32 n);
 s32 func_001F5230(void* src, const char* key);
-CD_001F4700 func_001F5340(void* src, const char* key);
-s32 SqObject_GetSize(const CD_001F4700& t);
+CD_SquirrelObject func_001F5340(void* src, const char* key);
+s32 SqObject_GetSize(const CD_SquirrelObject& t);
 f32 func_002A37F0(void* self, void* src, const char* key, s32 i, const char* name, f32 def);
 s32 func_002A46F0(void* self, void* src, const char* key, s32 i, const char* name, s32 def);
 }

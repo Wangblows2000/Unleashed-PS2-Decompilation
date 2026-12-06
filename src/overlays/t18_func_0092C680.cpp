@@ -12,7 +12,7 @@ extern "C" void* D_008731BC;
 extern "C" u8 D_007A7090[];
 extern "C" u8 D_007C2DC0[];
 extern "C" u8* func_00552A30(void* heap, u32 n, s32 tag);
-struct CC_00595780 {
+struct CC_hkpCapsuleShape {
     u8 pad0[4];
     u16 unk4;
     u8 pad6[0x40 - 6];
@@ -21,36 +21,36 @@ struct CC_00595780 {
         *(u16*)(p + 4) = n;
         return p;
     }
-    CC_00595780(const V92C680& b, const V92C680& a, f32 k);
+    CC_hkpCapsuleShape(const V92C680& b, const V92C680& a, f32 k);
 };
 struct B1_92C680 { u8 pad0[0x20]; };
 struct B2_92C680 { u8 pad0[0x10]; };
-struct CC_0020EFE0 {
+struct CC_CCharacterProxy {
     u8 raw[0x1B0];
-    CC_0020EFE0(B2_92C680* owner, CC_00595780* s, void* p, void* r, void* m, void* name);
+    CC_CCharacterProxy(B2_92C680* owner, CC_hkpCapsuleShape* s, void* p, void* r, void* m, void* name);
 };
 struct O92C680 : B1_92C680, B2_92C680 {
     u8 pad30[0x520 - 0x30];
     u8 unk520[0x10];
     u8 unk530[0xA70 - 0x530];
-    CC_0020EFE0* unkA70;
-    CC_00595780* unkA74;
+    CC_CCharacterProxy* unkA70;
+    CC_hkpCapsuleShape* unkA74;
     void* P520() { return unk520; }
     void* P530() { return unk530; }
 };
-extern "C" void func_00201C50(CC_0020EFE0* p, s32 a, void* b);
-extern "C" void func_00213000(CC_0020EFE0* p, f32 t);
-extern "C" void func_002115A0(CC_0020EFE0* p, const C_008621F8& v);
-extern "C" void func_00211700(CC_0020EFE0* p, void* m);
+extern "C" void func_00201C50(CC_CCharacterProxy* p, s32 a, void* b);
+extern "C" void func_00213000(CC_CCharacterProxy* p, f32 t);
+extern "C" void func_002115A0(CC_CCharacterProxy* p, const C_008621F8& v);
+extern "C" void func_00211700(CC_CCharacterProxy* p, void* m);
 extern "C" void func_0092C680(O92C680* self) {
     if (self->unkA70 == 0) {
         if (self->unkA74 == 0) {
             V92C680 b(0.0f, 0.325f, 0.0f, 0.0f);
             V92C680 a(0.0f, 0.165f, 0.0f, 0.0f);
-            self->unkA74 = new CC_00595780(b, a, 0.08f);
+            self->unkA74 = new CC_hkpCapsuleShape(b, a, 0.08f);
         }
         void* m = D_00872FD0;
-        self->unkA70 = new CC_0020EFE0(self, self->unkA74, self->P520(), self->P530(), m, D_007A7090);
+        self->unkA70 = new CC_CCharacterProxy(self, self->unkA74, self->P520(), self->P530(), m, D_007A7090);
         func_00201C50(self->unkA70, 0x2002, D_008731BC);
         func_00213000(self->unkA70, 0.1f);
         func_002115A0(self->unkA70, C_008621F8(0.0f, 0.0f, 0.0f));

@@ -6,9 +6,9 @@ struct V4 {
     f32 x, y, z, w;
     V4(f32 a, f32 b, f32 c, f32 d) : x(a), y(b), z(c), w(d) {}
 };
-struct CC_00595780 {
+struct CC_hkpCapsuleShape {
     u8 raw[0x40];
-    CC_00595780(f32 r, const V4& a, const V4& b);
+    CC_hkpCapsuleShape(f32 r, const V4& a, const V4& b);
     static void* operator new(unsigned int n) {
         void* p = func_00552A30(D_00872F58, n, 0x26);
         ((u16*)p)[2] = n;
@@ -34,18 +34,18 @@ public:
     virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23();
     virtual void* v24();
     char pad2[0xA44 - 0x20];
-    CC_00595780* shape;
+    CC_hkpCapsuleShape* shape;
 };
 typedef UnkVirt_008DEEA0 O;
 extern "C" void func_0023AD20(O* o);
-extern "C" void func_0023AD70(O* o, const CO_008D6760_008D7720& name, CC_00595780* shape, s32 f, void* xf);
+extern "C" void func_0023AD70(O* o, const CO_008D6760_008D7720& name, CC_hkpCapsuleShape* shape, s32 f, void* xf);
 extern "C" void func_0023B0A0(O* o, s32 a);
 extern "C" void func_008DEEA0(O* o, const char* name) {
     if (o->shape == 0) {
         s32 f = func_001FEE70(CC_001FE7A0(0x23, 0x2C), CC_001FE6E0());
         V4 a(0.0f, 0.3f, 0.0f, 0.0f);
         V4 b(0.0f, 0.7f, 0.0f, 0.0f);
-        o->shape = new CC_00595780(0.6f, a, b);
+        o->shape = new CC_hkpCapsuleShape(0.6f, a, b);
         func_0023AD20(o);
         func_0023AD70(o, CO_008D6760_008D7720(name), o->shape, f, o->v24());
         func_0023B0A0(o, 1);

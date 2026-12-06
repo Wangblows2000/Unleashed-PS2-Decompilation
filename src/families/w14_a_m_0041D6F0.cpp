@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x0041D6F0 (244 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template Generated (w14 gen2): MW C++ destructor of GimRing with base CD_001089E0 (K9 layout)
+// Family template Generated (w14 gen2): MW C++ destructor of GimRing with base CD_Gimmick (K9 layout)
 // body: ('vthis', 25); ('vthis', 23); ('cr', 8861292, 8861288); ('fr', 368, 1027968, 8987312, 8861300, 8861296)
 // members: . Concrete addresses; class names are placeholders.
 // SYMBOL: __dt__7GimRingFv
@@ -34,11 +34,11 @@ struct UnkQ_X {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_X, UnkQ_X {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_X, UnkQ_X {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimRing : CD_001089E0 {
+struct GimRing : CD_Gimmick {
     u8 pad0[0x124];
     u8 flag170;
     virtual ~GimRing();

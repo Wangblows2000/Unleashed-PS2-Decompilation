@@ -10,11 +10,11 @@ struct A1 {
     virtual void a5(); virtual void a6(); virtual void a7(); virtual void a8(); virtual void a9();
 };
 struct A2 { char pad[0x28]; virtual void b0(); };
-class CD_00277AB0 : public A1, public A2 {
+class CD_Enemy : public A1, public A2 {
 public:
-    ~CD_00277AB0();
+    ~CD_Enemy();
 };
-struct CD_000D2850 { char pad[0x2C]; ~CD_000D2850(); };
+struct CD_DisplayerBase { char pad[0x2C]; ~CD_DisplayerBase(); };
 struct RB { virtual ~RB(); };
 struct R : public RB { u16 a; s16 c; };
 struct V { virtual ~V(); };
@@ -36,10 +36,10 @@ static inline void dec() {
 static inline void rel(R* p) {
     if (p != 0 && p->a != 0 && --p->c == 0) delete p;
 }
-class BossDarkGaiaThonicShockWave : public CD_00277AB0 {
+class BossDarkGaiaThonicShockWave : public CD_Enemy {
 public:
     char p0[0x590 - 0x4C];
-    CD_000D2850 m590;
+    CD_DisplayerBase m590;
     R* m5BC;
     u8 p5C0[0x10];
     S5D0 m5D0;

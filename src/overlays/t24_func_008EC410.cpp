@@ -21,9 +21,9 @@ struct V4 {
     f32 x, y, z, w;
     V4(f32 a, f32 b, f32 c, f32 d) : x(a), y(b), z(c), w(d) {}
 };
-struct CC_00595780 {
+struct CC_hkpCapsuleShape {
     u8 raw[0x40];
-    CC_00595780(f32 r, const V4& a, const V4& b);
+    CC_hkpCapsuleShape(f32 r, const V4& a, const V4& b);
     static void* operator new(unsigned int n) {
         void* p = func_00552A30(D_00872F58, n, 0x26);
         ((u16*)p)[2] = n;
@@ -39,18 +39,18 @@ struct O8EC410 {
     u8 unk9A8[0xA3C - 0x9A8];
     P8EC410* unkA3C;
     u8 padA40[0xA60 - 0xA40];
-    CC_00595780* unkA60;
-    CC_00595780* unkA64;
+    CC_hkpCapsuleShape* unkA60;
+    CC_hkpCapsuleShape* unkA64;
 };
 extern "C" u32 D_0093ED78[];
-extern "C" void func_00277C60(O8EC410* self, s32 a, void* b, CC_00595780* s, const C_008621F8& p, const C_008621F8& q, const Q8EC410& r, s32 c);
+extern "C" void func_00277C60(O8EC410* self, s32 a, void* b, CC_hkpCapsuleShape* s, const C_008621F8& p, const C_008621F8& q, const Q8EC410& r, s32 c);
 extern "C" void func_0023AD20(O8EC410* self);
-extern "C" void func_0023AD70(O8EC410* self, const CO_008D2510_008D3660& a, CC_00595780* s, void* b, void* m);
+extern "C" void func_0023AD70(O8EC410* self, const CO_008D2510_008D3660& a, CC_hkpCapsuleShape* s, void* b, void* m);
 extern "C" void func_0023B0A0(O8EC410* self, s32 a);
 extern "C" void func_008EC410(O8EC410* self) {
-    self->unkA60 = new CC_00595780(self->unkA3C->unk14, V4(0.0f, -0.15f, 0.0f, 0.0f), V4(0.0f, -2.0f, 0.0f, 0.0f));
+    self->unkA60 = new CC_hkpCapsuleShape(self->unkA3C->unk14, V4(0.0f, -0.15f, 0.0f, 0.0f), V4(0.0f, -2.0f, 0.0f, 0.0f));
     func_00277C60(self, 6, D_00872FCC, self->unkA60, C_008621F8(&self->unk99C), C_008621F8(1.0f, 1.0f, 1.0f), func_00516E40(self->unk9A8), 0);
-    self->unkA64 = new CC_00595780(1.1f * self->unkA3C->unk14, V4(0.0f, -0.165f, 0.0f, 0.0f), V4(0.0f, -2.2f, 0.0f, 0.0f));
+    self->unkA64 = new CC_hkpCapsuleShape(1.1f * self->unkA3C->unk14, V4(0.0f, -0.165f, 0.0f, 0.0f), V4(0.0f, -2.2f, 0.0f, 0.0f));
     func_0023AD20(self);
     {
         CO_008D2510_008D3660 t(D_0093ED78[0]);

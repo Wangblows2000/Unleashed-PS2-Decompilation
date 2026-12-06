@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__11CD_00351840Fv
+// SYMBOL: __dt__13CD_CVector_64Fv
 #include "common.h"
 extern "C" void func_000D6700(void* p);
 #ifndef DEF_C_0084A2C0
@@ -38,8 +38,8 @@ struct CVector {
     virtual ~CVector() {}
 };
 #endif
-struct CD_00351840 {
-    ~CD_00351840();
+struct CD_CVector_64 {
+    ~CD_CVector_64();
 #if (16) - (0) > 0
     u8 pad1[(16) - (0)];
 #endif
@@ -57,7 +57,7 @@ struct CD_00351840 {
 #endif
     void* f1;
 };
-CD_00351840::~CD_00351840() {
+CD_CVector_64::~CD_CVector_64() {
         if (f1 != 0) {
         func_000D6700(f1); f1 = 0;
     }

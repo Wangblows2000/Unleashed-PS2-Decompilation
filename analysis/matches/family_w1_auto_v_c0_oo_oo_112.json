@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_auto_v_c0_oo_oo_112.cpp",
  "template_sha256": "f19744ca4a2742b79f1e89ae8a786b50219fd034a71b9e1b7b652f4b2d54c11a",
  "generated_source": "src/families/w1_auto_v_c0_oo_oo_112.cpp",
- "generated_source_sha256": "15cf9258c5583c953b6a2316c6fd1563a6ace5fa098fb7f4c8966389951377b2",
+ "generated_source_sha256": "0d7312b1944d6c101ddeadca928e83fc1e3280c658f8fe81e8d16fd7ce068f3e",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -228,8 +228,8 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000DB3D0Fv": "0x000DB3D0",
-    "__dt__11CD_000ECCD0Fv": "0x000ECCD0",
+    "__dt__10CD_CVectorFv": "0x000DB3D0",
+    "__dt__11CD_CMessageFv": "0x000ECCD0",
     "__vt__22Message_MsgSetPosition": "0x0084A650"
    },
    "original_bytes_sha256": "c0719a1b385c6871793881900117e11151293f74e63061f5225ac91d7f87e429",
@@ -248,8 +248,8 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000DB3D0Fv": "0x000DB3D0",
-    "__dt__11CD_000ECCD0Fv": "0x000ECCD0",
+    "__dt__10CD_CVectorFv": "0x000DB3D0",
+    "__dt__11CD_CMessageFv": "0x000ECCD0",
     "__vt__28Message_MsgSetStartTransform": "0x0084A758"
    },
    "original_bytes_sha256": "465d1605b00ae1d1257cbc8a0dd92e313d636dfa5e2979676213d89a0d1ca22e",
@@ -268,8 +268,8 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000D2850Fv": "0x000D2850",
-    "__dt__11CD_000E45D0Fv": "0x000E45D0",
+    "__dt__10CD_TObjectFv": "0x000E45D0",
+    "__dt__16CD_DisplayerBaseFv": "0x000D2850",
     "__vt__10TAdventure": "0x008548E0"
    },
    "original_bytes_sha256": "4b968040be1a3e14cf58f8680b4b6ae97443a0aa9b477fafb5d829d9255ed8a2",
@@ -288,8 +288,8 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000D2850Fv": "0x000D2850",
-    "__dt__11CD_000E45D0Fv": "0x000E45D0",
+    "__dt__10CD_TObjectFv": "0x000E45D0",
+    "__dt__16CD_DisplayerBaseFv": "0x000D2850",
     "__vt__6TMovie": "0x00857950"
    },
    "original_bytes_sha256": "f3fd7d7ff313dbc5ea783ac1e91401fee0e5416f4ab30e942a89d9188dee3f32",
@@ -328,8 +328,8 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000D2850Fv": "0x000D2850",
-    "__dt__11CD_000E45D0Fv": "0x000E45D0",
+    "__dt__10CD_TObjectFv": "0x000E45D0",
+    "__dt__16CD_DisplayerBaseFv": "0x000D2850",
     "__vt__20ClearResult_TCSDDraw": "0x0085BCA0"
    },
    "original_bytes_sha256": "741bd2d6ed64615c67a2cb03ce153e56a1903e81b0f38a136f3ac4150453ccec",
@@ -348,8 +348,8 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000D2850Fv": "0x000D2850",
-    "__dt__11CD_000E45D0Fv": "0x000E45D0",
+    "__dt__10CD_TObjectFv": "0x000E45D0",
+    "__dt__16CD_DisplayerBaseFv": "0x000D2850",
     "__vt__14World_TCSDDraw": "0x0085D1E0"
    },
    "original_bytes_sha256": "5025bd29b0a1a9200898a451653bdac10caee0b90ba669f17d89b9876c9e4092",
@@ -368,8 +368,8 @@
    "counts_as_match": false,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000E34D0Fv": "0x000E34D0",
     "__dt__11CD_005090F0Fv": "0x005090F0",
+    "__dt__11CD_SKELETONFv": "0x000E34D0",
     "__vt__11PS2Skeleton": "0x0085D5E0"
    },
    "original_bytes_sha256": "21a1bbd0a6d185ab1cd28cf0fd39857d83a683be8edfadbda2ea677c49b7ab4f",

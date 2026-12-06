@@ -172,18 +172,18 @@ CSonicPostureGrind::CSonicPostureGrind() {}
 /* SLUS_218.46 0x00260A30 (52 bytes) */
 #if FAMILY_INSTANCE == 8
 // Family template: MW C++ default constructor of CPlayerSpeedPosture2DStandard (vtable 00851820, vptr at offset 0) whose base class
-// CC_00260DA0 has an out-of-line default constructor at 00260DA0; the derived constructor only calls it and stores its
+// CC_CVector_26 has an out-of-line default constructor at 00260DA0; the derived constructor only calls it and stores its
 // own vtable, returning this. Class names are placeholders (C_<vtable>, CC_<constructor address>).
 // SYMBOL: __ct__29CPlayerSpeedPosture2DStandardFv
 #include "common.h"
 #ifndef DEF_CC_00260DA0
 #define DEF_CC_00260DA0
-struct CC_00260DA0 {
-    CC_00260DA0();
-    virtual ~CC_00260DA0();
+struct CC_CVector_26 {
+    CC_CVector_26();
+    virtual ~CC_CVector_26();
 };
 #endif
-struct CPlayerSpeedPosture2DStandard : CC_00260DA0 {
+struct CPlayerSpeedPosture2DStandard : CC_CVector_26 {
     CPlayerSpeedPosture2DStandard();
     virtual ~CPlayerSpeedPosture2DStandard();
 };
@@ -193,18 +193,18 @@ CPlayerSpeedPosture2DStandard::CPlayerSpeedPosture2DStandard() {}
 /* SLUS_218.46 0x00265870 (52 bytes) */
 #if FAMILY_INSTANCE == 9
 // Family template: MW C++ default constructor of CSonicPosture2DSliding (vtable 008519C0, vptr at offset 0) whose base class
-// CC_00260DA0 has an out-of-line default constructor at 00260DA0; the derived constructor only calls it and stores its
+// CC_CVector_26 has an out-of-line default constructor at 00260DA0; the derived constructor only calls it and stores its
 // own vtable, returning this. Class names are placeholders (C_<vtable>, CC_<constructor address>).
 // SYMBOL: __ct__22CSonicPosture2DSlidingFv
 #include "common.h"
 #ifndef DEF_CC_00260DA0
 #define DEF_CC_00260DA0
-struct CC_00260DA0 {
-    CC_00260DA0();
-    virtual ~CC_00260DA0();
+struct CC_CVector_26 {
+    CC_CVector_26();
+    virtual ~CC_CVector_26();
 };
 #endif
-struct CSonicPosture2DSliding : CC_00260DA0 {
+struct CSonicPosture2DSliding : CC_CVector_26 {
     CSonicPosture2DSliding();
     virtual ~CSonicPosture2DSliding();
 };
@@ -424,18 +424,18 @@ CSonicStateHangOnRocket::CSonicStateHangOnRocket() {}
 /* SLUS_218.46 0x003BCA90 (52 bytes) */
 #if FAMILY_INSTANCE == 20
 // Family template: MW C++ default constructor of CSonicPosture2DBobsleigh (vtable 00856540, vptr at offset 0) whose base class
-// CC_00260DA0 has an out-of-line default constructor at 00260DA0; the derived constructor only calls it and stores its
+// CC_CVector_26 has an out-of-line default constructor at 00260DA0; the derived constructor only calls it and stores its
 // own vtable, returning this. Class names are placeholders (C_<vtable>, CC_<constructor address>).
 // SYMBOL: __ct__24CSonicPosture2DBobsleighFv
 #include "common.h"
 #ifndef DEF_CC_00260DA0
 #define DEF_CC_00260DA0
-struct CC_00260DA0 {
-    CC_00260DA0();
-    virtual ~CC_00260DA0();
+struct CC_CVector_26 {
+    CC_CVector_26();
+    virtual ~CC_CVector_26();
 };
 #endif
-struct CSonicPosture2DBobsleigh : CC_00260DA0 {
+struct CSonicPosture2DBobsleigh : CC_CVector_26 {
     CSonicPosture2DBobsleigh();
     virtual ~CSonicPosture2DBobsleigh();
 };
@@ -466,18 +466,18 @@ CSonicPosture3DBobsleigh::CSonicPosture3DBobsleigh() {}
 /* SLUS_218.46 0x003DD050 (52 bytes) */
 #if FAMILY_INSTANCE == 22
 // Family template: MW C++ default constructor of CPlayerSpeedPosture2DVerticalAir (vtable 008573E0, vptr at offset 0) whose base class
-// CC_00260DA0 has an out-of-line default constructor at 00260DA0; the derived constructor only calls it and stores its
+// CC_CVector_26 has an out-of-line default constructor at 00260DA0; the derived constructor only calls it and stores its
 // own vtable, returning this. Class names are placeholders (C_<vtable>, CC_<constructor address>).
 // SYMBOL: __ct__32CPlayerSpeedPosture2DVerticalAirFv
 #include "common.h"
 #ifndef DEF_CC_00260DA0
 #define DEF_CC_00260DA0
-struct CC_00260DA0 {
-    CC_00260DA0();
-    virtual ~CC_00260DA0();
+struct CC_CVector_26 {
+    CC_CVector_26();
+    virtual ~CC_CVector_26();
 };
 #endif
-struct CPlayerSpeedPosture2DVerticalAir : CC_00260DA0 {
+struct CPlayerSpeedPosture2DVerticalAir : CC_CVector_26 {
     CPlayerSpeedPosture2DVerticalAir();
     virtual ~CPlayerSpeedPosture2DVerticalAir();
 };
@@ -508,18 +508,18 @@ CSonicStateHangOnCannon::CSonicStateHangOnCannon() {}
 /* SLUS_218.46 0x00490F40 (52 bytes) */
 #if FAMILY_INSTANCE == 24
 // Family template: MW C++ default constructor of CSSonicPostureInput3DStandard (vtable 0085AD00, vptr at offset 0) whose base class
-// CC_0016F310 has an out-of-line default constructor at 0016F310; the derived constructor only calls it and stores its
+// CC_CVector_5 has an out-of-line default constructor at 0016F310; the derived constructor only calls it and stores its
 // own vtable, returning this. Class names are placeholders (C_<vtable>, CC_<constructor address>).
 // SYMBOL: __ct__29CSSonicPostureInput3DStandardFv
 #include "common.h"
 #ifndef DEF_CC_0016F310
 #define DEF_CC_0016F310
-struct CC_0016F310 {
-    CC_0016F310();
-    virtual ~CC_0016F310();
+struct CC_CVector_5 {
+    CC_CVector_5();
+    virtual ~CC_CVector_5();
 };
 #endif
-struct CSSonicPostureInput3DStandard : CC_0016F310 {
+struct CSSonicPostureInput3DStandard : CC_CVector_5 {
     CSSonicPostureInput3DStandard();
     virtual ~CSSonicPostureInput3DStandard();
 };
@@ -655,18 +655,18 @@ CPlayerSpeedPostureStop3D::CPlayerSpeedPostureStop3D() {}
 /* SLUS_218.46 0x004CAD60 (52 bytes) */
 #if FAMILY_INSTANCE == 31
 // Family template: MW C++ default constructor of CPlayerSpeedPostureStop2D (vtable 0085C440, vptr at offset 0) whose base class
-// CC_00260DA0 has an out-of-line default constructor at 00260DA0; the derived constructor only calls it and stores its
+// CC_CVector_26 has an out-of-line default constructor at 00260DA0; the derived constructor only calls it and stores its
 // own vtable, returning this. Class names are placeholders (C_<vtable>, CC_<constructor address>).
 // SYMBOL: __ct__25CPlayerSpeedPostureStop2DFv
 #include "common.h"
 #ifndef DEF_CC_00260DA0
 #define DEF_CC_00260DA0
-struct CC_00260DA0 {
-    CC_00260DA0();
-    virtual ~CC_00260DA0();
+struct CC_CVector_26 {
+    CC_CVector_26();
+    virtual ~CC_CVector_26();
 };
 #endif
-struct CPlayerSpeedPostureStop2D : CC_00260DA0 {
+struct CPlayerSpeedPostureStop2D : CC_CVector_26 {
     CPlayerSpeedPostureStop2D();
     virtual ~CPlayerSpeedPostureStop2D();
 };
@@ -718,18 +718,18 @@ CSSonicPosture3DFlyDead::CSSonicPosture3DFlyDead() {}
 /* SLUS_218.46 0x0055DEA0 (52 bytes) */
 #if FAMILY_INSTANCE == 34
 // Family template: MW C++ default constructor of hkpMoppAgent (vtable 0085E120, vptr at offset 0) whose base class
-// CC_0055A370 has an out-of-line default constructor at 0055A370; the derived constructor only calls it and stores its
+// CC_hkpBvTreeAgent has an out-of-line default constructor at 0055A370; the derived constructor only calls it and stores its
 // own vtable, returning this. Class names are placeholders (C_<vtable>, CC_<constructor address>).
 // SYMBOL: __ct__12hkpMoppAgentFv
 #include "common.h"
 #ifndef DEF_CC_0055A370
 #define DEF_CC_0055A370
-struct CC_0055A370 {
-    CC_0055A370();
-    virtual ~CC_0055A370();
+struct CC_hkpBvTreeAgent {
+    CC_hkpBvTreeAgent();
+    virtual ~CC_hkpBvTreeAgent();
 };
 #endif
-struct hkpMoppAgent : CC_0055A370 {
+struct hkpMoppAgent : CC_hkpBvTreeAgent {
     hkpMoppAgent();
     virtual ~hkpMoppAgent();
 };

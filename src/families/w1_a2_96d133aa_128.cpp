@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__11CD_00216D00Fv
+// SYMBOL: __dt__31CD_CSDLIB_RCPtr_CSDLIB_CTexListFv
 #include "common.h"
 extern "C" void func_00216E70(void* self);
 #ifndef DEF_CD_000D2760
@@ -36,8 +36,8 @@ struct CSDLIB_RCPtr_CSDLIB_CTexList : CD_00286430 {
     virtual ~CSDLIB_RCPtr_CSDLIB_CTexList() {}
 };
 #endif
-struct CD_00216D00 {
-    ~CD_00216D00();
+struct CD_CSDLIB_RCPtr_CSDLIB_CTexList {
+    ~CD_CSDLIB_RCPtr_CSDLIB_CTexList();
 #if (4) - (0) > 0
     u8 pad1[(4) - (0)];
 #endif
@@ -47,7 +47,7 @@ struct CD_00216D00 {
 #endif
     CD_000D2760 m1;
 };
-CD_00216D00::~CD_00216D00() {
+CD_CSDLIB_RCPtr_CSDLIB_CTexList::~CD_CSDLIB_RCPtr_CSDLIB_CTexList() {
         func_00216E70(this);
 }
 #endif

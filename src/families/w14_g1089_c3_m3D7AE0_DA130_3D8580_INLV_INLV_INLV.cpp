@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x00432A70 (240 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of GimSonicTrickStand (vtable 00859290) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimSonicTrickStand (vtable 00859290) : CD_Gimmick (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body:
 // func_00433040(this); func_00432F00(this); func_00432CC0(this). Members (out of line, flags -1; classes fixed by
-// address): CD_003D7AE0 at +460, CD_000DA130 at +492, CD_003D8580 at +516, an object of class
+// address): CD_NNModel at +460, CD_NNTexList at +492, CD_003D8580 at +516, an object of class
 // CVector (vptr after its data, inline empty destructor), an object of class CVector (vptr after
 // its data, inline empty destructor), an object of class CVector (vptr after its data, inline empty
 // destructor). Class names are placeholders.
@@ -38,11 +38,11 @@ struct CVector {
 #endif
 #ifndef DEF_CD_003D7AE0
 #define DEF_CD_003D7AE0
-struct CD_003D7AE0 { u8 d[4]; ~CD_003D7AE0(); };
+struct CD_NNModel { u8 d[4]; ~CD_NNModel(); };
 #endif
 #ifndef DEF_CD_000DA130
 #define DEF_CD_000DA130
-struct CD_000DA130 { u8 d[4]; ~CD_000DA130(); };
+struct CD_NNTexList { u8 d[4]; ~CD_NNTexList(); };
 #endif
 #ifndef DEF_CD_003D8580
 #define DEF_CD_003D8580
@@ -67,19 +67,19 @@ struct UnkQ_00432A70 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_00432A70, UnkQ_00432A70 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_00432A70, UnkQ_00432A70 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimSonicTrickStand : CD_001089E0 {
+struct GimSonicTrickStand : CD_Gimmick {
 #if 460 - 0x4C > 0
     u8 pad1[460 - 0x4C];
 #endif
-    CD_003D7AE0 m0;
+    CD_NNModel m0;
 #if 492 - (460 + 4) > 0
     u8 pad2[492 - (460 + 4)];
 #endif
-    CD_000DA130 m1;
+    CD_NNTexList m1;
 #if 516 - (492 + 4) > 0
     u8 pad3[516 - (492 + 4)];
 #endif

@@ -39,8 +39,8 @@ static inline void* T24Mgr4() {
 extern "C" void func_001FA490(void* d, const void* s);
 extern "C" void func_001FA090(void* m, f32 x, f32 y, f32 z);
 extern "C" u8 D_0093BA78[];
-struct CC_000D2930 { char b[0x2C]; CC_000D2930(); };
-extern "C" void func_000D2990(CC_000D2930* p, void* owner, s32 a, void* b, s32 c);
+struct CC_DisplayerBase_2 { char b[0x2C]; CC_DisplayerBase_2(); };
+extern "C" void func_000D2990(CC_DisplayerBase_2* p, void* owner, s32 a, void* b, s32 c);
 class UnkX_008DBE60 {
 public:
     char pad[0x1C];
@@ -49,12 +49,12 @@ public:
     virtual void a5(); virtual void a6(); virtual void a7(); virtual void a8(); virtual void a9();
 };
 class UnkB2_008DBE60 { public: char pad[0x28]; virtual void w0(); };
-class CC_0023ABD0 : public UnkX_008DBE60, public UnkB2_008DBE60 {
+class CC_CGameObject3D : public UnkX_008DBE60, public UnkB2_008DBE60 {
 public:
-    CC_0023ABD0(s32 a);
+    CC_CGameObject3D(s32 a);
 };
 extern "C" s32 func_0010BB70(UnkB2_008DBE60* p);
-class EnmEggTyphoonCyclone : public CC_0023ABD0 {
+class EnmEggTyphoonCyclone : public CC_CGameObject3D {
 public:
     char p0[0x50 - 0x4C];
     u8 u50;
@@ -62,7 +62,7 @@ public:
     u8 u60[0x40];
     f32 ua0;
     s32 ua4;
-    CC_000D2930 ma8;
+    CC_DisplayerBase_2 ma8;
     f32 ud4;
     f32 ud8;
     s32 udc;
@@ -70,7 +70,7 @@ public:
     virtual ~EnmEggTyphoonCyclone();
 };
 EnmEggTyphoonCyclone::EnmEggTyphoonCyclone(void* m, s32* out, f32 a, f32 b)
-    : CC_0023ABD0(func_000E5540(T24Mgr4(), 7)), u50(0), ua0(-1.0f), ua4(-1), ud4(a), ud8(b), udc(0) {
+    : CC_CGameObject3D(func_000E5540(T24Mgr4(), 7)), u50(0), ua0(-1.0f), ua4(-1), ud4(a), ud8(b), udc(0) {
     func_00109ED0(T24Mgr3(), (UnkB2_008DBE60*)this);
     *out = func_0010BB70(&(UnkB2_008DBE60&)*this);
     func_001FA490(u60, m);

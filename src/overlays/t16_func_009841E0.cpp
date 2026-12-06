@@ -4,7 +4,7 @@ public:
     f32 x, y, z;
     virtual ~C_0086BA78() {}
 };
-struct CD_000D2850 { char b[0x2C]; ~CD_000D2850(); };
+struct CD_DisplayerBase { char b[0x2C]; ~CD_DisplayerBase(); };
 class UnkRef0_009841E0 { public: virtual ~UnkRef0_009841E0(); };
 class UnkRef_009841E0 : public UnkRef0_009841E0 { public: u16 u4; s16 u6; };
 class UnkM_009841E0 { public: virtual void a0(); virtual void a1(); };
@@ -21,16 +21,16 @@ public:
     virtual void a5(); virtual void a6(); virtual void a7(); virtual void a8(); virtual void a9();
 };
 class UnkB2_009841E0 { public: char pad[0x28]; virtual void w0(); };
-class CD_00378480 : public UnkX_009841E0, public UnkB2_009841E0 {
+class CD_EnemyShotBase : public UnkX_009841E0, public UnkB2_009841E0 {
 public:
-    virtual ~CD_00378480();
+    virtual ~CD_EnemyShotBase();
 };
-class BossHomingFeather : public CD_00378480 {
+class BossHomingFeather : public CD_EnemyShotBase {
 public:
     char p0[0x370 - 0x4C];
     UnkM_009841E0 m370;
     char p1[0xE70 - 0x374];
-    CD_000D2850 me70;
+    CD_DisplayerBase me70;
     UnkRef_009841E0* pe9c;
     C_0086BA78 mea0;
     C_0086BA78 meb0;

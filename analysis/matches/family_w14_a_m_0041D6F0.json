@@ -2,7 +2,7 @@
  "template": "src/templates/w14_a_m_0041D6F0.cpp",
  "template_sha256": "027bb59b38e62c44da8c115873a756d4b1d39c2f4ab3912b977c811ab630856a",
  "generated_source": "src/families/w14_a_m_0041D6F0.cpp",
- "generated_source_sha256": "fc60a4b31ee6ba49b679fa35540d2a22eca632cc56ebf10ea2bc012b7adaf316",
+ "generated_source_sha256": "9f5774fa13606581e18b3a795d1b98ee984dd52c4cec839b809763fc4e8bc440",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -28,7 +28,7 @@
     "D_00873674": "0x00873674",
     "D_008922B0": "0x008922B0",
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_001089E0Fv": "0x001089E0",
+    "__dt__10CD_GimmickFv": "0x001089E0",
     "__vt__7GimRing": "0x00858980",
     "func_000FAF80": "0x000FAF80"
    },

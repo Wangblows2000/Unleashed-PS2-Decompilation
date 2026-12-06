@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x003BEF40 (108 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00856640 (vtable 00856640) deriving from CD_003BF9E0 (destructor out of
+// Family template: MW C++ virtual destructor of C_00856640 (vtable 00856640) deriving from CD_ObjectGenerator (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (28 bytes of data, vptr at 28, 9 virtual functions
 // after the destructor, so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the
 // primary vtable at 28 and the secondary sub-table (same vtable object, +0x30) at 72.
@@ -34,11 +34,11 @@ struct UnkQ_003BEF40 {
 };
 #ifndef DEF_CD_003BF9E0
 #define DEF_CD_003BF9E0
-struct CD_003BF9E0 : UnkP_003BEF40, UnkQ_003BEF40 {
-    virtual ~CD_003BF9E0();
+struct CD_ObjectGenerator : UnkP_003BEF40, UnkQ_003BEF40 {
+    virtual ~CD_ObjectGenerator();
 };
 #endif
-struct C_00856640 : CD_003BF9E0 {
+struct C_00856640 : CD_ObjectGenerator {
     virtual ~C_00856640();
 };
 C_00856640::~C_00856640() {}
@@ -46,7 +46,7 @@ C_00856640::~C_00856640() {}
 
 /* SLUS_218.46 0x003D40D0 (108 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW C++ virtual destructor of GimScenePlay (vtable 008570E0) deriving from CD_001089E0 (destructor out of
+// Family template: MW C++ virtual destructor of GimScenePlay (vtable 008570E0) deriving from CD_Gimmick (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (28 bytes of data, vptr at 28, 9 virtual functions
 // after the destructor, so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the
 // primary vtable at 28 and the secondary sub-table (same vtable object, +0x30) at 72.
@@ -77,11 +77,11 @@ struct UnkQ_003D40D0 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_003D40D0, UnkQ_003D40D0 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_003D40D0, UnkQ_003D40D0 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimScenePlay : CD_001089E0 {
+struct GimScenePlay : CD_Gimmick {
     virtual ~GimScenePlay();
 };
 GimScenePlay::~GimScenePlay() {}
@@ -89,7 +89,7 @@ GimScenePlay::~GimScenePlay() {}
 
 /* SLUS_218.46 0x003F0620 (108 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: MW C++ virtual destructor of GimItemResult (vtable 008575F0) deriving from CD_001089E0 (destructor out of
+// Family template: MW C++ virtual destructor of GimItemResult (vtable 008575F0) deriving from CD_Gimmick (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (28 bytes of data, vptr at 28, 9 virtual functions
 // after the destructor, so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the
 // primary vtable at 28 and the secondary sub-table (same vtable object, +0x30) at 72.
@@ -120,11 +120,11 @@ struct UnkQ_003F0620 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_003F0620, UnkQ_003F0620 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_003F0620, UnkQ_003F0620 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimItemResult : CD_001089E0 {
+struct GimItemResult : CD_Gimmick {
     virtual ~GimItemResult();
 };
 GimItemResult::~GimItemResult() {}
@@ -132,7 +132,7 @@ GimItemResult::~GimItemResult() {}
 
 /* SLUS_218.46 0x004190C0 (108 bytes) */
 #if FAMILY_INSTANCE == 3
-// Family template: MW C++ virtual destructor of GimTriggerPlaneBobsleigh (vtable 008582B0) deriving from CD_0041B560 (destructor out of
+// Family template: MW C++ virtual destructor of GimTriggerPlaneBobsleigh (vtable 008582B0) deriving from CD_GimTriggerPlane (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (28 bytes of data, vptr at 28, 9 virtual functions
 // after the destructor, so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the
 // primary vtable at 28 and the secondary sub-table (same vtable object, +0x30) at 72.
@@ -163,11 +163,11 @@ struct UnkQ_004190C0 {
 };
 #ifndef DEF_CD_0041B560
 #define DEF_CD_0041B560
-struct CD_0041B560 : UnkP_004190C0, UnkQ_004190C0 {
-    virtual ~CD_0041B560();
+struct CD_GimTriggerPlane : UnkP_004190C0, UnkQ_004190C0 {
+    virtual ~CD_GimTriggerPlane();
 };
 #endif
-struct GimTriggerPlaneBobsleigh : CD_0041B560 {
+struct GimTriggerPlaneBobsleigh : CD_GimTriggerPlane {
     virtual ~GimTriggerPlaneBobsleigh();
 };
 GimTriggerPlaneBobsleigh::~GimTriggerPlaneBobsleigh() {}
@@ -175,7 +175,7 @@ GimTriggerPlaneBobsleigh::~GimTriggerPlaneBobsleigh() {}
 
 /* SLUS_218.46 0x00419BB0 (108 bytes) */
 #if FAMILY_INSTANCE == 4
-// Family template: MW C++ virtual destructor of GimTriggerPlaneControlSonic (vtable 008583D0) deriving from CD_0041B560 (destructor out of
+// Family template: MW C++ virtual destructor of GimTriggerPlaneControlSonic (vtable 008583D0) deriving from CD_GimTriggerPlane (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (28 bytes of data, vptr at 28, 9 virtual functions
 // after the destructor, so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the
 // primary vtable at 28 and the secondary sub-table (same vtable object, +0x30) at 72.
@@ -206,11 +206,11 @@ struct UnkQ_00419BB0 {
 };
 #ifndef DEF_CD_0041B560
 #define DEF_CD_0041B560
-struct CD_0041B560 : UnkP_00419BB0, UnkQ_00419BB0 {
-    virtual ~CD_0041B560();
+struct CD_GimTriggerPlane : UnkP_00419BB0, UnkQ_00419BB0 {
+    virtual ~CD_GimTriggerPlane();
 };
 #endif
-struct GimTriggerPlaneControlSonic : CD_0041B560 {
+struct GimTriggerPlaneControlSonic : CD_GimTriggerPlane {
     virtual ~GimTriggerPlaneControlSonic();
 };
 GimTriggerPlaneControlSonic::~GimTriggerPlaneControlSonic() {}
@@ -218,7 +218,7 @@ GimTriggerPlaneControlSonic::~GimTriggerPlaneControlSonic() {}
 
 /* SLUS_218.46 0x0041AA90 (108 bytes) */
 #if FAMILY_INSTANCE == 5
-// Family template: MW C++ virtual destructor of GimTriggerPlaneDead (vtable 00858510) deriving from CD_0041B560 (destructor out of
+// Family template: MW C++ virtual destructor of GimTriggerPlaneDead (vtable 00858510) deriving from CD_GimTriggerPlane (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (28 bytes of data, vptr at 28, 9 virtual functions
 // after the destructor, so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the
 // primary vtable at 28 and the secondary sub-table (same vtable object, +0x30) at 72.
@@ -249,11 +249,11 @@ struct UnkQ_0041AA90 {
 };
 #ifndef DEF_CD_0041B560
 #define DEF_CD_0041B560
-struct CD_0041B560 : UnkP_0041AA90, UnkQ_0041AA90 {
-    virtual ~CD_0041B560();
+struct CD_GimTriggerPlane : UnkP_0041AA90, UnkQ_0041AA90 {
+    virtual ~CD_GimTriggerPlane();
 };
 #endif
-struct GimTriggerPlaneDead : CD_0041B560 {
+struct GimTriggerPlaneDead : CD_GimTriggerPlane {
     virtual ~GimTriggerPlaneDead();
 };
 GimTriggerPlaneDead::~GimTriggerPlaneDead() {}
@@ -261,7 +261,7 @@ GimTriggerPlaneDead::~GimTriggerPlaneDead() {}
 
 /* SLUS_218.46 0x0041B080 (108 bytes) */
 #if FAMILY_INSTANCE == 6
-// Family template: MW C++ virtual destructor of GimTriggerSolidFlag (vtable 00858610) deriving from CD_0041AD00 (destructor out of
+// Family template: MW C++ virtual destructor of GimTriggerSolidFlag (vtable 00858610) deriving from CD_GimTriggerSolid (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (28 bytes of data, vptr at 28, 9 virtual functions
 // after the destructor, so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the
 // primary vtable at 28 and the secondary sub-table (same vtable object, +0x30) at 72.
@@ -292,11 +292,11 @@ struct UnkQ_0041B080 {
 };
 #ifndef DEF_CD_0041AD00
 #define DEF_CD_0041AD00
-struct CD_0041AD00 : UnkP_0041B080, UnkQ_0041B080 {
-    virtual ~CD_0041AD00();
+struct CD_GimTriggerSolid : UnkP_0041B080, UnkQ_0041B080 {
+    virtual ~CD_GimTriggerSolid();
 };
 #endif
-struct GimTriggerSolidFlag : CD_0041AD00 {
+struct GimTriggerSolidFlag : CD_GimTriggerSolid {
     virtual ~GimTriggerSolidFlag();
 };
 GimTriggerSolidFlag::~GimTriggerSolidFlag() {}
@@ -304,7 +304,7 @@ GimTriggerSolidFlag::~GimTriggerSolidFlag() {}
 
 /* SLUS_218.46 0x0041B3E0 (108 bytes) */
 #if FAMILY_INSTANCE == 7
-// Family template: MW C++ virtual destructor of GimTrigger (vtable 00858690) deriving from CD_001089E0 (destructor out of
+// Family template: MW C++ virtual destructor of GimTrigger (vtable 00858690) deriving from CD_Gimmick (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (28 bytes of data, vptr at 28, 9 virtual functions
 // after the destructor, so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the
 // primary vtable at 28 and the secondary sub-table (same vtable object, +0x30) at 72.
@@ -335,11 +335,11 @@ struct UnkQ_0041B3E0 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_0041B3E0, UnkQ_0041B3E0 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_0041B3E0, UnkQ_0041B3E0 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimTrigger : CD_001089E0 {
+struct GimTrigger : CD_Gimmick {
     virtual ~GimTrigger();
 };
 GimTrigger::~GimTrigger() {}
@@ -347,7 +347,7 @@ GimTrigger::~GimTrigger() {}
 
 /* SLUS_218.46 0x0041BF60 (108 bytes) */
 #if FAMILY_INSTANCE == 8
-// Family template: MW C++ virtual destructor of GimRingGenerator (vtable 00858780) deriving from CD_001089E0 (destructor out of
+// Family template: MW C++ virtual destructor of GimRingGenerator (vtable 00858780) deriving from CD_Gimmick (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (28 bytes of data, vptr at 28, 9 virtual functions
 // after the destructor, so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the
 // primary vtable at 28 and the secondary sub-table (same vtable object, +0x30) at 72.
@@ -378,11 +378,11 @@ struct UnkQ_0041BF60 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_0041BF60, UnkQ_0041BF60 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_0041BF60, UnkQ_0041BF60 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimRingGenerator : CD_001089E0 {
+struct GimRingGenerator : CD_Gimmick {
     virtual ~GimRingGenerator();
 };
 GimRingGenerator::~GimRingGenerator() {}
@@ -390,7 +390,7 @@ GimRingGenerator::~GimRingGenerator() {}
 
 /* SLUS_218.46 0x0041F8C0 (108 bytes) */
 #if FAMILY_INSTANCE == 9
-// Family template: MW C++ virtual destructor of GimTriggerPlaneLapTimer (vtable 00858A80) deriving from CD_0041B560 (destructor out of
+// Family template: MW C++ virtual destructor of GimTriggerPlaneLapTimer (vtable 00858A80) deriving from CD_GimTriggerPlane (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (28 bytes of data, vptr at 28, 9 virtual functions
 // after the destructor, so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the
 // primary vtable at 28 and the secondary sub-table (same vtable object, +0x30) at 72.
@@ -421,11 +421,11 @@ struct UnkQ_0041F8C0 {
 };
 #ifndef DEF_CD_0041B560
 #define DEF_CD_0041B560
-struct CD_0041B560 : UnkP_0041F8C0, UnkQ_0041F8C0 {
-    virtual ~CD_0041B560();
+struct CD_GimTriggerPlane : UnkP_0041F8C0, UnkQ_0041F8C0 {
+    virtual ~CD_GimTriggerPlane();
 };
 #endif
-struct GimTriggerPlaneLapTimer : CD_0041B560 {
+struct GimTriggerPlaneLapTimer : CD_GimTriggerPlane {
     virtual ~GimTriggerPlaneLapTimer();
 };
 GimTriggerPlaneLapTimer::~GimTriggerPlaneLapTimer() {}
@@ -433,7 +433,7 @@ GimTriggerPlaneLapTimer::~GimTriggerPlaneLapTimer() {}
 
 /* SLUS_218.46 0x0042BBD0 (108 bytes) */
 #if FAMILY_INSTANCE == 10
-// Family template: MW C++ virtual destructor of GimSonicSpring2 (vtable 00859090) deriving from CD_003FD8F0 (destructor out of
+// Family template: MW C++ virtual destructor of GimSonicSpring2 (vtable 00859090) deriving from CD_GimSonicSpring (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (28 bytes of data, vptr at 28, 9 virtual functions
 // after the destructor, so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the
 // primary vtable at 28 and the secondary sub-table (same vtable object, +0x30) at 72.
@@ -464,11 +464,11 @@ struct UnkQ_0042BBD0 {
 };
 #ifndef DEF_CD_003FD8F0
 #define DEF_CD_003FD8F0
-struct CD_003FD8F0 : UnkP_0042BBD0, UnkQ_0042BBD0 {
-    virtual ~CD_003FD8F0();
+struct CD_GimSonicSpring : UnkP_0042BBD0, UnkQ_0042BBD0 {
+    virtual ~CD_GimSonicSpring();
 };
 #endif
-struct GimSonicSpring2 : CD_003FD8F0 {
+struct GimSonicSpring2 : CD_GimSonicSpring {
     virtual ~GimSonicSpring2();
 };
 GimSonicSpring2::~GimSonicSpring2() {}
@@ -476,7 +476,7 @@ GimSonicSpring2::~GimSonicSpring2() {}
 
 /* SLUS_218.46 0x0044D100 (108 bytes) */
 #if FAMILY_INSTANCE == 11
-// Family template: MW C++ virtual destructor of GimSonicReel2 (vtable 00859870) deriving from CD_00415A50 (destructor out of
+// Family template: MW C++ virtual destructor of GimSonicReel2 (vtable 00859870) deriving from CD_GimSonicReel (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (28 bytes of data, vptr at 28, 9 virtual functions
 // after the destructor, so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the
 // primary vtable at 28 and the secondary sub-table (same vtable object, +0x30) at 72.
@@ -507,11 +507,11 @@ struct UnkQ_0044D100 {
 };
 #ifndef DEF_CD_00415A50
 #define DEF_CD_00415A50
-struct CD_00415A50 : UnkP_0044D100, UnkQ_0044D100 {
-    virtual ~CD_00415A50();
+struct CD_GimSonicReel : UnkP_0044D100, UnkQ_0044D100 {
+    virtual ~CD_GimSonicReel();
 };
 #endif
-struct GimSonicReel2 : CD_00415A50 {
+struct GimSonicReel2 : CD_GimSonicReel {
     virtual ~GimSonicReel2();
 };
 GimSonicReel2::~GimSonicReel2() {}
@@ -519,7 +519,7 @@ GimSonicReel2::~GimSonicReel2() {}
 
 /* SLUS_218.46 0x00485040 (108 bytes) */
 #if FAMILY_INSTANCE == 12
-// Family template: MW C++ virtual destructor of C_0085A870 (vtable 0085A870) deriving from CD_00428F90 (destructor out of
+// Family template: MW C++ virtual destructor of C_0085A870 (vtable 0085A870) deriving from CD_GimCommonFloor4 (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (28 bytes of data, vptr at 28, 9 virtual functions
 // after the destructor, so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the
 // primary vtable at 28 and the secondary sub-table (same vtable object, +0x30) at 72.
@@ -550,11 +550,11 @@ struct UnkQ_00485040 {
 };
 #ifndef DEF_CD_00428F90
 #define DEF_CD_00428F90
-struct CD_00428F90 : UnkP_00485040, UnkQ_00485040 {
-    virtual ~CD_00428F90();
+struct CD_GimCommonFloor4 : UnkP_00485040, UnkQ_00485040 {
+    virtual ~CD_GimCommonFloor4();
 };
 #endif
-struct C_0085A870 : CD_00428F90 {
+struct C_0085A870 : CD_GimCommonFloor4 {
     virtual ~C_0085A870();
 };
 C_0085A870::~C_0085A870() {}
@@ -562,7 +562,7 @@ C_0085A870::~C_0085A870() {}
 
 /* SLUS_218.46 0x004A8E20 (108 bytes) */
 #if FAMILY_INSTANCE == 13
-// Family template: MW C++ virtual destructor of GimTriggerSolidQTE (vtable 0085BA50) deriving from CD_0041AD00 (destructor out of
+// Family template: MW C++ virtual destructor of GimTriggerSolidQTE (vtable 0085BA50) deriving from CD_GimTriggerSolid (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (28 bytes of data, vptr at 28, 9 virtual functions
 // after the destructor, so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the
 // primary vtable at 28 and the secondary sub-table (same vtable object, +0x30) at 72.
@@ -593,11 +593,11 @@ struct UnkQ_004A8E20 {
 };
 #ifndef DEF_CD_0041AD00
 #define DEF_CD_0041AD00
-struct CD_0041AD00 : UnkP_004A8E20, UnkQ_004A8E20 {
-    virtual ~CD_0041AD00();
+struct CD_GimTriggerSolid : UnkP_004A8E20, UnkQ_004A8E20 {
+    virtual ~CD_GimTriggerSolid();
 };
 #endif
-struct GimTriggerSolidQTE : CD_0041AD00 {
+struct GimTriggerSolidQTE : CD_GimTriggerSolid {
     virtual ~GimTriggerSolidQTE();
 };
 GimTriggerSolidQTE::~GimTriggerSolidQTE() {}
@@ -605,7 +605,7 @@ GimTriggerSolidQTE::~GimTriggerSolidQTE() {}
 
 /* SLUS_218.46 0x004A90A0 (108 bytes) */
 #if FAMILY_INSTANCE == 14
-// Family template: MW C++ virtual destructor of GimCommonTalk (vtable 0085BAD0) deriving from CD_001089E0 (destructor out of
+// Family template: MW C++ virtual destructor of GimCommonTalk (vtable 0085BAD0) deriving from CD_Gimmick (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (28 bytes of data, vptr at 28, 9 virtual functions
 // after the destructor, so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the
 // primary vtable at 28 and the secondary sub-table (same vtable object, +0x30) at 72.
@@ -636,11 +636,11 @@ struct UnkQ_004A90A0 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_004A90A0, UnkQ_004A90A0 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_004A90A0, UnkQ_004A90A0 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimCommonTalk : CD_001089E0 {
+struct GimCommonTalk : CD_Gimmick {
     virtual ~GimCommonTalk();
 };
 GimCommonTalk::~GimCommonTalk() {}
@@ -648,7 +648,7 @@ GimCommonTalk::~GimCommonTalk() {}
 
 /* SLUS_218.46 0x004A94A0 (108 bytes) */
 #if FAMILY_INSTANCE == 15
-// Family template: MW C++ virtual destructor of GimEntrExit (vtable 0085BB40) deriving from CD_001089E0 (destructor out of
+// Family template: MW C++ virtual destructor of GimEntrExit (vtable 0085BB40) deriving from CD_Gimmick (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (28 bytes of data, vptr at 28, 9 virtual functions
 // after the destructor, so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the
 // primary vtable at 28 and the secondary sub-table (same vtable object, +0x30) at 72.
@@ -679,11 +679,11 @@ struct UnkQ_004A94A0 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_004A94A0, UnkQ_004A94A0 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_004A94A0, UnkQ_004A94A0 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimEntrExit : CD_001089E0 {
+struct GimEntrExit : CD_Gimmick {
     virtual ~GimEntrExit();
 };
 GimEntrExit::~GimEntrExit() {}
@@ -691,7 +691,7 @@ GimEntrExit::~GimEntrExit() {}
 
 /* SLUS_218.46 0x004A97F0 (108 bytes) */
 #if FAMILY_INSTANCE == 16
-// Family template: MW C++ virtual destructor of GimEntrLight (vtable 0085BBB0) deriving from CD_001089E0 (destructor out of
+// Family template: MW C++ virtual destructor of GimEntrLight (vtable 0085BBB0) deriving from CD_Gimmick (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (28 bytes of data, vptr at 28, 9 virtual functions
 // after the destructor, so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the
 // primary vtable at 28 and the secondary sub-table (same vtable object, +0x30) at 72.
@@ -722,11 +722,11 @@ struct UnkQ_004A97F0 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_004A97F0, UnkQ_004A97F0 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_004A97F0, UnkQ_004A97F0 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimEntrLight : CD_001089E0 {
+struct GimEntrLight : CD_Gimmick {
     virtual ~GimEntrLight();
 };
 GimEntrLight::~GimEntrLight() {}
@@ -734,7 +734,7 @@ GimEntrLight::~GimEntrLight() {}
 
 /* SLUS_218.46 0x004C9890 (108 bytes) */
 #if FAMILY_INSTANCE == 17
-// Family template: MW C++ virtual destructor of GimDGBossRing (vtable 0085C210) deriving from CD_0041D6F0 (destructor out of
+// Family template: MW C++ virtual destructor of GimDGBossRing (vtable 0085C210) deriving from CD_GimRing (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (28 bytes of data, vptr at 28, 9 virtual functions
 // after the destructor, so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the
 // primary vtable at 28 and the secondary sub-table (same vtable object, +0x30) at 72.
@@ -765,11 +765,11 @@ struct UnkQ_004C9890 {
 };
 #ifndef DEF_CD_0041D6F0
 #define DEF_CD_0041D6F0
-struct CD_0041D6F0 : UnkP_004C9890, UnkQ_004C9890 {
-    virtual ~CD_0041D6F0();
+struct CD_GimRing : UnkP_004C9890, UnkQ_004C9890 {
+    virtual ~CD_GimRing();
 };
 #endif
-struct GimDGBossRing : CD_0041D6F0 {
+struct GimDGBossRing : CD_GimRing {
     virtual ~GimDGBossRing();
 };
 GimDGBossRing::~GimDGBossRing() {}
@@ -777,7 +777,7 @@ GimDGBossRing::~GimDGBossRing() {}
 
 /* SLUS_218.46 0x004D4D20 (108 bytes) */
 #if FAMILY_INSTANCE == 18
-// Family template: MW C++ virtual destructor of GimSonicCollision (vtable 0085C970) deriving from CD_001089E0 (destructor out of
+// Family template: MW C++ virtual destructor of GimSonicCollision (vtable 0085C970) deriving from CD_Gimmick (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (28 bytes of data, vptr at 28, 9 virtual functions
 // after the destructor, so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the
 // primary vtable at 28 and the secondary sub-table (same vtable object, +0x30) at 72.
@@ -808,11 +808,11 @@ struct UnkQ_004D4D20 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_004D4D20, UnkQ_004D4D20 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_004D4D20, UnkQ_004D4D20 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimSonicCollision : CD_001089E0 {
+struct GimSonicCollision : CD_Gimmick {
     virtual ~GimSonicCollision();
 };
 GimSonicCollision::~GimSonicCollision() {}
@@ -820,7 +820,7 @@ GimSonicCollision::~GimSonicCollision() {}
 
 /* SLUS_218.46 0x004F5BC0 (108 bytes) */
 #if FAMILY_INSTANCE == 19
-// Family template: MW C++ virtual destructor of GimCommonRestartCollision (vtable 0085D3E0) deriving from CD_001089E0 (destructor out of
+// Family template: MW C++ virtual destructor of GimCommonRestartCollision (vtable 0085D3E0) deriving from CD_Gimmick (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (28 bytes of data, vptr at 28, 9 virtual functions
 // after the destructor, so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the
 // primary vtable at 28 and the secondary sub-table (same vtable object, +0x30) at 72.
@@ -851,11 +851,11 @@ struct UnkQ_004F5BC0 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_004F5BC0, UnkQ_004F5BC0 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_004F5BC0, UnkQ_004F5BC0 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimCommonRestartCollision : CD_001089E0 {
+struct GimCommonRestartCollision : CD_Gimmick {
     virtual ~GimCommonRestartCollision();
 };
 GimCommonRestartCollision::~GimCommonRestartCollision() {}
@@ -863,7 +863,7 @@ GimCommonRestartCollision::~GimCommonRestartCollision() {}
 
 /* SLUS_218.46 0x004F61D0 (108 bytes) */
 #if FAMILY_INSTANCE == 20
-// Family template: MW C++ virtual destructor of GimCommonIFPlayCollision (vtable 0085D480) deriving from CD_001089E0 (destructor out of
+// Family template: MW C++ virtual destructor of GimCommonIFPlayCollision (vtable 0085D480) deriving from CD_Gimmick (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (28 bytes of data, vptr at 28, 9 virtual functions
 // after the destructor, so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the
 // primary vtable at 28 and the secondary sub-table (same vtable object, +0x30) at 72.
@@ -894,11 +894,11 @@ struct UnkQ_004F61D0 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_004F61D0, UnkQ_004F61D0 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_004F61D0, UnkQ_004F61D0 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimCommonIFPlayCollision : CD_001089E0 {
+struct GimCommonIFPlayCollision : CD_Gimmick {
     virtual ~GimCommonIFPlayCollision();
 };
 GimCommonIFPlayCollision::~GimCommonIFPlayCollision() {}
@@ -1078,7 +1078,7 @@ EnmSpanner::~EnmSpanner() {}
 
 /* PS2ROOT/BIN/MORAY.BIN 0x0099F8E0 (108 bytes) */
 #if FAMILY_INSTANCE == 25
-// Family template: MW C++ virtual destructor of BossMorayGenerator (vtable 0086D2C0) deriving from CD_003BF9E0 (destructor out of
+// Family template: MW C++ virtual destructor of BossMorayGenerator (vtable 0086D2C0) deriving from CD_ObjectGenerator (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (28 bytes of data, vptr at 28, 9 virtual functions
 // after the destructor, so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the
 // primary vtable at 28 and the secondary sub-table (same vtable object, +0x30) at 72.
@@ -1109,11 +1109,11 @@ struct UnkQ_0099F8E0 {
 };
 #ifndef DEF_CD_003BF9E0
 #define DEF_CD_003BF9E0
-struct CD_003BF9E0 : UnkP_0099F8E0, UnkQ_0099F8E0 {
-    virtual ~CD_003BF9E0();
+struct CD_ObjectGenerator : UnkP_0099F8E0, UnkQ_0099F8E0 {
+    virtual ~CD_ObjectGenerator();
 };
 #endif
-struct BossMorayGenerator : CD_003BF9E0 {
+struct BossMorayGenerator : CD_ObjectGenerator {
     virtual ~BossMorayGenerator();
 };
 BossMorayGenerator::~BossMorayGenerator() {}

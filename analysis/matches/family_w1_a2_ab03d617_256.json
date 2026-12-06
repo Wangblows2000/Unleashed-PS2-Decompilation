@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_ab03d617_256.cpp",
  "template_sha256": "7cdcdbca7c70ab272df70aef66bde08e93a59ed2656240e6fb640d019abbf44c",
  "generated_source": "src/families/w1_a2_ab03d617_256.cpp",
- "generated_source_sha256": "2d65d1e5cb5767ac72ad8e99700c424cd2d8c207da7b095f4d24acc75f0e92e3",
+ "generated_source_sha256": "6a096ce8d9abfae8265f6d57ced39382402e65200e888b165df5ae75bfc2261f",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -60,8 +60,8 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000F4F80Fv": "0x000F4F80",
     "__dt__11CD_00169AF0Fv": "0x00169AF0",
+    "__dt__20CD_CStateMachineBaseFv": "0x000F4F80",
     "__vt__21CPlayerSpeedStateGoal": "0x00853520",
     "__vt__35CPlayerSpeedContext_CStateSpeedBase": "0x0084BD20",
     "__vt__35CStateMachine_CPlayerSpeedStateGoal": "0x0084D5F0"

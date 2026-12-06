@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template: MW C++ virtual destructor of ModeSonicMotionViewer (vtable 008516B0, vptr at +0) : CD_000D85F0 (destructor out of line,
 // flags 0) with a user body that clears the global instance pointer D_008730D8 when it points to this object, and
-// two members with out-of-line destructors (flags -1): CD_000DB3D0 at +48 and CD_000DB3D0 at +64.
+// two members with out-of-line destructors (flags -1): CD_CVector at +48 and CD_CVector at +64.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__21ModeSonicMotionViewerFv
 #include "common.h"
@@ -19,18 +19,18 @@ struct CD_000D85F0 {
 #endif
 #ifndef DEF_CD_000DB3D0
 #define DEF_CD_000DB3D0
-struct CD_000DB3D0 { s32 unk0; ~CD_000DB3D0(); };
+struct CD_CVector { s32 unk0; ~CD_CVector(); };
 #endif
 #ifndef DEF_CD_000DB3D0
 #define DEF_CD_000DB3D0
-struct CD_000DB3D0 { s32 unk0; ~CD_000DB3D0(); };
+struct CD_CVector { s32 unk0; ~CD_CVector(); };
 #endif
 struct ModeSonicMotionViewer : CD_000D85F0 {
     virtual ~ModeSonicMotionViewer();
     u8 pad0[48 - 4];
-    CD_000DB3D0 a;
+    CD_CVector a;
     u8 pad1[64 - 48 - 4];
-    CD_000DB3D0 b;
+    CD_CVector b;
 };
 ModeSonicMotionViewer::~ModeSonicMotionViewer() {
     if (D_008730D8 == this) D_008730D8 = 0;

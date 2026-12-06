@@ -2,7 +2,7 @@
  "template": "src/templates/w14_dt_mi2k9_base1oo_flagrel_only.cpp",
  "template_sha256": "dd7ec4c60a356d01ed800dd3a6d97163cd3bcc35d58fe2597e654a3e2452ab74",
  "generated_source": "src/families/w14_dt_mi2k9_base1oo_flagrel_only.cpp",
- "generated_source_sha256": "fd7d7caa728e5f8f146f90c9aa396e5e505765af1edcffd7ad3688ab3973450d",
+ "generated_source_sha256": "d9ac37b5a916ad1919df4a5abd85a1f44ed30c7d655ef24e1a179350957425c9",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -26,7 +26,7 @@
     "D_00873660": "0x00873660",
     "D_00892250": "0x00892250",
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_0041B560Fv": "0x0041B560",
+    "__dt__18CD_GimTriggerPlaneFv": "0x0041B560",
     "__vt__27GimTriggerPlaneChangeCamera": "0x00858330",
     "func_000FAF80": "0x000FAF80"
    },
@@ -49,7 +49,7 @@
     "D_008739D4": "0x008739D4",
     "D_008989C0": "0x008989C0",
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_001089E0Fv": "0x001089E0",
+    "__dt__10CD_GimmickFv": "0x001089E0",
     "__vt__21GimCommonRestartPoint": "0x0085D350",
     "func_000FAF80": "0x000FAF80"
    },
@@ -72,7 +72,7 @@
     "D_00874448": "0x00874448",
     "D_0099D700": "0x0099D700",
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_00378480Fv": "0x00378480",
+    "__dt__16CD_EnemyShotBaseFv": "0x00378480",
     "__vt__25clsBossEggDragoonIceChill": "0x0086EAA0",
     "func_0098DC30": "0x0098DC30"
    },

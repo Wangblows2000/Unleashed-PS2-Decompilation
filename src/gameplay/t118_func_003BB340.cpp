@@ -44,9 +44,9 @@ class CVector { public: f32 x, y, z; virtual ~CVector(); CVector() { func_001F94
 struct S30 { char pad[0x10]; CVector v; };
 struct Q { char pad[0x24]; void* f24; char pad2[8]; };
 struct T16 { char b[16]; };
-class CC_000E4520 { public: char pad0[4]; u16 f4; char pad[0x16]; virtual void v0(); CC_000E4520(void* r); };
-class CParticleState : public CC_000E4520 { public: s32 f20; CParticleState(void* r, s32 a) : CC_000E4520(r) { f20 = a; f4 |= 8; } };
-class CC_000D27D0 { public: char pad[0x2C]; CC_000D27D0(void* o, void* r, char* d); };
+class CC_TObject { public: char pad0[4]; u16 f4; char pad[0x16]; virtual void v0(); CC_TObject(void* r); };
+class CParticleState : public CC_TObject { public: s32 f20; CParticleState(void* r, s32 a) : CC_TObject(r) { f20 = a; f4 |= 8; } };
+class CC_DisplayerBase { public: char pad[0x2C]; CC_DisplayerBase(void* o, void* r, char* d); };
 class CC_003BC5A0 { public: char pad[0x10]; CC_003BC5A0(u32 n); };
 class CSonicEffectTraceLine : public CParticleState {
 public:
@@ -59,14 +59,14 @@ public:
     T16* f64;
     void* f68;
     u8 f6C;
-    CC_000D27D0* f70;
+    CC_DisplayerBase* f70;
     CC_003BC5A0 m74;
     virtual void v0();
     CSonicEffectTraceLine(s32 a);
 };
 CSonicEffectTraceLine::CSonicEffectTraceLine(s32 a) : CParticleState(func_000E5540(get1(), 0x11), a), f60(0), f64(0), f6C(0), f70(0), m74(D_00871D14) {
     if (!f70) {
-        f70 = new CC_000D27D0(this, func_000D3110(get3(), 5), D_00761B00);
+        f70 = new CC_DisplayerBase(this, func_000D3110(get3(), 5), D_00761B00);
     }
     f60 = (Q*)Heap_Alloc(D_00871D14 * 0x30, 0, 0, 0);
     f64 = (T16*)Heap_Alloc((D_00871D14 + 1) * D_00871D18 * 16, 0, 0, 0);

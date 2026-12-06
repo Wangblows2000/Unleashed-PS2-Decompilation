@@ -7,13 +7,13 @@ struct V4 {
     f32 x, y, z, w;
     V4(f32 a, f32 b, f32 c, f32 d) : x(a), y(b), z(c), w(d) {}
 };
-struct CC_00595780 {
+struct CC_hkpCapsuleShape {
     u8 p0[0x10];
     f32 u10;
     u8 p14[0x30 - 0x14];
     s32 u30, u34, u38;
     f32 u3C;
-    CC_00595780(f32 r, const V4& a, const V4& b);
+    CC_hkpCapsuleShape(f32 r, const V4& a, const V4& b);
     static void* operator new(unsigned int n) {
         void* p = func_00552A30(D_00872F58, n, 0x26);
         ((u16*)p)[2] = n;
@@ -38,23 +38,23 @@ struct S8DD3B0 {
     u8 uC0[0x1A4 - 0xC0];
     f32 u1A4;
     u8 p1A8[0x1F4 - 0x1A8];
-    CC_00595780* u1F4;
-    CC_00595780* u1F8;
+    CC_hkpCapsuleShape* u1F4;
+    CC_hkpCapsuleShape* u1F8;
     H* u1FC;
 };
-extern "C" void func_00108E40(S8DD3B0* s, CC_00595780* p, f32 a, f32 b, f32 c);
+extern "C" void func_00108E40(S8DD3B0* s, CC_hkpCapsuleShape* p, f32 a, f32 b, f32 c);
 extern "C" UnkVirt_008DD3B0* func_001090D0(S8DD3B0* s, s32 n);
 extern "C" void func_002152F0(UnkVirt_008DD3B0* o, void* p);
-extern "C" void func_001091E0(S8DD3B0* s, CC_00595780* p);
+extern "C" void func_001091E0(S8DD3B0* s, CC_hkpCapsuleShape* p);
 extern "C" UnkVirt_008DD3B0* func_00109540(S8DD3B0* s, s32 n);
 extern "C" void func_001FE260(UnkVirt_008DD3B0* o, void* p);
 extern "C" void func_008DD3B0(S8DD3B0* s) {
-    s->u1F4 = new CC_00595780(0.7f, V4(0.0f, 0.0f, 0.0f, 0.0f), V4(0.0f, s->u1A4, 0.0f, 0.0f));
+    s->u1F4 = new CC_hkpCapsuleShape(0.7f, V4(0.0f, 0.0f, 0.0f, 0.0f), V4(0.0f, s->u1A4, 0.0f, 0.0f));
     func_00108E40(s, s->u1F4, 1.0f, 0.5f, 0.4f);
     func_001090D0(s, 0)->v3(D_00872F94);
     func_002152F0(func_001090D0(s, 0), s->uC0);
     s->u1F4->reset();
-    s->u1F8 = new CC_00595780(1.0f, V4(0.0f, 0.0f, 0.0f, 0.0f), V4(0.0f, s->u1A4, 0.0f, 0.0f));
+    s->u1F8 = new CC_hkpCapsuleShape(1.0f, V4(0.0f, 0.0f, 0.0f, 0.0f), V4(0.0f, s->u1A4, 0.0f, 0.0f));
     func_001091E0(s, s->u1F8);
     func_00109540(s, 0)->v3(D_00872F94);
     func_001FE260(func_00109540(s, 0), s->uC0);

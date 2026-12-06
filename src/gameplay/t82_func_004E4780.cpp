@@ -4,15 +4,15 @@ extern "C" void func_003D7B40(void*);
 extern "C" void func_000DA210(void*);
 extern "C" s32 D_008739A0;
 class CVector { public: f32 x, y, z; virtual ~CVector() {} };
-class CD_000E45D0 { public: char pad[0x1C]; virtual ~CD_000E45D0(); };
-struct CD_000D2850 { char pad[0x284]; ~CD_000D2850(); };
-struct CD_003D7AE0 { char pad[0x20]; ~CD_003D7AE0(); };
-struct CD_000DA130 { char pad[0x18]; ~CD_000DA130(); };
-class ClassRadarMap : public CD_000E45D0 {
+class CD_TObject { public: char pad[0x1C]; virtual ~CD_TObject(); };
+struct CD_DisplayerBase { char pad[0x284]; ~CD_DisplayerBase(); };
+struct CD_NNModel { char pad[0x20]; ~CD_NNModel(); };
+struct CD_NNTexList { char pad[0x18]; ~CD_NNTexList(); };
+class ClassRadarMap : public CD_TObject {
 public:
-    CD_000D2850 m20;
-    CD_003D7AE0 a, b, c, d;
-    CD_000DA130 e, f;
+    CD_DisplayerBase m20;
+    CD_NNModel a, b, c, d;
+    CD_NNTexList e, f;
     char pad354[0xC];
     CVector v360, v370;
     virtual ~ClassRadarMap();

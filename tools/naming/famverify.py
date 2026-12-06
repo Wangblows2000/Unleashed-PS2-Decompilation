@@ -42,6 +42,7 @@ def reverify(evp: Path) -> tuple[bool, str]:
     if getattr(fam, '_SYMS_MTIME', None) != mf.SYMBOLS.stat().st_mtime_ns:   # symbols.txt and class_map change together
         fam._NAMES = None
         fam._CLASSES = None
+        fam._CDCC = None
         fam._SYMS_MTIME = mf.SYMBOLS.stat().st_mtime_ns
     results, bad = [], []
     with tempfile.TemporaryDirectory() as td:

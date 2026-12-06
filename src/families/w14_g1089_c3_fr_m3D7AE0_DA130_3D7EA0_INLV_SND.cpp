@@ -3,12 +3,12 @@
 
 /* SLUS_218.46 0x003C0410 (500 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of GimEvilShutter (vtable 00856720) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimEvilShutter (vtable 00856720) : CD_Gimmick (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body:
 // func_003C09D0(this); func_003C0920(this); func_003C07E0(this); then the shared-flag release (u8 flag at +368;
 // global count D_008734C4; func_000FAF80(&D_00891060) at zero; global u8 D_008734C0 cleared; flag cleared).
-// Members (out of line, flags -1; classes fixed by address): CD_003D7AE0 at +432, CD_000DA130 at
-// +464, CD_003D7EA0 at +488, an object of class CVector (vptr after its data, inline empty
+// Members (out of line, flags -1; classes fixed by address): CD_NNModel at +432, CD_NNTexList at
+// +464, CD_NNMotion at +488, an object of class CVector (vptr after its data, inline empty
 // destructor), a one-slot sound holder (inline destructor stops the slot handle through the shared
 // sound manager: static D_00874A00, cache D_00873264, guard D_00872C2C, node D_00891080) at +556. Class
 // names are placeholders.
@@ -96,15 +96,15 @@ struct CVector {
 #endif
 #ifndef DEF_CD_003D7AE0
 #define DEF_CD_003D7AE0
-struct CD_003D7AE0 { u8 d[4]; ~CD_003D7AE0(); };
+struct CD_NNModel { u8 d[4]; ~CD_NNModel(); };
 #endif
 #ifndef DEF_CD_000DA130
 #define DEF_CD_000DA130
-struct CD_000DA130 { u8 d[4]; ~CD_000DA130(); };
+struct CD_NNTexList { u8 d[4]; ~CD_NNTexList(); };
 #endif
 #ifndef DEF_CD_003D7EA0
 #define DEF_CD_003D7EA0
-struct CD_003D7EA0 { u8 d[4]; ~CD_003D7EA0(); };
+struct CD_NNMotion { u8 d[4]; ~CD_NNMotion(); };
 #endif
 struct UnkP_003C0410 {
     u8 unk0[0x1C];
@@ -125,25 +125,25 @@ struct UnkQ_003C0410 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_003C0410, UnkQ_003C0410 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_003C0410, UnkQ_003C0410 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimEvilShutter : CD_001089E0 {
+struct GimEvilShutter : CD_Gimmick {
     u8 pad0[368 - 0x4C];
     u8 flag;
 #if 432 - (368 + 1) > 0
     u8 pad1[432 - (368 + 1)];
 #endif
-    CD_003D7AE0 m0;
+    CD_NNModel m0;
 #if 464 - (432 + 4) > 0
     u8 pad2[464 - (432 + 4)];
 #endif
-    CD_000DA130 m1;
+    CD_NNTexList m1;
 #if 488 - (464 + 4) > 0
     u8 pad3[488 - (464 + 4)];
 #endif
-    CD_003D7EA0 m2;
+    CD_NNMotion m2;
 #if 544 - (488 + 4) > 0
     u8 pad4[544 - (488 + 4)];
 #endif

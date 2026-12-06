@@ -4,7 +4,7 @@
 /* SLUS_218.46 0x000E16E0 (108 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: MW C++ non-virtual destructor of CD_000E16E0 with a user body that calls func_000E17D0(this) and a
-// member array at +0 of 4 elements of 768 bytes whose destructor CD_0020E960 is out of line (MW destroys it with
+// member array at +0 of 4 elements of 768 bytes whose destructor CD_CPadControl is out of line (MW destroys it with
 // __destroy_arr(array, dtor, size, count)). Deleting path calls operator delete (__dl__FPv).
 // NOTE: verification needs `__destroy_arr = 0x005396D0` in config/symbols.txt (not present yet).
 // SYMBOL: __dt__11CD_000E16E0Fv
@@ -12,13 +12,13 @@
 extern "C" void func_000E17D0(void* self);
 #ifndef DEF_CD_0020E960
 #define DEF_CD_0020E960
-struct CD_0020E960 {
+struct CD_CPadControl {
     u8 d[768];
-    ~CD_0020E960();
+    ~CD_CPadControl();
 };
 #endif
 struct CD_000E16E0 {
-    CD_0020E960 a[4];
+    CD_CPadControl a[4];
     ~CD_000E16E0();
 };
 CD_000E16E0::~CD_000E16E0() {

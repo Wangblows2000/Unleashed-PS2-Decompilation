@@ -8,8 +8,8 @@ extern "C" u8 D_000E4CE0[];
 extern "C" u8 D_00886A80[];
 extern "C" void* volatile D_00872CD8;
 extern "C" s8 D_00872C48;
-class CC_000E4520 { public: char pad[0x1C]; virtual void v0() {} CC_000E4520(void* a); };
-class StaticGimEvilFlame : public CC_000E4520 {
+class CC_TObject { public: char pad[0x1C]; virtual void v0() {} CC_TObject(void* a); };
+class StaticGimEvilFlame : public CC_TObject {
 public:
     s32 a, b;
     virtual void v0() {}
@@ -26,7 +26,7 @@ static inline void* get() {
     }
     return D_00872CD8;
 }
-StaticGimEvilFlame::StaticGimEvilFlame() : CC_000E4520(func_000E5540(get(), 3)) {
+StaticGimEvilFlame::StaticGimEvilFlame() : CC_TObject(func_000E5540(get(), 3)) {
     a = 0;
     b = 0;
     func_0034FE10(this);

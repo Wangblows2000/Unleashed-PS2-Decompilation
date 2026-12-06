@@ -1,8 +1,8 @@
 #include "common.h"
 class CEnemiesNutsPool;
 extern "C" CEnemiesNutsPool* D_008732BC;
-class CC_000E4520 { public: char pad[0x1C]; virtual void v0() {} CC_000E4520(); };
-class CEnemiesNutsPool : public CC_000E4520 {
+class CC_TObject { public: char pad[0x1C]; virtual void v0() {} CC_TObject(); };
+class CEnemiesNutsPool : public CC_TObject {
 public:
     int f[63];
     virtual void v0() {}

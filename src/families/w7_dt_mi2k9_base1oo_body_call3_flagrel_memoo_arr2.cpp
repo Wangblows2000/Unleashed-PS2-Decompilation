@@ -3,13 +3,13 @@
 
 /* SLUS_218.46 0x0045E500 (248 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template (single layout): MW C++ virtual destructor of GimEvilNeedleCommon (vtable 00859C50) deriving from CD_001089E0
+// Family template (single layout): MW C++ virtual destructor of GimEvilNeedleCommon (vtable 00859C50) deriving from CD_Gimmick
 // (destructor out of line, flags 0), which has two polymorphic bases: UnkP (vptr at 0x1C, destructor plus 9 more
 // virtual functions, primary sub-table 0x30 bytes) and UnkQ (vptr at 0x48). User body: func_0045EA20(this);
 // func_0045E9E0(this); func_0045E7A0(this); then, if the u8 flag at +0x170 is set and the global count D_00873768 is positive:
 // decrement it, and when it reaches zero call func_000FAF80(&D_00897D20) and clear the global u8 D_00873764; clear the flag.
-// Members: CD_003D7EA0 at +0x224 (flags -1), arrays of 2 x 0x18-byte CD_000DA130 at +0x1F4 and 2 x 0x20-byte
-// CD_003D7AE0 at +0x1B4 (__destroy_arr; element destructors fixed by address). Class names are placeholders.
+// Members: CD_NNMotion at +0x224 (flags -1), arrays of 2 x 0x18-byte CD_NNTexList at +0x1F4 and 2 x 0x20-byte
+// CD_NNModel at +0x1B4 (__destroy_arr; element destructors fixed by address). Class names are placeholders.
 // SYMBOL: __dt__19GimEvilNeedleCommonFv
 #include "common.h"
 extern "C" void func_0045EA20(void* self);
@@ -21,15 +21,15 @@ extern u8 D_00897D20[];
 extern u8 D_00873764;
 #ifndef DEF_CD_003D7EA0
 #define DEF_CD_003D7EA0
-struct CD_003D7EA0 { s32 unk0; ~CD_003D7EA0(); };
+struct CD_NNMotion { s32 unk0; ~CD_NNMotion(); };
 #endif
 #ifndef DEF_CD_000DA130
 #define DEF_CD_000DA130
-struct CD_000DA130 { u8 d[0x18]; ~CD_000DA130(); };
+struct CD_NNTexList { u8 d[0x18]; ~CD_NNTexList(); };
 #endif
 #ifndef DEF_CD_003D7AE0
 #define DEF_CD_003D7AE0
-struct CD_003D7AE0 { u8 d[0x20]; ~CD_003D7AE0(); };
+struct CD_NNModel { u8 d[0x20]; ~CD_NNModel(); };
 #endif
 struct UnkP_0045E500 {
     u8 unk0[0x1C];
@@ -50,18 +50,18 @@ struct UnkQ_0045E500 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_0045E500, UnkQ_0045E500 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_0045E500, UnkQ_0045E500 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimEvilNeedleCommon : CD_001089E0 {
+struct GimEvilNeedleCommon : CD_Gimmick {
     virtual ~GimEvilNeedleCommon();
     u8 pad0[0x170 - 0x4C];
     u8 flag;
     u8 pad1[0x1B4 - 0x171];
-    CD_003D7AE0 a[2];
-    CD_000DA130 b[2];
-    CD_003D7EA0 m;
+    CD_NNModel a[2];
+    CD_NNTexList b[2];
+    CD_NNMotion m;
 };
 GimEvilNeedleCommon::~GimEvilNeedleCommon() {
     func_0045EA20(this);

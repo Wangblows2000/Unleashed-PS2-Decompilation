@@ -1,16 +1,16 @@
 #include "common.h"
 struct T62Y { s32 a, b; };
-class CD_001F4700 { public: CD_001F4700() {} ~CD_001F4700(); s32 h; T62Y y; };
+class CD_SquirrelObject { public: CD_SquirrelObject() {} ~CD_SquirrelObject(); s32 h; T62Y y; };
 struct T62Z { s8 v; };
 extern "C" void* D_00872F70;
 extern "C" s32 func_001F5230(void* a, void* b);
-extern "C" CD_001F4700 func_001F5340(void* a, void* b);
+extern "C" CD_SquirrelObject func_001F5340(void* a, void* b);
 extern "C" void sq_pushobject(void* d, T62Y y);
 extern "C" s32 func_001F44C0(T62Z c, void* d, s32 n);
 extern "C" void func_00119B70(void* d);
 extern "C" s32 func_002A4650(void* self, void* a, void* b, s32 def) {
     if (func_001F5230(a, b)) {
-        CD_001F4700 t = func_001F5340(a, b);
+        CD_SquirrelObject t = func_001F5340(a, b);
         sq_pushobject(D_00872F70, t.y);
         def = func_001F44C0(T62Z(), D_00872F70, -1);
         func_00119B70(D_00872F70);

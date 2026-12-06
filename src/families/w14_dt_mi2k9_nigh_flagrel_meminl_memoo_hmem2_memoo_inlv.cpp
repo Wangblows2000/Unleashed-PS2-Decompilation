@@ -11,7 +11,7 @@
 // CD_008E44F0 (out of line, flags 0); +0xC6C CD_00388DD0 (out of line, flags -1); +0xC80 a handle holder whose inline
 // destructor releases its handle (+0x10) when func_002AF860(manager, handle) is true (func_002AFBD0; manager =
 // function-local static behind an inlined accessor, node D_00983610), then releases its second handle (+0x64) through
-// func_002C5000(D_00873270, handle, 0x53DAE, -1) if it is not -1 and sets it to -1; +0xCF0 CD_002F6F40 (out of line,
+// func_002C5000(D_00873270, handle, 0x53DAE, -1) if it is not -1 and sets it to -1; +0xCF0 CD_CVector_56 (out of line,
 // flags -1); +0xD80 C_00866548 (vptr +0xC, inline empty destructor). Class names are placeholders.
 // SYMBOL: __dt__15EnmThunderFloatFv
 #include "common.h"
@@ -62,9 +62,9 @@ struct UnkH_008FA6F0 {
 };
 #ifndef DEF_CD_002F6F40
 #define DEF_CD_002F6F40
-struct CD_002F6F40 {
+struct CD_CVector_56 {
     u8 unk0[0x90];
-    ~CD_002F6F40();
+    ~CD_CVector_56();
 };
 #endif
 #ifndef DEF_CD_00388DD0
@@ -124,7 +124,7 @@ struct EnmThunderFloat : CD_008DE840 {
     u8 pad2[0xC6C - 0xC18];
     CD_00388DD0 mo;
     UnkH_008FA6F0 h;
-    CD_002F6F40 mo2;
+    CD_CVector_56 mo2;
     C_00866548 mv;
     virtual ~EnmThunderFloat();
 };

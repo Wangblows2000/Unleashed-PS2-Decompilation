@@ -32,11 +32,11 @@ public:
     char pad[0x28];
     virtual void w0();
 };
-class CC_003783C0 : public UnkB1_009952D0, public UnkB2_009952D0 {
+class CC_EnemyShotBase : public UnkB1_009952D0, public UnkB2_009952D0 {
 public:
-    CC_003783C0();
+    CC_EnemyShotBase();
 };
-class clsBossEggDragoonGatling : public CC_003783C0 {
+class clsBossEggDragoonGatling : public CC_EnemyShotBase {
 public:
     char p4C[0x4D0 - 0x4C]; u8 u4D0[0xE70 - 0x4D0]; u8 uE70; s32 uE74; s32 uE78; s32 uE7C; s32 uE80; s32 uE84; f32 uE88;
     clsBossEggDragoonGatling(s32 a, f32 f);

@@ -2,7 +2,7 @@
  "template": "src/templates/w1_dtor_vptrN_base1oo.cpp",
  "template_sha256": "bfd47f0cc5d349d597a9dd89236ff0792822206c7e179f075719010f5b38854d",
  "generated_source": "src/families/w1_dtor_vptrN_base1oo.cpp",
- "generated_source_sha256": "dde36c29a5119efa02370c6a7c6f2b1d3de5b380bf4ca1f5cb26578b763671b7",
+ "generated_source_sha256": "3facd9e1f26012c89be981c523ea6295ab10fab90fb36fa61b4f0350f31ed3e9",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -23,7 +23,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000D2A90Fv": "0x000D2A90",
+    "__dt__12CD_DisplayerFv": "0x000D2A90",
     "__vt__13DisplayerBase": "0x0084A1A0"
    },
    "original_bytes_sha256": "d4359191633ab15fa4648f34e7e0520e172c7b025e5a57e5c234b95aabde84d1",
@@ -42,7 +42,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_00100C50Fv": "0x00100C50",
+    "__dt__24CD_NeParticle_TextureManFv": "0x00100C50",
     "__vt__14NepsTextureMan": "0x0084A360"
    },
    "original_bytes_sha256": "80f2d59ca54c824d08126a604ba380893c6cba33406ce09701a18db5d619afac",
@@ -61,7 +61,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000FF540Fv": "0x000FF540",
+    "__dt__22CD_NeParticle_ModelManFv": "0x000FF540",
     "__vt__12NepsModelMan": "0x0084A380"
    },
    "original_bytes_sha256": "b3ada65acc065d10af4cc13edf5f4b8089db9558ed6d691ed7ef790d44759243",
@@ -80,7 +80,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_00100650Fv": "0x00100650",
+    "__dt__19CD_NeParticle_ModelFv": "0x00100650",
     "__vt__9NepsModel": "0x0084A3A0"
    },
    "original_bytes_sha256": "ba97b326151a2dfcfbcf7cae9be468a189f54992596048587433154681a19c9f",
@@ -156,7 +156,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000ECCD0Fv": "0x000ECCD0",
+    "__dt__11CD_CMessageFv": "0x000ECCD0",
     "__vt__22Message_MsgSetRotation": "0x0084A620"
    },
    "original_bytes_sha256": "60ff03adcd1176af7fa98661d9aab0c25c5ba7415e077a7e7c278ce395e9a7be",
@@ -175,7 +175,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000EDDB0Fv": "0x000EDDB0",
+    "__dt__13CD_CMessage_3Fv": "0x000EDDB0",
     "__vt__17Message_MsgIsDead": "0x0084A610"
    },
    "original_bytes_sha256": "f8a6eb2d70585e0a4c2c5b4c2e0a2dad3f92c613f3ba40bc705ada19fe119522",
@@ -194,7 +194,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000E86C0Fv": "0x000E86C0",
+    "__dt__31CD_boost_detail_sp_counted_baseFv": "0x000E86C0",
     "__vt__44boost_detail_sp_counted_impl_p_Anim2dDataMan": "0x0084A680"
    },
    "original_bytes_sha256": "48d181faeed40d314a9112cb5eb171c1cccff0ad01a1c16a2b632772fd531d84",
@@ -213,7 +213,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000ECCD0Fv": "0x000ECCD0",
+    "__dt__11CD_CMessageFv": "0x000ECCD0",
     "__vt__40Message_MsgResetForRestartStageBeforeSet": "0x0084A7B8"
    },
    "original_bytes_sha256": "68094a9c463b4f8e4a728c1f0ecc4c3aa29c0bbb937a9cb0e192e70764c31b18",
@@ -232,7 +232,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000ECCD0Fv": "0x000ECCD0",
+    "__dt__11CD_CMessageFv": "0x000ECCD0",
     "__vt__31Message_MsgResetForRestartStage": "0x0084A788"
    },
    "original_bytes_sha256": "8b43ce36ae12578f745771e83794b8bfa69656f063f499c9a73dc4d015aec33b",
@@ -251,7 +251,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000E86C0Fv": "0x000E86C0",
+    "__dt__31CD_boost_detail_sp_counted_baseFv": "0x000E86C0",
     "__vt__59boost_detail_sp_counted_impl_p_Message_MsgSetStartTransform": "0x0084A740"
    },
    "original_bytes_sha256": "644218fba913fd4919dadcf89cd8e83912093c5869bc9144e588897840230147",
@@ -270,7 +270,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000E86C0Fv": "0x000E86C0",
+    "__dt__31CD_boost_detail_sp_counted_baseFv": "0x000E86C0",
     "__vt__62boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStage": "0x0084A770"
    },
    "original_bytes_sha256": "c5f7b9aa1a4ab88fd17976e54a365c2776826c63ee02692e4b2fe5d873626154",
@@ -289,7 +289,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000E86C0Fv": "0x000E86C0",
+    "__dt__31CD_boost_detail_sp_counted_baseFv": "0x000E86C0",
     "__vt__71boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStageBeforeSet": "0x0084A7A0"
    },
    "original_bytes_sha256": "d8e28615899a08ccd11d88b103a657916e8add93ad96e12dadb2125742740596",
@@ -308,7 +308,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_001FA900Fv": "0x001FA900",
+    "__dt__19CD_CAabbAndCastUnitFv": "0x001FA900",
     "__vt__15CShapeCollision": "0x0084AE60"
    },
    "original_bytes_sha256": "36e8b99b8c502283ca21cda59293984602b4cc276fcf4e26db0f26e48edef99f",
@@ -327,7 +327,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_0031D4A0Fv": "0x0031D4A0",
+    "__dt__15CD_CSfxNodeInfoFv": "0x0031D4A0",
     "__vt__19CSfxNodeInfoTerrain": "0x0084B050"
    },
    "original_bytes_sha256": "f7b51ad5b41786af20990bcb6af5ce7e931d98d467b6af976253e195cb3b3e65",
@@ -346,7 +346,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_0013ED80Fv": "0x0013ED80",
+    "__dt__15CD_SQRefCountedFv": "0x0013ED80",
     "__vt__13SQCollectable": "0x0084B0A0"
    },
    "original_bytes_sha256": "2a67bac200551a604d98bb210d0e424e9e944d1d8f922ce81df2248fb10fb08f",
@@ -365,7 +365,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000E45D0Fv": "0x000E45D0",
+    "__dt__10CD_TObjectFv": "0x000E45D0",
     "__vt__24CPlayerSpeed_CPostPlayer": "0x0084BF50"
    },
    "original_bytes_sha256": "25b5fce6d02deb0d6ebe74adffd3da3e01969ddd469a8aeab19856bff25ab246",
@@ -384,7 +384,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_00214390Fv": "0x00214390",
+    "__dt__14CD_CMatrixNodeFv": "0x00214390",
     "__vt__17CMatrixNodeNormal": "0x00850240"
    },
    "original_bytes_sha256": "c10e736b432c310d59bd54bfa1ddb37112e5d7b452bfd17f03a5a59492cc7d08",
@@ -403,7 +403,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_0010BA90Fv": "0x0010BA90",
+    "__dt__16CD_CMessageActorFv": "0x0010BA90",
     "__vt__12CSystemActor": "0x0084F090"
    },
    "original_bytes_sha256": "81e94e59823d9b6501f06de9099170f7d615104b40cd7d7960e5a41ff17af3ac",
@@ -422,7 +422,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_001FBA10Fv": "0x001FBA10",
+    "__dt__15CD_CPhantomUnitFv": "0x001FBA10",
     "__vt__15CEventCollision": "0x0084F630"
    },
    "original_bytes_sha256": "49708b775769c25b4f57e0ca77af45d4f6cfe81c6f92d7a23dbe7e796ae75029",
@@ -441,7 +441,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_0053BA00Fv": "0x0053BA00",
+    "__dt__15CD_std_ios_baseFv": "0x0053BA00",
     "__vt__39std_basic_ios_char_std_char_traits_char": "0x00852EC8"
    },
    "original_bytes_sha256": "27d4ad608d0fa7e80b664a4744db724986bad534d74d24766877615342fbb91e",
@@ -536,7 +536,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000D31A0Fv": "0x000D31A0",
+    "__dt__14CD_FadeAdaptorFv": "0x000D31A0",
     "__vt__16WorldFadeAdaptor": "0x0085D220"
    },
    "original_bytes_sha256": "5795a725b949fbaad7f25dc42b175cd26751233b66bb8a5ca35cfef2e75b6287",
@@ -593,7 +593,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_0031D4A0Fv": "0x0031D4A0",
+    "__dt__15CD_CSfxNodeInfoFv": "0x0031D4A0",
     "__vt__21CSfxNodeInfoNightmare": "0x00866420"
    },
    "original_bytes_sha256": "22ba51af55f5d6ac2bdb0dc6111f2eff104f1d2babb1e846e82066177e48b035",

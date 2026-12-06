@@ -8,13 +8,13 @@ extern "C" char D_00877120[];
 extern "C" char D_00881400[];
 extern "C" s8 D_00872C48;
 extern "C" void* D_00872CD8;
-class CC_00290A20 {
+class CC_CCameraChanger {
 public:
     char pad[0x690];
-    CC_00290A20(void* p);
+    CC_CCameraChanger(void* p);
     void* operator new(unsigned int n) { return func_000D6BD0(n); }
 };
-extern "C" CC_00290A20* func_00290970(void* p) {
+extern "C" CC_CCameraChanger* func_00290970(void* p) {
     void* q;
     if (p) {
         q = p;
@@ -29,5 +29,5 @@ extern "C" CC_00290A20* func_00290970(void* p) {
         }
         q = func_000E5540(D_00872CD8, 0xD);
     }
-    return new CC_00290A20(q);
+    return new CC_CCameraChanger(q);
 }

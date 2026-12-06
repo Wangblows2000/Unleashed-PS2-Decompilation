@@ -18,10 +18,10 @@ struct UnkP_0041E810 {
     virtual void v26(); virtual void v27(); virtual void v28();
     u8 unk1[0x28];
 };
-struct CD_001089E0 : UnkP_0041E810 { void* q48; virtual ~CD_001089E0(); };
+struct CD_Gimmick : UnkP_0041E810 { void* q48; virtual ~CD_Gimmick(); };
 extern "C" u8 D_00858890[];
 extern "C" u8 D_008589B0[];
-class GimRing : public CD_001089E0 {
+class GimRing : public CD_Gimmick {
 public:
     char pad2[0x170 - 0x4C];
     u8 f170; char pad4[3];

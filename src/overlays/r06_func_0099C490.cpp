@@ -9,15 +9,15 @@ extern "C" u8 D_009A01C0[];
 class C_0086BA78 { public: f32 x, y, z; virtual ~C_0086BA78() {} };
 class V { public: virtual ~V(); };
 class R { public: virtual ~R(); u16 u4; s16 u6; };
-struct CD_000D2850 { char b[0x2C]; ~CD_000D2850(); };
+struct CD_DisplayerBase { char b[0x2C]; ~CD_DisplayerBase(); };
 class A1 { public: char pad1[0x1C]; virtual ~A1(); virtual void a1(); virtual void a2(); virtual void a3();
     virtual void a4(); virtual void a5(); virtual void a6(); virtual void a7(); virtual void a8(); virtual void a9(); };
 class A2 { public: char pad2[0x28]; virtual void w0(); };
-class CD_00277AB0 : public A1, public A2 { public: ~CD_00277AB0(); };
-class BossShockWave : public CD_00277AB0 {
+class CD_Enemy : public A1, public A2 { public: ~CD_Enemy(); };
+class BossShockWave : public CD_Enemy {
 public:
     char p0[0x590 - 0x4C];
-    CD_000D2850 m590;
+    CD_DisplayerBase m590;
     R* p5bc;
     char p2[0x5D0 - 0x5C0];
     C_0086BA78 m5d0;

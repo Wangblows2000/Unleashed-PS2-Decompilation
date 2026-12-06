@@ -26,9 +26,9 @@ extern "C" void func_000D15C0(const std_exception& e);
 extern "C" void* func_00552A30(void* heap, u32 n, s32 al);
 extern "C" void* D_00872F58;
 extern "C" void* D_00872F48;
-class CC_005D07D0 {
+class CC_hkpRigidBody {
 public:
-    CC_005D07D0(void* a);
+    CC_hkpRigidBody(void* a);
     static void* operator new(unsigned int n) {
         void* p = func_00552A30(D_00872F58, n, 0x2C);
         *(u16*)((char*)p + 4) = n;
@@ -38,22 +38,22 @@ public:
 };
 struct A0 { char pad[0x20]; };
 struct B0 { char pad[0x4]; };
-class CC_002147D0 {
+class CC_CRigidBody_2 {
 public:
-    CC_002147D0(B0* o, CC_005D07D0* t);
-    virtual ~CC_002147D0();
+    CC_CRigidBody_2(B0* o, CC_hkpRigidBody* t);
+    virtual ~CC_CRigidBody_2();
     char pad[0xCC];
 };
 struct boost_detail_sp_counted_impl_p_CRigidBody : boost_detail_sp_counted_base {
-    CC_002147D0* px_;
-    boost_detail_sp_counted_impl_p_CRigidBody(CC_002147D0* p) : px_(p) {}
+    CC_CRigidBody_2* px_;
+    boost_detail_sp_counted_impl_p_CRigidBody(CC_CRigidBody_2* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_CRigidBody();
     virtual void dispose();
 };
 extern "C" void func_000E9D30(void* pn, void* p, void* q);
 struct UnkSharedCount {
     boost_detail_sp_counted_base* pi_;
-    UnkSharedCount(CC_002147D0* p) : pi_(0) {
+    UnkSharedCount(CC_CRigidBody_2* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_CRigidBody(p);
         if (pi_ == 0) {
             delete p;
@@ -79,7 +79,7 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     void* px;
     UnkSharedCount pn;
-    UnkSharedPtr(CC_002147D0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CC_CRigidBody_2* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
     UnkSharedPtr& operator=(const UnkSharedPtr& r) {
         px = r.px;
         pn = r.pn;
@@ -90,11 +90,11 @@ struct Self : A0, B0 {
     char pad[0xD0 - 0x24];
     UnkSharedPtr sp;
 };
-extern "C" void func_005F4340(CC_005D07D0*);
+extern "C" void func_005F4340(CC_hkpRigidBody*);
 extern "C" void func_001ECFB0(void*, void*);
 extern "C" void func_00277F10(Self* self, void* a) {
-    CC_005D07D0* t = new CC_005D07D0(a);
-    self->sp = UnkSharedPtr(new CC_002147D0(self, t));
+    CC_hkpRigidBody* t = new CC_hkpRigidBody(a);
+    self->sp = UnkSharedPtr(new CC_CRigidBody_2(self, t));
     func_005F4340(t);
     func_001ECFB0(D_00872F48, self->sp.px);
 }

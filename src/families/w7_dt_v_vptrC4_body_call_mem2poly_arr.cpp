@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template (single layout): MW C++ virtual destructor of CNNExtractMotion (vtable 00852040, no base, vptr at +0xC4 after
 // the data) with a user body func_0028FC40(this); members: polymorphic CVector at +0x20 and +0x30 (inline empty
-// destructors, vptr at +0xC inside) and an array of 2 x 0x40-byte CD_0028F930 at +0x40 (__destroy_arr).
+// destructors, vptr at +0xC inside) and an array of 2 x 0x40-byte CD_CVector_46 at +0x40 (__destroy_arr).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__16CNNExtractMotionFv
 #include "common.h"
@@ -19,16 +19,16 @@ struct CVector {
 #endif
 #ifndef DEF_CD_0028F930
 #define DEF_CD_0028F930
-struct CD_0028F930 {
+struct CD_CVector_46 {
     u8 d[0x40];
-    ~CD_0028F930();
+    ~CD_CVector_46();
 };
 #endif
 struct CNNExtractMotion {
     u8 pad0[0x20];
     CVector m20;
     CVector m30;
-    CD_0028F930 a[2];
+    CD_CVector_46 a[2];
     s32 pad1;
     virtual ~CNNExtractMotion();
 };

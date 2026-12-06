@@ -5,14 +5,14 @@
 #if FAMILY_INSTANCE == 0
 // Family template: out-of-line boost::shared_count(T* p) constructor (T without virtual destructor): pi_ = new impl(p)
 // (sp_counted_base vtable 0084A720, impl 0084A860); on allocation failure delete p through the out-of-line deleting destructor
-// CD_000F4ED0 (p, 1) and throw_exception 000D15C0(bad_alloc 0084A6B0 : exception 0084A6A0). Class named after the constructor address. Names unknown.
-// SYMBOL: __ct__11CC_000F4E20FP11CD_000F4ED0
+// CD_CShakeCameraPlugin (p, 1) and throw_exception 000D15C0(bad_alloc 0084A6B0 : exception 0084A6A0). Class named after the constructor address. Names unknown.
+// SYMBOL: __ct__11CC_000F4E20FP21CD_CShakeCameraPlugin
 #include "common.h"
-struct CD_000F4ED0 {
+struct CD_CShakeCameraPlugin {
     u32 unk0;
-    ~CD_000F4ED0();
+    ~CD_CShakeCameraPlugin();
 };
-typedef CD_000F4ED0 UnkObj;
+typedef CD_CShakeCameraPlugin UnkObj;
 struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;

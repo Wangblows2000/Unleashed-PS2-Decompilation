@@ -32,14 +32,14 @@ public:
     char pad[0x28];
     virtual void w0();
 };
-class CC_003783C0 : public UnkB1_009964E0, public UnkB2_009964E0 {
+class CC_EnemyShotBase : public UnkB1_009964E0, public UnkB2_009964E0 {
 public:
-    CC_003783C0();
+    CC_EnemyShotBase();
 };
-struct CC_002F36C0 { char pad[0x30]; CC_002F36C0(); };
-class clsBossEggDragoonIce : public CC_003783C0 {
+struct CC_CVector_49 { char pad[0x30]; CC_CVector_49(); };
+class clsBossEggDragoonIce : public CC_EnemyShotBase {
 public:
-    char p4C[0xE70 - 0x4C]; s32 uE70; char pE74[0xC]; CC_002F36C0 mE80; s32 uEB0; s32 uEB4; s32 uEB8; s32 uEBC;
+    char p4C[0xE70 - 0x4C]; s32 uE70; char pE74[0xC]; CC_CVector_49 mE80; s32 uEB0; s32 uEB4; s32 uEB8; s32 uEBC;
     s32 uEC0; s32 uEC4; s32 uEC8; s32 uECC; u8 uED0;
     clsBossEggDragoonIce(s32 a);
 };

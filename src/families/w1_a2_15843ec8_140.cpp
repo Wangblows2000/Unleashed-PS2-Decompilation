@@ -12,16 +12,16 @@
 #include "common.h"
 #ifndef DEF_CD_000F4F80
 #define DEF_CD_000F4F80
-struct CD_000F4F80 {
+struct CD_CStateMachineBase {
 #if (60) - (60) > 0
     u8 unk0[(60) - (60)];
 #endif
-    virtual ~CD_000F4F80();
+    virtual ~CD_CStateMachineBase();
 };
 #endif
 #ifndef DEF_C_008526B0
 #define DEF_C_008526B0
-struct CStateMachine_CBoostCameraPlugin : CD_000F4F80 {
+struct CStateMachine_CBoostCameraPlugin : CD_CStateMachineBase {
 #if (60) - (60 + 4) > 0
     u8 pad1[(60) - (60 + 4)];
 #endif

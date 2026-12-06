@@ -2,7 +2,7 @@
  "template": "src/templates/w1_dtor_mi2k9_base1oo.cpp",
  "template_sha256": "f4c75f3f8901451da164d3aed5f4200057a21be8b726f699cd3996ea9797aec8",
  "generated_source": "src/families/w1_dtor_mi2k9_base1oo.cpp",
- "generated_source_sha256": "3a52c7d5bc6ad46e39671a4ec7e8b138fbcdfe2f1d02760ef999a09cdbad8a84",
+ "generated_source_sha256": "ef0ef0b378cd61294da31eddaf5f9f7a4501337ed69a1ed4eea2d8a2a98a13e7",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -30,7 +30,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_003BF9E0Fv": "0x003BF9E0",
+    "__dt__18CD_ObjectGeneratorFv": "0x003BF9E0",
     "__vt__10C_00856640": "0x00856640"
    },
    "original_bytes_sha256": "bd125a50e80529d1cc323c4edec6e697a1bc8020f40656bc7082587998c08809",
@@ -49,7 +49,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_001089E0Fv": "0x001089E0",
+    "__dt__10CD_GimmickFv": "0x001089E0",
     "__vt__12GimScenePlay": "0x008570E0"
    },
    "original_bytes_sha256": "37cbbe7dbf6a3a0dffc29a276aeacd0382b4c03b584c11e1b1558e3f88e5b6a1",
@@ -68,7 +68,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_001089E0Fv": "0x001089E0",
+    "__dt__10CD_GimmickFv": "0x001089E0",
     "__vt__13GimItemResult": "0x008575F0"
    },
    "original_bytes_sha256": "1fb8eebd78a5fbbc78b4f097731d54cc0433576dc2424ae1330b0fffbe5e6c76",
@@ -87,7 +87,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_0041B560Fv": "0x0041B560",
+    "__dt__18CD_GimTriggerPlaneFv": "0x0041B560",
     "__vt__24GimTriggerPlaneBobsleigh": "0x008582B0"
    },
    "original_bytes_sha256": "a2b2769d3a7f357df0d3ce3499924fd93d87c004a0aba8702940287a47c7ed84",
@@ -106,7 +106,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_0041B560Fv": "0x0041B560",
+    "__dt__18CD_GimTriggerPlaneFv": "0x0041B560",
     "__vt__27GimTriggerPlaneControlSonic": "0x008583D0"
    },
    "original_bytes_sha256": "11d057fe066197d69d1a732409a7fd92bef16e229ff32074f66b64bb52530b70",
@@ -125,7 +125,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_0041B560Fv": "0x0041B560",
+    "__dt__18CD_GimTriggerPlaneFv": "0x0041B560",
     "__vt__19GimTriggerPlaneDead": "0x00858510"
    },
    "original_bytes_sha256": "d66653b0d053e65d984cd65e5cb2bccdec4046030cb987e7feb1097432c507d7",
@@ -144,7 +144,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_0041AD00Fv": "0x0041AD00",
+    "__dt__18CD_GimTriggerSolidFv": "0x0041AD00",
     "__vt__19GimTriggerSolidFlag": "0x00858610"
    },
    "original_bytes_sha256": "6928621e5c8adba49cf9d717ef01aa48267954508c6d734fa6739eb5b7111490",
@@ -163,7 +163,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_001089E0Fv": "0x001089E0",
+    "__dt__10CD_GimmickFv": "0x001089E0",
     "__vt__10GimTrigger": "0x00858690"
    },
    "original_bytes_sha256": "2923604313f0fa7c03211e20dac1747e776cf48cad67016561e9dfda040e1807",
@@ -182,7 +182,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_001089E0Fv": "0x001089E0",
+    "__dt__10CD_GimmickFv": "0x001089E0",
     "__vt__16GimRingGenerator": "0x00858780"
    },
    "original_bytes_sha256": "9221ce6288ead1062a92b7fac92681499908dd5ab1fa4e2eac96f92c9790da7a",
@@ -201,7 +201,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_0041B560Fv": "0x0041B560",
+    "__dt__18CD_GimTriggerPlaneFv": "0x0041B560",
     "__vt__23GimTriggerPlaneLapTimer": "0x00858A80"
    },
    "original_bytes_sha256": "4be2df9093019409638a26c550795a988aa2f0a49259200cc1723545a7a2bd3c",
@@ -220,7 +220,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_003FD8F0Fv": "0x003FD8F0",
+    "__dt__17CD_GimSonicSpringFv": "0x003FD8F0",
     "__vt__15GimSonicSpring2": "0x00859090"
    },
    "original_bytes_sha256": "c13b3d4e81d126b2730522715320fbc6bb31111d3b2ecc90e492fb60dd70dc7e",
@@ -239,7 +239,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_00415A50Fv": "0x00415A50",
+    "__dt__15CD_GimSonicReelFv": "0x00415A50",
     "__vt__13GimSonicReel2": "0x00859870"
    },
    "original_bytes_sha256": "10cc02b6fef9680f89a181c77a336807f2a0d7f62578ee620817bf1814d179de",
@@ -258,7 +258,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_00428F90Fv": "0x00428F90",
+    "__dt__18CD_GimCommonFloor4Fv": "0x00428F90",
     "__vt__10C_0085A870": "0x0085A870"
    },
    "original_bytes_sha256": "6e9cc80ce172765b65282b677ce6902c7cdba4918466d207844a2a4fee3218bf",
@@ -277,7 +277,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_0041AD00Fv": "0x0041AD00",
+    "__dt__18CD_GimTriggerSolidFv": "0x0041AD00",
     "__vt__18GimTriggerSolidQTE": "0x0085BA50"
    },
    "original_bytes_sha256": "a466e7d2780f011ffa974aa2a851e53da43e4516a2440f8603fa11a159ade5c1",
@@ -296,7 +296,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_001089E0Fv": "0x001089E0",
+    "__dt__10CD_GimmickFv": "0x001089E0",
     "__vt__13GimCommonTalk": "0x0085BAD0"
    },
    "original_bytes_sha256": "ad62ac3c226e9d4ab0daba8c2b0e974bd12dc249a21859a3926294c1739adeb7",
@@ -315,7 +315,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_001089E0Fv": "0x001089E0",
+    "__dt__10CD_GimmickFv": "0x001089E0",
     "__vt__11GimEntrExit": "0x0085BB40"
    },
    "original_bytes_sha256": "49db3f8361b4199545c394b3e594309402d71b9f1b4062ec36e455ef20969cb0",
@@ -334,7 +334,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_001089E0Fv": "0x001089E0",
+    "__dt__10CD_GimmickFv": "0x001089E0",
     "__vt__12GimEntrLight": "0x0085BBB0"
    },
    "original_bytes_sha256": "31cfb97671e8092b9a06753f3ce116fc957b864947be4add47dcf929dcd8aaa9",
@@ -353,7 +353,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_0041D6F0Fv": "0x0041D6F0",
+    "__dt__10CD_GimRingFv": "0x0041D6F0",
     "__vt__13GimDGBossRing": "0x0085C210"
    },
    "original_bytes_sha256": "74eefd5d8e13933132d2c6288f5895d47ab5452030f15e5dbc309cfd537c650e",
@@ -372,7 +372,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_001089E0Fv": "0x001089E0",
+    "__dt__10CD_GimmickFv": "0x001089E0",
     "__vt__17GimSonicCollision": "0x0085C970"
    },
    "original_bytes_sha256": "36535e79db83d9441e3b6310f944c2134ecb37bd912f2b5f46d317cb24e56172",
@@ -391,7 +391,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_001089E0Fv": "0x001089E0",
+    "__dt__10CD_GimmickFv": "0x001089E0",
     "__vt__25GimCommonRestartCollision": "0x0085D3E0"
    },
    "original_bytes_sha256": "36b8bab44db13be5f59faffc91b1f4d6b607c506913201a3c4352931e0be11f1",
@@ -410,7 +410,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_001089E0Fv": "0x001089E0",
+    "__dt__10CD_GimmickFv": "0x001089E0",
     "__vt__24GimCommonIFPlayCollision": "0x0085D480"
    },
    "original_bytes_sha256": "348bfd76386a0f6fb43552f34148f2e1f9a0dd61a1b6c80831302f380627e868",
@@ -505,7 +505,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_003BF9E0Fv": "0x003BF9E0",
+    "__dt__18CD_ObjectGeneratorFv": "0x003BF9E0",
     "__vt__18BossMorayGenerator": "0x0086D2C0"
    },
    "original_bytes_sha256": "8113c94a6b481cf91f59571f8c7874e1880a3cec39baacb25609c929e1a2dff2",

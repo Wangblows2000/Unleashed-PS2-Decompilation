@@ -4,7 +4,7 @@
 /* SLUS_218.46 0x00233C80 (180 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: MW C++ virtual destructor of CObjGuidePath (vtable 00850BD0) : CObjPathBase (inline destructor: func_00232E00(this);
-// members CD_0017E4D0 at +276, CD_0017E420 at +288, CD_002311C0 at +296, out of line, flags -1) : CD_00241210 (out of line, flags
+// members CD_0017E4D0 at +276, CD_0017E420 at +288, CD_002311C0 at +296, out of line, flags -1) : CD_CTransformObject_3 (out of line, flags
 // 0; two polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). Class names are
 // placeholders.
 // SYMBOL: __dt__13CObjGuidePathFv
@@ -41,13 +41,13 @@ struct UnkQ_00233C80 {
 };
 #ifndef DEF_CD_00241210
 #define DEF_CD_00241210
-struct CD_00241210 : UnkP_00233C80, UnkQ_00233C80 {
-    virtual ~CD_00241210();
+struct CD_CTransformObject_3 : UnkP_00233C80, UnkQ_00233C80 {
+    virtual ~CD_CTransformObject_3();
 };
 #endif
 #ifndef DEF_C_00850B60
 #define DEF_C_00850B60
-struct CObjPathBase : CD_00241210 {
+struct CObjPathBase : CD_CTransformObject_3 {
     u8 pad0[276 - 0x4C];
     CD_0017E4D0 m0;
     CD_0017E420 m1;

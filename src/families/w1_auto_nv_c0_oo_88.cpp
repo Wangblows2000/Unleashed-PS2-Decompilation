@@ -11,9 +11,9 @@
 #include "common.h"
 #ifndef DEF_CD_000E5E80
 #define DEF_CD_000E5E80
-struct CD_000E5E80 {
+struct CD_CVector_2 {
     s32 unk0;
-    ~CD_000E5E80();
+    ~CD_CVector_2();
 };
 #endif
 struct CD_000E5E20 {
@@ -21,7 +21,7 @@ struct CD_000E5E20 {
 #if 16 - (0) > 0
     u8 pad0[16 - (0)];
 #endif
-    CD_000E5E80 m1;
+    CD_CVector_2 m1;
 };
 CD_000E5E20::~CD_000E5E20() {}
 #endif
@@ -161,9 +161,9 @@ CD_000ECF40::~CD_000ECF40() {}
 #include "common.h"
 #ifndef DEF_CD_001F4700
 #define DEF_CD_001F4700
-struct CD_001F4700 {
+struct CD_SquirrelObject {
     s32 unk0;
-    ~CD_001F4700();
+    ~CD_SquirrelObject();
 };
 #endif
 struct CD_00223AE0 {
@@ -171,7 +171,7 @@ struct CD_00223AE0 {
 #if 8 - (0) > 0
     u8 pad0[8 - (0)];
 #endif
-    CD_001F4700 m1;
+    CD_SquirrelObject m1;
 };
 CD_00223AE0::~CD_00223AE0() {}
 #endif

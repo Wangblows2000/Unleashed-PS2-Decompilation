@@ -9,8 +9,8 @@ struct Obj {
         return p;
     }
 };
-struct CC_00595780 : Obj { char b[0x40]; CC_00595780(const V4& a, const V4& c, f32 k); };
-struct CC_0059A750 : Obj { char b[0x60]; CC_0059A750(const V4& a, const V4& c, f32 k, f32 m); };
+struct CC_hkpCapsuleShape : Obj { char b[0x40]; CC_hkpCapsuleShape(const V4& a, const V4& c, f32 k); };
+struct CC_hkpCylinderShape : Obj { char b[0x60]; CC_hkpCylinderShape(const V4& a, const V4& c, f32 k, f32 m); };
 struct CC_001FE690 { char b[0x10]; CC_001FE690(); };
 struct CC_001FE960 { char b[0x10]; CC_001FE960(s32 n); };
 extern "C" {
@@ -54,19 +54,19 @@ extern "C" void func_008D07D0(u8* o) {
     {
         V4 a(-0.25f, -0.2f, 0.0f, 0.0f);
         V4 b(0.25f, -0.2f, 0.0f, 0.0f);
-        func_002F7090(o + 0xE70, D_00972C08, new CC_00595780(a, b, 0.3f), m);
+        func_002F7090(o + 0xE70, D_00972C08, new CC_hkpCapsuleShape(a, b, 0.3f), m);
         func_002F7280(o + 0xE70, *(s32*)(o + 0x594), D_00972C18);
     }
     {
         V4 a(-0.25f, -0.2f, 0.0f, 0.0f);
         V4 b(0.25f, -0.2f, 0.0f, 0.0f);
-        func_002F7090(o + 0xDE0, D_00972C28, new CC_00595780(a, b, 0.3f), m);
+        func_002F7090(o + 0xDE0, D_00972C28, new CC_hkpCapsuleShape(a, b, 0.3f), m);
         func_002F7280(o + 0xDE0, *(s32*)(o + 0x594), D_00972C38);
     }
     {
         V4 a(0.0f, 0.0f, 0.6f, 0.0f);
         V4 b(0.0f, 0.0f, -0.2f, 0.0f);
-        func_002F7090(o + 0xF00, D_00972C48, new CC_00595780(a, b, 0.5f), m);
+        func_002F7090(o + 0xF00, D_00972C48, new CC_hkpCapsuleShape(a, b, 0.5f), m);
         func_002F7280(o + 0xF00, *(s32*)(o + 0x594), D_00972C58);
     }
     m = func_001FEE70(CC_001FE690(), CC_001FE960(0x23));
@@ -75,7 +75,7 @@ extern "C" void func_008D07D0(u8* o) {
         f32 y2 = *(f32*)(func_002ED320() + 0xA0);
         V4 a(0.0f, y, 0.0f, 0.0f);
         V4 b(0.0f, y2, 0.0f, 0.0f);
-        func_002F7040(o + 0xF90, D_00972C60, new CC_0059A750(a, b, 1.0f, 0.05f), m);
+        func_002F7040(o + 0xF90, D_00972C60, new CC_hkpCylinderShape(a, b, 1.0f, 0.05f), m);
         func_002F72F0(o + 0xF90, 0, o);
     }
     func_008D4480(o);

@@ -1,5 +1,5 @@
 #include "common.h"
-class CD_001F4700 { public: char pad[0x10]; ~CD_001F4700(); };
+class CD_SquirrelObject { public: char pad[0x10]; ~CD_SquirrelObject(); };
 struct E2F { s16 a, b, c, d; s32 x; };
 struct T2F6750 { char pad0[0xC]; s32 n; E2F* p10; };
 extern "C" char D_007D1880[];
@@ -8,8 +8,8 @@ extern "C" char D_007D1890[];
 extern "C" char D_007D1898[];
 extern "C" void func_002F6920(void*);
 extern "C" s32 func_001F5230(void*, const char*);
-extern "C" CD_001F4700 func_001F5340(void*, const char*);
-extern "C" s32 SqObject_GetSize(const CD_001F4700&);
+extern "C" CD_SquirrelObject func_001F5340(void*, const char*);
+extern "C" s32 SqObject_GetSize(const CD_SquirrelObject&);
 extern "C" void* func_000D6BE0(u32);
 extern "C" void func_002F6680(void*);
 extern "C" E2F* func_00539830(void*, void*, void*, u32, u32);

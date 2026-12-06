@@ -8,6 +8,8 @@ Relationships established from the original bytes only:
                      k = index from 0) and of no other vtable -> <Class>_vfunc<kk>.  STRONG HYPOTHESIS.
   R1b inherited      F is entry k of several vtables and exactly one of those classes is an ancestor of all the
                      others (type_info word 1 -> flattened base list) -> <ancestor>_vfunc<kk>.  STRONG HYPOTHESIS.
+  R1c shared         F is entry k of several vtables with no root among them, and their classes have a unique most
+                     derived common RTTI ancestor -> <ancestor>_vfunc<kk>.  STRONG HYPOTHESIS.
   R2 destructor      F stores vtable V to 0(this) (this = $a0 or a copy of it) and calls operator delete
                      (0x000D6BF0) or starts with the MW dtor null test (`beqz a0` in the first 4 instructions)
                      -> <Class(V)>_Destruct (V = last vtable stored at the lowest offset).  STRONG HYPOTHESIS.
@@ -151,6 +153,20 @@ for f, lst in slots.items():
         continue
     anc = {t: ancestors(t) for t in tis}
     roots = [t for t in tis if all(t in anc[o] for o in tis if o != t)]
+    if not roots and len({x[2] for x in lst}) == 1:
+        # R1c: no class in the set is an ancestor of the others, but they share RTTI ancestors: the most derived
+        # common ancestor (largest own ancestor set) is the class whose (possibly unemitted) vtable defines F
+        common = set.intersection(*anc.values()) if anc else set()
+        if common:
+            best = sorted(common, key=lambda t: (-len(ancestors(t)), t))
+            if len(best) == 1 or len(ancestors(best[0])) > len(ancestors(best[1])):
+                nm = cstr(word(best[0]) or 0)
+                if nm:
+                    k = lst[0][2]
+                    props[f].append(('%s_vfunc%02d' % (ident(nm), k), 'R1',
+                                     'R1c entry %d of %d vtables whose classes all derive from RTTI "%s" (type_info 0x%08X), '
+                                     'the most derived common ancestor' % (k, len(lst), nm, best[0])))
+        continue
     if len(roots) == 1:
         vt, cls, k = tis[roots[0]]
         props[f].append(('%s_vfunc%02d' % (ident(cls), k), 'R1',

@@ -3,12 +3,12 @@
 
 /* PS2ROOT/BIN/MORAY.BIN 0x009960C0 (528 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template (offsets fixed): MW C++ virtual destructor of BossIceBomb (vtable 0086CD30) : CD_001089E0 (out of line,
+// Family template (offsets fixed): MW C++ virtual destructor of BossIceBomb (vtable 0086CD30) : CD_Gimmick (out of line,
 // flags 0; two polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body:
 // release the handle at +0x210 with func_002AFBD0 through the shared static manager (function-local static D_009A6450
 // behind an inlined accessor: pointer cache D_00873234, guard D_00874350, node D_009A67B8); func_00996B40(this);
 // func_009969D0(this); func_00996820(this); shared-flag release (u8 flag at +0x170; global count D_00874368; func_009926C0(&D_009A6720)
-// at zero; global u8 D_00874364 cleared; flag cleared). Members: CD_000DBD90 at +0x174, CD_000DA130 at +0x190 (out of line,
+// at zero; global u8 D_00874364 cleared; flag cleared). Members: CD_NNObject at +0x174, CD_NNTexList at +0x190 (out of line,
 // flags -1); objects of class C_0086CAC8 (16 bytes, vptr +0xC, inline empty destructor) at +0x1C0, +0x1D0, +0x1F0;
 // a holder at +0x220 with a C_0086CAC8 at +0x20; boost::shared_ptr-like pair at +0x25C. Class names are placeholders.
 // SYMBOL: __dt__11BossIceBombFv
@@ -88,8 +88,8 @@ struct UnkH_009960C0 {
     C_0086CAC8 v;
     ~UnkH_009960C0() {}
 };
-struct CD_000DBD90 { u8 d[0x1C]; ~CD_000DBD90(); };
-struct CD_000DA130 { u8 d[0x18]; ~CD_000DA130(); };
+struct CD_NNObject { u8 d[0x1C]; ~CD_NNObject(); };
+struct CD_NNTexList { u8 d[0x18]; ~CD_NNTexList(); };
 struct UnkP_009960C0 {
     u8 unk0[0x1C];
     virtual ~UnkP_009960C0();
@@ -109,17 +109,17 @@ struct UnkQ_009960C0 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_009960C0, UnkQ_009960C0 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_009960C0, UnkQ_009960C0 {
+    virtual ~CD_Gimmick();
 };
 #endif
 
-struct BossIceBomb : CD_001089E0 {
+struct BossIceBomb : CD_Gimmick {
     u8 pad0[0x170 - 0x4C];
     u8 flag;
     u8 pad1[3];
-    CD_000DBD90 m174;
-    CD_000DA130 m190;
+    CD_NNObject m174;
+    CD_NNTexList m190;
     u8 pad2[0x1C0 - 0x1A8];
     C_0086CAC8 v1c0;
     C_0086CAC8 v1d0;

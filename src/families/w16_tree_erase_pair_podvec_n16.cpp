@@ -6,7 +6,7 @@
 // Family template: MSL red-black tree subtree destroy (erase(x) { erase(x->left); erase(x->right);
 // value_alloc().destroy(&x->value); node_alloc().deallocate(x, 1); }, node {left 0, right 4, parent 8, value 0x10})
 // for a map<K, V> with node value at +0x10 (node {left, right, parent, word}); K = 16-byte POD; V = {16-byte POD; polymorphic CVector {3 words; vptr at +0xC; inline empty virtual destructor} at +0x10}:
-// value_type pair CD_001DE980 has an out-of-line destructor. Same two-level recursion pattern as
+// value_type pair CD_CVector_29 has an out-of-line destructor. Same two-level recursion pattern as
 // w8_msl_tree_strfunc_erase (level 1: getters 001EA3B0/001EA360 and ~pair called; level 2: destroy 001EA370 and deallocate
 // 001EA350 called, recursion calls itself), written out explicitly (reconstruction device). Level 0 inlines ~pair:
 // `if (&value)` around explicit member destructor calls (each inlined destructor adds its own `this` check).
@@ -30,22 +30,22 @@ struct W16Hold_0084A2C0 {
     CVector obj;
 };
 #endif
-struct CD_001DE980 {
+struct CD_CVector_29 {
     u32 first[4];
     W16Hold_0084A2C0 second;
-    ~CD_001DE980();
+    ~CD_CVector_29();
 };
 struct W16Node_001EA0E0 {
     W16Node_001EA0E0* left;
     W16Node_001EA0E0* right;
     W16Node_001EA0E0* parent;
     u32 color;
-    CD_001DE980 value;
+    CD_CVector_29 value;
 };
 struct W16Tree_001EA0E0;
 extern "C" void* func_001EA3B0(W16Tree_001EA0E0* t);
 extern "C" void* func_001EA360(W16Tree_001EA0E0* t);
-extern "C" void func_001EA370(void* alloc, CD_001DE980* p);
+extern "C" void func_001EA370(void* alloc, CD_CVector_29* p);
 extern "C" void func_001EA350(void* alloc, W16Node_001EA0E0* p, u32 n);
 extern "C" void func_001EA0E0(W16Tree_001EA0E0* t, W16Node_001EA0E0* n);
 
@@ -59,7 +59,7 @@ inline void w16_erase1_001EA0E0(W16Tree_001EA0E0* t, W16Node_001EA0E0* n) {
     if (n->left) w16_erase2_001EA0E0(t, n->left);
     if (n->right) w16_erase2_001EA0E0(t, n->right);
     func_001EA3B0(t);
-    n->value.~CD_001DE980();
+    n->value.~CD_CVector_29();
     func_001EA360(t);
     operator delete(n);
 }
@@ -76,7 +76,7 @@ extern "C" void func_001EA0E0(W16Tree_001EA0E0* t, W16Node_001EA0E0* n) {
 // Family template: MSL red-black tree subtree destroy (erase(x) { erase(x->left); erase(x->right);
 // value_alloc().destroy(&x->value); node_alloc().deallocate(x, 1); }, node {left 0, right 4, parent 8, value 0x10})
 // for a map<K, V> with node value at +0x10 (node {left, right, parent, word}); K = 16-byte POD; V = {16-byte POD; polymorphic CVector {3 words; vptr at +0xC; inline empty virtual destructor} at +0x10}:
-// value_type pair CD_001DE910 has an out-of-line destructor. Same two-level recursion pattern as
+// value_type pair CD_CVector_28 has an out-of-line destructor. Same two-level recursion pattern as
 // w8_msl_tree_strfunc_erase (level 1: getters 001EB160/001EB110 and ~pair called; level 2: destroy 001EB120 and deallocate
 // 001EB100 called, recursion calls itself), written out explicitly (reconstruction device). Level 0 inlines ~pair:
 // `if (&value)` around explicit member destructor calls (each inlined destructor adds its own `this` check).
@@ -100,22 +100,22 @@ struct W16Hold_0084A2C0 {
     CVector obj;
 };
 #endif
-struct CD_001DE910 {
+struct CD_CVector_28 {
     u32 first[4];
     W16Hold_0084A2C0 second;
-    ~CD_001DE910();
+    ~CD_CVector_28();
 };
 struct W16Node_001EAE90 {
     W16Node_001EAE90* left;
     W16Node_001EAE90* right;
     W16Node_001EAE90* parent;
     u32 color;
-    CD_001DE910 value;
+    CD_CVector_28 value;
 };
 struct W16Tree_001EAE90;
 extern "C" void* func_001EB160(W16Tree_001EAE90* t);
 extern "C" void* func_001EB110(W16Tree_001EAE90* t);
-extern "C" void func_001EB120(void* alloc, CD_001DE910* p);
+extern "C" void func_001EB120(void* alloc, CD_CVector_28* p);
 extern "C" void func_001EB100(void* alloc, W16Node_001EAE90* p, u32 n);
 extern "C" void func_001EAE90(W16Tree_001EAE90* t, W16Node_001EAE90* n);
 
@@ -129,7 +129,7 @@ inline void w16_erase1_001EAE90(W16Tree_001EAE90* t, W16Node_001EAE90* n) {
     if (n->left) w16_erase2_001EAE90(t, n->left);
     if (n->right) w16_erase2_001EAE90(t, n->right);
     func_001EB160(t);
-    n->value.~CD_001DE910();
+    n->value.~CD_CVector_28();
     func_001EB110(t);
     operator delete(n);
 }

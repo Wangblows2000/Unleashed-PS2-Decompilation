@@ -19,9 +19,9 @@ struct S93F050 : public Base0, public Owner {
     void* body;
 };
 extern "C" void* func_000D6BD0(unsigned int n);
-struct CC_0020EFE0 {
+struct CC_CCharacterProxy {
     u8 pad[0x1B0];
-    CC_0020EFE0(Owner* o, void* shape, const V& a, const V& b, void* filt, void* desc);
+    CC_CCharacterProxy(Owner* o, void* shape, const V& a, const V& b, void* filt, void* desc);
     void* operator new(unsigned int n) { return func_000D6BD0(n); }
 };
 extern "C" void* D_00872F58;
@@ -53,7 +53,7 @@ extern "C" void func_0093F050(S93F050* s, f32 h) {
     Q q1; void* r = func_001FEF90(D_00872FAC, x, func_001FECE0(&q1, 0x26, 0x23, 0x25, 0x1B, 7));
     Q q2; x = func_001FE690(&q2);
     Q q3; r = func_001FEF90(r, x, Bitset128_ConstructWithBit(&q3, 8));
-    s->body = new CC_0020EFE0(s, s->shape, D_007C2DD0, D_007C2DC0, r, D_007A7090);
+    s->body = new CC_CCharacterProxy(s, s->shape, D_007C2DD0, D_007C2DC0, r, D_007A7090);
     func_00201C50(s->body, 0x2002, D_008731BC);
     func_002115A0(s->body, V(0.0f, 0.0f, 0.0f));
     func_00211700(s->body, D_007C2DC0);

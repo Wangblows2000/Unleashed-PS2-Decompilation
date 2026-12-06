@@ -7,18 +7,18 @@ struct C_0086CAC8 {
 struct M { char b[64]; };
 struct CC_003BF830 { void* w0; u8 p4[0xC]; M m; s32 w50; f32 w54; s32 w58; u8 p5C[4]; CC_003BF830(); };
 extern "C" void* func_000D6BD0(unsigned int);
-struct CC_003BEF00 {
+struct CC_EnemyGenerator {
     u8 pad[0x2A0];
-    CC_003BEF00(CC_003BF830*);
+    CC_EnemyGenerator(CC_003BF830*);
     void* operator new(unsigned int n) { return func_000D6BD0(n); }
 };
-struct S { u8 p0[0xDC4]; CC_003BEF00* a[5]; };
+struct S { u8 p0[0xDC4]; CC_EnemyGenerator* a[5]; };
 extern "C" char D_007C2DE0[];
 extern "C" void func_001FA490(void*, const void*);
 extern "C" void func_001F9F50(M*, s32);
 extern "C" void func_001FA0B0(M*, const C_0086CAC8*);
 extern "C" void* func_0098D5E0(S*, u32);
-extern "C" void func_003BFAC0(CC_003BEF00*);
+extern "C" void func_003BFAC0(CC_EnemyGenerator*);
 extern "C" void func_00984880(S* s) {
     for (u32 i = 0; i < 5; i++) {
         M m;
@@ -31,7 +31,7 @@ extern "C" void func_00984880(S* s) {
         p.w50 = 1;
         p.w54 = 5.0f;
         p.w58 = 0;
-        s->a[i] = new CC_003BEF00(&p);
+        s->a[i] = new CC_EnemyGenerator(&p);
         func_003BFAC0(s->a[i]);
     }
 }

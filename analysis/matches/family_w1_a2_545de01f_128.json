@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_545de01f_128.cpp",
  "template_sha256": "bcb3251771231a417643866c1d022ab4b733161ccd2e12bbab57c70d86e16c07",
  "generated_source": "src/families/w1_a2_545de01f_128.cpp",
- "generated_source_sha256": "801b3ed329e32a17e5287cff7819cd08bb1d7f7548a3e0855d0e0cebcab32fd0",
+ "generated_source_sha256": "b95b3dad86cc53fbe7afc72f7cf0f712c525be6042e2d0be142f559599b05077",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -387,7 +387,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000DB3D0Fv": "0x000DB3D0",
+    "__dt__10CD_CVectorFv": "0x000DB3D0",
     "__dt__11CD_00175280Fv": "0x00175280",
     "__vt__37CPlayerSpeedPostureExternalTakeObject": "0x00854970",
     "__vt__54TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon": "0x0084CA00"
@@ -408,7 +408,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000DB3D0Fv": "0x000DB3D0",
+    "__dt__10CD_CVectorFv": "0x000DB3D0",
     "__dt__11CD_00176100Fv": "0x00176100",
     "__vt__19CSonicStateAirBoost": "0x0084E1D0",
     "__vt__28CSonicStateBobsleighAirBoost": "0x00862030"
@@ -429,7 +429,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000DB3D0Fv": "0x000DB3D0",
+    "__dt__10CD_CVectorFv": "0x000DB3D0",
     "__dt__11CD_00175280Fv": "0x00175280",
     "__vt__37CPlayerSpeedPostureExternalTakeObject": "0x00854970",
     "__vt__54TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon": "0x0084F780"
@@ -451,7 +451,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_00173AE0Fv": "0x00173AE0",
-    "__dt__11CD_00173BC0Fv": "0x00173BC0",
+    "__dt__22CD_CStateMachineBase_4Fv": "0x00173BC0",
     "__vt__24CSSonicPosture3DStandard": "0x0085B050",
     "__vt__29CPlayerSpeedPosture3DStandard": "0x0084BBA0"
    },

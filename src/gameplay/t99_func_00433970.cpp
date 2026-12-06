@@ -17,12 +17,12 @@ struct M2 {
     char b[0x10];
     M2(const M2& o) { CVector_Construct(this, &o); }
 };
-struct CC_001CF7C0 {
+struct CC_CMessageTypeSet {
     char pad[0xC];
-    CC_001CF7C0();
-    virtual ~CC_001CF7C0();
+    CC_CMessageTypeSet();
+    virtual ~CC_CMessageTypeSet();
 };
-struct Message_MsgHitTrickJump : CC_001CF7C0 {
+struct Message_MsgHitTrickJump : CC_CMessageTypeSet {
     M1 m1;
     M2 m2, m3, m4, m5;
     f32 f;

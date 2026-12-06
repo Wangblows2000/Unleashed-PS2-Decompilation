@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template (single layout): MW C++ virtual destructor of CSonicPostureForwardAutoRunConst (vptr at +0) : CSonicPostureForwardAutoRunCommon (inline destructor,
 // vptr store only) : CD_00173AE0 (destructor out of line, flags 0). Members of CSonicPostureForwardAutoRunConst: polymorphic CVector at +0xB0
-// (inline empty destructor, vptr at +0xC inside) and an array of 2 x 0xC0-byte CD_0019B860 at +0xE0 (__destroy_arr).
+// (inline empty destructor, vptr at +0xC inside) and an array of 2 x 0xC0-byte CD_CVector_14 at +0xE0 (__destroy_arr).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__32CSonicPostureForwardAutoRunConstFv
 #include "common.h"
@@ -31,13 +31,13 @@ struct CVector {
 #endif
 #ifndef DEF_CD_0019B860
 #define DEF_CD_0019B860
-struct CD_0019B860 { u8 d[0xC0]; ~CD_0019B860(); };
+struct CD_CVector_14 { u8 d[0xC0]; ~CD_CVector_14(); };
 #endif
 struct CSonicPostureForwardAutoRunConst : CSonicPostureForwardAutoRunCommon {
     virtual ~CSonicPostureForwardAutoRunConst();
     CVector mb0;
     u8 pad[0x20];
-    CD_0019B860 a[2];
+    CD_CVector_14 a[2];
 };
 CSonicPostureForwardAutoRunConst::~CSonicPostureForwardAutoRunConst() {}
 #endif

@@ -3,10 +3,10 @@
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0092A4A0 (252 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of CThunderSword (vtable 00865880) : CD_00277AB0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of CThunderSword (vtable 00865880) : CD_Enemy (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: virtual slot 1
 // on the polymorphic objects at +240, +560, +880; if the owning pointer at +1432 is set, delete it (class
-// CD_002F6F40, destructor out of line) and clear it; then the shared-flag release (u8 flag at +1424; global count
+// CD_CVector_56, destructor out of line) and clear it; then the shared-flag release (u8 flag at +1424; global count
 // D_008740E0; func_008D4320(&D_00948AC0) at zero; global u8 D_008740DC cleared; flag cleared). Member at +1536 of class CD_00388DD0
 // (out of line, flags -1). Class names are placeholders; virtual names unknown.
 // SYMBOL: __dt__13CThunderSwordFv
@@ -21,9 +21,9 @@ struct UnkM_0092A4A0 {
 };
 #ifndef DEF_CD_002F6F40
 #define DEF_CD_002F6F40
-struct CD_002F6F40 {
+struct CD_CVector_56 {
     u32 unk0;
-    ~CD_002F6F40();
+    ~CD_CVector_56();
 };
 #endif
 #ifndef DEF_CD_00388DD0
@@ -52,11 +52,11 @@ struct UnkQ_0092A4A0 {
 };
 #ifndef DEF_CD_00277AB0
 #define DEF_CD_00277AB0
-struct CD_00277AB0 : UnkP_0092A4A0, UnkQ_0092A4A0 {
-    virtual ~CD_00277AB0();
+struct CD_Enemy : UnkP_0092A4A0, UnkQ_0092A4A0 {
+    virtual ~CD_Enemy();
 };
 #endif
-struct CThunderSword : CD_00277AB0 {
+struct CThunderSword : CD_Enemy {
     u8 padA[240 - 0x4C];
     UnkM_0092A4A0 m0;
     u8 padB[560 - 240 - 4];
@@ -66,7 +66,7 @@ struct CThunderSword : CD_00277AB0 {
     u8 padD[1424 - 880 - 4];
     u8 flag;
     u8 padE[1432 - 1424 - 1];
-    CD_002F6F40* p;
+    CD_CVector_56* p;
     u8 padF[1536 - 1432 - 4];
     CD_00388DD0 m;
     virtual ~CThunderSword();

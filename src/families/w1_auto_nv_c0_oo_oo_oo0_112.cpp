@@ -105,23 +105,23 @@ CD_00215B10::~CD_00215B10() {}
 #include "common.h"
 #ifndef DEF_CD_000DBD90
 #define DEF_CD_000DBD90
-struct CD_000DBD90 {
+struct CD_NNObject {
     s32 unk0;
-    ~CD_000DBD90();
+    ~CD_NNObject();
 };
 #endif
 #ifndef DEF_CD_000DA130
 #define DEF_CD_000DA130
-struct CD_000DA130 {
+struct CD_NNTexList {
     s32 unk0;
-    ~CD_000DA130();
+    ~CD_NNTexList();
 };
 #endif
 #ifndef DEF_CD_000D2850
 #define DEF_CD_000D2850
-struct CD_000D2850 {
+struct CD_DisplayerBase {
     s32 unk0;
-    ~CD_000D2850();
+    ~CD_DisplayerBase();
 };
 #endif
 struct CD_003ED170 {
@@ -129,15 +129,15 @@ struct CD_003ED170 {
 #if 0 - (0) > 0
     u8 pad0[0 - (0)];
 #endif
-    CD_000DBD90 m1;
+    CD_NNObject m1;
 #if 28 - (0 + 4) > 0
     u8 pad1[28 - (0 + 4)];
 #endif
-    CD_000DA130 m2;
+    CD_NNTexList m2;
 #if 52 - (28 + 4) > 0
     u8 pad2[52 - (28 + 4)];
 #endif
-    CD_000D2850 m3;
+    CD_DisplayerBase m3;
 };
 CD_003ED170::~CD_003ED170() {}
 #endif

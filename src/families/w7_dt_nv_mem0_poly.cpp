@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x0048D110 (88 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ non-virtual destructor of CD_0048D110 whose member at +0 is of polymorphic class CVector
+// Family template: MW C++ non-virtual destructor of CD_CVector_86 whose member at +0 is of polymorphic class CVector
 // (vtable 0084A2C0, vptr at +12, inline empty destructor: only the vptr store remains).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__11CD_0048D110Fv
+// SYMBOL: __dt__13CD_CVector_86Fv
 #include "common.h"
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
@@ -17,19 +17,19 @@ struct CVector {
     virtual ~CVector() {}
 };
 #endif
-struct CD_0048D110 {
+struct CD_CVector_86 {
     CVector m0;
-    ~CD_0048D110();
+    ~CD_CVector_86();
 };
-CD_0048D110::~CD_0048D110() {}
+CD_CVector_86::~CD_CVector_86() {}
 #endif
 
 /* SLUS_218.46 0x004E3D70 (88 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW C++ non-virtual destructor of CD_004E3D70 whose member at +0 is of polymorphic class CVector
+// Family template: MW C++ non-virtual destructor of CD_CVector_92 whose member at +0 is of polymorphic class CVector
 // (vtable 0084A2C0, vptr at +12, inline empty destructor: only the vptr store remains).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__11CD_004E3D70Fv
+// SYMBOL: __dt__13CD_CVector_92Fv
 #include "common.h"
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
@@ -40,11 +40,11 @@ struct CVector {
     virtual ~CVector() {}
 };
 #endif
-struct CD_004E3D70 {
+struct CD_CVector_92 {
     CVector m0;
-    ~CD_004E3D70();
+    ~CD_CVector_92();
 };
-CD_004E3D70::~CD_004E3D70() {}
+CD_CVector_92::~CD_CVector_92() {}
 #endif
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x00988420 (88 bytes) */

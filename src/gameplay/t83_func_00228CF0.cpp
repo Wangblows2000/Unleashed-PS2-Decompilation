@@ -3,10 +3,10 @@ extern "C" void* func_000D6BD0(unsigned int n);
 void* operator new(unsigned int n) { return func_000D6BD0(n); }
 extern "C" void func_000D15C0(void* e);
 extern "C" void func_000E9D30(void* pn, void* a, void* b);
-class CC_00229F40 {
+class CC_PathAnimation_Entity {
 public:
-    virtual ~CC_00229F40();
-    CC_00229F40(const struct E8& a);
+    virtual ~CC_PathAnimation_Entity();
+    CC_PathAnimation_Entity(const struct E8& a);
     char pad[0x14];
 };
 class boost_detail_sp_counted_base {
@@ -19,8 +19,8 @@ public:
 };
 class boost_detail_sp_counted_impl_p_PathAnimation_Entity : public boost_detail_sp_counted_base {
 public:
-    CC_00229F40* px;
-    boost_detail_sp_counted_impl_p_PathAnimation_Entity(CC_00229F40* p) : px(p) {}
+    CC_PathAnimation_Entity* px;
+    boost_detail_sp_counted_impl_p_PathAnimation_Entity(CC_PathAnimation_Entity* p) : px(p) {}
     virtual ~boost_detail_sp_counted_impl_p_PathAnimation_Entity();
     virtual void dispose();
 };
@@ -34,11 +34,11 @@ public:
     std_bad_alloc() {}
     virtual ~std_bad_alloc() {}
 };
-inline void checked_delete(CC_00229F40* p) { delete p; }
+inline void checked_delete(CC_PathAnimation_Entity* p) { delete p; }
 struct Count {
     boost_detail_sp_counted_base* pi;
     Count() : pi(0) {}
-    Count(CC_00229F40* p) : pi(0) {
+    Count(CC_PathAnimation_Entity* p) : pi(0) {
         pi = new boost_detail_sp_counted_impl_p_PathAnimation_Entity(p);
         if (pi == 0) {
             checked_delete(p);
@@ -48,14 +48,14 @@ struct Count {
     }
 };
 struct SP {
-    CC_00229F40* px;
+    CC_PathAnimation_Entity* px;
     Count pn;
     SP() : px(0), pn() {}
-    SP(CC_00229F40* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    SP(CC_PathAnimation_Entity* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 struct E8 { s32 a, b; };
 struct Src { char pad[0x20]; E8* arr; };
 extern "C" SP func_00228CF0(Src* s, int idx) {
-    if (idx != -1) return SP(new CC_00229F40(s->arr[idx]));
+    if (idx != -1) return SP(new CC_PathAnimation_Entity(s->arr[idx]));
     return SP();
 }

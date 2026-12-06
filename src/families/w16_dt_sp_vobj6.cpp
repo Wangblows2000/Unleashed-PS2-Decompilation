@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x00446430 (324 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: out-of-line destructor of CD_00446430 = {boost::shared_ptr at 0; polymorphic 16-byte members
+// Family template: out-of-line destructor of CD_CVector_85 = {boost::shared_ptr at 0; polymorphic 16-byte members
 // CVector (3 words, vptr at +0xC, inline empty virtual destructor; same class as w16_tree_erase_pair_vec2_n16) at
 // +0x10, +0x20, +0x30, +0x40, +0x50 and +0x90; trivially destructible words between}; members destroyed in
 // reverse order; deleting path calls operator delete. Layout read from the code; roles TENTATIVE.
-// SYMBOL: __dt__11CD_00446430Fv
+// SYMBOL: __dt__13CD_CVector_85Fv
 #include "common.h"
 void operator delete(void* p);
 #ifndef DEF_W16_SP
@@ -51,7 +51,7 @@ struct CVector {
     virtual ~CVector() {}
 };
 #endif
-struct CD_00446430 {
+struct CD_CVector_85 {
     W16SharedPtr sp;
     u32 pad8[2];
     CVector a;
@@ -61,7 +61,7 @@ struct CD_00446430 {
     CVector e;
     u32 pad60[12];
     CVector f;
-    ~CD_00446430();
+    ~CD_CVector_85();
 };
-CD_00446430::~CD_00446430() {}
+CD_CVector_85::~CD_CVector_85() {}
 #endif

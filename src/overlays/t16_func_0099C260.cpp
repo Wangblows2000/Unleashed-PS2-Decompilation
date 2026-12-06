@@ -49,7 +49,7 @@ extern "C" M D_007C2DE0;
 extern "C" void func_001FA0B0(void* m, const void* v);
 extern "C" void func_001FA090(M* m, f32 x, f32 y, f32 z);
 extern "C" C_0086BA78 func_00984190(C_0086BA78& a, const C_0086BA78& b);
-struct CC_000D2930 { char b[0x2C]; CC_000D2930(); ~CC_000D2930(); };
+struct CC_DisplayerBase_2 { char b[0x2C]; CC_DisplayerBase_2(); ~CC_DisplayerBase_2(); };
 class UnkX_0099C260 {
 public:
     char pad[0x1C];
@@ -58,18 +58,18 @@ public:
     virtual void a5(); virtual void a6(); virtual void a7(); virtual void a8(); virtual void a9();
 };
 class UnkB2_0099C260 { public: char pad[0x28]; virtual void w0(); };
-class CC_00277820 : public UnkX_0099C260, public UnkB2_0099C260 {
+class CC_Enemy_2 : public UnkX_0099C260, public UnkB2_0099C260 {
 public:
-    CC_00277820(s32 a, f32 b, f32 c);
+    CC_Enemy_2(s32 a, f32 b, f32 c);
 };
-class BossShockWave : public CC_00277820 {
+class BossShockWave : public CC_Enemy_2 {
 public:
     char p0[0x4D0 - 0x4C];
     M u4d0;
     char p0b[0x10];
     u8 u520[0x10];
     char p1[0x590 - 0x530];
-    CC_000D2930 m590;
+    CC_DisplayerBase_2 m590;
     void* p5bc;
     s32 u5c0;
     f32 u5c4;
@@ -83,7 +83,7 @@ public:
     virtual ~BossShockWave();
 };
 BossShockWave::BossShockWave(const C_0086BA78& a, const C_0086BA78& b)
-    : CC_00277820(0, 0.0f, 0.0f), p5bc(0), u5e0(0), u5fc(0) {
+    : CC_Enemy_2(0, 0.0f, 0.0f), p5bc(0), u5e0(0), u5fc(0) {
     func_00109F00(T16Mgr2(), 1, (UnkB2_0099C260*)this);
     u5c0 = 0;
     u5c4 = 30.0f;

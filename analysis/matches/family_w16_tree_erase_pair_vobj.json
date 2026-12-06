@@ -2,7 +2,7 @@
  "template": "src/templates/w16_tree_erase_pair_vobj.cpp",
  "template_sha256": "868488812a3ee78359a65cbb274c19fd43646ca07346c3c6c7f2dd233a4d1cda",
  "generated_source": "src/families/w16_tree_erase_pair_vobj.cpp",
- "generated_source_sha256": "71f525f707ea918e4a23304e77c368814a43fb5f61d11987277eec9b23c36a81",
+ "generated_source_sha256": "2025e3a65b886bb2a8fec7884d0d06f84af2c756fc02fb63240b379a3614cc7c",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -23,8 +23,8 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_00221460Fv": "0x00221460",
     "__dt__11CD_00286430Fv": "0x00286430",
+    "__dt__42CD_CSDLIB_RCPtr_CSDLIB_CScene_CFunctorBaseFv": "0x00221460",
     "__vt__39CSDLIB_RCPtr_CSDLIB_CScene_CFunctorBase": "0x00850400",
     "func_002211F0": "0x002211F0",
     "func_002214D0": "0x002214D0",
@@ -48,8 +48,8 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_00221B40Fv": "0x00221B40",
     "__dt__11CD_00286430Fv": "0x00286430",
+    "__dt__31CD_CSDLIB_RCPtr_CSDLIB_CScene_3Fv": "0x00221B40",
     "__vt__26CSDLIB_RCPtr_CSDLIB_CScene": "0x00850390",
     "func_002218D0": "0x002218D0",
     "func_00221BB0": "0x00221BB0",
@@ -73,8 +73,8 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_00221EB0Fv": "0x00221EB0",
     "__dt__11CD_00286430Fv": "0x00286430",
+    "__dt__31CD_CSDLIB_RCPtr_CSDLIB_CScene_4Fv": "0x00221EB0",
     "__vt__26CSDLIB_RCPtr_CSDLIB_CScene": "0x00850390",
     "func_00221C40": "0x00221C40",
     "func_00221F20": "0x00221F20",
@@ -98,8 +98,8 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_00221B40Fv": "0x00221B40",
     "__dt__11CD_00286430Fv": "0x00286430",
+    "__dt__31CD_CSDLIB_RCPtr_CSDLIB_CScene_3Fv": "0x00221B40",
     "__vt__26CSDLIB_RCPtr_CSDLIB_CScene": "0x00850390",
     "func_00221BD0": "0x00221BD0",
     "func_00222560": "0x00222560",
@@ -123,8 +123,8 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_002833F0Fv": "0x002833F0",
     "__dt__11CD_00286430Fv": "0x00286430",
+    "__dt__41CD_CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBaseFv": "0x002833F0",
     "__vt__38CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBase": "0x00851F70",
     "func_00283180": "0x00283180",
     "func_00283460": "0x00283460",
@@ -148,8 +148,8 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_00282B60Fv": "0x00282B60",
     "__dt__11CD_00286430Fv": "0x00286430",
+    "__dt__30CD_CSDLIB_RCPtr_CSDLIB_CNode_2Fv": "0x00282B60",
     "__vt__25CSDLIB_RCPtr_CSDLIB_CNode": "0x00850380",
     "func_002835E0": "0x002835E0",
     "func_00283850": "0x00283850",

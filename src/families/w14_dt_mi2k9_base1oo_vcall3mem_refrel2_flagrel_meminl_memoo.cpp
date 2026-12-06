@@ -3,7 +3,7 @@
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008EB530 (420 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of EnmMoleCannon (vtable 00863470) : CD_004174B0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of EnmMoleCannon (vtable 00863470) : CD_EnemyOpt (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: virtual slot 1
 // on the polymorphic objects at +1440, +1776, +2112; release the intrusive references at +2660 then +2656 (object
 // {vptr, u16 counted +4, s16 count +6}; delete at zero; clear); then the shared-flag release (u8 flag at +2448;
@@ -80,11 +80,11 @@ struct UnkQ_008EB530 {
 };
 #ifndef DEF_CD_004174B0
 #define DEF_CD_004174B0
-struct CD_004174B0 : UnkP_008EB530, UnkQ_008EB530 {
-    virtual ~CD_004174B0();
+struct CD_EnemyOpt : UnkP_008EB530, UnkQ_008EB530 {
+    virtual ~CD_EnemyOpt();
 };
 #endif
-struct EnmMoleCannon : CD_004174B0 {
+struct EnmMoleCannon : CD_EnemyOpt {
     u8 padA[1440 - 0x4C];
     UnkM_008EB530 m0;
     u8 padB[1776 - 1440 - 4];

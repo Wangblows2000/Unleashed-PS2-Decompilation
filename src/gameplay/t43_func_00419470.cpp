@@ -2,7 +2,7 @@
 struct T { char pad[0x2C]; f32 f2c, f30; f32 f34, f38, f3c, f40, f44; };
 extern "C" void func_00265B20(void* d, s32 a, s32 b, void* c);
 extern "C" void* func_000D6BD0(u32 n);
-class CC_00419520 { public: char pad[0x220]; CC_00419520(void* a); };
+class CC_GimTriggerPlaneChangeCamera { public: char pad[0x220]; CC_GimTriggerPlaneChangeCamera(void* a); };
 void* operator new(unsigned int n) { return func_000D6BD0(n); }
 extern "C" void* func_00419470(void* self) {
     T t;
@@ -14,5 +14,5 @@ extern "C" void* func_00419470(void* self) {
     t.f3c = 0.0f;
     t.f40 = 0.0f;
     t.f44 = 0.0f;
-    return new CC_00419520(&t);
+    return new CC_GimTriggerPlaneChangeCamera(&t);
 }

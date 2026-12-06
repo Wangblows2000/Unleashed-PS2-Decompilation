@@ -3,11 +3,11 @@
  * Class names are placeholders (C_<vtable address>, CC_<out-of-line constructor address>); member names unknown.
  */
 #include "common.h"
-struct CC_001B6A40 {
-    CC_001B6A40();
-    virtual ~CC_001B6A40();
+struct CC_CSonicStateJumpBall {
+    CC_CSonicStateJumpBall();
+    virtual ~CC_CSonicStateJumpBall();
 };
-struct CSonicStateHangOnFerrisWheelJump : CC_001B6A40 {
+struct CSonicStateHangOnFerrisWheelJump : CC_CSonicStateJumpBall {
     u8 pad88[0x84];
     u8 unk88;
     CSonicStateHangOnFerrisWheelJump();

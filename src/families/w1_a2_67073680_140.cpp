@@ -21,16 +21,16 @@ struct CD_00173340 {
 #endif
 #ifndef DEF_CD_000DB3D0
 #define DEF_CD_000DB3D0
-struct CD_000DB3D0 {
+struct CD_CVector {
     s32 unk0;
-    ~CD_000DB3D0();
+    ~CD_CVector();
 };
 #endif
 #ifndef DEF_CD_002046F0
 #define DEF_CD_002046F0
-struct CD_002046F0 {
+struct CD_CStateMachineBase_8 {
     s32 unk0;
-    ~CD_002046F0();
+    ~CD_CStateMachineBase_8();
 };
 #endif
 #ifndef DEF_C_00851980
@@ -43,11 +43,11 @@ struct CPlayerSpeedPosture2DCommon : CD_00173340 {
 #if (96) - (0 + 4) > 0
     u8 pad2[(96) - (0 + 4)];
 #endif
-    CD_002046F0 m2;
+    CD_CStateMachineBase_8 m2;
 #if (192) - (96 + 4) > 0
     u8 pad3[(192) - (96 + 4)];
 #endif
-    CD_000DB3D0 m1;
+    CD_CVector m1;
 };
 #endif
 #ifndef DEF_C_00851820
@@ -79,16 +79,16 @@ struct CD_00173340 {
 #endif
 #ifndef DEF_CD_000DB3D0
 #define DEF_CD_000DB3D0
-struct CD_000DB3D0 {
+struct CD_CVector {
     s32 unk0;
-    ~CD_000DB3D0();
+    ~CD_CVector();
 };
 #endif
 #ifndef DEF_CD_002046F0
 #define DEF_CD_002046F0
-struct CD_002046F0 {
+struct CD_CStateMachineBase_8 {
     s32 unk0;
-    ~CD_002046F0();
+    ~CD_CStateMachineBase_8();
 };
 #endif
 #ifndef DEF_C_00851980
@@ -101,11 +101,11 @@ struct CPlayerSpeedPosture2DCommon : CD_00173340 {
 #if (96) - (0 + 4) > 0
     u8 pad2[(96) - (0 + 4)];
 #endif
-    CD_002046F0 m2;
+    CD_CStateMachineBase_8 m2;
 #if (192) - (96 + 4) > 0
     u8 pad3[(192) - (96 + 4)];
 #endif
-    CD_000DB3D0 m1;
+    CD_CVector m1;
 };
 #endif
 #ifndef DEF_C_008573E0
@@ -137,16 +137,16 @@ struct CD_00173340 {
 #endif
 #ifndef DEF_CD_000DB3D0
 #define DEF_CD_000DB3D0
-struct CD_000DB3D0 {
+struct CD_CVector {
     s32 unk0;
-    ~CD_000DB3D0();
+    ~CD_CVector();
 };
 #endif
 #ifndef DEF_CD_002046F0
 #define DEF_CD_002046F0
-struct CD_002046F0 {
+struct CD_CStateMachineBase_8 {
     s32 unk0;
-    ~CD_002046F0();
+    ~CD_CStateMachineBase_8();
 };
 #endif
 #ifndef DEF_C_00851980
@@ -159,11 +159,11 @@ struct CPlayerSpeedPosture2DCommon : CD_00173340 {
 #if (96) - (0 + 4) > 0
     u8 pad2[(96) - (0 + 4)];
 #endif
-    CD_002046F0 m2;
+    CD_CStateMachineBase_8 m2;
 #if (192) - (96 + 4) > 0
     u8 pad3[(192) - (96 + 4)];
 #endif
-    CD_000DB3D0 m1;
+    CD_CVector m1;
 };
 #endif
 #ifndef DEF_C_008519C0
@@ -195,16 +195,16 @@ struct CD_00173340 {
 #endif
 #ifndef DEF_CD_000DB3D0
 #define DEF_CD_000DB3D0
-struct CD_000DB3D0 {
+struct CD_CVector {
     s32 unk0;
-    ~CD_000DB3D0();
+    ~CD_CVector();
 };
 #endif
 #ifndef DEF_CD_002046F0
 #define DEF_CD_002046F0
-struct CD_002046F0 {
+struct CD_CStateMachineBase_8 {
     s32 unk0;
-    ~CD_002046F0();
+    ~CD_CStateMachineBase_8();
 };
 #endif
 #ifndef DEF_C_00851980
@@ -217,11 +217,11 @@ struct CPlayerSpeedPosture2DCommon : CD_00173340 {
 #if (96) - (0 + 4) > 0
     u8 pad2[(96) - (0 + 4)];
 #endif
-    CD_002046F0 m2;
+    CD_CStateMachineBase_8 m2;
 #if (192) - (96 + 4) > 0
     u8 pad3[(192) - (96 + 4)];
 #endif
-    CD_000DB3D0 m1;
+    CD_CVector m1;
 };
 #endif
 #ifndef DEF_C_00856540
@@ -253,16 +253,16 @@ struct CD_00173340 {
 #endif
 #ifndef DEF_CD_000DB3D0
 #define DEF_CD_000DB3D0
-struct CD_000DB3D0 {
+struct CD_CVector {
     s32 unk0;
-    ~CD_000DB3D0();
+    ~CD_CVector();
 };
 #endif
 #ifndef DEF_CD_002046F0
 #define DEF_CD_002046F0
-struct CD_002046F0 {
+struct CD_CStateMachineBase_8 {
     s32 unk0;
-    ~CD_002046F0();
+    ~CD_CStateMachineBase_8();
 };
 #endif
 #ifndef DEF_C_00851980
@@ -275,11 +275,11 @@ struct CPlayerSpeedPosture2DCommon : CD_00173340 {
 #if (96) - (0 + 4) > 0
     u8 pad2[(96) - (0 + 4)];
 #endif
-    CD_002046F0 m2;
+    CD_CStateMachineBase_8 m2;
 #if (192) - (96 + 4) > 0
     u8 pad3[(192) - (96 + 4)];
 #endif
-    CD_000DB3D0 m1;
+    CD_CVector m1;
 };
 #endif
 #ifndef DEF_C_0085C440

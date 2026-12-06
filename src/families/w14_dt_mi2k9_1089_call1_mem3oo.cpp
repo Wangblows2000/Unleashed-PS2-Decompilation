@@ -3,32 +3,32 @@
 
 /* SLUS_218.46 0x003EE780 (152 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of GimItems (vtable 00857580) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimItems (vtable 00857580) : CD_Gimmick (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: func_003EEA20(this).
-// Members (out of line, flags -1): CD_003D7AE0 at +368, CD_000DA130 at +400, CD_003D7EA0 at +424. Class names are
+// Members (out of line, flags -1): CD_NNModel at +368, CD_NNTexList at +400, CD_NNMotion at +424. Class names are
 // placeholders.
 // SYMBOL: __dt__8GimItemsFv
 #include "common.h"
 extern "C" void func_003EEA20(void* self);
 #ifndef DEF_CD_003D7AE0
 #define DEF_CD_003D7AE0
-struct CD_003D7AE0 {
+struct CD_NNModel {
     u8 unk0[400 - 368];
-    ~CD_003D7AE0();
+    ~CD_NNModel();
 };
 #endif
 #ifndef DEF_CD_000DA130
 #define DEF_CD_000DA130
-struct CD_000DA130 {
+struct CD_NNTexList {
     u8 unk0[424 - 400];
-    ~CD_000DA130();
+    ~CD_NNTexList();
 };
 #endif
 #ifndef DEF_CD_003D7EA0
 #define DEF_CD_003D7EA0
-struct CD_003D7EA0 {
+struct CD_NNMotion {
     u32 unk0;
-    ~CD_003D7EA0();
+    ~CD_NNMotion();
 };
 #endif
 struct UnkP_003EE780 {
@@ -50,15 +50,15 @@ struct UnkQ_003EE780 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_003EE780, UnkQ_003EE780 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_003EE780, UnkQ_003EE780 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimItems : CD_001089E0 {
+struct GimItems : CD_Gimmick {
     u8 pad0[368 - 0x4C];
-    CD_003D7AE0 m0;
-    CD_000DA130 m1;
-    CD_003D7EA0 m2;
+    CD_NNModel m0;
+    CD_NNTexList m1;
+    CD_NNMotion m2;
     virtual ~GimItems();
 };
 GimItems::~GimItems() {

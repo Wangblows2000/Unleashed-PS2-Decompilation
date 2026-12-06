@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x002E9B40 (136 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ non-virtual destructor of CD_002E9B40 with three members of polymorphic classes (inline
+// Family template: MW C++ non-virtual destructor of CD_CVector_54 with three members of polymorphic classes (inline
 // empty destructors: only the vptr stores remain): CVector at +0 (vptr at +12), CVector at +16 (vptr at +28
 // absolute) and CVector at +32 (vptr at +44 absolute). The three vtables may be the same class.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__11CD_002E9B40Fv
+// SYMBOL: __dt__13CD_CVector_54Fv
 #include "common.h"
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
@@ -36,7 +36,7 @@ struct CVector {
     virtual ~CVector() {}
 };
 #endif
-struct CD_002E9B40 {
+struct CD_CVector_54 {
     CVector m0;
 #if 16 - 12 - 4 > 0
     u8 pad1[16 - 12 - 4];
@@ -46,7 +46,7 @@ struct CD_002E9B40 {
     u8 pad2[32 - 28 - 4];
 #endif
     CVector m2;
-    ~CD_002E9B40();
+    ~CD_CVector_54();
 };
-CD_002E9B40::~CD_002E9B40() {}
+CD_CVector_54::~CD_CVector_54() {}
 #endif

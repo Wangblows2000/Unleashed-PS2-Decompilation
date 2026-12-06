@@ -2,7 +2,7 @@
  "template": "src/templates/w7_dt_v_base1oo_memarr.cpp",
  "template_sha256": "4db96b6bebdd6e6f33487e77f87c2205de0baaaf64aedd4e7cde65a7bb80cb7d",
  "generated_source": "src/families/w7_dt_v_base1oo_memarr.cpp",
- "generated_source_sha256": "d3f0b6051affa5af6580de8c125c736a888505e1ba39ffd965b2c60fafa7150f",
+ "generated_source_sha256": "6b6fd21f9819a67b67d583c346956526eb999ad4d060870e5b55977ba4d1883b",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -24,7 +24,7 @@
    "symbols": {
     "__destroy_arr": "0x005396D0",
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_000E45D0Fv": "0x000E45D0",
+    "__dt__10CD_TObjectFv": "0x000E45D0",
     "__dt__11CD_001F33D0Fv": "0x001F33D0",
     "__vt__9CAreaRoot": "0x0084F3E0"
    },

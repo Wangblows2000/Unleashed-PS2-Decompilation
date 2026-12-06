@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x004CD3A0 (124 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of GimRingGenerator4 (vtable 0085C560) deriving from CD_001089E0 (destructor out of
+// Family template: MW C++ virtual destructor of GimRingGenerator4 (vtable 0085C560) deriving from CD_Gimmick (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (vptr at 28, destructor plus 9 more virtual functions,
 // so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the primary vtable at
 // 28 and the secondary sub-table (same vtable object, +0x30) at 72. User body: func_004CD4A0(this); func_0041C070().
@@ -35,11 +35,11 @@ struct UnkQ_004CD3A0 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_004CD3A0, UnkQ_004CD3A0 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_004CD3A0, UnkQ_004CD3A0 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimRingGenerator4 : CD_001089E0 {
+struct GimRingGenerator4 : CD_Gimmick {
     virtual ~GimRingGenerator4();
 };
 GimRingGenerator4::~GimRingGenerator4() {
@@ -50,7 +50,7 @@ GimRingGenerator4::~GimRingGenerator4() {
 
 /* SLUS_218.46 0x004CDEB0 (124 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW C++ virtual destructor of GimEvilBoxGenerator (vtable 0085C660) deriving from CD_001089E0 (destructor out of
+// Family template: MW C++ virtual destructor of GimEvilBoxGenerator (vtable 0085C660) deriving from CD_Gimmick (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (vptr at 28, destructor plus 9 more virtual functions,
 // so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the primary vtable at
 // 28 and the secondary sub-table (same vtable object, +0x30) at 72. User body: func_004CDF90(this); func_004CE0D0().
@@ -82,11 +82,11 @@ struct UnkQ_004CDEB0 {
 };
 #ifndef DEF_CD_001089E0
 #define DEF_CD_001089E0
-struct CD_001089E0 : UnkP_004CDEB0, UnkQ_004CDEB0 {
-    virtual ~CD_001089E0();
+struct CD_Gimmick : UnkP_004CDEB0, UnkQ_004CDEB0 {
+    virtual ~CD_Gimmick();
 };
 #endif
-struct GimEvilBoxGenerator : CD_001089E0 {
+struct GimEvilBoxGenerator : CD_Gimmick {
     virtual ~GimEvilBoxGenerator();
 };
 GimEvilBoxGenerator::~GimEvilBoxGenerator() {

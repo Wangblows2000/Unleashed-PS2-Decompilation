@@ -2,7 +2,7 @@
  "template": "src/templates/w14_dt_mi2k9_base1oo_refrel_flagrel.cpp",
  "template_sha256": "424170280ca480f0ab83cbb5e5eab2d18068e8cc00ea64765e123b83916a95b1",
  "generated_source": "src/families/w14_dt_mi2k9_base1oo_refrel_flagrel.cpp",
- "generated_source_sha256": "30f63313718c7483c5298fb3d71fc32eccf22a33cacb9f8d81bd2823f817e04d",
+ "generated_source_sha256": "fe010ee2b4561f65dc6b59b681667972cb2c7ab8e05face81cba552835cb8ed3",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -26,7 +26,7 @@
     "D_00874440": "0x00874440",
     "D_0099D6B0": "0x0099D6B0",
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_00378480Fv": "0x00378480",
+    "__dt__16CD_EnemyShotBaseFv": "0x00378480",
     "__vt__24clsBossEggDragoonIceWall": "0x0086E9B0",
     "func_0098DC30": "0x0098DC30"
    },
@@ -53,7 +53,7 @@
     "D_008740C0": "0x008740C0",
     "D_00948990": "0x00948990",
     "__dl__FPv": "0x000D6BF0",
-    "__dt__11CD_0023AC20Fv": "0x0023AC20",
+    "__dt__16CD_CGameObject3DFv": "0x0023AC20",
     "__vt__26EnmAirChaserMissileExplode": "0x00865490",
     "func_008D4320": "0x008D4320"
    },

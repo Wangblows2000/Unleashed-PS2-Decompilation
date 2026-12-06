@@ -13,10 +13,10 @@ class CC_001FE730 { public: char pad[0x10]; CC_001FE730(s32 n); };
 class CC_001FE960 { public: char pad[0x10]; CC_001FE960(s32 n); };
 extern "C" void* func_00552A30(void* heap, unsigned int n, s32 a);
 extern "C" void* D_00872F58;
-class CC_0059DE20 {
+class CC_hkpSphereShape {
 public:
     char pad[0x20];
-    CC_0059DE20(f32 f);
+    CC_hkpSphereShape(f32 f);
     void* operator new(unsigned int n) {
         u8* p = (u8*)func_00552A30(D_00872F58, n, 0x26);
         *(u16*)(p + 4) = n;
@@ -36,7 +36,7 @@ extern "C" void* func_001F7C90(s32 a, s32 b);
 extern "C" void* func_000FDA10(void* p, s32 a);
 extern "C" void func_002EEE10(s32 a, s32 b);
 extern "C" s32 func_001FEE70(const CC_001FE730& a, const CC_001FE960& b);
-extern "C" void func_002F70D0(void* p, const char* n, CC_0059DE20* q, s32 f);
+extern "C" void func_002F70D0(void* p, const char* n, CC_hkpSphereShape* q, s32 f);
 extern "C" void func_002F72F0(void* p, s32 a, void* o);
 extern "C" void func_002F7280(void* p, s32 a, const char* n);
 extern "C" void func_008DEFC0(void* o, s32 a);
@@ -52,7 +52,7 @@ extern "C" void func_008FAF00(u8* o) {
     func_008FAA90(o);
     func_002EEE10(D_008732BC, CO_000FE1A0_000FD0C0(func_000FDA10(func_000FDA10(func_001F7C90(1, 0x21), 4), 0)).u14);
     s32 f = func_001FEE70(CC_001FE730(3), CC_001FE960(0x10));
-    func_002F70D0(o + 0xCF0, D_00976B08, new CC_0059DE20(1.0f), f);
+    func_002F70D0(o + 0xCF0, D_00976B08, new CC_hkpSphereShape(1.0f), f);
     func_002F72F0(o + 0xCF0, 0, o);
     func_002F7280(o + 0xCF0, *(s32*)(o + 0x594), D_00976B18);
     if (*(s32*)(o + 0x9F0) == 1 || *(s32*)(o + 0x9F0) == 3) func_008DEFC0(o, *(s32*)(o + 0xA14));

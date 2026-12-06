@@ -3,11 +3,11 @@
  * Class names are placeholders (C_<vtable address>, CC_<out-of-line constructor address>); member names unknown.
  */
 #include "common.h"
-struct CC_001EF8A0 {
-    CC_001EF8A0();
-    virtual ~CC_001EF8A0();
+struct CC_CEntityUnit {
+    CC_CEntityUnit();
+    virtual ~CC_CEntityUnit();
 };
-struct CRigidBody : CC_001EF8A0 {
+struct CRigidBody : CC_CEntityUnit {
     u8 padB0[0xAC];
     u32 unkB0;
     u32 unkB4;

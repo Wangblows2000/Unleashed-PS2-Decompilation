@@ -16,7 +16,7 @@
     "D_0087440C": "0x0087440C",
     "D_0099C600": "0x0099C600",
     "D_0099D620": "0x0099D620",
-    "__ct__11CC_003783C0Fv": "0x003783C0",
+    "__ct__16CC_EnemyShotBaseFv": "0x003783C0",
     "__vt__24clsBossEggDragoonGatling": "0x0086E7F0",
     "func_00109F00": "0x00109F00",
     "func_001FA0A0": "0x001FA0A0",
@@ -26,7 +26,7 @@
     {
       "offset": "0x20",
       "type": "R_MIPS_26",
-      "symbol": "__ct__11CC_003783C0Fv"
+      "symbol": "__ct__16CC_EnemyShotBaseFv"
     },
     {
       "offset": "0x28",
@@ -281,11 +281,11 @@
     "executable_sha256": "d92b121e4d49570d3cc3b7d21c2e06268f9212e3dd815dee132cea03956b9988",
     "original_bytes_sha256": "63edfc63ae571121d862a821eec65045821f53d7d1bd8005f44151f56cac7fab",
     "source": "src/overlays/t23_func_009952D0.cpp",
-    "source_sha256": "e1e2c41c31514fff220ff52befd88b21783203d55084fea9730509283f850981",
+    "source_sha256": "519921570b4e0e9cac4814636d7d9cd8d4aec77b14d5f408073b2656cadd7415",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "6c7723ed31432cd942cbcef7d633b444e185be108a88b05eb96b5ee347d6e20a",
+    "object_sha256": "63db88d34317d23de82d6a75d6ef2c9757789f56774f62e1e8ea0193fc27dcc8",
     "compiled_function_sha256": "fba8fa5f5643b6b1a7d1d07c68ca552f62cc3a1e34035c58adfd6c60b5298af0"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

@@ -7,17 +7,17 @@ struct Desc {
 struct A0 { char pad[0x20]; };
 struct B2 { char b[4]; };
 struct Obj : A0, B2 { char pad24[0xDC]; char m100[4]; char m104[8]; char m10C[4]; char m110[4]; };
-class CC_002147D0 {
+class CC_CRigidBody_2 {
 public:
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(s32);
-    CC_002147D0(B2*, void*);
+    CC_CRigidBody_2(B2*, void*);
     char pad[0xCC];
 };
 extern "C" void* func_00552A30(s32, s32, s32);
 extern "C" void* hkpRigidBody_Construct(void*, Desc*);
-extern "C" void func_00215630(CC_002147D0*, s32);
-extern "C" void func_002153F0(CC_002147D0*, void*);
-extern "C" void func_001ECFB0(s32, CC_002147D0*);
+extern "C" void func_00215630(CC_CRigidBody_2*, s32);
+extern "C" void func_002153F0(CC_CRigidBody_2*, void*);
+extern "C" void func_001ECFB0(s32, CC_CRigidBody_2*);
 extern "C" void func_00109BB0(void*, void*, void*, void*);
 extern s32 D_00872F58;
 extern s32 D_00872F94;
@@ -25,7 +25,7 @@ extern s32 D_00872F48;
 extern char D_007C2DD0[];
 extern "C" s32 func_00108E40(Obj* o, s32 k, f32 x, f32 y, f32 z) {
     void* r;
-    CC_002147D0* q;
+    CC_CRigidBody_2* q;
     s32 h1;
     void* t1;
     s32 h2;
@@ -40,7 +40,7 @@ extern "C" s32 func_00108E40(Obj* o, s32 k, f32 x, f32 y, f32 z) {
     *(s16*)((char*)p + 4) = 0x200;
     if (p) p = hkpRigidBody_Construct(p, &d);
     r = p;
-    q = new CC_002147D0(o, r);
+    q = new CC_CRigidBody_2(o, r);
     func_00215630(q, 1);
     q->v3(D_00872F94);
     func_002153F0(q, D_007C2DD0);

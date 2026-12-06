@@ -1,8 +1,8 @@
 #include "common.h"
 extern "C" void func_000D6BF0(void*);
 class CVector { public: char pad[0xC]; virtual ~CVector() {} };
-class CD_000F4F80 { public: virtual ~CD_000F4F80(); char pad[0x10]; };
-class CStateMachine_CPlayerSpeedStateTrickJump : public CD_000F4F80 { public: virtual ~CStateMachine_CPlayerSpeedStateTrickJump() {} };
+class CD_CStateMachineBase { public: virtual ~CD_CStateMachineBase(); char pad[0x10]; };
+class CStateMachine_CPlayerSpeedStateTrickJump : public CD_CStateMachineBase { public: virtual ~CStateMachine_CPlayerSpeedStateTrickJump() {} };
 class CD_0017D1C0 { public: char pad[0x18]; ~CD_0017D1C0(); };
 class CD_00169AF0 { public: virtual ~CD_00169AF0(); char pad[0x64]; };
 class CPlayerSpeedContext_CStateSpeedBase : public CD_00169AF0 { public: virtual ~CPlayerSpeedContext_CStateSpeedBase() {} };

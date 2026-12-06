@@ -12,18 +12,18 @@
 #include "common.h"
 #ifndef DEF_CD_002C24C0
 #define DEF_CD_002C24C0
-struct CD_002C24C0 {
+struct CD_SoundStreamPlayerBase {
 #if 8 > 0
     u8 unk0[8];
 #endif
-    virtual ~CD_002C24C0();
+    virtual ~CD_SoundStreamPlayerBase();
     virtual void unk_v1();
     virtual void unk_v2();
 };
 #endif
 #ifndef DEF_C_00852CF0
 #define DEF_C_00852CF0
-struct ADXPlayer : CD_002C24C0 {
+struct ADXPlayer : CD_SoundStreamPlayerBase {
 #if (8) - (8 + 4) > 0
     u8 pad1[(8) - (8 + 4)];
 #endif
@@ -46,18 +46,18 @@ ADXPlayer::~ADXPlayer() {
 #include "common.h"
 #ifndef DEF_CD_002C24C0
 #define DEF_CD_002C24C0
-struct CD_002C24C0 {
+struct CD_SoundStreamPlayerBase {
 #if 8 > 0
     u8 unk0[8];
 #endif
-    virtual ~CD_002C24C0();
+    virtual ~CD_SoundStreamPlayerBase();
     virtual void unk_v1();
     virtual void unk_v2();
 };
 #endif
 #ifndef DEF_C_00853F60
 #define DEF_C_00853F60
-struct AIXPlayer : CD_002C24C0 {
+struct AIXPlayer : CD_SoundStreamPlayerBase {
 #if (8) - (8 + 4) > 0
     u8 pad1[(8) - (8 + 4)];
 #endif

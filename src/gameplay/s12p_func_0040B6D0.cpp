@@ -19,7 +19,7 @@ struct Q { f32 x, y, z, w; };
 struct M { f32 m[16]; };
 extern "C" void* D_00872F58;
 extern "C" void* func_00552A30(void* a, unsigned int n, s32 c);
-class CC_00594890 {
+class CC_hkpBoxShape {
 public:
     char pad[0x30];
     static void* operator new(unsigned int n) {
@@ -27,7 +27,7 @@ public:
         ((u16*)p)[2] = (u16)n;
         return p;
     }
-    CC_00594890(const P& p, f32 r);
+    CC_hkpBoxShape(const P& p, f32 r);
 };
 class CC_001FE690 { public: char pad[0x10]; CC_001FE690(); };
 class CC_001FE9D0 { public: char pad[0x10]; CC_001FE9D0(s32 a, s32 b); };
@@ -45,8 +45,8 @@ public:
     M m290;
     M m2D0;
     char pad310[0x320 - 0x310];
-    CC_00594890* p320;
-    CC_00594890* p324;
+    CC_hkpBoxShape* p320;
+    CC_hkpBoxShape* p324;
 };
 struct H;
 extern "C" f32 D_00870358;
@@ -58,7 +58,7 @@ extern "C" f32 D_00870724;
 extern "C" f32 D_008707F4;
 extern "C" char D_007F6E98[];
 extern "C" const V D_007C2DD0;
-extern "C" void func_001096B0(S* s, CC_00594890* p);
+extern "C" void func_001096B0(S* s, CC_hkpBoxShape* p);
 extern "C" X* func_00109970(S* s, s32 n);
 extern "C" X* func_00109540(S* s, s32 n);
 extern "C" void func_001FA490(M* d, const M* s);
@@ -78,7 +78,7 @@ extern "C" void func_0020F470(X* h, f32 f);
 extern "C" void func_005BAE50(char* s, s32* out);
 extern "C" void func_00201C50(X* h, s32 n, s32 k);
 extern "C" s32 func_001FEE70(const CC_001FE690& a, const CC_001FE9D0& b);
-extern "C" void func_001091E0(S* s, CC_00594890* p);
+extern "C" void func_001091E0(S* s, CC_hkpBoxShape* p);
 extern "C" void func_001FE260(X* h, const M* m);
 extern "C" void func_0040B6D0(S* self) {
     V a;
@@ -89,7 +89,7 @@ extern "C" void func_0040B6D0(S* self) {
     p1.z = h;
     p1.x = D_00870358;
     p1.y = D_008708A8;
-    self->p324 = new CC_00594890(p1, D_008711E0);
+    self->p324 = new CC_hkpBoxShape(p1, D_008711E0);
     func_001096B0(self, self->p324);
     func_00109970(self, 0)->v3(D_00872FA0);
     func_001FA490(&self->m290, &self->mC0);
@@ -108,7 +108,7 @@ extern "C" void func_0040B6D0(S* self) {
     p2.x = D_00870724;
     p2.y = D_008708A8;
     p2.z = h - D_008707F4;
-    self->p320 = new CC_00594890(p2, D_008711E0);
+    self->p320 = new CC_hkpBoxShape(p2, D_008711E0);
     s32 f = func_001FEE70(CC_001FE690(), CC_001FE9D0(0x10, 0x1B));
     func_001FA490(&self->m2D0, &self->m290);
     func_001091E0(self, self->p320);
