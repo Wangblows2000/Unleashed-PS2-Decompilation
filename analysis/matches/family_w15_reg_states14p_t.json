@@ -2,7 +2,7 @@
  "template": "src/templates/w15_reg_states14p_t.cpp",
  "template_sha256": "937f3adba61d9b7a99eda89421f336502422477b080c95ead617c839baf4301e",
  "generated_source": "src/families/w15_reg_states14p_t.cpp",
- "generated_source_sha256": "0db2d45d62eb1b00e02c6872952d7bc1a244f3b12bcd1d72f6119d84613ee336",
+ "generated_source_sha256": "4411a3983e1245862953f66e4412421165cb03a929a224cc4e1f5d3eba1ffc76",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -136,6 +136,7 @@
     "EnmThunderMaster_CStateAvoid_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH": "0x009343C0",
     "EnmThunderMaster_CStateCatched_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH": "0x00933FE0",
     "EnmThunderMaster_CStateChase_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH": "0x00933400",
+    "EnmThunderMaster_CStateDamage_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH": "0x009339D0",
     "EnmThunderMaster_CStateDeath_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH": "0x00933DF0",
     "EnmThunderMaster_CStateEvilDie_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH": "0x00934620",
     "EnmThunderMaster_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH": "0x00932FE0",
@@ -148,8 +149,7 @@
     "__ct__20CO_008D6760_008D7720FPCc": "0x008D6760",
     "__dt__20CO_008D6760_008D7720Fv": "0x008D7720",
     "func_00161CB0": "0x00161CB0",
-    "func_00163B50": "0x00163B50",
-    "func_009339D0": "0x009339D0"
+    "func_00163B50": "0x00163B50"
    },
    "original_bytes_sha256": "5538502e7c0138ddcb58e24e7fffa7910efc059da2282d3fd5bb141b88f81f16",
    "compiled_function_sha256": "c9e023c105645b373e7664f24f8a3b0d8b7ba122d05145294dc9b9356e0314c4",

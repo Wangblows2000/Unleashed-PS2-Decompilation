@@ -86,7 +86,7 @@
 #define W15RS14P_ID6_009306C0 D_0097CAF8
 #define W15RS14P_F6_009306C0 EnmThunderMaster_CStateAttack_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #define W15RS14P_ID7_009306C0 D_0097CB00
-#define W15RS14P_F7_009306C0 func_009339D0
+#define W15RS14P_F7_009306C0 EnmThunderMaster_CStateDamage_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #define W15RS14P_ID8_009306C0 D_0097CB08
 #define W15RS14P_F8_009306C0 EnmThunderMaster_CStatePiyori_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #define W15RS14P_ID9_009306C0 D_0097CB10
@@ -250,7 +250,7 @@ extern "C" void func_0091BC40(W15RsObj_0091BC40* self) {
 #define W15RS14P_ID6_009306C0 D_0097CAF8
 #define W15RS14P_F6_009306C0 EnmThunderMaster_CStateAttack_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #define W15RS14P_ID7_009306C0 D_0097CB00
-#define W15RS14P_F7_009306C0 func_009339D0
+#define W15RS14P_F7_009306C0 EnmThunderMaster_CStateDamage_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #define W15RS14P_ID8_009306C0 D_0097CB08
 #define W15RS14P_F8_009306C0 EnmThunderMaster_CStatePiyori_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #define W15RS14P_ID9_009306C0 D_0097CB10
@@ -414,7 +414,7 @@ extern "C" void func_00924170(W15RsObj_00924170* self) {
 #define W15RS14P_ID6_009306C0 D_0097CAF8
 #define W15RS14P_F6_009306C0 EnmThunderMaster_CStateAttack_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #define W15RS14P_ID7_009306C0 D_0097CB00
-#define W15RS14P_F7_009306C0 func_009339D0
+#define W15RS14P_F7_009306C0 EnmThunderMaster_CStateDamage_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #define W15RS14P_ID8_009306C0 D_0097CB08
 #define W15RS14P_F8_009306C0 EnmThunderMaster_CStatePiyori_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH
 #define W15RS14P_ID9_009306C0 D_0097CB10

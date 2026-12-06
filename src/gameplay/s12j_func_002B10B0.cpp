@@ -33,7 +33,7 @@ struct CB { long use; long weak; virtual void v0(); virtual void dispose(); virt
 struct SC { CB* pi; SC(const SC& o) : pi(o.pi) { if (pi) pi->use++; } ~SC() { if (pi) pi->release(); } };
 struct SP { void* px; SC pn; };
 struct Tg { Tg() {} Tg(const Tg&) {} };
-extern "C" SP func_002B25A0(Tg t, void* a, void* b, void* c);
+extern "C" SP Message_MsgGet2DPathPNT_MakeSharedPtr(Tg t, void* a, void* b, void* c);
 extern "C" void InvokeTargetByIdWithFileLine(void* a, void* b, int c, int d, SP p);
 extern "C" void* func_00164070(void);
 extern "C" void func_002B21E0(void*);
@@ -73,7 +73,7 @@ extern "C" void CPlayer2DNormalCameraNew_vfunc04(T* t) {
     if (o) o->get1(&b);
     func_000DB420(&vb, b.p);
     if (t->info.a) {
-        SP p = func_002B25A0(Tg(), t->c0, t->d0, t->e0);
+        SP p = Message_MsgGet2DPathPNT_MakeSharedPtr(Tg(), t->c0, t->d0, t->e0);
         InvokeTargetByIdWithFileLine(s + 0x20, D_007CDB40, 0xE9, k, p);
     }
     func_001F94C0(&t->vA0);

@@ -18,7 +18,7 @@
 #define W15RS16P_ID0_0037CF70 D_007ECE28
 #define W15RS16P_F0_0037CF70 EnmBraveHeart_CStateFindMoveLinear_MakeSharedPtr_MakeFunction0
 #define W15RS16P_ID1_0037CF70 D_007ECE30
-#define W15RS16P_F1_0037CF70 func_00381410
+#define W15RS16P_F1_0037CF70 EnmBraveHeart_CStateFindMoveJump_MakeSharedPtr_MakeFunction0
 #define W15RS16P_ID2_0037CF70 D_007ECE38
 #define W15RS16P_F2_0037CF70 EnmBraveHeart_CStateSleep_MakeSharedPtr_MakeFunction0
 #define W15RS16P_ID3_0037CF70 D_007ECE40
@@ -32,7 +32,7 @@
 #define W15RS16P_ID7_0037CF70 D_007ECE60
 #define W15RS16P_F7_0037CF70 EnmBraveHeart_CStateChase_MakeSharedPtr_MakeFunction0
 #define W15RS16P_ID8_0037CF70 D_007ECE68
-#define W15RS16P_F8_0037CF70 func_003822E0
+#define W15RS16P_F8_0037CF70 EnmBraveHeart_CStateSpawn_MakeSharedPtr_MakeFunction0
 #define W15RS16P_ID9_0037CF70 D_007ECE70
 #define W15RS16P_F9_0037CF70 EnmBraveHeart_CStateDeath_MakeSharedPtr_MakeFunction0
 #define W15RS16P_ID10_0037CF70 D_007ECE78

@@ -4,7 +4,7 @@
 /* SLUS_218.46 0x001A3460 (232 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: boost::shared_ptr<T>(new T) by value, T (size 112) = out-of-line base ctor CC_00176CF0((s16)65531), own vtable CSonicContext_CStateSlidingEnd (inline ctor stores it). Variant of w19_sp_new_ctor_arg_call. Names unknown.
-// SYMBOL: func_001A3460
+// SYMBOL: CSonicContext_CStateSlidingEnd_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -54,7 +54,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CSonicContext_CStateSlidingEnd* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A3460() {
+extern "C" UnkSharedPtr CSonicContext_CStateSlidingEnd_MakeSharedPtr() {
     return UnkSharedPtr(new CSonicContext_CStateSlidingEnd());
 }
 #endif
@@ -62,7 +62,7 @@ extern "C" UnkSharedPtr func_001A3460() {
 /* SLUS_218.46 0x001A9E20 (232 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: boost::shared_ptr<T>(new T) by value, T (size 120) = out-of-line base ctor CC_00176CF0((s16)1), own vtable CSonicContext_CStateSquatToStand (inline ctor stores it). Variant of w19_sp_new_ctor_arg_call. Names unknown.
-// SYMBOL: func_001A9E20
+// SYMBOL: CSonicContext_CStateSquatToStand_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -112,7 +112,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CSonicContext_CStateSquatToStand* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A9E20() {
+extern "C" UnkSharedPtr CSonicContext_CStateSquatToStand_MakeSharedPtr() {
     return UnkSharedPtr(new CSonicContext_CStateSquatToStand());
 }
 #endif

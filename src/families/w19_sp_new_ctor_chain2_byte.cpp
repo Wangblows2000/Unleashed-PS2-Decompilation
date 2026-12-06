@@ -4,7 +4,7 @@
 /* SLUS_218.46 0x001AA600 (244 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: boost::shared_ptr<T>(new T) by value, T (size 120) = out-of-line base ctor CC_00177830() (size 112), then two inline ctors (vtables 00852380, 00852350; the first clears a byte at +112), total size 120. Variant of w19_sp_new_ctor_arg_call. Names unknown.
-// SYMBOL: func_001AA600
+// SYMBOL: CSonicContext_CStateStandJumpShort_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -59,7 +59,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CSonicContext_CStateStandJumpShort* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001AA600() {
+extern "C" UnkSharedPtr CSonicContext_CStateStandJumpShort_MakeSharedPtr() {
     return UnkSharedPtr(new CSonicContext_CStateStandJumpShort());
 }
 #endif
@@ -67,7 +67,7 @@ extern "C" UnkSharedPtr func_001AA600() {
 /* SLUS_218.46 0x001AA870 (244 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: boost::shared_ptr<T>(new T) by value, T (size 120) = out-of-line base ctor CC_00177830() (size 112), then two inline ctors (vtables 00852380, 008523B0; the first clears a byte at +112), total size 120. Variant of w19_sp_new_ctor_arg_call. Names unknown.
-// SYMBOL: func_001AA870
+// SYMBOL: CSonicContext_CStateSquatJumpShort_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -122,7 +122,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CSonicContext_CStateSquatJumpShort* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001AA870() {
+extern "C" UnkSharedPtr CSonicContext_CStateSquatJumpShort_MakeSharedPtr() {
     return UnkSharedPtr(new CSonicContext_CStateSquatJumpShort());
 }
 #endif

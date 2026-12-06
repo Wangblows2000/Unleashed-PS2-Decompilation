@@ -25,7 +25,7 @@ extern "C" void func_001F9A20(void);
 extern "C" void func_001FA2C0(void);
 extern "C" void func_001FA590(void);
 extern "C" void func_002B0980(void);
-extern "C" void func_002B25A0(void);
+extern "C" void Message_MsgGet2DPathPNT_MakeSharedPtr(void);
 extern "C" void func_00517E30(void);
 extern "C" void func_0067B4A0(void);
 extern "C" void func_0067B4B8(void);
@@ -178,7 +178,7 @@ L002B1760:
     addiu a1, sp, 0x43C
     addiu a2, s0, 0xC0
     addiu a3, sp, 0x320
-    jal func_002B25A0
+    jal Message_MsgGet2DPathPNT_MakeSharedPtr
     addiu t0, sp, 0x310
     lw v1, 0x430(sp)
     lw v0, 0x434(sp)

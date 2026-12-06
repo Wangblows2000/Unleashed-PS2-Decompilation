@@ -3,7 +3,7 @@
 // final class CSonicStateBobsleighSpring; CPlayerSpeedContext_CStateSpeedBase zeroes the 64-bit value at +0x60. Heap-allocated shared_count (impl vtable 0084D170; fixed base
 // vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in
 // boost_shared_ptr_new. Names and fields UNKNOWN.
-// SYMBOL: func_001AD9C0
+// SYMBOL: CSonicStateBobsleighSpring_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -70,6 +70,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CSonicStateBobsleighSpring* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001AD9C0() {
+extern "C" UnkSharedPtr CSonicStateBobsleighSpring_MakeSharedPtr() {
     return UnkSharedPtr(new CSonicStateBobsleighSpring());
 }
+/* CSonicStateBobsleighSpring_MakeSharedPtr was func_001AD9C0 (address 0x001AD9C0); evidence: analysis/naming/names.csv */

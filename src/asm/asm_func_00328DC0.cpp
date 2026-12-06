@@ -7,7 +7,7 @@ extern "C" void func_00164070(void);
 extern "C" void func_001ED790(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_00266320(void);
-extern "C" void func_002B25A0(void);
+extern "C" void Message_MsgGet2DPathPNT_MakeSharedPtr(void);
 extern "C" void func_00328A90(void);
 extern "C" void func_00517E30(void);
 #pragma schedule off
@@ -79,7 +79,7 @@ L00328E98:
     sw v0, 0xDC(sp)
     addiu a2, s0, 0xA0
     addiu a3, s0, 0xB0
-    jal func_002B25A0
+    jal Message_MsgGet2DPathPNT_MakeSharedPtr
     addiu t0, s0, 0xC0
     lw v1, 0x1C0(sp)
     lw v0, 0x1C4(sp)

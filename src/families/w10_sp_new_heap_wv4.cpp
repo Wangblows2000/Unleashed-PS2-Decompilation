@@ -8,7 +8,7 @@
 // 0084A630, 0084A600, 008529C8) with fields from +0x10: wv wv wv wv.
 // Overlay copies of the boost vtables: 008529B0 sp_counted_impl_p, 0084A720 sp_counted_base, 0084A6A0 exception, 0084A6B0 bad_alloc;
 // 000D15C0 throw_exception, 000E9D30 sp_enable_shared_from_this. Field meanings UNKNOWN.
-// SYMBOL: func_002B25A0
+// SYMBOL: Message_MsgGet2DPathPNT_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -69,7 +69,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgGet2DPathPNT* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_002B25A0(u32 a0, u32 a1, u32 a2, u32 a3) {
+extern "C" UnkSharedPtr Message_MsgGet2DPathPNT_MakeSharedPtr(u32 a0, u32 a1, u32 a2, u32 a3) {
     HeapStack_Push(2);
     Message_MsgGet2DPathPNT* p = new Message_MsgGet2DPathPNT(a0, a1, a2, a3);
     HeapStack_Pop();
@@ -84,7 +84,7 @@ extern "C" UnkSharedPtr func_002B25A0(u32 a0, u32 a1, u32 a2, u32 a3) {
 // 00862350, 00862340, 00865278) with fields from +0x10: wv wv wv wv.
 // Overlay copies of the boost vtables: 00865260 sp_counted_impl_p, 008621C0 sp_counted_base, 00862330 exception, 00862320 bad_alloc;
 // 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Field meanings UNKNOWN.
-// SYMBOL: func_00917C80
+// SYMBOL: Message_MsgGetForwardPathInfo_MakeSharedPtr_ENM_DAY
 #include "common.h"
 struct C_008621C0 {
     long use_count_;
@@ -145,7 +145,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgGetForwardPathInfo* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00917C80(u32 a0, u32 a1, u32 a2, u32 a3) {
+extern "C" UnkSharedPtr Message_MsgGetForwardPathInfo_MakeSharedPtr_ENM_DAY(u32 a0, u32 a1, u32 a2, u32 a3) {
     HeapStack_Push(2);
     Message_MsgGetForwardPathInfo* p = new Message_MsgGetForwardPathInfo(a0, a1, a2, a3);
     HeapStack_Pop();
