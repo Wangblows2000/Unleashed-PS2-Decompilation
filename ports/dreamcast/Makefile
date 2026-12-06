@@ -16,9 +16,10 @@ build/game/objs.list: tools/gamelink.py src/game/sdk_map.txt Makefile
 	python3 tools/gamelink.py $(GAME_ROOTS)
 build/game/stubs.o: build/game/objs.list
 	kos-cc -c build/game/stubs.c -o $@
+	kos-cc -c build/game/fnptr.c -o build/game/fnptr.o
 
 $(TARGET): $(OBJS) build/game/objs.list build/game/stubs.o
-	kos-c++ -o $@ $(OBJS) @build/game/objs.list build/game/stubs.o build/game/syms.ld
+	kos-c++ -o $@ $(OBJS) @build/game/objs.list build/game/stubs.o build/game/fnptr.o build/game/syms.ld
 
 clean:
 	rm -rf build
