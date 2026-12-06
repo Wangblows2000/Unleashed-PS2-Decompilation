@@ -1,4 +1,4 @@
-// near miss: 51/80 words, collected from session-12 Phase 4 worker drafts
+// near miss: 51/80, constant 2 register and final return -1 block layout differ
 #include "common.h"
 extern "C" s32 func_00119AD0(void*);
 extern "C" s32 func_0030A710(u32*, void*);

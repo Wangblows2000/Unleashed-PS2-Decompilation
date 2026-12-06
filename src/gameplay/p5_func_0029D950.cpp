@@ -1,0 +1,52 @@
+#include "common.h"
+extern "C" void func_0029DA80(void* self);
+extern "C" void func_005202E0(void* p);
+extern "C" void func_00521160(void* buf, s32 a, f32 x, f32 y, f32 z);
+extern "C" void func_00521B10(void* buf, s32 a);
+extern "C" void func_00521F40(void* p, void* desc);
+extern "C" void func_005290F0(f32 a, f32 b);
+struct P29D { s32 id; f32 d; f32 e; f32 v2[3]; f32 v1[3]; f32 v0[3]; };
+struct D29D { s32 a; s32 b; f32 c; f32 d; f32 e; f32 v0[3]; f32 v1[3]; f32 v2[3]; };
+struct S29D {
+    char pad0[0x9C];
+    s32 n9C;
+    f32 fA0;
+    f32 fA4;
+    f32 fA8;
+    char padAC[0xC8 - 0xAC];
+    s32 nC8;
+    s32 nCC;
+    f32 fD0;
+    f32 fD4;
+    f32 fD8;
+    char padDC[0x100 - 0xDC];
+    char m100[1];
+};
+extern "C" void func_0029D950(S29D* self, P29D* p) {
+    D29D d;
+    char buf[0x40];
+    d.v0[0] = p->v0[0];
+    d.v0[1] = p->v0[1];
+    d.v0[2] = p->v0[2];
+    d.v1[0] = p->v1[0];
+    d.v1[1] = p->v1[1];
+    d.v1[2] = p->v1[2];
+    d.v2[0] = p->v2[0];
+    d.v2[1] = p->v2[1];
+    d.v2[2] = p->v2[2];
+    d.a = self->nC8;
+    d.b = (p->id == -1) ? self->nCC : p->id;
+    d.e = (p->e == -1.0f) ? self->fD8 : p->e;
+    f32 dd = (p->d == -1.0f) ? self->fD4 : p->d;
+    d.d = dd;
+    d.c = self->fD0;
+    f32 ee = d.e;
+    self->fA4 = dd;
+    self->fA8 = ee;
+    func_00521160(buf, self->n9C, self->fA0, self->fA4, self->fA8);
+    func_00521B10(buf, 0);
+    func_005290F0(self->fA4, self->fA8);
+    func_00521F40(self->m100, &d);
+    func_005202E0(self->m100);
+    func_0029DA80(self);
+}

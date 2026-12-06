@@ -1,4 +1,4 @@
-// near miss: 20/78 words, collected from session-12 Phase 4 worker drafts
+// near miss: 20/78, MW folds int-to-float constants; original converts 400/340/125/390 at runtime
 #include "common.h"
 extern "C" void* D_00872CC0;
 extern "C" s8 D_00872C34;
