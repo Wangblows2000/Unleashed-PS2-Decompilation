@@ -36,7 +36,7 @@ extern "C" CVector func_000ED300(const CVector&, const CVector&);
 extern "C" CVector func_000DB420(CVector*, const CVector&);
 extern "C" SP2 func_00402C80(s32*, CVector*, CVector*, s32*);
 extern "C" void func_0010BD30(void*, const char*, s32, void*, SP2*, f32);
-extern "C" void func_00402370(Obj* s) {
+extern "C" void GimSonicReactionPlate_SendMsgHitReactionPlate(Obj* s) {
     void* h = func_001ED750(D_00872F48, 0, 0);
     CVector pos = func_001F9D00(s->mC0);
     CVector dir = func_001F93C0(func_001F9CF0(s->mC0));
@@ -51,3 +51,4 @@ extern "C" void func_00402370(Obj* s) {
     SP2 r = func_00402C80(&k, &pos, &dir, &sp.px->m18);
     { SP2 c = r; func_0010BD30(s->m20, D_007F6390, 0x1C1, h, &c, 0.0f); }
 }
+/* GimSonicReactionPlate_SendMsgHitReactionPlate was func_00402370 (address 0x00402370); evidence: analysis/naming/names.csv */

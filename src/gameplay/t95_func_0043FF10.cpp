@@ -19,7 +19,7 @@ public:
 struct A { char pad[8]; UnkVirt_0043FF10* o; };
 extern "C" void* func_00170A40();
 extern "C" s32 func_004402E0(void* self, UnkVirt_0043FF10* o);
-extern "C" bool func_001E6690(void* w, CVector v, f32 f, void* p, A* a);
+extern "C" bool CSonicContext_GetForwardPathController(void* w, CVector v, f32 f, void* p, A* a);
 extern "C" s32 func_0043FF10(void* self, A* a, f32 dt) {
     void* w = func_00170A40();
     u32 n;
@@ -31,7 +31,7 @@ extern "C" s32 func_0043FF10(void* self, A* a, f32 dt) {
         CVector p1;
         CVector p2;
         o->v13(n, o->v8(), &p0, &p1, &p2);
-        if (!func_001E6690(w, p0, 30.0f, &a->o, a)) return 0;
+        if (!CSonicContext_GetForwardPathController(w, p0, 30.0f, &a->o, a)) return 0;
     }
     return 1;
 }

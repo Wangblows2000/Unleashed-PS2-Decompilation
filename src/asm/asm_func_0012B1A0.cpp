@@ -31,7 +31,7 @@ extern "C" void func_0012D5B0(void);
 extern "C" void func_0012D5C0(void);
 extern "C" void func_0012D640(void);
 extern "C" void func_0012D6C0(void);
-extern "C" void func_0012D710(void);
+extern "C" void SQCompiler_OptionalSemicolon(void);
 extern "C" void func_0012D7A0(void);
 extern "C" void func_0012D7C0(void);
 extern "C" void func_0012D850(void);
@@ -167,7 +167,7 @@ L0012B2CC:
     addiu v0, zero, 0x111
     beq v1, v0, L0012B364
     nop
-    jal func_0012D710
+    jal SQCompiler_OptionalSemicolon
     daddu a0, s4, zero
 L0012B364:
     daddu a1, s0, zero
@@ -199,7 +199,7 @@ L0012B368:
     daddu a0, s4, zero
     jal func_0012B1A0
     daddu a0, s4, zero
-    jal func_0012D710
+    jal SQCompiler_OptionalSemicolon
     daddu a0, s4, zero
     daddu a1, s3, zero
     jal func_0012D6C0
@@ -1461,7 +1461,7 @@ L0012C63C:
     addiu v0, zero, 0x3B
     beq v1, v0, L0012C668
     nop
-    jal func_0012D710
+    jal SQCompiler_OptionalSemicolon
     daddu a0, s4, zero
 L0012C668:
     lw v1, 0x0(s4)

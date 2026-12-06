@@ -12,7 +12,7 @@ extern "C" void func_001E8440(void);
 extern "C" void func_0020AA60(void);
 extern "C" void func_00681890(void);
 #pragma schedule off
-extern "C" asm void func_004E29B0(void) {
+extern "C" asm void CSonicStateScenarioPlayMotion_vfunc04(void) {
     addiu sp, sp, -0xA0
     sd ra, 0x50(sp)
     sq s3, 0x40(sp)
@@ -185,4 +185,4 @@ L004E2C00:
     addiu sp, sp, 0xA0
 }
 #pragma schedule on
-
+/* CSonicStateScenarioPlayMotion_vfunc04 was func_004E29B0 (address 0x004E29B0); evidence: analysis/naming/names.csv */

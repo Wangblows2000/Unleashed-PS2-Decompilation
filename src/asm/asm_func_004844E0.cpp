@@ -21,7 +21,7 @@ extern "C" void func_003910E0(void);
 extern "C" void Message_MsgExternalTakeGetVelocity_MakeSharedPtr(void);
 extern "C" void func_00484C60(void);
 #pragma schedule off
-extern "C" asm void func_004844E0(void) {
+extern "C" asm void CSonicStateHangOnIvy_Update(void) {
     addiu sp, sp, -0x170
     sd ra, 0x40(sp)
     sq s2, 0x30(sp)
@@ -399,4 +399,4 @@ L00484A4C:
     addiu sp, sp, 0x170
 }
 #pragma schedule on
-
+/* CSonicStateHangOnIvy_Update was func_004844E0 (address 0x004844E0); evidence: analysis/naming/names.csv */

@@ -51,7 +51,7 @@ extern "C" CVector func_00188FA0(X*);
 extern "C" CVector func_0016F6E0(const CVector&, f32);
 extern "C" CVector func_0016F6D0(const CVector&, f32);
 extern "C" CVector func_0016F6F0(const CVector&, f32);
-extern "C" CVector func_00694780(O* o, f32 t) {
+extern "C" CVector CPlayerSpeedStateReactionAttack_CalcVelocityToTarget(O* o, f32 t) {
     X* x = func_00164070(o);
     CVector target(D_007C2DD0);
     func_0016E8B0(x, D_0082FCC0, 0xCC, o->mB4, Message_MsgSonicReactionAttackPosition_MakeSharedPtr(target));
@@ -62,3 +62,4 @@ extern "C" CVector func_00694780(O* o, f32 t) {
         d);
     return r;
 }
+/* CPlayerSpeedStateReactionAttack_CalcVelocityToTarget was func_00694780 (address 0x00694780); evidence: analysis/naming/names.csv */

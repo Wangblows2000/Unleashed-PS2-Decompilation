@@ -70,7 +70,7 @@ extern "C" char* func_00164070(void* a);
 extern "C" void func_001FA490(void* d, void* s);
 extern "C" UnkSharedPtr func_00323EC0(int* q, void* r);
 extern "C" void func_0010BEE0(void* a, char* s, int n, int m, UnkSharedPtr p);
-extern "C" int func_00323C30(void* t, void* a, int c) {
+extern "C" int CSonic2PosCamera_GetEventChangeCameraInfo(void* t, void* a, int c) {
     char* o = func_00164070(a);
     int cv = c;
     L l;
@@ -80,3 +80,4 @@ extern "C" int func_00323C30(void* t, void* a, int c) {
     func_001FA490(t, &l);
     return 0;
 }
+/* CSonic2PosCamera_GetEventChangeCameraInfo was func_00323C30 (address 0x00323C30); evidence: analysis/naming/names.csv */

@@ -34,7 +34,7 @@ void func_001F9D70(void*, CVector*);
 void func_001FE260(void*, void*);
 void func_00398020(S*);
 void func_00398170(S*);
-void func_00397EB0(S*);
+void GimSonicRocketSideF_SendTakeOnVelocity(S*);
 s32 func_00397910(S*);
 void func_00397D90(S*);
 void func_00397B80(S*);
@@ -59,7 +59,7 @@ extern "C" void func_003976F0(S* self, f32 dt) {
     func_001FE260(s0, self->m1F0);
     func_00398020(self);
     func_00398170(self);
-    func_00397EB0(self);
+    GimSonicRocketSideF_SendTakeOnVelocity(self);
     if (func_00397910(self)) {
         func_00397D90(self);
         func_00397B80(self);

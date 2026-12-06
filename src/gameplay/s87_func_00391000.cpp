@@ -14,7 +14,7 @@ extern "C" int D_00871B94;
 extern "C" void* D_00872CD8;
 extern "C" char D_00872C48;
 extern "C" char D_00877120[];
-extern "C" void func_00391000() {
+extern "C" void CPlayerSpeedStateHangOnBase_Enter() {
     UnkVirt_00391000* a = func_00164070();
     a->v6();
     char tmp[16];
@@ -33,3 +33,4 @@ extern "C" void func_00391000() {
     func_000E4B00(s0, func_000E5540(D_00872CD8, 9));
     func_001856D0(a, 0x35);
 }
+/* CPlayerSpeedStateHangOnBase_Enter was func_00391000 (address 0x00391000); evidence: analysis/naming/names.csv */

@@ -7,12 +7,12 @@
 // SYMBOL: func_00431260
 #include "common.h"
 extern "C" void* func_00431520(void*);
-extern "C" void* func_00431660(void*);
+extern "C" void* GimSonicCannon_SendHitTrickJump(void*);
 extern "C" void* func_00431950(void*);
 extern "C" void* func_00431C50(void*, void*);
 extern "C" void func_00431260(void* p0) {
     void* r1 = func_00431520(p0);
-    void* r2 = func_00431660(p0);
+    void* r2 = GimSonicCannon_SendHitTrickJump(p0);
     void* r3 = func_00431950(p0);
     void* r4 = func_00431C50(p0, (void*)3);
     *(u8*)((u8*)p0 + 559) = (u8)(u32)(void*)30;

@@ -51,7 +51,7 @@ extern "C" s32 func_0010BB70(void*);
 extern "C" char D_007B1930[];
 extern "C" u8 InvokeTargetByIdWithFileLine(void*, char*, int, s32, UnkSharedPtr);
 struct S { char p0[0xD0]; char* xD0; char p1[0x114 - 0xD4]; void* x114; char p2[0x480 - 0x118]; void* x480; };
-extern "C" u8 func_00184B90(S* self, s32* out1, f32* out2, const CV* pos, f32 r)
+extern "C" u8 CPlayerSpeedContext_GetGroundPathDistance(S* self, s32* out1, f32* out2, const CV* pos, f32 r)
 {
     void* p;
     f32 f;
@@ -77,3 +77,4 @@ extern "C" u8 func_00184B90(S* self, s32* out1, f32* out2, const CV* pos, f32 r)
     }
     return 0;
 }
+/* CPlayerSpeedContext_GetGroundPathDistance was func_00184B90 (address 0x00184B90); evidence: analysis/naming/names.csv */

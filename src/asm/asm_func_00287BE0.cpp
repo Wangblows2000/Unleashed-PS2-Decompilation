@@ -8,7 +8,7 @@ extern "C" void func_002865A0(void);
 extern "C" void func_00287D80(void);
 extern "C" void func_0028DEE0(void);
 #pragma schedule off
-extern "C" asm void func_00287BE0(void) {
+extern "C" asm void CsdmScene_GetOrCreateMotionPattern(void) {
     addiu sp, sp, -0x60
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)
@@ -117,4 +117,4 @@ L00287D60:
     addiu sp, sp, 0x60
 }
 #pragma schedule on
-
+/* CsdmScene_GetOrCreateMotionPattern was func_00287BE0 (address 0x00287BE0); evidence: analysis/naming/names.csv */

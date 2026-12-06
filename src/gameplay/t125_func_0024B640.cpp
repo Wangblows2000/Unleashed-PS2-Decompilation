@@ -28,7 +28,7 @@ public:
     void* operator new(u32 n) { return func_000D6BD0(n); }
     CC_CEvilSonic(Str a, Str b, Str c, Str d);
 };
-extern "C" CC_CEvilSonic* func_0024B640(void* p) {
+extern "C" CC_CEvilSonic* CreateEvilSonic(void* p) {
     Str a(*func_000FDA10(p, 0));
     Str b(*func_000FDA10(p, 2));
     Str c(*func_000FDA10(p, 1));
@@ -55,3 +55,4 @@ extern "C" CC_CEvilSonic* func_0024B640(void* p) {
     HeapStack_Pop();
     return o;
 }
+/* CreateEvilSonic was func_0024B640 (address 0x0024B640); evidence: analysis/naming/names.csv */

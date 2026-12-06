@@ -150,7 +150,26 @@ CONFIRMED: hashes; ELF/MWo3 layout; overlay ↔ segment mapping; MW `.comment`; 
 STRONG HYPOTHESIS: compiler build/flags; library ranges; static-initialiser area at `0x0083A0E0+`.
 TENTATIVE: class interpretations beyond destructors; source parameter order where ints and floats mix.
 
-## 17-s12. Session 12 end: 100 % (start here)
+## 17-s13. Naming state (session 12, Phase 3 maximised) — start here
+Matching unchanged: 24,611/24,611 in-scope (100 %). Naming coverage (`python3 tools/naming/coverage.py` ->
+`analysis/naming/coverage.md`): see X33 in EXPERIMENT_LOG for the latest totals.
+**Pipeline (all deterministic, rerunnable; run in this order after any change):**
+1. `tools/naming/rtti.py` (vtable -> class names, main + overlays) -> `analysis/naming/rtti_classes.tsv`
+2. `tools/naming/classes.py` (C_<vtable> -> RTTI class, re-verified) -> `analysis/naming/class_map.tsv`
+3. `tools/naming/rtti_funcs.py`, `rtti_overlays.py` (vfuncs R1/R1b/R1c, ctors R3, dtors R2)
+4. `tools/naming/cdcc.py` (CD_/CC_<addr> classes from R2/R3 names) -> `analysis/naming/cdcc_map.tsv`
+5. `tools/naming/template_names.py` (reviewed per-template patterns `analysis/naming/template_patterns.csv`)
+6. `tools/naming/propose.py` -> `analysis/naming/names.csv` (S1 symbols, S2/S3 strings, S4, S5/S5b thunks and
+   wrappers, S7 RTTI, S8 templates, S6 model rows from `analysis/naming/model_names.csv`)
+7. `tools/naming/apply.py` (main) and `apply_overlays.py` (module-scoped); both rename, write config/symbols.txt
+   and re-verify every changed source/family (famverify.py), reverting names in failing files.
+Repeat 5-7 until nothing new applies (names enable more template names). `match_family.py` maps applied names,
+classes and CD_/CC_ names when rendering, so regenerated families keep names (overlay function names excepted).
+**Remaining:** unnamed functions are mostly non-virtual code without strings, RTTI or named callees. Model review
+(`/home/claude/vtool/n{3,4,6}/prompt.txt` style, ~5k tokens/function, about 40 % STRONG) is the only route left;
+`analysis/naming/centrality.tsv` ranks candidates. 634 TENTATIVE rows await stronger evidence.
+
+## 17-s12. Session 12 end: 100 %
 All 24,611 in-scope functions are matched (commit 3fe55d28), bytes 100 %; 19 extras outside the inventory are
 matched too (`tools/session/extra_functions_s11.txt`). 1,957 sources are ASM FALLBACK (278 with no C attempt;
 header gives the reason and real attempt count). Details: EXPERIMENT_LOG X30.
@@ -160,7 +179,7 @@ header gives the reason and real attempt count). Details: EXPERIMENT_LOG X30.
    `analysis/naming/names.csv` (addr, name, evidence, confidence); apply only CONFIRMED and STRONG HYPOTHESIS, rebuild
    and re-verify every renamed function. Worker notes suggest part of the code is the Squirrel VM (SQVM::Return at
    0x0014EBD0, sqstd_printcallstack at 0x001577E0: STRONG HYPOTHESIS from code shape) and boost shared_ptr.
-2. PHASE 3 COMPLETE for this round (X32; 13 applied, 33 blocked by family templates; next: name map in match_family.py, apply
+2. SUPERSEDED by §17-s13 (X33). Was: PHASE 3 first round (X32; 13 applied, 33 blocked by family templates; next: name map in match_family.py, apply
    RTTI class names to C_<vtable> classes, review the next centrality ranks; the family blocker makes more model review low-yield until the name map exists).
    Next scheduled work: Phase 4. Was: model-assisted naming of central subsystems (main loop, objects, player, camera, loaders, sound, UI).
 3. Asm-to-C conversion: list `grep -l "ASM FALLBACK" -r src`, skip library code 0x0051xxxx-0x0053xxxx and

@@ -43,7 +43,7 @@ extern "C" void func_00188860(char* p, const V& v);
 extern "C" V func_001F9C80(M* m);
 extern "C" void func_001859B0(char* p, const V& v);
 extern "C" void func_0016DF00(char* p, Q* q);
-extern "C" void func_0034E9C0(char* self) {
+extern "C" void CPlayerSpeedPostureExternalTakeObject_ApplyTakeOnInfoTransform(char* self) {
     char* pl = func_00175BB0(self);
     void* h = func_00188BD0(pl);
     M m;
@@ -80,3 +80,4 @@ extern "C" void func_0034E9C0(char* self) {
     }
     }
 }
+/* CPlayerSpeedPostureExternalTakeObject_ApplyTakeOnInfoTransform was func_0034E9C0 (address 0x0034E9C0); evidence: analysis/naming/names.csv */

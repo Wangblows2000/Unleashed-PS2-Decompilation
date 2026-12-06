@@ -103,7 +103,7 @@ s32 func_001856C0(UnkVirt_003BECF0* o, s32 n);
 void func_0016E760(UnkVirt_003BECF0* o, const CO_000DCC90_000D2760& n);
 }
 extern "C" char D_007F1E58[];
-extern "C" void func_003BECF0(Self* self) {
+extern "C" void CSonicStateBobsleighJump_Update(Self* self) {
     UnkVirt_003BECF0* o = func_00164070(self);
     if (func_00182E50(o)) {
         func_0016E2C0(o, 0xC9);
@@ -123,3 +123,4 @@ extern "C" void func_003BECF0(Self* self) {
         }
     }
 }
+/* CSonicStateBobsleighJump_Update was func_003BECF0 (address 0x003BECF0); evidence: analysis/naming/names.csv */

@@ -2,7 +2,7 @@
  "template": "src/templates/w13_small_call_ret_ptr_member_word.cpp",
  "template_sha256": "3e8f62a04ef5fca52c9d488c19d91502f2e12a2ea59290955630a40804c90ba7",
  "generated_source": "src/families/w13_small_call_ret_ptr_member_word.cpp",
- "generated_source_sha256": "2d9ebf854af76881d37ada2fdf9bd262459909a767b3fc24267f9b92e3b62393",
+ "generated_source_sha256": "90a9580a1517e71b849952feb8231077d4ddb8c28970d76edc63d1ad1062acb8",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,19 +16,21 @@
    "module": "SLUS_218.46",
    "function": "0x00287E00",
    "size": 36,
-   "symbol": "func_00287E00",
+   "symbol": "CsdmScene_GetOrCreateMotionPattern_Wrapper",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "func_00287BE0": "0x00287BE0"
+    "CsdmScene_GetOrCreateMotionPattern": "0x00287BE0"
    },
    "original_bytes_sha256": "fad55f477e141ebf3d1e19709bf8809594af7cd6f766325d2cd92a1eecda8747",
    "compiled_function_sha256": "cc93647fd7ae64e7fb36a35663a972f524536d6a7c2b7775b8eb29f868fb8a15",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00287E00"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

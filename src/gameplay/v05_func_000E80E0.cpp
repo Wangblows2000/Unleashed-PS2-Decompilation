@@ -33,7 +33,7 @@ extern "C" void* func_000E5920();
 extern "C" void* func_000E5540(void* p, int n);
 extern "C" void CBoostOrb_Construct_New(void* p);
 extern "C" CD_000FD0C0 func_000FE1A0(void* p);
-extern "C" B* func_0024B640(const CD_000FD0C0& t);
+extern "C" B* CreateEvilSonic(const CD_000FD0C0& t);
 extern "C" void func_001ED280(void* p, int a, B* b, int c);
 extern "C" int func_000E80E0(S* s) {
     func_00680470(0xDEAD0CAB);
@@ -64,7 +64,7 @@ extern "C" int func_000E80E0(S* s) {
     }
     if (b) {
         HeapStack_Push(3);
-        s->xC = func_0024B640(func_000FE1A0(func_000FDA10(s->m124, 1)));
+        s->xC = CreateEvilSonic(func_000FE1A0(func_000FDA10(s->m124, 1)));
         s->x14 = s->xC;
         if (a) func_001ED280(func_000E77B0(), 1, s->xC, 1);
         else func_001ED280(func_000E77B0(), 0, s->xC, 1);

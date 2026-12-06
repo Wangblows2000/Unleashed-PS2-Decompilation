@@ -72,7 +72,7 @@ extern "C" CVector func_001F93C0(const CVector& a);
 extern "C" CVector func_0016F6D0(const CVector& a, f32 f);
 extern "C" UnkSharedPtr func_00398B10(const CVector& a);
 extern "C" void InvokeTargetByIdWithFileLine(void* a, char* s, int n, char* v, UnkSharedPtr p);
-extern "C" void func_00397EB0(char* self) {
+extern "C" void GimSonicRocketSideF_SendTakeOnVelocity(char* self) {
     char* o = func_001ED750(D_00872F48, 0, 0);
     CVector c = func_0016F6D0(func_001F93C0(func_001F9CF0(self + 0x1F0)), *(f32*)(self + 0x274));
     {
@@ -80,3 +80,4 @@ extern "C" void func_00397EB0(char* self) {
         InvokeTargetByIdWithFileLine(self + 0x20, D_007EF650, 0x1CB, o, p);
     }
 }
+/* GimSonicRocketSideF_SendTakeOnVelocity was func_00397EB0 (address 0x00397EB0); evidence: analysis/naming/names.csv */

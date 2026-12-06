@@ -21,7 +21,7 @@ s32 func_00184920(void* o);
 SP func_001847F0(void* o);
 s32 func_0053A0B0(const V3* v);
 void func_001E5890(void* o, f32 f);
-s32 func_00184EC0(void* o, f32 f);
+s32 CPlayerSpeedContext_Request2DPath(void* o, f32 f);
 void func_001C3E20(void* s, s32 a, s32 b, s32 c, f32 f);
 extern V3* D_0075CF28[];
 extern V3* D_008A4618[];
@@ -37,7 +37,7 @@ void func_001C57F0(char* self) {
         }
     }
     o = *(void**)(self + 0x170);
-    if (func_00184EC0(o, 20.0f)) {
+    if (CPlayerSpeedContext_Request2DPath(o, 20.0f)) {
         func_001E5890(o, 1.0f);
         if (!func_00184920(o)) func_001C3E20(self, 1, 1, 1, 0.0f);
     }

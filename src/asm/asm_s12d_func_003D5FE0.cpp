@@ -17,7 +17,7 @@ extern "C" void Message_MsgActionChain_MakeSharedPtr(void);
 extern "C" void func_003D6660(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
-extern "C" asm void func_003D5FE0(void) {
+extern "C" asm void GimSonicDashCircle_SendSpringImpulse(void) {
     addiu sp, sp, -0x160
     daddu a1, zero, zero
     sd ra, 0x40(sp)
@@ -285,4 +285,4 @@ L003D63B0:
     addiu sp, sp, 0x160
 }
 #pragma schedule on
-
+/* GimSonicDashCircle_SendSpringImpulse was func_003D5FE0 (address 0x003D5FE0); evidence: analysis/naming/names.csv */

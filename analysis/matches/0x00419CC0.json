@@ -2,7 +2,7 @@
   "function": "0x00419CC0",
   "module": "SLUS_218.46",
   "size": 520,
-  "symbol": "func_00419CC0",
+  "symbol": "GimTriggerPlaneControlSonic_SendPathKeepRunMessage",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -104,13 +104,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "1711e4c8fa97d0591ea88c4f4b332b1ce3fca04ae80d6fa07f461849158380c1",
     "source": "src/gameplay/s147_func_00419CC0.cpp",
-    "source_sha256": "5b659d1e5df3a35485b2e3c6d4155ff6946f0b34623ee7335a417e9af0738866",
+    "source_sha256": "261929feed7e41ba16299c1cc6998588216129e0cf916d4c2e9014ef6392da9e",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "ed25f4e179cde615da98e487edbfabc0f7ef6c9839e610474379318653f6bcd1",
+    "object_sha256": "0e68485514f47a135ce46637effb3a6e7d603161ad70201793acd0e2c5b76cfb",
     "compiled_function_sha256": "0d90e607e2a808b64f0faf4e5b181589dc86fbe6dd83bf6f837099d35bd7d47c"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

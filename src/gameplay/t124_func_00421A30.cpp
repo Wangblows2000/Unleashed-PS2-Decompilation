@@ -9,7 +9,7 @@ extern "C" void CSDLIB_RCPtrAbs_Construct2(void);
 extern "C" void func_002864C0(void);
 extern "C" void func_00286520(void);
 extern "C" void func_00287870(void);
-extern "C" void func_00287E00(void);
+extern "C" void CsdmScene_GetOrCreateMotionPattern_Wrapper(void);
 extern "C" void CVectorSq_Destruct(void);
 extern "C" void func_00317830(void);
 extern "C" void func_00420B60(void);
@@ -60,7 +60,7 @@ L00421A94:
 L00421ACC:
     jal func_002864C0
     nop
-    jal func_00287E00
+    jal CsdmScene_GetOrCreateMotionPattern_Wrapper
     daddu a0, v0, zero
     beql v0, zero, L00421B04
     addiu a0, sp, 0xC8

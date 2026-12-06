@@ -91,10 +91,10 @@ extern "C" void func_0032E100(void* a) {
 // Possibly an inlined constructor/initialiser chain; real names and types unknown.
 // SYMBOL: func_0034E990
 #include "common.h"
-extern "C" void func_0034E9C0(void* a);
+extern "C" void CPlayerSpeedPostureExternalTakeObject_ApplyTakeOnInfoTransform(void* a);
 extern "C" void func_00175B90(void* a);
 extern "C" void func_0034E990(void* a) {
-    func_0034E9C0(a);
+    CPlayerSpeedPostureExternalTakeObject_ApplyTakeOnInfoTransform(a);
     func_00175B90(a);
 }
 #endif

@@ -36,7 +36,7 @@ struct Tg { Tg() {} Tg(const Tg&) {} };
 extern "C" SP Message_MsgGet2DPathPNT_MakeSharedPtr(Tg t, void* a, void* b, void* c);
 extern "C" void InvokeTargetByIdWithFileLine(void* a, void* b, int c, int d, SP p);
 extern "C" void* func_00164070(void);
-extern "C" void func_002B21E0(void*);
+extern "C" void CPlayer2DNormalCameraNew_RequestGet2DPath(void*);
 extern "C" UnkVirt_002B10B0* func_001ED790(void*, int, int);
 extern "C" void* D_00872F48;
 extern "C" char D_007CDB40[];
@@ -59,7 +59,7 @@ extern "C" void CPlayer2DNormalCameraNew_vfunc04(T* t) {
     int k;
     char* s = (char*)func_00164070();
     t->info = CVector_Construct36();
-    func_002B21E0(t);
+    CPlayer2DNormalCameraNew_RequestGet2DPath(t);
     o = func_001ED790(D_00872F48, 0, 0);
     k = *(int*)(s + 0x344);
     CVector va;

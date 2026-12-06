@@ -20,7 +20,7 @@ extern "C" void func_000D6080();
 extern "C" void HeapStack_Push(int);
 extern "C" void func_0067ECC8(void*, int, int);
 extern "C" int Heap_Alloc(int, int, int, int);
-extern "C" void func_00536DE0(S80*);
+extern "C" void PX_Initialize(S80*);
 extern "C" void HeapStack_Pop();
 extern "C" void func_00536460(f32);
 extern "C" void func_005369E0(S60*, f32, f32, f32, f32, f32, f32);
@@ -72,7 +72,7 @@ extern "C" void func_004FE6E0(UnkVirt_004FE6E0* self) {
     b.c = Heap_Alloc(0x163080, 0, 0, 0);
     b.d = 0x163080;
     b.h = 0;
-    func_00536DE0(&b);
+    PX_Initialize(&b);
     HeapStack_Pop();
     func_00536460(0.1f);
     func_005369E0(&c, (f32)(d.e >> 1), (f32)-(d.f >> 1), 2048.0f, 2048.0f, 1677721.5f, 0.0f);

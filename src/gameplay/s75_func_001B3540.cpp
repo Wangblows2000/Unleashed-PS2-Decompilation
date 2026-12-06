@@ -76,7 +76,7 @@ extern "C" void* func_0016EA00(void*);
 extern "C" void func_0016E960(void*, const char*, s32, void*, Sp, f32);
 extern "C" void* func_00164070(void*);
 extern char D_007B6C10[];
-extern "C" void func_001B3540(void* a) {
+extern "C" void CSonicContext_CStateQuickStep_Leave(void* a) {
     void* s0 = func_00164070(a);
     func_001856E0(s0, 0x2C);
     func_001856E0(s0, 5);
@@ -87,3 +87,4 @@ extern "C" void func_001B3540(void* a) {
         func_0016E960(s0, D_007B6C10, 0x94, func_0016EA00(s0), sp, 0.0f);
     }
 }
+/* CSonicContext_CStateQuickStep_Leave was func_001B3540 (address 0x001B3540); evidence: analysis/naming/names.csv */

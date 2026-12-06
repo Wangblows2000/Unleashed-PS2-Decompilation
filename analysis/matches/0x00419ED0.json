@@ -2,7 +2,7 @@
   "function": "0x00419ED0",
   "module": "SLUS_218.46",
   "size": 512,
-  "symbol": "func_00419ED0",
+  "symbol": "GimTriggerPlaneControlSonic_SendLightSpeedDash",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -104,13 +104,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "fff2d9479a59a916835572f8e8605ea6c9057061cccd50e538e2c132f829109d",
     "source": "src/gameplay/s147_func_00419ED0.cpp",
-    "source_sha256": "67503d02734edd7df7ef6bbba00781a10ecb24a3ec15f146b32ec1b683a54e47",
+    "source_sha256": "1968e0e6bae0fffb83f34a4a7cdfb97e243abc2bdd83d2e49104b37f4f21a904",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "e297ce742fca040effebb0aa72409f2af9fe9f1eaae83107c1347b6289f92757",
+    "object_sha256": "2d3f1204d9cf9642fd491b2f0d60e4eca0a36927f0fed0a3625fe3ee2fcf8e01",
     "compiled_function_sha256": "85c3d71285beb0bb577d8754058ca3e4c8b8868225b23ad9272bdbed2b8afa30"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

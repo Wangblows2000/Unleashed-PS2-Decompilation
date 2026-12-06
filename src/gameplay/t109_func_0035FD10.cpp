@@ -9,7 +9,7 @@ extern "C" int func_00119AD0(void* L);
 extern "C" int func_0030A710(int* out, void* L, int i);
 extern "C" int func_0030A6E0(int* out, void* L, int i);
 extern "C" int sq_throwerror(void* L, char* s);
-extern "C" void* func_0035E5D0(void* self, int id);
+extern "C" void* GetSoundIdByCueName(void* self, int id);
 extern "C" void func_002C5C30(void* p, int a, int b, int c);
 extern "C" void func_002C2510(void* p);
 extern "C" void func_002C2570(void* p, int f);
@@ -34,12 +34,12 @@ static inline void play(void* p) {
         }
     }
 }
-extern "C" int func_0035FD10(void* self, void* L) {
+extern "C" int CSoundSq_SqSeCall(void* self, void* L) {
     int n = func_00119AD0(L);
     if (n == 2) {
         int id;
         if (!func_0030A710(&id, L, 2)) return sq_throwerror(L, D_007EAC50);
-        void* p = func_0035E5D0(self, id);
+        void* p = GetSoundIdByCueName(self, id);
         if (p) func_002C5C30(p, 0, 0, 0);
     } else if (n == 3) {
         int id;
@@ -47,7 +47,7 @@ extern "C" int func_0035FD10(void* self, void* L) {
         if (!func_0030A710(&id, L, 2)) return sq_throwerror(L, D_007EAC50);
         if (!func_0030A6E0(&b, L, 3)) return sq_throwerror(L, D_007EAC50);
         int bv = b;
-        void* p = func_0035E5D0(self, id);
+        void* p = GetSoundIdByCueName(self, id);
         if (p) {
             if (bv == 0) {
                 func_002C5C30(p, 0, 0, 0);
@@ -60,3 +60,4 @@ extern "C" int func_0035FD10(void* self, void* L) {
     }
     return 0;
 }
+/* CSoundSq_SqSeCall was func_0035FD10 (address 0x0035FD10); evidence: analysis/naming/names.csv */

@@ -19,7 +19,7 @@ extern "C" void func_00518040(void);
 extern "C" void func_0051CF00(void);
 extern "C" void func_00520C30(void);
 #pragma schedule off
-extern "C" asm void func_00113070(void) {
+extern "C" asm void CStageChip_Initialize(void) {
     addiu sp, sp, -0x50
     addiu v0, zero, 0x2
     sd ra, 0x40(sp)
@@ -247,4 +247,4 @@ L00113398:
     addiu sp, sp, 0x50
 }
 #pragma schedule on
-
+/* CStageChip_Initialize was func_00113070 (address 0x00113070); evidence: analysis/naming/names.csv */

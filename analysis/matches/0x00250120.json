@@ -12,12 +12,12 @@
   "symbols": {
     "InvokeTargetByIdWithFileLine": "0x0010BBF0",
     "Message_MsgGetDamageSuccessInfo_MakeSharedPtr": "0x002568C0",
+    "PlayerEvil_SendShakeCameraByIndex": "0x0024E890",
     "func_001ECAC0": "0x001ECAC0",
     "func_001F94C0": "0x001F94C0",
     "func_001FA090": "0x001FA090",
     "func_001FA410": "0x001FA410",
     "func_001FA490": "0x001FA490",
-    "func_0024E890": "0x0024E890",
     "func_00251280": "0x00251280",
     "func_00251620": "0x00251620",
     "func_00253990": "0x00253990",
@@ -124,7 +124,7 @@
     {
       "offset": "0x400",
       "type": "R_MIPS_26",
-      "symbol": "func_0024E890"
+      "symbol": "PlayerEvil_SendShakeCameraByIndex"
     },
     {
       "offset": "0x41c",
@@ -239,11 +239,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "2ad6786dff2532458302bc031b2c44ecd35d894e625967daeee3b5966c195ebf",
     "source": "src/asm/asm_m09_func_00250120.cpp",
-    "source_sha256": "ce852a4493f35612e91b32ddfd4dc6c9f5f9b3e6297d5a01d86d89af464b2581",
+    "source_sha256": "179a755e7a365a4d1553fa108ca7acf085eb4a1cfc466139aad705d5936acd84",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "f54612d4f9ff650da8b7a449be2d4f6d3fe1d717733a8f895dd41c7c914f02e7",
+    "object_sha256": "3ada3c19c8af54546c5d2f2cb60b256682f59cf4ac3f84a92ba326064cf62600",
     "compiled_function_sha256": "616b5a176c5c019f4d92ed398ae260752fa6135cd654a6246bee474f98bb1259"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

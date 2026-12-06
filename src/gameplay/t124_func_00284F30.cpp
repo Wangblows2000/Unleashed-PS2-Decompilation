@@ -31,7 +31,7 @@ void CSDLIB_RCPtr_CSDLIB_CNode_Construct2(void*);
 void CSDLIB_CSceneMotionRepeat_Construct2(void*);
 void func_00219CD0(void*);
 void CSDLIB_RCPtr_char_Construct2(void*);
-void func_00286C50(void*);
+void CsdmScene_ResetState(void*);
 void func_00288050(void*, Obj*, void*, s32, f32);
 void func_00284830(Obj*, void*);
 }
@@ -60,7 +60,7 @@ static inline void resetb(H* h, Z z) {
         func_00219CD0(p + 0xD4);
         CSDLIB_RCPtr_char_Construct2(p + 0xE8);
         *(s32*)(p + 0xF4) = 0;
-        func_00286C50(p);
+        CsdmScene_ResetState(p);
     }
     func_002865A0(h, p);
     if (h->p) func_002863E0(h->p, (s8)z.c);

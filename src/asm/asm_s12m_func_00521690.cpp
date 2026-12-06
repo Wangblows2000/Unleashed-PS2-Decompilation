@@ -1,6 +1,6 @@
 /* ASM FALLBACK: 1 C attempt did not reproduce the original (instruction scheduling of interleaved global float and bitfield stores) */
 #include "common.h"
-extern "C" void func_005214A0(void);
+extern "C" void NnLibrary_Initialize(void);
 extern "C" void func_00527C80(void);
 extern "C" void func_005381A0(void);
 extern "C" void func_00538210(void);
@@ -301,7 +301,7 @@ L00521A5C:
     sw v0, -0x4270(gp)
     jal func_00538210
     daddu a0, v0, zero
-    jal func_005214A0
+    jal NnLibrary_Initialize
     nop
     ld ra, 0x30(sp)
     lq s2, 0x20(sp)

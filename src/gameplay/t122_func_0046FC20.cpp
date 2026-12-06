@@ -78,7 +78,7 @@ f32 func_001F9300(const CVector& a, const CVector& b);
 void func_001F94D0(CVector* a, f32 f);
 void func_001859B0(O* o, CVector* a);
 f32 func_0016E3B0(O* o);
-void func_00391000(Self* self);
+void CPlayerSpeedStateHangOnBase_Enter(Self* self);
 }
 extern "C" void func_0046FC20(Self* self) {
     O* o = func_00164070(self);
@@ -101,5 +101,5 @@ extern "C" void func_0046FC20(Self* self) {
     }
     self->m90 = func_0016E3B0(o);
     o->v36(0x11);
-    func_00391000(self);
+    CPlayerSpeedStateHangOnBase_Enter(self);
 }

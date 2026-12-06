@@ -7,12 +7,12 @@ public:
 };
 struct Obj { char pad[0x60]; u8 done; };
 extern "C" UnkVirt_00471BE0* func_00164070(Obj* self);
-extern "C" void func_00474FB0(UnkVirt_00471BE0* o);
+extern "C" void GimSonicShrineRobo_SendDamage(UnkVirt_00471BE0* o);
 extern "C" void func_00471BE0(Obj* self) {
     UnkVirt_00471BE0* o = func_00164070(self);
     if (o->v28()) {
         if (!self->done) {
-            func_00474FB0(o);
+            GimSonicShrineRobo_SendDamage(o);
             self->done = 1;
         }
     }

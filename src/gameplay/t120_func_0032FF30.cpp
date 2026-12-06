@@ -60,7 +60,7 @@ extern "C" void func_00183060(UnkVirt_0032FF30* p, const CO_000DCC90_000D2760& a
 extern "C" void func_00176D90(S32* s);
 extern "C" f32 func_0016E3B0(UnkVirt_0032FF30* p);
 extern "C" UnkSharedPtr func_00163F10(S32* p, const CO_000DCC90_000D2760& a, f32 f);
-extern "C" void func_0032FF30(S32* s) {
+extern "C" void CSonicStateWallWalk_Update(S32* s) {
     UnkVirt_0032FF30* p = func_00164070(s);
     if (!func_001D8910(p)) {
         func_00330200(s);
@@ -93,3 +93,4 @@ extern "C" void func_0032FF30(S32* s) {
         p->v41(1);
     }
 }
+/* CSonicStateWallWalk_Update was func_0032FF30 (address 0x0032FF30); evidence: analysis/naming/names.csv */

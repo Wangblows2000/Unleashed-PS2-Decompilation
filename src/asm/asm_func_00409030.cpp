@@ -11,7 +11,7 @@ extern "C" void func_0030A720(void);
 extern "C" void func_00407040(void);
 extern "C" void func_00681890(void);
 #pragma schedule off
-extern "C" asm void func_00409030(void) {
+extern "C" asm void TNPCModel_SqSetMotionData(void) {
     addiu sp, sp, -0x60
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)
@@ -145,4 +145,4 @@ L004091F0:
     addiu sp, sp, 0x60
 }
 #pragma schedule on
-
+/* TNPCModel_SqSetMotionData was func_00409030 (address 0x00409030); evidence: analysis/naming/names.csv */

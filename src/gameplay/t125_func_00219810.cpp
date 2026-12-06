@@ -30,7 +30,7 @@ extern "C" void CSDLIB_RCPtr_CSDLIB_CNode_Construct2(void* p);
 extern "C" void CSDLIB_CSceneMotionRepeat_Construct2(void* p);
 extern "C" void func_00219CD0(void* p);
 extern "C" void CSDLIB_RCPtr_char_Construct2(void* p);
-extern "C" void func_00286C50(void* p);
+extern "C" void CsdmScene_ResetState(void* p);
 struct Node {
     u8 b[0xF8];
     Node(void* a) {
@@ -50,7 +50,7 @@ struct Node {
         func_00219CD0(b + 0xD4);
         CSDLIB_RCPtr_char_Construct2(b + 0xE8);
         *(s32*)(b + 0xF4) = 0;
-        func_00286C50(this);
+        CsdmScene_ResetState(this);
         ((UnkVirt_00219810*)this)->v1(a);
     }
     void* operator new(u32 n) { return func_0028DEE0()->v3(n, D_007A6350, 0x28); }

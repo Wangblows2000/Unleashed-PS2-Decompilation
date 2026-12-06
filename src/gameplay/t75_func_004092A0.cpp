@@ -17,7 +17,7 @@ inline bool get(void* p, void*& v, Z) {
     }
     return false;
 }
-extern "C" s32 func_004092A0(char* self, void* L) {
+extern "C" s32 TNPCModel_SqSetPosition(char* self, void* L) {
     if (func_00119AD0(L) != 2) return sq_throwerror(L, D_007F6C70);
     void* o;
     if (!get(L, o, Z())) return sq_throwerror(L, D_007F6C70);
@@ -25,3 +25,4 @@ extern "C" s32 func_004092A0(char* self, void* L) {
     func_00409380(self, &t);
     return 0;
 }
+/* TNPCModel_SqSetPosition was func_004092A0 (address 0x004092A0); evidence: analysis/naming/names.csv */

@@ -18,7 +18,7 @@ extern "C" HH* func_00157770(void*, int);
 extern "C" void* func_0013EB80(void*, int, int);
 extern "C" int sq_throwerror(void*, void*);
 extern "C" u8 D_007AAAE0[];
-extern "C" int func_00118070(char* self, int idx, int a2) {
+extern "C" int sq_setnativeclosurename(char* self, int idx, int a2) {
     HH* r;
     if (idx >= 0) r = func_00157790(self, idx + *(int*)(self + 0x34) - 1);
     else r = func_00157770(self, idx);
@@ -32,3 +32,4 @@ extern "C" int func_00118070(char* self, int idx, int a2) {
     }
     return sq_throwerror(self, D_007AAAE0);
 }
+/* sq_setnativeclosurename was func_00118070 (address 0x00118070); evidence: analysis/naming/names.csv */

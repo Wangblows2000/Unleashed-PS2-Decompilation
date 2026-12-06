@@ -7,15 +7,15 @@
 // SYMBOL: func_00434BA0
 #include "common.h"
 extern "C" void* func_00435530(void*);
-extern "C" void* func_004358F0(void*);
+extern "C" void* GimSonicIvy_AdvanceIndexAndSetOutOfControl(void*);
 extern "C" void* func_00434EF0(void*);
-extern "C" void* func_004350B0(void*);
+extern "C" void* GimSonicIvy_SendExternalTakeOnAndOutOfControl(void*);
 extern "C" void func_00434BA0(void* p0) {
     void* r1 = func_00435530(p0);
-    void* r2 = func_004358F0(p0);
+    void* r2 = GimSonicIvy_AdvanceIndexAndSetOutOfControl(p0);
     void* r3 = func_00434EF0(p0);
     if (r3) {
-        void* r4 = func_004350B0(p0);
+        void* r4 = GimSonicIvy_SendExternalTakeOnAndOutOfControl(p0);
     }
     return;
 }

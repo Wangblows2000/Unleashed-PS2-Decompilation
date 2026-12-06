@@ -13,7 +13,7 @@ extern "C" void func_0017F480(void);
 extern "C" void func_00184230(void);
 extern "C" void func_001856C0(void);
 extern "C" void func_0019EB00(void);
-extern "C" void func_0019EB60(void);
+extern "C" void CSonicStatePluginBoost_EndBoost(void);
 extern "C" void func_0019EEA0(void);
 extern "C" void func_001D9D30(void);
 extern "C" void func_001D9DF0(void);
@@ -76,7 +76,7 @@ L0019E7A4:
     lbu v0, 0x14(s2)
     beql v0, zero, L0019E844
     lw a0, 0x114(s1)
-    jal func_0019EB60
+    jal CSonicStatePluginBoost_EndBoost
     daddu a0, s2, zero
     jal func_0019EB00
     daddu a0, s2, zero

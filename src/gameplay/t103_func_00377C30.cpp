@@ -61,7 +61,7 @@ extern "C" f32 func_00167660(void* e);
 extern "C" void func_0020A4B0(S* s, f32 t);
 extern "C" void func_0016E2C0(UnkVirt_00377C30* p, s32 k);
 extern "C" void func_00209FB0(S* s);
-extern "C" void func_00377C30(S* s) {
+extern "C" void CPlayerSpeedStateCrashWallSlight_vfunc04(S* s) {
     UnkVirt_00377C30* p = func_00164070();
     {
         UnkSharedPtr sp = func_00209AC0();
@@ -79,3 +79,4 @@ extern "C" void func_00377C30(S* s) {
     s->b78 = 0;
     func_00209FB0(s);
 }
+/* CPlayerSpeedStateCrashWallSlight_vfunc04 was func_00377C30 (address 0x00377C30); evidence: analysis/naming/names.csv */

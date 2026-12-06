@@ -21,7 +21,7 @@ extern "C" void func_004CC940(void);
 extern "C" void func_00539F80(void);
 extern "C" void func_00680488(void);
 #pragma schedule off
-extern "C" asm void func_00476BF0(void) {
+extern "C" asm void GimSonicShrineRobo_HandleDamage(void) {
     addiu sp, sp, -0xB0
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)
@@ -484,4 +484,4 @@ L00477270:
     addiu sp, sp, 0xB0
 }
 #pragma schedule on
-
+/* GimSonicShrineRobo_HandleDamage was func_00476BF0 (address 0x00476BF0); evidence: analysis/naming/names.csv */

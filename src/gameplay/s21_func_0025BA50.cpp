@@ -7,7 +7,7 @@ class UnkVirt_0025BA50 { public: char pad[0x1C]; virtual void v0(); virtual void
 extern "C" UnkVirt_0025BA50* func_000E5920();
 struct R25BA50 { char pad[0x24]; s32 f24; };
 extern "C" R25BA50* func_000E65B0(void* p);
-extern "C" void func_0025BB80(void* s);
+extern "C" void ModeSonicMotionViewer_UpdateLoadSequence(void* s);
 extern "C" f32 D_008709A8;
 extern "C" s32 D_00872C0C;
 struct S25BA50 { char pad[0x1C]; s32 f1c; };
@@ -19,6 +19,6 @@ extern "C" void ModeSonicMotionViewer_vfunc03(S25BA50* s) {
         func_001EC990(func_000E77B0(), D_008709A8);
     }
     func_000E65B0(&D_00872C0C)->f24 += 1;
-    func_0025BB80(s);
+    ModeSonicMotionViewer_UpdateLoadSequence(s);
 }
 /* ModeSonicMotionViewer_vfunc03 was func_0025BA50 (address 0x0025BA50); evidence: analysis/naming/names.csv */

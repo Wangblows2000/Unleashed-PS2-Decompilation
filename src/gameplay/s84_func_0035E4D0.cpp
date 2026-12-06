@@ -1,6 +1,6 @@
 #include "common.h"
 struct G { u8 on; char pad[3]; void* h; };
-extern "C" void* func_0035E5D0(void* a, void* b);
+extern "C" void* GetSoundIdByCueName(void* a, void* b);
 extern "C" void func_002C5C30(void* p, s32 a, s32 b, s32 c);
 extern "C" void func_002C2510(void* p);
 extern "C" void func_00539F80(void* p, void* a, void* b);
@@ -22,7 +22,7 @@ static inline G* get() {
     return D_00873264;
 }
 extern "C" void func_0035E4D0(void* a, void* b, s32 c) {
-    void* p = func_0035E5D0(a, b);
+    void* p = GetSoundIdByCueName(a, b);
     if (p) {
         if (!c) {
             func_002C5C30(p, 0, 0, 0);

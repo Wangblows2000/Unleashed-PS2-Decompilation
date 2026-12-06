@@ -39,7 +39,7 @@ extern "C" void func_00364F90(void);
 extern "C" void func_0036CC60(void);
 extern "C" void func_003FBD70(void);
 extern "C" void func_003FBD80(void);
-extern "C" void func_003FC190(void);
+extern "C" void MovieSubtitle_RequestTimeFile(void);
 extern "C" void func_003FC1F0(void);
 extern "C" void func_003FC200(void);
 extern "C" void func_00539F80(void);
@@ -113,7 +113,7 @@ L003FB3E8:
     jal func_003FBD70
     andi s0, v0, 0xFFFF
     daddu a0, v0, zero
-    jal func_003FC190
+    jal MovieSubtitle_RequestTimeFile
     daddu a1, s0, zero
     b L003FB444
     nop

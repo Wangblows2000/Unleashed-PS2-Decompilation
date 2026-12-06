@@ -707,8 +707,8 @@ extern "C" s32 func_0035AC20(void* v) {
 #if FAMILY_INSTANCE == 18
 // Family template: Squirrel/SqPlus-style static-function dispatcher (STRONG HYPOTHESIS: SqPlus
 // DirectCallFunction<Func>::Dispatch): StackHandler sa(v) (gettop 0x00119AD0); func = GetUserData(paramCount)
-// (sq_getuserdata-like 0x001194F0, tag must be 0); return Call(*func, v, 2) = func_003C8B60. Names unknown.
-// SYMBOL: func_003C8810
+// (sq_getuserdata-like 0x001194F0, tag must be 0); return Call(*func, v, 2) = SqPlus_CallFunctionReturningModeSwitch. Names unknown.
+// SYMBOL: SqPlus_CallFunctionReturningModeSwitch_SqDirectDispatch
 #include "common.h"
 #ifndef DEF_W3_UNKSTACKHANDLER
 #define DEF_W3_UNKSTACKHANDLER
@@ -733,11 +733,11 @@ struct UnkStackHandler {
     }
 };
 #endif
-extern "C" s32 func_003C8B60(void* func, void* v, s32 index);
-extern "C" s32 func_003C8810(void* v) {
+extern "C" s32 SqPlus_CallFunctionReturningModeSwitch(void* func, void* v, s32 index);
+extern "C" s32 SqPlus_CallFunctionReturningModeSwitch_SqDirectDispatch(void* v) {
     UnkStackHandler sa(v);
     s32 paramCount = sa.GetParamCount();
     void** func = (void**)sa.GetUserData(paramCount);
-    return func_003C8B60(*func, v, 2);
+    return SqPlus_CallFunctionReturningModeSwitch(*func, v, 2);
 }
 #endif

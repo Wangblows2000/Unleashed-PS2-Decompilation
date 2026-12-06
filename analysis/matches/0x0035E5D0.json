@@ -2,7 +2,7 @@
   "function": "0x0035E5D0",
   "module": "SLUS_218.46",
   "size": 1408,
-  "symbol": "func_0035E5D0",
+  "symbol": "GetSoundIdByCueName",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -473,13 +473,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "c50aa305ec873dfedfe505e51c2f11ac0d9614f39071f58cf9f98d80507235fa",
     "source": "src/asm/asm_func_0035E5D0.cpp",
-    "source_sha256": "ebcdaeb60edebd799f1bb90636859afd6a7376d2541c1287b678fb8baf38eb80",
+    "source_sha256": "8400fe3fa02882fa7cd54400253f627739af9945c9ec0e92d4d9f5c870486caf",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "6a7a6604193c6f7500c355932f15c00519e6a02c41f745bdee06adf9bd136338",
+    "object_sha256": "3271324ac42aada0a16f14dffd8f16beade7ec16206b402ca4f17edeb48cda54",
     "compiled_function_sha256": "23ae050ca0f23d82f3adbadb12a25bda4c8e3983315bdd779b4a7a9dead883df"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-12-05"
+  "date": "2026-12-06"
 }

@@ -10,6 +10,7 @@
   "words_total": 312,
   "reasons": [],
   "symbols": {
+    "Anim2dDataMan_SqBindMethods": "0x002239D0",
     "CAnim2dObject_SqRegisterClass": "0x0021A2A0",
     "CAnim2dScene_SqRegisterClass": "0x0021DF50",
     "CConverse_SqRegisterClass": "0x00352350",
@@ -22,6 +23,7 @@
     "CScenarioManager_SqRegisterClass": "0x00372CC0",
     "CSoundSq_SqRegisterClass": "0x0035F5D0",
     "CVectorSq_SqRegisterClass": "0x00317B20",
+    "CameraControlParameter_SqRegisterClass": "0x003051A0",
     "D_007D2848": "0x007D2848",
     "D_007D2860": "0x007D2860",
     "D_007D2878": "0x007D2878",
@@ -54,6 +56,7 @@
     "MObject_SqRegisterClass": "0x00320BB0",
     "ModeSwitch_SqRegisterClass": "0x003C8370",
     "MovieManager_SqRegisterClass": "0x0023C740",
+    "SFreeCameraParam_SqRegisterClass": "0x00304620",
     "SimpleModel_SqRegisterClass": "0x002A0000",
     "SquirrelPlus_Run2": "0x00309E30",
     "TChipTalk_SqBindMethods": "0x003F5E70",
@@ -78,9 +81,6 @@
     "func_00119B60": "0x00119B60",
     "func_0011A5C0": "0x0011A5C0",
     "func_0011C830": "0x0011C830",
-    "func_002239D0": "0x002239D0",
-    "func_00304620": "0x00304620",
-    "func_003051A0": "0x003051A0",
     "func_00308440": "0x00308440",
     "func_00308580": "0x00308580",
     "func_00308590": "0x00308590",
@@ -1041,7 +1041,7 @@
     {
       "offset": "0x424",
       "type": "R_MIPS_26",
-      "symbol": "func_002239D0"
+      "symbol": "Anim2dDataMan_SqBindMethods"
     },
     {
       "offset": "0x42c",
@@ -1061,12 +1061,12 @@
     {
       "offset": "0x444",
       "type": "R_MIPS_26",
-      "symbol": "func_00304620"
+      "symbol": "SFreeCameraParam_SqRegisterClass"
     },
     {
       "offset": "0x44c",
       "type": "R_MIPS_26",
-      "symbol": "func_003051A0"
+      "symbol": "CameraControlParameter_SqRegisterClass"
     },
     {
       "offset": "0x454",
@@ -2181,11 +2181,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "bbc9b32cd016a2ea38062ebf2f909ed1a5c2b47cb2eefcc2c0b01efd50c2ffbf",
     "source": "src/gameplay/s12q_func_00308630.cpp",
-    "source_sha256": "51a7011d905cac7ebde73efe2b05d2c420cce1261de7e4f58d2a1d62ca859e36",
+    "source_sha256": "8a45504d453f7b36172517cc7714b8f01773230fc43ce9c17c41c837ac7afe38",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "302103dd5a70f115e87623ab80082c71986af3c3f02b3499d9e0162258dfb115",
+    "object_sha256": "dda9b1f7cb08e5ffadd67484e68306d49ce26dc850e069e198b7b17998701f12",
     "compiled_function_sha256": "a187b9bf994298aaba81ea80454eb4490c46ca96e35a40e0a65f4e6a98ef1dcf"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

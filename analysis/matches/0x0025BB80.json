@@ -2,7 +2,7 @@
   "function": "0x0025BB80",
   "module": "SLUS_218.46",
   "size": 572,
-  "symbol": "func_0025BB80",
+  "symbol": "ModeSonicMotionViewer_UpdateLoadSequence",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -16,6 +16,7 @@
     "D_0075DFD0": "0x0075DFD0",
     "D_0075DFE0": "0x0075DFE0",
     "D_007CA100": "0x007CA100",
+    "TObjCamera_Initialize": "0x000F5D60",
     "__ct__11CC_000FD090Fv": "0x000FD090",
     "__ct__20CO_000E5EE0_000E5E20Fv": "0x000E5EE0",
     "__dt__10CD_CVectorFv": "0x000DB3D0",
@@ -24,7 +25,6 @@
     "func_000DECA0": "0x000DECA0",
     "func_000E52E0": "0x000E52E0",
     "func_000E5920": "0x000E5920",
-    "func_000F5D60": "0x000F5D60",
     "func_000F6A30": "0x000F6A30",
     "func_000FC7F0": "0x000FC7F0",
     "func_000FD260": "0x000FD260",
@@ -104,7 +104,7 @@
     {
       "offset": "0x100",
       "type": "R_MIPS_26",
-      "symbol": "func_000F5D60"
+      "symbol": "TObjCamera_Initialize"
     },
     {
       "offset": "0x108",
@@ -424,11 +424,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "c47f5b6ee41607fa71f6027daa41d7d2946954e570f476953d459760bb757a96",
     "source": "src/gameplay/t117_func_0025BB80.cpp",
-    "source_sha256": "51ad65eb48122470551c2ea0d0e91e9ed74bee7ef8cce765bdd968d5d883ca29",
+    "source_sha256": "bba309f442086a774b15b02f14c54fbe4d26b05e7889512f91c3b08d0c6b22f9",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "1565317d05bcea6f9b7121f13870b9024414ac67c4ed8a12c0cfe7a12f1a1962",
+    "object_sha256": "29b49fb845784e6df2fd8b1d9b3d6f40156aee8377beb92fa51cb6c96fa4ed11",
     "compiled_function_sha256": "c09ea93f11aa9b92620c48c7d9df1c16c6338c85cc1dbdf716f4643e152c3bd4"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

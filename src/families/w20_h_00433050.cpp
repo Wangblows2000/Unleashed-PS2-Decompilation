@@ -9,7 +9,7 @@
 extern "C" f32 func_001F7E30(void*);
 extern "C" void* func_003D8670(void*, f32);
 extern "C" void* func_00433210(void*);
-extern "C" void* func_00433450(void*);
+extern "C" void* GimSonicTrickStand_SendHitTrickJump(void*);
 extern "C" void* func_00433710(void*);
 extern "C" void func_00433050(void* p0) {
     f32 r1 = func_001F7E30(p0);
@@ -17,7 +17,7 @@ extern "C" void func_00433050(void* p0) {
     void* r3 = func_00433210(p0);
     void* q1;
     if (r3) {
-        void* r4 = func_00433450(p0);
+        void* r4 = GimSonicTrickStand_SendHitTrickJump(p0);
         void* r5 = func_00433710(p0);
         q1 = r5;
     } else {

@@ -18,7 +18,7 @@ extern "C" void func_00537330(void);
 extern "C" void func_00538050(void);
 extern "C" void func_0067ECC8(void);
 #pragma schedule off
-extern "C" asm void func_00536DE0(void) {
+extern "C" asm void PX_Initialize(void) {
     addiu sp, sp, -0x40
     lui v0, 0x81
     sd ra, 0x10(sp)
@@ -157,4 +157,4 @@ L00536FE4:
     addiu sp, sp, 0x40
 }
 #pragma schedule on
-
+/* PX_Initialize was func_00536DE0 (address 0x00536DE0); evidence: analysis/naming/names.csv */

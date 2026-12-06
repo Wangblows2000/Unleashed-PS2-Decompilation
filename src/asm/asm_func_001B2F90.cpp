@@ -21,7 +21,7 @@ extern "C" void func_001F9300(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_00681890(void);
 #pragma schedule off
-extern "C" asm void func_001B2F90(void) {
+extern "C" asm void CSonicContext_CStateQuickStep_vfunc04(void) {
     addiu sp, sp, -0x100
     sd ra, 0x40(sp)
     sq s2, 0x30(sp)
@@ -274,4 +274,4 @@ L001B32EC:
     addiu sp, sp, 0x100
 }
 #pragma schedule on
-
+/* CSonicContext_CStateQuickStep_vfunc04 was func_001B2F90 (address 0x001B2F90); evidence: analysis/naming/names.csv */

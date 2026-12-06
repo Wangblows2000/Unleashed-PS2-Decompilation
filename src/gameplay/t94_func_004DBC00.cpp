@@ -40,7 +40,7 @@ extern "C" int func_0016EA00(UnkVirt_004DBC00*);
 extern "C" void func_0016E960(UnkVirt_004DBC00*, const char*, int, int, f32, SP);
 extern "C" void func_002D6320(void*, int);
 extern "C" void func_002F1870(void*, int);
-extern "C" void func_004DBC00(void* a) {
+extern "C" void CSonicStateAirBoostLinear_vfunc06(void* a) {
     UnkVirt_004DBC00* o = func_00164070(a);
     func_001871F0(o);
     o->v37(0.5f, 4);
@@ -52,3 +52,4 @@ extern "C" void func_004DBC00(void* a) {
     func_002D6320((char*)o + 0x3FC, 0);
     func_002F1870((char*)o + 0x410, 0);
 }
+/* CSonicStateAirBoostLinear_vfunc06 was func_004DBC00 (address 0x004DBC00); evidence: analysis/naming/names.csv */

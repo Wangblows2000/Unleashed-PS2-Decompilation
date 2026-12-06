@@ -41,7 +41,7 @@ SPD Message_MsgPlayQuickStepQTE_MakeSharedPtr_3(const void* a, const void* b);
 SPD Message_MsgPlayQuickStepQTE_MakeSharedPtr_4(const void* a, const void* b);
 void InvokeTargetByIdWithFileLine(void* p, const void* file, s32 line, void* q, SP sp);
 }
-extern "C" void func_006924C0(char* self, s32 kind, s32 on) {
+extern "C" void GimSonicCollision2_SendQuickStepQTE(char* self, s32 kind, s32 on) {
     void* q = *(void**)(D_00872F48 + 0x17C);
     if (!q) return;
     if (*(u8*)(self + 0x1AF) == on) return;
@@ -63,3 +63,4 @@ extern "C" void func_006924C0(char* self, s32 kind, s32 on) {
     }
     *(u8*)(self + 0x1AF) = on;
 }
+/* GimSonicCollision2_SendQuickStepQTE was func_006924C0 (address 0x006924C0); evidence: analysis/naming/names.csv */

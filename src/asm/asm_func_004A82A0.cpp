@@ -11,7 +11,7 @@ extern "C" void func_00359D20(void);
 extern "C" void func_0067B560(void);
 extern "C" void func_0067D008(void);
 #pragma schedule off
-extern "C" asm void func_004A82A0(void) {
+extern "C" asm void GimSonicDGFeeler_SendMsgDamage(void) {
     addiu sp, sp, -0xB0
     daddu a1, zero, zero
     sd ra, 0x30(sp)
@@ -147,4 +147,4 @@ L004A8474:
     addiu sp, sp, 0xB0
 }
 #pragma schedule on
-
+/* GimSonicDGFeeler_SendMsgDamage was func_004A82A0 (address 0x004A82A0); evidence: analysis/naming/names.csv */

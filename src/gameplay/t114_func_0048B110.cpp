@@ -90,7 +90,7 @@ inline s32 mk() {
     Bits b1(D_008731DC, Z());
     return func_002A61B0(D_008731BC, &b1);
 }
-extern "C" s32 func_0048B110(char* self, s32* id) {
+extern "C" s32 CSonicBossLaser_HandleHitEventCollision(char* self, s32* id) {
     if (*(u16*)(self + 4) & 1) return 0;
     CVector v(&func_001F9D00(func_001FA500(self + 0x360, self + 0x3A0)));
     CVector z(0.0f, 0.0f, 0.0f);
@@ -98,3 +98,4 @@ extern "C" s32 func_0048B110(char* self, s32* id) {
     InvokeTargetByIdWithFileLine(self + 0x20, D_007FEEC0, 0x1C5, *id, cr(func_002DA830(&u, &v, &z)));
     return 1;
 }
+/* CSonicBossLaser_HandleHitEventCollision was func_0048B110 (address 0x0048B110); evidence: analysis/naming/names.csv */

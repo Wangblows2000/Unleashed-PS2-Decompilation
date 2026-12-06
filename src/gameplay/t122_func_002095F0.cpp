@@ -73,7 +73,7 @@ inline f32 K(O* o, s32 id) {
     if (func_00167510(o->m114, &p, &k, id)) return k * func_00167660(p);
     return D_00873054;
 }
-extern "C" void func_002095F0(Self* self) {
+extern "C" void CPlayerSpeedStateCrashWall_vfunc04(Self* self) {
     O* o = func_00164070(self);
     {
         UnkSharedPtr p = func_00209AC0();
@@ -100,3 +100,4 @@ extern "C" void func_002095F0(Self* self) {
     }
     func_00209FB0(self);
 }
+/* CPlayerSpeedStateCrashWall_vfunc04 was func_002095F0 (address 0x002095F0); evidence: analysis/naming/names.csv */

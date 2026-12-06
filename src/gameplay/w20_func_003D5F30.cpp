@@ -4,7 +4,7 @@
 extern "C" f32 func_001F7E30();
 extern "C" void func_003D80C0(void* p, f32 v);
 extern "C" int func_001F8300(void* a, void* b);
-extern "C" void func_003D5FE0(void* o);
+extern "C" void GimSonicDashCircle_SendSpringImpulse(void* o);
 extern "C" void func_003D63E0(void* o);
 extern "C" void func_003D83D0(void* p, f32 v);
 extern "C" void func_003D84C0(void* p, f32 v);
@@ -15,7 +15,7 @@ extern "C" void func_003D5F30(O* o, f32 dt) {
         o->f230 = o->f230 - dt;
     } else if (func_001F8300(o->x220, o->xC0)) {
         o->f230 = 0.25f;
-        func_003D5FE0(o);
+        GimSonicDashCircle_SendSpringImpulse(o);
         func_003D63E0(o);
         func_003D83D0(o->x1F0, 0.0f);
         func_003D84C0(o->x1F0, 1.0f);

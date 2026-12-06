@@ -2,7 +2,7 @@
   "function": "0x004DBC00",
   "module": "SLUS_218.46",
   "size": 352,
-  "symbol": "func_004DBC00",
+  "symbol": "CSonicStateAirBoostLinear_vfunc06",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -129,13 +129,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "ae05b6be65b9dcfc786fa6d329d7538ccdd48e6c73dbac64683a4b50cc368797",
     "source": "src/gameplay/t94_func_004DBC00.cpp",
-    "source_sha256": "77960b5e1d49506b7f05604b9e401f2087fbb66757ac8e44acf8daf1edfe2f94",
+    "source_sha256": "f5ffbdbf53d3d7145095420d94bea785cacca8c92cc66a1b43a5d60c8d744cf3",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "7d313b61fcc9e3c0910d985bade5e19d0d3f25da2d8086e70a1212caba621cbd",
+    "object_sha256": "c25a70558b89593f461a0d172ae15d1b29a295fa9b64cbfbe7b1c387dcb5175c",
     "compiled_function_sha256": "fe98bab545e9e0fc72e753968d779256d0fbbdb36269c419fcc206a2256a7a68"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

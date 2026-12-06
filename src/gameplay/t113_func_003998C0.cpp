@@ -84,7 +84,7 @@ extern "C" void InvokeTargetByIdWithFileLine(void* p, char* s, s32 n, s32 a, Unk
 extern "C" void* func_001F7D20(s32 a);
 extern "C" V func_001F9D00(void* p);
 extern "C" void func_00108F90(S* self);
-extern "C" s32 func_003998C0(S* self, P* p) {
+extern "C" s32 GimSonicRocketWall_BreakOnDamage(S* self, P* p) {
     {
         s32 k = 2;
         UnkSharedPtr sp = func_001CF060(&k);
@@ -100,3 +100,4 @@ extern "C" s32 func_003998C0(S* self, P* p) {
     self->h4 |= 1;
     return 1;
 }
+/* GimSonicRocketWall_BreakOnDamage was func_003998C0 (address 0x003998C0); evidence: analysis/naming/names.csv */

@@ -2,7 +2,7 @@
   "function": "0x00323C30",
   "module": "SLUS_218.46",
   "size": 324,
-  "symbol": "func_00323C30",
+  "symbol": "CSonic2PosCamera_GetEventChangeCameraInfo",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -116,13 +116,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "5d11ef3d91ca1bd8013bef88dcb13ee4d1b38c9e55f8877df32142c8e3218956",
     "source": "src/gameplay/s97_func_00323C30.cpp",
-    "source_sha256": "5f1b8975aeed05b72138e10d91c6427a4188f4fb9faacd83377b4df743f33f91",
+    "source_sha256": "03e67823fe3110d43b30ed0b698439f10693bee1f82ef05b09cd9abefe21ac87",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "33799a2540747be83d43c83f9d52a74629b8f92ca6174372b339c82aeeecda72",
+    "object_sha256": "1f1f76b4243a18a5e2cb9d1fa02678f044ff0ab18d2cc5e5b57853f737c70231",
     "compiled_function_sha256": "9f379d0a70fd3efebabb2dba3d9fafecf577938f5057d3e0e3428ed6f6ee2568"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

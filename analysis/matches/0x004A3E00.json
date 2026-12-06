@@ -15,10 +15,10 @@
     "@18": "0x00801E60",
     "D_00766CE0": "0x00766CE0",
     "D_00801E20": "0x00801E20",
+    "MovieSubtitle_RequestTimeFile": "0x003FC190",
     "func_000FD460": "0x000FD460",
     "func_003FBD70": "0x003FBD70",
     "func_003FBD80": "0x003FBD80",
-    "func_003FC190": "0x003FC190",
     "func_0047D8A0": "0x0047D8A0",
     "func_0047DAA0": "0x0047DAA0",
     "func_004DEE60": "0x004DEE60",
@@ -43,7 +43,7 @@
     {
       "offset": "0x30",
       "type": "R_MIPS_26",
-      "symbol": "func_003FC190"
+      "symbol": "MovieSubtitle_RequestTimeFile"
     },
     {
       "offset": "0x3c",
@@ -193,13 +193,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "93a7f7155260bc76f9c04db6cfa3c26be2525841df7ba271d061e1ca8c946bc2",
     "source": "src/gameplay/m03_func_004A3E00.cpp",
-    "source_sha256": "bb70a849fecae8748fae37db31d85b912cb5b0cca028294e8e041885216b3bb9",
+    "source_sha256": "24eaab878c100d1efa85d3d21556ba7f092175ca808ac40db744cf54aa10659e",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "d170b7ca57232b4753d4bd3ab1f37a450604d697e1fec60666bf23392e3325b7",
+    "object_sha256": "97200f3ca8aac74ad66dc3604e2b01f4258b02303e0edef4bade5a3b61cd94a5",
     "compiled_function_sha256": "43f12030b54f2bfb5e38ca23ef312e609277eaf2197e8d3964365b01f1bdf293"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

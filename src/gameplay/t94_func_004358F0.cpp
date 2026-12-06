@@ -40,7 +40,7 @@ extern "C" char D_007F9BB0[];
 extern "C" int func_001ED750(void*, int, int);
 extern "C" SP func_00390160(const char*);
 extern "C" void InvokeTargetByIdWithFileLine(void*, const char*, int, int, SP);
-extern "C" void func_004358F0(S43* s) {
+extern "C" void GimSonicIvy_AdvanceIndexAndSetOutOfControl(S43* s) {
     if (!s->f274) return;
     int max = *s->p260 - 1;
     if (s->f27C > max) return;
@@ -50,3 +50,4 @@ extern "C" void func_004358F0(S43* s) {
     SP p = func_00390160(D_007F9BC8);
     InvokeTargetByIdWithFileLine((char*)s + 0x20, D_007F9BB0, 0x2EB, x, p);
 }
+/* GimSonicIvy_AdvanceIndexAndSetOutOfControl was func_004358F0 (address 0x004358F0); evidence: analysis/naming/names.csv */

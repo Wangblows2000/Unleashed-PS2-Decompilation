@@ -14,7 +14,7 @@ struct G {
     void* L;
     G(void* l) : v(func_00119AD0(l)), L(l) {}
 };
-extern "C" int func_0043A020(void* unused, void* L) {
+extern "C" int clNPCTalk_SqLoadTalkPack(void* unused, void* L) {
     u8 r;
     int a, b, c, d;
     G g(L);
@@ -28,3 +28,4 @@ extern "C" int func_0043A020(void* unused, void* L) {
     func_00116D20(g.L, r);
     return 1;
 }
+/* clNPCTalk_SqLoadTalkPack was func_0043A020 (address 0x0043A020); evidence: analysis/naming/names.csv */

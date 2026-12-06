@@ -60,7 +60,7 @@ bool func_001D7D80(void* self, s32* key, CVector v, f32 f);
 UnkSharedPtr Message_MsgGetForwardPathController_MakeSharedPtr();
 bool InvokeTargetByIdWithFileLine(void* a, char* s, int n, s32 v, UnkSharedPtr p);
 }
-extern "C" bool func_001E6690(char* self, const CVector* a, UnkSharedPtr* out, s32* key, f32 f) {
+extern "C" bool CSonicContext_GetForwardPathController(char* self, const CVector* a, UnkSharedPtr* out, s32* key, f32 f) {
     if (func_001D7D80(self, key, *a, f)) {
         UnkSharedPtr p = Message_MsgGetForwardPathController_MakeSharedPtr();
         if (InvokeTargetByIdWithFileLine(*(char**)(self + 0xD0) + 0x20, D_007BDD00, 0x2294, *key, p)) {
@@ -72,3 +72,4 @@ extern "C" bool func_001E6690(char* self, const CVector* a, UnkSharedPtr* out, s
     }
     return false;
 }
+/* CSonicContext_GetForwardPathController was func_001E6690 (address 0x001E6690); evidence: analysis/naming/names.csv */

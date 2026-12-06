@@ -33,7 +33,7 @@ static inline f32 fparam(E* e, s32 id) {
     if (func_00167510(e->p114, &a, &b, id)) return b * func_00167660(a);
     return D_00872F28;
 }
-extern "C" void func_001D9EF0(E* self) {
+extern "C" void CSonicContext_RingLevelDown(E* self) {
     if (iparam(self, 0x135) < self->mE08) {
         self->mE08--;
         f32 cur = self->mDFC;
@@ -47,3 +47,4 @@ extern "C" void func_001D9EF0(E* self) {
     self->vf48();
     self->s35(CO_000DCC90_000D2760(D_007BDD60));
 }
+/* CSonicContext_RingLevelDown was func_001D9EF0 (address 0x001D9EF0); evidence: analysis/naming/names.csv */

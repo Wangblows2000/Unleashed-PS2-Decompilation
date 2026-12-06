@@ -2,7 +2,7 @@
   "function": "0x004E29B0",
   "module": "SLUS_218.46",
   "size": 620,
-  "symbol": "func_004E29B0",
+  "symbol": "CSonicStateScenarioPlayMotion_vfunc04",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -241,13 +241,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "313c9ca3ad94eac2b3bb9cb877ef45dc4a3aa2be0d2faf5678355da66f738dbe",
     "source": "src/asm/asm_func_004E29B0.cpp",
-    "source_sha256": "01cf6c4b08509a3d7bafd798883b752ecfdb189a530073b72796c1eb270fd800",
+    "source_sha256": "cd1b5936f33a9e5e28ca0e58cfacd3ecbbc43c7540df4871c2f60fa2c6e80c83",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "b629d7a2318c26d04d41028081ff51609413a6cec0d4088e1edd2aec5a2c9a8a",
+    "object_sha256": "4e1e5e4e954236f2e8b70ee67a708f77708e7fed0d3790851371d43215c709a2",
     "compiled_function_sha256": "f110090869d025bb2c6361478d6643cf1d7669d31bdeeebfda9c3bdcfd4c29a6"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

@@ -26,7 +26,7 @@ extern "C" SP func_00392B60(int*, const CVector&, const Q&);
 extern "C" int func_001ED750(void*, int, int);
 extern "C" void InvokeTargetByIdWithFileLine(void*, char*, int, int, SP);
 extern "C" void func_00392910(void*);
-extern "C" void func_00392730(char* self) {
+extern "C" void GimRestartObject_SendRestartInfo(char* self) {
     if (*(int*)(self + 0x1B8) == 1) return;
     u8 i = 2;
     do {
@@ -46,3 +46,4 @@ extern "C" void func_00392730(char* self) {
     }
     func_00392910(self);
 }
+/* GimRestartObject_SendRestartInfo was func_00392730 (address 0x00392730); evidence: analysis/naming/names.csv */

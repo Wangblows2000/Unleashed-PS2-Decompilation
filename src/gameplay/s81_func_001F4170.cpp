@@ -6,7 +6,7 @@ extern "C" int func_0011A500(void* s, int a);
 extern "C" void sq_settop(void* s, int a);
 extern "C" int func_001173B0(void* s, int a);
 extern "C" void func_001F48E0(void* s, int a);
-extern "C" void func_00119630(void* s, int a, int b);
+extern "C" void sq_settypetag(void* s, int a, int b);
 extern "C" void sq_newslot(void* s, int a, int b);
 extern "C" void func_00119B60(void* s, int a);
 extern "C" int func_001F4170(void* s, void* x, int y, int z, int w) {
@@ -25,7 +25,7 @@ extern "C" int func_001F4170(void* s, void* x, int y, int z, int w) {
         return 0;
     }
     func_001F48E0(x, -1);
-    func_00119630(s, -1, y);
+    sq_settypetag(s, -1, y);
     sq_newslot(s, -3, 0);
     func_00119B60(s, 1);
     return 1;

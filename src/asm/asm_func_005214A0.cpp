@@ -16,7 +16,7 @@ extern "C" void func_00538210(void);
 extern "C" void func_00538270(void);
 extern "C" void func_0065AF48(void);
 #pragma schedule off
-extern "C" asm void func_005214A0(void) {
+extern "C" asm void NnLibrary_Initialize(void) {
     addiu sp, sp, -0x50
     sd ra, 0x0(sp)
     lw v1, -0x42A4(gp)
@@ -144,4 +144,4 @@ L00521688:
     addiu sp, sp, 0x50
 }
 #pragma schedule on
-
+/* NnLibrary_Initialize was func_005214A0 (address 0x005214A0); evidence: analysis/naming/names.csv */

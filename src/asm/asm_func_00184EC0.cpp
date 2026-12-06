@@ -3,13 +3,13 @@
 extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_0016DE60(void);
 extern "C" void func_00184520(void);
-extern "C" void func_00184B90(void);
+extern "C" void CPlayerSpeedContext_GetGroundPathDistance(void);
 extern "C" void Message_MsgGet2DPath_MakeSharedPtr(void);
 extern "C" void func_002384D0(void);
 extern "C" void func_00238B30(void);
 extern "C" void func_00238B40(void);
 #pragma schedule off
-extern "C" asm void func_00184EC0(void) {
+extern "C" asm void CPlayerSpeedContext_Request2DPath(void) {
     addiu sp, sp, -0x90
     sd ra, 0x40(sp)
     sq s2, 0x30(sp)
@@ -25,7 +25,7 @@ extern "C" asm void func_00184EC0(void) {
     daddu a0, s2, zero
     addiu a1, sp, 0x8C
     addiu a2, sp, 0x88
-    jal func_00184B90
+    jal CPlayerSpeedContext_GetGroundPathDistance
     addiu a3, sp, 0x60
     andi v1, v0, 0xFF
     lui v0, 0x85
@@ -158,4 +158,4 @@ L001850D0:
     addiu sp, sp, 0x90
 }
 #pragma schedule on
-
+/* CPlayerSpeedContext_Request2DPath was func_00184EC0 (address 0x00184EC0); evidence: analysis/naming/names.csv */

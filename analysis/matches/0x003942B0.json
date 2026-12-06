@@ -27,6 +27,7 @@
     "D_0087341C": "0x0087341C",
     "D_00877120": "0x00877120",
     "D_00890E28": "0x00890E28",
+    "GimSonicBobsleigh_SendBobsleighTakeOn": "0x003949D0",
     "Gimmick_Construct2": "0x00108940",
     "NNModel_Construct": "0x003D7AB0",
     "NNTexList_Construct": "0x000DA100",
@@ -41,7 +42,6 @@
     "func_00388D30": "0x00388D30",
     "func_00394700": "0x00394700",
     "func_003947C0": "0x003947C0",
-    "func_003949D0": "0x003949D0",
     "func_00539F80": "0x00539F80",
     "func_00552A30": "0x00552A30"
   },
@@ -389,7 +389,7 @@
     {
       "offset": "0x244",
       "type": "R_MIPS_26",
-      "symbol": "func_003949D0"
+      "symbol": "GimSonicBobsleigh_SendBobsleighTakeOn"
     }
   ],
   "word_diffs": [
@@ -744,11 +744,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "3a6e65a3a55049d9fa91d7d05cb6f57c2061e685360f3f9c600abf6206622d59",
     "source": "src/gameplay/t121_func_003942B0.cpp",
-    "source_sha256": "a895856de0662452f28cfb8c7b8667d2041075a8681da8bfc022dd99959a48bf",
+    "source_sha256": "fd0009a767470cc70fcafab81816cb1e7a5a64b47ed5ab9cb3d603b866560513",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "f19328aef7d9ebf39e79d5ff427403821854393b6eacce828dcd66dc9d1fc36f",
+    "object_sha256": "f231ea14709d038877c5d9085a27779dbe18af13ca061579a9fb112385462d2c",
     "compiled_function_sha256": "cf26037dc6cca298a6c96c6fb7f3e67a4033a5b3b3cdc05ad04db16e23453755"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

@@ -15,17 +15,17 @@
     "D_00873264": "0x00873264",
     "D_00874A00": "0x00874A00",
     "D_00886B40": "0x00886B40",
+    "GetSoundIdByCueName": "0x0035E5D0",
     "func_002C2510": "0x002C2510",
     "func_002C4FC0": "0x002C4FC0",
     "func_002C5C30": "0x002C5C30",
-    "func_0035E5D0": "0x0035E5D0",
     "func_00539F80": "0x00539F80"
   },
   "relocations": [
     {
       "offset": "0x10",
       "type": "R_MIPS_26",
-      "symbol": "func_0035E5D0"
+      "symbol": "GetSoundIdByCueName"
     },
     {
       "offset": "0x38",
@@ -240,13 +240,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "7468d21b82a57b001c9edeeb7bf151a3b1550ad7288f043a02601ea817df4a06",
     "source": "src/gameplay/s84_func_0035E4D0.cpp",
-    "source_sha256": "6803320589986ed2fe2e1ac1aa8ef6f2373b63998a83502b5593ca8cf7a83ac4",
+    "source_sha256": "892065eb133eb6abd87a3f9521852ed067a79e2f0856412d14ef1682e71adfd2",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "6da16e72085f43637e23b1d184b328ff17f3f20456d4fedb41ffea158e22af07",
+    "object_sha256": "bf1419e78220b31ecc71921cbf7b146b560de6ef2bb93742424d16acae5bad72",
     "compiled_function_sha256": "f28cca9e05e9ebb2886902334aee28e36144adb020b1e02bcbc8ebfd29359c9f"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

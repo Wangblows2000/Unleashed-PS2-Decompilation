@@ -14,7 +14,7 @@ extern "C" UnkVirt_00395A10* func_00109540(void* a, int b);
 extern "C" void* func_001FE690(void* t);
 extern "C" void* Bitset128_ConstructWithBit(void* t, int i);
 extern "C" void* func_001FEE70(void* a, void* b);
-extern "C" void func_003957C0(void* a);
+extern "C" void GimSonicBobsleigh_SendSpringImpulse(void* a);
 inline void* getS() {
     if (!D_00873234) {
         if (!D_00872CEC) {
@@ -41,7 +41,7 @@ extern "C" int func_00395A10(char* self, char* p) {
         char t2[16], t3[16];
         void* r1 = func_001FE690(t2);
         b->v3(func_001FEE70(r1, Bitset128_ConstructWithBit(t3, 0x13)));
-        func_003957C0(self);
+        GimSonicBobsleigh_SendSpringImpulse(self);
     }
     return 1;
 }

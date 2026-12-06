@@ -43,7 +43,7 @@ static inline void* inst() {
     }
     return D_00872D88;
 }
-extern "C" void func_000F5D60(SF5* s) {
+extern "C" void TObjCamera_Initialize(SF5* s) {
     s->m0 = D_008709EC;
     s->mB0 = 0;
     func_000F62A0(s, &D_008709F8, 0, D_008709FC, D_00870A00, (f32)D_00872D58, -1.0f);
@@ -81,3 +81,4 @@ extern "C" void func_000F5D60(SF5* s) {
     s->m350 = 0;
     func_00168B10(s->mE0, s);
 }
+/* TObjCamera_Initialize was func_000F5D60 (address 0x000F5D60); evidence: analysis/naming/names.csv */

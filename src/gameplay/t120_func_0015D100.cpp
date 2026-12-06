@@ -11,10 +11,10 @@ void func_00118F30(void* L);
 void sq_pushstring(void* L, const char* s, s32 n);
 s32 func_0011A500(void* L, s32 i);
 void func_001173B0(void* L, s32 n);
-void func_00119630(void* L, s32 i, void* p);
+void sq_settypetag(void* L, s32 i, void* p);
 void func_00117E60(void* L, void* f, s32 n);
 void func_001181E0(void* L, s32 a, s32 b);
-void func_00118070(void* L, s32 i, const char* s);
+void sq_setnativeclosurename(void* L, s32 i, const char* s);
 void sq_newslot(void* L, s32 i, s32 n);
 void func_00119B60(void* L, s32 n);
 void func_00119B80(void* L, s32 i);
@@ -31,13 +31,13 @@ extern "C" s32 declare_stream(void* L, const char* name, void* p, const char* ba
     sq_pushstring(L, D_007ACF20, -1);
     if (func_0011A500(L, -3) >= 0) {
     func_001173B0(L, 1);
-    func_00119630(L, -1, p);
+    sq_settypetag(L, -1, p);
     s32 i;
     for (i = 0; ta[i].name != 0; i++) {
         sq_pushstring(L, ta[i].name, -1);
         func_00117E60(L, ta[i].fn, 0);
         func_001181E0(L, ta[i].a, ta[i].b);
-        func_00118070(L, -1, ta[i].name);
+        sq_setnativeclosurename(L, -1, ta[i].name);
         sq_newslot(L, -3, 0);
     }
     sq_newslot(L, -3, 0);
@@ -46,7 +46,7 @@ extern "C" s32 declare_stream(void* L, const char* name, void* p, const char* ba
         sq_pushstring(L, tb[i].name, -1);
         func_00117E60(L, tb[i].fn, 0);
         func_001181E0(L, tb[i].a, tb[i].b);
-        func_00118070(L, -1, tb[i].name);
+        sq_setnativeclosurename(L, -1, tb[i].name);
         sq_newslot(L, -3, 0);
     }
     sq_pushstring(L, name, -1);

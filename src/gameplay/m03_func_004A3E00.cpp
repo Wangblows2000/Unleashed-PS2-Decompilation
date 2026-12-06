@@ -17,7 +17,7 @@ extern "C" char D_00801E20[];
 extern "C" const char* D_00766CE0[];
 extern "C" void* func_003FBD70();
 extern "C" void func_003FBD80(void* p);
-extern "C" void func_003FC190(void* p, u16 a);
+extern "C" void MovieSubtitle_RequestTimeFile(void* p, u16 a);
 extern "C" void* func_0047D8A0();
 extern "C" s8 func_0047DAA0(void* p);
 extern "C" void func_00681230(char* buf, const char* fmt, ...);
@@ -27,7 +27,7 @@ extern "C" void func_004A3E00(S4A3* self) {
     char buf[0x100];
     self->b18 = 0;
     func_003FBD80(func_003FBD70());
-    func_003FC190(func_003FBD70(), *(u16*)&self->n14);
+    MovieSubtitle_RequestTimeFile(func_003FBD70(), *(u16*)&self->n14);
     self->b2A = 0;
     s32 n = self->n14;
     s32 idx;

@@ -10,19 +10,19 @@
   "words_total": 19,
   "reasons": [],
   "symbols": {
-    "func_00419CC0": "0x00419CC0",
-    "func_00419ED0": "0x00419ED0"
+    "GimTriggerPlaneControlSonic_SendLightSpeedDash": "0x00419ED0",
+    "GimTriggerPlaneControlSonic_SendPathKeepRunMessage": "0x00419CC0"
   },
   "relocations": [
     {
       "offset": "0x28",
       "type": "R_MIPS_26",
-      "symbol": "func_00419CC0"
+      "symbol": "GimTriggerPlaneControlSonic_SendPathKeepRunMessage"
     },
     {
       "offset": "0x38",
       "type": "R_MIPS_26",
-      "symbol": "func_00419ED0"
+      "symbol": "GimTriggerPlaneControlSonic_SendLightSpeedDash"
     }
   ],
   "word_diffs": [
@@ -42,13 +42,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "2d7a9ce3b1c57cfb455b421c8aae10b903ff71283ad23feab1cfd26c358e00d9",
     "source": "src/gameplay/s167_func_00419C70.cpp",
-    "source_sha256": "eab1972b3fce9bce05365661619bb9ce43d55db05f413129887bb35ecce10fb1",
+    "source_sha256": "d4a914ad7b18c322d563d2327f7e3c7ff0a66c997b37c928e17d4b40d6ea5521",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "115522adecc0cd17f4d9890c65816aca165820f40a8a7dc802ff8582373ea26e",
+    "object_sha256": "0a7fad302a3e98ed2793f6eb6e622ddbde95818936795a35a85322605c923d48",
     "compiled_function_sha256": "4694aa7d3baafba5f8ce260228ab2a13ca61b00f990d3b28ac6be7d9f11ee5e5"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

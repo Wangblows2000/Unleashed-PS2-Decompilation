@@ -2,7 +2,7 @@
   "function": "0x00377C30",
   "module": "SLUS_218.46",
   "size": 428,
-  "symbol": "func_00377C30",
+  "symbol": "CPlayerSpeedStateCrashWallSlight_vfunc04",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -205,13 +205,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "76c0a5e18b302547e778241b05ab85ed73d17a2480198dfc5bcd2e2338030709",
     "source": "src/gameplay/t103_func_00377C30.cpp",
-    "source_sha256": "64219fa203090edf7b1f9c6fba01a9343c3120cbfba817a68872a3c0d534297b",
+    "source_sha256": "e2a681e01450c58735086cae5208679e7fccf0cfdc38900b5a292862f43a5340",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "f4460322ddef328e547c1fd4316da8b2b3ef0334bc81aed8ba5556455463b4f7",
+    "object_sha256": "b7db2fc51645359c8170357e034a7ed7c186e514d49576d097796efc9471ac72",
     "compiled_function_sha256": "34c4e40c2149ae5925290009aca58d7ab691fdb8f0db1687f8a0874f4fe884e2"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

@@ -2,7 +2,7 @@
   "function": "0x003FC190",
   "module": "SLUS_218.46",
   "size": 92,
-  "symbol": "func_003FC190",
+  "symbol": "MovieSubtitle_RequestTimeFile",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -74,13 +74,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "cb135d2e670775a222ab9d0e2f1447579608ca28a73a898e0cf29615d2ce05a6",
     "source": "src/gameplay/s167_func_003FC190.cpp",
-    "source_sha256": "6c17b75d4202a71d2e1202383b73a7d6bf4127c367fe811a6639a7be2af58e3b",
+    "source_sha256": "4986848c4d678445c9526713ad81fc2768a58f4e79c3ad9938641cf1440b62b9",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "60cda8860b0cec765e372da9836bfe1ec87b58c9fb3d16803e15d163c5a471c0",
+    "object_sha256": "ccb1f5a1062a4fd80edc574e4e2c8f59a4ae9657581b753f37a82c19f03e508d",
     "compiled_function_sha256": "ebd115ca2ed99c0afe1c5e80fef9a69f4727a31438e9bb701091174e8d731d68"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

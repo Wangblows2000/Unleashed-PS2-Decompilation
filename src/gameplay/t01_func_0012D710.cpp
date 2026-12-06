@@ -6,7 +6,7 @@ extern "C" void func_00126960(void*, void*);
 static inline bool skip(S_0012D710* s, int t) {
     return s->f18 == 10 || t == 0 || t == 0x7D || t == 0x3B;
 }
-extern "C" void func_0012D710(S_0012D710* s) {
+extern "C" void SQCompiler_OptionalSemicolon(S_0012D710* s) {
     int t = s->type;
     if (t == 0x3B) {
         s->type = func_0013C050(s->f10);
@@ -14,3 +14,4 @@ extern "C" void func_0012D710(S_0012D710* s) {
     }
     if (!skip(s, t)) func_00126960(s, D_007AB430);
 }
+/* SQCompiler_OptionalSemicolon was func_0012D710 (address 0x0012D710); evidence: analysis/naming/names.csv */

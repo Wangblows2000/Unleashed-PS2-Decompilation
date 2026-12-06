@@ -20,7 +20,7 @@ extern "C" void func_001835D0(void);
 extern "C" void func_00183F10(void);
 extern "C" void func_001847F0(void);
 extern "C" void func_00184820(void);
-extern "C" void func_00184EC0(void);
+extern "C" void CPlayerSpeedContext_Request2DPath(void);
 extern "C" void func_001856C0(void);
 extern "C" void func_00187980(void);
 extern "C" void func_00187B60(void);
@@ -1045,7 +1045,7 @@ L0026200C:
     nop
     lui v0, 0x41A0
     mtc1 v0, $f12
-    jal func_00184EC0
+    jal CPlayerSpeedContext_Request2DPath
     daddu a0, s2, zero
 L0026209C:
     lui v0, 0x85

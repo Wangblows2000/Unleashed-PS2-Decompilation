@@ -69,7 +69,7 @@ s32 func_001DB6B0(void* o, void* self);
 void func_00176D90(void* self);
 }
 struct Self { char pad[0x91]; u8 b91; u8 b92; u8 b93; u8 b94; char pad95[3]; SP sp; };
-extern "C" void func_001B8F30(Self* self) {
+extern "C" void CStateRunQuickStep_Update(Self* self) {
     char* o = func_00164070(self);
     f32 a = func_0016E3B0(o);
     f32 b = func_0016E420(o);
@@ -101,3 +101,4 @@ extern "C" void func_001B8F30(Self* self) {
         func_00176D90(self);
     }
 }
+/* CStateRunQuickStep_Update was func_001B8F30 (address 0x001B8F30); evidence: analysis/naming/names.csv */

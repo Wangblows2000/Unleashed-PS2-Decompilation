@@ -11,7 +11,7 @@ extern "C" void Message_MsgGet2DPathPNT_MakeSharedPtr(void);
 extern "C" void func_00328A90(void);
 extern "C" void func_00517E30(void);
 #pragma schedule off
-extern "C" asm void func_00328DC0(void) {
+extern "C" asm void CSonicHorizonCamera_vfunc04(void) {
     addiu sp, sp, -0x1D0
     sd ra, 0x40(sp)
     sq s3, 0x30(sp)
@@ -251,4 +251,4 @@ L0032910C:
     addiu sp, sp, 0x1D0
 }
 #pragma schedule on
-
+/* CSonicHorizonCamera_vfunc04 was func_00328DC0 (address 0x00328DC0); evidence: analysis/naming/names.csv */

@@ -8,7 +8,7 @@ extern "C" void func_00118F20(void* L);
 extern "C" void sq_pushstring(void* L, const char* s, s32 n);
 extern "C" s32 func_0011A500(void* L, s32 i);
 extern "C" void func_001173B0(void* L, s32 n);
-extern "C" void func_00119630(void* L, s32 a, s32 b);
+extern "C" void sq_settypetag(void* L, s32 a, s32 b);
 extern "C" void func_00117E60(void* L, void* f, s32 n);
 extern "C" void func_001181E0(void* L, s32 a, s32 b);
 extern "C" void sq_newslot(void* L, s32 i, s32 n);
@@ -19,7 +19,7 @@ extern "C" void init_streamclass(void* L) {
     if (func_0011A500(L, -2) < 0) {
         sq_pushstring(L, D_007ACF20, -1);
         func_001173B0(L, 0);
-        func_00119630(L, -1, 0x80000000);
+        sq_settypetag(L, -1, 0x80000000);
         for (s32 i = 0; D_0075AB70[i].name; i++) {
             Ent* e = &D_0075AB70[i];
             sq_pushstring(L, e->name, -1);

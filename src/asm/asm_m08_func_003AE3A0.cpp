@@ -16,7 +16,7 @@ extern "C" void func_003B3130(void);
 extern "C" void func_003B31E0(void);
 extern "C" void func_00681230(void);
 #pragma schedule off
-extern "C" asm void func_003AE3A0(void) {
+extern "C" asm void CsdDisp_UpdateGameOver(void) {
     addiu sp, sp, -0xB0
     lui a1, 0x7F
     sd ra, 0x20(sp)
@@ -244,4 +244,4 @@ L003AE6CC:
     addiu sp, sp, 0xB0
 }
 #pragma schedule on
-
+/* CsdDisp_UpdateGameOver was func_003AE3A0 (address 0x003AE3A0); evidence: analysis/naming/names.csv */

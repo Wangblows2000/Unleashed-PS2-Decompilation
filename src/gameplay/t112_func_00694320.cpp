@@ -134,7 +134,7 @@ extern "C" CVector func_00188FA0(void* e);
 extern "C" CVector func_000DB420(void* a, const CVector& b);
 extern "C" void func_00189070(void* e, const CVector& v);
 extern "C" f32 func_00207090(W21S* s);
-extern "C" CVector func_00694780(W21S* s, f32 f);
+extern "C" CVector CPlayerSpeedStateReactionAttack_CalcVelocityToTarget(W21S* s, f32 f);
 extern "C" void func_001832D0(void* e, const CVector& v);
 extern "C" void func_00188860(void* e, f32* p);
 extern "C" void Vec3_Normalize(CVector& v);
@@ -153,7 +153,7 @@ extern "C" void CPlayerSpeedStateReactionAttack_vfunc04(W21S* self) {
     func_000DB420(self->unkA0, func_00188FA0(e));
     { CVector zz(0.0f, 0.0f, 0.0f); func_00189070(e, zz); }
     self->unkB8 = func_00207090(self);
-    CVector v = func_00694780(self, self->unkB8);
+    CVector v = CPlayerSpeedStateReactionAttack_CalcVelocityToTarget(self, self->unkB8);
     func_001832D0(e, v);
     f32 z = 0.0f; if (!(D_008B40A0[0] == z && D_008B40A0[1] == z && D_008B40A0[2] == z)) func_00188860(e, D_008B40A0);
     Vec3_Normalize(v);

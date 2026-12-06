@@ -9,7 +9,7 @@ void func_00263F70(void*);
 s32 func_00182E60(void*);
 f32 func_0017F480(void*);
 f32 func_00164080(void*);
-s32 func_00184EC0(void*, f32);
+s32 CPlayerSpeedContext_Request2DPath(void*, f32);
 void func_001F94C0(void*);
 }
 void* operator new(unsigned n) { return func_000D6BD0(n); }
@@ -83,7 +83,7 @@ extern "C" void func_00263BB0(char* self) {
         *(f32*)(self + 0x5C) += func_0017F480(func_00170A40(a));
     }
     if (func_00164080(self) <= 1.0f && *(f32*)(self + 0x5C) <= 0.1f) return;
-    if (func_00184EC0(func_00170A40(a), 20.0f)) {
+    if (CPlayerSpeedContext_Request2DPath(func_00170A40(a), 20.0f)) {
         void* o;
         {
             UnkSharedPtr t = func_001847F0(func_00170A40(a));

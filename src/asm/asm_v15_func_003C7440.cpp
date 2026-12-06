@@ -43,7 +43,7 @@ extern "C" void MObject_SqRegisterClass(void);
 extern "C" void func_0033F280(void);
 extern "C" void func_003FBD70(void);
 extern "C" void func_003FBD80(void);
-extern "C" void func_003FC190(void);
+extern "C" void MovieSubtitle_RequestTimeFile(void);
 extern "C" void func_003FC1F0(void);
 extern "C" void func_003FC200(void);
 extern "C" void func_0040E580(void);
@@ -125,7 +125,7 @@ L003C7524:
     jal func_003FBD70
     daddu s0, zero, zero
     daddu a0, v0, zero
-    jal func_003FC190
+    jal MovieSubtitle_RequestTimeFile
     daddu a1, zero, zero
     b L003C758C
     nop

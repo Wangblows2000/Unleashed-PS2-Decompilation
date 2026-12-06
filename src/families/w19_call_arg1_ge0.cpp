@@ -15,12 +15,12 @@ extern "C" s32 func_0011FA40(void* a) {
 
 /* SLUS_218.46 0x00120E00 (40 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: `if (func_0011C530(a, 1) < 0) return -1; return 1;`. Real names unknown.
-// SYMBOL: func_00120E00
+// Family template: `if (sq_getweakrefval(a, 1) < 0) return -1; return 1;`. Real names unknown.
+// SYMBOL: sq_getweakrefval_Arg1Sign
 #include "common.h"
-extern "C" s32 func_0011C530(void* a, s32 b);
-extern "C" s32 func_00120E00(void* a) {
-    if (func_0011C530(a, 1) < 0) return -1;
+extern "C" s32 sq_getweakrefval(void* a, s32 b);
+extern "C" s32 sq_getweakrefval_Arg1Sign(void* a) {
+    if (sq_getweakrefval(a, 1) < 0) return -1;
     return 1;
 }
 #endif

@@ -34,7 +34,7 @@ extern "C" SP func_003FE820(const V& a, const V& b, const f32& c, const f32& d, 
 extern "C" SP Message_MsgActionChain_MakeSharedPtr(void* a, void* b, const int& c);
 extern "C" void func_0010BD30(f32 f, char* p, char* s, int n, void* h, const SP& sp);
 extern "C" u8 InvokeTargetByIdWithFileLine(char* p, char* s, int n, void* h, const SP& sp);
-extern "C" void func_003FDED0(char* self) {
+extern "C" void GimSonicSpring_SendSpringImpulse(char* self) {
     void* h = func_001ED750(D_00872F48, 0, 0);
     V a = func_001F9D00(self + 0xC0);
     V d = func_0016F6D0(func_001F93C0(func_001F9CF0(self + 0xC0)), *(f32*)(self + 0x1A4));
@@ -55,3 +55,4 @@ extern "C" void func_003FDED0(char* self) {
         InvokeTargetByIdWithFileLine(self + 0x20, D_007F5F00, 0x15F, h, c);
     }
 }
+/* GimSonicSpring_SendSpringImpulse was func_003FDED0 (address 0x003FDED0); evidence: analysis/naming/names.csv */

@@ -461,3 +461,22 @@
   evidence files re-recorded, no verification failures. 33 STRONG names are blocked because family templates
   (src/templates, generated src/families) emit address-based names; supporting them needs a name map in
   match_family.py rendering. 3 blocked by identifier collisions (sq_getuserdata, sq_throwerror, CreateFunction).
+
+## 2026-12-06 — X33: Phase 3 maximised — systemic naming
+Result: 7,985 of 25,119 matched functions (main + overlays) carry evidence-backed names (coverage.md: plain names
+or members of RTTI-named classes), up from 3,963 at the start of this pass; 1,818 + 1,152 classes and 344 CD_/CC_
+classes renamed. 24,611/24,611 still matched; every renamed source/family re-recorded (no stale evidence).
+- Blocker fixed: match_family.py maps applied function names, RTTI classes and CD_/CC_ classes when rendering;
+  tools/naming/famverify.py re-verifies a generated family in place (instance symbols mapped from symbol_addr).
+- RTTI: overlay type_info/name read from the overlay image (rtti.py: 3,217 of 3,289 vtables). Rules R1 (unique
+  vtable entry), R1b (inherited, RTTI base list), R1c (common ancestor), R2 dtor, R3 ctor; overlays module-scoped
+  (rtti_overlays.py / apply_overlays.py, names suffixed with the module).
+- Squirrel correction: 104 template/family files renamed (lua -> sq, lpcd -> sqplus); lua_State -> SQVM.
+- Template patterns: 4 worker rounds reviewed 336 templates (260 patterns) -> 1,187+ instance names; iterate
+  template_names/propose/apply to a fixpoint because new names unlock more patterns.
+- Model review rounds n4/n6: 480 functions, about 190 names applied (about 12k tokens per applied name).
+- Wrappers (S5b) and this-adjusting thunks (S5) of named functions.
+- Pre-existing issue fixed: 39 evidence files had stale source hashes after session-11 header edits; re-recorded.
+- Remaining: unnamed functions mostly lack strings, RTTI links and named callees; 767 TENTATIVE rows; 19 overlay
+  names revert on verification (left unnamed). Workers reported one doubtful applied-name candidate
+  (0x003910F0 sits in a Leave slot; it was never applied).

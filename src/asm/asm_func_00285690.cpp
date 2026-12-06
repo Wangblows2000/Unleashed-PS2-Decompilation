@@ -16,7 +16,7 @@ extern "C" void func_002864C0(void);
 extern "C" void func_00286560(void);
 extern "C" void func_002865A0(void);
 extern "C" void CsdmRCPtr_Assign(void);
-extern "C" void func_00286C50(void);
+extern "C" void CsdmScene_ResetState(void);
 extern "C" void func_00288120(void);
 extern "C" void func_002887F0(void);
 extern "C" void func_0028DEE0(void);
@@ -103,7 +103,7 @@ L00285718:
     jal CSDLIB_RCPtr_char_Construct2
     addiu a0, s0, 0xE8
     daddu a0, s0, zero
-    jal func_00286C50
+    jal CsdmScene_ResetState
     sw zero, 0xF4(s0)
     daddu a1, s0, zero
 L002857DC:

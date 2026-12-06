@@ -9,7 +9,7 @@ extern "C" void sq_getinstanceup_Wrapper6(void);
 extern "C" void func_002E1F60(void);
 extern "C" void func_002E20B0(void);
 #pragma schedule off
-extern "C" asm void func_002A1990(void) {
+extern "C" asm void SimpleModel_SqOpen(void) {
     addiu sp, sp, -0x90
     sd ra, 0x50(sp)
     sq s4, 0x40(sp)
@@ -226,4 +226,4 @@ L002A1C7C:
     addiu sp, sp, 0x90
 }
 #pragma schedule on
-
+/* SimpleModel_SqOpen was func_002A1990 (address 0x002A1990); evidence: analysis/naming/names.csv */

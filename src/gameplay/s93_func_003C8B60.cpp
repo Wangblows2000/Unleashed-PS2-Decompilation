@@ -9,7 +9,7 @@ extern "C" int sq_call(void*, int, int, int);
 extern "C" void sq_getinstanceup(void*, int, void*, void*);
 extern "C" u8 D_007F28F8[];
 extern "C" void func_003C8360();
-extern "C" int func_003C8B60(void (*f)(), void* s1) {
+extern "C" int SqPlus_CallFunctionReturningModeSwitch(void (*f)(), void* s1) {
   f();
   int s0 = func_00119AD0(s1);
   func_00118F20(s1);
@@ -35,3 +35,4 @@ extern "C" int func_003C8B60(void (*f)(), void* s1) {
   }
   return 1;
 }
+/* SqPlus_CallFunctionReturningModeSwitch was func_003C8B60 (address 0x003C8B60); evidence: analysis/naming/names.csv */

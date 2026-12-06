@@ -44,7 +44,7 @@ extern "C" CVector func_0016FF70(const CVector& v);
 extern "C" CVector func_000DB420(void* out, const CVector& src);
 extern "C" UnkSharedPtr func_004151B0(const CVector& v);
 extern "C" void InvokeTargetByIdWithFileLine(void* o, const char* f, s32 line, s32 x, UnkSharedPtr p);
-extern "C" void func_00414320(S* s) {
+extern "C" void GimSonicPulley_SendExternalTakeOnVelocity(S* s) {
     s32 k = func_001ED750(D_00872F48, 0, 0);
     M m = func_004145C0(s);
     CVector v = func_0016F6D0(func_001F93C0(func_001F9C80(m)), s->f290);
@@ -54,3 +54,4 @@ extern "C" void func_00414320(S* s) {
     UnkSharedPtr r = func_004151B0(v);
     InvokeTargetByIdWithFileLine(s->o20, D_007F75D0, 0x19D, k, r);
 }
+/* GimSonicPulley_SendExternalTakeOnVelocity was func_00414320 (address 0x00414320); evidence: analysis/naming/names.csv */

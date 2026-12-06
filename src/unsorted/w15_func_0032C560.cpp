@@ -4,7 +4,7 @@
 // roles UNKNOWN.
 #include "common.h"
 extern "C" void func_0032CD50(void*);
-extern "C" void func_0032CE50(void*);
+extern "C" void GimSonicJumpPole_SendSpringImpulse(void*);
 extern "C" s32 func_0032D280(void*);
 extern "C" void func_003D82B0(void*, s32);
 extern "C" void func_003D83D0(void*, f32);
@@ -12,7 +12,7 @@ extern "C" void func_003D84C0(void*, f32);
 extern "C" s32 func_0032C5E0(void*, f32);
 extern "C" s32 func_0032C560(u8* p0, f32 f0) {
     func_0032CD50(p0);
-    func_0032CE50(p0);
+    GimSonicJumpPole_SendSpringImpulse(p0);
     s32 r2 = func_0032D280(p0);
     func_003D82B0(p0 + 0x1D8, r2);
     func_003D83D0(p0 + 0x1D8, 0.0f);

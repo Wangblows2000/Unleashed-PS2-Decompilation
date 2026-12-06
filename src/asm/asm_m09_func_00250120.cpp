@@ -6,7 +6,7 @@ extern "C" void func_001F94C0(void);
 extern "C" void func_001FA090(void);
 extern "C" void func_001FA410(void);
 extern "C" void func_001FA490(void);
-extern "C" void func_0024E890(void);
+extern "C" void PlayerEvil_SendShakeCameraByIndex(void);
 extern "C" void func_00251280(void);
 extern "C" void func_00251620(void);
 extern "C" void func_00253990(void);
@@ -299,7 +299,7 @@ L00250504:
     lb a1, 0x265E(s1)
     beqz a1, L00250528
     nop
-    jal func_0024E890
+    jal PlayerEvil_SendShakeCameraByIndex
     daddu a0, s1, zero
 L00250528:
     lui v0, 0x85

@@ -13,7 +13,7 @@ extern "C" void func_004353B0(void);
 extern "C" void func_004353D0(void);
 extern "C" void func_00435A50(void);
 #pragma schedule off
-extern "C" asm void func_004350B0(void) {
+extern "C" asm void GimSonicIvy_SendExternalTakeOnAndOutOfControl(void) {
     addiu sp, sp, -0xA0
     daddu a1, zero, zero
     sd ra, 0x40(sp)
@@ -218,4 +218,4 @@ L0043537C:
     addiu sp, sp, 0xA0
 }
 #pragma schedule on
-
+/* GimSonicIvy_SendExternalTakeOnAndOutOfControl was func_004350B0 (address 0x004350B0); evidence: analysis/naming/names.csv */

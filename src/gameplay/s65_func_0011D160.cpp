@@ -2,7 +2,7 @@
 extern "C" void func_00118F20(void*);
 extern "C" void sq_pushstring(void*, void*, int);
 extern "C" void func_00117E60(void*, int, int);
-extern "C" void func_00118070(void*, int, int);
+extern "C" void sq_setnativeclosurename(void*, int, int);
 extern "C" void func_001181E0(void*, int, int);
 extern "C" void sq_newslot(void*, int, int);
 extern "C" void func_00116CB0(void*, int);
@@ -18,7 +18,7 @@ extern "C" void sq_base_register(void* self) {
 body:
     sq_pushstring(self, s0->a, -1);
     func_00117E60(self, s0->b, 0);
-    func_00118070(self, -1, (int)s0->a);
+    sq_setnativeclosurename(self, -1, (int)s0->a);
     func_001181E0(self, s0->c, s0->d);
     sq_newslot(self, -3, 0);
     i++;

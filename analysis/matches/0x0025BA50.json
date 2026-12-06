@@ -12,13 +12,13 @@
   "symbols": {
     "D_008709A8": "0x008709A8",
     "D_00872C0C": "0x00872C0C",
+    "ModeSonicMotionViewer_UpdateLoadSequence": "0x0025BB80",
     "func_000E5920": "0x000E5920",
     "func_000E65B0": "0x000E65B0",
     "func_000E77B0": "0x000E77B0",
     "func_001EC8F0": "0x001EC8F0",
     "func_001EC990": "0x001EC990",
-    "func_0025BAF0": "0x0025BAF0",
-    "func_0025BB80": "0x0025BB80"
+    "func_0025BAF0": "0x0025BAF0"
   },
   "relocations": [
     {
@@ -84,7 +84,7 @@
     {
       "offset": "0x80",
       "type": "R_MIPS_26",
-      "symbol": "func_0025BB80"
+      "symbol": "ModeSonicMotionViewer_UpdateLoadSequence"
     }
   ],
   "word_diffs": [
@@ -159,11 +159,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "e29c9f63a3e769b028787e2078082d922489b12d0ed83c5ec80449d54ea1d19a",
     "source": "src/gameplay/s21_func_0025BA50.cpp",
-    "source_sha256": "04fe363a56cdd217ae881d7e692e6072de16d6dac6ace8f46b596a58e7b0ccdb",
+    "source_sha256": "93b25fa59d90aa5b972b47f34944ca1bd8d249a243343981970674be3680b1ef",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "bc5a261d3a7df9fd8542b6d2eb82dc404dadfe50172ae1f6849989e76c5c5738",
+    "object_sha256": "2dff1038e0e9094ed14b5563240b68caf5892cf4225fe0e06672291ca4d0f366",
     "compiled_function_sha256": "f405531a34aa39cef749c6aff36179b05077f5fd0c5746c75dafff1429fa5772"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

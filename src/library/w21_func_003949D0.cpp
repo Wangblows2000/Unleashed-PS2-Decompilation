@@ -76,7 +76,7 @@ extern "C" bool func_001F8160(void* a);
 extern "C" void* func_001ED750(void* a, s32 b, s32 c);
 extern "C" W21SpObj Message_MsgBobsleighTakeOn_MakeSharedPtr(void* a);
 extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, void* c, W21SpObj sp);
-extern "C" void func_003949D0(W21S* self) {
+extern "C" void GimSonicBobsleigh_SendBobsleighTakeOn(W21S* self) {
     if (self->unk1B4 != 0 && func_001F8160(self->unk1B4)) {
         void* o = func_001ED750(D_00872F48, 0, 0);
         {
@@ -90,3 +90,4 @@ extern "C" void func_003949D0(W21S* self) {
         self->unk1F9 = 0;
     }
 }
+/* GimSonicBobsleigh_SendBobsleighTakeOn was func_003949D0 (address 0x003949D0); evidence: analysis/naming/names.csv */

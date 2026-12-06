@@ -76,7 +76,7 @@ extern u8 D_007C83F0[];
 extern u8 D_00880F90[];
 extern "C" W21SpObj func_00256DB0(void* a, void* b, void* c, void* d, void* e);
 extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, u32 c, W21SpObj sp);
-extern "C" void func_0024E890(W21S* self, s32 idx) {
+extern "C" void PlayerEvil_SendShakeCameraByIndex(W21S* self, s32 idx) {
     W21Vec* v = self->unk560;
     if (v->count > 0 && idx < v->count) {
         u8* e = v->data + idx * 16;
@@ -84,3 +84,4 @@ extern "C" void func_0024E890(W21S* self, s32 idx) {
         InvokeTargetByIdWithFileLine((u8*)self + 0x20, D_007C83F0, 0x191E, D_00872F48->unkC4, sp);
     }
 }
+/* PlayerEvil_SendShakeCameraByIndex was func_0024E890 (address 0x0024E890); evidence: analysis/naming/names.csv */

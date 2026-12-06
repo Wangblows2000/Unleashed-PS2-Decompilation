@@ -2,7 +2,7 @@
  "template": "src/templates/w19_call_arg1_ge0.cpp",
  "template_sha256": "1866ea075eba501c0a647e287de6b2b6c2cbad18d2fe5889c8c8224d2ebf5770",
  "generated_source": "src/families/w19_call_arg1_ge0.cpp",
- "generated_source_sha256": "95d1a210cf2b5fc8c594a5bac0f9fdfaec53a484afd1e53d4ebb93b6fa06c0e6",
+ "generated_source_sha256": "ff913a8575e98913006ac21e711be8d1acd60de96c199693e17d5d6dc163220c",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -26,25 +26,28 @@
    },
    "original_bytes_sha256": "3990fed3494f5f503560562001ebac5c1cffdc7e8267fca8634f3f820fe6d4d8",
    "compiled_function_sha256": "06127ec198b00c3b18cea556aec216ff4a7e199dfd6abeecfcbe43346c2a4c5f",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0011FA40"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00120E00",
    "size": 40,
-   "symbol": "func_00120E00",
+   "symbol": "sq_getweakrefval_Arg1Sign",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "func_0011C530": "0x0011C530"
+    "sq_getweakrefval": "0x0011C530"
    },
    "original_bytes_sha256": "ce515fc4727026ab99ed2ff30afdef135960a60dce3bc1819c9a9a67de9c2126",
    "compiled_function_sha256": "06127ec198b00c3b18cea556aec216ff4a7e199dfd6abeecfcbe43346c2a4c5f",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00120E00"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

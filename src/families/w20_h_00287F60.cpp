@@ -6,9 +6,9 @@
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
 // SYMBOL: func_00287F60
 #include "common.h"
-extern "C" void* func_00287BE0(void*, void*);
+extern "C" void* CsdmScene_GetOrCreateMotionPattern(void*, void*);
 extern "C" void func_00287F60(void* p0, void* p1) {
-    void* r1 = func_00287BE0(p0, p1);
+    void* r1 = CsdmScene_GetOrCreateMotionPattern(p0, p1);
     void* t1 = *(void**)((u8*)p1 + 0);
     void* t2 = *(void**)((u8*)r1 + 12);
     *(u32*)((u8*)t2 + 68) = (u32)t1;

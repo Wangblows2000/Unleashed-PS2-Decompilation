@@ -18,7 +18,7 @@ inline bool get(void* p, void*& v, Z) {
     }
     return false;
 }
-extern "C" s32 func_0047D3F0(char* self, void* L) {
+extern "C" s32 TTalkQTE_SqSetEffectData(char* self, void* L) {
     if (func_00119AD0(L) != 2) return sq_throwerror(L, D_007FE240);
     void* o;
     if (!get(L, o, Z())) return sq_throwerror(L, D_007FE240);
@@ -27,3 +27,4 @@ extern "C" s32 func_0047D3F0(char* self, void* L) {
     func_00217220(self + 0x5EC);
     return 0;
 }
+/* TTalkQTE_SqSetEffectData was func_0047D3F0 (address 0x0047D3F0); evidence: analysis/naming/names.csv */

@@ -41,7 +41,7 @@ extern "C" void func_000FD260(CC_000FD090*, char*, s32, s32, s32);
 extern "C" s32 func_000FD610(CC_000FD090*);
 extern "C" void func_0025B100(void*, CC_000FD090*);
 extern "C" void* func_000FC7F0(s32);
-extern "C" void func_000F5D60(void*);
+extern "C" void TObjCamera_Initialize(void*);
 extern "C" void func_000DECA0(void*, f32*);
 extern "C" void func_000F6A30(void*, s32, f32, CO_000E5EE0_000E5E20*, s32);
 extern "C" CD_CVector func_0025BDC0(void*, f32*);
@@ -60,7 +60,7 @@ struct S {
     char m40[0x10];
     s32 m50;
 };
-extern "C" s32 func_0025BB80(S* self) {
+extern "C" s32 ModeSonicMotionViewer_UpdateLoadSequence(S* self) {
     switch (self->m1C) {
     case 0:
         func_0025B850();
@@ -85,7 +85,7 @@ extern "C" s32 func_0025BB80(S* self) {
     case 4: {
         void* p = func_000FC7F0(0);
         if (p) {
-            func_000F5D60(p);
+            TObjCamera_Initialize(p);
             CO_000E5EE0_000E5E20 x;
             V3 a = D_0075DFD0;
             f32 b[3] = { 0.0f };
@@ -109,3 +109,4 @@ extern "C" s32 func_0025BB80(S* self) {
     }
     return 0;
 }
+/* ModeSonicMotionViewer_UpdateLoadSequence was func_0025BB80 (address 0x0025BB80); evidence: analysis/naming/names.csv */

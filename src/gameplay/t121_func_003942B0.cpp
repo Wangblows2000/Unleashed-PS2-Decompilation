@@ -40,7 +40,7 @@ void* func_000D6BD0(unsigned int);
 void TObject_Construct(void*, s32);
 void func_00394700(void*);
 void func_003947C0(void*);
-void func_003949D0(void*);
+void GimSonicBobsleigh_SendBobsleighTakeOn(void*);
 }
 static inline void* Mgr() {
     if (!D_00872CD8) {
@@ -81,7 +81,7 @@ extern "C" char* GimSonicBobsleigh_Construct(char* s, B68* a) {
     }
     func_00394700(s);
     func_003947C0(s);
-    func_003949D0(s);
+    GimSonicBobsleigh_SendBobsleighTakeOn(s);
     ((UnkVirt_003942B0*)s)->v19(2, 0x7D0);
     return s;
 }

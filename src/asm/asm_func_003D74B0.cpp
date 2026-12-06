@@ -7,7 +7,7 @@ extern "C" void func_001FA0B0(void);
 extern "C" void func_001FA490(void);
 extern "C" void func_003D6840(void);
 extern "C" void func_003D68F0(void);
-extern "C" void func_003D75B0(void);
+extern "C" void GimSonicDashPanel_SendApplyImpulse(void);
 extern "C" void func_003D7880(void);
 #pragma schedule off
 extern "C" asm void func_003D74B0(void) {
@@ -64,7 +64,7 @@ L003D750C:
     nop
     lui v0, 0x3E80
     daddu a0, s0, zero
-    jal func_003D75B0
+    jal GimSonicDashPanel_SendApplyImpulse
     sw v0, 0x1AC(s0)
     jal func_003D7880
     daddu a0, s0, zero

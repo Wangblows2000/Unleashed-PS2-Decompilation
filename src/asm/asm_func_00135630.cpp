@@ -8,7 +8,7 @@ extern "C" void func_00126930(void);
 extern "C" void func_00126AE0(void);
 extern "C" void func_0012B1A0(void);
 extern "C" void func_0012D6C0(void);
-extern "C" void func_0012D710(void);
+extern "C" void SQCompiler_OptionalSemicolon(void);
 extern "C" void func_001359B0(void);
 extern "C" void func_00135A00(void);
 extern "C" void func_001366E0(void);
@@ -134,7 +134,7 @@ L001357C0:
     addiu v0, zero, 0x7D
     beq v1, v0, L001357E0
     nop
-    jal func_0012D710
+    jal SQCompiler_OptionalSemicolon
     addiu a0, sp, 0x180
 L001357E0:
     lw v0, 0x180(sp)

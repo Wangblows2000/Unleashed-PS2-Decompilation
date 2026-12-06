@@ -11,7 +11,7 @@ extern "C" void func_002A9E70(void);
 extern "C" void Message_MsgGetCameraTargetPosition_MakeSharedPtr(void);
 extern "C" void Message_MsgGetFrontDirection_MakeSharedPtr(void);
 #pragma schedule off
-extern "C" asm void func_002B6A50(void) {
+extern "C" asm void CPlayer3DNormalCamera3_vfunc10(void) {
     addiu sp, sp, -0x160
     sd ra, 0x60(sp)
     sq s5, 0x50(sp)
@@ -261,4 +261,4 @@ L002B6C7C:
     addiu sp, sp, 0x160
 }
 #pragma schedule on
-
+/* CPlayer3DNormalCamera3_vfunc10 was func_002B6A50 (address 0x002B6A50); evidence: analysis/naming/names.csv */

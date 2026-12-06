@@ -15,7 +15,7 @@ extern "C" void func_00431AC0(void);
 extern "C" void func_00432300(void);
 extern "C" void func_00516E40(void);
 #pragma schedule off
-extern "C" asm void func_00431660(void) {
+extern "C" asm void GimSonicCannon_SendHitTrickJump(void) {
     addiu sp, sp, -0x220
     daddu a1, zero, zero
     sd ra, 0x30(sp)
@@ -213,4 +213,4 @@ L00431928:
     addiu sp, sp, 0x220
 }
 #pragma schedule on
-
+/* GimSonicCannon_SendHitTrickJump was func_00431660 (address 0x00431660); evidence: analysis/naming/names.csv */

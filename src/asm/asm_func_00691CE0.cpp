@@ -9,7 +9,7 @@ extern "C" void func_001F9C80(void);
 extern "C" void func_001F9D00(void);
 extern "C" void func_0029DDC0(void);
 extern "C" void func_00517E30(void);
-extern "C" void func_00691EC0(void);
+extern "C" void GimSonicCollision2_SetSlidingQTEState(void);
 extern "C" void func_006920F0(void);
 #pragma schedule off
 extern "C" asm void func_00691CE0(void) {
@@ -116,7 +116,7 @@ L00691E38:
     bc1fl L00691E88
     daddu a0, s1, zero
     daddu a0, s1, zero
-    jal func_00691EC0
+    jal GimSonicCollision2_SetSlidingQTEState
     addiu a1, zero, 0x1
     lwc1 $f12, 0xB8(sp)
     lwc1 $f13, 0xBC(sp)
@@ -125,12 +125,12 @@ L00691E38:
     b L00691EA0
     nop
 L00691E88:
-    jal func_00691EC0
+    jal GimSonicCollision2_SetSlidingQTEState
     daddu a1, zero, zero
     b L00691EA0
     nop
 L00691E98:
-    jal func_00691EC0
+    jal GimSonicCollision2_SetSlidingQTEState
     daddu a1, zero, zero
 L00691EA0:
     lui v1, 0x85

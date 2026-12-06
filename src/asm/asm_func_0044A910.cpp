@@ -17,7 +17,7 @@ extern "C" void func_0044BA30(void);
 extern "C" void func_00539F80(void);
 extern "C" void func_00693480(void);
 #pragma schedule off
-extern "C" asm void func_0044A910(void) {
+extern "C" asm void GimSonicBox_HandleDamage(void) {
     addiu sp, sp, -0xD0
     sd ra, 0x50(sp)
     sq s4, 0x40(sp)
@@ -420,4 +420,4 @@ L0044AEC0:
     addiu sp, sp, 0xD0
 }
 #pragma schedule on
-
+/* GimSonicBox_HandleDamage was func_0044A910 (address 0x0044A910); evidence: analysis/naming/names.csv */

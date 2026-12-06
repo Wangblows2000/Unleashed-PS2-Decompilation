@@ -10,15 +10,15 @@
   "words_total": 24,
   "reasons": [],
   "symbols": {
+    "CSonic2PosCamera_GetEventChangeCameraInfo": "0x00323C30",
     "__vt__7CVector": "0x0084A2C0",
-    "func_001FA590": "0x001FA590",
-    "func_00323C30": "0x00323C30"
+    "func_001FA590": "0x001FA590"
   },
   "relocations": [
     {
       "offset": "0x10",
       "type": "R_MIPS_26",
-      "symbol": "func_00323C30"
+      "symbol": "CSonic2PosCamera_GetEventChangeCameraInfo"
     },
     {
       "offset": "0x18",
@@ -83,11 +83,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "12b0a6361f1b12245bbbf264db0c822d05e75154125317c15d28ceebf6b97541",
     "source": "src/gameplay/s165_func_00323D80.cpp",
-    "source_sha256": "57ea6c68571b607e2fab3fa0100cb04da92b414e78c033f66439affa3d9615c5",
+    "source_sha256": "59ebecc6e808e7f545fd400565cf5b2aaf731b2a46445ab26edf36f4c48cc3f2",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "517ef049c1f64bc0bb569649fa84f21cf7ea8d01956097daf5178e6e8e1f8fca",
+    "object_sha256": "02cc90d16d0acfe6ca1dd7628a15c816c7f503911c7fa6553b7ca8727afde721",
     "compiled_function_sha256": "9fd38847f99e090df6166511bd2c8cb0da4f50f636f29ddecdae596ffb223dcd"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

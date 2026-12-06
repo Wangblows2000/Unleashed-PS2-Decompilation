@@ -32,7 +32,7 @@ extern "C" int func_001ED750(void*, int, int);
 extern "C" SP func_0032D540(const int&);
 extern "C" void func_0010BD30(void*, const char*, int, int, f32, SP);
 extern "C" void func_003D7DF0(void*, void*, void*, void*);
-extern "C" void func_00441DB0(char* s, void* h) {
+extern "C" void GimSonicFerrisWheel_StartExternalTakeOn(char* s, void* h) {
     int x = func_001ED750(D_00872F48, 0, 0);
     {
         int n = 4;
@@ -44,3 +44,4 @@ extern "C" void func_00441DB0(char* s, void* h) {
     s[0x205] = 0;
     if (*(void**)(s + 0x210)) func_003D7DF0(s + 0x1A4, *(void**)(s + 0x210), s + 0x250, s + 0xC0);
 }
+/* GimSonicFerrisWheel_StartExternalTakeOn was func_00441DB0 (address 0x00441DB0); evidence: analysis/naming/names.csv */

@@ -17,10 +17,11 @@ SP func_0041A0D0();
 SP func_0041A550(void*, void*);
 extern char D_007F7DF0[];
 }
-extern "C" void func_00419CC0(char* t, int a, int flag) {
+extern "C" void GimTriggerPlaneControlSonic_SendPathKeepRunMessage(char* t, int a, int flag) {
   if (flag) {
     func_0010BD30(t + 0x20, D_007F7DF0, 0x41, a, 0.0f, SP((const SP&)func_0041A550(t + 0x1A8, t + 0x1AC)));
   } else {
     func_0010BD30(t + 0x20, D_007F7DF0, 0x44, a, 0.0f, SP((const SP&)func_0041A0D0()));
   }
 }
+/* GimTriggerPlaneControlSonic_SendPathKeepRunMessage was func_00419CC0 (address 0x00419CC0); evidence: analysis/naming/names.csv */

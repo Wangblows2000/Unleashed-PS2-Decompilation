@@ -272,7 +272,7 @@ addr	size	callers	callees	score	named	strings
 0x001F4170	280	35	10	40.0	0	
 0x00138220	1172	39	1	39.5	0	
 0x000D6C10	32	39	1	39.5	1	
-0x000D42E0	256	35	9	39.5	0	__ot | __ot | __ca | __ca
+0x000D42E0	256	35	9	39.5	1	__ot | __ot | __ca | __ca
 0x0069E6E8	8	39	0	39.0	0	
 0x002C1FC0	216	37	4	39.0	0	
 0x001FD0F0	380	34	10	39.0	0	
@@ -330,7 +330,7 @@ addr	size	callers	callees	score	named	strings
 0x001F94F0	8	33	0	33.0	0	
 0x001ECFA0	8	33	0	33.0	0	
 0x002C4FC0	56	32	1	32.5	0	
-0x001F4550	40	32	1	32.5	0	
+0x001F4550	40	32	1	32.5	1	
 0x00176D50	60	31	3	32.5	0	
 0x000EEE70	1940	1	63	32.5	0	sys_ModeActionSonic.cpp | sys_ModeActionSonic.cpp
 0x000DB3D0	76	32	1	32.5	1	
@@ -395,8 +395,8 @@ addr	size	callers	callees	score	named	strings
 0x00264490	2968	1	57	29.5	0	
 0x00219E90	236	24	11	29.5	0	
 0x001F7E30	44	29	1	29.5	0	
-0x001F44C0	40	29	1	29.5	0	
-0x00150C40	15796	2	55	29.5	0	Native stack overflow | attempt to call '%s' | attempt to call '%s' | cannot apply instanceof between a %s and
+0x001F44C0	40	29	1	29.5	1	
+0x00150C40	15796	2	55	29.5	1	Native stack overflow | attempt to call '%s' | attempt to call '%s' | cannot apply instanceof between a %s and
 0x0013EB80	44	29	1	29.5	0	
 0x0012E630	3636	7	45	29.5	0	expected '%c' | expected '%s' | IDENTIFIER | expected '%c'
 0x00126AE0	44	29	1	29.5	0	
@@ -442,7 +442,7 @@ addr	size	callers	callees	score	named	strings
 0x000E5300	168	26	3	27.5	0	
 0x003D7F10	208	26	2	27.0	0	
 0x003A2060	6392	7	40	27.0	0	Energy | energy_up_effect | energy_up_effect | open
-0x00308630	1248	1	52	27.0	0	_sqdebughook_ | _sqdebughook_ | _sqerrorhandler_ | _sqerrorhandler_
+0x00308630	1248	1	52	27.0	1	_sqdebughook_ | _sqdebughook_ | _sqerrorhandler_ | _sqerrorhandler_
 0x0028DEF0	36	27	0	27.0	0	
 0x00266320	296	18	18	27.0	0	
 0x001EC4E0	32	27	0	27.0	0	
@@ -454,7 +454,7 @@ addr	size	callers	callees	score	named	strings
 0x00482370	1264	2	49	26.5	0	
 0x00261190	4136	1	51	26.5	0	
 0x001F8130	40	26	1	26.5	0	
-0x001E9100	280	24	5	26.5	0	
+0x001E9100	280	24	5	26.5	1	
 0x001181E0	484	24	5	26.5	0	native closure expected | invalid typemask
 0x001162C0	136	26	1	26.5	0	
 0x0069E6B0	20	26	0	26.0	0	
@@ -520,7 +520,7 @@ addr	size	callers	callees	score	named	strings
 0x000E52E0	8	24	0	24.0	0	
 0x004E7B50	4648	9	29	23.5	0	idle | idle | idle | idle
 0x0046CC50	3532	1	45	23.5	0	sel_idle | select | back_icon | back_icon
-0x003A0770	6188	4	39	23.5	0	Energy | energy_up_effect | energy_up_effect | open
+0x003A0770	6188	4	39	23.5	1	Energy | energy_up_effect | energy_up_effect | open
 0x0038A880	1584	0	47	23.5	0	
 0x002C0BE0	580	19	9	23.5	0	
 0x001F8AC0	88	23	1	23.5	0	
@@ -763,11 +763,11 @@ addr	size	callers	callees	score	named	strings
 0x0036D590	528	16	1	16.5	0	mykonos | africa | tundra | china
 0x002B3340	1972	0	33	16.5	1	
 0x002A7AF0	1136	0	33	16.5	0	
-0x002A2720	44	16	1	16.5	0	
+0x002A2720	44	16	1	16.5	1	
 0x00269390	2676	0	33	16.5	0	
 0x002683C0	1980	0	33	16.5	0	
 0x002385B0	444	12	9	16.5	0	
-0x001F44F0	40	16	1	16.5	0	
+0x001F44F0	40	16	1	16.5	1	
 0x00188DC0	188	13	7	16.5	0	index out of range of bitset::set
 0x00161D50	876	13	7	16.5	0	
 0x0011A500	184	14	5	16.5	0	the index doesn't exist
@@ -810,7 +810,7 @@ addr	size	callers	callees	score	named	strings
 0x003C5A40	1568	1	29	15.5	0	gm_GimEvilFieldWall.cpp | gm_GimEvilFieldWall.cpp | gm_GimEvilFieldWall.cpp
 0x0037F060	136	14	3	15.5	0	
 0x0036CE50	260	15	1	15.5	0	
-0x002C76F0	536	0	31	15.5	0	__ot | __ca
+0x002C76F0	536	0	31	15.5	1	__ot | __ca
 0x00242230	1320	1	29	15.5	0	
 0x00183860	1164	2	27	15.5	0	
 0x0016E880	44	15	1	15.5	0	
@@ -898,7 +898,7 @@ addr	size	callers	callees	score	named	strings
 0x00265C10	140	12	5	14.5	0	
 0x001E5890	268	12	5	14.5	0	
 0x001D1B40	22348	1	27	14.5	0	MaxVelocityBasis | BoostMaxVelocityScale | BoostStartVelocityRate | BoostAccelerationForceRate
-0x00197930	3588	1	27	14.5	0	Standard | VerticalAir | Brake | Stop
+0x00197930	3588	1	27	14.5	1	Standard | VerticalAir | Brake | Stop
 0x00178820	108	13	3	14.5	0	
 0x0016DF10	72	14	1	14.5	0	
 0x00161C20	136	13	3	14.5	1	
@@ -919,7 +919,7 @@ addr	size	callers	callees	score	named	strings
 0x004FA480	448	12	4	14.0	0	
 0x0045EDB0	692	8	12	14.0	0	
 0x0042F0F0	952	1	26	14.0	0	
-0x00383F70	1688	0	28	14.0	0	find_l | find_j | idle
+0x00383F70	1688	0	28	14.0	1	find_l | find_j | idle
 0x0034E1B0	8	14	0	14.0	0	
 0x00332790	108	12	4	14.0	0	medal0
 0x00326D20	1152	1	26	14.0	0	index out of range of bitset::set | gm_GimEvilSpew.cpp
@@ -935,7 +935,7 @@ addr	size	callers	callees	score	named	strings
 0x0024C400	24	14	0	14.0	0	
 0x00248B80	2600	0	28	14.0	0	
 0x00237630	968	11	6	14.0	0	
-0x00225430	1784	1	26	14.0	0	Couldn't update version, skipping.\n | sys_RigidBodyList.cpp | AirWall | Extra
+0x00225430	1784	1	26	14.0	1	Couldn't update version, skipping.\n | sys_RigidBodyList.cpp | AirWall | Extra
 0x001F42F0	8	14	0	14.0	0	
 0x001EE370	8	14	0	14.0	0	
 0x001E98B0	80	13	2	14.0	0	
@@ -1088,7 +1088,7 @@ addr	size	callers	callees	score	named	strings
 0x003E4B70	332	10	5	12.5	1	so_%s | ui_so_mainframe | ui_so_mainframe | ev_%s
 0x003BCB50	912	0	25	12.5	0	
 0x003910F0	456	6	13	12.5	0	ExternalTakeObject | gm_CPlayerSpeedStateHangOnBase.cpp | ExternalTakeObject
-0x003552E0	1132	0	25	12.5	0	__ot | __ca | __ot | __ca
+0x003552E0	1132	0	25	12.5	1	__ot | __ca | __ot | __ca
 0x0033A1B0	1108	4	17	12.5	0	index_enemy | index_secret | enemy_rec | secret_rec
 0x0032B1D0	1624	1	23	12.5	0	
 0x002FB720	168	12	1	12.5	0	
@@ -1103,7 +1103,7 @@ addr	size	callers	callees	score	named	strings
 0x0026E9A0	1364	0	25	12.5	0	
 0x002485E0	152	12	1	12.5	0	
 0x0022A960	1148	1	23	12.5	0	
-0x002029C0	548	2	21	12.5	0	__ot | __ca
+0x002029C0	548	2	21	12.5	1	__ot | __ca
 0x001FF1D0	116	11	3	12.5	0	
 0x001F5580	144	10	5	12.5	0	
 0x001F4400	44	12	1	12.5	0	
@@ -1228,12 +1228,12 @@ addr	size	callers	callees	score	named	strings
 0x00348BB0	276	11	1	11.5	0	
 0x003462C0	420	11	1	11.5	0	
 0x002F7830	808	4	15	11.5	0	gm_PunchEventColl.cpp
-0x002E6320	760	0	23	11.5	0	Invalid arguments clAllOne::getList
+0x002E6320	760	0	23	11.5	1	Invalid arguments clAllOne::getList
 0x002D4990	616	5	13	11.5	0	ios_base failure in clear\n | ios_base failure in clear\n
 0x002AC030	1428	1	21	11.5	0	
 0x0027CBE0	736	0	23	11.5	1	
 0x00223570	192	7	9	11.5	0	*.?ncp
-0x0021FFD0	44	11	1	11.5	0	
+0x0021FFD0	44	11	1	11.5	1	
 0x002172B0	144	8	7	11.5	0	
 0x001E4360	676	1	21	11.5	0	IsNotAnimationChange | Walk | Bobsleigh | BobsleighRideOn
 0x001DA140	1608	2	19	11.5	0	
@@ -1365,13 +1365,13 @@ addr	size	callers	callees	score	named	strings
 0x00380570	232	9	3	10.5	0	
 0x0037CA40	756	1	19	10.5	0	
 0x0032D3C0	264	8	5	10.5	0	
-0x00315400	1504	0	21	10.5	0	__ot | __ca | __ot | __ca
+0x00315400	1504	0	21	10.5	1	__ot | __ca | __ot | __ca
 0x003053C0	992	0	21	10.5	0	__ot | __ca | __ot | __ca
 0x00304870	976	0	21	10.5	0	__ot | __ca | __ot | __ca
 0x002FB880	168	10	1	10.5	0	
 0x002F3E50	8832	0	21	10.5	1	FogSwitch | FogSwitch | FogColorR | FogColorG
 0x002E5E80	1040	0	21	10.5	0	__ot | __ca | __ot | __ca
-0x002E3DE0	1088	0	21	10.5	0	__ot | __ca | __ot | __ca
+0x002E3DE0	1088	0	21	10.5	1	__ot | __ca | __ot | __ca
 0x002C3A80	208	9	3	10.5	0	
 0x002C07B0	168	9	3	10.5	0	
 0x002A8CE0	744	0	21	10.5	0	Fall | Walk | GrindSideJump
@@ -1382,7 +1382,7 @@ addr	size	callers	callees	score	named	strings
 0x00273470	300	7	7	10.5	0	
 0x00263400	1000	0	21	10.5	0	
 0x002579B0	516	1	19	10.5	0	FileName
-0x0023C740	5648	1	19	10.5	0	MovieManager | MovieManager | MovieManager | MovieManager
+0x0023C740	5648	1	19	10.5	1	MovieManager | MovieManager | MovieManager | MovieManager
 0x00238EC0	48	10	1	10.5	0	
 0x0022F0D0	2704	0	21	10.5	0	gm_ObjForwardPath.cpp | gm_ObjForwardPath.cpp | gm_ObjForwardPath.cpp | gm_ObjForwardPath.cpp
 0x00228680	1556	1	19	10.5	0	
@@ -1455,7 +1455,7 @@ addr	size	callers	callees	score	named	strings
 0x004414F0	576	2	16	10.0	1	
 0x00420280	144	10	0	10.0	0	
 0x00413530	588	2	16	10.0	1	
-0x003FC250	468	0	20	10.0	0	__ot | __ca
+0x003FC250	468	0	20	10.0	1	__ot | __ca
 0x003FA960	652	1	18	10.0	0	
 0x003F0050	72	8	4	10.0	0	
 0x003D85F0	8	10	0	10.0	0	
@@ -1473,14 +1473,14 @@ addr	size	callers	callees	score	named	strings
 0x003249B0	232	8	4	10.0	0	
 0x00324900	164	8	4	10.0	0	
 0x003236B0	1384	0	20	10.0	0	
-0x00320BB0	892	4	12	10.0	0	MObject | MObject | MObject | MObject
+0x00320BB0	892	4	12	10.0	1	MObject | MObject | MObject | MObject
 0x003160A0	412	3	14	10.0	0	
-0x0030E180	908	0	20	10.0	0	__ot | __ca | __ot | __ca
+0x0030E180	908	0	20	10.0	1	__ot | __ca | __ot | __ca
 0x0030A4A0	96	8	4	10.0	0	
 0x00307FF0	8	10	0	10.0	0	
 0x00304070	68	10	0	10.0	0	
 0x002F1700	20	10	0	10.0	0	
-0x002BBAB0	564	0	20	10.0	0	__ot | __ca | Invalid Constructor arguments FreeCursor
+0x002BBAB0	564	0	20	10.0	1	__ot | __ca | Invalid Constructor arguments FreeCursor
 0x002B99D0	12	10	0	10.0	0	
 0x002A8310	616	0	20	10.0	0	
 0x0029F720	8	10	0	10.0	0	
@@ -1718,7 +1718,7 @@ addr	size	callers	callees	score	named	strings
 0x004A8910	592	1	16	9.0	0	DGFeeler
 0x004A4550	420	1	16	9.0	0	movie_title | movie_title | td_lu
 0x0049FA80	772	1	16	9.0	0	
-0x0047CCA0	452	0	18	9.0	0	__ot | __ca
+0x0047CCA0	452	0	18	9.0	1	__ot | __ca
 0x0047B9A0	436	0	18	9.0	0	__ot | __ca
 0x00464360	324	1	16	9.0	0	
 0x00461CC0	652	2	14	9.0	0	index out of range of bitset::set | gm_GimSonicDamagable.cpp
@@ -1727,10 +1727,10 @@ addr	size	callers	callees	score	named	strings
 0x00430910	376	2	14	9.0	1	
 0x0041D5C0	292	5	8	9.0	1	
 0x0040FED0	520	0	18	9.0	0	__ot | __ca | Invalid Constructor arguments CMainSeqMa
-0x00408C90	452	0	18	9.0	0	__ot | __ca
+0x00408C90	452	0	18	9.0	1	__ot | __ca
 0x00407C50	436	0	18	9.0	0	__ot | __ca
 0x003FD6C0	552	3	12	9.0	1	
-0x003F6C40	452	0	18	9.0	0	__ot | __ca
+0x003F6C40	452	0	18	9.0	1	__ot | __ca
 0x003F5AB0	436	0	18	9.0	0	__ot | __ca
 0x003F07A0	412	0	18	9.0	0	
 0x003EBD70	1372	0	18	9.0	0	
@@ -1750,7 +1750,7 @@ addr	size	callers	callees	score	named	strings
 0x0038B210	892	1	16	9.0	0	evilsonic_entrans_star | gm_ScenarioPlay.cpp
 0x0038A810	16	9	0	9.0	0	
 0x0037A990	940	1	16	9.0	0	
-0x003728B0	436	0	18	9.0	0	__ot | __ca
+0x003728B0	436	0	18	9.0	1	__ot | __ca
 0x00369F60	412	7	4	9.0	0	
 0x00367AC0	1076	2	14	9.0	0	
 0x00360DC0	240	5	8	9.0	0	ChangeIsWallWalk | void | bool
@@ -1784,7 +1784,7 @@ addr	size	callers	callees	score	named	strings
 0x002BE210	820	2	14	9.0	0	
 0x002B9750	228	5	8	9.0	0	
 0x002A5690	384	5	8	9.0	0	
-0x002A1770	452	0	18	9.0	0	__ot | __ca
+0x002A1770	452	0	18	9.0	1	__ot | __ca
 0x00286270	40	9	0	9.0	1	
 0x002826D0	120	8	2	9.0	0	
 0x0027F570	8	9	0	9.0	0	
@@ -1795,7 +1795,7 @@ addr	size	callers	callees	score	named	strings
 0x0025AAC0	8	9	0	9.0	1	
 0x00259420	800	1	16	9.0	0	TableGuide | TableGuideCommon | TableGuideCommon | Render
 0x00258F90	812	1	16	9.0	0	TableHang | TableHangCommon | TableHangCommon | Render
-0x0023FD80	640	1	16	9.0	0	__SqTypes | __SqTypes | _set | _set
+0x0023FD80	640	1	16	9.0	1	__SqTypes | __SqTypes | _set | _set
 0x0023E6C0	480	0	18	9.0	0	__ot | __ca | Invalid Constructor arguments MovieManag
 0x0023B200	436	0	18	9.0	0	__ot | __ca
 0x00238C50	284	6	6	9.0	0	
@@ -1805,7 +1805,7 @@ addr	size	callers	callees	score	named	strings
 0x00217B10	180	6	6	9.0	0	
 0x00214F20	8	9	0	9.0	0	
 0x001F9F00	72	8	2	9.0	0	
-0x001F9E70	12	9	0	9.0	0	
+0x001F9E70	12	9	0	9.0	1	
 0x001F9A20	72	9	0	9.0	0	
 0x001F7740	8	9	0	9.0	0	
 0x001E3FE0	56	8	2	9.0	0	
@@ -1826,7 +1826,7 @@ addr	size	callers	callees	score	named	strings
 0x0016E560	8	9	0	9.0	0	
 0x0016E060	156	8	2	9.0	0	
 0x001660F0	100	9	0	9.0	0	
-0x0015D100	616	1	16	9.0	0	table expected | std_stream
+0x0015D100	616	1	16	9.0	1	table expected | std_stream
 0x00157540	152	9	0	9.0	0	
 0x0014E080	8	9	0	9.0	0	
 0x001387D0	2216	5	8	9.0	0	
@@ -1902,7 +1902,7 @@ addr	size	callers	callees	score	named	strings
 0x0049A450	492	0	17	8.5	0	
 0x00496E90	700	1	15	8.5	0	
 0x00487610	500	2	13	8.5	1	
-0x0047C0C0	2432	1	15	8.5	0	TTalkQTE | TTalkQTE | TTalkQTE | TTalkQTE
+0x0047C0C0	2432	1	15	8.5	1	TTalkQTE | TTalkQTE | TTalkQTE | TTalkQTE
 0x00475500	236	6	5	8.5	0	
 0x0046FC20	648	0	17	8.5	0	gm_CSonicStateHangOnFerrisWheel.cpp
 0x0046C2B0	896	1	15	8.5	0	ui_so_mainframe | back_icon | back_icon | open
@@ -1911,13 +1911,13 @@ addr	size	callers	callees	score	named	strings
 0x00448FB0	560	3	11	8.5	1	
 0x00444960	464	2	13	8.5	0	cp_so_cd | countdown | cp_so_start | countdown
 0x00443E50	1000	1	15	8.5	0	mcp_so_start | mcp_ev_start | open | mcp_so_start
-0x0043B870	1380	1	15	8.5	0	clNPCBg | constructor | Exec | Render
+0x0043B870	1380	1	15	8.5	1	clNPCBg | constructor | Exec | Render
 0x00439330	632	0	17	8.5	0	__ot | __ca
-0x004369A0	9868	1	15	8.5	0	clNPCTalk | clNPCTalk | constructor | GetParam
+0x004369A0	9868	1	15	8.5	1	clNPCTalk | clNPCTalk | constructor | GetParam
 0x00436700	572	0	17	8.5	0	__ot | __ca
 0x0042CCD0	452	0	17	8.5	0	__ot | __ca
-0x0042C6C0	944	1	15	8.5	0	clNPCScreenEffect | clNPCScreenEffect | clNPCScreenEffect | clNPCScreenEffect
-0x0042C490	436	0	17	8.5	0	__ot | __ca
+0x0042C6C0	944	1	15	8.5	1	clNPCScreenEffect | clNPCScreenEffect | clNPCScreenEffect | clNPCScreenEffect
+0x0042C490	436	0	17	8.5	1	__ot | __ca
 0x004289B0	492	0	17	8.5	0	
 0x00425860	1032	0	17	8.5	0	
 0x00425360	280	5	7	8.5	1	
@@ -1926,18 +1926,18 @@ addr	size	callers	callees	score	named	strings
 0x0041EEF0	220	6	5	8.5	1	
 0x00413DB0	360	2	13	8.5	0	
 0x00410E40	392	2	13	8.5	1	
-0x00410710	664	1	15	8.5	0	__SqTypes | CMainSeqManager | __SqTypes | CMainSeqManager
-0x0040EC80	3720	1	15	8.5	0	CMainSeqManager | CMainSeqManager | CMainSeqManager | CMainSeqManager
+0x00410710	664	1	15	8.5	1	__SqTypes | CMainSeqManager | __SqTypes | CMainSeqManager
+0x0040EC80	3720	1	15	8.5	1	CMainSeqManager | CMainSeqManager | CMainSeqManager | CMainSeqManager
 0x0040E9E0	488	0	17	8.5	0	__ot | __ca
-0x004080B0	2432	1	15	8.5	0	TNPCModel | TNPCModel | TNPCModel | TNPCModel
+0x004080B0	2432	1	15	8.5	1	TNPCModel | TNPCModel | TNPCModel | TNPCModel
 0x003FECC0	380	2	13	8.5	1	
-0x003FCF50	664	1	15	8.5	0	__SqTypes | CNutsMovie | __SqTypes | CNutsMovie
+0x003FCF50	664	1	15	8.5	1	__SqTypes | CNutsMovie | __SqTypes | CNutsMovie
 0x003F7450	624	1	15	8.5	1	CLensFlare
-0x003F5E70	2928	1	15	8.5	0	TChipTalk | TChipTalk | TChipTalk | TChipTalk
+0x003F5E70	2928	1	15	8.5	1	TChipTalk | TChipTalk | TChipTalk | TChipTalk
 0x003DDC80	960	1	15	8.5	0	%s%02d | wm_window_index | idle | select_01
 0x003DD340	484	0	17	8.5	0	
 0x003D8630	60	8	1	8.5	0	
-0x003CCB50	2772	0	17	8.5	0	gm_SonicFovAnimPlugin.cpp | gm_SonicFovAnimPlugin.cpp | gm_SonicFovAnimPlugin.cpp | gm_SonicFovAnimPlugin.cpp
+0x003CCB50	2772	0	17	8.5	1	gm_SonicFovAnimPlugin.cpp | gm_SonicFovAnimPlugin.cpp | gm_SonicFovAnimPlugin.cpp | gm_SonicFovAnimPlugin.cpp
 0x003C96A0	664	1	15	8.5	0	__SqTypes | CGameSetting | __SqTypes | CGameSetting
 0x003C9450	428	0	17	8.5	0	__ot | __ca
 0x003C8E90	412	0	17	8.5	0	__ot | __ca
@@ -1951,11 +1951,11 @@ addr	size	callers	callees	score	named	strings
 0x003951E0	520	0	17	8.5	0	
 0x0038A000	336	4	9	8.5	0	
 0x00377170	664	1	15	8.5	0	__SqTypes | CScenarioManager | __SqTypes | CScenarioManager
-0x00372CC0	14592	1	15	8.5	0	CScenarioManager | CScenarioManager | CScenarioManager | CScenarioManager
-0x0035F5D0	696	1	15	8.5	0	CSoundSq | CSoundSq | CSoundSq | CSoundSq
+0x00372CC0	14592	1	15	8.5	1	CScenarioManager | CScenarioManager | CScenarioManager | CScenarioManager
+0x0035F5D0	696	1	15	8.5	1	CSoundSq | CSoundSq | CSoundSq | CSoundSq
 0x0035F3C0	436	0	17	8.5	0	__ot | __ca
-0x0035A000	412	0	17	8.5	0	__ot | __ca
-0x00352350	6284	1	15	8.5	0	CConverse | CConverse | CConverse | CConverse
+0x0035A000	412	0	17	8.5	1	__ot | __ca
+0x00352350	6284	1	15	8.5	1	CConverse | CConverse | CConverse | CConverse
 0x0033F2F0	660	1	15	8.5	0	__SqTypes | __SqTypes | _set | _set
 0x0033D180	408	1	15	8.5	0	
 0x00339D50	496	1	15	8.5	0	index_t_time | total_time | mission_clear | open
@@ -1965,37 +1965,37 @@ addr	size	callers	callees	score	named	strings
 0x0032C620	984	1	15	8.5	0	gm_GimSonicJumpPole.cpp | gm_GimSonicJumpPole.cpp
 0x00321D80	724	0	17	8.5	0	
 0x0031D720	440	1	15	8.5	1	
-0x0031BAB0	448	0	17	8.5	0	__ot | __ca
+0x0031BAB0	448	0	17	8.5	1	__ot | __ca
 0x0031B570	60	8	1	8.5	0	
-0x00317B20	4304	1	15	8.5	0	CVector | CVector | CVector | CVector
-0x003163B0	852	0	17	8.5	0	Invalid arguments CQuaternionSq::SqRotat
-0x00312E00	5252	1	15	8.5	0	CQuaternion | CQuaternion | CQuaternion | CQuaternion
+0x00317B20	4304	1	15	8.5	1	CVector | CVector | CVector | CVector
+0x003163B0	852	0	17	8.5	1	Invalid arguments CQuaternionSq::SqRotat
+0x00312E00	5252	1	15	8.5	1	CQuaternion | CQuaternion | CQuaternion | CQuaternion
 0x00312C00	436	0	17	8.5	0	__ot | __ca
 0x003106B0	1452	1	15	8.5	0	
 0x0030F520	384	1	15	8.5	0	
-0x0030B800	5320	1	15	8.5	0	CMatrix | CMatrix | CMatrix | CMatrix
+0x0030B800	5320	1	15	8.5	1	CMatrix | CMatrix | CMatrix | CMatrix
 0x0030B600	436	0	17	8.5	0	__ot | __ca
 0x00308010	412	0	17	8.5	0	__ot | __ca
 0x00306E00	1272	0	17	8.5	0	fovy_ | near_ | far_ | pos_
-0x00305A40	448	0	17	8.5	0	__ot | __ca
+0x00305A40	448	0	17	8.5	1	__ot | __ca
 0x002E9BD0	552	1	15	8.5	0	
 0x002E94F0	1224	1	15	8.5	0	
-0x002E2E20	2012	1	15	8.5	0	clOneFileSp | clOneFileSp | clOneFileSp | clOneFileSp
+0x002E2E20	2012	1	15	8.5	1	clOneFileSp | clOneFileSp | clOneFileSp | clOneFileSp
 0x002E0B10	696	0	17	8.5	1	touch_water
 0x002D0BB0	1452	1	15	8.5	0	
 0x002D0540	1452	1	15	8.5	0	
-0x002CC640	664	1	15	8.5	0	__SqTypes | WorldMap | __SqTypes | WorldMap
-0x002CC3A0	664	1	15	8.5	0	__SqTypes | clAllOne | __SqTypes | clAllOne
-0x002CC100	664	1	15	8.5	0	__SqTypes | Anim2dDataMan | __SqTypes | Anim2dDataMan
-0x002CBE60	664	1	15	8.5	0	__SqTypes | CPadInfo | __SqTypes | CPadInfo
+0x002CC640	664	1	15	8.5	1	__SqTypes | WorldMap | __SqTypes | WorldMap
+0x002CC3A0	664	1	15	8.5	1	__SqTypes | clAllOne | __SqTypes | clAllOne
+0x002CC100	664	1	15	8.5	1	__SqTypes | Anim2dDataMan | __SqTypes | Anim2dDataMan
+0x002CBE60	664	1	15	8.5	1	__SqTypes | CPadInfo | __SqTypes | CPadInfo
 0x002CBBC0	664	1	15	8.5	0	__SqTypes | TObjCamera | __SqTypes | TObjCamera
 0x002CB920	664	1	15	8.5	0	__SqTypes | float | __SqTypes | float
 0x002C50D0	68	8	1	8.5	0	
 0x002C3340	108	8	1	8.5	0	
 0x002C1850	120	7	3	8.5	0	
-0x002B9E10	3156	1	15	8.5	0	FreeCursor | FreeCursor | FreeCursor | FreeCursor
+0x002B9E10	3156	1	15	8.5	1	FreeCursor | FreeCursor | FreeCursor | FreeCursor
 0x002AF480	728	1	15	8.5	0	
-0x002A0000	2916	1	15	8.5	0	SimpleModel | SimpleModel | SimpleModel | SimpleModel
+0x002A0000	2916	1	15	8.5	1	SimpleModel | SimpleModel | SimpleModel | SimpleModel
 0x00298C50	136	8	1	8.5	0	
 0x00287DA0	88	8	1	8.5	0	
 0x00287BE0	404	5	7	8.5	0	csdmScene.cpp
@@ -2011,11 +2011,11 @@ addr	size	callers	callees	score	named	strings
 0x002516D0	752	1	15	8.5	0	catch_null
 0x0024A870	1288	5	7	8.5	0	
 0x00240000	604	2	13	8.5	0	__SqTypes | __SqTypes | _set | _set
-0x0023FAE0	664	1	15	8.5	0	__SqTypes | MovieManager | __SqTypes | MovieManager
+0x0023FAE0	664	1	15	8.5	1	__SqTypes | MovieManager | __SqTypes | MovieManager
 0x0023C490	448	0	17	8.5	0	__ot | __ca
-0x0021FFA0	44	8	1	8.5	0	
-0x0021DF50	2500	1	15	8.5	0	CAnim2dScene | CAnim2dScene | CAnim2dScene | CAnim2dScene
-0x0021A2A0	4552	1	15	8.5	0	CAnim2dObject | CAnim2dObject | CAnim2dObject | CAnim2dObject
+0x0021FFA0	44	8	1	8.5	1	
+0x0021DF50	2500	1	15	8.5	1	CAnim2dScene | CAnim2dScene | CAnim2dScene | CAnim2dScene
+0x0021A2A0	4552	1	15	8.5	1	CAnim2dObject | CAnim2dObject | CAnim2dObject | CAnim2dObject
 0x002185F0	112	6	5	8.5	0	
 0x00217340	100	6	5	8.5	0	
 0x00214DA0	120	6	5	8.5	0	
@@ -2025,7 +2025,7 @@ addr	size	callers	callees	score	named	strings
 0x0020A520	260	2	13	8.5	0	damage
 0x00208500	1376	0	17	8.5	0	reaction_success | TrickJumpSuccess
 0x00206A10	396	0	17	8.5	0	reaction_jump
-0x001FB890	380	1	15	8.5	0	Couldn't update version, skipping.\n | sys_PhantomUnit.cpp
+0x001FB890	380	1	15	8.5	1	Couldn't update version, skipping.\n | sys_PhantomUnit.cpp
 0x001F7E60	388	5	7	8.5	0	
 0x001F54F0	144	6	5	8.5	0	
 0x001F5460	144	6	5	8.5	0	
@@ -2054,7 +2054,7 @@ addr	size	callers	callees	score	named	strings
 0x000DED40	444	6	5	8.5	0	
 0x000DBC90	56	8	1	8.5	0	
 0x000DAD50	140	7	3	8.5	1	
-0x000D3500	472	0	17	8.5	0	__ot | __ca
+0x000D3500	472	0	17	8.5	1	__ot | __ca
 0x000D1250	544	1	15	8.5	0	
 0x000D0D10	428	1	15	8.5	0	
 0x006EE300	16	8	0	8.0	0	
@@ -2146,7 +2146,7 @@ addr	size	callers	callees	score	named	strings
 0x0040BD70	660	1	14	8.0	0	
 0x00409760	356	2	12	8.0	1	
 0x00400180	1664	5	6	8.0	0	
-0x003FC4F0	708	1	14	8.0	0	CNutsMovie | CNutsMovie | CNutsMovie | CNutsMovie
+0x003FC4F0	708	1	14	8.0	1	CNutsMovie | CNutsMovie | CNutsMovie | CNutsMovie
 0x003FABF0	572	1	14	8.0	0	
 0x003F8670	356	0	16	8.0	0	
 0x003F19F0	552	1	14	8.0	0	
@@ -2154,7 +2154,7 @@ addr	size	callers	callees	score	named	strings
 0x003DDB30	332	4	8	8.0	0	%s%02d | wm_window_index | move_up | move_down
 0x003DB040	1612	4	8	8.0	0	
 0x003D1580	796	1	14	8.0	0	move_motion_L | move_motion_R | gm_GimSonicST2Wall.cpp
-0x003C9070	376	1	14	8.0	0	CGameSetting | CGameSetting | CGameSetting | CGameSetting
+0x003C9070	376	1	14	8.0	1	CGameSetting | CGameSetting | CGameSetting | CGameSetting
 0x003BE4A0	588	1	14	8.0	0	
 0x003BE210	400	1	14	8.0	0	
 0x003BAB40	1072	5	6	8.0	0	
@@ -2203,7 +2203,7 @@ addr	size	callers	callees	score	named	strings
 0x002AF310	52	7	2	8.0	0	
 0x002AF2C0	64	7	2	8.0	0	
 0x002A4650	160	5	6	8.0	0	
-0x002A3970	532	4	8	8.0	0	
+0x002A3970	532	4	8	8.0	1	
 0x002A36E0	268	5	6	8.0	0	
 0x002A3640	160	5	6	8.0	0	
 0x0029CA60	492	0	16	8.0	0	Squat | Squat
@@ -2390,10 +2390,10 @@ addr	size	callers	callees	score	named	strings
 0x003E21F0	628	1	13	7.5	0	%s%02d | wm_window_index | wm_win_capname | change
 0x003E17C0	1272	1	13	7.5	0	wm_win_capname | capname_img02 | wm_win_capname | change
 0x003D1150	428	1	13	7.5	0	
-0x003D0780	280	5	5	7.5	0	
+0x003D0780	280	5	5	7.5	1	
 0x003CF990	360	1	13	7.5	0	
 0x003CF550	348	2	11	7.5	1	
-0x003C8370	820	1	13	7.5	0	ModeSwitch | ModeSwitch | ModeSwitch | ModeSwitch
+0x003C8370	820	1	13	7.5	1	ModeSwitch | ModeSwitch | ModeSwitch | ModeSwitch
 0x003C6D50	564	1	13	7.5	0	
 0x003C2E40	432	1	13	7.5	0	
 0x003C2670	284	5	5	7.5	0	
@@ -2415,23 +2415,23 @@ addr	size	callers	callees	score	named	strings
 0x00384B00	624	0	15	7.5	0	chase | idle
 0x0037F2E0	304	2	11	7.5	0	
 0x0037F260	128	5	5	7.5	0	
-0x0035A1D0	1960	1	13	7.5	0	HeapManager | HeapManager | HeapManager | HeapManager
+0x0035A1D0	1960	1	13	7.5	1	HeapManager | HeapManager | HeapManager | HeapManager
 0x00358B80	988	1	13	7.5	0	
 0x00350DB0	1124	4	7	7.5	0	
 0x0034DD10	60	7	1	7.5	0	
 0x0034D150	2240	1	13	7.5	0	
-0x0032F340	324	5	5	7.5	0	
+0x0032F340	324	5	5	7.5	1	
 0x0032A210	632	0	15	7.5	0	
-0x00307890	608	1	13	7.5	0	__SqTypes | SFreeCameraParam | __SqTypes | SFreeCameraParam
-0x00307630	608	1	13	7.5	0	__SqTypes | float | __SqTypes | float
-0x003073D0	608	1	13	7.5	0	__SqTypes | CVector | __SqTypes | CVector
-0x00305C40	1444	1	13	7.5	0	TObjCamera | TObjCamera | TObjCamera | TObjCamera
+0x00307890	608	1	13	7.5	1	__SqTypes | SFreeCameraParam | __SqTypes | SFreeCameraParam
+0x00307630	608	1	13	7.5	1	__SqTypes | float | __SqTypes | float
+0x003073D0	608	1	13	7.5	1	__SqTypes | CVector | __SqTypes | CVector
+0x00305C40	1444	1	13	7.5	1	TObjCamera | TObjCamera | TObjCamera | TObjCamera
 0x002F1B70	5400	0	15	7.5	1	Debug | AttackGrowingConffience | Power | AttackType
-0x002E52A0	1012	1	13	7.5	0	clAllOne | clAllOne | clAllOne | clAllOne
+0x002E52A0	1012	1	13	7.5	1	clAllOne | clAllOne | clAllOne | clAllOne
 0x002E1810	48	7	1	7.5	0	
 0x002C8120	304	1	13	7.5	0	WorldMap | WorldMap | WorldMap | WorldMap
 0x002C5740	1176	1	13	7.5	0	
-0x002B25A0	328	5	5	7.5	0	
+0x002B25A0	328	5	5	7.5	1	
 0x002A85D0	484	0	15	7.5	0	
 0x002A66B0	124	6	3	7.5	0	
 0x0029C400	476	0	15	7.5	0	Squat | Walk
@@ -2447,7 +2447,7 @@ addr	size	callers	callees	score	named	strings
 0x0023B9F0	588	5	5	7.5	0	PS2_MOV
 0x002384E0	128	6	3	7.5	0	
 0x002340A0	848	2	11	7.5	1	
-0x0022FF50	280	5	5	7.5	0	
+0x0022FF50	280	5	5	7.5	1	
 0x0021D580	384	0	15	7.5	0	
 0x002046F0	164	5	5	7.5	1	
 0x001FC7C0	512	0	15	7.5	0	sys_PhantomUnit.cpp | sys_PhantomUnit.cpp
@@ -2715,11 +2715,11 @@ addr	size	callers	callees	score	named	strings
 0x00238FD0	8	7	0	7.0	0	
 0x00238EF0	8	7	0	7.0	0	
 0x00238B30	8	7	0	7.0	0	
-0x00223730	300	1	12	7.0	0	__ot | __ca
+0x00223730	300	1	12	7.0	1	__ot | __ca
 0x00222AB0	16	7	0	7.0	0	
 0x002206E0	384	1	12	7.0	0	CVector
 0x00220430	340	1	12	7.0	0	CVector
-0x00220260	352	1	12	7.0	0	CAnim2dScene
+0x00220260	352	1	12	7.0	1	CAnim2dScene
 0x00214840	640	1	12	7.0	1	Couldn't update version, skipping.\n | sys_RigidBody.cpp
 0x002147D0	104	6	2	7.0	1	
 0x0020EF40	88	6	2	7.0	0	
@@ -2787,7 +2787,7 @@ addr	size	callers	callees	score	named	strings
 0x0010DEF0	1036	0	14	7.0	1	MissionParam | MissionParam | MissionParam | UniqId
 0x0010CF30	68	7	0	7.0	0	
 0x00106E70	2676	1	12	7.0	0	
-0x000FFD80	496	0	14	7.0	0	
+0x000FFD80	496	0	14	7.0	1	
 0x000FF050	8	7	0	7.0	0	
 0x000FEDA0	64	6	2	7.0	0	
 0x000F68F0	316	2	10	7.0	0	
@@ -2981,7 +2981,7 @@ addr	size	callers	callees	score	named	strings
 0x00359650	1024	3	7	6.5	0	
 0x003513E0	572	0	13	6.5	0	
 0x003502A0	296	2	9	6.5	1	
-0x0034EC90	280	4	5	6.5	0	
+0x0034EC90	280	4	5	6.5	1	
 0x0034C3D0	172	6	1	6.5	0	
 0x0033FCD0	688	1	11	6.5	0	%s%s | .svr
 0x0033F990	828	2	9	6.5	0	.fco | .fte
@@ -2994,7 +2994,7 @@ addr	size	callers	callees	score	named	strings
 0x00321560	312	1	11	6.5	0	CMatrix
 0x003206F0	60	6	1	6.5	0	
 0x0031C6D0	312	1	11	6.5	0	CVector
-0x0031BCB0	1268	1	11	6.5	0	CPadInfo | CPadInfo | CPadInfo | CPadInfo
+0x0031BCB0	1268	1	11	6.5	1	CPadInfo | CPadInfo | CPadInfo | CPadInfo
 0x0031ABA0	312	0	13	6.5	1	
 0x00316EA0	312	1	11	6.5	0	CMatrix
 0x00316250	352	0	13	6.5	0	Invalid arguments CQuaternionSq::SqDiv
@@ -3009,7 +3009,7 @@ addr	size	callers	callees	score	named	strings
 0x002E4350	776	0	13	6.5	0	Invalid arguments clOneFileSp::SqAt
 0x002E2130	32	6	1	6.5	0	
 0x002CDE00	336	4	5	6.5	1	
-0x002CC8E0	696	1	11	6.5	0	vector::assign length error\n | Memory allocation failure
+0x002CC8E0	696	1	11	6.5	1	vector::assign length error\n | Memory allocation failure
 0x002C7C60	352	0	13	6.5	0	
 0x002C4C20	64	6	1	6.5	0	
 0x002C1140	136	6	1	6.5	0	
@@ -3034,7 +3034,7 @@ addr	size	callers	callees	score	named	strings
 0x00279D60	784	0	13	6.5	1	
 0x00274450	84	6	1	6.5	0	
 0x0025B750	248	0	13	6.5	1	
-0x002565A0	280	4	5	6.5	0	
+0x002565A0	280	4	5	6.5	1	
 0x00248930	356	3	7	6.5	0	
 0x002437A0	116	5	3	6.5	0	
 0x002429F0	392	0	13	6.5	0	
@@ -3069,7 +3069,7 @@ addr	size	callers	callees	score	named	strings
 0x001B41A0	532	0	13	6.5	0	SquatToStand | Sliding | SquatWalk
 0x001B3AE0	264	0	13	6.5	0	Sliding
 0x0019EB60	468	2	9	6.5	0	gm_CSonicStatePluginBoost.cpp
-0x00196550	3132	1	11	6.5	0	Gravity | AirDrag | ForwardPath | CheckDead
+0x00196550	3132	1	11	6.5	1	Gravity | AirDrag | ForwardPath | CheckDead
 0x00194E00	1220	1	11	6.5	0	Standard | OutOfControl | OutOfStick | KeepRunning
 0x001936D0	524	2	9	6.5	0	
 0x001934C0	524	2	9	6.5	0	
@@ -3105,7 +3105,7 @@ addr	size	callers	callees	score	named	strings
 0x000E0CC0	768	1	11	6.5	0	
 0x000D9B00	216	4	5	6.5	0	
 0x000D9650	204	4	5	6.5	0	
-0x000D3760	1268	1	11	6.5	0	FadeAdaptor | FadeAdaptor | FadeAdaptor | FadeAdaptor
+0x000D3760	1268	1	11	6.5	1	FadeAdaptor | FadeAdaptor | FadeAdaptor | FadeAdaptor
 0x006F40A0	28	6	0	6.0	0	
 0x006F2F28	180	4	4	6.0	0	
 0x006F2EE8	64	5	2	6.0	0	
@@ -3392,7 +3392,7 @@ addr	size	callers	callees	score	named	strings
 0x00298CE0	280	6	0	6.0	0	
 0x00298870	100	5	2	6.0	0	
 0x0028FB40	164	4	4	6.0	0	
-0x00287970	616	1	10	6.0	0	csdmScene.cpp
+0x00287970	616	1	10	6.0	1	csdmScene.cpp
 0x00287840	8	6	0	6.0	0	
 0x00287810	12	6	0	6.0	0	
 0x00281F80	568	1	10	6.0	1	csdmNode.cpp
@@ -3486,7 +3486,7 @@ addr	size	callers	callees	score	named	strings
 0x00160510	128	4	4	6.0	0	_RefCountedPtr out of memory
 0x001602B0	192	3	6	6.0	0	call to empty boost::function | call to empty boost::function
 0x0015E8F0	296	3	6	6.0	0	
-0x0015CF90	368	1	10	6.0	0	std_stream | std_stream | stream | std_stream
+0x0015CF90	368	1	10	6.0	1	std_stream | std_stream | stream | std_stream
 0x00158720	248	1	10	6.0	0	std_blob
 0x00156B10	608	2	8	6.0	0	null cannot be used as index | trying to modify a class that has alread | the property '%s' already exists | indexing %s with %s
 0x0014F6F0	1928	1	10	6.0	0	_nexti returned an invalid idx | _nexti failed | cannot iterate %s
@@ -3680,7 +3680,7 @@ addr	size	callers	callees	score	named	strings
 0x0042A1A0	360	0	11	5.5	0	
 0x00429010	288	0	11	5.5	0	
 0x00427E90	308	3	5	5.5	0	
-0x00427D70	280	3	5	5.5	0	
+0x00427D70	280	3	5	5.5	1	
 0x00426E50	200	2	7	5.5	0	
 0x0041E630	468	1	9	5.5	1	
 0x00416950	108	4	3	5.5	0	
@@ -3711,13 +3711,13 @@ addr	size	callers	callees	score	named	strings
 0x003D7220	292	2	7	5.5	1	
 0x003D3A20	412	4	3	5.5	0	
 0x003D23B0	332	0	11	5.5	0	Walk | Bobsleigh
-0x003D20C0	324	3	5	5.5	0	
+0x003D20C0	324	3	5	5.5	1	
 0x003D14C0	180	1	9	5.5	0	
 0x003D1330	388	1	9	5.5	0	
 0x003D1040	204	1	9	5.5	0	
 0x003C91F0	344	0	11	5.5	0	__ot
 0x003C86B0	344	0	11	5.5	0	__ot
-0x003C6540	280	3	5	5.5	0	
+0x003C6540	280	3	5	5.5	1	
 0x003C35A0	304	1	9	5.5	0	
 0x003B9930	760	1	9	5.5	0	ctrl_info_01 | ctrl_info_00 | select | idle
 0x003B94B0	428	2	7	5.5	0	window_01 | sysinfo01 | close | window_01
@@ -3865,15 +3865,15 @@ addr	size	callers	callees	score	named	strings
 0x002BAE90	344	0	11	5.5	0	__ot
 0x002BAD30	344	0	11	5.5	0	__ot
 0x002BABD0	344	0	11	5.5	0	__ot
-0x002B7270	280	3	5	5.5	0	
-0x002B7150	280	3	5	5.5	0	
+0x002B7270	280	3	5	5.5	1	
+0x002B7150	280	3	5	5.5	1	
 0x002ABE10	536	1	9	5.5	0	
 0x002AA810	808	0	11	5.5	0	
 0x002A9E70	536	3	5	5.5	0	
 0x002A9120	280	0	11	5.5	0	
 0x002A67A0	140	3	5	5.5	0	
-0x002A2780	44	5	1	5.5	0	
-0x002A2750	44	5	1	5.5	0	
+0x002A2780	44	5	1	5.5	1	
+0x002A2750	44	5	1	5.5	1	
 0x002A1510	344	0	11	5.5	0	__ot
 0x002A1250	344	0	11	5.5	0	__ot
 0x002A10F0	344	0	11	5.5	0	__ot
@@ -3928,7 +3928,7 @@ addr	size	callers	callees	score	named	strings
 0x00238D70	324	2	7	5.5	0	
 0x00238770	268	3	5	5.5	0	
 0x00231AE0	268	3	5	5.5	0	
-0x002300E0	280	3	5	5.5	0	
+0x002300E0	280	3	5	5.5	1	
 0x0022EA60	780	1	9	5.5	1	
 0x0022D050	748	2	7	5.5	1	
 0x0022AF70	148	2	7	5.5	0	
@@ -3958,7 +3958,7 @@ addr	size	callers	callees	score	named	strings
 0x0021B9F0	344	0	11	5.5	0	__ot
 0x0021B890	344	0	11	5.5	0	__ot
 0x0021B730	344	0	11	5.5	0	__ot
-0x0021B5D0	344	0	11	5.5	0	__ot
+0x0021B5D0	344	0	11	5.5	1	__ot
 0x0021B470	344	0	11	5.5	0	__ot
 0x00219E20	108	4	3	5.5	1	
 0x00218700	648	1	9	5.5	0	
@@ -3989,7 +3989,7 @@ addr	size	callers	callees	score	named	strings
 0x001E9BC0	528	1	9	5.5	0	
 0x001E9700	312	3	5	5.5	0	
 0x001E9430	300	3	5	5.5	0	
-0x001E8950	272	3	5	5.5	0	
+0x001E8950	272	3	5	5.5	1	
 0x001E51D0	620	1	9	5.5	0	
 0x001E4CE0	68	4	3	5.5	0	
 0x001E4A90	392	0	11	5.5	0	SpinStarting | Boost
@@ -4001,7 +4001,7 @@ addr	size	callers	callees	score	named	strings
 0x001D7B20	608	2	7	5.5	0	
 0x001D7330	428	1	9	5.5	0	
 0x001D0340	2588	1	9	5.5	1	
-0x001CF240	280	3	5	5.5	0	
+0x001CF240	280	3	5	5.5	1	
 0x001BFB80	420	1	9	5.5	0	
 0x001BB6D0	740	0	11	5.5	1	Fall | Land | Fall
 0x001B9DB0	324	0	11	5.5	0	stomping
@@ -4022,7 +4022,7 @@ addr	size	callers	callees	score	named	strings
 0x00168500	256	4	3	5.5	0	
 0x001640C0	92	5	1	5.5	0	
 0x00160AF0	48	5	1	5.5	0	
-0x0015D540	856	0	11	5.5	0	not enough paramters for the given forma | string expected for the specified format | integer expected for the specified forma | float expected for the specified format
+0x0015D540	856	0	11	5.5	1	not enough paramters for the given forma | string expected for the specified format | integer expected for the specified forma | float expected for the specified format
 0x0015C020	120	5	1	5.5	0	
 0x0015B5A0	616	1	9	5.5	0	
 0x00159120	476	2	7	5.5	0	io error | Unrecognozed ecoding | cannot open the file
@@ -4166,7 +4166,7 @@ addr	size	callers	callees	score	named	strings
 0x00585ED0	152	5	0	5.0	0	
 0x0055D050	760	4	2	5.0	0	LtBvTree | StQueryTree | rrowPhase | StNarrowPhase
 0x0055CD30	736	4	2	5.0	0	LtBvTree | StQueryTree | rrowPhase | StNarrowPhase
-0x0055AD50	6728	2	6	5.0	0	LtBvTree | StQueryTree | rrowPhase | rrowPhase
+0x0055AD50	6728	2	6	5.0	1	LtBvTree | StQueryTree | rrowPhase | rrowPhase
 0x00559380	3160	1	8	5.0	0	TtGetNextJob | TtWaitForSignal
 0x005565B0	200	4	2	5.0	1	
 0x00555C50	72	4	2	5.0	0	
@@ -4312,8 +4312,8 @@ addr	size	callers	callees	score	named	strings
 0x00442B20	464	1	8	5.0	0	mcp_so_start | mcp_ev_start | ctrl_info | open
 0x00442840	320	1	8	5.0	0	ctrl_info | mcp_ev_start | ctrl_info | close
 0x0043CE50	240	3	4	5.0	0	load_etc/npctalk_base.one | %s%s | ONE_PS2\
-0x0043BFD0	264	1	8	5.0	0	constructor
-0x00439220	264	1	8	5.0	0	constructor
+0x0043BFD0	264	1	8	5.0	1	constructor
+0x00439220	264	1	8	5.0	1	constructor
 0x004349B0	468	0	10	5.0	1	
 0x00433970	392	1	8	5.0	0	
 0x00432BF0	208	1	8	5.0	0	
@@ -4374,7 +4374,7 @@ addr	size	callers	callees	score	named	strings
 0x003D0DA0	412	0	10	5.0	1	
 0x003CF6B0	408	0	10	5.0	1	
 0x003CE7E0	320	0	10	5.0	0	
-0x003CD630	284	2	6	5.0	0	
+0x003CD630	284	2	6	5.0	1	
 0x003CB0F0	376	1	8	5.0	0	
 0x003C9A10	248	2	6	5.0	0	
 0x003C9350	248	1	8	5.0	0	constructor
@@ -4517,7 +4517,7 @@ addr	size	callers	callees	score	named	strings
 0x0029F5C0	348	0	10	5.0	1	
 0x0029F010	372	1	8	5.0	0	.?nm
 0x0029D780	460	1	8	5.0	0	
-0x0029A4F0	284	2	6	5.0	0	
+0x0029A4F0	284	2	6	5.0	1	
 0x00299DC0	8	5	0	5.0	0	
 0x00297800	992	2	6	5.0	0	gm_CameraChanger.cpp | gm_CameraChanger.cpp | gm_CameraChanger.cpp
 0x002904A0	168	4	2	5.0	1	
@@ -4634,7 +4634,7 @@ addr	size	callers	callees	score	named	strings
 0x001B5740	252	0	10	5.0	0	
 0x001B3EC0	180	0	10	5.0	0	Sliding
 0x0019F300	408	2	6	5.0	0	
-0x0019CDC0	3300	1	8	5.0	0	Boost | Water | KeepRunning | PathKeepRun
+0x0019CDC0	3300	1	8	5.0	1	Boost | Water | KeepRunning | PathKeepRun
 0x00193BD0	620	2	6	5.0	0	
 0x00192E40	300	2	6	5.0	0	
 0x00192100	552	1	8	5.0	0	
@@ -4680,8 +4680,8 @@ addr	size	callers	callees	score	named	strings
 0x0013EF10	164	5	0	5.0	0	
 0x001391D0	100	4	2	5.0	0	
 0x00122000	1780	2	6	5.0	0	
-0x0011D160	332	1	8	5.0	0	_version_ | Squirrel 2.1.2 stable | _charsize_ | _intsize_
-0x0011C870	8	5	0	5.0	0	
+0x0011D160	332	1	8	5.0	1	_version_ | Squirrel 2.1.2 stable | _charsize_ | _intsize_
+0x0011C870	8	5	0	5.0	1	
 0x0011A180	604	1	8	5.0	0	not enough params in the stack | wrong argument type, expected '%s' got '
 0x00119F50	548	1	8	5.0	0	delagate cycle | unexpected type %s | unexpected type %s | unexpected type %s
 0x00118F30	12	5	0	5.0	0	
@@ -4906,7 +4906,7 @@ addr	size	callers	callees	score	named	strings
 0x00491E50	188	0	9	4.5	0	
 0x00488370	672	0	9	4.5	0	
 0x00486130	104	1	7	4.5	0	
-0x00484AD0	280	2	5	4.5	0	
+0x00484AD0	280	2	5	4.5	1	
 0x00483BA0	228	1	7	4.5	0	
 0x00480C10	200	0	9	4.5	1	
 0x0047D3F0	224	0	9	4.5	0	Invalid arguments TTalkQTE::SQ_SetEffect | Invalid arguments TTalkQTE::SQ_SetEffect | ui_cap_battle
@@ -4955,7 +4955,7 @@ addr	size	callers	callees	score	named	strings
 0x0042EBE0	328	0	9	4.5	0	
 0x0042EB30	176	0	9	4.5	0	
 0x0042B7E0	332	1	7	4.5	0	
-0x00428350	296	2	5	4.5	0	
+0x00428350	296	2	5	4.5	1	
 0x00426890	788	2	5	4.5	0	
 0x00423290	504	1	7	4.5	0	sonic_stage | evil_stage | decide | idle
 0x00422FA0	196	1	7	4.5	0	
@@ -5010,8 +5010,8 @@ addr	size	callers	callees	score	named	strings
 0x003CF330	216	0	9	4.5	0	index out of range of bitset::set
 0x003CF250	216	0	9	4.5	0	index out of range of bitset::set
 0x003CEAC0	240	1	7	4.5	1	
-0x003CE000	280	2	5	4.5	0	
-0x003CD7E0	264	2	5	4.5	0	
+0x003CE000	280	2	5	4.5	1	
+0x003CD7E0	264	2	5	4.5	1	
 0x003CAFC0	300	1	7	4.5	0	
 0x003CADA0	544	1	7	4.5	0	cp_boost | boost_pos_lu | cp_boost | boost_pos_lu
 0x003C7B00	160	0	9	4.5	1	
@@ -5023,7 +5023,7 @@ addr	size	callers	callees	score	named	strings
 0x003BE8B0	292	0	9	4.5	0	Walk | IsKeepMotion | void | bool
 0x003BBFA0	284	1	7	4.5	0	
 0x003B87D0	108	1	7	4.5	0	
-0x003B7560	296	2	5	4.5	0	
+0x003B7560	296	2	5	4.5	1	
 0x003B6A00	452	1	7	4.5	0	cp_qte_slide | cp_qte_slide | cp_qte_slide | cp_qte_slide
 0x003B65B0	452	1	7	4.5	0	cp_qte_qs | cp_qte_qs | cp_qte_qs | cp_qte_qs
 0x003B6210	928	0	9	4.5	0	LEFT | idle02_etc | idle01_etc | idle02_wii
@@ -5053,7 +5053,7 @@ addr	size	callers	callees	score	named	strings
 0x0039B510	404	4	1	4.5	0	
 0x00399700	316	1	7	4.5	0	
 0x003989F0	284	2	5	4.5	0	
-0x00395C30	280	2	5	4.5	0	
+0x00395C30	280	2	5	4.5	1	
 0x00394530	292	0	9	4.5	1	
 0x003934F0	300	0	9	4.5	0	
 0x00392DD0	172	0	9	4.5	0	
@@ -5119,11 +5119,11 @@ addr	size	callers	callees	score	named	strings
 0x0031B5B0	72	4	1	4.5	0	
 0x0031AAD0	200	0	9	4.5	0	x = %f, y = %f, z = %f
 0x00316B90	52	4	1	4.5	0	
-0x00316070	44	4	1	4.5	0	
+0x00316070	44	4	1	4.5	1	
 0x00315A20	212	0	9	4.5	0	x = %f, y = %f, z = %f, w = %f
 0x00310E80	464	1	7	4.5	0	
 0x0030FA80	152	3	3	4.5	0	
-0x0030FA20	44	4	1	4.5	0	
+0x0030FA20	44	4	1	4.5	1	
 0x0030E550	356	0	9	4.5	0	m00 = %f, m01 = %f, m02 = %f, m03 = %f,\
 0x0030A0C0	488	0	9	4.5	0	none
 0x003090A0	180	1	7	4.5	0	
@@ -5176,7 +5176,7 @@ addr	size	callers	callees	score	named	strings
 0x002A2FC0	208	4	1	4.5	0	
 0x0029CD30	252	0	9	4.5	0	Squat
 0x0029B9B0	224	1	7	4.5	0	
-0x0029A610	284	2	5	4.5	0	
+0x0029A610	284	2	5	4.5	1	
 0x00290820	336	1	7	4.5	0	EaseTime
 0x0028FD00	296	4	1	4.5	0	
 0x00289450	484	1	7	4.5	0	csdAccess.cpp | csdAccess.cpp
@@ -5222,7 +5222,7 @@ addr	size	callers	callees	score	named	strings
 0x00221560	616	1	7	4.5	0	
 0x002211F0	616	1	7	4.5	0	
 0x0021DC30	200	0	9	4.5	0	
-0x0021CDE0	728	0	9	4.5	0	ENDSTOP | ENDDELETE | REPEAT | REVERSE_ENDSTOP
+0x0021CDE0	728	0	9	4.5	1	ENDSTOP | ENDDELETE | REPEAT | REVERSE_ENDSTOP
 0x00219DE0	56	4	1	4.5	0	
 0x00219DA0	48	4	1	4.5	0	
 0x00219D00	92	4	1	4.5	1	
@@ -5249,7 +5249,7 @@ addr	size	callers	callees	score	named	strings
 0x001F0030	564	0	9	4.5	0	sys_EntityUnit.cpp
 0x001EFBE0	192	2	5	4.5	0	
 0x001E95D0	300	2	5	4.5	0	
-0x001E8750	272	2	5	4.5	0	
+0x001E8750	272	2	5	4.5	1	
 0x001E7210	144	2	5	4.5	0	Standard | ForwardPath | Standard
 0x001E3B50	324	1	7	4.5	0	
 0x001E3750	184	2	5	4.5	0	
@@ -5271,7 +5271,7 @@ addr	size	callers	callees	score	named	strings
 0x001B36A0	264	2	5	4.5	0	
 0x0019F180	264	2	5	4.5	0	
 0x0019F000	264	2	5	4.5	0	
-0x001928F0	272	2	5	4.5	0	
+0x001928F0	272	2	5	4.5	1	
 0x00192330	172	1	7	4.5	0	Walk
 0x00190040	432	1	7	4.5	0	
 0x00186730	424	0	9	4.5	0	
@@ -5313,7 +5313,7 @@ addr	size	callers	callees	score	named	strings
 0x00123870	1020	1	7	4.5	0	
 0x001236B0	444	1	7	4.5	0	
 0x001235B0	244	1	7	4.5	0	
-0x0011C9E0	424	0	9	4.5	0	func | unknown | line | locals
+0x0011C9E0	424	0	9	4.5	1	func | unknown | line | locals
 0x0011C7D0	88	3	3	4.5	0	
 0x00117730	560	0	9	4.5	0	not enough params in the stack | wrong argument type, expected '%s' got ' | empty array
 0x00116810	396	2	5	4.5	0	
@@ -5615,12 +5615,12 @@ addr	size	callers	callees	score	named	strings
 0x004E6970	772	1	6	4.0	1	
 0x004E3E10	156	1	6	4.0	1	
 0x004E1600	636	0	8	4.0	0	
-0x004E0690	224	0	8	4.0	0	Render
+0x004E0690	224	0	8	4.0	1	Render
 0x004DFEE0	608	1	6	4.0	0	
 0x004DF9F0	472	0	8	4.0	0	
 0x004DEAB0	608	1	6	4.0	0	
 0x004DE990	288	2	4	4.0	0	
-0x004DCDE0	1572	0	8	4.0	0	DGShakeCam | BackToX | BackToZ | BackToY
+0x004DCDE0	1572	0	8	4.0	1	DGShakeCam | BackToX | BackToZ | BackToY
 0x004DBC00	352	0	8	4.0	0	gm_CSonicStateAirBoostLinear.cpp
 0x004DBAA0	344	0	8	4.0	0	Walk | Grind
 0x004D7D10	248	0	8	4.0	0	index out of range of bitset::set
@@ -5781,7 +5781,7 @@ addr	size	callers	callees	score	named	strings
 0x003FC1F0	8	4	0	4.0	0	
 0x003FBD80	24	4	0	4.0	0	
 0x003FB090	256	1	6	4.0	0	
-0x003FAF20	364	1	6	4.0	0	
+0x003FAF20	364	1	6	4.0	1	
 0x003F6FC0	272	0	8	4.0	0	Invalid arguments TChipTalk::SQ_SetTextD | Invalid arguments TChipTalk::SQ_SetTextD | *.fco | *.fte
 0x003F4700	188	1	6	4.0	0	
 0x003F38A0	268	0	8	4.0	1	
@@ -5830,7 +5830,7 @@ addr	size	callers	callees	score	named	strings
 0x003C71F0	256	1	6	4.0	0	
 0x003C7080	364	1	6	4.0	0	
 0x003C69F0	212	0	8	4.0	0	Render
-0x003C6660	320	1	6	4.0	0	
+0x003C6660	320	1	6	4.0	1	
 0x003C1170	380	0	8	4.0	0	gm_GimEvilShutter.cpp
 0x003C06A0	316	1	6	4.0	0	
 0x003BF880	348	1	6	4.0	1	
@@ -5952,7 +5952,7 @@ addr	size	callers	callees	score	named	strings
 0x00311A10	1272	1	6	4.0	0	
 0x00310D20	316	1	6	4.0	0	ios_base failure in clear\n
 0x0030A740	136	2	4	4.0	0	
-0x00309E30	408	0	8	4.0	0	none
+0x00309E30	408	0	8	4.0	1	none
 0x003091E0	196	0	8	4.0	0	Invalid argument type Standard::abs
 0x00306C10	492	0	8	4.0	0	
 0x00303F30	312	3	2	4.0	0	Damage | Life | Effect_ID | Wall
@@ -6011,7 +6011,7 @@ addr	size	callers	callees	score	named	strings
 0x002A2EB0	272	2	4	4.0	0	vector::assign length error\n | Memory allocation failure
 0x002A2C20	652	1	6	4.0	0	
 0x002A24D0	508	0	8	4.0	0	
-0x002A1CA0	808	0	8	4.0	0	Invalid arguments SimpleModel::SqPlay
+0x002A1CA0	808	0	8	4.0	1	Invalid arguments SimpleModel::SqPlay
 0x002A1990	780	0	8	4.0	0	Invalid arguments SimpleModel::SqOpen
 0x0029FDC0	8	4	0	4.0	0	
 0x0029FAA0	248	0	8	4.0	0	
@@ -6241,7 +6241,7 @@ addr	size	callers	callees	score	named	strings
 0x001597A0	52	3	2	4.0	0	
 0x001594F0	292	1	6	4.0	0	file | std_file | stdout | stdin
 0x00159420	204	0	8	4.0	0	
-0x00158C50	440	0	8	4.0	0	cannot open file | wrong parameter | cannot create blob with negative size
+0x00158C50	440	0	8	4.0	1	cannot open file | wrong parameter | cannot create blob with negative size
 0x00158390	292	0	8	4.0	0	cannot create blob with negative size | cannot create blob with negative size
 0x00154F10	436	2	4	4.0	0	
 0x0014FFE0	1024	1	6	4.0	0	
@@ -6434,16 +6434,16 @@ addr	size	callers	callees	score	named	strings
 0x006A13A8	172	1	5	3.5	1	E9081901:illigal parameter fname=null.(a
 0x0069C2B8	436	3	1	3.5	0	
 0x00696EC8	280	3	1	3.5	0	
-0x00694C60	280	1	5	3.5	0	
+0x00694C60	280	1	5	3.5	1	
 0x006949C0	496	0	7	3.5	0	ReactionParabolical
 0x00694690	168	0	7	3.5	1	
-0x00693160	296	1	5	3.5	0	
-0x00693030	296	1	5	3.5	0	
-0x00692F00	296	1	5	3.5	0	
-0x00692D60	296	1	5	3.5	0	
+0x00693160	296	1	5	3.5	1	
+0x00693030	296	1	5	3.5	1	
+0x00692F00	296	1	5	3.5	1	
+0x00692D60	296	1	5	3.5	1	
 0x00692BC0	304	1	5	3.5	0	
-0x00692AA0	280	1	5	3.5	0	
-0x00692910	280	1	5	3.5	0	
+0x00692AA0	280	1	5	3.5	1	
+0x00692910	280	1	5	3.5	1	
 0x00691EC0	556	2	3	3.5	0	OPEN | gm_GimSonicCollision2.cpp | gm_GimSonicCollision2.cpp
 0x0068F2E0	188	0	7	3.5	0	
 0x0068EE10	208	1	5	3.5	0	
@@ -6531,7 +6531,7 @@ addr	size	callers	callees	score	named	strings
 0x005E0D50	80	3	1	3.5	0	
 0x005E0370	504	0	7	3.5	0	
 0x005DAD30	224	3	1	3.5	0	
-0x005DA850	196	3	1	3.5	0	
+0x005DA850	196	3	1	3.5	1	
 0x005D8980	84	3	1	3.5	1	
 0x005D7870	244	3	1	3.5	1	
 0x005D2FA0	88	3	1	3.5	1	
@@ -6615,7 +6615,7 @@ addr	size	callers	callees	score	named	strings
 0x004D65B0	336	1	5	3.5	0	
 0x004D3D80	124	1	5	3.5	0	
 0x004D2C60	264	1	5	3.5	0	
-0x004CE220	1024	2	3	3.5	0	
+0x004CE220	1024	2	3	3.5	1	
 0x004CE110	160	1	5	3.5	1	
 0x004CDFC0	172	1	5	3.5	0	
 0x004C9DD0	96	1	5	3.5	0	
@@ -6759,7 +6759,7 @@ addr	size	callers	callees	score	named	strings
 0x003F54C0	260	1	5	3.5	0	cp_info_win_position01 | td_lu | cp_info_win_position02 | td_lu
 0x003F4660	52	3	1	3.5	0	
 0x003F2720	132	2	3	3.5	0	
-0x003F10F0	296	1	5	3.5	0	
+0x003F10F0	296	1	5	3.5	1	
 0x003F0540	216	1	5	3.5	1	
 0x003F0440	252	1	5	3.5	0	
 0x003F02F0	204	1	5	3.5	0	
@@ -6767,7 +6767,7 @@ addr	size	callers	callees	score	named	strings
 0x003EF110	140	0	7	3.5	0	
 0x003EEC40	160	0	7	3.5	1	
 0x003EE860	204	0	7	3.5	0	
-0x003EE540	296	1	5	3.5	0	
+0x003EE540	296	1	5	3.5	1	
 0x003ED6F0	304	2	3	3.5	0	
 0x003EAEF0	192	2	3	3.5	0	
 0x003EA890	376	0	7	3.5	1	
@@ -6795,8 +6795,8 @@ addr	size	callers	callees	score	named	strings
 0x003CDEF0	268	1	5	3.5	0	
 0x003CDD70	268	1	5	3.5	0	
 0x003CDBF0	268	1	5	3.5	0	
-0x003CDAE0	264	1	5	3.5	0	
-0x003CD960	264	1	5	3.5	0	
+0x003CDAE0	264	1	5	3.5	1	
+0x003CD960	264	1	5	3.5	1	
 0x003CC740	1024	0	7	3.5	1	gm_SonicFovAnimPlugin.cpp | gm_SonicFovAnimPlugin.cpp | gm_SonicFovAnimPlugin.cpp
 0x003CB610	588	1	5	3.5	0	cp_mp | pos_lu | cp_mp | pos_lu
 0x003CB420	496	1	5	3.5	0	cp_mp | pos_lu | cp_mp | pos_lu
@@ -6815,8 +6815,8 @@ addr	size	callers	callees	score	named	strings
 0x003C1520	192	0	7	3.5	0	
 0x003C0E90	728	0	7	3.5	0	gm_GimEvilShutter.cpp | gm_GimEvilShutter.cpp
 0x003BEC70	120	0	7	3.5	0	
-0x003BB080	264	1	5	3.5	0	
-0x003BAF70	264	1	5	3.5	0	
+0x003BB080	264	1	5	3.5	1	
+0x003BAF70	264	1	5	3.5	1	
 0x003B7700	304	1	5	3.5	0	
 0x003B5FA0	364	0	7	3.5	1	
 0x003B3130	148	2	3	3.5	0	thx_playing | open | thx_playing
@@ -6847,12 +6847,12 @@ addr	size	callers	callees	score	named	strings
 0x003948C0	260	1	5	3.5	0	
 0x003908C0	320	1	5	3.5	0	
 0x00390720	296	1	5	3.5	0	
-0x003905F0	296	1	5	3.5	0	
+0x003905F0	296	1	5	3.5	1	
 0x00390280	288	1	5	3.5	0	
-0x0038FFD0	280	1	5	3.5	0	
-0x0038FE40	280	1	5	3.5	0	
-0x0038FCB0	280	1	5	3.5	0	
-0x0038FB20	280	1	5	3.5	0	
+0x0038FFD0	280	1	5	3.5	1	
+0x0038FE40	280	1	5	3.5	1	
+0x0038FCB0	280	1	5	3.5	1	
+0x0038FB20	280	1	5	3.5	1	
 0x0038D5A0	252	1	5	3.5	0	
 0x0038D440	336	1	5	3.5	0	
 0x0038C5B0	124	1	5	3.5	0	
@@ -6927,7 +6927,7 @@ addr	size	callers	callees	score	named	strings
 0x0033ED40	220	1	5	3.5	0	
 0x0033DB60	276	1	5	3.5	0	
 0x0033D700	68	1	5	3.5	0	
-0x0033C380	280	1	5	3.5	0	
+0x0033C380	280	1	5	3.5	1	
 0x0033C0D0	236	1	5	3.5	0	bg_effect | open_gy2_out | bg_effect | so_res_window
 0x0033B070	268	0	7	3.5	1	
 0x003381B0	320	0	7	3.5	0	
@@ -6939,12 +6939,12 @@ addr	size	callers	callees	score	named	strings
 0x00331B20	344	2	3	3.5	0	mn_Result.cpp
 0x0032FDE0	160	2	3	3.5	0	Fall
 0x0032F1A0	300	1	5	3.5	0	
-0x0032F010	280	1	5	3.5	0	
+0x0032F010	280	1	5	3.5	1	
 0x0032E1F0	88	1	5	3.5	0	
 0x0032C560	128	0	7	3.5	0	
 0x0032C3E0	128	0	7	3.5	0	
 0x0032A710	260	1	5	3.5	0	
-0x00329E50	280	1	5	3.5	0	
+0x00329E50	280	1	5	3.5	1	
 0x003282C0	132	1	5	3.5	0	
 0x003220B0	208	0	7	3.5	0	
 0x003219E0	152	0	7	3.5	0	WallJumpReady
@@ -6960,14 +6960,14 @@ addr	size	callers	callees	score	named	strings
 0x0031E060	360	1	5	3.5	0	gm_PyramidCatch.cpp
 0x0031A7A0	452	0	7	3.5	0	
 0x00311F10	292	1	5	3.5	0	
-0x0030FA50	44	3	1	3.5	0	
+0x0030FA50	44	3	1	3.5	1	
 0x0030F920	256	0	7	3.5	0	
 0x0030F820	256	0	7	3.5	0	
 0x0030EE10	1288	0	7	3.5	0	
 0x0030E6E0	1836	0	7	3.5	0	
 0x0030B080	48	3	1	3.5	0	
-0x00307330	44	3	1	3.5	0	
-0x00307300	44	3	1	3.5	0	
+0x00307330	44	3	1	3.5	1	
+0x00307300	44	3	1	3.5	1	
 0x002FE500	1300	1	5	3.5	0	vector::insert length error\n | Memory allocation failure
 0x002FDFE0	1300	1	5	3.5	0	vector::insert length error\n | Memory allocation failure
 0x002FD780	108	1	5	3.5	0	
@@ -7049,8 +7049,8 @@ addr	size	callers	callees	score	named	strings
 0x002AF8B0	236	1	5	3.5	0	
 0x002AF1D0	240	1	5	3.5	0	
 0x002AEAF0	52	3	1	3.5	0	
-0x002AE2A0	272	1	5	3.5	0	
-0x002ADF70	264	1	5	3.5	0	
+0x002AE2A0	272	1	5	3.5	1	
+0x002ADF70	264	1	5	3.5	1	
 0x002AB410	600	0	7	3.5	0	
 0x002A96F0	164	1	5	3.5	1	
 0x002A9480	180	0	7	3.5	1	
@@ -7095,7 +7095,7 @@ addr	size	callers	callees	score	named	strings
 0x00278830	64	3	1	3.5	0	
 0x00278330	204	0	7	3.5	0	
 0x00278260	200	2	3	3.5	0	
-0x002755A0	296	1	5	3.5	0	
+0x002755A0	296	1	5	3.5	1	
 0x00275410	284	1	5	3.5	0	
 0x00274F70	264	1	5	3.5	0	
 0x00271580	380	0	7	3.5	0	
@@ -7105,8 +7105,8 @@ addr	size	callers	callees	score	named	strings
 0x0025BA50	152	0	7	3.5	1	
 0x0025B940	248	0	7	3.5	1	
 0x0025AE30	124	1	5	3.5	1	
-0x00256A50	296	1	5	3.5	0	
-0x002568C0	280	1	5	3.5	0	
+0x00256A50	296	1	5	3.5	1	
+0x002568C0	280	1	5	3.5	1	
 0x002530D0	312	2	3	3.5	0	
 0x00251A00	572	1	5	3.5	0	
 0x00251280	176	2	3	3.5	0	
@@ -7127,8 +7127,8 @@ addr	size	callers	callees	score	named	strings
 0x00238FE0	384	2	3	3.5	0	
 0x002369C0	1300	1	5	3.5	0	vector::insert length error\n | Memory allocation failure
 0x002327A0	364	0	7	3.5	1	
-0x00230400	296	1	5	3.5	0	
-0x00230270	280	1	5	3.5	0	
+0x00230400	296	1	5	3.5	1	
+0x00230270	280	1	5	3.5	1	
 0x0022ED70	524	0	7	3.5	0	
 0x0022D450	640	1	5	3.5	1	
 0x0022C170	564	1	5	3.5	0	
@@ -7175,7 +7175,7 @@ addr	size	callers	callees	score	named	strings
 0x001FD630	316	0	7	3.5	0	
 0x001FC080	140	2	3	3.5	0	
 0x001FBF60	248	0	7	3.5	0	
-0x001FBC00	272	0	7	3.5	0	
+0x001FBC00	272	0	7	3.5	1	
 0x001FAF80	244	0	7	3.5	0	
 0x001FABB0	312	1	5	3.5	0	
 0x001FA6D0	356	1	5	3.5	0	
@@ -7206,9 +7206,9 @@ addr	size	callers	callees	score	named	strings
 0x001E9F30	160	3	1	3.5	0	
 0x001E9290	300	1	5	3.5	0	
 0x001E8FE0	284	1	5	3.5	0	
-0x001E8E50	280	1	5	3.5	0	
+0x001E8E50	280	1	5	3.5	1	
 0x001E8CD0	264	1	5	3.5	0	
-0x001E8B50	264	1	5	3.5	0	
+0x001E8B50	264	1	5	3.5	1	
 0x001E8230	384	1	5	3.5	0	gm_CSonicContext.cpp
 0x001E7150	184	1	5	3.5	0	ForwardAutoRun | ForwardPath | ForwardAutoRunConst
 0x001E6220	1136	1	5	3.5	0	gm_CSonicContext.cpp | gm_CSonicContext.cpp
@@ -7607,7 +7607,7 @@ addr	size	callers	callees	score	named	strings
 0x005E21C0	412	3	0	3.0	0	TtcpConfCb
 0x005E0C30	268	2	2	3.0	0	
 0x005DD780	608	2	2	3.0	0	TtPostCollideCB
-0x005DAF10	344	0	6	3.0	0	
+0x005DAF10	344	0	6	3.0	1	
 0x005D79C0	52	3	0	3.0	0	
 0x005D46C0	6580	1	4	3.0	0	
 0x005CF570	316	2	2	3.0	0	
@@ -7649,7 +7649,7 @@ addr	size	callers	callees	score	named	strings
 0x00554500	8	3	0	3.0	0	
 0x00553EE0	104	2	2	3.0	0	
 0x00553810	188	0	6	3.0	1	
-0x00553490	188	0	6	3.0	0	
+0x00553490	188	0	6	3.0	1	
 0x00552EC0	132	2	2	3.0	0	
 0x00552D60	80	2	2	3.0	0	
 0x0054FF90	104	3	0	3.0	0	
@@ -8511,10 +8511,10 @@ addr	size	callers	callees	score	named	strings
 0x002005C0	404	1	4	3.0	0	
 0x001FF090	320	0	6	3.0	0	
 0x001FE860	256	1	4	3.0	0	index out of range of bitset::set | index out of range of bitset::set | index out of range of bitset::set
-0x001FBD10	184	0	6	3.0	0	
+0x001FBD10	184	0	6	3.0	1	
 0x001FB090	196	0	6	3.0	0	
 0x001FAEC0	192	0	6	3.0	0	
-0x001FADB0	180	0	6	3.0	0	
+0x001FADB0	180	0	6	3.0	1	
 0x001FAA20	208	1	4	3.0	0	
 0x001FA840	112	2	2	3.0	1	
 0x001FA6C0	8	3	0	3.0	0	
@@ -8589,16 +8589,16 @@ addr	size	callers	callees	score	named	strings
 0x0019ED40	340	1	4	3.0	0	
 0x0019DAB0	336	2	2	3.0	0	
 0x0019CA30	104	2	2	3.0	0	
-0x0019A540	144	3	0	3.0	0	
-0x0019A160	144	3	0	3.0	0	
+0x0019A540	144	3	0	3.0	1	
+0x0019A160	144	3	0	3.0	1	
 0x00199EE0	92	2	2	3.0	0	
-0x00199950	144	3	0	3.0	0	
-0x00199770	144	3	0	3.0	0	
-0x001993B0	144	3	0	3.0	0	
+0x00199950	144	3	0	3.0	1	
+0x00199770	144	3	0	3.0	1	
+0x001993B0	144	3	0	3.0	1	
 0x00198740	284	2	2	3.0	0	
 0x001972B0	336	2	2	3.0	0	
-0x00195CD0	144	3	0	3.0	0	
-0x00195AF0	144	3	0	3.0	0	
+0x00195CD0	144	3	0	3.0	1	
+0x00195AF0	144	3	0	3.0	1	
 0x00195700	144	3	0	3.0	0	
 0x00195560	144	3	0	3.0	0	
 0x001952D0	284	2	2	3.0	0	
@@ -8676,7 +8676,7 @@ addr	size	callers	callees	score	named	strings
 0x00160B20	84	2	2	3.0	0	
 0x001606C0	292	1	4	3.0	0	tree::insert length error\n | Memory allocation failure
 0x00160590	300	1	4	3.0	0	tree::insert length error\n | Memory allocation failure
-0x0015C430	864	0	6	3.0	0	invalid type tag | the stream is invalid | io error | io error
+0x0015C430	864	0	6	3.0	1	invalid type tag | the stream is invalid | io error | io error
 0x0015C2F0	320	0	6	3.0	0	invalid type tag | the stream is invalid | no data left to read
 0x0015C220	100	2	2	3.0	0	
 0x0015B810	1572	2	2	3.0	0	
@@ -8730,7 +8730,7 @@ addr	size	callers	callees	score	named	strings
 0x001087A0	108	1	4	3.0	0	
 0x00108680	280	3	0	3.0	0	
 0x00101060	128	1	4	3.0	1	
-0x000FF6E0	1100	0	6	3.0	0	
+0x000FF6E0	1100	0	6	3.0	1	
 0x000FF650	140	0	6	3.0	0	
 0x000FEFB0	56	2	2	3.0	0	
 0x000FEF70	56	2	2	3.0	0	
@@ -8741,7 +8741,7 @@ addr	size	callers	callees	score	named	strings
 0x000FE460	12	3	0	3.0	0	
 0x000FDDD0	204	2	2	3.0	0	
 0x000FA4B0	96	2	2	3.0	0	
-0x000F95B0	144	3	0	3.0	0	
+0x000F95B0	144	3	0	3.0	1	
 0x000F6BC0	8	3	0	3.0	0	
 0x000F4C90	396	0	6	3.0	0	
 0x000F45B0	608	0	6	3.0	0	
@@ -8929,7 +8929,7 @@ addr	size	callers	callees	score	named	strings
 0x006C0990	152	2	1	2.5	0	
 0x006BE8A8	72	1	3	2.5	0	
 0x006BE068	108	2	1	2.5	0	
-0x006BDFD0	32	2	1	2.5	0	
+0x006BDFD0	32	2	1	2.5	1	
 0x006BD618	56	1	3	2.5	0	
 0x006BD190	56	1	3	2.5	0	
 0x006BCBE0	72	1	3	2.5	0	
@@ -9179,7 +9179,7 @@ addr	size	callers	callees	score	named	strings
 0x0058EC60	360	2	1	2.5	1	
 0x0058A700	1540	2	1	2.5	0	
 0x005897F0	540	1	3	2.5	1	
-0x0057F780	1572	0	5	2.5	0	TtmultiRay-cvx
+0x0057F780	1572	0	5	2.5	1	TtmultiRay-cvx
 0x0057F1E0	1152	0	5	2.5	1	TtmultiRay-cvx
 0x0057EEE0	756	2	1	2.5	0	TtmultiRay-cnvx-getPen
 0x0057E040	408	2	1	2.5	1	
@@ -9197,9 +9197,9 @@ addr	size	callers	callees	score	named	strings
 0x00561440	104	1	3	2.5	0	
 0x0055ECA0	164	2	1	2.5	1	
 0x0055E2F0	696	1	3	2.5	0	TtMopp | pMoppAgent>
-0x0055D020	40	2	1	2.5	0	
-0x0055CD00	40	2	1	2.5	0	
-0x0055C800	44	2	1	2.5	0	
+0x0055D020	40	2	1	2.5	1	
+0x0055CD00	40	2	1	2.5	1	
+0x0055C800	44	2	1	2.5	1	
 0x0055A060	128	2	1	2.5	0	
 0x00556E00	272	2	1	2.5	1	
 0x00554B60	112	1	3	2.5	0	
@@ -9528,7 +9528,7 @@ addr	size	callers	callees	score	named	strings
 0x0041B7E0	340	1	3	2.5	0	
 0x0041AC70	136	2	1	2.5	1	
 0x0041AA20	100	1	3	2.5	1	
-0x00418E90	296	0	5	2.5	0	
+0x00418E90	296	0	5	2.5	1	
 0x004162E0	172	0	5	2.5	0	
 0x00416090	120	1	3	2.5	0	
 0x00415440	136	1	3	2.5	0	
@@ -9654,7 +9654,7 @@ addr	size	callers	callees	score	named	strings
 0x003A0510	200	1	3	2.5	0	cp_smedal_count | cp_mmedal_count | shine | shine
 0x0039E460	136	1	3	2.5	0	
 0x0039CED0	196	2	1	2.5	0	
-0x0039C550	168	1	3	2.5	0	
+0x0039C550	168	1	3	2.5	1	
 0x0039C0D0	108	2	1	2.5	0	
 0x00399BD0	112	1	3	2.5	0	
 0x00399180	136	1	3	2.5	0	
@@ -9686,11 +9686,11 @@ addr	size	callers	callees	score	named	strings
 0x003846D0	172	0	5	2.5	0	chase | walk
 0x00384610	180	0	5	2.5	0	
 0x00383E60	268	0	5	2.5	0	
-0x00382370	280	0	5	2.5	0	
-0x00381F50	260	0	5	2.5	0	
-0x00381B30	260	0	5	2.5	0	
-0x003814A0	320	0	5	2.5	0	
-0x003811C0	260	0	5	2.5	0	
+0x00382370	280	0	5	2.5	1	
+0x00381F50	260	0	5	2.5	1	
+0x00381B30	260	0	5	2.5	1	
+0x003814A0	320	0	5	2.5	1	
+0x003811C0	260	0	5	2.5	1	
 0x003806C0	88	2	1	2.5	0	
 0x003803A0	224	1	3	2.5	0	explode
 0x0037C540	164	0	5	2.5	1	
@@ -9956,7 +9956,7 @@ addr	size	callers	callees	score	named	strings
 0x002BE9B0	184	1	3	2.5	1	
 0x002BE0C0	336	1	3	2.5	0	gm_PyramidBar.cpp
 0x002BD660	256	2	1	2.5	0	
-0x002BD070	44	2	1	2.5	0	
+0x002BD070	44	2	1	2.5	1	
 0x002BD000	100	2	1	2.5	0	
 0x002BC5B0	124	1	3	2.5	0	
 0x002BC400	124	1	3	2.5	0	
@@ -10047,7 +10047,7 @@ addr	size	callers	callees	score	named	strings
 0x0025A2C0	64	2	1	2.5	0	
 0x00259F80	64	2	1	2.5	0	
 0x00257450	52	1	3	2.5	0	
-0x00256730	280	0	5	2.5	0	
+0x00256730	280	0	5	2.5	1	
 0x00256420	264	0	5	2.5	0	
 0x002562A0	264	0	5	2.5	0	
 0x00253D50	60	2	1	2.5	0	
@@ -10156,7 +10156,7 @@ addr	size	callers	callees	score	named	strings
 0x001FE270	392	1	3	2.5	0	
 0x001FDDE0	80	2	1	2.5	0	
 0x001FCC30	108	2	1	2.5	1	
-0x001FAD00	168	0	5	2.5	0	
+0x001FAD00	168	0	5	2.5	1	
 0x001F7830	208	1	3	2.5	0	
 0x001F77C0	108	1	3	2.5	0	
 0x001F6AF0	100	1	3	2.5	0	
@@ -10221,9 +10221,9 @@ addr	size	callers	callees	score	named	strings
 0x001B0310	164	0	5	2.5	1	
 0x001AEDC0	164	0	5	2.5	1	
 0x001ADBD0	288	0	5	2.5	0	
-0x001AA210	244	0	5	2.5	0	
-0x001AA010	244	0	5	2.5	0	
-0x001A9C20	244	0	5	2.5	0	
+0x001AA210	244	0	5	2.5	1	
+0x001AA010	244	0	5	2.5	1	
+0x001A9C20	244	0	5	2.5	1	
 0x001A9620	164	0	5	2.5	1	
 0x001A94F0	296	0	5	2.5	0	
 0x001A7070	276	0	5	2.5	0	
@@ -10232,19 +10232,19 @@ addr	size	callers	callees	score	named	strings
 0x001A3B20	272	0	5	2.5	0	
 0x001A3860	280	0	5	2.5	0	
 0x001A3260	244	0	5	2.5	0	
-0x001A3060	244	0	5	2.5	0	
+0x001A3060	244	0	5	2.5	1	
 0x001A1D50	48	2	1	2.5	0	
 0x0019EAC0	56	1	3	2.5	0	
 0x0019CD50	112	0	5	2.5	0	
 0x0019B000	280	0	5	2.5	0	
-0x0019AD60	280	0	5	2.5	0	
-0x0019AAC0	280	0	5	2.5	0	
-0x0019A820	280	0	5	2.5	0	
+0x0019AD60	280	0	5	2.5	1	
+0x0019AAC0	280	0	5	2.5	1	
+0x0019A820	280	0	5	2.5	1	
 0x00199E80	92	2	1	2.5	1	
 0x00199DD0	164	0	5	2.5	0	
 0x00199BC0	280	0	5	2.5	0	
-0x00199040	280	0	5	2.5	0	
-0x00198E20	280	0	5	2.5	0	
+0x00199040	280	0	5	2.5	1	
+0x00198E20	280	0	5	2.5	1	
 0x00197190	228	1	3	2.5	0	
 0x00194AE0	160	2	1	2.5	0	
 0x00190900	2184	0	5	2.5	0	
@@ -10314,7 +10314,7 @@ addr	size	callers	callees	score	named	strings
 0x0015F1F0	188	1	3	2.5	0	
 0x0015E710	288	0	5	2.5	1	
 0x0015DF80	120	0	5	2.5	0	
-0x0015C8A0	696	0	5	2.5	0	invalid type tag | the stream is invalid | invalid format
+0x0015C8A0	696	0	5	2.5	1	invalid type tag | the stream is invalid | invalid format
 0x0015C790	264	0	5	2.5	0	invalid type tag | the stream is invalid | invalid parameter | io error
 0x0015A070	84	0	5	2.5	0	
 0x0015A010	84	0	5	2.5	0	
@@ -10375,7 +10375,7 @@ addr	size	callers	callees	score	named	strings
 0x00109E00	128	1	3	2.5	0	
 0x00100C50	228	2	1	2.5	1	
 0x00100650	160	1	3	2.5	1	
-0x000FFB30	484	0	5	2.5	0	
+0x000FFB30	484	0	5	2.5	1	
 0x000FF540	228	2	1	2.5	1	
 0x000FEFF0	76	2	1	2.5	0	
 0x000FDC40	388	2	1	2.5	0	
@@ -10432,8 +10432,8 @@ addr	size	callers	callees	score	named	strings
 0x000D53D0	132	1	3	2.5	0	
 0x000D5160	32	2	1	2.5	0	
 0x000D4EC0	180	2	1	2.5	0	
-0x000D33E0	100	2	1	2.5	0	
-0x000D3380	92	2	1	2.5	0	
+0x000D33E0	100	2	1	2.5	1	
+0x000D3380	92	2	1	2.5	1	
 0x000D31F0	376	1	3	2.5	1	
 0x000D2130	304	0	5	2.5	0	
 0x000D1620	448	1	3	2.5	0	
@@ -11087,7 +11087,7 @@ addr	size	callers	callees	score	named	strings
 0x00582DE0	12	2	0	2.0	0	
 0x0057C0A0	236	2	0	2.0	1	
 0x0057BCB0	8	2	0	2.0	0	
-0x0057B440	2116	0	4	2.0	0	TtHeightField
+0x0057B440	2116	0	4	2.0	1	TtHeightField
 0x0057ACA0	1680	0	4	2.0	1	TtHeightField
 0x00577D50	1076	1	2	2.0	0	
 0x005773E0	1328	1	2	2.0	0	TtMultiSphereTriangle
@@ -11275,7 +11275,7 @@ addr	size	callers	callees	score	named	strings
 0x004D9F50	160	1	2	2.0	0	
 0x004D9DC0	84	0	4	2.0	0	
 0x004D9290	180	1	2	2.0	1	
-0x004D90B0	240	0	4	2.0	0	
+0x004D90B0	240	0	4	2.0	1	
 0x004D8B40	164	0	4	2.0	0	
 0x004D84C0	284	1	2	2.0	0	
 0x004D7FA0	404	0	4	2.0	0	gm_EnmDarkGaiaEye.cpp
@@ -11289,7 +11289,7 @@ addr	size	callers	callees	score	named	strings
 0x004D04E0	188	0	4	2.0	0	
 0x004CFA50	44	1	2	2.0	0	
 0x004CF7A0	48	1	2	2.0	0	
-0x004CE9B0	1720	1	2	2.0	0	
+0x004CE9B0	1720	1	2	2.0	1	
 0x004CE080	80	1	2	2.0	0	
 0x004CDEB0	124	0	4	2.0	1	
 0x004CDA60	72	1	2	2.0	1	
@@ -11333,10 +11333,10 @@ addr	size	callers	callees	score	named	strings
 0x004AC400	24	2	0	2.0	0	
 0x004A8DB0	108	1	2	2.0	1	
 0x004A8200	160	1	2	2.0	0	
-0x004A7D10	240	0	4	2.0	0	
-0x004A7B90	240	0	4	2.0	0	
-0x004A7A10	240	0	4	2.0	0	
-0x004A7890	240	0	4	2.0	0	
+0x004A7D10	240	0	4	2.0	1	
+0x004A7B90	240	0	4	2.0	1	
+0x004A7A10	240	0	4	2.0	1	
+0x004A7890	240	0	4	2.0	1	
 0x004A73B0	164	0	4	2.0	0	
 0x004A6830	160	0	4	2.0	0	falling
 0x004A60F0	140	1	2	2.0	0	
@@ -11362,31 +11362,31 @@ addr	size	callers	callees	score	named	strings
 0x0049AC30	180	0	4	2.0	0	
 0x0049A3E0	100	0	4	2.0	0	
 0x0049A310	196	0	4	2.0	1	
-0x00499960	2396	1	2	2.0	0	
-0x00499370	220	0	4	2.0	0	
+0x00499960	2396	1	2	2.0	1	
+0x00499370	220	0	4	2.0	1	
 0x00499170	220	0	4	2.0	0	
 0x00499000	220	0	4	2.0	0	
-0x00498E90	220	0	4	2.0	0	
-0x00498D20	220	0	4	2.0	0	
+0x00498E90	220	0	4	2.0	1	
+0x00498D20	220	0	4	2.0	1	
 0x00496E10	120	0	4	2.0	0	
 0x00496AC0	72	1	2	2.0	1	
-0x004961F0	220	0	4	2.0	0	
-0x00496080	220	0	4	2.0	0	
-0x00495F10	220	0	4	2.0	0	
-0x00495DA0	220	0	4	2.0	0	
-0x00495C30	220	0	4	2.0	0	
-0x00495A50	220	0	4	2.0	0	
-0x00495870	220	0	4	2.0	0	
-0x00495690	220	0	4	2.0	0	
-0x00495520	220	0	4	2.0	0	
-0x00495340	220	0	4	2.0	0	
-0x00495160	220	0	4	2.0	0	
-0x00494FF0	220	0	4	2.0	0	
+0x004961F0	220	0	4	2.0	1	
+0x00496080	220	0	4	2.0	1	
+0x00495F10	220	0	4	2.0	1	
+0x00495DA0	220	0	4	2.0	1	
+0x00495C30	220	0	4	2.0	1	
+0x00495A50	220	0	4	2.0	1	
+0x00495870	220	0	4	2.0	1	
+0x00495690	220	0	4	2.0	1	
+0x00495520	220	0	4	2.0	1	
+0x00495340	220	0	4	2.0	1	
+0x00495160	220	0	4	2.0	1	
+0x00494FF0	220	0	4	2.0	1	
 0x00492300	72	0	4	2.0	0	
 0x00491DF0	96	0	4	2.0	0	
-0x00491AE0	220	0	4	2.0	0	
-0x00491970	220	0	4	2.0	0	
-0x00491800	220	0	4	2.0	0	
+0x00491AE0	220	0	4	2.0	1	
+0x00491970	220	0	4	2.0	1	
+0x00491800	220	0	4	2.0	1	
 0x0048F480	280	1	2	2.0	0	
 0x0048D690	636	0	4	2.0	0	
 0x0048B4B0	160	1	2	2.0	0	
@@ -11410,7 +11410,7 @@ addr	size	callers	callees	score	named	strings
 0x00481360	140	1	2	2.0	0	
 0x00480640	12	2	0	2.0	0	
 0x0047EBA0	80	0	4	2.0	0	
-0x0047DD30	60	1	2	2.0	0	
+0x0047DD30	60	1	2	2.0	1	
 0x0047DB80	8	2	0	2.0	0	
 0x0047DB50	8	2	0	2.0	0	
 0x0047DB30	8	2	0	2.0	0	
@@ -11436,13 +11436,13 @@ addr	size	callers	callees	score	named	strings
 0x00474B70	72	2	0	2.0	0	
 0x00473F10	116	1	2	2.0	0	
 0x00473620	520	1	2	2.0	0	
-0x004729A0	240	0	4	2.0	0	
-0x00472820	240	0	4	2.0	0	
-0x004726A0	240	0	4	2.0	0	
-0x00472520	240	0	4	2.0	0	
-0x004723A0	240	0	4	2.0	0	
-0x00472220	240	0	4	2.0	0	
-0x004720A0	240	0	4	2.0	0	
+0x004729A0	240	0	4	2.0	1	
+0x00472820	240	0	4	2.0	1	
+0x004726A0	240	0	4	2.0	1	
+0x00472520	240	0	4	2.0	1	
+0x004723A0	240	0	4	2.0	1	
+0x00472220	240	0	4	2.0	1	
+0x004720A0	240	0	4	2.0	1	
 0x00471CC0	164	0	4	2.0	0	
 0x004719A0	188	0	4	2.0	0	Robo | Damage
 0x00471210	496	0	4	2.0	0	
@@ -11596,14 +11596,14 @@ addr	size	callers	callees	score	named	strings
 0x00419800	324	0	4	2.0	0	gm_GimTriggerPlaneChangeCamera.cpp
 0x004196B0	324	0	4	2.0	0	gm_GimTriggerPlaneChangeCamera.cpp
 0x004193D0	160	1	2	2.0	0	
-0x00417CD0	60	1	2	2.0	0	
+0x00417CD0	60	1	2	2.0	1	
 0x00417610	236	0	4	2.0	0	
 0x00416D80	240	0	4	2.0	0	
 0x00416A40	120	1	2	2.0	0	
 0x00416940	12	2	0	2.0	0	
 0x00416140	212	0	4	2.0	0	
 0x00416050	64	1	2	2.0	0	
-0x00415C70	120	0	4	2.0	0	
+0x00415C70	120	0	4	2.0	1	
 0x00415530	520	1	2	2.0	0	
 0x00414D70	196	0	4	2.0	0	
 0x00414500	180	1	2	2.0	0	
@@ -11651,7 +11651,7 @@ addr	size	callers	callees	score	named	strings
 0x003FEB60	160	1	2	2.0	0	
 0x003FE440	180	1	2	2.0	0	
 0x003FDB00	92	0	4	2.0	0	
-0x003FDA40	120	0	4	2.0	0	
+0x003FDA40	120	0	4	2.0	1	
 0x003FD4D0	280	1	2	2.0	0	
 0x003FD1F0	80	1	2	2.0	0	
 0x003FBBF0	264	0	4	2.0	0	
@@ -11706,7 +11706,7 @@ addr	size	callers	callees	score	named	strings
 0x003EACA0	84	1	2	2.0	0	
 0x003EA670	28	2	0	2.0	0	
 0x003EA200	100	1	2	2.0	0	
-0x003E9F80	120	0	4	2.0	0	
+0x003E9F80	120	0	4	2.0	1	
 0x003E3D00	188	1	2	2.0	0	move_down | move_up | %s%02d | wm_window_index
 0x003E3C00	252	1	2	2.0	0	%s%02d | wm_win_slot | medal_01 | medal_02
 0x003E3B00	252	1	2	2.0	0	%s%02d | wm_win_slot | medal_01 | medal_02
@@ -11847,17 +11847,17 @@ addr	size	callers	callees	score	named	strings
 0x00386610	104	0	4	2.0	0	
 0x00384D70	188	0	4	2.0	0	
 0x00383DD0	132	0	4	2.0	0	spawn
-0x00383170	240	0	4	2.0	0	
-0x00382F80	240	0	4	2.0	0	
-0x00382D90	240	0	4	2.0	0	
-0x00382BA0	240	0	4	2.0	0	
-0x003829B0	240	0	4	2.0	0	
-0x003827C0	240	0	4	2.0	0	
-0x003825D0	240	0	4	2.0	0	
-0x00382180	240	0	4	2.0	0	
-0x00381D60	240	0	4	2.0	0	
-0x00381940	240	0	4	2.0	0	
-0x00381750	240	0	4	2.0	0	
+0x00383170	240	0	4	2.0	1	
+0x00382F80	240	0	4	2.0	1	
+0x00382D90	240	0	4	2.0	1	
+0x00382BA0	240	0	4	2.0	1	
+0x003829B0	240	0	4	2.0	1	
+0x003827C0	240	0	4	2.0	1	
+0x003825D0	240	0	4	2.0	1	
+0x00382180	240	0	4	2.0	1	
+0x00381D60	240	0	4	2.0	1	
+0x00381940	240	0	4	2.0	1	
+0x00381750	240	0	4	2.0	1	
 0x003812D0	164	0	4	2.0	0	
 0x0037F7F0	240	0	4	2.0	0	
 0x0037E1E0	388	1	2	2.0	0	center_point
@@ -12331,7 +12331,7 @@ addr	size	callers	callees	score	named	strings
 0x00248AA0	92	1	2	2.0	0	
 0x00248400	136	1	2	2.0	0	
 0x002464E0	132	1	2	2.0	1	
-0x00243A80	6612	1	2	2.0	0	
+0x00243A80	6612	1	2	2.0	1	
 0x002436D0	92	1	2	2.0	0	
 0x00243670	92	1	2	2.0	0	
 0x002410E0	8	2	0	2.0	0	
@@ -12465,17 +12465,17 @@ addr	size	callers	callees	score	named	strings
 0x002078F0	80	0	4	2.0	0	
 0x002072B0	108	1	2	2.0	1	
 0x00205E40	140	0	4	2.0	0	
-0x00205D60	220	0	4	2.0	0	
+0x00205D60	220	0	4	2.0	1	
 0x00205C40	140	0	4	2.0	0	
-0x00205B60	220	0	4	2.0	0	
+0x00205B60	220	0	4	2.0	1	
 0x00204F50	140	0	4	2.0	0	
-0x00204E70	220	0	4	2.0	0	
+0x00204E70	220	0	4	2.0	1	
 0x00204910	140	0	4	2.0	0	
-0x00204830	220	0	4	2.0	0	
+0x00204830	220	0	4	2.0	1	
 0x00204660	140	0	4	2.0	0	
-0x00204580	220	0	4	2.0	0	
-0x00203460	220	0	4	2.0	0	
-0x00203280	220	0	4	2.0	0	
+0x00204580	220	0	4	2.0	1	
+0x00203460	220	0	4	2.0	1	
+0x00203280	220	0	4	2.0	1	
 0x002021C0	8	2	0	2.0	0	
 0x00201CB0	120	2	0	2.0	0	
 0x00201C50	48	2	0	2.0	0	
@@ -12588,7 +12588,7 @@ addr	size	callers	callees	score	named	strings
 0x001C5970	108	0	4	2.0	0	
 0x001C0750	228	1	2	2.0	0	
 0x001C05C0	228	1	2	2.0	0	
-0x001BC4E0	11792	1	2	2.0	0	
+0x001BC4E0	11792	1	2	2.0	1	
 0x001BC310	80	0	4	2.0	0	
 0x001BBDC0	84	1	2	2.0	1	
 0x001BB220	160	1	2	2.0	0	
@@ -12605,236 +12605,236 @@ addr	size	callers	callees	score	named	strings
 0x001B4880	92	1	2	2.0	0	
 0x001B4420	92	1	2	2.0	0	
 0x001B43C0	96	0	4	2.0	0	
-0x001AEBB0	220	0	4	2.0	0	
-0x001AEA40	220	0	4	2.0	0	
+0x001AEBB0	220	0	4	2.0	1	
+0x001AEA40	220	0	4	2.0	1	
 0x001AE8E0	204	0	4	2.0	1	
 0x001AE800	220	0	4	2.0	0	
-0x001AE770	144	2	0	2.0	0	
+0x001AE770	144	2	0	2.0	1	
 0x001AE5A0	220	0	4	2.0	0	
-0x001AE510	144	2	0	2.0	0	
+0x001AE510	144	2	0	2.0	1	
 0x001AE480	132	0	4	2.0	1	
 0x001AE3A0	220	0	4	2.0	0	
-0x001AE310	144	2	0	2.0	0	
-0x001AE1C0	220	0	4	2.0	0	
-0x001AE130	144	2	0	2.0	0	
-0x001ADFE0	220	0	4	2.0	0	
-0x001ADF50	144	2	0	2.0	0	
-0x001ADE00	220	0	4	2.0	0	
-0x001ADD70	144	2	0	2.0	0	
-0x001AD9C0	272	0	4	2.0	0	
-0x001AD930	144	2	0	2.0	0	
-0x001AD7C0	256	0	4	2.0	0	
-0x001AD730	144	2	0	2.0	0	
-0x001AD5C0	256	0	4	2.0	0	
-0x001AD530	144	2	0	2.0	0	
-0x001AD3C0	256	0	4	2.0	0	
-0x001AD330	144	2	0	2.0	0	
+0x001AE310	144	2	0	2.0	1	
+0x001AE1C0	220	0	4	2.0	1	
+0x001AE130	144	2	0	2.0	1	
+0x001ADFE0	220	0	4	2.0	1	
+0x001ADF50	144	2	0	2.0	1	
+0x001ADE00	220	0	4	2.0	1	
+0x001ADD70	144	2	0	2.0	1	
+0x001AD9C0	272	0	4	2.0	1	
+0x001AD930	144	2	0	2.0	1	
+0x001AD7C0	256	0	4	2.0	1	
+0x001AD730	144	2	0	2.0	1	
+0x001AD5C0	256	0	4	2.0	1	
+0x001AD530	144	2	0	2.0	1	
+0x001AD3C0	256	0	4	2.0	1	
+0x001AD330	144	2	0	2.0	1	
 0x001AD1A0	220	0	4	2.0	0	
-0x001AD110	144	2	0	2.0	0	
-0x001ACFC0	220	0	4	2.0	0	
-0x001ACF30	144	2	0	2.0	0	
-0x001ACDE0	220	0	4	2.0	0	
-0x001ACD50	144	2	0	2.0	0	
+0x001AD110	144	2	0	2.0	1	
+0x001ACFC0	220	0	4	2.0	1	
+0x001ACF30	144	2	0	2.0	1	
+0x001ACDE0	220	0	4	2.0	1	
+0x001ACD50	144	2	0	2.0	1	
 0x001ACC70	220	0	4	2.0	0	
-0x001ACBE0	144	2	0	2.0	0	
+0x001ACBE0	144	2	0	2.0	1	
 0x001ACA50	220	0	4	2.0	0	
-0x001AC9C0	144	2	0	2.0	0	
-0x001AC870	220	0	4	2.0	0	
-0x001AC7E0	144	2	0	2.0	0	
-0x001AC690	220	0	4	2.0	0	
-0x001AC600	144	2	0	2.0	0	
-0x001AC4B0	220	0	4	2.0	0	
-0x001AC420	144	2	0	2.0	0	
-0x001AC2D0	220	0	4	2.0	0	
-0x001AC240	144	2	0	2.0	0	
-0x001AC0F0	220	0	4	2.0	0	
-0x001ABF10	220	0	4	2.0	0	
-0x001ABD30	220	0	4	2.0	0	
-0x001ABB50	220	0	4	2.0	0	
-0x001AB970	220	0	4	2.0	0	
-0x001AB8E0	144	2	0	2.0	0	
-0x001AB790	220	0	4	2.0	0	
-0x001AB700	144	2	0	2.0	0	
-0x001AB5B0	220	0	4	2.0	0	
-0x001AB520	144	2	0	2.0	0	
-0x001AB3D0	220	0	4	2.0	0	
-0x001AB340	144	2	0	2.0	0	
-0x001AB1F0	220	0	4	2.0	0	
-0x001AB160	144	2	0	2.0	0	
-0x001AB010	220	0	4	2.0	0	
-0x001AAF80	144	2	0	2.0	0	
-0x001AAE30	220	0	4	2.0	0	
-0x001AADA0	144	2	0	2.0	0	
-0x001AAC50	220	0	4	2.0	0	
-0x001AABC0	144	2	0	2.0	0	
-0x001AAA70	220	0	4	2.0	0	
-0x001AA9E0	144	2	0	2.0	0	
-0x001AA870	244	0	4	2.0	0	
-0x001AA7E0	144	2	0	2.0	0	
-0x001AA600	244	0	4	2.0	0	
-0x001AA570	144	2	0	2.0	0	
-0x001AA410	228	0	4	2.0	0	
-0x001AA380	144	2	0	2.0	0	
-0x001AA180	144	2	0	2.0	0	
-0x001A9F80	144	2	0	2.0	0	
-0x001A9E20	232	0	4	2.0	0	
-0x001A9D90	144	2	0	2.0	0	
-0x001A9B90	144	2	0	2.0	0	
-0x001A9A40	220	0	4	2.0	0	
-0x001A99B0	144	2	0	2.0	0	
-0x001A9860	220	0	4	2.0	0	
-0x001A97D0	144	2	0	2.0	0	
+0x001AC9C0	144	2	0	2.0	1	
+0x001AC870	220	0	4	2.0	1	
+0x001AC7E0	144	2	0	2.0	1	
+0x001AC690	220	0	4	2.0	1	
+0x001AC600	144	2	0	2.0	1	
+0x001AC4B0	220	0	4	2.0	1	
+0x001AC420	144	2	0	2.0	1	
+0x001AC2D0	220	0	4	2.0	1	
+0x001AC240	144	2	0	2.0	1	
+0x001AC0F0	220	0	4	2.0	1	
+0x001ABF10	220	0	4	2.0	1	
+0x001ABD30	220	0	4	2.0	1	
+0x001ABB50	220	0	4	2.0	1	
+0x001AB970	220	0	4	2.0	1	
+0x001AB8E0	144	2	0	2.0	1	
+0x001AB790	220	0	4	2.0	1	
+0x001AB700	144	2	0	2.0	1	
+0x001AB5B0	220	0	4	2.0	1	
+0x001AB520	144	2	0	2.0	1	
+0x001AB3D0	220	0	4	2.0	1	
+0x001AB340	144	2	0	2.0	1	
+0x001AB1F0	220	0	4	2.0	1	
+0x001AB160	144	2	0	2.0	1	
+0x001AB010	220	0	4	2.0	1	
+0x001AAF80	144	2	0	2.0	1	
+0x001AAE30	220	0	4	2.0	1	
+0x001AADA0	144	2	0	2.0	1	
+0x001AAC50	220	0	4	2.0	1	
+0x001AABC0	144	2	0	2.0	1	
+0x001AAA70	220	0	4	2.0	1	
+0x001AA9E0	144	2	0	2.0	1	
+0x001AA870	244	0	4	2.0	1	
+0x001AA7E0	144	2	0	2.0	1	
+0x001AA600	244	0	4	2.0	1	
+0x001AA570	144	2	0	2.0	1	
+0x001AA410	228	0	4	2.0	1	
+0x001AA380	144	2	0	2.0	1	
+0x001AA180	144	2	0	2.0	1	
+0x001A9F80	144	2	0	2.0	1	
+0x001A9E20	232	0	4	2.0	1	
+0x001A9D90	144	2	0	2.0	1	
+0x001A9B90	144	2	0	2.0	1	
+0x001A9A40	220	0	4	2.0	1	
+0x001A99B0	144	2	0	2.0	1	
+0x001A9860	220	0	4	2.0	1	
+0x001A97D0	144	2	0	2.0	1	
 0x001A9460	144	2	0	2.0	0	
-0x001A92F0	256	0	4	2.0	0	
-0x001A9260	144	2	0	2.0	0	
-0x001A9090	228	0	4	2.0	0	
-0x001A9000	144	2	0	2.0	0	
-0x001A8EB0	220	0	4	2.0	0	
-0x001A8E20	144	2	0	2.0	0	
-0x001A8CD0	220	0	4	2.0	0	
-0x001A8C40	144	2	0	2.0	0	
-0x001A8AF0	220	0	4	2.0	0	
-0x001A8A60	144	2	0	2.0	0	
-0x001A88F0	256	0	4	2.0	0	
-0x001A8860	144	2	0	2.0	0	
-0x001A8670	268	0	4	2.0	0	
-0x001A85E0	144	2	0	2.0	0	
-0x001A83F0	268	0	4	2.0	0	
-0x001A8360	144	2	0	2.0	0	
-0x001A81F0	256	0	4	2.0	0	
-0x001A8160	144	2	0	2.0	0	
-0x001A7FF0	256	0	4	2.0	0	
-0x001A7F60	144	2	0	2.0	0	
-0x001A7E10	220	0	4	2.0	0	
-0x001A7D80	144	2	0	2.0	0	
-0x001A7C30	220	0	4	2.0	0	
+0x001A92F0	256	0	4	2.0	1	
+0x001A9260	144	2	0	2.0	1	
+0x001A9090	228	0	4	2.0	1	
+0x001A9000	144	2	0	2.0	1	
+0x001A8EB0	220	0	4	2.0	1	
+0x001A8E20	144	2	0	2.0	1	
+0x001A8CD0	220	0	4	2.0	1	
+0x001A8C40	144	2	0	2.0	1	
+0x001A8AF0	220	0	4	2.0	1	
+0x001A8A60	144	2	0	2.0	1	
+0x001A88F0	256	0	4	2.0	1	
+0x001A8860	144	2	0	2.0	1	
+0x001A8670	268	0	4	2.0	1	
+0x001A85E0	144	2	0	2.0	1	
+0x001A83F0	268	0	4	2.0	1	
+0x001A8360	144	2	0	2.0	1	
+0x001A81F0	256	0	4	2.0	1	
+0x001A8160	144	2	0	2.0	1	
+0x001A7FF0	256	0	4	2.0	1	
+0x001A7F60	144	2	0	2.0	1	
+0x001A7E10	220	0	4	2.0	1	
+0x001A7D80	144	2	0	2.0	1	
+0x001A7C30	220	0	4	2.0	1	
 0x001A7A90	272	0	4	2.0	1	
 0x001A79B0	220	0	4	2.0	0	
-0x001A7920	144	2	0	2.0	0	
+0x001A7920	144	2	0	2.0	1	
 0x001A7840	220	0	4	2.0	0	
 0x001A76D0	220	0	4	2.0	0	
 0x001A74D0	220	0	4	2.0	0	
-0x001A7440	144	2	0	2.0	0	
+0x001A7440	144	2	0	2.0	1	
 0x001A72B0	220	0	4	2.0	0	
-0x001A7220	144	2	0	2.0	0	
+0x001A7220	144	2	0	2.0	1	
 0x001A6FE0	144	2	0	2.0	0	
-0x001A6E90	220	0	4	2.0	0	
-0x001A6E00	144	2	0	2.0	0	
-0x001A6C90	256	0	4	2.0	0	
-0x001A6C00	144	2	0	2.0	0	
-0x001A6AB0	220	0	4	2.0	0	
-0x001A6A20	144	2	0	2.0	0	
-0x001A68D0	220	0	4	2.0	0	
-0x001A6840	144	2	0	2.0	0	
+0x001A6E90	220	0	4	2.0	1	
+0x001A6E00	144	2	0	2.0	1	
+0x001A6C90	256	0	4	2.0	1	
+0x001A6C00	144	2	0	2.0	1	
+0x001A6AB0	220	0	4	2.0	1	
+0x001A6A20	144	2	0	2.0	1	
+0x001A68D0	220	0	4	2.0	1	
+0x001A6840	144	2	0	2.0	1	
 0x001A66D0	220	0	4	2.0	0	
-0x001A6640	144	2	0	2.0	0	
+0x001A6640	144	2	0	2.0	1	
 0x001A64E0	220	0	4	2.0	0	
-0x001A6450	144	2	0	2.0	0	
-0x001A6300	220	0	4	2.0	0	
-0x001A6270	144	2	0	2.0	0	
-0x001A6120	220	0	4	2.0	0	
-0x001A6090	144	2	0	2.0	0	
-0x001A5F40	220	0	4	2.0	0	
-0x001A5EB0	144	2	0	2.0	0	
-0x001A5D60	220	0	4	2.0	0	
-0x001A5CD0	144	2	0	2.0	0	
-0x001A5B80	220	0	4	2.0	0	
-0x001A5AF0	144	2	0	2.0	0	
+0x001A6450	144	2	0	2.0	1	
+0x001A6300	220	0	4	2.0	1	
+0x001A6270	144	2	0	2.0	1	
+0x001A6120	220	0	4	2.0	1	
+0x001A6090	144	2	0	2.0	1	
+0x001A5F40	220	0	4	2.0	1	
+0x001A5EB0	144	2	0	2.0	1	
+0x001A5D60	220	0	4	2.0	1	
+0x001A5CD0	144	2	0	2.0	1	
+0x001A5B80	220	0	4	2.0	1	
+0x001A5AF0	144	2	0	2.0	1	
 0x001A5920	144	2	0	2.0	0	
 0x001A56D0	144	2	0	2.0	0	
-0x001A5510	220	0	4	2.0	0	
-0x001A5480	144	2	0	2.0	0	
-0x001A5330	220	0	4	2.0	0	
-0x001A52A0	144	2	0	2.0	0	
-0x001A5150	220	0	4	2.0	0	
-0x001A50C0	144	2	0	2.0	0	
-0x001A4F70	220	0	4	2.0	0	
-0x001A4EE0	144	2	0	2.0	0	
-0x001A4D90	220	0	4	2.0	0	
-0x001A4D00	144	2	0	2.0	0	
-0x001A4BB0	220	0	4	2.0	0	
-0x001A4B20	144	2	0	2.0	0	
-0x001A49D0	220	0	4	2.0	0	
-0x001A4940	144	2	0	2.0	0	
-0x001A47F0	220	0	4	2.0	0	
-0x001A4760	144	2	0	2.0	0	
-0x001A4600	228	0	4	2.0	0	
-0x001A4570	144	2	0	2.0	0	
-0x001A4410	228	0	4	2.0	0	
-0x001A4380	144	2	0	2.0	0	
-0x001A41B0	228	0	4	2.0	0	
-0x001A4120	144	2	0	2.0	0	
-0x001A3F50	228	0	4	2.0	0	
-0x001A3EC0	144	2	0	2.0	0	
-0x001A3D70	220	0	4	2.0	0	
+0x001A5510	220	0	4	2.0	1	
+0x001A5480	144	2	0	2.0	1	
+0x001A5330	220	0	4	2.0	1	
+0x001A52A0	144	2	0	2.0	1	
+0x001A5150	220	0	4	2.0	1	
+0x001A50C0	144	2	0	2.0	1	
+0x001A4F70	220	0	4	2.0	1	
+0x001A4EE0	144	2	0	2.0	1	
+0x001A4D90	220	0	4	2.0	1	
+0x001A4D00	144	2	0	2.0	1	
+0x001A4BB0	220	0	4	2.0	1	
+0x001A4B20	144	2	0	2.0	1	
+0x001A49D0	220	0	4	2.0	1	
+0x001A4940	144	2	0	2.0	1	
+0x001A47F0	220	0	4	2.0	1	
+0x001A4760	144	2	0	2.0	1	
+0x001A4600	228	0	4	2.0	1	
+0x001A4570	144	2	0	2.0	1	
+0x001A4410	228	0	4	2.0	1	
+0x001A4380	144	2	0	2.0	1	
+0x001A41B0	228	0	4	2.0	1	
+0x001A4120	144	2	0	2.0	1	
+0x001A3F50	228	0	4	2.0	1	
+0x001A3EC0	144	2	0	2.0	1	
+0x001A3D70	220	0	4	2.0	1	
 0x001A3A90	144	2	0	2.0	0	
 0x001A37D0	144	2	0	2.0	0	
-0x001A3650	272	0	4	2.0	0	
-0x001A35C0	144	2	0	2.0	0	
-0x001A3460	232	0	4	2.0	0	
-0x001A33D0	144	2	0	2.0	0	
+0x001A3650	272	0	4	2.0	1	
+0x001A35C0	144	2	0	2.0	1	
+0x001A3460	232	0	4	2.0	1	
+0x001A33D0	144	2	0	2.0	1	
 0x001A31D0	144	2	0	2.0	0	
-0x001A2FD0	144	2	0	2.0	0	
+0x001A2FD0	144	2	0	2.0	1	
 0x001A2EE0	232	0	4	2.0	0	
 0x001A2E50	144	2	0	2.0	0	
 0x001A2CE0	244	0	4	2.0	0	
 0x001A2C50	144	2	0	2.0	0	
-0x001A2AD0	268	0	4	2.0	0	
-0x001A2A40	144	2	0	2.0	0	
-0x001A28E0	228	0	4	2.0	0	
-0x001A2850	144	2	0	2.0	0	
-0x001A26F0	228	0	4	2.0	0	
-0x001A2660	144	2	0	2.0	0	
+0x001A2AD0	268	0	4	2.0	1	
+0x001A2A40	144	2	0	2.0	1	
+0x001A28E0	228	0	4	2.0	1	
+0x001A2850	144	2	0	2.0	1	
+0x001A26F0	228	0	4	2.0	1	
+0x001A2660	144	2	0	2.0	1	
 0x001A24F0	220	0	4	2.0	0	
-0x001A2460	144	2	0	2.0	0	
+0x001A2460	144	2	0	2.0	1	
 0x001A2300	220	0	4	2.0	0	
-0x001A2270	144	2	0	2.0	0	
-0x001A2110	228	0	4	2.0	0	
-0x001A2080	144	2	0	2.0	0	
-0x001A1F30	220	0	4	2.0	0	
+0x001A2270	144	2	0	2.0	1	
+0x001A2110	228	0	4	2.0	1	
+0x001A2080	144	2	0	2.0	1	
+0x001A1F30	220	0	4	2.0	1	
 0x001A1D00	72	2	0	2.0	0	
 0x0019CAA0	80	2	0	2.0	0	
-0x0019BA00	220	0	4	2.0	0	
-0x0019B970	144	2	0	2.0	0	
+0x0019BA00	220	0	4	2.0	1	
+0x0019B970	144	2	0	2.0	1	
 0x0019B6D0	220	0	4	2.0	0	
-0x0019B640	144	2	0	2.0	0	
+0x0019B640	144	2	0	2.0	1	
 0x0019B4B0	220	0	4	2.0	0	
-0x0019B420	144	2	0	2.0	0	
-0x0019B2D0	220	0	4	2.0	0	
-0x0019B240	144	2	0	2.0	0	
-0x0019AF70	144	2	0	2.0	0	
-0x0019ACD0	144	2	0	2.0	0	
-0x0019AA30	144	2	0	2.0	0	
-0x0019A790	144	2	0	2.0	0	
-0x0019A5D0	220	0	4	2.0	0	
+0x0019B420	144	2	0	2.0	1	
+0x0019B2D0	220	0	4	2.0	1	
+0x0019B240	144	2	0	2.0	1	
+0x0019AF70	144	2	0	2.0	1	
+0x0019ACD0	144	2	0	2.0	1	
+0x0019AA30	144	2	0	2.0	1	
+0x0019A790	144	2	0	2.0	1	
+0x0019A5D0	220	0	4	2.0	1	
 0x0019A3D0	220	0	4	2.0	0	
-0x0019A340	144	2	0	2.0	0	
-0x0019A1F0	220	0	4	2.0	0	
+0x0019A340	144	2	0	2.0	1	
+0x0019A1F0	220	0	4	2.0	1	
 0x00199FD0	220	0	4	2.0	0	
-0x00199F40	144	2	0	2.0	0	
+0x00199F40	144	2	0	2.0	1	
 0x00199CE0	240	0	4	2.0	1	
-0x00199B30	144	2	0	2.0	0	
-0x001999E0	220	0	4	2.0	0	
-0x00199800	220	0	4	2.0	0	
-0x00199620	220	0	4	2.0	0	
-0x00199590	144	2	0	2.0	0	
-0x00199440	220	0	4	2.0	0	
-0x00199260	220	0	4	2.0	0	
-0x001991D0	144	2	0	2.0	0	
-0x00198FB0	144	2	0	2.0	0	
-0x00198D90	144	2	0	2.0	0	
-0x00198C40	220	0	4	2.0	0	
-0x00198BB0	144	2	0	2.0	0	
-0x00198A60	220	0	4	2.0	0	
-0x001989D0	144	2	0	2.0	0	
-0x001988F0	220	0	4	2.0	0	
+0x00199B30	144	2	0	2.0	1	
+0x001999E0	220	0	4	2.0	1	
+0x00199800	220	0	4	2.0	1	
+0x00199620	220	0	4	2.0	1	
+0x00199590	144	2	0	2.0	1	
+0x00199440	220	0	4	2.0	1	
+0x00199260	220	0	4	2.0	1	
+0x001991D0	144	2	0	2.0	1	
+0x00198FB0	144	2	0	2.0	1	
+0x00198D90	144	2	0	2.0	1	
+0x00198C40	220	0	4	2.0	1	
+0x00198BB0	144	2	0	2.0	1	
+0x00198A60	220	0	4	2.0	1	
+0x001989D0	144	2	0	2.0	1	
+0x001988F0	220	0	4	2.0	1	
 0x00197280	44	2	0	2.0	0	
-0x00195F40	220	0	4	2.0	0	
-0x00195EB0	144	2	0	2.0	0	
-0x00195D60	220	0	4	2.0	0	
-0x00195B80	220	0	4	2.0	0	
-0x001959A0	220	0	4	2.0	0	
-0x00195910	144	2	0	2.0	0	
+0x00195F40	220	0	4	2.0	1	
+0x00195EB0	144	2	0	2.0	1	
+0x00195D60	220	0	4	2.0	1	
+0x00195B80	220	0	4	2.0	1	
+0x001959A0	220	0	4	2.0	1	
+0x00195910	144	2	0	2.0	1	
 0x00195790	260	0	4	2.0	0	
 0x001955F0	260	0	4	2.0	0	
 0x00195480	220	0	4	2.0	0	
@@ -12897,7 +12897,7 @@ addr	size	callers	callees	score	named	strings
 0x0017AC90	8	2	0	2.0	0	
 0x0017AC40	68	1	2	2.0	0	
 0x0017AB10	68	0	4	2.0	0	
-0x00178BE0	4624	1	2	2.0	0	
+0x00178BE0	4624	1	2	2.0	1	
 0x00178550	112	1	2	2.0	0	
 0x00177FF0	92	1	2	2.0	0	
 0x00177AF0	8	2	0	2.0	0	
@@ -12946,7 +12946,7 @@ addr	size	callers	callees	score	named	strings
 0x001643D0	8	2	0	2.0	0	
 0x001643C0	8	2	0	2.0	0	
 0x00163F00	8	2	0	2.0	0	
-0x00163B90	416	0	4	2.0	0	
+0x00163B90	416	0	4	2.0	1	
 0x001628F0	76	1	2	2.0	0	
 0x00161B00	96	1	2	2.0	0	
 0x00161A90	104	1	2	2.0	0	
@@ -13048,7 +13048,7 @@ addr	size	callers	callees	score	named	strings
 0x00104E30	1468	1	2	2.0	0	
 0x00100AD0	240	1	2	2.0	0	
 0x001009C0	264	1	2	2.0	0	
-0x00100530	108	0	4	2.0	0	
+0x00100530	108	0	4	2.0	1	
 0x000FFF90	132	1	2	2.0	0	
 0x000FF320	220	1	2	2.0	0	
 0x000FF220	252	1	2	2.0	0	
@@ -13074,8 +13074,8 @@ addr	size	callers	callees	score	named	strings
 0x000FA360	8	2	0	2.0	0	
 0x000FA340	8	2	0	2.0	0	
 0x000F9BA0	24	2	0	2.0	0	
-0x000F9640	220	0	4	2.0	0	
-0x000F9460	220	0	4	2.0	0	
+0x000F9640	220	0	4	2.0	1	
+0x000F9460	220	0	4	2.0	1	
 0x000F92F0	220	0	4	2.0	0	
 0x000F9180	220	0	4	2.0	0	
 0x000F9010	220	0	4	2.0	0	
@@ -13083,18 +13083,18 @@ addr	size	callers	callees	score	named	strings
 0x000F8D30	220	0	4	2.0	0	
 0x000F8BC0	220	0	4	2.0	0	
 0x000F8A50	220	0	4	2.0	0	
-0x000F88E0	220	0	4	2.0	0	
+0x000F88E0	220	0	4	2.0	1	
 0x000F8770	220	0	4	2.0	0	
 0x000F8600	220	0	4	2.0	0	
-0x000F8490	220	0	4	2.0	0	
+0x000F8490	220	0	4	2.0	1	
 0x000F8320	220	0	4	2.0	0	
-0x000F81B0	220	0	4	2.0	0	
+0x000F81B0	220	0	4	2.0	1	
 0x000F8040	220	0	4	2.0	0	
 0x000F7ED0	220	0	4	2.0	0	
 0x000F7D60	220	0	4	2.0	0	
 0x000F7BF0	220	0	4	2.0	0	
 0x000F7A80	220	0	4	2.0	0	
-0x000F7780	220	0	4	2.0	0	
+0x000F7780	220	0	4	2.0	1	
 0x000F7610	220	0	4	2.0	0	
 0x000F4ED0	164	1	2	2.0	1	
 0x000F3FE0	1404	1	2	2.0	0	
@@ -13190,7 +13190,7 @@ addr	size	callers	callees	score	named	strings
 0x000D4550	236	1	2	2.0	0	
 0x000D44E0	100	1	2	2.0	0	
 0x000D4490	80	1	2	2.0	0	
-0x000D3470	40	2	0	2.0	0	
+0x000D3470	40	2	0	2.0	1	
 0x000D2A90	92	1	2	2.0	1	
 0x000D2260	224	0	4	2.0	0	csdBase.h
 0x000D2090	156	0	4	2.0	0	
@@ -13627,7 +13627,7 @@ addr	size	callers	callees	score	named	strings
 0x006A80B0	140	0	3	1.5	0	
 0x006A7510	44	1	1	1.5	0	
 0x006A7480	64	1	1	1.5	0	
-0x006A7138	32	1	1	1.5	0	
+0x006A7138	32	1	1	1.5	1	
 0x006A6F60	52	1	1	1.5	1	ADXRNA_GetStat: not implemented\n
 0x006A61B8	292	0	3	1.5	0	pMc$
 0x006A4D78	112	0	3	1.5	0	
@@ -13938,7 +13938,7 @@ addr	size	callers	callees	score	named	strings
 0x005E4550	28	1	1	1.5	0	
 0x005E2C20	928	1	1	1.5	0	TtislDeacCb | TtentDeacCb | TtentDeacCb
 0x005E2870	928	1	1	1.5	0	TtislActCb | TtentActCb | TtislDeacCb
-0x005DF150	316	0	3	1.5	0	
+0x005DF150	316	0	3	1.5	1	
 0x005DD170	124	1	1	1.5	1	
 0x005DC990	160	0	3	1.5	0	
 0x005DC130	132	1	1	1.5	0	
@@ -14027,7 +14027,7 @@ addr	size	callers	callees	score	named	strings
 0x005815C0	196	1	1	1.5	0	
 0x00581510	164	1	1	1.5	1	
 0x00581430	212	1	1	1.5	0	
-0x00581370	180	1	1	1.5	0	
+0x00581370	180	1	1	1.5	1	
 0x00580EA0	1220	1	1	1.5	1	TtTransform | hkpTransformAgent
 0x00580670	220	1	1	1.5	0	
 0x005801A0	136	1	1	1.5	0	
@@ -14036,7 +14036,7 @@ addr	size	callers	callees	score	named	strings
 0x0057E5D0	1124	1	1	1.5	1	TtmultiRay-cvx
 0x0057DF60	212	1	1	1.5	0	
 0x0057C190	220	1	1	1.5	0	
-0x0057AAD0	44	1	1	1.5	0	
+0x0057AAD0	44	1	1	1.5	1	
 0x00579DC0	40	1	1	1.5	1	
 0x00579870	40	1	1	1.5	1	
 0x005793B0	220	1	1	1.5	0	
@@ -14048,13 +14048,13 @@ addr	size	callers	callees	score	named	strings
 0x00575FF0	860	1	1	1.5	0	
 0x00575CC0	812	1	1	1.5	1	
 0x00575940	884	1	1	1.5	0	
-0x00575600	832	1	1	1.5	0	
+0x00575600	832	1	1	1.5	1	
 0x005752A0	864	1	1	1.5	0	
 0x00574F70	812	1	1	1.5	1	
 0x00574BA0	964	1	1	1.5	1	
 0x00574160	220	1	1	1.5	0	
 0x00572710	64	1	1	1.5	0	
-0x00572670	44	1	1	1.5	0	
+0x00572670	44	1	1	1.5	1	
 0x005723D0	40	1	1	1.5	1	
 0x005721F0	40	1	1	1.5	1	
 0x00571B50	308	1	1	1.5	0	
@@ -14076,7 +14076,7 @@ addr	size	callers	callees	score	named	strings
 0x00569E30	212	0	3	1.5	0	
 0x00569DC0	108	1	1	1.5	0	
 0x00569970	92	1	1	1.5	0	
-0x00569070	776	0	3	1.5	0	LtGsk | Sttim | StSepNormal
+0x00569070	776	0	3	1.5	1	LtGsk | Sttim | StSepNormal
 0x00567E00	1868	0	3	1.5	1	TtCapsuleTri
 0x005677A0	1444	0	3	1.5	1	TtCapsuleTri
 0x00566E90	1152	1	1	1.5	1	TtCapsTriangle
@@ -14088,11 +14088,11 @@ addr	size	callers	callees	score	named	strings
 0x00561C40	28	1	1	1.5	0	
 0x00561C10	40	1	1	1.5	1	
 0x00561BF0	28	1	1	1.5	0	
-0x00561BC0	44	1	1	1.5	0	
+0x00561BC0	44	1	1	1.5	1	
 0x00561B90	40	1	1	1.5	1	
 0x00561B70	28	1	1	1.5	0	
 0x00561280	308	1	1	1.5	0	
-0x0055F450	44	1	1	1.5	0	
+0x0055F450	44	1	1	1.5	1	
 0x0055F420	40	1	1	1.5	1	
 0x0055F3F0	40	1	1	1.5	1	
 0x0055EE30	220	1	1	1.5	0	
@@ -14121,7 +14121,7 @@ addr	size	callers	callees	score	named	strings
 0x00553F60	264	1	1	1.5	0	
 0x00553E10	192	1	1	1.5	0	
 0x00553C80	28	1	1	1.5	0	
-0x00553100	40	1	1	1.5	0	
+0x00553100	40	1	1	1.5	1	
 0x00552E30	132	1	1	1.5	0	
 0x00551D90	124	1	1	1.5	1	
 0x005516E0	184	1	1	1.5	0	
@@ -14500,7 +14500,7 @@ addr	size	callers	callees	score	named	strings
 0x00420850	628	1	1	1.5	0	
 0x00420790	184	1	1	1.5	0	
 0x0041F930	84	0	3	1.5	0	
-0x0041F7C0	88	0	3	1.5	0	
+0x0041F7C0	88	0	3	1.5	1	
 0x0041F5F0	68	1	1	1.5	0	
 0x0041EFD0	116	0	3	1.5	1	
 0x0041E810	316	0	3	1.5	1	
@@ -14515,7 +14515,7 @@ addr	size	callers	callees	score	named	strings
 0x00419600	168	0	3	1.5	1	
 0x00419470	104	0	3	1.5	0	
 0x004192E0	136	0	3	1.5	0	
-0x00418FC0	88	0	3	1.5	0	
+0x00418FC0	88	0	3	1.5	1	
 0x00417740	228	0	3	1.5	0	
 0x00416E70	220	0	3	1.5	0	
 0x00415740	96	0	3	1.5	0	
@@ -14831,10 +14831,10 @@ addr	size	callers	callees	score	named	strings
 0x00346AE0	336	1	1	1.5	0	
 0x003469E0	252	1	1	1.5	0	
 0x003466E0	764	1	1	1.5	0	
-0x003459F0	76	0	3	1.5	0	
+0x003459F0	76	0	3	1.5	1	
 0x00344B50	348	1	1	1.5	0	
 0x00343680	120	1	1	1.5	0	
-0x0033F850	312	0	3	1.5	0	
+0x0033F850	312	0	3	1.5	1	
 0x0033F5A0	44	1	1	1.5	0	
 0x0033CD00	112	0	3	1.5	1	
 0x0033C050	128	1	1	1.5	0	medal01 | medal02 | medal03
@@ -14878,7 +14878,7 @@ addr	size	callers	callees	score	named	strings
 0x0030B570	136	0	3	1.5	0	
 0x0030B510	96	0	3	1.5	0	
 0x0030B4B0	96	0	3	1.5	0	
-0x0030B2E0	44	1	1	1.5	0	
+0x0030B2E0	44	1	1	1.5	1	
 0x0030B1C0	92	0	3	1.5	0	
 0x0030B160	92	0	3	1.5	0	
 0x0030AED0	60	1	1	1.5	0	
@@ -14889,8 +14889,8 @@ addr	size	callers	callees	score	named	strings
 0x00308D70	112	0	3	1.5	0	
 0x00308C30	112	0	3	1.5	0	
 0x00308440	316	0	3	1.5	0	
-0x00307390	44	1	1	1.5	0	
-0x00307360	44	1	1	1.5	0	
+0x00307390	44	1	1	1.5	1	
+0x00307360	44	1	1	1.5	1	
 0x00306B30	216	0	3	1.5	0	
 0x003058B0	72	1	1	1.5	0	
 0x003009C0	628	0	3	1.5	1	
@@ -14968,7 +14968,7 @@ addr	size	callers	callees	score	named	strings
 0x002E9B40	136	1	1	1.5	1	
 0x002E9470	116	1	1	1.5	0	
 0x002E75C0	64	1	1	1.5	0	
-0x002E67F0	44	1	1	1.5	0	
+0x002E67F0	44	1	1	1.5	1	
 0x002E6640	300	1	1	1.5	0	
 0x002E2150	32	1	1	1.5	0	
 0x002E1980	180	1	1	1.5	0	
@@ -15032,8 +15032,8 @@ addr	size	callers	callees	score	named	strings
 0x002BD600	84	1	1	1.5	0	
 0x002BD420	432	1	1	1.5	0	
 0x002BC3C0	56	1	1	1.5	0	
-0x002BC390	44	1	1	1.5	0	
-0x002BC360	44	1	1	1.5	0	
+0x002BC390	44	1	1	1.5	1	
+0x002BC360	44	1	1	1.5	1	
 0x002BC080	148	0	3	1.5	0	
 0x002BBE80	160	0	3	1.5	0	
 0x002B9B70	44	1	1	1.5	0	
@@ -15202,8 +15202,8 @@ addr	size	callers	callees	score	named	strings
 0x00240AE0	160	1	1	1.5	0	
 0x002405A0	72	1	1	1.5	0	
 0x00240260	56	1	1	1.5	0	
-0x0023F9D0	44	1	1	1.5	0	
-0x0023F9A0	44	1	1	1.5	0	
+0x0023F9D0	44	1	1	1.5	1	
+0x0023F9A0	44	1	1	1.5	1	
 0x0023F8A0	252	0	3	1.5	0	
 0x0023BF70	108	1	1	1.5	0	
 0x0023BF00	112	1	1	1.5	0	
@@ -15259,7 +15259,7 @@ addr	size	callers	callees	score	named	strings
 0x00223630	76	0	3	1.5	0	
 0x00223480	68	0	3	1.5	0	
 0x00222AC0	92	0	3	1.5	1	
-0x00222530	44	1	1	1.5	0	
+0x00222530	44	1	1	1.5	1	
 0x00221F40	56	1	1	1.5	0	
 0x00221860	56	1	1	1.5	0	
 0x002214F0	56	1	1	1.5	0	
@@ -15313,9 +15313,9 @@ addr	size	callers	callees	score	named	strings
 0x001F7710	44	1	1	1.5	0	
 0x001F5F40	64	0	3	1.5	0	
 0x001F4640	48	1	1	1.5	0	
-0x001F4490	40	1	1	1.5	0	
-0x001F4460	40	1	1	1.5	0	
-0x001F4430	40	1	1	1.5	0	
+0x001F4490	40	1	1	1.5	1	
+0x001F4460	40	1	1	1.5	1	
+0x001F4430	40	1	1	1.5	1	
 0x001F43C0	40	1	1	1.5	0	
 0x001F4390	48	1	1	1.5	0	
 0x001F4360	48	1	1	1.5	0	
@@ -16618,9 +16618,9 @@ addr	size	callers	callees	score	named	strings
 0x006976C8	228	1	0	1.0	0	
 0x00696D58	268	1	0	1.0	0	
 0x00696B78	36	1	0	1.0	0	
-0x00696050	60	0	2	1.0	0	
+0x00696050	60	0	2	1.0	1	
 0x00695F70	8	1	0	1.0	0	
-0x00695D20	60	0	2	1.0	0	
+0x00695D20	60	0	2	1.0	1	
 0x00695C40	132	0	2	1.0	1	
 0x00694F50	236	0	2	1.0	1	
 0x00693F70	12	1	0	1.0	0	
@@ -16642,7 +16642,7 @@ addr	size	callers	callees	score	named	strings
 0x00692420	156	0	2	1.0	0	
 0x006922D0	156	0	2	1.0	0	
 0x00691B00	16	1	0	1.0	0	
-0x006918D0	60	0	2	1.0	0	
+0x006918D0	60	0	2	1.0	1	
 0x00690690	60	0	2	1.0	0	
 0x0068F3A0	60	0	2	1.0	0	
 0x0068E6C0	96	0	2	1.0	1	
@@ -16985,8 +16985,8 @@ addr	size	callers	callees	score	named	strings
 0x005E0610	68	1	0	1.0	1	
 0x005DF060	232	1	0	1.0	0	
 0x005DDA70	248	0	2	1.0	1	TtPostSimCb
-0x005DD490	752	0	2	1.0	0	TtSimulate | TtPostCollideCB
-0x005DD240	592	0	2	1.0	0	TtSimulate | TtPostCollideCB
+0x005DD490	752	0	2	1.0	1	TtSimulate | TtPostCollideCB
+0x005DD240	592	0	2	1.0	1	TtSimulate | TtPostCollideCB
 0x005DD220	32	1	0	1.0	0	
 0x005DD200	32	1	0	1.0	0	
 0x005DD1F0	16	1	0	1.0	0	
@@ -17025,7 +17025,7 @@ addr	size	callers	callees	score	named	strings
 0x005CFBC0	16	1	0	1.0	0	
 0x005CF6B0	1272	0	2	1.0	0	
 0x005CF430	44	1	0	1.0	0	
-0x005CEAD0	440	0	2	1.0	0	
+0x005CEAD0	440	0	2	1.0	1	
 0x005CE380	112	0	2	1.0	1	
 0x005CDA80	304	1	0	1.0	0	TtentDelCb
 0x005CD950	304	1	0	1.0	0	TtsetShapeCb | tDelCb
@@ -17176,7 +17176,7 @@ addr	size	callers	callees	score	named	strings
 0x005845F0	368	0	2	1.0	1	
 0x005835F0	136	1	0	1.0	1	
 0x00582D50	68	1	0	1.0	1	
-0x00582040	1640	1	0	1.0	0	
+0x00582040	1640	1	0	1.0	1	
 0x00580AD0	676	0	2	1.0	0	
 0x00580830	664	0	2	1.0	0	
 0x005802F0	420	0	2	1.0	0	
@@ -17188,7 +17188,7 @@ addr	size	callers	callees	score	named	strings
 0x0057D110	576	1	0	1.0	0	LthkpBvAgent | StcheckBvShape | Stchild
 0x0057CEA0	624	1	0	1.0	1	LthkpBvAgent | StcheckBvShape | eckBvShape | Stchild
 0x0057CC30	620	1	0	1.0	0	LthkpBvAgent | StcheckBvShape | Stchild
-0x0057C9A0	656	1	0	1.0	0	LthkpBvAgent | StcheckBvShape | Stchild
+0x0057C9A0	656	1	0	1.0	1	LthkpBvAgent | StcheckBvShape | Stchild
 0x0057C700	660	1	0	1.0	1	LthkpBvAgent | StcheckBvShape | eckBvShape | Stchild
 0x0057C300	164	0	2	1.0	0	
 0x0057C270	140	0	2	1.0	0	
@@ -17199,7 +17199,7 @@ addr	size	callers	callees	score	named	strings
 0x005742D0	164	0	2	1.0	0	
 0x00574240	140	0	2	1.0	0	
 0x00573A90	240	0	2	1.0	1	
-0x00572750	116	0	2	1.0	0	
+0x00572750	116	0	2	1.0	1	
 0x00571D70	56	0	2	1.0	1	
 0x00571D30	56	0	2	1.0	1	
 0x0056F8D0	200	0	2	1.0	0	
@@ -17209,7 +17209,7 @@ addr	size	callers	callees	score	named	strings
 0x0056EAE0	52	1	0	1.0	0	
 0x00569A20	72	1	0	1.0	0	
 0x005699D0	72	1	0	1.0	0	
-0x005695C0	416	0	2	1.0	0	TtGsk
+0x005695C0	416	0	2	1.0	1	TtGsk
 0x00568A90	56	1	0	1.0	0	
 0x005689A0	28	1	0	1.0	0	
 0x005662B0	208	0	2	1.0	0	
@@ -17224,7 +17224,7 @@ addr	size	callers	callees	score	named	strings
 0x005634C0	540	1	0	1.0	0	TtShapeCollection
 0x00563310	420	1	0	1.0	1	TtShapeCollection
 0x00563100	520	1	0	1.0	0	TtShapeCollection
-0x00562F60	408	1	0	1.0	0	TtShapeCollection
+0x00562F60	408	1	0	1.0	1	TtShapeCollection
 0x00562D60	508	1	0	1.0	0	TtShapeCollection
 0x00562BD0	396	1	0	1.0	1	TtShapeCollection
 0x00562A40	396	1	0	1.0	1	TtShapeCollection | TtBoxBox
@@ -17280,7 +17280,7 @@ addr	size	callers	callees	score	named	strings
 0x005538D0	124	1	0	1.0	0	
 0x00553660	168	0	2	1.0	1	
 0x00553550	144	0	2	1.0	0	
-0x005533B0	84	0	2	1.0	0	
+0x005533B0	84	0	2	1.0	1	
 0x00553300	168	0	2	1.0	1	
 0x005531F0	144	0	2	1.0	0	
 0x00553190	60	1	0	1.0	1	
@@ -17493,13 +17493,13 @@ addr	size	callers	callees	score	named	strings
 0x004F67D0	152	0	2	1.0	1	
 0x004F6750	124	0	2	1.0	0	
 0x004F61D0	108	0	2	1.0	1	
-0x004F6090	60	0	2	1.0	0	
+0x004F6090	60	0	2	1.0	1	
 0x004F5BC0	108	0	2	1.0	1	
-0x004F5A80	60	0	2	1.0	0	
-0x004F5640	60	0	2	1.0	0	
+0x004F5A80	60	0	2	1.0	1	
+0x004F5640	60	0	2	1.0	1	
 0x004F4B90	8	1	0	1.0	0	
 0x004F3DA0	60	0	2	1.0	0	
-0x004F3880	60	0	2	1.0	0	
+0x004F3880	60	0	2	1.0	1	
 0x004F34D0	132	0	2	1.0	1	
 0x004F3350	96	0	2	1.0	1	
 0x004F17F0	104	0	2	1.0	0	
@@ -17534,53 +17534,53 @@ addr	size	callers	callees	score	named	strings
 0x004E1480	188	0	2	1.0	1	
 0x004DFC70	100	0	2	1.0	0	
 0x004DF870	8	1	0	1.0	0	
-0x004DEF20	60	0	2	1.0	0	
+0x004DEF20	60	0	2	1.0	1	
 0x004DE5B0	8	1	0	1.0	0	
 0x004DE580	44	1	0	1.0	0	
-0x004DE100	60	0	2	1.0	0	
+0x004DE100	60	0	2	1.0	1	
 0x004DDFA0	64	0	2	1.0	0	
 0x004DDEE0	8	1	0	1.0	0	
 0x004DD720	96	0	2	1.0	0	
 0x004DCCC0	112	0	2	1.0	0	
 0x004DC320	140	0	2	1.0	1	
 0x004DBA30	112	0	2	1.0	0	
-0x004D9020	144	1	0	1.0	0	
+0x004D9020	144	1	0	1.0	1	
 0x004D8AD0	112	0	2	1.0	0	
 0x004D89B0	92	0	2	1.0	0	
 0x004D7E10	96	0	2	1.0	0	
-0x004D77F0	60	0	2	1.0	0	
+0x004D77F0	60	0	2	1.0	1	
 0x004D6FD0	12	1	0	1.0	0	
 0x004D6AA0	24	1	0	1.0	0	
 0x004D60A0	12	1	0	1.0	0	
 0x004D55E0	104	1	0	1.0	0	
 0x004D4D20	108	0	2	1.0	1	
-0x004D4BD0	60	0	2	1.0	0	
+0x004D4BD0	60	0	2	1.0	1	
 0x004D4B30	60	0	2	1.0	0	
 0x004D4920	112	0	2	1.0	0	
 0x004D3FE0	36	1	0	1.0	0	
 0x004D3330	72	0	2	1.0	0	
-0x004D31E0	60	0	2	1.0	0	
+0x004D31E0	60	0	2	1.0	1	
 0x004D1910	172	0	2	1.0	0	
 0x004D1660	128	0	2	1.0	0	
 0x004D1610	76	0	2	1.0	0	
 0x004D15B0	84	0	2	1.0	0	
 0x004D1550	84	0	2	1.0	0	
 0x004CFB50	8	1	0	1.0	0	
-0x004CF0C0	60	0	2	1.0	0	
+0x004CF0C0	60	0	2	1.0	1	
 0x004CE800	128	1	0	1.0	0	
 0x004CE7C0	56	1	0	1.0	0	
 0x004CE620	404	1	0	1.0	0	
 0x004CE0D0	52	1	0	1.0	0	
 0x004CDF90	36	1	0	1.0	0	
 0x004CDF80	12	1	0	1.0	0	
-0x004CDD70	60	0	2	1.0	0	
-0x004CDA10	60	0	2	1.0	0	
+0x004CDD70	60	0	2	1.0	1	
+0x004CDA10	60	0	2	1.0	1	
 0x004CD950	64	1	0	1.0	0	
 0x004CD910	64	1	0	1.0	0	
 0x004CD5A0	84	1	0	1.0	0	
 0x004CD4A0	68	1	0	1.0	0	
 0x004CD470	44	1	0	1.0	0	
-0x004CD260	60	0	2	1.0	0	
+0x004CD260	60	0	2	1.0	1	
 0x004CC9C0	16	1	0	1.0	0	
 0x004CC940	120	1	0	1.0	0	
 0x004CC780	72	1	0	1.0	0	
@@ -17591,31 +17591,31 @@ addr	size	callers	callees	score	named	strings
 0x004CA7A0	44	0	2	1.0	0	
 0x004CA730	44	0	2	1.0	0	
 0x004CA700	44	0	2	1.0	0	
-0x004C9E80	60	0	2	1.0	0	
+0x004C9E80	60	0	2	1.0	1	
 0x004C9DC0	8	1	0	1.0	0	
 0x004C9890	108	0	2	1.0	1	
 0x004C8E30	68	1	0	1.0	0	
-0x004C8AD0	60	0	2	1.0	0	
+0x004C8AD0	60	0	2	1.0	1	
 0x004C7340	8	1	0	1.0	0	
-0x004C6FC0	60	0	2	1.0	0	
-0x004C63B0	60	0	2	1.0	0	
+0x004C6FC0	60	0	2	1.0	1	
+0x004C63B0	60	0	2	1.0	1	
 0x004C5F00	92	0	2	1.0	0	
 0x004C5930	8	1	0	1.0	0	
 0x004C5920	12	1	0	1.0	0	
-0x004C5370	60	0	2	1.0	0	
-0x004C4130	60	0	2	1.0	0	
+0x004C5370	60	0	2	1.0	1	
+0x004C4130	60	0	2	1.0	1	
 0x004C40A0	36	1	0	1.0	0	
 0x004C4040	36	1	0	1.0	0	
 0x004C3B70	84	0	2	1.0	0	
 0x004C3670	104	0	2	1.0	0	
 0x004C34E0	8	1	0	1.0	0	
-0x004C2690	60	0	2	1.0	0	
+0x004C2690	60	0	2	1.0	1	
 0x004C2590	132	0	2	1.0	1	
 0x004C0510	212	1	0	1.0	0	
 0x004C04F0	28	1	0	1.0	0	
 0x004C04C0	12	1	0	1.0	0	
 0x004BFBA0	8	1	0	1.0	0	
-0x004BF290	60	0	2	1.0	0	
+0x004BF290	60	0	2	1.0	1	
 0x004BE5E0	8	1	0	1.0	0	
 0x004BE1F0	48	1	0	1.0	0	
 0x004BE190	32	1	0	1.0	0	
@@ -17637,26 +17637,26 @@ addr	size	callers	callees	score	named	strings
 0x004AB660	8	1	0	1.0	0	
 0x004A9CE0	84	0	2	1.0	0	
 0x004A97F0	108	0	2	1.0	1	
-0x004A96A0	60	0	2	1.0	0	
+0x004A96A0	60	0	2	1.0	1	
 0x004A94A0	108	0	2	1.0	1	
-0x004A9360	60	0	2	1.0	0	
+0x004A9360	60	0	2	1.0	1	
 0x004A90A0	108	0	2	1.0	1	
-0x004A8F50	60	0	2	1.0	0	
+0x004A8F50	60	0	2	1.0	1	
 0x004A8EA0	56	0	2	1.0	0	
 0x004A8E20	108	0	2	1.0	1	
-0x004A8D70	60	0	2	1.0	0	
-0x004A84F0	60	0	2	1.0	0	
-0x004A7C80	144	1	0	1.0	0	
-0x004A7B00	144	1	0	1.0	0	
-0x004A7980	144	1	0	1.0	0	
-0x004A7800	144	1	0	1.0	0	
+0x004A8D70	60	0	2	1.0	1	
+0x004A84F0	60	0	2	1.0	1	
+0x004A7C80	144	1	0	1.0	1	
+0x004A7B00	144	1	0	1.0	1	
+0x004A7980	144	1	0	1.0	1	
+0x004A7800	144	1	0	1.0	1	
 0x004A7540	112	0	2	1.0	0	
 0x004A74D0	112	0	2	1.0	0	
 0x004A7460	112	0	2	1.0	0	
 0x004A7340	112	0	2	1.0	0	
 0x004A65E0	92	0	2	1.0	0	
 0x004A60A0	72	0	2	1.0	0	
-0x004A5620	60	0	2	1.0	0	
+0x004A5620	60	0	2	1.0	1	
 0x004A5250	88	0	2	1.0	0	
 0x004A51B0	40	0	2	1.0	0	
 0x004A4FE0	112	0	2	1.0	1	
@@ -17668,7 +17668,7 @@ addr	size	callers	callees	score	named	strings
 0x004A3130	60	1	0	1.0	0	
 0x004A0F60	88	0	2	1.0	0	
 0x004A0AC0	68	1	0	1.0	0	
-0x004A0890	60	0	2	1.0	0	
+0x004A0890	60	0	2	1.0	1	
 0x004A0490	64	1	0	1.0	0	
 0x004A0450	64	1	0	1.0	0	
 0x004A0410	64	1	0	1.0	0	
@@ -17679,40 +17679,40 @@ addr	size	callers	callees	score	named	strings
 0x0049AD00	8	1	0	1.0	0	
 0x00499900	96	0	2	1.0	0	
 0x00499450	112	0	2	1.0	0	
-0x004992E0	144	1	0	1.0	0	
+0x004992E0	144	1	0	1.0	1	
 0x00499250	140	0	2	1.0	1	
-0x004990E0	144	1	0	1.0	0	
-0x00498F70	144	1	0	1.0	0	
-0x00498E00	144	1	0	1.0	0	
-0x00498C90	144	1	0	1.0	0	
+0x004990E0	144	1	0	1.0	1	
+0x00498F70	144	1	0	1.0	1	
+0x00498E00	144	1	0	1.0	1	
+0x00498C90	144	1	0	1.0	1	
 0x00497AF0	56	0	2	1.0	0	
 0x00497AB0	56	0	2	1.0	0	
 0x00497A00	112	0	2	1.0	0	
 0x00497150	140	0	2	1.0	1	
 0x004962D0	112	0	2	1.0	0	
-0x00496160	144	1	0	1.0	0	
-0x00495FF0	144	1	0	1.0	0	
-0x00495E80	144	1	0	1.0	0	
-0x00495D10	144	1	0	1.0	0	
-0x00495BA0	144	1	0	1.0	0	
+0x00496160	144	1	0	1.0	1	
+0x00495FF0	144	1	0	1.0	1	
+0x00495E80	144	1	0	1.0	1	
+0x00495D10	144	1	0	1.0	1	
+0x00495BA0	144	1	0	1.0	1	
 0x00495B30	112	0	2	1.0	0	
-0x004959C0	144	1	0	1.0	0	
+0x004959C0	144	1	0	1.0	1	
 0x00495950	112	0	2	1.0	0	
-0x004957E0	144	1	0	1.0	0	
+0x004957E0	144	1	0	1.0	1	
 0x00495770	112	0	2	1.0	0	
-0x00495600	144	1	0	1.0	0	
-0x00495490	144	1	0	1.0	0	
+0x00495600	144	1	0	1.0	1	
+0x00495490	144	1	0	1.0	1	
 0x00495420	112	0	2	1.0	0	
-0x004952B0	144	1	0	1.0	0	
+0x004952B0	144	1	0	1.0	1	
 0x00495240	112	0	2	1.0	0	
-0x004950D0	144	1	0	1.0	0	
-0x00494F60	144	1	0	1.0	0	
+0x004950D0	144	1	0	1.0	1	
+0x00494F60	144	1	0	1.0	1	
 0x004923A0	112	0	2	1.0	0	
 0x00492010	112	0	2	1.0	0	
 0x00491F50	112	0	2	1.0	0	
-0x00491A50	144	1	0	1.0	0	
-0x004918E0	144	1	0	1.0	0	
-0x00491770	144	1	0	1.0	0	
+0x00491A50	144	1	0	1.0	1	
+0x004918E0	144	1	0	1.0	1	
+0x00491770	144	1	0	1.0	1	
 0x00490F80	56	0	2	1.0	0	
 0x00490ED0	112	0	2	1.0	0	
 0x00490D40	112	0	2	1.0	0	
@@ -17726,19 +17726,19 @@ addr	size	callers	callees	score	named	strings
 0x00487B20	68	0	2	1.0	0	
 0x00487AE0	60	0	2	1.0	0	
 0x00487AA0	60	0	2	1.0	0	
-0x004875C0	60	0	2	1.0	0	
+0x004875C0	60	0	2	1.0	1	
 0x00486F90	84	0	2	1.0	0	
 0x00486BB0	8	1	0	1.0	0	
 0x00486BA0	16	1	0	1.0	0	
 0x00486B90	8	1	0	1.0	0	
 0x00486A20	60	0	2	1.0	0	
-0x00486650	60	0	2	1.0	0	
+0x00486650	60	0	2	1.0	1	
 0x004858E0	72	0	2	1.0	0	
 0x004857B0	300	0	2	1.0	0	
-0x00485390	60	0	2	1.0	0	
+0x00485390	60	0	2	1.0	1	
 0x004851A0	84	0	2	1.0	0	
 0x00485040	108	0	2	1.0	1	
-0x00484FC0	60	0	2	1.0	0	
+0x00484FC0	60	0	2	1.0	1	
 0x00483D60	132	0	2	1.0	1	
 0x004830F0	44	0	2	1.0	1	
 0x00482D40	40	0	2	1.0	0	
@@ -17748,11 +17748,11 @@ addr	size	callers	callees	score	named	strings
 0x0047FFD0	8	1	0	1.0	0	
 0x0047FCD0	68	0	2	1.0	0	
 0x0047FC90	60	0	2	1.0	0	
-0x0047F8D0	60	0	2	1.0	0	
+0x0047F8D0	60	0	2	1.0	1	
 0x0047F390	8	1	0	1.0	0	
 0x0047F330	8	1	0	1.0	0	
 0x0047EFF0	60	0	2	1.0	0	
-0x0047EC40	60	0	2	1.0	0	
+0x0047EC40	60	0	2	1.0	1	
 0x0047E520	60	1	0	1.0	0	
 0x0047DB60	8	1	0	1.0	0	
 0x0047DA90	8	1	0	1.0	0	
@@ -17792,19 +17792,19 @@ addr	size	callers	callees	score	named	strings
 0x00474AA0	88	1	0	1.0	0	
 0x00474A40	92	1	0	1.0	0	
 0x00474A10	48	1	0	1.0	0	
-0x00473EC0	60	0	2	1.0	0	
+0x00473EC0	60	0	2	1.0	1	
 0x00473400	32	1	0	1.0	0	
 0x00473330	8	1	0	1.0	0	
 0x00473150	36	1	0	1.0	0	
 0x00473140	16	1	0	1.0	0	
 0x00473110	28	1	0	1.0	0	
-0x00472910	144	1	0	1.0	0	
-0x00472790	144	1	0	1.0	0	
-0x00472610	144	1	0	1.0	0	
-0x00472490	144	1	0	1.0	0	
-0x00472310	144	1	0	1.0	0	
-0x00472190	144	1	0	1.0	0	
-0x00472010	144	1	0	1.0	0	
+0x00472910	144	1	0	1.0	1	
+0x00472790	144	1	0	1.0	1	
+0x00472610	144	1	0	1.0	1	
+0x00472490	144	1	0	1.0	1	
+0x00472310	144	1	0	1.0	1	
+0x00472190	144	1	0	1.0	1	
+0x00472010	144	1	0	1.0	1	
 0x00471FA0	112	0	2	1.0	0	
 0x00471F30	112	0	2	1.0	0	
 0x00471EC0	112	0	2	1.0	0	
@@ -17833,31 +17833,31 @@ addr	size	callers	callees	score	named	strings
 0x004667C0	8	1	0	1.0	0	
 0x004664C0	60	0	2	1.0	0	
 0x00466480	60	0	2	1.0	0	
-0x00466180	60	0	2	1.0	0	
+0x00466180	60	0	2	1.0	1	
 0x004658E0	8	1	0	1.0	0	
 0x004658D0	8	1	0	1.0	0	
 0x004658C0	8	1	0	1.0	0	
 0x004655E0	60	0	2	1.0	0	
-0x00465310	60	0	2	1.0	0	
+0x00465310	60	0	2	1.0	1	
 0x00464350	8	1	0	1.0	0	
 0x00463F70	60	0	2	1.0	0	
-0x00463B70	60	0	2	1.0	0	
+0x00463B70	60	0	2	1.0	1	
 0x00462930	8	1	0	1.0	0	
 0x004620C0	8	1	0	1.0	0	
 0x00461C60	44	0	2	1.0	0	
 0x00461A90	48	0	2	1.0	0	
 0x004619C0	60	0	2	1.0	0	
-0x004618F0	136	0	2	1.0	0	
-0x004616F0	60	0	2	1.0	0	
+0x004618F0	136	0	2	1.0	1	
+0x004616F0	60	0	2	1.0	1	
 0x00461680	8	1	0	1.0	0	
 0x00461470	60	0	2	1.0	0	
-0x00461210	60	0	2	1.0	0	
+0x00461210	60	0	2	1.0	1	
 0x00460D50	104	0	2	1.0	0	
-0x00460930	60	0	2	1.0	0	
-0x00460130	60	0	2	1.0	0	
-0x0045F980	60	0	2	1.0	0	
+0x00460930	60	0	2	1.0	1	
+0x00460130	60	0	2	1.0	1	
+0x0045F980	60	0	2	1.0	1	
 0x0045F840	52	1	0	1.0	0	
-0x0045F210	60	0	2	1.0	0	
+0x0045F210	60	0	2	1.0	1	
 0x0045EA20	8	1	0	1.0	0	
 0x0045EA10	8	1	0	1.0	0	
 0x0045E620	88	0	2	1.0	0	
@@ -17868,13 +17868,13 @@ addr	size	callers	callees	score	named	strings
 0x0044E800	8	1	0	1.0	0	
 0x0044D560	68	0	2	1.0	1	
 0x0044D100	108	0	2	1.0	1	
-0x0044D070	60	0	2	1.0	0	
+0x0044D070	60	0	2	1.0	1	
 0x0044CC90	84	0	2	1.0	0	
 0x0044C490	8	1	0	1.0	0	
 0x0044C480	12	1	0	1.0	0	
 0x0044C470	8	1	0	1.0	0	
 0x0044C240	60	0	2	1.0	0	
-0x0044BF10	60	0	2	1.0	0	
+0x0044BF10	60	0	2	1.0	1	
 0x0044B690	48	1	0	1.0	0	
 0x0044B680	8	1	0	1.0	0	
 0x0044B580	8	1	0	1.0	0	
@@ -17883,13 +17883,13 @@ addr	size	callers	callees	score	named	strings
 0x0044A7B0	8	1	0	1.0	0	
 0x0044A7A0	8	1	0	1.0	0	
 0x0044A350	60	0	2	1.0	0	
-0x0044A060	60	0	2	1.0	0	
+0x0044A060	60	0	2	1.0	1	
 0x00449BC0	156	1	0	1.0	0	
 0x004492F0	108	0	2	1.0	0	
 0x00448F40	112	1	0	1.0	0	
 0x00448640	8	1	0	1.0	0	
 0x004484D0	60	0	2	1.0	0	
-0x00448210	60	0	2	1.0	0	
+0x00448210	60	0	2	1.0	1	
 0x00448070	188	0	2	1.0	0	
 0x00447410	80	1	0	1.0	0	
 0x004473B0	96	1	0	1.0	0	
@@ -17904,7 +17904,7 @@ addr	size	callers	callees	score	named	strings
 0x00441AC0	24	1	0	1.0	0	
 0x00441AB0	8	1	0	1.0	0	
 0x00441890	60	0	2	1.0	0	
-0x004414A0	60	0	2	1.0	0	
+0x004414A0	60	0	2	1.0	1	
 0x004410A0	112	1	0	1.0	0	
 0x00440F40	8	1	0	1.0	0	
 0x00440DF0	24	1	0	1.0	0	
@@ -17926,17 +17926,17 @@ addr	size	callers	callees	score	named	strings
 0x00436520	108	1	0	1.0	0	
 0x004364D0	68	1	0	1.0	0	
 0x004363A0	12	1	0	1.0	0	
-0x004347D0	60	0	2	1.0	0	
+0x004347D0	60	0	2	1.0	1	
 0x00433040	8	1	0	1.0	0	
 0x00432BB0	60	0	2	1.0	0	
-0x004328A0	60	0	2	1.0	0	
+0x004328A0	60	0	2	1.0	1	
 0x00432490	272	0	2	1.0	1	
 0x004311F0	108	0	2	1.0	0	
 0x00430F50	8	1	0	1.0	0	
 0x00430F00	68	1	0	1.0	0	
 0x00430DE0	8	1	0	1.0	0	
 0x00430BF0	60	0	2	1.0	0	
-0x004308C0	60	0	2	1.0	0	
+0x004308C0	60	0	2	1.0	1	
 0x00430520	192	1	0	1.0	0	
 0x0042DB60	88	0	2	1.0	0	
 0x0042DB00	36	1	0	1.0	0	
@@ -17948,23 +17948,23 @@ addr	size	callers	callees	score	named	strings
 0x0042C0D0	228	1	0	1.0	0	
 0x0042C060	20	1	0	1.0	0	
 0x0042BBD0	108	0	2	1.0	1	
-0x0042BB20	60	0	2	1.0	0	
+0x0042BB20	60	0	2	1.0	1	
 0x0042B090	8	1	0	1.0	0	
-0x0042AA70	60	0	2	1.0	0	
+0x0042AA70	60	0	2	1.0	1	
 0x0042A660	96	0	2	1.0	0	
 0x0042A580	140	0	2	1.0	0	
 0x0042A310	44	0	2	1.0	0	
 0x0042A040	60	0	2	1.0	0	
-0x00429F10	60	0	2	1.0	0	
+0x00429F10	60	0	2	1.0	1	
 0x00429140	124	0	2	1.0	0	
-0x00428F00	60	0	2	1.0	0	
-0x004288A0	60	0	2	1.0	0	
-0x00426C70	60	0	2	1.0	0	
+0x00428F00	60	0	2	1.0	1	
+0x004288A0	60	0	2	1.0	1	
+0x00426C70	60	0	2	1.0	1	
 0x00426BC0	68	0	2	1.0	0	
 0x00425830	48	0	2	1.0	0	
 0x00425760	60	0	2	1.0	0	
-0x00425690	136	0	2	1.0	0	
-0x00425310	60	0	2	1.0	0	
+0x00425690	136	0	2	1.0	1	
+0x00425310	60	0	2	1.0	1	
 0x00424FC0	324	1	0	1.0	0	
 0x00424830	132	0	2	1.0	1	
 0x00424750	8	1	0	1.0	0	
@@ -17985,14 +17985,14 @@ addr	size	callers	callees	score	named	strings
 0x0041FB60	8	1	0	1.0	0	
 0x0041FB50	8	1	0	1.0	0	
 0x0041F8C0	108	0	2	1.0	1	
-0x0041F820	60	0	2	1.0	0	
+0x0041F820	60	0	2	1.0	1	
 0x0041F5B0	60	1	0	1.0	0	
 0x0041F1D0	48	1	0	1.0	0	
 0x0041EAB0	44	0	2	1.0	0	
 0x0041E260	72	0	2	1.0	0	
 0x0041E1E0	116	0	2	1.0	0	
-0x0041D7F0	120	0	2	1.0	0	
-0x0041D380	60	0	2	1.0	0	
+0x0041D7F0	120	0	2	1.0	1	
+0x0041D380	60	0	2	1.0	1	
 0x0041CD30	88	1	0	1.0	0	
 0x0041CD20	8	1	0	1.0	0	
 0x0041CA10	8	1	0	1.0	0	
@@ -18000,25 +18000,25 @@ addr	size	callers	callees	score	named	strings
 0x0041C980	112	1	0	1.0	0	
 0x0041C070	52	1	0	1.0	0	
 0x0041BF60	108	0	2	1.0	1	
-0x0041BE30	60	0	2	1.0	0	
+0x0041BE30	60	0	2	1.0	1	
 0x0041BD30	16	1	0	1.0	0	
 0x0041B980	8	1	0	1.0	0	
 0x0041B970	12	1	0	1.0	0	
 0x0041B960	12	1	0	1.0	0	
 0x0041B260	136	0	2	1.0	0	
 0x0041B080	108	0	2	1.0	1	
-0x0041AFE0	60	0	2	1.0	0	
-0x0041AD80	68	0	2	1.0	0	
+0x0041AFE0	60	0	2	1.0	1	
+0x0041AD80	68	0	2	1.0	1	
 0x0041AA90	108	0	2	1.0	1	
-0x0041A9E0	60	0	2	1.0	0	
+0x0041A9E0	60	0	2	1.0	1	
 0x00419C70	76	0	2	1.0	0	
 0x00419C20	76	0	2	1.0	0	
 0x00419BB0	108	0	2	1.0	1	
-0x00419B10	60	0	2	1.0	0	
+0x00419B10	60	0	2	1.0	1	
 0x00419950	92	0	2	1.0	0	
-0x004194E0	60	0	2	1.0	0	
+0x004194E0	60	0	2	1.0	1	
 0x004190C0	108	0	2	1.0	1	
-0x00419020	60	0	2	1.0	0	
+0x00419020	60	0	2	1.0	1	
 0x004189D0	268	1	0	1.0	0	
 0x00417A00	68	0	2	1.0	0	
 0x004179C0	56	0	2	1.0	0	
@@ -18029,18 +18029,18 @@ addr	size	callers	callees	score	named	strings
 0x00416930	12	1	0	1.0	0	
 0x00416450	80	0	2	1.0	0	
 0x00416110	8	1	0	1.0	0	
-0x004157A0	60	0	2	1.0	0	
+0x004157A0	60	0	2	1.0	1	
 0x004144D0	36	1	0	1.0	0	
 0x00413BC0	16	1	0	1.0	0	
 0x00413B50	8	1	0	1.0	0	
 0x004139E0	60	0	2	1.0	0	
-0x004134E0	60	0	2	1.0	0	
+0x004134E0	60	0	2	1.0	1	
 0x00412620	244	1	0	1.0	0	
 0x00412610	8	1	0	1.0	0	
 0x004117A0	8	1	0	1.0	0	
 0x004115C0	8	1	0	1.0	0	
 0x00411310	60	0	2	1.0	0	
-0x00410DF0	60	0	2	1.0	0	
+0x00410DF0	60	0	2	1.0	1	
 0x00410670	44	0	2	1.0	0	
 0x00410310	108	0	2	1.0	0	
 0x004102A0	100	0	2	1.0	0	
@@ -18063,7 +18063,7 @@ addr	size	callers	callees	score	named	strings
 0x0040CDD0	36	1	0	1.0	0	
 0x0040BD10	8	1	0	1.0	0	
 0x0040BBA0	192	1	0	1.0	0	
-0x0040AD20	60	0	2	1.0	0	
+0x0040AD20	60	0	2	1.0	1	
 0x0040AC60	68	0	2	1.0	0	
 0x0040A4E0	64	0	2	1.0	0	
 0x0040A3B0	72	0	2	1.0	0	
@@ -18072,7 +18072,7 @@ addr	size	callers	callees	score	named	strings
 0x0040A120	68	0	2	1.0	0	
 0x00409F10	8	1	0	1.0	0	
 0x00409AD0	60	0	2	1.0	0	
-0x00409710	60	0	2	1.0	0	
+0x00409710	60	0	2	1.0	1	
 0x00408EA0	52	0	2	1.0	0	
 0x00407F00	24	1	0	1.0	0	
 0x00407450	116	1	0	1.0	0	
@@ -18092,19 +18092,19 @@ addr	size	callers	callees	score	named	strings
 0x00402730	36	1	0	1.0	0	
 0x00402280	80	0	2	1.0	0	
 0x00402100	8	1	0	1.0	0	
-0x00401AB0	60	0	2	1.0	0	
+0x00401AB0	60	0	2	1.0	1	
 0x003FF650	48	0	2	1.0	0	
 0x003FF310	8	1	0	1.0	0	
 0x003FF300	8	1	0	1.0	0	
 0x003FF2F0	8	1	0	1.0	0	
 0x003FF2E0	8	1	0	1.0	0	
 0x003FF0A0	60	0	2	1.0	0	
-0x003FEC70	60	0	2	1.0	0	
+0x003FEC70	60	0	2	1.0	1	
 0x003FE600	36	1	0	1.0	0	
 0x003FE5D0	36	1	0	1.0	0	
 0x003FE410	36	1	0	1.0	0	
 0x003FDCE0	8	1	0	1.0	0	
-0x003FD670	60	0	2	1.0	0	
+0x003FD670	60	0	2	1.0	1	
 0x003FD330	112	1	0	1.0	0	
 0x003FCE50	112	0	2	1.0	0	
 0x003FCDE0	112	0	2	1.0	0	
@@ -18134,12 +18134,12 @@ addr	size	callers	callees	score	named	strings
 0x003F26C0	68	0	2	1.0	0	
 0x003F1D60	204	0	2	1.0	0	
 0x003F1770	84	0	2	1.0	1	
-0x003F1400	60	0	2	1.0	0	
+0x003F1400	60	0	2	1.0	1	
 0x003F09E0	16	1	0	1.0	0	
 0x003F0620	108	0	2	1.0	1	
 0x003EF920	68	0	2	1.0	0	
 0x003EEDA0	76	0	2	1.0	0	
-0x003EEAD0	60	0	2	1.0	0	
+0x003EEAD0	60	0	2	1.0	1	
 0x003EE830	48	0	2	1.0	0	
 0x003EE500	52	1	0	1.0	0	
 0x003EE4F0	16	1	0	1.0	0	
@@ -18177,8 +18177,8 @@ addr	size	callers	callees	score	named	strings
 0x003EB850	412	1	0	1.0	0	
 0x003EB720	232	0	2	1.0	0	
 0x003EAC80	28	1	0	1.0	0	
-0x003EA710	60	0	2	1.0	0	
-0x003E9D50	60	0	2	1.0	0	
+0x003EA710	60	0	2	1.0	1	
+0x003E9D50	60	0	2	1.0	1	
 0x003E6A30	8	1	0	1.0	0	
 0x003E0910	56	1	0	1.0	0	
 0x003DFC70	52	1	0	1.0	0	
@@ -18193,7 +18193,7 @@ addr	size	callers	callees	score	named	strings
 0x003DA730	8	1	0	1.0	0	
 0x003DA690	8	1	0	1.0	0	
 0x003DA3B0	120	0	2	1.0	0	
-0x003D9F80	60	0	2	1.0	0	
+0x003D9F80	60	0	2	1.0	1	
 0x003D9C40	24	1	0	1.0	0	
 0x003D9C30	8	1	0	1.0	0	
 0x003D9BC0	32	1	0	1.0	0	
@@ -18205,23 +18205,23 @@ addr	size	callers	callees	score	named	strings
 0x003D7FE0	156	0	2	1.0	0	
 0x003D7440	104	0	2	1.0	0	
 0x003D7350	156	0	2	1.0	1	
-0x003D71D0	60	0	2	1.0	0	
+0x003D71D0	60	0	2	1.0	1	
 0x003D6BA0	148	0	2	1.0	0	
 0x003D5F20	8	1	0	1.0	0	
-0x003D59F0	60	0	2	1.0	0	
+0x003D59F0	60	0	2	1.0	1	
 0x003D5600	96	0	2	1.0	0	
 0x003D4BD0	108	0	2	1.0	1	
 0x003D4330	68	0	2	1.0	0	
 0x003D42D0	84	0	2	1.0	0	
 0x003D40D0	108	0	2	1.0	1	
-0x003D3F90	60	0	2	1.0	0	
+0x003D3F90	60	0	2	1.0	1	
 0x003D3DB0	148	0	2	1.0	1	
 0x003D3D10	152	0	2	1.0	1	
 0x003D0F90	80	0	2	1.0	0	
-0x003D0BF0	60	0	2	1.0	0	
+0x003D0BF0	60	0	2	1.0	1	
 0x003CFCA0	8	1	0	1.0	0	
 0x003CF8A0	60	0	2	1.0	0	
-0x003CF500	60	0	2	1.0	0	
+0x003CF500	60	0	2	1.0	1	
 0x003CEEF0	8	1	0	1.0	0	
 0x003CE750	132	0	2	1.0	1	
 0x003CC350	132	0	2	1.0	1	
@@ -18234,20 +18234,20 @@ addr	size	callers	callees	score	named	strings
 0x003C6060	36	1	0	1.0	0	
 0x003C5480	68	0	2	1.0	0	
 0x003C5210	8	1	0	1.0	0	
-0x003C4800	60	0	2	1.0	0	
+0x003C4800	60	0	2	1.0	1	
 0x003C41A0	8	1	0	1.0	0	
 0x003C3FD0	60	0	2	1.0	0	
-0x003C3C60	60	0	2	1.0	0	
-0x003C37B0	60	0	2	1.0	0	
-0x003C33D0	60	0	2	1.0	0	
+0x003C3C60	60	0	2	1.0	1	
+0x003C37B0	60	0	2	1.0	1	
+0x003C33D0	60	0	2	1.0	1	
 0x003C2FF0	44	0	2	1.0	1	
-0x003C2AA0	60	0	2	1.0	0	
+0x003C2AA0	60	0	2	1.0	1	
 0x003C1770	72	0	2	1.0	0	
 0x003C15E0	68	0	2	1.0	0	
 0x003C09D0	8	1	0	1.0	0	
 0x003C0920	8	1	0	1.0	0	
 0x003C0660	60	0	2	1.0	0	
-0x003C0210	60	0	2	1.0	0	
+0x003C0210	60	0	2	1.0	1	
 0x003BFE80	84	1	0	1.0	0	
 0x003BFB80	168	0	2	1.0	0	
 0x003BF780	156	0	2	1.0	0	
@@ -18277,8 +18277,8 @@ addr	size	callers	callees	score	named	strings
 0x0039ED50	72	0	2	1.0	0	
 0x0039DA30	36	1	0	1.0	0	
 0x0039D8C0	16	1	0	1.0	0	
-0x0039C7D0	116	0	2	1.0	0	
-0x0039BE20	76	0	2	1.0	0	
+0x0039C7D0	116	0	2	1.0	1	
+0x0039BE20	76	0	2	1.0	1	
 0x0039A170	44	1	0	1.0	0	
 0x00399FA0	8	1	0	1.0	0	
 0x00399F90	16	1	0	1.0	0	
@@ -18293,7 +18293,7 @@ addr	size	callers	callees	score	named	strings
 0x00399CE0	8	1	0	1.0	0	
 0x00399CD0	8	1	0	1.0	0	
 0x00399600	60	0	2	1.0	0	
-0x00399360	60	0	2	1.0	0	
+0x00399360	60	0	2	1.0	1	
 0x00399130	8	1	0	1.0	0	
 0x00399120	8	1	0	1.0	0	
 0x00399060	192	1	0	1.0	0	
@@ -18302,12 +18302,12 @@ addr	size	callers	callees	score	named	strings
 0x00398760	76	0	2	1.0	0	
 0x003971F0	8	1	0	1.0	0	
 0x00396E60	60	0	2	1.0	0	
-0x00396A10	60	0	2	1.0	0	
+0x00396A10	60	0	2	1.0	1	
 0x00396740	16	1	0	1.0	0	
 0x00396730	16	1	0	1.0	0	
 0x00394B30	8	1	0	1.0	0	
 0x003948B0	8	1	0	1.0	0	
-0x00394260	60	0	2	1.0	0	
+0x00394260	60	0	2	1.0	1	
 0x00393F60	192	1	0	1.0	0	
 0x00393300	132	0	2	1.0	1	
 0x00392FE0	36	0	2	1.0	0	
@@ -18315,7 +18315,7 @@ addr	size	callers	callees	score	named	strings
 0x003922F0	20	1	0	1.0	0	
 0x003922C0	48	0	2	1.0	0	
 0x00392200	192	0	2	1.0	1	
-0x003920D0	60	0	2	1.0	0	
+0x003920D0	60	0	2	1.0	1	
 0x00391DE0	44	0	2	1.0	0	
 0x00391DB0	44	0	2	1.0	0	
 0x00391AA0	112	0	2	1.0	0	
@@ -18349,41 +18349,41 @@ addr	size	callers	callees	score	named	strings
 0x003861B0	92	0	2	1.0	0	
 0x00384AC0	52	0	2	1.0	0	
 0x00383260	112	0	2	1.0	0	
-0x003830E0	144	1	0	1.0	0	
+0x003830E0	144	1	0	1.0	1	
 0x00383070	112	0	2	1.0	0	
-0x00382EF0	144	1	0	1.0	0	
+0x00382EF0	144	1	0	1.0	1	
 0x00382E80	112	0	2	1.0	0	
-0x00382D00	144	1	0	1.0	0	
+0x00382D00	144	1	0	1.0	1	
 0x00382C90	112	0	2	1.0	0	
-0x00382B10	144	1	0	1.0	0	
+0x00382B10	144	1	0	1.0	1	
 0x00382AA0	112	0	2	1.0	0	
-0x00382920	144	1	0	1.0	0	
+0x00382920	144	1	0	1.0	1	
 0x003828B0	112	0	2	1.0	0	
-0x00382730	144	1	0	1.0	0	
+0x00382730	144	1	0	1.0	1	
 0x003826C0	112	0	2	1.0	0	
-0x00382540	144	1	0	1.0	0	
+0x00382540	144	1	0	1.0	1	
 0x00382490	164	0	2	1.0	1	
-0x003822E0	144	1	0	1.0	0	
+0x003822E0	144	1	0	1.0	1	
 0x00382270	112	0	2	1.0	0	
-0x003820F0	144	1	0	1.0	0	
+0x003820F0	144	1	0	1.0	1	
 0x00382060	140	0	2	1.0	1	
-0x00381EC0	144	1	0	1.0	0	
+0x00381EC0	144	1	0	1.0	1	
 0x00381E50	112	0	2	1.0	0	
-0x00381CD0	144	1	0	1.0	0	
+0x00381CD0	144	1	0	1.0	1	
 0x00381C40	140	0	2	1.0	1	
-0x00381AA0	144	1	0	1.0	0	
+0x00381AA0	144	1	0	1.0	1	
 0x00381A30	112	0	2	1.0	0	
-0x003818B0	144	1	0	1.0	0	
+0x003818B0	144	1	0	1.0	1	
 0x00381840	112	0	2	1.0	0	
-0x003816C0	144	1	0	1.0	0	
+0x003816C0	144	1	0	1.0	1	
 0x003815E0	212	0	2	1.0	1	
-0x00381410	144	1	0	1.0	0	
+0x00381410	144	1	0	1.0	1	
 0x00381380	140	0	2	1.0	1	
-0x00381130	144	1	0	1.0	0	
+0x00381130	144	1	0	1.0	1	
 0x003800A0	116	0	2	1.0	0	order
 0x0037FEE0	72	0	2	1.0	0	
 0x0037CF50	24	1	0	1.0	0	
-0x0037C1E0	60	0	2	1.0	0	
+0x0037C1E0	60	0	2	1.0	1	
 0x0037B9E0	24	1	0	1.0	0	
 0x0037B160	20	1	0	1.0	0	
 0x0037B030	12	1	0	1.0	0	
@@ -18450,14 +18450,14 @@ addr	size	callers	callees	score	named	strings
 0x0035AE00	32	1	0	1.0	0	
 0x00359B70	68	0	2	1.0	0	
 0x00358FB0	8	1	0	1.0	0	
-0x00358300	60	0	2	1.0	0	
+0x00358300	60	0	2	1.0	1	
 0x00357E80	40	0	2	1.0	0	
 0x00357DA0	48	0	2	1.0	0	
 0x003564F0	216	0	2	1.0	0	
 0x00351B40	96	0	2	1.0	1	
 0x00350700	8	1	0	1.0	0	
 0x003506F0	8	1	0	1.0	0	
-0x00350250	60	0	2	1.0	0	
+0x00350250	60	0	2	1.0	1	
 0x0034FEF0	192	1	0	1.0	0	
 0x0034FBD0	124	1	0	1.0	0	
 0x0034EF60	8	1	0	1.0	0	
@@ -18501,14 +18501,14 @@ addr	size	callers	callees	score	named	strings
 0x00331530	8	1	0	1.0	0	
 0x0032E1E0	8	1	0	1.0	0	
 0x0032DDB0	60	0	2	1.0	0	
-0x0032DA90	60	0	2	1.0	0	
+0x0032DA90	60	0	2	1.0	1	
 0x0032D2B0	36	1	0	1.0	0	
 0x0032D280	36	1	0	1.0	0	
 0x0032D250	36	1	0	1.0	0	
 0x0032CD30	24	1	0	1.0	0	
 0x0032C100	8	1	0	1.0	0	
 0x0032BE20	60	0	2	1.0	0	
-0x0032BB30	60	0	2	1.0	0	
+0x0032BB30	60	0	2	1.0	1	
 0x0032B830	96	0	2	1.0	0	Sonic Offset
 0x0032A700	8	1	0	1.0	0	
 0x0032A0E0	296	0	2	1.0	1	
@@ -18518,7 +18518,7 @@ addr	size	callers	callees	score	named	strings
 0x00326BB0	240	0	2	1.0	0	
 0x003268B0	124	0	2	1.0	0	
 0x00326730	8	1	0	1.0	0	
-0x00325E50	60	0	2	1.0	0	
+0x00325E50	60	0	2	1.0	1	
 0x00325500	8	1	0	1.0	0	
 0x00324B60	8	1	0	1.0	0	
 0x00324B50	12	1	0	1.0	0	
@@ -18940,7 +18940,7 @@ addr	size	callers	callees	score	named	strings
 0x002864E0	64	1	0	1.0	0	
 0x00285CA0	32	1	0	1.0	0	
 0x00285A50	52	1	0	1.0	0	
-0x002851D0	8	1	0	1.0	0	
+0x002851D0	8	1	0	1.0	1	
 0x00283ED0	8	1	0	1.0	0	
 0x002839A0	100	0	2	1.0	1	csdmRCObject.h
 0x00283920	116	0	2	1.0	1	
@@ -19273,27 +19273,27 @@ addr	size	callers	callees	score	named	strings
 0x00208440	112	0	2	1.0	0	
 0x00208100	112	0	2	1.0	0	
 0x00207D60	112	0	2	1.0	0	
-0x00205CD0	144	1	0	1.0	0	
-0x00205AD0	144	1	0	1.0	0	
-0x002058A0	144	1	0	1.0	0	
+0x00205CD0	144	1	0	1.0	1	
+0x00205AD0	144	1	0	1.0	1	
+0x002058A0	144	1	0	1.0	1	
 0x00205830	112	0	2	1.0	0	
-0x00205680	144	1	0	1.0	0	
+0x00205680	144	1	0	1.0	1	
 0x00205610	112	0	2	1.0	0	
-0x00205460	144	1	0	1.0	0	
+0x00205460	144	1	0	1.0	1	
 0x002053F0	112	0	2	1.0	0	
-0x00205240	144	1	0	1.0	0	
-0x00204FE0	144	1	0	1.0	0	
-0x00204DE0	144	1	0	1.0	0	
+0x00205240	144	1	0	1.0	1	
+0x00204FE0	144	1	0	1.0	1	
+0x00204DE0	144	1	0	1.0	1	
 0x00204D70	112	0	2	1.0	0	
-0x00204BC0	144	1	0	1.0	0	
+0x00204BC0	144	1	0	1.0	1	
 0x00204B50	112	0	2	1.0	0	
-0x002049A0	144	1	0	1.0	0	
-0x002047A0	144	1	0	1.0	0	
-0x002044F0	144	1	0	1.0	0	
+0x002049A0	144	1	0	1.0	1	
+0x002047A0	144	1	0	1.0	1	
+0x002044F0	144	1	0	1.0	1	
 0x00203540	112	0	2	1.0	0	
-0x002033D0	144	1	0	1.0	0	
+0x002033D0	144	1	0	1.0	1	
 0x00203360	112	0	2	1.0	0	
-0x002031F0	144	1	0	1.0	0	
+0x002031F0	144	1	0	1.0	1	
 0x002020B0	36	1	0	1.0	0	
 0x00201DC0	104	1	0	1.0	0	
 0x00201D30	120	1	0	1.0	0	
@@ -19337,7 +19337,7 @@ addr	size	callers	callees	score	named	strings
 0x001F8050	8	1	0	1.0	0	
 0x001F8040	8	1	0	1.0	0	
 0x001F7E20	8	1	0	1.0	0	
-0x001F7DF0	36	0	2	1.0	0	
+0x001F7DF0	36	0	2	1.0	1	
 0x001F7C60	44	1	0	1.0	0	
 0x001F79C0	8	1	0	1.0	0	
 0x001F7990	8	1	0	1.0	0	
@@ -19502,8 +19502,8 @@ addr	size	callers	callees	score	named	strings
 0x001B5480	40	0	2	1.0	0	
 0x001B4850	36	0	2	1.0	0	
 0x001AEC90	112	0	2	1.0	0	
-0x001AEB20	144	1	0	1.0	0	
-0x001AE9B0	144	1	0	1.0	0	
+0x001AEB20	144	1	0	1.0	1	
+0x001AE9B0	144	1	0	1.0	1	
 0x001AE680	236	0	2	1.0	1	
 0x001AE2A0	112	0	2	1.0	0	
 0x001AE0C0	112	0	2	1.0	0	
@@ -19522,13 +19522,13 @@ addr	size	callers	callees	score	named	strings
 0x001AC590	112	0	2	1.0	0	
 0x001AC3B0	112	0	2	1.0	0	
 0x001AC1D0	112	0	2	1.0	0	
-0x001AC060	144	1	0	1.0	0	
+0x001AC060	144	1	0	1.0	1	
 0x001ABFF0	112	0	2	1.0	0	
-0x001ABE80	144	1	0	1.0	0	
+0x001ABE80	144	1	0	1.0	1	
 0x001ABE10	112	0	2	1.0	0	
-0x001ABCA0	144	1	0	1.0	0	
+0x001ABCA0	144	1	0	1.0	1	
 0x001ABC30	112	0	2	1.0	0	
-0x001ABAC0	144	1	0	1.0	0	
+0x001ABAC0	144	1	0	1.0	1	
 0x001ABA50	112	0	2	1.0	0	
 0x001AB870	112	0	2	1.0	0	
 0x001AB690	112	0	2	1.0	0	
@@ -19563,9 +19563,9 @@ addr	size	callers	callees	score	named	strings
 0x001A80F0	112	0	2	1.0	0	
 0x001A7EF0	112	0	2	1.0	0	
 0x001A7D10	112	0	2	1.0	0	
-0x001A7BA0	144	1	0	1.0	0	
-0x001A77B0	144	1	0	1.0	0	
-0x001A7640	144	1	0	1.0	0	
+0x001A7BA0	144	1	0	1.0	1	
+0x001A77B0	144	1	0	1.0	1	
+0x001A7640	144	1	0	1.0	1	
 0x001A75B0	140	0	2	1.0	1	
 0x001A7390	164	0	2	1.0	1	
 0x001A7190	140	0	2	1.0	1	
@@ -19594,7 +19594,7 @@ addr	size	callers	callees	score	named	strings
 0x001A40B0	112	0	2	1.0	0	
 0x001A4040	112	0	2	1.0	0	
 0x001A3E50	112	0	2	1.0	0	
-0x001A3CE0	144	1	0	1.0	0	
+0x001A3CE0	144	1	0	1.0	1	
 0x001A3C30	164	0	2	1.0	1	
 0x001A3980	272	0	2	1.0	1	
 0x001A3760	112	0	2	1.0	0	
@@ -19608,7 +19608,7 @@ addr	size	callers	callees	score	named	strings
 0x001A25D0	140	0	2	1.0	1	
 0x001A2200	112	0	2	1.0	0	
 0x001A2010	112	0	2	1.0	0	
-0x001A1EA0	144	1	0	1.0	0	
+0x001A1EA0	144	1	0	1.0	1	
 0x0019BC20	112	0	2	1.0	0	
 0x0019BAE0	112	0	2	1.0	0	
 0x0019B590	164	0	2	1.0	1	
@@ -19629,7 +19629,7 @@ addr	size	callers	callees	score	named	strings
 0x00198F40	112	0	2	1.0	0	
 0x00198D20	112	0	2	1.0	0	
 0x00198B40	112	0	2	1.0	0	
-0x00198860	144	1	0	1.0	0	
+0x00198860	144	1	0	1.0	1	
 0x001978D0	92	0	2	1.0	0	
 0x001964F0	92	0	2	1.0	0	
 0x00196020	112	0	2	1.0	0	
@@ -19637,7 +19637,7 @@ addr	size	callers	callees	score	named	strings
 0x00195C60	112	0	2	1.0	0	
 0x00195A80	112	0	2	1.0	0	
 0x001958A0	112	0	2	1.0	0	
-0x001953F0	144	1	0	1.0	0	
+0x001953F0	144	1	0	1.0	1	
 0x00194AD0	8	1	0	1.0	0	
 0x00194760	8	1	0	1.0	0	
 0x00194720	60	1	0	1.0	0	
@@ -19969,7 +19969,7 @@ addr	size	callers	callees	score	named	strings
 0x00100BC0	132	1	0	1.0	0	
 0x001007B0	108	1	0	1.0	0	
 0x001006F0	76	1	0	1.0	1	
-0x00100020	1284	0	2	1.0	0	
+0x00100020	1284	0	2	1.0	1	
 0x000FF630	32	1	0	1.0	1	
 0x000FF4B0	132	1	0	1.0	0	
 0x000FF070	8	1	0	1.0	0	
@@ -20006,28 +20006,28 @@ addr	size	callers	callees	score	named	strings
 0x000F9F30	8	1	0	1.0	0	
 0x000F9F20	8	1	0	1.0	0	
 0x000F9540	112	0	2	1.0	0	
-0x000F93D0	144	1	0	1.0	0	
-0x000F9260	144	1	0	1.0	0	
-0x000F90F0	144	1	0	1.0	0	
-0x000F8F80	144	1	0	1.0	0	
-0x000F8E10	144	1	0	1.0	0	
-0x000F8CA0	144	1	0	1.0	0	
-0x000F8B30	144	1	0	1.0	0	
-0x000F89C0	144	1	0	1.0	0	
-0x000F8850	144	1	0	1.0	0	
-0x000F86E0	144	1	0	1.0	0	
-0x000F8570	144	1	0	1.0	0	
-0x000F8400	144	1	0	1.0	0	
-0x000F8290	144	1	0	1.0	0	
-0x000F8120	144	1	0	1.0	0	
-0x000F7FB0	144	1	0	1.0	0	
-0x000F7E40	144	1	0	1.0	0	
-0x000F7CD0	144	1	0	1.0	0	
-0x000F7B60	144	1	0	1.0	0	
-0x000F79F0	144	1	0	1.0	0	
+0x000F93D0	144	1	0	1.0	1	
+0x000F9260	144	1	0	1.0	1	
+0x000F90F0	144	1	0	1.0	1	
+0x000F8F80	144	1	0	1.0	1	
+0x000F8E10	144	1	0	1.0	1	
+0x000F8CA0	144	1	0	1.0	1	
+0x000F8B30	144	1	0	1.0	1	
+0x000F89C0	144	1	0	1.0	1	
+0x000F8850	144	1	0	1.0	1	
+0x000F86E0	144	1	0	1.0	1	
+0x000F8570	144	1	0	1.0	1	
+0x000F8400	144	1	0	1.0	1	
+0x000F8290	144	1	0	1.0	1	
+0x000F8120	144	1	0	1.0	1	
+0x000F7FB0	144	1	0	1.0	1	
+0x000F7E40	144	1	0	1.0	1	
+0x000F7CD0	144	1	0	1.0	1	
+0x000F7B60	144	1	0	1.0	1	
+0x000F79F0	144	1	0	1.0	1	
 0x000F7860	112	0	2	1.0	0	
-0x000F76F0	144	1	0	1.0	0	
-0x000F7580	144	1	0	1.0	0	
+0x000F76F0	144	1	0	1.0	1	
+0x000F7580	144	1	0	1.0	1	
 0x000F67A0	268	1	0	1.0	0	
 0x000F60D0	8	1	0	1.0	0	
 0x000F4B10	76	0	2	1.0	0	
@@ -20112,7 +20112,7 @@ addr	size	callers	callees	score	named	strings
 0x000E4F00	104	1	0	1.0	0	
 0x000E4E40	8	1	0	1.0	0	
 0x000E4CE0	100	0	2	1.0	1	
-0x000E4C00	124	0	2	1.0	0	
+0x000E4C00	124	0	2	1.0	1	
 0x000E4BD0	8	1	0	1.0	0	
 0x000E4450	76	1	0	1.0	0	
 0x000E4400	76	1	0	1.0	0	
@@ -20212,8 +20212,8 @@ addr	size	callers	callees	score	named	strings
 0x000D4CF0	200	1	0	1.0	0	
 0x000D47D0	60	1	0	1.0	0	
 0x000D34A0	84	1	0	1.0	0	
-0x000D3460	12	1	0	1.0	0	
-0x000D3450	8	1	0	1.0	0	
+0x000D3460	12	1	0	1.0	1	
+0x000D3450	8	1	0	1.0	1	
 0x000D2EB0	176	0	2	1.0	1	
 0x000D2BE0	64	1	0	1.0	0	
 0x000D2A60	44	1	0	1.0	1	
@@ -20349,7 +20349,7 @@ addr	size	callers	callees	score	named	strings
 0x0083C8B0	164	0	1	0.5	0	
 0x0083C050	116	0	1	0.5	0	
 0x0083B4E0	76	0	1	0.5	0	
-0x0083A640	1916	0	1	0.5	0	
+0x0083A640	1916	0	1	0.5	1	
 0x0083A4B0	232	0	1	0.5	0	
 0x006FEFF0	76	0	1	0.5	1	
 0x006FDA38	36	0	1	0.5	0	
@@ -20547,7 +20547,7 @@ addr	size	callers	callees	score	named	strings
 0x006BBA38	72	0	1	0.5	0	E0092712:handl is null.
 0x006BB738	52	0	1	0.5	0	E0092712:handl is null.
 0x006BB6A0	144	0	1	0.5	0	E0092712:handl is null.
-0x006BB1D0	36	0	1	0.5	0	
+0x006BB1D0	36	0	1	0.5	1	
 0x006BAC90	36	0	1	0.5	0	
 0x006B9DC0	72	0	1	0.5	0	E0092912:handl is null.
 0x006B9AB8	52	0	1	0.5	0	E0092912:handl is null.
@@ -20972,8 +20972,8 @@ addr	size	callers	callees	score	named	strings
 0x005B91D0	124	0	1	0.5	1	
 0x005B8B00	156	0	1	0.5	1	
 0x005B8A70	140	0	1	0.5	1	
-0x005B8970	108	0	1	0.5	0	
-0x005B8680	172	0	1	0.5	0	
+0x005B8970	108	0	1	0.5	1	
+0x005B8680	172	0	1	0.5	1	
 0x005B8650	44	0	1	0.5	0	
 0x005B84E0	124	0	1	0.5	1	
 0x005B6E30	32	0	1	0.5	0	
@@ -20993,7 +20993,7 @@ addr	size	callers	callees	score	named	strings
 0x005A3050	156	0	1	0.5	1	
 0x005A2E40	188	0	1	0.5	0	
 0x005A2DE0	92	0	1	0.5	0	
-0x005A2D80	88	0	1	0.5	0	
+0x005A2D80	88	0	1	0.5	1	
 0x005A2D20	92	0	1	0.5	0	
 0x005A2C90	140	0	1	0.5	0	
 0x005A0BF0	156	0	1	0.5	1	
@@ -21058,7 +21058,7 @@ addr	size	callers	callees	score	named	strings
 0x00587F90	344	0	1	0.5	1	
 0x00587EE0	172	0	1	0.5	1	
 0x00587E00	216	0	1	0.5	1	
-0x00587640	228	0	1	0.5	0	
+0x00587640	228	0	1	0.5	1	
 0x005875E0	92	0	1	0.5	1	
 0x00587230	76	0	1	0.5	1	
 0x00586E00	332	0	1	0.5	1	
@@ -21075,40 +21075,40 @@ addr	size	callers	callees	score	named	strings
 0x005834D0	156	0	1	0.5	1	
 0x00582DF0	140	0	1	0.5	1	
 0x00581EF0	328	0	1	0.5	1	
-0x00581EA0	72	0	1	0.5	0	
+0x00581EA0	72	0	1	0.5	1	
 0x00581E50	72	0	1	0.5	0	
-0x00581E00	80	0	1	0.5	0	
+0x00581E00	80	0	1	0.5	1	
 0x00581DB0	80	0	1	0.5	0	
 0x00581C60	328	0	1	0.5	0	
-0x00581A60	456	0	1	0.5	0	
+0x00581A60	456	0	1	0.5	1	
 0x005819B0	172	0	1	0.5	1	
 0x00581810	164	0	1	0.5	1	
 0x00580D80	156	0	1	0.5	1	
 0x005807A0	140	0	1	0.5	1	
 0x00580530	140	0	1	0.5	1	
 0x00580050	328	0	1	0.5	1	
-0x00580000	72	0	1	0.5	0	
+0x00580000	72	0	1	0.5	1	
 0x0057FFB0	72	0	1	0.5	0	
-0x0057FF60	80	0	1	0.5	0	
+0x0057FF60	80	0	1	0.5	1	
 0x0057FF10	80	0	1	0.5	0	
 0x0057FDC0	328	0	1	0.5	0	
 0x0057F670	272	0	1	0.5	1	
 0x0057E390	240	0	1	0.5	1	
 0x0057E290	256	0	1	0.5	1	
 0x0057DE10	328	0	1	0.5	1	
-0x0057DDC0	72	0	1	0.5	0	
+0x0057DDC0	72	0	1	0.5	1	
 0x0057DD70	72	0	1	0.5	0	
-0x0057DD20	80	0	1	0.5	0	
+0x0057DD20	80	0	1	0.5	1	
 0x0057DCD0	80	0	1	0.5	0	
 0x0057DB80	328	0	1	0.5	0	
-0x0057D980	456	0	1	0.5	0	
+0x0057D980	456	0	1	0.5	1	
 0x0057D8D0	172	0	1	0.5	1	
 0x0057C450	140	0	1	0.5	1	
 0x0057C3B0	156	0	1	0.5	1	
 0x0057BF50	328	0	1	0.5	1	
-0x0057BF00	72	0	1	0.5	0	
+0x0057BF00	72	0	1	0.5	1	
 0x0057BEB0	72	0	1	0.5	0	
-0x0057BE60	80	0	1	0.5	0	
+0x0057BE60	80	0	1	0.5	1	
 0x0057BE10	80	0	1	0.5	0	
 0x0057BCC0	328	0	1	0.5	0	
 0x0057B340	248	0	1	0.5	1	
@@ -21123,24 +21123,24 @@ addr	size	callers	callees	score	named	strings
 0x00578790	172	0	1	0.5	1	
 0x00576C70	156	0	1	0.5	1	
 0x00576950	328	0	1	0.5	1	
-0x00576900	72	0	1	0.5	0	
+0x00576900	72	0	1	0.5	1	
 0x005768B0	72	0	1	0.5	0	
-0x00576860	80	0	1	0.5	0	
+0x00576860	80	0	1	0.5	1	
 0x00576810	80	0	1	0.5	0	
 0x005766C0	328	0	1	0.5	0	
-0x005764E0	456	0	1	0.5	0	
+0x005764E0	456	0	1	0.5	1	
 0x005763E0	256	0	1	0.5	1	
 0x00576350	140	0	1	0.5	1	
 0x00574A40	172	0	1	0.5	1	
 0x00574470	224	0	1	0.5	1	
 0x00574380	240	0	1	0.5	1	
 0x00574010	328	0	1	0.5	1	
-0x00573FC0	72	0	1	0.5	0	
+0x00573FC0	72	0	1	0.5	1	
 0x00573F70	72	0	1	0.5	0	
-0x00573F20	80	0	1	0.5	0	
+0x00573F20	80	0	1	0.5	1	
 0x00573ED0	80	0	1	0.5	0	
 0x00573D80	328	0	1	0.5	0	
-0x00573B80	456	0	1	0.5	0	
+0x00573B80	456	0	1	0.5	1	
 0x005734B0	124	0	1	0.5	1	
 0x00573420	140	0	1	0.5	1	
 0x005725D0	156	0	1	0.5	1	
@@ -21183,7 +21183,7 @@ addr	size	callers	callees	score	named	strings
 0x0056A830	188	0	1	0.5	1	
 0x00569AE0	732	0	1	0.5	1	StTim | LtGskAgent | StTim | StGsk
 0x005698C0	172	0	1	0.5	1	
-0x00569870	80	0	1	0.5	0	
+0x00569870	80	0	1	0.5	1	
 0x005689F0	156	0	1	0.5	1	
 0x005687B0	72	0	1	0.5	1	
 0x00568760	72	0	1	0.5	0	
@@ -21201,58 +21201,58 @@ addr	size	callers	callees	score	named	strings
 0x00563B50	140	0	1	0.5	1	
 0x005636E0	728	0	1	0.5	1	
 0x00562280	328	0	1	0.5	1	
-0x00562230	72	0	1	0.5	0	
-0x005621E0	80	0	1	0.5	0	
-0x00561DF0	456	0	1	0.5	0	
+0x00562230	72	0	1	0.5	1	
+0x005621E0	80	0	1	0.5	1	
+0x00561DF0	456	0	1	0.5	1	
 0x00561CF0	256	0	1	0.5	1	
 0x00561CC0	36	0	1	0.5	0	
 0x00561C60	92	0	1	0.5	1	
 0x005618C0	28	0	1	0.5	1	
 0x005618A0	28	0	1	0.5	1	
-0x00561850	80	0	1	0.5	0	
+0x00561850	80	0	1	0.5	1	
 0x00561650	224	0	1	0.5	1	
 0x00561560	240	0	1	0.5	1	
 0x00561130	328	0	1	0.5	1	
 0x00560FE0	328	0	1	0.5	1	
-0x00560F90	72	0	1	0.5	0	
-0x00560F40	80	0	1	0.5	0	
-0x00560EF0	72	0	1	0.5	0	
-0x00560EA0	80	0	1	0.5	0	
-0x00560CA0	456	0	1	0.5	0	
-0x00560AA0	456	0	1	0.5	0	
+0x00560F90	72	0	1	0.5	1	
+0x00560F40	80	0	1	0.5	1	
+0x00560EF0	72	0	1	0.5	1	
+0x00560EA0	80	0	1	0.5	1	
+0x00560CA0	456	0	1	0.5	1	
+0x00560AA0	456	0	1	0.5	1	
 0x005609A0	256	0	1	0.5	1	
 0x005608A0	256	0	1	0.5	1	
-0x005607F0	164	0	1	0.5	0	
+0x005607F0	164	0	1	0.5	1	
 0x005607D0	28	0	1	0.5	1	
 0x005607B0	28	0	1	0.5	1	
 0x00560700	168	0	1	0.5	1	
-0x0055F480	80	0	1	0.5	0	
+0x0055F480	80	0	1	0.5	1	
 0x0055F1D0	224	0	1	0.5	1	
 0x0055F0E0	240	0	1	0.5	1	
 0x0055F000	224	0	1	0.5	1	
 0x0055EF10	240	0	1	0.5	1	
 0x0055EB50	328	0	1	0.5	1	
-0x0055EB00	72	0	1	0.5	0	
+0x0055EB00	72	0	1	0.5	1	
 0x0055EAB0	72	0	1	0.5	0	
-0x0055EA60	80	0	1	0.5	0	
+0x0055EA60	80	0	1	0.5	1	
 0x0055EA10	80	0	1	0.5	0	
 0x0055E8C0	328	0	1	0.5	0	
-0x0055E6C0	456	0	1	0.5	0	
+0x0055E6C0	456	0	1	0.5	1	
 0x0055E5B0	272	0	1	0.5	1	
 0x0055E200	240	0	1	0.5	1	
 0x0055E100	256	0	1	0.5	1	
 0x0055DCB0	328	0	1	0.5	1	
-0x0055DC60	72	0	1	0.5	0	
+0x0055DC60	72	0	1	0.5	1	
 0x0055DBC0	156	0	1	0.5	1	
 0x0055DB70	72	0	1	0.5	0	
-0x0055DB20	80	0	1	0.5	0	
+0x0055DB20	80	0	1	0.5	1	
 0x0055DA80	156	0	1	0.5	1	
 0x0055DA30	80	0	1	0.5	0	
 0x0055D990	156	0	1	0.5	1	
 0x0055D840	328	0	1	0.5	0	
-0x0055D560	456	0	1	0.5	0	
+0x0055D560	456	0	1	0.5	1	
 0x0055D460	256	0	1	0.5	1	
-0x0055AB00	576	0	1	0.5	0	
+0x0055AB00	576	0	1	0.5	1	
 0x0055A720	224	0	1	0.5	1	
 0x0055A630	240	0	1	0.5	1	
 0x0055A3F0	124	0	1	0.5	1	
@@ -21286,7 +21286,7 @@ addr	size	callers	callees	score	named	strings
 0x005535E0	124	0	1	0.5	1	
 0x00553410	32	0	1	0.5	1	
 0x00553280	124	0	1	0.5	1	
-0x00553060	156	0	1	0.5	0	
+0x00553060	156	0	1	0.5	1	
 0x00552DC0	92	0	1	0.5	0	
 0x00552CC0	80	0	1	0.5	1	
 0x005529E0	68	0	1	0.5	1	
@@ -21910,7 +21910,7 @@ addr	size	callers	callees	score	named	strings
 0x003FE780	76	0	1	0.5	1	
 0x003FE720	96	0	1	0.5	1	
 0x003FE6C0	96	0	1	0.5	1	
-0x003FDAC0	56	0	1	0.5	0	
+0x003FDAC0	56	0	1	0.5	1	
 0x003FD470	84	0	1	0.5	0	
 0x003FD3A0	52	0	1	0.5	0	
 0x003F7F30	68	0	1	0.5	0	
@@ -22510,14 +22510,14 @@ addr	size	callers	callees	score	named	strings
 0x002883F0	56	0	1	0.5	0	
 0x00283A10	116	0	1	0.5	1	
 0x002838E0	56	0	1	0.5	0	
-0x00283140	64	0	1	0.5	0	
-0x002822C0	64	0	1	0.5	0	
+0x00283140	64	0	1	0.5	1	
+0x002822C0	64	0	1	0.5	1	
 0x00281660	116	0	1	0.5	0	
 0x00280E70	252	0	1	0.5	0	
 0x00280CF0	80	0	1	0.5	1	
 0x00280B30	32	0	1	0.5	1	
 0x00280AB0	116	0	1	0.5	1	
-0x00280A00	64	0	1	0.5	0	
+0x00280A00	64	0	1	0.5	1	
 0x002809C0	64	0	1	0.5	1	
 0x00280510	64	0	1	0.5	0	
 0x00280360	72	0	1	0.5	1	
@@ -23409,11 +23409,11 @@ addr	size	callers	callees	score	named	strings
 0x00165650	260	0	1	0.5	1	
 0x001655F0	96	0	1	0.5	1	
 0x00160E50	64	0	1	0.5	0	
-0x0015E2F0	32	0	1	0.5	0	
+0x0015E2F0	32	0	1	0.5	1	
 0x0015E240	168	0	1	0.5	0	boost::_bi::bind_t<float, boost::_mfi::m
-0x0015E220	32	0	1	0.5	0	
+0x0015E220	32	0	1	0.5	1	
 0x0015E170	168	0	1	0.5	0	boost::_bi::bind_t<int, boost::_mfi::mf0
-0x0015E000	40	0	1	0.5	0	regexp
+0x0015E000	40	0	1	0.5	1	regexp
 0x0015DB80	32	0	1	0.5	0	
 0x001597E0	120	0	1	0.5	1	
 0x001590E0	44	0	1	0.5	0	
@@ -23421,9 +23421,9 @@ addr	size	callers	callees	score	named	strings
 0x00159040	56	0	1	0.5	0	
 0x00158F50	236	0	1	0.5	0	
 0x00158F10	56	0	1	0.5	0	
-0x00158B70	40	0	1	0.5	0	file
+0x00158B70	40	0	1	0.5	1	file
 0x00158A00	112	0	1	0.5	1	
-0x001582C0	40	0	1	0.5	0	blob
+0x001582C0	40	0	1	0.5	1	blob
 0x00157F70	200	0	1	0.5	0	
 0x00157E70	232	0	1	0.5	0	
 0x00157C60	124	0	1	0.5	0	
@@ -23438,7 +23438,7 @@ addr	size	callers	callees	score	named	strings
 0x00144CC0	60	0	1	0.5	1	
 0x00144A40	100	0	1	0.5	1	
 0x0013F9F0	356	0	1	0.5	0	
-0x0013EED0	60	0	1	0.5	0	
+0x0013EED0	60	0	1	0.5	1	
 0x0013EE50	128	0	1	0.5	1	
 0x0013EDF0	88	0	1	0.5	1	
 0x00139890	796	0	1	0.5	1	
@@ -23457,7 +23457,7 @@ addr	size	callers	callees	score	named	strings
 0x0011DA70	32	0	1	0.5	0	
 0x0011C970	32	0	1	0.5	0	
 0x0011C950	32	0	1	0.5	0	
-0x0011C8D0	32	0	1	0.5	0	
+0x0011C8D0	32	0	1	0.5	1	
 0x00114310	76	0	1	0.5	1	
 0x001125F0	96	0	1	0.5	1	
 0x00112580	112	0	1	0.5	1	
@@ -23992,7 +23992,7 @@ addr	size	callers	callees	score	named	strings
 0x005E0730	200	0	0	0.0	0	
 0x005E0660	200	0	0	0.0	0	
 0x005E05E0	36	0	0	0.0	0	
-0x005DDB70	180	0	0	0.0	0	
+0x005DDB70	180	0	0	0.0	1	
 0x005DC800	84	0	0	0.0	0	
 0x005DC100	36	0	0	0.0	0	
 0x005DBD90	396	0	0	0.0	0	
@@ -24008,7 +24008,7 @@ addr	size	callers	callees	score	named	strings
 0x005D9420	160	0	0	0.0	0	
 0x005D88D0	36	0	0	0.0	0	
 0x005D85B0	304	0	0	0.0	0	
-0x005D7970	72	0	0	0.0	0	
+0x005D7970	72	0	0	0.0	1	
 0x005D3C10	36	0	0	0.0	0	
 0x005D3B30	36	0	0	0.0	0	
 0x005D3A10	36	0	0	0.0	0	
@@ -24026,7 +24026,7 @@ addr	size	callers	callees	score	named	strings
 0x005D2570	36	0	0	0.0	0	
 0x005D24C0	84	0	0	0.0	0	
 0x005D2460	84	0	0	0.0	0	
-0x005D2080	56	0	0	0.0	0	
+0x005D2080	56	0	0	0.0	1	
 0x005D1D10	36	0	0	0.0	0	
 0x005D1BF0	36	0	0	0.0	0	
 0x005D1840	36	0	0	0.0	0	
@@ -24084,10 +24084,10 @@ addr	size	callers	callees	score	named	strings
 0x005BA9C0	40	0	0	0.0	0	
 0x005BA990	40	0	0	0.0	0	
 0x005B93D0	44	0	0	0.0	0	
-0x005B9370	80	0	0	0.0	0	
+0x005B9370	80	0	0	0.0	1	
 0x005A8B60	36	0	0	0.0	0	
 0x005A8A80	112	0	0	0.0	1	
-0x005A8880	484	0	0	0.0	0	
+0x005A8880	484	0	0	0.0	1	
 0x005A8720	36	0	0	0.0	0	
 0x005A8510	124	0	0	0.0	1	
 0x005A7EC0	364	0	0	0.0	1	
@@ -24132,8 +24132,8 @@ addr	size	callers	callees	score	named	strings
 0x005A0880	652	0	0	0.0	0	
 0x005A0420	928	0	0	0.0	0	TtrcPlane
 0x005A0020	184	0	0	0.0	0	
-0x0059FF00	268	0	0	0.0	0	
-0x0059FE90	108	0	0	0.0	0	
+0x0059FF00	268	0	0	0.0	1	
+0x0059FE90	108	0	0	0.0	1	
 0x0059FDD0	36	0	0	0.0	0	
 0x0059F660	1568	0	0	0.0	0	TtrcTriangle
 0x0059E480	80	0	0	0.0	1	
@@ -24192,9 +24192,9 @@ addr	size	callers	callees	score	named	strings
 0x00592750	132	0	0	0.0	1	
 0x00592150	36	0	0	0.0	0	
 0x00591FE0	92	0	0	0.0	0	
-0x00591E40	80	0	0	0.0	0	
-0x00591BD0	576	0	0	0.0	0	TtrcShpCollect
-0x00591A60	364	0	0	0.0	0	TthkpShapeCollection::getMaximumProjecti
+0x00591E40	80	0	0	0.0	1	
+0x00591BD0	576	0	0	0.0	1	TtrcShpCollect
+0x00591A60	364	0	0	0.0	1	TthkpShapeCollection::getMaximumProjecti
 0x00591790	712	0	0	0.0	0	TthkpShapeCollection::getAabb
 0x00591500	652	0	0	0.0	0	TtrcShpCollect
 0x00591430	36	0	0	0.0	0	
@@ -24206,7 +24206,7 @@ addr	size	callers	callees	score	named	strings
 0x0058E760	300	0	0	0.0	1	
 0x0058E520	340	0	0	0.0	0	
 0x0058E250	36	0	0	0.0	0	
-0x0058E130	180	0	0	0.0	0	
+0x0058E130	180	0	0	0.0	1	
 0x0058DB80	200	0	0	0.0	0	
 0x0058D630	36	0	0	0.0	0	
 0x0058D470	256	0	0	0.0	0	
@@ -24216,7 +24216,7 @@ addr	size	callers	callees	score	named	strings
 0x0058C1E0	472	0	0	0.0	0	
 0x0058C180	36	0	0	0.0	0	
 0x0058BDA0	308	0	0	0.0	0	
-0x0058BCE0	192	0	0	0.0	0	
+0x0058BCE0	192	0	0	0.0	1	
 0x00589590	56	0	0	0.0	0	
 0x00589560	40	0	0	0.0	0	
 0x00589380	424	0	0	0.0	1	TtrcConvxPiece | xPiece
@@ -24257,23 +24257,23 @@ addr	size	callers	callees	score	named	strings
 0x00581920	40	0	0	0.0	1	
 0x005818F0	40	0	0	0.0	1	
 0x005818C0	40	0	0	0.0	1	
-0x00580E20	124	0	0	0.0	0	
-0x00580750	80	0	0	0.0	0	
+0x00580E20	124	0	0	0.0	1	
+0x00580750	80	0	0	0.0	1	
 0x00580600	48	0	0	0.0	0	
 0x005805D0	36	0	0	0.0	1	
 0x005804A0	144	0	0	0.0	0	
-0x0057E510	184	0	0	0.0	0	
+0x0057E510	184	0	0	0.0	1	
 0x0057D800	196	0	0	0.0	1	
 0x0057C6C0	52	0	0	0.0	1	
 0x0057C680	52	0	0	0.0	1	
 0x0057C640	52	0	0	0.0	1	
 0x0057C5C0	124	0	0	0.0	1	
 0x0057C560	92	0	0	0.0	1	
-0x0057C4E0	124	0	0	0.0	0	
+0x0057C4E0	124	0	0	0.0	1	
 0x0057AB00	416	0	0	0.0	1	
-0x005797A0	196	0	0	0.0	0	
-0x00576E00	156	0	0	0.0	0	
-0x00574AF0	164	0	0	0.0	0	
+0x005797A0	196	0	0	0.0	1	
+0x00576E00	156	0	0	0.0	1	
+0x00574AF0	164	0	0	0.0	1	
 0x00573A60	40	0	0	0.0	1	
 0x00573820	560	0	0	0.0	1	
 0x005737E0	40	0	0	0.0	1	
@@ -24281,25 +24281,25 @@ addr	size	callers	callees	score	named	strings
 0x00573780	40	0	0	0.0	1	
 0x00573750	40	0	0	0.0	1	
 0x00573530	528	0	0	0.0	1	
-0x0056F9A0	104	0	0	0.0	0	
+0x0056F9A0	104	0	0	0.0	1	
 0x0056F510	348	0	0	0.0	0	TtSphereSphere
 0x0056F270	616	0	0	0.0	0	TtSphereSphere
 0x0056F000	616	0	0	0.0	0	TtSphereSphere
 0x0056ED10	744	0	0	0.0	0	TtSphereSphere
 0x0056EC00	112	0	0	0.0	0	
-0x0056CB80	104	0	0	0.0	0	
-0x0056ABA0	104	0	0	0.0	0	
+0x0056CB80	104	0	0	0.0	1	
+0x0056ABA0	104	0	0	0.0	1	
 0x005689C0	44	0	0	0.0	0	
-0x00566380	156	0	0	0.0	0	
+0x00566380	156	0	0	0.0	1	
 0x00564B80	156	0	0	0.0	0	
 0x00563BE0	164	0	0	0.0	0	
 0x00562990	164	0	0	0.0	1	
 0x00562900	132	0	0	0.0	1	
-0x00562850	164	0	0	0.0	0	
-0x0055D350	264	0	0	0.0	0	
-0x0055AA60	160	0	0	0.0	0	
-0x0055A9E0	128	0	0	0.0	0	
-0x0055A930	172	0	0	0.0	0	
+0x00562850	164	0	0	0.0	1	
+0x0055D350	264	0	0	0.0	1	
+0x0055AA60	160	0	0	0.0	1	
+0x0055A9E0	128	0	0	0.0	1	
+0x0055A930	172	0	0	0.0	1	
 0x005572A0	88	0	0	0.0	1	
 0x00557150	88	0	0	0.0	1	
 0x005570E0	100	0	0	0.0	1	
@@ -24310,7 +24310,7 @@ addr	size	callers	callees	score	named	strings
 0x005564E0	40	0	0	0.0	0	
 0x00556400	104	0	0	0.0	1	
 0x00556360	156	0	0	0.0	1	
-0x00553430	92	0	0	0.0	0	
+0x00553430	92	0	0	0.0	1	
 0x00553160	36	0	0	0.0	0	
 0x005523A0	112	0	0	0.0	1	
 0x00551A10	36	0	0	0.0	0	
@@ -24423,7 +24423,7 @@ addr	size	callers	callees	score	named	strings
 0x00472DB0	48	0	0	0.0	1	
 0x00472D70	48	0	0	0.0	1	
 0x00472D30	48	0	0	0.0	1	
-0x00461980	64	0	0	0.0	0	
+0x00461980	64	0	0	0.0	1	
 0x0043CD70	76	0	0	0.0	0	
 0x0043A6A0	16	0	0	0.0	0	
 0x00439BD0	20	0	0	0.0	0	
@@ -24438,17 +24438,17 @@ addr	size	callers	callees	score	named	strings
 0x00428750	48	0	0	0.0	1	
 0x00428710	48	0	0	0.0	1	
 0x004286D0	48	0	0	0.0	1	
-0x00425720	64	0	0	0.0	0	
+0x00425720	64	0	0	0.0	1	
 0x0041E950	68	0	0	0.0	1	
 0x0041DB20	8	0	0	0.0	0	
 0x0041DA40	8	0	0	0.0	0	
-0x0041D870	64	0	0	0.0	0	
+0x0041D870	64	0	0	0.0	1	
 0x0041ADF0	8	0	0	0.0	0	
 0x0041A930	48	0	0	0.0	1	
 0x0041A8F0	48	0	0	0.0	1	
 0x0041A8B0	48	0	0	0.0	1	
 0x0041A870	48	0	0	0.0	1	
-0x00415CF0	64	0	0	0.0	0	
+0x00415CF0	64	0	0	0.0	1	
 0x00415390	112	0	0	0.0	0	
 0x00413060	112	0	0	0.0	0	
 0x00408E60	52	0	0	0.0	0	
@@ -24469,7 +24469,7 @@ addr	size	callers	callees	score	named	strings
 0x003ECE00	68	0	0	0.0	0	
 0x003EB470	16	0	0	0.0	0	
 0x003EA650	8	0	0	0.0	0	
-0x003EA000	64	0	0	0.0	0	
+0x003EA000	64	0	0	0.0	1	
 0x003D99F0	52	0	0	0.0	0	
 0x003D8600	8	0	0	0.0	0	
 0x003D22E0	48	0	0	0.0	1	
@@ -24682,7 +24682,7 @@ addr	size	callers	callees	score	named	strings
 0x002036B0	48	0	0	0.0	1	
 0x00203670	48	0	0	0.0	1	
 0x002022A0	48	0	0	0.0	0	
-0x00201E30	60	0	0	0.0	0	
+0x00201E30	60	0	0	0.0	1	
 0x00200AE0	48	0	0	0.0	0	
 0x001FD060	48	0	0	0.0	1	
 0x001FD020	48	0	0	0.0	1	
@@ -24935,7 +24935,7 @@ addr	size	callers	callees	score	named	strings
 0x000F1CB0	8	0	0	0.0	0	
 0x000EF9F0	36	0	0	0.0	0	
 0x000EF9C0	48	0	0	0.0	0	
-0x000E8690	40	0	0	0.0	0	
+0x000E8690	40	0	0	0.0	1	
 0x000E4BEC	40	0	0	0.0	0	
 0x000E2960	92	0	0	0.0	0	
 0x000E28F0	100	0	0	0.0	0	

@@ -24,7 +24,7 @@ inline char* inst() {
     }
     return D_00873264;
 }
-extern "C" int func_0035FF00(void* s, L* l) {
+extern "C" int CSoundSq_SqPlayBgm(void* s, L* l) {
     if (func_00119AD0(l) != 2) return sq_throwerror(l, D_007EAC80);
     int v;
     if (!func_0030A710(&v, l, 2)) return sq_throwerror(l, D_007EAC80);
@@ -34,3 +34,4 @@ extern "C" int func_0035FF00(void* s, L* l) {
     }
     return 0;
 }
+/* CSoundSq_SqPlayBgm was func_0035FF00 (address 0x0035FF00); evidence: analysis/naming/names.csv */

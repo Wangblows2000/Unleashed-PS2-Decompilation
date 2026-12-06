@@ -24,7 +24,7 @@ extern "C" void func_000D0780();
 extern "C" s32 func_000D06B0(s32);
 extern "C" void func_000D0520();
 extern "C" void func_000D9250(UnkVirt_00330A60*, s32);
-extern "C" s32 func_00330A60(UnkVirt_00330A60* t) {
+extern "C" s32 MLastResult_vfunc01(UnkVirt_00330A60* t) {
     s32 res = 0;
     t->v6();
     for (s32 n = D_008709A4; !!n && res == 0; n--) {
@@ -58,3 +58,4 @@ extern "C" s32 func_00330A60(UnkVirt_00330A60* t) {
     }
     return res;
 }
+/* MLastResult_vfunc01 was func_00330A60 (address 0x00330A60); evidence: analysis/naming/names.csv */

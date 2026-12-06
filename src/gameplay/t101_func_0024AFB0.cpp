@@ -11,7 +11,7 @@ extern "C" s32 func_0031F090(void*);
 extern "C" void func_00251570(T*, s32, void*, s32);
 extern "C" void func_0024B580(T*);
 extern "C" void func_0024B570(T*, f32, f32, f32);
-extern "C" void func_0024E890(T*, u8);
+extern "C" void PlayerEvil_SendShakeCameraByIndex(T*, u8);
 extern "C" void func_0024A130(void*, CVector);
 struct T {
     char p0[0x438]; u16 f438; char p43A[0x1B6];
@@ -42,7 +42,7 @@ extern "C" void func_0024AFB0(T* t, u32 id, s32 v) {
         break;
     case 5:
         t->f605 = v;
-        func_0024E890(t, t->f605);
+        PlayerEvil_SendShakeCameraByIndex(t, t->f605);
         break;
     case 6:
         t->f265C = v;

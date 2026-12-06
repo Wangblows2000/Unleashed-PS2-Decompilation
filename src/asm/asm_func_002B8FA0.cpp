@@ -6,7 +6,7 @@ extern "C" void func_002825F0(void);
 extern "C" void CSDLIB_RCPtrAbs_Construct2(void);
 extern "C" void func_002864C0(void);
 extern "C" void func_00287870(void);
-extern "C" void func_00287E00(void);
+extern "C" void CsdmScene_GetOrCreateMotionPattern_Wrapper(void);
 extern "C" void func_002B91E0(void);
 extern "C" void func_002B9270(void);
 extern "C" void func_002B9750(void);
@@ -44,7 +44,7 @@ L002B9004:
     daddu a1, s2, zero
     jal func_002864C0
     addiu a0, sp, 0xA8
-    jal func_00287E00
+    jal CsdmScene_GetOrCreateMotionPattern_Wrapper
     daddu a0, v0, zero
     beql v0, zero, L002B9044
     addiu a0, sp, 0xA8

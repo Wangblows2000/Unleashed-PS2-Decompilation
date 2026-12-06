@@ -4,11 +4,11 @@
 /* SLUS_218.46 0x00287E00 (36 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: returns the word at +32 of the object pointed to by the word at +12 of the object returned
-// by func_00287BE0(). Real names unknown.
-// SYMBOL: func_00287E00
+// by CsdmScene_GetOrCreateMotionPattern(). Real names unknown.
+// SYMBOL: CsdmScene_GetOrCreateMotionPattern_Wrapper
 #include "common.h"
-extern "C" u8* func_00287BE0();
-extern "C" u32 func_00287E00() {
-    return *(u32*)(*(u8**)(func_00287BE0() + 12) + 32);
+extern "C" u8* CsdmScene_GetOrCreateMotionPattern();
+extern "C" u32 CsdmScene_GetOrCreateMotionPattern_Wrapper() {
+    return *(u32*)(*(u8**)(CsdmScene_GetOrCreateMotionPattern() + 12) + 32);
 }
 #endif

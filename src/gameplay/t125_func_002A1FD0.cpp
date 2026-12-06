@@ -8,7 +8,7 @@ extern "C" void sq_getstring(void);
 extern "C" void func_00119AD0(void);
 extern "C" void sq_throwerror(void);
 extern "C" void func_0029F010(void);
-extern "C" asm void func_002A1FD0(void) {
+extern "C" asm void SimpleModel_SqChainPlay(void) {
     addiu sp, sp, -0xA0
     sd ra, 0x60(sp)
     sq s4, 0x50(sp)
@@ -204,3 +204,4 @@ L_002A2264:
     jr ra
     addiu sp, sp, 0xA0
 }
+/* SimpleModel_SqChainPlay was func_002A1FD0 (address 0x002A1FD0); evidence: analysis/naming/names.csv */

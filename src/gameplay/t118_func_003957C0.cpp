@@ -56,7 +56,7 @@ void func_0010BD30(void* p, char* s, int n, void* q, f32 f, UnkSharedPtr sp);
 }
 extern void* D_00872F48;
 extern char D_007EF430[]; extern char D_007EF450[]; extern char D_007EF458[]; extern char D_007EF460[]; extern char D_007EF468[];
-extern "C" void func_003957C0(char* self) {
+extern "C" void GimSonicBobsleigh_SendSpringImpulse(char* self) {
     if (!*(s32*)(self + 0x1A4)) return;
     void* s0 = func_001ED750(D_00872F48, 0, 0);
     CVector a = func_001F9D00(self + 0xC0);
@@ -69,3 +69,4 @@ extern "C" void func_003957C0(char* self) {
     UnkSharedPtr p = func_00395F70(a, b, &c, &d, D_007EF450, D_007EF458, D_007EF460, D_007EF468);
     func_0010BD30(self + 0x20, D_007EF430, 0x252, s0, 0.0f, p);
 }
+/* GimSonicBobsleigh_SendSpringImpulse was func_003957C0 (address 0x003957C0); evidence: analysis/naming/names.csv */

@@ -11,7 +11,7 @@ extern "C" void func_00240000(void);
 extern "C" void func_003052C0(void);
 extern "C" void SqPlus_RegisterInstanceVariable_SFreeCameraParam(void);
 #pragma schedule off
-extern "C" asm void func_003051A0(void) {
+extern "C" asm void CameraControlParameter_SqRegisterClass(void) {
     addiu sp, sp, -0x60
     lui v0, 0x7D
     sd ra, 0x10(sp)
@@ -84,4 +84,4 @@ extern "C" asm void func_003051A0(void) {
     addiu sp, sp, 0x60
 }
 #pragma schedule on
-
+/* CameraControlParameter_SqRegisterClass was func_003051A0 (address 0x003051A0); evidence: analysis/naming/names.csv */

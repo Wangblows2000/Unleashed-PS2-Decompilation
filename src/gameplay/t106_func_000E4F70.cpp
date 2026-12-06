@@ -50,7 +50,7 @@ static inline MgrE4* mgr() {
     }
     return D_00872CD8;
 }
-extern "C" void func_000E4F70(TE4F70* s, f32 v) {
+extern "C" void TMainTask_UpdateAllPhases(TE4F70* s, f32 v) {
     s32 i;
     func_000E3020(D_0087C2B0, 1);
     s->f74 = v;
@@ -60,3 +60,4 @@ extern "C" void func_000E4F70(TE4F70* s, f32 v) {
     for (i = 7; i < 16; i++) func_000E48A0(func_000E5540(mgr(), i), s->f74);
     s->h18 = func_000E3060(D_0087C2B0, 1);
 }
+/* TMainTask_UpdateAllPhases was func_000E4F70 (address 0x000E4F70); evidence: analysis/naming/names.csv */

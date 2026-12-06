@@ -10,7 +10,7 @@ extern "C" void func_00304770(void);
 extern "C" void SqPlus_RegisterInstanceVariable_CVector(void);
 extern "C" void SqPlus_RegisterInstanceVariable_float(void);
 #pragma schedule off
-extern "C" asm void func_00304620(void) {
+extern "C" asm void SFreeCameraParam_SqRegisterClass(void) {
     addiu sp, sp, -0x70
     lui v0, 0x7D
     sd ra, 0x10(sp)
@@ -97,4 +97,4 @@ extern "C" asm void func_00304620(void) {
     addiu sp, sp, 0x70
 }
 #pragma schedule on
-
+/* SFreeCameraParam_SqRegisterClass was func_00304620 (address 0x00304620); evidence: analysis/naming/names.csv */

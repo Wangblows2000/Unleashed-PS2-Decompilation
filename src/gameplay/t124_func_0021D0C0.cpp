@@ -8,7 +8,7 @@ extern "C" void func_0027FED0(void);
 extern "C" void func_002841E0(void);
 extern "C" void func_0067B168(void);
 #pragma schedule off
-extern "C" asm void func_0021D0C0(void) {
+extern "C" asm void CAnim2dObject_SqDraw(void) {
     addiu sp, sp, -0x70
     sd ra, 0x40(sp)
     sq s2, 0x30(sp)
@@ -198,3 +198,4 @@ L0021D33C:
     jr ra
     addiu sp, sp, 0x70
 }
+/* CAnim2dObject_SqDraw was func_0021D0C0 (address 0x0021D0C0); evidence: analysis/naming/names.csv */

@@ -71,7 +71,7 @@ extern "C" char* func_00164070();
 extern "C" SP2 func_002B2760(void* a, void* b, void* c, void* d);
 extern "C" SP2 Message_MsgGet2DPathPNT_MakeSharedPtr(Z* a, void* b, void* c, void* d);
 extern "C" void InvokeTargetByIdWithFileLine(void* a, char* s, int n, void* v, UnkSharedPtr p);
-extern "C" void func_002B21E0(char* self) {
+extern "C" void CPlayer2DNormalCameraNew_RequestGet2DPath(char* self) {
     char* g = func_00164070();
     void* o = *(void**)(g + 0x344);
     if (*(u8*)(self + 0x60) == 0) {
@@ -81,3 +81,4 @@ extern "C" void func_002B21E0(char* self) {
         InvokeTargetByIdWithFileLine(g + 0x20, D_007CDB40, 0x24E, o, Message_MsgGet2DPathPNT_MakeSharedPtr(&z, self + 0xC0, self + 0xD0, self + 0xE0));
     }
 }
+/* CPlayer2DNormalCameraNew_RequestGet2DPath was func_002B21E0 (address 0x002B21E0); evidence: analysis/naming/names.csv */

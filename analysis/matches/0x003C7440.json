@@ -12,6 +12,7 @@
   "symbols": {
     "DisplayerBase_Construct2": "0x000D2930",
     "MObject_SqRegisterClass": "0x00320BB0",
+    "MovieSubtitle_RequestTimeFile": "0x003FC190",
     "SquirrelObject_Construct": "0x001F46C0",
     "SquirrelObject_Destruct": "0x001F4700",
     "SquirrelObject_OperatorAssign": "0x001F4810",
@@ -50,7 +51,6 @@
     "func_0033F280": "0x0033F280",
     "func_003FBD70": "0x003FBD70",
     "func_003FBD80": "0x003FBD80",
-    "func_003FC190": "0x003FC190",
     "func_003FC1F0": "0x003FC1F0",
     "func_003FC200": "0x003FC200",
     "func_0040E580": "0x0040E580",
@@ -119,7 +119,7 @@
     {
       "offset": "0x11c",
       "type": "R_MIPS_26",
-      "symbol": "func_003FC190"
+      "symbol": "MovieSubtitle_RequestTimeFile"
     },
     {
       "offset": "0x14c",
@@ -859,11 +859,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "aa168624bb1e09cda0c5a777dcfbb35c0eabe64079660476f3eeeba8a0e2a7ee",
     "source": "src/asm/asm_v15_func_003C7440.cpp",
-    "source_sha256": "151a7c4a46f94c27f022df45ed05b076d327832483d93b562c34d81da6fbb783",
+    "source_sha256": "bc07a06aa5c5ab4e7dc0ed2fbbc7cbe5334c9c4674882c2fc70d0368fe902c86",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "d981db647267ad99fbed32277c7f78b09442d19a2232bd12c96fb53ef40fa10b",
+    "object_sha256": "46a4ce57c197f804e5d701d95811e639900d033a848723fa5aec438f4b91b739",
     "compiled_function_sha256": "8a30ba8129db1d2f6e03b1b3b9d54430dadb5581b2f040e52cf8a4b189bba227"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

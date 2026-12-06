@@ -41,7 +41,7 @@ extern "C" G* func_0040E580();
 extern "C" void func_000D2990(void* p, Self* s, s32 a, char* b, s32 c);
 extern "C" void* func_003FBD70();
 extern "C" void func_003FBD80(void* p);
-extern "C" void func_003FC190(void* p, u16 a);
+extern "C" void MovieSubtitle_RequestTimeFile(void* p, u16 a);
 extern "C" void* func_000D6BD0(u32 n);
 extern "C" void* func_0030A4A0(void* p);
 extern "C" Self* CScenarioMovie_Construct(Self* self, s32 a, s32 b, s32 c) {
@@ -76,7 +76,7 @@ extern "C" Self* CScenarioMovie_Construct(Self* self, s32 a, s32 b, s32 c) {
     func_0040E580()->b5C = 0;
     func_000D2990(self->a20, self, 0xB, D_00767978, 100);
     func_003FBD80(func_003FBD70());
-    func_003FC190(func_003FBD70(), self->n60);
+    MovieSubtitle_RequestTimeFile(func_003FBD70(), self->n60);
     void* p = func_000D6BD0(4);
     if (p) p = func_0030A4A0(p);
     self->p94 = p;

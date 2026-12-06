@@ -4,11 +4,11 @@ extern "C" UnkVirt_00391370* func_00164070();
 extern "C" s32 func_001DD5C0(void* a);
 extern "C" void func_001DCE50(void* a, s32 b);
 extern "C" void func_0016E2C0(void* a, s32 b);
-extern "C" void func_00391000(void* a);
+extern "C" void CPlayerSpeedStateHangOnBase_Enter(void* a);
 extern "C" void func_00391370(void* t) {
     UnkVirt_00391370* s = func_00164070();
     if (func_001DD5C0(s)) func_001DCE50(s, 0);
     func_0016E2C0(s, 0x1B);
     s->v36(6);
-    func_00391000(t);
+    CPlayerSpeedStateHangOnBase_Enter(t);
 }

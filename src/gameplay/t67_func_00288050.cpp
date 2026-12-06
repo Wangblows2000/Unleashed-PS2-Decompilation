@@ -3,7 +3,7 @@ inline void* operator new(unsigned int, void* p) { return p; }
 extern "C" void CSDLIB_RCPtrAbs_Construct(void*);
 extern "C" void func_002865A0(void*, s32);
 extern "C" void func_00286560(void*, s32);
-extern "C" void func_00286C50(void*);
+extern "C" void CsdmScene_ResetState(void*);
 extern "C" u8 D_0084A130[];
 class CSDLIB_CResourceBase_CSDLIB_FontList {
 public:
@@ -27,7 +27,7 @@ public:
 };
 struct S { char pad[0x88]; CSDLIB_CFontList* x88; char pad2[0xD0 - 0x8C]; f32 xD0; char pad3[0xE4 - 0xD4]; s32 xE4; char pad4[0xF0 - 0xE8]; s32 xF0; char* xF4; };
 extern "C" void func_00288050(S* s, s32 a, s32 b, void* c, f32 f) {
-    func_00286C50(s);
+    CsdmScene_ResetState(s);
     s->xF0 = a;
     s->xE4 = b;
     s->xD0 = f;

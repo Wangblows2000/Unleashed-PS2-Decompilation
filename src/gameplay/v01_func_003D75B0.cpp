@@ -34,7 +34,7 @@ extern "C" SpD func_003D78D0(const CVector&, const CVector&, const CVector&, con
 extern "C" SpE Message_MsgActionChain_MakeSharedPtr(s32*, s32*, const s32&);
 extern "C" void func_0010BD30(void*, char*, s32, void*, Sp, f32);
 extern "C" void InvokeTargetByIdWithFileLine(void*, char*, s32, void*, Sp);
-extern "C" void func_003D75B0(Self* self) {
+extern "C" void GimSonicDashPanel_SendApplyImpulse(Self* self) {
     void* h = func_001ED750(D_00872F48, 0, 0);
     CVector a = func_001F9D00(self->xC0);
     CVector b = func_001F9CF0(self->xC0);
@@ -47,3 +47,4 @@ extern "C" void func_003D75B0(Self* self) {
     s32 m = 2;
     InvokeTargetByIdWithFileLine(self->x20, D_007F3540, 0x164, h, Message_MsgActionChain_MakeSharedPtr(&self->x194, &self->x198, m));
 }
+/* GimSonicDashPanel_SendApplyImpulse was func_003D75B0 (address 0x003D75B0); evidence: analysis/naming/names.csv */

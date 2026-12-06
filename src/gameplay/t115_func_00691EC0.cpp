@@ -72,7 +72,7 @@ extern "C" char* D_00872F48;
 extern "C" SP2 Message_MsgPlaySlidingQTE_MakeSharedPtr(const char* a);
 extern "C" SP2 Message_MsgPlaySlidingQTE_MakeSharedPtr_2(const char* a);
 extern "C" void InvokeTargetByIdWithFileLine(void* a, char* s, int n, void* v, UnkSharedPtr p);
-extern "C" void func_00691EC0(char* self, int flag) {
+extern "C" void GimSonicCollision2_SetSlidingQTEState(char* self, int flag) {
     void* o = *(void**)(D_00872F48 + 0x17C);
     if (!o) return;
     if (*(u8*)(self + 0x1AF) == flag) return;
@@ -83,3 +83,4 @@ extern "C" void func_00691EC0(char* self, int flag) {
     }
     *(u8*)(self + 0x1AF) = flag;
 }
+/* GimSonicCollision2_SetSlidingQTEState was func_00691EC0 (address 0x00691EC0); evidence: analysis/naming/names.csv */

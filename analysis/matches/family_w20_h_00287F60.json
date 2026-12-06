@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w20_h_00287F60.cpp",
  "template_sha256": "eee1cbacd80ff0d3823fd091614948bd5d6d5f4bf501e6a81cef542448675bd1",
  "generated_source": "src/families/w20_h_00287F60.cpp",
- "generated_source_sha256": "b281eaa1de0e15c411b23c11274498bc69e1b817e0cafb56baa9e35be4d087c6",
+ "generated_source_sha256": "effd6a278d90ad29ed429c2790d64931e742e9a5530c70fbbb5cbda7669824e7",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,13 +22,15 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "func_00287BE0": "0x00287BE0"
+    "CsdmScene_GetOrCreateMotionPattern": "0x00287BE0"
    },
    "original_bytes_sha256": "5892f1a5ffa96a54d490234dc377d2fc201cf941e4f353b514ec899d382e4ed7",
    "compiled_function_sha256": "af3f3ad78516131c32a0b5e0486583506f9e55672fc549596eb00e1a5b16ebea",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00287F60"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

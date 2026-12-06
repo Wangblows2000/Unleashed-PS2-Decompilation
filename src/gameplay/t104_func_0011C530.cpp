@@ -53,7 +53,7 @@ static inline s32 sq_throwerror(SQVM* v, const char* err) {
     v->_lasterror = func_0013EB80(v->_sharedstate, err, -1);
     return -1;
 }
-extern "C" s32 func_0011C530(SQVM* v, s32 idx) {
+extern "C" s32 sq_getweakrefval(SQVM* v, s32 idx) {
     SQObjectPtr& o = stack_get(v, idx);
     if (o._type != 0x08010000) {
         return sq_throwerror(v, D_007AAD90);
@@ -61,3 +61,4 @@ extern "C" s32 func_0011C530(SQVM* v, s32 idx) {
     SQVM_Push(v, ((SQWeakRef*)o._unVal.pRefCounted)->_obj);
     return 0;
 }
+/* sq_getweakrefval was func_0011C530 (address 0x0011C530); evidence: analysis/naming/names.csv */

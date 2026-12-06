@@ -54,7 +54,7 @@ void func_00191D70(E* e);
 }
 extern char* D_00870F70;
 extern char D_007B78A0[];
-extern "C" void func_001B9480(char* self) {
+extern "C" void CStateRunQuickStep_vfunc06(char* self) {
     E* e = func_00164070(self);
     if (func_001856C0(e, 0x2B) && !*(u8*)(self + 0x93)) func_001E3810(e);
     func_001856E0(e, 0x2D);
@@ -75,3 +75,4 @@ extern "C" void func_001B9480(char* self) {
     }
     if (func_00191D50(e, 0xE)) func_00191D70(e);
 }
+/* CStateRunQuickStep_vfunc06 was func_001B9480 (address 0x001B9480); evidence: analysis/naming/names.csv */

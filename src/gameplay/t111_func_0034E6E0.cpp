@@ -7,7 +7,7 @@ Obj* func_00175BB0(Self*);
 s32 func_00188BE0(Obj*);
 s32 func_00167510(void* p, s32* id, f32* f, s32 n);
 f32 func_00167660(s32 id);
-void func_0034E9C0(Self*);
+void CPlayerSpeedPostureExternalTakeObject_ApplyTakeOnInfoTransform(Self*);
 void func_00183660(Obj*);
 void func_00175AD0(Self*);
 }
@@ -60,7 +60,7 @@ extern "C" void func_0034E6E0(Self* self) {
         self->f80 = 0;
         break;
     }
-    func_0034E9C0(self);
+    CPlayerSpeedPostureExternalTakeObject_ApplyTakeOnInfoTransform(self);
     func_00183660(p);
     func_00175AD0(self);
 }

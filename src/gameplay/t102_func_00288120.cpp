@@ -5,7 +5,7 @@ class UnkVirt_00288120 { public: virtual void v0(); virtual void v1(void* d); };
 extern "C" u8 D_00851F40[];
 extern "C" u8 D_00851F30[];
 extern "C" u8 D_0084A130[];
-extern "C" void func_00286C50(void* self);
+extern "C" void CsdmScene_ResetState(void* self);
 extern "C" void func_00286560(void* p, int v);
 extern "C" void CsdmRCPtr_Assign(void* p, long v);
 extern "C" void func_002865A0(void* p, int v);
@@ -19,7 +19,7 @@ struct T102S {
     void* vE4; char pad6[0xF0 - 0xE8]; void* vF0; char* store;
 };
 extern "C" void func_00288120(T102S* self, T102D* d, long a2, void* a3, void* a4, void* a5) {
-    func_00286C50(self);
+    CsdmScene_ResetState(self);
     func_00286560(self->sub, 0);
     self->data = 0;
     CsdmRCPtr_Assign(self->sub, a2);

@@ -20,7 +20,7 @@ extern "C" void func_001F94D0(void);
 extern "C" void func_001F9C80(void);
 extern "C" void func_001F9C90(void);
 extern "C" void Message_MsgGetExternalTakeOnInfo_MakeSharedPtr(void);
-extern "C" void func_00391000(void);
+extern "C" void CPlayerSpeedStateHangOnBase_Enter(void);
 extern "C" void Message_MsgExternalTakeGetVelocity_MakeSharedPtr(void);
 extern "C" void func_00484C60(void);
 #pragma schedule off
@@ -334,7 +334,7 @@ L004844A0:
     lui v0, 0x85
     daddu a0, s1, zero
     addiu v0, v0, -0x5D40
-    jal func_00391000
+    jal CPlayerSpeedStateHangOnBase_Enter
     sw v0, 0xEC(sp)
     lui v1, 0x85
     addiu v1, v1, -0x5D40

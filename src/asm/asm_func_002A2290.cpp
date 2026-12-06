@@ -7,7 +7,7 @@ extern "C" void sq_getstring(void);
 extern "C" void func_00119AD0(void);
 extern "C" void sq_throwerror(void);
 #pragma schedule off
-extern "C" asm void func_002A2290(void) {
+extern "C" asm void SimpleModel_SqIsPlay(void) {
     addiu sp, sp, -0x50
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)
@@ -98,4 +98,4 @@ L002A23B4:
     addiu sp, sp, 0x50
 }
 #pragma schedule on
-
+/* SimpleModel_SqIsPlay was func_002A2290 (address 0x002A2290); evidence: analysis/naming/names.csv */

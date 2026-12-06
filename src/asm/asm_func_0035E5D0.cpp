@@ -4,7 +4,7 @@ extern "C" void func_000D2760(void);
 extern "C" void func_000DCC90(void);
 extern "C" void func_00100740(void);
 #pragma schedule off
-extern "C" asm void func_0035E5D0(void) {
+extern "C" asm void GetSoundIdByCueName(void) {
     addiu sp, sp, -0x30
     sd ra, 0x10(sp)
     addiu a0, sp, 0x20
@@ -403,4 +403,4 @@ L0035EB34:
     addiu sp, sp, 0x30
 }
 #pragma schedule on
-
+/* GetSoundIdByCueName was func_0035E5D0 (address 0x0035E5D0); evidence: analysis/naming/names.csv */

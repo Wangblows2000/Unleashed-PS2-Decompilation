@@ -22,7 +22,7 @@ extern "C" void func_00189030(void);
 extern "C" void func_00189070(void);
 extern "C" void func_001D8920(void);
 extern "C" void func_001E5890(void);
-extern "C" void func_001E6690(void);
+extern "C" void CSonicContext_GetForwardPathController(void);
 extern "C" void func_001E6A40(void);
 extern "C" void func_001E6A60(void);
 extern "C" void func_001F92E0(void);
@@ -324,7 +324,7 @@ L0042E450:
     mtc1 v0, $f12
     addiu a1, sp, 0x1A0
     addiu a2, s0, 0xA8
-    jal func_001E6690
+    jal CSonicContext_GetForwardPathController
     addiu a3, sp, 0x3A4
     andi v1, v0, 0xFF
     lui v0, 0x85
