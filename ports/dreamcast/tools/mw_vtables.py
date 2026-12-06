@@ -72,6 +72,7 @@ def one(path):
         if len(cand) == 1: tg[cand[0]] = tg['*']
     for fname, addr in tg.items():
         if fname not in funcs: continue
+        if not (BASE <= addr < BASE + len(ELF) - FOFF): continue   # overlay functions: not in the main ELF image
         shn, val, sz = funcs[fname]
         his = {}
         for sec, off, typ, sym in sorted(rels, key=lambda r: r[1]):
