@@ -11,7 +11,7 @@ build/obj/%.o: src/%.c
 	kos-cc $(KOS_CFLAGS) -MMD -c $< -o $@
 
 # Retained original game code (decomp ../../src), closure resolved by tools/gamelink.py from GAME_ROOTS.
-GAME_ROOTS = func_004DEE60 func_004FF610 table:0x00849AF0:0x0084A0F0
+GAME_ROOTS = func_004DEE60 func_004FF610 func_0067CBF8 table:0x00849AF0:0x0084A0F0
 build/game/objs.list: tools/gamelink.py src/game/sdk_map.txt Makefile
 	python3 tools/gamelink.py $(GAME_ROOTS)
 build/game/stubs.o: build/game/objs.list
@@ -70,11 +70,23 @@ build/psdata.bin: tools/make_psdata.py ../../orig/SLUS_218.46
 $(DISC)/PSDATA.BIN: build/psdata.bin
 	@mkdir -p $(DISC)
 	cp $< $@
+# MOVIES=1 only for the final build (after gameplay is confirmed at target frame rate). Development GDIs omit
+# PS2_MOV/ (user directive 2026-12-06); if the game crashes without them, stage dummy movie files instead.
+MOVIES ?= 0
+ifeq ($(MOVIES),1)
 assets: $(ST)/afs $(ST)/audio $(ST)/movies $(DISC)/PSDATA.BIN
+GDI_DATA = $(DISC)
+else
+assets: $(ST)/afs $(ST)/audio $(DISC)/PSDATA.BIN
+GDI_DATA = build/disc_dev
+endif
 
 build/gdi/disc.gdi: $(TARGET) assets tools/make_gdi.py
-	python3 tools/make_gdi.py $(TARGET) $(DISC) build/gdi
-	python3 tools/validate_gdi.py build/gdi $(DISC)
+ifneq ($(MOVIES),1)
+	rm -rf $(GDI_DATA) && cp -al $(DISC) $(GDI_DATA) && rm -rf $(GDI_DATA)/PS2_MOV
+endif
+	python3 tools/make_gdi.py $(TARGET) $(GDI_DATA) build/gdi
+	python3 tools/validate_gdi.py build/gdi $(GDI_DATA)
 gdi: build/gdi/disc.gdi
 run: gdi
 	tools/run_flycast.sh build/gdi/disc.gdi 1800

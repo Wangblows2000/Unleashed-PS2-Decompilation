@@ -62,6 +62,7 @@ void dc_watchdog_start(void) { wd_target = thd_get_current(); thd_create(1, wd_t
  * illegal instruction) before handing the fault to the previous handler (KOS panic). */
 const char *volatile dc_trace[32];
 volatile uint32_t dc_trace_i;
+volatile uint32_t dc_mips_argsp;   /* caller sp at the last translated call: EE stack arguments 9+ (mips2c) */
 static irq_cb_t dc_prev_fault[0x200 / 0x20];
 void dc_trace_dump(void) {
     printf("TRACE: last translated entries (newest first):");

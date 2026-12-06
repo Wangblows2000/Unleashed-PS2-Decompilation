@@ -1,0 +1,43 @@
+/* PS2 libc (newlib) services replaced at their SDK entry points (src/game/sdk_map.txt).
+ *
+ * sbrk (0x00658960): identical semantics to the original -- heap pointer at 0x0077BF64 grows by incr inside a
+ * DI/EI critical section; if the new end exceeds EndOfHeap() it sets errno = ENOMEM (12) through __errno
+ * (0x0067CBF8) and returns -1, else returns the old pointer. The replacement adds measurement only: large
+ * requests, the peak, and every failure (with the translated-call trace) are printed on serial, so heap
+ * exhaustion is never silent. */
+#include <stdint.h>
+#include <stdio.h>
+#include "dc_psmem.h"
+
+uint32_t ps2_cop0_status(void);
+void ps2_di(void);
+void ps2_ei(void);
+void dc_trace_dump(void);
+extern uint32_t func_0067CBF8(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t,
+                              float, float, float, float, float, float, float, float);   /* __errno() */
+
+#define PS2_HEAP_PTR ((volatile uint32_t *)0x0077BF64u)
+static uint32_t heap_peak, heap_fail;
+
+uint32_t dc_ps2_sbrk(uint32_t incr) {
+    int en = (ps2_cop0_status() & 0x10000u) != 0;
+    uint32_t old, nw, end = dc_psheap_end();
+    if (en) ps2_di();
+    old = *PS2_HEAP_PTR; nw = old + incr;
+    if (end < nw) {
+        uint32_t e = func_0067CBF8(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        *(volatile uint32_t *)e = 12;   /* ENOMEM */
+        heap_fail++;
+        if (en) ps2_ei();
+        printf("HEAP: sbrk(+%u) FAILED: brk %08x end %08x (short by %u KiB, failure #%u)\n", (unsigned)incr,
+               (unsigned)old, (unsigned)end, (unsigned)((nw - end) >> 10), (unsigned)heap_fail);
+        dc_trace_dump();
+        return 0xFFFFFFFFu;
+    }
+    *PS2_HEAP_PTR = nw;
+    if (en) ps2_ei();
+    if (nw > heap_peak) heap_peak = nw;
+    if (incr >= 0x10000u && incr < 0x80000000u)
+        printf("HEAP: sbrk(+%u KiB) -> brk %08x, %u KiB left\n", (unsigned)(incr >> 10), (unsigned)nw, (unsigned)((end - nw) >> 10));
+    return old;
+}

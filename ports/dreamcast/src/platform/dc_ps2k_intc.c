@@ -1,0 +1,361 @@
+/* PS2 EE kernel: interrupt (INTC/DMAC/SBUS) handlers, alarms, CPU timer, GS IMR, vsync flag, exception vectors.
+ *  All handlers and alarm/timer callbacks run in ONE top-priority KOS dispatcher thread (translated code needs a
+ *  normal stack, never a KOS IRQ), so they are serialised like EE interrupt handlers. Sources set pending bits
+ *  (I_STAT/D_STAT style, coalescing) from any context; a pending bit is delivered when its cause is enabled.
+ *  VBLANK_START (2) and VBLANK_END (3) both fire at the DC vblank.
+ *  Syscall numbers/contracts follow ps2sdk ee/kernel (syscallnr.h, kernel.S); negative numbers = "i" variants. */
+#include "dc_ps2k.h"
+#include <kos.h>
+#include <kos/thread.h>
+#include <kos/sem.h>
+#include <arch/cache.h>
+#include <arch/timer.h>
+#include <dc/vblank.h>
+#include <stdio.h>
+#include <string.h>
+
+uint32_t ps2_cop0_count(void);                 /* dc_ps2kernel.c: 294.912 MHz */
+uint32_t dc_hw_r32(uint32_t a);                /* dc_ps2hw.c register shadow */
+void dc_hw_w32(uint32_t a, uint64_t v);
+
+#define GS_CSR   0x12001000u
+#define GS_IMR   0x12001010u
+#define D_STAT   0x1000E010u
+#define MAX_HND  64
+#define MAX_ALARM 64
+#define NS_PER_S 1000000000ull
+
+/* Hooks other modules may set. Interrupt2Iop has no IOP to interrupt on DC: the IOP model (dc_ps2iop.c) can
+ * install this to react; unset -> logged once and ignored. */
+void (*dc_ps2k_interrupt2iop_hook)(int cause);
+
+/* ---------------- state ---------------- */
+struct hnd { int used, cause, enabled, next; uint32_t addr, arg; void *fn; };   /* next: pool index+1, 0 = end */
+static struct hnd intc_h[MAX_HND], dmac_h[MAX_HND];
+static int intc_head[16], dmac_head[16];       /* first handler (index+1) per cause/channel */
+static int intc_enabled[16];                   /* INTC_MASK */
+static volatile uint32_t intc_stat;            /* pending INTC causes (I_STAT) */
+static volatile uint32_t dmac_pend;            /* pending DMAC channels */
+static volatile uint32_t sbus_pend;            /* pending SBUS causes */
+static uint32_t sbus_fn[32];
+static volatile int vsync_evt;
+static uint32_t vsync_flag_ptr, vsync_csr_ptr;
+static uint32_t vtlb_h[4], vcommon_h[16], vint_h[16];
+static uint32_t cpu_timer_handler;
+static uint64_t cpu_deadline_ns;               /* 0 = disarmed */
+static struct { int used; uint16_t ticks; uint64_t deadline_ns; uint32_t addr, arg; } alarm_t[MAX_ALARM];
+
+static semaphore_t intc_wake;
+static kthread_t *intc_thr;
+static volatile uint32_t vblank_count;
+
+static uint64_t now_ns(void) { return timer_ns_gettime64(); }
+static uint64_t hsync_ticks_to_ns(uint32_t t) { return (uint64_t)t * 1000000000000ull / 15734264ull; }   /* NTSC HSYNC 15.734264 kHz */
+
+static void *resolve(struct hnd *h) {
+    if (!h->fn) h->fn = mips_resolve(h->addr);
+    return h->fn;
+}
+
+/* Insert before `next` (handler id, same cause) or append when next==0/invalid. Returns id or -1. */
+static int hnd_add(struct hnd *pool, int *head, int cause, uint32_t addr, int next, uint32_t arg) {
+    irq_mask_t m = irq_disable();
+    int slot = -1;
+    for (int i = 0; i < MAX_HND; i++) if (!pool[i].used) { slot = i; break; }
+    if (slot < 0) { irq_restore(m); return -1; }
+    struct hnd *h = &pool[slot];
+    h->used = 1; h->cause = cause; h->enabled = 1; h->addr = addr; h->arg = arg; h->fn = 0; h->next = 0;
+    if (next >= 1 && next <= MAX_HND && pool[next - 1].used && pool[next - 1].cause == cause) {
+        if (head[cause] == next) { h->next = next; head[cause] = slot + 1; }
+        else {
+            int p = head[cause];
+            while (p && pool[p - 1].next != next) p = pool[p - 1].next;
+            if (p) { h->next = next; pool[p - 1].next = slot + 1; } else next = 0;
+        }
+    } else next = 0;
+    if (!next) {
+        if (!head[cause]) head[cause] = slot + 1;
+        else { int p = head[cause]; while (pool[p - 1].next) p = pool[p - 1].next; pool[p - 1].next = slot + 1; }
+    }
+    irq_restore(m);
+    resolve(h);
+    return slot + 1;
+}
+/* Unlink; the removed node keeps its `next` so an in-flight walk by the dispatcher can continue. */
+static int hnd_remove(struct hnd *pool, int *head, int cause, int id) {
+    if (id < 1 || id > MAX_HND) return -1;
+    irq_mask_t m = irq_disable();
+    struct hnd *h = &pool[id - 1];
+    if (!h->used || h->cause != cause) { irq_restore(m); return -1; }
+    if (head[cause] == id) head[cause] = h->next;
+    else { int p = head[cause]; while (p && pool[p - 1].next != id) p = pool[p - 1].next; if (p) pool[p - 1].next = h->next; }
+    h->used = 0;
+    irq_restore(m);
+    return 0;
+}
+static int hnd_enable(struct hnd *pool, int cause, int id, int en) {
+    if (id < 1 || id > MAX_HND || !pool[id - 1].used || pool[id - 1].cause != cause) return -1;
+    pool[id - 1].enabled = en;
+    return 0;
+}
+
+/* Walk one cause's handler list on the dispatcher thread: handler(cause, arg, 0). Return values are ignored
+ * (all enabled handlers of a cause run, in list order). */
+static void run_list(struct hnd *pool, int *head, int cause) {
+    int p = head[cause];
+    while (p) {
+        struct hnd h = pool[p - 1];
+        if (h.used && h.enabled) {
+            void *f = resolve(&pool[p - 1]);
+            if (f) CALL3(f, (uint32_t)cause, h.arg, 0);
+            else printf("ps2k: handler %08x (cause %d) not linked, skipped\n", (unsigned)h.addr, cause);
+        }
+        p = h.next;
+    }
+}
+
+static int dmac_en(int ch) { return (dc_hw_r32(D_STAT) >> (16 + ch)) & 1; }   /* D_STAT mask half is the single source */
+
+static void process(void) {
+    for (;;) {
+        int did = 0;
+        irq_mask_t m = irq_disable();
+        uint32_t ready = intc_stat;
+        int cause = -1;
+        for (int c = 0; c < 15; c++) if (((ready >> c) & 1) && intc_enabled[c]) { cause = c; break; }
+        if (cause >= 0) intc_stat &= ~(1u << cause);
+        irq_restore(m);
+        if (cause >= 0) {
+            did = 1;
+            if (cause == 1) {   /* SBUS: per-SBUS-cause handlers first, then plain INTC handlers */
+                m = irq_disable(); uint32_t sp = sbus_pend; sbus_pend = 0; irq_restore(m);
+                for (int s = 0; s < 32; s++)
+                    if (((sp >> s) & 1) && sbus_fn[s]) { void *f = mips_resolve(sbus_fn[s]); if (f) CALL1(f, (uint32_t)s); }
+            }
+            run_list(intc_h, intc_head, cause);
+        }
+        m = irq_disable();
+        int ch = -1;
+        for (int c = 0; c < 16; c++) if (((dmac_pend >> c) & 1) && dmac_en(c)) { ch = c; break; }
+        if (ch >= 0) dmac_pend &= ~(1u << ch);
+        irq_restore(m);
+        if (ch >= 0) { did = 1; run_list(dmac_h, dmac_head, ch); }
+        if (!did) return;
+    }
+}
+
+static uint64_t next_deadline(void) {
+    uint64_t d = cpu_deadline_ns;
+    for (int i = 0; i < MAX_ALARM; i++)
+        if (alarm_t[i].used && (!d || alarm_t[i].deadline_ns < d)) d = alarm_t[i].deadline_ns;
+    return d;
+}
+static void fire_timers(void) {
+    for (;;) {
+        uint64_t t = now_ns();
+        int fired = 0;
+        for (int i = 0; i < MAX_ALARM; i++) {
+            irq_mask_t m = irq_disable();
+            if (alarm_t[i].used && alarm_t[i].deadline_ns <= t) {
+                uint32_t addr = alarm_t[i].addr, arg = alarm_t[i].arg, ticks = alarm_t[i].ticks;
+                alarm_t[i].used = 0;   /* one-shot; id free during callback (callback may re-arm) */
+                irq_restore(m);
+                void *f = mips_resolve(addr);
+                if (f) CALL4(f, (uint32_t)(i + 1), ticks, arg, 0);
+                else printf("ps2k: alarm callback %08x not linked, skipped\n", (unsigned)addr);
+                fired = 1;
+            } else irq_restore(m);
+        }
+        if (cpu_deadline_ns && cpu_deadline_ns <= t) {
+            cpu_deadline_ns = 0;   /* real IP7 stays asserted until Compare is rewritten; handlers re-arm via SetCPUTimer */
+            void *f = cpu_timer_handler ? mips_resolve(cpu_timer_handler) : 0;
+            if (f) CALL3(f, 0, 0, 0);
+            fired = 1;
+        }
+        if (!fired) return;
+    }
+}
+
+static void *intc_thread(void *p) {
+    (void)p;
+    for (;;) {
+        if (vsync_evt) {   /* kernel VBLANK_START work: *flag = 1, *csr = GS CSR (FIELD bit tracks DC vblank) */
+            vsync_evt = 0;
+            if (vsync_flag_ptr) *(volatile uint32_t *)(uintptr_t)vsync_flag_ptr = 1;
+            if (vsync_csr_ptr) *(volatile uint64_t *)(uintptr_t)vsync_csr_ptr = dc_hw_r32(GS_CSR);
+        }
+        process();
+        fire_timers();
+        uint64_t d = next_deadline();
+        if (!d) { sem_wait(&intc_wake); continue; }
+        uint64_t t = now_ns();
+        if (d <= t) continue;
+        uint64_t ms = (d - t) / 1000000ull;
+        if (ms >= 2) sem_wait_timed(&intc_wake, (unsigned)(ms - 1));   /* KOS ms granularity */
+        else while (now_ns() < d && !intc_stat && !dmac_pend) ;       /* sub-2ms: spin to keep HSYNC-unit accuracy */
+    }
+    return 0;
+}
+
+static void vblank_irq(uint32_t code, void *data) {
+    (void)code; (void)data;
+    vblank_count++;
+    intc_stat |= 0xC; vsync_evt = 1;
+    sem_signal(&intc_wake);
+}
+static void intc_init(void) {
+    static int done;
+    if (done) return;
+    done = 1;
+    sem_init(&intc_wake, 0);
+    intc_thr = thd_create(0, intc_thread, 0);
+    thd_set_prio(intc_thr, 1);
+    vblank_handler_add(vblank_irq, 0);
+}
+uint32_t dc_vblank_count(void) { intc_init(); return vblank_count; }   /* GS CSR.FIELD and frame pacing */
+
+/* ---------------- exported hooks ---------------- */
+/* Raise an INTC cause (GS 0, SBUS 1, VIF/VU/IPU 4-8, TIMER0-3 9-12, SFIFO 13, VU0WD 14); delivered when enabled. */
+void dc_ps2k_raise_intc(int cause) {
+    if (cause < 0 || cause > 14) return;
+    intc_init();
+    irq_mask_t m = irq_disable(); intc_stat |= 1u << cause; irq_restore(m);
+    sem_signal(&intc_wake);
+}
+/* Raise an SBUS interrupt (SIF/IOP side, cause 0-31): runs AddSbusIntcHandler handler, via INTC cause 1. */
+void dc_ps2k_raise_sbus(int sbus_cause) {
+    if (sbus_cause < 0 || sbus_cause > 31) return;
+    intc_init();
+    irq_mask_t m = irq_disable(); sbus_pend |= 1u << sbus_cause; intc_stat |= 2u; irq_restore(m);
+    sem_signal(&intc_wake);
+}
+/* DMA channel finished: deliver its DMAC handlers if the channel is enabled in D_STAT (else stays pending). */
+void dc_ps2k_dmac_complete(int channel) {
+    if (channel < 0 || channel > 15) return;
+    intc_init();
+    irq_mask_t m = irq_disable(); dmac_pend |= 1u << channel; irq_restore(m);
+    sem_signal(&intc_wake);
+}
+/* Registered exception-vector handlers (kind 0 = VTLB refill, 1 = VCommon, 2 = VInterrupt). Not deliverable on
+ * DC (no MIPS exceptions); exposed so the runtime can consult them. */
+uint32_t dc_ps2k_vhandler(int kind, int cause) {
+    if (cause < 0) return 0;
+    if (kind == 0 && cause < 4) return vtlb_h[cause];
+    if (kind == 1 && cause < 16) return vcommon_h[cause];
+    if (kind == 2 && cause < 16) return vint_h[cause];
+    return 0;
+}
+
+/* ---------------- syscalls ---------------- */
+static uint32_t set_vec(uint32_t *tab, int lim, uint32_t cause, uint32_t h) {
+    if (cause >= (uint32_t)lim) return 0;
+    uint32_t old = tab[cause]; tab[cause] = h; return old;
+}
+
+static uint32_t intc_call(int n, int32_t num, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, int *ok) {
+    (void)num; (void)t0; (void)t1;
+    intc_init();
+    switch (n) {
+    case 0x05:     /* ResumeIntrDispatch: kernel-internal dispatcher resume; no-op for a direct call */
+        return 0;
+    case 0x08:     /* ResumeT3IntrDispatch (positive only; -8 is the trampoline return, not ours) */
+        if (num < 0) { *ok = 0; return 0; }
+        return 0;
+    case 0x0A:     /* AddSbusIntcHandler(cause, handler): handler(cause) on SBUS cause; 0 ok, -1 bad cause */
+        if (a0 > 31) return (uint32_t)-1;
+        sbus_fn[a0] = a1; return 0;
+    case 0x0B:     /* RemoveSbusIntcHandler(cause) */
+        if (a0 > 31) return (uint32_t)-1;
+        sbus_fn[a0] = 0; return 0;
+    case 0x0C:     /* Interrupt2Iop(cause): no IOP on DC -> hook if the IOP model installed one */
+        if (dc_ps2k_interrupt2iop_hook) dc_ps2k_interrupt2iop_hook((int)a0);
+        else { static int warned; if (!warned) { warned = 1; printf("ps2k: Interrupt2Iop(%u) with no IOP hook (ignored)\n", (unsigned)a0); } }
+        return 0;
+    case 0x0D: return set_vec(vtlb_h, 4, a0, a1);      /* SetVTLBRefillHandler(cause 2/3, handler) -> old */
+    case 0x0E: return set_vec(vcommon_h, 16, a0, a1);  /* SetVCommonHandler(cause, handler) -> old */
+    case 0x0F: return set_vec(vint_h, 16, a0, a1);     /* SetVInterruptHandler(cause, handler) -> old */
+    case 0x10:     /* AddIntcHandler(cause, handler, next, arg) -> id | -1; next = id to insert before, 0 = append */
+        if (a0 > 14) return (uint32_t)-1;
+        return (uint32_t)hnd_add(intc_h, intc_head, (int)a0, a1, (int)a2, a3);
+    case 0x11:     /* RemoveIntcHandler(cause, id) */
+        if (a0 > 14) return (uint32_t)-1;
+        return (uint32_t)hnd_remove(intc_h, intc_head, (int)a0, (int)a1);
+    case 0x12:     /* AddDmacHandler(channel, handler, next, arg) */
+        if (a0 > 15) return (uint32_t)-1;
+        return (uint32_t)hnd_add(dmac_h, dmac_head, (int)a0, a1, (int)a2, a3);
+    case 0x13:     /* RemoveDmacHandler(channel, id) */
+        if (a0 > 15) return (uint32_t)-1;
+        return (uint32_t)hnd_remove(dmac_h, dmac_head, (int)a0, (int)a1);
+    case 0x14: case 0x1A: {   /* EnableIntc(cause) -> 1 if it was disabled */
+        if (a0 > 14) return 0;
+        irq_mask_t m = irq_disable(); int was = intc_enabled[a0]; intc_enabled[a0] = 1; int pend = (intc_stat >> a0) & 1; irq_restore(m);
+        if (pend) sem_signal(&intc_wake);
+        return (uint32_t)!was;
+    }
+    case 0x15: case 0x1B: {   /* DisableIntc(cause) -> 1 if it was enabled */
+        if (a0 > 14) return 0;
+        int was = intc_enabled[a0]; intc_enabled[a0] = 0; return (uint32_t)was;
+    }
+    case 0x16: case 0x1C: {   /* EnableDmac(cause): D_STAT mask bit 16+cause (written as a reverse-bit toggle) */
+        if (a0 > 15) return 0;
+        int was = dmac_en((int)a0);
+        if (!was) dc_hw_w32(D_STAT, 1u << (16 + a0));
+        if (dmac_pend & (1u << a0)) sem_signal(&intc_wake);
+        return (uint32_t)!was;
+    }
+    case 0x17: case 0x1D: {   /* DisableDmac(cause) */
+        if (a0 > 15) return 0;
+        int was = dmac_en((int)a0);
+        if (was) dc_hw_w32(D_STAT, 1u << (16 + a0));
+        return (uint32_t)was;
+    }
+    case 0x18: case 0x1E: case 0xFC: case 0xFD: case 0xFE: {   /* SetAlarm(ticks, callback, arg) -> id | -1; ticks = u16 HSYNC units */
+        /* Wrapper stubs in the binary: +0xFC SetAlarm, +0xFD ReleaseAlarm, -0xFE iSetAlarm, -0xFF iReleaseAlarm;
+         * ps2sdk numbering (+0xFE ReleaseAlarm, -0xFD iSetAlarm) is accepted too: decided by raw sign. */
+        if ((n == 0xFD && num > 0) || (n == 0xFE && num > 0)) goto release;
+        uint16_t ticks = (uint16_t)a0;
+        irq_mask_t m = irq_disable();
+        int id = -1;
+        for (int i = 0; i < MAX_ALARM; i++)
+            if (!alarm_t[i].used) {
+                alarm_t[i].used = 1; alarm_t[i].ticks = ticks; alarm_t[i].addr = a1; alarm_t[i].arg = a2;
+                alarm_t[i].deadline_ns = now_ns() + hsync_ticks_to_ns(ticks);
+                id = i + 1; break;
+            }
+        irq_restore(m);
+        if (id > 0) sem_signal(&intc_wake);   /* dispatcher recomputes its wait */
+        return (uint32_t)id;
+    }
+    case 0x19: case 0x1F: case 0xFF: release: {   /* ReleaseAlarm(id) -> id | -1 */
+        if (a0 < 1 || a0 > MAX_ALARM) return (uint32_t)-1;
+        irq_mask_t m = irq_disable();
+        int was = alarm_t[a0 - 1].used; alarm_t[a0 - 1].used = 0;
+        irq_restore(m);
+        return was ? a0 : (uint32_t)-1;
+    }
+    case 0x5C: return (uint32_t)hnd_enable(intc_h, (int)a0, (int)a1, 1);    /* Enable/DisableIntc/DmacHandler(cause, id) */
+    case 0x5D: return (uint32_t)hnd_enable(intc_h, (int)a0, (int)a1, 0);
+    case 0x5E: return (uint32_t)hnd_enable(dmac_h, (int)a0, (int)a1, 1);
+    case 0x5F: return (uint32_t)hnd_enable(dmac_h, (int)a0, (int)a1, 0);
+    case 0x6C: { uint32_t old = cpu_timer_handler; cpu_timer_handler = a0; return old; }   /* SetCPUTimerHandler(handler) -> old */
+    case 0x6D: {   /* SetCPUTimer(compare): fire when COP0 Count == compare; 0 disarms. One-shot. */
+        irq_mask_t m = irq_disable();
+        cpu_deadline_ns = a0 ? now_ns() + (uint64_t)(uint32_t)(a0 - ps2_cop0_count()) * 1000000ull / 294912ull : 0;
+        irq_restore(m);
+        sem_signal(&intc_wake);
+        return 0;
+    }
+    case 0x70: return dc_hw_r32(GS_IMR);                                  /* GsGetIMR (low 32 bits; IMR bits 8-14 only) */
+    case 0x71: { uint32_t old = dc_hw_r32(GS_IMR); dc_hw_w32(GS_IMR, a0); return old; }   /* GsPutIMR(imr) -> old */
+    case 0x73:     /* SetVSyncFlag(u32 *flag, u64 *csr): at each VBLANK_START *flag=1, *csr=GS CSR */
+        vsync_flag_ptr = a0; vsync_csr_ptr = a1; return 0;
+    default:
+        *ok = 0;
+        return 0;
+    }
+}
+int dc_ps2k_intc(int n, int32_t num, const uint32_t *a, uint32_t *ret) {
+    int ok = 1;
+    *ret = intc_call(n, num, a[0], a[1], a[2], a[3], a[4], a[5], &ok);
+    return ok;
+}

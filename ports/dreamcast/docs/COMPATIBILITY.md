@@ -10,11 +10,12 @@
 | Audio (ADX) | Replaced (platform) | `dc_adx.c` streaming decoder, v3/v4 loops; music resampled 48->32 kHz (loop points rescaled). |
 | Textures (asset) | Converted | SVR (PS2 swizzle/CLUT) -> VQ; lossy, alpha preserved. Originals kept. |
 | Languages | Reduced | DC AFS aliases language ids 1,3-6 to English base entries (size). |
-| PS2 EE kernel (syscalls) | Replaced (platform) | `dc_ps2kernel.c`: intc handlers (vblank via KOS vblank -> top-priority thread), threads -> KOS threads, semaphores -> KOS semaphores, FlushCache -> dcache flush. Unknown syscalls trap with number. |
+| PS2 EE kernel (syscalls) | Replaced (platform) | Full EE syscall table (~130 numbers used by the binary). `dc_ps2kernel.c` dispatcher -> `dc_ps2k_intc.c` (INTC/DMAC handlers, alarms (HSYNC units), CPU timer, IMR, vsync flag; one top-priority KOS thread delivers all handlers, never in IRQ), `dc_ps2k_thread.c` (threads + semaphores; strict-priority EE scheduling emulated with a CPU token over KOS threads, no equal-priority time-slicing; stacks 4x requested, 64-512 KiB), `dc_ps2k_sys.c` (cache, heap bounds, OSD config: English/4:3/NTSC, GS params, SIF regs, TLB/kernel-patch calls recorded but not applied, exec -> halt). Event flags 0x50-0x53 unused by the game. |
 | COP0 Status / DI / EI | Replaced (platform) | EIE virtualised; DI/EI -> KOS IRQ mask (also blocks pre-emption, as on EE). Count derived from KOS ns timer at 294.912 MHz. |
 | Static initialisation | Retained | Original sinit table 0x849AF0-0x84A0F0 run by original main; GCC init sections stripped from game objects. |
 | SDK libc/libm | Replaced | newlib equivalents for functions identified by disassembly (`src/game/sdk_map.txt`). |
 | IOP boot / SIF | Replaced (platform) | `dc_ps2iop.c`: InitRpc, CdInit, RebootIop, SyncIop, InitIopHeap, LoadFileInit, CdMmode, FsReset, LoadModule report success (no IOP on DC). kputs -> serial. |
+| SIF RPC (IOP services) | Replaced (platform) | `dc_sifrpc.c` replaces sceSifBindRpc/CallRpc/CheckStatRpc; original EE client libraries retained, native DC servers registered by RPC id: padman 0x80000100/101 -> Maple (`dc_rpc_pad.c`), libsd/SNDF/SFSV -> AICA (`dc_rpc_sound.c`), mcserv 0x80000400 -> VMU (`dc_rpc_mc.c`), cdvd 0x800005xx -> GD-ROM (`dc_rpc_cdvd.c`), fileio/iopheap/loadfile (`dc_rpc_iop.c`). Calls complete synchronously. Unknown ids stay unbound (logged). |
 | GS path / DMAC setup | Replaced (platform) | `dc_ps2gs.c`: sceGsResetPath, sceDmaReset no-ops; sceGsResetGraph keeps GParam (0x77F440) bookkeeping, skips CSR/IMR/SetGsCrt. |
 | PS2 hardware registers | Replaced (platform, build-time) | mips2c constant-tracks lui/ori/addiu addresses; gamelink rewrites literal `(volatile T*)0x1...` in C. Both emit `dc_hw_r/wNN` calls (no runtime trapping). Unresolved accesses fault (pages unmapped). Timers COUNT derived from KOS ns clock per MODE.CLKS; GS CSR FINISH always set, FIELD = DC vblank parity. DMA completes synchronously. |
 | Memory map | Replaced (platform) | Data window 0x600000-0xA00000 + original malloc heap above it (RAM-backed, currently 4 MiB vs ~22 MB PS2), aliases at 0x20000000/0x30000000 (EE uncached/UCAB), scratchpad 16 KiB at 0x70000000. EndOfHeap/SetupHeap syscalls. |
@@ -24,13 +25,14 @@
 ## Temporary stubs (remove when the real implementation is needed)
 | Entry | Current behaviour | Real implementation needed |
 |---|---|---|
-| sceSdRemoteInit (game prints "RPC bind error") | IOP sound RPC fails, game continues | AICA replacement at the libsd/sound driver entry points |
-| PS2 timer interrupts (cause 9-12) | registered, not delivered | KOS timer-driven delivery if the game relies on them |
+| Sound RPC servers (TEMP-STUB fnos logged by `dc_rpc_sound.c`) | protocol-correct replies, no audio for unrouted commands | AICA playback per command |
+| PS2 timer interrupts (cause 9-12) | `dc_ps2k_raise_intc()` exists; dc_ps2hw timers do not raise it yet | raise from timer compare/overflow model if the game relies on them |
 | dc_ps2hw VIF1/GIF consumers | statistics only | GS -> PVR renderer; VU1 microprograms (if MPG/MSCAL seen) translated at build time |
 | dc_sceGsResetGraph | no video mode change | DC video mode follows game display settings |
 | trap stubs (`GAME: MISSING ...`) | halt with trace | compile failures / unsupported ops to fix |
 
 ## Known behavioural differences
+- EE stack arguments (9th+ int arg) are passed through `dc_mips_argsp` (caller sp published at each translated call; callees reading their incoming area copy 64 bytes at entry). Decomp-C callers of translated functions with >8 args still do not supply them.
 - EE thread scheduling has no time slicing between equal priorities; KOS time-slices. PS2 timer interrupts (cause 9-12, e.g. handler 0x006893E0) are registered but not delivered yet.
 - Interrupt handlers run in a KOS thread (priority 1), not in interrupt context.
 - ADXF_ReadNw is synchronous: GetStat reports READEND on first poll. Callers poll, so results match; load time differs.

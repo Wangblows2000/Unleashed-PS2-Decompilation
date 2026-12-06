@@ -21,11 +21,11 @@ python3 -I tools/convert_movies.py ~/Desktop/game .
 ```
 
 ## Boot status (original code on device)
-`make` links GAME_ROOTS (GetFileIdByPath, original main 0x004FF610, sinit table 0x849AF0-0x84A0F0): ~3,470 objects (decomp C via mwabi, asm fallbacks via mips2c, sourceless functions via bin2asm), 1.1+ MB SH-4 text.
-On device (flycast, GDI): original main runs, static init proceeds through hundreds of original initialisers, PS2 kernel syscalls served by dc_ps2kernel.c.
-Done: SDK timer module replaced (src/platform/dc_ps2timer.c via sdk_map.txt); bin2asm tail-call end + branch-target (+4) fixes. Static-init table now runs to completion (func_00539FB0 reaches func_0053B630).
-Current stop: after sinit, main crashes with PC=0/PR=0 (null call or clobbered return). Diagnose with the new FAULT trace: mips2c emits `dc_trace` entry stores, `dc_fault_hook_install()` prints the last 32 translated entries on TLB-miss/address/illegal faults.
-Debug loop: `python3 tools/gamelink.py func_004DEE60 func_004FF610 table:0x00849AF0:0x0084A0F0 && make && python3 tools/make_gdi.py build/unleashed.elf assets/converted/disc build/gdi && tools/run_flycast.sh build/gdi/disc.gdi 400; grep -A8 "original main" build/run/serial.txt`. `WD:` lines (dc_watchdog_start) sample main-thread PC each second. Clear `build/game/obj/**asm**` and `build/game/{mips2c,bin2asm}` after changing mips2c/bin2asm.
+`make -j6 gdi` links GAME_ROOTS (original main 0x004FF610, sinit table 0x849AF0-0x84A0F0) via tools/gamelink.py: ~8,100 units (decomp C++ via mwabi, asm fallbacks via mips2c, sourceless via bin2asm), 6 parallel workers, GDI validated by tools/validate_gdi.py.
+On device: sinit completes, IOP boot replaced (dc_ps2iop.c), malloc heap (4 MiB arena above the window), SEGA NN library banner, engine init.
+PS2 hardware: mips2c tracks constant hardware addresses -> dc_hw_r*/w* (src/platform/dc_ps2hw.c: DMA source chains, VIF1 MPG/DIRECT/UNPACK, GIF PACKED/REGLIST/IMAGE, timers, GS CSR, D_STAT). `HW:` serial lines report kicks.
+Last fixed stop (2026-12-06): vcall in func_000D0230 on object 0x873A04 jumped to raw MIPS 0x4FA6E0: vtable 0x85D5C0 (stored by sourceless sinit 0x83E0E0) was not in mw_vtables.csv. gamelink now scans every linked function's ORIGINAL MIPS constants (lui/addiu, gp-rel) for vtable-shaped data and links the slots (mips_vtables()).
+Debug: `tools/run_flycast.sh build/gdi/disc.gdi 600; grep -E "FAULT|STACK|MISSING|HW:" build/run/serial.txt`; symbolise STACK words with `sh-elf-nm -n build/unleashed.elf`.
 
 ## Next actions
 0. Read `build/mwabi_survey.txt` (rewriter corpus result: tools/mwabi_survey.py 2) and fix rewrite/compile failure classes.

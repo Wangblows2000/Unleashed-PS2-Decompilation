@@ -14,6 +14,7 @@
  * The packet consumers currently collect statistics (dc_ps2hw_report) while the GS -> PowerVR2 backend is
  * brought up; see docs/COMPATIBILITY.md. */
 #include <stdint.h>
+void dc_ps2k_dmac_complete(int channel);
 #include <stdio.h>
 #include <string.h>
 #include <arch/timer.h>
@@ -189,6 +190,7 @@ void dc_hw_w32(uint32_t a, uint64_t v64) {
         dma_run(ch);
         R10(a) &= ~0x100u;               /* transfer complete */
         R10(0x1000E010u) |= 1u << ch;    /* D_STAT.CIS */
+        dc_ps2k_dmac_complete(ch);       /* DMAC channel-end interrupt -> AddDmacHandler handlers (dc_ps2k_intc.c) */
     }
 }
 uint32_t dc_hw_r8(uint32_t a)  { return (dc_hw_r32(a & ~3u) >> ((a & 3) * 8)) & 0xFF; }

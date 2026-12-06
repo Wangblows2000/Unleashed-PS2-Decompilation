@@ -9,6 +9,8 @@
 #include "platform/cri_adxf_dc.h"
 #include "platform/dc_psmem.h"
 #include <string.h>
+#include <malloc.h>
+#include <stdlib.h>
 
 KOS_INIT_FLAGS(INIT_DEFAULT);
 
@@ -19,8 +21,8 @@ int main(int argc, char **argv) {
     dc_platform_selftest();
     printf("UNLEASHED-DC: selftest done\n");
     {   /* GD-ROM + ADXF check: AFS partition, file ids 0 and 1842 must start with "one." */
-        static unsigned char buf[2048 * 200] __attribute__((aligned(32)));
-        int ok = dc_disc_init() == 0;
+        unsigned char *buf = memalign(32, 2048 * 200);   /* temporary: freed before the PS2 heap is sized */
+        int ok = buf && dc_disc_init() == 0;
         ok = ok && ADXF_LoadPartitionNw(0, "ONEPS2.AFS", 0, 0) == 0 && ADXF_GetPtStat(0) == ADXF_STAT_READEND;
         printf("UNLEASHED-DC: disc %s, AFS files %d\n", ok ? "ok" : "FAIL", ok ? (int)ADXF_GetPtNumFiles(0) : -1);
         if (ok) {
@@ -34,6 +36,7 @@ int main(int argc, char **argv) {
                 ADXF_Close(f);
             }
         }
+        free(buf);
     }
     if (dc_psmem_init("PSDATA.BIN") == 0) {
         /* GetFileIdByPath table at 0x00811DA0: {char* path; int id}; pointers are original PS2 addresses. */

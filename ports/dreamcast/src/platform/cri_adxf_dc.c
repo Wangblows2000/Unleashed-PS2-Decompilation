@@ -68,9 +68,8 @@ static uint32_t rd32(const unsigned char *b) {
     return b[0] | (b[1] << 8) | (b[2] << 16) | ((uint32_t)b[3] << 24);
 }
 
-int32_t ADXF_LoadPartitionNw(int32_t ptid, const char *fname, void *dir, void *ptinfo) {
+static int32_t load_partition(unsigned char *hdr, int32_t ptid, const char *fname, void *dir, void *ptinfo) {
     PART *pt;
-    static unsigned char hdr[2048 * 33];   /* header + table for up to 8191 entries, read in sector units */
     uint32_t i, tsct;
     (void)dir; (void)ptinfo;
     if (ptid < 0 || ptid >= ADXF_PART_MAX || !fname) return -1;
@@ -91,6 +90,15 @@ int32_t ADXF_LoadPartitionNw(int32_t ptid, const char *fname, void *dir, void *p
     }
     pt->stat = ADXF_STAT_READEND;
     return 0;
+}
+
+int32_t ADXF_LoadPartitionNw(int32_t ptid, const char *fname, void *dir, void *ptinfo) {
+    /* header + table for up to 8191 entries, read in sector units; temporary (66 KiB is not kept resident) */
+    unsigned char *hdr = malloc(2048 * 33);
+    int32_t r = hdr ? load_partition(hdr, ptid, fname, dir, ptinfo) : -1;
+    if (!hdr) printf("ADXF: no memory for partition table\n");
+    free(hdr);
+    return r;
 }
 
 int32_t ADXF_GetPtStat(int32_t ptid) {

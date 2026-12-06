@@ -45,3 +45,7 @@
 0x00671E10 dc_sceGsResetPath     # VIF0/VIF1 FBRST (0x10003C10/0x10003C20), VU0 FBRST vi28 |= 0x200, GIF reset packet to 0x10005000
 0x006715A8 dc_sceDmaReset        # D_CTRL 0x1000E000 / D_STAT 0x1000E010 setup, called with 1 at boot
 0x00671C70 dc_sceGsResetGraph    # mode 0/5: GParam fields + CSR reset + GsPutIMR + SetGsCrt (syscall 2); mode 1: CSR flush
+0x00658960 dc_ps2_sbrk       # newlib sbrk: brk at 0x77BF64 (lui 0x78/-0x409C), bound by EndOfHeap 0x658240, ENOMEM via __errno 0x67CBF8, DI/EI when Status.EIE (show_asm)
+0x0065C150 dc_sceSifBindRpc      # binds rpc_number (a1); callers poll cd->server (+0x24) e.g. scePadInit 0x66DC58 (0x80000100/101)
+0x0065C330 dc_sceSifCallRpc      # a0 cd,a1 fno,a2 mode,a3 send,t0 ssize,t1 recv,t2 rsize,t3 end_func, 0xC0(sp)=end_param -> cd+0x20; 75 callers
+0x0065C530 dc_sceSifCheckStatRpc # pkt_addr && rpc_id match && pkt flag&1 -> 1 else 0

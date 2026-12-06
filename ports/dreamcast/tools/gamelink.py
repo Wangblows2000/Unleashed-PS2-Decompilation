@@ -111,7 +111,7 @@ def compile_one(path, inst, addr=None):
                 subprocess.run(['sh-elf-objcopy', f'--redefine-sym={loc[0]}=_func_{addr:08X}', f'--globalize-symbol=_func_{addr:08X}', obj])
     return obj, None
 
-LIBC = {'dc_GetTimerSystemTime', 'dc_TimerBusClock2USec', 'dc_InitTimer', 'dc_sceSifInitRpc', 'dc_sceCdInit', 'dc_sceSifRebootIop', 'dc_sceSifSyncIop', 'dc_sceSifInitIopHeap', 'dc_sceSifLoadFileInit', 'dc_sceCdMmode', 'dc_sceFsReset', 'dc_sceSifLoadModule', 'dc_kputs', 'dc_sceGsResetPath', 'dc_sceDmaReset', 'dc_sceGsResetGraph', 'mips_bad_jump', 'dc_trace', 'dc_trace_i', 'dc_trace_dump', 'mips_trap_insn', 'mips_resolve', 'ps2_syscall', 'ps2_cop0_status', 'ps2_cop0_set_status', 'ps2_cop0_count', 'ps2_di', 'ps2_ei', '__register_global_object', 'abort', 'memcpy', 'memset', 'memmove', 'strlen', 'strcmp', 'strcpy', 'malloc', 'free', 'sqrtf', 'fabsf', 'sinf', 'cosf', 'atan2f', 'printf', 'sprintf', 'vsprintf', 'dc_vu0_vf', 'dc_vu0_acc', 'dc_vu0_q', 'dc_vu0_i', 'dc_vu0_vi', 'dc_vu0_sink'}
+LIBC = {'dc_GetTimerSystemTime', 'dc_TimerBusClock2USec', 'dc_InitTimer', 'dc_sceSifInitRpc', 'dc_sceCdInit', 'dc_sceSifRebootIop', 'dc_sceSifSyncIop', 'dc_sceSifInitIopHeap', 'dc_sceSifLoadFileInit', 'dc_sceCdMmode', 'dc_sceFsReset', 'dc_sceSifLoadModule', 'dc_kputs', 'dc_sceGsResetPath', 'dc_sceDmaReset', 'dc_sceGsResetGraph', 'mips_bad_jump', 'dc_trace', 'dc_trace_i', 'dc_mips_argsp', 'dc_trace_dump', 'mips_trap_insn', 'mips_resolve', 'ps2_syscall', 'ps2_cop0_status', 'ps2_cop0_set_status', 'ps2_cop0_count', 'ps2_di', 'ps2_ei', '__register_global_object', 'abort', 'memcpy', 'memset', 'memmove', 'strlen', 'strcmp', 'strcpy', 'malloc', 'free', 'sqrtf', 'fabsf', 'sinf', 'cosf', 'atan2f', 'printf', 'sprintf', 'vsprintf', 'dc_vu0_vf', 'dc_vu0_acc', 'dc_vu0_q', 'dc_vu0_i', 'dc_vu0_vi', 'dc_vu0_sink'}
 
 def tsyms(obj):
     r = subprocess.run(['sh-elf-nm', '--defined-only', obj], capture_output=True, text=True).stdout
@@ -169,7 +169,7 @@ def vtable_slots(img, inv):
         a = int(v, 16); sl = []; o = a + 8
         while 0x00600000 <= o < 0x00600000 + len(img) - 3:
             w = struct.unpack_from('<I', img, o - 0x00600000)[0]
-            if w not in inv: break
+            if not is_code(w): break
             sl.append(w); o += 4
         vt[a] = sl
     return vt
@@ -196,10 +196,10 @@ def mips_vtables(elf, inv_sorted, img, a, cache):
     for c in sorted(consts):
         if not (0x00600000 <= c and c + 12 <= 0x00600000 + len(img)) or c & 3: continue
         r = W(c)
-        if W(c + 4) != 0 or W(c + 8) not in inv_sorted_set(inv_sorted): continue
+        if W(c + 4) != 0 or not is_code(W(c + 8)): continue
         if r and not (0x00600000 <= r < 0x00A00000): continue
         o = c + 8; sl = []
-        while o + 4 <= 0x00600000 + len(img) and W(o) in inv_sorted_set(inv_sorted): sl.append(W(o)); o += 4
+        while o + 4 <= 0x00600000 + len(img) and is_code(W(o)): sl.append(W(o)); o += 4
         out.append((c, sl))
     cache[a] = out
     return out
@@ -209,6 +209,10 @@ def inv_sorted_set(inv_sorted):
     k = id(inv_sorted)
     if k not in _INVSET: _INVSET[k] = set(inv_sorted)
     return _INVSET[k]
+def is_code(w):
+    """Vtable slot test: any 4-aligned address in the original text range. The function inventory misses some
+    entries (e.g. CPadAttachBase slot0 0xE25C0), and stopping the slot walk there dropped the whole vtable."""
+    return 0x000D0000 <= w < 0x00600000 and not w & 3
 
 def expand_roots(roots):
     """'table:LO:HI' -> func_XXXXXXXX for every code pointer word in the data window range (e.g. the
@@ -250,9 +254,15 @@ def main(roots):
             o2 = off + 8
             while o2 < len(elf) - 4 and struct.unpack_from('<I', elf, o2)[0] == 0 and o2 < off + 72: o2 += 4
             inv.add(o2 - 0x200 + 0xD0000)
+    img = open(os.path.join(PORT, 'build', 'psdata.bin'), 'rb').read()
+    pre = {}; inv_sorted = sorted(inv); extra = set()
+    for a0 in inv_sorted:
+        if a0 < 0x00600000:
+            for _, sl in mips_vtables(elf, inv_sorted, img, a0, pre): extra |= set(sl)
+    for sl in vtable_slots(img, inv).values(): extra |= set(sl)
+    inv |= extra
     open(fa, 'w').write(''.join(f'{a:08X}\n' for a in sorted(inv) if 0x000D0000 <= a < 0x008CEA00))
     os.environ['MIPS2C_FUNCS'] = fa
-    img = open(os.path.join(PORT, 'build', 'psdata.bin'), 'rb').read()
     vtabs = vtable_slots(img, inv); vt_done = set(); inv_sorted = sorted(inv); mvt_cache = {}
     want = list(roots); seen = set(); objs = []; addr_sym = {}; done_src = set(); defined = set(); undef = set(); fails = []; aliases = {}; mwref = {}; defmw = {}
     # Parallel build: the closure walk below stays serial (deterministic link order and duplicate handling);

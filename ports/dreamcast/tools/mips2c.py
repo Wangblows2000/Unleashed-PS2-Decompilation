@@ -449,14 +449,20 @@ def translate_func(name, body, decls, ret_float):
     calls = set()
     fs = [num(o[2]) for k2, m2, o in body if k2 == 'ins' and m2 in ('addiu', 'daddiu') and o[:2] == ['sp', 'sp'] and num(o[2]) < 0]
     frame = ((max([-x for x in fs] + [0]) + 64 + 15) // 16) * 16   # own frame + caller arg-area margin
+    own = max([-x for x in fs] + [0])
+    # reads/writes at or above the own frame = the caller's outgoing argument area (stack args, varargs spill)
+    uses_inargs = any(k2 == 'ins' and any((mm := re.fullmatch(r'(-?(?:0x[0-9A-Fa-f]+|\d+))\(sp\)', o2)) and num(mm.group(1)) >= own
+                                          for o2 in o) for k2, m2, o in body if m2 not in ('addiu', 'daddiu'))
     def call(tgt, i, indirect=False):
         fl = f0_read_after(body, i)
         rt = 'f32' if fl else 'u32'
         fn = f'((MIPS_FN_{"F" if fl else "I"})({"mips_resolve((u32)r_jt)" if indirect else "&" + tgt}))'
         if not indirect: calls.add(tgt)
         args = 'ARGS'
-        if fl: return f'f0 = {fn}({args});'
-        return f'r_v0 = (u64)(s64)(s32){fn}({args});'
+        # EE EABI: arguments 9+ live at the caller's sp+0.. ; publish the caller sp so a callee that reads its
+        # incoming argument area (translated: copies it at entry; native: reads it) sees the real values
+        if fl: return f'dc_mips_argsp = (u32)r_sp; f0 = {fn}({args});'
+        return f'dc_mips_argsp = (u32)r_sp; r_v0 = (u64)(s64)(s32){fn}({args});'
     i = 0
     while i < len(body):
         k, mn, ops = body[i]
@@ -537,7 +543,8 @@ def translate_func(name, body, decls, ret_float):
             '  r_at=r_v0=r_v1=r_t4=r_t5=r_t6=r_t7=r_s0=r_s1=r_s2=r_s3=r_s4=r_s5=r_s6=r_s7=r_t8=r_t9=r_k0=r_k1=r_fp=r_ra=r_jt=0;',
             '  r_a0=(u64)(s64)(s32)a0_; r_a1=(u64)(s64)(s32)a1_; r_a2=(u64)(s64)(s32)a2_; r_a3=(u64)(s64)(s32)a3_;',
             '  r_t0=(u64)(s64)(s32)t0_; r_t1=(u64)(s64)(s32)t1_; r_t2=(u64)(s64)(s32)t2_; r_t3=(u64)(s64)(s32)t3_;',
-            f'  r_gp = 0x{GP:08X}u; r_sp = (u64)(s64)(s32)(u32)(uintptr_t)(frame + {frame - 64});',
+            f'  r_gp = 0x{GP:08X}u; r_sp = (u64)(s64)(s32)(u32)(uintptr_t)(frame + {frame - 64});'
+            + (f' memcpy(frame + {frame - 64}, (const void *)(uintptr_t)dc_mips_argsp, 64);   /* incoming stack args */' if uses_inargs else ''),
             f'  dc_trace[dc_trace_i++ & 31] = "{name}";']
     body_txt = '\n'.join('  ' + l for l in out if l)
     body_txt = body_txt.replace('RET', ret).replace('ARGS', '(u32)r_a0, (u32)r_a1, (u32)r_a2, (u32)r_a3, (u32)r_t0, (u32)r_t1, (u32)r_t2, (u32)r_t3, f12, f13, f14, f15, f16, f17, f18, f19')
@@ -561,6 +568,7 @@ extern "C" f32 dc_vu0_vf[32][4]; extern "C" f32 dc_vu0_acc[4]; extern "C" f32 dc
 extern "C" void dc_hw_w8(u32, u64); extern "C" void dc_hw_w16(u32, u64); extern "C" void dc_hw_w32(u32, u64); extern "C" void dc_hw_w64(u32, u64);
 extern "C" void dc_hw_w128(u32, u64, u64); extern "C" u32 dc_hw_r8(u32); extern "C" u32 dc_hw_r16(u32); extern "C" u32 dc_hw_r32(u32);
 extern "C" u64 dc_hw_r64(u32); extern "C" u64 dc_hw_r128(u32, u64 *);   /* PS2 hardware registers (dc_ps2hw.c) */
+extern "C" volatile u32 dc_mips_argsp;   /* caller sp at the last translated call (stack args, dc_mips_rt.c) */
 extern "C" const char *volatile dc_trace[32]; extern "C" volatile u32 dc_trace_i;   /* debug entry trace */   /* PS2 code address -> SH-4 function (dc_mips_rt.c) */
 #define ULD_L(r, ea) do { u32 b_ = (ea) & ~7u; u32 n_ = (ea) & 7u; u64 w_ = *(u64*)b_; \\
     r = n_ == 7 ? w_ : (r & ((1ull << ((n_ + 1) * 8)) - 1)) | (w_ << ((7 - n_) * 8)); } while (0)
