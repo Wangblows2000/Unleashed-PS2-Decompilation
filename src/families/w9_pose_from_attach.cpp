@@ -4,15 +4,15 @@
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0096A090 (128 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (TENTATIVE): returns a 0x40-byte matrix (class CC_001FA490, out-of-line constructor from a pointer):
-// m = CC_001FA490(o + 0xB70); func_00278B40(o, func_001F9D00(m)) (vector temporary, vptr C_00866548); func_00278BB0(o, func_001F8B90(m))
+// m = CC_001FA490(o + 0xB70); func_00278B40(o, func_001F9D00(m)) (vector temporary, vptr CVector_ENM_NIGH); func_00278BB0(o, func_001F8B90(m))
 // (16-byte temporary); return CC_001FA490(&m). Names UNKNOWN.
 // SYMBOL: func_0096A090
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct W9Tmp16 {
     u32 unk0;
@@ -25,8 +25,8 @@ struct CC_001FA490 {
     CC_001FA490(const void* src);
 };
 extern "C" {
-C_00866548 func_001F9D00(const CC_001FA490& m);
-void func_00278B40(void* o, const C_00866548& v);
+CVector_ENM_NIGH func_001F9D00(const CC_001FA490& m);
+void func_00278B40(void* o, const CVector_ENM_NIGH& v);
 W9Tmp16 func_001F8B90(const CC_001FA490& m);
 void func_00278BB0(void* o, const W9Tmp16& v);
 }

@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_001FA490(void* d, const void* s);
 struct M40 { f32 m[16]; };
-class C_00866548 { public: f32 x, y, z; virtual ~C_00866548() {} };
+class CVector_ENM_NIGH { public: f32 x, y, z; virtual ~CVector_ENM_NIGH() {} };
 class UnkVirt_008FBA20 {
 public:
     u8 pad0[0x1C];
@@ -17,8 +17,8 @@ extern s32 D_00873108;
 s32 func_00278A00(UnkVirt_008FBA20* self);
 s32 func_00405CD0(void* p);
 s32 func_001F7B00(UnkVirt_008FBA20* self);
-C_00866548 func_008DFEF0(UnkVirt_008FBA20* self);
-f32 func_001F94F0(const C_00866548& a, const C_00866548& b);
+CVector_ENM_NIGH func_008DFEF0(UnkVirt_008FBA20* self);
+f32 func_001F94F0(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
 void func_001F7C00(UnkVirt_008FBA20* self, s32 on);
 void func_0023B0D0(UnkVirt_008FBA20* self, s32 on);
 void func_0023B010(UnkVirt_008FBA20* self, const M40& m);
@@ -37,7 +37,7 @@ extern "C" s32 func_008FBA20(UnkVirt_008FBA20* self) {
         s[0xB90] = 0;
     }
     if (!func_001F7B00(self)) {
-        bool far = func_001F94F0(*(C_00866548*)(s + 0x520), func_008DFEF0(self)) >= 10.0f;
+        bool far = func_001F94F0(*(CVector_ENM_NIGH*)(s + 0x520), func_008DFEF0(self)) >= 10.0f;
         if (far) {
             func_001F7C00(self, 0);
             *(s32*)(s + 0xBC0) = 0;

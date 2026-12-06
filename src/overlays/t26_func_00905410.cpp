@@ -1,9 +1,9 @@
 /* t26: ENM_NIGH 0x00905410, 408 bytes. Proximity check step: waits for a gate, then toggles a state flag when near and notifies an attached object; roles TENTATIVE. */
 #include "common.h"
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 class UnkVirt_00905410 {
 public:
@@ -20,8 +20,8 @@ extern "C" s32 D_0087F7BC[];
 extern "C" s32 func_00278A00(UnkVirt_00905410* self);
 extern "C" s32 func_00405CD0(void* p);
 extern "C" s32 func_001F7B00(UnkVirt_00905410* self);
-extern "C" C_00866548 func_008DFEF0(UnkVirt_00905410* self);
-extern "C" f32 func_001F94F0(void* a, const C_00866548& b);
+extern "C" CVector_ENM_NIGH func_008DFEF0(UnkVirt_00905410* self);
+extern "C" f32 func_001F94F0(void* a, const CVector_ENM_NIGH& b);
 extern "C" void func_001F7C00(UnkVirt_00905410* self, s32 a);
 extern "C" void func_0023B0D0(UnkVirt_00905410* self, s32 a);
 extern "C" void func_008DFF40(UnkVirt_00905410* self);

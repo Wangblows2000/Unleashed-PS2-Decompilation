@@ -3,18 +3,18 @@
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0092DDF0 (76 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: e = func_00164070() (owner); func_008CF260(e + 2736, D_007C2DD0) (name-like class C_008621F8 assigned, copy
+// Family template: e = func_00164070() (owner); func_008CF260(e + 2736, D_007C2DD0) (name-like class CVector_ENM_DAY assigned, copy
 // discarded); then the f32 at e + 204 = 1.0f. Roles UNKNOWN (TENTATIVE).
 // SYMBOL: EnmEggShackle_CStateAppear_vfunc06_ENM_DAY
 #include "common.h"
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 extern "C" u8* func_00164070();
-extern "C" const C_008621F8 D_007C2DD0;
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
+extern "C" const CVector_ENM_DAY D_007C2DD0;
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
 extern "C" void EnmEggShackle_CStateAppear_vfunc06_ENM_DAY() {
     u8* e = func_00164070();
     func_008CF260(e + 2736, D_007C2DD0);
@@ -24,18 +24,18 @@ extern "C" void EnmEggShackle_CStateAppear_vfunc06_ENM_DAY() {
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x009339C0 (76 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: e = func_00164070() (owner); func_008CF260(e + 2720, D_007C2DD0) (name-like class C_008621F8 assigned, copy
+// Family template: e = func_00164070() (owner); func_008CF260(e + 2720, D_007C2DD0) (name-like class CVector_ENM_DAY assigned, copy
 // discarded); then the f32 at e + 204 = 1.0f. Roles UNKNOWN (TENTATIVE).
 // SYMBOL: EnmEggFighterMissile_CStateAppear_vfunc06_ENM_DAY
 #include "common.h"
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 extern "C" u8* func_00164070();
-extern "C" const C_008621F8 D_007C2DD0;
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
+extern "C" const CVector_ENM_DAY D_007C2DD0;
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
 extern "C" void EnmEggFighterMissile_CStateAppear_vfunc06_ENM_DAY() {
     u8* e = func_00164070();
     func_008CF260(e + 2720, D_007C2DD0);

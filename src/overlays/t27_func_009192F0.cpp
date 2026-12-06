@@ -1,11 +1,11 @@
 #include "common.h"
 extern "C" void func_001F9760(void* d, const void* s);
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x; f32 y; f32 z;
-    C_00866548(const C_00866548& o) { func_001F9760(this, &o); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(const CVector_ENM_NIGH& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_NIGH() {}
 };
-typedef C_00866548 V;
+typedef CVector_ENM_NIGH V;
 extern "C" u8 D_00979878[];
 extern "C" u8* func_00164070(void* s);
 extern "C" f32* func_00164090(void* s);

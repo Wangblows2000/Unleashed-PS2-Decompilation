@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_37fa700f_164.cpp",
  "template_sha256": "b5dbdc8df3516bdf3f3d35ae35b7dbe0117fd5010a1016aade8510632ba6e7d7",
  "generated_source": "src/families/w1_a2_37fa700f_164.cpp",
- "generated_source_sha256": "9f86edbe942c9c18ba0f6d05d50dc37e745d59d6122ce4ef179c4ac623971d69",
+ "generated_source_sha256": "375b6f510e5dcb4f0326f6ec7d9a6ffef966173a5d54f478621ec86128e2e118",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -122,7 +122,7 @@
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008CF010Fv": "0x008CF010",
     "__dt__11CD_008E5B10Fv": "0x008E5B10",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "__vt__25EnmSpinnerBase_CStateMove": "0x00862D30",
     "__vt__31EnmSpinnerBase_CStateMoveWander": "0x00862CB0"
    },
@@ -144,7 +144,7 @@
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008CF010Fv": "0x008CF010",
     "__dt__11CD_008E5B10Fv": "0x008E5B10",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "__vt__25EnmSpinnerBase_CStateMove": "0x00862D30",
     "__vt__32EnmSpinnerBase_CStateMove2Points": "0x00862CF0"
    },

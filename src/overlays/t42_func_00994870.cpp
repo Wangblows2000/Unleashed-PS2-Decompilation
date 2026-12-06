@@ -4,8 +4,8 @@ struct CO_00990B00_00991A50 {
     CO_00990B00_00991A50(s32 a);
 };
 struct M { u8 b[64]; };
-struct C_0086CAC8 { f32 x, y, z; virtual ~C_0086CAC8() {} };
-extern "C" C_0086CAC8 func_00984220(void*, const C_0086CAC8*);
+struct CVector_MORAY { f32 x, y, z; virtual ~CVector_MORAY() {} };
+extern "C" CVector_MORAY func_00984220(void*, const CVector_MORAY*);
 struct S {
     u8 p0[0x4D0]; M u4D0; u8 p510[0x5B0 - 0x510]; s32 u5B0; u8 p5B4[0x5D4 - 0x5B4]; char* u5D4;
     u8 p5D8[0x600 - 0x5D8]; u8 u600[0x10]; u8 p610[0x638 - 0x610]; s32 u638; s32 u63C; s32 u640; s32 u644; s32 u648; s32 u64C; u8 p650[0x654 - 0x650]; s32 u654; s32 u658;
@@ -54,7 +54,7 @@ static inline void hlp(S* s) {
     func_0023B070(s, s->u63C, 1);
     func_0023B100(s, 1, s->u63C, 0);
 }
-extern "C" void func_00994870(S* s, const C_0086CAC8* p) {
+extern "C" void func_00994870(S* s, const CVector_MORAY* p) {
     if (s->u654 == 1) return;
     s->u648 = func_002AF780(inst(), 0x8D, &s->u4D0, 0, 1);
     func_00994BD0(s, 0x81FAE, 0, -1);

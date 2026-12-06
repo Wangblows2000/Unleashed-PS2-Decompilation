@@ -1,13 +1,13 @@
 /* w17: ENM_NIGH 0x00958B40, 184 bytes. Clear four members, run a discarded vector helper on the owner, call an owner state helper, record whether one owner counter is below another, set an owner flag and call a second state helper with id 0x333AE; roles TENTATIVE. */
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x; f32 y; f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" f32 D_00870468;
 extern "C" u8 D_007C2DD0[];
 extern "C" u8* func_00164070();
-extern "C" C_00866548 func_008D0250(void* a, void* b);
+extern "C" CVector_ENM_NIGH func_008D0250(void* a, void* b);
 extern "C" void func_00932160(u8* o, s32 a, s32 b, s32 c, s32 d, f32 f);
 extern "C" s32 func_00922D30(u8* o, s32 t, s32 flag, s32 id);
 extern "C" void EnmThunderMaster_CStateAttack_vfunc04_ENM_NIGH(u8* self) {

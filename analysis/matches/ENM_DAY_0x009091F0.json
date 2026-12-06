@@ -16,7 +16,7 @@
     "Vec3_Normalize": "0x001F9440",
     "__ct__20CO_008D2510_008D3660FUi": "0x008D2510",
     "__dt__20CO_008D2510_008D3660Fv": "0x008D3660",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "func_001620C0": "0x001620C0",
     "func_00164070": "0x00164070",
     "func_001640A0": "0x001640A0",
@@ -68,12 +68,12 @@
     {
       "offset": "0x8c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_008621F8"
+      "symbol": "__vt__15CVector_ENM_DAY"
     },
     {
       "offset": "0x94",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_008621F8"
+      "symbol": "__vt__15CVector_ENM_DAY"
     },
     {
       "offset": "0x98",
@@ -93,12 +93,12 @@
     {
       "offset": "0xb8",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_008621F8"
+      "symbol": "__vt__15CVector_ENM_DAY"
     },
     {
       "offset": "0xc0",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_008621F8"
+      "symbol": "__vt__15CVector_ENM_DAY"
     },
     {
       "offset": "0xec",
@@ -133,12 +133,12 @@
     {
       "offset": "0x1f8",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_008621F8"
+      "symbol": "__vt__15CVector_ENM_DAY"
     },
     {
       "offset": "0x200",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_008621F8"
+      "symbol": "__vt__15CVector_ENM_DAY"
     }
   ],
   "word_diffs": [
@@ -258,11 +258,11 @@
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "8da56743e60381c61f6a429d714caafe04f338c834cf0be7eff15b617dd3184d",
     "source": "src/overlays/t46_func_009091F0.cpp",
-    "source_sha256": "799ea6b2239ca4c540c890d6ebf083435b2843faa4b12da33ca5b43dfa4c20ec",
+    "source_sha256": "a0adb46e11928ef3066d2842bc10e73c22fb894c83b98f9e35c01ced126a4230",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "d09f383b4c0dea4ac7796c554500c969c331a4664ba7acf0970f064d3dc85ef9",
+    "object_sha256": "a448f8d511369d71b9b95334966d20fd3b198990e455955edeb0b07f1a6d4db7",
     "compiled_function_sha256": "d7561841d824a92c5f3d91b97fc73d01b95f01b47691ddd89d6e5dd19d9be447"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

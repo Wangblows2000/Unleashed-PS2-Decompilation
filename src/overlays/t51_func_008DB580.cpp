@@ -1,8 +1,8 @@
 #include "common.h"
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" void func_001FA490(void* d, const void* s);
 struct Mtx { char b[0x40]; Mtx(const void* s) { func_001FA490(this, s); } };
@@ -56,8 +56,8 @@ extern "C" {
 extern const char* D_009719B0[];
 s32 func_00680488();
 s32 func_0039CCF0(void* a, const char* n, M40* out, Mtx* m);
-C_00866548 func_001F9D00(const void* m);
-void func_008D4B80(O* o, s32 a, s32 b, const C_00866548& v);
+CVector_ENM_NIGH func_001F9D00(const void* m);
+void func_008D4B80(O* o, s32 a, s32 b, const CVector_ENM_NIGH& v);
 void func_008D1AD0(O* o, s32 a);
 Cfg* func_002ED320();
 void func_00405E10(Mtx* m);

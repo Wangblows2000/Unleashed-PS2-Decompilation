@@ -1,9 +1,9 @@
 #include "common.h"
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_ENM_DAY() {}
 };
 struct V92C680 { f32 x, y, z, w; V92C680(f32 a, f32 b, f32 c, f32 d) : x(a), y(b), z(c), w(d) {} };
 extern "C" void* D_00872F58;
@@ -40,7 +40,7 @@ struct O92C680 : B1_92C680, B2_92C680 {
 };
 extern "C" void func_00201C50(CC_CCharacterProxy* p, s32 a, void* b);
 extern "C" void func_00213000(CC_CCharacterProxy* p, f32 t);
-extern "C" void func_002115A0(CC_CCharacterProxy* p, const C_008621F8& v);
+extern "C" void func_002115A0(CC_CCharacterProxy* p, const CVector_ENM_DAY& v);
 extern "C" void func_00211700(CC_CCharacterProxy* p, void* m);
 extern "C" void func_0092C680(O92C680* self) {
     if (self->unkA70 == 0) {
@@ -53,7 +53,7 @@ extern "C" void func_0092C680(O92C680* self) {
         self->unkA70 = new CC_CCharacterProxy(self, self->unkA74, self->P520(), self->P530(), m, D_007A7090);
         func_00201C50(self->unkA70, 0x2002, D_008731BC);
         func_00213000(self->unkA70, 0.1f);
-        func_002115A0(self->unkA70, C_008621F8(0.0f, 0.0f, 0.0f));
+        func_002115A0(self->unkA70, CVector_ENM_DAY(0.0f, 0.0f, 0.0f));
         func_00211700(self->unkA70, D_007C2DC0);
     }
 }

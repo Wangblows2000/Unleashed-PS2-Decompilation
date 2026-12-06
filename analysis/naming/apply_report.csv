@@ -4009,7 +4009,7 @@ addr,name,result,detail
 0x003942B0,GimSonicBobsleigh_Construct,skipped,already applied
 0x00394530,GimSonicBobsleigh_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x003949D0,GimSonicBobsleigh_SendBobsleighTakeOn,skipped,already applied
-0x00394C60,GimSonicBobsleigh_StateSendTakeOn,reverted,0x00394B40 ['evidence: analysis/matches/0x00394B40.json']
+0x00394C60,GimSonicBobsleigh_StateSendTakeOn,applied,
 0x00394EC0,CMessage_Destruct128,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00395460,GimSonicBobsleigh_SendDamageToContacts,skipped,confidence TENTATIVE
 0x003957C0,GimSonicBobsleigh_SendSpringImpulse,skipped,already applied
@@ -4244,7 +4244,7 @@ addr,name,result,detail
 0x003C0930,StandPoint_CacheNodeTransformAndReset,skipped,confidence TENTATIVE
 0x003C0D30,GimEvilShutter_StartEvilAction,skipped,confidence TENTATIVE
 0x003C0E90,GimEvilShutter_UpdateRatio,skipped,confidence TENTATIVE
-0x003C1170,GimEvilShutter_BeginEndEvilAction,reverted,family_w15_pmf4_dispatch_u8.json: 0x003C0C50 MISMATCH R7 .data:@7 (12 bytes) content verified at 0x00761BB0
+0x003C1170,GimEvilShutter_BeginEndEvilAction,applied,
 0x003C1F10,GimEvilShutter_HandleGetPosition,skipped,confidence TENTATIVE
 0x003C2150,CMessageProcess_MessageCallBase_Destruct278,skipped,no source references it (function outside the in-scope inventory or template only)
 0x003C21B0,CMessageProcess_MessageCallBase_Destruct279,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -5011,7 +5011,7 @@ addr,name,result,detail
 0x004414F0,GimSonicFerrisWheel_Construct,skipped,already applied
 0x004414F0,__ct__22CC_GimSonicFerrisWheelFP1L,skipped,confidence TENTATIVE
 0x00441730,GimSonicFerrisWheel_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
-0x00441BB0,GimSonicFerrisWheel_TryStartExternalTakeOn,reverted,family_w15_pmf2f_pre_call_dispatch.json: 0x00441AF0 MISMATCH R7 failed: .data:@8+0x8: relocation to GimSonicFerrisWheel_TryStartExternalTakeOn__16W15PmfT_00441AF0Ff not verifiable
+0x00441BB0,GimSonicFerrisWheel_TryStartExternalTakeOn,applied,
 0x00441DB0,GimSonicFerrisWheel_StartExternalTakeOn,skipped,already applied
 0x004421E0,CMessageProcess_MessageCallBase_Destruct314,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00442240,CMessageProcess_MessageCallBase_Destruct315,skipped,no source references it (function outside the in-scope inventory or template only)

@@ -15,7 +15,7 @@
     "D_009A4C30": "0x009A4C30",
     "InvokeTargetByIdWithFileLine": "0x0010BBF0",
     "Message_MsgGetDamageInfo_MORAY_MakeSharedPtr_MORAY": "0x00990E50",
-    "__vt__10C_0086CAC8": "0x0086CAC8",
+    "__vt__13CVector_MORAY": "0x0086CAC8",
     "func_001ED750": "0x001ED750",
     "func_00984220": "0x00984220",
     "func_00990FE0": "0x00990FE0",
@@ -50,12 +50,12 @@
     {
       "offset": "0x124",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086CAC8"
+      "symbol": "__vt__13CVector_MORAY"
     },
     {
       "offset": "0x12c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086CAC8"
+      "symbol": "__vt__13CVector_MORAY"
     },
     {
       "offset": "0x1ac",
@@ -65,12 +65,12 @@
     {
       "offset": "0x1b4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086CAC8"
+      "symbol": "__vt__13CVector_MORAY"
     },
     {
       "offset": "0x1bc",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086CAC8"
+      "symbol": "__vt__13CVector_MORAY"
     },
     {
       "offset": "0x1d8",
@@ -110,12 +110,12 @@
     {
       "offset": "0x300",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086CAC8"
+      "symbol": "__vt__13CVector_MORAY"
     },
     {
       "offset": "0x308",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086CAC8"
+      "symbol": "__vt__13CVector_MORAY"
     }
   ],
   "word_diffs": [
@@ -220,11 +220,11 @@
     "executable_sha256": "04c01f1ef474b3bf07ce08b390dbed0ef31dbf49bd2855ea0ae17bc0285905df",
     "original_bytes_sha256": "b23187d0b0ffe3dd81b33f38a880f760f46be8144d6c22e30135f3be5a5c987c",
     "source": "src/overlays/t42_func_0099AA10.cpp",
-    "source_sha256": "32bb36439dec1fed3cfd5c2f423b4efc886970ba5f891a0b4dc007a512d6374f",
+    "source_sha256": "62b8edcdc99f4113c453b5bd1e8234ddf3cb198ac55cf14fc3f594b64ef4fec8",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "7abf014b19c5bcfbcc034271cc4cded2f11b3c655f78ab2dc65552cb73acd60f",
+    "object_sha256": "ff381d84c32a8611288668a553deb67f6b5dcc8a2bb9790dc5e8373d4349ce38",
     "compiled_function_sha256": "8e4a94954e793a8c1dedd954279e9b7e98ccdbb2e3ebd0f36a8680bf7f02b769"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

@@ -409,12 +409,12 @@ struct CMessageTypeSet_ENM_DAY : CMessage_ENM_DAY {
     virtual ~CMessageTypeSet_ENM_DAY();
 };
 extern "C" void func_001F9760(void* self, const void* v);
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x;
     f32 y;
     f32 z;
-    C_008621F8(const void* v) { func_001F9760(this, v); }
-    virtual ~C_008621F8();
+    CVector_ENM_DAY(const void* v) { func_001F9760(this, v); }
+    virtual ~CVector_ENM_DAY();
 };
 struct UnkZero3 {
     u32 v[3];
@@ -428,9 +428,9 @@ struct Message_MsgDamage_ENM_DAY : CMessageTypeSet_ENM_DAY {
     u32 unk14;
     u32 unk18;
     u32 unk1C;
-    C_008621F8 unk20;
-    C_008621F8 unk30;
-    C_008621F8 unk40;
+    CVector_ENM_DAY unk20;
+    CVector_ENM_DAY unk30;
+    CVector_ENM_DAY unk40;
     UnkZero3 unk50;
     u32 unk5C;
     Message_MsgDamage_ENM_DAY(u32 a, const void* b, const void* c) : unk10(a), unk14(1), unk20(b), unk30(c), unk40(b) {
@@ -502,12 +502,12 @@ struct CMessageTypeSet_ENM_DAY : CMessage_ENM_DAY {
     virtual ~CMessageTypeSet_ENM_DAY();
 };
 extern "C" void func_001F9760(void* self, const void* v);
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x;
     f32 y;
     f32 z;
-    C_008621F8(const void* v) { func_001F9760(this, v); }
-    virtual ~C_008621F8();
+    CVector_ENM_DAY(const void* v) { func_001F9760(this, v); }
+    virtual ~CVector_ENM_DAY();
 };
 struct UnkZero3 {
     u32 v[3];
@@ -521,9 +521,9 @@ struct Message_MsgDamage_ENM_DAY : CMessageTypeSet_ENM_DAY {
     u32 unk14;
     u32 unk18;
     u32 unk1C;
-    C_008621F8 unk20;
-    C_008621F8 unk30;
-    C_008621F8 unk40;
+    CVector_ENM_DAY unk20;
+    CVector_ENM_DAY unk30;
+    CVector_ENM_DAY unk40;
     UnkZero3 unk50;
     u32 unk5C;
     Message_MsgDamage_ENM_DAY(u32 a, const void* b, const void* c) : unk10(a), unk14(1), unk20(b), unk30(c), unk40(b) {
@@ -595,12 +595,12 @@ struct CMessageTypeSet_ENM_NIGH : CMessage_ENM_NIGH {
     virtual ~CMessageTypeSet_ENM_NIGH();
 };
 extern "C" void func_001F9760(void* self, const void* v);
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    C_00866548(const void* v) { func_001F9760(this, v); }
-    virtual ~C_00866548();
+    CVector_ENM_NIGH(const void* v) { func_001F9760(this, v); }
+    virtual ~CVector_ENM_NIGH();
 };
 struct UnkZero3 {
     u32 v[3];
@@ -614,9 +614,9 @@ struct Message_MsgDamage_ENM_NIGH : CMessageTypeSet_ENM_NIGH {
     u32 unk14;
     u32 unk18;
     u32 unk1C;
-    C_00866548 unk20;
-    C_00866548 unk30;
-    C_00866548 unk40;
+    CVector_ENM_NIGH unk20;
+    CVector_ENM_NIGH unk30;
+    CVector_ENM_NIGH unk40;
     UnkZero3 unk50;
     u32 unk5C;
     Message_MsgDamage_ENM_NIGH(u32 a, const void* b, const void* c) : unk10(a), unk14(1), unk20(b), unk30(c), unk40(b) {
@@ -688,12 +688,12 @@ struct CMessageTypeSet_ENM_NIGH : CMessage_ENM_NIGH {
     virtual ~CMessageTypeSet_ENM_NIGH();
 };
 extern "C" void func_001F9760(void* self, const void* v);
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    C_00866548(const void* v) { func_001F9760(this, v); }
-    virtual ~C_00866548();
+    CVector_ENM_NIGH(const void* v) { func_001F9760(this, v); }
+    virtual ~CVector_ENM_NIGH();
 };
 struct UnkZero3 {
     u32 v[3];
@@ -707,9 +707,9 @@ struct Message_MsgDamage_ENM_NIGH : CMessageTypeSet_ENM_NIGH {
     u32 unk14;
     u32 unk18;
     u32 unk1C;
-    C_00866548 unk20;
-    C_00866548 unk30;
-    C_00866548 unk40;
+    CVector_ENM_NIGH unk20;
+    CVector_ENM_NIGH unk30;
+    CVector_ENM_NIGH unk40;
     UnkZero3 unk50;
     u32 unk5C;
     Message_MsgDamage_ENM_NIGH(u32 a, const void* b, const void* c) : unk10(a), unk14(1), unk20(b), unk30(c), unk40(b) {
@@ -781,12 +781,12 @@ struct CMessageTypeSet_ENM_NIGH : CMessage_ENM_NIGH {
     virtual ~CMessageTypeSet_ENM_NIGH();
 };
 extern "C" void func_001F9760(void* self, const void* v);
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    C_00866548(const void* v) { func_001F9760(this, v); }
-    virtual ~C_00866548();
+    CVector_ENM_NIGH(const void* v) { func_001F9760(this, v); }
+    virtual ~CVector_ENM_NIGH();
 };
 struct UnkZero3 {
     u32 v[3];
@@ -800,9 +800,9 @@ struct Message_MsgDamage_ENM_NIGH : CMessageTypeSet_ENM_NIGH {
     u32 unk14;
     u32 unk18;
     u32 unk1C;
-    C_00866548 unk20;
-    C_00866548 unk30;
-    C_00866548 unk40;
+    CVector_ENM_NIGH unk20;
+    CVector_ENM_NIGH unk30;
+    CVector_ENM_NIGH unk40;
     UnkZero3 unk50;
     u32 unk5C;
     Message_MsgDamage_ENM_NIGH(u32 a, const void* b, const void* c) : unk10(a), unk14(1), unk20(b), unk30(c), unk40(b) {
@@ -874,12 +874,12 @@ struct CMessageTypeSet_ENM_NIGH : CMessage_ENM_NIGH {
     virtual ~CMessageTypeSet_ENM_NIGH();
 };
 extern "C" void func_001F9760(void* self, const void* v);
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    C_00866548(const void* v) { func_001F9760(this, v); }
-    virtual ~C_00866548();
+    CVector_ENM_NIGH(const void* v) { func_001F9760(this, v); }
+    virtual ~CVector_ENM_NIGH();
 };
 struct UnkZero3 {
     u32 v[3];
@@ -893,9 +893,9 @@ struct Message_MsgDamage_ENM_NIGH : CMessageTypeSet_ENM_NIGH {
     u32 unk14;
     u32 unk18;
     u32 unk1C;
-    C_00866548 unk20;
-    C_00866548 unk30;
-    C_00866548 unk40;
+    CVector_ENM_NIGH unk20;
+    CVector_ENM_NIGH unk30;
+    CVector_ENM_NIGH unk40;
     UnkZero3 unk50;
     u32 unk5C;
     Message_MsgDamage_ENM_NIGH(u32 a, const void* b, const void* c) : unk10(a), unk14(1), unk20(b), unk30(c), unk40(b) {
@@ -967,12 +967,12 @@ struct CMessageTypeSet_ENM_NIGH : CMessage_ENM_NIGH {
     virtual ~CMessageTypeSet_ENM_NIGH();
 };
 extern "C" void func_001F9760(void* self, const void* v);
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    C_00866548(const void* v) { func_001F9760(this, v); }
-    virtual ~C_00866548();
+    CVector_ENM_NIGH(const void* v) { func_001F9760(this, v); }
+    virtual ~CVector_ENM_NIGH();
 };
 struct UnkZero3 {
     u32 v[3];
@@ -986,9 +986,9 @@ struct Message_MsgDamage_ENM_NIGH : CMessageTypeSet_ENM_NIGH {
     u32 unk14;
     u32 unk18;
     u32 unk1C;
-    C_00866548 unk20;
-    C_00866548 unk30;
-    C_00866548 unk40;
+    CVector_ENM_NIGH unk20;
+    CVector_ENM_NIGH unk30;
+    CVector_ENM_NIGH unk40;
     UnkZero3 unk50;
     u32 unk5C;
     Message_MsgDamage_ENM_NIGH(u32 a, const void* b, const void* c) : unk10(a), unk14(1), unk20(b), unk30(c), unk40(b) {
@@ -1218,19 +1218,19 @@ extern "C" UnkSharedPtr Message_MsgDamage_GAIA_1ST_MakeSharedPtr_2_GAIA_1ST(cons
 // copy is the main executable's 0x001F9760 in every member.
 // SYMBOL: Message_MsgDamage_GAIA_2ND_MakeSharedPtr_GAIA_2ND
 #include "common.h"
-struct C_0086F030 {
+struct boost_detail_sp_counted_base_GAIA_2ND {
     long use_count_;
     long weak_count_;
-    C_0086F030() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0086F030() {}
+    boost_detail_sp_counted_base_GAIA_2ND() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_GAIA_2ND() {}
 };
-struct C_0086F000 {
-    virtual ~C_0086F000() {}
+struct std_exception_GAIA_2ND {
+    virtual ~std_exception_GAIA_2ND() {}
 };
-struct C_0086EFF0 : C_0086F000 {
+struct std_bad_alloc_GAIA_2ND : std_exception_GAIA_2ND {
 };
 extern "C" {
-void func_000D15C0(const C_0086F000& e);
+void func_000D15C0(const std_exception_GAIA_2ND& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
@@ -1274,19 +1274,19 @@ struct Message_MsgDamage_GAIA_2ND : CMessageTypeSet_GAIA_2ND {
     }
     virtual ~Message_MsgDamage_GAIA_2ND();
 };
-struct C_0086F350 : C_0086F030 {
+struct C_0086F350 : boost_detail_sp_counted_base_GAIA_2ND {
     Message_MsgDamage_GAIA_2ND* px_;
     C_0086F350(Message_MsgDamage_GAIA_2ND* p) : px_(p) {}
     virtual ~C_0086F350();
 };
 extern "C" void func_00985540(void* pn, Message_MsgDamage_GAIA_2ND* p, Message_MsgDamage_GAIA_2ND* q);
 struct UnkSharedCount {
-    C_0086F030* pi_;
+    boost_detail_sp_counted_base_GAIA_2ND* pi_;
     UnkSharedCount(Message_MsgDamage_GAIA_2ND* p) : pi_(0) {
         pi_ = new C_0086F350(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0086EFF0());
+            func_000D15C0(std_bad_alloc_GAIA_2ND());
         }
     }
 };
@@ -1525,12 +1525,12 @@ struct CMessageTypeSet_MORAY : CMessage_MORAY {
     virtual ~CMessageTypeSet_MORAY();
 };
 extern "C" void func_001F9760(void* self, const void* v);
-struct C_0086CAC8 {
+struct CVector_MORAY {
     f32 x;
     f32 y;
     f32 z;
-    C_0086CAC8(const void* v) { func_001F9760(this, v); }
-    virtual ~C_0086CAC8();
+    CVector_MORAY(const void* v) { func_001F9760(this, v); }
+    virtual ~CVector_MORAY();
 };
 struct UnkZero3 {
     u32 v[3];
@@ -1544,9 +1544,9 @@ struct Message_MsgDamage_MORAY : CMessageTypeSet_MORAY {
     u32 unk14;
     u32 unk18;
     u32 unk1C;
-    C_0086CAC8 unk20;
-    C_0086CAC8 unk30;
-    C_0086CAC8 unk40;
+    CVector_MORAY unk20;
+    CVector_MORAY unk30;
+    CVector_MORAY unk40;
     UnkZero3 unk50;
     u32 unk5C;
     Message_MsgDamage_MORAY(u32 a, const void* b, const void* c) : unk10(a), unk14(1), unk20(b), unk30(c), unk40(b) {
@@ -1618,12 +1618,12 @@ struct CMessageTypeSet_MORAY : CMessage_MORAY {
     virtual ~CMessageTypeSet_MORAY();
 };
 extern "C" void func_001F9760(void* self, const void* v);
-struct C_0086CAC8 {
+struct CVector_MORAY {
     f32 x;
     f32 y;
     f32 z;
-    C_0086CAC8(const void* v) { func_001F9760(this, v); }
-    virtual ~C_0086CAC8();
+    CVector_MORAY(const void* v) { func_001F9760(this, v); }
+    virtual ~CVector_MORAY();
 };
 struct UnkZero3 {
     u32 v[3];
@@ -1637,9 +1637,9 @@ struct Message_MsgDamage_MORAY : CMessageTypeSet_MORAY {
     u32 unk14;
     u32 unk18;
     u32 unk1C;
-    C_0086CAC8 unk20;
-    C_0086CAC8 unk30;
-    C_0086CAC8 unk40;
+    CVector_MORAY unk20;
+    CVector_MORAY unk30;
+    CVector_MORAY unk40;
     UnkZero3 unk50;
     u32 unk5C;
     Message_MsgDamage_MORAY(u32 a, const void* b, const void* c) : unk10(a), unk14(1), unk20(b), unk30(c), unk40(b) {
@@ -1711,12 +1711,12 @@ struct CMessageTypeSet_MORAY : CMessage_MORAY {
     virtual ~CMessageTypeSet_MORAY();
 };
 extern "C" void func_001F9760(void* self, const void* v);
-struct C_0086CAC8 {
+struct CVector_MORAY {
     f32 x;
     f32 y;
     f32 z;
-    C_0086CAC8(const void* v) { func_001F9760(this, v); }
-    virtual ~C_0086CAC8();
+    CVector_MORAY(const void* v) { func_001F9760(this, v); }
+    virtual ~CVector_MORAY();
 };
 struct UnkZero3 {
     u32 v[3];
@@ -1730,9 +1730,9 @@ struct Message_MsgDamage_MORAY : CMessageTypeSet_MORAY {
     u32 unk14;
     u32 unk18;
     u32 unk1C;
-    C_0086CAC8 unk20;
-    C_0086CAC8 unk30;
-    C_0086CAC8 unk40;
+    CVector_MORAY unk20;
+    CVector_MORAY unk30;
+    CVector_MORAY unk40;
     UnkZero3 unk50;
     u32 unk5C;
     Message_MsgDamage_MORAY(u32 a, const void* b, const void* c) : unk10(a), unk14(1), unk20(b), unk30(c), unk40(b) {
@@ -1804,12 +1804,12 @@ struct CMessageTypeSet_MORAY : CMessage_MORAY {
     virtual ~CMessageTypeSet_MORAY();
 };
 extern "C" void func_001F9760(void* self, const void* v);
-struct C_0086CAC8 {
+struct CVector_MORAY {
     f32 x;
     f32 y;
     f32 z;
-    C_0086CAC8(const void* v) { func_001F9760(this, v); }
-    virtual ~C_0086CAC8();
+    CVector_MORAY(const void* v) { func_001F9760(this, v); }
+    virtual ~CVector_MORAY();
 };
 struct UnkZero3 {
     u32 v[3];
@@ -1823,9 +1823,9 @@ struct Message_MsgDamage_MORAY : CMessageTypeSet_MORAY {
     u32 unk14;
     u32 unk18;
     u32 unk1C;
-    C_0086CAC8 unk20;
-    C_0086CAC8 unk30;
-    C_0086CAC8 unk40;
+    CVector_MORAY unk20;
+    CVector_MORAY unk30;
+    CVector_MORAY unk40;
     UnkZero3 unk50;
     u32 unk5C;
     Message_MsgDamage_MORAY(u32 a, const void* b, const void* c) : unk10(a), unk14(1), unk20(b), unk30(c), unk40(b) {
@@ -1897,12 +1897,12 @@ struct CMessageTypeSet_MORAY : CMessage_MORAY {
     virtual ~CMessageTypeSet_MORAY();
 };
 extern "C" void func_001F9760(void* self, const void* v);
-struct C_0086CAC8 {
+struct CVector_MORAY {
     f32 x;
     f32 y;
     f32 z;
-    C_0086CAC8(const void* v) { func_001F9760(this, v); }
-    virtual ~C_0086CAC8();
+    CVector_MORAY(const void* v) { func_001F9760(this, v); }
+    virtual ~CVector_MORAY();
 };
 struct UnkZero3 {
     u32 v[3];
@@ -1916,9 +1916,9 @@ struct Message_MsgDamage_MORAY : CMessageTypeSet_MORAY {
     u32 unk14;
     u32 unk18;
     u32 unk1C;
-    C_0086CAC8 unk20;
-    C_0086CAC8 unk30;
-    C_0086CAC8 unk40;
+    CVector_MORAY unk20;
+    CVector_MORAY unk30;
+    CVector_MORAY unk40;
     UnkZero3 unk50;
     u32 unk5C;
     Message_MsgDamage_MORAY(u32 a, const void* b, const void* c) : unk10(a), unk14(1), unk20(b), unk30(c), unk40(b) {

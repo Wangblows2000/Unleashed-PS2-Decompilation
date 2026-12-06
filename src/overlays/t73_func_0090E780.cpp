@@ -2,11 +2,11 @@
  * spawns managed effects at random bones, then removes the enemy. Field roles TENTATIVE. */
 #include "common.h"
 extern "C" void func_001F9760(void* d, const void* s);
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548(const C_00866548& o) { func_001F9760(this, &o); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(const CVector_ENM_NIGH& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct CC_001FA490 {
     u32 m[16];
@@ -44,7 +44,7 @@ public:
     char padC64[0xCC4 - 0xC64];
     s32 iCC4;
     char padCC8[0xD00 - 0xCC8];
-    C_00866548 vD00;
+    CVector_ENM_NIGH vD00;
     char padD10[0xD64 - 0xD10];
     u8 bD64;
     char padD65[0xD88 - 0xD65];
@@ -76,14 +76,14 @@ extern char D_00978B20[];
 extern char D_00978B28[];
 Owner_0090E780* func_00164070();
 f32* func_00164090(T_0090E780* s);
-void func_001F94D0(C_00866548& v, f32 f);
+void func_001F94D0(CVector_ENM_NIGH& v, f32 f);
 char* func_002EE080();
 void func_00909EB0(Owner_0090E780* o, s32 a, s32 b, s32 c, f32 f);
-void func_001F9D70(CC_001FA490* m, const C_00866548& v);
-C_00866548 func_001F9CF0(const CC_001FA490& m);
-C_00866548 func_001F9D00(const CC_001FA490& m);
-C_00866548 func_008D29B0(const C_00866548& v, f32 f);
-C_00866548 func_008D1D10(const C_00866548& a, const C_00866548& b);
+void func_001F9D70(CC_001FA490* m, const CVector_ENM_NIGH& v);
+CVector_ENM_NIGH func_001F9CF0(const CC_001FA490& m);
+CVector_ENM_NIGH func_001F9D00(const CC_001FA490& m);
+CVector_ENM_NIGH func_008D29B0(const CVector_ENM_NIGH& v, f32 f);
+CVector_ENM_NIGH func_008D1D10(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
 void func_001FA090(CC_001FA490* m, f32 x, f32 y, f32 z);
 void func_002AF3C0(void* p);
 void func_002AF400(void* p, s32 f);

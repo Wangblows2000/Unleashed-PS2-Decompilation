@@ -67,14 +67,14 @@ struct UnkSharedPtr {
 };
 #endif
 struct CO_008D2510_008D3660 { u32 unk0, unk4, unk8; CO_008D2510_008D3660(u32 a); ~CO_008D2510_008D3660(); };
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8(const void* p);
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const void* p);
+    virtual ~CVector_ENM_DAY() {}
 };
-extern "C" void func_00517E30(C_008621F8* d, const void* p);
-inline C_008621F8::C_008621F8(const void* p) { func_00517E30(this, p); }
+extern "C" void func_00517E30(CVector_ENM_DAY* d, const void* p);
+inline CVector_ENM_DAY::CVector_ENM_DAY(const void* p) { func_00517E30(this, p); }
 class UnkVirt_0090A360 {
 public:
     char pad[0x1C];
@@ -100,7 +100,7 @@ extern "C" u32 D_0093FA38[];
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
 extern "C" s32 func_008F24D0(UnkVirt_0090A360* o);
 extern "C" s32 func_008F2350(UnkVirt_0090A360* o);
-extern "C" s32 func_008F20F0(UnkVirt_0090A360* o, C_008621F8 v, f32 f);
+extern "C" s32 func_008F20F0(UnkVirt_0090A360* o, CVector_ENM_DAY v, f32 f);
 extern "C" void EnmEggFighterSword_CStateAttackEndWait_vfunc05_ENM_DAY(u8* self) {
     UnkVirt_0090A360* o = func_00164070(self);
     if (o->v28()) {
@@ -108,7 +108,7 @@ extern "C" void EnmEggFighterSword_CStateAttackEndWait_vfunc05_ENM_DAY(u8* self)
             func_001620C0(o->unkC38, CO_008D2510_008D3660(D_0093FAB8[0]), 0.0f);
         } else if (func_008F2350(o)) {
             func_001620C0(o->unkC38, CO_008D2510_008D3660(D_0093FA88[0]), 0.0f);
-        } else if (func_008F20F0(o, C_008621F8(o->unk99C), o->unkA00)) {
+        } else if (func_008F20F0(o, CVector_ENM_DAY(o->unk99C), o->unkA00)) {
             o->unkB84 = 1;
             func_001620C0(o->unkC38, CO_008D2510_008D3660(D_0093FAA8[0]), 0.0f);
         } else {

@@ -4,18 +4,18 @@
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00947230 (100 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: o = func_00164070() (owner getter); discarded vector temporary func_008D0250(o+2704, &D_007C2DD0) (vptr
-// C_00866548); func_009431F0(o,2,0,0,0,D_00870468); o word +3124 = 0. TENTATIVE roles. 100 bytes.
+// CVector_ENM_NIGH); func_009431F0(o,2,0,0,0,D_00870468); o word +3124 = 0. TENTATIVE roles. 100 bytes.
 // SYMBOL: EnmEggTyphoonNight_CStateCatched_vfunc04_ENM_NIGH
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
 void* func_00164070();
-C_00866548 func_008D0250(void* a, void* b);
+CVector_ENM_NIGH func_008D0250(void* a, void* b);
 void func_009431F0(void* o, s32 a, s32 b, s32 c, s32 d, f32 f);
 extern u8 D_007C2DD0[];
 extern f32 D_00870468;

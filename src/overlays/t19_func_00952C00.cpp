@@ -1,8 +1,8 @@
 #include "common.h"
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 class UnkVirt_00952C00 {
 public:
@@ -17,7 +17,7 @@ extern "C" u8 D_007C2DD0[];
 extern "C" u8 D_009800D0[];
 extern "C" u8 D_009800E0[];
 extern "C" UnkVirt_00952C00* func_00164070(void* a);
-extern "C" C_00866548 func_008D0250(void* a, void* b);
+extern "C" CVector_ENM_NIGH func_008D0250(void* a, void* b);
 extern "C" void func_009219E0(void* s, void* a);
 extern "C" void func_00921CA0(void* s, s32 a);
 extern "C" void func_009211F0(void* s, void* a);

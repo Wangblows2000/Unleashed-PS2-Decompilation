@@ -2,7 +2,7 @@
  "template": "src/templates/w15_mtx_from_up_quat_fin_flag.cpp",
  "template_sha256": "47a748cd23a78045eaf7f67165bb9802a2d1dde5708c6e6b7ff912226751c2ff",
  "generated_source": "src/families/w15_mtx_from_up_quat_fin_flag.cpp",
- "generated_source_sha256": "9755f21930ce372f4d07ad1bec71c033028be3e074dd0117c55db1ff3cab5b86",
+ "generated_source_sha256": "beb71a983ecaa3988622a3944da62dc5835897df8ba89668c15caf06e8b50909",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,7 +22,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "func_001F8BE0": "0x001F8BE0",
     "func_001F9D70": "0x001F9D70",
     "func_001F9E80": "0x001F9E80",

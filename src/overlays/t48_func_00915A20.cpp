@@ -1,15 +1,15 @@
 #include "common.h"
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8();
-    C_008621F8(const C_008621F8& o);
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY();
+    CVector_ENM_DAY(const CVector_ENM_DAY& o);
+    virtual ~CVector_ENM_DAY() {}
 };
-extern "C" void func_001F94C0(C_008621F8* p);
-extern "C" void func_001F9760(C_008621F8* d, const C_008621F8* s);
-inline C_008621F8::C_008621F8() { func_001F94C0(this); }
-inline C_008621F8::C_008621F8(const C_008621F8& o) { func_001F9760(this, &o); }
+extern "C" void func_001F94C0(CVector_ENM_DAY* p);
+extern "C" void func_001F9760(CVector_ENM_DAY* d, const CVector_ENM_DAY* s);
+inline CVector_ENM_DAY::CVector_ENM_DAY() { func_001F94C0(this); }
+inline CVector_ENM_DAY::CVector_ENM_DAY(const CVector_ENM_DAY& o) { func_001F9760(this, &o); }
 struct M4 {
     u8 b[0x40];
     M4() {}
@@ -45,17 +45,17 @@ extern "C" void func_00539F80(void* p, void (*d)(void*), void* c);
 extern "C" s32 func_002AF780(void* p, s32 id, M4* m, s32 a, s32 b);
 extern "C" s32 func_0039CCA0(void* p, void* name);
 extern "C" void func_0039CCB0(void* p, s32 id, M4* m, s32 a);
-extern "C" C_008621F8 func_001F9D00(const M4* m);
-extern "C" C_008621F8 func_008CF250(const C_008621F8& a, f32 f);
-extern "C" void func_001F9D70(M4* m, const C_008621F8* v);
+extern "C" CVector_ENM_DAY func_001F9D00(const M4* m);
+extern "C" CVector_ENM_DAY func_008CF250(const CVector_ENM_DAY& a, f32 f);
+extern "C" void func_001F9D70(M4* m, const CVector_ENM_DAY* v);
 extern "C" void* func_000D6BD0(s32 n);
 extern "C" char* EnmAirChaserMissile_Construct_ENM_DAY(void* self, const void* m, const void* m2, const void* v, s32 n, f32 f);
 extern "C" void func_0091AD40(char* p, s32 a);
 extern "C" void func_001FA090(M4* m, f32 x, f32 y, f32 z);
 extern "C" void func_001FA0D0(M4* m, f32 x, f32 y, f32 z);
 extern "C" M4 func_001FA500(void* a, const M4* b);
-extern "C" C_008621F8 func_001F9CF0(const M4* m);
-extern "C" C_008621F8 func_008CF260(const C_008621F8& a, const C_008621F8& b);
+extern "C" CVector_ENM_DAY func_001F9CF0(const M4* m);
+extern "C" CVector_ENM_DAY func_008CF260(const CVector_ENM_DAY& a, const CVector_ENM_DAY& b);
 inline void* GetEff() {
     if (!D_00873234) {
         if (!D_00873F90) {
@@ -67,8 +67,8 @@ inline void* GetEff() {
     }
     return D_00873234;
 }
-extern "C" C_008621F8 func_00915A20(O915A20* self, s32 flag, s32 a, s32 b) {
-    C_008621F8 pos;
+extern "C" CVector_ENM_DAY func_00915A20(O915A20* self, s32 flag, s32 a, s32 b) {
+    CVector_ENM_DAY pos;
     for (s32 i = 0; i < 4; i++) {
         if (!self->unkBC0[i]) {
             s32 id = func_0039CCA0(self->unk594, flag ? D_00943EE8 : D_00943EF8);

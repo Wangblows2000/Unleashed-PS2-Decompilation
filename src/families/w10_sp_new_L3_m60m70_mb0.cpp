@@ -15,9 +15,9 @@ extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_008E66A0 {
     u32 unk0[3];
 };
-struct C_008621F8 : W10SpMemData_008E66A0 {
-    C_008621F8() { func_001F94C0(this); }
-    virtual ~C_008621F8();
+struct CVector_ENM_DAY : W10SpMemData_008E66A0 {
+    CVector_ENM_DAY() { func_001F94C0(this); }
+    virtual ~CVector_ENM_DAY();
 };
 struct CC_00163E30 {
     CC_00163E30();
@@ -33,14 +33,14 @@ struct CStateMachine_EnmSpinnerBase_CState : CC_00163E30 {
 };
 struct EnmSpinnerBase_CStateMove : CStateMachine_EnmSpinnerBase_CState {
     u8 pad60[0x5C];
-    C_008621F8 m60;
-    C_008621F8 m70;
+    CVector_ENM_DAY m60;
+    CVector_ENM_DAY m70;
     EnmSpinnerBase_CStateMove() {}
     virtual ~EnmSpinnerBase_CStateMove();
 };
 struct EnmSpinnerBase_CStateMoveWander : EnmSpinnerBase_CStateMove {
     u8 padB0[0x30];
-    C_008621F8 mB0;
+    CVector_ENM_DAY mB0;
 #if 192 - 0xC0 > 0
     u8 tail[192 - 0xC0];
 #endif

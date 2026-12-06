@@ -66,10 +66,10 @@ struct UnkSharedPtr {
     void reset() { UnkSharedPtr().swap(*this); }
 };
 #endif
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 class UnkRef_008F0A10 {
 public:
@@ -118,17 +118,17 @@ struct O_008F0A10 {
     u8 padA8C[0xAB8 - 0xA8C];
     s32 iAB8;
     u8 padABC[0xAD0 - 0xABC];
-    C_008621F8 vAD0;
-    C_008621F8 vAE0;
-    C_008621F8 vAF0;
-    C_008621F8 vB00;
-    C_008621F8 vB10;
-    C_008621F8 vB20;
-    C_008621F8 vB30;
+    CVector_ENM_DAY vAD0;
+    CVector_ENM_DAY vAE0;
+    CVector_ENM_DAY vAF0;
+    CVector_ENM_DAY vB00;
+    CVector_ENM_DAY vB10;
+    CVector_ENM_DAY vB20;
+    CVector_ENM_DAY vB30;
     u8 padB40[0xB90 - 0xB40];
-    C_008621F8 vB90;
-    C_008621F8 vBA0;
-    C_008621F8 vBB0;
+    CVector_ENM_DAY vB90;
+    CVector_ENM_DAY vBA0;
+    CVector_ENM_DAY vBB0;
     X_008F0A10 mBC0;
     Flag_008F0A10* pBD0;
     Flag_008F0A10* pBD4;
@@ -190,16 +190,16 @@ extern "C" O_008F0A10* CVector_Destruct3_ENM_DAY(O_008F0A10* self, s32 flags) {
         self->spBE8.UnkSharedPtr::~UnkSharedPtr();
         func_00388DD0(self->mBE0, -1);
         self->mBC0.X_008F0A10::~X_008F0A10();
-        self->vBB0.C_008621F8::~C_008621F8();
-        self->vBA0.C_008621F8::~C_008621F8();
-        self->vB90.C_008621F8::~C_008621F8();
-        self->vB30.C_008621F8::~C_008621F8();
-        self->vB20.C_008621F8::~C_008621F8();
-        self->vB10.C_008621F8::~C_008621F8();
-        self->vB00.C_008621F8::~C_008621F8();
-        self->vAF0.C_008621F8::~C_008621F8();
-        self->vAE0.C_008621F8::~C_008621F8();
-        self->vAD0.C_008621F8::~C_008621F8();
+        self->vBB0.CVector_ENM_DAY::~CVector_ENM_DAY();
+        self->vBA0.CVector_ENM_DAY::~CVector_ENM_DAY();
+        self->vB90.CVector_ENM_DAY::~CVector_ENM_DAY();
+        self->vB30.CVector_ENM_DAY::~CVector_ENM_DAY();
+        self->vB20.CVector_ENM_DAY::~CVector_ENM_DAY();
+        self->vB10.CVector_ENM_DAY::~CVector_ENM_DAY();
+        self->vB00.CVector_ENM_DAY::~CVector_ENM_DAY();
+        self->vAF0.CVector_ENM_DAY::~CVector_ENM_DAY();
+        self->vAE0.CVector_ENM_DAY::~CVector_ENM_DAY();
+        self->vAD0.CVector_ENM_DAY::~CVector_ENM_DAY();
         func_0029BB80(self->mA4C, -1);
         EnemyOpt_Destruct(self, 0);
         if ((s16)flags > 0) func_000D6BF0(self);

@@ -68,11 +68,11 @@ struct UnkSharedPtr {
 #endif
 struct CO_008D6760_008D7720 { u32 unk0, unk4, unk8; CO_008D6760_008D7720(u32 a); ~CO_008D6760_008D7720(); };
 extern "C" void func_001F9760(void* d, const void* s);
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548(const C_00866548& o) { func_001F9760(this, &o); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(const CVector_ENM_NIGH& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
 extern f32 D_0087006C;
@@ -89,7 +89,7 @@ s32 func_002AF860(void* m, s32 id);
 void func_002AFC50(void* m, s32 id);
 u8* func_00164070(void* p);
 f32* func_00164090(void* p);
-s32 func_00405E90(f32 k, C_00866548 v);
+s32 func_00405E90(f32 k, CVector_ENM_NIGH v);
 s32 func_00278A50(void* o);
 s32 func_009416A0(void* o);
 UnkSharedPtr func_001620C0(void* p, const CO_008D6760_008D7720& a, f32 f);
@@ -109,7 +109,7 @@ inline void* GetMgr() {
 }
 extern "C" void EnmEggTyphoonNight_CStatePiyori_vfunc05_ENM_NIGH(u8* self) {
     u8* o = func_00164070(self);
-    if (func_00405E90(-10.0f, *(C_00866548*)(o + 0x520))) {
+    if (func_00405E90(-10.0f, *(CVector_ENM_NIGH*)(o + 0x520))) {
         if (*(s32*)(o + 0xAD0) == 0) {
             if (func_00278A50(o)) {
                 CO_008D6760_008D7720 a(D_0097EF90[0]);

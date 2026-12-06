@@ -2,12 +2,12 @@
 extern "C" void func_001F9760(void* d, const void* s);
 extern "C" void func_001F94C0(void* d);
 extern "C" void func_001FA490(void* d, const void* s);
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548() { func_001F94C0(this); }
-    C_00866548(const C_00866548& o) { func_001F9760(this, &o); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH() { func_001F94C0(this); }
+    CVector_ENM_NIGH(const CVector_ENM_NIGH& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct Mtx {
     char b[0x40];
@@ -26,11 +26,11 @@ public:
 };
 struct O : public UnkVirt_009581F0 {
     char pad20[0x520 - 0x20];
-    C_00866548 v520;
+    CVector_ENM_NIGH v520;
     char pad530[0xCB0 - 0x530];
-    C_00866548 vCB0;
+    CVector_ENM_NIGH vCB0;
     char padCC0[0xCD0 - 0xCC0];
-    C_00866548 vCD0;
+    CVector_ENM_NIGH vCD0;
     char padCE0[0xD34 - 0xCE0];
     s32 iD34;
     char padD38[0xD58 - 0xD38];
@@ -63,25 +63,25 @@ s32 func_00680488();
 double func_00688688(f32 f);
 s32 func_00539590(double a, double b);
 s32 func_005395E0(double a, double b);
-s32 func_00279020(O* o, const C_00866548& v);
+s32 func_00279020(O* o, const CVector_ENM_NIGH& v);
 s32 func_00921890(O* o, s32 a, s32 b, s32 c);
 void func_009218E0(O* o);
-void func_00921750(O* o, C_00866548* v, s32 n, f32 k);
-s32 func_00921960(O* o, C_00866548* v, f32 k);
+void func_00921750(O* o, CVector_ENM_NIGH* v, s32 n, f32 k);
+s32 func_00921960(O* o, CVector_ENM_NIGH* v, f32 k);
 s32 func_00922910(O* o);
 s32 func_009222D0(O* o, Mtx m, s32 a, s32 b, f32 k);
 void func_00932160(O* o, s32 a, s32 b, s32 c, s32 d, f32 f);
 void func_00931600(O* o, void* p);
-f32 func_001F96E0(const C_00866548& a, const C_00866548& b);
-f32 func_001F94F0(const C_00866548& a, const C_00866548& b);
+f32 func_001F96E0(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
+f32 func_001F94F0(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
 }
-extern "C" C_00866548 func_00922820(O* o);
+extern "C" CVector_ENM_NIGH func_00922820(O* o);
 extern "C" Mtx func_00922840(O* o);
-extern "C" C_00866548 func_001F9C80(const Mtx& m);
-extern "C" C_00866548 func_008D2A00(const C_00866548& a, const C_00866548& b);
-extern "C" C_00866548 func_008DB220(const C_00866548& a, const C_00866548& b);
-extern "C" C_00866548 func_008D29C0(const C_00866548& v);
-extern "C" void func_009589E0(T* s, const C_00866548& v);
+extern "C" CVector_ENM_NIGH func_001F9C80(const Mtx& m);
+extern "C" CVector_ENM_NIGH func_008D2A00(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
+extern "C" CVector_ENM_NIGH func_008DB220(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
+extern "C" CVector_ENM_NIGH func_008D29C0(const CVector_ENM_NIGH& v);
+extern "C" void func_009589E0(T* s, const CVector_ENM_NIGH& v);
 extern "C" void EnmThunderMaster_CStateKamae_vfunc05_ENM_NIGH(T* s) {
     O* o = func_00164070();
     if (func_002F9570()) {
@@ -89,9 +89,9 @@ extern "C" void EnmThunderMaster_CStateKamae_vfunc05_ENM_NIGH(T* s) {
         return;
     }
     f32 dt = 0.016666668f * *func_00164090(s);
-    C_00866548 a;
-    C_00866548 b = func_00922820(o);
-    C_00866548 c(o->v520);
+    CVector_ENM_NIGH a;
+    CVector_ENM_NIGH b = func_00922820(o);
+    CVector_ENM_NIGH c(o->v520);
     s32 r = func_00279020(o, func_008D2A00(b, c));
     o->iD5C += func_00921890(o, o->iD5C, r, (s32)func_002EF490()->f14);
     func_009218E0(o);
@@ -116,9 +116,9 @@ extern "C" void EnmThunderMaster_CStateKamae_vfunc05_ENM_NIGH(T* s) {
         o->vCD0.x *= 0.92f;
         o->vCD0.z *= 0.92f;
         if (func_00922910(o)) {
-            C_00866548 e = func_001F9C80(func_00922840(o));
+            CVector_ENM_NIGH e = func_001F9C80(func_00922840(o));
             if (func_00539590(func_00688688(func_001F96E0(o->vCB0, e)), -0.3)) {
-                C_00866548 g = func_008DB220(o->vCB0, e);
+                CVector_ENM_NIGH g = func_008DB220(o->vCB0, e);
                 if (g.y < 0.0f) {
                     s->i74 = 1;
                 } else {
@@ -169,7 +169,7 @@ extern "C" void EnmThunderMaster_CStateKamae_vfunc05_ENM_NIGH(T* s) {
     case 2:
         func_009589E0(s, func_008D2A00(b, c));
         if (func_00922910(o)) {
-            C_00866548 e = func_001F9C80(func_00922840(o));
+            CVector_ENM_NIGH e = func_001F9C80(func_00922840(o));
             if (func_005395E0(func_00688688(func_001F96E0(o->vCB0, e)), 0.2)) {
                 func_00932160(o, 0x1C, 1, 0, 0, 0.2f);
                 s->st = 1;
@@ -188,13 +188,13 @@ extern "C" void EnmThunderMaster_CStateKamae_vfunc05_ENM_NIGH(T* s) {
         break;
     case 0x14: {
         if (func_00922910(o)) {
-            C_00866548 e = func_001F9C80(func_00922840(o));
+            CVector_ENM_NIGH e = func_001F9C80(func_00922840(o));
             if (func_00539590(func_00688688(func_001F96E0(o->vCB0, e)), -0.3)) {
                 func_00932160(o, 0x1C, 1, 0, 0, 0.2f);
                 s->st = 1;
             }
         }
-        C_00866548 v = func_008D29C0(o->vCB0);
+        CVector_ENM_NIGH v = func_008D29C0(o->vCB0);
         o->vCD0.x = v.x * func_002EF490()->f10;
         o->vCD0.z = v.z * func_002EF490()->f10;
         if (func_00921960(o, &b, func_002EF490()->f20) == 1) {

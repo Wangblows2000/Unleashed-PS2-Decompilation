@@ -219,16 +219,24 @@ def read_image(image: Path, addr: int, size: int) -> bytes:
         return original_bytes(main, addr, size)
 
 
+# names that tools/naming gave to former func_<ADDR> functions: their member-function form NAME__<len><class>F...
+# (pointer-to-member tables) verifies against NAME's address, as func_<ADDR>__... does under MEMBER_ADDR_RE.
+RENAMED_FUNCS: set[str] = set()
+RENAMED_MEMBER_RE = re.compile(r"^([A-Za-z_]\w*?)__\d+\w*F.*$")
+
+
 def load_symbol_map(path: Path) -> dict[str, int]:
     """config/symbols.txt: `name = 0xADDR;` per line, `//` comments (splat-compatible subset)."""
     out: dict[str, int] = {}
     if not path.exists():
         return out
-    for line in path.read_text().splitlines():
-        line = line.split("//", 1)[0].strip()
+    for raw in path.read_text().splitlines():
+        line = raw.split("//", 1)[0].strip()
         m = re.match(r"^([A-Za-z_][\w$.]*)\s*=\s*(0x[0-9A-Fa-f]+)\s*;?", line)
         if m:
             out[m.group(1)] = int(m.group(2), 16)
+            if "tools/naming" in raw:
+                RENAMED_FUNCS.add(m.group(1))
     return out
 
 
@@ -237,7 +245,12 @@ def expected_address(symbol: str, symmap: dict[str, int]) -> int | None:
         return symmap[symbol]
     m = (NAME_ADDR_RE.match(symbol) or MEMBER_ADDR_RE.match(symbol) or VTABLE_ADDR_RE.match(symbol) or DTOR_ADDR_RE.match(symbol)
          or CTOR_ADDR_RE.match(symbol) or CO_CTOR_RE.match(symbol) or CO_DTOR_RE.match(symbol))
-    return int(m.group(1), 16) if m else None
+    if m:
+        return int(m.group(1), 16)
+    m = RENAMED_MEMBER_RE.match(symbol)
+    if m and m.group(1) in RENAMED_FUNCS and m.group(1) in symmap:
+        return symmap[m.group(1)]
+    return None
 
 
 # --------------------------------------------------------------------------------------------- compare

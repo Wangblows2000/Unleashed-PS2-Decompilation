@@ -4,17 +4,17 @@
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008F2480 (308 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (TENTATIVE): turn toward a target: d = func_008D2A00(target, this + 0x520) (a vector-like object, vptr
-// C_00866548 at +0xC); angle = (s32)(10430.378f * func_0067B4B8(-d.z, d.x)) + 0x4000 (atan2-like, as w6_atan2_to_angle16);
+// CVector_ENM_NIGH at +0xC); angle = (s32)(10430.378f * func_0067B4B8(-d.z, d.x)) + 0x4000 (atan2-like, as w6_atan2_to_angle16);
 // the 16-bit difference to the angle at this+2656 is wrapped and clamped to [-lim, lim] and added to it; then
 // func_00278BB0(this, func_001F8AC0(&D_00880F90, angle)); func_008D0250(this + 0xA70, func_008D0240(func_001F8A30(this + 0x530), &D_00880F30));
 // unkA90 = unkA70 * scale; unkA98 = unkA78 * scale. Names UNKNOWN.
 // SYMBOL: func_008F2480
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct W9Tmp16 {
     u32 unk0;
@@ -28,13 +28,13 @@ struct W9Tmp40 {
 extern "C" {
 extern u8 D_00880F90[];
 extern u8 D_00880F30[];
-C_00866548 func_008D2A00(void* target, void* pos);
+CVector_ENM_NIGH func_008D2A00(void* target, void* pos);
 f32 func_0067B4B8(f32 y, f32 x);
 W9Tmp16 func_001F8AC0(void* tbl, u32 key);
 void func_00278BB0(void* self, const W9Tmp16& v);
 W9Tmp40 func_001F8A30(void* src);
-C_00866548 func_008D0240(const W9Tmp40& a, void* b);
-C_00866548 func_008D0250(void* dst, const C_00866548& s);
+CVector_ENM_NIGH func_008D0240(const W9Tmp40& a, void* b);
+CVector_ENM_NIGH func_008D0250(void* dst, const CVector_ENM_NIGH& s);
 }
 struct W9Turner {
     u8 pad[2656];
@@ -52,7 +52,7 @@ struct W9TurnerVel {
     f32 unkA98;
 };
 extern "C" void func_008F2480(W9Turner* self, void* target, s32 lim, f32 scale) {
-    C_00866548 d = func_008D2A00(target, (u8*)self + 0x520);
+    CVector_ENM_NIGH d = func_008D2A00(target, (u8*)self + 0x520);
     s32 diff = (u16)((s32)(10430.3779296875f * func_0067B4B8(-d.z, d.x)) + 0x4000 - self->angle);
     if (diff & 0x8000) {
         diff -= 0x10000;
@@ -73,17 +73,17 @@ extern "C" void func_008F2480(W9Turner* self, void* target, s32 lim, f32 scale) 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0095F390 (308 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template (TENTATIVE): turn toward a target: d = func_008D2A00(target, this + 0x520) (a vector-like object, vptr
-// C_00866548 at +0xC); angle = (s32)(10430.378f * func_0067B4B8(-d.z, d.x)) + 0x4000 (atan2-like, as w6_atan2_to_angle16);
+// CVector_ENM_NIGH at +0xC); angle = (s32)(10430.378f * func_0067B4B8(-d.z, d.x)) + 0x4000 (atan2-like, as w6_atan2_to_angle16);
 // the 16-bit difference to the angle at this+2668 is wrapped and clamped to [-lim, lim] and added to it; then
 // func_00278BB0(this, func_001F8AC0(&D_00880F90, angle)); func_008D0250(this + 0xA70, func_008D0240(func_001F8A30(this + 0x530), &D_00880F30));
 // unkA90 = unkA70 * scale; unkA98 = unkA78 * scale. Names UNKNOWN.
 // SYMBOL: func_0095F390
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct W9Tmp16 {
     u32 unk0;
@@ -97,13 +97,13 @@ struct W9Tmp40 {
 extern "C" {
 extern u8 D_00880F90[];
 extern u8 D_00880F30[];
-C_00866548 func_008D2A00(void* target, void* pos);
+CVector_ENM_NIGH func_008D2A00(void* target, void* pos);
 f32 func_0067B4B8(f32 y, f32 x);
 W9Tmp16 func_001F8AC0(void* tbl, u32 key);
 void func_00278BB0(void* self, const W9Tmp16& v);
 W9Tmp40 func_001F8A30(void* src);
-C_00866548 func_008D0240(const W9Tmp40& a, void* b);
-C_00866548 func_008D0250(void* dst, const C_00866548& s);
+CVector_ENM_NIGH func_008D0240(const W9Tmp40& a, void* b);
+CVector_ENM_NIGH func_008D0250(void* dst, const CVector_ENM_NIGH& s);
 }
 struct W9Turner {
     u8 pad[2668];
@@ -121,7 +121,7 @@ struct W9TurnerVel {
     f32 unkA98;
 };
 extern "C" void func_0095F390(W9Turner* self, void* target, s32 lim, f32 scale) {
-    C_00866548 d = func_008D2A00(target, (u8*)self + 0x520);
+    CVector_ENM_NIGH d = func_008D2A00(target, (u8*)self + 0x520);
     s32 diff = (u16)((s32)(10430.3779296875f * func_0067B4B8(-d.z, d.x)) + 0x4000 - self->angle);
     if (diff & 0x8000) {
         diff -= 0x10000;

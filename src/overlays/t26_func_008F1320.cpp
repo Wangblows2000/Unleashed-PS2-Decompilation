@@ -5,15 +5,15 @@ struct M40 {
     f32 m[16];
     M40(const M40& o) { func_001FA490(this, &o); }
 };
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548();
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH();
+    virtual ~CVector_ENM_NIGH() {}
 };
-typedef C_00866548 V;
-extern "C" void func_001F94C0(C_00866548* out);
-inline C_00866548::C_00866548() { func_001F94C0(this); }
+typedef CVector_ENM_NIGH V;
+extern "C" void func_001F94C0(CVector_ENM_NIGH* out);
+inline CVector_ENM_NIGH::CVector_ENM_NIGH() { func_001F94C0(this); }
 class UnkVirt_008F1320 {
 public:
     u8 pad0[0x1C];

@@ -1,8 +1,8 @@
 #include "common.h"
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 struct V4_0090E200 { f32 x, y, z, w; };
 class UnkVirt_0090E200 {
@@ -37,13 +37,13 @@ public:
 struct G_0090E200 { u8 pad[0x168]; f32 f168; };
 extern "C" G_0090E200* D_00872F48;
 extern "C" void func_0023B040(O_0090E200* self, void* p, void* q);
-extern "C" C_008621F8 func_00214E20(void* p);
-extern "C" void func_00278B40(O_0090E200* self, const C_008621F8& v);
+extern "C" CVector_ENM_DAY func_00214E20(void* p);
+extern "C" void func_00278B40(O_0090E200* self, const CVector_ENM_DAY& v);
 extern "C" V4_0090E200 func_00214EA0(void* p);
 extern "C" void func_00278BB0(O_0090E200* self, const V4_0090E200& q);
 extern "C" void func_00279180(O_0090E200* self);
-extern "C" C_008621F8 func_001F9D00(void* p);
-extern "C" void func_00388EA0(void* p, const C_008621F8& v);
+extern "C" CVector_ENM_DAY func_001F9D00(void* p);
+extern "C" void func_00388EA0(void* p, const CVector_ENM_DAY& v);
 extern "C" void func_0090E200(O_0090E200* self) {
     func_0023B040(self, self->p9B8, self->u4D0);
     if (self->i9A0 == 0) {
@@ -56,7 +56,7 @@ extern "C" void func_0090E200(O_0090E200* self) {
         }
     }
     {
-        C_008621F8 pos = func_001F9D00(self->v24());
+        CVector_ENM_DAY pos = func_001F9D00(self->v24());
         func_00388EA0(self->u9C4, pos);
     }
     f32 lim = D_00872F48->f168;

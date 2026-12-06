@@ -4,24 +4,24 @@
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008D9310 (232 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: state helper (state, owner): state+4=0; owner+2616=0; state+8=0; func_00278B10(owner, f32 +0x510,
-// +0x514,+0x518); func_008D1ED0(owner,39,1,1.0f,D_00870468); func_008D2FA0(owner); vector temporary v (vptr C_00866548) copied
+// +0x514,+0x518); func_008D1ED0(owner,39,1,1.0f,D_00870468); func_008D2FA0(owner); vector temporary v (vptr CVector_ENM_NIGH) copied
 // from owner+0x520; v.y += D_00870490; func_008D4B80(owner,41,1,&v); second copy; func_008D1AD0(owner,7342); owner u8 +2591=1;
 // func_008D22E0(owner,2). TENTATIVE roles. 232 bytes.
 // SYMBOL: CStateCreepOut_vfunc00_ENM_NIGH
 #include "common.h"
 extern "C" void func_001F9760(void* self, const void* v);
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    C_00866548(const void* v) { func_001F9760(this, v); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(const void* v) { func_001F9760(this, v); }
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
 void func_00278B10(void* o, f32 x, f32 y, f32 z);
 void func_008D1ED0(void* o, s32 a, s32 b, f32 f, f32 g);
 void func_008D2FA0(void* o);
-void func_008D4B80(void* o, s32 a, s32 b, const C_00866548* v);
+void func_008D4B80(void* o, s32 a, s32 b, const CVector_ENM_NIGH* v);
 void func_008D1AD0(void* o, s32 a);
 void func_008D22E0(void* o, s32 a);
 extern f32 D_00870468;
@@ -34,10 +34,10 @@ extern "C" void CStateCreepOut_vfunc00_ENM_NIGH(u32* self, u8* o) {
     func_00278B10(o, *(f32*)(o + 0x510), *(f32*)(o + 0x514), *(f32*)(o + 0x518));
     func_008D1ED0(o, 39, 1, 1.0f, D_00870468);
     func_008D2FA0(o);
-    C_00866548 v(o + 0x520);
+    CVector_ENM_NIGH v(o + 0x520);
     v.y = v.y + D_00870490;
     func_008D4B80(o, 41, 1, &v);
-    C_00866548 w(o + 0x520);
+    CVector_ENM_NIGH w(o + 0x520);
     func_008D1AD0(o, 7342);
     o[2591] = 1;
     func_008D22E0(o, 2);

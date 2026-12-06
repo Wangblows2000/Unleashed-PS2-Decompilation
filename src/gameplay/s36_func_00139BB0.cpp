@@ -9,12 +9,12 @@ class CD_SQRefCounted {
 public:
     virtual ~CD_SQRefCounted();
 };
-class C_0084B100 : public CD_SQRefCounted {
+class SQFunctionProto : public CD_SQRefCounted {
 public:
     char pad[8];
     Hd36 a;
     Hd36 b;
-    virtual ~C_0084B100();
+    virtual ~SQFunctionProto();
     void operator delete(void* p) { func_000D6BF0(p); }
 };
-C_0084B100::~C_0084B100() {}
+SQFunctionProto::~SQFunctionProto() {}

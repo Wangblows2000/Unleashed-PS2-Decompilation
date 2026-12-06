@@ -20,18 +20,18 @@
     "__ct__11CC_009981E0Fv": "0x009981E0",
     "__ct__11CC_009983D0Fv": "0x009983D0",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0086EEA0": "0x0086EEA0",
-    "__vt__10C_0086EEC0": "0x0086EEC0",
     "__vt__10C_0086EEE0": "0x0086EEE0",
     "__vt__10C_0086EF00": "0x0086EF00",
-    "__vt__10C_0086EF20": "0x0086EF20",
-    "__vt__10C_0086EF40": "0x0086EF40",
-    "__vt__10C_0086EFF0": "0x0086EFF0",
-    "__vt__10C_0086F000": "0x0086F000",
-    "__vt__10C_0086F010": "0x0086F010",
-    "__vt__10C_0086F030": "0x0086F030",
     "__vt__10C_0086F050": "0x0086F050",
-    "__vt__10C_0086F070": "0x0086F070",
+    "__vt__22std_bad_alloc_GAIA_2ND": "0x0086EFF0",
+    "__vt__22std_exception_GAIA_2ND": "0x0086F000",
+    "__vt__25CDarkGaiaSecondCamCngBase": "0x0086F070",
+    "__vt__37boost_detail_sp_counted_base_GAIA_2ND": "0x0086F030",
+    "__vt__40boost_detail_sp_counted_impl_p_CEmptyCam": "0x0086F010",
+    "__vt__44boost_detail_sp_counted_impl_p_CSSonicFlyCam": "0x0086EF40",
+    "__vt__52boost_detail_sp_counted_impl_p_CSSonicFlyAtkStartCam": "0x0086EF20",
+    "__vt__56boost_detail_sp_counted_impl_p_CDarkGaiaSecondOpenEyeCam": "0x0086EEC0",
+    "__vt__56boost_detail_sp_counted_impl_p_CDarkGaiaSecondRockHitCam": "0x0086EEA0",
     "func_000D15C0": "0x000D15C0",
     "func_00985540": "0x00985540"
   },
@@ -54,12 +54,12 @@
     {
       "offset": "0x80",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F070"
+      "symbol": "__vt__25CDarkGaiaSecondCamCngBase"
     },
     {
       "offset": "0x88",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F070"
+      "symbol": "__vt__25CDarkGaiaSecondCamCngBase"
     },
     {
       "offset": "0x84",
@@ -79,32 +79,32 @@
     {
       "offset": "0xb4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F030"
+      "symbol": "__vt__37boost_detail_sp_counted_base_GAIA_2ND"
     },
     {
       "offset": "0xbc",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F030"
+      "symbol": "__vt__37boost_detail_sp_counted_base_GAIA_2ND"
     },
     {
       "offset": "0xc4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F010"
+      "symbol": "__vt__40boost_detail_sp_counted_impl_p_CEmptyCam"
     },
     {
       "offset": "0xcc",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F010"
+      "symbol": "__vt__40boost_detail_sp_counted_impl_p_CEmptyCam"
     },
     {
       "offset": "0x104",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086EFF0"
+      "symbol": "__vt__22std_bad_alloc_GAIA_2ND"
     },
     {
       "offset": "0x10c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086EFF0"
+      "symbol": "__vt__22std_bad_alloc_GAIA_2ND"
     },
     {
       "offset": "0x110",
@@ -114,12 +114,12 @@
     {
       "offset": "0x118",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F000"
+      "symbol": "__vt__22std_exception_GAIA_2ND"
     },
     {
       "offset": "0x11c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F000"
+      "symbol": "__vt__22std_exception_GAIA_2ND"
     },
     {
       "offset": "0x12c",
@@ -144,32 +144,32 @@
     {
       "offset": "0x240",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F030"
+      "symbol": "__vt__37boost_detail_sp_counted_base_GAIA_2ND"
     },
     {
       "offset": "0x248",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F030"
+      "symbol": "__vt__37boost_detail_sp_counted_base_GAIA_2ND"
     },
     {
       "offset": "0x250",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086EF40"
+      "symbol": "__vt__44boost_detail_sp_counted_impl_p_CSSonicFlyCam"
     },
     {
       "offset": "0x258",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086EF40"
+      "symbol": "__vt__44boost_detail_sp_counted_impl_p_CSSonicFlyCam"
     },
     {
       "offset": "0x290",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086EFF0"
+      "symbol": "__vt__22std_bad_alloc_GAIA_2ND"
     },
     {
       "offset": "0x298",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086EFF0"
+      "symbol": "__vt__22std_bad_alloc_GAIA_2ND"
     },
     {
       "offset": "0x29c",
@@ -179,12 +179,12 @@
     {
       "offset": "0x2a4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F000"
+      "symbol": "__vt__22std_exception_GAIA_2ND"
     },
     {
       "offset": "0x2a8",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F000"
+      "symbol": "__vt__22std_exception_GAIA_2ND"
     },
     {
       "offset": "0x2b8",
@@ -209,32 +209,32 @@
     {
       "offset": "0x3cc",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F030"
+      "symbol": "__vt__37boost_detail_sp_counted_base_GAIA_2ND"
     },
     {
       "offset": "0x3d4",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F030"
+      "symbol": "__vt__37boost_detail_sp_counted_base_GAIA_2ND"
     },
     {
       "offset": "0x3dc",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086EF20"
+      "symbol": "__vt__52boost_detail_sp_counted_impl_p_CSSonicFlyAtkStartCam"
     },
     {
       "offset": "0x3e4",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086EF20"
+      "symbol": "__vt__52boost_detail_sp_counted_impl_p_CSSonicFlyAtkStartCam"
     },
     {
       "offset": "0x41c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086EFF0"
+      "symbol": "__vt__22std_bad_alloc_GAIA_2ND"
     },
     {
       "offset": "0x424",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086EFF0"
+      "symbol": "__vt__22std_bad_alloc_GAIA_2ND"
     },
     {
       "offset": "0x428",
@@ -244,12 +244,12 @@
     {
       "offset": "0x430",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F000"
+      "symbol": "__vt__22std_exception_GAIA_2ND"
     },
     {
       "offset": "0x434",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F000"
+      "symbol": "__vt__22std_exception_GAIA_2ND"
     },
     {
       "offset": "0x444",
@@ -274,12 +274,12 @@
     {
       "offset": "0x558",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F030"
+      "symbol": "__vt__37boost_detail_sp_counted_base_GAIA_2ND"
     },
     {
       "offset": "0x560",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F030"
+      "symbol": "__vt__37boost_detail_sp_counted_base_GAIA_2ND"
     },
     {
       "offset": "0x568",
@@ -294,12 +294,12 @@
     {
       "offset": "0x5a8",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086EFF0"
+      "symbol": "__vt__22std_bad_alloc_GAIA_2ND"
     },
     {
       "offset": "0x5b0",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086EFF0"
+      "symbol": "__vt__22std_bad_alloc_GAIA_2ND"
     },
     {
       "offset": "0x5b4",
@@ -309,12 +309,12 @@
     {
       "offset": "0x5bc",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F000"
+      "symbol": "__vt__22std_exception_GAIA_2ND"
     },
     {
       "offset": "0x5c0",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F000"
+      "symbol": "__vt__22std_exception_GAIA_2ND"
     },
     {
       "offset": "0x5d0",
@@ -339,12 +339,12 @@
     {
       "offset": "0x6e4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F030"
+      "symbol": "__vt__37boost_detail_sp_counted_base_GAIA_2ND"
     },
     {
       "offset": "0x6ec",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F030"
+      "symbol": "__vt__37boost_detail_sp_counted_base_GAIA_2ND"
     },
     {
       "offset": "0x6f4",
@@ -359,12 +359,12 @@
     {
       "offset": "0x734",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086EFF0"
+      "symbol": "__vt__22std_bad_alloc_GAIA_2ND"
     },
     {
       "offset": "0x73c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086EFF0"
+      "symbol": "__vt__22std_bad_alloc_GAIA_2ND"
     },
     {
       "offset": "0x740",
@@ -374,12 +374,12 @@
     {
       "offset": "0x748",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F000"
+      "symbol": "__vt__22std_exception_GAIA_2ND"
     },
     {
       "offset": "0x74c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F000"
+      "symbol": "__vt__22std_exception_GAIA_2ND"
     },
     {
       "offset": "0x75c",
@@ -404,32 +404,32 @@
     {
       "offset": "0x870",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F030"
+      "symbol": "__vt__37boost_detail_sp_counted_base_GAIA_2ND"
     },
     {
       "offset": "0x878",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F030"
+      "symbol": "__vt__37boost_detail_sp_counted_base_GAIA_2ND"
     },
     {
       "offset": "0x880",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086EEC0"
+      "symbol": "__vt__56boost_detail_sp_counted_impl_p_CDarkGaiaSecondOpenEyeCam"
     },
     {
       "offset": "0x888",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086EEC0"
+      "symbol": "__vt__56boost_detail_sp_counted_impl_p_CDarkGaiaSecondOpenEyeCam"
     },
     {
       "offset": "0x8c0",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086EFF0"
+      "symbol": "__vt__22std_bad_alloc_GAIA_2ND"
     },
     {
       "offset": "0x8c8",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086EFF0"
+      "symbol": "__vt__22std_bad_alloc_GAIA_2ND"
     },
     {
       "offset": "0x8cc",
@@ -439,12 +439,12 @@
     {
       "offset": "0x8d4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F000"
+      "symbol": "__vt__22std_exception_GAIA_2ND"
     },
     {
       "offset": "0x8d8",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F000"
+      "symbol": "__vt__22std_exception_GAIA_2ND"
     },
     {
       "offset": "0x8e8",
@@ -469,32 +469,32 @@
     {
       "offset": "0x9fc",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F030"
+      "symbol": "__vt__37boost_detail_sp_counted_base_GAIA_2ND"
     },
     {
       "offset": "0xa04",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F030"
+      "symbol": "__vt__37boost_detail_sp_counted_base_GAIA_2ND"
     },
     {
       "offset": "0xa0c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086EEA0"
+      "symbol": "__vt__56boost_detail_sp_counted_impl_p_CDarkGaiaSecondRockHitCam"
     },
     {
       "offset": "0xa14",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086EEA0"
+      "symbol": "__vt__56boost_detail_sp_counted_impl_p_CDarkGaiaSecondRockHitCam"
     },
     {
       "offset": "0xa4c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086EFF0"
+      "symbol": "__vt__22std_bad_alloc_GAIA_2ND"
     },
     {
       "offset": "0xa54",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086EFF0"
+      "symbol": "__vt__22std_bad_alloc_GAIA_2ND"
     },
     {
       "offset": "0xa58",
@@ -504,12 +504,12 @@
     {
       "offset": "0xa60",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F000"
+      "symbol": "__vt__22std_exception_GAIA_2ND"
     },
     {
       "offset": "0xa64",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F000"
+      "symbol": "__vt__22std_exception_GAIA_2ND"
     },
     {
       "offset": "0xa74",
@@ -1004,11 +1004,11 @@
     "executable_sha256": "2e7fe453d1e08b219a25aa2966cde5c5d3ef58bce877ebbc82a3f013b6683332",
     "original_bytes_sha256": "17ac82e05ea55d4d395b7cfc05ea2b1a5571b69938e8640137e2abbaaab50988",
     "source": "src/overlays/t56_func_009897D0.cpp",
-    "source_sha256": "4ae214f681f7a1a6863471f1a870fae5af4e8e09e17339d70bfb68ccd16884c0",
+    "source_sha256": "1a7d80b11c7dfe4309155b7f6da3dbc32777dbd21b7f1cd035db5caad4047b08",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "10f2cc321ad8eef461b184b393aaa60816f789367163ef874af8126887b66a0a",
+    "object_sha256": "71a7a8174ac4c692c9b4f6e26f3e23e5969287db201bb07979f803f51821dee5",
     "compiled_function_sha256": "9bfb2494678344f0af3894ba3bfa1ad23c6cc2d916cc70d8ef6126dceec33e72"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

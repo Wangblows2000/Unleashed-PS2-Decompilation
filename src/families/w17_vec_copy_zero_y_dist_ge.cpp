@@ -3,21 +3,21 @@
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008DFA50 (140 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: copy the vector at self+1312 into a temporary (vptr C_00866548, copy via func_001F9760); if flag,
+// Family template: copy the vector at self+1312 into a temporary (vptr CVector_ENM_NIGH, copy via func_001F9760); if flag,
 // zero temp.y and out->y; return thr <= func_001F94F0(out, temp). TENTATIVE roles. 140 bytes.
 // SYMBOL: func_008DFA50
 #include "common.h"
 extern "C" void func_001F9760(void* self, const void* v);
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    C_00866548(const void* v) { func_001F9760(this, v); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(const void* v) { func_001F9760(this, v); }
+    virtual ~CVector_ENM_NIGH() {}
 };
-extern "C" f32 func_001F94F0(void* pos, const C_00866548& v);
-extern "C" bool func_008DFA50(u8* self, C_00866548* out, f32 thr, s32 flag) {
-    C_00866548 v(self + 1312);
+extern "C" f32 func_001F94F0(void* pos, const CVector_ENM_NIGH& v);
+extern "C" bool func_008DFA50(u8* self, CVector_ENM_NIGH* out, f32 thr, s32 flag) {
+    CVector_ENM_NIGH v(self + 1312);
     if (flag) {
         v.y = 0;
         out->y = 0;

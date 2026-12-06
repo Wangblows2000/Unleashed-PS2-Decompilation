@@ -1,8 +1,8 @@
 /* w22: ENM_DAY 0x008DB6D0. Initialiser: a run of helper calls and virtual calls (vslots 37, 19, 38, 49; vptr +0x1C), points +0x594/+0x598 at +0x5A0 and copies f32 +0xAC8 to +0xA8C. Roles TENTATIVE. */
 #include "common.h"
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 struct W22Base { u8 unk0[0x1C]; };
@@ -54,14 +54,14 @@ struct W22S : W22Base {
 };
 extern "C" u32 D_0087294C;
 extern "C" void func_008CF460(void* self, s32 a, u32 b);
-extern "C" C_008621F8 func_001F9D00(void* p);
-extern "C" void func_00278330(void* a, void* b, const C_008621F8& c, void* d, f32 x, f32 y);
+extern "C" CVector_ENM_DAY func_001F9D00(void* p);
+extern "C" void func_00278330(void* a, void* b, const CVector_ENM_DAY& c, void* d, f32 x, f32 y);
 extern "C" void* func_001F7C90(s32 a, s32 b);
 extern "C" void func_008CF2F0(void* self, void* a);
 extern "C" void func_008DB6D0(W22S* self) {
     func_008CF460(self, 9, D_0087294C);
     {
-        C_008621F8 t = func_001F9D00(self->unk4D0);
+        CVector_ENM_DAY t = func_001F9D00(self->unk4D0);
         func_00278330(self, self, t, (u8*)self + 0x530, self->unk9D4, self->unkABC);
     }
     func_008CF2F0(self, func_001F7C90(1, 9));

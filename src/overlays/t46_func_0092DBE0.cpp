@@ -67,9 +67,9 @@ struct UnkSharedPtr {
 };
 #endif
 struct CO_008D2510_008D3660 { u32 unk0, unk4, unk8; CO_008D2510_008D3660(u32 a); ~CO_008D2510_008D3660(); };
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x, y, z;
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 class UnkVirt_0092DBE0 {
 public:

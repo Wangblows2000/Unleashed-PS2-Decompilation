@@ -1,8 +1,8 @@
 /* w22: ENM_DAY 0x008FCE30. Owner setup: assigns a name from owner+0xAE0, copies three floats from the owner's parameter block, picks a vslot-26 argument from func_008F2030(owner) and flags the owner. Roles TENTATIVE. */
 #include "common.h"
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 struct W22Param { u8 unk0[0x14]; f32 unk14; f32 unk18; f32 unk1C; };
@@ -38,13 +38,13 @@ struct W22O : W22Base {
     u8 unk20[0xAA8 - 0x20];
     u32 unkAA8;
     u8 unkAAC[0xAE0 - 0xAAC];
-    C_008621F8 unkAE0;
+    CVector_ENM_DAY unkAE0;
     u8 unkAF0[0xC34 - 0xAF0];
     W22Param* unkC34;
 };
 struct W22S { u8 unk0[0x5C]; f32 unk5C; u8 unk60[0x70 - 0x60]; u32 unk70; u8 unk74[0x80 - 0x74]; f32 unk80; f32 unk84; u32 unk88; };
 extern "C" W22O* func_00164070(void* a);
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
 extern "C" s32 func_008F2030(void* a);
 extern "C" void EnmEggFighterShield_CStateSideSlideAppear_vfunc04_ENM_DAY(W22S* self) {
     W22O* o = func_00164070(self);

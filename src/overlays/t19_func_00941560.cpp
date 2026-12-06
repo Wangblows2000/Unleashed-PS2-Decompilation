@@ -66,19 +66,19 @@ struct UnkSharedPtr {
     void reset() { UnkSharedPtr().swap(*this); }
 };
 #endif
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct M48 { char b[0x48]; };
 struct Q10 { f32 a, b, c, d; };
 struct CO_008D6760_008D7720 { u32 unk0, unk4, unk8; CO_008D6760_008D7720(const void* a); ~CO_008D6760_008D7720(); };
 extern "C" u8 D_0097E8B8[];
-extern "C" C_00866548 func_008D0250(void* a, void* b);
+extern "C" CVector_ENM_NIGH func_008D0250(void* a, void* b);
 extern "C" void func_009416B0(M48* m, void* s);
-extern "C" C_00866548 func_001F9D00(const M48* m);
-extern "C" void func_00278B40(void* s, const C_00866548& v);
+extern "C" CVector_ENM_NIGH func_001F9D00(const M48* m);
+extern "C" void func_00278B40(void* s, const CVector_ENM_NIGH& v);
 extern "C" Q10 func_001F8B90(const M48* m);
 extern "C" void func_00278BB0(void* s, const Q10& q);
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D6760_008D7720& a, f32 f);

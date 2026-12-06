@@ -1,16 +1,16 @@
 #include "common.h"
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    C_008621F8(const C_008621F8& o);
-    C_008621F8(const void* p);
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    CVector_ENM_DAY(const CVector_ENM_DAY& o);
+    CVector_ENM_DAY(const void* p);
+    virtual ~CVector_ENM_DAY() {}
 };
-extern "C" void func_001F9760(C_008621F8* d, const C_008621F8* s);
-extern "C" void func_00517E30(C_008621F8* d, const void* p);
-inline C_008621F8::C_008621F8(const C_008621F8& o) { func_001F9760(this, &o); }
-inline C_008621F8::C_008621F8(const void* p) { func_00517E30(this, p); }
+extern "C" void func_001F9760(CVector_ENM_DAY* d, const CVector_ENM_DAY* s);
+extern "C" void func_00517E30(CVector_ENM_DAY* d, const void* p);
+inline CVector_ENM_DAY::CVector_ENM_DAY(const CVector_ENM_DAY& o) { func_001F9760(this, &o); }
+inline CVector_ENM_DAY::CVector_ENM_DAY(const void* p) { func_00517E30(this, p); }
 struct M4 {
     u8 b[0x40];
     M4(const M4& o);
@@ -24,7 +24,7 @@ struct Ent {
     u8 pad1[3];
     u32 t;
     u8 pad8[0x20 - 8];
-    C_008621F8 pos;
+    CVector_ENM_DAY pos;
     u8 pad30[0x40 - 0x30];
     f32 f40;
     u8 pad44[0x50 - 0x44];
@@ -44,18 +44,18 @@ extern "C" f32 func_008DE3A0(O8DD050* self);
 extern "C" f32 func_008DE3C0(O8DD050* self);
 extern "C" f32 func_008DE3E0(O8DD050* self);
 extern "C" void func_001F7FF0(M4* m);
-extern "C" void func_001F9D70(M4* m, const C_008621F8* v);
+extern "C" void func_001F9D70(M4* m, const CVector_ENM_DAY* v);
 extern "C" void func_001F9E60(M4* m);
 extern "C" void func_005316E0(s32 a, f32 r, f32 g, f32 b);
 extern "C" void func_00531760(s32 a);
 extern "C" void func_000D9530(void* p);
-extern "C" C_008621F8 func_008DD2E0(Ent* e);
-extern "C" void func_001FA070(M4* m, const C_008621F8* v);
-extern "C" C_008621F8 func_008D0AE0(const C_008621F8& a, const C_008621F8& b);
+extern "C" CVector_ENM_DAY func_008DD2E0(Ent* e);
+extern "C" void func_001FA070(M4* m, const CVector_ENM_DAY* v);
+extern "C" CVector_ENM_DAY func_008D0AE0(const CVector_ENM_DAY& a, const CVector_ENM_DAY& b);
 extern "C" M4 func_001FA2C0(s32 a);
-extern "C" C_008621F8 func_008D5DE0(const M4& m, const C_008621F8& v);
-extern "C" C_008621F8 func_008CF260(const C_008621F8& a, const C_008621F8& b);
-extern "C" C_008621F8 func_008D0870(const C_008621F8& a, const C_008621F8& b);
+extern "C" CVector_ENM_DAY func_008D5DE0(const M4& m, const CVector_ENM_DAY& v);
+extern "C" CVector_ENM_DAY func_008CF260(const CVector_ENM_DAY& a, const CVector_ENM_DAY& b);
+extern "C" CVector_ENM_DAY func_008D0870(const CVector_ENM_DAY& a, const CVector_ENM_DAY& b);
 extern "C" void func_00531710(s32 a, f32 f);
 extern "C" void func_000D9CF0(M4* m, void* p, s32 a, s32 b);
 extern "C" void EnmEggFlameCyclone_vfunc05_ENM_DAY(O8DD050* self) {
@@ -65,7 +65,7 @@ extern "C" void EnmEggFlameCyclone_vfunc05_ENM_DAY(O8DD050* self) {
     M4 view(D_007C2DE0);
     M4 m(D_007C2DE0);
     func_001F7FF0(&view);
-    func_001F9D70(&view, &C_008621F8(0.0f, 0.0f, 0.0f));
+    func_001F9D70(&view, &CVector_ENM_DAY(0.0f, 0.0f, 0.0f));
     func_001F9E60(&view);
     func_005316E0(1, r, g, b);
     func_00531760(1);
@@ -75,10 +75,10 @@ extern "C" void EnmEggFlameCyclone_vfunc05_ENM_DAY(O8DD050* self) {
         if (b) {
             m = view;
             func_001FA070(&m, &func_008DD2E0(&self->ents[i]));
-            C_008621F8 pos(self->ents[i].pos);
+            CVector_ENM_DAY pos(self->ents[i].pos);
             if (self->unk214) {
-                C_008621F8 c(self->unk17C);
-                C_008621F8 d = func_008D0AE0(pos, c);
+                CVector_ENM_DAY c(self->unk17C);
+                CVector_ENM_DAY d = func_008D0AE0(pos, c);
                 M4 rot = func_001FA2C0((s32)(182.04445f * (self->unk210 * (f32)self->ents[i].t)));
                 func_008CF260(d, func_008D5DE0(rot, d));
                 func_008CF260(pos, func_008D0870(c, d));

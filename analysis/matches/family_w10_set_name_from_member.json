@@ -2,7 +2,7 @@
  "template": "src/templates/w10_set_name_from_member.cpp",
  "template_sha256": "1bfb8f899b3f27b27cf2d073d09d1b19e01c13785b9f037d10f4c82a5cc3dae8",
  "generated_source": "src/families/w10_set_name_from_member.cpp",
- "generated_source_sha256": "87a5626fe3ab8a3792389d3efe10cad0ec6749e95ed53c83cb5d4f097de29517",
+ "generated_source_sha256": "def70c2cb9378b96a178b845ef5303376621fa61777c7fb3d46594a1e0b3ea5d",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,7 +22,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "func_001F9760": "0x001F9760",
     "func_008CF260": "0x008CF260"
    },
@@ -41,7 +41,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "func_001F9760": "0x001F9760",
     "func_008CF260": "0x008CF260"
    },
@@ -60,7 +60,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "func_001F9760": "0x001F9760",
     "func_008CF260": "0x008CF260"
    },
@@ -79,7 +79,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "func_001F9760": "0x001F9760",
     "func_008CF260": "0x008CF260"
    },
@@ -98,7 +98,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "func_001F9760": "0x001F9760",
     "func_008CF260": "0x008CF260"
    },
@@ -117,7 +117,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "func_001F9760": "0x001F9760",
     "func_008CF260": "0x008CF260"
    },
@@ -136,7 +136,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "func_001F9760": "0x001F9760",
     "func_008CF260": "0x008CF260"
    },

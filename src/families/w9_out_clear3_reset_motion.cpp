@@ -4,14 +4,14 @@
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008DC780 (92 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (TENTATIVE): out->unk4 = out->unkC = out->unk8 = 0; func_008D0250(o + 3264, D_007C2DD0) (zero vector
-// assign, result with vptr C_00866548 discarded); func_008D1D70(o, 42, 0). Names UNKNOWN.
+// assign, result with vptr CVector_ENM_NIGH discarded); func_008D1D70(o, 42, 0). Names UNKNOWN.
 // SYMBOL: CStateEscape_vfunc00_ENM_NIGH
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct W9Out {
     u32 unk0;
@@ -20,8 +20,8 @@ struct W9Out {
     u32 unkC;
 };
 extern "C" {
-extern C_00866548 D_007C2DD0;
-C_00866548 func_008D0250(void* dst, const C_00866548& v);
+extern CVector_ENM_NIGH D_007C2DD0;
+CVector_ENM_NIGH func_008D0250(void* dst, const CVector_ENM_NIGH& v);
 void func_008D1D70(void* o, s32 id, s32 a);
 }
 extern "C" void CStateEscape_vfunc00_ENM_NIGH(W9Out* out, u8* o) {

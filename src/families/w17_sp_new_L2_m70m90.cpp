@@ -12,9 +12,9 @@ extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_008F4050 {
     u32 unk0[3];
 };
-struct C_00866548 : W10SpMemData_008F4050 {
-    C_00866548() { func_001F94C0(this); }
-    virtual ~C_00866548();
+struct CVector_ENM_NIGH : W10SpMemData_008F4050 {
+    CVector_ENM_NIGH() { func_001F94C0(this); }
+    virtual ~CVector_ENM_NIGH();
 };
 struct CC_00163E30 {
     CC_00163E30();
@@ -29,9 +29,9 @@ struct CStateMachine_EnmKillerBee_CState : CC_00163E30 {
 };
 struct EnmKillerBee_CStateDamage : CStateMachine_EnmKillerBee_CState {
     u8 pad70[0x6C];
-    C_00866548 m70;
+    CVector_ENM_NIGH m70;
     u8 pad90[0x10];
-    C_00866548 m90;
+    CVector_ENM_NIGH m90;
 #if 160 - 0xA0 > 0
     u8 tail[160 - 0xA0];
 #endif
@@ -89,9 +89,9 @@ extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_0096BCE0 {
     u32 unk0[3];
 };
-struct C_00866548 : W10SpMemData_0096BCE0 {
-    C_00866548() { func_001F94C0(this); }
-    virtual ~C_00866548();
+struct CVector_ENM_NIGH : W10SpMemData_0096BCE0 {
+    CVector_ENM_NIGH() { func_001F94C0(this); }
+    virtual ~CVector_ENM_NIGH();
 };
 struct CC_00163E30 {
     CC_00163E30();
@@ -106,9 +106,9 @@ struct CStateMachine_EnmSpooky_CState : CC_00163E30 {
 };
 struct EnmSpooky_CStateDamage : CStateMachine_EnmSpooky_CState {
     u8 pad70[0x6C];
-    C_00866548 m70;
+    CVector_ENM_NIGH m70;
     u8 pad90[0x10];
-    C_00866548 m90;
+    CVector_ENM_NIGH m90;
 #if 160 - 0xA0 > 0
     u8 tail[160 - 0xA0];
 #endif

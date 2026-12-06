@@ -1,10 +1,10 @@
 #include "common.h"
 extern "C" void func_001F9760(void* d, const void* s);
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548(const C_00866548& o) { func_001F9760(this, &o); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(const CVector_ENM_NIGH& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_NIGH() {}
 };
 class UnkVirt_008E9B50_B {
 public:
@@ -31,7 +31,7 @@ void func_002AF400(void* p, s32 f);
 void func_00539F80(void* obj, void* dtor, void* chain);
 s32 func_002AF860(void* m, s32 id);
 void func_002AFBD0(void* m, s32 id);
-void func_002C5D30(s32 id, const C_00866548& v, s32 a, s32 b, f32 k);
+void func_002C5D30(s32 id, const CVector_ENM_NIGH& v, s32 a, s32 b, f32 k);
 void func_008D7790(void* p);
 void DisplayerBase_Destruct(void* p, s32 a);
 void Enemy_Destruct(void* p, s32 a);
@@ -53,7 +53,7 @@ extern "C" u8* EnmDarkFloatCannonShot_Destruct_ENM_NIGH(u8* self, s16 flag) {
         *(void**)(self + 0x1C) = D_00866FC0;
         *(void**)(self + 0x48) = D_00866FF0;
         {
-        C_00866548 v(*(C_00866548*)(self + 0x520));
+        CVector_ENM_NIGH v(*(CVector_ENM_NIGH*)(self + 0x520));
         func_002C5D30(0x83DAE, v, 0, 0, 500.0f);
         if (func_002AF860(GetMgr(), *(s32*)(self + 0x700))) {
             func_002AFBD0(GetMgr(), *(s32*)(self + 0x700));
@@ -87,19 +87,19 @@ extern "C" u8* EnmDarkFloatCannonShot_Destruct_ENM_NIGH(u8* self, s16 flag) {
             }
         }
         }
-        ((C_00866548*)(self + 0x6F0))->C_00866548::~C_00866548();
-        ((C_00866548*)(self + 0x6E0))->C_00866548::~C_00866548();
-        ((C_00866548*)(self + 0x6D0))->C_00866548::~C_00866548();
-        ((C_00866548*)(self + 0x6C0))->C_00866548::~C_00866548();
-        ((C_00866548*)(self + 0x6B0))->C_00866548::~C_00866548();
-        ((C_00866548*)(self + 0x6A0))->C_00866548::~C_00866548();
+        ((CVector_ENM_NIGH*)(self + 0x6F0))->CVector_ENM_NIGH::~CVector_ENM_NIGH();
+        ((CVector_ENM_NIGH*)(self + 0x6E0))->CVector_ENM_NIGH::~CVector_ENM_NIGH();
+        ((CVector_ENM_NIGH*)(self + 0x6D0))->CVector_ENM_NIGH::~CVector_ENM_NIGH();
+        ((CVector_ENM_NIGH*)(self + 0x6C0))->CVector_ENM_NIGH::~CVector_ENM_NIGH();
+        ((CVector_ENM_NIGH*)(self + 0x6B0))->CVector_ENM_NIGH::~CVector_ENM_NIGH();
+        ((CVector_ENM_NIGH*)(self + 0x6A0))->CVector_ENM_NIGH::~CVector_ENM_NIGH();
         DisplayerBase_Destruct(self + 0x660, -1);
-        ((C_00866548*)(self + 0x650))->C_00866548::~C_00866548();
+        ((CVector_ENM_NIGH*)(self + 0x650))->CVector_ENM_NIGH::~CVector_ENM_NIGH();
         if (self + 0x5A0) {
-            ((C_00866548*)(self + 0x610))->C_00866548::~C_00866548();
-            ((C_00866548*)(self + 0x600))->C_00866548::~C_00866548();
+            ((CVector_ENM_NIGH*)(self + 0x610))->CVector_ENM_NIGH::~CVector_ENM_NIGH();
+            ((CVector_ENM_NIGH*)(self + 0x600))->CVector_ENM_NIGH::~CVector_ENM_NIGH();
             if (self + 0x5A0) {
-                ((C_00866548*)(self + 0x5B0))->C_00866548::~C_00866548();
+                ((CVector_ENM_NIGH*)(self + 0x5B0))->CVector_ENM_NIGH::~CVector_ENM_NIGH();
             }
         }
         Enemy_Destruct(self, 0);

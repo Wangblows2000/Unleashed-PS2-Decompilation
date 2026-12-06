@@ -2,7 +2,7 @@
  "template": "src/templates/w17_sp_new_L2_m70m80.cpp",
  "template_sha256": "b4efd8fb27e16d3022e6d2120d3b0fa8623e1ce3b2b53167d0509d1aa5dc7061",
  "generated_source": "src/families/w17_sp_new_L2_m70m80.cpp",
- "generated_source_sha256": "9c57a9e0383fd0869e887cae087cdb56d4b4d141ca9bc3dffa67ca8fed5fbb28",
+ "generated_source_sha256": "7cac4b089dce834571ea34af39b2b60d67112079bac713ee5501508a97f87ce9",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -52,7 +52,7 @@
    "symbols": {
     "__ct__11CC_00163E30Fv": "0x00163E30",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__22std_bad_alloc_ENM_NIGH": "0x008664F0",
     "__vt__22std_exception_ENM_NIGH": "0x00866500",
     "__vt__29EnmDarkFloatCannon_CStateWalk": "0x00867210",
@@ -80,7 +80,7 @@
    "symbols": {
     "__ct__11CC_00163E30Fv": "0x00163E30",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__22std_bad_alloc_ENM_NIGH": "0x008664F0",
     "__vt__22std_exception_ENM_NIGH": "0x00866500",
     "__vt__24EnmKillerBee_CStateSpawn": "0x00867760",
@@ -108,7 +108,7 @@
    "symbols": {
     "__ct__11CC_00163E30Fv": "0x00163E30",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__22std_bad_alloc_ENM_NIGH": "0x008664F0",
     "__vt__22std_exception_ENM_NIGH": "0x00866500",
     "__vt__26EnmThunderFloat_CStateWalk": "0x00867D30",
@@ -136,7 +136,7 @@
    "symbols": {
     "__ct__11CC_00163E30Fv": "0x00163E30",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__22std_bad_alloc_ENM_NIGH": "0x008664F0",
     "__vt__22std_exception_ENM_NIGH": "0x00866500",
     "__vt__29EnmDarkFloatNormal_CStateWalk": "0x00866C40",

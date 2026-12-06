@@ -1,12 +1,12 @@
 #include "common.h"
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548(const C_00866548& o);
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(const CVector_ENM_NIGH& o);
+    virtual ~CVector_ENM_NIGH() {}
 };
-extern "C" void func_001F9760(C_00866548* d, const C_00866548* s);
-inline C_00866548::C_00866548(const C_00866548& o) { func_001F9760(this, &o); }
+extern "C" void func_001F9760(CVector_ENM_NIGH* d, const CVector_ENM_NIGH* s);
+inline CVector_ENM_NIGH::CVector_ENM_NIGH(const CVector_ENM_NIGH& o) { func_001F9760(this, &o); }
 extern "C" void func_001FA490(void* d, const void* s);
 struct Mtx {
     u8 b[0x40];
@@ -25,9 +25,9 @@ public:
 class O : public UnkVirt_0090CCA0 {
 public:
     char p0[0x520 - 0x20];
-    C_00866548 v520;
+    CVector_ENM_NIGH v520;
     char p1[0x9E0 - 0x530]; s32 f9E0;
-    char p2[0xD00 - 0x9E4]; C_00866548 vD00;
+    char p2[0xD00 - 0x9E4]; CVector_ENM_NIGH vD00;
     char p3[0xD88 - 0xD10]; s32 fD88;
 };
 struct St {
@@ -51,15 +51,15 @@ O* func_00164070(St* st);
 void func_00909BE0(O* o);
 void func_00909DD0(O* o, s32 a);
 void func_00909EB0(O* o, s32 a, s32 b, s32 c, f32 t);
-void func_00278B40(O* o, C_00866548* v);
+void func_00278B40(O* o, CVector_ENM_NIGH* v);
 void func_001FA090(Mtx* m, f32 x, f32 y, f32 z);
 }
-extern "C" C_00866548 func_008D0250(C_00866548* a, const C_00866548& b);
-extern "C" C_00866548 func_001F9D00(const Mtx& m);
-extern "C" C_00866548 func_001F9CF0(const Mtx& m);
-extern "C" C_00866548 func_008D29B0(const C_00866548& v, f32 s);
-extern "C" C_00866548 func_008D1D10(const C_00866548& a, const C_00866548& b);
-extern "C" void func_001F9D70(Mtx* m, const C_00866548& v);
+extern "C" CVector_ENM_NIGH func_008D0250(CVector_ENM_NIGH* a, const CVector_ENM_NIGH& b);
+extern "C" CVector_ENM_NIGH func_001F9D00(const Mtx& m);
+extern "C" CVector_ENM_NIGH func_001F9CF0(const Mtx& m);
+extern "C" CVector_ENM_NIGH func_008D29B0(const CVector_ENM_NIGH& v, f32 s);
+extern "C" CVector_ENM_NIGH func_008D1D10(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
+extern "C" void func_001F9D70(Mtx* m, const CVector_ENM_NIGH& v);
 static inline void* Reg() {
     if (!D_00873234) {
         if (!D_00874144) {
@@ -76,11 +76,11 @@ extern "C" void EnmBigMother_CStateSpawn_vfunc04_ENM_NIGH(St* st) {
     st->f68 = 0;
     st->f64 = 0;
     o->fD88 = 1;
-    func_008D0250(&o->vD00, *(C_00866548*)D_007C2DD0);
+    func_008D0250(&o->vD00, *(CVector_ENM_NIGH*)D_007C2DD0);
     func_00909BE0(o);
     func_00909DD0(o, 0);
     if (o->f9E0 == 0) {
-        C_00866548 c(o->v520);
+        CVector_ENM_NIGH c(o->v520);
         c.y += 25.0f;
         func_00278B40(o, &c);
         func_00909EB0(o, 0xD, 1, 0, 1.0f);

@@ -9,11 +9,11 @@
 // func_008D0250(this + 0xA70, func_008D0240(func_001F8A30(this + 0x530), &D_00880F30)). Names UNKNOWN.
 // SYMBOL: func_0095F4D0
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct W9Tmp16 {
     u32 unk0;
@@ -31,8 +31,8 @@ f32 func_0067B4B8(f32 y, f32 x);
 W9Tmp16 func_001F8AC0(void* tbl, u32 key);
 void func_00278BB0(void* self, const W9Tmp16& v);
 W9Tmp40 func_001F8A30(void* src);
-C_00866548 func_008D0240(const W9Tmp40& a, void* b);
-C_00866548 func_008D0250(void* dst, const C_00866548& s);
+CVector_ENM_NIGH func_008D0240(const W9Tmp40& a, void* b);
+CVector_ENM_NIGH func_008D0250(void* dst, const CVector_ENM_NIGH& s);
 }
 struct W9Turner {
     u8 pad[2668];
@@ -49,7 +49,7 @@ struct W9TurnerVel {
     f32 unkA94;
     f32 unkA98;
 };
-extern "C" void func_0095F4D0(W9Turner* self, const C_00866548* d, s32 lim) {
+extern "C" void func_0095F4D0(W9Turner* self, const CVector_ENM_NIGH* d, s32 lim) {
     s32 diff = (u16)((s32)(10430.3779296875f * func_0067B4B8(-d->z, d->x)) + 0x4000 - self->angle);
     if (diff & 0x8000) {
         diff -= 0x10000;

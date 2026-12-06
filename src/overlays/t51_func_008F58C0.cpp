@@ -1,8 +1,8 @@
 #include "common.h"
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" void func_001FA490(void* d, const void* s);
 struct Mtx { char b[0x40]; Mtx(const void* s) { func_001FA490(this, s); } };
@@ -48,17 +48,17 @@ void func_00539F80(void* obj, void* dtor, void* chain);
 s32 func_002AF780(void* mgr, s32 a, M40* m, void* b, s32 c);
 O* func_00164070(void* p);
 void func_008F14D0(O* o);
-C_00866548 func_008D0250(const void* a, const void* b);
+CVector_ENM_NIGH func_008D0250(const void* a, const void* b);
 void func_008F1960(O* o, s32 a, s32 b, s32 c, f32 k);
 It func_008F49E0(void* l, It a, It b);
 s32 func_0039CCF0(void* a, const char* n, M40* out, Mtx* m);
 void func_001FA0D0(M40* m, f32 x, f32 y, f32 z);
-C_00866548 func_001F9D00(const M40* m);
-C_00866548 func_001F9C80(const M40* m);
-C_00866548 func_001F9CF0(const M40* m);
-C_00866548 func_008D29B0(const C_00866548& a, f32 k);
-C_00866548 func_008D1D10(const C_00866548& a, const C_00866548& b);
-void func_001F9D70(M40* m, const C_00866548& v);
+CVector_ENM_NIGH func_001F9D00(const M40* m);
+CVector_ENM_NIGH func_001F9C80(const M40* m);
+CVector_ENM_NIGH func_001F9CF0(const M40* m);
+CVector_ENM_NIGH func_008D29B0(const CVector_ENM_NIGH& a, f32 k);
+CVector_ENM_NIGH func_008D1D10(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
+void func_001F9D70(M40* m, const CVector_ENM_NIGH& v);
 void func_001FA090(M40* m, f32 x, f32 y, f32 z);
 It func_008F9630(void* l, It pos, const s32& v);
 void func_002F9510(void* a, O* o);

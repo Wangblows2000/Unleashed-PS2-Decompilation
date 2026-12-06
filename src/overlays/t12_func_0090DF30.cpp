@@ -1,11 +1,11 @@
 /* t12: ENM_NIGH 0x0090DF30, 152 bytes. State enter: reset state fields, reset the owner's sub-object at +0xC78, update the vector at +0xD00 from a table, clear +0xD7C and request mode 3; roles TENTATIVE. */
 #include "common.h"
-class C_00866548 { public: f32 x, y, z; virtual ~C_00866548() {} };
+class CVector_ENM_NIGH { public: f32 x, y, z; virtual ~CVector_ENM_NIGH() {} };
 
 extern "C" u8 D_007C2DD0[];
 extern "C" u8* func_00164070(void* s);
 extern "C" void func_002F37D0(u8* p);
-extern "C" C_00866548 func_008D0250(u8* v, void* t);
+extern "C" CVector_ENM_NIGH func_008D0250(u8* v, void* t);
 extern "C" void func_00909EB0(u8* o, s32 mode, s32 b, s32 c, f32 f);
 extern "C" void EnmBigMother_CStateAttack_vfunc04_ENM_NIGH(u8* self) {
     u8* o = func_00164070(self);

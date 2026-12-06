@@ -298,21 +298,21 @@ struct CMessageTypeSet_ENM_NIGH : CMessage_ENM_NIGH {
     CMessageTypeSet_ENM_NIGH() {}
     virtual ~CMessageTypeSet_ENM_NIGH();
 };
-struct C_00866548;
-extern "C" void func_001F9760(C_00866548* self, const char* s);
-struct C_00866548 {
+struct CVector_ENM_NIGH;
+extern "C" void func_001F9760(CVector_ENM_NIGH* self, const char* s);
+struct CVector_ENM_NIGH {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_00866548(const char* s) { func_001F9760(this, s); }
-    virtual ~C_00866548();
+    CVector_ENM_NIGH(const char* s) { func_001F9760(this, s); }
+    virtual ~CVector_ENM_NIGH();
 };
 struct Message_MsgShakeCamera_ENM_NIGH : CMessageTypeSet_ENM_NIGH {
     f32 unk10;
     f32 unk14;
     u32 unk18;
     u32 unk1C;
-    C_00866548 unk20;
+    CVector_ENM_NIGH unk20;
     f32 unk30;
     u32 unk34;
     u32 unk38;

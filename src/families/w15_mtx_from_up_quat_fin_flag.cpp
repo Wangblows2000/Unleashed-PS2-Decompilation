@@ -3,34 +3,34 @@
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x009383C0 (148 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: q = func_001F8BE0(C_008621F8(0, 1, 0)) into a 16-byte local; m = identity (func_001FA0A0);
+// Family template: q = func_001F8BE0(CVector_ENM_DAY(0, 1, 0)) into a 16-byte local; m = identity (func_001FA0A0);
 // func_001F9E80(&m, &q); func_001F9D70(&m, x); func_00278AB0(this); sets bit 0 of the u16 flags at +4.
 // Seed ENM_DAY 0x009383C0. Names UNKNOWN.
-// C_008621F8 is the vector class (vtable C_008621F8 in ENM_DAY/main; overlays carry their own copy).
+// CVector_ENM_DAY is the vector class (vtable CVector_ENM_DAY in ENM_DAY/main; overlays carry their own copy).
 // SYMBOL: func_009383C0
 #include "common.h"
 #ifndef DEF_C_008621F8_C3
 #define DEF_C_008621F8_C3
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x;
     f32 y;
     f32 z;
-    C_008621F8() {}
-    C_008621F8(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
-    C_008621F8(const C_008621F8& o);
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY() {}
+    CVector_ENM_DAY(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
+    CVector_ENM_DAY(const CVector_ENM_DAY& o);
+    virtual ~CVector_ENM_DAY() {}
 };
 #endif
 struct W15Q_009383C0 { f32 v[4]; };
 struct W15M_009383C0 { f32 m[16]; };
-extern "C" void func_001F8BE0(W15Q_009383C0* q, const C_008621F8& axis);
+extern "C" void func_001F8BE0(W15Q_009383C0* q, const CVector_ENM_DAY& axis);
 extern "C" void func_001FA0A0(W15M_009383C0* m);
 extern "C" void func_001F9E80(W15M_009383C0* m, W15Q_009383C0* q);
 extern "C" void func_001F9D70(W15M_009383C0* m, void* x);
 extern "C" void func_00278AB0(void* s);
 extern "C" void func_009383C0(u8* s, void* x) {
     W15Q_009383C0 q;
-    func_001F8BE0(&q, C_008621F8(0.0f, 1.0f, 0.0f));
+    func_001F8BE0(&q, CVector_ENM_DAY(0.0f, 1.0f, 0.0f));
     W15M_009383C0 m;
     func_001FA0A0(&m);
     func_001F9E80(&m, &q);

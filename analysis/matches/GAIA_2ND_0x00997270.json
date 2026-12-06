@@ -10,19 +10,19 @@
   "words_total": 9,
   "reasons": [],
   "symbols": {
-    "__vt__10C_0086F070": "0x0086F070",
-    "__vt__21CSSonicFlyAtkStartCam": "0x0086F460"
+    "__vt__21CSSonicFlyAtkStartCam": "0x0086F460",
+    "__vt__25CDarkGaiaSecondCamCngBase": "0x0086F070"
   },
   "relocations": [
     {
       "offset": "0x0",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F070"
+      "symbol": "__vt__25CDarkGaiaSecondCamCngBase"
     },
     {
       "offset": "0x4",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F070"
+      "symbol": "__vt__25CDarkGaiaSecondCamCngBase"
     },
     {
       "offset": "0xc",
@@ -62,11 +62,11 @@
     "executable_sha256": "2e7fe453d1e08b219a25aa2966cde5c5d3ef58bce877ebbc82a3f013b6683332",
     "original_bytes_sha256": "bc3472347f6790e2304ecad7672b4505c66e48140e8ebeb983447d7de6479e14",
     "source": "src/unsorted/w3_func_GAIA_2ND_00997270.cpp",
-    "source_sha256": "6d3d6aa50173beb7a70b3b785d91ac485cadeef68870213fc8eb2f8cb9216fc2",
+    "source_sha256": "016eeec9b0fe0aa42e35e2e77156dde261a1cabbfcea6b04ea97ad76b391e5ba",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "a0a82e5f3103d265499219d1ce2a75423bb0a180d0b3267577d582d472e19e43",
+    "object_sha256": "dd7cfa7f42bfac202a5184aa465c5be8fa8e486b127e8640a9c9bd65664778cf",
     "compiled_function_sha256": "2a62c0696abf8532c3d58b9de3523b0a4a1001644f3b7665000897661aa7cab7"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

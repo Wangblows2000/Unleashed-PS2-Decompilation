@@ -2,7 +2,7 @@
  "template": "src/templates/w15_rot_yaw_deg_apply.cpp",
  "template_sha256": "323e3b3ac610ca63d9dbed2c5305b6ff9f49789686c0adc2e1a2656b6fe94a2a",
  "generated_source": "src/families/w15_rot_yaw_deg_apply.cpp",
- "generated_source_sha256": "0f29891b5e4ce9a8ec2f8a9d6127c58451039e8aee09b89de57d2cde79448575",
+ "generated_source_sha256": "77114db8f81cfb6420f5cf3006fe9c3d7faa3fa0dbff6ac2f06eeed3b994cbec",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -23,7 +23,7 @@
    "counts_as_match": true,
    "symbols": {
     "@38": "0x0087080C",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "func_001F8830": "0x001F8830",
     "func_001F8AC0": "0x001F8AC0",
     "func_00278BB0": "0x00278BB0"
@@ -46,7 +46,7 @@
    "counts_as_match": true,
    "symbols": {
     "@38": "0x0087072C",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "func_001F8830": "0x001F8830",
     "func_001F8AC0": "0x001F8AC0",
     "func_00278BB0": "0x00278BB0"
@@ -69,7 +69,7 @@
    "counts_as_match": true,
    "symbols": {
     "@38": "0x0087072C",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "func_001F8830": "0x001F8830",
     "func_001F8AC0": "0x001F8AC0",
     "func_00278BB0": "0x00278BB0"

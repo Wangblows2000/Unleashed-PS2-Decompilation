@@ -4,12 +4,12 @@
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00909BF0 (112 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: e = func_00164070() (owner, vptr at +0x1C); e->v26(*(u32*)((u8*)e + 2744) ? 6 : 22, 0, 0, 0.2f); then
-// func_008CF260(&e->unkB00, D_007C2DD0) (name-like class C_008621F8 assigned, copy discarded). Roles UNKNOWN (TENTATIVE).
+// func_008CF260(&e->unkB00, D_007C2DD0) (name-like class CVector_ENM_DAY assigned, copy discarded). Roles UNKNOWN (TENTATIVE).
 // SYMBOL: EnmEggFighterSword_CStateSeek_vfunc04_ENM_DAY
 #include "common.h"
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 #ifndef DEF_W10_ENEMY27
@@ -32,8 +32,8 @@ struct W10Enemy27 : W10Enemy27Base {
 };
 #endif
 extern "C" W10Enemy27* func_00164070();
-extern "C" const C_008621F8 D_007C2DD0;
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
+extern "C" const CVector_ENM_DAY D_007C2DD0;
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
 extern "C" void EnmEggFighterSword_CStateSeek_vfunc04_ENM_DAY() {
     W10Enemy27* e = func_00164070();
     e->v26(*(u32*)((u8*)e + 2744) ? 6 : 22, 0, 0, 0.2f);
@@ -44,12 +44,12 @@ extern "C" void EnmEggFighterSword_CStateSeek_vfunc04_ENM_DAY() {
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090A2F0 (112 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: e = func_00164070() (owner, vptr at +0x1C); e->v26(*(u32*)((u8*)e + 2744) ? 6 : 22, 0, 0, 0.2f); then
-// func_008CF260(&e->unkB00, D_007C2DD0) (name-like class C_008621F8 assigned, copy discarded). Roles UNKNOWN (TENTATIVE).
+// func_008CF260(&e->unkB00, D_007C2DD0) (name-like class CVector_ENM_DAY assigned, copy discarded). Roles UNKNOWN (TENTATIVE).
 // SYMBOL: EnmEggFighterSword_CStateAttackEndWait_vfunc04_ENM_DAY
 #include "common.h"
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 #ifndef DEF_W10_ENEMY27
@@ -72,8 +72,8 @@ struct W10Enemy27 : W10Enemy27Base {
 };
 #endif
 extern "C" W10Enemy27* func_00164070();
-extern "C" const C_008621F8 D_007C2DD0;
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
+extern "C" const CVector_ENM_DAY D_007C2DD0;
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
 extern "C" void EnmEggFighterSword_CStateAttackEndWait_vfunc04_ENM_DAY() {
     W10Enemy27* e = func_00164070();
     e->v26(*(u32*)((u8*)e + 2744) ? 6 : 22, 0, 0, 0.2f);

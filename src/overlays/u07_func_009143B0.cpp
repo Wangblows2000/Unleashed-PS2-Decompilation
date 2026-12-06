@@ -1,8 +1,8 @@
 #include "common.h"
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 struct Snd9143B0 { u8 on; u8 p1[3]; void* h; };
 struct S9143B0 {
@@ -49,7 +49,7 @@ void func_002C2570(void* p, s32 f);
 void func_00539F80(void* obj, void* dtor, void* chain);
 void func_002C5000(void* h, s32 id, s32 a, s32 b);
 s32 func_002C5D30(s32 id, void* p, s32 a, s32 b, f32 c);
-C_008621F8 func_001F9D00(void* p);
+CVector_ENM_DAY func_001F9D00(void* p);
 void func_0039C9E0(void* p, s32 a, s32 b, s32 c, f32 t);
 void func_001F94C0(void* p);
 }
@@ -93,6 +93,6 @@ extern "C" void func_009143B0(S9143B0* s) {
     s->uAAC = 8.0f;
     s->uB9C = 0;
     s->uB98 = 0;
-    C_008621F8 v = func_001F9D00(s->u4D0);
+    CVector_ENM_DAY v = func_001F9D00(s->u4D0);
     func_002C5D30(0x92DAE, &v, 0, 0, 500.0f);
 }

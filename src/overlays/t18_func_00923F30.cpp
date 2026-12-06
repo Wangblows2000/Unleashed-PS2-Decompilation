@@ -1,12 +1,12 @@
 #include "common.h"
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8(const C_008621F8* in);
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const CVector_ENM_DAY* in);
+    virtual ~CVector_ENM_DAY() {}
 };
-extern "C" void func_001F9760(C_008621F8* out, const C_008621F8* in);
-inline C_008621F8::C_008621F8(const C_008621F8* in) {
+extern "C" void func_001F9760(CVector_ENM_DAY* out, const CVector_ENM_DAY* in);
+inline CVector_ENM_DAY::CVector_ENM_DAY(const CVector_ENM_DAY* in) {
     func_001F9760(this, in);
 }
 struct O923F30 {
@@ -28,9 +28,9 @@ extern "C" s32 func_00920220(O923F30* self, s32 a);
 extern "C" f32 SetObjectCharacter_vfunc01(O923F30* self);
 extern "C" s32 func_00680488(void);
 extern "C" void func_00926350(O923F30* self, s32 a);
-extern "C" C_008621F8 func_00920F40(O923F30* self);
-extern "C" C_008621F8 func_008D0AE0(const C_008621F8& a, void* b);
-extern "C" void func_0091FE20(O923F30* self, const C_008621F8& v, f32 s);
+extern "C" CVector_ENM_DAY func_00920F40(O923F30* self);
+extern "C" CVector_ENM_DAY func_008D0AE0(const CVector_ENM_DAY& a, void* b);
+extern "C" void func_0091FE20(O923F30* self, const CVector_ENM_DAY& v, f32 s);
 extern "C" void func_00923F30(O923F30* self) {
     if (!func_00920220(self, 1)) {
         s32 done = 0;
@@ -47,7 +47,7 @@ extern "C" void func_00923F30(O923F30* self) {
             self->unkCC4 = 0.0f;
             self->unkCC8 = -self->unkA7C;
         }
-        C_008621F8 d = func_008D0AE0(func_00920F40(self), self->unk520);
-        func_0091FE20(self, C_008621F8(&d), 4.0f);
+        CVector_ENM_DAY d = func_008D0AE0(func_00920F40(self), self->unk520);
+        func_0091FE20(self, CVector_ENM_DAY(&d), 4.0f);
     }
 }

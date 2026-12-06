@@ -1,18 +1,18 @@
 #include "common.h"
 extern "C" void func_001F94C0(void* v);
-class C_00866548 { public: f32 x, y, z; C_00866548() { func_001F94C0(this); } virtual ~C_00866548() {} };
+class CVector_ENM_NIGH { public: f32 x, y, z; CVector_ENM_NIGH() { func_001F94C0(this); } virtual ~CVector_ENM_NIGH() {} };
 class CC_008DD340 { public: CC_008DD340(); virtual void v0(); s32 a; };
 class CC_008DD360 { public: CC_008DD360(); char pad[8]; };
 class CStateSleep : public CC_008DD340 { public: CStateSleep() {} virtual void v0(); char pad[0x4]; };
 class CStateIdle : public CC_008DD340 { public: CStateIdle() {} virtual void v0(); char pad[0x14]; };
-class CStateOutOfSight : public CC_008DD340 { public: CStateOutOfSight() {} virtual void v0(); char pad[0x8]; C_00866548 v; };
+class CStateOutOfSight : public CC_008DD340 { public: CStateOutOfSight() {} virtual void v0(); char pad[0x8]; CVector_ENM_NIGH v; };
 class CStateLooking : public CC_008DD340 { public: CStateLooking() {} virtual void v0(); };
 class CStateSpawn : public CC_008DD340 { public: CStateSpawn() {} virtual void v0(); };
 class CStateCreepOut : public CC_008DD340 { public: CStateCreepOut() {} virtual void v0(); char pad[0x4]; };
 class CStateChase : public CC_008DD340 { public: CStateChase() {} virtual void v0(); };
 class CStateRunning : public CC_008DD340 { public: CStateRunning() {} virtual void v0(); };
 class CStateAttack : public CC_008DD340 { public: CStateAttack() {} virtual void v0(); char pad[0xC]; };
-class CStateDamage : public CC_008DD340 { public: CStateDamage() {} virtual void v0(); char pad[0x8]; C_00866548 v; };
+class CStateDamage : public CC_008DD340 { public: CStateDamage() {} virtual void v0(); char pad[0x8]; CVector_ENM_NIGH v; };
 class CStatePiyori : public CC_008DD340 { public: CStatePiyori() {} virtual void v0(); char pad[0x4]; };
 class CStateJoy : public CC_008DD340 { public: CStateJoy() {} virtual void v0(); };
 class CStateGuard : public CC_008DD340 { public: CStateGuard() {} virtual void v0(); };

@@ -1,8 +1,8 @@
 /* t10: ENM_NIGH 0x008E57A0, 356 bytes. Per-frame check: abort when a global pause flag is set; wait for a pending animation/sequence; when not locked and the target is at least 10 units away, release the hold (state 0), reset collision and orientation and return 0; otherwise enter hold (state 1) and return 1; roles TENTATIVE. */
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x; f32 y; f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 class UnkVirt_008E57A0 {
 public:
@@ -20,8 +20,8 @@ extern "C" s32 D_00873108;
 extern "C" s32 func_00278A00(O* o);
 extern "C" s32 func_00405CD0(void* p);
 extern "C" s32 func_001F7B00(O* o);
-extern "C" C_00866548 func_008DFEF0(O* o);
-extern "C" f32 func_001F94F0(void* a, C_00866548* b);
+extern "C" CVector_ENM_NIGH func_008DFEF0(O* o);
+extern "C" f32 func_001F94F0(void* a, CVector_ENM_NIGH* b);
 extern "C" void func_001F7C00(O* o, s32 a);
 extern "C" void func_0023B0D0(O* o, s32 a);
 extern "C" void func_008DFF40(O* o);
@@ -41,7 +41,7 @@ extern "C" bool func_008E57A0(O* o) {
     if (!func_001F7B00(o)) {
         bool far;
         {
-            C_00866548 t = func_008DFEF0(o);
+            CVector_ENM_NIGH t = func_008DFEF0(o);
             far = func_001F94F0(p + 0x520, &t) >= 10.0f;
         }
         if (far) {

@@ -1,8 +1,8 @@
 /* t10: ENM_NIGH 0x008EBAF0, 364 bytes. Enter a move state: pick a direction mode from the tracked object's mode, reset the state record, derive a speed from a manager value; in mode 0 compute a target point (offset rotated by the object's orientation, scaled and added to a base point); then request animation 6; roles TENTATIVE. */
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x; f32 y; f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct R16 { char b[16]; };
 extern "C" void func_001F8A30(void* m, void* src);
@@ -13,10 +13,10 @@ extern "C" u8* func_002EEC50();
 extern "C" double func_00688688(f32 x);
 extern "C" double func_00688B18(double a, double b);
 extern "C" f32 func_00689188(double x);
-extern "C" C_00866548 func_008DEE50(void* a, void* b);
+extern "C" CVector_ENM_NIGH func_008DEE50(void* a, void* b);
 extern "C" void func_00516E40(R16* r, void* q);
-extern "C" C_00866548 func_008D0240(const M& m, void* b);
-extern "C" C_00866548 func_008D0250(void* a, const void* b);
+extern "C" CVector_ENM_NIGH func_008D0240(const M& m, void* b);
+extern "C" CVector_ENM_NIGH func_008D0250(void* a, const void* b);
 extern "C" void func_001F94D0(void* v, f32 s);
 extern "C" void func_001F92E0(void* v, void* a);
 extern "C" void func_008E5C70(u8* o, s32 a, s32 b, s32 c, f32 t);

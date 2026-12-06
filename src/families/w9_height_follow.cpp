@@ -4,16 +4,16 @@
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008DFF80 (124 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (TENTATIVE): if h == limit (f32 +2984 and +2472): h = 1.5f + func_008DFEF0(this).y (vector temporary,
-// vptr C_00866548 at +0xC) and clamp h to at most limit; otherwise h = limit. Names UNKNOWN.
+// vptr CVector_ENM_NIGH at +0xC) and clamp h to at most limit; otherwise h = limit. Names UNKNOWN.
 // SYMBOL: func_008DFF80
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
-extern "C" C_00866548 func_008DFEF0(void* self);
+extern "C" CVector_ENM_NIGH func_008DFEF0(void* self);
 extern "C" void func_008DFF80(u8* self) {
     if (*(f32*)(self + 2984) == *(f32*)(self + 2472)) {
         *(f32*)(self + 2984) = 1.5f + func_008DFEF0(self).y;

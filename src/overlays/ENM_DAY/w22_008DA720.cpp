@@ -1,9 +1,9 @@
 /* w22: ENM_DAY 0x008DA720. Creates a 0x40-byte pooled object (func_00552A30 + constructor hkpCapsuleShape_Construct over two four-float blocks) at +0xF4C, registers it with func_0023AD70 (temporary CO_008D2510_008D3660 from a data address), calls func_0023B0A0(this, 1) and chains two name assignments into +0xF50/+0xF60. Roles TENTATIVE. */
 #include "common.h"
 struct CO_008D2510_008D3660 { u32 unk0, unk4, unk8; CO_008D2510_008D3660(u32 a); ~CO_008D2510_008D3660(); };
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 struct W22Hdr { u8 unk0[4]; u16 unk4; };
@@ -17,8 +17,8 @@ extern "C" void* hkpCapsuleShape_Construct(void* p, W22Q* a, W22Q* b, f32 f);
 extern "C" void func_0023AD20(void* self);
 extern "C" s32 func_0023AD70(void* self, const CO_008D2510_008D3660& t, void* o, u32 g, void* v);
 extern "C" void func_0023B0A0(void* self, s32 a);
-extern "C" C_008621F8 EnemyShotBase_GetTargetPositionRaised(void* self);
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
+extern "C" CVector_ENM_DAY EnemyShotBase_GetTargetPositionRaised(void* self);
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
 extern "C" void func_008DA720(W22S* self) {
     func_0023AD20(self);
     W22Q q2;

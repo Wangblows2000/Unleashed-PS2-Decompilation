@@ -3,16 +3,16 @@
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008D5380 (92 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template (TENTATIVE): v = func_001F9D00(*m) (vector, vptr C_00866548 at +0xC); func_001FA490(m, func_001FA410(v));
+// Family template (TENTATIVE): v = func_001F9D00(*m) (vector, vptr CVector_ENM_NIGH at +0xC); func_001FA490(m, func_001FA410(v));
 // m->unk34 += 0.79999995f (0x3F4CCCCC, .lit4 literal). Names UNKNOWN.
 // SYMBOL: func_008D5380
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    C_00866548(const C_00866548& o);
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(const CVector_ENM_NIGH& o);
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct W9M40 {
     u8 unk0[0x34];
@@ -21,12 +21,12 @@ struct W9M40 {
     W9M40(const W9M40& o);
 };
 extern "C" {
-C_00866548 func_001F9D00(const W9M40& m);
-W9M40 func_001FA410(const C_00866548& v);
+CVector_ENM_NIGH func_001F9D00(const W9M40& m);
+W9M40 func_001FA410(const CVector_ENM_NIGH& v);
 void func_001FA490(W9M40* dst, const W9M40& src);
 }
 extern "C" void func_008D5380(void* self, W9M40* m) {
-    C_00866548 v = func_001F9D00(*m);
+    CVector_ENM_NIGH v = func_001F9D00(*m);
     func_001FA490(m, func_001FA410(v));
     m->unk34 += 0.7999999523162842f;
 }

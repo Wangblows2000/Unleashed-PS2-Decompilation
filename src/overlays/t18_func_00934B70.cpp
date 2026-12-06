@@ -1,16 +1,16 @@
 #include "common.h"
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8(const C_008621F8& o);
-    C_008621F8(const C_008621F8* in);
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const CVector_ENM_DAY& o);
+    CVector_ENM_DAY(const CVector_ENM_DAY* in);
+    virtual ~CVector_ENM_DAY() {}
 };
-extern "C" void func_001F9760(C_008621F8* out, const C_008621F8* in);
-inline C_008621F8::C_008621F8(const C_008621F8& o) {
+extern "C" void func_001F9760(CVector_ENM_DAY* out, const CVector_ENM_DAY* in);
+inline CVector_ENM_DAY::CVector_ENM_DAY(const CVector_ENM_DAY& o) {
     func_001F9760(this, &o);
 }
-inline C_008621F8::C_008621F8(const C_008621F8* in) {
+inline CVector_ENM_DAY::CVector_ENM_DAY(const CVector_ENM_DAY* in) {
     func_001F9760(this, in);
 }
 class UnkVirt_00934B70 {
@@ -24,17 +24,17 @@ public:
     virtual void v25();
     virtual void v26(s32 a, s32 b, s32 c, f32 t);
     u8 pad20[0x520 - 0x20];
-    C_008621F8 unk520;
+    CVector_ENM_DAY unk520;
     u8 pad530[0x548 - 0x530];
     s32 unk548;
     u8 pad54C[0xA90 - 0x54C];
     s32 unkA90;
     u8 padA94[0xAA0 - 0xA94];
-    C_008621F8 unkAA0;
+    CVector_ENM_DAY unkAA0;
 };
 struct S934B70 {
     u8 pad0[0x60];
-    C_008621F8 unk60;
+    CVector_ENM_DAY unk60;
     f32 unk70;
     u8 pad74[4];
     f32 unk78;
@@ -45,18 +45,18 @@ struct S934B70 {
 };
 extern "C" u8 D_007C2DD0[];
 extern "C" UnkVirt_00934B70* func_00164070(S934B70* self);
-extern "C" C_008621F8 func_008D0AE0(const C_008621F8& a, const C_008621F8& b);
-extern "C" f32 func_001F93A0(const C_008621F8& v);
+extern "C" CVector_ENM_DAY func_008D0AE0(const CVector_ENM_DAY& a, const CVector_ENM_DAY& b);
+extern "C" f32 func_001F93A0(const CVector_ENM_DAY& v);
 extern "C" s32 func_00279060(UnkVirt_00934B70* o, s32 a, s32 b, s32 c);
 extern "C" void func_00932A30(UnkVirt_00934B70* o);
 extern "C" void func_00932C00(UnkVirt_00934B70* o, s32 a);
-extern "C" C_008621F8 func_008CF260(C_008621F8* a, const void* b);
-static inline const C_008621F8* Addr(const C_008621F8& r) { return &r; }
+extern "C" CVector_ENM_DAY func_008CF260(CVector_ENM_DAY* a, const void* b);
+static inline const CVector_ENM_DAY* Addr(const CVector_ENM_DAY& r) { return &r; }
 static inline bool IsFar(S934B70* self, UnkVirt_00934B70* o) {
-    C_008621F8 a(o->unk520);
-    C_008621F8 b(self->unk60);
+    CVector_ENM_DAY a(o->unk520);
+    CVector_ENM_DAY b(self->unk60);
     b.y = a.y;
-    f32 len = func_001F93A0(C_008621F8(Addr(func_008D0AE0(b, o->unk520))));
+    f32 len = func_001F93A0(CVector_ENM_DAY(Addr(func_008D0AE0(b, o->unk520))));
     return 50.0f <= len;
 }
 extern "C" void EnmEggFighterMissile_CStateRunAway_vfunc05_ENM_DAY(S934B70* self) {

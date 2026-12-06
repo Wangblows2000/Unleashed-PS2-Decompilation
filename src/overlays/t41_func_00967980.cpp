@@ -1,15 +1,15 @@
 #include "common.h"
 struct V3 { u8 raw[0xC]; };
 struct Q4 { u8 raw[0x10]; };
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548(const V3* in);
-    C_00866548(f32 s) : x(s), y(s), z(s) {}
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(const V3* in);
+    CVector_ENM_NIGH(f32 s) : x(s), y(s), z(s) {}
+    virtual ~CVector_ENM_NIGH() {}
 };
-extern "C" void func_00517E30(C_00866548* out, const V3* in);
-inline C_00866548::C_00866548(const V3* in) { func_00517E30(this, in); }
+extern "C" void func_00517E30(CVector_ENM_NIGH* out, const V3* in);
+inline CVector_ENM_NIGH::CVector_ENM_NIGH(const V3* in) { func_00517E30(this, in); }
 struct Qt {
     f32 x, y, z, w;
     Qt(const Q4* in);
@@ -66,24 +66,24 @@ extern "C" u8 D_007A7090[];
 extern "C" G* func_002EE8F0();
 extern "C" G* func_002EE740();
 extern "C" void func_00278A30(S* self, f32 k);
-extern "C" void func_001FA130(void* m, const C_00866548& t, const Qt& r, const C_00866548& s);
+extern "C" void func_001FA130(void* m, const CVector_ENM_NIGH& t, const Qt& r, const CVector_ENM_NIGH& s);
 extern "C" void func_00278B20(S* self, V3* v);
 extern "C" void func_00278B80(S* self, Q4* q);
 extern "C" Mtx func_001F8A30(void* p);
-extern "C" C_00866548 func_008D0240(const Mtx& m, void* v);
-extern "C" C_00866548 func_008D0250(void* a, const void* b);
+extern "C" CVector_ENM_NIGH func_008D0240(const Mtx& m, void* v);
+extern "C" CVector_ENM_NIGH func_008D0250(void* a, const void* b);
 extern "C" s32 func_00969190(S* self, void* p);
 extern "C" Q2 func_001F8AC0(void* axis, s32 a);
 extern "C" void func_00278BB0(S* self, const Q2& q);
 extern "C" void func_00279180(S* self);
 extern "C" void func_00969BA0(S* self);
-extern "C" C_00866548 func_009691D0(S* self, s32 a);
+extern "C" CVector_ENM_NIGH func_009691D0(S* self, s32 a);
 extern "C" f32 func_0096A020(S* self, f32 a, f32 b);
 extern "C" void func_00967980(S* self) {
     func_00278A30(self, (self->f9E8 ? func_002EE8F0() : func_002EE740())->f38);
     {
-        C_00866548 a(&self->v99C);
-        func_001FA130(self->m4D0, a, Qt(&self->q9A8), C_00866548(self->f9D4));
+        CVector_ENM_NIGH a(&self->v99C);
+        func_001FA130(self->m4D0, a, Qt(&self->q9A8), CVector_ENM_NIGH(self->f9D4));
     }
     func_00278B20(self, &self->v99C);
     func_00278B80(self, &self->q9A8);

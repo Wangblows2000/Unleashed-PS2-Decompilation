@@ -2,7 +2,7 @@
  "template": "src/templates/w21_sp_tmp2_guard_reset.cpp",
  "template_sha256": "98ab9babd2f40a8d1bf398aba240f2956dff9e6e62845b4fd1692f44281c9791",
  "generated_source": "src/families/w21_sp_tmp2_guard_reset.cpp",
- "generated_source_sha256": "c4245d4f6fbf84639c9188ade72ebf4b011114e0ffe344454a9d92f2bf8399f6",
+ "generated_source_sha256": "37559fd24af73f30f8150905aede01c792d930da0975d49705d089061b9c7cb3",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -26,7 +26,7 @@
     "D_0093C430": "0x0093C430",
     "InvokeTargetByIdWithFileLine": "0x0010BBF0",
     "Message_MsgDamage_ENM_DAY_MakeSharedPtr_ENM_DAY": "0x008D2D60",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "func_001F9760": "0x001F9760"
    },
    "original_bytes_sha256": "3506406dfdc5630748203ce8ba836b02435be361a134a7a5c1670dd45162de90",
@@ -48,7 +48,7 @@
     "D_0097E870": "0x0097E870",
     "InvokeTargetByIdWithFileLine": "0x0010BBF0",
     "Message_MsgDamage_ENM_NIGH_MakeSharedPtr_5_ENM_NIGH": "0x00943E30",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "func_001F9760": "0x001F9760"
    },
    "original_bytes_sha256": "dcf48fd5fa89247fa0f734996457c2fc86ad2fe439b478021cee4218ff36b2f3",

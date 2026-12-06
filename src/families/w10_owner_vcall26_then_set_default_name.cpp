@@ -4,7 +4,7 @@
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008F7070 (100 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: obj = func_00164070() (owner/manager getter); obj->vslot26(11, 0, 0, 0.2f) through a vptr at +0x1C;
-// then func_008CF260(&obj->unkB00, D_007C2DD0) (assigns the 16-byte name-like class C_008621F8 and returns a copy, which is
+// then func_008CF260(&obj->unkB00, D_007C2DD0) (assigns the 16-byte name-like class CVector_ENM_DAY and returns a copy, which is
 // discarded). Roles TENTATIVE (layout from the code).
 // SYMBOL: EnmEggFighterNormal_CStateSeek_vfunc04_ENM_DAY
 #include "common.h"
@@ -14,9 +14,9 @@ struct W10OvBase {
     u8 unk0[0x1C];
 };
 #endif
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 struct W10OvObj_008F7070 : W10OvBase {
@@ -32,8 +32,8 @@ struct W10OvObj_008F7070 : W10OvBase {
     u8 unkB00[16];
 };
 extern "C" W10OvObj_008F7070* func_00164070();
-extern "C" const C_008621F8 D_007C2DD0;
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
+extern "C" const CVector_ENM_DAY D_007C2DD0;
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
 extern "C" void EnmEggFighterNormal_CStateSeek_vfunc04_ENM_DAY() {
     W10OvObj_008F7070* obj = func_00164070();
     obj->unk_v26(11, 0, 0, 0.2f);
@@ -44,7 +44,7 @@ extern "C" void EnmEggFighterNormal_CStateSeek_vfunc04_ENM_DAY() {
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008F77C0 (100 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: obj = func_00164070() (owner/manager getter); obj->vslot26(8, 0, 0, 0.2f) through a vptr at +0x1C;
-// then func_008CF260(&obj->unkB00, D_007C2DD0) (assigns the 16-byte name-like class C_008621F8 and returns a copy, which is
+// then func_008CF260(&obj->unkB00, D_007C2DD0) (assigns the 16-byte name-like class CVector_ENM_DAY and returns a copy, which is
 // discarded). Roles TENTATIVE (layout from the code).
 // SYMBOL: EnmEggFighterNormal_CStateAttackEndWait_vfunc04_ENM_DAY
 #include "common.h"
@@ -54,9 +54,9 @@ struct W10OvBase {
     u8 unk0[0x1C];
 };
 #endif
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 struct W10OvObj_008F77C0 : W10OvBase {
@@ -72,8 +72,8 @@ struct W10OvObj_008F77C0 : W10OvBase {
     u8 unkB00[16];
 };
 extern "C" W10OvObj_008F77C0* func_00164070();
-extern "C" const C_008621F8 D_007C2DD0;
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
+extern "C" const CVector_ENM_DAY D_007C2DD0;
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
 extern "C" void EnmEggFighterNormal_CStateAttackEndWait_vfunc04_ENM_DAY() {
     W10OvObj_008F77C0* obj = func_00164070();
     obj->unk_v26(8, 0, 0, 0.2f);
@@ -84,7 +84,7 @@ extern "C" void EnmEggFighterNormal_CStateAttackEndWait_vfunc04_ENM_DAY() {
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008FD970 (100 bytes) */
 #if FAMILY_INSTANCE == 2
 // Family template: obj = func_00164070() (owner/manager getter); obj->vslot26(9, 0, 0, 0.2f) through a vptr at +0x1C;
-// then func_008CF260(&obj->unkB00, D_007C2DD0) (assigns the 16-byte name-like class C_008621F8 and returns a copy, which is
+// then func_008CF260(&obj->unkB00, D_007C2DD0) (assigns the 16-byte name-like class CVector_ENM_DAY and returns a copy, which is
 // discarded). Roles TENTATIVE (layout from the code).
 // SYMBOL: EnmEggFighterShield_CStateSeek_vfunc04_ENM_DAY
 #include "common.h"
@@ -94,9 +94,9 @@ struct W10OvBase {
     u8 unk0[0x1C];
 };
 #endif
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 struct W10OvObj_008FD970 : W10OvBase {
@@ -112,8 +112,8 @@ struct W10OvObj_008FD970 : W10OvBase {
     u8 unkB00[16];
 };
 extern "C" W10OvObj_008FD970* func_00164070();
-extern "C" const C_008621F8 D_007C2DD0;
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
+extern "C" const CVector_ENM_DAY D_007C2DD0;
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
 extern "C" void EnmEggFighterShield_CStateSeek_vfunc04_ENM_DAY() {
     W10OvObj_008FD970* obj = func_00164070();
     obj->unk_v26(9, 0, 0, 0.2f);
@@ -124,7 +124,7 @@ extern "C" void EnmEggFighterShield_CStateSeek_vfunc04_ENM_DAY() {
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008FE0C0 (100 bytes) */
 #if FAMILY_INSTANCE == 3
 // Family template: obj = func_00164070() (owner/manager getter); obj->vslot26(7, 0, 0, 0.2f) through a vptr at +0x1C;
-// then func_008CF260(&obj->unkB00, D_007C2DD0) (assigns the 16-byte name-like class C_008621F8 and returns a copy, which is
+// then func_008CF260(&obj->unkB00, D_007C2DD0) (assigns the 16-byte name-like class CVector_ENM_DAY and returns a copy, which is
 // discarded). Roles TENTATIVE (layout from the code).
 // SYMBOL: EnmEggFighterShield_CStateAttackEndWait_vfunc04_ENM_DAY
 #include "common.h"
@@ -134,9 +134,9 @@ struct W10OvBase {
     u8 unk0[0x1C];
 };
 #endif
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 struct W10OvObj_008FE0C0 : W10OvBase {
@@ -152,8 +152,8 @@ struct W10OvObj_008FE0C0 : W10OvBase {
     u8 unkB00[16];
 };
 extern "C" W10OvObj_008FE0C0* func_00164070();
-extern "C" const C_008621F8 D_007C2DD0;
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
+extern "C" const CVector_ENM_DAY D_007C2DD0;
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
 extern "C" void EnmEggFighterShield_CStateAttackEndWait_vfunc04_ENM_DAY() {
     W10OvObj_008FE0C0* obj = func_00164070();
     obj->unk_v26(7, 0, 0, 0.2f);

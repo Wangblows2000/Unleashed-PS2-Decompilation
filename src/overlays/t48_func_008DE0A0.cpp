@@ -1,12 +1,12 @@
 #include "common.h"
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8();
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY();
+    virtual ~CVector_ENM_DAY() {}
 };
-extern "C" void func_001F94C0(C_008621F8* p);
-inline C_008621F8::C_008621F8() { func_001F94C0(this); }
+extern "C" void func_001F94C0(CVector_ENM_DAY* p);
+inline CVector_ENM_DAY::CVector_ENM_DAY() { func_001F94C0(this); }
 struct M4 { u8 b[0x40]; };
 struct Ent {
     u8 on;
@@ -42,9 +42,9 @@ extern "C" UnkV_008DE0A0* func_001090D0(O8DE0A0* self, s32 a);
 extern "C" UnkV_008DE0A0* func_00109540(O8DE0A0* self, s32 a);
 extern "C" s32 func_008DDC90(O8DE0A0* self, f32* a, void* b);
 extern "C" M4 func_001F9E20(void* p);
-extern "C" C_008621F8 func_008D5DE0(const M4& m, const void* v);
-extern "C" C_008621F8 func_008CF260(const C_008621F8& a, const C_008621F8& b);
-extern "C" f32 func_001F93A0(const C_008621F8* v);
+extern "C" CVector_ENM_DAY func_008D5DE0(const M4& m, const void* v);
+extern "C" CVector_ENM_DAY func_008CF260(const CVector_ENM_DAY& a, const CVector_ENM_DAY& b);
+extern "C" f32 func_001F93A0(const CVector_ENM_DAY* v);
 inline void SetPose(Pose* p, f32 h) {
     p->x = 0.0f;
     p->y = h;
@@ -80,7 +80,7 @@ extern "C" void func_008DE0A0(O8DE0A0* self) {
     func_001090D0(self, 0)->v3(D_00873020);
     func_00109540(self, 0)->v3(D_00872FBC);
     if (func_008DDC90(self, &self->unk204, self->unk1120)) {
-        C_008621F8 v;
+        CVector_ENM_DAY v;
         func_008CF260(v, func_008D5DE0(func_001F9E20(self->unkC0), self->unk1120));
         v.y = 0.0f;
         if (self->unk204 < 0.3f && func_001F93A0(&v) < 0.2f) {

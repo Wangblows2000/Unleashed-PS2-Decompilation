@@ -1,10 +1,10 @@
 #include "common.h"
 extern "C" void func_001F9760(void* d, const void* s);
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8(const C_008621F8& o) { func_001F9760(this, &o); }
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const CVector_ENM_DAY& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_DAY() {}
 };
 struct O926620 {
     u8 pad0[0x520];
@@ -26,9 +26,9 @@ extern "C" void func_009237A0(O926620* self);
 extern "C" void func_00923F30(O926620* self);
 extern "C" void func_00924270(O926620* self);
 extern "C" void func_009245C0(O926620* self);
-extern "C" C_008621F8 func_00920F40(O926620* self);
-extern "C" C_008621F8 func_008D0AE0(const C_008621F8& a, void* b);
-extern "C" void func_0091FE20(O926620* self, C_008621F8 v, f32 f);
+extern "C" CVector_ENM_DAY func_00920F40(O926620* self);
+extern "C" CVector_ENM_DAY func_008D0AE0(const CVector_ENM_DAY& a, void* b);
+extern "C" void func_0091FE20(O926620* self, CVector_ENM_DAY v, f32 f);
 extern "C" void func_00920220(O926620* self, s32 a);
 extern "C" void func_00924800(O926620* self);
 extern "C" void func_00924B50(O926620* self);
@@ -56,7 +56,7 @@ extern "C" void func_00926620(O926620* self) {
         break;
     case 6: {
         {
-            C_008621F8 d = func_008D0AE0(func_00920F40(self), self->unk520);
+            CVector_ENM_DAY d = func_008D0AE0(func_00920F40(self), self->unk520);
             func_0091FE20(self, d, 8.0f);
         }
         self->unkCC0 = 0;

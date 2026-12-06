@@ -5,7 +5,7 @@ struct M40 {
     f32 m[16];
     M40(const M40& o) { func_001FA490(this, &o); }
 };
-class C_00866548 { public: f32 x, y, z; virtual ~C_00866548() {} };
+class CVector_ENM_NIGH { public: f32 x, y, z; virtual ~CVector_ENM_NIGH() {} };
 class UnkVirt_008F8890 {
 public:
     u8 pad0[0x1C];
@@ -28,20 +28,20 @@ void func_002AF400(void* p, s32 f);
 void func_00539F80(void* obj, void* dtor, void* chain);
 s32 func_002AF780(void* mgr, s32 a, M40* m, s32 b, s32 c);
 UnkVirt_008F8890* func_00164070(void* s);
-C_00866548 func_008D0250(void* v, void* t);
-C_00866548 func_001F9D00(const M40& m);
-C_00866548 func_001F9CF0(const M40& m);
-C_00866548 func_008D29B0(const C_00866548& v, f32 k);
-C_00866548 func_008D1D10(const C_00866548& a, const C_00866548& b);
-void func_001F9D70(M40* m, const C_00866548& v);
+CVector_ENM_NIGH func_008D0250(void* v, void* t);
+CVector_ENM_NIGH func_001F9D00(const M40& m);
+CVector_ENM_NIGH func_001F9CF0(const M40& m);
+CVector_ENM_NIGH func_008D29B0(const CVector_ENM_NIGH& v, f32 k);
+CVector_ENM_NIGH func_008D1D10(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
+void func_001F9D70(M40* m, const CVector_ENM_NIGH& v);
 s32 func_008F1B80(UnkVirt_008F8890* o, s32 id);
 void func_008F1960(UnkVirt_008F8890* o, s32 mode, s32 b, s32 c, f32 f);
 }
 inline void Offset(M40& m) {
-    C_00866548 pos = func_001F9D00(m);
-    C_00866548 dir = func_001F9CF0(m);
-    C_00866548 off = func_008D29B0(dir, D_008702E8);
-    C_00866548 at = func_008D1D10(pos, off);
+    CVector_ENM_NIGH pos = func_001F9D00(m);
+    CVector_ENM_NIGH dir = func_001F9CF0(m);
+    CVector_ENM_NIGH off = func_008D29B0(dir, D_008702E8);
+    CVector_ENM_NIGH at = func_008D1D10(pos, off);
     func_001F9D70(&m, at);
 }
 extern "C" void EnmKillerBee_CStatePiyori_vfunc04_ENM_NIGH(u8* self) {

@@ -9,7 +9,7 @@
 // cleared); virtual slot 1 on the objects at +0x5A0, +0x6F0, +0x840; shared-flag release (u8 flag at +0x990; global
 // count D_008740E8; func_008D4320(&D_00948B00) at zero; global u8 D_008740E4 cleared; flag cleared). Members: CStateMachine_EnmEggShackle (vptr +0,
 // inline empty destructor) : CD_008CFB60 (out of line, flags 0) at +0xA0C; boost::shared_ptr-like pairs at +0xA7C and
-// +0xB14; five C_008621F8 objects (16 bytes, vptr +0xC, inline empty destructor) at +0xAB0..+0xAF0; CD_DisplayerBase at
+// +0xB14; five CVector_ENM_DAY objects (16 bytes, vptr +0xC, inline empty destructor) at +0xAB0..+0xAF0; CD_DisplayerBase at
 // +0xB1C (out of line, flags -1). Class names are placeholders.
 // SYMBOL: __dt__13EnmEggShackleFv
 #include "common.h"
@@ -109,9 +109,9 @@ struct CStateMachine_EnmEggShackle : CD_008CFB60 {
 #endif
 #ifndef DEF_C_008621F8
 #define DEF_C_008621F8
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u8 unk0[0xC];
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 #endif
 struct CD_DisplayerBase { u32 d; ~CD_DisplayerBase(); };
@@ -156,11 +156,11 @@ struct EnmEggShackle : CD_EnemyOpt {
     W14RefObj2_0092B710* r78;
     W14Sp_0092B710 sp1;
     u8 pad6[0xAB0 - 0xA84];
-    C_008621F8 v0;
-    C_008621F8 v1;
-    C_008621F8 v2;
-    C_008621F8 v3;
-    C_008621F8 v4;
+    CVector_ENM_DAY v0;
+    CVector_ENM_DAY v1;
+    CVector_ENM_DAY v2;
+    CVector_ENM_DAY v3;
+    CVector_ENM_DAY v4;
     u8 pad7[0xB14 - 0xB00];
     W14Sp_0092B710 sp2;
     CD_DisplayerBase mb1c;

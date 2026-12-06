@@ -67,15 +67,15 @@ struct UnkSharedPtr {
 };
 #endif
 struct CO_008D2510_008D3660 { u32 unk0, unk4, unk8; CO_008D2510_008D3660(u32 a); ~CO_008D2510_008D3660(); };
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x, y, z;
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 extern "C" u8* func_00164070(void* s);
-extern "C" C_008621F8 func_008D0AE0(void* a, void* b);
-extern "C" void Vec3_Normalize(C_008621F8* v);
-extern "C" s32 func_00279020(void* o, C_008621F8* v);
+extern "C" CVector_ENM_DAY func_008D0AE0(void* a, void* b);
+extern "C" void Vec3_Normalize(CVector_ENM_DAY* v);
+extern "C" s32 func_00279020(void* o, CVector_ENM_DAY* v);
 extern "C" s32 func_00279060(void* o, s32 a, s32 b, s32 c);
 extern "C" void func_008F3430(void* o);
 extern "C" s32 func_008FCB60(void* s);
@@ -84,7 +84,7 @@ extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f3
 extern "C" void func_008F2FF0(void* o, s32 f, f32 a, f32 b);
 extern "C" void EnmEggFighterShield_CStateMove2Point_vfunc05_ENM_DAY(u8* self) {
     u8* o = func_00164070(self);
-    C_008621F8 v = func_008D0AE0(self + 0x60, o + 0x520);
+    CVector_ENM_DAY v = func_008D0AE0(self + 0x60, o + 0x520);
     v.y = 0.0f;
     Vec3_Normalize(&v);
     *(s32*)(o + 0x548) += func_00279060(o, *(s32*)(o + 0x548), func_00279020(o, &v), *(s32*)(*(u8**)(o + 0xC34) + 0x28));

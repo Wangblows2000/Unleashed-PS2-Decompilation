@@ -2529,11 +2529,11 @@ extern "C" void* BossDarkGaiaThonic_Construct_KEEPER_New_KEEPER(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00983FE0
 #include "common.h"
-extern "C" void* func_00984030(void* self, void* arg);
+extern "C" void* BossEggLancer_Construct_LANCER(void* self, void* arg);
 extern "C" void* func_00983FE0(void* arg) {
     void* p = ::operator new(4656);
     if (p) {
-        p = func_00984030(p, arg);
+        p = BossEggLancer_Construct_LANCER(p, arg);
     }
     return p;
 }

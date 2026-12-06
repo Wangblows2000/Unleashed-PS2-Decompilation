@@ -3,23 +3,23 @@
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0091AB30 (100 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: func_008CF260(this + 1664, v) and func_008CF260(this + 4016, v) with the C_008621F8 results
+// Family template: func_008CF260(this + 1664, v) and func_008CF260(this + 4016, v) with the CVector_ENM_DAY results
 // discarded. Seed ENM_DAY 0x0091AB30. Names UNKNOWN.
-// C_008621F8 is the vector class (vtable C_008621F8 in ENM_DAY/main; overlays carry their own copy).
+// CVector_ENM_DAY is the vector class (vtable CVector_ENM_DAY in ENM_DAY/main; overlays carry their own copy).
 // SYMBOL: func_0091AB30
 #include "common.h"
 #ifndef DEF_C_008621F8
 #define DEF_C_008621F8
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x;
     f32 y;
     f32 z;
-    C_008621F8(const C_008621F8& o);
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const CVector_ENM_DAY& o);
+    virtual ~CVector_ENM_DAY() {}
 };
 #endif
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
-extern "C" void func_0091AB30(u8* s, const C_008621F8& v) {
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
+extern "C" void func_0091AB30(u8* s, const CVector_ENM_DAY& v) {
     func_008CF260(s + 1664, v);
     func_008CF260(s + 4016, v);
 }

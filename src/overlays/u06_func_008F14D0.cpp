@@ -2,12 +2,12 @@
 struct H { char pad[4]; s16 sz; };
 struct V4 { f32 x, y, z, w; V4(f32 a, f32 b, f32 c, f32 d) : x(a), y(b), z(c), w(d) {} };
 extern "C" void func_001F9760(void* d, const void* s);
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    C_00866548(const C_00866548& o) { func_001F9760(this, &o); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    CVector_ENM_NIGH(const CVector_ENM_NIGH& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct BA { char pad[0x20]; };
 struct BB { s32 x; };
@@ -28,7 +28,7 @@ extern "C" void* CCharacterProxy_Construct(void* o, BB* owner, void* shape, void
 extern "C" void func_008F16E0(char* t, s32 n);
 extern "C" void func_00213000(void* o, f32 v);
 extern "C" f32 func_00213010(void* o);
-extern "C" void func_002115A0(void* o, const C_00866548& v);
+extern "C" void func_002115A0(void* o, const CVector_ENM_NIGH& v);
 extern "C" void func_00211700(void* o, void* d);
 extern "C" void func_008F14D0(char* t) {
     if (*(void**)(t + 0xC38) == 0 && *(void**)(t + 0xC40) == 0) {
@@ -43,7 +43,7 @@ extern "C" void func_008F14D0(char* t) {
         func_008F16E0(t, 0);
         void* k = func_001FEF90(D_00872FAC, CC_001FE730(0x25), CC_001FEB90(0x26, 0x23, 0x25, 0x1B));
         k = func_001FEF90(k, CC_001FE690(), CC_001FE9D0(8, 0x1E));
-        C_00866548 pos(*(C_00866548*)(t + 0x520));
+        CVector_ENM_NIGH pos(*(CVector_ENM_NIGH*)(t + 0x520));
         char* o = (char*)func_000D6BD0(0x1B0);
         if (o) {
             char* rot = t + 0x530;
@@ -51,7 +51,7 @@ extern "C" void func_008F14D0(char* t) {
         }
         *(void**)(t + 0xC40) = o;
         func_00213000(*(void**)(t + 0xC40), 0.1f);
-        func_002115A0(*(void**)(t + 0xC40), C_00866548(0.0f, func_00213010(*(void**)(t + 0xC40)), 0.0f));
+        func_002115A0(*(void**)(t + 0xC40), CVector_ENM_NIGH(0.0f, func_00213010(*(void**)(t + 0xC40)), 0.0f));
         func_00211700(*(void**)(t + 0xC40), D_007C2DC0);
         *(s32*)(t + 0xA1C) = 1;
         *(char**)(*(char**)(t + 0xC40) + 0xBC) = t + 0xC88;

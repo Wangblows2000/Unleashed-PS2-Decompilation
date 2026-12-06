@@ -14,7 +14,7 @@
     "D_0093CCD0": "0x0093CCD0",
     "InvokeTargetByIdWithFileLine": "0x0010BBF0",
     "Message_MsgGetPosition_ENM_DAY_MakeSharedPtr_ENM_DAY": "0x008D7310",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "func_001ED750": "0x001ED750",
     "func_001F94C0": "0x001F94C0",
     "func_008D54F0": "0x008D54F0"
@@ -23,12 +23,12 @@
     {
       "offset": "0x4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_008621F8"
+      "symbol": "__vt__15CVector_ENM_DAY"
     },
     {
       "offset": "0xc",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_008621F8"
+      "symbol": "__vt__15CVector_ENM_DAY"
     },
     {
       "offset": "0x20",
@@ -73,12 +73,12 @@
     {
       "offset": "0x134",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_008621F8"
+      "symbol": "__vt__15CVector_ENM_DAY"
     },
     {
       "offset": "0x13c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_008621F8"
+      "symbol": "__vt__15CVector_ENM_DAY"
     }
   ],
   "word_diffs": [
@@ -148,11 +148,11 @@
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "56b62e146d34dcb430c85a8a9808eaaae7838723ac192c043b95a7948a14a8ac",
     "source": "src/overlays/ENM_DAY/w21_func_008D5810.cpp",
-    "source_sha256": "1e5f6a73cb256c4757db6b949a573f12ee207c1425d91b15546eafce15a57745",
+    "source_sha256": "e643c10c99ff6565a675c00844a66ad5e6bc8398dcff811963d508e428efa26e",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "40e996db97975ee78fca69903da2c9d1887e61d171e6ec14e4f3ff98e84e5f67",
+    "object_sha256": "71d53993f19742330d6ab1cbc7e42bd4b9cc10e778d193664b8bfed53d9f8f96",
     "compiled_function_sha256": "fb210b6a6e67dbde252dc0dc2a02a3b64f6358b22f1da7fb812777f9770c7bfc"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

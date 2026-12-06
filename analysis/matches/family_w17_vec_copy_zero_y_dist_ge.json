@@ -2,7 +2,7 @@
  "template": "src/templates/w17_vec_copy_zero_y_dist_ge.cpp",
  "template_sha256": "9dcbff84dd32067643b1000b5d0fafb39dd05723d9abda295bc53012c3fe786b",
  "generated_source": "src/families/w17_vec_copy_zero_y_dist_ge.cpp",
- "generated_source_sha256": "da61aea0a728366bbf41ec3fa093c81b170f33614ff89757c59bfd26a21cb6b9",
+ "generated_source_sha256": "713b1994e40e5be84450366ebbd9328d3d779e61b2a25e166ec6ad58b9aca9d1",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,7 +22,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "func_001F94F0": "0x001F94F0",
     "func_001F9760": "0x001F9760"
    },

@@ -2,22 +2,22 @@
 extern "C" void* func_000D6BD0(unsigned int);
 struct H { char pad[4]; s16 sz; };
 struct V4 { f32 x, y, z, w; V4(f32 a, f32 b, f32 c, f32 d) : x(a), y(b), z(c), w(d) {} };
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    C_00866548(const C_00866548& o);
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    CVector_ENM_NIGH(const CVector_ENM_NIGH& o);
+    virtual ~CVector_ENM_NIGH() {}
 };
-extern "C" void func_001F9760(C_00866548* d, const C_00866548* s);
-inline C_00866548::C_00866548(const C_00866548& o) { func_001F9760(this, &o); }
+extern "C" void func_001F9760(CVector_ENM_NIGH* d, const CVector_ENM_NIGH* s);
+inline CVector_ENM_NIGH::CVector_ENM_NIGH(const CVector_ENM_NIGH& o) { func_001F9760(this, &o); }
 struct B16 { u8 b[16]; B16() {} };
 struct BA { char pad[0x20]; };
 struct BB { s32 x; };
 struct Obj { u8 pad[0xBC]; void* pBC; };
 struct S : BA, BB {
     u8 pad24[0x520 - 0x24];
-    C_00866548 v520;
+    CVector_ENM_NIGH v520;
     u8 m530[0xA28 - 0x530];
     s32 fA28;
     u8 padA2C[0xAA0 - 0xA2C];
@@ -42,7 +42,7 @@ extern "C" void* func_001FEF90(void*, void*, void*);
 extern "C" Obj* CCharacterProxy_Construct(void* o, BB* owner, void* shape, void* pos, void* rot, void* f, void* d);
 extern "C" void func_00213000(void* o, f32 v);
 extern "C" f32 func_00213010(void* o);
-extern "C" void func_002115A0(void* o, const C_00866548& v);
+extern "C" void func_002115A0(void* o, const CVector_ENM_NIGH& v);
 extern "C" void func_00211700(void* o, void* d);
 extern "C" void func_0095DE70(S* t) {
     if (t->pC98 == 0 && t->pCA0 == 0) {
@@ -59,7 +59,7 @@ extern "C" void func_0095DE70(S* t) {
         void* k2a = func_001FE690(&B16());
         void* k2b = Bitset128_ConstructWithBit(&B16(), 8);
         void* k = func_001FEF90(k1, k2a, k2b);
-        C_00866548 c(t->v520);
+        CVector_ENM_NIGH c(t->v520);
         Obj* o = (Obj*)func_000D6BD0(0x1B0);
         if (o) {
             u8* rot = t->m530;
@@ -67,7 +67,7 @@ extern "C" void func_0095DE70(S* t) {
         }
         t->pCA0 = o;
         func_00213000(t->pCA0, 0.1f);
-        func_002115A0(t->pCA0, C_00866548(0.0f, func_00213010(t->pCA0), 0.0f));
+        func_002115A0(t->pCA0, CVector_ENM_NIGH(0.0f, func_00213010(t->pCA0), 0.0f));
         func_00211700(t->pCA0, D_007C2DC0);
         t->fA28 = 1;
         t->pCA0->pBC = t->mD80;

@@ -1,12 +1,12 @@
 /* t26: ENM_NIGH 0x008F55F0, 408 bytes. Leap update: advance the progress at +0x64 by 1/duration (clamped to 1, finishing the leap), place the object on the arc through +0x70/+0x80/+0x90, derive its velocity and heading, and switch state when done; roles TENTATIVE. */
 #include "common.h"
 extern "C" void func_001F9760(void* d, const void* s);
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x; f32 y; f32 z;
-    C_00866548(const C_00866548* o) { func_001F9760(this, o); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(const CVector_ENM_NIGH* o) { func_001F9760(this, o); }
+    virtual ~CVector_ENM_NIGH() {}
 };
-typedef C_00866548 V;
+typedef CVector_ENM_NIGH V;
 extern "C" V D_007C2DD0;
 extern "C" u8 D_009764B0[];
 extern "C" u8* func_00164070();

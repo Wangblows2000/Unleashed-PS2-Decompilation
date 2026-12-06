@@ -3,19 +3,19 @@
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008D7040 (64 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: if (*(u32*)(this+N0)) { func_008CF260(msg->unk10, this+N1); return 1; } return 0. C_008621F8 is the 16-byte name-like class.
+// Family template: if (*(u32*)(this+N0)) { func_008CF260(msg->unk10, this+N1); return 1; } return 0. CVector_ENM_DAY is the 16-byte name-like class.
 // SYMBOL: func_008D7040
 #include "common.h"
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 struct W22Msg_008D7040 { u8 unk0[0x10]; void* unk10; };
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
 extern "C" s32 func_008D7040(u8* self, W22Msg_008D7040* msg) {
     if (*(u32*)(self + 2796)) {
-        func_008CF260(msg->unk10, *(C_008621F8*)(self + 1312));
+        func_008CF260(msg->unk10, *(CVector_ENM_DAY*)(self + 1312));
         return 1;
     }
     return 0;

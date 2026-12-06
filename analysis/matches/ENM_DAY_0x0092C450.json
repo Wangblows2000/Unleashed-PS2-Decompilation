@@ -15,7 +15,7 @@
     "__ct__20CO_0092C5C0_0092B5B0FP11CC_00322180": "0x0092C5C0",
     "__dt__20CO_0092C5C0_0092B5B0Fv": "0x0092B5B0",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "func_001F9D00": "0x001F9D00",
     "func_001F9E80": "0x001F9E80",
     "func_001FA0B0": "0x001FA0B0",
@@ -70,12 +70,12 @@
     {
       "offset": "0x64",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_008621F8"
+      "symbol": "__vt__15CVector_ENM_DAY"
     },
     {
       "offset": "0x6c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_008621F8"
+      "symbol": "__vt__15CVector_ENM_DAY"
     },
     {
       "offset": "0x74",
@@ -90,12 +90,12 @@
     {
       "offset": "0x88",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_008621F8"
+      "symbol": "__vt__15CVector_ENM_DAY"
     },
     {
       "offset": "0x90",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_008621F8"
+      "symbol": "__vt__15CVector_ENM_DAY"
     },
     {
       "offset": "0xb8",
@@ -140,12 +140,12 @@
     {
       "offset": "0x110",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_008621F8"
+      "symbol": "__vt__15CVector_ENM_DAY"
     },
     {
       "offset": "0x114",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_008621F8"
+      "symbol": "__vt__15CVector_ENM_DAY"
     }
   ],
   "word_diffs": [
@@ -275,11 +275,11 @@
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "58c1089df7defa0b1f1458349f708e984344fbaa41655e60604e3c1ae7792607",
     "source": "src/overlays/t18_func_0092C450.cpp",
-    "source_sha256": "c062def9b0cda48e68832d3167ad42fac1992565c00a415f552ea5aaa3696631",
+    "source_sha256": "6c534c8b7d5ba7148565fd3bea37f5e55c08eeb620082d9ce21bc7901b2e9046",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "0b82b32ff9fad3b1b965b81d474cc3a02b57ef5dc27dbf47754c2b3381d5c799",
+    "object_sha256": "31e32309ad87ad104113a08a6c6775aed9100d0b2d5e02edecdd0a68704af548",
     "compiled_function_sha256": "5682a6a5ded386e2ad2e6f01a788aa2f57bc6b548c5d8517ec0df0549f74f227"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

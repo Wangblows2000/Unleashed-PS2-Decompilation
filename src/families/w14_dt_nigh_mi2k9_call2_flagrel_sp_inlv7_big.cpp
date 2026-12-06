@@ -7,9 +7,9 @@
 // (out of line, flags 0; two polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)).
 // User body: func_00968390(this); func_009686A0(this); shared-flag release (u8 flag at +0x990; global count D_008742B4;
 // func_008D7790(&D_00983A70) at zero; global u8 D_008742B0 cleared; flag cleared). Members: boost::shared_ptr-like pair at
-// +0xA00; seven C_00866548 objects (16 bytes, vptr +0xC, inline empty destructor) at +0xA50..+0xAB0; CD_00405C70 at
+// +0xA00; seven CVector_ENM_NIGH objects (16 bytes, vptr +0xC, inline empty destructor) at +0xA50..+0xAB0; CD_00405C70 at
 // +0xBD8 and CD_0041BB40 at +0xBE0 (out of line, flags -1); CStateMachine_EnmSpooky (vptr +0, inline empty destructor) : CD_008E44F0
-// (out of line, flags 0) at +0xBEC; a holder at +0xC60 with a C_00866548 at +0x20; CD_00388DD0 at +0xC90 (out of
+// (out of line, flags 0) at +0xBEC; a holder at +0xC60 with a CVector_ENM_NIGH at +0x20; CD_00388DD0 at +0xC90 (out of
 // line, flags -1). Class names are placeholders.
 // SYMBOL: __dt__9EnmSpookyFv
 #include "common.h"
@@ -54,14 +54,14 @@ struct W14Sp_00967750 {
 };
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     u8 unk0[0xC];
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
 struct UnkH_00967750 {
     u8 unk0[0x20];
-    C_00866548 v;
+    CVector_ENM_NIGH v;
     ~UnkH_00967750() {}
 };
 #ifndef DEF_CD_008E44F0
@@ -110,13 +110,13 @@ struct EnmSpooky : CD_EnemyOpt {
     u8 pad1[0xA00 - 0x991];
     W14Sp_00967750 sp;
     u8 pad2[0xA50 - 0xA08];
-    C_00866548 v0;
-    C_00866548 v1;
-    C_00866548 v2;
-    C_00866548 v3;
-    C_00866548 v4;
-    C_00866548 v5;
-    C_00866548 v6;
+    CVector_ENM_NIGH v0;
+    CVector_ENM_NIGH v1;
+    CVector_ENM_NIGH v2;
+    CVector_ENM_NIGH v3;
+    CVector_ENM_NIGH v4;
+    CVector_ENM_NIGH v5;
+    CVector_ENM_NIGH v6;
     u8 pad3[0xBD8 - 0xAC0];
     CD_00405C70 m0;
     CD_0041BB40 m1;

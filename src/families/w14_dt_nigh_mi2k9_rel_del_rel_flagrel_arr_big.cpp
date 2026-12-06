@@ -9,9 +9,9 @@
 // the object at +0xA68; release the intrusive reference at +0xA6C (cleared); func_00908E20(this) if the word at +0xC60
 // is set; shared-flag release (u8 flag at +0x990; global count D_008741C4; func_008D7790(&D_009836B0) at zero; global u8
 // D_008741C0 cleared; flag cleared). Members: CStateMachine_EnmBigMother (vptr +0, inline empty destructor) : CD_008E44F0 (out of line,
-// flags 0) at +0xA04; CD_00388DD0 at +0xA5C; a holder at +0xA80 with a C_00866548 (vptr +0xC, inline empty
+// flags 0) at +0xA04; CD_00388DD0 at +0xA5C; a holder at +0xA80 with a CVector_ENM_NIGH (vptr +0xC, inline empty
 // destructor) at +0x20; array of 3 x 0x90-byte CD_CVector_56 at +0xAB0 (__destroy_arr); CD_00405C70 at +0xC64 and
-// CD_0041BB40 at +0xC6C (out of line, flags -1); seven C_00866548 at +0xCF0..+0xD50. Class names are placeholders.
+// CD_0041BB40 at +0xC6C (out of line, flags -1); seven CVector_ENM_NIGH at +0xCF0..+0xD50. Class names are placeholders.
 // SYMBOL: __dt__12EnmBigMotherFv
 #include "common.h"
 extern "C" void func_00908D10(void* self);
@@ -48,14 +48,14 @@ struct UnkD_00907E80 {
 };
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     u8 unk0[0xC];
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
 struct UnkH_00907E80 {
     u8 unk0[0x20];
-    C_00866548 v;
+    CVector_ENM_NIGH v;
     ~UnkH_00907E80() {}
 };
 #ifndef DEF_CD_008E44F0
@@ -114,13 +114,13 @@ struct EnmBigMother : CD_EnemyOpt {
     u32 w60;
     CD_00405C70 m64;
     CD_0041BB40 m6c;
-    C_00866548 v0;
-    C_00866548 v1;
-    C_00866548 v2;
-    C_00866548 v3;
-    C_00866548 v4;
-    C_00866548 v5;
-    C_00866548 v6;
+    CVector_ENM_NIGH v0;
+    CVector_ENM_NIGH v1;
+    CVector_ENM_NIGH v2;
+    CVector_ENM_NIGH v3;
+    CVector_ENM_NIGH v4;
+    CVector_ENM_NIGH v5;
+    CVector_ENM_NIGH v6;
     virtual ~EnmBigMother();
 };
 EnmBigMother::~EnmBigMother() {

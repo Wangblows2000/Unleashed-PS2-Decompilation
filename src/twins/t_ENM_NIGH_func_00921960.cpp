@@ -1,9 +1,9 @@
 #include "common.h"
-class C_00866548 { public: f32 x, y, z; C_00866548() {} virtual ~C_00866548() {} };
-extern "C" void func_001F9760(C_00866548* v, void* p);
-extern "C" f32 func_001F94F0(void* out, C_00866548* v);
+class CVector_ENM_NIGH { public: f32 x, y, z; CVector_ENM_NIGH() {} virtual ~CVector_ENM_NIGH() {} };
+extern "C" void func_001F9760(CVector_ENM_NIGH* v, void* p);
+extern "C" f32 func_001F94F0(void* out, CVector_ENM_NIGH* v);
 extern "C" u8 func_00921960(char* self, char* out, f32 thr) {
-    C_00866548 v;
+    CVector_ENM_NIGH v;
     func_001F9760(&v, self + 0x520);
     v.y = 0.0f;
     *(s32*)(out + 4) = 0;

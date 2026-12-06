@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_fa6e9380_212.cpp",
  "template_sha256": "4abcaf238902f0289ebe1b37d40ac0d33c75f971eea266ad057de3f441101afa",
  "generated_source": "src/families/w1_a2_fa6e9380_212.cpp",
- "generated_source_sha256": "17a5461b8ba3c6d5590a7c09c9d33503739586a761cb3692ef520a79daba623b",
+ "generated_source_sha256": "2cf5290bb7b8ca5be949b985eba8a479dbef5ec982f80949396b00d9da981325",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -271,7 +271,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008E2AE0Fv": "0x008E2AE0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__37EnmDarkFloatNormal_CStateFindMoveJump": "0x00866B20",
     "__vt__39CStateMachine_EnmDarkFloatNormal_CState": "0x00866B50"
    },
@@ -292,7 +292,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008E2AE0Fv": "0x008E2AE0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__37EnmDarkFloatCannon_CStateFindMoveJump": "0x008670C0",
     "__vt__39CStateMachine_EnmDarkFloatCannon_CState": "0x00866F90"
    },
@@ -313,7 +313,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008E2AE0Fv": "0x008E2AE0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__31EnmKillerBee_CStateFindMoveJump": "0x008677C0",
     "__vt__33CStateMachine_EnmKillerBee_CState": "0x008675B0"
    },
@@ -334,7 +334,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008E2AE0Fv": "0x008E2AE0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__34EnmThunderFloat_CStateFindMoveJump": "0x00867BE0",
     "__vt__36CStateMachine_EnmThunderFloat_CState": "0x00867AE0"
    },

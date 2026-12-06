@@ -1,16 +1,16 @@
 #include "common.h"
-class C_0084B1E0 {
+class SQRefCounted {
 public:
-    virtual ~C_0084B1E0();
+    virtual ~SQRefCounted();
     u32 _uiRef; void* _weakref;
     virtual void Release();
 };
-union SQObjectValue { C_0084B1E0* pRefCounted; s32 nInteger; };
+union SQObjectValue { SQRefCounted* pRefCounted; s32 nInteger; };
 #define ISREFCOUNTED(t) ((t) & 0x08000000)
 struct SQObjectPtr {
     u32 _type; SQObjectValue _unVal;
     SQObjectPtr() { _type = 0x01000001; _unVal.pRefCounted = 0; }
-    SQObjectPtr(C_0084B1E0* p, u32 t) { _type = t; _unVal.pRefCounted = p; if (ISREFCOUNTED(_type)) _unVal.pRefCounted->_uiRef++; }
+    SQObjectPtr(SQRefCounted* p, u32 t) { _type = t; _unVal.pRefCounted = p; if (ISREFCOUNTED(_type)) _unVal.pRefCounted->_uiRef++; }
     ~SQObjectPtr() { if (ISREFCOUNTED(_type) && (--_unVal.pRefCounted->_uiRef == 0)) _unVal.pRefCounted->Release(); }
     SQObjectPtr& operator=(const SQObjectPtr& obj) {
         u32 tOldType; SQObjectValue unOldVal;
@@ -30,7 +30,7 @@ s32 func_00119AD0(VM*);
 void func_00135B70(VM*, const char*, ...);
 SQObjectPtr* func_00157790(VM*, s32);
 SQObjectPtr* func_00157770(VM*, s32);
-C_0084B1E0* func_00135D70(VM*, const SQObjectPtr&);
+SQRefCounted* func_00135D70(VM*, const SQObjectPtr&);
 const char* func_0014DF20(u32);
 }
 static inline bool GetTyped(VM* v, s32 idx, u32 type, SQObjectPtr** o) {

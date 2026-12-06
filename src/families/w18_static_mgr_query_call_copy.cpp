@@ -11,23 +11,23 @@
 #include "common.h"
 #ifndef DEF_W18_STATIC_MGR_Q
 #define DEF_W18_STATIC_MGR_Q
-struct C_0086CAC8 {
+struct CVector_MORAY {
     u32 unk0[3];
-    virtual ~C_0086CAC8() {}
+    virtual ~CVector_MORAY() {}
     virtual void unk_v1();
 };
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void func_002AF3C0(void* obj);
 extern "C" void func_002AF400(void* obj, s32 flags);
 extern "C" s32 func_002AF860(void* mgr, s32 h);
-extern "C" C_0086CAC8 func_001F9D00(const C_0086CAC8&);
+extern "C" CVector_MORAY func_001F9D00(const CVector_MORAY&);
 extern void* D_00873234;
 #endif
-extern "C" C_0086CAC8 func_00984220(s32, const C_0086CAC8&);
+extern "C" CVector_MORAY func_00984220(s32, const CVector_MORAY&);
 extern s8 D_00874350;
 extern u8 D_009A6450[];
 extern u8 D_009A6810[];
-struct O_00999500 { u8 u0[1616]; C_0086CAC8 uo; };
+struct O_00999500 { u8 u0[1616]; CVector_MORAY uo; };
 extern "C" s32 func_00999500(O_00999500* s, s32 a) {
     if (!D_00873234) {
         if (!D_00874350) {

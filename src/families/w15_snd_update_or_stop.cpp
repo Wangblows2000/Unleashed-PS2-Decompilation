@@ -4,11 +4,11 @@
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00913290 (252 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: if the sound handle at +3364 is non-negative: when the word at +2724 is 0, updates it with
-// func_002C6030(word3368, 0, position of the matrix at +1232 (C_008621F8 by value), handle, 0.0f); otherwise stops
+// func_002C6030(word3368, 0, position of the matrix at +1232 (CVector_ENM_DAY by value), handle, 0.0f); otherwise stops
 // it through the sound-manager singleton and sets it to -1. Seed ENM_DAY 0x00913290. Names TENTATIVE.
 // Manager singleton (as w11_mgr_release_word): pointer D_00873264, function-local static D_009481A0 built by func_002C2510,
 // dtor func_002C2570 registered with __register_global_object(obj, dtor, node D_009488C0), guard byte D_00873F94.
-// C_008621F8 is the vector class (vtable C_008621F8 in ENM_DAY/main; overlays carry their own copy).
+// CVector_ENM_DAY is the vector class (vtable CVector_ENM_DAY in ENM_DAY/main; overlays carry their own copy).
 // SYMBOL: func_00913290
 #include "common.h"
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
@@ -43,16 +43,16 @@ struct UnkMgr_00913290 {
 };
 #ifndef DEF_C_008621F8
 #define DEF_C_008621F8
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x;
     f32 y;
     f32 z;
-    C_008621F8(const C_008621F8& o);
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const CVector_ENM_DAY& o);
+    virtual ~CVector_ENM_DAY() {}
 };
 #endif
-extern "C" C_008621F8 func_001F9D00(void* m);
-extern "C" void func_002C6030(s32 a, s32 b, const C_008621F8& pos, s32 h, f32 f);
+extern "C" CVector_ENM_DAY func_001F9D00(void* m);
+extern "C" void func_002C6030(s32 a, s32 b, const CVector_ENM_DAY& pos, s32 h, f32 f);
 extern "C" void func_00913290(u8* s) {
     s32 h = *(s32*)(s + 3364);
     if (h < 0) return;

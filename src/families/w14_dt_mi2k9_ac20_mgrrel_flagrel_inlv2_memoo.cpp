@@ -9,7 +9,7 @@
 // accessor: pointer cache D_00873234 and guard byte D_00874144, constructor func_002AF3C0, destructor func_002AF400
 // registered with node D_00983900) with func_002AFBD0(manager, handle), set the handle to -1 and the f32 at +0xD0
 // to -1.0f; then the shared-flag release (u8 flag at +0x50; global count D_0087427C; func_008D7790(&D_009838F0) at zero;
-// global u8 D_00874278 cleared; flag cleared). Members: two 16-byte objects of class C_00866548 (vptr +0xC, inline empty
+// global u8 D_00874278 cleared; flag cleared). Members: two 16-byte objects of class CVector_ENM_NIGH (vptr +0xC, inline empty
 // destructor) at +0x60, and CD_DisplayerBase (out of line, flags -1) at +0xD8. Statics use address-based names.
 // SYMBOL: __dt__25EnmEggTyphoonCycloneNightFv
 #include "common.h"
@@ -37,9 +37,9 @@ struct CD_DisplayerBase {
 #endif
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     u8 unk0[0xC];
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
 struct UnkP_0093E390 {
@@ -69,8 +69,8 @@ struct EnmEggTyphoonCycloneNight : CD_CGameObject3D {
     u8 pad0[0x50 - 0x4C];
     u8 flag;
     u8 pad1[0x60 - 0x50 - 1];
-    C_00866548 o0;
-    C_00866548 o1;
+    CVector_ENM_NIGH o0;
+    CVector_ENM_NIGH o1;
     u8 pad2[0xD0 - 0x60 - 0x20];
     f32 unkf;
 #if 0xD4 - 0xD0 - 4 > 0

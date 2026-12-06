@@ -14911,33 +14911,33 @@ struct BossDarkGaiaSecond_CStateWait : CStateMachine_BossDarkGaiaSecond_CState {
     BossDarkGaiaSecond_CStateWait() {}
     virtual ~BossDarkGaiaSecond_CStateWait();
 };
-struct C_0086F030 {
+struct boost_detail_sp_counted_base_GAIA_2ND {
     long use_count_;
     long weak_count_;
-    C_0086F030() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0086F030() {}
+    boost_detail_sp_counted_base_GAIA_2ND() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_GAIA_2ND() {}
 };
-struct boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateWait : C_0086F030 {
+struct boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateWait : boost_detail_sp_counted_base_GAIA_2ND {
     BossDarkGaiaSecond_CStateWait* px_;
     boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateWait(BossDarkGaiaSecond_CStateWait* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateWait();
 };
-struct C_0086F000 {
-    virtual ~C_0086F000() {}
+struct std_exception_GAIA_2ND {
+    virtual ~std_exception_GAIA_2ND() {}
 };
-struct C_0086EFF0 : C_0086F000 {
+struct std_bad_alloc_GAIA_2ND : std_exception_GAIA_2ND {
 };
 extern "C" {
-void func_000D15C0(const C_0086F000& e);
+void func_000D15C0(const std_exception_GAIA_2ND& e);
 void func_00985540(void* pn, BossDarkGaiaSecond_CStateWait* p, BossDarkGaiaSecond_CStateWait* q);
 }
 struct UnkSharedCount {
-    C_0086F030* pi_;
+    boost_detail_sp_counted_base_GAIA_2ND* pi_;
     UnkSharedCount(BossDarkGaiaSecond_CStateWait* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateWait(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0086EFF0());
+            func_000D15C0(std_bad_alloc_GAIA_2ND());
         }
     }
 };
@@ -14976,33 +14976,33 @@ struct C_0086EE40 : CStateMachine_BossDarkGaiaSecond_CState {
     C_0086EE40() {}
     virtual ~C_0086EE40();
 };
-struct C_0086F030 {
+struct boost_detail_sp_counted_base_GAIA_2ND {
     long use_count_;
     long weak_count_;
-    C_0086F030() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0086F030() {}
+    boost_detail_sp_counted_base_GAIA_2ND() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_GAIA_2ND() {}
 };
-struct boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateAtkWait : C_0086F030 {
+struct boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateAtkWait : boost_detail_sp_counted_base_GAIA_2ND {
     C_0086EE40* px_;
     boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateAtkWait(C_0086EE40* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateAtkWait();
 };
-struct C_0086F000 {
-    virtual ~C_0086F000() {}
+struct std_exception_GAIA_2ND {
+    virtual ~std_exception_GAIA_2ND() {}
 };
-struct C_0086EFF0 : C_0086F000 {
+struct std_bad_alloc_GAIA_2ND : std_exception_GAIA_2ND {
 };
 extern "C" {
-void func_000D15C0(const C_0086F000& e);
+void func_000D15C0(const std_exception_GAIA_2ND& e);
 void func_00985540(void* pn, C_0086EE40* p, C_0086EE40* q);
 }
 struct UnkSharedCount {
-    C_0086F030* pi_;
+    boost_detail_sp_counted_base_GAIA_2ND* pi_;
     UnkSharedCount(C_0086EE40* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateAtkWait(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0086EFF0());
+            func_000D15C0(std_bad_alloc_GAIA_2ND());
         }
     }
 };
@@ -15041,33 +15041,33 @@ struct BossDarkGaiaSecond_CStateDamage : CStateMachine_BossDarkGaiaSecond_CState
     BossDarkGaiaSecond_CStateDamage() {}
     virtual ~BossDarkGaiaSecond_CStateDamage();
 };
-struct C_0086F030 {
+struct boost_detail_sp_counted_base_GAIA_2ND {
     long use_count_;
     long weak_count_;
-    C_0086F030() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0086F030() {}
+    boost_detail_sp_counted_base_GAIA_2ND() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_GAIA_2ND() {}
 };
-struct C_0086F2F0 : C_0086F030 {
+struct C_0086F2F0 : boost_detail_sp_counted_base_GAIA_2ND {
     BossDarkGaiaSecond_CStateDamage* px_;
     C_0086F2F0(BossDarkGaiaSecond_CStateDamage* p) : px_(p) {}
     virtual ~C_0086F2F0();
 };
-struct C_0086F000 {
-    virtual ~C_0086F000() {}
+struct std_exception_GAIA_2ND {
+    virtual ~std_exception_GAIA_2ND() {}
 };
-struct C_0086EFF0 : C_0086F000 {
+struct std_bad_alloc_GAIA_2ND : std_exception_GAIA_2ND {
 };
 extern "C" {
-void func_000D15C0(const C_0086F000& e);
+void func_000D15C0(const std_exception_GAIA_2ND& e);
 void func_00985540(void* pn, BossDarkGaiaSecond_CStateDamage* p, BossDarkGaiaSecond_CStateDamage* q);
 }
 struct UnkSharedCount {
-    C_0086F030* pi_;
+    boost_detail_sp_counted_base_GAIA_2ND* pi_;
     UnkSharedCount(BossDarkGaiaSecond_CStateDamage* p) : pi_(0) {
         pi_ = new C_0086F2F0(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0086EFF0());
+            func_000D15C0(std_bad_alloc_GAIA_2ND());
         }
     }
 };
@@ -15106,33 +15106,33 @@ struct BossDarkGaiaSecond_CStateNoDamage : CStateMachine_BossDarkGaiaSecond_CSta
     BossDarkGaiaSecond_CStateNoDamage() {}
     virtual ~BossDarkGaiaSecond_CStateNoDamage();
 };
-struct C_0086F030 {
+struct boost_detail_sp_counted_base_GAIA_2ND {
     long use_count_;
     long weak_count_;
-    C_0086F030() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0086F030() {}
+    boost_detail_sp_counted_base_GAIA_2ND() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_GAIA_2ND() {}
 };
-struct C_0086F2D0 : C_0086F030 {
+struct C_0086F2D0 : boost_detail_sp_counted_base_GAIA_2ND {
     BossDarkGaiaSecond_CStateNoDamage* px_;
     C_0086F2D0(BossDarkGaiaSecond_CStateNoDamage* p) : px_(p) {}
     virtual ~C_0086F2D0();
 };
-struct C_0086F000 {
-    virtual ~C_0086F000() {}
+struct std_exception_GAIA_2ND {
+    virtual ~std_exception_GAIA_2ND() {}
 };
-struct C_0086EFF0 : C_0086F000 {
+struct std_bad_alloc_GAIA_2ND : std_exception_GAIA_2ND {
 };
 extern "C" {
-void func_000D15C0(const C_0086F000& e);
+void func_000D15C0(const std_exception_GAIA_2ND& e);
 void func_00985540(void* pn, BossDarkGaiaSecond_CStateNoDamage* p, BossDarkGaiaSecond_CStateNoDamage* q);
 }
 struct UnkSharedCount {
-    C_0086F030* pi_;
+    boost_detail_sp_counted_base_GAIA_2ND* pi_;
     UnkSharedCount(BossDarkGaiaSecond_CStateNoDamage* p) : pi_(0) {
         pi_ = new C_0086F2D0(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0086EFF0());
+            func_000D15C0(std_bad_alloc_GAIA_2ND());
         }
     }
 };
@@ -15171,33 +15171,33 @@ struct BossDarkGaiaSecond_CStatePRockHitFront : CStateMachine_BossDarkGaiaSecond
     BossDarkGaiaSecond_CStatePRockHitFront() {}
     virtual ~BossDarkGaiaSecond_CStatePRockHitFront();
 };
-struct C_0086F030 {
+struct boost_detail_sp_counted_base_GAIA_2ND {
     long use_count_;
     long weak_count_;
-    C_0086F030() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0086F030() {}
+    boost_detail_sp_counted_base_GAIA_2ND() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_GAIA_2ND() {}
 };
-struct boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHitFront : C_0086F030 {
+struct boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHitFront : boost_detail_sp_counted_base_GAIA_2ND {
     BossDarkGaiaSecond_CStatePRockHitFront* px_;
     boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHitFront(BossDarkGaiaSecond_CStatePRockHitFront* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHitFront();
 };
-struct C_0086F000 {
-    virtual ~C_0086F000() {}
+struct std_exception_GAIA_2ND {
+    virtual ~std_exception_GAIA_2ND() {}
 };
-struct C_0086EFF0 : C_0086F000 {
+struct std_bad_alloc_GAIA_2ND : std_exception_GAIA_2ND {
 };
 extern "C" {
-void func_000D15C0(const C_0086F000& e);
+void func_000D15C0(const std_exception_GAIA_2ND& e);
 void func_00985540(void* pn, BossDarkGaiaSecond_CStatePRockHitFront* p, BossDarkGaiaSecond_CStatePRockHitFront* q);
 }
 struct UnkSharedCount {
-    C_0086F030* pi_;
+    boost_detail_sp_counted_base_GAIA_2ND* pi_;
     UnkSharedCount(BossDarkGaiaSecond_CStatePRockHitFront* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHitFront(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0086EFF0());
+            func_000D15C0(std_bad_alloc_GAIA_2ND());
         }
     }
 };
@@ -15236,33 +15236,33 @@ struct BossDarkGaiaSecond_CStatePRockHit : CStateMachine_BossDarkGaiaSecond_CSta
     BossDarkGaiaSecond_CStatePRockHit() {}
     virtual ~BossDarkGaiaSecond_CStatePRockHit();
 };
-struct C_0086F030 {
+struct boost_detail_sp_counted_base_GAIA_2ND {
     long use_count_;
     long weak_count_;
-    C_0086F030() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0086F030() {}
+    boost_detail_sp_counted_base_GAIA_2ND() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_GAIA_2ND() {}
 };
-struct boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHit : C_0086F030 {
+struct boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHit : boost_detail_sp_counted_base_GAIA_2ND {
     BossDarkGaiaSecond_CStatePRockHit* px_;
     boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHit(BossDarkGaiaSecond_CStatePRockHit* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHit();
 };
-struct C_0086F000 {
-    virtual ~C_0086F000() {}
+struct std_exception_GAIA_2ND {
+    virtual ~std_exception_GAIA_2ND() {}
 };
-struct C_0086EFF0 : C_0086F000 {
+struct std_bad_alloc_GAIA_2ND : std_exception_GAIA_2ND {
 };
 extern "C" {
-void func_000D15C0(const C_0086F000& e);
+void func_000D15C0(const std_exception_GAIA_2ND& e);
 void func_00985540(void* pn, BossDarkGaiaSecond_CStatePRockHit* p, BossDarkGaiaSecond_CStatePRockHit* q);
 }
 struct UnkSharedCount {
-    C_0086F030* pi_;
+    boost_detail_sp_counted_base_GAIA_2ND* pi_;
     UnkSharedCount(BossDarkGaiaSecond_CStatePRockHit* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHit(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0086EFF0());
+            func_000D15C0(std_bad_alloc_GAIA_2ND());
         }
     }
 };
@@ -15301,33 +15301,33 @@ struct BossDarkGaiaSecond_CStateDie : CStateMachine_BossDarkGaiaSecond_CState {
     BossDarkGaiaSecond_CStateDie() {}
     virtual ~BossDarkGaiaSecond_CStateDie();
 };
-struct C_0086F030 {
+struct boost_detail_sp_counted_base_GAIA_2ND {
     long use_count_;
     long weak_count_;
-    C_0086F030() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0086F030() {}
+    boost_detail_sp_counted_base_GAIA_2ND() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_GAIA_2ND() {}
 };
-struct boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateDie : C_0086F030 {
+struct boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateDie : boost_detail_sp_counted_base_GAIA_2ND {
     BossDarkGaiaSecond_CStateDie* px_;
     boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateDie(BossDarkGaiaSecond_CStateDie* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateDie();
 };
-struct C_0086F000 {
-    virtual ~C_0086F000() {}
+struct std_exception_GAIA_2ND {
+    virtual ~std_exception_GAIA_2ND() {}
 };
-struct C_0086EFF0 : C_0086F000 {
+struct std_bad_alloc_GAIA_2ND : std_exception_GAIA_2ND {
 };
 extern "C" {
-void func_000D15C0(const C_0086F000& e);
+void func_000D15C0(const std_exception_GAIA_2ND& e);
 void func_00985540(void* pn, BossDarkGaiaSecond_CStateDie* p, BossDarkGaiaSecond_CStateDie* q);
 }
 struct UnkSharedCount {
-    C_0086F030* pi_;
+    boost_detail_sp_counted_base_GAIA_2ND* pi_;
     UnkSharedCount(BossDarkGaiaSecond_CStateDie* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateDie(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0086EFF0());
+            func_000D15C0(std_bad_alloc_GAIA_2ND());
         }
     }
 };
@@ -15366,33 +15366,33 @@ struct BossDarkGaiaSecond_CStateRoar : CStateMachine_BossDarkGaiaSecond_CState {
     BossDarkGaiaSecond_CStateRoar() {}
     virtual ~BossDarkGaiaSecond_CStateRoar();
 };
-struct C_0086F030 {
+struct boost_detail_sp_counted_base_GAIA_2ND {
     long use_count_;
     long weak_count_;
-    C_0086F030() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0086F030() {}
+    boost_detail_sp_counted_base_GAIA_2ND() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_GAIA_2ND() {}
 };
-struct boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateRoar : C_0086F030 {
+struct boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateRoar : boost_detail_sp_counted_base_GAIA_2ND {
     BossDarkGaiaSecond_CStateRoar* px_;
     boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateRoar(BossDarkGaiaSecond_CStateRoar* p) : px_(p) {}
     virtual ~boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateRoar();
 };
-struct C_0086F000 {
-    virtual ~C_0086F000() {}
+struct std_exception_GAIA_2ND {
+    virtual ~std_exception_GAIA_2ND() {}
 };
-struct C_0086EFF0 : C_0086F000 {
+struct std_bad_alloc_GAIA_2ND : std_exception_GAIA_2ND {
 };
 extern "C" {
-void func_000D15C0(const C_0086F000& e);
+void func_000D15C0(const std_exception_GAIA_2ND& e);
 void func_00985540(void* pn, BossDarkGaiaSecond_CStateRoar* p, BossDarkGaiaSecond_CStateRoar* q);
 }
 struct UnkSharedCount {
-    C_0086F030* pi_;
+    boost_detail_sp_counted_base_GAIA_2ND* pi_;
     UnkSharedCount(BossDarkGaiaSecond_CStateRoar* p) : pi_(0) {
         pi_ = new boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateRoar(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0086EFF0());
+            func_000D15C0(std_bad_alloc_GAIA_2ND());
         }
     }
 };
@@ -15431,33 +15431,33 @@ struct BossDarkGaiaSecond_CStatePiyo : CStateMachine_BossDarkGaiaSecond_CState {
     BossDarkGaiaSecond_CStatePiyo() {}
     virtual ~BossDarkGaiaSecond_CStatePiyo();
 };
-struct C_0086F030 {
+struct boost_detail_sp_counted_base_GAIA_2ND {
     long use_count_;
     long weak_count_;
-    C_0086F030() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0086F030() {}
+    boost_detail_sp_counted_base_GAIA_2ND() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_GAIA_2ND() {}
 };
-struct C_0086F230 : C_0086F030 {
+struct C_0086F230 : boost_detail_sp_counted_base_GAIA_2ND {
     BossDarkGaiaSecond_CStatePiyo* px_;
     C_0086F230(BossDarkGaiaSecond_CStatePiyo* p) : px_(p) {}
     virtual ~C_0086F230();
 };
-struct C_0086F000 {
-    virtual ~C_0086F000() {}
+struct std_exception_GAIA_2ND {
+    virtual ~std_exception_GAIA_2ND() {}
 };
-struct C_0086EFF0 : C_0086F000 {
+struct std_bad_alloc_GAIA_2ND : std_exception_GAIA_2ND {
 };
 extern "C" {
-void func_000D15C0(const C_0086F000& e);
+void func_000D15C0(const std_exception_GAIA_2ND& e);
 void func_00985540(void* pn, BossDarkGaiaSecond_CStatePiyo* p, BossDarkGaiaSecond_CStatePiyo* q);
 }
 struct UnkSharedCount {
-    C_0086F030* pi_;
+    boost_detail_sp_counted_base_GAIA_2ND* pi_;
     UnkSharedCount(BossDarkGaiaSecond_CStatePiyo* p) : pi_(0) {
         pi_ = new C_0086F230(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0086EFF0());
+            func_000D15C0(std_bad_alloc_GAIA_2ND());
         }
     }
 };
@@ -15496,33 +15496,33 @@ struct C_0086EC60 : CStateMachine_BossDarkGaiaSecond_CState {
     C_0086EC60() {}
     virtual ~C_0086EC60();
 };
-struct C_0086F030 {
+struct boost_detail_sp_counted_base_GAIA_2ND {
     long use_count_;
     long weak_count_;
-    C_0086F030() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0086F030() {}
+    boost_detail_sp_counted_base_GAIA_2ND() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_GAIA_2ND() {}
 };
-struct C_0086F210 : C_0086F030 {
+struct C_0086F210 : boost_detail_sp_counted_base_GAIA_2ND {
     C_0086EC60* px_;
     C_0086F210(C_0086EC60* p) : px_(p) {}
     virtual ~C_0086F210();
 };
-struct C_0086F000 {
-    virtual ~C_0086F000() {}
+struct std_exception_GAIA_2ND {
+    virtual ~std_exception_GAIA_2ND() {}
 };
-struct C_0086EFF0 : C_0086F000 {
+struct std_bad_alloc_GAIA_2ND : std_exception_GAIA_2ND {
 };
 extern "C" {
-void func_000D15C0(const C_0086F000& e);
+void func_000D15C0(const std_exception_GAIA_2ND& e);
 void func_00985540(void* pn, C_0086EC60* p, C_0086EC60* q);
 }
 struct UnkSharedCount {
-    C_0086F030* pi_;
+    boost_detail_sp_counted_base_GAIA_2ND* pi_;
     UnkSharedCount(C_0086EC60* p) : pi_(0) {
         pi_ = new C_0086F210(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0086EFF0());
+            func_000D15C0(std_bad_alloc_GAIA_2ND());
         }
     }
 };
@@ -15561,33 +15561,33 @@ struct BossDarkGaiaSecond_CStateAtkNormal : CStateMachine_BossDarkGaiaSecond_CSt
     BossDarkGaiaSecond_CStateAtkNormal() {}
     virtual ~BossDarkGaiaSecond_CStateAtkNormal();
 };
-struct C_0086F030 {
+struct boost_detail_sp_counted_base_GAIA_2ND {
     long use_count_;
     long weak_count_;
-    C_0086F030() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0086F030() {}
+    boost_detail_sp_counted_base_GAIA_2ND() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_GAIA_2ND() {}
 };
-struct C_0086F1F0 : C_0086F030 {
+struct C_0086F1F0 : boost_detail_sp_counted_base_GAIA_2ND {
     BossDarkGaiaSecond_CStateAtkNormal* px_;
     C_0086F1F0(BossDarkGaiaSecond_CStateAtkNormal* p) : px_(p) {}
     virtual ~C_0086F1F0();
 };
-struct C_0086F000 {
-    virtual ~C_0086F000() {}
+struct std_exception_GAIA_2ND {
+    virtual ~std_exception_GAIA_2ND() {}
 };
-struct C_0086EFF0 : C_0086F000 {
+struct std_bad_alloc_GAIA_2ND : std_exception_GAIA_2ND {
 };
 extern "C" {
-void func_000D15C0(const C_0086F000& e);
+void func_000D15C0(const std_exception_GAIA_2ND& e);
 void func_00985540(void* pn, BossDarkGaiaSecond_CStateAtkNormal* p, BossDarkGaiaSecond_CStateAtkNormal* q);
 }
 struct UnkSharedCount {
-    C_0086F030* pi_;
+    boost_detail_sp_counted_base_GAIA_2ND* pi_;
     UnkSharedCount(BossDarkGaiaSecond_CStateAtkNormal* p) : pi_(0) {
         pi_ = new C_0086F1F0(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0086EFF0());
+            func_000D15C0(std_bad_alloc_GAIA_2ND());
         }
     }
 };
@@ -15626,33 +15626,33 @@ struct BossDarkGaiaSecond_CStateAtk7 : CStateMachine_BossDarkGaiaSecond_CState {
     BossDarkGaiaSecond_CStateAtk7() {}
     virtual ~BossDarkGaiaSecond_CStateAtk7();
 };
-struct C_0086F030 {
+struct boost_detail_sp_counted_base_GAIA_2ND {
     long use_count_;
     long weak_count_;
-    C_0086F030() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0086F030() {}
+    boost_detail_sp_counted_base_GAIA_2ND() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base_GAIA_2ND() {}
 };
-struct C_0086F1D0 : C_0086F030 {
+struct C_0086F1D0 : boost_detail_sp_counted_base_GAIA_2ND {
     BossDarkGaiaSecond_CStateAtk7* px_;
     C_0086F1D0(BossDarkGaiaSecond_CStateAtk7* p) : px_(p) {}
     virtual ~C_0086F1D0();
 };
-struct C_0086F000 {
-    virtual ~C_0086F000() {}
+struct std_exception_GAIA_2ND {
+    virtual ~std_exception_GAIA_2ND() {}
 };
-struct C_0086EFF0 : C_0086F000 {
+struct std_bad_alloc_GAIA_2ND : std_exception_GAIA_2ND {
 };
 extern "C" {
-void func_000D15C0(const C_0086F000& e);
+void func_000D15C0(const std_exception_GAIA_2ND& e);
 void func_00985540(void* pn, BossDarkGaiaSecond_CStateAtk7* p, BossDarkGaiaSecond_CStateAtk7* q);
 }
 struct UnkSharedCount {
-    C_0086F030* pi_;
+    boost_detail_sp_counted_base_GAIA_2ND* pi_;
     UnkSharedCount(BossDarkGaiaSecond_CStateAtk7* p) : pi_(0) {
         pi_ = new C_0086F1D0(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0086EFF0());
+            func_000D15C0(std_bad_alloc_GAIA_2ND());
         }
     }
 };

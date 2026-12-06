@@ -66,17 +66,17 @@ struct UnkSharedPtr {
     void reset() { UnkSharedPtr().swap(*this); }
 };
 #endif
-class C_008621F8;
-extern "C" void func_001F94C0(C_008621F8* v);
-class C_008621F8 {
+class CVector_ENM_DAY;
+extern "C" void func_001F94C0(CVector_ENM_DAY* v);
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8() { func_001F94C0(this); }
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY() { func_001F94C0(this); }
+    virtual ~CVector_ENM_DAY() {}
 };
 struct Hit8DDC90 {
-    C_008621F8 p;
-    C_008621F8 n;
+    CVector_ENM_DAY p;
+    CVector_ENM_DAY n;
     u32 extra[4];
 };
 struct CC_001FE960 {
@@ -95,19 +95,19 @@ struct CC_00201FE0 {
 };
 extern "C" void* D_00872F48;
 extern "C" void* func_001ECFA0(void* p);
-extern "C" C_008621F8 func_001F9D00(void* p);
-extern "C" C_008621F8 func_001F9C80(void* p);
-extern "C" C_008621F8 func_008CF250(const C_008621F8& v, f32 f);
-extern "C" C_008621F8 func_008D0870(const C_008621F8& a, const C_008621F8& b);
-extern "C" C_008621F8 func_008CF260(C_008621F8* d, const C_008621F8& s);
-extern "C" s32 func_002021D0(CC_00201FE0* r, C_008621F8* h, C_008621F8* b, C_008621F8* c, s32 n);
-extern "C" C_008621F8 func_008D0AE0(const C_008621F8& a, const C_008621F8& b);
-extern "C" f32 func_001F93A0(const C_008621F8& v);
-extern "C" s32 func_008DDC90(u8* self, f32* pf, C_008621F8* p) {
+extern "C" CVector_ENM_DAY func_001F9D00(void* p);
+extern "C" CVector_ENM_DAY func_001F9C80(void* p);
+extern "C" CVector_ENM_DAY func_008CF250(const CVector_ENM_DAY& v, f32 f);
+extern "C" CVector_ENM_DAY func_008D0870(const CVector_ENM_DAY& a, const CVector_ENM_DAY& b);
+extern "C" CVector_ENM_DAY func_008CF260(CVector_ENM_DAY* d, const CVector_ENM_DAY& s);
+extern "C" s32 func_002021D0(CC_00201FE0* r, CVector_ENM_DAY* h, CVector_ENM_DAY* b, CVector_ENM_DAY* c, s32 n);
+extern "C" CVector_ENM_DAY func_008D0AE0(const CVector_ENM_DAY& a, const CVector_ENM_DAY& b);
+extern "C" f32 func_001F93A0(const CVector_ENM_DAY& v);
+extern "C" s32 func_008DDC90(u8* self, f32* pf, CVector_ENM_DAY* p) {
     u32 fl = func_001FEE70(CC_001FE690(), CC_001FE960(15));
     CC_00201FE0 r(func_001ECFA0(D_00872F48), *(void**)(self + 0x1FC), fl);
-    C_008621F8 a = func_001F9D00(self + 0xC0);
-    C_008621F8 d = func_008D0870(a, func_008CF250(func_001F9C80(self + 0xC0), *pf));
+    CVector_ENM_DAY a = func_001F9D00(self + 0xC0);
+    CVector_ENM_DAY d = func_008D0870(a, func_008CF250(func_001F9C80(self + 0xC0), *pf));
     Hit8DDC90 h;
     func_008CF260(p, a);
     if (func_002021D0(&r, &h.p, &a, &d, 1)) {

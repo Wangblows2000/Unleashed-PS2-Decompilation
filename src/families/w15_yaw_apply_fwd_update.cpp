@@ -10,27 +10,27 @@
 #include "common.h"
 #ifndef DEF_C_008621F8_C3
 #define DEF_C_008621F8_C3
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x;
     f32 y;
     f32 z;
-    C_008621F8() {}
-    C_008621F8(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
-    C_008621F8(const C_008621F8& o);
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY() {}
+    CVector_ENM_DAY(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
+    CVector_ENM_DAY(const CVector_ENM_DAY& o);
+    virtual ~CVector_ENM_DAY() {}
 };
 #endif
-// C_008621F8 is the vector class (vtable C_008621F8 in ENM_DAY/main; overlays carry their own copy).
+// CVector_ENM_DAY is the vector class (vtable CVector_ENM_DAY in ENM_DAY/main; overlays carry their own copy).
 struct W15Q_0092CAF0 { f32 x, y, z, w; };
 struct W15M_0092CAF0 { f32 m[16]; };
-extern "C" W15Q_0092CAF0 func_001F8AC0(const C_008621F8& axis, s32 angle);
+extern "C" W15Q_0092CAF0 func_001F8AC0(const CVector_ENM_DAY& axis, s32 angle);
 extern "C" void func_00278BB0(void* s, const W15Q_0092CAF0& q);
 extern "C" W15M_0092CAF0 func_001F8A30(void* q);
-extern "C" C_008621F8 func_008D5DE0(const W15M_0092CAF0& m, const C_008621F8& v);
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& v);
+extern "C" CVector_ENM_DAY func_008D5DE0(const W15M_0092CAF0& m, const CVector_ENM_DAY& v);
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& v);
 extern "C" void func_0092CAF0(u8* s) {
-    func_00278BB0(s, func_001F8AC0(C_008621F8(0.0f, 1.0f, 0.0f), *(s32*)(s + 1352)));
-    func_008CF260(s + 2768, func_008D5DE0(func_001F8A30(s + 1328), C_008621F8(0.0f, 0.0f, 1.0f)));
+    func_00278BB0(s, func_001F8AC0(CVector_ENM_DAY(0.0f, 1.0f, 0.0f), *(s32*)(s + 1352)));
+    func_008CF260(s + 2768, func_008D5DE0(func_001F8A30(s + 1328), CVector_ENM_DAY(0.0f, 0.0f, 1.0f)));
 }
 #endif
 
@@ -43,26 +43,26 @@ extern "C" void func_0092CAF0(u8* s) {
 #include "common.h"
 #ifndef DEF_C_008621F8_C3
 #define DEF_C_008621F8_C3
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x;
     f32 y;
     f32 z;
-    C_008621F8() {}
-    C_008621F8(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
-    C_008621F8(const C_008621F8& o);
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY() {}
+    CVector_ENM_DAY(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
+    CVector_ENM_DAY(const CVector_ENM_DAY& o);
+    virtual ~CVector_ENM_DAY() {}
 };
 #endif
-// C_008621F8 is the vector class (vtable C_008621F8 in ENM_DAY/main; overlays carry their own copy).
+// CVector_ENM_DAY is the vector class (vtable CVector_ENM_DAY in ENM_DAY/main; overlays carry their own copy).
 struct W15Q_00932A30 { f32 x, y, z, w; };
 struct W15M_00932A30 { f32 m[16]; };
-extern "C" W15Q_00932A30 func_001F8AC0(const C_008621F8& axis, s32 angle);
+extern "C" W15Q_00932A30 func_001F8AC0(const CVector_ENM_DAY& axis, s32 angle);
 extern "C" void func_00278BB0(void* s, const W15Q_00932A30& q);
 extern "C" W15M_00932A30 func_001F8A30(void* q);
-extern "C" C_008621F8 func_008D5DE0(const W15M_00932A30& m, const C_008621F8& v);
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& v);
+extern "C" CVector_ENM_DAY func_008D5DE0(const W15M_00932A30& m, const CVector_ENM_DAY& v);
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& v);
 extern "C" void func_00932A30(u8* s) {
-    func_00278BB0(s, func_001F8AC0(C_008621F8(0.0f, 1.0f, 0.0f), *(s32*)(s + 1352)));
-    func_008CF260(s + 2752, func_008D5DE0(func_001F8A30(s + 1328), C_008621F8(0.0f, 0.0f, 1.0f)));
+    func_00278BB0(s, func_001F8AC0(CVector_ENM_DAY(0.0f, 1.0f, 0.0f), *(s32*)(s + 1352)));
+    func_008CF260(s + 2752, func_008D5DE0(func_001F8A30(s + 1328), CVector_ENM_DAY(0.0f, 0.0f, 1.0f)));
 }
 #endif

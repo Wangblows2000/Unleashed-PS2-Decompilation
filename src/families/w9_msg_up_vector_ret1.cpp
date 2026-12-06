@@ -4,28 +4,28 @@
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008D07E0 (144 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (TENTATIVE): message handler: if !func_00278A50(this) return 0; t = func_008D0870(this + 1312,
-// vector(0, 1.0f, 0)); func_008CF260(msg->unk10, t) (result discarded); return 1. Vector class has its vptr C_008621F8 at
+// vector(0, 1.0f, 0)); func_008CF260(msg->unk10, t) (result discarded); return 1. Vector class has its vptr CVector_ENM_DAY at
 // +0xC (trivially destroyed). Names UNKNOWN.
 // SYMBOL: func_008D07E0
 #include "common.h"
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x;
     f32 y;
     f32 z;
-    C_008621F8(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
-    C_008621F8(const C_008621F8& o);
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
+    CVector_ENM_DAY(const CVector_ENM_DAY& o);
+    virtual ~CVector_ENM_DAY() {}
 };
 extern "C" {
 s32 func_00278A50(void* self);
-C_008621F8 func_008D0870(void* pos, const C_008621F8& v);
-C_008621F8 func_008CF260(void* dst, const C_008621F8& v);
+CVector_ENM_DAY func_008D0870(void* pos, const CVector_ENM_DAY& v);
+CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& v);
 }
 extern "C" s32 func_008D07E0(u8* self, u8* msg) {
     if (!func_00278A50(self)) {
         return 0;
     }
-    func_008CF260(*(void**)(msg + 0x10), func_008D0870(self + 1312, C_008621F8(0.0f, 1.0f, 0.0f)));
+    func_008CF260(*(void**)(msg + 0x10), func_008D0870(self + 1312, CVector_ENM_DAY(0.0f, 1.0f, 0.0f)));
     return 1;
 }
 #endif
@@ -33,28 +33,28 @@ extern "C" s32 func_008D07E0(u8* self, u8* msg) {
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00941330 (144 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template (TENTATIVE): message handler: if !func_00278A50(this) return 0; t = func_008D1D10(this + 1312,
-// vector(0, 1.0f, 0)); func_008D0250(msg->unk10, t) (result discarded); return 1. Vector class has its vptr C_00866548 at
+// vector(0, 1.0f, 0)); func_008D0250(msg->unk10, t) (result discarded); return 1. Vector class has its vptr CVector_ENM_NIGH at
 // +0xC (trivially destroyed). Names UNKNOWN.
 // SYMBOL: func_00941330
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    C_00866548(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
-    C_00866548(const C_00866548& o);
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
+    CVector_ENM_NIGH(const CVector_ENM_NIGH& o);
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
 s32 func_00278A50(void* self);
-C_00866548 func_008D1D10(void* pos, const C_00866548& v);
-C_00866548 func_008D0250(void* dst, const C_00866548& v);
+CVector_ENM_NIGH func_008D1D10(void* pos, const CVector_ENM_NIGH& v);
+CVector_ENM_NIGH func_008D0250(void* dst, const CVector_ENM_NIGH& v);
 }
 extern "C" s32 func_00941330(u8* self, u8* msg) {
     if (!func_00278A50(self)) {
         return 0;
     }
-    func_008D0250(*(void**)(msg + 0x10), func_008D1D10(self + 1312, C_00866548(0.0f, 1.0f, 0.0f)));
+    func_008D0250(*(void**)(msg + 0x10), func_008D1D10(self + 1312, CVector_ENM_NIGH(0.0f, 1.0f, 0.0f)));
     return 1;
 }
 #endif

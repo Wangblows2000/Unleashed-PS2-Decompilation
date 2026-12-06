@@ -2,7 +2,7 @@
  "template": "src/templates/w22_owner_vslot27_pick_then_name.cpp",
  "template_sha256": "6cb02e85f15c939cc4660fb40873378a8461840156109fc64e8df16829f28479",
  "generated_source": "src/families/w22_owner_vslot27_pick_then_name.cpp",
- "generated_source_sha256": "4c2ffa5fe7ca3fae75e5660d9bade02ceb320bc391a78fcbc3218b4c2ab4756e",
+ "generated_source_sha256": "5500d159a5ccdaccc66a473277b56bc222246dd0ba985b18556883772925f7e5",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -24,7 +24,7 @@
    "symbols": {
     "@21": "0x0087082C",
     "D_007C2DD0": "0x007C2DD0",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "func_00164070": "0x00164070",
     "func_008CF260": "0x008CF260"
    },

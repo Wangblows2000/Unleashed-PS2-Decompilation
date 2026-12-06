@@ -4,16 +4,16 @@
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0091D660 (184 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (TENTATIVE): message handler returning 1: func_008D0250(this + 0xCD0, *msg->unk10) (result, a vector
-// with vptr C_00866548 at +0xC, discarded); unkD24 = msg->unk14; unkD88 = msg->unk18 (u8); unkD84 = 0;
+// with vptr CVector_ENM_NIGH at +0xC, discarded); unkD24 = msg->unk14; unkD88 = msg->unk18 (u8); unkD84 = 0;
 // m = CC_001FA490(this + 0xAB0) (0x40-byte object, out-of-line constructor); func_00278B40(this, func_001F9D00(m)) (vector temporary);
 // func_00278BB0(this, func_001F8B90(m)) (16-byte temporary); func_0091CB80(this, &D_00979FB0) (state change). Names UNKNOWN.
 // SYMBOL: func_0091D660
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct W9Tmp16 {
     u32 unk0;
@@ -27,15 +27,15 @@ struct CC_001FA490 {
 };
 struct W9Msg {
     u8 unk0[0x10];
-    C_00866548* unk10;
+    CVector_ENM_NIGH* unk10;
     u32 unk14;
     u8 unk18;
 };
 extern "C" {
 extern u8 D_00979FB0[];
-C_00866548 func_008D0250(void* dst, const C_00866548& v);
-C_00866548 func_001F9D00(const CC_001FA490& m);
-void func_00278B40(void* self, const C_00866548& v);
+CVector_ENM_NIGH func_008D0250(void* dst, const CVector_ENM_NIGH& v);
+CVector_ENM_NIGH func_001F9D00(const CC_001FA490& m);
+void func_00278B40(void* self, const CVector_ENM_NIGH& v);
 W9Tmp16 func_001F8B90(const CC_001FA490& m);
 void func_00278BB0(void* self, const W9Tmp16& v);
 void func_0091CB80(void* self, void* desc);
@@ -56,16 +56,16 @@ extern "C" s32 func_0091D660(u8* self, W9Msg* msg) {
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009259B0 (184 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template (TENTATIVE): message handler returning 1: func_008D0250(this + 0xCD0, *msg->unk10) (result, a vector
-// with vptr C_00866548 at +0xC, discarded); unkD24 = msg->unk14; unkD88 = msg->unk18 (u8); unkD84 = 0;
+// with vptr CVector_ENM_NIGH at +0xC, discarded); unkD24 = msg->unk14; unkD88 = msg->unk18 (u8); unkD84 = 0;
 // m = CC_001FA490(this + 0xAB0) (0x40-byte object, out-of-line constructor); func_00278B40(this, func_001F9D00(m)) (vector temporary);
 // func_00278BB0(this, func_001F8B90(m)) (16-byte temporary); func_00925050(this, &D_0097AE08) (state change). Names UNKNOWN.
 // SYMBOL: func_009259B0
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct W9Tmp16 {
     u32 unk0;
@@ -79,15 +79,15 @@ struct CC_001FA490 {
 };
 struct W9Msg {
     u8 unk0[0x10];
-    C_00866548* unk10;
+    CVector_ENM_NIGH* unk10;
     u32 unk14;
     u8 unk18;
 };
 extern "C" {
 extern u8 D_0097AE08[];
-C_00866548 func_008D0250(void* dst, const C_00866548& v);
-C_00866548 func_001F9D00(const CC_001FA490& m);
-void func_00278B40(void* self, const C_00866548& v);
+CVector_ENM_NIGH func_008D0250(void* dst, const CVector_ENM_NIGH& v);
+CVector_ENM_NIGH func_001F9D00(const CC_001FA490& m);
+void func_00278B40(void* self, const CVector_ENM_NIGH& v);
 W9Tmp16 func_001F8B90(const CC_001FA490& m);
 void func_00278BB0(void* self, const W9Tmp16& v);
 void func_00925050(void* self, void* desc);
@@ -108,16 +108,16 @@ extern "C" s32 func_009259B0(u8* self, W9Msg* msg) {
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00932030 (184 bytes) */
 #if FAMILY_INSTANCE == 2
 // Family template (TENTATIVE): message handler returning 1: func_008D0250(this + 0xCD0, *msg->unk10) (result, a vector
-// with vptr C_00866548 at +0xC, discarded); unkD24 = msg->unk14; unkD88 = msg->unk18 (u8); unkD84 = 0;
+// with vptr CVector_ENM_NIGH at +0xC, discarded); unkD24 = msg->unk14; unkD88 = msg->unk18 (u8); unkD84 = 0;
 // m = CC_001FA490(this + 0xAB0) (0x40-byte object, out-of-line constructor); func_00278B40(this, func_001F9D00(m)) (vector temporary);
 // func_00278BB0(this, func_001F8B90(m)) (16-byte temporary); func_00931600(this, &D_0097CB20) (state change). Names UNKNOWN.
 // SYMBOL: func_00932030
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct W9Tmp16 {
     u32 unk0;
@@ -131,15 +131,15 @@ struct CC_001FA490 {
 };
 struct W9Msg {
     u8 unk0[0x10];
-    C_00866548* unk10;
+    CVector_ENM_NIGH* unk10;
     u32 unk14;
     u8 unk18;
 };
 extern "C" {
 extern u8 D_0097CB20[];
-C_00866548 func_008D0250(void* dst, const C_00866548& v);
-C_00866548 func_001F9D00(const CC_001FA490& m);
-void func_00278B40(void* self, const C_00866548& v);
+CVector_ENM_NIGH func_008D0250(void* dst, const CVector_ENM_NIGH& v);
+CVector_ENM_NIGH func_001F9D00(const CC_001FA490& m);
+void func_00278B40(void* self, const CVector_ENM_NIGH& v);
 W9Tmp16 func_001F8B90(const CC_001FA490& m);
 void func_00278BB0(void* self, const W9Tmp16& v);
 void func_00931600(void* self, void* desc);

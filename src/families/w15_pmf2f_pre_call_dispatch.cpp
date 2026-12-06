@@ -11,7 +11,7 @@
 #define DEF_W15PT2PF_TABLE
 #define W15PT2PF_CAT2(a, b) a##b
 #define W15PT2PF_CAT(a, b) W15PT2PF_CAT2(a, b)
-#define W15PT2PF_T0_00441AF0 func_00441BB0
+#define W15PT2PF_T0_00441AF0 GimSonicFerrisWheel_TryStartExternalTakeOn
 #define W15PT2PF_T1_00441AF0 func_00441C80
 #endif
 struct W15PmfT_00441AF0 {

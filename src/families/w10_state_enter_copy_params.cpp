@@ -4,14 +4,14 @@
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008F65F0 (184 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: state entry: e = func_00164070(this) (owner); func_008CF260(&this->unk60, e->unkAE0) (name-like class
-// C_008621F8 assigned, copy discarded); unk70 = 0; f5C/f80/f84 copied from e->unkC34 params (+0x14/+0x18/+0x1C);
+// CVector_ENM_DAY assigned, copy discarded); unk70 = 0; f5C/f80/f84 copied from e->unkC34 params (+0x14/+0x18/+0x1C);
 // motion id 13 if func_008F2030(e) else 12, e->v26(id, 1, 0, 0.2f); unk88 = 0; func_00164070(this)->unkAA8 = 1.
 // Roles UNKNOWN (TENTATIVE).
 // SYMBOL: EnmEggFighterNormal_CStateSideSlideAppear_vfunc04_ENM_DAY
 #include "common.h"
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 #ifndef DEF_W10_ENEMY_P
@@ -48,12 +48,12 @@ struct W10EpEnemy_008F65F0 : W10EpBase {
     u8 unk20[0xAA8 - 0x20];
     u32 unkAA8;
     u8 unkAAC[0xAE0 - 0xAAC];
-    C_008621F8 unkAE0;
+    CVector_ENM_DAY unkAE0;
     u8 unkAF0[0xC34 - 0xAF0];
     W10EpParam* unkC34;
 };
 extern "C" W10EpEnemy_008F65F0* func_00164070(W10EpState* s);
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
 extern "C" s32 func_008F2030(W10EpEnemy_008F65F0* e);
 extern "C" void EnmEggFighterNormal_CStateSideSlideAppear_vfunc04_ENM_DAY(W10EpState* self) {
     W10EpEnemy_008F65F0* e = func_00164070(self);
@@ -72,14 +72,14 @@ extern "C" void EnmEggFighterNormal_CStateSideSlideAppear_vfunc04_ENM_DAY(W10EpS
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00903DE0 (184 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: state entry: e = func_00164070(this) (owner); func_008CF260(&this->unk60, e->unkAE0) (name-like class
-// C_008621F8 assigned, copy discarded); unk70 = 0; f5C/f80/f84 copied from e->unkC34 params (+0x14/+0x18/+0x1C);
+// CVector_ENM_DAY assigned, copy discarded); unk70 = 0; f5C/f80/f84 copied from e->unkC34 params (+0x14/+0x18/+0x1C);
 // motion id 22 if func_008F2030(e) else 21, e->v26(id, 1, 0, 0.2f); unk88 = 0; func_00164070(this)->unkAA8 = 1.
 // Roles UNKNOWN (TENTATIVE).
 // SYMBOL: EnmEggFighterSpring_CStateSideSlideAppear_vfunc04_ENM_DAY
 #include "common.h"
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 #ifndef DEF_W10_ENEMY_P
@@ -116,12 +116,12 @@ struct W10EpEnemy_00903DE0 : W10EpBase {
     u8 unk20[0xAA8 - 0x20];
     u32 unkAA8;
     u8 unkAAC[0xAE0 - 0xAAC];
-    C_008621F8 unkAE0;
+    CVector_ENM_DAY unkAE0;
     u8 unkAF0[0xC34 - 0xAF0];
     W10EpParam* unkC34;
 };
 extern "C" W10EpEnemy_00903DE0* func_00164070(W10EpState* s);
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
 extern "C" s32 func_008F2030(W10EpEnemy_00903DE0* e);
 extern "C" void EnmEggFighterSpring_CStateSideSlideAppear_vfunc04_ENM_DAY(W10EpState* self) {
     W10EpEnemy_00903DE0* e = func_00164070(self);
@@ -140,14 +140,14 @@ extern "C" void EnmEggFighterSpring_CStateSideSlideAppear_vfunc04_ENM_DAY(W10EpS
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00909130 (184 bytes) */
 #if FAMILY_INSTANCE == 2
 // Family template: state entry: e = func_00164070(this) (owner); func_008CF260(&this->unk60, e->unkAE0) (name-like class
-// C_008621F8 assigned, copy discarded); unk70 = 0; f5C/f80/f84 copied from e->unkC34 params (+0x14/+0x18/+0x1C);
+// CVector_ENM_DAY assigned, copy discarded); unk70 = 0; f5C/f80/f84 copied from e->unkC34 params (+0x14/+0x18/+0x1C);
 // motion id 18 if func_008F2030(e) else 17, e->v26(id, 1, 0, 0.2f); unk88 = 0; func_00164070(this)->unkAA8 = 1.
 // Roles UNKNOWN (TENTATIVE).
 // SYMBOL: EnmEggFighterSword_CStateSideSlideAppear_vfunc04_ENM_DAY
 #include "common.h"
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 #ifndef DEF_W10_ENEMY_P
@@ -184,12 +184,12 @@ struct W10EpEnemy_00909130 : W10EpBase {
     u8 unk20[0xAA8 - 0x20];
     u32 unkAA8;
     u8 unkAAC[0xAE0 - 0xAAC];
-    C_008621F8 unkAE0;
+    CVector_ENM_DAY unkAE0;
     u8 unkAF0[0xC34 - 0xAF0];
     W10EpParam* unkC34;
 };
 extern "C" W10EpEnemy_00909130* func_00164070(W10EpState* s);
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
 extern "C" s32 func_008F2030(W10EpEnemy_00909130* e);
 extern "C" void EnmEggFighterSword_CStateSideSlideAppear_vfunc04_ENM_DAY(W10EpState* self) {
     W10EpEnemy_00909130* e = func_00164070(self);

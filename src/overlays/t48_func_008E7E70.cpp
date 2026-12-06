@@ -1,8 +1,8 @@
 #include "common.h"
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 class CD_008CFB60 { public: virtual ~CD_008CFB60(); char pad[0x54]; };
 class CStateMachine_EnmThunderBall : public CD_008CFB60 { public: virtual ~CStateMachine_EnmThunderBall() {} };
@@ -59,8 +59,8 @@ public:
     UnkRef_008E7E70* p9f0;
     UnkRef_008E7E70* p9f4;
     CStateMachine_EnmThunderBall m9f8;
-    C_008621F8 ma50;
-    C_008621F8 ma60;
+    CVector_ENM_DAY ma50;
+    CVector_ENM_DAY ma60;
     char p2[0xA7C - 0xA70];
     s32 ua7c;
     CD_00388DD0 ma80;

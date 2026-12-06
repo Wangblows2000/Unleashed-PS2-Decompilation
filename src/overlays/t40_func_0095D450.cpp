@@ -1,38 +1,38 @@
 #include "common.h"
 extern "C" void func_00517E30(void*, const void*);
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548(const void* p) { func_00517E30(this, p); }
-    C_00866548(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(const void* p) { func_00517E30(this, p); }
+    CVector_ENM_NIGH(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct Q { f32 x, y, z, w; };
 struct M40 { f32 m[16]; };
 struct K34 { u8 pad[0x34]; f32 f34; };
 extern "C" {
-extern C_00866548 D_00880F30;
-extern C_00866548 D_007C2DD0;
-extern C_00866548 D_007A7090;
+extern CVector_ENM_NIGH D_00880F30;
+extern CVector_ENM_NIGH D_007C2DD0;
+extern CVector_ENM_NIGH D_007A7090;
 K34* func_002EE590();
 K34* func_002EE3E0();
 void func_00278A30(void* s, f32 k);
 Q func_00516E40(const void* p);
-void func_001FA130(void* m, const C_00866548& t, const Q& r, const C_00866548& sc);
+void func_001FA130(void* m, const CVector_ENM_NIGH& t, const Q& r, const CVector_ENM_NIGH& sc);
 void func_00278B20(void* s, void* p);
 void func_00278B80(void* s, void* p);
 void func_00278B10(void* s, f32 a, f32 b, f32 c);
 M40 func_001F8A30(const void* q);
-C_00866548 func_008D0240(const M40& m, const C_00866548& v);
-C_00866548 func_008D0250(void* a, const C_00866548& b);
+CVector_ENM_NIGH func_008D0240(const M40& m, const CVector_ENM_NIGH& v);
+CVector_ENM_NIGH func_008D0250(void* a, const CVector_ENM_NIGH& b);
 s32 func_0095EC00(void* s, void* p);
 void func_00279180(void* s);
 void func_0095F6A0(void* s);
 }
 extern "C" void func_0095D450(u8* s) {
     func_00278A30(s, *(s32*)(s + 0x9EC) ? func_002EE590()->f34 : func_002EE3E0()->f34);
-    func_001FA130(s + 0x4D0, C_00866548(s + 0x99C), func_00516E40(s + 0x9A8),
-                  C_00866548(*(f32*)(s + 0x9D4), *(f32*)(s + 0x9D4), *(f32*)(s + 0x9D4)));
+    func_001FA130(s + 0x4D0, CVector_ENM_NIGH(s + 0x99C), func_00516E40(s + 0x9A8),
+                  CVector_ENM_NIGH(*(f32*)(s + 0x9D4), *(f32*)(s + 0x9D4), *(f32*)(s + 0x9D4)));
     func_00278B20(s, s + 0x99C);
     func_00278B80(s, s + 0x9A8);
     func_00278B10(s, *(f32*)(s + 0x9D4), *(f32*)(s + 0x9D4), *(f32*)(s + 0x9D4));

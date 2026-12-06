@@ -72,13 +72,13 @@ struct T69SpB {
     UnkSharedCount pn;
     T69SpB(const T69Sp& r) : px(r.px), pn(r.pn) {}
 };
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_ENM_DAY() {}
 };
-struct V3 { f32 x, y, z; V3(const C_008621F8& c) : x(c.x), y(c.y), z(c.z) {} };
+struct V3 { f32 x, y, z; V3(const CVector_ENM_DAY& c) : x(c.x), y(c.y), z(c.z) {} };
 struct E925560 { s32 u0; u8 p4[4]; f32 t8; u8 pC[4]; };
 struct G925560 { E925560* list; u32 n; };
 struct S925560 {
@@ -123,17 +123,17 @@ extern "C" u8 D_009449D0[];
 extern "C" s32 func_00920030(S925560* s, s32 a, s32 b);
 extern "C" void func_00926350(S925560* s, s32 n);
 extern "C" f32 SetObjectCharacter_vfunc01(S925560* s);
-extern "C" void func_00921910(S925560* s, f32 t, C_008621F8* a, C_008621F8* b, s32 c, s32 d, f32 u);
+extern "C" void func_00921910(S925560* s, f32 t, CVector_ENM_DAY* a, CVector_ENM_DAY* b, s32 c, s32 d, f32 u);
 extern "C" f32 func_00238420(void* p);
 extern "C" void func_0039C9E0(void* p, s32 a, s32 b, s32 c, f32 t);
 extern "C" T69Sp Message_MsgEnablePlayerPad_ENM_DAY_MakeSharedPtr_ENM_DAY(const u8& t);
 extern "C" s32 func_001ED750(void* p, s32 a, s32 b);
 extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, s32 c, const T69SpB& sp);
-extern "C" C_008621F8 func_001F9D00(void* p);
+extern "C" CVector_ENM_DAY func_001F9D00(void* p);
 extern "C" s32 func_002C5D30(s32 id, V3* p, s32 a, s32 b, f32 c);
 inline void Start(S925560* s) {
-    C_008621F8 a(2.0f, 0.5f, 15.0f);
-    C_008621F8 b(0.0f, 1.0f, 0.0f);
+    CVector_ENM_DAY a(2.0f, 0.5f, 15.0f);
+    CVector_ENM_DAY b(0.0f, 1.0f, 0.0f);
     func_00921910(s, 30.0f * SetObjectCharacter_vfunc01(s), &a, &b, 0, 0, 1.0f);
 }
 extern "C" void func_00925560(S925560* s) {
@@ -143,8 +143,8 @@ extern "C" void func_00925560(S925560* s) {
         return;
     }
     {
-        C_008621F8 a(2.0f, 0.5f, 15.0f);
-        C_008621F8 b(0.0f, 1.0f, 0.0f);
+        CVector_ENM_DAY a(2.0f, 0.5f, 15.0f);
+        CVector_ENM_DAY b(0.0f, 1.0f, 0.0f);
         func_00921910(s, 30.0f * SetObjectCharacter_vfunc01(s), &a, &b, 0, 0, 1.0f);
     }
     s->uA20 = s->entry(s->u9A0)->t8;

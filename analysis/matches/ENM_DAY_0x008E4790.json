@@ -15,7 +15,7 @@
     "__ct__11CC_008CF260FPvPCv": "0x008CF260",
     "__ct__20CO_008D2510_008D3660FUi": "0x008D2510",
     "__dt__20CO_008D2510_008D3660Fv": "0x008D3660",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "func_001620C0": "0x001620C0",
     "func_00164070": "0x00164070",
     "func_008E2E80": "0x008E2E80"
@@ -59,12 +59,12 @@
     {
       "offset": "0xd4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_008621F8"
+      "symbol": "__vt__15CVector_ENM_DAY"
     },
     {
       "offset": "0xdc",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_008621F8"
+      "symbol": "__vt__15CVector_ENM_DAY"
     },
     {
       "offset": "0x124",
@@ -84,12 +84,12 @@
     {
       "offset": "0x138",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_008621F8"
+      "symbol": "__vt__15CVector_ENM_DAY"
     },
     {
       "offset": "0x140",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_008621F8"
+      "symbol": "__vt__15CVector_ENM_DAY"
     },
     {
       "offset": "0x14c",
@@ -179,11 +179,11 @@
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "ddf0c2271c270f05be452b48f62a554adaa9db1a05a251b640528c33ba86ff1f",
     "source": "src/overlays/ENM_DAY/w21_func_008E4790.cpp",
-    "source_sha256": "230bd277774ca4e34a16508f3f581252c7f22c21b087cb49a9875072f533fcbb",
+    "source_sha256": "e963c50f14c7b77cc24a2ecf803333dc203ff87729e7064d59e3cbb23a473df3",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "74e3e1648abf6670f14f61b0767129e5e81bcdc9f66c744367786c4cada57b92",
+    "object_sha256": "40b3d4be0c8c85c39364560b58257f8e087b61cd8e77afc18fa126360ffd4d7e",
     "compiled_function_sha256": "17454e2706c3f3de3d058b4fbec258b6754c49e1576509e8597d398d88a00f8b"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

@@ -1,10 +1,10 @@
 #include "common.h"
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8() {}
-    C_008621F8(const C_008621F8* in);
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY() {}
+    CVector_ENM_DAY(const CVector_ENM_DAY* in);
+    virtual ~CVector_ENM_DAY() {}
 };
 struct M8D18D0 { f32 m[16]; };
 class UnkVirt_008D18D0 {
@@ -21,7 +21,7 @@ public:
     virtual void v38(); virtual void v39(); virtual void v40();
     virtual void v41();
     virtual void v42(); virtual void v43(); virtual void v44();
-    virtual void v45(f32 t, const C_008621F8& d);
+    virtual void v45(f32 t, const CVector_ENM_DAY& d);
     u8 pad20[0x530 - 0x20];
     u8 unk530[0x9DC - 0x530];
     f32 unk9DC;
@@ -56,14 +56,14 @@ static inline bool Check(UnkVirt_008D18D0* self, f32 d, f32 a, f32 r) {
     return true;
 }
 extern "C" M8D18D0 func_001F8A30(void* src);
-extern "C" C_008621F8 func_001F9C80(const M8D18D0& m);
-extern "C" void func_001F9760(C_008621F8* out, const C_008621F8* in);
-inline C_008621F8::C_008621F8(const C_008621F8* in) {
+extern "C" CVector_ENM_DAY func_001F9C80(const M8D18D0& m);
+extern "C" void func_001F9760(CVector_ENM_DAY* out, const CVector_ENM_DAY* in);
+inline CVector_ENM_DAY::CVector_ENM_DAY(const CVector_ENM_DAY* in) {
     func_001F9760(this, in);
 }
 extern "C" void func_008D18D0(UnkVirt_008D18D0* self, f32 t) {
     if (Check(self, self->unk9DC, self->unk9E0, self->unkAC0)) {
-        C_008621F8 v = func_001F9C80(func_001F8A30(self->unk530));
-        self->v45(t, C_008621F8(&v));
+        CVector_ENM_DAY v = func_001F9C80(func_001F8A30(self->unk530));
+        self->v45(t, CVector_ENM_DAY(&v));
     }
 }

@@ -2,7 +2,7 @@
  "template": "src/templates/w1_dtor_vptr0_base2oo_memvc.cpp",
  "template_sha256": "b43d38b549d36a17085097a8f90d7c88169d22132e55f60a8e1f91de76955812",
  "generated_source": "src/families/w1_dtor_vptr0_base2oo_memvc.cpp",
- "generated_source_sha256": "371929e1f258a435f7cd25b1c4979219fe5bcc27ccc07b164b4a4d09398d3867",
+ "generated_source_sha256": "74d2bb872f778e40c5335f91faf375ad3bf7020b03c0039ab47109d926d364f5",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -297,7 +297,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008F7E80Fv": "0x008F7E80",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "__vt__30EnmEggFighterNormal_CStateMove": "0x00863A80",
     "__vt__31EnmEggFighterNormal_CStateChase": "0x00863990"
    },
@@ -318,7 +318,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008F7E80Fv": "0x008F7E80",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "__vt__30EnmEggFighterNormal_CStateMove": "0x00863A80",
     "__vt__32EnmEggFighterNormal_CStateWander": "0x008639C0"
    },
@@ -339,7 +339,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008F7E80Fv": "0x008F7E80",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "__vt__30EnmEggFighterNormal_CStateMove": "0x00863A80",
     "__vt__36EnmEggFighterNormal_CStateMove2Point": "0x00863A20"
    },
@@ -360,7 +360,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008FEE20Fv": "0x008FEE20",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "__vt__30EnmEggFighterShield_CStateMove": "0x00864090",
     "__vt__31EnmEggFighterShield_CStateChase": "0x00863FA0"
    },
@@ -381,7 +381,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008FEE20Fv": "0x008FEE20",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "__vt__30EnmEggFighterShield_CStateMove": "0x00864090",
     "__vt__32EnmEggFighterShield_CStateWander": "0x00863FD0"
    },
@@ -402,7 +402,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008FEE20Fv": "0x008FEE20",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "__vt__30EnmEggFighterShield_CStateMove": "0x00864090",
     "__vt__36EnmEggFighterShield_CStateMove2Point": "0x00864060"
    },
@@ -423,7 +423,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_00904B60Fv": "0x00904B60",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "__vt__30EnmEggFighterSpring_CStateMove": "0x00864640",
     "__vt__36EnmEggFighterSpring_CStateMove2Point": "0x00864610"
    },
@@ -444,7 +444,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_0090AEE0Fv": "0x0090AEE0",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "__vt__29EnmEggFighterSword_CStateMove": "0x00864BE0",
     "__vt__30EnmEggFighterSword_CStateChase": "0x00864AF0"
    },
@@ -465,7 +465,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_0090AEE0Fv": "0x0090AEE0",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "__vt__29EnmEggFighterSword_CStateMove": "0x00864BE0",
     "__vt__31EnmEggFighterSword_CStateWander": "0x00864B20"
    },
@@ -486,7 +486,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_0090AEE0Fv": "0x0090AEE0",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "__vt__29EnmEggFighterSword_CStateMove": "0x00864BE0",
     "__vt__35EnmEggFighterSword_CStateMove2Point": "0x00864BB0"
    },
@@ -507,7 +507,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008DEE60Fv": "0x008DEE60",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "__vt__31EnmEggFighterMissile_CStateIdle": "0x00865E90",
     "__vt__41CStateMachine_EnmEggFighterMissile_CState": "0x00865DA0"
    },
@@ -528,7 +528,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008E2AE0Fv": "0x008E2AE0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__39CStateMachine_EnmDarkFloatNormal_CState": "0x00866B50",
     "__vt__39EnmDarkFloatNormal_CStateFindMoveLinear": "0x00866B80"
    },
@@ -549,7 +549,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008E2AE0Fv": "0x008E2AE0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__31EnmDarkFloatNormal_CStateDamage": "0x00866BE0",
     "__vt__39CStateMachine_EnmDarkFloatNormal_CState": "0x00866B50"
    },
@@ -570,7 +570,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008E2AE0Fv": "0x008E2AE0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__31EnmDarkFloatNormal_CStateReturn": "0x00866C10",
     "__vt__39CStateMachine_EnmDarkFloatNormal_CState": "0x00866B50"
    },
@@ -591,7 +591,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008E2AE0Fv": "0x008E2AE0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__31EnmDarkFloatCannon_CStateReturn": "0x00867180",
     "__vt__39CStateMachine_EnmDarkFloatCannon_CState": "0x00866F90"
    },
@@ -612,7 +612,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008E2AE0Fv": "0x008E2AE0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__39CStateMachine_EnmDarkFloatCannon_CState": "0x00866F90",
     "__vt__39EnmDarkFloatCannon_CStateFindMoveLinear": "0x008670F0"
    },
@@ -633,7 +633,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008E2AE0Fv": "0x008E2AE0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__31EnmDarkFloatCannon_CStateAttack": "0x008671B0",
     "__vt__39CStateMachine_EnmDarkFloatCannon_CState": "0x00866F90"
    },
@@ -654,7 +654,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008E2AE0Fv": "0x008E2AE0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__31EnmDarkFloatCannon_CStateDamage": "0x00867150",
     "__vt__39CStateMachine_EnmDarkFloatCannon_CState": "0x00866F90"
    },
@@ -675,7 +675,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008E2AE0Fv": "0x008E2AE0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__33CStateMachine_EnmKillerBee_CState": "0x008675B0",
     "__vt__33EnmKillerBee_CStateFindMoveLinear": "0x008677F0"
    },
@@ -696,7 +696,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008E2AE0Fv": "0x008E2AE0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__24EnmKillerBee_CStateChase": "0x00867700",
     "__vt__33CStateMachine_EnmKillerBee_CState": "0x008675B0"
    },
@@ -717,7 +717,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008E2AE0Fv": "0x008E2AE0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__25EnmKillerBee_CStateAttack": "0x008676D0",
     "__vt__33CStateMachine_EnmKillerBee_CState": "0x008675B0"
    },
@@ -738,7 +738,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008E2AE0Fv": "0x008E2AE0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__28EnmThunderFloat_CStateReturn": "0x00867CA0",
     "__vt__36CStateMachine_EnmThunderFloat_CState": "0x00867AE0"
    },
@@ -759,7 +759,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008E2AE0Fv": "0x008E2AE0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__36CStateMachine_EnmThunderFloat_CState": "0x00867AE0",
     "__vt__36EnmThunderFloat_CStateFindMoveLinear": "0x00867C10"
    },
@@ -780,7 +780,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008E2AE0Fv": "0x008E2AE0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__28EnmThunderFloat_CStateAttack": "0x00867CD0",
     "__vt__36CStateMachine_EnmThunderFloat_CState": "0x00867AE0"
    },
@@ -801,7 +801,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008E2AE0Fv": "0x008E2AE0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__28EnmThunderFloat_CStateDamage": "0x00867C70",
     "__vt__36CStateMachine_EnmThunderFloat_CState": "0x00867AE0"
    },
@@ -822,7 +822,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008E2AE0Fv": "0x008E2AE0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__19EnmTitan_CStateWalk": "0x00868910",
     "__vt__29CStateMachine_EnmTitan_CState": "0x00868790"
    },
@@ -843,7 +843,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008E2AE0Fv": "0x008E2AE0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__23EnmTitan_CStateRotation": "0x008688B0",
     "__vt__29CStateMachine_EnmTitan_CState": "0x00868790"
    },
@@ -864,7 +864,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008E2AE0Fv": "0x008E2AE0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__34CStateMachine_EnmCureMaster_CState": "0x00868D30",
     "__vt__34EnmCureMaster_CStateFindMoveLinear": "0x0086A600"
    },
@@ -885,7 +885,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008E2AE0Fv": "0x008E2AE0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__26EnmCureMaster_CStateDamage": "0x0086A510",
     "__vt__34CStateMachine_EnmCureMaster_CState": "0x00868D30"
    },
@@ -906,7 +906,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008E2AE0Fv": "0x008E2AE0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__36CStateMachine_EnmSpookyMaster_CState": "0x00869140",
     "__vt__36EnmSpookyMaster_CStateFindMoveLinear": "0x0086AB70"
    },
@@ -927,7 +927,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008E2AE0Fv": "0x008E2AE0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__28EnmSpookyMaster_CStateDamage": "0x0086AAB0",
     "__vt__36CStateMachine_EnmSpookyMaster_CState": "0x00869140"
    },
@@ -948,7 +948,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008E2AE0Fv": "0x008E2AE0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__34CStateMachine_EnmFireMaster_CState": "0x008694F0",
     "__vt__34EnmFireMaster_CStateFindMoveLinear": "0x0086A8D0"
    },
@@ -969,7 +969,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008E2AE0Fv": "0x008E2AE0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__26EnmFireMaster_CStateDamage": "0x0086A7E0",
     "__vt__34CStateMachine_EnmFireMaster_CState": "0x008694F0"
    },
@@ -990,7 +990,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008E2AE0Fv": "0x008E2AE0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__37CStateMachine_EnmThunderMaster_CState": "0x00869880",
     "__vt__37EnmThunderMaster_CStateFindMoveLinear": "0x0086AE10"
    },
@@ -1011,7 +1011,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008E2AE0Fv": "0x008E2AE0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__29EnmThunderMaster_CStateDamage": "0x0086AD20",
     "__vt__37CStateMachine_EnmThunderMaster_CState": "0x00869880"
    },
@@ -1032,7 +1032,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008E2AE0Fv": "0x008E2AE0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__23EnmReckLess_CStateSpawn": "0x0086B3B0",
     "__vt__32CStateMachine_EnmReckLess_CState": "0x0086B1A0"
    },
@@ -1053,7 +1053,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008E2AE0Fv": "0x008E2AE0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__24EnmReckLess_CStateEscape": "0x0086B320",
     "__vt__32CStateMachine_EnmReckLess_CState": "0x0086B1A0"
    },
@@ -1074,7 +1074,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008E2AE0Fv": "0x008E2AE0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__24EnmReckLess_CStateDamage": "0x0086B2F0",
     "__vt__32CStateMachine_EnmReckLess_CState": "0x0086B1A0"
    },
@@ -1095,7 +1095,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008E2AE0Fv": "0x008E2AE0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__24EnmSpooky_CStateReleased": "0x0086B770",
     "__vt__30CStateMachine_EnmSpooky_CState": "0x0086B710"
    },

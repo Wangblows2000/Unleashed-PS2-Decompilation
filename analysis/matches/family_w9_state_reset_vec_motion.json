@@ -2,7 +2,7 @@
  "template": "src/templates/w9_state_reset_vec_motion.cpp",
  "template_sha256": "c6fe6aa8501dae934eed7c7c796d1b48203f2e3ed0f74492055b7816d1ed7be5",
  "generated_source": "src/families/w9_state_reset_vec_motion.cpp",
- "generated_source_sha256": "e3e0d403ea0c754eeeade26d92fe2426f14f47f571d118ce3a0c32fa2fc046c3",
+ "generated_source_sha256": "5ec22cf9b556f1c72be6e7225054d2f2f8ca287ba1c63338f1513a905ea65c32",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -24,7 +24,7 @@
    "symbols": {
     "@18": "0x00870468",
     "D_007C2DD0": "0x007C2DD0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "func_00164070": "0x00164070",
     "func_008D0250": "0x008D0250",
     "func_00909EB0": "0x00909EB0"

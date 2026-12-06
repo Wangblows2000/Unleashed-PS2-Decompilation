@@ -1,15 +1,15 @@
 #include "common.h"
 extern "C" void func_001F94C0(void* v);
 extern "C" void func_001F9760(void* v, const void* src);
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x; f32 y; f32 z;
-    C_00866548() { func_001F94C0(this); }
-    C_00866548(const C_00866548& s) { func_001F9760(this, &s); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH() { func_001F94C0(this); }
+    CVector_ENM_NIGH(const CVector_ENM_NIGH& s) { func_001F9760(this, &s); }
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct S {
     char pad0[0x520];
-    C_00866548 v520;
+    CVector_ENM_NIGH v520;
     char pad1[0xCC0 - 0x530];
     char vCC0[0xD28 - 0xCC0];
     u32 cnt;
@@ -21,9 +21,9 @@ extern "C" f32 D_00870654;
 extern "C" f32 D_008705D8;
 extern "C" f32 D_00870468;
 extern "C" s32 func_00680488();
-extern "C" C_00866548 func_00922820(S* self);
-extern "C" C_00866548 func_008D0250(void* p, const C_00866548& c);
-extern "C" s32 func_00922070(S* self, C_00866548 v);
+extern "C" CVector_ENM_NIGH func_00922820(S* self);
+extern "C" CVector_ENM_NIGH func_008D0250(void* p, const CVector_ENM_NIGH& c);
+extern "C" s32 func_00922070(S* self, CVector_ENM_NIGH v);
 extern "C" s32 func_009221A0(S* self);
 extern "C" void func_00921EF0(S* self, f32 dt) {
     self->timer -= dt / 60.0f;

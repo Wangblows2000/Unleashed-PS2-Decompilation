@@ -32,7 +32,7 @@ void func_003C18C0(void* p, s32 n);
 extern void* D_00872F48;
 extern char D_007F1FF0[];
 extern char D_007F1FD0[];
-void func_003C1170(u8* self) {
+void GimEvilShutter_BeginEndEvilAction(u8* self) {
     s32 h = func_001ED750(D_00872F48, 0, 0);
     {
         SP sp = Message_MsgEndEvilAction_MakeSharedPtr(D_007F1FF0);
@@ -47,3 +47,4 @@ void func_003C1170(u8* self) {
     self[0x211]++;
 }
 }
+/* GimEvilShutter_BeginEndEvilAction was func_003C1170 (address 0x003C1170); evidence: analysis/naming/names.csv */

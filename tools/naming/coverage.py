@@ -26,7 +26,10 @@ for p in sorted(glob.glob(str(R / 'analysis/matches/*.json'))):
         elif '__' in s[1:] and not re.match(r'func_[0-9A-F]{8}__', s):
             cls = re.search(r'__(?:Q\d+_)?(\d+)([A-Za-z_]\w*)', s[2:] if s.startswith('__') else s)
             name = cls.group(2)[:int(cls.group(1))] if cls else ''
-            c[mod, 'member of named class' if name and not ADDR.fullmatch(name) and not ADDR.match(name) else 'member of address class'] += 1
+            if not cls and not ADDR.search(s):
+                c[mod, 'named function'] += 1     # global operators / C names containing '__' (e.g. __nw__FUi, _blob__set)
+            else:
+                c[mod, 'member of named class' if name and not ADDR.fullmatch(name) and not ADDR.match(name) else 'member of address class'] += 1
         elif ADDR.search(s):
             c[mod, 'address-based'] += 1
         else:

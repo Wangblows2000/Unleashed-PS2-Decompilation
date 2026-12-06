@@ -2,7 +2,7 @@
  "template": "src/templates/w9_turn_toward_call.cpp",
  "template_sha256": "4b7efee033203496789f58b604765af154c7b3162f76f30673c4092b3853f655",
  "generated_source": "src/families/w9_turn_toward_call.cpp",
- "generated_source_sha256": "0950c7bb53e8342438074737bd6cb6f3b5fd6694bc0b2049a7d0746fcdad930d",
+ "generated_source_sha256": "bcfbdff5dccc48ce39801a91960bf0b155c5be8044aa0617c1bb089234285453",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,7 +22,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "func_008D2A00": "0x008D2A00",
     "func_008DF940": "0x008DF940",
     "func_008DF980": "0x008DF980",
@@ -43,7 +43,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "func_008D2A00": "0x008D2A00",
     "func_00912690": "0x00912690",
     "func_009126D0": "0x009126D0",

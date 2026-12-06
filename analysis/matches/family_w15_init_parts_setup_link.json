@@ -2,7 +2,7 @@
  "template": "src/templates/w15_init_parts_setup_link.cpp",
  "template_sha256": "f5644d3427c0832f37bcdebcaadff21c0e9e0ce2c5d37cd3fc1ed154be9b48c8",
  "generated_source": "src/families/w15_init_parts_setup_link.cpp",
- "generated_source_sha256": "512d459fa8be0b4aac3a5036d3349cf7352f850d3b16bd3ea27a6d08b10f49f8",
+ "generated_source_sha256": "1c6c1fb555d9d3d7e6702c7bc0ea98d6a931a3fd796d19f0518e342c3b6c5398",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -23,7 +23,7 @@
    "counts_as_match": true,
    "symbols": {
     "D_0093C1B0": "0x0093C1B0",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "func_000D2990": "0x000D2990",
     "func_001F7BD0": "0x001F7BD0",
     "func_001F7D60": "0x001F7D60",

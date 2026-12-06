@@ -1,15 +1,15 @@
 /* w17: ENM_NIGH 0x008F6420, 212 bytes. Initialise a state block: a float from a helper, random count 1..5 and random sign-ish value (rand % 2), zeroed words, a discarded vector helper, then a state call; roles TENTATIVE. */
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x; f32 y; f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" f32 D_00870468;
 extern "C" u8 D_007C2DD0[];
 extern "C" u8* func_00164070();
 extern "C" s32 func_00680488();
 extern "C" f32 func_008F2990(u8* o, f32 a, f32 b);
-extern "C" C_00866548 func_008D0250(void* a, void* b);
+extern "C" CVector_ENM_NIGH func_008D0250(void* a, void* b);
 extern "C" void func_008F1960(u8* o, s32 a, s32 b, s32 c, f32 f);
 extern "C" void EnmKillerBee_CStateChase_vfunc04_ENM_NIGH(u8* self) {
     u8* o = func_00164070();

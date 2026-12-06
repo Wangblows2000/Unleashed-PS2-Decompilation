@@ -2,13 +2,13 @@
 extern "C" void func_00517E30(void* v, const void* p);
 extern "C" void func_001F9760(void* d, const void* s);
 extern "C" void func_001F94C0(void* d);
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    C_00866548(const void* p) { func_00517E30(this, p); }
-    C_00866548(const C_00866548& o) { func_001F9760(this, &o); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    CVector_ENM_NIGH(const void* p) { func_00517E30(this, p); }
+    CVector_ENM_NIGH(const CVector_ENM_NIGH& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct Q_0093F730 { f32 v[4]; Q_0093F730() {} Q_0093F730(const Q_0093F730& o) { v[0] = o.v[0]; v[1] = o.v[1]; v[2] = o.v[2]; v[3] = o.v[3]; } };
 struct BA { char pad[0x20]; };
@@ -30,7 +30,7 @@ extern u8 D_00869F60[];
 extern u8 D_00869F90[];
 extern u8 D_0086A050[];
 extern u8 D_00866548[];
-extern const C_00866548 D_007A7090;
+extern const CVector_ENM_NIGH D_007A7090;
 extern void* D_00872D88;
 extern s8 D_00874138;
 extern u8 D_00983230[];
@@ -50,7 +50,7 @@ void func_00405C40(void* p, s32 a);
 void func_0041BB00(void* p);
 void EnmEggTyphoonNight_CEggTyphoonParam_Construct_ENM_NIGH(void* p);
 Q_0093F730 func_00516E40(const void* p);
-void func_001FA0B0(void* m, const C_00866548& v);
+void func_001FA0B0(void* m, const CVector_ENM_NIGH& v);
 void func_001F9E80(void* m, const Q_0093F730& q);
 void func_00278B20(void* p, void* q);
 void func_00278B80(void* p, void* q);
@@ -60,7 +60,7 @@ void func_002F39C0(void* p);
 void func_00278B10(void* p, f32 a, f32 b, f32 c);
 void func_00278A20(void* p, s32 a);
 s32 func_00405CD0(void* p);
-void func_001F80F0(void* p, const C_00866548& v);
+void func_001F80F0(void* p, const CVector_ENM_NIGH& v);
 void func_0041BBA0(void* p, s32 a, s32 b, s32 c);
 }
 inline void* CC_002F3960::operator new(unsigned int n) { return func_000D6BD0(n); }
@@ -79,11 +79,11 @@ static inline void vdef(u8* v) {
     *(void**)(v + 0xC) = D_00866548;
     func_001F94C0(v);
 }
-static inline void vcopyg(u8* v, const C_00866548& s) {
+static inline void vcopyg(u8* v, const CVector_ENM_NIGH& s) {
     *(void**)(v + 0xC) = D_00866548;
     func_001F9760(v, &s);
 }
-static inline void vcopy(u8* v, const C_00866548& s) {
+static inline void vcopy(u8* v, const CVector_ENM_NIGH& s) {
     *(void**)(v + 0xC) = *(void**)((u8*)&s + 0xC);
     func_001F9760(v, &s);
 }
@@ -107,7 +107,7 @@ extern "C" u8* EnmEggTyphoonNight_Construct_ENM_NIGH(u8* p, u8* a) {
     *(s32*)(p + 0xA84) = 0;
     vdef(p + 0xA90);
     vdef(p + 0xAA0);
-    vcopy(p + 0xAB0, C_00866548(0.0f, 0.0f, 0.0f));
+    vcopy(p + 0xAB0, CVector_ENM_NIGH(0.0f, 0.0f, 0.0f));
     *(s32*)(p + 0xAD0) = 0;
     *(s32*)(p + 0xAD4) = 1;
     *(s32*)(p + 0xAD8) = 0;
@@ -139,13 +139,13 @@ extern "C" u8* EnmEggTyphoonNight_Construct_ENM_NIGH(u8* p, u8* a) {
     *(s32*)(p + 0xC90) = 0;
     *(s32*)(p + 0xC94) = 0;
     EnmEggTyphoonNight_CEggTyphoonParam_Construct_ENM_NIGH(p + 0xC98);
-    C_00866548 v(p + 0x99C);
+    CVector_ENM_NIGH v(p + 0x99C);
     Q_0093F730 q = func_00516E40(p + 0x9A8);
     BB* bb = (BB*)(SS*)p;
     func_00109ED0(GetMgr(), bb);
-    func_001FA0B0(p + 0x4D0, C_00866548(p + 0x99C));
+    func_001FA0B0(p + 0x4D0, CVector_ENM_NIGH(p + 0x99C));
     func_001F9E80(p + 0x4D0, func_00516E40(p + 0x9A8));
-    func_001FA0B0(p + 0xB50, C_00866548(p + 0x99C));
+    func_001FA0B0(p + 0xB50, CVector_ENM_NIGH(p + 0x99C));
     func_001F9E80(p + 0xB50, func_00516E40(p + 0x9A8));
     func_00278B20(p, p + 0x99C);
     func_00278B80(p, p + 0x9A8);
@@ -160,7 +160,7 @@ extern "C" u8* EnmEggTyphoonNight_Construct_ENM_NIGH(u8* p, u8* a) {
     if (*(s32*)(p + 0xC4)) p[0xC64] = 1;
     if (!func_00405CD0(p + 0xC6C)) p[0xC64] = 1;
     *(s32*)p = D_00872A38;
-    func_001F80F0(p, C_00866548(p + 0x99C));
+    func_001F80F0(p, CVector_ENM_NIGH(p + 0x99C));
     func_0041BBA0(p + 0xC74, 0x12, 0, 0);
     return p;
 }

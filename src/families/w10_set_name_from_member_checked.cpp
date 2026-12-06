@@ -7,10 +7,10 @@
 // SYMBOL: func_008E3620
 #include "common.h"
 extern "C" void func_001F9760(void* self, const void* src);
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    C_008621F8(const char* s) { func_001F9760(this, s); }
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const char* s) { func_001F9760(this, s); }
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 struct W10SncMsg_008E3620 {
@@ -22,7 +22,7 @@ struct W10SncObj_008E3620 {
     char name[16];
 };
 extern "C" s32 func_00278A50(W10SncObj_008E3620* self, W10SncMsg_008E3620* msg);
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
 extern "C" s32 func_008E3620(W10SncObj_008E3620* self, W10SncMsg_008E3620* msg) {
     if (!func_00278A50(self, msg)) return 0;
     func_008CF260(msg->unk10, self->name);
@@ -36,10 +36,10 @@ extern "C" s32 func_008E3620(W10SncObj_008E3620* self, W10SncMsg_008E3620* msg) 
 // SYMBOL: func_0092D850
 #include "common.h"
 extern "C" void func_001F9760(void* self, const void* src);
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    C_008621F8(const char* s) { func_001F9760(this, s); }
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const char* s) { func_001F9760(this, s); }
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 struct W10SncMsg_0092D850 {
@@ -51,7 +51,7 @@ struct W10SncObj_0092D850 {
     char name[16];
 };
 extern "C" s32 func_00278A50(W10SncObj_0092D850* self, W10SncMsg_0092D850* msg);
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
 extern "C" s32 func_0092D850(W10SncObj_0092D850* self, W10SncMsg_0092D850* msg) {
     if (!func_00278A50(self, msg)) return 0;
     func_008CF260(msg->unk10, self->name);

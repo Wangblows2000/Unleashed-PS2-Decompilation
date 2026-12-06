@@ -1,10 +1,10 @@
 /* t26: ENM_NIGH 0x00935A20, 428 bytes. Stretch/rope step: re-anchor at the matrix origin, grow the length by the velocity, place the tip along the matrix axis, damp the velocity, update the stretch scale (clamped to 1.5) and mark the state finished once the tip reaches the rest length; roles TENTATIVE. */
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x; f32 y; f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
-typedef C_00866548 V;
+typedef CVector_ENM_NIGH V;
 struct M64 { f32 m[16]; };
 struct S935A20 {
     u8 state; u8 pad1[7];

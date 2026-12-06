@@ -1,11 +1,11 @@
 /* w17: ENM_NIGH 0x0090E400, 260 bytes. Run a discarded vector helper, scale the vector at +0xD00, clamp its second component to -1..1, pick one of two states by the sign of a dot-like helper, clear a flag and call three more helpers; roles TENTATIVE. */
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x; f32 y; f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" u8* func_00164070();
-extern "C" C_00866548 func_008D0250(void* a, void* b);
+extern "C" CVector_ENM_NIGH func_008D0250(void* a, void* b);
 extern "C" void func_001F94D0(void* v, f32 f);
 extern "C" f32 func_001F96E0(void* a, void* b);
 extern "C" void func_00909EB0(u8* o, s32 a, s32 b, s32 c, f32 f);

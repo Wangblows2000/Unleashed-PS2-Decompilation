@@ -1,12 +1,12 @@
 #include "common.h"
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" u8 D_007C2DD0[];
 extern "C" char* func_00164070();
-extern "C" C_00866548 func_008D0250(void* a, void* b);
+extern "C" CVector_ENM_NIGH func_008D0250(void* a, void* b);
 extern "C" s32 func_00943280(char* p, s32 a, s32 b, s32 c);
 extern "C" void func_009431F0(char* p, s32 id, s32 fl, s32 a, s32 b, f32 k);
 extern "C" void EnmEggTyphoonNight_CStateCatched_vfunc05_ENM_NIGH() {

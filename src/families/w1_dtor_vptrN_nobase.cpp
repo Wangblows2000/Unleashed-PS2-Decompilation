@@ -588,15 +588,15 @@ CMessageProcess_MessageCallBase_ENM_DAY::~CMessageProcess_MessageCallBase_ENM_DA
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008CF010 (76 bytes) */
 #if FAMILY_INSTANCE == 45
-// Family template: MW C++ virtual destructor of C_008621F8 (vtable 008621F8), no base class, 12 bytes of data before
+// Family template: MW C++ virtual destructor of CVector_ENM_DAY (vtable 008621F8), no base class, 12 bytes of data before
 // the vptr at 12, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_008621F8Fv
+// SYMBOL: __dt__15CVector_ENM_DAYFv
 #include "common.h"
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u8 unk0[12];
-    virtual ~C_008621F8();
+    virtual ~CVector_ENM_DAY();
 };
-C_008621F8::~C_008621F8() {}
+CVector_ENM_DAY::~CVector_ENM_DAY() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008CFB10 (76 bytes) */
@@ -770,15 +770,15 @@ CMessage_GAIA_2ND::~CMessage_GAIA_2ND() {}
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x009852B0 (76 bytes) */
 #if FAMILY_INSTANCE == 59
-// Family template: MW C++ virtual destructor of C_0086F000 (vtable 0086F000), no base class, 0 bytes of data before
+// Family template: MW C++ virtual destructor of std_exception_GAIA_2ND (vtable 0086F000), no base class, 0 bytes of data before
 // the vptr at 0, no destructible members. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086F000Fv
+// SYMBOL: __dt__22std_exception_GAIA_2NDFv
 #include "common.h"
-struct C_0086F000 {
+struct std_exception_GAIA_2ND {
     u8 unk0[0];
-    virtual ~C_0086F000();
+    virtual ~std_exception_GAIA_2ND();
 };
-C_0086F000::~C_0086F000() {}
+std_exception_GAIA_2ND::~std_exception_GAIA_2ND() {}
 #endif
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x009853A0 (76 bytes) */

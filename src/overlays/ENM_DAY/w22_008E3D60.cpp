@@ -1,8 +1,8 @@
 /* w22: ENM_DAY 0x008E3D60. Copies owner parameters into this, assigns a name from one of two owner members depending on a toggle at owner+0xA94, flags +0x90 when owner+0xA10 is 90.0f or 270.0f, assigns the default name and calls func_008E2E80(owner, 2). Roles TENTATIVE. */
 #include "common.h"
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 struct W22O {
@@ -17,13 +17,13 @@ struct W22O {
     u8 unkAA0[0xAB0 - 0xAA0];
     u8 unkAB0[16];
     u8 unkAC0[0xAD0 - 0xAC0];
-    C_008621F8 unkAD0;
-    C_008621F8 unkAE0;
+    CVector_ENM_DAY unkAD0;
+    CVector_ENM_DAY unkAE0;
 };
 struct W22S { u8 unk0[0x80]; f32 unk80; f32 unk84; f32 unk88; u32 unk8C; u32 unk90; u8 unk94[0xA0 - 0x94]; u8 unkA0[16]; };
-extern "C" extern const C_008621F8 D_007C2DD0;
+extern "C" extern const CVector_ENM_DAY D_007C2DD0;
 extern "C" W22O* func_00164070(void* a);
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
 extern "C" void func_008E2E80(void* o, s32 a);
 extern "C" void EnmSpinnerBase_CStateMove2Points_vfunc04_ENM_DAY(W22S* self) {
     W22O* o = func_00164070(self);

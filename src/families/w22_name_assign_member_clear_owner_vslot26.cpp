@@ -3,12 +3,12 @@
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008FC930 (152 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: o = func_00164070(self); func_008CF260(this+N0, *(C_008621F8*)(o+N1)); this->wN2 = 0; this->fN3 = o->ptrN4->fN5; o->vslot26(o->wN6 ? 0x14 : 8, 1, 0, 0.2f); func_00164070(self)->wN7 = 1.
+// Family template: o = func_00164070(self); func_008CF260(this+N0, *(CVector_ENM_DAY*)(o+N1)); this->wN2 = 0; this->fN3 = o->ptrN4->fN5; o->vslot26(o->wN6 ? 0x14 : 8, 1, 0, 0.2f); func_00164070(self)->wN7 = 1.
 // SYMBOL: EnmEggFighterShield_CStateMove2Point_vfunc04_ENM_DAY
 #include "common.h"
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 struct W22Base_008FC930 { u8 unk0[0x1C]; };
@@ -42,10 +42,10 @@ struct W22O_008FC930 : W22Base_008FC930 {
     virtual void unk_v26(s32 a, s32 b, s32 c, f32 d);
 };
 extern "C" W22O_008FC930* func_00164070(void* a);
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
 extern "C" void EnmEggFighterShield_CStateMove2Point_vfunc04_ENM_DAY(u8* self) {
     W22O_008FC930* o = func_00164070(self);
-    func_008CF260(self + 96, *(C_008621F8*)((u8*)o + 2800));
+    func_008CF260(self + 96, *(CVector_ENM_DAY*)((u8*)o + 2800));
     *(u32*)(self + 112) = 0;
     *(f32*)(self + 92) = *(f32*)(*(u8**)((u8*)o + 3124) + 16);
     o->unk_v26(*(u32*)((u8*)o + 2744) ? 0x14 : 8, 1, 0, 0.2f);

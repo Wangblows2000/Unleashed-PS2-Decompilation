@@ -6,24 +6,24 @@
 // Family template (TENTATIVE): enemy decision step returning 1 when it keeps moving. If the global word D_00873108 is
 // set: set bit 0 of the halfword at +4 and return 0. If byte +0xD20 == 1: return 0 unless (u8)func_00278A00(this) and
 // func_00405CD0(this + 0xA80), then clear it. Unless func_001F7B00(this): if func_001F94F0(this + 0x520,
-// func_00922820(this)) >= 10.0f (vector temporary, vptr C_00866548) then func_001F7C00(this, 0); unkD60 = 0;
+// func_00922820(this)) >= 10.0f (vector temporary, vptr CVector_ENM_NIGH) then func_001F7C00(this, 0); unkD60 = 0;
 // func_0023B0D0(this, 0); func_00922920(this); func_00278B20(this, this + 0x998); return 0. Otherwise the same calls with
 // 1 and return 1. Names UNKNOWN.
 // SYMBOL: func_0091C8D0
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
 extern u32 D_00873108;
 s32 func_00278A00(void* self);
 s32 func_00405CD0(void* p);
 s32 func_001F7B00(void* self);
-C_00866548 func_00922820(void* self);
-f32 func_001F94F0(void* pos, const C_00866548& v);
+CVector_ENM_NIGH func_00922820(void* self);
+f32 func_001F94F0(void* pos, const CVector_ENM_NIGH& v);
 void func_001F7C00(void* self, s32 a);
 void func_0023B0D0(void* self, s32 a);
 void func_00922920(void* self);
@@ -65,24 +65,24 @@ extern "C" s32 func_0091C8D0(u8* self) {
 // Family template (TENTATIVE): enemy decision step returning 1 when it keeps moving. If the global word D_00873108 is
 // set: set bit 0 of the halfword at +4 and return 0. If byte +0xD20 == 1: return 0 unless (u8)func_00278A00(this) and
 // func_00405CD0(this + 0xA80), then clear it. Unless func_001F7B00(this): if func_001F94F0(this + 0x520,
-// func_00922820(this)) >= 10.0f (vector temporary, vptr C_00866548) then func_001F7C00(this, 0); unkD60 = 0;
+// func_00922820(this)) >= 10.0f (vector temporary, vptr CVector_ENM_NIGH) then func_001F7C00(this, 0); unkD60 = 0;
 // func_0023B0D0(this, 0); func_00922920(this); func_00278B20(this, this + 0x998); return 0. Otherwise the same calls with
 // 1 and return 1. Names UNKNOWN.
 // SYMBOL: func_00924DA0
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
 extern u32 D_00873108;
 s32 func_00278A00(void* self);
 s32 func_00405CD0(void* p);
 s32 func_001F7B00(void* self);
-C_00866548 func_00922820(void* self);
-f32 func_001F94F0(void* pos, const C_00866548& v);
+CVector_ENM_NIGH func_00922820(void* self);
+f32 func_001F94F0(void* pos, const CVector_ENM_NIGH& v);
 void func_001F7C00(void* self, s32 a);
 void func_0023B0D0(void* self, s32 a);
 void func_00922920(void* self);
@@ -124,24 +124,24 @@ extern "C" s32 func_00924DA0(u8* self) {
 // Family template (TENTATIVE): enemy decision step returning 1 when it keeps moving. If the global word D_00873108 is
 // set: set bit 0 of the halfword at +4 and return 0. If byte +0xD20 == 1: return 0 unless (u8)func_00278A00(this) and
 // func_00405CD0(this + 0xA80), then clear it. Unless func_001F7B00(this): if func_001F94F0(this + 0x520,
-// func_00922820(this)) >= 10.0f (vector temporary, vptr C_00866548) then func_001F7C00(this, 0); unkD60 = 0;
+// func_00922820(this)) >= 10.0f (vector temporary, vptr CVector_ENM_NIGH) then func_001F7C00(this, 0); unkD60 = 0;
 // func_0023B0D0(this, 0); func_00922920(this); func_00278B20(this, this + 0x998); return 0. Otherwise the same calls with
 // 1 and return 1. Names UNKNOWN.
 // SYMBOL: func_0092A9D0
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
 extern u32 D_00873108;
 s32 func_00278A00(void* self);
 s32 func_00405CD0(void* p);
 s32 func_001F7B00(void* self);
-C_00866548 func_00922820(void* self);
-f32 func_001F94F0(void* pos, const C_00866548& v);
+CVector_ENM_NIGH func_00922820(void* self);
+f32 func_001F94F0(void* pos, const CVector_ENM_NIGH& v);
 void func_001F7C00(void* self, s32 a);
 void func_0023B0D0(void* self, s32 a);
 void func_00922920(void* self);
@@ -183,24 +183,24 @@ extern "C" s32 func_0092A9D0(u8* self) {
 // Family template (TENTATIVE): enemy decision step returning 1 when it keeps moving. If the global word D_00873108 is
 // set: set bit 0 of the halfword at +4 and return 0. If byte +0xD20 == 1: return 0 unless (u8)func_00278A00(this) and
 // func_00405CD0(this + 0xA80), then clear it. Unless func_001F7B00(this): if func_001F94F0(this + 0x520,
-// func_00922820(this)) >= 10.0f (vector temporary, vptr C_00866548) then func_001F7C00(this, 0); unkD60 = 0;
+// func_00922820(this)) >= 10.0f (vector temporary, vptr CVector_ENM_NIGH) then func_001F7C00(this, 0); unkD60 = 0;
 // func_0023B0D0(this, 0); func_00922920(this); func_00278B20(this, this + 0x998); return 0. Otherwise the same calls with
 // 1 and return 1. Names UNKNOWN.
 // SYMBOL: func_00931360
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
 extern u32 D_00873108;
 s32 func_00278A00(void* self);
 s32 func_00405CD0(void* p);
 s32 func_001F7B00(void* self);
-C_00866548 func_00922820(void* self);
-f32 func_001F94F0(void* pos, const C_00866548& v);
+CVector_ENM_NIGH func_00922820(void* self);
+f32 func_001F94F0(void* pos, const CVector_ENM_NIGH& v);
 void func_001F7C00(void* self, s32 a);
 void func_0023B0D0(void* self, s32 a);
 void func_00922920(void* self);

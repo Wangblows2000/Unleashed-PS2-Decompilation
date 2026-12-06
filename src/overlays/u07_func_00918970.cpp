@@ -1,9 +1,9 @@
 #include "common.h"
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_ENM_DAY() {}
 };
 extern "C" void* func_00552A30(void* heap, u32 size, s32 tag);
 extern void* D_00872F58;
@@ -46,7 +46,7 @@ extern "C" s32 func_0023AD70(S918970* s, const CO_008D2510_008D3660& n, CC_hkpCa
 extern "C" void func_001FA0A0(void* m);
 extern "C" void func_001FA090(void* m, f32 x, f32 y, f32 z);
 extern "C" void func_001F9EC0(void* m, s32 a);
-extern "C" void func_001F9D10(void* m, const C_008621F8& v);
+extern "C" void func_001F9D10(void* m, const CVector_ENM_DAY& v);
 extern "C" void func_00918970(S918970* s, f32 r) {
     func_0023AF60(s, s->u2F0);
     CC_hkpCapsuleShape* p = s->u1B4;
@@ -64,5 +64,5 @@ extern "C" void func_00918970(S918970* s, f32 r) {
     func_001FA0A0(s->u2B0);
     func_001FA090(s->u2B0, 0.2f, 1.0f, 0.2f);
     func_001F9EC0(s->u2B0, 0x4000);
-    func_001F9D10(s->u2B0, C_008621F8(0.0f, r, 0.0f));
+    func_001F9D10(s->u2B0, CVector_ENM_DAY(0.0f, r, 0.0f));
 }

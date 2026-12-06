@@ -13,7 +13,7 @@
     "D_0097E8B8": "0x0097E8B8",
     "__ct__20CO_008D6760_008D7720FPCv": "0x008D6760",
     "__dt__20CO_008D6760_008D7720Fv": "0x008D7720",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "func_001620C0": "0x001620C0",
     "func_001F8B90": "0x001F8B90",
     "func_001F9D00": "0x001F9D00",
@@ -31,12 +31,12 @@
     {
       "offset": "0x28",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00866548"
+      "symbol": "__vt__16CVector_ENM_NIGH"
     },
     {
       "offset": "0x30",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00866548"
+      "symbol": "__vt__16CVector_ENM_NIGH"
     },
     {
       "offset": "0x4c",
@@ -56,12 +56,12 @@
     {
       "offset": "0x6c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00866548"
+      "symbol": "__vt__16CVector_ENM_NIGH"
     },
     {
       "offset": "0x74",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00866548"
+      "symbol": "__vt__16CVector_ENM_NIGH"
     },
     {
       "offset": "0x7c",
@@ -181,11 +181,11 @@
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "b60692fb50a58ca25923f0942f803e814f65257c74a9192c77c3fc0559d6bfbd",
     "source": "src/overlays/t19_func_00941560.cpp",
-    "source_sha256": "339f5f95382f9ba1ce201f40f3d751f902b3052b4c3844090a0325228d43242b",
+    "source_sha256": "2cd5975389233448778c181147159f60054bbdb8253608fe3fbd4e1125075924",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "5c73d9c492bd1814df681610f62287f9e8668112c42c08409903ebf271a64c47",
+    "object_sha256": "6a8818f992a21efc722f3d6a9acb6ac5af98af5c69ee9c87a4434d5c68a6243f",
     "compiled_function_sha256": "c51a6256b9480791a2656bba820c4f5eaac6337e6462f4a5393bcbfc0a3d0569"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

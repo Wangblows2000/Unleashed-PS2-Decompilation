@@ -8,14 +8,14 @@ extern "C" void func_001F94C0(void* d);
 extern "C" void func_00517E30(void* d, const T517_00952D90* s);
 extern "C" void func_001FA0A0(void* m);
 extern "C" void func_001FA490(void* d, const void* s);
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548() { func_001F94C0(this); }
-    C_00866548(f32 a, f32 b, f32 c) { x = a; y = b; z = c; }
-    C_00866548(const T517_00952D90* p) { func_00517E30(this, p); }
-    C_00866548(const C_00866548& o) { func_001F9760(this, &o); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH() { func_001F94C0(this); }
+    CVector_ENM_NIGH(f32 a, f32 b, f32 c) { x = a; y = b; z = c; }
+    CVector_ENM_NIGH(const T517_00952D90* p) { func_00517E30(this, p); }
+    CVector_ENM_NIGH(const CVector_ENM_NIGH& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct CC_001FA490 {
     u32 m[16];
@@ -25,7 +25,7 @@ struct CC_001FA490 {
 };
 struct Owner_00952D90 {
     char pad0[0x520];
-    C_00866548 v520;
+    CVector_ENM_NIGH v520;
     char pad530[0x9E4 - 0x530];
     s32 i9E4;
     char pad9E8[0xD64 - 0x9E8];
@@ -41,8 +41,8 @@ struct Owner_00952D90 {
 };
 struct T_00952D90 {
     char pad0[0x60];
-    C_00866548 v60;
-    C_00866548 v70;
+    CVector_ENM_NIGH v60;
+    CVector_ENM_NIGH v70;
     s32 state;
     s32 h84;
     char pad88[0x4];
@@ -59,7 +59,7 @@ extern char D_009800F8[];
 extern char D_00980100[];
 extern char D_00980108[];
 Owner_00952D90* func_00164070();
-void func_001F9D70(CC_001FA490* m, const C_00866548& v);
+void func_001F9D70(CC_001FA490* m, const CVector_ENM_NIGH& v);
 void func_002AF3C0(void* p);
 void func_002AF400(void* p, s32 f);
 void func_00539F80(void* obj, void* dtor, void* chain);
@@ -70,16 +70,16 @@ char* func_002AFD00(void* m, s32 h);
 void func_00922D30(Owner_00952D90* o, s32 id, s32 f, s32 h);
 s32 func_00922910(Owner_00952D90* o);
 void func_001FA090(CC_001FA490* m, f32 x, f32 y, f32 z);
-C_00866548 func_001F9CF0(const CC_001FA490& m);
-C_00866548 func_001F9D00(const CC_001FA490& m);
-C_00866548 func_008D29B0(const C_00866548& v, f32 f);
-C_00866548 func_008D29A0(const C_00866548& v, f32 f);
-C_00866548 func_008D1D10(const C_00866548& a, const C_00866548& b);
-C_00866548 func_008D0240(const CC_001FA490& m, const C_00866548& v);
-C_00866548 func_008D0250(C_00866548& d, const C_00866548& v);
-C_00866548 func_008D2A00(const C_00866548& a, const C_00866548& b);
-void Vec3_Normalize(C_00866548& v);
-CC_001FA490 func_001FA410(const C_00866548& v);
+CVector_ENM_NIGH func_001F9CF0(const CC_001FA490& m);
+CVector_ENM_NIGH func_001F9D00(const CC_001FA490& m);
+CVector_ENM_NIGH func_008D29B0(const CVector_ENM_NIGH& v, f32 f);
+CVector_ENM_NIGH func_008D29A0(const CVector_ENM_NIGH& v, f32 f);
+CVector_ENM_NIGH func_008D1D10(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
+CVector_ENM_NIGH func_008D0240(const CC_001FA490& m, const CVector_ENM_NIGH& v);
+CVector_ENM_NIGH func_008D0250(CVector_ENM_NIGH& d, const CVector_ENM_NIGH& v);
+CVector_ENM_NIGH func_008D2A00(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
+void Vec3_Normalize(CVector_ENM_NIGH& v);
+CC_001FA490 func_001FA410(const CVector_ENM_NIGH& v);
 void func_00925050(Owner_00952D90* o, const char* n);
 }
 inline void* GetMgr_00952D90() {
@@ -98,7 +98,7 @@ extern "C" void EnmSpookyMaster_CStateSpawn_vfunc05_ENM_NIGH(T_00952D90* s) {
     s32 st = s->state;
     if (st == 0) {
         CC_001FA490 m(D_007C2DE0);
-        C_00866548 v(o->v520);
+        CVector_ENM_NIGH v(o->v520);
         v.y += 0.05f;
         func_001F9D70(&m, v);
         s->h84 = func_002AF780(GetMgr_00952D90(), 0x29, &m, 0, 1);
@@ -113,15 +113,15 @@ extern "C" void EnmSpookyMaster_CStateSpawn_vfunc05_ENM_NIGH(T_00952D90* s) {
         }
     } else if (st == 10) {
         CC_001FA490 m;
-        C_00866548 a;
+        CVector_ENM_NIGH a;
         char* p = *D_00872D68;
         char* base = p ? *(char**)p : 0;
-        C_00866548 b((const T517_00952D90*)(base + 0x14C));
+        CVector_ENM_NIGH b((const T517_00952D90*)(base + 0x14C));
         func_001FA0A0(&m);
         func_001FA090(&m, 1.5f, 1.5f, 1.5f);
         func_001F9D70(&m, o->v520);
         func_001F9D70(&m, func_008D1D10(func_001F9D00(m), func_008D29B0(func_001F9CF0(m), 0.5f)));
-        func_008D0250(s->v60, func_008D0240(m, C_00866548(0.0f, 0.0f, 0.0f)));
+        func_008D0250(s->v60, func_008D0240(m, CVector_ENM_NIGH(0.0f, 0.0f, 0.0f)));
         func_008D0250(s->v70, func_008D2A00(b, s->v60));
         Vec3_Normalize(s->v70);
         m = func_001FA410(func_008D1D10(s->v60, func_008D29A0(s->v70, s->f8C)));

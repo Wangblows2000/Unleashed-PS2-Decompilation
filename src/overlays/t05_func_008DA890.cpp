@@ -1,13 +1,13 @@
 #include "common.h"
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    C_008621F8(const C_008621F8* in);
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    CVector_ENM_DAY(const CVector_ENM_DAY* in);
+    virtual ~CVector_ENM_DAY() {}
 };
-extern "C" void func_001F9760(C_008621F8* out, const C_008621F8* in);
-inline C_008621F8::C_008621F8(const C_008621F8* in) {
+extern "C" void func_001F9760(CVector_ENM_DAY* out, const CVector_ENM_DAY* in);
+inline CVector_ENM_DAY::CVector_ENM_DAY(const CVector_ENM_DAY* in) {
     func_001F9760(this, in);
 }
 struct Q8DA890 { f32 x, y, z, w; Q8DA890() {} };
@@ -23,25 +23,25 @@ public:
     virtual void v36(); virtual void v37(); virtual void v38(); virtual void v39(); virtual void v40();
     u8 pad20[0x4D0 - 0x20];
     u8 unk4D0[0x520 - 0x4D0];
-    C_008621F8 unk520;
+    CVector_ENM_DAY unk520;
     Q8DA890 unk530;
     u8 pad540[0x5A0 - 0x540];
-    C_008621F8 unk5A0;
+    CVector_ENM_DAY unk5A0;
 };
-extern "C" void func_001F94D0(C_008621F8* v, f32 s);
-extern "C" void func_001F92E0(C_008621F8* d, C_008621F8* s);
-extern "C" Q8DA890 func_001F8E60(const C_008621F8& a, const C_008621F8& b, const C_008621F8& c);
+extern "C" void func_001F94D0(CVector_ENM_DAY* v, f32 s);
+extern "C" void func_001F92E0(CVector_ENM_DAY* d, CVector_ENM_DAY* s);
+extern "C" Q8DA890 func_001F8E60(const CVector_ENM_DAY& a, const CVector_ENM_DAY& b, const CVector_ENM_DAY& c);
 extern "C" void func_00279180(UnkVirt_008DA890* self);
 extern "C" void func_0023B010(UnkVirt_008DA890* self, void* m);
 extern "C" void func_002784C0(UnkVirt_008DA890* self);
 extern "C" void func_008DA890(UnkVirt_008DA890* self, f32 dt) {
-    C_008621F8 a(&self->unk5A0);
+    CVector_ENM_DAY a(&self->unk5A0);
     func_001F94D0(&a, 0.01f);
     func_001F92E0(&self->unk5A0, &a);
-    Q8DA890 q = func_001F8E60(C_008621F8(0.0f, 1.0f, 0.0f), self->unk5A0, C_008621F8(0.0f, 1.0f, 0.0f));
+    Q8DA890 q = func_001F8E60(CVector_ENM_DAY(0.0f, 1.0f, 0.0f), self->unk5A0, CVector_ENM_DAY(0.0f, 1.0f, 0.0f));
     self->unk530 = q;
     f32 s = dt / 60.0f;
-    C_008621F8 b(self->unk5A0.x * s, self->unk5A0.y * s, self->unk5A0.z * s);
+    CVector_ENM_DAY b(self->unk5A0.x * s, self->unk5A0.y * s, self->unk5A0.z * s);
     func_001F92E0(&self->unk520, &b);
     self->v40();
     func_00279180(self);

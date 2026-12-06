@@ -1,8 +1,8 @@
 #include "common.h"
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct S {
     s32 state;
@@ -27,8 +27,8 @@ s32 func_002AF860(void* m, s32 id);
 void func_002AFBD0(void* m, s32 id);
 void func_002AFA30(void* m, s32 id, void* p);
 s32 func_002AF780(void* mgr, s32 a, void* m, s32 b, s32 c);
-C_00866548 func_001F9D00(void* m);
-s32 func_002C5D30(s32 id, C_00866548* v, s32 a, s32 b, f32 k);
+CVector_ENM_NIGH func_001F9D00(void* m);
+s32 func_002C5D30(s32 id, CVector_ENM_NIGH* v, s32 a, s32 b, f32 k);
 }
 inline void* GetMgr() {
     if (!D_00873234) {
@@ -59,7 +59,7 @@ extern "C" void func_008E3CA0(S* s, f32 dt) {
         if (s->flag == 0) s->state = 0;
         s->timer = s->timer + 0.016666668f * dt;
         if (s->timer > s->t1) {
-            C_00866548 t = func_001F9D00(s->mtx);
+            CVector_ENM_NIGH t = func_001F9D00(s->mtx);
             s->u60 = func_002C5D30(0x63DAE, &t, 0, 0, 500.0f);
             s->handle = func_002AF780(GetMgr(), 0x2E, s->mtx, 0, 0);
             s->timer = 0.0f;

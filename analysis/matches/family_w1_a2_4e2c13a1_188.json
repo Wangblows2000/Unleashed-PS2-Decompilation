@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_4e2c13a1_188.cpp",
  "template_sha256": "a5d079d34f9efe7261b89a4dcc8d1490a7ad959ff0e5abfdece51c92ba9efeda",
  "generated_source": "src/families/w1_a2_4e2c13a1_188.cpp",
- "generated_source_sha256": "26dba6f66de36cf917a3ee36cd2921c24b1f23d6d7cb8f89d7a065e13ef0ef94",
+ "generated_source_sha256": "045ffc8b14abb5bb05ff58c03b117101356108c3ae7804ece4f41bd1e5348a85",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -74,7 +74,7 @@
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008CF010Fv": "0x008CF010",
     "__dt__11CD_008E5B10Fv": "0x008E5B10",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "__vt__25EnmSpinnerBase_CStateMove": "0x00862D30",
     "__vt__33EnmSpinnerBase_CStateFindMoveJump": "0x00862C30"
    },

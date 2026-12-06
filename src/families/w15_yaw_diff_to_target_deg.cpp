@@ -11,29 +11,29 @@
 #include "common.h"
 #ifndef DEF_C_008621F8_CTF
 #define DEF_C_008621F8_CTF
-struct C_008621F8;
-extern "C" void func_001F9760(C_008621F8* d, const C_008621F8* s);
-struct C_008621F8 {
+struct CVector_ENM_DAY;
+extern "C" void func_001F9760(CVector_ENM_DAY* d, const CVector_ENM_DAY* s);
+struct CVector_ENM_DAY {
     f32 x;
     f32 y;
     f32 z;
-    C_008621F8(const C_008621F8& o) { func_001F9760(this, &o); }
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const CVector_ENM_DAY& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_DAY() {}
 };
 #endif
-// C_008621F8 is the vector class (vtable C_008621F8 in ENM_DAY/main; overlays carry their own copy); its inline copy
+// CVector_ENM_DAY is the vector class (vtable CVector_ENM_DAY in ENM_DAY/main; overlays carry their own copy); its inline copy
 // constructor sets the vptr and calls func_001F9760 (written as a free function so the class name can vary).
 struct W15M_008D09E0 { f32 m[16]; };
 extern "C" u8* D_00872F48;
-extern "C" C_008621F8 func_008D0AE0(const C_008621F8& a, const C_008621F8& b);
+extern "C" CVector_ENM_DAY func_008D0AE0(const CVector_ENM_DAY& a, const CVector_ENM_DAY& b);
 extern "C" W15M_008D09E0 func_001F8A30(void* q);
-extern "C" C_008621F8 func_001F9C80(const W15M_008D09E0& m);
+extern "C" CVector_ENM_DAY func_001F9C80(const W15M_008D09E0& m);
 extern "C" f32 func_0067B4B8(f32 y, f32 x);
 extern "C" f32 func_008D09E0(u8* s) {
-    C_008621F8 a(*(C_008621F8*)(D_00872F48 + 208));
-    C_008621F8 b(*(C_008621F8*)(s + 1312));
-    C_008621F8 d = func_008D0AE0(a, b);
-    C_008621F8 f = func_001F9C80(func_001F8A30(s + 1328));
+    CVector_ENM_DAY a(*(CVector_ENM_DAY*)(D_00872F48 + 208));
+    CVector_ENM_DAY b(*(CVector_ENM_DAY*)(s + 1312));
+    CVector_ENM_DAY d = func_008D0AE0(a, b);
+    CVector_ENM_DAY f = func_001F9C80(func_001F8A30(s + 1328));
     s32 t = (s32)(10430.378f * func_0067B4B8(-d.z, d.x));
     return 0.0054931640625f * (f32)(s32)(u16)(t - (s32)(10430.378f * func_0067B4B8(-f.z, f.x)));
 }
@@ -49,29 +49,29 @@ extern "C" f32 func_008D09E0(u8* s) {
 #include "common.h"
 #ifndef DEF_C_00866548_CTF
 #define DEF_C_00866548_CTF
-struct C_00866548;
-extern "C" void func_001F9760(C_00866548* d, const C_00866548* s);
-struct C_00866548 {
+struct CVector_ENM_NIGH;
+extern "C" void func_001F9760(CVector_ENM_NIGH* d, const CVector_ENM_NIGH* s);
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    C_00866548(const C_00866548& o) { func_001F9760(this, &o); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(const CVector_ENM_NIGH& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
-// C_00866548 is the vector class (vtable C_00866548 in ENM_DAY/main; overlays carry their own copy); its inline copy
+// CVector_ENM_NIGH is the vector class (vtable CVector_ENM_NIGH in ENM_DAY/main; overlays carry their own copy); its inline copy
 // constructor sets the vptr and calls func_001F9760 (written as a free function so the class name can vary).
 struct W15M_00941B30 { f32 m[16]; };
 extern "C" u8* D_00872F48;
-extern "C" C_00866548 func_008D2A00(const C_00866548& a, const C_00866548& b);
+extern "C" CVector_ENM_NIGH func_008D2A00(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
 extern "C" W15M_00941B30 func_001F8A30(void* q);
-extern "C" C_00866548 func_001F9C80(const W15M_00941B30& m);
+extern "C" CVector_ENM_NIGH func_001F9C80(const W15M_00941B30& m);
 extern "C" f32 func_0067B4B8(f32 y, f32 x);
 extern "C" f32 func_00941B30(u8* s) {
-    C_00866548 a(*(C_00866548*)(D_00872F48 + 208));
-    C_00866548 b(*(C_00866548*)(s + 1312));
-    C_00866548 d = func_008D2A00(a, b);
-    C_00866548 f = func_001F9C80(func_001F8A30(s + 1328));
+    CVector_ENM_NIGH a(*(CVector_ENM_NIGH*)(D_00872F48 + 208));
+    CVector_ENM_NIGH b(*(CVector_ENM_NIGH*)(s + 1312));
+    CVector_ENM_NIGH d = func_008D2A00(a, b);
+    CVector_ENM_NIGH f = func_001F9C80(func_001F8A30(s + 1328));
     s32 t = (s32)(10430.378f * func_0067B4B8(-d.z, d.x));
     return 0.0054931640625f * (f32)(s32)(u16)(t - (s32)(10430.378f * func_0067B4B8(-f.z, f.x)));
 }

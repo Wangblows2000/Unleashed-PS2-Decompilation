@@ -1,13 +1,13 @@
 #include "common.h"
 struct S8E4140 { u8 raw[0x10]; };
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8(const S8E4140* in);
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const S8E4140* in);
+    virtual ~CVector_ENM_DAY() {}
 };
-extern "C" void func_00517E30(C_008621F8* out, const S8E4140* in);
-inline C_008621F8::C_008621F8(const S8E4140* in) {
+extern "C" void func_00517E30(CVector_ENM_DAY* out, const S8E4140* in);
+inline CVector_ENM_DAY::CVector_ENM_DAY(const S8E4140* in) {
     func_00517E30(this, in);
 }
 struct M8E4140 { u32 w[16]; M8E4140(const M8E4140& o); };
@@ -54,8 +54,8 @@ public:
     f32 unkA9C;
     u8 padAA0[0xAB0 - 0xAA0];
     u8 unkAB0[0x10];
-    C_008621F8 unkAC0;
-    C_008621F8 unkAD0;
+    CVector_ENM_DAY unkAC0;
+    CVector_ENM_DAY unkAD0;
 };
 struct O8E4140 {
     u8 pad0[0x60];
@@ -71,11 +71,11 @@ struct O8E4140 {
 };
 extern "C" char D_007C2DD0[];
 extern "C" UnkVirt_008E4140* func_00164070(O8E4140* s);
-extern "C" C_008621F8 func_001F9C80(void* m);
-extern "C" C_008621F8 func_008CF260(void* a, const C_008621F8& b);
+extern "C" CVector_ENM_DAY func_001F9C80(void* m);
+extern "C" CVector_ENM_DAY func_008CF260(void* a, const CVector_ENM_DAY& b);
 extern "C" s32 func_00680488();
 extern "C" M8E4140 func_001FA2C0(s32 ang);
-extern "C" C_008621F8 func_008D5DE0(const M8E4140& m, const C_008621F8& v);
+extern "C" CVector_ENM_DAY func_008D5DE0(const M8E4140& m, const CVector_ENM_DAY& v);
 extern "C" void func_008E2E80(UnkVirt_008E4140* o, s32 a);
 extern "C" void EnmSpinnerBase_CStateMoveWander_vfunc04_ENM_DAY(O8E4140* self) {
     UnkVirt_008E4140* o = func_00164070(self);
@@ -92,8 +92,8 @@ extern "C" void EnmSpinnerBase_CStateMoveWander_vfunc04_ENM_DAY(O8E4140* self) {
         func_008CF260(self->unk60, func_008D5DE0(r, o->unkAC0));
         self->unkA0 = 10;
     }
-    func_008CF260(self->unkB0, o->unkA8C ? o->unkAD0 : C_008621F8(&o->unk99C));
+    func_008CF260(self->unkB0, o->unkA8C ? o->unkAD0 : CVector_ENM_DAY(&o->unk99C));
     if (!o->unk9DC) o->unkA8C = 1;
-    func_008CF260(o->unkAB0, *(const C_008621F8*)D_007C2DD0);
+    func_008CF260(o->unkAB0, *(const CVector_ENM_DAY*)D_007C2DD0);
     func_008E2E80(o, 2);
 }

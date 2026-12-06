@@ -1,10 +1,10 @@
 /* t26: ENM_NIGH 0x008E0D00, 428 bytes. Enter a throw/launch state: reset the state record, take the duration from the manager (ms to s), then for mode 0 or 2 place the projectile relative to the owner, set its velocity and request animation 6; roles TENTATIVE. */
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x; f32 y; f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
-typedef C_00866548 V;
+typedef CVector_ENM_NIGH V;
 struct Q16 { f32 a, b, c, d; };
 struct M64 { f32 m[16]; };
 extern "C" u8 D_00880F30[];

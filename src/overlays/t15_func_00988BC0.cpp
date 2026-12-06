@@ -1,11 +1,11 @@
 #include "common.h"
-struct C_0086CAC8 {
+struct CVector_MORAY {
     f32 x, y, z;
-    virtual ~C_0086CAC8() {}
+    virtual ~CVector_MORAY() {}
 };
 struct M { u8 b[64]; };
 struct Q { u8 b[16]; };
-struct CC_00998740 { C_0086CAC8 a; C_0086CAC8 b; void* w20; s32 w24; f32 f28; u8 p2C[4]; CC_00998740(); };
+struct CC_00998740 { CVector_MORAY a; CVector_MORAY b; void* w20; s32 w24; f32 f28; u8 p2C[4]; CC_00998740(); };
 struct CC_002F3800 { s32 w; CC_002F3800(void*, s32); };
 extern "C" void* func_000D6BD0(unsigned int);
 struct CC_009987B0 {
@@ -42,9 +42,9 @@ extern "C" void func_001F9FE0(M*, s32);
 extern "C" void func_0067ECC8(void*, s32, s32);
 extern "C" s32 func_002F37E0(void*);
 extern "C" G* func_002EFB60();
-extern "C" C_0086CAC8 func_001F9D00(const M*);
-extern "C" C_0086CAC8 func_001F9C90(const M*);
-extern "C" C_0086CAC8 func_00984220(C_0086CAC8*, const C_0086CAC8*);
+extern "C" CVector_MORAY func_001F9D00(const M*);
+extern "C" CVector_MORAY func_001F9C90(const M*);
+extern "C" CVector_MORAY func_00984220(CVector_MORAY*, const CVector_MORAY*);
 extern "C" void* func_001FE690(Q*);
 extern "C" void* Bitset128_ConstructWithBit(Q*, s32);
 extern "C" void* func_001FEF90(void*, void*, void*);

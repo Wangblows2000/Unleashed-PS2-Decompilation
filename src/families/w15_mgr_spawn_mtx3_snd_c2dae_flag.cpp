@@ -4,11 +4,11 @@
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0091B730 (248 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: copies the matrix at +1232, scales it by 3, func_002AF780(manager, 0, &m, 0, 1); plays sound
-// 0xC2DAE at the matrix position (func_001F9D00 returns a C_008621F8 vector by value) through
+// 0xC2DAE at the matrix position (func_001F9D00 returns a CVector_ENM_DAY vector by value) through
 // func_002C5D30(id, pos, 0, 0, 500.0f); sets bit 0 of the u16 flags at +4. Seed ENM_DAY 0x0091B730. Names UNKNOWN.
 // Manager singleton (as w11_mgr_release_word): pointer D_00873234, function-local static D_00948170 built by func_002AF3C0,
 // dtor func_002AF400 registered with __register_global_object(obj, dtor, node D_00948970), guard byte D_00873F90.
-// C_008621F8 is the vector class (vtable C_008621F8 in ENM_DAY/main; overlays carry their own copy).
+// CVector_ENM_DAY is the vector class (vtable CVector_ENM_DAY in ENM_DAY/main; overlays carry their own copy).
 // SYMBOL: func_0091B730
 #include "common.h"
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
@@ -32,20 +32,20 @@ inline UnkMgr_0091B730* w11_get_mgr_0091B730() {
 }
 #ifndef DEF_C_008621F8
 #define DEF_C_008621F8
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x;
     f32 y;
     f32 z;
-    C_008621F8(const C_008621F8& o);
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const CVector_ENM_DAY& o);
+    virtual ~CVector_ENM_DAY() {}
 };
 #endif
 struct UnkMtx_0091B730 { f32 m[16]; };
 extern "C" void func_001FA490(UnkMtx_0091B730* out, void* in);
 extern "C" void func_001FA090(UnkMtx_0091B730* m, f32 x, f32 y, f32 z);
 extern "C" void func_002AF780(UnkMgr_0091B730* g, s32 a, UnkMtx_0091B730* m, s32 b, s32 c);
-extern "C" C_008621F8 func_001F9D00(void* m);
-extern "C" void func_002C5D30(s32 id, const C_008621F8& pos, s32 a, s32 b, f32 r);
+extern "C" CVector_ENM_DAY func_001F9D00(void* m);
+extern "C" void func_002C5D30(s32 id, const CVector_ENM_DAY& pos, s32 a, s32 b, f32 r);
 extern "C" void func_0091B730(u8* s) {
     UnkMtx_0091B730 m;
     func_001FA490(&m, s + 1232);

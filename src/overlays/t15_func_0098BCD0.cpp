@@ -1,14 +1,14 @@
 #include "common.h"
-struct C_0086CAC8 {
+struct CVector_MORAY {
     f32 x, y, z;
-    C_0086CAC8(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0086CAC8() {}
+    CVector_MORAY(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_MORAY() {}
 };
 struct CC_002F3800 { s32 w; CC_002F3800(void*, s32); };
 extern "C" void* func_000D6BD0(unsigned int);
 struct CC_0099FE60 {
     u8 pad[0x600];
-    CC_0099FE60(s32, f32, const C_0086CAC8&);
+    CC_0099FE60(s32, f32, const CVector_MORAY&);
     void* operator new(unsigned int n) { return func_000D6BD0(n); }
 };
 class UnkVirt_0098BCD0 {
@@ -30,7 +30,7 @@ extern "C" s32 func_0098D780(S*, s32, s32, s32);
 extern "C" void func_0098BCD0(S* s) {
     s->v26(0xC, 0.2f, 0, 0);
     CC_002F3800 h(s->uCEC, 0);
-    new CC_0099FE60(func_002F37E0(s->uCEC), 120.0f, C_0086CAC8(0.0f, 7.6f, 0.0f));
+    new CC_0099FE60(func_002F37E0(s->uCEC), 120.0f, CVector_MORAY(0.0f, 7.6f, 0.0f));
     func_0098D780(s, 0x1B1FAE, 0, -1);
     s->wBEC = 1;
 }

@@ -1,12 +1,12 @@
 #include "common.h"
 extern "C" void func_001F9760(void* d, const void* s);
 extern "C" void func_001F94C0(void* v);
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8() { func_001F94C0(this); }
-    C_008621F8(const C_008621F8& o) { func_001F9760(this, &o); }
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY() { func_001F94C0(this); }
+    CVector_ENM_DAY(const CVector_ENM_DAY& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_DAY() {}
 };
 struct UnkSpCountedBase {
     long use_count_;
@@ -51,7 +51,7 @@ public:
 };
 class Message_MsgGetGroundInfo_ENM_DAY : public CMessage_ENM_DAY {
 public:
-    C_008621F8 v;
+    CVector_ENM_DAY v;
     u8 pad20[4];
     u8 hit;
     u8 pad25[0x13];
@@ -60,11 +60,11 @@ public:
 extern "C" u8 D_007C2DD0[];
 struct Sub912E70 {
     s32 a, b, c, d;
-    C_008621F8 v;
+    CVector_ENM_DAY v;
     u8 bC0;
     f32 fC4, fC8, fCC;
     s32 wD0, wD4;
-    Sub912E70() : a(0), b(0), c(0), d(0), v(*(const C_008621F8*)D_007C2DD0), bC0(1), fC4(0.15f), fC8(0.15f), fCC(0.03f), wD0(0), wD4(7) {}
+    Sub912E70() : a(0), b(0), c(0), d(0), v(*(const CVector_ENM_DAY*)D_007C2DD0), bC0(1), fC4(0.15f), fC8(0.15f), fCC(0.03f), wD0(0), wD4(7) {}
 };
 struct P912E70 {
     s32 w60, w64, w68, w6C, w70, w74, w78, w7C;
@@ -101,7 +101,7 @@ extern u8 D_00943E30[];
 UnkVirt_00912E70* func_001ED790(void* p, s32 a, s32 b);
 void* func_001ED750(void* p, s32 a, s32 b);
 UnkSharedPtr Message_MsgForwardAutoRunMode_ENM_DAY_MakeSharedPtr_ENM_DAY(const P912E70& p, const bool& b);
-UnkSharedPtr Message_MsgGetForwardPathInfo_MakeSharedPtr_ENM_DAY(C_008621F8* a, C_008621F8* b, C_008621F8* c, f32* f);
+UnkSharedPtr Message_MsgGetForwardPathInfo_MakeSharedPtr_ENM_DAY(CVector_ENM_DAY* a, CVector_ENM_DAY* b, CVector_ENM_DAY* c, f32* f);
 void InvokeTargetByIdWithFileLine(void* a, void* b, s32 c, void* d, SpB912E70 e);
 }
 extern "C" s32 func_00912E70(O912E70* s) {
@@ -122,9 +122,9 @@ extern "C" s32 func_00912E70(O912E70* s) {
         p.w78 = 0;
         InvokeTargetByIdWithFileLine(s->sub20, D_00943E30, 0x570, func_001ED750(D_00872F48, 0, 0), Message_MsgForwardAutoRunMode_ENM_DAY_MakeSharedPtr_ENM_DAY(p, flag));
     }
-    C_008621F8 a;
-    C_008621F8 b;
-    C_008621F8 c;
+    CVector_ENM_DAY a;
+    CVector_ENM_DAY b;
+    CVector_ENM_DAY c;
     f32 f;
     InvokeTargetByIdWithFileLine(s->sub20, D_00943E30, 0x576, func_001ED750(D_00872F48, 0, 0), Message_MsgGetForwardPathInfo_MakeSharedPtr_ENM_DAY(&a, &b, &c, &f));
     if (f > 0.0f) s->fBAC = f / 2.0f;

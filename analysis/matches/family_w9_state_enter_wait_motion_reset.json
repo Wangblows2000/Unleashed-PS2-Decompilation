@@ -2,7 +2,7 @@
  "template": "src/templates/w9_state_enter_wait_motion_reset.cpp",
  "template_sha256": "f1a4e87406ad5dd4ead04af1ee7855aeaa85a85fb015c9fa15109703cfc5a828",
  "generated_source": "src/families/w9_state_enter_wait_motion_reset.cpp",
- "generated_source_sha256": "c693d9d61c6d50c4a58ad9bacb2a43e1ce6c537229faf08a8c49f8d08a0de59e",
+ "generated_source_sha256": "e8686b08792c1da5ace21e232c810e1dd0ba9af747ff7d1d6b286c7e0f58723e",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -24,7 +24,7 @@
    "symbols": {
     "@18": "0x00870468",
     "D_007C2DD0": "0x007C2DD0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "func_00164070": "0x00164070",
     "func_008D0250": "0x008D0250",
     "func_008E5C70": "0x008E5C70"

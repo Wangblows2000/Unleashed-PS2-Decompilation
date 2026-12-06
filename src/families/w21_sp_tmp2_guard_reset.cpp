@@ -3,7 +3,7 @@
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008D0EF0 (368 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: if (self->s32_2552 >= 0) { t1, t2: C_008621F8 (vptr at +0xC) initialised by func_001F9760(&t, D_007C2DD0); sp = Message_MsgDamage_ENM_DAY_MakeSharedPtr_ENM_DAY(a, t1, t2);
+// Family template: if (self->s32_2552 >= 0) { t1, t2: CVector_ENM_DAY (vptr at +0xC) initialised by func_001F9760(&t, D_007C2DD0); sp = Message_MsgDamage_ENM_DAY_MakeSharedPtr_ENM_DAY(a, t1, t2);
 // InvokeTargetByIdWithFileLine(self + 0x20, D_0093C430, 792, self->s32_2552, sp); } self->s32_2552 = -1; } with the boost::shared_ptr result copied into the by-value
 // argument and released before the store. Roles UNKNOWN (TENTATIVE).
 // SYMBOL: func_008D0EF0
@@ -77,23 +77,23 @@ struct UnkSharedPtr {
 #endif
 #ifndef DEF_C_008621F8_TMP
 #define DEF_C_008621F8_TMP
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x, y, z;
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 #endif
 struct W21Obj { u32 unk0; };
 struct W21SpObj { W21Obj* px; UnkSharedCount pn; };
 extern u8 D_007C2DD0[];
 extern u8 D_0093C430[];
-extern "C" void func_001F9760(C_008621F8* p, const void* a);
-extern "C" W21SpObj Message_MsgDamage_ENM_DAY_MakeSharedPtr_ENM_DAY(const s32& a, const C_008621F8& b, const C_008621F8& c);
+extern "C" void func_001F9760(CVector_ENM_DAY* p, const void* a);
+extern "C" W21SpObj Message_MsgDamage_ENM_DAY_MakeSharedPtr_ENM_DAY(const s32& a, const CVector_ENM_DAY& b, const CVector_ENM_DAY& c);
 extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, u32 c, W21SpObj sp);
 extern "C" void func_008D0EF0(u8* self, s32 a) {
     if (*(s32*)(self + 2552) >= 0) {
-        C_008621F8 t1;
+        CVector_ENM_DAY t1;
         func_001F9760(&t1, D_007C2DD0);
-        C_008621F8 t2;
+        CVector_ENM_DAY t2;
         func_001F9760(&t2, D_007C2DD0);
         {
             W21SpObj sp = Message_MsgDamage_ENM_DAY_MakeSharedPtr_ENM_DAY(a, t1, t2);
@@ -106,7 +106,7 @@ extern "C" void func_008D0EF0(u8* self, s32 a) {
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009420F0 (368 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: if (self->s32_2580 >= 0) { t1, t2: C_00866548 (vptr at +0xC) initialised by func_001F9760(&t, D_007C2DD0); sp = Message_MsgDamage_ENM_NIGH_MakeSharedPtr_5_ENM_NIGH(a, t1, t2);
+// Family template: if (self->s32_2580 >= 0) { t1, t2: CVector_ENM_NIGH (vptr at +0xC) initialised by func_001F9760(&t, D_007C2DD0); sp = Message_MsgDamage_ENM_NIGH_MakeSharedPtr_5_ENM_NIGH(a, t1, t2);
 // InvokeTargetByIdWithFileLine(self + 0x20, D_0097E870, 1516, self->s32_2580, sp); } self->s32_2580 = -1; } with the boost::shared_ptr result copied into the by-value
 // argument and released before the store. Roles UNKNOWN (TENTATIVE).
 // SYMBOL: func_009420F0
@@ -180,23 +180,23 @@ struct UnkSharedPtr {
 #endif
 #ifndef DEF_C_00866548_TMP
 #define DEF_C_00866548_TMP
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x, y, z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
 struct W21Obj { u32 unk0; };
 struct W21SpObj { W21Obj* px; UnkSharedCount pn; };
 extern u8 D_007C2DD0[];
 extern u8 D_0097E870[];
-extern "C" void func_001F9760(C_00866548* p, const void* a);
-extern "C" W21SpObj Message_MsgDamage_ENM_NIGH_MakeSharedPtr_5_ENM_NIGH(const s32& a, const C_00866548& b, const C_00866548& c);
+extern "C" void func_001F9760(CVector_ENM_NIGH* p, const void* a);
+extern "C" W21SpObj Message_MsgDamage_ENM_NIGH_MakeSharedPtr_5_ENM_NIGH(const s32& a, const CVector_ENM_NIGH& b, const CVector_ENM_NIGH& c);
 extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, u32 c, W21SpObj sp);
 extern "C" void func_009420F0(u8* self, s32 a) {
     if (*(s32*)(self + 2580) >= 0) {
-        C_00866548 t1;
+        CVector_ENM_NIGH t1;
         func_001F9760(&t1, D_007C2DD0);
-        C_00866548 t2;
+        CVector_ENM_NIGH t2;
         func_001F9760(&t2, D_007C2DD0);
         {
             W21SpObj sp = Message_MsgDamage_ENM_NIGH_MakeSharedPtr_5_ENM_NIGH(a, t1, t2);

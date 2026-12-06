@@ -1,13 +1,13 @@
 #include "common.h"
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548() {}
-    C_00866548(const void* in);
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH() {}
+    CVector_ENM_NIGH(const void* in);
+    virtual ~CVector_ENM_NIGH() {}
 };
-extern "C" void func_001F9760(C_00866548* out, const void* in);
-inline C_00866548::C_00866548(const void* in) {
+extern "C" void func_001F9760(CVector_ENM_NIGH* out, const void* in);
+inline CVector_ENM_NIGH::CVector_ENM_NIGH(const void* in) {
     func_001F9760(this, in);
 }
 class UnkVirt_008D0EC0 {
@@ -22,9 +22,9 @@ public:
 extern "C" s32 func_00278A00(UnkVirt_008D0EC0*);
 extern "C" s32 func_00405CD0(void*);
 extern "C" s32 func_001F7B00(UnkVirt_008D0EC0*);
-extern "C" s32 func_008D1090(void*, s32, const C_00866548&);
-extern "C" C_00866548 func_008D2AF0(UnkVirt_008D0EC0*);
-extern "C" f32 func_001F94F0(void*, const C_00866548&);
+extern "C" s32 func_008D1090(void*, s32, const CVector_ENM_NIGH&);
+extern "C" CVector_ENM_NIGH func_008D2AF0(UnkVirt_008D0EC0*);
+extern "C" f32 func_001F94F0(void*, const CVector_ENM_NIGH&);
 extern "C" void func_001F7C00(UnkVirt_008D0EC0*, s32);
 extern "C" void func_008D47B0(UnkVirt_008D0EC0*);
 extern "C" void func_0023B0D0(UnkVirt_008D0EC0*, s32);
@@ -43,7 +43,7 @@ extern "C" s32 func_008D0EC0(UnkVirt_008D0EC0* self) {
         }
         s[0xA0E] = 0;
     }
-    C_00866548 v(s + 0x520);
+    CVector_ENM_NIGH v(s + 0x520);
     if (!func_008D1090(s + 0x1050, func_001F7B00(self), v) && IsNear(self)) {
         func_001F7C00(self, 0);
         func_008D47B0(self);

@@ -52,20 +52,20 @@ struct EnmSpinnerBase_CStateMove : CD_008E5B10 {
 #endif
 #ifndef DEF_C_008621F8
 #define DEF_C_008621F8
-struct C_008621F8 {
+struct CVector_ENM_DAY {
 #if (188) - (176) > 0
     u8 pad1[(188) - (176)];
 #endif
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 #endif
 #ifndef DEF_C_008621F8
 #define DEF_C_008621F8
-struct C_008621F8 {
+struct CVector_ENM_DAY {
 #if (172) - (160) > 0
     u8 pad1[(172) - (160)];
 #endif
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 #endif
 #ifndef DEF_C_00862C30
@@ -75,11 +75,11 @@ struct EnmSpinnerBase_CStateFindMoveJump : EnmSpinnerBase_CStateMove {
 #if (160) - (112 + 4) > 0
     u8 pad4[(160) - (112 + 4)];
 #endif
-    C_008621F8 m4;
+    CVector_ENM_DAY m4;
 #if (176) - (172 + 4) > 0
     u8 pad5[(176) - (172 + 4)];
 #endif
-    C_008621F8 m3;
+    CVector_ENM_DAY m3;
 };
 #endif
 EnmSpinnerBase_CStateFindMoveJump::~EnmSpinnerBase_CStateFindMoveJump() {}

@@ -6,16 +6,16 @@
 // Family template (TENTATIVE): as w9_owner_clear2_set_vec_const, then func_008E01E0(owner, 0, D_007A7090.y).
 // SYMBOL: EnmDarkFloatNormal_CStateDamage_vfunc06_ENM_NIGH
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
-extern C_00866548 D_007A7090;
+extern CVector_ENM_NIGH D_007A7090;
 u8* func_00164070(void* state);
-C_00866548 func_008D0250(void* dst, const C_00866548& v);
+CVector_ENM_NIGH func_008D0250(void* dst, const CVector_ENM_NIGH& v);
 void func_008E01E0(void* owner, s32 on, f32 y);
 }
 extern "C" void EnmDarkFloatNormal_CStateDamage_vfunc06_ENM_NIGH(void* state) {

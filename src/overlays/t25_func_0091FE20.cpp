@@ -1,22 +1,22 @@
 #include "common.h"
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_ENM_DAY() {}
 };
 struct Q { f32 x, y, z, w; Q() {} Q(const Q& o) : x(o.x), y(o.y), z(o.z), w(o.w) {} };
 struct M { f32 m[16]; M() {} M(const M& o); };
 extern "C" {
-Q func_001F90B0(const C_008621F8& a, void* b, void* c);
+Q func_001F90B0(const CVector_ENM_DAY& a, void* b, void* c);
 M func_001FA1B0(const Q* q);
 void func_001FA0E0(M* m);
-C_008621F8 func_001FA620(const M* m, const C_008621F8& v);
+CVector_ENM_DAY func_001FA620(const M* m, const CVector_ENM_DAY& v);
 f32 func_0067B4B8(f32 a, f32 b);
 M func_001F8A30(void* p);
-C_008621F8 func_001F9C80(const M& m);
-C_008621F8 func_008CF260(C_008621F8* a, const C_008621F8& b);
-Q func_001F8AC0(const C_008621F8& axis, s32 ang);
+CVector_ENM_DAY func_001F9C80(const M& m);
+CVector_ENM_DAY func_008CF260(CVector_ENM_DAY* a, const CVector_ENM_DAY& b);
+Q func_001F8AC0(const CVector_ENM_DAY& axis, s32 ang);
 Q func_001F8840(const Q* a, const Q* b);
 void func_001F88E0(Q* q);
 void func_00278B80(void* s, Q* q);
@@ -26,11 +26,11 @@ static inline s32 Wrap(s32 a) {
     if (r > 0x8000) r -= 0x10000;
     return r;
 }
-extern "C" s32 func_0091FE20(u8* self, const C_008621F8& tgt, f32 speed) {
-    Q q = func_001F90B0(C_008621F8(0.0f, 1.0f, 0.0f), self + 0xCB0, self + 0xCA0);
+extern "C" s32 func_0091FE20(u8* self, const CVector_ENM_DAY& tgt, f32 speed) {
+    Q q = func_001F90B0(CVector_ENM_DAY(0.0f, 1.0f, 0.0f), self + 0xCB0, self + 0xCA0);
     M m = func_001FA1B0(&q);
     func_001FA0E0(&m);
-    C_008621F8 d = func_001FA620(&m, tgt);
+    CVector_ENM_DAY d = func_001FA620(&m, tgt);
     d.y = 0.0f;
     s32 want = (s32)(func_0067B4B8(d.x, d.z) * 10430.378f);
     func_008CF260(&d, func_001FA620(&m, func_001F9C80(func_001F8A30(self + 0x530))));
@@ -45,7 +45,7 @@ extern "C" s32 func_0091FE20(u8* self, const C_008621F8& tgt, f32 speed) {
         if (step < diff) diff = step;
     }
     s32 ang = Wrap(diff + cur);
-    Q r = func_001F8AC0(C_008621F8(0.0f, 1.0f, 0.0f), ang);
+    Q r = func_001F8AC0(CVector_ENM_DAY(0.0f, 1.0f, 0.0f), ang);
     Q r2 = func_001F8840(&q, &r);
     func_001F88E0(&r2);
     func_00278B80(self, &r2);

@@ -22,11 +22,11 @@ struct CO_00931AE0_008F0960 {
     ~CO_00931AE0_008F0960();
     void sw(void* p) { func_008F13E0(this, p); }
 };
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x, y, z;
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
-extern "C" C_008621F8 func_001F9D00(void* p);
+extern "C" CVector_ENM_DAY func_001F9D00(void* p);
 struct Ev9318B0 {
     f32 a;
     s32 b;

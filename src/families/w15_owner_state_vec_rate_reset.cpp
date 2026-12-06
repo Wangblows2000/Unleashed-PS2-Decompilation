@@ -11,15 +11,15 @@
 #include "common.h"
 #ifndef DEF_C_008621F8
 #define DEF_C_008621F8
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x;
     f32 y;
     f32 z;
-    C_008621F8(const C_008621F8& o);
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const CVector_ENM_DAY& o);
+    virtual ~CVector_ENM_DAY() {}
 };
 #endif
-// C_008621F8 is the vector class (vtable C_008621F8 in ENM_DAY/main; overlays carry their own copy).
+// CVector_ENM_DAY is the vector class (vtable CVector_ENM_DAY in ENM_DAY/main; overlays carry their own copy).
 struct W15NpBase1C_0092DFD0 { u8 pad[0x1C]; };
 struct W15Enemy_0092DFD0 : W15NpBase1C_0092DFD0 {
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5();
@@ -29,8 +29,8 @@ struct W15Enemy_0092DFD0 : W15NpBase1C_0092DFD0 {
     virtual void v24(); virtual void v25(); virtual void v26(f32 t, s32 a, s32 b, s32 c);
 };
 extern "C" W15Enemy_0092DFD0* func_00164070();
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
-extern "C" const C_008621F8 D_007C2DD0;
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
+extern "C" const CVector_ENM_DAY D_007C2DD0;
 extern "C" f32 D_008709B4;
 extern "C" void func_0092CFF0(W15Enemy_0092DFD0* o, s32 a);
 extern "C" void EnmEggShackle_CStateShackle_vfunc04_ENM_DAY(u8* s) {

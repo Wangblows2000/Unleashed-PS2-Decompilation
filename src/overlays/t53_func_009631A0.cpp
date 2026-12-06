@@ -1,8 +1,8 @@
 #include "common.h"
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct M40 { char b[0x40]; };
 extern "C" void func_001FA490(void* m, void* p);
@@ -18,7 +18,7 @@ public:
     virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23();
     virtual void* v24();
 };
-extern C_00866548 D_007C2DD0;
+extern CVector_ENM_NIGH D_007C2DD0;
 extern "C" {
 extern void* D_00873234;
 extern s8 D_00874144;
@@ -31,17 +31,17 @@ s32 func_002AF780(void* mgr, s32 a, MD* m, s32 b, s32 c);
 u8* func_00164070(void* p);
 void func_0095DE70(void* o);
 void func_0095F0F0(void* o, s32 a);
-C_00866548 func_008D0250(void* d, const C_00866548& s);
+CVector_ENM_NIGH func_008D0250(void* d, const CVector_ENM_NIGH& s);
 void func_0095E050(void* o);
-C_00866548 func_001F9D00(MD* m);
-C_00866548 func_001F9CF0(MD* m);
-C_00866548 func_008D29B0(const C_00866548& a, f32 k);
-C_00866548 func_008D1D10(const C_00866548& a, const C_00866548& b);
-void func_001F9D70(MD* m, const C_00866548& v);
+CVector_ENM_NIGH func_001F9D00(MD* m);
+CVector_ENM_NIGH func_001F9CF0(MD* m);
+CVector_ENM_NIGH func_008D29B0(const CVector_ENM_NIGH& a, f32 k);
+CVector_ENM_NIGH func_008D1D10(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
+void func_001F9D70(MD* m, const CVector_ENM_NIGH& v);
 s32 func_00680488();
 void func_001FA2C0(M40* m, s32 ang);
-C_00866548 func_008D0240(M40* m, void* v);
-void func_0095F4D0(void* o, const C_00866548& v, s32 a);
+CVector_ENM_NIGH func_008D0240(M40* m, void* v);
+void func_0095F4D0(void* o, const CVector_ENM_NIGH& v, s32 a);
 void func_001FA090(MD* m, f32 x, f32 y, f32 z);
 void func_0095F8D0(void* o, s32 a, s32 b);
 void func_0095F6F0(void* o, s32 a, s32 b, s32 c, f32 k);
@@ -78,7 +78,7 @@ extern "C" void EnmReckLess_CStateSpawn_vfunc04_ENM_NIGH(u8* self) {
             if (0.5f < 4.656613e-10f * (f32)func_00680488()) r *= -1.0f;
             M40 rot;
             func_001FA2C0(&rot, (s32)(182.04445f * (f32)r));
-            C_00866548 v = func_008D0240(&rot, o + 0xA70);
+            CVector_ENM_NIGH v = func_008D0240(&rot, o + 0xA70);
             func_0095F4D0(o, v, 0x7FFF);
             id = 0x2A;
             func_001FA090(&m, 1.5f, 1.5f, 1.5f);

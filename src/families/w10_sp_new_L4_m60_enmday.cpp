@@ -15,9 +15,9 @@ extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_008F8D80 {
     u32 unk0[3];
 };
-struct C_008621F8 : W10SpMemData_008F8D80 {
-    C_008621F8() { func_001F94C0(this); }
-    virtual ~C_008621F8();
+struct CVector_ENM_DAY : W10SpMemData_008F8D80 {
+    CVector_ENM_DAY() { func_001F94C0(this); }
+    virtual ~CVector_ENM_DAY();
 };
 struct CC_00163E30 {
     CC_00163E30();
@@ -38,7 +38,7 @@ struct EnmEggFighterNormal_CStateMove : CStateMachine_EnmEggFighterNormal_CState
 };
 struct EnmEggFighterNormal_CStateMove2Point : EnmEggFighterNormal_CStateMove {
     u8 pad60[0x5C];
-    C_008621F8 m60;
+    CVector_ENM_DAY m60;
     EnmEggFighterNormal_CStateMove2Point() {}
     virtual ~EnmEggFighterNormal_CStateMove2Point();
 };
@@ -103,9 +103,9 @@ extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_00900190 {
     u32 unk0[3];
 };
-struct C_008621F8 : W10SpMemData_00900190 {
-    C_008621F8() { func_001F94C0(this); }
-    virtual ~C_008621F8();
+struct CVector_ENM_DAY : W10SpMemData_00900190 {
+    CVector_ENM_DAY() { func_001F94C0(this); }
+    virtual ~CVector_ENM_DAY();
 };
 struct CC_00163E30 {
     CC_00163E30();
@@ -126,7 +126,7 @@ struct EnmEggFighterShield_CStateMove : CStateMachine_EnmEggFighterShield_CState
 };
 struct EnmEggFighterShield_CStateMove2Point : EnmEggFighterShield_CStateMove {
     u8 pad60[0x5C];
-    C_008621F8 m60;
+    CVector_ENM_DAY m60;
     EnmEggFighterShield_CStateMove2Point() {}
     virtual ~EnmEggFighterShield_CStateMove2Point();
 };
@@ -191,9 +191,9 @@ extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_00905980 {
     u32 unk0[3];
 };
-struct C_008621F8 : W10SpMemData_00905980 {
-    C_008621F8() { func_001F94C0(this); }
-    virtual ~C_008621F8();
+struct CVector_ENM_DAY : W10SpMemData_00905980 {
+    CVector_ENM_DAY() { func_001F94C0(this); }
+    virtual ~CVector_ENM_DAY();
 };
 struct CC_00163E30 {
     CC_00163E30();
@@ -214,7 +214,7 @@ struct EnmEggFighterSpring_CStateMove : CStateMachine_EnmEggFighterSpring_CState
 };
 struct EnmEggFighterSpring_CStateMove2Point : EnmEggFighterSpring_CStateMove {
     u8 pad60[0x5C];
-    C_008621F8 m60;
+    CVector_ENM_DAY m60;
     EnmEggFighterSpring_CStateMove2Point() {}
     virtual ~EnmEggFighterSpring_CStateMove2Point();
 };
@@ -279,9 +279,9 @@ extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_0090C1B0 {
     u32 unk0[3];
 };
-struct C_008621F8 : W10SpMemData_0090C1B0 {
-    C_008621F8() { func_001F94C0(this); }
-    virtual ~C_008621F8();
+struct CVector_ENM_DAY : W10SpMemData_0090C1B0 {
+    CVector_ENM_DAY() { func_001F94C0(this); }
+    virtual ~CVector_ENM_DAY();
 };
 struct CC_00163E30 {
     CC_00163E30();
@@ -302,7 +302,7 @@ struct EnmEggFighterSword_CStateMove : CStateMachine_EnmEggFighterSword_CState {
 };
 struct EnmEggFighterSword_CStateMove2Point : EnmEggFighterSword_CStateMove {
     u8 pad60[0x5C];
-    C_008621F8 m60;
+    CVector_ENM_DAY m60;
     EnmEggFighterSword_CStateMove2Point() {}
     virtual ~EnmEggFighterSword_CStateMove2Point();
 };

@@ -7,19 +7,19 @@ struct M40 {
     M40& operator=(const M40& o) { func_001FA490(this, &o); return *this; }
 };
 struct V3 { u8 raw[0xC]; };
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548();
-    C_00866548(const V3* in);
-    C_00866548(f32 s) : x(s), y(s), z(s) {}
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH();
+    CVector_ENM_NIGH(const V3* in);
+    CVector_ENM_NIGH(f32 s) : x(s), y(s), z(s) {}
+    virtual ~CVector_ENM_NIGH() {}
 };
-typedef C_00866548 V;
-extern "C" void func_001F94C0(C_00866548* p);
-extern "C" void func_00517E30(C_00866548* out, const V3* in);
-inline C_00866548::C_00866548() { func_001F94C0(this); }
-inline C_00866548::C_00866548(const V3* in) { func_00517E30(this, in); }
+typedef CVector_ENM_NIGH V;
+extern "C" void func_001F94C0(CVector_ENM_NIGH* p);
+extern "C" void func_00517E30(CVector_ENM_NIGH* out, const V3* in);
+inline CVector_ENM_NIGH::CVector_ENM_NIGH() { func_001F94C0(this); }
+inline CVector_ENM_NIGH::CVector_ENM_NIGH(const V3* in) { func_00517E30(this, in); }
 extern "C" {
 extern void* D_00873234;
 extern s8 D_00874144;

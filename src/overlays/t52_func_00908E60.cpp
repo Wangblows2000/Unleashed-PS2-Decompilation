@@ -17,10 +17,10 @@ public:
     virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
     virtual void v12(); virtual void v13(f32 k);
 };
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct Mtx { char b[0x40]; };
 struct Ev { f32 a; s32 b; Ev() : a(0.0f), b(0) {} };
@@ -42,12 +42,12 @@ void func_002F72F0(void* a, s32 b, void* c);
 void func_002F7670(void* a, void* b, void* c, void* d);
 void func_002F74B0(void* a, s32 b, Mtx* c, void* d);
 void func_001FA490(Mtx* d, void* s);
-C_00866548 func_001F9D00(const Mtx* m);
-C_00866548 func_001F9CF0(const Mtx* m);
-C_00866548 func_001F9C80(const Mtx* m);
-C_00866548 func_008D29B0(const C_00866548& v, f32 k);
-C_00866548 func_008D1D10(const C_00866548& a, const C_00866548& b);
-void func_001F9D70(Mtx* d, const C_00866548& v);
+CVector_ENM_NIGH func_001F9D00(const Mtx* m);
+CVector_ENM_NIGH func_001F9CF0(const Mtx* m);
+CVector_ENM_NIGH func_001F9C80(const Mtx* m);
+CVector_ENM_NIGH func_008D29B0(const CVector_ENM_NIGH& v, f32 k);
+CVector_ENM_NIGH func_008D1D10(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
+void func_001F9D70(Mtx* d, const CVector_ENM_NIGH& v);
 void func_003BFB60(void* p, Mtx* m);
 void func_00388EA0(void* p, void* q);
 }

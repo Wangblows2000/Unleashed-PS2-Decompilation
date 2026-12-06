@@ -1,13 +1,13 @@
 #include "common.h"
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x, y, z;
-    C_008621F8() {}
-    C_008621F8(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    C_008621F8(const C_008621F8& o);
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY() {}
+    CVector_ENM_DAY(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    CVector_ENM_DAY(const CVector_ENM_DAY& o);
+    virtual ~CVector_ENM_DAY() {}
 };
-extern "C" void func_001F9760(C_008621F8* d, const C_008621F8* s);
-inline C_008621F8::C_008621F8(const C_008621F8& o) { func_001F9760(this, &o); }
+extern "C" void func_001F9760(CVector_ENM_DAY* d, const CVector_ENM_DAY* s);
+inline CVector_ENM_DAY::CVector_ENM_DAY(const CVector_ENM_DAY& o) { func_001F9760(this, &o); }
 struct Cnt {
     long use_count_;
     long weak_count_;
@@ -62,16 +62,16 @@ static inline CC_008D38C0 make(Idx k) {
     for (u32 i = 0; i < 1; i++) t.set(a[i]);
     return t;
 }
-struct G9AD0 { u8 p0[0xD0]; C_008621F8 vD0; };
+struct G9AD0 { u8 p0[0xD0]; CVector_ENM_DAY vD0; };
 struct O8E9AD0 { u8 p0[0x20]; u8 u20[0x500]; u8 u520[0x10]; };
 extern "C" G9AD0* D_00872F48;
 extern "C" u8 D_0093E7E0[];
-extern "C" const C_008621F8 D_007C2DD0;
+extern "C" const CVector_ENM_DAY D_007C2DD0;
 extern "C" O8E9AD0* func_00164070(void* p);
-extern "C" f32 func_001F94F0(const C_008621F8* a, const void* b);
+extern "C" f32 func_001F94F0(const CVector_ENM_DAY* a, const void* b);
 extern "C" s32 func_001ED750(void* p, s32 a, s32 b);
 extern "C" u32 func_002A61B0(void* a, const CC_008D38C0& b);
-extern "C" SP Message_MsgDamage_ENM_DAY_MakeSharedPtr_ENM_DAY(const u32& m, const C_008621F8& a, const C_008621F8& b);
+extern "C" SP Message_MsgDamage_ENM_DAY_MakeSharedPtr_ENM_DAY(const u32& m, const CVector_ENM_DAY& a, const CVector_ENM_DAY& b);
 extern "C" void InvokeTargetByIdWithFileLine(void* a, void* b, s32 c, s32 d, SP e);
 static inline u32 GetMask(Idx k) {
     CC_008D38C0 m;
@@ -80,11 +80,11 @@ static inline u32 GetMask(Idx k) {
 }
 extern "C" void func_008E9AD0(void* arg) {
     O8E9AD0* o = func_00164070(arg);
-    C_008621F8 t = D_00872F48->vD0;
+    CVector_ENM_DAY t = D_00872F48->vD0;
     if (func_001F94F0(&t, o->u520) <= 2.0f) {
         s32 h = func_001ED750(D_00872F48, 0, 0);
         u32 mask = GetMask(D_008731DC);
-        C_008621F8 b = D_007C2DD0;
+        CVector_ENM_DAY b = D_007C2DD0;
         SP q = Message_MsgDamage_ENM_DAY_MakeSharedPtr_ENM_DAY(mask, t, b);
         InvokeTargetByIdWithFileLine(o->u20, D_0093E7E0, 0x2FB, h, q);
     }

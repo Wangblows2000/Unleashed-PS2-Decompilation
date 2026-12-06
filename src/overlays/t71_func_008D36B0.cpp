@@ -1,13 +1,13 @@
 #include "common.h"
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548();
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH();
+    virtual ~CVector_ENM_NIGH() {}
 };
-extern "C" void func_001F94C0(C_00866548* p);
-inline C_00866548::C_00866548() { func_001F94C0(this); }
-extern "C" C_00866548 func_008D0250(void* d, const C_00866548& s);
+extern "C" void func_001F94C0(CVector_ENM_NIGH* p);
+inline CVector_ENM_NIGH::CVector_ENM_NIGH() { func_001F94C0(this); }
+extern "C" CVector_ENM_NIGH func_008D0250(void* d, const CVector_ENM_NIGH& s);
 struct Cnt {
     long use_count_;
     long weak_count_;
@@ -55,11 +55,11 @@ extern char D_00972C60[];
 extern u8 D_00972CE0[];
 s32 func_008D7460(void* a, const char* b);
 void func_002F7D40(void* obj, M40* out, void* self);
-C_00866548 func_001F9D00(const M40* m);
-C_00866548 func_008D29B0(const C_00866548& a, f32 k);
+CVector_ENM_NIGH func_001F9D00(const M40* m);
+CVector_ENM_NIGH func_008D29B0(const CVector_ENM_NIGH& a, f32 k);
 void func_001FA490(M40* d, const void* s);
-C_00866548 func_001FA620(const M40* m, const C_00866548& v);
-SPD Message_MsgDamage_ENM_NIGH_MakeSharedPtr_ENM_NIGH(const s32& a, const C_00866548& b, const C_00866548& c);
+CVector_ENM_NIGH func_001FA620(const M40* m, const CVector_ENM_NIGH& v);
+SPD Message_MsgDamage_ENM_NIGH_MakeSharedPtr_ENM_NIGH(const s32& a, const CVector_ENM_NIGH& b, const CVector_ENM_NIGH& c);
 SPD func_008D6A30(const s32& a);
 u8 InvokeTargetByIdWithFileLine(void* a, void* b, s32 c, s32 d, SP e);
 s32 func_0010BB70(void* a);
@@ -85,16 +85,16 @@ extern "C" s32 func_008D36B0(UnkVirt_008D36B0* o, u8* p) {
         M40 m;
         func_002F7D40(self + 0xDE0 + idx * 0x90, &m, self);
         s32 one = 1;
-        C_00866548 t = func_001F9D00(&m);
-        C_00866548 u;
+        CVector_ENM_NIGH t = func_001F9D00(&m);
+        CVector_ENM_NIGH u;
         if (*(u8**)(self + 0xD84)) {
             u8* q = *(u8**)(self + 0xD84);
-            func_008D0250(&u, func_008D29B0(*(C_00866548*)(q + 0x20), *(f32*)(q + 0x30)));
+            func_008D0250(&u, func_008D29B0(*(CVector_ENM_NIGH*)(q + 0x20), *(f32*)(q + 0x30)));
             M40 m2;
             func_001FA490(&m2, o->v24());
             func_008D0250(&u, func_001FA620(&m2, u));
         } else {
-            func_008D0250(&u, *(C_00866548*)(self + 0xCE0));
+            func_008D0250(&u, *(CVector_ENM_NIGH*)(self + 0xCE0));
         }
         InvokeTargetByIdWithFileLine(self + 0x20, D_00972CE0, 0x925, *(s32*)p, Message_MsgDamage_ENM_NIGH_MakeSharedPtr_ENM_NIGH(one, t, u));
     } else if (kind == 2) {

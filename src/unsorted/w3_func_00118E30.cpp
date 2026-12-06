@@ -3,13 +3,13 @@
  * Class names are placeholders (C_<vtable address>, CC_<out-of-line constructor address>); member names unknown.
  */
 #include "common.h"
-struct C_0084B1E0 {
-    C_0084B1E0() : unk4(0), unk8(0) {}
-    virtual ~C_0084B1E0();
+struct SQRefCounted {
+    SQRefCounted() : unk4(0), unk8(0) {}
+    virtual ~SQRefCounted();
     u32 unk4;
     u32 unk8;
 };
-struct SQCollectable : C_0084B1E0 {
+struct SQCollectable : SQRefCounted {
     SQCollectable();
     virtual ~SQCollectable();
 };

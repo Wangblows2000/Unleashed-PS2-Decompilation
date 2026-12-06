@@ -2,7 +2,7 @@
  "template": "src/templates/w10_enemy_check_reset_name.cpp",
  "template_sha256": "7e449773324e072200731265abbd1fdcad8b8c038cd56ce1d1940959601aafe0",
  "generated_source": "src/families/w10_enemy_check_reset_name.cpp",
- "generated_source_sha256": "d17923b0e5c042b33b02ae873d10b9916da7d2b6e8d8eaa8eac1f4da1f242cb4",
+ "generated_source_sha256": "a33e967dcc59738163f34f44a9a209ceec29026ba3810f4de8d498d9e69c1190",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -23,7 +23,7 @@
    "counts_as_match": true,
    "symbols": {
     "D_007C2DD0": "0x007C2DD0",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "func_00164070": "0x00164070",
     "func_008CF260": "0x008CF260"
    },
@@ -43,7 +43,7 @@
    "counts_as_match": true,
    "symbols": {
     "D_007C2DD0": "0x007C2DD0",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "func_00164070": "0x00164070",
     "func_008CF260": "0x008CF260"
    },
@@ -63,7 +63,7 @@
    "counts_as_match": true,
    "symbols": {
     "D_007C2DD0": "0x007C2DD0",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "func_00164070": "0x00164070",
     "func_008CF260": "0x008CF260"
    },
@@ -83,7 +83,7 @@
    "counts_as_match": true,
    "symbols": {
     "D_007C2DD0": "0x007C2DD0",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "func_00164070": "0x00164070",
     "func_008CF260": "0x008CF260"
    },

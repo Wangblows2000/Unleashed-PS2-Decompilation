@@ -25,17 +25,17 @@ static inline void* Mgr2() {
     return D_00873234;
 }
 struct M { u8 b[0x40]; };
-struct C_0086CAC8 {
+struct CVector_MORAY {
     f32 x, y, z;
-    virtual ~C_0086CAC8() {}
+    virtual ~CVector_MORAY() {}
     virtual void unk_v1();
 };
-extern "C" C_0086CAC8 func_001F9D00(const M&);
+extern "C" CVector_MORAY func_001F9D00(const M&);
 struct P { u8 p0[0xA8]; void* uA8; u8 pAC[0xB4 - 0xAC]; void* uB4; u8 pB8[0xC0 - 0xB8]; void* uC0; };
 extern "C" P* func_002EFB60();
-extern "C" void func_003D36F0(void* p, const C_0086CAC8& v);
-extern "C" void func_003D3BC0(void* p, const C_0086CAC8& v);
-extern "C" void func_003D3890(void* p, const C_0086CAC8& v);
+extern "C" void func_003D36F0(void* p, const CVector_MORAY& v);
+extern "C" void func_003D3BC0(void* p, const CVector_MORAY& v);
+extern "C" void func_003D3890(void* p, const CVector_MORAY& v);
 class S {
 public:
     u8 p0[0x1C];

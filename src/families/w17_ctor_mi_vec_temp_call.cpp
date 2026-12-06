@@ -4,7 +4,7 @@
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00938650 (144 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: constructor with two vtable pointers (+0x1C, +0x48), plain function: base constructor EnmEggTyphoonNight_Construct_ENM_NIGH(this);
-// vptrs D_00869970 / D_008699A0; word +3264 = 0; this->unk0 = D_00872A28 ($gp word); func_001F80F0(this, temporary C_00866548 built
+// vptrs D_00869970 / D_008699A0; word +3264 = 0; this->unk0 = D_00872A28 ($gp word); func_001F80F0(this, temporary CVector_ENM_NIGH built
 // by func_00517E30(&tmp, this+2460)); func_0041BBA0(this+3188, 19, 0, 0). Returns this. TENTATIVE.
 // SYMBOL: EnmEggFlameNight_Construct_ENM_NIGH
 #include "common.h"
@@ -12,15 +12,15 @@ extern "C" u8 D_00869970[];
 extern "C" u8 D_008699A0[];
 extern "C" u32 D_00872A28;
 extern "C" void func_00517E30(void* self, void* src);
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    C_00866548(void* src) { func_00517E30(this, src); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(void* src) { func_00517E30(this, src); }
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" void EnmEggTyphoonNight_Construct_ENM_NIGH(u8* self);
-extern "C" void func_001F80F0(void* self, const C_00866548& v);
+extern "C" void func_001F80F0(void* self, const CVector_ENM_NIGH& v);
 extern "C" void func_0041BBA0(void* p, s32 a, s32 b, s32 c);
 extern "C" u8* EnmEggFlameNight_Construct_ENM_NIGH(u8* self) {
     EnmEggTyphoonNight_Construct_ENM_NIGH(self);
@@ -28,7 +28,7 @@ extern "C" u8* EnmEggFlameNight_Construct_ENM_NIGH(u8* self) {
     *(void**)(self + 0x48) = D_008699A0;
     *(u32*)(self + 3264) = 0;
     *(u32*)self = D_00872A28;
-    func_001F80F0(self, C_00866548(self + 2460));
+    func_001F80F0(self, CVector_ENM_NIGH(self + 2460));
     func_0041BBA0(self + 3188, 19, 0, 0);
     return self;
 }
@@ -37,7 +37,7 @@ extern "C" u8* EnmEggFlameNight_Construct_ENM_NIGH(u8* self) {
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0093BEE0 (144 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: constructor with two vtable pointers (+0x1C, +0x48), plain function: base constructor EnmEggTyphoonNight_Construct_ENM_NIGH(this);
-// vptrs D_00869CD0 / D_00869D00; word +3264 = 0; this->unk0 = D_00872A30 ($gp word); func_001F80F0(this, temporary C_00866548 built
+// vptrs D_00869CD0 / D_00869D00; word +3264 = 0; this->unk0 = D_00872A30 ($gp word); func_001F80F0(this, temporary CVector_ENM_NIGH built
 // by func_00517E30(&tmp, this+2460)); func_0041BBA0(this+3188, 20, 0, 0). Returns this. TENTATIVE.
 // SYMBOL: EnmEggBlizzardNight_Construct_ENM_NIGH
 #include "common.h"
@@ -45,15 +45,15 @@ extern "C" u8 D_00869CD0[];
 extern "C" u8 D_00869D00[];
 extern "C" u32 D_00872A30;
 extern "C" void func_00517E30(void* self, void* src);
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    C_00866548(void* src) { func_00517E30(this, src); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(void* src) { func_00517E30(this, src); }
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" void EnmEggTyphoonNight_Construct_ENM_NIGH(u8* self);
-extern "C" void func_001F80F0(void* self, const C_00866548& v);
+extern "C" void func_001F80F0(void* self, const CVector_ENM_NIGH& v);
 extern "C" void func_0041BBA0(void* p, s32 a, s32 b, s32 c);
 extern "C" u8* EnmEggBlizzardNight_Construct_ENM_NIGH(u8* self) {
     EnmEggTyphoonNight_Construct_ENM_NIGH(self);
@@ -61,7 +61,7 @@ extern "C" u8* EnmEggBlizzardNight_Construct_ENM_NIGH(u8* self) {
     *(void**)(self + 0x48) = D_00869D00;
     *(u32*)(self + 3264) = 0;
     *(u32*)self = D_00872A30;
-    func_001F80F0(self, C_00866548(self + 2460));
+    func_001F80F0(self, CVector_ENM_NIGH(self + 2460));
     func_0041BBA0(self + 3188, 20, 0, 0);
     return self;
 }

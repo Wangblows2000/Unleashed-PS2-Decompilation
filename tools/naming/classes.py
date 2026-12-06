@@ -83,7 +83,9 @@ def main():
             continue
         if not re.fullmatch(r'[A-Za-z_]\w*', n) or (names[n] > 1 and not (len(mods) > 1 and len(set(mods)) == len(mods))):
             skipped['name shared by several vtables or not an identifier'] += 1
-        elif n in code_ids or n in set(old.values()):
+        elif n in set(old.values()) or (n in code_ids and any(
+                re.search(r'\b%s\b' % n, t) and re.search(r'\bC_%s\b|(?<![0-9])10C_%s' % (v, v), t) for t in text.values())):
+            # an identifier already used elsewhere is accepted only when no file uses both it and C_<V>
             skipped['collides with an existing identifier'] += 1
         elif 'C_' + v not in code_ids:
             skipped['class not used in the sources'] += 1
@@ -116,11 +118,15 @@ def main():
             for v in sorted(rows):
                 n = rows[v][0]
                 w.writerow(['0x' + v, n, prev[v]['class_name'] if v in prev else '', prev[v]['type_info'] if v in prev else ''])
-        st = '\n'.join(l for l in SYMS.read_text().splitlines() if TAG not in l)
+        # mangled references to newly renamed classes in other symbol lines (e.g. ctor parameters, RC10C_<V>)
+        mm = mapper({v: new[v][0] for v in active})
+        st = '\n'.join(l if '10C_' not in l else (lambda a, b: mm(a) + b)(*(l.split('//', 1)[0], ('//' + l.split('//', 1)[1]) if '//' in l else ''))
+                       for l in SYMS_BASE.splitlines() if TAG not in l)
         st += '\n' + '\n'.join('__vt__%d%s = 0x%s; // %s: RTTI "%s" (type_info %s)' % (
             len(cmap_all[v]), cmap_all[v], v, TAG, rtti_name.get(v, ''), rtti_ti.get(v, '')) for v in sorted(cmap_all)) + '\n'
         SYMS.write_text(st)
 
+    SYMS_BASE = SYMS.read_text()
     rtti_name = {r['vtable'][2:].upper(): r['class_name'] for r in rt}
     rtti_ti = {r['vtable'][2:].upper(): r['type_info'] for r in rt}
     active = set(new)

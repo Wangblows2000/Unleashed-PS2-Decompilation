@@ -68,13 +68,13 @@ struct UnkSharedPtr {
 #endif
 extern "C" void func_001F9760(void* d, const void* s);
 extern "C" void func_00517E30(void* d, const void* s);
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x; f32 y; f32 z;
-    C_00866548(const void* q) { func_00517E30(this, q); }
-    C_00866548(const C_00866548& o) { func_001F9760(this, &o); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(const void* q) { func_00517E30(this, q); }
+    CVector_ENM_NIGH(const CVector_ENM_NIGH& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_NIGH() {}
 };
-typedef C_00866548 V;
+typedef CVector_ENM_NIGH V;
 extern "C" void func_001FA490(void* m, const void* p);
 struct MD { char b[0x40]; MD(const void* p) { func_001FA490(this, p); } };
 struct P4 { f32 a, b, c, d; };

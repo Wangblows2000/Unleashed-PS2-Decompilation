@@ -1,11 +1,11 @@
 #include "common.h"
 extern "C" void func_001F9760(void* d, const void* s);
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    C_008621F8(const C_008621F8& o) { func_001F9760(this, &o); }
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    CVector_ENM_DAY(const CVector_ENM_DAY& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_DAY() {}
 };
 struct Q937E40 { f32 x, y, z, w; Q937E40() {} Q937E40(f32 a, f32 b, f32 c, f32 d) : x(a), y(b), z(c), w(d) {} };
 struct M937E40 { f32 m[16]; };
@@ -29,18 +29,18 @@ struct CC_hkpCapsuleShape {
 struct O937E40 {
     u8 pad0[0x4D0];
     u8 m4D0[0x50];
-    C_008621F8 v520;
+    CVector_ENM_DAY v520;
     u8 pad530[0x5A0 - 0x530];
     u8 m5A0[0x62C - 0x5A0];
     CC_hkpCapsuleShape* p62C;
     u8 pad630[0x66C - 0x630];
     s32 w66C;
-    C_008621F8 v670;
-    C_008621F8 v680;
-    C_008621F8 v690;
-    C_008621F8 v6A0;
-    C_008621F8 v6B0;
-    C_008621F8 v6C0;
+    CVector_ENM_DAY v670;
+    CVector_ENM_DAY v680;
+    CVector_ENM_DAY v690;
+    CVector_ENM_DAY v6A0;
+    CVector_ENM_DAY v6B0;
+    CVector_ENM_DAY v6C0;
     s32 w6D0;
     u32 w6D4;
     f32 f6D8;
@@ -56,24 +56,24 @@ extern const f32 D_00946A98[];
 extern const f32 D_00946A88[];
 extern const f32 D_00946A80[];
 extern const f32 D_00946A90[];
-C_008621F8 func_008CF260(C_008621F8* a, const C_008621F8& b);
-C_008621F8 func_002791F0(O937E40* s);
-C_008621F8 func_008D0870(const C_008621F8& a, const C_008621F8& b);
-Q937E40 func_001F90B0(const C_008621F8& a, const C_008621F8& b, const C_008621F8& c);
+CVector_ENM_DAY func_008CF260(CVector_ENM_DAY* a, const CVector_ENM_DAY& b);
+CVector_ENM_DAY func_002791F0(O937E40* s);
+CVector_ENM_DAY func_008D0870(const CVector_ENM_DAY& a, const CVector_ENM_DAY& b);
+Q937E40 func_001F90B0(const CVector_ENM_DAY& a, const CVector_ENM_DAY& b, const CVector_ENM_DAY& c);
 M937E40 func_001FA1B0(const Q937E40& q);
-C_008621F8 func_001FA620(const M937E40& m, const C_008621F8& v);
-void func_001F92E0(C_008621F8* v, const C_008621F8& b);
-f32 func_001F94F0(const C_008621F8* a, const C_008621F8* b);
+CVector_ENM_DAY func_001FA620(const M937E40& m, const CVector_ENM_DAY& v);
+void func_001F92E0(CVector_ENM_DAY* v, const CVector_ENM_DAY& b);
+f32 func_001F94F0(const CVector_ENM_DAY* a, const CVector_ENM_DAY* b);
 void func_0023AD20(O937E40* s);
 s32 func_0023AD70(O937E40* s, const Name937E40& n, CC_hkpCapsuleShape* p, void* d, void* m);
 void func_00937210(O937E40* s);
-C_008621F8 func_001F9D00(const void* m);
-C_008621F8 func_001F9C80(const void* m);
-C_008621F8 func_008CF250(const C_008621F8& a, f32 f);
-C_008621F8 func_008D0AE0(const C_008621F8& a, const C_008621F8& b);
-C_008621F8 func_001F93C0(const C_008621F8& a);
-void func_001F94D0(C_008621F8* v, f32 f);
-void Vec3_Normalize(C_008621F8* v);
+CVector_ENM_DAY func_001F9D00(const void* m);
+CVector_ENM_DAY func_001F9C80(const void* m);
+CVector_ENM_DAY func_008CF250(const CVector_ENM_DAY& a, f32 f);
+CVector_ENM_DAY func_008D0AE0(const CVector_ENM_DAY& a, const CVector_ENM_DAY& b);
+CVector_ENM_DAY func_001F93C0(const CVector_ENM_DAY& a);
+void func_001F94D0(CVector_ENM_DAY* v, f32 f);
+void Vec3_Normalize(CVector_ENM_DAY* v);
 void func_009382F0(O937E40* s);
 }
 inline CC_hkpCapsuleShape* Make() {
@@ -81,8 +81,8 @@ inline CC_hkpCapsuleShape* Make() {
 }
 extern "C" void func_00937E40(O937E40* s) {
     func_008CF260(&s->v670, s->v680);
-    func_008CF260(&s->v680, func_008D0870(func_002791F0(s), *(const C_008621F8*)D_00946AB0));
-    Q937E40 q = func_001F90B0(C_008621F8(0.0f, 0.0f, -1.0f), s->v6C0, C_008621F8(0.0f, 1.0f, 0.0f));
+    func_008CF260(&s->v680, func_008D0870(func_002791F0(s), *(const CVector_ENM_DAY*)D_00946AB0));
+    Q937E40 q = func_001F90B0(CVector_ENM_DAY(0.0f, 0.0f, -1.0f), s->v6C0, CVector_ENM_DAY(0.0f, 1.0f, 0.0f));
     func_001F92E0(&s->v680, func_001FA620(func_001FA1B0(q), s->v690));
     if (func_001F94F0(&s->v680, &s->v520) < D_00946A98[0]) s->w6E0 = 1;
     if (s->w6E0 == 0) {
@@ -101,10 +101,10 @@ extern "C" void func_00937E40(O937E40* s) {
         if (D_00946A80[0] <= (f32)k && (f32)k <= D_00946A90[0]) {
             {
                 func_008CF260(&s->v6B0, s->v6A0);
-                C_008621F8 a = func_001F9D00(s->m5A0);
+                CVector_ENM_DAY a = func_001F9D00(s->m5A0);
                 a.y = s->v520.y;
                 func_001F92E0(&a, func_008CF250(func_001F9C80(s->m5A0), 3.0f));
-                C_008621F8 b = func_008D0AE0(a, s->v520);
+                CVector_ENM_DAY b = func_008D0AE0(a, s->v520);
                 func_008CF260(&b, func_001F93C0(b));
                 func_001F94D0(&b, s->f6DC);
                 func_008CF260(&s->v6A0, func_008D0870(s->v6B0, b));
@@ -112,7 +112,7 @@ extern "C" void func_00937E40(O937E40* s) {
                 func_001F94D0(&s->v6A0, s->f6D8);
             }
         } else if (1.0f + D_00946A90[0] == (f32)k) {
-                C_008621F8 c = func_001F9C80(s->m5A0);
+                CVector_ENM_DAY c = func_001F9C80(s->m5A0);
                 Vec3_Normalize(&c);
                 func_008CF260(&s->v6A0, c);
                 func_001F94D0(&s->v6A0, s->f6D8);

@@ -7,12 +7,12 @@ struct M40 {
 };
 struct Mtx { f32 m[16]; };
 struct Q2 { f32 x, y, z, w; };
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
-typedef C_00866548 V;
+typedef CVector_ENM_NIGH V;
 struct It { void* p; It(void* q) : p(q) {} It(const It& o) : p(o.p) {} };
 struct Node { Node* prev; Node* next; s32 val; };
 struct LIt {

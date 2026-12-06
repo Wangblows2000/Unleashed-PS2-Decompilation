@@ -1,5 +1,5 @@
 #include "common.h"
-extern "C" void func_005396D0(char* block, void (*d)(void*, int), u32 sz, u32 n) {
+extern "C" void __destroy_arr(char* block, void (*d)(void*, int), u32 sz, u32 n) {
     char* p = block + sz * n;
     if (n) {
         do {
@@ -8,3 +8,4 @@ extern "C" void func_005396D0(char* block, void (*d)(void*, int), u32 sz, u32 n)
         } while (--n);
     }
 }
+/* __destroy_arr was func_005396D0 (address 0x005396D0); name from config/symbols.txt (MW runtime). */

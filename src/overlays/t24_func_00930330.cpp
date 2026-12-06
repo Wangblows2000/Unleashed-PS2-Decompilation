@@ -1,8 +1,8 @@
 #include "common.h"
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 class CMessage_ENM_DAY {
 public:
@@ -160,7 +160,7 @@ struct O930330 {
 };
 extern "C" G930330* D_00872F48;
 extern "C" void func_001FA490(void* out, const void* in);
-extern "C" C_008621F8 func_008CF260(void* a, void* b);
+extern "C" CVector_ENM_DAY func_008CF260(void* a, void* b);
 extern "C" UnkVirt_00930330* func_001ED790(G930330* g, s32 a, s32 b);
 extern "C" void func_00930330(O930330* self) {
     func_001FA490(self->unk70, D_00872F48->unk120);

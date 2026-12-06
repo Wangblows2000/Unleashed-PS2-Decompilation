@@ -1,13 +1,13 @@
 /* t26: ENM_NIGH 0x00968C00, 404 bytes. Proximity check step: copies the position, waits for a gate, then toggles a state flag when near; roles TENTATIVE. */
 #include "common.h"
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548(const C_00866548* in);
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(const CVector_ENM_NIGH* in);
+    virtual ~CVector_ENM_NIGH() {}
 };
-extern "C" void func_001F9760(C_00866548* out, const C_00866548* in);
-inline C_00866548::C_00866548(const C_00866548* in) {
+extern "C" void func_001F9760(CVector_ENM_NIGH* out, const CVector_ENM_NIGH* in);
+inline CVector_ENM_NIGH::CVector_ENM_NIGH(const CVector_ENM_NIGH* in) {
     func_001F9760(this, in);
 }
 class UnkVirt_00968C00 {
@@ -23,8 +23,8 @@ extern "C" s32 D_00873108;
 extern "C" s32 func_00278A00(UnkVirt_00968C00* self);
 extern "C" s32 func_00405CD0(void* p);
 extern "C" s32 func_001F7B00(UnkVirt_00968C00* self);
-extern "C" C_00866548 func_009691D0(UnkVirt_00968C00* self, s32 a);
-extern "C" f32 func_001F94F0(void* a, const C_00866548& b);
+extern "C" CVector_ENM_NIGH func_009691D0(UnkVirt_00968C00* self, s32 a);
+extern "C" f32 func_001F94F0(void* a, const CVector_ENM_NIGH& b);
 extern "C" void func_001F7C00(UnkVirt_00968C00* self, s32 a);
 extern "C" void func_0023B0D0(UnkVirt_00968C00* self, s32 a);
 extern "C" void func_0023B010(UnkVirt_00968C00* self, void* m);
@@ -35,7 +35,7 @@ extern "C" s32 func_00968C00(UnkVirt_00968C00* self) {
         *(u16*)(s + 4) |= 1;
         return 0;
     }
-    C_00866548 pos((C_00866548*)(s + 0x520));
+    CVector_ENM_NIGH pos((CVector_ENM_NIGH*)(s + 0x520));
     if (*(u8*)(s + 0xAD8) == 1) {
         if (!(u8)func_00278A00(self)) return 0;
         if (!func_00405CD0(s + 0xBD8)) return 0;

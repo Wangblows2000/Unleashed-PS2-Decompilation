@@ -1,8 +1,8 @@
 #include "common.h"
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 class UnkVirt_009162A0 {
 public:
@@ -26,10 +26,10 @@ void func_002C2510(void* p);
 void func_002C2570(void* p, s32 f);
 void func_00539F80(void* obj, void* dtor, void* chain);
 void func_002C5000(void* a, s32 b, s32 c, s32 d);
-C_008621F8 func_001F9D00(const void* m);
-s32 func_002C5D30(s32 id, const C_008621F8& v, f32 f, s32 a, s32 b);
-C_008621F8 func_008CF260(void* v, const C_008621F8& r);
-C_008621F8 func_008CF2B0(const void* v);
+CVector_ENM_DAY func_001F9D00(const void* m);
+s32 func_002C5D30(s32 id, const CVector_ENM_DAY& v, f32 f, s32 a, s32 b);
+CVector_ENM_DAY func_008CF260(void* v, const CVector_ENM_DAY& r);
+CVector_ENM_DAY func_008CF2B0(const void* v);
 f32 func_005189C0(s32 a);
 f32 func_00518920(s32 a);
 void func_009102E0(void* p);
@@ -64,7 +64,7 @@ extern "C" void func_009162A0(UnkVirt_009162A0* o) {
         if (o->v28()) {
             PlaySe(p, 0xB2DAE);
             *(s32*)(p + 0xB98) = 0;
-            func_008CF260(p + 0x9B0, *(C_008621F8*)(p + 0xB10));
+            func_008CF260(p + 0x9B0, *(CVector_ENM_DAY*)(p + 0xB10));
             *(u16*)(p + 0xA00) = 0x3C;
             *(u16*)(p + 0xA02) = 0x3C;
             (*(s16*)(p + 0x9A4))++;

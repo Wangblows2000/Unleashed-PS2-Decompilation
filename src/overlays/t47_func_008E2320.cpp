@@ -1,28 +1,28 @@
 #include "common.h"
-class C_008621F8;
-extern "C" void func_00517E30(C_008621F8* v, const void* p);
-class C_008621F8 {
+class CVector_ENM_DAY;
+extern "C" void func_00517E30(CVector_ENM_DAY* v, const void* p);
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8(const void* p) { func_00517E30(this, p); }
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const void* p) { func_00517E30(this, p); }
+    virtual ~CVector_ENM_DAY() {}
 };
 struct Q8E2320 { f32 v[4]; };
 struct M8E2320 { f32 m[16]; };
 extern "C" {
 extern u8 D_007C2DE0[];
-C_008621F8 func_008E2590(const void* a, const void* b);
+CVector_ENM_DAY func_008E2590(const void* a, const void* b);
 void func_001FA490(M8E2320* d, const void* s);
 void* func_001F8060(void* o);
 void func_001F7560(void* p, M8E2320* m);
 void func_001F9F50(M8E2320* m, s32 a);
 void func_001F9EC0(M8E2320* m, s32 a);
-C_008621F8 func_001F9C80(const M8E2320* m);
-C_008621F8 func_008CF260(void* d, const C_008621F8& s);
+CVector_ENM_DAY func_001F9C80(const M8E2320* m);
+CVector_ENM_DAY func_008CF260(void* d, const CVector_ENM_DAY& s);
 void func_001F94D0(void* v, f32 f);
 void func_001F92E0(void* v, const void* w);
 Q8E2320 func_00516E40(const void* p);
-void func_00278400(void* o, void* p, const C_008621F8& v, const Q8E2320& q, f32 f);
+void func_00278400(void* o, void* p, const CVector_ENM_DAY& v, const Q8E2320& q, f32 f);
 void func_008E2910(void* o);
 void func_001F7BD0(void* o, s32 a, s32 b);
 }
@@ -73,7 +73,7 @@ extern "C" void func_008E2320(O8E2320* self) {
         func_001F9EC0(&m, (s32)(182.04445f * self->f9FC));
         func_008CF260(self->vAD0, func_001F9C80(&m));
         func_001F94D0(self->vAD0, self->fA00);
-        func_001F92E0(self->vAD0, &C_008621F8(self->v99C));
+        func_001F92E0(self->vAD0, &CVector_ENM_DAY(self->v99C));
     }
     M8E2320 m2;
     func_001FA490(&m2, D_007C2DE0);
@@ -84,7 +84,7 @@ extern "C" void func_008E2320(O8E2320* self) {
     func_001F92E0(self->vAE0, self->vAD0);
     if (self->f9EC == 0.0f) self->f9EC = 360.0f;
     if (self->f9F0 == 0.0f || self->f9F0 == 3.0f) self->f9F0 = 30.0f;
-    func_00278400(self, self, C_008621F8(self->v99C), func_00516E40(self->v9A8), self->f9E8);
+    func_00278400(self, self, CVector_ENM_DAY(self->v99C), func_00516E40(self->v9A8), self->f9E8);
     ((UnkVirt_008E2320*)self)->v40();
     func_008E2910(self);
     func_001F7BD0(self, 2, 0x10003E8);

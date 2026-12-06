@@ -1,11 +1,11 @@
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x; f32 y; f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct MR { f32 m[16]; };
-struct Self { u8 p0[0x60]; C_00866548 v60; C_00866548 v70; s32 i80; s32 i84; u8 p88[4]; f32 f8C; };
-struct O { u8 p0[0xA0C]; s32 iA0C; u8 pA10[0xA20 - 0xA10]; s32 iA20; u8 pA24[0xA40 - 0xA24]; s32 iA40; u8 pA44[0xA70 - 0xA44]; C_00866548 vA70; };
+struct Self { u8 p0[0x60]; CVector_ENM_NIGH v60; CVector_ENM_NIGH v70; s32 i80; s32 i84; u8 p88[4]; f32 f8C; };
+struct O { u8 p0[0xA0C]; s32 iA0C; u8 pA10[0xA20 - 0xA10]; s32 iA20; u8 pA24[0xA40 - 0xA24]; s32 iA40; u8 pA44[0xA70 - 0xA44]; CVector_ENM_NIGH vA70; };
 struct P23 { u8 p[0x23]; u8 b23; };
 struct R4 { u8 p[4]; P23* p4; };
 extern "C" {
@@ -22,14 +22,14 @@ s32 func_002AF860(void*, s32);
 void func_002AFA30(void*, s32, MR*);
 R4* func_002AFD00(void*, s32);
 O* func_00164070(Self*);
-void func_001F94D0(C_00866548*, f32);
+void func_001F94D0(CVector_ENM_NIGH*, f32);
 s32 func_00969840(O*);
 s32 func_00969B80(O*);
 void func_009695F0(O*, s32);
 void func_00968ED0(O*, const char*);
-C_00866548 func_008D29A0(const C_00866548&, f32);
-C_00866548 func_008D1D10(const C_00866548&, const C_00866548&);
-void func_001FA410(MR*, const C_00866548&);
+CVector_ENM_NIGH func_008D29A0(const CVector_ENM_NIGH&, f32);
+CVector_ENM_NIGH func_008D1D10(const CVector_ENM_NIGH&, const CVector_ENM_NIGH&);
+void func_001FA410(MR*, const CVector_ENM_NIGH&);
 }
 inline void* GetMgr2() {
     if (!D_00873234) {

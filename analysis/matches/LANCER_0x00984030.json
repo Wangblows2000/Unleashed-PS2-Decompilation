@@ -2,7 +2,7 @@
   "function": "0x00984030",
   "module": "PS2ROOT/BIN/LANCER.BIN",
   "size": 2816,
-  "symbol": "func_00984030",
+  "symbol": "BossEggLancer_Construct_LANCER",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -10,11 +10,25 @@
   "words_total": 704,
   "reasons": [],
   "symbols": {
+    "BossEggLancerNapalm_Construct_LANCER": "0x00999020",
+    "BossEggLancer_CStateDie_MakeSharedPtr_LANCER_MakeFunction0_LANCER": "0x009960E0",
+    "BossEggLancer_CStateDrillAttack_MakeSharedPtr_LANCER_MakeFunction0_LANCER": "0x00995060",
+    "BossEggLancer_CStateFootWorkFV_MakeSharedPtr_LANCER_MakeFunction0_LANCER": "0x00994EE0",
+    "BossEggLancer_CStateFootWorkQTE_MakeSharedPtr_LANCER_MakeFunction0_LANCER": "0x00995C60",
+    "BossEggLancer_CStateFootWorkTV_MakeSharedPtr_LANCER_MakeFunction0_LANCER": "0x00995960",
+    "BossEggLancer_CStateFootWorkWV_MakeSharedPtr_LANCER_MakeFunction0_LANCER": "0x009954E0",
+    "BossEggLancer_CStateNapalmAttack_MakeSharedPtr_LANCER_MakeFunction0_LANCER": "0x009951E0",
+    "BossEggLancer_CStateRockDamage_MakeSharedPtr_LANCER_MakeFunction0_LANCER": "0x00995F60",
+    "BossEggLancer_CStateWallCrash_MakeSharedPtr_LANCER_MakeFunction0_LANCER": "0x009957E0",
+    "BossEggLancer_CStateWallLaser_MakeSharedPtr_LANCER_MakeFunction0_LANCER": "0x00995660",
+    "BossEggLancer_CStateWideLaserAttack_MakeSharedPtr_LANCER_MakeFunction0_LANCER": "0x00995360",
     "CLCube_ConstructByKind": "0x00388D30",
     "CMessageManager_Construct": "0x00109CD0",
     "CSonicBossBatteryController_Construct": "0x0048CE70",
     "CSonicBossShotController_Construct": "0x0048FE90",
     "CStateMachineBase_Construct": "0x00161C20",
+    "CVector_Construct2_LANCER": "0x00992790",
+    "CVector_Construct3_LANCER": "0x0099C6A0",
     "EnemyOpt_Construct": "0x00417440",
     "func_000D6BD0": "0x000D6BD0",
     "func_000DA520": "0x000DA520",
@@ -36,25 +50,11 @@
     "func_00539F80": "0x00539F80",
     "func_0067ECC8": "0x0067ECC8",
     "func_006819D8": "0x006819D8",
-    "func_00992790": "0x00992790",
     "func_00993B40": "0x00993B40",
     "func_00994CC0": "0x00994CC0",
-    "func_00994EE0": "0x00994EE0",
-    "func_00995060": "0x00995060",
-    "func_009951E0": "0x009951E0",
-    "func_00995360": "0x00995360",
-    "func_009954E0": "0x009954E0",
-    "func_00995660": "0x00995660",
-    "func_009957E0": "0x009957E0",
-    "func_00995960": "0x00995960",
     "func_00995AE0": "0x00995AE0",
-    "func_00995C60": "0x00995C60",
     "func_00995DE0": "0x00995DE0",
-    "func_00995F60": "0x00995F60",
-    "func_009960E0": "0x009960E0",
-    "func_009968C0": "0x009968C0",
-    "func_00999020": "0x00999020",
-    "func_0099C6A0": "0x0099C6A0"
+    "func_009968C0": "0x009968C0"
   },
   "relocations": [
     {
@@ -85,7 +85,7 @@
     {
       "offset": "0x11c",
       "type": "R_MIPS_26",
-      "symbol": "func_0099C6A0"
+      "symbol": "CVector_Construct3_LANCER"
     },
     {
       "offset": "0x138",
@@ -115,7 +115,7 @@
     {
       "offset": "0x368",
       "type": "R_MIPS_26",
-      "symbol": "func_00992790"
+      "symbol": "CVector_Construct2_LANCER"
     },
     {
       "offset": "0x39c",
@@ -215,7 +215,7 @@
     {
       "offset": "0x580",
       "type": "R_MIPS_26",
-      "symbol": "func_00994EE0"
+      "symbol": "BossEggLancer_CStateFootWorkFV_MakeSharedPtr_LANCER_MakeFunction0_LANCER"
     },
     {
       "offset": "0x590",
@@ -235,7 +235,7 @@
     {
       "offset": "0x5e0",
       "type": "R_MIPS_26",
-      "symbol": "func_00995060"
+      "symbol": "BossEggLancer_CStateDrillAttack_MakeSharedPtr_LANCER_MakeFunction0_LANCER"
     },
     {
       "offset": "0x5f0",
@@ -255,7 +255,7 @@
     {
       "offset": "0x644",
       "type": "R_MIPS_26",
-      "symbol": "func_009951E0"
+      "symbol": "BossEggLancer_CStateNapalmAttack_MakeSharedPtr_LANCER_MakeFunction0_LANCER"
     },
     {
       "offset": "0x654",
@@ -275,7 +275,7 @@
     {
       "offset": "0x6a4",
       "type": "R_MIPS_26",
-      "symbol": "func_00995360"
+      "symbol": "BossEggLancer_CStateWideLaserAttack_MakeSharedPtr_LANCER_MakeFunction0_LANCER"
     },
     {
       "offset": "0x6b4",
@@ -295,7 +295,7 @@
     {
       "offset": "0x704",
       "type": "R_MIPS_26",
-      "symbol": "func_009954E0"
+      "symbol": "BossEggLancer_CStateFootWorkWV_MakeSharedPtr_LANCER_MakeFunction0_LANCER"
     },
     {
       "offset": "0x714",
@@ -315,7 +315,7 @@
     {
       "offset": "0x764",
       "type": "R_MIPS_26",
-      "symbol": "func_00995660"
+      "symbol": "BossEggLancer_CStateWallLaser_MakeSharedPtr_LANCER_MakeFunction0_LANCER"
     },
     {
       "offset": "0x774",
@@ -335,7 +335,7 @@
     {
       "offset": "0x7c4",
       "type": "R_MIPS_26",
-      "symbol": "func_009957E0"
+      "symbol": "BossEggLancer_CStateWallCrash_MakeSharedPtr_LANCER_MakeFunction0_LANCER"
     },
     {
       "offset": "0x7d4",
@@ -355,7 +355,7 @@
     {
       "offset": "0x824",
       "type": "R_MIPS_26",
-      "symbol": "func_00995960"
+      "symbol": "BossEggLancer_CStateFootWorkTV_MakeSharedPtr_LANCER_MakeFunction0_LANCER"
     },
     {
       "offset": "0x834",
@@ -395,7 +395,7 @@
     {
       "offset": "0x8e4",
       "type": "R_MIPS_26",
-      "symbol": "func_00995C60"
+      "symbol": "BossEggLancer_CStateFootWorkQTE_MakeSharedPtr_LANCER_MakeFunction0_LANCER"
     },
     {
       "offset": "0x8f4",
@@ -435,7 +435,7 @@
     {
       "offset": "0x9a4",
       "type": "R_MIPS_26",
-      "symbol": "func_00995F60"
+      "symbol": "BossEggLancer_CStateRockDamage_MakeSharedPtr_LANCER_MakeFunction0_LANCER"
     },
     {
       "offset": "0x9b4",
@@ -455,7 +455,7 @@
     {
       "offset": "0xa04",
       "type": "R_MIPS_26",
-      "symbol": "func_009960E0"
+      "symbol": "BossEggLancer_CStateDie_MakeSharedPtr_LANCER_MakeFunction0_LANCER"
     },
     {
       "offset": "0xa14",
@@ -485,7 +485,7 @@
     {
       "offset": "0xa94",
       "type": "R_MIPS_26",
-      "symbol": "func_00999020"
+      "symbol": "BossEggLancerNapalm_Construct_LANCER"
     },
     {
       "offset": "0xac0",
@@ -955,11 +955,11 @@
     "executable_sha256": "aa93c1f533b95c8a26994472e419d5cd623af45df9ee5586e693eabfec89b086",
     "original_bytes_sha256": "bfb221c41e49a0bb7c3523a01bc091e58ff732612c0dd6f86a3dd9577bdda456",
     "source": "src/asm/asm_LANCER_func_00984030.cpp",
-    "source_sha256": "5295e9e2ad4390be4777762662c06186f6d340386c95da52650b4599c688de52",
+    "source_sha256": "610bd5913e993bfb14702046de0e960a751b54f74fb5a7d33e15685cdf3c4bee",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "ea410a5b3effe711261d6471be2631fb5c977f9a45a8ae4a28c221750c11cbba",
+    "object_sha256": "7179c7dcfaeb64d84bd2346a790f13971d210f3eb0668ae8d2651ebf0eddc31b",
     "compiled_function_sha256": "c945e7a05a9d8eb4d24131c1d5c92afaef3bb2a0afe00184637d2460a462b2ad"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

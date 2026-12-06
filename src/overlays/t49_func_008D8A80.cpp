@@ -67,11 +67,11 @@ struct UnkSharedPtr {
 };
 #endif
 extern "C" void func_001F94C0(void* p);
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8() { func_001F94C0(this); }
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY() { func_001F94C0(this); }
+    virtual ~CVector_ENM_DAY() {}
 };
 struct T49Obj008D8A80 { u32 unk0; };
 struct T49Sp008D8A80 { T49Obj008D8A80* px; UnkSharedCount pn; };
@@ -94,23 +94,23 @@ public:
     u8 pad20[0xA08 - 0x20];
     s32 iA08;
     u8 padA0C[0xAC0 - 0xA0C];
-    C_008621F8 vAC0;
+    CVector_ENM_DAY vAC0;
 };
 extern "C" void* D_00872F48;
 extern "C" u8 D_0093CF90[];
 extern "C" f32 D_0093CF80[3];
-extern "C" const C_008621F8 D_007C2DD0;
-extern "C" T49Sp008D8A80 Message_MsgGetVelocity_ENM_DAY_MakeSharedPtr_ENM_DAY(C_008621F8* v);
+extern "C" const CVector_ENM_DAY D_007C2DD0;
+extern "C" T49Sp008D8A80 Message_MsgGetVelocity_ENM_DAY_MakeSharedPtr_ENM_DAY(CVector_ENM_DAY* v);
 extern "C" void* func_001ED750(void* p, s32 a, s32 b);
 extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, void* c, T49SpB008D8A80 sp);
-extern "C" void func_001F94D0(C_008621F8* v, f32 s);
-extern "C" void Vec3_Normalize(C_008621F8* v);
-extern "C" void func_001F92E0(C_008621F8* d, const C_008621F8* s);
-extern "C" C_008621F8 func_008CF260(C_008621F8* a, const C_008621F8& b);
+extern "C" void func_001F94D0(CVector_ENM_DAY* v, f32 s);
+extern "C" void Vec3_Normalize(CVector_ENM_DAY* v);
+extern "C" void func_001F92E0(CVector_ENM_DAY* d, const CVector_ENM_DAY* s);
+extern "C" CVector_ENM_DAY func_008CF260(CVector_ENM_DAY* a, const CVector_ENM_DAY& b);
 extern "C" s32 func_00680488();
 extern "C" void func_008D8A80(O_008D8A80* self) {
     self->v26(9, 0, 0, 0.2f);
-    C_008621F8 v;
+    CVector_ENM_DAY v;
     InvokeTargetByIdWithFileLine((u8*)self + 0x20, D_0093CF90, 0x1C7, func_001ED750(D_00872F48, 0, 0), Message_MsgGetVelocity_ENM_DAY_MakeSharedPtr_ENM_DAY(&v));
     switch (self->iA08) {
     case 0: {

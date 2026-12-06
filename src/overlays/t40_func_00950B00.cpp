@@ -1,5 +1,5 @@
 #include "common.h"
-class C_00866548 { public: char pad[0xC]; virtual ~C_00866548() {} };
+class CVector_ENM_NIGH { public: char pad[0xC]; virtual ~CVector_ENM_NIGH() {} };
 extern "C" {
 extern void* D_00873234;
 extern s8 D_00874144;
@@ -12,12 +12,12 @@ void func_00539F80(void* obj, void* dtor, void* chain);
 s32 func_002AF860(void* m, s32 id);
 void func_002AFCB0(void* m, s32 id, s32 f);
 u8* func_00164070(void* p);
-C_00866548 func_008D0250(void* a, void* b);
+CVector_ENM_NIGH func_008D0250(void* a, void* b);
 void func_00921BE0(void* p, s32 n);
 void func_00921CA0(void* p, s32 n);
-C_00866548 func_00922820(void* p);
-C_00866548 func_008D2A00(const C_00866548& a, void* b);
-s32 func_00279020(void* p, const C_00866548& v);
+CVector_ENM_NIGH func_00922820(void* p);
+CVector_ENM_NIGH func_008D2A00(const CVector_ENM_NIGH& a, void* b);
+s32 func_00279020(void* p, const CVector_ENM_NIGH& v);
 s32 func_00921890(void* p, s32 a, s32 b, s32 c);
 void func_009218E0(void* p);
 void func_00922D30(void* p, s32 a, s32 b, s32 c);

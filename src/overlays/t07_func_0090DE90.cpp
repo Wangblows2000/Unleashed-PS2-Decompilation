@@ -1,7 +1,7 @@
 #include "common.h"
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 struct Q90DE90 { f32 x, y, z, w; Q90DE90() {} };
@@ -21,8 +21,8 @@ void func_00539F80(void* obj, void* dtor, void* chain);
 void func_00109F00(void* m, s32 a, BB* b);
 void EnemyOpt_Construct(void* p, s32 a, s32 b, f32 c, f32 d);
 void CLCube_ConstructByKind(void* p, s32 a, s32 b);
-C_008621F8 func_001F9D00(const void* m);
-void func_00278B40(void* p, const C_008621F8& v);
+CVector_ENM_DAY func_001F9D00(const void* m);
+void func_00278B40(void* p, const CVector_ENM_DAY& v);
 Q90DE90 func_001F8B90(const void* m);
 void func_00278BB0(void* p, const Q90DE90& q);
 void func_001FA490(void* d, const void* s);

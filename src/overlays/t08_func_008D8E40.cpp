@@ -1,18 +1,18 @@
 #include "common.h"
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548();
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH();
+    virtual ~CVector_ENM_NIGH() {}
 };
-extern "C" void func_001F94C0(C_00866548*);
-inline C_00866548::C_00866548() { func_001F94C0(this); }
+extern "C" void func_001F94C0(CVector_ENM_NIGH*);
+inline CVector_ENM_NIGH::CVector_ENM_NIGH() { func_001F94C0(this); }
 struct Prm { u8 pad[0x20]; f32 a; u8 pad2[0x6C]; f32 b; };
 struct Hld { u8 pad[0x40]; Prm* prm; };
 extern "C" Hld* D_008732BC;
 extern "C" u8* func_002ED320();
 extern "C" void func_008D4090(void*, void*, s32, f32);
-extern "C" s32 func_002F8B40(void*, const C_00866548&);
+extern "C" s32 func_002F8B40(void*, const CVector_ENM_NIGH&);
 extern "C" void func_008D4910(void*, s32);
 extern "C" s32 func_008D2A10(void*);
 extern "C" s32 func_00680488();
@@ -37,7 +37,7 @@ extern "C" void CStateChase_vfunc01_ENM_NIGH(u8* st, u8* self) {
         th = 0.0f;
     }
     if (*(f32*)(st + 4) > th) {
-        C_00866548 v;
+        CVector_ENM_NIGH v;
         if (func_002F8B40(self, v) < 4) {
             func_008D4910(self, 0xE);
             return;

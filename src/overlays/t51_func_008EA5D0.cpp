@@ -1,11 +1,11 @@
 #include "common.h"
 extern "C" void func_001F9760(void* d, const void* s);
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548() {}
-    C_00866548(const C_00866548& o) { func_001F9760(this, &o); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH() {}
+    CVector_ENM_NIGH(const CVector_ENM_NIGH& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct Cnt {
     long use_count_;
@@ -101,9 +101,9 @@ void func_002AF400(void* p, s32 f);
 void func_00539F80(void* obj, void* dtor, void* chain);
 s32 func_002AF780(void* mgr, s32 a, Mtx* m, s32 b, s32 c);
 void func_002F37D0(void* p);
-C_00866548 func_001F93C0(const void* p);
-void func_001F94D0(C_00866548* v, f32 k);
-SP Message_MsgDamage_ENM_NIGH_MakeSharedPtr_2_ENM_NIGH(const u32& m, const void* p, const C_00866548& v);
+CVector_ENM_NIGH func_001F93C0(const void* p);
+void func_001F94D0(CVector_ENM_NIGH* v, f32 k);
+SP Message_MsgDamage_ENM_NIGH_MakeSharedPtr_2_ENM_NIGH(const u32& m, const void* p, const CVector_ENM_NIGH& v);
 void InvokeTargetByIdWithFileLine(void* a, void* b, s32 c, s32 d, SP e);
 }
 inline void* GetMgr() {
@@ -121,9 +121,9 @@ extern "C" s32 func_008EA5D0(S* s, s32* prm) {
     if (s->h4 & 1) return 0;
     func_002F37D0(s->m68C);
     u32 mask = 1;
-    C_00866548 v = func_001F93C0(s->m600);
+    CVector_ENM_NIGH v = func_001F93C0(s->m600);
     func_001F94D0(&v, s->f70C);
-    C_00866548 pos(v);
+    CVector_ENM_NIGH pos(v);
     mask = getmask(D_00873210, D_0087321C);
     {
         SP r = Message_MsgDamage_ENM_NIGH_MakeSharedPtr_2_ENM_NIGH(mask, (u8*)s + 0x520, pos);

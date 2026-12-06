@@ -1,8 +1,8 @@
 #include "common.h"
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" void func_001F94C0(void* p);
 extern "C" u8 D_00866548[];
@@ -51,8 +51,8 @@ void func_00109ED0(void* reg, void* p);
 s32 func_0010BB70(void* p);
 void func_000D2990(void* p, void* self, s32 a, void* b, s32 c);
 }
-extern "C" C_00866548 func_001F9D00(const void* v);
-extern "C" C_00866548 func_008D0250(void* a, const C_00866548& b);
+extern "C" CVector_ENM_NIGH func_001F9D00(const void* v);
+extern "C" CVector_ENM_NIGH func_008D0250(void* a, const CVector_ENM_NIGH& b);
 extern "C" Q2 func_001F8B90(const void* v);
 static inline void* Reg1() {
     if (!D_00872CD8) {

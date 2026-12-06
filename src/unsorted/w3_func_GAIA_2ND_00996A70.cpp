@@ -3,11 +3,11 @@
  * Class names are placeholders (C_<vtable address>, CC_<out-of-line constructor address>); member names unknown.
  */
 #include "common.h"
-struct C_0086F070 {
-    C_0086F070() {}
-    virtual ~C_0086F070();
+struct CDarkGaiaSecondCamCngBase {
+    CDarkGaiaSecondCamCngBase() {}
+    virtual ~CDarkGaiaSecondCamCngBase();
 };
-struct CSSonicFlyCam : C_0086F070 {
+struct CSSonicFlyCam : CDarkGaiaSecondCamCngBase {
     CSSonicFlyCam();
     virtual ~CSSonicFlyCam();
 };

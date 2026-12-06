@@ -5,16 +5,16 @@
 #if FAMILY_INSTANCE == 0
 // Family template (TENTATIVE): m = local 0x40-byte matrix filled by func_0039CCF0(other->unk594, D_0087290C, &m, 0);
 // func_001FA490(&m, func_001FA500(other + 0x4D0, m)); if t != 0: { v1 = func_001F9C80(m); v2 = func_001F9D00(m);
-// func_001F9D70(&m, func_008D0870(v2, func_008CF250(v1, t))) } ; func_001FA490(this, m). Vector class: vptr C_008621F8 at +0xC.
+// func_001F9D70(&m, func_008D0870(v2, func_008CF250(v1, t))) } ; func_001FA490(this, m). Vector class: vptr CVector_ENM_DAY at +0xC.
 // Names UNKNOWN.
 // SYMBOL: func_008D1230
 #include "common.h"
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x;
     f32 y;
     f32 z;
-    C_008621F8(const C_008621F8& o);
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const CVector_ENM_DAY& o);
+    virtual ~CVector_ENM_DAY() {}
 };
 struct W9M40 {
     u32 unk0[16];
@@ -26,20 +26,20 @@ extern u32 D_0087290C;
 void func_0039CCF0(void* obj, u32 id, W9M40* m, s32 a);
 W9M40 func_001FA500(void* a, const W9M40& b);
 void func_001FA490(void* dst, const W9M40& src);
-C_008621F8 func_001F9C80(const W9M40& m);
-C_008621F8 func_001F9D00(const W9M40& m);
-C_008621F8 func_008CF250(const C_008621F8& v, f32 t);
-C_008621F8 func_008D0870(const C_008621F8& a, const C_008621F8& b);
-void func_001F9D70(W9M40* m, const C_008621F8& v);
+CVector_ENM_DAY func_001F9C80(const W9M40& m);
+CVector_ENM_DAY func_001F9D00(const W9M40& m);
+CVector_ENM_DAY func_008CF250(const CVector_ENM_DAY& v, f32 t);
+CVector_ENM_DAY func_008D0870(const CVector_ENM_DAY& a, const CVector_ENM_DAY& b);
+void func_001F9D70(W9M40* m, const CVector_ENM_DAY& v);
 }
 extern "C" void func_008D1230(void* self, u8* other, f32 t) {
     W9M40 m;
     func_0039CCF0(*(void**)(other + 0x594), D_0087290C, &m, 0);
     func_001FA490(&m, func_001FA500(other + 0x4D0, m));
     if (t != 0.0f) {
-        C_008621F8 v1 = func_001F9C80(m);
-        C_008621F8 v2 = func_001F9D00(m);
-        C_008621F8 v3 = func_008CF250(v1, t);
+        CVector_ENM_DAY v1 = func_001F9C80(m);
+        CVector_ENM_DAY v2 = func_001F9D00(m);
+        CVector_ENM_DAY v3 = func_008CF250(v1, t);
         func_001F9D70(&m, func_008D0870(v2, v3));
     }
     func_001FA490(self, m);
@@ -50,16 +50,16 @@ extern "C" void func_008D1230(void* self, u8* other, f32 t) {
 #if FAMILY_INSTANCE == 1
 // Family template (TENTATIVE): m = local 0x40-byte matrix filled by func_0039CCF0(other->unk594, D_00872A3C, &m, 0);
 // func_001FA490(&m, func_001FA500(other + 0x4D0, m)); if t != 0: { v1 = func_001F9C80(m); v2 = func_001F9D00(m);
-// func_001F9D70(&m, func_008D1D10(v2, func_008D29B0(v1, t))) } ; func_001FA490(this, m). Vector class: vptr C_00866548 at +0xC.
+// func_001F9D70(&m, func_008D1D10(v2, func_008D29B0(v1, t))) } ; func_001FA490(this, m). Vector class: vptr CVector_ENM_NIGH at +0xC.
 // Names UNKNOWN.
 // SYMBOL: func_00942430
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    C_00866548(const C_00866548& o);
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(const CVector_ENM_NIGH& o);
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct W9M40 {
     u32 unk0[16];
@@ -71,20 +71,20 @@ extern u32 D_00872A3C;
 void func_0039CCF0(void* obj, u32 id, W9M40* m, s32 a);
 W9M40 func_001FA500(void* a, const W9M40& b);
 void func_001FA490(void* dst, const W9M40& src);
-C_00866548 func_001F9C80(const W9M40& m);
-C_00866548 func_001F9D00(const W9M40& m);
-C_00866548 func_008D29B0(const C_00866548& v, f32 t);
-C_00866548 func_008D1D10(const C_00866548& a, const C_00866548& b);
-void func_001F9D70(W9M40* m, const C_00866548& v);
+CVector_ENM_NIGH func_001F9C80(const W9M40& m);
+CVector_ENM_NIGH func_001F9D00(const W9M40& m);
+CVector_ENM_NIGH func_008D29B0(const CVector_ENM_NIGH& v, f32 t);
+CVector_ENM_NIGH func_008D1D10(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
+void func_001F9D70(W9M40* m, const CVector_ENM_NIGH& v);
 }
 extern "C" void func_00942430(void* self, u8* other, f32 t) {
     W9M40 m;
     func_0039CCF0(*(void**)(other + 0x594), D_00872A3C, &m, 0);
     func_001FA490(&m, func_001FA500(other + 0x4D0, m));
     if (t != 0.0f) {
-        C_00866548 v1 = func_001F9C80(m);
-        C_00866548 v2 = func_001F9D00(m);
-        C_00866548 v3 = func_008D29B0(v1, t);
+        CVector_ENM_NIGH v1 = func_001F9C80(m);
+        CVector_ENM_NIGH v2 = func_001F9D00(m);
+        CVector_ENM_NIGH v3 = func_008D29B0(v1, t);
         func_001F9D70(&m, func_008D1D10(v2, v3));
     }
     func_001FA490(self, m);

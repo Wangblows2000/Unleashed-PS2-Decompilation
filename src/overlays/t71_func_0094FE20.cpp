@@ -2,10 +2,10 @@
 struct M40 { f32 m[16]; };
 extern "C" void func_001F8AC0(void* q, const void* axis, s32 ang);
 struct Q { f32 v[4]; Q(const void* axis, s32 ang) { func_001F8AC0(this, axis, ang); } };
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 class UnkVirt_0094FE20 {
 public:
@@ -28,8 +28,8 @@ extern u8 D_00880F30[];
 extern u8 D_00880F90[];
 u8* func_002EF640();
 M40 func_001F8A30(void* q);
-C_00866548 func_008D0240(const M40& m, const void* v);
-C_00866548 func_008D0250(void* d, const C_00866548& s);
+CVector_ENM_NIGH func_008D0240(const M40& m, const void* v);
+CVector_ENM_NIGH func_008D0250(void* d, const CVector_ENM_NIGH& s);
 s32 func_00921850(void* o, void* p);
 void func_00278BB0(void* o, const Q& q);
 void func_0092AC70(void* o, void* p);

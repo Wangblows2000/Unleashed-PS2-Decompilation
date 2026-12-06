@@ -2,11 +2,11 @@
  * target, spawns effects at growing size thresholds, then dashes. Field roles TENTATIVE. */
 #include "common.h"
 extern "C" void func_001F9760(void* d, const void* s);
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548(const C_00866548& o) { func_001F9760(this, &o); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(const CVector_ENM_NIGH& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct CC_001FA490 {
     u32 m[16];
@@ -24,7 +24,7 @@ public:
     virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23();
     virtual void* v24();
     char pad20[0x520 - 0x20];
-    C_00866548 v520;
+    CVector_ENM_NIGH v520;
     char pad530[0x594 - 0x530];
     P594_00963B50* p594;
     char pad598[0x9EC - 0x598];
@@ -34,9 +34,9 @@ public:
     char padA28[0xA50 - 0xA28];
     s32 iA50;
     char padA54[0xA70 - 0xA54];
-    C_00866548 vA70;
+    CVector_ENM_NIGH vA70;
     char padA80[0xA90 - 0xA80];
-    C_00866548 vA90;
+    CVector_ENM_NIGH vA90;
     char padAA0[0xC10 - 0xAA0];
     char aC10[0x10];
     char padC20[0xDB4 - 0xC20];
@@ -58,9 +58,9 @@ extern u8 D_00983A40[];
 extern char D_009816B0[];
 Owner_00963B50* func_00164070();
 f32* func_00164090(T_00963B50* s);
-C_00866548 func_0095ED10(Owner_00963B50* o);
-C_00866548 func_008D2A00(const C_00866548& a, const C_00866548& b);
-void func_0095F4D0(Owner_00963B50* o, const C_00866548& v, s32 a);
+CVector_ENM_NIGH func_0095ED10(Owner_00963B50* o);
+CVector_ENM_NIGH func_008D2A00(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
+void func_0095F4D0(Owner_00963B50* o, const CVector_ENM_NIGH& v, s32 a);
 f32 func_0039C0D0(P594_00963B50* p);
 void func_002AF3C0(void* p);
 void func_002AF400(void* p, s32 f);
@@ -72,7 +72,7 @@ s32 func_0095F380(Owner_00963B50* o);
 void func_0095F6F0(Owner_00963B50* o, s32 a, s32 b, s32 c, f32 f);
 char* func_002EE3E0();
 char* func_002EE590();
-void func_0095F390(Owner_00963B50* o, const C_00866548& v, s32 a, f32 f);
+void func_0095F390(Owner_00963B50* o, const CVector_ENM_NIGH& v, s32 a, f32 f);
 f32 func_0095F940(Owner_00963B50* o);
 void func_0095F8D0(Owner_00963B50* o, s32 id, s32 a);
 void func_002F37D0(void* p);
@@ -95,14 +95,14 @@ extern "C" void EnmReckLess_CStateAttack_vfunc05_ENM_NIGH(T_00963B50* s) {
     Owner_00963B50* o = func_00164070();
     s32 st = s->state;
     if (st == 100) {
-        C_00866548 d = func_008D2A00(o->v520, func_0095ED10(o));
+        CVector_ENM_NIGH d = func_008D2A00(o->v520, func_0095ED10(o));
         func_0095F4D0(o, d, 0x1555);
         if (Far_00963B50(o)) {
             id = o->iDB4; func_002AF780(GetMgr_00963B50(), func_00405D70(id), o->v24(), 0, 1);
             s->state = 0;
         }
     } else if (st == 0) {
-        C_00866548 d = func_008D2A00(func_0095ED10(o), o->v520);
+        CVector_ENM_NIGH d = func_008D2A00(func_0095ED10(o), o->v520);
         func_0095F4D0(o, d, 0x1555);
         if (func_0095F380(o)) {
             func_0095F6F0(o, 0x1B, 1, 0, 0.2f);

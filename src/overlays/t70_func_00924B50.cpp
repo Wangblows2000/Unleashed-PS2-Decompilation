@@ -39,15 +39,15 @@ struct UnkSharedPtr {
 #endif
 extern "C" void func_001F9760(void* d, const void* s);
 extern "C" void func_001F94C0(void* d);
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8() { func_001F94C0(this); }
-    C_008621F8(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    C_008621F8(const C_008621F8& o) { func_001F9760(this, &o); }
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY() { func_001F94C0(this); }
+    CVector_ENM_DAY(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    CVector_ENM_DAY(const CVector_ENM_DAY& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_DAY() {}
 };
-typedef C_008621F8 V;
+typedef CVector_ENM_DAY V;
 struct M924B50 { f32 m[16]; M924B50() {} };
 struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;

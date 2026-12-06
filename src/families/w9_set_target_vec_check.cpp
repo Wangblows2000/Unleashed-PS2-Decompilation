@@ -4,23 +4,23 @@
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008D1090 (112 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (TENTATIVE): this->unk0 = p; if p: func_008D0250(this + 0x10, v) (vector assign, result with vptr
-// C_00866548 discarded); return 1 when p is set or this->unk4 != 1, else 0. Names UNKNOWN.
+// CVector_ENM_NIGH discarded); return 1 when p is set or this->unk4 != 1, else 0. Names UNKNOWN.
 // SYMBOL: func_008D1090
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct W9Target {
-    C_00866548* unk0;
+    CVector_ENM_NIGH* unk0;
     s32 unk4;
     u8 unk8[8];
     u8 unk10[0x10];
 };
-extern "C" C_00866548 func_008D0250(void* dst, const C_00866548& v);
-extern "C" s32 func_008D1090(W9Target* self, C_00866548* p, const C_00866548& v) {
+extern "C" CVector_ENM_NIGH func_008D0250(void* dst, const CVector_ENM_NIGH& v);
+extern "C" s32 func_008D1090(W9Target* self, CVector_ENM_NIGH* p, const CVector_ENM_NIGH& v) {
     self->unk0 = p;
     if (p) {
         func_008D0250(self->unk10, v);

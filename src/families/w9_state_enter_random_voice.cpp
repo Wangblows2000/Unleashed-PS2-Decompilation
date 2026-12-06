@@ -4,21 +4,21 @@
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0094B690 (216 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: enemy state enter handler (TENTATIVE): owner = func_00164070(state); func_008D0250(owner + 0xCD0,
-// D_007C2DD0) returns a 16-byte object (vptr C_00866548 at +0xC, trivially destroyed); func_0091D790(owner, 10, 1, 0, 0, 0.2f);
+// D_007C2DD0) returns a 16-byte object (vptr CVector_ENM_NIGH at +0xC, trivially destroyed); func_0091D790(owner, 10, 1, 0, 0, 0.2f);
 // func_00921CA0(owner, 4); func_00921BE0(owner, 1); owner->unkD74 = 1; with probability 1/2 (rand-like func_00680488)
 // func_00922D30(owner, 0x833AE, 0, -1). Names UNKNOWN.
 // SYMBOL: EnmCureMaster_CStateCatched_vfunc04_ENM_NIGH
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
 extern const char D_007C2DD0[];
 u8* func_00164070(void* state);
-C_00866548 func_008D0250(void* dst, const char* s);
+CVector_ENM_NIGH func_008D0250(void* dst, const char* s);
 void func_0091D790(void* owner, s32 id, s32 a, s32 b, s32 c, f32 t);
 void func_00921CA0(void* owner, s32 a);
 void func_00921BE0(void* owner, s32 a);
@@ -41,21 +41,21 @@ extern "C" void EnmCureMaster_CStateCatched_vfunc04_ENM_NIGH(void* state) {
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00950250 (216 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: enemy state enter handler (TENTATIVE): owner = func_00164070(state); func_008D0250(owner + 0xCD0,
-// D_007C2DD0) returns a 16-byte object (vptr C_00866548 at +0xC, trivially destroyed); func_0092C160(owner, 10, 1, 0, 0, 0.2f);
+// D_007C2DD0) returns a 16-byte object (vptr CVector_ENM_NIGH at +0xC, trivially destroyed); func_0092C160(owner, 10, 1, 0, 0, 0.2f);
 // func_00921CA0(owner, 4); func_00921BE0(owner, 1); owner->unkD74 = 1; with probability 1/2 (rand-like func_00680488)
 // func_00922D30(owner, 0x833AE, 0, -1). Names UNKNOWN.
 // SYMBOL: EnmFireMaster_CStateCatched_vfunc04_ENM_NIGH
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
 extern const char D_007C2DD0[];
 u8* func_00164070(void* state);
-C_00866548 func_008D0250(void* dst, const char* s);
+CVector_ENM_NIGH func_008D0250(void* dst, const char* s);
 void func_0092C160(void* owner, s32 id, s32 a, s32 b, s32 c, f32 t);
 void func_00921CA0(void* owner, s32 a);
 void func_00921BE0(void* owner, s32 a);
@@ -78,21 +78,21 @@ extern "C" void EnmFireMaster_CStateCatched_vfunc04_ENM_NIGH(void* state) {
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00955930 (216 bytes) */
 #if FAMILY_INSTANCE == 2
 // Family template: enemy state enter handler (TENTATIVE): owner = func_00164070(state); func_008D0250(owner + 0xCD0,
-// D_007C2DD0) returns a 16-byte object (vptr C_00866548 at +0xC, trivially destroyed); func_00925AE0(owner, 10, 1, 0, 0, 0.2f);
+// D_007C2DD0) returns a 16-byte object (vptr CVector_ENM_NIGH at +0xC, trivially destroyed); func_00925AE0(owner, 10, 1, 0, 0, 0.2f);
 // func_00921CA0(owner, 4); func_00921BE0(owner, 1); owner->unkD74 = 1; with probability 1/2 (rand-like func_00680488)
 // func_00922D30(owner, 0x833AE, 0, -1). Names UNKNOWN.
 // SYMBOL: EnmSpookyMaster_CStateCatched_vfunc04_ENM_NIGH
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
 extern const char D_007C2DD0[];
 u8* func_00164070(void* state);
-C_00866548 func_008D0250(void* dst, const char* s);
+CVector_ENM_NIGH func_008D0250(void* dst, const char* s);
 void func_00925AE0(void* owner, s32 id, s32 a, s32 b, s32 c, f32 t);
 void func_00921CA0(void* owner, s32 a);
 void func_00921BE0(void* owner, s32 a);
@@ -115,21 +115,21 @@ extern "C" void EnmSpookyMaster_CStateCatched_vfunc04_ENM_NIGH(void* state) {
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0095AF20 (216 bytes) */
 #if FAMILY_INSTANCE == 3
 // Family template: enemy state enter handler (TENTATIVE): owner = func_00164070(state); func_008D0250(owner + 0xCD0,
-// D_007C2DD0) returns a 16-byte object (vptr C_00866548 at +0xC, trivially destroyed); func_00932160(owner, 10, 1, 0, 0, 0.2f);
+// D_007C2DD0) returns a 16-byte object (vptr CVector_ENM_NIGH at +0xC, trivially destroyed); func_00932160(owner, 10, 1, 0, 0, 0.2f);
 // func_00921CA0(owner, 4); func_00921BE0(owner, 1); owner->unkD74 = 1; with probability 1/2 (rand-like func_00680488)
 // func_00922D30(owner, 0x833AE, 0, -1). Names UNKNOWN.
 // SYMBOL: EnmThunderMaster_CStateCatched_vfunc04_ENM_NIGH
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
 extern const char D_007C2DD0[];
 u8* func_00164070(void* state);
-C_00866548 func_008D0250(void* dst, const char* s);
+CVector_ENM_NIGH func_008D0250(void* dst, const char* s);
 void func_00932160(void* owner, s32 id, s32 a, s32 b, s32 c, f32 t);
 void func_00921CA0(void* owner, s32 a);
 void func_00921BE0(void* owner, s32 a);

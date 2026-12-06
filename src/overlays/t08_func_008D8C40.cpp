@@ -1,23 +1,23 @@
 #include "common.h"
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct Prm { u8 pad[0x20]; f32 a; u8 pad2[0x6C]; f32 b; };
 struct Hld { u8 pad[0x40]; Prm* prm; };
 extern "C" Hld* D_008732BC;
-extern "C" C_00866548 func_008D2A00(void*, void*);
-extern "C" s32 func_008D2A30(void*, const C_00866548&);
+extern "C" CVector_ENM_NIGH func_008D2A00(void*, void*);
+extern "C" s32 func_008D2A30(void*, const CVector_ENM_NIGH&);
 extern "C" s32 func_008D2D30(void*, s32, s32, s32);
 extern "C" void func_008D2DD0(void*);
 extern "C" s32 func_008D2A10(void*);
 extern "C" s32 func_00680488();
-extern "C" f32 func_001F93B0(const C_00866548&);
+extern "C" f32 func_001F93B0(const CVector_ENM_NIGH&);
 extern "C" void func_008D4910(void*, s32);
 extern "C" void func_008D2A20(void*);
 extern "C" void CStateLooking_vfunc01_ENM_NIGH(u8* st, u8* self) {
-    C_00866548 v = func_008D2A00(self + 0xD00, self + 0x520);
+    CVector_ENM_NIGH v = func_008D2A00(self + 0xD00, self + 0x520);
     s32 k = func_008D2A30(self, v);
     s32 step;
     if (*(s32*)(self + 0x9E8) != 1) {

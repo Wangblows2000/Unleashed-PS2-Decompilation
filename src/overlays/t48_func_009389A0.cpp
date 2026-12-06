@@ -1,8 +1,8 @@
 #include "common.h"
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 struct CD_DisplayerBase { char b[0x2C]; ~CD_DisplayerBase(); };
 class UnkRef0_009389A0 { public: virtual ~UnkRef0_009389A0(); };
@@ -44,11 +44,11 @@ public:
     UnkRef_009389A0* p5ec;
     CD_DisplayerBase m5f0;
     char p3[0x630 - 0x61C];
-    C_008621F8 m630, m640, m650, m660, m670, m680;
+    CVector_ENM_DAY m630, m640, m650, m660, m670, m680;
     char p4[0x6A4 - 0x690];
     s32 u6a4;
     char p5[0xA10 - 0x6A8];
-    C_008621F8 ma10;
+    CVector_ENM_DAY ma10;
     virtual ~EnmVerticalMissile();
 };
 EnmVerticalMissile::~EnmVerticalMissile() {

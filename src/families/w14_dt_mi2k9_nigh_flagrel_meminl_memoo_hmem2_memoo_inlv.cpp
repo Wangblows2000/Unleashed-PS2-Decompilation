@@ -12,7 +12,7 @@
 // destructor releases its handle (+0x10) when func_002AF860(manager, handle) is true (func_002AFBD0; manager =
 // function-local static behind an inlined accessor, node D_00983610), then releases its second handle (+0x64) through
 // func_002C5000(D_00873270, handle, 0x53DAE, -1) if it is not -1 and sets it to -1; +0xCF0 CD_CVector_56 (out of line,
-// flags -1); +0xD80 C_00866548 (vptr +0xC, inline empty destructor). Class names are placeholders.
+// flags -1); +0xD80 CVector_ENM_NIGH (vptr +0xC, inline empty destructor). Class names are placeholders.
 // SYMBOL: __dt__15EnmThunderFloatFv
 #include "common.h"
 extern s32 D_0087418C;
@@ -88,9 +88,9 @@ struct CStateMachine_EnmThunderFloat : CD_008E44F0 {
 #endif
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     u8 unk0[0xC];
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
 struct UnkP_008FA6F0 {
@@ -125,7 +125,7 @@ struct EnmThunderFloat : CD_008DE840 {
     CD_00388DD0 mo;
     UnkH_008FA6F0 h;
     CD_CVector_56 mo2;
-    C_00866548 mv;
+    CVector_ENM_NIGH mv;
     virtual ~EnmThunderFloat();
 };
 EnmThunderFloat::~EnmThunderFloat() {

@@ -3,15 +3,15 @@
  * leaves the state on timers or events. Field roles TENTATIVE. */
 #include "common.h"
 extern "C" void func_001F9760(void* d, const void* s);
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548(const C_00866548& o) { func_001F9760(this, &o); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(const CVector_ENM_NIGH& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct Owner_008DAAF0 {
     char pad0[0x520];
-    C_00866548 v520;
+    CVector_ENM_NIGH v520;
     char pad530[0x9E8 - 0x530];
     s32 i9E8;
     char pad9EC[0x9F8 - 0x9EC];
@@ -38,9 +38,9 @@ struct Owner_008DAAF0 {
     char padCC4[0x4];
     f32 fCC8;
     char padCCC[0xCE0 - 0xCCC];
-    C_00866548 vCE0;
+    CVector_ENM_NIGH vCE0;
     char padCF0[0xD10 - 0xCF0];
-    C_00866548 vD10;
+    CVector_ENM_NIGH vD10;
     char padD20[0x1070 - 0xD20];
     char a1070[0x10];
 };
@@ -58,22 +58,22 @@ extern "C" {
 extern char* D_008732BC;
 void func_008D4910(Owner_008DAAF0* o, s32 a);
 void func_002F8B00(f32 f);
-C_00866548 func_008D2AF0(Owner_008DAAF0* o);
-f32 func_001F94F0(const C_00866548& a, const C_00866548& b);
-C_00866548* func_002F8B80(f32 f);
-C_00866548 func_008D2A00(const C_00866548& a, const C_00866548& b);
-s32 func_008D2A30(Owner_008DAAF0* o, const C_00866548& v);
+CVector_ENM_NIGH func_008D2AF0(Owner_008DAAF0* o);
+f32 func_001F94F0(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
+CVector_ENM_NIGH* func_002F8B80(f32 f);
+CVector_ENM_NIGH func_008D2A00(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
+s32 func_008D2A30(Owner_008DAAF0* o, const CVector_ENM_NIGH& v);
 char* func_002ED320();
 s32 func_008D2D30(Owner_008DAAF0* o, s32 a, s32 b, s32 c);
 void func_008D2DD0(Owner_008DAAF0* o);
-f32 Vec3_Normalize(C_00866548& v);
-f32 func_001F93A0(const C_00866548& v);
+f32 Vec3_Normalize(CVector_ENM_NIGH& v);
+f32 func_001F93A0(const CVector_ENM_NIGH& v);
 s32 func_008D2A10(Owner_008DAAF0* o);
 s32 func_008D4C40(Owner_008DAAF0* o);
 f32 func_008D4C70(Owner_008DAAF0* o);
 f32 func_002F94C0(s32 a);
-f32 func_001F96E0(const C_00866548& a, const C_00866548& b);
-C_00866548 func_008DB220(const C_00866548& a, const C_00866548& b);
+f32 func_001F96E0(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
+CVector_ENM_NIGH func_008DB220(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
 s32 func_008D1100(Owner_008DAAF0* o);
 void func_008D2EE0(Owner_008DAAF0* o, s32 a);
 s32 func_002F9570();
@@ -104,7 +104,7 @@ extern "C" void CStateFormation_vfunc01_ENM_NIGH(T_008DAAF0* s, Owner_008DAAF0* 
     } else if (NZ_008DAAF0(o->iA5C)) {
         func_008D4910(o, 8);
     }
-    C_00866548 d = func_008D2A00(*func_002F8B80(1.0f), o->v520);
+    CVector_ENM_NIGH d = func_008D2A00(*func_002F8B80(1.0f), o->v520);
     s32 r = func_008D2A30(o, d);
     s32 k;
     if (o->i9E8 != 1) {
@@ -115,7 +115,7 @@ extern "C" void CStateFormation_vfunc01_ENM_NIGH(T_008DAAF0* s, Owner_008DAAF0* 
     o->iA3C += func_008D2D30(o, o->iA3C, r, k);
     func_008D2DD0(o);
     func_002ED320();
-    C_00866548 dir = func_008D2A00(o->vD10, o->v520);
+    CVector_ENM_NIGH dir = func_008D2A00(o->vD10, o->v520);
     dir.y = 0.0f;
     f32 dl = Vec3_Normalize(dir);
     s32 b2 = 1;
@@ -182,7 +182,7 @@ extern "C" void CStateFormation_vfunc01_ENM_NIGH(T_008DAAF0* s, Owner_008DAAF0* 
                     spd = *(f32*)(func_002ED320() + 0x84);
                 }
             } else {
-                C_00866548 c = func_008DB220(o->vCE0, dir);
+                CVector_ENM_NIGH c = func_008DB220(o->vCE0, dir);
                 if (c.y > 0.0f) {
                     motion = 0x18;
                 } else {

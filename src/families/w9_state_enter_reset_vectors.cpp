@@ -6,21 +6,21 @@
 // Family template (TENTATIVE): owner = func_00164070(state); owner->unk3016 = 1; func_008DFAE0(owner, &D_00975650);
 // func_008D0250(owner + 2832, D_007C2DD0) (vector assign, zero vector constant; result discarded); func_008DF280(owner);
 // state->unk80 = 0; state->unk88 = 0; state->unk8C = 1.5f; state->unk60 = state->unk70 = D_007C2DD0;
-// func_008E5C70(owner, 2, 1, 0, 0.2f). Vector class: vptr C_00866548 at +0xC. Names UNKNOWN.
+// func_008E5C70(owner, 2, 1, 0, 0.2f). Vector class: vptr CVector_ENM_NIGH at +0xC. Names UNKNOWN.
 // SYMBOL: EnmDarkFloatCannon_CStateSpawn_vfunc04_ENM_NIGH
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
 extern u8 D_00975650[];
-extern C_00866548 D_007C2DD0;
+extern CVector_ENM_NIGH D_007C2DD0;
 u8* func_00164070(void* state);
 void func_008DFAE0(void* owner, void* desc);
-C_00866548 func_008D0250(void* dst, const C_00866548& v);
+CVector_ENM_NIGH func_008D0250(void* dst, const CVector_ENM_NIGH& v);
 void func_008DF280(void* owner);
 void func_008E5C70(void* owner, s32 id, s32 a, s32 b, f32 t);
 }

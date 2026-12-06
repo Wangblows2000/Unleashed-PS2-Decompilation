@@ -1,7 +1,7 @@
 #include "common.h"
-struct C_0086CAC8 {
+struct CVector_MORAY {
     f32 x, y, z;
-    virtual ~C_0086CAC8() {}
+    virtual ~CVector_MORAY() {}
 };
 struct M { u8 b[64]; };
 class UnkVirt_0098B690 {

@@ -14,7 +14,7 @@
     "D_0093FAB8": "0x0093FAB8",
     "__ct__20CO_008D2510_008D3660FUi": "0x008D2510",
     "__dt__20CO_008D2510_008D3660Fv": "0x008D3660",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "func_001620C0": "0x001620C0",
     "func_00164070": "0x00164070",
     "func_00279020": "0x00279020",
@@ -66,12 +66,12 @@
     {
       "offset": "0xc0",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_008621F8"
+      "symbol": "__vt__15CVector_ENM_DAY"
     },
     {
       "offset": "0xc4",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_008621F8"
+      "symbol": "__vt__15CVector_ENM_DAY"
     },
     {
       "offset": "0xcc",
@@ -141,12 +141,12 @@
     {
       "offset": "0x204",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_008621F8"
+      "symbol": "__vt__15CVector_ENM_DAY"
     },
     {
       "offset": "0x208",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_008621F8"
+      "symbol": "__vt__15CVector_ENM_DAY"
     }
   ],
   "word_diffs": [
@@ -276,11 +276,11 @@
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "bdafccef38466aa738897204b138390b75cc6af6466532afe412b84bef1ca801",
     "source": "src/overlays/t46_func_008FD700.cpp",
-    "source_sha256": "d694e7871086c98d46230dde0b9e2e780c20c274a0a7ec6b5995483cbde5cef5",
+    "source_sha256": "fba3c21d78016095b4624ec8539af74d5f272677c9de76d244fb470fa00d4645",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "5ff69c0fa9970f561feb9be2585081c269b358412d398030c5ee0dcffdc8f26f",
+    "object_sha256": "0fb549d38762b37d74b649ab39dbd0667c1b038997c68c15d1779c96f36ec187",
     "compiled_function_sha256": "4af17c933982b595185c8acac2cb4fe289941370097fc88d07dfc6803228a118"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

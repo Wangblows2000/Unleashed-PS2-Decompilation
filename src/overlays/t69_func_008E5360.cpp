@@ -1,11 +1,11 @@
 #include "common.h"
 extern "C" void func_001F9760(void* d, const void* s);
 extern "C" void func_001FA490(void* d, const void* s);
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8(const C_008621F8& o) { func_001F9760(this, &o); }
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const CVector_ENM_DAY& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_DAY() {}
 };
 struct M8E5360 {
     f32 m[16];
@@ -13,16 +13,16 @@ struct M8E5360 {
     M8E5360(const M8E5360& o) { func_001FA490(this, &o); }
 };
 struct Q8E5360 { f32 x, y, z, w; Q8E5360(const Q8E5360& o) : x(o.x), y(o.y), z(o.z), w(o.w) {} };
-extern "C" C_008621F8 func_008CF260(C_008621F8* a, const C_008621F8& b);
+extern "C" CVector_ENM_DAY func_008CF260(CVector_ENM_DAY* a, const CVector_ENM_DAY& b);
 extern "C" M8E5360 func_001FA1B0(const Q8E5360& q);
-extern "C" M8E5360 func_001FA410(const C_008621F8& v);
+extern "C" M8E5360 func_001FA410(const CVector_ENM_DAY& v);
 extern "C" M8E5360 func_001FA500(const M8E5360& a, const M8E5360& b);
 inline M8E5360 operator*(const M8E5360& a, const M8E5360& b) { return func_001FA500(a, b); }
 struct X8E5360 {
     Q8E5360 q;
-    C_008621F8 v;
+    CVector_ENM_DAY v;
     M8E5360 m;
-    X8E5360(const Q8E5360& a, const C_008621F8& b) : q(a), v(b) {
+    X8E5360(const Q8E5360& a, const CVector_ENM_DAY& b) : q(a), v(b) {
         Update();
     }
     void Update() {
@@ -37,8 +37,8 @@ struct X8E5360 {
 };
 struct CC_002DAA20 {
     X8E5360 xf;
-    C_008621F8 a;
-    C_008621F8 b;
+    CVector_ENM_DAY a;
+    CVector_ENM_DAY b;
     u8 pad80[4];
     f32 u84;
     f32 u88;
@@ -67,7 +67,7 @@ public:
     virtual s32 v28();
     u8 pad20[0x4D0 - 0x20];
     u8 unk4D0[0x50];
-    C_008621F8 unk520;
+    CVector_ENM_DAY unk520;
     Q8E5360 unk530;
     u8 pad540[0xA1C - 0x540];
     f32 unkA1C;
@@ -100,14 +100,14 @@ UnkVirt_008E5360* func_00164070(S8E5360* s);
 f32 func_001640A0(S8E5360* s);
 f32 func_001EC4E0(f32 v);
 void func_00164040(S8E5360* s, f32 f);
-C_008621F8 func_001F9D00(const M8E5360* m);
+CVector_ENM_DAY func_001F9D00(const M8E5360* m);
 M8E5360 func_005182E0(void* p);
 void func_001F9E60(M8E5360* m);
-C_008621F8 func_008D0AE0(const C_008621F8& a, const C_008621F8& b);
-void Vec3_Normalize(C_008621F8* v);
-void func_001F94D0(C_008621F8* v, f32 f);
-C_008621F8 func_008D0870(const C_008621F8& a, const C_008621F8& b);
-void func_001F9D70(M8E5360* m, const C_008621F8& v);
+CVector_ENM_DAY func_008D0AE0(const CVector_ENM_DAY& a, const CVector_ENM_DAY& b);
+void Vec3_Normalize(CVector_ENM_DAY* v);
+void func_001F94D0(CVector_ENM_DAY* v, f32 f);
+CVector_ENM_DAY func_008D0870(const CVector_ENM_DAY& a, const CVector_ENM_DAY& b);
+void func_001F9D70(M8E5360* m, const CVector_ENM_DAY& v);
 void func_001FA090(M8E5360* m, f32 x, f32 y, f32 z);
 void func_008E2E80(UnkVirt_008E5360* o, s32 a);
 }
@@ -127,10 +127,10 @@ extern "C" void EnmSpinnerBase_CStateAttack_vfunc05_ENM_DAY(S8E5360* self) {
     self->unk5C += func_001EC4E0(func_001640A0(self));
     M8E5360 m;
     func_001FA490(&m, o->unk4D0);
-    C_008621F8 pos = func_001F9D00(&m);
+    CVector_ENM_DAY pos = func_001F9D00(&m);
     M8E5360 r = func_005182E0(D_00872CAC->v7());
     func_001F9E60(&r);
-    C_008621F8 d = func_008D0AE0(func_001F9D00(&r), pos);
+    CVector_ENM_DAY d = func_008D0AE0(func_001F9D00(&r), pos);
     Vec3_Normalize(&d);
     func_001F94D0(&d, 1.0f);
     func_001F9D70(&m, func_008D0870(pos, d));

@@ -1,8 +1,8 @@
 #include "common.h"
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 struct M9327E0 { f32 m[16]; };
 extern "C" void* func_000D6BD0(unsigned int n);
@@ -35,8 +35,8 @@ s32 func_002AF780(void* m, s32 a, M9327E0* b, s32 c, s32 d);
 void func_001FA490(M9327E0* d, const void* s);
 s32 func_0039CCA0(void* p, u32 id);
 void func_0039CCB0(void* p, s32 k, M9327E0* m, s32 a);
-C_008621F8 func_008CF2B0(const C_008621F8& v);
-void func_009397D0(CC_00938720* o, const C_008621F8& v);
+CVector_ENM_DAY func_008CF2B0(const CVector_ENM_DAY& v);
+void func_009397D0(CC_00938720* o, const CVector_ENM_DAY& v);
 void func_001FA500(M9327E0* d, const void* a, const M9327E0* b);
 void func_001FA090(M9327E0* m, f32 x, f32 y, f32 z);
 }
@@ -51,7 +51,7 @@ inline void* GetMgr9327E0() {
     }
     return D_00873234;
 }
-extern "C" void func_009327E0(O9327E0* self, s32 a, const C_008621F8& v, s32 c) {
+extern "C" void func_009327E0(O9327E0* self, s32 a, const CVector_ENM_DAY& v, s32 c) {
     u32 ids[2] = { D_00946138[0], D_00946158[0] };
     for (u32 i = 0; i < 2; i++) {
         CC_00938720** slot = &self->pAD8[i];

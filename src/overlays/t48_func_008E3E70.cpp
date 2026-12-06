@@ -67,15 +67,15 @@ struct UnkSharedPtr {
 };
 #endif
 struct CO_008D2510_008D3660 { u32 unk0, unk4, unk8; CO_008D2510_008D3660(u32 a); ~CO_008D2510_008D3660(); };
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8(const C_008621F8& o);
-    virtual ~C_008621F8() {}
-    bool operator!=(const C_008621F8& o) const { return x != o.x || y != o.y || z != o.z; }
+    CVector_ENM_DAY(const CVector_ENM_DAY& o);
+    virtual ~CVector_ENM_DAY() {}
+    bool operator!=(const CVector_ENM_DAY& o) const { return x != o.x || y != o.y || z != o.z; }
 };
-extern "C" void func_001F9760(C_008621F8* d, const C_008621F8* s);
-inline C_008621F8::C_008621F8(const C_008621F8& o) { func_001F9760(this, &o); }
+extern "C" void func_001F9760(CVector_ENM_DAY* d, const CVector_ENM_DAY* s);
+inline CVector_ENM_DAY::CVector_ENM_DAY(const CVector_ENM_DAY& o) { func_001F9760(this, &o); }
 struct Q4 {
     f32 x, y, z, w;
     Q4(const Q4& o) : x(o.x), y(o.y), z(o.z), w(o.w) {}
@@ -83,14 +83,14 @@ struct Q4 {
 struct M4 { u8 b[0x40]; };
 struct Obj {
     u8 pad0[0x520];
-    C_008621F8 unk520;
+    CVector_ENM_DAY unk520;
     Q4 unk530;
     u8 pad540[0x548 - 0x540];
     s32 unk548;
     u8 pad54C[0xA24 - 0x54C];
     u8 unkA24[0xAB0 - 0xA24];
-    C_008621F8 unkAB0;
-    C_008621F8 unkAC0;
+    CVector_ENM_DAY unkAB0;
+    CVector_ENM_DAY unkAC0;
     u8 padAD0[0xB00 - 0xAD0];
     s32 unkB00;
 };
@@ -98,9 +98,9 @@ class O8E3E70 {
 public:
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
     virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9();
-    virtual s32 v10(C_008621F8* a, C_008621F8* b);
+    virtual s32 v10(CVector_ENM_DAY* a, CVector_ENM_DAY* b);
     u8 pad4[0x60 - 0x4];
-    C_008621F8 unk60;
+    CVector_ENM_DAY unk60;
     u8 pad70[0x80 - 0x70];
     f32 unk80;
     f32 unk84;
@@ -108,23 +108,23 @@ public:
     s32 unk8C;
     s32 unk90;
     u8 pad94[0xA0 - 0x94];
-    C_008621F8 unkA0;
+    CVector_ENM_DAY unkA0;
 };
 extern "C" Obj* func_00164070(void* s);
-extern "C" C_008621F8 D_007C2DD0;
-extern "C" C_008621F8 D_0093DDF0;
-extern "C" C_008621F8 D_0093DE00;
+extern "C" CVector_ENM_DAY D_007C2DD0;
+extern "C" CVector_ENM_DAY D_0093DDF0;
+extern "C" CVector_ENM_DAY D_0093DE00;
 extern "C" u32 D_0093DE40[];
-extern "C" C_008621F8 func_008D0AE0(const C_008621F8& a, const C_008621F8& b);
-extern "C" C_008621F8 func_008CF260(const C_008621F8& a, const C_008621F8& b);
-extern "C" C_008621F8 func_008CF250(const C_008621F8& a, f32 f);
-extern "C" void Vec3_Normalize(C_008621F8* v);
-extern "C" s32 func_00279020(Obj* o, C_008621F8* v);
+extern "C" CVector_ENM_DAY func_008D0AE0(const CVector_ENM_DAY& a, const CVector_ENM_DAY& b);
+extern "C" CVector_ENM_DAY func_008CF260(const CVector_ENM_DAY& a, const CVector_ENM_DAY& b);
+extern "C" CVector_ENM_DAY func_008CF250(const CVector_ENM_DAY& a, f32 f);
+extern "C" void Vec3_Normalize(CVector_ENM_DAY* v);
+extern "C" s32 func_00279020(Obj* o, CVector_ENM_DAY* v);
 extern "C" s32 func_00279060(Obj* o, s32 a, s32 b, s32 c);
-extern "C" Q4 func_001F8AC0(const C_008621F8& axis, s32 a);
+extern "C" Q4 func_001F8AC0(const CVector_ENM_DAY& axis, s32 a);
 extern "C" void func_00278BB0(Obj* o, Q4* q);
 extern "C" M4 func_001F8A30(const Q4& q);
-extern "C" C_008621F8 func_008D5DE0(const M4& m, const C_008621F8& v);
+extern "C" CVector_ENM_DAY func_008D5DE0(const M4& m, const CVector_ENM_DAY& v);
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
 extern "C" f32 func_001640A0(O8E3E70* self);
 extern "C" f32 func_001EC4E0(f32 f);
@@ -142,7 +142,7 @@ extern "C" void EnmSpinnerBase_CStateMove2Points_vfunc05_ENM_DAY(O8E3E70* self) 
         o->unk548 += func_00279060(o, o->unk548, r, n);
     }
     Rot(o);
-    C_008621F8 t(D_007C2DD0);
+    CVector_ENM_DAY t(D_007C2DD0);
     if (self->v10(&self->unkA0, &t)) {
         if (self->unk84 <= 0.0f) {
             func_001620C0(o->unkA24, CO_008D2510_008D3660(D_0093DE40[0]), 0.0f);

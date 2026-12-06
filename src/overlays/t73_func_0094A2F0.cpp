@@ -2,16 +2,16 @@
  * motion selection, recovery); motion ids and field roles TENTATIVE. */
 #include "common.h"
 extern "C" void func_001F9760(void* d, const void* s);
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548(const C_00866548& o) { func_001F9760(this, &o); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(const CVector_ENM_NIGH& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct P594_0094A2F0 { char pad0[0x110]; f32 f110; };
 struct Owner_0094A2F0 {
     char pad0[0x520];
-    C_00866548 v520;
+    CVector_ENM_NIGH v520;
     char pad530[0x594 - 0x530];
     P594_0094A2F0* p594;
     char pad598[0x9EC - 0x598];
@@ -22,11 +22,11 @@ struct Owner_0094A2F0 {
     f32 fA68;
     f32 fA6C;
     char padA70[0xCB0 - 0xA70];
-    C_00866548 vCB0;
-    C_00866548 vCC0;
-    C_00866548 vCD0;
+    CVector_ENM_NIGH vCB0;
+    CVector_ENM_NIGH vCC0;
+    CVector_ENM_NIGH vCD0;
     char padCE0[0xD10 - 0xCE0];
-    C_00866548 vD10;
+    CVector_ENM_NIGH vD10;
     char padD20[0xD34 - 0xD20];
     s32 iD34;
     char padD38[0xD50 - 0xD38];
@@ -47,7 +47,7 @@ struct T_0094A2F0 {
     s32 state;
     s32 i68;
     s32 i6C;
-    C_00866548 v70;
+    CVector_ENM_NIGH v70;
 };
 extern "C" {
 extern f32 D_0087006C;
@@ -59,11 +59,11 @@ extern char D_0097F670[];
 extern char D_0097F678[];
 Owner_0094A2F0* func_00164070();
 f32* func_00164090(T_0094A2F0* s);
-C_00866548 func_008D2A00(const C_00866548& a, const C_00866548& b);
-f32 func_001F93B0(const C_00866548& v);
-f32 func_001F93A0(const C_00866548& v);
-void Vec3_Normalize(C_00866548& v);
-f32 func_001F96E0(const C_00866548& a, const C_00866548& b);
+CVector_ENM_NIGH func_008D2A00(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
+f32 func_001F93B0(const CVector_ENM_NIGH& v);
+f32 func_001F93A0(const CVector_ENM_NIGH& v);
+void Vec3_Normalize(CVector_ENM_NIGH& v);
+f32 func_001F96E0(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
 f32 func_0039C0D0(P594_0094A2F0* p);
 void func_0039C070(P594_0094A2F0* p, f32 f);
 s32 func_00922910(Owner_0094A2F0* o);
@@ -73,7 +73,7 @@ void func_0091CB80(Owner_0094A2F0* o, const char* n);
 void func_0091D790(Owner_0094A2F0* o, s32 a, s32 b, s32 c, s32 d, f32 f);
 void func_00922D30(Owner_0094A2F0* o, s32 id, s32 f, s32 h);
 char* func_002EF9B0();
-s32 func_00921960(Owner_0094A2F0* o, C_00866548* v, f32 f);
+s32 func_00921960(Owner_0094A2F0* o, CVector_ENM_NIGH* v, f32 f);
 s32 func_00922850(Owner_0094A2F0* o, f32 f);
 }
 inline bool Far_0094A2F0(Owner_0094A2F0* o) { f32 r = func_0039C0D0(o->p594); return o->p594->f110 > r - 10.0f; }
@@ -90,13 +90,13 @@ extern "C" void EnmCureMaster_CStateDamage_vfunc05_ENM_NIGH(T_0094A2F0* s) {
         case 0:
             if (s->i6C) {
                 s->f5C += dt;
-                C_00866548 d = func_008D2A00(o->v520, s->v70);
+                CVector_ENM_NIGH d = func_008D2A00(o->v520, s->v70);
                 d.y = 0.0f;
                 f32 r = o->fA68;
                 if (s->f5C > 1.0f || func_001F93B0(d) >= r * r) s->i6C = 0;
             }
             if (s->i6C) {
-                C_00866548 w(o->vCD0);
+                CVector_ENM_NIGH w(o->vCD0);
                 w.y = 0.0f;
                 Vec3_Normalize(w);
                 o->vCD0.x = w.x * o->fA6C;
@@ -106,7 +106,7 @@ extern "C" void EnmCureMaster_CStateDamage_vfunc05_ENM_NIGH(T_0094A2F0* s) {
             }
             break;
         case 1: {
-            C_00866548 v(o->vCD0);
+            CVector_ENM_NIGH v(o->vCD0);
             v.y = 0.0f;
             f32 len = func_001F93A0(v);
             s->f5C += dt;

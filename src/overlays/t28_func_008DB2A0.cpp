@@ -1,16 +1,16 @@
 #include "common.h"
 struct V3 { u8 raw[0xC]; };
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548();
-    C_00866548(const V3* in);
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH();
+    CVector_ENM_NIGH(const V3* in);
+    virtual ~CVector_ENM_NIGH() {}
 };
-extern "C" void func_001F94C0(C_00866548* v);
-extern "C" void func_00517E30(C_00866548* out, const V3* in);
-inline C_00866548::C_00866548() { func_001F94C0(this); }
-inline C_00866548::C_00866548(const V3* in) { func_00517E30(this, in); }
+extern "C" void func_001F94C0(CVector_ENM_NIGH* v);
+extern "C" void func_00517E30(CVector_ENM_NIGH* out, const V3* in);
+inline CVector_ENM_NIGH::CVector_ENM_NIGH() { func_001F94C0(this); }
+inline CVector_ENM_NIGH::CVector_ENM_NIGH(const V3* in) { func_00517E30(this, in); }
 struct Prm { u8 pad[0x10]; f32 f10; u8 pad14[0x20 - 0x14]; f32 f20; u8 pad24[0x64 - 0x24]; f32 f64; u8 pad68[0x80 - 0x68]; f32 f80; u8 pad84[0x90 - 0x84]; f32 f90; };
 struct GObj { u8 pad[0x40]; Prm* p40; };
 struct S {
@@ -37,10 +37,10 @@ struct S {
 };
 struct Ctx { u8 pad[8]; s32 f8; s32 fC; };
 extern "C" GObj* D_008732BC;
-extern "C" C_00866548 func_008D2A00(const void* a, const void* b);
-extern "C" C_00866548 func_008D0250(C_00866548* a, const C_00866548& b);
-extern "C" f32 func_001F93B0(C_00866548* v);
-extern "C" s32 func_008D2A30(S* s, C_00866548* v);
+extern "C" CVector_ENM_NIGH func_008D2A00(const void* a, const void* b);
+extern "C" CVector_ENM_NIGH func_008D0250(CVector_ENM_NIGH* a, const CVector_ENM_NIGH& b);
+extern "C" f32 func_001F93B0(CVector_ENM_NIGH* v);
+extern "C" s32 func_008D2A30(S* s, CVector_ENM_NIGH* v);
 extern "C" s32 func_008D2D30(S* s, s32 a, s32 b, s32 c);
 extern "C" void func_008D2DD0(S* s);
 extern "C" Prm* func_002ED320();
@@ -48,12 +48,12 @@ extern "C" s32 func_002F9570();
 extern "C" void func_008D4330(S* s, s32 a, s32 b, f32 k);
 extern "C" void func_008D4910(S* s, s32 a);
 extern "C" void CStateRunaway_vfunc01_ENM_NIGH(Ctx* c, S* s) {
-    C_00866548 v;
+    CVector_ENM_NIGH v;
     if (c->f8 == 0) {
         func_008D0250(&v, func_008D2A00(s->m1060, s->m520));
         if (func_001F93B0(&v) < 0.03999999538064003f) c->f8 = 1;
     } else {
-        func_008D0250(&v, func_008D2A00(&C_00866548(&s->v99C), s->m520));
+        func_008D0250(&v, func_008D2A00(&CVector_ENM_NIGH(&s->v99C), s->m520));
         s->f1054 = 1;
     }
     s32 r = func_008D2A30(s, &v);

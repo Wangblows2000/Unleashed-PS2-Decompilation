@@ -315,29 +315,29 @@ struct UnkObj1_008D2F10 {
 };
 #ifndef DEF_C_008621F8
 #define DEF_C_008621F8
-struct C_008621F8 {
+struct CVector_ENM_DAY {
 #if (76) - (64) > 0
     u8 pad1[(76) - (64)];
 #endif
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 #endif
 #ifndef DEF_C_008621F8
 #define DEF_C_008621F8
-struct C_008621F8 {
+struct CVector_ENM_DAY {
 #if (60) - (48) > 0
     u8 pad1[(60) - (48)];
 #endif
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 #endif
 #ifndef DEF_C_008621F8
 #define DEF_C_008621F8
-struct C_008621F8 {
+struct CVector_ENM_DAY {
 #if (44) - (32) > 0
     u8 pad1[(44) - (32)];
 #endif
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 #endif
 #ifndef DEF_C_00862268
@@ -347,15 +347,15 @@ struct Message_MsgDamage_ENM_DAY : CMessageTypeSet_ENM_DAY {
 #if (32) - (12 + 4) > 0
     u8 pad2[(32) - (12 + 4)];
 #endif
-    C_008621F8 m6;
+    CVector_ENM_DAY m6;
 #if (48) - (44 + 4) > 0
     u8 pad3[(48) - (44 + 4)];
 #endif
-    C_008621F8 m5;
+    CVector_ENM_DAY m5;
 #if (64) - (60 + 4) > 0
     u8 pad4[(64) - (60 + 4)];
 #endif
-    C_008621F8 m4;
+    CVector_ENM_DAY m4;
 #if (80) - (76 + 4) > 0
     u8 pad5[(80) - (76 + 4)];
 #endif
@@ -406,29 +406,29 @@ struct UnkObj1_008D6FD0 {
 };
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
-struct C_00866548 {
+struct CVector_ENM_NIGH {
 #if (76) - (64) > 0
     u8 pad1[(76) - (64)];
 #endif
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
-struct C_00866548 {
+struct CVector_ENM_NIGH {
 #if (60) - (48) > 0
     u8 pad1[(60) - (48)];
 #endif
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
-struct C_00866548 {
+struct CVector_ENM_NIGH {
 #if (44) - (32) > 0
     u8 pad1[(44) - (32)];
 #endif
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
 #ifndef DEF_C_00866698
@@ -438,15 +438,15 @@ struct Message_MsgDamage_ENM_NIGH : CMessageTypeSet_ENM_NIGH {
 #if (32) - (12 + 4) > 0
     u8 pad2[(32) - (12 + 4)];
 #endif
-    C_00866548 m6;
+    CVector_ENM_NIGH m6;
 #if (48) - (44 + 4) > 0
     u8 pad3[(48) - (44 + 4)];
 #endif
-    C_00866548 m5;
+    CVector_ENM_NIGH m5;
 #if (64) - (60 + 4) > 0
     u8 pad4[(64) - (60 + 4)];
 #endif
-    C_00866548 m4;
+    CVector_ENM_NIGH m4;
 #if (80) - (76 + 4) > 0
     u8 pad5[(80) - (76 + 4)];
 #endif
@@ -861,29 +861,29 @@ struct UnkObj1_00991370 {
 };
 #ifndef DEF_C_0086CAC8
 #define DEF_C_0086CAC8
-struct C_0086CAC8 {
+struct CVector_MORAY {
 #if (76) - (64) > 0
     u8 pad1[(76) - (64)];
 #endif
-    virtual ~C_0086CAC8() {}
+    virtual ~CVector_MORAY() {}
 };
 #endif
 #ifndef DEF_C_0086CAC8
 #define DEF_C_0086CAC8
-struct C_0086CAC8 {
+struct CVector_MORAY {
 #if (60) - (48) > 0
     u8 pad1[(60) - (48)];
 #endif
-    virtual ~C_0086CAC8() {}
+    virtual ~CVector_MORAY() {}
 };
 #endif
 #ifndef DEF_C_0086CAC8
 #define DEF_C_0086CAC8
-struct C_0086CAC8 {
+struct CVector_MORAY {
 #if (44) - (32) > 0
     u8 pad1[(44) - (32)];
 #endif
-    virtual ~C_0086CAC8() {}
+    virtual ~CVector_MORAY() {}
 };
 #endif
 #ifndef DEF_C_0086CB58
@@ -893,15 +893,15 @@ struct Message_MsgDamage_MORAY : CMessageTypeSet_MORAY {
 #if (32) - (12 + 4) > 0
     u8 pad2[(32) - (12 + 4)];
 #endif
-    C_0086CAC8 m6;
+    CVector_MORAY m6;
 #if (48) - (44 + 4) > 0
     u8 pad3[(48) - (44 + 4)];
 #endif
-    C_0086CAC8 m5;
+    CVector_MORAY m5;
 #if (64) - (60 + 4) > 0
     u8 pad4[(64) - (60 + 4)];
 #endif
-    C_0086CAC8 m4;
+    CVector_MORAY m4;
 #if (80) - (76 + 4) > 0
     u8 pad5[(80) - (76 + 4)];
 #endif

@@ -26,27 +26,27 @@ extern "C" void func_00517E30(void);
 extern "C" void func_00539F80(void);
 extern "C" void func_0067ECC8(void);
 extern "C" void func_006819D8(void);
-extern "C" void func_00992790(void);
+extern "C" void CVector_Construct2_LANCER(void);
 extern "C" void func_00993B40(void);
 extern "C" void func_00994CC0(void);
-extern "C" void func_00994EE0(void);
-extern "C" void func_00995060(void);
-extern "C" void func_009951E0(void);
-extern "C" void func_00995360(void);
-extern "C" void func_009954E0(void);
-extern "C" void func_00995660(void);
-extern "C" void func_009957E0(void);
-extern "C" void func_00995960(void);
+extern "C" void BossEggLancer_CStateFootWorkFV_MakeSharedPtr_LANCER_MakeFunction0_LANCER(void);
+extern "C" void BossEggLancer_CStateDrillAttack_MakeSharedPtr_LANCER_MakeFunction0_LANCER(void);
+extern "C" void BossEggLancer_CStateNapalmAttack_MakeSharedPtr_LANCER_MakeFunction0_LANCER(void);
+extern "C" void BossEggLancer_CStateWideLaserAttack_MakeSharedPtr_LANCER_MakeFunction0_LANCER(void);
+extern "C" void BossEggLancer_CStateFootWorkWV_MakeSharedPtr_LANCER_MakeFunction0_LANCER(void);
+extern "C" void BossEggLancer_CStateWallLaser_MakeSharedPtr_LANCER_MakeFunction0_LANCER(void);
+extern "C" void BossEggLancer_CStateWallCrash_MakeSharedPtr_LANCER_MakeFunction0_LANCER(void);
+extern "C" void BossEggLancer_CStateFootWorkTV_MakeSharedPtr_LANCER_MakeFunction0_LANCER(void);
 extern "C" void func_00995AE0(void);
-extern "C" void func_00995C60(void);
+extern "C" void BossEggLancer_CStateFootWorkQTE_MakeSharedPtr_LANCER_MakeFunction0_LANCER(void);
 extern "C" void func_00995DE0(void);
-extern "C" void func_00995F60(void);
-extern "C" void func_009960E0(void);
+extern "C" void BossEggLancer_CStateRockDamage_MakeSharedPtr_LANCER_MakeFunction0_LANCER(void);
+extern "C" void BossEggLancer_CStateDie_MakeSharedPtr_LANCER_MakeFunction0_LANCER(void);
 extern "C" void func_009968C0(void);
-extern "C" void func_00999020(void);
-extern "C" void func_0099C6A0(void);
+extern "C" void BossEggLancerNapalm_Construct_LANCER(void);
+extern "C" void CVector_Construct3_LANCER(void);
 #pragma schedule off
-extern "C" asm void func_00984030(void) {
+extern "C" asm void BossEggLancer_Construct_LANCER(void) {
     addiu sp, sp, -0x370
     daddu a2, zero, zero
     sd ra, 0x40(sp)
@@ -119,7 +119,7 @@ L0098408C:
     addiu a1, zero, 0x2D
     jal CSonicBossShotController_Construct
     addiu a0, s0, 0xBB0
-    jal func_0099C6A0
+    jal CVector_Construct3_LANCER
     addiu a0, s0, 0xC40
     addiu v1, zero, 0x1
     lui v0, 0x87
@@ -266,7 +266,7 @@ L0098408C:
     sw zero, 0x11A4(s0)
     sw v0, 0x11A8(s0)
     sw zero, 0x11AC(s0)
-    jal func_00992790
+    jal CVector_Construct2_LANCER
     sw zero, 0x11B4(s0)
     sw zero, 0x1220(s0)
     beqz s0, L009843B0
@@ -406,7 +406,7 @@ L00984598:
     lw a1, -0x2FD0(v0)
     jal func_00993B40
     addiu a0, sp, 0x350
-    jal func_00994EE0
+    jal BossEggLancer_CStateFootWorkFV_MakeSharedPtr_LANCER_MakeFunction0_LANCER
     addiu a0, sp, 0x1D0
     addiu a0, s0, 0xA60
     addiu a1, sp, 0x350
@@ -432,7 +432,7 @@ L009845F8:
     lw a1, -0x2FC0(v0)
     jal func_00993B40
     addiu a0, sp, 0x340
-    jal func_00995060
+    jal BossEggLancer_CStateDrillAttack_MakeSharedPtr_LANCER_MakeFunction0_LANCER
     addiu a0, sp, 0x1B0
     addiu a0, s0, 0xA60
     addiu a1, sp, 0x340
@@ -459,7 +459,7 @@ L00984658:
     lw s2, -0x2FB0(v0)
     jal func_00993B40
     daddu a1, s2, zero
-    jal func_009951E0
+    jal BossEggLancer_CStateNapalmAttack_MakeSharedPtr_LANCER_MakeFunction0_LANCER
     addiu a0, sp, 0x190
     addiu a0, s0, 0xA60
     addiu a1, sp, 0x330
@@ -485,7 +485,7 @@ L009846BC:
     lw a1, -0x2F98(v0)
     jal func_00993B40
     addiu a0, sp, 0x320
-    jal func_00995360
+    jal BossEggLancer_CStateWideLaserAttack_MakeSharedPtr_LANCER_MakeFunction0_LANCER
     addiu a0, sp, 0x170
     addiu a0, s0, 0xA60
     addiu a1, sp, 0x320
@@ -511,7 +511,7 @@ L0098471C:
     lw a1, -0x2F80(v0)
     jal func_00993B40
     addiu a0, sp, 0x310
-    jal func_009954E0
+    jal BossEggLancer_CStateFootWorkWV_MakeSharedPtr_LANCER_MakeFunction0_LANCER
     addiu a0, sp, 0x150
     addiu a0, s0, 0xA60
     addiu a1, sp, 0x310
@@ -537,7 +537,7 @@ L0098477C:
     lw a1, -0x2F68(v0)
     jal func_00993B40
     addiu a0, sp, 0x300
-    jal func_00995660
+    jal BossEggLancer_CStateWallLaser_MakeSharedPtr_LANCER_MakeFunction0_LANCER
     addiu a0, sp, 0x130
     addiu a0, s0, 0xA60
     addiu a1, sp, 0x300
@@ -563,7 +563,7 @@ L009847DC:
     lw a1, -0x2F50(v0)
     jal func_00993B40
     addiu a0, sp, 0x2F0
-    jal func_009957E0
+    jal BossEggLancer_CStateWallCrash_MakeSharedPtr_LANCER_MakeFunction0_LANCER
     addiu a0, sp, 0x110
     addiu a0, s0, 0xA60
     addiu a1, sp, 0x2F0
@@ -589,7 +589,7 @@ L0098483C:
     lw a1, -0x2F38(v0)
     jal func_00993B40
     addiu a0, sp, 0x2E0
-    jal func_00995960
+    jal BossEggLancer_CStateFootWorkTV_MakeSharedPtr_LANCER_MakeFunction0_LANCER
     addiu a0, sp, 0xF0
     addiu a0, s0, 0xA60
     addiu a1, sp, 0x2E0
@@ -641,7 +641,7 @@ L009848FC:
     lw a1, -0x2F08(v0)
     jal func_00993B40
     addiu a0, sp, 0x2C0
-    jal func_00995C60
+    jal BossEggLancer_CStateFootWorkQTE_MakeSharedPtr_LANCER_MakeFunction0_LANCER
     addiu a0, sp, 0xB0
     addiu a0, s0, 0xA60
     addiu a1, sp, 0x2C0
@@ -693,7 +693,7 @@ L009849BC:
     lw a1, -0x2EE0(v0)
     jal func_00993B40
     addiu a0, sp, 0x2A0
-    jal func_00995F60
+    jal BossEggLancer_CStateRockDamage_MakeSharedPtr_LANCER_MakeFunction0_LANCER
     addiu a0, sp, 0x70
     addiu a0, s0, 0xA60
     addiu a1, sp, 0x2A0
@@ -719,7 +719,7 @@ L00984A1C:
     lw a1, -0x2ED0(v0)
     jal func_00993B40
     addiu a0, sp, 0x290
-    jal func_009960E0
+    jal BossEggLancer_CStateDie_MakeSharedPtr_LANCER_MakeFunction0_LANCER
     addiu a0, sp, 0x50
     addiu a0, s0, 0xA60
     addiu a1, sp, 0x290
@@ -758,7 +758,7 @@ L00984AA4:
     addiu a0, zero, 0x6D0
     beql v0, zero, L00984AD0
     addu v1, s0, s1
-    jal func_00999020
+    jal BossEggLancerNapalm_Construct_LANCER
     daddu a0, v0, zero
     addu v1, s0, s1
 L00984AD0:

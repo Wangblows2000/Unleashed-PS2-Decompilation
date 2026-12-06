@@ -1,8 +1,8 @@
 #include "common.h"
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" void func_001FA490(void* d, const void* s);
 struct Mtx {
@@ -12,7 +12,7 @@ struct Mtx {
 struct O {
     char p0[0x9DC]; s32 f9DC;
     char p1[0x9F0 - 0x9E0]; void* f9F0;
-    char p2[0xCD0 - 0x9F4]; C_00866548 vCD0;
+    char p2[0xCD0 - 0x9F4]; CVector_ENM_NIGH vCD0;
     char p3[0xD74 - 0xCE0]; s32 fD74;
     char p4[0xDA4 - 0xD78]; s32 fDA4;
     char p5[0xDAC - 0xDA8]; s32 fDAC;
@@ -45,7 +45,7 @@ void func_0091D790(O* o, s32 a, s32 b, s32 c, f32 t, s32 d);
 void func_001FA0D0(Mtx* m, f32 x, f32 y, f32 z);
 void func_002F9510(void* p, O* o);
 }
-extern "C" C_00866548 func_008D0250(C_00866548* a, const C_00866548& b);
+extern "C" CVector_ENM_NIGH func_008D0250(CVector_ENM_NIGH* a, const CVector_ENM_NIGH& b);
 static inline void* Reg() {
     if (!D_00873234) {
         if (!D_00874144) {
@@ -63,7 +63,7 @@ extern "C" void EnmCureMaster_CStateSpawn_vfunc04_ENM_NIGH(St* st) {
     st->f8C = 1.5f;
     func_009219E0(o, D_0097F5F8);
     func_00921CA0(o, 0);
-    func_008D0250(&o->vCD0, *(C_00866548*)D_007C2DD0);
+    func_008D0250(&o->vCD0, *(CVector_ENM_NIGH*)D_007C2DD0);
     o->fD74 = 0;
     func_009211F0(o, D_0097F610);
     o->fDAC = 1;

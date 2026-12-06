@@ -1,10 +1,10 @@
 #include "common.h"
 struct H { char pad[4]; s16 sz; };
 struct V4 { f32 x, y, z, w; V4(f32 a, f32 b, f32 c, f32 d) : x(a), y(b), z(c), w(d) {} };
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x, y, z;
-    C_008621F8(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 struct BA { char pad[0x20]; };
@@ -24,7 +24,7 @@ extern "C" void* func_000D6BD0(int);
 extern "C" void* CCharacterProxy_Construct(void* o, BB* owner, void* shape, void* pos, void* rot, s32 f, void* d);
 extern "C" void func_00201C50(void* o, s32 a, void* b);
 extern "C" void func_00213000(void* o, f32 v);
-extern "C" void func_002115A0(void* o, const C_008621F8& v);
+extern "C" void func_002115A0(void* o, const CVector_ENM_DAY& v);
 extern "C" void func_00211700(void* o, void* d);
 extern "C" void func_008F1AD0(char* t) {
     if (*(void**)(t + 0xA80) == 0) {
@@ -44,7 +44,7 @@ extern "C" void func_008F1AD0(char* t) {
         *(void**)(t + 0xA80) = o;
         func_00201C50(o, 0x2002, D_008731BC);
         func_00213000(*(void**)(t + 0xA80), 0.1f);
-        func_002115A0(*(void**)(t + 0xA80), C_008621F8(0.0f, 0.0f, 0.0f));
+        func_002115A0(*(void**)(t + 0xA80), CVector_ENM_DAY(0.0f, 0.0f, 0.0f));
         func_00211700(*(void**)(t + 0xA80), D_007C2DC0);
     }
 }

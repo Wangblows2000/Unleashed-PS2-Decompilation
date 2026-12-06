@@ -69,18 +69,18 @@ struct UnkSharedPtr {
 struct SpObj { void* px; UnkSharedCount pn; };
 class CD_008D7720 { public: CD_008D7720(const CD_008D7720&); ~CD_008D7720(); char pad[0xC]; };
 extern "C" void func_001F9760(void* out, const void* in);
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548(const void* in) { func_001F9760(this, in); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(const void* in) { func_001F9760(this, in); }
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
 extern void* D_0097EF78[];
 extern void* D_0097EF90[];
 extern void* D_0097EFF0[];
 u8* func_00164070(void* p);
-s32 func_00405E90(const C_00866548& v, f32 k);
+s32 func_00405E90(const CVector_ENM_NIGH& v, f32 k);
 s32 func_00278A50(void* p);
 s32 func_002F9560();
 s32 func_002F9570();
@@ -94,7 +94,7 @@ SpObj func_001620C0(void* p, const CD_008D7720& a, f32 k);
 }
 extern "C" void EnmEggTyphoonNight_CStateTurn_vfunc05_ENM_NIGH(u8* self) {
     u8* o = func_00164070(self);
-    if (func_00405E90(C_00866548(o + 0x520), -10.0f) && *(s32*)(o + 0xAD0) == 0 && func_00278A50(o)) {
+    if (func_00405E90(CVector_ENM_NIGH(o + 0x520), -10.0f) && *(s32*)(o + 0xAD0) == 0 && func_00278A50(o)) {
         CD_008D7720 a = func_008D6760(D_0097EF90[0]);
         SpObj r = func_001620C0(o + 0xA20, a, 0.0f);
     } else if (func_002F9560()) {

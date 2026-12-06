@@ -15,9 +15,9 @@ extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_008F90D0 {
     u32 unk0[3];
 };
-struct C_008621F8 : W10SpMemData_008F90D0 {
-    C_008621F8() { func_001F94C0(this); }
-    virtual ~C_008621F8();
+struct CVector_ENM_DAY : W10SpMemData_008F90D0 {
+    CVector_ENM_DAY() { func_001F94C0(this); }
+    virtual ~CVector_ENM_DAY();
 };
 struct CC_00163E30 {
     CC_00163E30();
@@ -38,7 +38,7 @@ struct EnmEggFighterNormal_CStateMove : CStateMachine_EnmEggFighterNormal_CState
 };
 struct EnmEggFighterNormal_CStateChase : EnmEggFighterNormal_CStateMove {
     u8 pad70[0x6C];
-    C_008621F8 m70;
+    CVector_ENM_DAY m70;
 #if 144 - 0x80 > 0
     u8 tail[144 - 0x80];
 #endif
@@ -99,9 +99,9 @@ extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_009004E0 {
     u32 unk0[3];
 };
-struct C_008621F8 : W10SpMemData_009004E0 {
-    C_008621F8() { func_001F94C0(this); }
-    virtual ~C_008621F8();
+struct CVector_ENM_DAY : W10SpMemData_009004E0 {
+    CVector_ENM_DAY() { func_001F94C0(this); }
+    virtual ~CVector_ENM_DAY();
 };
 struct CC_00163E30 {
     CC_00163E30();
@@ -122,7 +122,7 @@ struct EnmEggFighterShield_CStateMove : CStateMachine_EnmEggFighterShield_CState
 };
 struct EnmEggFighterShield_CStateChase : EnmEggFighterShield_CStateMove {
     u8 pad70[0x6C];
-    C_008621F8 m70;
+    CVector_ENM_DAY m70;
 #if 128 - 0x80 > 0
     u8 tail[128 - 0x80];
 #endif
@@ -183,9 +183,9 @@ extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_0090C500 {
     u32 unk0[3];
 };
-struct C_008621F8 : W10SpMemData_0090C500 {
-    C_008621F8() { func_001F94C0(this); }
-    virtual ~C_008621F8();
+struct CVector_ENM_DAY : W10SpMemData_0090C500 {
+    CVector_ENM_DAY() { func_001F94C0(this); }
+    virtual ~CVector_ENM_DAY();
 };
 struct CC_00163E30 {
     CC_00163E30();
@@ -206,7 +206,7 @@ struct EnmEggFighterSword_CStateMove : CStateMachine_EnmEggFighterSword_CState {
 };
 struct EnmEggFighterSword_CStateChase : EnmEggFighterSword_CStateMove {
     u8 pad70[0x6C];
-    C_008621F8 m70;
+    CVector_ENM_DAY m70;
 #if 128 - 0x80 > 0
     u8 tail[128 - 0x80];
 #endif

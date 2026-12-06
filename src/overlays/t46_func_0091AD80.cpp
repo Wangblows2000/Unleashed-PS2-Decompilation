@@ -1,13 +1,13 @@
 #include "common.h"
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    C_008621F8(const C_008621F8& o);
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    CVector_ENM_DAY(const CVector_ENM_DAY& o);
+    virtual ~CVector_ENM_DAY() {}
 };
-extern "C" void func_001F9760(C_008621F8* d, const C_008621F8* s);
-inline C_008621F8::C_008621F8(const C_008621F8& o) { func_001F9760(this, &o); }
+extern "C" void func_001F9760(CVector_ENM_DAY* d, const CVector_ENM_DAY* s);
+inline CVector_ENM_DAY::CVector_ENM_DAY(const CVector_ENM_DAY& o) { func_001F9760(this, &o); }
 struct Cnt {
     long use_count_;
     long weak_count_;
@@ -64,10 +64,10 @@ static inline CC_008D38C0 make(Idx k) {
 }
 struct S { u8 p0[4]; u16 u4; u8 p6[0x20 - 6]; u8 u20[0x4D0 - 0x20]; u8 u4D0[0x10]; };
 struct X { s32 v; };
-class DV : public C_008621F8 { public: DV(); };
+class DV : public CVector_ENM_DAY { public: DV(); };
 extern "C" DV func_001F9D00(void* p);
 extern "C" u32 func_002A61B0(void* a, const CC_008D38C0& b);
-extern "C" SP Message_MsgDamage_ENM_DAY_MakeSharedPtr_ENM_DAY(const u32& m, const C_008621F8& a, const C_008621F8& b);
+extern "C" SP Message_MsgDamage_ENM_DAY_MakeSharedPtr_ENM_DAY(const u32& m, const CVector_ENM_DAY& a, const CVector_ENM_DAY& b);
 inline u32 getmask(Idx k) {
     CC_008D38C0 m;
     m = make(k);
@@ -77,8 +77,8 @@ extern "C" void InvokeTargetByIdWithFileLine(void* a, void* b, s32 c, s32 d, SP 
 extern "C" void func_0091B730(S* s);
 extern "C" s32 func_0091AD80(S* s, X* a) {
     if (s->u4 & 1) return 0;
-    C_008621F8 p(func_001F9D00(s->u4D0));
-    C_008621F8 z(0.0f, 0.0f, 0.0f);
+    CVector_ENM_DAY p(func_001F9D00(s->u4D0));
+    CVector_ENM_DAY z(0.0f, 0.0f, 0.0f);
     u32 mask = getmask(D_008731DC);
     {
         SP q = Message_MsgDamage_ENM_DAY_MakeSharedPtr_ENM_DAY(mask, p, z);

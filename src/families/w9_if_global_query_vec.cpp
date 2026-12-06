@@ -4,28 +4,28 @@
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0090A1C0 (108 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (TENTATIVE): if the global word D_008713BC is zero return -1; otherwise copy the vector at this+1312
-// into a local (class with vptr C_00866548 at +0xC whose constructor calls func_001F9760(this, src)) and return
+// into a local (class with vptr CVector_ENM_NIGH at +0xC whose constructor calls func_001F9760(this, src)) and return
 // func_002C5D30(arg, &v, 0, 0, 0.0f). Names UNKNOWN.
 // SYMBOL: func_0090A1C0
 #include "common.h"
-struct C_00866548;
-extern "C" void func_001F9760(C_00866548* self, const void* src);
-struct C_00866548 {
+struct CVector_ENM_NIGH;
+extern "C" void func_001F9760(CVector_ENM_NIGH* self, const void* src);
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    C_00866548(const void* s) { func_001F9760(this, s); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(const void* s) { func_001F9760(this, s); }
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
 extern u32 D_008713BC;
-s32 func_002C5D30(void* a, C_00866548* v, s32 b, s32 c, f32 t);
+s32 func_002C5D30(void* a, CVector_ENM_NIGH* v, s32 b, s32 c, f32 t);
 }
 extern "C" s32 func_0090A1C0(u8* self, void* arg) {
     if (!D_008713BC) {
         return -1;
     }
-    C_00866548 v(self + 1312);
+    CVector_ENM_NIGH v(self + 1312);
     return func_002C5D30(arg, &v, 0, 0, 0.0f);
 }
 #endif
@@ -33,28 +33,28 @@ extern "C" s32 func_0090A1C0(u8* self, void* arg) {
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00914400 (108 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template (TENTATIVE): if the global word D_008713BC is zero return -1; otherwise copy the vector at this+1312
-// into a local (class with vptr C_00866548 at +0xC whose constructor calls func_001F9760(this, src)) and return
+// into a local (class with vptr CVector_ENM_NIGH at +0xC whose constructor calls func_001F9760(this, src)) and return
 // func_002C5D30(arg, &v, 0, 0, 0.0f). Names UNKNOWN.
 // SYMBOL: func_00914400
 #include "common.h"
-struct C_00866548;
-extern "C" void func_001F9760(C_00866548* self, const void* src);
-struct C_00866548 {
+struct CVector_ENM_NIGH;
+extern "C" void func_001F9760(CVector_ENM_NIGH* self, const void* src);
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    C_00866548(const void* s) { func_001F9760(this, s); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(const void* s) { func_001F9760(this, s); }
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
 extern u32 D_008713BC;
-s32 func_002C5D30(void* a, C_00866548* v, s32 b, s32 c, f32 t);
+s32 func_002C5D30(void* a, CVector_ENM_NIGH* v, s32 b, s32 c, f32 t);
 }
 extern "C" s32 func_00914400(u8* self, void* arg) {
     if (!D_008713BC) {
         return -1;
     }
-    C_00866548 v(self + 1312);
+    CVector_ENM_NIGH v(self + 1312);
     return func_002C5D30(arg, &v, 0, 0, 0.0f);
 }
 #endif
@@ -62,28 +62,28 @@ extern "C" s32 func_00914400(u8* self, void* arg) {
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0095F8D0 (108 bytes) */
 #if FAMILY_INSTANCE == 2
 // Family template (TENTATIVE): if the global word D_008713BC is zero return -1; otherwise copy the vector at this+1312
-// into a local (class with vptr C_00866548 at +0xC whose constructor calls func_001F9760(this, src)) and return
+// into a local (class with vptr CVector_ENM_NIGH at +0xC whose constructor calls func_001F9760(this, src)) and return
 // func_002C5D30(arg, &v, 0, 0, 0.0f). Names UNKNOWN.
 // SYMBOL: func_0095F8D0
 #include "common.h"
-struct C_00866548;
-extern "C" void func_001F9760(C_00866548* self, const void* src);
-struct C_00866548 {
+struct CVector_ENM_NIGH;
+extern "C" void func_001F9760(CVector_ENM_NIGH* self, const void* src);
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    C_00866548(const void* s) { func_001F9760(this, s); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(const void* s) { func_001F9760(this, s); }
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
 extern u32 D_008713BC;
-s32 func_002C5D30(void* a, C_00866548* v, s32 b, s32 c, f32 t);
+s32 func_002C5D30(void* a, CVector_ENM_NIGH* v, s32 b, s32 c, f32 t);
 }
 extern "C" s32 func_0095F8D0(u8* self, void* arg) {
     if (!D_008713BC) {
         return -1;
     }
-    C_00866548 v(self + 1312);
+    CVector_ENM_NIGH v(self + 1312);
     return func_002C5D30(arg, &v, 0, 0, 0.0f);
 }
 #endif

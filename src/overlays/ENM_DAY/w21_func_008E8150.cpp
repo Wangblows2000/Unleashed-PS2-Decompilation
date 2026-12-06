@@ -87,9 +87,9 @@ struct CC_001F9D00 {
     u32 unk0, unk4, unk8;
     CC_001F9D00(const void* b);
 };
-struct C_008621F8 : CC_001F9D00 {
+struct CVector_ENM_DAY : CC_001F9D00 {
     virtual void unk_v0();
-    C_008621F8(const void* b) : CC_001F9D00(b) {}
+    CVector_ENM_DAY(const void* b) : CC_001F9D00(b) {}
 };
 extern u32 D_0093E788[];
 extern u32 D_0093E798[];
@@ -121,7 +121,7 @@ extern "C" void func_008E8150(W21Self* self, f32 dt) {
         func_00214F30(self->unkD0, self->unk520);
     }
     func_0023B010(self, self->unk4D0);
-    C_008621F8 t(self->unk4D0);
+    CVector_ENM_DAY t(self->unk4D0);
     func_00388EA0(self->unkA80, self->unk520);
     func_008E8780(self);
 }

@@ -1,8 +1,8 @@
 #include "common.h"
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" void func_001FA490(void* m, void* p);
 struct MD { char b[0x40]; MD(void* p) { func_001FA490(this, p); } };
@@ -34,12 +34,12 @@ void func_0090A1C0(void* o, s32 a);
 s32 func_00909E80(void* o);
 void func_00909EB0(void* o, s32 a, s32 b, s32 c, f32 k);
 void func_0090A050(void* o, s32 a);
-C_00866548 func_001F9D00(MD* m);
-C_00866548 func_001F9C80(MD* m);
-C_00866548 func_001F9CF0(MD* m);
-C_00866548 func_008D29B0(const C_00866548& a, f32 k);
-C_00866548 func_008D1D10(const C_00866548& a, const C_00866548& b);
-C_00866548 func_008D0250(void* d, const C_00866548& s);
+CVector_ENM_NIGH func_001F9D00(MD* m);
+CVector_ENM_NIGH func_001F9C80(MD* m);
+CVector_ENM_NIGH func_001F9CF0(MD* m);
+CVector_ENM_NIGH func_008D29B0(const CVector_ENM_NIGH& a, f32 k);
+CVector_ENM_NIGH func_008D1D10(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
+CVector_ENM_NIGH func_008D0250(void* d, const CVector_ENM_NIGH& s);
 void func_002F37D0(void* p);
 void func_00909450(void* o, void* p);
 u8* func_002EE080();

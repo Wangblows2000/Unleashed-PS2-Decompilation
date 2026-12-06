@@ -2,7 +2,7 @@
  "template": "src/templates/dtor_vptr10_base1.cpp",
  "template_sha256": "d412cc8a38c2462002500ff06e20f385463d964ed3feb8da33d0782ea5f38d5a",
  "generated_source": "src/families/dtor_vptr10_base1.cpp",
- "generated_source_sha256": "2691cd15bf23b567a3127b4ef703b217e69ef09fbfe07df48e25a4f1a2dabdae",
+ "generated_source_sha256": "0ee4957ab0f02de8168a0adc3158777e92c879b7967d255cf329386a5567c7da",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s",
@@ -15177,15 +15177,15 @@
    "module": "PS2ROOT/BIN/GAIA_2ND.BIN",
    "function": "0x00991A60",
    "size": 96,
-   "symbol": "__dt__10C_0086EEA0Fv",
+   "symbol": "__dt__56boost_detail_sp_counted_impl_p_CDarkGaiaSecondRockHitCamFv",
    "instance": 798,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086EEA0": "0x0086EEA0",
-    "__vt__10C_0086F030": "0x0086F030"
+    "__vt__37boost_detail_sp_counted_base_GAIA_2ND": "0x0086F030",
+    "__vt__56boost_detail_sp_counted_impl_p_CDarkGaiaSecondRockHitCam": "0x0086EEA0"
    },
    "original_bytes_sha256": "eb0a689eb34f08b49f73623dfbe5e63b3b5d0ef3cd8056568db7bb8b967cade0",
    "compiled_function_sha256": "57bceb92f7349a0d856365db8b8d036ad2718046fdc36170280957cb7d39c436",
@@ -15196,15 +15196,15 @@
    "module": "PS2ROOT/BIN/GAIA_2ND.BIN",
    "function": "0x00991AC0",
    "size": 96,
-   "symbol": "__dt__10C_0086EEC0Fv",
+   "symbol": "__dt__56boost_detail_sp_counted_impl_p_CDarkGaiaSecondOpenEyeCamFv",
    "instance": 799,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086EEC0": "0x0086EEC0",
-    "__vt__10C_0086F030": "0x0086F030"
+    "__vt__37boost_detail_sp_counted_base_GAIA_2ND": "0x0086F030",
+    "__vt__56boost_detail_sp_counted_impl_p_CDarkGaiaSecondOpenEyeCam": "0x0086EEC0"
    },
    "original_bytes_sha256": "5ca7e31c674aa43207e05b176b3e5402bc916738820506aef9b8ba7bb3f88085",
    "compiled_function_sha256": "57bceb92f7349a0d856365db8b8d036ad2718046fdc36170280957cb7d39c436",
@@ -15223,7 +15223,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__vt__10C_0086EEE0": "0x0086EEE0",
-    "__vt__10C_0086F030": "0x0086F030"
+    "__vt__37boost_detail_sp_counted_base_GAIA_2ND": "0x0086F030"
    },
    "original_bytes_sha256": "a7e1481bf0e97fb6b4a21809918b1accd65a9c03a32b0586fd4279c4a71e05fe",
    "compiled_function_sha256": "57bceb92f7349a0d856365db8b8d036ad2718046fdc36170280957cb7d39c436",
@@ -15242,7 +15242,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__vt__10C_0086EF00": "0x0086EF00",
-    "__vt__10C_0086F030": "0x0086F030"
+    "__vt__37boost_detail_sp_counted_base_GAIA_2ND": "0x0086F030"
    },
    "original_bytes_sha256": "4a3774b7dbd8e637983d4ebf1de89468e1192b655419ce7568595a6234d1453c",
    "compiled_function_sha256": "57bceb92f7349a0d856365db8b8d036ad2718046fdc36170280957cb7d39c436",
@@ -15253,15 +15253,15 @@
    "module": "PS2ROOT/BIN/GAIA_2ND.BIN",
    "function": "0x00991BE0",
    "size": 96,
-   "symbol": "__dt__10C_0086EF20Fv",
+   "symbol": "__dt__52boost_detail_sp_counted_impl_p_CSSonicFlyAtkStartCamFv",
    "instance": 802,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086EF20": "0x0086EF20",
-    "__vt__10C_0086F030": "0x0086F030"
+    "__vt__37boost_detail_sp_counted_base_GAIA_2ND": "0x0086F030",
+    "__vt__52boost_detail_sp_counted_impl_p_CSSonicFlyAtkStartCam": "0x0086EF20"
    },
    "original_bytes_sha256": "6c2b9940eb86ff9a8f9594171777bab8af20e3c2b1447cdd61a6d369e9eca538",
    "compiled_function_sha256": "57bceb92f7349a0d856365db8b8d036ad2718046fdc36170280957cb7d39c436",
@@ -15272,15 +15272,15 @@
    "module": "PS2ROOT/BIN/GAIA_2ND.BIN",
    "function": "0x00991C40",
    "size": 96,
-   "symbol": "__dt__10C_0086EF40Fv",
+   "symbol": "__dt__44boost_detail_sp_counted_impl_p_CSSonicFlyCamFv",
    "instance": 803,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086EF40": "0x0086EF40",
-    "__vt__10C_0086F030": "0x0086F030"
+    "__vt__37boost_detail_sp_counted_base_GAIA_2ND": "0x0086F030",
+    "__vt__44boost_detail_sp_counted_impl_p_CSSonicFlyCam": "0x0086EF40"
    },
    "original_bytes_sha256": "92166ee1c74c67bb364aea4599b716ab3c982bcab7c9d248adfa66c64ca7bfec",
    "compiled_function_sha256": "57bceb92f7349a0d856365db8b8d036ad2718046fdc36170280957cb7d39c436",
@@ -15298,8 +15298,8 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086F030": "0x0086F030",
-    "__vt__10C_0086F1B0": "0x0086F1B0"
+    "__vt__10C_0086F1B0": "0x0086F1B0",
+    "__vt__37boost_detail_sp_counted_base_GAIA_2ND": "0x0086F030"
    },
    "original_bytes_sha256": "3b472bbd358cdf97b3218845f33ffd238a9ba98c542af04cf3d119ba8e7f53d1",
    "compiled_function_sha256": "57bceb92f7349a0d856365db8b8d036ad2718046fdc36170280957cb7d39c436",
@@ -15317,8 +15317,8 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086F030": "0x0086F030",
-    "__vt__10C_0086F1D0": "0x0086F1D0"
+    "__vt__10C_0086F1D0": "0x0086F1D0",
+    "__vt__37boost_detail_sp_counted_base_GAIA_2ND": "0x0086F030"
    },
    "original_bytes_sha256": "2dee9ebbb86d381abcfa09fc5a0c0fc619cb80000baec51573e4c2bff8971bcd",
    "compiled_function_sha256": "57bceb92f7349a0d856365db8b8d036ad2718046fdc36170280957cb7d39c436",
@@ -15336,8 +15336,8 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086F030": "0x0086F030",
-    "__vt__10C_0086F1F0": "0x0086F1F0"
+    "__vt__10C_0086F1F0": "0x0086F1F0",
+    "__vt__37boost_detail_sp_counted_base_GAIA_2ND": "0x0086F030"
    },
    "original_bytes_sha256": "39633468cb51dbd7cb9c476e7d47f241009d0bb3dbf2a75f4eae99936d9a330f",
    "compiled_function_sha256": "57bceb92f7349a0d856365db8b8d036ad2718046fdc36170280957cb7d39c436",
@@ -15355,8 +15355,8 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086F030": "0x0086F030",
-    "__vt__10C_0086F210": "0x0086F210"
+    "__vt__10C_0086F210": "0x0086F210",
+    "__vt__37boost_detail_sp_counted_base_GAIA_2ND": "0x0086F030"
    },
    "original_bytes_sha256": "3ed2f964643494f8c4ba151c3339827ccbde676f6a0848f1652336d6c45e8536",
    "compiled_function_sha256": "57bceb92f7349a0d856365db8b8d036ad2718046fdc36170280957cb7d39c436",
@@ -15374,8 +15374,8 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086F030": "0x0086F030",
-    "__vt__10C_0086F230": "0x0086F230"
+    "__vt__10C_0086F230": "0x0086F230",
+    "__vt__37boost_detail_sp_counted_base_GAIA_2ND": "0x0086F030"
    },
    "original_bytes_sha256": "c0aecc061a504db596b15639edda2b8dbee829d2bb20fa8fa592e91a32429c84",
    "compiled_function_sha256": "57bceb92f7349a0d856365db8b8d036ad2718046fdc36170280957cb7d39c436",
@@ -15393,7 +15393,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086F030": "0x0086F030",
+    "__vt__37boost_detail_sp_counted_base_GAIA_2ND": "0x0086F030",
     "__vt__60boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateRoar": "0x0086F250"
    },
    "original_bytes_sha256": "0e4516cd6ef7112a02cf0d0f164ead38e9ad080e30c4ee7d8322ff196e1ee182",
@@ -15412,7 +15412,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086F030": "0x0086F030",
+    "__vt__37boost_detail_sp_counted_base_GAIA_2ND": "0x0086F030",
     "__vt__59boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateDie": "0x0086F270"
    },
    "original_bytes_sha256": "4164a84afef50632e5687e2bc12af393be051da10cd9e0702b8b8c3252cc1e29",
@@ -15431,7 +15431,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086F030": "0x0086F030",
+    "__vt__37boost_detail_sp_counted_base_GAIA_2ND": "0x0086F030",
     "__vt__64boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHit": "0x0086F290"
    },
    "original_bytes_sha256": "320f3b52f6167a6602ff606350e07580ba6c96bd0cf8943ce969cb750dfe30d2",
@@ -15450,7 +15450,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086F030": "0x0086F030",
+    "__vt__37boost_detail_sp_counted_base_GAIA_2ND": "0x0086F030",
     "__vt__69boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHitFront": "0x0086F2B0"
    },
    "original_bytes_sha256": "3208326bb2b5dfe6f98785e67795e35ec931bc2bbdac52999b6ff9319845f3e3",
@@ -15469,8 +15469,8 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086F030": "0x0086F030",
-    "__vt__10C_0086F2D0": "0x0086F2D0"
+    "__vt__10C_0086F2D0": "0x0086F2D0",
+    "__vt__37boost_detail_sp_counted_base_GAIA_2ND": "0x0086F030"
    },
    "original_bytes_sha256": "65b7cf9f459fead4d245efb1ba343977a7d5897f7d63571e6d4c06b9364301cf",
    "compiled_function_sha256": "57bceb92f7349a0d856365db8b8d036ad2718046fdc36170280957cb7d39c436",
@@ -15488,8 +15488,8 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086F030": "0x0086F030",
-    "__vt__10C_0086F2F0": "0x0086F2F0"
+    "__vt__10C_0086F2F0": "0x0086F2F0",
+    "__vt__37boost_detail_sp_counted_base_GAIA_2ND": "0x0086F030"
    },
    "original_bytes_sha256": "30dabd07b8cd0b467cea1c7ac74527bbabc03381180fb202e6d4bc28b14e9150",
    "compiled_function_sha256": "57bceb92f7349a0d856365db8b8d036ad2718046fdc36170280957cb7d39c436",
@@ -15507,7 +15507,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086F030": "0x0086F030",
+    "__vt__37boost_detail_sp_counted_base_GAIA_2ND": "0x0086F030",
     "__vt__63boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateAtkWait": "0x0086F310"
    },
    "original_bytes_sha256": "0528b5c538142687943b93f784f809288bc7e40fed1edbdb9f9d9c5b9764407c",
@@ -15526,7 +15526,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086F030": "0x0086F030",
+    "__vt__37boost_detail_sp_counted_base_GAIA_2ND": "0x0086F030",
     "__vt__60boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateWait": "0x0086F330"
    },
    "original_bytes_sha256": "8d7ebd3bdeae4a079deac74865e8ba1654ef2f2cb204fdb18e1de73127189c94",
@@ -15545,8 +15545,8 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086F030": "0x0086F030",
-    "__vt__10C_0086F350": "0x0086F350"
+    "__vt__10C_0086F350": "0x0086F350",
+    "__vt__37boost_detail_sp_counted_base_GAIA_2ND": "0x0086F030"
    },
    "original_bytes_sha256": "0d743236bb28848508ab80526b7b5c5246ad56d78710771b323bf16b09af4b69",
    "compiled_function_sha256": "57bceb92f7349a0d856365db8b8d036ad2718046fdc36170280957cb7d39c436",
@@ -15564,7 +15564,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086F030": "0x0086F030",
+    "__vt__37boost_detail_sp_counted_base_GAIA_2ND": "0x0086F030",
     "__vt__55boost_detail_sp_counted_impl_p_Message_MsgSetDeadHeight": "0x0086F380"
    },
    "original_bytes_sha256": "0651d7145009ab735f2f999772e4d104ecc6f168d41171135f93f6734dbbe12f",

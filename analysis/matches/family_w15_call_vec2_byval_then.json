@@ -2,7 +2,7 @@
  "template": "src/templates/w15_call_vec2_byval_then.cpp",
  "template_sha256": "99655c26a561f72b92ce931c34f16dba43f6c819ab2c3195d0ecf81334a2295c",
  "generated_source": "src/families/w15_call_vec2_byval_then.cpp",
- "generated_source_sha256": "05fc939b6b96581f3204dbe762d6e73fb0a8fe03e236602a615d7076ce560364",
+ "generated_source_sha256": "33d3ebd3cbe6e417983df96480f8e60bda298ab8b20de77f99de77244fb75393",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,7 +22,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "func_001F9760": "0x001F9760",
     "func_00921910": "0x00921910",
     "func_00921BB0": "0x00921BB0"

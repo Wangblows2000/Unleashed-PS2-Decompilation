@@ -1,11 +1,11 @@
 #include "common.h"
-class C_008621F8;
-extern "C" void func_00517E30(C_008621F8* v, const void* p);
-class C_008621F8 {
+class CVector_ENM_DAY;
+extern "C" void func_00517E30(CVector_ENM_DAY* v, const void* p);
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8(const void* p) { func_00517E30(this, p); }
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const void* p) { func_00517E30(this, p); }
+    virtual ~CVector_ENM_DAY() {}
 };
 struct Q931040 { f32 v[4]; Q931040() {} Q931040(const Q931040& o) { v[0] = o.v[0]; v[1] = o.v[1]; v[2] = o.v[2]; v[3] = o.v[3]; } };
 struct M931040 { f32 m[16]; };
@@ -76,22 +76,22 @@ void CStateMachineBase_Construct(void* p);
 void func_001F9760(void* d, const void* s);
 void DisplayerBase_Construct2(void* p);
 void CLCube_ConstructByKind(void* p, s32 a, s32 b);
-void func_001FA0B0(void* m, const C_008621F8& v);
+void func_001FA0B0(void* m, const CVector_ENM_DAY& v);
 Q931040 func_00516E40(const void* p);
 void func_001F9E80(void* m, const Q931040& q);
-void func_00278B40(void* p, const C_008621F8& v);
+void func_00278B40(void* p, const CVector_ENM_DAY& v);
 void func_00278BB0(void* p, const Q931040& q);
 M931040 func_001F8A30(const void* p);
-C_008621F8 func_001F9C80(const M931040& m);
-C_008621F8 func_008CF260(void* v, const C_008621F8& r);
+CVector_ENM_DAY func_001F9C80(const M931040& m);
+CVector_ENM_DAY func_008CF260(void* v, const CVector_ENM_DAY& r);
 s32 func_00279020(void* p, void* v);
 void func_001F80F0(void* p, void* q);
 void func_0067ECC8(void* p, s32 c, u32 n);
-C_008621F8 func_008E2590(void* a, void* b);
+CVector_ENM_DAY func_008E2590(void* a, void* b);
 void func_001FA490(M931040* d, const void* s);
 void func_001F9F50(M931040* m, s32 a);
 void func_001F94D0(void* v, f32 f);
-void func_001F92E0(void* v, const C_008621F8& r);
+void func_001F92E0(void* v, const CVector_ENM_DAY& r);
 void func_00932D10(void* p);
 }
 inline void* GetMgr() {
@@ -138,7 +138,7 @@ extern "C" u8* EnmEggFighterMissile_Construct_ENM_DAY(u8* p, Prm931040* a) {
     CLCube_ConstructByKind(p + 0xB14, 0, 1);
     BB* bb = (BB*)(SS*)p;
     func_00109F00(GetMgr(), 1, bb);
-    C_008621F8 t1(p + 0x99C);
+    CVector_ENM_DAY t1(p + 0x99C);
     Q931040 t2 = func_00516E40(p + 0x9A8);
     func_001FA0B0(p + 0x4D0, t1);
     func_001F9E80(p + 0x4D0, t2);
@@ -157,7 +157,7 @@ extern "C" u8* EnmEggFighterMissile_Construct_ENM_DAY(u8* p, Prm931040* a) {
         func_001F9F50(&mt, (s32)(182.044449f * *(f32*)(p + 0x9F8)));
         func_008CF260(p + 0xAB0, func_001F9C80(mt));
         func_001F94D0(p + 0xAB0, *(f32*)(p + 0x9FC));
-        func_001F92E0(p + 0xAB0, C_008621F8(p + 0x99C));
+        func_001F92E0(p + 0xAB0, CVector_ENM_DAY(p + 0x99C));
     }
     func_00932D10(p);
     *(f32*)(p + 0xB24) = 16.0f;

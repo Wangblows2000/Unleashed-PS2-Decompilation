@@ -5,12 +5,12 @@ struct V4 {
     f32 x, y, z, w;
     V4(f32 a, f32 b, f32 c) : x(a), y(b), z(c), w(0.0f) {}
 };
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x; f32 y; f32 z;
-    C_00866548(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_ENM_NIGH() {}
 };
-typedef C_00866548 V;
+typedef CVector_ENM_NIGH V;
 struct Base0 { u8 pad[0x20]; };
 struct Owner { u8 tag; };
 struct S93F050 : public Base0, public Owner {

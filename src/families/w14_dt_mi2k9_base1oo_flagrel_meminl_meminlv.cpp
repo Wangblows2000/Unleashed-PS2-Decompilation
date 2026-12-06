@@ -7,7 +7,7 @@
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: shared-flag
 // release (u8 flag at +3952; global count D_0087423C; func_008D7790(&D_009837E0) when it reaches zero; global u8 D_00874238
 // cleared; flag cleared). Members: +3956 of class CStateMachine_EnmThunderMaster (vptr +0, inline empty destructor) : CD_008E44F0 (out of
-// line, flags 0); +4048 of class C_00866548 (vptr at +4060 absolute, inline empty destructor, no base).
+// line, flags 0); +4048 of class CVector_ENM_NIGH (vptr at +4060 absolute, inline empty destructor, no base).
 // Class names are placeholders.
 // SYMBOL: __dt__16EnmThunderMasterFv
 #include "common.h"
@@ -53,9 +53,9 @@ struct CStateMachine_EnmThunderMaster : CD_008E44F0 {
 #endif
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     u8 unk0[W14PAD(4060 - 4048)];
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
 struct EnmThunderMaster : CD_00920B30 {
@@ -64,7 +64,7 @@ struct EnmThunderMaster : CD_00920B30 {
     u8 pad1[W14PAD(3956 - 3952 - 1)];
     CStateMachine_EnmThunderMaster m1;
     u8 pad2[W14PAD(4048 - 3956 - 4)];
-    C_00866548 m2;
+    CVector_ENM_NIGH m2;
     virtual ~EnmThunderMaster();
 };
 EnmThunderMaster::~EnmThunderMaster() {

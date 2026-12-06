@@ -96,9 +96,9 @@ struct CC_008CF260 {
     u32 unk0, unk4, unk8;
     CC_008CF260(void* a, const void* b);
 };
-struct C_008621F8 : CC_008CF260 {
+struct CVector_ENM_DAY : CC_008CF260 {
     virtual void unk_v0();
-    C_008621F8(void* a, const void* b) : CC_008CF260(a, b) {}
+    CVector_ENM_DAY(void* a, const void* b) : CC_008CF260(a, b) {}
 };
 extern u8 D_007C2DD0[];
 extern u32 D_0093DE88[];
@@ -112,14 +112,14 @@ extern "C" void EnmSpinnerBase_CStateFindMoveLinear_vfunc04_ENM_DAY(W21Self* sel
     }
     self->unk8C = 0;
     self->unk80 = e->unk9E4;
-    C_008621F8 t1(self->unk70, e->unkAD0);
+    CVector_ENM_DAY t1(self->unk70, e->unkAD0);
     self->unk88 = self->unk80;
     self->unk90 = 0;
     f32 a = e->unk9FC;
     if (a == 90.0f || a == 270.0f) {
         self->unk90 = 1;
     }
-    C_008621F8 t2(e->unkAB0, D_007C2DD0);
+    CVector_ENM_DAY t2(e->unkAB0, D_007C2DD0);
     e->unkA98 = 0;
     func_008E2E80(e, 2);
 }

@@ -1,19 +1,19 @@
 #include "common.h"
 inline void* operator new(unsigned int, void* p) { return p; }
 extern "C" void* func_0013EAD0(u32 n);
-class C_0084B1E0 {
+class SQRefCounted {
 public:
-    C_0084B1E0() : _uiRef(0), _weakref(0) {}
-    virtual ~C_0084B1E0();
+    SQRefCounted() : _uiRef(0), _weakref(0) {}
+    virtual ~SQRefCounted();
     u32 _uiRef; void* _weakref;
     virtual void Release();
 };
-union SQObjectValue { C_0084B1E0* pRefCounted; f32 fFloat; };
+union SQObjectValue { SQRefCounted* pRefCounted; f32 fFloat; };
 #define ISREFCOUNTED(t) ((t) & 0x08000000)
 struct SQObjectPtr {
     u32 _type; SQObjectValue _unVal;
     SQObjectPtr() { _type = 0x01000001; _unVal.pRefCounted = 0; }
-    SQObjectPtr(C_0084B1E0* p, u32 t) { _type = t; _unVal.pRefCounted = p; if (ISREFCOUNTED(_type)) _unVal.pRefCounted->_uiRef++; }
+    SQObjectPtr(SQRefCounted* p, u32 t) { _type = t; _unVal.pRefCounted = p; if (ISREFCOUNTED(_type)) _unVal.pRefCounted->_uiRef++; }
     ~SQObjectPtr() { if (ISREFCOUNTED(_type) && (--_unVal.pRefCounted->_uiRef == 0)) _unVal.pRefCounted->Release(); }
     SQObjectPtr& operator=(const SQObjectPtr& obj) {
         u32 tOldType; SQObjectValue unOldVal;
@@ -27,7 +27,7 @@ struct SQObjectPtr {
 struct sqvector { void* _vals; u32 _size; u32 _allocated; sqvector() { _vals = 0; _size = 0; _allocated = 0; } };
 struct SQSharedState { char pad[0x3C]; void* _gc_chain; };
 extern "C" void func_00149E70(void* chain, void* c);
-class SQCollectable : public C_0084B1E0 {
+class SQCollectable : public SQRefCounted {
 public:
     SQCollectable* _next; SQCollectable* _prev; SQSharedState* _sharedstate;
     SQCollectable() {}
@@ -55,7 +55,7 @@ inline SQNativeClosure* NCCreate(SQSharedState* ss, void* f) {
     return nc;
 }
 struct SQRegFunction { const char* name; void* f; s32 nparamscheck; const char* typemask; };
-extern "C" C_0084B1E0* func_0013EB80(SQSharedState* ss, const char* s, s32 len);
+extern "C" SQRefCounted* func_0013EB80(SQSharedState* ss, const char* s, s32 len);
 extern "C" s32 func_001458A0(sqvector* tc, const char* mask);
 extern "C" void func_0014B7D0(CC_SQTable* t, const SQObjectPtr& k, const SQObjectPtr& v);
 extern "C" CC_SQTable* func_00145AF0(SQSharedState* ss, SQRegFunction* funcz) {

@@ -10,10 +10,10 @@ public:
     virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23();
     virtual void* v24();
 };
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct Mtx { char b[0x40]; };
 struct Q2 { f32 x, y, z, w; };
@@ -51,8 +51,8 @@ void func_00921BE0(u8* o, s32 a);
 void func_00278B20(u8* o, void* v);
 void func_00278B80(u8* o, void* q);
 Mtx func_001F8A30(void* p);
-C_00866548 func_008D0240(const Mtx& m, void* v);
-C_00866548 func_008D0250(void* a, const void* b);
+CVector_ENM_NIGH func_008D0240(const Mtx& m, void* v);
+CVector_ENM_NIGH func_008D0250(void* a, const void* b);
 s32 func_00921850(u8* o, void* p);
 Q2 func_001F8AC0(void* axis, s32 a);
 void func_00278BB0(u8* o, const Q2& q);

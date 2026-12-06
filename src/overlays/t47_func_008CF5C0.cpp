@@ -1,11 +1,11 @@
 #include "common.h"
-class C_008621F8;
-extern "C" void func_00517E30(C_008621F8* v, const void* p);
-class C_008621F8 {
+class CVector_ENM_DAY;
+extern "C" void func_00517E30(CVector_ENM_DAY* v, const void* p);
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8(const void* p) { func_00517E30(this, p); }
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const void* p) { func_00517E30(this, p); }
+    virtual ~CVector_ENM_DAY() {}
 };
 struct Q8CF5C0 { f32 v[4]; };
 struct BA { char pad[0x20]; };
@@ -36,14 +36,14 @@ void CStateMachineBase_Construct(void* p);
 void func_001F94C0(void* v);
 void func_001F9760(void* d, const void* s);
 void CLCube_ConstructByKind(void* p, s32 a, s32 b);
-void func_001FA0B0(void* m, const C_008621F8& v);
+void func_001FA0B0(void* m, const CVector_ENM_DAY& v);
 Q8CF5C0 func_00516E40(const void* p);
 void func_001F9E80(void* m, const Q8CF5C0& q);
 void func_00278B20(void* p, void* q);
 void func_00278B80(void* p, void* q);
 void func_00279180(void* p);
-void func_00278400(void* o, void* p, const C_008621F8& v, const Q8CF5C0& q, f32 f);
-void func_001F80F0(void* p, const C_008621F8& v);
+void func_00278400(void* o, void* p, const CVector_ENM_DAY& v, const Q8CF5C0& q, f32 f);
+void func_001F80F0(void* p, const CVector_ENM_DAY& v);
 }
 inline void* GetMgr() {
     if (!D_00872D88) {
@@ -79,18 +79,18 @@ extern "C" u8* EnmEggTyphoon_Construct_ENM_DAY(u8* p, Prm8CF5C0* a) {
     *(s32*)(p + 0xA8C) = 0;
     CLCube_ConstructByKind(p + 0xA90, 0, 1);
     EnmEggTyphoon_CEggTyphoonParam_Construct_ENM_DAY(p + 0xAB0);
-    C_008621F8 w(p + 0x99C);
+    CVector_ENM_DAY w(p + 0x99C);
     Q8CF5C0 q = func_00516E40(p + 0x9A8);
     BB* bb = (BB*)(SS*)p;
     func_00109ED0(GetMgr(), bb);
-    func_001FA0B0(p + 0x4D0, C_008621F8(p + 0x99C));
+    func_001FA0B0(p + 0x4D0, CVector_ENM_DAY(p + 0x99C));
     func_001F9E80(p + 0x4D0, func_00516E40(p + 0x9A8));
     func_00278B20(p, p + 0x99C);
     func_00278B80(p, p + 0x9A8);
     func_00278A30(p, *(f32*)(p + 0x9C4));
     func_00278B10(p, 1.0f, 1.0f, 1.0f);
     *(u32*)p = D_00872908;
-    func_001F80F0(p, C_008621F8(p + 0x99C));
+    func_001F80F0(p, CVector_ENM_DAY(p + 0x99C));
     func_008D1EF0(p);
     return p;
 }

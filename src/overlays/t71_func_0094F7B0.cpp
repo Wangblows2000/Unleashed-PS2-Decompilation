@@ -1,8 +1,8 @@
 #include "common.h"
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct M40 { char b[0x40]; };
 class UnkVirt_0094F7B0 {
@@ -41,11 +41,11 @@ UnkVirt_0094F7B0* func_00164070(void* p);
 f32* func_00164090(void* p);
 u8* func_002EF640();
 void func_001FA490(M40* d, const void* s);
-C_00866548 func_001F9D00(const M40* m);
-C_00866548 func_001F9CF0(const M40* m);
-C_00866548 func_008D29B0(const C_00866548& a, f32 k);
-C_00866548 func_008D1D10(const C_00866548& a, const C_00866548& b);
-void func_001F9D70(M40* m, const C_00866548& v);
+CVector_ENM_NIGH func_001F9D00(const M40* m);
+CVector_ENM_NIGH func_001F9CF0(const M40* m);
+CVector_ENM_NIGH func_008D29B0(const CVector_ENM_NIGH& a, f32 k);
+CVector_ENM_NIGH func_008D1D10(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
+void func_001F9D70(M40* m, const CVector_ENM_NIGH& v);
 void func_0092C160(void* p, s32 a, s32 b, s32 c, s32 d, f32 k);
 s32 func_00922910(void* p);
 s32 func_00921960(void* p, void* q, f32 k);

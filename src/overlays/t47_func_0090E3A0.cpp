@@ -1,9 +1,9 @@
 #include "common.h"
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_ENM_DAY() {}
 };
 struct Q90E3A0 { f32 x, y, z, w; Q90E3A0() {} Q90E3A0(const Q90E3A0&); };
 struct BA { char pad[0x20]; };
@@ -31,38 +31,38 @@ struct O90E3A0 {
 extern "C" {
 extern void* D_00872FD0;
 void func_0090E700(O90E3A0* o);
-C_008621F8 func_008D0870(const C_008621F8& a, const C_008621F8& b);
+CVector_ENM_DAY func_008D0870(const CVector_ENM_DAY& a, const CVector_ENM_DAY& b);
 s32 func_00680488();
-C_008621F8 func_001F9D00(const void* m);
+CVector_ENM_DAY func_001F9D00(const void* m);
 Q90E3A0 func_001F8B90(const void* m);
 void func_001F88E0(Q90E3A0* q);
-void func_00277C60(O90E3A0* o, s32 a, s32 b, s32 c, const C_008621F8& d, const C_008621F8& e, const Q90E3A0& f, s32 g);
+void func_00277C60(O90E3A0* o, s32 a, s32 b, s32 c, const CVector_ENM_DAY& d, const CVector_ENM_DAY& e, const Q90E3A0& f, s32 g);
 void func_002156D0(void* p, f32 f);
 void func_00215630(void* p, s32 a);
 void func_00201C80(void* p, s32 a);
-void func_002151C0(void* p, const C_008621F8& a, const C_008621F8& b);
-void func_00215510(void* p, const C_008621F8& a);
+void func_002151C0(void* p, const CVector_ENM_DAY& a, const CVector_ENM_DAY& b);
+void func_00215510(void* p, const CVector_ENM_DAY& a);
 void func_0023AF60(O90E3A0* o, s32 a);
 void func_002F72F0(void* p, s32 a, O90E3A0* o);
 void func_002F71D0(void* p, s32 a, BB* b);
 void CVector_Destruct56(void* p, s32 a);
 }
-extern "C" void func_0090E3A0(O90E3A0* self, const C_008621F8& p, f32 f) {
+extern "C" void func_0090E3A0(O90E3A0* self, const CVector_ENM_DAY& p, f32 f) {
     if (self->i9A0) {
         func_0090E700(self);
         self->f9BC = f;
-        C_008621F8 a = func_008D0870(p, C_008621F8(0.0f, 45.0f, 0.0f));
+        CVector_ENM_DAY a = func_008D0870(p, CVector_ENM_DAY(0.0f, 45.0f, 0.0f));
         a.y += (f32)(func_00680488() % 20);
-        C_008621F8 b = func_001F9D00(self->v4D0);
+        CVector_ENM_DAY b = func_001F9D00(self->v4D0);
         Q90E3A0 q = func_001F8B90(self->v4D0);
         func_001F88E0(&q);
-        func_00277C60(self, 1, self->i9B4, self->i990, b, C_008621F8(1.0f, 1.0f, 1.0f), q, 0);
+        func_00277C60(self, 1, self->i9B4, self->i990, b, CVector_ENM_DAY(1.0f, 1.0f, 1.0f), q, 0);
         func_002156D0(self->pD0, 5.0f);
         func_00215630(self->pD0, 2);
         self->pD0->v3(D_00872FD0);
         func_00201C80(self->pD0, 0x2001);
         func_002151C0(self->pD0, a, b);
-        func_00215510(self->pD0, C_008621F8(3.0f + (f32)(func_00680488() % 3), 5.0f + (f32)(func_00680488() % 5), 3.0f + (f32)(func_00680488() % 3)));
+        func_00215510(self->pD0, CVector_ENM_DAY(3.0f + (f32)(func_00680488() % 3), 5.0f + (f32)(func_00680488() % 5), 3.0f + (f32)(func_00680488() % 3)));
         func_0023AF60(self, self->i9B8);
         func_002F72F0(self->p994, 0, self);
         BB* bb = (BB*)(SS*)self;

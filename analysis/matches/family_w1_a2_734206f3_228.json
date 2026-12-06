@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_734206f3_228.cpp",
  "template_sha256": "7ef3d708c11646a0cc1c7db9290bba55bd25e7815ce141bc4a378814c7d4d7b0",
  "generated_source": "src/families/w1_a2_734206f3_228.cpp",
- "generated_source_sha256": "9a63b5916d63c1d496a12e83874dec38902faeccb20e500e1446e1dfea159165",
+ "generated_source_sha256": "8a838d87c74d0c296a25d92f47916144d81456f5c7f3117f2d7c0170c1dec349",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -183,7 +183,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "__vt__16CMessage_ENM_DAY": "0x00862350",
     "__vt__23CMessageTypeSet_ENM_DAY": "0x00862308",
     "__vt__25Message_MsgDamage_ENM_DAY": "0x00862268"
@@ -204,7 +204,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__17CMessage_ENM_NIGH": "0x00866758",
     "__vt__24CMessageTypeSet_ENM_NIGH": "0x00866708",
     "__vt__26Message_MsgDamage_ENM_NIGH": "0x00866698"
@@ -309,7 +309,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086CAC8": "0x0086CAC8",
+    "__vt__13CVector_MORAY": "0x0086CAC8",
     "__vt__14CMessage_MORAY": "0x0086CA98",
     "__vt__21CMessageTypeSet_MORAY": "0x0086CA88",
     "__vt__23Message_MsgDamage_MORAY": "0x0086CB58"

@@ -2,17 +2,17 @@
 #include "common.h"
 extern "C" void func_001F94C0(void* v);
 extern "C" void func_001F9760(void* v, void* src);
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x; f32 y; f32 z;
-    C_00866548() { func_001F94C0(this); }
-    C_00866548(C_00866548& o) { func_001F9760(this, &o); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH() { func_001F94C0(this); }
+    CVector_ENM_NIGH(CVector_ENM_NIGH& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" u8* D_00872F48;
-extern "C" C_00866548 func_008D0250(void* a, void* b);
+extern "C" CVector_ENM_NIGH func_008D0250(void* a, void* b);
 extern "C" u8* func_002F8B80(f32 f);
-extern "C" C_00866548 func_008D2AF0(u8* arg) {
-    C_00866548 v;
+extern "C" CVector_ENM_NIGH func_008D2AF0(u8* arg) {
+    CVector_ENM_NIGH v;
     if (*(u8*)(arg + 0xA13)) {
         func_008D0250(&v, func_002F8B80(1.0f));
     } else {

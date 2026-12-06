@@ -1,9 +1,9 @@
 #include "common.h"
 extern "C" void func_001F9760(void* d, const void* s);
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x; f32 y; f32 z;
-    C_00866548(const C_00866548& o) { func_001F9760(this, &o); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(const CVector_ENM_NIGH& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_NIGH() {}
 };
 class UnkVirt_0095E660 {
 public:
@@ -17,7 +17,7 @@ public:
 };
 struct S : public UnkVirt_0095E660 {
     char pad0[0x520 - 0x20];
-    C_00866548 v520;
+    CVector_ENM_NIGH v520;
     char pad1[0x99C - 0x530];
     char m99C[0xA2C - 0x99C];
     s32 fA2C;
@@ -35,15 +35,15 @@ void func_001F7C00(S* s, s32 a);
 void func_0023B0D0(S* s, s32 a);
 void func_0023B010(S* s, void* m);
 void func_00278B20(S* s, void* p);
-f32 func_001F94F0(const C_00866548* a, const C_00866548* b);
+f32 func_001F94F0(const CVector_ENM_NIGH* a, const CVector_ENM_NIGH* b);
 }
-extern "C" C_00866548 func_0095ED10(S* s);
+extern "C" CVector_ENM_NIGH func_0095ED10(S* s);
 extern "C" s32 func_0095E660(S* s) {
     if (D_00873108) {
         *(u16*)((char*)s + 4) |= 1;
         return 0;
     }
-    C_00866548 v(s->v520);
+    CVector_ENM_NIGH v(s->v520);
     if (s->bB20 == 1) {
         if (!(u8)func_00278A00(s)) return 0;
         if (!func_00405CD0(s->mC28)) return 0;

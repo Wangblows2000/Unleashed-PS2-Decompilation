@@ -9,17 +9,17 @@
 #include "common.h"
 #ifndef DEF_C_008621F8
 #define DEF_C_008621F8
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x;
     f32 y;
     f32 z;
-    C_008621F8(const C_008621F8& o);
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const CVector_ENM_DAY& o);
+    virtual ~CVector_ENM_DAY() {}
 };
 #endif
-extern "C" const C_008621F8 D_007C2DD0;
-extern "C" void func_009325D0(void* s, void* x, const C_008621F8& v);
-extern "C" void func_009327E0(void* s, void* x, const C_008621F8& v);
+extern "C" const CVector_ENM_DAY D_007C2DD0;
+extern "C" void func_009325D0(void* s, void* x, const CVector_ENM_DAY& v);
+extern "C" void func_009327E0(void* s, void* x, const CVector_ENM_DAY& v);
 extern "C" void func_009324D0(void* s, u8 k, void* x) {
     switch (k) {
     case 0:

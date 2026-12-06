@@ -3,12 +3,12 @@
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008D7850 (112 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: this->vslot26(1, 1, 0, 0.2f); func_008CF260(tmp, this+N0, D_007C2DD0) (16-byte class C_008621F8 discarded); if (this->wN1 == 1) this->wN2 = 0.
+// Family template: this->vslot26(1, 1, 0, 0.2f); func_008CF260(tmp, this+N0, D_007C2DD0) (16-byte class CVector_ENM_DAY discarded); if (this->wN1 == 1) this->wN2 = 0.
 // SYMBOL: func_008D7850
 #include "common.h"
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 struct W22Base_008D7850 { u8 unk0[0x1C]; };
@@ -41,8 +41,8 @@ struct W22V_008D7850 : W22Base_008D7850 {
     virtual void unk_v25();
     virtual void unk_v26(s32 a, s32 b, s32 c, f32 d);
 };
-extern "C" const C_008621F8 D_007C2DD0;
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
+extern "C" const CVector_ENM_DAY D_007C2DD0;
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
 extern "C" void func_008D7850(W22V_008D7850* self) {
     self->unk_v26(1, 1, 0, 0.2f);
     func_008CF260((u8*)self + 2672, D_007C2DD0);

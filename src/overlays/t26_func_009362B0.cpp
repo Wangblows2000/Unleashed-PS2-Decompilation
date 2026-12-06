@@ -7,13 +7,13 @@ struct M40 {
     M40(const M40& o) { func_001FA490(this, &o); }
     M40& operator=(const M40& o) { func_001FA490(this, &o); return *this; }
 };
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x; f32 y; f32 z;
-    C_00866548(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    C_00866548(const C_00866548* o) { func_001F9760(this, o); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    CVector_ENM_NIGH(const CVector_ENM_NIGH* o) { func_001F9760(this, o); }
+    virtual ~CVector_ENM_NIGH() {}
 };
-typedef C_00866548 V;
+typedef CVector_ENM_NIGH V;
 struct P9362B0 { u8 on; u8 pad1[0x1F]; V pos; u8 pad30[0x60]; };
 struct S9362B0 { u8 pad0[0x1F0]; u8 model[0x20]; u8 u210[0x40]; P9362B0 parts[0x20]; };
 extern "C" const M40 D_007C2DE0;

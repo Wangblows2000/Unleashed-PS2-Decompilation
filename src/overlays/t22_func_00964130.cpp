@@ -1,7 +1,7 @@
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x; f32 y; f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct O { char pad0[0x9F0]; f32 f9F0; f32 f9F4; char pad1[0xA64 - 0x9F8]; s32 fA64; char pad2[0xA90 - 0xA68]; char mA90[0x10]; };
 struct Self { char pad[0x5C]; s32 f5C; s32 f60; s32 f64; f32 f68; s32 f6C; s32 f70; };
@@ -12,7 +12,7 @@ f32 func_0095FAF0(O* o, f32 a, f32 b);
 void func_0095F6F0(O* o, s32 a, s32 b, s32 c, f32 f);
 void func_0095F8D0(O* o, s32 a, s32 b);
 }
-extern "C" C_00866548 func_008D0250(void* a, void* b);
+extern "C" CVector_ENM_NIGH func_008D0250(void* a, void* b);
 extern "C" void EnmReckLess_CStateEscape_vfunc04_ENM_NIGH(Self* self) {
     O* o = func_00164070();
     self->f68 = func_0095FAF0(o, o->f9F0, o->f9F4);

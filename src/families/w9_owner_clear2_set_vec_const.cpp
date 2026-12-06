@@ -4,19 +4,19 @@
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008ED870 (68 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (TENTATIVE): owner = func_00164070(state); owner->unk3044 = 0; owner->unk3028 = 0;
-// func_008D0250(owner + 2848, D_007A7090) (constant vector; result, vptr C_00866548 at +0xC, discarded). Names UNKNOWN.
+// func_008D0250(owner + 2848, D_007A7090) (constant vector; result, vptr CVector_ENM_NIGH at +0xC, discarded). Names UNKNOWN.
 // SYMBOL: EnmDarkFloatCannon_CStateDamage_vfunc06_ENM_NIGH
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
-extern C_00866548 D_007A7090;
+extern CVector_ENM_NIGH D_007A7090;
 u8* func_00164070(void* state);
-C_00866548 func_008D0250(void* dst, const C_00866548& v);
+CVector_ENM_NIGH func_008D0250(void* dst, const CVector_ENM_NIGH& v);
 }
 extern "C" void EnmDarkFloatCannon_CStateDamage_vfunc06_ENM_NIGH(void* state) {
     u8* o = func_00164070(state);
@@ -29,19 +29,19 @@ extern "C" void EnmDarkFloatCannon_CStateDamage_vfunc06_ENM_NIGH(void* state) {
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009037A0 (68 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template (TENTATIVE): owner = func_00164070(state); owner->unk3044 = 0; owner->unk3028 = 0;
-// func_008D0250(owner + 2848, D_007A7090) (constant vector; result, vptr C_00866548 at +0xC, discarded). Names UNKNOWN.
+// func_008D0250(owner + 2848, D_007A7090) (constant vector; result, vptr CVector_ENM_NIGH at +0xC, discarded). Names UNKNOWN.
 // SYMBOL: EnmThunderFloat_CStateDamage_vfunc06_ENM_NIGH
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
-extern C_00866548 D_007A7090;
+extern CVector_ENM_NIGH D_007A7090;
 u8* func_00164070(void* state);
-C_00866548 func_008D0250(void* dst, const C_00866548& v);
+CVector_ENM_NIGH func_008D0250(void* dst, const CVector_ENM_NIGH& v);
 }
 extern "C" void EnmThunderFloat_CStateDamage_vfunc06_ENM_NIGH(void* state) {
     u8* o = func_00164070(state);

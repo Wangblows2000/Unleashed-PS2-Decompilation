@@ -1,7 +1,7 @@
 #include "common.h"
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x, y, z;
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 struct M { f32 m[16]; };
 struct Q { f32 x, y, z, w; Q() {} Q(const Q& o) : x(o.x), y(o.y), z(o.z), w(o.w) {} };
@@ -20,7 +20,7 @@ extern "C" void* D_00872FCC;
 extern "C" void* D_00873000;
 extern "C" u32 D_0093CCC8[];
 extern "C" void func_001F7BD0(S* s, s32 a, s32 b);
-extern "C" C_008621F8 func_001F9D00(void* m);
+extern "C" CVector_ENM_DAY func_001F9D00(void* m);
 struct R { u8 p[0x50]; volatile s32 u50; };
 extern "C" R* func_001F8060(S* s);
 extern "C" void* func_000F01E0(void* a, s32 b);
@@ -30,8 +30,8 @@ extern "C" M func_001FA500(const M& a, const M& b);
 extern "C" void func_001FA490(M* d, const M& s);
 extern "C" Q func_001F8B90(const M& m);
 extern "C" void func_001F9E80(M* m, Q q);
-extern "C" C_008621F8 func_001F9C80(void* m);
-extern "C" C_008621F8 func_008CF260(void* a, const C_008621F8& b);
+extern "C" CVector_ENM_DAY func_001F9C80(void* m);
+extern "C" CVector_ENM_DAY func_008CF260(void* a, const CVector_ENM_DAY& b);
 extern "C" void func_008D53D0(S* s);
 extern "C" H* func_00552A30(void* h, int sz, int tag);
 extern "C" H* hkpCapsuleShape_Construct(H* p, V4* a, V4* b, f32 r);

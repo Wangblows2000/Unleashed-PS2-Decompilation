@@ -1,11 +1,11 @@
 #include "common.h"
-struct C_0086CAC8 {
+struct CVector_MORAY {
     f32 x, y, z;
-    virtual ~C_0086CAC8() {}
+    virtual ~CVector_MORAY() {}
 };
 struct M { u8 b[64]; };
 struct Q { f32 x, y, z, w; };
-struct CC_00999A10 { Q q; C_0086CAC8 a; f32 f20; f32 f24; CC_00999A10(); };
+struct CC_00999A10 { Q q; CVector_MORAY a; f32 f20; f32 f24; CC_00999A10(); };
 extern "C" void* func_000D6BD0(unsigned int);
 struct CC_00999D50 {
     u8 pad[0x230];
@@ -19,11 +19,11 @@ extern "C" void func_001F9EC0(M*, s32);
 extern "C" void func_001F9FE0(M*, s32);
 extern "C" void func_001F9F50(M*, s32);
 extern "C" Q func_001F8B90(const M*);
-extern "C" C_0086CAC8 func_00984220(C_0086CAC8*, const C_0086CAC8*);
+extern "C" CVector_MORAY func_00984220(CVector_MORAY*, const CVector_MORAY*);
 struct S { u8 p0[0x20]; CC_00999D50* arr[24]; u32 u80; };
-extern "C" void func_009A1590(S* s, const C_0086CAC8* v, f32 x);
+extern "C" void func_009A1590(S* s, const CVector_MORAY* v, f32 x);
 extern "C" void func_009A1740(S* s);
-extern "C" void func_009A1390(S* s, const C_0086CAC8* v, f32 x, f32 y) {
+extern "C" void func_009A1390(S* s, const CVector_MORAY* v, f32 x, f32 y) {
     func_009A1590(s, v, x);
     if (s->u80 >= 24) func_009A1740(s);
     for (u32 i = 0; i < 24; i++) {

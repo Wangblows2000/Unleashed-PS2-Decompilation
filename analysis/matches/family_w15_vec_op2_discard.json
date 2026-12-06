@@ -2,7 +2,7 @@
  "template": "src/templates/w15_vec_op2_discard.cpp",
  "template_sha256": "1d2553fec7084acc7053efc4029b500dcec4ad3b7dee06d1c65ec87bde9ee355",
  "generated_source": "src/families/w15_vec_op2_discard.cpp",
- "generated_source_sha256": "da4aa6dfca14264e004d21d51e3f53db06b72fc1a0fb3eb22b4c3d7fbec1ac1b",
+ "generated_source_sha256": "5ccaee610a75267ace84790b571c83e7323bf1814427352288786b73ca98850e",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,7 +22,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "func_008CF260": "0x008CF260"
    },
    "original_bytes_sha256": "fba6bc2bb7edeef8e1e0e65c1c6b556c4c95d290259ef4b4a211a7b4b03388f6",

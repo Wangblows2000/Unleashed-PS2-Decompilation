@@ -1,39 +1,39 @@
 #include "common.h"
-class C_008621F8;
-extern "C" void func_001F94C0(C_008621F8* v);
-extern "C" void func_001F9760(C_008621F8* v, const C_008621F8* s);
-class C_008621F8 {
+class CVector_ENM_DAY;
+extern "C" void func_001F94C0(CVector_ENM_DAY* v);
+extern "C" void func_001F9760(CVector_ENM_DAY* v, const CVector_ENM_DAY* s);
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8() { func_001F94C0(this); }
-    C_008621F8(const C_008621F8& s) { func_001F9760(this, &s); }
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY() { func_001F94C0(this); }
+    CVector_ENM_DAY(const CVector_ENM_DAY& s) { func_001F9760(this, &s); }
+    virtual ~CVector_ENM_DAY() {}
 };
 struct O91FBD0 {
     u8 pad0[0xCB0];
-    C_008621F8 vCB0;
+    CVector_ENM_DAY vCB0;
     u8 padCC0[0xCE0 - 0xCC0];
-    C_008621F8 vCE0;
-    C_008621F8 vCF0;
+    CVector_ENM_DAY vCE0;
+    CVector_ENM_DAY vCF0;
     u8 padD00[0xD10 - 0xD00];
     f32 fD10, fD14, fD18;
 };
 extern "C" {
-f32 func_001F93A0(const C_008621F8& v);
-f32 func_001F9300(const C_008621F8& a, const C_008621F8& b);
-C_008621F8 func_008CF260(C_008621F8* d, const C_008621F8& s);
-void func_001F94D0(C_008621F8* v, f32 f);
-void func_001F92F0(C_008621F8* v, const C_008621F8* w);
-C_008621F8 func_008D0870(const C_008621F8& a, const C_008621F8& b);
-C_008621F8 func_0091F990(O91FBD0* o, C_008621F8 a, C_008621F8 b);
-C_008621F8 func_0091FAB0(O91FBD0* o, C_008621F8 a, C_008621F8 b);
+f32 func_001F93A0(const CVector_ENM_DAY& v);
+f32 func_001F9300(const CVector_ENM_DAY& a, const CVector_ENM_DAY& b);
+CVector_ENM_DAY func_008CF260(CVector_ENM_DAY* d, const CVector_ENM_DAY& s);
+void func_001F94D0(CVector_ENM_DAY* v, f32 f);
+void func_001F92F0(CVector_ENM_DAY* v, const CVector_ENM_DAY* w);
+CVector_ENM_DAY func_008D0870(const CVector_ENM_DAY& a, const CVector_ENM_DAY& b);
+CVector_ENM_DAY func_0091F990(O91FBD0* o, CVector_ENM_DAY a, CVector_ENM_DAY b);
+CVector_ENM_DAY func_0091FAB0(O91FBD0* o, CVector_ENM_DAY a, CVector_ENM_DAY b);
 }
 extern "C" void func_0091FBD0(O91FBD0* self) {
-    C_008621F8 a(self->vCE0);
-    C_008621F8 b(self->vCF0);
-    C_008621F8 c(self->vCF0);
+    CVector_ENM_DAY a(self->vCE0);
+    CVector_ENM_DAY b(self->vCF0);
+    CVector_ENM_DAY c(self->vCF0);
     f32 s = 0.25f;
-    C_008621F8 d;
+    CVector_ENM_DAY d;
     if (func_001F93A0(a) < 0.4f) {
         func_001F94C0(&d);
         s += 0.05f;

@@ -3,19 +3,19 @@
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008DF8C0 (120 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template (TENTATIVE): d = func_008D2A00(target, this + 0x520) (vector, vptr C_00866548 at +0xC);
+// Family template (TENTATIVE): d = func_008D2A00(target, this + 0x520) (vector, vptr CVector_ENM_NIGH at +0xC);
 // this->unk3004 += func_008DF980(this, this->unk3004, func_008DF940(this, &d), lim); func_008DF9D0(this). Names UNKNOWN.
 // SYMBOL: func_008DF8C0
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
-C_00866548 func_008D2A00(void* target, void* pos);
-s32 func_008DF940(void* self, C_00866548* d);
+CVector_ENM_NIGH func_008D2A00(void* target, void* pos);
+s32 func_008DF940(void* self, CVector_ENM_NIGH* d);
 s32 func_008DF980(void* self, s32 cur, s32 want, s32 lim);
 void func_008DF9D0(void* self);
 }
@@ -24,7 +24,7 @@ struct W9TurnA {
     s32 angle;
 };
 extern "C" void func_008DF8C0(W9TurnA* self, void* target, s32 lim) {
-    C_00866548 d = func_008D2A00(target, (u8*)self + 0x520);
+    CVector_ENM_NIGH d = func_008D2A00(target, (u8*)self + 0x520);
     s32 want = func_008DF940(self, &d);
     self->angle += func_008DF980(self, self->angle, want, lim);
     func_008DF9D0(self);
@@ -33,19 +33,19 @@ extern "C" void func_008DF8C0(W9TurnA* self, void* target, s32 lim) {
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00912610 (120 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template (TENTATIVE): d = func_008D2A00(target, this + 0x520) (vector, vptr C_00866548 at +0xC);
+// Family template (TENTATIVE): d = func_008D2A00(target, this + 0x520) (vector, vptr CVector_ENM_NIGH at +0xC);
 // this->unk4408 += func_009126D0(this, this->unk4408, func_00912690(this, &d), lim); func_00912720(this). Names UNKNOWN.
 // SYMBOL: func_00912610
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
-C_00866548 func_008D2A00(void* target, void* pos);
-s32 func_00912690(void* self, C_00866548* d);
+CVector_ENM_NIGH func_008D2A00(void* target, void* pos);
+s32 func_00912690(void* self, CVector_ENM_NIGH* d);
 s32 func_009126D0(void* self, s32 cur, s32 want, s32 lim);
 void func_00912720(void* self);
 }
@@ -54,7 +54,7 @@ struct W9TurnA {
     s32 angle;
 };
 extern "C" void func_00912610(W9TurnA* self, void* target, s32 lim) {
-    C_00866548 d = func_008D2A00(target, (u8*)self + 0x520);
+    CVector_ENM_NIGH d = func_008D2A00(target, (u8*)self + 0x520);
     s32 want = func_00912690(self, &d);
     self->angle += func_009126D0(self, self->angle, want, lim);
     func_00912720(self);

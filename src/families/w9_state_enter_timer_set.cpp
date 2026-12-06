@@ -4,20 +4,20 @@
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00948D50 (132 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: enemy state enter handler (TENTATIVE): owner = func_00164070(state); state->unk70 = 0;
-// func_008D0250(&state->unk60, owner + 0xCB0) returns a 16-byte object by value (vptr C_00866548 at +0xC, trivially
+// func_008D0250(&state->unk60, owner + 0xCB0) returns a 16-byte object by value (vptr CVector_ENM_NIGH at +0xC, trivially
 // destroyed); func_001F94D0(&state->unk60, owner->unk9E0); func_001F92E0(&state->unk60, owner + 0x520);
 // func_0091D790(owner, 30, 1, 0, 0, 0.2f). Names UNKNOWN.
 // SYMBOL: EnmCureMaster_CStateFindMoveLinear_vfunc04_ENM_NIGH
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
 u8* func_00164070(void* state);
-C_00866548 func_008D0250(void* timer, void* src);
+CVector_ENM_NIGH func_008D0250(void* timer, void* src);
 void func_001F94D0(void* timer, f32 t);
 void func_001F92E0(void* timer, void* src);
 void func_0091D790(void* owner, s32 id, s32 a, s32 b, s32 c, f32 t);
@@ -35,20 +35,20 @@ extern "C" void EnmCureMaster_CStateFindMoveLinear_vfunc04_ENM_NIGH(u8* state) {
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0094D6E0 (132 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: enemy state enter handler (TENTATIVE): owner = func_00164070(state); state->unk70 = 0;
-// func_008D0250(&state->unk60, owner + 0xCB0) returns a 16-byte object by value (vptr C_00866548 at +0xC, trivially
+// func_008D0250(&state->unk60, owner + 0xCB0) returns a 16-byte object by value (vptr CVector_ENM_NIGH at +0xC, trivially
 // destroyed); func_001F94D0(&state->unk60, owner->unk9E0); func_001F92E0(&state->unk60, owner + 0x520);
 // func_0092C160(owner, 30, 1, 0, 0, 0.2f). Names UNKNOWN.
 // SYMBOL: EnmFireMaster_CStateFindMoveLinear_vfunc04_ENM_NIGH
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
 u8* func_00164070(void* state);
-C_00866548 func_008D0250(void* timer, void* src);
+CVector_ENM_NIGH func_008D0250(void* timer, void* src);
 void func_001F94D0(void* timer, f32 t);
 void func_001F92E0(void* timer, void* src);
 void func_0092C160(void* owner, s32 id, s32 a, s32 b, s32 c, f32 t);
@@ -66,20 +66,20 @@ extern "C" void EnmFireMaster_CStateFindMoveLinear_vfunc04_ENM_NIGH(u8* state) {
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00953430 (132 bytes) */
 #if FAMILY_INSTANCE == 2
 // Family template: enemy state enter handler (TENTATIVE): owner = func_00164070(state); state->unk70 = 0;
-// func_008D0250(&state->unk60, owner + 0xCB0) returns a 16-byte object by value (vptr C_00866548 at +0xC, trivially
+// func_008D0250(&state->unk60, owner + 0xCB0) returns a 16-byte object by value (vptr CVector_ENM_NIGH at +0xC, trivially
 // destroyed); func_001F94D0(&state->unk60, owner->unk9E0); func_001F92E0(&state->unk60, owner + 0x520);
 // func_00925AE0(owner, 30, 1, 0, 0, 0.2f). Names UNKNOWN.
 // SYMBOL: EnmSpookyMaster_CStateFindMoveLinear_vfunc04_ENM_NIGH
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
 u8* func_00164070(void* state);
-C_00866548 func_008D0250(void* timer, void* src);
+CVector_ENM_NIGH func_008D0250(void* timer, void* src);
 void func_001F94D0(void* timer, f32 t);
 void func_001F92E0(void* timer, void* src);
 void func_00925AE0(void* owner, s32 id, s32 a, s32 b, s32 c, f32 t);
@@ -97,20 +97,20 @@ extern "C" void EnmSpookyMaster_CStateFindMoveLinear_vfunc04_ENM_NIGH(u8* state)
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00957DC0 (132 bytes) */
 #if FAMILY_INSTANCE == 3
 // Family template: enemy state enter handler (TENTATIVE): owner = func_00164070(state); state->unk70 = 0;
-// func_008D0250(&state->unk60, owner + 0xCB0) returns a 16-byte object by value (vptr C_00866548 at +0xC, trivially
+// func_008D0250(&state->unk60, owner + 0xCB0) returns a 16-byte object by value (vptr CVector_ENM_NIGH at +0xC, trivially
 // destroyed); func_001F94D0(&state->unk60, owner->unk9E0); func_001F92E0(&state->unk60, owner + 0x520);
 // func_00932160(owner, 30, 1, 0, 0, 0.2f). Names UNKNOWN.
 // SYMBOL: EnmThunderMaster_CStateFindMoveLinear_vfunc04_ENM_NIGH
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
 u8* func_00164070(void* state);
-C_00866548 func_008D0250(void* timer, void* src);
+CVector_ENM_NIGH func_008D0250(void* timer, void* src);
 void func_001F94D0(void* timer, f32 t);
 void func_001F92E0(void* timer, void* src);
 void func_00932160(void* owner, s32 id, s32 a, s32 b, s32 c, f32 t);

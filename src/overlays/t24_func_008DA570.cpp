@@ -1,15 +1,15 @@
 #include "common.h"
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 struct CD_DisplayerBase { char b[0x2C]; ~CD_DisplayerBase(); };
 class UnkRef0_008DA570 { public: virtual ~UnkRef0_008DA570(); };
 class UnkRef_008DA570 : public UnkRef0_008DA570 { public: u16 u4; s16 u6; };
 class UnkM_008DA570 { public: virtual void a0(); virtual void a1(); };
-struct UnkQB_008DA570 { u8 pad[0x10]; C_008621F8 a; };
-struct UnkQ_008DA570 : public UnkQB_008DA570 { u8 pad20[0x60 - 0x20]; C_008621F8 b, c; };
+struct UnkQB_008DA570 { u8 pad[0x10]; CVector_ENM_DAY a; };
+struct UnkQ_008DA570 : public UnkQB_008DA570 { u8 pad20[0x60 - 0x20]; CVector_ENM_DAY b, c; };
 extern "C" void func_008D4320(void* p);
 struct T24G { s8 f; s32 n; };
 extern T24G D_00873FA4;
@@ -37,8 +37,8 @@ public:
     char p2[0xF20 - 0xF00];
     CD_DisplayerBase mf20;
     UnkRef_008DA570* pf4c;
-    C_008621F8 mf50;
-    C_008621F8 mf60;
+    CVector_ENM_DAY mf50;
+    CVector_ENM_DAY mf60;
     void Unreg() {
         if (ue70) {
             if (D_00873FA4.n > 0) {

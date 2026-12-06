@@ -4,27 +4,27 @@
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00938DC0 (152 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: func_000D2990(this + 1520, this, 2, D_0093C218, 0x10003E8); then
-// func_008CF260(this + 1584, func_008CF260(this + 1600, func_008D0870(func_002791F0(this), D_00946BF0))) with every C_008621F8
+// func_008CF260(this + 1584, func_008CF260(this + 1600, func_008D0870(func_002791F0(this), D_00946BF0))) with every CVector_ENM_DAY
 // result a temporary (final result discarded). Seed ENM_DAY 0x00938DC0. Names UNKNOWN.
-// C_008621F8 is the vector class (vtable C_008621F8 in ENM_DAY/main; overlays carry their own copy).
+// CVector_ENM_DAY is the vector class (vtable CVector_ENM_DAY in ENM_DAY/main; overlays carry their own copy).
 // SYMBOL: func_00938DC0
 #include "common.h"
 #ifndef DEF_C_008621F8
 #define DEF_C_008621F8
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x;
     f32 y;
     f32 z;
-    C_008621F8(const C_008621F8& o);
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const CVector_ENM_DAY& o);
+    virtual ~CVector_ENM_DAY() {}
 };
 #endif
 extern "C" void func_000D2990(void* a, void* s, s32 n, void* d, s32 f);
 extern "C" u8 D_0093C218[];
-extern "C" C_008621F8 func_002791F0(void* s);
-extern "C" C_008621F8 func_008D0870(const C_008621F8& a, const C_008621F8& b);
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& v);
-extern "C" const C_008621F8 D_00946BF0;
+extern "C" CVector_ENM_DAY func_002791F0(void* s);
+extern "C" CVector_ENM_DAY func_008D0870(const CVector_ENM_DAY& a, const CVector_ENM_DAY& b);
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& v);
+extern "C" const CVector_ENM_DAY D_00946BF0;
 extern "C" void func_00938DC0(u8* s) {
     func_000D2990(s + 1520, s, 2, D_0093C218, 0x10003E8);
     func_008CF260(s + 1584, func_008CF260(s + 1600, func_008D0870(func_002791F0(s), D_00946BF0)));

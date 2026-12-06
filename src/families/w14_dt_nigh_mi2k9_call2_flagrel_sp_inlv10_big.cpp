@@ -7,9 +7,9 @@
 // (out of line, flags 0; two polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)).
 // User body: func_0095DE50(this); func_0095E220(this); shared-flag release (u8 flag at +0x990; global count D_0087429C;
 // func_008D7790(&D_00983A10) at zero; global u8 D_00874298 cleared; flag cleared). Members: boost::shared_ptr-like pair at
-// +0xA10; ten C_00866548 objects (16 bytes, vptr +0xC, inline empty destructor) at +0xA70..+0xB00; CD_00405C70 at
+// +0xA10; ten CVector_ENM_NIGH objects (16 bytes, vptr +0xC, inline empty destructor) at +0xA70..+0xB00; CD_00405C70 at
 // +0xC28 and CD_0041BB40 at +0xC30 (out of line, flags -1); CStateMachine_EnmReckLess (vptr +0, inline empty destructor) : CD_008E44F0
-// (out of line, flags 0) at +0xC3C; a holder at +0xCB0 with a C_00866548 at +0x20; CD_00388DD0 at +0xCE0 and
+// (out of line, flags 0) at +0xC3C; a holder at +0xCB0 with a CVector_ENM_NIGH at +0x20; CD_00388DD0 at +0xCE0 and
 // CD_CVector_56 at +0xCF0 (out of line, flags -1). Class names are placeholders.
 // SYMBOL: __dt__11EnmReckLessFv
 #include "common.h"
@@ -54,14 +54,14 @@ struct W14Sp_0095D1C0 {
 };
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     u8 unk0[0xC];
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
 struct UnkH_0095D1C0 {
     u8 unk0[0x20];
-    C_00866548 v;
+    CVector_ENM_NIGH v;
     ~UnkH_0095D1C0() {}
 };
 #ifndef DEF_CD_008E44F0
@@ -110,16 +110,16 @@ struct EnmReckLess : CD_EnemyOpt {
     u8 pad1[0xA10 - 0x991];
     W14Sp_0095D1C0 sp;
     u8 pad2[0xA70 - 0xA18];
-    C_00866548 v0;
-    C_00866548 v1;
-    C_00866548 v2;
-    C_00866548 v3;
-    C_00866548 v4;
-    C_00866548 v5;
-    C_00866548 v6;
-    C_00866548 v7;
-    C_00866548 v8;
-    C_00866548 v9;
+    CVector_ENM_NIGH v0;
+    CVector_ENM_NIGH v1;
+    CVector_ENM_NIGH v2;
+    CVector_ENM_NIGH v3;
+    CVector_ENM_NIGH v4;
+    CVector_ENM_NIGH v5;
+    CVector_ENM_NIGH v6;
+    CVector_ENM_NIGH v7;
+    CVector_ENM_NIGH v8;
+    CVector_ENM_NIGH v9;
     u8 pad3[0xC28 - 0xB10];
     CD_00405C70 m0;
     CD_0041BB40 m1;

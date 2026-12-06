@@ -1,13 +1,13 @@
 /* w17: ENM_NIGH 0x009707F0, 232 bytes. Discarded vector helper, then pick a state id (and optional flag or blend time) from a mode word through a jump table and call an owner helper; roles TENTATIVE. */
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x; f32 y; f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" f32 D_00870468;
 extern "C" u8 D_007C2DD0[];
 extern "C" u8* func_00164070();
-extern "C" C_00866548 func_008D0250(void* a, void* b);
+extern "C" CVector_ENM_NIGH func_008D0250(void* a, void* b);
 extern "C" void func_00969BF0(u8* o, s32 id, s32 flag, s32 c, f32 t);
 extern "C" void EnmSpooky_CStateCatched_vfunc05_ENM_NIGH() {
     u8* o = func_00164070();

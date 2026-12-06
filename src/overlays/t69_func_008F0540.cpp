@@ -1,15 +1,15 @@
 #include "common.h"
-class C_008621F8;
-extern "C" void func_00517E30(C_008621F8* v, const void* p);
+class CVector_ENM_DAY;
+extern "C" void func_00517E30(CVector_ENM_DAY* v, const void* p);
 extern "C" void func_001F9760(void* d, const void* s);
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8(const void* p) { func_00517E30(this, p); }
-    C_008621F8(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    C_008621F8(const C_008621F8& o);
+    CVector_ENM_DAY(const void* p) { func_00517E30(this, p); }
+    CVector_ENM_DAY(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    CVector_ENM_DAY(const CVector_ENM_DAY& o);
     void* operator new(unsigned int, void* q) throw() { return q; }
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 struct Q8F0540 { f32 v[4]; Q8F0540() {} Q8F0540(const Q8F0540& o) { v[0] = o.v[0]; v[1] = o.v[1]; v[2] = o.v[2]; v[3] = o.v[3]; } };
 struct M8F0540 { f32 m[16]; };
@@ -60,7 +60,7 @@ struct UnkSharedPtr {
     }
     void reset() { UnkSharedPtr().swap(*this); }
 };
-inline C_008621F8::C_008621F8(const C_008621F8& o) { func_001F9760(this, &o); }
+inline CVector_ENM_DAY::CVector_ENM_DAY(const CVector_ENM_DAY& o) { func_001F9760(this, &o); }
 struct TV { f32 x, y, z; void* vt; };
 struct E1 {};
 struct E2 {};
@@ -85,15 +85,15 @@ void func_001FA490(void* d, const void* s);
 void func_008F3D50(void* p, const E1& a, const E2& b);
 void DisplayerBase_Construct2(void* p);
 void CLCube_ConstructByKind(void* p, s32 a, s32 b);
-void func_001FA0B0(void* m, const C_008621F8& v);
+void func_001FA0B0(void* m, const CVector_ENM_DAY& v);
 Q8F0540 func_00516E40(const void* p);
 void func_001F9E80(void* m, const Q8F0540& q);
 void func_00278B20(void* p, void* q);
 void func_00278B80(void* p, void* q);
 void func_00279180(void* p);
 M8F0540 func_001F8A30(const void* p);
-C_008621F8 func_001F9C80(const M8F0540& m);
-C_008621F8 func_008CF260(void* v, const C_008621F8& r);
+CVector_ENM_DAY func_001F9C80(const M8F0540& m);
+CVector_ENM_DAY func_008CF260(void* v, const CVector_ENM_DAY& r);
 s32 func_00279020(void* p, void* v);
 void func_001F80F0(void* p, void* q);
 void func_008F3320(void* p);
@@ -183,7 +183,7 @@ extern "C" u8* CVector_Construct3_ENM_DAY(u8* p, Prm8F0540* a, s32 b) {
     DisplayerBase_Construct2(p + 0xBF0);
     BB* bb = (BB*)(SS*)p;
     func_00109F00(GetMgr(), 1, bb);
-    func_001FA0B0(p + 0x4D0, C_008621F8(p + 0x99C));
+    func_001FA0B0(p + 0x4D0, CVector_ENM_DAY(p + 0x99C));
     func_001F9E80(p + 0x4D0, func_00516E40(p + 0x9A8));
     func_00278B20(p, p + 0x99C);
     func_00278B80(p, p + 0x9A8);

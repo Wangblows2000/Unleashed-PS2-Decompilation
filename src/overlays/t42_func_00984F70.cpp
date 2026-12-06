@@ -1,7 +1,7 @@
 #include "common.h"
-struct C_0086CAC8 {
+struct CVector_MORAY {
     f32 x, y, z;
-    virtual ~C_0086CAC8() {}
+    virtual ~CVector_MORAY() {}
 };
 struct M { u8 b[64]; };
 struct S { u8 p0[0xA04]; s32 uA04; u8 pA08[0x1078 - 0xA08]; s32 w1078[2]; };
@@ -10,8 +10,8 @@ extern "C" s32 D_009A3790[];
 extern "C" void func_001FA490(M*, const void*);
 extern "C" void func_00987980(S*, s32, M*);
 extern "C" void func_001FA0D0(M*, f32, f32, f32);
-extern "C" C_0086CAC8 func_001F9D00(const M*);
-extern "C" void func_001F9D70(M*, const C_0086CAC8*);
+extern "C" CVector_MORAY func_001F9D00(const M*);
+extern "C" void func_001F9D70(M*, const CVector_MORAY*);
 extern "C" u8 func_002AF860(void*, s32);
 extern "C" void func_002AFA30(void*, s32, M*);
 extern "C" void func_002AFC50(void*, s32);

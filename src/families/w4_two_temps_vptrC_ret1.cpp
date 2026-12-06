@@ -158,19 +158,19 @@ extern "C" s32 func_004D15B0(u8* self, u8* arg) {
 /* PS2ROOT/BIN/MORAY.BIN 0x009977F0 (84 bytes) */
 #if FAMILY_INSTANCE == 7
 // Family template: `func_00984220(arg->m16, func_001F9D00(this+192)); return 1;` where both callees return by
-// value 16-byte objects of class C_0086CAC8 (vptr at +0xC, inline empty virtual destructor); the two
+// value 16-byte objects of class CVector_MORAY (vptr at +0xC, inline empty virtual destructor); the two
 // temporaries are destroyed in place (vtable re-stored). Class name is a placeholder.
 // SYMBOL: func_009977F0
 #include "common.h"
 #ifndef DEF_C_0086CAC8_TMP
 #define DEF_C_0086CAC8_TMP
-struct C_0086CAC8 {
+struct CVector_MORAY {
     u8 unk0[0xC];
-    virtual ~C_0086CAC8() {}
+    virtual ~CVector_MORAY() {}
 };
 #endif
-extern "C" C_0086CAC8 func_001F9D00(void* sub);
-extern "C" C_0086CAC8 func_00984220(void* p, const C_0086CAC8& v);
+extern "C" CVector_MORAY func_001F9D00(void* sub);
+extern "C" CVector_MORAY func_00984220(void* p, const CVector_MORAY& v);
 extern "C" s32 func_009977F0(u8* self, u8* arg) {
     func_00984220(*(void**)(arg + 16), func_001F9D00(self + 192));
     return 1;
@@ -180,19 +180,19 @@ extern "C" s32 func_009977F0(u8* self, u8* arg) {
 /* PS2ROOT/BIN/MORAY.BIN 0x0099C690 (84 bytes) */
 #if FAMILY_INSTANCE == 8
 // Family template: `func_00984220(arg->m16, func_001F9D00(this+192)); return 1;` where both callees return by
-// value 16-byte objects of class C_0086CAC8 (vptr at +0xC, inline empty virtual destructor); the two
+// value 16-byte objects of class CVector_MORAY (vptr at +0xC, inline empty virtual destructor); the two
 // temporaries are destroyed in place (vtable re-stored). Class name is a placeholder.
 // SYMBOL: func_0099C690
 #include "common.h"
 #ifndef DEF_C_0086CAC8_TMP
 #define DEF_C_0086CAC8_TMP
-struct C_0086CAC8 {
+struct CVector_MORAY {
     u8 unk0[0xC];
-    virtual ~C_0086CAC8() {}
+    virtual ~CVector_MORAY() {}
 };
 #endif
-extern "C" C_0086CAC8 func_001F9D00(void* sub);
-extern "C" C_0086CAC8 func_00984220(void* p, const C_0086CAC8& v);
+extern "C" CVector_MORAY func_001F9D00(void* sub);
+extern "C" CVector_MORAY func_00984220(void* p, const CVector_MORAY& v);
 extern "C" s32 func_0099C690(u8* self, u8* arg) {
     func_00984220(*(void**)(arg + 16), func_001F9D00(self + 192));
     return 1;
@@ -202,19 +202,19 @@ extern "C" s32 func_0099C690(u8* self, u8* arg) {
 /* PS2ROOT/BIN/MORAY.BIN 0x009A2A30 (84 bytes) */
 #if FAMILY_INSTANCE == 9
 // Family template: `func_00984220(arg->m16, func_001F9D00(this+192)); return 1;` where both callees return by
-// value 16-byte objects of class C_0086CAC8 (vptr at +0xC, inline empty virtual destructor); the two
+// value 16-byte objects of class CVector_MORAY (vptr at +0xC, inline empty virtual destructor); the two
 // temporaries are destroyed in place (vtable re-stored). Class name is a placeholder.
 // SYMBOL: func_009A2A30
 #include "common.h"
 #ifndef DEF_C_0086CAC8_TMP
 #define DEF_C_0086CAC8_TMP
-struct C_0086CAC8 {
+struct CVector_MORAY {
     u8 unk0[0xC];
-    virtual ~C_0086CAC8() {}
+    virtual ~CVector_MORAY() {}
 };
 #endif
-extern "C" C_0086CAC8 func_001F9D00(void* sub);
-extern "C" C_0086CAC8 func_00984220(void* p, const C_0086CAC8& v);
+extern "C" CVector_MORAY func_001F9D00(void* sub);
+extern "C" CVector_MORAY func_00984220(void* p, const CVector_MORAY& v);
 extern "C" s32 func_009A2A30(u8* self, u8* arg) {
     func_00984220(*(void**)(arg + 16), func_001F9D00(self + 192));
     return 1;

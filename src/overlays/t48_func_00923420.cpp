@@ -1,12 +1,12 @@
 #include "common.h"
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8();
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY();
+    virtual ~CVector_ENM_DAY() {}
 };
-extern "C" void func_001F94C0(C_008621F8* p);
-inline C_008621F8::C_008621F8() { func_001F94C0(this); }
+extern "C" void func_001F94C0(CVector_ENM_DAY* p);
+inline CVector_ENM_DAY::CVector_ENM_DAY() { func_001F94C0(this); }
 struct Ent { u8 pad0[8]; f32 unk8; u8 padC[4]; };
 struct Tab {
     Ent* p;
@@ -42,10 +42,10 @@ struct O923420 {
     s32 unk1798;
     s32 unk179C;
 };
-extern "C" void func_00238560(void* a, C_008621F8* v, f32 f);
-extern "C" f32 func_00238880(void* a, C_008621F8* v, f32 f, f32 g);
+extern "C" void func_00238560(void* a, CVector_ENM_DAY* v, f32 f);
+extern "C" f32 func_00238880(void* a, CVector_ENM_DAY* v, f32 f, f32 g);
 extern "C" void func_002384D0(void* a, f32 f);
-extern "C" C_008621F8 func_00920F40(O923420* self);
+extern "C" CVector_ENM_DAY func_00920F40(O923420* self);
 extern "C" s32 func_00920120(O923420* self, s32 n);
 extern "C" void func_00922C80(O923420* self);
 extern "C" void func_00921A40(O923420* self, f32 f);
@@ -78,7 +78,7 @@ inline s32 Next(O923420* self) {
     return 0;
 }
 extern "C" void func_00923420(O923420* self) {
-    C_008621F8 v;
+    CVector_ENM_DAY v;
     func_00238560(self->unkA80, &v, 0.0f);
     f32 lim;
     if (self->unk9A0 >= 0) {

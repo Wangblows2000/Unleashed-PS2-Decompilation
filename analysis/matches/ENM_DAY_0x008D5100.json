@@ -27,7 +27,7 @@
     "__ct__18CC_CCharacterProxyFP2B1P18CC_hkpCapsuleShapePCcPCciPCc": "0x0020EFE0",
     "__ct__18CC_hkpCapsuleShapeFfRC2V4RC2V4": "0x00595780",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "func_001FEF90": "0x001FEF90",
     "func_00201C50": "0x00201C50",
     "func_002115A0": "0x002115A0",
@@ -149,12 +149,12 @@
     {
       "offset": "0x108",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_008621F8"
+      "symbol": "__vt__15CVector_ENM_DAY"
     },
     {
       "offset": "0x110",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_008621F8"
+      "symbol": "__vt__15CVector_ENM_DAY"
     },
     {
       "offset": "0x124",
@@ -164,12 +164,12 @@
     {
       "offset": "0x12c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_008621F8"
+      "symbol": "__vt__15CVector_ENM_DAY"
     },
     {
       "offset": "0x134",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_008621F8"
+      "symbol": "__vt__15CVector_ENM_DAY"
     },
     {
       "offset": "0x130",
@@ -344,11 +344,11 @@
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "471c6552f50fcb2768b833192e83ed462c4da2bb54ced905a9f91fddaf0a89f5",
     "source": "src/overlays/t05_func_008D5100.cpp",
-    "source_sha256": "f26027fe43a6f8d6e21d52cb4d5011d1d06c603430610b84610ec636e8f706ed",
+    "source_sha256": "71ea31c53c1f33241417f283f4f71c41448ba211837400ee9188eee6a4a79b8e",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "07cc3528392d87f86c291dd88eb4e4f92d27890cb5d407e5f48ef4f4cba4145c",
+    "object_sha256": "cacb4e27473dd546ca779d290225d4958aad67fd596f50405b8c12c410a73890",
     "compiled_function_sha256": "bb9ccc3a579804fca208e124d00cec016b673ef23ec1fd882bff0d257d997444"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

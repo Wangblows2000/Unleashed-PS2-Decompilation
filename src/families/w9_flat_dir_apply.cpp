@@ -42,32 +42,32 @@ extern "C" f32 func_00380480(u8* self, void* tgt) {
 #if FAMILY_INSTANCE == 1
 // Family template (TENTATIVE): a = vector at this+2800, b = vector at this+1312, c = vector at *tgt (copies via
 // constructor calling func_001F9760); c.y = b.y = 0; d = func_008D2A00(c, b); func_008D0250(&d, func_001F93C0(d)) (assign, result
-// discarded); d.y = a.y = 0; return func_001F96E0(&a, &d) (f32). Vector class: vptr C_00866548 at +0xC. Names UNKNOWN.
+// discarded); d.y = a.y = 0; return func_001F96E0(&a, &d) (f32). Vector class: vptr CVector_ENM_NIGH at +0xC. Names UNKNOWN.
 // SYMBOL: func_008E0000
 #include "common.h"
-struct C_00866548;
-extern "C" void func_001F9760(C_00866548* self, const void* src);
-struct C_00866548 {
+struct CVector_ENM_NIGH;
+extern "C" void func_001F9760(CVector_ENM_NIGH* self, const void* src);
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    C_00866548(const void* s) { func_001F9760(this, s); }
-    C_00866548(const C_00866548& o);
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(const void* s) { func_001F9760(this, s); }
+    CVector_ENM_NIGH(const CVector_ENM_NIGH& o);
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
-C_00866548 func_008D2A00(const C_00866548& a, const C_00866548& b);
-C_00866548 func_001F93C0(const C_00866548& v);
-C_00866548 func_008D0250(C_00866548* dst, const C_00866548& v);
-f32 func_001F96E0(C_00866548* a, C_00866548* b);
+CVector_ENM_NIGH func_008D2A00(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
+CVector_ENM_NIGH func_001F93C0(const CVector_ENM_NIGH& v);
+CVector_ENM_NIGH func_008D0250(CVector_ENM_NIGH* dst, const CVector_ENM_NIGH& v);
+f32 func_001F96E0(CVector_ENM_NIGH* a, CVector_ENM_NIGH* b);
 }
 extern "C" f32 func_008E0000(u8* self, void* tgt) {
-    C_00866548 a(self + 2800);
-    C_00866548 b(self + 1312);
-    C_00866548 c(tgt);
+    CVector_ENM_NIGH a(self + 2800);
+    CVector_ENM_NIGH b(self + 1312);
+    CVector_ENM_NIGH c(tgt);
     c.y = 0.0f;
     b.y = 0.0f;
-    C_00866548 d = func_008D2A00(c, b);
+    CVector_ENM_NIGH d = func_008D2A00(c, b);
     func_008D0250(&d, func_001F93C0(d));
     d.y = 0.0f;
     a.y = 0.0f;

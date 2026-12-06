@@ -27,7 +27,7 @@
     "D_009837C0": "0x009837C0",
     "Matrix4_Multiply": "0x005184C0",
     "__ct__11CC_001FA490FPCv": "0x001FA490",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "func_00161D50": "0x00161D50",
     "func_001F8B90": "0x001F8B90",
     "func_001F9CF0": "0x001F9CF0",
@@ -160,12 +160,12 @@
     {
       "offset": "0x1e8",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00866548"
+      "symbol": "__vt__16CVector_ENM_NIGH"
     },
     {
       "offset": "0x1f0",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00866548"
+      "symbol": "__vt__16CVector_ENM_NIGH"
     },
     {
       "offset": "0x1f8",
@@ -295,12 +295,12 @@
     {
       "offset": "0x37c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00866548"
+      "symbol": "__vt__16CVector_ENM_NIGH"
     },
     {
       "offset": "0x384",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00866548"
+      "symbol": "__vt__16CVector_ENM_NIGH"
     },
     {
       "offset": "0x3a0",
@@ -1095,11 +1095,11 @@
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "a62b5307656915d2d03a40c8023130665357f083c734d8ca7241524aa2115247",
     "source": "src/overlays/t73_func_0092A3A0.cpp",
-    "source_sha256": "05bb4c9288628046a6435dfa36800420ef55c150dda0786e099e6c138e1b2e68",
+    "source_sha256": "8fd6904e43a52060b3660575b000615e610738684456977ffa159d78b525abf5",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "f65781964569a38e6d4a5fceff18308e3adfba3737d67ad7fc2262b7831c87a0",
+    "object_sha256": "e4ffcc6dcdaca59b3359d7b8c323bc79f99132d9e5ddc4b3e5060b557f295eab",
     "compiled_function_sha256": "2efad4a24d629a7464dd2a25155b989c33c379d89aa836fd4c68f928efcbf681"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

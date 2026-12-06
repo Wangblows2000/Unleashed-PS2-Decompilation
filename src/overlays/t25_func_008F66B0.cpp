@@ -67,16 +67,16 @@ struct UnkSharedPtr {
 };
 #endif
 struct CO_008D2510_008D3660 { u32 unk0, unk4, unk8; CO_008D2510_008D3660(u32 a); ~CO_008D2510_008D3660(); };
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x, y, z;
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 extern "C" u8* func_00164070(void* s);
 extern "C" f32 func_001640A0(void* s);
 extern "C" f32 func_001EC4E0(f32 f);
-extern "C" C_008621F8 func_008D0AE0(void* a, void* b);
-extern "C" void Vec3_Normalize(C_008621F8* v);
-extern "C" s32 func_00279020(void* o, C_008621F8* v);
+extern "C" CVector_ENM_DAY func_008D0AE0(void* a, void* b);
+extern "C" void Vec3_Normalize(CVector_ENM_DAY* v);
+extern "C" s32 func_00279020(void* o, CVector_ENM_DAY* v);
 extern "C" s32 func_008F68A0(void* s);
 extern "C" void func_008F2D70(void* o, s32 a);
 extern "C" s32 func_008F2160(void* o, void* p, f32 f);
@@ -85,7 +85,7 @@ extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f3
 inline u8 Far(u8* self) { return !func_008F2160(func_00164070(self), self + 0x60, 0.29999998f); }
 extern "C" void EnmEggFighterNormal_CStateSideSlideAppear_vfunc05_ENM_DAY(u8* self) {
     u8* o = func_00164070(self);
-    C_008621F8 v = func_008D0AE0(self + 0x60, o + 0x520);
+    CVector_ENM_DAY v = func_008D0AE0(self + 0x60, o + 0x520);
     v.y = 0.0f;
     Vec3_Normalize(&v);
     func_00279020(o, &v);

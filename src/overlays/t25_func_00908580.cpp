@@ -1,9 +1,9 @@
 #include "common.h"
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x, y, z;
-    C_008621F8() {}
-    C_008621F8(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY() {}
+    CVector_ENM_DAY(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_ENM_DAY() {}
 };
 struct Cnt {
     long use_count_;
@@ -59,15 +59,15 @@ static inline CC_008D38C0 make(Idx k) {
     for (u32 i = 0; i < 1; i++) t.set(a[i]);
     return t;
 }
-struct S { u8 p0[0x20]; u8 u20[0xAF0]; C_008621F8 uB10; };
+struct S { u8 p0[0x20]; u8 u20[0xAF0]; CVector_ENM_DAY uB10; };
 struct X { s32 v; };
-extern "C" C_008621F8 func_001F9D00(void* p);
+extern "C" CVector_ENM_DAY func_001F9D00(void* p);
 extern "C" u32 D_00942B10[];
 extern "C" s32 func_008D33A0(void* p, u32 v);
 struct M80 { f32 m[16]; };
 struct XA { s32 v; u8 p4[0xC]; u8 u10[4]; };
 extern "C" u32 func_002A61B0(void* a, const CC_008D38C0& b);
-extern "C" SP Message_MsgDamage_ENM_DAY_MakeSharedPtr_ENM_DAY(const u32& m, const C_008621F8& a, const C_008621F8& b);
+extern "C" SP Message_MsgDamage_ENM_DAY_MakeSharedPtr_ENM_DAY(const u32& m, const CVector_ENM_DAY& a, const CVector_ENM_DAY& b);
 extern "C" void InvokeTargetByIdWithFileLine(void* a, void* b, s32 c, s32 d, SP e);
 static inline u32 GetMask(Idx k) {
     CC_008D38C0 m;
@@ -80,7 +80,7 @@ extern "C" s32 func_00908580(S* s, XA* a) {
     if (b == 1) {
         u32 mask = GetMask(D_008731DC);
         M80 mtx;
-        C_008621F8 p = func_001F9D00(&mtx);
+        CVector_ENM_DAY p = func_001F9D00(&mtx);
         SP q = Message_MsgDamage_ENM_DAY_MakeSharedPtr_ENM_DAY(mask, p, s->uB10);
         InvokeTargetByIdWithFileLine(s->u20, D_00942B40, 0x1C0, a->v, q);
     }

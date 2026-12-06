@@ -19,14 +19,14 @@ struct SC {
 };
 struct SpObj { void* px; SC pn; };
 class CD_008D7720 { public: CD_008D7720(const CD_008D7720&); ~CD_008D7720(); char pad[0xC]; };
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548(const C_00866548& o);
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(const CVector_ENM_NIGH& o);
+    virtual ~CVector_ENM_NIGH() {}
 };
-extern "C" void func_001F9760(C_00866548* d, const C_00866548* s);
-inline C_00866548::C_00866548(const C_00866548& o) { func_001F9760(this, &o); }
+extern "C" void func_001F9760(CVector_ENM_NIGH* d, const CVector_ENM_NIGH* s);
+inline CVector_ENM_NIGH::CVector_ENM_NIGH(const CVector_ENM_NIGH& o) { func_001F9760(this, &o); }
 extern "C" {
 extern void* D_0097EF90[];
 extern void* D_0097EFF0[];
@@ -34,7 +34,7 @@ extern void* D_0097EFC0[];
 u8* func_00164070(void* p);
 f32 func_001640A0(void* p);
 f32 func_001EC4E0(f32 v);
-s32 func_00405E90(C_00866548 v, f32 k);
+s32 func_00405E90(CVector_ENM_NIGH v, f32 k);
 s32 func_00278A50(void* p);
 s32 func_00278880(void* p, f32 k);
 s32 func_009428D0(void* p, f32 k);
@@ -49,7 +49,7 @@ inline void Change(u8* o, void* n) {
 }
 extern "C" void EnmEggTyphoonNight_CStateIdle_vfunc05_ENM_NIGH(u8* self) {
     u8* o = func_00164070(self);
-    if (func_00405E90(*(C_00866548*)(o + 0x520), -10.0f)) {
+    if (func_00405E90(*(CVector_ENM_NIGH*)(o + 0x520), -10.0f)) {
         if (*(s32*)(o + 0xAD0) == 0 && func_00278A50(o)) {
             Change(o, D_0097EF90[0]);
             return;

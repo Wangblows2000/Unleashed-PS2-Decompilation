@@ -5,21 +5,21 @@
 #if FAMILY_INSTANCE == 0
 // Family template (TENTATIVE): owner = func_00164070(state); v = owner->unk2540; state->unk60 = v; if v == 1 then
 // owner->unk2636 = D_00974450[0]; state->unk5C = 0; func_00905D20(owner, 2, 1, 0); func_008D0250(owner + 2832, D_007C2DD0) (zero
-// vector assign, result with vptr C_00866548 discarded). Names UNKNOWN.
+// vector assign, result with vptr CVector_ENM_NIGH discarded). Names UNKNOWN.
 // SYMBOL: EnmDarkFloatNormal_CStateIdle_vfunc04_ENM_NIGH
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
 extern u32 D_00974450[4];
-extern C_00866548 D_007C2DD0;
+extern CVector_ENM_NIGH D_007C2DD0;
 u8* func_00164070(void* state);
 void func_00905D20(void* owner, s32 id, s32 a, s32 b);
-C_00866548 func_008D0250(void* dst, const C_00866548& v);
+CVector_ENM_NIGH func_008D0250(void* dst, const CVector_ENM_NIGH& v);
 }
 extern "C" void EnmDarkFloatNormal_CStateIdle_vfunc04_ENM_NIGH(u8* state) {
     u8* o = func_00164070(state);

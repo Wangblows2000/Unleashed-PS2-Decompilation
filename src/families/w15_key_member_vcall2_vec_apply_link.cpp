@@ -10,21 +10,21 @@
 #include "common.h"
 #ifndef DEF_C_008621F8
 #define DEF_C_008621F8
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x;
     f32 y;
     f32 z;
-    C_008621F8(const C_008621F8& o);
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const CVector_ENM_DAY& o);
+    virtual ~CVector_ENM_DAY() {}
 };
 #endif
-// C_008621F8 is the vector class (vtable C_008621F8 in ENM_DAY/main; overlays carry their own copy).
+// CVector_ENM_DAY is the vector class (vtable CVector_ENM_DAY in ENM_DAY/main; overlays carry their own copy).
 struct W15Vm2_008EBF90 { virtual void v0(); virtual void v1(); virtual void v2(u32 x); };
 extern "C" u8* func_000FDA10(void* k, s32 i);
 extern "C" void func_000DA520(void* a, void* b, void* c);
 extern "C" void* func_001F7C90(s32 a, s32 b);
 extern "C" void func_008EC040(void* s, void* k);
-extern "C" C_008621F8 func_001F9D00(void* m);
+extern "C" CVector_ENM_DAY func_001F9D00(void* m);
 extern "C" void func_008EBF90(u8* s) {
     void* k = func_001F7C90(1, 3);
     ((W15Vm2_008EBF90*)(s + 1440))->v2(*(u32*)(func_000FDA10(func_000FDA10(k, 0), 1) + 0x14));

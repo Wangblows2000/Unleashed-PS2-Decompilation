@@ -5,20 +5,20 @@
 #if FAMILY_INSTANCE == 0
 // Family template: as w9_state_enter_switch_motion with another case table, owner fields +0xA90/+0xC04 and a
 // four-integer motion call: owner = func_00164070(state); func_008D0250(owner + 0xA90,
-// D_007C2DD0) returns a 16-byte object (vptr C_00866548 at +0xC, trivially destroyed); then a switch on owner->unkC04 (0..10)
+// D_007C2DD0) returns a 16-byte object (vptr CVector_ENM_NIGH at +0xC, trivially destroyed); then a switch on owner->unkC04 (0..10)
 // selects (id, flag, blend) for func_0095F6F0(owner, id, flag, 0, blend). Names UNKNOWN.
 // SYMBOL: EnmReckLess_CStateCatched_vfunc05_ENM_NIGH
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
 extern const char D_007C2DD0[];
 u8* func_00164070(void* state);
-C_00866548 func_008D0250(void* dst, const char* s);
+CVector_ENM_NIGH func_008D0250(void* dst, const char* s);
 void func_0095F6F0(void* owner, s32 id, s32 a, s32 b, f32 t);
 }
 extern "C" void EnmReckLess_CStateCatched_vfunc05_ENM_NIGH(void* state) {

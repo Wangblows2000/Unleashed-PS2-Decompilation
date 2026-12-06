@@ -1,32 +1,32 @@
 #include "common.h"
-class C_008621F8;
-extern "C" void func_00517E30(C_008621F8* v, const void* p);
+class CVector_ENM_DAY;
+extern "C" void func_00517E30(CVector_ENM_DAY* v, const void* p);
 extern "C" void func_001F9760(void* d, const void* s);
 extern "C" void func_001F94C0(void* d);
 extern "C" void func_001FA490(void* d, const void* s);
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8(const void* p) { func_00517E30(this, p); }
-    C_008621F8(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    C_008621F8(const C_008621F8& o) { func_001F9760(this, &o); }
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const void* p) { func_00517E30(this, p); }
+    CVector_ENM_DAY(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    CVector_ENM_DAY(const CVector_ENM_DAY& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_DAY() {}
 };
 struct R8D5DF0 { f32 x, y, z, w; };
 struct Q8D5DF0 { f32 x, y, z, w; Q8D5DF0() {} Q8D5DF0(const R8D5DF0& o) { x = o.x; y = o.y; z = o.z; w = o.w; } Q8D5DF0(const Q8D5DF0& o) { x = o.x; y = o.y; z = o.z; w = o.w; } };
 struct M8D5DF0 { f32 m[16]; M8D5DF0() {} M8D5DF0(const M8D5DF0& o) { func_001FA490(this, &o); } };
 extern "C" {
 M8D5DF0 func_001FA1B0(const Q8D5DF0& q);
-M8D5DF0 func_001FA410(const C_008621F8& v);
+M8D5DF0 func_001FA410(const CVector_ENM_DAY& v);
 M8D5DF0 func_001FA500(const M8D5DF0& a, const M8D5DF0& b);
 }
 inline M8D5DF0 operator*(const M8D5DF0& a, const M8D5DF0& b) { return func_001FA500(a, b); }
-struct XM8D5DF0 { M8D5DF0 m; XM8D5DF0(const Q8D5DF0& q, const C_008621F8& v) : m(func_001FA410(v) * func_001FA1B0(q)) {} };
+struct XM8D5DF0 { M8D5DF0 m; XM8D5DF0(const Q8D5DF0& q, const CVector_ENM_DAY& v) : m(func_001FA410(v) * func_001FA1B0(q)) {} };
 struct T8D5DF0 {
     Q8D5DF0 q;
-    C_008621F8 v;
+    CVector_ENM_DAY v;
     XM8D5DF0 m;
-    T8D5DF0(const Q8D5DF0& a, const C_008621F8& b) : q(a), v(b), m(q, v) {}
+    T8D5DF0(const Q8D5DF0& a, const CVector_ENM_DAY& b) : q(a), v(b), m(q, v) {}
 };
 struct BA { char pad[0x20]; };
 struct BB { s32 x; };
@@ -68,7 +68,7 @@ void CLCube_ConstructByKind(void* p, s32 a, s32 b);
 void EnmAirChaser_CAirChaserParam_Construct_ENM_DAY(void* p);
 void func_0067ECC8(void* p, s32 v, s32 n);
 Q8D5DF0 func_00516E40(const void* p);
-void func_001FA0B0(void* m, const C_008621F8& v);
+void func_001FA0B0(void* m, const CVector_ENM_DAY& v);
 void func_001F9E80(void* m, const Q8D5DF0& q);
 void func_00278B20(void* p, void* q);
 void func_00278B80(void* p, void* q);
@@ -80,18 +80,18 @@ void func_002A3540(void* p, s32 a);
 void func_000DA520(void* a, void* b, void* c);
 void func_0039C850(void* p, s32 a, s32 b, s32 c);
 void func_0039C910(void* p, s32 i, s32 a, s32 b);
-C_008621F8 func_001F9D00(void* p);
+CVector_ENM_DAY func_001F9D00(void* p);
 void func_0029BE30(void* p, s32 a, s32 b);
 void func_002F39C0(void* p);
 void func_002F3A00(void* p, f32 f);
 void func_002A34D0(void* p);
 void func_000FE160(CO_000FD090_000FD0C0* o, void* r);
 N8D5DF0* func_000FDA10(void* n, s32 i);
-R8D5DF0 func_001F8AC0(const C_008621F8& v, s32 a);
-C_008621F8 func_001F9C80(const void* m);
-C_008621F8 func_008CF260(void* d, const C_008621F8& v);
+R8D5DF0 func_001F8AC0(const CVector_ENM_DAY& v, s32 a);
+CVector_ENM_DAY func_001F9C80(const void* m);
+CVector_ENM_DAY func_008CF260(void* d, const CVector_ENM_DAY& v);
 void func_001F94D0(void* v, f32 f);
-void func_001F92E0(void* v, const C_008621F8& w);
+void func_001F92E0(void* v, const CVector_ENM_DAY& w);
 void func_00278B10(void* p, f32 a, f32 b, f32 c);
 }
 inline void* CC_00201E80::operator new(unsigned int n) { return func_000D6BD0(n); }
@@ -164,8 +164,8 @@ extern "C" u8* EnmAirCannon_Construct_ENM_DAY(u8* p, Prm8D5DF0* a) {
     CO_000FD090_000FD0C0 o;
     if (*(s32*)(p + 0xA00) == 1) LOADK(0xD, 0) else LOADK(7, 1)
     {
-        C_008621F8 v(p + 0x9A4);
-        Q8D5DF0 q = func_001F8AC0(C_008621F8(0.0f, 1.0f, 0.0f), (s32)(182.04443359375f * *(f32*)(p + 0xA0C)));
+        CVector_ENM_DAY v(p + 0x9A4);
+        Q8D5DF0 q = func_001F8AC0(CVector_ENM_DAY(0.0f, 1.0f, 0.0f), (s32)(182.04443359375f * *(f32*)(p + 0xA0C)));
         *(Q8D5DF0*)(p + 0x530) = q;
         Q8D5DF0 q2 = func_00516E40(p + 0x9B0);
         M8D5DF0 m(*(M8D5DF0*)D_007C2DE0);
@@ -175,7 +175,7 @@ extern "C" u8* EnmAirCannon_Construct_ENM_DAY(u8* p, Prm8D5DF0* a) {
         func_001F92E0(p + 0xAD0, v);
         T8D5DF0 t(q, v);
         func_001FA490(p + 0x4D0, D_007C2DE0);
-        func_001FA0B0(p + 0x4D0, C_008621F8(p + 0x9A4));
+        func_001FA0B0(p + 0x4D0, CVector_ENM_DAY(p + 0x9A4));
         func_008CF260(p + 0xA80, func_008CF260(p + 0xA90, func_008CF260(p + 0x520, v)));
         func_008CF260(p + 0xA60, func_008CF260(p + 0xA50, func_001F9C80(p + 0x4D0)));
         if (0.0f == *(f32*)(p + 0x9F0)) *(f32*)(p + 0x9F0) = 1.0f;

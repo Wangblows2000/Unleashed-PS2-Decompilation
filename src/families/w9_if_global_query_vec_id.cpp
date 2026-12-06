@@ -7,24 +7,24 @@
 // if D_008713BC is zero return -1; v = copy of the vector at this+1312; return func_002C5D30(arg, &v, 0, 0, t). Names UNKNOWN.
 // SYMBOL: func_008E00F0
 #include "common.h"
-struct C_00866548;
-extern "C" void func_001F9760(C_00866548* self, const void* src);
-struct C_00866548 {
+struct CVector_ENM_NIGH;
+extern "C" void func_001F9760(CVector_ENM_NIGH* self, const void* src);
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    C_00866548(const void* s) { func_001F9760(this, s); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(const void* s) { func_001F9760(this, s); }
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
 extern u32 D_008713BC;
-s32 func_002C5D30(void* a, C_00866548* v, s32 b, s32 c, f32 t);
+s32 func_002C5D30(void* a, CVector_ENM_NIGH* v, s32 b, s32 c, f32 t);
 }
 extern "C" s32 func_008E00F0(u8* self, void* arg) {
     if (!D_008713BC) {
         return -1;
     }
-    C_00866548 v(self + 1312);
+    CVector_ENM_NIGH v(self + 1312);
     f32 t = 0.0f;
     if ((s32)arg == 15790) {
         t = 50.0f;

@@ -1,8 +1,8 @@
 #include "common.h"
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct CO_000FE1A0_000FD0C0 {
     char pad[0x14]; s32 u14; char pad2[0x18];
@@ -43,7 +43,7 @@ extern "C" void func_008DEFC0(void* o, s32 a);
 extern "C" G8FAF00* func_002EEE00();
 extern "C" void func_00278A30(void* o, f32 f);
 extern "C" f32 func_008E0170(void* o, f32 a, f32 b);
-extern "C" C_00866548 func_008D0250(void* a, const void* b);
+extern "C" CVector_ENM_NIGH func_008D0250(void* a, const void* b);
 extern "C" void func_00278400(void* o, void* p, void* a, void* b, f32 f);
 extern "C" void func_008FBD00(void* o, const char* s);
 extern "C" void func_008FAF00(u8* o) {
@@ -61,7 +61,7 @@ extern "C" void func_008FAF00(u8* o) {
     *(f32*)(o + 0xC88) = *(f32*)(o + 0xA10);
     *(s32*)(o + 0xD90) = 0;
     {
-        C_00866548 t = func_008D0250(o + 0xD80, D_007C2DD0);
+        CVector_ENM_NIGH t = func_008D0250(o + 0xD80, D_007C2DD0);
     }
     *(s32*)(o + 0xD94) = 0;
     func_00278400(o, o, o + 0x520, o + 0x530, *(f32*)(o + 0x9FC));

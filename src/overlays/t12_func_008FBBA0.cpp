@@ -6,11 +6,11 @@ struct M40 {
     M40(const M40& o) { func_001FA490(this, &o); }
     M40& operator=(const M40& o) { func_001FA490(this, &o); return *this; }
 };
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 class UnkVirt_008FBBA0 {
 public:
@@ -30,8 +30,8 @@ void func_000D98A0(M40* m, void* a, void* b, u32 c, s32 d, s32 e);
 void func_002F39F0(void* p);
 f32 func_00278A40(UnkVirt_008FBBA0* self);
 u8* func_002EEE00();
-C_00866548 func_008D1D10(const C_00866548& a, const C_00866548& b);
-void func_0041BD50(void* p, const C_00866548* v, f32 a, f32 b);
+CVector_ENM_NIGH func_008D1D10(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
+void func_0041BD50(void* p, const CVector_ENM_NIGH* v, f32 a, f32 b);
 }
 extern "C" void EnmThunderFloat_vfunc05_ENM_NIGH(UnkVirt_008FBBA0* self) {
     u8* s = (u8*)self;
@@ -45,8 +45,8 @@ extern "C" void EnmThunderFloat_vfunc05_ENM_NIGH(UnkVirt_008FBBA0* self) {
         if (*(s32*)(s + 0xA1C) == 0) {
             f32 a = func_00278A40(self);
             f32 b = *(f32*)(func_002EEE00() + 0x28);
-            C_00866548 off(0.0f, 1.5f * *(f32*)(s + 0x9DC), 0.0f);
-            C_00866548 p = func_008D1D10(*(C_00866548*)(s + 0x520), off);
+            CVector_ENM_NIGH off(0.0f, 1.5f * *(f32*)(s + 0x9DC), 0.0f);
+            CVector_ENM_NIGH p = func_008D1D10(*(CVector_ENM_NIGH*)(s + 0x520), off);
             func_0041BD50(s + 0xA98, &p, a, b);
         }
     }

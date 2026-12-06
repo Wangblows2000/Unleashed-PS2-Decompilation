@@ -2,7 +2,7 @@
  "template": "src/templates/w14_dt_day_mi2k9_del_rel2_vcall3_flagrel_big.cpp",
  "template_sha256": "123069d11138337349223e76f1d65d48c3d7920212fe53349a6eba9d9193f3b5",
  "generated_source": "src/families/w14_dt_day_mi2k9_del_rel2_vcall3_flagrel_big.cpp",
- "generated_source_sha256": "bf98725fb06fa6aab26a7ef2d4973dbd8019982166bfe799517497ddc084dc8c",
+ "generated_source_sha256": "47e3889b440ad89d7047958559e32940eb46006df7ed0c15deac19ac2ada0b70",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -29,8 +29,8 @@
     "__dt__11CD_008CFB60Fv": "0x008CFB60",
     "__dt__11CD_EnemyOptFv": "0x004174B0",
     "__dt__16CD_DisplayerBaseFv": "0x000D2850",
-    "__vt__10C_008621F8": "0x008621F8",
     "__vt__13EnmEggShackle": "0x00865AD0",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "__vt__27CStateMachine_EnmEggShackle": "0x00865B90",
     "func_008D4320": "0x008D4320"
    },

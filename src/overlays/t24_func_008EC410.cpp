@@ -4,15 +4,15 @@ extern void* D_00872F58;
 extern void* D_00872FCC;
 extern void* D_00873000;
 struct S8EC410 { u8 raw[0xC]; };
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    C_008621F8(const S8EC410* in);
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    CVector_ENM_DAY(const S8EC410* in);
+    virtual ~CVector_ENM_DAY() {}
 };
-extern "C" void func_00517E30(C_008621F8* out, const S8EC410* in);
-inline C_008621F8::C_008621F8(const S8EC410* in) {
+extern "C" void func_00517E30(CVector_ENM_DAY* out, const S8EC410* in);
+inline CVector_ENM_DAY::CVector_ENM_DAY(const S8EC410* in) {
     func_00517E30(this, in);
 }
 struct Q8EC410 { f32 x, y, z, w; };
@@ -43,13 +43,13 @@ struct O8EC410 {
     CC_hkpCapsuleShape* unkA64;
 };
 extern "C" u32 D_0093ED78[];
-extern "C" void func_00277C60(O8EC410* self, s32 a, void* b, CC_hkpCapsuleShape* s, const C_008621F8& p, const C_008621F8& q, const Q8EC410& r, s32 c);
+extern "C" void func_00277C60(O8EC410* self, s32 a, void* b, CC_hkpCapsuleShape* s, const CVector_ENM_DAY& p, const CVector_ENM_DAY& q, const Q8EC410& r, s32 c);
 extern "C" void func_0023AD20(O8EC410* self);
 extern "C" void func_0023AD70(O8EC410* self, const CO_008D2510_008D3660& a, CC_hkpCapsuleShape* s, void* b, void* m);
 extern "C" void func_0023B0A0(O8EC410* self, s32 a);
 extern "C" void func_008EC410(O8EC410* self) {
     self->unkA60 = new CC_hkpCapsuleShape(self->unkA3C->unk14, V4(0.0f, -0.15f, 0.0f, 0.0f), V4(0.0f, -2.0f, 0.0f, 0.0f));
-    func_00277C60(self, 6, D_00872FCC, self->unkA60, C_008621F8(&self->unk99C), C_008621F8(1.0f, 1.0f, 1.0f), func_00516E40(self->unk9A8), 0);
+    func_00277C60(self, 6, D_00872FCC, self->unkA60, CVector_ENM_DAY(&self->unk99C), CVector_ENM_DAY(1.0f, 1.0f, 1.0f), func_00516E40(self->unk9A8), 0);
     self->unkA64 = new CC_hkpCapsuleShape(1.1f * self->unkA3C->unk14, V4(0.0f, -0.165f, 0.0f, 0.0f), V4(0.0f, -2.2f, 0.0f, 0.0f));
     func_0023AD20(self);
     {

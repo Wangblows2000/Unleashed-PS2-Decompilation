@@ -2,7 +2,7 @@
  "template": "src/templates/w9_msg_set_pose_change.cpp",
  "template_sha256": "936053e1b5aac9f2e9d68e8903a8637ca49b290c8d875d1a240542b30791ea54",
  "generated_source": "src/families/w9_msg_set_pose_change.cpp",
- "generated_source_sha256": "f9fcc951b895bfee5ffc8ceefeea8059fe6e097db0ecd2b91b5b334f2503b6ed",
+ "generated_source_sha256": "e68d1c44deabdf8b11e4135720c339a91e80e87b37ab1c256a94260e04251c5c",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -24,7 +24,7 @@
    "symbols": {
     "D_00979FB0": "0x00979FB0",
     "__ct__11CC_001FA490FPv": "0x001FA490",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "func_001F8B90": "0x001F8B90",
     "func_001F9D00": "0x001F9D00",
     "func_00278B40": "0x00278B40",
@@ -49,7 +49,7 @@
    "symbols": {
     "D_0097AE08": "0x0097AE08",
     "__ct__11CC_001FA490FPv": "0x001FA490",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "func_001F8B90": "0x001F8B90",
     "func_001F9D00": "0x001F9D00",
     "func_00278B40": "0x00278B40",
@@ -74,7 +74,7 @@
    "symbols": {
     "D_0097CB20": "0x0097CB20",
     "__ct__11CC_001FA490FPv": "0x001FA490",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "func_001F8B90": "0x001F8B90",
     "func_001F9D00": "0x001F9D00",
     "func_00278B40": "0x00278B40",

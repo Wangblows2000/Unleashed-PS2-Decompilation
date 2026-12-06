@@ -1,12 +1,12 @@
 #include "common.h"
 extern "C" void func_001F9760(void* d, const void* s);
 extern "C" void func_001F94C0(void* d);
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548() { func_001F94C0(this); }
-    C_00866548(const C_00866548& o) { func_001F9760(this, &o); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH() { func_001F94C0(this); }
+    CVector_ENM_NIGH(const CVector_ENM_NIGH& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct CC_001FA490 {
     u32 m[16];
@@ -26,7 +26,7 @@ public:
 };
 struct O : public UnkVirt_00956260 {
     char pad20[0x520 - 0x20];
-    C_00866548 v520;
+    CVector_ENM_NIGH v520;
     char pad530[0x594 - 0x530];
     void* p594;
     char pad598[0x998 - 0x598];
@@ -47,8 +47,8 @@ struct O : public UnkVirt_00956260 {
 };
 struct T {
     char pad0[0x60];
-    C_00866548 v60;
-    C_00866548 v70;
+    CVector_ENM_NIGH v60;
+    CVector_ENM_NIGH v70;
     f32 f80;
     f32 f84;
     s32 st;
@@ -77,36 +77,36 @@ void func_002AF3C0(void* p);
 void func_002AF400(void* p, s32 f);
 void func_00539F80(void* obj, void* dtor, void* chain);
 s32 func_002AF780(void* m, s32 id, CC_001FA490* mtx, s32 a, s32 b);
-void func_001F9D70(CC_001FA490* m, const C_00866548& v);
+void func_001F9D70(CC_001FA490* m, const CVector_ENM_NIGH& v);
 s32 func_00680488();
 double func_00688688(f32 f);
 s32 func_005395E0(double a, double b);
-s32 func_00279020(O* o, const C_00866548& v);
+s32 func_00279020(O* o, const CVector_ENM_NIGH& v);
 s32 func_00921890(O* o, s32 a, s32 b, s32 c);
 void func_009218E0(O* o);
-void func_00278B40(O* o, C_00866548* v);
+void func_00278B40(O* o, CVector_ENM_NIGH* v);
 void func_00932160(O* o, s32 a, s32 b, s32 c, s32 d, f32 f);
 void func_00922D30(O* o, s32 a, s32 b, s32 c);
 f32 func_0039C0D0(void* p);
 void func_0039C070(void* p, f32 f);
 void func_00931600(O* o, void* p);
 }
-extern "C" C_00866548 func_001F9C90(const CC_001FA490& m);
-extern "C" C_00866548 func_001F9CA0(const CC_001FA490& m);
-extern "C" C_00866548 func_001F9C80(const CC_001FA490& m);
-extern "C" C_00866548 func_001F9CF0(const CC_001FA490& m);
-extern "C" C_00866548 func_001F9D00(const CC_001FA490& m);
-extern "C" C_00866548 func_001F93C0(const C_00866548& v);
-extern "C" C_00866548 func_008D0250(C_00866548& d, const C_00866548& s);
-extern "C" C_00866548 func_008D29B0(const C_00866548& v, f32 f);
-extern "C" C_00866548 func_008D29C0(const C_00866548& v);
-extern "C" C_00866548 func_008D1D10(const C_00866548& a, const C_00866548& b);
-extern "C" C_00866548 func_008D2A00(const C_00866548& a, const C_00866548& b);
-extern "C" C_00866548 func_008DEE50(const C_00866548& a, const void* b);
-extern "C" C_00866548 func_00922820(O* o);
+extern "C" CVector_ENM_NIGH func_001F9C90(const CC_001FA490& m);
+extern "C" CVector_ENM_NIGH func_001F9CA0(const CC_001FA490& m);
+extern "C" CVector_ENM_NIGH func_001F9C80(const CC_001FA490& m);
+extern "C" CVector_ENM_NIGH func_001F9CF0(const CC_001FA490& m);
+extern "C" CVector_ENM_NIGH func_001F9D00(const CC_001FA490& m);
+extern "C" CVector_ENM_NIGH func_001F93C0(const CVector_ENM_NIGH& v);
+extern "C" CVector_ENM_NIGH func_008D0250(CVector_ENM_NIGH& d, const CVector_ENM_NIGH& s);
+extern "C" CVector_ENM_NIGH func_008D29B0(const CVector_ENM_NIGH& v, f32 f);
+extern "C" CVector_ENM_NIGH func_008D29C0(const CVector_ENM_NIGH& v);
+extern "C" CVector_ENM_NIGH func_008D1D10(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
+extern "C" CVector_ENM_NIGH func_008D2A00(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
+extern "C" CVector_ENM_NIGH func_008DEE50(const CVector_ENM_NIGH& a, const void* b);
+extern "C" CVector_ENM_NIGH func_00922820(O* o);
 extern "C" CC_001FA490 func_00922840(O* o);
-extern "C" s32 func_00922520(O* o, C_00866548 v);
-extern "C" void func_00920E10(O* o, C_00866548 v);
+extern "C" s32 func_00922520(O* o, CVector_ENM_NIGH v);
+extern "C" void func_00920E10(O* o, CVector_ENM_NIGH v);
 inline void* GetMgr() {
     if (!D_00873234) {
         if (!D_00874144) {
@@ -123,7 +123,7 @@ extern "C" void EnmSpookyMaster_CStateAvoid_vfunc05_ENM_NIGH(T* s) {
     s32 st = s->st;
     if (st == 0) {
         CC_001FA490 m(D_007C2DE0);
-        C_00866548 v(o->v520);
+        CVector_ENM_NIGH v(o->v520);
         v.y += 1.0f;
         func_001F9D70(&m, v);
         s->h90 = func_002AF780(GetMgr(), 0x3E, &m, 0, 1);
@@ -135,23 +135,23 @@ extern "C" void EnmSpookyMaster_CStateAvoid_vfunc05_ENM_NIGH(T* s) {
         func_009218E0(o);
         s->st = 1;
     } else if (st == 1) {
-        C_00866548 p(o->v520);
+        CVector_ENM_NIGH p(o->v520);
         s32 n = s->n;
         if (n < 5) {
             f32 k = s->f84 + 1.5f * (4.656613e-10f * (f32)func_00680488());
             if (o->iD34 == 1) {
                 if (4.656613e-10f * (f32)func_00680488() > 0.5f) {
-                    C_00866548 a = func_001F9C90(*o->v24());
+                    CVector_ENM_NIGH a = func_001F9C90(*o->v24());
                     func_008D0250(a, func_001F93C0(a));
                     func_008D0250(s->v60, func_008D1D10(p, func_008D29B0(a, k)));
                 } else {
-                    C_00866548 a = func_001F9CA0(*o->v24());
+                    CVector_ENM_NIGH a = func_001F9CA0(*o->v24());
                     func_008D0250(a, func_001F93C0(a));
                     func_008D0250(s->v60, func_008D1D10(p, func_008D29B0(a, k)));
                 }
             } else if (o->iD34 == 2) {
                 CC_001FA490 a = func_00922840(o);
-                C_00866548 b;
+                CVector_ENM_NIGH b;
                 if (s->n == 0) {
                     func_008D0250(b, func_008D29C0(func_001F9C80(a)));
                 } else if (s->n == 1) {
@@ -161,7 +161,7 @@ extern "C" void EnmSpookyMaster_CStateAvoid_vfunc05_ENM_NIGH(T* s) {
                     func_008D0250(b, func_001F9CF0(a));
                 }
                 func_008D0250(b, func_001F93C0(b));
-                C_00866548 c = func_008D1D10(func_001F9D00(a), func_008D29B0(b, 1.5f));
+                CVector_ENM_NIGH c = func_008D1D10(func_001F9D00(a), func_008D29B0(b, 1.5f));
                 func_008D0250(s->v60, c);
             } else if (o->iD34 == 3) {
                 func_008DEE50(s->v60, o->m998);
@@ -205,7 +205,7 @@ extern "C" void EnmSpookyMaster_CStateAvoid_vfunc05_ENM_NIGH(T* s) {
         func_00278B40(o, &s->v60);
         o->iD64 = 1;
         CC_001FA490 m(D_007C2DE0);
-        C_00866548 v(o->v520);
+        CVector_ENM_NIGH v(o->v520);
         v.y += 1.0f;
         func_001F9D70(&m, v);
         s->h90 = func_002AF780(GetMgr(), 0x3F, &m, 0, 1);

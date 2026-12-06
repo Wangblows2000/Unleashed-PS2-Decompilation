@@ -5,15 +5,15 @@
 #if FAMILY_INSTANCE == 0
 // Family template (TENTATIVE): p = this->unk3264; if !p return; if bit 0 of p->unk4 (u16) is set: unk3264 = 0,
 // return. Otherwise m = func_00942430(this, 0.0f) (0x40-byte value); func_008D0250(&p->unk1C0, func_001F9D00(m)) (vector
-// temporaries, vptr C_00866548 at +0xC; result discarded); then p->unk1E0 = this->unk530 (four-f32 struct).
+// temporaries, vptr CVector_ENM_NIGH at +0xC; result discarded); then p->unk1E0 = this->unk530 (four-f32 struct).
 // Names UNKNOWN.
 // SYMBOL: func_00938990
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct W9M40 {
     u32 unk0[16];
@@ -42,8 +42,8 @@ struct W9HolderP {
 };
 extern "C" {
 W9M40 func_00942430(void* self, f32 t);
-C_00866548 func_001F9D00(const W9M40& m);
-C_00866548 func_008D0250(void* dst, const C_00866548& v);
+CVector_ENM_NIGH func_001F9D00(const W9M40& m);
+CVector_ENM_NIGH func_008D0250(void* dst, const CVector_ENM_NIGH& v);
 }
 extern "C" void func_00938990(W9Holder* self) {
     W9HolderP* h = (W9HolderP*)self;
@@ -63,15 +63,15 @@ extern "C" void func_00938990(W9Holder* self) {
 #if FAMILY_INSTANCE == 1
 // Family template (TENTATIVE): p = this->unk3264; if !p return; if bit 0 of p->unk4 (u16) is set: unk3264 = 0,
 // return. Otherwise m = func_00942430(this, 0.0f) (0x40-byte value); func_008D0250(&p->unk1C0, func_001F9D00(m)) (vector
-// temporaries, vptr C_00866548 at +0xC; result discarded); then p->unk1E0 = this->unk530 (four-f32 struct).
+// temporaries, vptr CVector_ENM_NIGH at +0xC; result discarded); then p->unk1E0 = this->unk530 (four-f32 struct).
 // Names UNKNOWN.
 // SYMBOL: func_0093C250
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct W9M40 {
     u32 unk0[16];
@@ -100,8 +100,8 @@ struct W9HolderP {
 };
 extern "C" {
 W9M40 func_00942430(void* self, f32 t);
-C_00866548 func_001F9D00(const W9M40& m);
-C_00866548 func_008D0250(void* dst, const C_00866548& v);
+CVector_ENM_NIGH func_001F9D00(const W9M40& m);
+CVector_ENM_NIGH func_008D0250(void* dst, const CVector_ENM_NIGH& v);
 }
 extern "C" void func_0093C250(W9Holder* self) {
     W9HolderP* h = (W9HolderP*)self;

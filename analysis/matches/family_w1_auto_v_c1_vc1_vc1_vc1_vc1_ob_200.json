@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_auto_v_c1_vc1_vc1_vc1_vc1_ob_200.cpp",
  "template_sha256": "0a989700c5017fa29a72f876f20070d8d968d4de23cd3d475dd9122880689cd1",
  "generated_source": "src/families/w1_auto_v_c1_vc1_vc1_vc1_vc1_ob_200.cpp",
- "generated_source_sha256": "c2ceb21ec398c95dce7c599506d36de1741272d793e8edab90597b0eb12c5dc9",
+ "generated_source_sha256": "2bbc352f756ddd6b94245d0e75291901144ceda7acb73968960020d3be805e7e",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -49,7 +49,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_002A34F0Fv": "0x002A34F0",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "__vt__28EnmBigChaser_CBigChaserParam": "0x00865500",
     "func_00926F80": "0x00926F80"
    },

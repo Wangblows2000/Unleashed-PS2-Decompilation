@@ -93,11 +93,14 @@ def main():
     for t in files.values():
         code_ids |= set(re.findall(r'\b[A-Za-z_]\w*\b', strip_comments(t)))
     sel, report = {}, []
+    ncount = Counter((r['module'], r['proposed_name']) for r in rows)
     for r in rows:
         key = (r['module'], 'func_' + r['addr'][2:])
         why = ''
         if key in done:
             why = 'already applied'
+        elif ncount[(r['module'], r['proposed_name'])] > 1:
+            why = 'name proposed for several addresses'
         elif r['proposed_name'] in have or r['proposed_name'] in code_ids:
             why = 'collides with an existing identifier'
         elif key in mangled:

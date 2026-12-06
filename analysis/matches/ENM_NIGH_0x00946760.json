@@ -18,7 +18,7 @@
     "D_0097F000": "0x0097F000",
     "__ct__20CO_008D6760_008D7720FUi": "0x008D6760",
     "__dt__20CO_008D6760_008D7720Fv": "0x008D7720",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "func_001620C0": "0x001620C0",
     "func_00164070": "0x00164070",
     "func_001640A0": "0x001640A0",
@@ -43,12 +43,12 @@
     {
       "offset": "0x20",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00866548"
+      "symbol": "__vt__16CVector_ENM_NIGH"
     },
     {
       "offset": "0x28",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00866548"
+      "symbol": "__vt__16CVector_ENM_NIGH"
     },
     {
       "offset": "0x2c",
@@ -63,12 +63,12 @@
     {
       "offset": "0x44",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00866548"
+      "symbol": "__vt__16CVector_ENM_NIGH"
     },
     {
       "offset": "0x48",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00866548"
+      "symbol": "__vt__16CVector_ENM_NIGH"
     },
     {
       "offset": "0x60",
@@ -423,11 +423,11 @@
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "f9badea352ef597bbb2f1d0a0f7104425e89b3c0ee2b8a1f0a586b9ad25c3821",
     "source": "src/overlays/t52_func_00946760.cpp",
-    "source_sha256": "f5728f6657e70f0c3bf44ab9294ff2b9c540c0f7cba8bd854fec5ab23ed24429",
+    "source_sha256": "bdca11d736d62dcd6222686fdf5b12cac0f7dbcdd11175a552a7b786f85dcc86",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "fbf72a43952fb5f753bda5f39515215d37f8b297dafa4412e3225c61899abf3b",
+    "object_sha256": "8a519f08d3523427fc5f622041756e4a0b8bc4de6b0748d3d3b4f1deec4c79c4",
     "compiled_function_sha256": "978b2ed3f7a15bbaee6255847ad02bc206912545b174b66f0d78474879ffdd4a"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

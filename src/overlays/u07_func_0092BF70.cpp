@@ -1,9 +1,9 @@
 #include "common.h"
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_ENM_DAY() {}
 };
 extern "C" void func_008D36D0(void* t, void* s);
 extern "C" void func_008D3660(void* t, s32 f);
@@ -32,8 +32,8 @@ extern "C" void func_001FA490(M92BF70* d, const void* s);
 extern "C" void func_001FA090(M92BF70* m, f32 x, f32 y, f32 z);
 extern "C" void* func_00164120(void* p);
 extern "C" s32 func_008D33A0(Name92BF70* n, void* s);
-extern "C" C_008621F8 func_008D0870(const void* p, const C_008621F8& o);
-extern "C" void func_001F9D70(M92BF70* m, const C_008621F8& v);
+extern "C" CVector_ENM_DAY func_008D0870(const void* p, const CVector_ENM_DAY& o);
+extern "C" void func_001F9D70(M92BF70* m, const CVector_ENM_DAY& v);
 extern "C" void func_000D98A0(M92BF70* m, void* a, void* b, u32 c, s32 d, s32 e);
 extern "C" void EnmEggShackle_vfunc05_ENM_DAY(S92BF70* s) {
     if (s->uA8C != 0) {
@@ -44,7 +44,7 @@ extern "C" void EnmEggShackle_vfunc05_ENM_DAY(S92BF70* s) {
         {
             Name92BF70 n(func_00164120(s->uA0C), 0);
             if (!func_008D33A0(&n, D_009454D8[0])) {
-                func_001F9D70(&m, func_008D0870(s->u520, C_008621F8(0.0f, 0.2f, 0.0f)));
+                func_001F9D70(&m, func_008D0870(s->u520, CVector_ENM_DAY(0.0f, 0.2f, 0.0f)));
             }
         }
         func_000D98A0(&m, s->u598, s->u594, 0x80000000, 0, 1);

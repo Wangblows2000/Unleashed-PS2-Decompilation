@@ -1,7 +1,7 @@
 #include "common.h"
-struct C_0086CAC8 {
+struct CVector_MORAY {
     f32 x, y, z;
-    virtual ~C_0086CAC8() {}
+    virtual ~CVector_MORAY() {}
 };
 struct M { u8 b[64]; };
 class UnkVirt_0098BFA0 {
@@ -26,14 +26,14 @@ extern "C" void func_001FA490(void*, const void*);
 extern "C" s32 func_00681890(s32, const char*);
 extern "C" s32 func_0039CCF0(void*, s32, M*, M*);
 extern "C" void func_001F9EC0(M*, s32);
-extern "C" C_0086CAC8 func_001F9C80(const M*);
-extern "C" C_0086CAC8 func_001F9CF0(const M*);
-extern "C" C_0086CAC8 func_001F9CA0(const M*);
-extern "C" C_0086CAC8 func_001F9D00(const M*);
-extern "C" void func_001F9D50(M*, const C_0086CAC8*);
-extern "C" void func_001F9D10(M*, const C_0086CAC8*);
-extern "C" void func_001F9D30(M*, const C_0086CAC8*);
-extern "C" void func_001F9D70(M*, const C_0086CAC8*);
+extern "C" CVector_MORAY func_001F9C80(const M*);
+extern "C" CVector_MORAY func_001F9CF0(const M*);
+extern "C" CVector_MORAY func_001F9CA0(const M*);
+extern "C" CVector_MORAY func_001F9D00(const M*);
+extern "C" void func_001F9D50(M*, const CVector_MORAY*);
+extern "C" void func_001F9D10(M*, const CVector_MORAY*);
+extern "C" void func_001F9D30(M*, const CVector_MORAY*);
+extern "C" void func_001F9D70(M*, const CVector_MORAY*);
 extern "C" void func_003BFB60(void*, M*);
 extern "C" void func_003BFAE0(void*);
 extern "C" s32 func_0098D780(S*, s32, s32, s32);

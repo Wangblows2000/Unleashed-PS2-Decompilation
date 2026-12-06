@@ -2,7 +2,7 @@
  "template": "src/templates/w10_sp_new_L3_m60m70_ma0.cpp",
  "template_sha256": "4c31e10ad1164224d9c1385358856ec845ab43172d06c54c68ce2c1f6e2df7f9",
  "generated_source": "src/families/w10_sp_new_L3_m60m70_ma0.cpp",
- "generated_source_sha256": "e5071abb694f27ed104f055f76737612c3ca4336c8db634d25983a66ba5d5db9",
+ "generated_source_sha256": "1f1fb830d1fa535aaf7c8c4fd4571267f730c5ef9c1a32c8628ae18860437802",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -24,7 +24,7 @@
    "symbols": {
     "__ct__11CC_00163E30Fv": "0x00163E30",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "__vt__21std_bad_alloc_ENM_DAY": "0x00862320",
     "__vt__21std_exception_ENM_DAY": "0x00862330",
     "__vt__25EnmSpinnerBase_CStateMove": "0x00862D30",

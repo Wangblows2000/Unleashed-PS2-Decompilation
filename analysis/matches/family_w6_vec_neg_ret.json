@@ -2,7 +2,7 @@
  "template": "src/templates/w6_vec_neg_ret.cpp",
  "template_sha256": "14d4533b21366d6d5c1f001023ae040e703bf2fc3510e6da603f1bcd8fb75bfb",
  "generated_source": "src/families/w6_vec_neg_ret.cpp",
- "generated_source_sha256": "f2916bc95e7faa9f066c8169fcfe08e9e974b077fa0f584e6a52023e297ad420",
+ "generated_source_sha256": "be589d3c04ffd159baaec7596a15067128112d0695a761b6ad90656d9c403afb",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -56,7 +56,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_008621F8": "0x008621F8"
+    "__vt__15CVector_ENM_DAY": "0x008621F8"
    },
    "original_bytes_sha256": "80167c487b78b38735a6ca9adb4af79c7d4a3491fe31d21b3ffb2cb66b17de90",
    "compiled_function_sha256": "8918981cbc72cbd14423f77a74c1da0ea3d74d9fcc9a87a3e434ff64893991d2",
@@ -73,7 +73,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_00866548": "0x00866548"
+    "__vt__16CVector_ENM_NIGH": "0x00866548"
    },
    "original_bytes_sha256": "f9ab860fc5dc3cb1e56710b0200bb5ec0cff2f1e58187db93edca6d1ddf16304",
    "compiled_function_sha256": "8918981cbc72cbd14423f77a74c1da0ea3d74d9fcc9a87a3e434ff64893991d2",
@@ -124,7 +124,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_0086CAC8": "0x0086CAC8"
+    "__vt__13CVector_MORAY": "0x0086CAC8"
    },
    "original_bytes_sha256": "3ec97912e11786f74b793b505c1d7152c2322c86a1638534a08ff2ed0dc7d7b6",
    "compiled_function_sha256": "8918981cbc72cbd14423f77a74c1da0ea3d74d9fcc9a87a3e434ff64893991d2",

@@ -1,10 +1,10 @@
 #include "common.h"
 extern "C" void func_001F9760(void* d, const void* s);
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548(const C_00866548& o) { func_001F9760(this, &o); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(const CVector_ENM_NIGH& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct CC_001FA490 {
     u32 m[16];
@@ -21,7 +21,7 @@ public:
     virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23();
     virtual void* v24();
     char pad20[0x520 - 0x20];
-    C_00866548 v520;
+    CVector_ENM_NIGH v520;
     f32 f530;
     char pad534[0x594 - 0x534];
     void* p594;
@@ -55,16 +55,16 @@ Owner_00970B10* func_00164070(void* p);
 f32* func_00164090(void* p);
 void func_001FA490(void* d, const void* s);
 s32 func_0039CCF0(void* o, const char* n, CC_001FA490* b, CC_001FA490* m);
-C_00866548 func_001F9D00(const CC_001FA490& m);
-void func_0034EF60(Owner_00970B10* o, const C_00866548& v, void* p, s32 a, s32 b, f32 k);
+CVector_ENM_NIGH func_001F9D00(const CC_001FA490& m);
+void func_0034EF60(Owner_00970B10* o, const CVector_ENM_NIGH& v, void* p, s32 a, s32 b, f32 k);
 void func_0096A110(Owner_00970B10* o);
-C_00866548 func_009691D0(Owner_00970B10* o, s32 a);
-C_00866548 func_008D2A00(const C_00866548& a, const C_00866548& b);
-void func_00969990(Owner_00970B10* o, const C_00866548& v, s32 a);
-void func_00278B40(Owner_00970B10* o, const C_00866548& v);
+CVector_ENM_NIGH func_009691D0(Owner_00970B10* o, s32 a);
+CVector_ENM_NIGH func_008D2A00(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
+void func_00969990(Owner_00970B10* o, const CVector_ENM_NIGH& v, s32 a);
+void func_00278B40(Owner_00970B10* o, const CVector_ENM_NIGH& v);
 void func_00969BF0(Owner_00970B10* o, s32 a, s32 b, s32 c, f32 k);
 s32 func_00278A50(Owner_00970B10* o);
-s32 func_0096A550(Owner_00970B10* o, C_00866548 v);
+s32 func_0096A550(Owner_00970B10* o, CVector_ENM_NIGH v);
 void func_001F94D0(void* v, f32 k);
 s32 func_00969840(Owner_00970B10* o);
 void func_00968ED0(Owner_00970B10* o, const char* n);
@@ -87,8 +87,8 @@ extern "C" void EnmSpooky_CStateReleased_vfunc05_ENM_NIGH(T_00970B10* s) {
     }
     switch (s->state) {
     case 0: {
-        C_00866548 a(o->v520);
-        C_00866548 b = func_009691D0(o, 0);
+        CVector_ENM_NIGH a(o->v520);
+        CVector_ENM_NIGH b = func_009691D0(o, 0);
         func_00969990(o, func_008D2A00(b, a), 0x7FFF);
         func_00278B40(o, a);
         func_00969BF0(o, 0xB, 1, 1, 1.0f);

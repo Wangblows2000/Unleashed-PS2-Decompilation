@@ -5,10 +5,10 @@ struct M40 {
     M40() {}
     M40(const M40& o) { func_001FA490(this, &o); }
 };
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 class UnkVirt_008D4CB0 {
 public:
@@ -30,10 +30,10 @@ void func_002AF400(void* p, s32 f);
 void func_00539F80(void* obj, void* dtor, void* chain);
 void func_002AF780(void* mgr, s32 a, M40* m, s32 b, s32 c);
 s32 func_0039CCF0(void*, void*, M40*, M40*);
-C_00866548 func_001F9D00(const M40&);
-void func_0034EF60(void*, const C_00866548&, void*, s32, s32, f32);
+CVector_ENM_NIGH func_001F9D00(const M40&);
+void func_0034EF60(void*, const CVector_ENM_NIGH&, void*, s32, s32, f32);
 M40 func_001FA0A0();
-void func_001F9D70(M40*, const C_00866548&);
+void func_001F9D70(M40*, const CVector_ENM_NIGH&);
 void func_008D2480(void*, s32);
 }
 extern "C" void func_008D4CB0(UnkVirt_008D4CB0* self) {
@@ -41,13 +41,13 @@ extern "C" void func_008D4CB0(UnkVirt_008D4CB0* self) {
     M40 c0;
     M40 m = self->v24();
     if (func_0039CCF0(*(void**)(s + 0x594), D_00972C58, &c0, &m)) {
-        C_00866548 w = func_001F9D00(c0);
+        CVector_ENM_NIGH w = func_001F9D00(c0);
         func_0034EF60(self, w, s + 0xCC0, -1, -1, 0.9f);
     }
     if (s[0xA10] != 0) {
         s[0xA1D] = 0;
         {
-            C_00866548 v = func_001F9D00(c0);
+            CVector_ENM_NIGH v = func_001F9D00(c0);
             M40 t = func_001FA0A0();
             func_001F9D70(&t, v);
             if (!D_00873234) {

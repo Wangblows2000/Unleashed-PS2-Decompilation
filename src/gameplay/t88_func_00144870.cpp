@@ -2,9 +2,9 @@
 extern "C" void func_000D6BF0(void* p);
 struct WeakRef { char pad[0xC]; u32 _type; void* _val; };
 struct SS { char pad[0x3C]; void* _gc_chain; };
-class C_0084B1E0 {
+class SQRefCounted {
 public:
-    virtual ~C_0084B1E0() {
+    virtual ~SQRefCounted() {
         if (_weakref) {
             _weakref->_type = 0x01000001;
             _weakref->_val = 0;
@@ -17,7 +17,7 @@ public:
 };
 class SQCollectable;
 extern "C" void func_00149EA0(void** chain, SQCollectable* o);
-class SQCollectable : public C_0084B1E0 {
+class SQCollectable : public SQRefCounted {
 public:
     virtual ~SQCollectable() {}
     SQCollectable* _next;

@@ -210,15 +210,15 @@ struct CMessageTypeSet_ENM_NIGH : CMessage_ENM_NIGH {
     CMessageTypeSet_ENM_NIGH() {}
     virtual ~CMessageTypeSet_ENM_NIGH();
 };
-struct C_00866548;
-extern "C" void func_001F9760(C_00866548* self, const char* s);
+struct CVector_ENM_NIGH;
+extern "C" void func_001F9760(CVector_ENM_NIGH* self, const char* s);
 extern "C" const char D_007C2DD0[];
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_00866548(const char* s) { func_001F9760(this, s); }
-    virtual ~C_00866548();
+    CVector_ENM_NIGH(const char* s) { func_001F9760(this, s); }
+    virtual ~CVector_ENM_NIGH();
 };
 struct Message_MsgDamageSuccess_ENM_NIGH : CMessageTypeSet_ENM_NIGH {
     u32 unk10;
@@ -229,7 +229,7 @@ struct Message_MsgDamageSuccess_ENM_NIGH : CMessageTypeSet_ENM_NIGH {
     u32 unk24;
     u32 unk28;
     u32 unk2C;
-    C_00866548 unk30;
+    CVector_ENM_NIGH unk30;
     Message_MsgDamageSuccess_ENM_NIGH(u32 a, u8 b, u32 c) : unk10(a), unk14(b), unk18(0), unk1C(0), unk20(0), unk24(c), unk30(D_007C2DD0) {}
     virtual ~Message_MsgDamageSuccess_ENM_NIGH();
 };

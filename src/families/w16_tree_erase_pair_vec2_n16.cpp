@@ -71,7 +71,7 @@ extern "C" void func_00194480(W16Tree_00194480* t, W16Node_00194480* n) {
 #if FAMILY_INSTANCE == 1
 // Family template: MSL red-black tree subtree destroy (erase(x) { erase(x->left); erase(x->right);
 // value_alloc().destroy(&x->value); node_alloc().deallocate(x, 1); }, node {left 0, right 4, parent 8, value 0x10})
-// for a map<K, V> with node value at +0x10 (node {left, right, parent, word}) and K, V the same polymorphic 16-byte class C_00866548 {3 words; vptr at +0xC; inline empty virtual destructor}: pair = {C_00866548 first; C_00866548 second at +0x10};
+// for a map<K, V> with node value at +0x10 (node {left, right, parent, word}) and K, V the same polymorphic 16-byte class CVector_ENM_NIGH {3 words; vptr at +0xC; inline empty virtual destructor}: pair = {CVector_ENM_NIGH first; CVector_ENM_NIGH second at +0x10};
 // value_type pair CD_00923170 has an out-of-line destructor. Same two-level recursion pattern as
 // w8_msl_tree_strfunc_erase (level 1: getters 00923240/009231F0 and ~pair called; level 2: destroy 00923200 and deallocate
 // 009231E0 called, recursion calls itself), written out explicitly (reconstruction device). Level 0 inlines ~pair:
@@ -82,16 +82,16 @@ extern "C" void func_00194480(W16Tree_00194480* t, W16Node_00194480* n) {
 void operator delete(void* p);
 #ifndef DEF_W16_C_00866548
 #define DEF_W16_C_00866548
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
 struct CD_00923170 {
-    C_00866548 first;
-    C_00866548 second;
+    CVector_ENM_NIGH first;
+    CVector_ENM_NIGH second;
     ~CD_00923170();
 };
 struct W16Node_00922EF0 {
@@ -126,8 +126,8 @@ extern "C" void func_00922EF0(W16Tree_00922EF0* t, W16Node_00922EF0* n) {
     if (n->left) w16_erase1_00922EF0(t, n->left);
     if (n->right) w16_erase1_00922EF0(t, n->right);
     if (&n->value) {
-        n->value.second.C_00866548::~C_00866548();
-        n->value.first.C_00866548::~C_00866548();
+        n->value.second.CVector_ENM_NIGH::~CVector_ENM_NIGH();
+        n->value.first.CVector_ENM_NIGH::~CVector_ENM_NIGH();
     }
     operator delete(n);
 }

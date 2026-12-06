@@ -67,9 +67,9 @@ struct UnkSharedPtr {
 };
 #endif
 struct CO_008D2510_008D3660 { u32 unk0, unk4, unk8; CO_008D2510_008D3660(u32 a); ~CO_008D2510_008D3660(); };
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x, y, z;
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 struct T8E25E0 { f32 t; s32 n; T8E25E0() : t(0), n(0) {} };
 extern "C" s32 func_00164710(void* p);
@@ -80,7 +80,7 @@ extern "C" void func_008E2CB0(void* o);
 extern "C" void func_00279180(void* o);
 extern "C" void func_00417580(void* o);
 extern "C" void func_0023B010(void* o, void* p);
-extern "C" C_008621F8 func_001F9D00(void* p);
+extern "C" CVector_ENM_DAY func_001F9D00(void* p);
 extern "C" void func_00388EA0(void* a, void* b);
 extern "C" void func_008E3020(void* o);
 extern "C" u32 D_0093DE18[];

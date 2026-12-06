@@ -6,9 +6,9 @@
 // Family template: o = func_00164070(self); o->vslot26(5, 0, 0, 0.2f); C t = func_008D0AE0(o+N0, o+N1); r = func_00279020(o, t); v = func_00279060(o, o->wN2, r, 0x8000); o->wN2 += v; func_008F3430(o); func_008CF260(o+N3, o+N4) (name assign, discarded); o->wN5 = 0; func_00164070(self)->wN6 = 1; func_008F2240(o, 0).
 // SYMBOL: EnmEggFighterShield_CStateBlow_vfunc04_ENM_DAY
 #include "common.h"
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 struct W22Base_008FEA50 { u8 unk0[0x1C]; };
@@ -44,16 +44,16 @@ struct W22O_008FEA50 : W22Base_008FEA50 {
     s32 unkN2;
 };
 extern "C" W22O_008FEA50* func_00164070(void* a);
-extern "C" C_008621F8 func_008D0AE0(void* a, void* b);
-extern "C" s32 func_00279020(void* o, const C_008621F8& n);
+extern "C" CVector_ENM_DAY func_008D0AE0(void* a, void* b);
+extern "C" s32 func_00279020(void* o, const CVector_ENM_DAY& n);
 extern "C" s32 func_00279060(void* o, s32 a, s32 b, s32 c);
 extern "C" void func_008F3430(void* o);
-extern "C" C_008621F8 func_008CF260(void* dst, void* src);
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, void* src);
 extern "C" void func_008F2240(void* o, s32 a);
 extern "C" void EnmEggFighterShield_CStateBlow_vfunc04_ENM_DAY(u8* self) {
     W22O_008FEA50* o = func_00164070(self);
     o->unk_v26(5, 0, 0, 0.2f);
-    C_008621F8 t = func_008D0AE0((u8*)o + 2976, (u8*)o + 1312);
+    CVector_ENM_DAY t = func_008D0AE0((u8*)o + 2976, (u8*)o + 1312);
     s32 r = func_00279020(o, t);
     s32 v = func_00279060(o, o->unkN2, r, 0x8000);
     o->unkN2 = o->unkN2 + v;
@@ -71,9 +71,9 @@ extern "C" void EnmEggFighterShield_CStateBlow_vfunc04_ENM_DAY(u8* self) {
 // Family template: o = func_00164070(self); o->vslot26(5, 0, 0, 0.2f); C t = func_008D0AE0(o+N0, o+N1); r = func_00279020(o, t); v = func_00279060(o, o->wN2, r, 0x8000); o->wN2 += v; func_008F3430(o); func_008CF260(o+N3, o+N4) (name assign, discarded); o->wN5 = 0; func_00164070(self)->wN6 = 1; func_008F2240(o, 0).
 // SYMBOL: EnmEggFighterSpring_CStateBlow_vfunc04_ENM_DAY
 #include "common.h"
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 struct W22Base_00904790 { u8 unk0[0x1C]; };
@@ -109,16 +109,16 @@ struct W22O_00904790 : W22Base_00904790 {
     s32 unkN2;
 };
 extern "C" W22O_00904790* func_00164070(void* a);
-extern "C" C_008621F8 func_008D0AE0(void* a, void* b);
-extern "C" s32 func_00279020(void* o, const C_008621F8& n);
+extern "C" CVector_ENM_DAY func_008D0AE0(void* a, void* b);
+extern "C" s32 func_00279020(void* o, const CVector_ENM_DAY& n);
 extern "C" s32 func_00279060(void* o, s32 a, s32 b, s32 c);
 extern "C" void func_008F3430(void* o);
-extern "C" C_008621F8 func_008CF260(void* dst, void* src);
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, void* src);
 extern "C" void func_008F2240(void* o, s32 a);
 extern "C" void EnmEggFighterSpring_CStateBlow_vfunc04_ENM_DAY(u8* self) {
     W22O_00904790* o = func_00164070(self);
     o->unk_v26(5, 0, 0, 0.2f);
-    C_008621F8 t = func_008D0AE0((u8*)o + 2976, (u8*)o + 1312);
+    CVector_ENM_DAY t = func_008D0AE0((u8*)o + 2976, (u8*)o + 1312);
     s32 r = func_00279020(o, t);
     s32 v = func_00279060(o, o->unkN2, r, 0x8000);
     o->unkN2 = o->unkN2 + v;

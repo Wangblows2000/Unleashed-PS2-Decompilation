@@ -1,14 +1,14 @@
 #include "common.h"
 struct CC_001FA490 { u32 m[16]; CC_001FA490(const void* src); };
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548();
-    C_00866548(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH();
+    CVector_ENM_NIGH(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_ENM_NIGH() {}
 };
-extern "C" void func_001F94C0(C_00866548* p);
-inline C_00866548::C_00866548() { func_001F94C0(this); }
+extern "C" void func_001F94C0(CVector_ENM_NIGH* p);
+inline CVector_ENM_NIGH::CVector_ENM_NIGH() { func_001F94C0(this); }
 struct M40 { u32 m[16]; };
 struct P_009687D0 { f32 a; s32 b; P_009687D0() : a(0), b(0) {} };
 class UnkVirt_009687D0 {
@@ -85,10 +85,10 @@ s32 func_00681890(void* a, const char* n);
 void func_00968ED0(UnkVirt_009687D0* s, const char* n);
 void func_00969220(UnkVirt_009687D0* s, f32 dt);
 void func_00161D50(void* a, P_009687D0* p);
-C_00866548 func_008E5780(void* p);
-void func_001F94D0(C_00866548* v, f32 k);
-C_00866548 func_001FA620(const void* m, const C_00866548& v);
-C_00866548 func_008D0250(void* d, const C_00866548& s);
+CVector_ENM_NIGH func_008E5780(void* p);
+void func_001F94D0(CVector_ENM_NIGH* v, f32 k);
+CVector_ENM_NIGH func_001FA620(const void* m, const CVector_ENM_NIGH& v);
+CVector_ENM_NIGH func_008D0250(void* d, const CVector_ENM_NIGH& s);
 void func_009692E0(UnkVirt_009687D0* s, f32 dt);
 void func_0023B0D0(UnkVirt_009687D0* s, s32 f);
 M40 func_0096A090(UnkVirt_009687D0* s);
@@ -133,8 +133,8 @@ extern "C" void func_009687D0(UnkVirt_009687D0* s, f32 dt) {
         s->fA74 = 0.0f;
     }
     if (!s->iA3C) {
-        C_00866548 w(func_008E5780(s->p594 + 0x20).x, func_008E5780(s->p594 + 0x20).y, func_008E5780(s->p594 + 0x20).z);
-        C_00866548 u;
+        CVector_ENM_NIGH w(func_008E5780(s->p594 + 0x20).x, func_008E5780(s->p594 + 0x20).y, func_008E5780(s->p594 + 0x20).z);
+        CVector_ENM_NIGH u;
         func_001F94D0(&w, -0.5f);
         f32 t = w.z;
         w.z = w.y;

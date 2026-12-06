@@ -423,14 +423,14 @@ CMessageProcess_MessageCallBase_GAIA_2ND::~CMessageProcess_MessageCallBase_GAIA_
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x009852B0 (76 bytes) */
 #if FAMILY_INSTANCE == 35
-// Family template: MW C++ virtual destructor of C_0086F000 (vtable 0086F000), vptr at +0x0, no base class and no
+// Family template: MW C++ virtual destructor of std_exception_GAIA_2ND (vtable 0086F000), vptr at +0x0, no base class and no
 // destructible members. Deleting path calls operator delete (__dl__FPv). Class name is a placeholder.
-// SYMBOL: __dt__10C_0086F000Fv
+// SYMBOL: __dt__22std_exception_GAIA_2NDFv
 #include "common.h"
-struct C_0086F000 {
-    virtual ~C_0086F000();
+struct std_exception_GAIA_2ND {
+    virtual ~std_exception_GAIA_2ND();
 };
-C_0086F000::~C_0086F000() {}
+std_exception_GAIA_2ND::~std_exception_GAIA_2ND() {}
 #endif
 
 /* PS2ROOT/BIN/KEEPER.BIN 0x009840F0 (76 bytes) */

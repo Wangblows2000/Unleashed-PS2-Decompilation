@@ -3,19 +3,19 @@
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0091DA40 (128 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: func_0091F6D0(this, func_00927040(this+N0)); func_001F7BD0(this, 2, 0x10003E8); func_008CF260(this+N1, func_00920F40(this)) (16-byte class C_008621F8, name assign); func_00926350(this, 1).
+// Family template: func_0091F6D0(this, func_00927040(this+N0)); func_001F7BD0(this, 2, 0x10003E8); func_008CF260(this+N1, func_00920F40(this)) (16-byte class CVector_ENM_DAY, name assign); func_00926350(this, 1).
 // SYMBOL: func_0091DA40
 #include "common.h"
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 extern "C" s32 func_00927040(void* p);
 extern "C" void func_0091F6D0(void* self, s32 v);
 extern "C" void func_001F7BD0(void* self, s32 a, u32 b);
-extern "C" C_008621F8 func_00920F40(void* self);
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
+extern "C" CVector_ENM_DAY func_00920F40(void* self);
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
 extern "C" void func_00926350(void* self, s32 a);
 extern "C" void func_0091DA40(u8* self) {
     func_0091F6D0(self, func_00927040(self + 5936));

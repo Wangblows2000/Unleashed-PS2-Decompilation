@@ -4,20 +4,20 @@
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0094B770 (236 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: enemy state enter handler (TENTATIVE): owner = func_00164070(state); func_008D0250(owner + 0xCD0,
-// D_007C2DD0) returns a 16-byte object (vptr C_00866548 at +0xC, trivially destroyed); then a switch on owner->unkAF4 (0..10)
+// D_007C2DD0) returns a 16-byte object (vptr CVector_ENM_NIGH at +0xC, trivially destroyed); then a switch on owner->unkAF4 (0..10)
 // selects (id, flag, blend) for func_0091D790(owner, id, flag, 0, 0, blend). Names UNKNOWN.
 // SYMBOL: EnmCureMaster_CStateCatched_vfunc05_ENM_NIGH
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
 extern const char D_007C2DD0[];
 u8* func_00164070(void* state);
-C_00866548 func_008D0250(void* dst, const char* s);
+CVector_ENM_NIGH func_008D0250(void* dst, const char* s);
 void func_0091D790(void* owner, s32 id, s32 a, s32 b, s32 c, f32 t);
 }
 extern "C" void EnmCureMaster_CStateCatched_vfunc05_ENM_NIGH(void* state) {
@@ -74,20 +74,20 @@ extern "C" void EnmCureMaster_CStateCatched_vfunc05_ENM_NIGH(void* state) {
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00950330 (236 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: enemy state enter handler (TENTATIVE): owner = func_00164070(state); func_008D0250(owner + 0xCD0,
-// D_007C2DD0) returns a 16-byte object (vptr C_00866548 at +0xC, trivially destroyed); then a switch on owner->unkAF4 (0..10)
+// D_007C2DD0) returns a 16-byte object (vptr CVector_ENM_NIGH at +0xC, trivially destroyed); then a switch on owner->unkAF4 (0..10)
 // selects (id, flag, blend) for func_0092C160(owner, id, flag, 0, 0, blend). Names UNKNOWN.
 // SYMBOL: EnmFireMaster_CStateCatched_vfunc05_ENM_NIGH
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
 extern const char D_007C2DD0[];
 u8* func_00164070(void* state);
-C_00866548 func_008D0250(void* dst, const char* s);
+CVector_ENM_NIGH func_008D0250(void* dst, const char* s);
 void func_0092C160(void* owner, s32 id, s32 a, s32 b, s32 c, f32 t);
 }
 extern "C" void EnmFireMaster_CStateCatched_vfunc05_ENM_NIGH(void* state) {
@@ -144,20 +144,20 @@ extern "C" void EnmFireMaster_CStateCatched_vfunc05_ENM_NIGH(void* state) {
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00955A10 (236 bytes) */
 #if FAMILY_INSTANCE == 2
 // Family template: enemy state enter handler (TENTATIVE): owner = func_00164070(state); func_008D0250(owner + 0xCD0,
-// D_007C2DD0) returns a 16-byte object (vptr C_00866548 at +0xC, trivially destroyed); then a switch on owner->unkAF4 (0..10)
+// D_007C2DD0) returns a 16-byte object (vptr CVector_ENM_NIGH at +0xC, trivially destroyed); then a switch on owner->unkAF4 (0..10)
 // selects (id, flag, blend) for func_00925AE0(owner, id, flag, 0, 0, blend). Names UNKNOWN.
 // SYMBOL: EnmSpookyMaster_CStateCatched_vfunc05_ENM_NIGH
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
 extern const char D_007C2DD0[];
 u8* func_00164070(void* state);
-C_00866548 func_008D0250(void* dst, const char* s);
+CVector_ENM_NIGH func_008D0250(void* dst, const char* s);
 void func_00925AE0(void* owner, s32 id, s32 a, s32 b, s32 c, f32 t);
 }
 extern "C" void EnmSpookyMaster_CStateCatched_vfunc05_ENM_NIGH(void* state) {
@@ -214,20 +214,20 @@ extern "C" void EnmSpookyMaster_CStateCatched_vfunc05_ENM_NIGH(void* state) {
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0095B000 (236 bytes) */
 #if FAMILY_INSTANCE == 3
 // Family template: enemy state enter handler (TENTATIVE): owner = func_00164070(state); func_008D0250(owner + 0xCD0,
-// D_007C2DD0) returns a 16-byte object (vptr C_00866548 at +0xC, trivially destroyed); then a switch on owner->unkAF4 (0..10)
+// D_007C2DD0) returns a 16-byte object (vptr CVector_ENM_NIGH at +0xC, trivially destroyed); then a switch on owner->unkAF4 (0..10)
 // selects (id, flag, blend) for func_00932160(owner, id, flag, 0, 0, blend). Names UNKNOWN.
 // SYMBOL: EnmThunderMaster_CStateCatched_vfunc05_ENM_NIGH
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
 extern const char D_007C2DD0[];
 u8* func_00164070(void* state);
-C_00866548 func_008D0250(void* dst, const char* s);
+CVector_ENM_NIGH func_008D0250(void* dst, const char* s);
 void func_00932160(void* owner, s32 id, s32 a, s32 b, s32 c, f32 t);
 }
 extern "C" void EnmThunderMaster_CStateCatched_vfunc05_ENM_NIGH(void* state) {

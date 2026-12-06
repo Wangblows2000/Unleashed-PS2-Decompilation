@@ -3,32 +3,32 @@
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00923390 (144 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: returns (hidden pointer) a C_008621F8 v built by its default constructor (func_001F94C0)
+// Family template: returns (hidden pointer) a CVector_ENM_DAY v built by its default constructor (func_001F94C0)
 // and filled by func_00238560(q, &v, b + func_00238420(q)) with q = p->ptr2688 (second float parameter b; the first is
 // unused). Seed ENM_DAY 0x00923390. Names UNKNOWN.
 // SYMBOL: func_00923390
 #include "common.h"
 #ifndef DEF_C_008621F8_FN
 #define DEF_C_008621F8_FN
-struct C_008621F8;
-extern "C" void func_001F9760(C_008621F8* d, const C_008621F8* s);
-extern "C" void func_001F94C0(C_008621F8* d);
-struct C_008621F8 {
+struct CVector_ENM_DAY;
+extern "C" void func_001F9760(CVector_ENM_DAY* d, const CVector_ENM_DAY* s);
+extern "C" void func_001F94C0(CVector_ENM_DAY* d);
+struct CVector_ENM_DAY {
     f32 x;
     f32 y;
     f32 z;
-    C_008621F8(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
-    C_008621F8() { func_001F94C0(this); }
-    C_008621F8(const C_008621F8& o) { func_001F9760(this, &o); }
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
+    CVector_ENM_DAY() { func_001F94C0(this); }
+    CVector_ENM_DAY(const CVector_ENM_DAY& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_DAY() {}
 };
 #endif
-// C_008621F8 is the vector class (vtable C_008621F8 in ENM_DAY/main; overlays carry their own copy); inline
+// CVector_ENM_DAY is the vector class (vtable CVector_ENM_DAY in ENM_DAY/main; overlays carry their own copy); inline
 // constructors call func_001F9760 (copy) / func_001F94C0 (default) as free functions so the class name can vary.
 extern "C" f32 func_00238420(void* q);
-extern "C" void func_00238560(void* q, C_008621F8* v, f32 f);
-extern "C" C_008621F8 func_00923390(u8* p, f32 a, f32 b) {
-    C_008621F8 v;
+extern "C" void func_00238560(void* q, CVector_ENM_DAY* v, f32 f);
+extern "C" CVector_ENM_DAY func_00923390(u8* p, f32 a, f32 b) {
+    CVector_ENM_DAY v;
     void* q = *(void**)(p + 2688);
     func_00238560(q, &v, b + func_00238420(q));
     return v;

@@ -1,8 +1,8 @@
 #include "common.h"
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 class UnkVirt_008DCD20 {
 public:
@@ -37,8 +37,8 @@ void func_001F94C0(void* p);
 u32 func_0010BB70(void* p);
 void func_008DD300(void* p);
 void func_008DD3B0(void* p);
-C_008621F8 func_001F9D00(void* p);
-void func_001F80F0(void* p, const C_008621F8& v);
+CVector_ENM_DAY func_001F9D00(void* p);
+void func_001F80F0(void* p, const CVector_ENM_DAY& v);
 }
 static inline void* Heap() {
     if (!D_00872CD8) {

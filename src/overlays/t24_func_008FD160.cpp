@@ -1,8 +1,8 @@
 #include "common.h"
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 struct M8FD160 { u32 w[16]; M8FD160(const M8FD160& o); };
 struct S8FD160 { u8 pad[0xC]; f32 unkC; };
@@ -48,7 +48,7 @@ public:
     u8 padAB0[0xAB8 - 0xAB0];
     s32 unkAB8;
     u8 padABC[0xB10 - 0xABC];
-    C_008621F8 unkB10;
+    CVector_ENM_DAY unkB10;
     u8 padB20[0xB80 - 0xB20];
     s32 unkB80;
     u8 padB84[0xC34 - 0xB84];
@@ -61,11 +61,11 @@ struct O8FD160 {
 };
 extern "C" UnkVirt_008FD160* func_00164070(O8FD160* s);
 extern "C" void func_008F2240(UnkVirt_008FD160* o, s32 a);
-extern "C" C_008621F8 func_001F9C80(void* m);
-extern "C" C_008621F8 func_008CF260(void* a, const C_008621F8& b);
+extern "C" CVector_ENM_DAY func_001F9C80(void* m);
+extern "C" CVector_ENM_DAY func_008CF260(void* a, const CVector_ENM_DAY& b);
 extern "C" s32 func_00680488();
 extern "C" M8FD160 func_001FA2C0(s32 ang);
-extern "C" C_008621F8 func_008D5DE0(const M8FD160& m, const C_008621F8& v);
+extern "C" CVector_ENM_DAY func_008D5DE0(const M8FD160& m, const CVector_ENM_DAY& v);
 extern "C" void EnmEggFighterShield_CStateWander_vfunc04_ENM_DAY(O8FD160* self) {
     UnkVirt_008FD160* o = func_00164070(self);
     s32 id = o->unkAB8 ? 0x19 : 0xA;

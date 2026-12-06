@@ -21,21 +21,21 @@ inline Mgr1* GetMgr1() {
     }
     return D_00873264;
 }
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 struct P922DF0 {
     f32 x, y, z;
-    P922DF0(const C_008621F8& v) : x(v.x), y(v.y), z(v.z) {}
+    P922DF0(const CVector_ENM_DAY& v) : x(v.x), y(v.y), z(v.z) {}
 };
 struct M922DF0 { f32 m[16]; };
 extern "C" char D_009449C0[];
 extern "C" char D_00944A08[];
 extern "C" s32 func_00680488();
 extern "C" s32 func_0039CCF0(void* p, const char* name, M922DF0* out, void* m);
-extern "C" C_008621F8 func_001F9D00(M922DF0* m);
+extern "C" CVector_ENM_DAY func_001F9D00(M922DF0* m);
 extern "C" s32 func_002C5D30(s32 id, P922DF0* p, s32 a, s32 b, f32 f);
 extern "C" void func_00922DF0(char* self, s32 arg) {
     s32 k = func_00680488() % 2;

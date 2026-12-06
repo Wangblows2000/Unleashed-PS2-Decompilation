@@ -3,14 +3,14 @@
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00903900 (140 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: state entry: e = func_00164070(this) (owner); func_008CF260(&this->unk60, name-like C_008621F8 at e + 2800)
+// Family template: state entry: e = func_00164070(this) (owner); func_008CF260(&this->unk60, name-like CVector_ENM_DAY at e + 2800)
 // (copy discarded); unk70 = 0; f5C = e->unkC34->f10; e->v26(20, 1, 0, 0.2f); func_00164070(this)->unkAA8 = 1.
 // Roles UNKNOWN (TENTATIVE).
 // SYMBOL: EnmEggFighterSpring_CStateMove2Point_vfunc04_ENM_DAY
 #include "common.h"
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 #ifndef DEF_W10_ENEMY_P2
@@ -48,15 +48,15 @@ struct W10Ep2Enemy_00903900 : W10Ep2Base {
     u8 unk20[0xAA8 - 0x20];
     u32 unkAA8;
     u8 unkAAC[0xAE0 - 0xAAC];
-    C_008621F8 unkAE0;
+    CVector_ENM_DAY unkAE0;
     u8 unkAF0[0xC34 - 0xAF0];
     W10Ep2Param* unkC34;
 };
 extern "C" W10Ep2Enemy_00903900* func_00164070(W10Ep2State* s);
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
 extern "C" void EnmEggFighterSpring_CStateMove2Point_vfunc04_ENM_DAY(W10Ep2State* self) {
     W10Ep2Enemy_00903900* e = func_00164070(self);
-    func_008CF260(self->unk60, *(C_008621F8*)((u8*)e + 2800));
+    func_008CF260(self->unk60, *(CVector_ENM_DAY*)((u8*)e + 2800));
     self->unk70 = 0;
     self->unk5C = e->unkC34->unk10;
     e->SetMotion(20, 1, 0, 0.2f);
@@ -67,14 +67,14 @@ extern "C" void EnmEggFighterSpring_CStateMove2Point_vfunc04_ENM_DAY(W10Ep2State
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00908C40 (140 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: state entry: e = func_00164070(this) (owner); func_008CF260(&this->unk60, name-like C_008621F8 at e + 2800)
+// Family template: state entry: e = func_00164070(this) (owner); func_008CF260(&this->unk60, name-like CVector_ENM_DAY at e + 2800)
 // (copy discarded); unk70 = 0; f5C = e->unkC34->f10; e->v26(8, 1, 0, 0.2f); func_00164070(this)->unkAA8 = 1.
 // Roles UNKNOWN (TENTATIVE).
 // SYMBOL: EnmEggFighterSword_CStateMove2Point_vfunc04_ENM_DAY
 #include "common.h"
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 #ifndef DEF_W10_ENEMY_P2
@@ -112,15 +112,15 @@ struct W10Ep2Enemy_00908C40 : W10Ep2Base {
     u8 unk20[0xAA8 - 0x20];
     u32 unkAA8;
     u8 unkAAC[0xAE0 - 0xAAC];
-    C_008621F8 unkAE0;
+    CVector_ENM_DAY unkAE0;
     u8 unkAF0[0xC34 - 0xAF0];
     W10Ep2Param* unkC34;
 };
 extern "C" W10Ep2Enemy_00908C40* func_00164070(W10Ep2State* s);
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
 extern "C" void EnmEggFighterSword_CStateMove2Point_vfunc04_ENM_DAY(W10Ep2State* self) {
     W10Ep2Enemy_00908C40* e = func_00164070(self);
-    func_008CF260(self->unk60, *(C_008621F8*)((u8*)e + 2800));
+    func_008CF260(self->unk60, *(CVector_ENM_DAY*)((u8*)e + 2800));
     self->unk70 = 0;
     self->unk5C = e->unkC34->unk10;
     e->SetMotion(8, 1, 0, 0.2f);

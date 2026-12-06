@@ -9,7 +9,7 @@ struct O {
     char pC0[0x1F0 - 0xC0];
     char p1F0[8];
     u8 idx;
-    void func_00394C60();
+    void GimSonicBobsleigh_StateSendTakeOn();
     void func_00394DD0();
     void func_00394F30();
     void func_003951E0();
@@ -19,7 +19,7 @@ extern "C" CVector func_001F9D00(const void* s);
 extern "C" void func_00388EA0(void* d, const CVector* v);
 extern "C" void func_003953F0(O* o);
 extern "C" void func_00394B40(O* o) {
-    PM tab[4] = { &O::func_00394C60, &O::func_00394DD0, &O::func_00394F30, &O::func_003951E0 };
+    PM tab[4] = { &O::GimSonicBobsleigh_StateSendTakeOn, &O::func_00394DD0, &O::func_00394F30, &O::func_003951E0 };
     (o->*tab[o->idx])();
     func_00388EA0(o->p1F0, &func_001F9D00(o->pC0));
     func_003953F0(o);

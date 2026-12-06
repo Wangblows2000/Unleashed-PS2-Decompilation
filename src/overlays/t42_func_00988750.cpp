@@ -1,8 +1,8 @@
 #include "common.h"
-struct C_0086CAC8 {
+struct CVector_MORAY {
     f32 x, y, z;
-    C_0086CAC8(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0086CAC8() {}
+    CVector_MORAY(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_MORAY() {}
 };
 struct M { u8 b[64]; };
 class UnkVirt_00988750 {
@@ -18,7 +18,7 @@ public:
     u8 pD14[0x106C - 0xD14]; s32 u106C; u8 p1070[0x10B8 - 0x1070]; s32 u10B8;
 };
 extern "C" s32 func_00680488();
-extern "C" C_0086CAC8 func_00984220(void*, const C_0086CAC8*);
+extern "C" CVector_MORAY func_00984220(void*, const CVector_MORAY*);
 extern "C" M func_001FA2C0(s32);
 extern "C" void func_001F94E0(void*, const M*);
 extern "C" s32 func_00681890(s32, const char*);
@@ -53,7 +53,7 @@ extern "C" void func_00988750(UnkVirt_00988750* s) {
     s->v26(9, 1, 0, 1.0f);
     f32 h = 3.0f + (f32)(func_00680488() % 10) / 10.0f;
     f32 ang = (f32)(func_00680488() % 360);
-    func_00984220(s->uCD0, &C_0086CAC8(0.0f, 0.0f, h));
+    func_00984220(s->uCD0, &CVector_MORAY(0.0f, 0.0f, h));
     func_001F94E0(s->uCD0, &func_001FA2C0((s32)(182.04443f * ang)));
     if (s->uD08 == 0) {
         s->uD0C = func_00680488() % 3;

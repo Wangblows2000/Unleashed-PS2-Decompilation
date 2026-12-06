@@ -12,11 +12,11 @@
 #include "common.h"
 #ifndef DEF_C_0086F070
 #define DEF_C_0086F070
-struct C_0086F070 {
+struct CDarkGaiaSecondCamCngBase {
 #if (0) - (0) > 0
     u8 pad1[(0) - (0)];
 #endif
-    virtual ~C_0086F070() {}
+    virtual ~CDarkGaiaSecondCamCngBase() {}
 };
 #endif
 #ifndef DEF_C_0086F090
@@ -30,7 +30,7 @@ struct CVector_GAIA_2ND {
 #endif
 #ifndef DEF_C_0086F430
 #define DEF_C_0086F430
-struct CSSonicFlyAttackCam : C_0086F070 {
+struct CSSonicFlyAttackCam : CDarkGaiaSecondCamCngBase {
     virtual ~CSSonicFlyAttackCam();
 #if (16) - (0 + 4) > 0
     u8 pad2[(16) - (0 + 4)];

@@ -32,12 +32,12 @@ struct VP144AB0 {
     }
 };
 struct P8_144AB0 { char pad[0xC]; u32 c; u32 d; };
-class C_0084B1E0 {
+class SQRefCounted {
 public:
-    virtual ~C_0084B1E0();
+    virtual ~SQRefCounted();
     void operator delete(void* p) { func_000D6BF0(p); }
 };
-class SQCollectable : public C_0084B1E0 {
+class SQCollectable : public SQRefCounted {
 public:
     u32 n4;
     P8_144AB0* p8;
@@ -46,7 +46,7 @@ public:
     char pad18[4];
     virtual ~SQCollectable() {}
 };
-inline C_0084B1E0::~C_0084B1E0() {
+inline SQRefCounted::~SQRefCounted() {
     SQCollectable* t = (SQCollectable*)this;
     if (t->p8) {
         t->p8->c = 0x1000001;

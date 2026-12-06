@@ -10,10 +10,10 @@ public:
     virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23();
     virtual void* v24();
 };
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct Mtx { char b[0x40]; };
 extern "C" {
@@ -29,17 +29,17 @@ s32 func_002AF860(void* m, s32 id);
 void func_002AFBD0(void* m, s32 id);
 s32 func_002AF780(void* mgr, s32 a, Mtx* m, s32 b, s32 c);
 u8* func_00164070(void* p);
-C_00866548 func_008D0250(void* a, const void* b);
+CVector_ENM_NIGH func_008D0250(void* a, const void* b);
 Mtx func_00922840(u8* o);
-C_00866548 func_001F9C80(const Mtx& m);
-f32 func_001F96E0(const C_00866548& a, const void* b);
-C_00866548 func_001F93C0(const void* v);
+CVector_ENM_NIGH func_001F9C80(const Mtx& m);
+f32 func_001F96E0(const CVector_ENM_NIGH& a, const void* b);
+CVector_ENM_NIGH func_001F93C0(const void* v);
 void func_001FA490(Mtx* d, void* s);
-C_00866548 func_001F9D00(const Mtx* m);
-C_00866548 func_001F9CF0(const Mtx* m);
-C_00866548 func_008D29B0(const C_00866548& v, f32 k);
-C_00866548 func_008D1D10(const C_00866548& a, const C_00866548& b);
-void func_001F9D70(Mtx* d, const C_00866548& v);
+CVector_ENM_NIGH func_001F9D00(const Mtx* m);
+CVector_ENM_NIGH func_001F9CF0(const Mtx* m);
+CVector_ENM_NIGH func_008D29B0(const CVector_ENM_NIGH& v, f32 k);
+CVector_ENM_NIGH func_008D1D10(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
+void func_001F9D70(Mtx* d, const CVector_ENM_NIGH& v);
 void func_0092C160(u8* o, s32 a, s32 b, s32 c, s32 d, f32 k);
 s32 func_00922D30(u8* o, s32 a, s32 b, s32 c);
 }
@@ -66,7 +66,7 @@ extern "C" void EnmFireMaster_CStateFireCharge_vfunc04_ENM_NIGH(u8* self) {
             func_002AFBD0(GetMgr(), *(s32*)(o + 0x10A4));
         }
         f32 dot = func_001F96E0(func_001F9C80(func_00922840(o)), o + 0xCB0);
-        C_00866548 n = func_001F93C0(o + 0xCB0);
+        CVector_ENM_NIGH n = func_001F93C0(o + 0xCB0);
         if (dot > 0.0f) {
             *(f32*)(o + 0xCD0) = 5.0f * n.x;
             *(f32*)(o + 0xCD8) = 5.0f * n.z;

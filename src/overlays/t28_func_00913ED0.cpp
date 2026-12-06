@@ -1,9 +1,9 @@
 #include "common.h"
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" void func_001FA490(void* d, const void* s);
 struct Mtx { f32 m[16]; Mtx(const void* s) { func_001FA490(this, s); } };
@@ -29,12 +29,12 @@ struct S {
 extern "C" void* D_00872FAC;
 extern "C" void* D_00872F58;
 extern "C" f32 D_008711E0;
-extern "C" C_00866548 func_001F9D00(const Mtx* m);
-extern "C" C_00866548 func_001F9CF0(const Mtx* m);
-extern "C" C_00866548 func_001F9C90(const Mtx* m);
-extern "C" C_00866548 func_008D29B0(const C_00866548& a, f32 k);
-extern "C" C_00866548 func_008D1D10(const C_00866548& a, const C_00866548& b);
-extern "C" void func_001F9D70(Mtx* m, const C_00866548& v);
+extern "C" CVector_ENM_NIGH func_001F9D00(const Mtx* m);
+extern "C" CVector_ENM_NIGH func_001F9CF0(const Mtx* m);
+extern "C" CVector_ENM_NIGH func_001F9C90(const Mtx* m);
+extern "C" CVector_ENM_NIGH func_008D29B0(const CVector_ENM_NIGH& a, f32 k);
+extern "C" CVector_ENM_NIGH func_008D1D10(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
+extern "C" void func_001F9D70(Mtx* m, const CVector_ENM_NIGH& v);
 extern "C" void func_001F8B90(Qt* q, const Mtx* m);
 inline Qt::Qt(const Mtx* m) { func_001F8B90(this, m); }
 extern "C" void func_001F88E0(Qt* q);
@@ -43,18 +43,18 @@ extern "C" void* Bitset128_ConstructWithBit(B16*, s32);
 extern "C" void* func_001FEF90(void*, void*, void*);
 extern "C" void* func_00552A30(void*, s32, s32);
 extern "C" void* hkpBoxShape_Construct(void*, VC, f32);
-extern "C" void func_00277C60(S* self, s32 a, void* b, void* c, const C_00866548& d, const C_00866548& e, const Qt* q, s32 f);
+extern "C" void func_00277C60(S* self, s32 a, void* b, void* c, const CVector_ENM_NIGH& d, const CVector_ENM_NIGH& e, const Qt* q, s32 f);
 extern "C" void func_002156D0(void* p, f32 k);
 extern "C" void func_00215630(void* p, s32 n);
 extern "C" void func_002152F0(void* p, Mtx* m);
 extern "C" void func_00913ED0(S* self) {
     if (self->pD64 == 0) {
         Mtx m(self->mEE0);
-        C_00866548 t = func_001F9D00(&m);
-        C_00866548 r = func_001F9CF0(&m);
-        C_00866548 s = func_001F9C90(&m);
+        CVector_ENM_NIGH t = func_001F9D00(&m);
+        CVector_ENM_NIGH r = func_001F9CF0(&m);
+        CVector_ENM_NIGH s = func_001F9C90(&m);
         func_001F9D70(&m, func_008D1D10(t, func_008D29B0(r, 2.0f)));
-        C_00866548 a = func_001F9D00(&m);
+        CVector_ENM_NIGH a = func_001F9D00(&m);
         Qt q(&m);
         func_001F88E0(&q);
         void* ka = func_001FE730(&B16(), 0x25);
@@ -66,7 +66,7 @@ extern "C" void func_00913ED0(S* self) {
             p = hkpBoxShape_Construct(p, VC(0.5f, 2.0f, 0.5f), D_008711E0);
         }
         self->pD64 = p;
-        func_00277C60(self, 1, D_00872FAC, self->pD64, a, C_00866548(1.0f, 1.0f, 1.0f), &q, 0);
+        func_00277C60(self, 1, D_00872FAC, self->pD64, a, CVector_ENM_NIGH(1.0f, 1.0f, 1.0f), &q, 0);
         func_002156D0(self->pD0, 10.0f);
         func_00215630(self->pD0, 2);
         self->pD0->v3(k);

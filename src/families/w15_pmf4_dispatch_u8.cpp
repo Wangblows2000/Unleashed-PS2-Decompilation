@@ -17,7 +17,7 @@
 #define W15PMF_CAT(a, b) W15PMF_CAT2(a, b)
 #define W15PMF_T0_003C0C50 func_003C0D30
 #define W15PMF_T1_003C0C50 func_003C0E90
-#define W15PMF_T2_003C0C50 func_003C1170
+#define W15PMF_T2_003C0C50 GimEvilShutter_BeginEndEvilAction
 #define W15PMF_T3_003C0C50 func_003C12F0
 #define W15PMF_T0_0042A450 func_0042A530
 #define W15PMF_T1_0042A450 func_0042A580
@@ -76,7 +76,7 @@ extern "C" void func_003C0C50(W15PmfObj* self) {
 #define W15PMF_CAT(a, b) W15PMF_CAT2(a, b)
 #define W15PMF_T0_003C0C50 func_003C0D30
 #define W15PMF_T1_003C0C50 func_003C0E90
-#define W15PMF_T2_003C0C50 func_003C1170
+#define W15PMF_T2_003C0C50 GimEvilShutter_BeginEndEvilAction
 #define W15PMF_T3_003C0C50 func_003C12F0
 #define W15PMF_T0_0042A450 func_0042A530
 #define W15PMF_T1_0042A450 func_0042A580
@@ -135,7 +135,7 @@ extern "C" void func_0042A450(W15PmfObj* self) {
 #define W15PMF_CAT(a, b) W15PMF_CAT2(a, b)
 #define W15PMF_T0_003C0C50 func_003C0D30
 #define W15PMF_T1_003C0C50 func_003C0E90
-#define W15PMF_T2_003C0C50 func_003C1170
+#define W15PMF_T2_003C0C50 GimEvilShutter_BeginEndEvilAction
 #define W15PMF_T3_003C0C50 func_003C12F0
 #define W15PMF_T0_0042A450 func_0042A530
 #define W15PMF_T1_0042A450 func_0042A580
@@ -194,7 +194,7 @@ extern "C" void func_0045F6E0(W15PmfObj* self) {
 #define W15PMF_CAT(a, b) W15PMF_CAT2(a, b)
 #define W15PMF_T0_003C0C50 func_003C0D30
 #define W15PMF_T1_003C0C50 func_003C0E90
-#define W15PMF_T2_003C0C50 func_003C1170
+#define W15PMF_T2_003C0C50 GimEvilShutter_BeginEndEvilAction
 #define W15PMF_T3_003C0C50 func_003C12F0
 #define W15PMF_T0_0042A450 func_0042A530
 #define W15PMF_T1_0042A450 func_0042A580
@@ -253,7 +253,7 @@ extern "C" void func_0045FE50(W15PmfObj* self) {
 #define W15PMF_CAT(a, b) W15PMF_CAT2(a, b)
 #define W15PMF_T0_003C0C50 func_003C0D30
 #define W15PMF_T1_003C0C50 func_003C0E90
-#define W15PMF_T2_003C0C50 func_003C1170
+#define W15PMF_T2_003C0C50 GimEvilShutter_BeginEndEvilAction
 #define W15PMF_T3_003C0C50 func_003C12F0
 #define W15PMF_T0_0042A450 func_0042A530
 #define W15PMF_T1_0042A450 func_0042A580
@@ -312,7 +312,7 @@ extern "C" void func_00460620(W15PmfObj* self) {
 #define W15PMF_CAT(a, b) W15PMF_CAT2(a, b)
 #define W15PMF_T0_003C0C50 func_003C0D30
 #define W15PMF_T1_003C0C50 func_003C0E90
-#define W15PMF_T2_003C0C50 func_003C1170
+#define W15PMF_T2_003C0C50 GimEvilShutter_BeginEndEvilAction
 #define W15PMF_T3_003C0C50 func_003C12F0
 #define W15PMF_T0_0042A450 func_0042A530
 #define W15PMF_T1_0042A450 func_0042A580
@@ -371,7 +371,7 @@ extern "C" void func_00460E30(W15PmfObj* self) {
 #define W15PMF_CAT(a, b) W15PMF_CAT2(a, b)
 #define W15PMF_T0_003C0C50 func_003C0D30
 #define W15PMF_T1_003C0C50 func_003C0E90
-#define W15PMF_T2_003C0C50 func_003C1170
+#define W15PMF_T2_003C0C50 GimEvilShutter_BeginEndEvilAction
 #define W15PMF_T3_003C0C50 func_003C12F0
 #define W15PMF_T0_0042A450 func_0042A530
 #define W15PMF_T1_0042A450 func_0042A580
@@ -430,7 +430,7 @@ extern "C" void func_004C2980(W15PmfObj* self) {
 #define W15PMF_CAT(a, b) W15PMF_CAT2(a, b)
 #define W15PMF_T0_003C0C50 func_003C0D30
 #define W15PMF_T1_003C0C50 func_003C0E90
-#define W15PMF_T2_003C0C50 func_003C1170
+#define W15PMF_T2_003C0C50 GimEvilShutter_BeginEndEvilAction
 #define W15PMF_T3_003C0C50 func_003C12F0
 #define W15PMF_T0_0042A450 func_0042A530
 #define W15PMF_T1_0042A450 func_0042A580

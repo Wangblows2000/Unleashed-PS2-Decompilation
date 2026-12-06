@@ -2,11 +2,11 @@
 extern "C" void* func_000D6BD0(unsigned int);
 struct H { char pad[4]; s16 sz; };
 struct V4 { f32 x, y, z, w; V4(f32 a, f32 b, f32 c, f32 d) : x(a), y(b), z(c), w(d) {} };
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 class CO_008D6760_008D7720 {
 public:
@@ -49,7 +49,7 @@ extern "C" Obj* CCharacterProxy_Construct(void* o, BB* owner, void* shape, void*
 extern "C" void func_00201C40(void* o, const CO_008D6760_008D7720& n);
 extern "C" void func_00213000(void* o, f32 v);
 extern "C" f32 func_00213010(void* o);
-extern "C" void func_002115A0(void* o, const C_00866548& v);
+extern "C" void func_002115A0(void* o, const CVector_ENM_NIGH& v);
 extern "C" void func_00211700(void* o, void* d);
 inline void Shape(S* t) {
     f32 r = 0.6f * t->f510;
@@ -78,7 +78,7 @@ inline void Body(S* t) {
 }
 inline void Tail(S* t) {
     func_00213000(t->pA6C, 0.1f);
-    func_002115A0(t->pA6C, C_00866548(0.0f, func_00213010(t->pA6C), 0.0f));
+    func_002115A0(t->pA6C, CVector_ENM_NIGH(0.0f, func_00213010(t->pA6C), 0.0f));
     func_00211700(t->pA6C, D_007C2DC0);
     t->bA1C = 1;
     t->pA6C->pBC = t->m10B4;

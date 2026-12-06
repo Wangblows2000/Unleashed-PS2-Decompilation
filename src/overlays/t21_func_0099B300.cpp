@@ -23,10 +23,10 @@ static inline void* Heap() {
     }
     return D_00872CD8;
 }
-struct C_0086CAC8 {
+struct CVector_MORAY {
     f32 x, y, z;
-    C_0086CAC8(const C_0086CAC8& o) { func_001F9760(this, &o); }
-    virtual ~C_0086CAC8() {}
+    CVector_MORAY(const CVector_MORAY& o) { func_001F9760(this, &o); }
+    virtual ~CVector_MORAY() {}
 };
 struct CC_NNModel { u8 b[0x20]; CC_NNModel(); };
 struct CO_000DA100_000DA130 { u8 b[0x18]; CO_000DA100_000DA130(); ~CO_000DA100_000DA130(); };
@@ -45,14 +45,14 @@ public:
     CO_000DA100_000DA130 m1DC;
     CC_003D8560 m1F4;
     u8 p204[0xC];
-    C_0086CAC8 m210;
+    CVector_MORAY m210;
     s32 m220; s32 m224; s32 m228; f32 m22C; f32 m230; f32 m234; s32 m238; s32 m23C; s32 m240; f32 m244; u8 p248[8];
     CC_CVector_49 m250;
     u8 p280[4];
     s32 m284; s32 m288; s32 m28C; s32 m290; s32 m294;
-    BossMorayBarrier(const C_0086CAC8& s);
+    BossMorayBarrier(const CVector_MORAY& s);
 };
-BossMorayBarrier::BossMorayBarrier(const C_0086CAC8& s) : CC_Gimmick(func_000E5540(Heap(), 8)), u170(0), m210(s),
+BossMorayBarrier::BossMorayBarrier(const CVector_MORAY& s) : CC_Gimmick(func_000E5540(Heap(), 8)), u170(0), m210(s),
     m220(0), m224(0), m228(m224), m22C(0.2f), m230(0.6f), m234(1.0f), m238(0), m23C(0), m240(0), m244(1.0f),
     m284(0), m288(0), m28C(0), m290(-1), m294(-1) {
     *(char**)this = D_009A4DE0[0];

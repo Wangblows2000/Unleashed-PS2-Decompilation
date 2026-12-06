@@ -1,10 +1,10 @@
 #include "common.h"
 extern "C" void func_001F9760(void* out, const void* in);
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548(const void* in) { func_001F9760(this, in); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(const void* in) { func_001F9760(this, in); }
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct M { char b[0x40]; };
 extern "C" void func_001FA490(void* m, void* p);
@@ -28,12 +28,12 @@ u8* func_00164070(void* p);
 f32* func_00164090(void* p);
 void func_0095FC10(void* o);
 s32 func_0039CCF0(s32 h, void* name, M* out, MD* in);
-C_00866548 func_001F9D00(M* m);
-void func_0034EF60(void* o, const C_00866548& v, void* p, s32 a, s32 b, f32 k);
-C_00866548 func_0095ED10(void* o);
-C_00866548 func_008D2A00(const C_00866548& a, const void* b);
-void func_0095F4D0(void* o, const C_00866548& v, s32 a);
-void func_00278B40(void* o, C_00866548* v);
+CVector_ENM_NIGH func_001F9D00(M* m);
+void func_0034EF60(void* o, const CVector_ENM_NIGH& v, void* p, s32 a, s32 b, f32 k);
+CVector_ENM_NIGH func_0095ED10(void* o);
+CVector_ENM_NIGH func_008D2A00(const CVector_ENM_NIGH& a, const void* b);
+void func_0095F4D0(void* o, const CVector_ENM_NIGH& v, s32 a);
+void func_00278B40(void* o, CVector_ENM_NIGH* v);
 void func_0095F6F0(void* o, s32 a, s32 b, s32 c, f32 k);
 s32 func_00278A50(void* o);
 void func_0095F2E0(void* o, s32 a);
@@ -59,8 +59,8 @@ extern "C" void EnmReckLess_CStateReleased_vfunc05_ENM_NIGH(u8* self) {
     }
     switch (*(s32*)(self + 0x64)) {
     case 0: {
-        C_00866548 p(o + 0x520);
-        C_00866548 e = func_0095ED10(o);
+        CVector_ENM_NIGH p(o + 0x520);
+        CVector_ENM_NIGH e = func_0095ED10(o);
         func_0095F4D0(o, func_008D2A00(e, &p), 0x7FFF);
         func_00278B40(o, &p);
         func_0095F6F0(o, 0x1A, 1, 1, 1.0f);

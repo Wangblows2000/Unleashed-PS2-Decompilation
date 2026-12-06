@@ -4,7 +4,7 @@
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008F7D50 (192 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: enemy update step on the owner object from func_00164070() (vptr at +0x1C): if v32() >= 25.0f,
-// reset the name-like member at +0xB00 to D_007C2DD0 (func_008CF260, copy of C_008621F8 returned and discarded); if v28(),
+// reset the name-like member at +0xB00 to D_007C2DD0 (func_008CF260, copy of CVector_ENM_DAY returned and discarded); if v28(),
 // reset it again, call v42() and set bit 0 of the u16 at +4. Slot roles UNKNOWN (TENTATIVE).
 // SYMBOL: EnmEggFighterNormal_CStateBlowEnd_vfunc05_ENM_DAY
 #include "common.h"
@@ -39,14 +39,14 @@ struct W10Enemy : W10EnemyBase {
     u8 unkB00[16];
 };
 #endif
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 extern "C" W10Enemy* func_00164070();
-extern "C" const C_008621F8 D_007C2DD0;
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
+extern "C" const CVector_ENM_DAY D_007C2DD0;
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
 extern "C" void EnmEggFighterNormal_CStateBlowEnd_vfunc05_ENM_DAY() {
     W10Enemy* e = func_00164070();
     if (e->v32() >= 25.0f) {
@@ -63,7 +63,7 @@ extern "C" void EnmEggFighterNormal_CStateBlowEnd_vfunc05_ENM_DAY() {
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008FECF0 (192 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: enemy update step on the owner object from func_00164070() (vptr at +0x1C): if v32() >= 25.0f,
-// reset the name-like member at +0xB00 to D_007C2DD0 (func_008CF260, copy of C_008621F8 returned and discarded); if v28(),
+// reset the name-like member at +0xB00 to D_007C2DD0 (func_008CF260, copy of CVector_ENM_DAY returned and discarded); if v28(),
 // reset it again, call v42() and set bit 0 of the u16 at +4. Slot roles UNKNOWN (TENTATIVE).
 // SYMBOL: EnmEggFighterShield_CStateBlowEnd_vfunc05_ENM_DAY
 #include "common.h"
@@ -98,14 +98,14 @@ struct W10Enemy : W10EnemyBase {
     u8 unkB00[16];
 };
 #endif
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 extern "C" W10Enemy* func_00164070();
-extern "C" const C_008621F8 D_007C2DD0;
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
+extern "C" const CVector_ENM_DAY D_007C2DD0;
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
 extern "C" void EnmEggFighterShield_CStateBlowEnd_vfunc05_ENM_DAY() {
     W10Enemy* e = func_00164070();
     if (e->v32() >= 25.0f) {
@@ -122,7 +122,7 @@ extern "C" void EnmEggFighterShield_CStateBlowEnd_vfunc05_ENM_DAY() {
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00904A30 (192 bytes) */
 #if FAMILY_INSTANCE == 2
 // Family template: enemy update step on the owner object from func_00164070() (vptr at +0x1C): if v32() >= 25.0f,
-// reset the name-like member at +0xB00 to D_007C2DD0 (func_008CF260, copy of C_008621F8 returned and discarded); if v28(),
+// reset the name-like member at +0xB00 to D_007C2DD0 (func_008CF260, copy of CVector_ENM_DAY returned and discarded); if v28(),
 // reset it again, call v42() and set bit 0 of the u16 at +4. Slot roles UNKNOWN (TENTATIVE).
 // SYMBOL: EnmEggFighterSpring_CStateBlowEnd_vfunc05_ENM_DAY
 #include "common.h"
@@ -157,14 +157,14 @@ struct W10Enemy : W10EnemyBase {
     u8 unkB00[16];
 };
 #endif
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 extern "C" W10Enemy* func_00164070();
-extern "C" const C_008621F8 D_007C2DD0;
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
+extern "C" const CVector_ENM_DAY D_007C2DD0;
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
 extern "C" void EnmEggFighterSpring_CStateBlowEnd_vfunc05_ENM_DAY() {
     W10Enemy* e = func_00164070();
     if (e->v32() >= 25.0f) {
@@ -181,7 +181,7 @@ extern "C" void EnmEggFighterSpring_CStateBlowEnd_vfunc05_ENM_DAY() {
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090ADB0 (192 bytes) */
 #if FAMILY_INSTANCE == 3
 // Family template: enemy update step on the owner object from func_00164070() (vptr at +0x1C): if v32() >= 25.0f,
-// reset the name-like member at +0xB00 to D_007C2DD0 (func_008CF260, copy of C_008621F8 returned and discarded); if v28(),
+// reset the name-like member at +0xB00 to D_007C2DD0 (func_008CF260, copy of CVector_ENM_DAY returned and discarded); if v28(),
 // reset it again, call v42() and set bit 0 of the u16 at +4. Slot roles UNKNOWN (TENTATIVE).
 // SYMBOL: EnmEggFighterSword_CStateBlowEnd_vfunc05_ENM_DAY
 #include "common.h"
@@ -216,14 +216,14 @@ struct W10Enemy : W10EnemyBase {
     u8 unkB00[16];
 };
 #endif
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 extern "C" W10Enemy* func_00164070();
-extern "C" const C_008621F8 D_007C2DD0;
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
+extern "C" const CVector_ENM_DAY D_007C2DD0;
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
 extern "C" void EnmEggFighterSword_CStateBlowEnd_vfunc05_ENM_DAY() {
     W10Enemy* e = func_00164070();
     if (e->v32() >= 25.0f) {

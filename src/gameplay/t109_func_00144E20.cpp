@@ -18,22 +18,22 @@ struct Vec {
     }
 };
 struct Info { char pad[0xC]; s32 mC; s32 m10; };
-class C_0084B1E0 {
+class SQRefCounted {
 public:
-    virtual ~C_0084B1E0() { if (m8) { m8->mC = 0x1000001; m8->m10 = 0; } }
+    virtual ~SQRefCounted() { if (m8) { m8->mC = 0x1000001; m8->m10 = 0; } }
     u32 m4; Info* m8;
 };
-class SQCollectable : public C_0084B1E0 {
+class SQCollectable : public SQRefCounted {
 public:
     virtual ~SQCollectable() {}
     char padC[8]; char* m14;
 };
-class C_0084B150 : public SQCollectable {
+class SQClosure : public SQCollectable {
 public:
     Val v18; Val v20; Vec v28;
-    virtual ~C_0084B150();
+    virtual ~SQClosure();
     static void operator delete(void* p) { func_000D6BF0(p); }
 };
-C_0084B150::~C_0084B150() {
+SQClosure::~SQClosure() {
     if (!(m4 & 0x80000000)) func_00149EA0(m14 + 0x3C, this);
 }

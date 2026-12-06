@@ -15,7 +15,7 @@
     "Vec3_Normalize": "0x001F9440",
     "__ct__20CO_008D2510_008D3660FUi": "0x008D2510",
     "__dt__20CO_008D2510_008D3660Fv": "0x008D3660",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "func_001620C0": "0x001620C0",
     "func_00164070": "0x00164070",
     "func_00279020": "0x00279020",
@@ -72,12 +72,12 @@
     {
       "offset": "0xf8",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_008621F8"
+      "symbol": "__vt__15CVector_ENM_DAY"
     },
     {
       "offset": "0xfc",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_008621F8"
+      "symbol": "__vt__15CVector_ENM_DAY"
     },
     {
       "offset": "0x104",
@@ -147,12 +147,12 @@
     {
       "offset": "0x23c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_008621F8"
+      "symbol": "__vt__15CVector_ENM_DAY"
     },
     {
       "offset": "0x240",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_008621F8"
+      "symbol": "__vt__15CVector_ENM_DAY"
     }
   ],
   "word_diffs": [
@@ -287,11 +287,11 @@
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "08d49648e4073496492e1aa012883eea668b29ba5f68ac39deb7ab7dbf59b058",
     "source": "src/overlays/t47_func_008F6DD0.cpp",
-    "source_sha256": "f9ecd9ac18d17c61f2fa58c1345394e7790e6cecbed3c0206c3216991c2607fc",
+    "source_sha256": "9c1bd746d60527e52989f24d99c761e8ffb8c1ccd0e75c080ad1a43a05064e76",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "cec381c55dc2aa0ee5dd4ee91ed816c0b03add119438a63a2cc5d0a35a097a09",
+    "object_sha256": "627d84477a3ef865242c7959c6326ce8796deea04047e36c3bc7fa07cd91a4cd",
     "compiled_function_sha256": "0cef7540c939f42a3a01d5a5e08f92ae1d7d006916f34aeb1d8f6ccd64abad2f"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

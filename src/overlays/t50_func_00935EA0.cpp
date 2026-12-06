@@ -1,7 +1,7 @@
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x; f32 y; f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct Q { f32 x, y, z, w; };
 struct P48 { s32 w[0x12]; };
@@ -37,10 +37,10 @@ void func_002F37A0(void*);
 s32 func_0010BB70(void*);
 void func_00936470(u8*);
 void func_00936520(u8*);
-C_00866548 func_001F9D00(const void*);
-C_00866548 func_008D0250(C_00866548*, const C_00866548&);
+CVector_ENM_NIGH func_001F9D00(const void*);
+CVector_ENM_NIGH func_008D0250(CVector_ENM_NIGH*, const CVector_ENM_NIGH&);
 Q func_001F8B90(const void*);
-void func_001F80F0(u8*, const C_00866548&);
+void func_001F80F0(u8*, const CVector_ENM_NIGH&);
 }
 inline void* GetMgrX() {
     if (!D_00872CD8) {
@@ -88,7 +88,7 @@ extern "C" u8* EnmEggFlameCycloneNight_Construct_ENM_NIGH(u8* p, P48* a, s32* ou
     *out = func_0010BB70(p + 0x20);
     func_00936470(p);
     func_00936520(p);
-    func_008D0250((C_00866548*)(p + 0x1C0), func_001F9D00(p + 0xC0));
+    func_008D0250((CVector_ENM_NIGH*)(p + 0x1C0), func_001F9D00(p + 0xC0));
     *(Q*)(p + 0x1E0) = func_001F8B90(p + 0xC0);
     *(f32*)(p + 0x1D0) = 1.0f;
     *(f32*)(p + 0x1D4) = 1.0f;

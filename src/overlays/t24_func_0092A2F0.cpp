@@ -21,10 +21,10 @@ static inline void* T24Mgr3() {
 extern "C" void func_001FA490(void* d, const void* s);
 extern "C" u8 D_007C2DE0[];
 struct MI92A2F0 { u8 b[0x40]; MI92A2F0() { func_001FA490(this, D_007C2DE0); } };
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 struct Q92A2F0 { f32 x, y, z, w; };
 struct CC_00388D30 { char b[0x10]; CC_00388D30(s32 a, s32 b); };
@@ -40,9 +40,9 @@ class CC_Enemy_2 : public UnkX_0092A2F0, public UnkB2_0092A2F0 {
 public:
     CC_Enemy_2(s32 a, f32 b, f32 c);
 };
-extern "C" C_008621F8 func_001F9D00(void* m);
+extern "C" CVector_ENM_DAY func_001F9D00(void* m);
 extern "C" Q92A2F0 func_001F8B90(void* m);
-extern "C" void func_00278B40(void* self, const C_008621F8& v);
+extern "C" void func_00278B40(void* self, const CVector_ENM_DAY& v);
 extern "C" void func_00278BB0(void* self, Q92A2F0* q);
 extern "C" void func_0092A660(void* self);
 extern "C" void func_0092A6F0(void* self, s32 a);

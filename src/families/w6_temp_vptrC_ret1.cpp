@@ -67,18 +67,18 @@ extern "C" s32 func_00987210(u8* self, u8* arg) {
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008D3C60 (52 bytes) */
 #if FAMILY_INSTANCE == 3
 // Family template: `func_008D0250(arg->m16, this + 1312); return 1;` where func_008D0250 returns by value a
-// 16-byte object of class C_00866548 (vptr at +0xC, inline empty virtual destructor); the discarded
+// 16-byte object of class CVector_ENM_NIGH (vptr at +0xC, inline empty virtual destructor); the discarded
 // temporary is destroyed in place (vtable re-stored). Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_008D3C60
 #include "common.h"
 #ifndef DEF_C_00866548_TMP
 #define DEF_C_00866548_TMP
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     u8 unk0[0xC];
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
-extern "C" C_00866548 func_008D0250(void* p, void* sub);
+extern "C" CVector_ENM_NIGH func_008D0250(void* p, void* sub);
 extern "C" s32 func_008D3C60(u8* self, u8* arg) {
     func_008D0250(*(void**)(arg + 16), self + 1312);
     return 1;
@@ -88,18 +88,18 @@ extern "C" s32 func_008D3C60(u8* self, u8* arg) {
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008E5DC0 (52 bytes) */
 #if FAMILY_INSTANCE == 4
 // Family template: `func_008D0250(arg->m16, this + 1312); return 1;` where func_008D0250 returns by value a
-// 16-byte object of class C_00866548 (vptr at +0xC, inline empty virtual destructor); the discarded
+// 16-byte object of class CVector_ENM_NIGH (vptr at +0xC, inline empty virtual destructor); the discarded
 // temporary is destroyed in place (vtable re-stored). Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_008E5DC0
 #include "common.h"
 #ifndef DEF_C_00866548_TMP
 #define DEF_C_00866548_TMP
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     u8 unk0[0xC];
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
-extern "C" C_00866548 func_008D0250(void* p, void* sub);
+extern "C" CVector_ENM_NIGH func_008D0250(void* p, void* sub);
 extern "C" s32 func_008E5DC0(u8* self, u8* arg) {
     func_008D0250(*(void**)(arg + 16), self + 1312);
     return 1;
@@ -109,18 +109,18 @@ extern "C" s32 func_008E5DC0(u8* self, u8* arg) {
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008F2230 (52 bytes) */
 #if FAMILY_INSTANCE == 5
 // Family template: `func_008D0250(arg->m16, this + 1312); return 1;` where func_008D0250 returns by value a
-// 16-byte object of class C_00866548 (vptr at +0xC, inline empty virtual destructor); the discarded
+// 16-byte object of class CVector_ENM_NIGH (vptr at +0xC, inline empty virtual destructor); the discarded
 // temporary is destroyed in place (vtable re-stored). Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_008F2230
 #include "common.h"
 #ifndef DEF_C_00866548_TMP
 #define DEF_C_00866548_TMP
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     u8 unk0[0xC];
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
-extern "C" C_00866548 func_008D0250(void* p, void* sub);
+extern "C" CVector_ENM_NIGH func_008D0250(void* p, void* sub);
 extern "C" s32 func_008F2230(u8* self, u8* arg) {
     func_008D0250(*(void**)(arg + 16), self + 1312);
     return 1;
@@ -130,18 +130,18 @@ extern "C" s32 func_008F2230(u8* self, u8* arg) {
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008FC260 (52 bytes) */
 #if FAMILY_INSTANCE == 6
 // Family template: `func_008D0250(arg->m16, this + 1312); return 1;` where func_008D0250 returns by value a
-// 16-byte object of class C_00866548 (vptr at +0xC, inline empty virtual destructor); the discarded
+// 16-byte object of class CVector_ENM_NIGH (vptr at +0xC, inline empty virtual destructor); the discarded
 // temporary is destroyed in place (vtable re-stored). Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_008FC260
 #include "common.h"
 #ifndef DEF_C_00866548_TMP
 #define DEF_C_00866548_TMP
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     u8 unk0[0xC];
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
-extern "C" C_00866548 func_008D0250(void* p, void* sub);
+extern "C" CVector_ENM_NIGH func_008D0250(void* p, void* sub);
 extern "C" s32 func_008FC260(u8* self, u8* arg) {
     func_008D0250(*(void**)(arg + 16), self + 1312);
     return 1;
@@ -151,18 +151,18 @@ extern "C" s32 func_008FC260(u8* self, u8* arg) {
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00905870 (52 bytes) */
 #if FAMILY_INSTANCE == 7
 // Family template: `func_008D0250(arg->m16, this + 1312); return 1;` where func_008D0250 returns by value a
-// 16-byte object of class C_00866548 (vptr at +0xC, inline empty virtual destructor); the discarded
+// 16-byte object of class CVector_ENM_NIGH (vptr at +0xC, inline empty virtual destructor); the discarded
 // temporary is destroyed in place (vtable re-stored). Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_00905870
 #include "common.h"
 #ifndef DEF_C_00866548_TMP
 #define DEF_C_00866548_TMP
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     u8 unk0[0xC];
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
-extern "C" C_00866548 func_008D0250(void* p, void* sub);
+extern "C" CVector_ENM_NIGH func_008D0250(void* p, void* sub);
 extern "C" s32 func_00905870(u8* self, u8* arg) {
     func_008D0250(*(void**)(arg + 16), self + 1312);
     return 1;
@@ -172,18 +172,18 @@ extern "C" s32 func_00905870(u8* self, u8* arg) {
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0091CFF0 (52 bytes) */
 #if FAMILY_INSTANCE == 8
 // Family template: `func_008D0250(arg->m16, this + 1312); return 1;` where func_008D0250 returns by value a
-// 16-byte object of class C_00866548 (vptr at +0xC, inline empty virtual destructor); the discarded
+// 16-byte object of class CVector_ENM_NIGH (vptr at +0xC, inline empty virtual destructor); the discarded
 // temporary is destroyed in place (vtable re-stored). Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_0091CFF0
 #include "common.h"
 #ifndef DEF_C_00866548_TMP
 #define DEF_C_00866548_TMP
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     u8 unk0[0xC];
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
-extern "C" C_00866548 func_008D0250(void* p, void* sub);
+extern "C" CVector_ENM_NIGH func_008D0250(void* p, void* sub);
 extern "C" s32 func_0091CFF0(u8* self, u8* arg) {
     func_008D0250(*(void**)(arg + 16), self + 1312);
     return 1;
@@ -193,18 +193,18 @@ extern "C" s32 func_0091CFF0(u8* self, u8* arg) {
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0092B390 (52 bytes) */
 #if FAMILY_INSTANCE == 9
 // Family template: `func_008D0250(arg->m16, this + 1312); return 1;` where func_008D0250 returns by value a
-// 16-byte object of class C_00866548 (vptr at +0xC, inline empty virtual destructor); the discarded
+// 16-byte object of class CVector_ENM_NIGH (vptr at +0xC, inline empty virtual destructor); the discarded
 // temporary is destroyed in place (vtable re-stored). Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_0092B390
 #include "common.h"
 #ifndef DEF_C_00866548_TMP
 #define DEF_C_00866548_TMP
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     u8 unk0[0xC];
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
-extern "C" C_00866548 func_008D0250(void* p, void* sub);
+extern "C" CVector_ENM_NIGH func_008D0250(void* p, void* sub);
 extern "C" s32 func_0092B390(u8* self, u8* arg) {
     func_008D0250(*(void**)(arg + 16), self + 1312);
     return 1;
@@ -214,18 +214,18 @@ extern "C" s32 func_0092B390(u8* self, u8* arg) {
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00931930 (52 bytes) */
 #if FAMILY_INSTANCE == 10
 // Family template: `func_008D0250(arg->m16, this + 1312); return 1;` where func_008D0250 returns by value a
-// 16-byte object of class C_00866548 (vptr at +0xC, inline empty virtual destructor); the discarded
+// 16-byte object of class CVector_ENM_NIGH (vptr at +0xC, inline empty virtual destructor); the discarded
 // temporary is destroyed in place (vtable re-stored). Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_00931930
 #include "common.h"
 #ifndef DEF_C_00866548_TMP
 #define DEF_C_00866548_TMP
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     u8 unk0[0xC];
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
-extern "C" C_00866548 func_008D0250(void* p, void* sub);
+extern "C" CVector_ENM_NIGH func_008D0250(void* p, void* sub);
 extern "C" s32 func_00931930(u8* self, u8* arg) {
     func_008D0250(*(void**)(arg + 16), self + 1312);
     return 1;
@@ -235,18 +235,18 @@ extern "C" s32 func_00931930(u8* self, u8* arg) {
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009412B0 (52 bytes) */
 #if FAMILY_INSTANCE == 11
 // Family template: `func_008D0250(arg->m16, this + 1312); return 1;` where func_008D0250 returns by value a
-// 16-byte object of class C_00866548 (vptr at +0xC, inline empty virtual destructor); the discarded
+// 16-byte object of class CVector_ENM_NIGH (vptr at +0xC, inline empty virtual destructor); the discarded
 // temporary is destroyed in place (vtable re-stored). Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_009412B0
 #include "common.h"
 #ifndef DEF_C_00866548_TMP
 #define DEF_C_00866548_TMP
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     u8 unk0[0xC];
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
-extern "C" C_00866548 func_008D0250(void* p, void* sub);
+extern "C" CVector_ENM_NIGH func_008D0250(void* p, void* sub);
 extern "C" s32 func_009412B0(u8* self, u8* arg) {
     func_008D0250(*(void**)(arg + 16), self + 1312);
     return 1;
@@ -256,18 +256,18 @@ extern "C" s32 func_009412B0(u8* self, u8* arg) {
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0096AA30 (52 bytes) */
 #if FAMILY_INSTANCE == 12
 // Family template: `func_008D0250(arg->m16, this + 1312); return 1;` where func_008D0250 returns by value a
-// 16-byte object of class C_00866548 (vptr at +0xC, inline empty virtual destructor); the discarded
+// 16-byte object of class CVector_ENM_NIGH (vptr at +0xC, inline empty virtual destructor); the discarded
 // temporary is destroyed in place (vtable re-stored). Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_0096AA30
 #include "common.h"
 #ifndef DEF_C_00866548_TMP
 #define DEF_C_00866548_TMP
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     u8 unk0[0xC];
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
-extern "C" C_00866548 func_008D0250(void* p, void* sub);
+extern "C" CVector_ENM_NIGH func_008D0250(void* p, void* sub);
 extern "C" s32 func_0096AA30(u8* self, u8* arg) {
     func_008D0250(*(void**)(arg + 16), self + 1312);
     return 1;
@@ -298,18 +298,18 @@ extern "C" s32 func_0098DB70(u8* self, u8* arg) {
 /* PS2ROOT/BIN/MORAY.BIN 0x0098F310 (52 bytes) */
 #if FAMILY_INSTANCE == 14
 // Family template: `func_00984220(arg->m16, this + 2528); return 1;` where func_00984220 returns by value a
-// 16-byte object of class C_0086CAC8 (vptr at +0xC, inline empty virtual destructor); the discarded
+// 16-byte object of class CVector_MORAY (vptr at +0xC, inline empty virtual destructor); the discarded
 // temporary is destroyed in place (vtable re-stored). Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_0098F310
 #include "common.h"
 #ifndef DEF_C_0086CAC8_TMP
 #define DEF_C_0086CAC8_TMP
-struct C_0086CAC8 {
+struct CVector_MORAY {
     u8 unk0[0xC];
-    virtual ~C_0086CAC8() {}
+    virtual ~CVector_MORAY() {}
 };
 #endif
-extern "C" C_0086CAC8 func_00984220(void* p, void* sub);
+extern "C" CVector_MORAY func_00984220(void* p, void* sub);
 extern "C" s32 func_0098F310(u8* self, u8* arg) {
     func_00984220(*(void**)(arg + 16), self + 2528);
     return 1;

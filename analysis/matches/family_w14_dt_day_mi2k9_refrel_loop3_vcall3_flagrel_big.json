@@ -2,7 +2,7 @@
  "template": "src/templates/w14_dt_day_mi2k9_refrel_loop3_vcall3_flagrel_big.cpp",
  "template_sha256": "a350683167c9aebdf0679651e49b3fb22e5203bfb65b3500065e94c5d09c540a",
  "generated_source": "src/families/w14_dt_day_mi2k9_refrel_loop3_vcall3_flagrel_big.cpp",
- "generated_source_sha256": "6a5b55fa28887ee0e6fbe41ee28b8f49b9bef8d4f3a6204b6a8a3219880358e9",
+ "generated_source_sha256": "6c819c599a7e09049c7497799f7d79cb62533d7a157140178503c5800cdd0b2b",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -30,8 +30,8 @@
     "__dt__11CD_008CFB60Fv": "0x008CFB60",
     "__dt__11CD_008D08D0Fv": "0x008D08D0",
     "__dt__11CD_EnemyOptFv": "0x004174B0",
-    "__vt__10C_008621F8": "0x008621F8",
     "__vt__13EnmEggTyphoon": "0x008620E0",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "__vt__27CStateMachine_EnmEggTyphoon": "0x008621E0",
     "func_008D1F40": "0x008D1F40",
     "func_008D4320": "0x008D4320"

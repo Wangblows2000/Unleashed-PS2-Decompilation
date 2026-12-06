@@ -1,11 +1,11 @@
 #include "common.h"
 extern "C" void func_001F9760(void*, const void*);
-struct C_0086CAC8 {
+struct CVector_MORAY {
     f32 x, y, z;
-    C_0086CAC8(const C_0086CAC8& o) { func_001F9760(this, &o); }
-    virtual ~C_0086CAC8() {}
+    CVector_MORAY(const CVector_MORAY& o) { func_001F9760(this, &o); }
+    virtual ~CVector_MORAY() {}
 };
-typedef C_0086CAC8 V;
+typedef CVector_MORAY V;
 struct M { u8 b[64]; };
 struct S { u8 p0[0x9E0]; V u9E0; u8 p9F0[0xD30 - 0x9F0]; V uD30; };
 extern "C" V func_00987960(const V*, const V*);

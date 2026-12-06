@@ -1,11 +1,11 @@
 #include "common.h"
 struct M40 { f32 m[16]; };
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
-typedef C_00866548 V;
+typedef CVector_ENM_NIGH V;
 struct Snd { u8 on; u8 pad[3]; void* impl; };
 struct S_008F9EE0 {
     s32 state;

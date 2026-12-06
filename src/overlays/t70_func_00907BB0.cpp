@@ -72,9 +72,9 @@ struct UnkSharedPtrD {
     UnkObjD* px;
     UnkSharedCount pn;
 };
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x, y, z;
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 struct G { u8 p0[0xC]; void* uC; };
 struct Idx { s32 v; };
@@ -120,9 +120,9 @@ void* func_00164120(void* p);
 s32 func_008D33A0(CO_008D36D0_008D3660* s, void* k);
 s32 func_008F2460(void* p);
 UnkSharedPtrD Message_MsgShieldIsSparking_MakeSharedPtr_ENM_DAY(s32& r);
-UnkSharedPtrD Message_MsgDamage_ENM_DAY_MakeSharedPtr_ENM_DAY(const u32& m, const C_008621F8& a, const C_008621F8& b);
-C_008621F8 func_001F9D00(void* p);
-C_008621F8 func_001F9C80(void* p);
+UnkSharedPtrD Message_MsgDamage_ENM_DAY_MakeSharedPtr_ENM_DAY(const u32& m, const CVector_ENM_DAY& a, const CVector_ENM_DAY& b);
+CVector_ENM_DAY func_001F9D00(void* p);
+CVector_ENM_DAY func_001F9C80(void* p);
 u32 func_002A61B0(void* a, const CC_008D38C0& b);
 s32 func_00278A50(void* p);
 void func_00278A90(void* p);
@@ -162,8 +162,8 @@ extern "C" s32 func_00907BB0(u8* p, Msg907BB0* msg) {
             InvokeTargetByIdWithFileLine(p + 0x20, D_00942B40, 0x156, func_008F2460(p), Message_MsgShieldIsSparking_MakeSharedPtr_ENM_DAY(r));
             if (r != 0) {
                 u32 mask = GetMask();
-                C_008621F8 a = func_001F9D00(p + 0x4D0);
-                C_008621F8 b = func_001F9C80(p + 0x4D0);
+                CVector_ENM_DAY a = func_001F9D00(p + 0x4D0);
+                CVector_ENM_DAY b = func_001F9C80(p + 0x4D0);
                 InvokeTargetByIdWithFileLine(p + 0x20, D_00942B40, 0x160, msg->f0, Message_MsgDamage_ENM_DAY_MakeSharedPtr_ENM_DAY(mask, a, b));
                 SetMotion(p, D_0093FAE0[0]);
                 flag = 0;

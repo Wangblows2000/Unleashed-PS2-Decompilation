@@ -1,8 +1,8 @@
 #include "common.h"
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 struct M8DB190 { f32 m[16]; };
 struct Q8DB190 { f32 x, y, z, w; };
@@ -25,9 +25,9 @@ struct O8DB190 {
 };
 struct CC_008DCD20 { u8 raw[0x1140]; CC_008DCD20(P8DB190* p, s32* q, f32 a, f32 b); };
 extern "C" void func_008D1230(M8DB190* out, O8DB190* self, f32 k);
-extern "C" C_008621F8 func_001F9D00(M8DB190* m);
+extern "C" CVector_ENM_DAY func_001F9D00(M8DB190* m);
 extern "C" Q8DB190 func_001F8B90(M8DB190* m);
-extern "C" void func_00265B90(P8DB190* p, s32 size, u32 flags, const C_008621F8& v, const Q8DB190& q);
+extern "C" void func_00265B90(P8DB190* p, s32 size, u32 flags, const CVector_ENM_DAY& v, const Q8DB190& q);
 extern "C" void func_008DB190(O8DB190* self, f32 a) {
     if (self->unk9F8 < 0) {
         M8DB190 m;
@@ -39,7 +39,7 @@ extern "C" void func_008DB190(O8DB190* self, f32 a) {
             s = -self->speed;
         }
         P8DB190 p;
-        C_008621F8 v = func_001F9D00(&m);
+        CVector_ENM_DAY v = func_001F9D00(&m);
         func_00265B90(&p, 0x48, 0x10030005, v, func_001F8B90(&m));
         p.i3C = 0;
         p.i2C = 1;

@@ -2,7 +2,7 @@
  "template": "src/templates/w4_new_ctor1.cpp",
  "template_sha256": "2536a5559828823c440daffad6e307d6371f0da941c579cd9cf8012701775c13",
  "generated_source": "src/families/w4_new_ctor1.cpp",
- "generated_source_sha256": "c51e4724f270cf52c3114f48e64d1f78a5bcc05c6c7811b255a8f1d64b1f973e",
+ "generated_source_sha256": "3f2f692542afaab3f657ad6dae3a810ca99519f306b9030775278c361a16ada1",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -2542,8 +2542,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__nw__FUi": "0x000D6BD0",
-    "func_00984030": "0x00984030"
+    "BossEggLancer_Construct_LANCER": "0x00984030",
+    "__nw__FUi": "0x000D6BD0"
    },
    "original_bytes_sha256": "3edb7d3cf14beb1bd2706642f6683b2129161b6ee8624df5c2c65433d3001a66",
    "compiled_function_sha256": "3dc242aea6fdc0a410f04e8253f378b06fff2e101a37c03c479da27f2c4544bf",

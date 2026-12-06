@@ -1,8 +1,8 @@
 #include "common.h"
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct Prm { u8 pad[0x14]; f32 f14; };
 extern "C" {
@@ -10,11 +10,11 @@ extern const u32 D_009744A0[];
 u8* func_00164070(void* p);
 Prm* func_002EEAA0();
 void func_008DF9D0(u8* o);
-C_00866548 func_008D0250(void* a, const void* b);
-C_00866548 func_001F93C0(const void* v);
+CVector_ENM_NIGH func_008D0250(void* a, const void* b);
+CVector_ENM_NIGH func_001F93C0(const void* v);
 s32 func_00278A50(u8* o);
-C_00866548 func_008D29C0(const C_00866548& v);
-s32 func_008DF940(u8* o, const C_00866548& v);
+CVector_ENM_NIGH func_008D29C0(const CVector_ENM_NIGH& v);
+s32 func_008DF940(u8* o, const CVector_ENM_NIGH& v);
 s32 func_008DF980(u8* o, s32 a, s32 b, s32 c);
 void func_00905D20(u8* o, s32 a, s32 b, s32 c);
 void func_008E01E0(u8* o, s32 a, f32 k);
@@ -30,7 +30,7 @@ extern "C" void EnmDarkFloatNormal_CStateDamage_vfunc04_ENM_NIGH(u8* self) {
     *(s32*)(self + 0x5C) = 0;
     *(s32*)(self + 0x60) = 0;
     func_008D0250(o + 0xB10, o + 0xB60);
-    C_00866548 n = func_001F93C0(o + 0xB10);
+    CVector_ENM_NIGH n = func_001F93C0(o + 0xB10);
     if (func_00278A50(o)) {
         switch (*(s32*)(o + 0xA64)) {
         case 0: {

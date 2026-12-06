@@ -4,19 +4,19 @@
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00965D70 (96 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (TENTATIVE): owner = func_00164070(state); func_008D0250(owner + 2704, D_007C2DD0) (zero vector assign, result
-// with vptr C_00866548 discarded); func_0095F6F0(owner, 4, 0, 0, 1.0f). Names UNKNOWN.
+// with vptr CVector_ENM_NIGH discarded); func_0095F6F0(owner, 4, 0, 0, 1.0f). Names UNKNOWN.
 // SYMBOL: EnmReckLess_CStateCatcheAvoid_vfunc04_ENM_NIGH
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
-extern C_00866548 D_007C2DD0;
+extern CVector_ENM_NIGH D_007C2DD0;
 u8* func_00164070(void* state);
-C_00866548 func_008D0250(void* dst, const C_00866548& v);
+CVector_ENM_NIGH func_008D0250(void* dst, const CVector_ENM_NIGH& v);
 void func_0095F6F0(void* owner, s32 id, s32 a, s32 b, f32 t);
 }
 extern "C" void EnmReckLess_CStateCatcheAvoid_vfunc04_ENM_NIGH(void* state) {

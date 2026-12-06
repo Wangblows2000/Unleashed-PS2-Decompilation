@@ -7,16 +7,16 @@ struct W17M {
     W17M(const W17M& o) { func_001FA490(this, &o); }
     W17M& operator=(const W17M& o) { func_001FA490(this, &o); return *this; }
 };
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x; f32 y; f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct W17Q { f32 a, b, c, d; };
 extern "C" u8 D_0097BB80[];
-extern "C" C_00866548 func_008D0250(void* a, void* b);
-extern "C" C_00866548 func_001F9D00(W17M* m);
+extern "C" CVector_ENM_NIGH func_008D0250(void* a, void* b);
+extern "C" CVector_ENM_NIGH func_001F9D00(W17M* m);
 extern "C" W17Q func_001F8B90(W17M* m);
-extern "C" void func_00278B40(u8* o, const C_00866548& q);
+extern "C" void func_00278B40(u8* o, const CVector_ENM_NIGH& q);
 extern "C" void func_00278BB0(u8* o, const W17Q& v);
 extern "C" void func_0092AC70(u8* o, void* p);
 extern "C" s32 func_0092C000(u8* self, u8* arg) {

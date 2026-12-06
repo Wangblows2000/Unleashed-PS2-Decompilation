@@ -66,23 +66,23 @@ struct UnkSharedPtr {
     void reset() { UnkSharedPtr().swap(*this); }
 };
 #endif
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct T19Obj00942A70 { u32 unk0; };
 struct T19SpObj00942A70 { T19Obj00942A70* px; UnkSharedCount pn; };
 extern "C" void* D_00872F48;
 extern "C" u8 D_0097E870[];
 extern "C" void* func_001ED750(void* m, s32 a, s32 b);
-extern "C" C_00866548 func_008D29B0(void* p, f32 k);
-extern "C" T19SpObj00942A70 Message_MsgAddExternalForceReserve_ENM_NIGH_MakeSharedPtr_ENM_NIGH(const C_00866548& v, const s32& f);
+extern "C" CVector_ENM_NIGH func_008D29B0(void* p, f32 k);
+extern "C" T19SpObj00942A70 Message_MsgAddExternalForceReserve_ENM_NIGH_MakeSharedPtr_ENM_NIGH(const CVector_ENM_NIGH& v, const s32& f);
 extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, void* c, T19SpObj00942A70 sp);
 extern "C" void func_00942A70(u8* self, void* p, f32 k) {
     s32 f;
     void* x = func_001ED750(D_00872F48, 0, 0);
-    C_00866548 v = func_008D29B0(p, k);
+    CVector_ENM_NIGH v = func_008D29B0(p, k);
     f = 0x2000000A;
     T19SpObj00942A70 sp = Message_MsgAddExternalForceReserve_ENM_NIGH_MakeSharedPtr_ENM_NIGH(v, f);
     InvokeTargetByIdWithFileLine(self + 0x20, D_0097E870, 0x6B8, x, sp);

@@ -1,8 +1,8 @@
 #include "common.h"
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 struct N8CFF20 { u8 pad0[0x14]; s32 unk14; };
 class UnkVirt_008CFF20_Sub {
@@ -83,8 +83,8 @@ public:
 };
 extern void* D_00872910;
 extern "C" void func_008CF460(UnkVirt_008CFF20* self, s32 a, void* b);
-extern "C" C_008621F8 func_001F9D00(void* src);
-extern "C" void func_00278330(f32 a, f32 b, UnkVirt_008CFF20* self, UnkVirt_008CFF20* o, const C_008621F8& v, void* p);
+extern "C" CVector_ENM_DAY func_001F9D00(void* src);
+extern "C" void func_00278330(f32 a, f32 b, UnkVirt_008CFF20* self, UnkVirt_008CFF20* o, const CVector_ENM_DAY& v, void* p);
 extern "C" void* func_001F7C90(s32 a, s32 b);
 extern "C" N8CFF20* func_000FDA10(void* n, s32 i);
 extern "C" void func_000DA520(void* a, UnkVirt_008CFF20_Sub* b, N8CFF20* c);

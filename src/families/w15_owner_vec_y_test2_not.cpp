@@ -3,30 +3,30 @@
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x009040C0 (124 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: o = func_00164070(); v = copy of the C_008621F8 at this + 96 with v.y = o->float1316
+// Family template: o = func_00164070(); v = copy of the CVector_ENM_DAY at this + 96 with v.y = o->float1316
 // (v otherwise unused); returns !func_008F2160(o, this + 96, o->ptr3124->float32). Seed ENM_DAY 0x009040C0.
 // Names UNKNOWN.
 // SYMBOL: func_009040C0
 #include "common.h"
 #ifndef DEF_C_008621F8_FN
 #define DEF_C_008621F8_FN
-struct C_008621F8;
-extern "C" void func_001F9760(C_008621F8* d, const C_008621F8* s);
-struct C_008621F8 {
+struct CVector_ENM_DAY;
+extern "C" void func_001F9760(CVector_ENM_DAY* d, const CVector_ENM_DAY* s);
+struct CVector_ENM_DAY {
     f32 x;
     f32 y;
     f32 z;
-    C_008621F8(const C_008621F8& o) { func_001F9760(this, &o); }
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const CVector_ENM_DAY& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_DAY() {}
 };
 #endif
-// C_008621F8 is the vector class (vtable C_008621F8 in ENM_DAY/main; overlays carry their own copy); inline
+// CVector_ENM_DAY is the vector class (vtable CVector_ENM_DAY in ENM_DAY/main; overlays carry their own copy); inline
 // constructors call func_001F9760 (copy) as free functions so the class name can vary.
 extern "C" u8* func_00164070();
 extern "C" s32 func_008F2160(void* o, void* p, f32 r);
 extern "C" bool func_009040C0(u8* s) {
     u8* o = func_00164070();
-    C_008621F8 v(*(C_008621F8*)(s + 96));
+    CVector_ENM_DAY v(*(CVector_ENM_DAY*)(s + 96));
     v.y = *(f32*)(o + 1316);
     return !func_008F2160(o, s + 96, *(f32*)(*(u8**)(o + 3124) + 32));
 }

@@ -1,12 +1,12 @@
 #include "common.h"
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548(const C_00866548& o);
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(const CVector_ENM_NIGH& o);
+    virtual ~CVector_ENM_NIGH() {}
 };
-extern "C" void func_001F9760(C_00866548* d, const C_00866548* s);
-inline C_00866548::C_00866548(const C_00866548& o) { func_001F9760(this, &o); }
+extern "C" void func_001F9760(CVector_ENM_NIGH* d, const CVector_ENM_NIGH* s);
+inline CVector_ENM_NIGH::CVector_ENM_NIGH(const CVector_ENM_NIGH& o) { func_001F9760(this, &o); }
 extern "C" {
 extern u8 D_00979880[];
 extern u8 D_00979888[];
@@ -14,11 +14,11 @@ extern u8 D_00979898[];
 extern u8 D_009798A0[];
 u8* func_00164070(void* p);
 f32* func_00164090(void* p);
-C_00866548 func_00912800(void* o);
-C_00866548 func_008D2A00(const C_00866548& a, const C_00866548& b);
-C_00866548 func_001F93C0(const C_00866548* a);
-f32 func_001F96E0(const C_00866548* a, const C_00866548* b);
-f32 func_001F93A0(const C_00866548* a);
+CVector_ENM_NIGH func_00912800(void* o);
+CVector_ENM_NIGH func_008D2A00(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
+CVector_ENM_NIGH func_001F93C0(const CVector_ENM_NIGH* a);
+f32 func_001F96E0(const CVector_ENM_NIGH* a, const CVector_ENM_NIGH* b);
+f32 func_001F93A0(const CVector_ENM_NIGH* a);
 s32 func_002F9560();
 f32 func_00913940(void* o);
 u8* func_002EEFB0();
@@ -32,12 +32,12 @@ s32 func_00680488();
 extern "C" void EnmTitan_CStateIdle_vfunc05_ENM_NIGH(u8* self) {
     u8* o = func_00164070(self);
     f32 dt = 0.016666668f * *func_00164090(self);
-    C_00866548 a(*(C_00866548*)(o + 0x1070));
-    C_00866548 b(*(C_00866548*)(o + 0x520));
-    C_00866548 c = func_00912800(o);
+    CVector_ENM_NIGH a(*(CVector_ENM_NIGH*)(o + 0x1070));
+    CVector_ENM_NIGH b(*(CVector_ENM_NIGH*)(o + 0x520));
+    CVector_ENM_NIGH c = func_00912800(o);
     c.y = 0.0f;
     b.y = 0.0f;
-    C_00866548 d = func_008D2A00(c, b);
+    CVector_ENM_NIGH d = func_008D2A00(c, b);
     a.y = 0.0f;
     d.y = 0.0f;
     s32 st = *(s32*)(self + 0x6C);
@@ -48,7 +48,7 @@ extern "C" void EnmTitan_CStateIdle_vfunc05_ENM_NIGH(u8* self) {
                 func_009122B0(o, D_00979880);
                 return;
             }
-            C_00866548 e = func_001F93C0(&d);
+            CVector_ENM_NIGH e = func_001F93C0(&d);
             f = func_001F96E0(&e, &a);
             if (f < 0.7f) {
                 func_009122B0(o, D_00979888);

@@ -68,9 +68,9 @@ struct UnkSharedPtr {
 #endif
 struct W21Obj { u32 unk0; };
 struct W21SpObj { W21Obj* px; UnkSharedCount pn; };
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x, y, z;
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 struct W21S {
     u8 pad[0x9DC];
@@ -83,13 +83,13 @@ struct W21S {
 };
 extern u8 D_0093CCD0[];
 extern void* D_00872F48;
-extern "C" void func_001F94C0(C_008621F8* p);
+extern "C" void func_001F94C0(CVector_ENM_DAY* p);
 extern "C" void* func_001ED750(void* a, s32 b, s32 c);
-extern "C" W21SpObj Message_MsgGetPosition_ENM_DAY_MakeSharedPtr_ENM_DAY(C_008621F8* v);
+extern "C" W21SpObj Message_MsgGetPosition_ENM_DAY_MakeSharedPtr_ENM_DAY(CVector_ENM_DAY* v);
 extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, void* c, W21SpObj sp);
-extern "C" s32 func_008D54F0(void* self, C_008621F8* v, f32 a, f32 b, f32 c);
+extern "C" s32 func_008D54F0(void* self, CVector_ENM_DAY* v, f32 a, f32 b, f32 c);
 extern "C" void func_008D5810(W21S* self) {
-    C_008621F8 v;
+    CVector_ENM_DAY v;
     func_001F94C0(&v);
     {
         W21SpObj sp = Message_MsgGetPosition_ENM_DAY_MakeSharedPtr_ENM_DAY(&v);

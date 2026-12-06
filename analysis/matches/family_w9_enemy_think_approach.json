@@ -2,7 +2,7 @@
  "template": "src/templates/w9_enemy_think_approach.cpp",
  "template_sha256": "b332f5ce581487533882f871ec410293256bc5b572c42a06c128190938ebcb04",
  "generated_source": "src/families/w9_enemy_think_approach.cpp",
- "generated_source_sha256": "f9ac44ff4baac0497d015a509bde6bb9b7476f751820d968ae76d6c1ca93bc55",
+ "generated_source_sha256": "3f92a2ad530b798fe686031fb55dea313de5ec71f6a9bf546e2afb37ed3d8071",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -23,7 +23,7 @@
    "counts_as_match": true,
    "symbols": {
     "D_00873108": "0x00873108",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "func_001F7B00": "0x001F7B00",
     "func_001F7C00": "0x001F7C00",
     "func_001F94F0": "0x001F94F0",
@@ -50,7 +50,7 @@
    "counts_as_match": true,
    "symbols": {
     "D_00873108": "0x00873108",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "func_001F7B00": "0x001F7B00",
     "func_001F7C00": "0x001F7C00",
     "func_001F94F0": "0x001F94F0",
@@ -77,7 +77,7 @@
    "counts_as_match": true,
    "symbols": {
     "D_00873108": "0x00873108",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "func_001F7B00": "0x001F7B00",
     "func_001F7C00": "0x001F7C00",
     "func_001F94F0": "0x001F94F0",
@@ -104,7 +104,7 @@
    "counts_as_match": true,
    "symbols": {
     "D_00873108": "0x00873108",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "func_001F7B00": "0x001F7B00",
     "func_001F7C00": "0x001F7C00",
     "func_001F94F0": "0x001F94F0",

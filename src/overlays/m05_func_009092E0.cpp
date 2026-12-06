@@ -1,8 +1,8 @@
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x; f32 y; f32 z;
-    C_00866548(f32 a, f32 b, f32 c) { x = a; y = b; z = c; }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(f32 a, f32 b, f32 c) { x = a; y = b; z = c; }
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" void func_001FA490(void* d, const void* s);
 struct Mtx { char b[0x40]; Mtx(const void* s) { func_001FA490(this, s); } };
@@ -19,7 +19,7 @@ public:
 struct S : public UnkVirt_009092E0 {
     char pad0[0x4B0 - 0x20];
     char m4B0[0x520 - 0x4B0];
-    C_00866548 v520;
+    CVector_ENM_NIGH v520;
     char pad1[0x594 - 0x530];
     s32 f594;
     s32 f598;
@@ -39,14 +39,14 @@ struct G { char pad[0x1C]; f32 f1C; };
 extern "C" void func_00388EE0(void* p);
 extern "C" void func_000D9530(void* p);
 extern "C" void func_000D98A0(Mtx* m, s32 a, s32 b, u32 c, s32 d, s32 e);
-extern "C" C_00866548 func_001F9D00(const Mtx* m);
-extern "C" C_00866548 func_001F9CF0(const Mtx* m);
-extern "C" C_00866548 func_008D29B0(const C_00866548& v, f32 f);
-extern "C" void func_001F9D70(Mtx* m, const C_00866548& v);
+extern "C" CVector_ENM_NIGH func_001F9D00(const Mtx* m);
+extern "C" CVector_ENM_NIGH func_001F9CF0(const Mtx* m);
+extern "C" CVector_ENM_NIGH func_008D29B0(const CVector_ENM_NIGH& v, f32 f);
+extern "C" void func_001F9D70(Mtx* m, const CVector_ENM_NIGH& v);
 extern "C" f32 func_00278A40(S* self);
 extern "C" G* func_002EE080();
-extern "C" C_00866548 func_008D1D10(const C_00866548& a, const C_00866548& b);
-extern "C" void func_0041BD50(void* p, const C_00866548& v, f32 a, f32 b);
+extern "C" CVector_ENM_NIGH func_008D1D10(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
+extern "C" void func_0041BD50(void* p, const CVector_ENM_NIGH& v, f32 a, f32 b);
 extern "C" void EnmBigMother_vfunc05_ENM_NIGH(S* self) {
     if (!self->a() || !self->b()) return;
     func_000D9530(self->m4B0);
@@ -59,5 +59,5 @@ extern "C" void EnmBigMother_vfunc05_ENM_NIGH(S* self) {
     f32 b;
     f32 a = func_00278A40(self);
     b = func_002EE080()->f1C;
-    func_0041BD50(self->mC6C, func_008D1D10(self->v520, C_00866548(0.0f, 4.4f * self->f9D4, 0.0f)), a, b);
+    func_0041BD50(self->mC6C, func_008D1D10(self->v520, CVector_ENM_NIGH(0.0f, 4.4f * self->f9D4, 0.0f)), a, b);
 }

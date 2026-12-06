@@ -35,18 +35,18 @@ struct Vec16 {
 };
 struct Q { char pad[0xC]; u32 fC; u32 f10; };
 class Root { public: virtual void r0(); };
-class C_0084B1E0 : public Root {
+class SQRefCounted : public Root {
 public:
     u32 f4;
     Q* f8;
-    virtual ~C_0084B1E0() {
+    virtual ~SQRefCounted() {
         if (f8) {
             f8->fC = 0x01000001;
             f8->f10 = 0;
         }
     }
 };
-class SQCollectable : public C_0084B1E0 {
+class SQCollectable : public SQRefCounted {
 public:
     char fC[8];
     char* f14;

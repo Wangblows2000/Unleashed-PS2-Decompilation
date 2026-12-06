@@ -67,15 +67,15 @@ struct UnkSharedPtr {
 };
 #endif
 struct CO_008D2510_008D3660 { u32 unk0, unk4, unk8; CO_008D2510_008D3660(u32 a); ~CO_008D2510_008D3660(); };
-class C_008621F8;
-extern "C" void func_001F94C0(C_008621F8* v);
-extern "C" void func_001F9760(C_008621F8* v, const C_008621F8* s);
-class C_008621F8 {
+class CVector_ENM_DAY;
+extern "C" void func_001F94C0(CVector_ENM_DAY* v);
+extern "C" void func_001F9760(CVector_ENM_DAY* v, const CVector_ENM_DAY* s);
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8() { func_001F94C0(this); }
-    C_008621F8(const C_008621F8& s) { func_001F9760(this, &s); }
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY() { func_001F94C0(this); }
+    CVector_ENM_DAY(const CVector_ENM_DAY& s) { func_001F9760(this, &s); }
+    virtual ~CVector_ENM_DAY() {}
 };
 struct Q8F72B0 { f32 v[4]; };
 struct M8F72B0 { f32 m[16]; };
@@ -85,16 +85,16 @@ extern u8 D_0093FB50[];
 extern u8 D_0093FB60[];
 extern u8 D_007C2DD0[];
 u8* func_00164070(void* p);
-C_008621F8 func_008D0AE0(C_008621F8 a, const void* b);
-s32 func_00279020(void* o, C_008621F8* v);
+CVector_ENM_DAY func_008D0AE0(CVector_ENM_DAY a, const void* b);
+s32 func_00279020(void* o, CVector_ENM_DAY* v);
 s32 func_00279060(void* o, s32 a, s32 b, s32 c);
 Q8F72B0 func_001F8AC0(const void* p, s32 a);
 void func_00278BB0(void* o, const Q8F72B0& q);
 M8F72B0 func_001F8A30(const void* p);
-C_008621F8 func_008D5DE0(const M8F72B0& m, const void* p);
+CVector_ENM_DAY func_008D5DE0(const M8F72B0& m, const void* p);
 s32 func_008F2160(void* o, void* p, f32 f);
-void Vec3_Normalize(C_008621F8* v);
-C_008621F8 func_008CF260(void* d, const C_008621F8& s);
+void Vec3_Normalize(CVector_ENM_DAY* v);
+CVector_ENM_DAY func_008CF260(void* d, const CVector_ENM_DAY& s);
 void func_008F2FF0(void* o, s32 a, f32 b, f32 c);
 UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
 }
@@ -105,7 +105,7 @@ struct O8F72B0 {
     u8 v530[0x548 - 0x530];
     s32 i548;
     u8 pad54C[0xAF0 - 0x54C];
-    C_008621F8 vAF0;
+    CVector_ENM_DAY vAF0;
     f32 fB00;
     u8 padB04[4];
     f32 fB08;
@@ -123,8 +123,8 @@ struct O8F72B0 {
 struct A8F72B0 { u8 pad[0x5C]; f32 f5C; s32 i60; };
 extern "C" void EnmEggFighterNormal_CStateReturn_vfunc05_ENM_DAY(A8F72B0* arg) {
     O8F72B0* o = (O8F72B0*)func_00164070(arg);
-    C_008621F8 v;
-    C_008621F8 u;
+    CVector_ENM_DAY v;
+    CVector_ENM_DAY u;
     func_008CF260(&v, func_008D0AE0(o->vAF0, o->v520));
     v.y = 0.0f;
     s32 r = func_00279020(o, &v);
@@ -141,7 +141,7 @@ extern "C" void EnmEggFighterNormal_CStateReturn_vfunc05_ENM_DAY(A8F72B0* arg) {
     }
     if (!func_008F2160(o, &o->vAF0, 0.099999994f)) {
         o->iB84 = 0;
-        func_008CF260(o->vB90, *(const C_008621F8*)D_007C2DD0);
+        func_008CF260(o->vB90, *(const CVector_ENM_DAY*)D_007C2DD0);
         func_001620C0(o->vC38, CO_008D2510_008D3660(D_0093FA38[0]), 0.0f);
     }
     func_008F2FF0(o, 1, o->kC34->f34, o->kC34->f38);

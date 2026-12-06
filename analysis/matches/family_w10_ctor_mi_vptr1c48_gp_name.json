@@ -2,7 +2,7 @@
  "template": "src/templates/w10_ctor_mi_vptr1c48_gp_name.cpp",
  "template_sha256": "c6070ef053a683deb9c13c0c4620418eb54b9ce0e46666c90a4af7ca094ff39c",
  "generated_source": "src/families/w10_ctor_mi_vptr1c48_gp_name.cpp",
- "generated_source_sha256": "667176c287fb68152b6a8d5ecd1ef0f7ce8656a137d732696ba127828cdb8df9",
+ "generated_source_sha256": "7dba3e64b25b37deef0bc6e4586062f9ca8047f59d4b3875f7263c1359ceb3c9",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -26,7 +26,7 @@
     "D_008625E0": "0x008625E0",
     "D_00872940": "0x00872940",
     "EnmEggTyphoon_Construct_ENM_DAY": "0x008CF5C0",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "func_001F80F0": "0x001F80F0",
     "func_00517E30": "0x00517E30"
    },
@@ -49,7 +49,7 @@
     "D_008626C0": "0x008626C0",
     "D_00872948": "0x00872948",
     "EnmEggTyphoon_Construct_ENM_DAY": "0x008CF5C0",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "func_001F80F0": "0x001F80F0",
     "func_00517E30": "0x00517E30"
    },

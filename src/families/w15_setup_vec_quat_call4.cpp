@@ -3,29 +3,29 @@
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008EB6E0 (152 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: func_001F7BD0(this, 2, 0x10003E8); { C_008621F8 v; func_00517E30(&v, this + 2460); 16-byte q;
+// Family template: func_001F7BD0(this, 2, 0x10003E8); { CVector_ENM_DAY v; func_00517E30(&v, this + 2460); 16-byte q;
 // func_00516E40(&q, this + 2472); func_00278400(this, this, &v, &q, this->float2520); } then func_008EBF90..func_008EC410(this).
 // Seed ENM_DAY 0x008EB6E0. Names UNKNOWN.
-// C_008621F8 is the vector class (vtable C_008621F8 in ENM_DAY/main; overlays carry their own copy).
+// CVector_ENM_DAY is the vector class (vtable CVector_ENM_DAY in ENM_DAY/main; overlays carry their own copy).
 // SYMBOL: func_008EB6E0
 #include "common.h"
 #ifndef DEF_C_008621F8_C3
 #define DEF_C_008621F8_C3
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x;
     f32 y;
     f32 z;
-    C_008621F8() {}
-    C_008621F8(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
-    C_008621F8(const C_008621F8& o);
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY() {}
+    CVector_ENM_DAY(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
+    CVector_ENM_DAY(const CVector_ENM_DAY& o);
+    virtual ~CVector_ENM_DAY() {}
 };
 #endif
 struct W15Q_008EB6E0 { f32 v[4]; };
 extern "C" void func_001F7BD0(void* s, s32 a, s32 b);
-extern "C" void func_00517E30(C_008621F8* v, void* p);
+extern "C" void func_00517E30(CVector_ENM_DAY* v, void* p);
 extern "C" void func_00516E40(W15Q_008EB6E0* q, void* p);
-extern "C" void func_00278400(void* s, void* t, C_008621F8* v, W15Q_008EB6E0* q, f32 f);
+extern "C" void func_00278400(void* s, void* t, CVector_ENM_DAY* v, W15Q_008EB6E0* q, f32 f);
 extern "C" void func_008EBF90(void* s);
 extern "C" void func_008EC0A0(void* s);
 extern "C" void func_008EC390(void* s);
@@ -33,7 +33,7 @@ extern "C" void func_008EC410(void* s);
 extern "C" void func_008EB6E0(u8* s) {
     func_001F7BD0(s, 2, 0x10003E8);
     {
-        C_008621F8 v;
+        CVector_ENM_DAY v;
         func_00517E30(&v, s + 2460);
         W15Q_008EB6E0 q;
         func_00516E40(&q, s + 2472);

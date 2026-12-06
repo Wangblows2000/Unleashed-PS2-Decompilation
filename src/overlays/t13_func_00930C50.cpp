@@ -1,7 +1,7 @@
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x; f32 y; f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 class CO_000FE1A0_000FD0C0 {
 public:
@@ -36,7 +36,7 @@ struct S {
 };
 struct G { char pad[0x28]; f32 f28; };
 extern "C" void* D_008732BC;
-extern "C" C_00866548 D_007C2DD0;
+extern "C" CVector_ENM_NIGH D_007C2DD0;
 extern "C" char D_0097CAC8[];
 extern "C" void func_001F7BD0(S* self, s32 a, s32 b);
 extern "C" void func_00930480(S* self);
@@ -48,7 +48,7 @@ extern "C" void func_00921100(S* self);
 extern "C" G* func_002EF490();
 extern "C" void func_00278A30(S* self, f32 v);
 extern "C" void func_009317F0(S* self, s32 n);
-extern "C" C_00866548 func_008D0250(void* p, const C_00866548& c);
+extern "C" CVector_ENM_NIGH func_008D0250(void* p, const CVector_ENM_NIGH& c);
 extern "C" f32 func_00922CC0(S* self, f32 a, f32 b);
 extern "C" void func_0029BBE0(void* p, s32 n);
 extern "C" void func_0029BC90(void* p, s32 n);

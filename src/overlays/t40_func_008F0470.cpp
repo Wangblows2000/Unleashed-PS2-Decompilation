@@ -68,11 +68,11 @@ struct UnkSharedPtr {
 #endif
 extern "C" void func_001F9760(void* d, const void* s);
 extern "C" void func_001FA490(void* d, const void* s);
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548(const C_00866548& o) { func_001F9760(this, &o); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(const CVector_ENM_NIGH& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct M40 {
     f32 m[16];
@@ -94,10 +94,10 @@ extern void* D_00872F48;
 extern u8 D_00975BD8[];
 extern u8 D_00975BE0[];
 s32 func_0039CCF0(void*, const void*, M40*, M40*);
-C_00866548 func_001F9D00(const M40&);
-C_00866548 func_008D0250(C_00866548* a, const C_00866548& b);
-void func_001F94D0(C_00866548* v, f32 k);
-SpObj Message_MsgDamage_ENM_NIGH_MakeSharedPtr_ENM_NIGH(const s32& a, const C_00866548& b, const C_00866548& c);
+CVector_ENM_NIGH func_001F9D00(const M40&);
+CVector_ENM_NIGH func_008D0250(CVector_ENM_NIGH* a, const CVector_ENM_NIGH& b);
+void func_001F94D0(CVector_ENM_NIGH* v, f32 k);
+SpObj Message_MsgDamage_ENM_NIGH_MakeSharedPtr_ENM_NIGH(const s32& a, const CVector_ENM_NIGH& b, const CVector_ENM_NIGH& c);
 void* func_001ED750(void* p, s32 a, s32 b);
 void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, void* c, SpObj sp);
 void func_008F1B80(void* p, s32 a);
@@ -106,14 +106,14 @@ extern "C" s32 func_008F0470(UnkVirt_008F0470* self) {
     u8* s = (u8*)self;
     if (*(s32*)(s + 0xA5C) != 0) {
         s32 z;
-        C_00866548 pos(*(C_00866548*)(s + 0x520));
+        CVector_ENM_NIGH pos(*(CVector_ENM_NIGH*)(s + 0x520));
         M40 m(self->v24());
         M40 m2;
         if (func_0039CCF0(*(void**)(s + 0x594), D_00975BD8, &m2, &m)) {
             func_008D0250(&pos, func_001F9D00(m2));
         }
         z = 0;
-        C_00866548 v(*(C_00866548*)(s + 0xA70));
+        CVector_ENM_NIGH v(*(CVector_ENM_NIGH*)(s + 0xA70));
         func_001F94D0(&v, 10.0f);
         {
             SpObj t = Message_MsgDamage_ENM_NIGH_MakeSharedPtr_ENM_NIGH(z, pos, v);

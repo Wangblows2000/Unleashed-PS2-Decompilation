@@ -3,23 +3,23 @@
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008EF9B0 (72 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: v = func_008CF250(this + 1584, D_008709B4) (C_008621F8 by value; D_008709B4 is a gp-relative float, 1/60 in the seed), then func_001F92E0(this + 1312, v).
+// Family template: v = func_008CF250(this + 1584, D_008709B4) (CVector_ENM_DAY by value; D_008709B4 is a gp-relative float, 1/60 in the seed), then func_001F92E0(this + 1312, v).
 // Seed ENM_DAY 0x008EF9B0. Names UNKNOWN .
-// C_008621F8 is the vector class (vtable C_008621F8 in ENM_DAY/main; overlays carry their own copy).
+// CVector_ENM_DAY is the vector class (vtable CVector_ENM_DAY in ENM_DAY/main; overlays carry their own copy).
 // SYMBOL: func_008EF9B0
 #include "common.h"
 #ifndef DEF_C_008621F8
 #define DEF_C_008621F8
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x;
     f32 y;
     f32 z;
-    C_008621F8(const C_008621F8& o);
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const CVector_ENM_DAY& o);
+    virtual ~CVector_ENM_DAY() {}
 };
 #endif
-extern "C" C_008621F8 func_008CF250(void* src, f32 t);
-extern "C" void func_001F92E0(void* dst, const C_008621F8& v);
+extern "C" CVector_ENM_DAY func_008CF250(void* src, f32 t);
+extern "C" void func_001F92E0(void* dst, const CVector_ENM_DAY& v);
 extern "C" f32 D_008709B4;
 extern "C" void func_008EF9B0(u8* s) {
     func_001F92E0(s + 1312, func_008CF250(s + 1584, D_008709B4));

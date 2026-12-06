@@ -1,9 +1,9 @@
 #include "common.h"
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_ENM_DAY() {}
 };
 struct V938C50 { f32 x, y, z, w; V938C50(f32 a, f32 b, f32 c, f32 d) : x(a), y(b), z(c), w(d) {} };
 extern "C" void* D_00872F58;
@@ -25,7 +25,7 @@ struct B1_938C50 { u8 pad0[0x20]; };
 struct B2_938C50 { u8 pad0[0x10]; };
 struct CC_CCharacterProxy {
     u8 raw[0x1B0];
-    CC_CCharacterProxy(B2_938C50* owner, CC_hkpCapsuleShape* s, void* p, void* r, void* m, const C_008621F8& v);
+    CC_CCharacterProxy(B2_938C50* owner, CC_hkpCapsuleShape* s, void* p, void* r, void* m, const CVector_ENM_DAY& v);
 };
 struct O938C50 : B1_938C50, B2_938C50 {
     u8 pad30[0x520 - 0x30];
@@ -38,13 +38,13 @@ struct O938C50 : B1_938C50, B2_938C50 {
 };
 extern "C" void func_00213000(CC_CCharacterProxy* p, f32 t);
 extern "C" f32 func_00213010(CC_CCharacterProxy* p);
-extern "C" void func_002115A0(CC_CCharacterProxy* p, const C_008621F8& v);
+extern "C" void func_002115A0(CC_CCharacterProxy* p, const CVector_ENM_DAY& v);
 extern "C" void func_00211700(CC_CCharacterProxy* p, void* m);
 extern "C" void func_00938C50(O938C50* self) {
     self->unk5E4 = new CC_hkpCapsuleShape(V938C50(0.0f, 0.2f, 0.0f, 0.0f), V938C50(0.0f, 1.5f, 0.0f, 0.0f), 0.5f);
     void* m = D_00872FAC;
-    self->unk5E8 = new CC_CCharacterProxy(self, self->unk5E4, self->P520(), self->P530(), m, C_008621F8(0.0f, 0.0f, 0.0f));
+    self->unk5E8 = new CC_CCharacterProxy(self, self->unk5E4, self->P520(), self->P530(), m, CVector_ENM_DAY(0.0f, 0.0f, 0.0f));
     func_00213000(self->unk5E8, 0.1f);
-    func_002115A0(self->unk5E8, C_008621F8(0.0f, 1.0f + func_00213010(self->unk5E8), 0.0f));
+    func_002115A0(self->unk5E8, CVector_ENM_DAY(0.0f, 1.0f + func_00213010(self->unk5E8), 0.0f));
     func_00211700(self->unk5E8, D_007C2DC0);
 }

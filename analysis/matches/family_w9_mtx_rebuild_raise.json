@@ -2,7 +2,7 @@
  "template": "src/templates/w9_mtx_rebuild_raise.cpp",
  "template_sha256": "9089fc322853f0ca33d197c619dac411b7ee231e653cbd8079c1489b7f4bd101",
  "generated_source": "src/families/w9_mtx_rebuild_raise.cpp",
- "generated_source_sha256": "fa729f019ea95914ca130836a0187d5bcc0fd1c38a37bb0dba461173eb10fd46",
+ "generated_source_sha256": "bbda5db9132ead571577e94184ab3557a0e4fc925f9d5e1d786bfb6b8fea2f38",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -23,7 +23,7 @@
    "counts_as_match": true,
    "symbols": {
     "@19": "0x008729A8",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "func_001F9D00": "0x001F9D00",
     "func_001FA410": "0x001FA410",
     "func_001FA490": "0x001FA490"

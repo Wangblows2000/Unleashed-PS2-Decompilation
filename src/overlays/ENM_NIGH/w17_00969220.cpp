@@ -1,12 +1,12 @@
 /* w17: ENM_NIGH 0x00969220, 180 bytes. Count a timer at +0xAC0 down by arg / 60; on expiry evaluate a discarded vector helper pair and reload the timer with 0.5 + sdata * (rand * 2^-31); roles TENTATIVE. */
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x; f32 y; f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" f32 D_008705D0;
-extern "C" C_00866548 func_009691D0(u8* self, s32 a);
-extern "C" C_00866548 func_008D0250(void* a, const C_00866548& b);
+extern "C" CVector_ENM_NIGH func_009691D0(u8* self, s32 a);
+extern "C" CVector_ENM_NIGH func_008D0250(void* a, const CVector_ENM_NIGH& b);
 extern "C" s32 func_00680488();
 extern "C" void func_00969220(u8* self, f32 dt) {
     f32 t = *(f32*)(self + 0xAC0) - dt / 60.0f;

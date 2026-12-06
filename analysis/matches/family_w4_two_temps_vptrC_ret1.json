@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w4_two_temps_vptrC_ret1.cpp",
  "template_sha256": "6181df5738e58a735ddbeab2dfb9897d1ad584369f22c7fb7a06f056ced955fc",
  "generated_source": "src/families/w4_two_temps_vptrC_ret1.cpp",
- "generated_source_sha256": "7f5d86b4479f783d275de10d4b21ea40a15b471eafa61231f2a3cd5178488633",
+ "generated_source_sha256": "6496e1f634559bec345a25f5ae8fdaab2207a5e75167dd2e0712be004142a7ee",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -155,7 +155,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_0086CAC8": "0x0086CAC8",
+    "__vt__13CVector_MORAY": "0x0086CAC8",
     "func_001F9D00": "0x001F9D00",
     "func_00984220": "0x00984220"
    },
@@ -174,7 +174,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_0086CAC8": "0x0086CAC8",
+    "__vt__13CVector_MORAY": "0x0086CAC8",
     "func_001F9D00": "0x001F9D00",
     "func_00984220": "0x00984220"
    },
@@ -193,7 +193,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_0086CAC8": "0x0086CAC8",
+    "__vt__13CVector_MORAY": "0x0086CAC8",
     "func_001F9D00": "0x001F9D00",
     "func_00984220": "0x00984220"
    },

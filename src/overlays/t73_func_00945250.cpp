@@ -69,11 +69,11 @@ struct UnkSharedPtr {
 };
 #endif
 extern "C" void func_001F9760(void* d, const void* s);
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548(const C_00866548& o) { func_001F9760(this, &o); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(const CVector_ENM_NIGH& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct CO_008D6760_008D7720 { u32 unk0, unk4, unk8; CO_008D6760_008D7720(const void* a); ~CO_008D6760_008D7720(); };
 struct P594_00945250 { char pad0[0x110]; f32 f110; };
@@ -84,13 +84,13 @@ struct Owner_00945250 {
     P594_00945250* p594;
     char pad598[0xA20 - 0x598];
     char aA20[0x70];
-    C_00866548 vA90;
+    CVector_ENM_NIGH vA90;
     char padAA0[0xAD0 - 0xAA0];
     s32 iAD0;
     char padAD4[0xAF4 - 0xAD4];
     s32 iAF4;
     char padAF8[0xB30 - 0xAF8];
-    C_00866548 vB30;
+    CVector_ENM_NIGH vB30;
     char padB40[0xC34 - 0xB40];
     s32 iC34;
     char padC38[0xC44 - 0xC38];
@@ -110,8 +110,8 @@ extern const char* D_0097F010[];
 extern const char* D_0097EF78[];
 Owner_00945250* func_00164070();
 f32* func_00164090(T_00945250* s);
-C_00866548 func_001F9C80(const void* m);
-f32 func_001F96E0(const C_00866548& a, const C_00866548& b);
+CVector_ENM_NIGH func_001F9C80(const void* m);
+f32 func_001F96E0(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
 f32 func_0039C0D0(P594_00945250* p);
 void func_0039C070(P594_00945250* p, f32 f);
 s32 func_00278A50(Owner_00945250* o);

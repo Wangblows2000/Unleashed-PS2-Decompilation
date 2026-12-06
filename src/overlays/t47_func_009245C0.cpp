@@ -1,8 +1,8 @@
 #include "common.h"
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 struct M9245C0 { f32 m[16]; };
 class UnkVirt_009245C0 {
@@ -61,7 +61,7 @@ void func_009270A0(void* q);
 void func_00922790(O9245C0* o);
 void func_00921A40(O9245C0* o, f32 f);
 void func_00926350(O9245C0* o, s32 a);
-C_008621F8 func_001F9D00(const M9245C0& m);
+CVector_ENM_DAY func_001F9D00(const M9245C0& m);
 }
 inline s32 try9245C0(O9245C0* self) {
     if (func_00927080(self->v1730)) {

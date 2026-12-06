@@ -1,9 +1,9 @@
 #include "common.h"
 extern "C" void func_001F9760(void*, const void*);
-struct C_0086CAC8 {
+struct CVector_MORAY {
     f32 x, y, z;
-    C_0086CAC8(const C_0086CAC8& o) { func_001F9760(this, &o); }
-    virtual ~C_0086CAC8() {}
+    CVector_MORAY(const CVector_MORAY& o) { func_001F9760(this, &o); }
+    virtual ~CVector_MORAY() {}
 };
 struct CO_00990B00_00991A50 {
     char pad[12];
@@ -29,7 +29,7 @@ public:
     virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18();
     virtual void v19(s32, s32);
     u8 p20[0x4D0 - 0x20]; u8 u4D0[0x5B0 - 0x4D0]; s32 u5B0; u8 p5B4[0x5D0 - 0x5B4]; char* u5D0;
-    u8 p5D4[0x5E0 - 0x5D4]; C_0086CAC8 u5E0; C_0086CAC8 u5F0; u8 p600[0x638 - 0x600]; s32 u638; u8 p63C[4]; s32 u640; s32 u644;
+    u8 p5D4[0x5E0 - 0x5D4]; CVector_MORAY u5E0; CVector_MORAY u5F0; u8 p600[0x638 - 0x600]; s32 u638; u8 p63C[4]; s32 u640; s32 u644;
     u8 p648[0x668 - 0x648]; void* u668;
 };
 extern "C" void func_00991A50(void*, s32);
@@ -43,7 +43,7 @@ extern "C" void func_0023B070(UnkVirt_00993DD0*, s32, s32);
 extern "C" void func_0023B100(UnkVirt_00993DD0*, s32, s32, s32);
 extern "C" void func_00994040(CO_00994070_00993500*, void**);
 extern "C" void func_002F39C0(void*);
-extern "C" C_0086CAC8 func_00984220(const C_0086CAC8*, const C_0086CAC8*);
+extern "C" CVector_MORAY func_00984220(const CVector_MORAY*, const CVector_MORAY*);
 extern "C" void func_002AF3C0(void*);
 extern "C" void func_002AF400();
 extern "C" void func_00539F80(void*, void*, void*);
@@ -82,7 +82,7 @@ extern "C" void func_00993DD0(UnkVirt_00993DD0* s) {
     func_00994040(&b, &s->u668);
     func_00993500(&b, -1);
     func_002F39C0(s->u668);
-    C_0086CAC8 v(*(C_0086CAC8*)(D_00872F48 + 0xD0));
+    CVector_MORAY v(*(CVector_MORAY*)(D_00872F48 + 0xD0));
     v.y += 0.5f;
     func_00984220(&s->u5E0, &func_00984220(&s->u5F0, &v));
     s->u644 = func_002AF780(inst(), 0x90, s->u4D0, 0, 0);

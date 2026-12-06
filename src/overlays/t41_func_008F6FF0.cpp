@@ -1,17 +1,17 @@
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x; f32 y; f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct O {
     u8 pad0[0x520];
-    C_00866548 v520;
+    CVector_ENM_NIGH v520;
     u8 pad530[0xA50 - 0x530];
     s32 fA50;
     u8 padA54[0xA70 - 0xA54];
-    C_00866548 vA70;
+    CVector_ENM_NIGH vA70;
     u8 padA80[0xA90 - 0xA80];
-    C_00866548 vA90;
+    CVector_ENM_NIGH vA90;
     u8 padAA0[0xAFC - 0xAA0];
     f32 fAFC;
     u8 padB00[0xB0C - 0xB00];
@@ -39,21 +39,21 @@ void func_008F1760(O* o, s32 a);
 void func_008F1B80(O* o, s32 a);
 G* func_002EE230();
 }
-extern "C" C_00866548 func_008D0250(C_00866548* a, const C_00866548& b);
-extern "C" C_00866548 func_008F0CC0(O* o);
-extern "C" C_00866548 func_008D2A00(const C_00866548& a, const C_00866548& b);
-extern "C" C_00866548 func_008D29B0(const C_00866548& a, f32 s);
-extern "C" C_00866548 func_008D29C0(const C_00866548& a);
-extern "C" f32 Vec3_Normalize(C_00866548* v);
+extern "C" CVector_ENM_NIGH func_008D0250(CVector_ENM_NIGH* a, const CVector_ENM_NIGH& b);
+extern "C" CVector_ENM_NIGH func_008F0CC0(O* o);
+extern "C" CVector_ENM_NIGH func_008D2A00(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
+extern "C" CVector_ENM_NIGH func_008D29B0(const CVector_ENM_NIGH& a, f32 s);
+extern "C" CVector_ENM_NIGH func_008D29C0(const CVector_ENM_NIGH& a);
+extern "C" f32 Vec3_Normalize(CVector_ENM_NIGH* v);
 extern "C" void EnmKillerBee_CStateAttack_vfunc04_ENM_NIGH(St* st) {
     O* o = func_00164070(st);
     st->f84 = 0;
-    func_008D0250(&o->vA90, *(C_00866548*)D_007C2DD0);
+    func_008D0250(&o->vA90, *(CVector_ENM_NIGH*)D_007C2DD0);
     func_002F37D0(o->mBB0);
     func_008F1B70(o);
     if (o->fB0C == 1) {
         func_008F1960(o, 0, 0, 0, 0.2f);
-        C_00866548 w = func_008D2A00(func_008F0CC0(o), o->v520);
+        CVector_ENM_NIGH w = func_008D2A00(func_008F0CC0(o), o->v520);
         st->f70 = Vec3_Normalize(&w);
         if (st->f70 > 3.0f) {
             o->vA90.x = 6.0f * o->vA70.x;

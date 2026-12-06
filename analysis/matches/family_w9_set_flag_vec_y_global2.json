@@ -2,7 +2,7 @@
  "template": "src/templates/w9_set_flag_vec_y_global2.cpp",
  "template_sha256": "3053ffc7d439639415d421e7778723dfbed4fadd425dc81f8b4f5abd5a2ef762",
  "generated_source": "src/families/w9_set_flag_vec_y_global2.cpp",
- "generated_source_sha256": "2e19598df043bcab216a55c9ec1fec4ae8cb33a49a29825e0ffe649e8c08e0ae",
+ "generated_source_sha256": "de662c2200378322d85c692b0b918d0b6d8f89744c7d5006e20cad053f278c77",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -23,7 +23,7 @@
    "counts_as_match": true,
    "symbols": {
     "D_008732BC": "0x008732BC",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "func_008D0DF0": "0x008D0DF0",
     "func_008D2E60": "0x008D2E60",
     "func_008D2EA0": "0x008D2EA0"

@@ -1,13 +1,13 @@
 #include "common.h"
 struct S92C450 { u8 raw[0x10]; };
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8(const S92C450* in);
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const S92C450* in);
+    virtual ~CVector_ENM_DAY() {}
 };
-extern "C" void func_00517E30(C_008621F8* out, const S92C450* in);
-inline C_008621F8::C_008621F8(const S92C450* in) {
+extern "C" void func_00517E30(CVector_ENM_DAY* out, const S92C450* in);
+inline CVector_ENM_DAY::CVector_ENM_DAY(const S92C450* in) {
     func_00517E30(this, in);
 }
 extern "C" void func_001FA490(void* out, const void* in);
@@ -37,19 +37,19 @@ struct O92C450 {
 };
 extern "C" u8 D_007C2DE0[];
 extern "C" void func_0092C590(CO_0092C5C0_0092B5B0* x, void** p);
-extern "C" void func_001FA0B0(void* m, const C_008621F8& v);
+extern "C" void func_001FA0B0(void* m, const CVector_ENM_DAY& v);
 extern "C" void func_001F9E80(void* m, const Q92C450& q);
 extern "C" void func_00322290(void* p, s32 a, void* m);
 extern "C" void func_003227C0(void* p, f32 t, M92C450* m);
-extern "C" C_008621F8 func_001F9D00(void* src);
-extern "C" C_008621F8 func_008CF260(void* a, const C_008621F8& b);
+extern "C" CVector_ENM_DAY func_001F9D00(void* src);
+extern "C" CVector_ENM_DAY func_008CF260(void* a, const CVector_ENM_DAY& b);
 extern "C" void func_0092C450(O92C450* self, s32 arg) {
     {
         CO_0092C5C0_0092B5B0 x(new CC_00322180());
         func_0092C590(&x, &self->unkA7C);
     }
     func_001FA490(self->unk4D0, D_007C2DE0);
-    func_001FA0B0(self->unk4D0, C_008621F8(&self->unk99C));
+    func_001FA0B0(self->unk4D0, CVector_ENM_DAY(&self->unk99C));
     func_001F9E80(self->unk4D0, Q92C450(self->unk530));
     func_00322290(self->unkA7C, arg, self->unk4D0);
     M92C450 m(D_007C2DE0);

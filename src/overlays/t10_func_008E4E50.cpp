@@ -7,9 +7,9 @@ struct CD_000FD0C0 {
     CD_000FD0C0(const CD_000FD0C0& o);
     ~CD_000FD0C0();
 };
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x; f32 y; f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
 extern void* D_008732BC;
@@ -26,7 +26,7 @@ void func_008DEFC0(u8* o, s32 a);
 u8* func_002EEC50();
 void func_00278A30(u8* o, f32 f);
 f32 func_008E0170(u8* o, f32 a, f32 b);
-C_00866548 func_008D0250(void* a, void* b);
+CVector_ENM_NIGH func_008D0250(void* a, void* b);
 void func_00278400(u8* o, u8* p, void* a, void* b, f32 f);
 void func_008E5A70(u8* o, s32 a);
 }
@@ -40,7 +40,7 @@ extern "C" void func_008E4E50(u8* self) {
     *(f32*)(self + 0xC84) = func_008E0170(self, *(f32*)(self + 0xA00), *(f32*)(self + 0xA04));
     *(f32*)(self + 0xC88) = *(f32*)(self + 0xA10);
     {
-        C_00866548 r = func_008D0250(self + 0xCF0, D_007C2DD0);
+        CVector_ENM_NIGH r = func_008D0250(self + 0xCF0, D_007C2DD0);
     }
     func_00278400(self, self, self + 0x520, self + 0x530, *(f32*)(self + 0x9FC));
     s32 x = D_00974928[0];

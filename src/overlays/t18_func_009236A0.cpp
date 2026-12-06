@@ -1,10 +1,10 @@
 #include "common.h"
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
-struct P9236A0 { f32 x, y, z; P9236A0(const C_008621F8& v) : x(v.x), y(v.y), z(v.z) {} };
+struct P9236A0 { f32 x, y, z; P9236A0(const CVector_ENM_DAY& v) : x(v.x), y(v.y), z(v.z) {} };
 struct O9236A0 {
     u8 pad0[0x4D0];
     u8 unk4D0[0x9A8 - 0x4D0];
@@ -19,7 +19,7 @@ struct O9236A0 {
     s32 unk170C;
 };
 extern "C" f32 func_001EC4E0(f32 r);
-extern "C" C_008621F8 func_001F9D00(void* src);
+extern "C" CVector_ENM_DAY func_001F9D00(void* src);
 extern "C" s32 func_002C5D30(s32 id, const P9236A0* p, s32 a, s32 b, f32 c);
 extern "C" void func_009236A0(O9236A0* self) {
     self->unk9A8 = 0;

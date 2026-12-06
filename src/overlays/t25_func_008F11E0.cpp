@@ -1,7 +1,7 @@
 #include "common.h"
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x, y, z;
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 extern "C" void* func_000D6BD0(unsigned int n);
 struct CC_002F3960 {
@@ -40,7 +40,7 @@ extern "C" void func_00279180(void* s);
 extern "C" void func_00417580(void* s);
 extern "C" void func_002F39E0(void* p, s32 a);
 extern "C" void func_0023B010(void* s, void* p);
-extern "C" C_008621F8 func_001F9D00(void* p);
+extern "C" CVector_ENM_DAY func_001F9D00(void* p);
 extern "C" void func_008F28F0(void* s);
 extern "C" void func_00388EA0(void* a, void* b);
 extern "C" void func_008F1ED0(void* s);

@@ -2,7 +2,7 @@
  "template": "src/templates/w1_dtor_vptrN_base2_memvc.cpp",
  "template_sha256": "baaf8eff49e8398f23a455ceb3dc7df398930f6e47105fadee753aac0220f2e0",
  "generated_source": "src/families/w1_dtor_vptrN_base2_memvc.cpp",
- "generated_source_sha256": "a1c4d7920a54ff617681eafb0f557e0c375eb21208948caaa9b75159f446b895",
+ "generated_source_sha256": "0ad75efc095a015d197ffb004c3f92b324694cb2ac1a39a1ee775dd95fd08bb8",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -464,7 +464,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "__vt__16CMessage_ENM_DAY": "0x00862350",
     "__vt__23CMessageTypeSet_ENM_DAY": "0x00862308",
     "__vt__32Message_MsgDamageSuccess_ENM_DAY": "0x008622F8"
@@ -485,7 +485,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "__vt__16CMessage_ENM_DAY": "0x00862350",
     "__vt__23CMessageTypeSet_ENM_DAY": "0x00862308",
     "__vt__42Message_MsgAddExternalForceReserve_ENM_DAY": "0x008622C8"
@@ -506,7 +506,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "__vt__16CMessage_ENM_DAY": "0x00862350",
     "__vt__22Message_MsgBreakShield": "0x00864468",
     "__vt__23CMessageTypeSet_ENM_DAY": "0x00862308"
@@ -527,7 +527,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "__vt__16CMessage_ENM_DAY": "0x00862350",
     "__vt__23CMessageTypeGet_ENM_DAY": "0x00862340",
     "__vt__32Message_MsgGetGroundInfo_ENM_DAY": "0x00865150"
@@ -548,7 +548,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "__vt__16CMessage_ENM_DAY": "0x00862350",
     "__vt__23CMessageTypeSet_ENM_DAY": "0x00862308",
     "__vt__30Message_MsgSetPosition_ENM_DAY": "0x00865538"
@@ -569,7 +569,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "__vt__16CMessage_ENM_DAY": "0x00862350",
     "__vt__23CMessageTypeGet_ENM_DAY": "0x00862340",
     "__vt__34Message_MsgGetHorzVelocity_ENM_DAY": "0x008659A8"
@@ -590,7 +590,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__17CMessage_ENM_NIGH": "0x00866758",
     "__vt__24CMessageTypeSet_ENM_NIGH": "0x00866708",
     "__vt__33Message_MsgDamageSuccess_ENM_NIGH": "0x008666C8"
@@ -611,7 +611,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__17CMessage_ENM_NIGH": "0x00866758",
     "__vt__24CMessageTypeSet_ENM_NIGH": "0x00866708",
     "__vt__31Message_MsgShakeCamera_ENM_NIGH": "0x008682E8"
@@ -632,7 +632,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__17CMessage_ENM_NIGH": "0x00866758",
     "__vt__24CMessageTypeSet_ENM_NIGH": "0x00866708",
     "__vt__43Message_MsgAddExternalForceReserve_ENM_NIGH": "0x0086A138"
@@ -863,7 +863,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086CAC8": "0x0086CAC8",
+    "__vt__13CVector_MORAY": "0x0086CAC8",
     "__vt__14CMessage_MORAY": "0x0086CA98",
     "__vt__21CMessageTypeSet_MORAY": "0x0086CA88",
     "__vt__30Message_MsgDamageSuccess_MORAY": "0x0086CB88"

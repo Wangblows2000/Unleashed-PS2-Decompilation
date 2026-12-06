@@ -74,9 +74,9 @@ struct CO_008D2510_008D3660 {
     CO_008D2510_008D3660(u32 a);
     ~CO_008D2510_008D3660();
 };
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x, y, z;
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 struct W21OwnerC {
     u8 unk0[0x520];
@@ -89,7 +89,7 @@ struct W21OwnerC {
 struct W21SelfC { u8 unk0[0x5C]; f32 unk5C; };
 extern u32 D_0093FA38[];
 extern "C" W21OwnerC* func_00164070();
-extern "C" C_008621F8 func_008D0AE0(void* a, void* b);
+extern "C" CVector_ENM_DAY func_008D0AE0(void* a, void* b);
 extern "C" s32 func_00279020(void* e, void* v);
 extern "C" s32 func_00279060(void* e, s32 a, s32 b, s32 lim);
 extern "C" void func_008F3430(void* e);
@@ -98,7 +98,7 @@ extern "C" f32 func_001EC4E0(f32 f);
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
 extern "C" void EnmEggFighterSword_CStateGuard_vfunc05_ENM_DAY(W21SelfC* self) {
     W21OwnerC* e = func_00164070();
-    C_008621F8 v = func_008D0AE0(e->unkBA0, e->unk520);
+    CVector_ENM_DAY v = func_008D0AE0(e->unkBA0, e->unk520);
     e->unk548 += func_00279060(e, e->unk548, func_00279020(e, &v), 0x8000);
     func_008F3430(e);
     self->unk5C = self->unk5C - func_001EC4E0(func_001640A0(self));

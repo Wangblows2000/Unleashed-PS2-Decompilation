@@ -1,15 +1,15 @@
 #include "common.h"
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8();
-    C_008621F8(const C_008621F8& o);
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY();
+    CVector_ENM_DAY(const CVector_ENM_DAY& o);
+    virtual ~CVector_ENM_DAY() {}
 };
-extern "C" void func_001F94C0(C_008621F8* p);
-extern "C" void func_001F9760(C_008621F8* d, const C_008621F8* s);
-inline C_008621F8::C_008621F8() { func_001F94C0(this); }
-inline C_008621F8::C_008621F8(const C_008621F8& o) { func_001F9760(this, &o); }
+extern "C" void func_001F94C0(CVector_ENM_DAY* p);
+extern "C" void func_001F9760(CVector_ENM_DAY* d, const CVector_ENM_DAY* s);
+inline CVector_ENM_DAY::CVector_ENM_DAY() { func_001F94C0(this); }
+inline CVector_ENM_DAY::CVector_ENM_DAY(const CVector_ENM_DAY& o) { func_001F9760(this, &o); }
 struct M4 {
     u8 b[0x40];
     M4(const M4& o);
@@ -22,10 +22,10 @@ struct Q4 {
 };
 struct Q48 {
     Q4 q;
-    C_008621F8 a;
+    CVector_ENM_DAY a;
     M4 m;
-    C_008621F8 b;
-    C_008621F8 c;
+    CVector_ENM_DAY b;
+    CVector_ENM_DAY c;
     f32 f80, f84, f88;
     s32 i8c, i90, i94;
 };
@@ -42,8 +42,8 @@ extern "C" void func_00109F00(void* p, s32 a, char* b);
 extern "C" char* func_001F7C90(s32 a, s32 b);
 extern "C" char* func_000FDA10(char* p, s32 a);
 extern "C" void func_000DA520(char* a, char* b, char* c);
-extern "C" C_008621F8 func_008CF260(const C_008621F8& a, const C_008621F8& b);
-extern "C" void func_001FA0B0(char* p, const C_008621F8* v);
+extern "C" CVector_ENM_DAY func_008CF260(const CVector_ENM_DAY& a, const CVector_ENM_DAY& b);
+extern "C" void func_001FA0B0(char* p, const CVector_ENM_DAY* v);
 extern "C" void func_001F9E80(char* p, const Q4* q);
 class UnkX_008DA2C0 {
 public:
@@ -66,14 +66,14 @@ public:
     Q48 me80;
     CO_000D2930_000D2850 mf20;
     s32 uf4c;
-    C_008621F8 mf50;
-    C_008621F8 mf60;
+    CVector_ENM_DAY mf50;
+    CVector_ENM_DAY mf60;
     EnmAirCannonShot(const Q48& src);
     virtual ~EnmAirCannonShot();
 };
 EnmAirCannonShot::EnmAirCannonShot(const Q48& src) : ue70(0), me80(src), uf4c(0) {
     char* s = (char*)this;
-    C_008621F8 v(me80.a);
+    CVector_ENM_DAY v(me80.a);
     f32 qw, qz, qy, qx;
     qx = me80.q.x;
     qy = me80.q.y;
@@ -89,14 +89,14 @@ EnmAirCannonShot::EnmAirCannonShot(const Q48& src) : ue70(0), me80(src), uf4c(0)
         D_00872D88 = D_00948130;
     }
     func_00109F00(D_00872D88, 1, (char*)b);
-    func_008CF260(*(C_008621F8*)(s + 0x520), v);
+    func_008CF260(*(CVector_ENM_DAY*)(s + 0x520), v);
     ((Q4*)(s + 0x530))->x = qx;
     ((Q4*)(s + 0x530))->y = qy;
     ((Q4*)(s + 0x530))->z = qz;
     ((Q4*)(s + 0x530))->w = qw;
     func_001FA0B0(s + 0x4D0, &v);
     func_001F9E80(s + 0x4D0, (Q4*)(s + 0x530));
-    func_008CF260(*(C_008621F8*)(s + 0x5A0), me80.b);
+    func_008CF260(*(CVector_ENM_DAY*)(s + 0x5A0), me80.b);
     char* r = func_001F7C90(1, 7);
     ((UnkM_008DA2C0*)(s + 0x370))->a2(*(s32*)(func_000FDA10(func_000FDA10(r, 0), 0) + 0x14));
     func_000DA520(s + 0x4B0, s + 0x370, func_000FDA10(r, 1));

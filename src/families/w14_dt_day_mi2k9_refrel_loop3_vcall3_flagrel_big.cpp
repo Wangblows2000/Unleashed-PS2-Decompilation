@@ -9,7 +9,7 @@
 // word is not -1, func_008D1F40(this, &entry, 2, 0); release the object at +0xA60 (inline Release, not cleared); delete
 // the object at +0xA64 if set; virtual slot 1 on the objects at +0x5A0, +0x6F0, +0x840; shared-flag release (u8 flag
 // at +0x990; global count D_00873F88; func_008D4320(&D_00948110) at zero; global u8 D_00873F84 cleared; flag cleared). Members:
-// CStateMachine_EnmEggTyphoon (vptr +0, inline empty destructor) : CD_008CFB60 (out of line, flags 0) at +0xA04; C_008621F8 (16 bytes, vptr
+// CStateMachine_EnmEggTyphoon (vptr +0, inline empty destructor) : CD_008CFB60 (out of line, flags 0) at +0xA04; CVector_ENM_DAY (16 bytes, vptr
 // +0xC, inline empty destructor) at +0xA70; CD_00388DD0 at +0xA90 and CD_008D08D0 at +0xAB0 (out of line, flags
 // -1). Class names are placeholders.
 // SYMBOL: __dt__13EnmEggTyphoonFv
@@ -78,9 +78,9 @@ struct CStateMachine_EnmEggTyphoon : CD_008CFB60 {
 #endif
 #ifndef DEF_C_008621F8
 #define DEF_C_008621F8
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u8 unk0[0xC];
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 #endif
 struct CD_00388DD0 { u8 d[8]; ~CD_00388DD0(); };
@@ -124,7 +124,7 @@ struct EnmEggTyphoon : CD_EnemyOpt {
     W14RefObj2_008CFCF0* r60;
     UnkD_008CFCF0* d64;
     u8 pad6[0xA70 - 0xA68];
-    C_008621F8 mv;
+    CVector_ENM_DAY mv;
     u8 pad7[0xA88 - 0xA80];
     W14RefObj* r88;
     u8 pad8[0xA90 - 0xA8C];

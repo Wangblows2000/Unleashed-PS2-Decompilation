@@ -1,12 +1,12 @@
 /* w17: ENM_NIGH 0x00956190, 200 bytes. Reset a vector-like block at +0x80, evaluate three discarded vector helper calls, then call two owner helpers; roles TENTATIVE. */
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x; f32 y; f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" u8 D_007C2DD0[];
 extern "C" u8* func_00164070();
-extern "C" C_00866548 func_008D0250(void* a, void* b);
+extern "C" CVector_ENM_NIGH func_008D0250(void* a, void* b);
 extern "C" void func_00921BE0(u8* o, s32 a);
 extern "C" void func_00922D30(u8* o, s32 a, s32 b, s32 c);
 extern "C" void EnmSpookyMaster_CStateAvoid_vfunc04_ENM_NIGH(u8* self) {

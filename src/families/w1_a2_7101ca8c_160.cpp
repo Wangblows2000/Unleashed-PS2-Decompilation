@@ -204,20 +204,20 @@ struct CMessageTypeSet_ENM_DAY : CMessage_ENM_DAY {
 #endif
 #ifndef DEF_C_008621F8
 #define DEF_C_008621F8
-struct C_008621F8 {
+struct CVector_ENM_DAY {
 #if (44) - (32) > 0
     u8 pad1[(44) - (32)];
 #endif
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 #endif
 #ifndef DEF_C_008621F8
 #define DEF_C_008621F8
-struct C_008621F8 {
+struct CVector_ENM_DAY {
 #if (28) - (16) > 0
     u8 pad1[(28) - (16)];
 #endif
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 #endif
 #ifndef DEF_C_00865778
@@ -227,11 +227,11 @@ struct Message_MsgSpringImpulse_ENM_DAY : CMessageTypeSet_ENM_DAY {
 #if (16) - (12 + 4) > 0
     u8 pad2[(16) - (12 + 4)];
 #endif
-    C_008621F8 m2;
+    CVector_ENM_DAY m2;
 #if (32) - (28 + 4) > 0
     u8 pad3[(32) - (28 + 4)];
 #endif
-    C_008621F8 m1;
+    CVector_ENM_DAY m1;
 };
 #endif
 Message_MsgSpringImpulse_ENM_DAY::~Message_MsgSpringImpulse_ENM_DAY() {}

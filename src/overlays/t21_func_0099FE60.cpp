@@ -30,15 +30,15 @@ static inline void* Mgr1() {
     }
     return D_00872D88;
 }
-struct C_0086CAC8 {
+struct CVector_MORAY {
     f32 x, y, z;
-    virtual ~C_0086CAC8() {}
+    virtual ~CVector_MORAY() {}
 };
-extern "C" C_0086CAC8 func_00984220(C_0086CAC8*, const C_0086CAC8*);
+extern "C" CVector_MORAY func_00984220(CVector_MORAY*, const CVector_MORAY*);
 struct BA { char pad[0x20]; };
 struct BB { s32 x; };
 struct SS : BA, BB {};
-extern "C" char* BossResetAttack_Construct_MORAY(char* p, s32 a, const C_0086CAC8* v, f32 f) {
+extern "C" char* BossResetAttack_Construct_MORAY(char* p, s32 a, const CVector_MORAY* v, f32 f) {
     Enemy_Construct2(p, 0, 0.0f, 0.0f);
     *(void**)(p + 0x1C) = D_0086D330;
     *(void**)(p + 0x48) = D_0086D360;
@@ -53,7 +53,7 @@ extern "C" char* BossResetAttack_Construct_MORAY(char* p, s32 a, const C_0086CAC
     *(char**)p = D_009A5708[0];
     func_00109F00(Mgr1(), 1, (BB*)(SS*)p);
     *(f32*)(p + 0x5C8) = f;
-    func_00984220((C_0086CAC8*)(p + 0x520), v);
+    func_00984220((CVector_MORAY*)(p + 0x520), v);
     func_001FA490(p + 0x4D0, D_007C2DE0);
     func_001FA0B0(p + 0x4D0, p + 0x520);
     return p;

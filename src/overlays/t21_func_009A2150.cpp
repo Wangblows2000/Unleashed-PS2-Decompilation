@@ -24,14 +24,14 @@ static inline void* Heap() {
     }
     return D_00872CD8;
 }
-struct C_0086CAC8 {
+struct CVector_MORAY {
     f32 x, y, z;
-    C_0086CAC8(const C_0086CAC8& o) { func_001F9760(this, &o); }
-    virtual ~C_0086CAC8() {}
+    CVector_MORAY(const CVector_MORAY& o) { func_001F9760(this, &o); }
+    virtual ~CVector_MORAY() {}
 };
 struct Q { f32 x, y, z, w; Q(const Q& o) : x(o.x), y(o.y), z(o.z), w(o.w) {} };
-struct P { Q q; C_0086CAC8 v; f32 f20; f32 f24; };
-struct P2 { Q q; C_0086CAC8 v; s32 w20; s32 w24; f32 f28; P2(const P& s) : q(s.q), v(s.v), w20(0) { f28 = s.f24; } };
+struct P { Q q; CVector_MORAY v; f32 f20; f32 f24; };
+struct P2 { Q q; CVector_MORAY v; s32 w20; s32 w24; f32 f28; P2(const P& s) : q(s.q), v(s.v), w20(0) { f28 = s.f24; } };
 extern "C" void NNObject_Construct(void* p);
 extern "C" void NNObject_Destruct(void* p, s32 f);
 extern "C" void __construct_array(void* p, void* c, void* d, s32 sz, s32 n);
@@ -50,7 +50,7 @@ public:
     CO_000DA100_000DA130 m204;
     s32 m21C; s32 m220; u8 p224[0x230 - 0x224];
     Q m230;
-    C_0086CAC8 m240;
+    CVector_MORAY m240;
     s32 m250; s32 m254; f32 m258; u8 p25C[0x260 - 0x25C];
     CC_CVector_49 m260;
     u8 m290;

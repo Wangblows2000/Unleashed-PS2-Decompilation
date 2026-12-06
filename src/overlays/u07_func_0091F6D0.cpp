@@ -67,13 +67,13 @@ struct UnkSharedPtr {
 };
 #endif
 extern "C" void func_001F94C0(void* p);
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8() { func_001F94C0(this); }
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY() { func_001F94C0(this); }
+    virtual ~CVector_ENM_DAY() {}
 };
-extern "C" C_008621F8 func_008CF260(C_008621F8* t, const C_008621F8& o);
+extern "C" CVector_ENM_DAY func_008CF260(CVector_ENM_DAY* t, const CVector_ENM_DAY& o);
 struct S91F6D0 {
     u8 p0[0xA7C];
     f32 uA7C;
@@ -81,33 +81,33 @@ struct S91F6D0 {
     u8 pA88[0xC90 - 0xA88];
     s32 uC90;
     u8 pC94[0xCA0 - 0xC94];
-    C_008621F8 uCA0;
+    CVector_ENM_DAY uCA0;
     u8 uCB0[0xCC8 - 0xCB0];
     f32 uCC8;
 };
 extern "C" void* D_00872F48;
 extern "C" f32 fabsf(f32);
 extern "C" UnkSharedPtr func_001EDAF0(void* m, s32 id);
-extern "C" C_008621F8 func_00920F40(S91F6D0* s);
-extern "C" f32 func_00238B10(void* p, f32 k, const C_008621F8& v);
+extern "C" CVector_ENM_DAY func_00920F40(S91F6D0* s);
+extern "C" f32 func_00238B10(void* p, f32 k, const CVector_ENM_DAY& v);
 extern "C" void func_002384D0(void* p, f32 k);
 extern "C" f32 func_00238420(void* p);
-extern "C" void func_00238480(void* p, C_008621F8* v);
-extern "C" void func_00238560(void* p, f32 k, C_008621F8* v);
-extern "C" C_008621F8 func_008D0AE0(const C_008621F8& a, const C_008621F8& b);
-extern "C" f32 func_001F93A0(const C_008621F8* v);
-extern "C" C_008621F8 func_001F93C0(const C_008621F8* v);
+extern "C" void func_00238480(void* p, CVector_ENM_DAY* v);
+extern "C" void func_00238560(void* p, f32 k, CVector_ENM_DAY* v);
+extern "C" CVector_ENM_DAY func_008D0AE0(const CVector_ENM_DAY& a, const CVector_ENM_DAY& b);
+extern "C" f32 func_001F93A0(const CVector_ENM_DAY* v);
+extern "C" CVector_ENM_DAY func_001F93C0(const CVector_ENM_DAY* v);
 extern "C" void func_002382F0(void* p, void* q);
 extern "C" s32 func_0091F6D0(S91F6D0* s, s32 id) {
     if (s->uC90 == id) return 1;
     UnkSharedPtr p = func_001EDAF0(D_00872F48, id);
     if (*(void* volatile*)&p.px) {
         s->uA80 = p;
-        C_008621F8 x = func_00920F40(s);
+        CVector_ENM_DAY x = func_00920F40(s);
         func_002384D0(s->uA80.px, func_00238B10(s->uA80.px, 1.0f, x));
-        C_008621F8 a;
-        C_008621F8 b;
-        C_008621F8 c;
+        CVector_ENM_DAY a;
+        CVector_ENM_DAY b;
+        CVector_ENM_DAY c;
         f32 a0 = fabsf(s->uA7C);
         f32 k = func_00238420(s->uA80.px);
         k += a0;

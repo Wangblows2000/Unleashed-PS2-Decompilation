@@ -1,12 +1,12 @@
 /* t73: ENM_NIGH 0x008D3040, 1452 bytes. Damage message handler of a night enemy: records the hit, may start a
  * guard reaction at random, selects the damage motion and replies. Field roles TENTATIVE. */
 #include "common.h"
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
-extern "C" C_00866548 func_008D0250(void* d, const void* s);
+extern "C" CVector_ENM_NIGH func_008D0250(void* d, const void* s);
 struct Cnt {
     long use_count_;
     long weak_count_;
@@ -43,7 +43,7 @@ struct InfoH {
 };
 struct Info {
     InfoH h;
-    C_00866548 v;
+    CVector_ENM_NIGH v;
     Info& operator=(const Info& o) {
         h = o.h;
         func_008D0250(&v, &o.v);

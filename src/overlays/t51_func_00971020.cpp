@@ -1,8 +1,8 @@
 #include "common.h"
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct Anim { u8 p0[0x110]; f32 f110; u8 p114[0x128 - 0x114]; s32 i128; };
 struct O {
@@ -26,16 +26,16 @@ O* func_00164070(void* p);
 s32 func_002F9570();
 void func_00968ED0(O* o, const char* n);
 f32 func_00969DE0(O* o, s32 a);
-C_00866548 func_008D0250(const void* a, const void* b);
+CVector_ENM_NIGH func_008D0250(const void* a, const void* b);
 void func_00969BF0(O* o, s32 a, s32 b, s32 c, f32 k);
 s32 func_00680488();
 void func_00969D60(O* o, s32 a, s32 b);
 Prm* func_002EE8F0();
 Prm* func_002EE740();
-C_00866548 func_009691D0(O* o, s32 a);
-C_00866548 func_008D2A00(const C_00866548& a, const void* b);
-void func_00969990(O* o, const C_00866548& v, s32 n);
-C_00866548 func_008D29C0(const void* p);
+CVector_ENM_NIGH func_009691D0(O* o, s32 a);
+CVector_ENM_NIGH func_008D2A00(const CVector_ENM_NIGH& a, const void* b);
+void func_00969990(O* o, const CVector_ENM_NIGH& v, s32 n);
+CVector_ENM_NIGH func_008D29C0(const void* p);
 s32 func_00969840(O* o);
 }
 extern "C" void EnmSpooky_CStateEvilDie_vfunc05_ENM_NIGH(T* self) {
@@ -74,7 +74,7 @@ extern "C" void EnmSpooky_CStateEvilDie_vfunc05_ENM_NIGH(T* self) {
             n = (s32)func_002EE740()->f1C;
         }
         func_00969990(o, func_008D2A00(func_009691D0(o, 0), o->m520), n);
-        C_00866548 v = func_008D29C0(o->mA50);
+        CVector_ENM_NIGH v = func_008D29C0(o->mA50);
         o->fA70 = 0.5f * v.x;
         o->fA78 = 0.5f * v.z;
     } else if (self->i5C == 1) {

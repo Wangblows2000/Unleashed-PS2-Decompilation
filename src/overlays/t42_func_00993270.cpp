@@ -1,14 +1,14 @@
 #include "common.h"
 extern "C" void func_001F9760(void*, const void*);
 extern "C" void func_001F94C0(void*);
-struct C_0086CAC8 {
+struct CVector_MORAY {
     f32 x, y, z;
-    C_0086CAC8() { func_001F94C0(this); }
-    C_0086CAC8(const C_0086CAC8& o) { func_001F9760(this, &o); }
-    virtual ~C_0086CAC8() {}
+    CVector_MORAY() { func_001F94C0(this); }
+    CVector_MORAY(const CVector_MORAY& o) { func_001F9760(this, &o); }
+    virtual ~CVector_MORAY() {}
 };
 struct M { u8 b[64]; };
-struct P { C_0086CAC8 v0; C_0086CAC8 v1; s32 a; s32 b; f32 c; f32 d; f32 e; };
+struct P { CVector_MORAY v0; CVector_MORAY v1; s32 a; s32 b; f32 c; f32 d; f32 e; };
 extern "C" void Enemy_Construct(void*);
 extern "C" u8 D_0086CC50[];
 extern "C" u8 D_0086CC80[];
@@ -20,7 +20,7 @@ struct Bs {
         *(void**)((char*)this + 0x48) = D_0086CC80;
     }
 };
-extern "C" C_0086CAC8 D_007C2DD0;
+extern "C" CVector_MORAY D_007C2DD0;
 extern "C" u8 D_007C2DE0[];
 extern "C" u8 D_007C2DC0[];
 extern "C" const s32 D_009A42C0[];
@@ -32,10 +32,10 @@ extern "C" void CMessageManager_Construct(void*);
 extern "C" void CMessageManager_Destruct();
 extern "C" void func_00539F80(void*, void*, void*);
 extern "C" void func_00109F00(void*, s32, void*);
-extern "C" C_0086CAC8 func_00984220(const C_0086CAC8*, const C_0086CAC8*);
+extern "C" CVector_MORAY func_00984220(const CVector_MORAY*, const CVector_MORAY*);
 extern "C" void func_001FA490(M*, const void*);
 extern "C" void func_001F9E80(M*, const void*);
-extern "C" void func_001FA0B0(M*, const C_0086CAC8*);
+extern "C" void func_001FA0B0(M*, const CVector_MORAY*);
 static inline void* mgr() {
     if (D_00872D88 == 0) {
         if (D_00874354 == 0) {
@@ -50,7 +50,7 @@ static inline void* mgr() {
 struct BossIceBall : public Bs {
     P u590; u8 p5C4[0x5D0 - 0x5C4];
     s32 u5D0; s32 u5D4; u8 p5D8[8];
-    C_0086CAC8 u5E0; C_0086CAC8 u5F0; C_0086CAC8 u600; C_0086CAC8 u610; C_0086CAC8 u620;
+    CVector_MORAY u5E0; CVector_MORAY u5F0; CVector_MORAY u600; CVector_MORAY u610; CVector_MORAY u620;
     s32 u630; s32 u634; u8 p638[8]; s32 u640; s32 u644; s32 u648; u8 p64C[4]; u32 u650;
     s32 u654; s32 u658; s32 u65C; s32 u660; s32 u664; s32 u668; s32 u66C; u8 u670;
     BossIceBall(const P& p);
@@ -65,9 +65,9 @@ BossIceBall::BossIceBall(const P& p)
     if (this) b = (char*)this + 0x20;
     func_00109F00(mgr(), 1, b);
     u650 = (u32)u590.e;
-    func_00984220((C_0086CAC8*)u520, &u590.v0);
+    func_00984220((CVector_MORAY*)u520, &u590.v0);
     func_00984220(&u610, &u590.v1);
     func_001FA490(&u4D0, D_007C2DE0);
     func_001F9E80(&u4D0, D_007C2DC0);
-    func_001FA0B0(&u4D0, (C_0086CAC8*)u520);
+    func_001FA0B0(&u4D0, (CVector_MORAY*)u520);
 }

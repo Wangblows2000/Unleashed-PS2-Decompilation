@@ -3,8 +3,8 @@
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008EA8A0 (372 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: bool func(self, other): t (C_00866548, vptr at +0xC) initialised by func_001F94C0; sp = Message_MsgGetPosition_ENM_NIGH_MakeSharedPtr_ENM_NIGH(t); InvokeTargetByIdWithFileLine(self + 0x20, D_00975350, 303,
-// func_0010BB70(self->u321800 + 0x20), sp) -> ok; if (ok) { func_008D0250(other->unk10, t) (C_00866548 result discarded); return true; } return false. Roles UNKNOWN (TENTATIVE).
+// Family template: bool func(self, other): t (CVector_ENM_NIGH, vptr at +0xC) initialised by func_001F94C0; sp = Message_MsgGetPosition_ENM_NIGH_MakeSharedPtr_ENM_NIGH(t); InvokeTargetByIdWithFileLine(self + 0x20, D_00975350, 303,
+// func_0010BB70(self->u321800 + 0x20), sp) -> ok; if (ok) { func_008D0250(other->unk10, t) (CVector_ENM_NIGH result discarded); return true; } return false. Roles UNKNOWN (TENTATIVE).
 // SYMBOL: func_008EA8A0
 #include "common.h"
 #ifndef DEF_W8_SP
@@ -74,23 +74,23 @@ struct UnkSharedPtr {
     void reset() { UnkSharedPtr().swap(*this); }
 };
 #endif
-extern "C" void func_001F9760(struct C_00866548* dst, const struct C_00866548* src);
-struct C_00866548 {
+extern "C" void func_001F9760(struct CVector_ENM_NIGH* dst, const struct CVector_ENM_NIGH* src);
+struct CVector_ENM_NIGH {
     f32 x, y, z;
-    C_00866548() {}
-    C_00866548(const C_00866548& o) { func_001F9760(this, &o); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH() {}
+    CVector_ENM_NIGH(const CVector_ENM_NIGH& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct W21Obj { u32 unk0; };
 struct W21SpObj { W21Obj* px; UnkSharedCount pn; };
 extern u8 D_00975350[];
-extern "C" void func_001F94C0(C_00866548* p);
-extern "C" W21SpObj Message_MsgGetPosition_ENM_NIGH_MakeSharedPtr_ENM_NIGH(const C_00866548& a);
+extern "C" void func_001F94C0(CVector_ENM_NIGH* p);
+extern "C" W21SpObj Message_MsgGetPosition_ENM_NIGH_MakeSharedPtr_ENM_NIGH(const CVector_ENM_NIGH& a);
 extern "C" void* func_0010BB70(void* p);
-extern "C" C_00866548 func_008D0250(u32 a, const C_00866548& b);
+extern "C" CVector_ENM_NIGH func_008D0250(u32 a, const CVector_ENM_NIGH& b);
 extern "C" u8 InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, void* c, W21SpObj sp);
 extern "C" bool func_008EA8A0(u8* self, u8* other) {
-    C_00866548 t;
+    CVector_ENM_NIGH t;
     func_001F94C0(&t);
     u8 ok;
     {
@@ -107,8 +107,8 @@ extern "C" bool func_008EA8A0(u8* self, u8* other) {
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00900B30 (372 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: bool func(self, other): t (C_00866548, vptr at +0xC) initialised by func_001F94C0; sp = Message_MsgGetPosition_ENM_NIGH_MakeSharedPtr_ENM_NIGH(t); InvokeTargetByIdWithFileLine(self + 0x20, D_00977400, 315,
-// func_0010BB70(self->u321684 + 0x20), sp) -> ok; if (ok) { func_008D0250(other->unk10, t) (C_00866548 result discarded); return true; } return false. Roles UNKNOWN (TENTATIVE).
+// Family template: bool func(self, other): t (CVector_ENM_NIGH, vptr at +0xC) initialised by func_001F94C0; sp = Message_MsgGetPosition_ENM_NIGH_MakeSharedPtr_ENM_NIGH(t); InvokeTargetByIdWithFileLine(self + 0x20, D_00977400, 315,
+// func_0010BB70(self->u321684 + 0x20), sp) -> ok; if (ok) { func_008D0250(other->unk10, t) (CVector_ENM_NIGH result discarded); return true; } return false. Roles UNKNOWN (TENTATIVE).
 // SYMBOL: func_00900B30
 #include "common.h"
 #ifndef DEF_W8_SP
@@ -178,23 +178,23 @@ struct UnkSharedPtr {
     void reset() { UnkSharedPtr().swap(*this); }
 };
 #endif
-extern "C" void func_001F9760(struct C_00866548* dst, const struct C_00866548* src);
-struct C_00866548 {
+extern "C" void func_001F9760(struct CVector_ENM_NIGH* dst, const struct CVector_ENM_NIGH* src);
+struct CVector_ENM_NIGH {
     f32 x, y, z;
-    C_00866548() {}
-    C_00866548(const C_00866548& o) { func_001F9760(this, &o); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH() {}
+    CVector_ENM_NIGH(const CVector_ENM_NIGH& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct W21Obj { u32 unk0; };
 struct W21SpObj { W21Obj* px; UnkSharedCount pn; };
 extern u8 D_00977400[];
-extern "C" void func_001F94C0(C_00866548* p);
-extern "C" W21SpObj Message_MsgGetPosition_ENM_NIGH_MakeSharedPtr_ENM_NIGH(const C_00866548& a);
+extern "C" void func_001F94C0(CVector_ENM_NIGH* p);
+extern "C" W21SpObj Message_MsgGetPosition_ENM_NIGH_MakeSharedPtr_ENM_NIGH(const CVector_ENM_NIGH& a);
 extern "C" void* func_0010BB70(void* p);
-extern "C" C_00866548 func_008D0250(u32 a, const C_00866548& b);
+extern "C" CVector_ENM_NIGH func_008D0250(u32 a, const CVector_ENM_NIGH& b);
 extern "C" u8 InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, void* c, W21SpObj sp);
 extern "C" bool func_00900B30(u8* self, u8* other) {
-    C_00866548 t;
+    CVector_ENM_NIGH t;
     func_001F94C0(&t);
     u8 ok;
     {

@@ -2,7 +2,7 @@
  "template": "src/templates/w9_flat_dir_to_pos.cpp",
  "template_sha256": "851327540597baaffe18f13ee83836e6f06c2e9aba21a38c2673beac168e423e",
  "generated_source": "src/families/w9_flat_dir_to_pos.cpp",
- "generated_source_sha256": "93f1425444897ecbb116da7e3270357d0bb96382512c4ede9d87887a55aa160f",
+ "generated_source_sha256": "d9f9b8c74f8f1618d45c01a5f0c3095dc672c1a572dd4cfc667997b5b5429e65",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,7 +22,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "func_001F93A0": "0x001F93A0",
     "func_001F9760": "0x001F9760",
     "func_008D2A00": "0x008D2A00",

@@ -7,11 +7,11 @@ extern void* D_008731BC;
 extern "C" char D_007C2DD0[];
 extern "C" char D_007C2DC0[];
 extern "C" char D_007A7090[];
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_ENM_DAY() {}
 };
 struct V4 {
     f32 x, y, z, w;
@@ -42,7 +42,7 @@ struct CC_001FE9D0 { u8 b[0x10]; CC_001FE9D0(s32 a, s32 b); };
 extern "C" s32 func_001FEF90(void* g, const CC_001FE730& a, const CC_001FE9D0& b);
 extern "C" void func_00201C50(void* obj, s32 flags, void* g);
 extern "C" void func_00213000(void* obj, f32 v);
-extern "C" void func_002115A0(void* obj, const C_008621F8& v);
+extern "C" void func_002115A0(void* obj, const CVector_ENM_DAY& v);
 extern "C" void func_00211700(void* obj, const char* s);
 extern "C" void func_008D5100(O8D5100* self) {
     self->shape = new CC_hkpCapsuleShape(0.1f, V4(0.0f, 0.0f, 0.0f, 0.0f), V4(0.0f, 0.0f, 0.3f, 0.0f));
@@ -50,6 +50,6 @@ extern "C" void func_008D5100(O8D5100* self) {
     self->coll = new CC_CCharacterProxy(self, self->shape, D_007C2DD0, D_007C2DC0, f, D_007A7090);
     func_00201C50(self->coll, 0x2002, D_008731BC);
     func_00213000(self->coll, 0.1f);
-    func_002115A0(self->coll, C_008621F8(0.0f, 0.0f, 0.0f));
+    func_002115A0(self->coll, CVector_ENM_DAY(0.0f, 0.0f, 0.0f));
     func_00211700(self->coll, D_007C2DC0);
 }

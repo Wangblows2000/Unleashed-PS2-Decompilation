@@ -2,7 +2,7 @@
  "template": "src/templates/w15_vec_chain3_snd.cpp",
  "template_sha256": "4794e99f1f5567f01dbbf0506bd49fa7cc48a8a248f46b2082ce7da36848b3c8",
  "generated_source": "src/families/w15_vec_chain3_snd.cpp",
- "generated_source_sha256": "6a84221d8aa1aa32506ba051c251036ba6cdd053b592500dba9666a9262e72b2",
+ "generated_source_sha256": "699e42a45041ac48d3b5aa601d8fca80736281e3d2fd8c8a6b87a4d0669352b4",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -23,7 +23,7 @@
    "counts_as_match": true,
    "symbols": {
     "D_0093C028": "0x0093C028",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "func_000D2990": "0x000D2990",
     "func_001F9D00": "0x001F9D00",
     "func_002C5D30": "0x002C5D30",

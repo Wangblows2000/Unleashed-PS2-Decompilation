@@ -71,13 +71,13 @@ struct Obj91AFA0 { u8 pad[0x20]; f32 f20; };
 struct UnkSharedPtrD { Obj91AFA0* px; UnkSharedCount pn; ~UnkSharedPtrD() {} };
 extern "C" void func_001F9760(void* d, const void* s);
 extern "C" void func_001F94C0(void* d);
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8() { func_001F94C0(this); }
-    C_008621F8(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    C_008621F8(const C_008621F8& o) { func_001F9760(this, &o); }
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY() { func_001F94C0(this); }
+    CVector_ENM_DAY(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    CVector_ENM_DAY(const CVector_ENM_DAY& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_DAY() {}
 };
 struct Q91AFA0 { f32 x, y, z, w; Q91AFA0() {} Q91AFA0(const Q91AFA0& o) { x = o.x; y = o.y; z = o.z; w = o.w; } Q91AFA0& operator=(const Q91AFA0& o) { x = o.x; y = o.y; z = o.z; w = o.w; return *this; } };
 struct M91AFA0 { f32 m[16]; };
@@ -108,7 +108,7 @@ public:
 struct S_0091AFA0 {
     u8 pad0[0x4D0];
     u8 m4D0[0x520 - 0x4D0];
-    C_008621F8 v520;
+    CVector_ENM_DAY v520;
     Q91AFA0 q530;
     u8 pad540[0x5DC - 0x540];
     void* p5DC;
@@ -119,12 +119,12 @@ struct S_0091AFA0 {
     u8 pad618[0x620 - 0x618];
     s32 i620;
     u8 pad624[0x630 - 0x624];
-    C_008621F8 v630;
-    C_008621F8 v640;
-    C_008621F8 v650;
-    C_008621F8 v660;
-    C_008621F8 v670;
-    C_008621F8 v680;
+    CVector_ENM_DAY v630;
+    CVector_ENM_DAY v640;
+    CVector_ENM_DAY v650;
+    CVector_ENM_DAY v660;
+    CVector_ENM_DAY v670;
+    CVector_ENM_DAY v680;
     u32 i690;
     u32 i694;
     f32 f698;
@@ -132,26 +132,26 @@ struct S_0091AFA0 {
     s32 i6A0;
 };
 extern "C" {
-C_008621F8 func_008CF260(C_008621F8* d, const C_008621F8& v);
-C_008621F8 func_0091AAB0(void* s);
+CVector_ENM_DAY func_008CF260(CVector_ENM_DAY* d, const CVector_ENM_DAY& v);
+CVector_ENM_DAY func_0091AAB0(void* s);
 UnkSharedPtrD Message_MsgGetGroundInfo_ENM_DAY_MakeSharedPtr_ENM_DAY();
 s32 func_001ED750(void* p, s32 a, s32 b);
 void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, s32 c, UnkSharedPtr sp);
-Q91AFA0 func_001F90B0(const C_008621F8& a, const C_008621F8& b, const C_008621F8& c);
+Q91AFA0 func_001F90B0(const CVector_ENM_DAY& a, const CVector_ENM_DAY& b, const CVector_ENM_DAY& c);
 M91AFA0 func_001FA1B0(const Q91AFA0& q);
-C_008621F8 func_001FA620(const M91AFA0& m, const C_008621F8& v);
-void func_001F92E0(C_008621F8* v, const C_008621F8& w);
-f32 func_001F94F0(const C_008621F8* a, const C_008621F8* b);
+CVector_ENM_DAY func_001FA620(const M91AFA0& m, const CVector_ENM_DAY& v);
+void func_001F92E0(CVector_ENM_DAY* v, const CVector_ENM_DAY& w);
+f32 func_001F94F0(const CVector_ENM_DAY* a, const CVector_ENM_DAY* b);
 void func_0023AD20(void* s);
 s32 func_0023AD70(void* s, const CO_008D2510_008D3660& n, void* e, void* d, void* m);
 void func_0091A050(void* s);
-C_008621F8 func_008D0AE0(const C_008621F8& a, const C_008621F8& b);
-C_008621F8 func_008CF250(const C_008621F8& v, f32 f);
-C_008621F8 func_008D0870(const C_008621F8& a, const C_008621F8& b);
-C_008621F8 func_001F93C0(const C_008621F8& v);
-void func_001F94D0(C_008621F8* v, f32 f);
-C_008621F8 func_001F9310(const C_008621F8& a, const C_008621F8& b);
-Q91AFA0 func_001F8E60(const C_008621F8& a, const C_008621F8& b, const C_008621F8& c);
+CVector_ENM_DAY func_008D0AE0(const CVector_ENM_DAY& a, const CVector_ENM_DAY& b);
+CVector_ENM_DAY func_008CF250(const CVector_ENM_DAY& v, f32 f);
+CVector_ENM_DAY func_008D0870(const CVector_ENM_DAY& a, const CVector_ENM_DAY& b);
+CVector_ENM_DAY func_001F93C0(const CVector_ENM_DAY& v);
+void func_001F94D0(CVector_ENM_DAY* v, f32 f);
+CVector_ENM_DAY func_001F9310(const CVector_ENM_DAY& a, const CVector_ENM_DAY& b);
+Q91AFA0 func_001F8E60(const CVector_ENM_DAY& a, const CVector_ENM_DAY& b, const CVector_ENM_DAY& c);
 Q91AFA0 func_001F8930(const Q91AFA0& q, f32 f);
 Q91AFA0 func_001F8550(const Q91AFA0& a, const Q91AFA0& b);
 Q91AFA0 func_001F8890(const Q91AFA0& q);
@@ -164,7 +164,7 @@ inline void LoadMot(S_0091AFA0* s, const char* n) { s->i620 = func_0023AD70(s, C
 extern "C" void func_0091AFA0(S_0091AFA0* s) {
     func_008CF260(&s->v630, s->v640);
     func_008CF260(&s->v640, func_0091AAB0(s));
-    Q91AFA0 q = func_001F90B0(C_008621F8(0.0f, 0.0f, -1.0f), s->v680, C_008621F8(0.0f, 1.0f, 0.0f));
+    Q91AFA0 q = func_001F90B0(CVector_ENM_DAY(0.0f, 0.0f, -1.0f), s->v680, CVector_ENM_DAY(0.0f, 1.0f, 0.0f));
     func_001F92E0(&s->v640, func_001FA620(func_001FA1B0(q), s->v650));
     if (func_001F94F0(&s->v640, &s->v520) < 5.0f) s->i6A0 = 1;
     if (s->i6A0 == 0) {
@@ -178,21 +178,21 @@ extern "C" void func_0091AFA0(S_0091AFA0* s) {
         }
         if (s->i694 >= 8 && s->i694 < 0x27) {
             func_008CF260(&s->v670, s->v660);
-            C_008621F8 dir = func_008D0AE0(s->v640, s->v630);
+            CVector_ENM_DAY dir = func_008D0AE0(s->v640, s->v630);
             dir.y = 0.0f;
-            C_008621F8 t;
+            CVector_ENM_DAY t;
             UnkSharedPtrD sp = Message_MsgGetGroundInfo_ENM_DAY_MakeSharedPtr_ENM_DAY();
             InvokeTargetByIdWithFileLine((u8*)s + 0x20, D_009446D0, 0x1CA, func_001ED750(D_00872F48, 0, 0), sp);
             Obj91AFA0* o = sp.px;
             if (o->f20 < 0.0f) o->f20 = 0.0f;
             func_008CF260(&t, func_008D0870(s->v640, func_008CF250(dir, 2.5f)));
             t.y = t.y + (-1.0f - sp.px->f20);
-            C_008621F8 dd = func_008D0AE0(t, s->v520);
+            CVector_ENM_DAY dd = func_008D0AE0(t, s->v520);
             func_008CF260(&dd, func_001F93C0(dd));
             f32 k = 0.8f;
             if (s->i610 >= 0) {
-                C_008621F8 p(s->i60C ? 0.5f : -0.5f, 0.0f, 0.0f);
-                Q91AFA0 r = func_001F90B0(C_008621F8(0.0f, 0.0f, -1.0f), s->v680, C_008621F8(0.0f, 1.0f, 0.0f));
+                CVector_ENM_DAY p(s->i60C ? 0.5f : -0.5f, 0.0f, 0.0f);
+                Q91AFA0 r = func_001F90B0(CVector_ENM_DAY(0.0f, 0.0f, -1.0f), s->v680, CVector_ENM_DAY(0.0f, 1.0f, 0.0f));
                 func_008CF260(&p, func_001FA620(func_001FA1B0(r), p));
                 f32 b = (f32)s->i610 / 16.0f;
                 func_008CF260(&dd, func_008D0870(func_008CF250(func_001F93C0(dd), 1.0f - b), func_008CF250(func_001F93C0(p), b)));
@@ -205,9 +205,9 @@ extern "C" void func_0091AFA0(S_0091AFA0* s) {
             func_008CF260(&s->v660, func_008D0870(s->v670, dd));
             func_008CF260(&s->v660, func_001F93C0(s->v660));
             func_001F94D0(&s->v660, s->f698);
-            C_008621F8 cr = func_001F9310(s->v670, dd);
+            CVector_ENM_DAY cr = func_001F9310(s->v670, dd);
             Q91AFA0 cur(s->q530);
-            Q91AFA0 tgt = func_001F8E60(C_008621F8(0.0f, 1.0f, 0.0f), dd, cr);
+            Q91AFA0 tgt = func_001F8E60(CVector_ENM_DAY(0.0f, 1.0f, 0.0f), dd, cr);
             s->q530 = func_001F8890(cur * (1.0f - k) + tgt * k);
         }
     }

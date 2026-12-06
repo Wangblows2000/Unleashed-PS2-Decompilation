@@ -11,21 +11,21 @@
 #include "common.h"
 #ifndef DEF_C_008621F8
 #define DEF_C_008621F8
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x;
     f32 y;
     f32 z;
-    C_008621F8(const C_008621F8& o);
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const CVector_ENM_DAY& o);
+    virtual ~CVector_ENM_DAY() {}
 };
 #endif
-// C_008621F8 is the vector class (vtable C_008621F8 in ENM_DAY/main; overlays carry their own copy).
+// CVector_ENM_DAY is the vector class (vtable CVector_ENM_DAY in ENM_DAY/main; overlays carry their own copy).
 extern "C" void func_000D2990(void* a, void* s, s32 n, void* d, s32 f);
 extern "C" u8 D_0093C028[];
-extern "C" C_008621F8 func_0091AAB0(void* s);
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& v);
-extern "C" C_008621F8 func_001F9D00(void* m);
-extern "C" void func_002C5D30(s32 id, const C_008621F8& pos, s32 a, s32 b, f32 r);
+extern "C" CVector_ENM_DAY func_0091AAB0(void* s);
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& v);
+extern "C" CVector_ENM_DAY func_001F9D00(void* m);
+extern "C" void func_002C5D30(s32 id, const CVector_ENM_DAY& pos, s32 a, s32 b, f32 r);
 extern "C" void func_0091A190(u8* s) {
     func_000D2990(s + 1504, s, 2, D_0093C028, 0x10003E8);
     func_008CF260(s + 1584, func_008CF260(s + 1600, func_0091AAB0(s)));

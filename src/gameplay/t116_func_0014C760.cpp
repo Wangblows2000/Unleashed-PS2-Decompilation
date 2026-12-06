@@ -1,13 +1,13 @@
 #include "common.h"
-class C_0084B1E0 {
+class SQRefCounted {
 public:
-    C_0084B1E0() { _uiRef = 0; _weakref = 0; }
-    virtual ~C_0084B1E0();
+    SQRefCounted() { _uiRef = 0; _weakref = 0; }
+    virtual ~SQRefCounted();
     u32 _uiRef;
     void* _weakref;
     virtual void Release();
 };
-union OV { f32 f; C_0084B1E0* r; void* p; };
+union OV { f32 f; SQRefCounted* r; void* p; };
 struct ObjPtr {
     u32 _type; OV _unVal;
     ObjPtr() { _type = 0x01000001; _unVal.p = 0; }
@@ -23,16 +23,16 @@ struct Vec3 { void* v; u32 n; u32 a; Vec3() : v(0), n(0), a(0) {} };
 struct H2 { s16 a, b; H2() : a(0), b(0) {} };
 extern "C" ObjPtr D_00872DC0;
 extern "C" void func_00149E70(void*, void*);
-class SQCollectable : public C_0084B1E0 {
+class SQCollectable : public SQRefCounted {
 public:
     SQCollectable() {}
     void* _next; void* _prev; void* _ss0;
     virtual void Release();
     virtual void Mark();
 };
-class C_0084B220 : public SQCollectable {
+class SQVM : public SQCollectable {
 public:
-    C_0084B220(char* ss);
+    SQVM(char* ss);
     virtual void Release();
     Vec3 _stack; Vec3 _vargs; int x30; int x34;
     ObjPtr _root; ObjPtr _lasterror; ObjPtr _errorhandler; ObjPtr _debughook; ObjPtr _temp;
@@ -41,7 +41,7 @@ public:
     void* ci; void* _foreignptr; char* _sharedstate; int _nnativecalls; int _suspended; int _suspended_root; int _suspended_target; int _suspended_traps;
     H2 h98;
 };
-C_0084B220::C_0084B220(char* ss) {
+SQVM::SQVM(char* ss) {
     _sharedstate = ss;
     _suspended = 0;
     _suspended_target = -1;

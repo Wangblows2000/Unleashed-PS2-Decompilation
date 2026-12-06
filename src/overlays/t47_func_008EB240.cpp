@@ -1,11 +1,11 @@
 #include "common.h"
-class C_008621F8;
-extern "C" void func_00517E30(C_008621F8* v, const void* p);
-class C_008621F8 {
+class CVector_ENM_DAY;
+extern "C" void func_00517E30(CVector_ENM_DAY* v, const void* p);
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8(const void* p) { func_00517E30(this, p); }
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const void* p) { func_00517E30(this, p); }
+    virtual ~CVector_ENM_DAY() {}
 };
 struct Q8EB240 { f32 v[4]; };
 struct BA { char pad[0x20]; };
@@ -28,12 +28,12 @@ void func_00109F00(void* m, s32 a, BB* b);
 void EnemyOpt_Construct(void* p, s32 a, s32 b, f32 c, f32 d);
 void CStateMachineBase_Construct(void* p);
 void CLCube_ConstructByKind(void* p, s32 a, s32 b);
-void func_001FA0B0(void* m, const C_008621F8& v);
+void func_001FA0B0(void* m, const CVector_ENM_DAY& v);
 Q8EB240 func_00516E40(const void* p);
 void func_001F9E80(void* m, const Q8EB240& q);
 void func_00278B20(void* p, void* q);
 void func_00278B80(void* p, void* q);
-void func_001F80F0(void* p, const C_008621F8& v);
+void func_001F80F0(void* p, const CVector_ENM_DAY& v);
 }
 inline void* GetMgr() {
     if (!D_00872D88) {
@@ -67,13 +67,13 @@ extern "C" u8* EnmMoleCannon_Construct_ENM_DAY(u8* p, Prm8EB240* a) {
     CLCube_ConstructByKind(p + 0xA68, 2, 1);
     BB* bb = (BB*)(SS*)p;
     func_00109F00(GetMgr(), 1, bb);
-    func_001FA0B0(p + 0x4D0, C_008621F8(p + 0x99C));
+    func_001FA0B0(p + 0x4D0, CVector_ENM_DAY(p + 0x99C));
     func_001F9E80(p + 0x4D0, func_00516E40(p + 0x9A8));
     func_00278B20(p, p + 0x99C);
     func_00278B80(p, p + 0x9A8);
     if (*(f32*)(p + 0x9DC) == 0.0f) *(f32*)(p + 0x9DC) = 20.0f;
     if (*(f32*)(p + 0x9E0) == 0.0f) *(f32*)(p + 0x9E0) = 180.0f;
     *(u32*)p = D_0093ED78[0];
-    func_001F80F0(p, C_008621F8(p + 0x99C));
+    func_001F80F0(p, CVector_ENM_DAY(p + 0x99C));
     return p;
 }

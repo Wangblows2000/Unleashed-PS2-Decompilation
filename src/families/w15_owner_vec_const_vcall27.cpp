@@ -3,19 +3,19 @@
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00903770 (100 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: o = func_00164070(); func_008CF260(o + 2816, D_007C2DD0) (C_008621F8 result discarded); then o's
+// Family template: o = func_00164070(); func_008CF260(o + 2816, D_007C2DD0) (CVector_ENM_DAY result discarded); then o's
 // virtual slot 27 (vptr +0x1C) with (0.2f, 17, 1, 0). Seed ENM_DAY 0x00903770. Names UNKNOWN.
-// C_008621F8 is the vector class (vtable C_008621F8 in ENM_DAY/main; overlays carry their own copy).
+// CVector_ENM_DAY is the vector class (vtable CVector_ENM_DAY in ENM_DAY/main; overlays carry their own copy).
 // SYMBOL: EnmEggFighterSpring_CStateIdle_vfunc04_ENM_DAY
 #include "common.h"
 #ifndef DEF_C_008621F8
 #define DEF_C_008621F8
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x;
     f32 y;
     f32 z;
-    C_008621F8(const C_008621F8& o);
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const CVector_ENM_DAY& o);
+    virtual ~CVector_ENM_DAY() {}
 };
 #endif
 struct W15NpBase1C_00903770 { u8 pad[0x1C]; };
@@ -24,8 +24,8 @@ struct W15Enemy_00903770 : W15NpBase1C_00903770 {
     virtual void v27(f32 t, s32 a, s32 b, s32 c);
 };
 extern "C" W15Enemy_00903770* func_00164070();
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
-extern "C" const C_008621F8 D_007C2DD0;
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
+extern "C" const CVector_ENM_DAY D_007C2DD0;
 extern "C" void EnmEggFighterSpring_CStateIdle_vfunc04_ENM_DAY() {
     W15Enemy_00903770* o = func_00164070();
     func_008CF260((u8*)o + 2816, D_007C2DD0);

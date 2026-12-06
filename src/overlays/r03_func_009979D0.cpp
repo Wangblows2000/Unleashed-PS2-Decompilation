@@ -26,7 +26,7 @@ struct UnkSharedCount {
     }
 };
 struct SpObj { void* px; UnkSharedCount pn; };
-struct C_0086CAC8 { f32 x, y, z; virtual ~C_0086CAC8() {} };
+struct CVector_MORAY { f32 x, y, z; virtual ~CVector_MORAY() {} };
 struct CC_002F3800 { s32 w; CC_002F3800(void*, s32); };
 extern "C" u8 D_0077F760[];
 extern "C" char D_009A4530[];
@@ -59,15 +59,15 @@ static inline CC_009957F0 makeBits1(Idx a) {
     return t;
 }
 extern "C" void* func_00109970(char*, s32);
-extern "C" C_0086CAC8 func_00212E20(void*);
-extern "C" C_0086CAC8 func_002119F0(void*);
+extern "C" CVector_MORAY func_00212E20(void*);
+extern "C" CVector_MORAY func_002119F0(void*);
 extern "C" s32 func_002A5FC0(CC_009957F0*);
-extern "C" SpObj Message_MsgDamage_MORAY_MakeSharedPtr_4_MORAY(const s32&, const C_0086CAC8&, const C_0086CAC8&);
+extern "C" SpObj Message_MsgDamage_MORAY_MakeSharedPtr_4_MORAY(const s32&, const CVector_MORAY&, const CVector_MORAY&);
 extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, u32 c, SpObj sp);
 extern "C" s32 func_009979D0(char* self, u32* p) {
     s32 r;
-    C_0086CAC8 a = func_00212E20(func_00109970(self, 0));
-    C_0086CAC8 b = func_002119F0(func_00109970(self, 0));
+    CVector_MORAY a = func_00212E20(func_00109970(self, 0));
+    CVector_MORAY b = func_002119F0(func_00109970(self, 0));
     CC_002F3800 h(self + 0x250, 0);
     Idx i = D_008731FC;
     CC_009957F0 m;

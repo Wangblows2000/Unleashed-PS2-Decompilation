@@ -200,11 +200,11 @@ CD_CVector_93::~CD_CVector_93() {}
 #include "common.h"
 #ifndef DEF_C_0086CAC8
 #define DEF_C_0086CAC8
-struct C_0086CAC8 {
+struct CVector_MORAY {
 #if 28 - 16 > 0
     u8 unk0[28 - 16];
 #endif
-    virtual ~C_0086CAC8() {}
+    virtual ~CVector_MORAY() {}
 };
 #endif
 struct CD_0098E5F0 {
@@ -212,7 +212,7 @@ struct CD_0098E5F0 {
 #if 16 - (0) > 0
     u8 pad0[16 - (0)];
 #endif
-    C_0086CAC8 m1;
+    CVector_MORAY m1;
 };
 CD_0098E5F0::~CD_0098E5F0() {}
 #endif

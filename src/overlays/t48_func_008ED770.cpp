@@ -67,11 +67,11 @@ struct UnkSharedPtr {
 };
 #endif
 struct CO_008D2510_008D3660 { u32 unk0, unk4, unk8; CO_008D2510_008D3660(u32 a); ~CO_008D2510_008D3660(); };
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_ENM_DAY() {}
 };
 struct Q4 {
     f32 x, y, z, w;
@@ -107,12 +107,12 @@ public:
 extern "C" UnkVirt_008ED770* func_00164070(void* s);
 extern "C" u32 D_0093ED88[];
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
-extern "C" C_008621F8 func_00214E20(void* p);
+extern "C" CVector_ENM_DAY func_00214E20(void* p);
 extern "C" M4 func_001FA1B0(const Q4& q);
-extern "C" C_008621F8 func_008D5DE0(const M4& m, const C_008621F8& v);
-extern "C" C_008621F8 func_008CF260(const C_008621F8& a, const C_008621F8& b);
-extern "C" void func_001F92F0(C_008621F8* a, const C_008621F8* b);
-extern "C" void func_00214F30(void* p, const C_008621F8* v);
+extern "C" CVector_ENM_DAY func_008D5DE0(const M4& m, const CVector_ENM_DAY& v);
+extern "C" CVector_ENM_DAY func_008CF260(const CVector_ENM_DAY& a, const CVector_ENM_DAY& b);
+extern "C" void func_001F92F0(CVector_ENM_DAY* a, const CVector_ENM_DAY* b);
+extern "C" void func_00214F30(void* p, const CVector_ENM_DAY* v);
 extern "C" void EnmMoleCannon_CStateHide_vfunc05_ENM_DAY(u8* self) {
     UnkVirt_008ED770* o = func_00164070(self);
     if (o->v28()) {
@@ -127,15 +127,15 @@ extern "C" void EnmMoleCannon_CStateHide_vfunc05_ENM_DAY(u8* self) {
     o->v33();
     if (a <= o->unkA3C->unk30 && a >= o->unkA3C->unk2C) {
         Q4 q = o->unk530;
-        C_008621F8 p = func_00214E20(o->unkD0);
-        C_008621F8 d(0.0f, o->unkA3C->unk34, 0.0f);
+        CVector_ENM_DAY p = func_00214E20(o->unkD0);
+        CVector_ENM_DAY d(0.0f, o->unkA3C->unk34, 0.0f);
         func_008CF260(d, func_008D5DE0(func_001FA1B0(q), d));
         func_001F92F0(&p, &d);
         func_00214F30(o->unkD0, &p);
     } else if (a <= o->unkA3C->unk3C && a >= o->unkA3C->unk38) {
         Q4 q = o->unk530;
-        C_008621F8 p = func_00214E20(o->unkD0);
-        C_008621F8 d(0.0f, o->unkA3C->unk40, 0.0f);
+        CVector_ENM_DAY p = func_00214E20(o->unkD0);
+        CVector_ENM_DAY d(0.0f, o->unkA3C->unk40, 0.0f);
         func_008CF260(d, func_008D5DE0(func_001FA1B0(q), d));
         func_001F92F0(&p, &d);
         func_00214F30(o->unkD0, &p);

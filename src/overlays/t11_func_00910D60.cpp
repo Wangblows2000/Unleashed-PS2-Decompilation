@@ -1,10 +1,10 @@
 #include "common.h"
 extern "C" void func_001F9760(void* d, const void* s);
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8(const C_008621F8& o) { func_001F9760(this, &o); }
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const CVector_ENM_DAY& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_DAY() {}
 };
 class UnkVirt_00910D60 {
 public:
@@ -22,14 +22,14 @@ struct O_00910D60 {
     f32 fAA8;
     f32 fAAC;
     u8 uAB0[0xD00 - 0xAB0];
-    C_008621F8 vD00;
+    CVector_ENM_DAY vD00;
     f32 fD10;
     u8 uD14[4];
 };
 extern "C" void func_009110E0(O_00910D60* self);
 extern "C" void func_00911E70(O_00910D60* self);
 extern "C" void func_00912180(O_00910D60* self);
-extern "C" void func_00912700(O_00910D60* self, C_008621F8 v, f32 f);
+extern "C" void func_00912700(O_00910D60* self, CVector_ENM_DAY v, f32 f);
 extern "C" void func_00279180(O_00910D60* self);
 extern "C" void func_0023B010(O_00910D60* self, void* m);
 extern "C" void func_00912340(O_00910D60* self);

@@ -3,23 +3,23 @@
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008EBF00 (144 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: if (!this->wN1) return 0; if (!func_00278A50(this)) return 0; if (!this->ptrN0) return 0; C_008621F8 t = func_00214E20(this->ptrN0); func_008CF260(msg->unk10, t); return 1.
+// Family template: if (!this->wN1) return 0; if (!func_00278A50(this)) return 0; if (!this->ptrN0) return 0; CVector_ENM_DAY t = func_00214E20(this->ptrN0); func_008CF260(msg->unk10, t); return 1.
 // SYMBOL: func_008EBF00
 #include "common.h"
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 struct W22Msg_008EBF00 { u8 unk0[0x10]; void* unk10; };
-extern "C" C_008621F8 func_00214E20(void* p);
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
+extern "C" CVector_ENM_DAY func_00214E20(void* p);
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
 extern "C" s32 func_00278A50(void* self);
 extern "C" s32 func_008EBF00(u8* self, W22Msg_008EBF00* msg) {
     if (!*(u32*)(self + 2636)) return 0;
     if (!func_00278A50(self)) return 0;
     if (!*(void**)(self + 208)) return 0;
-    C_008621F8 t = func_00214E20(*(void**)(self + 208));
+    CVector_ENM_DAY t = func_00214E20(*(void**)(self + 208));
     func_008CF260(msg->unk10, t);
     return 1;
 }

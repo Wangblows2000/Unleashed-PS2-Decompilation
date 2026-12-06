@@ -6,13 +6,13 @@ struct M40 {
     M40() {}
     M40(const M40& o) { func_001FA490(this, &o); }
 };
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548(const C_00866548& o) { func_001F9760(this, &o); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(const CVector_ENM_NIGH& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_NIGH() {}
 };
-typedef C_00866548 V;
+typedef CVector_ENM_NIGH V;
 class UnkVirt_00949990 {
 public:
     u8 pad0[0x1C];

@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_7101ca8c_160.cpp",
  "template_sha256": "21a1ff978a2a95fdffcd938353664e19182eb59fbaeb5c6b15afc042506f8f6d",
  "generated_source": "src/families/w1_a2_7101ca8c_160.cpp",
- "generated_source_sha256": "2e42f7000f5a56ed26b0bc74512eb60a795d3def58c7fd2048645e87d0b62b7d",
+ "generated_source_sha256": "254d9b0e9d0d5080bb30f032d77acfb88982fa1ab35f9594d658025cb591dfa8",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -219,7 +219,7 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "__vt__16CMessage_ENM_DAY": "0x00862350",
     "__vt__23CMessageTypeSet_ENM_DAY": "0x00862308",
     "__vt__32Message_MsgSpringImpulse_ENM_DAY": "0x00865778"

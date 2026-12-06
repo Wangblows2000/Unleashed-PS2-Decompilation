@@ -76,34 +76,34 @@ CD_CVector_84::~CD_CVector_84() {}
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00923170 (112 bytes) */
 #if FAMILY_INSTANCE == 2
 // Family template: MW C++ non-virtual destructor of CD_00923170 with two members of polymorphic classes (inline
-// empty destructors: only the vptr stores remain): C_00866548 at +0 and C_00866548 at +16, vptrs at +12 and +28 (absolute).
+// empty destructors: only the vptr stores remain): CVector_ENM_NIGH at +0 and CVector_ENM_NIGH at +16, vptrs at +12 and +28 (absolute).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__11CD_00923170Fv
 #include "common.h"
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
-struct C_00866548 {
+struct CVector_ENM_NIGH {
 #if 12 > 0
     u8 unk0[12];
 #endif
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
-struct C_00866548 {
+struct CVector_ENM_NIGH {
 #if 28 - 16 > 0
     u8 unk0[28 - 16];
 #endif
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
 struct CD_00923170 {
-    C_00866548 m0;
+    CVector_ENM_NIGH m0;
 #if 16 - 12 - 4 > 0
     u8 pad[16 - 12 - 4];
 #endif
-    C_00866548 m1;
+    CVector_ENM_NIGH m1;
     ~CD_00923170();
 };
 CD_00923170::~CD_00923170() {}

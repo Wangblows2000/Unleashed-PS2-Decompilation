@@ -2,7 +2,7 @@
  "template": "src/templates/w17_state_reset_vec_enter.cpp",
  "template_sha256": "3bb0a584621dd2830af65342c8d3ea07bd544e5eb6896d2d24996b9c2e518143",
  "generated_source": "src/families/w17_state_reset_vec_enter.cpp",
- "generated_source_sha256": "886d79ddd53d9ffe55706b379957f96e105b5a23bd6f22b6a7092d1f6d3a8284",
+ "generated_source_sha256": "6b0248dafef0bdd95ed3027a30008c6689d7021576922ded67d12475805b3447",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,7 +22,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "func_008D0250": "0x008D0250",
     "func_008D1D70": "0x008D1D70",
     "func_008D22E0": "0x008D22E0",

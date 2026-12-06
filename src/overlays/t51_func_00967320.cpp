@@ -1,10 +1,10 @@
 #include "common.h"
 extern "C" void func_001F94C0(void* v);
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548() { func_001F94C0(this); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH() { func_001F94C0(this); }
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" u8 D_00866548[];
 inline void CV(u8* v) { *(void**)(v + 0xC) = D_00866548; func_001F94C0(v); }

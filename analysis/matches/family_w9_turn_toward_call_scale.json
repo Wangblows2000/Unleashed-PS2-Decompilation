@@ -2,7 +2,7 @@
  "template": "src/templates/w9_turn_toward_call_scale.cpp",
  "template_sha256": "0f51ef4e19e4bf63119bda1f3fd5715ea2f485bbf6e2143746767404d289df20",
  "generated_source": "src/families/w9_turn_toward_call_scale.cpp",
- "generated_source_sha256": "28cbe8d98a675d2eb38350a262056052df04a33f3682d762b99b47dda305ec4b",
+ "generated_source_sha256": "670f093677a57d1aeb52b00855a2bd9c8b44c11f2e0c90ed7c2b169125562d87",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,7 +22,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "func_008D2A00": "0x008D2A00",
     "func_008DF940": "0x008DF940",
     "func_008DF980": "0x008DF980",
@@ -43,7 +43,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "func_008D2A00": "0x008D2A00",
     "func_00912690": "0x00912690",
     "func_009126D0": "0x009126D0",
@@ -64,7 +64,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "func_008D2A00": "0x008D2A00",
     "func_00921850": "0x00921850",
     "func_00921890": "0x00921890",

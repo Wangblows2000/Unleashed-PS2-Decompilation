@@ -1,13 +1,13 @@
 /* t10: ENM_NIGH 0x008EDDD0, 396 bytes. Enter a jump state: reset the state record with a 3 s duration, compute launch and landing points from the tracked object's frame, derive the per-frame speed from the distance, compute an apex point lifted by 4 units, and reset the object's collision state; roles TENTATIVE. */
 #include "common.h"
 extern "C" void func_001F9760(void* d, const void* s);
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x; f32 y; f32 z;
-    C_00866548(f32 a, f32 b, f32 c) { x = a; y = b; z = c; }
-    C_00866548(const C_00866548& o) { func_001F9760(this, &o); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(f32 a, f32 b, f32 c) { x = a; y = b; z = c; }
+    CVector_ENM_NIGH(const CVector_ENM_NIGH& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_NIGH() {}
 };
-typedef C_00866548 V;
+typedef CVector_ENM_NIGH V;
 extern "C" u8* func_00164070();
 extern "C" V func_008D29B0(void* a, f32 s);
 extern "C" V func_008D0250(void* a, const void* b);

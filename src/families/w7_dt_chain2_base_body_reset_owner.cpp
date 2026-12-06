@@ -3,18 +3,18 @@
 
 /* SLUS_218.46 0x0013EE50 (128 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_0084B1D0 : C_0084B1E0 (vptr at +0). The inline base destructor has a
+// Family template: MW C++ virtual destructor of SQWeakRef : SQRefCounted (vptr at +0). The inline base destructor has a
 // body: if the pointer at +8 is set, store 0x01000001 to its word at +12 and clear its word at +16.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0084B1D0Fv
+// SYMBOL: __dt__9SQWeakRefFv
 #include "common.h"
 struct W7Target {
     s32 w[64];
 };
 #ifndef DEF_C_0084B1E0
 #define DEF_C_0084B1E0
-struct C_0084B1E0 {
-    virtual ~C_0084B1E0() {
+struct SQRefCounted {
+    virtual ~SQRefCounted() {
         if (t) {
             t->w[12 / 4] = 0x01000001;
             t->w[16 / 4] = 0;
@@ -26,26 +26,26 @@ struct C_0084B1E0 {
     W7Target* t;
 };
 #endif
-struct C_0084B1D0 : C_0084B1E0 {
-    virtual ~C_0084B1D0();
+struct SQWeakRef : SQRefCounted {
+    virtual ~SQWeakRef();
 };
-C_0084B1D0::~C_0084B1D0() {}
+SQWeakRef::~SQWeakRef() {}
 #endif
 
 /* SLUS_218.46 0x00145760 (128 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW C++ virtual destructor of C_0084B1F0 : C_0084B1E0 (vptr at +0). The inline base destructor has a
+// Family template: MW C++ virtual destructor of SQString : SQRefCounted (vptr at +0). The inline base destructor has a
 // body: if the pointer at +8 is set, store 0x01000001 to its word at +12 and clear its word at +16.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0084B1F0Fv
+// SYMBOL: __dt__8SQStringFv
 #include "common.h"
 struct W7Target {
     s32 w[64];
 };
 #ifndef DEF_C_0084B1E0
 #define DEF_C_0084B1E0
-struct C_0084B1E0 {
-    virtual ~C_0084B1E0() {
+struct SQRefCounted {
+    virtual ~SQRefCounted() {
         if (t) {
             t->w[12 / 4] = 0x01000001;
             t->w[16 / 4] = 0;
@@ -57,8 +57,8 @@ struct C_0084B1E0 {
     W7Target* t;
 };
 #endif
-struct C_0084B1F0 : C_0084B1E0 {
-    virtual ~C_0084B1F0();
+struct SQString : SQRefCounted {
+    virtual ~SQString();
 };
-C_0084B1F0::~C_0084B1F0() {}
+SQString::~SQString() {}
 #endif

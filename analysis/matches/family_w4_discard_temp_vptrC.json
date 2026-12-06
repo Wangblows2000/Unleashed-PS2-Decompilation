@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w4_discard_temp_vptrC.cpp",
  "template_sha256": "7d772d359113a5f7e546964c20149de611dc79306aa82501495f8bef2501692a",
  "generated_source": "src/families/w4_discard_temp_vptrC.cpp",
- "generated_source_sha256": "4550d6460b501eafce456e1227bf8cab08b03530bd7d3f635d40ee97e362e6d4",
+ "generated_source_sha256": "9985a7151e5fddd61267c67337927f9d2eced2ab1559739543e6593adf904614",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -436,7 +436,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "func_008CF260": "0x008CF260"
    },
    "original_bytes_sha256": "6e44581775023d47092c127ab928a1ac2060dfd1ae1716cb2c39139b29db523f",
@@ -454,7 +454,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "func_008CF260": "0x008CF260"
    },
    "original_bytes_sha256": "6a99658be8e5de42bc3f0766a3603751120e6fcc119c28479f43c90ff911d823",
@@ -472,7 +472,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "func_008CF260": "0x008CF260"
    },
    "original_bytes_sha256": "6e44581775023d47092c127ab928a1ac2060dfd1ae1716cb2c39139b29db523f",
@@ -490,7 +490,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "func_008D0250": "0x008D0250"
    },
    "original_bytes_sha256": "7ad1b07743fc9b7ac4e7864c4183c94f437b1b7722f5972c9045d608b9252236",
@@ -508,7 +508,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_0086CAC8": "0x0086CAC8",
+    "__vt__13CVector_MORAY": "0x0086CAC8",
     "func_00984220": "0x00984220"
    },
    "original_bytes_sha256": "74354da7aac3db54a61f3ade5e393b8f71c62ce9e4d1fbefca700bb23125c4b1",

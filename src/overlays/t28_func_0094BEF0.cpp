@@ -1,8 +1,8 @@
 #include "common.h"
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct E {
     u8 pad0[0x520];
@@ -32,11 +32,11 @@ extern "C" void func_00539F80(void* obj, void (*dtor)(void*), void* rec);
 extern "C" s32 func_002AF860(void* inst, s32 id);
 extern "C" void func_002AFCB0(void* inst, s32 id, s32 n);
 extern "C" E* func_00164070(Ctx* c);
-extern "C" C_00866548 func_008D0250(void* a, const void* b);
+extern "C" CVector_ENM_NIGH func_008D0250(void* a, const void* b);
 extern "C" void func_00921BE0(E* s, s32 n);
-extern "C" C_00866548 func_00922820(E* s);
-extern "C" C_00866548 func_008D2A00(const void* a, const C_00866548& b);
-extern "C" s32 func_00279020(E* s, const C_00866548& v);
+extern "C" CVector_ENM_NIGH func_00922820(E* s);
+extern "C" CVector_ENM_NIGH func_008D2A00(const void* a, const CVector_ENM_NIGH& b);
+extern "C" s32 func_00279020(E* s, const CVector_ENM_NIGH& v);
 extern "C" s32 func_00921890(E* s, s32 a, s32 b, s32 c);
 extern "C" void func_009218E0(E* s);
 extern "C" void func_00922D30(E* s, s32 a, s32 b, s32 c);

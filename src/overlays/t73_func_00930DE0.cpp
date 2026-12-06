@@ -1,7 +1,7 @@
 /* t73: ENM_NIGH 0x00930DE0, 1396 bytes. Per-frame update of a night enemy; field roles UNKNOWN. */
 #include "common.h"
 struct CC_001FA490 { u32 m[16]; CC_001FA490(const void* src); };
-struct C_00866548 { f32 x, y, z; virtual ~C_00866548() {} };
+struct CVector_ENM_NIGH { f32 x, y, z; virtual ~CVector_ENM_NIGH() {} };
 struct T16_00930DE0 { u32 a, b, c, d; };
 struct P_00930DE0 { f32 a; s32 b; P_00930DE0() : a(0), b(0) {} };
 class UnkVirt_00930DE0 {
@@ -107,8 +107,8 @@ void func_00161D50(void* a, P_00930DE0* p);
 void func_00921490(UnkVirt_00930DE0* s, f32 dt);
 void func_0023B0D0(UnkVirt_00930DE0* s, s32 f);
 CC_001FA490 func_00922DC0(UnkVirt_00930DE0* s);
-C_00866548 func_001F9D00(const CC_001FA490& m);
-void func_00278B40(UnkVirt_00930DE0* s, const C_00866548& v);
+CVector_ENM_NIGH func_001F9D00(const CC_001FA490& m);
+void func_00278B40(UnkVirt_00930DE0* s, const CVector_ENM_NIGH& v);
 T16_00930DE0 func_001F8B90(const CC_001FA490& m);
 void func_00278BB0(UnkVirt_00930DE0* s, const T16_00930DE0& v);
 void func_00279180(UnkVirt_00930DE0* s);

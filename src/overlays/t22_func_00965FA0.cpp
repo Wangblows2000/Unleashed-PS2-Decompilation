@@ -1,10 +1,10 @@
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x; f32 y; f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct O {
-    char pad0[0x520]; C_00866548 v520;
+    char pad0[0x520]; CVector_ENM_NIGH v520;
     char pad1[0xA24 - 0x530]; s32 fA24; char pad2[8]; s32 fA30;
     char pad3[0xC04 - 0xA34]; s32 fC04;
 };
@@ -14,10 +14,10 @@ O* func_00164070();
 void func_0095F0F0(O* o, s32 a);
 void func_0095F2E0(O* o, s32 a);
 void func_0095F6F0(O* o, s32 a, s32 b, s32 c, f32 f);
-void func_0095F4D0(O* o, const C_00866548* v, s32 a);
+void func_0095F4D0(O* o, const CVector_ENM_NIGH* v, s32 a);
 }
-extern "C" C_00866548 func_0095ED10(O* o);
-extern "C" C_00866548 func_008D2A00(const C_00866548& a, const C_00866548& b);
+extern "C" CVector_ENM_NIGH func_0095ED10(O* o);
+extern "C" CVector_ENM_NIGH func_008D2A00(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
 extern "C" void EnmReckLess_CStateReleased_vfunc04_ENM_NIGH(Self* self) {
     O* o = func_00164070();
     self->f5C = 0;

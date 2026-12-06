@@ -1,10 +1,10 @@
 #include "common.h"
 extern "C" void func_001F9760(void* out, const void* in);
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548(const void* in) { func_001F9760(this, in); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(const void* in) { func_001F9760(this, in); }
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct CD_DisplayerBase { char b[0x40]; ~CD_DisplayerBase(); };
 class UnkRef0_008FFD70 { public: virtual ~UnkRef0_008FFD70(); };
@@ -23,7 +23,7 @@ extern "C" s32 func_002AF860(void* m, s32 id);
 extern "C" void func_002AFBD0(void* p, s32 id);
 extern "C" s32 func_00688688(f32 f);
 extern "C" s32 func_00539560(s64 a, s32 b);
-extern "C" void func_002C5D30(s32 id, C_00866548* v, s32 a, s32 b, f32 k);
+extern "C" void func_002C5D30(s32 id, CVector_ENM_NIGH* v, s32 a, s32 b, f32 k);
 extern "C" void func_008D7790(void* p);
 inline void* GetMgr() {
     if (!D_00873234) {
@@ -48,8 +48,8 @@ class CD_Enemy : public UnkX_008FFD70, public UnkB2_008FFD70 {
 public:
     virtual ~CD_Enemy();
 };
-struct M5A0B { char pad[0x10]; C_00866548 c10; };
-struct M5A0 : M5A0B { char pad2[0x60 - 0x20]; C_00866548 c60; C_00866548 c70; };
+struct M5A0B { char pad[0x10]; CVector_ENM_NIGH c10; };
+struct M5A0 : M5A0B { char pad2[0x60 - 0x20]; CVector_ENM_NIGH c60; CVector_ENM_NIGH c70; };
 class EnmThunderFloatShot : public CD_Enemy {
 public:
     char p0[0x590 - 0x4C];
@@ -63,14 +63,14 @@ public:
     UnkRef_008FFD70* p644;
     UnkRef_008FFD70* p648;
     char p4[0x650 - 0x64C];
-    C_00866548 m650;
+    CVector_ENM_NIGH m650;
     CD_DisplayerBase m660;
-    C_00866548 m6a0, m6b0, m6c0, m6d0, m6e0, m6f0;
+    CVector_ENM_NIGH m6a0, m6b0, m6c0, m6d0, m6e0, m6f0;
     s32 u700;
     virtual ~EnmThunderFloatShot();
 };
 EnmThunderFloatShot::~EnmThunderFloatShot() {
-    C_00866548 t((u8*)this + 0x520);
+    CVector_ENM_NIGH t((u8*)this + 0x520);
     func_002C5D30(func_00539560(0x4004000000000000LL, func_00688688(f628)) ? 0x533AE : 0x83DAE, &t, 0, 0, 500.0f);
     if (func_002AF860(GetMgr(), u700)) {
         func_002AFBD0(GetMgr(), u700);

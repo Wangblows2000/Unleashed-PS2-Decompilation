@@ -2,7 +2,7 @@
  "template": "src/templates/w7_dt_chain2_base_body_reset_owner.cpp",
  "template_sha256": "c359d622e3784bc8568151337ebfd1fa1eedcf140bf04e90448872cdad969bdc",
  "generated_source": "src/families/w7_dt_chain2_base_body_reset_owner.cpp",
- "generated_source_sha256": "587d165a4afb2fa24c9a2d61b61479a2b37eb27b861c8df5fe8418f2582b02b3",
+ "generated_source_sha256": "9a89281e270cafb8c79f484789271ea054b938d6f9cb44675402a7deed60cd9e",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,39 +16,42 @@
    "module": "SLUS_218.46",
    "function": "0x0013EE50",
    "size": 128,
-   "symbol": "__dt__10C_0084B1D0Fv",
+   "symbol": "__dt__9SQWeakRefFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0084B1D0": "0x0084B1D0",
-    "__vt__10C_0084B1E0": "0x0084B1E0"
+    "__vt__12SQRefCounted": "0x0084B1E0",
+    "__vt__9SQWeakRef": "0x0084B1D0"
    },
    "original_bytes_sha256": "56ba59a7a1330ec20cabd01e0627ff0c71ee8173e13ee2bb0f6b1d19423662be",
    "compiled_function_sha256": "9f8a08afb7d894f5dbd628b0283c14a88662d4d0debef280d5db598c432a666e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0084B1D0Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00145760",
    "size": 128,
-   "symbol": "__dt__10C_0084B1F0Fv",
+   "symbol": "__dt__8SQStringFv",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0084B1E0": "0x0084B1E0",
-    "__vt__10C_0084B1F0": "0x0084B1F0"
+    "__vt__12SQRefCounted": "0x0084B1E0",
+    "__vt__8SQString": "0x0084B1F0"
    },
    "original_bytes_sha256": "b12b7fec0db5a6a417bf03df5cbc44abbe907f9d285a41f069c4942ef3b33f98",
    "compiled_function_sha256": "9f8a08afb7d894f5dbd628b0283c14a88662d4d0debef280d5db598c432a666e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0084B1F0Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

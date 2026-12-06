@@ -2,7 +2,7 @@
  "template": "src/templates/w9_state_enter_copy_vec_motion.cpp",
  "template_sha256": "fd0608ab17d96badb5d0de7cd46331b70a58b559cd9c4855ebdfd6b2d7dbeb7d",
  "generated_source": "src/families/w9_state_enter_copy_vec_motion.cpp",
- "generated_source_sha256": "3a6b0d270c88435bf039906b81375ad1cc5eea6461af10b90baf40887d139a53",
+ "generated_source_sha256": "da397b06a879b7f5ca048203bcf097e25f2f85d9e892de76316816b44172000c",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,7 +22,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "func_00164070": "0x00164070",
     "func_008D0250": "0x008D0250",
     "func_00905D20": "0x00905D20"

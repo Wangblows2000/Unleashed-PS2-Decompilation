@@ -5,27 +5,27 @@
 #if FAMILY_INSTANCE == 0
 // Family template (TENTATIVE, returns f32; b.y cleared before a.y): a = func_0095ED10(this) and b = copy of the vector at this+1312 (constructor calls
 // func_001F9760(this, src)); a.y = b.y = 0; return func_001F93A0(func_008D2A00(a, b)) with the vector temporary. Vector class: vptr
-// C_00866548 at +0xC. Names UNKNOWN.
+// CVector_ENM_NIGH at +0xC. Names UNKNOWN.
 // SYMBOL: func_0095F940
 #include "common.h"
-struct C_00866548;
-extern "C" void func_001F9760(C_00866548* self, const void* src);
-struct C_00866548 {
+struct CVector_ENM_NIGH;
+extern "C" void func_001F9760(CVector_ENM_NIGH* self, const void* src);
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    C_00866548(const void* s) { func_001F9760(this, s); }
-    C_00866548(const C_00866548& o);
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(const void* s) { func_001F9760(this, s); }
+    CVector_ENM_NIGH(const CVector_ENM_NIGH& o);
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
-C_00866548 func_0095ED10(void* self);
-C_00866548 func_008D2A00(const C_00866548& a, const C_00866548& b);
-f32 func_001F93A0(const C_00866548& v);
+CVector_ENM_NIGH func_0095ED10(void* self);
+CVector_ENM_NIGH func_008D2A00(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
+f32 func_001F93A0(const CVector_ENM_NIGH& v);
 }
 extern "C" f32 func_0095F940(u8* self) {
-    C_00866548 a = func_0095ED10(self);
-    C_00866548 b(self + 1312);
+    CVector_ENM_NIGH a = func_0095ED10(self);
+    CVector_ENM_NIGH b(self + 1312);
     b.y = 0.0f;
     a.y = 0.0f;
     return func_001F93A0(func_008D2A00(a, b));

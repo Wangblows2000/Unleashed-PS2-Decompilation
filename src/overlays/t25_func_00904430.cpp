@@ -67,9 +67,9 @@ struct UnkSharedPtr {
 };
 #endif
 struct CO_008D2510_008D3660 { u32 unk0, unk4, unk8; CO_008D2510_008D3660(u32 a); ~CO_008D2510_008D3660(); };
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x, y, z;
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 class UnkVirt_00904430 {
 public:
@@ -88,8 +88,8 @@ public:
     virtual s32 v36(s32 id);
 };
 extern "C" UnkVirt_00904430* func_00164070(void* s);
-extern "C" C_008621F8 func_008D0AE0(void* a, void* b);
-extern "C" s32 func_00279020(void* o, C_008621F8* v);
+extern "C" CVector_ENM_DAY func_008D0AE0(void* a, void* b);
+extern "C" s32 func_00279020(void* o, CVector_ENM_DAY* v);
 extern "C" s32 func_00279060(void* o, s32 a, s32 b, s32 c);
 extern "C" void func_008F3430(void* o);
 extern "C" void func_008F3320(void* o);
@@ -109,7 +109,7 @@ extern "C" void EnmEggFighterSpring_CStateGuardIdle_vfunc05_ENM_DAY(void* self) 
     u8* p = (u8*)o;
     if (*(s32*)(p + 0xBDC)) {
         SetAnim(o, 0x18);
-        C_008621F8 v = func_008D0AE0(p + 0xBA0, p + 0x520);
+        CVector_ENM_DAY v = func_008D0AE0(p + 0xBA0, p + 0x520);
         *(s32*)(p + 0x548) += func_00279060(o, *(s32*)(p + 0x548), func_00279020(o, &v), D_0093FA10[0]);
         func_008F3430(o);
     } else {

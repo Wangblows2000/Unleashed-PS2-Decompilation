@@ -3,22 +3,22 @@
 
 /* SLUS_218.46 0x0013ED80 (112 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_0084B1E0 (vtable 0084B1E0, vptr at +0, no base) with a user body: if the
+// Family template: MW C++ virtual destructor of SQRefCounted (vtable 0084B1E0, vptr at +0, no base) with a user body: if the
 // pointer at +8 is set, store 0x01000001 to its word at +12 and clear its word at +16.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0084B1E0Fv
+// SYMBOL: __dt__12SQRefCountedFv
 #include "common.h"
 struct W7Target {
     s32 w[64];
 };
-struct C_0084B1E0 {
-    virtual ~C_0084B1E0();
+struct SQRefCounted {
+    virtual ~SQRefCounted();
 #if 8 - 4 > 0
     u8 pad0[8 - 4];
 #endif
     W7Target* t;
 };
-C_0084B1E0::~C_0084B1E0() {
+SQRefCounted::~SQRefCounted() {
     if (t) {
         t->w[12 / 4] = 0x01000001;
         t->w[16 / 4] = 0;

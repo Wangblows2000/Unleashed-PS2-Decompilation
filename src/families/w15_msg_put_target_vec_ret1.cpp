@@ -9,17 +9,17 @@
 #include "common.h"
 #ifndef DEF_C_008621F8
 #define DEF_C_008621F8
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x;
     f32 y;
     f32 z;
-    C_008621F8(const C_008621F8& o);
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const CVector_ENM_DAY& o);
+    virtual ~CVector_ENM_DAY() {}
 };
 #endif
-// C_008621F8 is the vector class (vtable C_008621F8 in ENM_DAY/main; overlays carry their own copy).
-extern "C" C_008621F8 func_00214E20(void* p);
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& v);
+// CVector_ENM_DAY is the vector class (vtable CVector_ENM_DAY in ENM_DAY/main; overlays carry their own copy).
+extern "C" CVector_ENM_DAY func_00214E20(void* p);
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& v);
 extern "C" s32 func_008EBB70(u8* s, u8* msg) {
     void* p = *(void**)(s + 208);
     if (!p) return 0;

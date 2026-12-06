@@ -73,14 +73,14 @@ struct UnkSharedPtrD {
     UnkSharedCount pn;
 };
 extern "C" void func_001F9760(void* d, const void* s);
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    C_008621F8(const C_008621F8& o) { func_001F9760(this, &o); }
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    CVector_ENM_DAY(const CVector_ENM_DAY& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_DAY() {}
 };
-struct F3 { f32 x, y, z; F3(const C_008621F8& v) : x(v.x), y(v.y), z(v.z) {} };
+struct F3 { f32 x, y, z; F3(const CVector_ENM_DAY& v) : x(v.x), y(v.y), z(v.z) {} };
 struct M925820 { f32 m[16]; };
 struct F8 { f32 a; s32 b; };
 struct Snd { u8 on; u8 pad[3]; void* p4; };
@@ -134,11 +134,11 @@ void func_002AFBD0(void* e, s32 h);
 void func_0039CCF0(void* p, const void* name, void* out, void* a);
 void func_001FA090(void* m, f32 a, f32 b, f32 c);
 s32 func_002AF780(void* e, s32 id, void* m, s32 b, s32 c);
-C_008621F8 func_001F9D00(const void* p);
+CVector_ENM_DAY func_001F9D00(const void* p);
 s32 func_002C5D30(s32 id, F3* v, s32 a, s32 b, f32 f);
 void func_002C5000(void* p, s32 h, s32 a, s32 b);
-C_008621F8 func_008D0870(const C_008621F8& a, const C_008621F8& b);
-void func_00921910(void* s, C_008621F8 a, C_008621F8 b, s32 c, s32 d, f32 e, f32 f);
+CVector_ENM_DAY func_008D0870(const CVector_ENM_DAY& a, const CVector_ENM_DAY& b);
+void func_00921910(void* s, CVector_ENM_DAY a, CVector_ENM_DAY b, s32 c, s32 d, f32 e, f32 f);
 void func_00298E00(void* p, s32 h, F8 f);
 void func_00298C50(void* p, s32 h, s32 a);
 void func_00922790(void* s);
@@ -211,8 +211,8 @@ extern "C" void func_00925820(S_00925820* s) {
         }
     case 2:
         if (t - s->fA20 < 30.0f) {
-            C_008621F8 a = func_008D0870(C_008621F8(2.0f, 0.4f, -25.0f), C_008621F8(0.0f, 0.0f, t - s->fA20));
-            C_008621F8 b(0.0f, 0.4f, 0.0f);
+            CVector_ENM_DAY a = func_008D0870(CVector_ENM_DAY(2.0f, 0.4f, -25.0f), CVector_ENM_DAY(0.0f, 0.0f, t - s->fA20));
+            CVector_ENM_DAY b(0.0f, 0.4f, 0.0f);
             func_00921910(s, a, b, 0, 0, 0.0f, 1.0f);
         } else {
             if (s->i1654 != -1) {

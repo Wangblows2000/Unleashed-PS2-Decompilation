@@ -1,11 +1,11 @@
 #include "common.h"
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
-extern "C" C_008621F8 func_008D0AE0(void* a, void* b);
-extern "C" f32 func_001F93A0(C_008621F8* v);
+extern "C" CVector_ENM_DAY func_008D0AE0(void* a, void* b);
+extern "C" f32 func_001F93A0(CVector_ENM_DAY* v);
 struct E8DDEC0 {
     u8 u0;
     u8 p1[0xF];
@@ -14,7 +14,7 @@ struct E8DDEC0 {
     u8 on(u8 st) { return st != 0; }
     f32 dist(u8 st) {
         if (st == 0) return 0.0f;
-        C_008621F8 t = func_008D0AE0(u20, u10);
+        CVector_ENM_DAY t = func_008D0AE0(u20, u10);
         return func_001F93A0(&t);
     }
 };

@@ -1,9 +1,9 @@
 #include "common.h"
 struct H { char pad[4]; s16 sz; };
 struct V4 { f32 x, y, z, w; V4(f32 a, f32 b, f32 c, f32 d) : x(a), y(b), z(c), w(d) {} };
-struct C_0086CAC8 {
+struct CVector_MORAY {
     f32 x, y, z;
-    virtual ~C_0086CAC8() {}
+    virtual ~CVector_MORAY() {}
     virtual void unk_v1();
 };
 struct Q { f32 x, y, z, w; };
@@ -19,9 +19,9 @@ extern void* D_00872F58;
 extern "C" H* func_00552A30(void* h, int sz, int tag);
 extern "C" void* hkpCapsuleShape_Construct(H* p, const V4& a, const V4& b, f32 r);
 extern "C" s32 func_001FEE70(const CC_001FE690& a, const CC_001FEA90& b);
-extern "C" C_0086CAC8 func_001F9D00(const M&);
+extern "C" CVector_MORAY func_001F9D00(const M&);
 extern "C" Q func_001F8B90(const M&);
-extern "C" void func_00212DD0(O* o, const C_0086CAC8& v);
+extern "C" void func_00212DD0(O* o, const CVector_MORAY& v);
 extern "C" void func_00211690(O* o, const Q& v);
 extern "C" void func_0020F470(O* o, f32 v);
 class S {

@@ -2,7 +2,7 @@
  "template": "src/templates/w1_dtor_vptr0_nobase.cpp",
  "template_sha256": "0f344f944b9933ca25deb978b09a039bf76cf2575e6c1188d1b59b9b2b2b766e",
  "generated_source": "src/families/w1_dtor_vptr0_nobase.cpp",
- "generated_source_sha256": "40002406a8b782a84d0de987aae48dcf1bc21edbbdab0031c5c2a6fe3296a724",
+ "generated_source_sha256": "af51aef204a52a0ec799a3325f4533fef6733e53118724c056e65bb274d2afa7",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -646,14 +646,14 @@
    "module": "PS2ROOT/BIN/GAIA_2ND.BIN",
    "function": "0x009852B0",
    "size": 76,
-   "symbol": "__dt__10C_0086F000Fv",
+   "symbol": "__dt__22std_exception_GAIA_2NDFv",
    "instance": 35,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086F000": "0x0086F000"
+    "__vt__22std_exception_GAIA_2ND": "0x0086F000"
    },
    "original_bytes_sha256": "b94f8e0f36a5943e780f6dc72d697c4f7046612da1acb038770e0adba3c180a9",
    "compiled_function_sha256": "07b88b968177fcd9c62b0187eba742c655a4ea111022eef320f64277f6764234",

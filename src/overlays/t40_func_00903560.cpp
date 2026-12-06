@@ -1,19 +1,19 @@
 #include "common.h"
 extern "C" void func_001F9760(void* d, const void* s);
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548(const C_00866548& o) { func_001F9760(this, &o); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(const CVector_ENM_NIGH& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
 extern void* D_00977658[];
 extern void* D_00977608[];
 u8* func_00164070(void* p);
 f32* func_00164090(void* p);
-C_00866548 func_008D2A00(void* a, void* b);
-f32 func_001F93B0(C_00866548* v);
-void Vec3_Normalize(C_00866548* v);
+CVector_ENM_NIGH func_008D2A00(void* a, void* b);
+f32 func_001F93B0(CVector_ENM_NIGH* v);
+void Vec3_Normalize(CVector_ENM_NIGH* v);
 s32 func_008DFF30(void* o);
 s32 func_00278A50(void* o);
 void func_008FBF00(void* o, s32 a, s32 b, s32 c, f32 k);
@@ -26,13 +26,13 @@ extern "C" void EnmThunderFloat_CStateDamage_vfunc05_ENM_NIGH(u8* self) {
     if (*(s32*)(o + 0xBD8)) {
         if (*(s32*)(self + 0x64)) {
             *(f32*)(self + 0x5C) = *(f32*)(self + 0x5C) + 0.016666668f * *func_00164090(self);
-            C_00866548 d = func_008D2A00(o + 0x520, self + 0x70);
+            CVector_ENM_NIGH d = func_008D2A00(o + 0x520, self + 0x70);
             d.y = 0.0f;
             f32 r = *(f32*)(o + 0xA78);
             if (*(f32*)(self + 0x5C) > 1.0f || func_001F93B0(&d) >= r * r) *(s32*)(self + 0x64) = 0;
         }
         if (*(s32*)(self + 0x64)) {
-            C_00866548 v(*(C_00866548*)(o + 0xB10));
+            CVector_ENM_NIGH v(*(CVector_ENM_NIGH*)(o + 0xB10));
             v.y = 0.0f;
             Vec3_Normalize(&v);
             *(f32*)(o + 0xB10) = v.x * *(f32*)(o + 0xA7C);

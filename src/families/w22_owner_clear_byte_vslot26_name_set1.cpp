@@ -3,12 +3,12 @@
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090A090 (136 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: o = func_00164070(self); *(u8*)(this+N0) = 0; o->vslot26(o->wN1 ? 0 : 0x13, 0, 0, 0.2f); func_008CF260(tmp, o+N2, D_007C2DD0) (16-byte class C_008621F8 discarded); this->wN3 = 1.
+// Family template: o = func_00164070(self); *(u8*)(this+N0) = 0; o->vslot26(o->wN1 ? 0 : 0x13, 0, 0, 0.2f); func_008CF260(tmp, o+N2, D_007C2DD0) (16-byte class CVector_ENM_DAY discarded); this->wN3 = 1.
 // SYMBOL: EnmEggFighterSword_CStateAttack_vfunc04_ENM_DAY
 #include "common.h"
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 struct W22Base_0090A090 { u8 unk0[0x1C]; };
@@ -41,9 +41,9 @@ struct W22O_0090A090 : W22Base_0090A090 {
     virtual void unk_v25();
     virtual void unk_v26(s32 a, s32 b, s32 c, f32 d);
 };
-extern "C" const C_008621F8 D_007C2DD0;
+extern "C" const CVector_ENM_DAY D_007C2DD0;
 extern "C" W22O_0090A090* func_00164070(void* a);
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
 extern "C" void EnmEggFighterSword_CStateAttack_vfunc04_ENM_DAY(u8* self) {
     W22O_0090A090* o = func_00164070(self);
     *(u8*)(self + 92) = 0;

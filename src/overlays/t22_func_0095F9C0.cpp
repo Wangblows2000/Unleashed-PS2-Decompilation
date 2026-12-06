@@ -1,7 +1,7 @@
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x; f32 y; f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct Q4 { f32 a, b, c, d; };
 struct M16 { f32 m[16]; };
@@ -32,8 +32,8 @@ G* func_002EE3E0();
 }
 extern "C" Q4 func_001F8AC0(void* g, s32 i);
 extern "C" M16 func_001F8A30(void* a);
-extern "C" C_00866548 func_008D0240(const M16& a, void* g);
-extern "C" C_00866548 func_008D0250(void* a, const C_00866548& b);
+extern "C" CVector_ENM_NIGH func_008D0240(const M16& a, void* g);
+extern "C" CVector_ENM_NIGH func_008D0250(void* a, const CVector_ENM_NIGH& b);
 extern "C" void func_0095F9C0(S* self) {
     self->fA34 = 0;
     self->fA48 = 0;

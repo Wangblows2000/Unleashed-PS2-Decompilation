@@ -1,14 +1,14 @@
 #include "common.h"
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x, y, z;
-    C_008621F8(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_ENM_DAY() {}
 };
 struct Hit {
     u8 hit;
     u8 pad1[0xF];
-    C_008621F8 n;
-    C_008621F8 p;
+    CVector_ENM_DAY n;
+    CVector_ENM_DAY p;
     u8 pad2[0x10];
     Hit() : hit(0), n(0.0f, 1.0f, 0.0f), p(0.0f, 0.0f, 0.0f) {}
 };
@@ -23,16 +23,16 @@ extern "C" f32 D_008709B4;
 extern "C" void func_00212DD0(void* a, void* b);
 extern "C" void func_002119A0(void* a, void* b);
 extern "C" void func_0020F470(void* a, f32 f);
-extern "C" C_008621F8 func_00212E20(void* a);
-extern "C" C_008621F8 func_008CF2B0(const void* a);
-extern "C" C_008621F8 func_001F93C0(const C_008621F8& v);
-extern "C" C_008621F8 func_008CF260(void* a, const C_008621F8& b);
-extern "C" void func_00211A00(void* a, Hit* h, const C_008621F8& v, s32 n, f32 f);
-extern "C" f32 func_001F96E0(const C_008621F8* a, void* b);
-extern "C" void func_001F9A70(void* d, void* s, const C_008621F8* n);
+extern "C" CVector_ENM_DAY func_00212E20(void* a);
+extern "C" CVector_ENM_DAY func_008CF2B0(const void* a);
+extern "C" CVector_ENM_DAY func_001F93C0(const CVector_ENM_DAY& v);
+extern "C" CVector_ENM_DAY func_008CF260(void* a, const CVector_ENM_DAY& b);
+extern "C" void func_00211A00(void* a, Hit* h, const CVector_ENM_DAY& v, s32 n, f32 f);
+extern "C" f32 func_001F96E0(const CVector_ENM_DAY* a, void* b);
+extern "C" void func_001F9A70(void* d, void* s, const CVector_ENM_DAY* n);
 extern "C" void func_001F94D0(void* v, f32 f);
-extern "C" C_008621F8 func_008CF250(void* v, f32 f);
-extern "C" void func_001F92E0(C_008621F8* d, const C_008621F8& s);
+extern "C" CVector_ENM_DAY func_008CF250(void* v, f32 f);
+extern "C" void func_001F92E0(CVector_ENM_DAY* d, const CVector_ENM_DAY& s);
 extern "C" void func_0092C8A0(O* s) {
     if (s->uA70 == 0) return;
     if (s->uA90 != 0) return;
@@ -46,9 +46,9 @@ extern "C" void func_0092C8A0(O* s) {
     func_00212DD0(s->uA70, s->u520);
     func_002119A0(s->uA70, &s->uAB0);
     func_0020F470(s->uA70, 0.016666668f);
-    C_008621F8 c = func_00212E20(s->uA70);
+    CVector_ENM_DAY c = func_00212E20(s->uA70);
     Hit h;
-    C_008621F8 v = func_008CF2B0(&s->uAB0);
+    CVector_ENM_DAY v = func_008CF2B0(&s->uAB0);
     func_008CF260(&v, func_001F93C0(v));
     func_00211A00(s->uA70, &h, func_008CF2B0(&v), 1, 0.016666668f);
     if (h.hit) {

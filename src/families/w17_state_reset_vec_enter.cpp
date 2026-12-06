@@ -4,15 +4,15 @@
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008D8760 (148 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: state helper (state, owner): owner+2616=0; func_008D1D70(owner,31,0); discarded vector temporary
-// func_008D0250(state+0x10, owner+0x520) (vptr C_00866548); state+4,+8,+0xC=0; func_008D2480(owner,0); func_008D22E0(owner,0);
+// func_008D0250(state+0x10, owner+0x520) (vptr CVector_ENM_NIGH); state+4,+8,+0xC=0; func_008D2480(owner,0); func_008D22E0(owner,0);
 // func_008D2EE0(owner,0); owner u8 +2585=0; owner u8 +2590=0. TENTATIVE roles. 148 bytes.
 // SYMBOL: CStateOutOfSight_vfunc00_ENM_NIGH
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct W17State_008D8760 {
     u32 unk0;
@@ -22,7 +22,7 @@ struct W17State_008D8760 {
 };
 extern "C" {
 void func_008D1D70(void* o, s32 a, s32 b);
-C_00866548 func_008D0250(void* a, void* b);
+CVector_ENM_NIGH func_008D0250(void* a, void* b);
 void func_008D2480(void* o, s32 a);
 void func_008D22E0(void* o, s32 a);
 void func_008D2EE0(void* o, s32 a);

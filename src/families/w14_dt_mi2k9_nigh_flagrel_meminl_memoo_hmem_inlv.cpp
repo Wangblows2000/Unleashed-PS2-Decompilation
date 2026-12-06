@@ -10,7 +10,7 @@
 // cleared; flag cleared). Members (destroyed in reverse): +0xC14 CStateMachine_EnmDarkFloatCannon (vptr +0, inline empty destructor) :
 // CD_008E44F0 (out of line, flags 0); +0xC6C CD_00388DD0 (out of line, flags -1); +0xC80 a handle holder whose inline
 // destructor releases its handle (+0x10) when func_002AF860(manager, handle) is true (func_002AFBD0; manager =
-// function-local static behind an inlined accessor, node D_00983530); +0xCF0 C_00866548 (vptr +0xC, inline empty
+// function-local static behind an inlined accessor, node D_00983530); +0xCF0 CVector_ENM_NIGH (vptr +0xC, inline empty
 // destructor). Class names are placeholders.
 // SYMBOL: __dt__18EnmDarkFloatCannonFv
 #include "common.h"
@@ -72,9 +72,9 @@ struct CStateMachine_EnmDarkFloatCannon : CD_008E44F0 {
 #endif
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     u8 unk0[0xC];
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
 struct UnkP_008E4680 {
@@ -108,7 +108,7 @@ struct EnmDarkFloatCannon : CD_008DE840 {
     u8 pad2[0xC6C - 0xC18];
     CD_00388DD0 mo;
     UnkH_008E4680 h;
-    C_00866548 mv;
+    CVector_ENM_NIGH mv;
     virtual ~EnmDarkFloatCannon();
 };
 EnmDarkFloatCannon::~EnmDarkFloatCannon() {

@@ -69,36 +69,36 @@ struct UnkSharedPtr {
 #endif
 extern "C" void func_001F9760(void* d, const void* s);
 extern "C" void func_001FA490(void* d, const void* s);
-class C_008621F8;
-extern "C" C_008621F8 func_008CF260(C_008621F8* d, const C_008621F8& v);
-class C_008621F8 {
+class CVector_ENM_DAY;
+extern "C" CVector_ENM_DAY func_008CF260(CVector_ENM_DAY* d, const CVector_ENM_DAY& v);
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    C_008621F8(const C_008621F8& o) { func_001F9760(this, &o); }
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    CVector_ENM_DAY(const CVector_ENM_DAY& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_DAY() {}
 };
 struct Q8ECDC0 { f32 x, y, z, w; Q8ECDC0() {} Q8ECDC0(const Q8ECDC0& o) { x = o.x; y = o.y; z = o.z; w = o.w; } Q8ECDC0& operator=(const Q8ECDC0& o) { x = o.x; y = o.y; z = o.z; w = o.w; return *this; } };
 struct M8ECDC0 { f32 m[16]; M8ECDC0() {} M8ECDC0(const M8ECDC0& o) { func_001FA490(this, &o); } M8ECDC0& operator=(const M8ECDC0& o) { func_001FA490(this, &o); return *this; } };
 extern "C" {
 M8ECDC0 func_001FA1B0(const Q8ECDC0& q);
-M8ECDC0 func_001FA410(const C_008621F8& v);
+M8ECDC0 func_001FA410(const CVector_ENM_DAY& v);
 M8ECDC0 func_001FA500(const M8ECDC0& a, const M8ECDC0& b);
 }
 inline M8ECDC0 operator*(const M8ECDC0& a, const M8ECDC0& b) { return func_001FA500(a, b); }
-struct XM8ECDC0 { M8ECDC0 m; XM8ECDC0(const Q8ECDC0& q, const C_008621F8& v) : m(func_001FA410(v) * func_001FA1B0(q)) {} };
+struct XM8ECDC0 { M8ECDC0 m; XM8ECDC0(const Q8ECDC0& q, const CVector_ENM_DAY& v) : m(func_001FA410(v) * func_001FA1B0(q)) {} };
 struct XF8ECDC0 {
     Q8ECDC0 q;
-    C_008621F8 v;
+    CVector_ENM_DAY v;
     XM8ECDC0 m;
-    XF8ECDC0(const Q8ECDC0& a, const C_008621F8& b) : q(a), v(b), m(q, v) {}
+    XF8ECDC0(const Q8ECDC0& a, const CVector_ENM_DAY& b) : q(a), v(b), m(q, v) {}
     XF8ECDC0& operator=(const XF8ECDC0& o) { q = o.q; func_008CF260(&v, o.v); m.m = o.m.m; return *this; }
 };
 class CC_002DAA20 {
 public:
     XF8ECDC0 xf;
-    C_008621F8 v60;
-    C_008621F8 v70;
+    CVector_ENM_DAY v60;
+    CVector_ENM_DAY v70;
     s32 w80;
     f32 f84;
     f32 f88;
@@ -122,7 +122,7 @@ struct O8ECDC0 {
     void* pD0;
     u8 padD4[0x4D0 - 0xD4];
     u8 m4D0[0x50];
-    C_008621F8 v520;
+    CVector_ENM_DAY v520;
     Q8ECDC0 q530;
     u8 pad540[0x9D8 - 0x540];
     f32 f9D8, f9DC, f9E0;
@@ -149,15 +149,15 @@ void func_00539F80(void* obj, void* dtor, void* chain);
 void* func_000D6BD0(unsigned int n);
 O8ECDC0* func_00164070(void* st);
 void func_00214DA0(void* p, M8ECDC0* m);
-C_008621F8 func_008D5DE0(const M8ECDC0& m, const C_008621F8& v);
-void func_001F92E0(C_008621F8* v, const C_008621F8& w);
+CVector_ENM_DAY func_008D5DE0(const M8ECDC0& m, const CVector_ENM_DAY& v);
+void func_001F92E0(CVector_ENM_DAY* v, const CVector_ENM_DAY& w);
 M8ECDC0 func_001F8A30(const Q8ECDC0& q);
-C_008621F8 func_001F9C80(const void* m);
-C_008621F8 func_008CF250(const C_008621F8& v, f32 f);
-void func_001F9D70(void* m, const C_008621F8& v);
+CVector_ENM_DAY func_001F9C80(const void* m);
+CVector_ENM_DAY func_008CF250(const CVector_ENM_DAY& v, f32 f);
+void func_001F9D70(void* m, const CVector_ENM_DAY& v);
 void func_001FA090(void* m, f32 a, f32 b, f32 c);
 s32 func_002AF780(void* e, s32 id, void* m, s32 b, s32 c);
-F3 func_001F97A0(const C_008621F8& v);
+F3 func_001F97A0(const CVector_ENM_DAY& v);
 s32 func_002C5D30(s32 id, W3 v, s32 a, s32 b, f32 f);
 u8 func_00278970(void* o, f32 a, f32 b, f32 c);
 f32 func_001640A0(void* st);
@@ -181,16 +181,16 @@ extern "C" void EnmMoleCannon_CStateAttack_vfunc05_ENM_DAY(St8ECDC0* st) {
     if (st->i64 == 0) {
         CC_002DAA20 p;
         Q8ECDC0 q(o->q530);
-        C_008621F8 pos(o->v520);
+        CVector_ENM_DAY pos(o->v520);
         M8ECDC0 mm;
         func_00214DA0(o->pD0, &mm);
-        C_008621F8 off(0.0f, o->pA3C->f54, o->pA3C->f58);
+        CVector_ENM_DAY off(0.0f, o->pA3C->f54, o->pA3C->f58);
         M8ECDC0 rot = func_001FA1B0(q);
         func_008CF260(&off, func_008D5DE0(rot, off));
         func_001F92E0(&pos, off);
         f32 sc = o->pA3C->f60;
         M8ECDC0 m(rot);
-        C_008621F8 fx(pos);
+        CVector_ENM_DAY fx(pos);
         func_001F92E0(&fx, func_008CF250(func_001F9C80(&func_001F8A30(q)), o->pA3C->f5C));
         func_001F9D70(&m, fx);
         func_001FA090(&m, sc, sc, sc);

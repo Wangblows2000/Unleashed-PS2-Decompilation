@@ -6,15 +6,15 @@
 // Family template (TENTATIVE): as w9_turn_toward_call, then unk2832 = unk2800 * scale and unk2840 = unk2808 * scale.
 // SYMBOL: func_008DF820
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
-C_00866548 func_008D2A00(void* target, void* pos);
-s32 func_008DF940(void* self, C_00866548* d);
+CVector_ENM_NIGH func_008D2A00(void* target, void* pos);
+s32 func_008DF940(void* self, CVector_ENM_NIGH* d);
 s32 func_008DF980(void* self, s32 cur, s32 want, s32 lim);
 void func_008DF9D0(void* self);
 }
@@ -23,7 +23,7 @@ struct W9TurnA {
     s32 angle;
 };
 extern "C" void func_008DF820(W9TurnA* self, void* target, s32 lim, f32 scale) {
-    C_00866548 d = func_008D2A00(target, (u8*)self + 0x520);
+    CVector_ENM_NIGH d = func_008D2A00(target, (u8*)self + 0x520);
     s32 want = func_008DF940(self, &d);
     self->angle += func_008DF980(self, self->angle, want, lim);
     func_008DF9D0(self);
@@ -37,15 +37,15 @@ extern "C" void func_008DF820(W9TurnA* self, void* target, s32 lim, f32 scale) {
 // Family template (TENTATIVE): as w9_turn_toward_call, then unk4240 = unk4208 * scale and unk4248 = unk4216 * scale.
 // SYMBOL: func_00912570
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
-C_00866548 func_008D2A00(void* target, void* pos);
-s32 func_00912690(void* self, C_00866548* d);
+CVector_ENM_NIGH func_008D2A00(void* target, void* pos);
+s32 func_00912690(void* self, CVector_ENM_NIGH* d);
 s32 func_009126D0(void* self, s32 cur, s32 want, s32 lim);
 void func_00912720(void* self);
 }
@@ -54,7 +54,7 @@ struct W9TurnA {
     s32 angle;
 };
 extern "C" void func_00912570(W9TurnA* self, void* target, s32 lim, f32 scale) {
-    C_00866548 d = func_008D2A00(target, (u8*)self + 0x520);
+    CVector_ENM_NIGH d = func_008D2A00(target, (u8*)self + 0x520);
     s32 want = func_00912690(self, &d);
     self->angle += func_009126D0(self, self->angle, want, lim);
     func_00912720(self);
@@ -68,15 +68,15 @@ extern "C" void func_00912570(W9TurnA* self, void* target, s32 lim, f32 scale) {
 // Family template (TENTATIVE): as w9_turn_toward_call, then unk3280 = unk3248 * scale and unk3288 = unk3256 * scale.
 // SYMBOL: func_00921750
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
-C_00866548 func_008D2A00(void* target, void* pos);
-s32 func_00921850(void* self, C_00866548* d);
+CVector_ENM_NIGH func_008D2A00(void* target, void* pos);
+s32 func_00921850(void* self, CVector_ENM_NIGH* d);
 s32 func_00921890(void* self, s32 cur, s32 want, s32 lim);
 void func_009218E0(void* self);
 }
@@ -85,7 +85,7 @@ struct W9TurnA {
     s32 angle;
 };
 extern "C" void func_00921750(W9TurnA* self, void* target, s32 lim, f32 scale) {
-    C_00866548 d = func_008D2A00(target, (u8*)self + 0x520);
+    CVector_ENM_NIGH d = func_008D2A00(target, (u8*)self + 0x520);
     s32 want = func_00921850(self, &d);
     self->angle += func_00921890(self, self->angle, want, lim);
     func_009218E0(self);

@@ -1,12 +1,12 @@
 #include "common.h"
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 struct F3_00922FD0 {
     f32 x, y, z;
-    F3_00922FD0(const C_008621F8& c) : x(c.x), y(c.y), z(c.z) {}
+    F3_00922FD0(const CVector_ENM_DAY& c) : x(c.x), y(c.y), z(c.z) {}
 };
 struct M_00922FD0 { f32 m[16]; M_00922FD0() {} };
 struct Mgr1_00922FD0 { u8 on; u8 pad[3]; void* impl; };
@@ -35,7 +35,7 @@ extern "C" void func_00539F80(void* obj, void* dtor, void* chain);
 extern "C" void func_002C5000(void* m, s32 id, s32 a, s32 b);
 extern "C" void func_002C6030(s32 id, s32 a, const void* p, s32 h, f32 f);
 extern "C" s32 func_002C5D30(s32 id, const void* p, s32 a, s32 b, f32 f);
-extern "C" C_008621F8 func_001F9D00(const M_00922FD0* m);
+extern "C" CVector_ENM_DAY func_001F9D00(const M_00922FD0* m);
 extern "C" void func_0039CCF0(void* p, void* name, M_00922FD0* m, s32 a);
 extern "C" M_00922FD0 func_001FA500(const M_00922FD0* a, const M_00922FD0* b);
 inline Mgr1_00922FD0* GetMgr1_00922FD0() {

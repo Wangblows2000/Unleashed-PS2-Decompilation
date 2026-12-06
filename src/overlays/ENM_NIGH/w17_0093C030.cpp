@@ -1,8 +1,8 @@
 /* w17: ENM_NIGH 0x0093C030, 260 bytes. Initialiser: run a helper with a global id, apply a vector copy of the member at +0x4D0 through a helper, look up two nodes, hand them to helpers and virtual methods, set two members to the address of the block at +0x5A0, call two more virtual methods, copy a float; roles TENTATIVE. */
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x; f32 y; f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct W17Self {
     u8 pad[0x1C];
@@ -10,8 +10,8 @@ struct W17Self {
 };
 extern "C" s32 D_00872A34;
 extern "C" void func_0093F540(W17Self* o, s32 a, s32 b);
-extern "C" C_00866548 func_001F9D00(void* p);
-extern "C" void func_00278330(W17Self* o, W17Self* o2, const C_00866548& v, void* p, f32 a, f32 b);
+extern "C" CVector_ENM_NIGH func_001F9D00(void* p);
+extern "C" void func_00278330(W17Self* o, W17Self* o2, const CVector_ENM_NIGH& v, void* p, f32 a, f32 b);
 extern "C" void* func_001F7C90(s32 a, s32 b);
 extern "C" void func_0093F3D0(W17Self* o, void* n);
 extern "C" void func_0093F6A0(W17Self* o, void* n);

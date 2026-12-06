@@ -1,10 +1,10 @@
 #include "common.h"
 extern "C" void func_001F9760(void* d, const void* s);
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8(const C_008621F8& o) { func_001F9760(this, &o); }
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const CVector_ENM_DAY& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_DAY() {}
 };
 struct M_00924270 { f32 m[16]; };
 struct Mgr1_00924270 { u8 on; u8 pad[3]; void* impl; };
@@ -34,10 +34,10 @@ public:
     s32 iAB0;
     s32 iAB4;
     u8 padAB8[0xCA0 - 0xAB8];
-    C_008621F8 vCA0;
+    CVector_ENM_DAY vCA0;
     u8 padCB0[0x10];
-    C_008621F8 vCC0;
-    C_008621F8 vCD0;
+    CVector_ENM_DAY vCC0;
+    CVector_ENM_DAY vCD0;
     u8 padCE0[0xD34 - 0xCE0];
     s32 iD34;
     s32 iD38;
@@ -54,15 +54,15 @@ extern "C" void func_002C2570(void* p, s32 f);
 extern "C" void func_00539F80(void* obj, void* dtor, void* chain);
 extern "C" void func_002C5000(void* m, s32 id, s32 a, s32 b);
 extern "C" s32 func_00920220(O_00924270* self, s32 a);
-extern "C" C_008621F8 func_008CF260(C_008621F8* a, const C_008621F8& b);
+extern "C" CVector_ENM_DAY func_008CF260(CVector_ENM_DAY* a, const CVector_ENM_DAY& b);
 extern "C" void func_0023AF90(O_00924270* self, s32 a, s32 b);
 extern "C" void func_0039CCF0(void* p, void* name, M_00924270* m, s32 a);
-extern "C" C_008621F8 func_001F9D00(const M_00924270* m);
+extern "C" CVector_ENM_DAY func_001F9D00(const M_00924270* m);
 extern "C" void func_00922DF0(O_00924270* self, s32 id);
 extern "C" void func_0039C9E0(void* p, s32 a, s32 b, s32 c, f32 f);
 extern "C" f32 func_0039C0D0(void* p);
 extern "C" void func_00926350(O_00924270* self, s32 s);
-extern "C" void func_0091FE20(O_00924270* self, C_008621F8 v, f32 f);
+extern "C" void func_0091FE20(O_00924270* self, CVector_ENM_DAY v, f32 f);
 inline Mgr1_00924270* GetMgr1_00924270() {
     if (!D_00873264) {
         if (!D_00873F94) {

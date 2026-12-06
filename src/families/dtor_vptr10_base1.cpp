@@ -15164,45 +15164,45 @@ struct boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateIdle : boost_detai
 boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateIdle::~boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateIdle() {}
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x00991A60 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086EEA0 (vtable 0086EEA0) deriving from C_0086F030
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CDarkGaiaSecondRockHitCam (vtable 0086EEA0) deriving from boost_detail_sp_counted_base_GAIA_2ND
 // (vtable 0086F030), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0086EEA0Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_CDarkGaiaSecondRockHitCamFv
 #include "common.h"
 #ifndef DEF_C_0086F030
 #define DEF_C_0086F030
-struct C_0086F030 {
+struct boost_detail_sp_counted_base_GAIA_2ND {
     u8 unk0[0x10];
-    virtual ~C_0086F030() {}
+    virtual ~boost_detail_sp_counted_base_GAIA_2ND() {}
 };
 #endif
-struct C_0086EEA0 : C_0086F030 {
-    virtual ~C_0086EEA0();
+struct boost_detail_sp_counted_impl_p_CDarkGaiaSecondRockHitCam : boost_detail_sp_counted_base_GAIA_2ND {
+    virtual ~boost_detail_sp_counted_impl_p_CDarkGaiaSecondRockHitCam();
 };
-C_0086EEA0::~C_0086EEA0() {}
+boost_detail_sp_counted_impl_p_CDarkGaiaSecondRockHitCam::~boost_detail_sp_counted_impl_p_CDarkGaiaSecondRockHitCam() {}
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x00991AC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086EEC0 (vtable 0086EEC0) deriving from C_0086F030
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CDarkGaiaSecondOpenEyeCam (vtable 0086EEC0) deriving from boost_detail_sp_counted_base_GAIA_2ND
 // (vtable 0086F030), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0086EEC0Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_CDarkGaiaSecondOpenEyeCamFv
 #include "common.h"
 #ifndef DEF_C_0086F030
 #define DEF_C_0086F030
-struct C_0086F030 {
+struct boost_detail_sp_counted_base_GAIA_2ND {
     u8 unk0[0x10];
-    virtual ~C_0086F030() {}
+    virtual ~boost_detail_sp_counted_base_GAIA_2ND() {}
 };
 #endif
-struct C_0086EEC0 : C_0086F030 {
-    virtual ~C_0086EEC0();
+struct boost_detail_sp_counted_impl_p_CDarkGaiaSecondOpenEyeCam : boost_detail_sp_counted_base_GAIA_2ND {
+    virtual ~boost_detail_sp_counted_impl_p_CDarkGaiaSecondOpenEyeCam();
 };
-C_0086EEC0::~C_0086EEC0() {}
+boost_detail_sp_counted_impl_p_CDarkGaiaSecondOpenEyeCam::~boost_detail_sp_counted_impl_p_CDarkGaiaSecondOpenEyeCam() {}
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x00991B20 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086EEE0 (vtable 0086EEE0) deriving from C_0086F030
+// Family template: MW C++ virtual destructor of a class C_0086EEE0 (vtable 0086EEE0) deriving from boost_detail_sp_counted_base_GAIA_2ND
 // (vtable 0086F030), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15210,18 +15210,18 @@ C_0086EEC0::~C_0086EEC0() {}
 #include "common.h"
 #ifndef DEF_C_0086F030
 #define DEF_C_0086F030
-struct C_0086F030 {
+struct boost_detail_sp_counted_base_GAIA_2ND {
     u8 unk0[0x10];
-    virtual ~C_0086F030() {}
+    virtual ~boost_detail_sp_counted_base_GAIA_2ND() {}
 };
 #endif
-struct C_0086EEE0 : C_0086F030 {
+struct C_0086EEE0 : boost_detail_sp_counted_base_GAIA_2ND {
     virtual ~C_0086EEE0();
 };
 C_0086EEE0::~C_0086EEE0() {}
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x00991B80 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086EF00 (vtable 0086EF00) deriving from C_0086F030
+// Family template: MW C++ virtual destructor of a class C_0086EF00 (vtable 0086EF00) deriving from boost_detail_sp_counted_base_GAIA_2ND
 // (vtable 0086F030), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15229,56 +15229,56 @@ C_0086EEE0::~C_0086EEE0() {}
 #include "common.h"
 #ifndef DEF_C_0086F030
 #define DEF_C_0086F030
-struct C_0086F030 {
+struct boost_detail_sp_counted_base_GAIA_2ND {
     u8 unk0[0x10];
-    virtual ~C_0086F030() {}
+    virtual ~boost_detail_sp_counted_base_GAIA_2ND() {}
 };
 #endif
-struct C_0086EF00 : C_0086F030 {
+struct C_0086EF00 : boost_detail_sp_counted_base_GAIA_2ND {
     virtual ~C_0086EF00();
 };
 C_0086EF00::~C_0086EF00() {}
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x00991BE0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086EF20 (vtable 0086EF20) deriving from C_0086F030
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSSonicFlyAtkStartCam (vtable 0086EF20) deriving from boost_detail_sp_counted_base_GAIA_2ND
 // (vtable 0086F030), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0086EF20Fv
+// SYMBOL: __dt__52boost_detail_sp_counted_impl_p_CSSonicFlyAtkStartCamFv
 #include "common.h"
 #ifndef DEF_C_0086F030
 #define DEF_C_0086F030
-struct C_0086F030 {
+struct boost_detail_sp_counted_base_GAIA_2ND {
     u8 unk0[0x10];
-    virtual ~C_0086F030() {}
+    virtual ~boost_detail_sp_counted_base_GAIA_2ND() {}
 };
 #endif
-struct C_0086EF20 : C_0086F030 {
-    virtual ~C_0086EF20();
+struct boost_detail_sp_counted_impl_p_CSSonicFlyAtkStartCam : boost_detail_sp_counted_base_GAIA_2ND {
+    virtual ~boost_detail_sp_counted_impl_p_CSSonicFlyAtkStartCam();
 };
-C_0086EF20::~C_0086EF20() {}
+boost_detail_sp_counted_impl_p_CSSonicFlyAtkStartCam::~boost_detail_sp_counted_impl_p_CSSonicFlyAtkStartCam() {}
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x00991C40 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086EF40 (vtable 0086EF40) deriving from C_0086F030
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSSonicFlyCam (vtable 0086EF40) deriving from boost_detail_sp_counted_base_GAIA_2ND
 // (vtable 0086F030), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0086EF40Fv
+// SYMBOL: __dt__44boost_detail_sp_counted_impl_p_CSSonicFlyCamFv
 #include "common.h"
 #ifndef DEF_C_0086F030
 #define DEF_C_0086F030
-struct C_0086F030 {
+struct boost_detail_sp_counted_base_GAIA_2ND {
     u8 unk0[0x10];
-    virtual ~C_0086F030() {}
+    virtual ~boost_detail_sp_counted_base_GAIA_2ND() {}
 };
 #endif
-struct C_0086EF40 : C_0086F030 {
-    virtual ~C_0086EF40();
+struct boost_detail_sp_counted_impl_p_CSSonicFlyCam : boost_detail_sp_counted_base_GAIA_2ND {
+    virtual ~boost_detail_sp_counted_impl_p_CSSonicFlyCam();
 };
-C_0086EF40::~C_0086EF40() {}
+boost_detail_sp_counted_impl_p_CSSonicFlyCam::~boost_detail_sp_counted_impl_p_CSSonicFlyCam() {}
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x009954C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086F1B0 (vtable 0086F1B0) deriving from C_0086F030
+// Family template: MW C++ virtual destructor of a class C_0086F1B0 (vtable 0086F1B0) deriving from boost_detail_sp_counted_base_GAIA_2ND
 // (vtable 0086F030), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15286,18 +15286,18 @@ C_0086EF40::~C_0086EF40() {}
 #include "common.h"
 #ifndef DEF_C_0086F030
 #define DEF_C_0086F030
-struct C_0086F030 {
+struct boost_detail_sp_counted_base_GAIA_2ND {
     u8 unk0[0x10];
-    virtual ~C_0086F030() {}
+    virtual ~boost_detail_sp_counted_base_GAIA_2ND() {}
 };
 #endif
-struct C_0086F1B0 : C_0086F030 {
+struct C_0086F1B0 : boost_detail_sp_counted_base_GAIA_2ND {
     virtual ~C_0086F1B0();
 };
 C_0086F1B0::~C_0086F1B0() {}
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x00995520 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086F1D0 (vtable 0086F1D0) deriving from C_0086F030
+// Family template: MW C++ virtual destructor of a class C_0086F1D0 (vtable 0086F1D0) deriving from boost_detail_sp_counted_base_GAIA_2ND
 // (vtable 0086F030), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15305,18 +15305,18 @@ C_0086F1B0::~C_0086F1B0() {}
 #include "common.h"
 #ifndef DEF_C_0086F030
 #define DEF_C_0086F030
-struct C_0086F030 {
+struct boost_detail_sp_counted_base_GAIA_2ND {
     u8 unk0[0x10];
-    virtual ~C_0086F030() {}
+    virtual ~boost_detail_sp_counted_base_GAIA_2ND() {}
 };
 #endif
-struct C_0086F1D0 : C_0086F030 {
+struct C_0086F1D0 : boost_detail_sp_counted_base_GAIA_2ND {
     virtual ~C_0086F1D0();
 };
 C_0086F1D0::~C_0086F1D0() {}
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x00995580 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086F1F0 (vtable 0086F1F0) deriving from C_0086F030
+// Family template: MW C++ virtual destructor of a class C_0086F1F0 (vtable 0086F1F0) deriving from boost_detail_sp_counted_base_GAIA_2ND
 // (vtable 0086F030), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15324,18 +15324,18 @@ C_0086F1D0::~C_0086F1D0() {}
 #include "common.h"
 #ifndef DEF_C_0086F030
 #define DEF_C_0086F030
-struct C_0086F030 {
+struct boost_detail_sp_counted_base_GAIA_2ND {
     u8 unk0[0x10];
-    virtual ~C_0086F030() {}
+    virtual ~boost_detail_sp_counted_base_GAIA_2ND() {}
 };
 #endif
-struct C_0086F1F0 : C_0086F030 {
+struct C_0086F1F0 : boost_detail_sp_counted_base_GAIA_2ND {
     virtual ~C_0086F1F0();
 };
 C_0086F1F0::~C_0086F1F0() {}
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x009955E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086F210 (vtable 0086F210) deriving from C_0086F030
+// Family template: MW C++ virtual destructor of a class C_0086F210 (vtable 0086F210) deriving from boost_detail_sp_counted_base_GAIA_2ND
 // (vtable 0086F030), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15343,18 +15343,18 @@ C_0086F1F0::~C_0086F1F0() {}
 #include "common.h"
 #ifndef DEF_C_0086F030
 #define DEF_C_0086F030
-struct C_0086F030 {
+struct boost_detail_sp_counted_base_GAIA_2ND {
     u8 unk0[0x10];
-    virtual ~C_0086F030() {}
+    virtual ~boost_detail_sp_counted_base_GAIA_2ND() {}
 };
 #endif
-struct C_0086F210 : C_0086F030 {
+struct C_0086F210 : boost_detail_sp_counted_base_GAIA_2ND {
     virtual ~C_0086F210();
 };
 C_0086F210::~C_0086F210() {}
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x00995640 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086F230 (vtable 0086F230) deriving from C_0086F030
+// Family template: MW C++ virtual destructor of a class C_0086F230 (vtable 0086F230) deriving from boost_detail_sp_counted_base_GAIA_2ND
 // (vtable 0086F030), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15362,18 +15362,18 @@ C_0086F210::~C_0086F210() {}
 #include "common.h"
 #ifndef DEF_C_0086F030
 #define DEF_C_0086F030
-struct C_0086F030 {
+struct boost_detail_sp_counted_base_GAIA_2ND {
     u8 unk0[0x10];
-    virtual ~C_0086F030() {}
+    virtual ~boost_detail_sp_counted_base_GAIA_2ND() {}
 };
 #endif
-struct C_0086F230 : C_0086F030 {
+struct C_0086F230 : boost_detail_sp_counted_base_GAIA_2ND {
     virtual ~C_0086F230();
 };
 C_0086F230::~C_0086F230() {}
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x009956A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateRoar (vtable 0086F250) deriving from C_0086F030
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateRoar (vtable 0086F250) deriving from boost_detail_sp_counted_base_GAIA_2ND
 // (vtable 0086F030), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15381,18 +15381,18 @@ C_0086F230::~C_0086F230() {}
 #include "common.h"
 #ifndef DEF_C_0086F030
 #define DEF_C_0086F030
-struct C_0086F030 {
+struct boost_detail_sp_counted_base_GAIA_2ND {
     u8 unk0[0x10];
-    virtual ~C_0086F030() {}
+    virtual ~boost_detail_sp_counted_base_GAIA_2ND() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateRoar : C_0086F030 {
+struct boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateRoar : boost_detail_sp_counted_base_GAIA_2ND {
     virtual ~boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateRoar();
 };
 boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateRoar::~boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateRoar() {}
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x00995700 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateDie (vtable 0086F270) deriving from C_0086F030
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateDie (vtable 0086F270) deriving from boost_detail_sp_counted_base_GAIA_2ND
 // (vtable 0086F030), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15400,18 +15400,18 @@ boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateRoar::~boost_detail_sp_c
 #include "common.h"
 #ifndef DEF_C_0086F030
 #define DEF_C_0086F030
-struct C_0086F030 {
+struct boost_detail_sp_counted_base_GAIA_2ND {
     u8 unk0[0x10];
-    virtual ~C_0086F030() {}
+    virtual ~boost_detail_sp_counted_base_GAIA_2ND() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateDie : C_0086F030 {
+struct boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateDie : boost_detail_sp_counted_base_GAIA_2ND {
     virtual ~boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateDie();
 };
 boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateDie::~boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateDie() {}
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x00995760 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHit (vtable 0086F290) deriving from C_0086F030
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHit (vtable 0086F290) deriving from boost_detail_sp_counted_base_GAIA_2ND
 // (vtable 0086F030), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15419,18 +15419,18 @@ boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateDie::~boost_detail_sp_co
 #include "common.h"
 #ifndef DEF_C_0086F030
 #define DEF_C_0086F030
-struct C_0086F030 {
+struct boost_detail_sp_counted_base_GAIA_2ND {
     u8 unk0[0x10];
-    virtual ~C_0086F030() {}
+    virtual ~boost_detail_sp_counted_base_GAIA_2ND() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHit : C_0086F030 {
+struct boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHit : boost_detail_sp_counted_base_GAIA_2ND {
     virtual ~boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHit();
 };
 boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHit::~boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHit() {}
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x009957C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHitFront (vtable 0086F2B0) deriving from C_0086F030
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHitFront (vtable 0086F2B0) deriving from boost_detail_sp_counted_base_GAIA_2ND
 // (vtable 0086F030), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15438,18 +15438,18 @@ boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHit::~boost_detail_
 #include "common.h"
 #ifndef DEF_C_0086F030
 #define DEF_C_0086F030
-struct C_0086F030 {
+struct boost_detail_sp_counted_base_GAIA_2ND {
     u8 unk0[0x10];
-    virtual ~C_0086F030() {}
+    virtual ~boost_detail_sp_counted_base_GAIA_2ND() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHitFront : C_0086F030 {
+struct boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHitFront : boost_detail_sp_counted_base_GAIA_2ND {
     virtual ~boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHitFront();
 };
 boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHitFront::~boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHitFront() {}
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x00995820 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086F2D0 (vtable 0086F2D0) deriving from C_0086F030
+// Family template: MW C++ virtual destructor of a class C_0086F2D0 (vtable 0086F2D0) deriving from boost_detail_sp_counted_base_GAIA_2ND
 // (vtable 0086F030), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15457,18 +15457,18 @@ boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHitFront::~boost_de
 #include "common.h"
 #ifndef DEF_C_0086F030
 #define DEF_C_0086F030
-struct C_0086F030 {
+struct boost_detail_sp_counted_base_GAIA_2ND {
     u8 unk0[0x10];
-    virtual ~C_0086F030() {}
+    virtual ~boost_detail_sp_counted_base_GAIA_2ND() {}
 };
 #endif
-struct C_0086F2D0 : C_0086F030 {
+struct C_0086F2D0 : boost_detail_sp_counted_base_GAIA_2ND {
     virtual ~C_0086F2D0();
 };
 C_0086F2D0::~C_0086F2D0() {}
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x00995880 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086F2F0 (vtable 0086F2F0) deriving from C_0086F030
+// Family template: MW C++ virtual destructor of a class C_0086F2F0 (vtable 0086F2F0) deriving from boost_detail_sp_counted_base_GAIA_2ND
 // (vtable 0086F030), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15476,18 +15476,18 @@ C_0086F2D0::~C_0086F2D0() {}
 #include "common.h"
 #ifndef DEF_C_0086F030
 #define DEF_C_0086F030
-struct C_0086F030 {
+struct boost_detail_sp_counted_base_GAIA_2ND {
     u8 unk0[0x10];
-    virtual ~C_0086F030() {}
+    virtual ~boost_detail_sp_counted_base_GAIA_2ND() {}
 };
 #endif
-struct C_0086F2F0 : C_0086F030 {
+struct C_0086F2F0 : boost_detail_sp_counted_base_GAIA_2ND {
     virtual ~C_0086F2F0();
 };
 C_0086F2F0::~C_0086F2F0() {}
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x009958E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateAtkWait (vtable 0086F310) deriving from C_0086F030
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateAtkWait (vtable 0086F310) deriving from boost_detail_sp_counted_base_GAIA_2ND
 // (vtable 0086F030), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15495,18 +15495,18 @@ C_0086F2F0::~C_0086F2F0() {}
 #include "common.h"
 #ifndef DEF_C_0086F030
 #define DEF_C_0086F030
-struct C_0086F030 {
+struct boost_detail_sp_counted_base_GAIA_2ND {
     u8 unk0[0x10];
-    virtual ~C_0086F030() {}
+    virtual ~boost_detail_sp_counted_base_GAIA_2ND() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateAtkWait : C_0086F030 {
+struct boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateAtkWait : boost_detail_sp_counted_base_GAIA_2ND {
     virtual ~boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateAtkWait();
 };
 boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateAtkWait::~boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateAtkWait() {}
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x00995940 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateWait (vtable 0086F330) deriving from C_0086F030
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateWait (vtable 0086F330) deriving from boost_detail_sp_counted_base_GAIA_2ND
 // (vtable 0086F030), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15514,18 +15514,18 @@ boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateAtkWait::~boost_detail_s
 #include "common.h"
 #ifndef DEF_C_0086F030
 #define DEF_C_0086F030
-struct C_0086F030 {
+struct boost_detail_sp_counted_base_GAIA_2ND {
     u8 unk0[0x10];
-    virtual ~C_0086F030() {}
+    virtual ~boost_detail_sp_counted_base_GAIA_2ND() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateWait : C_0086F030 {
+struct boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateWait : boost_detail_sp_counted_base_GAIA_2ND {
     virtual ~boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateWait();
 };
 boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateWait::~boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateWait() {}
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x009959A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0086F350 (vtable 0086F350) deriving from C_0086F030
+// Family template: MW C++ virtual destructor of a class C_0086F350 (vtable 0086F350) deriving from boost_detail_sp_counted_base_GAIA_2ND
 // (vtable 0086F030), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15533,18 +15533,18 @@ boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateWait::~boost_detail_sp_c
 #include "common.h"
 #ifndef DEF_C_0086F030
 #define DEF_C_0086F030
-struct C_0086F030 {
+struct boost_detail_sp_counted_base_GAIA_2ND {
     u8 unk0[0x10];
-    virtual ~C_0086F030() {}
+    virtual ~boost_detail_sp_counted_base_GAIA_2ND() {}
 };
 #endif
-struct C_0086F350 : C_0086F030 {
+struct C_0086F350 : boost_detail_sp_counted_base_GAIA_2ND {
     virtual ~C_0086F350();
 };
 C_0086F350::~C_0086F350() {}
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x00995A00 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgSetDeadHeight (vtable 0086F380) deriving from C_0086F030
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgSetDeadHeight (vtable 0086F380) deriving from boost_detail_sp_counted_base_GAIA_2ND
 // (vtable 0086F030), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -15552,12 +15552,12 @@ C_0086F350::~C_0086F350() {}
 #include "common.h"
 #ifndef DEF_C_0086F030
 #define DEF_C_0086F030
-struct C_0086F030 {
+struct boost_detail_sp_counted_base_GAIA_2ND {
     u8 unk0[0x10];
-    virtual ~C_0086F030() {}
+    virtual ~boost_detail_sp_counted_base_GAIA_2ND() {}
 };
 #endif
-struct boost_detail_sp_counted_impl_p_Message_MsgSetDeadHeight : C_0086F030 {
+struct boost_detail_sp_counted_impl_p_Message_MsgSetDeadHeight : boost_detail_sp_counted_base_GAIA_2ND {
     virtual ~boost_detail_sp_counted_impl_p_Message_MsgSetDeadHeight();
 };
 boost_detail_sp_counted_impl_p_Message_MsgSetDeadHeight::~boost_detail_sp_counted_impl_p_Message_MsgSetDeadHeight() {}

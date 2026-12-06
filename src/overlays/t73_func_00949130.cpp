@@ -3,12 +3,12 @@
 #include "common.h"
 extern "C" void func_001F9760(void* d, const void* s);
 extern "C" void func_001F94C0(void* d);
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548() { func_001F94C0(this); }
-    C_00866548(const C_00866548& o) { func_001F9760(this, &o); }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH() { func_001F94C0(this); }
+    CVector_ENM_NIGH(const CVector_ENM_NIGH& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct CC_001FA490 {
     u32 m[16];
@@ -25,11 +25,11 @@ public:
     virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23();
     virtual void* v24();
     char pad20[0x520 - 0x20];
-    C_00866548 v520;
+    CVector_ENM_NIGH v520;
     char pad530[0xCB0 - 0x530];
-    C_00866548 vCB0;
+    CVector_ENM_NIGH vCB0;
     char padCC0[0xCD0 - 0xCC0];
-    C_00866548 vCD0;
+    CVector_ENM_NIGH vCD0;
     char padCE0[0xD34 - 0xCE0];
     s32 iD34;
     char padD38[0xD58 - 0xD38];
@@ -56,33 +56,33 @@ Owner_00949130* func_00164070();
 f32* func_00164090(T_00949130* s);
 s32 func_002F9570();
 void func_0091CB80(Owner_00949130* o, const char* n);
-C_00866548 func_00922820(Owner_00949130* o);
+CVector_ENM_NIGH func_00922820(Owner_00949130* o);
 char* func_002EF9B0();
-s32 func_00921960(Owner_00949130* o, C_00866548* v, f32 f);
-C_00866548 func_008D2A00(const C_00866548& a, const C_00866548& b);
-s32 func_00279020(Owner_00949130* o, const C_00866548& v);
+s32 func_00921960(Owner_00949130* o, CVector_ENM_NIGH* v, f32 f);
+CVector_ENM_NIGH func_008D2A00(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
+s32 func_00279020(Owner_00949130* o, const CVector_ENM_NIGH& v);
 s32 func_00921890(Owner_00949130* o, s32 a, s32 b, s32 c);
 void func_009218E0(Owner_00949130* o);
-void func_00921750(Owner_00949130* o, C_00866548* v, s32 a, f32 f);
+void func_00921750(Owner_00949130* o, CVector_ENM_NIGH* v, s32 a, f32 f);
 void func_0091D790(Owner_00949130* o, s32 a, s32 b, s32 c, s32 d, f32 f);
 s32 func_00922910(Owner_00949130* o);
 CC_001FA490 func_00922840(Owner_00949130* o);
-C_00866548 func_001F9C80(const CC_001FA490& m);
-f32 func_001F96E0(const C_00866548& a, const C_00866548& b);
+CVector_ENM_NIGH func_001F9C80(const CC_001FA490& m);
+f32 func_001F96E0(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
 double func_00688688(f32 f);
 s32 func_00539590(double a, double b);
 s32 func_005395E0(double a, double b);
-C_00866548 func_008DB220(const C_00866548& a, const C_00866548& b);
-f32 func_001F94F0(const C_00866548& a, const C_00866548& b);
+CVector_ENM_NIGH func_008DB220(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
+f32 func_001F94F0(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
 s32 func_009222D0(Owner_00949130* o, const CC_001FA490& m, s32 a, s32 b, f32 f);
 CC_001FA490 func_001FA490(const void* src);
-C_00866548 func_001F9C90(const void* m);
-C_00866548 func_001F9CA0(const void* m);
-C_00866548 func_008D0250(C_00866548& d, const C_00866548& s);
-void Vec3_Normalize(C_00866548& v);
-void func_001F94D0(C_00866548& v, f32 f);
-C_00866548 func_008D1D10(const C_00866548& a, const C_00866548& b);
-C_00866548 func_008D29C0(const C_00866548& v);
+CVector_ENM_NIGH func_001F9C90(const void* m);
+CVector_ENM_NIGH func_001F9CA0(const void* m);
+CVector_ENM_NIGH func_008D0250(CVector_ENM_NIGH& d, const CVector_ENM_NIGH& s);
+void Vec3_Normalize(CVector_ENM_NIGH& v);
+void func_001F94D0(CVector_ENM_NIGH& v, f32 f);
+CVector_ENM_NIGH func_008D1D10(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
+CVector_ENM_NIGH func_008D29C0(const CVector_ENM_NIGH& v);
 }
 extern "C" void EnmCureMaster_CStateKamae_vfunc05_ENM_NIGH(T_00949130* s) {
     Owner_00949130* o = func_00164070();
@@ -91,9 +91,9 @@ extern "C" void EnmCureMaster_CStateKamae_vfunc05_ENM_NIGH(T_00949130* s) {
         return;
     }
     f32 dt = D_0087006C * *func_00164090(s);
-    C_00866548 a;
-    C_00866548 t = func_00922820(o);
-    C_00866548 p(o->v520);
+    CVector_ENM_NIGH a;
+    CVector_ENM_NIGH t = func_00922820(o);
+    CVector_ENM_NIGH p(o->v520);
     s->f64 += dt;
     if (s->f64 > o->fD58) {
         if (func_00921960(o, &t, *(f32*)(func_002EF9B0() + 0x18)) == 1) {
@@ -128,9 +128,9 @@ extern "C" void EnmCureMaster_CStateKamae_vfunc05_ENM_NIGH(T_00949130* s) {
             return;
         }
         if (func_00922910(o)) {
-            C_00866548 f = func_001F9C80(func_00922840(o));
+            CVector_ENM_NIGH f = func_001F9C80(func_00922840(o));
             if (func_00539590(func_00688688(func_001F96E0(o->vCB0, f)), -0.3)) {
-                C_00866548 c = func_008DB220(o->vCB0, f);
+                CVector_ENM_NIGH c = func_008DB220(o->vCB0, f);
                 if (c.y < 0.0f) {
                     s->i6C = 1;
                 } else {
@@ -157,8 +157,8 @@ extern "C" void EnmCureMaster_CStateKamae_vfunc05_ENM_NIGH(T_00949130* s) {
         }
         break;
     case 2: {
-        C_00866548 d = func_008D2A00(t, p);
-        C_00866548 e;
+        CVector_ENM_NIGH d = func_008D2A00(t, p);
+        CVector_ENM_NIGH e;
         if (s->i6C) {
             func_008D0250(e, func_001F9C90(o->v24()));
         } else {
@@ -172,7 +172,7 @@ extern "C" void EnmCureMaster_CStateKamae_vfunc05_ENM_NIGH(T_00949130* s) {
         o->vCD0.x = d.x * sp;
         o->vCD0.z = d.z * sp;
         if (func_00922910(o)) {
-            C_00866548 f = func_001F9C80(func_00922840(o));
+            CVector_ENM_NIGH f = func_001F9C80(func_00922840(o));
             if (func_005395E0(func_00688688(func_001F96E0(o->vCB0, f)), 0.2)) {
                 func_0091D790(o, 0x1C, 1, 0, 0, 0.2f);
                 s->state = 1;
@@ -181,7 +181,7 @@ extern "C" void EnmCureMaster_CStateKamae_vfunc05_ENM_NIGH(T_00949130* s) {
         break;
     }
     case 0x14: {
-        C_00866548 n = func_008D29C0(o->vCB0);
+        CVector_ENM_NIGH n = func_008D29C0(o->vCB0);
         o->vCD0.x = n.x * *(f32*)(func_002EF9B0() + 0x10);
         o->vCD0.z = n.z * *(f32*)(func_002EF9B0() + 0x10);
         if (func_00921960(o, &t, *(f32*)(func_002EF9B0() + 0x18)) == 1) {

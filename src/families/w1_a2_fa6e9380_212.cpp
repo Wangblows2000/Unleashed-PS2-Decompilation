@@ -206,38 +206,38 @@ struct CStateMachine_EnmDarkFloatNormal_CState : CD_008E2AE0 {
 #endif
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
-struct C_00866548 {
+struct CVector_ENM_NIGH {
 #if (172) - (160) > 0
     u8 pad1[(172) - (160)];
 #endif
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
-struct C_00866548 {
+struct CVector_ENM_NIGH {
 #if (156) - (144) > 0
     u8 pad1[(156) - (144)];
 #endif
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
-struct C_00866548 {
+struct CVector_ENM_NIGH {
 #if (140) - (128) > 0
     u8 pad1[(140) - (128)];
 #endif
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
-struct C_00866548 {
+struct CVector_ENM_NIGH {
 #if (124) - (112) > 0
     u8 pad1[(124) - (112)];
 #endif
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
 #ifndef DEF_C_00866B20
@@ -247,19 +247,19 @@ struct EnmDarkFloatNormal_CStateFindMoveJump : CStateMachine_EnmDarkFloatNormal_
 #if (112) - (0 + 4) > 0
     u8 pad2[(112) - (0 + 4)];
 #endif
-    C_00866548 m4;
+    CVector_ENM_NIGH m4;
 #if (128) - (124 + 4) > 0
     u8 pad3[(128) - (124 + 4)];
 #endif
-    C_00866548 m3;
+    CVector_ENM_NIGH m3;
 #if (144) - (140 + 4) > 0
     u8 pad4[(144) - (140 + 4)];
 #endif
-    C_00866548 m2;
+    CVector_ENM_NIGH m2;
 #if (160) - (156 + 4) > 0
     u8 pad5[(160) - (156 + 4)];
 #endif
-    C_00866548 m1;
+    CVector_ENM_NIGH m1;
 };
 #endif
 EnmDarkFloatNormal_CStateFindMoveJump::~EnmDarkFloatNormal_CStateFindMoveJump() {}
@@ -294,38 +294,38 @@ struct CStateMachine_EnmDarkFloatCannon_CState : CD_008E2AE0 {
 #endif
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
-struct C_00866548 {
+struct CVector_ENM_NIGH {
 #if (172) - (160) > 0
     u8 pad1[(172) - (160)];
 #endif
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
-struct C_00866548 {
+struct CVector_ENM_NIGH {
 #if (156) - (144) > 0
     u8 pad1[(156) - (144)];
 #endif
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
-struct C_00866548 {
+struct CVector_ENM_NIGH {
 #if (140) - (128) > 0
     u8 pad1[(140) - (128)];
 #endif
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
-struct C_00866548 {
+struct CVector_ENM_NIGH {
 #if (124) - (112) > 0
     u8 pad1[(124) - (112)];
 #endif
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
 #ifndef DEF_C_008670C0
@@ -335,19 +335,19 @@ struct EnmDarkFloatCannon_CStateFindMoveJump : CStateMachine_EnmDarkFloatCannon_
 #if (112) - (0 + 4) > 0
     u8 pad2[(112) - (0 + 4)];
 #endif
-    C_00866548 m4;
+    CVector_ENM_NIGH m4;
 #if (128) - (124 + 4) > 0
     u8 pad3[(128) - (124 + 4)];
 #endif
-    C_00866548 m3;
+    CVector_ENM_NIGH m3;
 #if (144) - (140 + 4) > 0
     u8 pad4[(144) - (140 + 4)];
 #endif
-    C_00866548 m2;
+    CVector_ENM_NIGH m2;
 #if (160) - (156 + 4) > 0
     u8 pad5[(160) - (156 + 4)];
 #endif
-    C_00866548 m1;
+    CVector_ENM_NIGH m1;
 };
 #endif
 EnmDarkFloatCannon_CStateFindMoveJump::~EnmDarkFloatCannon_CStateFindMoveJump() {}
@@ -382,38 +382,38 @@ struct CStateMachine_EnmKillerBee_CState : CD_008E2AE0 {
 #endif
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
-struct C_00866548 {
+struct CVector_ENM_NIGH {
 #if (172) - (160) > 0
     u8 pad1[(172) - (160)];
 #endif
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
-struct C_00866548 {
+struct CVector_ENM_NIGH {
 #if (156) - (144) > 0
     u8 pad1[(156) - (144)];
 #endif
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
-struct C_00866548 {
+struct CVector_ENM_NIGH {
 #if (140) - (128) > 0
     u8 pad1[(140) - (128)];
 #endif
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
-struct C_00866548 {
+struct CVector_ENM_NIGH {
 #if (124) - (112) > 0
     u8 pad1[(124) - (112)];
 #endif
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
 #ifndef DEF_C_008677C0
@@ -423,19 +423,19 @@ struct EnmKillerBee_CStateFindMoveJump : CStateMachine_EnmKillerBee_CState {
 #if (112) - (0 + 4) > 0
     u8 pad2[(112) - (0 + 4)];
 #endif
-    C_00866548 m4;
+    CVector_ENM_NIGH m4;
 #if (128) - (124 + 4) > 0
     u8 pad3[(128) - (124 + 4)];
 #endif
-    C_00866548 m3;
+    CVector_ENM_NIGH m3;
 #if (144) - (140 + 4) > 0
     u8 pad4[(144) - (140 + 4)];
 #endif
-    C_00866548 m2;
+    CVector_ENM_NIGH m2;
 #if (160) - (156 + 4) > 0
     u8 pad5[(160) - (156 + 4)];
 #endif
-    C_00866548 m1;
+    CVector_ENM_NIGH m1;
 };
 #endif
 EnmKillerBee_CStateFindMoveJump::~EnmKillerBee_CStateFindMoveJump() {}
@@ -470,38 +470,38 @@ struct CStateMachine_EnmThunderFloat_CState : CD_008E2AE0 {
 #endif
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
-struct C_00866548 {
+struct CVector_ENM_NIGH {
 #if (172) - (160) > 0
     u8 pad1[(172) - (160)];
 #endif
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
-struct C_00866548 {
+struct CVector_ENM_NIGH {
 #if (156) - (144) > 0
     u8 pad1[(156) - (144)];
 #endif
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
-struct C_00866548 {
+struct CVector_ENM_NIGH {
 #if (140) - (128) > 0
     u8 pad1[(140) - (128)];
 #endif
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
-struct C_00866548 {
+struct CVector_ENM_NIGH {
 #if (124) - (112) > 0
     u8 pad1[(124) - (112)];
 #endif
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
 #ifndef DEF_C_00867BE0
@@ -511,19 +511,19 @@ struct EnmThunderFloat_CStateFindMoveJump : CStateMachine_EnmThunderFloat_CState
 #if (112) - (0 + 4) > 0
     u8 pad2[(112) - (0 + 4)];
 #endif
-    C_00866548 m4;
+    CVector_ENM_NIGH m4;
 #if (128) - (124 + 4) > 0
     u8 pad3[(128) - (124 + 4)];
 #endif
-    C_00866548 m3;
+    CVector_ENM_NIGH m3;
 #if (144) - (140 + 4) > 0
     u8 pad4[(144) - (140 + 4)];
 #endif
-    C_00866548 m2;
+    CVector_ENM_NIGH m2;
 #if (160) - (156 + 4) > 0
     u8 pad5[(160) - (156 + 4)];
 #endif
-    C_00866548 m1;
+    CVector_ENM_NIGH m1;
 };
 #endif
 EnmThunderFloat_CStateFindMoveJump::~EnmThunderFloat_CStateFindMoveJump() {}

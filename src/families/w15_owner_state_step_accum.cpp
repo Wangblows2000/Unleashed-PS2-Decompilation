@@ -4,19 +4,19 @@
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00904630 (148 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: o = func_00164070(); virtual slot 26 of o (vptr +0x1C) with (0.2f, 18, 0, 0);
-// t = func_008D0AE0(o + 2976, o + 1312) (C_008621F8 by value); o->word1352 += func_00279060(o, o->word1352,
+// t = func_008D0AE0(o + 2976, o + 1312) (CVector_ENM_DAY by value); o->word1352 += func_00279060(o, o->word1352,
 // func_00279020(o, &t), 0x8000); func_008F3430(o). Seed ENM_DAY 0x00904630. Names UNKNOWN.
-// C_008621F8 is the vector class (vtable C_008621F8 in ENM_DAY/main; overlays carry their own copy).
+// CVector_ENM_DAY is the vector class (vtable CVector_ENM_DAY in ENM_DAY/main; overlays carry their own copy).
 // SYMBOL: EnmEggFighterSpring_CStateKnockBack_vfunc04_ENM_DAY
 #include "common.h"
 #ifndef DEF_C_008621F8
 #define DEF_C_008621F8
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x;
     f32 y;
     f32 z;
-    C_008621F8(const C_008621F8& o);
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const CVector_ENM_DAY& o);
+    virtual ~CVector_ENM_DAY() {}
 };
 #endif
 struct W15NpBase1C_00904630 { u8 pad[0x1C]; };
@@ -28,15 +28,15 @@ struct W15Enemy_00904630 : W15NpBase1C_00904630 {
     virtual void v24(); virtual void v25(); virtual void v26(f32 t, s32 a, s32 b, s32 c);
 };
 extern "C" W15Enemy_00904630* func_00164070();
-extern "C" C_008621F8 func_008D0AE0(void* a, void* b);
-extern "C" s32 func_00279020(void* o, C_008621F8* v);
+extern "C" CVector_ENM_DAY func_008D0AE0(void* a, void* b);
+extern "C" s32 func_00279020(void* o, CVector_ENM_DAY* v);
 extern "C" s32 func_00279060(void* o, s32 cur, s32 target, s32 step);
 extern "C" void func_008F3430(void* o);
 struct W15Acc_00904630 { u8 pad[1352]; s32 w; };
 extern "C" void EnmEggFighterSpring_CStateKnockBack_vfunc04_ENM_DAY() {
     W15Enemy_00904630* o = func_00164070();
     o->v26(0.2f, 18, 0, 0);
-    C_008621F8 t = func_008D0AE0((u8*)o + 2976, (u8*)o + 1312);
+    CVector_ENM_DAY t = func_008D0AE0((u8*)o + 2976, (u8*)o + 1312);
     W15Acc_00904630* a = (W15Acc_00904630*)o;
     a->w += func_00279060(o, a->w, func_00279020(o, &t), 0x8000);
     func_008F3430(o);

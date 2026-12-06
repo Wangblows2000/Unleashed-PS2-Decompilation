@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" void func_000D6C10(void* p);
 typedef void (*DtorFn)(char*, s32);
-extern "C" void func_00539630(char* p, s32 flag) {
+extern "C" void __destroy_new_array(char* p, s32 flag) {
     if (p) {
         if (flag) {
             DtorFn d = *(DtorFn*)(p - 0x8);
@@ -14,3 +14,4 @@ extern "C" void func_00539630(char* p, s32 flag) {
         func_000D6C10(p - 0x10);
     }
 }
+/* __destroy_new_array was func_00539630 (address 0x00539630); name from config/symbols.txt (MW runtime). */

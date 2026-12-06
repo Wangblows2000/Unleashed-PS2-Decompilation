@@ -2,7 +2,7 @@
  "template": "src/templates/w10_sp_new_L3_m60m70.cpp",
  "template_sha256": "6baf30aa5dda0df1c812a0438ea913effabb52729408d914c601a6a0a2fb0f1d",
  "generated_source": "src/families/w10_sp_new_L3_m60m70.cpp",
- "generated_source_sha256": "cfe0f9d0354d750311df281eda1bb835c1266e7953bc3b8b02f904d488c3f259",
+ "generated_source_sha256": "e1c5cf461f64f3d4015993883763ce7f9f144ed4460f36f2ab7a37f1fbb0ad31",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -24,7 +24,7 @@
    "symbols": {
     "__ct__11CC_00163E30Fv": "0x00163E30",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "__vt__21std_bad_alloc_ENM_DAY": "0x00862320",
     "__vt__21std_exception_ENM_DAY": "0x00862330",
     "__vt__25EnmSpinnerBase_CStateMove": "0x00862D30",
@@ -53,7 +53,7 @@
    "symbols": {
     "__ct__11CC_00163E30Fv": "0x00163E30",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "__vt__21std_bad_alloc_ENM_DAY": "0x00862320",
     "__vt__21std_exception_ENM_DAY": "0x00862330",
     "__vt__25EnmSpinnerBase_CStateBlow": "0x00862B90",

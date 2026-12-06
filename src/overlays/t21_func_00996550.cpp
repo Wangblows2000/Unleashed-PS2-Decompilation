@@ -26,13 +26,13 @@ static inline void* Mgr2() {
     }
     return D_00873234;
 }
-struct C_0086CAC8 {
+struct CVector_MORAY {
     f32 x, y, z;
-    virtual ~C_0086CAC8() {}
+    virtual ~CVector_MORAY() {}
     virtual void unk_v1();
 };
 struct M { u8 b[0x40]; };
-extern "C" C_0086CAC8 func_001F9D00(const M&);
+extern "C" CVector_MORAY func_001F9D00(const M&);
 struct S {
     u8 p0[4]; u16 u4;
     u8 p6[0xC0 - 0x6]; M uC0;

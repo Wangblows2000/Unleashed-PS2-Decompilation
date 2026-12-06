@@ -1,12 +1,12 @@
 #include "common.h"
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548(const C_00866548& o);
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(const CVector_ENM_NIGH& o);
+    virtual ~CVector_ENM_NIGH() {}
 };
-extern "C" void func_001F9760(C_00866548* d, const C_00866548* s);
-inline C_00866548::C_00866548(const C_00866548& o) { func_001F9760(this, &o); }
+extern "C" void func_001F9760(CVector_ENM_NIGH* d, const CVector_ENM_NIGH* s);
+inline CVector_ENM_NIGH::CVector_ENM_NIGH(const CVector_ENM_NIGH& o) { func_001F9760(this, &o); }
 extern "C" void func_001FA490(void* d, const void* s);
 struct Mtx {
     u8 b[0x40];
@@ -26,7 +26,7 @@ struct M { u8 pad[0x110]; f32 f110; u8 p114[0x128 - 0x114]; s32 f128; };
 class O : public UnkVirt_0090DB20 {
 public:
     char p0[0x520 - 0x20];
-    C_00866548 v520;
+    CVector_ENM_NIGH v520;
     char p1[0x594 - 0x530]; M* f594;
     char p2[0xCC4 - 0x598]; s32 fCC4;
     char p3[0xCF0 - 0xCC8]; f32 fCF0; f32 fCF4; f32 fCF8;
@@ -55,13 +55,13 @@ s32 func_00405D70(s32 a);
 void func_0090A1C0(O* o, s32 a);
 G* func_002EE080();
 void func_00909450(O* o, void* p);
-s32 func_00909790(O* o, C_00866548* v);
+s32 func_00909790(O* o, CVector_ENM_NIGH* v);
 s32 func_009097D0(O* o, s32 a, s32 b, s32 c);
 void func_00909820(O* o);
 }
-extern "C" C_00866548 func_009098F0(O* o);
-extern "C" C_00866548 func_008D2A00(const C_00866548& a, const C_00866548& b);
-extern "C" f32 func_001F93A0(C_00866548* v);
+extern "C" CVector_ENM_NIGH func_009098F0(O* o);
+extern "C" CVector_ENM_NIGH func_008D2A00(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
+extern "C" f32 func_001F93A0(CVector_ENM_NIGH* v);
 static inline void* Reg() {
     if (!D_00873234) {
         if (!D_00874144) {
@@ -92,13 +92,13 @@ extern "C" void EnmBigMother_CStateChase_vfunc05_ENM_NIGH(St* st) {
         func_0090A1C0(o, 0x3CAE);
         st->f5C++;
     }
-    C_00866548 w = func_008D2A00(func_009098F0(o), o->v520);
+    CVector_ENM_NIGH w = func_008D2A00(func_009098F0(o), o->v520);
     f32 d = func_001F93A0(&w);
     if (d < func_002EE080()->f30) {
         func_00909450(o, D_00978AC8);
         return;
     }
-    C_00866548 c(w);
+    CVector_ENM_NIGH c(w);
     h = func_00909790(o, &c);
     o->fD80 += func_009097D0(o, o->fD80, h, (s32)func_002EE080()->f14);
     func_00909820(o);

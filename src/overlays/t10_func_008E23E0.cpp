@@ -1,8 +1,8 @@
 /* t10: ENM_NIGH 0x008E23E0, 324 bytes. Reset step for the player-tracking object returned by func_00164070: set flags, apply a global speed, reset counters, choose a reference frame, compute a heading toward a target and apply the resulting rotation; roles TENTATIVE. */
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x; f32 y; f32 z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" void func_001F8A30(void* m, void* src);
 struct M { char b[0x40]; M(void* src) { func_001F8A30(this, src); } };
@@ -14,12 +14,12 @@ extern "C" u8 D_00880F90[];
 extern "C" u8* func_00164070();
 extern "C" u8* func_002EEAA0();
 extern "C" void func_00278A30(u8* o, f32 v);
-extern "C" C_00866548 func_008D0250(void* a, const void* b);
-extern "C" C_00866548 func_008D0240(const M& m, void* b);
+extern "C" CVector_ENM_NIGH func_008D0250(void* a, const void* b);
+extern "C" CVector_ENM_NIGH func_008D0240(const M& m, void* b);
 extern "C" void func_00278B40(u8* o, void* a);
 extern "C" void func_00278B20(u8* o, void* a);
 extern "C" void func_00278B80(u8* o, void* a);
-extern "C" C_00866548 func_008DEE50(void* a, void* b);
+extern "C" CVector_ENM_NIGH func_008DEE50(void* a, void* b);
 extern "C" s32 func_008DF940(u8* o, void* a);
 extern "C" void func_00278BB0(u8* o, const Q& q);
 extern "C" void func_00279180(u8* o);

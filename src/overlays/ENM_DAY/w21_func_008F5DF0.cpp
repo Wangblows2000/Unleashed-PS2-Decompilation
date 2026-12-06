@@ -110,9 +110,9 @@ struct CC_008CF260 {
     u32 unk0, unk4, unk8;
     CC_008CF260(void* a, const void* b);
 };
-struct C_008621F8 : CC_008CF260 {
+struct CVector_ENM_DAY : CC_008CF260 {
     virtual void unk_v0();
-    C_008621F8(void* a, const void* b) : CC_008CF260(a, b) {}
+    CVector_ENM_DAY(void* a, const void* b) : CC_008CF260(a, b) {}
 };
 extern u8 D_007C2DD0[];
 extern u32 D_0093FAA8[];
@@ -129,5 +129,5 @@ extern "C" void EnmEggFighterNormal_CStateIdle_vfunc04_ENM_DAY() {
     } else {
         e->unk_v27(8, 1, 0, D_0087082C);
     }
-    C_008621F8 t(e->unkB00, D_007C2DD0);
+    CVector_ENM_DAY t(e->unkB00, D_007C2DD0);
 }

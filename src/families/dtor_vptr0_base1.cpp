@@ -10984,35 +10984,35 @@ struct std_bad_alloc_GAIA_1ST : std_exception_GAIA_1ST {
 std_bad_alloc_GAIA_1ST::~std_bad_alloc_GAIA_1ST() {}
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x00985250 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0086EFF0 (vtable 0086EFF0) deriving from C_0086F000 (vtable 0086F000),
+// Family template: MW C++ virtual destructor of std_bad_alloc_GAIA_2ND (vtable 0086EFF0) deriving from std_exception_GAIA_2ND (vtable 0086F000),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0086EFF0Fv
+// SYMBOL: __dt__22std_bad_alloc_GAIA_2NDFv
 #include "common.h"
 #ifndef DEF_C_0086F000
 #define DEF_C_0086F000
-struct C_0086F000 {
-    virtual ~C_0086F000() {}
+struct std_exception_GAIA_2ND {
+    virtual ~std_exception_GAIA_2ND() {}
 };
 #endif
-struct C_0086EFF0 : C_0086F000 {
-    virtual ~C_0086EFF0();
+struct std_bad_alloc_GAIA_2ND : std_exception_GAIA_2ND {
+    virtual ~std_bad_alloc_GAIA_2ND();
 };
-C_0086EFF0::~C_0086EFF0() {}
+std_bad_alloc_GAIA_2ND::~std_bad_alloc_GAIA_2ND() {}
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x00985570 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0086F050 (vtable 0086F050) deriving from C_0086F070 (vtable 0086F070),
+// Family template: MW C++ virtual destructor of C_0086F050 (vtable 0086F050) deriving from CDarkGaiaSecondCamCngBase (vtable 0086F070),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
 // SYMBOL: __dt__10C_0086F050Fv
 #include "common.h"
 #ifndef DEF_C_0086F070
 #define DEF_C_0086F070
-struct C_0086F070 {
-    virtual ~C_0086F070() {}
+struct CDarkGaiaSecondCamCngBase {
+    virtual ~CDarkGaiaSecondCamCngBase() {}
 };
 #endif
-struct C_0086F050 : C_0086F070 {
+struct C_0086F050 : CDarkGaiaSecondCamCngBase {
     virtual ~C_0086F050();
 };
 C_0086F050::~C_0086F050() {}
@@ -11103,86 +11103,86 @@ struct C_0086F0E0 : CMessageProcess_MessageCallBase_GAIA_2ND {
 C_0086F0E0::~C_0086F0E0() {}
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x00996A90 (96 bytes) */
-// Family template: MW C++ virtual destructor of CSSonicFlyCam (vtable 0086F480) deriving from C_0086F070 (vtable 0086F070),
+// Family template: MW C++ virtual destructor of CSSonicFlyCam (vtable 0086F480) deriving from CDarkGaiaSecondCamCngBase (vtable 0086F070),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
 // SYMBOL: __dt__13CSSonicFlyCamFv
 #include "common.h"
 #ifndef DEF_C_0086F070
 #define DEF_C_0086F070
-struct C_0086F070 {
-    virtual ~C_0086F070() {}
+struct CDarkGaiaSecondCamCngBase {
+    virtual ~CDarkGaiaSecondCamCngBase() {}
 };
 #endif
-struct CSSonicFlyCam : C_0086F070 {
+struct CSSonicFlyCam : CDarkGaiaSecondCamCngBase {
     virtual ~CSSonicFlyCam();
 };
 CSSonicFlyCam::~CSSonicFlyCam() {}
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x009972A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of CSSonicFlyAtkStartCam (vtable 0086F460) deriving from C_0086F070 (vtable 0086F070),
+// Family template: MW C++ virtual destructor of CSSonicFlyAtkStartCam (vtable 0086F460) deriving from CDarkGaiaSecondCamCngBase (vtable 0086F070),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
 // SYMBOL: __dt__21CSSonicFlyAtkStartCamFv
 #include "common.h"
 #ifndef DEF_C_0086F070
 #define DEF_C_0086F070
-struct C_0086F070 {
-    virtual ~C_0086F070() {}
+struct CDarkGaiaSecondCamCngBase {
+    virtual ~CDarkGaiaSecondCamCngBase() {}
 };
 #endif
-struct CSSonicFlyAtkStartCam : C_0086F070 {
+struct CSSonicFlyAtkStartCam : CDarkGaiaSecondCamCngBase {
     virtual ~CSSonicFlyAtkStartCam();
 };
 CSSonicFlyAtkStartCam::~CSSonicFlyAtkStartCam() {}
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x00997EF0 (96 bytes) */
-// Family template: MW C++ virtual destructor of CDarkGaiaSecondDamageCam (vtable 0086F3F0) deriving from C_0086F070 (vtable 0086F070),
+// Family template: MW C++ virtual destructor of CDarkGaiaSecondDamageCam (vtable 0086F3F0) deriving from CDarkGaiaSecondCamCngBase (vtable 0086F070),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
 // SYMBOL: __dt__24CDarkGaiaSecondDamageCamFv
 #include "common.h"
 #ifndef DEF_C_0086F070
 #define DEF_C_0086F070
-struct C_0086F070 {
-    virtual ~C_0086F070() {}
+struct CDarkGaiaSecondCamCngBase {
+    virtual ~CDarkGaiaSecondCamCngBase() {}
 };
 #endif
-struct CDarkGaiaSecondDamageCam : C_0086F070 {
+struct CDarkGaiaSecondDamageCam : CDarkGaiaSecondCamCngBase {
     virtual ~CDarkGaiaSecondDamageCam();
 };
 CDarkGaiaSecondDamageCam::~CDarkGaiaSecondDamageCam() {}
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x00998200 (96 bytes) */
-// Family template: MW C++ virtual destructor of CDarkGaiaSecondOpenEyeCam (vtable 0086F3D0) deriving from C_0086F070 (vtable 0086F070),
+// Family template: MW C++ virtual destructor of CDarkGaiaSecondOpenEyeCam (vtable 0086F3D0) deriving from CDarkGaiaSecondCamCngBase (vtable 0086F070),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
 // SYMBOL: __dt__25CDarkGaiaSecondOpenEyeCamFv
 #include "common.h"
 #ifndef DEF_C_0086F070
 #define DEF_C_0086F070
-struct C_0086F070 {
-    virtual ~C_0086F070() {}
+struct CDarkGaiaSecondCamCngBase {
+    virtual ~CDarkGaiaSecondCamCngBase() {}
 };
 #endif
-struct CDarkGaiaSecondOpenEyeCam : C_0086F070 {
+struct CDarkGaiaSecondOpenEyeCam : CDarkGaiaSecondCamCngBase {
     virtual ~CDarkGaiaSecondOpenEyeCam();
 };
 CDarkGaiaSecondOpenEyeCam::~CDarkGaiaSecondOpenEyeCam() {}
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x009983F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of CDarkGaiaSecondRockHitCam (vtable 0086F3B0) deriving from C_0086F070 (vtable 0086F070),
+// Family template: MW C++ virtual destructor of CDarkGaiaSecondRockHitCam (vtable 0086F3B0) deriving from CDarkGaiaSecondCamCngBase (vtable 0086F070),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
 // SYMBOL: __dt__25CDarkGaiaSecondRockHitCamFv
 #include "common.h"
 #ifndef DEF_C_0086F070
 #define DEF_C_0086F070
-struct C_0086F070 {
-    virtual ~C_0086F070() {}
+struct CDarkGaiaSecondCamCngBase {
+    virtual ~CDarkGaiaSecondCamCngBase() {}
 };
 #endif
-struct CDarkGaiaSecondRockHitCam : C_0086F070 {
+struct CDarkGaiaSecondRockHitCam : CDarkGaiaSecondCamCngBase {
     virtual ~CDarkGaiaSecondRockHitCam();
 };
 CDarkGaiaSecondRockHitCam::~CDarkGaiaSecondRockHitCam() {}

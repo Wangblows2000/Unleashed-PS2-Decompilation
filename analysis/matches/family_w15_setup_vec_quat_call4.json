@@ -2,7 +2,7 @@
  "template": "src/templates/w15_setup_vec_quat_call4.cpp",
  "template_sha256": "c59ab090dd5b6c64ee9d32bb1e7b14c83d1039056e1c59d2aa50fe3973ff28c3",
  "generated_source": "src/families/w15_setup_vec_quat_call4.cpp",
- "generated_source_sha256": "79bb9272ad59637de4ff69a625392b98d93af70c9a685825149412039013f3d5",
+ "generated_source_sha256": "4477a7cfdb80ba7188d912edb36c4cac077ecacc5327bead34c26e06a12f5485",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,7 +22,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "func_001F7BD0": "0x001F7BD0",
     "func_00278400": "0x00278400",
     "func_00516E40": "0x00516E40",

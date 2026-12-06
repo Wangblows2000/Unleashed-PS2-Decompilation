@@ -1,8 +1,8 @@
 #include "common.h"
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct M40 { char b[0x40]; };
 class UnkVirt_00913A60 {
@@ -28,12 +28,12 @@ s32 func_002AF780(void* mgr, s32 a, M40* m, s32 b, s32 c);
 s32 func_002AF860(void* m, s32 id);
 void func_002AFBD0(void* m, s32 id);
 void func_001FA490(M40* d, const void* s);
-C_00866548 func_001F9D00(const M40* m);
-C_00866548 func_001F9C80(const M40* m);
-C_00866548 func_001F9CF0(const M40* m);
-C_00866548 func_008D29B0(const C_00866548& a, f32 k);
-C_00866548 func_008D1D10(const C_00866548& a, const C_00866548& b);
-void func_001F9D70(M40* m, const C_00866548& v);
+CVector_ENM_NIGH func_001F9D00(const M40* m);
+CVector_ENM_NIGH func_001F9C80(const M40* m);
+CVector_ENM_NIGH func_001F9CF0(const M40* m);
+CVector_ENM_NIGH func_008D29B0(const CVector_ENM_NIGH& a, f32 k);
+CVector_ENM_NIGH func_008D1D10(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
+void func_001F9D70(M40* m, const CVector_ENM_NIGH& v);
 s32 func_0039CCF0(void* a, const char* n, M40* out, void* m);
 }
 inline void* GetMgr() {
@@ -52,8 +52,8 @@ extern "C" void func_00913A60(UnkVirt_00913A60* o, s32 kind, s32 op) {
     if (kind == 0) {
         M40 m;
         func_001FA490(&m, o->v24());
-        C_00866548 a = func_001F9C80(&m);
-        C_00866548 b = func_001F9D00(&m);
+        CVector_ENM_NIGH a = func_001F9C80(&m);
+        CVector_ENM_NIGH b = func_001F9D00(&m);
         func_001F9D70(&m, func_008D1D10(b, func_008D29B0(a, 4.5f)));
         func_002AF780(GetMgr(), 0x35, &m, 0, 1);
     } else if (kind == 1) {

@@ -21,10 +21,10 @@ inline Mgr1* GetMgr1() {
     }
     return D_00873264;
 }
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 class UnkVirt_008D87F0 {
 public:
@@ -48,10 +48,10 @@ public:
     s32 unkAFC;
 };
 extern "C" char D_007C2DD0[];
-extern "C" C_008621F8 func_008CF260(void* a, const char* b);
+extern "C" CVector_ENM_DAY func_008CF260(void* a, const char* b);
 extern "C" s32 func_002C5D30(s32 id, void* p, s32 a, s32 b, f32 f);
 extern "C" void func_008D87F0(UnkVirt_008D87F0* self) {
-    { C_008621F8 r = func_008CF260(self->unkA70, D_007C2DD0); }
+    { CVector_ENM_DAY r = func_008CF260(self->unkA70, D_007C2DD0); }
     void (UnkVirt_008D87F0::*tbl[2])() = { &UnkVirt_008D87F0::func_008D7CE0, &UnkVirt_008D87F0::func_008D8720 };
     (self->*tbl[self->unkA04])();
     self->v26(1, 1, 0, 0.2f);

@@ -205,19 +205,19 @@ struct CMessageTypeGet_ENM_DAY : CMessage_ENM_DAY {
     CMessageTypeGet_ENM_DAY() {}
     virtual ~CMessageTypeGet_ENM_DAY();
 };
-struct C_008621F8;
-extern "C" void func_001F94C0(C_008621F8* self);
-extern "C" void func_001F9760(C_008621F8* self, const char* s);
-struct C_008621F8 {
+struct CVector_ENM_DAY;
+extern "C" void func_001F94C0(CVector_ENM_DAY* self);
+extern "C" void func_001F9760(CVector_ENM_DAY* self, const char* s);
+struct CVector_ENM_DAY {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_008621F8() { func_001F94C0(this); }
-    C_008621F8(const char* s) { func_001F9760(this, s); }
-    virtual ~C_008621F8();
+    CVector_ENM_DAY() { func_001F94C0(this); }
+    CVector_ENM_DAY(const char* s) { func_001F9760(this, s); }
+    virtual ~CVector_ENM_DAY();
 };
 struct Message_MsgGetGroundInfo_ENM_DAY : CMessageTypeGet_ENM_DAY {
-    C_008621F8 unk10;
+    CVector_ENM_DAY unk10;
 #if 48 - 0x20 > 0
     u8 tail[48 - 0x20];
 #endif

@@ -1,45 +1,45 @@
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x; f32 y; f32 z;
-    C_00866548() {}
-    C_00866548(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH() {}
+    CVector_ENM_NIGH(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct Q { f32 x, y, z, w; };
 struct MR { f32 m[16]; };
 #define FV(o) (*(f32*)(s + (o)))
 #define IV(o) (*(s32*)(s + (o)))
-#define VV(o) (*(C_00866548*)(s + (o)))
+#define VV(o) (*(CVector_ENM_NIGH*)(s + (o)))
 extern "C" {
-extern C_00866548 D_00880F30;
+extern CVector_ENM_NIGH D_00880F30;
 extern Q D_00880F90;
-extern C_00866548 D_007C2DD0;
-extern C_00866548 D_007A7090;
+extern CVector_ENM_NIGH D_007C2DD0;
+extern CVector_ENM_NIGH D_007A7090;
 void func_00278A30(u8*, f32);
-void func_00517E30(C_00866548*, const void*);
+void func_00517E30(CVector_ENM_NIGH*, const void*);
 void func_00516E40(Q*, const void*);
-void func_001FA130(void* m, const C_00866548* t, const Q* r, const C_00866548* sc);
+void func_001FA130(void* m, const CVector_ENM_NIGH* t, const Q* r, const CVector_ENM_NIGH* sc);
 void func_00278B20(u8*, void*);
 void func_00278B80(u8*, void*);
 MR func_001F8A30(const void*);
-C_00866548 func_008D0240(const MR&, const C_00866548&);
-C_00866548 func_008D0250(C_00866548* a, const C_00866548& b);
-s32 func_008DF940(u8*, C_00866548*);
+CVector_ENM_NIGH func_008D0240(const MR&, const CVector_ENM_NIGH&);
+CVector_ENM_NIGH func_008D0250(CVector_ENM_NIGH* a, const CVector_ENM_NIGH& b);
+s32 func_008DF940(u8*, CVector_ENM_NIGH*);
 Q func_001F8AC0(const Q&, s32);
 void func_00278BB0(u8*, const Q&);
 void func_00278B10(u8*, f32, f32, f32);
 void func_00279180(u8*);
 void func_008DF5D0(u8*);
-C_00866548 func_008DEE50(C_00866548*, void*);
+CVector_ENM_NIGH func_008DEE50(CVector_ENM_NIGH*, void*);
 }
 extern "C" void func_008DEBB0(u8* s) {
     func_00278A30(s, FV(0x9CC));
     {
-        C_00866548 p;
+        CVector_ENM_NIGH p;
         func_00517E30(&p, s + 0x9A4);
         Q q;
         f32 f = FV(0x9DC);
-        C_00866548 sc(f, f, f);
+        CVector_ENM_NIGH sc(f, f, f);
         func_00516E40(&q, s + 0x9B0);
         func_001FA130(s + 0x4D0, &p, &q, &sc);
     }

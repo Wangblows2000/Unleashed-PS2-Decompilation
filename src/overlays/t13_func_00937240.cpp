@@ -1,7 +1,7 @@
 #include "common.h"
-class C_00866548 { public: f32 x, y, z; virtual ~C_00866548() {} };
-extern "C" C_00866548 func_008D2A00(void* a, void* b);
-extern "C" f32 func_001F93A0(C_00866548* v);
+class CVector_ENM_NIGH { public: f32 x, y, z; virtual ~CVector_ENM_NIGH() {} };
+extern "C" CVector_ENM_NIGH func_008D2A00(void* a, void* b);
+extern "C" f32 func_001F93A0(CVector_ENM_NIGH* v);
 struct Elem {
     u8 state;
     char pad[0xF];
@@ -10,7 +10,7 @@ struct Elem {
     bool active() { return state != 0; }
     f32 dist() {
         if (state == 0) return 0.0f;
-        C_00866548 t = func_008D2A00(b, a);
+        CVector_ENM_NIGH t = func_008D2A00(b, a);
         return func_001F93A0(&t);
     }
 };

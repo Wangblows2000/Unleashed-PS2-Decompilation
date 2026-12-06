@@ -1,8 +1,8 @@
 #include "common.h"
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x, y, z;
-    C_008621F8(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_ENM_DAY() {}
 };
 struct M { f32 m[16]; };
 struct O {
@@ -17,16 +17,16 @@ extern "C" const char* D_0093C050[];
 extern "C" void func_001F8A30(M* out, void* a);
 extern "C" void func_005188F0(M* m, void* p);
 extern "C" s32 func_0039CCF0(void* p, const char* n, M* out, M* in);
-extern "C" C_008621F8 func_001F9C50(M* m, s32 j);
-extern "C" C_008621F8 func_001F93C0(const C_008621F8& v);
-extern "C" void func_001F9BF0(M* m, s32 j, const C_008621F8& v);
-extern "C" C_008621F8 func_001F9D00(M* m);
-extern "C" C_008621F8 func_008CF250(const C_008621F8& v, f32 f);
-extern "C" void func_001F9D70(M* m, const C_008621F8& v);
+extern "C" CVector_ENM_DAY func_001F9C50(M* m, s32 j);
+extern "C" CVector_ENM_DAY func_001F93C0(const CVector_ENM_DAY& v);
+extern "C" void func_001F9BF0(M* m, s32 j, const CVector_ENM_DAY& v);
+extern "C" CVector_ENM_DAY func_001F9D00(M* m);
+extern "C" CVector_ENM_DAY func_008CF250(const CVector_ENM_DAY& v, f32 f);
+extern "C" void func_001F9D70(M* m, const CVector_ENM_DAY& v);
 extern "C" M func_001FA500(const M& a, M* b);
 extern "C" void func_001FA490(M* m, const M& a);
-extern "C" C_008621F8 func_001FA620(M* m, const C_008621F8& v);
-extern "C" C_008621F8 func_008D0870(const C_008621F8& a, const C_008621F8& b);
+extern "C" CVector_ENM_DAY func_001FA620(M* m, const CVector_ENM_DAY& v);
+extern "C" CVector_ENM_DAY func_008D0870(const CVector_ENM_DAY& a, const CVector_ENM_DAY& b);
 extern "C" void func_0023B040(O* s, s32 id, M* m);
 extern "C" void func_0091D820(O* s) {
     M m;
@@ -41,7 +41,7 @@ extern "C" void func_0091D820(O* s) {
         func_001F9D70(&s->uAC0[i], func_008CF250(func_001F9D00(&s->uAC0[i]), s->uA70));
         func_001FA490(&s->uAC0[i], func_001FA500(m, &s->uAC0[i]));
         if (i >= 5) {
-            C_008621F8 v(0.5f * s->uA70, 0.0f, 0.0f);
+            CVector_ENM_DAY v(0.5f * s->uA70, 0.0f, 0.0f);
             if (i == 5) v.x = -v.x;
             if (s->uD34 == 0) v.x = -v.x;
             func_001F9D70(&s->uAC0[i], func_008D0870(func_001F9D00(&s->uAC0[i]), func_001FA620(&s->uAC0[i], v)));

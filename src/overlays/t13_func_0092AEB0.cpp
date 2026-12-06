@@ -1,10 +1,10 @@
 #include "common.h"
 extern "C" void func_001F94C0(void* v);
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x; f32 y; f32 z;
-    C_00866548() { func_001F94C0(this); }
-    C_00866548(f32 a, f32 b, f32 c) { x = a; y = b; z = c; }
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH() { func_001F94C0(this); }
+    CVector_ENM_NIGH(f32 a, f32 b, f32 c) { x = a; y = b; z = c; }
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" void func_001FA490(void* d, const void* s);
 struct Mtx { char b[0x40]; Mtx(const void* s) { func_001FA490(this, s); } };
@@ -27,19 +27,19 @@ struct Rec { s32 a, b, c, d; u8 e; };
 struct Q { char pad[0x10]; Rec* r; };
 struct G { char pad[0x2C]; f32 f2C; f32 f30; };
 extern "C" G* func_002EF640();
-extern "C" C_00866548 func_001FA620(const Mtx& m, const C_00866548& v);
-extern "C" C_00866548 func_008D0250(void* p, const C_00866548& c);
-extern "C" void func_001F94D0(C_00866548* v, f32 s);
-extern "C" void func_002F3760(Rec* r, C_00866548* v);
+extern "C" CVector_ENM_NIGH func_001FA620(const Mtx& m, const CVector_ENM_NIGH& v);
+extern "C" CVector_ENM_NIGH func_008D0250(void* p, const CVector_ENM_NIGH& c);
+extern "C" void func_001F94D0(CVector_ENM_NIGH* v, f32 s);
+extern "C" void func_002F3760(Rec* r, CVector_ENM_NIGH* v);
 extern "C" s32 func_002F37E0(void* p);
 extern "C" s32 func_0092AEB0(S* self, Q* q) {
     q->r->b = 0;
     if (self->f1060 == 3) {
         q->r->a = 2;
         q->r->c = (s32)func_002EF640()->f2C;
-        C_00866548 v;
+        CVector_ENM_NIGH v;
         Mtx m(self->v24());
-        func_008D0250(&v, func_001FA620(m, C_00866548(0.0f, 0.0f, 1.0f)));
+        func_008D0250(&v, func_001FA620(m, CVector_ENM_NIGH(0.0f, 0.0f, 1.0f)));
         func_001F94D0(&v, 10.0f);
         func_002F3760(q->r, &v);
     } else {

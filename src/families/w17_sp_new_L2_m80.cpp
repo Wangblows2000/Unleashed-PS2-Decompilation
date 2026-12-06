@@ -12,9 +12,9 @@ extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_008F3BF0 {
     u32 unk0[3];
 };
-struct C_00866548 : W10SpMemData_008F3BF0 {
-    C_00866548() { func_001F94C0(this); }
-    virtual ~C_00866548();
+struct CVector_ENM_NIGH : W10SpMemData_008F3BF0 {
+    CVector_ENM_NIGH() { func_001F94C0(this); }
+    virtual ~CVector_ENM_NIGH();
 };
 struct CC_00163E30 {
     CC_00163E30();
@@ -29,7 +29,7 @@ struct CStateMachine_EnmKillerBee_CState : CC_00163E30 {
 };
 struct EnmKillerBee_CStateChase : CStateMachine_EnmKillerBee_CState {
     u8 pad80[0x7C];
-    C_00866548 m80;
+    CVector_ENM_NIGH m80;
 #if 160 - 0x90 > 0
     u8 tail[160 - 0x90];
 #endif
@@ -87,9 +87,9 @@ extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_00933A60 {
     u32 unk0[3];
 };
-struct C_00866548 : W10SpMemData_00933A60 {
-    C_00866548() { func_001F94C0(this); }
-    virtual ~C_00866548();
+struct CVector_ENM_NIGH : W10SpMemData_00933A60 {
+    CVector_ENM_NIGH() { func_001F94C0(this); }
+    virtual ~CVector_ENM_NIGH();
 };
 struct CC_00163E30 {
     CC_00163E30();
@@ -104,7 +104,7 @@ struct CStateMachine_EnmThunderMaster_CState : CC_00163E30 {
 };
 struct EnmThunderMaster_CStateDamage : CStateMachine_EnmThunderMaster_CState {
     u8 pad80[0x7C];
-    C_00866548 m80;
+    CVector_ENM_NIGH m80;
 #if 144 - 0x90 > 0
     u8 tail[144 - 0x90];
 #endif
@@ -162,9 +162,9 @@ extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_009618F0 {
     u32 unk0[3];
 };
-struct C_00866548 : W10SpMemData_009618F0 {
-    C_00866548() { func_001F94C0(this); }
-    virtual ~C_00866548();
+struct CVector_ENM_NIGH : W10SpMemData_009618F0 {
+    CVector_ENM_NIGH() { func_001F94C0(this); }
+    virtual ~CVector_ENM_NIGH();
 };
 struct CC_00163E30 {
     CC_00163E30();
@@ -179,7 +179,7 @@ struct CStateMachine_EnmReckLess_CState : CC_00163E30 {
 };
 struct EnmReckLess_CStateEscape : CStateMachine_EnmReckLess_CState {
     u8 pad80[0x7C];
-    C_00866548 m80;
+    CVector_ENM_NIGH m80;
 #if 144 - 0x90 > 0
     u8 tail[144 - 0x90];
 #endif

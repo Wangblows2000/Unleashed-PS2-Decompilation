@@ -1,12 +1,12 @@
 #include "common.h"
 extern "C" void func_001F94C0(void* v);
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548();
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH();
+    virtual ~CVector_ENM_NIGH() {}
 };
-inline C_00866548::C_00866548() { func_001F94C0(this); }
+inline CVector_ENM_NIGH::CVector_ENM_NIGH() { func_001F94C0(this); }
 struct O {
     u8 p0[0x520];
     u8 m520[0x9E8 - 0x520];
@@ -23,8 +23,8 @@ struct O {
 };
 struct T { u8 p0[4]; f32 f4; f32 f8; s32 iC; };
 extern "C" {
-C_00866548 func_008D2A00(const void* a, const void* b);
-void func_001F93B0(C_00866548* v);
+CVector_ENM_NIGH func_008D2A00(const void* a, const void* b);
+void func_001F93B0(CVector_ENM_NIGH* v);
 s32 func_008D2A10(O* o);
 s32 func_002F9560();
 s32 func_00680488();
@@ -32,14 +32,14 @@ void func_008D4910(O* o, s32 a);
 void func_008D1D70(O* o, s32 a, s32 b);
 void func_008D2A20(O* o);
 s32 func_008D4AA0(O* o, f32 k);
-C_00866548 func_001F93C0(const void* p);
-f32 func_001F96E0(C_00866548* a, void* b);
-s32 func_002F8B40(O* o, C_00866548* v);
+CVector_ENM_NIGH func_001F93C0(const void* p);
+f32 func_001F96E0(CVector_ENM_NIGH* a, void* b);
+s32 func_002F8B40(O* o, CVector_ENM_NIGH* v);
 }
 extern "C" void CStateIdle_vfunc01_ENM_NIGH(T* self, O* o) {
     f32 k = 1.0f;
     s32 anim = -1;
-    C_00866548 d = func_008D2A00(o->mD00, o->m520);
+    CVector_ENM_NIGH d = func_008D2A00(o->mD00, o->m520);
     func_001F93B0(&d);
     switch (o->iA38) {
     case 0:
@@ -87,12 +87,12 @@ extern "C" void CStateIdle_vfunc01_ENM_NIGH(T* self, O* o) {
     f32 lim = 0.5f;
     if (o->i9E8 == 1) lim = 0.0f;
     if (self->f4 > lim) {
-        C_00866548 n = func_001F93C0(&d);
+        CVector_ENM_NIGH n = func_001F93C0(&d);
         f32 th;
         if (o->iA38 == 0) th = 0.8f; else th = 0.1f;
         if (o->i9E8 == 1) th = -1.0f;
         if (func_001F96E0(&n, o->mCE0) > th) {
-            C_00866548 z;
+            CVector_ENM_NIGH z;
             s32 c = func_002F8B40(o, &z);
             o->iAA4 = c;
             if (c < 4) {

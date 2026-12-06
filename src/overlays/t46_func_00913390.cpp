@@ -1,11 +1,11 @@
 #include "common.h"
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x, y, z;
-    C_008621F8();
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY();
+    virtual ~CVector_ENM_DAY() {}
 };
-extern "C" void func_001F94C0(C_008621F8* d);
-inline C_008621F8::C_008621F8() { func_001F94C0(this); }
+extern "C" void func_001F94C0(CVector_ENM_DAY* d);
+inline CVector_ENM_DAY::CVector_ENM_DAY() { func_001F94C0(this); }
 struct E { s32 a; s32 b; f32 c; };
 struct S {
     u8 p0[4]; u16 u4;
@@ -14,14 +14,14 @@ struct S {
     u8 p3[0xD40 - 0xA90]; s32 uD40; E* uD44;
 };
 extern "C" f32 fabsf(f32);
-extern "C" void func_00238560(void* a, C_008621F8* v, f32 f);
-extern "C" C_008621F8 func_00912E50(S* s);
-extern "C" f32 func_00238880(void* a, const C_008621F8& v, f32 f, f32 g);
+extern "C" void func_00238560(void* a, CVector_ENM_DAY* v, f32 f);
+extern "C" CVector_ENM_DAY func_00912E50(S* s);
+extern "C" f32 func_00238880(void* a, const CVector_ENM_DAY& v, f32 f, f32 g);
 extern "C" void func_002384D0(void* a, f32 f);
 extern "C" f32 func_00238390(void* a);
 extern "C" void func_009166E0(S* s, s32 n);
 extern "C" void func_00913390(S* s) {
-    C_008621F8 v;
+    CVector_ENM_DAY v;
     func_00238560(s->uA8C, &v, 0.0f);
     f32 lim = (s->u9A0 >= 0) ? s->uD44[s->u9A0].c : 1.0f;
     f32 t = func_00238880(s->uA8C, func_00912E50(s), 30.0f, 1.0f);

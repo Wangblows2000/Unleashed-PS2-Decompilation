@@ -1,16 +1,16 @@
 #include "common.h"
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
 extern u8 D_009764E8[];
 u8* func_00164070(void* p);
-C_00866548 func_008F0CC0(void* o);
-C_00866548 func_008D0250(void* d, const C_00866548& s);
-C_00866548 func_008D2A00(const C_00866548& a, const void* b);
-s32 func_008F0C30(void* o, C_00866548* v);
+CVector_ENM_NIGH func_008F0CC0(void* o);
+CVector_ENM_NIGH func_008D0250(void* d, const CVector_ENM_NIGH& s);
+CVector_ENM_NIGH func_008D2A00(const CVector_ENM_NIGH& a, const void* b);
+s32 func_008F0C30(void* o, CVector_ENM_NIGH* v);
 s32 func_008F1C20(void* o, s32 a, s32 b, s32 c);
 void func_008F1C70(void* o);
 f32 func_001F96E0(void* a, void* b);
@@ -29,8 +29,8 @@ extern "C" void EnmKillerBee_CStateDamage_vfunc04_ENM_NIGH(u8* self) {
     *(s32*)(self + 0x68) = 0x81CAE;
     *(s32*)(self + 0x6C) = 1;
     func_008D0250(self + 0x70, func_008F0CC0(o));
-    func_008D0250(o + 0xA90, *(C_00866548*)(o + 0xAD0));
-    C_00866548 d = func_008D2A00(func_008F0CC0(o), o + 0x520);
+    func_008D0250(o + 0xA90, *(CVector_ENM_NIGH*)(o + 0xAD0));
+    CVector_ENM_NIGH d = func_008D2A00(func_008F0CC0(o), o + 0x520);
     *(s32*)(o + 0xA60) += func_008F1C20(o, *(s32*)(o + 0xA60), func_008F0C30(o, &d), 0x8000);
     func_008F1C70(o);
     f32 dist = func_001F96E0(o + 0xAD0, o + 0xA70);
@@ -43,7 +43,7 @@ extern "C" void EnmKillerBee_CStateDamage_vfunc04_ENM_NIGH(u8* self) {
         } else {
             *(u32*)(self + 0x80) = 0;
         }
-        func_008D0250(self + 0x90, *(C_00866548*)(o + 0x520));
+        func_008D0250(self + 0x90, *(CVector_ENM_NIGH*)(o + 0x520));
         if (*(f32*)(o + 0xAD0) == 0.0f && *(f32*)(o + 0xAD8) == 0.0f && *(f32*)(o + 0xAD4) == 0.0f) {
             flag = 1;
         }

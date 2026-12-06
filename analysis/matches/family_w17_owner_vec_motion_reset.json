@@ -2,7 +2,7 @@
  "template": "src/templates/w17_owner_vec_motion_reset.cpp",
  "template_sha256": "8611c8dc384c8e006a224737d30b8eecd6cf380d60108c54baa024199ad4392d",
  "generated_source": "src/families/w17_owner_vec_motion_reset.cpp",
- "generated_source_sha256": "df3c42852647f3cd7b27e1b3c91513045b48418a70a5d2ec5b16e083cf33b855",
+ "generated_source_sha256": "10c28778e564e9918f4dfe20a61f21c54c36e320d80de437a9f148464883e719",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -23,7 +23,7 @@
    "counts_as_match": true,
    "symbols": {
     "D_00870468": "0x00870468",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "func_00164070": "0x00164070",
     "func_001F92E0": "0x001F92E0",
     "func_001F94D0": "0x001F94D0",

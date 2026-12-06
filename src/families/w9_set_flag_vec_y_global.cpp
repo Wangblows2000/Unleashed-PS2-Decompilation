@@ -7,12 +7,12 @@
 // data): this->unk2604 = on; func_008D0250(this + 2720, on ? vector(0, y, 0) : D_007A7090). Names UNKNOWN.
 // SYMBOL: func_008F1AA0
 #include "common.h"
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x;
     f32 y;
     f32 z;
-    C_00866548(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(f32 ax, f32 ay, f32 az) : x(ax), y(ay), z(az) {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 struct W9G80 {
     u8 unk0[0x14];
@@ -23,14 +23,14 @@ struct W9G {
     W9G80* unk80;
 };
 extern "C" {
-extern C_00866548 D_007A7090;
+extern CVector_ENM_NIGH D_007A7090;
 extern W9G* D_008732BC;
-C_00866548 func_008D0250(void* dst, const C_00866548& v);
+CVector_ENM_NIGH func_008D0250(void* dst, const CVector_ENM_NIGH& v);
 }
 extern "C" void func_008F1AA0(u8* self, s32 on) {
     *(s32*)(self + 2604) = on;
     if (on) {
-        func_008D0250(self + 2720, C_00866548(0.0f, D_008732BC->unk80->unk14, 0.0f));
+        func_008D0250(self + 2720, CVector_ENM_NIGH(0.0f, D_008732BC->unk80->unk14, 0.0f));
     } else {
         func_008D0250(self + 2720, D_007A7090);
     }

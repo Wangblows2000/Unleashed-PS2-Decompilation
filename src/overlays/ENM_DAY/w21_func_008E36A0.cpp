@@ -109,9 +109,9 @@ struct CC_008CF260 {
     u32 unk0, unk4, unk8;
     CC_008CF260(void* a, const void* b);
 };
-struct C_008621F8 : CC_008CF260 {
+struct CVector_ENM_DAY : CC_008CF260 {
     virtual void unk_v0();
-    C_008621F8(void* a, const void* b) : CC_008CF260(a, b) {}
+    CVector_ENM_DAY(void* a, const void* b) : CC_008CF260(a, b) {}
 };
 extern u8 D_007C2DD0[];
 extern u32 D_0093DE28[];
@@ -121,7 +121,7 @@ extern "C" void func_008E2E80(void* e, s32 a);
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
 extern "C" void EnmSpinnerBase_CStateIdle_vfunc04_ENM_DAY() {
     W21E* e = func_00164070();
-    C_008621F8 t(e->unkAB0, D_007C2DD0);
+    CVector_ENM_DAY t(e->unkAB0, D_007C2DD0);
     if (e->unk_v28()) {
         e->unk_v27(2, 1, 0, D_0087082C);
     }

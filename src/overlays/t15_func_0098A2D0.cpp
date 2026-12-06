@@ -1,10 +1,10 @@
 #include "common.h"
-struct C_0086CAC8 {
+struct CVector_MORAY {
     f32 x, y, z;
-    virtual ~C_0086CAC8() {}
+    virtual ~CVector_MORAY() {}
 };
 struct Q { u8 b[16]; };
-struct CC_00993200 { C_0086CAC8 a; C_0086CAC8 b; void* w20; s32 w24; f32 f28; f32 f2C; f32 f30; u8 p34[0xC]; CC_00993200(); };
+struct CC_00993200 { CVector_MORAY a; CVector_MORAY b; void* w20; s32 w24; f32 f28; f32 f2C; f32 f30; u8 p34[0xC]; CC_00993200(); };
 struct CC_002F3800 { s32 w; CC_002F3800(void*, s32); };
 extern "C" void* func_000D6BD0(unsigned int);
 struct CC_00993270 {
@@ -28,9 +28,9 @@ class S : public UnkVirt_0098A2D0 {
 public:
     u8 p20[0x594 - 0x20]; P* p594; u8 p598[0xA6C - 0x598];
     f32 fA6C; u8 pA70[8]; s32 wA78; u8 pA7C[8]; s32 wA84;
-    u8 pA88[0xBEC - 0xA88]; s32 wBEC; u8 pBF0[0xC40 - 0xBF0]; C_0086CAC8 vC40;
+    u8 pA88[0xBEC - 0xA88]; s32 wBEC; u8 pBF0[0xC40 - 0xBF0]; CVector_MORAY vC40;
     u8 pC50[0xCEC - 0xC50]; u8 uCEC[0xD74 - 0xCEC]; CC_00993270* pD74[4]; u8 pD84[0xC];
-    C_0086CAC8 vD90; s32 wDA0; s32 wDA4; f32 fDA8;
+    CVector_MORAY vD90; s32 wDA0; s32 wDA4; f32 fDA8;
 };
 extern "C" void* D_00872F94;
 extern "C" void func_0098AA70(S*);
@@ -38,10 +38,10 @@ extern "C" f32 func_0039C0D0(P*);
 extern "C" void func_0067ECC8(void*, s32, s32);
 extern "C" s32 func_002F37E0(void*);
 extern "C" G* func_002EFB60();
-extern "C" C_0086CAC8 func_001F9D00(const C_0086CAC8*);
-extern "C" C_0086CAC8 func_001F93C0(const C_0086CAC8*);
-extern "C" C_0086CAC8 func_00984220(C_0086CAC8*, const C_0086CAC8*);
-extern "C" void func_001F94D0(C_0086CAC8*, f32);
+extern "C" CVector_MORAY func_001F9D00(const CVector_MORAY*);
+extern "C" CVector_MORAY func_001F93C0(const CVector_MORAY*);
+extern "C" CVector_MORAY func_00984220(CVector_MORAY*, const CVector_MORAY*);
+extern "C" void func_001F94D0(CVector_MORAY*, f32);
 extern "C" void* func_001FE690(Q*);
 extern "C" void* Bitset128_ConstructWithBit(Q*, s32);
 extern "C" void* func_001FEF90(void*, void*, void*);
@@ -66,7 +66,7 @@ extern "C" void func_0098A2D0(S* s) {
     CC_00993200 p;
     func_0067ECC8(&p, 0, 0x40);
     CC_002F3800 h(s->uCEC, 0);
-    C_0086CAC8 t = func_001F9D00(&s->vC40);
+    CVector_MORAY t = func_001F9D00(&s->vC40);
     p.w24 = func_002F37E0(s->uCEC);
     p.f28 = func_002EFB60()->fCC;
     p.f2C = func_002EFB60()->fD0;

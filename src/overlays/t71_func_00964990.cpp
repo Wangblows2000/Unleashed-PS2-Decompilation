@@ -1,12 +1,12 @@
 #include "common.h"
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    virtual ~C_00866548() {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" {
 u8* func_00164070(void* p);
-C_00866548 func_008D0250(void* d, const C_00866548& s);
+CVector_ENM_NIGH func_008D0250(void* d, const CVector_ENM_NIGH& s);
 f32 func_001F96E0(void* a, void* b);
 s32 func_00278A50(void* p);
 void func_0095F6F0(void* p, s32 a, s32 b, s32 c, f32 k);
@@ -31,7 +31,7 @@ extern "C" void EnmReckLess_CStateDamage_vfunc04_ENM_NIGH(u8* self) {
     *(s32*)(self + 0x5C) = 0;
     *(s32*)(self + 0x60) = 0;
     *(s32*)(self + 0x64) = 0;
-    func_008D0250(o + 0xA90, *(C_00866548*)(o + 0xAD0));
+    func_008D0250(o + 0xA90, *(CVector_ENM_NIGH*)(o + 0xAD0));
     f32 d = func_001F96E0(o + 0xAD0, o + 0xA70);
     switch (*(s32*)(o + 0xCB4)) {
     case 0:
@@ -40,7 +40,7 @@ extern "C" void EnmReckLess_CStateDamage_vfunc04_ENM_NIGH(u8* self) {
         } else {
             *(s32*)(self + 0x68) = 0;
         }
-        func_008D0250(self + 0x70, *(C_00866548*)(o + 0x520));
+        func_008D0250(self + 0x70, *(CVector_ENM_NIGH*)(o + 0x520));
         if (*(s32*)(o + 0xA38) == 0) {
             Sub(o, d);
         } else {

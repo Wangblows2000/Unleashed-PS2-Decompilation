@@ -1,9 +1,9 @@
 #include "common.h"
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_ENM_DAY() {}
 };
 extern "C" {
 extern void* D_00873234;
@@ -48,16 +48,16 @@ struct O8D7EA0 {
     u8 padADC[0xAEC - 0xADC];
     s32 unkAEC;
 };
-extern "C" C_008621F8 func_008D0AE0(const C_008621F8& a, void* b);
-extern "C" C_008621F8 func_001F93C0(void* a);
-extern "C" C_008621F8 func_008CF260(void* a, const C_008621F8& b);
+extern "C" CVector_ENM_DAY func_008D0AE0(const CVector_ENM_DAY& a, void* b);
+extern "C" CVector_ENM_DAY func_001F93C0(void* a);
+extern "C" CVector_ENM_DAY func_008CF260(void* a, const CVector_ENM_DAY& b);
 extern "C" void func_001F94D0(void* a, f32 f);
 extern "C" void func_008D7EA0(O8D7EA0* self) {
     switch (self->unkA00) {
     case 0:
         if (!self->unkA48) {
-            C_008621F8 v(self->unkAD0, self->unkAD4 + 2.25f, self->unkAD8);
-            C_008621F8 d = func_008D0AE0(v, self->unk520);
+            CVector_ENM_DAY v(self->unkAD0, self->unkAD4 + 2.25f, self->unkAD8);
+            CVector_ENM_DAY d = func_008D0AE0(v, self->unk520);
             func_008CF260(&d, func_001F93C0(&d));
             func_001F94D0(&d, self->unk9F8);
             func_008CF260(self->unkA70, d);

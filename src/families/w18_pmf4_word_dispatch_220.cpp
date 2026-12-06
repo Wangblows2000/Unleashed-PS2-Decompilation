@@ -15,7 +15,7 @@
 #define W18PMF_CAT(a, b) W18PMF_CAT2(a, b)
 #define W18PMF_T1_003C0C50 func_003C0D30
 #define W18PMF_T2_003C0C50 func_003C0E90
-#define W18PMF_T3_003C0C50 func_003C1170
+#define W18PMF_T3_003C0C50 GimEvilShutter_BeginEndEvilAction
 #define W18PMF_T4_003C0C50 func_003C12F0
 #define W18PMF_T1_0042A450 func_0042A530
 #define W18PMF_T2_0042A450 func_0042A580
@@ -80,7 +80,7 @@ extern "C" void func_0098A470(W18PmfObj_w18_pmf4_word_dispatch_220* self) {
 #define W18PMF_CAT(a, b) W18PMF_CAT2(a, b)
 #define W18PMF_T1_003C0C50 func_003C0D30
 #define W18PMF_T2_003C0C50 func_003C0E90
-#define W18PMF_T3_003C0C50 func_003C1170
+#define W18PMF_T3_003C0C50 GimEvilShutter_BeginEndEvilAction
 #define W18PMF_T4_003C0C50 func_003C12F0
 #define W18PMF_T1_0042A450 func_0042A530
 #define W18PMF_T2_0042A450 func_0042A580

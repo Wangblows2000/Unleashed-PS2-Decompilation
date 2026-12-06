@@ -1,9 +1,9 @@
 #include "common.h"
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 extern "C" void func_00388EE0(void*);
 extern "C" void func_0029BBF0(void*);
@@ -12,8 +12,8 @@ extern "C" void func_000D98A0(void*, s32, s32, u32, s32, s32);
 extern "C" void func_0029BC40(void*);
 extern "C" f32 func_00278A40(void*);
 extern "C" u8* func_002ED320();
-extern "C" C_00866548 func_008D1D10(void*, const C_00866548&);
-extern "C" void func_0041BD50(void*, const C_00866548&, f32, f32);
+extern "C" CVector_ENM_NIGH func_008D1D10(void*, const CVector_ENM_NIGH&);
+extern "C" void func_0041BD50(void*, const CVector_ENM_NIGH&, f32, f32);
 extern "C" void func_000DED20();
 extern "C" s32 func_008D1B90(u8* self) {
     if (*(u8*)(self + 0xA0F) == 0) {
@@ -47,8 +47,8 @@ extern "C" s32 func_008D1B90(u8* self) {
         k = 2.0f;
     }
     {
-        C_00866548 v(0.0f, k * *(f32*)(self + 0x9D4), 0.0f);
-        C_00866548 t = func_008D1D10(self + 0x520, v);
+        CVector_ENM_NIGH v(0.0f, k * *(f32*)(self + 0x9D4), 0.0f);
+        CVector_ENM_NIGH t = func_008D1D10(self + 0x520, v);
         func_0041BD50(self + 0x1088, t, a, b);
     }
     func_000DED20();

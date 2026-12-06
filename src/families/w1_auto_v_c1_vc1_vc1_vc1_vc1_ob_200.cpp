@@ -21,38 +21,38 @@ struct CD_002A34F0 {
 #endif
 #ifndef DEF_C_008621F8
 #define DEF_C_008621F8
-struct C_008621F8 {
+struct CVector_ENM_DAY {
 #if 44 - 32 > 0
     u8 unk0[44 - 32];
 #endif
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 #endif
 #ifndef DEF_C_008621F8
 #define DEF_C_008621F8
-struct C_008621F8 {
+struct CVector_ENM_DAY {
 #if 60 - 48 > 0
     u8 unk0[60 - 48];
 #endif
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 #endif
 #ifndef DEF_C_008621F8
 #define DEF_C_008621F8
-struct C_008621F8 {
+struct CVector_ENM_DAY {
 #if 76 - 64 > 0
     u8 unk0[76 - 64];
 #endif
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 #endif
 #ifndef DEF_C_008621F8
 #define DEF_C_008621F8
-struct C_008621F8 {
+struct CVector_ENM_DAY {
 #if 92 - 80 > 0
     u8 unk0[92 - 80];
 #endif
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 #endif
 struct EnmBigChaser_CBigChaserParam : CD_002A34F0 {
@@ -60,19 +60,19 @@ struct EnmBigChaser_CBigChaserParam : CD_002A34F0 {
 #if 32 - (8 + 4) > 0
     u8 pad0[32 - (8 + 4)];
 #endif
-    C_008621F8 m1;
+    CVector_ENM_DAY m1;
 #if 48 - (44 + 4) > 0
     u8 pad1[48 - (44 + 4)];
 #endif
-    C_008621F8 m2;
+    CVector_ENM_DAY m2;
 #if 64 - (60 + 4) > 0
     u8 pad2[64 - (60 + 4)];
 #endif
-    C_008621F8 m3;
+    CVector_ENM_DAY m3;
 #if 80 - (76 + 4) > 0
     u8 pad3[80 - (76 + 4)];
 #endif
-    C_008621F8 m4;
+    CVector_ENM_DAY m4;
 };
 EnmBigChaser_CBigChaserParam::~EnmBigChaser_CBigChaserParam() {
     func_00926F80(this);

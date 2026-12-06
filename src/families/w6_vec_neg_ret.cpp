@@ -41,39 +41,39 @@ extern "C" CVector_DRAGOON func_0098AD90(const CVector_DRAGOON& v) {
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008CF2B0 (52 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: returns by value the negation of a 3-float vector object of class C_008621F8 (x, y, z,
+// Family template: returns by value the negation of a 3-float vector object of class CVector_ENM_DAY (x, y, z,
 // vptr at +0xC, inline virtual destructor, inline constructor). Class name is a placeholder.
 // SYMBOL: func_008CF2B0
 #include "common.h"
 #ifndef DEF_C_008621F8_VEC
 #define DEF_C_008621F8_VEC
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x, y, z;
-    C_008621F8(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_ENM_DAY() {}
 };
 #endif
-extern "C" C_008621F8 func_008CF2B0(const C_008621F8& v) {
-    return C_008621F8(-v.x, -v.y, -v.z);
+extern "C" CVector_ENM_DAY func_008CF2B0(const CVector_ENM_DAY& v) {
+    return CVector_ENM_DAY(-v.x, -v.y, -v.z);
 }
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008D29C0 (52 bytes) */
 #if FAMILY_INSTANCE == 3
-// Family template: returns by value the negation of a 3-float vector object of class C_00866548 (x, y, z,
+// Family template: returns by value the negation of a 3-float vector object of class CVector_ENM_NIGH (x, y, z,
 // vptr at +0xC, inline virtual destructor, inline constructor). Class name is a placeholder.
 // SYMBOL: func_008D29C0
 #include "common.h"
 #ifndef DEF_C_00866548_VEC
 #define DEF_C_00866548_VEC
-struct C_00866548 {
+struct CVector_ENM_NIGH {
     f32 x, y, z;
-    C_00866548(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_ENM_NIGH() {}
 };
 #endif
-extern "C" C_00866548 func_008D29C0(const C_00866548& v) {
-    return C_00866548(-v.x, -v.y, -v.z);
+extern "C" CVector_ENM_NIGH func_008D29C0(const CVector_ENM_NIGH& v) {
+    return CVector_ENM_NIGH(-v.x, -v.y, -v.z);
 }
 #endif
 
@@ -117,20 +117,20 @@ extern "C" CVector_LANCER func_00985EA0(const CVector_LANCER& v) {
 
 /* PS2ROOT/BIN/MORAY.BIN 0x00993C90 (52 bytes) */
 #if FAMILY_INSTANCE == 6
-// Family template: returns by value the negation of a 3-float vector object of class C_0086CAC8 (x, y, z,
+// Family template: returns by value the negation of a 3-float vector object of class CVector_MORAY (x, y, z,
 // vptr at +0xC, inline virtual destructor, inline constructor). Class name is a placeholder.
 // SYMBOL: func_00993C90
 #include "common.h"
 #ifndef DEF_C_0086CAC8_VEC
 #define DEF_C_0086CAC8_VEC
-struct C_0086CAC8 {
+struct CVector_MORAY {
     f32 x, y, z;
-    C_0086CAC8(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0086CAC8() {}
+    CVector_MORAY(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector_MORAY() {}
 };
 #endif
-extern "C" C_0086CAC8 func_00993C90(const C_0086CAC8& v) {
-    return C_0086CAC8(-v.x, -v.y, -v.z);
+extern "C" CVector_MORAY func_00993C90(const CVector_MORAY& v) {
+    return CVector_MORAY(-v.x, -v.y, -v.z);
 }
 #endif
 

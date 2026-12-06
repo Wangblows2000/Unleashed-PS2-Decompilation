@@ -1,11 +1,11 @@
 #include "common.h"
-class C_008621F8;
+class CVector_ENM_DAY;
 extern "C" void func_001F9760(void* d, const void* s);
-class C_008621F8 {
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8(const C_008621F8& s) { func_001F9760(this, &s); }
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const CVector_ENM_DAY& s) { func_001F9760(this, &s); }
+    virtual ~CVector_ENM_DAY() {}
 };
 struct QEF260 { f32 x, y, z, w; };
 struct BA { char pad[0x20]; };
@@ -39,10 +39,10 @@ void DisplayerBase_Construct2(void* p);
 void func_001FA490(void* d, const void* s);
 void func_001F94C0(void* v);
 void CLCube_ConstructByKind(void* p, s32 a, s32 b);
-void func_00278B40(void* p, const C_008621F8& v);
+void func_00278B40(void* p, const CVector_ENM_DAY& v);
 void func_00278BB0(void* p, const QEF260& q);
 void func_008EF820(void* p);
-void func_001F80F0(void* p, const C_008621F8& v);
+void func_001F80F0(void* p, const CVector_ENM_DAY& v);
 }
 inline void* GetMgr() {
     if (!D_00872D88) {
@@ -87,7 +87,7 @@ extern "C" u8* EnmMoleCannonBullet_Construct_ENM_DAY(u8* p, PEF260* a) {
     CLCube_ConstructByKind(p + 0x6B0, 0, 1);
     BB* bb = (BB*)(SS*)p;
     func_00109F00(GetMgr(), 1, bb);
-    C_008621F8 t(*(C_008621F8*)(p + 0x5E0));
+    CVector_ENM_DAY t(*(CVector_ENM_DAY*)(p + 0x5E0));
     QEF260 q;
     q = *(QEF260*)(p + 0x5D0);
     func_00278B40(p, t);

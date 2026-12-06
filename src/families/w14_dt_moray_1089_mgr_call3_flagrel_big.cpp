@@ -9,8 +9,8 @@
 // behind an inlined accessor: pointer cache D_00873234, guard D_00874350, node D_009A67B8); func_00996B40(this);
 // func_009969D0(this); func_00996820(this); shared-flag release (u8 flag at +0x170; global count D_00874368; func_009926C0(&D_009A6720)
 // at zero; global u8 D_00874364 cleared; flag cleared). Members: CD_NNObject at +0x174, CD_NNTexList at +0x190 (out of line,
-// flags -1); objects of class C_0086CAC8 (16 bytes, vptr +0xC, inline empty destructor) at +0x1C0, +0x1D0, +0x1F0;
-// a holder at +0x220 with a C_0086CAC8 at +0x20; boost::shared_ptr-like pair at +0x25C. Class names are placeholders.
+// flags -1); objects of class CVector_MORAY (16 bytes, vptr +0xC, inline empty destructor) at +0x1C0, +0x1D0, +0x1F0;
+// a holder at +0x220 with a CVector_MORAY at +0x20; boost::shared_ptr-like pair at +0x25C. Class names are placeholders.
 // SYMBOL: __dt__11BossIceBombFv
 #include "common.h"
 extern "C" void func_00996B40(void* self);
@@ -78,14 +78,14 @@ struct W14Sp_009960C0 {
 };
 #ifndef DEF_C_0086CAC8
 #define DEF_C_0086CAC8
-struct C_0086CAC8 {
+struct CVector_MORAY {
     u8 unk0[0xC];
-    virtual ~C_0086CAC8() {}
+    virtual ~CVector_MORAY() {}
 };
 #endif
 struct UnkH_009960C0 {
     u8 unk0[0x20];
-    C_0086CAC8 v;
+    CVector_MORAY v;
     ~UnkH_009960C0() {}
 };
 struct CD_NNObject { u8 d[0x1C]; ~CD_NNObject(); };
@@ -121,10 +121,10 @@ struct BossIceBomb : CD_Gimmick {
     CD_NNObject m174;
     CD_NNTexList m190;
     u8 pad2[0x1C0 - 0x1A8];
-    C_0086CAC8 v1c0;
-    C_0086CAC8 v1d0;
+    CVector_MORAY v1c0;
+    CVector_MORAY v1d0;
     u8 pad3[0x1F0 - 0x1E0];
-    C_0086CAC8 v1f0;
+    CVector_MORAY v1f0;
     s32 handle;
     u8 pad4[0x220 - 0x204];
     UnkH_009960C0 h;

@@ -2,7 +2,7 @@
  "template": "src/templates/w9_state_enter_mode_motion.cpp",
  "template_sha256": "b8af95f05b2500db36fcd38dae902adeb15887d73d51f321b1608b312df2c78b",
  "generated_source": "src/families/w9_state_enter_mode_motion.cpp",
- "generated_source_sha256": "041d43384aac43705235374acc17dd6cb4acbee741a44c2c90028ea9b2c195a7",
+ "generated_source_sha256": "37eaeebdbf8acbd32d90554e57d09e5e27f83941f89c34f8106346153ff7a93e",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -24,7 +24,7 @@
    "symbols": {
     "D_007C2DD0": "0x007C2DD0",
     "D_00974450": "0x00974450",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "func_00164070": "0x00164070",
     "func_008D0250": "0x008D0250",
     "func_00905D20": "0x00905D20"

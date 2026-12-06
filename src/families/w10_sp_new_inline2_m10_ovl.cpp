@@ -166,8 +166,8 @@ extern "C" UnkSharedPtr EnmBraveHeart_CStateDamage_MakeSharedPtr() {
 // sp_enable_shared_from_this 008D2760. All boost addresses are placeholders (overlay copies).
 // SYMBOL: EnmEggFighterMissile_CStateIdle_MakeSharedPtr_ENM_DAY
 #include "common.h"
-struct C_008621F8;
-extern "C" void func_001F94C0(C_008621F8* p);
+struct CVector_ENM_DAY;
+extern "C" void func_001F94C0(CVector_ENM_DAY* p);
 struct CC_00163E30 {
     CC_00163E30();
     virtual void unk_v0();
@@ -182,13 +182,13 @@ struct CStateMachine_EnmEggFighterMissile_CState : CC_00163E30 {
 struct W10SpMemData_00935990 {
     u32 unk0[3];
 };
-struct C_008621F8 : W10SpMemData_00935990 {
-    C_008621F8() { func_001F94C0(this); }
-    virtual ~C_008621F8();
+struct CVector_ENM_DAY : W10SpMemData_00935990 {
+    CVector_ENM_DAY() { func_001F94C0(this); }
+    virtual ~CVector_ENM_DAY();
 };
 struct EnmEggFighterMissile_CStateIdle : CStateMachine_EnmEggFighterMissile_CState {
     u8 unk[0x70 - 4];
-    C_008621F8 m;
+    CVector_ENM_DAY m;
 #if 128 - 0x80 > 0
     u8 tail[128 - 0x80];
 #endif
@@ -244,8 +244,8 @@ extern "C" UnkSharedPtr EnmEggFighterMissile_CStateIdle_MakeSharedPtr_ENM_DAY() 
 // sp_enable_shared_from_this 008D0210. All boost addresses are placeholders (overlay copies).
 // SYMBOL: EnmDarkFloatCannon_CStateAttack_MakeSharedPtr_ENM_NIGH
 #include "common.h"
-struct C_00866548;
-extern "C" void func_001F94C0(C_00866548* p);
+struct CVector_ENM_NIGH;
+extern "C" void func_001F94C0(CVector_ENM_NIGH* p);
 struct CC_00163E30 {
     CC_00163E30();
     virtual void unk_v0();
@@ -260,13 +260,13 @@ struct CStateMachine_EnmDarkFloatCannon_CState : CC_00163E30 {
 struct W10SpMemData_008E7A00 {
     u32 unk0[3];
 };
-struct C_00866548 : W10SpMemData_008E7A00 {
-    C_00866548() { func_001F94C0(this); }
-    virtual ~C_00866548();
+struct CVector_ENM_NIGH : W10SpMemData_008E7A00 {
+    CVector_ENM_NIGH() { func_001F94C0(this); }
+    virtual ~CVector_ENM_NIGH();
 };
 struct EnmDarkFloatCannon_CStateAttack : CStateMachine_EnmDarkFloatCannon_CState {
     u8 unk[0x70 - 4];
-    C_00866548 m;
+    CVector_ENM_NIGH m;
 #if 128 - 0x80 > 0
     u8 tail[128 - 0x80];
 #endif
@@ -322,8 +322,8 @@ extern "C" UnkSharedPtr EnmDarkFloatCannon_CStateAttack_MakeSharedPtr_ENM_NIGH()
 // sp_enable_shared_from_this 008D0210. All boost addresses are placeholders (overlay copies).
 // SYMBOL: EnmDarkFloatCannon_CStateDamage_MakeSharedPtr_ENM_NIGH
 #include "common.h"
-struct C_00866548;
-extern "C" void func_001F94C0(C_00866548* p);
+struct CVector_ENM_NIGH;
+extern "C" void func_001F94C0(CVector_ENM_NIGH* p);
 struct CC_00163E30 {
     CC_00163E30();
     virtual void unk_v0();
@@ -338,13 +338,13 @@ struct CStateMachine_EnmDarkFloatCannon_CState : CC_00163E30 {
 struct W10SpMemData_008E7C30 {
     u32 unk0[3];
 };
-struct C_00866548 : W10SpMemData_008E7C30 {
-    C_00866548() { func_001F94C0(this); }
-    virtual ~C_00866548();
+struct CVector_ENM_NIGH : W10SpMemData_008E7C30 {
+    CVector_ENM_NIGH() { func_001F94C0(this); }
+    virtual ~CVector_ENM_NIGH();
 };
 struct EnmDarkFloatCannon_CStateDamage : CStateMachine_EnmDarkFloatCannon_CState {
     u8 unk[0x70 - 4];
-    C_00866548 m;
+    CVector_ENM_NIGH m;
 #if 128 - 0x80 > 0
     u8 tail[128 - 0x80];
 #endif
@@ -400,8 +400,8 @@ extern "C" UnkSharedPtr EnmDarkFloatCannon_CStateDamage_MakeSharedPtr_ENM_NIGH()
 // sp_enable_shared_from_this 008D0210. All boost addresses are placeholders (overlay copies).
 // SYMBOL: EnmThunderFloat_CStateAttack_MakeSharedPtr_ENM_NIGH
 #include "common.h"
-struct C_00866548;
-extern "C" void func_001F94C0(C_00866548* p);
+struct CVector_ENM_NIGH;
+extern "C" void func_001F94C0(CVector_ENM_NIGH* p);
 struct CC_00163E30 {
     CC_00163E30();
     virtual void unk_v0();
@@ -416,13 +416,13 @@ struct CStateMachine_EnmThunderFloat_CState : CC_00163E30 {
 struct W10SpMemData_008FE780 {
     u32 unk0[3];
 };
-struct C_00866548 : W10SpMemData_008FE780 {
-    C_00866548() { func_001F94C0(this); }
-    virtual ~C_00866548();
+struct CVector_ENM_NIGH : W10SpMemData_008FE780 {
+    CVector_ENM_NIGH() { func_001F94C0(this); }
+    virtual ~CVector_ENM_NIGH();
 };
 struct EnmThunderFloat_CStateAttack : CStateMachine_EnmThunderFloat_CState {
     u8 unk[0x70 - 4];
-    C_00866548 m;
+    CVector_ENM_NIGH m;
 #if 128 - 0x80 > 0
     u8 tail[128 - 0x80];
 #endif
@@ -478,8 +478,8 @@ extern "C" UnkSharedPtr EnmThunderFloat_CStateAttack_MakeSharedPtr_ENM_NIGH() {
 // sp_enable_shared_from_this 008D0210. All boost addresses are placeholders (overlay copies).
 // SYMBOL: EnmThunderFloat_CStateDamage_MakeSharedPtr_ENM_NIGH
 #include "common.h"
-struct C_00866548;
-extern "C" void func_001F94C0(C_00866548* p);
+struct CVector_ENM_NIGH;
+extern "C" void func_001F94C0(CVector_ENM_NIGH* p);
 struct CC_00163E30 {
     CC_00163E30();
     virtual void unk_v0();
@@ -494,13 +494,13 @@ struct CStateMachine_EnmThunderFloat_CState : CC_00163E30 {
 struct W10SpMemData_008FE9B0 {
     u32 unk0[3];
 };
-struct C_00866548 : W10SpMemData_008FE9B0 {
-    C_00866548() { func_001F94C0(this); }
-    virtual ~C_00866548();
+struct CVector_ENM_NIGH : W10SpMemData_008FE9B0 {
+    CVector_ENM_NIGH() { func_001F94C0(this); }
+    virtual ~CVector_ENM_NIGH();
 };
 struct EnmThunderFloat_CStateDamage : CStateMachine_EnmThunderFloat_CState {
     u8 unk[0x70 - 4];
-    C_00866548 m;
+    CVector_ENM_NIGH m;
 #if 128 - 0x80 > 0
     u8 tail[128 - 0x80];
 #endif
@@ -556,8 +556,8 @@ extern "C" UnkSharedPtr EnmThunderFloat_CStateDamage_MakeSharedPtr_ENM_NIGH() {
 // sp_enable_shared_from_this 008D0210. All boost addresses are placeholders (overlay copies).
 // SYMBOL: EnmDarkFloatNormal_CStateDamage_MakeSharedPtr_ENM_NIGH
 #include "common.h"
-struct C_00866548;
-extern "C" void func_001F94C0(C_00866548* p);
+struct CVector_ENM_NIGH;
+extern "C" void func_001F94C0(CVector_ENM_NIGH* p);
 struct CC_00163E30 {
     CC_00163E30();
     virtual void unk_v0();
@@ -572,13 +572,13 @@ struct CStateMachine_EnmDarkFloatNormal_CState : CC_00163E30 {
 struct W10SpMemData_00906DA0 {
     u32 unk0[3];
 };
-struct C_00866548 : W10SpMemData_00906DA0 {
-    C_00866548() { func_001F94C0(this); }
-    virtual ~C_00866548();
+struct CVector_ENM_NIGH : W10SpMemData_00906DA0 {
+    CVector_ENM_NIGH() { func_001F94C0(this); }
+    virtual ~CVector_ENM_NIGH();
 };
 struct EnmDarkFloatNormal_CStateDamage : CStateMachine_EnmDarkFloatNormal_CState {
     u8 unk[0x70 - 4];
-    C_00866548 m;
+    CVector_ENM_NIGH m;
 #if 128 - 0x80 > 0
     u8 tail[128 - 0x80];
 #endif
@@ -634,8 +634,8 @@ extern "C" UnkSharedPtr EnmDarkFloatNormal_CStateDamage_MakeSharedPtr_ENM_NIGH()
 // sp_enable_shared_from_this 008D0210. All boost addresses are placeholders (overlay copies).
 // SYMBOL: EnmTitan_CStateRotation_MakeSharedPtr_ENM_NIGH
 #include "common.h"
-struct C_00866548;
-extern "C" void func_001F94C0(C_00866548* p);
+struct CVector_ENM_NIGH;
+extern "C" void func_001F94C0(CVector_ENM_NIGH* p);
 struct CC_00163E30 {
     CC_00163E30();
     virtual void unk_v0();
@@ -650,13 +650,13 @@ struct CStateMachine_EnmTitan_CState : CC_00163E30 {
 struct W10SpMemData_00916B10 {
     u32 unk0[3];
 };
-struct C_00866548 : W10SpMemData_00916B10 {
-    C_00866548() { func_001F94C0(this); }
-    virtual ~C_00866548();
+struct CVector_ENM_NIGH : W10SpMemData_00916B10 {
+    CVector_ENM_NIGH() { func_001F94C0(this); }
+    virtual ~CVector_ENM_NIGH();
 };
 struct EnmTitan_CStateRotation : CStateMachine_EnmTitan_CState {
     u8 unk[0x70 - 4];
-    C_00866548 m;
+    CVector_ENM_NIGH m;
 #if 144 - 0x80 > 0
     u8 tail[144 - 0x80];
 #endif
@@ -712,8 +712,8 @@ extern "C" UnkSharedPtr EnmTitan_CStateRotation_MakeSharedPtr_ENM_NIGH() {
 // sp_enable_shared_from_this 008D0210. All boost addresses are placeholders (overlay copies).
 // SYMBOL: EnmCureMaster_CStateDamage_MakeSharedPtr_ENM_NIGH
 #include "common.h"
-struct C_00866548;
-extern "C" void func_001F94C0(C_00866548* p);
+struct CVector_ENM_NIGH;
+extern "C" void func_001F94C0(CVector_ENM_NIGH* p);
 struct CC_00163E30 {
     CC_00163E30();
     virtual void unk_v0();
@@ -728,13 +728,13 @@ struct CStateMachine_EnmCureMaster_CState : CC_00163E30 {
 struct W10SpMemData_0091F100 {
     u32 unk0[3];
 };
-struct C_00866548 : W10SpMemData_0091F100 {
-    C_00866548() { func_001F94C0(this); }
-    virtual ~C_00866548();
+struct CVector_ENM_NIGH : W10SpMemData_0091F100 {
+    CVector_ENM_NIGH() { func_001F94C0(this); }
+    virtual ~CVector_ENM_NIGH();
 };
 struct EnmCureMaster_CStateDamage : CStateMachine_EnmCureMaster_CState {
     u8 unk[0x70 - 4];
-    C_00866548 m;
+    CVector_ENM_NIGH m;
 #if 128 - 0x80 > 0
     u8 tail[128 - 0x80];
 #endif
@@ -790,8 +790,8 @@ extern "C" UnkSharedPtr EnmCureMaster_CStateDamage_MakeSharedPtr_ENM_NIGH() {
 // sp_enable_shared_from_this 008D0210. All boost addresses are placeholders (overlay copies).
 // SYMBOL: EnmSpookyMaster_CStateDamage_MakeSharedPtr_ENM_NIGH
 #include "common.h"
-struct C_00866548;
-extern "C" void func_001F94C0(C_00866548* p);
+struct CVector_ENM_NIGH;
+extern "C" void func_001F94C0(CVector_ENM_NIGH* p);
 struct CC_00163E30 {
     CC_00163E30();
     virtual void unk_v0();
@@ -806,13 +806,13 @@ struct CStateMachine_EnmSpookyMaster_CState : CC_00163E30 {
 struct W10SpMemData_00927140 {
     u32 unk0[3];
 };
-struct C_00866548 : W10SpMemData_00927140 {
-    C_00866548() { func_001F94C0(this); }
-    virtual ~C_00866548();
+struct CVector_ENM_NIGH : W10SpMemData_00927140 {
+    CVector_ENM_NIGH() { func_001F94C0(this); }
+    virtual ~CVector_ENM_NIGH();
 };
 struct EnmSpookyMaster_CStateDamage : CStateMachine_EnmSpookyMaster_CState {
     u8 unk[0x70 - 4];
-    C_00866548 m;
+    CVector_ENM_NIGH m;
 #if 128 - 0x80 > 0
     u8 tail[128 - 0x80];
 #endif
@@ -868,8 +868,8 @@ extern "C" UnkSharedPtr EnmSpookyMaster_CStateDamage_MakeSharedPtr_ENM_NIGH() {
 // sp_enable_shared_from_this 008D0210. All boost addresses are placeholders (overlay copies).
 // SYMBOL: EnmFireMaster_CStateDamage_MakeSharedPtr_ENM_NIGH
 #include "common.h"
-struct C_00866548;
-extern "C" void func_001F94C0(C_00866548* p);
+struct CVector_ENM_NIGH;
+extern "C" void func_001F94C0(CVector_ENM_NIGH* p);
 struct CC_00163E30 {
     CC_00163E30();
     virtual void unk_v0();
@@ -884,13 +884,13 @@ struct CStateMachine_EnmFireMaster_CState : CC_00163E30 {
 struct W10SpMemData_0092DB10 {
     u32 unk0[3];
 };
-struct C_00866548 : W10SpMemData_0092DB10 {
-    C_00866548() { func_001F94C0(this); }
-    virtual ~C_00866548();
+struct CVector_ENM_NIGH : W10SpMemData_0092DB10 {
+    CVector_ENM_NIGH() { func_001F94C0(this); }
+    virtual ~CVector_ENM_NIGH();
 };
 struct EnmFireMaster_CStateDamage : CStateMachine_EnmFireMaster_CState {
     u8 unk[0x70 - 4];
-    C_00866548 m;
+    CVector_ENM_NIGH m;
 #if 128 - 0x80 > 0
     u8 tail[128 - 0x80];
 #endif
@@ -946,8 +946,8 @@ extern "C" UnkSharedPtr EnmFireMaster_CStateDamage_MakeSharedPtr_ENM_NIGH() {
 // sp_enable_shared_from_this 008D0210. All boost addresses are placeholders (overlay copies).
 // SYMBOL: EnmReckLess_CStateSpawn_MakeSharedPtr_ENM_NIGH
 #include "common.h"
-struct C_00866548;
-extern "C" void func_001F94C0(C_00866548* p);
+struct CVector_ENM_NIGH;
+extern "C" void func_001F94C0(CVector_ENM_NIGH* p);
 struct CC_00163E30 {
     CC_00163E30();
     virtual void unk_v0();
@@ -962,13 +962,13 @@ struct CStateMachine_EnmReckLess_CState : CC_00163E30 {
 struct W10SpMemData_009612E0 {
     u32 unk0[3];
 };
-struct C_00866548 : W10SpMemData_009612E0 {
-    C_00866548() { func_001F94C0(this); }
-    virtual ~C_00866548();
+struct CVector_ENM_NIGH : W10SpMemData_009612E0 {
+    CVector_ENM_NIGH() { func_001F94C0(this); }
+    virtual ~CVector_ENM_NIGH();
 };
 struct EnmReckLess_CStateSpawn : CStateMachine_EnmReckLess_CState {
     u8 unk[0x70 - 4];
-    C_00866548 m;
+    CVector_ENM_NIGH m;
 #if 128 - 0x80 > 0
     u8 tail[128 - 0x80];
 #endif
@@ -1024,8 +1024,8 @@ extern "C" UnkSharedPtr EnmReckLess_CStateSpawn_MakeSharedPtr_ENM_NIGH() {
 // sp_enable_shared_from_this 008D0210. All boost addresses are placeholders (overlay copies).
 // SYMBOL: EnmReckLess_CStateDamage_MakeSharedPtr_ENM_NIGH
 #include "common.h"
-struct C_00866548;
-extern "C" void func_001F94C0(C_00866548* p);
+struct CVector_ENM_NIGH;
+extern "C" void func_001F94C0(CVector_ENM_NIGH* p);
 struct CC_00163E30 {
     CC_00163E30();
     virtual void unk_v0();
@@ -1040,13 +1040,13 @@ struct CStateMachine_EnmReckLess_CState : CC_00163E30 {
 struct W10SpMemData_00961B20 {
     u32 unk0[3];
 };
-struct C_00866548 : W10SpMemData_00961B20 {
-    C_00866548() { func_001F94C0(this); }
-    virtual ~C_00866548();
+struct CVector_ENM_NIGH : W10SpMemData_00961B20 {
+    CVector_ENM_NIGH() { func_001F94C0(this); }
+    virtual ~CVector_ENM_NIGH();
 };
 struct EnmReckLess_CStateDamage : CStateMachine_EnmReckLess_CState {
     u8 unk[0x70 - 4];
-    C_00866548 m;
+    CVector_ENM_NIGH m;
 #if 128 - 0x80 > 0
     u8 tail[128 - 0x80];
 #endif
@@ -1102,8 +1102,8 @@ extern "C" UnkSharedPtr EnmReckLess_CStateDamage_MakeSharedPtr_ENM_NIGH() {
 // sp_enable_shared_from_this 008D0210. All boost addresses are placeholders (overlay copies).
 // SYMBOL: EnmSpooky_CStateReleased_MakeSharedPtr_ENM_NIGH
 #include "common.h"
-struct C_00866548;
-extern "C" void func_001F94C0(C_00866548* p);
+struct CVector_ENM_NIGH;
+extern "C" void func_001F94C0(CVector_ENM_NIGH* p);
 struct CC_00163E30 {
     CC_00163E30();
     virtual void unk_v0();
@@ -1118,13 +1118,13 @@ struct CStateMachine_EnmSpooky_CState : CC_00163E30 {
 struct W10SpMemData_0096C510 {
     u32 unk0[3];
 };
-struct C_00866548 : W10SpMemData_0096C510 {
-    C_00866548() { func_001F94C0(this); }
-    virtual ~C_00866548();
+struct CVector_ENM_NIGH : W10SpMemData_0096C510 {
+    CVector_ENM_NIGH() { func_001F94C0(this); }
+    virtual ~CVector_ENM_NIGH();
 };
 struct EnmSpooky_CStateReleased : CStateMachine_EnmSpooky_CState {
     u8 unk[0x70 - 4];
-    C_00866548 m;
+    CVector_ENM_NIGH m;
 #if 128 - 0x80 > 0
     u8 tail[128 - 0x80];
 #endif

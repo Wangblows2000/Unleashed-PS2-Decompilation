@@ -2,7 +2,7 @@
  "template": "src/templates/w10_sp_new_L2_m60m70.cpp",
  "template_sha256": "3e7323af9e6573498ea03c688b8f7363b667872fc4d41fe1c2244f03d4a77e05",
  "generated_source": "src/families/w10_sp_new_L2_m60m70.cpp",
- "generated_source_sha256": "77553ff99c56f31e428a847477c39b87bb339b29e447c5e3eb4fa8edd9cd2bdc",
+ "generated_source_sha256": "603a4e83c227789f03286bd3c45862ed08565ea7595a8f371793d85bfe8d57ba",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -24,7 +24,7 @@
    "symbols": {
     "__ct__11CC_00163E30Fv": "0x00163E30",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_008621F8": "0x008621F8",
+    "__vt__15CVector_ENM_DAY": "0x008621F8",
     "__vt__21std_bad_alloc_ENM_DAY": "0x00862320",
     "__vt__21std_exception_ENM_DAY": "0x00862330",
     "__vt__34EnmEggFighterMissile_CStateRunAway": "0x00865E00",
@@ -52,7 +52,7 @@
    "symbols": {
     "__ct__11CC_00163E30Fv": "0x00163E30",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__22std_bad_alloc_ENM_NIGH": "0x008664F0",
     "__vt__22std_exception_ENM_NIGH": "0x00866500",
     "__vt__30EnmDarkFloatCannon_CStateSpawn": "0x00867270",
@@ -80,7 +80,7 @@
    "symbols": {
     "__ct__11CC_00163E30Fv": "0x00163E30",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__22std_bad_alloc_ENM_NIGH": "0x008664F0",
     "__vt__22std_exception_ENM_NIGH": "0x00866500",
     "__vt__27EnmThunderFloat_CStateSpawn": "0x00867D90",
@@ -108,7 +108,7 @@
    "symbols": {
     "__ct__11CC_00163E30Fv": "0x00163E30",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__22std_bad_alloc_ENM_NIGH": "0x008664F0",
     "__vt__22std_exception_ENM_NIGH": "0x00866500",
     "__vt__30EnmDarkFloatNormal_CStateSpawn": "0x00866CA0",
@@ -136,7 +136,7 @@
    "symbols": {
     "__ct__11CC_00163E30Fv": "0x00163E30",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__22std_bad_alloc_ENM_NIGH": "0x008664F0",
     "__vt__22std_exception_ENM_NIGH": "0x00866500",
     "__vt__25EnmCureMaster_CStateSpawn": "0x0086A630",
@@ -164,7 +164,7 @@
    "symbols": {
     "__ct__11CC_00163E30Fv": "0x00163E30",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__22std_bad_alloc_ENM_NIGH": "0x008664F0",
     "__vt__22std_exception_ENM_NIGH": "0x00866500",
     "__vt__25EnmCureMaster_CStateAvoid": "0x0086A420",
@@ -192,7 +192,7 @@
    "symbols": {
     "__ct__11CC_00163E30Fv": "0x00163E30",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__22std_bad_alloc_ENM_NIGH": "0x008664F0",
     "__vt__22std_exception_ENM_NIGH": "0x00866500",
     "__vt__27EnmSpookyMaster_CStateSpawn": "0x0086ABA0",
@@ -220,7 +220,7 @@
    "symbols": {
     "__ct__11CC_00163E30Fv": "0x00163E30",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__22std_bad_alloc_ENM_NIGH": "0x008664F0",
     "__vt__22std_exception_ENM_NIGH": "0x00866500",
     "__vt__27EnmSpookyMaster_CStateAvoid": "0x0086A9C0",
@@ -248,7 +248,7 @@
    "symbols": {
     "__ct__11CC_00163E30Fv": "0x00163E30",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__22std_bad_alloc_ENM_NIGH": "0x008664F0",
     "__vt__22std_exception_ENM_NIGH": "0x00866500",
     "__vt__25EnmFireMaster_CStateSpawn": "0x0086A900",
@@ -276,7 +276,7 @@
    "symbols": {
     "__ct__11CC_00163E30Fv": "0x00163E30",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__22std_bad_alloc_ENM_NIGH": "0x008664F0",
     "__vt__22std_exception_ENM_NIGH": "0x00866500",
     "__vt__25EnmFireMaster_CStateAvoid": "0x0086A6F0",
@@ -304,7 +304,7 @@
    "symbols": {
     "__ct__11CC_00163E30Fv": "0x00163E30",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__22std_bad_alloc_ENM_NIGH": "0x008664F0",
     "__vt__22std_exception_ENM_NIGH": "0x00866500",
     "__vt__28EnmThunderMaster_CStateSpawn": "0x0086AE40",
@@ -332,7 +332,7 @@
    "symbols": {
     "__ct__11CC_00163E30Fv": "0x00163E30",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__22std_bad_alloc_ENM_NIGH": "0x008664F0",
     "__vt__22std_exception_ENM_NIGH": "0x00866500",
     "__vt__28EnmThunderMaster_CStateAvoid": "0x0086AC30",
@@ -360,7 +360,7 @@
    "symbols": {
     "__ct__11CC_00163E30Fv": "0x00163E30",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_00866548": "0x00866548",
+    "__vt__16CVector_ENM_NIGH": "0x00866548",
     "__vt__21EnmSpooky_CStateSpawn": "0x0086B920",
     "__vt__22std_bad_alloc_ENM_NIGH": "0x008664F0",
     "__vt__22std_exception_ENM_NIGH": "0x00866500",

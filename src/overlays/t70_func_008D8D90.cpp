@@ -39,16 +39,16 @@ struct UnkSharedPtr {
 #endif
 extern "C" void func_001F9760(void* d, const void* s);
 extern "C" void func_001FA490(void* d, const void* s);
-class C_008621F8;
-extern "C" C_008621F8 func_008CF260(C_008621F8* d, const C_008621F8& v);
-class C_008621F8 {
+class CVector_ENM_DAY;
+extern "C" CVector_ENM_DAY func_008CF260(CVector_ENM_DAY* d, const CVector_ENM_DAY& v);
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    C_008621F8(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    C_008621F8(const C_008621F8& o) { func_001F9760(this, &o); }
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    CVector_ENM_DAY(const CVector_ENM_DAY& o) { func_001F9760(this, &o); }
+    virtual ~CVector_ENM_DAY() {}
 };
-typedef C_008621F8 V;
+typedef CVector_ENM_DAY V;
 struct Q8D8D90 { f32 x, y, z, w; Q8D8D90() {} Q8D8D90(const Q8D8D90& o) { x = o.x; y = o.y; z = o.z; w = o.w; } Q8D8D90& operator=(const Q8D8D90& o) { x = o.x; y = o.y; z = o.z; w = o.w; return *this; } };
 struct M8D8D90 { f32 m[16]; M8D8D90() {} M8D8D90(const M8D8D90& o) { func_001FA490(this, &o); } M8D8D90& operator=(const M8D8D90& o) { func_001FA490(this, &o); return *this; } };
 extern "C" {

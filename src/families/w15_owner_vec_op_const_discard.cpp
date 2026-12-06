@@ -3,24 +3,24 @@
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x009340F0 (60 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: func_008CF260(owner + 2720, D_007C2DD0) with owner = func_00164070(); the C_008621F8 vector returned
+// Family template: func_008CF260(owner + 2720, D_007C2DD0) with owner = func_00164070(); the CVector_ENM_DAY vector returned
 // by value is discarded (trivially destroyed; vptr at +0xC). Seed ENM_DAY 0x009340F0. Names UNKNOWN.
-// C_008621F8 is the vector class (vtable C_008621F8 in ENM_DAY/main; overlays carry their own copy).
+// CVector_ENM_DAY is the vector class (vtable CVector_ENM_DAY in ENM_DAY/main; overlays carry their own copy).
 // SYMBOL: EnmEggFighterMissile_CStateIdle_vfunc06_ENM_DAY
 #include "common.h"
 #ifndef DEF_C_008621F8
 #define DEF_C_008621F8
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     f32 x;
     f32 y;
     f32 z;
-    C_008621F8(const C_008621F8& o);
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const CVector_ENM_DAY& o);
+    virtual ~CVector_ENM_DAY() {}
 };
 #endif
 extern "C" u8* func_00164070();
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
-extern "C" const C_008621F8 D_007C2DD0;
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
+extern "C" const CVector_ENM_DAY D_007C2DD0;
 extern "C" void EnmEggFighterMissile_CStateIdle_vfunc06_ENM_DAY() {
     func_008CF260(func_00164070() + 2720, D_007C2DD0);
 }

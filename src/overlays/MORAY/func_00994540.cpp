@@ -1,12 +1,12 @@
 #include "common.h"
-struct C_0086CAC8 {
+struct CVector_MORAY {
     u32 unk0;
     u32 unk4;
     u32 unk8;
     virtual void v0();
-    ~C_0086CAC8() {}
+    ~CVector_MORAY() {}
 };
-struct CC_00984220 : C_0086CAC8 {
+struct CC_00984220 : CVector_MORAY {
     CC_00984220(void* a, void* b);
 };
 struct T { u8 p0[0x600]; u8 unk600[0x58]; s32 unk658; u8 p1[4]; s32 unk660; s32 unk664; };

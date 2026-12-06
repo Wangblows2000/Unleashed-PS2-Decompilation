@@ -67,23 +67,23 @@ struct UnkSharedPtr {
 };
 #endif
 struct CO_008D2510_008D3660 { u32 unk0, unk4, unk8; CO_008D2510_008D3660(u32 a); ~CO_008D2510_008D3660(); };
-class C_008621F8;
-class C_008621F8 {
+class CVector_ENM_DAY;
+class CVector_ENM_DAY {
 public:
     f32 x, y, z;
-    virtual ~C_008621F8() {}
+    virtual ~CVector_ENM_DAY() {}
 };
 extern "C" {
 extern u32 D_0093FA98[];
 extern u32 D_0093FAB8[];
 u8* func_00164070(void* p);
-C_008621F8 func_008D0AE0(const void* a, const void* b);
-s32 func_00279020(void* o, C_008621F8* v);
+CVector_ENM_DAY func_008D0AE0(const void* a, const void* b);
+s32 func_00279020(void* o, CVector_ENM_DAY* v);
 s32 func_00279060(void* o, s32 a, s32 b, s32 c);
 void func_008F3430(void* o);
 s32 func_008F2160(void* o, void* p, f32 f);
-void Vec3_Normalize(C_008621F8* v);
-C_008621F8 func_008CF260(void* d, const void* s);
+void Vec3_Normalize(CVector_ENM_DAY* v);
+CVector_ENM_DAY func_008CF260(void* d, const void* s);
 s32 func_008F2350(void* o);
 s32 func_008F24D0(void* o);
 void func_008F2FF0(void* o, s32 a, f32 b, f32 c);
@@ -117,7 +117,7 @@ struct O8F6DD0 {
 struct A8F6DD0 { u8 pad[0x5C]; f32 f5C; u8 pad60[0x80 - 0x60]; s32 i80; };
 extern "C" void EnmEggFighterNormal_CStateChase_vfunc05_ENM_DAY(A8F6DD0* arg) {
     O8F6DD0* o = (O8F6DD0*)func_00164070(arg);
-    C_008621F8 v = func_008D0AE0(o->vBA0, o->v520);
+    CVector_ENM_DAY v = func_008D0AE0(o->vBA0, o->v520);
     s32 r = func_00279020(o, &v);
     s32 d = func_00279060(o, o->i548, r, o->kC34->i28);
     o->i548 = o->i548 + d;

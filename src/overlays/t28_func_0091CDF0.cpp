@@ -66,19 +66,19 @@ struct UnkSharedPtr {
     void reset() { UnkSharedPtr().swap(*this); }
 };
 #endif
-class C_00866548 {
+class CVector_ENM_NIGH {
 public:
     f32 x, y, z;
-    C_00866548(const C_00866548& o);
-    virtual ~C_00866548() {}
+    CVector_ENM_NIGH(const CVector_ENM_NIGH& o);
+    virtual ~CVector_ENM_NIGH() {}
 };
-extern "C" void func_001F9760(C_00866548* d, const C_00866548* s);
-inline C_00866548::C_00866548(const C_00866548& o) { func_001F9760(this, &o); }
+extern "C" void func_001F9760(CVector_ENM_NIGH* d, const CVector_ENM_NIGH* s);
+inline CVector_ENM_NIGH::CVector_ENM_NIGH(const CVector_ENM_NIGH& o) { func_001F9760(this, &o); }
 struct X40 { u8 b[0x40]; };
 struct S {
     u8 pad0[0x20];
     u8 m20[0x520 - 0x20];
-    C_00866548 v520;
+    CVector_ENM_NIGH v520;
     u8 pad530[0xD98 - 0x530];
     s32 fD98;
     u8 padD9C[0xFD0 - 0xD9C];
@@ -91,22 +91,22 @@ extern "C" char D_0097A000[];
 extern "C" char D_0097A020[];
 extern "C" s32 func_008D7460(void* str, const char* s);
 extern "C" void func_002F7D40(void* p, X40* out, S* s);
-extern "C" C_00866548 func_00922820(S* s);
-extern "C" C_00866548 func_008D2A00(const C_00866548& a, const C_00866548& b);
-extern "C" C_00866548 func_001F93C0(const C_00866548& a);
+extern "C" CVector_ENM_NIGH func_00922820(S* s);
+extern "C" CVector_ENM_NIGH func_008D2A00(const CVector_ENM_NIGH& a, const CVector_ENM_NIGH& b);
+extern "C" CVector_ENM_NIGH func_001F93C0(const CVector_ENM_NIGH& a);
 extern "C" G* func_002EF9B0();
-extern "C" C_00866548 func_008D29B0(const C_00866548& a, f32 k);
-extern "C" C_00866548 func_008D0250(C_00866548* a, const C_00866548& b);
-extern "C" UnkSharedPtr Message_MsgDamage_ENM_NIGH_MakeSharedPtr_ENM_NIGH(const s32& z, const C_00866548& c, const C_00866548& d);
+extern "C" CVector_ENM_NIGH func_008D29B0(const CVector_ENM_NIGH& a, f32 k);
+extern "C" CVector_ENM_NIGH func_008D0250(CVector_ENM_NIGH* a, const CVector_ENM_NIGH& b);
+extern "C" UnkSharedPtr Message_MsgDamage_ENM_NIGH_MakeSharedPtr_ENM_NIGH(const s32& z, const CVector_ENM_NIGH& c, const CVector_ENM_NIGH& d);
 extern "C" void InvokeTargetByIdWithFileLine(void* p, const char* name, s32 n, s32 id, UnkSharedPtr sp);
 extern "C" s32 func_0091CDF0(S* s, Msg* m) {
     if (func_008D7460(m->m10, D_00979FD8) == 0) {
         X40 x;
         func_002F7D40(s->mFD0, &x, s);
         s32 z = 0;
-        C_00866548 d = func_008D2A00(func_00922820(s), s->v520);
+        CVector_ENM_NIGH d = func_008D2A00(func_00922820(s), s->v520);
         func_008D0250(&d, func_008D29B0(func_001F93C0(d), func_002EF9B0()->f30));
-        C_00866548 c(s->v520);
+        CVector_ENM_NIGH c(s->v520);
         UnkSharedPtr r = Message_MsgDamage_ENM_NIGH_MakeSharedPtr_ENM_NIGH(z, c, d);
         InvokeTargetByIdWithFileLine(s->m20, D_0097A000, 0x287, m->f0, r);
     } else if (func_008D7460(m->m10, D_0097A020) == 0) {

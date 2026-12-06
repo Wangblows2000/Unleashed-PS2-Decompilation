@@ -4,16 +4,16 @@
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008E3150 (92 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: message handler that passes the name-like member at +1312 (converted through the 16-byte class
-// C_008621F8: 3 words, vptr at +0xC, constructor from const char* = func_001F9760) to func_008CF260(msg->unk10, name).
-// func_008CF260 returns a C_008621F8 by value (discarded; inline destructor only restores the vptr). Returns 1.
+// CVector_ENM_DAY: 3 words, vptr at +0xC, constructor from const char* = func_001F9760) to func_008CF260(msg->unk10, name).
+// func_008CF260 returns a CVector_ENM_DAY by value (discarded; inline destructor only restores the vptr). Returns 1.
 // Roles TENTATIVE (layout from the code).
 // SYMBOL: func_008E3150
 #include "common.h"
 extern "C" void func_001F9760(void* self, const void* src);
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    C_008621F8(const char* s) { func_001F9760(this, s); }
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const char* s) { func_001F9760(this, s); }
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 struct W10SnMsg_008E3150 {
@@ -24,7 +24,7 @@ struct W10SnObj_008E3150 {
     u8 unk0[1312];
     char name[16];
 };
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
 extern "C" s32 func_008E3150(W10SnObj_008E3150* self, W10SnMsg_008E3150* msg) {
     func_008CF260(msg->unk10, self->name);
     return 1;
@@ -34,16 +34,16 @@ extern "C" s32 func_008E3150(W10SnObj_008E3150* self, W10SnMsg_008E3150* msg) {
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008E8940 (92 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: message handler that passes the name-like member at +1312 (converted through the 16-byte class
-// C_008621F8: 3 words, vptr at +0xC, constructor from const char* = func_001F9760) to func_008CF260(msg->unk10, name).
-// func_008CF260 returns a C_008621F8 by value (discarded; inline destructor only restores the vptr). Returns 1.
+// CVector_ENM_DAY: 3 words, vptr at +0xC, constructor from const char* = func_001F9760) to func_008CF260(msg->unk10, name).
+// func_008CF260 returns a CVector_ENM_DAY by value (discarded; inline destructor only restores the vptr). Returns 1.
 // Roles TENTATIVE (layout from the code).
 // SYMBOL: func_008E8940
 #include "common.h"
 extern "C" void func_001F9760(void* self, const void* src);
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    C_008621F8(const char* s) { func_001F9760(this, s); }
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const char* s) { func_001F9760(this, s); }
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 struct W10SnMsg_008E8940 {
@@ -54,7 +54,7 @@ struct W10SnObj_008E8940 {
     u8 unk0[1312];
     char name[16];
 };
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
 extern "C" s32 func_008E8940(W10SnObj_008E8940* self, W10SnMsg_008E8940* msg) {
     func_008CF260(msg->unk10, self->name);
     return 1;
@@ -64,16 +64,16 @@ extern "C" s32 func_008E8940(W10SnObj_008E8940* self, W10SnMsg_008E8940* msg) {
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008E9090 (92 bytes) */
 #if FAMILY_INSTANCE == 2
 // Family template: message handler that passes the name-like member at +1312 (converted through the 16-byte class
-// C_008621F8: 3 words, vptr at +0xC, constructor from const char* = func_001F9760) to func_008CF260(msg->unk10, name).
-// func_008CF260 returns a C_008621F8 by value (discarded; inline destructor only restores the vptr). Returns 1.
+// CVector_ENM_DAY: 3 words, vptr at +0xC, constructor from const char* = func_001F9760) to func_008CF260(msg->unk10, name).
+// func_008CF260 returns a CVector_ENM_DAY by value (discarded; inline destructor only restores the vptr). Returns 1.
 // Roles TENTATIVE (layout from the code).
 // SYMBOL: func_008E9090
 #include "common.h"
 extern "C" void func_001F9760(void* self, const void* src);
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    C_008621F8(const char* s) { func_001F9760(this, s); }
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const char* s) { func_001F9760(this, s); }
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 struct W10SnMsg_008E9090 {
@@ -84,7 +84,7 @@ struct W10SnObj_008E9090 {
     u8 unk0[1312];
     char name[16];
 };
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
 extern "C" s32 func_008E9090(W10SnObj_008E9090* self, W10SnMsg_008E9090* msg) {
     func_008CF260(msg->unk10, self->name);
     return 1;
@@ -94,16 +94,16 @@ extern "C" s32 func_008E9090(W10SnObj_008E9090* self, W10SnMsg_008E9090* msg) {
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008F34B0 (92 bytes) */
 #if FAMILY_INSTANCE == 3
 // Family template: message handler that passes the name-like member at +1312 (converted through the 16-byte class
-// C_008621F8: 3 words, vptr at +0xC, constructor from const char* = func_001F9760) to func_008CF260(msg->unk10, name).
-// func_008CF260 returns a C_008621F8 by value (discarded; inline destructor only restores the vptr). Returns 1.
+// CVector_ENM_DAY: 3 words, vptr at +0xC, constructor from const char* = func_001F9760) to func_008CF260(msg->unk10, name).
+// func_008CF260 returns a CVector_ENM_DAY by value (discarded; inline destructor only restores the vptr). Returns 1.
 // Roles TENTATIVE (layout from the code).
 // SYMBOL: func_008F34B0
 #include "common.h"
 extern "C" void func_001F9760(void* self, const void* src);
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    C_008621F8(const char* s) { func_001F9760(this, s); }
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const char* s) { func_001F9760(this, s); }
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 struct W10SnMsg_008F34B0 {
@@ -114,7 +114,7 @@ struct W10SnObj_008F34B0 {
     u8 unk0[1312];
     char name[16];
 };
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
 extern "C" s32 func_008F34B0(W10SnObj_008F34B0* self, W10SnMsg_008F34B0* msg) {
     func_008CF260(msg->unk10, self->name);
     return 1;
@@ -124,16 +124,16 @@ extern "C" s32 func_008F34B0(W10SnObj_008F34B0* self, W10SnMsg_008F34B0* msg) {
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00916B80 (92 bytes) */
 #if FAMILY_INSTANCE == 4
 // Family template: message handler that passes the name-like member at +1312 (converted through the 16-byte class
-// C_008621F8: 3 words, vptr at +0xC, constructor from const char* = func_001F9760) to func_008CF260(msg->unk10, name).
-// func_008CF260 returns a C_008621F8 by value (discarded; inline destructor only restores the vptr). Returns 1.
+// CVector_ENM_DAY: 3 words, vptr at +0xC, constructor from const char* = func_001F9760) to func_008CF260(msg->unk10, name).
+// func_008CF260 returns a CVector_ENM_DAY by value (discarded; inline destructor only restores the vptr). Returns 1.
 // Roles TENTATIVE (layout from the code).
 // SYMBOL: func_00916B80
 #include "common.h"
 extern "C" void func_001F9760(void* self, const void* src);
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    C_008621F8(const char* s) { func_001F9760(this, s); }
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const char* s) { func_001F9760(this, s); }
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 struct W10SnMsg_00916B80 {
@@ -144,7 +144,7 @@ struct W10SnObj_00916B80 {
     u8 unk0[1312];
     char name[16];
 };
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
 extern "C" s32 func_00916B80(W10SnObj_00916B80* self, W10SnMsg_00916B80* msg) {
     func_008CF260(msg->unk10, self->name);
     return 1;
@@ -154,16 +154,16 @@ extern "C" s32 func_00916B80(W10SnObj_00916B80* self, W10SnMsg_00916B80* msg) {
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0092D190 (92 bytes) */
 #if FAMILY_INSTANCE == 5
 // Family template: message handler that passes the name-like member at +1312 (converted through the 16-byte class
-// C_008621F8: 3 words, vptr at +0xC, constructor from const char* = func_001F9760) to func_008CF260(msg->unk10, name).
-// func_008CF260 returns a C_008621F8 by value (discarded; inline destructor only restores the vptr). Returns 1.
+// CVector_ENM_DAY: 3 words, vptr at +0xC, constructor from const char* = func_001F9760) to func_008CF260(msg->unk10, name).
+// func_008CF260 returns a CVector_ENM_DAY by value (discarded; inline destructor only restores the vptr). Returns 1.
 // Roles TENTATIVE (layout from the code).
 // SYMBOL: func_0092D190
 #include "common.h"
 extern "C" void func_001F9760(void* self, const void* src);
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    C_008621F8(const char* s) { func_001F9760(this, s); }
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const char* s) { func_001F9760(this, s); }
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 struct W10SnMsg_0092D190 {
@@ -174,7 +174,7 @@ struct W10SnObj_0092D190 {
     u8 unk0[1312];
     char name[16];
 };
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
 extern "C" s32 func_0092D190(W10SnObj_0092D190* self, W10SnMsg_0092D190* msg) {
     func_008CF260(msg->unk10, self->name);
     return 1;
@@ -184,16 +184,16 @@ extern "C" s32 func_0092D190(W10SnObj_0092D190* self, W10SnMsg_0092D190* msg) {
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00932E00 (92 bytes) */
 #if FAMILY_INSTANCE == 6
 // Family template: message handler that passes the name-like member at +1312 (converted through the 16-byte class
-// C_008621F8: 3 words, vptr at +0xC, constructor from const char* = func_001F9760) to func_008CF260(msg->unk10, name).
-// func_008CF260 returns a C_008621F8 by value (discarded; inline destructor only restores the vptr). Returns 1.
+// CVector_ENM_DAY: 3 words, vptr at +0xC, constructor from const char* = func_001F9760) to func_008CF260(msg->unk10, name).
+// func_008CF260 returns a CVector_ENM_DAY by value (discarded; inline destructor only restores the vptr). Returns 1.
 // Roles TENTATIVE (layout from the code).
 // SYMBOL: func_00932E00
 #include "common.h"
 extern "C" void func_001F9760(void* self, const void* src);
-struct C_008621F8 {
+struct CVector_ENM_DAY {
     u32 unk0[3];
-    C_008621F8(const char* s) { func_001F9760(this, s); }
-    virtual ~C_008621F8() {}
+    CVector_ENM_DAY(const char* s) { func_001F9760(this, s); }
+    virtual ~CVector_ENM_DAY() {}
     virtual void unk_v1();
 };
 struct W10SnMsg_00932E00 {
@@ -204,7 +204,7 @@ struct W10SnObj_00932E00 {
     u8 unk0[1312];
     char name[16];
 };
-extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
+extern "C" CVector_ENM_DAY func_008CF260(void* dst, const CVector_ENM_DAY& src);
 extern "C" s32 func_00932E00(W10SnObj_00932E00* self, W10SnMsg_00932E00* msg) {
     func_008CF260(msg->unk10, self->name);
     return 1;

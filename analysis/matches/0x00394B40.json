@@ -314,11 +314,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "f61c0947879be991bb180c9df63fe0cd8a6780b9b04c93e7742c885ebe18b8f1",
     "source": "src/gameplay/t83_func_00394B40.cpp",
-    "source_sha256": "b1a4f2210aedd36bc15f734e44c2fcb7cd67aa5616678a7efa6b11ffd027b073",
+    "source_sha256": "aa5fdab8033bcc344dcfeb0028fcd7b97540f8eccae2286b5d69f2e782ed5e56",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "a85b537b7c22e9411fed5f3980ecb189bfd8846ef5fe60ae29b40c915ee7bac7",
+    "object_sha256": "07cceb35035e95026c6f9ce671b07957cb6f1c7ed5b077907f2ff6297a8eacf7",
     "compiled_function_sha256": "5e87ed5b46de570d4f009060993fa6d8de3980b0a5d331d9e7fd2af9714b78af"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
