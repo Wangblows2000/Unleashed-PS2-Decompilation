@@ -155,7 +155,7 @@ All 24,611 in-scope functions are matched (commit 3fe55d28), bytes 100 %; 19 ext
 matched too (`tools/session/extra_functions_s11.txt`). 1,957 sources are ASM FALLBACK (278 with no C attempt;
 header gives the reason and real attempt count). Details: EXPERIMENT_LOG X30.
 **Next work (user plan, cheapest first):**
-1. Scripted naming: names only from evidence (MW runtime / Sony SDK signatures, debug and assert strings in
+1. DONE (X31): `tools/naming/propose.py` then `apply.py` (rerunnable); see `analysis/naming/`. Was: scripted naming: names only from evidence (MW runtime / Sony SDK signatures, debug and assert strings in
    `analysis/exports/string_refs.tsv`, RTTI/vtables, call-graph propagation from confirmed names). Write
    `analysis/naming/names.csv` (addr, name, evidence, confidence); apply only CONFIRMED and STRONG HYPOTHESIS, rebuild
    and re-verify every renamed function. Worker notes suggest part of the code is the Squirrel VM (SQVM::Return at

@@ -1,0 +1,95 @@
+addr,name,result,detail
+0x000D6BD0,__nw__FUi,skipped,already in config/symbols.txt
+0x000D6BF0,__dl__FPv,skipped,already in config/symbols.txt
+0x000D6C10,__dla__FPv,skipped,already in config/symbols.txt
+0x000DCE20,basic_string,skipped,confidence TENTATIVE
+0x0013EB70,__dla__FPv_thunk,skipped,referenced from a family template
+0x001F3690,getVarInfo,applied,3 files re-verified
+0x001F37D0,getInstanceVarInfo,applied,3 files re-verified
+0x001F39C0,setVar,applied,3 files re-verified
+0x001F3CE0,getVar,applied,3 files re-verified
+0x001F5C10,CreateFunction,skipped,collides with an existing identifier
+0x00224CF0,basic_string,skipped,confidence TENTATIVE
+0x002CE8A0,basic_string,skipped,confidence TENTATIVE
+0x0034F530,basic_string,skipped,confidence TENTATIVE
+0x004DA030,CNutsDarkGaiaEye__stcDGShakeCam,skipped,confidence TENTATIVE
+0x004DB4A0,CNutsDarkGaiaEye__stcDGShakeCam,skipped,confidence TENTATIVE
+0x004F6F90,LoadObject,skipped,confidence TENTATIVE
+0x004F70C0,LoadObject,skipped,confidence TENTATIVE
+0x00539630,__destroy_new_array,skipped,already in config/symbols.txt
+0x005396D0,__destroy_arr,skipped,already in config/symbols.txt
+0x00539F80,__register_global_object,skipped,already in config/symbols.txt
+0x0053A030,__ptmf_scall,skipped,already in config/symbols.txt
+0x0053A070,__ptmf_scall4,skipped,already in config/symbols.txt
+0x0053A0B0,__ptmf_test,skipped,already in config/symbols.txt
+0x00591790,TthkpShapeCollection__getAabb,skipped,confidence TENTATIVE
+0x00591A60,TthkpShapeCollection__getMaximumProjection,skipped,confidence TENTATIVE
+0x005F1690,TtWatchDog,skipped,confidence TENTATIVE
+0x005F17D0,TtWatchDog,skipped,confidence TENTATIVE
+0x00668178,_sceMpegSliceA0,skipped,no source references it (function outside the in-scope inventory)
+0x00671340,sceCdChgSys,skipped,no source references it (function outside the in-scope inventory)
+0x00671F28,sceGsDefDispEnv,skipped,no source references it (function outside the in-scope inventory)
+0x00672718,sceGsPutDrawEnv,skipped,no source references it (function outside the in-scope inventory)
+0x00672898,sceGsSyncPath,applied,5 files re-verified
+0x006A01F0,adxf_ChkPrmPt,skipped,no source references it (function outside the in-scope inventory)
+0x006A0DC8,adxf_GetPtStat,skipped,no source references it (function outside the in-scope inventory)
+0x006A1310,adxf_CreateAdxFs,skipped,no source references it (function outside the in-scope inventory)
+0x006A13A8,adxf_SetFileInfoEx,skipped,no source references it (function outside the in-scope inventory)
+0x006A2010,adxf_ReadSj32,skipped,no source references it (function outside the in-scope inventory)
+0x006A2168,adxf_ReadNw32,skipped,no source references it (function outside the in-scope inventory)
+0x006A23C8,adxf_ReadNw,skipped,no source references it (function outside the in-scope inventory)
+0x006A2440,adxf_Stop,skipped,no source references it (function outside the in-scope inventory)
+0x006A2568,adxf_StopNw,skipped,no source references it (function outside the in-scope inventory)
+0x006A2858,adxf_Seek,skipped,no source references it (function outside the in-scope inventory)
+0x006A29C8,ADXF_Tell,skipped,no source references it (function outside the in-scope inventory)
+0x006A2A30,adxf_GetFsizeSct,skipped,no source references it (function outside the in-scope inventory)
+0x006A2B38,adxf_GetFsizeByte64,skipped,no source references it (function outside the in-scope inventory)
+0x006A2C48,adxf_GetNumReqSct,skipped,no source references it (function outside the in-scope inventory)
+0x006A2CD0,adxf_GetNumReadSct,skipped,no source references it (function outside the in-scope inventory)
+0x006A2D38,adxf_GetStat,skipped,no source references it (function outside the in-scope inventory)
+0x006A32C0,ADXF_SetReqRdSct,skipped,no source references it (function outside the in-scope inventory)
+0x006A3D70,ADXT_GetHdrInfo,skipped,no source references it (function outside the in-scope inventory)
+0x006A6F60,ADXRNA_GetStat,skipped,no source references it (function outside the in-scope inventory)
+0x006AE9D0,adxt_StartMem,skipped,no source references it (function outside the in-scope inventory)
+0x006AEAF8,adxt_StartMemIdx,skipped,no source references it (function outside the in-scope inventory)
+0x006B8430,DTR_ExecHndl,skipped,no source references it (function outside the in-scope inventory)
+0x006B8860,DTR_Init,skipped,no source references it (function outside the in-scope inventory)
+0x006B8D78,DTX_Create,skipped,no source references it (function outside the in-scope inventory)
+0x006B9738,dvCiGetFileSize,skipped,no source references it (function outside the in-scope inventory)
+0x006B9AF0,dvCiReqRd,skipped,no source references it (function outside the in-scope inventory)
+0x006BA9C8,dvCiLoadDirInfo,skipped,no source references it (function outside the in-scope inventory)
+0x006BB1F8,htCiGetFileSize,skipped,referenced from a family template
+0x006BB770,htCiReqRd,skipped,no source references it (function outside the in-scope inventory)
+0x006BC268,sceOpen,skipped,no source references it (function outside the in-scope inventory)
+0x006BC420,sceClose,skipped,no source references it (function outside the in-scope inventory)
+0x006BC690,htCiLoadDirInfo,skipped,no source references it (function outside the in-scope inventory)
+0x006BCA10,LSC_Create,skipped,no source references it (function outside the in-scope inventory)
+0x006BD9B0,LSC_ExecServer,skipped,no source references it (function outside the in-scope inventory)
+0x006BDE90,mfci_get_adr_size,skipped,no source references it (function outside the in-scope inventory)
+0x006BE0D8,mfCiOpen,skipped,no source references it (function outside the in-scope inventory)
+0x006BE2B8,mfCiReqRd,skipped,no source references it (function outside the in-scope inventory)
+0x006BE5B8,mfCiOpenEntry,skipped,no source references it (function outside the in-scope inventory)
+0x006BF340,PS2RNA_SetupVoice,skipped,no source references it (function outside the in-scope inventory)
+0x006C08E8,PS2RNA_Start,skipped,no source references it (function outside the in-scope inventory)
+0x006C0B40,PS2RNA_ClearBuf,skipped,no source references it (function outside the in-scope inventory)
+0x006C0B88,PS2RNA_SetPcmType,skipped,no source references it (function outside the in-scope inventory)
+0x006C0F38,PS2RNA_SetStartSmpl,skipped,no source references it (function outside the in-scope inventory)
+0x006C10E8,PS2RNA_SetBitPerSmpl,skipped,no source references it (function outside the in-scope inventory)
+0x006C1138,PS2RNA_GetStartSmpl,skipped,no source references it (function outside the in-scope inventory)
+0x006C1270,PS2RNA_IsOverflow,skipped,no source references it (function outside the in-scope inventory)
+0x006C12B8,PS2RNA_ClearOverflow,skipped,no source references it (function outside the in-scope inventory)
+0x006C1308,PS2RNA_DiscardData,skipped,no source references it (function outside the in-scope inventory)
+0x006C1350,PS2RNA_SetTotalNumSmpl,skipped,no source references it (function outside the in-scope inventory)
+0x006C1398,PS2RNA_SetStmHdInfo,skipped,referenced from a family template
+0x008A4618,__ptmf_null,skipped,already in config/symbols.txt
+0x008D3000,basic_string,skipped,confidence TENTATIVE
+0x008D70C0,basic_string,skipped,confidence TENTATIVE
+0x00985500,basic_string,skipped,confidence TENTATIVE
+0x0098ED40,basic_string,skipped,confidence TENTATIVE
+0x00991460,basic_string,skipped,confidence TENTATIVE
+0x0098BEC0,basic_string,skipped,confidence TENTATIVE
+0x00996260,basic_string,skipped,confidence TENTATIVE
+0x0098BE60,basic_string,skipped,confidence TENTATIVE
+0x00993E00,basic_string,skipped,confidence TENTATIVE
+0x00988A90,basic_string,skipped,confidence TENTATIVE
+0x009926F0,basic_string,skipped,confidence TENTATIVE

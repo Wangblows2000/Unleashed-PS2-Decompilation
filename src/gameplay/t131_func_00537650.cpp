@@ -4,7 +4,7 @@ extern "C" void func_005374F0(void);
 extern "C" void func_005379A0(void);
 extern "C" void func_006584E0(void);
 extern "C" void func_00658510(void);
-extern "C" void func_00672898(void);
+extern "C" void sceGsSyncPath(void);
 #pragma schedule off
 extern "C" asm void func_00537650(void) {
     addiu sp, sp, -0x70
@@ -96,7 +96,7 @@ L00537784:
     bnel v0, zero, L005377A0
     sw s2, -0x4008(gp)
     daddu a0, zero, zero
-    jal func_00672898
+    jal sceGsSyncPath
     daddu a1, zero, zero
     sw s2, -0x4008(gp)
 L005377A0:

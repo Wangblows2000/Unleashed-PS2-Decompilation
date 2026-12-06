@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" {
-int func_00672898(int, int);
+int sceGsSyncPath(int, int);
 void func_00671E10();
 void func_00509160(void*);
 void func_00500E10(void*);
@@ -12,7 +12,7 @@ extern int D_00873B00;
 struct S116G { char pad[0x30]; u16 a[4]; };
 void func_00500D50(char* s) {
     u16* t = (u16*)(s + 0x30);
-    if (func_00672898(0, 0) < 0) func_00671E10();
+    if (sceGsSyncPath(0, 0) < 0) func_00671E10();
     if (t[3] == 1) func_00509160(s + 0x1505);
     func_00500E10(s);
     if (t[3] == 0) func_004FF820(s); else func_004FFC00(s);

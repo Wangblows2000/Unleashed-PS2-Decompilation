@@ -16,7 +16,7 @@ extern "C" void func_0053B9C0(void);
 extern "C" void func_0053B9D0(void);
 extern "C" void func_0066F4E0(void);
 extern "C" void func_00672800(void);
-extern "C" void func_00672898(void);
+extern "C" void sceGsSyncPath(void);
 #pragma schedule off
 extern "C" asm void func_004FF610(void) {
     addiu sp, sp, -0x20
@@ -92,7 +92,7 @@ L004FF6D8:
     jal func_00509140
     addiu a0, v0, 0x1505
     daddu a0, zero, zero
-    jal func_00672898
+    jal sceGsSyncPath
     daddu a1, zero, zero
     jal func_00672800
     daddu a0, zero, zero

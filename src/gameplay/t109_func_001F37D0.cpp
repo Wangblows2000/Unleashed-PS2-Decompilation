@@ -15,7 +15,7 @@ extern "C" int func_001F56B0(Sm* s, int z);
 extern "C" void func_001F5340(Sm* r, Sm* a, char* b);
 extern "C" int func_001F4DF0(Sm* s, int v);
 extern "C" void func_00680420(char* s);
-extern "C" int func_001F37D0(int* ctx, int** po, int* res) {
+extern "C" int getInstanceVarInfo(int* ctx, int** po, int* res) {
     int* out;
     int id;
     char* name;
@@ -68,3 +68,4 @@ extern "C" int func_001F37D0(int* ctx, int** po, int* res) {
     func_001F4700(&a, -1);
     return 0;
 }
+/* getInstanceVarInfo was func_001F37D0 (address 0x001F37D0); evidence: analysis/naming/names.csv */

@@ -2,7 +2,7 @@
 extern "C" void func_006584E0(int);
 extern "C" void func_00658510(int);
 extern "C" void func_00673268(char* p, u32 a);
-extern "C" void func_00672898(int, int);
+extern "C" void sceGsSyncPath(int, int);
 #define GS(o) (*(volatile u64*)(0x12000000 + (o)))
 extern "C" void func_004FF8F0(char* p, int y, u32 a, u32 b) {
     char* q = p + 0x130;
@@ -24,7 +24,7 @@ extern "C" void func_004FF8F0(char* p, int y, u32 a, u32 b) {
     if (b & 1) func_00658510(0);
     else func_006584E0(0);
     func_00673268(q, a);
-    func_00672898(0, 0);
+    sceGsSyncPath(0, 0);
     if (*(u16*)(r + 2) != 0x50) {
         GS(0) = 0x7F23;
         u64 fb = ((u64)psm << 15) | ((u64)fbp | ((u64)fbw << 9));

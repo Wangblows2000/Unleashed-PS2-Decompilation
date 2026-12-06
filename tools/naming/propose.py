@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""Propose function names from evidence only; writes analysis/naming/names.csv (deterministic, rerunnable).
+
+Sources of evidence (nothing else is used; no model guesses):
+  S1 symbols   config/symbols.txt entries (each already carries its own evidence and confidence).
+  S2 prefix    a string referenced by the function starts with `Ident:` (SDK/middleware convention: the
+               function prints its own name, e.g. "sceGsSyncPath: DMA Ch.2 does not terminate").
+  S3 suffix    a string ends with `(Ident)` (CRI middleware convention, e.g. "...(adxf_GetPtStat)").
+  S4 qualified a string that is exactly `Class::Method` (TENTATIVE only: may be a table entry, not the function).
+  S5 thunk     a function whose whole body is `j X; nop` where X has an applied name -> X_thunk.
+RTTI/vtable names: a scan of SLUS_218.46 (session 12) found no MW RTTI type-name strings (the game was built
+without RTTI) and vtables carry no names, so this source gives 0 names.
+Sony SDK byte signatures: no signature database exists in this repo, so only S2/S3 string conventions are used.
+
+Confidence rules:
+  STRONG HYPOTHESIS  S2/S3 name claimed by exactly one function, and every S2/S3 string in that function names
+                     the same identifier; S1 names keep their recorded confidence; S5 inherits its target's.
+  TENTATIVE          conflicts (one name claimed by several functions, or one function claiming several names),
+                     S4, overlay functions claimed only by strings shared with the main ELF.
+  CONFIRMED          reserved for names with two independent kinds of evidence (none qualify yet).
+"""
+import csv, re, struct, sys
+from collections import defaultdict
+from pathlib import Path
+
+R = Path(__file__).resolve().parents[2]
+IDENT = r'[A-Za-z_][A-Za-z0-9_]*'
+TAG = re.compile(r'^[A-Z0-9_]+$')            # all-caps tags such as ADXM, DVCI, E0040301 are module tags, not names
+PREFIX = re.compile(r'^(%s)(?:\(\))?:(?!:)' % IDENT)   # no space before ':' ("CStageDisplay : parent" names a class)
+SUFFIX = re.compile(r'\((%s)\)\s*(?:\\[rn])*\s*$' % IDENT)
+QUAL = re.compile(r'^(%s(?:::~?%s)+)$' % (IDENT, IDENT))
+
+
+def plausible(name):
+    if TAG.match(name) or len(name) < 5:
+        return False
+    return bool(re.search(r'[a-z]', name)) and (('_' in name) or re.search(r'[a-z][A-Z]', name) is not None)
+
+
+def module_of(entry):
+    return ('MAIN', int(entry, 16)) if '::' not in entry else (entry.split('::')[0], int(entry.split('::')[1], 16))
+
+
+def main():
+    rows = []                                   # (module, addr, name, evidence, confidence)
+    # S1
+    for l in open(R / 'config/symbols.txt'):
+        m = re.match(r'\s*(\S+)\s*=\s*0x([0-9A-Fa-f]+);\s*//\s*(.*)', l)
+        if m:
+            conf = 'STRONG HYPOTHESIS' if 'STRONG HYPOTHESIS' in m.group(3) else ('CONFIRMED' if 'CONFIRMED' in m.group(3) else 'TENTATIVE')
+            rows.append(('MAIN', int(m.group(2), 16), m.group(1), 'S1 config/symbols.txt: ' + m.group(3)[:160], conf, 'symbols'))
+    # S2-S4
+    claims = defaultdict(set)                   # (mod, addr) -> {(name, kind, string)}
+    for r in csv.DictReader(open(R / 'analysis/exports/string_refs.tsv'), delimiter='\t'):
+        s = r['string']
+        key = module_of(r['function_entry'])
+        for kind, rx in (('S2', PREFIX), ('S3', SUFFIX)):
+            m = rx.search(s)
+            if m and plausible(m.group(1)):
+                claims[key].add((m.group(1), kind, s.strip()[:80], r['string_address'].split('::')[-1]))
+        m = QUAL.match(s.strip())
+        if m:
+            claims[key].add((m.group(1).replace('::', '__'), 'S4', s.strip(), r['string_address'].split('::')[-1]))
+    owners = defaultdict(set)
+    for key, cs in claims.items():
+        for name, kind, _, _ in cs:
+            if kind != 'S4':
+                owners[name].add(key)
+    taken = {(r[0], r[1]) for r in rows}
+    for key in sorted(claims):
+        cs = sorted(claims[key])
+        strong = {c[0] for c in cs if c[1] != 'S4'}
+        for name in sorted({c[0] for c in cs}):
+            ev = '; '.join('%s string 0x%s "%s"' % (k, a, s.replace('"', "'")) for n, k, s, a in cs if n == name)
+            kinds = {k for n, k, _, _ in cs if n == name}
+            if kinds == {'S4'}:
+                conf, note = 'TENTATIVE', 'qualified-name string only'
+            elif len(owners[name]) > 1:
+                conf, note = 'TENTATIVE', 'CONFLICT: also claimed by ' + ', '.join(
+                    '%s:0x%08X' % k for k in sorted(owners[name]) if k != key)
+            elif len(strong) > 1:
+                conf, note = 'TENTATIVE', 'CONFLICT: function also claims ' + ', '.join(sorted(strong - {name}))
+            elif key in taken:
+                conf, note = 'TENTATIVE', 'CONFLICT: address already named in config/symbols.txt'
+            else:
+                conf, note = 'STRONG HYPOTHESIS', ''
+            rows.append((key[0], key[1], name, ev + ((' | ' + note) if note else ''), conf, 'strings'))
+    # S5 thunks of applied-quality names (main ELF only)
+    elf = (R / 'orig/SLUS_218.46').read_bytes()
+    funcs = [l.rstrip('\n').split('\t') for l in open(R / 'analysis/exports/functions_SLUS_218.46.tsv')][1:]
+    named = {r[1]: r for r in rows if r[0] == 'MAIN' and r[4] in ('CONFIRMED', 'STRONG HYPOTHESIS')}
+    phdr = struct.unpack_from('<I', elf, 0x1C)[0]
+    segs = []
+    for i in range(struct.unpack_from('<H', elf, 0x2C)[0]):
+        t, off, va, _, fs = struct.unpack_from('<IIIII', elf, phdr + 32 * i)
+        if t == 1:
+            segs.append((va, off, fs))
+
+    def word(va):
+        for v, o, n in segs:
+            if v <= va < v + n:
+                return struct.unpack_from('<I', elf, o + va - v)[0]
+        return None
+    for f in funcs:
+        a, size = int(f[0], 16), int(f[1])
+        if size != 8 or a in named:
+            continue
+        w = word(a)
+        if w is not None and w >> 26 == 2 and word(a + 4) == 0:
+            t = (a & 0xF0000000) | ((w & 0x3FFFFFF) << 2)
+            if t in named:
+                n = named[t]
+                rows.append(('MAIN', a, n[2] + '_thunk', 'S5 body is `j 0x%08X; nop` (%s)' % (t, n[2]), n[4], 'thunk'))
+    rows.sort(key=lambda r: (r[0] != 'MAIN', r[0], r[1], r[2]))
+    out = R / 'analysis/naming/names.csv'
+    with open(out, 'w', newline='') as fh:
+        w = csv.writer(fh)
+        w.writerow(['module', 'addr', 'proposed_name', 'evidence', 'confidence', 'source'])
+        for m, a, n, e, c, s in rows:
+            w.writerow([m, '0x%08X' % a, n, e, c, s])
+    tally = defaultdict(int)
+    for r in rows:
+        tally[r[4]] += 1
+    print('names.csv rows %d: %s' % (len(rows), dict(sorted(tally.items()))))
+
+
+if __name__ == '__main__':
+    sys.exit(main())

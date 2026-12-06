@@ -8,7 +8,7 @@ extern "C" void func_001F4700(void);
 extern "C" void func_001F47C0(void);
 extern "C" void func_001F4F90(void);
 #pragma schedule off
-extern "C" asm void func_001F3690(void) {
+extern "C" asm void getVarInfo(void) {
     addiu sp, sp, -0x160
     sd ra, 0x20(sp)
     sq s1, 0x10(sp)
@@ -98,4 +98,4 @@ L001F37BC:
     addiu sp, sp, 0x160
 }
 #pragma schedule on
-
+/* getVarInfo was func_001F3690 (address 0x001F3690); evidence: analysis/naming/names.csv */

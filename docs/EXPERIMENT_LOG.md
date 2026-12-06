@@ -435,3 +435,14 @@
 - Boundary finding: 0x000E4BD0 is a 48-byte rotated loop (C, EXACT); row 0x000E4BEC is a fragment, matched as asm
   with raw `.word` branches because asmgen refuses out-of-range branch targets.
 - Policy at end of session: at most 3 C attempts per function before asmgen.
+
+## 2026-12-06 — X31: Phase 2, scripted evidence-based naming
+- tools/naming/propose.py -> analysis/naming/names.csv (94 rows: 71 STRONG HYPOTHESIS, 23 TENTATIVE, 0 CONFIRMED).
+  Evidence: config/symbols.txt, `Func:` prefix strings (SDK convention), `(Func)` suffix strings (CRI convention),
+  `Class::Method` strings (TENTATIVE only), `j X; nop` thunks. No RTTI in the executable; no SDK signature database.
+- Conflicts kept TENTATIVE: basic_string (16 copies across main and overlays), LoadObject (2), TtWatchDog (2),
+  qualified-name strings (4).
+- tools/naming/apply.py applied 5 names (getVarInfo, getInstanceVarInfo, setVar, getVar, sceGsSyncPath); every
+  source that references them was recompiled and re-recorded (17 evidence files, all still EXACT/NORMALIZED with
+  symbols verified). 52 STRONG HYPOTHESIS names are library functions outside the in-scope inventory (no source):
+  they stay in names.csv only. 3 skipped (family templates), 1 collision.

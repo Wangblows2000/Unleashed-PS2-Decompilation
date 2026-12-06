@@ -16,7 +16,7 @@ extern "C" void func_00116CB0(void*, int);
 extern "C" void func_00116D90(void*, f32);
 extern "C" void func_00116D20(void*, int);
 extern "C" void func_00116C00(void*, char*, int);
-extern "C" int func_001F39C0(L* l, Dsc* d, char* out)
+extern "C" int setVar(L* l, Dsc* d, char* out)
 {
     if (d->flags & 3) {
         char* v = 0;
@@ -97,3 +97,4 @@ extern "C" int func_001F39C0(L* l, Dsc* d, char* out)
     }
     return -1;
 }
+/* setVar was func_001F39C0 (address 0x001F39C0); evidence: analysis/naming/names.csv */
