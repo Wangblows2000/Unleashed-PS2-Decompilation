@@ -6,13 +6,24 @@
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
-  "words_equal": 17,
+  "words_equal": 15,
   "words_total": 18,
   "reasons": [],
   "symbols": {
+    "func_00288FC0": "0x00288FC0",
     "func_0067B5B0": "0x0067B5B0"
   },
   "relocations": [
+    {
+      "offset": "0x4",
+      "type": "R_MIPS_HI16",
+      "symbol": "func_00288FC0"
+    },
+    {
+      "offset": "0x1c",
+      "type": "R_MIPS_LO16",
+      "symbol": "func_00288FC0"
+    },
     {
       "offset": "0x28",
       "type": "R_MIPS_26",
@@ -20,6 +31,16 @@
     }
   ],
   "word_diffs": [
+    {
+      "offset": "0x4",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x1c",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
     {
       "offset": "0x28",
       "reloc": "R_MIPS_26",
@@ -30,14 +51,14 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "7c6a6c3c8b1424f5efa50ed5dfaa5ac4473f87e8c4a9f6ca113564f30e1c67d4",
-    "source": "src/asm/asm_func_00289AB0.cpp",
-    "source_sha256": "28feaf346c7ddcd5849e202836cd0e1407bc1fd6a312db2e9752001c2b35551d",
+    "source": "src/gameplay/p5_func_00289AB0.cpp",
+    "source_sha256": "5462b4b25746cda46040d55252333c9555461dea4612f3e2659ab89bc3d7d70d",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "2c27841d8026d5670e32b09f9dac0388f3ecc2c005d76938ad054904fa263da9",
-    "compiled_function_sha256": "efb7af87706c843cf94d398752db508e49eb580206f49d26094687d0717ab36c"
+    "object_sha256": "9c5d47f36f7e920aa9f81a9bb5f24f2fdfd11d4869a9adfcaed093a7673b8225",
+    "compiled_function_sha256": "f6a8c22eeb01a0c8bbbbe6c64c1d1a8f89dc4559beb698b5118f3d2ef2832c6b"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

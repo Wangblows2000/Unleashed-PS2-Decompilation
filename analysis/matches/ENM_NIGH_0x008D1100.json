@@ -30,8 +30,8 @@
     "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "ff396d513bccd758e9be90bccfa7b6cbe6731568eeb9d1030c6228100354cc91",
-    "source": "src/overlays/u06_func_008D1100.cpp",
-    "source_sha256": "a77fbbe6de02812d2444719c80b15da64bbd924a1bd2203af4ced7c59839dfcf",
+    "source": "src/overlays/p5_ENM_NIGH_func_008D1100.cpp",
+    "source_sha256": "cd51be98d9a2fcdfef17af4e5c86a5e51947318466d6590065a7a4246d6f1d91",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -39,5 +39,5 @@
     "compiled_function_sha256": "84b27c210fde506edc3ab1bb6a2ca14c540608b6ef006a4247fc5fc7b6c8f2c3"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }
