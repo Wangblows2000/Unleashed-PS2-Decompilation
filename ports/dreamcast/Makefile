@@ -1,4 +1,4 @@
-# Sonic Unleashed Dreamcast port. Build: . ./env.sh && make -j2
+# Sonic Unleashed Dreamcast port. Build: . ./env.sh && make -j4 gdi   (make run: boot in flycast)
 TARGET  = build/unleashed.elf
 SRCS    = $(wildcard src/*.c src/platform/*.c)
 OBJS    = $(patsubst src/%.c,build/obj/%.o,$(SRCS))
@@ -40,3 +40,42 @@ test: build/test_adxf
 test_vu0: tests/test_vu0_matrix.cpp tools/mips2c.py
 	python3 tools/mips2c.py ../../src/gameplay/Matrix4_Multiply_005184C0.cpp build/test_mm.cpp
 	g++ -O1 -w tests/test_vu0_matrix.cpp build/test_mm.cpp -o build/test_vu0 && build/test_vu0
+
+# ---------------- reproducible GDI pipeline (all translation/conversion at build time) ----------------
+# make gdi   : extract -> convert assets -> translate+compile+link game code -> pack disc -> GDI -> validate
+# make run   : boot the GDI in flycast-headless (serial -> build/run/serial.txt)
+# Each asset stage is stamp-driven: reruns only when its script (or the original game files) change.
+GAME   ?= $(HOME)/Desktop/game
+A       = assets
+DISC    = $(A)/converted/disc
+ST      = build/stamps
+PY      = python3 -I
+
+$(ST)/extract: $(A)/tools/afs_extract.py
+	@mkdir -p $(ST)
+	$(PY) $(A)/tools/afs_extract.py $(GAME)/PS2ROOT/ONEPS2.AFS $(A)/extracted/oneps2 && touch $@
+$(ST)/textures: $(ST)/extract $(A)/tools/convert_textures.py $(A)/tools/svr.py
+	$(PY) $(A)/tools/convert_textures.py $(A) --jobs 2 && touch $@
+$(ST)/afs: $(ST)/textures $(A)/tools/build_dc_afs.py
+	@mkdir -p $(DISC)
+	$(PY) $(A)/tools/build_dc_afs.py $(A) $(DISC)/ONEPS2.AFS && touch $@
+$(ST)/audio: $(A)/tools/convert_audio.py
+	@mkdir -p $(ST)
+	$(PY) $(A)/tools/convert_audio.py $(GAME) $(A) && touch $@
+$(ST)/movies: $(A)/tools/convert_movies.py $(A)/tools/sfd_demux.py
+	@mkdir -p $(ST)
+	$(PY) $(A)/tools/convert_movies.py $(GAME) $(A) && touch $@
+build/psdata.bin: tools/make_psdata.py ../../orig/SLUS_218.46
+	python3 tools/make_psdata.py ../../orig/SLUS_218.46 $@
+$(DISC)/PSDATA.BIN: build/psdata.bin
+	@mkdir -p $(DISC)
+	cp $< $@
+assets: $(ST)/afs $(ST)/audio $(ST)/movies $(DISC)/PSDATA.BIN
+
+build/gdi/disc.gdi: $(TARGET) assets tools/make_gdi.py
+	python3 tools/make_gdi.py $(TARGET) $(DISC) build/gdi
+	python3 tools/validate_gdi.py build/gdi $(DISC)
+gdi: build/gdi/disc.gdi
+run: gdi
+	tools/run_flycast.sh build/gdi/disc.gdi 1800
+.PHONY: assets gdi run test_vu0

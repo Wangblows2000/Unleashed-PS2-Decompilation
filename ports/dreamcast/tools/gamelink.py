@@ -10,6 +10,9 @@ HERE = os.path.dirname(os.path.abspath(__file__)); PORT = os.path.dirname(HERE);
 SRC = os.path.join(REPO, 'src'); OUT = os.path.join(PORT, 'build', 'game')
 BIN2ASM = os.environ.get('GAMELINK_BIN2ASM', '1') == '1'
 VTCSV = os.path.join(PORT, 'src', 'game', 'mw_vtables.csv')
+# Bump when compile flags / objcopy post-processing / source transforms change: all cached objects rebuild.
+OBJ_RECIPE = '2026-12-06.1'
+JOBS = int(os.environ.get('GAMELINK_JOBS', '4'))   # parallel compile workers
 CXX = os.environ.get('KOS_CCPLUS', 'kos-c++')
 FLAGS = ['-c', '-O2', '-fno-exceptions', '-fno-rtti', '-fno-strict-aliasing', '-w', '-I' + os.path.join(REPO, 'include')]
 MARK_RE = re.compile(r'^/\* SLUS_218\.46 0x([0-9A-F]{8})', re.M)
@@ -44,7 +47,12 @@ def compile_one(path, inst, addr=None):
     rel = os.path.relpath(path, SRC) if path.startswith(SRC) else os.path.relpath(path, OUT); tag = '' if inst is None else f'.{inst}'
     obj = os.path.join(OUT, 'obj', rel + tag + '.o')
     defs = [] if inst is None else [f'-DFAMILY_INSTANCE={inst}']
-    if not os.path.exists(obj) or os.path.getmtime(obj) < os.path.getmtime(path):
+    # cache key: object newer than its source AND the translator that produced it (deterministic regen on change)
+    deps = [path]
+    txt0 = open(path, errors='replace').read()
+    if '/asm/' in path or re.search(r'^extern "C" asm ', txt0, re.M): deps.append(os.path.join(HERE, 'mips2c.py'))
+    elif 'virtual' in txt0: deps += [os.path.join(HERE, 'mwabi.py'), VTCSV]
+    if not os.path.exists(obj) or os.path.getmtime(obj) < max(os.path.getmtime(d) for d in deps if os.path.exists(d)):
         os.makedirs(os.path.dirname(obj), exist_ok=True)
         src = path
         if '/asm/' in path or re.search(r'^extern "C" asm ', open(path, errors='replace').read(), re.M):   # MIPS asm -> C (tools/mips2c.py)
@@ -145,6 +153,11 @@ def expand_roots(roots):
 
 def main(roots):
     roots = expand_roots(roots)
+    stamp = os.path.join(OUT, 'obj', 'RECIPE')
+    if not os.path.exists(stamp) or open(stamp).read() != OBJ_RECIPE:
+        import shutil
+        shutil.rmtree(os.path.join(OUT, 'obj'), ignore_errors=True); shutil.rmtree(os.path.join(OUT, 'mips2c'), ignore_errors=True)
+        os.makedirs(os.path.join(OUT, 'obj')); open(stamp, 'w').write(OBJ_RECIPE)
     by_addr, names, sdk = index()
     os.makedirs(OUT, exist_ok=True)
     fa = os.path.join(OUT, 'funcaddrs.txt')
@@ -168,7 +181,45 @@ def main(roots):
     os.environ['MIPS2C_FUNCS'] = fa
     vtabs = vtable_slots(open(os.path.join(PORT, 'build', 'psdata.bin'), 'rb').read(), inv); vt_done = set()
     want = list(roots); seen = set(); objs = []; addr_sym = {}; done_src = set(); defined = set(); undef = set(); fails = []; aliases = {}; mwref = {}; defmw = {}
+    # Parallel build: the closure walk below stays serial (deterministic link order and duplicate handling);
+    # a pool compiles the units of pending symbols ahead of it. Each unit is built once (futures keyed by unit).
+    from concurrent.futures import ThreadPoolExecutor
+    pool = ThreadPoolExecutor(JOBS); futs = {}
+    def gen_path(a): return os.path.join(OUT, 'bin2asm', 'asm', f'func_{a:08X}.cpp')
+    def build_unit(path, inst, a):
+        if path.startswith(os.path.join(OUT, 'bin2asm')):   # no decomp source: translate the original binary
+            if not os.path.exists(path) or os.path.getmtime(path) < os.path.getmtime(os.path.join(HERE, 'bin2asm.py')):
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                r = subprocess.run([os.path.expanduser('~/src/venv/bin/python'), os.path.join(HERE, 'bin2asm.py'), f'{a:08X}'],
+                                   capture_output=True, text=True)
+                if r.returncode: return None, 'bin2asm: ' + r.stderr.strip()[-160:]
+                open(path, 'w').write(r.stdout)
+        return compile_one(path, inst, a)
+    def unit(path, inst, a):
+        k = (path, inst)
+        if k not in futs: futs[k] = pool.submit(build_unit, path, inst, a)
+        return futs[k]
+    def peek_addr(s):   # side-effect-free version of the address resolution below (prefetch only)
+        a = addr_of(s, names)
+        if a is None and s.startswith('_Z'):
+            cv = mwmangle.convert(s)
+            if cv and cv[0] in names: return names[cv[0]]
+            m = re.search(r'\d+func_([0-9A-F]{8})E', s) or re.search(r'N\d+C[CD]_([0-9A-F]{8})(C[12]|D[012])E', s)
+            mo = re.search(r'N\d+CO_([0-9A-F]{8})_([0-9A-F]{8})(C[12]|D[012])E', s)
+            if mo and cv: return int(mo.group(1 if mo.group(3)[0] == 'C' else 2), 16)
+            if m and cv: return int(m.group(1), 16)
+        return a
+    def srcs_for(a):
+        srcs = by_addr.get(a, [])
+        if not srcs and 0x000D0000 <= a < 0x008CEA00 and BIN2ASM: srcs = [(gen_path(a), None)]
+        return srcs[:1]
     while want:
+        for s2 in want[-4 * JOBS:]:   # prefetch: start compiling units of upcoming symbols
+            if s2 in seen: continue
+            a2 = peek_addr(s2)
+            if a2 is None or a2 in sdk: continue
+            for path2, inst2 in srcs_for(a2):
+                if (path2, inst2) not in done_src: unit(path2, inst2, a2)
         s = want.pop()
         if s in seen: continue
         seen.add(s)
@@ -183,18 +234,10 @@ def main(roots):
                 elif m and cv: a = int(m.group(1), 16); mwref[s] = (a, cv[1])
         if a is None: continue
         if a in sdk: aliases[s] = sdk[a]; continue
-        srcs = by_addr.get(a, [])
-        if not srcs and 0x000D0000 <= a < 0x008CEA00 and BIN2ASM:   # no decomp source: translate the original binary
-            gen = os.path.join(OUT, 'bin2asm', 'asm', f'func_{a:08X}.cpp'); os.makedirs(os.path.dirname(gen), exist_ok=True)
-            if not os.path.exists(gen):
-                r = subprocess.run([os.path.expanduser('~/src/venv/bin/python'), os.path.join(HERE, 'bin2asm.py'), f'{a:08X}'],
-                                   capture_output=True, text=True)
-                if r.returncode == 0: open(gen, 'w').write(r.stdout)
-            if os.path.exists(gen): srcs = [(gen, None)]
-        for path, inst in srcs[:1]:
+        for path, inst in srcs_for(a):
             if (path, inst) in done_src: continue
             done_src.add((path, inst))
-            obj, err = compile_one(path, inst, a)
+            obj, err = unit(path, inst, a).result()
             if not obj: fails.append((s, os.path.relpath(path, REPO), err)); continue
             dd = nm(obj, '--defined-only')
             dup = sorted(x for x in (dd & defined) & tsyms(obj) if not x.startswith('_Z'))

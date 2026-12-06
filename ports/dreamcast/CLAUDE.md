@@ -8,6 +8,7 @@ Root instructions: `/home/wobbles/Desktop/unleashedps2/CLAUDE.md` (authoritative
 - `docs/COMPATIBILITY.md` — compatibility ledger.
 
 ## Build / run
+**Pipeline (reproducible, incremental, all translation/conversion at build time):** `. ./env.sh && make gdi` (extract -> textures -> AFS -> audio -> movies -> PSDATA -> gamelink translate/compile/link -> GDI -> `tools/validate_gdi.py`), `make run` boots it in flycast. Asset stages are stamp files in `build/stamps/` (rerun when their script changes); game objects are cached per unit keyed on source + translator script mtime (`tools/gamelink.py` OBJ_RECIPE: bump to force a full rebuild when compile flags / post-processing change). No runtime translation: the SH-4 executes AOT-compiled code only. GDI cap 1 GiB (validator enforces). `make test_vu0` = host regression test for VU0 translation.
 ```
 . ./env.sh && make -j2            # -> build/unleashed.elf (KOS, sh-elf-gcc 15.3)
 F=~/Downloads/saturncast-linux-x64/flycast
@@ -15,7 +16,7 @@ FLYCAST_SERIAL_CONSOLE=1 $F/flycast-headless --core $F/flycast_libretro.so --con
   --out build/run --system build/run/system --fields 300 --wall-limit 40 --png-at 200 \
   --opt reicast_hle_bios=enabled --opt reicast_threaded_rendering=disabled   # serial -> build/run/serial.txt
 ```
-Machine: i5-3210M 4 threads, 7.7 GB RAM -> use `-j2`, one heavy job at a time.
+Machine: i5-3210M 4 threads, 7.7 GB RAM. User allows `-j4`, gamelink 4 workers, unrestricted RAM/SSD.
 
 ## Game data source
 Complete disc copy: `~/Desktop/game/` (read only). `~/Desktop/unleashedps2/PS2ROOT` is INCOMPLETE (sparse ONEPS2.AFS: entries >=2054 are zero; PS2_MOV empty) — do not use.
