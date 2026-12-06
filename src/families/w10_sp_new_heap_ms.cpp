@@ -720,24 +720,24 @@ struct C_008621F8 {
     C_008621F8(const char* s) { func_001F9760(this, s); }
     virtual ~C_008621F8();
 };
-struct C_00864468 : C_00862308 {
+struct Message_MsgBreakShield : C_00862308 {
     C_008621F8 unk10;
 #if 32 - 0x20 > 0
     u8 tail[32 - 0x20];
 #endif
-    C_00864468(const char* a0) : unk10(a0) {}
-    virtual ~C_00864468();
+    Message_MsgBreakShield(const char* a0) : unk10(a0) {}
+    virtual ~Message_MsgBreakShield();
 };
-struct C_00864450 : C_008621C0 {
-    C_00864468* px_;
-    C_00864450(C_00864468* p) : px_(p) {}
-    virtual ~C_00864450();
+struct boost_detail_sp_counted_impl_p_Message_MsgBreakShield : C_008621C0 {
+    Message_MsgBreakShield* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgBreakShield(Message_MsgBreakShield* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgBreakShield();
 };
-extern "C" void func_008D2760(void* pn, C_00864468* p, C_00864468* q);
+extern "C" void func_008D2760(void* pn, Message_MsgBreakShield* p, Message_MsgBreakShield* q);
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00864468* p) : pi_(0) {
-        pi_ = new C_00864450(p);
+    UnkSharedCount(Message_MsgBreakShield* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgBreakShield(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -745,13 +745,13 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00864468* px;
+    Message_MsgBreakShield* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00864468* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(Message_MsgBreakShield* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008FF910(const char* a0) {
     HeapStack_Push(2);
-    C_00864468* p = new C_00864468(a0);
+    Message_MsgBreakShield* p = new Message_MsgBreakShield(a0);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }

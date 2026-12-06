@@ -304,7 +304,7 @@ MAIN,0x001390C0,SQFunctionProto_Construct,"S7 R3 stores vtable 0x0084B100 (RTTI 
 MAIN,0x00139890,SQFunctionProto_vfunc01,"S7 R1 entry 1 of vtable 0x0084B100; RTTI class ""SQFunctionProto"" (type_info 0x007AB870)",STRONG HYPOTHESIS,rtti
 MAIN,0x00139BB0,SQFunctionProto_Destruct,"S7 R2 stores vtable 0x0084B100 (RTTI ""SQFunctionProto"") to 0(this); calls operator delete 0x000D6BF0",STRONG HYPOTHESIS,rtti
 MAIN,0x0013EAE0,sq_vm_realloc,S6 model review: src/gameplay/s173_func_0013EAE0.cpp:5 realloc(old oldsize newsize): new block via 0x000D6BE0 then copy min(oldsize newsize) via 0x0067EB10 then __dla__FPv(old); signature matches Squirrel sq_vm_realloc; callers in VM range 0x0012xxxx-0x0014xxxx,TENTATIVE,model
-MAIN,0x0013EB70,__dla__FPv_thunk,S5 body is `j 0x000D6C10; nop` (__dla__FPv),STRONG HYPOTHESIS,thunk
+MAIN,0x0013EB70,__dla__FPv_thunk,S5 body is `j 0x000D6C10` (__dla__FPv),STRONG HYPOTHESIS,thunk
 MAIN,0x0013ED80,SQRefCounted_Destruct,"S7 R2 stores vtable 0x0084B1E0 (RTTI ""SQRefCounted"") to 0(this); calls operator delete 0x000D6BF0",STRONG HYPOTHESIS,rtti
 MAIN,0x0013EDF0,SQWeakRef_vfunc01,"S7 R1 entry 1 of vtable 0x0084B1D0; RTTI class ""SQWeakRef"" (type_info 0x007ABE20)",STRONG HYPOTHESIS,rtti
 MAIN,0x0013EE50,SQRefCounted_Destruct2,"S7 R2 stores vtable 0x0084B1E0 (RTTI ""SQRefCounted"") to 0(this); calls operator delete 0x000D6BF0",STRONG HYPOTHESIS,rtti
@@ -1711,6 +1711,7 @@ MAIN,0x002839A0,CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBase_vfunc01,"S7 R1 entry 1 of
 MAIN,0x00283A10,CSDLIB_RCPtrAbs_RCObject_Construct10,"S7 R3 stores vtable 0x0084A180 (RTTI ""CSDLIB::RCPtrAbs::RCObject"") to 4(this), returns this",STRONG HYPOTHESIS,rtti
 MAIN,0x00283A90,CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBase_RCObjectImp_vfunc01,"S7 R1 entry 1 of vtable 0x00851F80; RTTI class ""CSDLIB::RCPtr<CSDLIB::CNode::CFunctorBase>::RCObjectImp"" (type_info 0x007CB558)",STRONG HYPOTHESIS,rtti
 MAIN,0x00283E20,CSDLIB_CFontList_Construct,"S7 R3 stores vtable 0x00851F30 (RTTI ""CSDLIB::CFontList"") to 0(this), returns this",STRONG HYPOTHESIS,rtti
+MAIN,0x002851D0,CsdmRCPtr_Assign_thunk_thisp30,S5 body is this += 48; `j 0x00286620` (CsdmRCPtr_Assign),STRONG HYPOTHESIS,thunk
 MAIN,0x00286270,CSDLIB_RCPtrAbs_RCObject_Construct11,"S7 R3 stores vtable 0x0084A180 (RTTI ""CSDLIB::RCPtrAbs::RCObject"") to 4(this), returns this",STRONG HYPOTHESIS,rtti
 MAIN,0x00286410,CSDLIB_RCPtrAbs_Construct,"S7 R3 stores vtable 0x00851FA0 (RTTI ""CSDLIB::RCPtrAbs"") to 0(this), returns this",STRONG HYPOTHESIS,rtti
 MAIN,0x00286410,CsdmRCPtr_ConstructNull,S6 model review: src/unsorted/w3_func_00286410.cpp:11 ctor: vtable 0x00851FA0 and pointer +4 = 0; used by 0x002843D0 before vtable 0x00850390 and assign 0x00286620 into same +4 slot,TENTATIVE,model

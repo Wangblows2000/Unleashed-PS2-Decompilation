@@ -670,11 +670,11 @@ C_008622C8::~C_008622C8() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008FFA40 (136 bytes) */
 #if FAMILY_INSTANCE == 23
-// Family template: MW C++ virtual destructor of C_00864468 (vtable 00864468) : C_00862308 (vtable 00862308) : C_00862350 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgBreakShield (vtable 00864468) : C_00862308 (vtable 00862308) : C_00862350 (vtable
 // 00862350), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_00864468 owns a member at 16 of class C_008621F8 (28 - 16 bytes of data, then its vptr; inline empty
+// 12. Message_MsgBreakShield owns a member at 16 of class C_008621F8 (28 - 16 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00864468Fv
+// SYMBOL: __dt__22Message_MsgBreakShieldFv
 #include "common.h"
 struct C_00862350 {
     u8 unk0[12];
@@ -687,14 +687,14 @@ struct C_008621F8 {
     u8 unk0[28 - 16];
     virtual ~C_008621F8() {}
 };
-struct C_00864468 : C_00862308 {
+struct Message_MsgBreakShield : C_00862308 {
 #if 16 - 12 - 4 > 0
     u8 pad[16 - 12 - 4];
 #endif
     C_008621F8 m0;
-    virtual ~C_00864468();
+    virtual ~Message_MsgBreakShield();
 };
-C_00864468::~C_00864468() {}
+Message_MsgBreakShield::~Message_MsgBreakShield() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00910C20 (136 bytes) */
@@ -902,11 +902,11 @@ C_0086F858::~C_0086F858() {}
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x00984C90 (136 bytes) */
 #if FAMILY_INSTANCE == 31
-// Family template: MW C++ virtual destructor of C_0086EF98 (vtable 0086EF98) : C_0086EFA8 (vtable 0086EFA8) : C_0086EFB8 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgSSoSetCenterPos (vtable 0086EF98) : C_0086EFA8 (vtable 0086EFA8) : C_0086EFB8 (vtable
 // 0086EFB8), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_0086EF98 owns a member at 16 of class C_0086F090 (28 - 16 bytes of data, then its vptr; inline empty
+// 12. Message_MsgSSoSetCenterPos owns a member at 16 of class C_0086F090 (28 - 16 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0086EF98Fv
+// SYMBOL: __dt__26Message_MsgSSoSetCenterPosFv
 #include "common.h"
 struct C_0086EFB8 {
     u8 unk0[12];
@@ -919,23 +919,23 @@ struct C_0086F090 {
     u8 unk0[28 - 16];
     virtual ~C_0086F090() {}
 };
-struct C_0086EF98 : C_0086EFA8 {
+struct Message_MsgSSoSetCenterPos : C_0086EFA8 {
 #if 16 - 12 - 4 > 0
     u8 pad[16 - 12 - 4];
 #endif
     C_0086F090 m0;
-    virtual ~C_0086EF98();
+    virtual ~Message_MsgSSoSetCenterPos();
 };
-C_0086EF98::~C_0086EF98() {}
+Message_MsgSSoSetCenterPos::~Message_MsgSSoSetCenterPos() {}
 #endif
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x00997C20 (136 bytes) */
 #if FAMILY_INSTANCE == 32
-// Family template: MW C++ virtual destructor of C_0086F420 (vtable 0086F420) : C_0086EF68 (vtable 0086EF68) : C_0086EFB8 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgSSoGetAtkTgtStartPos (vtable 0086F420) : C_0086EF68 (vtable 0086EF68) : C_0086EFB8 (vtable
 // 0086EFB8), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_0086F420 owns a member at 16 of class C_0086F090 (28 - 16 bytes of data, then its vptr; inline empty
+// 12. Message_MsgSSoGetAtkTgtStartPos owns a member at 16 of class C_0086F090 (28 - 16 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0086F420Fv
+// SYMBOL: __dt__31Message_MsgSSoGetAtkTgtStartPosFv
 #include "common.h"
 struct C_0086EFB8 {
     u8 unk0[12];
@@ -948,14 +948,14 @@ struct C_0086F090 {
     u8 unk0[28 - 16];
     virtual ~C_0086F090() {}
 };
-struct C_0086F420 : C_0086EF68 {
+struct Message_MsgSSoGetAtkTgtStartPos : C_0086EF68 {
 #if 16 - 12 - 4 > 0
     u8 pad[16 - 12 - 4];
 #endif
     C_0086F090 m0;
-    virtual ~C_0086F420();
+    virtual ~Message_MsgSSoGetAtkTgtStartPos();
 };
-C_0086F420::~C_0086F420() {}
+Message_MsgSSoGetAtkTgtStartPos::~Message_MsgSSoGetAtkTgtStartPos() {}
 #endif
 
 /* PS2ROOT/BIN/KEEPER.BIN 0x009921A0 (136 bytes) */

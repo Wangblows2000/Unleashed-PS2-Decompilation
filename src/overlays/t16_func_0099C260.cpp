@@ -62,7 +62,7 @@ class CC_00277820 : public UnkX_0099C260, public UnkB2_0099C260 {
 public:
     CC_00277820(s32 a, f32 b, f32 c);
 };
-class C_0086BE50 : public CC_00277820 {
+class BossShockWave : public CC_00277820 {
 public:
     char p0[0x4D0 - 0x4C];
     M u4d0;
@@ -79,10 +79,10 @@ public:
     f32 u5e4, u5e8, u5ec, u5f0, u5f4;
     void* p5f8;
     u8 u5fc;
-    C_0086BE50(const C_0086BA78& a, const C_0086BA78& b);
-    virtual ~C_0086BE50();
+    BossShockWave(const C_0086BA78& a, const C_0086BA78& b);
+    virtual ~BossShockWave();
 };
-C_0086BE50::C_0086BE50(const C_0086BA78& a, const C_0086BA78& b)
+BossShockWave::BossShockWave(const C_0086BA78& a, const C_0086BA78& b)
     : CC_00277820(0, 0.0f, 0.0f), p5bc(0), u5e0(0), u5fc(0) {
     func_00109F00(T16Mgr2(), 1, (UnkB2_0099C260*)this);
     u5c0 = 0;

@@ -61,7 +61,7 @@ extern "C" void boost_detail_sp_counted_impl_p_CNutsMoray_vfunc01(UnkHolder_002F
 
 /* SLUS_218.46 0x002F0AF0 (72 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: deletes the object held at holder+24. Its class C_00868E00 (vtable 00868E00, vptr at 8) has an
+// Family template: deletes the object held at holder+24. Its class CNutsCureMaster (vtable 00868E00, vptr at 8) has an
 // inline, non-virtual destructor and derives from CD_002A34F0, whose destructor is out of line (flags 0). The
 // enclosing class and the function's real name are unknown; a free function with the address-based name is used.
 // SYMBOL: boost_detail_sp_counted_impl_p_CNutsCureMaster_vfunc01
@@ -76,12 +76,12 @@ struct CD_002A34F0 {
     ~CD_002A34F0();
 };
 #endif
-struct C_00868E00 : CD_002A34F0 {
-    ~C_00868E00() {}
+struct CNutsCureMaster : CD_002A34F0 {
+    ~CNutsCureMaster() {}
 };
 struct UnkHolder_002F0AF0 {
     u8 unk0[24];
-    C_00868E00* p;
+    CNutsCureMaster* p;
 };
 extern "C" void boost_detail_sp_counted_impl_p_CNutsCureMaster_vfunc01(UnkHolder_002F0AF0* self) {
     delete self->p;
@@ -90,7 +90,7 @@ extern "C" void boost_detail_sp_counted_impl_p_CNutsCureMaster_vfunc01(UnkHolder
 
 /* SLUS_218.46 0x002F0BC0 (72 bytes) */
 #if FAMILY_INSTANCE == 3
-// Family template: deletes the object held at holder+24. Its class C_00869530 (vtable 00869530, vptr at 8) has an
+// Family template: deletes the object held at holder+24. Its class CNutsFireMaster (vtable 00869530, vptr at 8) has an
 // inline, non-virtual destructor and derives from CD_002A34F0, whose destructor is out of line (flags 0). The
 // enclosing class and the function's real name are unknown; a free function with the address-based name is used.
 // SYMBOL: boost_detail_sp_counted_impl_p_CNutsFireMaster_vfunc01
@@ -105,12 +105,12 @@ struct CD_002A34F0 {
     ~CD_002A34F0();
 };
 #endif
-struct C_00869530 : CD_002A34F0 {
-    ~C_00869530() {}
+struct CNutsFireMaster : CD_002A34F0 {
+    ~CNutsFireMaster() {}
 };
 struct UnkHolder_002F0BC0 {
     u8 unk0[24];
-    C_00869530* p;
+    CNutsFireMaster* p;
 };
 extern "C" void boost_detail_sp_counted_impl_p_CNutsFireMaster_vfunc01(UnkHolder_002F0BC0* self) {
     delete self->p;
@@ -119,7 +119,7 @@ extern "C" void boost_detail_sp_counted_impl_p_CNutsFireMaster_vfunc01(UnkHolder
 
 /* SLUS_218.46 0x002F0C20 (72 bytes) */
 #if FAMILY_INSTANCE == 4
-// Family template: deletes the object held at holder+24. Its class C_008698B0 (vtable 008698B0, vptr at 8) has an
+// Family template: deletes the object held at holder+24. Its class CNutsThunderMaster (vtable 008698B0, vptr at 8) has an
 // inline, non-virtual destructor and derives from CD_002A34F0, whose destructor is out of line (flags 0). The
 // enclosing class and the function's real name are unknown; a free function with the address-based name is used.
 // SYMBOL: boost_detail_sp_counted_impl_p_CNutsThunderMaster_vfunc01
@@ -134,12 +134,12 @@ struct CD_002A34F0 {
     ~CD_002A34F0();
 };
 #endif
-struct C_008698B0 : CD_002A34F0 {
-    ~C_008698B0() {}
+struct CNutsThunderMaster : CD_002A34F0 {
+    ~CNutsThunderMaster() {}
 };
 struct UnkHolder_002F0C20 {
     u8 unk0[24];
-    C_008698B0* p;
+    CNutsThunderMaster* p;
 };
 extern "C" void boost_detail_sp_counted_impl_p_CNutsThunderMaster_vfunc01(UnkHolder_002F0C20* self) {
     delete self->p;
@@ -148,7 +148,7 @@ extern "C" void boost_detail_sp_counted_impl_p_CNutsThunderMaster_vfunc01(UnkHol
 
 /* SLUS_218.46 0x002F0C80 (72 bytes) */
 #if FAMILY_INSTANCE == 5
-// Family template: deletes the object held at holder+24. Its class C_00869170 (vtable 00869170, vptr at 8) has an
+// Family template: deletes the object held at holder+24. Its class CNutsSpookyMaster (vtable 00869170, vptr at 8) has an
 // inline, non-virtual destructor and derives from CD_002A34F0, whose destructor is out of line (flags 0). The
 // enclosing class and the function's real name are unknown; a free function with the address-based name is used.
 // SYMBOL: boost_detail_sp_counted_impl_p_CNutsSpookyMaster_vfunc01
@@ -163,12 +163,12 @@ struct CD_002A34F0 {
     ~CD_002A34F0();
 };
 #endif
-struct C_00869170 : CD_002A34F0 {
-    ~C_00869170() {}
+struct CNutsSpookyMaster : CD_002A34F0 {
+    ~CNutsSpookyMaster() {}
 };
 struct UnkHolder_002F0C80 {
     u8 unk0[24];
-    C_00869170* p;
+    CNutsSpookyMaster* p;
 };
 extern "C" void boost_detail_sp_counted_impl_p_CNutsSpookyMaster_vfunc01(UnkHolder_002F0C80* self) {
     delete self->p;
@@ -177,7 +177,7 @@ extern "C" void boost_detail_sp_counted_impl_p_CNutsSpookyMaster_vfunc01(UnkHold
 
 /* SLUS_218.46 0x002F0D00 (72 bytes) */
 #if FAMILY_INSTANCE == 6
-// Family template: deletes the object held at holder+24. Its class C_008689E0 (vtable 008689E0, vptr at 8) has an
+// Family template: deletes the object held at holder+24. Its class CNutsTitan (vtable 008689E0, vptr at 8) has an
 // inline, non-virtual destructor and derives from CD_002A34F0, whose destructor is out of line (flags 0). The
 // enclosing class and the function's real name are unknown; a free function with the address-based name is used.
 // SYMBOL: boost_detail_sp_counted_impl_p_CNutsTitan_vfunc01
@@ -192,12 +192,12 @@ struct CD_002A34F0 {
     ~CD_002A34F0();
 };
 #endif
-struct C_008689E0 : CD_002A34F0 {
-    ~C_008689E0() {}
+struct CNutsTitan : CD_002A34F0 {
+    ~CNutsTitan() {}
 };
 struct UnkHolder_002F0D00 {
     u8 unk0[24];
-    C_008689E0* p;
+    CNutsTitan* p;
 };
 extern "C" void boost_detail_sp_counted_impl_p_CNutsTitan_vfunc01(UnkHolder_002F0D00* self) {
     delete self->p;
@@ -206,7 +206,7 @@ extern "C" void boost_detail_sp_counted_impl_p_CNutsTitan_vfunc01(UnkHolder_002F
 
 /* SLUS_218.46 0x002F0D60 (72 bytes) */
 #if FAMILY_INSTANCE == 7
-// Family template: deletes the object held at holder+24. Its class C_00867DF0 (vtable 00867DF0, vptr at 8) has an
+// Family template: deletes the object held at holder+24. Its class CNutsThunderFloat (vtable 00867DF0, vptr at 8) has an
 // inline, non-virtual destructor and derives from CD_002A34F0, whose destructor is out of line (flags 0). The
 // enclosing class and the function's real name are unknown; a free function with the address-based name is used.
 // SYMBOL: boost_detail_sp_counted_impl_p_CNutsThunderFloat_vfunc01
@@ -221,12 +221,12 @@ struct CD_002A34F0 {
     ~CD_002A34F0();
 };
 #endif
-struct C_00867DF0 : CD_002A34F0 {
-    ~C_00867DF0() {}
+struct CNutsThunderFloat : CD_002A34F0 {
+    ~CNutsThunderFloat() {}
 };
 struct UnkHolder_002F0D60 {
     u8 unk0[24];
-    C_00867DF0* p;
+    CNutsThunderFloat* p;
 };
 extern "C" void boost_detail_sp_counted_impl_p_CNutsThunderFloat_vfunc01(UnkHolder_002F0D60* self) {
     delete self->p;
@@ -235,7 +235,7 @@ extern "C" void boost_detail_sp_counted_impl_p_CNutsThunderFloat_vfunc01(UnkHold
 
 /* SLUS_218.46 0x002F0DC0 (72 bytes) */
 #if FAMILY_INSTANCE == 8
-// Family template: deletes the object held at holder+24. Its class C_008672D0 (vtable 008672D0, vptr at 8) has an
+// Family template: deletes the object held at holder+24. Its class CNutsDarkFloatCannon (vtable 008672D0, vptr at 8) has an
 // inline, non-virtual destructor and derives from CD_002A34F0, whose destructor is out of line (flags 0). The
 // enclosing class and the function's real name are unknown; a free function with the address-based name is used.
 // SYMBOL: boost_detail_sp_counted_impl_p_CNutsDarkFloatCannon_vfunc01
@@ -250,12 +250,12 @@ struct CD_002A34F0 {
     ~CD_002A34F0();
 };
 #endif
-struct C_008672D0 : CD_002A34F0 {
-    ~C_008672D0() {}
+struct CNutsDarkFloatCannon : CD_002A34F0 {
+    ~CNutsDarkFloatCannon() {}
 };
 struct UnkHolder_002F0DC0 {
     u8 unk0[24];
-    C_008672D0* p;
+    CNutsDarkFloatCannon* p;
 };
 extern "C" void boost_detail_sp_counted_impl_p_CNutsDarkFloatCannon_vfunc01(UnkHolder_002F0DC0* self) {
     delete self->p;
@@ -264,7 +264,7 @@ extern "C" void boost_detail_sp_counted_impl_p_CNutsDarkFloatCannon_vfunc01(UnkH
 
 /* SLUS_218.46 0x002F0E20 (72 bytes) */
 #if FAMILY_INSTANCE == 9
-// Family template: deletes the object held at holder+24. Its class C_00866D00 (vtable 00866D00, vptr at 8) has an
+// Family template: deletes the object held at holder+24. Its class CNutsDarkFloat (vtable 00866D00, vptr at 8) has an
 // inline, non-virtual destructor and derives from CD_002A34F0, whose destructor is out of line (flags 0). The
 // enclosing class and the function's real name are unknown; a free function with the address-based name is used.
 // SYMBOL: boost_detail_sp_counted_impl_p_CNutsDarkFloat_vfunc01
@@ -279,12 +279,12 @@ struct CD_002A34F0 {
     ~CD_002A34F0();
 };
 #endif
-struct C_00866D00 : CD_002A34F0 {
-    ~C_00866D00() {}
+struct CNutsDarkFloat : CD_002A34F0 {
+    ~CNutsDarkFloat() {}
 };
 struct UnkHolder_002F0E20 {
     u8 unk0[24];
-    C_00866D00* p;
+    CNutsDarkFloat* p;
 };
 extern "C" void boost_detail_sp_counted_impl_p_CNutsDarkFloat_vfunc01(UnkHolder_002F0E20* self) {
     delete self->p;
@@ -322,7 +322,7 @@ extern "C" void boost_detail_sp_counted_impl_p_CNutsRedSpooky_vfunc01(UnkHolder_
 
 /* SLUS_218.46 0x002F0EE0 (72 bytes) */
 #if FAMILY_INSTANCE == 11
-// Family template: deletes the object held at holder+24. Its class C_0086B990 (vtable 0086B990, vptr at 8) has an
+// Family template: deletes the object held at holder+24. Its class CNutsSpooky (vtable 0086B990, vptr at 8) has an
 // inline, non-virtual destructor and derives from CD_002A34F0, whose destructor is out of line (flags 0). The
 // enclosing class and the function's real name are unknown; a free function with the address-based name is used.
 // SYMBOL: boost_detail_sp_counted_impl_p_CNutsSpooky_vfunc01
@@ -337,12 +337,12 @@ struct CD_002A34F0 {
     ~CD_002A34F0();
 };
 #endif
-struct C_0086B990 : CD_002A34F0 {
-    ~C_0086B990() {}
+struct CNutsSpooky : CD_002A34F0 {
+    ~CNutsSpooky() {}
 };
 struct UnkHolder_002F0EE0 {
     u8 unk0[24];
-    C_0086B990* p;
+    CNutsSpooky* p;
 };
 extern "C" void boost_detail_sp_counted_impl_p_CNutsSpooky_vfunc01(UnkHolder_002F0EE0* self) {
     delete self->p;
@@ -438,7 +438,7 @@ extern "C" void boost_detail_sp_counted_impl_p_CNutsKillerBee_vfunc01(UnkHolder_
 
 /* SLUS_218.46 0x002F1060 (72 bytes) */
 #if FAMILY_INSTANCE == 15
-// Family template: deletes the object held at holder+24. Its class C_008684E0 (vtable 008684E0, vptr at 8) has an
+// Family template: deletes the object held at holder+24. Its class CNutsBigMother (vtable 008684E0, vptr at 8) has an
 // inline, non-virtual destructor and derives from CD_002A34F0, whose destructor is out of line (flags 0). The
 // enclosing class and the function's real name are unknown; a free function with the address-based name is used.
 // SYMBOL: boost_detail_sp_counted_impl_p_CNutsBigMother_vfunc01
@@ -453,12 +453,12 @@ struct CD_002A34F0 {
     ~CD_002A34F0();
 };
 #endif
-struct C_008684E0 : CD_002A34F0 {
-    ~C_008684E0() {}
+struct CNutsBigMother : CD_002A34F0 {
+    ~CNutsBigMother() {}
 };
 struct UnkHolder_002F1060 {
     u8 unk0[24];
-    C_008684E0* p;
+    CNutsBigMother* p;
 };
 extern "C" void boost_detail_sp_counted_impl_p_CNutsBigMother_vfunc01(UnkHolder_002F1060* self) {
     delete self->p;
@@ -612,7 +612,7 @@ extern "C" void boost_detail_sp_counted_impl_p_CNutsEggShackle_vfunc01(UnkHolder
 
 /* SLUS_218.46 0x002F12E0 (72 bytes) */
 #if FAMILY_INSTANCE == 21
-// Family template: deletes the object held at holder+24. Its class C_00866A48 (vtable 00866A48, vptr at 8) has an
+// Family template: deletes the object held at holder+24. Its class CNutsNightmare (vtable 00866A48, vptr at 8) has an
 // inline, non-virtual destructor and derives from CD_002A34F0, whose destructor is out of line (flags 0). The
 // enclosing class and the function's real name are unknown; a free function with the address-based name is used.
 // SYMBOL: boost_detail_sp_counted_impl_p_CNutsNightmare_vfunc01
@@ -627,12 +627,12 @@ struct CD_002A34F0 {
     ~CD_002A34F0();
 };
 #endif
-struct C_00866A48 : CD_002A34F0 {
-    ~C_00866A48() {}
+struct CNutsNightmare : CD_002A34F0 {
+    ~CNutsNightmare() {}
 };
 struct UnkHolder_002F12E0 {
     u8 unk0[24];
-    C_00866A48* p;
+    CNutsNightmare* p;
 };
 extern "C" void boost_detail_sp_counted_impl_p_CNutsNightmare_vfunc01(UnkHolder_002F12E0* self) {
     delete self->p;

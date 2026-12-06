@@ -4,7 +4,7 @@
 /* PS2ROOT/BIN/DRAGOON.BIN 0x00992C20 (252 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (sizeof 100) constructed
-// inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (C_0086E400, C_0086E430, C_0086E5B0). Boost pieces
+// inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (CStateMachine_BossEggDragoon_CState, BossEggDragoon_StateWithMode, BossEggDragoon_CState_Move). Boost pieces
 // are placeholders (main or overlay copies): 0086E280 sp_counted_base, 0086E770 sp_counted_impl_p<T>, 0086E380 exception,
 // 0086E370 bad_alloc, 000D15C0 throw_exception, 0098B940 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: func_00992C20
@@ -28,29 +28,29 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086E400 : CC_00163E30 {
-    C_0086E400() {}
-    virtual ~C_0086E400();
+struct CStateMachine_BossEggDragoon_CState : CC_00163E30 {
+    CStateMachine_BossEggDragoon_CState() {}
+    virtual ~CStateMachine_BossEggDragoon_CState();
 };
-struct C_0086E430 : C_0086E400 {
-    C_0086E430() {}
-    virtual ~C_0086E430();
+struct BossEggDragoon_StateWithMode : CStateMachine_BossEggDragoon_CState {
+    BossEggDragoon_StateWithMode() {}
+    virtual ~BossEggDragoon_StateWithMode();
 };
-struct C_0086E5B0 : C_0086E430 {
+struct BossEggDragoon_CState_Move : BossEggDragoon_StateWithMode {
     u8 unk[100 - 4];
-    C_0086E5B0() {}
-    virtual ~C_0086E5B0();
+    BossEggDragoon_CState_Move() {}
+    virtual ~BossEggDragoon_CState_Move();
 };
-struct C_0086E770 : C_0086E280 {
-    C_0086E5B0* px_;
-    C_0086E770(C_0086E5B0* p) : px_(p) {}
-    virtual ~C_0086E770();
+struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Move : C_0086E280 {
+    BossEggDragoon_CState_Move* px_;
+    boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Move(BossEggDragoon_CState_Move* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Move();
 };
-extern "C" void func_0098B940(void* pn, C_0086E5B0* p, C_0086E5B0* q);
+extern "C" void func_0098B940(void* pn, BossEggDragoon_CState_Move* p, BossEggDragoon_CState_Move* q);
 struct UnkSharedCount {
     C_0086E280* pi_;
-    UnkSharedCount(C_0086E5B0* p) : pi_(0) {
-        pi_ = new C_0086E770(p);
+    UnkSharedCount(BossEggDragoon_CState_Move* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Move(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086E370());
@@ -58,19 +58,19 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086E5B0* px;
+    BossEggDragoon_CState_Move* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086E5B0* p) : px(p), pn(p) { func_0098B940(&pn, p, p); }
+    UnkSharedPtr(BossEggDragoon_CState_Move* p) : px(p), pn(p) { func_0098B940(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00992C20() {
-    return UnkSharedPtr(new C_0086E5B0());
+    return UnkSharedPtr(new BossEggDragoon_CState_Move());
 }
 #endif
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x00992F30 (252 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (sizeof 100) constructed
-// inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (C_0086E400, C_0086E430, C_0086E550). Boost pieces
+// inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (CStateMachine_BossEggDragoon_CState, BossEggDragoon_StateWithMode, BossEggDragoon_CState_DrillCrush). Boost pieces
 // are placeholders (main or overlay copies): 0086E280 sp_counted_base, 0086E730 sp_counted_impl_p<T>, 0086E380 exception,
 // 0086E370 bad_alloc, 000D15C0 throw_exception, 0098B940 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: func_00992F30
@@ -94,29 +94,29 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086E400 : CC_00163E30 {
-    C_0086E400() {}
-    virtual ~C_0086E400();
+struct CStateMachine_BossEggDragoon_CState : CC_00163E30 {
+    CStateMachine_BossEggDragoon_CState() {}
+    virtual ~CStateMachine_BossEggDragoon_CState();
 };
-struct C_0086E430 : C_0086E400 {
-    C_0086E430() {}
-    virtual ~C_0086E430();
+struct BossEggDragoon_StateWithMode : CStateMachine_BossEggDragoon_CState {
+    BossEggDragoon_StateWithMode() {}
+    virtual ~BossEggDragoon_StateWithMode();
 };
-struct C_0086E550 : C_0086E430 {
+struct BossEggDragoon_CState_DrillCrush : BossEggDragoon_StateWithMode {
     u8 unk[100 - 4];
-    C_0086E550() {}
-    virtual ~C_0086E550();
+    BossEggDragoon_CState_DrillCrush() {}
+    virtual ~BossEggDragoon_CState_DrillCrush();
 };
-struct C_0086E730 : C_0086E280 {
-    C_0086E550* px_;
-    C_0086E730(C_0086E550* p) : px_(p) {}
-    virtual ~C_0086E730();
+struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_DrillCrush : C_0086E280 {
+    BossEggDragoon_CState_DrillCrush* px_;
+    boost_detail_sp_counted_impl_p_BossEggDragoon_CState_DrillCrush(BossEggDragoon_CState_DrillCrush* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_DrillCrush();
 };
-extern "C" void func_0098B940(void* pn, C_0086E550* p, C_0086E550* q);
+extern "C" void func_0098B940(void* pn, BossEggDragoon_CState_DrillCrush* p, BossEggDragoon_CState_DrillCrush* q);
 struct UnkSharedCount {
     C_0086E280* pi_;
-    UnkSharedCount(C_0086E550* p) : pi_(0) {
-        pi_ = new C_0086E730(p);
+    UnkSharedCount(BossEggDragoon_CState_DrillCrush* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossEggDragoon_CState_DrillCrush(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086E370());
@@ -124,19 +124,19 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086E550* px;
+    BossEggDragoon_CState_DrillCrush* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086E550* p) : px(p), pn(p) { func_0098B940(&pn, p, p); }
+    UnkSharedPtr(BossEggDragoon_CState_DrillCrush* p) : px(p), pn(p) { func_0098B940(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00992F30() {
-    return UnkSharedPtr(new C_0086E550());
+    return UnkSharedPtr(new BossEggDragoon_CState_DrillCrush());
 }
 #endif
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x00993240 (252 bytes) */
 #if FAMILY_INSTANCE == 2
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (sizeof 128) constructed
-// inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (C_0086E400, C_0086E430, C_0086E4F0). Boost pieces
+// inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (CStateMachine_BossEggDragoon_CState, BossEggDragoon_StateWithMode, BossEggDragoon_CState_Gatling). Boost pieces
 // are placeholders (main or overlay copies): 0086E280 sp_counted_base, 0086E6F0 sp_counted_impl_p<T>, 0086E380 exception,
 // 0086E370 bad_alloc, 000D15C0 throw_exception, 0098B940 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: func_00993240
@@ -160,29 +160,29 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086E400 : CC_00163E30 {
-    C_0086E400() {}
-    virtual ~C_0086E400();
+struct CStateMachine_BossEggDragoon_CState : CC_00163E30 {
+    CStateMachine_BossEggDragoon_CState() {}
+    virtual ~CStateMachine_BossEggDragoon_CState();
 };
-struct C_0086E430 : C_0086E400 {
-    C_0086E430() {}
-    virtual ~C_0086E430();
+struct BossEggDragoon_StateWithMode : CStateMachine_BossEggDragoon_CState {
+    BossEggDragoon_StateWithMode() {}
+    virtual ~BossEggDragoon_StateWithMode();
 };
-struct C_0086E4F0 : C_0086E430 {
+struct BossEggDragoon_CState_Gatling : BossEggDragoon_StateWithMode {
     u8 unk[128 - 4];
-    C_0086E4F0() {}
-    virtual ~C_0086E4F0();
+    BossEggDragoon_CState_Gatling() {}
+    virtual ~BossEggDragoon_CState_Gatling();
 };
-struct C_0086E6F0 : C_0086E280 {
-    C_0086E4F0* px_;
-    C_0086E6F0(C_0086E4F0* p) : px_(p) {}
-    virtual ~C_0086E6F0();
+struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Gatling : C_0086E280 {
+    BossEggDragoon_CState_Gatling* px_;
+    boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Gatling(BossEggDragoon_CState_Gatling* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Gatling();
 };
-extern "C" void func_0098B940(void* pn, C_0086E4F0* p, C_0086E4F0* q);
+extern "C" void func_0098B940(void* pn, BossEggDragoon_CState_Gatling* p, BossEggDragoon_CState_Gatling* q);
 struct UnkSharedCount {
     C_0086E280* pi_;
-    UnkSharedCount(C_0086E4F0* p) : pi_(0) {
-        pi_ = new C_0086E6F0(p);
+    UnkSharedCount(BossEggDragoon_CState_Gatling* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Gatling(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086E370());
@@ -190,19 +190,19 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086E4F0* px;
+    BossEggDragoon_CState_Gatling* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086E4F0* p) : px(p), pn(p) { func_0098B940(&pn, p, p); }
+    UnkSharedPtr(BossEggDragoon_CState_Gatling* p) : px(p), pn(p) { func_0098B940(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00993240() {
-    return UnkSharedPtr(new C_0086E4F0());
+    return UnkSharedPtr(new BossEggDragoon_CState_Gatling());
 }
 #endif
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x009933D0 (252 bytes) */
 #if FAMILY_INSTANCE == 3
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (sizeof 116) constructed
-// inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (C_0086E400, C_0086E430, C_0086E4C0). Boost pieces
+// inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (CStateMachine_BossEggDragoon_CState, BossEggDragoon_StateWithMode, BossEggDragoon_CState_Ice). Boost pieces
 // are placeholders (main or overlay copies): 0086E280 sp_counted_base, 0086E6D0 sp_counted_impl_p<T>, 0086E380 exception,
 // 0086E370 bad_alloc, 000D15C0 throw_exception, 0098B940 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: func_009933D0
@@ -226,29 +226,29 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086E400 : CC_00163E30 {
-    C_0086E400() {}
-    virtual ~C_0086E400();
+struct CStateMachine_BossEggDragoon_CState : CC_00163E30 {
+    CStateMachine_BossEggDragoon_CState() {}
+    virtual ~CStateMachine_BossEggDragoon_CState();
 };
-struct C_0086E430 : C_0086E400 {
-    C_0086E430() {}
-    virtual ~C_0086E430();
+struct BossEggDragoon_StateWithMode : CStateMachine_BossEggDragoon_CState {
+    BossEggDragoon_StateWithMode() {}
+    virtual ~BossEggDragoon_StateWithMode();
 };
-struct C_0086E4C0 : C_0086E430 {
+struct BossEggDragoon_CState_Ice : BossEggDragoon_StateWithMode {
     u8 unk[116 - 4];
-    C_0086E4C0() {}
-    virtual ~C_0086E4C0();
+    BossEggDragoon_CState_Ice() {}
+    virtual ~BossEggDragoon_CState_Ice();
 };
-struct C_0086E6D0 : C_0086E280 {
-    C_0086E4C0* px_;
-    C_0086E6D0(C_0086E4C0* p) : px_(p) {}
-    virtual ~C_0086E6D0();
+struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Ice : C_0086E280 {
+    BossEggDragoon_CState_Ice* px_;
+    boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Ice(BossEggDragoon_CState_Ice* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Ice();
 };
-extern "C" void func_0098B940(void* pn, C_0086E4C0* p, C_0086E4C0* q);
+extern "C" void func_0098B940(void* pn, BossEggDragoon_CState_Ice* p, BossEggDragoon_CState_Ice* q);
 struct UnkSharedCount {
     C_0086E280* pi_;
-    UnkSharedCount(C_0086E4C0* p) : pi_(0) {
-        pi_ = new C_0086E6D0(p);
+    UnkSharedCount(BossEggDragoon_CState_Ice* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Ice(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086E370());
@@ -256,19 +256,19 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086E4C0* px;
+    BossEggDragoon_CState_Ice* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086E4C0* p) : px(p), pn(p) { func_0098B940(&pn, p, p); }
+    UnkSharedPtr(BossEggDragoon_CState_Ice* p) : px(p), pn(p) { func_0098B940(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_009933D0() {
-    return UnkSharedPtr(new C_0086E4C0());
+    return UnkSharedPtr(new BossEggDragoon_CState_Ice());
 }
 #endif
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x00993560 (252 bytes) */
 #if FAMILY_INSTANCE == 4
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (sizeof 116) constructed
-// inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (C_0086E400, C_0086E430, C_0086E490). Boost pieces
+// inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (CStateMachine_BossEggDragoon_CState, BossEggDragoon_StateWithMode, BossEggDragoon_CState_Electric). Boost pieces
 // are placeholders (main or overlay copies): 0086E280 sp_counted_base, 0086E6B0 sp_counted_impl_p<T>, 0086E380 exception,
 // 0086E370 bad_alloc, 000D15C0 throw_exception, 0098B940 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: func_00993560
@@ -292,29 +292,29 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086E400 : CC_00163E30 {
-    C_0086E400() {}
-    virtual ~C_0086E400();
+struct CStateMachine_BossEggDragoon_CState : CC_00163E30 {
+    CStateMachine_BossEggDragoon_CState() {}
+    virtual ~CStateMachine_BossEggDragoon_CState();
 };
-struct C_0086E430 : C_0086E400 {
-    C_0086E430() {}
-    virtual ~C_0086E430();
+struct BossEggDragoon_StateWithMode : CStateMachine_BossEggDragoon_CState {
+    BossEggDragoon_StateWithMode() {}
+    virtual ~BossEggDragoon_StateWithMode();
 };
-struct C_0086E490 : C_0086E430 {
+struct BossEggDragoon_CState_Electric : BossEggDragoon_StateWithMode {
     u8 unk[116 - 4];
-    C_0086E490() {}
-    virtual ~C_0086E490();
+    BossEggDragoon_CState_Electric() {}
+    virtual ~BossEggDragoon_CState_Electric();
 };
-struct C_0086E6B0 : C_0086E280 {
-    C_0086E490* px_;
-    C_0086E6B0(C_0086E490* p) : px_(p) {}
-    virtual ~C_0086E6B0();
+struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Electric : C_0086E280 {
+    BossEggDragoon_CState_Electric* px_;
+    boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Electric(BossEggDragoon_CState_Electric* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Electric();
 };
-extern "C" void func_0098B940(void* pn, C_0086E490* p, C_0086E490* q);
+extern "C" void func_0098B940(void* pn, BossEggDragoon_CState_Electric* p, BossEggDragoon_CState_Electric* q);
 struct UnkSharedCount {
     C_0086E280* pi_;
-    UnkSharedCount(C_0086E490* p) : pi_(0) {
-        pi_ = new C_0086E6B0(p);
+    UnkSharedCount(BossEggDragoon_CState_Electric* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Electric(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086E370());
@@ -322,19 +322,19 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086E490* px;
+    BossEggDragoon_CState_Electric* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086E490* p) : px(p), pn(p) { func_0098B940(&pn, p, p); }
+    UnkSharedPtr(BossEggDragoon_CState_Electric* p) : px(p), pn(p) { func_0098B940(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00993560() {
-    return UnkSharedPtr(new C_0086E490());
+    return UnkSharedPtr(new BossEggDragoon_CState_Electric());
 }
 #endif
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x00993870 (252 bytes) */
 #if FAMILY_INSTANCE == 5
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (sizeof 100) constructed
-// inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (C_0086E400, C_0086E430, C_0086E3D0). Boost pieces
+// inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (CStateMachine_BossEggDragoon_CState, BossEggDragoon_StateWithMode, BossEggDragoon_CState_Dead). Boost pieces
 // are placeholders (main or overlay copies): 0086E280 sp_counted_base, 0086E670 sp_counted_impl_p<T>, 0086E380 exception,
 // 0086E370 bad_alloc, 000D15C0 throw_exception, 0098B940 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: func_00993870
@@ -358,29 +358,29 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086E400 : CC_00163E30 {
-    C_0086E400() {}
-    virtual ~C_0086E400();
+struct CStateMachine_BossEggDragoon_CState : CC_00163E30 {
+    CStateMachine_BossEggDragoon_CState() {}
+    virtual ~CStateMachine_BossEggDragoon_CState();
 };
-struct C_0086E430 : C_0086E400 {
-    C_0086E430() {}
-    virtual ~C_0086E430();
+struct BossEggDragoon_StateWithMode : CStateMachine_BossEggDragoon_CState {
+    BossEggDragoon_StateWithMode() {}
+    virtual ~BossEggDragoon_StateWithMode();
 };
-struct C_0086E3D0 : C_0086E430 {
+struct BossEggDragoon_CState_Dead : BossEggDragoon_StateWithMode {
     u8 unk[100 - 4];
-    C_0086E3D0() {}
-    virtual ~C_0086E3D0();
+    BossEggDragoon_CState_Dead() {}
+    virtual ~BossEggDragoon_CState_Dead();
 };
-struct C_0086E670 : C_0086E280 {
-    C_0086E3D0* px_;
-    C_0086E670(C_0086E3D0* p) : px_(p) {}
-    virtual ~C_0086E670();
+struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Dead : C_0086E280 {
+    BossEggDragoon_CState_Dead* px_;
+    boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Dead(BossEggDragoon_CState_Dead* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Dead();
 };
-extern "C" void func_0098B940(void* pn, C_0086E3D0* p, C_0086E3D0* q);
+extern "C" void func_0098B940(void* pn, BossEggDragoon_CState_Dead* p, BossEggDragoon_CState_Dead* q);
 struct UnkSharedCount {
     C_0086E280* pi_;
-    UnkSharedCount(C_0086E3D0* p) : pi_(0) {
-        pi_ = new C_0086E670(p);
+    UnkSharedCount(BossEggDragoon_CState_Dead* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Dead(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086E370());
@@ -388,19 +388,19 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086E3D0* px;
+    BossEggDragoon_CState_Dead* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086E3D0* p) : px(p), pn(p) { func_0098B940(&pn, p, p); }
+    UnkSharedPtr(BossEggDragoon_CState_Dead* p) : px(p), pn(p) { func_0098B940(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00993870() {
-    return UnkSharedPtr(new C_0086E3D0());
+    return UnkSharedPtr(new BossEggDragoon_CState_Dead());
 }
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008F8BF0 (252 bytes) */
 #if FAMILY_INSTANCE == 6
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (sizeof 100) constructed
-// inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (C_00863870, C_00863A80, C_00863A50). Boost pieces
+// inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (CStateMachine_EnmEggFighterNormal_CState, EnmEggFighterNormal_CStateMove, EnmEggFighterNormal_CStateMidairAppear). Boost pieces
 // are placeholders (main or overlay copies): 008621C0 sp_counted_base, 00863D30 sp_counted_impl_p<T>, 00862330 exception,
 // 00862320 bad_alloc, 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: func_008F8BF0
@@ -424,29 +424,29 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00863870 : CC_00163E30 {
-    C_00863870() {}
-    virtual ~C_00863870();
+struct CStateMachine_EnmEggFighterNormal_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterNormal_CState() {}
+    virtual ~CStateMachine_EnmEggFighterNormal_CState();
 };
-struct C_00863A80 : C_00863870 {
-    C_00863A80() {}
-    virtual ~C_00863A80();
+struct EnmEggFighterNormal_CStateMove : CStateMachine_EnmEggFighterNormal_CState {
+    EnmEggFighterNormal_CStateMove() {}
+    virtual ~EnmEggFighterNormal_CStateMove();
 };
-struct C_00863A50 : C_00863A80 {
+struct EnmEggFighterNormal_CStateMidairAppear : EnmEggFighterNormal_CStateMove {
     u8 unk[100 - 4];
-    C_00863A50() {}
-    virtual ~C_00863A50();
+    EnmEggFighterNormal_CStateMidairAppear() {}
+    virtual ~EnmEggFighterNormal_CStateMidairAppear();
 };
-struct C_00863D30 : C_008621C0 {
-    C_00863A50* px_;
-    C_00863D30(C_00863A50* p) : px_(p) {}
-    virtual ~C_00863D30();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateMidairAppear : C_008621C0 {
+    EnmEggFighterNormal_CStateMidairAppear* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateMidairAppear(EnmEggFighterNormal_CStateMidairAppear* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateMidairAppear();
 };
-extern "C" void func_008D2760(void* pn, C_00863A50* p, C_00863A50* q);
+extern "C" void func_008D2760(void* pn, EnmEggFighterNormal_CStateMidairAppear* p, EnmEggFighterNormal_CStateMidairAppear* q);
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00863A50* p) : pi_(0) {
-        pi_ = new C_00863D30(p);
+    UnkSharedCount(EnmEggFighterNormal_CStateMidairAppear* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateMidairAppear(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -454,19 +454,19 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00863A50* px;
+    EnmEggFighterNormal_CStateMidairAppear* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00863A50* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterNormal_CStateMidairAppear* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008F8BF0() {
-    return UnkSharedPtr(new C_00863A50());
+    return UnkSharedPtr(new EnmEggFighterNormal_CStateMidairAppear());
 }
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008F93F0 (252 bytes) */
 #if FAMILY_INSTANCE == 7
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (sizeof 100) constructed
-// inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (C_00863870, C_00863A80, C_00863930). Boost pieces
+// inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (CStateMachine_EnmEggFighterNormal_CState, EnmEggFighterNormal_CStateMove, EnmEggFighterNormal_CStateReturn). Boost pieces
 // are placeholders (main or overlay copies): 008621C0 sp_counted_base, 00863C90 sp_counted_impl_p<T>, 00862330 exception,
 // 00862320 bad_alloc, 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: func_008F93F0
@@ -490,29 +490,29 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00863870 : CC_00163E30 {
-    C_00863870() {}
-    virtual ~C_00863870();
+struct CStateMachine_EnmEggFighterNormal_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterNormal_CState() {}
+    virtual ~CStateMachine_EnmEggFighterNormal_CState();
 };
-struct C_00863A80 : C_00863870 {
-    C_00863A80() {}
-    virtual ~C_00863A80();
+struct EnmEggFighterNormal_CStateMove : CStateMachine_EnmEggFighterNormal_CState {
+    EnmEggFighterNormal_CStateMove() {}
+    virtual ~EnmEggFighterNormal_CStateMove();
 };
-struct C_00863930 : C_00863A80 {
+struct EnmEggFighterNormal_CStateReturn : EnmEggFighterNormal_CStateMove {
     u8 unk[100 - 4];
-    C_00863930() {}
-    virtual ~C_00863930();
+    EnmEggFighterNormal_CStateReturn() {}
+    virtual ~EnmEggFighterNormal_CStateReturn();
 };
-struct C_00863C90 : C_008621C0 {
-    C_00863930* px_;
-    C_00863C90(C_00863930* p) : px_(p) {}
-    virtual ~C_00863C90();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateReturn : C_008621C0 {
+    EnmEggFighterNormal_CStateReturn* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateReturn(EnmEggFighterNormal_CStateReturn* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateReturn();
 };
-extern "C" void func_008D2760(void* pn, C_00863930* p, C_00863930* q);
+extern "C" void func_008D2760(void* pn, EnmEggFighterNormal_CStateReturn* p, EnmEggFighterNormal_CStateReturn* q);
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00863930* p) : pi_(0) {
-        pi_ = new C_00863C90(p);
+    UnkSharedCount(EnmEggFighterNormal_CStateReturn* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateReturn(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -520,19 +520,19 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00863930* px;
+    EnmEggFighterNormal_CStateReturn* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00863930* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterNormal_CStateReturn* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008F93F0() {
-    return UnkSharedPtr(new C_00863930());
+    return UnkSharedPtr(new EnmEggFighterNormal_CStateReturn());
 }
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008F9880 (252 bytes) */
 #if FAMILY_INSTANCE == 8
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (sizeof 96) constructed
-// inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (C_00863870, C_00863A80, C_008638A0). Boost pieces
+// inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (CStateMachine_EnmEggFighterNormal_CState, EnmEggFighterNormal_CStateMove, EnmEggFighterNormal_CStateBlow). Boost pieces
 // are placeholders (main or overlay copies): 008621C0 sp_counted_base, 00863C30 sp_counted_impl_p<T>, 00862330 exception,
 // 00862320 bad_alloc, 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: func_008F9880
@@ -556,29 +556,29 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00863870 : CC_00163E30 {
-    C_00863870() {}
-    virtual ~C_00863870();
+struct CStateMachine_EnmEggFighterNormal_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterNormal_CState() {}
+    virtual ~CStateMachine_EnmEggFighterNormal_CState();
 };
-struct C_00863A80 : C_00863870 {
-    C_00863A80() {}
-    virtual ~C_00863A80();
+struct EnmEggFighterNormal_CStateMove : CStateMachine_EnmEggFighterNormal_CState {
+    EnmEggFighterNormal_CStateMove() {}
+    virtual ~EnmEggFighterNormal_CStateMove();
 };
-struct C_008638A0 : C_00863A80 {
+struct EnmEggFighterNormal_CStateBlow : EnmEggFighterNormal_CStateMove {
     u8 unk[96 - 4];
-    C_008638A0() {}
-    virtual ~C_008638A0();
+    EnmEggFighterNormal_CStateBlow() {}
+    virtual ~EnmEggFighterNormal_CStateBlow();
 };
-struct C_00863C30 : C_008621C0 {
-    C_008638A0* px_;
-    C_00863C30(C_008638A0* p) : px_(p) {}
-    virtual ~C_00863C30();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateBlow : C_008621C0 {
+    EnmEggFighterNormal_CStateBlow* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateBlow(EnmEggFighterNormal_CStateBlow* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateBlow();
 };
-extern "C" void func_008D2760(void* pn, C_008638A0* p, C_008638A0* q);
+extern "C" void func_008D2760(void* pn, EnmEggFighterNormal_CStateBlow* p, EnmEggFighterNormal_CStateBlow* q);
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_008638A0* p) : pi_(0) {
-        pi_ = new C_00863C30(p);
+    UnkSharedCount(EnmEggFighterNormal_CStateBlow* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateBlow(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -586,19 +586,19 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_008638A0* px;
+    EnmEggFighterNormal_CStateBlow* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008638A0* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterNormal_CStateBlow* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008F9880() {
-    return UnkSharedPtr(new C_008638A0());
+    return UnkSharedPtr(new EnmEggFighterNormal_CStateBlow());
 }
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008FFE60 (252 bytes) */
 #if FAMILY_INSTANCE == 9
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (sizeof 100) constructed
-// inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (C_00863DF0, C_00864090, C_00864030). Boost pieces
+// inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (CStateMachine_EnmEggFighterShield_CState, EnmEggFighterShield_CStateMove, EnmEggFighterShield_CStateMidairAppear). Boost pieces
 // are placeholders (main or overlay copies): 008621C0 sp_counted_base, 008643F0 sp_counted_impl_p<T>, 00862330 exception,
 // 00862320 bad_alloc, 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: func_008FFE60
@@ -622,29 +622,29 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00863DF0 : CC_00163E30 {
-    C_00863DF0() {}
-    virtual ~C_00863DF0();
+struct CStateMachine_EnmEggFighterShield_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterShield_CState() {}
+    virtual ~CStateMachine_EnmEggFighterShield_CState();
 };
-struct C_00864090 : C_00863DF0 {
-    C_00864090() {}
-    virtual ~C_00864090();
+struct EnmEggFighterShield_CStateMove : CStateMachine_EnmEggFighterShield_CState {
+    EnmEggFighterShield_CStateMove() {}
+    virtual ~EnmEggFighterShield_CStateMove();
 };
-struct C_00864030 : C_00864090 {
+struct EnmEggFighterShield_CStateMidairAppear : EnmEggFighterShield_CStateMove {
     u8 unk[100 - 4];
-    C_00864030() {}
-    virtual ~C_00864030();
+    EnmEggFighterShield_CStateMidairAppear() {}
+    virtual ~EnmEggFighterShield_CStateMidairAppear();
 };
-struct C_008643F0 : C_008621C0 {
-    C_00864030* px_;
-    C_008643F0(C_00864030* p) : px_(p) {}
-    virtual ~C_008643F0();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateMidairAppear : C_008621C0 {
+    EnmEggFighterShield_CStateMidairAppear* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateMidairAppear(EnmEggFighterShield_CStateMidairAppear* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateMidairAppear();
 };
-extern "C" void func_008D2760(void* pn, C_00864030* p, C_00864030* q);
+extern "C" void func_008D2760(void* pn, EnmEggFighterShield_CStateMidairAppear* p, EnmEggFighterShield_CStateMidairAppear* q);
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00864030* p) : pi_(0) {
-        pi_ = new C_008643F0(p);
+    UnkSharedCount(EnmEggFighterShield_CStateMidairAppear* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateMidairAppear(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -652,19 +652,19 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00864030* px;
+    EnmEggFighterShield_CStateMidairAppear* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00864030* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterShield_CStateMidairAppear* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008FFE60() {
-    return UnkSharedPtr(new C_00864030());
+    return UnkSharedPtr(new EnmEggFighterShield_CStateMidairAppear());
 }
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00900800 (252 bytes) */
 #if FAMILY_INSTANCE == 10
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (sizeof 100) constructed
-// inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (C_00863DF0, C_00864090, C_00863F40). Boost pieces
+// inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (CStateMachine_EnmEggFighterShield_CState, EnmEggFighterShield_CStateMove, EnmEggFighterShield_CStateReturn). Boost pieces
 // are placeholders (main or overlay copies): 008621C0 sp_counted_base, 00864330 sp_counted_impl_p<T>, 00862330 exception,
 // 00862320 bad_alloc, 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: func_00900800
@@ -688,29 +688,29 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00863DF0 : CC_00163E30 {
-    C_00863DF0() {}
-    virtual ~C_00863DF0();
+struct CStateMachine_EnmEggFighterShield_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterShield_CState() {}
+    virtual ~CStateMachine_EnmEggFighterShield_CState();
 };
-struct C_00864090 : C_00863DF0 {
-    C_00864090() {}
-    virtual ~C_00864090();
+struct EnmEggFighterShield_CStateMove : CStateMachine_EnmEggFighterShield_CState {
+    EnmEggFighterShield_CStateMove() {}
+    virtual ~EnmEggFighterShield_CStateMove();
 };
-struct C_00863F40 : C_00864090 {
+struct EnmEggFighterShield_CStateReturn : EnmEggFighterShield_CStateMove {
     u8 unk[100 - 4];
-    C_00863F40() {}
-    virtual ~C_00863F40();
+    EnmEggFighterShield_CStateReturn() {}
+    virtual ~EnmEggFighterShield_CStateReturn();
 };
-struct C_00864330 : C_008621C0 {
-    C_00863F40* px_;
-    C_00864330(C_00863F40* p) : px_(p) {}
-    virtual ~C_00864330();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateReturn : C_008621C0 {
+    EnmEggFighterShield_CStateReturn* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateReturn(EnmEggFighterShield_CStateReturn* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateReturn();
 };
-extern "C" void func_008D2760(void* pn, C_00863F40* p, C_00863F40* q);
+extern "C" void func_008D2760(void* pn, EnmEggFighterShield_CStateReturn* p, EnmEggFighterShield_CStateReturn* q);
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00863F40* p) : pi_(0) {
-        pi_ = new C_00864330(p);
+    UnkSharedCount(EnmEggFighterShield_CStateReturn* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateReturn(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -718,19 +718,19 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00863F40* px;
+    EnmEggFighterShield_CStateReturn* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00863F40* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterShield_CStateReturn* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00900800() {
-    return UnkSharedPtr(new C_00863F40());
+    return UnkSharedPtr(new EnmEggFighterShield_CStateReturn());
 }
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00901110 (252 bytes) */
 #if FAMILY_INSTANCE == 11
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (sizeof 96) constructed
-// inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (C_00863DF0, C_00864090, C_00863E20). Boost pieces
+// inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (CStateMachine_EnmEggFighterShield_CState, EnmEggFighterShield_CStateMove, EnmEggFighterShield_CStateBlow). Boost pieces
 // are placeholders (main or overlay copies): 008621C0 sp_counted_base, 00864270 sp_counted_impl_p<T>, 00862330 exception,
 // 00862320 bad_alloc, 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: func_00901110
@@ -754,29 +754,29 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00863DF0 : CC_00163E30 {
-    C_00863DF0() {}
-    virtual ~C_00863DF0();
+struct CStateMachine_EnmEggFighterShield_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterShield_CState() {}
+    virtual ~CStateMachine_EnmEggFighterShield_CState();
 };
-struct C_00864090 : C_00863DF0 {
-    C_00864090() {}
-    virtual ~C_00864090();
+struct EnmEggFighterShield_CStateMove : CStateMachine_EnmEggFighterShield_CState {
+    EnmEggFighterShield_CStateMove() {}
+    virtual ~EnmEggFighterShield_CStateMove();
 };
-struct C_00863E20 : C_00864090 {
+struct EnmEggFighterShield_CStateBlow : EnmEggFighterShield_CStateMove {
     u8 unk[96 - 4];
-    C_00863E20() {}
-    virtual ~C_00863E20();
+    EnmEggFighterShield_CStateBlow() {}
+    virtual ~EnmEggFighterShield_CStateBlow();
 };
-struct C_00864270 : C_008621C0 {
-    C_00863E20* px_;
-    C_00864270(C_00863E20* p) : px_(p) {}
-    virtual ~C_00864270();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateBlow : C_008621C0 {
+    EnmEggFighterShield_CStateBlow* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateBlow(EnmEggFighterShield_CStateBlow* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateBlow();
 };
-extern "C" void func_008D2760(void* pn, C_00863E20* p, C_00863E20* q);
+extern "C" void func_008D2760(void* pn, EnmEggFighterShield_CStateBlow* p, EnmEggFighterShield_CStateBlow* q);
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00863E20* p) : pi_(0) {
-        pi_ = new C_00864270(p);
+    UnkSharedCount(EnmEggFighterShield_CStateBlow* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateBlow(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -784,19 +784,19 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00863E20* px;
+    EnmEggFighterShield_CStateBlow* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00863E20* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterShield_CStateBlow* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00901110() {
-    return UnkSharedPtr(new C_00863E20());
+    return UnkSharedPtr(new EnmEggFighterShield_CStateBlow());
 }
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00905650 (252 bytes) */
 #if FAMILY_INSTANCE == 12
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (sizeof 100) constructed
-// inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (C_008644C0, C_00864640, C_008645E0). Boost pieces
+// inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (CStateMachine_EnmEggFighterSpring_CState, EnmEggFighterSpring_CStateMove, EnmEggFighterSpring_CStateMidairAppear). Boost pieces
 // are placeholders (main or overlay copies): 008621C0 sp_counted_base, 008648D0 sp_counted_impl_p<T>, 00862330 exception,
 // 00862320 bad_alloc, 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: func_00905650
@@ -820,29 +820,29 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008644C0 : CC_00163E30 {
-    C_008644C0() {}
-    virtual ~C_008644C0();
+struct CStateMachine_EnmEggFighterSpring_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterSpring_CState() {}
+    virtual ~CStateMachine_EnmEggFighterSpring_CState();
 };
-struct C_00864640 : C_008644C0 {
-    C_00864640() {}
-    virtual ~C_00864640();
+struct EnmEggFighterSpring_CStateMove : CStateMachine_EnmEggFighterSpring_CState {
+    EnmEggFighterSpring_CStateMove() {}
+    virtual ~EnmEggFighterSpring_CStateMove();
 };
-struct C_008645E0 : C_00864640 {
+struct EnmEggFighterSpring_CStateMidairAppear : EnmEggFighterSpring_CStateMove {
     u8 unk[100 - 4];
-    C_008645E0() {}
-    virtual ~C_008645E0();
+    EnmEggFighterSpring_CStateMidairAppear() {}
+    virtual ~EnmEggFighterSpring_CStateMidairAppear();
 };
-struct C_008648D0 : C_008621C0 {
-    C_008645E0* px_;
-    C_008648D0(C_008645E0* p) : px_(p) {}
-    virtual ~C_008648D0();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateMidairAppear : C_008621C0 {
+    EnmEggFighterSpring_CStateMidairAppear* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateMidairAppear(EnmEggFighterSpring_CStateMidairAppear* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateMidairAppear();
 };
-extern "C" void func_008D2760(void* pn, C_008645E0* p, C_008645E0* q);
+extern "C" void func_008D2760(void* pn, EnmEggFighterSpring_CStateMidairAppear* p, EnmEggFighterSpring_CStateMidairAppear* q);
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_008645E0* p) : pi_(0) {
-        pi_ = new C_008648D0(p);
+    UnkSharedCount(EnmEggFighterSpring_CStateMidairAppear* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateMidairAppear(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -850,19 +850,19 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_008645E0* px;
+    EnmEggFighterSpring_CStateMidairAppear* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008645E0* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterSpring_CStateMidairAppear* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00905650() {
-    return UnkSharedPtr(new C_008645E0());
+    return UnkSharedPtr(new EnmEggFighterSpring_CStateMidairAppear());
 }
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00905FB0 (252 bytes) */
 #if FAMILY_INSTANCE == 13
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (sizeof 96) constructed
-// inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (C_008644C0, C_00864640, C_008644F0). Boost pieces
+// inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (CStateMachine_EnmEggFighterSpring_CState, EnmEggFighterSpring_CStateMove, EnmEggFighterSpring_CStateBlow). Boost pieces
 // are placeholders (main or overlay copies): 008621C0 sp_counted_base, 00864810 sp_counted_impl_p<T>, 00862330 exception,
 // 00862320 bad_alloc, 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: func_00905FB0
@@ -886,29 +886,29 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008644C0 : CC_00163E30 {
-    C_008644C0() {}
-    virtual ~C_008644C0();
+struct CStateMachine_EnmEggFighterSpring_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterSpring_CState() {}
+    virtual ~CStateMachine_EnmEggFighterSpring_CState();
 };
-struct C_00864640 : C_008644C0 {
-    C_00864640() {}
-    virtual ~C_00864640();
+struct EnmEggFighterSpring_CStateMove : CStateMachine_EnmEggFighterSpring_CState {
+    EnmEggFighterSpring_CStateMove() {}
+    virtual ~EnmEggFighterSpring_CStateMove();
 };
-struct C_008644F0 : C_00864640 {
+struct EnmEggFighterSpring_CStateBlow : EnmEggFighterSpring_CStateMove {
     u8 unk[96 - 4];
-    C_008644F0() {}
-    virtual ~C_008644F0();
+    EnmEggFighterSpring_CStateBlow() {}
+    virtual ~EnmEggFighterSpring_CStateBlow();
 };
-struct C_00864810 : C_008621C0 {
-    C_008644F0* px_;
-    C_00864810(C_008644F0* p) : px_(p) {}
-    virtual ~C_00864810();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateBlow : C_008621C0 {
+    EnmEggFighterSpring_CStateBlow* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateBlow(EnmEggFighterSpring_CStateBlow* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateBlow();
 };
-extern "C" void func_008D2760(void* pn, C_008644F0* p, C_008644F0* q);
+extern "C" void func_008D2760(void* pn, EnmEggFighterSpring_CStateBlow* p, EnmEggFighterSpring_CStateBlow* q);
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_008644F0* p) : pi_(0) {
-        pi_ = new C_00864810(p);
+    UnkSharedCount(EnmEggFighterSpring_CStateBlow* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateBlow(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -916,19 +916,19 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_008644F0* px;
+    EnmEggFighterSpring_CStateBlow* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008644F0* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterSpring_CStateBlow* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00905FB0() {
-    return UnkSharedPtr(new C_008644F0());
+    return UnkSharedPtr(new EnmEggFighterSpring_CStateBlow());
 }
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090BE80 (252 bytes) */
 #if FAMILY_INSTANCE == 14
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (sizeof 100) constructed
-// inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (C_00864970, C_00864BE0, C_00864B80). Boost pieces
+// inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (CStateMachine_EnmEggFighterSword_CState, EnmEggFighterSword_CStateMove, EnmEggFighterSword_CStateMidairAppear). Boost pieces
 // are placeholders (main or overlay copies): 008621C0 sp_counted_base, 00864F10 sp_counted_impl_p<T>, 00862330 exception,
 // 00862320 bad_alloc, 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: func_0090BE80
@@ -952,29 +952,29 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00864970 : CC_00163E30 {
-    C_00864970() {}
-    virtual ~C_00864970();
+struct CStateMachine_EnmEggFighterSword_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterSword_CState() {}
+    virtual ~CStateMachine_EnmEggFighterSword_CState();
 };
-struct C_00864BE0 : C_00864970 {
-    C_00864BE0() {}
-    virtual ~C_00864BE0();
+struct EnmEggFighterSword_CStateMove : CStateMachine_EnmEggFighterSword_CState {
+    EnmEggFighterSword_CStateMove() {}
+    virtual ~EnmEggFighterSword_CStateMove();
 };
-struct C_00864B80 : C_00864BE0 {
+struct EnmEggFighterSword_CStateMidairAppear : EnmEggFighterSword_CStateMove {
     u8 unk[100 - 4];
-    C_00864B80() {}
-    virtual ~C_00864B80();
+    EnmEggFighterSword_CStateMidairAppear() {}
+    virtual ~EnmEggFighterSword_CStateMidairAppear();
 };
-struct C_00864F10 : C_008621C0 {
-    C_00864B80* px_;
-    C_00864F10(C_00864B80* p) : px_(p) {}
-    virtual ~C_00864F10();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateMidairAppear : C_008621C0 {
+    EnmEggFighterSword_CStateMidairAppear* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateMidairAppear(EnmEggFighterSword_CStateMidairAppear* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateMidairAppear();
 };
-extern "C" void func_008D2760(void* pn, C_00864B80* p, C_00864B80* q);
+extern "C" void func_008D2760(void* pn, EnmEggFighterSword_CStateMidairAppear* p, EnmEggFighterSword_CStateMidairAppear* q);
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00864B80* p) : pi_(0) {
-        pi_ = new C_00864F10(p);
+    UnkSharedCount(EnmEggFighterSword_CStateMidairAppear* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateMidairAppear(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -982,19 +982,19 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00864B80* px;
+    EnmEggFighterSword_CStateMidairAppear* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00864B80* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterSword_CStateMidairAppear* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0090BE80() {
-    return UnkSharedPtr(new C_00864B80());
+    return UnkSharedPtr(new EnmEggFighterSword_CStateMidairAppear());
 }
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090C820 (252 bytes) */
 #if FAMILY_INSTANCE == 15
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (sizeof 96) constructed
-// inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (C_00864970, C_00864BE0, C_00864A90). Boost pieces
+// inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (CStateMachine_EnmEggFighterSword_CState, EnmEggFighterSword_CStateMove, EnmEggFighterSword_CStateReturn). Boost pieces
 // are placeholders (main or overlay copies): 008621C0 sp_counted_base, 00864E50 sp_counted_impl_p<T>, 00862330 exception,
 // 00862320 bad_alloc, 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: func_0090C820
@@ -1018,29 +1018,29 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00864970 : CC_00163E30 {
-    C_00864970() {}
-    virtual ~C_00864970();
+struct CStateMachine_EnmEggFighterSword_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterSword_CState() {}
+    virtual ~CStateMachine_EnmEggFighterSword_CState();
 };
-struct C_00864BE0 : C_00864970 {
-    C_00864BE0() {}
-    virtual ~C_00864BE0();
+struct EnmEggFighterSword_CStateMove : CStateMachine_EnmEggFighterSword_CState {
+    EnmEggFighterSword_CStateMove() {}
+    virtual ~EnmEggFighterSword_CStateMove();
 };
-struct C_00864A90 : C_00864BE0 {
+struct EnmEggFighterSword_CStateReturn : EnmEggFighterSword_CStateMove {
     u8 unk[96 - 4];
-    C_00864A90() {}
-    virtual ~C_00864A90();
+    EnmEggFighterSword_CStateReturn() {}
+    virtual ~EnmEggFighterSword_CStateReturn();
 };
-struct C_00864E50 : C_008621C0 {
-    C_00864A90* px_;
-    C_00864E50(C_00864A90* p) : px_(p) {}
-    virtual ~C_00864E50();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateReturn : C_008621C0 {
+    EnmEggFighterSword_CStateReturn* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateReturn(EnmEggFighterSword_CStateReturn* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateReturn();
 };
-extern "C" void func_008D2760(void* pn, C_00864A90* p, C_00864A90* q);
+extern "C" void func_008D2760(void* pn, EnmEggFighterSword_CStateReturn* p, EnmEggFighterSword_CStateReturn* q);
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00864A90* p) : pi_(0) {
-        pi_ = new C_00864E50(p);
+    UnkSharedCount(EnmEggFighterSword_CStateReturn* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateReturn(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -1048,19 +1048,19 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00864A90* px;
+    EnmEggFighterSword_CStateReturn* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00864A90* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterSword_CStateReturn* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0090C820() {
-    return UnkSharedPtr(new C_00864A90());
+    return UnkSharedPtr(new EnmEggFighterSword_CStateReturn());
 }
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090CFB0 (252 bytes) */
 #if FAMILY_INSTANCE == 16
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (sizeof 96) constructed
-// inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (C_00864970, C_00864BE0, C_008649A0). Boost pieces
+// inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (CStateMachine_EnmEggFighterSword_CState, EnmEggFighterSword_CStateMove, EnmEggFighterSword_CStateBlow). Boost pieces
 // are placeholders (main or overlay copies): 008621C0 sp_counted_base, 00864DB0 sp_counted_impl_p<T>, 00862330 exception,
 // 00862320 bad_alloc, 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: func_0090CFB0
@@ -1084,29 +1084,29 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00864970 : CC_00163E30 {
-    C_00864970() {}
-    virtual ~C_00864970();
+struct CStateMachine_EnmEggFighterSword_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterSword_CState() {}
+    virtual ~CStateMachine_EnmEggFighterSword_CState();
 };
-struct C_00864BE0 : C_00864970 {
-    C_00864BE0() {}
-    virtual ~C_00864BE0();
+struct EnmEggFighterSword_CStateMove : CStateMachine_EnmEggFighterSword_CState {
+    EnmEggFighterSword_CStateMove() {}
+    virtual ~EnmEggFighterSword_CStateMove();
 };
-struct C_008649A0 : C_00864BE0 {
+struct EnmEggFighterSword_CStateBlow : EnmEggFighterSword_CStateMove {
     u8 unk[96 - 4];
-    C_008649A0() {}
-    virtual ~C_008649A0();
+    EnmEggFighterSword_CStateBlow() {}
+    virtual ~EnmEggFighterSword_CStateBlow();
 };
-struct C_00864DB0 : C_008621C0 {
-    C_008649A0* px_;
-    C_00864DB0(C_008649A0* p) : px_(p) {}
-    virtual ~C_00864DB0();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateBlow : C_008621C0 {
+    EnmEggFighterSword_CStateBlow* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateBlow(EnmEggFighterSword_CStateBlow* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateBlow();
 };
-extern "C" void func_008D2760(void* pn, C_008649A0* p, C_008649A0* q);
+extern "C" void func_008D2760(void* pn, EnmEggFighterSword_CStateBlow* p, EnmEggFighterSword_CStateBlow* q);
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_008649A0* p) : pi_(0) {
-        pi_ = new C_00864DB0(p);
+    UnkSharedCount(EnmEggFighterSword_CStateBlow* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateBlow(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -1114,11 +1114,11 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_008649A0* px;
+    EnmEggFighterSword_CStateBlow* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008649A0* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterSword_CStateBlow* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0090CFB0() {
-    return UnkSharedPtr(new C_008649A0());
+    return UnkSharedPtr(new EnmEggFighterSword_CStateBlow());
 }
 #endif

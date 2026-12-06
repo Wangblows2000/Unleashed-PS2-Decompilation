@@ -2,7 +2,7 @@
  "template": "src/templates/w10_sp_new_L3_m60m70_ma0.cpp",
  "template_sha256": "4c31e10ad1164224d9c1385358856ec845ab43172d06c54c68ce2c1f6e2df7f9",
  "generated_source": "src/families/w10_sp_new_L3_m60m70_ma0.cpp",
- "generated_source_sha256": "7284da9cd0c72e396bf35cbc86cd6bb1c3da48d8e7622952549da824ccdf1ac3",
+ "generated_source_sha256": "814ca0d2c89d35fb36a1948e29a97e46f3426ae31432c795af2a659e0dd5b27e",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -28,19 +28,21 @@
     "__vt__10C_008621F8": "0x008621F8",
     "__vt__10C_00862320": "0x00862320",
     "__vt__10C_00862330": "0x00862330",
-    "__vt__10C_00862BD0": "0x00862BD0",
-    "__vt__10C_00862CF0": "0x00862CF0",
-    "__vt__10C_00862D30": "0x00862D30",
-    "__vt__10C_00862F50": "0x00862F50",
+    "__vt__25EnmSpinnerBase_CStateMove": "0x00862D30",
+    "__vt__32EnmSpinnerBase_CStateMove2Points": "0x00862CF0",
+    "__vt__35CStateMachine_EnmSpinnerBase_CState": "0x00862BD0",
+    "__vt__63boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateMove2Points": "0x00862F50",
     "func_000D15C0": "0x000D15C0",
     "func_001F94C0": "0x001F94C0",
     "func_008D2760": "0x008D2760"
    },
    "original_bytes_sha256": "771f241b87c67a1209b4f0c4e42b456cbcd01388406231869ba798cb2d09bb06",
    "compiled_function_sha256": "aa4a48d6fb7430b08f264a5d064f1bbd56018a7b951cfa1e71c33e304114392e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008E64D0"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

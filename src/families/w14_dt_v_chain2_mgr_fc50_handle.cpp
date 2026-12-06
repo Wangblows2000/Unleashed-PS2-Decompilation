@@ -3,11 +3,11 @@
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x00990000 (240 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_0086EBA0 (vtable 0086EBA0, vptr +0) : C_0086EBD0 (inline empty destructor) :
-// CD_0098FE80 (out of line, flags 0). C_0086EBA0 body: if the handle at +120 is not -1, pass it to func_002AFC50(manager,
+// Family template: MW C++ virtual destructor of BossDarkGaiaSecond_CStateAtk8 (vtable 0086EBA0, vptr +0) : CStateMachine_BossDarkGaiaSecond_CState (inline empty destructor) :
+// CD_0098FE80 (out of line, flags 0). BossDarkGaiaSecond_CStateAtk8 body: if the handle at +120 is not -1, pass it to func_002AFC50(manager,
 // handle) (shared static manager: function-local static D_009A02A0 behind an inlined accessor, pointer cache
 // D_00873234, guard byte D_00874464, node D_009A0290) and set it to -1. Class names are placeholders.
-// SYMBOL: __dt__10C_0086EBA0Fv
+// SYMBOL: __dt__29BossDarkGaiaSecond_CStateAtk8Fv
 #include "common.h"
 extern "C" void func_002AFC50(void* mgr, s32 handle);
 #ifndef DEF_W14_HANDLE_MANAGER
@@ -40,16 +40,16 @@ struct CD_0098FE80 {
 #endif
 #ifndef DEF_C_0086EBD0
 #define DEF_C_0086EBD0
-struct C_0086EBD0 : CD_0098FE80 {
-    virtual ~C_0086EBD0() {}
+struct CStateMachine_BossDarkGaiaSecond_CState : CD_0098FE80 {
+    virtual ~CStateMachine_BossDarkGaiaSecond_CState() {}
 };
 #endif
-struct C_0086EBA0 : C_0086EBD0 {
+struct BossDarkGaiaSecond_CStateAtk8 : CStateMachine_BossDarkGaiaSecond_CState {
     u8 pad0[120 - 4];
     s32 handle;
-    virtual ~C_0086EBA0();
+    virtual ~BossDarkGaiaSecond_CStateAtk8();
 };
-C_0086EBA0::~C_0086EBA0() {
+BossDarkGaiaSecond_CStateAtk8::~BossDarkGaiaSecond_CStateAtk8() {
     if (handle != -1) {
         func_002AFC50(W14Mgr_00990000(), handle);
         handle = -1;

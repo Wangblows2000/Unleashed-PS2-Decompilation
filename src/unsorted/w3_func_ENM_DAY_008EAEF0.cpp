@@ -15,40 +15,40 @@ struct C_00862240 {
     virtual ~C_00862240();
 };
 extern "C" void func_0010C250(void* list, long key, C_00862240* obj);
-struct C_00863580 : C_00862240 {
+struct CMessageProcess_CMessageCallImp_EnmMoleCannon_Message_MsgGetPosition : C_00862240 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00863580(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00863580();
+    CMessageProcess_CMessageCallImp_EnmMoleCannon_Message_MsgGetPosition(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmMoleCannon_Message_MsgGetPosition();
 };
-struct C_00863570 : C_00862240 {
+struct CMessageProcess_CMessageCallImp_EnmMoleCannon_Message_MsgDamage : C_00862240 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00863570(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00863570();
+    CMessageProcess_CMessageCallImp_EnmMoleCannon_Message_MsgDamage(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmMoleCannon_Message_MsgDamage();
 };
-struct C_00863560 : C_00862240 {
+struct CMessageProcess_CMessageCallImp_EnmMoleCannon_Message_MsgIsBrokenForecast : C_00862240 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00863560(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00863560();
+    CMessageProcess_CMessageCallImp_EnmMoleCannon_Message_MsgIsBrokenForecast(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmMoleCannon_Message_MsgIsBrokenForecast();
 };
-struct C_00863550 : C_00862240 {
+struct CMessageProcess_CMessageCallImp_EnmMoleCannon_Message_MsgGetHomingAttackPriority : C_00862240 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00863550(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00863550();
+    CMessageProcess_CMessageCallImp_EnmMoleCannon_Message_MsgGetHomingAttackPriority(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmMoleCannon_Message_MsgGetHomingAttackPriority();
 };
-struct C_00863540 : C_00862240 {
+struct CMessageProcess_CMessageCallImp_EnmMoleCannon_Message_MsgGetHomingAttackPosition : C_00862240 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00863540(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00863540();
+    CMessageProcess_CMessageCallImp_EnmMoleCannon_Message_MsgGetHomingAttackPosition(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmMoleCannon_Message_MsgGetHomingAttackPosition();
 };
 extern "C" {
 extern UnkVec3Arr D_0093BC60;
@@ -65,22 +65,22 @@ extern u8 D_0093EE38[];
 extern "C" void func_008EAEF0(void* self, void* list) {
     {
         UnkKeyFromAddr k(D_0093CF78);
-        func_0010C250(list, k.v, new C_00863580(D_0093BC60));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmMoleCannon_Message_MsgGetPosition(D_0093BC60));
     }
     {
         UnkKeyFromAddr k(D_0093C338);
-        func_0010C250(list, k.v, new C_00863570(D_0093BC70));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmMoleCannon_Message_MsgDamage(D_0093BC70));
     }
     {
         UnkKeyFromAddr k(D_0093EE38);
-        func_0010C250(list, k.v, new C_00863560(D_0093BC80));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmMoleCannon_Message_MsgIsBrokenForecast(D_0093BC80));
     }
     {
         UnkKeyFromAddr k(D_0093C3B8);
-        func_0010C250(list, k.v, new C_00863550(D_0093BC90));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmMoleCannon_Message_MsgGetHomingAttackPriority(D_0093BC90));
     }
     {
         UnkKeyFromAddr k(D_0093C408);
-        func_0010C250(list, k.v, new C_00863540(D_0093BCA0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmMoleCannon_Message_MsgGetHomingAttackPosition(D_0093BCA0));
     }
 }

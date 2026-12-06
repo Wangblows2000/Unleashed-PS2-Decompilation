@@ -3,15 +3,15 @@
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0092B710 (780 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template (ENM_DAY layout, offsets fixed): MW C++ virtual destructor of C_00865AD0 (vtable 00865AD0) : CD_004174B0 (out
+// Family template (ENM_DAY layout, offsets fixed): MW C++ virtual destructor of EnmEggShackle (vtable 00865AD0) : CD_004174B0 (out
 // of line, flags 0; two polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User
 // body: delete and clear the object at +0xA70; release the objects at +0xA74 and +0xA78 (inline Release, not
 // cleared); virtual slot 1 on the objects at +0x5A0, +0x6F0, +0x840; shared-flag release (u8 flag at +0x990; global
-// count D_008740E8; func_008D4320(&D_00948B00) at zero; global u8 D_008740E4 cleared; flag cleared). Members: C_00865B90 (vptr +0,
+// count D_008740E8; func_008D4320(&D_00948B00) at zero; global u8 D_008740E4 cleared; flag cleared). Members: CStateMachine_EnmEggShackle (vptr +0,
 // inline empty destructor) : CD_008CFB60 (out of line, flags 0) at +0xA0C; boost::shared_ptr-like pairs at +0xA7C and
 // +0xB14; five C_008621F8 objects (16 bytes, vptr +0xC, inline empty destructor) at +0xAB0..+0xAF0; CD_000D2850 at
 // +0xB1C (out of line, flags -1). Class names are placeholders.
-// SYMBOL: __dt__10C_00865AD0Fv
+// SYMBOL: __dt__13EnmEggShackleFv
 #include "common.h"
 extern s32 D_008740E8;
 extern u8 D_00948B00[];
@@ -103,8 +103,8 @@ struct CD_008CFB60 {
 #endif
 #ifndef DEF_C_00865B90
 #define DEF_C_00865B90
-struct C_00865B90 : CD_008CFB60 {
-    virtual ~C_00865B90() {}
+struct CStateMachine_EnmEggShackle : CD_008CFB60 {
+    virtual ~CStateMachine_EnmEggShackle() {}
 };
 #endif
 #ifndef DEF_C_008621F8
@@ -139,7 +139,7 @@ struct CD_004174B0 : UnkP_0092B710, UnkQ_0092B710 {
 };
 #endif
 
-struct C_00865AD0 : CD_004174B0 {
+struct EnmEggShackle : CD_004174B0 {
     u8 pad0[0x5A0 - 0x4C];
     UnkM_0092B710 m5a0;
     u8 pad1[0x6F0 - 0x5A4];
@@ -149,7 +149,7 @@ struct C_00865AD0 : CD_004174B0 {
     u8 pad3[0x990 - 0x844];
     u8 flag;
     u8 pad4[0xA0C - 0x991];
-    C_00865B90 mi;
+    CStateMachine_EnmEggShackle mi;
     u8 pad5[0xA70 - 0xA10];
     UnkD_0092B710* d70;
     W14RefObj2_0092B710* r74;
@@ -164,9 +164,9 @@ struct C_00865AD0 : CD_004174B0 {
     u8 pad7[0xB14 - 0xB00];
     W14Sp_0092B710 sp2;
     CD_000D2850 mb1c;
-    virtual ~C_00865AD0();
+    virtual ~EnmEggShackle();
 };
-C_00865AD0::~C_00865AD0() {
+EnmEggShackle::~EnmEggShackle() {
     if (d70) {
         delete d70;
         d70 = 0;

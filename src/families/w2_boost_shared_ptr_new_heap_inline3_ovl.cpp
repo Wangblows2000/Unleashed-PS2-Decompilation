@@ -376,20 +376,20 @@ struct C_0086CC18 : C_0086CA98 {
     C_0086CC18() {}
     virtual ~C_0086CC18();
 };
-struct C_0086CC08 : C_0086CC18 {
-    C_0086CC08() {}
-    virtual ~C_0086CC08();
+struct Message_MsgIsFrozen : C_0086CC18 {
+    Message_MsgIsFrozen() {}
+    virtual ~Message_MsgIsFrozen();
 };
-struct C_0086CBF0 : C_0086CAB0 {
-    C_0086CC08* px_;
-    C_0086CBF0(C_0086CC08* p) : px_(p) {}
-    virtual ~C_0086CBF0();
+struct boost_detail_sp_counted_impl_p_Message_MsgIsFrozen : C_0086CAB0 {
+    Message_MsgIsFrozen* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgIsFrozen(Message_MsgIsFrozen* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgIsFrozen();
 };
-extern "C" void func_00990DB0(void* pn, C_0086CC08* p, C_0086CC08* q);
+extern "C" void func_00990DB0(void* pn, Message_MsgIsFrozen* p, Message_MsgIsFrozen* q);
 struct UnkSharedCount {
     C_0086CAB0* pi_;
-    UnkSharedCount(C_0086CC08* p) : pi_(0) {
-        pi_ = new C_0086CBF0(p);
+    UnkSharedCount(Message_MsgIsFrozen* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgIsFrozen(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086CBD0());
@@ -397,13 +397,13 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086CC08* px;
+    Message_MsgIsFrozen* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086CC08* p) : px(p), pn(p) { func_00990DB0(&pn, p, p); }
+    UnkSharedPtr(Message_MsgIsFrozen* p) : px(p), pn(p) { func_00990DB0(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00990B90() {
     HeapStack_Push(2);
-    C_0086CC08* p = new C_0086CC08();
+    Message_MsgIsFrozen* p = new Message_MsgIsFrozen();
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }

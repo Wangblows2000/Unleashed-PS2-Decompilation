@@ -15,82 +15,82 @@ struct C_00866670 {
     virtual ~C_00866670();
 };
 extern "C" void func_0010C250(void* list, long key, C_00866670* obj);
-struct C_0086A110 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgDamage : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086A110(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086A110();
+    CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgDamage(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgDamage();
 };
-struct C_0086A100 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgDead : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086A100(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086A100();
+    CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgDead(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgDead();
 };
-struct C_0086A0F0 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgGetDamageSuccessInfo : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086A0F0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086A0F0();
+    CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgGetDamageSuccessInfo(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgGetDamageSuccessInfo();
 };
-struct C_0086A0E0 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgGetPosition : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086A0E0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086A0E0();
+    CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgGetPosition(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgGetPosition();
 };
-struct C_0086A0D0 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgGetHomingAttackPriority : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086A0D0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086A0D0();
+    CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgGetHomingAttackPriority(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgGetHomingAttackPriority();
 };
-struct C_0086A0C0 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgGetHomingAttackPosition : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086A0C0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086A0C0();
+    CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgGetHomingAttackPosition(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgGetHomingAttackPosition();
 };
-struct C_0086A0B0 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgCanCatching : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086A0B0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086A0B0();
+    CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgCanCatching(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgCanCatching();
 };
-struct C_0086A0A0 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgSetYouAreCatched : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086A0A0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086A0A0();
+    CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgSetYouAreCatched(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgSetYouAreCatched();
 };
-struct C_0086A090 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgSetYouAreReleased : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086A090(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086A090();
+    CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgSetYouAreReleased(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgSetYouAreReleased();
 };
-struct C_0086A080 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgSetCatchingInfo : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086A080(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086A080();
+    CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgSetCatchingInfo(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgSetCatchingInfo();
 };
-struct C_0086A070 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgIsFloating : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086A070(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086A070();
+    CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgIsFloating(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgIsFloating();
 };
 extern "C" {
 extern UnkVec3Arr D_009722A0;
@@ -119,46 +119,46 @@ extern u8 D_00972BD8[];
 extern "C" void func_0093EA00(void* self, void* list) {
     {
         UnkKeyFromAddr k(D_00972778);
-        func_0010C250(list, k.v, new C_0086A110(D_009722A0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgDamage(D_009722A0));
     }
     {
         UnkKeyFromAddr k(D_00972BD8);
-        func_0010C250(list, k.v, new C_0086A100(D_009722B0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgDead(D_009722B0));
     }
     {
         UnkKeyFromAddr k(D_00972B18);
-        func_0010C250(list, k.v, new C_0086A0F0(D_009722C0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgGetDamageSuccessInfo(D_009722C0));
     }
     {
         UnkKeyFromAddr k(D_009729C8);
-        func_0010C250(list, k.v, new C_0086A0E0(D_009722D0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgGetPosition(D_009722D0));
     }
     {
         UnkKeyFromAddr k(D_009727F8);
-        func_0010C250(list, k.v, new C_0086A0D0(D_009722E0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgGetHomingAttackPriority(D_009722E0));
     }
     {
         UnkKeyFromAddr k(D_00972848);
-        func_0010C250(list, k.v, new C_0086A0C0(D_009722F0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgGetHomingAttackPosition(D_009722F0));
     }
     {
         UnkKeyFromAddr k(D_00972988);
-        func_0010C250(list, k.v, new C_0086A0B0(D_00972300));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgCanCatching(D_00972300));
     }
     {
         UnkKeyFromAddr k(D_00972A08);
-        func_0010C250(list, k.v, new C_0086A0A0(D_00972310));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgSetYouAreCatched(D_00972310));
     }
     {
         UnkKeyFromAddr k(D_00972A48);
-        func_0010C250(list, k.v, new C_0086A090(D_00972320));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgSetYouAreReleased(D_00972320));
     }
     {
         UnkKeyFromAddr k(D_00972A88);
-        func_0010C250(list, k.v, new C_0086A080(D_00972330));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgSetCatchingInfo(D_00972330));
     }
     {
         UnkKeyFromAddr k(D_00972908);
-        func_0010C250(list, k.v, new C_0086A070(D_00972340));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgIsFloating(D_00972340));
     }
 }

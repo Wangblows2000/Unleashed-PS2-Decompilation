@@ -15,26 +15,26 @@ struct C_0086BAC0 {
     virtual ~C_0086BAC0();
 };
 extern "C" void func_0010C250(void* list, long key, C_0086BAC0* obj);
-struct C_0086BE40 : C_0086BAC0 {
+struct CMessageProcess_CMessageCallImp_BossFeatherBalkan_Message_MsgHitEventCollision : C_0086BAC0 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086BE40(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086BE40();
+    CMessageProcess_CMessageCallImp_BossFeatherBalkan_Message_MsgHitEventCollision(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossFeatherBalkan_Message_MsgHitEventCollision();
 };
-struct C_0086BE30 : C_0086BAC0 {
+struct CMessageProcess_CMessageCallImp_BossFeatherBalkan_Message_MsgGetDamageInfo : C_0086BAC0 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086BE30(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086BE30();
+    CMessageProcess_CMessageCallImp_BossFeatherBalkan_Message_MsgGetDamageInfo(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossFeatherBalkan_Message_MsgGetDamageInfo();
 };
-struct C_0086BE20 : C_0086BAC0 {
+struct CMessageProcess_CMessageCallImp_BossFeatherBalkan_Message_MsgGetAttackerPosition : C_0086BAC0 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086BE20(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086BE20();
+    CMessageProcess_CMessageCallImp_BossFeatherBalkan_Message_MsgGetAttackerPosition(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossFeatherBalkan_Message_MsgGetAttackerPosition();
 };
 extern "C" {
 extern UnkVec3Arr D_0099DF50;
@@ -47,14 +47,14 @@ extern u8 D_0099E138[];
 extern "C" void func_0099B020(void* self, void* list) {
     {
         UnkKeyFromAddr k(D_0099E088);
-        func_0010C250(list, k.v, new C_0086BE40(D_0099DF50));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossFeatherBalkan_Message_MsgHitEventCollision(D_0099DF50));
     }
     {
         UnkKeyFromAddr k(D_0099E0F8);
-        func_0010C250(list, k.v, new C_0086BE30(D_0099DF60));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossFeatherBalkan_Message_MsgGetDamageInfo(D_0099DF60));
     }
     {
         UnkKeyFromAddr k(D_0099E138);
-        func_0010C250(list, k.v, new C_0086BE20(D_0099DF70));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossFeatherBalkan_Message_MsgGetAttackerPosition(D_0099DF70));
     }
 }

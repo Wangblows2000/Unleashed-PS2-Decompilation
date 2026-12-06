@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0086F430Fv
+// SYMBOL: __dt__19CSSonicFlyAttackCamFv
 #include "common.h"
 #ifndef DEF_C_0086F070
 #define DEF_C_0086F070
@@ -30,13 +30,13 @@ struct C_0086F090 {
 #endif
 #ifndef DEF_C_0086F430
 #define DEF_C_0086F430
-struct C_0086F430 : C_0086F070 {
-    virtual ~C_0086F430();
+struct CSSonicFlyAttackCam : C_0086F070 {
+    virtual ~CSSonicFlyAttackCam();
 #if (16) - (0 + 4) > 0
     u8 pad2[(16) - (0 + 4)];
 #endif
     C_0086F090 m1;
 };
 #endif
-C_0086F430::~C_0086F430() {}
+CSSonicFlyAttackCam::~CSSonicFlyAttackCam() {}
 #endif

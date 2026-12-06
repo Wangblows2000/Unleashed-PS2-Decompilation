@@ -4928,10 +4928,10 @@ CSonicStateScenarioPlayMotion::~CSonicStateScenarioPlayMotion() {}
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x0098C680 (112 bytes) */
 #if FAMILY_INSTANCE == 197
-// Family template: MW C++ virtual destructor of C_0086BF40 (vtable 0086BF40) : C_0086BF70 (vtable 0086BF70, inline empty
+// Family template: MW C++ virtual destructor of BossEggBeetle_CStateScissors2DFront (vtable 0086BF40) : CStateMachine_BossEggBeetle_CState (vtable 0086BF70, inline empty
 // destructor) : CD_0098C6F0 (destructor out of line at 0098C6F0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086BF40Fv
+// SYMBOL: __dt__35BossEggBeetle_CStateScissors2DFrontFv
 #include "common.h"
 
 
@@ -4941,22 +4941,22 @@ struct CD_0098C6F0 {
 
 
 
-struct C_0086BF70 : CD_0098C6F0 {
-    virtual ~C_0086BF70() {}
+struct CStateMachine_BossEggBeetle_CState : CD_0098C6F0 {
+    virtual ~CStateMachine_BossEggBeetle_CState() {}
 };
 
-struct C_0086BF40 : C_0086BF70 {
-    virtual ~C_0086BF40();
+struct BossEggBeetle_CStateScissors2DFront : CStateMachine_BossEggBeetle_CState {
+    virtual ~BossEggBeetle_CStateScissors2DFront();
 };
-C_0086BF40::~C_0086BF40() {}
+BossEggBeetle_CStateScissors2DFront::~BossEggBeetle_CStateScissors2DFront() {}
 #endif
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x0098CA10 (112 bytes) */
 #if FAMILY_INSTANCE == 198
-// Family template: MW C++ virtual destructor of C_0086BFA0 (vtable 0086BFA0) : C_0086BF70 (vtable 0086BF70, inline empty
+// Family template: MW C++ virtual destructor of BossEggBeetle_CStateScissors2DSide (vtable 0086BFA0) : CStateMachine_BossEggBeetle_CState (vtable 0086BF70, inline empty
 // destructor) : CD_0098C6F0 (destructor out of line at 0098C6F0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086BFA0Fv
+// SYMBOL: __dt__34BossEggBeetle_CStateScissors2DSideFv
 #include "common.h"
 
 
@@ -4966,22 +4966,22 @@ struct CD_0098C6F0 {
 
 
 
-struct C_0086BF70 : CD_0098C6F0 {
-    virtual ~C_0086BF70() {}
+struct CStateMachine_BossEggBeetle_CState : CD_0098C6F0 {
+    virtual ~CStateMachine_BossEggBeetle_CState() {}
 };
 
-struct C_0086BFA0 : C_0086BF70 {
-    virtual ~C_0086BFA0();
+struct BossEggBeetle_CStateScissors2DSide : CStateMachine_BossEggBeetle_CState {
+    virtual ~BossEggBeetle_CStateScissors2DSide();
 };
-C_0086BFA0::~C_0086BFA0() {}
+BossEggBeetle_CStateScissors2DSide::~BossEggBeetle_CStateScissors2DSide() {}
 #endif
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x0098CA80 (112 bytes) */
 #if FAMILY_INSTANCE == 199
-// Family template: MW C++ virtual destructor of C_0086BFD0 (vtable 0086BFD0) : C_0086BF70 (vtable 0086BF70, inline empty
+// Family template: MW C++ virtual destructor of BossEggBeetle_CStateMissile2D (vtable 0086BFD0) : CStateMachine_BossEggBeetle_CState (vtable 0086BF70, inline empty
 // destructor) : CD_0098C6F0 (destructor out of line at 0098C6F0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086BFD0Fv
+// SYMBOL: __dt__29BossEggBeetle_CStateMissile2DFv
 #include "common.h"
 
 
@@ -4991,22 +4991,22 @@ struct CD_0098C6F0 {
 
 
 
-struct C_0086BF70 : CD_0098C6F0 {
-    virtual ~C_0086BF70() {}
+struct CStateMachine_BossEggBeetle_CState : CD_0098C6F0 {
+    virtual ~CStateMachine_BossEggBeetle_CState() {}
 };
 
-struct C_0086BFD0 : C_0086BF70 {
-    virtual ~C_0086BFD0();
+struct BossEggBeetle_CStateMissile2D : CStateMachine_BossEggBeetle_CState {
+    virtual ~BossEggBeetle_CStateMissile2D();
 };
-C_0086BFD0::~C_0086BFD0() {}
+BossEggBeetle_CStateMissile2D::~BossEggBeetle_CStateMissile2D() {}
 #endif
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x0098CAF0 (112 bytes) */
 #if FAMILY_INSTANCE == 200
-// Family template: MW C++ virtual destructor of C_0086C000 (vtable 0086C000) : C_0086BF70 (vtable 0086BF70, inline empty
+// Family template: MW C++ virtual destructor of BossEggBeetle_CStateFootWork2D (vtable 0086C000) : CStateMachine_BossEggBeetle_CState (vtable 0086BF70, inline empty
 // destructor) : CD_0098C6F0 (destructor out of line at 0098C6F0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086C000Fv
+// SYMBOL: __dt__30BossEggBeetle_CStateFootWork2DFv
 #include "common.h"
 
 
@@ -5016,22 +5016,22 @@ struct CD_0098C6F0 {
 
 
 
-struct C_0086BF70 : CD_0098C6F0 {
-    virtual ~C_0086BF70() {}
+struct CStateMachine_BossEggBeetle_CState : CD_0098C6F0 {
+    virtual ~CStateMachine_BossEggBeetle_CState() {}
 };
 
-struct C_0086C000 : C_0086BF70 {
-    virtual ~C_0086C000();
+struct BossEggBeetle_CStateFootWork2D : CStateMachine_BossEggBeetle_CState {
+    virtual ~BossEggBeetle_CStateFootWork2D();
 };
-C_0086C000::~C_0086C000() {}
+BossEggBeetle_CStateFootWork2D::~BossEggBeetle_CStateFootWork2D() {}
 #endif
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x0098CB60 (112 bytes) */
 #if FAMILY_INSTANCE == 201
-// Family template: MW C++ virtual destructor of C_0086C030 (vtable 0086C030) : C_0086BF70 (vtable 0086BF70, inline empty
+// Family template: MW C++ virtual destructor of BossEggBeetle_CStateDie (vtable 0086C030) : CStateMachine_BossEggBeetle_CState (vtable 0086BF70, inline empty
 // destructor) : CD_0098C6F0 (destructor out of line at 0098C6F0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086C030Fv
+// SYMBOL: __dt__23BossEggBeetle_CStateDieFv
 #include "common.h"
 
 
@@ -5041,22 +5041,22 @@ struct CD_0098C6F0 {
 
 
 
-struct C_0086BF70 : CD_0098C6F0 {
-    virtual ~C_0086BF70() {}
+struct CStateMachine_BossEggBeetle_CState : CD_0098C6F0 {
+    virtual ~CStateMachine_BossEggBeetle_CState() {}
 };
 
-struct C_0086C030 : C_0086BF70 {
-    virtual ~C_0086C030();
+struct BossEggBeetle_CStateDie : CStateMachine_BossEggBeetle_CState {
+    virtual ~BossEggBeetle_CStateDie();
 };
-C_0086C030::~C_0086C030() {}
+BossEggBeetle_CStateDie::~BossEggBeetle_CStateDie() {}
 #endif
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x0098CBD0 (112 bytes) */
 #if FAMILY_INSTANCE == 202
-// Family template: MW C++ virtual destructor of C_0086C060 (vtable 0086C060) : C_0086BF70 (vtable 0086BF70, inline empty
+// Family template: MW C++ virtual destructor of BossEggBeetle_CStatePushedDamage (vtable 0086C060) : CStateMachine_BossEggBeetle_CState (vtable 0086BF70, inline empty
 // destructor) : CD_0098C6F0 (destructor out of line at 0098C6F0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086C060Fv
+// SYMBOL: __dt__32BossEggBeetle_CStatePushedDamageFv
 #include "common.h"
 
 
@@ -5066,22 +5066,22 @@ struct CD_0098C6F0 {
 
 
 
-struct C_0086BF70 : CD_0098C6F0 {
-    virtual ~C_0086BF70() {}
+struct CStateMachine_BossEggBeetle_CState : CD_0098C6F0 {
+    virtual ~CStateMachine_BossEggBeetle_CState() {}
 };
 
-struct C_0086C060 : C_0086BF70 {
-    virtual ~C_0086C060();
+struct BossEggBeetle_CStatePushedDamage : CStateMachine_BossEggBeetle_CState {
+    virtual ~BossEggBeetle_CStatePushedDamage();
 };
-C_0086C060::~C_0086C060() {}
+BossEggBeetle_CStatePushedDamage::~BossEggBeetle_CStatePushedDamage() {}
 #endif
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x0098CC40 (112 bytes) */
 #if FAMILY_INSTANCE == 203
-// Family template: MW C++ virtual destructor of C_0086C090 (vtable 0086C090) : C_0086BF70 (vtable 0086BF70, inline empty
+// Family template: MW C++ virtual destructor of BossEggBeetle_CStateDamage (vtable 0086C090) : CStateMachine_BossEggBeetle_CState (vtable 0086BF70, inline empty
 // destructor) : CD_0098C6F0 (destructor out of line at 0098C6F0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086C090Fv
+// SYMBOL: __dt__26BossEggBeetle_CStateDamageFv
 #include "common.h"
 
 
@@ -5091,22 +5091,22 @@ struct CD_0098C6F0 {
 
 
 
-struct C_0086BF70 : CD_0098C6F0 {
-    virtual ~C_0086BF70() {}
+struct CStateMachine_BossEggBeetle_CState : CD_0098C6F0 {
+    virtual ~CStateMachine_BossEggBeetle_CState() {}
 };
 
-struct C_0086C090 : C_0086BF70 {
-    virtual ~C_0086C090();
+struct BossEggBeetle_CStateDamage : CStateMachine_BossEggBeetle_CState {
+    virtual ~BossEggBeetle_CStateDamage();
 };
-C_0086C090::~C_0086C090() {}
+BossEggBeetle_CStateDamage::~BossEggBeetle_CStateDamage() {}
 #endif
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x0098CCB0 (112 bytes) */
 #if FAMILY_INSTANCE == 204
-// Family template: MW C++ virtual destructor of C_0086C0D0 (vtable 0086C0D0) : C_0086BF70 (vtable 0086BF70, inline empty
+// Family template: MW C++ virtual destructor of BossEggBeetle_CStateScissor (vtable 0086C0D0) : CStateMachine_BossEggBeetle_CState (vtable 0086BF70, inline empty
 // destructor) : CD_0098C6F0 (destructor out of line at 0098C6F0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086C0D0Fv
+// SYMBOL: __dt__27BossEggBeetle_CStateScissorFv
 #include "common.h"
 
 
@@ -5116,22 +5116,22 @@ struct CD_0098C6F0 {
 
 
 
-struct C_0086BF70 : CD_0098C6F0 {
-    virtual ~C_0086BF70() {}
+struct CStateMachine_BossEggBeetle_CState : CD_0098C6F0 {
+    virtual ~CStateMachine_BossEggBeetle_CState() {}
 };
 
-struct C_0086C0D0 : C_0086BF70 {
-    virtual ~C_0086C0D0();
+struct BossEggBeetle_CStateScissor : CStateMachine_BossEggBeetle_CState {
+    virtual ~BossEggBeetle_CStateScissor();
 };
-C_0086C0D0::~C_0086C0D0() {}
+BossEggBeetle_CStateScissor::~BossEggBeetle_CStateScissor() {}
 #endif
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x0098CD20 (112 bytes) */
 #if FAMILY_INSTANCE == 205
-// Family template: MW C++ virtual destructor of C_0086C100 (vtable 0086C100) : C_0086BF70 (vtable 0086BF70, inline empty
+// Family template: MW C++ virtual destructor of BossEggBeetle_CStateDice (vtable 0086C100) : CStateMachine_BossEggBeetle_CState (vtable 0086BF70, inline empty
 // destructor) : CD_0098C6F0 (destructor out of line at 0098C6F0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086C100Fv
+// SYMBOL: __dt__24BossEggBeetle_CStateDiceFv
 #include "common.h"
 
 
@@ -5141,22 +5141,22 @@ struct CD_0098C6F0 {
 
 
 
-struct C_0086BF70 : CD_0098C6F0 {
-    virtual ~C_0086BF70() {}
+struct CStateMachine_BossEggBeetle_CState : CD_0098C6F0 {
+    virtual ~CStateMachine_BossEggBeetle_CState() {}
 };
 
-struct C_0086C100 : C_0086BF70 {
-    virtual ~C_0086C100();
+struct BossEggBeetle_CStateDice : CStateMachine_BossEggBeetle_CState {
+    virtual ~BossEggBeetle_CStateDice();
 };
-C_0086C100::~C_0086C100() {}
+BossEggBeetle_CStateDice::~BossEggBeetle_CStateDice() {}
 #endif
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x0098CD90 (112 bytes) */
 #if FAMILY_INSTANCE == 206
-// Family template: MW C++ virtual destructor of C_0086C130 (vtable 0086C130) : C_0086BF70 (vtable 0086BF70, inline empty
+// Family template: MW C++ virtual destructor of BossEggBeetle_CStateFootWork (vtable 0086C130) : CStateMachine_BossEggBeetle_CState (vtable 0086BF70, inline empty
 // destructor) : CD_0098C6F0 (destructor out of line at 0098C6F0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086C130Fv
+// SYMBOL: __dt__28BossEggBeetle_CStateFootWorkFv
 #include "common.h"
 
 
@@ -5166,22 +5166,22 @@ struct CD_0098C6F0 {
 
 
 
-struct C_0086BF70 : CD_0098C6F0 {
-    virtual ~C_0086BF70() {}
+struct CStateMachine_BossEggBeetle_CState : CD_0098C6F0 {
+    virtual ~CStateMachine_BossEggBeetle_CState() {}
 };
 
-struct C_0086C130 : C_0086BF70 {
-    virtual ~C_0086C130();
+struct BossEggBeetle_CStateFootWork : CStateMachine_BossEggBeetle_CState {
+    virtual ~BossEggBeetle_CStateFootWork();
 };
-C_0086C130::~C_0086C130() {}
+BossEggBeetle_CStateFootWork::~BossEggBeetle_CStateFootWork() {}
 #endif
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x009935C0 (112 bytes) */
 #if FAMILY_INSTANCE == 207
-// Family template: MW C++ virtual destructor of C_0086C570 (vtable 0086C570) : C_0086C5A0 (vtable 0086C5A0, inline empty
+// Family template: MW C++ virtual destructor of BossEggBeetleDice_CStateExplosion (vtable 0086C570) : CStateMachine_BossEggBeetleDice_CState (vtable 0086C5A0, inline empty
 // destructor) : CD_0098C6F0 (destructor out of line at 0098C6F0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086C570Fv
+// SYMBOL: __dt__33BossEggBeetleDice_CStateExplosionFv
 #include "common.h"
 
 
@@ -5191,22 +5191,22 @@ struct CD_0098C6F0 {
 
 
 
-struct C_0086C5A0 : CD_0098C6F0 {
-    virtual ~C_0086C5A0() {}
+struct CStateMachine_BossEggBeetleDice_CState : CD_0098C6F0 {
+    virtual ~CStateMachine_BossEggBeetleDice_CState() {}
 };
 
-struct C_0086C570 : C_0086C5A0 {
-    virtual ~C_0086C570();
+struct BossEggBeetleDice_CStateExplosion : CStateMachine_BossEggBeetleDice_CState {
+    virtual ~BossEggBeetleDice_CStateExplosion();
 };
-C_0086C570::~C_0086C570() {}
+BossEggBeetleDice_CStateExplosion::~BossEggBeetleDice_CStateExplosion() {}
 #endif
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x009936E0 (112 bytes) */
 #if FAMILY_INSTANCE == 208
-// Family template: MW C++ virtual destructor of C_0086C5D0 (vtable 0086C5D0) : C_0086C5A0 (vtable 0086C5A0, inline empty
+// Family template: MW C++ virtual destructor of BossEggBeetleDice_CStateRotate (vtable 0086C5D0) : CStateMachine_BossEggBeetleDice_CState (vtable 0086C5A0, inline empty
 // destructor) : CD_0098C6F0 (destructor out of line at 0098C6F0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086C5D0Fv
+// SYMBOL: __dt__30BossEggBeetleDice_CStateRotateFv
 #include "common.h"
 
 
@@ -5216,22 +5216,22 @@ struct CD_0098C6F0 {
 
 
 
-struct C_0086C5A0 : CD_0098C6F0 {
-    virtual ~C_0086C5A0() {}
+struct CStateMachine_BossEggBeetleDice_CState : CD_0098C6F0 {
+    virtual ~CStateMachine_BossEggBeetleDice_CState() {}
 };
 
-struct C_0086C5D0 : C_0086C5A0 {
-    virtual ~C_0086C5D0();
+struct BossEggBeetleDice_CStateRotate : CStateMachine_BossEggBeetleDice_CState {
+    virtual ~BossEggBeetleDice_CStateRotate();
 };
-C_0086C5D0::~C_0086C5D0() {}
+BossEggBeetleDice_CStateRotate::~BossEggBeetleDice_CStateRotate() {}
 #endif
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x00993750 (112 bytes) */
 #if FAMILY_INSTANCE == 209
-// Family template: MW C++ virtual destructor of C_0086C600 (vtable 0086C600) : C_0086C5A0 (vtable 0086C5A0, inline empty
+// Family template: MW C++ virtual destructor of BossEggBeetleDice_CStateShoot (vtable 0086C600) : CStateMachine_BossEggBeetleDice_CState (vtable 0086C5A0, inline empty
 // destructor) : CD_0098C6F0 (destructor out of line at 0098C6F0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086C600Fv
+// SYMBOL: __dt__29BossEggBeetleDice_CStateShootFv
 #include "common.h"
 
 
@@ -5241,22 +5241,22 @@ struct CD_0098C6F0 {
 
 
 
-struct C_0086C5A0 : CD_0098C6F0 {
-    virtual ~C_0086C5A0() {}
+struct CStateMachine_BossEggBeetleDice_CState : CD_0098C6F0 {
+    virtual ~CStateMachine_BossEggBeetleDice_CState() {}
 };
 
-struct C_0086C600 : C_0086C5A0 {
-    virtual ~C_0086C600();
+struct BossEggBeetleDice_CStateShoot : CStateMachine_BossEggBeetleDice_CState {
+    virtual ~BossEggBeetleDice_CStateShoot();
 };
-C_0086C600::~C_0086C600() {}
+BossEggBeetleDice_CStateShoot::~BossEggBeetleDice_CStateShoot() {}
 #endif
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x009967B0 (112 bytes) */
 #if FAMILY_INSTANCE == 210
-// Family template: MW C++ virtual destructor of C_0086C760 (vtable 0086C760) : C_0086C790 (vtable 0086C790, inline empty
+// Family template: MW C++ virtual destructor of BossEggBeetleMissile_CStateExplosion (vtable 0086C760) : CStateMachine_BossEggBeetleMissile_CState (vtable 0086C790, inline empty
 // destructor) : CD_0098C6F0 (destructor out of line at 0098C6F0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086C760Fv
+// SYMBOL: __dt__36BossEggBeetleMissile_CStateExplosionFv
 #include "common.h"
 
 
@@ -5266,22 +5266,22 @@ struct CD_0098C6F0 {
 
 
 
-struct C_0086C790 : CD_0098C6F0 {
-    virtual ~C_0086C790() {}
+struct CStateMachine_BossEggBeetleMissile_CState : CD_0098C6F0 {
+    virtual ~CStateMachine_BossEggBeetleMissile_CState() {}
 };
 
-struct C_0086C760 : C_0086C790 {
-    virtual ~C_0086C760();
+struct BossEggBeetleMissile_CStateExplosion : CStateMachine_BossEggBeetleMissile_CState {
+    virtual ~BossEggBeetleMissile_CStateExplosion();
 };
-C_0086C760::~C_0086C760() {}
+BossEggBeetleMissile_CStateExplosion::~BossEggBeetleMissile_CStateExplosion() {}
 #endif
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x009968D0 (112 bytes) */
 #if FAMILY_INSTANCE == 211
-// Family template: MW C++ virtual destructor of C_0086C7C0 (vtable 0086C7C0) : C_0086C790 (vtable 0086C790, inline empty
+// Family template: MW C++ virtual destructor of BossEggBeetleMissile_CStateStart (vtable 0086C7C0) : CStateMachine_BossEggBeetleMissile_CState (vtable 0086C790, inline empty
 // destructor) : CD_0098C6F0 (destructor out of line at 0098C6F0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086C7C0Fv
+// SYMBOL: __dt__32BossEggBeetleMissile_CStateStartFv
 #include "common.h"
 
 
@@ -5291,22 +5291,22 @@ struct CD_0098C6F0 {
 
 
 
-struct C_0086C790 : CD_0098C6F0 {
-    virtual ~C_0086C790() {}
+struct CStateMachine_BossEggBeetleMissile_CState : CD_0098C6F0 {
+    virtual ~CStateMachine_BossEggBeetleMissile_CState() {}
 };
 
-struct C_0086C7C0 : C_0086C790 {
-    virtual ~C_0086C7C0();
+struct BossEggBeetleMissile_CStateStart : CStateMachine_BossEggBeetleMissile_CState {
+    virtual ~BossEggBeetleMissile_CStateStart();
 };
-C_0086C7C0::~C_0086C7C0() {}
+BossEggBeetleMissile_CStateStart::~BossEggBeetleMissile_CStateStart() {}
 #endif
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x00996940 (112 bytes) */
 #if FAMILY_INSTANCE == 212
-// Family template: MW C++ virtual destructor of C_0086C7F0 (vtable 0086C7F0) : C_0086C790 (vtable 0086C790, inline empty
+// Family template: MW C++ virtual destructor of BossEggBeetleMissile_CStateReady (vtable 0086C7F0) : CStateMachine_BossEggBeetleMissile_CState (vtable 0086C790, inline empty
 // destructor) : CD_0098C6F0 (destructor out of line at 0098C6F0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086C7F0Fv
+// SYMBOL: __dt__32BossEggBeetleMissile_CStateReadyFv
 #include "common.h"
 
 
@@ -5316,22 +5316,22 @@ struct CD_0098C6F0 {
 
 
 
-struct C_0086C790 : CD_0098C6F0 {
-    virtual ~C_0086C790() {}
+struct CStateMachine_BossEggBeetleMissile_CState : CD_0098C6F0 {
+    virtual ~CStateMachine_BossEggBeetleMissile_CState() {}
 };
 
-struct C_0086C7F0 : C_0086C790 {
-    virtual ~C_0086C7F0();
+struct BossEggBeetleMissile_CStateReady : CStateMachine_BossEggBeetleMissile_CState {
+    virtual ~BossEggBeetleMissile_CStateReady();
 };
-C_0086C7F0::~C_0086C7F0() {}
+BossEggBeetleMissile_CStateReady::~BossEggBeetleMissile_CStateReady() {}
 #endif
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x009969B0 (112 bytes) */
 #if FAMILY_INSTANCE == 213
-// Family template: MW C++ virtual destructor of C_0086C820 (vtable 0086C820) : C_0086C790 (vtable 0086C790, inline empty
+// Family template: MW C++ virtual destructor of BossEggBeetleMissile_CStateFire (vtable 0086C820) : CStateMachine_BossEggBeetleMissile_CState (vtable 0086C790, inline empty
 // destructor) : CD_0098C6F0 (destructor out of line at 0098C6F0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086C820Fv
+// SYMBOL: __dt__31BossEggBeetleMissile_CStateFireFv
 #include "common.h"
 
 
@@ -5341,22 +5341,22 @@ struct CD_0098C6F0 {
 
 
 
-struct C_0086C790 : CD_0098C6F0 {
-    virtual ~C_0086C790() {}
+struct CStateMachine_BossEggBeetleMissile_CState : CD_0098C6F0 {
+    virtual ~CStateMachine_BossEggBeetleMissile_CState() {}
 };
 
-struct C_0086C820 : C_0086C790 {
-    virtual ~C_0086C820();
+struct BossEggBeetleMissile_CStateFire : CStateMachine_BossEggBeetleMissile_CState {
+    virtual ~BossEggBeetleMissile_CStateFire();
 };
-C_0086C820::~C_0086C820() {}
+BossEggBeetleMissile_CStateFire::~BossEggBeetleMissile_CStateFire() {}
 #endif
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x00991D70 (112 bytes) */
 #if FAMILY_INSTANCE == 214
-// Family template: MW C++ virtual destructor of C_0086E3D0 (vtable 0086E3D0) : C_0086E430 (vtable 0086E430, inline empty
+// Family template: MW C++ virtual destructor of BossEggDragoon_CState_Dead (vtable 0086E3D0) : BossEggDragoon_StateWithMode (vtable 0086E430, inline empty
 // destructor) : CD_00991DE0 (destructor out of line at 00991DE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086E3D0Fv
+// SYMBOL: __dt__26BossEggDragoon_CState_DeadFv
 #include "common.h"
 
 
@@ -5366,22 +5366,22 @@ struct CD_00991DE0 {
 
 
 
-struct C_0086E430 : CD_00991DE0 {
-    virtual ~C_0086E430() {}
+struct BossEggDragoon_StateWithMode : CD_00991DE0 {
+    virtual ~BossEggDragoon_StateWithMode() {}
 };
 
-struct C_0086E3D0 : C_0086E430 {
-    virtual ~C_0086E3D0();
+struct BossEggDragoon_CState_Dead : BossEggDragoon_StateWithMode {
+    virtual ~BossEggDragoon_CState_Dead();
 };
-C_0086E3D0::~C_0086E3D0() {}
+BossEggDragoon_CState_Dead::~BossEggDragoon_CState_Dead() {}
 #endif
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x00991FB0 (112 bytes) */
 #if FAMILY_INSTANCE == 215
-// Family template: MW C++ virtual destructor of C_0086E430 (vtable 0086E430) : C_0086E400 (vtable 0086E400, inline empty
+// Family template: MW C++ virtual destructor of BossEggDragoon_StateWithMode (vtable 0086E430) : CStateMachine_BossEggDragoon_CState (vtable 0086E400, inline empty
 // destructor) : CD_00992020 (destructor out of line at 00992020, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086E430Fv
+// SYMBOL: __dt__28BossEggDragoon_StateWithModeFv
 #include "common.h"
 
 
@@ -5391,22 +5391,22 @@ struct CD_00992020 {
 
 
 
-struct C_0086E400 : CD_00992020 {
-    virtual ~C_0086E400() {}
+struct CStateMachine_BossEggDragoon_CState : CD_00992020 {
+    virtual ~CStateMachine_BossEggDragoon_CState() {}
 };
 
-struct C_0086E430 : C_0086E400 {
-    virtual ~C_0086E430();
+struct BossEggDragoon_StateWithMode : CStateMachine_BossEggDragoon_CState {
+    virtual ~BossEggDragoon_StateWithMode();
 };
-C_0086E430::~C_0086E430() {}
+BossEggDragoon_StateWithMode::~BossEggDragoon_StateWithMode() {}
 #endif
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x009921A0 (112 bytes) */
 #if FAMILY_INSTANCE == 216
-// Family template: MW C++ virtual destructor of C_0086E460 (vtable 0086E460) : C_0086E400 (vtable 0086E400, inline empty
+// Family template: MW C++ virtual destructor of BossEggDragoon_CState_Damage (vtable 0086E460) : CStateMachine_BossEggDragoon_CState (vtable 0086E400, inline empty
 // destructor) : CD_00992020 (destructor out of line at 00992020, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086E460Fv
+// SYMBOL: __dt__28BossEggDragoon_CState_DamageFv
 #include "common.h"
 
 
@@ -5416,22 +5416,22 @@ struct CD_00992020 {
 
 
 
-struct C_0086E400 : CD_00992020 {
-    virtual ~C_0086E400() {}
+struct CStateMachine_BossEggDragoon_CState : CD_00992020 {
+    virtual ~CStateMachine_BossEggDragoon_CState() {}
 };
 
-struct C_0086E460 : C_0086E400 {
-    virtual ~C_0086E460();
+struct BossEggDragoon_CState_Damage : CStateMachine_BossEggDragoon_CState {
+    virtual ~BossEggDragoon_CState_Damage();
 };
-C_0086E460::~C_0086E460() {}
+BossEggDragoon_CState_Damage::~BossEggDragoon_CState_Damage() {}
 #endif
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x00992210 (112 bytes) */
 #if FAMILY_INSTANCE == 217
-// Family template: MW C++ virtual destructor of C_0086E490 (vtable 0086E490) : C_0086E430 (vtable 0086E430, inline empty
+// Family template: MW C++ virtual destructor of BossEggDragoon_CState_Electric (vtable 0086E490) : BossEggDragoon_StateWithMode (vtable 0086E430, inline empty
 // destructor) : CD_00991DE0 (destructor out of line at 00991DE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086E490Fv
+// SYMBOL: __dt__30BossEggDragoon_CState_ElectricFv
 #include "common.h"
 
 
@@ -5441,22 +5441,22 @@ struct CD_00991DE0 {
 
 
 
-struct C_0086E430 : CD_00991DE0 {
-    virtual ~C_0086E430() {}
+struct BossEggDragoon_StateWithMode : CD_00991DE0 {
+    virtual ~BossEggDragoon_StateWithMode() {}
 };
 
-struct C_0086E490 : C_0086E430 {
-    virtual ~C_0086E490();
+struct BossEggDragoon_CState_Electric : BossEggDragoon_StateWithMode {
+    virtual ~BossEggDragoon_CState_Electric();
 };
-C_0086E490::~C_0086E490() {}
+BossEggDragoon_CState_Electric::~BossEggDragoon_CState_Electric() {}
 #endif
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x00992280 (112 bytes) */
 #if FAMILY_INSTANCE == 218
-// Family template: MW C++ virtual destructor of C_0086E4C0 (vtable 0086E4C0) : C_0086E430 (vtable 0086E430, inline empty
+// Family template: MW C++ virtual destructor of BossEggDragoon_CState_Ice (vtable 0086E4C0) : BossEggDragoon_StateWithMode (vtable 0086E430, inline empty
 // destructor) : CD_00991DE0 (destructor out of line at 00991DE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086E4C0Fv
+// SYMBOL: __dt__25BossEggDragoon_CState_IceFv
 #include "common.h"
 
 
@@ -5466,22 +5466,22 @@ struct CD_00991DE0 {
 
 
 
-struct C_0086E430 : CD_00991DE0 {
-    virtual ~C_0086E430() {}
+struct BossEggDragoon_StateWithMode : CD_00991DE0 {
+    virtual ~BossEggDragoon_StateWithMode() {}
 };
 
-struct C_0086E4C0 : C_0086E430 {
-    virtual ~C_0086E4C0();
+struct BossEggDragoon_CState_Ice : BossEggDragoon_StateWithMode {
+    virtual ~BossEggDragoon_CState_Ice();
 };
-C_0086E4C0::~C_0086E4C0() {}
+BossEggDragoon_CState_Ice::~BossEggDragoon_CState_Ice() {}
 #endif
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x009922F0 (112 bytes) */
 #if FAMILY_INSTANCE == 219
-// Family template: MW C++ virtual destructor of C_0086E4F0 (vtable 0086E4F0) : C_0086E430 (vtable 0086E430, inline empty
+// Family template: MW C++ virtual destructor of BossEggDragoon_CState_Gatling (vtable 0086E4F0) : BossEggDragoon_StateWithMode (vtable 0086E430, inline empty
 // destructor) : CD_00991DE0 (destructor out of line at 00991DE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086E4F0Fv
+// SYMBOL: __dt__29BossEggDragoon_CState_GatlingFv
 #include "common.h"
 
 
@@ -5491,22 +5491,22 @@ struct CD_00991DE0 {
 
 
 
-struct C_0086E430 : CD_00991DE0 {
-    virtual ~C_0086E430() {}
+struct BossEggDragoon_StateWithMode : CD_00991DE0 {
+    virtual ~BossEggDragoon_StateWithMode() {}
 };
 
-struct C_0086E4F0 : C_0086E430 {
-    virtual ~C_0086E4F0();
+struct BossEggDragoon_CState_Gatling : BossEggDragoon_StateWithMode {
+    virtual ~BossEggDragoon_CState_Gatling();
 };
-C_0086E4F0::~C_0086E4F0() {}
+BossEggDragoon_CState_Gatling::~BossEggDragoon_CState_Gatling() {}
 #endif
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x00992360 (112 bytes) */
 #if FAMILY_INSTANCE == 220
-// Family template: MW C++ virtual destructor of C_0086E520 (vtable 0086E520) : C_0086E400 (vtable 0086E400, inline empty
+// Family template: MW C++ virtual destructor of BossEggDragoon_CState_Fall (vtable 0086E520) : CStateMachine_BossEggDragoon_CState (vtable 0086E400, inline empty
 // destructor) : CD_00992020 (destructor out of line at 00992020, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086E520Fv
+// SYMBOL: __dt__26BossEggDragoon_CState_FallFv
 #include "common.h"
 
 
@@ -5516,22 +5516,22 @@ struct CD_00992020 {
 
 
 
-struct C_0086E400 : CD_00992020 {
-    virtual ~C_0086E400() {}
+struct CStateMachine_BossEggDragoon_CState : CD_00992020 {
+    virtual ~CStateMachine_BossEggDragoon_CState() {}
 };
 
-struct C_0086E520 : C_0086E400 {
-    virtual ~C_0086E520();
+struct BossEggDragoon_CState_Fall : CStateMachine_BossEggDragoon_CState {
+    virtual ~BossEggDragoon_CState_Fall();
 };
-C_0086E520::~C_0086E520() {}
+BossEggDragoon_CState_Fall::~BossEggDragoon_CState_Fall() {}
 #endif
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x009923D0 (112 bytes) */
 #if FAMILY_INSTANCE == 221
-// Family template: MW C++ virtual destructor of C_0086E550 (vtable 0086E550) : C_0086E430 (vtable 0086E430, inline empty
+// Family template: MW C++ virtual destructor of BossEggDragoon_CState_DrillCrush (vtable 0086E550) : BossEggDragoon_StateWithMode (vtable 0086E430, inline empty
 // destructor) : CD_00991DE0 (destructor out of line at 00991DE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086E550Fv
+// SYMBOL: __dt__32BossEggDragoon_CState_DrillCrushFv
 #include "common.h"
 
 
@@ -5541,22 +5541,22 @@ struct CD_00991DE0 {
 
 
 
-struct C_0086E430 : CD_00991DE0 {
-    virtual ~C_0086E430() {}
+struct BossEggDragoon_StateWithMode : CD_00991DE0 {
+    virtual ~BossEggDragoon_StateWithMode() {}
 };
 
-struct C_0086E550 : C_0086E430 {
-    virtual ~C_0086E550();
+struct BossEggDragoon_CState_DrillCrush : BossEggDragoon_StateWithMode {
+    virtual ~BossEggDragoon_CState_DrillCrush();
 };
-C_0086E550::~C_0086E550() {}
+BossEggDragoon_CState_DrillCrush::~BossEggDragoon_CState_DrillCrush() {}
 #endif
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x00992440 (112 bytes) */
 #if FAMILY_INSTANCE == 222
-// Family template: MW C++ virtual destructor of C_0086E580 (vtable 0086E580) : C_0086E400 (vtable 0086E400, inline empty
+// Family template: MW C++ virtual destructor of BossEggDragoon_CState_Escape (vtable 0086E580) : CStateMachine_BossEggDragoon_CState (vtable 0086E400, inline empty
 // destructor) : CD_00992020 (destructor out of line at 00992020, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086E580Fv
+// SYMBOL: __dt__28BossEggDragoon_CState_EscapeFv
 #include "common.h"
 
 
@@ -5566,22 +5566,22 @@ struct CD_00992020 {
 
 
 
-struct C_0086E400 : CD_00992020 {
-    virtual ~C_0086E400() {}
+struct CStateMachine_BossEggDragoon_CState : CD_00992020 {
+    virtual ~CStateMachine_BossEggDragoon_CState() {}
 };
 
-struct C_0086E580 : C_0086E400 {
-    virtual ~C_0086E580();
+struct BossEggDragoon_CState_Escape : CStateMachine_BossEggDragoon_CState {
+    virtual ~BossEggDragoon_CState_Escape();
 };
-C_0086E580::~C_0086E580() {}
+BossEggDragoon_CState_Escape::~BossEggDragoon_CState_Escape() {}
 #endif
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x009924B0 (112 bytes) */
 #if FAMILY_INSTANCE == 223
-// Family template: MW C++ virtual destructor of C_0086E5B0 (vtable 0086E5B0) : C_0086E430 (vtable 0086E430, inline empty
+// Family template: MW C++ virtual destructor of BossEggDragoon_CState_Move (vtable 0086E5B0) : BossEggDragoon_StateWithMode (vtable 0086E430, inline empty
 // destructor) : CD_00991DE0 (destructor out of line at 00991DE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086E5B0Fv
+// SYMBOL: __dt__26BossEggDragoon_CState_MoveFv
 #include "common.h"
 
 
@@ -5591,22 +5591,22 @@ struct CD_00991DE0 {
 
 
 
-struct C_0086E430 : CD_00991DE0 {
-    virtual ~C_0086E430() {}
+struct BossEggDragoon_StateWithMode : CD_00991DE0 {
+    virtual ~BossEggDragoon_StateWithMode() {}
 };
 
-struct C_0086E5B0 : C_0086E430 {
-    virtual ~C_0086E5B0();
+struct BossEggDragoon_CState_Move : BossEggDragoon_StateWithMode {
+    virtual ~BossEggDragoon_CState_Move();
 };
-C_0086E5B0::~C_0086E5B0() {}
+BossEggDragoon_CState_Move::~BossEggDragoon_CState_Move() {}
 #endif
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x00992520 (112 bytes) */
 #if FAMILY_INSTANCE == 224
-// Family template: MW C++ virtual destructor of C_0086E5E0 (vtable 0086E5E0) : C_0086E400 (vtable 0086E400, inline empty
+// Family template: MW C++ virtual destructor of BossEggDragoon_CState_Excite (vtable 0086E5E0) : CStateMachine_BossEggDragoon_CState (vtable 0086E400, inline empty
 // destructor) : CD_00992020 (destructor out of line at 00992020, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086E5E0Fv
+// SYMBOL: __dt__28BossEggDragoon_CState_ExciteFv
 #include "common.h"
 
 
@@ -5616,22 +5616,22 @@ struct CD_00992020 {
 
 
 
-struct C_0086E400 : CD_00992020 {
-    virtual ~C_0086E400() {}
+struct CStateMachine_BossEggDragoon_CState : CD_00992020 {
+    virtual ~CStateMachine_BossEggDragoon_CState() {}
 };
 
-struct C_0086E5E0 : C_0086E400 {
-    virtual ~C_0086E5E0();
+struct BossEggDragoon_CState_Excite : CStateMachine_BossEggDragoon_CState {
+    virtual ~BossEggDragoon_CState_Excite();
 };
-C_0086E5E0::~C_0086E5E0() {}
+BossEggDragoon_CState_Excite::~BossEggDragoon_CState_Excite() {}
 #endif
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x00992590 (112 bytes) */
 #if FAMILY_INSTANCE == 225
-// Family template: MW C++ virtual destructor of C_0086E610 (vtable 0086E610) : C_0086E400 (vtable 0086E400, inline empty
+// Family template: MW C++ virtual destructor of BossEggDragoon_CState_Idle (vtable 0086E610) : CStateMachine_BossEggDragoon_CState (vtable 0086E400, inline empty
 // destructor) : CD_00992020 (destructor out of line at 00992020, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086E610Fv
+// SYMBOL: __dt__26BossEggDragoon_CState_IdleFv
 #include "common.h"
 
 
@@ -5641,22 +5641,22 @@ struct CD_00992020 {
 
 
 
-struct C_0086E400 : CD_00992020 {
-    virtual ~C_0086E400() {}
+struct CStateMachine_BossEggDragoon_CState : CD_00992020 {
+    virtual ~CStateMachine_BossEggDragoon_CState() {}
 };
 
-struct C_0086E610 : C_0086E400 {
-    virtual ~C_0086E610();
+struct BossEggDragoon_CState_Idle : CStateMachine_BossEggDragoon_CState {
+    virtual ~BossEggDragoon_CState_Idle();
 };
-C_0086E610::~C_0086E610() {}
+BossEggDragoon_CState_Idle::~BossEggDragoon_CState_Idle() {}
 #endif
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x00992600 (112 bytes) */
 #if FAMILY_INSTANCE == 226
-// Family template: MW C++ virtual destructor of C_0086E640 (vtable 0086E640) : C_0086E400 (vtable 0086E400, inline empty
+// Family template: MW C++ virtual destructor of BossEggDragoon_CState_Start (vtable 0086E640) : CStateMachine_BossEggDragoon_CState (vtable 0086E400, inline empty
 // destructor) : CD_00992020 (destructor out of line at 00992020, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086E640Fv
+// SYMBOL: __dt__27BossEggDragoon_CState_StartFv
 #include "common.h"
 
 
@@ -5666,22 +5666,22 @@ struct CD_00992020 {
 
 
 
-struct C_0086E400 : CD_00992020 {
-    virtual ~C_0086E400() {}
+struct CStateMachine_BossEggDragoon_CState : CD_00992020 {
+    virtual ~CStateMachine_BossEggDragoon_CState() {}
 };
 
-struct C_0086E640 : C_0086E400 {
-    virtual ~C_0086E640();
+struct BossEggDragoon_CState_Start : CStateMachine_BossEggDragoon_CState {
+    virtual ~BossEggDragoon_CState_Start();
 };
-C_0086E640::~C_0086E640() {}
+BossEggDragoon_CState_Start::~BossEggDragoon_CState_Start() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008DEDF0 (112 bytes) */
 #if FAMILY_INSTANCE == 227
-// Family template: MW C++ virtual destructor of C_00862870 (vtable 00862870) : C_008628A0 (vtable 008628A0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFlame_CStateAttack (vtable 00862870) : CStateMachine_EnmEggFlame_CState (vtable 008628A0, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00862870Fv
+// SYMBOL: __dt__24EnmEggFlame_CStateAttackFv
 #include "common.h"
 
 
@@ -5691,22 +5691,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_008628A0 : CD_008DEE60 {
-    virtual ~C_008628A0() {}
+struct CStateMachine_EnmEggFlame_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFlame_CState() {}
 };
 
-struct C_00862870 : C_008628A0 {
-    virtual ~C_00862870();
+struct EnmEggFlame_CStateAttack : CStateMachine_EnmEggFlame_CState {
+    virtual ~EnmEggFlame_CStateAttack();
 };
-C_00862870::~C_00862870() {}
+EnmEggFlame_CStateAttack::~EnmEggFlame_CStateAttack() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008DF180 (112 bytes) */
 #if FAMILY_INSTANCE == 228
-// Family template: MW C++ virtual destructor of C_008628D0 (vtable 008628D0) : C_008628A0 (vtable 008628A0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFlame_CStatePreAttack (vtable 008628D0) : CStateMachine_EnmEggFlame_CState (vtable 008628A0, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008628D0Fv
+// SYMBOL: __dt__27EnmEggFlame_CStatePreAttackFv
 #include "common.h"
 
 
@@ -5716,22 +5716,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_008628A0 : CD_008DEE60 {
-    virtual ~C_008628A0() {}
+struct CStateMachine_EnmEggFlame_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFlame_CState() {}
 };
 
-struct C_008628D0 : C_008628A0 {
-    virtual ~C_008628D0();
+struct EnmEggFlame_CStatePreAttack : CStateMachine_EnmEggFlame_CState {
+    virtual ~EnmEggFlame_CStatePreAttack();
 };
-C_008628D0::~C_008628D0() {}
+EnmEggFlame_CStatePreAttack::~EnmEggFlame_CStatePreAttack() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008DF4C0 (112 bytes) */
 #if FAMILY_INSTANCE == 229
-// Family template: MW C++ virtual destructor of C_008663B0 (vtable 008663B0) : C_008629E0 (vtable 008629E0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggTyphoon_CStateIdle (vtable 008663B0) : CStateMachine_EnmEggTyphoon_CState (vtable 008629E0, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008663B0Fv
+// SYMBOL: __dt__24EnmEggTyphoon_CStateIdleFv
 #include "common.h"
 
 
@@ -5741,22 +5741,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_008629E0 : CD_008DEE60 {
-    virtual ~C_008629E0() {}
+struct CStateMachine_EnmEggTyphoon_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggTyphoon_CState() {}
 };
 
-struct C_008663B0 : C_008629E0 {
-    virtual ~C_008663B0();
+struct EnmEggTyphoon_CStateIdle : CStateMachine_EnmEggTyphoon_CState {
+    virtual ~EnmEggTyphoon_CStateIdle();
 };
-C_008663B0::~C_008663B0() {}
+EnmEggTyphoon_CStateIdle::~EnmEggTyphoon_CStateIdle() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008DF6B0 (112 bytes) */
 #if FAMILY_INSTANCE == 230
-// Family template: MW C++ virtual destructor of C_00866380 (vtable 00866380) : C_008629E0 (vtable 008629E0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggTyphoon_CStateDamage (vtable 00866380) : CStateMachine_EnmEggTyphoon_CState (vtable 008629E0, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00866380Fv
+// SYMBOL: __dt__26EnmEggTyphoon_CStateDamageFv
 #include "common.h"
 
 
@@ -5766,22 +5766,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_008629E0 : CD_008DEE60 {
-    virtual ~C_008629E0() {}
+struct CStateMachine_EnmEggTyphoon_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggTyphoon_CState() {}
 };
 
-struct C_00866380 : C_008629E0 {
-    virtual ~C_00866380();
+struct EnmEggTyphoon_CStateDamage : CStateMachine_EnmEggTyphoon_CState {
+    virtual ~EnmEggTyphoon_CStateDamage();
 };
-C_00866380::~C_00866380() {}
+EnmEggTyphoon_CStateDamage::~EnmEggTyphoon_CStateDamage() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008DF8A0 (112 bytes) */
 #if FAMILY_INSTANCE == 231
-// Family template: MW C++ virtual destructor of C_00866350 (vtable 00866350) : C_008629E0 (vtable 008629E0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggTyphoon_CStateTurn (vtable 00866350) : CStateMachine_EnmEggTyphoon_CState (vtable 008629E0, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00866350Fv
+// SYMBOL: __dt__24EnmEggTyphoon_CStateTurnFv
 #include "common.h"
 
 
@@ -5791,22 +5791,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_008629E0 : CD_008DEE60 {
-    virtual ~C_008629E0() {}
+struct CStateMachine_EnmEggTyphoon_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggTyphoon_CState() {}
 };
 
-struct C_00866350 : C_008629E0 {
-    virtual ~C_00866350();
+struct EnmEggTyphoon_CStateTurn : CStateMachine_EnmEggTyphoon_CState {
+    virtual ~EnmEggTyphoon_CStateTurn();
 };
-C_00866350::~C_00866350() {}
+EnmEggTyphoon_CStateTurn::~EnmEggTyphoon_CStateTurn() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008DFA90 (112 bytes) */
 #if FAMILY_INSTANCE == 232
-// Family template: MW C++ virtual destructor of C_00866320 (vtable 00866320) : C_008629E0 (vtable 008629E0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggTyphoon_CStateOverheat (vtable 00866320) : CStateMachine_EnmEggTyphoon_CState (vtable 008629E0, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00866320Fv
+// SYMBOL: __dt__28EnmEggTyphoon_CStateOverheatFv
 #include "common.h"
 
 
@@ -5816,22 +5816,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_008629E0 : CD_008DEE60 {
-    virtual ~C_008629E0() {}
+struct CStateMachine_EnmEggTyphoon_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggTyphoon_CState() {}
 };
 
-struct C_00866320 : C_008629E0 {
-    virtual ~C_00866320();
+struct EnmEggTyphoon_CStateOverheat : CStateMachine_EnmEggTyphoon_CState {
+    virtual ~EnmEggTyphoon_CStateOverheat();
 };
-C_00866320::~C_00866320() {}
+EnmEggTyphoon_CStateOverheat::~EnmEggTyphoon_CStateOverheat() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008DFC80 (112 bytes) */
 #if FAMILY_INSTANCE == 233
-// Family template: MW C++ virtual destructor of C_008662F0 (vtable 008662F0) : C_008629E0 (vtable 008629E0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggTyphoon_CStateExplode (vtable 008662F0) : CStateMachine_EnmEggTyphoon_CState (vtable 008629E0, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008662F0Fv
+// SYMBOL: __dt__27EnmEggTyphoon_CStateExplodeFv
 #include "common.h"
 
 
@@ -5841,22 +5841,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_008629E0 : CD_008DEE60 {
-    virtual ~C_008629E0() {}
+struct CStateMachine_EnmEggTyphoon_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggTyphoon_CState() {}
 };
 
-struct C_008662F0 : C_008629E0 {
-    virtual ~C_008662F0();
+struct EnmEggTyphoon_CStateExplode : CStateMachine_EnmEggTyphoon_CState {
+    virtual ~EnmEggTyphoon_CStateExplode();
 };
-C_008662F0::~C_008662F0() {}
+EnmEggTyphoon_CStateExplode::~EnmEggTyphoon_CStateExplode() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008E10F0 (112 bytes) */
 #if FAMILY_INSTANCE == 234
-// Family template: MW C++ virtual destructor of C_00862A10 (vtable 00862A10) : C_00862A40 (vtable 00862A40, inline empty
+// Family template: MW C++ virtual destructor of EnmEggBlizzard_CStateAttack (vtable 00862A10) : CStateMachine_EnmEggBlizzard_CState (vtable 00862A40, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00862A10Fv
+// SYMBOL: __dt__27EnmEggBlizzard_CStateAttackFv
 #include "common.h"
 
 
@@ -5866,22 +5866,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00862A40 : CD_008DEE60 {
-    virtual ~C_00862A40() {}
+struct CStateMachine_EnmEggBlizzard_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggBlizzard_CState() {}
 };
 
-struct C_00862A10 : C_00862A40 {
-    virtual ~C_00862A10();
+struct EnmEggBlizzard_CStateAttack : CStateMachine_EnmEggBlizzard_CState {
+    virtual ~EnmEggBlizzard_CStateAttack();
 };
-C_00862A10::~C_00862A10() {}
+EnmEggBlizzard_CStateAttack::~EnmEggBlizzard_CStateAttack() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008E1210 (112 bytes) */
 #if FAMILY_INSTANCE == 235
-// Family template: MW C++ virtual destructor of C_00862A70 (vtable 00862A70) : C_00862A40 (vtable 00862A40, inline empty
+// Family template: MW C++ virtual destructor of EnmEggBlizzard_CStatePreAttack (vtable 00862A70) : CStateMachine_EnmEggBlizzard_CState (vtable 00862A40, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00862A70Fv
+// SYMBOL: __dt__30EnmEggBlizzard_CStatePreAttackFv
 #include "common.h"
 
 
@@ -5891,22 +5891,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00862A40 : CD_008DEE60 {
-    virtual ~C_00862A40() {}
+struct CStateMachine_EnmEggBlizzard_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggBlizzard_CState() {}
 };
 
-struct C_00862A70 : C_00862A40 {
-    virtual ~C_00862A70();
+struct EnmEggBlizzard_CStatePreAttack : CStateMachine_EnmEggBlizzard_CState {
+    virtual ~EnmEggBlizzard_CStatePreAttack();
 };
-C_00862A70::~C_00862A70() {}
+EnmEggBlizzard_CStatePreAttack::~EnmEggBlizzard_CStatePreAttack() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008E5BC0 (112 bytes) */
 #if FAMILY_INSTANCE == 236
-// Family template: MW C++ virtual destructor of C_00862C00 (vtable 00862C00) : C_00862BD0 (vtable 00862BD0, inline empty
+// Family template: MW C++ virtual destructor of EnmSpinnerBase_CStateAttack (vtable 00862C00) : CStateMachine_EnmSpinnerBase_CState (vtable 00862BD0, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00862C00Fv
+// SYMBOL: __dt__27EnmSpinnerBase_CStateAttackFv
 #include "common.h"
 
 
@@ -5916,22 +5916,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00862BD0 : CD_008DEE60 {
-    virtual ~C_00862BD0() {}
+struct CStateMachine_EnmSpinnerBase_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmSpinnerBase_CState() {}
 };
 
-struct C_00862C00 : C_00862BD0 {
-    virtual ~C_00862C00();
+struct EnmSpinnerBase_CStateAttack : CStateMachine_EnmSpinnerBase_CState {
+    virtual ~EnmSpinnerBase_CStateAttack();
 };
-C_00862C00::~C_00862C00() {}
+EnmSpinnerBase_CStateAttack::~EnmSpinnerBase_CStateAttack() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008E5F90 (112 bytes) */
 #if FAMILY_INSTANCE == 237
-// Family template: MW C++ virtual destructor of C_00862D70 (vtable 00862D70) : C_00862BD0 (vtable 00862BD0, inline empty
+// Family template: MW C++ virtual destructor of EnmSpinnerBase_CStateIdle (vtable 00862D70) : CStateMachine_EnmSpinnerBase_CState (vtable 00862BD0, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00862D70Fv
+// SYMBOL: __dt__25EnmSpinnerBase_CStateIdleFv
 #include "common.h"
 
 
@@ -5941,22 +5941,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00862BD0 : CD_008DEE60 {
-    virtual ~C_00862BD0() {}
+struct CStateMachine_EnmSpinnerBase_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmSpinnerBase_CState() {}
 };
 
-struct C_00862D70 : C_00862BD0 {
-    virtual ~C_00862D70();
+struct EnmSpinnerBase_CStateIdle : CStateMachine_EnmSpinnerBase_CState {
+    virtual ~EnmSpinnerBase_CStateIdle();
 };
-C_00862D70::~C_00862D70() {}
+EnmSpinnerBase_CStateIdle::~EnmSpinnerBase_CStateIdle() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008E9F70 (112 bytes) */
 #if FAMILY_INSTANCE == 238
-// Family template: MW C++ virtual destructor of C_00863060 (vtable 00863060) : C_00863090 (vtable 00863090, inline empty
+// Family template: MW C++ virtual destructor of EnmThunderBall_CStateBlow (vtable 00863060) : CStateMachine_EnmThunderBall_CState (vtable 00863090, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00863060Fv
+// SYMBOL: __dt__25EnmThunderBall_CStateBlowFv
 #include "common.h"
 
 
@@ -5966,22 +5966,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00863090 : CD_008DEE60 {
-    virtual ~C_00863090() {}
+struct CStateMachine_EnmThunderBall_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmThunderBall_CState() {}
 };
 
-struct C_00863060 : C_00863090 {
-    virtual ~C_00863060();
+struct EnmThunderBall_CStateBlow : CStateMachine_EnmThunderBall_CState {
+    virtual ~EnmThunderBall_CStateBlow();
 };
-C_00863060::~C_00863060() {}
+EnmThunderBall_CStateBlow::~EnmThunderBall_CStateBlow() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008EA090 (112 bytes) */
 #if FAMILY_INSTANCE == 239
-// Family template: MW C++ virtual destructor of C_008630C0 (vtable 008630C0) : C_00863090 (vtable 00863090, inline empty
+// Family template: MW C++ virtual destructor of EnmThunderBall_CStateAttack (vtable 008630C0) : CStateMachine_EnmThunderBall_CState (vtable 00863090, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008630C0Fv
+// SYMBOL: __dt__27EnmThunderBall_CStateAttackFv
 #include "common.h"
 
 
@@ -5991,22 +5991,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00863090 : CD_008DEE60 {
-    virtual ~C_00863090() {}
+struct CStateMachine_EnmThunderBall_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmThunderBall_CState() {}
 };
 
-struct C_008630C0 : C_00863090 {
-    virtual ~C_008630C0();
+struct EnmThunderBall_CStateAttack : CStateMachine_EnmThunderBall_CState {
+    virtual ~EnmThunderBall_CStateAttack();
 };
-C_008630C0::~C_008630C0() {}
+EnmThunderBall_CStateAttack::~EnmThunderBall_CStateAttack() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008EA100 (112 bytes) */
 #if FAMILY_INSTANCE == 240
-// Family template: MW C++ virtual destructor of C_00863100 (vtable 00863100) : C_00863090 (vtable 00863090, inline empty
+// Family template: MW C++ virtual destructor of EnmThunderBall_CStateDamage (vtable 00863100) : CStateMachine_EnmThunderBall_CState (vtable 00863090, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00863100Fv
+// SYMBOL: __dt__27EnmThunderBall_CStateDamageFv
 #include "common.h"
 
 
@@ -6016,22 +6016,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00863090 : CD_008DEE60 {
-    virtual ~C_00863090() {}
+struct CStateMachine_EnmThunderBall_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmThunderBall_CState() {}
 };
 
-struct C_00863100 : C_00863090 {
-    virtual ~C_00863100();
+struct EnmThunderBall_CStateDamage : CStateMachine_EnmThunderBall_CState {
+    virtual ~EnmThunderBall_CStateDamage();
 };
-C_00863100::~C_00863100() {}
+EnmThunderBall_CStateDamage::~EnmThunderBall_CStateDamage() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008EA170 (112 bytes) */
 #if FAMILY_INSTANCE == 241
-// Family template: MW C++ virtual destructor of C_00863130 (vtable 00863130) : C_00863090 (vtable 00863090, inline empty
+// Family template: MW C++ virtual destructor of EnmThunderBall_CStateIdle (vtable 00863130) : CStateMachine_EnmThunderBall_CState (vtable 00863090, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00863130Fv
+// SYMBOL: __dt__25EnmThunderBall_CStateIdleFv
 #include "common.h"
 
 
@@ -6041,22 +6041,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00863090 : CD_008DEE60 {
-    virtual ~C_00863090() {}
+struct CStateMachine_EnmThunderBall_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmThunderBall_CState() {}
 };
 
-struct C_00863130 : C_00863090 {
-    virtual ~C_00863130();
+struct EnmThunderBall_CStateIdle : CStateMachine_EnmThunderBall_CState {
+    virtual ~EnmThunderBall_CStateIdle();
 };
-C_00863130::~C_00863130() {}
+EnmThunderBall_CStateIdle::~EnmThunderBall_CStateIdle() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008EDA20 (112 bytes) */
 #if FAMILY_INSTANCE == 242
-// Family template: MW C++ virtual destructor of C_008632F0 (vtable 008632F0) : C_00863320 (vtable 00863320, inline empty
+// Family template: MW C++ virtual destructor of EnmMoleCannon_CStateHide (vtable 008632F0) : CStateMachine_EnmMoleCannon_CState (vtable 00863320, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008632F0Fv
+// SYMBOL: __dt__24EnmMoleCannon_CStateHideFv
 #include "common.h"
 
 
@@ -6066,22 +6066,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00863320 : CD_008DEE60 {
-    virtual ~C_00863320() {}
+struct CStateMachine_EnmMoleCannon_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmMoleCannon_CState() {}
 };
 
-struct C_008632F0 : C_00863320 {
-    virtual ~C_008632F0();
+struct EnmMoleCannon_CStateHide : CStateMachine_EnmMoleCannon_CState {
+    virtual ~EnmMoleCannon_CStateHide();
 };
-C_008632F0::~C_008632F0() {}
+EnmMoleCannon_CStateHide::~EnmMoleCannon_CStateHide() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008EDB40 (112 bytes) */
 #if FAMILY_INSTANCE == 243
-// Family template: MW C++ virtual destructor of C_00863350 (vtable 00863350) : C_00863320 (vtable 00863320, inline empty
+// Family template: MW C++ virtual destructor of EnmMoleCannon_CStateOverheat (vtable 00863350) : CStateMachine_EnmMoleCannon_CState (vtable 00863320, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00863350Fv
+// SYMBOL: __dt__28EnmMoleCannon_CStateOverheatFv
 #include "common.h"
 
 
@@ -6091,22 +6091,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00863320 : CD_008DEE60 {
-    virtual ~C_00863320() {}
+struct CStateMachine_EnmMoleCannon_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmMoleCannon_CState() {}
 };
 
-struct C_00863350 : C_00863320 {
-    virtual ~C_00863350();
+struct EnmMoleCannon_CStateOverheat : CStateMachine_EnmMoleCannon_CState {
+    virtual ~EnmMoleCannon_CStateOverheat();
 };
-C_00863350::~C_00863350() {}
+EnmMoleCannon_CStateOverheat::~EnmMoleCannon_CStateOverheat() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008EDBB0 (112 bytes) */
 #if FAMILY_INSTANCE == 244
-// Family template: MW C++ virtual destructor of C_00863380 (vtable 00863380) : C_00863320 (vtable 00863320, inline empty
+// Family template: MW C++ virtual destructor of EnmMoleCannon_CStateDamage (vtable 00863380) : CStateMachine_EnmMoleCannon_CState (vtable 00863320, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00863380Fv
+// SYMBOL: __dt__26EnmMoleCannon_CStateDamageFv
 #include "common.h"
 
 
@@ -6116,22 +6116,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00863320 : CD_008DEE60 {
-    virtual ~C_00863320() {}
+struct CStateMachine_EnmMoleCannon_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmMoleCannon_CState() {}
 };
 
-struct C_00863380 : C_00863320 {
-    virtual ~C_00863380();
+struct EnmMoleCannon_CStateDamage : CStateMachine_EnmMoleCannon_CState {
+    virtual ~EnmMoleCannon_CStateDamage();
 };
-C_00863380::~C_00863380() {}
+EnmMoleCannon_CStateDamage::~EnmMoleCannon_CStateDamage() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008EDC20 (112 bytes) */
 #if FAMILY_INSTANCE == 245
-// Family template: MW C++ virtual destructor of C_008633B0 (vtable 008633B0) : C_00863320 (vtable 00863320, inline empty
+// Family template: MW C++ virtual destructor of EnmMoleCannon_CStateAttack (vtable 008633B0) : CStateMachine_EnmMoleCannon_CState (vtable 00863320, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008633B0Fv
+// SYMBOL: __dt__26EnmMoleCannon_CStateAttackFv
 #include "common.h"
 
 
@@ -6141,22 +6141,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00863320 : CD_008DEE60 {
-    virtual ~C_00863320() {}
+struct CStateMachine_EnmMoleCannon_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmMoleCannon_CState() {}
 };
 
-struct C_008633B0 : C_00863320 {
-    virtual ~C_008633B0();
+struct EnmMoleCannon_CStateAttack : CStateMachine_EnmMoleCannon_CState {
+    virtual ~EnmMoleCannon_CStateAttack();
 };
-C_008633B0::~C_008633B0() {}
+EnmMoleCannon_CStateAttack::~EnmMoleCannon_CStateAttack() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008EDC90 (112 bytes) */
 #if FAMILY_INSTANCE == 246
-// Family template: MW C++ virtual destructor of C_008633E0 (vtable 008633E0) : C_00863320 (vtable 00863320, inline empty
+// Family template: MW C++ virtual destructor of EnmMoleCannon_CStateSpawnIdle (vtable 008633E0) : CStateMachine_EnmMoleCannon_CState (vtable 00863320, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008633E0Fv
+// SYMBOL: __dt__29EnmMoleCannon_CStateSpawnIdleFv
 #include "common.h"
 
 
@@ -6166,22 +6166,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00863320 : CD_008DEE60 {
-    virtual ~C_00863320() {}
+struct CStateMachine_EnmMoleCannon_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmMoleCannon_CState() {}
 };
 
-struct C_008633E0 : C_00863320 {
-    virtual ~C_008633E0();
+struct EnmMoleCannon_CStateSpawnIdle : CStateMachine_EnmMoleCannon_CState {
+    virtual ~EnmMoleCannon_CStateSpawnIdle();
 };
-C_008633E0::~C_008633E0() {}
+EnmMoleCannon_CStateSpawnIdle::~EnmMoleCannon_CStateSpawnIdle() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008EDD00 (112 bytes) */
 #if FAMILY_INSTANCE == 247
-// Family template: MW C++ virtual destructor of C_00863410 (vtable 00863410) : C_00863320 (vtable 00863320, inline empty
+// Family template: MW C++ virtual destructor of EnmMoleCannon_CStateSpawn (vtable 00863410) : CStateMachine_EnmMoleCannon_CState (vtable 00863320, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00863410Fv
+// SYMBOL: __dt__25EnmMoleCannon_CStateSpawnFv
 #include "common.h"
 
 
@@ -6191,22 +6191,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00863320 : CD_008DEE60 {
-    virtual ~C_00863320() {}
+struct CStateMachine_EnmMoleCannon_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmMoleCannon_CState() {}
 };
 
-struct C_00863410 : C_00863320 {
-    virtual ~C_00863410();
+struct EnmMoleCannon_CStateSpawn : CStateMachine_EnmMoleCannon_CState {
+    virtual ~EnmMoleCannon_CStateSpawn();
 };
-C_00863410::~C_00863410() {}
+EnmMoleCannon_CStateSpawn::~EnmMoleCannon_CStateSpawn() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008EDD70 (112 bytes) */
 #if FAMILY_INSTANCE == 248
-// Family template: MW C++ virtual destructor of C_00863440 (vtable 00863440) : C_00863320 (vtable 00863320, inline empty
+// Family template: MW C++ virtual destructor of EnmMoleCannon_CStateIdle (vtable 00863440) : CStateMachine_EnmMoleCannon_CState (vtable 00863320, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00863440Fv
+// SYMBOL: __dt__24EnmMoleCannon_CStateIdleFv
 #include "common.h"
 
 
@@ -6216,22 +6216,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00863320 : CD_008DEE60 {
-    virtual ~C_00863320() {}
+struct CStateMachine_EnmMoleCannon_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmMoleCannon_CState() {}
 };
 
-struct C_00863440 : C_00863320 {
-    virtual ~C_00863440();
+struct EnmMoleCannon_CStateIdle : CStateMachine_EnmMoleCannon_CState {
+    virtual ~EnmMoleCannon_CStateIdle();
 };
-C_00863440::~C_00863440() {}
+EnmMoleCannon_CStateIdle::~EnmMoleCannon_CStateIdle() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008F7E10 (112 bytes) */
 #if FAMILY_INSTANCE == 249
-// Family template: MW C++ virtual destructor of C_00863840 (vtable 00863840) : C_00863870 (vtable 00863870, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterNormal_CStateBlowEnd (vtable 00863840) : CStateMachine_EnmEggFighterNormal_CState (vtable 00863870, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00863840Fv
+// SYMBOL: __dt__33EnmEggFighterNormal_CStateBlowEndFv
 #include "common.h"
 
 
@@ -6241,22 +6241,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00863870 : CD_008DEE60 {
-    virtual ~C_00863870() {}
+struct CStateMachine_EnmEggFighterNormal_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterNormal_CState() {}
 };
 
-struct C_00863840 : C_00863870 {
-    virtual ~C_00863840();
+struct EnmEggFighterNormal_CStateBlowEnd : CStateMachine_EnmEggFighterNormal_CState {
+    virtual ~EnmEggFighterNormal_CStateBlowEnd();
 };
-C_00863840::~C_00863840() {}
+EnmEggFighterNormal_CStateBlowEnd::~EnmEggFighterNormal_CStateBlowEnd() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008F7F30 (112 bytes) */
 #if FAMILY_INSTANCE == 250
-// Family template: MW C++ virtual destructor of C_008638A0 (vtable 008638A0) : C_00863A80 (vtable 00863A80, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterNormal_CStateBlow (vtable 008638A0) : EnmEggFighterNormal_CStateMove (vtable 00863A80, inline empty
 // destructor) : CD_008F7E80 (destructor out of line at 008F7E80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008638A0Fv
+// SYMBOL: __dt__30EnmEggFighterNormal_CStateBlowFv
 #include "common.h"
 
 
@@ -6266,22 +6266,22 @@ struct CD_008F7E80 {
 
 
 
-struct C_00863A80 : CD_008F7E80 {
-    virtual ~C_00863A80() {}
+struct EnmEggFighterNormal_CStateMove : CD_008F7E80 {
+    virtual ~EnmEggFighterNormal_CStateMove() {}
 };
 
-struct C_008638A0 : C_00863A80 {
-    virtual ~C_008638A0();
+struct EnmEggFighterNormal_CStateBlow : EnmEggFighterNormal_CStateMove {
+    virtual ~EnmEggFighterNormal_CStateBlow();
 };
-C_008638A0::~C_008638A0() {}
+EnmEggFighterNormal_CStateBlow::~EnmEggFighterNormal_CStateBlow() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008F7FA0 (112 bytes) */
 #if FAMILY_INSTANCE == 251
-// Family template: MW C++ virtual destructor of C_008638D0 (vtable 008638D0) : C_00863870 (vtable 00863870, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterNormal_CStateAttackEndWait (vtable 008638D0) : CStateMachine_EnmEggFighterNormal_CState (vtable 00863870, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008638D0Fv
+// SYMBOL: __dt__39EnmEggFighterNormal_CStateAttackEndWaitFv
 #include "common.h"
 
 
@@ -6291,22 +6291,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00863870 : CD_008DEE60 {
-    virtual ~C_00863870() {}
+struct CStateMachine_EnmEggFighterNormal_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterNormal_CState() {}
 };
 
-struct C_008638D0 : C_00863870 {
-    virtual ~C_008638D0();
+struct EnmEggFighterNormal_CStateAttackEndWait : CStateMachine_EnmEggFighterNormal_CState {
+    virtual ~EnmEggFighterNormal_CStateAttackEndWait();
 };
-C_008638D0::~C_008638D0() {}
+EnmEggFighterNormal_CStateAttackEndWait::~EnmEggFighterNormal_CStateAttackEndWait() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008F8010 (112 bytes) */
 #if FAMILY_INSTANCE == 252
-// Family template: MW C++ virtual destructor of C_00863900 (vtable 00863900) : C_00863870 (vtable 00863870, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterNormal_CStateAttack (vtable 00863900) : CStateMachine_EnmEggFighterNormal_CState (vtable 00863870, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00863900Fv
+// SYMBOL: __dt__32EnmEggFighterNormal_CStateAttackFv
 #include "common.h"
 
 
@@ -6316,22 +6316,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00863870 : CD_008DEE60 {
-    virtual ~C_00863870() {}
+struct CStateMachine_EnmEggFighterNormal_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterNormal_CState() {}
 };
 
-struct C_00863900 : C_00863870 {
-    virtual ~C_00863900();
+struct EnmEggFighterNormal_CStateAttack : CStateMachine_EnmEggFighterNormal_CState {
+    virtual ~EnmEggFighterNormal_CStateAttack();
 };
-C_00863900::~C_00863900() {}
+EnmEggFighterNormal_CStateAttack::~EnmEggFighterNormal_CStateAttack() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008F8080 (112 bytes) */
 #if FAMILY_INSTANCE == 253
-// Family template: MW C++ virtual destructor of C_00863930 (vtable 00863930) : C_00863A80 (vtable 00863A80, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterNormal_CStateReturn (vtable 00863930) : EnmEggFighterNormal_CStateMove (vtable 00863A80, inline empty
 // destructor) : CD_008F7E80 (destructor out of line at 008F7E80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00863930Fv
+// SYMBOL: __dt__32EnmEggFighterNormal_CStateReturnFv
 #include "common.h"
 
 
@@ -6341,22 +6341,22 @@ struct CD_008F7E80 {
 
 
 
-struct C_00863A80 : CD_008F7E80 {
-    virtual ~C_00863A80() {}
+struct EnmEggFighterNormal_CStateMove : CD_008F7E80 {
+    virtual ~EnmEggFighterNormal_CStateMove() {}
 };
 
-struct C_00863930 : C_00863A80 {
-    virtual ~C_00863930();
+struct EnmEggFighterNormal_CStateReturn : EnmEggFighterNormal_CStateMove {
+    virtual ~EnmEggFighterNormal_CStateReturn();
 };
-C_00863930::~C_00863930() {}
+EnmEggFighterNormal_CStateReturn::~EnmEggFighterNormal_CStateReturn() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008F80F0 (112 bytes) */
 #if FAMILY_INSTANCE == 254
-// Family template: MW C++ virtual destructor of C_00863960 (vtable 00863960) : C_00863870 (vtable 00863870, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterNormal_CStateSeek (vtable 00863960) : CStateMachine_EnmEggFighterNormal_CState (vtable 00863870, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00863960Fv
+// SYMBOL: __dt__30EnmEggFighterNormal_CStateSeekFv
 #include "common.h"
 
 
@@ -6366,22 +6366,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00863870 : CD_008DEE60 {
-    virtual ~C_00863870() {}
+struct CStateMachine_EnmEggFighterNormal_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterNormal_CState() {}
 };
 
-struct C_00863960 : C_00863870 {
-    virtual ~C_00863960();
+struct EnmEggFighterNormal_CStateSeek : CStateMachine_EnmEggFighterNormal_CState {
+    virtual ~EnmEggFighterNormal_CStateSeek();
 };
-C_00863960::~C_00863960() {}
+EnmEggFighterNormal_CStateSeek::~EnmEggFighterNormal_CStateSeek() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008F8300 (112 bytes) */
 #if FAMILY_INSTANCE == 255
-// Family template: MW C++ virtual destructor of C_00863A80 (vtable 00863A80) : C_00863870 (vtable 00863870, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterNormal_CStateMove (vtable 00863A80) : CStateMachine_EnmEggFighterNormal_CState (vtable 00863870, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00863A80Fv
+// SYMBOL: __dt__30EnmEggFighterNormal_CStateMoveFv
 #include "common.h"
 
 
@@ -6391,22 +6391,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00863870 : CD_008DEE60 {
-    virtual ~C_00863870() {}
+struct CStateMachine_EnmEggFighterNormal_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterNormal_CState() {}
 };
 
-struct C_00863A80 : C_00863870 {
-    virtual ~C_00863A80();
+struct EnmEggFighterNormal_CStateMove : CStateMachine_EnmEggFighterNormal_CState {
+    virtual ~EnmEggFighterNormal_CStateMove();
 };
-C_00863A80::~C_00863A80() {}
+EnmEggFighterNormal_CStateMove::~EnmEggFighterNormal_CStateMove() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008F8400 (112 bytes) */
 #if FAMILY_INSTANCE == 256
-// Family template: MW C++ virtual destructor of C_00863A50 (vtable 00863A50) : C_00863A80 (vtable 00863A80, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterNormal_CStateMidairAppear (vtable 00863A50) : EnmEggFighterNormal_CStateMove (vtable 00863A80, inline empty
 // destructor) : CD_008F7E80 (destructor out of line at 008F7E80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00863A50Fv
+// SYMBOL: __dt__38EnmEggFighterNormal_CStateMidairAppearFv
 #include "common.h"
 
 
@@ -6416,22 +6416,22 @@ struct CD_008F7E80 {
 
 
 
-struct C_00863A80 : CD_008F7E80 {
-    virtual ~C_00863A80() {}
+struct EnmEggFighterNormal_CStateMove : CD_008F7E80 {
+    virtual ~EnmEggFighterNormal_CStateMove() {}
 };
 
-struct C_00863A50 : C_00863A80 {
-    virtual ~C_00863A50();
+struct EnmEggFighterNormal_CStateMidairAppear : EnmEggFighterNormal_CStateMove {
+    virtual ~EnmEggFighterNormal_CStateMidairAppear();
 };
-C_00863A50::~C_00863A50() {}
+EnmEggFighterNormal_CStateMidairAppear::~EnmEggFighterNormal_CStateMidairAppear() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008F8470 (112 bytes) */
 #if FAMILY_INSTANCE == 257
-// Family template: MW C++ virtual destructor of C_00863AB0 (vtable 00863AB0) : C_00863870 (vtable 00863870, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterNormal_CStateIdle (vtable 00863AB0) : CStateMachine_EnmEggFighterNormal_CState (vtable 00863870, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00863AB0Fv
+// SYMBOL: __dt__30EnmEggFighterNormal_CStateIdleFv
 #include "common.h"
 
 
@@ -6441,22 +6441,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00863870 : CD_008DEE60 {
-    virtual ~C_00863870() {}
+struct CStateMachine_EnmEggFighterNormal_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterNormal_CState() {}
 };
 
-struct C_00863AB0 : C_00863870 {
-    virtual ~C_00863AB0();
+struct EnmEggFighterNormal_CStateIdle : CStateMachine_EnmEggFighterNormal_CState {
+    virtual ~EnmEggFighterNormal_CStateIdle();
 };
-C_00863AB0::~C_00863AB0() {}
+EnmEggFighterNormal_CStateIdle::~EnmEggFighterNormal_CStateIdle() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008F84E0 (112 bytes) */
 #if FAMILY_INSTANCE == 258
-// Family template: MW C++ virtual destructor of C_00863AE0 (vtable 00863AE0) : C_00863870 (vtable 00863870, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterNormal_CStateStandby (vtable 00863AE0) : CStateMachine_EnmEggFighterNormal_CState (vtable 00863870, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00863AE0Fv
+// SYMBOL: __dt__33EnmEggFighterNormal_CStateStandbyFv
 #include "common.h"
 
 
@@ -6466,22 +6466,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00863870 : CD_008DEE60 {
-    virtual ~C_00863870() {}
+struct CStateMachine_EnmEggFighterNormal_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterNormal_CState() {}
 };
 
-struct C_00863AE0 : C_00863870 {
-    virtual ~C_00863AE0();
+struct EnmEggFighterNormal_CStateStandby : CStateMachine_EnmEggFighterNormal_CState {
+    virtual ~EnmEggFighterNormal_CStateStandby();
 };
-C_00863AE0::~C_00863AE0() {}
+EnmEggFighterNormal_CStateStandby::~EnmEggFighterNormal_CStateStandby() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008FEDB0 (112 bytes) */
 #if FAMILY_INSTANCE == 259
-// Family template: MW C++ virtual destructor of C_00863DC0 (vtable 00863DC0) : C_00863DF0 (vtable 00863DF0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterShield_CStateBlowEnd (vtable 00863DC0) : CStateMachine_EnmEggFighterShield_CState (vtable 00863DF0, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00863DC0Fv
+// SYMBOL: __dt__33EnmEggFighterShield_CStateBlowEndFv
 #include "common.h"
 
 
@@ -6491,22 +6491,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00863DF0 : CD_008DEE60 {
-    virtual ~C_00863DF0() {}
+struct CStateMachine_EnmEggFighterShield_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterShield_CState() {}
 };
 
-struct C_00863DC0 : C_00863DF0 {
-    virtual ~C_00863DC0();
+struct EnmEggFighterShield_CStateBlowEnd : CStateMachine_EnmEggFighterShield_CState {
+    virtual ~EnmEggFighterShield_CStateBlowEnd();
 };
-C_00863DC0::~C_00863DC0() {}
+EnmEggFighterShield_CStateBlowEnd::~EnmEggFighterShield_CStateBlowEnd() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008FEED0 (112 bytes) */
 #if FAMILY_INSTANCE == 260
-// Family template: MW C++ virtual destructor of C_00863E20 (vtable 00863E20) : C_00864090 (vtable 00864090, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterShield_CStateBlow (vtable 00863E20) : EnmEggFighterShield_CStateMove (vtable 00864090, inline empty
 // destructor) : CD_008FEE20 (destructor out of line at 008FEE20, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00863E20Fv
+// SYMBOL: __dt__30EnmEggFighterShield_CStateBlowFv
 #include "common.h"
 
 
@@ -6516,22 +6516,22 @@ struct CD_008FEE20 {
 
 
 
-struct C_00864090 : CD_008FEE20 {
-    virtual ~C_00864090() {}
+struct EnmEggFighterShield_CStateMove : CD_008FEE20 {
+    virtual ~EnmEggFighterShield_CStateMove() {}
 };
 
-struct C_00863E20 : C_00864090 {
-    virtual ~C_00863E20();
+struct EnmEggFighterShield_CStateBlow : EnmEggFighterShield_CStateMove {
+    virtual ~EnmEggFighterShield_CStateBlow();
 };
-C_00863E20::~C_00863E20() {}
+EnmEggFighterShield_CStateBlow::~EnmEggFighterShield_CStateBlow() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008FEF40 (112 bytes) */
 #if FAMILY_INSTANCE == 261
-// Family template: MW C++ virtual destructor of C_00863E50 (vtable 00863E50) : C_00863DF0 (vtable 00863DF0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterShield_CStateDamage (vtable 00863E50) : CStateMachine_EnmEggFighterShield_CState (vtable 00863DF0, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00863E50Fv
+// SYMBOL: __dt__32EnmEggFighterShield_CStateDamageFv
 #include "common.h"
 
 
@@ -6541,22 +6541,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00863DF0 : CD_008DEE60 {
-    virtual ~C_00863DF0() {}
+struct CStateMachine_EnmEggFighterShield_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterShield_CState() {}
 };
 
-struct C_00863E50 : C_00863DF0 {
-    virtual ~C_00863E50();
+struct EnmEggFighterShield_CStateDamage : CStateMachine_EnmEggFighterShield_CState {
+    virtual ~EnmEggFighterShield_CStateDamage();
 };
-C_00863E50::~C_00863E50() {}
+EnmEggFighterShield_CStateDamage::~EnmEggFighterShield_CStateDamage() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008FEFB0 (112 bytes) */
 #if FAMILY_INSTANCE == 262
-// Family template: MW C++ virtual destructor of C_00863E80 (vtable 00863E80) : C_00863DF0 (vtable 00863DF0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterShield_CStateGuardIdle (vtable 00863E80) : CStateMachine_EnmEggFighterShield_CState (vtable 00863DF0, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00863E80Fv
+// SYMBOL: __dt__35EnmEggFighterShield_CStateGuardIdleFv
 #include "common.h"
 
 
@@ -6566,22 +6566,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00863DF0 : CD_008DEE60 {
-    virtual ~C_00863DF0() {}
+struct CStateMachine_EnmEggFighterShield_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterShield_CState() {}
 };
 
-struct C_00863E80 : C_00863DF0 {
-    virtual ~C_00863E80();
+struct EnmEggFighterShield_CStateGuardIdle : CStateMachine_EnmEggFighterShield_CState {
+    virtual ~EnmEggFighterShield_CStateGuardIdle();
 };
-C_00863E80::~C_00863E80() {}
+EnmEggFighterShield_CStateGuardIdle::~EnmEggFighterShield_CStateGuardIdle() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008FF020 (112 bytes) */
 #if FAMILY_INSTANCE == 263
-// Family template: MW C++ virtual destructor of C_00863EB0 (vtable 00863EB0) : C_00863DF0 (vtable 00863DF0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterShield_CStateGuard (vtable 00863EB0) : CStateMachine_EnmEggFighterShield_CState (vtable 00863DF0, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00863EB0Fv
+// SYMBOL: __dt__31EnmEggFighterShield_CStateGuardFv
 #include "common.h"
 
 
@@ -6591,22 +6591,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00863DF0 : CD_008DEE60 {
-    virtual ~C_00863DF0() {}
+struct CStateMachine_EnmEggFighterShield_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterShield_CState() {}
 };
 
-struct C_00863EB0 : C_00863DF0 {
-    virtual ~C_00863EB0();
+struct EnmEggFighterShield_CStateGuard : CStateMachine_EnmEggFighterShield_CState {
+    virtual ~EnmEggFighterShield_CStateGuard();
 };
-C_00863EB0::~C_00863EB0() {}
+EnmEggFighterShield_CStateGuard::~EnmEggFighterShield_CStateGuard() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008FF090 (112 bytes) */
 #if FAMILY_INSTANCE == 264
-// Family template: MW C++ virtual destructor of C_00863EE0 (vtable 00863EE0) : C_00863DF0 (vtable 00863DF0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterShield_CStateAttackEndWait (vtable 00863EE0) : CStateMachine_EnmEggFighterShield_CState (vtable 00863DF0, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00863EE0Fv
+// SYMBOL: __dt__39EnmEggFighterShield_CStateAttackEndWaitFv
 #include "common.h"
 
 
@@ -6616,22 +6616,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00863DF0 : CD_008DEE60 {
-    virtual ~C_00863DF0() {}
+struct CStateMachine_EnmEggFighterShield_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterShield_CState() {}
 };
 
-struct C_00863EE0 : C_00863DF0 {
-    virtual ~C_00863EE0();
+struct EnmEggFighterShield_CStateAttackEndWait : CStateMachine_EnmEggFighterShield_CState {
+    virtual ~EnmEggFighterShield_CStateAttackEndWait();
 };
-C_00863EE0::~C_00863EE0() {}
+EnmEggFighterShield_CStateAttackEndWait::~EnmEggFighterShield_CStateAttackEndWait() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008FF100 (112 bytes) */
 #if FAMILY_INSTANCE == 265
-// Family template: MW C++ virtual destructor of C_00863F10 (vtable 00863F10) : C_00863DF0 (vtable 00863DF0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterShield_CStateAttack (vtable 00863F10) : CStateMachine_EnmEggFighterShield_CState (vtable 00863DF0, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00863F10Fv
+// SYMBOL: __dt__32EnmEggFighterShield_CStateAttackFv
 #include "common.h"
 
 
@@ -6641,22 +6641,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00863DF0 : CD_008DEE60 {
-    virtual ~C_00863DF0() {}
+struct CStateMachine_EnmEggFighterShield_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterShield_CState() {}
 };
 
-struct C_00863F10 : C_00863DF0 {
-    virtual ~C_00863F10();
+struct EnmEggFighterShield_CStateAttack : CStateMachine_EnmEggFighterShield_CState {
+    virtual ~EnmEggFighterShield_CStateAttack();
 };
-C_00863F10::~C_00863F10() {}
+EnmEggFighterShield_CStateAttack::~EnmEggFighterShield_CStateAttack() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008FF170 (112 bytes) */
 #if FAMILY_INSTANCE == 266
-// Family template: MW C++ virtual destructor of C_00863F40 (vtable 00863F40) : C_00864090 (vtable 00864090, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterShield_CStateReturn (vtable 00863F40) : EnmEggFighterShield_CStateMove (vtable 00864090, inline empty
 // destructor) : CD_008FEE20 (destructor out of line at 008FEE20, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00863F40Fv
+// SYMBOL: __dt__32EnmEggFighterShield_CStateReturnFv
 #include "common.h"
 
 
@@ -6666,22 +6666,22 @@ struct CD_008FEE20 {
 
 
 
-struct C_00864090 : CD_008FEE20 {
-    virtual ~C_00864090() {}
+struct EnmEggFighterShield_CStateMove : CD_008FEE20 {
+    virtual ~EnmEggFighterShield_CStateMove() {}
 };
 
-struct C_00863F40 : C_00864090 {
-    virtual ~C_00863F40();
+struct EnmEggFighterShield_CStateReturn : EnmEggFighterShield_CStateMove {
+    virtual ~EnmEggFighterShield_CStateReturn();
 };
-C_00863F40::~C_00863F40() {}
+EnmEggFighterShield_CStateReturn::~EnmEggFighterShield_CStateReturn() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008FF1E0 (112 bytes) */
 #if FAMILY_INSTANCE == 267
-// Family template: MW C++ virtual destructor of C_00863F70 (vtable 00863F70) : C_00863DF0 (vtable 00863DF0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterShield_CStateSeek (vtable 00863F70) : CStateMachine_EnmEggFighterShield_CState (vtable 00863DF0, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00863F70Fv
+// SYMBOL: __dt__30EnmEggFighterShield_CStateSeekFv
 #include "common.h"
 
 
@@ -6691,22 +6691,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00863DF0 : CD_008DEE60 {
-    virtual ~C_00863DF0() {}
+struct CStateMachine_EnmEggFighterShield_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterShield_CState() {}
 };
 
-struct C_00863F70 : C_00863DF0 {
-    virtual ~C_00863F70();
+struct EnmEggFighterShield_CStateSeek : CStateMachine_EnmEggFighterShield_CState {
+    virtual ~EnmEggFighterShield_CStateSeek();
 };
-C_00863F70::~C_00863F70() {}
+EnmEggFighterShield_CStateSeek::~EnmEggFighterShield_CStateSeek() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008FF3F0 (112 bytes) */
 #if FAMILY_INSTANCE == 268
-// Family template: MW C++ virtual destructor of C_00864090 (vtable 00864090) : C_00863DF0 (vtable 00863DF0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterShield_CStateMove (vtable 00864090) : CStateMachine_EnmEggFighterShield_CState (vtable 00863DF0, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00864090Fv
+// SYMBOL: __dt__30EnmEggFighterShield_CStateMoveFv
 #include "common.h"
 
 
@@ -6716,22 +6716,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00863DF0 : CD_008DEE60 {
-    virtual ~C_00863DF0() {}
+struct CStateMachine_EnmEggFighterShield_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterShield_CState() {}
 };
 
-struct C_00864090 : C_00863DF0 {
-    virtual ~C_00864090();
+struct EnmEggFighterShield_CStateMove : CStateMachine_EnmEggFighterShield_CState {
+    virtual ~EnmEggFighterShield_CStateMove();
 };
-C_00864090::~C_00864090() {}
+EnmEggFighterShield_CStateMove::~EnmEggFighterShield_CStateMove() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008FF460 (112 bytes) */
 #if FAMILY_INSTANCE == 269
-// Family template: MW C++ virtual destructor of C_00864030 (vtable 00864030) : C_00864090 (vtable 00864090, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterShield_CStateMidairAppear (vtable 00864030) : EnmEggFighterShield_CStateMove (vtable 00864090, inline empty
 // destructor) : CD_008FEE20 (destructor out of line at 008FEE20, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00864030Fv
+// SYMBOL: __dt__38EnmEggFighterShield_CStateMidairAppearFv
 #include "common.h"
 
 
@@ -6741,22 +6741,22 @@ struct CD_008FEE20 {
 
 
 
-struct C_00864090 : CD_008FEE20 {
-    virtual ~C_00864090() {}
+struct EnmEggFighterShield_CStateMove : CD_008FEE20 {
+    virtual ~EnmEggFighterShield_CStateMove() {}
 };
 
-struct C_00864030 : C_00864090 {
-    virtual ~C_00864030();
+struct EnmEggFighterShield_CStateMidairAppear : EnmEggFighterShield_CStateMove {
+    virtual ~EnmEggFighterShield_CStateMidairAppear();
 };
-C_00864030::~C_00864030() {}
+EnmEggFighterShield_CStateMidairAppear::~EnmEggFighterShield_CStateMidairAppear() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008FF560 (112 bytes) */
 #if FAMILY_INSTANCE == 270
-// Family template: MW C++ virtual destructor of C_008640C0 (vtable 008640C0) : C_00863DF0 (vtable 00863DF0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterShield_CStateIdle (vtable 008640C0) : CStateMachine_EnmEggFighterShield_CState (vtable 00863DF0, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008640C0Fv
+// SYMBOL: __dt__30EnmEggFighterShield_CStateIdleFv
 #include "common.h"
 
 
@@ -6766,22 +6766,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00863DF0 : CD_008DEE60 {
-    virtual ~C_00863DF0() {}
+struct CStateMachine_EnmEggFighterShield_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterShield_CState() {}
 };
 
-struct C_008640C0 : C_00863DF0 {
-    virtual ~C_008640C0();
+struct EnmEggFighterShield_CStateIdle : CStateMachine_EnmEggFighterShield_CState {
+    virtual ~EnmEggFighterShield_CStateIdle();
 };
-C_008640C0::~C_008640C0() {}
+EnmEggFighterShield_CStateIdle::~EnmEggFighterShield_CStateIdle() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008FF5D0 (112 bytes) */
 #if FAMILY_INSTANCE == 271
-// Family template: MW C++ virtual destructor of C_008640F0 (vtable 008640F0) : C_00863DF0 (vtable 00863DF0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterShield_CStateStandby (vtable 008640F0) : CStateMachine_EnmEggFighterShield_CState (vtable 00863DF0, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008640F0Fv
+// SYMBOL: __dt__33EnmEggFighterShield_CStateStandbyFv
 #include "common.h"
 
 
@@ -6791,22 +6791,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00863DF0 : CD_008DEE60 {
-    virtual ~C_00863DF0() {}
+struct CStateMachine_EnmEggFighterShield_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterShield_CState() {}
 };
 
-struct C_008640F0 : C_00863DF0 {
-    virtual ~C_008640F0();
+struct EnmEggFighterShield_CStateStandby : CStateMachine_EnmEggFighterShield_CState {
+    virtual ~EnmEggFighterShield_CStateStandby();
 };
-C_008640F0::~C_008640F0() {}
+EnmEggFighterShield_CStateStandby::~EnmEggFighterShield_CStateStandby() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00904AF0 (112 bytes) */
 #if FAMILY_INSTANCE == 272
-// Family template: MW C++ virtual destructor of C_00864490 (vtable 00864490) : C_008644C0 (vtable 008644C0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterSpring_CStateBlowEnd (vtable 00864490) : CStateMachine_EnmEggFighterSpring_CState (vtable 008644C0, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00864490Fv
+// SYMBOL: __dt__33EnmEggFighterSpring_CStateBlowEndFv
 #include "common.h"
 
 
@@ -6816,22 +6816,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_008644C0 : CD_008DEE60 {
-    virtual ~C_008644C0() {}
+struct CStateMachine_EnmEggFighterSpring_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterSpring_CState() {}
 };
 
-struct C_00864490 : C_008644C0 {
-    virtual ~C_00864490();
+struct EnmEggFighterSpring_CStateBlowEnd : CStateMachine_EnmEggFighterSpring_CState {
+    virtual ~EnmEggFighterSpring_CStateBlowEnd();
 };
-C_00864490::~C_00864490() {}
+EnmEggFighterSpring_CStateBlowEnd::~EnmEggFighterSpring_CStateBlowEnd() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00904C10 (112 bytes) */
 #if FAMILY_INSTANCE == 273
-// Family template: MW C++ virtual destructor of C_008644F0 (vtable 008644F0) : C_00864640 (vtable 00864640, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterSpring_CStateBlow (vtable 008644F0) : EnmEggFighterSpring_CStateMove (vtable 00864640, inline empty
 // destructor) : CD_00904B60 (destructor out of line at 00904B60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008644F0Fv
+// SYMBOL: __dt__30EnmEggFighterSpring_CStateBlowFv
 #include "common.h"
 
 
@@ -6841,22 +6841,22 @@ struct CD_00904B60 {
 
 
 
-struct C_00864640 : CD_00904B60 {
-    virtual ~C_00864640() {}
+struct EnmEggFighterSpring_CStateMove : CD_00904B60 {
+    virtual ~EnmEggFighterSpring_CStateMove() {}
 };
 
-struct C_008644F0 : C_00864640 {
-    virtual ~C_008644F0();
+struct EnmEggFighterSpring_CStateBlow : EnmEggFighterSpring_CStateMove {
+    virtual ~EnmEggFighterSpring_CStateBlow();
 };
-C_008644F0::~C_008644F0() {}
+EnmEggFighterSpring_CStateBlow::~EnmEggFighterSpring_CStateBlow() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00904C80 (112 bytes) */
 #if FAMILY_INSTANCE == 274
-// Family template: MW C++ virtual destructor of C_00864520 (vtable 00864520) : C_008644C0 (vtable 008644C0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterSpring_CStateKnockBack (vtable 00864520) : CStateMachine_EnmEggFighterSpring_CState (vtable 008644C0, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00864520Fv
+// SYMBOL: __dt__35EnmEggFighterSpring_CStateKnockBackFv
 #include "common.h"
 
 
@@ -6866,22 +6866,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_008644C0 : CD_008DEE60 {
-    virtual ~C_008644C0() {}
+struct CStateMachine_EnmEggFighterSpring_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterSpring_CState() {}
 };
 
-struct C_00864520 : C_008644C0 {
-    virtual ~C_00864520();
+struct EnmEggFighterSpring_CStateKnockBack : CStateMachine_EnmEggFighterSpring_CState {
+    virtual ~EnmEggFighterSpring_CStateKnockBack();
 };
-C_00864520::~C_00864520() {}
+EnmEggFighterSpring_CStateKnockBack::~EnmEggFighterSpring_CStateKnockBack() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00904CF0 (112 bytes) */
 #if FAMILY_INSTANCE == 275
-// Family template: MW C++ virtual destructor of C_00864550 (vtable 00864550) : C_008644C0 (vtable 008644C0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterSpring_CStateGuardIdle (vtable 00864550) : CStateMachine_EnmEggFighterSpring_CState (vtable 008644C0, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00864550Fv
+// SYMBOL: __dt__35EnmEggFighterSpring_CStateGuardIdleFv
 #include "common.h"
 
 
@@ -6891,22 +6891,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_008644C0 : CD_008DEE60 {
-    virtual ~C_008644C0() {}
+struct CStateMachine_EnmEggFighterSpring_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterSpring_CState() {}
 };
 
-struct C_00864550 : C_008644C0 {
-    virtual ~C_00864550();
+struct EnmEggFighterSpring_CStateGuardIdle : CStateMachine_EnmEggFighterSpring_CState {
+    virtual ~EnmEggFighterSpring_CStateGuardIdle();
 };
-C_00864550::~C_00864550() {}
+EnmEggFighterSpring_CStateGuardIdle::~EnmEggFighterSpring_CStateGuardIdle() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00904D60 (112 bytes) */
 #if FAMILY_INSTANCE == 276
-// Family template: MW C++ virtual destructor of C_00864580 (vtable 00864580) : C_008644C0 (vtable 008644C0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterSpring_CStateGuard (vtable 00864580) : CStateMachine_EnmEggFighterSpring_CState (vtable 008644C0, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00864580Fv
+// SYMBOL: __dt__31EnmEggFighterSpring_CStateGuardFv
 #include "common.h"
 
 
@@ -6916,22 +6916,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_008644C0 : CD_008DEE60 {
-    virtual ~C_008644C0() {}
+struct CStateMachine_EnmEggFighterSpring_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterSpring_CState() {}
 };
 
-struct C_00864580 : C_008644C0 {
-    virtual ~C_00864580();
+struct EnmEggFighterSpring_CStateGuard : CStateMachine_EnmEggFighterSpring_CState {
+    virtual ~EnmEggFighterSpring_CStateGuard();
 };
-C_00864580::~C_00864580() {}
+EnmEggFighterSpring_CStateGuard::~EnmEggFighterSpring_CStateGuard() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00904E50 (112 bytes) */
 #if FAMILY_INSTANCE == 277
-// Family template: MW C++ virtual destructor of C_00864640 (vtable 00864640) : C_008644C0 (vtable 008644C0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterSpring_CStateMove (vtable 00864640) : CStateMachine_EnmEggFighterSpring_CState (vtable 008644C0, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00864640Fv
+// SYMBOL: __dt__30EnmEggFighterSpring_CStateMoveFv
 #include "common.h"
 
 
@@ -6941,22 +6941,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_008644C0 : CD_008DEE60 {
-    virtual ~C_008644C0() {}
+struct CStateMachine_EnmEggFighterSpring_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterSpring_CState() {}
 };
 
-struct C_00864640 : C_008644C0 {
-    virtual ~C_00864640();
+struct EnmEggFighterSpring_CStateMove : CStateMachine_EnmEggFighterSpring_CState {
+    virtual ~EnmEggFighterSpring_CStateMove();
 };
-C_00864640::~C_00864640() {}
+EnmEggFighterSpring_CStateMove::~EnmEggFighterSpring_CStateMove() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00904EC0 (112 bytes) */
 #if FAMILY_INSTANCE == 278
-// Family template: MW C++ virtual destructor of C_008645E0 (vtable 008645E0) : C_00864640 (vtable 00864640, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterSpring_CStateMidairAppear (vtable 008645E0) : EnmEggFighterSpring_CStateMove (vtable 00864640, inline empty
 // destructor) : CD_00904B60 (destructor out of line at 00904B60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008645E0Fv
+// SYMBOL: __dt__38EnmEggFighterSpring_CStateMidairAppearFv
 #include "common.h"
 
 
@@ -6966,22 +6966,22 @@ struct CD_00904B60 {
 
 
 
-struct C_00864640 : CD_00904B60 {
-    virtual ~C_00864640() {}
+struct EnmEggFighterSpring_CStateMove : CD_00904B60 {
+    virtual ~EnmEggFighterSpring_CStateMove() {}
 };
 
-struct C_008645E0 : C_00864640 {
-    virtual ~C_008645E0();
+struct EnmEggFighterSpring_CStateMidairAppear : EnmEggFighterSpring_CStateMove {
+    virtual ~EnmEggFighterSpring_CStateMidairAppear();
 };
-C_008645E0::~C_008645E0() {}
+EnmEggFighterSpring_CStateMidairAppear::~EnmEggFighterSpring_CStateMidairAppear() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00904FC0 (112 bytes) */
 #if FAMILY_INSTANCE == 279
-// Family template: MW C++ virtual destructor of C_00864670 (vtable 00864670) : C_008644C0 (vtable 008644C0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterSpring_CStateIdle (vtable 00864670) : CStateMachine_EnmEggFighterSpring_CState (vtable 008644C0, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00864670Fv
+// SYMBOL: __dt__30EnmEggFighterSpring_CStateIdleFv
 #include "common.h"
 
 
@@ -6991,22 +6991,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_008644C0 : CD_008DEE60 {
-    virtual ~C_008644C0() {}
+struct CStateMachine_EnmEggFighterSpring_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterSpring_CState() {}
 };
 
-struct C_00864670 : C_008644C0 {
-    virtual ~C_00864670();
+struct EnmEggFighterSpring_CStateIdle : CStateMachine_EnmEggFighterSpring_CState {
+    virtual ~EnmEggFighterSpring_CStateIdle();
 };
-C_00864670::~C_00864670() {}
+EnmEggFighterSpring_CStateIdle::~EnmEggFighterSpring_CStateIdle() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00905030 (112 bytes) */
 #if FAMILY_INSTANCE == 280
-// Family template: MW C++ virtual destructor of C_008646A0 (vtable 008646A0) : C_008644C0 (vtable 008644C0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterSpring_CStateStandby (vtable 008646A0) : CStateMachine_EnmEggFighterSpring_CState (vtable 008644C0, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008646A0Fv
+// SYMBOL: __dt__33EnmEggFighterSpring_CStateStandbyFv
 #include "common.h"
 
 
@@ -7016,22 +7016,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_008644C0 : CD_008DEE60 {
-    virtual ~C_008644C0() {}
+struct CStateMachine_EnmEggFighterSpring_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterSpring_CState() {}
 };
 
-struct C_008646A0 : C_008644C0 {
-    virtual ~C_008646A0();
+struct EnmEggFighterSpring_CStateStandby : CStateMachine_EnmEggFighterSpring_CState {
+    virtual ~EnmEggFighterSpring_CStateStandby();
 };
-C_008646A0::~C_008646A0() {}
+EnmEggFighterSpring_CStateStandby::~EnmEggFighterSpring_CStateStandby() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090AE70 (112 bytes) */
 #if FAMILY_INSTANCE == 281
-// Family template: MW C++ virtual destructor of C_00864940 (vtable 00864940) : C_00864970 (vtable 00864970, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterSword_CStateBlowEnd (vtable 00864940) : CStateMachine_EnmEggFighterSword_CState (vtable 00864970, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00864940Fv
+// SYMBOL: __dt__32EnmEggFighterSword_CStateBlowEndFv
 #include "common.h"
 
 
@@ -7041,22 +7041,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00864970 : CD_008DEE60 {
-    virtual ~C_00864970() {}
+struct CStateMachine_EnmEggFighterSword_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterSword_CState() {}
 };
 
-struct C_00864940 : C_00864970 {
-    virtual ~C_00864940();
+struct EnmEggFighterSword_CStateBlowEnd : CStateMachine_EnmEggFighterSword_CState {
+    virtual ~EnmEggFighterSword_CStateBlowEnd();
 };
-C_00864940::~C_00864940() {}
+EnmEggFighterSword_CStateBlowEnd::~EnmEggFighterSword_CStateBlowEnd() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090AF90 (112 bytes) */
 #if FAMILY_INSTANCE == 282
-// Family template: MW C++ virtual destructor of C_008649A0 (vtable 008649A0) : C_00864BE0 (vtable 00864BE0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterSword_CStateBlow (vtable 008649A0) : EnmEggFighterSword_CStateMove (vtable 00864BE0, inline empty
 // destructor) : CD_0090AEE0 (destructor out of line at 0090AEE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008649A0Fv
+// SYMBOL: __dt__29EnmEggFighterSword_CStateBlowFv
 #include "common.h"
 
 
@@ -7066,22 +7066,22 @@ struct CD_0090AEE0 {
 
 
 
-struct C_00864BE0 : CD_0090AEE0 {
-    virtual ~C_00864BE0() {}
+struct EnmEggFighterSword_CStateMove : CD_0090AEE0 {
+    virtual ~EnmEggFighterSword_CStateMove() {}
 };
 
-struct C_008649A0 : C_00864BE0 {
-    virtual ~C_008649A0();
+struct EnmEggFighterSword_CStateBlow : EnmEggFighterSword_CStateMove {
+    virtual ~EnmEggFighterSword_CStateBlow();
 };
-C_008649A0::~C_008649A0() {}
+EnmEggFighterSword_CStateBlow::~EnmEggFighterSword_CStateBlow() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090B000 (112 bytes) */
 #if FAMILY_INSTANCE == 283
-// Family template: MW C++ virtual destructor of C_008649D0 (vtable 008649D0) : C_00864970 (vtable 00864970, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterSword_CStateDamage (vtable 008649D0) : CStateMachine_EnmEggFighterSword_CState (vtable 00864970, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008649D0Fv
+// SYMBOL: __dt__31EnmEggFighterSword_CStateDamageFv
 #include "common.h"
 
 
@@ -7091,22 +7091,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00864970 : CD_008DEE60 {
-    virtual ~C_00864970() {}
+struct CStateMachine_EnmEggFighterSword_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterSword_CState() {}
 };
 
-struct C_008649D0 : C_00864970 {
-    virtual ~C_008649D0();
+struct EnmEggFighterSword_CStateDamage : CStateMachine_EnmEggFighterSword_CState {
+    virtual ~EnmEggFighterSword_CStateDamage();
 };
-C_008649D0::~C_008649D0() {}
+EnmEggFighterSword_CStateDamage::~EnmEggFighterSword_CStateDamage() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090B070 (112 bytes) */
 #if FAMILY_INSTANCE == 284
-// Family template: MW C++ virtual destructor of C_00864A00 (vtable 00864A00) : C_00864970 (vtable 00864970, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterSword_CStateGuard (vtable 00864A00) : CStateMachine_EnmEggFighterSword_CState (vtable 00864970, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00864A00Fv
+// SYMBOL: __dt__30EnmEggFighterSword_CStateGuardFv
 #include "common.h"
 
 
@@ -7116,22 +7116,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00864970 : CD_008DEE60 {
-    virtual ~C_00864970() {}
+struct CStateMachine_EnmEggFighterSword_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterSword_CState() {}
 };
 
-struct C_00864A00 : C_00864970 {
-    virtual ~C_00864A00();
+struct EnmEggFighterSword_CStateGuard : CStateMachine_EnmEggFighterSword_CState {
+    virtual ~EnmEggFighterSword_CStateGuard();
 };
-C_00864A00::~C_00864A00() {}
+EnmEggFighterSword_CStateGuard::~EnmEggFighterSword_CStateGuard() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090B0E0 (112 bytes) */
 #if FAMILY_INSTANCE == 285
-// Family template: MW C++ virtual destructor of C_00864A30 (vtable 00864A30) : C_00864970 (vtable 00864970, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterSword_CStateAttackEndWait (vtable 00864A30) : CStateMachine_EnmEggFighterSword_CState (vtable 00864970, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00864A30Fv
+// SYMBOL: __dt__38EnmEggFighterSword_CStateAttackEndWaitFv
 #include "common.h"
 
 
@@ -7141,22 +7141,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00864970 : CD_008DEE60 {
-    virtual ~C_00864970() {}
+struct CStateMachine_EnmEggFighterSword_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterSword_CState() {}
 };
 
-struct C_00864A30 : C_00864970 {
-    virtual ~C_00864A30();
+struct EnmEggFighterSword_CStateAttackEndWait : CStateMachine_EnmEggFighterSword_CState {
+    virtual ~EnmEggFighterSword_CStateAttackEndWait();
 };
-C_00864A30::~C_00864A30() {}
+EnmEggFighterSword_CStateAttackEndWait::~EnmEggFighterSword_CStateAttackEndWait() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090B150 (112 bytes) */
 #if FAMILY_INSTANCE == 286
-// Family template: MW C++ virtual destructor of C_00864A60 (vtable 00864A60) : C_00864970 (vtable 00864970, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterSword_CStateAttack (vtable 00864A60) : CStateMachine_EnmEggFighterSword_CState (vtable 00864970, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00864A60Fv
+// SYMBOL: __dt__31EnmEggFighterSword_CStateAttackFv
 #include "common.h"
 
 
@@ -7166,22 +7166,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00864970 : CD_008DEE60 {
-    virtual ~C_00864970() {}
+struct CStateMachine_EnmEggFighterSword_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterSword_CState() {}
 };
 
-struct C_00864A60 : C_00864970 {
-    virtual ~C_00864A60();
+struct EnmEggFighterSword_CStateAttack : CStateMachine_EnmEggFighterSword_CState {
+    virtual ~EnmEggFighterSword_CStateAttack();
 };
-C_00864A60::~C_00864A60() {}
+EnmEggFighterSword_CStateAttack::~EnmEggFighterSword_CStateAttack() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090B1C0 (112 bytes) */
 #if FAMILY_INSTANCE == 287
-// Family template: MW C++ virtual destructor of C_00864A90 (vtable 00864A90) : C_00864BE0 (vtable 00864BE0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterSword_CStateReturn (vtable 00864A90) : EnmEggFighterSword_CStateMove (vtable 00864BE0, inline empty
 // destructor) : CD_0090AEE0 (destructor out of line at 0090AEE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00864A90Fv
+// SYMBOL: __dt__31EnmEggFighterSword_CStateReturnFv
 #include "common.h"
 
 
@@ -7191,22 +7191,22 @@ struct CD_0090AEE0 {
 
 
 
-struct C_00864BE0 : CD_0090AEE0 {
-    virtual ~C_00864BE0() {}
+struct EnmEggFighterSword_CStateMove : CD_0090AEE0 {
+    virtual ~EnmEggFighterSword_CStateMove() {}
 };
 
-struct C_00864A90 : C_00864BE0 {
-    virtual ~C_00864A90();
+struct EnmEggFighterSword_CStateReturn : EnmEggFighterSword_CStateMove {
+    virtual ~EnmEggFighterSword_CStateReturn();
 };
-C_00864A90::~C_00864A90() {}
+EnmEggFighterSword_CStateReturn::~EnmEggFighterSword_CStateReturn() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090B230 (112 bytes) */
 #if FAMILY_INSTANCE == 288
-// Family template: MW C++ virtual destructor of C_00864AC0 (vtable 00864AC0) : C_00864970 (vtable 00864970, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterSword_CStateSeek (vtable 00864AC0) : CStateMachine_EnmEggFighterSword_CState (vtable 00864970, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00864AC0Fv
+// SYMBOL: __dt__29EnmEggFighterSword_CStateSeekFv
 #include "common.h"
 
 
@@ -7216,22 +7216,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00864970 : CD_008DEE60 {
-    virtual ~C_00864970() {}
+struct CStateMachine_EnmEggFighterSword_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterSword_CState() {}
 };
 
-struct C_00864AC0 : C_00864970 {
-    virtual ~C_00864AC0();
+struct EnmEggFighterSword_CStateSeek : CStateMachine_EnmEggFighterSword_CState {
+    virtual ~EnmEggFighterSword_CStateSeek();
 };
-C_00864AC0::~C_00864AC0() {}
+EnmEggFighterSword_CStateSeek::~EnmEggFighterSword_CStateSeek() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090B440 (112 bytes) */
 #if FAMILY_INSTANCE == 289
-// Family template: MW C++ virtual destructor of C_00864BE0 (vtable 00864BE0) : C_00864970 (vtable 00864970, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterSword_CStateMove (vtable 00864BE0) : CStateMachine_EnmEggFighterSword_CState (vtable 00864970, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00864BE0Fv
+// SYMBOL: __dt__29EnmEggFighterSword_CStateMoveFv
 #include "common.h"
 
 
@@ -7241,22 +7241,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00864970 : CD_008DEE60 {
-    virtual ~C_00864970() {}
+struct CStateMachine_EnmEggFighterSword_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterSword_CState() {}
 };
 
-struct C_00864BE0 : C_00864970 {
-    virtual ~C_00864BE0();
+struct EnmEggFighterSword_CStateMove : CStateMachine_EnmEggFighterSword_CState {
+    virtual ~EnmEggFighterSword_CStateMove();
 };
-C_00864BE0::~C_00864BE0() {}
+EnmEggFighterSword_CStateMove::~EnmEggFighterSword_CStateMove() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090B4B0 (112 bytes) */
 #if FAMILY_INSTANCE == 290
-// Family template: MW C++ virtual destructor of C_00864B80 (vtable 00864B80) : C_00864BE0 (vtable 00864BE0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterSword_CStateMidairAppear (vtable 00864B80) : EnmEggFighterSword_CStateMove (vtable 00864BE0, inline empty
 // destructor) : CD_0090AEE0 (destructor out of line at 0090AEE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00864B80Fv
+// SYMBOL: __dt__37EnmEggFighterSword_CStateMidairAppearFv
 #include "common.h"
 
 
@@ -7266,22 +7266,22 @@ struct CD_0090AEE0 {
 
 
 
-struct C_00864BE0 : CD_0090AEE0 {
-    virtual ~C_00864BE0() {}
+struct EnmEggFighterSword_CStateMove : CD_0090AEE0 {
+    virtual ~EnmEggFighterSword_CStateMove() {}
 };
 
-struct C_00864B80 : C_00864BE0 {
-    virtual ~C_00864B80();
+struct EnmEggFighterSword_CStateMidairAppear : EnmEggFighterSword_CStateMove {
+    virtual ~EnmEggFighterSword_CStateMidairAppear();
 };
-C_00864B80::~C_00864B80() {}
+EnmEggFighterSword_CStateMidairAppear::~EnmEggFighterSword_CStateMidairAppear() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090B5B0 (112 bytes) */
 #if FAMILY_INSTANCE == 291
-// Family template: MW C++ virtual destructor of C_00864C10 (vtable 00864C10) : C_00864970 (vtable 00864970, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterSword_CStateIdle (vtable 00864C10) : CStateMachine_EnmEggFighterSword_CState (vtable 00864970, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00864C10Fv
+// SYMBOL: __dt__29EnmEggFighterSword_CStateIdleFv
 #include "common.h"
 
 
@@ -7291,22 +7291,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00864970 : CD_008DEE60 {
-    virtual ~C_00864970() {}
+struct CStateMachine_EnmEggFighterSword_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterSword_CState() {}
 };
 
-struct C_00864C10 : C_00864970 {
-    virtual ~C_00864C10();
+struct EnmEggFighterSword_CStateIdle : CStateMachine_EnmEggFighterSword_CState {
+    virtual ~EnmEggFighterSword_CStateIdle();
 };
-C_00864C10::~C_00864C10() {}
+EnmEggFighterSword_CStateIdle::~EnmEggFighterSword_CStateIdle() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090B620 (112 bytes) */
 #if FAMILY_INSTANCE == 292
-// Family template: MW C++ virtual destructor of C_00864C40 (vtable 00864C40) : C_00864970 (vtable 00864970, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterSword_CStateStandby (vtable 00864C40) : CStateMachine_EnmEggFighterSword_CState (vtable 00864970, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00864C40Fv
+// SYMBOL: __dt__32EnmEggFighterSword_CStateStandbyFv
 #include "common.h"
 
 
@@ -7316,22 +7316,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00864970 : CD_008DEE60 {
-    virtual ~C_00864970() {}
+struct CStateMachine_EnmEggFighterSword_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterSword_CState() {}
 };
 
-struct C_00864C40 : C_00864970 {
-    virtual ~C_00864C40();
+struct EnmEggFighterSword_CStateStandby : CStateMachine_EnmEggFighterSword_CState {
+    virtual ~EnmEggFighterSword_CStateStandby();
 };
-C_00864C40::~C_00864C40() {}
+EnmEggFighterSword_CStateStandby::~EnmEggFighterSword_CStateStandby() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0092EC10 (112 bytes) */
 #if FAMILY_INSTANCE == 293
-// Family template: MW C++ virtual destructor of C_00865930 (vtable 00865930) : C_00865960 (vtable 00865960, inline empty
+// Family template: MW C++ virtual destructor of EnmEggShackle_CStateBurst (vtable 00865930) : CStateMachine_EnmEggShackle_CState (vtable 00865960, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00865930Fv
+// SYMBOL: __dt__25EnmEggShackle_CStateBurstFv
 #include "common.h"
 
 
@@ -7341,22 +7341,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00865960 : CD_008DEE60 {
-    virtual ~C_00865960() {}
+struct CStateMachine_EnmEggShackle_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggShackle_CState() {}
 };
 
-struct C_00865930 : C_00865960 {
-    virtual ~C_00865930();
+struct EnmEggShackle_CStateBurst : CStateMachine_EnmEggShackle_CState {
+    virtual ~EnmEggShackle_CStateBurst();
 };
-C_00865930::~C_00865930() {}
+EnmEggShackle_CStateBurst::~EnmEggShackle_CStateBurst() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0092ED90 (112 bytes) */
 #if FAMILY_INSTANCE == 294
-// Family template: MW C++ virtual destructor of C_008659C0 (vtable 008659C0) : C_00865960 (vtable 00865960, inline empty
+// Family template: MW C++ virtual destructor of EnmEggShackle_CStateDrop (vtable 008659C0) : CStateMachine_EnmEggShackle_CState (vtable 00865960, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008659C0Fv
+// SYMBOL: __dt__24EnmEggShackle_CStateDropFv
 #include "common.h"
 
 
@@ -7366,22 +7366,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00865960 : CD_008DEE60 {
-    virtual ~C_00865960() {}
+struct CStateMachine_EnmEggShackle_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggShackle_CState() {}
 };
 
-struct C_008659C0 : C_00865960 {
-    virtual ~C_008659C0();
+struct EnmEggShackle_CStateDrop : CStateMachine_EnmEggShackle_CState {
+    virtual ~EnmEggShackle_CStateDrop();
 };
-C_008659C0::~C_008659C0() {}
+EnmEggShackle_CStateDrop::~EnmEggShackle_CStateDrop() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0092EE00 (112 bytes) */
 #if FAMILY_INSTANCE == 295
-// Family template: MW C++ virtual destructor of C_008659F0 (vtable 008659F0) : C_00865960 (vtable 00865960, inline empty
+// Family template: MW C++ virtual destructor of EnmEggShackle_CStateShackle (vtable 008659F0) : CStateMachine_EnmEggShackle_CState (vtable 00865960, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008659F0Fv
+// SYMBOL: __dt__27EnmEggShackle_CStateShackleFv
 #include "common.h"
 
 
@@ -7391,22 +7391,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00865960 : CD_008DEE60 {
-    virtual ~C_00865960() {}
+struct CStateMachine_EnmEggShackle_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggShackle_CState() {}
 };
 
-struct C_008659F0 : C_00865960 {
-    virtual ~C_008659F0();
+struct EnmEggShackle_CStateShackle : CStateMachine_EnmEggShackle_CState {
+    virtual ~EnmEggShackle_CStateShackle();
 };
-C_008659F0::~C_008659F0() {}
+EnmEggShackle_CStateShackle::~EnmEggShackle_CStateShackle() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0092EE70 (112 bytes) */
 #if FAMILY_INSTANCE == 296
-// Family template: MW C++ virtual destructor of C_00865A20 (vtable 00865A20) : C_00865960 (vtable 00865960, inline empty
+// Family template: MW C++ virtual destructor of EnmEggShackle_CStateIdle (vtable 00865A20) : CStateMachine_EnmEggShackle_CState (vtable 00865960, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00865A20Fv
+// SYMBOL: __dt__24EnmEggShackle_CStateIdleFv
 #include "common.h"
 
 
@@ -7416,22 +7416,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00865960 : CD_008DEE60 {
-    virtual ~C_00865960() {}
+struct CStateMachine_EnmEggShackle_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggShackle_CState() {}
 };
 
-struct C_00865A20 : C_00865960 {
-    virtual ~C_00865A20();
+struct EnmEggShackle_CStateIdle : CStateMachine_EnmEggShackle_CState {
+    virtual ~EnmEggShackle_CStateIdle();
 };
-C_00865A20::~C_00865A20() {}
+EnmEggShackle_CStateIdle::~EnmEggShackle_CStateIdle() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0092EEE0 (112 bytes) */
 #if FAMILY_INSTANCE == 297
-// Family template: MW C++ virtual destructor of C_00865A50 (vtable 00865A50) : C_00865960 (vtable 00865960, inline empty
+// Family template: MW C++ virtual destructor of EnmEggShackle_CStateAppear (vtable 00865A50) : CStateMachine_EnmEggShackle_CState (vtable 00865960, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00865A50Fv
+// SYMBOL: __dt__26EnmEggShackle_CStateAppearFv
 #include "common.h"
 
 
@@ -7441,22 +7441,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00865960 : CD_008DEE60 {
-    virtual ~C_00865960() {}
+struct CStateMachine_EnmEggShackle_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggShackle_CState() {}
 };
 
-struct C_00865A50 : C_00865960 {
-    virtual ~C_00865A50();
+struct EnmEggShackle_CStateAppear : CStateMachine_EnmEggShackle_CState {
+    virtual ~EnmEggShackle_CStateAppear();
 };
-C_00865A50::~C_00865A50() {}
+EnmEggShackle_CStateAppear::~EnmEggShackle_CStateAppear() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0092EF50 (112 bytes) */
 #if FAMILY_INSTANCE == 298
-// Family template: MW C++ virtual destructor of C_00865A80 (vtable 00865A80) : C_00865960 (vtable 00865960, inline empty
+// Family template: MW C++ virtual destructor of EnmEggShackle_CStateStandby (vtable 00865A80) : CStateMachine_EnmEggShackle_CState (vtable 00865960, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00865A80Fv
+// SYMBOL: __dt__27EnmEggShackle_CStateStandbyFv
 #include "common.h"
 
 
@@ -7466,22 +7466,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00865960 : CD_008DEE60 {
-    virtual ~C_00865960() {}
+struct CStateMachine_EnmEggShackle_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggShackle_CState() {}
 };
 
-struct C_00865A80 : C_00865960 {
-    virtual ~C_00865A80();
+struct EnmEggShackle_CStateStandby : CStateMachine_EnmEggShackle_CState {
+    virtual ~EnmEggShackle_CStateStandby();
 };
-C_00865A80::~C_00865A80() {}
+EnmEggShackle_CStateStandby::~EnmEggShackle_CStateStandby() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00935020 (112 bytes) */
 #if FAMILY_INSTANCE == 299
-// Family template: MW C++ virtual destructor of C_00865D70 (vtable 00865D70) : C_00865DA0 (vtable 00865DA0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterMissile_CStateBlowEnd (vtable 00865D70) : CStateMachine_EnmEggFighterMissile_CState (vtable 00865DA0, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00865D70Fv
+// SYMBOL: __dt__34EnmEggFighterMissile_CStateBlowEndFv
 #include "common.h"
 
 
@@ -7491,22 +7491,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00865DA0 : CD_008DEE60 {
-    virtual ~C_00865DA0() {}
+struct CStateMachine_EnmEggFighterMissile_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterMissile_CState() {}
 };
 
-struct C_00865D70 : C_00865DA0 {
-    virtual ~C_00865D70();
+struct EnmEggFighterMissile_CStateBlowEnd : CStateMachine_EnmEggFighterMissile_CState {
+    virtual ~EnmEggFighterMissile_CStateBlowEnd();
 };
-C_00865D70::~C_00865D70() {}
+EnmEggFighterMissile_CStateBlowEnd::~EnmEggFighterMissile_CStateBlowEnd() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00935140 (112 bytes) */
 #if FAMILY_INSTANCE == 300
-// Family template: MW C++ virtual destructor of C_00865DD0 (vtable 00865DD0) : C_00865DA0 (vtable 00865DA0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterMissile_CStateBlow (vtable 00865DD0) : CStateMachine_EnmEggFighterMissile_CState (vtable 00865DA0, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00865DD0Fv
+// SYMBOL: __dt__31EnmEggFighterMissile_CStateBlowFv
 #include "common.h"
 
 
@@ -7516,22 +7516,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00865DA0 : CD_008DEE60 {
-    virtual ~C_00865DA0() {}
+struct CStateMachine_EnmEggFighterMissile_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterMissile_CState() {}
 };
 
-struct C_00865DD0 : C_00865DA0 {
-    virtual ~C_00865DD0();
+struct EnmEggFighterMissile_CStateBlow : CStateMachine_EnmEggFighterMissile_CState {
+    virtual ~EnmEggFighterMissile_CStateBlow();
 };
-C_00865DD0::~C_00865DD0() {}
+EnmEggFighterMissile_CStateBlow::~EnmEggFighterMissile_CStateBlow() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00935260 (112 bytes) */
 #if FAMILY_INSTANCE == 301
-// Family template: MW C++ virtual destructor of C_00865E30 (vtable 00865E30) : C_00865DA0 (vtable 00865DA0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterMissile_CStateAttack (vtable 00865E30) : CStateMachine_EnmEggFighterMissile_CState (vtable 00865DA0, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00865E30Fv
+// SYMBOL: __dt__33EnmEggFighterMissile_CStateAttackFv
 #include "common.h"
 
 
@@ -7541,22 +7541,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00865DA0 : CD_008DEE60 {
-    virtual ~C_00865DA0() {}
+struct CStateMachine_EnmEggFighterMissile_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterMissile_CState() {}
 };
 
-struct C_00865E30 : C_00865DA0 {
-    virtual ~C_00865E30();
+struct EnmEggFighterMissile_CStateAttack : CStateMachine_EnmEggFighterMissile_CState {
+    virtual ~EnmEggFighterMissile_CStateAttack();
 };
-C_00865E30::~C_00865E30() {}
+EnmEggFighterMissile_CStateAttack::~EnmEggFighterMissile_CStateAttack() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x009352D0 (112 bytes) */
 #if FAMILY_INSTANCE == 302
-// Family template: MW C++ virtual destructor of C_00865E60 (vtable 00865E60) : C_00865DA0 (vtable 00865DA0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterMissile_CStateTurn (vtable 00865E60) : CStateMachine_EnmEggFighterMissile_CState (vtable 00865DA0, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00865E60Fv
+// SYMBOL: __dt__31EnmEggFighterMissile_CStateTurnFv
 #include "common.h"
 
 
@@ -7566,22 +7566,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00865DA0 : CD_008DEE60 {
-    virtual ~C_00865DA0() {}
+struct CStateMachine_EnmEggFighterMissile_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterMissile_CState() {}
 };
 
-struct C_00865E60 : C_00865DA0 {
-    virtual ~C_00865E60();
+struct EnmEggFighterMissile_CStateTurn : CStateMachine_EnmEggFighterMissile_CState {
+    virtual ~EnmEggFighterMissile_CStateTurn();
 };
-C_00865E60::~C_00865E60() {}
+EnmEggFighterMissile_CStateTurn::~EnmEggFighterMissile_CStateTurn() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x009353D0 (112 bytes) */
 #if FAMILY_INSTANCE == 303
-// Family template: MW C++ virtual destructor of C_00865EC0 (vtable 00865EC0) : C_00865DA0 (vtable 00865DA0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterMissile_CStateAppear (vtable 00865EC0) : CStateMachine_EnmEggFighterMissile_CState (vtable 00865DA0, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00865EC0Fv
+// SYMBOL: __dt__33EnmEggFighterMissile_CStateAppearFv
 #include "common.h"
 
 
@@ -7591,22 +7591,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00865DA0 : CD_008DEE60 {
-    virtual ~C_00865DA0() {}
+struct CStateMachine_EnmEggFighterMissile_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterMissile_CState() {}
 };
 
-struct C_00865EC0 : C_00865DA0 {
-    virtual ~C_00865EC0();
+struct EnmEggFighterMissile_CStateAppear : CStateMachine_EnmEggFighterMissile_CState {
+    virtual ~EnmEggFighterMissile_CStateAppear();
 };
-C_00865EC0::~C_00865EC0() {}
+EnmEggFighterMissile_CStateAppear::~EnmEggFighterMissile_CStateAppear() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00935440 (112 bytes) */
 #if FAMILY_INSTANCE == 304
-// Family template: MW C++ virtual destructor of C_00865EF0 (vtable 00865EF0) : C_00865DA0 (vtable 00865DA0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFighterMissile_CStateStandby (vtable 00865EF0) : CStateMachine_EnmEggFighterMissile_CState (vtable 00865DA0, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00865EF0Fv
+// SYMBOL: __dt__34EnmEggFighterMissile_CStateStandbyFv
 #include "common.h"
 
 
@@ -7616,22 +7616,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_00865DA0 : CD_008DEE60 {
-    virtual ~C_00865DA0() {}
+struct CStateMachine_EnmEggFighterMissile_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterMissile_CState() {}
 };
 
-struct C_00865EF0 : C_00865DA0 {
-    virtual ~C_00865EF0();
+struct EnmEggFighterMissile_CStateStandby : CStateMachine_EnmEggFighterMissile_CState {
+    virtual ~EnmEggFighterMissile_CStateStandby();
 };
-C_00865EF0::~C_00865EF0() {}
+EnmEggFighterMissile_CStateStandby::~EnmEggFighterMissile_CStateStandby() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0093B2D0 (112 bytes) */
 #if FAMILY_INSTANCE == 305
-// Family template: MW C++ virtual destructor of C_00866290 (vtable 00866290) : C_008629E0 (vtable 008629E0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggTyphoon_CStateAttack (vtable 00866290) : CStateMachine_EnmEggTyphoon_CState (vtable 008629E0, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00866290Fv
+// SYMBOL: __dt__26EnmEggTyphoon_CStateAttackFv
 #include "common.h"
 
 
@@ -7641,22 +7641,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_008629E0 : CD_008DEE60 {
-    virtual ~C_008629E0() {}
+struct CStateMachine_EnmEggTyphoon_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggTyphoon_CState() {}
 };
 
-struct C_00866290 : C_008629E0 {
-    virtual ~C_00866290();
+struct EnmEggTyphoon_CStateAttack : CStateMachine_EnmEggTyphoon_CState {
+    virtual ~EnmEggTyphoon_CStateAttack();
 };
-C_00866290::~C_00866290() {}
+EnmEggTyphoon_CStateAttack::~EnmEggTyphoon_CStateAttack() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0093B340 (112 bytes) */
 #if FAMILY_INSTANCE == 306
-// Family template: MW C++ virtual destructor of C_008662C0 (vtable 008662C0) : C_008629E0 (vtable 008629E0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggTyphoon_CStatePreAttack (vtable 008662C0) : CStateMachine_EnmEggTyphoon_CState (vtable 008629E0, inline empty
 // destructor) : CD_008DEE60 (destructor out of line at 008DEE60, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008662C0Fv
+// SYMBOL: __dt__29EnmEggTyphoon_CStatePreAttackFv
 #include "common.h"
 
 
@@ -7666,22 +7666,22 @@ struct CD_008DEE60 {
 
 
 
-struct C_008629E0 : CD_008DEE60 {
-    virtual ~C_008629E0() {}
+struct CStateMachine_EnmEggTyphoon_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggTyphoon_CState() {}
 };
 
-struct C_008662C0 : C_008629E0 {
-    virtual ~C_008662C0();
+struct EnmEggTyphoon_CStatePreAttack : CStateMachine_EnmEggTyphoon_CState {
+    virtual ~EnmEggTyphoon_CStatePreAttack();
 };
-C_008662C0::~C_008662C0() {}
+EnmEggTyphoon_CStatePreAttack::~EnmEggTyphoon_CStatePreAttack() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008E2F40 (112 bytes) */
 #if FAMILY_INSTANCE == 307
-// Family template: MW C++ virtual destructor of C_00866BB0 (vtable 00866BB0) : C_00866B50 (vtable 00866B50, inline empty
+// Family template: MW C++ virtual destructor of EnmDarkFloatNormal_CStateDeath (vtable 00866BB0) : CStateMachine_EnmDarkFloatNormal_CState (vtable 00866B50, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00866BB0Fv
+// SYMBOL: __dt__30EnmDarkFloatNormal_CStateDeathFv
 #include "common.h"
 
 
@@ -7691,22 +7691,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00866B50 : CD_008E2AE0 {
-    virtual ~C_00866B50() {}
+struct CStateMachine_EnmDarkFloatNormal_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmDarkFloatNormal_CState() {}
 };
 
-struct C_00866BB0 : C_00866B50 {
-    virtual ~C_00866BB0();
+struct EnmDarkFloatNormal_CStateDeath : CStateMachine_EnmDarkFloatNormal_CState {
+    virtual ~EnmDarkFloatNormal_CStateDeath();
 };
-C_00866BB0::~C_00866BB0() {}
+EnmDarkFloatNormal_CStateDeath::~EnmDarkFloatNormal_CStateDeath() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008E3180 (112 bytes) */
 #if FAMILY_INSTANCE == 308
-// Family template: MW C++ virtual destructor of C_00866C70 (vtable 00866C70) : C_00866B50 (vtable 00866B50, inline empty
+// Family template: MW C++ virtual destructor of EnmDarkFloatNormal_CStateIdle (vtable 00866C70) : CStateMachine_EnmDarkFloatNormal_CState (vtable 00866B50, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00866C70Fv
+// SYMBOL: __dt__29EnmDarkFloatNormal_CStateIdleFv
 #include "common.h"
 
 
@@ -7716,22 +7716,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00866B50 : CD_008E2AE0 {
-    virtual ~C_00866B50() {}
+struct CStateMachine_EnmDarkFloatNormal_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmDarkFloatNormal_CState() {}
 };
 
-struct C_00866C70 : C_00866B50 {
-    virtual ~C_00866C70();
+struct EnmDarkFloatNormal_CStateIdle : CStateMachine_EnmDarkFloatNormal_CState {
+    virtual ~EnmDarkFloatNormal_CStateIdle();
 };
-C_00866C70::~C_00866C70() {}
+EnmDarkFloatNormal_CStateIdle::~EnmDarkFloatNormal_CStateIdle() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008E32A0 (112 bytes) */
 #if FAMILY_INSTANCE == 309
-// Family template: MW C++ virtual destructor of C_00866CD0 (vtable 00866CD0) : C_00866B50 (vtable 00866B50, inline empty
+// Family template: MW C++ virtual destructor of EnmDarkFloatNormal_CStateSleep (vtable 00866CD0) : CStateMachine_EnmDarkFloatNormal_CState (vtable 00866B50, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00866CD0Fv
+// SYMBOL: __dt__30EnmDarkFloatNormal_CStateSleepFv
 #include "common.h"
 
 
@@ -7741,22 +7741,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00866B50 : CD_008E2AE0 {
-    virtual ~C_00866B50() {}
+struct CStateMachine_EnmDarkFloatNormal_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmDarkFloatNormal_CState() {}
 };
 
-struct C_00866CD0 : C_00866B50 {
-    virtual ~C_00866CD0();
+struct EnmDarkFloatNormal_CStateSleep : CStateMachine_EnmDarkFloatNormal_CState {
+    virtual ~EnmDarkFloatNormal_CStateSleep();
 };
-C_00866CD0::~C_00866CD0() {}
+EnmDarkFloatNormal_CStateSleep::~EnmDarkFloatNormal_CStateSleep() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008E6950 (112 bytes) */
 #if FAMILY_INSTANCE == 310
-// Family template: MW C++ virtual destructor of C_008672A0 (vtable 008672A0) : C_00866F90 (vtable 00866F90, inline empty
+// Family template: MW C++ virtual destructor of EnmDarkFloatCannon_CStateSleep (vtable 008672A0) : CStateMachine_EnmDarkFloatCannon_CState (vtable 00866F90, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008672A0Fv
+// SYMBOL: __dt__30EnmDarkFloatCannon_CStateSleepFv
 #include "common.h"
 
 
@@ -7766,22 +7766,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00866F90 : CD_008E2AE0 {
-    virtual ~C_00866F90() {}
+struct CStateMachine_EnmDarkFloatCannon_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmDarkFloatCannon_CState() {}
 };
 
-struct C_008672A0 : C_00866F90 {
-    virtual ~C_008672A0();
+struct EnmDarkFloatCannon_CStateSleep : CStateMachine_EnmDarkFloatCannon_CState {
+    virtual ~EnmDarkFloatCannon_CStateSleep();
 };
-C_008672A0::~C_008672A0() {}
+EnmDarkFloatCannon_CStateSleep::~EnmDarkFloatCannon_CStateSleep() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008E6DA0 (112 bytes) */
 #if FAMILY_INSTANCE == 311
-// Family template: MW C++ virtual destructor of C_00867240 (vtable 00867240) : C_00866F90 (vtable 00866F90, inline empty
+// Family template: MW C++ virtual destructor of EnmDarkFloatCannon_CStateIdle (vtable 00867240) : CStateMachine_EnmDarkFloatCannon_CState (vtable 00866F90, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00867240Fv
+// SYMBOL: __dt__29EnmDarkFloatCannon_CStateIdleFv
 #include "common.h"
 
 
@@ -7791,22 +7791,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00866F90 : CD_008E2AE0 {
-    virtual ~C_00866F90() {}
+struct CStateMachine_EnmDarkFloatCannon_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmDarkFloatCannon_CState() {}
 };
 
-struct C_00867240 : C_00866F90 {
-    virtual ~C_00867240();
+struct EnmDarkFloatCannon_CStateIdle : CStateMachine_EnmDarkFloatCannon_CState {
+    virtual ~EnmDarkFloatCannon_CStateIdle();
 };
-C_00867240::~C_00867240() {}
+EnmDarkFloatCannon_CStateIdle::~EnmDarkFloatCannon_CStateIdle() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008E7900 (112 bytes) */
 #if FAMILY_INSTANCE == 312
-// Family template: MW C++ virtual destructor of C_008671E0 (vtable 008671E0) : C_00866F90 (vtable 00866F90, inline empty
+// Family template: MW C++ virtual destructor of EnmDarkFloatCannon_CStateChase (vtable 008671E0) : CStateMachine_EnmDarkFloatCannon_CState (vtable 00866F90, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008671E0Fv
+// SYMBOL: __dt__30EnmDarkFloatCannon_CStateChaseFv
 #include "common.h"
 
 
@@ -7816,22 +7816,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00866F90 : CD_008E2AE0 {
-    virtual ~C_00866F90() {}
+struct CStateMachine_EnmDarkFloatCannon_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmDarkFloatCannon_CState() {}
 };
 
-struct C_008671E0 : C_00866F90 {
-    virtual ~C_008671E0();
+struct EnmDarkFloatCannon_CStateChase : CStateMachine_EnmDarkFloatCannon_CState {
+    virtual ~EnmDarkFloatCannon_CStateChase();
 };
-C_008671E0::~C_008671E0() {}
+EnmDarkFloatCannon_CStateChase::~EnmDarkFloatCannon_CStateChase() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008E7F50 (112 bytes) */
 #if FAMILY_INSTANCE == 313
-// Family template: MW C++ virtual destructor of C_00867120 (vtable 00867120) : C_00866F90 (vtable 00866F90, inline empty
+// Family template: MW C++ virtual destructor of EnmDarkFloatCannon_CStateDeath (vtable 00867120) : CStateMachine_EnmDarkFloatCannon_CState (vtable 00866F90, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00867120Fv
+// SYMBOL: __dt__30EnmDarkFloatCannon_CStateDeathFv
 #include "common.h"
 
 
@@ -7841,22 +7841,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00866F90 : CD_008E2AE0 {
-    virtual ~C_00866F90() {}
+struct CStateMachine_EnmDarkFloatCannon_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmDarkFloatCannon_CState() {}
 };
 
-struct C_00867120 : C_00866F90 {
-    virtual ~C_00867120();
+struct EnmDarkFloatCannon_CStateDeath : CStateMachine_EnmDarkFloatCannon_CState {
+    virtual ~EnmDarkFloatCannon_CStateDeath();
 };
-C_00867120::~C_00867120() {}
+EnmDarkFloatCannon_CStateDeath::~EnmDarkFloatCannon_CStateDeath() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008F36A0 (112 bytes) */
 #if FAMILY_INSTANCE == 314
-// Family template: MW C++ virtual destructor of C_00867790 (vtable 00867790) : C_008675B0 (vtable 008675B0, inline empty
+// Family template: MW C++ virtual destructor of EnmKillerBee_CStateSleep (vtable 00867790) : CStateMachine_EnmKillerBee_CState (vtable 008675B0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00867790Fv
+// SYMBOL: __dt__24EnmKillerBee_CStateSleepFv
 #include "common.h"
 
 
@@ -7866,22 +7866,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_008675B0 : CD_008E2AE0 {
-    virtual ~C_008675B0() {}
+struct CStateMachine_EnmKillerBee_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmKillerBee_CState() {}
 };
 
-struct C_00867790 : C_008675B0 {
-    virtual ~C_00867790();
+struct EnmKillerBee_CStateSleep : CStateMachine_EnmKillerBee_CState {
+    virtual ~EnmKillerBee_CStateSleep();
 };
-C_00867790::~C_00867790() {}
+EnmKillerBee_CStateSleep::~EnmKillerBee_CStateSleep() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008F3AF0 (112 bytes) */
 #if FAMILY_INSTANCE == 315
-// Family template: MW C++ virtual destructor of C_00867730 (vtable 00867730) : C_008675B0 (vtable 008675B0, inline empty
+// Family template: MW C++ virtual destructor of EnmKillerBee_CStateIdle (vtable 00867730) : CStateMachine_EnmKillerBee_CState (vtable 008675B0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00867730Fv
+// SYMBOL: __dt__23EnmKillerBee_CStateIdleFv
 #include "common.h"
 
 
@@ -7891,22 +7891,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_008675B0 : CD_008E2AE0 {
-    virtual ~C_008675B0() {}
+struct CStateMachine_EnmKillerBee_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmKillerBee_CState() {}
 };
 
-struct C_00867730 : C_008675B0 {
-    virtual ~C_00867730();
+struct EnmKillerBee_CStateIdle : CStateMachine_EnmKillerBee_CState {
+    virtual ~EnmKillerBee_CStateIdle();
 };
-C_00867730::~C_00867730() {}
+EnmKillerBee_CStateIdle::~EnmKillerBee_CStateIdle() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008F43A0 (112 bytes) */
 #if FAMILY_INSTANCE == 316
-// Family template: MW C++ virtual destructor of C_00867640 (vtable 00867640) : C_008675B0 (vtable 008675B0, inline empty
+// Family template: MW C++ virtual destructor of EnmKillerBee_CStatePiyori (vtable 00867640) : CStateMachine_EnmKillerBee_CState (vtable 008675B0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00867640Fv
+// SYMBOL: __dt__25EnmKillerBee_CStatePiyoriFv
 #include "common.h"
 
 
@@ -7916,22 +7916,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_008675B0 : CD_008E2AE0 {
-    virtual ~C_008675B0() {}
+struct CStateMachine_EnmKillerBee_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmKillerBee_CState() {}
 };
 
-struct C_00867640 : C_008675B0 {
-    virtual ~C_00867640();
+struct EnmKillerBee_CStatePiyori : CStateMachine_EnmKillerBee_CState {
+    virtual ~EnmKillerBee_CStatePiyori();
 };
-C_00867640::~C_00867640() {}
+EnmKillerBee_CStatePiyori::~EnmKillerBee_CStatePiyori() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008F4590 (112 bytes) */
 #if FAMILY_INSTANCE == 317
-// Family template: MW C++ virtual destructor of C_008676A0 (vtable 008676A0) : C_008675B0 (vtable 008675B0, inline empty
+// Family template: MW C++ virtual destructor of EnmKillerBee_CStateAvoid (vtable 008676A0) : CStateMachine_EnmKillerBee_CState (vtable 008675B0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008676A0Fv
+// SYMBOL: __dt__24EnmKillerBee_CStateAvoidFv
 #include "common.h"
 
 
@@ -7941,22 +7941,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_008675B0 : CD_008E2AE0 {
-    virtual ~C_008675B0() {}
+struct CStateMachine_EnmKillerBee_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmKillerBee_CState() {}
 };
 
-struct C_008676A0 : C_008675B0 {
-    virtual ~C_008676A0();
+struct EnmKillerBee_CStateAvoid : CStateMachine_EnmKillerBee_CState {
+    virtual ~EnmKillerBee_CStateAvoid();
 };
-C_008676A0::~C_008676A0() {}
+EnmKillerBee_CStateAvoid::~EnmKillerBee_CStateAvoid() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008F4780 (112 bytes) */
 #if FAMILY_INSTANCE == 318
-// Family template: MW C++ virtual destructor of C_00867610 (vtable 00867610) : C_008675B0 (vtable 008675B0, inline empty
+// Family template: MW C++ virtual destructor of EnmKillerBee_CStateDeath (vtable 00867610) : CStateMachine_EnmKillerBee_CState (vtable 008675B0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00867610Fv
+// SYMBOL: __dt__24EnmKillerBee_CStateDeathFv
 #include "common.h"
 
 
@@ -7966,22 +7966,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_008675B0 : CD_008E2AE0 {
-    virtual ~C_008675B0() {}
+struct CStateMachine_EnmKillerBee_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmKillerBee_CState() {}
 };
 
-struct C_00867610 : C_008675B0 {
-    virtual ~C_00867610();
+struct EnmKillerBee_CStateDeath : CStateMachine_EnmKillerBee_CState {
+    virtual ~EnmKillerBee_CStateDeath();
 };
-C_00867610::~C_00867610() {}
+EnmKillerBee_CStateDeath::~EnmKillerBee_CStateDeath() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008F4970 (112 bytes) */
 #if FAMILY_INSTANCE == 319
-// Family template: MW C++ virtual destructor of C_008675E0 (vtable 008675E0) : C_008675B0 (vtable 008675B0, inline empty
+// Family template: MW C++ virtual destructor of EnmKillerBee_CStateEvilDie (vtable 008675E0) : CStateMachine_EnmKillerBee_CState (vtable 008675B0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008675E0Fv
+// SYMBOL: __dt__26EnmKillerBee_CStateEvilDieFv
 #include "common.h"
 
 
@@ -7991,22 +7991,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_008675B0 : CD_008E2AE0 {
-    virtual ~C_008675B0() {}
+struct CStateMachine_EnmKillerBee_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmKillerBee_CState() {}
 };
 
-struct C_008675E0 : C_008675B0 {
-    virtual ~C_008675E0();
+struct EnmKillerBee_CStateEvilDie : CStateMachine_EnmKillerBee_CState {
+    virtual ~EnmKillerBee_CStateEvilDie();
 };
-C_008675E0::~C_008675E0() {}
+EnmKillerBee_CStateEvilDie::~EnmKillerBee_CStateEvilDie() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008FD6D0 (112 bytes) */
 #if FAMILY_INSTANCE == 320
-// Family template: MW C++ virtual destructor of C_00867DC0 (vtable 00867DC0) : C_00867AE0 (vtable 00867AE0, inline empty
+// Family template: MW C++ virtual destructor of EnmThunderFloat_CStateSleep (vtable 00867DC0) : CStateMachine_EnmThunderFloat_CState (vtable 00867AE0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00867DC0Fv
+// SYMBOL: __dt__27EnmThunderFloat_CStateSleepFv
 #include "common.h"
 
 
@@ -8016,22 +8016,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00867AE0 : CD_008E2AE0 {
-    virtual ~C_00867AE0() {}
+struct CStateMachine_EnmThunderFloat_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmThunderFloat_CState() {}
 };
 
-struct C_00867DC0 : C_00867AE0 {
-    virtual ~C_00867DC0();
+struct EnmThunderFloat_CStateSleep : CStateMachine_EnmThunderFloat_CState {
+    virtual ~EnmThunderFloat_CStateSleep();
 };
-C_00867DC0::~C_00867DC0() {}
+EnmThunderFloat_CStateSleep::~EnmThunderFloat_CStateSleep() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008FDB20 (112 bytes) */
 #if FAMILY_INSTANCE == 321
-// Family template: MW C++ virtual destructor of C_00867D60 (vtable 00867D60) : C_00867AE0 (vtable 00867AE0, inline empty
+// Family template: MW C++ virtual destructor of EnmThunderFloat_CStateIdle (vtable 00867D60) : CStateMachine_EnmThunderFloat_CState (vtable 00867AE0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00867D60Fv
+// SYMBOL: __dt__26EnmThunderFloat_CStateIdleFv
 #include "common.h"
 
 
@@ -8041,22 +8041,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00867AE0 : CD_008E2AE0 {
-    virtual ~C_00867AE0() {}
+struct CStateMachine_EnmThunderFloat_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmThunderFloat_CState() {}
 };
 
-struct C_00867D60 : C_00867AE0 {
-    virtual ~C_00867D60();
+struct EnmThunderFloat_CStateIdle : CStateMachine_EnmThunderFloat_CState {
+    virtual ~EnmThunderFloat_CStateIdle();
 };
-C_00867D60::~C_00867D60() {}
+EnmThunderFloat_CStateIdle::~EnmThunderFloat_CStateIdle() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008FE680 (112 bytes) */
 #if FAMILY_INSTANCE == 322
-// Family template: MW C++ virtual destructor of C_00867D00 (vtable 00867D00) : C_00867AE0 (vtable 00867AE0, inline empty
+// Family template: MW C++ virtual destructor of EnmThunderFloat_CStateChase (vtable 00867D00) : CStateMachine_EnmThunderFloat_CState (vtable 00867AE0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00867D00Fv
+// SYMBOL: __dt__27EnmThunderFloat_CStateChaseFv
 #include "common.h"
 
 
@@ -8066,22 +8066,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00867AE0 : CD_008E2AE0 {
-    virtual ~C_00867AE0() {}
+struct CStateMachine_EnmThunderFloat_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmThunderFloat_CState() {}
 };
 
-struct C_00867D00 : C_00867AE0 {
-    virtual ~C_00867D00();
+struct EnmThunderFloat_CStateChase : CStateMachine_EnmThunderFloat_CState {
+    virtual ~EnmThunderFloat_CStateChase();
 };
-C_00867D00::~C_00867D00() {}
+EnmThunderFloat_CStateChase::~EnmThunderFloat_CStateChase() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008FECD0 (112 bytes) */
 #if FAMILY_INSTANCE == 323
-// Family template: MW C++ virtual destructor of C_00867C40 (vtable 00867C40) : C_00867AE0 (vtable 00867AE0, inline empty
+// Family template: MW C++ virtual destructor of EnmThunderFloat_CStateDeath (vtable 00867C40) : CStateMachine_EnmThunderFloat_CState (vtable 00867AE0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00867C40Fv
+// SYMBOL: __dt__27EnmThunderFloat_CStateDeathFv
 #include "common.h"
 
 
@@ -8091,22 +8091,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00867AE0 : CD_008E2AE0 {
-    virtual ~C_00867AE0() {}
+struct CStateMachine_EnmThunderFloat_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmThunderFloat_CState() {}
 };
 
-struct C_00867C40 : C_00867AE0 {
-    virtual ~C_00867C40();
+struct EnmThunderFloat_CStateDeath : CStateMachine_EnmThunderFloat_CState {
+    virtual ~EnmThunderFloat_CStateDeath();
 };
-C_00867C40::~C_00867C40() {}
+EnmThunderFloat_CStateDeath::~EnmThunderFloat_CStateDeath() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0090B280 (112 bytes) */
 #if FAMILY_INSTANCE == 324
-// Family template: MW C++ virtual destructor of C_008684B0 (vtable 008684B0) : C_008682A0 (vtable 008682A0, inline empty
+// Family template: MW C++ virtual destructor of EnmBigMother_CStateSleep (vtable 008684B0) : CStateMachine_EnmBigMother_CState (vtable 008682A0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008684B0Fv
+// SYMBOL: __dt__24EnmBigMother_CStateSleepFv
 #include "common.h"
 
 
@@ -8116,22 +8116,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_008682A0 : CD_008E2AE0 {
-    virtual ~C_008682A0() {}
+struct CStateMachine_EnmBigMother_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmBigMother_CState() {}
 };
 
-struct C_008684B0 : C_008682A0 {
-    virtual ~C_008684B0();
+struct EnmBigMother_CStateSleep : CStateMachine_EnmBigMother_CState {
+    virtual ~EnmBigMother_CStateSleep();
 };
-C_008684B0::~C_008684B0() {}
+EnmBigMother_CStateSleep::~EnmBigMother_CStateSleep() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0090B470 (112 bytes) */
 #if FAMILY_INSTANCE == 325
-// Family template: MW C++ virtual destructor of C_00868480 (vtable 00868480) : C_008682A0 (vtable 008682A0, inline empty
+// Family template: MW C++ virtual destructor of EnmBigMother_CStateSpawn (vtable 00868480) : CStateMachine_EnmBigMother_CState (vtable 008682A0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00868480Fv
+// SYMBOL: __dt__24EnmBigMother_CStateSpawnFv
 #include "common.h"
 
 
@@ -8141,22 +8141,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_008682A0 : CD_008E2AE0 {
-    virtual ~C_008682A0() {}
+struct CStateMachine_EnmBigMother_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmBigMother_CState() {}
 };
 
-struct C_00868480 : C_008682A0 {
-    virtual ~C_00868480();
+struct EnmBigMother_CStateSpawn : CStateMachine_EnmBigMother_CState {
+    virtual ~EnmBigMother_CStateSpawn();
 };
-C_00868480::~C_00868480() {}
+EnmBigMother_CStateSpawn::~EnmBigMother_CStateSpawn() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0090B660 (112 bytes) */
 #if FAMILY_INSTANCE == 326
-// Family template: MW C++ virtual destructor of C_00868450 (vtable 00868450) : C_008682A0 (vtable 008682A0, inline empty
+// Family template: MW C++ virtual destructor of EnmBigMother_CStateIdle (vtable 00868450) : CStateMachine_EnmBigMother_CState (vtable 008682A0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00868450Fv
+// SYMBOL: __dt__23EnmBigMother_CStateIdleFv
 #include "common.h"
 
 
@@ -8166,22 +8166,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_008682A0 : CD_008E2AE0 {
-    virtual ~C_008682A0() {}
+struct CStateMachine_EnmBigMother_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmBigMother_CState() {}
 };
 
-struct C_00868450 : C_008682A0 {
-    virtual ~C_00868450();
+struct EnmBigMother_CStateIdle : CStateMachine_EnmBigMother_CState {
+    virtual ~EnmBigMother_CStateIdle();
 };
-C_00868450::~C_00868450() {}
+EnmBigMother_CStateIdle::~EnmBigMother_CStateIdle() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0090B850 (112 bytes) */
 #if FAMILY_INSTANCE == 327
-// Family template: MW C++ virtual destructor of C_008683C0 (vtable 008683C0) : C_008682A0 (vtable 008682A0, inline empty
+// Family template: MW C++ virtual destructor of EnmBigMother_CStateDelivery (vtable 008683C0) : CStateMachine_EnmBigMother_CState (vtable 008682A0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008683C0Fv
+// SYMBOL: __dt__27EnmBigMother_CStateDeliveryFv
 #include "common.h"
 
 
@@ -8191,22 +8191,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_008682A0 : CD_008E2AE0 {
-    virtual ~C_008682A0() {}
+struct CStateMachine_EnmBigMother_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmBigMother_CState() {}
 };
 
-struct C_008683C0 : C_008682A0 {
-    virtual ~C_008683C0();
+struct EnmBigMother_CStateDelivery : CStateMachine_EnmBigMother_CState {
+    virtual ~EnmBigMother_CStateDelivery();
 };
-C_008683C0::~C_008683C0() {}
+EnmBigMother_CStateDelivery::~EnmBigMother_CStateDelivery() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0090BA40 (112 bytes) */
 #if FAMILY_INSTANCE == 328
-// Family template: MW C++ virtual destructor of C_00868390 (vtable 00868390) : C_008682A0 (vtable 008682A0, inline empty
+// Family template: MW C++ virtual destructor of EnmBigMother_CStateAttack (vtable 00868390) : CStateMachine_EnmBigMother_CState (vtable 008682A0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00868390Fv
+// SYMBOL: __dt__25EnmBigMother_CStateAttackFv
 #include "common.h"
 
 
@@ -8216,22 +8216,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_008682A0 : CD_008E2AE0 {
-    virtual ~C_008682A0() {}
+struct CStateMachine_EnmBigMother_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmBigMother_CState() {}
 };
 
-struct C_00868390 : C_008682A0 {
-    virtual ~C_00868390();
+struct EnmBigMother_CStateAttack : CStateMachine_EnmBigMother_CState {
+    virtual ~EnmBigMother_CStateAttack();
 };
-C_00868390::~C_00868390() {}
+EnmBigMother_CStateAttack::~EnmBigMother_CStateAttack() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0090BC30 (112 bytes) */
 #if FAMILY_INSTANCE == 329
-// Family template: MW C++ virtual destructor of C_00868360 (vtable 00868360) : C_008682A0 (vtable 008682A0, inline empty
+// Family template: MW C++ virtual destructor of EnmBigMother_CStateDamage (vtable 00868360) : CStateMachine_EnmBigMother_CState (vtable 008682A0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00868360Fv
+// SYMBOL: __dt__25EnmBigMother_CStateDamageFv
 #include "common.h"
 
 
@@ -8241,22 +8241,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_008682A0 : CD_008E2AE0 {
-    virtual ~C_008682A0() {}
+struct CStateMachine_EnmBigMother_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmBigMother_CState() {}
 };
 
-struct C_00868360 : C_008682A0 {
-    virtual ~C_00868360();
+struct EnmBigMother_CStateDamage : CStateMachine_EnmBigMother_CState {
+    virtual ~EnmBigMother_CStateDamage();
 };
-C_00868360::~C_00868360() {}
+EnmBigMother_CStateDamage::~EnmBigMother_CStateDamage() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0090BE20 (112 bytes) */
 #if FAMILY_INSTANCE == 330
-// Family template: MW C++ virtual destructor of C_00868330 (vtable 00868330) : C_008682A0 (vtable 008682A0, inline empty
+// Family template: MW C++ virtual destructor of EnmBigMother_CStateDeath (vtable 00868330) : CStateMachine_EnmBigMother_CState (vtable 008682A0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00868330Fv
+// SYMBOL: __dt__24EnmBigMother_CStateDeathFv
 #include "common.h"
 
 
@@ -8266,22 +8266,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_008682A0 : CD_008E2AE0 {
-    virtual ~C_008682A0() {}
+struct CStateMachine_EnmBigMother_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmBigMother_CState() {}
 };
 
-struct C_00868330 : C_008682A0 {
-    virtual ~C_00868330();
+struct EnmBigMother_CStateDeath : CStateMachine_EnmBigMother_CState {
+    virtual ~EnmBigMother_CStateDeath();
 };
-C_00868330::~C_00868330() {}
+EnmBigMother_CStateDeath::~EnmBigMother_CStateDeath() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0090C010 (112 bytes) */
 #if FAMILY_INSTANCE == 331
-// Family template: MW C++ virtual destructor of C_00868420 (vtable 00868420) : C_008682A0 (vtable 008682A0, inline empty
+// Family template: MW C++ virtual destructor of EnmBigMother_CStateWalk (vtable 00868420) : CStateMachine_EnmBigMother_CState (vtable 008682A0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00868420Fv
+// SYMBOL: __dt__23EnmBigMother_CStateWalkFv
 #include "common.h"
 
 
@@ -8291,22 +8291,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_008682A0 : CD_008E2AE0 {
-    virtual ~C_008682A0() {}
+struct CStateMachine_EnmBigMother_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmBigMother_CState() {}
 };
 
-struct C_00868420 : C_008682A0 {
-    virtual ~C_00868420();
+struct EnmBigMother_CStateWalk : CStateMachine_EnmBigMother_CState {
+    virtual ~EnmBigMother_CStateWalk();
 };
-C_00868420::~C_00868420() {}
+EnmBigMother_CStateWalk::~EnmBigMother_CStateWalk() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0090C200 (112 bytes) */
 #if FAMILY_INSTANCE == 332
-// Family template: MW C++ virtual destructor of C_008683F0 (vtable 008683F0) : C_008682A0 (vtable 008682A0, inline empty
+// Family template: MW C++ virtual destructor of EnmBigMother_CStateChase (vtable 008683F0) : CStateMachine_EnmBigMother_CState (vtable 008682A0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008683F0Fv
+// SYMBOL: __dt__24EnmBigMother_CStateChaseFv
 #include "common.h"
 
 
@@ -8316,22 +8316,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_008682A0 : CD_008E2AE0 {
-    virtual ~C_008682A0() {}
+struct CStateMachine_EnmBigMother_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmBigMother_CState() {}
 };
 
-struct C_008683F0 : C_008682A0 {
-    virtual ~C_008683F0();
+struct EnmBigMother_CStateChase : CStateMachine_EnmBigMother_CState {
+    virtual ~EnmBigMother_CStateChase();
 };
-C_008683F0::~C_008683F0() {}
+EnmBigMother_CStateChase::~EnmBigMother_CStateChase() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0090C3F0 (112 bytes) */
 #if FAMILY_INSTANCE == 333
-// Family template: MW C++ virtual destructor of C_00868300 (vtable 00868300) : C_008682A0 (vtable 008682A0, inline empty
+// Family template: MW C++ virtual destructor of EnmBigMother_CStateEvilDie (vtable 00868300) : CStateMachine_EnmBigMother_CState (vtable 008682A0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00868300Fv
+// SYMBOL: __dt__26EnmBigMother_CStateEvilDieFv
 #include "common.h"
 
 
@@ -8341,22 +8341,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_008682A0 : CD_008E2AE0 {
-    virtual ~C_008682A0() {}
+struct CStateMachine_EnmBigMother_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmBigMother_CState() {}
 };
 
-struct C_00868300 : C_008682A0 {
-    virtual ~C_00868300();
+struct EnmBigMother_CStateEvilDie : CStateMachine_EnmBigMother_CState {
+    virtual ~EnmBigMother_CStateEvilDie();
 };
-C_00868300::~C_00868300() {}
+EnmBigMother_CStateEvilDie::~EnmBigMother_CStateEvilDie() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00915A50 (112 bytes) */
 #if FAMILY_INSTANCE == 334
-// Family template: MW C++ virtual destructor of C_008689A0 (vtable 008689A0) : C_00868790 (vtable 00868790, inline empty
+// Family template: MW C++ virtual destructor of EnmTitan_CStateSleep (vtable 008689A0) : CStateMachine_EnmTitan_CState (vtable 00868790, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008689A0Fv
+// SYMBOL: __dt__20EnmTitan_CStateSleepFv
 #include "common.h"
 
 
@@ -8366,22 +8366,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00868790 : CD_008E2AE0 {
-    virtual ~C_00868790() {}
+struct CStateMachine_EnmTitan_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmTitan_CState() {}
 };
 
-struct C_008689A0 : C_00868790 {
-    virtual ~C_008689A0();
+struct EnmTitan_CStateSleep : CStateMachine_EnmTitan_CState {
+    virtual ~EnmTitan_CStateSleep();
 };
-C_008689A0::~C_008689A0() {}
+EnmTitan_CStateSleep::~EnmTitan_CStateSleep() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00915C40 (112 bytes) */
 #if FAMILY_INSTANCE == 335
-// Family template: MW C++ virtual destructor of C_00868970 (vtable 00868970) : C_00868790 (vtable 00868790, inline empty
+// Family template: MW C++ virtual destructor of EnmTitan_CStateSpawn (vtable 00868970) : CStateMachine_EnmTitan_CState (vtable 00868790, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00868970Fv
+// SYMBOL: __dt__20EnmTitan_CStateSpawnFv
 #include "common.h"
 
 
@@ -8391,22 +8391,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00868790 : CD_008E2AE0 {
-    virtual ~C_00868790() {}
+struct CStateMachine_EnmTitan_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmTitan_CState() {}
 };
 
-struct C_00868970 : C_00868790 {
-    virtual ~C_00868970();
+struct EnmTitan_CStateSpawn : CStateMachine_EnmTitan_CState {
+    virtual ~EnmTitan_CStateSpawn();
 };
-C_00868970::~C_00868970() {}
+EnmTitan_CStateSpawn::~EnmTitan_CStateSpawn() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00915E30 (112 bytes) */
 #if FAMILY_INSTANCE == 336
-// Family template: MW C++ virtual destructor of C_00868940 (vtable 00868940) : C_00868790 (vtable 00868790, inline empty
+// Family template: MW C++ virtual destructor of EnmTitan_CStateIdle (vtable 00868940) : CStateMachine_EnmTitan_CState (vtable 00868790, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00868940Fv
+// SYMBOL: __dt__19EnmTitan_CStateIdleFv
 #include "common.h"
 
 
@@ -8416,22 +8416,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00868790 : CD_008E2AE0 {
-    virtual ~C_00868790() {}
+struct CStateMachine_EnmTitan_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmTitan_CState() {}
 };
 
-struct C_00868940 : C_00868790 {
-    virtual ~C_00868940();
+struct EnmTitan_CStateIdle : CStateMachine_EnmTitan_CState {
+    virtual ~EnmTitan_CStateIdle();
 };
-C_00868940::~C_00868940() {}
+EnmTitan_CStateIdle::~EnmTitan_CStateIdle() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00916020 (112 bytes) */
 #if FAMILY_INSTANCE == 337
-// Family template: MW C++ virtual destructor of C_008688E0 (vtable 008688E0) : C_00868790 (vtable 00868790, inline empty
+// Family template: MW C++ virtual destructor of EnmTitan_CStateChase (vtable 008688E0) : CStateMachine_EnmTitan_CState (vtable 00868790, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008688E0Fv
+// SYMBOL: __dt__20EnmTitan_CStateChaseFv
 #include "common.h"
 
 
@@ -8441,22 +8441,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00868790 : CD_008E2AE0 {
-    virtual ~C_00868790() {}
+struct CStateMachine_EnmTitan_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmTitan_CState() {}
 };
 
-struct C_008688E0 : C_00868790 {
-    virtual ~C_008688E0();
+struct EnmTitan_CStateChase : CStateMachine_EnmTitan_CState {
+    virtual ~EnmTitan_CStateChase();
 };
-C_008688E0::~C_008688E0() {}
+EnmTitan_CStateChase::~EnmTitan_CStateChase() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00916210 (112 bytes) */
 #if FAMILY_INSTANCE == 338
-// Family template: MW C++ virtual destructor of C_00868880 (vtable 00868880) : C_00868790 (vtable 00868790, inline empty
+// Family template: MW C++ virtual destructor of EnmTitan_CStateAttack (vtable 00868880) : CStateMachine_EnmTitan_CState (vtable 00868790, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00868880Fv
+// SYMBOL: __dt__21EnmTitan_CStateAttackFv
 #include "common.h"
 
 
@@ -8466,22 +8466,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00868790 : CD_008E2AE0 {
-    virtual ~C_00868790() {}
+struct CStateMachine_EnmTitan_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmTitan_CState() {}
 };
 
-struct C_00868880 : C_00868790 {
-    virtual ~C_00868880();
+struct EnmTitan_CStateAttack : CStateMachine_EnmTitan_CState {
+    virtual ~EnmTitan_CStateAttack();
 };
-C_00868880::~C_00868880() {}
+EnmTitan_CStateAttack::~EnmTitan_CStateAttack() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00916400 (112 bytes) */
 #if FAMILY_INSTANCE == 339
-// Family template: MW C++ virtual destructor of C_00868850 (vtable 00868850) : C_00868790 (vtable 00868790, inline empty
+// Family template: MW C++ virtual destructor of EnmTitan_CStateAttackRef (vtable 00868850) : CStateMachine_EnmTitan_CState (vtable 00868790, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00868850Fv
+// SYMBOL: __dt__24EnmTitan_CStateAttackRefFv
 #include "common.h"
 
 
@@ -8491,22 +8491,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00868790 : CD_008E2AE0 {
-    virtual ~C_00868790() {}
+struct CStateMachine_EnmTitan_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmTitan_CState() {}
 };
 
-struct C_00868850 : C_00868790 {
-    virtual ~C_00868850();
+struct EnmTitan_CStateAttackRef : CStateMachine_EnmTitan_CState {
+    virtual ~EnmTitan_CStateAttackRef();
 };
-C_00868850::~C_00868850() {}
+EnmTitan_CStateAttackRef::~EnmTitan_CStateAttackRef() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009165F0 (112 bytes) */
 #if FAMILY_INSTANCE == 340
-// Family template: MW C++ virtual destructor of C_00868820 (vtable 00868820) : C_00868790 (vtable 00868790, inline empty
+// Family template: MW C++ virtual destructor of EnmTitan_CStateDamage (vtable 00868820) : CStateMachine_EnmTitan_CState (vtable 00868790, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00868820Fv
+// SYMBOL: __dt__21EnmTitan_CStateDamageFv
 #include "common.h"
 
 
@@ -8516,22 +8516,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00868790 : CD_008E2AE0 {
-    virtual ~C_00868790() {}
+struct CStateMachine_EnmTitan_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmTitan_CState() {}
 };
 
-struct C_00868820 : C_00868790 {
-    virtual ~C_00868820();
+struct EnmTitan_CStateDamage : CStateMachine_EnmTitan_CState {
+    virtual ~EnmTitan_CStateDamage();
 };
-C_00868820::~C_00868820() {}
+EnmTitan_CStateDamage::~EnmTitan_CStateDamage() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009167E0 (112 bytes) */
 #if FAMILY_INSTANCE == 341
-// Family template: MW C++ virtual destructor of C_008687F0 (vtable 008687F0) : C_00868790 (vtable 00868790, inline empty
+// Family template: MW C++ virtual destructor of EnmTitan_CStateDeath (vtable 008687F0) : CStateMachine_EnmTitan_CState (vtable 00868790, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008687F0Fv
+// SYMBOL: __dt__20EnmTitan_CStateDeathFv
 #include "common.h"
 
 
@@ -8541,22 +8541,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00868790 : CD_008E2AE0 {
-    virtual ~C_00868790() {}
+struct CStateMachine_EnmTitan_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmTitan_CState() {}
 };
 
-struct C_008687F0 : C_00868790 {
-    virtual ~C_008687F0();
+struct EnmTitan_CStateDeath : CStateMachine_EnmTitan_CState {
+    virtual ~EnmTitan_CStateDeath();
 };
-C_008687F0::~C_008687F0() {}
+EnmTitan_CStateDeath::~EnmTitan_CStateDeath() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00916E30 (112 bytes) */
 #if FAMILY_INSTANCE == 342
-// Family template: MW C++ virtual destructor of C_008687C0 (vtable 008687C0) : C_00868790 (vtable 00868790, inline empty
+// Family template: MW C++ virtual destructor of EnmTitan_CStateEvilDie (vtable 008687C0) : CStateMachine_EnmTitan_CState (vtable 00868790, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008687C0Fv
+// SYMBOL: __dt__22EnmTitan_CStateEvilDieFv
 #include "common.h"
 
 
@@ -8566,22 +8566,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00868790 : CD_008E2AE0 {
-    virtual ~C_00868790() {}
+struct CStateMachine_EnmTitan_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmTitan_CState() {}
 };
 
-struct C_008687C0 : C_00868790 {
-    virtual ~C_008687C0();
+struct EnmTitan_CStateEvilDie : CStateMachine_EnmTitan_CState {
+    virtual ~EnmTitan_CStateEvilDie();
 };
-C_008687C0::~C_008687C0() {}
+EnmTitan_CStateEvilDie::~EnmTitan_CStateEvilDie() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0091E3B0 (112 bytes) */
 #if FAMILY_INSTANCE == 343
-// Family template: MW C++ virtual destructor of C_0086A660 (vtable 0086A660) : C_00868D30 (vtable 00868D30, inline empty
+// Family template: MW C++ virtual destructor of EnmCureMaster_CStateSleep (vtable 0086A660) : CStateMachine_EnmCureMaster_CState (vtable 00868D30, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086A660Fv
+// SYMBOL: __dt__25EnmCureMaster_CStateSleepFv
 #include "common.h"
 
 
@@ -8591,22 +8591,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00868D30 : CD_008E2AE0 {
-    virtual ~C_00868D30() {}
+struct CStateMachine_EnmCureMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmCureMaster_CState() {}
 };
 
-struct C_0086A660 : C_00868D30 {
-    virtual ~C_0086A660();
+struct EnmCureMaster_CStateSleep : CStateMachine_EnmCureMaster_CState {
+    virtual ~EnmCureMaster_CStateSleep();
 };
-C_0086A660::~C_0086A660() {}
+EnmCureMaster_CStateSleep::~EnmCureMaster_CStateSleep() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0091EA30 (112 bytes) */
 #if FAMILY_INSTANCE == 344
-// Family template: MW C++ virtual destructor of C_0086A5D0 (vtable 0086A5D0) : C_00868D30 (vtable 00868D30, inline empty
+// Family template: MW C++ virtual destructor of EnmCureMaster_CStateIdle (vtable 0086A5D0) : CStateMachine_EnmCureMaster_CState (vtable 00868D30, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086A5D0Fv
+// SYMBOL: __dt__24EnmCureMaster_CStateIdleFv
 #include "common.h"
 
 
@@ -8616,22 +8616,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00868D30 : CD_008E2AE0 {
-    virtual ~C_00868D30() {}
+struct CStateMachine_EnmCureMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmCureMaster_CState() {}
 };
 
-struct C_0086A5D0 : C_00868D30 {
-    virtual ~C_0086A5D0();
+struct EnmCureMaster_CStateIdle : CStateMachine_EnmCureMaster_CState {
+    virtual ~EnmCureMaster_CStateIdle();
 };
-C_0086A5D0::~C_0086A5D0() {}
+EnmCureMaster_CStateIdle::~EnmCureMaster_CStateIdle() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0091EC20 (112 bytes) */
 #if FAMILY_INSTANCE == 345
-// Family template: MW C++ virtual destructor of C_0086A5A0 (vtable 0086A5A0) : C_00868D30 (vtable 00868D30, inline empty
+// Family template: MW C++ virtual destructor of EnmCureMaster_CStateChase (vtable 0086A5A0) : CStateMachine_EnmCureMaster_CState (vtable 00868D30, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086A5A0Fv
+// SYMBOL: __dt__25EnmCureMaster_CStateChaseFv
 #include "common.h"
 
 
@@ -8641,22 +8641,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00868D30 : CD_008E2AE0 {
-    virtual ~C_00868D30() {}
+struct CStateMachine_EnmCureMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmCureMaster_CState() {}
 };
 
-struct C_0086A5A0 : C_00868D30 {
-    virtual ~C_0086A5A0();
+struct EnmCureMaster_CStateChase : CStateMachine_EnmCureMaster_CState {
+    virtual ~EnmCureMaster_CStateChase();
 };
-C_0086A5A0::~C_0086A5A0() {}
+EnmCureMaster_CStateChase::~EnmCureMaster_CStateChase() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0091EE10 (112 bytes) */
 #if FAMILY_INSTANCE == 346
-// Family template: MW C++ virtual destructor of C_0086A570 (vtable 0086A570) : C_00868D30 (vtable 00868D30, inline empty
+// Family template: MW C++ virtual destructor of EnmCureMaster_CStateKamae (vtable 0086A570) : CStateMachine_EnmCureMaster_CState (vtable 00868D30, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086A570Fv
+// SYMBOL: __dt__25EnmCureMaster_CStateKamaeFv
 #include "common.h"
 
 
@@ -8666,22 +8666,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00868D30 : CD_008E2AE0 {
-    virtual ~C_00868D30() {}
+struct CStateMachine_EnmCureMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmCureMaster_CState() {}
 };
 
-struct C_0086A570 : C_00868D30 {
-    virtual ~C_0086A570();
+struct EnmCureMaster_CStateKamae : CStateMachine_EnmCureMaster_CState {
+    virtual ~EnmCureMaster_CStateKamae();
 };
-C_0086A570::~C_0086A570() {}
+EnmCureMaster_CStateKamae::~EnmCureMaster_CStateKamae() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0091F000 (112 bytes) */
 #if FAMILY_INSTANCE == 347
-// Family template: MW C++ virtual destructor of C_0086A540 (vtable 0086A540) : C_00868D30 (vtable 00868D30, inline empty
+// Family template: MW C++ virtual destructor of EnmCureMaster_CStateAttack (vtable 0086A540) : CStateMachine_EnmCureMaster_CState (vtable 00868D30, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086A540Fv
+// SYMBOL: __dt__26EnmCureMaster_CStateAttackFv
 #include "common.h"
 
 
@@ -8691,22 +8691,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00868D30 : CD_008E2AE0 {
-    virtual ~C_00868D30() {}
+struct CStateMachine_EnmCureMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmCureMaster_CState() {}
 };
 
-struct C_0086A540 : C_00868D30 {
-    virtual ~C_0086A540();
+struct EnmCureMaster_CStateAttack : CStateMachine_EnmCureMaster_CState {
+    virtual ~EnmCureMaster_CStateAttack();
 };
-C_0086A540::~C_0086A540() {}
+EnmCureMaster_CStateAttack::~EnmCureMaster_CStateAttack() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0091F420 (112 bytes) */
 #if FAMILY_INSTANCE == 348
-// Family template: MW C++ virtual destructor of C_0086A4E0 (vtable 0086A4E0) : C_00868D30 (vtable 00868D30, inline empty
+// Family template: MW C++ virtual destructor of EnmCureMaster_CStatePiyori (vtable 0086A4E0) : CStateMachine_EnmCureMaster_CState (vtable 00868D30, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086A4E0Fv
+// SYMBOL: __dt__26EnmCureMaster_CStatePiyoriFv
 #include "common.h"
 
 
@@ -8716,22 +8716,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00868D30 : CD_008E2AE0 {
-    virtual ~C_00868D30() {}
+struct CStateMachine_EnmCureMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmCureMaster_CState() {}
 };
 
-struct C_0086A4E0 : C_00868D30 {
-    virtual ~C_0086A4E0();
+struct EnmCureMaster_CStatePiyori : CStateMachine_EnmCureMaster_CState {
+    virtual ~EnmCureMaster_CStatePiyori();
 };
-C_0086A4E0::~C_0086A4E0() {}
+EnmCureMaster_CStatePiyori::~EnmCureMaster_CStatePiyori() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0091F610 (112 bytes) */
 #if FAMILY_INSTANCE == 349
-// Family template: MW C++ virtual destructor of C_0086A4B0 (vtable 0086A4B0) : C_00868D30 (vtable 00868D30, inline empty
+// Family template: MW C++ virtual destructor of EnmCureMaster_CStateDeath (vtable 0086A4B0) : CStateMachine_EnmCureMaster_CState (vtable 00868D30, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086A4B0Fv
+// SYMBOL: __dt__25EnmCureMaster_CStateDeathFv
 #include "common.h"
 
 
@@ -8741,22 +8741,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00868D30 : CD_008E2AE0 {
-    virtual ~C_00868D30() {}
+struct CStateMachine_EnmCureMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmCureMaster_CState() {}
 };
 
-struct C_0086A4B0 : C_00868D30 {
-    virtual ~C_0086A4B0();
+struct EnmCureMaster_CStateDeath : CStateMachine_EnmCureMaster_CState {
+    virtual ~EnmCureMaster_CStateDeath();
 };
-C_0086A4B0::~C_0086A4B0() {}
+EnmCureMaster_CStateDeath::~EnmCureMaster_CStateDeath() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0091F800 (112 bytes) */
 #if FAMILY_INSTANCE == 350
-// Family template: MW C++ virtual destructor of C_0086A480 (vtable 0086A480) : C_00868D30 (vtable 00868D30, inline empty
+// Family template: MW C++ virtual destructor of EnmCureMaster_CStateCatched (vtable 0086A480) : CStateMachine_EnmCureMaster_CState (vtable 00868D30, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086A480Fv
+// SYMBOL: __dt__27EnmCureMaster_CStateCatchedFv
 #include "common.h"
 
 
@@ -8766,22 +8766,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00868D30 : CD_008E2AE0 {
-    virtual ~C_00868D30() {}
+struct CStateMachine_EnmCureMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmCureMaster_CState() {}
 };
 
-struct C_0086A480 : C_00868D30 {
-    virtual ~C_0086A480();
+struct EnmCureMaster_CStateCatched : CStateMachine_EnmCureMaster_CState {
+    virtual ~EnmCureMaster_CStateCatched();
 };
-C_0086A480::~C_0086A480() {}
+EnmCureMaster_CStateCatched::~EnmCureMaster_CStateCatched() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0091F9F0 (112 bytes) */
 #if FAMILY_INSTANCE == 351
-// Family template: MW C++ virtual destructor of C_0086A450 (vtable 0086A450) : C_00868D30 (vtable 00868D30, inline empty
+// Family template: MW C++ virtual destructor of EnmCureMaster_CStateReleased (vtable 0086A450) : CStateMachine_EnmCureMaster_CState (vtable 00868D30, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086A450Fv
+// SYMBOL: __dt__28EnmCureMaster_CStateReleasedFv
 #include "common.h"
 
 
@@ -8791,22 +8791,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00868D30 : CD_008E2AE0 {
-    virtual ~C_00868D30() {}
+struct CStateMachine_EnmCureMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmCureMaster_CState() {}
 };
 
-struct C_0086A450 : C_00868D30 {
-    virtual ~C_0086A450();
+struct EnmCureMaster_CStateReleased : CStateMachine_EnmCureMaster_CState {
+    virtual ~EnmCureMaster_CStateReleased();
 };
-C_0086A450::~C_0086A450() {}
+EnmCureMaster_CStateReleased::~EnmCureMaster_CStateReleased() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0091FE40 (112 bytes) */
 #if FAMILY_INSTANCE == 352
-// Family template: MW C++ virtual destructor of C_0086A3F0 (vtable 0086A3F0) : C_00868D30 (vtable 00868D30, inline empty
+// Family template: MW C++ virtual destructor of EnmCureMaster_CStateEvilDie (vtable 0086A3F0) : CStateMachine_EnmCureMaster_CState (vtable 00868D30, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086A3F0Fv
+// SYMBOL: __dt__27EnmCureMaster_CStateEvilDieFv
 #include "common.h"
 
 
@@ -8816,22 +8816,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00868D30 : CD_008E2AE0 {
-    virtual ~C_00868D30() {}
+struct CStateMachine_EnmCureMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmCureMaster_CState() {}
 };
 
-struct C_0086A3F0 : C_00868D30 {
-    virtual ~C_0086A3F0();
+struct EnmCureMaster_CStateEvilDie : CStateMachine_EnmCureMaster_CState {
+    virtual ~EnmCureMaster_CStateEvilDie();
 };
-C_0086A3F0::~C_0086A3F0() {}
+EnmCureMaster_CStateEvilDie::~EnmCureMaster_CStateEvilDie() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009265E0 (112 bytes) */
 #if FAMILY_INSTANCE == 353
-// Family template: MW C++ virtual destructor of C_0086ABD0 (vtable 0086ABD0) : C_00869140 (vtable 00869140, inline empty
+// Family template: MW C++ virtual destructor of EnmSpookyMaster_CStateSleep (vtable 0086ABD0) : CStateMachine_EnmSpookyMaster_CState (vtable 00869140, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086ABD0Fv
+// SYMBOL: __dt__27EnmSpookyMaster_CStateSleepFv
 #include "common.h"
 
 
@@ -8841,22 +8841,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00869140 : CD_008E2AE0 {
-    virtual ~C_00869140() {}
+struct CStateMachine_EnmSpookyMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmSpookyMaster_CState() {}
 };
 
-struct C_0086ABD0 : C_00869140 {
-    virtual ~C_0086ABD0();
+struct EnmSpookyMaster_CStateSleep : CStateMachine_EnmSpookyMaster_CState {
+    virtual ~EnmSpookyMaster_CStateSleep();
 };
-C_0086ABD0::~C_0086ABD0() {}
+EnmSpookyMaster_CStateSleep::~EnmSpookyMaster_CStateSleep() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00926C60 (112 bytes) */
 #if FAMILY_INSTANCE == 354
-// Family template: MW C++ virtual destructor of C_0086AB40 (vtable 0086AB40) : C_00869140 (vtable 00869140, inline empty
+// Family template: MW C++ virtual destructor of EnmSpookyMaster_CStateIdle (vtable 0086AB40) : CStateMachine_EnmSpookyMaster_CState (vtable 00869140, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086AB40Fv
+// SYMBOL: __dt__26EnmSpookyMaster_CStateIdleFv
 #include "common.h"
 
 
@@ -8866,22 +8866,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00869140 : CD_008E2AE0 {
-    virtual ~C_00869140() {}
+struct CStateMachine_EnmSpookyMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmSpookyMaster_CState() {}
 };
 
-struct C_0086AB40 : C_00869140 {
-    virtual ~C_0086AB40();
+struct EnmSpookyMaster_CStateIdle : CStateMachine_EnmSpookyMaster_CState {
+    virtual ~EnmSpookyMaster_CStateIdle();
 };
-C_0086AB40::~C_0086AB40() {}
+EnmSpookyMaster_CStateIdle::~EnmSpookyMaster_CStateIdle() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00926E50 (112 bytes) */
 #if FAMILY_INSTANCE == 355
-// Family template: MW C++ virtual destructor of C_0086AB10 (vtable 0086AB10) : C_00869140 (vtable 00869140, inline empty
+// Family template: MW C++ virtual destructor of EnmSpookyMaster_CStateChase (vtable 0086AB10) : CStateMachine_EnmSpookyMaster_CState (vtable 00869140, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086AB10Fv
+// SYMBOL: __dt__27EnmSpookyMaster_CStateChaseFv
 #include "common.h"
 
 
@@ -8891,22 +8891,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00869140 : CD_008E2AE0 {
-    virtual ~C_00869140() {}
+struct CStateMachine_EnmSpookyMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmSpookyMaster_CState() {}
 };
 
-struct C_0086AB10 : C_00869140 {
-    virtual ~C_0086AB10();
+struct EnmSpookyMaster_CStateChase : CStateMachine_EnmSpookyMaster_CState {
+    virtual ~EnmSpookyMaster_CStateChase();
 };
-C_0086AB10::~C_0086AB10() {}
+EnmSpookyMaster_CStateChase::~EnmSpookyMaster_CStateChase() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00927040 (112 bytes) */
 #if FAMILY_INSTANCE == 356
-// Family template: MW C++ virtual destructor of C_0086AAE0 (vtable 0086AAE0) : C_00869140 (vtable 00869140, inline empty
+// Family template: MW C++ virtual destructor of EnmSpookyMaster_CStateKamae (vtable 0086AAE0) : CStateMachine_EnmSpookyMaster_CState (vtable 00869140, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086AAE0Fv
+// SYMBOL: __dt__27EnmSpookyMaster_CStateKamaeFv
 #include "common.h"
 
 
@@ -8916,22 +8916,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00869140 : CD_008E2AE0 {
-    virtual ~C_00869140() {}
+struct CStateMachine_EnmSpookyMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmSpookyMaster_CState() {}
 };
 
-struct C_0086AAE0 : C_00869140 {
-    virtual ~C_0086AAE0();
+struct EnmSpookyMaster_CStateKamae : CStateMachine_EnmSpookyMaster_CState {
+    virtual ~EnmSpookyMaster_CStateKamae();
 };
-C_0086AAE0::~C_0086AAE0() {}
+EnmSpookyMaster_CStateKamae::~EnmSpookyMaster_CStateKamae() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00927460 (112 bytes) */
 #if FAMILY_INSTANCE == 357
-// Family template: MW C++ virtual destructor of C_0086AA80 (vtable 0086AA80) : C_00869140 (vtable 00869140, inline empty
+// Family template: MW C++ virtual destructor of EnmSpookyMaster_CStatePiyori (vtable 0086AA80) : CStateMachine_EnmSpookyMaster_CState (vtable 00869140, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086AA80Fv
+// SYMBOL: __dt__28EnmSpookyMaster_CStatePiyoriFv
 #include "common.h"
 
 
@@ -8941,22 +8941,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00869140 : CD_008E2AE0 {
-    virtual ~C_00869140() {}
+struct CStateMachine_EnmSpookyMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmSpookyMaster_CState() {}
 };
 
-struct C_0086AA80 : C_00869140 {
-    virtual ~C_0086AA80();
+struct EnmSpookyMaster_CStatePiyori : CStateMachine_EnmSpookyMaster_CState {
+    virtual ~EnmSpookyMaster_CStatePiyori();
 };
-C_0086AA80::~C_0086AA80() {}
+EnmSpookyMaster_CStatePiyori::~EnmSpookyMaster_CStatePiyori() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00927650 (112 bytes) */
 #if FAMILY_INSTANCE == 358
-// Family template: MW C++ virtual destructor of C_0086AA50 (vtable 0086AA50) : C_00869140 (vtable 00869140, inline empty
+// Family template: MW C++ virtual destructor of EnmSpookyMaster_CStateDeath (vtable 0086AA50) : CStateMachine_EnmSpookyMaster_CState (vtable 00869140, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086AA50Fv
+// SYMBOL: __dt__27EnmSpookyMaster_CStateDeathFv
 #include "common.h"
 
 
@@ -8966,22 +8966,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00869140 : CD_008E2AE0 {
-    virtual ~C_00869140() {}
+struct CStateMachine_EnmSpookyMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmSpookyMaster_CState() {}
 };
 
-struct C_0086AA50 : C_00869140 {
-    virtual ~C_0086AA50();
+struct EnmSpookyMaster_CStateDeath : CStateMachine_EnmSpookyMaster_CState {
+    virtual ~EnmSpookyMaster_CStateDeath();
 };
-C_0086AA50::~C_0086AA50() {}
+EnmSpookyMaster_CStateDeath::~EnmSpookyMaster_CStateDeath() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00927840 (112 bytes) */
 #if FAMILY_INSTANCE == 359
-// Family template: MW C++ virtual destructor of C_0086AA20 (vtable 0086AA20) : C_00869140 (vtable 00869140, inline empty
+// Family template: MW C++ virtual destructor of EnmSpookyMaster_CStateCatched (vtable 0086AA20) : CStateMachine_EnmSpookyMaster_CState (vtable 00869140, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086AA20Fv
+// SYMBOL: __dt__29EnmSpookyMaster_CStateCatchedFv
 #include "common.h"
 
 
@@ -8991,22 +8991,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00869140 : CD_008E2AE0 {
-    virtual ~C_00869140() {}
+struct CStateMachine_EnmSpookyMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmSpookyMaster_CState() {}
 };
 
-struct C_0086AA20 : C_00869140 {
-    virtual ~C_0086AA20();
+struct EnmSpookyMaster_CStateCatched : CStateMachine_EnmSpookyMaster_CState {
+    virtual ~EnmSpookyMaster_CStateCatched();
 };
-C_0086AA20::~C_0086AA20() {}
+EnmSpookyMaster_CStateCatched::~EnmSpookyMaster_CStateCatched() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00927A30 (112 bytes) */
 #if FAMILY_INSTANCE == 360
-// Family template: MW C++ virtual destructor of C_0086A9F0 (vtable 0086A9F0) : C_00869140 (vtable 00869140, inline empty
+// Family template: MW C++ virtual destructor of EnmSpookyMaster_CStateReleased (vtable 0086A9F0) : CStateMachine_EnmSpookyMaster_CState (vtable 00869140, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086A9F0Fv
+// SYMBOL: __dt__30EnmSpookyMaster_CStateReleasedFv
 #include "common.h"
 
 
@@ -9016,22 +9016,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00869140 : CD_008E2AE0 {
-    virtual ~C_00869140() {}
+struct CStateMachine_EnmSpookyMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmSpookyMaster_CState() {}
 };
 
-struct C_0086A9F0 : C_00869140 {
-    virtual ~C_0086A9F0();
+struct EnmSpookyMaster_CStateReleased : CStateMachine_EnmSpookyMaster_CState {
+    virtual ~EnmSpookyMaster_CStateReleased();
 };
-C_0086A9F0::~C_0086A9F0() {}
+EnmSpookyMaster_CStateReleased::~EnmSpookyMaster_CStateReleased() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00927E80 (112 bytes) */
 #if FAMILY_INSTANCE == 361
-// Family template: MW C++ virtual destructor of C_0086A990 (vtable 0086A990) : C_00869140 (vtable 00869140, inline empty
+// Family template: MW C++ virtual destructor of EnmSpookyMaster_CStateSummon (vtable 0086A990) : CStateMachine_EnmSpookyMaster_CState (vtable 00869140, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086A990Fv
+// SYMBOL: __dt__28EnmSpookyMaster_CStateSummonFv
 #include "common.h"
 
 
@@ -9041,22 +9041,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00869140 : CD_008E2AE0 {
-    virtual ~C_00869140() {}
+struct CStateMachine_EnmSpookyMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmSpookyMaster_CState() {}
 };
 
-struct C_0086A990 : C_00869140 {
-    virtual ~C_0086A990();
+struct EnmSpookyMaster_CStateSummon : CStateMachine_EnmSpookyMaster_CState {
+    virtual ~EnmSpookyMaster_CStateSummon();
 };
-C_0086A990::~C_0086A990() {}
+EnmSpookyMaster_CStateSummon::~EnmSpookyMaster_CStateSummon() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00928070 (112 bytes) */
 #if FAMILY_INSTANCE == 362
-// Family template: MW C++ virtual destructor of C_0086A960 (vtable 0086A960) : C_00869140 (vtable 00869140, inline empty
+// Family template: MW C++ virtual destructor of EnmSpookyMaster_CStateEvilDie (vtable 0086A960) : CStateMachine_EnmSpookyMaster_CState (vtable 00869140, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086A960Fv
+// SYMBOL: __dt__29EnmSpookyMaster_CStateEvilDieFv
 #include "common.h"
 
 
@@ -9066,22 +9066,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00869140 : CD_008E2AE0 {
-    virtual ~C_00869140() {}
+struct CStateMachine_EnmSpookyMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmSpookyMaster_CState() {}
 };
 
-struct C_0086A960 : C_00869140 {
-    virtual ~C_0086A960();
+struct EnmSpookyMaster_CStateEvilDie : CStateMachine_EnmSpookyMaster_CState {
+    virtual ~EnmSpookyMaster_CStateEvilDie();
 };
-C_0086A960::~C_0086A960() {}
+EnmSpookyMaster_CStateEvilDie::~EnmSpookyMaster_CStateEvilDie() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0092CDC0 (112 bytes) */
 #if FAMILY_INSTANCE == 363
-// Family template: MW C++ virtual destructor of C_0086A930 (vtable 0086A930) : C_008694F0 (vtable 008694F0, inline empty
+// Family template: MW C++ virtual destructor of EnmFireMaster_CStateSleep (vtable 0086A930) : CStateMachine_EnmFireMaster_CState (vtable 008694F0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086A930Fv
+// SYMBOL: __dt__25EnmFireMaster_CStateSleepFv
 #include "common.h"
 
 
@@ -9091,22 +9091,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_008694F0 : CD_008E2AE0 {
-    virtual ~C_008694F0() {}
+struct CStateMachine_EnmFireMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmFireMaster_CState() {}
 };
 
-struct C_0086A930 : C_008694F0 {
-    virtual ~C_0086A930();
+struct EnmFireMaster_CStateSleep : CStateMachine_EnmFireMaster_CState {
+    virtual ~EnmFireMaster_CStateSleep();
 };
-C_0086A930::~C_0086A930() {}
+EnmFireMaster_CStateSleep::~EnmFireMaster_CStateSleep() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0092D440 (112 bytes) */
 #if FAMILY_INSTANCE == 364
-// Family template: MW C++ virtual destructor of C_0086A8A0 (vtable 0086A8A0) : C_008694F0 (vtable 008694F0, inline empty
+// Family template: MW C++ virtual destructor of EnmFireMaster_CStateIdle (vtable 0086A8A0) : CStateMachine_EnmFireMaster_CState (vtable 008694F0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086A8A0Fv
+// SYMBOL: __dt__24EnmFireMaster_CStateIdleFv
 #include "common.h"
 
 
@@ -9116,22 +9116,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_008694F0 : CD_008E2AE0 {
-    virtual ~C_008694F0() {}
+struct CStateMachine_EnmFireMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmFireMaster_CState() {}
 };
 
-struct C_0086A8A0 : C_008694F0 {
-    virtual ~C_0086A8A0();
+struct EnmFireMaster_CStateIdle : CStateMachine_EnmFireMaster_CState {
+    virtual ~EnmFireMaster_CStateIdle();
 };
-C_0086A8A0::~C_0086A8A0() {}
+EnmFireMaster_CStateIdle::~EnmFireMaster_CStateIdle() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0092D630 (112 bytes) */
 #if FAMILY_INSTANCE == 365
-// Family template: MW C++ virtual destructor of C_0086A870 (vtable 0086A870) : C_008694F0 (vtable 008694F0, inline empty
+// Family template: MW C++ virtual destructor of EnmFireMaster_CStateChase (vtable 0086A870) : CStateMachine_EnmFireMaster_CState (vtable 008694F0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086A870Fv
+// SYMBOL: __dt__25EnmFireMaster_CStateChaseFv
 #include "common.h"
 
 
@@ -9141,22 +9141,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_008694F0 : CD_008E2AE0 {
-    virtual ~C_008694F0() {}
+struct CStateMachine_EnmFireMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmFireMaster_CState() {}
 };
 
-struct C_0086A870 : C_008694F0 {
-    virtual ~C_0086A870();
+struct EnmFireMaster_CStateChase : CStateMachine_EnmFireMaster_CState {
+    virtual ~EnmFireMaster_CStateChase();
 };
-C_0086A870::~C_0086A870() {}
+EnmFireMaster_CStateChase::~EnmFireMaster_CStateChase() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0092D820 (112 bytes) */
 #if FAMILY_INSTANCE == 366
-// Family template: MW C++ virtual destructor of C_0086A840 (vtable 0086A840) : C_008694F0 (vtable 008694F0, inline empty
+// Family template: MW C++ virtual destructor of EnmFireMaster_CStateKamae (vtable 0086A840) : CStateMachine_EnmFireMaster_CState (vtable 008694F0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086A840Fv
+// SYMBOL: __dt__25EnmFireMaster_CStateKamaeFv
 #include "common.h"
 
 
@@ -9166,22 +9166,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_008694F0 : CD_008E2AE0 {
-    virtual ~C_008694F0() {}
+struct CStateMachine_EnmFireMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmFireMaster_CState() {}
 };
 
-struct C_0086A840 : C_008694F0 {
-    virtual ~C_0086A840();
+struct EnmFireMaster_CStateKamae : CStateMachine_EnmFireMaster_CState {
+    virtual ~EnmFireMaster_CStateKamae();
 };
-C_0086A840::~C_0086A840() {}
+EnmFireMaster_CStateKamae::~EnmFireMaster_CStateKamae() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0092DA10 (112 bytes) */
 #if FAMILY_INSTANCE == 367
-// Family template: MW C++ virtual destructor of C_0086A810 (vtable 0086A810) : C_008694F0 (vtable 008694F0, inline empty
+// Family template: MW C++ virtual destructor of EnmFireMaster_CStateAttack (vtable 0086A810) : CStateMachine_EnmFireMaster_CState (vtable 008694F0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086A810Fv
+// SYMBOL: __dt__26EnmFireMaster_CStateAttackFv
 #include "common.h"
 
 
@@ -9191,22 +9191,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_008694F0 : CD_008E2AE0 {
-    virtual ~C_008694F0() {}
+struct CStateMachine_EnmFireMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmFireMaster_CState() {}
 };
 
-struct C_0086A810 : C_008694F0 {
-    virtual ~C_0086A810();
+struct EnmFireMaster_CStateAttack : CStateMachine_EnmFireMaster_CState {
+    virtual ~EnmFireMaster_CStateAttack();
 };
-C_0086A810::~C_0086A810() {}
+EnmFireMaster_CStateAttack::~EnmFireMaster_CStateAttack() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0092DE30 (112 bytes) */
 #if FAMILY_INSTANCE == 368
-// Family template: MW C++ virtual destructor of C_0086A7B0 (vtable 0086A7B0) : C_008694F0 (vtable 008694F0, inline empty
+// Family template: MW C++ virtual destructor of EnmFireMaster_CStatePiyori (vtable 0086A7B0) : CStateMachine_EnmFireMaster_CState (vtable 008694F0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086A7B0Fv
+// SYMBOL: __dt__26EnmFireMaster_CStatePiyoriFv
 #include "common.h"
 
 
@@ -9216,22 +9216,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_008694F0 : CD_008E2AE0 {
-    virtual ~C_008694F0() {}
+struct CStateMachine_EnmFireMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmFireMaster_CState() {}
 };
 
-struct C_0086A7B0 : C_008694F0 {
-    virtual ~C_0086A7B0();
+struct EnmFireMaster_CStatePiyori : CStateMachine_EnmFireMaster_CState {
+    virtual ~EnmFireMaster_CStatePiyori();
 };
-C_0086A7B0::~C_0086A7B0() {}
+EnmFireMaster_CStatePiyori::~EnmFireMaster_CStatePiyori() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0092E020 (112 bytes) */
 #if FAMILY_INSTANCE == 369
-// Family template: MW C++ virtual destructor of C_0086A780 (vtable 0086A780) : C_008694F0 (vtable 008694F0, inline empty
+// Family template: MW C++ virtual destructor of EnmFireMaster_CStateDeath (vtable 0086A780) : CStateMachine_EnmFireMaster_CState (vtable 008694F0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086A780Fv
+// SYMBOL: __dt__25EnmFireMaster_CStateDeathFv
 #include "common.h"
 
 
@@ -9241,22 +9241,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_008694F0 : CD_008E2AE0 {
-    virtual ~C_008694F0() {}
+struct CStateMachine_EnmFireMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmFireMaster_CState() {}
 };
 
-struct C_0086A780 : C_008694F0 {
-    virtual ~C_0086A780();
+struct EnmFireMaster_CStateDeath : CStateMachine_EnmFireMaster_CState {
+    virtual ~EnmFireMaster_CStateDeath();
 };
-C_0086A780::~C_0086A780() {}
+EnmFireMaster_CStateDeath::~EnmFireMaster_CStateDeath() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0092E210 (112 bytes) */
 #if FAMILY_INSTANCE == 370
-// Family template: MW C++ virtual destructor of C_0086A750 (vtable 0086A750) : C_008694F0 (vtable 008694F0, inline empty
+// Family template: MW C++ virtual destructor of EnmFireMaster_CStateCatched (vtable 0086A750) : CStateMachine_EnmFireMaster_CState (vtable 008694F0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086A750Fv
+// SYMBOL: __dt__27EnmFireMaster_CStateCatchedFv
 #include "common.h"
 
 
@@ -9266,22 +9266,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_008694F0 : CD_008E2AE0 {
-    virtual ~C_008694F0() {}
+struct CStateMachine_EnmFireMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmFireMaster_CState() {}
 };
 
-struct C_0086A750 : C_008694F0 {
-    virtual ~C_0086A750();
+struct EnmFireMaster_CStateCatched : CStateMachine_EnmFireMaster_CState {
+    virtual ~EnmFireMaster_CStateCatched();
 };
-C_0086A750::~C_0086A750() {}
+EnmFireMaster_CStateCatched::~EnmFireMaster_CStateCatched() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0092E400 (112 bytes) */
 #if FAMILY_INSTANCE == 371
-// Family template: MW C++ virtual destructor of C_0086A720 (vtable 0086A720) : C_008694F0 (vtable 008694F0, inline empty
+// Family template: MW C++ virtual destructor of EnmFireMaster_CStateReleased (vtable 0086A720) : CStateMachine_EnmFireMaster_CState (vtable 008694F0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086A720Fv
+// SYMBOL: __dt__28EnmFireMaster_CStateReleasedFv
 #include "common.h"
 
 
@@ -9291,22 +9291,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_008694F0 : CD_008E2AE0 {
-    virtual ~C_008694F0() {}
+struct CStateMachine_EnmFireMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmFireMaster_CState() {}
 };
 
-struct C_0086A720 : C_008694F0 {
-    virtual ~C_0086A720();
+struct EnmFireMaster_CStateReleased : CStateMachine_EnmFireMaster_CState {
+    virtual ~EnmFireMaster_CStateReleased();
 };
-C_0086A720::~C_0086A720() {}
+EnmFireMaster_CStateReleased::~EnmFireMaster_CStateReleased() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0092E850 (112 bytes) */
 #if FAMILY_INSTANCE == 372
-// Family template: MW C++ virtual destructor of C_0086A6C0 (vtable 0086A6C0) : C_008694F0 (vtable 008694F0, inline empty
+// Family template: MW C++ virtual destructor of EnmFireMaster_CStateFireCharge (vtable 0086A6C0) : CStateMachine_EnmFireMaster_CState (vtable 008694F0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086A6C0Fv
+// SYMBOL: __dt__30EnmFireMaster_CStateFireChargeFv
 #include "common.h"
 
 
@@ -9316,22 +9316,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_008694F0 : CD_008E2AE0 {
-    virtual ~C_008694F0() {}
+struct CStateMachine_EnmFireMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmFireMaster_CState() {}
 };
 
-struct C_0086A6C0 : C_008694F0 {
-    virtual ~C_0086A6C0();
+struct EnmFireMaster_CStateFireCharge : CStateMachine_EnmFireMaster_CState {
+    virtual ~EnmFireMaster_CStateFireCharge();
 };
-C_0086A6C0::~C_0086A6C0() {}
+EnmFireMaster_CStateFireCharge::~EnmFireMaster_CStateFireCharge() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0092EA40 (112 bytes) */
 #if FAMILY_INSTANCE == 373
-// Family template: MW C++ virtual destructor of C_0086A690 (vtable 0086A690) : C_008694F0 (vtable 008694F0, inline empty
+// Family template: MW C++ virtual destructor of EnmFireMaster_CStateEvilDie (vtable 0086A690) : CStateMachine_EnmFireMaster_CState (vtable 008694F0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086A690Fv
+// SYMBOL: __dt__27EnmFireMaster_CStateEvilDieFv
 #include "common.h"
 
 
@@ -9341,22 +9341,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_008694F0 : CD_008E2AE0 {
-    virtual ~C_008694F0() {}
+struct CStateMachine_EnmFireMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmFireMaster_CState() {}
 };
 
-struct C_0086A690 : C_008694F0 {
-    virtual ~C_0086A690();
+struct EnmFireMaster_CStateEvilDie : CStateMachine_EnmFireMaster_CState {
+    virtual ~EnmFireMaster_CStateEvilDie();
 };
-C_0086A690::~C_0086A690() {}
+EnmFireMaster_CStateEvilDie::~EnmFireMaster_CStateEvilDie() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00932D10 (112 bytes) */
 #if FAMILY_INSTANCE == 374
-// Family template: MW C++ virtual destructor of C_0086AE70 (vtable 0086AE70) : C_00869880 (vtable 00869880, inline empty
+// Family template: MW C++ virtual destructor of EnmThunderMaster_CStateSleep (vtable 0086AE70) : CStateMachine_EnmThunderMaster_CState (vtable 00869880, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086AE70Fv
+// SYMBOL: __dt__28EnmThunderMaster_CStateSleepFv
 #include "common.h"
 
 
@@ -9366,22 +9366,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00869880 : CD_008E2AE0 {
-    virtual ~C_00869880() {}
+struct CStateMachine_EnmThunderMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmThunderMaster_CState() {}
 };
 
-struct C_0086AE70 : C_00869880 {
-    virtual ~C_0086AE70();
+struct EnmThunderMaster_CStateSleep : CStateMachine_EnmThunderMaster_CState {
+    virtual ~EnmThunderMaster_CStateSleep();
 };
-C_0086AE70::~C_0086AE70() {}
+EnmThunderMaster_CStateSleep::~EnmThunderMaster_CStateSleep() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00933390 (112 bytes) */
 #if FAMILY_INSTANCE == 375
-// Family template: MW C++ virtual destructor of C_0086ADE0 (vtable 0086ADE0) : C_00869880 (vtable 00869880, inline empty
+// Family template: MW C++ virtual destructor of EnmThunderMaster_CStateIdle (vtable 0086ADE0) : CStateMachine_EnmThunderMaster_CState (vtable 00869880, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086ADE0Fv
+// SYMBOL: __dt__27EnmThunderMaster_CStateIdleFv
 #include "common.h"
 
 
@@ -9391,22 +9391,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00869880 : CD_008E2AE0 {
-    virtual ~C_00869880() {}
+struct CStateMachine_EnmThunderMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmThunderMaster_CState() {}
 };
 
-struct C_0086ADE0 : C_00869880 {
-    virtual ~C_0086ADE0();
+struct EnmThunderMaster_CStateIdle : CStateMachine_EnmThunderMaster_CState {
+    virtual ~EnmThunderMaster_CStateIdle();
 };
-C_0086ADE0::~C_0086ADE0() {}
+EnmThunderMaster_CStateIdle::~EnmThunderMaster_CStateIdle() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00933580 (112 bytes) */
 #if FAMILY_INSTANCE == 376
-// Family template: MW C++ virtual destructor of C_0086ADB0 (vtable 0086ADB0) : C_00869880 (vtable 00869880, inline empty
+// Family template: MW C++ virtual destructor of EnmThunderMaster_CStateChase (vtable 0086ADB0) : CStateMachine_EnmThunderMaster_CState (vtable 00869880, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086ADB0Fv
+// SYMBOL: __dt__28EnmThunderMaster_CStateChaseFv
 #include "common.h"
 
 
@@ -9416,22 +9416,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00869880 : CD_008E2AE0 {
-    virtual ~C_00869880() {}
+struct CStateMachine_EnmThunderMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmThunderMaster_CState() {}
 };
 
-struct C_0086ADB0 : C_00869880 {
-    virtual ~C_0086ADB0();
+struct EnmThunderMaster_CStateChase : CStateMachine_EnmThunderMaster_CState {
+    virtual ~EnmThunderMaster_CStateChase();
 };
-C_0086ADB0::~C_0086ADB0() {}
+EnmThunderMaster_CStateChase::~EnmThunderMaster_CStateChase() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00933770 (112 bytes) */
 #if FAMILY_INSTANCE == 377
-// Family template: MW C++ virtual destructor of C_0086AD80 (vtable 0086AD80) : C_00869880 (vtable 00869880, inline empty
+// Family template: MW C++ virtual destructor of EnmThunderMaster_CStateKamae (vtable 0086AD80) : CStateMachine_EnmThunderMaster_CState (vtable 00869880, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086AD80Fv
+// SYMBOL: __dt__28EnmThunderMaster_CStateKamaeFv
 #include "common.h"
 
 
@@ -9441,22 +9441,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00869880 : CD_008E2AE0 {
-    virtual ~C_00869880() {}
+struct CStateMachine_EnmThunderMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmThunderMaster_CState() {}
 };
 
-struct C_0086AD80 : C_00869880 {
-    virtual ~C_0086AD80();
+struct EnmThunderMaster_CStateKamae : CStateMachine_EnmThunderMaster_CState {
+    virtual ~EnmThunderMaster_CStateKamae();
 };
-C_0086AD80::~C_0086AD80() {}
+EnmThunderMaster_CStateKamae::~EnmThunderMaster_CStateKamae() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00933960 (112 bytes) */
 #if FAMILY_INSTANCE == 378
-// Family template: MW C++ virtual destructor of C_0086AD50 (vtable 0086AD50) : C_00869880 (vtable 00869880, inline empty
+// Family template: MW C++ virtual destructor of EnmThunderMaster_CStateAttack (vtable 0086AD50) : CStateMachine_EnmThunderMaster_CState (vtable 00869880, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086AD50Fv
+// SYMBOL: __dt__29EnmThunderMaster_CStateAttackFv
 #include "common.h"
 
 
@@ -9466,22 +9466,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00869880 : CD_008E2AE0 {
-    virtual ~C_00869880() {}
+struct CStateMachine_EnmThunderMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmThunderMaster_CState() {}
 };
 
-struct C_0086AD50 : C_00869880 {
-    virtual ~C_0086AD50();
+struct EnmThunderMaster_CStateAttack : CStateMachine_EnmThunderMaster_CState {
+    virtual ~EnmThunderMaster_CStateAttack();
 };
-C_0086AD50::~C_0086AD50() {}
+EnmThunderMaster_CStateAttack::~EnmThunderMaster_CStateAttack() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00933D80 (112 bytes) */
 #if FAMILY_INSTANCE == 379
-// Family template: MW C++ virtual destructor of C_0086ACF0 (vtable 0086ACF0) : C_00869880 (vtable 00869880, inline empty
+// Family template: MW C++ virtual destructor of EnmThunderMaster_CStatePiyori (vtable 0086ACF0) : CStateMachine_EnmThunderMaster_CState (vtable 00869880, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086ACF0Fv
+// SYMBOL: __dt__29EnmThunderMaster_CStatePiyoriFv
 #include "common.h"
 
 
@@ -9491,22 +9491,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00869880 : CD_008E2AE0 {
-    virtual ~C_00869880() {}
+struct CStateMachine_EnmThunderMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmThunderMaster_CState() {}
 };
 
-struct C_0086ACF0 : C_00869880 {
-    virtual ~C_0086ACF0();
+struct EnmThunderMaster_CStatePiyori : CStateMachine_EnmThunderMaster_CState {
+    virtual ~EnmThunderMaster_CStatePiyori();
 };
-C_0086ACF0::~C_0086ACF0() {}
+EnmThunderMaster_CStatePiyori::~EnmThunderMaster_CStatePiyori() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00933F70 (112 bytes) */
 #if FAMILY_INSTANCE == 380
-// Family template: MW C++ virtual destructor of C_0086ACC0 (vtable 0086ACC0) : C_00869880 (vtable 00869880, inline empty
+// Family template: MW C++ virtual destructor of EnmThunderMaster_CStateDeath (vtable 0086ACC0) : CStateMachine_EnmThunderMaster_CState (vtable 00869880, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086ACC0Fv
+// SYMBOL: __dt__28EnmThunderMaster_CStateDeathFv
 #include "common.h"
 
 
@@ -9516,22 +9516,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00869880 : CD_008E2AE0 {
-    virtual ~C_00869880() {}
+struct CStateMachine_EnmThunderMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmThunderMaster_CState() {}
 };
 
-struct C_0086ACC0 : C_00869880 {
-    virtual ~C_0086ACC0();
+struct EnmThunderMaster_CStateDeath : CStateMachine_EnmThunderMaster_CState {
+    virtual ~EnmThunderMaster_CStateDeath();
 };
-C_0086ACC0::~C_0086ACC0() {}
+EnmThunderMaster_CStateDeath::~EnmThunderMaster_CStateDeath() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00934160 (112 bytes) */
 #if FAMILY_INSTANCE == 381
-// Family template: MW C++ virtual destructor of C_0086AC90 (vtable 0086AC90) : C_00869880 (vtable 00869880, inline empty
+// Family template: MW C++ virtual destructor of EnmThunderMaster_CStateCatched (vtable 0086AC90) : CStateMachine_EnmThunderMaster_CState (vtable 00869880, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086AC90Fv
+// SYMBOL: __dt__30EnmThunderMaster_CStateCatchedFv
 #include "common.h"
 
 
@@ -9541,22 +9541,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00869880 : CD_008E2AE0 {
-    virtual ~C_00869880() {}
+struct CStateMachine_EnmThunderMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmThunderMaster_CState() {}
 };
 
-struct C_0086AC90 : C_00869880 {
-    virtual ~C_0086AC90();
+struct EnmThunderMaster_CStateCatched : CStateMachine_EnmThunderMaster_CState {
+    virtual ~EnmThunderMaster_CStateCatched();
 };
-C_0086AC90::~C_0086AC90() {}
+EnmThunderMaster_CStateCatched::~EnmThunderMaster_CStateCatched() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00934350 (112 bytes) */
 #if FAMILY_INSTANCE == 382
-// Family template: MW C++ virtual destructor of C_0086AC60 (vtable 0086AC60) : C_00869880 (vtable 00869880, inline empty
+// Family template: MW C++ virtual destructor of EnmThunderMaster_CStateReleased (vtable 0086AC60) : CStateMachine_EnmThunderMaster_CState (vtable 00869880, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086AC60Fv
+// SYMBOL: __dt__31EnmThunderMaster_CStateReleasedFv
 #include "common.h"
 
 
@@ -9566,22 +9566,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00869880 : CD_008E2AE0 {
-    virtual ~C_00869880() {}
+struct CStateMachine_EnmThunderMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmThunderMaster_CState() {}
 };
 
-struct C_0086AC60 : C_00869880 {
-    virtual ~C_0086AC60();
+struct EnmThunderMaster_CStateReleased : CStateMachine_EnmThunderMaster_CState {
+    virtual ~EnmThunderMaster_CStateReleased();
 };
-C_0086AC60::~C_0086AC60() {}
+EnmThunderMaster_CStateReleased::~EnmThunderMaster_CStateReleased() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009347A0 (112 bytes) */
 #if FAMILY_INSTANCE == 383
-// Family template: MW C++ virtual destructor of C_0086AC00 (vtable 0086AC00) : C_00869880 (vtable 00869880, inline empty
+// Family template: MW C++ virtual destructor of EnmThunderMaster_CStateEvilDie (vtable 0086AC00) : CStateMachine_EnmThunderMaster_CState (vtable 00869880, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086AC00Fv
+// SYMBOL: __dt__30EnmThunderMaster_CStateEvilDieFv
 #include "common.h"
 
 
@@ -9591,22 +9591,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00869880 : CD_008E2AE0 {
-    virtual ~C_00869880() {}
+struct CStateMachine_EnmThunderMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmThunderMaster_CState() {}
 };
 
-struct C_0086AC00 : C_00869880 {
-    virtual ~C_0086AC00();
+struct EnmThunderMaster_CStateEvilDie : CStateMachine_EnmThunderMaster_CState {
+    virtual ~EnmThunderMaster_CStateEvilDie();
 };
-C_0086AC00::~C_0086AC00() {}
+EnmThunderMaster_CStateEvilDie::~EnmThunderMaster_CStateEvilDie() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00939DC0 (112 bytes) */
 #if FAMILY_INSTANCE == 384
-// Family template: MW C++ virtual destructor of C_00869A60 (vtable 00869A60) : C_00869A90 (vtable 00869A90, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFlameNight_CStateAttack (vtable 00869A60) : CStateMachine_EnmEggFlameNight_CState (vtable 00869A90, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00869A60Fv
+// SYMBOL: __dt__29EnmEggFlameNight_CStateAttackFv
 #include "common.h"
 
 
@@ -9616,22 +9616,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00869A90 : CD_008E2AE0 {
-    virtual ~C_00869A90() {}
+struct CStateMachine_EnmEggFlameNight_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmEggFlameNight_CState() {}
 };
 
-struct C_00869A60 : C_00869A90 {
-    virtual ~C_00869A60();
+struct EnmEggFlameNight_CStateAttack : CStateMachine_EnmEggFlameNight_CState {
+    virtual ~EnmEggFlameNight_CStateAttack();
 };
-C_00869A60::~C_00869A60() {}
+EnmEggFlameNight_CStateAttack::~EnmEggFlameNight_CStateAttack() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00939EE0 (112 bytes) */
 #if FAMILY_INSTANCE == 385
-// Family template: MW C++ virtual destructor of C_00869AC0 (vtable 00869AC0) : C_00869A90 (vtable 00869A90, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFlameNight_CStatePreAttack (vtable 00869AC0) : CStateMachine_EnmEggFlameNight_CState (vtable 00869A90, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00869AC0Fv
+// SYMBOL: __dt__32EnmEggFlameNight_CStatePreAttackFv
 #include "common.h"
 
 
@@ -9641,22 +9641,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00869A90 : CD_008E2AE0 {
-    virtual ~C_00869A90() {}
+struct CStateMachine_EnmEggFlameNight_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmEggFlameNight_CState() {}
 };
 
-struct C_00869AC0 : C_00869A90 {
-    virtual ~C_00869AC0();
+struct EnmEggFlameNight_CStatePreAttack : CStateMachine_EnmEggFlameNight_CState {
+    virtual ~EnmEggFlameNight_CStatePreAttack();
 };
-C_00869AC0::~C_00869AC0() {}
+EnmEggFlameNight_CStatePreAttack::~EnmEggFlameNight_CStatePreAttack() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00939F50 (112 bytes) */
 #if FAMILY_INSTANCE == 386
-// Family template: MW C++ virtual destructor of C_00869AF0 (vtable 00869AF0) : C_00869A90 (vtable 00869A90, inline empty
+// Family template: MW C++ virtual destructor of EnmEggFlameNight_CStateExplode (vtable 00869AF0) : CStateMachine_EnmEggFlameNight_CState (vtable 00869A90, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00869AF0Fv
+// SYMBOL: __dt__30EnmEggFlameNight_CStateExplodeFv
 #include "common.h"
 
 
@@ -9666,22 +9666,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00869A90 : CD_008E2AE0 {
-    virtual ~C_00869A90() {}
+struct CStateMachine_EnmEggFlameNight_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmEggFlameNight_CState() {}
 };
 
-struct C_00869AF0 : C_00869A90 {
-    virtual ~C_00869AF0();
+struct EnmEggFlameNight_CStateExplode : CStateMachine_EnmEggFlameNight_CState {
+    virtual ~EnmEggFlameNight_CStateExplode();
 };
-C_00869AF0::~C_00869AF0() {}
+EnmEggFlameNight_CStateExplode::~EnmEggFlameNight_CStateExplode() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0093A1F0 (112 bytes) */
 #if FAMILY_INSTANCE == 387
-// Family template: MW C++ virtual destructor of C_0086A360 (vtable 0086A360) : C_00869CA0 (vtable 00869CA0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggTyphoonNight_CStateSpawn (vtable 0086A360) : CStateMachine_EnmEggTyphoonNight_CState (vtable 00869CA0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086A360Fv
+// SYMBOL: __dt__30EnmEggTyphoonNight_CStateSpawnFv
 #include "common.h"
 
 
@@ -9691,22 +9691,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00869CA0 : CD_008E2AE0 {
-    virtual ~C_00869CA0() {}
+struct CStateMachine_EnmEggTyphoonNight_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmEggTyphoonNight_CState() {}
 };
 
-struct C_0086A360 : C_00869CA0 {
-    virtual ~C_0086A360();
+struct EnmEggTyphoonNight_CStateSpawn : CStateMachine_EnmEggTyphoonNight_CState {
+    virtual ~EnmEggTyphoonNight_CStateSpawn();
 };
-C_0086A360::~C_0086A360() {}
+EnmEggTyphoonNight_CStateSpawn::~EnmEggTyphoonNight_CStateSpawn() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0093A3E0 (112 bytes) */
 #if FAMILY_INSTANCE == 388
-// Family template: MW C++ virtual destructor of C_0086A330 (vtable 0086A330) : C_00869CA0 (vtable 00869CA0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggTyphoonNight_CStateIdle (vtable 0086A330) : CStateMachine_EnmEggTyphoonNight_CState (vtable 00869CA0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086A330Fv
+// SYMBOL: __dt__29EnmEggTyphoonNight_CStateIdleFv
 #include "common.h"
 
 
@@ -9716,22 +9716,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00869CA0 : CD_008E2AE0 {
-    virtual ~C_00869CA0() {}
+struct CStateMachine_EnmEggTyphoonNight_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmEggTyphoonNight_CState() {}
 };
 
-struct C_0086A330 : C_00869CA0 {
-    virtual ~C_0086A330();
+struct EnmEggTyphoonNight_CStateIdle : CStateMachine_EnmEggTyphoonNight_CState {
+    virtual ~EnmEggTyphoonNight_CStateIdle();
 };
-C_0086A330::~C_0086A330() {}
+EnmEggTyphoonNight_CStateIdle::~EnmEggTyphoonNight_CStateIdle() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0093A5D0 (112 bytes) */
 #if FAMILY_INSTANCE == 389
-// Family template: MW C++ virtual destructor of C_0086A300 (vtable 0086A300) : C_00869CA0 (vtable 00869CA0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggTyphoonNight_CStateFallDeath (vtable 0086A300) : CStateMachine_EnmEggTyphoonNight_CState (vtable 00869CA0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086A300Fv
+// SYMBOL: __dt__34EnmEggTyphoonNight_CStateFallDeathFv
 #include "common.h"
 
 
@@ -9741,22 +9741,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00869CA0 : CD_008E2AE0 {
-    virtual ~C_00869CA0() {}
+struct CStateMachine_EnmEggTyphoonNight_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmEggTyphoonNight_CState() {}
 };
 
-struct C_0086A300 : C_00869CA0 {
-    virtual ~C_0086A300();
+struct EnmEggTyphoonNight_CStateFallDeath : CStateMachine_EnmEggTyphoonNight_CState {
+    virtual ~EnmEggTyphoonNight_CStateFallDeath();
 };
-C_0086A300::~C_0086A300() {}
+EnmEggTyphoonNight_CStateFallDeath::~EnmEggTyphoonNight_CStateFallDeath() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0093A7C0 (112 bytes) */
 #if FAMILY_INSTANCE == 390
-// Family template: MW C++ virtual destructor of C_0086A2D0 (vtable 0086A2D0) : C_00869CA0 (vtable 00869CA0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggTyphoonNight_CStateDamage (vtable 0086A2D0) : CStateMachine_EnmEggTyphoonNight_CState (vtable 00869CA0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086A2D0Fv
+// SYMBOL: __dt__31EnmEggTyphoonNight_CStateDamageFv
 #include "common.h"
 
 
@@ -9766,22 +9766,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00869CA0 : CD_008E2AE0 {
-    virtual ~C_00869CA0() {}
+struct CStateMachine_EnmEggTyphoonNight_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmEggTyphoonNight_CState() {}
 };
 
-struct C_0086A2D0 : C_00869CA0 {
-    virtual ~C_0086A2D0();
+struct EnmEggTyphoonNight_CStateDamage : CStateMachine_EnmEggTyphoonNight_CState {
+    virtual ~EnmEggTyphoonNight_CStateDamage();
 };
-C_0086A2D0::~C_0086A2D0() {}
+EnmEggTyphoonNight_CStateDamage::~EnmEggTyphoonNight_CStateDamage() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0093A9B0 (112 bytes) */
 #if FAMILY_INSTANCE == 391
-// Family template: MW C++ virtual destructor of C_0086A2A0 (vtable 0086A2A0) : C_00869CA0 (vtable 00869CA0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggTyphoonNight_CStatePiyori (vtable 0086A2A0) : CStateMachine_EnmEggTyphoonNight_CState (vtable 00869CA0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086A2A0Fv
+// SYMBOL: __dt__31EnmEggTyphoonNight_CStatePiyoriFv
 #include "common.h"
 
 
@@ -9791,22 +9791,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00869CA0 : CD_008E2AE0 {
-    virtual ~C_00869CA0() {}
+struct CStateMachine_EnmEggTyphoonNight_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmEggTyphoonNight_CState() {}
 };
 
-struct C_0086A2A0 : C_00869CA0 {
-    virtual ~C_0086A2A0();
+struct EnmEggTyphoonNight_CStatePiyori : CStateMachine_EnmEggTyphoonNight_CState {
+    virtual ~EnmEggTyphoonNight_CStatePiyori();
 };
-C_0086A2A0::~C_0086A2A0() {}
+EnmEggTyphoonNight_CStatePiyori::~EnmEggTyphoonNight_CStatePiyori() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0093ABA0 (112 bytes) */
 #if FAMILY_INSTANCE == 392
-// Family template: MW C++ virtual destructor of C_0086A270 (vtable 0086A270) : C_00869CA0 (vtable 00869CA0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggTyphoonNight_CStateTurn (vtable 0086A270) : CStateMachine_EnmEggTyphoonNight_CState (vtable 00869CA0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086A270Fv
+// SYMBOL: __dt__29EnmEggTyphoonNight_CStateTurnFv
 #include "common.h"
 
 
@@ -9816,22 +9816,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00869CA0 : CD_008E2AE0 {
-    virtual ~C_00869CA0() {}
+struct CStateMachine_EnmEggTyphoonNight_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmEggTyphoonNight_CState() {}
 };
 
-struct C_0086A270 : C_00869CA0 {
-    virtual ~C_0086A270();
+struct EnmEggTyphoonNight_CStateTurn : CStateMachine_EnmEggTyphoonNight_CState {
+    virtual ~EnmEggTyphoonNight_CStateTurn();
 };
-C_0086A270::~C_0086A270() {}
+EnmEggTyphoonNight_CStateTurn::~EnmEggTyphoonNight_CStateTurn() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0093AD90 (112 bytes) */
 #if FAMILY_INSTANCE == 393
-// Family template: MW C++ virtual destructor of C_0086A240 (vtable 0086A240) : C_00869CA0 (vtable 00869CA0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggTyphoonNight_CStateOverheat (vtable 0086A240) : CStateMachine_EnmEggTyphoonNight_CState (vtable 00869CA0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086A240Fv
+// SYMBOL: __dt__33EnmEggTyphoonNight_CStateOverheatFv
 #include "common.h"
 
 
@@ -9841,22 +9841,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00869CA0 : CD_008E2AE0 {
-    virtual ~C_00869CA0() {}
+struct CStateMachine_EnmEggTyphoonNight_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmEggTyphoonNight_CState() {}
 };
 
-struct C_0086A240 : C_00869CA0 {
-    virtual ~C_0086A240();
+struct EnmEggTyphoonNight_CStateOverheat : CStateMachine_EnmEggTyphoonNight_CState {
+    virtual ~EnmEggTyphoonNight_CStateOverheat();
 };
-C_0086A240::~C_0086A240() {}
+EnmEggTyphoonNight_CStateOverheat::~EnmEggTyphoonNight_CStateOverheat() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0093B400 (112 bytes) */
 #if FAMILY_INSTANCE == 394
-// Family template: MW C++ virtual destructor of C_0086A180 (vtable 0086A180) : C_00869CA0 (vtable 00869CA0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggTyphoonNight_CStateCatched (vtable 0086A180) : CStateMachine_EnmEggTyphoonNight_CState (vtable 00869CA0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086A180Fv
+// SYMBOL: __dt__32EnmEggTyphoonNight_CStateCatchedFv
 #include "common.h"
 
 
@@ -9866,22 +9866,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00869CA0 : CD_008E2AE0 {
-    virtual ~C_00869CA0() {}
+struct CStateMachine_EnmEggTyphoonNight_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmEggTyphoonNight_CState() {}
 };
 
-struct C_0086A180 : C_00869CA0 {
-    virtual ~C_0086A180();
+struct EnmEggTyphoonNight_CStateCatched : CStateMachine_EnmEggTyphoonNight_CState {
+    virtual ~EnmEggTyphoonNight_CStateCatched();
 };
-C_0086A180::~C_0086A180() {}
+EnmEggTyphoonNight_CStateCatched::~EnmEggTyphoonNight_CStateCatched() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0093B5F0 (112 bytes) */
 #if FAMILY_INSTANCE == 395
-// Family template: MW C++ virtual destructor of C_0086A150 (vtable 0086A150) : C_00869CA0 (vtable 00869CA0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggTyphoonNight_CStateReleased (vtable 0086A150) : CStateMachine_EnmEggTyphoonNight_CState (vtable 00869CA0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086A150Fv
+// SYMBOL: __dt__33EnmEggTyphoonNight_CStateReleasedFv
 #include "common.h"
 
 
@@ -9891,22 +9891,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00869CA0 : CD_008E2AE0 {
-    virtual ~C_00869CA0() {}
+struct CStateMachine_EnmEggTyphoonNight_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmEggTyphoonNight_CState() {}
 };
 
-struct C_0086A150 : C_00869CA0 {
-    virtual ~C_0086A150();
+struct EnmEggTyphoonNight_CStateReleased : CStateMachine_EnmEggTyphoonNight_CState {
+    virtual ~EnmEggTyphoonNight_CStateReleased();
 };
-C_0086A150::~C_0086A150() {}
+EnmEggTyphoonNight_CStateReleased::~EnmEggTyphoonNight_CStateReleased() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0093D600 (112 bytes) */
 #if FAMILY_INSTANCE == 396
-// Family template: MW C++ virtual destructor of C_00869DC0 (vtable 00869DC0) : C_00869DF0 (vtable 00869DF0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggBlizzardNight_CStateAttack (vtable 00869DC0) : CStateMachine_EnmEggBlizzardNight_CState (vtable 00869DF0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00869DC0Fv
+// SYMBOL: __dt__32EnmEggBlizzardNight_CStateAttackFv
 #include "common.h"
 
 
@@ -9916,22 +9916,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00869DF0 : CD_008E2AE0 {
-    virtual ~C_00869DF0() {}
+struct CStateMachine_EnmEggBlizzardNight_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmEggBlizzardNight_CState() {}
 };
 
-struct C_00869DC0 : C_00869DF0 {
-    virtual ~C_00869DC0();
+struct EnmEggBlizzardNight_CStateAttack : CStateMachine_EnmEggBlizzardNight_CState {
+    virtual ~EnmEggBlizzardNight_CStateAttack();
 };
-C_00869DC0::~C_00869DC0() {}
+EnmEggBlizzardNight_CStateAttack::~EnmEggBlizzardNight_CStateAttack() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0093D720 (112 bytes) */
 #if FAMILY_INSTANCE == 397
-// Family template: MW C++ virtual destructor of C_00869E20 (vtable 00869E20) : C_00869DF0 (vtable 00869DF0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggBlizzardNight_CStatePreAttack (vtable 00869E20) : CStateMachine_EnmEggBlizzardNight_CState (vtable 00869DF0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00869E20Fv
+// SYMBOL: __dt__35EnmEggBlizzardNight_CStatePreAttackFv
 #include "common.h"
 
 
@@ -9941,22 +9941,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00869DF0 : CD_008E2AE0 {
-    virtual ~C_00869DF0() {}
+struct CStateMachine_EnmEggBlizzardNight_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmEggBlizzardNight_CState() {}
 };
 
-struct C_00869E20 : C_00869DF0 {
-    virtual ~C_00869E20();
+struct EnmEggBlizzardNight_CStatePreAttack : CStateMachine_EnmEggBlizzardNight_CState {
+    virtual ~EnmEggBlizzardNight_CStatePreAttack();
 };
-C_00869E20::~C_00869E20() {}
+EnmEggBlizzardNight_CStatePreAttack::~EnmEggBlizzardNight_CStatePreAttack() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0093D790 (112 bytes) */
 #if FAMILY_INSTANCE == 398
-// Family template: MW C++ virtual destructor of C_00869E50 (vtable 00869E50) : C_00869DF0 (vtable 00869DF0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggBlizzardNight_CStateExplode (vtable 00869E50) : CStateMachine_EnmEggBlizzardNight_CState (vtable 00869DF0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00869E50Fv
+// SYMBOL: __dt__33EnmEggBlizzardNight_CStateExplodeFv
 #include "common.h"
 
 
@@ -9966,22 +9966,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00869DF0 : CD_008E2AE0 {
-    virtual ~C_00869DF0() {}
+struct CStateMachine_EnmEggBlizzardNight_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmEggBlizzardNight_CState() {}
 };
 
-struct C_00869E50 : C_00869DF0 {
-    virtual ~C_00869E50();
+struct EnmEggBlizzardNight_CStateExplode : CStateMachine_EnmEggBlizzardNight_CState {
+    virtual ~EnmEggBlizzardNight_CStateExplode();
 };
-C_00869E50::~C_00869E50() {}
+EnmEggBlizzardNight_CStateExplode::~EnmEggBlizzardNight_CStateExplode() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00947AF0 (112 bytes) */
 #if FAMILY_INSTANCE == 399
-// Family template: MW C++ virtual destructor of C_0086A1B0 (vtable 0086A1B0) : C_00869CA0 (vtable 00869CA0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggTyphoonNight_CStateAttack (vtable 0086A1B0) : CStateMachine_EnmEggTyphoonNight_CState (vtable 00869CA0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086A1B0Fv
+// SYMBOL: __dt__31EnmEggTyphoonNight_CStateAttackFv
 #include "common.h"
 
 
@@ -9991,22 +9991,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00869CA0 : CD_008E2AE0 {
-    virtual ~C_00869CA0() {}
+struct CStateMachine_EnmEggTyphoonNight_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmEggTyphoonNight_CState() {}
 };
 
-struct C_0086A1B0 : C_00869CA0 {
-    virtual ~C_0086A1B0();
+struct EnmEggTyphoonNight_CStateAttack : CStateMachine_EnmEggTyphoonNight_CState {
+    virtual ~EnmEggTyphoonNight_CStateAttack();
 };
-C_0086A1B0::~C_0086A1B0() {}
+EnmEggTyphoonNight_CStateAttack::~EnmEggTyphoonNight_CStateAttack() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00947B60 (112 bytes) */
 #if FAMILY_INSTANCE == 400
-// Family template: MW C++ virtual destructor of C_0086A1E0 (vtable 0086A1E0) : C_00869CA0 (vtable 00869CA0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggTyphoonNight_CStatePreAttack (vtable 0086A1E0) : CStateMachine_EnmEggTyphoonNight_CState (vtable 00869CA0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086A1E0Fv
+// SYMBOL: __dt__34EnmEggTyphoonNight_CStatePreAttackFv
 #include "common.h"
 
 
@@ -10016,22 +10016,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00869CA0 : CD_008E2AE0 {
-    virtual ~C_00869CA0() {}
+struct CStateMachine_EnmEggTyphoonNight_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmEggTyphoonNight_CState() {}
 };
 
-struct C_0086A1E0 : C_00869CA0 {
-    virtual ~C_0086A1E0();
+struct EnmEggTyphoonNight_CStatePreAttack : CStateMachine_EnmEggTyphoonNight_CState {
+    virtual ~EnmEggTyphoonNight_CStatePreAttack();
 };
-C_0086A1E0::~C_0086A1E0() {}
+EnmEggTyphoonNight_CStatePreAttack::~EnmEggTyphoonNight_CStatePreAttack() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00947BD0 (112 bytes) */
 #if FAMILY_INSTANCE == 401
-// Family template: MW C++ virtual destructor of C_0086A210 (vtable 0086A210) : C_00869CA0 (vtable 00869CA0, inline empty
+// Family template: MW C++ virtual destructor of EnmEggTyphoonNight_CStateExplode (vtable 0086A210) : CStateMachine_EnmEggTyphoonNight_CState (vtable 00869CA0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086A210Fv
+// SYMBOL: __dt__32EnmEggTyphoonNight_CStateExplodeFv
 #include "common.h"
 
 
@@ -10041,22 +10041,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_00869CA0 : CD_008E2AE0 {
-    virtual ~C_00869CA0() {}
+struct CStateMachine_EnmEggTyphoonNight_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmEggTyphoonNight_CState() {}
 };
 
-struct C_0086A210 : C_00869CA0 {
-    virtual ~C_0086A210();
+struct EnmEggTyphoonNight_CStateExplode : CStateMachine_EnmEggTyphoonNight_CState {
+    virtual ~EnmEggTyphoonNight_CStateExplode();
 };
-C_0086A210::~C_0086A210() {}
+EnmEggTyphoonNight_CStateExplode::~EnmEggTyphoonNight_CStateExplode() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009611E0 (112 bytes) */
 #if FAMILY_INSTANCE == 402
-// Family template: MW C++ virtual destructor of C_0086B3E0 (vtable 0086B3E0) : C_0086B1A0 (vtable 0086B1A0, inline empty
+// Family template: MW C++ virtual destructor of EnmReckLess_CStateSleep (vtable 0086B3E0) : CStateMachine_EnmReckLess_CState (vtable 0086B1A0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086B3E0Fv
+// SYMBOL: __dt__23EnmReckLess_CStateSleepFv
 #include "common.h"
 
 
@@ -10066,22 +10066,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_0086B1A0 : CD_008E2AE0 {
-    virtual ~C_0086B1A0() {}
+struct CStateMachine_EnmReckLess_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmReckLess_CState() {}
 };
 
-struct C_0086B3E0 : C_0086B1A0 {
-    virtual ~C_0086B3E0();
+struct EnmReckLess_CStateSleep : CStateMachine_EnmReckLess_CState {
+    virtual ~EnmReckLess_CStateSleep();
 };
-C_0086B3E0::~C_0086B3E0() {}
+EnmReckLess_CStateSleep::~EnmReckLess_CStateSleep() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00961600 (112 bytes) */
 #if FAMILY_INSTANCE == 403
-// Family template: MW C++ virtual destructor of C_0086B380 (vtable 0086B380) : C_0086B1A0 (vtable 0086B1A0, inline empty
+// Family template: MW C++ virtual destructor of EnmReckLess_CStateIdle (vtable 0086B380) : CStateMachine_EnmReckLess_CState (vtable 0086B1A0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086B380Fv
+// SYMBOL: __dt__22EnmReckLess_CStateIdleFv
 #include "common.h"
 
 
@@ -10091,22 +10091,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_0086B1A0 : CD_008E2AE0 {
-    virtual ~C_0086B1A0() {}
+struct CStateMachine_EnmReckLess_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmReckLess_CState() {}
 };
 
-struct C_0086B380 : C_0086B1A0 {
-    virtual ~C_0086B380();
+struct EnmReckLess_CStateIdle : CStateMachine_EnmReckLess_CState {
+    virtual ~EnmReckLess_CStateIdle();
 };
-C_0086B380::~C_0086B380() {}
+EnmReckLess_CStateIdle::~EnmReckLess_CStateIdle() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009617F0 (112 bytes) */
 #if FAMILY_INSTANCE == 404
-// Family template: MW C++ virtual destructor of C_0086B350 (vtable 0086B350) : C_0086B1A0 (vtable 0086B1A0, inline empty
+// Family template: MW C++ virtual destructor of EnmReckLess_CStateAttack (vtable 0086B350) : CStateMachine_EnmReckLess_CState (vtable 0086B1A0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086B350Fv
+// SYMBOL: __dt__24EnmReckLess_CStateAttackFv
 #include "common.h"
 
 
@@ -10116,22 +10116,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_0086B1A0 : CD_008E2AE0 {
-    virtual ~C_0086B1A0() {}
+struct CStateMachine_EnmReckLess_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmReckLess_CState() {}
 };
 
-struct C_0086B350 : C_0086B1A0 {
-    virtual ~C_0086B350();
+struct EnmReckLess_CStateAttack : CStateMachine_EnmReckLess_CState {
+    virtual ~EnmReckLess_CStateAttack();
 };
-C_0086B350::~C_0086B350() {}
+EnmReckLess_CStateAttack::~EnmReckLess_CStateAttack() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00961E40 (112 bytes) */
 #if FAMILY_INSTANCE == 405
-// Family template: MW C++ virtual destructor of C_0086B2C0 (vtable 0086B2C0) : C_0086B1A0 (vtable 0086B1A0, inline empty
+// Family template: MW C++ virtual destructor of EnmReckLess_CStateDeath (vtable 0086B2C0) : CStateMachine_EnmReckLess_CState (vtable 0086B1A0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086B2C0Fv
+// SYMBOL: __dt__23EnmReckLess_CStateDeathFv
 #include "common.h"
 
 
@@ -10141,22 +10141,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_0086B1A0 : CD_008E2AE0 {
-    virtual ~C_0086B1A0() {}
+struct CStateMachine_EnmReckLess_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmReckLess_CState() {}
 };
 
-struct C_0086B2C0 : C_0086B1A0 {
-    virtual ~C_0086B2C0();
+struct EnmReckLess_CStateDeath : CStateMachine_EnmReckLess_CState {
+    virtual ~EnmReckLess_CStateDeath();
 };
-C_0086B2C0::~C_0086B2C0() {}
+EnmReckLess_CStateDeath::~EnmReckLess_CStateDeath() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00962030 (112 bytes) */
 #if FAMILY_INSTANCE == 406
-// Family template: MW C++ virtual destructor of C_0086B290 (vtable 0086B290) : C_0086B1A0 (vtable 0086B1A0, inline empty
+// Family template: MW C++ virtual destructor of EnmReckLess_CStatePiyori (vtable 0086B290) : CStateMachine_EnmReckLess_CState (vtable 0086B1A0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086B290Fv
+// SYMBOL: __dt__24EnmReckLess_CStatePiyoriFv
 #include "common.h"
 
 
@@ -10166,22 +10166,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_0086B1A0 : CD_008E2AE0 {
-    virtual ~C_0086B1A0() {}
+struct CStateMachine_EnmReckLess_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmReckLess_CState() {}
 };
 
-struct C_0086B290 : C_0086B1A0 {
-    virtual ~C_0086B290();
+struct EnmReckLess_CStatePiyori : CStateMachine_EnmReckLess_CState {
+    virtual ~EnmReckLess_CStatePiyori();
 };
-C_0086B290::~C_0086B290() {}
+EnmReckLess_CStatePiyori::~EnmReckLess_CStatePiyori() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00962220 (112 bytes) */
 #if FAMILY_INSTANCE == 407
-// Family template: MW C++ virtual destructor of C_0086B230 (vtable 0086B230) : C_0086B1A0 (vtable 0086B1A0, inline empty
+// Family template: MW C++ virtual destructor of EnmReckLess_CStateCatched (vtable 0086B230) : CStateMachine_EnmReckLess_CState (vtable 0086B1A0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086B230Fv
+// SYMBOL: __dt__25EnmReckLess_CStateCatchedFv
 #include "common.h"
 
 
@@ -10191,22 +10191,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_0086B1A0 : CD_008E2AE0 {
-    virtual ~C_0086B1A0() {}
+struct CStateMachine_EnmReckLess_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmReckLess_CState() {}
 };
 
-struct C_0086B230 : C_0086B1A0 {
-    virtual ~C_0086B230();
+struct EnmReckLess_CStateCatched : CStateMachine_EnmReckLess_CState {
+    virtual ~EnmReckLess_CStateCatched();
 };
-C_0086B230::~C_0086B230() {}
+EnmReckLess_CStateCatched::~EnmReckLess_CStateCatched() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00962410 (112 bytes) */
 #if FAMILY_INSTANCE == 408
-// Family template: MW C++ virtual destructor of C_0086B200 (vtable 0086B200) : C_0086B1A0 (vtable 0086B1A0, inline empty
+// Family template: MW C++ virtual destructor of EnmReckLess_CStateReleased (vtable 0086B200) : CStateMachine_EnmReckLess_CState (vtable 0086B1A0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086B200Fv
+// SYMBOL: __dt__26EnmReckLess_CStateReleasedFv
 #include "common.h"
 
 
@@ -10216,22 +10216,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_0086B1A0 : CD_008E2AE0 {
-    virtual ~C_0086B1A0() {}
+struct CStateMachine_EnmReckLess_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmReckLess_CState() {}
 };
 
-struct C_0086B200 : C_0086B1A0 {
-    virtual ~C_0086B200();
+struct EnmReckLess_CStateReleased : CStateMachine_EnmReckLess_CState {
+    virtual ~EnmReckLess_CStateReleased();
 };
-C_0086B200::~C_0086B200() {}
+EnmReckLess_CStateReleased::~EnmReckLess_CStateReleased() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00962600 (112 bytes) */
 #if FAMILY_INSTANCE == 409
-// Family template: MW C++ virtual destructor of C_0086B260 (vtable 0086B260) : C_0086B1A0 (vtable 0086B1A0, inline empty
+// Family template: MW C++ virtual destructor of EnmReckLess_CStateCatcheAvoid (vtable 0086B260) : CStateMachine_EnmReckLess_CState (vtable 0086B1A0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086B260Fv
+// SYMBOL: __dt__29EnmReckLess_CStateCatcheAvoidFv
 #include "common.h"
 
 
@@ -10241,22 +10241,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_0086B1A0 : CD_008E2AE0 {
-    virtual ~C_0086B1A0() {}
+struct CStateMachine_EnmReckLess_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmReckLess_CState() {}
 };
 
-struct C_0086B260 : C_0086B1A0 {
-    virtual ~C_0086B260();
+struct EnmReckLess_CStateCatcheAvoid : CStateMachine_EnmReckLess_CState {
+    virtual ~EnmReckLess_CStateCatcheAvoid();
 };
-C_0086B260::~C_0086B260() {}
+EnmReckLess_CStateCatcheAvoid::~EnmReckLess_CStateCatcheAvoid() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009627F0 (112 bytes) */
 #if FAMILY_INSTANCE == 410
-// Family template: MW C++ virtual destructor of C_0086B1D0 (vtable 0086B1D0) : C_0086B1A0 (vtable 0086B1A0, inline empty
+// Family template: MW C++ virtual destructor of EnmReckLess_CStateEvilDie (vtable 0086B1D0) : CStateMachine_EnmReckLess_CState (vtable 0086B1A0, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086B1D0Fv
+// SYMBOL: __dt__25EnmReckLess_CStateEvilDieFv
 #include "common.h"
 
 
@@ -10266,22 +10266,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_0086B1A0 : CD_008E2AE0 {
-    virtual ~C_0086B1A0() {}
+struct CStateMachine_EnmReckLess_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmReckLess_CState() {}
 };
 
-struct C_0086B1D0 : C_0086B1A0 {
-    virtual ~C_0086B1D0();
+struct EnmReckLess_CStateEvilDie : CStateMachine_EnmReckLess_CState {
+    virtual ~EnmReckLess_CStateEvilDie();
 };
-C_0086B1D0::~C_0086B1D0() {}
+EnmReckLess_CStateEvilDie::~EnmReckLess_CStateEvilDie() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0096B5A0 (112 bytes) */
 #if FAMILY_INSTANCE == 411
-// Family template: MW C++ virtual destructor of C_0086B950 (vtable 0086B950) : C_0086B710 (vtable 0086B710, inline empty
+// Family template: MW C++ virtual destructor of EnmSpooky_CStateSleep (vtable 0086B950) : CStateMachine_EnmSpooky_CState (vtable 0086B710, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086B950Fv
+// SYMBOL: __dt__21EnmSpooky_CStateSleepFv
 #include "common.h"
 
 
@@ -10291,22 +10291,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_0086B710 : CD_008E2AE0 {
-    virtual ~C_0086B710() {}
+struct CStateMachine_EnmSpooky_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmSpooky_CState() {}
 };
 
-struct C_0086B950 : C_0086B710 {
-    virtual ~C_0086B950();
+struct EnmSpooky_CStateSleep : CStateMachine_EnmSpooky_CState {
+    virtual ~EnmSpooky_CStateSleep();
 };
-C_0086B950::~C_0086B950() {}
+EnmSpooky_CStateSleep::~EnmSpooky_CStateSleep() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0096B9F0 (112 bytes) */
 #if FAMILY_INSTANCE == 412
-// Family template: MW C++ virtual destructor of C_0086B8F0 (vtable 0086B8F0) : C_0086B710 (vtable 0086B710, inline empty
+// Family template: MW C++ virtual destructor of EnmSpooky_CStateIdle (vtable 0086B8F0) : CStateMachine_EnmSpooky_CState (vtable 0086B710, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086B8F0Fv
+// SYMBOL: __dt__20EnmSpooky_CStateIdleFv
 #include "common.h"
 
 
@@ -10316,22 +10316,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_0086B710 : CD_008E2AE0 {
-    virtual ~C_0086B710() {}
+struct CStateMachine_EnmSpooky_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmSpooky_CState() {}
 };
 
-struct C_0086B8F0 : C_0086B710 {
-    virtual ~C_0086B8F0();
+struct EnmSpooky_CStateIdle : CStateMachine_EnmSpooky_CState {
+    virtual ~EnmSpooky_CStateIdle();
 };
-C_0086B8F0::~C_0086B8F0() {}
+EnmSpooky_CStateIdle::~EnmSpooky_CStateIdle() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0096BBE0 (112 bytes) */
 #if FAMILY_INSTANCE == 413
-// Family template: MW C++ virtual destructor of C_0086B860 (vtable 0086B860) : C_0086B710 (vtable 0086B710, inline empty
+// Family template: MW C++ virtual destructor of EnmSpooky_CStateAttack (vtable 0086B860) : CStateMachine_EnmSpooky_CState (vtable 0086B710, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086B860Fv
+// SYMBOL: __dt__22EnmSpooky_CStateAttackFv
 #include "common.h"
 
 
@@ -10341,22 +10341,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_0086B710 : CD_008E2AE0 {
-    virtual ~C_0086B710() {}
+struct CStateMachine_EnmSpooky_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmSpooky_CState() {}
 };
 
-struct C_0086B860 : C_0086B710 {
-    virtual ~C_0086B860();
+struct EnmSpooky_CStateAttack : CStateMachine_EnmSpooky_CState {
+    virtual ~EnmSpooky_CStateAttack();
 };
-C_0086B860::~C_0086B860() {}
+EnmSpooky_CStateAttack::~EnmSpooky_CStateAttack() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0096C030 (112 bytes) */
 #if FAMILY_INSTANCE == 414
-// Family template: MW C++ virtual destructor of C_0086B800 (vtable 0086B800) : C_0086B710 (vtable 0086B710, inline empty
+// Family template: MW C++ virtual destructor of EnmSpooky_CStateDeath (vtable 0086B800) : CStateMachine_EnmSpooky_CState (vtable 0086B710, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086B800Fv
+// SYMBOL: __dt__21EnmSpooky_CStateDeathFv
 #include "common.h"
 
 
@@ -10366,22 +10366,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_0086B710 : CD_008E2AE0 {
-    virtual ~C_0086B710() {}
+struct CStateMachine_EnmSpooky_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmSpooky_CState() {}
 };
 
-struct C_0086B800 : C_0086B710 {
-    virtual ~C_0086B800();
+struct EnmSpooky_CStateDeath : CStateMachine_EnmSpooky_CState {
+    virtual ~EnmSpooky_CStateDeath();
 };
-C_0086B800::~C_0086B800() {}
+EnmSpooky_CStateDeath::~EnmSpooky_CStateDeath() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0096C220 (112 bytes) */
 #if FAMILY_INSTANCE == 415
-// Family template: MW C++ virtual destructor of C_0086B7D0 (vtable 0086B7D0) : C_0086B710 (vtable 0086B710, inline empty
+// Family template: MW C++ virtual destructor of EnmSpooky_CStatePiyori (vtable 0086B7D0) : CStateMachine_EnmSpooky_CState (vtable 0086B710, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086B7D0Fv
+// SYMBOL: __dt__22EnmSpooky_CStatePiyoriFv
 #include "common.h"
 
 
@@ -10391,22 +10391,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_0086B710 : CD_008E2AE0 {
-    virtual ~C_0086B710() {}
+struct CStateMachine_EnmSpooky_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmSpooky_CState() {}
 };
 
-struct C_0086B7D0 : C_0086B710 {
-    virtual ~C_0086B7D0();
+struct EnmSpooky_CStatePiyori : CStateMachine_EnmSpooky_CState {
+    virtual ~EnmSpooky_CStatePiyori();
 };
-C_0086B7D0::~C_0086B7D0() {}
+EnmSpooky_CStatePiyori::~EnmSpooky_CStatePiyori() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0096C410 (112 bytes) */
 #if FAMILY_INSTANCE == 416
-// Family template: MW C++ virtual destructor of C_0086B7A0 (vtable 0086B7A0) : C_0086B710 (vtable 0086B710, inline empty
+// Family template: MW C++ virtual destructor of EnmSpooky_CStateCatched (vtable 0086B7A0) : CStateMachine_EnmSpooky_CState (vtable 0086B710, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086B7A0Fv
+// SYMBOL: __dt__23EnmSpooky_CStateCatchedFv
 #include "common.h"
 
 
@@ -10416,22 +10416,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_0086B710 : CD_008E2AE0 {
-    virtual ~C_0086B710() {}
+struct CStateMachine_EnmSpooky_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmSpooky_CState() {}
 };
 
-struct C_0086B7A0 : C_0086B710 {
-    virtual ~C_0086B7A0();
+struct EnmSpooky_CStateCatched : CStateMachine_EnmSpooky_CState {
+    virtual ~EnmSpooky_CStateCatched();
 };
-C_0086B7A0::~C_0086B7A0() {}
+EnmSpooky_CStateCatched::~EnmSpooky_CStateCatched() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0096C830 (112 bytes) */
 #if FAMILY_INSTANCE == 417
-// Family template: MW C++ virtual destructor of C_0086B8C0 (vtable 0086B8C0) : C_0086B710 (vtable 0086B710, inline empty
+// Family template: MW C++ virtual destructor of EnmSpooky_CStateChase (vtable 0086B8C0) : CStateMachine_EnmSpooky_CState (vtable 0086B710, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086B8C0Fv
+// SYMBOL: __dt__21EnmSpooky_CStateChaseFv
 #include "common.h"
 
 
@@ -10441,22 +10441,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_0086B710 : CD_008E2AE0 {
-    virtual ~C_0086B710() {}
+struct CStateMachine_EnmSpooky_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmSpooky_CState() {}
 };
 
-struct C_0086B8C0 : C_0086B710 {
-    virtual ~C_0086B8C0();
+struct EnmSpooky_CStateChase : CStateMachine_EnmSpooky_CState {
+    virtual ~EnmSpooky_CStateChase();
 };
-C_0086B8C0::~C_0086B8C0() {}
+EnmSpooky_CStateChase::~EnmSpooky_CStateChase() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0096CA20 (112 bytes) */
 #if FAMILY_INSTANCE == 418
-// Family template: MW C++ virtual destructor of C_0086B890 (vtable 0086B890) : C_0086B710 (vtable 0086B710, inline empty
+// Family template: MW C++ virtual destructor of EnmSpooky_CStateKamae (vtable 0086B890) : CStateMachine_EnmSpooky_CState (vtable 0086B710, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086B890Fv
+// SYMBOL: __dt__21EnmSpooky_CStateKamaeFv
 #include "common.h"
 
 
@@ -10466,22 +10466,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_0086B710 : CD_008E2AE0 {
-    virtual ~C_0086B710() {}
+struct CStateMachine_EnmSpooky_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmSpooky_CState() {}
 };
 
-struct C_0086B890 : C_0086B710 {
-    virtual ~C_0086B890();
+struct EnmSpooky_CStateKamae : CStateMachine_EnmSpooky_CState {
+    virtual ~EnmSpooky_CStateKamae();
 };
-C_0086B890::~C_0086B890() {}
+EnmSpooky_CStateKamae::~EnmSpooky_CStateKamae() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0096CC10 (112 bytes) */
 #if FAMILY_INSTANCE == 419
-// Family template: MW C++ virtual destructor of C_0086B740 (vtable 0086B740) : C_0086B710 (vtable 0086B710, inline empty
+// Family template: MW C++ virtual destructor of EnmSpooky_CStateEvilDie (vtable 0086B740) : CStateMachine_EnmSpooky_CState (vtable 0086B710, inline empty
 // destructor) : CD_008E2AE0 (destructor out of line at 008E2AE0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086B740Fv
+// SYMBOL: __dt__23EnmSpooky_CStateEvilDieFv
 #include "common.h"
 
 
@@ -10491,22 +10491,22 @@ struct CD_008E2AE0 {
 
 
 
-struct C_0086B710 : CD_008E2AE0 {
-    virtual ~C_0086B710() {}
+struct CStateMachine_EnmSpooky_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmSpooky_CState() {}
 };
 
-struct C_0086B740 : C_0086B710 {
-    virtual ~C_0086B740();
+struct EnmSpooky_CStateEvilDie : CStateMachine_EnmSpooky_CState {
+    virtual ~EnmSpooky_CStateEvilDie();
 };
-C_0086B740::~C_0086B740() {}
+EnmSpooky_CStateEvilDie::~EnmSpooky_CStateEvilDie() {}
 #endif
 
 /* PS2ROOT/BIN/GAIA_1ST.BIN 0x0098BE50 (112 bytes) */
 #if FAMILY_INSTANCE == 420
-// Family template: MW C++ virtual destructor of C_0086F8F0 (vtable 0086F8F0) : C_0086F920 (vtable 0086F920, inline empty
+// Family template: MW C++ virtual destructor of BossDarkGaiaFirst_CStateDead (vtable 0086F8F0) : CStateMachine_BossDarkGaiaFirst_CState (vtable 0086F920, inline empty
 // destructor) : CD_0098BEC0 (destructor out of line at 0098BEC0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086F8F0Fv
+// SYMBOL: __dt__28BossDarkGaiaFirst_CStateDeadFv
 #include "common.h"
 
 
@@ -10516,22 +10516,22 @@ struct CD_0098BEC0 {
 
 
 
-struct C_0086F920 : CD_0098BEC0 {
-    virtual ~C_0086F920() {}
+struct CStateMachine_BossDarkGaiaFirst_CState : CD_0098BEC0 {
+    virtual ~CStateMachine_BossDarkGaiaFirst_CState() {}
 };
 
-struct C_0086F8F0 : C_0086F920 {
-    virtual ~C_0086F8F0();
+struct BossDarkGaiaFirst_CStateDead : CStateMachine_BossDarkGaiaFirst_CState {
+    virtual ~BossDarkGaiaFirst_CStateDead();
 };
-C_0086F8F0::~C_0086F8F0() {}
+BossDarkGaiaFirst_CStateDead::~BossDarkGaiaFirst_CStateDead() {}
 #endif
 
 /* PS2ROOT/BIN/GAIA_1ST.BIN 0x0098C1E0 (112 bytes) */
 #if FAMILY_INSTANCE == 421
-// Family template: MW C++ virtual destructor of C_0086F950 (vtable 0086F950) : C_0086F920 (vtable 0086F920, inline empty
+// Family template: MW C++ virtual destructor of BossDarkGaiaFirst_CStateDamage (vtable 0086F950) : CStateMachine_BossDarkGaiaFirst_CState (vtable 0086F920, inline empty
 // destructor) : CD_0098BEC0 (destructor out of line at 0098BEC0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086F950Fv
+// SYMBOL: __dt__30BossDarkGaiaFirst_CStateDamageFv
 #include "common.h"
 
 
@@ -10541,22 +10541,22 @@ struct CD_0098BEC0 {
 
 
 
-struct C_0086F920 : CD_0098BEC0 {
-    virtual ~C_0086F920() {}
+struct CStateMachine_BossDarkGaiaFirst_CState : CD_0098BEC0 {
+    virtual ~CStateMachine_BossDarkGaiaFirst_CState() {}
 };
 
-struct C_0086F950 : C_0086F920 {
-    virtual ~C_0086F950();
+struct BossDarkGaiaFirst_CStateDamage : CStateMachine_BossDarkGaiaFirst_CState {
+    virtual ~BossDarkGaiaFirst_CStateDamage();
 };
-C_0086F950::~C_0086F950() {}
+BossDarkGaiaFirst_CStateDamage::~BossDarkGaiaFirst_CStateDamage() {}
 #endif
 
 /* PS2ROOT/BIN/GAIA_1ST.BIN 0x0098C250 (112 bytes) */
 #if FAMILY_INSTANCE == 422
-// Family template: MW C++ virtual destructor of C_0086F980 (vtable 0086F980) : C_0086F920 (vtable 0086F920, inline empty
+// Family template: MW C++ virtual destructor of BossDarkGaiaFirst_CStateGrapple (vtable 0086F980) : CStateMachine_BossDarkGaiaFirst_CState (vtable 0086F920, inline empty
 // destructor) : CD_0098BEC0 (destructor out of line at 0098BEC0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086F980Fv
+// SYMBOL: __dt__31BossDarkGaiaFirst_CStateGrappleFv
 #include "common.h"
 
 
@@ -10566,22 +10566,22 @@ struct CD_0098BEC0 {
 
 
 
-struct C_0086F920 : CD_0098BEC0 {
-    virtual ~C_0086F920() {}
+struct CStateMachine_BossDarkGaiaFirst_CState : CD_0098BEC0 {
+    virtual ~CStateMachine_BossDarkGaiaFirst_CState() {}
 };
 
-struct C_0086F980 : C_0086F920 {
-    virtual ~C_0086F980();
+struct BossDarkGaiaFirst_CStateGrapple : CStateMachine_BossDarkGaiaFirst_CState {
+    virtual ~BossDarkGaiaFirst_CStateGrapple();
 };
-C_0086F980::~C_0086F980() {}
+BossDarkGaiaFirst_CStateGrapple::~BossDarkGaiaFirst_CStateGrapple() {}
 #endif
 
 /* PS2ROOT/BIN/GAIA_1ST.BIN 0x0098C2C0 (112 bytes) */
 #if FAMILY_INSTANCE == 423
-// Family template: MW C++ virtual destructor of C_0086F9C0 (vtable 0086F9C0) : C_0086F920 (vtable 0086F920, inline empty
+// Family template: MW C++ virtual destructor of BossDarkGaiaFirst_CStateAttack (vtable 0086F9C0) : CStateMachine_BossDarkGaiaFirst_CState (vtable 0086F920, inline empty
 // destructor) : CD_0098BEC0 (destructor out of line at 0098BEC0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086F9C0Fv
+// SYMBOL: __dt__30BossDarkGaiaFirst_CStateAttackFv
 #include "common.h"
 
 
@@ -10591,22 +10591,22 @@ struct CD_0098BEC0 {
 
 
 
-struct C_0086F920 : CD_0098BEC0 {
-    virtual ~C_0086F920() {}
+struct CStateMachine_BossDarkGaiaFirst_CState : CD_0098BEC0 {
+    virtual ~CStateMachine_BossDarkGaiaFirst_CState() {}
 };
 
-struct C_0086F9C0 : C_0086F920 {
-    virtual ~C_0086F9C0();
+struct BossDarkGaiaFirst_CStateAttack : CStateMachine_BossDarkGaiaFirst_CState {
+    virtual ~BossDarkGaiaFirst_CStateAttack();
 };
-C_0086F9C0::~C_0086F9C0() {}
+BossDarkGaiaFirst_CStateAttack::~BossDarkGaiaFirst_CStateAttack() {}
 #endif
 
 /* PS2ROOT/BIN/GAIA_1ST.BIN 0x0098C330 (112 bytes) */
 #if FAMILY_INSTANCE == 424
-// Family template: MW C++ virtual destructor of C_0086F9F0 (vtable 0086F9F0) : C_0086F920 (vtable 0086F920, inline empty
+// Family template: MW C++ virtual destructor of BossDarkGaiaFirst_CStateIdle (vtable 0086F9F0) : CStateMachine_BossDarkGaiaFirst_CState (vtable 0086F920, inline empty
 // destructor) : CD_0098BEC0 (destructor out of line at 0098BEC0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086F9F0Fv
+// SYMBOL: __dt__28BossDarkGaiaFirst_CStateIdleFv
 #include "common.h"
 
 
@@ -10616,22 +10616,22 @@ struct CD_0098BEC0 {
 
 
 
-struct C_0086F920 : CD_0098BEC0 {
-    virtual ~C_0086F920() {}
+struct CStateMachine_BossDarkGaiaFirst_CState : CD_0098BEC0 {
+    virtual ~CStateMachine_BossDarkGaiaFirst_CState() {}
 };
 
-struct C_0086F9F0 : C_0086F920 {
-    virtual ~C_0086F9F0();
+struct BossDarkGaiaFirst_CStateIdle : CStateMachine_BossDarkGaiaFirst_CState {
+    virtual ~BossDarkGaiaFirst_CStateIdle();
 };
-C_0086F9F0::~C_0086F9F0() {}
+BossDarkGaiaFirst_CStateIdle::~BossDarkGaiaFirst_CStateIdle() {}
 #endif
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x00991520 (112 bytes) */
 #if FAMILY_INSTANCE == 425
-// Family template: MW C++ virtual destructor of C_0086EC00 (vtable 0086EC00) : C_0086EBD0 (vtable 0086EBD0, inline empty
+// Family template: MW C++ virtual destructor of BossDarkGaiaSecond_CStateAtk7 (vtable 0086EC00) : CStateMachine_BossDarkGaiaSecond_CState (vtable 0086EBD0, inline empty
 // destructor) : CD_0098FE80 (destructor out of line at 0098FE80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086EC00Fv
+// SYMBOL: __dt__29BossDarkGaiaSecond_CStateAtk7Fv
 #include "common.h"
 
 
@@ -10641,22 +10641,22 @@ struct CD_0098FE80 {
 
 
 
-struct C_0086EBD0 : CD_0098FE80 {
-    virtual ~C_0086EBD0() {}
+struct CStateMachine_BossDarkGaiaSecond_CState : CD_0098FE80 {
+    virtual ~CStateMachine_BossDarkGaiaSecond_CState() {}
 };
 
-struct C_0086EC00 : C_0086EBD0 {
-    virtual ~C_0086EC00();
+struct BossDarkGaiaSecond_CStateAtk7 : CStateMachine_BossDarkGaiaSecond_CState {
+    virtual ~BossDarkGaiaSecond_CStateAtk7();
 };
-C_0086EC00::~C_0086EC00() {}
+BossDarkGaiaSecond_CStateAtk7::~BossDarkGaiaSecond_CStateAtk7() {}
 #endif
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x00991590 (112 bytes) */
 #if FAMILY_INSTANCE == 426
-// Family template: MW C++ virtual destructor of C_0086EC30 (vtable 0086EC30) : C_0086EBD0 (vtable 0086EBD0, inline empty
+// Family template: MW C++ virtual destructor of BossDarkGaiaSecond_CStateAtkNormal (vtable 0086EC30) : CStateMachine_BossDarkGaiaSecond_CState (vtable 0086EBD0, inline empty
 // destructor) : CD_0098FE80 (destructor out of line at 0098FE80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086EC30Fv
+// SYMBOL: __dt__34BossDarkGaiaSecond_CStateAtkNormalFv
 #include "common.h"
 
 
@@ -10666,19 +10666,19 @@ struct CD_0098FE80 {
 
 
 
-struct C_0086EBD0 : CD_0098FE80 {
-    virtual ~C_0086EBD0() {}
+struct CStateMachine_BossDarkGaiaSecond_CState : CD_0098FE80 {
+    virtual ~CStateMachine_BossDarkGaiaSecond_CState() {}
 };
 
-struct C_0086EC30 : C_0086EBD0 {
-    virtual ~C_0086EC30();
+struct BossDarkGaiaSecond_CStateAtkNormal : CStateMachine_BossDarkGaiaSecond_CState {
+    virtual ~BossDarkGaiaSecond_CStateAtkNormal();
 };
-C_0086EC30::~C_0086EC30() {}
+BossDarkGaiaSecond_CStateAtkNormal::~BossDarkGaiaSecond_CStateAtkNormal() {}
 #endif
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x00991600 (112 bytes) */
 #if FAMILY_INSTANCE == 427
-// Family template: MW C++ virtual destructor of C_0086EC60 (vtable 0086EC60) : C_0086EBD0 (vtable 0086EBD0, inline empty
+// Family template: MW C++ virtual destructor of C_0086EC60 (vtable 0086EC60) : CStateMachine_BossDarkGaiaSecond_CState (vtable 0086EBD0, inline empty
 // destructor) : CD_0098FE80 (destructor out of line at 0098FE80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
 // SYMBOL: __dt__10C_0086EC60Fv
@@ -10691,11 +10691,11 @@ struct CD_0098FE80 {
 
 
 
-struct C_0086EBD0 : CD_0098FE80 {
-    virtual ~C_0086EBD0() {}
+struct CStateMachine_BossDarkGaiaSecond_CState : CD_0098FE80 {
+    virtual ~CStateMachine_BossDarkGaiaSecond_CState() {}
 };
 
-struct C_0086EC60 : C_0086EBD0 {
+struct C_0086EC60 : CStateMachine_BossDarkGaiaSecond_CState {
     virtual ~C_0086EC60();
 };
 C_0086EC60::~C_0086EC60() {}
@@ -10703,10 +10703,10 @@ C_0086EC60::~C_0086EC60() {}
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x00991670 (112 bytes) */
 #if FAMILY_INSTANCE == 428
-// Family template: MW C++ virtual destructor of C_0086EC90 (vtable 0086EC90) : C_0086EBD0 (vtable 0086EBD0, inline empty
+// Family template: MW C++ virtual destructor of BossDarkGaiaSecond_CStatePiyo (vtable 0086EC90) : CStateMachine_BossDarkGaiaSecond_CState (vtable 0086EBD0, inline empty
 // destructor) : CD_0098FE80 (destructor out of line at 0098FE80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086EC90Fv
+// SYMBOL: __dt__29BossDarkGaiaSecond_CStatePiyoFv
 #include "common.h"
 
 
@@ -10716,22 +10716,22 @@ struct CD_0098FE80 {
 
 
 
-struct C_0086EBD0 : CD_0098FE80 {
-    virtual ~C_0086EBD0() {}
+struct CStateMachine_BossDarkGaiaSecond_CState : CD_0098FE80 {
+    virtual ~CStateMachine_BossDarkGaiaSecond_CState() {}
 };
 
-struct C_0086EC90 : C_0086EBD0 {
-    virtual ~C_0086EC90();
+struct BossDarkGaiaSecond_CStatePiyo : CStateMachine_BossDarkGaiaSecond_CState {
+    virtual ~BossDarkGaiaSecond_CStatePiyo();
 };
-C_0086EC90::~C_0086EC90() {}
+BossDarkGaiaSecond_CStatePiyo::~BossDarkGaiaSecond_CStatePiyo() {}
 #endif
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x009916E0 (112 bytes) */
 #if FAMILY_INSTANCE == 429
-// Family template: MW C++ virtual destructor of C_0086ECC0 (vtable 0086ECC0) : C_0086EBD0 (vtable 0086EBD0, inline empty
+// Family template: MW C++ virtual destructor of BossDarkGaiaSecond_CStateRoar (vtable 0086ECC0) : CStateMachine_BossDarkGaiaSecond_CState (vtable 0086EBD0, inline empty
 // destructor) : CD_0098FE80 (destructor out of line at 0098FE80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086ECC0Fv
+// SYMBOL: __dt__29BossDarkGaiaSecond_CStateRoarFv
 #include "common.h"
 
 
@@ -10741,22 +10741,22 @@ struct CD_0098FE80 {
 
 
 
-struct C_0086EBD0 : CD_0098FE80 {
-    virtual ~C_0086EBD0() {}
+struct CStateMachine_BossDarkGaiaSecond_CState : CD_0098FE80 {
+    virtual ~CStateMachine_BossDarkGaiaSecond_CState() {}
 };
 
-struct C_0086ECC0 : C_0086EBD0 {
-    virtual ~C_0086ECC0();
+struct BossDarkGaiaSecond_CStateRoar : CStateMachine_BossDarkGaiaSecond_CState {
+    virtual ~BossDarkGaiaSecond_CStateRoar();
 };
-C_0086ECC0::~C_0086ECC0() {}
+BossDarkGaiaSecond_CStateRoar::~BossDarkGaiaSecond_CStateRoar() {}
 #endif
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x00991750 (112 bytes) */
 #if FAMILY_INSTANCE == 430
-// Family template: MW C++ virtual destructor of C_0086ED10 (vtable 0086ED10) : C_0086EBD0 (vtable 0086EBD0, inline empty
+// Family template: MW C++ virtual destructor of BossDarkGaiaSecond_CStateDie (vtable 0086ED10) : CStateMachine_BossDarkGaiaSecond_CState (vtable 0086EBD0, inline empty
 // destructor) : CD_0098FE80 (destructor out of line at 0098FE80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086ED10Fv
+// SYMBOL: __dt__28BossDarkGaiaSecond_CStateDieFv
 #include "common.h"
 
 
@@ -10766,22 +10766,22 @@ struct CD_0098FE80 {
 
 
 
-struct C_0086EBD0 : CD_0098FE80 {
-    virtual ~C_0086EBD0() {}
+struct CStateMachine_BossDarkGaiaSecond_CState : CD_0098FE80 {
+    virtual ~CStateMachine_BossDarkGaiaSecond_CState() {}
 };
 
-struct C_0086ED10 : C_0086EBD0 {
-    virtual ~C_0086ED10();
+struct BossDarkGaiaSecond_CStateDie : CStateMachine_BossDarkGaiaSecond_CState {
+    virtual ~BossDarkGaiaSecond_CStateDie();
 };
-C_0086ED10::~C_0086ED10() {}
+BossDarkGaiaSecond_CStateDie::~BossDarkGaiaSecond_CStateDie() {}
 #endif
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x009917C0 (112 bytes) */
 #if FAMILY_INSTANCE == 431
-// Family template: MW C++ virtual destructor of C_0086ED40 (vtable 0086ED40) : C_0086EBD0 (vtable 0086EBD0, inline empty
+// Family template: MW C++ virtual destructor of BossDarkGaiaSecond_CStatePRockHit (vtable 0086ED40) : CStateMachine_BossDarkGaiaSecond_CState (vtable 0086EBD0, inline empty
 // destructor) : CD_0098FE80 (destructor out of line at 0098FE80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086ED40Fv
+// SYMBOL: __dt__33BossDarkGaiaSecond_CStatePRockHitFv
 #include "common.h"
 
 
@@ -10791,22 +10791,22 @@ struct CD_0098FE80 {
 
 
 
-struct C_0086EBD0 : CD_0098FE80 {
-    virtual ~C_0086EBD0() {}
+struct CStateMachine_BossDarkGaiaSecond_CState : CD_0098FE80 {
+    virtual ~CStateMachine_BossDarkGaiaSecond_CState() {}
 };
 
-struct C_0086ED40 : C_0086EBD0 {
-    virtual ~C_0086ED40();
+struct BossDarkGaiaSecond_CStatePRockHit : CStateMachine_BossDarkGaiaSecond_CState {
+    virtual ~BossDarkGaiaSecond_CStatePRockHit();
 };
-C_0086ED40::~C_0086ED40() {}
+BossDarkGaiaSecond_CStatePRockHit::~BossDarkGaiaSecond_CStatePRockHit() {}
 #endif
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x00991830 (112 bytes) */
 #if FAMILY_INSTANCE == 432
-// Family template: MW C++ virtual destructor of C_0086ED70 (vtable 0086ED70) : C_0086EBD0 (vtable 0086EBD0, inline empty
+// Family template: MW C++ virtual destructor of BossDarkGaiaSecond_CStatePRockHitFront (vtable 0086ED70) : CStateMachine_BossDarkGaiaSecond_CState (vtable 0086EBD0, inline empty
 // destructor) : CD_0098FE80 (destructor out of line at 0098FE80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086ED70Fv
+// SYMBOL: __dt__38BossDarkGaiaSecond_CStatePRockHitFrontFv
 #include "common.h"
 
 
@@ -10816,22 +10816,22 @@ struct CD_0098FE80 {
 
 
 
-struct C_0086EBD0 : CD_0098FE80 {
-    virtual ~C_0086EBD0() {}
+struct CStateMachine_BossDarkGaiaSecond_CState : CD_0098FE80 {
+    virtual ~CStateMachine_BossDarkGaiaSecond_CState() {}
 };
 
-struct C_0086ED70 : C_0086EBD0 {
-    virtual ~C_0086ED70();
+struct BossDarkGaiaSecond_CStatePRockHitFront : CStateMachine_BossDarkGaiaSecond_CState {
+    virtual ~BossDarkGaiaSecond_CStatePRockHitFront();
 };
-C_0086ED70::~C_0086ED70() {}
+BossDarkGaiaSecond_CStatePRockHitFront::~BossDarkGaiaSecond_CStatePRockHitFront() {}
 #endif
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x009918A0 (112 bytes) */
 #if FAMILY_INSTANCE == 433
-// Family template: MW C++ virtual destructor of C_0086EDA0 (vtable 0086EDA0) : C_0086EBD0 (vtable 0086EBD0, inline empty
+// Family template: MW C++ virtual destructor of BossDarkGaiaSecond_CStateNoDamage (vtable 0086EDA0) : CStateMachine_BossDarkGaiaSecond_CState (vtable 0086EBD0, inline empty
 // destructor) : CD_0098FE80 (destructor out of line at 0098FE80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086EDA0Fv
+// SYMBOL: __dt__33BossDarkGaiaSecond_CStateNoDamageFv
 #include "common.h"
 
 
@@ -10841,22 +10841,22 @@ struct CD_0098FE80 {
 
 
 
-struct C_0086EBD0 : CD_0098FE80 {
-    virtual ~C_0086EBD0() {}
+struct CStateMachine_BossDarkGaiaSecond_CState : CD_0098FE80 {
+    virtual ~CStateMachine_BossDarkGaiaSecond_CState() {}
 };
 
-struct C_0086EDA0 : C_0086EBD0 {
-    virtual ~C_0086EDA0();
+struct BossDarkGaiaSecond_CStateNoDamage : CStateMachine_BossDarkGaiaSecond_CState {
+    virtual ~BossDarkGaiaSecond_CStateNoDamage();
 };
-C_0086EDA0::~C_0086EDA0() {}
+BossDarkGaiaSecond_CStateNoDamage::~BossDarkGaiaSecond_CStateNoDamage() {}
 #endif
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x00991910 (112 bytes) */
 #if FAMILY_INSTANCE == 434
-// Family template: MW C++ virtual destructor of C_0086EE10 (vtable 0086EE10) : C_0086EBD0 (vtable 0086EBD0, inline empty
+// Family template: MW C++ virtual destructor of BossDarkGaiaSecond_CStateDamage (vtable 0086EE10) : CStateMachine_BossDarkGaiaSecond_CState (vtable 0086EBD0, inline empty
 // destructor) : CD_0098FE80 (destructor out of line at 0098FE80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086EE10Fv
+// SYMBOL: __dt__31BossDarkGaiaSecond_CStateDamageFv
 #include "common.h"
 
 
@@ -10866,19 +10866,19 @@ struct CD_0098FE80 {
 
 
 
-struct C_0086EBD0 : CD_0098FE80 {
-    virtual ~C_0086EBD0() {}
+struct CStateMachine_BossDarkGaiaSecond_CState : CD_0098FE80 {
+    virtual ~CStateMachine_BossDarkGaiaSecond_CState() {}
 };
 
-struct C_0086EE10 : C_0086EBD0 {
-    virtual ~C_0086EE10();
+struct BossDarkGaiaSecond_CStateDamage : CStateMachine_BossDarkGaiaSecond_CState {
+    virtual ~BossDarkGaiaSecond_CStateDamage();
 };
-C_0086EE10::~C_0086EE10() {}
+BossDarkGaiaSecond_CStateDamage::~BossDarkGaiaSecond_CStateDamage() {}
 #endif
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x00991980 (112 bytes) */
 #if FAMILY_INSTANCE == 435
-// Family template: MW C++ virtual destructor of C_0086EE40 (vtable 0086EE40) : C_0086EBD0 (vtable 0086EBD0, inline empty
+// Family template: MW C++ virtual destructor of C_0086EE40 (vtable 0086EE40) : CStateMachine_BossDarkGaiaSecond_CState (vtable 0086EBD0, inline empty
 // destructor) : CD_0098FE80 (destructor out of line at 0098FE80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
 // SYMBOL: __dt__10C_0086EE40Fv
@@ -10891,11 +10891,11 @@ struct CD_0098FE80 {
 
 
 
-struct C_0086EBD0 : CD_0098FE80 {
-    virtual ~C_0086EBD0() {}
+struct CStateMachine_BossDarkGaiaSecond_CState : CD_0098FE80 {
+    virtual ~CStateMachine_BossDarkGaiaSecond_CState() {}
 };
 
-struct C_0086EE40 : C_0086EBD0 {
+struct C_0086EE40 : CStateMachine_BossDarkGaiaSecond_CState {
     virtual ~C_0086EE40();
 };
 C_0086EE40::~C_0086EE40() {}
@@ -10903,10 +10903,10 @@ C_0086EE40::~C_0086EE40() {}
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x009919F0 (112 bytes) */
 #if FAMILY_INSTANCE == 436
-// Family template: MW C++ virtual destructor of C_0086EE70 (vtable 0086EE70) : C_0086EBD0 (vtable 0086EBD0, inline empty
+// Family template: MW C++ virtual destructor of BossDarkGaiaSecond_CStateWait (vtable 0086EE70) : CStateMachine_BossDarkGaiaSecond_CState (vtable 0086EBD0, inline empty
 // destructor) : CD_0098FE80 (destructor out of line at 0098FE80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086EE70Fv
+// SYMBOL: __dt__29BossDarkGaiaSecond_CStateWaitFv
 #include "common.h"
 
 
@@ -10916,22 +10916,22 @@ struct CD_0098FE80 {
 
 
 
-struct C_0086EBD0 : CD_0098FE80 {
-    virtual ~C_0086EBD0() {}
+struct CStateMachine_BossDarkGaiaSecond_CState : CD_0098FE80 {
+    virtual ~CStateMachine_BossDarkGaiaSecond_CState() {}
 };
 
-struct C_0086EE70 : C_0086EBD0 {
-    virtual ~C_0086EE70();
+struct BossDarkGaiaSecond_CStateWait : CStateMachine_BossDarkGaiaSecond_CState {
+    virtual ~BossDarkGaiaSecond_CStateWait();
 };
-C_0086EE70::~C_0086EE70() {}
+BossDarkGaiaSecond_CStateWait::~BossDarkGaiaSecond_CStateWait() {}
 #endif
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00992D10 (112 bytes) */
 #if FAMILY_INSTANCE == 437
-// Family template: MW C++ virtual destructor of C_0086D7E0 (vtable 0086D7E0) : C_0086D810 (vtable 0086D810, inline empty
+// Family template: MW C++ virtual destructor of BossEggLancer_CStateDie (vtable 0086D7E0) : CStateMachine_BossEggLancer_CState (vtable 0086D810, inline empty
 // destructor) : CD_00992D80 (destructor out of line at 00992D80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086D7E0Fv
+// SYMBOL: __dt__23BossEggLancer_CStateDieFv
 #include "common.h"
 
 
@@ -10941,19 +10941,19 @@ struct CD_00992D80 {
 
 
 
-struct C_0086D810 : CD_00992D80 {
-    virtual ~C_0086D810() {}
+struct CStateMachine_BossEggLancer_CState : CD_00992D80 {
+    virtual ~CStateMachine_BossEggLancer_CState() {}
 };
 
-struct C_0086D7E0 : C_0086D810 {
-    virtual ~C_0086D7E0();
+struct BossEggLancer_CStateDie : CStateMachine_BossEggLancer_CState {
+    virtual ~BossEggLancer_CStateDie();
 };
-C_0086D7E0::~C_0086D7E0() {}
+BossEggLancer_CStateDie::~BossEggLancer_CStateDie() {}
 #endif
 
 /* PS2ROOT/BIN/LANCER.BIN 0x009930A0 (112 bytes) */
 #if FAMILY_INSTANCE == 438
-// Family template: MW C++ virtual destructor of C_0086D840 (vtable 0086D840) : C_0086D810 (vtable 0086D810, inline empty
+// Family template: MW C++ virtual destructor of C_0086D840 (vtable 0086D840) : CStateMachine_BossEggLancer_CState (vtable 0086D810, inline empty
 // destructor) : CD_00992D80 (destructor out of line at 00992D80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
 // SYMBOL: __dt__10C_0086D840Fv
@@ -10966,11 +10966,11 @@ struct CD_00992D80 {
 
 
 
-struct C_0086D810 : CD_00992D80 {
-    virtual ~C_0086D810() {}
+struct CStateMachine_BossEggLancer_CState : CD_00992D80 {
+    virtual ~CStateMachine_BossEggLancer_CState() {}
 };
 
-struct C_0086D840 : C_0086D810 {
+struct C_0086D840 : CStateMachine_BossEggLancer_CState {
     virtual ~C_0086D840();
 };
 C_0086D840::~C_0086D840() {}
@@ -10978,10 +10978,10 @@ C_0086D840::~C_0086D840() {}
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00993110 (112 bytes) */
 #if FAMILY_INSTANCE == 439
-// Family template: MW C++ virtual destructor of C_0086D870 (vtable 0086D870) : C_0086D810 (vtable 0086D810, inline empty
+// Family template: MW C++ virtual destructor of BossEggLancer_CStateFootWorkQTE (vtable 0086D870) : CStateMachine_BossEggLancer_CState (vtable 0086D810, inline empty
 // destructor) : CD_00992D80 (destructor out of line at 00992D80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086D870Fv
+// SYMBOL: __dt__31BossEggLancer_CStateFootWorkQTEFv
 #include "common.h"
 
 
@@ -10991,22 +10991,22 @@ struct CD_00992D80 {
 
 
 
-struct C_0086D810 : CD_00992D80 {
-    virtual ~C_0086D810() {}
+struct CStateMachine_BossEggLancer_CState : CD_00992D80 {
+    virtual ~CStateMachine_BossEggLancer_CState() {}
 };
 
-struct C_0086D870 : C_0086D810 {
-    virtual ~C_0086D870();
+struct BossEggLancer_CStateFootWorkQTE : CStateMachine_BossEggLancer_CState {
+    virtual ~BossEggLancer_CStateFootWorkQTE();
 };
-C_0086D870::~C_0086D870() {}
+BossEggLancer_CStateFootWorkQTE::~BossEggLancer_CStateFootWorkQTE() {}
 #endif
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00993180 (112 bytes) */
 #if FAMILY_INSTANCE == 440
-// Family template: MW C++ virtual destructor of C_0086D8A0 (vtable 0086D8A0) : C_0086D810 (vtable 0086D810, inline empty
+// Family template: MW C++ virtual destructor of BossEggLancer_CStateWideRandom (vtable 0086D8A0) : CStateMachine_BossEggLancer_CState (vtable 0086D810, inline empty
 // destructor) : CD_00992D80 (destructor out of line at 00992D80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086D8A0Fv
+// SYMBOL: __dt__30BossEggLancer_CStateWideRandomFv
 #include "common.h"
 
 
@@ -11016,22 +11016,22 @@ struct CD_00992D80 {
 
 
 
-struct C_0086D810 : CD_00992D80 {
-    virtual ~C_0086D810() {}
+struct CStateMachine_BossEggLancer_CState : CD_00992D80 {
+    virtual ~CStateMachine_BossEggLancer_CState() {}
 };
 
-struct C_0086D8A0 : C_0086D810 {
-    virtual ~C_0086D8A0();
+struct BossEggLancer_CStateWideRandom : CStateMachine_BossEggLancer_CState {
+    virtual ~BossEggLancer_CStateWideRandom();
 };
-C_0086D8A0::~C_0086D8A0() {}
+BossEggLancer_CStateWideRandom::~BossEggLancer_CStateWideRandom() {}
 #endif
 
 /* PS2ROOT/BIN/LANCER.BIN 0x009931F0 (112 bytes) */
 #if FAMILY_INSTANCE == 441
-// Family template: MW C++ virtual destructor of C_0086D8D0 (vtable 0086D8D0) : C_0086D810 (vtable 0086D810, inline empty
+// Family template: MW C++ virtual destructor of BossEggLancer_CStateFootWorkTV (vtable 0086D8D0) : CStateMachine_BossEggLancer_CState (vtable 0086D810, inline empty
 // destructor) : CD_00992D80 (destructor out of line at 00992D80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086D8D0Fv
+// SYMBOL: __dt__30BossEggLancer_CStateFootWorkTVFv
 #include "common.h"
 
 
@@ -11041,22 +11041,22 @@ struct CD_00992D80 {
 
 
 
-struct C_0086D810 : CD_00992D80 {
-    virtual ~C_0086D810() {}
+struct CStateMachine_BossEggLancer_CState : CD_00992D80 {
+    virtual ~CStateMachine_BossEggLancer_CState() {}
 };
 
-struct C_0086D8D0 : C_0086D810 {
-    virtual ~C_0086D8D0();
+struct BossEggLancer_CStateFootWorkTV : CStateMachine_BossEggLancer_CState {
+    virtual ~BossEggLancer_CStateFootWorkTV();
 };
-C_0086D8D0::~C_0086D8D0() {}
+BossEggLancer_CStateFootWorkTV::~BossEggLancer_CStateFootWorkTV() {}
 #endif
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00993260 (112 bytes) */
 #if FAMILY_INSTANCE == 442
-// Family template: MW C++ virtual destructor of C_0086D900 (vtable 0086D900) : C_0086D810 (vtable 0086D810, inline empty
+// Family template: MW C++ virtual destructor of BossEggLancer_CStateRockDamage (vtable 0086D900) : CStateMachine_BossEggLancer_CState (vtable 0086D810, inline empty
 // destructor) : CD_00992D80 (destructor out of line at 00992D80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086D900Fv
+// SYMBOL: __dt__30BossEggLancer_CStateRockDamageFv
 #include "common.h"
 
 
@@ -11066,22 +11066,22 @@ struct CD_00992D80 {
 
 
 
-struct C_0086D810 : CD_00992D80 {
-    virtual ~C_0086D810() {}
+struct CStateMachine_BossEggLancer_CState : CD_00992D80 {
+    virtual ~CStateMachine_BossEggLancer_CState() {}
 };
 
-struct C_0086D900 : C_0086D810 {
-    virtual ~C_0086D900();
+struct BossEggLancer_CStateRockDamage : CStateMachine_BossEggLancer_CState {
+    virtual ~BossEggLancer_CStateRockDamage();
 };
-C_0086D900::~C_0086D900() {}
+BossEggLancer_CStateRockDamage::~BossEggLancer_CStateRockDamage() {}
 #endif
 
 /* PS2ROOT/BIN/LANCER.BIN 0x009932D0 (112 bytes) */
 #if FAMILY_INSTANCE == 443
-// Family template: MW C++ virtual destructor of C_0086D930 (vtable 0086D930) : C_0086D810 (vtable 0086D810, inline empty
+// Family template: MW C++ virtual destructor of BossEggLancer_CStateWallCrash (vtable 0086D930) : CStateMachine_BossEggLancer_CState (vtable 0086D810, inline empty
 // destructor) : CD_00992D80 (destructor out of line at 00992D80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086D930Fv
+// SYMBOL: __dt__29BossEggLancer_CStateWallCrashFv
 #include "common.h"
 
 
@@ -11091,22 +11091,22 @@ struct CD_00992D80 {
 
 
 
-struct C_0086D810 : CD_00992D80 {
-    virtual ~C_0086D810() {}
+struct CStateMachine_BossEggLancer_CState : CD_00992D80 {
+    virtual ~CStateMachine_BossEggLancer_CState() {}
 };
 
-struct C_0086D930 : C_0086D810 {
-    virtual ~C_0086D930();
+struct BossEggLancer_CStateWallCrash : CStateMachine_BossEggLancer_CState {
+    virtual ~BossEggLancer_CStateWallCrash();
 };
-C_0086D930::~C_0086D930() {}
+BossEggLancer_CStateWallCrash::~BossEggLancer_CStateWallCrash() {}
 #endif
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00993340 (112 bytes) */
 #if FAMILY_INSTANCE == 444
-// Family template: MW C++ virtual destructor of C_0086D960 (vtable 0086D960) : C_0086D810 (vtable 0086D810, inline empty
+// Family template: MW C++ virtual destructor of BossEggLancer_CStateWallLaser (vtable 0086D960) : CStateMachine_BossEggLancer_CState (vtable 0086D810, inline empty
 // destructor) : CD_00992D80 (destructor out of line at 00992D80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086D960Fv
+// SYMBOL: __dt__29BossEggLancer_CStateWallLaserFv
 #include "common.h"
 
 
@@ -11116,22 +11116,22 @@ struct CD_00992D80 {
 
 
 
-struct C_0086D810 : CD_00992D80 {
-    virtual ~C_0086D810() {}
+struct CStateMachine_BossEggLancer_CState : CD_00992D80 {
+    virtual ~CStateMachine_BossEggLancer_CState() {}
 };
 
-struct C_0086D960 : C_0086D810 {
-    virtual ~C_0086D960();
+struct BossEggLancer_CStateWallLaser : CStateMachine_BossEggLancer_CState {
+    virtual ~BossEggLancer_CStateWallLaser();
 };
-C_0086D960::~C_0086D960() {}
+BossEggLancer_CStateWallLaser::~BossEggLancer_CStateWallLaser() {}
 #endif
 
 /* PS2ROOT/BIN/LANCER.BIN 0x009933B0 (112 bytes) */
 #if FAMILY_INSTANCE == 445
-// Family template: MW C++ virtual destructor of C_0086D990 (vtable 0086D990) : C_0086D810 (vtable 0086D810, inline empty
+// Family template: MW C++ virtual destructor of BossEggLancer_CStateFootWorkWV (vtable 0086D990) : CStateMachine_BossEggLancer_CState (vtable 0086D810, inline empty
 // destructor) : CD_00992D80 (destructor out of line at 00992D80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086D990Fv
+// SYMBOL: __dt__30BossEggLancer_CStateFootWorkWVFv
 #include "common.h"
 
 
@@ -11141,22 +11141,22 @@ struct CD_00992D80 {
 
 
 
-struct C_0086D810 : CD_00992D80 {
-    virtual ~C_0086D810() {}
+struct CStateMachine_BossEggLancer_CState : CD_00992D80 {
+    virtual ~CStateMachine_BossEggLancer_CState() {}
 };
 
-struct C_0086D990 : C_0086D810 {
-    virtual ~C_0086D990();
+struct BossEggLancer_CStateFootWorkWV : CStateMachine_BossEggLancer_CState {
+    virtual ~BossEggLancer_CStateFootWorkWV();
 };
-C_0086D990::~C_0086D990() {}
+BossEggLancer_CStateFootWorkWV::~BossEggLancer_CStateFootWorkWV() {}
 #endif
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00993420 (112 bytes) */
 #if FAMILY_INSTANCE == 446
-// Family template: MW C++ virtual destructor of C_0086D9C0 (vtable 0086D9C0) : C_0086D810 (vtable 0086D810, inline empty
+// Family template: MW C++ virtual destructor of BossEggLancer_CStateNapalmAttack (vtable 0086D9C0) : CStateMachine_BossEggLancer_CState (vtable 0086D810, inline empty
 // destructor) : CD_00992D80 (destructor out of line at 00992D80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086D9C0Fv
+// SYMBOL: __dt__32BossEggLancer_CStateNapalmAttackFv
 #include "common.h"
 
 
@@ -11166,22 +11166,22 @@ struct CD_00992D80 {
 
 
 
-struct C_0086D810 : CD_00992D80 {
-    virtual ~C_0086D810() {}
+struct CStateMachine_BossEggLancer_CState : CD_00992D80 {
+    virtual ~CStateMachine_BossEggLancer_CState() {}
 };
 
-struct C_0086D9C0 : C_0086D810 {
-    virtual ~C_0086D9C0();
+struct BossEggLancer_CStateNapalmAttack : CStateMachine_BossEggLancer_CState {
+    virtual ~BossEggLancer_CStateNapalmAttack();
 };
-C_0086D9C0::~C_0086D9C0() {}
+BossEggLancer_CStateNapalmAttack::~BossEggLancer_CStateNapalmAttack() {}
 #endif
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00993490 (112 bytes) */
 #if FAMILY_INSTANCE == 447
-// Family template: MW C++ virtual destructor of C_0086D9F0 (vtable 0086D9F0) : C_0086D810 (vtable 0086D810, inline empty
+// Family template: MW C++ virtual destructor of BossEggLancer_CStateDrillAttack (vtable 0086D9F0) : CStateMachine_BossEggLancer_CState (vtable 0086D810, inline empty
 // destructor) : CD_00992D80 (destructor out of line at 00992D80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086D9F0Fv
+// SYMBOL: __dt__31BossEggLancer_CStateDrillAttackFv
 #include "common.h"
 
 
@@ -11191,22 +11191,22 @@ struct CD_00992D80 {
 
 
 
-struct C_0086D810 : CD_00992D80 {
-    virtual ~C_0086D810() {}
+struct CStateMachine_BossEggLancer_CState : CD_00992D80 {
+    virtual ~CStateMachine_BossEggLancer_CState() {}
 };
 
-struct C_0086D9F0 : C_0086D810 {
-    virtual ~C_0086D9F0();
+struct BossEggLancer_CStateDrillAttack : CStateMachine_BossEggLancer_CState {
+    virtual ~BossEggLancer_CStateDrillAttack();
 };
-C_0086D9F0::~C_0086D9F0() {}
+BossEggLancer_CStateDrillAttack::~BossEggLancer_CStateDrillAttack() {}
 #endif
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00993500 (112 bytes) */
 #if FAMILY_INSTANCE == 448
-// Family template: MW C++ virtual destructor of C_0086DA20 (vtable 0086DA20) : C_0086D810 (vtable 0086D810, inline empty
+// Family template: MW C++ virtual destructor of BossEggLancer_CStateWideLaserAttack (vtable 0086DA20) : CStateMachine_BossEggLancer_CState (vtable 0086D810, inline empty
 // destructor) : CD_00992D80 (destructor out of line at 00992D80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086DA20Fv
+// SYMBOL: __dt__35BossEggLancer_CStateWideLaserAttackFv
 #include "common.h"
 
 
@@ -11216,22 +11216,22 @@ struct CD_00992D80 {
 
 
 
-struct C_0086D810 : CD_00992D80 {
-    virtual ~C_0086D810() {}
+struct CStateMachine_BossEggLancer_CState : CD_00992D80 {
+    virtual ~CStateMachine_BossEggLancer_CState() {}
 };
 
-struct C_0086DA20 : C_0086D810 {
-    virtual ~C_0086DA20();
+struct BossEggLancer_CStateWideLaserAttack : CStateMachine_BossEggLancer_CState {
+    virtual ~BossEggLancer_CStateWideLaserAttack();
 };
-C_0086DA20::~C_0086DA20() {}
+BossEggLancer_CStateWideLaserAttack::~BossEggLancer_CStateWideLaserAttack() {}
 #endif
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00993570 (112 bytes) */
 #if FAMILY_INSTANCE == 449
-// Family template: MW C++ virtual destructor of C_0086DA50 (vtable 0086DA50) : C_0086D810 (vtable 0086D810, inline empty
+// Family template: MW C++ virtual destructor of BossEggLancer_CStateFootWorkFV (vtable 0086DA50) : CStateMachine_BossEggLancer_CState (vtable 0086D810, inline empty
 // destructor) : CD_00992D80 (destructor out of line at 00992D80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086DA50Fv
+// SYMBOL: __dt__30BossEggLancer_CStateFootWorkFVFv
 #include "common.h"
 
 
@@ -11241,22 +11241,22 @@ struct CD_00992D80 {
 
 
 
-struct C_0086D810 : CD_00992D80 {
-    virtual ~C_0086D810() {}
+struct CStateMachine_BossEggLancer_CState : CD_00992D80 {
+    virtual ~CStateMachine_BossEggLancer_CState() {}
 };
 
-struct C_0086DA50 : C_0086D810 {
-    virtual ~C_0086DA50();
+struct BossEggLancer_CStateFootWorkFV : CStateMachine_BossEggLancer_CState {
+    virtual ~BossEggLancer_CStateFootWorkFV();
 };
-C_0086DA50::~C_0086DA50() {}
+BossEggLancer_CStateFootWorkFV::~BossEggLancer_CStateFootWorkFV() {}
 #endif
 
 /* PS2ROOT/BIN/MORAY.BIN 0x0099DF10 (112 bytes) */
 #if FAMILY_INSTANCE == 450
-// Family template: MW C++ virtual destructor of C_0086D060 (vtable 0086D060) : C_0086D090 (vtable 0086D090, inline empty
+// Family template: MW C++ virtual destructor of BossMoray_CStateDie (vtable 0086D060) : CStateMachine_BossMoray_CState (vtable 0086D090, inline empty
 // destructor) : CD_0099DF80 (destructor out of line at 0099DF80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086D060Fv
+// SYMBOL: __dt__19BossMoray_CStateDieFv
 #include "common.h"
 
 
@@ -11266,22 +11266,22 @@ struct CD_0099DF80 {
 
 
 
-struct C_0086D090 : CD_0099DF80 {
-    virtual ~C_0086D090() {}
+struct CStateMachine_BossMoray_CState : CD_0099DF80 {
+    virtual ~CStateMachine_BossMoray_CState() {}
 };
 
-struct C_0086D060 : C_0086D090 {
-    virtual ~C_0086D060();
+struct BossMoray_CStateDie : CStateMachine_BossMoray_CState {
+    virtual ~BossMoray_CStateDie();
 };
-C_0086D060::~C_0086D060() {}
+BossMoray_CStateDie::~BossMoray_CStateDie() {}
 #endif
 
 /* PS2ROOT/BIN/MORAY.BIN 0x0099E2A0 (112 bytes) */
 #if FAMILY_INSTANCE == 451
-// Family template: MW C++ virtual destructor of C_0086D0C0 (vtable 0086D0C0) : C_0086D090 (vtable 0086D090, inline empty
+// Family template: MW C++ virtual destructor of BossMoray_CStateDamage (vtable 0086D0C0) : CStateMachine_BossMoray_CState (vtable 0086D090, inline empty
 // destructor) : CD_0099DF80 (destructor out of line at 0099DF80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086D0C0Fv
+// SYMBOL: __dt__22BossMoray_CStateDamageFv
 #include "common.h"
 
 
@@ -11291,22 +11291,22 @@ struct CD_0099DF80 {
 
 
 
-struct C_0086D090 : CD_0099DF80 {
-    virtual ~C_0086D090() {}
+struct CStateMachine_BossMoray_CState : CD_0099DF80 {
+    virtual ~CStateMachine_BossMoray_CState() {}
 };
 
-struct C_0086D0C0 : C_0086D090 {
-    virtual ~C_0086D0C0();
+struct BossMoray_CStateDamage : CStateMachine_BossMoray_CState {
+    virtual ~BossMoray_CStateDamage();
 };
-C_0086D0C0::~C_0086D0C0() {}
+BossMoray_CStateDamage::~BossMoray_CStateDamage() {}
 #endif
 
 /* PS2ROOT/BIN/MORAY.BIN 0x0099E310 (112 bytes) */
 #if FAMILY_INSTANCE == 452
-// Family template: MW C++ virtual destructor of C_0086D0F0 (vtable 0086D0F0) : C_0086D090 (vtable 0086D090, inline empty
+// Family template: MW C++ virtual destructor of BossMoray_CStateFreeze (vtable 0086D0F0) : CStateMachine_BossMoray_CState (vtable 0086D090, inline empty
 // destructor) : CD_0099DF80 (destructor out of line at 0099DF80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086D0F0Fv
+// SYMBOL: __dt__22BossMoray_CStateFreezeFv
 #include "common.h"
 
 
@@ -11316,22 +11316,22 @@ struct CD_0099DF80 {
 
 
 
-struct C_0086D090 : CD_0099DF80 {
-    virtual ~C_0086D090() {}
+struct CStateMachine_BossMoray_CState : CD_0099DF80 {
+    virtual ~CStateMachine_BossMoray_CState() {}
 };
 
-struct C_0086D0F0 : C_0086D090 {
-    virtual ~C_0086D0F0();
+struct BossMoray_CStateFreeze : CStateMachine_BossMoray_CState {
+    virtual ~BossMoray_CStateFreeze();
 };
-C_0086D0F0::~C_0086D0F0() {}
+BossMoray_CStateFreeze::~BossMoray_CStateFreeze() {}
 #endif
 
 /* PS2ROOT/BIN/MORAY.BIN 0x0099E380 (112 bytes) */
 #if FAMILY_INSTANCE == 453
-// Family template: MW C++ virtual destructor of C_0086D120 (vtable 0086D120) : C_0086D090 (vtable 0086D090, inline empty
+// Family template: MW C++ virtual destructor of BossMoray_CStateDrop (vtable 0086D120) : CStateMachine_BossMoray_CState (vtable 0086D090, inline empty
 // destructor) : CD_0099DF80 (destructor out of line at 0099DF80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086D120Fv
+// SYMBOL: __dt__20BossMoray_CStateDropFv
 #include "common.h"
 
 
@@ -11341,22 +11341,22 @@ struct CD_0099DF80 {
 
 
 
-struct C_0086D090 : CD_0099DF80 {
-    virtual ~C_0086D090() {}
+struct CStateMachine_BossMoray_CState : CD_0099DF80 {
+    virtual ~CStateMachine_BossMoray_CState() {}
 };
 
-struct C_0086D120 : C_0086D090 {
-    virtual ~C_0086D120();
+struct BossMoray_CStateDrop : CStateMachine_BossMoray_CState {
+    virtual ~BossMoray_CStateDrop();
 };
-C_0086D120::~C_0086D120() {}
+BossMoray_CStateDrop::~BossMoray_CStateDrop() {}
 #endif
 
 /* PS2ROOT/BIN/MORAY.BIN 0x0099E3F0 (112 bytes) */
 #if FAMILY_INSTANCE == 454
-// Family template: MW C++ virtual destructor of C_0086D150 (vtable 0086D150) : C_0086D090 (vtable 0086D090, inline empty
+// Family template: MW C++ virtual destructor of BossMoray_CStateAttack (vtable 0086D150) : CStateMachine_BossMoray_CState (vtable 0086D090, inline empty
 // destructor) : CD_0099DF80 (destructor out of line at 0099DF80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086D150Fv
+// SYMBOL: __dt__22BossMoray_CStateAttackFv
 #include "common.h"
 
 
@@ -11366,22 +11366,22 @@ struct CD_0099DF80 {
 
 
 
-struct C_0086D090 : CD_0099DF80 {
-    virtual ~C_0086D090() {}
+struct CStateMachine_BossMoray_CState : CD_0099DF80 {
+    virtual ~CStateMachine_BossMoray_CState() {}
 };
 
-struct C_0086D150 : C_0086D090 {
-    virtual ~C_0086D150();
+struct BossMoray_CStateAttack : CStateMachine_BossMoray_CState {
+    virtual ~BossMoray_CStateAttack();
 };
-C_0086D150::~C_0086D150() {}
+BossMoray_CStateAttack::~BossMoray_CStateAttack() {}
 #endif
 
 /* PS2ROOT/BIN/MORAY.BIN 0x0099E460 (112 bytes) */
 #if FAMILY_INSTANCE == 455
-// Family template: MW C++ virtual destructor of C_0086D180 (vtable 0086D180) : C_0086D090 (vtable 0086D090, inline empty
+// Family template: MW C++ virtual destructor of BossMoray_CStateMove (vtable 0086D180) : CStateMachine_BossMoray_CState (vtable 0086D090, inline empty
 // destructor) : CD_0099DF80 (destructor out of line at 0099DF80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086D180Fv
+// SYMBOL: __dt__20BossMoray_CStateMoveFv
 #include "common.h"
 
 
@@ -11391,22 +11391,22 @@ struct CD_0099DF80 {
 
 
 
-struct C_0086D090 : CD_0099DF80 {
-    virtual ~C_0086D090() {}
+struct CStateMachine_BossMoray_CState : CD_0099DF80 {
+    virtual ~CStateMachine_BossMoray_CState() {}
 };
 
-struct C_0086D180 : C_0086D090 {
-    virtual ~C_0086D180();
+struct BossMoray_CStateMove : CStateMachine_BossMoray_CState {
+    virtual ~BossMoray_CStateMove();
 };
-C_0086D180::~C_0086D180() {}
+BossMoray_CStateMove::~BossMoray_CStateMove() {}
 #endif
 
 /* PS2ROOT/BIN/MORAY.BIN 0x0099E4D0 (112 bytes) */
 #if FAMILY_INSTANCE == 456
-// Family template: MW C++ virtual destructor of C_0086D1B0 (vtable 0086D1B0) : C_0086D090 (vtable 0086D090, inline empty
+// Family template: MW C++ virtual destructor of BossMoray_CStateSpawn (vtable 0086D1B0) : CStateMachine_BossMoray_CState (vtable 0086D090, inline empty
 // destructor) : CD_0099DF80 (destructor out of line at 0099DF80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0086D1B0Fv
+// SYMBOL: __dt__21BossMoray_CStateSpawnFv
 #include "common.h"
 
 
@@ -11416,12 +11416,12 @@ struct CD_0099DF80 {
 
 
 
-struct C_0086D090 : CD_0099DF80 {
-    virtual ~C_0086D090() {}
+struct CStateMachine_BossMoray_CState : CD_0099DF80 {
+    virtual ~CStateMachine_BossMoray_CState() {}
 };
 
-struct C_0086D1B0 : C_0086D090 {
-    virtual ~C_0086D1B0();
+struct BossMoray_CStateSpawn : CStateMachine_BossMoray_CState {
+    virtual ~BossMoray_CStateSpawn();
 };
-C_0086D1B0::~C_0086D1B0() {}
+BossMoray_CStateSpawn::~BossMoray_CStateSpawn() {}
 #endif

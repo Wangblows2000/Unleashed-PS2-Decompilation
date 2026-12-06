@@ -15,61 +15,61 @@ struct C_0086CB30 {
     virtual ~C_0086CB30();
 };
 extern "C" void func_0010C250(void* list, long key, C_0086CB30* obj);
-struct C_0086CE20 : C_0086CB30 {
+struct CMessageProcess_CMessageCallImp_BossIceBomb_Message_MsgDamage : C_0086CB30 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086CE20(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086CE20();
+    CMessageProcess_CMessageCallImp_BossIceBomb_Message_MsgDamage(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossIceBomb_Message_MsgDamage();
 };
-struct C_0086CE10 : C_0086CB30 {
+struct CMessageProcess_CMessageCallImp_BossIceBomb_Message_MsgGetDamageInfo : C_0086CB30 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086CE10(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086CE10();
+    CMessageProcess_CMessageCallImp_BossIceBomb_Message_MsgGetDamageInfo(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossIceBomb_Message_MsgGetDamageInfo();
 };
-struct C_0086CE00 : C_0086CB30 {
+struct CMessageProcess_CMessageCallImp_BossIceBomb_Message_MsgCanCatching : C_0086CB30 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086CE00(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086CE00();
+    CMessageProcess_CMessageCallImp_BossIceBomb_Message_MsgCanCatching(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossIceBomb_Message_MsgCanCatching();
 };
-struct C_0086CDF0 : C_0086CB30 {
+struct CMessageProcess_CMessageCallImp_BossIceBomb_Message_MsgGetPosition : C_0086CB30 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086CDF0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086CDF0();
+    CMessageProcess_CMessageCallImp_BossIceBomb_Message_MsgGetPosition(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossIceBomb_Message_MsgGetPosition();
 };
-struct C_0086CDE0 : C_0086CB30 {
+struct CMessageProcess_CMessageCallImp_BossIceBomb_Message_MsgSetYouAreCatched : C_0086CB30 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086CDE0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086CDE0();
+    CMessageProcess_CMessageCallImp_BossIceBomb_Message_MsgSetYouAreCatched(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossIceBomb_Message_MsgSetYouAreCatched();
 };
-struct C_0086CDD0 : C_0086CB30 {
+struct CMessageProcess_CMessageCallImp_BossIceBomb_Message_MsgSetCatchingInfo : C_0086CB30 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086CDD0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086CDD0();
+    CMessageProcess_CMessageCallImp_BossIceBomb_Message_MsgSetCatchingInfo(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossIceBomb_Message_MsgSetCatchingInfo();
 };
-struct C_0086CDC0 : C_0086CB30 {
+struct CMessageProcess_CMessageCallImp_BossIceBomb_Message_MsgSetYouAreReleased : C_0086CB30 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086CDC0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086CDC0();
+    CMessageProcess_CMessageCallImp_BossIceBomb_Message_MsgSetYouAreReleased(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossIceBomb_Message_MsgSetYouAreReleased();
 };
-struct C_0086CDB0 : C_0086CB30 {
+struct CMessageProcess_CMessageCallImp_BossIceBomb_Message_MsgHitEventCollision : C_0086CB30 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086CDB0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086CDB0();
+    CMessageProcess_CMessageCallImp_BossIceBomb_Message_MsgHitEventCollision(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossIceBomb_Message_MsgHitEventCollision();
 };
 extern "C" {
 extern UnkVec3Arr D_009A3488;
@@ -92,34 +92,34 @@ extern u8 D_009A4668[];
 extern "C" void func_00995B30(void* self, void* list) {
     {
         UnkKeyFromAddr k(D_009A3998);
-        func_0010C250(list, k.v, new C_0086CE20(D_009A3488));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossIceBomb_Message_MsgDamage(D_009A3488));
     }
     {
         UnkKeyFromAddr k(D_009A38E8);
-        func_0010C250(list, k.v, new C_0086CE10(D_009A3498));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossIceBomb_Message_MsgGetDamageInfo(D_009A3498));
     }
     {
         UnkKeyFromAddr k(D_009A45A8);
-        func_0010C250(list, k.v, new C_0086CE00(D_009A34A8));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossIceBomb_Message_MsgCanCatching(D_009A34A8));
     }
     {
         UnkKeyFromAddr k(D_009A38A8);
-        func_0010C250(list, k.v, new C_0086CDF0(D_009A34B8));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossIceBomb_Message_MsgGetPosition(D_009A34B8));
     }
     {
         UnkKeyFromAddr k(D_009A45E8);
-        func_0010C250(list, k.v, new C_0086CDE0(D_009A34C8));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossIceBomb_Message_MsgSetYouAreCatched(D_009A34C8));
     }
     {
         UnkKeyFromAddr k(D_009A4628);
-        func_0010C250(list, k.v, new C_0086CDD0(D_009A34D8));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossIceBomb_Message_MsgSetCatchingInfo(D_009A34D8));
     }
     {
         UnkKeyFromAddr k(D_009A4668);
-        func_0010C250(list, k.v, new C_0086CDC0(D_009A34E8));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossIceBomb_Message_MsgSetYouAreReleased(D_009A34E8));
     }
     {
         UnkKeyFromAddr k(D_009A3958);
-        func_0010C250(list, k.v, new C_0086CDB0(D_009A34F8));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossIceBomb_Message_MsgHitEventCollision(D_009A34F8));
     }
 }

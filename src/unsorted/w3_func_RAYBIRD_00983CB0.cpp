@@ -15,33 +15,33 @@ struct C_0086D670 {
     virtual ~C_0086D670();
 };
 extern "C" void func_0010C250(void* list, long key, C_0086D670* obj);
-struct C_0086D660 : C_0086D670 {
+struct CMessageProcess_CMessageCallImp_BossEggRaybird_Message_MsgDamage : C_0086D670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086D660(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086D660();
+    CMessageProcess_CMessageCallImp_BossEggRaybird_Message_MsgDamage(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossEggRaybird_Message_MsgDamage();
 };
-struct C_0086D650 : C_0086D670 {
+struct CMessageProcess_CMessageCallImp_BossEggRaybird_Message_MsgGetHomingAttackPriority : C_0086D670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086D650(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086D650();
+    CMessageProcess_CMessageCallImp_BossEggRaybird_Message_MsgGetHomingAttackPriority(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossEggRaybird_Message_MsgGetHomingAttackPriority();
 };
-struct C_0086D640 : C_0086D670 {
+struct CMessageProcess_CMessageCallImp_BossEggRaybird_Message_MsgGetHomingAttackPosition : C_0086D670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086D640(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086D640();
+    CMessageProcess_CMessageCallImp_BossEggRaybird_Message_MsgGetHomingAttackPosition(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossEggRaybird_Message_MsgGetHomingAttackPosition();
 };
-struct C_0086D630 : C_0086D670 {
+struct CMessageProcess_CMessageCallImp_BossEggRaybird_Message_MsgDecideHomingAttackTarget : C_0086D670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086D630(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086D630();
+    CMessageProcess_CMessageCallImp_BossEggRaybird_Message_MsgDecideHomingAttackTarget(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossEggRaybird_Message_MsgDecideHomingAttackTarget();
 };
 extern "C" {
 extern UnkVec3Arr D_0098CD80;
@@ -56,18 +56,18 @@ extern u8 D_0098CFB8[];
 extern "C" void func_00983CB0(void* self, void* list) {
     {
         UnkKeyFromAddr k(D_0098CE98);
-        func_0010C250(list, k.v, new C_0086D660(D_0098CD80));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossEggRaybird_Message_MsgDamage(D_0098CD80));
     }
     {
         UnkKeyFromAddr k(D_0098CF18);
-        func_0010C250(list, k.v, new C_0086D650(D_0098CD90));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossEggRaybird_Message_MsgGetHomingAttackPriority(D_0098CD90));
     }
     {
         UnkKeyFromAddr k(D_0098CF68);
-        func_0010C250(list, k.v, new C_0086D640(D_0098CDA0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossEggRaybird_Message_MsgGetHomingAttackPosition(D_0098CDA0));
     }
     {
         UnkKeyFromAddr k(D_0098CFB8);
-        func_0010C250(list, k.v, new C_0086D630(D_0098CDB0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossEggRaybird_Message_MsgDecideHomingAttackTarget(D_0098CDB0));
     }
 }

@@ -4,16 +4,16 @@
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008FA6F0 (500 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (ENM_NIGH manager statics D_00873234 / D_00874144 / D_00983290 and member class CD_00388DD0
-// fixed by address; field offsets fixed): MW C++ virtual destructor of C_00867830 (vtable 00867830) : CD_008DE840 (out of
+// fixed by address; field offsets fixed): MW C++ virtual destructor of EnmThunderFloat (vtable 00867830) : CD_008DE840 (out of
 // line, flags 0; two polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User
 // body: shared-flag release (u8 flag at +0xC10; global count D_0087418C; func_008D7790(&D_00983600) at zero; global u8 D_00874188
-// cleared; flag cleared). Members (destroyed in reverse): +0xC14 C_008678E0 (vptr +0, inline empty destructor) :
+// cleared; flag cleared). Members (destroyed in reverse): +0xC14 CStateMachine_EnmThunderFloat (vptr +0, inline empty destructor) :
 // CD_008E44F0 (out of line, flags 0); +0xC6C CD_00388DD0 (out of line, flags -1); +0xC80 a handle holder whose inline
 // destructor releases its handle (+0x10) when func_002AF860(manager, handle) is true (func_002AFBD0; manager =
 // function-local static behind an inlined accessor, node D_00983610), then releases its second handle (+0x64) through
 // func_002C5000(D_00873270, handle, 0x53DAE, -1) if it is not -1 and sets it to -1; +0xCF0 CD_002F6F40 (out of line,
 // flags -1); +0xD80 C_00866548 (vptr +0xC, inline empty destructor). Class names are placeholders.
-// SYMBOL: __dt__10C_00867830Fv
+// SYMBOL: __dt__15EnmThunderFloatFv
 #include "common.h"
 extern s32 D_0087418C;
 extern u8 D_00983600[];
@@ -82,8 +82,8 @@ struct CD_008E44F0 {
 #endif
 #ifndef DEF_C_008678E0
 #define DEF_C_008678E0
-struct C_008678E0 : CD_008E44F0 {
-    virtual ~C_008678E0() {}
+struct CStateMachine_EnmThunderFloat : CD_008E44F0 {
+    virtual ~CStateMachine_EnmThunderFloat() {}
 };
 #endif
 #ifndef DEF_C_00866548
@@ -116,19 +116,19 @@ struct CD_008DE840 : UnkP_008FA6F0, UnkQ_008FA6F0 {
     virtual ~CD_008DE840();
 };
 #endif
-struct C_00867830 : CD_008DE840 {
+struct EnmThunderFloat : CD_008DE840 {
     u8 pad0[0xC10 - 0x4C];
     u8 flag;
     u8 pad1[3];
-    C_008678E0 mi;
+    CStateMachine_EnmThunderFloat mi;
     u8 pad2[0xC6C - 0xC18];
     CD_00388DD0 mo;
     UnkH_008FA6F0 h;
     CD_002F6F40 mo2;
     C_00866548 mv;
-    virtual ~C_00867830();
+    virtual ~EnmThunderFloat();
 };
-C_00867830::~C_00867830() {
+EnmThunderFloat::~EnmThunderFloat() {
     if (flag) {
         if (D_0087418C > 0) {
             if (--D_0087418C == 0) {

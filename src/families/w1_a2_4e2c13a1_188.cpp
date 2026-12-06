@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00862C30Fv
+// SYMBOL: __dt__33EnmSpinnerBase_CStateFindMoveJumpFv
 #include "common.h"
 #ifndef DEF_CD_008E5B10
 #define DEF_CD_008E5B10
@@ -35,11 +35,11 @@ struct CD_008CF010 {
 #endif
 #ifndef DEF_C_00862D30
 #define DEF_C_00862D30
-struct C_00862D30 : CD_008E5B10 {
+struct EnmSpinnerBase_CStateMove : CD_008E5B10 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_00862D30() {}
+    virtual ~EnmSpinnerBase_CStateMove() {}
 #if (96) - (0 + 4) > 0
     u8 pad2[(96) - (0 + 4)];
 #endif
@@ -70,8 +70,8 @@ struct C_008621F8 {
 #endif
 #ifndef DEF_C_00862C30
 #define DEF_C_00862C30
-struct C_00862C30 : C_00862D30 {
-    virtual ~C_00862C30();
+struct EnmSpinnerBase_CStateFindMoveJump : EnmSpinnerBase_CStateMove {
+    virtual ~EnmSpinnerBase_CStateFindMoveJump();
 #if (160) - (112 + 4) > 0
     u8 pad4[(160) - (112 + 4)];
 #endif
@@ -82,5 +82,5 @@ struct C_00862C30 : C_00862D30 {
     C_008621F8 m3;
 };
 #endif
-C_00862C30::~C_00862C30() {}
+EnmSpinnerBase_CStateFindMoveJump::~EnmSpinnerBase_CStateFindMoveJump() {}
 #endif

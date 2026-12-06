@@ -15,12 +15,12 @@ struct C_0086DCB0 {
     virtual ~C_0086DCB0();
 };
 extern "C" void func_0010C250(void* list, long key, C_0086DCB0* obj);
-struct C_0086DCA0 : C_0086DCB0 {
+struct CMessageProcess_CMessageCallImp_BossEggLancer_Message_MsgDamage : C_0086DCB0 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086DCA0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086DCA0();
+    CMessageProcess_CMessageCallImp_BossEggLancer_Message_MsgDamage(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossEggLancer_Message_MsgDamage();
 };
 struct C_0086DC90 : C_0086DCB0 {
     f32 x, y, z;
@@ -29,26 +29,26 @@ struct C_0086DC90 : C_0086DCB0 {
     C_0086DC90(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~C_0086DC90();
 };
-struct C_0086DC80 : C_0086DCB0 {
+struct CMessageProcess_CMessageCallImp_BossEggLancer_Message_MsgGetHomingAttackPriority : C_0086DCB0 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086DC80(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086DC80();
+    CMessageProcess_CMessageCallImp_BossEggLancer_Message_MsgGetHomingAttackPriority(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossEggLancer_Message_MsgGetHomingAttackPriority();
 };
-struct C_0086DC70 : C_0086DCB0 {
+struct CMessageProcess_CMessageCallImp_BossEggLancer_Message_MsgGetHomingAttackPosition : C_0086DCB0 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086DC70(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086DC70();
+    CMessageProcess_CMessageCallImp_BossEggLancer_Message_MsgGetHomingAttackPosition(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossEggLancer_Message_MsgGetHomingAttackPosition();
 };
-struct C_0086DC60 : C_0086DCB0 {
+struct CMessageProcess_CMessageCallImp_BossEggLancer_Message_MsgSonicReactionAttackPosition : C_0086DCB0 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086DC60(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086DC60();
+    CMessageProcess_CMessageCallImp_BossEggLancer_Message_MsgSonicReactionAttackPosition(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossEggLancer_Message_MsgSonicReactionAttackPosition();
 };
 extern "C" {
 extern UnkVec3Arr D_0099CE00;
@@ -65,7 +65,7 @@ extern u8 D_0099D448[];
 extern "C" void func_00983CB0(void* self, void* list) {
     {
         UnkKeyFromAddr k(D_0099D2E8);
-        func_0010C250(list, k.v, new C_0086DCA0(D_0099CE00));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossEggLancer_Message_MsgDamage(D_0099CE00));
     }
     {
         UnkKeyFromAddr k(D_0099D328);
@@ -73,14 +73,14 @@ extern "C" void func_00983CB0(void* self, void* list) {
     }
     {
         UnkKeyFromAddr k(D_0099D3A8);
-        func_0010C250(list, k.v, new C_0086DC80(D_0099CE20));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossEggLancer_Message_MsgGetHomingAttackPriority(D_0099CE20));
     }
     {
         UnkKeyFromAddr k(D_0099D3F8);
-        func_0010C250(list, k.v, new C_0086DC70(D_0099CE30));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossEggLancer_Message_MsgGetHomingAttackPosition(D_0099CE30));
     }
     {
         UnkKeyFromAddr k(D_0099D448);
-        func_0010C250(list, k.v, new C_0086DC60(D_0099CE40));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossEggLancer_Message_MsgSonicReactionAttackPosition(D_0099CE40));
     }
 }

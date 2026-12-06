@@ -15,33 +15,33 @@ struct C_00862240 {
     virtual ~C_00862240();
 };
 extern "C" void func_0010C250(void* list, long key, C_00862240* obj);
-struct C_00863260 : C_00862240 {
+struct CMessageProcess_CMessageCallImp_EnmThunderBall_Message_MsgGetPosition : C_00862240 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00863260(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00863260();
+    CMessageProcess_CMessageCallImp_EnmThunderBall_Message_MsgGetPosition(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmThunderBall_Message_MsgGetPosition();
 };
-struct C_00863250 : C_00862240 {
+struct CMessageProcess_CMessageCallImp_EnmThunderBall_Message_MsgDamage : C_00862240 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00863250(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00863250();
+    CMessageProcess_CMessageCallImp_EnmThunderBall_Message_MsgDamage(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmThunderBall_Message_MsgDamage();
 };
-struct C_00863240 : C_00862240 {
+struct CMessageProcess_CMessageCallImp_EnmThunderBall_Message_MsgGetHomingAttackPriority : C_00862240 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00863240(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00863240();
+    CMessageProcess_CMessageCallImp_EnmThunderBall_Message_MsgGetHomingAttackPriority(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmThunderBall_Message_MsgGetHomingAttackPriority();
 };
-struct C_00863230 : C_00862240 {
+struct CMessageProcess_CMessageCallImp_EnmThunderBall_Message_MsgGetHomingAttackPosition : C_00862240 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00863230(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00863230();
+    CMessageProcess_CMessageCallImp_EnmThunderBall_Message_MsgGetHomingAttackPosition(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmThunderBall_Message_MsgGetHomingAttackPosition();
 };
 extern "C" {
 extern UnkVec3Arr D_0093BC10;
@@ -56,18 +56,18 @@ extern u8 D_0093CF78[];
 extern "C" void func_008E78A0(void* self, void* list) {
     {
         UnkKeyFromAddr k(D_0093CF78);
-        func_0010C250(list, k.v, new C_00863260(D_0093BC10));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmThunderBall_Message_MsgGetPosition(D_0093BC10));
     }
     {
         UnkKeyFromAddr k(D_0093C338);
-        func_0010C250(list, k.v, new C_00863250(D_0093BC20));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmThunderBall_Message_MsgDamage(D_0093BC20));
     }
     {
         UnkKeyFromAddr k(D_0093C3B8);
-        func_0010C250(list, k.v, new C_00863240(D_0093BC30));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmThunderBall_Message_MsgGetHomingAttackPriority(D_0093BC30));
     }
     {
         UnkKeyFromAddr k(D_0093C408);
-        func_0010C250(list, k.v, new C_00863230(D_0093BC40));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmThunderBall_Message_MsgGetHomingAttackPosition(D_0093BC40));
     }
 }

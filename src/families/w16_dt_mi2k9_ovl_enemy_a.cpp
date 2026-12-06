@@ -3,15 +3,15 @@
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x00991FF0 (552 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_0086C660 (vtable 0086C660) : CD_00277AB0 (out of line, flags 0; bases UnkP
+// Family template: MW C++ virtual destructor of BossEggBeetleDice (vtable 0086C660) : CD_00277AB0 (out of line, flags 0; bases UnkP
 // vptr 0x1C / UnkQ vptr 0x48 as in w14_dt_mi2k9_base1oo_flagrel_meminl_memoo; CD_00277AB0 is the w16 destructor
 // w16_dt_mi2k9_call2_sp2_mem4_vobj2 in the main ELF). Body: `if (p720) { delete p720; p720 = 0; }` (CD_00388DD0, out of
 // line, deleting form called directly); intrusive release of p700 (u16 flag at +4, s16 count at +6; virtual
 // delete at zero); shared-flag release (u8 flag +0x590; count D_0087431C; func_00990440(D_00999C60) at zero; u8 D_00874318
-// cleared). Members: boost::shared_ptr +0x594; C_0086C630 : CD_00985CB0 at +0x59C (vptr 0, inline destructor, base out of
+// cleared). Members: boost::shared_ptr +0x594; CStateMachine_BossEggBeetleDice : CD_00985CB0 at +0x59C (vptr 0, inline destructor, base out of
 // line); six C_0086C1D8 (16 bytes, vptr +0xC, inline empty virtual destructor) at +0x600, +0x620 .. +0x660.
 // Roles TENTATIVE.
-// SYMBOL: __dt__10C_0086C660Fv
+// SYMBOL: __dt__17BossEggBeetleDiceFv
 #include "common.h"
 #ifndef DEF_W16_SP
 #define DEF_W16_SP
@@ -94,8 +94,8 @@ struct CD_00985CB0 {
 #endif
 #ifndef DEF_C_0086C630
 #define DEF_C_0086C630
-struct C_0086C630 : CD_00985CB0 {
-    virtual ~C_0086C630() {}
+struct CStateMachine_BossEggBeetleDice : CD_00985CB0 {
+    virtual ~CStateMachine_BossEggBeetleDice() {}
 };
 #endif
 #ifndef DEF_W16_C_0086C1D8
@@ -107,12 +107,12 @@ struct C_0086C1D8 {
     virtual ~C_0086C1D8() {}
 };
 #endif
-struct C_0086C660 : CD_00277AB0 {
+struct BossEggBeetleDice : CD_00277AB0 {
     u8 pad0[0x590 - 0x4C];
     u8 flag;
     u8 pad1[3];
     W16SharedPtr sp;
-    C_0086C630 m;
+    CStateMachine_BossEggBeetleDice m;
     u8 pad2[0x600 - 0x5A0];
     C_0086C1D8 v0;
     u8 pad3[0x10];
@@ -125,9 +125,9 @@ struct C_0086C660 : CD_00277AB0 {
     W16Ref_00991FF0* p700;
     u8 pad5[0x1C];
     CD_00388DD0* p720;
-    virtual ~C_0086C660();
+    virtual ~BossEggBeetleDice();
 };
-C_0086C660::~C_0086C660() {
+BossEggBeetleDice::~BossEggBeetleDice() {
     if (p720) {
         delete p720;
         p720 = 0;

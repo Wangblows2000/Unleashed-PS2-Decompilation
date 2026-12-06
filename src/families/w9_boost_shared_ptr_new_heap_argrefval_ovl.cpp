@@ -657,21 +657,21 @@ struct C_00866708 : C_00866758 {
     C_00866708() {}
     virtual ~C_00866708();
 };
-struct C_008666F8 : C_00866708 {
+struct Message_MsgNightMareEliteOrder : C_00866708 {
     u32 unk10;
-    C_008666F8(u32 a) : unk10(a) {}
-    virtual ~C_008666F8();
+    Message_MsgNightMareEliteOrder(u32 a) : unk10(a) {}
+    virtual ~Message_MsgNightMareEliteOrder();
 };
-struct C_008666E0 : C_00866530 {
-    C_008666F8* px_;
-    C_008666E0(C_008666F8* p) : px_(p) {}
-    virtual ~C_008666E0();
+struct boost_detail_sp_counted_impl_p_Message_MsgNightMareEliteOrder : C_00866530 {
+    Message_MsgNightMareEliteOrder* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgNightMareEliteOrder(Message_MsgNightMareEliteOrder* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgNightMareEliteOrder();
 };
-extern "C" void func_008D0210(void* pn, C_008666F8* p, C_008666F8* q);
+extern "C" void func_008D0210(void* pn, Message_MsgNightMareEliteOrder* p, Message_MsgNightMareEliteOrder* q);
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_008666F8* p) : pi_(0) {
-        pi_ = new C_008666E0(p);
+    UnkSharedCount(Message_MsgNightMareEliteOrder* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgNightMareEliteOrder(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -679,13 +679,13 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_008666F8* px;
+    Message_MsgNightMareEliteOrder* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008666F8* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(Message_MsgNightMareEliteOrder* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008D6A30(const u32& a) {
     HeapStack_Push(2);
-    C_008666F8* p = new C_008666F8(a);
+    Message_MsgNightMareEliteOrder* p = new Message_MsgNightMareEliteOrder(a);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }

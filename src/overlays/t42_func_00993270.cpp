@@ -47,15 +47,15 @@ static inline void* mgr() {
     }
     return D_00872D88;
 }
-struct C_0086CC50 : public Bs {
+struct BossIceBall : public Bs {
     P u590; u8 p5C4[0x5D0 - 0x5C4];
     s32 u5D0; s32 u5D4; u8 p5D8[8];
     C_0086CAC8 u5E0; C_0086CAC8 u5F0; C_0086CAC8 u600; C_0086CAC8 u610; C_0086CAC8 u620;
     s32 u630; s32 u634; u8 p638[8]; s32 u640; s32 u644; s32 u648; u8 p64C[4]; u32 u650;
     s32 u654; s32 u658; s32 u65C; s32 u660; s32 u664; s32 u668; s32 u66C; u8 u670;
-    C_0086CC50(const P& p);
+    BossIceBall(const P& p);
 };
-C_0086CC50::C_0086CC50(const P& p)
+BossIceBall::BossIceBall(const P& p)
     : u590(p), u5D0(0), u5D4(0), u5E0(D_007C2DD0), u5F0(D_007C2DD0), u600(D_007C2DD0),
       u630(0), u634(0), u640(-1), u644(-1), u648(-1),
       u654(0), u658(0), u65C(0), u660(0), u664(0), u668(0), u66C(0), u670(0)

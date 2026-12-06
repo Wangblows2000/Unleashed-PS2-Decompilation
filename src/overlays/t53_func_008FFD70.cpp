@@ -50,7 +50,7 @@ public:
 };
 struct M5A0B { char pad[0x10]; C_00866548 c10; };
 struct M5A0 : M5A0B { char pad2[0x60 - 0x20]; C_00866548 c60; C_00866548 c70; };
-class C_00867B10 : public CD_00277AB0 {
+class EnmThunderFloatShot : public CD_00277AB0 {
 public:
     char p0[0x590 - 0x4C];
     u8 u590;
@@ -67,9 +67,9 @@ public:
     CD_000D2850 m660;
     C_00866548 m6a0, m6b0, m6c0, m6d0, m6e0, m6f0;
     s32 u700;
-    virtual ~C_00867B10();
+    virtual ~EnmThunderFloatShot();
 };
-C_00867B10::~C_00867B10() {
+EnmThunderFloatShot::~EnmThunderFloatShot() {
     C_00866548 t((u8*)this + 0x520);
     func_002C5D30(func_00539560(0x4004000000000000LL, func_00688688(f628)) ? 0x533AE : 0x83DAE, &t, 0, 0, 500.0f);
     if (func_002AF860(GetMgr(), u700)) {

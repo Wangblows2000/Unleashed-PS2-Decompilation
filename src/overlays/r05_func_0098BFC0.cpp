@@ -56,12 +56,12 @@ struct R : public RB { u16 a; s16 c; };
 struct V { virtual ~V(); };
 struct CD_0029BB80 { char pad[0x80]; ~CD_0029BB80(); };
 class CD_002A34F0 { public: char pad[8]; virtual ~CD_002A34F0(); };
-class C_0086FD78 : public CD_002A34F0 {
+class CNutsDarkGaiaThonicParam : public CD_002A34F0 {
 public:
     char p0C[4];
     C_0086FC70 v10;
     CD_00983B80 arr[2];
-    virtual ~C_0086FD78() {}
+    virtual ~CNutsDarkGaiaThonicParam() {}
 };
 struct CD_002F6F40 { char pad[0x90]; ~CD_002F6F40(); };
 struct S11C0 { char pad[0x20]; C_0086FC70 v; };
@@ -101,10 +101,10 @@ static inline void rel(R* p) {
         if (--p->c == 0) delete p;
     }
 }
-class C_0086FAD0 : public CD_004174B0 {
+class BossDarkGaiaThonic : public CD_004174B0 {
 public:
     CD_0029BB80 mA10;
-    C_0086FD78 mA90;
+    CNutsDarkGaiaThonicParam mA90;
     char pAD0[0xD20 - 0xAD0];
     C_0086FC70 vD20;
     C_0086FC70 vD30;
@@ -145,10 +145,10 @@ public:
     CD_000DAD50 m1300;
     CD_0039BD80 m1450;
     CD_000DA130 m15A0;
-    virtual ~C_0086FAD0();
+    virtual ~BossDarkGaiaThonic();
     static void operator delete(void* p) { func_000D6BF0(p); }
 };
-C_0086FAD0::~C_0086FAD0() {
+BossDarkGaiaThonic::~BossDarkGaiaThonic() {
     for (u32 i = 0; i < 10; i++) {
         if (func_002AF860(FxMgr(), a12A0[i].id)) {
             func_002AFBD0(FxMgr(), a12A0[i].id);

@@ -2,7 +2,7 @@
  "template": "src/templates/w1_dtor_vptrN_base1oo_call.cpp",
  "template_sha256": "1318a4c970aa0473aa61da0cb19a51fe5007b256be007fbd137aa8c8db4c0f87",
  "generated_source": "src/families/w1_dtor_vptrN_base1oo_call.cpp",
- "generated_source_sha256": "454a4bc4fa603a7d6b799137a2a9e4d968bee485a2ce0708c0bc50509543a0c4",
+ "generated_source_sha256": "03ad5cd07a0bc47ff811c99b47386f31045a6054c58de6e5f24a7f3ff38d1c22",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -336,7 +336,7 @@
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x008DE130",
    "size": 104,
-   "symbol": "__dt__10C_00866A28Fv",
+   "symbol": "__dt__20CNutsNightmareMotionFv",
    "instance": 16,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -344,7 +344,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_002A34F0Fv": "0x002A34F0",
-    "__vt__10C_00866A28": "0x00866A28",
+    "__vt__20CNutsNightmareMotion": "0x00866A28",
     "func_008DE1A0": "0x008DE1A0"
    },
    "original_bytes_sha256": "a52a4715df080fb94862c8ba5698d086253959ef13485a054b53b3da131b89f9",
@@ -356,7 +356,7 @@
    "module": "PS2ROOT/BIN/LANCER.BIN",
    "function": "0x00990D20",
    "size": 104,
-   "symbol": "__dt__10C_0086D7D0Fv",
+   "symbol": "__dt__31BossEggLancer_CNutsEventManagerFv",
    "instance": 17,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -364,7 +364,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_002A34F0Fv": "0x002A34F0",
-    "__vt__10C_0086D7D0": "0x0086D7D0",
+    "__vt__31BossEggLancer_CNutsEventManager": "0x0086D7D0",
     "func_00990D90": "0x00990D90"
    },
    "original_bytes_sha256": "9c12272436e88bd14bb4e9a3aa86982d5fd06e399c854eefc203390701ccb4ab",

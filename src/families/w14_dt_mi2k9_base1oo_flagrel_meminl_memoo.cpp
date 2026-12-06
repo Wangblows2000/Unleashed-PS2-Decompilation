@@ -3,12 +3,12 @@
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00904900 (212 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00867E00 (vtable 00867E00) : CD_008DE840 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of EnmDarkFloatNormal (vtable 00867E00) : CD_008DE840 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: shared-flag
 // release (u8 flag at +3088; global count D_008741AC; func_008D7790(&D_00983690) when it reaches zero; global u8 D_008741A8
-// cleared; flag cleared). Members: +3092 of class C_00867EB0 (vptr +0, inline empty destructor) : CD_008E44F0 (out of
+// cleared; flag cleared). Members: +3092 of class CStateMachine_EnmDarkFloatNormal (vptr +0, inline empty destructor) : CD_008E44F0 (out of
 // line, flags 0) and +3180 of class CD_00388DD0 (out of line, flags -1). Class names are placeholders.
-// SYMBOL: __dt__10C_00867E00Fv
+// SYMBOL: __dt__18EnmDarkFloatNormalFv
 #include "common.h"
 extern s32 D_008741AC;
 extern u8 D_00983690[];
@@ -52,20 +52,20 @@ struct CD_008E44F0 {
 #endif
 #ifndef DEF_C_00867EB0
 #define DEF_C_00867EB0
-struct C_00867EB0 : CD_008E44F0 {
-    virtual ~C_00867EB0() {}
+struct CStateMachine_EnmDarkFloatNormal : CD_008E44F0 {
+    virtual ~CStateMachine_EnmDarkFloatNormal() {}
 };
 #endif
-struct C_00867E00 : CD_008DE840 {
+struct EnmDarkFloatNormal : CD_008DE840 {
     u8 pad0[3088 - 0x4C];
     u8 flag;
     u8 pad1[3092 - 3088 - 1];
-    C_00867EB0 m;
+    CStateMachine_EnmDarkFloatNormal m;
     u8 pad2[3180 - 3092 - 4];
     CD_00388DD0 m2;
-    virtual ~C_00867E00();
+    virtual ~EnmDarkFloatNormal();
 };
-C_00867E00::~C_00867E00() {
+EnmDarkFloatNormal::~EnmDarkFloatNormal() {
     if (flag) {
         if (D_008741AC > 0) {
             if (--D_008741AC == 0) {

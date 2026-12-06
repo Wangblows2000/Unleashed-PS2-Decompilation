@@ -18,15 +18,15 @@ struct C_0086EF58 : C_0086EFB8 {
     C_0086EF58(C_0086F090* q) : p(q) {}
     virtual ~C_0086EF58() {}
 };
-struct C_0086F5F8 : C_0086EFB8 {
+struct Message_MsgSSoGetAtkMoveMtx : C_0086EFB8 {
     M m;
-    C_0086F5F8() {}
-    virtual ~C_0086F5F8() {}
+    Message_MsgSSoGetAtkMoveMtx() {}
+    virtual ~Message_MsgSSoGetAtkMoveMtx() {}
 };
-struct C_0086F5E8 : C_0086EFB8 {
+struct Message_MsgSSoSetRockHitData : C_0086EFB8 {
     C_0086F090 v;
-    C_0086F5E8(const C_0086F090& a) : v(a) {}
-    virtual ~C_0086F5E8() {}
+    Message_MsgSSoSetRockHitData(const C_0086F090& a) : v(a) {}
+    virtual ~Message_MsgSSoSetRockHitData() {}
 };
 #define V8(n) virtual void v##n##a(); virtual void v##n##b(); virtual void v##n##c(); virtual void v##n##d(); \
     virtual void v##n##e(); virtual void v##n##f(); virtual void v##n##g(); virtual void v##n##h();
@@ -70,7 +70,7 @@ extern "C" s32 func_0099CC00(S* s, P* p) {
     C_0086F090 t = func_001F9D00(s->mtx);
     func_001F92F0(&d, t);
     g = func_001ED790(D_00872F48, 0, 0);
-    C_0086F5F8 o;
+    Message_MsgSSoGetAtkMoveMtx o;
     g->v157(&o);
     M m2;
     func_001F9E20(&m2, &o.m);
@@ -82,7 +82,7 @@ extern "C" s32 func_0099CC00(S* s, P* p) {
     Vec3_Normalize(&d);
     func_001F94E0(&d, &o.m);
     Vec3_Normalize(&d);
-    C_0086F5E8 o2(d);
+    Message_MsgSSoSetRockHitData o2(d);
     g->v170(&o2);
     func_00985870(s->x594);
     return 1;

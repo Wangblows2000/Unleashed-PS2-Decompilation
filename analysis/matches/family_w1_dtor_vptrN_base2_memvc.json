@@ -2,7 +2,7 @@
  "template": "src/templates/w1_dtor_vptrN_base2_memvc.cpp",
  "template_sha256": "baaf8eff49e8398f23a455ceb3dc7df398930f6e47105fadee753aac0220f2e0",
  "generated_source": "src/families/w1_dtor_vptrN_base2_memvc.cpp",
- "generated_source_sha256": "672629a231c5131c3452f281566b0ba6fb0eba09cc73355d0a363c7b4512e08e",
+ "generated_source_sha256": "d78adaa20f2676e7f70b2815e000a7b628e7f604ee0cf8144a7d793a7cc5bba0",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -499,7 +499,7 @@
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008FFA40",
    "size": 136,
-   "symbol": "__dt__10C_00864468Fv",
+   "symbol": "__dt__22Message_MsgBreakShieldFv",
    "instance": 23,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -509,7 +509,7 @@
     "__vt__10C_008621F8": "0x008621F8",
     "__vt__10C_00862308": "0x00862308",
     "__vt__10C_00862350": "0x00862350",
-    "__vt__10C_00864468": "0x00864468"
+    "__vt__22Message_MsgBreakShield": "0x00864468"
    },
    "original_bytes_sha256": "d4c7da5f439a66844818201e2473f169dc8f5c8572fd599be837015b8c316c02",
    "compiled_function_sha256": "a2375cb369469c4afa751213145ec859411173a429a942700ef335b15007f55f",
@@ -667,17 +667,17 @@
    "module": "PS2ROOT/BIN/GAIA_2ND.BIN",
    "function": "0x00984C90",
    "size": 136,
-   "symbol": "__dt__10C_0086EF98Fv",
+   "symbol": "__dt__26Message_MsgSSoSetCenterPosFv",
    "instance": 31,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0086EF98": "0x0086EF98",
     "__vt__10C_0086EFA8": "0x0086EFA8",
     "__vt__10C_0086EFB8": "0x0086EFB8",
-    "__vt__10C_0086F090": "0x0086F090"
+    "__vt__10C_0086F090": "0x0086F090",
+    "__vt__26Message_MsgSSoSetCenterPos": "0x0086EF98"
    },
    "original_bytes_sha256": "e6cf0eb574f34643bf4a9bf6e4a794904368c7167549f0c2f511d4c53e7aba43",
    "compiled_function_sha256": "a2375cb369469c4afa751213145ec859411173a429a942700ef335b15007f55f",
@@ -688,7 +688,7 @@
    "module": "PS2ROOT/BIN/GAIA_2ND.BIN",
    "function": "0x00997C20",
    "size": 136,
-   "symbol": "__dt__10C_0086F420Fv",
+   "symbol": "__dt__31Message_MsgSSoGetAtkTgtStartPosFv",
    "instance": 32,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -698,7 +698,7 @@
     "__vt__10C_0086EF68": "0x0086EF68",
     "__vt__10C_0086EFB8": "0x0086EFB8",
     "__vt__10C_0086F090": "0x0086F090",
-    "__vt__10C_0086F420": "0x0086F420"
+    "__vt__31Message_MsgSSoGetAtkTgtStartPos": "0x0086F420"
    },
    "original_bytes_sha256": "391659ffeddbeb0e4c6d1af3f3da374d36bdee22229a077b67b705b21105fac6",
    "compiled_function_sha256": "a2375cb369469c4afa751213145ec859411173a429a942700ef335b15007f55f",

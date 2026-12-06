@@ -54,7 +54,7 @@ public:
     CC_0023ABD0(s32 a);
 };
 extern "C" s32 func_0010BB70(UnkB2_008DBE60* p);
-class C_00862770 : public CC_0023ABD0 {
+class EnmEggTyphoonCyclone : public CC_0023ABD0 {
 public:
     char p0[0x50 - 0x4C];
     u8 u50;
@@ -66,10 +66,10 @@ public:
     f32 ud4;
     f32 ud8;
     s32 udc;
-    C_00862770(void* m, s32* out, f32 a, f32 b);
-    virtual ~C_00862770();
+    EnmEggTyphoonCyclone(void* m, s32* out, f32 a, f32 b);
+    virtual ~EnmEggTyphoonCyclone();
 };
-C_00862770::C_00862770(void* m, s32* out, f32 a, f32 b)
+EnmEggTyphoonCyclone::EnmEggTyphoonCyclone(void* m, s32* out, f32 a, f32 b)
     : CC_0023ABD0(func_000E5540(T24Mgr4(), 7)), u50(0), ua0(-1.0f), ua4(-1), ud4(a), ud8(b), udc(0) {
     func_00109ED0(T24Mgr3(), (UnkB2_008DBE60*)this);
     *out = func_0010BB70(&(UnkB2_008DBE60&)*this);

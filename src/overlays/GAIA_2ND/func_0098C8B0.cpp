@@ -174,16 +174,16 @@ struct R : R_B {
 };
 struct C_0086EFB8 { s32 unk0; u32 unk4; u32 unk8; C_0086EFB8() : unk0(0) {} virtual void v0(); ~C_0086EFB8() {} };
 struct C_0086EE00 : C_0086EFB8 { u8 unk10; C_0086EE00(u8 v) : unk10(v) {} virtual void v0(); };
-struct C_0086EDF0 : C_0086EFB8 { u8 unk10; C_0086EDF0(u8 v) : unk10(v) {} virtual void v0(); };
-struct C_0086EDE0 : C_0086EFB8 { u8 unk10; C_0086EDE0(u8 v) : unk10(v) {} virtual void v0(); };
+struct Message_MsgSSoSetRingConsume : C_0086EFB8 { u8 unk10; Message_MsgSSoSetRingConsume(u8 v) : unk10(v) {} virtual void v0(); };
+struct Message_MsgSSoSetAttackDisable : C_0086EFB8 { u8 unk10; Message_MsgSSoSetAttackDisable(u8 v) : unk10(v) {} virtual void v0(); };
 extern "C" void* D_00872F48;
 extern "C" R* func_001ED790(void* g, s32 a, s32 b);
 extern "C" void func_0098C8B0() {
     C_0086EE00 a(1);
     func_001ED790(D_00872F48, 0, 0)->v105(&a);
     R* r = func_001ED790(D_00872F48, 0, 0);
-    C_0086EDF0 b(1);
+    Message_MsgSSoSetRingConsume b(1);
     r->v169(&b);
-    C_0086EDE0 c(0);
+    Message_MsgSSoSetAttackDisable c(0);
     r->v164(&c);
 }

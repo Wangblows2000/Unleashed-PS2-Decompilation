@@ -23,13 +23,13 @@
     "D_0099A278": "0x0099A278",
     "D_0099A2B8": "0x0099A2B8",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0086E2A0": "0x0086E2A0",
-    "__vt__10C_0086E2B0": "0x0086E2B0",
-    "__vt__10C_0086E2C0": "0x0086E2C0",
-    "__vt__10C_0086E2D0": "0x0086E2D0",
-    "__vt__10C_0086E2E0": "0x0086E2E0",
-    "__vt__10C_0086E2F0": "0x0086E2F0",
     "__vt__10C_0086E300": "0x0086E300",
+    "__vt__64CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgDamage": "0x0086E2F0",
+    "__vt__69CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgGetPosition": "0x0086E2C0",
+    "__vt__71CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgGetDamageInfo": "0x0086E2D0",
+    "__vt__74CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgPlayActorRelease": "0x0086E2A0",
+    "__vt__75CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgHitEventCollision": "0x0086E2E0",
+    "__vt__78CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgGetDamageSuccessInfo": "0x0086E2B0",
     "func_0010C250": "0x0010C250"
   },
   "relocations": [
@@ -81,12 +81,12 @@
     {
       "offset": "0x4c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086E2F0"
+      "symbol": "__vt__64CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgDamage"
     },
     {
       "offset": "0x54",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086E2F0"
+      "symbol": "__vt__64CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgDamage"
     },
     {
       "offset": "0x84",
@@ -141,12 +141,12 @@
     {
       "offset": "0xc4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086E2E0"
+      "symbol": "__vt__75CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgHitEventCollision"
     },
     {
       "offset": "0xcc",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086E2E0"
+      "symbol": "__vt__75CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgHitEventCollision"
     },
     {
       "offset": "0xfc",
@@ -201,12 +201,12 @@
     {
       "offset": "0x13c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086E2D0"
+      "symbol": "__vt__71CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgGetDamageInfo"
     },
     {
       "offset": "0x144",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086E2D0"
+      "symbol": "__vt__71CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgGetDamageInfo"
     },
     {
       "offset": "0x174",
@@ -261,12 +261,12 @@
     {
       "offset": "0x1b4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086E2C0"
+      "symbol": "__vt__69CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgGetPosition"
     },
     {
       "offset": "0x1bc",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086E2C0"
+      "symbol": "__vt__69CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgGetPosition"
     },
     {
       "offset": "0x1ec",
@@ -321,12 +321,12 @@
     {
       "offset": "0x22c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086E2B0"
+      "symbol": "__vt__78CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgGetDamageSuccessInfo"
     },
     {
       "offset": "0x234",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086E2B0"
+      "symbol": "__vt__78CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgGetDamageSuccessInfo"
     },
     {
       "offset": "0x264",
@@ -381,12 +381,12 @@
     {
       "offset": "0x2a4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086E2A0"
+      "symbol": "__vt__74CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgPlayActorRelease"
     },
     {
       "offset": "0x2ac",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086E2A0"
+      "symbol": "__vt__74CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgPlayActorRelease"
     },
     {
       "offset": "0x2dc",
@@ -761,13 +761,13 @@
     "executable_sha256": "d92b121e4d49570d3cc3b7d21c2e06268f9212e3dd815dee132cea03956b9988",
     "original_bytes_sha256": "dcf20faa3f60af4363e3519c7e4da2b0ffcd419838a81c22a313f247e6dfe4fd",
     "source": "src/unsorted/w3_func_DRAGOON_00985210.cpp",
-    "source_sha256": "dacc2b12fd8c7eb0d86e8f74f45615a0cc168dbe7fdb5dc05a47c319676edd57",
+    "source_sha256": "efeb4bc7396f45d18a526187d3156fa75c6b21c869b6c41ca4045782e3ddc79b",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "5f7810932ccf907fa610f5f973ae2f6e7ec9c29c09f92ad89e0ec4f68a45e41a",
+    "object_sha256": "941626aac44b128175f74ccfb904dac265521f89c7c9b8dee496272330ec2c8f",
     "compiled_function_sha256": "961a9ef01b98f028189b6cc09cdf018525f242011a94b2d6c61019a31594777b"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-25"
+  "date": "2026-12-06"
 }

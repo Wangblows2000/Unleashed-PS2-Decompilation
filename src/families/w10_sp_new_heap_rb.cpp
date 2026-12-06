@@ -256,23 +256,23 @@ struct C_0086DB10 : C_0086DB50 {
     C_0086DB10() {}
     virtual ~C_0086DB10();
 };
-struct C_0086DF48 : C_0086DB10 {
+struct Message_MsgForwardAutoRunEnableJump : C_0086DB10 {
     u8 unk10;
 #if 20 - 0x11 > 0
     u8 tail[20 - 0x11];
 #endif
-    C_0086DF48(u8 a0) : unk10(a0) {}
-    virtual ~C_0086DF48();
+    Message_MsgForwardAutoRunEnableJump(u8 a0) : unk10(a0) {}
+    virtual ~Message_MsgForwardAutoRunEnableJump();
 };
 struct C_0086DF30 : C_0086DC10 {
-    C_0086DF48* px_;
-    C_0086DF30(C_0086DF48* p) : px_(p) {}
+    Message_MsgForwardAutoRunEnableJump* px_;
+    C_0086DF30(Message_MsgForwardAutoRunEnableJump* p) : px_(p) {}
     virtual ~C_0086DF30();
 };
-extern "C" void func_00993E30(void* pn, C_0086DF48* p, C_0086DF48* q);
+extern "C" void func_00993E30(void* pn, Message_MsgForwardAutoRunEnableJump* p, Message_MsgForwardAutoRunEnableJump* q);
 struct UnkSharedCount {
     C_0086DC10* pi_;
-    UnkSharedCount(C_0086DF48* p) : pi_(0) {
+    UnkSharedCount(Message_MsgForwardAutoRunEnableJump* p) : pi_(0) {
         pi_ = new C_0086DF30(p);
         if (pi_ == 0) {
             delete p;
@@ -281,13 +281,13 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086DF48* px;
+    Message_MsgForwardAutoRunEnableJump* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086DF48* p) : px(p), pn(p) { func_00993E30(&pn, p, p); }
+    UnkSharedPtr(Message_MsgForwardAutoRunEnableJump* p) : px(p), pn(p) { func_00993E30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00994200(const u8& a0) {
     HeapStack_Push(2);
-    C_0086DF48* p = new C_0086DF48(a0);
+    Message_MsgForwardAutoRunEnableJump* p = new Message_MsgForwardAutoRunEnableJump(a0);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }

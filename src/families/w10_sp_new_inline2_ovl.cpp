@@ -1512,14 +1512,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086BF70 : CC_00163E30 {
-    C_0086BF70() {}
-    virtual ~C_0086BF70();
+struct CStateMachine_BossEggBeetle_CState : CC_00163E30 {
+    CStateMachine_BossEggBeetle_CState() {}
+    virtual ~CStateMachine_BossEggBeetle_CState();
 };
-struct C_0086C130 : C_0086BF70 {
+struct BossEggBeetle_CStateFootWork : CStateMachine_BossEggBeetle_CState {
     u8 unk[100 - 4];
-    C_0086C130() {}
-    virtual ~C_0086C130();
+    BossEggBeetle_CStateFootWork() {}
+    virtual ~BossEggBeetle_CStateFootWork();
 };
 struct C_0086C1C0 {
     long use_count_;
@@ -1527,10 +1527,10 @@ struct C_0086C1C0 {
     C_0086C1C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086C1C0() {}
 };
-struct C_0086C430 : C_0086C1C0 {
-    C_0086C130* px_;
-    C_0086C430(C_0086C130* p) : px_(p) {}
-    virtual ~C_0086C430();
+struct boost_detail_sp_counted_impl_p_BossEggBeetle_CStateFootWork : C_0086C1C0 {
+    BossEggBeetle_CStateFootWork* px_;
+    boost_detail_sp_counted_impl_p_BossEggBeetle_CStateFootWork(BossEggBeetle_CStateFootWork* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossEggBeetle_CStateFootWork();
 };
 struct C_0086C520 {
     virtual ~C_0086C520() {}
@@ -1539,12 +1539,12 @@ struct C_0086C510 : C_0086C520 {
 };
 extern "C" {
 void func_000D15C0(const C_0086C520& e);
-void func_0098D640(void* pn, C_0086C130* p, C_0086C130* q);
+void func_0098D640(void* pn, BossEggBeetle_CStateFootWork* p, BossEggBeetle_CStateFootWork* q);
 }
 struct UnkSharedCount {
     C_0086C1C0* pi_;
-    UnkSharedCount(C_0086C130* p) : pi_(0) {
-        pi_ = new C_0086C430(p);
+    UnkSharedCount(BossEggBeetle_CStateFootWork* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossEggBeetle_CStateFootWork(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086C510());
@@ -1552,12 +1552,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086C130* px;
+    BossEggBeetle_CStateFootWork* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086C130* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
+    UnkSharedPtr(BossEggBeetle_CStateFootWork* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0098DED0() {
-    return UnkSharedPtr(new C_0086C130());
+    return UnkSharedPtr(new BossEggBeetle_CStateFootWork());
 }
 #endif
 
@@ -1577,14 +1577,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086BF70 : CC_00163E30 {
-    C_0086BF70() {}
-    virtual ~C_0086BF70();
+struct CStateMachine_BossEggBeetle_CState : CC_00163E30 {
+    CStateMachine_BossEggBeetle_CState() {}
+    virtual ~CStateMachine_BossEggBeetle_CState();
 };
-struct C_0086C100 : C_0086BF70 {
+struct BossEggBeetle_CStateDice : CStateMachine_BossEggBeetle_CState {
     u8 unk[112 - 4];
-    C_0086C100() {}
-    virtual ~C_0086C100();
+    BossEggBeetle_CStateDice() {}
+    virtual ~BossEggBeetle_CStateDice();
 };
 struct C_0086C1C0 {
     long use_count_;
@@ -1592,10 +1592,10 @@ struct C_0086C1C0 {
     C_0086C1C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086C1C0() {}
 };
-struct C_0086C410 : C_0086C1C0 {
-    C_0086C100* px_;
-    C_0086C410(C_0086C100* p) : px_(p) {}
-    virtual ~C_0086C410();
+struct boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDice : C_0086C1C0 {
+    BossEggBeetle_CStateDice* px_;
+    boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDice(BossEggBeetle_CStateDice* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDice();
 };
 struct C_0086C520 {
     virtual ~C_0086C520() {}
@@ -1604,12 +1604,12 @@ struct C_0086C510 : C_0086C520 {
 };
 extern "C" {
 void func_000D15C0(const C_0086C520& e);
-void func_0098D640(void* pn, C_0086C100* p, C_0086C100* q);
+void func_0098D640(void* pn, BossEggBeetle_CStateDice* p, BossEggBeetle_CStateDice* q);
 }
 struct UnkSharedCount {
     C_0086C1C0* pi_;
-    UnkSharedCount(C_0086C100* p) : pi_(0) {
-        pi_ = new C_0086C410(p);
+    UnkSharedCount(BossEggBeetle_CStateDice* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDice(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086C510());
@@ -1617,12 +1617,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086C100* px;
+    BossEggBeetle_CStateDice* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086C100* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
+    UnkSharedPtr(BossEggBeetle_CStateDice* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0098E050() {
-    return UnkSharedPtr(new C_0086C100());
+    return UnkSharedPtr(new BossEggBeetle_CStateDice());
 }
 #endif
 
@@ -1642,14 +1642,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086BF70 : CC_00163E30 {
-    C_0086BF70() {}
-    virtual ~C_0086BF70();
+struct CStateMachine_BossEggBeetle_CState : CC_00163E30 {
+    CStateMachine_BossEggBeetle_CState() {}
+    virtual ~CStateMachine_BossEggBeetle_CState();
 };
-struct C_0086C0D0 : C_0086BF70 {
+struct BossEggBeetle_CStateScissor : CStateMachine_BossEggBeetle_CState {
     u8 unk[108 - 4];
-    C_0086C0D0() {}
-    virtual ~C_0086C0D0();
+    BossEggBeetle_CStateScissor() {}
+    virtual ~BossEggBeetle_CStateScissor();
 };
 struct C_0086C1C0 {
     long use_count_;
@@ -1657,10 +1657,10 @@ struct C_0086C1C0 {
     C_0086C1C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086C1C0() {}
 };
-struct C_0086C3F0 : C_0086C1C0 {
-    C_0086C0D0* px_;
-    C_0086C3F0(C_0086C0D0* p) : px_(p) {}
-    virtual ~C_0086C3F0();
+struct boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissor : C_0086C1C0 {
+    BossEggBeetle_CStateScissor* px_;
+    boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissor(BossEggBeetle_CStateScissor* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissor();
 };
 struct C_0086C520 {
     virtual ~C_0086C520() {}
@@ -1669,12 +1669,12 @@ struct C_0086C510 : C_0086C520 {
 };
 extern "C" {
 void func_000D15C0(const C_0086C520& e);
-void func_0098D640(void* pn, C_0086C0D0* p, C_0086C0D0* q);
+void func_0098D640(void* pn, BossEggBeetle_CStateScissor* p, BossEggBeetle_CStateScissor* q);
 }
 struct UnkSharedCount {
     C_0086C1C0* pi_;
-    UnkSharedCount(C_0086C0D0* p) : pi_(0) {
-        pi_ = new C_0086C3F0(p);
+    UnkSharedCount(BossEggBeetle_CStateScissor* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissor(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086C510());
@@ -1682,12 +1682,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086C0D0* px;
+    BossEggBeetle_CStateScissor* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086C0D0* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
+    UnkSharedPtr(BossEggBeetle_CStateScissor* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0098E1D0() {
-    return UnkSharedPtr(new C_0086C0D0());
+    return UnkSharedPtr(new BossEggBeetle_CStateScissor());
 }
 #endif
 
@@ -1707,14 +1707,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086BF70 : CC_00163E30 {
-    C_0086BF70() {}
-    virtual ~C_0086BF70();
+struct CStateMachine_BossEggBeetle_CState : CC_00163E30 {
+    CStateMachine_BossEggBeetle_CState() {}
+    virtual ~CStateMachine_BossEggBeetle_CState();
 };
-struct C_0086C090 : C_0086BF70 {
+struct BossEggBeetle_CStateDamage : CStateMachine_BossEggBeetle_CState {
     u8 unk[104 - 4];
-    C_0086C090() {}
-    virtual ~C_0086C090();
+    BossEggBeetle_CStateDamage() {}
+    virtual ~BossEggBeetle_CStateDamage();
 };
 struct C_0086C1C0 {
     long use_count_;
@@ -1722,10 +1722,10 @@ struct C_0086C1C0 {
     C_0086C1C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086C1C0() {}
 };
-struct C_0086C3D0 : C_0086C1C0 {
-    C_0086C090* px_;
-    C_0086C3D0(C_0086C090* p) : px_(p) {}
-    virtual ~C_0086C3D0();
+struct boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDamage : C_0086C1C0 {
+    BossEggBeetle_CStateDamage* px_;
+    boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDamage(BossEggBeetle_CStateDamage* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDamage();
 };
 struct C_0086C520 {
     virtual ~C_0086C520() {}
@@ -1734,12 +1734,12 @@ struct C_0086C510 : C_0086C520 {
 };
 extern "C" {
 void func_000D15C0(const C_0086C520& e);
-void func_0098D640(void* pn, C_0086C090* p, C_0086C090* q);
+void func_0098D640(void* pn, BossEggBeetle_CStateDamage* p, BossEggBeetle_CStateDamage* q);
 }
 struct UnkSharedCount {
     C_0086C1C0* pi_;
-    UnkSharedCount(C_0086C090* p) : pi_(0) {
-        pi_ = new C_0086C3D0(p);
+    UnkSharedCount(BossEggBeetle_CStateDamage* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDamage(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086C510());
@@ -1747,12 +1747,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086C090* px;
+    BossEggBeetle_CStateDamage* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086C090* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
+    UnkSharedPtr(BossEggBeetle_CStateDamage* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0098E350() {
-    return UnkSharedPtr(new C_0086C090());
+    return UnkSharedPtr(new BossEggBeetle_CStateDamage());
 }
 #endif
 
@@ -1772,14 +1772,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086BF70 : CC_00163E30 {
-    C_0086BF70() {}
-    virtual ~C_0086BF70();
+struct CStateMachine_BossEggBeetle_CState : CC_00163E30 {
+    CStateMachine_BossEggBeetle_CState() {}
+    virtual ~CStateMachine_BossEggBeetle_CState();
 };
-struct C_0086C060 : C_0086BF70 {
+struct BossEggBeetle_CStatePushedDamage : CStateMachine_BossEggBeetle_CState {
     u8 unk[104 - 4];
-    C_0086C060() {}
-    virtual ~C_0086C060();
+    BossEggBeetle_CStatePushedDamage() {}
+    virtual ~BossEggBeetle_CStatePushedDamage();
 };
 struct C_0086C1C0 {
     long use_count_;
@@ -1787,10 +1787,10 @@ struct C_0086C1C0 {
     C_0086C1C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086C1C0() {}
 };
-struct C_0086C3B0 : C_0086C1C0 {
-    C_0086C060* px_;
-    C_0086C3B0(C_0086C060* p) : px_(p) {}
-    virtual ~C_0086C3B0();
+struct boost_detail_sp_counted_impl_p_BossEggBeetle_CStatePushedDamage : C_0086C1C0 {
+    BossEggBeetle_CStatePushedDamage* px_;
+    boost_detail_sp_counted_impl_p_BossEggBeetle_CStatePushedDamage(BossEggBeetle_CStatePushedDamage* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossEggBeetle_CStatePushedDamage();
 };
 struct C_0086C520 {
     virtual ~C_0086C520() {}
@@ -1799,12 +1799,12 @@ struct C_0086C510 : C_0086C520 {
 };
 extern "C" {
 void func_000D15C0(const C_0086C520& e);
-void func_0098D640(void* pn, C_0086C060* p, C_0086C060* q);
+void func_0098D640(void* pn, BossEggBeetle_CStatePushedDamage* p, BossEggBeetle_CStatePushedDamage* q);
 }
 struct UnkSharedCount {
     C_0086C1C0* pi_;
-    UnkSharedCount(C_0086C060* p) : pi_(0) {
-        pi_ = new C_0086C3B0(p);
+    UnkSharedCount(BossEggBeetle_CStatePushedDamage* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossEggBeetle_CStatePushedDamage(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086C510());
@@ -1812,12 +1812,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086C060* px;
+    BossEggBeetle_CStatePushedDamage* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086C060* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
+    UnkSharedPtr(BossEggBeetle_CStatePushedDamage* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0098E4D0() {
-    return UnkSharedPtr(new C_0086C060());
+    return UnkSharedPtr(new BossEggBeetle_CStatePushedDamage());
 }
 #endif
 
@@ -1837,14 +1837,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086BF70 : CC_00163E30 {
-    C_0086BF70() {}
-    virtual ~C_0086BF70();
+struct CStateMachine_BossEggBeetle_CState : CC_00163E30 {
+    CStateMachine_BossEggBeetle_CState() {}
+    virtual ~CStateMachine_BossEggBeetle_CState();
 };
-struct C_0086C030 : C_0086BF70 {
+struct BossEggBeetle_CStateDie : CStateMachine_BossEggBeetle_CState {
     u8 unk[108 - 4];
-    C_0086C030() {}
-    virtual ~C_0086C030();
+    BossEggBeetle_CStateDie() {}
+    virtual ~BossEggBeetle_CStateDie();
 };
 struct C_0086C1C0 {
     long use_count_;
@@ -1852,10 +1852,10 @@ struct C_0086C1C0 {
     C_0086C1C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086C1C0() {}
 };
-struct C_0086C390 : C_0086C1C0 {
-    C_0086C030* px_;
-    C_0086C390(C_0086C030* p) : px_(p) {}
-    virtual ~C_0086C390();
+struct boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDie : C_0086C1C0 {
+    BossEggBeetle_CStateDie* px_;
+    boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDie(BossEggBeetle_CStateDie* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDie();
 };
 struct C_0086C520 {
     virtual ~C_0086C520() {}
@@ -1864,12 +1864,12 @@ struct C_0086C510 : C_0086C520 {
 };
 extern "C" {
 void func_000D15C0(const C_0086C520& e);
-void func_0098D640(void* pn, C_0086C030* p, C_0086C030* q);
+void func_0098D640(void* pn, BossEggBeetle_CStateDie* p, BossEggBeetle_CStateDie* q);
 }
 struct UnkSharedCount {
     C_0086C1C0* pi_;
-    UnkSharedCount(C_0086C030* p) : pi_(0) {
-        pi_ = new C_0086C390(p);
+    UnkSharedCount(BossEggBeetle_CStateDie* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossEggBeetle_CStateDie(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086C510());
@@ -1877,12 +1877,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086C030* px;
+    BossEggBeetle_CStateDie* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086C030* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
+    UnkSharedPtr(BossEggBeetle_CStateDie* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0098E650() {
-    return UnkSharedPtr(new C_0086C030());
+    return UnkSharedPtr(new BossEggBeetle_CStateDie());
 }
 #endif
 
@@ -1902,14 +1902,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086BF70 : CC_00163E30 {
-    C_0086BF70() {}
-    virtual ~C_0086BF70();
+struct CStateMachine_BossEggBeetle_CState : CC_00163E30 {
+    CStateMachine_BossEggBeetle_CState() {}
+    virtual ~CStateMachine_BossEggBeetle_CState();
 };
-struct C_0086C000 : C_0086BF70 {
+struct BossEggBeetle_CStateFootWork2D : CStateMachine_BossEggBeetle_CState {
     u8 unk[100 - 4];
-    C_0086C000() {}
-    virtual ~C_0086C000();
+    BossEggBeetle_CStateFootWork2D() {}
+    virtual ~BossEggBeetle_CStateFootWork2D();
 };
 struct C_0086C1C0 {
     long use_count_;
@@ -1917,10 +1917,10 @@ struct C_0086C1C0 {
     C_0086C1C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086C1C0() {}
 };
-struct C_0086C370 : C_0086C1C0 {
-    C_0086C000* px_;
-    C_0086C370(C_0086C000* p) : px_(p) {}
-    virtual ~C_0086C370();
+struct boost_detail_sp_counted_impl_p_BossEggBeetle_CStateFootWork2D : C_0086C1C0 {
+    BossEggBeetle_CStateFootWork2D* px_;
+    boost_detail_sp_counted_impl_p_BossEggBeetle_CStateFootWork2D(BossEggBeetle_CStateFootWork2D* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossEggBeetle_CStateFootWork2D();
 };
 struct C_0086C520 {
     virtual ~C_0086C520() {}
@@ -1929,12 +1929,12 @@ struct C_0086C510 : C_0086C520 {
 };
 extern "C" {
 void func_000D15C0(const C_0086C520& e);
-void func_0098D640(void* pn, C_0086C000* p, C_0086C000* q);
+void func_0098D640(void* pn, BossEggBeetle_CStateFootWork2D* p, BossEggBeetle_CStateFootWork2D* q);
 }
 struct UnkSharedCount {
     C_0086C1C0* pi_;
-    UnkSharedCount(C_0086C000* p) : pi_(0) {
-        pi_ = new C_0086C370(p);
+    UnkSharedCount(BossEggBeetle_CStateFootWork2D* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossEggBeetle_CStateFootWork2D(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086C510());
@@ -1942,12 +1942,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086C000* px;
+    BossEggBeetle_CStateFootWork2D* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086C000* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
+    UnkSharedPtr(BossEggBeetle_CStateFootWork2D* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0098E7D0() {
-    return UnkSharedPtr(new C_0086C000());
+    return UnkSharedPtr(new BossEggBeetle_CStateFootWork2D());
 }
 #endif
 
@@ -1967,14 +1967,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086BF70 : CC_00163E30 {
-    C_0086BF70() {}
-    virtual ~C_0086BF70();
+struct CStateMachine_BossEggBeetle_CState : CC_00163E30 {
+    CStateMachine_BossEggBeetle_CState() {}
+    virtual ~CStateMachine_BossEggBeetle_CState();
 };
-struct C_0086BFD0 : C_0086BF70 {
+struct BossEggBeetle_CStateMissile2D : CStateMachine_BossEggBeetle_CState {
     u8 unk[108 - 4];
-    C_0086BFD0() {}
-    virtual ~C_0086BFD0();
+    BossEggBeetle_CStateMissile2D() {}
+    virtual ~BossEggBeetle_CStateMissile2D();
 };
 struct C_0086C1C0 {
     long use_count_;
@@ -1982,10 +1982,10 @@ struct C_0086C1C0 {
     C_0086C1C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086C1C0() {}
 };
-struct C_0086C350 : C_0086C1C0 {
-    C_0086BFD0* px_;
-    C_0086C350(C_0086BFD0* p) : px_(p) {}
-    virtual ~C_0086C350();
+struct boost_detail_sp_counted_impl_p_BossEggBeetle_CStateMissile2D : C_0086C1C0 {
+    BossEggBeetle_CStateMissile2D* px_;
+    boost_detail_sp_counted_impl_p_BossEggBeetle_CStateMissile2D(BossEggBeetle_CStateMissile2D* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossEggBeetle_CStateMissile2D();
 };
 struct C_0086C520 {
     virtual ~C_0086C520() {}
@@ -1994,12 +1994,12 @@ struct C_0086C510 : C_0086C520 {
 };
 extern "C" {
 void func_000D15C0(const C_0086C520& e);
-void func_0098D640(void* pn, C_0086BFD0* p, C_0086BFD0* q);
+void func_0098D640(void* pn, BossEggBeetle_CStateMissile2D* p, BossEggBeetle_CStateMissile2D* q);
 }
 struct UnkSharedCount {
     C_0086C1C0* pi_;
-    UnkSharedCount(C_0086BFD0* p) : pi_(0) {
-        pi_ = new C_0086C350(p);
+    UnkSharedCount(BossEggBeetle_CStateMissile2D* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossEggBeetle_CStateMissile2D(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086C510());
@@ -2007,12 +2007,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086BFD0* px;
+    BossEggBeetle_CStateMissile2D* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086BFD0* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
+    UnkSharedPtr(BossEggBeetle_CStateMissile2D* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0098E950() {
-    return UnkSharedPtr(new C_0086BFD0());
+    return UnkSharedPtr(new BossEggBeetle_CStateMissile2D());
 }
 #endif
 
@@ -2032,14 +2032,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086BF70 : CC_00163E30 {
-    C_0086BF70() {}
-    virtual ~C_0086BF70();
+struct CStateMachine_BossEggBeetle_CState : CC_00163E30 {
+    CStateMachine_BossEggBeetle_CState() {}
+    virtual ~CStateMachine_BossEggBeetle_CState();
 };
-struct C_0086BFA0 : C_0086BF70 {
+struct BossEggBeetle_CStateScissors2DSide : CStateMachine_BossEggBeetle_CState {
     u8 unk[108 - 4];
-    C_0086BFA0() {}
-    virtual ~C_0086BFA0();
+    BossEggBeetle_CStateScissors2DSide() {}
+    virtual ~BossEggBeetle_CStateScissors2DSide();
 };
 struct C_0086C1C0 {
     long use_count_;
@@ -2047,10 +2047,10 @@ struct C_0086C1C0 {
     C_0086C1C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086C1C0() {}
 };
-struct C_0086C330 : C_0086C1C0 {
-    C_0086BFA0* px_;
-    C_0086C330(C_0086BFA0* p) : px_(p) {}
-    virtual ~C_0086C330();
+struct boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissors2DSide : C_0086C1C0 {
+    BossEggBeetle_CStateScissors2DSide* px_;
+    boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissors2DSide(BossEggBeetle_CStateScissors2DSide* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissors2DSide();
 };
 struct C_0086C520 {
     virtual ~C_0086C520() {}
@@ -2059,12 +2059,12 @@ struct C_0086C510 : C_0086C520 {
 };
 extern "C" {
 void func_000D15C0(const C_0086C520& e);
-void func_0098D640(void* pn, C_0086BFA0* p, C_0086BFA0* q);
+void func_0098D640(void* pn, BossEggBeetle_CStateScissors2DSide* p, BossEggBeetle_CStateScissors2DSide* q);
 }
 struct UnkSharedCount {
     C_0086C1C0* pi_;
-    UnkSharedCount(C_0086BFA0* p) : pi_(0) {
-        pi_ = new C_0086C330(p);
+    UnkSharedCount(BossEggBeetle_CStateScissors2DSide* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissors2DSide(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086C510());
@@ -2072,12 +2072,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086BFA0* px;
+    BossEggBeetle_CStateScissors2DSide* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086BFA0* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
+    UnkSharedPtr(BossEggBeetle_CStateScissors2DSide* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0098EAD0() {
-    return UnkSharedPtr(new C_0086BFA0());
+    return UnkSharedPtr(new BossEggBeetle_CStateScissors2DSide());
 }
 #endif
 
@@ -2097,14 +2097,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086BF70 : CC_00163E30 {
-    C_0086BF70() {}
-    virtual ~C_0086BF70();
+struct CStateMachine_BossEggBeetle_CState : CC_00163E30 {
+    CStateMachine_BossEggBeetle_CState() {}
+    virtual ~CStateMachine_BossEggBeetle_CState();
 };
-struct C_0086BF40 : C_0086BF70 {
+struct BossEggBeetle_CStateScissors2DFront : CStateMachine_BossEggBeetle_CState {
     u8 unk[112 - 4];
-    C_0086BF40() {}
-    virtual ~C_0086BF40();
+    BossEggBeetle_CStateScissors2DFront() {}
+    virtual ~BossEggBeetle_CStateScissors2DFront();
 };
 struct C_0086C1C0 {
     long use_count_;
@@ -2112,10 +2112,10 @@ struct C_0086C1C0 {
     C_0086C1C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086C1C0() {}
 };
-struct C_0086C310 : C_0086C1C0 {
-    C_0086BF40* px_;
-    C_0086C310(C_0086BF40* p) : px_(p) {}
-    virtual ~C_0086C310();
+struct boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissors2DFront : C_0086C1C0 {
+    BossEggBeetle_CStateScissors2DFront* px_;
+    boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissors2DFront(BossEggBeetle_CStateScissors2DFront* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissors2DFront();
 };
 struct C_0086C520 {
     virtual ~C_0086C520() {}
@@ -2124,12 +2124,12 @@ struct C_0086C510 : C_0086C520 {
 };
 extern "C" {
 void func_000D15C0(const C_0086C520& e);
-void func_0098D640(void* pn, C_0086BF40* p, C_0086BF40* q);
+void func_0098D640(void* pn, BossEggBeetle_CStateScissors2DFront* p, BossEggBeetle_CStateScissors2DFront* q);
 }
 struct UnkSharedCount {
     C_0086C1C0* pi_;
-    UnkSharedCount(C_0086BF40* p) : pi_(0) {
-        pi_ = new C_0086C310(p);
+    UnkSharedCount(BossEggBeetle_CStateScissors2DFront* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossEggBeetle_CStateScissors2DFront(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086C510());
@@ -2137,12 +2137,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086BF40* px;
+    BossEggBeetle_CStateScissors2DFront* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086BF40* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
+    UnkSharedPtr(BossEggBeetle_CStateScissors2DFront* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0098EC50() {
-    return UnkSharedPtr(new C_0086BF40());
+    return UnkSharedPtr(new BossEggBeetle_CStateScissors2DFront());
 }
 #endif
 
@@ -2162,14 +2162,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086C5A0 : CC_00163E30 {
-    C_0086C5A0() {}
-    virtual ~C_0086C5A0();
+struct CStateMachine_BossEggBeetleDice_CState : CC_00163E30 {
+    CStateMachine_BossEggBeetleDice_CState() {}
+    virtual ~CStateMachine_BossEggBeetleDice_CState();
 };
-struct C_0086C600 : C_0086C5A0 {
+struct BossEggBeetleDice_CStateShoot : CStateMachine_BossEggBeetleDice_CState {
     u8 unk[96 - 4];
-    C_0086C600() {}
-    virtual ~C_0086C600();
+    BossEggBeetleDice_CStateShoot() {}
+    virtual ~BossEggBeetleDice_CStateShoot();
 };
 struct C_0086C1C0 {
     long use_count_;
@@ -2177,10 +2177,10 @@ struct C_0086C1C0 {
     C_0086C1C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086C1C0() {}
 };
-struct C_0086C740 : C_0086C1C0 {
-    C_0086C600* px_;
-    C_0086C740(C_0086C600* p) : px_(p) {}
-    virtual ~C_0086C740();
+struct boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateShoot : C_0086C1C0 {
+    BossEggBeetleDice_CStateShoot* px_;
+    boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateShoot(BossEggBeetleDice_CStateShoot* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateShoot();
 };
 struct C_0086C520 {
     virtual ~C_0086C520() {}
@@ -2189,12 +2189,12 @@ struct C_0086C510 : C_0086C520 {
 };
 extern "C" {
 void func_000D15C0(const C_0086C520& e);
-void func_0098D640(void* pn, C_0086C600* p, C_0086C600* q);
+void func_0098D640(void* pn, BossEggBeetleDice_CStateShoot* p, BossEggBeetleDice_CStateShoot* q);
 }
 struct UnkSharedCount {
     C_0086C1C0* pi_;
-    UnkSharedCount(C_0086C600* p) : pi_(0) {
-        pi_ = new C_0086C740(p);
+    UnkSharedCount(BossEggBeetleDice_CStateShoot* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateShoot(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086C510());
@@ -2202,12 +2202,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086C600* px;
+    BossEggBeetleDice_CStateShoot* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086C600* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
+    UnkSharedPtr(BossEggBeetleDice_CStateShoot* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00993900() {
-    return UnkSharedPtr(new C_0086C600());
+    return UnkSharedPtr(new BossEggBeetleDice_CStateShoot());
 }
 #endif
 
@@ -2227,14 +2227,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086C5A0 : CC_00163E30 {
-    C_0086C5A0() {}
-    virtual ~C_0086C5A0();
+struct CStateMachine_BossEggBeetleDice_CState : CC_00163E30 {
+    CStateMachine_BossEggBeetleDice_CState() {}
+    virtual ~CStateMachine_BossEggBeetleDice_CState();
 };
-struct C_0086C5D0 : C_0086C5A0 {
+struct BossEggBeetleDice_CStateRotate : CStateMachine_BossEggBeetleDice_CState {
     u8 unk[96 - 4];
-    C_0086C5D0() {}
-    virtual ~C_0086C5D0();
+    BossEggBeetleDice_CStateRotate() {}
+    virtual ~BossEggBeetleDice_CStateRotate();
 };
 struct C_0086C1C0 {
     long use_count_;
@@ -2242,10 +2242,10 @@ struct C_0086C1C0 {
     C_0086C1C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086C1C0() {}
 };
-struct C_0086C720 : C_0086C1C0 {
-    C_0086C5D0* px_;
-    C_0086C720(C_0086C5D0* p) : px_(p) {}
-    virtual ~C_0086C720();
+struct boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateRotate : C_0086C1C0 {
+    BossEggBeetleDice_CStateRotate* px_;
+    boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateRotate(BossEggBeetleDice_CStateRotate* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateRotate();
 };
 struct C_0086C520 {
     virtual ~C_0086C520() {}
@@ -2254,12 +2254,12 @@ struct C_0086C510 : C_0086C520 {
 };
 extern "C" {
 void func_000D15C0(const C_0086C520& e);
-void func_0098D640(void* pn, C_0086C5D0* p, C_0086C5D0* q);
+void func_0098D640(void* pn, BossEggBeetleDice_CStateRotate* p, BossEggBeetleDice_CStateRotate* q);
 }
 struct UnkSharedCount {
     C_0086C1C0* pi_;
-    UnkSharedCount(C_0086C5D0* p) : pi_(0) {
-        pi_ = new C_0086C720(p);
+    UnkSharedCount(BossEggBeetleDice_CStateRotate* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateRotate(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086C510());
@@ -2267,12 +2267,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086C5D0* px;
+    BossEggBeetleDice_CStateRotate* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086C5D0* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
+    UnkSharedPtr(BossEggBeetleDice_CStateRotate* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00993A80() {
-    return UnkSharedPtr(new C_0086C5D0());
+    return UnkSharedPtr(new BossEggBeetleDice_CStateRotate());
 }
 #endif
 
@@ -2292,14 +2292,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086C5A0 : CC_00163E30 {
-    C_0086C5A0() {}
-    virtual ~C_0086C5A0();
+struct CStateMachine_BossEggBeetleDice_CState : CC_00163E30 {
+    CStateMachine_BossEggBeetleDice_CState() {}
+    virtual ~CStateMachine_BossEggBeetleDice_CState();
 };
-struct C_0086C570 : C_0086C5A0 {
+struct BossEggBeetleDice_CStateExplosion : CStateMachine_BossEggBeetleDice_CState {
     u8 unk[100 - 4];
-    C_0086C570() {}
-    virtual ~C_0086C570();
+    BossEggBeetleDice_CStateExplosion() {}
+    virtual ~BossEggBeetleDice_CStateExplosion();
 };
 struct C_0086C1C0 {
     long use_count_;
@@ -2307,10 +2307,10 @@ struct C_0086C1C0 {
     C_0086C1C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086C1C0() {}
 };
-struct C_0086C700 : C_0086C1C0 {
-    C_0086C570* px_;
-    C_0086C700(C_0086C570* p) : px_(p) {}
-    virtual ~C_0086C700();
+struct boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateExplosion : C_0086C1C0 {
+    BossEggBeetleDice_CStateExplosion* px_;
+    boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateExplosion(BossEggBeetleDice_CStateExplosion* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateExplosion();
 };
 struct C_0086C520 {
     virtual ~C_0086C520() {}
@@ -2319,12 +2319,12 @@ struct C_0086C510 : C_0086C520 {
 };
 extern "C" {
 void func_000D15C0(const C_0086C520& e);
-void func_0098D640(void* pn, C_0086C570* p, C_0086C570* q);
+void func_0098D640(void* pn, BossEggBeetleDice_CStateExplosion* p, BossEggBeetleDice_CStateExplosion* q);
 }
 struct UnkSharedCount {
     C_0086C1C0* pi_;
-    UnkSharedCount(C_0086C570* p) : pi_(0) {
-        pi_ = new C_0086C700(p);
+    UnkSharedCount(BossEggBeetleDice_CStateExplosion* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateExplosion(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086C510());
@@ -2332,12 +2332,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086C570* px;
+    BossEggBeetleDice_CStateExplosion* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086C570* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
+    UnkSharedPtr(BossEggBeetleDice_CStateExplosion* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00993C00() {
-    return UnkSharedPtr(new C_0086C570());
+    return UnkSharedPtr(new BossEggBeetleDice_CStateExplosion());
 }
 #endif
 
@@ -2357,14 +2357,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086C790 : CC_00163E30 {
-    C_0086C790() {}
-    virtual ~C_0086C790();
+struct CStateMachine_BossEggBeetleMissile_CState : CC_00163E30 {
+    CStateMachine_BossEggBeetleMissile_CState() {}
+    virtual ~CStateMachine_BossEggBeetleMissile_CState();
 };
-struct C_0086C820 : C_0086C790 {
+struct BossEggBeetleMissile_CStateFire : CStateMachine_BossEggBeetleMissile_CState {
     u8 unk[96 - 4];
-    C_0086C820() {}
-    virtual ~C_0086C820();
+    BossEggBeetleMissile_CStateFire() {}
+    virtual ~BossEggBeetleMissile_CStateFire();
 };
 struct C_0086C1C0 {
     long use_count_;
@@ -2372,10 +2372,10 @@ struct C_0086C1C0 {
     C_0086C1C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086C1C0() {}
 };
-struct C_0086C990 : C_0086C1C0 {
-    C_0086C820* px_;
-    C_0086C990(C_0086C820* p) : px_(p) {}
-    virtual ~C_0086C990();
+struct boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateFire : C_0086C1C0 {
+    BossEggBeetleMissile_CStateFire* px_;
+    boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateFire(BossEggBeetleMissile_CStateFire* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateFire();
 };
 struct C_0086C520 {
     virtual ~C_0086C520() {}
@@ -2384,12 +2384,12 @@ struct C_0086C510 : C_0086C520 {
 };
 extern "C" {
 void func_000D15C0(const C_0086C520& e);
-void func_0098D640(void* pn, C_0086C820* p, C_0086C820* q);
+void func_0098D640(void* pn, BossEggBeetleMissile_CStateFire* p, BossEggBeetleMissile_CStateFire* q);
 }
 struct UnkSharedCount {
     C_0086C1C0* pi_;
-    UnkSharedCount(C_0086C820* p) : pi_(0) {
-        pi_ = new C_0086C990(p);
+    UnkSharedCount(BossEggBeetleMissile_CStateFire* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateFire(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086C510());
@@ -2397,12 +2397,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086C820* px;
+    BossEggBeetleMissile_CStateFire* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086C820* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
+    UnkSharedPtr(BossEggBeetleMissile_CStateFire* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00996B60() {
-    return UnkSharedPtr(new C_0086C820());
+    return UnkSharedPtr(new BossEggBeetleMissile_CStateFire());
 }
 #endif
 
@@ -2422,14 +2422,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086C790 : CC_00163E30 {
-    C_0086C790() {}
-    virtual ~C_0086C790();
+struct CStateMachine_BossEggBeetleMissile_CState : CC_00163E30 {
+    CStateMachine_BossEggBeetleMissile_CState() {}
+    virtual ~CStateMachine_BossEggBeetleMissile_CState();
 };
-struct C_0086C7F0 : C_0086C790 {
+struct BossEggBeetleMissile_CStateReady : CStateMachine_BossEggBeetleMissile_CState {
     u8 unk[96 - 4];
-    C_0086C7F0() {}
-    virtual ~C_0086C7F0();
+    BossEggBeetleMissile_CStateReady() {}
+    virtual ~BossEggBeetleMissile_CStateReady();
 };
 struct C_0086C1C0 {
     long use_count_;
@@ -2437,10 +2437,10 @@ struct C_0086C1C0 {
     C_0086C1C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086C1C0() {}
 };
-struct C_0086C970 : C_0086C1C0 {
-    C_0086C7F0* px_;
-    C_0086C970(C_0086C7F0* p) : px_(p) {}
-    virtual ~C_0086C970();
+struct boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateReady : C_0086C1C0 {
+    BossEggBeetleMissile_CStateReady* px_;
+    boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateReady(BossEggBeetleMissile_CStateReady* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateReady();
 };
 struct C_0086C520 {
     virtual ~C_0086C520() {}
@@ -2449,12 +2449,12 @@ struct C_0086C510 : C_0086C520 {
 };
 extern "C" {
 void func_000D15C0(const C_0086C520& e);
-void func_0098D640(void* pn, C_0086C7F0* p, C_0086C7F0* q);
+void func_0098D640(void* pn, BossEggBeetleMissile_CStateReady* p, BossEggBeetleMissile_CStateReady* q);
 }
 struct UnkSharedCount {
     C_0086C1C0* pi_;
-    UnkSharedCount(C_0086C7F0* p) : pi_(0) {
-        pi_ = new C_0086C970(p);
+    UnkSharedCount(BossEggBeetleMissile_CStateReady* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateReady(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086C510());
@@ -2462,12 +2462,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086C7F0* px;
+    BossEggBeetleMissile_CStateReady* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086C7F0* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
+    UnkSharedPtr(BossEggBeetleMissile_CStateReady* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00996CE0() {
-    return UnkSharedPtr(new C_0086C7F0());
+    return UnkSharedPtr(new BossEggBeetleMissile_CStateReady());
 }
 #endif
 
@@ -2487,14 +2487,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086C790 : CC_00163E30 {
-    C_0086C790() {}
-    virtual ~C_0086C790();
+struct CStateMachine_BossEggBeetleMissile_CState : CC_00163E30 {
+    CStateMachine_BossEggBeetleMissile_CState() {}
+    virtual ~CStateMachine_BossEggBeetleMissile_CState();
 };
-struct C_0086C7C0 : C_0086C790 {
+struct BossEggBeetleMissile_CStateStart : CStateMachine_BossEggBeetleMissile_CState {
     u8 unk[96 - 4];
-    C_0086C7C0() {}
-    virtual ~C_0086C7C0();
+    BossEggBeetleMissile_CStateStart() {}
+    virtual ~BossEggBeetleMissile_CStateStart();
 };
 struct C_0086C1C0 {
     long use_count_;
@@ -2502,10 +2502,10 @@ struct C_0086C1C0 {
     C_0086C1C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086C1C0() {}
 };
-struct C_0086C950 : C_0086C1C0 {
-    C_0086C7C0* px_;
-    C_0086C950(C_0086C7C0* p) : px_(p) {}
-    virtual ~C_0086C950();
+struct boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateStart : C_0086C1C0 {
+    BossEggBeetleMissile_CStateStart* px_;
+    boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateStart(BossEggBeetleMissile_CStateStart* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateStart();
 };
 struct C_0086C520 {
     virtual ~C_0086C520() {}
@@ -2514,12 +2514,12 @@ struct C_0086C510 : C_0086C520 {
 };
 extern "C" {
 void func_000D15C0(const C_0086C520& e);
-void func_0098D640(void* pn, C_0086C7C0* p, C_0086C7C0* q);
+void func_0098D640(void* pn, BossEggBeetleMissile_CStateStart* p, BossEggBeetleMissile_CStateStart* q);
 }
 struct UnkSharedCount {
     C_0086C1C0* pi_;
-    UnkSharedCount(C_0086C7C0* p) : pi_(0) {
-        pi_ = new C_0086C950(p);
+    UnkSharedCount(BossEggBeetleMissile_CStateStart* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateStart(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086C510());
@@ -2527,12 +2527,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086C7C0* px;
+    BossEggBeetleMissile_CStateStart* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086C7C0* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
+    UnkSharedPtr(BossEggBeetleMissile_CStateStart* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00996E60() {
-    return UnkSharedPtr(new C_0086C7C0());
+    return UnkSharedPtr(new BossEggBeetleMissile_CStateStart());
 }
 #endif
 
@@ -2552,14 +2552,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086C790 : CC_00163E30 {
-    C_0086C790() {}
-    virtual ~C_0086C790();
+struct CStateMachine_BossEggBeetleMissile_CState : CC_00163E30 {
+    CStateMachine_BossEggBeetleMissile_CState() {}
+    virtual ~CStateMachine_BossEggBeetleMissile_CState();
 };
-struct C_0086C760 : C_0086C790 {
+struct BossEggBeetleMissile_CStateExplosion : CStateMachine_BossEggBeetleMissile_CState {
     u8 unk[100 - 4];
-    C_0086C760() {}
-    virtual ~C_0086C760();
+    BossEggBeetleMissile_CStateExplosion() {}
+    virtual ~BossEggBeetleMissile_CStateExplosion();
 };
 struct C_0086C1C0 {
     long use_count_;
@@ -2567,10 +2567,10 @@ struct C_0086C1C0 {
     C_0086C1C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086C1C0() {}
 };
-struct C_0086C930 : C_0086C1C0 {
-    C_0086C760* px_;
-    C_0086C930(C_0086C760* p) : px_(p) {}
-    virtual ~C_0086C930();
+struct boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateExplosion : C_0086C1C0 {
+    BossEggBeetleMissile_CStateExplosion* px_;
+    boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateExplosion(BossEggBeetleMissile_CStateExplosion* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateExplosion();
 };
 struct C_0086C520 {
     virtual ~C_0086C520() {}
@@ -2579,12 +2579,12 @@ struct C_0086C510 : C_0086C520 {
 };
 extern "C" {
 void func_000D15C0(const C_0086C520& e);
-void func_0098D640(void* pn, C_0086C760* p, C_0086C760* q);
+void func_0098D640(void* pn, BossEggBeetleMissile_CStateExplosion* p, BossEggBeetleMissile_CStateExplosion* q);
 }
 struct UnkSharedCount {
     C_0086C1C0* pi_;
-    UnkSharedCount(C_0086C760* p) : pi_(0) {
-        pi_ = new C_0086C930(p);
+    UnkSharedCount(BossEggBeetleMissile_CStateExplosion* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossEggBeetleMissile_CStateExplosion(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086C510());
@@ -2592,12 +2592,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086C760* px;
+    BossEggBeetleMissile_CStateExplosion* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086C760* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
+    UnkSharedPtr(BossEggBeetleMissile_CStateExplosion* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00996FE0() {
-    return UnkSharedPtr(new C_0086C760());
+    return UnkSharedPtr(new BossEggBeetleMissile_CStateExplosion());
 }
 #endif
 
@@ -2617,14 +2617,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086E400 : CC_00163E30 {
-    C_0086E400() {}
-    virtual ~C_0086E400();
+struct CStateMachine_BossEggDragoon_CState : CC_00163E30 {
+    CStateMachine_BossEggDragoon_CState() {}
+    virtual ~CStateMachine_BossEggDragoon_CState();
 };
-struct C_0086E640 : C_0086E400 {
+struct BossEggDragoon_CState_Start : CStateMachine_BossEggDragoon_CState {
     u8 unk[100 - 4];
-    C_0086E640() {}
-    virtual ~C_0086E640();
+    BossEggDragoon_CState_Start() {}
+    virtual ~BossEggDragoon_CState_Start();
 };
 struct C_0086E280 {
     long use_count_;
@@ -2632,10 +2632,10 @@ struct C_0086E280 {
     C_0086E280() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086E280() {}
 };
-struct C_0086E7D0 : C_0086E280 {
-    C_0086E640* px_;
-    C_0086E7D0(C_0086E640* p) : px_(p) {}
-    virtual ~C_0086E7D0();
+struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Start : C_0086E280 {
+    BossEggDragoon_CState_Start* px_;
+    boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Start(BossEggDragoon_CState_Start* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Start();
 };
 struct C_0086E380 {
     virtual ~C_0086E380() {}
@@ -2644,12 +2644,12 @@ struct C_0086E370 : C_0086E380 {
 };
 extern "C" {
 void func_000D15C0(const C_0086E380& e);
-void func_0098B940(void* pn, C_0086E640* p, C_0086E640* q);
+void func_0098B940(void* pn, BossEggDragoon_CState_Start* p, BossEggDragoon_CState_Start* q);
 }
 struct UnkSharedCount {
     C_0086E280* pi_;
-    UnkSharedCount(C_0086E640* p) : pi_(0) {
-        pi_ = new C_0086E7D0(p);
+    UnkSharedCount(BossEggDragoon_CState_Start* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Start(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086E370());
@@ -2657,12 +2657,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086E640* px;
+    BossEggDragoon_CState_Start* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086E640* p) : px(p), pn(p) { func_0098B940(&pn, p, p); }
+    UnkSharedPtr(BossEggDragoon_CState_Start* p) : px(p), pn(p) { func_0098B940(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_009927A0() {
-    return UnkSharedPtr(new C_0086E640());
+    return UnkSharedPtr(new BossEggDragoon_CState_Start());
 }
 #endif
 
@@ -2682,14 +2682,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086E400 : CC_00163E30 {
-    C_0086E400() {}
-    virtual ~C_0086E400();
+struct CStateMachine_BossEggDragoon_CState : CC_00163E30 {
+    CStateMachine_BossEggDragoon_CState() {}
+    virtual ~CStateMachine_BossEggDragoon_CState();
 };
-struct C_0086E610 : C_0086E400 {
+struct BossEggDragoon_CState_Idle : CStateMachine_BossEggDragoon_CState {
     u8 unk[100 - 4];
-    C_0086E610() {}
-    virtual ~C_0086E610();
+    BossEggDragoon_CState_Idle() {}
+    virtual ~BossEggDragoon_CState_Idle();
 };
 struct C_0086E280 {
     long use_count_;
@@ -2697,10 +2697,10 @@ struct C_0086E280 {
     C_0086E280() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086E280() {}
 };
-struct C_0086E7B0 : C_0086E280 {
-    C_0086E610* px_;
-    C_0086E7B0(C_0086E610* p) : px_(p) {}
-    virtual ~C_0086E7B0();
+struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Idle : C_0086E280 {
+    BossEggDragoon_CState_Idle* px_;
+    boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Idle(BossEggDragoon_CState_Idle* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Idle();
 };
 struct C_0086E380 {
     virtual ~C_0086E380() {}
@@ -2709,12 +2709,12 @@ struct C_0086E370 : C_0086E380 {
 };
 extern "C" {
 void func_000D15C0(const C_0086E380& e);
-void func_0098B940(void* pn, C_0086E610* p, C_0086E610* q);
+void func_0098B940(void* pn, BossEggDragoon_CState_Idle* p, BossEggDragoon_CState_Idle* q);
 }
 struct UnkSharedCount {
     C_0086E280* pi_;
-    UnkSharedCount(C_0086E610* p) : pi_(0) {
-        pi_ = new C_0086E7B0(p);
+    UnkSharedCount(BossEggDragoon_CState_Idle* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Idle(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086E370());
@@ -2722,12 +2722,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086E610* px;
+    BossEggDragoon_CState_Idle* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086E610* p) : px(p), pn(p) { func_0098B940(&pn, p, p); }
+    UnkSharedPtr(BossEggDragoon_CState_Idle* p) : px(p), pn(p) { func_0098B940(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00992920() {
-    return UnkSharedPtr(new C_0086E610());
+    return UnkSharedPtr(new BossEggDragoon_CState_Idle());
 }
 #endif
 
@@ -2747,14 +2747,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086E400 : CC_00163E30 {
-    C_0086E400() {}
-    virtual ~C_0086E400();
+struct CStateMachine_BossEggDragoon_CState : CC_00163E30 {
+    CStateMachine_BossEggDragoon_CState() {}
+    virtual ~CStateMachine_BossEggDragoon_CState();
 };
-struct C_0086E5E0 : C_0086E400 {
+struct BossEggDragoon_CState_Excite : CStateMachine_BossEggDragoon_CState {
     u8 unk[100 - 4];
-    C_0086E5E0() {}
-    virtual ~C_0086E5E0();
+    BossEggDragoon_CState_Excite() {}
+    virtual ~BossEggDragoon_CState_Excite();
 };
 struct C_0086E280 {
     long use_count_;
@@ -2762,10 +2762,10 @@ struct C_0086E280 {
     C_0086E280() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086E280() {}
 };
-struct C_0086E790 : C_0086E280 {
-    C_0086E5E0* px_;
-    C_0086E790(C_0086E5E0* p) : px_(p) {}
-    virtual ~C_0086E790();
+struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Excite : C_0086E280 {
+    BossEggDragoon_CState_Excite* px_;
+    boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Excite(BossEggDragoon_CState_Excite* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Excite();
 };
 struct C_0086E380 {
     virtual ~C_0086E380() {}
@@ -2774,12 +2774,12 @@ struct C_0086E370 : C_0086E380 {
 };
 extern "C" {
 void func_000D15C0(const C_0086E380& e);
-void func_0098B940(void* pn, C_0086E5E0* p, C_0086E5E0* q);
+void func_0098B940(void* pn, BossEggDragoon_CState_Excite* p, BossEggDragoon_CState_Excite* q);
 }
 struct UnkSharedCount {
     C_0086E280* pi_;
-    UnkSharedCount(C_0086E5E0* p) : pi_(0) {
-        pi_ = new C_0086E790(p);
+    UnkSharedCount(BossEggDragoon_CState_Excite* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Excite(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086E370());
@@ -2787,12 +2787,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086E5E0* px;
+    BossEggDragoon_CState_Excite* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086E5E0* p) : px(p), pn(p) { func_0098B940(&pn, p, p); }
+    UnkSharedPtr(BossEggDragoon_CState_Excite* p) : px(p), pn(p) { func_0098B940(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00992AA0() {
-    return UnkSharedPtr(new C_0086E5E0());
+    return UnkSharedPtr(new BossEggDragoon_CState_Excite());
 }
 #endif
 
@@ -2812,14 +2812,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086E400 : CC_00163E30 {
-    C_0086E400() {}
-    virtual ~C_0086E400();
+struct CStateMachine_BossEggDragoon_CState : CC_00163E30 {
+    CStateMachine_BossEggDragoon_CState() {}
+    virtual ~CStateMachine_BossEggDragoon_CState();
 };
-struct C_0086E580 : C_0086E400 {
+struct BossEggDragoon_CState_Escape : CStateMachine_BossEggDragoon_CState {
     u8 unk[96 - 4];
-    C_0086E580() {}
-    virtual ~C_0086E580();
+    BossEggDragoon_CState_Escape() {}
+    virtual ~BossEggDragoon_CState_Escape();
 };
 struct C_0086E280 {
     long use_count_;
@@ -2827,10 +2827,10 @@ struct C_0086E280 {
     C_0086E280() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086E280() {}
 };
-struct C_0086E750 : C_0086E280 {
-    C_0086E580* px_;
-    C_0086E750(C_0086E580* p) : px_(p) {}
-    virtual ~C_0086E750();
+struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Escape : C_0086E280 {
+    BossEggDragoon_CState_Escape* px_;
+    boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Escape(BossEggDragoon_CState_Escape* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Escape();
 };
 struct C_0086E380 {
     virtual ~C_0086E380() {}
@@ -2839,12 +2839,12 @@ struct C_0086E370 : C_0086E380 {
 };
 extern "C" {
 void func_000D15C0(const C_0086E380& e);
-void func_0098B940(void* pn, C_0086E580* p, C_0086E580* q);
+void func_0098B940(void* pn, BossEggDragoon_CState_Escape* p, BossEggDragoon_CState_Escape* q);
 }
 struct UnkSharedCount {
     C_0086E280* pi_;
-    UnkSharedCount(C_0086E580* p) : pi_(0) {
-        pi_ = new C_0086E750(p);
+    UnkSharedCount(BossEggDragoon_CState_Escape* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Escape(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086E370());
@@ -2852,12 +2852,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086E580* px;
+    BossEggDragoon_CState_Escape* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086E580* p) : px(p), pn(p) { func_0098B940(&pn, p, p); }
+    UnkSharedPtr(BossEggDragoon_CState_Escape* p) : px(p), pn(p) { func_0098B940(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00992DB0() {
-    return UnkSharedPtr(new C_0086E580());
+    return UnkSharedPtr(new BossEggDragoon_CState_Escape());
 }
 #endif
 
@@ -2877,14 +2877,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086E400 : CC_00163E30 {
-    C_0086E400() {}
-    virtual ~C_0086E400();
+struct CStateMachine_BossEggDragoon_CState : CC_00163E30 {
+    CStateMachine_BossEggDragoon_CState() {}
+    virtual ~CStateMachine_BossEggDragoon_CState();
 };
-struct C_0086E520 : C_0086E400 {
+struct BossEggDragoon_CState_Fall : CStateMachine_BossEggDragoon_CState {
     u8 unk[96 - 4];
-    C_0086E520() {}
-    virtual ~C_0086E520();
+    BossEggDragoon_CState_Fall() {}
+    virtual ~BossEggDragoon_CState_Fall();
 };
 struct C_0086E280 {
     long use_count_;
@@ -2892,10 +2892,10 @@ struct C_0086E280 {
     C_0086E280() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086E280() {}
 };
-struct C_0086E710 : C_0086E280 {
-    C_0086E520* px_;
-    C_0086E710(C_0086E520* p) : px_(p) {}
-    virtual ~C_0086E710();
+struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Fall : C_0086E280 {
+    BossEggDragoon_CState_Fall* px_;
+    boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Fall(BossEggDragoon_CState_Fall* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Fall();
 };
 struct C_0086E380 {
     virtual ~C_0086E380() {}
@@ -2904,12 +2904,12 @@ struct C_0086E370 : C_0086E380 {
 };
 extern "C" {
 void func_000D15C0(const C_0086E380& e);
-void func_0098B940(void* pn, C_0086E520* p, C_0086E520* q);
+void func_0098B940(void* pn, BossEggDragoon_CState_Fall* p, BossEggDragoon_CState_Fall* q);
 }
 struct UnkSharedCount {
     C_0086E280* pi_;
-    UnkSharedCount(C_0086E520* p) : pi_(0) {
-        pi_ = new C_0086E710(p);
+    UnkSharedCount(BossEggDragoon_CState_Fall* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Fall(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086E370());
@@ -2917,12 +2917,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086E520* px;
+    BossEggDragoon_CState_Fall* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086E520* p) : px(p), pn(p) { func_0098B940(&pn, p, p); }
+    UnkSharedPtr(BossEggDragoon_CState_Fall* p) : px(p), pn(p) { func_0098B940(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_009930C0() {
-    return UnkSharedPtr(new C_0086E520());
+    return UnkSharedPtr(new BossEggDragoon_CState_Fall());
 }
 #endif
 
@@ -2942,14 +2942,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086E400 : CC_00163E30 {
-    C_0086E400() {}
-    virtual ~C_0086E400();
+struct CStateMachine_BossEggDragoon_CState : CC_00163E30 {
+    CStateMachine_BossEggDragoon_CState() {}
+    virtual ~CStateMachine_BossEggDragoon_CState();
 };
-struct C_0086E460 : C_0086E400 {
+struct BossEggDragoon_CState_Damage : CStateMachine_BossEggDragoon_CState {
     u8 unk[104 - 4];
-    C_0086E460() {}
-    virtual ~C_0086E460();
+    BossEggDragoon_CState_Damage() {}
+    virtual ~BossEggDragoon_CState_Damage();
 };
 struct C_0086E280 {
     long use_count_;
@@ -2957,10 +2957,10 @@ struct C_0086E280 {
     C_0086E280() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086E280() {}
 };
-struct C_0086E690 : C_0086E280 {
-    C_0086E460* px_;
-    C_0086E690(C_0086E460* p) : px_(p) {}
-    virtual ~C_0086E690();
+struct boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Damage : C_0086E280 {
+    BossEggDragoon_CState_Damage* px_;
+    boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Damage(BossEggDragoon_CState_Damage* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Damage();
 };
 struct C_0086E380 {
     virtual ~C_0086E380() {}
@@ -2969,12 +2969,12 @@ struct C_0086E370 : C_0086E380 {
 };
 extern "C" {
 void func_000D15C0(const C_0086E380& e);
-void func_0098B940(void* pn, C_0086E460* p, C_0086E460* q);
+void func_0098B940(void* pn, BossEggDragoon_CState_Damage* p, BossEggDragoon_CState_Damage* q);
 }
 struct UnkSharedCount {
     C_0086E280* pi_;
-    UnkSharedCount(C_0086E460* p) : pi_(0) {
-        pi_ = new C_0086E690(p);
+    UnkSharedCount(BossEggDragoon_CState_Damage* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossEggDragoon_CState_Damage(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086E370());
@@ -2982,12 +2982,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086E460* px;
+    BossEggDragoon_CState_Damage* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086E460* p) : px(p), pn(p) { func_0098B940(&pn, p, p); }
+    UnkSharedPtr(BossEggDragoon_CState_Damage* p) : px(p), pn(p) { func_0098B940(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_009936F0() {
-    return UnkSharedPtr(new C_0086E460());
+    return UnkSharedPtr(new BossEggDragoon_CState_Damage());
 }
 #endif
 
@@ -3007,14 +3007,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008629E0 : CC_00163E30 {
-    C_008629E0() {}
-    virtual ~C_008629E0();
+struct CStateMachine_EnmEggTyphoon_CState : CC_00163E30 {
+    CStateMachine_EnmEggTyphoon_CState() {}
+    virtual ~CStateMachine_EnmEggTyphoon_CState();
 };
-struct C_008663B0 : C_008629E0 {
+struct EnmEggTyphoon_CStateIdle : CStateMachine_EnmEggTyphoon_CState {
     u8 unk[96 - 4];
-    C_008663B0() {}
-    virtual ~C_008663B0();
+    EnmEggTyphoon_CStateIdle() {}
+    virtual ~EnmEggTyphoon_CStateIdle();
 };
 struct C_008621C0 {
     long use_count_;
@@ -3022,10 +3022,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_008629C0 : C_008621C0 {
-    C_008663B0* px_;
-    C_008629C0(C_008663B0* p) : px_(p) {}
-    virtual ~C_008629C0();
+struct boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateIdle : C_008621C0 {
+    EnmEggTyphoon_CStateIdle* px_;
+    boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateIdle(EnmEggTyphoon_CStateIdle* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateIdle();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -3034,12 +3034,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_008663B0* p, C_008663B0* q);
+void func_008D2760(void* pn, EnmEggTyphoon_CStateIdle* p, EnmEggTyphoon_CStateIdle* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_008663B0* p) : pi_(0) {
-        pi_ = new C_008629C0(p);
+    UnkSharedCount(EnmEggTyphoon_CStateIdle* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateIdle(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -3047,12 +3047,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_008663B0* px;
+    EnmEggTyphoon_CStateIdle* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008663B0* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggTyphoon_CStateIdle* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008DF320() {
-    return UnkSharedPtr(new C_008663B0());
+    return UnkSharedPtr(new EnmEggTyphoon_CStateIdle());
 }
 #endif
 
@@ -3072,14 +3072,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008629E0 : CC_00163E30 {
-    C_008629E0() {}
-    virtual ~C_008629E0();
+struct CStateMachine_EnmEggTyphoon_CState : CC_00163E30 {
+    CStateMachine_EnmEggTyphoon_CState() {}
+    virtual ~CStateMachine_EnmEggTyphoon_CState();
 };
-struct C_00866380 : C_008629E0 {
+struct EnmEggTyphoon_CStateDamage : CStateMachine_EnmEggTyphoon_CState {
     u8 unk[96 - 4];
-    C_00866380() {}
-    virtual ~C_00866380();
+    EnmEggTyphoon_CStateDamage() {}
+    virtual ~EnmEggTyphoon_CStateDamage();
 };
 struct C_008621C0 {
     long use_count_;
@@ -3087,10 +3087,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_008629A0 : C_008621C0 {
-    C_00866380* px_;
-    C_008629A0(C_00866380* p) : px_(p) {}
-    virtual ~C_008629A0();
+struct boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateDamage : C_008621C0 {
+    EnmEggTyphoon_CStateDamage* px_;
+    boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateDamage(EnmEggTyphoon_CStateDamage* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateDamage();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -3099,12 +3099,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00866380* p, C_00866380* q);
+void func_008D2760(void* pn, EnmEggTyphoon_CStateDamage* p, EnmEggTyphoon_CStateDamage* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00866380* p) : pi_(0) {
-        pi_ = new C_008629A0(p);
+    UnkSharedCount(EnmEggTyphoon_CStateDamage* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateDamage(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -3112,12 +3112,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00866380* px;
+    EnmEggTyphoon_CStateDamage* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00866380* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggTyphoon_CStateDamage* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008DF5C0() {
-    return UnkSharedPtr(new C_00866380());
+    return UnkSharedPtr(new EnmEggTyphoon_CStateDamage());
 }
 #endif
 
@@ -3137,14 +3137,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008629E0 : CC_00163E30 {
-    C_008629E0() {}
-    virtual ~C_008629E0();
+struct CStateMachine_EnmEggTyphoon_CState : CC_00163E30 {
+    CStateMachine_EnmEggTyphoon_CState() {}
+    virtual ~CStateMachine_EnmEggTyphoon_CState();
 };
-struct C_00866350 : C_008629E0 {
+struct EnmEggTyphoon_CStateTurn : CStateMachine_EnmEggTyphoon_CState {
     u8 unk[96 - 4];
-    C_00866350() {}
-    virtual ~C_00866350();
+    EnmEggTyphoon_CStateTurn() {}
+    virtual ~EnmEggTyphoon_CStateTurn();
 };
 struct C_008621C0 {
     long use_count_;
@@ -3152,10 +3152,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00862980 : C_008621C0 {
-    C_00866350* px_;
-    C_00862980(C_00866350* p) : px_(p) {}
-    virtual ~C_00862980();
+struct boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateTurn : C_008621C0 {
+    EnmEggTyphoon_CStateTurn* px_;
+    boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateTurn(EnmEggTyphoon_CStateTurn* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateTurn();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -3164,12 +3164,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00866350* p, C_00866350* q);
+void func_008D2760(void* pn, EnmEggTyphoon_CStateTurn* p, EnmEggTyphoon_CStateTurn* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00866350* p) : pi_(0) {
-        pi_ = new C_00862980(p);
+    UnkSharedCount(EnmEggTyphoon_CStateTurn* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateTurn(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -3177,12 +3177,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00866350* px;
+    EnmEggTyphoon_CStateTurn* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00866350* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggTyphoon_CStateTurn* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008DF7B0() {
-    return UnkSharedPtr(new C_00866350());
+    return UnkSharedPtr(new EnmEggTyphoon_CStateTurn());
 }
 #endif
 
@@ -3202,14 +3202,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008629E0 : CC_00163E30 {
-    C_008629E0() {}
-    virtual ~C_008629E0();
+struct CStateMachine_EnmEggTyphoon_CState : CC_00163E30 {
+    CStateMachine_EnmEggTyphoon_CState() {}
+    virtual ~CStateMachine_EnmEggTyphoon_CState();
 };
-struct C_00866320 : C_008629E0 {
+struct EnmEggTyphoon_CStateOverheat : CStateMachine_EnmEggTyphoon_CState {
     u8 unk[96 - 4];
-    C_00866320() {}
-    virtual ~C_00866320();
+    EnmEggTyphoon_CStateOverheat() {}
+    virtual ~EnmEggTyphoon_CStateOverheat();
 };
 struct C_008621C0 {
     long use_count_;
@@ -3217,10 +3217,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00862960 : C_008621C0 {
-    C_00866320* px_;
-    C_00862960(C_00866320* p) : px_(p) {}
-    virtual ~C_00862960();
+struct boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateOverheat : C_008621C0 {
+    EnmEggTyphoon_CStateOverheat* px_;
+    boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateOverheat(EnmEggTyphoon_CStateOverheat* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateOverheat();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -3229,12 +3229,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00866320* p, C_00866320* q);
+void func_008D2760(void* pn, EnmEggTyphoon_CStateOverheat* p, EnmEggTyphoon_CStateOverheat* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00866320* p) : pi_(0) {
-        pi_ = new C_00862960(p);
+    UnkSharedCount(EnmEggTyphoon_CStateOverheat* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateOverheat(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -3242,12 +3242,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00866320* px;
+    EnmEggTyphoon_CStateOverheat* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00866320* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggTyphoon_CStateOverheat* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008DF9A0() {
-    return UnkSharedPtr(new C_00866320());
+    return UnkSharedPtr(new EnmEggTyphoon_CStateOverheat());
 }
 #endif
 
@@ -3267,14 +3267,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008629E0 : CC_00163E30 {
-    C_008629E0() {}
-    virtual ~C_008629E0();
+struct CStateMachine_EnmEggTyphoon_CState : CC_00163E30 {
+    CStateMachine_EnmEggTyphoon_CState() {}
+    virtual ~CStateMachine_EnmEggTyphoon_CState();
 };
-struct C_008662F0 : C_008629E0 {
+struct EnmEggTyphoon_CStateExplode : CStateMachine_EnmEggTyphoon_CState {
     u8 unk[92 - 4];
-    C_008662F0() {}
-    virtual ~C_008662F0();
+    EnmEggTyphoon_CStateExplode() {}
+    virtual ~EnmEggTyphoon_CStateExplode();
 };
 struct C_008621C0 {
     long use_count_;
@@ -3282,10 +3282,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00862940 : C_008621C0 {
-    C_008662F0* px_;
-    C_00862940(C_008662F0* p) : px_(p) {}
-    virtual ~C_00862940();
+struct boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateExplode : C_008621C0 {
+    EnmEggTyphoon_CStateExplode* px_;
+    boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateExplode(EnmEggTyphoon_CStateExplode* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateExplode();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -3294,12 +3294,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_008662F0* p, C_008662F0* q);
+void func_008D2760(void* pn, EnmEggTyphoon_CStateExplode* p, EnmEggTyphoon_CStateExplode* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_008662F0* p) : pi_(0) {
-        pi_ = new C_00862940(p);
+    UnkSharedCount(EnmEggTyphoon_CStateExplode* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateExplode(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -3307,12 +3307,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_008662F0* px;
+    EnmEggTyphoon_CStateExplode* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008662F0* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggTyphoon_CStateExplode* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008DFB90() {
-    return UnkSharedPtr(new C_008662F0());
+    return UnkSharedPtr(new EnmEggTyphoon_CStateExplode());
 }
 #endif
 
@@ -3332,14 +3332,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008628A0 : CC_00163E30 {
-    C_008628A0() {}
-    virtual ~C_008628A0();
+struct CStateMachine_EnmEggFlame_CState : CC_00163E30 {
+    CStateMachine_EnmEggFlame_CState() {}
+    virtual ~CStateMachine_EnmEggFlame_CState();
 };
-struct C_00862870 : C_008628A0 {
+struct EnmEggFlame_CStateAttack : CStateMachine_EnmEggFlame_CState {
     u8 unk[96 - 4];
-    C_00862870() {}
-    virtual ~C_00862870();
+    EnmEggFlame_CStateAttack() {}
+    virtual ~EnmEggFlame_CStateAttack();
 };
 struct C_008621C0 {
     long use_count_;
@@ -3347,10 +3347,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00862920 : C_008621C0 {
-    C_00862870* px_;
-    C_00862920(C_00862870* p) : px_(p) {}
-    virtual ~C_00862920();
+struct boost_detail_sp_counted_impl_p_EnmEggFlame_CStateAttack : C_008621C0 {
+    EnmEggFlame_CStateAttack* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFlame_CStateAttack(EnmEggFlame_CStateAttack* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFlame_CStateAttack();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -3359,12 +3359,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00862870* p, C_00862870* q);
+void func_008D2760(void* pn, EnmEggFlame_CStateAttack* p, EnmEggFlame_CStateAttack* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00862870* p) : pi_(0) {
-        pi_ = new C_00862920(p);
+    UnkSharedCount(EnmEggFlame_CStateAttack* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFlame_CStateAttack(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -3372,12 +3372,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00862870* px;
+    EnmEggFlame_CStateAttack* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00862870* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFlame_CStateAttack* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008DFD80() {
-    return UnkSharedPtr(new C_00862870());
+    return UnkSharedPtr(new EnmEggFlame_CStateAttack());
 }
 #endif
 
@@ -3397,14 +3397,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008628A0 : CC_00163E30 {
-    C_008628A0() {}
-    virtual ~C_008628A0();
+struct CStateMachine_EnmEggFlame_CState : CC_00163E30 {
+    CStateMachine_EnmEggFlame_CState() {}
+    virtual ~CStateMachine_EnmEggFlame_CState();
 };
-struct C_008628D0 : C_008628A0 {
+struct EnmEggFlame_CStatePreAttack : CStateMachine_EnmEggFlame_CState {
     u8 unk[96 - 4];
-    C_008628D0() {}
-    virtual ~C_008628D0();
+    EnmEggFlame_CStatePreAttack() {}
+    virtual ~EnmEggFlame_CStatePreAttack();
 };
 struct C_008621C0 {
     long use_count_;
@@ -3412,10 +3412,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00862900 : C_008621C0 {
-    C_008628D0* px_;
-    C_00862900(C_008628D0* p) : px_(p) {}
-    virtual ~C_00862900();
+struct boost_detail_sp_counted_impl_p_EnmEggFlame_CStatePreAttack : C_008621C0 {
+    EnmEggFlame_CStatePreAttack* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFlame_CStatePreAttack(EnmEggFlame_CStatePreAttack* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFlame_CStatePreAttack();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -3424,12 +3424,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_008628D0* p, C_008628D0* q);
+void func_008D2760(void* pn, EnmEggFlame_CStatePreAttack* p, EnmEggFlame_CStatePreAttack* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_008628D0* p) : pi_(0) {
-        pi_ = new C_00862900(p);
+    UnkSharedCount(EnmEggFlame_CStatePreAttack* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFlame_CStatePreAttack(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -3437,12 +3437,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_008628D0* px;
+    EnmEggFlame_CStatePreAttack* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008628D0* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFlame_CStatePreAttack* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008DFF00() {
-    return UnkSharedPtr(new C_008628D0());
+    return UnkSharedPtr(new EnmEggFlame_CStatePreAttack());
 }
 #endif
 
@@ -3462,14 +3462,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00862A40 : CC_00163E30 {
-    C_00862A40() {}
-    virtual ~C_00862A40();
+struct CStateMachine_EnmEggBlizzard_CState : CC_00163E30 {
+    CStateMachine_EnmEggBlizzard_CState() {}
+    virtual ~CStateMachine_EnmEggBlizzard_CState();
 };
-struct C_00862A10 : C_00862A40 {
+struct EnmEggBlizzard_CStateAttack : CStateMachine_EnmEggBlizzard_CState {
     u8 unk[96 - 4];
-    C_00862A10() {}
-    virtual ~C_00862A10();
+    EnmEggBlizzard_CStateAttack() {}
+    virtual ~EnmEggBlizzard_CStateAttack();
 };
 struct C_008621C0 {
     long use_count_;
@@ -3477,10 +3477,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00862AC0 : C_008621C0 {
-    C_00862A10* px_;
-    C_00862AC0(C_00862A10* p) : px_(p) {}
-    virtual ~C_00862AC0();
+struct boost_detail_sp_counted_impl_p_EnmEggBlizzard_CStateAttack : C_008621C0 {
+    EnmEggBlizzard_CStateAttack* px_;
+    boost_detail_sp_counted_impl_p_EnmEggBlizzard_CStateAttack(EnmEggBlizzard_CStateAttack* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggBlizzard_CStateAttack();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -3489,12 +3489,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00862A10* p, C_00862A10* q);
+void func_008D2760(void* pn, EnmEggBlizzard_CStateAttack* p, EnmEggBlizzard_CStateAttack* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00862A10* p) : pi_(0) {
-        pi_ = new C_00862AC0(p);
+    UnkSharedCount(EnmEggBlizzard_CStateAttack* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggBlizzard_CStateAttack(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -3502,12 +3502,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00862A10* px;
+    EnmEggBlizzard_CStateAttack* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00862A10* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggBlizzard_CStateAttack* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008E1310() {
-    return UnkSharedPtr(new C_00862A10());
+    return UnkSharedPtr(new EnmEggBlizzard_CStateAttack());
 }
 #endif
 
@@ -3527,14 +3527,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00862A40 : CC_00163E30 {
-    C_00862A40() {}
-    virtual ~C_00862A40();
+struct CStateMachine_EnmEggBlizzard_CState : CC_00163E30 {
+    CStateMachine_EnmEggBlizzard_CState() {}
+    virtual ~CStateMachine_EnmEggBlizzard_CState();
 };
-struct C_00862A70 : C_00862A40 {
+struct EnmEggBlizzard_CStatePreAttack : CStateMachine_EnmEggBlizzard_CState {
     u8 unk[96 - 4];
-    C_00862A70() {}
-    virtual ~C_00862A70();
+    EnmEggBlizzard_CStatePreAttack() {}
+    virtual ~EnmEggBlizzard_CStatePreAttack();
 };
 struct C_008621C0 {
     long use_count_;
@@ -3542,10 +3542,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00862AA0 : C_008621C0 {
-    C_00862A70* px_;
-    C_00862AA0(C_00862A70* p) : px_(p) {}
-    virtual ~C_00862AA0();
+struct boost_detail_sp_counted_impl_p_EnmEggBlizzard_CStatePreAttack : C_008621C0 {
+    EnmEggBlizzard_CStatePreAttack* px_;
+    boost_detail_sp_counted_impl_p_EnmEggBlizzard_CStatePreAttack(EnmEggBlizzard_CStatePreAttack* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggBlizzard_CStatePreAttack();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -3554,12 +3554,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00862A70* p, C_00862A70* q);
+void func_008D2760(void* pn, EnmEggBlizzard_CStatePreAttack* p, EnmEggBlizzard_CStatePreAttack* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00862A70* p) : pi_(0) {
-        pi_ = new C_00862AA0(p);
+    UnkSharedCount(EnmEggBlizzard_CStatePreAttack* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggBlizzard_CStatePreAttack(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -3567,12 +3567,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00862A70* px;
+    EnmEggBlizzard_CStatePreAttack* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00862A70* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggBlizzard_CStatePreAttack* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008E1490() {
-    return UnkSharedPtr(new C_00862A70());
+    return UnkSharedPtr(new EnmEggBlizzard_CStatePreAttack());
 }
 #endif
 
@@ -3592,14 +3592,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00862BD0 : CC_00163E30 {
-    C_00862BD0() {}
-    virtual ~C_00862BD0();
+struct CStateMachine_EnmSpinnerBase_CState : CC_00163E30 {
+    CStateMachine_EnmSpinnerBase_CState() {}
+    virtual ~CStateMachine_EnmSpinnerBase_CState();
 };
-struct C_00862D70 : C_00862BD0 {
+struct EnmSpinnerBase_CStateIdle : CStateMachine_EnmSpinnerBase_CState {
     u8 unk[92 - 4];
-    C_00862D70() {}
-    virtual ~C_00862D70();
+    EnmSpinnerBase_CStateIdle() {}
+    virtual ~EnmSpinnerBase_CStateIdle();
 };
 struct C_008621C0 {
     long use_count_;
@@ -3607,10 +3607,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00862F70 : C_008621C0 {
-    C_00862D70* px_;
-    C_00862F70(C_00862D70* p) : px_(p) {}
-    virtual ~C_00862F70();
+struct boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateIdle : C_008621C0 {
+    EnmSpinnerBase_CStateIdle* px_;
+    boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateIdle(EnmSpinnerBase_CStateIdle* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateIdle();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -3619,12 +3619,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00862D70* p, C_00862D70* q);
+void func_008D2760(void* pn, EnmSpinnerBase_CStateIdle* p, EnmSpinnerBase_CStateIdle* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00862D70* p) : pi_(0) {
-        pi_ = new C_00862F70(p);
+    UnkSharedCount(EnmSpinnerBase_CStateIdle* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateIdle(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -3632,12 +3632,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00862D70* px;
+    EnmSpinnerBase_CStateIdle* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00862D70* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmSpinnerBase_CStateIdle* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008E6350() {
-    return UnkSharedPtr(new C_00862D70());
+    return UnkSharedPtr(new EnmSpinnerBase_CStateIdle());
 }
 #endif
 
@@ -3657,14 +3657,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00862BD0 : CC_00163E30 {
-    C_00862BD0() {}
-    virtual ~C_00862BD0();
+struct CStateMachine_EnmSpinnerBase_CState : CC_00163E30 {
+    CStateMachine_EnmSpinnerBase_CState() {}
+    virtual ~CStateMachine_EnmSpinnerBase_CState();
 };
-struct C_00862C00 : C_00862BD0 {
+struct EnmSpinnerBase_CStateAttack : CStateMachine_EnmSpinnerBase_CState {
     u8 unk[108 - 4];
-    C_00862C00() {}
-    virtual ~C_00862C00();
+    EnmSpinnerBase_CStateAttack() {}
+    virtual ~EnmSpinnerBase_CStateAttack();
 };
 struct C_008621C0 {
     long use_count_;
@@ -3672,10 +3672,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00862ED0 : C_008621C0 {
-    C_00862C00* px_;
-    C_00862ED0(C_00862C00* p) : px_(p) {}
-    virtual ~C_00862ED0();
+struct boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateAttack : C_008621C0 {
+    EnmSpinnerBase_CStateAttack* px_;
+    boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateAttack(EnmSpinnerBase_CStateAttack* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateAttack();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -3684,12 +3684,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00862C00* p, C_00862C00* q);
+void func_008D2760(void* pn, EnmSpinnerBase_CStateAttack* p, EnmSpinnerBase_CStateAttack* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00862C00* p) : pi_(0) {
-        pi_ = new C_00862ED0(p);
+    UnkSharedCount(EnmSpinnerBase_CStateAttack* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateAttack(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -3697,12 +3697,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00862C00* px;
+    EnmSpinnerBase_CStateAttack* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00862C00* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmSpinnerBase_CStateAttack* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008E6C10() {
-    return UnkSharedPtr(new C_00862C00());
+    return UnkSharedPtr(new EnmSpinnerBase_CStateAttack());
 }
 #endif
 
@@ -3722,14 +3722,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00863090 : CC_00163E30 {
-    C_00863090() {}
-    virtual ~C_00863090();
+struct CStateMachine_EnmThunderBall_CState : CC_00163E30 {
+    CStateMachine_EnmThunderBall_CState() {}
+    virtual ~CStateMachine_EnmThunderBall_CState();
 };
-struct C_00863130 : C_00863090 {
+struct EnmThunderBall_CStateIdle : CStateMachine_EnmThunderBall_CState {
     u8 unk[100 - 4];
-    C_00863130() {}
-    virtual ~C_00863130();
+    EnmThunderBall_CStateIdle() {}
+    virtual ~EnmThunderBall_CStateIdle();
 };
 struct C_008621C0 {
     long use_count_;
@@ -3737,10 +3737,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_008632D0 : C_008621C0 {
-    C_00863130* px_;
-    C_008632D0(C_00863130* p) : px_(p) {}
-    virtual ~C_008632D0();
+struct boost_detail_sp_counted_impl_p_EnmThunderBall_CStateIdle : C_008621C0 {
+    EnmThunderBall_CStateIdle* px_;
+    boost_detail_sp_counted_impl_p_EnmThunderBall_CStateIdle(EnmThunderBall_CStateIdle* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmThunderBall_CStateIdle();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -3749,12 +3749,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00863130* p, C_00863130* q);
+void func_008D2760(void* pn, EnmThunderBall_CStateIdle* p, EnmThunderBall_CStateIdle* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00863130* p) : pi_(0) {
-        pi_ = new C_008632D0(p);
+    UnkSharedCount(EnmThunderBall_CStateIdle* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmThunderBall_CStateIdle(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -3762,12 +3762,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00863130* px;
+    EnmThunderBall_CStateIdle* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00863130* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmThunderBall_CStateIdle* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008EA540() {
-    return UnkSharedPtr(new C_00863130());
+    return UnkSharedPtr(new EnmThunderBall_CStateIdle());
 }
 #endif
 
@@ -3787,14 +3787,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00863090 : CC_00163E30 {
-    C_00863090() {}
-    virtual ~C_00863090();
+struct CStateMachine_EnmThunderBall_CState : CC_00163E30 {
+    CStateMachine_EnmThunderBall_CState() {}
+    virtual ~CStateMachine_EnmThunderBall_CState();
 };
-struct C_00863100 : C_00863090 {
+struct EnmThunderBall_CStateDamage : CStateMachine_EnmThunderBall_CState {
     u8 unk[92 - 4];
-    C_00863100() {}
-    virtual ~C_00863100();
+    EnmThunderBall_CStateDamage() {}
+    virtual ~EnmThunderBall_CStateDamage();
 };
 struct C_008621C0 {
     long use_count_;
@@ -3802,10 +3802,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_008632B0 : C_008621C0 {
-    C_00863100* px_;
-    C_008632B0(C_00863100* p) : px_(p) {}
-    virtual ~C_008632B0();
+struct boost_detail_sp_counted_impl_p_EnmThunderBall_CStateDamage : C_008621C0 {
+    EnmThunderBall_CStateDamage* px_;
+    boost_detail_sp_counted_impl_p_EnmThunderBall_CStateDamage(EnmThunderBall_CStateDamage* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmThunderBall_CStateDamage();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -3814,12 +3814,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00863100* p, C_00863100* q);
+void func_008D2760(void* pn, EnmThunderBall_CStateDamage* p, EnmThunderBall_CStateDamage* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00863100* p) : pi_(0) {
-        pi_ = new C_008632B0(p);
+    UnkSharedCount(EnmThunderBall_CStateDamage* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmThunderBall_CStateDamage(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -3827,12 +3827,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00863100* px;
+    EnmThunderBall_CStateDamage* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00863100* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmThunderBall_CStateDamage* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008EA6C0() {
-    return UnkSharedPtr(new C_00863100());
+    return UnkSharedPtr(new EnmThunderBall_CStateDamage());
 }
 #endif
 
@@ -3852,14 +3852,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00863090 : CC_00163E30 {
-    C_00863090() {}
-    virtual ~C_00863090();
+struct CStateMachine_EnmThunderBall_CState : CC_00163E30 {
+    CStateMachine_EnmThunderBall_CState() {}
+    virtual ~CStateMachine_EnmThunderBall_CState();
 };
-struct C_008630C0 : C_00863090 {
+struct EnmThunderBall_CStateAttack : CStateMachine_EnmThunderBall_CState {
     u8 unk[104 - 4];
-    C_008630C0() {}
-    virtual ~C_008630C0();
+    EnmThunderBall_CStateAttack() {}
+    virtual ~EnmThunderBall_CStateAttack();
 };
 struct C_008621C0 {
     long use_count_;
@@ -3867,10 +3867,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00863290 : C_008621C0 {
-    C_008630C0* px_;
-    C_00863290(C_008630C0* p) : px_(p) {}
-    virtual ~C_00863290();
+struct boost_detail_sp_counted_impl_p_EnmThunderBall_CStateAttack : C_008621C0 {
+    EnmThunderBall_CStateAttack* px_;
+    boost_detail_sp_counted_impl_p_EnmThunderBall_CStateAttack(EnmThunderBall_CStateAttack* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmThunderBall_CStateAttack();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -3879,12 +3879,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_008630C0* p, C_008630C0* q);
+void func_008D2760(void* pn, EnmThunderBall_CStateAttack* p, EnmThunderBall_CStateAttack* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_008630C0* p) : pi_(0) {
-        pi_ = new C_00863290(p);
+    UnkSharedCount(EnmThunderBall_CStateAttack* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmThunderBall_CStateAttack(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -3892,12 +3892,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_008630C0* px;
+    EnmThunderBall_CStateAttack* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008630C0* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmThunderBall_CStateAttack* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008EA840() {
-    return UnkSharedPtr(new C_008630C0());
+    return UnkSharedPtr(new EnmThunderBall_CStateAttack());
 }
 #endif
 
@@ -3917,14 +3917,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00863090 : CC_00163E30 {
-    C_00863090() {}
-    virtual ~C_00863090();
+struct CStateMachine_EnmThunderBall_CState : CC_00163E30 {
+    CStateMachine_EnmThunderBall_CState() {}
+    virtual ~CStateMachine_EnmThunderBall_CState();
 };
-struct C_00863060 : C_00863090 {
+struct EnmThunderBall_CStateBlow : CStateMachine_EnmThunderBall_CState {
     u8 unk[104 - 4];
-    C_00863060() {}
-    virtual ~C_00863060();
+    EnmThunderBall_CStateBlow() {}
+    virtual ~EnmThunderBall_CStateBlow();
 };
 struct C_008621C0 {
     long use_count_;
@@ -3932,10 +3932,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00863270 : C_008621C0 {
-    C_00863060* px_;
-    C_00863270(C_00863060* p) : px_(p) {}
-    virtual ~C_00863270();
+struct boost_detail_sp_counted_impl_p_EnmThunderBall_CStateBlow : C_008621C0 {
+    EnmThunderBall_CStateBlow* px_;
+    boost_detail_sp_counted_impl_p_EnmThunderBall_CStateBlow(EnmThunderBall_CStateBlow* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmThunderBall_CStateBlow();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -3944,12 +3944,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00863060* p, C_00863060* q);
+void func_008D2760(void* pn, EnmThunderBall_CStateBlow* p, EnmThunderBall_CStateBlow* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00863060* p) : pi_(0) {
-        pi_ = new C_00863270(p);
+    UnkSharedCount(EnmThunderBall_CStateBlow* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmThunderBall_CStateBlow(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -3957,12 +3957,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00863060* px;
+    EnmThunderBall_CStateBlow* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00863060* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmThunderBall_CStateBlow* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008EA9C0() {
-    return UnkSharedPtr(new C_00863060());
+    return UnkSharedPtr(new EnmThunderBall_CStateBlow());
 }
 #endif
 
@@ -3982,14 +3982,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00863320 : CC_00163E30 {
-    C_00863320() {}
-    virtual ~C_00863320();
+struct CStateMachine_EnmMoleCannon_CState : CC_00163E30 {
+    CStateMachine_EnmMoleCannon_CState() {}
+    virtual ~CStateMachine_EnmMoleCannon_CState();
 };
-struct C_00863440 : C_00863320 {
+struct EnmMoleCannon_CStateIdle : CStateMachine_EnmMoleCannon_CState {
     u8 unk[92 - 4];
-    C_00863440() {}
-    virtual ~C_00863440();
+    EnmMoleCannon_CStateIdle() {}
+    virtual ~EnmMoleCannon_CStateIdle();
 };
 struct C_008621C0 {
     long use_count_;
@@ -3997,10 +3997,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00863650 : C_008621C0 {
-    C_00863440* px_;
-    C_00863650(C_00863440* p) : px_(p) {}
-    virtual ~C_00863650();
+struct boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateIdle : C_008621C0 {
+    EnmMoleCannon_CStateIdle* px_;
+    boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateIdle(EnmMoleCannon_CStateIdle* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateIdle();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -4009,12 +4009,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00863440* p, C_00863440* q);
+void func_008D2760(void* pn, EnmMoleCannon_CStateIdle* p, EnmMoleCannon_CStateIdle* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00863440* p) : pi_(0) {
-        pi_ = new C_00863650(p);
+    UnkSharedCount(EnmMoleCannon_CStateIdle* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateIdle(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -4022,12 +4022,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00863440* px;
+    EnmMoleCannon_CStateIdle* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00863440* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmMoleCannon_CStateIdle* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008EE1F0() {
-    return UnkSharedPtr(new C_00863440());
+    return UnkSharedPtr(new EnmMoleCannon_CStateIdle());
 }
 #endif
 
@@ -4047,14 +4047,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00863320 : CC_00163E30 {
-    C_00863320() {}
-    virtual ~C_00863320();
+struct CStateMachine_EnmMoleCannon_CState : CC_00163E30 {
+    CStateMachine_EnmMoleCannon_CState() {}
+    virtual ~CStateMachine_EnmMoleCannon_CState();
 };
-struct C_00863410 : C_00863320 {
+struct EnmMoleCannon_CStateSpawn : CStateMachine_EnmMoleCannon_CState {
     u8 unk[96 - 4];
-    C_00863410() {}
-    virtual ~C_00863410();
+    EnmMoleCannon_CStateSpawn() {}
+    virtual ~EnmMoleCannon_CStateSpawn();
 };
 struct C_008621C0 {
     long use_count_;
@@ -4062,10 +4062,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00863630 : C_008621C0 {
-    C_00863410* px_;
-    C_00863630(C_00863410* p) : px_(p) {}
-    virtual ~C_00863630();
+struct boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateSpawn : C_008621C0 {
+    EnmMoleCannon_CStateSpawn* px_;
+    boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateSpawn(EnmMoleCannon_CStateSpawn* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateSpawn();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -4074,12 +4074,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00863410* p, C_00863410* q);
+void func_008D2760(void* pn, EnmMoleCannon_CStateSpawn* p, EnmMoleCannon_CStateSpawn* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00863410* p) : pi_(0) {
-        pi_ = new C_00863630(p);
+    UnkSharedCount(EnmMoleCannon_CStateSpawn* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateSpawn(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -4087,12 +4087,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00863410* px;
+    EnmMoleCannon_CStateSpawn* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00863410* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmMoleCannon_CStateSpawn* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008EE370() {
-    return UnkSharedPtr(new C_00863410());
+    return UnkSharedPtr(new EnmMoleCannon_CStateSpawn());
 }
 #endif
 
@@ -4112,14 +4112,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00863320 : CC_00163E30 {
-    C_00863320() {}
-    virtual ~C_00863320();
+struct CStateMachine_EnmMoleCannon_CState : CC_00163E30 {
+    CStateMachine_EnmMoleCannon_CState() {}
+    virtual ~CStateMachine_EnmMoleCannon_CState();
 };
-struct C_008633E0 : C_00863320 {
+struct EnmMoleCannon_CStateSpawnIdle : CStateMachine_EnmMoleCannon_CState {
     u8 unk[96 - 4];
-    C_008633E0() {}
-    virtual ~C_008633E0();
+    EnmMoleCannon_CStateSpawnIdle() {}
+    virtual ~EnmMoleCannon_CStateSpawnIdle();
 };
 struct C_008621C0 {
     long use_count_;
@@ -4127,10 +4127,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00863610 : C_008621C0 {
-    C_008633E0* px_;
-    C_00863610(C_008633E0* p) : px_(p) {}
-    virtual ~C_00863610();
+struct boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateSpawnIdle : C_008621C0 {
+    EnmMoleCannon_CStateSpawnIdle* px_;
+    boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateSpawnIdle(EnmMoleCannon_CStateSpawnIdle* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateSpawnIdle();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -4139,12 +4139,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_008633E0* p, C_008633E0* q);
+void func_008D2760(void* pn, EnmMoleCannon_CStateSpawnIdle* p, EnmMoleCannon_CStateSpawnIdle* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_008633E0* p) : pi_(0) {
-        pi_ = new C_00863610(p);
+    UnkSharedCount(EnmMoleCannon_CStateSpawnIdle* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateSpawnIdle(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -4152,12 +4152,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_008633E0* px;
+    EnmMoleCannon_CStateSpawnIdle* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008633E0* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmMoleCannon_CStateSpawnIdle* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008EE4F0() {
-    return UnkSharedPtr(new C_008633E0());
+    return UnkSharedPtr(new EnmMoleCannon_CStateSpawnIdle());
 }
 #endif
 
@@ -4177,14 +4177,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00863320 : CC_00163E30 {
-    C_00863320() {}
-    virtual ~C_00863320();
+struct CStateMachine_EnmMoleCannon_CState : CC_00163E30 {
+    CStateMachine_EnmMoleCannon_CState() {}
+    virtual ~CStateMachine_EnmMoleCannon_CState();
 };
-struct C_008633B0 : C_00863320 {
+struct EnmMoleCannon_CStateAttack : CStateMachine_EnmMoleCannon_CState {
     u8 unk[108 - 4];
-    C_008633B0() {}
-    virtual ~C_008633B0();
+    EnmMoleCannon_CStateAttack() {}
+    virtual ~EnmMoleCannon_CStateAttack();
 };
 struct C_008621C0 {
     long use_count_;
@@ -4192,10 +4192,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_008635F0 : C_008621C0 {
-    C_008633B0* px_;
-    C_008635F0(C_008633B0* p) : px_(p) {}
-    virtual ~C_008635F0();
+struct boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateAttack : C_008621C0 {
+    EnmMoleCannon_CStateAttack* px_;
+    boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateAttack(EnmMoleCannon_CStateAttack* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateAttack();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -4204,12 +4204,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_008633B0* p, C_008633B0* q);
+void func_008D2760(void* pn, EnmMoleCannon_CStateAttack* p, EnmMoleCannon_CStateAttack* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_008633B0* p) : pi_(0) {
-        pi_ = new C_008635F0(p);
+    UnkSharedCount(EnmMoleCannon_CStateAttack* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateAttack(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -4217,12 +4217,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_008633B0* px;
+    EnmMoleCannon_CStateAttack* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008633B0* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmMoleCannon_CStateAttack* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008EE670() {
-    return UnkSharedPtr(new C_008633B0());
+    return UnkSharedPtr(new EnmMoleCannon_CStateAttack());
 }
 #endif
 
@@ -4242,14 +4242,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00863320 : CC_00163E30 {
-    C_00863320() {}
-    virtual ~C_00863320();
+struct CStateMachine_EnmMoleCannon_CState : CC_00163E30 {
+    CStateMachine_EnmMoleCannon_CState() {}
+    virtual ~CStateMachine_EnmMoleCannon_CState();
 };
-struct C_00863380 : C_00863320 {
+struct EnmMoleCannon_CStateDamage : CStateMachine_EnmMoleCannon_CState {
     u8 unk[96 - 4];
-    C_00863380() {}
-    virtual ~C_00863380();
+    EnmMoleCannon_CStateDamage() {}
+    virtual ~EnmMoleCannon_CStateDamage();
 };
 struct C_008621C0 {
     long use_count_;
@@ -4257,10 +4257,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_008635D0 : C_008621C0 {
-    C_00863380* px_;
-    C_008635D0(C_00863380* p) : px_(p) {}
-    virtual ~C_008635D0();
+struct boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateDamage : C_008621C0 {
+    EnmMoleCannon_CStateDamage* px_;
+    boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateDamage(EnmMoleCannon_CStateDamage* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateDamage();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -4269,12 +4269,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00863380* p, C_00863380* q);
+void func_008D2760(void* pn, EnmMoleCannon_CStateDamage* p, EnmMoleCannon_CStateDamage* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00863380* p) : pi_(0) {
-        pi_ = new C_008635D0(p);
+    UnkSharedCount(EnmMoleCannon_CStateDamage* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateDamage(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -4282,12 +4282,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00863380* px;
+    EnmMoleCannon_CStateDamage* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00863380* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmMoleCannon_CStateDamage* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008EE7F0() {
-    return UnkSharedPtr(new C_00863380());
+    return UnkSharedPtr(new EnmMoleCannon_CStateDamage());
 }
 #endif
 
@@ -4307,14 +4307,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00863320 : CC_00163E30 {
-    C_00863320() {}
-    virtual ~C_00863320();
+struct CStateMachine_EnmMoleCannon_CState : CC_00163E30 {
+    CStateMachine_EnmMoleCannon_CState() {}
+    virtual ~CStateMachine_EnmMoleCannon_CState();
 };
-struct C_00863350 : C_00863320 {
+struct EnmMoleCannon_CStateOverheat : CStateMachine_EnmMoleCannon_CState {
     u8 unk[96 - 4];
-    C_00863350() {}
-    virtual ~C_00863350();
+    EnmMoleCannon_CStateOverheat() {}
+    virtual ~EnmMoleCannon_CStateOverheat();
 };
 struct C_008621C0 {
     long use_count_;
@@ -4322,10 +4322,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_008635B0 : C_008621C0 {
-    C_00863350* px_;
-    C_008635B0(C_00863350* p) : px_(p) {}
-    virtual ~C_008635B0();
+struct boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateOverheat : C_008621C0 {
+    EnmMoleCannon_CStateOverheat* px_;
+    boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateOverheat(EnmMoleCannon_CStateOverheat* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateOverheat();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -4334,12 +4334,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00863350* p, C_00863350* q);
+void func_008D2760(void* pn, EnmMoleCannon_CStateOverheat* p, EnmMoleCannon_CStateOverheat* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00863350* p) : pi_(0) {
-        pi_ = new C_008635B0(p);
+    UnkSharedCount(EnmMoleCannon_CStateOverheat* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateOverheat(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -4347,12 +4347,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00863350* px;
+    EnmMoleCannon_CStateOverheat* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00863350* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmMoleCannon_CStateOverheat* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008EE970() {
-    return UnkSharedPtr(new C_00863350());
+    return UnkSharedPtr(new EnmMoleCannon_CStateOverheat());
 }
 #endif
 
@@ -4372,14 +4372,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00863320 : CC_00163E30 {
-    C_00863320() {}
-    virtual ~C_00863320();
+struct CStateMachine_EnmMoleCannon_CState : CC_00163E30 {
+    CStateMachine_EnmMoleCannon_CState() {}
+    virtual ~CStateMachine_EnmMoleCannon_CState();
 };
-struct C_008632F0 : C_00863320 {
+struct EnmMoleCannon_CStateHide : CStateMachine_EnmMoleCannon_CState {
     u8 unk[96 - 4];
-    C_008632F0() {}
-    virtual ~C_008632F0();
+    EnmMoleCannon_CStateHide() {}
+    virtual ~EnmMoleCannon_CStateHide();
 };
 struct C_008621C0 {
     long use_count_;
@@ -4387,10 +4387,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00863590 : C_008621C0 {
-    C_008632F0* px_;
-    C_00863590(C_008632F0* p) : px_(p) {}
-    virtual ~C_00863590();
+struct boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateHide : C_008621C0 {
+    EnmMoleCannon_CStateHide* px_;
+    boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateHide(EnmMoleCannon_CStateHide* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateHide();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -4399,12 +4399,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_008632F0* p, C_008632F0* q);
+void func_008D2760(void* pn, EnmMoleCannon_CStateHide* p, EnmMoleCannon_CStateHide* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_008632F0* p) : pi_(0) {
-        pi_ = new C_00863590(p);
+    UnkSharedCount(EnmMoleCannon_CStateHide* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmMoleCannon_CStateHide(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -4412,12 +4412,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_008632F0* px;
+    EnmMoleCannon_CStateHide* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008632F0* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmMoleCannon_CStateHide* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008EEAF0() {
-    return UnkSharedPtr(new C_008632F0());
+    return UnkSharedPtr(new EnmMoleCannon_CStateHide());
 }
 #endif
 
@@ -4437,14 +4437,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00863870 : CC_00163E30 {
-    C_00863870() {}
-    virtual ~C_00863870();
+struct CStateMachine_EnmEggFighterNormal_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterNormal_CState() {}
+    virtual ~CStateMachine_EnmEggFighterNormal_CState();
 };
-struct C_00863AE0 : C_00863870 {
+struct EnmEggFighterNormal_CStateStandby : CStateMachine_EnmEggFighterNormal_CState {
     u8 unk[92 - 4];
-    C_00863AE0() {}
-    virtual ~C_00863AE0();
+    EnmEggFighterNormal_CStateStandby() {}
+    virtual ~EnmEggFighterNormal_CStateStandby();
 };
 struct C_008621C0 {
     long use_count_;
@@ -4452,10 +4452,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00863D90 : C_008621C0 {
-    C_00863AE0* px_;
-    C_00863D90(C_00863AE0* p) : px_(p) {}
-    virtual ~C_00863D90();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateStandby : C_008621C0 {
+    EnmEggFighterNormal_CStateStandby* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateStandby(EnmEggFighterNormal_CStateStandby* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateStandby();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -4464,12 +4464,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00863AE0* p, C_00863AE0* q);
+void func_008D2760(void* pn, EnmEggFighterNormal_CStateStandby* p, EnmEggFighterNormal_CStateStandby* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00863AE0* p) : pi_(0) {
-        pi_ = new C_00863D90(p);
+    UnkSharedCount(EnmEggFighterNormal_CStateStandby* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateStandby(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -4477,12 +4477,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00863AE0* px;
+    EnmEggFighterNormal_CStateStandby* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00863AE0* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterNormal_CStateStandby* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008F8750() {
-    return UnkSharedPtr(new C_00863AE0());
+    return UnkSharedPtr(new EnmEggFighterNormal_CStateStandby());
 }
 #endif
 
@@ -4502,14 +4502,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00863870 : CC_00163E30 {
-    C_00863870() {}
-    virtual ~C_00863870();
+struct CStateMachine_EnmEggFighterNormal_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterNormal_CState() {}
+    virtual ~CStateMachine_EnmEggFighterNormal_CState();
 };
-struct C_00863AB0 : C_00863870 {
+struct EnmEggFighterNormal_CStateIdle : CStateMachine_EnmEggFighterNormal_CState {
     u8 unk[92 - 4];
-    C_00863AB0() {}
-    virtual ~C_00863AB0();
+    EnmEggFighterNormal_CStateIdle() {}
+    virtual ~EnmEggFighterNormal_CStateIdle();
 };
 struct C_008621C0 {
     long use_count_;
@@ -4517,10 +4517,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00863D70 : C_008621C0 {
-    C_00863AB0* px_;
-    C_00863D70(C_00863AB0* p) : px_(p) {}
-    virtual ~C_00863D70();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateIdle : C_008621C0 {
+    EnmEggFighterNormal_CStateIdle* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateIdle(EnmEggFighterNormal_CStateIdle* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateIdle();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -4529,12 +4529,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00863AB0* p, C_00863AB0* q);
+void func_008D2760(void* pn, EnmEggFighterNormal_CStateIdle* p, EnmEggFighterNormal_CStateIdle* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00863AB0* p) : pi_(0) {
-        pi_ = new C_00863D70(p);
+    UnkSharedCount(EnmEggFighterNormal_CStateIdle* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateIdle(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -4542,12 +4542,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00863AB0* px;
+    EnmEggFighterNormal_CStateIdle* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00863AB0* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterNormal_CStateIdle* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008F88D0() {
-    return UnkSharedPtr(new C_00863AB0());
+    return UnkSharedPtr(new EnmEggFighterNormal_CStateIdle());
 }
 #endif
 
@@ -4567,14 +4567,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00863870 : CC_00163E30 {
-    C_00863870() {}
-    virtual ~C_00863870();
+struct CStateMachine_EnmEggFighterNormal_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterNormal_CState() {}
+    virtual ~CStateMachine_EnmEggFighterNormal_CState();
 };
-struct C_00863960 : C_00863870 {
+struct EnmEggFighterNormal_CStateSeek : CStateMachine_EnmEggFighterNormal_CState {
     u8 unk[92 - 4];
-    C_00863960() {}
-    virtual ~C_00863960();
+    EnmEggFighterNormal_CStateSeek() {}
+    virtual ~EnmEggFighterNormal_CStateSeek();
 };
 struct C_008621C0 {
     long use_count_;
@@ -4582,10 +4582,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00863CB0 : C_008621C0 {
-    C_00863960* px_;
-    C_00863CB0(C_00863960* p) : px_(p) {}
-    virtual ~C_00863CB0();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateSeek : C_008621C0 {
+    EnmEggFighterNormal_CStateSeek* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateSeek(EnmEggFighterNormal_CStateSeek* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateSeek();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -4594,12 +4594,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00863960* p, C_00863960* q);
+void func_008D2760(void* pn, EnmEggFighterNormal_CStateSeek* p, EnmEggFighterNormal_CStateSeek* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00863960* p) : pi_(0) {
-        pi_ = new C_00863CB0(p);
+    UnkSharedCount(EnmEggFighterNormal_CStateSeek* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateSeek(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -4607,12 +4607,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00863960* px;
+    EnmEggFighterNormal_CStateSeek* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00863960* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterNormal_CStateSeek* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008F9270() {
-    return UnkSharedPtr(new C_00863960());
+    return UnkSharedPtr(new EnmEggFighterNormal_CStateSeek());
 }
 #endif
 
@@ -4632,14 +4632,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00863870 : CC_00163E30 {
-    C_00863870() {}
-    virtual ~C_00863870();
+struct CStateMachine_EnmEggFighterNormal_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterNormal_CState() {}
+    virtual ~CStateMachine_EnmEggFighterNormal_CState();
 };
-struct C_00863900 : C_00863870 {
+struct EnmEggFighterNormal_CStateAttack : CStateMachine_EnmEggFighterNormal_CState {
     u8 unk[100 - 4];
-    C_00863900() {}
-    virtual ~C_00863900();
+    EnmEggFighterNormal_CStateAttack() {}
+    virtual ~EnmEggFighterNormal_CStateAttack();
 };
 struct C_008621C0 {
     long use_count_;
@@ -4647,10 +4647,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00863C70 : C_008621C0 {
-    C_00863900* px_;
-    C_00863C70(C_00863900* p) : px_(p) {}
-    virtual ~C_00863C70();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateAttack : C_008621C0 {
+    EnmEggFighterNormal_CStateAttack* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateAttack(EnmEggFighterNormal_CStateAttack* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateAttack();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -4659,12 +4659,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00863900* p, C_00863900* q);
+void func_008D2760(void* pn, EnmEggFighterNormal_CStateAttack* p, EnmEggFighterNormal_CStateAttack* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00863900* p) : pi_(0) {
-        pi_ = new C_00863C70(p);
+    UnkSharedCount(EnmEggFighterNormal_CStateAttack* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateAttack(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -4672,12 +4672,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00863900* px;
+    EnmEggFighterNormal_CStateAttack* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00863900* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterNormal_CStateAttack* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008F9580() {
-    return UnkSharedPtr(new C_00863900());
+    return UnkSharedPtr(new EnmEggFighterNormal_CStateAttack());
 }
 #endif
 
@@ -4697,14 +4697,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00863870 : CC_00163E30 {
-    C_00863870() {}
-    virtual ~C_00863870();
+struct CStateMachine_EnmEggFighterNormal_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterNormal_CState() {}
+    virtual ~CStateMachine_EnmEggFighterNormal_CState();
 };
-struct C_008638D0 : C_00863870 {
+struct EnmEggFighterNormal_CStateAttackEndWait : CStateMachine_EnmEggFighterNormal_CState {
     u8 unk[92 - 4];
-    C_008638D0() {}
-    virtual ~C_008638D0();
+    EnmEggFighterNormal_CStateAttackEndWait() {}
+    virtual ~EnmEggFighterNormal_CStateAttackEndWait();
 };
 struct C_008621C0 {
     long use_count_;
@@ -4712,10 +4712,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00863C50 : C_008621C0 {
-    C_008638D0* px_;
-    C_00863C50(C_008638D0* p) : px_(p) {}
-    virtual ~C_00863C50();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateAttackEndWait : C_008621C0 {
+    EnmEggFighterNormal_CStateAttackEndWait* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateAttackEndWait(EnmEggFighterNormal_CStateAttackEndWait* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateAttackEndWait();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -4724,12 +4724,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_008638D0* p, C_008638D0* q);
+void func_008D2760(void* pn, EnmEggFighterNormal_CStateAttackEndWait* p, EnmEggFighterNormal_CStateAttackEndWait* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_008638D0* p) : pi_(0) {
-        pi_ = new C_00863C50(p);
+    UnkSharedCount(EnmEggFighterNormal_CStateAttackEndWait* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateAttackEndWait(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -4737,12 +4737,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_008638D0* px;
+    EnmEggFighterNormal_CStateAttackEndWait* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008638D0* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterNormal_CStateAttackEndWait* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008F9700() {
-    return UnkSharedPtr(new C_008638D0());
+    return UnkSharedPtr(new EnmEggFighterNormal_CStateAttackEndWait());
 }
 #endif
 
@@ -4762,14 +4762,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00863870 : CC_00163E30 {
-    C_00863870() {}
-    virtual ~C_00863870();
+struct CStateMachine_EnmEggFighterNormal_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterNormal_CState() {}
+    virtual ~CStateMachine_EnmEggFighterNormal_CState();
 };
-struct C_00863840 : C_00863870 {
+struct EnmEggFighterNormal_CStateBlowEnd : CStateMachine_EnmEggFighterNormal_CState {
     u8 unk[92 - 4];
-    C_00863840() {}
-    virtual ~C_00863840();
+    EnmEggFighterNormal_CStateBlowEnd() {}
+    virtual ~EnmEggFighterNormal_CStateBlowEnd();
 };
 struct C_008621C0 {
     long use_count_;
@@ -4777,10 +4777,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00863C10 : C_008621C0 {
-    C_00863840* px_;
-    C_00863C10(C_00863840* p) : px_(p) {}
-    virtual ~C_00863C10();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateBlowEnd : C_008621C0 {
+    EnmEggFighterNormal_CStateBlowEnd* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateBlowEnd(EnmEggFighterNormal_CStateBlowEnd* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateBlowEnd();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -4789,12 +4789,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00863840* p, C_00863840* q);
+void func_008D2760(void* pn, EnmEggFighterNormal_CStateBlowEnd* p, EnmEggFighterNormal_CStateBlowEnd* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00863840* p) : pi_(0) {
-        pi_ = new C_00863C10(p);
+    UnkSharedCount(EnmEggFighterNormal_CStateBlowEnd* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateBlowEnd(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -4802,12 +4802,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00863840* px;
+    EnmEggFighterNormal_CStateBlowEnd* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00863840* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterNormal_CStateBlowEnd* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008F9A10() {
-    return UnkSharedPtr(new C_00863840());
+    return UnkSharedPtr(new EnmEggFighterNormal_CStateBlowEnd());
 }
 #endif
 
@@ -4827,14 +4827,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00863DF0 : CC_00163E30 {
-    C_00863DF0() {}
-    virtual ~C_00863DF0();
+struct CStateMachine_EnmEggFighterShield_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterShield_CState() {}
+    virtual ~CStateMachine_EnmEggFighterShield_CState();
 };
-struct C_008640F0 : C_00863DF0 {
+struct EnmEggFighterShield_CStateStandby : CStateMachine_EnmEggFighterShield_CState {
     u8 unk[92 - 4];
-    C_008640F0() {}
-    virtual ~C_008640F0();
+    EnmEggFighterShield_CStateStandby() {}
+    virtual ~EnmEggFighterShield_CStateStandby();
 };
 struct C_008621C0 {
     long use_count_;
@@ -4842,10 +4842,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00864430 : C_008621C0 {
-    C_008640F0* px_;
-    C_00864430(C_008640F0* p) : px_(p) {}
-    virtual ~C_00864430();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateStandby : C_008621C0 {
+    EnmEggFighterShield_CStateStandby* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateStandby(EnmEggFighterShield_CStateStandby* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateStandby();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -4854,12 +4854,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_008640F0* p, C_008640F0* q);
+void func_008D2760(void* pn, EnmEggFighterShield_CStateStandby* p, EnmEggFighterShield_CStateStandby* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_008640F0* p) : pi_(0) {
-        pi_ = new C_00864430(p);
+    UnkSharedCount(EnmEggFighterShield_CStateStandby* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateStandby(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -4867,12 +4867,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_008640F0* px;
+    EnmEggFighterShield_CStateStandby* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008640F0* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterShield_CStateStandby* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008FFB60() {
-    return UnkSharedPtr(new C_008640F0());
+    return UnkSharedPtr(new EnmEggFighterShield_CStateStandby());
 }
 #endif
 
@@ -4892,14 +4892,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00863DF0 : CC_00163E30 {
-    C_00863DF0() {}
-    virtual ~C_00863DF0();
+struct CStateMachine_EnmEggFighterShield_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterShield_CState() {}
+    virtual ~CStateMachine_EnmEggFighterShield_CState();
 };
-struct C_008640C0 : C_00863DF0 {
+struct EnmEggFighterShield_CStateIdle : CStateMachine_EnmEggFighterShield_CState {
     u8 unk[92 - 4];
-    C_008640C0() {}
-    virtual ~C_008640C0();
+    EnmEggFighterShield_CStateIdle() {}
+    virtual ~EnmEggFighterShield_CStateIdle();
 };
 struct C_008621C0 {
     long use_count_;
@@ -4907,10 +4907,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00864410 : C_008621C0 {
-    C_008640C0* px_;
-    C_00864410(C_008640C0* p) : px_(p) {}
-    virtual ~C_00864410();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateIdle : C_008621C0 {
+    EnmEggFighterShield_CStateIdle* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateIdle(EnmEggFighterShield_CStateIdle* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateIdle();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -4919,12 +4919,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_008640C0* p, C_008640C0* q);
+void func_008D2760(void* pn, EnmEggFighterShield_CStateIdle* p, EnmEggFighterShield_CStateIdle* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_008640C0* p) : pi_(0) {
-        pi_ = new C_00864410(p);
+    UnkSharedCount(EnmEggFighterShield_CStateIdle* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateIdle(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -4932,12 +4932,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_008640C0* px;
+    EnmEggFighterShield_CStateIdle* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008640C0* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterShield_CStateIdle* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008FFCE0() {
-    return UnkSharedPtr(new C_008640C0());
+    return UnkSharedPtr(new EnmEggFighterShield_CStateIdle());
 }
 #endif
 
@@ -4957,14 +4957,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00863DF0 : CC_00163E30 {
-    C_00863DF0() {}
-    virtual ~C_00863DF0();
+struct CStateMachine_EnmEggFighterShield_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterShield_CState() {}
+    virtual ~CStateMachine_EnmEggFighterShield_CState();
 };
-struct C_00863F70 : C_00863DF0 {
+struct EnmEggFighterShield_CStateSeek : CStateMachine_EnmEggFighterShield_CState {
     u8 unk[92 - 4];
-    C_00863F70() {}
-    virtual ~C_00863F70();
+    EnmEggFighterShield_CStateSeek() {}
+    virtual ~EnmEggFighterShield_CStateSeek();
 };
 struct C_008621C0 {
     long use_count_;
@@ -4972,10 +4972,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00864350 : C_008621C0 {
-    C_00863F70* px_;
-    C_00864350(C_00863F70* p) : px_(p) {}
-    virtual ~C_00864350();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateSeek : C_008621C0 {
+    EnmEggFighterShield_CStateSeek* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateSeek(EnmEggFighterShield_CStateSeek* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateSeek();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -4984,12 +4984,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00863F70* p, C_00863F70* q);
+void func_008D2760(void* pn, EnmEggFighterShield_CStateSeek* p, EnmEggFighterShield_CStateSeek* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00863F70* p) : pi_(0) {
-        pi_ = new C_00864350(p);
+    UnkSharedCount(EnmEggFighterShield_CStateSeek* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateSeek(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -4997,12 +4997,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00863F70* px;
+    EnmEggFighterShield_CStateSeek* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00863F70* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterShield_CStateSeek* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00900680() {
-    return UnkSharedPtr(new C_00863F70());
+    return UnkSharedPtr(new EnmEggFighterShield_CStateSeek());
 }
 #endif
 
@@ -5022,14 +5022,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00863DF0 : CC_00163E30 {
-    C_00863DF0() {}
-    virtual ~C_00863DF0();
+struct CStateMachine_EnmEggFighterShield_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterShield_CState() {}
+    virtual ~CStateMachine_EnmEggFighterShield_CState();
 };
-struct C_00863F10 : C_00863DF0 {
+struct EnmEggFighterShield_CStateAttack : CStateMachine_EnmEggFighterShield_CState {
     u8 unk[100 - 4];
-    C_00863F10() {}
-    virtual ~C_00863F10();
+    EnmEggFighterShield_CStateAttack() {}
+    virtual ~EnmEggFighterShield_CStateAttack();
 };
 struct C_008621C0 {
     long use_count_;
@@ -5037,10 +5037,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00864310 : C_008621C0 {
-    C_00863F10* px_;
-    C_00864310(C_00863F10* p) : px_(p) {}
-    virtual ~C_00864310();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateAttack : C_008621C0 {
+    EnmEggFighterShield_CStateAttack* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateAttack(EnmEggFighterShield_CStateAttack* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateAttack();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -5049,12 +5049,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00863F10* p, C_00863F10* q);
+void func_008D2760(void* pn, EnmEggFighterShield_CStateAttack* p, EnmEggFighterShield_CStateAttack* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00863F10* p) : pi_(0) {
-        pi_ = new C_00864310(p);
+    UnkSharedCount(EnmEggFighterShield_CStateAttack* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateAttack(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -5062,12 +5062,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00863F10* px;
+    EnmEggFighterShield_CStateAttack* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00863F10* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterShield_CStateAttack* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00900990() {
-    return UnkSharedPtr(new C_00863F10());
+    return UnkSharedPtr(new EnmEggFighterShield_CStateAttack());
 }
 #endif
 
@@ -5087,14 +5087,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00863DF0 : CC_00163E30 {
-    C_00863DF0() {}
-    virtual ~C_00863DF0();
+struct CStateMachine_EnmEggFighterShield_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterShield_CState() {}
+    virtual ~CStateMachine_EnmEggFighterShield_CState();
 };
-struct C_00863EE0 : C_00863DF0 {
+struct EnmEggFighterShield_CStateAttackEndWait : CStateMachine_EnmEggFighterShield_CState {
     u8 unk[92 - 4];
-    C_00863EE0() {}
-    virtual ~C_00863EE0();
+    EnmEggFighterShield_CStateAttackEndWait() {}
+    virtual ~EnmEggFighterShield_CStateAttackEndWait();
 };
 struct C_008621C0 {
     long use_count_;
@@ -5102,10 +5102,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_008642F0 : C_008621C0 {
-    C_00863EE0* px_;
-    C_008642F0(C_00863EE0* p) : px_(p) {}
-    virtual ~C_008642F0();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateAttackEndWait : C_008621C0 {
+    EnmEggFighterShield_CStateAttackEndWait* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateAttackEndWait(EnmEggFighterShield_CStateAttackEndWait* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateAttackEndWait();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -5114,12 +5114,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00863EE0* p, C_00863EE0* q);
+void func_008D2760(void* pn, EnmEggFighterShield_CStateAttackEndWait* p, EnmEggFighterShield_CStateAttackEndWait* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00863EE0* p) : pi_(0) {
-        pi_ = new C_008642F0(p);
+    UnkSharedCount(EnmEggFighterShield_CStateAttackEndWait* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateAttackEndWait(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -5127,12 +5127,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00863EE0* px;
+    EnmEggFighterShield_CStateAttackEndWait* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00863EE0* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterShield_CStateAttackEndWait* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00900B10() {
-    return UnkSharedPtr(new C_00863EE0());
+    return UnkSharedPtr(new EnmEggFighterShield_CStateAttackEndWait());
 }
 #endif
 
@@ -5152,14 +5152,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00863DF0 : CC_00163E30 {
-    C_00863DF0() {}
-    virtual ~C_00863DF0();
+struct CStateMachine_EnmEggFighterShield_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterShield_CState() {}
+    virtual ~CStateMachine_EnmEggFighterShield_CState();
 };
-struct C_00863EB0 : C_00863DF0 {
+struct EnmEggFighterShield_CStateGuard : CStateMachine_EnmEggFighterShield_CState {
     u8 unk[96 - 4];
-    C_00863EB0() {}
-    virtual ~C_00863EB0();
+    EnmEggFighterShield_CStateGuard() {}
+    virtual ~EnmEggFighterShield_CStateGuard();
 };
 struct C_008621C0 {
     long use_count_;
@@ -5167,10 +5167,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_008642D0 : C_008621C0 {
-    C_00863EB0* px_;
-    C_008642D0(C_00863EB0* p) : px_(p) {}
-    virtual ~C_008642D0();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateGuard : C_008621C0 {
+    EnmEggFighterShield_CStateGuard* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateGuard(EnmEggFighterShield_CStateGuard* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateGuard();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -5179,12 +5179,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00863EB0* p, C_00863EB0* q);
+void func_008D2760(void* pn, EnmEggFighterShield_CStateGuard* p, EnmEggFighterShield_CStateGuard* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00863EB0* p) : pi_(0) {
-        pi_ = new C_008642D0(p);
+    UnkSharedCount(EnmEggFighterShield_CStateGuard* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateGuard(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -5192,12 +5192,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00863EB0* px;
+    EnmEggFighterShield_CStateGuard* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00863EB0* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterShield_CStateGuard* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00900C90() {
-    return UnkSharedPtr(new C_00863EB0());
+    return UnkSharedPtr(new EnmEggFighterShield_CStateGuard());
 }
 #endif
 
@@ -5217,14 +5217,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00863DF0 : CC_00163E30 {
-    C_00863DF0() {}
-    virtual ~C_00863DF0();
+struct CStateMachine_EnmEggFighterShield_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterShield_CState() {}
+    virtual ~CStateMachine_EnmEggFighterShield_CState();
 };
-struct C_00863E80 : C_00863DF0 {
+struct EnmEggFighterShield_CStateGuardIdle : CStateMachine_EnmEggFighterShield_CState {
     u8 unk[92 - 4];
-    C_00863E80() {}
-    virtual ~C_00863E80();
+    EnmEggFighterShield_CStateGuardIdle() {}
+    virtual ~EnmEggFighterShield_CStateGuardIdle();
 };
 struct C_008621C0 {
     long use_count_;
@@ -5232,10 +5232,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_008642B0 : C_008621C0 {
-    C_00863E80* px_;
-    C_008642B0(C_00863E80* p) : px_(p) {}
-    virtual ~C_008642B0();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateGuardIdle : C_008621C0 {
+    EnmEggFighterShield_CStateGuardIdle* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateGuardIdle(EnmEggFighterShield_CStateGuardIdle* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateGuardIdle();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -5244,12 +5244,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00863E80* p, C_00863E80* q);
+void func_008D2760(void* pn, EnmEggFighterShield_CStateGuardIdle* p, EnmEggFighterShield_CStateGuardIdle* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00863E80* p) : pi_(0) {
-        pi_ = new C_008642B0(p);
+    UnkSharedCount(EnmEggFighterShield_CStateGuardIdle* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateGuardIdle(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -5257,12 +5257,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00863E80* px;
+    EnmEggFighterShield_CStateGuardIdle* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00863E80* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterShield_CStateGuardIdle* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00900E10() {
-    return UnkSharedPtr(new C_00863E80());
+    return UnkSharedPtr(new EnmEggFighterShield_CStateGuardIdle());
 }
 #endif
 
@@ -5282,14 +5282,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00863DF0 : CC_00163E30 {
-    C_00863DF0() {}
-    virtual ~C_00863DF0();
+struct CStateMachine_EnmEggFighterShield_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterShield_CState() {}
+    virtual ~CStateMachine_EnmEggFighterShield_CState();
 };
-struct C_00863E50 : C_00863DF0 {
+struct EnmEggFighterShield_CStateDamage : CStateMachine_EnmEggFighterShield_CState {
     u8 unk[92 - 4];
-    C_00863E50() {}
-    virtual ~C_00863E50();
+    EnmEggFighterShield_CStateDamage() {}
+    virtual ~EnmEggFighterShield_CStateDamage();
 };
 struct C_008621C0 {
     long use_count_;
@@ -5297,10 +5297,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00864290 : C_008621C0 {
-    C_00863E50* px_;
-    C_00864290(C_00863E50* p) : px_(p) {}
-    virtual ~C_00864290();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateDamage : C_008621C0 {
+    EnmEggFighterShield_CStateDamage* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateDamage(EnmEggFighterShield_CStateDamage* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateDamage();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -5309,12 +5309,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00863E50* p, C_00863E50* q);
+void func_008D2760(void* pn, EnmEggFighterShield_CStateDamage* p, EnmEggFighterShield_CStateDamage* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00863E50* p) : pi_(0) {
-        pi_ = new C_00864290(p);
+    UnkSharedCount(EnmEggFighterShield_CStateDamage* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateDamage(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -5322,12 +5322,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00863E50* px;
+    EnmEggFighterShield_CStateDamage* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00863E50* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterShield_CStateDamage* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00900F90() {
-    return UnkSharedPtr(new C_00863E50());
+    return UnkSharedPtr(new EnmEggFighterShield_CStateDamage());
 }
 #endif
 
@@ -5347,14 +5347,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00863DF0 : CC_00163E30 {
-    C_00863DF0() {}
-    virtual ~C_00863DF0();
+struct CStateMachine_EnmEggFighterShield_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterShield_CState() {}
+    virtual ~CStateMachine_EnmEggFighterShield_CState();
 };
-struct C_00863DC0 : C_00863DF0 {
+struct EnmEggFighterShield_CStateBlowEnd : CStateMachine_EnmEggFighterShield_CState {
     u8 unk[92 - 4];
-    C_00863DC0() {}
-    virtual ~C_00863DC0();
+    EnmEggFighterShield_CStateBlowEnd() {}
+    virtual ~EnmEggFighterShield_CStateBlowEnd();
 };
 struct C_008621C0 {
     long use_count_;
@@ -5362,10 +5362,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00864250 : C_008621C0 {
-    C_00863DC0* px_;
-    C_00864250(C_00863DC0* p) : px_(p) {}
-    virtual ~C_00864250();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateBlowEnd : C_008621C0 {
+    EnmEggFighterShield_CStateBlowEnd* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateBlowEnd(EnmEggFighterShield_CStateBlowEnd* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateBlowEnd();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -5374,12 +5374,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00863DC0* p, C_00863DC0* q);
+void func_008D2760(void* pn, EnmEggFighterShield_CStateBlowEnd* p, EnmEggFighterShield_CStateBlowEnd* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00863DC0* p) : pi_(0) {
-        pi_ = new C_00864250(p);
+    UnkSharedCount(EnmEggFighterShield_CStateBlowEnd* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateBlowEnd(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -5387,12 +5387,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00863DC0* px;
+    EnmEggFighterShield_CStateBlowEnd* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00863DC0* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterShield_CStateBlowEnd* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_009012A0() {
-    return UnkSharedPtr(new C_00863DC0());
+    return UnkSharedPtr(new EnmEggFighterShield_CStateBlowEnd());
 }
 #endif
 
@@ -5412,14 +5412,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008644C0 : CC_00163E30 {
-    C_008644C0() {}
-    virtual ~C_008644C0();
+struct CStateMachine_EnmEggFighterSpring_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterSpring_CState() {}
+    virtual ~CStateMachine_EnmEggFighterSpring_CState();
 };
-struct C_008646A0 : C_008644C0 {
+struct EnmEggFighterSpring_CStateStandby : CStateMachine_EnmEggFighterSpring_CState {
     u8 unk[92 - 4];
-    C_008646A0() {}
-    virtual ~C_008646A0();
+    EnmEggFighterSpring_CStateStandby() {}
+    virtual ~EnmEggFighterSpring_CStateStandby();
 };
 struct C_008621C0 {
     long use_count_;
@@ -5427,10 +5427,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00864910 : C_008621C0 {
-    C_008646A0* px_;
-    C_00864910(C_008646A0* p) : px_(p) {}
-    virtual ~C_00864910();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateStandby : C_008621C0 {
+    EnmEggFighterSpring_CStateStandby* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateStandby(EnmEggFighterSpring_CStateStandby* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateStandby();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -5439,12 +5439,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_008646A0* p, C_008646A0* q);
+void func_008D2760(void* pn, EnmEggFighterSpring_CStateStandby* p, EnmEggFighterSpring_CStateStandby* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_008646A0* p) : pi_(0) {
-        pi_ = new C_00864910(p);
+    UnkSharedCount(EnmEggFighterSpring_CStateStandby* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateStandby(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -5452,12 +5452,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_008646A0* px;
+    EnmEggFighterSpring_CStateStandby* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008646A0* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterSpring_CStateStandby* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00905350() {
-    return UnkSharedPtr(new C_008646A0());
+    return UnkSharedPtr(new EnmEggFighterSpring_CStateStandby());
 }
 #endif
 
@@ -5477,14 +5477,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008644C0 : CC_00163E30 {
-    C_008644C0() {}
-    virtual ~C_008644C0();
+struct CStateMachine_EnmEggFighterSpring_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterSpring_CState() {}
+    virtual ~CStateMachine_EnmEggFighterSpring_CState();
 };
-struct C_00864670 : C_008644C0 {
+struct EnmEggFighterSpring_CStateIdle : CStateMachine_EnmEggFighterSpring_CState {
     u8 unk[92 - 4];
-    C_00864670() {}
-    virtual ~C_00864670();
+    EnmEggFighterSpring_CStateIdle() {}
+    virtual ~EnmEggFighterSpring_CStateIdle();
 };
 struct C_008621C0 {
     long use_count_;
@@ -5492,10 +5492,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_008648F0 : C_008621C0 {
-    C_00864670* px_;
-    C_008648F0(C_00864670* p) : px_(p) {}
-    virtual ~C_008648F0();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateIdle : C_008621C0 {
+    EnmEggFighterSpring_CStateIdle* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateIdle(EnmEggFighterSpring_CStateIdle* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateIdle();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -5504,12 +5504,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00864670* p, C_00864670* q);
+void func_008D2760(void* pn, EnmEggFighterSpring_CStateIdle* p, EnmEggFighterSpring_CStateIdle* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00864670* p) : pi_(0) {
-        pi_ = new C_008648F0(p);
+    UnkSharedCount(EnmEggFighterSpring_CStateIdle* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateIdle(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -5517,12 +5517,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00864670* px;
+    EnmEggFighterSpring_CStateIdle* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00864670* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterSpring_CStateIdle* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_009054D0() {
-    return UnkSharedPtr(new C_00864670());
+    return UnkSharedPtr(new EnmEggFighterSpring_CStateIdle());
 }
 #endif
 
@@ -5542,14 +5542,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008644C0 : CC_00163E30 {
-    C_008644C0() {}
-    virtual ~C_008644C0();
+struct CStateMachine_EnmEggFighterSpring_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterSpring_CState() {}
+    virtual ~CStateMachine_EnmEggFighterSpring_CState();
 };
-struct C_00864580 : C_008644C0 {
+struct EnmEggFighterSpring_CStateGuard : CStateMachine_EnmEggFighterSpring_CState {
     u8 unk[96 - 4];
-    C_00864580() {}
-    virtual ~C_00864580();
+    EnmEggFighterSpring_CStateGuard() {}
+    virtual ~EnmEggFighterSpring_CStateGuard();
 };
 struct C_008621C0 {
     long use_count_;
@@ -5557,10 +5557,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00864870 : C_008621C0 {
-    C_00864580* px_;
-    C_00864870(C_00864580* p) : px_(p) {}
-    virtual ~C_00864870();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateGuard : C_008621C0 {
+    EnmEggFighterSpring_CStateGuard* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateGuard(EnmEggFighterSpring_CStateGuard* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateGuard();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -5569,12 +5569,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00864580* p, C_00864580* q);
+void func_008D2760(void* pn, EnmEggFighterSpring_CStateGuard* p, EnmEggFighterSpring_CStateGuard* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00864580* p) : pi_(0) {
-        pi_ = new C_00864870(p);
+    UnkSharedCount(EnmEggFighterSpring_CStateGuard* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateGuard(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -5582,12 +5582,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00864580* px;
+    EnmEggFighterSpring_CStateGuard* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00864580* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterSpring_CStateGuard* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00905B30() {
-    return UnkSharedPtr(new C_00864580());
+    return UnkSharedPtr(new EnmEggFighterSpring_CStateGuard());
 }
 #endif
 
@@ -5607,14 +5607,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008644C0 : CC_00163E30 {
-    C_008644C0() {}
-    virtual ~C_008644C0();
+struct CStateMachine_EnmEggFighterSpring_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterSpring_CState() {}
+    virtual ~CStateMachine_EnmEggFighterSpring_CState();
 };
-struct C_00864550 : C_008644C0 {
+struct EnmEggFighterSpring_CStateGuardIdle : CStateMachine_EnmEggFighterSpring_CState {
     u8 unk[92 - 4];
-    C_00864550() {}
-    virtual ~C_00864550();
+    EnmEggFighterSpring_CStateGuardIdle() {}
+    virtual ~EnmEggFighterSpring_CStateGuardIdle();
 };
 struct C_008621C0 {
     long use_count_;
@@ -5622,10 +5622,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00864850 : C_008621C0 {
-    C_00864550* px_;
-    C_00864850(C_00864550* p) : px_(p) {}
-    virtual ~C_00864850();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateGuardIdle : C_008621C0 {
+    EnmEggFighterSpring_CStateGuardIdle* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateGuardIdle(EnmEggFighterSpring_CStateGuardIdle* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateGuardIdle();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -5634,12 +5634,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00864550* p, C_00864550* q);
+void func_008D2760(void* pn, EnmEggFighterSpring_CStateGuardIdle* p, EnmEggFighterSpring_CStateGuardIdle* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00864550* p) : pi_(0) {
-        pi_ = new C_00864850(p);
+    UnkSharedCount(EnmEggFighterSpring_CStateGuardIdle* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateGuardIdle(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -5647,12 +5647,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00864550* px;
+    EnmEggFighterSpring_CStateGuardIdle* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00864550* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterSpring_CStateGuardIdle* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00905CB0() {
-    return UnkSharedPtr(new C_00864550());
+    return UnkSharedPtr(new EnmEggFighterSpring_CStateGuardIdle());
 }
 #endif
 
@@ -5672,14 +5672,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008644C0 : CC_00163E30 {
-    C_008644C0() {}
-    virtual ~C_008644C0();
+struct CStateMachine_EnmEggFighterSpring_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterSpring_CState() {}
+    virtual ~CStateMachine_EnmEggFighterSpring_CState();
 };
-struct C_00864520 : C_008644C0 {
+struct EnmEggFighterSpring_CStateKnockBack : CStateMachine_EnmEggFighterSpring_CState {
     u8 unk[92 - 4];
-    C_00864520() {}
-    virtual ~C_00864520();
+    EnmEggFighterSpring_CStateKnockBack() {}
+    virtual ~EnmEggFighterSpring_CStateKnockBack();
 };
 struct C_008621C0 {
     long use_count_;
@@ -5687,10 +5687,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00864830 : C_008621C0 {
-    C_00864520* px_;
-    C_00864830(C_00864520* p) : px_(p) {}
-    virtual ~C_00864830();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateKnockBack : C_008621C0 {
+    EnmEggFighterSpring_CStateKnockBack* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateKnockBack(EnmEggFighterSpring_CStateKnockBack* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateKnockBack();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -5699,12 +5699,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00864520* p, C_00864520* q);
+void func_008D2760(void* pn, EnmEggFighterSpring_CStateKnockBack* p, EnmEggFighterSpring_CStateKnockBack* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00864520* p) : pi_(0) {
-        pi_ = new C_00864830(p);
+    UnkSharedCount(EnmEggFighterSpring_CStateKnockBack* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateKnockBack(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -5712,12 +5712,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00864520* px;
+    EnmEggFighterSpring_CStateKnockBack* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00864520* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterSpring_CStateKnockBack* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00905E30() {
-    return UnkSharedPtr(new C_00864520());
+    return UnkSharedPtr(new EnmEggFighterSpring_CStateKnockBack());
 }
 #endif
 
@@ -5737,14 +5737,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008644C0 : CC_00163E30 {
-    C_008644C0() {}
-    virtual ~C_008644C0();
+struct CStateMachine_EnmEggFighterSpring_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterSpring_CState() {}
+    virtual ~CStateMachine_EnmEggFighterSpring_CState();
 };
-struct C_00864490 : C_008644C0 {
+struct EnmEggFighterSpring_CStateBlowEnd : CStateMachine_EnmEggFighterSpring_CState {
     u8 unk[92 - 4];
-    C_00864490() {}
-    virtual ~C_00864490();
+    EnmEggFighterSpring_CStateBlowEnd() {}
+    virtual ~EnmEggFighterSpring_CStateBlowEnd();
 };
 struct C_008621C0 {
     long use_count_;
@@ -5752,10 +5752,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_008647F0 : C_008621C0 {
-    C_00864490* px_;
-    C_008647F0(C_00864490* p) : px_(p) {}
-    virtual ~C_008647F0();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateBlowEnd : C_008621C0 {
+    EnmEggFighterSpring_CStateBlowEnd* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateBlowEnd(EnmEggFighterSpring_CStateBlowEnd* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateBlowEnd();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -5764,12 +5764,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00864490* p, C_00864490* q);
+void func_008D2760(void* pn, EnmEggFighterSpring_CStateBlowEnd* p, EnmEggFighterSpring_CStateBlowEnd* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00864490* p) : pi_(0) {
-        pi_ = new C_008647F0(p);
+    UnkSharedCount(EnmEggFighterSpring_CStateBlowEnd* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateBlowEnd(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -5777,12 +5777,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00864490* px;
+    EnmEggFighterSpring_CStateBlowEnd* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00864490* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterSpring_CStateBlowEnd* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00906140() {
-    return UnkSharedPtr(new C_00864490());
+    return UnkSharedPtr(new EnmEggFighterSpring_CStateBlowEnd());
 }
 #endif
 
@@ -5802,14 +5802,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00864970 : CC_00163E30 {
-    C_00864970() {}
-    virtual ~C_00864970();
+struct CStateMachine_EnmEggFighterSword_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterSword_CState() {}
+    virtual ~CStateMachine_EnmEggFighterSword_CState();
 };
-struct C_00864C40 : C_00864970 {
+struct EnmEggFighterSword_CStateStandby : CStateMachine_EnmEggFighterSword_CState {
     u8 unk[92 - 4];
-    C_00864C40() {}
-    virtual ~C_00864C40();
+    EnmEggFighterSword_CStateStandby() {}
+    virtual ~EnmEggFighterSword_CStateStandby();
 };
 struct C_008621C0 {
     long use_count_;
@@ -5817,10 +5817,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00864F50 : C_008621C0 {
-    C_00864C40* px_;
-    C_00864F50(C_00864C40* p) : px_(p) {}
-    virtual ~C_00864F50();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateStandby : C_008621C0 {
+    EnmEggFighterSword_CStateStandby* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateStandby(EnmEggFighterSword_CStateStandby* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateStandby();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -5829,12 +5829,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00864C40* p, C_00864C40* q);
+void func_008D2760(void* pn, EnmEggFighterSword_CStateStandby* p, EnmEggFighterSword_CStateStandby* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00864C40* p) : pi_(0) {
-        pi_ = new C_00864F50(p);
+    UnkSharedCount(EnmEggFighterSword_CStateStandby* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateStandby(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -5842,12 +5842,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00864C40* px;
+    EnmEggFighterSword_CStateStandby* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00864C40* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterSword_CStateStandby* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0090BB80() {
-    return UnkSharedPtr(new C_00864C40());
+    return UnkSharedPtr(new EnmEggFighterSword_CStateStandby());
 }
 #endif
 
@@ -5867,14 +5867,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00864970 : CC_00163E30 {
-    C_00864970() {}
-    virtual ~C_00864970();
+struct CStateMachine_EnmEggFighterSword_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterSword_CState() {}
+    virtual ~CStateMachine_EnmEggFighterSword_CState();
 };
-struct C_00864C10 : C_00864970 {
+struct EnmEggFighterSword_CStateIdle : CStateMachine_EnmEggFighterSword_CState {
     u8 unk[92 - 4];
-    C_00864C10() {}
-    virtual ~C_00864C10();
+    EnmEggFighterSword_CStateIdle() {}
+    virtual ~EnmEggFighterSword_CStateIdle();
 };
 struct C_008621C0 {
     long use_count_;
@@ -5882,10 +5882,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00864F30 : C_008621C0 {
-    C_00864C10* px_;
-    C_00864F30(C_00864C10* p) : px_(p) {}
-    virtual ~C_00864F30();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateIdle : C_008621C0 {
+    EnmEggFighterSword_CStateIdle* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateIdle(EnmEggFighterSword_CStateIdle* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateIdle();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -5894,12 +5894,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00864C10* p, C_00864C10* q);
+void func_008D2760(void* pn, EnmEggFighterSword_CStateIdle* p, EnmEggFighterSword_CStateIdle* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00864C10* p) : pi_(0) {
-        pi_ = new C_00864F30(p);
+    UnkSharedCount(EnmEggFighterSword_CStateIdle* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateIdle(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -5907,12 +5907,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00864C10* px;
+    EnmEggFighterSword_CStateIdle* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00864C10* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterSword_CStateIdle* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0090BD00() {
-    return UnkSharedPtr(new C_00864C10());
+    return UnkSharedPtr(new EnmEggFighterSword_CStateIdle());
 }
 #endif
 
@@ -5932,14 +5932,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00864970 : CC_00163E30 {
-    C_00864970() {}
-    virtual ~C_00864970();
+struct CStateMachine_EnmEggFighterSword_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterSword_CState() {}
+    virtual ~CStateMachine_EnmEggFighterSword_CState();
 };
-struct C_00864AC0 : C_00864970 {
+struct EnmEggFighterSword_CStateSeek : CStateMachine_EnmEggFighterSword_CState {
     u8 unk[92 - 4];
-    C_00864AC0() {}
-    virtual ~C_00864AC0();
+    EnmEggFighterSword_CStateSeek() {}
+    virtual ~EnmEggFighterSword_CStateSeek();
 };
 struct C_008621C0 {
     long use_count_;
@@ -5947,10 +5947,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00864E70 : C_008621C0 {
-    C_00864AC0* px_;
-    C_00864E70(C_00864AC0* p) : px_(p) {}
-    virtual ~C_00864E70();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateSeek : C_008621C0 {
+    EnmEggFighterSword_CStateSeek* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateSeek(EnmEggFighterSword_CStateSeek* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateSeek();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -5959,12 +5959,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00864AC0* p, C_00864AC0* q);
+void func_008D2760(void* pn, EnmEggFighterSword_CStateSeek* p, EnmEggFighterSword_CStateSeek* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00864AC0* p) : pi_(0) {
-        pi_ = new C_00864E70(p);
+    UnkSharedCount(EnmEggFighterSword_CStateSeek* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateSeek(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -5972,12 +5972,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00864AC0* px;
+    EnmEggFighterSword_CStateSeek* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00864AC0* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterSword_CStateSeek* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0090C6A0() {
-    return UnkSharedPtr(new C_00864AC0());
+    return UnkSharedPtr(new EnmEggFighterSword_CStateSeek());
 }
 #endif
 
@@ -5997,14 +5997,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00864970 : CC_00163E30 {
-    C_00864970() {}
-    virtual ~C_00864970();
+struct CStateMachine_EnmEggFighterSword_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterSword_CState() {}
+    virtual ~CStateMachine_EnmEggFighterSword_CState();
 };
-struct C_00864A60 : C_00864970 {
+struct EnmEggFighterSword_CStateAttack : CStateMachine_EnmEggFighterSword_CState {
     u8 unk[100 - 4];
-    C_00864A60() {}
-    virtual ~C_00864A60();
+    EnmEggFighterSword_CStateAttack() {}
+    virtual ~EnmEggFighterSword_CStateAttack();
 };
 struct C_008621C0 {
     long use_count_;
@@ -6012,10 +6012,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00864E30 : C_008621C0 {
-    C_00864A60* px_;
-    C_00864E30(C_00864A60* p) : px_(p) {}
-    virtual ~C_00864E30();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateAttack : C_008621C0 {
+    EnmEggFighterSword_CStateAttack* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateAttack(EnmEggFighterSword_CStateAttack* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateAttack();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -6024,12 +6024,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00864A60* p, C_00864A60* q);
+void func_008D2760(void* pn, EnmEggFighterSword_CStateAttack* p, EnmEggFighterSword_CStateAttack* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00864A60* p) : pi_(0) {
-        pi_ = new C_00864E30(p);
+    UnkSharedCount(EnmEggFighterSword_CStateAttack* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateAttack(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -6037,12 +6037,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00864A60* px;
+    EnmEggFighterSword_CStateAttack* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00864A60* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterSword_CStateAttack* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0090C9B0() {
-    return UnkSharedPtr(new C_00864A60());
+    return UnkSharedPtr(new EnmEggFighterSword_CStateAttack());
 }
 #endif
 
@@ -6062,14 +6062,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00864970 : CC_00163E30 {
-    C_00864970() {}
-    virtual ~C_00864970();
+struct CStateMachine_EnmEggFighterSword_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterSword_CState() {}
+    virtual ~CStateMachine_EnmEggFighterSword_CState();
 };
-struct C_00864A30 : C_00864970 {
+struct EnmEggFighterSword_CStateAttackEndWait : CStateMachine_EnmEggFighterSword_CState {
     u8 unk[92 - 4];
-    C_00864A30() {}
-    virtual ~C_00864A30();
+    EnmEggFighterSword_CStateAttackEndWait() {}
+    virtual ~EnmEggFighterSword_CStateAttackEndWait();
 };
 struct C_008621C0 {
     long use_count_;
@@ -6077,10 +6077,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00864E10 : C_008621C0 {
-    C_00864A30* px_;
-    C_00864E10(C_00864A30* p) : px_(p) {}
-    virtual ~C_00864E10();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateAttackEndWait : C_008621C0 {
+    EnmEggFighterSword_CStateAttackEndWait* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateAttackEndWait(EnmEggFighterSword_CStateAttackEndWait* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateAttackEndWait();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -6089,12 +6089,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00864A30* p, C_00864A30* q);
+void func_008D2760(void* pn, EnmEggFighterSword_CStateAttackEndWait* p, EnmEggFighterSword_CStateAttackEndWait* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00864A30* p) : pi_(0) {
-        pi_ = new C_00864E10(p);
+    UnkSharedCount(EnmEggFighterSword_CStateAttackEndWait* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateAttackEndWait(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -6102,12 +6102,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00864A30* px;
+    EnmEggFighterSword_CStateAttackEndWait* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00864A30* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterSword_CStateAttackEndWait* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0090CB30() {
-    return UnkSharedPtr(new C_00864A30());
+    return UnkSharedPtr(new EnmEggFighterSword_CStateAttackEndWait());
 }
 #endif
 
@@ -6127,14 +6127,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00864970 : CC_00163E30 {
-    C_00864970() {}
-    virtual ~C_00864970();
+struct CStateMachine_EnmEggFighterSword_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterSword_CState() {}
+    virtual ~CStateMachine_EnmEggFighterSword_CState();
 };
-struct C_00864A00 : C_00864970 {
+struct EnmEggFighterSword_CStateGuard : CStateMachine_EnmEggFighterSword_CState {
     u8 unk[96 - 4];
-    C_00864A00() {}
-    virtual ~C_00864A00();
+    EnmEggFighterSword_CStateGuard() {}
+    virtual ~EnmEggFighterSword_CStateGuard();
 };
 struct C_008621C0 {
     long use_count_;
@@ -6142,10 +6142,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00864DF0 : C_008621C0 {
-    C_00864A00* px_;
-    C_00864DF0(C_00864A00* p) : px_(p) {}
-    virtual ~C_00864DF0();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateGuard : C_008621C0 {
+    EnmEggFighterSword_CStateGuard* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateGuard(EnmEggFighterSword_CStateGuard* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateGuard();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -6154,12 +6154,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00864A00* p, C_00864A00* q);
+void func_008D2760(void* pn, EnmEggFighterSword_CStateGuard* p, EnmEggFighterSword_CStateGuard* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00864A00* p) : pi_(0) {
-        pi_ = new C_00864DF0(p);
+    UnkSharedCount(EnmEggFighterSword_CStateGuard* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateGuard(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -6167,12 +6167,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00864A00* px;
+    EnmEggFighterSword_CStateGuard* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00864A00* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterSword_CStateGuard* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0090CCB0() {
-    return UnkSharedPtr(new C_00864A00());
+    return UnkSharedPtr(new EnmEggFighterSword_CStateGuard());
 }
 #endif
 
@@ -6192,14 +6192,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00864970 : CC_00163E30 {
-    C_00864970() {}
-    virtual ~C_00864970();
+struct CStateMachine_EnmEggFighterSword_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterSword_CState() {}
+    virtual ~CStateMachine_EnmEggFighterSword_CState();
 };
-struct C_008649D0 : C_00864970 {
+struct EnmEggFighterSword_CStateDamage : CStateMachine_EnmEggFighterSword_CState {
     u8 unk[92 - 4];
-    C_008649D0() {}
-    virtual ~C_008649D0();
+    EnmEggFighterSword_CStateDamage() {}
+    virtual ~EnmEggFighterSword_CStateDamage();
 };
 struct C_008621C0 {
     long use_count_;
@@ -6207,10 +6207,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00864DD0 : C_008621C0 {
-    C_008649D0* px_;
-    C_00864DD0(C_008649D0* p) : px_(p) {}
-    virtual ~C_00864DD0();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateDamage : C_008621C0 {
+    EnmEggFighterSword_CStateDamage* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateDamage(EnmEggFighterSword_CStateDamage* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateDamage();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -6219,12 +6219,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_008649D0* p, C_008649D0* q);
+void func_008D2760(void* pn, EnmEggFighterSword_CStateDamage* p, EnmEggFighterSword_CStateDamage* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_008649D0* p) : pi_(0) {
-        pi_ = new C_00864DD0(p);
+    UnkSharedCount(EnmEggFighterSword_CStateDamage* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateDamage(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -6232,12 +6232,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_008649D0* px;
+    EnmEggFighterSword_CStateDamage* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008649D0* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterSword_CStateDamage* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0090CE30() {
-    return UnkSharedPtr(new C_008649D0());
+    return UnkSharedPtr(new EnmEggFighterSword_CStateDamage());
 }
 #endif
 
@@ -6257,14 +6257,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00864970 : CC_00163E30 {
-    C_00864970() {}
-    virtual ~C_00864970();
+struct CStateMachine_EnmEggFighterSword_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterSword_CState() {}
+    virtual ~CStateMachine_EnmEggFighterSword_CState();
 };
-struct C_00864940 : C_00864970 {
+struct EnmEggFighterSword_CStateBlowEnd : CStateMachine_EnmEggFighterSword_CState {
     u8 unk[92 - 4];
-    C_00864940() {}
-    virtual ~C_00864940();
+    EnmEggFighterSword_CStateBlowEnd() {}
+    virtual ~EnmEggFighterSword_CStateBlowEnd();
 };
 struct C_008621C0 {
     long use_count_;
@@ -6272,10 +6272,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00864D90 : C_008621C0 {
-    C_00864940* px_;
-    C_00864D90(C_00864940* p) : px_(p) {}
-    virtual ~C_00864D90();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateBlowEnd : C_008621C0 {
+    EnmEggFighterSword_CStateBlowEnd* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateBlowEnd(EnmEggFighterSword_CStateBlowEnd* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateBlowEnd();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -6284,12 +6284,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00864940* p, C_00864940* q);
+void func_008D2760(void* pn, EnmEggFighterSword_CStateBlowEnd* p, EnmEggFighterSword_CStateBlowEnd* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00864940* p) : pi_(0) {
-        pi_ = new C_00864D90(p);
+    UnkSharedCount(EnmEggFighterSword_CStateBlowEnd* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateBlowEnd(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -6297,12 +6297,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00864940* px;
+    EnmEggFighterSword_CStateBlowEnd* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00864940* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterSword_CStateBlowEnd* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0090D140() {
-    return UnkSharedPtr(new C_00864940());
+    return UnkSharedPtr(new EnmEggFighterSword_CStateBlowEnd());
 }
 #endif
 
@@ -6322,14 +6322,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00865960 : CC_00163E30 {
-    C_00865960() {}
-    virtual ~C_00865960();
+struct CStateMachine_EnmEggShackle_CState : CC_00163E30 {
+    CStateMachine_EnmEggShackle_CState() {}
+    virtual ~CStateMachine_EnmEggShackle_CState();
 };
-struct C_00865A80 : C_00865960 {
+struct EnmEggShackle_CStateStandby : CStateMachine_EnmEggShackle_CState {
     u8 unk[92 - 4];
-    C_00865A80() {}
-    virtual ~C_00865A80();
+    EnmEggShackle_CStateStandby() {}
+    virtual ~EnmEggShackle_CStateStandby();
 };
 struct C_008621C0 {
     long use_count_;
@@ -6337,10 +6337,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00865CA0 : C_008621C0 {
-    C_00865A80* px_;
-    C_00865CA0(C_00865A80* p) : px_(p) {}
-    virtual ~C_00865CA0();
+struct boost_detail_sp_counted_impl_p_EnmEggShackle_CStateStandby : C_008621C0 {
+    EnmEggShackle_CStateStandby* px_;
+    boost_detail_sp_counted_impl_p_EnmEggShackle_CStateStandby(EnmEggShackle_CStateStandby* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggShackle_CStateStandby();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -6349,12 +6349,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00865A80* p, C_00865A80* q);
+void func_008D2760(void* pn, EnmEggShackle_CStateStandby* p, EnmEggShackle_CStateStandby* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00865A80* p) : pi_(0) {
-        pi_ = new C_00865CA0(p);
+    UnkSharedCount(EnmEggShackle_CStateStandby* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggShackle_CStateStandby(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -6362,12 +6362,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00865A80* px;
+    EnmEggShackle_CStateStandby* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00865A80* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggShackle_CStateStandby* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0092F490() {
-    return UnkSharedPtr(new C_00865A80());
+    return UnkSharedPtr(new EnmEggShackle_CStateStandby());
 }
 #endif
 
@@ -6387,14 +6387,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00865960 : CC_00163E30 {
-    C_00865960() {}
-    virtual ~C_00865960();
+struct CStateMachine_EnmEggShackle_CState : CC_00163E30 {
+    CStateMachine_EnmEggShackle_CState() {}
+    virtual ~CStateMachine_EnmEggShackle_CState();
 };
-struct C_00865A50 : C_00865960 {
+struct EnmEggShackle_CStateAppear : CStateMachine_EnmEggShackle_CState {
     u8 unk[92 - 4];
-    C_00865A50() {}
-    virtual ~C_00865A50();
+    EnmEggShackle_CStateAppear() {}
+    virtual ~EnmEggShackle_CStateAppear();
 };
 struct C_008621C0 {
     long use_count_;
@@ -6402,10 +6402,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00865C80 : C_008621C0 {
-    C_00865A50* px_;
-    C_00865C80(C_00865A50* p) : px_(p) {}
-    virtual ~C_00865C80();
+struct boost_detail_sp_counted_impl_p_EnmEggShackle_CStateAppear : C_008621C0 {
+    EnmEggShackle_CStateAppear* px_;
+    boost_detail_sp_counted_impl_p_EnmEggShackle_CStateAppear(EnmEggShackle_CStateAppear* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggShackle_CStateAppear();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -6414,12 +6414,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00865A50* p, C_00865A50* q);
+void func_008D2760(void* pn, EnmEggShackle_CStateAppear* p, EnmEggShackle_CStateAppear* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00865A50* p) : pi_(0) {
-        pi_ = new C_00865C80(p);
+    UnkSharedCount(EnmEggShackle_CStateAppear* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggShackle_CStateAppear(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -6427,12 +6427,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00865A50* px;
+    EnmEggShackle_CStateAppear* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00865A50* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggShackle_CStateAppear* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0092F610() {
-    return UnkSharedPtr(new C_00865A50());
+    return UnkSharedPtr(new EnmEggShackle_CStateAppear());
 }
 #endif
 
@@ -6452,14 +6452,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00865960 : CC_00163E30 {
-    C_00865960() {}
-    virtual ~C_00865960();
+struct CStateMachine_EnmEggShackle_CState : CC_00163E30 {
+    CStateMachine_EnmEggShackle_CState() {}
+    virtual ~CStateMachine_EnmEggShackle_CState();
 };
-struct C_00865A20 : C_00865960 {
+struct EnmEggShackle_CStateIdle : CStateMachine_EnmEggShackle_CState {
     u8 unk[92 - 4];
-    C_00865A20() {}
-    virtual ~C_00865A20();
+    EnmEggShackle_CStateIdle() {}
+    virtual ~EnmEggShackle_CStateIdle();
 };
 struct C_008621C0 {
     long use_count_;
@@ -6467,10 +6467,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00865C60 : C_008621C0 {
-    C_00865A20* px_;
-    C_00865C60(C_00865A20* p) : px_(p) {}
-    virtual ~C_00865C60();
+struct boost_detail_sp_counted_impl_p_EnmEggShackle_CStateIdle : C_008621C0 {
+    EnmEggShackle_CStateIdle* px_;
+    boost_detail_sp_counted_impl_p_EnmEggShackle_CStateIdle(EnmEggShackle_CStateIdle* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggShackle_CStateIdle();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -6479,12 +6479,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00865A20* p, C_00865A20* q);
+void func_008D2760(void* pn, EnmEggShackle_CStateIdle* p, EnmEggShackle_CStateIdle* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00865A20* p) : pi_(0) {
-        pi_ = new C_00865C60(p);
+    UnkSharedCount(EnmEggShackle_CStateIdle* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggShackle_CStateIdle(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -6492,12 +6492,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00865A20* px;
+    EnmEggShackle_CStateIdle* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00865A20* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggShackle_CStateIdle* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0092F790() {
-    return UnkSharedPtr(new C_00865A20());
+    return UnkSharedPtr(new EnmEggShackle_CStateIdle());
 }
 #endif
 
@@ -6517,14 +6517,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00865960 : CC_00163E30 {
-    C_00865960() {}
-    virtual ~C_00865960();
+struct CStateMachine_EnmEggShackle_CState : CC_00163E30 {
+    CStateMachine_EnmEggShackle_CState() {}
+    virtual ~CStateMachine_EnmEggShackle_CState();
 };
-struct C_008659F0 : C_00865960 {
+struct EnmEggShackle_CStateShackle : CStateMachine_EnmEggShackle_CState {
     u8 unk[104 - 4];
-    C_008659F0() {}
-    virtual ~C_008659F0();
+    EnmEggShackle_CStateShackle() {}
+    virtual ~EnmEggShackle_CStateShackle();
 };
 struct C_008621C0 {
     long use_count_;
@@ -6532,10 +6532,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00865C40 : C_008621C0 {
-    C_008659F0* px_;
-    C_00865C40(C_008659F0* p) : px_(p) {}
-    virtual ~C_00865C40();
+struct boost_detail_sp_counted_impl_p_EnmEggShackle_CStateShackle : C_008621C0 {
+    EnmEggShackle_CStateShackle* px_;
+    boost_detail_sp_counted_impl_p_EnmEggShackle_CStateShackle(EnmEggShackle_CStateShackle* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggShackle_CStateShackle();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -6544,12 +6544,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_008659F0* p, C_008659F0* q);
+void func_008D2760(void* pn, EnmEggShackle_CStateShackle* p, EnmEggShackle_CStateShackle* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_008659F0* p) : pi_(0) {
-        pi_ = new C_00865C40(p);
+    UnkSharedCount(EnmEggShackle_CStateShackle* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggShackle_CStateShackle(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -6557,12 +6557,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_008659F0* px;
+    EnmEggShackle_CStateShackle* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008659F0* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggShackle_CStateShackle* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0092F910() {
-    return UnkSharedPtr(new C_008659F0());
+    return UnkSharedPtr(new EnmEggShackle_CStateShackle());
 }
 #endif
 
@@ -6582,14 +6582,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00865960 : CC_00163E30 {
-    C_00865960() {}
-    virtual ~C_00865960();
+struct CStateMachine_EnmEggShackle_CState : CC_00163E30 {
+    CStateMachine_EnmEggShackle_CState() {}
+    virtual ~CStateMachine_EnmEggShackle_CState();
 };
-struct C_008659C0 : C_00865960 {
+struct EnmEggShackle_CStateDrop : CStateMachine_EnmEggShackle_CState {
     u8 unk[96 - 4];
-    C_008659C0() {}
-    virtual ~C_008659C0();
+    EnmEggShackle_CStateDrop() {}
+    virtual ~EnmEggShackle_CStateDrop();
 };
 struct C_008621C0 {
     long use_count_;
@@ -6597,10 +6597,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00865C20 : C_008621C0 {
-    C_008659C0* px_;
-    C_00865C20(C_008659C0* p) : px_(p) {}
-    virtual ~C_00865C20();
+struct boost_detail_sp_counted_impl_p_EnmEggShackle_CStateDrop : C_008621C0 {
+    EnmEggShackle_CStateDrop* px_;
+    boost_detail_sp_counted_impl_p_EnmEggShackle_CStateDrop(EnmEggShackle_CStateDrop* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggShackle_CStateDrop();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -6609,12 +6609,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_008659C0* p, C_008659C0* q);
+void func_008D2760(void* pn, EnmEggShackle_CStateDrop* p, EnmEggShackle_CStateDrop* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_008659C0* p) : pi_(0) {
-        pi_ = new C_00865C20(p);
+    UnkSharedCount(EnmEggShackle_CStateDrop* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggShackle_CStateDrop(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -6622,12 +6622,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_008659C0* px;
+    EnmEggShackle_CStateDrop* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008659C0* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggShackle_CStateDrop* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0092FA90() {
-    return UnkSharedPtr(new C_008659C0());
+    return UnkSharedPtr(new EnmEggShackle_CStateDrop());
 }
 #endif
 
@@ -6647,14 +6647,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00865960 : CC_00163E30 {
-    C_00865960() {}
-    virtual ~C_00865960();
+struct CStateMachine_EnmEggShackle_CState : CC_00163E30 {
+    CStateMachine_EnmEggShackle_CState() {}
+    virtual ~CStateMachine_EnmEggShackle_CState();
 };
-struct C_00865930 : C_00865960 {
+struct EnmEggShackle_CStateBurst : CStateMachine_EnmEggShackle_CState {
     u8 unk[100 - 4];
-    C_00865930() {}
-    virtual ~C_00865930();
+    EnmEggShackle_CStateBurst() {}
+    virtual ~EnmEggShackle_CStateBurst();
 };
 struct C_008621C0 {
     long use_count_;
@@ -6662,10 +6662,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00865C00 : C_008621C0 {
-    C_00865930* px_;
-    C_00865C00(C_00865930* p) : px_(p) {}
-    virtual ~C_00865C00();
+struct boost_detail_sp_counted_impl_p_EnmEggShackle_CStateBurst : C_008621C0 {
+    EnmEggShackle_CStateBurst* px_;
+    boost_detail_sp_counted_impl_p_EnmEggShackle_CStateBurst(EnmEggShackle_CStateBurst* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggShackle_CStateBurst();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -6674,12 +6674,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00865930* p, C_00865930* q);
+void func_008D2760(void* pn, EnmEggShackle_CStateBurst* p, EnmEggShackle_CStateBurst* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00865930* p) : pi_(0) {
-        pi_ = new C_00865C00(p);
+    UnkSharedCount(EnmEggShackle_CStateBurst* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggShackle_CStateBurst(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -6687,12 +6687,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00865930* px;
+    EnmEggShackle_CStateBurst* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00865930* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggShackle_CStateBurst* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0092FC10() {
-    return UnkSharedPtr(new C_00865930());
+    return UnkSharedPtr(new EnmEggShackle_CStateBurst());
 }
 #endif
 
@@ -6712,14 +6712,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00865DA0 : CC_00163E30 {
-    C_00865DA0() {}
-    virtual ~C_00865DA0();
+struct CStateMachine_EnmEggFighterMissile_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterMissile_CState() {}
+    virtual ~CStateMachine_EnmEggFighterMissile_CState();
 };
-struct C_00865EF0 : C_00865DA0 {
+struct EnmEggFighterMissile_CStateStandby : CStateMachine_EnmEggFighterMissile_CState {
     u8 unk[92 - 4];
-    C_00865EF0() {}
-    virtual ~C_00865EF0();
+    EnmEggFighterMissile_CStateStandby() {}
+    virtual ~EnmEggFighterMissile_CStateStandby();
 };
 struct C_008621C0 {
     long use_count_;
@@ -6727,10 +6727,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00866110 : C_008621C0 {
-    C_00865EF0* px_;
-    C_00866110(C_00865EF0* p) : px_(p) {}
-    virtual ~C_00866110();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateStandby : C_008621C0 {
+    EnmEggFighterMissile_CStateStandby* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateStandby(EnmEggFighterMissile_CStateStandby* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateStandby();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -6739,12 +6739,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00865EF0* p, C_00865EF0* q);
+void func_008D2760(void* pn, EnmEggFighterMissile_CStateStandby* p, EnmEggFighterMissile_CStateStandby* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00865EF0* p) : pi_(0) {
-        pi_ = new C_00866110(p);
+    UnkSharedCount(EnmEggFighterMissile_CStateStandby* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateStandby(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -6752,12 +6752,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00865EF0* px;
+    EnmEggFighterMissile_CStateStandby* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00865EF0* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterMissile_CStateStandby* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00935810() {
-    return UnkSharedPtr(new C_00865EF0());
+    return UnkSharedPtr(new EnmEggFighterMissile_CStateStandby());
 }
 #endif
 
@@ -6777,14 +6777,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00865DA0 : CC_00163E30 {
-    C_00865DA0() {}
-    virtual ~C_00865DA0();
+struct CStateMachine_EnmEggFighterMissile_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterMissile_CState() {}
+    virtual ~CStateMachine_EnmEggFighterMissile_CState();
 };
-struct C_00865EC0 : C_00865DA0 {
+struct EnmEggFighterMissile_CStateAppear : CStateMachine_EnmEggFighterMissile_CState {
     u8 unk[92 - 4];
-    C_00865EC0() {}
-    virtual ~C_00865EC0();
+    EnmEggFighterMissile_CStateAppear() {}
+    virtual ~EnmEggFighterMissile_CStateAppear();
 };
 struct C_008621C0 {
     long use_count_;
@@ -6792,10 +6792,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_008660D0 : C_008621C0 {
-    C_00865EC0* px_;
-    C_008660D0(C_00865EC0* p) : px_(p) {}
-    virtual ~C_008660D0();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateAppear : C_008621C0 {
+    EnmEggFighterMissile_CStateAppear* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateAppear(EnmEggFighterMissile_CStateAppear* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateAppear();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -6804,12 +6804,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00865EC0* p, C_00865EC0* q);
+void func_008D2760(void* pn, EnmEggFighterMissile_CStateAppear* p, EnmEggFighterMissile_CStateAppear* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00865EC0* p) : pi_(0) {
-        pi_ = new C_008660D0(p);
+    UnkSharedCount(EnmEggFighterMissile_CStateAppear* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateAppear(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -6817,12 +6817,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00865EC0* px;
+    EnmEggFighterMissile_CStateAppear* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00865EC0* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterMissile_CStateAppear* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00935B30() {
-    return UnkSharedPtr(new C_00865EC0());
+    return UnkSharedPtr(new EnmEggFighterMissile_CStateAppear());
 }
 #endif
 
@@ -6842,14 +6842,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00865DA0 : CC_00163E30 {
-    C_00865DA0() {}
-    virtual ~C_00865DA0();
+struct CStateMachine_EnmEggFighterMissile_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterMissile_CState() {}
+    virtual ~CStateMachine_EnmEggFighterMissile_CState();
 };
-struct C_00865E60 : C_00865DA0 {
+struct EnmEggFighterMissile_CStateTurn : CStateMachine_EnmEggFighterMissile_CState {
     u8 unk[92 - 4];
-    C_00865E60() {}
-    virtual ~C_00865E60();
+    EnmEggFighterMissile_CStateTurn() {}
+    virtual ~EnmEggFighterMissile_CStateTurn();
 };
 struct C_008621C0 {
     long use_count_;
@@ -6857,10 +6857,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_008660B0 : C_008621C0 {
-    C_00865E60* px_;
-    C_008660B0(C_00865E60* p) : px_(p) {}
-    virtual ~C_008660B0();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateTurn : C_008621C0 {
+    EnmEggFighterMissile_CStateTurn* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateTurn(EnmEggFighterMissile_CStateTurn* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateTurn();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -6869,12 +6869,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00865E60* p, C_00865E60* q);
+void func_008D2760(void* pn, EnmEggFighterMissile_CStateTurn* p, EnmEggFighterMissile_CStateTurn* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00865E60* p) : pi_(0) {
-        pi_ = new C_008660B0(p);
+    UnkSharedCount(EnmEggFighterMissile_CStateTurn* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateTurn(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -6882,12 +6882,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00865E60* px;
+    EnmEggFighterMissile_CStateTurn* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00865E60* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterMissile_CStateTurn* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00935CB0() {
-    return UnkSharedPtr(new C_00865E60());
+    return UnkSharedPtr(new EnmEggFighterMissile_CStateTurn());
 }
 #endif
 
@@ -6907,14 +6907,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00865DA0 : CC_00163E30 {
-    C_00865DA0() {}
-    virtual ~C_00865DA0();
+struct CStateMachine_EnmEggFighterMissile_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterMissile_CState() {}
+    virtual ~CStateMachine_EnmEggFighterMissile_CState();
 };
-struct C_00865E30 : C_00865DA0 {
+struct EnmEggFighterMissile_CStateAttack : CStateMachine_EnmEggFighterMissile_CState {
     u8 unk[100 - 4];
-    C_00865E30() {}
-    virtual ~C_00865E30();
+    EnmEggFighterMissile_CStateAttack() {}
+    virtual ~EnmEggFighterMissile_CStateAttack();
 };
 struct C_008621C0 {
     long use_count_;
@@ -6922,10 +6922,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00866090 : C_008621C0 {
-    C_00865E30* px_;
-    C_00866090(C_00865E30* p) : px_(p) {}
-    virtual ~C_00866090();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateAttack : C_008621C0 {
+    EnmEggFighterMissile_CStateAttack* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateAttack(EnmEggFighterMissile_CStateAttack* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateAttack();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -6934,12 +6934,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00865E30* p, C_00865E30* q);
+void func_008D2760(void* pn, EnmEggFighterMissile_CStateAttack* p, EnmEggFighterMissile_CStateAttack* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00865E30* p) : pi_(0) {
-        pi_ = new C_00866090(p);
+    UnkSharedCount(EnmEggFighterMissile_CStateAttack* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateAttack(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -6947,12 +6947,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00865E30* px;
+    EnmEggFighterMissile_CStateAttack* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00865E30* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterMissile_CStateAttack* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00935E30() {
-    return UnkSharedPtr(new C_00865E30());
+    return UnkSharedPtr(new EnmEggFighterMissile_CStateAttack());
 }
 #endif
 
@@ -6972,14 +6972,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00865DA0 : CC_00163E30 {
-    C_00865DA0() {}
-    virtual ~C_00865DA0();
+struct CStateMachine_EnmEggFighterMissile_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterMissile_CState() {}
+    virtual ~CStateMachine_EnmEggFighterMissile_CState();
 };
-struct C_00865DD0 : C_00865DA0 {
+struct EnmEggFighterMissile_CStateBlow : CStateMachine_EnmEggFighterMissile_CState {
     u8 unk[92 - 4];
-    C_00865DD0() {}
-    virtual ~C_00865DD0();
+    EnmEggFighterMissile_CStateBlow() {}
+    virtual ~EnmEggFighterMissile_CStateBlow();
 };
 struct C_008621C0 {
     long use_count_;
@@ -6987,10 +6987,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00866050 : C_008621C0 {
-    C_00865DD0* px_;
-    C_00866050(C_00865DD0* p) : px_(p) {}
-    virtual ~C_00866050();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateBlow : C_008621C0 {
+    EnmEggFighterMissile_CStateBlow* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateBlow(EnmEggFighterMissile_CStateBlow* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateBlow();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -6999,12 +6999,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00865DD0* p, C_00865DD0* q);
+void func_008D2760(void* pn, EnmEggFighterMissile_CStateBlow* p, EnmEggFighterMissile_CStateBlow* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00865DD0* p) : pi_(0) {
-        pi_ = new C_00866050(p);
+    UnkSharedCount(EnmEggFighterMissile_CStateBlow* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateBlow(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -7012,12 +7012,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00865DD0* px;
+    EnmEggFighterMissile_CStateBlow* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00865DD0* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterMissile_CStateBlow* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00936160() {
-    return UnkSharedPtr(new C_00865DD0());
+    return UnkSharedPtr(new EnmEggFighterMissile_CStateBlow());
 }
 #endif
 
@@ -7037,14 +7037,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00865DA0 : CC_00163E30 {
-    C_00865DA0() {}
-    virtual ~C_00865DA0();
+struct CStateMachine_EnmEggFighterMissile_CState : CC_00163E30 {
+    CStateMachine_EnmEggFighterMissile_CState() {}
+    virtual ~CStateMachine_EnmEggFighterMissile_CState();
 };
-struct C_00865D70 : C_00865DA0 {
+struct EnmEggFighterMissile_CStateBlowEnd : CStateMachine_EnmEggFighterMissile_CState {
     u8 unk[92 - 4];
-    C_00865D70() {}
-    virtual ~C_00865D70();
+    EnmEggFighterMissile_CStateBlowEnd() {}
+    virtual ~EnmEggFighterMissile_CStateBlowEnd();
 };
 struct C_008621C0 {
     long use_count_;
@@ -7052,10 +7052,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00866030 : C_008621C0 {
-    C_00865D70* px_;
-    C_00866030(C_00865D70* p) : px_(p) {}
-    virtual ~C_00866030();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateBlowEnd : C_008621C0 {
+    EnmEggFighterMissile_CStateBlowEnd* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateBlowEnd(EnmEggFighterMissile_CStateBlowEnd* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateBlowEnd();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -7064,12 +7064,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00865D70* p, C_00865D70* q);
+void func_008D2760(void* pn, EnmEggFighterMissile_CStateBlowEnd* p, EnmEggFighterMissile_CStateBlowEnd* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00865D70* p) : pi_(0) {
-        pi_ = new C_00866030(p);
+    UnkSharedCount(EnmEggFighterMissile_CStateBlowEnd* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterMissile_CStateBlowEnd(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -7077,12 +7077,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00865D70* px;
+    EnmEggFighterMissile_CStateBlowEnd* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00865D70* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterMissile_CStateBlowEnd* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_009362E0() {
-    return UnkSharedPtr(new C_00865D70());
+    return UnkSharedPtr(new EnmEggFighterMissile_CStateBlowEnd());
 }
 #endif
 
@@ -7102,14 +7102,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008629E0 : CC_00163E30 {
-    C_008629E0() {}
-    virtual ~C_008629E0();
+struct CStateMachine_EnmEggTyphoon_CState : CC_00163E30 {
+    CStateMachine_EnmEggTyphoon_CState() {}
+    virtual ~CStateMachine_EnmEggTyphoon_CState();
 };
-struct C_00866290 : C_008629E0 {
+struct EnmEggTyphoon_CStateAttack : CStateMachine_EnmEggTyphoon_CState {
     u8 unk[96 - 4];
-    C_00866290() {}
-    virtual ~C_00866290();
+    EnmEggTyphoon_CStateAttack() {}
+    virtual ~EnmEggTyphoon_CStateAttack();
 };
 struct C_008621C0 {
     long use_count_;
@@ -7117,10 +7117,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00866400 : C_008621C0 {
-    C_00866290* px_;
-    C_00866400(C_00866290* p) : px_(p) {}
-    virtual ~C_00866400();
+struct boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateAttack : C_008621C0 {
+    EnmEggTyphoon_CStateAttack* px_;
+    boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateAttack(EnmEggTyphoon_CStateAttack* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateAttack();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -7129,12 +7129,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00866290* p, C_00866290* q);
+void func_008D2760(void* pn, EnmEggTyphoon_CStateAttack* p, EnmEggTyphoon_CStateAttack* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00866290* p) : pi_(0) {
-        pi_ = new C_00866400(p);
+    UnkSharedCount(EnmEggTyphoon_CStateAttack* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStateAttack(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -7142,12 +7142,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00866290* px;
+    EnmEggTyphoon_CStateAttack* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00866290* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggTyphoon_CStateAttack* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0093B440() {
-    return UnkSharedPtr(new C_00866290());
+    return UnkSharedPtr(new EnmEggTyphoon_CStateAttack());
 }
 #endif
 
@@ -7167,14 +7167,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008629E0 : CC_00163E30 {
-    C_008629E0() {}
-    virtual ~C_008629E0();
+struct CStateMachine_EnmEggTyphoon_CState : CC_00163E30 {
+    CStateMachine_EnmEggTyphoon_CState() {}
+    virtual ~CStateMachine_EnmEggTyphoon_CState();
 };
-struct C_008662C0 : C_008629E0 {
+struct EnmEggTyphoon_CStatePreAttack : CStateMachine_EnmEggTyphoon_CState {
     u8 unk[96 - 4];
-    C_008662C0() {}
-    virtual ~C_008662C0();
+    EnmEggTyphoon_CStatePreAttack() {}
+    virtual ~EnmEggTyphoon_CStatePreAttack();
 };
 struct C_008621C0 {
     long use_count_;
@@ -7182,10 +7182,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_008663E0 : C_008621C0 {
-    C_008662C0* px_;
-    C_008663E0(C_008662C0* p) : px_(p) {}
-    virtual ~C_008663E0();
+struct boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStatePreAttack : C_008621C0 {
+    EnmEggTyphoon_CStatePreAttack* px_;
+    boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStatePreAttack(EnmEggTyphoon_CStatePreAttack* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStatePreAttack();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -7194,12 +7194,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_008662C0* p, C_008662C0* q);
+void func_008D2760(void* pn, EnmEggTyphoon_CStatePreAttack* p, EnmEggTyphoon_CStatePreAttack* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_008662C0* p) : pi_(0) {
-        pi_ = new C_008663E0(p);
+    UnkSharedCount(EnmEggTyphoon_CStatePreAttack* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggTyphoon_CStatePreAttack(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -7207,12 +7207,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_008662C0* px;
+    EnmEggTyphoon_CStatePreAttack* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008662C0* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggTyphoon_CStatePreAttack* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0093B5C0() {
-    return UnkSharedPtr(new C_008662C0());
+    return UnkSharedPtr(new EnmEggTyphoon_CStatePreAttack());
 }
 #endif
 
@@ -7232,14 +7232,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00866F90 : CC_00163E30 {
-    C_00866F90() {}
-    virtual ~C_00866F90();
+struct CStateMachine_EnmDarkFloatCannon_CState : CC_00163E30 {
+    CStateMachine_EnmDarkFloatCannon_CState() {}
+    virtual ~CStateMachine_EnmDarkFloatCannon_CState();
 };
-struct C_008672A0 : C_00866F90 {
+struct EnmDarkFloatCannon_CStateSleep : CStateMachine_EnmDarkFloatCannon_CState {
     u8 unk[104 - 4];
-    C_008672A0() {}
-    virtual ~C_008672A0();
+    EnmDarkFloatCannon_CStateSleep() {}
+    virtual ~EnmDarkFloatCannon_CStateSleep();
 };
 struct C_00866530 {
     long use_count_;
@@ -7247,10 +7247,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00866F70 : C_00866530 {
-    C_008672A0* px_;
-    C_00866F70(C_008672A0* p) : px_(p) {}
-    virtual ~C_00866F70();
+struct boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateSleep : C_00866530 {
+    EnmDarkFloatCannon_CStateSleep* px_;
+    boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateSleep(EnmDarkFloatCannon_CStateSleep* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateSleep();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -7259,12 +7259,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_008672A0* p, C_008672A0* q);
+void func_008D0210(void* pn, EnmDarkFloatCannon_CStateSleep* p, EnmDarkFloatCannon_CStateSleep* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_008672A0* p) : pi_(0) {
-        pi_ = new C_00866F70(p);
+    UnkSharedCount(EnmDarkFloatCannon_CStateSleep* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateSleep(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -7272,12 +7272,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_008672A0* px;
+    EnmDarkFloatCannon_CStateSleep* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008672A0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmDarkFloatCannon_CStateSleep* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008E67B0() {
-    return UnkSharedPtr(new C_008672A0());
+    return UnkSharedPtr(new EnmDarkFloatCannon_CStateSleep());
 }
 #endif
 
@@ -7297,14 +7297,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00866F90 : CC_00163E30 {
-    C_00866F90() {}
-    virtual ~C_00866F90();
+struct CStateMachine_EnmDarkFloatCannon_CState : CC_00163E30 {
+    CStateMachine_EnmDarkFloatCannon_CState() {}
+    virtual ~CStateMachine_EnmDarkFloatCannon_CState();
 };
-struct C_00867240 : C_00866F90 {
+struct EnmDarkFloatCannon_CStateIdle : CStateMachine_EnmDarkFloatCannon_CState {
     u8 unk[104 - 4];
-    C_00867240() {}
-    virtual ~C_00867240();
+    EnmDarkFloatCannon_CStateIdle() {}
+    virtual ~EnmDarkFloatCannon_CStateIdle();
 };
 struct C_00866530 {
     long use_count_;
@@ -7312,10 +7312,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00866F30 : C_00866530 {
-    C_00867240* px_;
-    C_00866F30(C_00867240* p) : px_(p) {}
-    virtual ~C_00866F30();
+struct boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateIdle : C_00866530 {
+    EnmDarkFloatCannon_CStateIdle* px_;
+    boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateIdle(EnmDarkFloatCannon_CStateIdle* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateIdle();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -7324,12 +7324,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_00867240* p, C_00867240* q);
+void func_008D0210(void* pn, EnmDarkFloatCannon_CStateIdle* p, EnmDarkFloatCannon_CStateIdle* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_00867240* p) : pi_(0) {
-        pi_ = new C_00866F30(p);
+    UnkSharedCount(EnmDarkFloatCannon_CStateIdle* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateIdle(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -7337,12 +7337,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00867240* px;
+    EnmDarkFloatCannon_CStateIdle* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00867240* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmDarkFloatCannon_CStateIdle* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008E6CB0() {
-    return UnkSharedPtr(new C_00867240());
+    return UnkSharedPtr(new EnmDarkFloatCannon_CStateIdle());
 }
 #endif
 
@@ -7362,14 +7362,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00866F90 : CC_00163E30 {
-    C_00866F90() {}
-    virtual ~C_00866F90();
+struct CStateMachine_EnmDarkFloatCannon_CState : CC_00163E30 {
+    CStateMachine_EnmDarkFloatCannon_CState() {}
+    virtual ~CStateMachine_EnmDarkFloatCannon_CState();
 };
-struct C_008671E0 : C_00866F90 {
+struct EnmDarkFloatCannon_CStateChase : CStateMachine_EnmDarkFloatCannon_CState {
     u8 unk[108 - 4];
-    C_008671E0() {}
-    virtual ~C_008671E0();
+    EnmDarkFloatCannon_CStateChase() {}
+    virtual ~EnmDarkFloatCannon_CStateChase();
 };
 struct C_00866530 {
     long use_count_;
@@ -7377,10 +7377,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00866E90 : C_00866530 {
-    C_008671E0* px_;
-    C_00866E90(C_008671E0* p) : px_(p) {}
-    virtual ~C_00866E90();
+struct boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateChase : C_00866530 {
+    EnmDarkFloatCannon_CStateChase* px_;
+    boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateChase(EnmDarkFloatCannon_CStateChase* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateChase();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -7389,12 +7389,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_008671E0* p, C_008671E0* q);
+void func_008D0210(void* pn, EnmDarkFloatCannon_CStateChase* p, EnmDarkFloatCannon_CStateChase* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_008671E0* p) : pi_(0) {
-        pi_ = new C_00866E90(p);
+    UnkSharedCount(EnmDarkFloatCannon_CStateChase* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateChase(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -7402,12 +7402,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_008671E0* px;
+    EnmDarkFloatCannon_CStateChase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008671E0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmDarkFloatCannon_CStateChase* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008E7810() {
-    return UnkSharedPtr(new C_008671E0());
+    return UnkSharedPtr(new EnmDarkFloatCannon_CStateChase());
 }
 #endif
 
@@ -7427,14 +7427,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00866F90 : CC_00163E30 {
-    C_00866F90() {}
-    virtual ~C_00866F90();
+struct CStateMachine_EnmDarkFloatCannon_CState : CC_00163E30 {
+    CStateMachine_EnmDarkFloatCannon_CState() {}
+    virtual ~CStateMachine_EnmDarkFloatCannon_CState();
 };
-struct C_00867120 : C_00866F90 {
+struct EnmDarkFloatCannon_CStateDeath : CStateMachine_EnmDarkFloatCannon_CState {
     u8 unk[104 - 4];
-    C_00867120() {}
-    virtual ~C_00867120();
+    EnmDarkFloatCannon_CStateDeath() {}
+    virtual ~EnmDarkFloatCannon_CStateDeath();
 };
 struct C_00866530 {
     long use_count_;
@@ -7442,10 +7442,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00866E30 : C_00866530 {
-    C_00867120* px_;
-    C_00866E30(C_00867120* p) : px_(p) {}
-    virtual ~C_00866E30();
+struct boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateDeath : C_00866530 {
+    EnmDarkFloatCannon_CStateDeath* px_;
+    boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateDeath(EnmDarkFloatCannon_CStateDeath* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateDeath();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -7454,12 +7454,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_00867120* p, C_00867120* q);
+void func_008D0210(void* pn, EnmDarkFloatCannon_CStateDeath* p, EnmDarkFloatCannon_CStateDeath* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_00867120* p) : pi_(0) {
-        pi_ = new C_00866E30(p);
+    UnkSharedCount(EnmDarkFloatCannon_CStateDeath* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmDarkFloatCannon_CStateDeath(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -7467,12 +7467,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00867120* px;
+    EnmDarkFloatCannon_CStateDeath* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00867120* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmDarkFloatCannon_CStateDeath* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008E7E60() {
-    return UnkSharedPtr(new C_00867120());
+    return UnkSharedPtr(new EnmDarkFloatCannon_CStateDeath());
 }
 #endif
 
@@ -7492,14 +7492,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008675B0 : CC_00163E30 {
-    C_008675B0() {}
-    virtual ~C_008675B0();
+struct CStateMachine_EnmKillerBee_CState : CC_00163E30 {
+    CStateMachine_EnmKillerBee_CState() {}
+    virtual ~CStateMachine_EnmKillerBee_CState();
 };
-struct C_00867790 : C_008675B0 {
+struct EnmKillerBee_CStateSleep : CStateMachine_EnmKillerBee_CState {
     u8 unk[100 - 4];
-    C_00867790() {}
-    virtual ~C_00867790();
+    EnmKillerBee_CStateSleep() {}
+    virtual ~EnmKillerBee_CStateSleep();
 };
 struct C_00866530 {
     long use_count_;
@@ -7507,10 +7507,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00867550 : C_00866530 {
-    C_00867790* px_;
-    C_00867550(C_00867790* p) : px_(p) {}
-    virtual ~C_00867550();
+struct boost_detail_sp_counted_impl_p_EnmKillerBee_CStateSleep : C_00866530 {
+    EnmKillerBee_CStateSleep* px_;
+    boost_detail_sp_counted_impl_p_EnmKillerBee_CStateSleep(EnmKillerBee_CStateSleep* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmKillerBee_CStateSleep();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -7519,12 +7519,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_00867790* p, C_00867790* q);
+void func_008D0210(void* pn, EnmKillerBee_CStateSleep* p, EnmKillerBee_CStateSleep* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_00867790* p) : pi_(0) {
-        pi_ = new C_00867550(p);
+    UnkSharedCount(EnmKillerBee_CStateSleep* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmKillerBee_CStateSleep(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -7532,12 +7532,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00867790* px;
+    EnmKillerBee_CStateSleep* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00867790* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmKillerBee_CStateSleep* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008F35B0() {
-    return UnkSharedPtr(new C_00867790());
+    return UnkSharedPtr(new EnmKillerBee_CStateSleep());
 }
 #endif
 
@@ -7557,14 +7557,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008675B0 : CC_00163E30 {
-    C_008675B0() {}
-    virtual ~C_008675B0();
+struct CStateMachine_EnmKillerBee_CState : CC_00163E30 {
+    CStateMachine_EnmKillerBee_CState() {}
+    virtual ~CStateMachine_EnmKillerBee_CState();
 };
-struct C_00867730 : C_008675B0 {
+struct EnmKillerBee_CStateIdle : CStateMachine_EnmKillerBee_CState {
     u8 unk[108 - 4];
-    C_00867730() {}
-    virtual ~C_00867730();
+    EnmKillerBee_CStateIdle() {}
+    virtual ~EnmKillerBee_CStateIdle();
 };
 struct C_00866530 {
     long use_count_;
@@ -7572,10 +7572,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00867510 : C_00866530 {
-    C_00867730* px_;
-    C_00867510(C_00867730* p) : px_(p) {}
-    virtual ~C_00867510();
+struct boost_detail_sp_counted_impl_p_EnmKillerBee_CStateIdle : C_00866530 {
+    EnmKillerBee_CStateIdle* px_;
+    boost_detail_sp_counted_impl_p_EnmKillerBee_CStateIdle(EnmKillerBee_CStateIdle* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmKillerBee_CStateIdle();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -7584,12 +7584,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_00867730* p, C_00867730* q);
+void func_008D0210(void* pn, EnmKillerBee_CStateIdle* p, EnmKillerBee_CStateIdle* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_00867730* p) : pi_(0) {
-        pi_ = new C_00867510(p);
+    UnkSharedCount(EnmKillerBee_CStateIdle* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmKillerBee_CStateIdle(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -7597,12 +7597,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00867730* px;
+    EnmKillerBee_CStateIdle* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00867730* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmKillerBee_CStateIdle* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008F3A00() {
-    return UnkSharedPtr(new C_00867730());
+    return UnkSharedPtr(new EnmKillerBee_CStateIdle());
 }
 #endif
 
@@ -7622,14 +7622,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008675B0 : CC_00163E30 {
-    C_008675B0() {}
-    virtual ~C_008675B0();
+struct CStateMachine_EnmKillerBee_CState : CC_00163E30 {
+    CStateMachine_EnmKillerBee_CState() {}
+    virtual ~CStateMachine_EnmKillerBee_CState();
 };
-struct C_00867640 : C_008675B0 {
+struct EnmKillerBee_CStatePiyori : CStateMachine_EnmKillerBee_CState {
     u8 unk[108 - 4];
-    C_00867640() {}
-    virtual ~C_00867640();
+    EnmKillerBee_CStatePiyori() {}
+    virtual ~EnmKillerBee_CStatePiyori();
 };
 struct C_00866530 {
     long use_count_;
@@ -7637,10 +7637,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00867490 : C_00866530 {
-    C_00867640* px_;
-    C_00867490(C_00867640* p) : px_(p) {}
-    virtual ~C_00867490();
+struct boost_detail_sp_counted_impl_p_EnmKillerBee_CStatePiyori : C_00866530 {
+    EnmKillerBee_CStatePiyori* px_;
+    boost_detail_sp_counted_impl_p_EnmKillerBee_CStatePiyori(EnmKillerBee_CStatePiyori* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmKillerBee_CStatePiyori();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -7649,12 +7649,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_00867640* p, C_00867640* q);
+void func_008D0210(void* pn, EnmKillerBee_CStatePiyori* p, EnmKillerBee_CStatePiyori* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_00867640* p) : pi_(0) {
-        pi_ = new C_00867490(p);
+    UnkSharedCount(EnmKillerBee_CStatePiyori* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmKillerBee_CStatePiyori(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -7662,12 +7662,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00867640* px;
+    EnmKillerBee_CStatePiyori* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00867640* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmKillerBee_CStatePiyori* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008F42B0() {
-    return UnkSharedPtr(new C_00867640());
+    return UnkSharedPtr(new EnmKillerBee_CStatePiyori());
 }
 #endif
 
@@ -7687,14 +7687,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008675B0 : CC_00163E30 {
-    C_008675B0() {}
-    virtual ~C_008675B0();
+struct CStateMachine_EnmKillerBee_CState : CC_00163E30 {
+    CStateMachine_EnmKillerBee_CState() {}
+    virtual ~CStateMachine_EnmKillerBee_CState();
 };
-struct C_008676A0 : C_008675B0 {
+struct EnmKillerBee_CStateAvoid : CStateMachine_EnmKillerBee_CState {
     u8 unk[96 - 4];
-    C_008676A0() {}
-    virtual ~C_008676A0();
+    EnmKillerBee_CStateAvoid() {}
+    virtual ~EnmKillerBee_CStateAvoid();
 };
 struct C_00866530 {
     long use_count_;
@@ -7702,10 +7702,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00867470 : C_00866530 {
-    C_008676A0* px_;
-    C_00867470(C_008676A0* p) : px_(p) {}
-    virtual ~C_00867470();
+struct boost_detail_sp_counted_impl_p_EnmKillerBee_CStateAvoid : C_00866530 {
+    EnmKillerBee_CStateAvoid* px_;
+    boost_detail_sp_counted_impl_p_EnmKillerBee_CStateAvoid(EnmKillerBee_CStateAvoid* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmKillerBee_CStateAvoid();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -7714,12 +7714,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_008676A0* p, C_008676A0* q);
+void func_008D0210(void* pn, EnmKillerBee_CStateAvoid* p, EnmKillerBee_CStateAvoid* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_008676A0* p) : pi_(0) {
-        pi_ = new C_00867470(p);
+    UnkSharedCount(EnmKillerBee_CStateAvoid* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmKillerBee_CStateAvoid(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -7727,12 +7727,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_008676A0* px;
+    EnmKillerBee_CStateAvoid* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008676A0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmKillerBee_CStateAvoid* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008F44A0() {
-    return UnkSharedPtr(new C_008676A0());
+    return UnkSharedPtr(new EnmKillerBee_CStateAvoid());
 }
 #endif
 
@@ -7752,14 +7752,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008675B0 : CC_00163E30 {
-    C_008675B0() {}
-    virtual ~C_008675B0();
+struct CStateMachine_EnmKillerBee_CState : CC_00163E30 {
+    CStateMachine_EnmKillerBee_CState() {}
+    virtual ~CStateMachine_EnmKillerBee_CState();
 };
-struct C_00867610 : C_008675B0 {
+struct EnmKillerBee_CStateDeath : CStateMachine_EnmKillerBee_CState {
     u8 unk[108 - 4];
-    C_00867610() {}
-    virtual ~C_00867610();
+    EnmKillerBee_CStateDeath() {}
+    virtual ~EnmKillerBee_CStateDeath();
 };
 struct C_00866530 {
     long use_count_;
@@ -7767,10 +7767,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00867450 : C_00866530 {
-    C_00867610* px_;
-    C_00867450(C_00867610* p) : px_(p) {}
-    virtual ~C_00867450();
+struct boost_detail_sp_counted_impl_p_EnmKillerBee_CStateDeath : C_00866530 {
+    EnmKillerBee_CStateDeath* px_;
+    boost_detail_sp_counted_impl_p_EnmKillerBee_CStateDeath(EnmKillerBee_CStateDeath* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmKillerBee_CStateDeath();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -7779,12 +7779,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_00867610* p, C_00867610* q);
+void func_008D0210(void* pn, EnmKillerBee_CStateDeath* p, EnmKillerBee_CStateDeath* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_00867610* p) : pi_(0) {
-        pi_ = new C_00867450(p);
+    UnkSharedCount(EnmKillerBee_CStateDeath* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmKillerBee_CStateDeath(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -7792,12 +7792,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00867610* px;
+    EnmKillerBee_CStateDeath* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00867610* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmKillerBee_CStateDeath* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008F4690() {
-    return UnkSharedPtr(new C_00867610());
+    return UnkSharedPtr(new EnmKillerBee_CStateDeath());
 }
 #endif
 
@@ -7817,14 +7817,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008675B0 : CC_00163E30 {
-    C_008675B0() {}
-    virtual ~C_008675B0();
+struct CStateMachine_EnmKillerBee_CState : CC_00163E30 {
+    CStateMachine_EnmKillerBee_CState() {}
+    virtual ~CStateMachine_EnmKillerBee_CState();
 };
-struct C_008675E0 : C_008675B0 {
+struct EnmKillerBee_CStateEvilDie : CStateMachine_EnmKillerBee_CState {
     u8 unk[96 - 4];
-    C_008675E0() {}
-    virtual ~C_008675E0();
+    EnmKillerBee_CStateEvilDie() {}
+    virtual ~EnmKillerBee_CStateEvilDie();
 };
 struct C_00866530 {
     long use_count_;
@@ -7832,10 +7832,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00867430 : C_00866530 {
-    C_008675E0* px_;
-    C_00867430(C_008675E0* p) : px_(p) {}
-    virtual ~C_00867430();
+struct boost_detail_sp_counted_impl_p_EnmKillerBee_CStateEvilDie : C_00866530 {
+    EnmKillerBee_CStateEvilDie* px_;
+    boost_detail_sp_counted_impl_p_EnmKillerBee_CStateEvilDie(EnmKillerBee_CStateEvilDie* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmKillerBee_CStateEvilDie();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -7844,12 +7844,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_008675E0* p, C_008675E0* q);
+void func_008D0210(void* pn, EnmKillerBee_CStateEvilDie* p, EnmKillerBee_CStateEvilDie* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_008675E0* p) : pi_(0) {
-        pi_ = new C_00867430(p);
+    UnkSharedCount(EnmKillerBee_CStateEvilDie* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmKillerBee_CStateEvilDie(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -7857,12 +7857,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_008675E0* px;
+    EnmKillerBee_CStateEvilDie* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008675E0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmKillerBee_CStateEvilDie* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008F4880() {
-    return UnkSharedPtr(new C_008675E0());
+    return UnkSharedPtr(new EnmKillerBee_CStateEvilDie());
 }
 #endif
 
@@ -7882,14 +7882,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00867AE0 : CC_00163E30 {
-    C_00867AE0() {}
-    virtual ~C_00867AE0();
+struct CStateMachine_EnmThunderFloat_CState : CC_00163E30 {
+    CStateMachine_EnmThunderFloat_CState() {}
+    virtual ~CStateMachine_EnmThunderFloat_CState();
 };
-struct C_00867DC0 : C_00867AE0 {
+struct EnmThunderFloat_CStateSleep : CStateMachine_EnmThunderFloat_CState {
     u8 unk[104 - 4];
-    C_00867DC0() {}
-    virtual ~C_00867DC0();
+    EnmThunderFloat_CStateSleep() {}
+    virtual ~EnmThunderFloat_CStateSleep();
 };
 struct C_00866530 {
     long use_count_;
@@ -7897,10 +7897,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00867AC0 : C_00866530 {
-    C_00867DC0* px_;
-    C_00867AC0(C_00867DC0* p) : px_(p) {}
-    virtual ~C_00867AC0();
+struct boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateSleep : C_00866530 {
+    EnmThunderFloat_CStateSleep* px_;
+    boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateSleep(EnmThunderFloat_CStateSleep* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateSleep();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -7909,12 +7909,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_00867DC0* p, C_00867DC0* q);
+void func_008D0210(void* pn, EnmThunderFloat_CStateSleep* p, EnmThunderFloat_CStateSleep* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_00867DC0* p) : pi_(0) {
-        pi_ = new C_00867AC0(p);
+    UnkSharedCount(EnmThunderFloat_CStateSleep* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateSleep(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -7922,12 +7922,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00867DC0* px;
+    EnmThunderFloat_CStateSleep* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00867DC0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmThunderFloat_CStateSleep* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008FD530() {
-    return UnkSharedPtr(new C_00867DC0());
+    return UnkSharedPtr(new EnmThunderFloat_CStateSleep());
 }
 #endif
 
@@ -7947,14 +7947,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00867AE0 : CC_00163E30 {
-    C_00867AE0() {}
-    virtual ~C_00867AE0();
+struct CStateMachine_EnmThunderFloat_CState : CC_00163E30 {
+    CStateMachine_EnmThunderFloat_CState() {}
+    virtual ~CStateMachine_EnmThunderFloat_CState();
 };
-struct C_00867D60 : C_00867AE0 {
+struct EnmThunderFloat_CStateIdle : CStateMachine_EnmThunderFloat_CState {
     u8 unk[108 - 4];
-    C_00867D60() {}
-    virtual ~C_00867D60();
+    EnmThunderFloat_CStateIdle() {}
+    virtual ~EnmThunderFloat_CStateIdle();
 };
 struct C_00866530 {
     long use_count_;
@@ -7962,10 +7962,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00867A80 : C_00866530 {
-    C_00867D60* px_;
-    C_00867A80(C_00867D60* p) : px_(p) {}
-    virtual ~C_00867A80();
+struct boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateIdle : C_00866530 {
+    EnmThunderFloat_CStateIdle* px_;
+    boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateIdle(EnmThunderFloat_CStateIdle* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateIdle();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -7974,12 +7974,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_00867D60* p, C_00867D60* q);
+void func_008D0210(void* pn, EnmThunderFloat_CStateIdle* p, EnmThunderFloat_CStateIdle* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_00867D60* p) : pi_(0) {
-        pi_ = new C_00867A80(p);
+    UnkSharedCount(EnmThunderFloat_CStateIdle* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateIdle(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -7987,12 +7987,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00867D60* px;
+    EnmThunderFloat_CStateIdle* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00867D60* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmThunderFloat_CStateIdle* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008FDA30() {
-    return UnkSharedPtr(new C_00867D60());
+    return UnkSharedPtr(new EnmThunderFloat_CStateIdle());
 }
 #endif
 
@@ -8012,14 +8012,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00867AE0 : CC_00163E30 {
-    C_00867AE0() {}
-    virtual ~C_00867AE0();
+struct CStateMachine_EnmThunderFloat_CState : CC_00163E30 {
+    CStateMachine_EnmThunderFloat_CState() {}
+    virtual ~CStateMachine_EnmThunderFloat_CState();
 };
-struct C_00867D00 : C_00867AE0 {
+struct EnmThunderFloat_CStateChase : CStateMachine_EnmThunderFloat_CState {
     u8 unk[112 - 4];
-    C_00867D00() {}
-    virtual ~C_00867D00();
+    EnmThunderFloat_CStateChase() {}
+    virtual ~EnmThunderFloat_CStateChase();
 };
 struct C_00866530 {
     long use_count_;
@@ -8027,10 +8027,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_008679E0 : C_00866530 {
-    C_00867D00* px_;
-    C_008679E0(C_00867D00* p) : px_(p) {}
-    virtual ~C_008679E0();
+struct boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateChase : C_00866530 {
+    EnmThunderFloat_CStateChase* px_;
+    boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateChase(EnmThunderFloat_CStateChase* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateChase();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -8039,12 +8039,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_00867D00* p, C_00867D00* q);
+void func_008D0210(void* pn, EnmThunderFloat_CStateChase* p, EnmThunderFloat_CStateChase* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_00867D00* p) : pi_(0) {
-        pi_ = new C_008679E0(p);
+    UnkSharedCount(EnmThunderFloat_CStateChase* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateChase(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -8052,12 +8052,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00867D00* px;
+    EnmThunderFloat_CStateChase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00867D00* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmThunderFloat_CStateChase* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008FE590() {
-    return UnkSharedPtr(new C_00867D00());
+    return UnkSharedPtr(new EnmThunderFloat_CStateChase());
 }
 #endif
 
@@ -8077,14 +8077,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00867AE0 : CC_00163E30 {
-    C_00867AE0() {}
-    virtual ~C_00867AE0();
+struct CStateMachine_EnmThunderFloat_CState : CC_00163E30 {
+    CStateMachine_EnmThunderFloat_CState() {}
+    virtual ~CStateMachine_EnmThunderFloat_CState();
 };
-struct C_00867C40 : C_00867AE0 {
+struct EnmThunderFloat_CStateDeath : CStateMachine_EnmThunderFloat_CState {
     u8 unk[104 - 4];
-    C_00867C40() {}
-    virtual ~C_00867C40();
+    EnmThunderFloat_CStateDeath() {}
+    virtual ~EnmThunderFloat_CStateDeath();
 };
 struct C_00866530 {
     long use_count_;
@@ -8092,10 +8092,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00867980 : C_00866530 {
-    C_00867C40* px_;
-    C_00867980(C_00867C40* p) : px_(p) {}
-    virtual ~C_00867980();
+struct boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateDeath : C_00866530 {
+    EnmThunderFloat_CStateDeath* px_;
+    boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateDeath(EnmThunderFloat_CStateDeath* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateDeath();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -8104,12 +8104,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_00867C40* p, C_00867C40* q);
+void func_008D0210(void* pn, EnmThunderFloat_CStateDeath* p, EnmThunderFloat_CStateDeath* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_00867C40* p) : pi_(0) {
-        pi_ = new C_00867980(p);
+    UnkSharedCount(EnmThunderFloat_CStateDeath* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmThunderFloat_CStateDeath(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -8117,12 +8117,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00867C40* px;
+    EnmThunderFloat_CStateDeath* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00867C40* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmThunderFloat_CStateDeath* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008FEBE0() {
-    return UnkSharedPtr(new C_00867C40());
+    return UnkSharedPtr(new EnmThunderFloat_CStateDeath());
 }
 #endif
 
@@ -8142,14 +8142,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00866B50 : CC_00163E30 {
-    C_00866B50() {}
-    virtual ~C_00866B50();
+struct CStateMachine_EnmDarkFloatNormal_CState : CC_00163E30 {
+    CStateMachine_EnmDarkFloatNormal_CState() {}
+    virtual ~CStateMachine_EnmDarkFloatNormal_CState();
 };
-struct C_00866CD0 : C_00866B50 {
+struct EnmDarkFloatNormal_CStateSleep : CStateMachine_EnmDarkFloatNormal_CState {
     u8 unk[104 - 4];
-    C_00866CD0() {}
-    virtual ~C_00866CD0();
+    EnmDarkFloatNormal_CStateSleep() {}
+    virtual ~EnmDarkFloatNormal_CStateSleep();
 };
 struct C_00866530 {
     long use_count_;
@@ -8157,10 +8157,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00868020 : C_00866530 {
-    C_00866CD0* px_;
-    C_00868020(C_00866CD0* p) : px_(p) {}
-    virtual ~C_00868020();
+struct boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateSleep : C_00866530 {
+    EnmDarkFloatNormal_CStateSleep* px_;
+    boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateSleep(EnmDarkFloatNormal_CStateSleep* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateSleep();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -8169,12 +8169,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_00866CD0* p, C_00866CD0* q);
+void func_008D0210(void* pn, EnmDarkFloatNormal_CStateSleep* p, EnmDarkFloatNormal_CStateSleep* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_00866CD0* p) : pi_(0) {
-        pi_ = new C_00868020(p);
+    UnkSharedCount(EnmDarkFloatNormal_CStateSleep* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateSleep(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -8182,12 +8182,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00866CD0* px;
+    EnmDarkFloatNormal_CStateSleep* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00866CD0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmDarkFloatNormal_CStateSleep* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00906230() {
-    return UnkSharedPtr(new C_00866CD0());
+    return UnkSharedPtr(new EnmDarkFloatNormal_CStateSleep());
 }
 #endif
 
@@ -8207,14 +8207,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00866B50 : CC_00163E30 {
-    C_00866B50() {}
-    virtual ~C_00866B50();
+struct CStateMachine_EnmDarkFloatNormal_CState : CC_00163E30 {
+    CStateMachine_EnmDarkFloatNormal_CState() {}
+    virtual ~CStateMachine_EnmDarkFloatNormal_CState();
 };
-struct C_00866C70 : C_00866B50 {
+struct EnmDarkFloatNormal_CStateIdle : CStateMachine_EnmDarkFloatNormal_CState {
     u8 unk[100 - 4];
-    C_00866C70() {}
-    virtual ~C_00866C70();
+    EnmDarkFloatNormal_CStateIdle() {}
+    virtual ~EnmDarkFloatNormal_CStateIdle();
 };
 struct C_00866530 {
     long use_count_;
@@ -8222,10 +8222,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00867FE0 : C_00866530 {
-    C_00866C70* px_;
-    C_00867FE0(C_00866C70* p) : px_(p) {}
-    virtual ~C_00867FE0();
+struct boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateIdle : C_00866530 {
+    EnmDarkFloatNormal_CStateIdle* px_;
+    boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateIdle(EnmDarkFloatNormal_CStateIdle* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateIdle();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -8234,12 +8234,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_00866C70* p, C_00866C70* q);
+void func_008D0210(void* pn, EnmDarkFloatNormal_CStateIdle* p, EnmDarkFloatNormal_CStateIdle* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_00866C70* p) : pi_(0) {
-        pi_ = new C_00867FE0(p);
+    UnkSharedCount(EnmDarkFloatNormal_CStateIdle* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateIdle(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -8247,12 +8247,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00866C70* px;
+    EnmDarkFloatNormal_CStateIdle* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00866C70* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmDarkFloatNormal_CStateIdle* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00906560() {
-    return UnkSharedPtr(new C_00866C70());
+    return UnkSharedPtr(new EnmDarkFloatNormal_CStateIdle());
 }
 #endif
 
@@ -8272,14 +8272,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00866B50 : CC_00163E30 {
-    C_00866B50() {}
-    virtual ~C_00866B50();
+struct CStateMachine_EnmDarkFloatNormal_CState : CC_00163E30 {
+    CStateMachine_EnmDarkFloatNormal_CState() {}
+    virtual ~CStateMachine_EnmDarkFloatNormal_CState();
 };
-struct C_00866BB0 : C_00866B50 {
+struct EnmDarkFloatNormal_CStateDeath : CStateMachine_EnmDarkFloatNormal_CState {
     u8 unk[104 - 4];
-    C_00866BB0() {}
-    virtual ~C_00866BB0();
+    EnmDarkFloatNormal_CStateDeath() {}
+    virtual ~EnmDarkFloatNormal_CStateDeath();
 };
 struct C_00866530 {
     long use_count_;
@@ -8287,10 +8287,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00867F20 : C_00866530 {
-    C_00866BB0* px_;
-    C_00867F20(C_00866BB0* p) : px_(p) {}
-    virtual ~C_00867F20();
+struct boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateDeath : C_00866530 {
+    EnmDarkFloatNormal_CStateDeath* px_;
+    boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateDeath(EnmDarkFloatNormal_CStateDeath* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateDeath();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -8299,12 +8299,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_00866BB0* p, C_00866BB0* q);
+void func_008D0210(void* pn, EnmDarkFloatNormal_CStateDeath* p, EnmDarkFloatNormal_CStateDeath* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_00866BB0* p) : pi_(0) {
-        pi_ = new C_00867F20(p);
+    UnkSharedCount(EnmDarkFloatNormal_CStateDeath* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmDarkFloatNormal_CStateDeath(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -8312,12 +8312,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00866BB0* px;
+    EnmDarkFloatNormal_CStateDeath* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00866BB0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmDarkFloatNormal_CStateDeath* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00906F40() {
-    return UnkSharedPtr(new C_00866BB0());
+    return UnkSharedPtr(new EnmDarkFloatNormal_CStateDeath());
 }
 #endif
 
@@ -8337,14 +8337,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008682A0 : CC_00163E30 {
-    C_008682A0() {}
-    virtual ~C_008682A0();
+struct CStateMachine_EnmBigMother_CState : CC_00163E30 {
+    CStateMachine_EnmBigMother_CState() {}
+    virtual ~CStateMachine_EnmBigMother_CState();
 };
-struct C_008684B0 : C_008682A0 {
+struct EnmBigMother_CStateSleep : CStateMachine_EnmBigMother_CState {
     u8 unk[100 - 4];
-    C_008684B0() {}
-    virtual ~C_008684B0();
+    EnmBigMother_CStateSleep() {}
+    virtual ~EnmBigMother_CStateSleep();
 };
 struct C_00866530 {
     long use_count_;
@@ -8352,10 +8352,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00868280 : C_00866530 {
-    C_008684B0* px_;
-    C_00868280(C_008684B0* p) : px_(p) {}
-    virtual ~C_00868280();
+struct boost_detail_sp_counted_impl_p_EnmBigMother_CStateSleep : C_00866530 {
+    EnmBigMother_CStateSleep* px_;
+    boost_detail_sp_counted_impl_p_EnmBigMother_CStateSleep(EnmBigMother_CStateSleep* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmBigMother_CStateSleep();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -8364,12 +8364,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_008684B0* p, C_008684B0* q);
+void func_008D0210(void* pn, EnmBigMother_CStateSleep* p, EnmBigMother_CStateSleep* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_008684B0* p) : pi_(0) {
-        pi_ = new C_00868280(p);
+    UnkSharedCount(EnmBigMother_CStateSleep* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmBigMother_CStateSleep(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -8377,12 +8377,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_008684B0* px;
+    EnmBigMother_CStateSleep* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008684B0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmBigMother_CStateSleep* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0090B0E0() {
-    return UnkSharedPtr(new C_008684B0());
+    return UnkSharedPtr(new EnmBigMother_CStateSleep());
 }
 #endif
 
@@ -8402,14 +8402,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008682A0 : CC_00163E30 {
-    C_008682A0() {}
-    virtual ~C_008682A0();
+struct CStateMachine_EnmBigMother_CState : CC_00163E30 {
+    CStateMachine_EnmBigMother_CState() {}
+    virtual ~CStateMachine_EnmBigMother_CState();
 };
-struct C_00868480 : C_008682A0 {
+struct EnmBigMother_CStateSpawn : CStateMachine_EnmBigMother_CState {
     u8 unk[108 - 4];
-    C_00868480() {}
-    virtual ~C_00868480();
+    EnmBigMother_CStateSpawn() {}
+    virtual ~EnmBigMother_CStateSpawn();
 };
 struct C_00866530 {
     long use_count_;
@@ -8417,10 +8417,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00868260 : C_00866530 {
-    C_00868480* px_;
-    C_00868260(C_00868480* p) : px_(p) {}
-    virtual ~C_00868260();
+struct boost_detail_sp_counted_impl_p_EnmBigMother_CStateSpawn : C_00866530 {
+    EnmBigMother_CStateSpawn* px_;
+    boost_detail_sp_counted_impl_p_EnmBigMother_CStateSpawn(EnmBigMother_CStateSpawn* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmBigMother_CStateSpawn();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -8429,12 +8429,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_00868480* p, C_00868480* q);
+void func_008D0210(void* pn, EnmBigMother_CStateSpawn* p, EnmBigMother_CStateSpawn* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_00868480* p) : pi_(0) {
-        pi_ = new C_00868260(p);
+    UnkSharedCount(EnmBigMother_CStateSpawn* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmBigMother_CStateSpawn(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -8442,12 +8442,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00868480* px;
+    EnmBigMother_CStateSpawn* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00868480* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmBigMother_CStateSpawn* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0090B380() {
-    return UnkSharedPtr(new C_00868480());
+    return UnkSharedPtr(new EnmBigMother_CStateSpawn());
 }
 #endif
 
@@ -8467,14 +8467,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008682A0 : CC_00163E30 {
-    C_008682A0() {}
-    virtual ~C_008682A0();
+struct CStateMachine_EnmBigMother_CState : CC_00163E30 {
+    CStateMachine_EnmBigMother_CState() {}
+    virtual ~CStateMachine_EnmBigMother_CState();
 };
-struct C_00868450 : C_008682A0 {
+struct EnmBigMother_CStateIdle : CStateMachine_EnmBigMother_CState {
     u8 unk[104 - 4];
-    C_00868450() {}
-    virtual ~C_00868450();
+    EnmBigMother_CStateIdle() {}
+    virtual ~EnmBigMother_CStateIdle();
 };
 struct C_00866530 {
     long use_count_;
@@ -8482,10 +8482,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00868240 : C_00866530 {
-    C_00868450* px_;
-    C_00868240(C_00868450* p) : px_(p) {}
-    virtual ~C_00868240();
+struct boost_detail_sp_counted_impl_p_EnmBigMother_CStateIdle : C_00866530 {
+    EnmBigMother_CStateIdle* px_;
+    boost_detail_sp_counted_impl_p_EnmBigMother_CStateIdle(EnmBigMother_CStateIdle* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmBigMother_CStateIdle();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -8494,12 +8494,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_00868450* p, C_00868450* q);
+void func_008D0210(void* pn, EnmBigMother_CStateIdle* p, EnmBigMother_CStateIdle* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_00868450* p) : pi_(0) {
-        pi_ = new C_00868240(p);
+    UnkSharedCount(EnmBigMother_CStateIdle* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmBigMother_CStateIdle(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -8507,12 +8507,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00868450* px;
+    EnmBigMother_CStateIdle* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00868450* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmBigMother_CStateIdle* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0090B570() {
-    return UnkSharedPtr(new C_00868450());
+    return UnkSharedPtr(new EnmBigMother_CStateIdle());
 }
 #endif
 
@@ -8532,14 +8532,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008682A0 : CC_00163E30 {
-    C_008682A0() {}
-    virtual ~C_008682A0();
+struct CStateMachine_EnmBigMother_CState : CC_00163E30 {
+    CStateMachine_EnmBigMother_CState() {}
+    virtual ~CStateMachine_EnmBigMother_CState();
 };
-struct C_008683C0 : C_008682A0 {
+struct EnmBigMother_CStateDelivery : CStateMachine_EnmBigMother_CState {
     u8 unk[96 - 4];
-    C_008683C0() {}
-    virtual ~C_008683C0();
+    EnmBigMother_CStateDelivery() {}
+    virtual ~EnmBigMother_CStateDelivery();
 };
 struct C_00866530 {
     long use_count_;
@@ -8547,10 +8547,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00868220 : C_00866530 {
-    C_008683C0* px_;
-    C_00868220(C_008683C0* p) : px_(p) {}
-    virtual ~C_00868220();
+struct boost_detail_sp_counted_impl_p_EnmBigMother_CStateDelivery : C_00866530 {
+    EnmBigMother_CStateDelivery* px_;
+    boost_detail_sp_counted_impl_p_EnmBigMother_CStateDelivery(EnmBigMother_CStateDelivery* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmBigMother_CStateDelivery();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -8559,12 +8559,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_008683C0* p, C_008683C0* q);
+void func_008D0210(void* pn, EnmBigMother_CStateDelivery* p, EnmBigMother_CStateDelivery* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_008683C0* p) : pi_(0) {
-        pi_ = new C_00868220(p);
+    UnkSharedCount(EnmBigMother_CStateDelivery* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmBigMother_CStateDelivery(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -8572,12 +8572,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_008683C0* px;
+    EnmBigMother_CStateDelivery* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008683C0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmBigMother_CStateDelivery* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0090B760() {
-    return UnkSharedPtr(new C_008683C0());
+    return UnkSharedPtr(new EnmBigMother_CStateDelivery());
 }
 #endif
 
@@ -8597,14 +8597,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008682A0 : CC_00163E30 {
-    C_008682A0() {}
-    virtual ~C_008682A0();
+struct CStateMachine_EnmBigMother_CState : CC_00163E30 {
+    CStateMachine_EnmBigMother_CState() {}
+    virtual ~CStateMachine_EnmBigMother_CState();
 };
-struct C_00868390 : C_008682A0 {
+struct EnmBigMother_CStateAttack : CStateMachine_EnmBigMother_CState {
     u8 unk[120 - 4];
-    C_00868390() {}
-    virtual ~C_00868390();
+    EnmBigMother_CStateAttack() {}
+    virtual ~EnmBigMother_CStateAttack();
 };
 struct C_00866530 {
     long use_count_;
@@ -8612,10 +8612,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00868200 : C_00866530 {
-    C_00868390* px_;
-    C_00868200(C_00868390* p) : px_(p) {}
-    virtual ~C_00868200();
+struct boost_detail_sp_counted_impl_p_EnmBigMother_CStateAttack : C_00866530 {
+    EnmBigMother_CStateAttack* px_;
+    boost_detail_sp_counted_impl_p_EnmBigMother_CStateAttack(EnmBigMother_CStateAttack* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmBigMother_CStateAttack();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -8624,12 +8624,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_00868390* p, C_00868390* q);
+void func_008D0210(void* pn, EnmBigMother_CStateAttack* p, EnmBigMother_CStateAttack* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_00868390* p) : pi_(0) {
-        pi_ = new C_00868200(p);
+    UnkSharedCount(EnmBigMother_CStateAttack* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmBigMother_CStateAttack(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -8637,12 +8637,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00868390* px;
+    EnmBigMother_CStateAttack* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00868390* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmBigMother_CStateAttack* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0090B950() {
-    return UnkSharedPtr(new C_00868390());
+    return UnkSharedPtr(new EnmBigMother_CStateAttack());
 }
 #endif
 
@@ -8662,14 +8662,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008682A0 : CC_00163E30 {
-    C_008682A0() {}
-    virtual ~C_008682A0();
+struct CStateMachine_EnmBigMother_CState : CC_00163E30 {
+    CStateMachine_EnmBigMother_CState() {}
+    virtual ~CStateMachine_EnmBigMother_CState();
 };
-struct C_00868360 : C_008682A0 {
+struct EnmBigMother_CStateDamage : CStateMachine_EnmBigMother_CState {
     u8 unk[92 - 4];
-    C_00868360() {}
-    virtual ~C_00868360();
+    EnmBigMother_CStateDamage() {}
+    virtual ~EnmBigMother_CStateDamage();
 };
 struct C_00866530 {
     long use_count_;
@@ -8677,10 +8677,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_008681E0 : C_00866530 {
-    C_00868360* px_;
-    C_008681E0(C_00868360* p) : px_(p) {}
-    virtual ~C_008681E0();
+struct boost_detail_sp_counted_impl_p_EnmBigMother_CStateDamage : C_00866530 {
+    EnmBigMother_CStateDamage* px_;
+    boost_detail_sp_counted_impl_p_EnmBigMother_CStateDamage(EnmBigMother_CStateDamage* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmBigMother_CStateDamage();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -8689,12 +8689,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_00868360* p, C_00868360* q);
+void func_008D0210(void* pn, EnmBigMother_CStateDamage* p, EnmBigMother_CStateDamage* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_00868360* p) : pi_(0) {
-        pi_ = new C_008681E0(p);
+    UnkSharedCount(EnmBigMother_CStateDamage* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmBigMother_CStateDamage(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -8702,12 +8702,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00868360* px;
+    EnmBigMother_CStateDamage* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00868360* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmBigMother_CStateDamage* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0090BB40() {
-    return UnkSharedPtr(new C_00868360());
+    return UnkSharedPtr(new EnmBigMother_CStateDamage());
 }
 #endif
 
@@ -8727,14 +8727,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008682A0 : CC_00163E30 {
-    C_008682A0() {}
-    virtual ~C_008682A0();
+struct CStateMachine_EnmBigMother_CState : CC_00163E30 {
+    CStateMachine_EnmBigMother_CState() {}
+    virtual ~CStateMachine_EnmBigMother_CState();
 };
-struct C_00868330 : C_008682A0 {
+struct EnmBigMother_CStateDeath : CStateMachine_EnmBigMother_CState {
     u8 unk[108 - 4];
-    C_00868330() {}
-    virtual ~C_00868330();
+    EnmBigMother_CStateDeath() {}
+    virtual ~EnmBigMother_CStateDeath();
 };
 struct C_00866530 {
     long use_count_;
@@ -8742,10 +8742,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_008681C0 : C_00866530 {
-    C_00868330* px_;
-    C_008681C0(C_00868330* p) : px_(p) {}
-    virtual ~C_008681C0();
+struct boost_detail_sp_counted_impl_p_EnmBigMother_CStateDeath : C_00866530 {
+    EnmBigMother_CStateDeath* px_;
+    boost_detail_sp_counted_impl_p_EnmBigMother_CStateDeath(EnmBigMother_CStateDeath* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmBigMother_CStateDeath();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -8754,12 +8754,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_00868330* p, C_00868330* q);
+void func_008D0210(void* pn, EnmBigMother_CStateDeath* p, EnmBigMother_CStateDeath* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_00868330* p) : pi_(0) {
-        pi_ = new C_008681C0(p);
+    UnkSharedCount(EnmBigMother_CStateDeath* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmBigMother_CStateDeath(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -8767,12 +8767,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00868330* px;
+    EnmBigMother_CStateDeath* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00868330* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmBigMother_CStateDeath* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0090BD30() {
-    return UnkSharedPtr(new C_00868330());
+    return UnkSharedPtr(new EnmBigMother_CStateDeath());
 }
 #endif
 
@@ -8792,14 +8792,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008682A0 : CC_00163E30 {
-    C_008682A0() {}
-    virtual ~C_008682A0();
+struct CStateMachine_EnmBigMother_CState : CC_00163E30 {
+    CStateMachine_EnmBigMother_CState() {}
+    virtual ~CStateMachine_EnmBigMother_CState();
 };
-struct C_00868420 : C_008682A0 {
+struct EnmBigMother_CStateWalk : CStateMachine_EnmBigMother_CState {
     u8 unk[100 - 4];
-    C_00868420() {}
-    virtual ~C_00868420();
+    EnmBigMother_CStateWalk() {}
+    virtual ~EnmBigMother_CStateWalk();
 };
 struct C_00866530 {
     long use_count_;
@@ -8807,10 +8807,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_008681A0 : C_00866530 {
-    C_00868420* px_;
-    C_008681A0(C_00868420* p) : px_(p) {}
-    virtual ~C_008681A0();
+struct boost_detail_sp_counted_impl_p_EnmBigMother_CStateWalk : C_00866530 {
+    EnmBigMother_CStateWalk* px_;
+    boost_detail_sp_counted_impl_p_EnmBigMother_CStateWalk(EnmBigMother_CStateWalk* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmBigMother_CStateWalk();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -8819,12 +8819,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_00868420* p, C_00868420* q);
+void func_008D0210(void* pn, EnmBigMother_CStateWalk* p, EnmBigMother_CStateWalk* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_00868420* p) : pi_(0) {
-        pi_ = new C_008681A0(p);
+    UnkSharedCount(EnmBigMother_CStateWalk* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmBigMother_CStateWalk(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -8832,12 +8832,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00868420* px;
+    EnmBigMother_CStateWalk* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00868420* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmBigMother_CStateWalk* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0090BF20() {
-    return UnkSharedPtr(new C_00868420());
+    return UnkSharedPtr(new EnmBigMother_CStateWalk());
 }
 #endif
 
@@ -8857,14 +8857,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008682A0 : CC_00163E30 {
-    C_008682A0() {}
-    virtual ~C_008682A0();
+struct CStateMachine_EnmBigMother_CState : CC_00163E30 {
+    CStateMachine_EnmBigMother_CState() {}
+    virtual ~CStateMachine_EnmBigMother_CState();
 };
-struct C_008683F0 : C_008682A0 {
+struct EnmBigMother_CStateChase : CStateMachine_EnmBigMother_CState {
     u8 unk[100 - 4];
-    C_008683F0() {}
-    virtual ~C_008683F0();
+    EnmBigMother_CStateChase() {}
+    virtual ~EnmBigMother_CStateChase();
 };
 struct C_00866530 {
     long use_count_;
@@ -8872,10 +8872,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00868180 : C_00866530 {
-    C_008683F0* px_;
-    C_00868180(C_008683F0* p) : px_(p) {}
-    virtual ~C_00868180();
+struct boost_detail_sp_counted_impl_p_EnmBigMother_CStateChase : C_00866530 {
+    EnmBigMother_CStateChase* px_;
+    boost_detail_sp_counted_impl_p_EnmBigMother_CStateChase(EnmBigMother_CStateChase* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmBigMother_CStateChase();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -8884,12 +8884,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_008683F0* p, C_008683F0* q);
+void func_008D0210(void* pn, EnmBigMother_CStateChase* p, EnmBigMother_CStateChase* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_008683F0* p) : pi_(0) {
-        pi_ = new C_00868180(p);
+    UnkSharedCount(EnmBigMother_CStateChase* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmBigMother_CStateChase(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -8897,12 +8897,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_008683F0* px;
+    EnmBigMother_CStateChase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008683F0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmBigMother_CStateChase* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0090C110() {
-    return UnkSharedPtr(new C_008683F0());
+    return UnkSharedPtr(new EnmBigMother_CStateChase());
 }
 #endif
 
@@ -8922,14 +8922,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008682A0 : CC_00163E30 {
-    C_008682A0() {}
-    virtual ~C_008682A0();
+struct CStateMachine_EnmBigMother_CState : CC_00163E30 {
+    CStateMachine_EnmBigMother_CState() {}
+    virtual ~CStateMachine_EnmBigMother_CState();
 };
-struct C_00868300 : C_008682A0 {
+struct EnmBigMother_CStateEvilDie : CStateMachine_EnmBigMother_CState {
     u8 unk[104 - 4];
-    C_00868300() {}
-    virtual ~C_00868300();
+    EnmBigMother_CStateEvilDie() {}
+    virtual ~EnmBigMother_CStateEvilDie();
 };
 struct C_00866530 {
     long use_count_;
@@ -8937,10 +8937,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00868160 : C_00866530 {
-    C_00868300* px_;
-    C_00868160(C_00868300* p) : px_(p) {}
-    virtual ~C_00868160();
+struct boost_detail_sp_counted_impl_p_EnmBigMother_CStateEvilDie : C_00866530 {
+    EnmBigMother_CStateEvilDie* px_;
+    boost_detail_sp_counted_impl_p_EnmBigMother_CStateEvilDie(EnmBigMother_CStateEvilDie* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmBigMother_CStateEvilDie();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -8949,12 +8949,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_00868300* p, C_00868300* q);
+void func_008D0210(void* pn, EnmBigMother_CStateEvilDie* p, EnmBigMother_CStateEvilDie* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_00868300* p) : pi_(0) {
-        pi_ = new C_00868160(p);
+    UnkSharedCount(EnmBigMother_CStateEvilDie* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmBigMother_CStateEvilDie(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -8962,12 +8962,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00868300* px;
+    EnmBigMother_CStateEvilDie* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00868300* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmBigMother_CStateEvilDie* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0090C300() {
-    return UnkSharedPtr(new C_00868300());
+    return UnkSharedPtr(new EnmBigMother_CStateEvilDie());
 }
 #endif
 
@@ -8987,14 +8987,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00868790 : CC_00163E30 {
-    C_00868790() {}
-    virtual ~C_00868790();
+struct CStateMachine_EnmTitan_CState : CC_00163E30 {
+    CStateMachine_EnmTitan_CState() {}
+    virtual ~CStateMachine_EnmTitan_CState();
 };
-struct C_008689A0 : C_00868790 {
+struct EnmTitan_CStateSleep : CStateMachine_EnmTitan_CState {
     u8 unk[104 - 4];
-    C_008689A0() {}
-    virtual ~C_008689A0();
+    EnmTitan_CStateSleep() {}
+    virtual ~EnmTitan_CStateSleep();
 };
 struct C_00866530 {
     long use_count_;
@@ -9002,10 +9002,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00868770 : C_00866530 {
-    C_008689A0* px_;
-    C_00868770(C_008689A0* p) : px_(p) {}
-    virtual ~C_00868770();
+struct boost_detail_sp_counted_impl_p_EnmTitan_CStateSleep : C_00866530 {
+    EnmTitan_CStateSleep* px_;
+    boost_detail_sp_counted_impl_p_EnmTitan_CStateSleep(EnmTitan_CStateSleep* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmTitan_CStateSleep();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -9014,12 +9014,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_008689A0* p, C_008689A0* q);
+void func_008D0210(void* pn, EnmTitan_CStateSleep* p, EnmTitan_CStateSleep* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_008689A0* p) : pi_(0) {
-        pi_ = new C_00868770(p);
+    UnkSharedCount(EnmTitan_CStateSleep* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmTitan_CStateSleep(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -9027,12 +9027,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_008689A0* px;
+    EnmTitan_CStateSleep* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008689A0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmTitan_CStateSleep* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_009158B0() {
-    return UnkSharedPtr(new C_008689A0());
+    return UnkSharedPtr(new EnmTitan_CStateSleep());
 }
 #endif
 
@@ -9052,14 +9052,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00868790 : CC_00163E30 {
-    C_00868790() {}
-    virtual ~C_00868790();
+struct CStateMachine_EnmTitan_CState : CC_00163E30 {
+    CStateMachine_EnmTitan_CState() {}
+    virtual ~CStateMachine_EnmTitan_CState();
 };
-struct C_00868970 : C_00868790 {
+struct EnmTitan_CStateSpawn : CStateMachine_EnmTitan_CState {
     u8 unk[120 - 4];
-    C_00868970() {}
-    virtual ~C_00868970();
+    EnmTitan_CStateSpawn() {}
+    virtual ~EnmTitan_CStateSpawn();
 };
 struct C_00866530 {
     long use_count_;
@@ -9067,10 +9067,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00868750 : C_00866530 {
-    C_00868970* px_;
-    C_00868750(C_00868970* p) : px_(p) {}
-    virtual ~C_00868750();
+struct boost_detail_sp_counted_impl_p_EnmTitan_CStateSpawn : C_00866530 {
+    EnmTitan_CStateSpawn* px_;
+    boost_detail_sp_counted_impl_p_EnmTitan_CStateSpawn(EnmTitan_CStateSpawn* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmTitan_CStateSpawn();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -9079,12 +9079,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_00868970* p, C_00868970* q);
+void func_008D0210(void* pn, EnmTitan_CStateSpawn* p, EnmTitan_CStateSpawn* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_00868970* p) : pi_(0) {
-        pi_ = new C_00868750(p);
+    UnkSharedCount(EnmTitan_CStateSpawn* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmTitan_CStateSpawn(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -9092,12 +9092,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00868970* px;
+    EnmTitan_CStateSpawn* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00868970* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmTitan_CStateSpawn* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00915B50() {
-    return UnkSharedPtr(new C_00868970());
+    return UnkSharedPtr(new EnmTitan_CStateSpawn());
 }
 #endif
 
@@ -9117,14 +9117,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00868790 : CC_00163E30 {
-    C_00868790() {}
-    virtual ~C_00868790();
+struct CStateMachine_EnmTitan_CState : CC_00163E30 {
+    CStateMachine_EnmTitan_CState() {}
+    virtual ~CStateMachine_EnmTitan_CState();
 };
-struct C_00868940 : C_00868790 {
+struct EnmTitan_CStateIdle : CStateMachine_EnmTitan_CState {
     u8 unk[112 - 4];
-    C_00868940() {}
-    virtual ~C_00868940();
+    EnmTitan_CStateIdle() {}
+    virtual ~EnmTitan_CStateIdle();
 };
 struct C_00866530 {
     long use_count_;
@@ -9132,10 +9132,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00868730 : C_00866530 {
-    C_00868940* px_;
-    C_00868730(C_00868940* p) : px_(p) {}
-    virtual ~C_00868730();
+struct boost_detail_sp_counted_impl_p_EnmTitan_CStateIdle : C_00866530 {
+    EnmTitan_CStateIdle* px_;
+    boost_detail_sp_counted_impl_p_EnmTitan_CStateIdle(EnmTitan_CStateIdle* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmTitan_CStateIdle();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -9144,12 +9144,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_00868940* p, C_00868940* q);
+void func_008D0210(void* pn, EnmTitan_CStateIdle* p, EnmTitan_CStateIdle* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_00868940* p) : pi_(0) {
-        pi_ = new C_00868730(p);
+    UnkSharedCount(EnmTitan_CStateIdle* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmTitan_CStateIdle(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -9157,12 +9157,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00868940* px;
+    EnmTitan_CStateIdle* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00868940* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmTitan_CStateIdle* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00915D40() {
-    return UnkSharedPtr(new C_00868940());
+    return UnkSharedPtr(new EnmTitan_CStateIdle());
 }
 #endif
 
@@ -9182,14 +9182,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00868790 : CC_00163E30 {
-    C_00868790() {}
-    virtual ~C_00868790();
+struct CStateMachine_EnmTitan_CState : CC_00163E30 {
+    CStateMachine_EnmTitan_CState() {}
+    virtual ~CStateMachine_EnmTitan_CState();
 };
-struct C_008688E0 : C_00868790 {
+struct EnmTitan_CStateChase : CStateMachine_EnmTitan_CState {
     u8 unk[108 - 4];
-    C_008688E0() {}
-    virtual ~C_008688E0();
+    EnmTitan_CStateChase() {}
+    virtual ~EnmTitan_CStateChase();
 };
 struct C_00866530 {
     long use_count_;
@@ -9197,10 +9197,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00868710 : C_00866530 {
-    C_008688E0* px_;
-    C_00868710(C_008688E0* p) : px_(p) {}
-    virtual ~C_00868710();
+struct boost_detail_sp_counted_impl_p_EnmTitan_CStateChase : C_00866530 {
+    EnmTitan_CStateChase* px_;
+    boost_detail_sp_counted_impl_p_EnmTitan_CStateChase(EnmTitan_CStateChase* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmTitan_CStateChase();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -9209,12 +9209,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_008688E0* p, C_008688E0* q);
+void func_008D0210(void* pn, EnmTitan_CStateChase* p, EnmTitan_CStateChase* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_008688E0* p) : pi_(0) {
-        pi_ = new C_00868710(p);
+    UnkSharedCount(EnmTitan_CStateChase* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmTitan_CStateChase(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -9222,12 +9222,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_008688E0* px;
+    EnmTitan_CStateChase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008688E0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmTitan_CStateChase* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00915F30() {
-    return UnkSharedPtr(new C_008688E0());
+    return UnkSharedPtr(new EnmTitan_CStateChase());
 }
 #endif
 
@@ -9247,14 +9247,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00868790 : CC_00163E30 {
-    C_00868790() {}
-    virtual ~C_00868790();
+struct CStateMachine_EnmTitan_CState : CC_00163E30 {
+    CStateMachine_EnmTitan_CState() {}
+    virtual ~CStateMachine_EnmTitan_CState();
 };
-struct C_00868880 : C_00868790 {
+struct EnmTitan_CStateAttack : CStateMachine_EnmTitan_CState {
     u8 unk[112 - 4];
-    C_00868880() {}
-    virtual ~C_00868880();
+    EnmTitan_CStateAttack() {}
+    virtual ~EnmTitan_CStateAttack();
 };
 struct C_00866530 {
     long use_count_;
@@ -9262,10 +9262,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_008686F0 : C_00866530 {
-    C_00868880* px_;
-    C_008686F0(C_00868880* p) : px_(p) {}
-    virtual ~C_008686F0();
+struct boost_detail_sp_counted_impl_p_EnmTitan_CStateAttack : C_00866530 {
+    EnmTitan_CStateAttack* px_;
+    boost_detail_sp_counted_impl_p_EnmTitan_CStateAttack(EnmTitan_CStateAttack* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmTitan_CStateAttack();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -9274,12 +9274,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_00868880* p, C_00868880* q);
+void func_008D0210(void* pn, EnmTitan_CStateAttack* p, EnmTitan_CStateAttack* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_00868880* p) : pi_(0) {
-        pi_ = new C_008686F0(p);
+    UnkSharedCount(EnmTitan_CStateAttack* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmTitan_CStateAttack(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -9287,12 +9287,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00868880* px;
+    EnmTitan_CStateAttack* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00868880* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmTitan_CStateAttack* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00916120() {
-    return UnkSharedPtr(new C_00868880());
+    return UnkSharedPtr(new EnmTitan_CStateAttack());
 }
 #endif
 
@@ -9312,14 +9312,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00868790 : CC_00163E30 {
-    C_00868790() {}
-    virtual ~C_00868790();
+struct CStateMachine_EnmTitan_CState : CC_00163E30 {
+    CStateMachine_EnmTitan_CState() {}
+    virtual ~CStateMachine_EnmTitan_CState();
 };
-struct C_00868850 : C_00868790 {
+struct EnmTitan_CStateAttackRef : CStateMachine_EnmTitan_CState {
     u8 unk[104 - 4];
-    C_00868850() {}
-    virtual ~C_00868850();
+    EnmTitan_CStateAttackRef() {}
+    virtual ~EnmTitan_CStateAttackRef();
 };
 struct C_00866530 {
     long use_count_;
@@ -9327,10 +9327,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_008686D0 : C_00866530 {
-    C_00868850* px_;
-    C_008686D0(C_00868850* p) : px_(p) {}
-    virtual ~C_008686D0();
+struct boost_detail_sp_counted_impl_p_EnmTitan_CStateAttackRef : C_00866530 {
+    EnmTitan_CStateAttackRef* px_;
+    boost_detail_sp_counted_impl_p_EnmTitan_CStateAttackRef(EnmTitan_CStateAttackRef* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmTitan_CStateAttackRef();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -9339,12 +9339,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_00868850* p, C_00868850* q);
+void func_008D0210(void* pn, EnmTitan_CStateAttackRef* p, EnmTitan_CStateAttackRef* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_00868850* p) : pi_(0) {
-        pi_ = new C_008686D0(p);
+    UnkSharedCount(EnmTitan_CStateAttackRef* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmTitan_CStateAttackRef(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -9352,12 +9352,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00868850* px;
+    EnmTitan_CStateAttackRef* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00868850* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmTitan_CStateAttackRef* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00916310() {
-    return UnkSharedPtr(new C_00868850());
+    return UnkSharedPtr(new EnmTitan_CStateAttackRef());
 }
 #endif
 
@@ -9377,14 +9377,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00868790 : CC_00163E30 {
-    C_00868790() {}
-    virtual ~C_00868790();
+struct CStateMachine_EnmTitan_CState : CC_00163E30 {
+    CStateMachine_EnmTitan_CState() {}
+    virtual ~CStateMachine_EnmTitan_CState();
 };
-struct C_00868820 : C_00868790 {
+struct EnmTitan_CStateDamage : CStateMachine_EnmTitan_CState {
     u8 unk[96 - 4];
-    C_00868820() {}
-    virtual ~C_00868820();
+    EnmTitan_CStateDamage() {}
+    virtual ~EnmTitan_CStateDamage();
 };
 struct C_00866530 {
     long use_count_;
@@ -9392,10 +9392,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_008686B0 : C_00866530 {
-    C_00868820* px_;
-    C_008686B0(C_00868820* p) : px_(p) {}
-    virtual ~C_008686B0();
+struct boost_detail_sp_counted_impl_p_EnmTitan_CStateDamage : C_00866530 {
+    EnmTitan_CStateDamage* px_;
+    boost_detail_sp_counted_impl_p_EnmTitan_CStateDamage(EnmTitan_CStateDamage* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmTitan_CStateDamage();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -9404,12 +9404,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_00868820* p, C_00868820* q);
+void func_008D0210(void* pn, EnmTitan_CStateDamage* p, EnmTitan_CStateDamage* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_00868820* p) : pi_(0) {
-        pi_ = new C_008686B0(p);
+    UnkSharedCount(EnmTitan_CStateDamage* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmTitan_CStateDamage(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -9417,12 +9417,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00868820* px;
+    EnmTitan_CStateDamage* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00868820* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmTitan_CStateDamage* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00916500() {
-    return UnkSharedPtr(new C_00868820());
+    return UnkSharedPtr(new EnmTitan_CStateDamage());
 }
 #endif
 
@@ -9442,14 +9442,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00868790 : CC_00163E30 {
-    C_00868790() {}
-    virtual ~C_00868790();
+struct CStateMachine_EnmTitan_CState : CC_00163E30 {
+    CStateMachine_EnmTitan_CState() {}
+    virtual ~CStateMachine_EnmTitan_CState();
 };
-struct C_008687F0 : C_00868790 {
+struct EnmTitan_CStateDeath : CStateMachine_EnmTitan_CState {
     u8 unk[108 - 4];
-    C_008687F0() {}
-    virtual ~C_008687F0();
+    EnmTitan_CStateDeath() {}
+    virtual ~EnmTitan_CStateDeath();
 };
 struct C_00866530 {
     long use_count_;
@@ -9457,10 +9457,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00868690 : C_00866530 {
-    C_008687F0* px_;
-    C_00868690(C_008687F0* p) : px_(p) {}
-    virtual ~C_00868690();
+struct boost_detail_sp_counted_impl_p_EnmTitan_CStateDeath : C_00866530 {
+    EnmTitan_CStateDeath* px_;
+    boost_detail_sp_counted_impl_p_EnmTitan_CStateDeath(EnmTitan_CStateDeath* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmTitan_CStateDeath();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -9469,12 +9469,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_008687F0* p, C_008687F0* q);
+void func_008D0210(void* pn, EnmTitan_CStateDeath* p, EnmTitan_CStateDeath* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_008687F0* p) : pi_(0) {
-        pi_ = new C_00868690(p);
+    UnkSharedCount(EnmTitan_CStateDeath* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmTitan_CStateDeath(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -9482,12 +9482,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_008687F0* px;
+    EnmTitan_CStateDeath* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008687F0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmTitan_CStateDeath* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_009166F0() {
-    return UnkSharedPtr(new C_008687F0());
+    return UnkSharedPtr(new EnmTitan_CStateDeath());
 }
 #endif
 
@@ -9507,14 +9507,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00868790 : CC_00163E30 {
-    C_00868790() {}
-    virtual ~C_00868790();
+struct CStateMachine_EnmTitan_CState : CC_00163E30 {
+    CStateMachine_EnmTitan_CState() {}
+    virtual ~CStateMachine_EnmTitan_CState();
 };
-struct C_008687C0 : C_00868790 {
+struct EnmTitan_CStateEvilDie : CStateMachine_EnmTitan_CState {
     u8 unk[96 - 4];
-    C_008687C0() {}
-    virtual ~C_008687C0();
+    EnmTitan_CStateEvilDie() {}
+    virtual ~EnmTitan_CStateEvilDie();
 };
 struct C_00866530 {
     long use_count_;
@@ -9522,10 +9522,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00868630 : C_00866530 {
-    C_008687C0* px_;
-    C_00868630(C_008687C0* p) : px_(p) {}
-    virtual ~C_00868630();
+struct boost_detail_sp_counted_impl_p_EnmTitan_CStateEvilDie : C_00866530 {
+    EnmTitan_CStateEvilDie* px_;
+    boost_detail_sp_counted_impl_p_EnmTitan_CStateEvilDie(EnmTitan_CStateEvilDie* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmTitan_CStateEvilDie();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -9534,12 +9534,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_008687C0* p, C_008687C0* q);
+void func_008D0210(void* pn, EnmTitan_CStateEvilDie* p, EnmTitan_CStateEvilDie* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_008687C0* p) : pi_(0) {
-        pi_ = new C_00868630(p);
+    UnkSharedCount(EnmTitan_CStateEvilDie* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmTitan_CStateEvilDie(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -9547,12 +9547,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_008687C0* px;
+    EnmTitan_CStateEvilDie* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008687C0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmTitan_CStateEvilDie* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00916D40() {
-    return UnkSharedPtr(new C_008687C0());
+    return UnkSharedPtr(new EnmTitan_CStateEvilDie());
 }
 #endif
 
@@ -9572,14 +9572,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00868D30 : CC_00163E30 {
-    C_00868D30() {}
-    virtual ~C_00868D30();
+struct CStateMachine_EnmCureMaster_CState : CC_00163E30 {
+    CStateMachine_EnmCureMaster_CState() {}
+    virtual ~CStateMachine_EnmCureMaster_CState();
 };
-struct C_0086A660 : C_00868D30 {
+struct EnmCureMaster_CStateSleep : CStateMachine_EnmCureMaster_CState {
     u8 unk[104 - 4];
-    C_0086A660() {}
-    virtual ~C_0086A660();
+    EnmCureMaster_CStateSleep() {}
+    virtual ~EnmCureMaster_CStateSleep();
 };
 struct C_00866530 {
     long use_count_;
@@ -9587,10 +9587,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00868D10 : C_00866530 {
-    C_0086A660* px_;
-    C_00868D10(C_0086A660* p) : px_(p) {}
-    virtual ~C_00868D10();
+struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStateSleep : C_00866530 {
+    EnmCureMaster_CStateSleep* px_;
+    boost_detail_sp_counted_impl_p_EnmCureMaster_CStateSleep(EnmCureMaster_CStateSleep* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmCureMaster_CStateSleep();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -9599,12 +9599,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086A660* p, C_0086A660* q);
+void func_008D0210(void* pn, EnmCureMaster_CStateSleep* p, EnmCureMaster_CStateSleep* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086A660* p) : pi_(0) {
-        pi_ = new C_00868D10(p);
+    UnkSharedCount(EnmCureMaster_CStateSleep* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmCureMaster_CStateSleep(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -9612,12 +9612,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086A660* px;
+    EnmCureMaster_CStateSleep* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086A660* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmCureMaster_CStateSleep* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0091E210() {
-    return UnkSharedPtr(new C_0086A660());
+    return UnkSharedPtr(new EnmCureMaster_CStateSleep());
 }
 #endif
 
@@ -9637,14 +9637,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00868D30 : CC_00163E30 {
-    C_00868D30() {}
-    virtual ~C_00868D30();
+struct CStateMachine_EnmCureMaster_CState : CC_00163E30 {
+    CStateMachine_EnmCureMaster_CState() {}
+    virtual ~CStateMachine_EnmCureMaster_CState();
 };
-struct C_0086A5D0 : C_00868D30 {
+struct EnmCureMaster_CStateIdle : CStateMachine_EnmCureMaster_CState {
     u8 unk[100 - 4];
-    C_0086A5D0() {}
-    virtual ~C_0086A5D0();
+    EnmCureMaster_CStateIdle() {}
+    virtual ~EnmCureMaster_CStateIdle();
 };
 struct C_00866530 {
     long use_count_;
@@ -9652,10 +9652,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00868CB0 : C_00866530 {
-    C_0086A5D0* px_;
-    C_00868CB0(C_0086A5D0* p) : px_(p) {}
-    virtual ~C_00868CB0();
+struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStateIdle : C_00866530 {
+    EnmCureMaster_CStateIdle* px_;
+    boost_detail_sp_counted_impl_p_EnmCureMaster_CStateIdle(EnmCureMaster_CStateIdle* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmCureMaster_CStateIdle();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -9664,12 +9664,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086A5D0* p, C_0086A5D0* q);
+void func_008D0210(void* pn, EnmCureMaster_CStateIdle* p, EnmCureMaster_CStateIdle* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086A5D0* p) : pi_(0) {
-        pi_ = new C_00868CB0(p);
+    UnkSharedCount(EnmCureMaster_CStateIdle* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmCureMaster_CStateIdle(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -9677,12 +9677,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086A5D0* px;
+    EnmCureMaster_CStateIdle* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086A5D0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmCureMaster_CStateIdle* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0091E940() {
-    return UnkSharedPtr(new C_0086A5D0());
+    return UnkSharedPtr(new EnmCureMaster_CStateIdle());
 }
 #endif
 
@@ -9702,14 +9702,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00868D30 : CC_00163E30 {
-    C_00868D30() {}
-    virtual ~C_00868D30();
+struct CStateMachine_EnmCureMaster_CState : CC_00163E30 {
+    CStateMachine_EnmCureMaster_CState() {}
+    virtual ~CStateMachine_EnmCureMaster_CState();
 };
-struct C_0086A5A0 : C_00868D30 {
+struct EnmCureMaster_CStateChase : CStateMachine_EnmCureMaster_CState {
     u8 unk[92 - 4];
-    C_0086A5A0() {}
-    virtual ~C_0086A5A0();
+    EnmCureMaster_CStateChase() {}
+    virtual ~EnmCureMaster_CStateChase();
 };
 struct C_00866530 {
     long use_count_;
@@ -9717,10 +9717,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00868C90 : C_00866530 {
-    C_0086A5A0* px_;
-    C_00868C90(C_0086A5A0* p) : px_(p) {}
-    virtual ~C_00868C90();
+struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStateChase : C_00866530 {
+    EnmCureMaster_CStateChase* px_;
+    boost_detail_sp_counted_impl_p_EnmCureMaster_CStateChase(EnmCureMaster_CStateChase* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmCureMaster_CStateChase();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -9729,12 +9729,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086A5A0* p, C_0086A5A0* q);
+void func_008D0210(void* pn, EnmCureMaster_CStateChase* p, EnmCureMaster_CStateChase* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086A5A0* p) : pi_(0) {
-        pi_ = new C_00868C90(p);
+    UnkSharedCount(EnmCureMaster_CStateChase* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmCureMaster_CStateChase(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -9742,12 +9742,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086A5A0* px;
+    EnmCureMaster_CStateChase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086A5A0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmCureMaster_CStateChase* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0091EB30() {
-    return UnkSharedPtr(new C_0086A5A0());
+    return UnkSharedPtr(new EnmCureMaster_CStateChase());
 }
 #endif
 
@@ -9767,14 +9767,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00868D30 : CC_00163E30 {
-    C_00868D30() {}
-    virtual ~C_00868D30();
+struct CStateMachine_EnmCureMaster_CState : CC_00163E30 {
+    CStateMachine_EnmCureMaster_CState() {}
+    virtual ~CStateMachine_EnmCureMaster_CState();
 };
-struct C_0086A570 : C_00868D30 {
+struct EnmCureMaster_CStateKamae : CStateMachine_EnmCureMaster_CState {
     u8 unk[112 - 4];
-    C_0086A570() {}
-    virtual ~C_0086A570();
+    EnmCureMaster_CStateKamae() {}
+    virtual ~EnmCureMaster_CStateKamae();
 };
 struct C_00866530 {
     long use_count_;
@@ -9782,10 +9782,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00868C70 : C_00866530 {
-    C_0086A570* px_;
-    C_00868C70(C_0086A570* p) : px_(p) {}
-    virtual ~C_00868C70();
+struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStateKamae : C_00866530 {
+    EnmCureMaster_CStateKamae* px_;
+    boost_detail_sp_counted_impl_p_EnmCureMaster_CStateKamae(EnmCureMaster_CStateKamae* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmCureMaster_CStateKamae();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -9794,12 +9794,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086A570* p, C_0086A570* q);
+void func_008D0210(void* pn, EnmCureMaster_CStateKamae* p, EnmCureMaster_CStateKamae* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086A570* p) : pi_(0) {
-        pi_ = new C_00868C70(p);
+    UnkSharedCount(EnmCureMaster_CStateKamae* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmCureMaster_CStateKamae(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -9807,12 +9807,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086A570* px;
+    EnmCureMaster_CStateKamae* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086A570* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmCureMaster_CStateKamae* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0091ED20() {
-    return UnkSharedPtr(new C_0086A570());
+    return UnkSharedPtr(new EnmCureMaster_CStateKamae());
 }
 #endif
 
@@ -9832,14 +9832,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00868D30 : CC_00163E30 {
-    C_00868D30() {}
-    virtual ~C_00868D30();
+struct CStateMachine_EnmCureMaster_CState : CC_00163E30 {
+    CStateMachine_EnmCureMaster_CState() {}
+    virtual ~CStateMachine_EnmCureMaster_CState();
 };
-struct C_0086A540 : C_00868D30 {
+struct EnmCureMaster_CStateAttack : CStateMachine_EnmCureMaster_CState {
     u8 unk[100 - 4];
-    C_0086A540() {}
-    virtual ~C_0086A540();
+    EnmCureMaster_CStateAttack() {}
+    virtual ~EnmCureMaster_CStateAttack();
 };
 struct C_00866530 {
     long use_count_;
@@ -9847,10 +9847,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00868C50 : C_00866530 {
-    C_0086A540* px_;
-    C_00868C50(C_0086A540* p) : px_(p) {}
-    virtual ~C_00868C50();
+struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStateAttack : C_00866530 {
+    EnmCureMaster_CStateAttack* px_;
+    boost_detail_sp_counted_impl_p_EnmCureMaster_CStateAttack(EnmCureMaster_CStateAttack* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmCureMaster_CStateAttack();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -9859,12 +9859,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086A540* p, C_0086A540* q);
+void func_008D0210(void* pn, EnmCureMaster_CStateAttack* p, EnmCureMaster_CStateAttack* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086A540* p) : pi_(0) {
-        pi_ = new C_00868C50(p);
+    UnkSharedCount(EnmCureMaster_CStateAttack* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmCureMaster_CStateAttack(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -9872,12 +9872,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086A540* px;
+    EnmCureMaster_CStateAttack* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086A540* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmCureMaster_CStateAttack* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0091EF10() {
-    return UnkSharedPtr(new C_0086A540());
+    return UnkSharedPtr(new EnmCureMaster_CStateAttack());
 }
 #endif
 
@@ -9897,14 +9897,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00868D30 : CC_00163E30 {
-    C_00868D30() {}
-    virtual ~C_00868D30();
+struct CStateMachine_EnmCureMaster_CState : CC_00163E30 {
+    CStateMachine_EnmCureMaster_CState() {}
+    virtual ~CStateMachine_EnmCureMaster_CState();
 };
-struct C_0086A4E0 : C_00868D30 {
+struct EnmCureMaster_CStatePiyori : CStateMachine_EnmCureMaster_CState {
     u8 unk[108 - 4];
-    C_0086A4E0() {}
-    virtual ~C_0086A4E0();
+    EnmCureMaster_CStatePiyori() {}
+    virtual ~EnmCureMaster_CStatePiyori();
 };
 struct C_00866530 {
     long use_count_;
@@ -9912,10 +9912,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00868C10 : C_00866530 {
-    C_0086A4E0* px_;
-    C_00868C10(C_0086A4E0* p) : px_(p) {}
-    virtual ~C_00868C10();
+struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStatePiyori : C_00866530 {
+    EnmCureMaster_CStatePiyori* px_;
+    boost_detail_sp_counted_impl_p_EnmCureMaster_CStatePiyori(EnmCureMaster_CStatePiyori* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmCureMaster_CStatePiyori();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -9924,12 +9924,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086A4E0* p, C_0086A4E0* q);
+void func_008D0210(void* pn, EnmCureMaster_CStatePiyori* p, EnmCureMaster_CStatePiyori* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086A4E0* p) : pi_(0) {
-        pi_ = new C_00868C10(p);
+    UnkSharedCount(EnmCureMaster_CStatePiyori* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmCureMaster_CStatePiyori(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -9937,12 +9937,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086A4E0* px;
+    EnmCureMaster_CStatePiyori* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086A4E0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmCureMaster_CStatePiyori* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0091F330() {
-    return UnkSharedPtr(new C_0086A4E0());
+    return UnkSharedPtr(new EnmCureMaster_CStatePiyori());
 }
 #endif
 
@@ -9962,14 +9962,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00868D30 : CC_00163E30 {
-    C_00868D30() {}
-    virtual ~C_00868D30();
+struct CStateMachine_EnmCureMaster_CState : CC_00163E30 {
+    CStateMachine_EnmCureMaster_CState() {}
+    virtual ~CStateMachine_EnmCureMaster_CState();
 };
-struct C_0086A4B0 : C_00868D30 {
+struct EnmCureMaster_CStateDeath : CStateMachine_EnmCureMaster_CState {
     u8 unk[104 - 4];
-    C_0086A4B0() {}
-    virtual ~C_0086A4B0();
+    EnmCureMaster_CStateDeath() {}
+    virtual ~EnmCureMaster_CStateDeath();
 };
 struct C_00866530 {
     long use_count_;
@@ -9977,10 +9977,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00868BF0 : C_00866530 {
-    C_0086A4B0* px_;
-    C_00868BF0(C_0086A4B0* p) : px_(p) {}
-    virtual ~C_00868BF0();
+struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStateDeath : C_00866530 {
+    EnmCureMaster_CStateDeath* px_;
+    boost_detail_sp_counted_impl_p_EnmCureMaster_CStateDeath(EnmCureMaster_CStateDeath* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmCureMaster_CStateDeath();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -9989,12 +9989,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086A4B0* p, C_0086A4B0* q);
+void func_008D0210(void* pn, EnmCureMaster_CStateDeath* p, EnmCureMaster_CStateDeath* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086A4B0* p) : pi_(0) {
-        pi_ = new C_00868BF0(p);
+    UnkSharedCount(EnmCureMaster_CStateDeath* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmCureMaster_CStateDeath(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -10002,12 +10002,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086A4B0* px;
+    EnmCureMaster_CStateDeath* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086A4B0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmCureMaster_CStateDeath* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0091F520() {
-    return UnkSharedPtr(new C_0086A4B0());
+    return UnkSharedPtr(new EnmCureMaster_CStateDeath());
 }
 #endif
 
@@ -10027,14 +10027,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00868D30 : CC_00163E30 {
-    C_00868D30() {}
-    virtual ~C_00868D30();
+struct CStateMachine_EnmCureMaster_CState : CC_00163E30 {
+    CStateMachine_EnmCureMaster_CState() {}
+    virtual ~CStateMachine_EnmCureMaster_CState();
 };
-struct C_0086A480 : C_00868D30 {
+struct EnmCureMaster_CStateCatched : CStateMachine_EnmCureMaster_CState {
     u8 unk[92 - 4];
-    C_0086A480() {}
-    virtual ~C_0086A480();
+    EnmCureMaster_CStateCatched() {}
+    virtual ~EnmCureMaster_CStateCatched();
 };
 struct C_00866530 {
     long use_count_;
@@ -10042,10 +10042,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00868BD0 : C_00866530 {
-    C_0086A480* px_;
-    C_00868BD0(C_0086A480* p) : px_(p) {}
-    virtual ~C_00868BD0();
+struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStateCatched : C_00866530 {
+    EnmCureMaster_CStateCatched* px_;
+    boost_detail_sp_counted_impl_p_EnmCureMaster_CStateCatched(EnmCureMaster_CStateCatched* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmCureMaster_CStateCatched();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -10054,12 +10054,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086A480* p, C_0086A480* q);
+void func_008D0210(void* pn, EnmCureMaster_CStateCatched* p, EnmCureMaster_CStateCatched* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086A480* p) : pi_(0) {
-        pi_ = new C_00868BD0(p);
+    UnkSharedCount(EnmCureMaster_CStateCatched* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmCureMaster_CStateCatched(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -10067,12 +10067,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086A480* px;
+    EnmCureMaster_CStateCatched* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086A480* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmCureMaster_CStateCatched* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0091F710() {
-    return UnkSharedPtr(new C_0086A480());
+    return UnkSharedPtr(new EnmCureMaster_CStateCatched());
 }
 #endif
 
@@ -10092,14 +10092,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00868D30 : CC_00163E30 {
-    C_00868D30() {}
-    virtual ~C_00868D30();
+struct CStateMachine_EnmCureMaster_CState : CC_00163E30 {
+    CStateMachine_EnmCureMaster_CState() {}
+    virtual ~CStateMachine_EnmCureMaster_CState();
 };
-struct C_0086A450 : C_00868D30 {
+struct EnmCureMaster_CStateReleased : CStateMachine_EnmCureMaster_CState {
     u8 unk[104 - 4];
-    C_0086A450() {}
-    virtual ~C_0086A450();
+    EnmCureMaster_CStateReleased() {}
+    virtual ~EnmCureMaster_CStateReleased();
 };
 struct C_00866530 {
     long use_count_;
@@ -10107,10 +10107,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00868BB0 : C_00866530 {
-    C_0086A450* px_;
-    C_00868BB0(C_0086A450* p) : px_(p) {}
-    virtual ~C_00868BB0();
+struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStateReleased : C_00866530 {
+    EnmCureMaster_CStateReleased* px_;
+    boost_detail_sp_counted_impl_p_EnmCureMaster_CStateReleased(EnmCureMaster_CStateReleased* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmCureMaster_CStateReleased();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -10119,12 +10119,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086A450* p, C_0086A450* q);
+void func_008D0210(void* pn, EnmCureMaster_CStateReleased* p, EnmCureMaster_CStateReleased* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086A450* p) : pi_(0) {
-        pi_ = new C_00868BB0(p);
+    UnkSharedCount(EnmCureMaster_CStateReleased* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmCureMaster_CStateReleased(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -10132,12 +10132,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086A450* px;
+    EnmCureMaster_CStateReleased* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086A450* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmCureMaster_CStateReleased* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0091F900() {
-    return UnkSharedPtr(new C_0086A450());
+    return UnkSharedPtr(new EnmCureMaster_CStateReleased());
 }
 #endif
 
@@ -10157,14 +10157,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00868D30 : CC_00163E30 {
-    C_00868D30() {}
-    virtual ~C_00868D30();
+struct CStateMachine_EnmCureMaster_CState : CC_00163E30 {
+    CStateMachine_EnmCureMaster_CState() {}
+    virtual ~CStateMachine_EnmCureMaster_CState();
 };
-struct C_0086A3F0 : C_00868D30 {
+struct EnmCureMaster_CStateEvilDie : CStateMachine_EnmCureMaster_CState {
     u8 unk[96 - 4];
-    C_0086A3F0() {}
-    virtual ~C_0086A3F0();
+    EnmCureMaster_CStateEvilDie() {}
+    virtual ~EnmCureMaster_CStateEvilDie();
 };
 struct C_00866530 {
     long use_count_;
@@ -10172,10 +10172,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00868B70 : C_00866530 {
-    C_0086A3F0* px_;
-    C_00868B70(C_0086A3F0* p) : px_(p) {}
-    virtual ~C_00868B70();
+struct boost_detail_sp_counted_impl_p_EnmCureMaster_CStateEvilDie : C_00866530 {
+    EnmCureMaster_CStateEvilDie* px_;
+    boost_detail_sp_counted_impl_p_EnmCureMaster_CStateEvilDie(EnmCureMaster_CStateEvilDie* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmCureMaster_CStateEvilDie();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -10184,12 +10184,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086A3F0* p, C_0086A3F0* q);
+void func_008D0210(void* pn, EnmCureMaster_CStateEvilDie* p, EnmCureMaster_CStateEvilDie* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086A3F0* p) : pi_(0) {
-        pi_ = new C_00868B70(p);
+    UnkSharedCount(EnmCureMaster_CStateEvilDie* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmCureMaster_CStateEvilDie(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -10197,12 +10197,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086A3F0* px;
+    EnmCureMaster_CStateEvilDie* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086A3F0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmCureMaster_CStateEvilDie* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0091FD50() {
-    return UnkSharedPtr(new C_0086A3F0());
+    return UnkSharedPtr(new EnmCureMaster_CStateEvilDie());
 }
 #endif
 
@@ -10222,14 +10222,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00869140 : CC_00163E30 {
-    C_00869140() {}
-    virtual ~C_00869140();
+struct CStateMachine_EnmSpookyMaster_CState : CC_00163E30 {
+    CStateMachine_EnmSpookyMaster_CState() {}
+    virtual ~CStateMachine_EnmSpookyMaster_CState();
 };
-struct C_0086ABD0 : C_00869140 {
+struct EnmSpookyMaster_CStateSleep : CStateMachine_EnmSpookyMaster_CState {
     u8 unk[104 - 4];
-    C_0086ABD0() {}
-    virtual ~C_0086ABD0();
+    EnmSpookyMaster_CStateSleep() {}
+    virtual ~EnmSpookyMaster_CStateSleep();
 };
 struct C_00866530 {
     long use_count_;
@@ -10237,10 +10237,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00869120 : C_00866530 {
-    C_0086ABD0* px_;
-    C_00869120(C_0086ABD0* p) : px_(p) {}
-    virtual ~C_00869120();
+struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateSleep : C_00866530 {
+    EnmSpookyMaster_CStateSleep* px_;
+    boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateSleep(EnmSpookyMaster_CStateSleep* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateSleep();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -10249,12 +10249,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086ABD0* p, C_0086ABD0* q);
+void func_008D0210(void* pn, EnmSpookyMaster_CStateSleep* p, EnmSpookyMaster_CStateSleep* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086ABD0* p) : pi_(0) {
-        pi_ = new C_00869120(p);
+    UnkSharedCount(EnmSpookyMaster_CStateSleep* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateSleep(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -10262,12 +10262,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086ABD0* px;
+    EnmSpookyMaster_CStateSleep* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086ABD0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmSpookyMaster_CStateSleep* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00926440() {
-    return UnkSharedPtr(new C_0086ABD0());
+    return UnkSharedPtr(new EnmSpookyMaster_CStateSleep());
 }
 #endif
 
@@ -10287,14 +10287,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00869140 : CC_00163E30 {
-    C_00869140() {}
-    virtual ~C_00869140();
+struct CStateMachine_EnmSpookyMaster_CState : CC_00163E30 {
+    CStateMachine_EnmSpookyMaster_CState() {}
+    virtual ~CStateMachine_EnmSpookyMaster_CState();
 };
-struct C_0086AB40 : C_00869140 {
+struct EnmSpookyMaster_CStateIdle : CStateMachine_EnmSpookyMaster_CState {
     u8 unk[100 - 4];
-    C_0086AB40() {}
-    virtual ~C_0086AB40();
+    EnmSpookyMaster_CStateIdle() {}
+    virtual ~EnmSpookyMaster_CStateIdle();
 };
 struct C_00866530 {
     long use_count_;
@@ -10302,10 +10302,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_008690C0 : C_00866530 {
-    C_0086AB40* px_;
-    C_008690C0(C_0086AB40* p) : px_(p) {}
-    virtual ~C_008690C0();
+struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateIdle : C_00866530 {
+    EnmSpookyMaster_CStateIdle* px_;
+    boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateIdle(EnmSpookyMaster_CStateIdle* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateIdle();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -10314,12 +10314,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086AB40* p, C_0086AB40* q);
+void func_008D0210(void* pn, EnmSpookyMaster_CStateIdle* p, EnmSpookyMaster_CStateIdle* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086AB40* p) : pi_(0) {
-        pi_ = new C_008690C0(p);
+    UnkSharedCount(EnmSpookyMaster_CStateIdle* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateIdle(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -10327,12 +10327,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086AB40* px;
+    EnmSpookyMaster_CStateIdle* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086AB40* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmSpookyMaster_CStateIdle* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00926B70() {
-    return UnkSharedPtr(new C_0086AB40());
+    return UnkSharedPtr(new EnmSpookyMaster_CStateIdle());
 }
 #endif
 
@@ -10352,14 +10352,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00869140 : CC_00163E30 {
-    C_00869140() {}
-    virtual ~C_00869140();
+struct CStateMachine_EnmSpookyMaster_CState : CC_00163E30 {
+    CStateMachine_EnmSpookyMaster_CState() {}
+    virtual ~CStateMachine_EnmSpookyMaster_CState();
 };
-struct C_0086AB10 : C_00869140 {
+struct EnmSpookyMaster_CStateChase : CStateMachine_EnmSpookyMaster_CState {
     u8 unk[92 - 4];
-    C_0086AB10() {}
-    virtual ~C_0086AB10();
+    EnmSpookyMaster_CStateChase() {}
+    virtual ~EnmSpookyMaster_CStateChase();
 };
 struct C_00866530 {
     long use_count_;
@@ -10367,10 +10367,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_008690A0 : C_00866530 {
-    C_0086AB10* px_;
-    C_008690A0(C_0086AB10* p) : px_(p) {}
-    virtual ~C_008690A0();
+struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateChase : C_00866530 {
+    EnmSpookyMaster_CStateChase* px_;
+    boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateChase(EnmSpookyMaster_CStateChase* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateChase();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -10379,12 +10379,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086AB10* p, C_0086AB10* q);
+void func_008D0210(void* pn, EnmSpookyMaster_CStateChase* p, EnmSpookyMaster_CStateChase* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086AB10* p) : pi_(0) {
-        pi_ = new C_008690A0(p);
+    UnkSharedCount(EnmSpookyMaster_CStateChase* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateChase(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -10392,12 +10392,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086AB10* px;
+    EnmSpookyMaster_CStateChase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086AB10* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmSpookyMaster_CStateChase* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00926D60() {
-    return UnkSharedPtr(new C_0086AB10());
+    return UnkSharedPtr(new EnmSpookyMaster_CStateChase());
 }
 #endif
 
@@ -10417,14 +10417,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00869140 : CC_00163E30 {
-    C_00869140() {}
-    virtual ~C_00869140();
+struct CStateMachine_EnmSpookyMaster_CState : CC_00163E30 {
+    CStateMachine_EnmSpookyMaster_CState() {}
+    virtual ~CStateMachine_EnmSpookyMaster_CState();
 };
-struct C_0086AAE0 : C_00869140 {
+struct EnmSpookyMaster_CStateKamae : CStateMachine_EnmSpookyMaster_CState {
     u8 unk[120 - 4];
-    C_0086AAE0() {}
-    virtual ~C_0086AAE0();
+    EnmSpookyMaster_CStateKamae() {}
+    virtual ~EnmSpookyMaster_CStateKamae();
 };
 struct C_00866530 {
     long use_count_;
@@ -10432,10 +10432,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00869080 : C_00866530 {
-    C_0086AAE0* px_;
-    C_00869080(C_0086AAE0* p) : px_(p) {}
-    virtual ~C_00869080();
+struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateKamae : C_00866530 {
+    EnmSpookyMaster_CStateKamae* px_;
+    boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateKamae(EnmSpookyMaster_CStateKamae* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateKamae();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -10444,12 +10444,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086AAE0* p, C_0086AAE0* q);
+void func_008D0210(void* pn, EnmSpookyMaster_CStateKamae* p, EnmSpookyMaster_CStateKamae* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086AAE0* p) : pi_(0) {
-        pi_ = new C_00869080(p);
+    UnkSharedCount(EnmSpookyMaster_CStateKamae* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateKamae(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -10457,12 +10457,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086AAE0* px;
+    EnmSpookyMaster_CStateKamae* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086AAE0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmSpookyMaster_CStateKamae* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00926F50() {
-    return UnkSharedPtr(new C_0086AAE0());
+    return UnkSharedPtr(new EnmSpookyMaster_CStateKamae());
 }
 #endif
 
@@ -10482,14 +10482,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00869140 : CC_00163E30 {
-    C_00869140() {}
-    virtual ~C_00869140();
+struct CStateMachine_EnmSpookyMaster_CState : CC_00163E30 {
+    CStateMachine_EnmSpookyMaster_CState() {}
+    virtual ~CStateMachine_EnmSpookyMaster_CState();
 };
-struct C_0086AA80 : C_00869140 {
+struct EnmSpookyMaster_CStatePiyori : CStateMachine_EnmSpookyMaster_CState {
     u8 unk[108 - 4];
-    C_0086AA80() {}
-    virtual ~C_0086AA80();
+    EnmSpookyMaster_CStatePiyori() {}
+    virtual ~EnmSpookyMaster_CStatePiyori();
 };
 struct C_00866530 {
     long use_count_;
@@ -10497,10 +10497,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00869040 : C_00866530 {
-    C_0086AA80* px_;
-    C_00869040(C_0086AA80* p) : px_(p) {}
-    virtual ~C_00869040();
+struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStatePiyori : C_00866530 {
+    EnmSpookyMaster_CStatePiyori* px_;
+    boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStatePiyori(EnmSpookyMaster_CStatePiyori* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStatePiyori();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -10509,12 +10509,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086AA80* p, C_0086AA80* q);
+void func_008D0210(void* pn, EnmSpookyMaster_CStatePiyori* p, EnmSpookyMaster_CStatePiyori* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086AA80* p) : pi_(0) {
-        pi_ = new C_00869040(p);
+    UnkSharedCount(EnmSpookyMaster_CStatePiyori* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStatePiyori(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -10522,12 +10522,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086AA80* px;
+    EnmSpookyMaster_CStatePiyori* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086AA80* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmSpookyMaster_CStatePiyori* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00927370() {
-    return UnkSharedPtr(new C_0086AA80());
+    return UnkSharedPtr(new EnmSpookyMaster_CStatePiyori());
 }
 #endif
 
@@ -10547,14 +10547,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00869140 : CC_00163E30 {
-    C_00869140() {}
-    virtual ~C_00869140();
+struct CStateMachine_EnmSpookyMaster_CState : CC_00163E30 {
+    CStateMachine_EnmSpookyMaster_CState() {}
+    virtual ~CStateMachine_EnmSpookyMaster_CState();
 };
-struct C_0086AA50 : C_00869140 {
+struct EnmSpookyMaster_CStateDeath : CStateMachine_EnmSpookyMaster_CState {
     u8 unk[104 - 4];
-    C_0086AA50() {}
-    virtual ~C_0086AA50();
+    EnmSpookyMaster_CStateDeath() {}
+    virtual ~EnmSpookyMaster_CStateDeath();
 };
 struct C_00866530 {
     long use_count_;
@@ -10562,10 +10562,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00869020 : C_00866530 {
-    C_0086AA50* px_;
-    C_00869020(C_0086AA50* p) : px_(p) {}
-    virtual ~C_00869020();
+struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateDeath : C_00866530 {
+    EnmSpookyMaster_CStateDeath* px_;
+    boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateDeath(EnmSpookyMaster_CStateDeath* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateDeath();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -10574,12 +10574,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086AA50* p, C_0086AA50* q);
+void func_008D0210(void* pn, EnmSpookyMaster_CStateDeath* p, EnmSpookyMaster_CStateDeath* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086AA50* p) : pi_(0) {
-        pi_ = new C_00869020(p);
+    UnkSharedCount(EnmSpookyMaster_CStateDeath* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateDeath(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -10587,12 +10587,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086AA50* px;
+    EnmSpookyMaster_CStateDeath* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086AA50* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmSpookyMaster_CStateDeath* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00927560() {
-    return UnkSharedPtr(new C_0086AA50());
+    return UnkSharedPtr(new EnmSpookyMaster_CStateDeath());
 }
 #endif
 
@@ -10612,14 +10612,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00869140 : CC_00163E30 {
-    C_00869140() {}
-    virtual ~C_00869140();
+struct CStateMachine_EnmSpookyMaster_CState : CC_00163E30 {
+    CStateMachine_EnmSpookyMaster_CState() {}
+    virtual ~CStateMachine_EnmSpookyMaster_CState();
 };
-struct C_0086AA20 : C_00869140 {
+struct EnmSpookyMaster_CStateCatched : CStateMachine_EnmSpookyMaster_CState {
     u8 unk[92 - 4];
-    C_0086AA20() {}
-    virtual ~C_0086AA20();
+    EnmSpookyMaster_CStateCatched() {}
+    virtual ~EnmSpookyMaster_CStateCatched();
 };
 struct C_00866530 {
     long use_count_;
@@ -10627,10 +10627,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00869000 : C_00866530 {
-    C_0086AA20* px_;
-    C_00869000(C_0086AA20* p) : px_(p) {}
-    virtual ~C_00869000();
+struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateCatched : C_00866530 {
+    EnmSpookyMaster_CStateCatched* px_;
+    boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateCatched(EnmSpookyMaster_CStateCatched* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateCatched();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -10639,12 +10639,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086AA20* p, C_0086AA20* q);
+void func_008D0210(void* pn, EnmSpookyMaster_CStateCatched* p, EnmSpookyMaster_CStateCatched* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086AA20* p) : pi_(0) {
-        pi_ = new C_00869000(p);
+    UnkSharedCount(EnmSpookyMaster_CStateCatched* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateCatched(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -10652,12 +10652,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086AA20* px;
+    EnmSpookyMaster_CStateCatched* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086AA20* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmSpookyMaster_CStateCatched* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00927750() {
-    return UnkSharedPtr(new C_0086AA20());
+    return UnkSharedPtr(new EnmSpookyMaster_CStateCatched());
 }
 #endif
 
@@ -10677,14 +10677,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00869140 : CC_00163E30 {
-    C_00869140() {}
-    virtual ~C_00869140();
+struct CStateMachine_EnmSpookyMaster_CState : CC_00163E30 {
+    CStateMachine_EnmSpookyMaster_CState() {}
+    virtual ~CStateMachine_EnmSpookyMaster_CState();
 };
-struct C_0086A9F0 : C_00869140 {
+struct EnmSpookyMaster_CStateReleased : CStateMachine_EnmSpookyMaster_CState {
     u8 unk[104 - 4];
-    C_0086A9F0() {}
-    virtual ~C_0086A9F0();
+    EnmSpookyMaster_CStateReleased() {}
+    virtual ~EnmSpookyMaster_CStateReleased();
 };
 struct C_00866530 {
     long use_count_;
@@ -10692,10 +10692,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00868FE0 : C_00866530 {
-    C_0086A9F0* px_;
-    C_00868FE0(C_0086A9F0* p) : px_(p) {}
-    virtual ~C_00868FE0();
+struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateReleased : C_00866530 {
+    EnmSpookyMaster_CStateReleased* px_;
+    boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateReleased(EnmSpookyMaster_CStateReleased* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateReleased();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -10704,12 +10704,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086A9F0* p, C_0086A9F0* q);
+void func_008D0210(void* pn, EnmSpookyMaster_CStateReleased* p, EnmSpookyMaster_CStateReleased* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086A9F0* p) : pi_(0) {
-        pi_ = new C_00868FE0(p);
+    UnkSharedCount(EnmSpookyMaster_CStateReleased* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateReleased(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -10717,12 +10717,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086A9F0* px;
+    EnmSpookyMaster_CStateReleased* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086A9F0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmSpookyMaster_CStateReleased* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00927940() {
-    return UnkSharedPtr(new C_0086A9F0());
+    return UnkSharedPtr(new EnmSpookyMaster_CStateReleased());
 }
 #endif
 
@@ -10742,14 +10742,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00869140 : CC_00163E30 {
-    C_00869140() {}
-    virtual ~C_00869140();
+struct CStateMachine_EnmSpookyMaster_CState : CC_00163E30 {
+    CStateMachine_EnmSpookyMaster_CState() {}
+    virtual ~CStateMachine_EnmSpookyMaster_CState();
 };
-struct C_0086A990 : C_00869140 {
+struct EnmSpookyMaster_CStateSummon : CStateMachine_EnmSpookyMaster_CState {
     u8 unk[108 - 4];
-    C_0086A990() {}
-    virtual ~C_0086A990();
+    EnmSpookyMaster_CStateSummon() {}
+    virtual ~EnmSpookyMaster_CStateSummon();
 };
 struct C_00866530 {
     long use_count_;
@@ -10757,10 +10757,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00868FA0 : C_00866530 {
-    C_0086A990* px_;
-    C_00868FA0(C_0086A990* p) : px_(p) {}
-    virtual ~C_00868FA0();
+struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateSummon : C_00866530 {
+    EnmSpookyMaster_CStateSummon* px_;
+    boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateSummon(EnmSpookyMaster_CStateSummon* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateSummon();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -10769,12 +10769,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086A990* p, C_0086A990* q);
+void func_008D0210(void* pn, EnmSpookyMaster_CStateSummon* p, EnmSpookyMaster_CStateSummon* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086A990* p) : pi_(0) {
-        pi_ = new C_00868FA0(p);
+    UnkSharedCount(EnmSpookyMaster_CStateSummon* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateSummon(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -10782,12 +10782,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086A990* px;
+    EnmSpookyMaster_CStateSummon* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086A990* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmSpookyMaster_CStateSummon* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00927D90() {
-    return UnkSharedPtr(new C_0086A990());
+    return UnkSharedPtr(new EnmSpookyMaster_CStateSummon());
 }
 #endif
 
@@ -10807,14 +10807,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00869140 : CC_00163E30 {
-    C_00869140() {}
-    virtual ~C_00869140();
+struct CStateMachine_EnmSpookyMaster_CState : CC_00163E30 {
+    CStateMachine_EnmSpookyMaster_CState() {}
+    virtual ~CStateMachine_EnmSpookyMaster_CState();
 };
-struct C_0086A960 : C_00869140 {
+struct EnmSpookyMaster_CStateEvilDie : CStateMachine_EnmSpookyMaster_CState {
     u8 unk[96 - 4];
-    C_0086A960() {}
-    virtual ~C_0086A960();
+    EnmSpookyMaster_CStateEvilDie() {}
+    virtual ~EnmSpookyMaster_CStateEvilDie();
 };
 struct C_00866530 {
     long use_count_;
@@ -10822,10 +10822,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00868F80 : C_00866530 {
-    C_0086A960* px_;
-    C_00868F80(C_0086A960* p) : px_(p) {}
-    virtual ~C_00868F80();
+struct boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateEvilDie : C_00866530 {
+    EnmSpookyMaster_CStateEvilDie* px_;
+    boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateEvilDie(EnmSpookyMaster_CStateEvilDie* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateEvilDie();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -10834,12 +10834,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086A960* p, C_0086A960* q);
+void func_008D0210(void* pn, EnmSpookyMaster_CStateEvilDie* p, EnmSpookyMaster_CStateEvilDie* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086A960* p) : pi_(0) {
-        pi_ = new C_00868F80(p);
+    UnkSharedCount(EnmSpookyMaster_CStateEvilDie* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmSpookyMaster_CStateEvilDie(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -10847,12 +10847,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086A960* px;
+    EnmSpookyMaster_CStateEvilDie* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086A960* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmSpookyMaster_CStateEvilDie* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00927F80() {
-    return UnkSharedPtr(new C_0086A960());
+    return UnkSharedPtr(new EnmSpookyMaster_CStateEvilDie());
 }
 #endif
 
@@ -10872,14 +10872,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008694F0 : CC_00163E30 {
-    C_008694F0() {}
-    virtual ~C_008694F0();
+struct CStateMachine_EnmFireMaster_CState : CC_00163E30 {
+    CStateMachine_EnmFireMaster_CState() {}
+    virtual ~CStateMachine_EnmFireMaster_CState();
 };
-struct C_0086A930 : C_008694F0 {
+struct EnmFireMaster_CStateSleep : CStateMachine_EnmFireMaster_CState {
     u8 unk[104 - 4];
-    C_0086A930() {}
-    virtual ~C_0086A930();
+    EnmFireMaster_CStateSleep() {}
+    virtual ~EnmFireMaster_CStateSleep();
 };
 struct C_00866530 {
     long use_count_;
@@ -10887,10 +10887,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_008694D0 : C_00866530 {
-    C_0086A930* px_;
-    C_008694D0(C_0086A930* p) : px_(p) {}
-    virtual ~C_008694D0();
+struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateSleep : C_00866530 {
+    EnmFireMaster_CStateSleep* px_;
+    boost_detail_sp_counted_impl_p_EnmFireMaster_CStateSleep(EnmFireMaster_CStateSleep* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateSleep();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -10899,12 +10899,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086A930* p, C_0086A930* q);
+void func_008D0210(void* pn, EnmFireMaster_CStateSleep* p, EnmFireMaster_CStateSleep* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086A930* p) : pi_(0) {
-        pi_ = new C_008694D0(p);
+    UnkSharedCount(EnmFireMaster_CStateSleep* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmFireMaster_CStateSleep(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -10912,12 +10912,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086A930* px;
+    EnmFireMaster_CStateSleep* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086A930* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmFireMaster_CStateSleep* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0092CC20() {
-    return UnkSharedPtr(new C_0086A930());
+    return UnkSharedPtr(new EnmFireMaster_CStateSleep());
 }
 #endif
 
@@ -10937,14 +10937,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008694F0 : CC_00163E30 {
-    C_008694F0() {}
-    virtual ~C_008694F0();
+struct CStateMachine_EnmFireMaster_CState : CC_00163E30 {
+    CStateMachine_EnmFireMaster_CState() {}
+    virtual ~CStateMachine_EnmFireMaster_CState();
 };
-struct C_0086A8A0 : C_008694F0 {
+struct EnmFireMaster_CStateIdle : CStateMachine_EnmFireMaster_CState {
     u8 unk[100 - 4];
-    C_0086A8A0() {}
-    virtual ~C_0086A8A0();
+    EnmFireMaster_CStateIdle() {}
+    virtual ~EnmFireMaster_CStateIdle();
 };
 struct C_00866530 {
     long use_count_;
@@ -10952,10 +10952,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00869470 : C_00866530 {
-    C_0086A8A0* px_;
-    C_00869470(C_0086A8A0* p) : px_(p) {}
-    virtual ~C_00869470();
+struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateIdle : C_00866530 {
+    EnmFireMaster_CStateIdle* px_;
+    boost_detail_sp_counted_impl_p_EnmFireMaster_CStateIdle(EnmFireMaster_CStateIdle* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateIdle();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -10964,12 +10964,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086A8A0* p, C_0086A8A0* q);
+void func_008D0210(void* pn, EnmFireMaster_CStateIdle* p, EnmFireMaster_CStateIdle* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086A8A0* p) : pi_(0) {
-        pi_ = new C_00869470(p);
+    UnkSharedCount(EnmFireMaster_CStateIdle* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmFireMaster_CStateIdle(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -10977,12 +10977,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086A8A0* px;
+    EnmFireMaster_CStateIdle* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086A8A0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmFireMaster_CStateIdle* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0092D350() {
-    return UnkSharedPtr(new C_0086A8A0());
+    return UnkSharedPtr(new EnmFireMaster_CStateIdle());
 }
 #endif
 
@@ -11002,14 +11002,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008694F0 : CC_00163E30 {
-    C_008694F0() {}
-    virtual ~C_008694F0();
+struct CStateMachine_EnmFireMaster_CState : CC_00163E30 {
+    CStateMachine_EnmFireMaster_CState() {}
+    virtual ~CStateMachine_EnmFireMaster_CState();
 };
-struct C_0086A870 : C_008694F0 {
+struct EnmFireMaster_CStateChase : CStateMachine_EnmFireMaster_CState {
     u8 unk[92 - 4];
-    C_0086A870() {}
-    virtual ~C_0086A870();
+    EnmFireMaster_CStateChase() {}
+    virtual ~EnmFireMaster_CStateChase();
 };
 struct C_00866530 {
     long use_count_;
@@ -11017,10 +11017,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00869450 : C_00866530 {
-    C_0086A870* px_;
-    C_00869450(C_0086A870* p) : px_(p) {}
-    virtual ~C_00869450();
+struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateChase : C_00866530 {
+    EnmFireMaster_CStateChase* px_;
+    boost_detail_sp_counted_impl_p_EnmFireMaster_CStateChase(EnmFireMaster_CStateChase* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateChase();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -11029,12 +11029,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086A870* p, C_0086A870* q);
+void func_008D0210(void* pn, EnmFireMaster_CStateChase* p, EnmFireMaster_CStateChase* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086A870* p) : pi_(0) {
-        pi_ = new C_00869450(p);
+    UnkSharedCount(EnmFireMaster_CStateChase* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmFireMaster_CStateChase(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -11042,12 +11042,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086A870* px;
+    EnmFireMaster_CStateChase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086A870* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmFireMaster_CStateChase* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0092D540() {
-    return UnkSharedPtr(new C_0086A870());
+    return UnkSharedPtr(new EnmFireMaster_CStateChase());
 }
 #endif
 
@@ -11067,14 +11067,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008694F0 : CC_00163E30 {
-    C_008694F0() {}
-    virtual ~C_008694F0();
+struct CStateMachine_EnmFireMaster_CState : CC_00163E30 {
+    CStateMachine_EnmFireMaster_CState() {}
+    virtual ~CStateMachine_EnmFireMaster_CState();
 };
-struct C_0086A840 : C_008694F0 {
+struct EnmFireMaster_CStateKamae : CStateMachine_EnmFireMaster_CState {
     u8 unk[112 - 4];
-    C_0086A840() {}
-    virtual ~C_0086A840();
+    EnmFireMaster_CStateKamae() {}
+    virtual ~EnmFireMaster_CStateKamae();
 };
 struct C_00866530 {
     long use_count_;
@@ -11082,10 +11082,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00869430 : C_00866530 {
-    C_0086A840* px_;
-    C_00869430(C_0086A840* p) : px_(p) {}
-    virtual ~C_00869430();
+struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateKamae : C_00866530 {
+    EnmFireMaster_CStateKamae* px_;
+    boost_detail_sp_counted_impl_p_EnmFireMaster_CStateKamae(EnmFireMaster_CStateKamae* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateKamae();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -11094,12 +11094,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086A840* p, C_0086A840* q);
+void func_008D0210(void* pn, EnmFireMaster_CStateKamae* p, EnmFireMaster_CStateKamae* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086A840* p) : pi_(0) {
-        pi_ = new C_00869430(p);
+    UnkSharedCount(EnmFireMaster_CStateKamae* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmFireMaster_CStateKamae(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -11107,12 +11107,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086A840* px;
+    EnmFireMaster_CStateKamae* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086A840* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmFireMaster_CStateKamae* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0092D730() {
-    return UnkSharedPtr(new C_0086A840());
+    return UnkSharedPtr(new EnmFireMaster_CStateKamae());
 }
 #endif
 
@@ -11132,14 +11132,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008694F0 : CC_00163E30 {
-    C_008694F0() {}
-    virtual ~C_008694F0();
+struct CStateMachine_EnmFireMaster_CState : CC_00163E30 {
+    CStateMachine_EnmFireMaster_CState() {}
+    virtual ~CStateMachine_EnmFireMaster_CState();
 };
-struct C_0086A810 : C_008694F0 {
+struct EnmFireMaster_CStateAttack : CStateMachine_EnmFireMaster_CState {
     u8 unk[104 - 4];
-    C_0086A810() {}
-    virtual ~C_0086A810();
+    EnmFireMaster_CStateAttack() {}
+    virtual ~EnmFireMaster_CStateAttack();
 };
 struct C_00866530 {
     long use_count_;
@@ -11147,10 +11147,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00869410 : C_00866530 {
-    C_0086A810* px_;
-    C_00869410(C_0086A810* p) : px_(p) {}
-    virtual ~C_00869410();
+struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateAttack : C_00866530 {
+    EnmFireMaster_CStateAttack* px_;
+    boost_detail_sp_counted_impl_p_EnmFireMaster_CStateAttack(EnmFireMaster_CStateAttack* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateAttack();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -11159,12 +11159,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086A810* p, C_0086A810* q);
+void func_008D0210(void* pn, EnmFireMaster_CStateAttack* p, EnmFireMaster_CStateAttack* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086A810* p) : pi_(0) {
-        pi_ = new C_00869410(p);
+    UnkSharedCount(EnmFireMaster_CStateAttack* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmFireMaster_CStateAttack(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -11172,12 +11172,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086A810* px;
+    EnmFireMaster_CStateAttack* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086A810* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmFireMaster_CStateAttack* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0092D920() {
-    return UnkSharedPtr(new C_0086A810());
+    return UnkSharedPtr(new EnmFireMaster_CStateAttack());
 }
 #endif
 
@@ -11197,14 +11197,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008694F0 : CC_00163E30 {
-    C_008694F0() {}
-    virtual ~C_008694F0();
+struct CStateMachine_EnmFireMaster_CState : CC_00163E30 {
+    CStateMachine_EnmFireMaster_CState() {}
+    virtual ~CStateMachine_EnmFireMaster_CState();
 };
-struct C_0086A7B0 : C_008694F0 {
+struct EnmFireMaster_CStatePiyori : CStateMachine_EnmFireMaster_CState {
     u8 unk[108 - 4];
-    C_0086A7B0() {}
-    virtual ~C_0086A7B0();
+    EnmFireMaster_CStatePiyori() {}
+    virtual ~EnmFireMaster_CStatePiyori();
 };
 struct C_00866530 {
     long use_count_;
@@ -11212,10 +11212,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_008693D0 : C_00866530 {
-    C_0086A7B0* px_;
-    C_008693D0(C_0086A7B0* p) : px_(p) {}
-    virtual ~C_008693D0();
+struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStatePiyori : C_00866530 {
+    EnmFireMaster_CStatePiyori* px_;
+    boost_detail_sp_counted_impl_p_EnmFireMaster_CStatePiyori(EnmFireMaster_CStatePiyori* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmFireMaster_CStatePiyori();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -11224,12 +11224,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086A7B0* p, C_0086A7B0* q);
+void func_008D0210(void* pn, EnmFireMaster_CStatePiyori* p, EnmFireMaster_CStatePiyori* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086A7B0* p) : pi_(0) {
-        pi_ = new C_008693D0(p);
+    UnkSharedCount(EnmFireMaster_CStatePiyori* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmFireMaster_CStatePiyori(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -11237,12 +11237,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086A7B0* px;
+    EnmFireMaster_CStatePiyori* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086A7B0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmFireMaster_CStatePiyori* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0092DD40() {
-    return UnkSharedPtr(new C_0086A7B0());
+    return UnkSharedPtr(new EnmFireMaster_CStatePiyori());
 }
 #endif
 
@@ -11262,14 +11262,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008694F0 : CC_00163E30 {
-    C_008694F0() {}
-    virtual ~C_008694F0();
+struct CStateMachine_EnmFireMaster_CState : CC_00163E30 {
+    CStateMachine_EnmFireMaster_CState() {}
+    virtual ~CStateMachine_EnmFireMaster_CState();
 };
-struct C_0086A780 : C_008694F0 {
+struct EnmFireMaster_CStateDeath : CStateMachine_EnmFireMaster_CState {
     u8 unk[104 - 4];
-    C_0086A780() {}
-    virtual ~C_0086A780();
+    EnmFireMaster_CStateDeath() {}
+    virtual ~EnmFireMaster_CStateDeath();
 };
 struct C_00866530 {
     long use_count_;
@@ -11277,10 +11277,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_008693B0 : C_00866530 {
-    C_0086A780* px_;
-    C_008693B0(C_0086A780* p) : px_(p) {}
-    virtual ~C_008693B0();
+struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateDeath : C_00866530 {
+    EnmFireMaster_CStateDeath* px_;
+    boost_detail_sp_counted_impl_p_EnmFireMaster_CStateDeath(EnmFireMaster_CStateDeath* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateDeath();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -11289,12 +11289,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086A780* p, C_0086A780* q);
+void func_008D0210(void* pn, EnmFireMaster_CStateDeath* p, EnmFireMaster_CStateDeath* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086A780* p) : pi_(0) {
-        pi_ = new C_008693B0(p);
+    UnkSharedCount(EnmFireMaster_CStateDeath* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmFireMaster_CStateDeath(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -11302,12 +11302,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086A780* px;
+    EnmFireMaster_CStateDeath* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086A780* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmFireMaster_CStateDeath* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0092DF30() {
-    return UnkSharedPtr(new C_0086A780());
+    return UnkSharedPtr(new EnmFireMaster_CStateDeath());
 }
 #endif
 
@@ -11327,14 +11327,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008694F0 : CC_00163E30 {
-    C_008694F0() {}
-    virtual ~C_008694F0();
+struct CStateMachine_EnmFireMaster_CState : CC_00163E30 {
+    CStateMachine_EnmFireMaster_CState() {}
+    virtual ~CStateMachine_EnmFireMaster_CState();
 };
-struct C_0086A750 : C_008694F0 {
+struct EnmFireMaster_CStateCatched : CStateMachine_EnmFireMaster_CState {
     u8 unk[92 - 4];
-    C_0086A750() {}
-    virtual ~C_0086A750();
+    EnmFireMaster_CStateCatched() {}
+    virtual ~EnmFireMaster_CStateCatched();
 };
 struct C_00866530 {
     long use_count_;
@@ -11342,10 +11342,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00869390 : C_00866530 {
-    C_0086A750* px_;
-    C_00869390(C_0086A750* p) : px_(p) {}
-    virtual ~C_00869390();
+struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateCatched : C_00866530 {
+    EnmFireMaster_CStateCatched* px_;
+    boost_detail_sp_counted_impl_p_EnmFireMaster_CStateCatched(EnmFireMaster_CStateCatched* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateCatched();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -11354,12 +11354,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086A750* p, C_0086A750* q);
+void func_008D0210(void* pn, EnmFireMaster_CStateCatched* p, EnmFireMaster_CStateCatched* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086A750* p) : pi_(0) {
-        pi_ = new C_00869390(p);
+    UnkSharedCount(EnmFireMaster_CStateCatched* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmFireMaster_CStateCatched(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -11367,12 +11367,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086A750* px;
+    EnmFireMaster_CStateCatched* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086A750* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmFireMaster_CStateCatched* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0092E120() {
-    return UnkSharedPtr(new C_0086A750());
+    return UnkSharedPtr(new EnmFireMaster_CStateCatched());
 }
 #endif
 
@@ -11392,14 +11392,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008694F0 : CC_00163E30 {
-    C_008694F0() {}
-    virtual ~C_008694F0();
+struct CStateMachine_EnmFireMaster_CState : CC_00163E30 {
+    CStateMachine_EnmFireMaster_CState() {}
+    virtual ~CStateMachine_EnmFireMaster_CState();
 };
-struct C_0086A720 : C_008694F0 {
+struct EnmFireMaster_CStateReleased : CStateMachine_EnmFireMaster_CState {
     u8 unk[104 - 4];
-    C_0086A720() {}
-    virtual ~C_0086A720();
+    EnmFireMaster_CStateReleased() {}
+    virtual ~EnmFireMaster_CStateReleased();
 };
 struct C_00866530 {
     long use_count_;
@@ -11407,10 +11407,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00869370 : C_00866530 {
-    C_0086A720* px_;
-    C_00869370(C_0086A720* p) : px_(p) {}
-    virtual ~C_00869370();
+struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateReleased : C_00866530 {
+    EnmFireMaster_CStateReleased* px_;
+    boost_detail_sp_counted_impl_p_EnmFireMaster_CStateReleased(EnmFireMaster_CStateReleased* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateReleased();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -11419,12 +11419,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086A720* p, C_0086A720* q);
+void func_008D0210(void* pn, EnmFireMaster_CStateReleased* p, EnmFireMaster_CStateReleased* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086A720* p) : pi_(0) {
-        pi_ = new C_00869370(p);
+    UnkSharedCount(EnmFireMaster_CStateReleased* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmFireMaster_CStateReleased(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -11432,12 +11432,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086A720* px;
+    EnmFireMaster_CStateReleased* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086A720* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmFireMaster_CStateReleased* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0092E310() {
-    return UnkSharedPtr(new C_0086A720());
+    return UnkSharedPtr(new EnmFireMaster_CStateReleased());
 }
 #endif
 
@@ -11457,14 +11457,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008694F0 : CC_00163E30 {
-    C_008694F0() {}
-    virtual ~C_008694F0();
+struct CStateMachine_EnmFireMaster_CState : CC_00163E30 {
+    CStateMachine_EnmFireMaster_CState() {}
+    virtual ~CStateMachine_EnmFireMaster_CState();
 };
-struct C_0086A6C0 : C_008694F0 {
+struct EnmFireMaster_CStateFireCharge : CStateMachine_EnmFireMaster_CState {
     u8 unk[108 - 4];
-    C_0086A6C0() {}
-    virtual ~C_0086A6C0();
+    EnmFireMaster_CStateFireCharge() {}
+    virtual ~EnmFireMaster_CStateFireCharge();
 };
 struct C_00866530 {
     long use_count_;
@@ -11472,10 +11472,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00869330 : C_00866530 {
-    C_0086A6C0* px_;
-    C_00869330(C_0086A6C0* p) : px_(p) {}
-    virtual ~C_00869330();
+struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateFireCharge : C_00866530 {
+    EnmFireMaster_CStateFireCharge* px_;
+    boost_detail_sp_counted_impl_p_EnmFireMaster_CStateFireCharge(EnmFireMaster_CStateFireCharge* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateFireCharge();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -11484,12 +11484,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086A6C0* p, C_0086A6C0* q);
+void func_008D0210(void* pn, EnmFireMaster_CStateFireCharge* p, EnmFireMaster_CStateFireCharge* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086A6C0* p) : pi_(0) {
-        pi_ = new C_00869330(p);
+    UnkSharedCount(EnmFireMaster_CStateFireCharge* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmFireMaster_CStateFireCharge(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -11497,12 +11497,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086A6C0* px;
+    EnmFireMaster_CStateFireCharge* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086A6C0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmFireMaster_CStateFireCharge* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0092E760() {
-    return UnkSharedPtr(new C_0086A6C0());
+    return UnkSharedPtr(new EnmFireMaster_CStateFireCharge());
 }
 #endif
 
@@ -11522,14 +11522,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008694F0 : CC_00163E30 {
-    C_008694F0() {}
-    virtual ~C_008694F0();
+struct CStateMachine_EnmFireMaster_CState : CC_00163E30 {
+    CStateMachine_EnmFireMaster_CState() {}
+    virtual ~CStateMachine_EnmFireMaster_CState();
 };
-struct C_0086A690 : C_008694F0 {
+struct EnmFireMaster_CStateEvilDie : CStateMachine_EnmFireMaster_CState {
     u8 unk[96 - 4];
-    C_0086A690() {}
-    virtual ~C_0086A690();
+    EnmFireMaster_CStateEvilDie() {}
+    virtual ~EnmFireMaster_CStateEvilDie();
 };
 struct C_00866530 {
     long use_count_;
@@ -11537,10 +11537,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00869310 : C_00866530 {
-    C_0086A690* px_;
-    C_00869310(C_0086A690* p) : px_(p) {}
-    virtual ~C_00869310();
+struct boost_detail_sp_counted_impl_p_EnmFireMaster_CStateEvilDie : C_00866530 {
+    EnmFireMaster_CStateEvilDie* px_;
+    boost_detail_sp_counted_impl_p_EnmFireMaster_CStateEvilDie(EnmFireMaster_CStateEvilDie* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmFireMaster_CStateEvilDie();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -11549,12 +11549,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086A690* p, C_0086A690* q);
+void func_008D0210(void* pn, EnmFireMaster_CStateEvilDie* p, EnmFireMaster_CStateEvilDie* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086A690* p) : pi_(0) {
-        pi_ = new C_00869310(p);
+    UnkSharedCount(EnmFireMaster_CStateEvilDie* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmFireMaster_CStateEvilDie(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -11562,12 +11562,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086A690* px;
+    EnmFireMaster_CStateEvilDie* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086A690* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmFireMaster_CStateEvilDie* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0092E950() {
-    return UnkSharedPtr(new C_0086A690());
+    return UnkSharedPtr(new EnmFireMaster_CStateEvilDie());
 }
 #endif
 
@@ -11587,14 +11587,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00869880 : CC_00163E30 {
-    C_00869880() {}
-    virtual ~C_00869880();
+struct CStateMachine_EnmThunderMaster_CState : CC_00163E30 {
+    CStateMachine_EnmThunderMaster_CState() {}
+    virtual ~CStateMachine_EnmThunderMaster_CState();
 };
-struct C_0086AE70 : C_00869880 {
+struct EnmThunderMaster_CStateSleep : CStateMachine_EnmThunderMaster_CState {
     u8 unk[104 - 4];
-    C_0086AE70() {}
-    virtual ~C_0086AE70();
+    EnmThunderMaster_CStateSleep() {}
+    virtual ~EnmThunderMaster_CStateSleep();
 };
 struct C_00866530 {
     long use_count_;
@@ -11602,10 +11602,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00869860 : C_00866530 {
-    C_0086AE70* px_;
-    C_00869860(C_0086AE70* p) : px_(p) {}
-    virtual ~C_00869860();
+struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateSleep : C_00866530 {
+    EnmThunderMaster_CStateSleep* px_;
+    boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateSleep(EnmThunderMaster_CStateSleep* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateSleep();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -11614,12 +11614,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086AE70* p, C_0086AE70* q);
+void func_008D0210(void* pn, EnmThunderMaster_CStateSleep* p, EnmThunderMaster_CStateSleep* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086AE70* p) : pi_(0) {
-        pi_ = new C_00869860(p);
+    UnkSharedCount(EnmThunderMaster_CStateSleep* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateSleep(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -11627,12 +11627,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086AE70* px;
+    EnmThunderMaster_CStateSleep* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086AE70* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmThunderMaster_CStateSleep* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00932B70() {
-    return UnkSharedPtr(new C_0086AE70());
+    return UnkSharedPtr(new EnmThunderMaster_CStateSleep());
 }
 #endif
 
@@ -11652,14 +11652,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00869880 : CC_00163E30 {
-    C_00869880() {}
-    virtual ~C_00869880();
+struct CStateMachine_EnmThunderMaster_CState : CC_00163E30 {
+    CStateMachine_EnmThunderMaster_CState() {}
+    virtual ~CStateMachine_EnmThunderMaster_CState();
 };
-struct C_0086ADE0 : C_00869880 {
+struct EnmThunderMaster_CStateIdle : CStateMachine_EnmThunderMaster_CState {
     u8 unk[100 - 4];
-    C_0086ADE0() {}
-    virtual ~C_0086ADE0();
+    EnmThunderMaster_CStateIdle() {}
+    virtual ~EnmThunderMaster_CStateIdle();
 };
 struct C_00866530 {
     long use_count_;
@@ -11667,10 +11667,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00869800 : C_00866530 {
-    C_0086ADE0* px_;
-    C_00869800(C_0086ADE0* p) : px_(p) {}
-    virtual ~C_00869800();
+struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateIdle : C_00866530 {
+    EnmThunderMaster_CStateIdle* px_;
+    boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateIdle(EnmThunderMaster_CStateIdle* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateIdle();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -11679,12 +11679,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086ADE0* p, C_0086ADE0* q);
+void func_008D0210(void* pn, EnmThunderMaster_CStateIdle* p, EnmThunderMaster_CStateIdle* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086ADE0* p) : pi_(0) {
-        pi_ = new C_00869800(p);
+    UnkSharedCount(EnmThunderMaster_CStateIdle* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateIdle(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -11692,12 +11692,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086ADE0* px;
+    EnmThunderMaster_CStateIdle* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086ADE0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmThunderMaster_CStateIdle* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_009332A0() {
-    return UnkSharedPtr(new C_0086ADE0());
+    return UnkSharedPtr(new EnmThunderMaster_CStateIdle());
 }
 #endif
 
@@ -11717,14 +11717,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00869880 : CC_00163E30 {
-    C_00869880() {}
-    virtual ~C_00869880();
+struct CStateMachine_EnmThunderMaster_CState : CC_00163E30 {
+    CStateMachine_EnmThunderMaster_CState() {}
+    virtual ~CStateMachine_EnmThunderMaster_CState();
 };
-struct C_0086ADB0 : C_00869880 {
+struct EnmThunderMaster_CStateChase : CStateMachine_EnmThunderMaster_CState {
     u8 unk[92 - 4];
-    C_0086ADB0() {}
-    virtual ~C_0086ADB0();
+    EnmThunderMaster_CStateChase() {}
+    virtual ~EnmThunderMaster_CStateChase();
 };
 struct C_00866530 {
     long use_count_;
@@ -11732,10 +11732,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_008697E0 : C_00866530 {
-    C_0086ADB0* px_;
-    C_008697E0(C_0086ADB0* p) : px_(p) {}
-    virtual ~C_008697E0();
+struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateChase : C_00866530 {
+    EnmThunderMaster_CStateChase* px_;
+    boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateChase(EnmThunderMaster_CStateChase* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateChase();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -11744,12 +11744,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086ADB0* p, C_0086ADB0* q);
+void func_008D0210(void* pn, EnmThunderMaster_CStateChase* p, EnmThunderMaster_CStateChase* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086ADB0* p) : pi_(0) {
-        pi_ = new C_008697E0(p);
+    UnkSharedCount(EnmThunderMaster_CStateChase* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateChase(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -11757,12 +11757,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086ADB0* px;
+    EnmThunderMaster_CStateChase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086ADB0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmThunderMaster_CStateChase* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00933490() {
-    return UnkSharedPtr(new C_0086ADB0());
+    return UnkSharedPtr(new EnmThunderMaster_CStateChase());
 }
 #endif
 
@@ -11782,14 +11782,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00869880 : CC_00163E30 {
-    C_00869880() {}
-    virtual ~C_00869880();
+struct CStateMachine_EnmThunderMaster_CState : CC_00163E30 {
+    CStateMachine_EnmThunderMaster_CState() {}
+    virtual ~CStateMachine_EnmThunderMaster_CState();
 };
-struct C_0086AD80 : C_00869880 {
+struct EnmThunderMaster_CStateKamae : CStateMachine_EnmThunderMaster_CState {
     u8 unk[120 - 4];
-    C_0086AD80() {}
-    virtual ~C_0086AD80();
+    EnmThunderMaster_CStateKamae() {}
+    virtual ~EnmThunderMaster_CStateKamae();
 };
 struct C_00866530 {
     long use_count_;
@@ -11797,10 +11797,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_008697C0 : C_00866530 {
-    C_0086AD80* px_;
-    C_008697C0(C_0086AD80* p) : px_(p) {}
-    virtual ~C_008697C0();
+struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateKamae : C_00866530 {
+    EnmThunderMaster_CStateKamae* px_;
+    boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateKamae(EnmThunderMaster_CStateKamae* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateKamae();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -11809,12 +11809,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086AD80* p, C_0086AD80* q);
+void func_008D0210(void* pn, EnmThunderMaster_CStateKamae* p, EnmThunderMaster_CStateKamae* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086AD80* p) : pi_(0) {
-        pi_ = new C_008697C0(p);
+    UnkSharedCount(EnmThunderMaster_CStateKamae* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateKamae(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -11822,12 +11822,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086AD80* px;
+    EnmThunderMaster_CStateKamae* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086AD80* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmThunderMaster_CStateKamae* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00933680() {
-    return UnkSharedPtr(new C_0086AD80());
+    return UnkSharedPtr(new EnmThunderMaster_CStateKamae());
 }
 #endif
 
@@ -11847,14 +11847,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00869880 : CC_00163E30 {
-    C_00869880() {}
-    virtual ~C_00869880();
+struct CStateMachine_EnmThunderMaster_CState : CC_00163E30 {
+    CStateMachine_EnmThunderMaster_CState() {}
+    virtual ~CStateMachine_EnmThunderMaster_CState();
 };
-struct C_0086AD50 : C_00869880 {
+struct EnmThunderMaster_CStateAttack : CStateMachine_EnmThunderMaster_CState {
     u8 unk[192 - 4];
-    C_0086AD50() {}
-    virtual ~C_0086AD50();
+    EnmThunderMaster_CStateAttack() {}
+    virtual ~EnmThunderMaster_CStateAttack();
 };
 struct C_00866530 {
     long use_count_;
@@ -11862,10 +11862,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_008697A0 : C_00866530 {
-    C_0086AD50* px_;
-    C_008697A0(C_0086AD50* p) : px_(p) {}
-    virtual ~C_008697A0();
+struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateAttack : C_00866530 {
+    EnmThunderMaster_CStateAttack* px_;
+    boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateAttack(EnmThunderMaster_CStateAttack* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateAttack();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -11874,12 +11874,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086AD50* p, C_0086AD50* q);
+void func_008D0210(void* pn, EnmThunderMaster_CStateAttack* p, EnmThunderMaster_CStateAttack* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086AD50* p) : pi_(0) {
-        pi_ = new C_008697A0(p);
+    UnkSharedCount(EnmThunderMaster_CStateAttack* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateAttack(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -11887,12 +11887,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086AD50* px;
+    EnmThunderMaster_CStateAttack* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086AD50* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmThunderMaster_CStateAttack* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00933870() {
-    return UnkSharedPtr(new C_0086AD50());
+    return UnkSharedPtr(new EnmThunderMaster_CStateAttack());
 }
 #endif
 
@@ -11912,14 +11912,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00869880 : CC_00163E30 {
-    C_00869880() {}
-    virtual ~C_00869880();
+struct CStateMachine_EnmThunderMaster_CState : CC_00163E30 {
+    CStateMachine_EnmThunderMaster_CState() {}
+    virtual ~CStateMachine_EnmThunderMaster_CState();
 };
-struct C_0086ACF0 : C_00869880 {
+struct EnmThunderMaster_CStatePiyori : CStateMachine_EnmThunderMaster_CState {
     u8 unk[108 - 4];
-    C_0086ACF0() {}
-    virtual ~C_0086ACF0();
+    EnmThunderMaster_CStatePiyori() {}
+    virtual ~EnmThunderMaster_CStatePiyori();
 };
 struct C_00866530 {
     long use_count_;
@@ -11927,10 +11927,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00869760 : C_00866530 {
-    C_0086ACF0* px_;
-    C_00869760(C_0086ACF0* p) : px_(p) {}
-    virtual ~C_00869760();
+struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStatePiyori : C_00866530 {
+    EnmThunderMaster_CStatePiyori* px_;
+    boost_detail_sp_counted_impl_p_EnmThunderMaster_CStatePiyori(EnmThunderMaster_CStatePiyori* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStatePiyori();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -11939,12 +11939,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086ACF0* p, C_0086ACF0* q);
+void func_008D0210(void* pn, EnmThunderMaster_CStatePiyori* p, EnmThunderMaster_CStatePiyori* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086ACF0* p) : pi_(0) {
-        pi_ = new C_00869760(p);
+    UnkSharedCount(EnmThunderMaster_CStatePiyori* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmThunderMaster_CStatePiyori(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -11952,12 +11952,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086ACF0* px;
+    EnmThunderMaster_CStatePiyori* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086ACF0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmThunderMaster_CStatePiyori* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00933C90() {
-    return UnkSharedPtr(new C_0086ACF0());
+    return UnkSharedPtr(new EnmThunderMaster_CStatePiyori());
 }
 #endif
 
@@ -11977,14 +11977,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00869880 : CC_00163E30 {
-    C_00869880() {}
-    virtual ~C_00869880();
+struct CStateMachine_EnmThunderMaster_CState : CC_00163E30 {
+    CStateMachine_EnmThunderMaster_CState() {}
+    virtual ~CStateMachine_EnmThunderMaster_CState();
 };
-struct C_0086ACC0 : C_00869880 {
+struct EnmThunderMaster_CStateDeath : CStateMachine_EnmThunderMaster_CState {
     u8 unk[104 - 4];
-    C_0086ACC0() {}
-    virtual ~C_0086ACC0();
+    EnmThunderMaster_CStateDeath() {}
+    virtual ~EnmThunderMaster_CStateDeath();
 };
 struct C_00866530 {
     long use_count_;
@@ -11992,10 +11992,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00869740 : C_00866530 {
-    C_0086ACC0* px_;
-    C_00869740(C_0086ACC0* p) : px_(p) {}
-    virtual ~C_00869740();
+struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateDeath : C_00866530 {
+    EnmThunderMaster_CStateDeath* px_;
+    boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateDeath(EnmThunderMaster_CStateDeath* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateDeath();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -12004,12 +12004,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086ACC0* p, C_0086ACC0* q);
+void func_008D0210(void* pn, EnmThunderMaster_CStateDeath* p, EnmThunderMaster_CStateDeath* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086ACC0* p) : pi_(0) {
-        pi_ = new C_00869740(p);
+    UnkSharedCount(EnmThunderMaster_CStateDeath* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateDeath(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -12017,12 +12017,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086ACC0* px;
+    EnmThunderMaster_CStateDeath* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086ACC0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmThunderMaster_CStateDeath* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00933E80() {
-    return UnkSharedPtr(new C_0086ACC0());
+    return UnkSharedPtr(new EnmThunderMaster_CStateDeath());
 }
 #endif
 
@@ -12042,14 +12042,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00869880 : CC_00163E30 {
-    C_00869880() {}
-    virtual ~C_00869880();
+struct CStateMachine_EnmThunderMaster_CState : CC_00163E30 {
+    CStateMachine_EnmThunderMaster_CState() {}
+    virtual ~CStateMachine_EnmThunderMaster_CState();
 };
-struct C_0086AC90 : C_00869880 {
+struct EnmThunderMaster_CStateCatched : CStateMachine_EnmThunderMaster_CState {
     u8 unk[92 - 4];
-    C_0086AC90() {}
-    virtual ~C_0086AC90();
+    EnmThunderMaster_CStateCatched() {}
+    virtual ~EnmThunderMaster_CStateCatched();
 };
 struct C_00866530 {
     long use_count_;
@@ -12057,10 +12057,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00869720 : C_00866530 {
-    C_0086AC90* px_;
-    C_00869720(C_0086AC90* p) : px_(p) {}
-    virtual ~C_00869720();
+struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateCatched : C_00866530 {
+    EnmThunderMaster_CStateCatched* px_;
+    boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateCatched(EnmThunderMaster_CStateCatched* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateCatched();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -12069,12 +12069,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086AC90* p, C_0086AC90* q);
+void func_008D0210(void* pn, EnmThunderMaster_CStateCatched* p, EnmThunderMaster_CStateCatched* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086AC90* p) : pi_(0) {
-        pi_ = new C_00869720(p);
+    UnkSharedCount(EnmThunderMaster_CStateCatched* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateCatched(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -12082,12 +12082,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086AC90* px;
+    EnmThunderMaster_CStateCatched* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086AC90* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmThunderMaster_CStateCatched* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00934070() {
-    return UnkSharedPtr(new C_0086AC90());
+    return UnkSharedPtr(new EnmThunderMaster_CStateCatched());
 }
 #endif
 
@@ -12107,14 +12107,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00869880 : CC_00163E30 {
-    C_00869880() {}
-    virtual ~C_00869880();
+struct CStateMachine_EnmThunderMaster_CState : CC_00163E30 {
+    CStateMachine_EnmThunderMaster_CState() {}
+    virtual ~CStateMachine_EnmThunderMaster_CState();
 };
-struct C_0086AC60 : C_00869880 {
+struct EnmThunderMaster_CStateReleased : CStateMachine_EnmThunderMaster_CState {
     u8 unk[104 - 4];
-    C_0086AC60() {}
-    virtual ~C_0086AC60();
+    EnmThunderMaster_CStateReleased() {}
+    virtual ~EnmThunderMaster_CStateReleased();
 };
 struct C_00866530 {
     long use_count_;
@@ -12122,10 +12122,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00869700 : C_00866530 {
-    C_0086AC60* px_;
-    C_00869700(C_0086AC60* p) : px_(p) {}
-    virtual ~C_00869700();
+struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateReleased : C_00866530 {
+    EnmThunderMaster_CStateReleased* px_;
+    boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateReleased(EnmThunderMaster_CStateReleased* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateReleased();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -12134,12 +12134,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086AC60* p, C_0086AC60* q);
+void func_008D0210(void* pn, EnmThunderMaster_CStateReleased* p, EnmThunderMaster_CStateReleased* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086AC60* p) : pi_(0) {
-        pi_ = new C_00869700(p);
+    UnkSharedCount(EnmThunderMaster_CStateReleased* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateReleased(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -12147,12 +12147,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086AC60* px;
+    EnmThunderMaster_CStateReleased* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086AC60* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmThunderMaster_CStateReleased* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00934260() {
-    return UnkSharedPtr(new C_0086AC60());
+    return UnkSharedPtr(new EnmThunderMaster_CStateReleased());
 }
 #endif
 
@@ -12172,14 +12172,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00869880 : CC_00163E30 {
-    C_00869880() {}
-    virtual ~C_00869880();
+struct CStateMachine_EnmThunderMaster_CState : CC_00163E30 {
+    CStateMachine_EnmThunderMaster_CState() {}
+    virtual ~CStateMachine_EnmThunderMaster_CState();
 };
-struct C_0086AC00 : C_00869880 {
+struct EnmThunderMaster_CStateEvilDie : CStateMachine_EnmThunderMaster_CState {
     u8 unk[96 - 4];
-    C_0086AC00() {}
-    virtual ~C_0086AC00();
+    EnmThunderMaster_CStateEvilDie() {}
+    virtual ~EnmThunderMaster_CStateEvilDie();
 };
 struct C_00866530 {
     long use_count_;
@@ -12187,10 +12187,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_008696C0 : C_00866530 {
-    C_0086AC00* px_;
-    C_008696C0(C_0086AC00* p) : px_(p) {}
-    virtual ~C_008696C0();
+struct boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateEvilDie : C_00866530 {
+    EnmThunderMaster_CStateEvilDie* px_;
+    boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateEvilDie(EnmThunderMaster_CStateEvilDie* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateEvilDie();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -12199,12 +12199,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086AC00* p, C_0086AC00* q);
+void func_008D0210(void* pn, EnmThunderMaster_CStateEvilDie* p, EnmThunderMaster_CStateEvilDie* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086AC00* p) : pi_(0) {
-        pi_ = new C_008696C0(p);
+    UnkSharedCount(EnmThunderMaster_CStateEvilDie* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmThunderMaster_CStateEvilDie(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -12212,12 +12212,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086AC00* px;
+    EnmThunderMaster_CStateEvilDie* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086AC00* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmThunderMaster_CStateEvilDie* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_009346B0() {
-    return UnkSharedPtr(new C_0086AC00());
+    return UnkSharedPtr(new EnmThunderMaster_CStateEvilDie());
 }
 #endif
 
@@ -12237,14 +12237,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00869CA0 : CC_00163E30 {
-    C_00869CA0() {}
-    virtual ~C_00869CA0();
+struct CStateMachine_EnmEggTyphoonNight_CState : CC_00163E30 {
+    CStateMachine_EnmEggTyphoonNight_CState() {}
+    virtual ~CStateMachine_EnmEggTyphoonNight_CState();
 };
-struct C_0086A360 : C_00869CA0 {
+struct EnmEggTyphoonNight_CStateSpawn : CStateMachine_EnmEggTyphoonNight_CState {
     u8 unk[100 - 4];
-    C_0086A360() {}
-    virtual ~C_0086A360();
+    EnmEggTyphoonNight_CStateSpawn() {}
+    virtual ~EnmEggTyphoonNight_CStateSpawn();
 };
 struct C_00866530 {
     long use_count_;
@@ -12252,10 +12252,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00869C80 : C_00866530 {
-    C_0086A360* px_;
-    C_00869C80(C_0086A360* p) : px_(p) {}
-    virtual ~C_00869C80();
+struct boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateSpawn : C_00866530 {
+    EnmEggTyphoonNight_CStateSpawn* px_;
+    boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateSpawn(EnmEggTyphoonNight_CStateSpawn* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateSpawn();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -12264,12 +12264,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086A360* p, C_0086A360* q);
+void func_008D0210(void* pn, EnmEggTyphoonNight_CStateSpawn* p, EnmEggTyphoonNight_CStateSpawn* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086A360* p) : pi_(0) {
-        pi_ = new C_00869C80(p);
+    UnkSharedCount(EnmEggTyphoonNight_CStateSpawn* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateSpawn(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -12277,12 +12277,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086A360* px;
+    EnmEggTyphoonNight_CStateSpawn* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086A360* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmEggTyphoonNight_CStateSpawn* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0093A050() {
-    return UnkSharedPtr(new C_0086A360());
+    return UnkSharedPtr(new EnmEggTyphoonNight_CStateSpawn());
 }
 #endif
 
@@ -12302,14 +12302,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00869CA0 : CC_00163E30 {
-    C_00869CA0() {}
-    virtual ~C_00869CA0();
+struct CStateMachine_EnmEggTyphoonNight_CState : CC_00163E30 {
+    CStateMachine_EnmEggTyphoonNight_CState() {}
+    virtual ~CStateMachine_EnmEggTyphoonNight_CState();
 };
-struct C_0086A330 : C_00869CA0 {
+struct EnmEggTyphoonNight_CStateIdle : CStateMachine_EnmEggTyphoonNight_CState {
     u8 unk[96 - 4];
-    C_0086A330() {}
-    virtual ~C_0086A330();
+    EnmEggTyphoonNight_CStateIdle() {}
+    virtual ~EnmEggTyphoonNight_CStateIdle();
 };
 struct C_00866530 {
     long use_count_;
@@ -12317,10 +12317,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00869C60 : C_00866530 {
-    C_0086A330* px_;
-    C_00869C60(C_0086A330* p) : px_(p) {}
-    virtual ~C_00869C60();
+struct boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateIdle : C_00866530 {
+    EnmEggTyphoonNight_CStateIdle* px_;
+    boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateIdle(EnmEggTyphoonNight_CStateIdle* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateIdle();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -12329,12 +12329,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086A330* p, C_0086A330* q);
+void func_008D0210(void* pn, EnmEggTyphoonNight_CStateIdle* p, EnmEggTyphoonNight_CStateIdle* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086A330* p) : pi_(0) {
-        pi_ = new C_00869C60(p);
+    UnkSharedCount(EnmEggTyphoonNight_CStateIdle* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateIdle(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -12342,12 +12342,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086A330* px;
+    EnmEggTyphoonNight_CStateIdle* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086A330* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmEggTyphoonNight_CStateIdle* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0093A2F0() {
-    return UnkSharedPtr(new C_0086A330());
+    return UnkSharedPtr(new EnmEggTyphoonNight_CStateIdle());
 }
 #endif
 
@@ -12367,14 +12367,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00869CA0 : CC_00163E30 {
-    C_00869CA0() {}
-    virtual ~C_00869CA0();
+struct CStateMachine_EnmEggTyphoonNight_CState : CC_00163E30 {
+    CStateMachine_EnmEggTyphoonNight_CState() {}
+    virtual ~CStateMachine_EnmEggTyphoonNight_CState();
 };
-struct C_0086A300 : C_00869CA0 {
+struct EnmEggTyphoonNight_CStateFallDeath : CStateMachine_EnmEggTyphoonNight_CState {
     u8 unk[92 - 4];
-    C_0086A300() {}
-    virtual ~C_0086A300();
+    EnmEggTyphoonNight_CStateFallDeath() {}
+    virtual ~EnmEggTyphoonNight_CStateFallDeath();
 };
 struct C_00866530 {
     long use_count_;
@@ -12382,10 +12382,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00869C40 : C_00866530 {
-    C_0086A300* px_;
-    C_00869C40(C_0086A300* p) : px_(p) {}
-    virtual ~C_00869C40();
+struct boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateFallDeath : C_00866530 {
+    EnmEggTyphoonNight_CStateFallDeath* px_;
+    boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateFallDeath(EnmEggTyphoonNight_CStateFallDeath* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateFallDeath();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -12394,12 +12394,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086A300* p, C_0086A300* q);
+void func_008D0210(void* pn, EnmEggTyphoonNight_CStateFallDeath* p, EnmEggTyphoonNight_CStateFallDeath* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086A300* p) : pi_(0) {
-        pi_ = new C_00869C40(p);
+    UnkSharedCount(EnmEggTyphoonNight_CStateFallDeath* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateFallDeath(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -12407,12 +12407,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086A300* px;
+    EnmEggTyphoonNight_CStateFallDeath* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086A300* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmEggTyphoonNight_CStateFallDeath* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0093A4E0() {
-    return UnkSharedPtr(new C_0086A300());
+    return UnkSharedPtr(new EnmEggTyphoonNight_CStateFallDeath());
 }
 #endif
 
@@ -12432,14 +12432,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00869CA0 : CC_00163E30 {
-    C_00869CA0() {}
-    virtual ~C_00869CA0();
+struct CStateMachine_EnmEggTyphoonNight_CState : CC_00163E30 {
+    CStateMachine_EnmEggTyphoonNight_CState() {}
+    virtual ~CStateMachine_EnmEggTyphoonNight_CState();
 };
-struct C_0086A2D0 : C_00869CA0 {
+struct EnmEggTyphoonNight_CStateDamage : CStateMachine_EnmEggTyphoonNight_CState {
     u8 unk[104 - 4];
-    C_0086A2D0() {}
-    virtual ~C_0086A2D0();
+    EnmEggTyphoonNight_CStateDamage() {}
+    virtual ~EnmEggTyphoonNight_CStateDamage();
 };
 struct C_00866530 {
     long use_count_;
@@ -12447,10 +12447,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00869C20 : C_00866530 {
-    C_0086A2D0* px_;
-    C_00869C20(C_0086A2D0* p) : px_(p) {}
-    virtual ~C_00869C20();
+struct boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateDamage : C_00866530 {
+    EnmEggTyphoonNight_CStateDamage* px_;
+    boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateDamage(EnmEggTyphoonNight_CStateDamage* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateDamage();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -12459,12 +12459,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086A2D0* p, C_0086A2D0* q);
+void func_008D0210(void* pn, EnmEggTyphoonNight_CStateDamage* p, EnmEggTyphoonNight_CStateDamage* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086A2D0* p) : pi_(0) {
-        pi_ = new C_00869C20(p);
+    UnkSharedCount(EnmEggTyphoonNight_CStateDamage* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateDamage(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -12472,12 +12472,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086A2D0* px;
+    EnmEggTyphoonNight_CStateDamage* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086A2D0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmEggTyphoonNight_CStateDamage* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0093A6D0() {
-    return UnkSharedPtr(new C_0086A2D0());
+    return UnkSharedPtr(new EnmEggTyphoonNight_CStateDamage());
 }
 #endif
 
@@ -12497,14 +12497,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00869CA0 : CC_00163E30 {
-    C_00869CA0() {}
-    virtual ~C_00869CA0();
+struct CStateMachine_EnmEggTyphoonNight_CState : CC_00163E30 {
+    CStateMachine_EnmEggTyphoonNight_CState() {}
+    virtual ~CStateMachine_EnmEggTyphoonNight_CState();
 };
-struct C_0086A2A0 : C_00869CA0 {
+struct EnmEggTyphoonNight_CStatePiyori : CStateMachine_EnmEggTyphoonNight_CState {
     u8 unk[100 - 4];
-    C_0086A2A0() {}
-    virtual ~C_0086A2A0();
+    EnmEggTyphoonNight_CStatePiyori() {}
+    virtual ~EnmEggTyphoonNight_CStatePiyori();
 };
 struct C_00866530 {
     long use_count_;
@@ -12512,10 +12512,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00869C00 : C_00866530 {
-    C_0086A2A0* px_;
-    C_00869C00(C_0086A2A0* p) : px_(p) {}
-    virtual ~C_00869C00();
+struct boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStatePiyori : C_00866530 {
+    EnmEggTyphoonNight_CStatePiyori* px_;
+    boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStatePiyori(EnmEggTyphoonNight_CStatePiyori* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStatePiyori();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -12524,12 +12524,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086A2A0* p, C_0086A2A0* q);
+void func_008D0210(void* pn, EnmEggTyphoonNight_CStatePiyori* p, EnmEggTyphoonNight_CStatePiyori* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086A2A0* p) : pi_(0) {
-        pi_ = new C_00869C00(p);
+    UnkSharedCount(EnmEggTyphoonNight_CStatePiyori* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStatePiyori(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -12537,12 +12537,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086A2A0* px;
+    EnmEggTyphoonNight_CStatePiyori* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086A2A0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmEggTyphoonNight_CStatePiyori* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0093A8C0() {
-    return UnkSharedPtr(new C_0086A2A0());
+    return UnkSharedPtr(new EnmEggTyphoonNight_CStatePiyori());
 }
 #endif
 
@@ -12562,14 +12562,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00869CA0 : CC_00163E30 {
-    C_00869CA0() {}
-    virtual ~C_00869CA0();
+struct CStateMachine_EnmEggTyphoonNight_CState : CC_00163E30 {
+    CStateMachine_EnmEggTyphoonNight_CState() {}
+    virtual ~CStateMachine_EnmEggTyphoonNight_CState();
 };
-struct C_0086A270 : C_00869CA0 {
+struct EnmEggTyphoonNight_CStateTurn : CStateMachine_EnmEggTyphoonNight_CState {
     u8 unk[96 - 4];
-    C_0086A270() {}
-    virtual ~C_0086A270();
+    EnmEggTyphoonNight_CStateTurn() {}
+    virtual ~EnmEggTyphoonNight_CStateTurn();
 };
 struct C_00866530 {
     long use_count_;
@@ -12577,10 +12577,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00869BE0 : C_00866530 {
-    C_0086A270* px_;
-    C_00869BE0(C_0086A270* p) : px_(p) {}
-    virtual ~C_00869BE0();
+struct boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateTurn : C_00866530 {
+    EnmEggTyphoonNight_CStateTurn* px_;
+    boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateTurn(EnmEggTyphoonNight_CStateTurn* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateTurn();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -12589,12 +12589,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086A270* p, C_0086A270* q);
+void func_008D0210(void* pn, EnmEggTyphoonNight_CStateTurn* p, EnmEggTyphoonNight_CStateTurn* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086A270* p) : pi_(0) {
-        pi_ = new C_00869BE0(p);
+    UnkSharedCount(EnmEggTyphoonNight_CStateTurn* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateTurn(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -12602,12 +12602,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086A270* px;
+    EnmEggTyphoonNight_CStateTurn* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086A270* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmEggTyphoonNight_CStateTurn* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0093AAB0() {
-    return UnkSharedPtr(new C_0086A270());
+    return UnkSharedPtr(new EnmEggTyphoonNight_CStateTurn());
 }
 #endif
 
@@ -12627,14 +12627,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00869CA0 : CC_00163E30 {
-    C_00869CA0() {}
-    virtual ~C_00869CA0();
+struct CStateMachine_EnmEggTyphoonNight_CState : CC_00163E30 {
+    CStateMachine_EnmEggTyphoonNight_CState() {}
+    virtual ~CStateMachine_EnmEggTyphoonNight_CState();
 };
-struct C_0086A240 : C_00869CA0 {
+struct EnmEggTyphoonNight_CStateOverheat : CStateMachine_EnmEggTyphoonNight_CState {
     u8 unk[96 - 4];
-    C_0086A240() {}
-    virtual ~C_0086A240();
+    EnmEggTyphoonNight_CStateOverheat() {}
+    virtual ~EnmEggTyphoonNight_CStateOverheat();
 };
 struct C_00866530 {
     long use_count_;
@@ -12642,10 +12642,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00869BC0 : C_00866530 {
-    C_0086A240* px_;
-    C_00869BC0(C_0086A240* p) : px_(p) {}
-    virtual ~C_00869BC0();
+struct boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateOverheat : C_00866530 {
+    EnmEggTyphoonNight_CStateOverheat* px_;
+    boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateOverheat(EnmEggTyphoonNight_CStateOverheat* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateOverheat();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -12654,12 +12654,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086A240* p, C_0086A240* q);
+void func_008D0210(void* pn, EnmEggTyphoonNight_CStateOverheat* p, EnmEggTyphoonNight_CStateOverheat* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086A240* p) : pi_(0) {
-        pi_ = new C_00869BC0(p);
+    UnkSharedCount(EnmEggTyphoonNight_CStateOverheat* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateOverheat(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -12667,12 +12667,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086A240* px;
+    EnmEggTyphoonNight_CStateOverheat* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086A240* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmEggTyphoonNight_CStateOverheat* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0093ACA0() {
-    return UnkSharedPtr(new C_0086A240());
+    return UnkSharedPtr(new EnmEggTyphoonNight_CStateOverheat());
 }
 #endif
 
@@ -12692,14 +12692,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00869A90 : CC_00163E30 {
-    C_00869A90() {}
-    virtual ~C_00869A90();
+struct CStateMachine_EnmEggFlameNight_CState : CC_00163E30 {
+    CStateMachine_EnmEggFlameNight_CState() {}
+    virtual ~CStateMachine_EnmEggFlameNight_CState();
 };
-struct C_00869AF0 : C_00869A90 {
+struct EnmEggFlameNight_CStateExplode : CStateMachine_EnmEggFlameNight_CState {
     u8 unk[92 - 4];
-    C_00869AF0() {}
-    virtual ~C_00869AF0();
+    EnmEggFlameNight_CStateExplode() {}
+    virtual ~EnmEggFlameNight_CStateExplode();
 };
 struct C_00866530 {
     long use_count_;
@@ -12707,10 +12707,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00869BA0 : C_00866530 {
-    C_00869AF0* px_;
-    C_00869BA0(C_00869AF0* p) : px_(p) {}
-    virtual ~C_00869BA0();
+struct boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStateExplode : C_00866530 {
+    EnmEggFlameNight_CStateExplode* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStateExplode(EnmEggFlameNight_CStateExplode* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStateExplode();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -12719,12 +12719,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_00869AF0* p, C_00869AF0* q);
+void func_008D0210(void* pn, EnmEggFlameNight_CStateExplode* p, EnmEggFlameNight_CStateExplode* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_00869AF0* p) : pi_(0) {
-        pi_ = new C_00869BA0(p);
+    UnkSharedCount(EnmEggFlameNight_CStateExplode* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStateExplode(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -12732,12 +12732,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00869AF0* px;
+    EnmEggFlameNight_CStateExplode* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00869AF0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmEggFlameNight_CStateExplode* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0093AE90() {
-    return UnkSharedPtr(new C_00869AF0());
+    return UnkSharedPtr(new EnmEggFlameNight_CStateExplode());
 }
 #endif
 
@@ -12757,14 +12757,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00869A90 : CC_00163E30 {
-    C_00869A90() {}
-    virtual ~C_00869A90();
+struct CStateMachine_EnmEggFlameNight_CState : CC_00163E30 {
+    CStateMachine_EnmEggFlameNight_CState() {}
+    virtual ~CStateMachine_EnmEggFlameNight_CState();
 };
-struct C_00869A60 : C_00869A90 {
+struct EnmEggFlameNight_CStateAttack : CStateMachine_EnmEggFlameNight_CState {
     u8 unk[96 - 4];
-    C_00869A60() {}
-    virtual ~C_00869A60();
+    EnmEggFlameNight_CStateAttack() {}
+    virtual ~EnmEggFlameNight_CStateAttack();
 };
 struct C_00866530 {
     long use_count_;
@@ -12772,10 +12772,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00869B80 : C_00866530 {
-    C_00869A60* px_;
-    C_00869B80(C_00869A60* p) : px_(p) {}
-    virtual ~C_00869B80();
+struct boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStateAttack : C_00866530 {
+    EnmEggFlameNight_CStateAttack* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStateAttack(EnmEggFlameNight_CStateAttack* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStateAttack();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -12784,12 +12784,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_00869A60* p, C_00869A60* q);
+void func_008D0210(void* pn, EnmEggFlameNight_CStateAttack* p, EnmEggFlameNight_CStateAttack* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_00869A60* p) : pi_(0) {
-        pi_ = new C_00869B80(p);
+    UnkSharedCount(EnmEggFlameNight_CStateAttack* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStateAttack(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -12797,12 +12797,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00869A60* px;
+    EnmEggFlameNight_CStateAttack* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00869A60* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmEggFlameNight_CStateAttack* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0093B010() {
-    return UnkSharedPtr(new C_00869A60());
+    return UnkSharedPtr(new EnmEggFlameNight_CStateAttack());
 }
 #endif
 
@@ -12822,14 +12822,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00869A90 : CC_00163E30 {
-    C_00869A90() {}
-    virtual ~C_00869A90();
+struct CStateMachine_EnmEggFlameNight_CState : CC_00163E30 {
+    CStateMachine_EnmEggFlameNight_CState() {}
+    virtual ~CStateMachine_EnmEggFlameNight_CState();
 };
-struct C_00869AC0 : C_00869A90 {
+struct EnmEggFlameNight_CStatePreAttack : CStateMachine_EnmEggFlameNight_CState {
     u8 unk[100 - 4];
-    C_00869AC0() {}
-    virtual ~C_00869AC0();
+    EnmEggFlameNight_CStatePreAttack() {}
+    virtual ~EnmEggFlameNight_CStatePreAttack();
 };
 struct C_00866530 {
     long use_count_;
@@ -12837,10 +12837,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00869B60 : C_00866530 {
-    C_00869AC0* px_;
-    C_00869B60(C_00869AC0* p) : px_(p) {}
-    virtual ~C_00869B60();
+struct boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStatePreAttack : C_00866530 {
+    EnmEggFlameNight_CStatePreAttack* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStatePreAttack(EnmEggFlameNight_CStatePreAttack* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStatePreAttack();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -12849,12 +12849,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_00869AC0* p, C_00869AC0* q);
+void func_008D0210(void* pn, EnmEggFlameNight_CStatePreAttack* p, EnmEggFlameNight_CStatePreAttack* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_00869AC0* p) : pi_(0) {
-        pi_ = new C_00869B60(p);
+    UnkSharedCount(EnmEggFlameNight_CStatePreAttack* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFlameNight_CStatePreAttack(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -12862,12 +12862,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00869AC0* px;
+    EnmEggFlameNight_CStatePreAttack* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00869AC0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmEggFlameNight_CStatePreAttack* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0093B190() {
-    return UnkSharedPtr(new C_00869AC0());
+    return UnkSharedPtr(new EnmEggFlameNight_CStatePreAttack());
 }
 #endif
 
@@ -12887,14 +12887,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00869CA0 : CC_00163E30 {
-    C_00869CA0() {}
-    virtual ~C_00869CA0();
+struct CStateMachine_EnmEggTyphoonNight_CState : CC_00163E30 {
+    CStateMachine_EnmEggTyphoonNight_CState() {}
+    virtual ~CStateMachine_EnmEggTyphoonNight_CState();
 };
-struct C_0086A180 : C_00869CA0 {
+struct EnmEggTyphoonNight_CStateCatched : CStateMachine_EnmEggTyphoonNight_CState {
     u8 unk[92 - 4];
-    C_0086A180() {}
-    virtual ~C_0086A180();
+    EnmEggTyphoonNight_CStateCatched() {}
+    virtual ~EnmEggTyphoonNight_CStateCatched();
 };
 struct C_00866530 {
     long use_count_;
@@ -12902,10 +12902,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00869B40 : C_00866530 {
-    C_0086A180* px_;
-    C_00869B40(C_0086A180* p) : px_(p) {}
-    virtual ~C_00869B40();
+struct boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateCatched : C_00866530 {
+    EnmEggTyphoonNight_CStateCatched* px_;
+    boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateCatched(EnmEggTyphoonNight_CStateCatched* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateCatched();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -12914,12 +12914,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086A180* p, C_0086A180* q);
+void func_008D0210(void* pn, EnmEggTyphoonNight_CStateCatched* p, EnmEggTyphoonNight_CStateCatched* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086A180* p) : pi_(0) {
-        pi_ = new C_00869B40(p);
+    UnkSharedCount(EnmEggTyphoonNight_CStateCatched* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateCatched(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -12927,12 +12927,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086A180* px;
+    EnmEggTyphoonNight_CStateCatched* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086A180* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmEggTyphoonNight_CStateCatched* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0093B310() {
-    return UnkSharedPtr(new C_0086A180());
+    return UnkSharedPtr(new EnmEggTyphoonNight_CStateCatched());
 }
 #endif
 
@@ -12952,14 +12952,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00869CA0 : CC_00163E30 {
-    C_00869CA0() {}
-    virtual ~C_00869CA0();
+struct CStateMachine_EnmEggTyphoonNight_CState : CC_00163E30 {
+    CStateMachine_EnmEggTyphoonNight_CState() {}
+    virtual ~CStateMachine_EnmEggTyphoonNight_CState();
 };
-struct C_0086A150 : C_00869CA0 {
+struct EnmEggTyphoonNight_CStateReleased : CStateMachine_EnmEggTyphoonNight_CState {
     u8 unk[108 - 4];
-    C_0086A150() {}
-    virtual ~C_0086A150();
+    EnmEggTyphoonNight_CStateReleased() {}
+    virtual ~EnmEggTyphoonNight_CStateReleased();
 };
 struct C_00866530 {
     long use_count_;
@@ -12967,10 +12967,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00869B20 : C_00866530 {
-    C_0086A150* px_;
-    C_00869B20(C_0086A150* p) : px_(p) {}
-    virtual ~C_00869B20();
+struct boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateReleased : C_00866530 {
+    EnmEggTyphoonNight_CStateReleased* px_;
+    boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateReleased(EnmEggTyphoonNight_CStateReleased* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateReleased();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -12979,12 +12979,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086A150* p, C_0086A150* q);
+void func_008D0210(void* pn, EnmEggTyphoonNight_CStateReleased* p, EnmEggTyphoonNight_CStateReleased* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086A150* p) : pi_(0) {
-        pi_ = new C_00869B20(p);
+    UnkSharedCount(EnmEggTyphoonNight_CStateReleased* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateReleased(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -12992,12 +12992,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086A150* px;
+    EnmEggTyphoonNight_CStateReleased* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086A150* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmEggTyphoonNight_CStateReleased* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0093B500() {
-    return UnkSharedPtr(new C_0086A150());
+    return UnkSharedPtr(new EnmEggTyphoonNight_CStateReleased());
 }
 #endif
 
@@ -13017,14 +13017,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00869DF0 : CC_00163E30 {
-    C_00869DF0() {}
-    virtual ~C_00869DF0();
+struct CStateMachine_EnmEggBlizzardNight_CState : CC_00163E30 {
+    CStateMachine_EnmEggBlizzardNight_CState() {}
+    virtual ~CStateMachine_EnmEggBlizzardNight_CState();
 };
-struct C_00869E50 : C_00869DF0 {
+struct EnmEggBlizzardNight_CStateExplode : CStateMachine_EnmEggBlizzardNight_CState {
     u8 unk[92 - 4];
-    C_00869E50() {}
-    virtual ~C_00869E50();
+    EnmEggBlizzardNight_CStateExplode() {}
+    virtual ~EnmEggBlizzardNight_CStateExplode();
 };
 struct C_00866530 {
     long use_count_;
@@ -13032,10 +13032,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00869EC0 : C_00866530 {
-    C_00869E50* px_;
-    C_00869EC0(C_00869E50* p) : px_(p) {}
-    virtual ~C_00869EC0();
+struct boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStateExplode : C_00866530 {
+    EnmEggBlizzardNight_CStateExplode* px_;
+    boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStateExplode(EnmEggBlizzardNight_CStateExplode* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStateExplode();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -13044,12 +13044,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_00869E50* p, C_00869E50* q);
+void func_008D0210(void* pn, EnmEggBlizzardNight_CStateExplode* p, EnmEggBlizzardNight_CStateExplode* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_00869E50* p) : pi_(0) {
-        pi_ = new C_00869EC0(p);
+    UnkSharedCount(EnmEggBlizzardNight_CStateExplode* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStateExplode(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -13057,12 +13057,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00869E50* px;
+    EnmEggBlizzardNight_CStateExplode* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00869E50* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmEggBlizzardNight_CStateExplode* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0093D890() {
-    return UnkSharedPtr(new C_00869E50());
+    return UnkSharedPtr(new EnmEggBlizzardNight_CStateExplode());
 }
 #endif
 
@@ -13082,14 +13082,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00869DF0 : CC_00163E30 {
-    C_00869DF0() {}
-    virtual ~C_00869DF0();
+struct CStateMachine_EnmEggBlizzardNight_CState : CC_00163E30 {
+    CStateMachine_EnmEggBlizzardNight_CState() {}
+    virtual ~CStateMachine_EnmEggBlizzardNight_CState();
 };
-struct C_00869DC0 : C_00869DF0 {
+struct EnmEggBlizzardNight_CStateAttack : CStateMachine_EnmEggBlizzardNight_CState {
     u8 unk[96 - 4];
-    C_00869DC0() {}
-    virtual ~C_00869DC0();
+    EnmEggBlizzardNight_CStateAttack() {}
+    virtual ~EnmEggBlizzardNight_CStateAttack();
 };
 struct C_00866530 {
     long use_count_;
@@ -13097,10 +13097,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00869EA0 : C_00866530 {
-    C_00869DC0* px_;
-    C_00869EA0(C_00869DC0* p) : px_(p) {}
-    virtual ~C_00869EA0();
+struct boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStateAttack : C_00866530 {
+    EnmEggBlizzardNight_CStateAttack* px_;
+    boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStateAttack(EnmEggBlizzardNight_CStateAttack* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStateAttack();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -13109,12 +13109,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_00869DC0* p, C_00869DC0* q);
+void func_008D0210(void* pn, EnmEggBlizzardNight_CStateAttack* p, EnmEggBlizzardNight_CStateAttack* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_00869DC0* p) : pi_(0) {
-        pi_ = new C_00869EA0(p);
+    UnkSharedCount(EnmEggBlizzardNight_CStateAttack* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStateAttack(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -13122,12 +13122,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00869DC0* px;
+    EnmEggBlizzardNight_CStateAttack* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00869DC0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmEggBlizzardNight_CStateAttack* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0093DA10() {
-    return UnkSharedPtr(new C_00869DC0());
+    return UnkSharedPtr(new EnmEggBlizzardNight_CStateAttack());
 }
 #endif
 
@@ -13147,14 +13147,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00869DF0 : CC_00163E30 {
-    C_00869DF0() {}
-    virtual ~C_00869DF0();
+struct CStateMachine_EnmEggBlizzardNight_CState : CC_00163E30 {
+    CStateMachine_EnmEggBlizzardNight_CState() {}
+    virtual ~CStateMachine_EnmEggBlizzardNight_CState();
 };
-struct C_00869E20 : C_00869DF0 {
+struct EnmEggBlizzardNight_CStatePreAttack : CStateMachine_EnmEggBlizzardNight_CState {
     u8 unk[100 - 4];
-    C_00869E20() {}
-    virtual ~C_00869E20();
+    EnmEggBlizzardNight_CStatePreAttack() {}
+    virtual ~EnmEggBlizzardNight_CStatePreAttack();
 };
 struct C_00866530 {
     long use_count_;
@@ -13162,10 +13162,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_00869E80 : C_00866530 {
-    C_00869E20* px_;
-    C_00869E80(C_00869E20* p) : px_(p) {}
-    virtual ~C_00869E80();
+struct boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStatePreAttack : C_00866530 {
+    EnmEggBlizzardNight_CStatePreAttack* px_;
+    boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStatePreAttack(EnmEggBlizzardNight_CStatePreAttack* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStatePreAttack();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -13174,12 +13174,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_00869E20* p, C_00869E20* q);
+void func_008D0210(void* pn, EnmEggBlizzardNight_CStatePreAttack* p, EnmEggBlizzardNight_CStatePreAttack* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_00869E20* p) : pi_(0) {
-        pi_ = new C_00869E80(p);
+    UnkSharedCount(EnmEggBlizzardNight_CStatePreAttack* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggBlizzardNight_CStatePreAttack(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -13187,12 +13187,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00869E20* px;
+    EnmEggBlizzardNight_CStatePreAttack* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00869E20* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmEggBlizzardNight_CStatePreAttack* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0093DB90() {
-    return UnkSharedPtr(new C_00869E20());
+    return UnkSharedPtr(new EnmEggBlizzardNight_CStatePreAttack());
 }
 #endif
 
@@ -13212,14 +13212,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00869CA0 : CC_00163E30 {
-    C_00869CA0() {}
-    virtual ~C_00869CA0();
+struct CStateMachine_EnmEggTyphoonNight_CState : CC_00163E30 {
+    CStateMachine_EnmEggTyphoonNight_CState() {}
+    virtual ~CStateMachine_EnmEggTyphoonNight_CState();
 };
-struct C_0086A210 : C_00869CA0 {
+struct EnmEggTyphoonNight_CStateExplode : CStateMachine_EnmEggTyphoonNight_CState {
     u8 unk[92 - 4];
-    C_0086A210() {}
-    virtual ~C_0086A210();
+    EnmEggTyphoonNight_CStateExplode() {}
+    virtual ~EnmEggTyphoonNight_CStateExplode();
 };
 struct C_00866530 {
     long use_count_;
@@ -13227,10 +13227,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_0086A3D0 : C_00866530 {
-    C_0086A210* px_;
-    C_0086A3D0(C_0086A210* p) : px_(p) {}
-    virtual ~C_0086A3D0();
+struct boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateExplode : C_00866530 {
+    EnmEggTyphoonNight_CStateExplode* px_;
+    boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateExplode(EnmEggTyphoonNight_CStateExplode* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateExplode();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -13239,12 +13239,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086A210* p, C_0086A210* q);
+void func_008D0210(void* pn, EnmEggTyphoonNight_CStateExplode* p, EnmEggTyphoonNight_CStateExplode* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086A210* p) : pi_(0) {
-        pi_ = new C_0086A3D0(p);
+    UnkSharedCount(EnmEggTyphoonNight_CStateExplode* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateExplode(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -13252,12 +13252,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086A210* px;
+    EnmEggTyphoonNight_CStateExplode* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086A210* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmEggTyphoonNight_CStateExplode* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00947CD0() {
-    return UnkSharedPtr(new C_0086A210());
+    return UnkSharedPtr(new EnmEggTyphoonNight_CStateExplode());
 }
 #endif
 
@@ -13277,14 +13277,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00869CA0 : CC_00163E30 {
-    C_00869CA0() {}
-    virtual ~C_00869CA0();
+struct CStateMachine_EnmEggTyphoonNight_CState : CC_00163E30 {
+    CStateMachine_EnmEggTyphoonNight_CState() {}
+    virtual ~CStateMachine_EnmEggTyphoonNight_CState();
 };
-struct C_0086A1B0 : C_00869CA0 {
+struct EnmEggTyphoonNight_CStateAttack : CStateMachine_EnmEggTyphoonNight_CState {
     u8 unk[96 - 4];
-    C_0086A1B0() {}
-    virtual ~C_0086A1B0();
+    EnmEggTyphoonNight_CStateAttack() {}
+    virtual ~EnmEggTyphoonNight_CStateAttack();
 };
 struct C_00866530 {
     long use_count_;
@@ -13292,10 +13292,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_0086A3B0 : C_00866530 {
-    C_0086A1B0* px_;
-    C_0086A3B0(C_0086A1B0* p) : px_(p) {}
-    virtual ~C_0086A3B0();
+struct boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateAttack : C_00866530 {
+    EnmEggTyphoonNight_CStateAttack* px_;
+    boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateAttack(EnmEggTyphoonNight_CStateAttack* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateAttack();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -13304,12 +13304,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086A1B0* p, C_0086A1B0* q);
+void func_008D0210(void* pn, EnmEggTyphoonNight_CStateAttack* p, EnmEggTyphoonNight_CStateAttack* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086A1B0* p) : pi_(0) {
-        pi_ = new C_0086A3B0(p);
+    UnkSharedCount(EnmEggTyphoonNight_CStateAttack* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStateAttack(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -13317,12 +13317,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086A1B0* px;
+    EnmEggTyphoonNight_CStateAttack* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086A1B0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmEggTyphoonNight_CStateAttack* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00947E50() {
-    return UnkSharedPtr(new C_0086A1B0());
+    return UnkSharedPtr(new EnmEggTyphoonNight_CStateAttack());
 }
 #endif
 
@@ -13342,14 +13342,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00869CA0 : CC_00163E30 {
-    C_00869CA0() {}
-    virtual ~C_00869CA0();
+struct CStateMachine_EnmEggTyphoonNight_CState : CC_00163E30 {
+    CStateMachine_EnmEggTyphoonNight_CState() {}
+    virtual ~CStateMachine_EnmEggTyphoonNight_CState();
 };
-struct C_0086A1E0 : C_00869CA0 {
+struct EnmEggTyphoonNight_CStatePreAttack : CStateMachine_EnmEggTyphoonNight_CState {
     u8 unk[100 - 4];
-    C_0086A1E0() {}
-    virtual ~C_0086A1E0();
+    EnmEggTyphoonNight_CStatePreAttack() {}
+    virtual ~EnmEggTyphoonNight_CStatePreAttack();
 };
 struct C_00866530 {
     long use_count_;
@@ -13357,10 +13357,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_0086A390 : C_00866530 {
-    C_0086A1E0* px_;
-    C_0086A390(C_0086A1E0* p) : px_(p) {}
-    virtual ~C_0086A390();
+struct boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStatePreAttack : C_00866530 {
+    EnmEggTyphoonNight_CStatePreAttack* px_;
+    boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStatePreAttack(EnmEggTyphoonNight_CStatePreAttack* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStatePreAttack();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -13369,12 +13369,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086A1E0* p, C_0086A1E0* q);
+void func_008D0210(void* pn, EnmEggTyphoonNight_CStatePreAttack* p, EnmEggTyphoonNight_CStatePreAttack* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086A1E0* p) : pi_(0) {
-        pi_ = new C_0086A390(p);
+    UnkSharedCount(EnmEggTyphoonNight_CStatePreAttack* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggTyphoonNight_CStatePreAttack(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -13382,12 +13382,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086A1E0* px;
+    EnmEggTyphoonNight_CStatePreAttack* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086A1E0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmEggTyphoonNight_CStatePreAttack* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00947FD0() {
-    return UnkSharedPtr(new C_0086A1E0());
+    return UnkSharedPtr(new EnmEggTyphoonNight_CStatePreAttack());
 }
 #endif
 
@@ -13407,14 +13407,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086B1A0 : CC_00163E30 {
-    C_0086B1A0() {}
-    virtual ~C_0086B1A0();
+struct CStateMachine_EnmReckLess_CState : CC_00163E30 {
+    CStateMachine_EnmReckLess_CState() {}
+    virtual ~CStateMachine_EnmReckLess_CState();
 };
-struct C_0086B3E0 : C_0086B1A0 {
+struct EnmReckLess_CStateSleep : CStateMachine_EnmReckLess_CState {
     u8 unk[104 - 4];
-    C_0086B3E0() {}
-    virtual ~C_0086B3E0();
+    EnmReckLess_CStateSleep() {}
+    virtual ~EnmReckLess_CStateSleep();
 };
 struct C_00866530 {
     long use_count_;
@@ -13422,10 +13422,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_0086B180 : C_00866530 {
-    C_0086B3E0* px_;
-    C_0086B180(C_0086B3E0* p) : px_(p) {}
-    virtual ~C_0086B180();
+struct boost_detail_sp_counted_impl_p_EnmReckLess_CStateSleep : C_00866530 {
+    EnmReckLess_CStateSleep* px_;
+    boost_detail_sp_counted_impl_p_EnmReckLess_CStateSleep(EnmReckLess_CStateSleep* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmReckLess_CStateSleep();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -13434,12 +13434,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086B3E0* p, C_0086B3E0* q);
+void func_008D0210(void* pn, EnmReckLess_CStateSleep* p, EnmReckLess_CStateSleep* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086B3E0* p) : pi_(0) {
-        pi_ = new C_0086B180(p);
+    UnkSharedCount(EnmReckLess_CStateSleep* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmReckLess_CStateSleep(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -13447,12 +13447,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086B3E0* px;
+    EnmReckLess_CStateSleep* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086B3E0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmReckLess_CStateSleep* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00961040() {
-    return UnkSharedPtr(new C_0086B3E0());
+    return UnkSharedPtr(new EnmReckLess_CStateSleep());
 }
 #endif
 
@@ -13472,14 +13472,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086B1A0 : CC_00163E30 {
-    C_0086B1A0() {}
-    virtual ~C_0086B1A0();
+struct CStateMachine_EnmReckLess_CState : CC_00163E30 {
+    CStateMachine_EnmReckLess_CState() {}
+    virtual ~CStateMachine_EnmReckLess_CState();
 };
-struct C_0086B380 : C_0086B1A0 {
+struct EnmReckLess_CStateIdle : CStateMachine_EnmReckLess_CState {
     u8 unk[104 - 4];
-    C_0086B380() {}
-    virtual ~C_0086B380();
+    EnmReckLess_CStateIdle() {}
+    virtual ~EnmReckLess_CStateIdle();
 };
 struct C_00866530 {
     long use_count_;
@@ -13487,10 +13487,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_0086B140 : C_00866530 {
-    C_0086B380* px_;
-    C_0086B140(C_0086B380* p) : px_(p) {}
-    virtual ~C_0086B140();
+struct boost_detail_sp_counted_impl_p_EnmReckLess_CStateIdle : C_00866530 {
+    EnmReckLess_CStateIdle* px_;
+    boost_detail_sp_counted_impl_p_EnmReckLess_CStateIdle(EnmReckLess_CStateIdle* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmReckLess_CStateIdle();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -13499,12 +13499,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086B380* p, C_0086B380* q);
+void func_008D0210(void* pn, EnmReckLess_CStateIdle* p, EnmReckLess_CStateIdle* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086B380* p) : pi_(0) {
-        pi_ = new C_0086B140(p);
+    UnkSharedCount(EnmReckLess_CStateIdle* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmReckLess_CStateIdle(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -13512,12 +13512,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086B380* px;
+    EnmReckLess_CStateIdle* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086B380* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmReckLess_CStateIdle* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00961510() {
-    return UnkSharedPtr(new C_0086B380());
+    return UnkSharedPtr(new EnmReckLess_CStateIdle());
 }
 #endif
 
@@ -13537,14 +13537,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086B1A0 : CC_00163E30 {
-    C_0086B1A0() {}
-    virtual ~C_0086B1A0();
+struct CStateMachine_EnmReckLess_CState : CC_00163E30 {
+    CStateMachine_EnmReckLess_CState() {}
+    virtual ~CStateMachine_EnmReckLess_CState();
 };
-struct C_0086B350 : C_0086B1A0 {
+struct EnmReckLess_CStateAttack : CStateMachine_EnmReckLess_CState {
     u8 unk[108 - 4];
-    C_0086B350() {}
-    virtual ~C_0086B350();
+    EnmReckLess_CStateAttack() {}
+    virtual ~EnmReckLess_CStateAttack();
 };
 struct C_00866530 {
     long use_count_;
@@ -13552,10 +13552,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_0086B120 : C_00866530 {
-    C_0086B350* px_;
-    C_0086B120(C_0086B350* p) : px_(p) {}
-    virtual ~C_0086B120();
+struct boost_detail_sp_counted_impl_p_EnmReckLess_CStateAttack : C_00866530 {
+    EnmReckLess_CStateAttack* px_;
+    boost_detail_sp_counted_impl_p_EnmReckLess_CStateAttack(EnmReckLess_CStateAttack* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmReckLess_CStateAttack();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -13564,12 +13564,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086B350* p, C_0086B350* q);
+void func_008D0210(void* pn, EnmReckLess_CStateAttack* p, EnmReckLess_CStateAttack* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086B350* p) : pi_(0) {
-        pi_ = new C_0086B120(p);
+    UnkSharedCount(EnmReckLess_CStateAttack* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmReckLess_CStateAttack(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -13577,12 +13577,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086B350* px;
+    EnmReckLess_CStateAttack* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086B350* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmReckLess_CStateAttack* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00961700() {
-    return UnkSharedPtr(new C_0086B350());
+    return UnkSharedPtr(new EnmReckLess_CStateAttack());
 }
 #endif
 
@@ -13602,14 +13602,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086B1A0 : CC_00163E30 {
-    C_0086B1A0() {}
-    virtual ~C_0086B1A0();
+struct CStateMachine_EnmReckLess_CState : CC_00163E30 {
+    CStateMachine_EnmReckLess_CState() {}
+    virtual ~CStateMachine_EnmReckLess_CState();
 };
-struct C_0086B2C0 : C_0086B1A0 {
+struct EnmReckLess_CStateDeath : CStateMachine_EnmReckLess_CState {
     u8 unk[100 - 4];
-    C_0086B2C0() {}
-    virtual ~C_0086B2C0();
+    EnmReckLess_CStateDeath() {}
+    virtual ~EnmReckLess_CStateDeath();
 };
 struct C_00866530 {
     long use_count_;
@@ -13617,10 +13617,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_0086B0C0 : C_00866530 {
-    C_0086B2C0* px_;
-    C_0086B0C0(C_0086B2C0* p) : px_(p) {}
-    virtual ~C_0086B0C0();
+struct boost_detail_sp_counted_impl_p_EnmReckLess_CStateDeath : C_00866530 {
+    EnmReckLess_CStateDeath* px_;
+    boost_detail_sp_counted_impl_p_EnmReckLess_CStateDeath(EnmReckLess_CStateDeath* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmReckLess_CStateDeath();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -13629,12 +13629,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086B2C0* p, C_0086B2C0* q);
+void func_008D0210(void* pn, EnmReckLess_CStateDeath* p, EnmReckLess_CStateDeath* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086B2C0* p) : pi_(0) {
-        pi_ = new C_0086B0C0(p);
+    UnkSharedCount(EnmReckLess_CStateDeath* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmReckLess_CStateDeath(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -13642,12 +13642,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086B2C0* px;
+    EnmReckLess_CStateDeath* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086B2C0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmReckLess_CStateDeath* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00961D50() {
-    return UnkSharedPtr(new C_0086B2C0());
+    return UnkSharedPtr(new EnmReckLess_CStateDeath());
 }
 #endif
 
@@ -13667,14 +13667,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086B1A0 : CC_00163E30 {
-    C_0086B1A0() {}
-    virtual ~C_0086B1A0();
+struct CStateMachine_EnmReckLess_CState : CC_00163E30 {
+    CStateMachine_EnmReckLess_CState() {}
+    virtual ~CStateMachine_EnmReckLess_CState();
 };
-struct C_0086B290 : C_0086B1A0 {
+struct EnmReckLess_CStatePiyori : CStateMachine_EnmReckLess_CState {
     u8 unk[108 - 4];
-    C_0086B290() {}
-    virtual ~C_0086B290();
+    EnmReckLess_CStatePiyori() {}
+    virtual ~EnmReckLess_CStatePiyori();
 };
 struct C_00866530 {
     long use_count_;
@@ -13682,10 +13682,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_0086B0A0 : C_00866530 {
-    C_0086B290* px_;
-    C_0086B0A0(C_0086B290* p) : px_(p) {}
-    virtual ~C_0086B0A0();
+struct boost_detail_sp_counted_impl_p_EnmReckLess_CStatePiyori : C_00866530 {
+    EnmReckLess_CStatePiyori* px_;
+    boost_detail_sp_counted_impl_p_EnmReckLess_CStatePiyori(EnmReckLess_CStatePiyori* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmReckLess_CStatePiyori();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -13694,12 +13694,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086B290* p, C_0086B290* q);
+void func_008D0210(void* pn, EnmReckLess_CStatePiyori* p, EnmReckLess_CStatePiyori* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086B290* p) : pi_(0) {
-        pi_ = new C_0086B0A0(p);
+    UnkSharedCount(EnmReckLess_CStatePiyori* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmReckLess_CStatePiyori(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -13707,12 +13707,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086B290* px;
+    EnmReckLess_CStatePiyori* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086B290* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmReckLess_CStatePiyori* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00961F40() {
-    return UnkSharedPtr(new C_0086B290());
+    return UnkSharedPtr(new EnmReckLess_CStatePiyori());
 }
 #endif
 
@@ -13732,14 +13732,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086B1A0 : CC_00163E30 {
-    C_0086B1A0() {}
-    virtual ~C_0086B1A0();
+struct CStateMachine_EnmReckLess_CState : CC_00163E30 {
+    CStateMachine_EnmReckLess_CState() {}
+    virtual ~CStateMachine_EnmReckLess_CState();
 };
-struct C_0086B230 : C_0086B1A0 {
+struct EnmReckLess_CStateCatched : CStateMachine_EnmReckLess_CState {
     u8 unk[92 - 4];
-    C_0086B230() {}
-    virtual ~C_0086B230();
+    EnmReckLess_CStateCatched() {}
+    virtual ~EnmReckLess_CStateCatched();
 };
 struct C_00866530 {
     long use_count_;
@@ -13747,10 +13747,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_0086B080 : C_00866530 {
-    C_0086B230* px_;
-    C_0086B080(C_0086B230* p) : px_(p) {}
-    virtual ~C_0086B080();
+struct boost_detail_sp_counted_impl_p_EnmReckLess_CStateCatched : C_00866530 {
+    EnmReckLess_CStateCatched* px_;
+    boost_detail_sp_counted_impl_p_EnmReckLess_CStateCatched(EnmReckLess_CStateCatched* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmReckLess_CStateCatched();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -13759,12 +13759,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086B230* p, C_0086B230* q);
+void func_008D0210(void* pn, EnmReckLess_CStateCatched* p, EnmReckLess_CStateCatched* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086B230* p) : pi_(0) {
-        pi_ = new C_0086B080(p);
+    UnkSharedCount(EnmReckLess_CStateCatched* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmReckLess_CStateCatched(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -13772,12 +13772,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086B230* px;
+    EnmReckLess_CStateCatched* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086B230* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmReckLess_CStateCatched* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00962130() {
-    return UnkSharedPtr(new C_0086B230());
+    return UnkSharedPtr(new EnmReckLess_CStateCatched());
 }
 #endif
 
@@ -13797,14 +13797,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086B1A0 : CC_00163E30 {
-    C_0086B1A0() {}
-    virtual ~C_0086B1A0();
+struct CStateMachine_EnmReckLess_CState : CC_00163E30 {
+    CStateMachine_EnmReckLess_CState() {}
+    virtual ~CStateMachine_EnmReckLess_CState();
 };
-struct C_0086B200 : C_0086B1A0 {
+struct EnmReckLess_CStateReleased : CStateMachine_EnmReckLess_CState {
     u8 unk[104 - 4];
-    C_0086B200() {}
-    virtual ~C_0086B200();
+    EnmReckLess_CStateReleased() {}
+    virtual ~EnmReckLess_CStateReleased();
 };
 struct C_00866530 {
     long use_count_;
@@ -13812,10 +13812,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_0086B060 : C_00866530 {
-    C_0086B200* px_;
-    C_0086B060(C_0086B200* p) : px_(p) {}
-    virtual ~C_0086B060();
+struct boost_detail_sp_counted_impl_p_EnmReckLess_CStateReleased : C_00866530 {
+    EnmReckLess_CStateReleased* px_;
+    boost_detail_sp_counted_impl_p_EnmReckLess_CStateReleased(EnmReckLess_CStateReleased* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmReckLess_CStateReleased();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -13824,12 +13824,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086B200* p, C_0086B200* q);
+void func_008D0210(void* pn, EnmReckLess_CStateReleased* p, EnmReckLess_CStateReleased* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086B200* p) : pi_(0) {
-        pi_ = new C_0086B060(p);
+    UnkSharedCount(EnmReckLess_CStateReleased* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmReckLess_CStateReleased(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -13837,12 +13837,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086B200* px;
+    EnmReckLess_CStateReleased* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086B200* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmReckLess_CStateReleased* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00962320() {
-    return UnkSharedPtr(new C_0086B200());
+    return UnkSharedPtr(new EnmReckLess_CStateReleased());
 }
 #endif
 
@@ -13862,14 +13862,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086B1A0 : CC_00163E30 {
-    C_0086B1A0() {}
-    virtual ~C_0086B1A0();
+struct CStateMachine_EnmReckLess_CState : CC_00163E30 {
+    CStateMachine_EnmReckLess_CState() {}
+    virtual ~CStateMachine_EnmReckLess_CState();
 };
-struct C_0086B260 : C_0086B1A0 {
+struct EnmReckLess_CStateCatcheAvoid : CStateMachine_EnmReckLess_CState {
     u8 unk[92 - 4];
-    C_0086B260() {}
-    virtual ~C_0086B260();
+    EnmReckLess_CStateCatcheAvoid() {}
+    virtual ~EnmReckLess_CStateCatcheAvoid();
 };
 struct C_00866530 {
     long use_count_;
@@ -13877,10 +13877,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_0086B040 : C_00866530 {
-    C_0086B260* px_;
-    C_0086B040(C_0086B260* p) : px_(p) {}
-    virtual ~C_0086B040();
+struct boost_detail_sp_counted_impl_p_EnmReckLess_CStateCatcheAvoid : C_00866530 {
+    EnmReckLess_CStateCatcheAvoid* px_;
+    boost_detail_sp_counted_impl_p_EnmReckLess_CStateCatcheAvoid(EnmReckLess_CStateCatcheAvoid* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmReckLess_CStateCatcheAvoid();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -13889,12 +13889,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086B260* p, C_0086B260* q);
+void func_008D0210(void* pn, EnmReckLess_CStateCatcheAvoid* p, EnmReckLess_CStateCatcheAvoid* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086B260* p) : pi_(0) {
-        pi_ = new C_0086B040(p);
+    UnkSharedCount(EnmReckLess_CStateCatcheAvoid* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmReckLess_CStateCatcheAvoid(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -13902,12 +13902,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086B260* px;
+    EnmReckLess_CStateCatcheAvoid* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086B260* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmReckLess_CStateCatcheAvoid* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00962510() {
-    return UnkSharedPtr(new C_0086B260());
+    return UnkSharedPtr(new EnmReckLess_CStateCatcheAvoid());
 }
 #endif
 
@@ -13927,14 +13927,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086B1A0 : CC_00163E30 {
-    C_0086B1A0() {}
-    virtual ~C_0086B1A0();
+struct CStateMachine_EnmReckLess_CState : CC_00163E30 {
+    CStateMachine_EnmReckLess_CState() {}
+    virtual ~CStateMachine_EnmReckLess_CState();
 };
-struct C_0086B1D0 : C_0086B1A0 {
+struct EnmReckLess_CStateEvilDie : CStateMachine_EnmReckLess_CState {
     u8 unk[96 - 4];
-    C_0086B1D0() {}
-    virtual ~C_0086B1D0();
+    EnmReckLess_CStateEvilDie() {}
+    virtual ~EnmReckLess_CStateEvilDie();
 };
 struct C_00866530 {
     long use_count_;
@@ -13942,10 +13942,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_0086B020 : C_00866530 {
-    C_0086B1D0* px_;
-    C_0086B020(C_0086B1D0* p) : px_(p) {}
-    virtual ~C_0086B020();
+struct boost_detail_sp_counted_impl_p_EnmReckLess_CStateEvilDie : C_00866530 {
+    EnmReckLess_CStateEvilDie* px_;
+    boost_detail_sp_counted_impl_p_EnmReckLess_CStateEvilDie(EnmReckLess_CStateEvilDie* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmReckLess_CStateEvilDie();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -13954,12 +13954,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086B1D0* p, C_0086B1D0* q);
+void func_008D0210(void* pn, EnmReckLess_CStateEvilDie* p, EnmReckLess_CStateEvilDie* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086B1D0* p) : pi_(0) {
-        pi_ = new C_0086B020(p);
+    UnkSharedCount(EnmReckLess_CStateEvilDie* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmReckLess_CStateEvilDie(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -13967,12 +13967,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086B1D0* px;
+    EnmReckLess_CStateEvilDie* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086B1D0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmReckLess_CStateEvilDie* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00962700() {
-    return UnkSharedPtr(new C_0086B1D0());
+    return UnkSharedPtr(new EnmReckLess_CStateEvilDie());
 }
 #endif
 
@@ -13992,14 +13992,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086B710 : CC_00163E30 {
-    C_0086B710() {}
-    virtual ~C_0086B710();
+struct CStateMachine_EnmSpooky_CState : CC_00163E30 {
+    CStateMachine_EnmSpooky_CState() {}
+    virtual ~CStateMachine_EnmSpooky_CState();
 };
-struct C_0086B950 : C_0086B710 {
+struct EnmSpooky_CStateSleep : CStateMachine_EnmSpooky_CState {
     u8 unk[104 - 4];
-    C_0086B950() {}
-    virtual ~C_0086B950();
+    EnmSpooky_CStateSleep() {}
+    virtual ~EnmSpooky_CStateSleep();
 };
 struct C_00866530 {
     long use_count_;
@@ -14007,10 +14007,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_0086B6F0 : C_00866530 {
-    C_0086B950* px_;
-    C_0086B6F0(C_0086B950* p) : px_(p) {}
-    virtual ~C_0086B6F0();
+struct boost_detail_sp_counted_impl_p_EnmSpooky_CStateSleep : C_00866530 {
+    EnmSpooky_CStateSleep* px_;
+    boost_detail_sp_counted_impl_p_EnmSpooky_CStateSleep(EnmSpooky_CStateSleep* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmSpooky_CStateSleep();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -14019,12 +14019,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086B950* p, C_0086B950* q);
+void func_008D0210(void* pn, EnmSpooky_CStateSleep* p, EnmSpooky_CStateSleep* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086B950* p) : pi_(0) {
-        pi_ = new C_0086B6F0(p);
+    UnkSharedCount(EnmSpooky_CStateSleep* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmSpooky_CStateSleep(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -14032,12 +14032,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086B950* px;
+    EnmSpooky_CStateSleep* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086B950* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmSpooky_CStateSleep* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0096B400() {
-    return UnkSharedPtr(new C_0086B950());
+    return UnkSharedPtr(new EnmSpooky_CStateSleep());
 }
 #endif
 
@@ -14057,14 +14057,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086B710 : CC_00163E30 {
-    C_0086B710() {}
-    virtual ~C_0086B710();
+struct CStateMachine_EnmSpooky_CState : CC_00163E30 {
+    CStateMachine_EnmSpooky_CState() {}
+    virtual ~CStateMachine_EnmSpooky_CState();
 };
-struct C_0086B8F0 : C_0086B710 {
+struct EnmSpooky_CStateIdle : CStateMachine_EnmSpooky_CState {
     u8 unk[104 - 4];
-    C_0086B8F0() {}
-    virtual ~C_0086B8F0();
+    EnmSpooky_CStateIdle() {}
+    virtual ~EnmSpooky_CStateIdle();
 };
 struct C_00866530 {
     long use_count_;
@@ -14072,10 +14072,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_0086B6B0 : C_00866530 {
-    C_0086B8F0* px_;
-    C_0086B6B0(C_0086B8F0* p) : px_(p) {}
-    virtual ~C_0086B6B0();
+struct boost_detail_sp_counted_impl_p_EnmSpooky_CStateIdle : C_00866530 {
+    EnmSpooky_CStateIdle* px_;
+    boost_detail_sp_counted_impl_p_EnmSpooky_CStateIdle(EnmSpooky_CStateIdle* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmSpooky_CStateIdle();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -14084,12 +14084,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086B8F0* p, C_0086B8F0* q);
+void func_008D0210(void* pn, EnmSpooky_CStateIdle* p, EnmSpooky_CStateIdle* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086B8F0* p) : pi_(0) {
-        pi_ = new C_0086B6B0(p);
+    UnkSharedCount(EnmSpooky_CStateIdle* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmSpooky_CStateIdle(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -14097,12 +14097,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086B8F0* px;
+    EnmSpooky_CStateIdle* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086B8F0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmSpooky_CStateIdle* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0096B900() {
-    return UnkSharedPtr(new C_0086B8F0());
+    return UnkSharedPtr(new EnmSpooky_CStateIdle());
 }
 #endif
 
@@ -14122,14 +14122,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086B710 : CC_00163E30 {
-    C_0086B710() {}
-    virtual ~C_0086B710();
+struct CStateMachine_EnmSpooky_CState : CC_00163E30 {
+    CStateMachine_EnmSpooky_CState() {}
+    virtual ~CStateMachine_EnmSpooky_CState();
 };
-struct C_0086B860 : C_0086B710 {
+struct EnmSpooky_CStateAttack : CStateMachine_EnmSpooky_CState {
     u8 unk[104 - 4];
-    C_0086B860() {}
-    virtual ~C_0086B860();
+    EnmSpooky_CStateAttack() {}
+    virtual ~EnmSpooky_CStateAttack();
 };
 struct C_00866530 {
     long use_count_;
@@ -14137,10 +14137,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_0086B690 : C_00866530 {
-    C_0086B860* px_;
-    C_0086B690(C_0086B860* p) : px_(p) {}
-    virtual ~C_0086B690();
+struct boost_detail_sp_counted_impl_p_EnmSpooky_CStateAttack : C_00866530 {
+    EnmSpooky_CStateAttack* px_;
+    boost_detail_sp_counted_impl_p_EnmSpooky_CStateAttack(EnmSpooky_CStateAttack* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmSpooky_CStateAttack();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -14149,12 +14149,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086B860* p, C_0086B860* q);
+void func_008D0210(void* pn, EnmSpooky_CStateAttack* p, EnmSpooky_CStateAttack* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086B860* p) : pi_(0) {
-        pi_ = new C_0086B690(p);
+    UnkSharedCount(EnmSpooky_CStateAttack* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmSpooky_CStateAttack(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -14162,12 +14162,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086B860* px;
+    EnmSpooky_CStateAttack* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086B860* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmSpooky_CStateAttack* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0096BAF0() {
-    return UnkSharedPtr(new C_0086B860());
+    return UnkSharedPtr(new EnmSpooky_CStateAttack());
 }
 #endif
 
@@ -14187,14 +14187,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086B710 : CC_00163E30 {
-    C_0086B710() {}
-    virtual ~C_0086B710();
+struct CStateMachine_EnmSpooky_CState : CC_00163E30 {
+    CStateMachine_EnmSpooky_CState() {}
+    virtual ~CStateMachine_EnmSpooky_CState();
 };
-struct C_0086B800 : C_0086B710 {
+struct EnmSpooky_CStateDeath : CStateMachine_EnmSpooky_CState {
     u8 unk[100 - 4];
-    C_0086B800() {}
-    virtual ~C_0086B800();
+    EnmSpooky_CStateDeath() {}
+    virtual ~EnmSpooky_CStateDeath();
 };
 struct C_00866530 {
     long use_count_;
@@ -14202,10 +14202,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_0086B650 : C_00866530 {
-    C_0086B800* px_;
-    C_0086B650(C_0086B800* p) : px_(p) {}
-    virtual ~C_0086B650();
+struct boost_detail_sp_counted_impl_p_EnmSpooky_CStateDeath : C_00866530 {
+    EnmSpooky_CStateDeath* px_;
+    boost_detail_sp_counted_impl_p_EnmSpooky_CStateDeath(EnmSpooky_CStateDeath* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmSpooky_CStateDeath();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -14214,12 +14214,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086B800* p, C_0086B800* q);
+void func_008D0210(void* pn, EnmSpooky_CStateDeath* p, EnmSpooky_CStateDeath* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086B800* p) : pi_(0) {
-        pi_ = new C_0086B650(p);
+    UnkSharedCount(EnmSpooky_CStateDeath* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmSpooky_CStateDeath(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -14227,12 +14227,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086B800* px;
+    EnmSpooky_CStateDeath* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086B800* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmSpooky_CStateDeath* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0096BF40() {
-    return UnkSharedPtr(new C_0086B800());
+    return UnkSharedPtr(new EnmSpooky_CStateDeath());
 }
 #endif
 
@@ -14252,14 +14252,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086B710 : CC_00163E30 {
-    C_0086B710() {}
-    virtual ~C_0086B710();
+struct CStateMachine_EnmSpooky_CState : CC_00163E30 {
+    CStateMachine_EnmSpooky_CState() {}
+    virtual ~CStateMachine_EnmSpooky_CState();
 };
-struct C_0086B7D0 : C_0086B710 {
+struct EnmSpooky_CStatePiyori : CStateMachine_EnmSpooky_CState {
     u8 unk[108 - 4];
-    C_0086B7D0() {}
-    virtual ~C_0086B7D0();
+    EnmSpooky_CStatePiyori() {}
+    virtual ~EnmSpooky_CStatePiyori();
 };
 struct C_00866530 {
     long use_count_;
@@ -14267,10 +14267,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_0086B630 : C_00866530 {
-    C_0086B7D0* px_;
-    C_0086B630(C_0086B7D0* p) : px_(p) {}
-    virtual ~C_0086B630();
+struct boost_detail_sp_counted_impl_p_EnmSpooky_CStatePiyori : C_00866530 {
+    EnmSpooky_CStatePiyori* px_;
+    boost_detail_sp_counted_impl_p_EnmSpooky_CStatePiyori(EnmSpooky_CStatePiyori* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmSpooky_CStatePiyori();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -14279,12 +14279,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086B7D0* p, C_0086B7D0* q);
+void func_008D0210(void* pn, EnmSpooky_CStatePiyori* p, EnmSpooky_CStatePiyori* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086B7D0* p) : pi_(0) {
-        pi_ = new C_0086B630(p);
+    UnkSharedCount(EnmSpooky_CStatePiyori* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmSpooky_CStatePiyori(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -14292,12 +14292,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086B7D0* px;
+    EnmSpooky_CStatePiyori* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086B7D0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmSpooky_CStatePiyori* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0096C130() {
-    return UnkSharedPtr(new C_0086B7D0());
+    return UnkSharedPtr(new EnmSpooky_CStatePiyori());
 }
 #endif
 
@@ -14317,14 +14317,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086B710 : CC_00163E30 {
-    C_0086B710() {}
-    virtual ~C_0086B710();
+struct CStateMachine_EnmSpooky_CState : CC_00163E30 {
+    CStateMachine_EnmSpooky_CState() {}
+    virtual ~CStateMachine_EnmSpooky_CState();
 };
-struct C_0086B7A0 : C_0086B710 {
+struct EnmSpooky_CStateCatched : CStateMachine_EnmSpooky_CState {
     u8 unk[92 - 4];
-    C_0086B7A0() {}
-    virtual ~C_0086B7A0();
+    EnmSpooky_CStateCatched() {}
+    virtual ~EnmSpooky_CStateCatched();
 };
 struct C_00866530 {
     long use_count_;
@@ -14332,10 +14332,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_0086B610 : C_00866530 {
-    C_0086B7A0* px_;
-    C_0086B610(C_0086B7A0* p) : px_(p) {}
-    virtual ~C_0086B610();
+struct boost_detail_sp_counted_impl_p_EnmSpooky_CStateCatched : C_00866530 {
+    EnmSpooky_CStateCatched* px_;
+    boost_detail_sp_counted_impl_p_EnmSpooky_CStateCatched(EnmSpooky_CStateCatched* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmSpooky_CStateCatched();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -14344,12 +14344,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086B7A0* p, C_0086B7A0* q);
+void func_008D0210(void* pn, EnmSpooky_CStateCatched* p, EnmSpooky_CStateCatched* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086B7A0* p) : pi_(0) {
-        pi_ = new C_0086B610(p);
+    UnkSharedCount(EnmSpooky_CStateCatched* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmSpooky_CStateCatched(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -14357,12 +14357,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086B7A0* px;
+    EnmSpooky_CStateCatched* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086B7A0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmSpooky_CStateCatched* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0096C320() {
-    return UnkSharedPtr(new C_0086B7A0());
+    return UnkSharedPtr(new EnmSpooky_CStateCatched());
 }
 #endif
 
@@ -14382,14 +14382,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086B710 : CC_00163E30 {
-    C_0086B710() {}
-    virtual ~C_0086B710();
+struct CStateMachine_EnmSpooky_CState : CC_00163E30 {
+    CStateMachine_EnmSpooky_CState() {}
+    virtual ~CStateMachine_EnmSpooky_CState();
 };
-struct C_0086B8C0 : C_0086B710 {
+struct EnmSpooky_CStateChase : CStateMachine_EnmSpooky_CState {
     u8 unk[108 - 4];
-    C_0086B8C0() {}
-    virtual ~C_0086B8C0();
+    EnmSpooky_CStateChase() {}
+    virtual ~EnmSpooky_CStateChase();
 };
 struct C_00866530 {
     long use_count_;
@@ -14397,10 +14397,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_0086B5D0 : C_00866530 {
-    C_0086B8C0* px_;
-    C_0086B5D0(C_0086B8C0* p) : px_(p) {}
-    virtual ~C_0086B5D0();
+struct boost_detail_sp_counted_impl_p_EnmSpooky_CStateChase : C_00866530 {
+    EnmSpooky_CStateChase* px_;
+    boost_detail_sp_counted_impl_p_EnmSpooky_CStateChase(EnmSpooky_CStateChase* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmSpooky_CStateChase();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -14409,12 +14409,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086B8C0* p, C_0086B8C0* q);
+void func_008D0210(void* pn, EnmSpooky_CStateChase* p, EnmSpooky_CStateChase* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086B8C0* p) : pi_(0) {
-        pi_ = new C_0086B5D0(p);
+    UnkSharedCount(EnmSpooky_CStateChase* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmSpooky_CStateChase(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -14422,12 +14422,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086B8C0* px;
+    EnmSpooky_CStateChase* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086B8C0* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmSpooky_CStateChase* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0096C740() {
-    return UnkSharedPtr(new C_0086B8C0());
+    return UnkSharedPtr(new EnmSpooky_CStateChase());
 }
 #endif
 
@@ -14447,14 +14447,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086B710 : CC_00163E30 {
-    C_0086B710() {}
-    virtual ~C_0086B710();
+struct CStateMachine_EnmSpooky_CState : CC_00163E30 {
+    CStateMachine_EnmSpooky_CState() {}
+    virtual ~CStateMachine_EnmSpooky_CState();
 };
-struct C_0086B890 : C_0086B710 {
+struct EnmSpooky_CStateKamae : CStateMachine_EnmSpooky_CState {
     u8 unk[116 - 4];
-    C_0086B890() {}
-    virtual ~C_0086B890();
+    EnmSpooky_CStateKamae() {}
+    virtual ~EnmSpooky_CStateKamae();
 };
 struct C_00866530 {
     long use_count_;
@@ -14462,10 +14462,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_0086B5B0 : C_00866530 {
-    C_0086B890* px_;
-    C_0086B5B0(C_0086B890* p) : px_(p) {}
-    virtual ~C_0086B5B0();
+struct boost_detail_sp_counted_impl_p_EnmSpooky_CStateKamae : C_00866530 {
+    EnmSpooky_CStateKamae* px_;
+    boost_detail_sp_counted_impl_p_EnmSpooky_CStateKamae(EnmSpooky_CStateKamae* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmSpooky_CStateKamae();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -14474,12 +14474,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086B890* p, C_0086B890* q);
+void func_008D0210(void* pn, EnmSpooky_CStateKamae* p, EnmSpooky_CStateKamae* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086B890* p) : pi_(0) {
-        pi_ = new C_0086B5B0(p);
+    UnkSharedCount(EnmSpooky_CStateKamae* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmSpooky_CStateKamae(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -14487,12 +14487,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086B890* px;
+    EnmSpooky_CStateKamae* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086B890* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmSpooky_CStateKamae* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0096C930() {
-    return UnkSharedPtr(new C_0086B890());
+    return UnkSharedPtr(new EnmSpooky_CStateKamae());
 }
 #endif
 
@@ -14512,14 +14512,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086B710 : CC_00163E30 {
-    C_0086B710() {}
-    virtual ~C_0086B710();
+struct CStateMachine_EnmSpooky_CState : CC_00163E30 {
+    CStateMachine_EnmSpooky_CState() {}
+    virtual ~CStateMachine_EnmSpooky_CState();
 };
-struct C_0086B740 : C_0086B710 {
+struct EnmSpooky_CStateEvilDie : CStateMachine_EnmSpooky_CState {
     u8 unk[104 - 4];
-    C_0086B740() {}
-    virtual ~C_0086B740();
+    EnmSpooky_CStateEvilDie() {}
+    virtual ~EnmSpooky_CStateEvilDie();
 };
 struct C_00866530 {
     long use_count_;
@@ -14527,10 +14527,10 @@ struct C_00866530 {
     C_00866530() : use_count_(1), weak_count_(1) {}
     virtual ~C_00866530() {}
 };
-struct C_0086B590 : C_00866530 {
-    C_0086B740* px_;
-    C_0086B590(C_0086B740* p) : px_(p) {}
-    virtual ~C_0086B590();
+struct boost_detail_sp_counted_impl_p_EnmSpooky_CStateEvilDie : C_00866530 {
+    EnmSpooky_CStateEvilDie* px_;
+    boost_detail_sp_counted_impl_p_EnmSpooky_CStateEvilDie(EnmSpooky_CStateEvilDie* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmSpooky_CStateEvilDie();
 };
 struct C_00866500 {
     virtual ~C_00866500() {}
@@ -14539,12 +14539,12 @@ struct C_008664F0 : C_00866500 {
 };
 extern "C" {
 void func_000D15C0(const C_00866500& e);
-void func_008D0210(void* pn, C_0086B740* p, C_0086B740* q);
+void func_008D0210(void* pn, EnmSpooky_CStateEvilDie* p, EnmSpooky_CStateEvilDie* q);
 }
 struct UnkSharedCount {
     C_00866530* pi_;
-    UnkSharedCount(C_0086B740* p) : pi_(0) {
-        pi_ = new C_0086B590(p);
+    UnkSharedCount(EnmSpooky_CStateEvilDie* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmSpooky_CStateEvilDie(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_008664F0());
@@ -14552,12 +14552,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086B740* px;
+    EnmSpooky_CStateEvilDie* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086B740* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
+    UnkSharedPtr(EnmSpooky_CStateEvilDie* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0096CB20() {
-    return UnkSharedPtr(new C_0086B740());
+    return UnkSharedPtr(new EnmSpooky_CStateEvilDie());
 }
 #endif
 
@@ -14577,14 +14577,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086F920 : CC_00163E30 {
-    C_0086F920() {}
-    virtual ~C_0086F920();
+struct CStateMachine_BossDarkGaiaFirst_CState : CC_00163E30 {
+    CStateMachine_BossDarkGaiaFirst_CState() {}
+    virtual ~CStateMachine_BossDarkGaiaFirst_CState();
 };
-struct C_0086F9F0 : C_0086F920 {
+struct BossDarkGaiaFirst_CStateIdle : CStateMachine_BossDarkGaiaFirst_CState {
     u8 unk[92 - 4];
-    C_0086F9F0() {}
-    virtual ~C_0086F9F0();
+    BossDarkGaiaFirst_CStateIdle() {}
+    virtual ~BossDarkGaiaFirst_CStateIdle();
 };
 struct C_0086F770 {
     long use_count_;
@@ -14592,10 +14592,10 @@ struct C_0086F770 {
     C_0086F770() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086F770() {}
 };
-struct C_0086FAA0 : C_0086F770 {
-    C_0086F9F0* px_;
-    C_0086FAA0(C_0086F9F0* p) : px_(p) {}
-    virtual ~C_0086FAA0();
+struct boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateIdle : C_0086F770 {
+    BossDarkGaiaFirst_CStateIdle* px_;
+    boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateIdle(BossDarkGaiaFirst_CStateIdle* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateIdle();
 };
 struct C_0086F890 {
     virtual ~C_0086F890() {}
@@ -14604,12 +14604,12 @@ struct C_0086F880 : C_0086F890 {
 };
 extern "C" {
 void func_000D15C0(const C_0086F890& e);
-void func_00988360(void* pn, C_0086F9F0* p, C_0086F9F0* q);
+void func_00988360(void* pn, BossDarkGaiaFirst_CStateIdle* p, BossDarkGaiaFirst_CStateIdle* q);
 }
 struct UnkSharedCount {
     C_0086F770* pi_;
-    UnkSharedCount(C_0086F9F0* p) : pi_(0) {
-        pi_ = new C_0086FAA0(p);
+    UnkSharedCount(BossDarkGaiaFirst_CStateIdle* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateIdle(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086F880());
@@ -14617,12 +14617,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086F9F0* px;
+    BossDarkGaiaFirst_CStateIdle* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086F9F0* p) : px(p), pn(p) { func_00988360(&pn, p, p); }
+    UnkSharedPtr(BossDarkGaiaFirst_CStateIdle* p) : px(p), pn(p) { func_00988360(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0098C4D0() {
-    return UnkSharedPtr(new C_0086F9F0());
+    return UnkSharedPtr(new BossDarkGaiaFirst_CStateIdle());
 }
 #endif
 
@@ -14642,14 +14642,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086F920 : CC_00163E30 {
-    C_0086F920() {}
-    virtual ~C_0086F920();
+struct CStateMachine_BossDarkGaiaFirst_CState : CC_00163E30 {
+    CStateMachine_BossDarkGaiaFirst_CState() {}
+    virtual ~CStateMachine_BossDarkGaiaFirst_CState();
 };
-struct C_0086F9C0 : C_0086F920 {
+struct BossDarkGaiaFirst_CStateAttack : CStateMachine_BossDarkGaiaFirst_CState {
     u8 unk[124 - 4];
-    C_0086F9C0() {}
-    virtual ~C_0086F9C0();
+    BossDarkGaiaFirst_CStateAttack() {}
+    virtual ~BossDarkGaiaFirst_CStateAttack();
 };
 struct C_0086F770 {
     long use_count_;
@@ -14657,10 +14657,10 @@ struct C_0086F770 {
     C_0086F770() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086F770() {}
 };
-struct C_0086FA80 : C_0086F770 {
-    C_0086F9C0* px_;
-    C_0086FA80(C_0086F9C0* p) : px_(p) {}
-    virtual ~C_0086FA80();
+struct boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateAttack : C_0086F770 {
+    BossDarkGaiaFirst_CStateAttack* px_;
+    boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateAttack(BossDarkGaiaFirst_CStateAttack* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateAttack();
 };
 struct C_0086F890 {
     virtual ~C_0086F890() {}
@@ -14669,12 +14669,12 @@ struct C_0086F880 : C_0086F890 {
 };
 extern "C" {
 void func_000D15C0(const C_0086F890& e);
-void func_00988360(void* pn, C_0086F9C0* p, C_0086F9C0* q);
+void func_00988360(void* pn, BossDarkGaiaFirst_CStateAttack* p, BossDarkGaiaFirst_CStateAttack* q);
 }
 struct UnkSharedCount {
     C_0086F770* pi_;
-    UnkSharedCount(C_0086F9C0* p) : pi_(0) {
-        pi_ = new C_0086FA80(p);
+    UnkSharedCount(BossDarkGaiaFirst_CStateAttack* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateAttack(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086F880());
@@ -14682,12 +14682,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086F9C0* px;
+    BossDarkGaiaFirst_CStateAttack* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086F9C0* p) : px(p), pn(p) { func_00988360(&pn, p, p); }
+    UnkSharedPtr(BossDarkGaiaFirst_CStateAttack* p) : px(p), pn(p) { func_00988360(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0098C650() {
-    return UnkSharedPtr(new C_0086F9C0());
+    return UnkSharedPtr(new BossDarkGaiaFirst_CStateAttack());
 }
 #endif
 
@@ -14707,14 +14707,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086F920 : CC_00163E30 {
-    C_0086F920() {}
-    virtual ~C_0086F920();
+struct CStateMachine_BossDarkGaiaFirst_CState : CC_00163E30 {
+    CStateMachine_BossDarkGaiaFirst_CState() {}
+    virtual ~CStateMachine_BossDarkGaiaFirst_CState();
 };
-struct C_0086F950 : C_0086F920 {
+struct BossDarkGaiaFirst_CStateDamage : CStateMachine_BossDarkGaiaFirst_CState {
     u8 unk[92 - 4];
-    C_0086F950() {}
-    virtual ~C_0086F950();
+    BossDarkGaiaFirst_CStateDamage() {}
+    virtual ~BossDarkGaiaFirst_CStateDamage();
 };
 struct C_0086F770 {
     long use_count_;
@@ -14722,10 +14722,10 @@ struct C_0086F770 {
     C_0086F770() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086F770() {}
 };
-struct C_0086FA60 : C_0086F770 {
-    C_0086F950* px_;
-    C_0086FA60(C_0086F950* p) : px_(p) {}
-    virtual ~C_0086FA60();
+struct boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateDamage : C_0086F770 {
+    BossDarkGaiaFirst_CStateDamage* px_;
+    boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateDamage(BossDarkGaiaFirst_CStateDamage* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateDamage();
 };
 struct C_0086F890 {
     virtual ~C_0086F890() {}
@@ -14734,12 +14734,12 @@ struct C_0086F880 : C_0086F890 {
 };
 extern "C" {
 void func_000D15C0(const C_0086F890& e);
-void func_00988360(void* pn, C_0086F950* p, C_0086F950* q);
+void func_00988360(void* pn, BossDarkGaiaFirst_CStateDamage* p, BossDarkGaiaFirst_CStateDamage* q);
 }
 struct UnkSharedCount {
     C_0086F770* pi_;
-    UnkSharedCount(C_0086F950* p) : pi_(0) {
-        pi_ = new C_0086FA60(p);
+    UnkSharedCount(BossDarkGaiaFirst_CStateDamage* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateDamage(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086F880());
@@ -14747,12 +14747,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086F950* px;
+    BossDarkGaiaFirst_CStateDamage* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086F950* p) : px(p), pn(p) { func_00988360(&pn, p, p); }
+    UnkSharedPtr(BossDarkGaiaFirst_CStateDamage* p) : px(p), pn(p) { func_00988360(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0098C7D0() {
-    return UnkSharedPtr(new C_0086F950());
+    return UnkSharedPtr(new BossDarkGaiaFirst_CStateDamage());
 }
 #endif
 
@@ -14772,14 +14772,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086F920 : CC_00163E30 {
-    C_0086F920() {}
-    virtual ~C_0086F920();
+struct CStateMachine_BossDarkGaiaFirst_CState : CC_00163E30 {
+    CStateMachine_BossDarkGaiaFirst_CState() {}
+    virtual ~CStateMachine_BossDarkGaiaFirst_CState();
 };
-struct C_0086F8F0 : C_0086F920 {
+struct BossDarkGaiaFirst_CStateDead : CStateMachine_BossDarkGaiaFirst_CState {
     u8 unk[96 - 4];
-    C_0086F8F0() {}
-    virtual ~C_0086F8F0();
+    BossDarkGaiaFirst_CStateDead() {}
+    virtual ~BossDarkGaiaFirst_CStateDead();
 };
 struct C_0086F770 {
     long use_count_;
@@ -14787,10 +14787,10 @@ struct C_0086F770 {
     C_0086F770() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086F770() {}
 };
-struct C_0086FA40 : C_0086F770 {
-    C_0086F8F0* px_;
-    C_0086FA40(C_0086F8F0* p) : px_(p) {}
-    virtual ~C_0086FA40();
+struct boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateDead : C_0086F770 {
+    BossDarkGaiaFirst_CStateDead* px_;
+    boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateDead(BossDarkGaiaFirst_CStateDead* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateDead();
 };
 struct C_0086F890 {
     virtual ~C_0086F890() {}
@@ -14799,12 +14799,12 @@ struct C_0086F880 : C_0086F890 {
 };
 extern "C" {
 void func_000D15C0(const C_0086F890& e);
-void func_00988360(void* pn, C_0086F8F0* p, C_0086F8F0* q);
+void func_00988360(void* pn, BossDarkGaiaFirst_CStateDead* p, BossDarkGaiaFirst_CStateDead* q);
 }
 struct UnkSharedCount {
     C_0086F770* pi_;
-    UnkSharedCount(C_0086F8F0* p) : pi_(0) {
-        pi_ = new C_0086FA40(p);
+    UnkSharedCount(BossDarkGaiaFirst_CStateDead* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossDarkGaiaFirst_CStateDead(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086F880());
@@ -14812,12 +14812,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086F8F0* px;
+    BossDarkGaiaFirst_CStateDead* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086F8F0* p) : px(p), pn(p) { func_00988360(&pn, p, p); }
+    UnkSharedPtr(BossDarkGaiaFirst_CStateDead* p) : px(p), pn(p) { func_00988360(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0098C950() {
-    return UnkSharedPtr(new C_0086F8F0());
+    return UnkSharedPtr(new BossDarkGaiaFirst_CStateDead());
 }
 #endif
 
@@ -14837,14 +14837,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086F920 : CC_00163E30 {
-    C_0086F920() {}
-    virtual ~C_0086F920();
+struct CStateMachine_BossDarkGaiaFirst_CState : CC_00163E30 {
+    CStateMachine_BossDarkGaiaFirst_CState() {}
+    virtual ~CStateMachine_BossDarkGaiaFirst_CState();
 };
-struct C_0086F980 : C_0086F920 {
+struct BossDarkGaiaFirst_CStateGrapple : CStateMachine_BossDarkGaiaFirst_CState {
     u8 unk[108 - 4];
-    C_0086F980() {}
-    virtual ~C_0086F980();
+    BossDarkGaiaFirst_CStateGrapple() {}
+    virtual ~BossDarkGaiaFirst_CStateGrapple();
 };
 struct C_0086F770 {
     long use_count_;
@@ -14853,8 +14853,8 @@ struct C_0086F770 {
     virtual ~C_0086F770() {}
 };
 struct C_0086FA20 : C_0086F770 {
-    C_0086F980* px_;
-    C_0086FA20(C_0086F980* p) : px_(p) {}
+    BossDarkGaiaFirst_CStateGrapple* px_;
+    C_0086FA20(BossDarkGaiaFirst_CStateGrapple* p) : px_(p) {}
     virtual ~C_0086FA20();
 };
 struct C_0086F890 {
@@ -14864,11 +14864,11 @@ struct C_0086F880 : C_0086F890 {
 };
 extern "C" {
 void func_000D15C0(const C_0086F890& e);
-void func_00988360(void* pn, C_0086F980* p, C_0086F980* q);
+void func_00988360(void* pn, BossDarkGaiaFirst_CStateGrapple* p, BossDarkGaiaFirst_CStateGrapple* q);
 }
 struct UnkSharedCount {
     C_0086F770* pi_;
-    UnkSharedCount(C_0086F980* p) : pi_(0) {
+    UnkSharedCount(BossDarkGaiaFirst_CStateGrapple* p) : pi_(0) {
         pi_ = new C_0086FA20(p);
         if (pi_ == 0) {
             delete p;
@@ -14877,12 +14877,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086F980* px;
+    BossDarkGaiaFirst_CStateGrapple* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086F980* p) : px(p), pn(p) { func_00988360(&pn, p, p); }
+    UnkSharedPtr(BossDarkGaiaFirst_CStateGrapple* p) : px(p), pn(p) { func_00988360(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0098CAD0() {
-    return UnkSharedPtr(new C_0086F980());
+    return UnkSharedPtr(new BossDarkGaiaFirst_CStateGrapple());
 }
 #endif
 
@@ -14902,14 +14902,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086EBD0 : CC_00163E30 {
-    C_0086EBD0() {}
-    virtual ~C_0086EBD0();
+struct CStateMachine_BossDarkGaiaSecond_CState : CC_00163E30 {
+    CStateMachine_BossDarkGaiaSecond_CState() {}
+    virtual ~CStateMachine_BossDarkGaiaSecond_CState();
 };
-struct C_0086EE70 : C_0086EBD0 {
+struct BossDarkGaiaSecond_CStateWait : CStateMachine_BossDarkGaiaSecond_CState {
     u8 unk[100 - 4];
-    C_0086EE70() {}
-    virtual ~C_0086EE70();
+    BossDarkGaiaSecond_CStateWait() {}
+    virtual ~BossDarkGaiaSecond_CStateWait();
 };
 struct C_0086F030 {
     long use_count_;
@@ -14917,10 +14917,10 @@ struct C_0086F030 {
     C_0086F030() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086F030() {}
 };
-struct C_0086F330 : C_0086F030 {
-    C_0086EE70* px_;
-    C_0086F330(C_0086EE70* p) : px_(p) {}
-    virtual ~C_0086F330();
+struct boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateWait : C_0086F030 {
+    BossDarkGaiaSecond_CStateWait* px_;
+    boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateWait(BossDarkGaiaSecond_CStateWait* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateWait();
 };
 struct C_0086F000 {
     virtual ~C_0086F000() {}
@@ -14929,12 +14929,12 @@ struct C_0086EFF0 : C_0086F000 {
 };
 extern "C" {
 void func_000D15C0(const C_0086F000& e);
-void func_00985540(void* pn, C_0086EE70* p, C_0086EE70* q);
+void func_00985540(void* pn, BossDarkGaiaSecond_CStateWait* p, BossDarkGaiaSecond_CStateWait* q);
 }
 struct UnkSharedCount {
     C_0086F030* pi_;
-    UnkSharedCount(C_0086EE70* p) : pi_(0) {
-        pi_ = new C_0086F330(p);
+    UnkSharedCount(BossDarkGaiaSecond_CStateWait* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateWait(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086EFF0());
@@ -14942,12 +14942,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086EE70* px;
+    BossDarkGaiaSecond_CStateWait* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086EE70* p) : px(p), pn(p) { func_00985540(&pn, p, p); }
+    UnkSharedPtr(BossDarkGaiaSecond_CStateWait* p) : px(p), pn(p) { func_00985540(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00992B00() {
-    return UnkSharedPtr(new C_0086EE70());
+    return UnkSharedPtr(new BossDarkGaiaSecond_CStateWait());
 }
 #endif
 
@@ -14967,11 +14967,11 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086EBD0 : CC_00163E30 {
-    C_0086EBD0() {}
-    virtual ~C_0086EBD0();
+struct CStateMachine_BossDarkGaiaSecond_CState : CC_00163E30 {
+    CStateMachine_BossDarkGaiaSecond_CState() {}
+    virtual ~CStateMachine_BossDarkGaiaSecond_CState();
 };
-struct C_0086EE40 : C_0086EBD0 {
+struct C_0086EE40 : CStateMachine_BossDarkGaiaSecond_CState {
     u8 unk[96 - 4];
     C_0086EE40() {}
     virtual ~C_0086EE40();
@@ -14982,10 +14982,10 @@ struct C_0086F030 {
     C_0086F030() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086F030() {}
 };
-struct C_0086F310 : C_0086F030 {
+struct boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateAtkWait : C_0086F030 {
     C_0086EE40* px_;
-    C_0086F310(C_0086EE40* p) : px_(p) {}
-    virtual ~C_0086F310();
+    boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateAtkWait(C_0086EE40* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateAtkWait();
 };
 struct C_0086F000 {
     virtual ~C_0086F000() {}
@@ -14999,7 +14999,7 @@ void func_00985540(void* pn, C_0086EE40* p, C_0086EE40* q);
 struct UnkSharedCount {
     C_0086F030* pi_;
     UnkSharedCount(C_0086EE40* p) : pi_(0) {
-        pi_ = new C_0086F310(p);
+        pi_ = new boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateAtkWait(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086EFF0());
@@ -15032,14 +15032,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086EBD0 : CC_00163E30 {
-    C_0086EBD0() {}
-    virtual ~C_0086EBD0();
+struct CStateMachine_BossDarkGaiaSecond_CState : CC_00163E30 {
+    CStateMachine_BossDarkGaiaSecond_CState() {}
+    virtual ~CStateMachine_BossDarkGaiaSecond_CState();
 };
-struct C_0086EE10 : C_0086EBD0 {
+struct BossDarkGaiaSecond_CStateDamage : CStateMachine_BossDarkGaiaSecond_CState {
     u8 unk[104 - 4];
-    C_0086EE10() {}
-    virtual ~C_0086EE10();
+    BossDarkGaiaSecond_CStateDamage() {}
+    virtual ~BossDarkGaiaSecond_CStateDamage();
 };
 struct C_0086F030 {
     long use_count_;
@@ -15048,8 +15048,8 @@ struct C_0086F030 {
     virtual ~C_0086F030() {}
 };
 struct C_0086F2F0 : C_0086F030 {
-    C_0086EE10* px_;
-    C_0086F2F0(C_0086EE10* p) : px_(p) {}
+    BossDarkGaiaSecond_CStateDamage* px_;
+    C_0086F2F0(BossDarkGaiaSecond_CStateDamage* p) : px_(p) {}
     virtual ~C_0086F2F0();
 };
 struct C_0086F000 {
@@ -15059,11 +15059,11 @@ struct C_0086EFF0 : C_0086F000 {
 };
 extern "C" {
 void func_000D15C0(const C_0086F000& e);
-void func_00985540(void* pn, C_0086EE10* p, C_0086EE10* q);
+void func_00985540(void* pn, BossDarkGaiaSecond_CStateDamage* p, BossDarkGaiaSecond_CStateDamage* q);
 }
 struct UnkSharedCount {
     C_0086F030* pi_;
-    UnkSharedCount(C_0086EE10* p) : pi_(0) {
+    UnkSharedCount(BossDarkGaiaSecond_CStateDamage* p) : pi_(0) {
         pi_ = new C_0086F2F0(p);
         if (pi_ == 0) {
             delete p;
@@ -15072,12 +15072,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086EE10* px;
+    BossDarkGaiaSecond_CStateDamage* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086EE10* p) : px(p), pn(p) { func_00985540(&pn, p, p); }
+    UnkSharedPtr(BossDarkGaiaSecond_CStateDamage* p) : px(p), pn(p) { func_00985540(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00992E00() {
-    return UnkSharedPtr(new C_0086EE10());
+    return UnkSharedPtr(new BossDarkGaiaSecond_CStateDamage());
 }
 #endif
 
@@ -15097,14 +15097,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086EBD0 : CC_00163E30 {
-    C_0086EBD0() {}
-    virtual ~C_0086EBD0();
+struct CStateMachine_BossDarkGaiaSecond_CState : CC_00163E30 {
+    CStateMachine_BossDarkGaiaSecond_CState() {}
+    virtual ~CStateMachine_BossDarkGaiaSecond_CState();
 };
-struct C_0086EDA0 : C_0086EBD0 {
+struct BossDarkGaiaSecond_CStateNoDamage : CStateMachine_BossDarkGaiaSecond_CState {
     u8 unk[104 - 4];
-    C_0086EDA0() {}
-    virtual ~C_0086EDA0();
+    BossDarkGaiaSecond_CStateNoDamage() {}
+    virtual ~BossDarkGaiaSecond_CStateNoDamage();
 };
 struct C_0086F030 {
     long use_count_;
@@ -15113,8 +15113,8 @@ struct C_0086F030 {
     virtual ~C_0086F030() {}
 };
 struct C_0086F2D0 : C_0086F030 {
-    C_0086EDA0* px_;
-    C_0086F2D0(C_0086EDA0* p) : px_(p) {}
+    BossDarkGaiaSecond_CStateNoDamage* px_;
+    C_0086F2D0(BossDarkGaiaSecond_CStateNoDamage* p) : px_(p) {}
     virtual ~C_0086F2D0();
 };
 struct C_0086F000 {
@@ -15124,11 +15124,11 @@ struct C_0086EFF0 : C_0086F000 {
 };
 extern "C" {
 void func_000D15C0(const C_0086F000& e);
-void func_00985540(void* pn, C_0086EDA0* p, C_0086EDA0* q);
+void func_00985540(void* pn, BossDarkGaiaSecond_CStateNoDamage* p, BossDarkGaiaSecond_CStateNoDamage* q);
 }
 struct UnkSharedCount {
     C_0086F030* pi_;
-    UnkSharedCount(C_0086EDA0* p) : pi_(0) {
+    UnkSharedCount(BossDarkGaiaSecond_CStateNoDamage* p) : pi_(0) {
         pi_ = new C_0086F2D0(p);
         if (pi_ == 0) {
             delete p;
@@ -15137,12 +15137,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086EDA0* px;
+    BossDarkGaiaSecond_CStateNoDamage* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086EDA0* p) : px(p), pn(p) { func_00985540(&pn, p, p); }
+    UnkSharedPtr(BossDarkGaiaSecond_CStateNoDamage* p) : px(p), pn(p) { func_00985540(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00992F80() {
-    return UnkSharedPtr(new C_0086EDA0());
+    return UnkSharedPtr(new BossDarkGaiaSecond_CStateNoDamage());
 }
 #endif
 
@@ -15162,14 +15162,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086EBD0 : CC_00163E30 {
-    C_0086EBD0() {}
-    virtual ~C_0086EBD0();
+struct CStateMachine_BossDarkGaiaSecond_CState : CC_00163E30 {
+    CStateMachine_BossDarkGaiaSecond_CState() {}
+    virtual ~CStateMachine_BossDarkGaiaSecond_CState();
 };
-struct C_0086ED70 : C_0086EBD0 {
+struct BossDarkGaiaSecond_CStatePRockHitFront : CStateMachine_BossDarkGaiaSecond_CState {
     u8 unk[108 - 4];
-    C_0086ED70() {}
-    virtual ~C_0086ED70();
+    BossDarkGaiaSecond_CStatePRockHitFront() {}
+    virtual ~BossDarkGaiaSecond_CStatePRockHitFront();
 };
 struct C_0086F030 {
     long use_count_;
@@ -15177,10 +15177,10 @@ struct C_0086F030 {
     C_0086F030() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086F030() {}
 };
-struct C_0086F2B0 : C_0086F030 {
-    C_0086ED70* px_;
-    C_0086F2B0(C_0086ED70* p) : px_(p) {}
-    virtual ~C_0086F2B0();
+struct boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHitFront : C_0086F030 {
+    BossDarkGaiaSecond_CStatePRockHitFront* px_;
+    boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHitFront(BossDarkGaiaSecond_CStatePRockHitFront* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHitFront();
 };
 struct C_0086F000 {
     virtual ~C_0086F000() {}
@@ -15189,12 +15189,12 @@ struct C_0086EFF0 : C_0086F000 {
 };
 extern "C" {
 void func_000D15C0(const C_0086F000& e);
-void func_00985540(void* pn, C_0086ED70* p, C_0086ED70* q);
+void func_00985540(void* pn, BossDarkGaiaSecond_CStatePRockHitFront* p, BossDarkGaiaSecond_CStatePRockHitFront* q);
 }
 struct UnkSharedCount {
     C_0086F030* pi_;
-    UnkSharedCount(C_0086ED70* p) : pi_(0) {
-        pi_ = new C_0086F2B0(p);
+    UnkSharedCount(BossDarkGaiaSecond_CStatePRockHitFront* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHitFront(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086EFF0());
@@ -15202,12 +15202,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086ED70* px;
+    BossDarkGaiaSecond_CStatePRockHitFront* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086ED70* p) : px(p), pn(p) { func_00985540(&pn, p, p); }
+    UnkSharedPtr(BossDarkGaiaSecond_CStatePRockHitFront* p) : px(p), pn(p) { func_00985540(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00993100() {
-    return UnkSharedPtr(new C_0086ED70());
+    return UnkSharedPtr(new BossDarkGaiaSecond_CStatePRockHitFront());
 }
 #endif
 
@@ -15227,14 +15227,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086EBD0 : CC_00163E30 {
-    C_0086EBD0() {}
-    virtual ~C_0086EBD0();
+struct CStateMachine_BossDarkGaiaSecond_CState : CC_00163E30 {
+    CStateMachine_BossDarkGaiaSecond_CState() {}
+    virtual ~CStateMachine_BossDarkGaiaSecond_CState();
 };
-struct C_0086ED40 : C_0086EBD0 {
+struct BossDarkGaiaSecond_CStatePRockHit : CStateMachine_BossDarkGaiaSecond_CState {
     u8 unk[104 - 4];
-    C_0086ED40() {}
-    virtual ~C_0086ED40();
+    BossDarkGaiaSecond_CStatePRockHit() {}
+    virtual ~BossDarkGaiaSecond_CStatePRockHit();
 };
 struct C_0086F030 {
     long use_count_;
@@ -15242,10 +15242,10 @@ struct C_0086F030 {
     C_0086F030() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086F030() {}
 };
-struct C_0086F290 : C_0086F030 {
-    C_0086ED40* px_;
-    C_0086F290(C_0086ED40* p) : px_(p) {}
-    virtual ~C_0086F290();
+struct boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHit : C_0086F030 {
+    BossDarkGaiaSecond_CStatePRockHit* px_;
+    boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHit(BossDarkGaiaSecond_CStatePRockHit* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHit();
 };
 struct C_0086F000 {
     virtual ~C_0086F000() {}
@@ -15254,12 +15254,12 @@ struct C_0086EFF0 : C_0086F000 {
 };
 extern "C" {
 void func_000D15C0(const C_0086F000& e);
-void func_00985540(void* pn, C_0086ED40* p, C_0086ED40* q);
+void func_00985540(void* pn, BossDarkGaiaSecond_CStatePRockHit* p, BossDarkGaiaSecond_CStatePRockHit* q);
 }
 struct UnkSharedCount {
     C_0086F030* pi_;
-    UnkSharedCount(C_0086ED40* p) : pi_(0) {
-        pi_ = new C_0086F290(p);
+    UnkSharedCount(BossDarkGaiaSecond_CStatePRockHit* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStatePRockHit(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086EFF0());
@@ -15267,12 +15267,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086ED40* px;
+    BossDarkGaiaSecond_CStatePRockHit* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086ED40* p) : px(p), pn(p) { func_00985540(&pn, p, p); }
+    UnkSharedPtr(BossDarkGaiaSecond_CStatePRockHit* p) : px(p), pn(p) { func_00985540(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00993280() {
-    return UnkSharedPtr(new C_0086ED40());
+    return UnkSharedPtr(new BossDarkGaiaSecond_CStatePRockHit());
 }
 #endif
 
@@ -15292,14 +15292,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086EBD0 : CC_00163E30 {
-    C_0086EBD0() {}
-    virtual ~C_0086EBD0();
+struct CStateMachine_BossDarkGaiaSecond_CState : CC_00163E30 {
+    CStateMachine_BossDarkGaiaSecond_CState() {}
+    virtual ~CStateMachine_BossDarkGaiaSecond_CState();
 };
-struct C_0086ED10 : C_0086EBD0 {
+struct BossDarkGaiaSecond_CStateDie : CStateMachine_BossDarkGaiaSecond_CState {
     u8 unk[104 - 4];
-    C_0086ED10() {}
-    virtual ~C_0086ED10();
+    BossDarkGaiaSecond_CStateDie() {}
+    virtual ~BossDarkGaiaSecond_CStateDie();
 };
 struct C_0086F030 {
     long use_count_;
@@ -15307,10 +15307,10 @@ struct C_0086F030 {
     C_0086F030() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086F030() {}
 };
-struct C_0086F270 : C_0086F030 {
-    C_0086ED10* px_;
-    C_0086F270(C_0086ED10* p) : px_(p) {}
-    virtual ~C_0086F270();
+struct boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateDie : C_0086F030 {
+    BossDarkGaiaSecond_CStateDie* px_;
+    boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateDie(BossDarkGaiaSecond_CStateDie* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateDie();
 };
 struct C_0086F000 {
     virtual ~C_0086F000() {}
@@ -15319,12 +15319,12 @@ struct C_0086EFF0 : C_0086F000 {
 };
 extern "C" {
 void func_000D15C0(const C_0086F000& e);
-void func_00985540(void* pn, C_0086ED10* p, C_0086ED10* q);
+void func_00985540(void* pn, BossDarkGaiaSecond_CStateDie* p, BossDarkGaiaSecond_CStateDie* q);
 }
 struct UnkSharedCount {
     C_0086F030* pi_;
-    UnkSharedCount(C_0086ED10* p) : pi_(0) {
-        pi_ = new C_0086F270(p);
+    UnkSharedCount(BossDarkGaiaSecond_CStateDie* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateDie(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086EFF0());
@@ -15332,12 +15332,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086ED10* px;
+    BossDarkGaiaSecond_CStateDie* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086ED10* p) : px(p), pn(p) { func_00985540(&pn, p, p); }
+    UnkSharedPtr(BossDarkGaiaSecond_CStateDie* p) : px(p), pn(p) { func_00985540(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00993400() {
-    return UnkSharedPtr(new C_0086ED10());
+    return UnkSharedPtr(new BossDarkGaiaSecond_CStateDie());
 }
 #endif
 
@@ -15357,14 +15357,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086EBD0 : CC_00163E30 {
-    C_0086EBD0() {}
-    virtual ~C_0086EBD0();
+struct CStateMachine_BossDarkGaiaSecond_CState : CC_00163E30 {
+    CStateMachine_BossDarkGaiaSecond_CState() {}
+    virtual ~CStateMachine_BossDarkGaiaSecond_CState();
 };
-struct C_0086ECC0 : C_0086EBD0 {
+struct BossDarkGaiaSecond_CStateRoar : CStateMachine_BossDarkGaiaSecond_CState {
     u8 unk[100 - 4];
-    C_0086ECC0() {}
-    virtual ~C_0086ECC0();
+    BossDarkGaiaSecond_CStateRoar() {}
+    virtual ~BossDarkGaiaSecond_CStateRoar();
 };
 struct C_0086F030 {
     long use_count_;
@@ -15372,10 +15372,10 @@ struct C_0086F030 {
     C_0086F030() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086F030() {}
 };
-struct C_0086F250 : C_0086F030 {
-    C_0086ECC0* px_;
-    C_0086F250(C_0086ECC0* p) : px_(p) {}
-    virtual ~C_0086F250();
+struct boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateRoar : C_0086F030 {
+    BossDarkGaiaSecond_CStateRoar* px_;
+    boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateRoar(BossDarkGaiaSecond_CStateRoar* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateRoar();
 };
 struct C_0086F000 {
     virtual ~C_0086F000() {}
@@ -15384,12 +15384,12 @@ struct C_0086EFF0 : C_0086F000 {
 };
 extern "C" {
 void func_000D15C0(const C_0086F000& e);
-void func_00985540(void* pn, C_0086ECC0* p, C_0086ECC0* q);
+void func_00985540(void* pn, BossDarkGaiaSecond_CStateRoar* p, BossDarkGaiaSecond_CStateRoar* q);
 }
 struct UnkSharedCount {
     C_0086F030* pi_;
-    UnkSharedCount(C_0086ECC0* p) : pi_(0) {
-        pi_ = new C_0086F250(p);
+    UnkSharedCount(BossDarkGaiaSecond_CStateRoar* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossDarkGaiaSecond_CStateRoar(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086EFF0());
@@ -15397,12 +15397,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086ECC0* px;
+    BossDarkGaiaSecond_CStateRoar* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086ECC0* p) : px(p), pn(p) { func_00985540(&pn, p, p); }
+    UnkSharedPtr(BossDarkGaiaSecond_CStateRoar* p) : px(p), pn(p) { func_00985540(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00993580() {
-    return UnkSharedPtr(new C_0086ECC0());
+    return UnkSharedPtr(new BossDarkGaiaSecond_CStateRoar());
 }
 #endif
 
@@ -15422,14 +15422,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086EBD0 : CC_00163E30 {
-    C_0086EBD0() {}
-    virtual ~C_0086EBD0();
+struct CStateMachine_BossDarkGaiaSecond_CState : CC_00163E30 {
+    CStateMachine_BossDarkGaiaSecond_CState() {}
+    virtual ~CStateMachine_BossDarkGaiaSecond_CState();
 };
-struct C_0086EC90 : C_0086EBD0 {
+struct BossDarkGaiaSecond_CStatePiyo : CStateMachine_BossDarkGaiaSecond_CState {
     u8 unk[116 - 4];
-    C_0086EC90() {}
-    virtual ~C_0086EC90();
+    BossDarkGaiaSecond_CStatePiyo() {}
+    virtual ~BossDarkGaiaSecond_CStatePiyo();
 };
 struct C_0086F030 {
     long use_count_;
@@ -15438,8 +15438,8 @@ struct C_0086F030 {
     virtual ~C_0086F030() {}
 };
 struct C_0086F230 : C_0086F030 {
-    C_0086EC90* px_;
-    C_0086F230(C_0086EC90* p) : px_(p) {}
+    BossDarkGaiaSecond_CStatePiyo* px_;
+    C_0086F230(BossDarkGaiaSecond_CStatePiyo* p) : px_(p) {}
     virtual ~C_0086F230();
 };
 struct C_0086F000 {
@@ -15449,11 +15449,11 @@ struct C_0086EFF0 : C_0086F000 {
 };
 extern "C" {
 void func_000D15C0(const C_0086F000& e);
-void func_00985540(void* pn, C_0086EC90* p, C_0086EC90* q);
+void func_00985540(void* pn, BossDarkGaiaSecond_CStatePiyo* p, BossDarkGaiaSecond_CStatePiyo* q);
 }
 struct UnkSharedCount {
     C_0086F030* pi_;
-    UnkSharedCount(C_0086EC90* p) : pi_(0) {
+    UnkSharedCount(BossDarkGaiaSecond_CStatePiyo* p) : pi_(0) {
         pi_ = new C_0086F230(p);
         if (pi_ == 0) {
             delete p;
@@ -15462,12 +15462,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086EC90* px;
+    BossDarkGaiaSecond_CStatePiyo* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086EC90* p) : px(p), pn(p) { func_00985540(&pn, p, p); }
+    UnkSharedPtr(BossDarkGaiaSecond_CStatePiyo* p) : px(p), pn(p) { func_00985540(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00993700() {
-    return UnkSharedPtr(new C_0086EC90());
+    return UnkSharedPtr(new BossDarkGaiaSecond_CStatePiyo());
 }
 #endif
 
@@ -15487,11 +15487,11 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086EBD0 : CC_00163E30 {
-    C_0086EBD0() {}
-    virtual ~C_0086EBD0();
+struct CStateMachine_BossDarkGaiaSecond_CState : CC_00163E30 {
+    CStateMachine_BossDarkGaiaSecond_CState() {}
+    virtual ~CStateMachine_BossDarkGaiaSecond_CState();
 };
-struct C_0086EC60 : C_0086EBD0 {
+struct C_0086EC60 : CStateMachine_BossDarkGaiaSecond_CState {
     u8 unk[104 - 4];
     C_0086EC60() {}
     virtual ~C_0086EC60();
@@ -15552,14 +15552,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086EBD0 : CC_00163E30 {
-    C_0086EBD0() {}
-    virtual ~C_0086EBD0();
+struct CStateMachine_BossDarkGaiaSecond_CState : CC_00163E30 {
+    CStateMachine_BossDarkGaiaSecond_CState() {}
+    virtual ~CStateMachine_BossDarkGaiaSecond_CState();
 };
-struct C_0086EC30 : C_0086EBD0 {
+struct BossDarkGaiaSecond_CStateAtkNormal : CStateMachine_BossDarkGaiaSecond_CState {
     u8 unk[128 - 4];
-    C_0086EC30() {}
-    virtual ~C_0086EC30();
+    BossDarkGaiaSecond_CStateAtkNormal() {}
+    virtual ~BossDarkGaiaSecond_CStateAtkNormal();
 };
 struct C_0086F030 {
     long use_count_;
@@ -15568,8 +15568,8 @@ struct C_0086F030 {
     virtual ~C_0086F030() {}
 };
 struct C_0086F1F0 : C_0086F030 {
-    C_0086EC30* px_;
-    C_0086F1F0(C_0086EC30* p) : px_(p) {}
+    BossDarkGaiaSecond_CStateAtkNormal* px_;
+    C_0086F1F0(BossDarkGaiaSecond_CStateAtkNormal* p) : px_(p) {}
     virtual ~C_0086F1F0();
 };
 struct C_0086F000 {
@@ -15579,11 +15579,11 @@ struct C_0086EFF0 : C_0086F000 {
 };
 extern "C" {
 void func_000D15C0(const C_0086F000& e);
-void func_00985540(void* pn, C_0086EC30* p, C_0086EC30* q);
+void func_00985540(void* pn, BossDarkGaiaSecond_CStateAtkNormal* p, BossDarkGaiaSecond_CStateAtkNormal* q);
 }
 struct UnkSharedCount {
     C_0086F030* pi_;
-    UnkSharedCount(C_0086EC30* p) : pi_(0) {
+    UnkSharedCount(BossDarkGaiaSecond_CStateAtkNormal* p) : pi_(0) {
         pi_ = new C_0086F1F0(p);
         if (pi_ == 0) {
             delete p;
@@ -15592,12 +15592,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086EC30* px;
+    BossDarkGaiaSecond_CStateAtkNormal* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086EC30* p) : px(p), pn(p) { func_00985540(&pn, p, p); }
+    UnkSharedPtr(BossDarkGaiaSecond_CStateAtkNormal* p) : px(p), pn(p) { func_00985540(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00993A00() {
-    return UnkSharedPtr(new C_0086EC30());
+    return UnkSharedPtr(new BossDarkGaiaSecond_CStateAtkNormal());
 }
 #endif
 
@@ -15617,14 +15617,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086EBD0 : CC_00163E30 {
-    C_0086EBD0() {}
-    virtual ~C_0086EBD0();
+struct CStateMachine_BossDarkGaiaSecond_CState : CC_00163E30 {
+    CStateMachine_BossDarkGaiaSecond_CState() {}
+    virtual ~CStateMachine_BossDarkGaiaSecond_CState();
 };
-struct C_0086EC00 : C_0086EBD0 {
+struct BossDarkGaiaSecond_CStateAtk7 : CStateMachine_BossDarkGaiaSecond_CState {
     u8 unk[192 - 4];
-    C_0086EC00() {}
-    virtual ~C_0086EC00();
+    BossDarkGaiaSecond_CStateAtk7() {}
+    virtual ~BossDarkGaiaSecond_CStateAtk7();
 };
 struct C_0086F030 {
     long use_count_;
@@ -15633,8 +15633,8 @@ struct C_0086F030 {
     virtual ~C_0086F030() {}
 };
 struct C_0086F1D0 : C_0086F030 {
-    C_0086EC00* px_;
-    C_0086F1D0(C_0086EC00* p) : px_(p) {}
+    BossDarkGaiaSecond_CStateAtk7* px_;
+    C_0086F1D0(BossDarkGaiaSecond_CStateAtk7* p) : px_(p) {}
     virtual ~C_0086F1D0();
 };
 struct C_0086F000 {
@@ -15644,11 +15644,11 @@ struct C_0086EFF0 : C_0086F000 {
 };
 extern "C" {
 void func_000D15C0(const C_0086F000& e);
-void func_00985540(void* pn, C_0086EC00* p, C_0086EC00* q);
+void func_00985540(void* pn, BossDarkGaiaSecond_CStateAtk7* p, BossDarkGaiaSecond_CStateAtk7* q);
 }
 struct UnkSharedCount {
     C_0086F030* pi_;
-    UnkSharedCount(C_0086EC00* p) : pi_(0) {
+    UnkSharedCount(BossDarkGaiaSecond_CStateAtk7* p) : pi_(0) {
         pi_ = new C_0086F1D0(p);
         if (pi_ == 0) {
             delete p;
@@ -15657,12 +15657,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086EC00* px;
+    BossDarkGaiaSecond_CStateAtk7* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086EC00* p) : px(p), pn(p) { func_00985540(&pn, p, p); }
+    UnkSharedPtr(BossDarkGaiaSecond_CStateAtk7* p) : px(p), pn(p) { func_00985540(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00993B80() {
-    return UnkSharedPtr(new C_0086EC00());
+    return UnkSharedPtr(new BossDarkGaiaSecond_CStateAtk7());
 }
 #endif
 
@@ -15682,14 +15682,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086D810 : CC_00163E30 {
-    C_0086D810() {}
-    virtual ~C_0086D810();
+struct CStateMachine_BossEggLancer_CState : CC_00163E30 {
+    CStateMachine_BossEggLancer_CState() {}
+    virtual ~CStateMachine_BossEggLancer_CState();
 };
-struct C_0086DA50 : C_0086D810 {
+struct BossEggLancer_CStateFootWorkFV : CStateMachine_BossEggLancer_CState {
     u8 unk[96 - 4];
-    C_0086DA50() {}
-    virtual ~C_0086DA50();
+    BossEggLancer_CStateFootWorkFV() {}
+    virtual ~BossEggLancer_CStateFootWorkFV();
 };
 struct C_0086DC10 {
     long use_count_;
@@ -15698,8 +15698,8 @@ struct C_0086DC10 {
     virtual ~C_0086DC10() {}
 };
 struct C_0086DE40 : C_0086DC10 {
-    C_0086DA50* px_;
-    C_0086DE40(C_0086DA50* p) : px_(p) {}
+    BossEggLancer_CStateFootWorkFV* px_;
+    C_0086DE40(BossEggLancer_CStateFootWorkFV* p) : px_(p) {}
     virtual ~C_0086DE40();
 };
 struct C_0086DFD0 {
@@ -15709,11 +15709,11 @@ struct C_0086DFC0 : C_0086DFD0 {
 };
 extern "C" {
 void func_000D15C0(const C_0086DFD0& e);
-void func_00993E30(void* pn, C_0086DA50* p, C_0086DA50* q);
+void func_00993E30(void* pn, BossEggLancer_CStateFootWorkFV* p, BossEggLancer_CStateFootWorkFV* q);
 }
 struct UnkSharedCount {
     C_0086DC10* pi_;
-    UnkSharedCount(C_0086DA50* p) : pi_(0) {
+    UnkSharedCount(BossEggLancer_CStateFootWorkFV* p) : pi_(0) {
         pi_ = new C_0086DE40(p);
         if (pi_ == 0) {
             delete p;
@@ -15722,12 +15722,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086DA50* px;
+    BossEggLancer_CStateFootWorkFV* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086DA50* p) : px(p), pn(p) { func_00993E30(&pn, p, p); }
+    UnkSharedPtr(BossEggLancer_CStateFootWorkFV* p) : px(p), pn(p) { func_00993E30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00994F70() {
-    return UnkSharedPtr(new C_0086DA50());
+    return UnkSharedPtr(new BossEggLancer_CStateFootWorkFV());
 }
 #endif
 
@@ -15747,14 +15747,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086D810 : CC_00163E30 {
-    C_0086D810() {}
-    virtual ~C_0086D810();
+struct CStateMachine_BossEggLancer_CState : CC_00163E30 {
+    CStateMachine_BossEggLancer_CState() {}
+    virtual ~CStateMachine_BossEggLancer_CState();
 };
-struct C_0086D9F0 : C_0086D810 {
+struct BossEggLancer_CStateDrillAttack : CStateMachine_BossEggLancer_CState {
     u8 unk[108 - 4];
-    C_0086D9F0() {}
-    virtual ~C_0086D9F0();
+    BossEggLancer_CStateDrillAttack() {}
+    virtual ~BossEggLancer_CStateDrillAttack();
 };
 struct C_0086DC10 {
     long use_count_;
@@ -15763,8 +15763,8 @@ struct C_0086DC10 {
     virtual ~C_0086DC10() {}
 };
 struct C_0086DE20 : C_0086DC10 {
-    C_0086D9F0* px_;
-    C_0086DE20(C_0086D9F0* p) : px_(p) {}
+    BossEggLancer_CStateDrillAttack* px_;
+    C_0086DE20(BossEggLancer_CStateDrillAttack* p) : px_(p) {}
     virtual ~C_0086DE20();
 };
 struct C_0086DFD0 {
@@ -15774,11 +15774,11 @@ struct C_0086DFC0 : C_0086DFD0 {
 };
 extern "C" {
 void func_000D15C0(const C_0086DFD0& e);
-void func_00993E30(void* pn, C_0086D9F0* p, C_0086D9F0* q);
+void func_00993E30(void* pn, BossEggLancer_CStateDrillAttack* p, BossEggLancer_CStateDrillAttack* q);
 }
 struct UnkSharedCount {
     C_0086DC10* pi_;
-    UnkSharedCount(C_0086D9F0* p) : pi_(0) {
+    UnkSharedCount(BossEggLancer_CStateDrillAttack* p) : pi_(0) {
         pi_ = new C_0086DE20(p);
         if (pi_ == 0) {
             delete p;
@@ -15787,12 +15787,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086D9F0* px;
+    BossEggLancer_CStateDrillAttack* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086D9F0* p) : px(p), pn(p) { func_00993E30(&pn, p, p); }
+    UnkSharedPtr(BossEggLancer_CStateDrillAttack* p) : px(p), pn(p) { func_00993E30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_009950F0() {
-    return UnkSharedPtr(new C_0086D9F0());
+    return UnkSharedPtr(new BossEggLancer_CStateDrillAttack());
 }
 #endif
 
@@ -15812,14 +15812,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086D810 : CC_00163E30 {
-    C_0086D810() {}
-    virtual ~C_0086D810();
+struct CStateMachine_BossEggLancer_CState : CC_00163E30 {
+    CStateMachine_BossEggLancer_CState() {}
+    virtual ~CStateMachine_BossEggLancer_CState();
 };
-struct C_0086D9C0 : C_0086D810 {
+struct BossEggLancer_CStateNapalmAttack : CStateMachine_BossEggLancer_CState {
     u8 unk[120 - 4];
-    C_0086D9C0() {}
-    virtual ~C_0086D9C0();
+    BossEggLancer_CStateNapalmAttack() {}
+    virtual ~BossEggLancer_CStateNapalmAttack();
 };
 struct C_0086DC10 {
     long use_count_;
@@ -15828,8 +15828,8 @@ struct C_0086DC10 {
     virtual ~C_0086DC10() {}
 };
 struct C_0086DE00 : C_0086DC10 {
-    C_0086D9C0* px_;
-    C_0086DE00(C_0086D9C0* p) : px_(p) {}
+    BossEggLancer_CStateNapalmAttack* px_;
+    C_0086DE00(BossEggLancer_CStateNapalmAttack* p) : px_(p) {}
     virtual ~C_0086DE00();
 };
 struct C_0086DFD0 {
@@ -15839,11 +15839,11 @@ struct C_0086DFC0 : C_0086DFD0 {
 };
 extern "C" {
 void func_000D15C0(const C_0086DFD0& e);
-void func_00993E30(void* pn, C_0086D9C0* p, C_0086D9C0* q);
+void func_00993E30(void* pn, BossEggLancer_CStateNapalmAttack* p, BossEggLancer_CStateNapalmAttack* q);
 }
 struct UnkSharedCount {
     C_0086DC10* pi_;
-    UnkSharedCount(C_0086D9C0* p) : pi_(0) {
+    UnkSharedCount(BossEggLancer_CStateNapalmAttack* p) : pi_(0) {
         pi_ = new C_0086DE00(p);
         if (pi_ == 0) {
             delete p;
@@ -15852,12 +15852,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086D9C0* px;
+    BossEggLancer_CStateNapalmAttack* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086D9C0* p) : px(p), pn(p) { func_00993E30(&pn, p, p); }
+    UnkSharedPtr(BossEggLancer_CStateNapalmAttack* p) : px(p), pn(p) { func_00993E30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00995270() {
-    return UnkSharedPtr(new C_0086D9C0());
+    return UnkSharedPtr(new BossEggLancer_CStateNapalmAttack());
 }
 #endif
 
@@ -15877,14 +15877,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086D810 : CC_00163E30 {
-    C_0086D810() {}
-    virtual ~C_0086D810();
+struct CStateMachine_BossEggLancer_CState : CC_00163E30 {
+    CStateMachine_BossEggLancer_CState() {}
+    virtual ~CStateMachine_BossEggLancer_CState();
 };
-struct C_0086DA20 : C_0086D810 {
+struct BossEggLancer_CStateWideLaserAttack : CStateMachine_BossEggLancer_CState {
     u8 unk[116 - 4];
-    C_0086DA20() {}
-    virtual ~C_0086DA20();
+    BossEggLancer_CStateWideLaserAttack() {}
+    virtual ~BossEggLancer_CStateWideLaserAttack();
 };
 struct C_0086DC10 {
     long use_count_;
@@ -15893,8 +15893,8 @@ struct C_0086DC10 {
     virtual ~C_0086DC10() {}
 };
 struct C_0086DDE0 : C_0086DC10 {
-    C_0086DA20* px_;
-    C_0086DDE0(C_0086DA20* p) : px_(p) {}
+    BossEggLancer_CStateWideLaserAttack* px_;
+    C_0086DDE0(BossEggLancer_CStateWideLaserAttack* p) : px_(p) {}
     virtual ~C_0086DDE0();
 };
 struct C_0086DFD0 {
@@ -15904,11 +15904,11 @@ struct C_0086DFC0 : C_0086DFD0 {
 };
 extern "C" {
 void func_000D15C0(const C_0086DFD0& e);
-void func_00993E30(void* pn, C_0086DA20* p, C_0086DA20* q);
+void func_00993E30(void* pn, BossEggLancer_CStateWideLaserAttack* p, BossEggLancer_CStateWideLaserAttack* q);
 }
 struct UnkSharedCount {
     C_0086DC10* pi_;
-    UnkSharedCount(C_0086DA20* p) : pi_(0) {
+    UnkSharedCount(BossEggLancer_CStateWideLaserAttack* p) : pi_(0) {
         pi_ = new C_0086DDE0(p);
         if (pi_ == 0) {
             delete p;
@@ -15917,12 +15917,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086DA20* px;
+    BossEggLancer_CStateWideLaserAttack* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086DA20* p) : px(p), pn(p) { func_00993E30(&pn, p, p); }
+    UnkSharedPtr(BossEggLancer_CStateWideLaserAttack* p) : px(p), pn(p) { func_00993E30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_009953F0() {
-    return UnkSharedPtr(new C_0086DA20());
+    return UnkSharedPtr(new BossEggLancer_CStateWideLaserAttack());
 }
 #endif
 
@@ -15942,14 +15942,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086D810 : CC_00163E30 {
-    C_0086D810() {}
-    virtual ~C_0086D810();
+struct CStateMachine_BossEggLancer_CState : CC_00163E30 {
+    CStateMachine_BossEggLancer_CState() {}
+    virtual ~CStateMachine_BossEggLancer_CState();
 };
-struct C_0086D990 : C_0086D810 {
+struct BossEggLancer_CStateFootWorkWV : CStateMachine_BossEggLancer_CState {
     u8 unk[96 - 4];
-    C_0086D990() {}
-    virtual ~C_0086D990();
+    BossEggLancer_CStateFootWorkWV() {}
+    virtual ~BossEggLancer_CStateFootWorkWV();
 };
 struct C_0086DC10 {
     long use_count_;
@@ -15957,10 +15957,10 @@ struct C_0086DC10 {
     C_0086DC10() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086DC10() {}
 };
-struct C_0086DDC0 : C_0086DC10 {
-    C_0086D990* px_;
-    C_0086DDC0(C_0086D990* p) : px_(p) {}
-    virtual ~C_0086DDC0();
+struct boost_detail_sp_counted_impl_p_BossEggLancer_CStateFootWorkWV : C_0086DC10 {
+    BossEggLancer_CStateFootWorkWV* px_;
+    boost_detail_sp_counted_impl_p_BossEggLancer_CStateFootWorkWV(BossEggLancer_CStateFootWorkWV* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossEggLancer_CStateFootWorkWV();
 };
 struct C_0086DFD0 {
     virtual ~C_0086DFD0() {}
@@ -15969,12 +15969,12 @@ struct C_0086DFC0 : C_0086DFD0 {
 };
 extern "C" {
 void func_000D15C0(const C_0086DFD0& e);
-void func_00993E30(void* pn, C_0086D990* p, C_0086D990* q);
+void func_00993E30(void* pn, BossEggLancer_CStateFootWorkWV* p, BossEggLancer_CStateFootWorkWV* q);
 }
 struct UnkSharedCount {
     C_0086DC10* pi_;
-    UnkSharedCount(C_0086D990* p) : pi_(0) {
-        pi_ = new C_0086DDC0(p);
+    UnkSharedCount(BossEggLancer_CStateFootWorkWV* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossEggLancer_CStateFootWorkWV(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086DFC0());
@@ -15982,12 +15982,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086D990* px;
+    BossEggLancer_CStateFootWorkWV* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086D990* p) : px(p), pn(p) { func_00993E30(&pn, p, p); }
+    UnkSharedPtr(BossEggLancer_CStateFootWorkWV* p) : px(p), pn(p) { func_00993E30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00995570() {
-    return UnkSharedPtr(new C_0086D990());
+    return UnkSharedPtr(new BossEggLancer_CStateFootWorkWV());
 }
 #endif
 
@@ -16007,14 +16007,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086D810 : CC_00163E30 {
-    C_0086D810() {}
-    virtual ~C_0086D810();
+struct CStateMachine_BossEggLancer_CState : CC_00163E30 {
+    CStateMachine_BossEggLancer_CState() {}
+    virtual ~CStateMachine_BossEggLancer_CState();
 };
-struct C_0086D960 : C_0086D810 {
+struct BossEggLancer_CStateWallLaser : CStateMachine_BossEggLancer_CState {
     u8 unk[100 - 4];
-    C_0086D960() {}
-    virtual ~C_0086D960();
+    BossEggLancer_CStateWallLaser() {}
+    virtual ~BossEggLancer_CStateWallLaser();
 };
 struct C_0086DC10 {
     long use_count_;
@@ -16022,10 +16022,10 @@ struct C_0086DC10 {
     C_0086DC10() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086DC10() {}
 };
-struct C_0086DDA0 : C_0086DC10 {
-    C_0086D960* px_;
-    C_0086DDA0(C_0086D960* p) : px_(p) {}
-    virtual ~C_0086DDA0();
+struct boost_detail_sp_counted_impl_p_BossEggLancer_CStateWallLaser : C_0086DC10 {
+    BossEggLancer_CStateWallLaser* px_;
+    boost_detail_sp_counted_impl_p_BossEggLancer_CStateWallLaser(BossEggLancer_CStateWallLaser* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossEggLancer_CStateWallLaser();
 };
 struct C_0086DFD0 {
     virtual ~C_0086DFD0() {}
@@ -16034,12 +16034,12 @@ struct C_0086DFC0 : C_0086DFD0 {
 };
 extern "C" {
 void func_000D15C0(const C_0086DFD0& e);
-void func_00993E30(void* pn, C_0086D960* p, C_0086D960* q);
+void func_00993E30(void* pn, BossEggLancer_CStateWallLaser* p, BossEggLancer_CStateWallLaser* q);
 }
 struct UnkSharedCount {
     C_0086DC10* pi_;
-    UnkSharedCount(C_0086D960* p) : pi_(0) {
-        pi_ = new C_0086DDA0(p);
+    UnkSharedCount(BossEggLancer_CStateWallLaser* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossEggLancer_CStateWallLaser(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086DFC0());
@@ -16047,12 +16047,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086D960* px;
+    BossEggLancer_CStateWallLaser* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086D960* p) : px(p), pn(p) { func_00993E30(&pn, p, p); }
+    UnkSharedPtr(BossEggLancer_CStateWallLaser* p) : px(p), pn(p) { func_00993E30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_009956F0() {
-    return UnkSharedPtr(new C_0086D960());
+    return UnkSharedPtr(new BossEggLancer_CStateWallLaser());
 }
 #endif
 
@@ -16072,14 +16072,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086D810 : CC_00163E30 {
-    C_0086D810() {}
-    virtual ~C_0086D810();
+struct CStateMachine_BossEggLancer_CState : CC_00163E30 {
+    CStateMachine_BossEggLancer_CState() {}
+    virtual ~CStateMachine_BossEggLancer_CState();
 };
-struct C_0086D930 : C_0086D810 {
+struct BossEggLancer_CStateWallCrash : CStateMachine_BossEggLancer_CState {
     u8 unk[104 - 4];
-    C_0086D930() {}
-    virtual ~C_0086D930();
+    BossEggLancer_CStateWallCrash() {}
+    virtual ~BossEggLancer_CStateWallCrash();
 };
 struct C_0086DC10 {
     long use_count_;
@@ -16087,10 +16087,10 @@ struct C_0086DC10 {
     C_0086DC10() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086DC10() {}
 };
-struct C_0086DD80 : C_0086DC10 {
-    C_0086D930* px_;
-    C_0086DD80(C_0086D930* p) : px_(p) {}
-    virtual ~C_0086DD80();
+struct boost_detail_sp_counted_impl_p_BossEggLancer_CStateWallCrash : C_0086DC10 {
+    BossEggLancer_CStateWallCrash* px_;
+    boost_detail_sp_counted_impl_p_BossEggLancer_CStateWallCrash(BossEggLancer_CStateWallCrash* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossEggLancer_CStateWallCrash();
 };
 struct C_0086DFD0 {
     virtual ~C_0086DFD0() {}
@@ -16099,12 +16099,12 @@ struct C_0086DFC0 : C_0086DFD0 {
 };
 extern "C" {
 void func_000D15C0(const C_0086DFD0& e);
-void func_00993E30(void* pn, C_0086D930* p, C_0086D930* q);
+void func_00993E30(void* pn, BossEggLancer_CStateWallCrash* p, BossEggLancer_CStateWallCrash* q);
 }
 struct UnkSharedCount {
     C_0086DC10* pi_;
-    UnkSharedCount(C_0086D930* p) : pi_(0) {
-        pi_ = new C_0086DD80(p);
+    UnkSharedCount(BossEggLancer_CStateWallCrash* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossEggLancer_CStateWallCrash(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086DFC0());
@@ -16112,12 +16112,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086D930* px;
+    BossEggLancer_CStateWallCrash* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086D930* p) : px(p), pn(p) { func_00993E30(&pn, p, p); }
+    UnkSharedPtr(BossEggLancer_CStateWallCrash* p) : px(p), pn(p) { func_00993E30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00995870() {
-    return UnkSharedPtr(new C_0086D930());
+    return UnkSharedPtr(new BossEggLancer_CStateWallCrash());
 }
 #endif
 
@@ -16137,14 +16137,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086D810 : CC_00163E30 {
-    C_0086D810() {}
-    virtual ~C_0086D810();
+struct CStateMachine_BossEggLancer_CState : CC_00163E30 {
+    CStateMachine_BossEggLancer_CState() {}
+    virtual ~CStateMachine_BossEggLancer_CState();
 };
-struct C_0086D8D0 : C_0086D810 {
+struct BossEggLancer_CStateFootWorkTV : CStateMachine_BossEggLancer_CState {
     u8 unk[96 - 4];
-    C_0086D8D0() {}
-    virtual ~C_0086D8D0();
+    BossEggLancer_CStateFootWorkTV() {}
+    virtual ~BossEggLancer_CStateFootWorkTV();
 };
 struct C_0086DC10 {
     long use_count_;
@@ -16152,10 +16152,10 @@ struct C_0086DC10 {
     C_0086DC10() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086DC10() {}
 };
-struct C_0086DD60 : C_0086DC10 {
-    C_0086D8D0* px_;
-    C_0086DD60(C_0086D8D0* p) : px_(p) {}
-    virtual ~C_0086DD60();
+struct boost_detail_sp_counted_impl_p_BossEggLancer_CStateFootWorkTV : C_0086DC10 {
+    BossEggLancer_CStateFootWorkTV* px_;
+    boost_detail_sp_counted_impl_p_BossEggLancer_CStateFootWorkTV(BossEggLancer_CStateFootWorkTV* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossEggLancer_CStateFootWorkTV();
 };
 struct C_0086DFD0 {
     virtual ~C_0086DFD0() {}
@@ -16164,12 +16164,12 @@ struct C_0086DFC0 : C_0086DFD0 {
 };
 extern "C" {
 void func_000D15C0(const C_0086DFD0& e);
-void func_00993E30(void* pn, C_0086D8D0* p, C_0086D8D0* q);
+void func_00993E30(void* pn, BossEggLancer_CStateFootWorkTV* p, BossEggLancer_CStateFootWorkTV* q);
 }
 struct UnkSharedCount {
     C_0086DC10* pi_;
-    UnkSharedCount(C_0086D8D0* p) : pi_(0) {
-        pi_ = new C_0086DD60(p);
+    UnkSharedCount(BossEggLancer_CStateFootWorkTV* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossEggLancer_CStateFootWorkTV(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086DFC0());
@@ -16177,12 +16177,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086D8D0* px;
+    BossEggLancer_CStateFootWorkTV* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086D8D0* p) : px(p), pn(p) { func_00993E30(&pn, p, p); }
+    UnkSharedPtr(BossEggLancer_CStateFootWorkTV* p) : px(p), pn(p) { func_00993E30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_009959F0() {
-    return UnkSharedPtr(new C_0086D8D0());
+    return UnkSharedPtr(new BossEggLancer_CStateFootWorkTV());
 }
 #endif
 
@@ -16202,14 +16202,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086D810 : CC_00163E30 {
-    C_0086D810() {}
-    virtual ~C_0086D810();
+struct CStateMachine_BossEggLancer_CState : CC_00163E30 {
+    CStateMachine_BossEggLancer_CState() {}
+    virtual ~CStateMachine_BossEggLancer_CState();
 };
-struct C_0086D8A0 : C_0086D810 {
+struct BossEggLancer_CStateWideRandom : CStateMachine_BossEggLancer_CState {
     u8 unk[108 - 4];
-    C_0086D8A0() {}
-    virtual ~C_0086D8A0();
+    BossEggLancer_CStateWideRandom() {}
+    virtual ~BossEggLancer_CStateWideRandom();
 };
 struct C_0086DC10 {
     long use_count_;
@@ -16218,8 +16218,8 @@ struct C_0086DC10 {
     virtual ~C_0086DC10() {}
 };
 struct C_0086DD40 : C_0086DC10 {
-    C_0086D8A0* px_;
-    C_0086DD40(C_0086D8A0* p) : px_(p) {}
+    BossEggLancer_CStateWideRandom* px_;
+    C_0086DD40(BossEggLancer_CStateWideRandom* p) : px_(p) {}
     virtual ~C_0086DD40();
 };
 struct C_0086DFD0 {
@@ -16229,11 +16229,11 @@ struct C_0086DFC0 : C_0086DFD0 {
 };
 extern "C" {
 void func_000D15C0(const C_0086DFD0& e);
-void func_00993E30(void* pn, C_0086D8A0* p, C_0086D8A0* q);
+void func_00993E30(void* pn, BossEggLancer_CStateWideRandom* p, BossEggLancer_CStateWideRandom* q);
 }
 struct UnkSharedCount {
     C_0086DC10* pi_;
-    UnkSharedCount(C_0086D8A0* p) : pi_(0) {
+    UnkSharedCount(BossEggLancer_CStateWideRandom* p) : pi_(0) {
         pi_ = new C_0086DD40(p);
         if (pi_ == 0) {
             delete p;
@@ -16242,12 +16242,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086D8A0* px;
+    BossEggLancer_CStateWideRandom* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086D8A0* p) : px(p), pn(p) { func_00993E30(&pn, p, p); }
+    UnkSharedPtr(BossEggLancer_CStateWideRandom* p) : px(p), pn(p) { func_00993E30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00995B70() {
-    return UnkSharedPtr(new C_0086D8A0());
+    return UnkSharedPtr(new BossEggLancer_CStateWideRandom());
 }
 #endif
 
@@ -16267,14 +16267,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086D810 : CC_00163E30 {
-    C_0086D810() {}
-    virtual ~C_0086D810();
+struct CStateMachine_BossEggLancer_CState : CC_00163E30 {
+    CStateMachine_BossEggLancer_CState() {}
+    virtual ~CStateMachine_BossEggLancer_CState();
 };
-struct C_0086D870 : C_0086D810 {
+struct BossEggLancer_CStateFootWorkQTE : CStateMachine_BossEggLancer_CState {
     u8 unk[96 - 4];
-    C_0086D870() {}
-    virtual ~C_0086D870();
+    BossEggLancer_CStateFootWorkQTE() {}
+    virtual ~BossEggLancer_CStateFootWorkQTE();
 };
 struct C_0086DC10 {
     long use_count_;
@@ -16283,8 +16283,8 @@ struct C_0086DC10 {
     virtual ~C_0086DC10() {}
 };
 struct C_0086DD20 : C_0086DC10 {
-    C_0086D870* px_;
-    C_0086DD20(C_0086D870* p) : px_(p) {}
+    BossEggLancer_CStateFootWorkQTE* px_;
+    C_0086DD20(BossEggLancer_CStateFootWorkQTE* p) : px_(p) {}
     virtual ~C_0086DD20();
 };
 struct C_0086DFD0 {
@@ -16294,11 +16294,11 @@ struct C_0086DFC0 : C_0086DFD0 {
 };
 extern "C" {
 void func_000D15C0(const C_0086DFD0& e);
-void func_00993E30(void* pn, C_0086D870* p, C_0086D870* q);
+void func_00993E30(void* pn, BossEggLancer_CStateFootWorkQTE* p, BossEggLancer_CStateFootWorkQTE* q);
 }
 struct UnkSharedCount {
     C_0086DC10* pi_;
-    UnkSharedCount(C_0086D870* p) : pi_(0) {
+    UnkSharedCount(BossEggLancer_CStateFootWorkQTE* p) : pi_(0) {
         pi_ = new C_0086DD20(p);
         if (pi_ == 0) {
             delete p;
@@ -16307,12 +16307,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086D870* px;
+    BossEggLancer_CStateFootWorkQTE* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086D870* p) : px(p), pn(p) { func_00993E30(&pn, p, p); }
+    UnkSharedPtr(BossEggLancer_CStateFootWorkQTE* p) : px(p), pn(p) { func_00993E30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00995CF0() {
-    return UnkSharedPtr(new C_0086D870());
+    return UnkSharedPtr(new BossEggLancer_CStateFootWorkQTE());
 }
 #endif
 
@@ -16332,11 +16332,11 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086D810 : CC_00163E30 {
-    C_0086D810() {}
-    virtual ~C_0086D810();
+struct CStateMachine_BossEggLancer_CState : CC_00163E30 {
+    CStateMachine_BossEggLancer_CState() {}
+    virtual ~CStateMachine_BossEggLancer_CState();
 };
-struct C_0086D840 : C_0086D810 {
+struct C_0086D840 : CStateMachine_BossEggLancer_CState {
     u8 unk[100 - 4];
     C_0086D840() {}
     virtual ~C_0086D840();
@@ -16347,10 +16347,10 @@ struct C_0086DC10 {
     C_0086DC10() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086DC10() {}
 };
-struct C_0086DD00 : C_0086DC10 {
+struct boost_detail_sp_counted_impl_p_BossEggLancer_CStateDamage : C_0086DC10 {
     C_0086D840* px_;
-    C_0086DD00(C_0086D840* p) : px_(p) {}
-    virtual ~C_0086DD00();
+    boost_detail_sp_counted_impl_p_BossEggLancer_CStateDamage(C_0086D840* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossEggLancer_CStateDamage();
 };
 struct C_0086DFD0 {
     virtual ~C_0086DFD0() {}
@@ -16364,7 +16364,7 @@ void func_00993E30(void* pn, C_0086D840* p, C_0086D840* q);
 struct UnkSharedCount {
     C_0086DC10* pi_;
     UnkSharedCount(C_0086D840* p) : pi_(0) {
-        pi_ = new C_0086DD00(p);
+        pi_ = new boost_detail_sp_counted_impl_p_BossEggLancer_CStateDamage(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086DFC0());
@@ -16397,14 +16397,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086D810 : CC_00163E30 {
-    C_0086D810() {}
-    virtual ~C_0086D810();
+struct CStateMachine_BossEggLancer_CState : CC_00163E30 {
+    CStateMachine_BossEggLancer_CState() {}
+    virtual ~CStateMachine_BossEggLancer_CState();
 };
-struct C_0086D900 : C_0086D810 {
+struct BossEggLancer_CStateRockDamage : CStateMachine_BossEggLancer_CState {
     u8 unk[104 - 4];
-    C_0086D900() {}
-    virtual ~C_0086D900();
+    BossEggLancer_CStateRockDamage() {}
+    virtual ~BossEggLancer_CStateRockDamage();
 };
 struct C_0086DC10 {
     long use_count_;
@@ -16413,8 +16413,8 @@ struct C_0086DC10 {
     virtual ~C_0086DC10() {}
 };
 struct C_0086DCE0 : C_0086DC10 {
-    C_0086D900* px_;
-    C_0086DCE0(C_0086D900* p) : px_(p) {}
+    BossEggLancer_CStateRockDamage* px_;
+    C_0086DCE0(BossEggLancer_CStateRockDamage* p) : px_(p) {}
     virtual ~C_0086DCE0();
 };
 struct C_0086DFD0 {
@@ -16424,11 +16424,11 @@ struct C_0086DFC0 : C_0086DFD0 {
 };
 extern "C" {
 void func_000D15C0(const C_0086DFD0& e);
-void func_00993E30(void* pn, C_0086D900* p, C_0086D900* q);
+void func_00993E30(void* pn, BossEggLancer_CStateRockDamage* p, BossEggLancer_CStateRockDamage* q);
 }
 struct UnkSharedCount {
     C_0086DC10* pi_;
-    UnkSharedCount(C_0086D900* p) : pi_(0) {
+    UnkSharedCount(BossEggLancer_CStateRockDamage* p) : pi_(0) {
         pi_ = new C_0086DCE0(p);
         if (pi_ == 0) {
             delete p;
@@ -16437,12 +16437,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086D900* px;
+    BossEggLancer_CStateRockDamage* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086D900* p) : px(p), pn(p) { func_00993E30(&pn, p, p); }
+    UnkSharedPtr(BossEggLancer_CStateRockDamage* p) : px(p), pn(p) { func_00993E30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00995FF0() {
-    return UnkSharedPtr(new C_0086D900());
+    return UnkSharedPtr(new BossEggLancer_CStateRockDamage());
 }
 #endif
 
@@ -16462,14 +16462,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086D810 : CC_00163E30 {
-    C_0086D810() {}
-    virtual ~C_0086D810();
+struct CStateMachine_BossEggLancer_CState : CC_00163E30 {
+    CStateMachine_BossEggLancer_CState() {}
+    virtual ~CStateMachine_BossEggLancer_CState();
 };
-struct C_0086D7E0 : C_0086D810 {
+struct BossEggLancer_CStateDie : CStateMachine_BossEggLancer_CState {
     u8 unk[132 - 4];
-    C_0086D7E0() {}
-    virtual ~C_0086D7E0();
+    BossEggLancer_CStateDie() {}
+    virtual ~BossEggLancer_CStateDie();
 };
 struct C_0086DC10 {
     long use_count_;
@@ -16477,10 +16477,10 @@ struct C_0086DC10 {
     C_0086DC10() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086DC10() {}
 };
-struct C_0086DCC0 : C_0086DC10 {
-    C_0086D7E0* px_;
-    C_0086DCC0(C_0086D7E0* p) : px_(p) {}
-    virtual ~C_0086DCC0();
+struct boost_detail_sp_counted_impl_p_BossEggLancer_CStateDie : C_0086DC10 {
+    BossEggLancer_CStateDie* px_;
+    boost_detail_sp_counted_impl_p_BossEggLancer_CStateDie(BossEggLancer_CStateDie* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossEggLancer_CStateDie();
 };
 struct C_0086DFD0 {
     virtual ~C_0086DFD0() {}
@@ -16489,12 +16489,12 @@ struct C_0086DFC0 : C_0086DFD0 {
 };
 extern "C" {
 void func_000D15C0(const C_0086DFD0& e);
-void func_00993E30(void* pn, C_0086D7E0* p, C_0086D7E0* q);
+void func_00993E30(void* pn, BossEggLancer_CStateDie* p, BossEggLancer_CStateDie* q);
 }
 struct UnkSharedCount {
     C_0086DC10* pi_;
-    UnkSharedCount(C_0086D7E0* p) : pi_(0) {
-        pi_ = new C_0086DCC0(p);
+    UnkSharedCount(BossEggLancer_CStateDie* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossEggLancer_CStateDie(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086DFC0());
@@ -16502,12 +16502,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086D7E0* px;
+    BossEggLancer_CStateDie* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086D7E0* p) : px(p), pn(p) { func_00993E30(&pn, p, p); }
+    UnkSharedPtr(BossEggLancer_CStateDie* p) : px(p), pn(p) { func_00993E30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00996170() {
-    return UnkSharedPtr(new C_0086D7E0());
+    return UnkSharedPtr(new BossEggLancer_CStateDie());
 }
 #endif
 
@@ -16527,14 +16527,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086D090 : CC_00163E30 {
-    C_0086D090() {}
-    virtual ~C_0086D090();
+struct CStateMachine_BossMoray_CState : CC_00163E30 {
+    CStateMachine_BossMoray_CState() {}
+    virtual ~CStateMachine_BossMoray_CState();
 };
-struct C_0086D1B0 : C_0086D090 {
+struct BossMoray_CStateSpawn : CStateMachine_BossMoray_CState {
     u8 unk[92 - 4];
-    C_0086D1B0() {}
-    virtual ~C_0086D1B0();
+    BossMoray_CStateSpawn() {}
+    virtual ~BossMoray_CStateSpawn();
 };
 struct C_0086CAB0 {
     long use_count_;
@@ -16542,10 +16542,10 @@ struct C_0086CAB0 {
     C_0086CAB0() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086CAB0() {}
 };
-struct C_0086D2A0 : C_0086CAB0 {
-    C_0086D1B0* px_;
-    C_0086D2A0(C_0086D1B0* p) : px_(p) {}
-    virtual ~C_0086D2A0();
+struct boost_detail_sp_counted_impl_p_BossMoray_CStateSpawn : C_0086CAB0 {
+    BossMoray_CStateSpawn* px_;
+    boost_detail_sp_counted_impl_p_BossMoray_CStateSpawn(BossMoray_CStateSpawn* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossMoray_CStateSpawn();
 };
 struct C_0086CBE0 {
     virtual ~C_0086CBE0() {}
@@ -16554,12 +16554,12 @@ struct C_0086CBD0 : C_0086CBE0 {
 };
 extern "C" {
 void func_000D15C0(const C_0086CBE0& e);
-void func_00990DB0(void* pn, C_0086D1B0* p, C_0086D1B0* q);
+void func_00990DB0(void* pn, BossMoray_CStateSpawn* p, BossMoray_CStateSpawn* q);
 }
 struct UnkSharedCount {
     C_0086CAB0* pi_;
-    UnkSharedCount(C_0086D1B0* p) : pi_(0) {
-        pi_ = new C_0086D2A0(p);
+    UnkSharedCount(BossMoray_CStateSpawn* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossMoray_CStateSpawn(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086CBD0());
@@ -16567,12 +16567,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086D1B0* px;
+    BossMoray_CStateSpawn* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086D1B0* p) : px(p), pn(p) { func_00990DB0(&pn, p, p); }
+    UnkSharedPtr(BossMoray_CStateSpawn* p) : px(p), pn(p) { func_00990DB0(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0099E670() {
-    return UnkSharedPtr(new C_0086D1B0());
+    return UnkSharedPtr(new BossMoray_CStateSpawn());
 }
 #endif
 
@@ -16592,14 +16592,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086D090 : CC_00163E30 {
-    C_0086D090() {}
-    virtual ~C_0086D090();
+struct CStateMachine_BossMoray_CState : CC_00163E30 {
+    CStateMachine_BossMoray_CState() {}
+    virtual ~CStateMachine_BossMoray_CState();
 };
-struct C_0086D180 : C_0086D090 {
+struct BossMoray_CStateMove : CStateMachine_BossMoray_CState {
     u8 unk[92 - 4];
-    C_0086D180() {}
-    virtual ~C_0086D180();
+    BossMoray_CStateMove() {}
+    virtual ~BossMoray_CStateMove();
 };
 struct C_0086CAB0 {
     long use_count_;
@@ -16607,10 +16607,10 @@ struct C_0086CAB0 {
     C_0086CAB0() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086CAB0() {}
 };
-struct C_0086D280 : C_0086CAB0 {
-    C_0086D180* px_;
-    C_0086D280(C_0086D180* p) : px_(p) {}
-    virtual ~C_0086D280();
+struct boost_detail_sp_counted_impl_p_BossMoray_CStateMove : C_0086CAB0 {
+    BossMoray_CStateMove* px_;
+    boost_detail_sp_counted_impl_p_BossMoray_CStateMove(BossMoray_CStateMove* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossMoray_CStateMove();
 };
 struct C_0086CBE0 {
     virtual ~C_0086CBE0() {}
@@ -16619,12 +16619,12 @@ struct C_0086CBD0 : C_0086CBE0 {
 };
 extern "C" {
 void func_000D15C0(const C_0086CBE0& e);
-void func_00990DB0(void* pn, C_0086D180* p, C_0086D180* q);
+void func_00990DB0(void* pn, BossMoray_CStateMove* p, BossMoray_CStateMove* q);
 }
 struct UnkSharedCount {
     C_0086CAB0* pi_;
-    UnkSharedCount(C_0086D180* p) : pi_(0) {
-        pi_ = new C_0086D280(p);
+    UnkSharedCount(BossMoray_CStateMove* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossMoray_CStateMove(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086CBD0());
@@ -16632,12 +16632,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086D180* px;
+    BossMoray_CStateMove* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086D180* p) : px(p), pn(p) { func_00990DB0(&pn, p, p); }
+    UnkSharedPtr(BossMoray_CStateMove* p) : px(p), pn(p) { func_00990DB0(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0099E7F0() {
-    return UnkSharedPtr(new C_0086D180());
+    return UnkSharedPtr(new BossMoray_CStateMove());
 }
 #endif
 
@@ -16657,14 +16657,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086D090 : CC_00163E30 {
-    C_0086D090() {}
-    virtual ~C_0086D090();
+struct CStateMachine_BossMoray_CState : CC_00163E30 {
+    CStateMachine_BossMoray_CState() {}
+    virtual ~CStateMachine_BossMoray_CState();
 };
-struct C_0086D150 : C_0086D090 {
+struct BossMoray_CStateAttack : CStateMachine_BossMoray_CState {
     u8 unk[92 - 4];
-    C_0086D150() {}
-    virtual ~C_0086D150();
+    BossMoray_CStateAttack() {}
+    virtual ~BossMoray_CStateAttack();
 };
 struct C_0086CAB0 {
     long use_count_;
@@ -16672,10 +16672,10 @@ struct C_0086CAB0 {
     C_0086CAB0() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086CAB0() {}
 };
-struct C_0086D260 : C_0086CAB0 {
-    C_0086D150* px_;
-    C_0086D260(C_0086D150* p) : px_(p) {}
-    virtual ~C_0086D260();
+struct boost_detail_sp_counted_impl_p_BossMoray_CStateAttack : C_0086CAB0 {
+    BossMoray_CStateAttack* px_;
+    boost_detail_sp_counted_impl_p_BossMoray_CStateAttack(BossMoray_CStateAttack* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossMoray_CStateAttack();
 };
 struct C_0086CBE0 {
     virtual ~C_0086CBE0() {}
@@ -16684,12 +16684,12 @@ struct C_0086CBD0 : C_0086CBE0 {
 };
 extern "C" {
 void func_000D15C0(const C_0086CBE0& e);
-void func_00990DB0(void* pn, C_0086D150* p, C_0086D150* q);
+void func_00990DB0(void* pn, BossMoray_CStateAttack* p, BossMoray_CStateAttack* q);
 }
 struct UnkSharedCount {
     C_0086CAB0* pi_;
-    UnkSharedCount(C_0086D150* p) : pi_(0) {
-        pi_ = new C_0086D260(p);
+    UnkSharedCount(BossMoray_CStateAttack* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossMoray_CStateAttack(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086CBD0());
@@ -16697,12 +16697,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086D150* px;
+    BossMoray_CStateAttack* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086D150* p) : px(p), pn(p) { func_00990DB0(&pn, p, p); }
+    UnkSharedPtr(BossMoray_CStateAttack* p) : px(p), pn(p) { func_00990DB0(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0099E970() {
-    return UnkSharedPtr(new C_0086D150());
+    return UnkSharedPtr(new BossMoray_CStateAttack());
 }
 #endif
 
@@ -16722,14 +16722,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086D090 : CC_00163E30 {
-    C_0086D090() {}
-    virtual ~C_0086D090();
+struct CStateMachine_BossMoray_CState : CC_00163E30 {
+    CStateMachine_BossMoray_CState() {}
+    virtual ~CStateMachine_BossMoray_CState();
 };
-struct C_0086D120 : C_0086D090 {
+struct BossMoray_CStateDrop : CStateMachine_BossMoray_CState {
     u8 unk[92 - 4];
-    C_0086D120() {}
-    virtual ~C_0086D120();
+    BossMoray_CStateDrop() {}
+    virtual ~BossMoray_CStateDrop();
 };
 struct C_0086CAB0 {
     long use_count_;
@@ -16737,10 +16737,10 @@ struct C_0086CAB0 {
     C_0086CAB0() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086CAB0() {}
 };
-struct C_0086D240 : C_0086CAB0 {
-    C_0086D120* px_;
-    C_0086D240(C_0086D120* p) : px_(p) {}
-    virtual ~C_0086D240();
+struct boost_detail_sp_counted_impl_p_BossMoray_CStateDrop : C_0086CAB0 {
+    BossMoray_CStateDrop* px_;
+    boost_detail_sp_counted_impl_p_BossMoray_CStateDrop(BossMoray_CStateDrop* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossMoray_CStateDrop();
 };
 struct C_0086CBE0 {
     virtual ~C_0086CBE0() {}
@@ -16749,12 +16749,12 @@ struct C_0086CBD0 : C_0086CBE0 {
 };
 extern "C" {
 void func_000D15C0(const C_0086CBE0& e);
-void func_00990DB0(void* pn, C_0086D120* p, C_0086D120* q);
+void func_00990DB0(void* pn, BossMoray_CStateDrop* p, BossMoray_CStateDrop* q);
 }
 struct UnkSharedCount {
     C_0086CAB0* pi_;
-    UnkSharedCount(C_0086D120* p) : pi_(0) {
-        pi_ = new C_0086D240(p);
+    UnkSharedCount(BossMoray_CStateDrop* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossMoray_CStateDrop(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086CBD0());
@@ -16762,12 +16762,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086D120* px;
+    BossMoray_CStateDrop* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086D120* p) : px(p), pn(p) { func_00990DB0(&pn, p, p); }
+    UnkSharedPtr(BossMoray_CStateDrop* p) : px(p), pn(p) { func_00990DB0(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0099EAF0() {
-    return UnkSharedPtr(new C_0086D120());
+    return UnkSharedPtr(new BossMoray_CStateDrop());
 }
 #endif
 
@@ -16787,14 +16787,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086D090 : CC_00163E30 {
-    C_0086D090() {}
-    virtual ~C_0086D090();
+struct CStateMachine_BossMoray_CState : CC_00163E30 {
+    CStateMachine_BossMoray_CState() {}
+    virtual ~CStateMachine_BossMoray_CState();
 };
-struct C_0086D0F0 : C_0086D090 {
+struct BossMoray_CStateFreeze : CStateMachine_BossMoray_CState {
     u8 unk[92 - 4];
-    C_0086D0F0() {}
-    virtual ~C_0086D0F0();
+    BossMoray_CStateFreeze() {}
+    virtual ~BossMoray_CStateFreeze();
 };
 struct C_0086CAB0 {
     long use_count_;
@@ -16802,10 +16802,10 @@ struct C_0086CAB0 {
     C_0086CAB0() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086CAB0() {}
 };
-struct C_0086D220 : C_0086CAB0 {
-    C_0086D0F0* px_;
-    C_0086D220(C_0086D0F0* p) : px_(p) {}
-    virtual ~C_0086D220();
+struct boost_detail_sp_counted_impl_p_BossMoray_CStateFreeze : C_0086CAB0 {
+    BossMoray_CStateFreeze* px_;
+    boost_detail_sp_counted_impl_p_BossMoray_CStateFreeze(BossMoray_CStateFreeze* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossMoray_CStateFreeze();
 };
 struct C_0086CBE0 {
     virtual ~C_0086CBE0() {}
@@ -16814,12 +16814,12 @@ struct C_0086CBD0 : C_0086CBE0 {
 };
 extern "C" {
 void func_000D15C0(const C_0086CBE0& e);
-void func_00990DB0(void* pn, C_0086D0F0* p, C_0086D0F0* q);
+void func_00990DB0(void* pn, BossMoray_CStateFreeze* p, BossMoray_CStateFreeze* q);
 }
 struct UnkSharedCount {
     C_0086CAB0* pi_;
-    UnkSharedCount(C_0086D0F0* p) : pi_(0) {
-        pi_ = new C_0086D220(p);
+    UnkSharedCount(BossMoray_CStateFreeze* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossMoray_CStateFreeze(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086CBD0());
@@ -16827,12 +16827,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086D0F0* px;
+    BossMoray_CStateFreeze* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086D0F0* p) : px(p), pn(p) { func_00990DB0(&pn, p, p); }
+    UnkSharedPtr(BossMoray_CStateFreeze* p) : px(p), pn(p) { func_00990DB0(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0099EC70() {
-    return UnkSharedPtr(new C_0086D0F0());
+    return UnkSharedPtr(new BossMoray_CStateFreeze());
 }
 #endif
 
@@ -16852,14 +16852,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086D090 : CC_00163E30 {
-    C_0086D090() {}
-    virtual ~C_0086D090();
+struct CStateMachine_BossMoray_CState : CC_00163E30 {
+    CStateMachine_BossMoray_CState() {}
+    virtual ~CStateMachine_BossMoray_CState();
 };
-struct C_0086D0C0 : C_0086D090 {
+struct BossMoray_CStateDamage : CStateMachine_BossMoray_CState {
     u8 unk[92 - 4];
-    C_0086D0C0() {}
-    virtual ~C_0086D0C0();
+    BossMoray_CStateDamage() {}
+    virtual ~BossMoray_CStateDamage();
 };
 struct C_0086CAB0 {
     long use_count_;
@@ -16867,10 +16867,10 @@ struct C_0086CAB0 {
     C_0086CAB0() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086CAB0() {}
 };
-struct C_0086D200 : C_0086CAB0 {
-    C_0086D0C0* px_;
-    C_0086D200(C_0086D0C0* p) : px_(p) {}
-    virtual ~C_0086D200();
+struct boost_detail_sp_counted_impl_p_BossMoray_CStateDamage : C_0086CAB0 {
+    BossMoray_CStateDamage* px_;
+    boost_detail_sp_counted_impl_p_BossMoray_CStateDamage(BossMoray_CStateDamage* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossMoray_CStateDamage();
 };
 struct C_0086CBE0 {
     virtual ~C_0086CBE0() {}
@@ -16879,12 +16879,12 @@ struct C_0086CBD0 : C_0086CBE0 {
 };
 extern "C" {
 void func_000D15C0(const C_0086CBE0& e);
-void func_00990DB0(void* pn, C_0086D0C0* p, C_0086D0C0* q);
+void func_00990DB0(void* pn, BossMoray_CStateDamage* p, BossMoray_CStateDamage* q);
 }
 struct UnkSharedCount {
     C_0086CAB0* pi_;
-    UnkSharedCount(C_0086D0C0* p) : pi_(0) {
-        pi_ = new C_0086D200(p);
+    UnkSharedCount(BossMoray_CStateDamage* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossMoray_CStateDamage(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086CBD0());
@@ -16892,12 +16892,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086D0C0* px;
+    BossMoray_CStateDamage* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086D0C0* p) : px(p), pn(p) { func_00990DB0(&pn, p, p); }
+    UnkSharedPtr(BossMoray_CStateDamage* p) : px(p), pn(p) { func_00990DB0(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0099EDF0() {
-    return UnkSharedPtr(new C_0086D0C0());
+    return UnkSharedPtr(new BossMoray_CStateDamage());
 }
 #endif
 
@@ -16917,14 +16917,14 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_0086D090 : CC_00163E30 {
-    C_0086D090() {}
-    virtual ~C_0086D090();
+struct CStateMachine_BossMoray_CState : CC_00163E30 {
+    CStateMachine_BossMoray_CState() {}
+    virtual ~CStateMachine_BossMoray_CState();
 };
-struct C_0086D060 : C_0086D090 {
+struct BossMoray_CStateDie : CStateMachine_BossMoray_CState {
     u8 unk[96 - 4];
-    C_0086D060() {}
-    virtual ~C_0086D060();
+    BossMoray_CStateDie() {}
+    virtual ~BossMoray_CStateDie();
 };
 struct C_0086CAB0 {
     long use_count_;
@@ -16932,10 +16932,10 @@ struct C_0086CAB0 {
     C_0086CAB0() : use_count_(1), weak_count_(1) {}
     virtual ~C_0086CAB0() {}
 };
-struct C_0086D1E0 : C_0086CAB0 {
-    C_0086D060* px_;
-    C_0086D1E0(C_0086D060* p) : px_(p) {}
-    virtual ~C_0086D1E0();
+struct boost_detail_sp_counted_impl_p_BossMoray_CStateDie : C_0086CAB0 {
+    BossMoray_CStateDie* px_;
+    boost_detail_sp_counted_impl_p_BossMoray_CStateDie(BossMoray_CStateDie* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_BossMoray_CStateDie();
 };
 struct C_0086CBE0 {
     virtual ~C_0086CBE0() {}
@@ -16944,12 +16944,12 @@ struct C_0086CBD0 : C_0086CBE0 {
 };
 extern "C" {
 void func_000D15C0(const C_0086CBE0& e);
-void func_00990DB0(void* pn, C_0086D060* p, C_0086D060* q);
+void func_00990DB0(void* pn, BossMoray_CStateDie* p, BossMoray_CStateDie* q);
 }
 struct UnkSharedCount {
     C_0086CAB0* pi_;
-    UnkSharedCount(C_0086D060* p) : pi_(0) {
-        pi_ = new C_0086D1E0(p);
+    UnkSharedCount(BossMoray_CStateDie* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_BossMoray_CStateDie(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_0086CBD0());
@@ -16957,11 +16957,11 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_0086D060* px;
+    BossMoray_CStateDie* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0086D060* p) : px(p), pn(p) { func_00990DB0(&pn, p, p); }
+    UnkSharedPtr(BossMoray_CStateDie* p) : px(p), pn(p) { func_00990DB0(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0099EF70() {
-    return UnkSharedPtr(new C_0086D060());
+    return UnkSharedPtr(new BossMoray_CStateDie());
 }
 #endif

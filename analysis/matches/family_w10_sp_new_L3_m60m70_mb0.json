@@ -2,7 +2,7 @@
  "template": "src/templates/w10_sp_new_L3_m60m70_mb0.cpp",
  "template_sha256": "5844f5195b34eab1b1a5fa76c113ea27d6ed997d49922b0b58e87cd5308c8f0a",
  "generated_source": "src/families/w10_sp_new_L3_m60m70_mb0.cpp",
- "generated_source_sha256": "c2b0374af805ea0317629a51577232cbe12dca873494ebf864c7af7915317ca3",
+ "generated_source_sha256": "ec74b73affe742aadc4890f8091b00324807cbdfb34410ddb626415d13d3c5f1",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -28,19 +28,21 @@
     "__vt__10C_008621F8": "0x008621F8",
     "__vt__10C_00862320": "0x00862320",
     "__vt__10C_00862330": "0x00862330",
-    "__vt__10C_00862BD0": "0x00862BD0",
-    "__vt__10C_00862CB0": "0x00862CB0",
-    "__vt__10C_00862D30": "0x00862D30",
-    "__vt__10C_00862F30": "0x00862F30",
+    "__vt__25EnmSpinnerBase_CStateMove": "0x00862D30",
+    "__vt__31EnmSpinnerBase_CStateMoveWander": "0x00862CB0",
+    "__vt__35CStateMachine_EnmSpinnerBase_CState": "0x00862BD0",
+    "__vt__62boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateMoveWander": "0x00862F30",
     "func_000D15C0": "0x000D15C0",
     "func_001F94C0": "0x001F94C0",
     "func_008D2760": "0x008D2760"
    },
    "original_bytes_sha256": "bf3af5ae57c7918b09c4059b8ab436e54ed24f7edc7101db53f5969a12eeb0b8",
    "compiled_function_sha256": "4f349eac2e5bc16234bfbee309b92be6ba05dd68fba3764b7abcb3a1b4842921",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008E66A0"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

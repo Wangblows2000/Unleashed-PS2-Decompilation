@@ -46,7 +46,7 @@ extern "C" void func_00278B40(void* self, const C_008621F8& v);
 extern "C" void func_00278BB0(void* self, Q92A2F0* q);
 extern "C" void func_0092A660(void* self);
 extern "C" void func_0092A6F0(void* self, s32 a);
-class C_00865880 : public CC_00277820 {
+class CThunderSword : public CC_00277820 {
 public:
     char p0[0x4D0 - 0x4C];
     u8 u4d0[0x40];
@@ -65,10 +65,10 @@ public:
     char p2[0x5C0 - 0x5BC];
     MI92A2F0 m5c0;
     CC_00388D30 m600;
-    C_00865880(s32 a, void* m, s32 b, s32 c, s32 d);
-    virtual ~C_00865880();
+    CThunderSword(s32 a, void* m, s32 b, s32 c, s32 d);
+    virtual ~CThunderSword();
 };
-C_00865880::C_00865880(s32 a, void* m, s32 b, s32 c, s32 d)
+CThunderSword::CThunderSword(s32 a, void* m, s32 b, s32 c, s32 d)
     : CC_00277820(0, 1.0f, 0.0f), u590(0), u594(0), u598(0), u59c(c), u5a0(1), u5a4(1), u5a8(0),
       u5ac(a), u5b0(b), u5b8(0), m600(0, 1) {
     func_00109F00(T24Mgr3(), 1, (UnkB2_0092A2F0*)this);

@@ -45,24 +45,24 @@
     "D_00972B98": "0x00972B98",
     "D_00972BD8": "0x00972BD8",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_00866560": "0x00866560",
-    "__vt__10C_00866570": "0x00866570",
-    "__vt__10C_00866580": "0x00866580",
-    "__vt__10C_00866590": "0x00866590",
-    "__vt__10C_008665A0": "0x008665A0",
-    "__vt__10C_008665B0": "0x008665B0",
-    "__vt__10C_008665C0": "0x008665C0",
-    "__vt__10C_008665D0": "0x008665D0",
-    "__vt__10C_008665E0": "0x008665E0",
-    "__vt__10C_008665F0": "0x008665F0",
-    "__vt__10C_00866600": "0x00866600",
-    "__vt__10C_00866610": "0x00866610",
-    "__vt__10C_00866620": "0x00866620",
-    "__vt__10C_00866630": "0x00866630",
-    "__vt__10C_00866640": "0x00866640",
-    "__vt__10C_00866650": "0x00866650",
-    "__vt__10C_00866660": "0x00866660",
     "__vt__10C_00866670": "0x00866670",
+    "__vt__60CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgDead": "0x00866560",
+    "__vt__62CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgDamage": "0x00866660",
+    "__vt__65CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgCanAttack": "0x00866600",
+    "__vt__66CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgIsFloating": "0x00866610",
+    "__vt__67CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgCanCatching": "0x008665F0",
+    "__vt__67CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgGetPosition": "0x008665E0",
+    "__vt__69CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgDamageSuccess": "0x00866620",
+    "__vt__69CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgGetDamageInfo": "0x008665A0",
+    "__vt__69CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgSetYouEscaped": "0x00866570",
+    "__vt__71CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgSetCatchingInfo": "0x008665B0",
+    "__vt__72CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgSetYouAreCatched": "0x008665D0",
+    "__vt__73CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgHitEventCollision": "0x00866630",
+    "__vt__73CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgSetYouAreReleased": "0x008665C0",
+    "__vt__75CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgNightMareEliteOrder": "0x00866580",
+    "__vt__76CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgGetDamageSuccessInfo": "0x00866590",
+    "__vt__79CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgGetHomingAttackPosition": "0x00866640",
+    "__vt__79CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgGetHomingAttackPriority": "0x00866650",
     "func_0010C250": "0x0010C250"
   },
   "relocations": [
@@ -114,12 +114,12 @@
     {
       "offset": "0x4c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00866660"
+      "symbol": "__vt__62CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgDamage"
     },
     {
       "offset": "0x54",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00866660"
+      "symbol": "__vt__62CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgDamage"
     },
     {
       "offset": "0x84",
@@ -174,12 +174,12 @@
     {
       "offset": "0xc4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00866650"
+      "symbol": "__vt__79CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgGetHomingAttackPriority"
     },
     {
       "offset": "0xcc",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00866650"
+      "symbol": "__vt__79CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgGetHomingAttackPriority"
     },
     {
       "offset": "0xfc",
@@ -234,12 +234,12 @@
     {
       "offset": "0x13c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00866640"
+      "symbol": "__vt__79CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgGetHomingAttackPosition"
     },
     {
       "offset": "0x144",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00866640"
+      "symbol": "__vt__79CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgGetHomingAttackPosition"
     },
     {
       "offset": "0x174",
@@ -294,12 +294,12 @@
     {
       "offset": "0x1b4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00866630"
+      "symbol": "__vt__73CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgHitEventCollision"
     },
     {
       "offset": "0x1bc",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00866630"
+      "symbol": "__vt__73CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgHitEventCollision"
     },
     {
       "offset": "0x1ec",
@@ -354,12 +354,12 @@
     {
       "offset": "0x22c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00866620"
+      "symbol": "__vt__69CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgDamageSuccess"
     },
     {
       "offset": "0x234",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00866620"
+      "symbol": "__vt__69CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgDamageSuccess"
     },
     {
       "offset": "0x264",
@@ -414,12 +414,12 @@
     {
       "offset": "0x2a4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00866610"
+      "symbol": "__vt__66CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgIsFloating"
     },
     {
       "offset": "0x2ac",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00866610"
+      "symbol": "__vt__66CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgIsFloating"
     },
     {
       "offset": "0x2dc",
@@ -474,12 +474,12 @@
     {
       "offset": "0x31c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00866600"
+      "symbol": "__vt__65CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgCanAttack"
     },
     {
       "offset": "0x324",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00866600"
+      "symbol": "__vt__65CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgCanAttack"
     },
     {
       "offset": "0x354",
@@ -534,12 +534,12 @@
     {
       "offset": "0x394",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_008665F0"
+      "symbol": "__vt__67CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgCanCatching"
     },
     {
       "offset": "0x39c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_008665F0"
+      "symbol": "__vt__67CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgCanCatching"
     },
     {
       "offset": "0x3cc",
@@ -594,12 +594,12 @@
     {
       "offset": "0x40c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_008665E0"
+      "symbol": "__vt__67CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgGetPosition"
     },
     {
       "offset": "0x414",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_008665E0"
+      "symbol": "__vt__67CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgGetPosition"
     },
     {
       "offset": "0x444",
@@ -654,12 +654,12 @@
     {
       "offset": "0x484",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_008665D0"
+      "symbol": "__vt__72CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgSetYouAreCatched"
     },
     {
       "offset": "0x48c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_008665D0"
+      "symbol": "__vt__72CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgSetYouAreCatched"
     },
     {
       "offset": "0x4bc",
@@ -714,12 +714,12 @@
     {
       "offset": "0x4fc",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_008665C0"
+      "symbol": "__vt__73CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgSetYouAreReleased"
     },
     {
       "offset": "0x504",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_008665C0"
+      "symbol": "__vt__73CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgSetYouAreReleased"
     },
     {
       "offset": "0x534",
@@ -774,12 +774,12 @@
     {
       "offset": "0x574",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_008665B0"
+      "symbol": "__vt__71CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgSetCatchingInfo"
     },
     {
       "offset": "0x57c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_008665B0"
+      "symbol": "__vt__71CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgSetCatchingInfo"
     },
     {
       "offset": "0x5ac",
@@ -834,12 +834,12 @@
     {
       "offset": "0x5ec",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_008665A0"
+      "symbol": "__vt__69CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgGetDamageInfo"
     },
     {
       "offset": "0x5f4",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_008665A0"
+      "symbol": "__vt__69CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgGetDamageInfo"
     },
     {
       "offset": "0x624",
@@ -894,12 +894,12 @@
     {
       "offset": "0x664",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00866590"
+      "symbol": "__vt__76CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgGetDamageSuccessInfo"
     },
     {
       "offset": "0x66c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00866590"
+      "symbol": "__vt__76CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgGetDamageSuccessInfo"
     },
     {
       "offset": "0x69c",
@@ -954,12 +954,12 @@
     {
       "offset": "0x6dc",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00866580"
+      "symbol": "__vt__75CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgNightMareEliteOrder"
     },
     {
       "offset": "0x6e4",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00866580"
+      "symbol": "__vt__75CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgNightMareEliteOrder"
     },
     {
       "offset": "0x714",
@@ -1014,12 +1014,12 @@
     {
       "offset": "0x754",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00866570"
+      "symbol": "__vt__69CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgSetYouEscaped"
     },
     {
       "offset": "0x75c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00866570"
+      "symbol": "__vt__69CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgSetYouEscaped"
     },
     {
       "offset": "0x78c",
@@ -1074,12 +1074,12 @@
     {
       "offset": "0x7c8",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00866560"
+      "symbol": "__vt__60CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgDead"
     },
     {
       "offset": "0x7d0",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00866560"
+      "symbol": "__vt__60CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgDead"
     },
     {
       "offset": "0x808",
@@ -2114,13 +2114,13 @@
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "f2a83c854dcba3d46ff2f383f1b4110c8c42c9fee6a78fe8e7d497acbc705796",
     "source": "src/overlays/t74_func_008CEBB0.cpp",
-    "source_sha256": "3fa572dbc3ef5d660b519d2aa101fddb0f35b0208325c228bf024366ed210a80",
+    "source_sha256": "a557e0ed4c72268b20ea8cf0dd3f124a0c856871114b571c0dfae2352291b482",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "028d7380c8bc29fee2cc3e6ea1a7014f78d47c4ef4908302f4eda84b0170f7c0",
+    "object_sha256": "bdcd938e35f1542963029bc742149e18c086509330f389ad0ea37ff5653a5797",
     "compiled_function_sha256": "6bde00206d33ca772d7c906f72e01f1d2734b9db782c9256fb75d11eccb7e923"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

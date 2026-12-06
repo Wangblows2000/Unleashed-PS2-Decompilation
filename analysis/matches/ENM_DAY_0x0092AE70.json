@@ -22,11 +22,11 @@
     "D_0093D128": "0x0093D128",
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_00862240": "0x00862240",
-    "__vt__10C_00865BB0": "0x00865BB0",
-    "__vt__10C_00865BC0": "0x00865BC0",
-    "__vt__10C_00865BD0": "0x00865BD0",
-    "__vt__10C_00865BE0": "0x00865BE0",
-    "__vt__10C_00865BF0": "0x00865BF0",
+    "__vt__63CMessageProcess_CMessageCallImp_EnmEggShackle_Message_MsgDamage": "0x00865BE0",
+    "__vt__68CMessageProcess_CMessageCallImp_EnmEggShackle_Message_MsgGetPosition": "0x00865BF0",
+    "__vt__74CMessageProcess_CMessageCallImp_EnmEggShackle_Message_MsgHitEventCollision": "0x00865BD0",
+    "__vt__80CMessageProcess_CMessageCallImp_EnmEggShackle_Message_MsgGetHomingAttackPosition": "0x00865BB0",
+    "__vt__80CMessageProcess_CMessageCallImp_EnmEggShackle_Message_MsgGetHomingAttackPriority": "0x00865BC0",
     "func_0010C250": "0x0010C250"
   },
   "relocations": [
@@ -78,12 +78,12 @@
     {
       "offset": "0x4c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00865BF0"
+      "symbol": "__vt__68CMessageProcess_CMessageCallImp_EnmEggShackle_Message_MsgGetPosition"
     },
     {
       "offset": "0x54",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00865BF0"
+      "symbol": "__vt__68CMessageProcess_CMessageCallImp_EnmEggShackle_Message_MsgGetPosition"
     },
     {
       "offset": "0x84",
@@ -138,12 +138,12 @@
     {
       "offset": "0xc4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00865BE0"
+      "symbol": "__vt__63CMessageProcess_CMessageCallImp_EnmEggShackle_Message_MsgDamage"
     },
     {
       "offset": "0xcc",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00865BE0"
+      "symbol": "__vt__63CMessageProcess_CMessageCallImp_EnmEggShackle_Message_MsgDamage"
     },
     {
       "offset": "0xfc",
@@ -198,12 +198,12 @@
     {
       "offset": "0x13c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00865BD0"
+      "symbol": "__vt__74CMessageProcess_CMessageCallImp_EnmEggShackle_Message_MsgHitEventCollision"
     },
     {
       "offset": "0x144",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00865BD0"
+      "symbol": "__vt__74CMessageProcess_CMessageCallImp_EnmEggShackle_Message_MsgHitEventCollision"
     },
     {
       "offset": "0x174",
@@ -258,12 +258,12 @@
     {
       "offset": "0x1b4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00865BC0"
+      "symbol": "__vt__80CMessageProcess_CMessageCallImp_EnmEggShackle_Message_MsgGetHomingAttackPriority"
     },
     {
       "offset": "0x1bc",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00865BC0"
+      "symbol": "__vt__80CMessageProcess_CMessageCallImp_EnmEggShackle_Message_MsgGetHomingAttackPriority"
     },
     {
       "offset": "0x1ec",
@@ -318,12 +318,12 @@
     {
       "offset": "0x22c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00865BB0"
+      "symbol": "__vt__80CMessageProcess_CMessageCallImp_EnmEggShackle_Message_MsgGetHomingAttackPosition"
     },
     {
       "offset": "0x234",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00865BB0"
+      "symbol": "__vt__80CMessageProcess_CMessageCallImp_EnmEggShackle_Message_MsgGetHomingAttackPosition"
     },
     {
       "offset": "0x264",
@@ -638,13 +638,13 @@
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "7bdf0925ecc0a9df9fd4d2b2094860b5dd376040c4ec6d82a8ab29cc6dfde5bb",
     "source": "src/unsorted/w3_func_ENM_DAY_0092AE70.cpp",
-    "source_sha256": "bc1440a4bafce4c95ab35b0dc0df6593d3d4920e922eb83e5313a18049454973",
+    "source_sha256": "95506d44dce3b23d9efb8a2323158425077e0e2fbf84911ec0269ae56f406879",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "d01ca543bd1fa9cb75037862cd8ded83fd97089142e0da80e0fa84ccbe70141d",
+    "object_sha256": "89b9658fc5d053d7ee9377c1ac7536bca7fd179812eb18a4a0c206306442e463",
     "compiled_function_sha256": "25dc15b929fbeeaf3aa7eb5515b0904d46325f2d8b6dac7a24c116b4186f99cf"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-25"
+  "date": "2026-12-06"
 }

@@ -25,7 +25,7 @@ class CD_00378480 : public UnkX_009841E0, public UnkB2_009841E0 {
 public:
     virtual ~CD_00378480();
 };
-class C_0086B9C0 : public CD_00378480 {
+class BossHomingFeather : public CD_00378480 {
 public:
     char p0[0x370 - 0x4C];
     UnkM_009841E0 m370;
@@ -48,9 +48,9 @@ public:
             }
         }
     }
-    virtual ~C_0086B9C0();
+    virtual ~BossHomingFeather();
 };
-C_0086B9C0::~C_0086B9C0() {
+BossHomingFeather::~BossHomingFeather() {
     UnkRef_009841E0* r = pe9c;
     if (r) {
         if (r->u4) {

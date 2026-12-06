@@ -108,8 +108,8 @@ struct C_0086EFB8 {
     virtual ~C_0086EFB8() {}
 };
 struct C_0086EF58 : C_0086EFB8 { C_0086F090* p; C_0086EF58(C_0086F090* v) : p(v) {} virtual ~C_0086EF58() {} };
-struct C_0086F4C0 : C_0086EFB8 { u8 b; C_0086F4C0() {} virtual ~C_0086F4C0() {} };
-struct C_0086F4B0 : C_0086EFB8 { u8 b; C_0086F4B0() {} virtual ~C_0086F4B0() {} };
+struct Message_MsgSSoIsBallReflect : C_0086EFB8 { u8 b; Message_MsgSSoIsBallReflect() {} virtual ~Message_MsgSSoIsBallReflect() {} };
+struct Message_MsgSSoIsDisableBallHit : C_0086EFB8 { u8 b; Message_MsgSSoIsDisableBallHit() {} virtual ~Message_MsgSSoIsDisableBallHit() {} };
 #define V8(n) virtual void v##n##a(); virtual void v##n##b(); virtual void v##n##c(); virtual void v##n##d(); \
     virtual void v##n##e(); virtual void v##n##f(); virtual void v##n##g(); virtual void v##n##h();
 class UnkVirt_0099A570 {
@@ -214,9 +214,9 @@ extern "C" s32 func_0099A570(O* s, Msg* m) {
     void* g = func_0016B850(func_001ED790(D_00872F48, 0, 0));
     if (!func_009941A0(g, D_00872B94)) return 0;
     UnkVirt_0099A570* p = func_001ED790(D_00872F48, 0, 0);
-    C_0086F4C0 m1;
+    Message_MsgSSoIsBallReflect m1;
     p->v160(&m1);
-    C_0086F4B0 m2;
+    Message_MsgSSoIsDisableBallHit m2;
     p->v161(&m2);
     if (!func_009941A0(g, D_00872B90) && (m2.b || s->bEF9)) {
     if (m1.b || s->bEF9) {

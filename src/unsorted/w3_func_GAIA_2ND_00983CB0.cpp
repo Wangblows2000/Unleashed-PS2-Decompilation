@@ -22,12 +22,12 @@ struct C_0086F0E0 : C_0086F0F0 {
     C_0086F0E0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~C_0086F0E0();
 };
-struct C_0086F0D0 : C_0086F0F0 {
+struct CMessageProcess_CMessageCallImp_BossDarkGaiaSecond_Message_MsgHitEventCollision : C_0086F0F0 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086F0D0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086F0D0();
+    CMessageProcess_CMessageCallImp_BossDarkGaiaSecond_Message_MsgHitEventCollision(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossDarkGaiaSecond_Message_MsgHitEventCollision();
 };
 struct C_0086F0C0 : C_0086F0F0 {
     f32 x, y, z;
@@ -36,19 +36,19 @@ struct C_0086F0C0 : C_0086F0F0 {
     C_0086F0C0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~C_0086F0C0();
 };
-struct C_0086F0B0 : C_0086F0F0 {
+struct CMessageProcess_CMessageCallImp_BossDarkGaiaSecond_Message_MsgGetHomingAttackPosition : C_0086F0F0 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086F0B0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086F0B0();
+    CMessageProcess_CMessageCallImp_BossDarkGaiaSecond_Message_MsgGetHomingAttackPosition(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossDarkGaiaSecond_Message_MsgGetHomingAttackPosition();
 };
-struct C_0086F0A0 : C_0086F0F0 {
+struct CMessageProcess_CMessageCallImp_BossDarkGaiaSecond_Message_MsgDecideHomingAttackTarget : C_0086F0F0 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086F0A0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086F0A0();
+    CMessageProcess_CMessageCallImp_BossDarkGaiaSecond_Message_MsgDecideHomingAttackTarget(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossDarkGaiaSecond_Message_MsgDecideHomingAttackTarget();
 };
 extern "C" {
 extern UnkVec3Arr D_0099D000;
@@ -69,7 +69,7 @@ extern "C" void func_00983CB0(void* self, void* list) {
     }
     {
         UnkKeyFromAddr k(D_0099D498);
-        func_0010C250(list, k.v, new C_0086F0D0(D_0099D010));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossDarkGaiaSecond_Message_MsgHitEventCollision(D_0099D010));
     }
     {
         UnkKeyFromAddr k(D_0099D518);
@@ -77,10 +77,10 @@ extern "C" void func_00983CB0(void* self, void* list) {
     }
     {
         UnkKeyFromAddr k(D_0099D568);
-        func_0010C250(list, k.v, new C_0086F0B0(D_0099D030));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossDarkGaiaSecond_Message_MsgGetHomingAttackPosition(D_0099D030));
     }
     {
         UnkKeyFromAddr k(D_0099D5B8);
-        func_0010C250(list, k.v, new C_0086F0A0(D_0099D040));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossDarkGaiaSecond_Message_MsgDecideHomingAttackTarget(D_0099D040));
     }
 }

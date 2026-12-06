@@ -532,16 +532,16 @@ struct C_008624C8 : C_00862340 {
     C_008624C8() {}
     virtual ~C_008624C8();
 };
-struct C_008624B0 : C_008621C0 {
+struct boost_detail_sp_counted_impl_p_Message_MsgIsPlayerDamaging : C_008621C0 {
     C_008624C8* px_;
-    C_008624B0(C_008624C8* p) : px_(p) {}
-    virtual ~C_008624B0();
+    boost_detail_sp_counted_impl_p_Message_MsgIsPlayerDamaging(C_008624C8* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgIsPlayerDamaging();
 };
 extern "C" void func_008D2760(void* pn, C_008624C8* p, C_008624C8* q);
 struct UnkSharedCount {
     C_008621C0* pi_;
     UnkSharedCount(C_008624C8* p) : pi_(0) {
-        pi_ = new C_008624B0(p);
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgIsPlayerDamaging(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());

@@ -3,13 +3,13 @@
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009303A0 (224 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00869540 (vtable 00869540) : CD_00920B30 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of EnmThunderMaster (vtable 00869540) : CD_00920B30 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: shared-flag
 // release (u8 flag at +3952; global count D_0087423C; func_008D7790(&D_009837E0) when it reaches zero; global u8 D_00874238
-// cleared; flag cleared). Members: +3956 of class C_008695F0 (vptr +0, inline empty destructor) : CD_008E44F0 (out of
+// cleared; flag cleared). Members: +3956 of class CStateMachine_EnmThunderMaster (vptr +0, inline empty destructor) : CD_008E44F0 (out of
 // line, flags 0); +4048 of class C_00866548 (vptr at +4060 absolute, inline empty destructor, no base).
 // Class names are placeholders.
-// SYMBOL: __dt__10C_00869540Fv
+// SYMBOL: __dt__16EnmThunderMasterFv
 #include "common.h"
 #define W14PAD(n) (((n) > 0) ? (n) : 1)
 extern s32 D_0087423C;
@@ -47,8 +47,8 @@ struct CD_008E44F0 {
 #endif
 #ifndef DEF_C_008695F0
 #define DEF_C_008695F0
-struct C_008695F0 : CD_008E44F0 {
-    virtual ~C_008695F0() {}
+struct CStateMachine_EnmThunderMaster : CD_008E44F0 {
+    virtual ~CStateMachine_EnmThunderMaster() {}
 };
 #endif
 #ifndef DEF_C_00866548
@@ -58,16 +58,16 @@ struct C_00866548 {
     virtual ~C_00866548() {}
 };
 #endif
-struct C_00869540 : CD_00920B30 {
+struct EnmThunderMaster : CD_00920B30 {
     u8 pad0[W14PAD(3952 - 0x4C)];
     u8 flag;
     u8 pad1[W14PAD(3956 - 3952 - 1)];
-    C_008695F0 m1;
+    CStateMachine_EnmThunderMaster m1;
     u8 pad2[W14PAD(4048 - 3956 - 4)];
     C_00866548 m2;
-    virtual ~C_00869540();
+    virtual ~EnmThunderMaster();
 };
-C_00869540::~C_00869540() {
+EnmThunderMaster::~EnmThunderMaster() {
     if (flag) {
         if (D_0087423C > 0) {
             if (--D_0087423C == 0) {

@@ -36,7 +36,7 @@ static inline void dec() {
 static inline void rel(R* p) {
     if (p != 0 && p->a != 0 && --p->c == 0) delete p;
 }
-class C_0086FD90 : public CD_00277AB0 {
+class BossDarkGaiaThonicThunder : public CD_00277AB0 {
 public:
     char p0[0x590 - 0x4C];
     CD_000D2850 m590;
@@ -47,10 +47,10 @@ public:
     C_0086FC70 v610;
     u8 p620[0x18];
     u8 u638;
-    virtual ~C_0086FD90();
+    virtual ~BossDarkGaiaThonicThunder();
     static void operator delete(void* p) { func_000D6BF0(p); }
 };
-C_0086FD90::~C_0086FD90() {
+BossDarkGaiaThonicThunder::~BossDarkGaiaThonicThunder() {
     if (m5C0) {
         func_001ECFC0(D_00872F48, m5C0);
         if (m5C0) {

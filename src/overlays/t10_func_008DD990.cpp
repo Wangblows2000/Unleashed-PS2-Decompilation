@@ -18,17 +18,17 @@ public:
     virtual void v0();
     CC_002A34D0();
 };
-class C_00866A38 : public CC_002A34D0 {
+class CNutsNightmareBattle : public CC_002A34D0 {
 public:
     s32 c, d, e;
     s32 f[2];
     s32 g[2];
     s32 h, i;
     Sub sub;
-    C_00866A38();
+    CNutsNightmareBattle();
     virtual void v0();
 };
-C_00866A38::C_00866A38() {
+CNutsNightmareBattle::CNutsNightmareBattle() {
     c = 0;
     d = 0;
     e = 0;

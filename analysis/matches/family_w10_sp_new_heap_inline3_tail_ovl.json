@@ -2,7 +2,7 @@
  "template": "src/templates/w10_sp_new_heap_inline3_tail_ovl.cpp",
  "template_sha256": "e19168f4345beb2ac7b4057e972d3960abe4b00e0f9c4ab7ff8be9954cc56913",
  "generated_source": "src/families/w10_sp_new_heap_inline3_tail_ovl.cpp",
- "generated_source_sha256": "2a3fe09ab807d41eb6e1493b6348609371f870b9b368b7242c52d9fbf9ca93c3",
+ "generated_source_sha256": "e65f9b8d9ca62b1e8f72d83a27d7644a4cff6681590f8e691c85fab5429b13fc",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -226,8 +226,8 @@
     "__vt__10C_00862330": "0x00862330",
     "__vt__10C_00862340": "0x00862340",
     "__vt__10C_00862350": "0x00862350",
-    "__vt__10C_008624B0": "0x008624B0",
     "__vt__10C_008624C8": "0x008624C8",
+    "__vt__58boost_detail_sp_counted_impl_p_Message_MsgIsPlayerDamaging": "0x008624B0",
     "func_000D15C0": "0x000D15C0",
     "func_008D2760": "0x008D2760"
    },

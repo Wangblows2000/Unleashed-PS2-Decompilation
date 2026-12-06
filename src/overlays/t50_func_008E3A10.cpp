@@ -9,40 +9,40 @@ struct C_00866670 {
     virtual ~C_00866670();
 };
 extern "C" void func_0010C250(void* list, long key, C_00866670* obj);
-struct C_00866E20 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgGetPosition : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00866E20(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00866E20();
+    CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgGetPosition(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgGetPosition();
 };
-struct C_00866E10 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgDamage : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00866E10(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00866E10();
+    CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgDamage(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgDamage();
 };
-struct C_00866E00 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgGetCatchedRigidBody : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00866E00(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00866E00();
+    CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgGetCatchedRigidBody(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgGetCatchedRigidBody();
 };
-struct C_00866DF0 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgCatchBarStatus : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00866DF0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(1) {}
-    virtual ~C_00866DF0();
+    CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgCatchBarStatus(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(1) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgCatchBarStatus();
 };
-struct C_00866DE0 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgCanCatching : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00866DE0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00866DE0();
+    CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgCanCatching(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgCanCatching();
 };
 extern "C" {
 extern UnkVec3Arr D_009719C0;
@@ -59,22 +59,22 @@ extern u8 D_00974A78[];
 extern "C" void func_008E3A10(void* self, void* list) {
     {
         UnkKeyFromAddr k(D_009729C8);
-        func_0010C250(list, k.v, new C_00866E20(D_009719C0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgGetPosition(D_009719C0));
     }
     {
         UnkKeyFromAddr k(D_00972778);
-        func_0010C250(list, k.v, new C_00866E10(D_009719D0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgDamage(D_009719D0));
     }
     {
         UnkKeyFromAddr k(D_00974A38);
-        func_0010C250(list, k.v, new C_00866E00(D_009719E0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgGetCatchedRigidBody(D_009719E0));
     }
     {
         UnkKeyFromAddr k(D_00974A78);
-        func_0010C250(list, k.v, new C_00866DF0(D_009719F0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgCatchBarStatus(D_009719F0));
     }
     {
         UnkKeyFromAddr k(D_00972988);
-        func_0010C250(list, k.v, new C_00866DE0(D_00971A00));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmDarkFloatCannon_Message_MsgCanCatching(D_00971A00));
     }
 }

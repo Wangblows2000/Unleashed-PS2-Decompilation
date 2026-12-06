@@ -3,11 +3,11 @@
 
 /* PS2ROOT/BIN/MORAY.BIN 0x009A12C0 (168 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_0086D420 (vtable 0086D420, vptr at +0x1C) : CD_000E45D0 (out of line,
+// Family template: MW C++ virtual destructor of BossIceWallManager (vtable 0086D420, vptr at +0x1C) : CD_000E45D0 (out of line,
 // flags 0; data before its vptr). User body: for each of the 24 object pointers at +32: if set, set bit 0 of
 // the object's u16 at +4, clear the pointer and decrement the count at +128. Class names are placeholders.
 // the object's u16 at +4, clear the pointer and decrement the count at +128. Class names are placeholders.
-// SYMBOL: __dt__10C_0086D420Fv
+// SYMBOL: __dt__18BossIceWallManagerFv
 #include "common.h"
 struct UnkObj_009A12C0 {
     u32 unk0;
@@ -20,7 +20,7 @@ struct CD_000E45D0 {
     virtual ~CD_000E45D0();
 };
 #endif
-struct C_0086D420 : CD_000E45D0 {
+struct BossIceWallManager : CD_000E45D0 {
 #if 32 - 0x20 > 0
     u8 pad0[32 - 0x20];
 #endif
@@ -29,9 +29,9 @@ struct C_0086D420 : CD_000E45D0 {
     u8 pad1[128 - 32 - 96];
 #endif
     s32 count;
-    virtual ~C_0086D420();
+    virtual ~BossIceWallManager();
 };
-C_0086D420::~C_0086D420() {
+BossIceWallManager::~BossIceWallManager() {
     for (u32 i = 0; i < 24; i++) {
         if (objs[i]) {
             objs[i]->flags |= 1;

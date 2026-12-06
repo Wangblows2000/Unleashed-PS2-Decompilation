@@ -15,33 +15,33 @@ struct C_0086BAC0 {
     virtual ~C_0086BAC0();
 };
 extern "C" void func_0010C250(void* list, long key, C_0086BAC0* obj);
-struct C_0086BC80 : C_0086BAC0 {
+struct CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgDamage : C_0086BAC0 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086BC80(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086BC80();
+    CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgDamage(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgDamage();
 };
-struct C_0086BC70 : C_0086BAC0 {
+struct CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgHitEventCollision : C_0086BAC0 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086BC70(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086BC70();
+    CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgHitEventCollision(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgHitEventCollision();
 };
-struct C_0086BC60 : C_0086BAC0 {
+struct CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgPlayActorMotion : C_0086BAC0 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086BC60(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086BC60();
+    CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgPlayActorMotion(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgPlayActorMotion();
 };
-struct C_0086BC50 : C_0086BAC0 {
+struct CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgPlayActorRelease : C_0086BAC0 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086BC50(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086BC50();
+    CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgPlayActorRelease(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgPlayActorRelease();
 };
 struct C_0086BC40 : C_0086BAC0 {
     f32 x, y, z;
@@ -50,19 +50,19 @@ struct C_0086BC40 : C_0086BAC0 {
     C_0086BC40(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~C_0086BC40();
 };
-struct C_0086BC30 : C_0086BAC0 {
+struct CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgGetVariable : C_0086BAC0 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086BC30(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086BC30();
+    CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgGetVariable(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgGetVariable();
 };
-struct C_0086BC20 : C_0086BAC0 {
+struct CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgGetDamageInfo : C_0086BAC0 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086BC20(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086BC20();
+    CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgGetDamageInfo(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgGetDamageInfo();
 };
 extern "C" {
 extern UnkVec3Arr D_0099D140;
@@ -83,19 +83,19 @@ extern u8 D_0099EE48[];
 extern "C" void func_00986370(void* self, void* list) {
     {
         UnkKeyFromAddr k(D_0099E678);
-        func_0010C250(list, k.v, new C_0086BC80(D_0099D140));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgDamage(D_0099D140));
     }
     {
         UnkKeyFromAddr k(D_0099E088);
-        func_0010C250(list, k.v, new C_0086BC70(D_0099D150));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgHitEventCollision(D_0099D150));
     }
     {
         UnkKeyFromAddr k(D_0099ED88);
-        func_0010C250(list, k.v, new C_0086BC60(D_0099D160));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgPlayActorMotion(D_0099D160));
     }
     {
         UnkKeyFromAddr k(D_0099EDC8);
-        func_0010C250(list, k.v, new C_0086BC50(D_0099D170));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgPlayActorRelease(D_0099D170));
     }
     {
         UnkKeyFromAddr k(D_0099EE08);
@@ -103,10 +103,10 @@ extern "C" void func_00986370(void* self, void* list) {
     }
     {
         UnkKeyFromAddr k(D_0099EE48);
-        func_0010C250(list, k.v, new C_0086BC30(D_0099D190));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgGetVariable(D_0099D190));
     }
     {
         UnkKeyFromAddr k(D_0099E0F8);
-        func_0010C250(list, k.v, new C_0086BC20(D_0099D1A0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgGetDamageInfo(D_0099D1A0));
     }
 }

@@ -1,10 +1,10 @@
 /*
- * __ct__10C_00866770Fv -- PS2ROOT/BIN/ENM_NIGH.BIN, 0x008DD340, 20 bytes. Generated constructor-chain reconstruction: inline root, 1 vtable store(s) at +0x0.
+ * __ct__12CSimpleStateFv -- PS2ROOT/BIN/ENM_NIGH.BIN, 0x008DD340, 20 bytes. Generated constructor-chain reconstruction: inline root, 1 vtable store(s) at +0x0.
  * Class names are placeholders (C_<vtable address>, CC_<out-of-line constructor address>); member names unknown.
  */
 #include "common.h"
-struct C_00866770 {
-    C_00866770();
-    virtual ~C_00866770();
+struct CSimpleState {
+    CSimpleState();
+    virtual ~CSimpleState();
 };
-C_00866770::C_00866770() {}
+CSimpleState::CSimpleState() {}

@@ -108,16 +108,16 @@ struct B1 { char pad[0x1C];
     virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); };
 struct B2 { char pad[0x28]; virtual void w0(); };
 struct CC_00277820 : B1, B2 { char p4C[0x590 - 0x4C]; CC_00277820(s32, f32, f32); };
-class C_0086E040 : public CC_00277820 {
+class BossEggLancerNapalm : public CC_00277820 {
 public:
     u8 b590; char p591[3]; UnkSharedPtr sp594; E a59C[3];
     s32 w5CC; s32 w5D0; s32 w5D4; s32 w5D8; s32 w5DC; s32 w5E0; s32 w5E4; s32 w5E8; f32 f5EC;
     C_0086DC28 v5F0; C_0086DC28 v600; Q q610; C_0086DC28 v620; C_0086DC28 v630; C_0086DC28 v640;
     C_0086DC28 v650; C_0086DC28 v660; s32 w670; s32 w674; char p678[0x69C - 0x678];
     UnkSharedPtr sp69C; CC_000D2930 m6A4;
-    C_0086E040();
+    BossEggLancerNapalm();
 };
-C_0086E040::C_0086E040()
+BossEggLancerNapalm::BossEggLancerNapalm()
     : CC_00277820(0, 0.0f, 0.0f), b590(0), sp594(), w5CC(0), w5D4(0), w5D8(0), w5DC(0), w5E0(0), f5EC(0.0f),
       v5F0(D_007C2DD0), v600(D_007C2DD0), q610(D_007C2DC0), v620(D_007C2DD0), v630(D_007C2DD0), v640(D_007C2DD0),
       v650(D_007C2DD0), v660(D_007C2DD0), w670(0), w674(0), sp69C() {

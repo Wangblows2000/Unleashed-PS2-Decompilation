@@ -3,12 +3,12 @@
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090EAA0 (216 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00865060 (vtable 00865060) : CD_0090E010 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of CEnmNormalShield (vtable 00865060) : CD_0090E010 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48); polymorphic objects at
 // +1440, +1776, +2112). User body: virtual slot 1 on each of the three objects, then the shared-flag release (u8
 // flag at +2512; global count D_0087409C; func_008D4320(&D_00948880) when it reaches zero; global u8 D_00874098 cleared; flag
 // cleared). Class names are placeholders; virtual names unknown.
-// SYMBOL: __dt__10C_00865060Fv
+// SYMBOL: __dt__16CEnmNormalShieldFv
 #include "common.h"
 extern s32 D_0087409C;
 extern u8 D_00948880[];
@@ -48,11 +48,11 @@ struct CD_0090E010 : UnkP_0090EAA0, UnkQ_0090EAA0 {
     u8 padD[2512 - 2112 - 4];
 };
 #endif
-struct C_00865060 : CD_0090E010 {
+struct CEnmNormalShield : CD_0090E010 {
     u8 flag;
-    virtual ~C_00865060();
+    virtual ~CEnmNormalShield();
 };
-C_00865060::~C_00865060() {
+CEnmNormalShield::~CEnmNormalShield() {
     m0.unk_v1();
     m1.unk_v1();
     m2.unk_v1();

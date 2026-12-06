@@ -2,7 +2,7 @@
  "template": "src/templates/w14_dt_mi2k9_base1oo_vcall3mem_flagrel.cpp",
  "template_sha256": "1cdca09f42527b039a6ca2c2f58576dfbf0287f7085d70c0ed19b6e686a58d42",
  "generated_source": "src/families/w14_dt_mi2k9_base1oo_vcall3mem_flagrel.cpp",
- "generated_source_sha256": "6d0aff7f8c2ec526bf7f31c53eb58770b516ecd526a9e1237a18ada3ce4e0c16",
+ "generated_source_sha256": "f718f2d932fa474831d5624ea2571e2eca6c1ca6ed27be758ae028800ec2bd1f",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x0090EAA0",
    "size": 216,
-   "symbol": "__dt__10C_00865060Fv",
+   "symbol": "__dt__16CEnmNormalShieldFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -27,14 +27,16 @@
     "D_00948880": "0x00948880",
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_0090E010Fv": "0x0090E010",
-    "__vt__10C_00865060": "0x00865060",
+    "__vt__16CEnmNormalShield": "0x00865060",
     "func_008D4320": "0x008D4320"
    },
    "original_bytes_sha256": "328c2c7df016cc83a46a64139d22c3394e75c282ab99f1526e702d4e1d929211",
    "compiled_function_sha256": "81a66730958d8867b44aa7185561aae9a136e08f08b6813e2487984342df6fcc",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00865060Fv"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

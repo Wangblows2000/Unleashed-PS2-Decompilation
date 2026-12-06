@@ -2,7 +2,7 @@
  "template": "src/templates/w14_dt_mi2k9_nigh_flagrel_meminl_memoo_hmem2_memoo_inlv.cpp",
  "template_sha256": "5eff6f43649e7b3f88ab2ea79f5bcd03215770782c07cb2d56d2a5f5ddf3b71a",
  "generated_source": "src/families/w14_dt_mi2k9_nigh_flagrel_meminl_memoo_hmem2_memoo_inlv.cpp",
- "generated_source_sha256": "6f13d55575486309c7ade336c6a67ac4090ece761ac8314f53c90f37d2146830",
+ "generated_source_sha256": "e90cf7ba5763138a30788618651166ad15ba8a712fec083113c4d5630bfe57b9",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x008FA6F0",
    "size": 500,
-   "symbol": "__dt__10C_00867830Fv",
+   "symbol": "__dt__15EnmThunderFloatFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -37,8 +37,8 @@
     "__dt__11CD_008E44F0Fv": "0x008E44F0",
     "__register_global_object": "0x00539F80",
     "__vt__10C_00866548": "0x00866548",
-    "__vt__10C_00867830": "0x00867830",
-    "__vt__10C_008678E0": "0x008678E0",
+    "__vt__15EnmThunderFloat": "0x00867830",
+    "__vt__29CStateMachine_EnmThunderFloat": "0x008678E0",
     "func_002AF3C0": "0x002AF3C0",
     "func_002AF400": "0x002AF400",
     "func_002AF860": "0x002AF860",
@@ -48,9 +48,11 @@
    },
    "original_bytes_sha256": "9194fcd2da28eb04c9c81f08dbc412331265e6ac201074f9062c391ae53789d1",
    "compiled_function_sha256": "2301b473468344f25114e24d1b19ea3824278e48982248727b14367b11e2eec1",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00867830Fv"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

@@ -3,14 +3,14 @@
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008DC030 (304 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00862770 (vtable 00862770) : CD_0023AC20 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of EnmEggTyphoonCyclone (vtable 00862770) : CD_0023AC20 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: if the handle
 // at +0xA4 is >= 0, release it through the shared static manager (function-local static D_00948170 behind an inlined
 // accessor: pointer cache D_00873234 and guard byte D_00873F90, constructor func_002AF3C0, destructor func_002AF400
 // registered with node D_00948570) with func_002AFBD0(manager, handle), set the handle to -1 and the f32 at +0xA0
 // to -1.0f; then the shared-flag release (u8 flag at +0x50; global count D_00873FB4; func_008D4320(&D_00948560) at zero;
 // global u8 D_00873FB0 cleared; flag cleared). Member: CD_000D2850 (out of line, flags -1) at +0xA8. Statics use address-based names.
-// SYMBOL: __dt__10C_00862770Fv
+// SYMBOL: __dt__20EnmEggTyphoonCycloneFv
 #include "common.h"
 #ifndef DEF_W14_HANDLE_MANAGER
 #define DEF_W14_HANDLE_MANAGER
@@ -57,7 +57,7 @@ struct CD_0023AC20 : UnkP_008DC030, UnkQ_008DC030 {
     virtual ~CD_0023AC20();
 };
 #endif
-struct C_00862770 : CD_0023AC20 {
+struct EnmEggTyphoonCyclone : CD_0023AC20 {
     u8 pad0[0x50 - 0x4C];
     u8 flag;
     u8 pad1[0xA0 - 0x50 - 1];
@@ -70,9 +70,9 @@ struct C_00862770 : CD_0023AC20 {
     u8 pad4[0xA8 - 0xA4 - 4];
 #endif
     CD_000D2850 m;
-    virtual ~C_00862770();
+    virtual ~EnmEggTyphoonCyclone();
 };
-C_00862770::~C_00862770() {
+EnmEggTyphoonCyclone::~EnmEggTyphoonCyclone() {
     if (handle >= 0) {
         if (!D_00873234) {
             if (!D_00873F90) {

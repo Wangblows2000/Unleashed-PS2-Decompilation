@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_c874587d_124.cpp",
  "template_sha256": "2629415cddc06e3fe80138a73e8e1bd1502d60cddbfbd05ef5b7cb7204b3f0dc",
  "generated_source": "src/families/w1_a2_c874587d_124.cpp",
- "generated_source_sha256": "6299610c71c4231de2671d2cc4eaac1c7faade372827f4d364d41395276f1cd0",
+ "generated_source_sha256": "32686c2a13bdd44129829e99aa91b4ec4992ca317f58adced8f707da8f7c23cd",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -445,7 +445,7 @@
    "module": "PS2ROOT/BIN/GAIA_1ST.BIN",
    "function": "0x0098D300",
    "size": 124,
-   "symbol": "__dt__10C_0086FAB8Fv",
+   "symbol": "__dt__18CNutsDarkGaiaFirstFv",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -453,7 +453,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_002A34F0Fv": "0x002A34F0",
-    "__vt__10C_0086FAB8": "0x0086FAB8",
+    "__vt__18CNutsDarkGaiaFirst": "0x0086FAB8",
     "func_000D6700": "0x000D6700"
    },
    "original_bytes_sha256": "a801c046866af6582ea95507eaf000fcc4e6c707e374306aa0693ea7ac837389",

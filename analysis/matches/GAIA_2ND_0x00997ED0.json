@@ -2,7 +2,7 @@
   "function": "0x00997ED0",
   "module": "PS2ROOT/BIN/GAIA_2ND.BIN",
   "size": 32,
-  "symbol": "__ct__10C_0086F3F0Fv",
+  "symbol": "__ct__24CDarkGaiaSecondDamageCamFv",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -11,7 +11,7 @@
   "reasons": [],
   "symbols": {
     "__vt__10C_0086F070": "0x0086F070",
-    "__vt__10C_0086F3F0": "0x0086F3F0"
+    "__vt__24CDarkGaiaSecondDamageCam": "0x0086F3F0"
   },
   "relocations": [
     {
@@ -27,12 +27,12 @@
     {
       "offset": "0xc",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F3F0"
+      "symbol": "__vt__24CDarkGaiaSecondDamageCam"
     },
     {
       "offset": "0x10",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F3F0"
+      "symbol": "__vt__24CDarkGaiaSecondDamageCam"
     }
   ],
   "word_diffs": [
@@ -62,13 +62,13 @@
     "executable_sha256": "2e7fe453d1e08b219a25aa2966cde5c5d3ef58bce877ebbc82a3f013b6683332",
     "original_bytes_sha256": "497f8b7458cbc82ed83fd2e9a4df82203bf95c541b6738f72b22cd153a3c44c6",
     "source": "src/unsorted/w3_func_GAIA_2ND_00997ED0.cpp",
-    "source_sha256": "b47fc3fae28a7e9225fa764798c16564dd7456257362cf9ab066b997a8718e22",
+    "source_sha256": "567ed022b93942f19651e547c289a3b40f0e5c02d0abff54ed1dd96582de7527",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "b8acd2fd68bd1ac09eb02e20776fa75e3af12a4462508d640c0aea76bf4d5380",
+    "object_sha256": "8cf97f66191f402b60fd9e3ec2daa42f895eb8c5a99543dc5fb6aaed42e981bf",
     "compiled_function_sha256": "11a7c4ae2549bf85ba9e9162827b29eaf9a3ca24a6ddf5752723e41a40f397a0"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-25"
+  "date": "2026-12-06"
 }

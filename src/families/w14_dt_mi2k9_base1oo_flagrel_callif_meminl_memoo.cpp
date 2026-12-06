@@ -3,12 +3,12 @@
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00923E00 (232 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00868E10 (vtable 00868E10) : CD_00920B30 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of EnmSpookyMaster (vtable 00868E10) : CD_00920B30 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: shared-flag
 // release (u8 flag at +3952; global count D_0087420C; func_008D7790(&D_00983790) when it reaches zero; global u8 D_00874208
-// cleared; flag cleared), then func_00923EF0(this) if the word at +4044 is set. Members: +3956 of class C_00868EC0 (vptr +0, inline empty destructor) : CD_008E44F0 (out of
+// cleared; flag cleared), then func_00923EF0(this) if the word at +4044 is set. Members: +3956 of class CStateMachine_EnmSpookyMaster (vptr +0, inline empty destructor) : CD_008E44F0 (out of
 // line, flags 0) and +4048 of class CD_002F6F40 (out of line, flags -1). Class names are placeholders.
-// SYMBOL: __dt__10C_00868E10Fv
+// SYMBOL: __dt__15EnmSpookyMasterFv
 #include "common.h"
 extern s32 D_0087420C;
 extern u8 D_00983790[];
@@ -53,24 +53,24 @@ struct CD_008E44F0 {
 #endif
 #ifndef DEF_C_00868EC0
 #define DEF_C_00868EC0
-struct C_00868EC0 : CD_008E44F0 {
-    virtual ~C_00868EC0() {}
+struct CStateMachine_EnmSpookyMaster : CD_008E44F0 {
+    virtual ~CStateMachine_EnmSpookyMaster() {}
 };
 #endif
-struct C_00868E10 : CD_00920B30 {
+struct EnmSpookyMaster : CD_00920B30 {
     u8 pad0[3952 - 0x4C];
     u8 flag;
     u8 pad1[3956 - 3952 - 1];
-    C_00868EC0 m;
+    CStateMachine_EnmSpookyMaster m;
     u8 pad2[4044 - 3956 - 4];
     u32 unkw;
 #if 4048 - 4044 - 4 > 0
     u8 pad4[4048 - 4044 - 4];
 #endif
     CD_002F6F40 m2;
-    virtual ~C_00868E10();
+    virtual ~EnmSpookyMaster();
 };
-C_00868E10::~C_00868E10() {
+EnmSpookyMaster::~EnmSpookyMaster() {
     if (flag) {
         if (D_0087420C > 0) {
             if (--D_0087420C == 0) {

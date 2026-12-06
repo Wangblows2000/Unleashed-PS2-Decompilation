@@ -298,7 +298,7 @@ CPlayerSpeedPostureStop2D::~CPlayerSpeedPostureStop2D() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00862B90Fv
+// SYMBOL: __dt__25EnmSpinnerBase_CStateBlowFv
 #include "common.h"
 #ifndef DEF_CD_008E5B10
 #define DEF_CD_008E5B10
@@ -325,11 +325,11 @@ struct CD_008CF010 {
 #endif
 #ifndef DEF_C_00862D30
 #define DEF_C_00862D30
-struct C_00862D30 : CD_008E5B10 {
+struct EnmSpinnerBase_CStateMove : CD_008E5B10 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_00862D30() {}
+    virtual ~EnmSpinnerBase_CStateMove() {}
 #if (96) - (0 + 4) > 0
     u8 pad2[(96) - (0 + 4)];
 #endif
@@ -342,11 +342,11 @@ struct C_00862D30 : CD_008E5B10 {
 #endif
 #ifndef DEF_C_00862B90
 #define DEF_C_00862B90
-struct C_00862B90 : C_00862D30 {
-    virtual ~C_00862B90();
+struct EnmSpinnerBase_CStateBlow : EnmSpinnerBase_CStateMove {
+    virtual ~EnmSpinnerBase_CStateBlow();
 };
 #endif
-C_00862B90::~C_00862B90() {}
+EnmSpinnerBase_CStateBlow::~EnmSpinnerBase_CStateBlow() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008E5CF0 (140 bytes) */
@@ -356,7 +356,7 @@ C_00862B90::~C_00862B90() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00862C70Fv
+// SYMBOL: __dt__35EnmSpinnerBase_CStateFindMoveLinearFv
 #include "common.h"
 #ifndef DEF_CD_008E5B10
 #define DEF_CD_008E5B10
@@ -383,11 +383,11 @@ struct CD_008CF010 {
 #endif
 #ifndef DEF_C_00862D30
 #define DEF_C_00862D30
-struct C_00862D30 : CD_008E5B10 {
+struct EnmSpinnerBase_CStateMove : CD_008E5B10 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_00862D30() {}
+    virtual ~EnmSpinnerBase_CStateMove() {}
 #if (96) - (0 + 4) > 0
     u8 pad2[(96) - (0 + 4)];
 #endif
@@ -400,9 +400,9 @@ struct C_00862D30 : CD_008E5B10 {
 #endif
 #ifndef DEF_C_00862C70
 #define DEF_C_00862C70
-struct C_00862C70 : C_00862D30 {
-    virtual ~C_00862C70();
+struct EnmSpinnerBase_CStateFindMoveLinear : EnmSpinnerBase_CStateMove {
+    virtual ~EnmSpinnerBase_CStateFindMoveLinear();
 };
 #endif
-C_00862C70::~C_00862C70() {}
+EnmSpinnerBase_CStateFindMoveLinear::~EnmSpinnerBase_CStateFindMoveLinear() {}
 #endif

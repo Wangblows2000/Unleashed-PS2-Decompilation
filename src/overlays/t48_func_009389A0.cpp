@@ -32,7 +32,7 @@ class CD_00277AB0 : public UnkX_009389A0, public UnkB2_009389A0 {
 public:
     virtual ~CD_00277AB0();
 };
-class C_008661E0 : public CD_00277AB0 {
+class EnmVerticalMissile : public CD_00277AB0 {
 public:
     char p0[0x370 - 0x4C];
     UnkM_009389A0 m370;
@@ -49,9 +49,9 @@ public:
     s32 u6a4;
     char p5[0xA10 - 0x6A8];
     C_008621F8 ma10;
-    virtual ~C_008661E0();
+    virtual ~EnmVerticalMissile();
 };
-C_008661E0::~C_008661E0() {
+EnmVerticalMissile::~EnmVerticalMissile() {
     UnkRef_009389A0* r = p5e4;
     if (r) {
         if (r->u4) {

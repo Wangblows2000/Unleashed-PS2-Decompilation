@@ -44,7 +44,7 @@ static inline void rel(H* p) {
         if (--p->h6 == 0) delete p;
     }
 }
-class C_0086E0F0 : public CD_0023AC20 {
+class BossEggLancerRock : public CD_0023AC20 {
 public:
     u8 b4C; char p4D[3]; u8 b50; char p51[7]; H* p58; D5* p5C;
     char p60[0xA4 - 0x60];
@@ -54,10 +54,10 @@ public:
     C_0086DC28 v230; char p240[0x250 - 0x240];
     C_0086DC28 v250; C_0086DC28 v260; C_0086DC28 v270; C_0086DC28 v280;
     char p290[4]; s32 w294;
-    ~C_0086E0F0();
+    ~BossEggLancerRock();
     void operator delete(void* p) { func_000D6BF0(p); }
 };
-C_0086E0F0::~C_0086E0F0() {
+BossEggLancerRock::~BossEggLancerRock() {
     s32 h = w294;
     if (h != -1) {
         M2* m = Mgr2();

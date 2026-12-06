@@ -15,7 +15,7 @@ struct C_0086DC28 { f32 x, y, z; virtual ~C_0086DC28() {} };
 struct Y { char pad[0x10]; C_0086DC28 v; char pad2[0x20]; };
 struct X { char pad[0x40]; Y y; };
 struct CD_00984EC0 { virtual ~CD_00984EC0(); };
-struct C_0086DC40 : CD_00984EC0 { virtual ~C_0086DC40() {} };
+struct CStateMachine_BossEggLancer : CD_00984EC0 { virtual ~CStateMachine_BossEggLancer() {} };
 struct CD_0048CEE0 { char pad[0x10]; ~CD_0048CEE0(); };
 struct CD_0048FEF0 { char pad[0x10]; ~CD_0048FEF0(); };
 struct CD_0099C760 { char pad[0x10]; ~CD_0099C760(); };
@@ -28,13 +28,13 @@ struct B1 { char pad[0x1C];
     virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); };
 struct B2 { char pad[0x28]; virtual void w0(); };
 struct CD_004174B0 : B1, B2 { ~CD_004174B0(); };
-class C_0086DB60 : public CD_004174B0 {
+class BossEggLancer : public CD_004174B0 {
 public:
     char p4C[0x5A0 - 0x4C];
     char m5A0[0x990 - 0x5A0];
     u8 b990; char p991[3]; void* w994;
     char p998[0xA60 - 0x998];
-    C_0086DC40 mA60; char pA64[0xAD0 - 0xA64];
+    CStateMachine_BossEggLancer mA60; char pA64[0xAD0 - 0xA64];
     C_0086DC28 vAD0; char pAE0[0xB68 - 0xAE0];
     CD_0048CEE0 mB68; char pB78[0xBB0 - 0xB78];
     CD_0048FEF0 mBB0; char pBC0[0xC40 - 0xBC0];
@@ -47,10 +47,10 @@ public:
     H* a11BC[6]; char p11D4[0x11E0 - 0x11D4];
     CD_00992800 m11E0; char p11F0[0x1220 - 0x11F0];
     H* p1220;
-    ~C_0086DB60();
+    ~BossEggLancer();
     void operator delete(void* p) { func_000D6BF0(p); }
 };
-C_0086DB60::~C_0086DB60() {
+BossEggLancer::~BossEggLancer() {
     func_00987A70(this, 3);
     for (s32 i = 0; i < 6; i++) {
         if (a11BC[i]) {

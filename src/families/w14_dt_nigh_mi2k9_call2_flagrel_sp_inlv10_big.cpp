@@ -3,15 +3,15 @@
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0095D1C0 (644 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template (ENM_NIGH layout, offsets fixed): MW C++ virtual destructor of C_0086AEA0 (vtable 0086AEA0) : CD_004174B0
+// Family template (ENM_NIGH layout, offsets fixed): MW C++ virtual destructor of EnmReckLess (vtable 0086AEA0) : CD_004174B0
 // (out of line, flags 0; two polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)).
 // User body: func_0095DE50(this); func_0095E220(this); shared-flag release (u8 flag at +0x990; global count D_0087429C;
 // func_008D7790(&D_00983A10) at zero; global u8 D_00874298 cleared; flag cleared). Members: boost::shared_ptr-like pair at
 // +0xA10; ten C_00866548 objects (16 bytes, vptr +0xC, inline empty destructor) at +0xA70..+0xB00; CD_00405C70 at
-// +0xC28 and CD_0041BB40 at +0xC30 (out of line, flags -1); C_0086AF50 (vptr +0, inline empty destructor) : CD_008E44F0
+// +0xC28 and CD_0041BB40 at +0xC30 (out of line, flags -1); CStateMachine_EnmReckLess (vptr +0, inline empty destructor) : CD_008E44F0
 // (out of line, flags 0) at +0xC3C; a holder at +0xCB0 with a C_00866548 at +0x20; CD_00388DD0 at +0xCE0 and
 // CD_002F6F40 at +0xCF0 (out of line, flags -1). Class names are placeholders.
-// SYMBOL: __dt__10C_0086AEA0Fv
+// SYMBOL: __dt__11EnmReckLessFv
 #include "common.h"
 extern "C" void func_0095DE50(void* self);
 extern "C" void func_0095E220(void* self);
@@ -72,8 +72,8 @@ struct CD_008E44F0 {
 #endif
 #ifndef DEF_C_0086AF50
 #define DEF_C_0086AF50
-struct C_0086AF50 : CD_008E44F0 {
-    virtual ~C_0086AF50() {}
+struct CStateMachine_EnmReckLess : CD_008E44F0 {
+    virtual ~CStateMachine_EnmReckLess() {}
 };
 #endif
 struct CD_00405C70 { u8 d[8]; ~CD_00405C70(); };
@@ -104,7 +104,7 @@ struct CD_004174B0 : UnkP_0095D1C0, UnkQ_0095D1C0 {
 };
 #endif
 
-struct C_0086AEA0 : CD_004174B0 {
+struct EnmReckLess : CD_004174B0 {
     u8 pad0[0x990 - 0x4C];
     u8 flag;
     u8 pad1[0xA10 - 0x991];
@@ -123,14 +123,14 @@ struct C_0086AEA0 : CD_004174B0 {
     u8 pad3[0xC28 - 0xB10];
     CD_00405C70 m0;
     CD_0041BB40 m1;
-    C_0086AF50 mi;
+    CStateMachine_EnmReckLess mi;
     u8 pad4[0xCB0 - 0xC40];
     UnkH_0095D1C0 h;
     CD_00388DD0 m2;
     CD_002F6F40 m3;
-    virtual ~C_0086AEA0();
+    virtual ~EnmReckLess();
 };
-C_0086AEA0::~C_0086AEA0() {
+EnmReckLess::~EnmReckLess() {
     func_0095DE50(this);
     func_0095E220(this);
     if (flag) {

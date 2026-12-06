@@ -3,12 +3,12 @@
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008F4BB0 (212 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00863B10 (vtable 00863B10) : CD_008F0A10 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of EnmEggFighterNormal (vtable 00863B10) : CD_008F0A10 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: shared-flag
 // release (u8 flag at +3120; global count D_0087403C; func_008D4320(&D_009487B0) when it reaches zero; global u8 D_00874038
-// cleared; flag cleared), then func_008F0350(this). Member at +3128 of class C_00863BD0 (vptr +0, inline empty
+// cleared; flag cleared), then func_008F0350(this). Member at +3128 of class CStateMachine_EnmEggFighterNormal (vptr +0, inline empty
 // destructor) : CD_008CFB60 (out of line, flags 0). Class names are placeholders.
-// SYMBOL: __dt__10C_00863B10Fv
+// SYMBOL: __dt__19EnmEggFighterNormalFv
 #include "common.h"
 extern s32 D_0087403C;
 extern u8 D_009487B0[];
@@ -46,18 +46,18 @@ struct CD_008CFB60 {
 #endif
 #ifndef DEF_C_00863BD0
 #define DEF_C_00863BD0
-struct C_00863BD0 : CD_008CFB60 {
-    virtual ~C_00863BD0() {}
+struct CStateMachine_EnmEggFighterNormal : CD_008CFB60 {
+    virtual ~CStateMachine_EnmEggFighterNormal() {}
 };
 #endif
-struct C_00863B10 : CD_008F0A10 {
+struct EnmEggFighterNormal : CD_008F0A10 {
     u8 pad0[3120 - 0x4C];
     u8 flag;
     u8 pad1[3128 - 3120 - 1];
-    C_00863BD0 m;
-    virtual ~C_00863B10();
+    CStateMachine_EnmEggFighterNormal m;
+    virtual ~EnmEggFighterNormal();
 };
-C_00863B10::~C_00863B10() {
+EnmEggFighterNormal::~EnmEggFighterNormal() {
     if (flag) {
         if (D_0087403C > 0) {
             if (--D_0087403C == 0) {
@@ -73,12 +73,12 @@ C_00863B10::~C_00863B10() {
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008FABD0 (212 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW C++ virtual destructor of C_00864120 (vtable 00864120) : CD_008F0A10 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of EnmEggFighterShield (vtable 00864120) : CD_008F0A10 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: shared-flag
 // release (u8 flag at +3120; global count D_00874054; func_008D4320(&D_009487E0) when it reaches zero; global u8 D_00874050
-// cleared; flag cleared), then func_008F0350(this). Member at +3128 of class C_008641F0 (vptr +0, inline empty
+// cleared; flag cleared), then func_008F0350(this). Member at +3128 of class CStateMachine_EnmEggFighterShield (vptr +0, inline empty
 // destructor) : CD_008CFB60 (out of line, flags 0). Class names are placeholders.
-// SYMBOL: __dt__10C_00864120Fv
+// SYMBOL: __dt__19EnmEggFighterShieldFv
 #include "common.h"
 extern s32 D_00874054;
 extern u8 D_009487E0[];
@@ -116,18 +116,18 @@ struct CD_008CFB60 {
 #endif
 #ifndef DEF_C_008641F0
 #define DEF_C_008641F0
-struct C_008641F0 : CD_008CFB60 {
-    virtual ~C_008641F0() {}
+struct CStateMachine_EnmEggFighterShield : CD_008CFB60 {
+    virtual ~CStateMachine_EnmEggFighterShield() {}
 };
 #endif
-struct C_00864120 : CD_008F0A10 {
+struct EnmEggFighterShield : CD_008F0A10 {
     u8 pad0[3120 - 0x4C];
     u8 flag;
     u8 pad1[3128 - 3120 - 1];
-    C_008641F0 m;
-    virtual ~C_00864120();
+    CStateMachine_EnmEggFighterShield m;
+    virtual ~EnmEggFighterShield();
 };
-C_00864120::~C_00864120() {
+EnmEggFighterShield::~EnmEggFighterShield() {
     if (flag) {
         if (D_00874054 > 0) {
             if (--D_00874054 == 0) {
@@ -143,12 +143,12 @@ C_00864120::~C_00864120() {
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00902670 (212 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: MW C++ virtual destructor of C_008646D0 (vtable 008646D0) : CD_008F0A10 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of EnmEggFighterSpring (vtable 008646D0) : CD_008F0A10 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: shared-flag
 // release (u8 flag at +3120; global count D_0087406C; func_008D4320(&D_00948810) when it reaches zero; global u8 D_00874068
-// cleared; flag cleared), then func_008F0350(this). Member at +3128 of class C_008647A0 (vptr +0, inline empty
+// cleared; flag cleared), then func_008F0350(this). Member at +3128 of class CStateMachine_EnmEggFighterSpring (vptr +0, inline empty
 // destructor) : CD_008CFB60 (out of line, flags 0). Class names are placeholders.
-// SYMBOL: __dt__10C_008646D0Fv
+// SYMBOL: __dt__19EnmEggFighterSpringFv
 #include "common.h"
 extern s32 D_0087406C;
 extern u8 D_00948810[];
@@ -186,18 +186,18 @@ struct CD_008CFB60 {
 #endif
 #ifndef DEF_C_008647A0
 #define DEF_C_008647A0
-struct C_008647A0 : CD_008CFB60 {
-    virtual ~C_008647A0() {}
+struct CStateMachine_EnmEggFighterSpring : CD_008CFB60 {
+    virtual ~CStateMachine_EnmEggFighterSpring() {}
 };
 #endif
-struct C_008646D0 : CD_008F0A10 {
+struct EnmEggFighterSpring : CD_008F0A10 {
     u8 pad0[3120 - 0x4C];
     u8 flag;
     u8 pad1[3128 - 3120 - 1];
-    C_008647A0 m;
-    virtual ~C_008646D0();
+    CStateMachine_EnmEggFighterSpring m;
+    virtual ~EnmEggFighterSpring();
 };
-C_008646D0::~C_008646D0() {
+EnmEggFighterSpring::~EnmEggFighterSpring() {
     if (flag) {
         if (D_0087406C > 0) {
             if (--D_0087406C == 0) {
@@ -213,12 +213,12 @@ C_008646D0::~C_008646D0() {
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x009070A0 (212 bytes) */
 #if FAMILY_INSTANCE == 3
-// Family template: MW C++ virtual destructor of C_00864C70 (vtable 00864C70) : CD_008F0A10 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of EnmEggFighterSword (vtable 00864C70) : CD_008F0A10 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: shared-flag
 // release (u8 flag at +3120; global count D_00874084; func_008D4320(&D_00948840) when it reaches zero; global u8 D_00874080
-// cleared; flag cleared), then func_008F0350(this). Member at +3128 of class C_00864D30 (vptr +0, inline empty
+// cleared; flag cleared), then func_008F0350(this). Member at +3128 of class CStateMachine_EnmEggFighterSword (vptr +0, inline empty
 // destructor) : CD_008CFB60 (out of line, flags 0). Class names are placeholders.
-// SYMBOL: __dt__10C_00864C70Fv
+// SYMBOL: __dt__18EnmEggFighterSwordFv
 #include "common.h"
 extern s32 D_00874084;
 extern u8 D_00948840[];
@@ -256,18 +256,18 @@ struct CD_008CFB60 {
 #endif
 #ifndef DEF_C_00864D30
 #define DEF_C_00864D30
-struct C_00864D30 : CD_008CFB60 {
-    virtual ~C_00864D30() {}
+struct CStateMachine_EnmEggFighterSword : CD_008CFB60 {
+    virtual ~CStateMachine_EnmEggFighterSword() {}
 };
 #endif
-struct C_00864C70 : CD_008F0A10 {
+struct EnmEggFighterSword : CD_008F0A10 {
     u8 pad0[3120 - 0x4C];
     u8 flag;
     u8 pad1[3128 - 3120 - 1];
-    C_00864D30 m;
-    virtual ~C_00864C70();
+    CStateMachine_EnmEggFighterSword m;
+    virtual ~EnmEggFighterSword();
 };
-C_00864C70::~C_00864C70() {
+EnmEggFighterSword::~EnmEggFighterSword() {
     if (flag) {
         if (D_00874084 > 0) {
             if (--D_00874084 == 0) {

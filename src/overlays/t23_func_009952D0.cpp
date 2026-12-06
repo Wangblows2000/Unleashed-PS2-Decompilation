@@ -36,12 +36,12 @@ class CC_003783C0 : public UnkB1_009952D0, public UnkB2_009952D0 {
 public:
     CC_003783C0();
 };
-class C_0086E7F0 : public CC_003783C0 {
+class clsBossEggDragoonGatling : public CC_003783C0 {
 public:
     char p4C[0x4D0 - 0x4C]; u8 u4D0[0xE70 - 0x4D0]; u8 uE70; s32 uE74; s32 uE78; s32 uE7C; s32 uE80; s32 uE84; f32 uE88;
-    C_0086E7F0(s32 a, f32 f);
+    clsBossEggDragoonGatling(s32 a, f32 f);
 };
-C_0086E7F0::C_0086E7F0(s32 a, f32 f) {
+clsBossEggDragoonGatling::clsBossEggDragoonGatling(s32 a, f32 f) {
     uE70 = 0;
     uE74 = a;
     uE78 = 0;

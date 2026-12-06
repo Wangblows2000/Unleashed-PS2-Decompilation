@@ -2,7 +2,7 @@
   "function": "0x00990CE0",
   "module": "PS2ROOT/BIN/LANCER.BIN",
   "size": 60,
-  "symbol": "__ct__10C_0086D7D0Fv",
+  "symbol": "__ct__31BossEggLancer_CNutsEventManagerFv",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -11,7 +11,7 @@
   "reasons": [],
   "symbols": {
     "__ct__11CC_002A34D0Fv": "0x002A34D0",
-    "__vt__10C_0086D7D0": "0x0086D7D0"
+    "__vt__31BossEggLancer_CNutsEventManager": "0x0086D7D0"
   },
   "relocations": [
     {
@@ -22,12 +22,12 @@
     {
       "offset": "0x14",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086D7D0"
+      "symbol": "__vt__31BossEggLancer_CNutsEventManager"
     },
     {
       "offset": "0x1c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086D7D0"
+      "symbol": "__vt__31BossEggLancer_CNutsEventManager"
     }
   ],
   "word_diffs": [
@@ -52,13 +52,13 @@
     "executable_sha256": "aa93c1f533b95c8a26994472e419d5cd623af45df9ee5586e693eabfec89b086",
     "original_bytes_sha256": "48f5735dcdbdccd3ba5327a440f8b42fa7b3796af6d2c04df89f691c29c44149",
     "source": "src/unsorted/w3_func_LANCER_00990CE0.cpp",
-    "source_sha256": "b5cf4fed6376740900a4f035c41835c427463a3509cb9f1406a95d17d8669835",
+    "source_sha256": "b0c89ac66f26d9c55ed522a8bbf2f95046f205b26c387ba26fe0ef7fda7e087f",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "27ac7899acf5361a50617d6ef8f1b90216304289fa30459742c22616a7846a3e",
+    "object_sha256": "c80bc227040fc7ecc1c904c5d6a368f038abb7f6851495f42bc9765c9fc60067",
     "compiled_function_sha256": "d339f5d9f85e67df47d9be229b5bc950fd94be55ce75c3700a8a5e1fc9826461"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-25"
+  "date": "2026-12-06"
 }

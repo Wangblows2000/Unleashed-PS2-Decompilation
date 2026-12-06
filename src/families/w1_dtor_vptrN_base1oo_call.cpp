@@ -403,10 +403,10 @@ CAnalysisPad::~CAnalysisPad() {
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008DE130 (104 bytes) */
 #if FAMILY_INSTANCE == 16
-// Family template: MW C++ virtual destructor of C_00866A28 (vtable 00866A28) : CD_002A34F0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of CNutsNightmareMotion (vtable 00866A28) : CD_002A34F0 (destructor out of line, called
 // with flags 0); the body calls func_008DE1A0(this) (name unknown). 8 bytes of data precede the vptr at 8.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00866A28Fv
+// SYMBOL: __dt__20CNutsNightmareMotionFv
 #include "common.h"
 extern "C" void func_008DE1A0(void* self);
 #ifndef DEF_CD_002A34F0
@@ -418,20 +418,20 @@ struct CD_002A34F0 {
     virtual ~CD_002A34F0();
 };
 #endif
-struct C_00866A28 : CD_002A34F0 {
-    virtual ~C_00866A28();
+struct CNutsNightmareMotion : CD_002A34F0 {
+    virtual ~CNutsNightmareMotion();
 };
-C_00866A28::~C_00866A28() {
+CNutsNightmareMotion::~CNutsNightmareMotion() {
     func_008DE1A0(this);
 }
 #endif
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00990D20 (104 bytes) */
 #if FAMILY_INSTANCE == 17
-// Family template: MW C++ virtual destructor of C_0086D7D0 (vtable 0086D7D0) : CD_002A34F0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of BossEggLancer_CNutsEventManager (vtable 0086D7D0) : CD_002A34F0 (destructor out of line, called
 // with flags 0); the body calls func_00990D90(this) (name unknown). 8 bytes of data precede the vptr at 8.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0086D7D0Fv
+// SYMBOL: __dt__31BossEggLancer_CNutsEventManagerFv
 #include "common.h"
 extern "C" void func_00990D90(void* self);
 #ifndef DEF_CD_002A34F0
@@ -443,10 +443,10 @@ struct CD_002A34F0 {
     virtual ~CD_002A34F0();
 };
 #endif
-struct C_0086D7D0 : CD_002A34F0 {
-    virtual ~C_0086D7D0();
+struct BossEggLancer_CNutsEventManager : CD_002A34F0 {
+    virtual ~BossEggLancer_CNutsEventManager();
 };
-C_0086D7D0::~C_0086D7D0() {
+BossEggLancer_CNutsEventManager::~BossEggLancer_CNutsEventManager() {
     func_00990D90(this);
 }
 #endif

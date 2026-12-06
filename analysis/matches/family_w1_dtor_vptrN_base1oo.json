@@ -2,7 +2,7 @@
  "template": "src/templates/w1_dtor_vptrN_base1oo.cpp",
  "template_sha256": "bfd47f0cc5d349d597a9dd89236ff0792822206c7e179f075719010f5b38854d",
  "generated_source": "src/families/w1_dtor_vptrN_base1oo.cpp",
- "generated_source_sha256": "54cad8991d937ec7f60abbee3035ebb662bc3fa97a1a25e925bb5115684571c7",
+ "generated_source_sha256": "dde36c29a5119efa02370c6a7c6f2b1d3de5b380bf4ca1f5cb26578b763671b7",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -567,7 +567,7 @@
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008D08D0",
    "size": 96,
-   "symbol": "__dt__10C_008620D0Fv",
+   "symbol": "__dt__30EnmEggTyphoon_CEggTyphoonParamFv",
    "instance": 29,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -575,7 +575,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_002A34F0Fv": "0x002A34F0",
-    "__vt__10C_008620D0": "0x008620D0"
+    "__vt__30EnmEggTyphoon_CEggTyphoonParam": "0x008620D0"
    },
    "original_bytes_sha256": "fd279aae9219111844ebc8be3e5b6e68fba44d40ded62fded9b5cda0655cf9c0",
    "compiled_function_sha256": "3e2f603f0e645a04958616bba47a8c02c3ac58d545877ca26a1a65f4a39996c7",
@@ -586,7 +586,7 @@
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x008D06C0",
    "size": 96,
-   "symbol": "__dt__10C_00866420Fv",
+   "symbol": "__dt__21CSfxNodeInfoNightmareFv",
    "instance": 30,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -594,7 +594,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_0031D4A0Fv": "0x0031D4A0",
-    "__vt__10C_00866420": "0x00866420"
+    "__vt__21CSfxNodeInfoNightmare": "0x00866420"
    },
    "original_bytes_sha256": "22ba51af55f5d6ac2bdb0dc6111f2eff104f1d2babb1e846e82066177e48b035",
    "compiled_function_sha256": "95254e70b656226a25e87fb6e4fe373d52207f00c762fcb9539ffea6f74c10c7",
@@ -605,7 +605,7 @@
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x00941A20",
    "size": 96,
-   "symbol": "__dt__10C_00869F50Fv",
+   "symbol": "__dt__35EnmEggTyphoonNight_CEggTyphoonParamFv",
    "instance": 31,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -613,7 +613,7 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_002A34F0Fv": "0x002A34F0",
-    "__vt__10C_00869F50": "0x00869F50"
+    "__vt__35EnmEggTyphoonNight_CEggTyphoonParam": "0x00869F50"
    },
    "original_bytes_sha256": "69423ec2d61ed44d1c285ae28787df84668363fdd70fed9b4d2bcf8c7ae011d7",
    "compiled_function_sha256": "3e2f603f0e645a04958616bba47a8c02c3ac58d545877ca26a1a65f4a39996c7",

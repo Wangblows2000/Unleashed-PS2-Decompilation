@@ -2,7 +2,7 @@
  "template": "src/templates/w14_dt_mi2k9_base1oo_call4hi_mark_obj.cpp",
  "template_sha256": "c553407afa19185518f44c6561f8e21c3a7b88f3d08f078591a3ac7c8ebeb3dc",
  "generated_source": "src/families/w14_dt_mi2k9_base1oo_call4hi_mark_obj.cpp",
- "generated_source_sha256": "362ff603d237d98fa2f3d84abc6e7f10a65cf1ae7a6795402e3f41dd92fa6d50",
+ "generated_source_sha256": "e82ad1ee299bf4f669f30af7868d760552458345065ed67f47c15950c4e0df26",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x0093BF70",
    "size": 180,
-   "symbol": "__dt__10C_00869CD0Fv",
+   "symbol": "__dt__19EnmEggBlizzardNightFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -24,14 +24,16 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_0093FCE0Fv": "0x0093FCE0",
-    "__vt__10C_00869CD0": "0x00869CD0",
+    "__vt__19EnmEggBlizzardNight": "0x00869CD0",
     "func_00943280": "0x00943280"
    },
    "original_bytes_sha256": "6994c7d4d498eefed62c3d098d1a0359ef9fd87d6033e4884fd0decbfc4df586",
    "compiled_function_sha256": "92cc85f38bf681065b8546d71b113e1d4de7f2458fa53c4336ac74a86aae9838",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00869CD0Fv"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

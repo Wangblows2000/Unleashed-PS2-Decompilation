@@ -15,47 +15,47 @@ struct C_0086C250 {
     virtual ~C_0086C250();
 };
 extern "C" void func_0010C250(void* list, long key, C_0086C250* obj);
-struct C_0086C240 : C_0086C250 {
+struct CMessageProcess_CMessageCallImp_BossEggBeetle_Message_MsgDamage : C_0086C250 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086C240(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086C240();
+    CMessageProcess_CMessageCallImp_BossEggBeetle_Message_MsgDamage(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossEggBeetle_Message_MsgDamage();
 };
-struct C_0086C230 : C_0086C250 {
+struct CMessageProcess_CMessageCallImp_BossEggBeetle_Message_MsgHitEventCollision : C_0086C250 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086C230(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086C230();
+    CMessageProcess_CMessageCallImp_BossEggBeetle_Message_MsgHitEventCollision(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossEggBeetle_Message_MsgHitEventCollision();
 };
-struct C_0086C220 : C_0086C250 {
+struct CMessageProcess_CMessageCallImp_BossEggBeetle_Message_MsgGetHomingAttackPriority : C_0086C250 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086C220(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086C220();
+    CMessageProcess_CMessageCallImp_BossEggBeetle_Message_MsgGetHomingAttackPriority(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossEggBeetle_Message_MsgGetHomingAttackPriority();
 };
-struct C_0086C210 : C_0086C250 {
+struct CMessageProcess_CMessageCallImp_BossEggBeetle_Message_MsgGetHomingAttackPosition : C_0086C250 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086C210(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086C210();
+    CMessageProcess_CMessageCallImp_BossEggBeetle_Message_MsgGetHomingAttackPosition(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossEggBeetle_Message_MsgGetHomingAttackPosition();
 };
-struct C_0086C200 : C_0086C250 {
+struct CMessageProcess_CMessageCallImp_BossEggBeetle_Message_MsgPlayActorMotion : C_0086C250 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086C200(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086C200();
+    CMessageProcess_CMessageCallImp_BossEggBeetle_Message_MsgPlayActorMotion(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossEggBeetle_Message_MsgPlayActorMotion();
 };
-struct C_0086C1F0 : C_0086C250 {
+struct CMessageProcess_CMessageCallImp_BossEggBeetle_Message_MsgPlayActorRelease : C_0086C250 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086C1F0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086C1F0();
+    CMessageProcess_CMessageCallImp_BossEggBeetle_Message_MsgPlayActorRelease(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossEggBeetle_Message_MsgPlayActorRelease();
 };
 extern "C" {
 extern UnkVec3Arr D_00997400;
@@ -74,26 +74,26 @@ extern u8 D_00997848[];
 extern "C" void func_00983CB0(void* self, void* list) {
     {
         UnkKeyFromAddr k(D_009976B8);
-        func_0010C250(list, k.v, new C_0086C240(D_00997400));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossEggBeetle_Message_MsgDamage(D_00997400));
     }
     {
         UnkKeyFromAddr k(D_009976F8);
-        func_0010C250(list, k.v, new C_0086C230(D_00997410));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossEggBeetle_Message_MsgHitEventCollision(D_00997410));
     }
     {
         UnkKeyFromAddr k(D_00997778);
-        func_0010C250(list, k.v, new C_0086C220(D_00997420));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossEggBeetle_Message_MsgGetHomingAttackPriority(D_00997420));
     }
     {
         UnkKeyFromAddr k(D_009977C8);
-        func_0010C250(list, k.v, new C_0086C210(D_00997430));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossEggBeetle_Message_MsgGetHomingAttackPosition(D_00997430));
     }
     {
         UnkKeyFromAddr k(D_00997808);
-        func_0010C250(list, k.v, new C_0086C200(D_00997440));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossEggBeetle_Message_MsgPlayActorMotion(D_00997440));
     }
     {
         UnkKeyFromAddr k(D_00997848);
-        func_0010C250(list, k.v, new C_0086C1F0(D_00997450));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossEggBeetle_Message_MsgPlayActorRelease(D_00997450));
     }
 }

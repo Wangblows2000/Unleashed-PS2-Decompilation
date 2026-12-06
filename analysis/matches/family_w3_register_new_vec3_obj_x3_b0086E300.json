@@ -2,7 +2,7 @@
  "template": "src/templates/w3_register_new_vec3_obj_x3_b0086E300.cpp",
  "template_sha256": "2f349f9790138eb190e1bbf237d4ad4471db36e6b9e04c57e245836633e513cf",
  "generated_source": "src/families/w3_register_new_vec3_obj_x3_b0086E300.cpp",
- "generated_source_sha256": "dc992b32936da2ee8dba42450a440b7b3b90f18e0bbfd33c5b8baa1c67a96403",
+ "generated_source_sha256": "4e9dd33e500c848ea7d1d639d4dfc85c240a3ff5ca8a3dd7f99be3473fc1facd",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -145,14 +145,15 @@
     "D_0099AB28": "0x0099AB28",
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_0086E300": "0x0086E300",
-    "__vt__10C_0086E8B0": "0x0086E8B0",
-    "__vt__10C_0086E8C0": "0x0086E8C0",
-    "__vt__10C_0086E8D0": "0x0086E8D0",
+    "__vt__81CMessageProcess_CMessageCallImp_clsBossEggDragoonGatling_Message_MsgDamageSuccess": "0x0086E8B0",
+    "__vt__81CMessageProcess_CMessageCallImp_clsBossEggDragoonGatling_Message_MsgGetDamageInfo": "0x0086E8C0",
+    "__vt__85CMessageProcess_CMessageCallImp_clsBossEggDragoonGatling_Message_MsgHitEventCollision": "0x0086E8D0",
     "func_0010C250": "0x0010C250"
    },
    "original_bytes_sha256": "8307c010d8f83b0f1c3e2436de4537797a852dcb794e5055943b5899a03372c5",
    "compiled_function_sha256": "071fc5815840ab783d15dda6d43268974bd1f1f4a4b5927100e15a98d7b4c760",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00995140"
   },
   {
    "module": "PS2ROOT/BIN/DRAGOON.BIN",
@@ -172,16 +173,18 @@
     "D_0099AB28": "0x0099AB28",
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_0086E300": "0x0086E300",
-    "__vt__10C_0086EA70": "0x0086EA70",
-    "__vt__10C_0086EA80": "0x0086EA80",
-    "__vt__10C_0086EA90": "0x0086EA90",
+    "__vt__81CMessageProcess_CMessageCallImp_clsBossEggDragoonIceWall_Message_MsgDamageSuccess": "0x0086EA70",
+    "__vt__81CMessageProcess_CMessageCallImp_clsBossEggDragoonIceWall_Message_MsgGetDamageInfo": "0x0086EA80",
+    "__vt__85CMessageProcess_CMessageCallImp_clsBossEggDragoonIceWall_Message_MsgHitEventCollision": "0x0086EA90",
     "func_0010C250": "0x0010C250"
    },
    "original_bytes_sha256": "6d12a5ae7a9d35cd64b8268fcff17ab28b13036444290a73d1b8263afbdaad4c",
    "compiled_function_sha256": "071fc5815840ab783d15dda6d43268974bd1f1f4a4b5927100e15a98d7b4c760",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00997300"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

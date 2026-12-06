@@ -14,7 +14,7 @@ class A1 { public: char pad1[0x1C]; virtual ~A1(); virtual void a1(); virtual vo
     virtual void a4(); virtual void a5(); virtual void a6(); virtual void a7(); virtual void a8(); virtual void a9(); };
 class A2 { public: char pad2[0x28]; virtual void w0(); };
 class CD_00277AB0 : public A1, public A2 { public: ~CD_00277AB0(); };
-class C_0086BE50 : public CD_00277AB0 {
+class BossShockWave : public CD_00277AB0 {
 public:
     char p0[0x590 - 0x4C];
     CD_000D2850 m590;
@@ -24,10 +24,10 @@ public:
     char p3[0x5F8 - 0x5E0];
     V* p5f8;
     u8 u5fc;
-    ~C_0086BE50();
+    ~BossShockWave();
     static void operator delete(void* p) { func_000D6BF0(p); }
 };
-C_0086BE50::~C_0086BE50() {
+BossShockWave::~BossShockWave() {
     if (p5f8) {
         func_001ECFC0(D_00872F48, p5f8);
         if (p5f8) {

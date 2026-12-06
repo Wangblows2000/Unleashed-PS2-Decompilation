@@ -15,47 +15,47 @@ struct C_0086E300 {
     virtual ~C_0086E300();
 };
 extern "C" void func_0010C250(void* list, long key, C_0086E300* obj);
-struct C_0086E2F0 : C_0086E300 {
+struct CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgDamage : C_0086E300 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086E2F0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086E2F0();
+    CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgDamage(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgDamage();
 };
-struct C_0086E2E0 : C_0086E300 {
+struct CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgHitEventCollision : C_0086E300 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086E2E0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086E2E0();
+    CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgHitEventCollision(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgHitEventCollision();
 };
-struct C_0086E2D0 : C_0086E300 {
+struct CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgGetDamageInfo : C_0086E300 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086E2D0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086E2D0();
+    CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgGetDamageInfo(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgGetDamageInfo();
 };
-struct C_0086E2C0 : C_0086E300 {
+struct CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgGetPosition : C_0086E300 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086E2C0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086E2C0();
+    CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgGetPosition(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgGetPosition();
 };
-struct C_0086E2B0 : C_0086E300 {
+struct CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgGetDamageSuccessInfo : C_0086E300 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086E2B0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086E2B0();
+    CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgGetDamageSuccessInfo(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgGetDamageSuccessInfo();
 };
-struct C_0086E2A0 : C_0086E300 {
+struct CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgPlayActorRelease : C_0086E300 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086E2A0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086E2A0();
+    CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgPlayActorRelease(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgPlayActorRelease();
 };
 extern "C" {
 extern UnkVec3Arr D_00998F80;
@@ -74,26 +74,26 @@ extern u8 D_0099A2B8[];
 extern "C" void func_00985210(void* self, void* list) {
     {
         UnkKeyFromAddr k(D_0099A138);
-        func_0010C250(list, k.v, new C_0086E2F0(D_00998F80));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgDamage(D_00998F80));
     }
     {
         UnkKeyFromAddr k(D_0099A178);
-        func_0010C250(list, k.v, new C_0086E2E0(D_00998F90));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgHitEventCollision(D_00998F90));
     }
     {
         UnkKeyFromAddr k(D_0099A1E8);
-        func_0010C250(list, k.v, new C_0086E2D0(D_00998FA0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgGetDamageInfo(D_00998FA0));
     }
     {
         UnkKeyFromAddr k(D_0099A228);
-        func_0010C250(list, k.v, new C_0086E2C0(D_00998FB0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgGetPosition(D_00998FB0));
     }
     {
         UnkKeyFromAddr k(D_0099A278);
-        func_0010C250(list, k.v, new C_0086E2B0(D_00998FC0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgGetDamageSuccessInfo(D_00998FC0));
     }
     {
         UnkKeyFromAddr k(D_0099A2B8);
-        func_0010C250(list, k.v, new C_0086E2A0(D_00998FD0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgPlayActorRelease(D_00998FD0));
     }
 }

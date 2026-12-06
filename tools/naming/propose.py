@@ -7,7 +7,8 @@ Sources of evidence (nothing else is used; no model guesses):
                function prints its own name, e.g. "sceGsSyncPath: DMA Ch.2 does not terminate").
   S3 suffix    a string ends with `(Ident)` (CRI middleware convention, e.g. "...(adxf_GetPtStat)").
   S4 qualified a string that is exactly `Class::Method` (TENTATIVE only: may be a table entry, not the function).
-  S5 thunk     a function whose whole body is `j X; nop` where X has an applied name -> X_thunk.
+  S5 thunk     a function whose whole body is `j X; nop` (X_thunk) or a this-adjusting `addiu a0,a0,K` + `j X`
+               (X_thunk_thisp<K>/thism<K>), where X has a CONFIRMED/STRONG name from any other source.
   S7 rtti      RTTI propagation (tools/naming/rtti_funcs.py): vtable entries, constructors, destructors.
   S6 model     Phase 3 worker proposals (analysis/naming/model_names.csv), each with cited evidence; never
                overrides S1-S5 and is never CONFIRMED.
@@ -49,7 +50,7 @@ def main():
     # S1
     for l in open(R / 'config/symbols.txt'):
         m = re.match(r'\s*(\S+)\s*=\s*0x([0-9A-Fa-f]+);\s*//\s*(.*)', l)
-        if m and 'tools/naming' not in m.group(3):     # names written back by apply.py are not new evidence
+        if m and 'tools/naming' not in m.group(3) and 'RTTI class map' not in m.group(3):   # apply.py / classes.py output is not new evidence
             conf = 'STRONG HYPOTHESIS' if 'STRONG HYPOTHESIS' in m.group(3) else ('CONFIRMED' if 'CONFIRMED' in m.group(3) else 'TENTATIVE')
             rows.append(('MAIN', int(m.group(2), 16), m.group(1), 'S1 config/symbols.txt: ' + m.group(3)[:160], conf, 'symbols'))
     # S2-S4
@@ -88,32 +89,6 @@ def main():
             else:
                 conf, note = 'STRONG HYPOTHESIS', ''
             rows.append((key[0], key[1], name, ev + ((' | ' + note) if note else ''), conf, 'strings'))
-    # S5 thunks of applied-quality names (main ELF only)
-    elf = (R / 'orig/SLUS_218.46').read_bytes()
-    funcs = [l.rstrip('\n').split('\t') for l in open(R / 'analysis/exports/functions_SLUS_218.46.tsv')][1:]
-    named = {r[1]: r for r in rows if r[0] == 'MAIN' and r[4] in ('CONFIRMED', 'STRONG HYPOTHESIS')}
-    phdr = struct.unpack_from('<I', elf, 0x1C)[0]
-    segs = []
-    for i in range(struct.unpack_from('<H', elf, 0x2C)[0]):
-        t, off, va, _, fs = struct.unpack_from('<IIIII', elf, phdr + 32 * i)
-        if t == 1:
-            segs.append((va, off, fs))
-
-    def word(va):
-        for v, o, n in segs:
-            if v <= va < v + n:
-                return struct.unpack_from('<I', elf, o + va - v)[0]
-        return None
-    for f in funcs:
-        a, size = int(f[0], 16), int(f[1])
-        if size != 8 or a in named:
-            continue
-        w = word(a)
-        if w is not None and w >> 26 == 2 and word(a + 4) == 0:
-            t = (a & 0xF0000000) | ((w & 0x3FFFFFF) << 2)
-            if t in named:
-                n = named[t]
-                rows.append(('MAIN', a, n[2] + '_thunk', 'S5 body is `j 0x%08X; nop` (%s)' % (t, n[2]), n[4], 'thunk'))
     # S7 RTTI propagation (tools/naming/rtti_funcs.py -> analysis/naming/rtti_names.csv): scripted, below S1-S5.
     rp = R / 'analysis/naming/rtti_names.csv'
     if rp.exists():
@@ -151,6 +126,50 @@ def main():
             if conf == 'CONFIRMED':
                 conf = 'STRONG HYPOTHESIS'      # model review alone never yields CONFIRMED
             rows.append(('MAIN', a, m['proposed_name'], 'S6 model review: ' + ev, conf, 'model'))
+    # S5 thunks / this-adjusting thunks of named functions (main ELF only; after S6/S7 so their names count)
+    elf = (R / 'orig/SLUS_218.46').read_bytes()
+    funcs = [l.rstrip('\n').split('\t') for l in open(R / 'analysis/exports/functions_SLUS_218.46.tsv')][1:]
+    named = {r[1]: r for r in rows if r[0] == 'MAIN' and r[4] in ('CONFIRMED', 'STRONG HYPOTHESIS')}
+    named_names = {r[2] for r in named.values()}
+    phdr = struct.unpack_from('<I', elf, 0x1C)[0]
+    segs = []
+    for i in range(struct.unpack_from('<H', elf, 0x2C)[0]):
+        t, off, va, _, fs = struct.unpack_from('<IIIII', elf, phdr + 32 * i)
+        if t == 1:
+            segs.append((va, off, fs))
+
+    def word(va):
+        for v, o, n in segs:
+            if v <= va < v + n:
+                return struct.unpack_from('<I', elf, o + va - v)[0]
+        return None
+    for f in funcs:
+        a, size = int(f[0], 16), int(f[1])
+        if size not in (8, 12) or a in named:
+            continue
+        ws = [word(a + 4 * i) for i in range(size // 4)]
+        if None in ws:
+            continue
+        adj = None
+        if size == 8 and ws[0] >> 26 == 2:
+            j, d = ws[0], ws[1]
+            if d == 0:
+                adj = 0
+            elif d >> 16 == 0x2484:                      # addiu a0, a0, K in the delay slot
+                adj = d & 0xFFFF
+        elif size == 12 and ws[0] >> 16 == 0x2484 and ws[1] >> 26 == 2 and ws[2] == 0:
+            j, adj = ws[1], ws[0] & 0xFFFF
+        if adj is None:
+            continue
+        t = (a & 0xF0000000) | ((j & 0x3FFFFFF) << 2)
+        if t in named:
+            n = named[t]
+            k = adj - 0x10000 if adj & 0x8000 else adj
+            nm = n[2] + ('_thunk' if k == 0 else ('_thunk_this%s%X' % ('m' if k < 0 else 'p', abs(k))))
+            if nm in named_names:
+                continue
+            rows.append(('MAIN', a, nm, 'S5 body is %s`j 0x%08X` (%s)' % (
+                'this += %d; ' % k if k else '', t, n[2]), n[4], 'thunk'))
     rows.sort(key=lambda r: (r[0] != 'MAIN', r[0], r[1], r[2]))
     out = R / 'analysis/naming/names.csv'
     with open(out, 'w', newline='') as fh:

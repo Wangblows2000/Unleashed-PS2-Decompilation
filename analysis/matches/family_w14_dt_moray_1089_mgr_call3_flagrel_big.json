@@ -2,7 +2,7 @@
  "template": "src/templates/w14_dt_moray_1089_mgr_call3_flagrel_big.cpp",
  "template_sha256": "944ec7f3422038945cdfa61160726cc10eaf9daa667dc6e8cfab0fa6396b7e45",
  "generated_source": "src/families/w14_dt_moray_1089_mgr_call3_flagrel_big.cpp",
- "generated_source_sha256": "ed2288fe7ed1941a11eafba0e0f2d758a97cf1985b593d108cd9a605d1f58a2f",
+ "generated_source_sha256": "35f04502fd6c5b3b831cba6e4c1ed1e363145913661e856569c0ba756434eb3f",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "PS2ROOT/BIN/MORAY.BIN",
    "function": "0x009960C0",
    "size": 528,
-   "symbol": "__dt__10C_0086CD30Fv",
+   "symbol": "__dt__11BossIceBombFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -35,7 +35,7 @@
     "__dt__11CD_001089E0Fv": "0x001089E0",
     "__register_global_object": "0x00539F80",
     "__vt__10C_0086CAC8": "0x0086CAC8",
-    "__vt__10C_0086CD30": "0x0086CD30",
+    "__vt__11BossIceBomb": "0x0086CD30",
     "func_002AF3C0": "0x002AF3C0",
     "func_002AF400": "0x002AF400",
     "func_002AFBD0": "0x002AFBD0",
@@ -46,9 +46,11 @@
    },
    "original_bytes_sha256": "cb6b32d17d91e98affc4bf264c8b2d914351852736e80f689395978ae1a62717",
    "compiled_function_sha256": "62632163c4069713b50505303f3a813cfa9252c4a613fb0d020363a9d599798a",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0086CD30Fv"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

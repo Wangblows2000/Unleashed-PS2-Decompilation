@@ -254,7 +254,7 @@ CC_002ED240::CC_002ED240(UnkObj* p) : px(p), pn(p) {
 // Shared pieces as in boost_shared_ptr_new: operator new(0x20), sp_counted_base 0084A720 : sp_counted_impl_p 00853B60
 // (long counts = 1, px_ at 0x18), throw_exception(bad_alloc()) 000D15C0 with bad_alloc 0084A6B0 : exception 0084A6A0,
 // sp_enable_shared_from_this 000E9D30. Real class names unknown.
-// SYMBOL: __ct__11CC_002ED3F0FP10C_00866A48
+// SYMBOL: __ct__11CC_002ED3F0FP14CNutsNightmare
 #include "common.h"
 struct CD_002A34F0 {
     u32 unk0;
@@ -262,10 +262,10 @@ struct CD_002A34F0 {
     virtual void unk_v0();
     ~CD_002A34F0();
 };
-struct C_00866A48 : CD_002A34F0 {
-    ~C_00866A48() {}
+struct CNutsNightmare : CD_002A34F0 {
+    ~CNutsNightmare() {}
 };
-typedef C_00866A48 UnkObj;
+typedef CNutsNightmare UnkObj;
 struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
@@ -620,7 +620,7 @@ CC_002EDFA0::CC_002EDFA0(UnkObj* p) : px(p), pn(p) {
 // Shared pieces as in boost_shared_ptr_new: operator new(0x20), sp_counted_base 0084A720 : sp_counted_impl_p 00853A60
 // (long counts = 1, px_ at 0x18), throw_exception(bad_alloc()) 000D15C0 with bad_alloc 0084A6B0 : exception 0084A6A0,
 // sp_enable_shared_from_this 000E9D30. Real class names unknown.
-// SYMBOL: __ct__11CC_002EE150FP10C_008684E0
+// SYMBOL: __ct__11CC_002EE150FP14CNutsBigMother
 #include "common.h"
 struct CD_002A34F0 {
     u32 unk0;
@@ -628,10 +628,10 @@ struct CD_002A34F0 {
     virtual void unk_v0();
     ~CD_002A34F0();
 };
-struct C_008684E0 : CD_002A34F0 {
-    ~C_008684E0() {}
+struct CNutsBigMother : CD_002A34F0 {
+    ~CNutsBigMother() {}
 };
-typedef C_008684E0 UnkObj;
+typedef CNutsBigMother UnkObj;
 struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
@@ -864,7 +864,7 @@ CC_002EE660::CC_002EE660(UnkObj* p) : px(p), pn(p) {
 // Shared pieces as in boost_shared_ptr_new: operator new(0x20), sp_counted_base 0084A720 : sp_counted_impl_p 008539E0
 // (long counts = 1, px_ at 0x18), throw_exception(bad_alloc()) 000D15C0 with bad_alloc 0084A6B0 : exception 0084A6A0,
 // sp_enable_shared_from_this 000E9D30. Real class names unknown.
-// SYMBOL: __ct__11CC_002EE810FP10C_0086B990
+// SYMBOL: __ct__11CC_002EE810FP11CNutsSpooky
 #include "common.h"
 struct CD_002A34F0 {
     u32 unk0;
@@ -872,10 +872,10 @@ struct CD_002A34F0 {
     virtual void unk_v0();
     ~CD_002A34F0();
 };
-struct C_0086B990 : CD_002A34F0 {
-    ~C_0086B990() {}
+struct CNutsSpooky : CD_002A34F0 {
+    ~CNutsSpooky() {}
 };
-typedef C_0086B990 UnkObj;
+typedef CNutsSpooky UnkObj;
 struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
@@ -986,7 +986,7 @@ CC_002EE9C0::CC_002EE9C0(UnkObj* p) : px(p), pn(p) {
 // Shared pieces as in boost_shared_ptr_new: operator new(0x20), sp_counted_base 0084A720 : sp_counted_impl_p 008539A0
 // (long counts = 1, px_ at 0x18), throw_exception(bad_alloc()) 000D15C0 with bad_alloc 0084A6B0 : exception 0084A6A0,
 // sp_enable_shared_from_this 000E9D30. Real class names unknown.
-// SYMBOL: __ct__11CC_002EEB70FP10C_00866D00
+// SYMBOL: __ct__11CC_002EEB70FP14CNutsDarkFloat
 #include "common.h"
 struct CD_002A34F0 {
     u32 unk0;
@@ -994,10 +994,10 @@ struct CD_002A34F0 {
     virtual void unk_v0();
     ~CD_002A34F0();
 };
-struct C_00866D00 : CD_002A34F0 {
-    ~C_00866D00() {}
+struct CNutsDarkFloat : CD_002A34F0 {
+    ~CNutsDarkFloat() {}
 };
-typedef C_00866D00 UnkObj;
+typedef CNutsDarkFloat UnkObj;
 struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
@@ -1047,7 +1047,7 @@ CC_002EEB70::CC_002EEB70(UnkObj* p) : px(p), pn(p) {
 // Shared pieces as in boost_shared_ptr_new: operator new(0x20), sp_counted_base 0084A720 : sp_counted_impl_p 00853980
 // (long counts = 1, px_ at 0x18), throw_exception(bad_alloc()) 000D15C0 with bad_alloc 0084A6B0 : exception 0084A6A0,
 // sp_enable_shared_from_this 000E9D30. Real class names unknown.
-// SYMBOL: __ct__11CC_002EED20FP10C_008672D0
+// SYMBOL: __ct__11CC_002EED20FP20CNutsDarkFloatCannon
 #include "common.h"
 struct CD_002A34F0 {
     u32 unk0;
@@ -1055,10 +1055,10 @@ struct CD_002A34F0 {
     virtual void unk_v0();
     ~CD_002A34F0();
 };
-struct C_008672D0 : CD_002A34F0 {
-    ~C_008672D0() {}
+struct CNutsDarkFloatCannon : CD_002A34F0 {
+    ~CNutsDarkFloatCannon() {}
 };
-typedef C_008672D0 UnkObj;
+typedef CNutsDarkFloatCannon UnkObj;
 struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
@@ -1108,7 +1108,7 @@ CC_002EED20::CC_002EED20(UnkObj* p) : px(p), pn(p) {
 // Shared pieces as in boost_shared_ptr_new: operator new(0x20), sp_counted_base 0084A720 : sp_counted_impl_p 00853960
 // (long counts = 1, px_ at 0x18), throw_exception(bad_alloc()) 000D15C0 with bad_alloc 0084A6B0 : exception 0084A6A0,
 // sp_enable_shared_from_this 000E9D30. Real class names unknown.
-// SYMBOL: __ct__11CC_002EEED0FP10C_00867DF0
+// SYMBOL: __ct__11CC_002EEED0FP17CNutsThunderFloat
 #include "common.h"
 struct CD_002A34F0 {
     u32 unk0;
@@ -1116,10 +1116,10 @@ struct CD_002A34F0 {
     virtual void unk_v0();
     ~CD_002A34F0();
 };
-struct C_00867DF0 : CD_002A34F0 {
-    ~C_00867DF0() {}
+struct CNutsThunderFloat : CD_002A34F0 {
+    ~CNutsThunderFloat() {}
 };
-typedef C_00867DF0 UnkObj;
+typedef CNutsThunderFloat UnkObj;
 struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
@@ -1169,7 +1169,7 @@ CC_002EEED0::CC_002EEED0(UnkObj* p) : px(p), pn(p) {
 // Shared pieces as in boost_shared_ptr_new: operator new(0x20), sp_counted_base 0084A720 : sp_counted_impl_p 00853940
 // (long counts = 1, px_ at 0x18), throw_exception(bad_alloc()) 000D15C0 with bad_alloc 0084A6B0 : exception 0084A6A0,
 // sp_enable_shared_from_this 000E9D30. Real class names unknown.
-// SYMBOL: __ct__11CC_002EF080FP10C_008689E0
+// SYMBOL: __ct__11CC_002EF080FP10CNutsTitan
 #include "common.h"
 struct CD_002A34F0 {
     u32 unk0;
@@ -1177,10 +1177,10 @@ struct CD_002A34F0 {
     virtual void unk_v0();
     ~CD_002A34F0();
 };
-struct C_008689E0 : CD_002A34F0 {
-    ~C_008689E0() {}
+struct CNutsTitan : CD_002A34F0 {
+    ~CNutsTitan() {}
 };
-typedef C_008689E0 UnkObj;
+typedef CNutsTitan UnkObj;
 struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
@@ -1230,7 +1230,7 @@ CC_002EF080::CC_002EF080(UnkObj* p) : px(p), pn(p) {
 // Shared pieces as in boost_shared_ptr_new: operator new(0x20), sp_counted_base 0084A720 : sp_counted_impl_p 00853900
 // (long counts = 1, px_ at 0x18), throw_exception(bad_alloc()) 000D15C0 with bad_alloc 0084A6B0 : exception 0084A6A0,
 // sp_enable_shared_from_this 000E9D30. Real class names unknown.
-// SYMBOL: __ct__11CC_002EF3B0FP10C_00869170
+// SYMBOL: __ct__11CC_002EF3B0FP17CNutsSpookyMaster
 #include "common.h"
 struct CD_002A34F0 {
     u32 unk0;
@@ -1238,10 +1238,10 @@ struct CD_002A34F0 {
     virtual void unk_v0();
     ~CD_002A34F0();
 };
-struct C_00869170 : CD_002A34F0 {
-    ~C_00869170() {}
+struct CNutsSpookyMaster : CD_002A34F0 {
+    ~CNutsSpookyMaster() {}
 };
-typedef C_00869170 UnkObj;
+typedef CNutsSpookyMaster UnkObj;
 struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
@@ -1291,7 +1291,7 @@ CC_002EF3B0::CC_002EF3B0(UnkObj* p) : px(p), pn(p) {
 // Shared pieces as in boost_shared_ptr_new: operator new(0x20), sp_counted_base 0084A720 : sp_counted_impl_p 008538E0
 // (long counts = 1, px_ at 0x18), throw_exception(bad_alloc()) 000D15C0 with bad_alloc 0084A6B0 : exception 0084A6A0,
 // sp_enable_shared_from_this 000E9D30. Real class names unknown.
-// SYMBOL: __ct__11CC_002EF560FP10C_008698B0
+// SYMBOL: __ct__11CC_002EF560FP18CNutsThunderMaster
 #include "common.h"
 struct CD_002A34F0 {
     u32 unk0;
@@ -1299,10 +1299,10 @@ struct CD_002A34F0 {
     virtual void unk_v0();
     ~CD_002A34F0();
 };
-struct C_008698B0 : CD_002A34F0 {
-    ~C_008698B0() {}
+struct CNutsThunderMaster : CD_002A34F0 {
+    ~CNutsThunderMaster() {}
 };
-typedef C_008698B0 UnkObj;
+typedef CNutsThunderMaster UnkObj;
 struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
@@ -1352,7 +1352,7 @@ CC_002EF560::CC_002EF560(UnkObj* p) : px(p), pn(p) {
 // Shared pieces as in boost_shared_ptr_new: operator new(0x20), sp_counted_base 0084A720 : sp_counted_impl_p 008538C0
 // (long counts = 1, px_ at 0x18), throw_exception(bad_alloc()) 000D15C0 with bad_alloc 0084A6B0 : exception 0084A6A0,
 // sp_enable_shared_from_this 000E9D30. Real class names unknown.
-// SYMBOL: __ct__11CC_002EF710FP10C_00869530
+// SYMBOL: __ct__11CC_002EF710FP15CNutsFireMaster
 #include "common.h"
 struct CD_002A34F0 {
     u32 unk0;
@@ -1360,10 +1360,10 @@ struct CD_002A34F0 {
     virtual void unk_v0();
     ~CD_002A34F0();
 };
-struct C_00869530 : CD_002A34F0 {
-    ~C_00869530() {}
+struct CNutsFireMaster : CD_002A34F0 {
+    ~CNutsFireMaster() {}
 };
-typedef C_00869530 UnkObj;
+typedef CNutsFireMaster UnkObj;
 struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
@@ -1413,7 +1413,7 @@ CC_002EF710::CC_002EF710(UnkObj* p) : px(p), pn(p) {
 // Shared pieces as in boost_shared_ptr_new: operator new(0x20), sp_counted_base 0084A720 : sp_counted_impl_p 00853880
 // (long counts = 1, px_ at 0x18), throw_exception(bad_alloc()) 000D15C0 with bad_alloc 0084A6B0 : exception 0084A6A0,
 // sp_enable_shared_from_this 000E9D30. Real class names unknown.
-// SYMBOL: __ct__11CC_002EFA80FP10C_00868E00
+// SYMBOL: __ct__11CC_002EFA80FP15CNutsCureMaster
 #include "common.h"
 struct CD_002A34F0 {
     u32 unk0;
@@ -1421,10 +1421,10 @@ struct CD_002A34F0 {
     virtual void unk_v0();
     ~CD_002A34F0();
 };
-struct C_00868E00 : CD_002A34F0 {
-    ~C_00868E00() {}
+struct CNutsCureMaster : CD_002A34F0 {
+    ~CNutsCureMaster() {}
 };
-typedef C_00868E00 UnkObj;
+typedef CNutsCureMaster UnkObj;
 struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;

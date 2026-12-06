@@ -15,61 +15,61 @@ struct C_00866670 {
     virtual ~C_00866670();
 };
 extern "C" void func_0010C250(void* list, long key, C_00866670* obj);
-struct C_00867420 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgGetPosition : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00867420(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00867420();
+    CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgGetPosition(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgGetPosition();
 };
-struct C_00867410 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgDamageSuccess : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00867410(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00867410();
+    CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgDamageSuccess(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgDamageSuccess();
 };
-struct C_00867400 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgDamage : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00867400(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00867400();
+    CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgDamage(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgDamage();
 };
-struct C_008673F0 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgHitEventCollision : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_008673F0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_008673F0();
+    CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgHitEventCollision(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgHitEventCollision();
 };
-struct C_008673E0 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgIsFloating : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_008673E0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_008673E0();
+    CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgIsFloating(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgIsFloating();
 };
-struct C_008673D0 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgCanCatching : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_008673D0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_008673D0();
+    CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgCanCatching(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgCanCatching();
 };
-struct C_008673C0 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgSetYouEscaped : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_008673C0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_008673C0();
+    CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgSetYouEscaped(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgSetYouEscaped();
 };
-struct C_008673B0 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgGetDamageInfo : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_008673B0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_008673B0();
+    CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgGetDamageInfo(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgGetDamageInfo();
 };
 extern "C" {
 extern UnkVec3Arr D_00971A60;
@@ -92,34 +92,34 @@ extern u8 D_00972B98[];
 extern "C" void func_008EE4B0(void* self, void* list) {
     {
         UnkKeyFromAddr k(D_009729C8);
-        func_0010C250(list, k.v, new C_00867420(D_00971A60));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgGetPosition(D_00971A60));
     }
     {
         UnkKeyFromAddr k(D_009728C8);
-        func_0010C250(list, k.v, new C_00867410(D_00971A70));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgDamageSuccess(D_00971A70));
     }
     {
         UnkKeyFromAddr k(D_00972778);
-        func_0010C250(list, k.v, new C_00867400(D_00971A80));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgDamage(D_00971A80));
     }
     {
         UnkKeyFromAddr k(D_00972888);
-        func_0010C250(list, k.v, new C_008673F0(D_00971A90));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgHitEventCollision(D_00971A90));
     }
     {
         UnkKeyFromAddr k(D_00972908);
-        func_0010C250(list, k.v, new C_008673E0(D_00971AA0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgIsFloating(D_00971AA0));
     }
     {
         UnkKeyFromAddr k(D_00972988);
-        func_0010C250(list, k.v, new C_008673D0(D_00971AB0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgCanCatching(D_00971AB0));
     }
     {
         UnkKeyFromAddr k(D_00972B98);
-        func_0010C250(list, k.v, new C_008673C0(D_00971AC0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgSetYouEscaped(D_00971AC0));
     }
     {
         UnkKeyFromAddr k(D_00972AC8);
-        func_0010C250(list, k.v, new C_008673B0(D_00971AD0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmKillerBee_Message_MsgGetDamageInfo(D_00971AD0));
     }
 }

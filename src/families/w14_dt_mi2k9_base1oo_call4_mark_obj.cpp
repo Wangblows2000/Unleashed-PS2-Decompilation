@@ -3,11 +3,11 @@
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009386E0 (180 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00869970 (vtable 00869970) : CD_0093FCE0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of EnmEggFlameNight (vtable 00869970) : CD_0093FCE0 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body:
 // func_00943280(this, 16046 | 0x20000, 1, handle at +3204); handle = -1; if the object pointer at +3264 is set and bit 0
 // of its u16 at +4 (inline accessors) is clear, set it. Class names are placeholders.
-// SYMBOL: __dt__10C_00869970Fv
+// SYMBOL: __dt__16EnmEggFlameNightFv
 #include "common.h"
 extern "C" void func_00943280(void* self, s32 id, s32 a, s32 handle);
 struct UnkObj_009386E0 {
@@ -39,14 +39,14 @@ struct CD_0093FCE0 : UnkP_009386E0, UnkQ_009386E0 {
     virtual ~CD_0093FCE0();
 };
 #endif
-struct C_00869970 : CD_0093FCE0 {
+struct EnmEggFlameNight : CD_0093FCE0 {
     u8 pad0[3204 - 0x4C];
     s32 handle;
     u8 pad1[3264 - 3204 - 4];
     UnkObj_009386E0* obj;
-    virtual ~C_00869970();
+    virtual ~EnmEggFlameNight();
 };
-C_00869970::~C_00869970() {
+EnmEggFlameNight::~EnmEggFlameNight() {
     func_00943280(this, 0x20000 | 16046, 1, handle);
     handle = -1;
     if (obj) {

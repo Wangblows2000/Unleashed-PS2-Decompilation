@@ -11,7 +11,7 @@ class A1 { public: char pad1[0x1C]; virtual ~A1(); virtual void a1(); virtual vo
     virtual void a4(); virtual void a5(); virtual void a6(); virtual void a7(); virtual void a8(); virtual void a9(); };
 class A2 { public: char pad2[0x28]; virtual void w0(); };
 class CD_00277AB0 : public A1, public A2 { public: ~CD_00277AB0(); };
-class C_0086F620 : public CD_00277AB0 {
+class CDarkGaiaSecondRock : public CD_00277AB0 {
 public:
     char pad3[0x590 - 0x4C];
     u8 b590;
@@ -19,10 +19,10 @@ public:
     S5A0 m5A0;
     char pad5[0x5F0 - 0x5E0];
     R* p5F0;
-    ~C_0086F620();
+    ~CDarkGaiaSecondRock();
     static void operator delete(void* p) { func_000D6BF0(p); }
 };
-C_0086F620::~C_0086F620() {
+CDarkGaiaSecondRock::~CDarkGaiaSecondRock() {
     R* p = p5F0;
     if (p) {
         if (p->u4 != 0) {

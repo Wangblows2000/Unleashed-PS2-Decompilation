@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_4e2c13a1_188.cpp",
  "template_sha256": "a5d079d34f9efe7261b89a4dcc8d1490a7ad959ff0e5abfdece51c92ba9efeda",
  "generated_source": "src/families/w1_a2_4e2c13a1_188.cpp",
- "generated_source_sha256": "bb348334682490607257c60c5cd9b8ad794416e4de3f7774fcd487ba2db0e3b1",
+ "generated_source_sha256": "26dba6f66de36cf917a3ee36cd2921c24b1f23d6d7cb8f89d7a065e13ef0ef94",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -65,7 +65,7 @@
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008E5C30",
    "size": 188,
-   "symbol": "__dt__10C_00862C30Fv",
+   "symbol": "__dt__33EnmSpinnerBase_CStateFindMoveJumpFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -75,14 +75,16 @@
     "__dt__11CD_008CF010Fv": "0x008CF010",
     "__dt__11CD_008E5B10Fv": "0x008E5B10",
     "__vt__10C_008621F8": "0x008621F8",
-    "__vt__10C_00862C30": "0x00862C30",
-    "__vt__10C_00862D30": "0x00862D30"
+    "__vt__25EnmSpinnerBase_CStateMove": "0x00862D30",
+    "__vt__33EnmSpinnerBase_CStateFindMoveJump": "0x00862C30"
    },
    "original_bytes_sha256": "3d6e000313871b057f3c9df2d46f1cb9934c66bf06ac44c1f51fd56300d1cf22",
    "compiled_function_sha256": "01fe5819575aebd23a41cd3d277df9fa5603456744e9a2d4213f322698ff2666",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00862C30Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

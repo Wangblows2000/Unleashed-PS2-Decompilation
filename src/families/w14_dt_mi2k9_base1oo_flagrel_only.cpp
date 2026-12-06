@@ -109,11 +109,11 @@ GimCommonRestartPoint::~GimCommonRestartPoint() {
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x009986F0 (168 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: MW C++ virtual destructor of C_0086EAA0 (vtable 0086EAA0) : CD_00378480 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of clsBossEggDragoonIceChill (vtable 0086EAA0) : CD_00378480 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)).
 // User body: the shared-flag release (u8 flag at +3696; global count D_00874448; func_0098DC30(&D_0099D700) when it reaches zero; global u8 D_00874444 cleared; flag
 // cleared). Class names are placeholders; virtual names unknown.
-// SYMBOL: __dt__10C_0086EAA0Fv
+// SYMBOL: __dt__25clsBossEggDragoonIceChillFv
 #include "common.h"
 extern s32 D_00874448;
 extern u8 D_0099D700[];
@@ -143,11 +143,11 @@ struct CD_00378480 : UnkP_009986F0, UnkQ_009986F0 {
     u8 padA[3696 - 0x4C];
 };
 #endif
-struct C_0086EAA0 : CD_00378480 {
+struct clsBossEggDragoonIceChill : CD_00378480 {
     u8 flag;
-    virtual ~C_0086EAA0();
+    virtual ~clsBossEggDragoonIceChill();
 };
-C_0086EAA0::~C_0086EAA0() {
+clsBossEggDragoonIceChill::~clsBossEggDragoonIceChill() {
     if (flag) {
         if (D_00874448 > 0) {
             if (--D_00874448 == 0) {

@@ -37,13 +37,13 @@ public:
     CC_003783C0();
 };
 struct CC_002F36C0 { char pad[0x30]; CC_002F36C0(); };
-class C_0086E8E0 : public CC_003783C0 {
+class clsBossEggDragoonIce : public CC_003783C0 {
 public:
     char p4C[0xE70 - 0x4C]; s32 uE70; char pE74[0xC]; CC_002F36C0 mE80; s32 uEB0; s32 uEB4; s32 uEB8; s32 uEBC;
     s32 uEC0; s32 uEC4; s32 uEC8; s32 uECC; u8 uED0;
-    C_0086E8E0(s32 a);
+    clsBossEggDragoonIce(s32 a);
 };
-C_0086E8E0::C_0086E8E0(s32 a) : uE70(0), uEB0(-1), uEB4(a), uEB8(0), uEC0(0), uEC4(0), uEC8(-1), uECC(-1), uED0(0) {
+clsBossEggDragoonIce::clsBossEggDragoonIce(s32 a) : uE70(0), uEB0(-1), uEB4(a), uEB8(0), uEC0(0), uEC4(0), uEC8(-1), uECC(-1), uED0(0) {
     func_00109F00(Mgr1(), 1, (UnkB2_009964E0*)this);
     func_00996780(this);
 }

@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_37fa700f_164.cpp",
  "template_sha256": "b5dbdc8df3516bdf3f3d35ae35b7dbe0117fd5010a1016aade8510632ba6e7d7",
  "generated_source": "src/families/w1_a2_37fa700f_164.cpp",
- "generated_source_sha256": "05e656e233b45342ab793877552ab446b4bc1467cceec47ba68e0b45df0d9d0d",
+ "generated_source_sha256": "9f86edbe942c9c18ba0f6d05d50dc37e745d59d6122ce4ef179c4ac623971d69",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -113,7 +113,7 @@
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008E5D80",
    "size": 164,
-   "symbol": "__dt__10C_00862CB0Fv",
+   "symbol": "__dt__31EnmSpinnerBase_CStateMoveWanderFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -123,18 +123,19 @@
     "__dt__11CD_008CF010Fv": "0x008CF010",
     "__dt__11CD_008E5B10Fv": "0x008E5B10",
     "__vt__10C_008621F8": "0x008621F8",
-    "__vt__10C_00862CB0": "0x00862CB0",
-    "__vt__10C_00862D30": "0x00862D30"
+    "__vt__25EnmSpinnerBase_CStateMove": "0x00862D30",
+    "__vt__31EnmSpinnerBase_CStateMoveWander": "0x00862CB0"
    },
    "original_bytes_sha256": "0006ad2c3bcefe78d58e0467c210157830d45fa293b7a03cd18214b1f665404c",
    "compiled_function_sha256": "600ce5b94f0921117391da1ea8c0c9e913c51f4ddb8273260f8e3366a198a6bd",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00862CB0Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008E5E30",
    "size": 164,
-   "symbol": "__dt__10C_00862CF0Fv",
+   "symbol": "__dt__32EnmSpinnerBase_CStateMove2PointsFv",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -144,14 +145,16 @@
     "__dt__11CD_008CF010Fv": "0x008CF010",
     "__dt__11CD_008E5B10Fv": "0x008E5B10",
     "__vt__10C_008621F8": "0x008621F8",
-    "__vt__10C_00862CF0": "0x00862CF0",
-    "__vt__10C_00862D30": "0x00862D30"
+    "__vt__25EnmSpinnerBase_CStateMove": "0x00862D30",
+    "__vt__32EnmSpinnerBase_CStateMove2Points": "0x00862CF0"
    },
    "original_bytes_sha256": "d6e6b5937f4ed9263a2ac966329793d7198a374439410f9aa4bf8d8f0a78b65c",
    "compiled_function_sha256": "712b9e7f1aa77f356aab8b9b5be965f708f0e6a38c8f8700d60474c8bee37884",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00862CF0Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

@@ -69,10 +69,10 @@ CNutsEvil::CNutsEvil() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008D0890 (52 bytes) */
 #if FAMILY_INSTANCE == 3
-// Family template: MW C++ default constructor of C_008620D0 (vtable 008620D0, vptr at +8) whose base CC_002A34D0 (8 bytes of
+// Family template: MW C++ default constructor of EnmEggTyphoon_CEggTyphoonParam (vtable 008620D0, vptr at +8) whose base CC_002A34D0 (8 bytes of
 // data before its vptr) has an out-of-line default constructor at 002A34D0; stores its vtable and returns this.
 // Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_008620D0Fv
+// SYMBOL: __ct__30EnmEggTyphoon_CEggTyphoonParamFv
 #include "common.h"
 #ifndef DEF_CC_002A34D0
 #define DEF_CC_002A34D0
@@ -82,19 +82,19 @@ struct CC_002A34D0 {
     virtual ~CC_002A34D0();
 };
 #endif
-struct C_008620D0 : CC_002A34D0 {
-    C_008620D0();
-    virtual ~C_008620D0();
+struct EnmEggTyphoon_CEggTyphoonParam : CC_002A34D0 {
+    EnmEggTyphoon_CEggTyphoonParam();
+    virtual ~EnmEggTyphoon_CEggTyphoonParam();
 };
-C_008620D0::C_008620D0() {}
+EnmEggTyphoon_CEggTyphoonParam::EnmEggTyphoon_CEggTyphoonParam() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008DD380 (52 bytes) */
 #if FAMILY_INSTANCE == 4
-// Family template: MW C++ default constructor of C_00866A48 (vtable 00866A48, vptr at +8) whose base CC_002A34D0 (8 bytes of
+// Family template: MW C++ default constructor of CNutsNightmare (vtable 00866A48, vptr at +8) whose base CC_002A34D0 (8 bytes of
 // data before its vptr) has an out-of-line default constructor at 002A34D0; stores its vtable and returns this.
 // Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_00866A48Fv
+// SYMBOL: __ct__14CNutsNightmareFv
 #include "common.h"
 #ifndef DEF_CC_002A34D0
 #define DEF_CC_002A34D0
@@ -104,19 +104,19 @@ struct CC_002A34D0 {
     virtual ~CC_002A34D0();
 };
 #endif
-struct C_00866A48 : CC_002A34D0 {
-    C_00866A48();
-    virtual ~C_00866A48();
+struct CNutsNightmare : CC_002A34D0 {
+    CNutsNightmare();
+    virtual ~CNutsNightmare();
 };
-C_00866A48::C_00866A48() {}
+CNutsNightmare::CNutsNightmare() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008E36F0 (52 bytes) */
 #if FAMILY_INSTANCE == 5
-// Family template: MW C++ default constructor of C_00866D00 (vtable 00866D00, vptr at +8) whose base CC_002A34D0 (8 bytes of
+// Family template: MW C++ default constructor of CNutsDarkFloat (vtable 00866D00, vptr at +8) whose base CC_002A34D0 (8 bytes of
 // data before its vptr) has an out-of-line default constructor at 002A34D0; stores its vtable and returns this.
 // Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_00866D00Fv
+// SYMBOL: __ct__14CNutsDarkFloatFv
 #include "common.h"
 #ifndef DEF_CC_002A34D0
 #define DEF_CC_002A34D0
@@ -126,19 +126,19 @@ struct CC_002A34D0 {
     virtual ~CC_002A34D0();
 };
 #endif
-struct C_00866D00 : CC_002A34D0 {
-    C_00866D00();
-    virtual ~C_00866D00();
+struct CNutsDarkFloat : CC_002A34D0 {
+    CNutsDarkFloat();
+    virtual ~CNutsDarkFloat();
 };
-C_00866D00::C_00866D00() {}
+CNutsDarkFloat::CNutsDarkFloat() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008EE100 (52 bytes) */
 #if FAMILY_INSTANCE == 6
-// Family template: MW C++ default constructor of C_008672D0 (vtable 008672D0, vptr at +8) whose base CC_002A34D0 (8 bytes of
+// Family template: MW C++ default constructor of CNutsDarkFloatCannon (vtable 008672D0, vptr at +8) whose base CC_002A34D0 (8 bytes of
 // data before its vptr) has an out-of-line default constructor at 002A34D0; stores its vtable and returns this.
 // Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_008672D0Fv
+// SYMBOL: __ct__20CNutsDarkFloatCannonFv
 #include "common.h"
 #ifndef DEF_CC_002A34D0
 #define DEF_CC_002A34D0
@@ -148,19 +148,19 @@ struct CC_002A34D0 {
     virtual ~CC_002A34D0();
 };
 #endif
-struct C_008672D0 : CC_002A34D0 {
-    C_008672D0();
-    virtual ~C_008672D0();
+struct CNutsDarkFloatCannon : CC_002A34D0 {
+    CNutsDarkFloatCannon();
+    virtual ~CNutsDarkFloatCannon();
 };
-C_008672D0::C_008672D0() {}
+CNutsDarkFloatCannon::CNutsDarkFloatCannon() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00904030 (52 bytes) */
 #if FAMILY_INSTANCE == 7
-// Family template: MW C++ default constructor of C_00867DF0 (vtable 00867DF0, vptr at +8) whose base CC_002A34D0 (8 bytes of
+// Family template: MW C++ default constructor of CNutsThunderFloat (vtable 00867DF0, vptr at +8) whose base CC_002A34D0 (8 bytes of
 // data before its vptr) has an out-of-line default constructor at 002A34D0; stores its vtable and returns this.
 // Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_00867DF0Fv
+// SYMBOL: __ct__17CNutsThunderFloatFv
 #include "common.h"
 #ifndef DEF_CC_002A34D0
 #define DEF_CC_002A34D0
@@ -170,19 +170,19 @@ struct CC_002A34D0 {
     virtual ~CC_002A34D0();
 };
 #endif
-struct C_00867DF0 : CC_002A34D0 {
-    C_00867DF0();
-    virtual ~C_00867DF0();
+struct CNutsThunderFloat : CC_002A34D0 {
+    CNutsThunderFloat();
+    virtual ~CNutsThunderFloat();
 };
-C_00867DF0::C_00867DF0() {}
+CNutsThunderFloat::CNutsThunderFloat() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0090F220 (52 bytes) */
 #if FAMILY_INSTANCE == 8
-// Family template: MW C++ default constructor of C_008684E0 (vtable 008684E0, vptr at +8) whose base CC_002A34D0 (8 bytes of
+// Family template: MW C++ default constructor of CNutsBigMother (vtable 008684E0, vptr at +8) whose base CC_002A34D0 (8 bytes of
 // data before its vptr) has an out-of-line default constructor at 002A34D0; stores its vtable and returns this.
 // Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_008684E0Fv
+// SYMBOL: __ct__14CNutsBigMotherFv
 #include "common.h"
 #ifndef DEF_CC_002A34D0
 #define DEF_CC_002A34D0
@@ -192,19 +192,19 @@ struct CC_002A34D0 {
     virtual ~CC_002A34D0();
 };
 #endif
-struct C_008684E0 : CC_002A34D0 {
-    C_008684E0();
-    virtual ~C_008684E0();
+struct CNutsBigMother : CC_002A34D0 {
+    CNutsBigMother();
+    virtual ~CNutsBigMother();
 };
-C_008684E0::C_008684E0() {}
+CNutsBigMother::CNutsBigMother() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0091A4A0 (52 bytes) */
 #if FAMILY_INSTANCE == 9
-// Family template: MW C++ default constructor of C_008689E0 (vtable 008689E0, vptr at +8) whose base CC_002A34D0 (8 bytes of
+// Family template: MW C++ default constructor of CNutsTitan (vtable 008689E0, vptr at +8) whose base CC_002A34D0 (8 bytes of
 // data before its vptr) has an out-of-line default constructor at 002A34D0; stores its vtable and returns this.
 // Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_008689E0Fv
+// SYMBOL: __ct__10CNutsTitanFv
 #include "common.h"
 #ifndef DEF_CC_002A34D0
 #define DEF_CC_002A34D0
@@ -214,19 +214,19 @@ struct CC_002A34D0 {
     virtual ~CC_002A34D0();
 };
 #endif
-struct C_008689E0 : CC_002A34D0 {
-    C_008689E0();
-    virtual ~C_008689E0();
+struct CNutsTitan : CC_002A34D0 {
+    CNutsTitan();
+    virtual ~CNutsTitan();
 };
-C_008689E0::C_008689E0() {}
+CNutsTitan::CNutsTitan() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00923280 (52 bytes) */
 #if FAMILY_INSTANCE == 10
-// Family template: MW C++ default constructor of C_00868E00 (vtable 00868E00, vptr at +8) whose base CC_002A34D0 (8 bytes of
+// Family template: MW C++ default constructor of CNutsCureMaster (vtable 00868E00, vptr at +8) whose base CC_002A34D0 (8 bytes of
 // data before its vptr) has an out-of-line default constructor at 002A34D0; stores its vtable and returns this.
 // Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_00868E00Fv
+// SYMBOL: __ct__15CNutsCureMasterFv
 #include "common.h"
 #ifndef DEF_CC_002A34D0
 #define DEF_CC_002A34D0
@@ -236,19 +236,19 @@ struct CC_002A34D0 {
     virtual ~CC_002A34D0();
 };
 #endif
-struct C_00868E00 : CC_002A34D0 {
-    C_00868E00();
-    virtual ~C_00868E00();
+struct CNutsCureMaster : CC_002A34D0 {
+    CNutsCureMaster();
+    virtual ~CNutsCureMaster();
 };
-C_00868E00::C_00868E00() {}
+CNutsCureMaster::CNutsCureMaster() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009289F0 (52 bytes) */
 #if FAMILY_INSTANCE == 11
-// Family template: MW C++ default constructor of C_00869170 (vtable 00869170, vptr at +8) whose base CC_002A34D0 (8 bytes of
+// Family template: MW C++ default constructor of CNutsSpookyMaster (vtable 00869170, vptr at +8) whose base CC_002A34D0 (8 bytes of
 // data before its vptr) has an out-of-line default constructor at 002A34D0; stores its vtable and returns this.
 // Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_00869170Fv
+// SYMBOL: __ct__17CNutsSpookyMasterFv
 #include "common.h"
 #ifndef DEF_CC_002A34D0
 #define DEF_CC_002A34D0
@@ -258,19 +258,19 @@ struct CC_002A34D0 {
     virtual ~CC_002A34D0();
 };
 #endif
-struct C_00869170 : CC_002A34D0 {
-    C_00869170();
-    virtual ~C_00869170();
+struct CNutsSpookyMaster : CC_002A34D0 {
+    CNutsSpookyMaster();
+    virtual ~CNutsSpookyMaster();
 };
-C_00869170::C_00869170() {}
+CNutsSpookyMaster::CNutsSpookyMaster() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0092F460 (52 bytes) */
 #if FAMILY_INSTANCE == 12
-// Family template: MW C++ default constructor of C_00869530 (vtable 00869530, vptr at +8) whose base CC_002A34D0 (8 bytes of
+// Family template: MW C++ default constructor of CNutsFireMaster (vtable 00869530, vptr at +8) whose base CC_002A34D0 (8 bytes of
 // data before its vptr) has an out-of-line default constructor at 002A34D0; stores its vtable and returns this.
 // Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_00869530Fv
+// SYMBOL: __ct__15CNutsFireMasterFv
 #include "common.h"
 #ifndef DEF_CC_002A34D0
 #define DEF_CC_002A34D0
@@ -280,19 +280,19 @@ struct CC_002A34D0 {
     virtual ~CC_002A34D0();
 };
 #endif
-struct C_00869530 : CC_002A34D0 {
-    C_00869530();
-    virtual ~C_00869530();
+struct CNutsFireMaster : CC_002A34D0 {
+    CNutsFireMaster();
+    virtual ~CNutsFireMaster();
 };
-C_00869530::C_00869530() {}
+CNutsFireMaster::CNutsFireMaster() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00935120 (52 bytes) */
 #if FAMILY_INSTANCE == 13
-// Family template: MW C++ default constructor of C_008698B0 (vtable 008698B0, vptr at +8) whose base CC_002A34D0 (8 bytes of
+// Family template: MW C++ default constructor of CNutsThunderMaster (vtable 008698B0, vptr at +8) whose base CC_002A34D0 (8 bytes of
 // data before its vptr) has an out-of-line default constructor at 002A34D0; stores its vtable and returns this.
 // Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_008698B0Fv
+// SYMBOL: __ct__18CNutsThunderMasterFv
 #include "common.h"
 #ifndef DEF_CC_002A34D0
 #define DEF_CC_002A34D0
@@ -302,19 +302,19 @@ struct CC_002A34D0 {
     virtual ~CC_002A34D0();
 };
 #endif
-struct C_008698B0 : CC_002A34D0 {
-    C_008698B0();
-    virtual ~C_008698B0();
+struct CNutsThunderMaster : CC_002A34D0 {
+    CNutsThunderMaster();
+    virtual ~CNutsThunderMaster();
 };
-C_008698B0::C_008698B0() {}
+CNutsThunderMaster::CNutsThunderMaster() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009419E0 (52 bytes) */
 #if FAMILY_INSTANCE == 14
-// Family template: MW C++ default constructor of C_00869F50 (vtable 00869F50, vptr at +8) whose base CC_002A34D0 (8 bytes of
+// Family template: MW C++ default constructor of EnmEggTyphoonNight_CEggTyphoonParam (vtable 00869F50, vptr at +8) whose base CC_002A34D0 (8 bytes of
 // data before its vptr) has an out-of-line default constructor at 002A34D0; stores its vtable and returns this.
 // Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_00869F50Fv
+// SYMBOL: __ct__35EnmEggTyphoonNight_CEggTyphoonParamFv
 #include "common.h"
 #ifndef DEF_CC_002A34D0
 #define DEF_CC_002A34D0
@@ -324,19 +324,19 @@ struct CC_002A34D0 {
     virtual ~CC_002A34D0();
 };
 #endif
-struct C_00869F50 : CC_002A34D0 {
-    C_00869F50();
-    virtual ~C_00869F50();
+struct EnmEggTyphoonNight_CEggTyphoonParam : CC_002A34D0 {
+    EnmEggTyphoonNight_CEggTyphoonParam();
+    virtual ~EnmEggTyphoonNight_CEggTyphoonParam();
 };
-C_00869F50::C_00869F50() {}
+EnmEggTyphoonNight_CEggTyphoonParam::EnmEggTyphoonNight_CEggTyphoonParam() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00971330 (52 bytes) */
 #if FAMILY_INSTANCE == 15
-// Family template: MW C++ default constructor of C_0086B990 (vtable 0086B990, vptr at +8) whose base CC_002A34D0 (8 bytes of
+// Family template: MW C++ default constructor of CNutsSpooky (vtable 0086B990, vptr at +8) whose base CC_002A34D0 (8 bytes of
 // data before its vptr) has an out-of-line default constructor at 002A34D0; stores its vtable and returns this.
 // Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_0086B990Fv
+// SYMBOL: __ct__11CNutsSpookyFv
 #include "common.h"
 #ifndef DEF_CC_002A34D0
 #define DEF_CC_002A34D0
@@ -346,9 +346,9 @@ struct CC_002A34D0 {
     virtual ~CC_002A34D0();
 };
 #endif
-struct C_0086B990 : CC_002A34D0 {
-    C_0086B990();
-    virtual ~C_0086B990();
+struct CNutsSpooky : CC_002A34D0 {
+    CNutsSpooky();
+    virtual ~CNutsSpooky();
 };
-C_0086B990::C_0086B990() {}
+CNutsSpooky::CNutsSpooky() {}
 #endif

@@ -20,17 +20,17 @@ struct Arr { char b[32 * 0x1D0]; Arr() { __construct_array(this, (void*)func_009
 class CC_000FD090 { public: char b[0x18]; s32 n; char b2[0x2C - 0x1C]; CC_000FD090(); };
 class CC_000D2930 { public: char b[0x2C]; CC_000D2930(); };
 class CC_000DA100 { public: char b[0x18]; CC_000DA100(); };
-class C_0086F5B0 : public CC_000E4520 {
+class CDarkGaiaSecondShotOrb : public CC_000E4520 {
 public:
     Arr arr;
     CC_000FD090 m1;
     CC_000D2930 m2;
     CC_000DA100 m3;
     C_0086F090 v;
-    C_0086F5B0(s32 a, void* p);
+    CDarkGaiaSecondShotOrb(s32 a, void* p);
     virtual void v0();
 };
-C_0086F5B0::C_0086F5B0(s32 a, void* p) : CC_000E4520(a) {
+CDarkGaiaSecondShotOrb::CDarkGaiaSecondShotOrb(s32 a, void* p) : CC_000E4520(a) {
     x0 = D_00872B98;
     D_00874480 = this;
     if (D_00872CE8) {

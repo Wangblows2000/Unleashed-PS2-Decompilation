@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_fa6e9380_212.cpp",
  "template_sha256": "4abcaf238902f0289ebe1b37d40ac0d33c75f971eea266ad057de3f441101afa",
  "generated_source": "src/families/w1_a2_fa6e9380_212.cpp",
- "generated_source_sha256": "a23cebb16570462f7b0b53f3c8e657ed8598086165524faa792c5d851a61cd51",
+ "generated_source_sha256": "17a5461b8ba3c6d5590a7c09c9d33503739586a761cb3692ef520a79daba623b",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -263,7 +263,7 @@
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x008E2A00",
    "size": 212,
-   "symbol": "__dt__10C_00866B20Fv",
+   "symbol": "__dt__37EnmDarkFloatNormal_CStateFindMoveJumpFv",
    "instance": 2,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -272,8 +272,8 @@
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008E2AE0Fv": "0x008E2AE0",
     "__vt__10C_00866548": "0x00866548",
-    "__vt__10C_00866B20": "0x00866B20",
-    "__vt__10C_00866B50": "0x00866B50"
+    "__vt__37EnmDarkFloatNormal_CStateFindMoveJump": "0x00866B20",
+    "__vt__39CStateMachine_EnmDarkFloatNormal_CState": "0x00866B50"
    },
    "original_bytes_sha256": "1450d56cf5c846d4e56b157b1ce8f8f8414af5f2b444daf362a231fd0a430fa4",
    "compiled_function_sha256": "fce33021312d88115247dff96f73c31523bcac695f9647c6939c32881bc7b1ee",
@@ -284,7 +284,7 @@
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x008E7440",
    "size": 212,
-   "symbol": "__dt__10C_008670C0Fv",
+   "symbol": "__dt__37EnmDarkFloatCannon_CStateFindMoveJumpFv",
    "instance": 3,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -293,8 +293,8 @@
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008E2AE0Fv": "0x008E2AE0",
     "__vt__10C_00866548": "0x00866548",
-    "__vt__10C_00866F90": "0x00866F90",
-    "__vt__10C_008670C0": "0x008670C0"
+    "__vt__37EnmDarkFloatCannon_CStateFindMoveJump": "0x008670C0",
+    "__vt__39CStateMachine_EnmDarkFloatCannon_CState": "0x00866F90"
    },
    "original_bytes_sha256": "83bc9f26f0c2c08526c15800977e6c1a8a0b913c8aaa07ecc7d96b6194bacb56",
    "compiled_function_sha256": "fce33021312d88115247dff96f73c31523bcac695f9647c6939c32881bc7b1ee",
@@ -305,7 +305,7 @@
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x008F3440",
    "size": 212,
-   "symbol": "__dt__10C_008677C0Fv",
+   "symbol": "__dt__31EnmKillerBee_CStateFindMoveJumpFv",
    "instance": 4,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -314,8 +314,8 @@
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008E2AE0Fv": "0x008E2AE0",
     "__vt__10C_00866548": "0x00866548",
-    "__vt__10C_008675B0": "0x008675B0",
-    "__vt__10C_008677C0": "0x008677C0"
+    "__vt__31EnmKillerBee_CStateFindMoveJump": "0x008677C0",
+    "__vt__33CStateMachine_EnmKillerBee_CState": "0x008675B0"
    },
    "original_bytes_sha256": "747f137272013c1331f321ac3d37ec32a0d1b672e1c53be6f4c5157fee164cc2",
    "compiled_function_sha256": "fce33021312d88115247dff96f73c31523bcac695f9647c6939c32881bc7b1ee",
@@ -326,7 +326,7 @@
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x008FE1C0",
    "size": 212,
-   "symbol": "__dt__10C_00867BE0Fv",
+   "symbol": "__dt__34EnmThunderFloat_CStateFindMoveJumpFv",
    "instance": 5,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -335,8 +335,8 @@
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008E2AE0Fv": "0x008E2AE0",
     "__vt__10C_00866548": "0x00866548",
-    "__vt__10C_00867AE0": "0x00867AE0",
-    "__vt__10C_00867BE0": "0x00867BE0"
+    "__vt__34EnmThunderFloat_CStateFindMoveJump": "0x00867BE0",
+    "__vt__36CStateMachine_EnmThunderFloat_CState": "0x00867AE0"
    },
    "original_bytes_sha256": "e0f0759c367d2da60009b337f9a1c21ea12985c5574f5d640403539bacbd4917",
    "compiled_function_sha256": "fce33021312d88115247dff96f73c31523bcac695f9647c6939c32881bc7b1ee",

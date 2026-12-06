@@ -7,7 +7,7 @@
 // Classes are placeholders named C_<vtable address> (inline destructors) or CD_<destructor address> (out of
 // line). Member offsets are @N@ integers; member sizes are unknown and modelled with u8 padding.
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
-// SYMBOL: __dt__10C_00865500Fv
+// SYMBOL: __dt__28EnmBigChaser_CBigChaserParamFv
 #include "common.h"
 extern "C" void func_00926F80(void* self);
 #ifndef DEF_CD_002A34F0
@@ -55,8 +55,8 @@ struct C_008621F8 {
     virtual ~C_008621F8() {}
 };
 #endif
-struct C_00865500 : CD_002A34F0 {
-    virtual ~C_00865500();
+struct EnmBigChaser_CBigChaserParam : CD_002A34F0 {
+    virtual ~EnmBigChaser_CBigChaserParam();
 #if 32 - (8 + 4) > 0
     u8 pad0[32 - (8 + 4)];
 #endif
@@ -74,7 +74,7 @@ struct C_00865500 : CD_002A34F0 {
 #endif
     C_008621F8 m4;
 };
-C_00865500::~C_00865500() {
+EnmBigChaser_CBigChaserParam::~EnmBigChaser_CBigChaserParam() {
     func_00926F80(this);
 }
 #endif

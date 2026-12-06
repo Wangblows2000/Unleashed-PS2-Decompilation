@@ -15,33 +15,33 @@ struct C_0086F800 {
     virtual ~C_0086F800();
 };
 extern "C" void func_0010C250(void* list, long key, C_0086F800* obj);
-struct C_0086F7F0 : C_0086F800 {
+struct CMessageProcess_CMessageCallImp_BossDarkGaiaFirst_Message_MsgDamage : C_0086F800 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086F7F0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086F7F0();
+    CMessageProcess_CMessageCallImp_BossDarkGaiaFirst_Message_MsgDamage(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossDarkGaiaFirst_Message_MsgDamage();
 };
-struct C_0086F7E0 : C_0086F800 {
+struct CMessageProcess_CMessageCallImp_BossDarkGaiaFirst_Message_MsgHitEventCollision : C_0086F800 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086F7E0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086F7E0();
+    CMessageProcess_CMessageCallImp_BossDarkGaiaFirst_Message_MsgHitEventCollision(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossDarkGaiaFirst_Message_MsgHitEventCollision();
 };
-struct C_0086F7D0 : C_0086F800 {
+struct CMessageProcess_CMessageCallImp_BossDarkGaiaFirst_Message_MsgGetDamageInfo : C_0086F800 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086F7D0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086F7D0();
+    CMessageProcess_CMessageCallImp_BossDarkGaiaFirst_Message_MsgGetDamageInfo(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossDarkGaiaFirst_Message_MsgGetDamageInfo();
 };
-struct C_0086F7C0 : C_0086F800 {
+struct CMessageProcess_CMessageCallImp_BossDarkGaiaFirst_Message_MsgDamageSuccess : C_0086F800 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086F7C0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086F7C0();
+    CMessageProcess_CMessageCallImp_BossDarkGaiaFirst_Message_MsgDamageSuccess(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossDarkGaiaFirst_Message_MsgDamageSuccess();
 };
 extern "C" {
 extern UnkVec3Arr D_0098DD80;
@@ -56,18 +56,18 @@ extern u8 D_0098E228[];
 extern "C" void func_00983CF0(void* self, void* list) {
     {
         UnkKeyFromAddr k(D_0098E138);
-        func_0010C250(list, k.v, new C_0086F7F0(D_0098DD80));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossDarkGaiaFirst_Message_MsgDamage(D_0098DD80));
     }
     {
         UnkKeyFromAddr k(D_0098E178);
-        func_0010C250(list, k.v, new C_0086F7E0(D_0098DD90));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossDarkGaiaFirst_Message_MsgHitEventCollision(D_0098DD90));
     }
     {
         UnkKeyFromAddr k(D_0098E1E8);
-        func_0010C250(list, k.v, new C_0086F7D0(D_0098DDA0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossDarkGaiaFirst_Message_MsgGetDamageInfo(D_0098DDA0));
     }
     {
         UnkKeyFromAddr k(D_0098E228);
-        func_0010C250(list, k.v, new C_0086F7C0(D_0098DDB0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossDarkGaiaFirst_Message_MsgDamageSuccess(D_0098DDB0));
     }
 }

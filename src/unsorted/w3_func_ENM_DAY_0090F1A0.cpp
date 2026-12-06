@@ -15,40 +15,40 @@ struct C_00862240 {
     virtual ~C_00862240();
 };
 extern "C" void func_0010C250(void* list, long key, C_00862240* obj);
-struct C_00865250 : C_00862240 {
+struct CMessageProcess_CMessageCallImp_EnmAirChaser_Message_MsgGetPosition : C_00862240 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00865250(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00865250();
+    CMessageProcess_CMessageCallImp_EnmAirChaser_Message_MsgGetPosition(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmAirChaser_Message_MsgGetPosition();
 };
-struct C_00865240 : C_00862240 {
+struct CMessageProcess_CMessageCallImp_EnmAirChaser_Message_MsgDamage : C_00862240 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00865240(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00865240();
+    CMessageProcess_CMessageCallImp_EnmAirChaser_Message_MsgDamage(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmAirChaser_Message_MsgDamage();
 };
-struct C_00865230 : C_00862240 {
+struct CMessageProcess_CMessageCallImp_EnmAirChaser_Message_MsgGetHomingAttackPriority : C_00862240 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00865230(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00865230();
+    CMessageProcess_CMessageCallImp_EnmAirChaser_Message_MsgGetHomingAttackPriority(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmAirChaser_Message_MsgGetHomingAttackPriority();
 };
-struct C_00865220 : C_00862240 {
+struct CMessageProcess_CMessageCallImp_EnmAirChaser_Message_MsgGetHomingAttackPosition : C_00862240 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00865220(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00865220();
+    CMessageProcess_CMessageCallImp_EnmAirChaser_Message_MsgGetHomingAttackPosition(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmAirChaser_Message_MsgGetHomingAttackPosition();
 };
-struct C_00865210 : C_00862240 {
+struct CMessageProcess_CMessageCallImp_EnmAirChaser_Message_MsgDecideHomingAttackTarget : C_00862240 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00865210(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00865210();
+    CMessageProcess_CMessageCallImp_EnmAirChaser_Message_MsgDecideHomingAttackTarget(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmAirChaser_Message_MsgDecideHomingAttackTarget();
 };
 extern "C" {
 extern UnkVec3Arr D_0093BFA8;
@@ -65,22 +65,22 @@ extern u8 D_00943E08[];
 extern "C" void func_0090F1A0(void* self, void* list) {
     {
         UnkKeyFromAddr k(D_0093CF78);
-        func_0010C250(list, k.v, new C_00865250(D_0093BFA8));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmAirChaser_Message_MsgGetPosition(D_0093BFA8));
     }
     {
         UnkKeyFromAddr k(D_0093C338);
-        func_0010C250(list, k.v, new C_00865240(D_0093BFB8));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmAirChaser_Message_MsgDamage(D_0093BFB8));
     }
     {
         UnkKeyFromAddr k(D_0093C3B8);
-        func_0010C250(list, k.v, new C_00865230(D_0093BFC8));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmAirChaser_Message_MsgGetHomingAttackPriority(D_0093BFC8));
     }
     {
         UnkKeyFromAddr k(D_0093C408);
-        func_0010C250(list, k.v, new C_00865220(D_0093BFD8));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmAirChaser_Message_MsgGetHomingAttackPosition(D_0093BFD8));
     }
     {
         UnkKeyFromAddr k(D_00943E08);
-        func_0010C250(list, k.v, new C_00865210(D_0093BFE8));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmAirChaser_Message_MsgDecideHomingAttackTarget(D_0093BFE8));
     }
 }

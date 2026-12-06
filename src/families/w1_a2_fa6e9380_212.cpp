@@ -184,7 +184,7 @@ EnmBraveHeart_CStateFindMoveJump::~EnmBraveHeart_CStateFindMoveJump() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00866B20Fv
+// SYMBOL: __dt__37EnmDarkFloatNormal_CStateFindMoveJumpFv
 #include "common.h"
 #ifndef DEF_CD_008E2AE0
 #define DEF_CD_008E2AE0
@@ -197,11 +197,11 @@ struct CD_008E2AE0 {
 #endif
 #ifndef DEF_C_00866B50
 #define DEF_C_00866B50
-struct C_00866B50 : CD_008E2AE0 {
+struct CStateMachine_EnmDarkFloatNormal_CState : CD_008E2AE0 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_00866B50() {}
+    virtual ~CStateMachine_EnmDarkFloatNormal_CState() {}
 };
 #endif
 #ifndef DEF_C_00866548
@@ -242,8 +242,8 @@ struct C_00866548 {
 #endif
 #ifndef DEF_C_00866B20
 #define DEF_C_00866B20
-struct C_00866B20 : C_00866B50 {
-    virtual ~C_00866B20();
+struct EnmDarkFloatNormal_CStateFindMoveJump : CStateMachine_EnmDarkFloatNormal_CState {
+    virtual ~EnmDarkFloatNormal_CStateFindMoveJump();
 #if (112) - (0 + 4) > 0
     u8 pad2[(112) - (0 + 4)];
 #endif
@@ -262,7 +262,7 @@ struct C_00866B20 : C_00866B50 {
     C_00866548 m1;
 };
 #endif
-C_00866B20::~C_00866B20() {}
+EnmDarkFloatNormal_CStateFindMoveJump::~EnmDarkFloatNormal_CStateFindMoveJump() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008E7440 (212 bytes) */
@@ -272,7 +272,7 @@ C_00866B20::~C_00866B20() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_008670C0Fv
+// SYMBOL: __dt__37EnmDarkFloatCannon_CStateFindMoveJumpFv
 #include "common.h"
 #ifndef DEF_CD_008E2AE0
 #define DEF_CD_008E2AE0
@@ -285,11 +285,11 @@ struct CD_008E2AE0 {
 #endif
 #ifndef DEF_C_00866F90
 #define DEF_C_00866F90
-struct C_00866F90 : CD_008E2AE0 {
+struct CStateMachine_EnmDarkFloatCannon_CState : CD_008E2AE0 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_00866F90() {}
+    virtual ~CStateMachine_EnmDarkFloatCannon_CState() {}
 };
 #endif
 #ifndef DEF_C_00866548
@@ -330,8 +330,8 @@ struct C_00866548 {
 #endif
 #ifndef DEF_C_008670C0
 #define DEF_C_008670C0
-struct C_008670C0 : C_00866F90 {
-    virtual ~C_008670C0();
+struct EnmDarkFloatCannon_CStateFindMoveJump : CStateMachine_EnmDarkFloatCannon_CState {
+    virtual ~EnmDarkFloatCannon_CStateFindMoveJump();
 #if (112) - (0 + 4) > 0
     u8 pad2[(112) - (0 + 4)];
 #endif
@@ -350,7 +350,7 @@ struct C_008670C0 : C_00866F90 {
     C_00866548 m1;
 };
 #endif
-C_008670C0::~C_008670C0() {}
+EnmDarkFloatCannon_CStateFindMoveJump::~EnmDarkFloatCannon_CStateFindMoveJump() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008F3440 (212 bytes) */
@@ -360,7 +360,7 @@ C_008670C0::~C_008670C0() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_008677C0Fv
+// SYMBOL: __dt__31EnmKillerBee_CStateFindMoveJumpFv
 #include "common.h"
 #ifndef DEF_CD_008E2AE0
 #define DEF_CD_008E2AE0
@@ -373,11 +373,11 @@ struct CD_008E2AE0 {
 #endif
 #ifndef DEF_C_008675B0
 #define DEF_C_008675B0
-struct C_008675B0 : CD_008E2AE0 {
+struct CStateMachine_EnmKillerBee_CState : CD_008E2AE0 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_008675B0() {}
+    virtual ~CStateMachine_EnmKillerBee_CState() {}
 };
 #endif
 #ifndef DEF_C_00866548
@@ -418,8 +418,8 @@ struct C_00866548 {
 #endif
 #ifndef DEF_C_008677C0
 #define DEF_C_008677C0
-struct C_008677C0 : C_008675B0 {
-    virtual ~C_008677C0();
+struct EnmKillerBee_CStateFindMoveJump : CStateMachine_EnmKillerBee_CState {
+    virtual ~EnmKillerBee_CStateFindMoveJump();
 #if (112) - (0 + 4) > 0
     u8 pad2[(112) - (0 + 4)];
 #endif
@@ -438,7 +438,7 @@ struct C_008677C0 : C_008675B0 {
     C_00866548 m1;
 };
 #endif
-C_008677C0::~C_008677C0() {}
+EnmKillerBee_CStateFindMoveJump::~EnmKillerBee_CStateFindMoveJump() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008FE1C0 (212 bytes) */
@@ -448,7 +448,7 @@ C_008677C0::~C_008677C0() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00867BE0Fv
+// SYMBOL: __dt__34EnmThunderFloat_CStateFindMoveJumpFv
 #include "common.h"
 #ifndef DEF_CD_008E2AE0
 #define DEF_CD_008E2AE0
@@ -461,11 +461,11 @@ struct CD_008E2AE0 {
 #endif
 #ifndef DEF_C_00867AE0
 #define DEF_C_00867AE0
-struct C_00867AE0 : CD_008E2AE0 {
+struct CStateMachine_EnmThunderFloat_CState : CD_008E2AE0 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_00867AE0() {}
+    virtual ~CStateMachine_EnmThunderFloat_CState() {}
 };
 #endif
 #ifndef DEF_C_00866548
@@ -506,8 +506,8 @@ struct C_00866548 {
 #endif
 #ifndef DEF_C_00867BE0
 #define DEF_C_00867BE0
-struct C_00867BE0 : C_00867AE0 {
-    virtual ~C_00867BE0();
+struct EnmThunderFloat_CStateFindMoveJump : CStateMachine_EnmThunderFloat_CState {
+    virtual ~EnmThunderFloat_CStateFindMoveJump();
 #if (112) - (0 + 4) > 0
     u8 pad2[(112) - (0 + 4)];
 #endif
@@ -526,5 +526,5 @@ struct C_00867BE0 : C_00867AE0 {
     C_00866548 m1;
 };
 #endif
-C_00867BE0::~C_00867BE0() {}
+EnmThunderFloat_CStateFindMoveJump::~EnmThunderFloat_CStateFindMoveJump() {}
 #endif

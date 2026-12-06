@@ -3,11 +3,11 @@
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090E010 (148 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00864FB0 (vtable 00864FB0) : CD_004174B0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of CEnmEquippedShield (vtable 00864FB0) : CD_004174B0 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: if the owning
 // pointer at +2452 is set, delete it (class CD_002F6F40, non-virtual destructor out of line) and clear it. Member at
 // +2500 of class CD_00388DD0 (out of line, flags -1). Class names are placeholders.
-// SYMBOL: __dt__10C_00864FB0Fv
+// SYMBOL: __dt__18CEnmEquippedShieldFv
 #include "common.h"
 #ifndef DEF_CD_002F6F40
 #define DEF_CD_002F6F40
@@ -46,14 +46,14 @@ struct CD_004174B0 : UnkP_0090E010, UnkQ_0090E010 {
     virtual ~CD_004174B0();
 };
 #endif
-struct C_00864FB0 : CD_004174B0 {
+struct CEnmEquippedShield : CD_004174B0 {
     u8 pad0[2452 - 0x4C];
     CD_002F6F40* p;
     u8 pad1[2500 - 2452 - 4];
     CD_00388DD0 m;
-    virtual ~C_00864FB0();
+    virtual ~CEnmEquippedShield();
 };
-C_00864FB0::~C_00864FB0() {
+CEnmEquippedShield::~CEnmEquippedShield() {
     if (p) {
         delete p;
         p = 0;

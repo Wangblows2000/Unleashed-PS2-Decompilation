@@ -70,7 +70,7 @@ extern "C" void func_001F94D0(C_0086DC28*, f32);
 extern "C" C_0086DC28 func_001F9D00(const M*);
 extern "C" C_0086DC28 func_009865F0(const C_0086DC28&, const C_0086DC28&);
 extern "C" void func_001F9D70(M*, const C_0086DC28*);
-class C_0086E0F0 : public CC_0023ABD0 {
+class BossEggLancerRock : public CC_0023ABD0 {
 public:
     u8 b4C[4]; u8 b50; char p51[3]; s32 w54; H* p58; D5* p5C;
     M m60; s32 wA0;
@@ -80,9 +80,9 @@ public:
     C_0086DC28 v230; const M* w240; s32 w244; s32 w248; char p24C[4];
     C_0086DC28 v250; C_0086DC28 v260; C_0086DC28 v270; C_0086DC28 v280;
     s32 w290; s32 w294;
-    C_0086E0F0(const C_0086DC28& p, const M* m, s32 a, s32 b, s32 c, const C_0086DC28* q);
+    BossEggLancerRock(const C_0086DC28& p, const M* m, s32 a, s32 b, s32 c, const C_0086DC28* q);
 };
-C_0086E0F0::C_0086E0F0(const C_0086DC28& p, const M* m, s32 a, s32 b, s32 c, const C_0086DC28* q)
+BossEggLancerRock::BossEggLancerRock(const C_0086DC28& p, const M* m, s32 a, s32 b, s32 c, const C_0086DC28* q)
     : CC_0023ABD0(func_000E5540(Mgr3(), 7)), b50(0), w54(0), p58(0), p5C(0), m60(D_007C2DE0), wA0(0),
       w228(0), w240(m), w244(a), w248(b), v250(D_007C2DD0), v260(p), v270(D_007C2DD0), v280(D_007C2DD0), w290(c) {
     func_00109F00(Mgr4(), 1, (B2*)this);

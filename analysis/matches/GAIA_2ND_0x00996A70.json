@@ -2,7 +2,7 @@
   "function": "0x00996A70",
   "module": "PS2ROOT/BIN/GAIA_2ND.BIN",
   "size": 32,
-  "symbol": "__ct__10C_0086F480Fv",
+  "symbol": "__ct__13CSSonicFlyCamFv",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -11,7 +11,7 @@
   "reasons": [],
   "symbols": {
     "__vt__10C_0086F070": "0x0086F070",
-    "__vt__10C_0086F480": "0x0086F480"
+    "__vt__13CSSonicFlyCam": "0x0086F480"
   },
   "relocations": [
     {
@@ -27,12 +27,12 @@
     {
       "offset": "0xc",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F480"
+      "symbol": "__vt__13CSSonicFlyCam"
     },
     {
       "offset": "0x10",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F480"
+      "symbol": "__vt__13CSSonicFlyCam"
     }
   ],
   "word_diffs": [
@@ -62,13 +62,13 @@
     "executable_sha256": "2e7fe453d1e08b219a25aa2966cde5c5d3ef58bce877ebbc82a3f013b6683332",
     "original_bytes_sha256": "855961c9e7c0060d3f7ce64512a2b57cd7928de43d14b13290991eba9e1c6499",
     "source": "src/unsorted/w3_func_GAIA_2ND_00996A70.cpp",
-    "source_sha256": "1624c9b02b9f1796abf3b23c2439fa63fda00c1f59bed41c67bc271fa5e4cd5b",
+    "source_sha256": "12b4060e94b0bad73ec77049ebf7080a4813637e62a478dbe2238fb7ba5156d1",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "9112d9424aab4201e18313dbc7d141b542fe1569bf07c2d0c6110f8e8b7ab792",
+    "object_sha256": "c0623445cd86b2f3049bc77d92f8a2683938d530c6d0f9849591713abf5120e2",
     "compiled_function_sha256": "11a7c4ae2549bf85ba9e9162827b29eaf9a3ca24a6ddf5752723e41a40f397a0"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-25"
+  "date": "2026-12-06"
 }

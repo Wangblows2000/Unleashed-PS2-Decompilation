@@ -9,82 +9,82 @@ struct C_00866670 {
     virtual ~C_00866670();
 };
 extern "C" void func_0010C250(void* list, long key, C_00866670* obj);
-struct C_00868B60 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgGetPosition : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00868B60(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00868B60();
+    CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgGetPosition(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgGetPosition();
 };
-struct C_00868B50 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgDamage : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00868B50(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00868B50();
+    CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgDamage(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgDamage();
 };
-struct C_00868B40 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgHitEventCollision : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00868B40(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00868B40();
+    CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgHitEventCollision(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgHitEventCollision();
 };
-struct C_00868B30 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgGetDamageInfo : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00868B30(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00868B30();
+    CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgGetDamageInfo(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgGetDamageInfo();
 };
-struct C_00868B20 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgCanCatching : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00868B20(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00868B20();
+    CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgCanCatching(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgCanCatching();
 };
-struct C_00868B10 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgSetYouAreCatched : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00868B10(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00868B10();
+    CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgSetYouAreCatched(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgSetYouAreCatched();
 };
-struct C_00868B00 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgSetYouAreReleased : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00868B00(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00868B00();
+    CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgSetYouAreReleased(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgSetYouAreReleased();
 };
-struct C_00868AF0 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgSetYouEscaped : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00868AF0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00868AF0();
+    CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgSetYouEscaped(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgSetYouEscaped();
 };
-struct C_00868AE0 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgSetCatchingInfo : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00868AE0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00868AE0();
+    CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgSetCatchingInfo(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgSetCatchingInfo();
 };
-struct C_00868AD0 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgIsFloating : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00868AD0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00868AD0();
+    CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgIsFloating(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgIsFloating();
 };
-struct C_00868AC0 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgDead : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00868AC0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(1) {}
-    virtual ~C_00868AC0();
+    CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgDead(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(1) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgDead();
 };
 extern "C" {
 extern UnkVec3Arr D_00971D90;
@@ -113,46 +113,46 @@ extern u8 D_00972BD8[];
 extern "C" void func_0091B0C0(void* self, void* list) {
     {
         UnkKeyFromAddr k(D_009729C8);
-        func_0010C250(list, k.v, new C_00868B60(D_00971D90));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgGetPosition(D_00971D90));
     }
     {
         UnkKeyFromAddr k(D_00972778);
-        func_0010C250(list, k.v, new C_00868B50(D_00971DA0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgDamage(D_00971DA0));
     }
     {
         UnkKeyFromAddr k(D_00972888);
-        func_0010C250(list, k.v, new C_00868B40(D_00971DB0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgHitEventCollision(D_00971DB0));
     }
     {
         UnkKeyFromAddr k(D_00972AC8);
-        func_0010C250(list, k.v, new C_00868B30(D_00971DC0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgGetDamageInfo(D_00971DC0));
     }
     {
         UnkKeyFromAddr k(D_00972988);
-        func_0010C250(list, k.v, new C_00868B20(D_00971DD0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgCanCatching(D_00971DD0));
     }
     {
         UnkKeyFromAddr k(D_00972A08);
-        func_0010C250(list, k.v, new C_00868B10(D_00971DE0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgSetYouAreCatched(D_00971DE0));
     }
     {
         UnkKeyFromAddr k(D_00972A48);
-        func_0010C250(list, k.v, new C_00868B00(D_00971DF0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgSetYouAreReleased(D_00971DF0));
     }
     {
         UnkKeyFromAddr k(D_00972B98);
-        func_0010C250(list, k.v, new C_00868AF0(D_00971E00));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgSetYouEscaped(D_00971E00));
     }
     {
         UnkKeyFromAddr k(D_00972A88);
-        func_0010C250(list, k.v, new C_00868AE0(D_00971E10));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgSetCatchingInfo(D_00971E10));
     }
     {
         UnkKeyFromAddr k(D_00972908);
-        func_0010C250(list, k.v, new C_00868AD0(D_00971E20));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgIsFloating(D_00971E20));
     }
     {
         UnkKeyFromAddr k(D_00972BD8);
-        func_0010C250(list, k.v, new C_00868AC0(D_00971E30));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmCureMaster_Message_MsgDead(D_00971E30));
     }
 }

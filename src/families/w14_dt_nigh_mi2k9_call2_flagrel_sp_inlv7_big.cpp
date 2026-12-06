@@ -3,15 +3,15 @@
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00967750 (560 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template (ENM_NIGH layout, offsets fixed): MW C++ virtual destructor of C_0086B430 (vtable 0086B430) : CD_004174B0
+// Family template (ENM_NIGH layout, offsets fixed): MW C++ virtual destructor of EnmSpooky (vtable 0086B430) : CD_004174B0
 // (out of line, flags 0; two polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)).
 // User body: func_00968390(this); func_009686A0(this); shared-flag release (u8 flag at +0x990; global count D_008742B4;
 // func_008D7790(&D_00983A70) at zero; global u8 D_008742B0 cleared; flag cleared). Members: boost::shared_ptr-like pair at
 // +0xA00; seven C_00866548 objects (16 bytes, vptr +0xC, inline empty destructor) at +0xA50..+0xAB0; CD_00405C70 at
-// +0xBD8 and CD_0041BB40 at +0xBE0 (out of line, flags -1); C_0086B4E0 (vptr +0, inline empty destructor) : CD_008E44F0
+// +0xBD8 and CD_0041BB40 at +0xBE0 (out of line, flags -1); CStateMachine_EnmSpooky (vptr +0, inline empty destructor) : CD_008E44F0
 // (out of line, flags 0) at +0xBEC; a holder at +0xC60 with a C_00866548 at +0x20; CD_00388DD0 at +0xC90 (out of
 // line, flags -1). Class names are placeholders.
-// SYMBOL: __dt__10C_0086B430Fv
+// SYMBOL: __dt__9EnmSpookyFv
 #include "common.h"
 extern "C" void func_00968390(void* self);
 extern "C" void func_009686A0(void* self);
@@ -72,8 +72,8 @@ struct CD_008E44F0 {
 #endif
 #ifndef DEF_C_0086B4E0
 #define DEF_C_0086B4E0
-struct C_0086B4E0 : CD_008E44F0 {
-    virtual ~C_0086B4E0() {}
+struct CStateMachine_EnmSpooky : CD_008E44F0 {
+    virtual ~CStateMachine_EnmSpooky() {}
 };
 #endif
 struct CD_00405C70 { u8 d[8]; ~CD_00405C70(); };
@@ -104,7 +104,7 @@ struct CD_004174B0 : UnkP_00967750, UnkQ_00967750 {
 };
 #endif
 
-struct C_0086B430 : CD_004174B0 {
+struct EnmSpooky : CD_004174B0 {
     u8 pad0[0x990 - 0x4C];
     u8 flag;
     u8 pad1[0xA00 - 0x991];
@@ -120,13 +120,13 @@ struct C_0086B430 : CD_004174B0 {
     u8 pad3[0xBD8 - 0xAC0];
     CD_00405C70 m0;
     CD_0041BB40 m1;
-    C_0086B4E0 mi;
+    CStateMachine_EnmSpooky mi;
     u8 pad4[0xC60 - 0xBF0];
     UnkH_00967750 h;
     CD_00388DD0 m2;
-    virtual ~C_0086B430();
+    virtual ~EnmSpooky();
 };
-C_0086B430::~C_0086B430() {
+EnmSpooky::~EnmSpooky() {
     func_00968390(this);
     func_009686A0(this);
     if (flag) {

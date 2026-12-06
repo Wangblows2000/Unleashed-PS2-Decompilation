@@ -16,9 +16,9 @@ struct C_0086EFB8 {
     virtual ~C_0086EFB8() {}
 };
 struct C_0086EE00 : C_0086EFB8 { u8 b; C_0086EE00(u8 v) : b(v) {} virtual ~C_0086EE00() {} };
-struct C_0086EDF0 : C_0086EFB8 { u8 b; C_0086EDF0(u8 v) : b(v) {} virtual ~C_0086EDF0() {} };
-struct C_0086EDE0 : C_0086EFB8 { u8 b; C_0086EDE0(u8 v) : b(v) {} virtual ~C_0086EDE0() {} };
-struct C_0086EDD0 : C_0086EFB8 { u8 b; u8 c; C_0086EDD0(u8 v, u8 w) : b(v), c(w) {} virtual ~C_0086EDD0() {} };
+struct Message_MsgSSoSetRingConsume : C_0086EFB8 { u8 b; Message_MsgSSoSetRingConsume(u8 v) : b(v) {} virtual ~Message_MsgSSoSetRingConsume() {} };
+struct Message_MsgSSoSetAttackDisable : C_0086EFB8 { u8 b; Message_MsgSSoSetAttackDisable(u8 v) : b(v) {} virtual ~Message_MsgSSoSetAttackDisable() {} };
+struct Message_MsgSSoSetFlyAttackMode : C_0086EFB8 { u8 b; u8 c; Message_MsgSSoSetFlyAttackMode(u8 v, u8 w) : b(v), c(w) {} virtual ~Message_MsgSSoSetFlyAttackMode() {} };
 struct C_0086ED00 : C_0086EFB8 { V4_0098C990 v; C_0086ED00(const V4_0098C990& o) : v(o) {} virtual ~C_0086ED00() {} };
 struct C_0086ECF0 : C_0086EFB8 { C_0086F090 v; C_0086ECF0(const C_0086F090& o) : v(o) {} virtual ~C_0086ECF0() {} };
 #define V8(n) virtual void v##n##a(); virtual void v##n##b(); virtual void v##n##c(); virtual void v##n##d(); \
@@ -75,11 +75,11 @@ extern "C" void func_0098C990(T* t) {
     C_0086EE00 a(0);
     func_001ED790(D_00872F48, 0, 0)->v105(&a);
     UnkVirt_0098C990* p = func_001ED790(D_00872F48, 0, 0);
-    C_0086EDF0 b(0);
+    Message_MsgSSoSetRingConsume b(0);
     p->v169(&b);
-    C_0086EDE0 c(1);
+    Message_MsgSSoSetAttackDisable c(1);
     p->v164(&c);
-    C_0086EDD0 d(0, 1);
+    Message_MsgSSoSetFlyAttackMode d(0, 1);
     p->v167(&d);
     Q_0098C990 q;
     func_001FA490(&q, D_007C2DE0);

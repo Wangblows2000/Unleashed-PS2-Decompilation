@@ -26,28 +26,28 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00863870 : CC_00163E30 {
+struct CStateMachine_EnmEggFighterNormal_CState : CC_00163E30 {
 
-    C_00863870() {}
-    virtual ~C_00863870();
+    CStateMachine_EnmEggFighterNormal_CState() {}
+    virtual ~CStateMachine_EnmEggFighterNormal_CState();
 };
-struct C_00863A80 : C_00863870 {
+struct EnmEggFighterNormal_CStateMove : CStateMachine_EnmEggFighterNormal_CState {
 
-    C_00863A80() {}
-    virtual ~C_00863A80();
+    EnmEggFighterNormal_CStateMove() {}
+    virtual ~EnmEggFighterNormal_CStateMove();
 };
-struct C_00863A20 : C_00863A80 {
+struct EnmEggFighterNormal_CStateMove2Point : EnmEggFighterNormal_CStateMove {
     u8 pad60[0x5C];
     C_008621F8 m60;
-    C_00863A20() {}
-    virtual ~C_00863A20();
+    EnmEggFighterNormal_CStateMove2Point() {}
+    virtual ~EnmEggFighterNormal_CStateMove2Point();
 };
-struct C_008639F0 : C_00863A20 {
+struct EnmEggFighterNormal_CStateSideSlideAppear : EnmEggFighterNormal_CStateMove2Point {
 #if 144 - 0x70 > 0
     u8 tail[144 - 0x70];
 #endif
-    C_008639F0() {}
-    virtual ~C_008639F0();
+    EnmEggFighterNormal_CStateSideSlideAppear() {}
+    virtual ~EnmEggFighterNormal_CStateSideSlideAppear();
 };
 struct C_008621C0 {
     long use_count_;
@@ -55,10 +55,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00863D10 : C_008621C0 {
-    C_008639F0* px_;
-    C_00863D10(C_008639F0* p) : px_(p) {}
-    virtual ~C_00863D10();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateSideSlideAppear : C_008621C0 {
+    EnmEggFighterNormal_CStateSideSlideAppear* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateSideSlideAppear(EnmEggFighterNormal_CStateSideSlideAppear* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateSideSlideAppear();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -67,12 +67,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_008639F0* p, C_008639F0* q);
+void func_008D2760(void* pn, EnmEggFighterNormal_CStateSideSlideAppear* p, EnmEggFighterNormal_CStateSideSlideAppear* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_008639F0* p) : pi_(0) {
-        pi_ = new C_00863D10(p);
+    UnkSharedCount(EnmEggFighterNormal_CStateSideSlideAppear* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterNormal_CStateSideSlideAppear(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -80,12 +80,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_008639F0* px;
+    EnmEggFighterNormal_CStateSideSlideAppear* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008639F0* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterNormal_CStateSideSlideAppear* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008F8D80() {
-    return UnkSharedPtr(new C_008639F0());
+    return UnkSharedPtr(new EnmEggFighterNormal_CStateSideSlideAppear());
 }
 #endif
 
@@ -114,28 +114,28 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00863DF0 : CC_00163E30 {
+struct CStateMachine_EnmEggFighterShield_CState : CC_00163E30 {
 
-    C_00863DF0() {}
-    virtual ~C_00863DF0();
+    CStateMachine_EnmEggFighterShield_CState() {}
+    virtual ~CStateMachine_EnmEggFighterShield_CState();
 };
-struct C_00864090 : C_00863DF0 {
+struct EnmEggFighterShield_CStateMove : CStateMachine_EnmEggFighterShield_CState {
 
-    C_00864090() {}
-    virtual ~C_00864090();
+    EnmEggFighterShield_CStateMove() {}
+    virtual ~EnmEggFighterShield_CStateMove();
 };
-struct C_00864060 : C_00864090 {
+struct EnmEggFighterShield_CStateMove2Point : EnmEggFighterShield_CStateMove {
     u8 pad60[0x5C];
     C_008621F8 m60;
-    C_00864060() {}
-    virtual ~C_00864060();
+    EnmEggFighterShield_CStateMove2Point() {}
+    virtual ~EnmEggFighterShield_CStateMove2Point();
 };
-struct C_00864000 : C_00864060 {
+struct EnmEggFighterShield_CStateSideSlideAppear : EnmEggFighterShield_CStateMove2Point {
 #if 144 - 0x70 > 0
     u8 tail[144 - 0x70];
 #endif
-    C_00864000() {}
-    virtual ~C_00864000();
+    EnmEggFighterShield_CStateSideSlideAppear() {}
+    virtual ~EnmEggFighterShield_CStateSideSlideAppear();
 };
 struct C_008621C0 {
     long use_count_;
@@ -143,10 +143,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_008643B0 : C_008621C0 {
-    C_00864000* px_;
-    C_008643B0(C_00864000* p) : px_(p) {}
-    virtual ~C_008643B0();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateSideSlideAppear : C_008621C0 {
+    EnmEggFighterShield_CStateSideSlideAppear* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateSideSlideAppear(EnmEggFighterShield_CStateSideSlideAppear* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateSideSlideAppear();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -155,12 +155,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00864000* p, C_00864000* q);
+void func_008D2760(void* pn, EnmEggFighterShield_CStateSideSlideAppear* p, EnmEggFighterShield_CStateSideSlideAppear* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00864000* p) : pi_(0) {
-        pi_ = new C_008643B0(p);
+    UnkSharedCount(EnmEggFighterShield_CStateSideSlideAppear* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterShield_CStateSideSlideAppear(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -168,12 +168,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00864000* px;
+    EnmEggFighterShield_CStateSideSlideAppear* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00864000* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterShield_CStateSideSlideAppear* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00900190() {
-    return UnkSharedPtr(new C_00864000());
+    return UnkSharedPtr(new EnmEggFighterShield_CStateSideSlideAppear());
 }
 #endif
 
@@ -202,28 +202,28 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_008644C0 : CC_00163E30 {
+struct CStateMachine_EnmEggFighterSpring_CState : CC_00163E30 {
 
-    C_008644C0() {}
-    virtual ~C_008644C0();
+    CStateMachine_EnmEggFighterSpring_CState() {}
+    virtual ~CStateMachine_EnmEggFighterSpring_CState();
 };
-struct C_00864640 : C_008644C0 {
+struct EnmEggFighterSpring_CStateMove : CStateMachine_EnmEggFighterSpring_CState {
 
-    C_00864640() {}
-    virtual ~C_00864640();
+    EnmEggFighterSpring_CStateMove() {}
+    virtual ~EnmEggFighterSpring_CStateMove();
 };
-struct C_00864610 : C_00864640 {
+struct EnmEggFighterSpring_CStateMove2Point : EnmEggFighterSpring_CStateMove {
     u8 pad60[0x5C];
     C_008621F8 m60;
-    C_00864610() {}
-    virtual ~C_00864610();
+    EnmEggFighterSpring_CStateMove2Point() {}
+    virtual ~EnmEggFighterSpring_CStateMove2Point();
 };
-struct C_008645B0 : C_00864610 {
+struct EnmEggFighterSpring_CStateSideSlideAppear : EnmEggFighterSpring_CStateMove2Point {
 #if 144 - 0x70 > 0
     u8 tail[144 - 0x70];
 #endif
-    C_008645B0() {}
-    virtual ~C_008645B0();
+    EnmEggFighterSpring_CStateSideSlideAppear() {}
+    virtual ~EnmEggFighterSpring_CStateSideSlideAppear();
 };
 struct C_008621C0 {
     long use_count_;
@@ -231,10 +231,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00864890 : C_008621C0 {
-    C_008645B0* px_;
-    C_00864890(C_008645B0* p) : px_(p) {}
-    virtual ~C_00864890();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateSideSlideAppear : C_008621C0 {
+    EnmEggFighterSpring_CStateSideSlideAppear* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateSideSlideAppear(EnmEggFighterSpring_CStateSideSlideAppear* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateSideSlideAppear();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -243,12 +243,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_008645B0* p, C_008645B0* q);
+void func_008D2760(void* pn, EnmEggFighterSpring_CStateSideSlideAppear* p, EnmEggFighterSpring_CStateSideSlideAppear* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_008645B0* p) : pi_(0) {
-        pi_ = new C_00864890(p);
+    UnkSharedCount(EnmEggFighterSpring_CStateSideSlideAppear* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterSpring_CStateSideSlideAppear(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -256,12 +256,12 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_008645B0* px;
+    EnmEggFighterSpring_CStateSideSlideAppear* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008645B0* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterSpring_CStateSideSlideAppear* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00905980() {
-    return UnkSharedPtr(new C_008645B0());
+    return UnkSharedPtr(new EnmEggFighterSpring_CStateSideSlideAppear());
 }
 #endif
 
@@ -290,28 +290,28 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00864970 : CC_00163E30 {
+struct CStateMachine_EnmEggFighterSword_CState : CC_00163E30 {
 
-    C_00864970() {}
-    virtual ~C_00864970();
+    CStateMachine_EnmEggFighterSword_CState() {}
+    virtual ~CStateMachine_EnmEggFighterSword_CState();
 };
-struct C_00864BE0 : C_00864970 {
+struct EnmEggFighterSword_CStateMove : CStateMachine_EnmEggFighterSword_CState {
 
-    C_00864BE0() {}
-    virtual ~C_00864BE0();
+    EnmEggFighterSword_CStateMove() {}
+    virtual ~EnmEggFighterSword_CStateMove();
 };
-struct C_00864BB0 : C_00864BE0 {
+struct EnmEggFighterSword_CStateMove2Point : EnmEggFighterSword_CStateMove {
     u8 pad60[0x5C];
     C_008621F8 m60;
-    C_00864BB0() {}
-    virtual ~C_00864BB0();
+    EnmEggFighterSword_CStateMove2Point() {}
+    virtual ~EnmEggFighterSword_CStateMove2Point();
 };
-struct C_00864B50 : C_00864BB0 {
+struct EnmEggFighterSword_CStateSideSlideAppear : EnmEggFighterSword_CStateMove2Point {
 #if 144 - 0x70 > 0
     u8 tail[144 - 0x70];
 #endif
-    C_00864B50() {}
-    virtual ~C_00864B50();
+    EnmEggFighterSword_CStateSideSlideAppear() {}
+    virtual ~EnmEggFighterSword_CStateSideSlideAppear();
 };
 struct C_008621C0 {
     long use_count_;
@@ -319,10 +319,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00864ED0 : C_008621C0 {
-    C_00864B50* px_;
-    C_00864ED0(C_00864B50* p) : px_(p) {}
-    virtual ~C_00864ED0();
+struct boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateSideSlideAppear : C_008621C0 {
+    EnmEggFighterSword_CStateSideSlideAppear* px_;
+    boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateSideSlideAppear(EnmEggFighterSword_CStateSideSlideAppear* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateSideSlideAppear();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -331,12 +331,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00864B50* p, C_00864B50* q);
+void func_008D2760(void* pn, EnmEggFighterSword_CStateSideSlideAppear* p, EnmEggFighterSword_CStateSideSlideAppear* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00864B50* p) : pi_(0) {
-        pi_ = new C_00864ED0(p);
+    UnkSharedCount(EnmEggFighterSword_CStateSideSlideAppear* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmEggFighterSword_CStateSideSlideAppear(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -344,11 +344,11 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00864B50* px;
+    EnmEggFighterSword_CStateSideSlideAppear* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00864B50* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmEggFighterSword_CStateSideSlideAppear* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0090C1B0() {
-    return UnkSharedPtr(new C_00864B50());
+    return UnkSharedPtr(new EnmEggFighterSword_CStateSideSlideAppear());
 }
 #endif

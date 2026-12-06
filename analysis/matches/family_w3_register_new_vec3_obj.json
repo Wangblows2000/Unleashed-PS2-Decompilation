@@ -2,7 +2,7 @@
  "template": "src/templates/w3_register_new_vec3_obj.cpp",
  "template_sha256": "b3645681d98ce59a2709252233d5a302af38860102f2621855b6fa14dc050d70",
  "generated_source": "src/families/w3_register_new_vec3_obj.cpp",
- "generated_source_sha256": "28898580a90523e7323c281637f6733dd1d03004dd190f656b86b4dc8e43d6ed",
+ "generated_source_sha256": "61148afa0044f0535d7285c1850d8747fdcb00f2a8523d7fc25967a687cafb08",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -378,7 +378,7 @@
     "D_009976F8": "0x009976F8",
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_0086C250": "0x0086C250",
-    "__vt__10C_0086C650": "0x0086C650",
+    "__vt__78CMessageProcess_CMessageCallImp_BossEggBeetleDice_Message_MsgHitEventCollision": "0x0086C650",
     "func_0010C250": "0x0010C250"
    },
    "original_bytes_sha256": "a0c68cad2e4d668581c9d4fcddb3a6a3c816d491622ceb409b1a73cad87ba9aa",
@@ -400,7 +400,7 @@
     "D_009976F8": "0x009976F8",
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_0086C250": "0x0086C250",
-    "__vt__10C_0086C880": "0x0086C880",
+    "__vt__81CMessageProcess_CMessageCallImp_BossEggBeetleMissile_Message_MsgHitEventCollision": "0x0086C880",
     "func_0010C250": "0x0010C250"
    },
    "original_bytes_sha256": "2044ad3411489fb158c0ccc1ce5417d655dd9679318df952c6cac1d18b235ea0",
@@ -422,7 +422,7 @@
     "D_0099A178": "0x0099A178",
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_0086E300": "0x0086E300",
-    "__vt__10C_0086E9A0": "0x0086E9A0",
+    "__vt__81CMessageProcess_CMessageCallImp_clsBossEggDragoonIce_Message_MsgHitEventCollision": "0x0086E9A0",
     "func_0010C250": "0x0010C250"
    },
    "original_bytes_sha256": "7d9735b8ae905e4e0cb23294e02d6a5629a5b5903fe90fdafc91dffc8caa28eb",
@@ -444,7 +444,7 @@
     "D_0093D128": "0x0093D128",
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_00862240": "0x00862240",
-    "__vt__10C_008625A0": "0x008625A0",
+    "__vt__77CMessageProcess_CMessageCallImp_EnmAirCannonShot_Message_MsgHitEventCollision": "0x008625A0",
     "func_0010C250": "0x0010C250"
    },
    "original_bytes_sha256": "f5b86752345acf22c20925db4ed4ca3322b97124037584b682e9d8759555f195",
@@ -466,7 +466,7 @@
     "D_0093C338": "0x0093C338",
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_00862240": "0x00862240",
-    "__vt__10C_008627D0": "0x008627D0",
+    "__vt__70CMessageProcess_CMessageCallImp_EnmEggTyphoonCyclone_Message_MsgDamage": "0x008627D0",
     "func_0010C250": "0x0010C250"
    },
    "original_bytes_sha256": "beef93f038a89e6b6183b061488a2376b73a595d619d663b1db43a5af4b294d0",
@@ -488,7 +488,7 @@
     "D_0093C338": "0x0093C338",
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_00862240": "0x00862240",
-    "__vt__10C_00862860": "0x00862860",
+    "__vt__68CMessageProcess_CMessageCallImp_EnmEggFlameCyclone_Message_MsgDamage": "0x00862860",
     "func_0010C250": "0x0010C250"
    },
    "original_bytes_sha256": "f53ec28ff606ab96f789eb01c5baf04a4310c5f741361515f61b4a9403152588",
@@ -510,7 +510,7 @@
     "D_0093D128": "0x0093D128",
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_00862240": "0x00862240",
-    "__vt__10C_00863710": "0x00863710",
+    "__vt__80CMessageProcess_CMessageCallImp_EnmMoleCannonBullet_Message_MsgHitEventCollision": "0x00863710",
     "func_0010C250": "0x0010C250"
    },
    "original_bytes_sha256": "5ff21abc282006c602b879d034897b1c7ed11042c8a8d0e47cdb11bd8206a103",
@@ -532,7 +532,7 @@
     "D_0093D128": "0x0093D128",
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_00862240": "0x00862240",
-    "__vt__10C_008653B0": "0x008653B0",
+    "__vt__78CMessageProcess_CMessageCallImp_EnmAirChaserLaser_Message_MsgHitEventCollision": "0x008653B0",
     "func_0010C250": "0x0010C250"
    },
    "original_bytes_sha256": "cd9e754838456b4550da9394e5cdebdac7ab6a6598a76ab3f51ebd8099006d8f",
@@ -554,7 +554,7 @@
     "D_0093D128": "0x0093D128",
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_00862240": "0x00862240",
-    "__vt__10C_00865460": "0x00865460",
+    "__vt__80CMessageProcess_CMessageCallImp_EnmAirChaserMissile_Message_MsgHitEventCollision": "0x00865460",
     "func_0010C250": "0x0010C250"
    },
    "original_bytes_sha256": "f4d49ea905a3a942534e59c7ad0f644674cf870487c2e76eee6ab7289aa15494",
@@ -576,7 +576,7 @@
     "D_0093D128": "0x0093D128",
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_00862240": "0x00862240",
-    "__vt__10C_008654F0": "0x008654F0",
+    "__vt__87CMessageProcess_CMessageCallImp_EnmAirChaserMissileExplode_Message_MsgHitEventCollision": "0x008654F0",
     "func_0010C250": "0x0010C250"
    },
    "original_bytes_sha256": "020570605b3c65294d378048664c357c80c097347c0d96bef0bc7b17a09b6d99",
@@ -598,7 +598,7 @@
     "D_0093D128": "0x0093D128",
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_00862240": "0x00862240",
-    "__vt__10C_00865920": "0x00865920",
+    "__vt__74CMessageProcess_CMessageCallImp_CThunderSword_Message_MsgHitEventCollision": "0x00865920",
     "func_0010C250": "0x0010C250"
    },
    "original_bytes_sha256": "731d6f5e6185830e77699006355291a9136b095625121a18b13425a96895df98",
@@ -620,7 +620,7 @@
     "D_0093D128": "0x0093D128",
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_00862240": "0x00862240",
-    "__vt__10C_008661D0": "0x008661D0",
+    "__vt__81CMessageProcess_CMessageCallImp_EnmHorizontalMissile_Message_MsgHitEventCollision": "0x008661D0",
     "func_0010C250": "0x0010C250"
    },
    "original_bytes_sha256": "cc41bf62489fe497ca1154296f9e94b7dc5bed8c9eacb4964b1a5451af961083",
@@ -642,7 +642,7 @@
     "D_0093D128": "0x0093D128",
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_00862240": "0x00862240",
-    "__vt__10C_00866280": "0x00866280",
+    "__vt__79CMessageProcess_CMessageCallImp_EnmVerticalMissile_Message_MsgHitEventCollision": "0x00866280",
     "func_0010C250": "0x0010C250"
    },
    "original_bytes_sha256": "edce86e4480fbc2774acae07945599f7764855146ad533c4092ca55cdbd5f688",
@@ -664,7 +664,7 @@
     "D_00972778": "0x00972778",
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_00866670": "0x00866670",
-    "__vt__10C_00869F40": "0x00869F40",
+    "__vt__75CMessageProcess_CMessageCallImp_EnmEggTyphoonCycloneNight_Message_MsgDamage": "0x00869F40",
     "func_0010C250": "0x0010C250"
    },
    "original_bytes_sha256": "370902963cfb23b6f33d3d729c6c00083b37586dba1274d5e701c30825adf5eb",
@@ -686,7 +686,7 @@
     "D_0099D498": "0x0099D498",
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_0086F0F0": "0x0086F0F0",
-    "__vt__10C_0086F5A0": "0x0086F5A0",
+    "__vt__80CMessageProcess_CMessageCallImp_CDarkGaiaSecondBall_Message_MsgHitEventCollision": "0x0086F5A0",
     "func_0010C250": "0x0010C250"
    },
    "original_bytes_sha256": "6497defb657a5316ecdd1dd831cbe9a89bcc478eca37c9b1bb7cb43242d0fb67",
@@ -708,7 +708,7 @@
     "D_0099D498": "0x0099D498",
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_0086F0F0": "0x0086F0F0",
-    "__vt__10C_0086F610": "0x0086F610",
+    "__vt__80CMessageProcess_CMessageCallImp_CDarkGaiaSecondRock_Message_MsgHitEventCollision": "0x0086F610",
     "func_0010C250": "0x0010C250"
    },
    "original_bytes_sha256": "7f8e974b3bb40bbeb99a96747da2124df5fcbed3d881f2b4b45289235851912e",
@@ -730,7 +730,7 @@
     "D_0099E148": "0x0099E148",
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_0086FC60": "0x0086FC60",
-    "__vt__10C_0086FE30": "0x0086FE30",
+    "__vt__82CMessageProcess_CMessageCallImp_BossDarkGaiaThonicThunder_Message_MsgGetDamageInfo": "0x0086FE30",
     "func_0010C250": "0x0010C250"
    },
    "original_bytes_sha256": "1450ebab6c87bed7f96d54cdccd27b4979be0d7e233ecc8d8decc7722cbd8e62",
@@ -774,7 +774,7 @@
     "D_0099D328": "0x0099D328",
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_0086DCB0": "0x0086DCB0",
-    "__vt__10C_0086E030": "0x0086E030",
+    "__vt__80CMessageProcess_CMessageCallImp_BossEggLancerNapalm_Message_MsgHitEventCollision": "0x0086E030",
     "func_0010C250": "0x0010C250"
    },
    "original_bytes_sha256": "878574e56d8276ebc93fb4370d2f807ec8da62b6dbc4da17e2c5bd3632333276",
@@ -796,7 +796,7 @@
     "D_0099D328": "0x0099D328",
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_0086DCB0": "0x0086DCB0",
-    "__vt__10C_0086E150": "0x0086E150",
+    "__vt__78CMessageProcess_CMessageCallImp_BossEggLancerRock_Message_MsgHitEventCollision": "0x0086E150",
     "func_0010C250": "0x0010C250"
    },
    "original_bytes_sha256": "18d313be4c0ecd70678ae7ee774f4a2773e53cb1996ef1652e7bec5504961449",

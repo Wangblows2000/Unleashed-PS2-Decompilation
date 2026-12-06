@@ -15,33 +15,33 @@ struct C_00862240 {
     virtual ~C_00862240();
 };
 extern "C" void func_0010C250(void* list, long key, C_00862240* obj);
-struct C_00864D80 : C_00862240 {
+struct CMessageProcess_CMessageCallImp_EnmEggFighterSword_Message_MsgDamage : C_00862240 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00864D80(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00864D80();
+    CMessageProcess_CMessageCallImp_EnmEggFighterSword_Message_MsgDamage(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmEggFighterSword_Message_MsgDamage();
 };
-struct C_00864D70 : C_00862240 {
+struct CMessageProcess_CMessageCallImp_EnmEggFighterSword_Message_MsgHitEventCollision : C_00862240 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00864D70(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00864D70();
+    CMessageProcess_CMessageCallImp_EnmEggFighterSword_Message_MsgHitEventCollision(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmEggFighterSword_Message_MsgHitEventCollision();
 };
-struct C_00864D60 : C_00862240 {
+struct CMessageProcess_CMessageCallImp_EnmEggFighterSword_Message_MsgIsBrokenForecast : C_00862240 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00864D60(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00864D60();
+    CMessageProcess_CMessageCallImp_EnmEggFighterSword_Message_MsgIsBrokenForecast(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmEggFighterSword_Message_MsgIsBrokenForecast();
 };
-struct C_00864D50 : C_00862240 {
+struct CMessageProcess_CMessageCallImp_EnmEggFighterSword_Message_MsgBreakShield : C_00862240 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00864D50(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00864D50();
+    CMessageProcess_CMessageCallImp_EnmEggFighterSword_Message_MsgBreakShield(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmEggFighterSword_Message_MsgBreakShield();
 };
 extern "C" {
 extern UnkVec3Arr D_0093BED8;
@@ -56,18 +56,18 @@ extern u8 D_00940CA8[];
 extern "C" void func_00906C50(void* self, void* list) {
     {
         UnkKeyFromAddr k(D_0093C338);
-        func_0010C250(list, k.v, new C_00864D80(D_0093BED8));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmEggFighterSword_Message_MsgDamage(D_0093BED8));
     }
     {
         UnkKeyFromAddr k(D_0093D128);
-        func_0010C250(list, k.v, new C_00864D70(D_0093BEE8));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmEggFighterSword_Message_MsgHitEventCollision(D_0093BEE8));
     }
     {
         UnkKeyFromAddr k(D_0093EE38);
-        func_0010C250(list, k.v, new C_00864D60(D_0093BEF8));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmEggFighterSword_Message_MsgIsBrokenForecast(D_0093BEF8));
     }
     {
         UnkKeyFromAddr k(D_00940CA8);
-        func_0010C250(list, k.v, new C_00864D50(D_0093BF08));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmEggFighterSword_Message_MsgBreakShield(D_0093BF08));
     }
 }

@@ -26,27 +26,27 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00862BD0 : CC_00163E30 {
+struct CStateMachine_EnmSpinnerBase_CState : CC_00163E30 {
 
-    C_00862BD0() {}
-    virtual ~C_00862BD0();
+    CStateMachine_EnmSpinnerBase_CState() {}
+    virtual ~CStateMachine_EnmSpinnerBase_CState();
 };
-struct C_00862D30 : C_00862BD0 {
+struct EnmSpinnerBase_CStateMove : CStateMachine_EnmSpinnerBase_CState {
     u8 pad60[0x5C];
     C_008621F8 m60;
     C_008621F8 m70;
-    C_00862D30() {}
-    virtual ~C_00862D30();
+    EnmSpinnerBase_CStateMove() {}
+    virtual ~EnmSpinnerBase_CStateMove();
 };
-struct C_00862C30 : C_00862D30 {
+struct EnmSpinnerBase_CStateFindMoveJump : EnmSpinnerBase_CStateMove {
     u8 padA0[0x20];
     C_008621F8 mA0;
     C_008621F8 mB0;
 #if 208 - 0xC0 > 0
     u8 tail[208 - 0xC0];
 #endif
-    C_00862C30() {}
-    virtual ~C_00862C30();
+    EnmSpinnerBase_CStateFindMoveJump() {}
+    virtual ~EnmSpinnerBase_CStateFindMoveJump();
 };
 struct C_008621C0 {
     long use_count_;
@@ -54,10 +54,10 @@ struct C_008621C0 {
     C_008621C0() : use_count_(1), weak_count_(1) {}
     virtual ~C_008621C0() {}
 };
-struct C_00862EF0 : C_008621C0 {
-    C_00862C30* px_;
-    C_00862EF0(C_00862C30* p) : px_(p) {}
-    virtual ~C_00862EF0();
+struct boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateFindMoveJump : C_008621C0 {
+    EnmSpinnerBase_CStateFindMoveJump* px_;
+    boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateFindMoveJump(EnmSpinnerBase_CStateFindMoveJump* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateFindMoveJump();
 };
 struct C_00862330 {
     virtual ~C_00862330() {}
@@ -66,12 +66,12 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_008D2760(void* pn, C_00862C30* p, C_00862C30* q);
+void func_008D2760(void* pn, EnmSpinnerBase_CStateFindMoveJump* p, EnmSpinnerBase_CStateFindMoveJump* q);
 }
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00862C30* p) : pi_(0) {
-        pi_ = new C_00862EF0(p);
+    UnkSharedCount(EnmSpinnerBase_CStateFindMoveJump* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmSpinnerBase_CStateFindMoveJump(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -79,11 +79,11 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00862C30* px;
+    EnmSpinnerBase_CStateFindMoveJump* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00862C30* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(EnmSpinnerBase_CStateFindMoveJump* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_008E6A30() {
-    return UnkSharedPtr(new C_00862C30());
+    return UnkSharedPtr(new EnmSpinnerBase_CStateFindMoveJump());
 }
 #endif

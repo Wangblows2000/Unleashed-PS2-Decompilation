@@ -58,7 +58,7 @@ public:
     CO_003783C0_00378480();
     virtual ~CO_003783C0_00378480();
 };
-class C_008624E0 : public CO_003783C0_00378480 {
+class EnmAirCannonShot : public CO_003783C0_00378480 {
 public:
     char p0[0xE70 - 0x4C];
     u8 ue70;
@@ -68,10 +68,10 @@ public:
     s32 uf4c;
     C_008621F8 mf50;
     C_008621F8 mf60;
-    C_008624E0(const Q48& src);
-    virtual ~C_008624E0();
+    EnmAirCannonShot(const Q48& src);
+    virtual ~EnmAirCannonShot();
 };
-C_008624E0::C_008624E0(const Q48& src) : ue70(0), me80(src), uf4c(0) {
+EnmAirCannonShot::EnmAirCannonShot(const Q48& src) : ue70(0), me80(src), uf4c(0) {
     char* s = (char*)this;
     C_008621F8 v(me80.a);
     f32 qw, qz, qy, qx;

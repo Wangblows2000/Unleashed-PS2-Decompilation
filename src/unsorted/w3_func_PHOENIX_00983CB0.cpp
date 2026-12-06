@@ -22,19 +22,19 @@ struct C_0086BAB0 : C_0086BAC0 {
     C_0086BAB0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
     virtual ~C_0086BAB0();
 };
-struct C_0086BAA0 : C_0086BAC0 {
+struct CMessageProcess_CMessageCallImp_BossHomingFeather_Message_MsgGetDamageInfo : C_0086BAC0 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086BAA0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086BAA0();
+    CMessageProcess_CMessageCallImp_BossHomingFeather_Message_MsgGetDamageInfo(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossHomingFeather_Message_MsgGetDamageInfo();
 };
-struct C_0086BA90 : C_0086BAC0 {
+struct CMessageProcess_CMessageCallImp_BossHomingFeather_Message_MsgGetAttackerPosition : C_0086BAC0 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086BA90(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086BA90();
+    CMessageProcess_CMessageCallImp_BossHomingFeather_Message_MsgGetAttackerPosition(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossHomingFeather_Message_MsgGetAttackerPosition();
 };
 extern "C" {
 extern UnkVec3Arr D_0099D100;
@@ -51,10 +51,10 @@ extern "C" void func_00983CB0(void* self, void* list) {
     }
     {
         UnkKeyFromAddr k(D_0099E0F8);
-        func_0010C250(list, k.v, new C_0086BAA0(D_0099D110));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossHomingFeather_Message_MsgGetDamageInfo(D_0099D110));
     }
     {
         UnkKeyFromAddr k(D_0099E138);
-        func_0010C250(list, k.v, new C_0086BA90(D_0099D120));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossHomingFeather_Message_MsgGetAttackerPosition(D_0099D120));
     }
 }

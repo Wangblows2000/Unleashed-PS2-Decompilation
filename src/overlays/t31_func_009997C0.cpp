@@ -42,16 +42,16 @@ public:
     CC_003783C0();
 };
 struct Sub { char p[0x10]; C_0086F090 a, b, c; Sub() {} };
-class C_0086F4E0 : public CC_003783C0 {
+class CDarkGaiaSecondBall : public CC_003783C0 {
 public:
     s32 e70; s32 e74; char p78[8]; Sub e80;
     s32 ec0; f32 ec4; s32 ec8; f32 ecc; s32 ed0; s32 ed4; char pd8[8];
     f32 ee0; u8 ee4; s32 ee8[2]; char pf0[4]; s32 ef4; u8 ef8; u8 ef9; u8 efa;
-    C_0086F4E0(s32 a, P* p);
+    CDarkGaiaSecondBall(s32 a, P* p);
     virtual void a0();
     virtual void b0();
 };
-C_0086F4E0::C_0086F4E0(s32 a, P* p) : e70(a), e74(0), ee0(0), ee4(0), ef4(-1), ef8(0), ef9(0), efa(0) {
+CDarkGaiaSecondBall::CDarkGaiaSecondBall(s32 a, P* p) : e70(a), e74(0), ee0(0), ee4(0), ef4(-1), ef8(0), ef9(0), efa(0) {
     func_00109F00(Mgr3(), 1, (B*)this);
     for (u32 i = 0; i < 2; i++) ee8[i] = -1;
     x5E4 = 0;

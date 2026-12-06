@@ -6,14 +6,14 @@ public:
     virtual void v0();
     CC_002A34D0();
 };
-class C_00866A28 : public CC_002A34D0 {
+class CNutsNightmareMotion : public CC_002A34D0 {
 public:
     s32 a[8];
     s32 b[8];
-    C_00866A28();
+    CNutsNightmareMotion();
     virtual void v0();
 };
-C_00866A28::C_00866A28() {
+CNutsNightmareMotion::CNutsNightmareMotion() {
     for (int k = 0; k < 8; k++) {
         a[k] = 0;
         b[k] = 0;

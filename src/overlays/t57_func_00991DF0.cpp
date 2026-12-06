@@ -73,12 +73,12 @@ struct B2 { char pad[0x28]; virtual void w0(); };
 struct CC_0023ABD0 : B1, B2 { CC_0023ABD0(void*); };
 extern "C" void func_001F9D70(M*, const C_0086DC28*);
 extern "C" void func_001FA070(M*, const C_0086DC28*);
-class C_0086D770;
-extern "C" void func_0023AD20(C_0086D770*);
-extern "C" s32 func_0023AD70(C_0086D770*, const CO_00993B40_009968C0&, CC_00594890*, s32, M*);
-extern "C" void func_0023B100(C_0086D770*, s32, s32, s32);
-extern "C" void func_0023B0A0(C_0086D770*, s32);
-class C_0086D770 : public CC_0023ABD0 {
+class BossEggLancer_WarpObject;
+extern "C" void func_0023AD20(BossEggLancer_WarpObject*);
+extern "C" s32 func_0023AD70(BossEggLancer_WarpObject*, const CO_00993B40_009968C0&, CC_00594890*, s32, M*);
+extern "C" void func_0023B100(BossEggLancer_WarpObject*, s32, s32, s32);
+extern "C" void func_0023B0A0(BossEggLancer_WarpObject*, s32);
+class BossEggLancer_WarpObject : public CC_0023ABD0 {
 public:
     u8 b4C[4]; u8 b50; char p51[0x60 - 0x51];
     M m60; C_0086DC28 vA0;
@@ -93,9 +93,9 @@ public:
         func_001FA070(&m60, &C_0086DC28(a, b, a));
         wB0 = new CC_00594890(0.05f, l);
     }
-    C_0086D770(const C_0086DC28& p, const C_0086DC28& q, f32 a, f32 b, f32 c);
+    BossEggLancer_WarpObject(const C_0086DC28& p, const C_0086DC28& q, f32 a, f32 b, f32 c);
 };
-C_0086D770::C_0086D770(const C_0086DC28& p, const C_0086DC28& q, f32 a, f32 b, f32 c)
+BossEggLancer_WarpObject::BossEggLancer_WarpObject(const C_0086DC28& p, const C_0086DC28& q, f32 a, f32 b, f32 c)
     : CC_0023ABD0(func_000E5540(Mgr3(), 7)), b50(0), m60(D_007C2DE0), vA0(p),
       wB0(0), wB4(0), wB8(0), wBC(0), wC0(1), vD0(q), fE0(c), wE4(0) {
     func_00109ED0(Mgr4(), (B2*)this);

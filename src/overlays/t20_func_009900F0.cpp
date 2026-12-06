@@ -72,11 +72,11 @@ struct C_0086EFB8 {
     C_0086EFB8() { unk0 = 0; }
     virtual ~C_0086EFB8() {}
 };
-struct C_0086EB90 : C_0086EFB8 {
+struct Message_MsgSSoIsChipTalkPlay : C_0086EFB8 {
     s32 i10;
     u8 b14;
-    C_0086EB90(s32 v) : i10(v) {}
-    virtual ~C_0086EB90() {}
+    Message_MsgSSoIsChipTalkPlay(s32 v) : i10(v) {}
+    virtual ~Message_MsgSSoIsChipTalkPlay() {}
 };
 struct C_0086EB80 : C_0086EFB8 {
     s32 i10;
@@ -119,7 +119,7 @@ extern "C" void func_009900F0(T* t) {
     }
     t->u7C = 0;
     UnkVirt_009900F0* p = func_001ED790(D_00872F48, 0, 0);
-    C_0086EB90 a(1);
+    Message_MsgSSoIsChipTalkPlay a(1);
     p->v162(&a);
     if (!a.b14) {
         func_0042D560(func_0042D1F0(), 0x50);

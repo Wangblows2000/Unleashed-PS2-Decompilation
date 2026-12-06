@@ -46,14 +46,14 @@ struct C_0086E170 {
 };
 struct E { u8 p[0xBA4]; f32 uBA4; };
 extern "C" C_0086E170 func_00985890(const C_0086E170&, const C_0086E170&);
-class C_0086EAA0 : public CC_003783C0 {
+class clsBossEggDragoonIceChill : public CC_003783C0 {
 public:
     char p4C[0x4D0 - 0x4C]; u8 u4D0[0x50]; u8 u520b[0x10]; u8 p530[0xE70 - 0x530];
     u8 uE70; E* uE74; s32 uE78; s32 uE7C; s32 uE80; s32 uE84; s32 uE88; s32 uE8C;
     C_0086E170& u520() { return *(C_0086E170*)u520b; }
-    C_0086EAA0(E* e, const C_0086E170& p);
+    clsBossEggDragoonIceChill(E* e, const C_0086E170& p);
 };
-C_0086EAA0::C_0086EAA0(E* e, const C_0086E170& p)
+clsBossEggDragoonIceChill::clsBossEggDragoonIceChill(E* e, const C_0086E170& p)
     : uE70(0), uE74(e), uE78(-1), uE7C(0), uE80(0), uE84(-1), uE8C(0) {
     func_00109F00(Mgr1(), 1, (UnkB2_009985A0*)this);
     func_00985890(u520(), C_0086E170(p.x, e->uBA4 - 0.1f, p.z));

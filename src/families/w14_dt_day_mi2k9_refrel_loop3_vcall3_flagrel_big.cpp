@@ -3,16 +3,16 @@
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008CFCF0 (560 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template (ENM_DAY layout, offsets fixed): MW C++ virtual destructor of C_008620E0 (vtable 008620E0) : CD_004174B0 (out
+// Family template (ENM_DAY layout, offsets fixed): MW C++ virtual destructor of EnmEggTyphoon (vtable 008620E0) : CD_004174B0 (out
 // of line, flags 0; two polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User
 // body: release the intrusive reference at +0xA88 (clear it); for each of 3 8-byte entries at +0xA98 whose first
 // word is not -1, func_008D1F40(this, &entry, 2, 0); release the object at +0xA60 (inline Release, not cleared); delete
 // the object at +0xA64 if set; virtual slot 1 on the objects at +0x5A0, +0x6F0, +0x840; shared-flag release (u8 flag
 // at +0x990; global count D_00873F88; func_008D4320(&D_00948110) at zero; global u8 D_00873F84 cleared; flag cleared). Members:
-// C_008621E0 (vptr +0, inline empty destructor) : CD_008CFB60 (out of line, flags 0) at +0xA04; C_008621F8 (16 bytes, vptr
+// CStateMachine_EnmEggTyphoon (vptr +0, inline empty destructor) : CD_008CFB60 (out of line, flags 0) at +0xA04; C_008621F8 (16 bytes, vptr
 // +0xC, inline empty destructor) at +0xA70; CD_00388DD0 at +0xA90 and CD_008D08D0 at +0xAB0 (out of line, flags
 // -1). Class names are placeholders.
-// SYMBOL: __dt__10C_008620E0Fv
+// SYMBOL: __dt__13EnmEggTyphoonFv
 #include "common.h"
 extern "C" void func_008D1F40(void* self, void* entry, s32 a, s32 b);
 extern s32 D_00873F88;
@@ -72,8 +72,8 @@ struct CD_008CFB60 {
 #endif
 #ifndef DEF_C_008621E0
 #define DEF_C_008621E0
-struct C_008621E0 : CD_008CFB60 {
-    virtual ~C_008621E0() {}
+struct CStateMachine_EnmEggTyphoon : CD_008CFB60 {
+    virtual ~CStateMachine_EnmEggTyphoon() {}
 };
 #endif
 #ifndef DEF_C_008621F8
@@ -109,7 +109,7 @@ struct CD_004174B0 : UnkP_008CFCF0, UnkQ_008CFCF0 {
 };
 #endif
 
-struct C_008620E0 : CD_004174B0 {
+struct EnmEggTyphoon : CD_004174B0 {
     u8 pad0[0x5A0 - 0x4C];
     UnkM_008CFCF0 m5a0;
     u8 pad1[0x6F0 - 0x5A4];
@@ -119,7 +119,7 @@ struct C_008620E0 : CD_004174B0 {
     u8 pad3[0x990 - 0x844];
     u8 flag;
     u8 pad4[0xA04 - 0x991];
-    C_008621E0 mi;
+    CStateMachine_EnmEggTyphoon mi;
     u8 pad5[0xA60 - 0xA08];
     W14RefObj2_008CFCF0* r60;
     UnkD_008CFCF0* d64;
@@ -131,9 +131,9 @@ struct C_008620E0 : CD_004174B0 {
     CD_00388DD0 m90;
     UnkE_008CFCF0 e[3];
     CD_008D08D0 mb0;
-    virtual ~C_008620E0();
+    virtual ~EnmEggTyphoon();
 };
-C_008620E0::~C_008620E0() {
+EnmEggTyphoon::~EnmEggTyphoon() {
     W14RefRelease(r88);
     for (u32 i = 0; i < 3; i++) {
         if (e[i].id != -1) {

@@ -113,7 +113,7 @@ struct C_00862340 : C_00862350 {
     C_00862340() {}
     virtual ~C_00862340();
 };
-struct C_00865278 : C_00862340 {
+struct Message_MsgGetForwardPathInfo : C_00862340 {
     u32 unk10;
     u32 unk14;
     u32 unk18;
@@ -121,19 +121,19 @@ struct C_00865278 : C_00862340 {
 #if 32 - 0x20 > 0
     u8 tail[32 - 0x20];
 #endif
-    C_00865278(u32 a0, u32 a1, u32 a2, u32 a3) : unk10(a0), unk14(a1), unk18(a2), unk1C(a3) {}
-    virtual ~C_00865278();
+    Message_MsgGetForwardPathInfo(u32 a0, u32 a1, u32 a2, u32 a3) : unk10(a0), unk14(a1), unk18(a2), unk1C(a3) {}
+    virtual ~Message_MsgGetForwardPathInfo();
 };
-struct C_00865260 : C_008621C0 {
-    C_00865278* px_;
-    C_00865260(C_00865278* p) : px_(p) {}
-    virtual ~C_00865260();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathInfo : C_008621C0 {
+    Message_MsgGetForwardPathInfo* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathInfo(Message_MsgGetForwardPathInfo* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathInfo();
 };
-extern "C" void func_008D2760(void* pn, C_00865278* p, C_00865278* q);
+extern "C" void func_008D2760(void* pn, Message_MsgGetForwardPathInfo* p, Message_MsgGetForwardPathInfo* q);
 struct UnkSharedCount {
     C_008621C0* pi_;
-    UnkSharedCount(C_00865278* p) : pi_(0) {
-        pi_ = new C_00865260(p);
+    UnkSharedCount(Message_MsgGetForwardPathInfo* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathInfo(p);
         if (pi_ == 0) {
             delete p;
             func_000D15C0(C_00862320());
@@ -141,13 +141,13 @@ struct UnkSharedCount {
     }
 };
 struct UnkSharedPtr {
-    C_00865278* px;
+    Message_MsgGetForwardPathInfo* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00865278* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
+    UnkSharedPtr(Message_MsgGetForwardPathInfo* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00917C80(u32 a0, u32 a1, u32 a2, u32 a3) {
     HeapStack_Push(2);
-    C_00865278* p = new C_00865278(a0, a1, a2, a3);
+    Message_MsgGetForwardPathInfo* p = new Message_MsgGetForwardPathInfo(a0, a1, a2, a3);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }

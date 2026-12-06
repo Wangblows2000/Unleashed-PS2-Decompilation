@@ -906,13 +906,13 @@ GimCommonIFPlayCollision::~GimCommonIFPlayCollision() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008DB4F0 (108 bytes) */
 #if FAMILY_INSTANCE == 21
-// Family template: MW C++ virtual destructor of C_008625B0 (vtable 008625B0) deriving from CD_008CFCF0 (destructor out of
+// Family template: MW C++ virtual destructor of EnmEggBlizzard (vtable 008625B0) deriving from CD_008CFCF0 (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (28 bytes of data, vptr at 28, 9 virtual functions
 // after the destructor, so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the
 // primary vtable at 28 and the secondary sub-table (same vtable object, +0x30) at 72.
 // Body: 0 call(s) func_X(this); no destructible members.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>); virtual names unknown.
-// SYMBOL: __dt__10C_008625B0Fv
+// SYMBOL: __dt__14EnmEggBlizzardFv
 #include "common.h"
 struct UnkP_008DB4F0 {
 #if 28 > 0
@@ -941,21 +941,21 @@ struct CD_008CFCF0 : UnkP_008DB4F0, UnkQ_008DB4F0 {
     virtual ~CD_008CFCF0();
 };
 #endif
-struct C_008625B0 : CD_008CFCF0 {
-    virtual ~C_008625B0();
+struct EnmEggBlizzard : CD_008CFCF0 {
+    virtual ~EnmEggBlizzard();
 };
-C_008625B0::~C_008625B0() {}
+EnmEggBlizzard::~EnmEggBlizzard() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008DBAF0 (108 bytes) */
 #if FAMILY_INSTANCE == 22
-// Family template: MW C++ virtual destructor of C_00862690 (vtable 00862690) deriving from CD_008CFCF0 (destructor out of
+// Family template: MW C++ virtual destructor of EnmEggFlame (vtable 00862690) deriving from CD_008CFCF0 (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (28 bytes of data, vptr at 28, 9 virtual functions
 // after the destructor, so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the
 // primary vtable at 28 and the secondary sub-table (same vtable object, +0x30) at 72.
 // Body: 0 call(s) func_X(this); no destructible members.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>); virtual names unknown.
-// SYMBOL: __dt__10C_00862690Fv
+// SYMBOL: __dt__11EnmEggFlameFv
 #include "common.h"
 struct UnkP_008DBAF0 {
 #if 28 > 0
@@ -984,21 +984,21 @@ struct CD_008CFCF0 : UnkP_008DBAF0, UnkQ_008DBAF0 {
     virtual ~CD_008CFCF0();
 };
 #endif
-struct C_00862690 : CD_008CFCF0 {
-    virtual ~C_00862690();
+struct EnmEggFlame : CD_008CFCF0 {
+    virtual ~EnmEggFlame();
 };
-C_00862690::~C_00862690() {}
+EnmEggFlame::~EnmEggFlame() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008E1830 (108 bytes) */
 #if FAMILY_INSTANCE == 23
-// Family template: MW C++ virtual destructor of C_00862AE0 (vtable 00862AE0) deriving from CD_008E2140 (destructor out of
+// Family template: MW C++ virtual destructor of EnmSpinner (vtable 00862AE0) deriving from CD_008E2140 (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (28 bytes of data, vptr at 28, 9 virtual functions
 // after the destructor, so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the
 // primary vtable at 28 and the secondary sub-table (same vtable object, +0x30) at 72.
 // Body: 0 call(s) func_X(this); no destructible members.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>); virtual names unknown.
-// SYMBOL: __dt__10C_00862AE0Fv
+// SYMBOL: __dt__10EnmSpinnerFv
 #include "common.h"
 struct UnkP_008E1830 {
 #if 28 > 0
@@ -1027,21 +1027,21 @@ struct CD_008E2140 : UnkP_008E1830, UnkQ_008E1830 {
     virtual ~CD_008E2140();
 };
 #endif
-struct C_00862AE0 : CD_008E2140 {
-    virtual ~C_00862AE0();
+struct EnmSpinner : CD_008E2140 {
+    virtual ~EnmSpinner();
 };
-C_00862AE0::~C_00862AE0() {}
+EnmSpinner::~EnmSpinner() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008E7510 (108 bytes) */
 #if FAMILY_INSTANCE == 24
-// Family template: MW C++ virtual destructor of C_00862FA0 (vtable 00862FA0) deriving from CD_008E2140 (destructor out of
+// Family template: MW C++ virtual destructor of EnmSpanner (vtable 00862FA0) deriving from CD_008E2140 (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (28 bytes of data, vptr at 28, 9 virtual functions
 // after the destructor, so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the
 // primary vtable at 28 and the secondary sub-table (same vtable object, +0x30) at 72.
 // Body: 0 call(s) func_X(this); no destructible members.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>); virtual names unknown.
-// SYMBOL: __dt__10C_00862FA0Fv
+// SYMBOL: __dt__10EnmSpannerFv
 #include "common.h"
 struct UnkP_008E7510 {
 #if 28 > 0
@@ -1070,21 +1070,21 @@ struct CD_008E2140 : UnkP_008E7510, UnkQ_008E7510 {
     virtual ~CD_008E2140();
 };
 #endif
-struct C_00862FA0 : CD_008E2140 {
-    virtual ~C_00862FA0();
+struct EnmSpanner : CD_008E2140 {
+    virtual ~EnmSpanner();
 };
-C_00862FA0::~C_00862FA0() {}
+EnmSpanner::~EnmSpanner() {}
 #endif
 
 /* PS2ROOT/BIN/MORAY.BIN 0x0099F8E0 (108 bytes) */
 #if FAMILY_INSTANCE == 25
-// Family template: MW C++ virtual destructor of C_0086D2C0 (vtable 0086D2C0) deriving from CD_003BF9E0 (destructor out of
+// Family template: MW C++ virtual destructor of BossMorayGenerator (vtable 0086D2C0) deriving from CD_003BF9E0 (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (28 bytes of data, vptr at 28, 9 virtual functions
 // after the destructor, so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the
 // primary vtable at 28 and the secondary sub-table (same vtable object, +0x30) at 72.
 // Body: 0 call(s) func_X(this); no destructible members.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>); virtual names unknown.
-// SYMBOL: __dt__10C_0086D2C0Fv
+// SYMBOL: __dt__18BossMorayGeneratorFv
 #include "common.h"
 struct UnkP_0099F8E0 {
 #if 28 > 0
@@ -1113,8 +1113,8 @@ struct CD_003BF9E0 : UnkP_0099F8E0, UnkQ_0099F8E0 {
     virtual ~CD_003BF9E0();
 };
 #endif
-struct C_0086D2C0 : CD_003BF9E0 {
-    virtual ~C_0086D2C0();
+struct BossMorayGenerator : CD_003BF9E0 {
+    virtual ~BossMorayGenerator();
 };
-C_0086D2C0::~C_0086D2C0() {}
+BossMorayGenerator::~BossMorayGenerator() {}
 #endif

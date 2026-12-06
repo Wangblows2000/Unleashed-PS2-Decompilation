@@ -17,7 +17,7 @@ struct C_0086EFB8 {
     virtual ~C_0086EFB8() {}
 };
 struct C_0086EF58 : C_0086EFB8 { C_0086F090* p; C_0086EF58(C_0086F090* v) : p(v) {} virtual ~C_0086EF58() {} };
-struct C_0086F450 : C_0086EFB8 { M_00997300 m; C_0086F450() {} virtual ~C_0086F450() {} };
+struct Message_MsgSSoGetAtkMtx : C_0086EFB8 { M_00997300 m; Message_MsgSSoGetAtkMtx() {} virtual ~Message_MsgSSoGetAtkMtx() {} };
 #define V8(n) virtual void v##n##a(); virtual void v##n##b(); virtual void v##n##c(); virtual void v##n##d(); \
     virtual void v##n##e(); virtual void v##n##f(); virtual void v##n##g(); virtual void v##n##h();
 class UnkVirt_00997300 {
@@ -104,7 +104,7 @@ extern "C" void func_00997300(A_00997300* a, O_00997300* o) {
     func_001F94E0(&w, &m);
     a->b4 = w.x > 0.0f;
     UnkVirt_00997300* g = func_001ED790(D_00872F48, 0, 0);
-    C_0086F450 m2;
+    Message_MsgSSoGetAtkMtx m2;
     g->v158(&m2);
     C_0086F090 u(o->v1070);
     if (a->b4) u.x *= -1.0f;

@@ -44,14 +44,14 @@ extern "C" f32 D_0099BC58[];
 extern "C" C_0086E170 func_009858F0(const C_0086E170&, const C_0086E170&);
 extern "C" C_0086E170 func_00985890(const C_0086E170&, const C_0086E170&);
 extern "C" C_0086E170 func_00994FF0(E*);
-class C_0086E9B0 : public CC_003783C0 {
+class clsBossEggDragoonIceWall : public CC_003783C0 {
 public:
     char p4C[0x4D0 - 0x4C]; u8 u4D0[0x50]; u8 u520b[0x10]; u8 p530[0xE70 - 0x530];
     u8 uE70; E* uE74; s32 uE78; s32 uE7C; f32 uE80; s32 uE84; s32 uE88; f32 uE8C; s32 uE90; s32 uE94;
     C_0086E170& u520() { return *(C_0086E170*)u520b; }
-    C_0086E9B0(E* e, s32 i, const C_0086E170& p, const C_0086E170& d);
+    clsBossEggDragoonIceWall(E* e, s32 i, const C_0086E170& p, const C_0086E170& d);
 };
-C_0086E9B0::C_0086E9B0(E* e, s32 i, const C_0086E170& p, const C_0086E170& d)
+clsBossEggDragoonIceWall::clsBossEggDragoonIceWall(E* e, s32 i, const C_0086E170& p, const C_0086E170& d)
     : uE70(0), uE74(e), uE78(0), uE7C(0), uE90(1) {
     func_00109F00(Mgr1(), 1, (UnkB2_00997490*)this);
     func_00985890(u520(), func_009858F0(p, d));

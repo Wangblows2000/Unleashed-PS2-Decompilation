@@ -641,10 +641,10 @@ MChangeScreenModeSeq::~MChangeScreenModeSeq() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008D08D0 (96 bytes) */
 #if FAMILY_INSTANCE == 29
-// Family template: MW C++ virtual destructor of C_008620D0 (vtable 008620D0) : CD_002A34F0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of EnmEggTyphoon_CEggTyphoonParam (vtable 008620D0) : CD_002A34F0 (destructor out of line, called
 // with flags 0). 8 bytes of data precede the vptr at 8. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008620D0Fv
+// SYMBOL: __dt__30EnmEggTyphoon_CEggTyphoonParamFv
 #include "common.h"
 #ifndef DEF_CD_002A34F0
 #define DEF_CD_002A34F0
@@ -655,18 +655,18 @@ struct CD_002A34F0 {
     virtual ~CD_002A34F0();
 };
 #endif
-struct C_008620D0 : CD_002A34F0 {
-    virtual ~C_008620D0();
+struct EnmEggTyphoon_CEggTyphoonParam : CD_002A34F0 {
+    virtual ~EnmEggTyphoon_CEggTyphoonParam();
 };
-C_008620D0::~C_008620D0() {}
+EnmEggTyphoon_CEggTyphoonParam::~EnmEggTyphoon_CEggTyphoonParam() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008D06C0 (96 bytes) */
 #if FAMILY_INSTANCE == 30
-// Family template: MW C++ virtual destructor of C_00866420 (vtable 00866420) : CD_0031D4A0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of CSfxNodeInfoNightmare (vtable 00866420) : CD_0031D4A0 (destructor out of line, called
 // with flags 0). 96 bytes of data precede the vptr at 96. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00866420Fv
+// SYMBOL: __dt__21CSfxNodeInfoNightmareFv
 #include "common.h"
 #ifndef DEF_CD_0031D4A0
 #define DEF_CD_0031D4A0
@@ -677,18 +677,18 @@ struct CD_0031D4A0 {
     virtual ~CD_0031D4A0();
 };
 #endif
-struct C_00866420 : CD_0031D4A0 {
-    virtual ~C_00866420();
+struct CSfxNodeInfoNightmare : CD_0031D4A0 {
+    virtual ~CSfxNodeInfoNightmare();
 };
-C_00866420::~C_00866420() {}
+CSfxNodeInfoNightmare::~CSfxNodeInfoNightmare() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00941A20 (96 bytes) */
 #if FAMILY_INSTANCE == 31
-// Family template: MW C++ virtual destructor of C_00869F50 (vtable 00869F50) : CD_002A34F0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of EnmEggTyphoonNight_CEggTyphoonParam (vtable 00869F50) : CD_002A34F0 (destructor out of line, called
 // with flags 0). 8 bytes of data precede the vptr at 8. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00869F50Fv
+// SYMBOL: __dt__35EnmEggTyphoonNight_CEggTyphoonParamFv
 #include "common.h"
 #ifndef DEF_CD_002A34F0
 #define DEF_CD_002A34F0
@@ -699,8 +699,8 @@ struct CD_002A34F0 {
     virtual ~CD_002A34F0();
 };
 #endif
-struct C_00869F50 : CD_002A34F0 {
-    virtual ~C_00869F50();
+struct EnmEggTyphoonNight_CEggTyphoonParam : CD_002A34F0 {
+    virtual ~EnmEggTyphoonNight_CEggTyphoonParam();
 };
-C_00869F50::~C_00869F50() {}
+EnmEggTyphoonNight_CEggTyphoonParam::~EnmEggTyphoonNight_CEggTyphoonParam() {}
 #endif

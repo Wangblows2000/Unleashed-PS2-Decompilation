@@ -66,13 +66,13 @@ static inline void* Mgr() {
     return D_00873234;
 }
 struct Q { u8 b[0x40]; };
-class C_0086FD90 : public CC_00277820 {
+class BossDarkGaiaThonicThunder : public CC_00277820 {
 public:
     CC_000D2930 o590; s32 u5BC; s32 u5C0; u8 p5C4[0x5D0 - 0x5C4];
     P2 p; s32 u600; u8 p604[0x610 - 0x604]; C_0086FC70 v610; s32 p620; s32 u624; s32 u628; s32 p62C; s32 u630; s32 u634; u8 b638;
-    C_0086FD90(const P2& src);
+    BossDarkGaiaThonicThunder(const P2& src);
 };
-C_0086FD90::C_0086FD90(const P2& src) : CC_00277820(0, 0.0f, 0.0f), u5BC(0), u5C0(0), p(src), b638(0) {
+BossDarkGaiaThonicThunder::BossDarkGaiaThonicThunder(const P2& src) : CC_00277820(0, 0.0f, 0.0f), u5BC(0), u5C0(0), p(src), b638(0) {
     func_00109F00(Mgr2(), 1, (UnkB_0099B180*)this);
     u634 = 1;
     u600 = 0;

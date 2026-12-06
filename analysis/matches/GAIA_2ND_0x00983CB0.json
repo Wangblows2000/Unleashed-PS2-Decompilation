@@ -21,12 +21,12 @@
     "D_0099D568": "0x0099D568",
     "D_0099D5B8": "0x0099D5B8",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0086F0A0": "0x0086F0A0",
-    "__vt__10C_0086F0B0": "0x0086F0B0",
     "__vt__10C_0086F0C0": "0x0086F0C0",
-    "__vt__10C_0086F0D0": "0x0086F0D0",
     "__vt__10C_0086F0E0": "0x0086F0E0",
     "__vt__10C_0086F0F0": "0x0086F0F0",
+    "__vt__79CMessageProcess_CMessageCallImp_BossDarkGaiaSecond_Message_MsgHitEventCollision": "0x0086F0D0",
+    "__vt__85CMessageProcess_CMessageCallImp_BossDarkGaiaSecond_Message_MsgGetHomingAttackPosition": "0x0086F0B0",
+    "__vt__86CMessageProcess_CMessageCallImp_BossDarkGaiaSecond_Message_MsgDecideHomingAttackTarget": "0x0086F0A0",
     "func_0010C250": "0x0010C250"
   },
   "relocations": [
@@ -138,12 +138,12 @@
     {
       "offset": "0xc4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F0D0"
+      "symbol": "__vt__79CMessageProcess_CMessageCallImp_BossDarkGaiaSecond_Message_MsgHitEventCollision"
     },
     {
       "offset": "0xcc",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F0D0"
+      "symbol": "__vt__79CMessageProcess_CMessageCallImp_BossDarkGaiaSecond_Message_MsgHitEventCollision"
     },
     {
       "offset": "0xfc",
@@ -258,12 +258,12 @@
     {
       "offset": "0x1b4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F0B0"
+      "symbol": "__vt__85CMessageProcess_CMessageCallImp_BossDarkGaiaSecond_Message_MsgGetHomingAttackPosition"
     },
     {
       "offset": "0x1bc",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F0B0"
+      "symbol": "__vt__85CMessageProcess_CMessageCallImp_BossDarkGaiaSecond_Message_MsgGetHomingAttackPosition"
     },
     {
       "offset": "0x1ec",
@@ -318,12 +318,12 @@
     {
       "offset": "0x22c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086F0A0"
+      "symbol": "__vt__86CMessageProcess_CMessageCallImp_BossDarkGaiaSecond_Message_MsgDecideHomingAttackTarget"
     },
     {
       "offset": "0x234",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086F0A0"
+      "symbol": "__vt__86CMessageProcess_CMessageCallImp_BossDarkGaiaSecond_Message_MsgDecideHomingAttackTarget"
     },
     {
       "offset": "0x264",
@@ -638,13 +638,13 @@
     "executable_sha256": "2e7fe453d1e08b219a25aa2966cde5c5d3ef58bce877ebbc82a3f013b6683332",
     "original_bytes_sha256": "9320cab46e5db68237d147e140a18028477b3c3ad5120a2b9facbe918406cff2",
     "source": "src/unsorted/w3_func_GAIA_2ND_00983CB0.cpp",
-    "source_sha256": "4437a5332867c786e5ae94b545c90c787dc4e316b7954c9069473e765a588e7f",
+    "source_sha256": "5a8a9a1b9d39397cf13a4f73e7d89ad6fb06c035309a1fde1fe9f46709d6b920",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "38b4eee62c40e8e84c846d83afd038be57c4c5d5f6aa69739d2aed6035b11b3d",
+    "object_sha256": "83c2b2fe1d56cd4916a9ce4603976db29af97b59e47ae888f93f49008b63fc30",
     "compiled_function_sha256": "25dc15b929fbeeaf3aa7eb5515b0904d46325f2d8b6dac7a24c116b4186f99cf"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-25"
+  "date": "2026-12-06"
 }

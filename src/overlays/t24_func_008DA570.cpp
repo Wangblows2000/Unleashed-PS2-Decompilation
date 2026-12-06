@@ -26,7 +26,7 @@ class CD_00378480 : public UnkX_008DA570, public UnkB2_008DA570 {
 public:
     virtual ~CD_00378480();
 };
-class C_008624E0 : public CD_00378480 {
+class EnmAirCannonShot : public CD_00378480 {
 public:
     char p0[0x370 - 0x4C];
     UnkM_008DA570 m370;
@@ -50,9 +50,9 @@ public:
             }
         }
     }
-    virtual ~C_008624E0();
+    virtual ~EnmAirCannonShot();
 };
-C_008624E0::~C_008624E0() {
+EnmAirCannonShot::~EnmAirCannonShot() {
     UnkRef_008DA570* r = pf4c;
     if (r) {
         if (r->u4) {

@@ -9,61 +9,61 @@ struct C_00866670 {
     virtual ~C_00866670();
 };
 extern "C" void func_0010C250(void* list, long key, C_00866670* obj);
-struct C_00867970 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmThunderFloat_Message_MsgGetPosition : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00867970(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00867970();
+    CMessageProcess_CMessageCallImp_EnmThunderFloat_Message_MsgGetPosition(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmThunderFloat_Message_MsgGetPosition();
 };
-struct C_00867960 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmThunderFloat_Message_MsgDamage : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00867960(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00867960();
+    CMessageProcess_CMessageCallImp_EnmThunderFloat_Message_MsgDamage(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmThunderFloat_Message_MsgDamage();
 };
-struct C_00867950 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmThunderFloat_Message_MsgHitEventCollision : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00867950(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00867950();
+    CMessageProcess_CMessageCallImp_EnmThunderFloat_Message_MsgHitEventCollision(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmThunderFloat_Message_MsgHitEventCollision();
 };
-struct C_00867940 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmThunderFloat_Message_MsgGetCatchedRigidBody : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00867940(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00867940();
+    CMessageProcess_CMessageCallImp_EnmThunderFloat_Message_MsgGetCatchedRigidBody(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmThunderFloat_Message_MsgGetCatchedRigidBody();
 };
-struct C_00867930 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmThunderFloat_Message_MsgCatchBarStatus : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00867930(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(1) {}
-    virtual ~C_00867930();
+    CMessageProcess_CMessageCallImp_EnmThunderFloat_Message_MsgCatchBarStatus(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(1) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmThunderFloat_Message_MsgCatchBarStatus();
 };
-struct C_00867920 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmThunderFloat_Message_MsgGetDamageInfo : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00867920(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00867920();
+    CMessageProcess_CMessageCallImp_EnmThunderFloat_Message_MsgGetDamageInfo(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmThunderFloat_Message_MsgGetDamageInfo();
 };
-struct C_00867910 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmThunderFloat_Message_MsgCanCatching : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00867910(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00867910();
+    CMessageProcess_CMessageCallImp_EnmThunderFloat_Message_MsgCanCatching(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmThunderFloat_Message_MsgCanCatching();
 };
-struct C_00867900 : C_00866670 {
+struct CMessageProcess_CMessageCallImp_EnmThunderFloat_Message_MsgDamageSuccess : C_00866670 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00867900(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00867900();
+    CMessageProcess_CMessageCallImp_EnmThunderFloat_Message_MsgDamageSuccess(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_EnmThunderFloat_Message_MsgDamageSuccess();
 };
 extern "C" {
 extern UnkVec3Arr D_00971B08;
@@ -86,34 +86,34 @@ extern u8 D_00974A78[];
 extern "C" void func_008F9AF0(void* self, void* list) {
     {
         UnkKeyFromAddr k(D_009729C8);
-        func_0010C250(list, k.v, new C_00867970(D_00971B08));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmThunderFloat_Message_MsgGetPosition(D_00971B08));
     }
     {
         UnkKeyFromAddr k(D_00972778);
-        func_0010C250(list, k.v, new C_00867960(D_00971B18));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmThunderFloat_Message_MsgDamage(D_00971B18));
     }
     {
         UnkKeyFromAddr k(D_00972888);
-        func_0010C250(list, k.v, new C_00867950(D_00971B28));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmThunderFloat_Message_MsgHitEventCollision(D_00971B28));
     }
     {
         UnkKeyFromAddr k(D_00974A38);
-        func_0010C250(list, k.v, new C_00867940(D_00971B38));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmThunderFloat_Message_MsgGetCatchedRigidBody(D_00971B38));
     }
     {
         UnkKeyFromAddr k(D_00974A78);
-        func_0010C250(list, k.v, new C_00867930(D_00971B48));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmThunderFloat_Message_MsgCatchBarStatus(D_00971B48));
     }
     {
         UnkKeyFromAddr k(D_00972AC8);
-        func_0010C250(list, k.v, new C_00867920(D_00971B58));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmThunderFloat_Message_MsgGetDamageInfo(D_00971B58));
     }
     {
         UnkKeyFromAddr k(D_00972988);
-        func_0010C250(list, k.v, new C_00867910(D_00971B68));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmThunderFloat_Message_MsgCanCatching(D_00971B68));
     }
     {
         UnkKeyFromAddr k(D_009728C8);
-        func_0010C250(list, k.v, new C_00867900(D_00971B78));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmThunderFloat_Message_MsgDamageSuccess(D_00971B78));
     }
 }

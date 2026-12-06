@@ -20,15 +20,15 @@ struct C_0086EFB8 {
     C_0086EFB8() { unk0 = 0; }
     virtual ~C_0086EFB8() {}
 };
-struct C_0086F420 : C_0086EFB8 {
+struct Message_MsgSSoGetAtkTgtStartPos : C_0086EFB8 {
     C_0086F090 v;
-    C_0086F420() {}
-    virtual ~C_0086F420() {}
+    Message_MsgSSoGetAtkTgtStartPos() {}
+    virtual ~Message_MsgSSoGetAtkTgtStartPos() {}
 };
-struct C_0086F410 : C_0086EFB8 {
+struct Message_MsgSSoGetAttackSpeed : C_0086EFB8 {
     f32 f;
-    C_0086F410() {}
-    virtual ~C_0086F410() {}
+    Message_MsgSSoGetAttackSpeed() {}
+    virtual ~Message_MsgSSoGetAttackSpeed() {}
 };
 #define V8(n) virtual void v##n##a(); virtual void v##n##b(); virtual void v##n##c(); virtual void v##n##d(); \
     virtual void v##n##e(); virtual void v##n##f(); virtual void v##n##g(); virtual void v##n##h();
@@ -37,9 +37,9 @@ public:
     char pad[0x1C];
     V8(0) V8(1) V8(2) V8(3) V8(4) V8(5) V8(6) V8(7) V8(8) V8(9) V8(10) V8(11) V8(12) V8(13) V8(14) V8(15) V8(16) V8(17) V8(18)
     virtual void v152(); virtual void v153(); virtual void v154(); virtual void v155();
-    virtual void v156(C_0086F410* q);
+    virtual void v156(Message_MsgSSoGetAttackSpeed* q);
     virtual void v157(); virtual void v158();
-    virtual void v159(C_0086F420* q);
+    virtual void v159(Message_MsgSSoGetAtkTgtStartPos* q);
 };
 extern "C" UnkVirt_00997900* func_001ED790(void*, s32, s32);
 extern "C" int func_00298870(int, int);
@@ -85,7 +85,7 @@ extern "C" void func_00997900(P* t, O* o) {
     s2->a = 10.0f;
     s2->b = 0.0f;
     UnkVirt_00997900* g = func_001ED790(D_00872F48, 0, 0);
-    C_0086F420 q;
+    Message_MsgSSoGetAtkTgtStartPos q;
     g->v159(&q);
     C_0086F090 w;
     func_0098A690(o, &w);
@@ -94,7 +94,7 @@ extern "C" void func_00997900(P* t, O* o) {
     Vec3_Normalize(&t->v10);
     func_001F92F0(&c, func_00997CB0(&t->v10, o->f1060));
     Set(&s2->v50, c);
-    C_0086F410 r;
+    Message_MsgSSoGetAttackSpeed r;
     g->v156(&r);
     func_001F94D0(&t->v10, r.f);
     func_00985A40(o, 0);

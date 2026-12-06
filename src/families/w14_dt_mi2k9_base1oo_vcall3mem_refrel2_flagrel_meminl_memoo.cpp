@@ -3,14 +3,14 @@
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008EB530 (420 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00863470 (vtable 00863470) : CD_004174B0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of EnmMoleCannon (vtable 00863470) : CD_004174B0 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: virtual slot 1
 // on the polymorphic objects at +1440, +1776, +2112; release the intrusive references at +2660 then +2656 (object
 // {vptr, u16 counted +4, s16 count +6}; delete at zero; clear); then the shared-flag release (u8 flag at +2448;
 // global count D_00874014; func_008D4320(&D_009486C0) at zero; global u8 D_00874010 cleared; flag cleared). Members: +2532 of
-// class C_00863520 (vptr +0, inline empty destructor) : CD_008CFB60 (out of line, flags 0); +2664 of class CD_00388DD0 (out
+// class CStateMachine_EnmMoleCannon (vptr +0, inline empty destructor) : CD_008CFB60 (out of line, flags 0); +2664 of class CD_00388DD0 (out
 // of line, flags -1). Class names are placeholders; virtual names unknown.
-// SYMBOL: __dt__10C_00863470Fv
+// SYMBOL: __dt__13EnmMoleCannonFv
 #include "common.h"
 extern s32 D_00874014;
 extern u8 D_009486C0[];
@@ -50,8 +50,8 @@ struct CD_008CFB60 {
 #endif
 #ifndef DEF_C_00863520
 #define DEF_C_00863520
-struct C_00863520 : CD_008CFB60 {
-    virtual ~C_00863520() {}
+struct CStateMachine_EnmMoleCannon : CD_008CFB60 {
+    virtual ~CStateMachine_EnmMoleCannon() {}
 };
 #endif
 #ifndef DEF_CD_00388DD0
@@ -84,7 +84,7 @@ struct CD_004174B0 : UnkP_008EB530, UnkQ_008EB530 {
     virtual ~CD_004174B0();
 };
 #endif
-struct C_00863470 : CD_004174B0 {
+struct EnmMoleCannon : CD_004174B0 {
     u8 padA[1440 - 0x4C];
     UnkM_008EB530 m0;
     u8 padB[1776 - 1440 - 4];
@@ -94,7 +94,7 @@ struct C_00863470 : CD_004174B0 {
     u8 padD[2448 - 2112 - 4];
     u8 flag;
     u8 padE[2532 - 2448 - 1];
-    C_00863520 mi;
+    CStateMachine_EnmMoleCannon mi;
     u8 padF[2656 - 2532 - 4];
     W14RefObj* r2;
 #if 2660 - 2656 - 4 > 0
@@ -105,9 +105,9 @@ struct C_00863470 : CD_004174B0 {
     u8 padH[2664 - 2660 - 4];
 #endif
     CD_00388DD0 mo;
-    virtual ~C_00863470();
+    virtual ~EnmMoleCannon();
 };
-C_00863470::~C_00863470() {
+EnmMoleCannon::~EnmMoleCannon() {
     m0.unk_v1();
     m1.unk_v1();
     m2.unk_v1();

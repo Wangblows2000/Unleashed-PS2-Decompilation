@@ -3,13 +3,13 @@
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x009949C0 (560 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template (variant b of w16_dt_mi2k9_ovl_enemy_a): MW C++ virtual destructor of C_0086C890 (vtable 0086C890) :
+// Family template (variant b of w16_dt_mi2k9_ovl_enemy_a): MW C++ virtual destructor of BossEggBeetleMissile (vtable 0086C890) :
 // CD_00277AB0 (out of line, flags 0; bases UnkP vptr 0x1C / UnkQ vptr 0x48). Body: `if (p844) { delete p844; p844 = 0; }`
 // (CD_00388DD0 out of line); intrusive release of p630; func_00995A00(this, &w828, 2, 0); func_00994F90(this, 2); shared-flag
 // release (u8 flag +0x590; count D_00874334; func_00990440(D_00999CD0) at zero; u8 D_00874330 cleared). Members:
-// boost::shared_ptr +0x598; C_0086C860 : CD_00985CB0 at +0x5A0; C_0086C1D8 (16 bytes, vptr +0xC) at +0x600, +0x610, +0x7E0,
+// boost::shared_ptr +0x598; CStateMachine_BossEggBeetleMissile : CD_00985CB0 at +0x5A0; C_0086C1D8 (16 bytes, vptr +0xC) at +0x600, +0x610, +0x7E0,
 // +0x800, +0x810. Roles TENTATIVE.
-// SYMBOL: __dt__10C_0086C890Fv
+// SYMBOL: __dt__20BossEggBeetleMissileFv
 #include "common.h"
 #ifndef DEF_W16_SP
 #define DEF_W16_SP
@@ -94,8 +94,8 @@ struct CD_00985CB0 {
 #endif
 #ifndef DEF_C_0086C860
 #define DEF_C_0086C860
-struct C_0086C860 : CD_00985CB0 {
-    virtual ~C_0086C860() {}
+struct CStateMachine_BossEggBeetleMissile : CD_00985CB0 {
+    virtual ~CStateMachine_BossEggBeetleMissile() {}
 };
 #endif
 #ifndef DEF_W16_C_0086C1D8
@@ -107,12 +107,12 @@ struct C_0086C1D8 {
     virtual ~C_0086C1D8() {}
 };
 #endif
-struct C_0086C890 : CD_00277AB0 {
+struct BossEggBeetleMissile : CD_00277AB0 {
     u8 pad0[0x590 - 0x4C];
     u8 flag;
     u8 pad1[7];
     W16SharedPtr sp;
-    C_0086C860 m;
+    CStateMachine_BossEggBeetleMissile m;
     u8 pad2[0x600 - 0x5A4];
     C_0086C1D8 v0;
     C_0086C1D8 v1;
@@ -127,9 +127,9 @@ struct C_0086C890 : CD_00277AB0 {
     u32 w828;
     u8 pad6[0x844 - 0x82C];
     CD_00388DD0* p844;
-    virtual ~C_0086C890();
+    virtual ~BossEggBeetleMissile();
 };
-C_0086C890::~C_0086C890() {
+BossEggBeetleMissile::~BossEggBeetleMissile() {
     if (p844) {
         delete p844;
         p844 = 0;

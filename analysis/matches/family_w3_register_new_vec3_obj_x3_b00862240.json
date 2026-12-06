@@ -2,7 +2,7 @@
  "template": "src/templates/w3_register_new_vec3_obj_x3_b00862240.cpp",
  "template_sha256": "746469c8c52b001d8dcd0c824dc5f9c4a14e0c8ad780abbd743b9b3c8280b608",
  "generated_source": "src/families/w3_register_new_vec3_obj_x3_b00862240.cpp",
- "generated_source_sha256": "e0857ecddb2c7719160ce99f274f76e3b1fabb131883cf05887d7d8ba1a7930f",
+ "generated_source_sha256": "34fe4cbb5af71a9c9558ec5ccb4565b9385c34c53ca3514b509c611f3013cda2",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -120,15 +120,16 @@
     "D_0093C3B8": "0x0093C3B8",
     "D_0093C408": "0x0093C408",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_00862210": "0x00862210",
-    "__vt__10C_00862220": "0x00862220",
-    "__vt__10C_00862230": "0x00862230",
     "__vt__10C_00862240": "0x00862240",
+    "__vt__63CMessageProcess_CMessageCallImp_EnmEggTyphoon_Message_MsgDamage": "0x00862230",
+    "__vt__80CMessageProcess_CMessageCallImp_EnmEggTyphoon_Message_MsgGetHomingAttackPosition": "0x00862210",
+    "__vt__80CMessageProcess_CMessageCallImp_EnmEggTyphoon_Message_MsgGetHomingAttackPriority": "0x00862220",
     "func_0010C250": "0x0010C250"
    },
    "original_bytes_sha256": "b60c2c9f5123db202d0667b4827cb53dc85b1b15ae6c5784e3fb3395b8dfced0",
    "compiled_function_sha256": "071fc5815840ab783d15dda6d43268974bd1f1f4a4b5927100e15a98d7b4c760",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008CEBF0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
@@ -148,14 +149,15 @@
     "D_0093C408": "0x0093C408",
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_00862240": "0x00862240",
-    "__vt__10C_00862420": "0x00862420",
-    "__vt__10C_00862430": "0x00862430",
-    "__vt__10C_00862440": "0x00862440",
+    "__vt__62CMessageProcess_CMessageCallImp_EnmAirCannon_Message_MsgDamage": "0x00862440",
+    "__vt__79CMessageProcess_CMessageCallImp_EnmAirCannon_Message_MsgGetHomingAttackPosition": "0x00862420",
+    "__vt__79CMessageProcess_CMessageCallImp_EnmAirCannon_Message_MsgGetHomingAttackPriority": "0x00862430",
     "func_0010C250": "0x0010C250"
    },
    "original_bytes_sha256": "828381f7c191eb8481389e5d57c4c5fb0157658061a8901fe51a6fdb4715bb8c",
    "compiled_function_sha256": "071fc5815840ab783d15dda6d43268974bd1f1f4a4b5927100e15a98d7b4c760",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008D4E60"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
@@ -175,14 +177,15 @@
     "D_0093CF78": "0x0093CF78",
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_00862240": "0x00862240",
-    "__vt__10C_00863810": "0x00863810",
-    "__vt__10C_00863820": "0x00863820",
-    "__vt__10C_00863830": "0x00863830",
+    "__vt__68CMessageProcess_CMessageCallImp_EnmEggFighter_Message_MsgGetPosition": "0x00863830",
+    "__vt__80CMessageProcess_CMessageCallImp_EnmEggFighter_Message_MsgGetHomingAttackPosition": "0x00863810",
+    "__vt__80CMessageProcess_CMessageCallImp_EnmEggFighter_Message_MsgGetHomingAttackPriority": "0x00863820",
     "func_0010C250": "0x0010C250"
    },
    "original_bytes_sha256": "11ebd0430f54ceebe17121bbcb3f81eace15aeb1f464ec40171f46c4216564f5",
    "compiled_function_sha256": "071fc5815840ab783d15dda6d43268974bd1f1f4a4b5927100e15a98d7b4c760",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008F03B0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
@@ -202,14 +205,15 @@
     "D_00940CA8": "0x00940CA8",
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_00862240": "0x00862240",
-    "__vt__10C_008647C0": "0x008647C0",
-    "__vt__10C_008647D0": "0x008647D0",
-    "__vt__10C_008647E0": "0x008647E0",
+    "__vt__69CMessageProcess_CMessageCallImp_EnmEggFighterSpring_Message_MsgDamage": "0x008647E0",
+    "__vt__74CMessageProcess_CMessageCallImp_EnmEggFighterSpring_Message_MsgBreakShield": "0x008647C0",
+    "__vt__79CMessageProcess_CMessageCallImp_EnmEggFighterSpring_Message_MsgIsBrokenForecast": "0x008647D0",
     "func_0010C250": "0x0010C250"
    },
    "original_bytes_sha256": "03ea3d30a47f26072dec92797ec1e49e959a1773dc123c0b6750959c17a09c7a",
    "compiled_function_sha256": "071fc5815840ab783d15dda6d43268974bd1f1f4a4b5927100e15a98d7b4c760",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00902290"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
@@ -229,14 +233,15 @@
     "D_0093EE38": "0x0093EE38",
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_00862240": "0x00862240",
-    "__vt__10C_00865730": "0x00865730",
-    "__vt__10C_00865740": "0x00865740",
-    "__vt__10C_00865750": "0x00865750",
+    "__vt__66CMessageProcess_CMessageCallImp_CEnmSpringShield_Message_MsgDamage": "0x00865740",
+    "__vt__76CMessageProcess_CMessageCallImp_CEnmSpringShield_Message_MsgIsBrokenForecast": "0x00865730",
+    "__vt__77CMessageProcess_CMessageCallImp_CEnmSpringShield_Message_MsgHitEventCollision": "0x00865750",
     "func_0010C250": "0x0010C250"
    },
    "original_bytes_sha256": "6410835d2c9ea4cf20f7788b631fb4e7dfb75f46a599baf78ea9bebfabf9469c",
    "compiled_function_sha256": "071fc5815840ab783d15dda6d43268974bd1f1f4a4b5927100e15a98d7b4c760",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00927BF0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
@@ -256,16 +261,18 @@
     "D_00943A48": "0x00943A48",
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_00862240": "0x00862240",
-    "__vt__10C_00865850": "0x00865850",
-    "__vt__10C_00865860": "0x00865860",
-    "__vt__10C_00865870": "0x00865870",
+    "__vt__67CMessageProcess_CMessageCallImp_CEnmThunderShield_Message_MsgDamage": "0x00865870",
+    "__vt__77CMessageProcess_CMessageCallImp_CEnmThunderShield_Message_MsgShieldIsSparking": "0x00865850",
+    "__vt__78CMessageProcess_CMessageCallImp_CEnmThunderShield_Message_MsgHitEventCollision": "0x00865860",
     "func_0010C250": "0x0010C250"
    },
    "original_bytes_sha256": "77f029c21ef1112b8be206a70305f9fe890fe4a6ce9b1fc376768e43f3e8dc50",
    "compiled_function_sha256": "071fc5815840ab783d15dda6d43268974bd1f1f4a4b5927100e15a98d7b4c760",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00928FF0"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

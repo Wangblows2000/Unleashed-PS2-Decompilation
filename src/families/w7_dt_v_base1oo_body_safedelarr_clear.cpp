@@ -3,11 +3,11 @@
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00917010 (136 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00865140 (vtable 00865140, vptr at +8) : CD_002A34F0 (destructor out of
+// Family template: MW C++ virtual destructor of EnmAirChaser_CAirChaserParam (vtable 00865140, vptr at +8) : CD_002A34F0 (destructor out of
 // line, flags 0) with a user body: if the buffer at +24 is set, delete[] it through an inline helper taking the
 // pointer by reference (if (p) { delete[] p; p = 0; }, trivial elements: __dla__FPv) and clear the count at +20.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00865140Fv
+// SYMBOL: __dt__28EnmAirChaser_CAirChaserParamFv
 #include "common.h"
 static inline void W7SafeDeleteArray(u8*& p) {
     if (p) {
@@ -24,8 +24,8 @@ struct CD_002A34F0 {
     virtual ~CD_002A34F0();
 };
 #endif
-struct C_00865140 : CD_002A34F0 {
-    virtual ~C_00865140();
+struct EnmAirChaser_CAirChaserParam : CD_002A34F0 {
+    virtual ~EnmAirChaser_CAirChaserParam();
 #if 20 - 8 - 4 > 0
     u8 pad0[20 - 8 - 4];
 #endif
@@ -35,7 +35,7 @@ struct C_00865140 : CD_002A34F0 {
 #endif
     u8* buf;
 };
-C_00865140::~C_00865140() {
+EnmAirChaser_CAirChaserParam::~EnmAirChaser_CAirChaserParam() {
     if (buf) {
         W7SafeDeleteArray(buf);
         n = 0;

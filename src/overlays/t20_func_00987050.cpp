@@ -20,15 +20,15 @@ struct C_0086EFB8 {
     C_0086EFB8() { unk0 = 0; }
     virtual ~C_0086EFB8() {}
 };
-struct C_0086EF98 : C_0086EFB8 {
+struct Message_MsgSSoSetCenterPos : C_0086EFB8 {
     C_0086F090 v;
-    C_0086EF98(const C_0086F090& a) : v(a) {}
-    virtual ~C_0086EF98() {}
+    Message_MsgSSoSetCenterPos(const C_0086F090& a) : v(a) {}
+    virtual ~Message_MsgSSoSetCenterPos() {}
 };
-struct C_0086EF88 : C_0086EFB8 {
+struct Message_MsgSSoSetMoveRadius : C_0086EFB8 {
     f32 f;
-    C_0086EF88(f32 a) : f(a) {}
-    virtual ~C_0086EF88() {}
+    Message_MsgSSoSetMoveRadius(f32 a) : f(a) {}
+    virtual ~Message_MsgSSoSetMoveRadius() {}
 };
 #define V8(n) virtual void v##n##a(); virtual void v##n##b(); virtual void v##n##c(); virtual void v##n##d(); \
     virtual void v##n##e(); virtual void v##n##f(); virtual void v##n##g(); virtual void v##n##h();
@@ -59,9 +59,9 @@ extern "C" void func_00987050(T* s) {
     C_0086F090 v(0.0f, 0.0f, -s->u1084);
     func_009853F0(&s->u9E0, v);
     UnkVirt_00987050* o = func_001ED790(D_00872F48, 0, 0);
-    C_0086EF98 a(s->u9E0);
+    Message_MsgSSoSetCenterPos a(s->u9E0);
     o->v166(&a);
-    C_0086EF88 b(s->u1084);
+    Message_MsgSSoSetMoveRadius b(s->u1084);
     o->v168(&b);
     func_004C9820(&s->u9E0);
 }

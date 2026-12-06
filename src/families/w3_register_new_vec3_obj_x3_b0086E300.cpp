@@ -28,12 +28,12 @@ extern "C" void func_0010C250(void* list, long key, C_0086E300* obj);
 #endif
 #ifndef DEF_C_0086E8D0
 #define DEF_C_0086E8D0
-struct C_0086E8D0 : C_0086E300 {
+struct CMessageProcess_CMessageCallImp_clsBossEggDragoonGatling_Message_MsgHitEventCollision : C_0086E300 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086E8D0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086E8D0();
+    CMessageProcess_CMessageCallImp_clsBossEggDragoonGatling_Message_MsgHitEventCollision(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_clsBossEggDragoonGatling_Message_MsgHitEventCollision();
 };
 #endif
 extern "C" {
@@ -42,12 +42,12 @@ extern u8 D_0099A178[];
 }
 #ifndef DEF_C_0086E8C0
 #define DEF_C_0086E8C0
-struct C_0086E8C0 : C_0086E300 {
+struct CMessageProcess_CMessageCallImp_clsBossEggDragoonGatling_Message_MsgGetDamageInfo : C_0086E300 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086E8C0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086E8C0();
+    CMessageProcess_CMessageCallImp_clsBossEggDragoonGatling_Message_MsgGetDamageInfo(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_clsBossEggDragoonGatling_Message_MsgGetDamageInfo();
 };
 #endif
 extern "C" {
@@ -56,12 +56,12 @@ extern u8 D_0099A1E8[];
 }
 #ifndef DEF_C_0086E8B0
 #define DEF_C_0086E8B0
-struct C_0086E8B0 : C_0086E300 {
+struct CMessageProcess_CMessageCallImp_clsBossEggDragoonGatling_Message_MsgDamageSuccess : C_0086E300 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086E8B0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086E8B0();
+    CMessageProcess_CMessageCallImp_clsBossEggDragoonGatling_Message_MsgDamageSuccess(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_clsBossEggDragoonGatling_Message_MsgDamageSuccess();
 };
 #endif
 extern "C" {
@@ -71,15 +71,15 @@ extern u8 D_0099AB28[];
 extern "C" void func_00995140(void* self, void* list) {
     {
         UnkKeyFromAddr k(D_0099A178);
-        func_0010C250(list, k.v, new C_0086E8D0(D_009990C0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_clsBossEggDragoonGatling_Message_MsgHitEventCollision(D_009990C0));
     }
     {
         UnkKeyFromAddr k(D_0099A1E8);
-        func_0010C250(list, k.v, new C_0086E8C0(D_009990D0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_clsBossEggDragoonGatling_Message_MsgGetDamageInfo(D_009990D0));
     }
     {
         UnkKeyFromAddr k(D_0099AB28);
-        func_0010C250(list, k.v, new C_0086E8B0(D_009990E0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_clsBossEggDragoonGatling_Message_MsgDamageSuccess(D_009990E0));
     }
 }
 #endif
@@ -111,12 +111,12 @@ extern "C" void func_0010C250(void* list, long key, C_0086E300* obj);
 #endif
 #ifndef DEF_C_0086EA90
 #define DEF_C_0086EA90
-struct C_0086EA90 : C_0086E300 {
+struct CMessageProcess_CMessageCallImp_clsBossEggDragoonIceWall_Message_MsgHitEventCollision : C_0086E300 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086EA90(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086EA90();
+    CMessageProcess_CMessageCallImp_clsBossEggDragoonIceWall_Message_MsgHitEventCollision(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_clsBossEggDragoonIceWall_Message_MsgHitEventCollision();
 };
 #endif
 extern "C" {
@@ -125,12 +125,12 @@ extern u8 D_0099A178[];
 }
 #ifndef DEF_C_0086EA80
 #define DEF_C_0086EA80
-struct C_0086EA80 : C_0086E300 {
+struct CMessageProcess_CMessageCallImp_clsBossEggDragoonIceWall_Message_MsgGetDamageInfo : C_0086E300 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086EA80(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086EA80();
+    CMessageProcess_CMessageCallImp_clsBossEggDragoonIceWall_Message_MsgGetDamageInfo(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_clsBossEggDragoonIceWall_Message_MsgGetDamageInfo();
 };
 #endif
 extern "C" {
@@ -139,12 +139,12 @@ extern u8 D_0099A1E8[];
 }
 #ifndef DEF_C_0086EA70
 #define DEF_C_0086EA70
-struct C_0086EA70 : C_0086E300 {
+struct CMessageProcess_CMessageCallImp_clsBossEggDragoonIceWall_Message_MsgDamageSuccess : C_0086E300 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086EA70(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086EA70();
+    CMessageProcess_CMessageCallImp_clsBossEggDragoonIceWall_Message_MsgDamageSuccess(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_clsBossEggDragoonIceWall_Message_MsgDamageSuccess();
 };
 #endif
 extern "C" {
@@ -154,15 +154,15 @@ extern u8 D_0099AB28[];
 extern "C" void func_00997300(void* self, void* list) {
     {
         UnkKeyFromAddr k(D_0099A178);
-        func_0010C250(list, k.v, new C_0086EA90(D_00999100));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_clsBossEggDragoonIceWall_Message_MsgHitEventCollision(D_00999100));
     }
     {
         UnkKeyFromAddr k(D_0099A1E8);
-        func_0010C250(list, k.v, new C_0086EA80(D_00999110));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_clsBossEggDragoonIceWall_Message_MsgGetDamageInfo(D_00999110));
     }
     {
         UnkKeyFromAddr k(D_0099AB28);
-        func_0010C250(list, k.v, new C_0086EA70(D_00999120));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_clsBossEggDragoonIceWall_Message_MsgDamageSuccess(D_00999120));
     }
 }
 #endif

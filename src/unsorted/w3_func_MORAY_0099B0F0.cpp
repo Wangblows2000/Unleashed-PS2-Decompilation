@@ -15,33 +15,33 @@ struct C_0086CB30 {
     virtual ~C_0086CB30();
 };
 extern "C" void func_0010C250(void* list, long key, C_0086CB30* obj);
-struct C_0086D050 : C_0086CB30 {
+struct CMessageProcess_CMessageCallImp_BossMorayBarrier_Message_MsgGetPosition : C_0086CB30 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086D050(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086D050();
+    CMessageProcess_CMessageCallImp_BossMorayBarrier_Message_MsgGetPosition(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossMorayBarrier_Message_MsgGetPosition();
 };
-struct C_0086D040 : C_0086CB30 {
+struct CMessageProcess_CMessageCallImp_BossMorayBarrier_Message_MsgGetDamageInfo : C_0086CB30 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086D040(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086D040();
+    CMessageProcess_CMessageCallImp_BossMorayBarrier_Message_MsgGetDamageInfo(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossMorayBarrier_Message_MsgGetDamageInfo();
 };
-struct C_0086D030 : C_0086CB30 {
+struct CMessageProcess_CMessageCallImp_BossMorayBarrier_Message_MsgDamage : C_0086CB30 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086D030(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086D030();
+    CMessageProcess_CMessageCallImp_BossMorayBarrier_Message_MsgDamage(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossMorayBarrier_Message_MsgDamage();
 };
-struct C_0086D020 : C_0086CB30 {
+struct CMessageProcess_CMessageCallImp_BossMorayBarrier_Message_MsgGetDamageSuccessInfo : C_0086CB30 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086D020(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086D020();
+    CMessageProcess_CMessageCallImp_BossMorayBarrier_Message_MsgGetDamageSuccessInfo(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossMorayBarrier_Message_MsgGetDamageSuccessInfo();
 };
 extern "C" {
 extern UnkVec3Arr D_009A3578;
@@ -56,18 +56,18 @@ extern u8 D_009A39E8[];
 extern "C" void func_0099B0F0(void* self, void* list) {
     {
         UnkKeyFromAddr k(D_009A38A8);
-        func_0010C250(list, k.v, new C_0086D050(D_009A3578));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossMorayBarrier_Message_MsgGetPosition(D_009A3578));
     }
     {
         UnkKeyFromAddr k(D_009A38E8);
-        func_0010C250(list, k.v, new C_0086D040(D_009A3588));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossMorayBarrier_Message_MsgGetDamageInfo(D_009A3588));
     }
     {
         UnkKeyFromAddr k(D_009A3998);
-        func_0010C250(list, k.v, new C_0086D030(D_009A3598));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossMorayBarrier_Message_MsgDamage(D_009A3598));
     }
     {
         UnkKeyFromAddr k(D_009A39E8);
-        func_0010C250(list, k.v, new C_0086D020(D_009A35A8));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossMorayBarrier_Message_MsgGetDamageSuccessInfo(D_009A35A8));
     }
 }

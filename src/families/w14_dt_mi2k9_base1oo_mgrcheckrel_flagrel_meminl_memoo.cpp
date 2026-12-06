@@ -4,14 +4,14 @@
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0091B860 (412 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (ENM_NIGH manager statics D_00873234 / D_00874144 / D_00983290 fixed by address): MW C++
-// virtual destructor of C_008689F0 (vtable 008689F0) : CD_00920B30 (out of line, flags 0; two
+// virtual destructor of EnmCureMaster (vtable 008689F0) : CD_00920B30 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: if func_002AF860(manager, handle at +4196) is true, release the handle with
 // func_002AFBD0(manager, handle) (manager = function-local static behind an inlined accessor, node D_00983750); then
 // shared-flag
 // release (u8 flag at +3952; global count D_008741F4; func_008D7790(&D_00983740) when it reaches zero; global u8 D_008741F0
-// cleared; flag cleared). Members: +3956 of class C_00868AA0 (vptr +0, inline empty destructor) : CD_008E44F0 (out of
+// cleared; flag cleared). Members: +3956 of class CStateMachine_EnmCureMaster (vptr +0, inline empty destructor) : CD_008E44F0 (out of
 // line, flags 0) and +4048 of class CD_002F6F40 (out of line, flags -1). Class names are placeholders.
-// SYMBOL: __dt__10C_008689F0Fv
+// SYMBOL: __dt__13EnmCureMasterFv
 #include "common.h"
 extern s32 D_008741F4;
 extern u8 D_00983740[];
@@ -78,22 +78,22 @@ struct CD_008E44F0 {
 #endif
 #ifndef DEF_C_00868AA0
 #define DEF_C_00868AA0
-struct C_00868AA0 : CD_008E44F0 {
-    virtual ~C_00868AA0() {}
+struct CStateMachine_EnmCureMaster : CD_008E44F0 {
+    virtual ~CStateMachine_EnmCureMaster() {}
 };
 #endif
-struct C_008689F0 : CD_00920B30 {
+struct EnmCureMaster : CD_00920B30 {
     u8 pad0[3952 - 0x4C];
     u8 flag;
     u8 pad1[3956 - 3952 - 1];
-    C_00868AA0 m;
+    CStateMachine_EnmCureMaster m;
     u8 pad2[4048 - 3956 - 4];
     CD_002F6F40 m2;
     u8 pad3[4196 - 4048 - 4];
     s32 handle;
-    virtual ~C_008689F0();
+    virtual ~EnmCureMaster();
 };
-C_008689F0::~C_008689F0() {
+EnmCureMaster::~EnmCureMaster() {
     if (func_002AF860(W14Mgr_0091B860(), handle)) {
         func_002AFBD0(W14Mgr_0091B860(), handle);
     }

@@ -2,7 +2,7 @@
  "template": "src/templates/w14_dt_mi2k9_ac20_mgrrel_flagrel_memoo.cpp",
  "template_sha256": "cd32f635478feb40ff9ef73fd76b01aaa6472309bdd6912f227089bceb6ad3dd",
  "generated_source": "src/families/w14_dt_mi2k9_ac20_mgrrel_flagrel_memoo.cpp",
- "generated_source_sha256": "518b768adbeb793e131c15bbbaa15b6dd5055d6540bfaad3329d70cfc3b67493",
+ "generated_source_sha256": "5c67f25a21e51adf6c2b42eaf382b0cc77c6944e07cdc40a8a9718f4ab195f33",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008DC030",
    "size": 304,
-   "symbol": "__dt__10C_00862770Fv",
+   "symbol": "__dt__20EnmEggTyphoonCycloneFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -33,7 +33,7 @@
     "__dt__11CD_000D2850Fv": "0x000D2850",
     "__dt__11CD_0023AC20Fv": "0x0023AC20",
     "__register_global_object": "0x00539F80",
-    "__vt__10C_00862770": "0x00862770",
+    "__vt__20EnmEggTyphoonCyclone": "0x00862770",
     "func_002AF3C0": "0x002AF3C0",
     "func_002AF400": "0x002AF400",
     "func_002AFBD0": "0x002AFBD0",
@@ -41,9 +41,11 @@
    },
    "original_bytes_sha256": "1c86a0373ca0305672e2f77c0651a732abbdea321f7a6e1dd5df7eb84d60ffcd",
    "compiled_function_sha256": "cd667963314bbd1aa12768dd1056e8b9bf4160681380a662a8ca7d2121ba900a",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00862770Fv"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

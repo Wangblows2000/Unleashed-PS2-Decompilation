@@ -4,15 +4,15 @@
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008E4680 (448 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (ENM_NIGH manager statics D_00873234 / D_00874144 / D_00983290 and member class CD_00388DD0
-// fixed by address; field offsets fixed): MW C++ virtual destructor of C_00866D10 (vtable 00866D10) : CD_008DE840 (out of
+// fixed by address; field offsets fixed): MW C++ virtual destructor of EnmDarkFloatCannon (vtable 00866D10) : CD_008DE840 (out of
 // line, flags 0; two polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User
 // body: shared-flag release (u8 flag at +0xC10; global count D_00874154; func_008D7790(&D_00983520) at zero; global u8 D_00874150
-// cleared; flag cleared). Members (destroyed in reverse): +0xC14 C_00866DC0 (vptr +0, inline empty destructor) :
+// cleared; flag cleared). Members (destroyed in reverse): +0xC14 CStateMachine_EnmDarkFloatCannon (vptr +0, inline empty destructor) :
 // CD_008E44F0 (out of line, flags 0); +0xC6C CD_00388DD0 (out of line, flags -1); +0xC80 a handle holder whose inline
 // destructor releases its handle (+0x10) when func_002AF860(manager, handle) is true (func_002AFBD0; manager =
 // function-local static behind an inlined accessor, node D_00983530); +0xCF0 C_00866548 (vptr +0xC, inline empty
 // destructor). Class names are placeholders.
-// SYMBOL: __dt__10C_00866D10Fv
+// SYMBOL: __dt__18EnmDarkFloatCannonFv
 #include "common.h"
 extern s32 D_00874154;
 extern u8 D_00983520[];
@@ -66,8 +66,8 @@ struct CD_008E44F0 {
 #endif
 #ifndef DEF_C_00866DC0
 #define DEF_C_00866DC0
-struct C_00866DC0 : CD_008E44F0 {
-    virtual ~C_00866DC0() {}
+struct CStateMachine_EnmDarkFloatCannon : CD_008E44F0 {
+    virtual ~CStateMachine_EnmDarkFloatCannon() {}
 };
 #endif
 #ifndef DEF_C_00866548
@@ -100,18 +100,18 @@ struct CD_008DE840 : UnkP_008E4680, UnkQ_008E4680 {
     virtual ~CD_008DE840();
 };
 #endif
-struct C_00866D10 : CD_008DE840 {
+struct EnmDarkFloatCannon : CD_008DE840 {
     u8 pad0[0xC10 - 0x4C];
     u8 flag;
     u8 pad1[3];
-    C_00866DC0 mi;
+    CStateMachine_EnmDarkFloatCannon mi;
     u8 pad2[0xC6C - 0xC18];
     CD_00388DD0 mo;
     UnkH_008E4680 h;
     C_00866548 mv;
-    virtual ~C_00866D10();
+    virtual ~EnmDarkFloatCannon();
 };
-C_00866D10::~C_00866D10() {
+EnmDarkFloatCannon::~EnmDarkFloatCannon() {
     if (flag) {
         if (D_00874154 > 0) {
             if (--D_00874154 == 0) {

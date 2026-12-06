@@ -5,7 +5,7 @@ public:
     virtual ~C_008621F8() {}
 };
 class CD_008CFB60 { public: virtual ~CD_008CFB60(); char pad[0x54]; };
-class C_00863210 : public CD_008CFB60 { public: virtual ~C_00863210() {} };
+class CStateMachine_EnmThunderBall : public CD_008CFB60 { public: virtual ~CStateMachine_EnmThunderBall() {} };
 struct CD_00388DD0 { char b[0x10]; ~CD_00388DD0(); };
 class UnkRef0_008E7E70 { public: virtual ~UnkRef0_008E7E70(); };
 class UnkRef_008E7E70 : public UnkRef0_008E7E70 { public: u16 u4; s16 u6; };
@@ -35,8 +35,8 @@ class CD_004174B0 : public UnkX_008E7E70, public UnkB2_008E7E70 {
 public:
     virtual ~CD_004174B0();
 };
-class C_00863160;
-extern "C" void func_00278190(C_00863160* p);
+class EnmThunderBall;
+extern "C" void func_00278190(EnmThunderBall* p);
 inline SeMgr* GetSe() {
     if (!D_00873264) {
         if (!D_00873F94) {
@@ -48,7 +48,7 @@ inline SeMgr* GetSe() {
     }
     return D_00873264;
 }
-class C_00863160 : public CD_004174B0 {
+class EnmThunderBall : public CD_004174B0 {
 public:
     char p0[0x5A0 - 0x4C];
     UnkM_008E7E70 m5a0;
@@ -58,15 +58,15 @@ public:
     char p1[0x9F0 - 0x991];
     UnkRef_008E7E70* p9f0;
     UnkRef_008E7E70* p9f4;
-    C_00863210 m9f8;
+    CStateMachine_EnmThunderBall m9f8;
     C_008621F8 ma50;
     C_008621F8 ma60;
     char p2[0xA7C - 0xA70];
     s32 ua7c;
     CD_00388DD0 ma80;
-    virtual ~C_00863160();
+    virtual ~EnmThunderBall();
 };
-C_00863160::~C_00863160() {
+EnmThunderBall::~EnmThunderBall() {
     s32 id = ua7c;
     if (id != -1) {
         SeMgr* m = GetSe();

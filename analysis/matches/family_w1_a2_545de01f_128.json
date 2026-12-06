@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_545de01f_128.cpp",
  "template_sha256": "bcb3251771231a417643866c1d022ab4b733161ccd2e12bbab57c70d86e16c07",
  "generated_source": "src/families/w1_a2_545de01f_128.cpp",
- "generated_source_sha256": "31d5aea3ca31598261805f37449325d76b0509f60e5c79e46aa59be1cce5a707",
+ "generated_source_sha256": "801b3ed329e32a17e5287cff7819cd08bb1d7f7548a3e0855d0e0cebcab32fd0",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -464,7 +464,7 @@
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008F8280",
    "size": 128,
-   "symbol": "__dt__10C_008639F0Fv",
+   "symbol": "__dt__41EnmEggFighterNormal_CStateSideSlideAppearFv",
    "instance": 9,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -473,8 +473,8 @@
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008CF010Fv": "0x008CF010",
     "__dt__11CD_008F8300Fv": "0x008F8300",
-    "__vt__10C_008639F0": "0x008639F0",
-    "__vt__10C_00863A20": "0x00863A20"
+    "__vt__36EnmEggFighterNormal_CStateMove2Point": "0x00863A20",
+    "__vt__41EnmEggFighterNormal_CStateSideSlideAppear": "0x008639F0"
    },
    "original_bytes_sha256": "a4ae259dc80f6ff3d1c998a9c061b8bb69e4d72f320ca1277e966b43d81a68d1",
    "compiled_function_sha256": "fb818e88747102cab4d8f1e1bf1510be00b30e01843734b4af3617c4c77c925c",
@@ -485,7 +485,7 @@
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008FF370",
    "size": 128,
-   "symbol": "__dt__10C_00864000Fv",
+   "symbol": "__dt__41EnmEggFighterShield_CStateSideSlideAppearFv",
    "instance": 10,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -494,8 +494,8 @@
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008CF010Fv": "0x008CF010",
     "__dt__11CD_008FF3F0Fv": "0x008FF3F0",
-    "__vt__10C_00864000": "0x00864000",
-    "__vt__10C_00864060": "0x00864060"
+    "__vt__36EnmEggFighterShield_CStateMove2Point": "0x00864060",
+    "__vt__41EnmEggFighterShield_CStateSideSlideAppear": "0x00864000"
    },
    "original_bytes_sha256": "72f316d79d086443a3b0dd9ae8e44c69fa9ddb5bc38b1496a15a88e846facd2f",
    "compiled_function_sha256": "fb818e88747102cab4d8f1e1bf1510be00b30e01843734b4af3617c4c77c925c",
@@ -506,7 +506,7 @@
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x00904DD0",
    "size": 128,
-   "symbol": "__dt__10C_008645B0Fv",
+   "symbol": "__dt__41EnmEggFighterSpring_CStateSideSlideAppearFv",
    "instance": 11,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -515,8 +515,8 @@
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008CF010Fv": "0x008CF010",
     "__dt__11CD_00904E50Fv": "0x00904E50",
-    "__vt__10C_008645B0": "0x008645B0",
-    "__vt__10C_00864610": "0x00864610"
+    "__vt__36EnmEggFighterSpring_CStateMove2Point": "0x00864610",
+    "__vt__41EnmEggFighterSpring_CStateSideSlideAppear": "0x008645B0"
    },
    "original_bytes_sha256": "4473488724abd2b3e379715e2435b385b55df3af72a3f3ad7ba78a407cd6591c",
    "compiled_function_sha256": "fb818e88747102cab4d8f1e1bf1510be00b30e01843734b4af3617c4c77c925c",
@@ -527,7 +527,7 @@
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x0090B3C0",
    "size": 128,
-   "symbol": "__dt__10C_00864B50Fv",
+   "symbol": "__dt__40EnmEggFighterSword_CStateSideSlideAppearFv",
    "instance": 12,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -536,8 +536,8 @@
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008CF010Fv": "0x008CF010",
     "__dt__11CD_0090B440Fv": "0x0090B440",
-    "__vt__10C_00864B50": "0x00864B50",
-    "__vt__10C_00864BB0": "0x00864BB0"
+    "__vt__35EnmEggFighterSword_CStateMove2Point": "0x00864BB0",
+    "__vt__40EnmEggFighterSword_CStateSideSlideAppear": "0x00864B50"
    },
    "original_bytes_sha256": "0fd2ab9938a202fab4b01f555e29c0dce8f151d0e9b0e2ffa30642acc85c3669",
    "compiled_function_sha256": "fb818e88747102cab4d8f1e1bf1510be00b30e01843734b4af3617c4c77c925c",

@@ -419,11 +419,11 @@ EnmBraveHeart_CStateSpawn::~EnmBraveHeart_CStateSpawn() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008E5EE0 (164 bytes) */
 #if FAMILY_INSTANCE == 8
-// Family template: MW C++ virtual destructor of C_00862D30 (vtable 00862D30) : C_00862BD0 (vtable 00862BD0, inline destructor) :
-// CD_008DEE60 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. C_00862D30 owns two members
+// Family template: MW C++ virtual destructor of EnmSpinnerBase_CStateMove (vtable 00862D30) : CStateMachine_EnmSpinnerBase_CState (vtable 00862BD0, inline destructor) :
+// CD_008DEE60 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. EnmSpinnerBase_CStateMove owns two members
 // with inline empty virtual destructors: C_008621F8 at 96 (vptr at 108) and C_008621F8 at 112 (vptr at 124).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00862D30Fv
+// SYMBOL: __dt__25EnmSpinnerBase_CStateMoveFv
 #include "common.h"
 #ifndef DEF_CD_008DEE60
 #define DEF_CD_008DEE60
@@ -434,8 +434,8 @@ struct CD_008DEE60 {
     virtual ~CD_008DEE60();
 };
 #endif
-struct C_00862BD0 : CD_008DEE60 {
-    virtual ~C_00862BD0() {}
+struct CStateMachine_EnmSpinnerBase_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmSpinnerBase_CState() {}
 };
 #ifndef DEF_C_008621F8
 #define DEF_C_008621F8
@@ -455,7 +455,7 @@ struct C_008621F8 {
     virtual ~C_008621F8() {}
 };
 #endif
-struct C_00862D30 : C_00862BD0 {
+struct EnmSpinnerBase_CStateMove : CStateMachine_EnmSpinnerBase_CState {
 #if 96 - 0 - 4 > 0
     u8 pad0[96 - 0 - 4];
 #endif
@@ -464,18 +464,18 @@ struct C_00862D30 : C_00862BD0 {
     u8 pad1[112 - 108 - 4];
 #endif
     C_008621F8 m1;
-    virtual ~C_00862D30();
+    virtual ~EnmSpinnerBase_CStateMove();
 };
-C_00862D30::~C_00862D30() {}
+EnmSpinnerBase_CStateMove::~EnmSpinnerBase_CStateMove() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x009351B0 (164 bytes) */
 #if FAMILY_INSTANCE == 9
-// Family template: MW C++ virtual destructor of C_00865E00 (vtable 00865E00) : C_00865DA0 (vtable 00865DA0, inline destructor) :
-// CD_008DEE60 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. C_00865E00 owns two members
+// Family template: MW C++ virtual destructor of EnmEggFighterMissile_CStateRunAway (vtable 00865E00) : CStateMachine_EnmEggFighterMissile_CState (vtable 00865DA0, inline destructor) :
+// CD_008DEE60 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. EnmEggFighterMissile_CStateRunAway owns two members
 // with inline empty virtual destructors: C_008621F8 at 96 (vptr at 108) and C_008621F8 at 112 (vptr at 124).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00865E00Fv
+// SYMBOL: __dt__34EnmEggFighterMissile_CStateRunAwayFv
 #include "common.h"
 #ifndef DEF_CD_008DEE60
 #define DEF_CD_008DEE60
@@ -486,8 +486,8 @@ struct CD_008DEE60 {
     virtual ~CD_008DEE60();
 };
 #endif
-struct C_00865DA0 : CD_008DEE60 {
-    virtual ~C_00865DA0() {}
+struct CStateMachine_EnmEggFighterMissile_CState : CD_008DEE60 {
+    virtual ~CStateMachine_EnmEggFighterMissile_CState() {}
 };
 #ifndef DEF_C_008621F8
 #define DEF_C_008621F8
@@ -507,7 +507,7 @@ struct C_008621F8 {
     virtual ~C_008621F8() {}
 };
 #endif
-struct C_00865E00 : C_00865DA0 {
+struct EnmEggFighterMissile_CStateRunAway : CStateMachine_EnmEggFighterMissile_CState {
 #if 96 - 0 - 4 > 0
     u8 pad0[96 - 0 - 4];
 #endif
@@ -516,18 +516,18 @@ struct C_00865E00 : C_00865DA0 {
     u8 pad1[112 - 108 - 4];
 #endif
     C_008621F8 m1;
-    virtual ~C_00865E00();
+    virtual ~EnmEggFighterMissile_CStateRunAway();
 };
-C_00865E00::~C_00865E00() {}
+EnmEggFighterMissile_CStateRunAway::~EnmEggFighterMissile_CStateRunAway() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008E30D0 (164 bytes) */
 #if FAMILY_INSTANCE == 10
-// Family template: MW C++ virtual destructor of C_00866C40 (vtable 00866C40) : C_00866B50 (vtable 00866B50, inline destructor) :
-// CD_008E2AE0 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. C_00866C40 owns two members
+// Family template: MW C++ virtual destructor of EnmDarkFloatNormal_CStateWalk (vtable 00866C40) : CStateMachine_EnmDarkFloatNormal_CState (vtable 00866B50, inline destructor) :
+// CD_008E2AE0 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. EnmDarkFloatNormal_CStateWalk owns two members
 // with inline empty virtual destructors: C_00866548 at 112 (vptr at 124) and C_00866548 at 128 (vptr at 140).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00866C40Fv
+// SYMBOL: __dt__29EnmDarkFloatNormal_CStateWalkFv
 #include "common.h"
 #ifndef DEF_CD_008E2AE0
 #define DEF_CD_008E2AE0
@@ -538,8 +538,8 @@ struct CD_008E2AE0 {
     virtual ~CD_008E2AE0();
 };
 #endif
-struct C_00866B50 : CD_008E2AE0 {
-    virtual ~C_00866B50() {}
+struct CStateMachine_EnmDarkFloatNormal_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmDarkFloatNormal_CState() {}
 };
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
@@ -559,7 +559,7 @@ struct C_00866548 {
     virtual ~C_00866548() {}
 };
 #endif
-struct C_00866C40 : C_00866B50 {
+struct EnmDarkFloatNormal_CStateWalk : CStateMachine_EnmDarkFloatNormal_CState {
 #if 112 - 0 - 4 > 0
     u8 pad0[112 - 0 - 4];
 #endif
@@ -568,18 +568,18 @@ struct C_00866C40 : C_00866B50 {
     u8 pad1[128 - 124 - 4];
 #endif
     C_00866548 m1;
-    virtual ~C_00866C40();
+    virtual ~EnmDarkFloatNormal_CStateWalk();
 };
-C_00866C40::~C_00866C40() {}
+EnmDarkFloatNormal_CStateWalk::~EnmDarkFloatNormal_CStateWalk() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008E31F0 (164 bytes) */
 #if FAMILY_INSTANCE == 11
-// Family template: MW C++ virtual destructor of C_00866CA0 (vtable 00866CA0) : C_00866B50 (vtable 00866B50, inline destructor) :
-// CD_008E2AE0 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. C_00866CA0 owns two members
+// Family template: MW C++ virtual destructor of EnmDarkFloatNormal_CStateSpawn (vtable 00866CA0) : CStateMachine_EnmDarkFloatNormal_CState (vtable 00866B50, inline destructor) :
+// CD_008E2AE0 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. EnmDarkFloatNormal_CStateSpawn owns two members
 // with inline empty virtual destructors: C_00866548 at 96 (vptr at 108) and C_00866548 at 112 (vptr at 124).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00866CA0Fv
+// SYMBOL: __dt__30EnmDarkFloatNormal_CStateSpawnFv
 #include "common.h"
 #ifndef DEF_CD_008E2AE0
 #define DEF_CD_008E2AE0
@@ -590,8 +590,8 @@ struct CD_008E2AE0 {
     virtual ~CD_008E2AE0();
 };
 #endif
-struct C_00866B50 : CD_008E2AE0 {
-    virtual ~C_00866B50() {}
+struct CStateMachine_EnmDarkFloatNormal_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmDarkFloatNormal_CState() {}
 };
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
@@ -611,7 +611,7 @@ struct C_00866548 {
     virtual ~C_00866548() {}
 };
 #endif
-struct C_00866CA0 : C_00866B50 {
+struct EnmDarkFloatNormal_CStateSpawn : CStateMachine_EnmDarkFloatNormal_CState {
 #if 96 - 0 - 4 > 0
     u8 pad0[96 - 0 - 4];
 #endif
@@ -620,18 +620,18 @@ struct C_00866CA0 : C_00866B50 {
     u8 pad1[112 - 108 - 4];
 #endif
     C_00866548 m1;
-    virtual ~C_00866CA0();
+    virtual ~EnmDarkFloatNormal_CStateSpawn();
 };
-C_00866CA0::~C_00866CA0() {}
+EnmDarkFloatNormal_CStateSpawn::~EnmDarkFloatNormal_CStateSpawn() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008E6B70 (164 bytes) */
 #if FAMILY_INSTANCE == 12
-// Family template: MW C++ virtual destructor of C_00867270 (vtable 00867270) : C_00866F90 (vtable 00866F90, inline destructor) :
-// CD_008E2AE0 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. C_00867270 owns two members
+// Family template: MW C++ virtual destructor of EnmDarkFloatCannon_CStateSpawn (vtable 00867270) : CStateMachine_EnmDarkFloatCannon_CState (vtable 00866F90, inline destructor) :
+// CD_008E2AE0 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. EnmDarkFloatCannon_CStateSpawn owns two members
 // with inline empty virtual destructors: C_00866548 at 96 (vptr at 108) and C_00866548 at 112 (vptr at 124).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00867270Fv
+// SYMBOL: __dt__30EnmDarkFloatCannon_CStateSpawnFv
 #include "common.h"
 #ifndef DEF_CD_008E2AE0
 #define DEF_CD_008E2AE0
@@ -642,8 +642,8 @@ struct CD_008E2AE0 {
     virtual ~CD_008E2AE0();
 };
 #endif
-struct C_00866F90 : CD_008E2AE0 {
-    virtual ~C_00866F90() {}
+struct CStateMachine_EnmDarkFloatCannon_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmDarkFloatCannon_CState() {}
 };
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
@@ -663,7 +663,7 @@ struct C_00866548 {
     virtual ~C_00866548() {}
 };
 #endif
-struct C_00867270 : C_00866F90 {
+struct EnmDarkFloatCannon_CStateSpawn : CStateMachine_EnmDarkFloatCannon_CState {
 #if 96 - 0 - 4 > 0
     u8 pad0[96 - 0 - 4];
 #endif
@@ -672,18 +672,18 @@ struct C_00867270 : C_00866F90 {
     u8 pad1[112 - 108 - 4];
 #endif
     C_00866548 m1;
-    virtual ~C_00867270();
+    virtual ~EnmDarkFloatCannon_CStateSpawn();
 };
-C_00867270::~C_00867270() {}
+EnmDarkFloatCannon_CStateSpawn::~EnmDarkFloatCannon_CStateSpawn() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008E76D0 (164 bytes) */
 #if FAMILY_INSTANCE == 13
-// Family template: MW C++ virtual destructor of C_00867210 (vtable 00867210) : C_00866F90 (vtable 00866F90, inline destructor) :
-// CD_008E2AE0 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. C_00867210 owns two members
+// Family template: MW C++ virtual destructor of EnmDarkFloatCannon_CStateWalk (vtable 00867210) : CStateMachine_EnmDarkFloatCannon_CState (vtable 00866F90, inline destructor) :
+// CD_008E2AE0 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. EnmDarkFloatCannon_CStateWalk owns two members
 // with inline empty virtual destructors: C_00866548 at 112 (vptr at 124) and C_00866548 at 128 (vptr at 140).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00867210Fv
+// SYMBOL: __dt__29EnmDarkFloatCannon_CStateWalkFv
 #include "common.h"
 #ifndef DEF_CD_008E2AE0
 #define DEF_CD_008E2AE0
@@ -694,8 +694,8 @@ struct CD_008E2AE0 {
     virtual ~CD_008E2AE0();
 };
 #endif
-struct C_00866F90 : CD_008E2AE0 {
-    virtual ~C_00866F90() {}
+struct CStateMachine_EnmDarkFloatCannon_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmDarkFloatCannon_CState() {}
 };
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
@@ -715,7 +715,7 @@ struct C_00866548 {
     virtual ~C_00866548() {}
 };
 #endif
-struct C_00867210 : C_00866F90 {
+struct EnmDarkFloatCannon_CStateWalk : CStateMachine_EnmDarkFloatCannon_CState {
 #if 112 - 0 - 4 > 0
     u8 pad0[112 - 0 - 4];
 #endif
@@ -724,18 +724,18 @@ struct C_00867210 : C_00866F90 {
     u8 pad1[128 - 124 - 4];
 #endif
     C_00866548 m1;
-    virtual ~C_00867210();
+    virtual ~EnmDarkFloatCannon_CStateWalk();
 };
-C_00867210::~C_00867210() {}
+EnmDarkFloatCannon_CStateWalk::~EnmDarkFloatCannon_CStateWalk() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008F38C0 (164 bytes) */
 #if FAMILY_INSTANCE == 14
-// Family template: MW C++ virtual destructor of C_00867760 (vtable 00867760) : C_008675B0 (vtable 008675B0, inline destructor) :
-// CD_008E2AE0 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. C_00867760 owns two members
+// Family template: MW C++ virtual destructor of EnmKillerBee_CStateSpawn (vtable 00867760) : CStateMachine_EnmKillerBee_CState (vtable 008675B0, inline destructor) :
+// CD_008E2AE0 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. EnmKillerBee_CStateSpawn owns two members
 // with inline empty virtual destructors: C_00866548 at 112 (vptr at 124) and C_00866548 at 128 (vptr at 140).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00867760Fv
+// SYMBOL: __dt__24EnmKillerBee_CStateSpawnFv
 #include "common.h"
 #ifndef DEF_CD_008E2AE0
 #define DEF_CD_008E2AE0
@@ -746,8 +746,8 @@ struct CD_008E2AE0 {
     virtual ~CD_008E2AE0();
 };
 #endif
-struct C_008675B0 : CD_008E2AE0 {
-    virtual ~C_008675B0() {}
+struct CStateMachine_EnmKillerBee_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmKillerBee_CState() {}
 };
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
@@ -767,7 +767,7 @@ struct C_00866548 {
     virtual ~C_00866548() {}
 };
 #endif
-struct C_00867760 : C_008675B0 {
+struct EnmKillerBee_CStateSpawn : CStateMachine_EnmKillerBee_CState {
 #if 112 - 0 - 4 > 0
     u8 pad0[112 - 0 - 4];
 #endif
@@ -776,18 +776,18 @@ struct C_00867760 : C_008675B0 {
     u8 pad1[128 - 124 - 4];
 #endif
     C_00866548 m1;
-    virtual ~C_00867760();
+    virtual ~EnmKillerBee_CStateSpawn();
 };
-C_00867760::~C_00867760() {}
+EnmKillerBee_CStateSpawn::~EnmKillerBee_CStateSpawn() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008F4170 (164 bytes) */
 #if FAMILY_INSTANCE == 15
-// Family template: MW C++ virtual destructor of C_00867670 (vtable 00867670) : C_008675B0 (vtable 008675B0, inline destructor) :
-// CD_008E2AE0 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. C_00867670 owns two members
+// Family template: MW C++ virtual destructor of EnmKillerBee_CStateDamage (vtable 00867670) : CStateMachine_EnmKillerBee_CState (vtable 008675B0, inline destructor) :
+// CD_008E2AE0 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. EnmKillerBee_CStateDamage owns two members
 // with inline empty virtual destructors: C_00866548 at 112 (vptr at 124) and C_00866548 at 144 (vptr at 156).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00867670Fv
+// SYMBOL: __dt__25EnmKillerBee_CStateDamageFv
 #include "common.h"
 #ifndef DEF_CD_008E2AE0
 #define DEF_CD_008E2AE0
@@ -798,8 +798,8 @@ struct CD_008E2AE0 {
     virtual ~CD_008E2AE0();
 };
 #endif
-struct C_008675B0 : CD_008E2AE0 {
-    virtual ~C_008675B0() {}
+struct CStateMachine_EnmKillerBee_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmKillerBee_CState() {}
 };
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
@@ -819,7 +819,7 @@ struct C_00866548 {
     virtual ~C_00866548() {}
 };
 #endif
-struct C_00867670 : C_008675B0 {
+struct EnmKillerBee_CStateDamage : CStateMachine_EnmKillerBee_CState {
 #if 112 - 0 - 4 > 0
     u8 pad0[112 - 0 - 4];
 #endif
@@ -828,18 +828,18 @@ struct C_00867670 : C_008675B0 {
     u8 pad1[144 - 124 - 4];
 #endif
     C_00866548 m1;
-    virtual ~C_00867670();
+    virtual ~EnmKillerBee_CStateDamage();
 };
-C_00867670::~C_00867670() {}
+EnmKillerBee_CStateDamage::~EnmKillerBee_CStateDamage() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008FD8F0 (164 bytes) */
 #if FAMILY_INSTANCE == 16
-// Family template: MW C++ virtual destructor of C_00867D90 (vtable 00867D90) : C_00867AE0 (vtable 00867AE0, inline destructor) :
-// CD_008E2AE0 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. C_00867D90 owns two members
+// Family template: MW C++ virtual destructor of EnmThunderFloat_CStateSpawn (vtable 00867D90) : CStateMachine_EnmThunderFloat_CState (vtable 00867AE0, inline destructor) :
+// CD_008E2AE0 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. EnmThunderFloat_CStateSpawn owns two members
 // with inline empty virtual destructors: C_00866548 at 96 (vptr at 108) and C_00866548 at 112 (vptr at 124).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00867D90Fv
+// SYMBOL: __dt__27EnmThunderFloat_CStateSpawnFv
 #include "common.h"
 #ifndef DEF_CD_008E2AE0
 #define DEF_CD_008E2AE0
@@ -850,8 +850,8 @@ struct CD_008E2AE0 {
     virtual ~CD_008E2AE0();
 };
 #endif
-struct C_00867AE0 : CD_008E2AE0 {
-    virtual ~C_00867AE0() {}
+struct CStateMachine_EnmThunderFloat_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmThunderFloat_CState() {}
 };
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
@@ -871,7 +871,7 @@ struct C_00866548 {
     virtual ~C_00866548() {}
 };
 #endif
-struct C_00867D90 : C_00867AE0 {
+struct EnmThunderFloat_CStateSpawn : CStateMachine_EnmThunderFloat_CState {
 #if 96 - 0 - 4 > 0
     u8 pad0[96 - 0 - 4];
 #endif
@@ -880,18 +880,18 @@ struct C_00867D90 : C_00867AE0 {
     u8 pad1[112 - 108 - 4];
 #endif
     C_00866548 m1;
-    virtual ~C_00867D90();
+    virtual ~EnmThunderFloat_CStateSpawn();
 };
-C_00867D90::~C_00867D90() {}
+EnmThunderFloat_CStateSpawn::~EnmThunderFloat_CStateSpawn() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008FE450 (164 bytes) */
 #if FAMILY_INSTANCE == 17
-// Family template: MW C++ virtual destructor of C_00867D30 (vtable 00867D30) : C_00867AE0 (vtable 00867AE0, inline destructor) :
-// CD_008E2AE0 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. C_00867D30 owns two members
+// Family template: MW C++ virtual destructor of EnmThunderFloat_CStateWalk (vtable 00867D30) : CStateMachine_EnmThunderFloat_CState (vtable 00867AE0, inline destructor) :
+// CD_008E2AE0 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. EnmThunderFloat_CStateWalk owns two members
 // with inline empty virtual destructors: C_00866548 at 112 (vptr at 124) and C_00866548 at 128 (vptr at 140).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00867D30Fv
+// SYMBOL: __dt__26EnmThunderFloat_CStateWalkFv
 #include "common.h"
 #ifndef DEF_CD_008E2AE0
 #define DEF_CD_008E2AE0
@@ -902,8 +902,8 @@ struct CD_008E2AE0 {
     virtual ~CD_008E2AE0();
 };
 #endif
-struct C_00867AE0 : CD_008E2AE0 {
-    virtual ~C_00867AE0() {}
+struct CStateMachine_EnmThunderFloat_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmThunderFloat_CState() {}
 };
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
@@ -923,7 +923,7 @@ struct C_00866548 {
     virtual ~C_00866548() {}
 };
 #endif
-struct C_00867D30 : C_00867AE0 {
+struct EnmThunderFloat_CStateWalk : CStateMachine_EnmThunderFloat_CState {
 #if 112 - 0 - 4 > 0
     u8 pad0[112 - 0 - 4];
 #endif
@@ -932,18 +932,18 @@ struct C_00867D30 : C_00867AE0 {
     u8 pad1[128 - 124 - 4];
 #endif
     C_00866548 m1;
-    virtual ~C_00867D30();
+    virtual ~EnmThunderFloat_CStateWalk();
 };
-C_00867D30::~C_00867D30() {}
+EnmThunderFloat_CStateWalk::~EnmThunderFloat_CStateWalk() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0091E5D0 (164 bytes) */
 #if FAMILY_INSTANCE == 18
-// Family template: MW C++ virtual destructor of C_0086A630 (vtable 0086A630) : C_00868D30 (vtable 00868D30, inline destructor) :
-// CD_008E2AE0 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. C_0086A630 owns two members
+// Family template: MW C++ virtual destructor of EnmCureMaster_CStateSpawn (vtable 0086A630) : CStateMachine_EnmCureMaster_CState (vtable 00868D30, inline destructor) :
+// CD_008E2AE0 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. EnmCureMaster_CStateSpawn owns two members
 // with inline empty virtual destructors: C_00866548 at 96 (vptr at 108) and C_00866548 at 112 (vptr at 124).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0086A630Fv
+// SYMBOL: __dt__25EnmCureMaster_CStateSpawnFv
 #include "common.h"
 #ifndef DEF_CD_008E2AE0
 #define DEF_CD_008E2AE0
@@ -954,8 +954,8 @@ struct CD_008E2AE0 {
     virtual ~CD_008E2AE0();
 };
 #endif
-struct C_00868D30 : CD_008E2AE0 {
-    virtual ~C_00868D30() {}
+struct CStateMachine_EnmCureMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmCureMaster_CState() {}
 };
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
@@ -975,7 +975,7 @@ struct C_00866548 {
     virtual ~C_00866548() {}
 };
 #endif
-struct C_0086A630 : C_00868D30 {
+struct EnmCureMaster_CStateSpawn : CStateMachine_EnmCureMaster_CState {
 #if 96 - 0 - 4 > 0
     u8 pad0[96 - 0 - 4];
 #endif
@@ -984,18 +984,18 @@ struct C_0086A630 : C_00868D30 {
     u8 pad1[112 - 108 - 4];
 #endif
     C_00866548 m1;
-    virtual ~C_0086A630();
+    virtual ~EnmCureMaster_CStateSpawn();
 };
-C_0086A630::~C_0086A630() {}
+EnmCureMaster_CStateSpawn::~EnmCureMaster_CStateSpawn() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0091FC10 (164 bytes) */
 #if FAMILY_INSTANCE == 19
-// Family template: MW C++ virtual destructor of C_0086A420 (vtable 0086A420) : C_00868D30 (vtable 00868D30, inline destructor) :
-// CD_008E2AE0 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. C_0086A420 owns two members
+// Family template: MW C++ virtual destructor of EnmCureMaster_CStateAvoid (vtable 0086A420) : CStateMachine_EnmCureMaster_CState (vtable 00868D30, inline destructor) :
+// CD_008E2AE0 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. EnmCureMaster_CStateAvoid owns two members
 // with inline empty virtual destructors: C_00866548 at 96 (vptr at 108) and C_00866548 at 112 (vptr at 124).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0086A420Fv
+// SYMBOL: __dt__25EnmCureMaster_CStateAvoidFv
 #include "common.h"
 #ifndef DEF_CD_008E2AE0
 #define DEF_CD_008E2AE0
@@ -1006,8 +1006,8 @@ struct CD_008E2AE0 {
     virtual ~CD_008E2AE0();
 };
 #endif
-struct C_00868D30 : CD_008E2AE0 {
-    virtual ~C_00868D30() {}
+struct CStateMachine_EnmCureMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmCureMaster_CState() {}
 };
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
@@ -1027,7 +1027,7 @@ struct C_00866548 {
     virtual ~C_00866548() {}
 };
 #endif
-struct C_0086A420 : C_00868D30 {
+struct EnmCureMaster_CStateAvoid : CStateMachine_EnmCureMaster_CState {
 #if 96 - 0 - 4 > 0
     u8 pad0[96 - 0 - 4];
 #endif
@@ -1036,18 +1036,18 @@ struct C_0086A420 : C_00868D30 {
     u8 pad1[112 - 108 - 4];
 #endif
     C_00866548 m1;
-    virtual ~C_0086A420();
+    virtual ~EnmCureMaster_CStateAvoid();
 };
-C_0086A420::~C_0086A420() {}
+EnmCureMaster_CStateAvoid::~EnmCureMaster_CStateAvoid() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00926800 (164 bytes) */
 #if FAMILY_INSTANCE == 20
-// Family template: MW C++ virtual destructor of C_0086ABA0 (vtable 0086ABA0) : C_00869140 (vtable 00869140, inline destructor) :
-// CD_008E2AE0 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. C_0086ABA0 owns two members
+// Family template: MW C++ virtual destructor of EnmSpookyMaster_CStateSpawn (vtable 0086ABA0) : CStateMachine_EnmSpookyMaster_CState (vtable 00869140, inline destructor) :
+// CD_008E2AE0 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. EnmSpookyMaster_CStateSpawn owns two members
 // with inline empty virtual destructors: C_00866548 at 96 (vptr at 108) and C_00866548 at 112 (vptr at 124).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0086ABA0Fv
+// SYMBOL: __dt__27EnmSpookyMaster_CStateSpawnFv
 #include "common.h"
 #ifndef DEF_CD_008E2AE0
 #define DEF_CD_008E2AE0
@@ -1058,8 +1058,8 @@ struct CD_008E2AE0 {
     virtual ~CD_008E2AE0();
 };
 #endif
-struct C_00869140 : CD_008E2AE0 {
-    virtual ~C_00869140() {}
+struct CStateMachine_EnmSpookyMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmSpookyMaster_CState() {}
 };
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
@@ -1079,7 +1079,7 @@ struct C_00866548 {
     virtual ~C_00866548() {}
 };
 #endif
-struct C_0086ABA0 : C_00869140 {
+struct EnmSpookyMaster_CStateSpawn : CStateMachine_EnmSpookyMaster_CState {
 #if 96 - 0 - 4 > 0
     u8 pad0[96 - 0 - 4];
 #endif
@@ -1088,18 +1088,18 @@ struct C_0086ABA0 : C_00869140 {
     u8 pad1[112 - 108 - 4];
 #endif
     C_00866548 m1;
-    virtual ~C_0086ABA0();
+    virtual ~EnmSpookyMaster_CStateSpawn();
 };
-C_0086ABA0::~C_0086ABA0() {}
+EnmSpookyMaster_CStateSpawn::~EnmSpookyMaster_CStateSpawn() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00927C50 (164 bytes) */
 #if FAMILY_INSTANCE == 21
-// Family template: MW C++ virtual destructor of C_0086A9C0 (vtable 0086A9C0) : C_00869140 (vtable 00869140, inline destructor) :
-// CD_008E2AE0 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. C_0086A9C0 owns two members
+// Family template: MW C++ virtual destructor of EnmSpookyMaster_CStateAvoid (vtable 0086A9C0) : CStateMachine_EnmSpookyMaster_CState (vtable 00869140, inline destructor) :
+// CD_008E2AE0 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. EnmSpookyMaster_CStateAvoid owns two members
 // with inline empty virtual destructors: C_00866548 at 96 (vptr at 108) and C_00866548 at 112 (vptr at 124).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0086A9C0Fv
+// SYMBOL: __dt__27EnmSpookyMaster_CStateAvoidFv
 #include "common.h"
 #ifndef DEF_CD_008E2AE0
 #define DEF_CD_008E2AE0
@@ -1110,8 +1110,8 @@ struct CD_008E2AE0 {
     virtual ~CD_008E2AE0();
 };
 #endif
-struct C_00869140 : CD_008E2AE0 {
-    virtual ~C_00869140() {}
+struct CStateMachine_EnmSpookyMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmSpookyMaster_CState() {}
 };
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
@@ -1131,7 +1131,7 @@ struct C_00866548 {
     virtual ~C_00866548() {}
 };
 #endif
-struct C_0086A9C0 : C_00869140 {
+struct EnmSpookyMaster_CStateAvoid : CStateMachine_EnmSpookyMaster_CState {
 #if 96 - 0 - 4 > 0
     u8 pad0[96 - 0 - 4];
 #endif
@@ -1140,18 +1140,18 @@ struct C_0086A9C0 : C_00869140 {
     u8 pad1[112 - 108 - 4];
 #endif
     C_00866548 m1;
-    virtual ~C_0086A9C0();
+    virtual ~EnmSpookyMaster_CStateAvoid();
 };
-C_0086A9C0::~C_0086A9C0() {}
+EnmSpookyMaster_CStateAvoid::~EnmSpookyMaster_CStateAvoid() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0092CFE0 (164 bytes) */
 #if FAMILY_INSTANCE == 22
-// Family template: MW C++ virtual destructor of C_0086A900 (vtable 0086A900) : C_008694F0 (vtable 008694F0, inline destructor) :
-// CD_008E2AE0 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. C_0086A900 owns two members
+// Family template: MW C++ virtual destructor of EnmFireMaster_CStateSpawn (vtable 0086A900) : CStateMachine_EnmFireMaster_CState (vtable 008694F0, inline destructor) :
+// CD_008E2AE0 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. EnmFireMaster_CStateSpawn owns two members
 // with inline empty virtual destructors: C_00866548 at 96 (vptr at 108) and C_00866548 at 112 (vptr at 124).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0086A900Fv
+// SYMBOL: __dt__25EnmFireMaster_CStateSpawnFv
 #include "common.h"
 #ifndef DEF_CD_008E2AE0
 #define DEF_CD_008E2AE0
@@ -1162,8 +1162,8 @@ struct CD_008E2AE0 {
     virtual ~CD_008E2AE0();
 };
 #endif
-struct C_008694F0 : CD_008E2AE0 {
-    virtual ~C_008694F0() {}
+struct CStateMachine_EnmFireMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmFireMaster_CState() {}
 };
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
@@ -1183,7 +1183,7 @@ struct C_00866548 {
     virtual ~C_00866548() {}
 };
 #endif
-struct C_0086A900 : C_008694F0 {
+struct EnmFireMaster_CStateSpawn : CStateMachine_EnmFireMaster_CState {
 #if 96 - 0 - 4 > 0
     u8 pad0[96 - 0 - 4];
 #endif
@@ -1192,18 +1192,18 @@ struct C_0086A900 : C_008694F0 {
     u8 pad1[112 - 108 - 4];
 #endif
     C_00866548 m1;
-    virtual ~C_0086A900();
+    virtual ~EnmFireMaster_CStateSpawn();
 };
-C_0086A900::~C_0086A900() {}
+EnmFireMaster_CStateSpawn::~EnmFireMaster_CStateSpawn() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0092E620 (164 bytes) */
 #if FAMILY_INSTANCE == 23
-// Family template: MW C++ virtual destructor of C_0086A6F0 (vtable 0086A6F0) : C_008694F0 (vtable 008694F0, inline destructor) :
-// CD_008E2AE0 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. C_0086A6F0 owns two members
+// Family template: MW C++ virtual destructor of EnmFireMaster_CStateAvoid (vtable 0086A6F0) : CStateMachine_EnmFireMaster_CState (vtable 008694F0, inline destructor) :
+// CD_008E2AE0 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. EnmFireMaster_CStateAvoid owns two members
 // with inline empty virtual destructors: C_00866548 at 96 (vptr at 108) and C_00866548 at 112 (vptr at 124).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0086A6F0Fv
+// SYMBOL: __dt__25EnmFireMaster_CStateAvoidFv
 #include "common.h"
 #ifndef DEF_CD_008E2AE0
 #define DEF_CD_008E2AE0
@@ -1214,8 +1214,8 @@ struct CD_008E2AE0 {
     virtual ~CD_008E2AE0();
 };
 #endif
-struct C_008694F0 : CD_008E2AE0 {
-    virtual ~C_008694F0() {}
+struct CStateMachine_EnmFireMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmFireMaster_CState() {}
 };
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
@@ -1235,7 +1235,7 @@ struct C_00866548 {
     virtual ~C_00866548() {}
 };
 #endif
-struct C_0086A6F0 : C_008694F0 {
+struct EnmFireMaster_CStateAvoid : CStateMachine_EnmFireMaster_CState {
 #if 96 - 0 - 4 > 0
     u8 pad0[96 - 0 - 4];
 #endif
@@ -1244,18 +1244,18 @@ struct C_0086A6F0 : C_008694F0 {
     u8 pad1[112 - 108 - 4];
 #endif
     C_00866548 m1;
-    virtual ~C_0086A6F0();
+    virtual ~EnmFireMaster_CStateAvoid();
 };
-C_0086A6F0::~C_0086A6F0() {}
+EnmFireMaster_CStateAvoid::~EnmFireMaster_CStateAvoid() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00932F30 (164 bytes) */
 #if FAMILY_INSTANCE == 24
-// Family template: MW C++ virtual destructor of C_0086AE40 (vtable 0086AE40) : C_00869880 (vtable 00869880, inline destructor) :
-// CD_008E2AE0 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. C_0086AE40 owns two members
+// Family template: MW C++ virtual destructor of EnmThunderMaster_CStateSpawn (vtable 0086AE40) : CStateMachine_EnmThunderMaster_CState (vtable 00869880, inline destructor) :
+// CD_008E2AE0 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. EnmThunderMaster_CStateSpawn owns two members
 // with inline empty virtual destructors: C_00866548 at 96 (vptr at 108) and C_00866548 at 112 (vptr at 124).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0086AE40Fv
+// SYMBOL: __dt__28EnmThunderMaster_CStateSpawnFv
 #include "common.h"
 #ifndef DEF_CD_008E2AE0
 #define DEF_CD_008E2AE0
@@ -1266,8 +1266,8 @@ struct CD_008E2AE0 {
     virtual ~CD_008E2AE0();
 };
 #endif
-struct C_00869880 : CD_008E2AE0 {
-    virtual ~C_00869880() {}
+struct CStateMachine_EnmThunderMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmThunderMaster_CState() {}
 };
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
@@ -1287,7 +1287,7 @@ struct C_00866548 {
     virtual ~C_00866548() {}
 };
 #endif
-struct C_0086AE40 : C_00869880 {
+struct EnmThunderMaster_CStateSpawn : CStateMachine_EnmThunderMaster_CState {
 #if 96 - 0 - 4 > 0
     u8 pad0[96 - 0 - 4];
 #endif
@@ -1296,18 +1296,18 @@ struct C_0086AE40 : C_00869880 {
     u8 pad1[112 - 108 - 4];
 #endif
     C_00866548 m1;
-    virtual ~C_0086AE40();
+    virtual ~EnmThunderMaster_CStateSpawn();
 };
-C_0086AE40::~C_0086AE40() {}
+EnmThunderMaster_CStateSpawn::~EnmThunderMaster_CStateSpawn() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00934570 (164 bytes) */
 #if FAMILY_INSTANCE == 25
-// Family template: MW C++ virtual destructor of C_0086AC30 (vtable 0086AC30) : C_00869880 (vtable 00869880, inline destructor) :
-// CD_008E2AE0 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. C_0086AC30 owns two members
+// Family template: MW C++ virtual destructor of EnmThunderMaster_CStateAvoid (vtable 0086AC30) : CStateMachine_EnmThunderMaster_CState (vtable 00869880, inline destructor) :
+// CD_008E2AE0 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. EnmThunderMaster_CStateAvoid owns two members
 // with inline empty virtual destructors: C_00866548 at 96 (vptr at 108) and C_00866548 at 112 (vptr at 124).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0086AC30Fv
+// SYMBOL: __dt__28EnmThunderMaster_CStateAvoidFv
 #include "common.h"
 #ifndef DEF_CD_008E2AE0
 #define DEF_CD_008E2AE0
@@ -1318,8 +1318,8 @@ struct CD_008E2AE0 {
     virtual ~CD_008E2AE0();
 };
 #endif
-struct C_00869880 : CD_008E2AE0 {
-    virtual ~C_00869880() {}
+struct CStateMachine_EnmThunderMaster_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmThunderMaster_CState() {}
 };
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
@@ -1339,7 +1339,7 @@ struct C_00866548 {
     virtual ~C_00866548() {}
 };
 #endif
-struct C_0086AC30 : C_00869880 {
+struct EnmThunderMaster_CStateAvoid : CStateMachine_EnmThunderMaster_CState {
 #if 96 - 0 - 4 > 0
     u8 pad0[96 - 0 - 4];
 #endif
@@ -1348,18 +1348,18 @@ struct C_0086AC30 : C_00869880 {
     u8 pad1[112 - 108 - 4];
 #endif
     C_00866548 m1;
-    virtual ~C_0086AC30();
+    virtual ~EnmThunderMaster_CStateAvoid();
 };
-C_0086AC30::~C_0086AC30() {}
+EnmThunderMaster_CStateAvoid::~EnmThunderMaster_CStateAvoid() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0096B7C0 (164 bytes) */
 #if FAMILY_INSTANCE == 26
-// Family template: MW C++ virtual destructor of C_0086B920 (vtable 0086B920) : C_0086B710 (vtable 0086B710, inline destructor) :
-// CD_008E2AE0 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. C_0086B920 owns two members
+// Family template: MW C++ virtual destructor of EnmSpooky_CStateSpawn (vtable 0086B920) : CStateMachine_EnmSpooky_CState (vtable 0086B710, inline destructor) :
+// CD_008E2AE0 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. EnmSpooky_CStateSpawn owns two members
 // with inline empty virtual destructors: C_00866548 at 96 (vptr at 108) and C_00866548 at 112 (vptr at 124).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0086B920Fv
+// SYMBOL: __dt__21EnmSpooky_CStateSpawnFv
 #include "common.h"
 #ifndef DEF_CD_008E2AE0
 #define DEF_CD_008E2AE0
@@ -1370,8 +1370,8 @@ struct CD_008E2AE0 {
     virtual ~CD_008E2AE0();
 };
 #endif
-struct C_0086B710 : CD_008E2AE0 {
-    virtual ~C_0086B710() {}
+struct CStateMachine_EnmSpooky_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmSpooky_CState() {}
 };
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
@@ -1391,7 +1391,7 @@ struct C_00866548 {
     virtual ~C_00866548() {}
 };
 #endif
-struct C_0086B920 : C_0086B710 {
+struct EnmSpooky_CStateSpawn : CStateMachine_EnmSpooky_CState {
 #if 96 - 0 - 4 > 0
     u8 pad0[96 - 0 - 4];
 #endif
@@ -1400,18 +1400,18 @@ struct C_0086B920 : C_0086B710 {
     u8 pad1[112 - 108 - 4];
 #endif
     C_00866548 m1;
-    virtual ~C_0086B920();
+    virtual ~EnmSpooky_CStateSpawn();
 };
-C_0086B920::~C_0086B920() {}
+EnmSpooky_CStateSpawn::~EnmSpooky_CStateSpawn() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0096BE00 (164 bytes) */
 #if FAMILY_INSTANCE == 27
-// Family template: MW C++ virtual destructor of C_0086B830 (vtable 0086B830) : C_0086B710 (vtable 0086B710, inline destructor) :
-// CD_008E2AE0 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. C_0086B830 owns two members
+// Family template: MW C++ virtual destructor of EnmSpooky_CStateDamage (vtable 0086B830) : CStateMachine_EnmSpooky_CState (vtable 0086B710, inline destructor) :
+// CD_008E2AE0 (destructor out of line, flags 0); 0 bytes of data precede the vptr at 0. EnmSpooky_CStateDamage owns two members
 // with inline empty virtual destructors: C_00866548 at 112 (vptr at 124) and C_00866548 at 144 (vptr at 156).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0086B830Fv
+// SYMBOL: __dt__22EnmSpooky_CStateDamageFv
 #include "common.h"
 #ifndef DEF_CD_008E2AE0
 #define DEF_CD_008E2AE0
@@ -1422,8 +1422,8 @@ struct CD_008E2AE0 {
     virtual ~CD_008E2AE0();
 };
 #endif
-struct C_0086B710 : CD_008E2AE0 {
-    virtual ~C_0086B710() {}
+struct CStateMachine_EnmSpooky_CState : CD_008E2AE0 {
+    virtual ~CStateMachine_EnmSpooky_CState() {}
 };
 #ifndef DEF_C_00866548
 #define DEF_C_00866548
@@ -1443,7 +1443,7 @@ struct C_00866548 {
     virtual ~C_00866548() {}
 };
 #endif
-struct C_0086B830 : C_0086B710 {
+struct EnmSpooky_CStateDamage : CStateMachine_EnmSpooky_CState {
 #if 112 - 0 - 4 > 0
     u8 pad0[112 - 0 - 4];
 #endif
@@ -1452,7 +1452,7 @@ struct C_0086B830 : C_0086B710 {
     u8 pad1[144 - 124 - 4];
 #endif
     C_00866548 m1;
-    virtual ~C_0086B830();
+    virtual ~EnmSpooky_CStateDamage();
 };
-C_0086B830::~C_0086B830() {}
+EnmSpooky_CStateDamage::~EnmSpooky_CStateDamage() {}
 #endif

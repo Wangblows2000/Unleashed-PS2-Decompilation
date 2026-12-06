@@ -3,7 +3,7 @@
 
 /* PS2ROOT/BIN/MORAY.BIN 0x009960C0 (528 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template (offsets fixed): MW C++ virtual destructor of C_0086CD30 (vtable 0086CD30) : CD_001089E0 (out of line,
+// Family template (offsets fixed): MW C++ virtual destructor of BossIceBomb (vtable 0086CD30) : CD_001089E0 (out of line,
 // flags 0; two polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body:
 // release the handle at +0x210 with func_002AFBD0 through the shared static manager (function-local static D_009A6450
 // behind an inlined accessor: pointer cache D_00873234, guard D_00874350, node D_009A67B8); func_00996B40(this);
@@ -11,7 +11,7 @@
 // at zero; global u8 D_00874364 cleared; flag cleared). Members: CD_000DBD90 at +0x174, CD_000DA130 at +0x190 (out of line,
 // flags -1); objects of class C_0086CAC8 (16 bytes, vptr +0xC, inline empty destructor) at +0x1C0, +0x1D0, +0x1F0;
 // a holder at +0x220 with a C_0086CAC8 at +0x20; boost::shared_ptr-like pair at +0x25C. Class names are placeholders.
-// SYMBOL: __dt__10C_0086CD30Fv
+// SYMBOL: __dt__11BossIceBombFv
 #include "common.h"
 extern "C" void func_00996B40(void* self);
 extern "C" void func_009969D0(void* self);
@@ -114,7 +114,7 @@ struct CD_001089E0 : UnkP_009960C0, UnkQ_009960C0 {
 };
 #endif
 
-struct C_0086CD30 : CD_001089E0 {
+struct BossIceBomb : CD_001089E0 {
     u8 pad0[0x170 - 0x4C];
     u8 flag;
     u8 pad1[3];
@@ -130,9 +130,9 @@ struct C_0086CD30 : CD_001089E0 {
     UnkH_009960C0 h;
     u8 pad5[0x25C - 0x250];
     W14Sp_009960C0 sp;
-    virtual ~C_0086CD30();
+    virtual ~BossIceBomb();
 };
-C_0086CD30::~C_0086CD30() {
+BossIceBomb::~BossIceBomb() {
     func_002AFBD0(W14Mgr_009960C0(), *(s32*)((u8*)this + 0x210));
     func_00996B40(this);
     func_009969D0(this);

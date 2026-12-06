@@ -431,7 +431,7 @@ CSSonicPosture3DStandard::~CSSonicPosture3DStandard() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_008639F0Fv
+// SYMBOL: __dt__41EnmEggFighterNormal_CStateSideSlideAppearFv
 #include "common.h"
 #ifndef DEF_CD_008F8300
 #define DEF_CD_008F8300
@@ -451,11 +451,11 @@ struct CD_008CF010 {
 #endif
 #ifndef DEF_C_00863A20
 #define DEF_C_00863A20
-struct C_00863A20 : CD_008F8300 {
+struct EnmEggFighterNormal_CStateMove2Point : CD_008F8300 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_00863A20() {}
+    virtual ~EnmEggFighterNormal_CStateMove2Point() {}
 #if (96) - (0 + 4) > 0
     u8 pad2[(96) - (0 + 4)];
 #endif
@@ -464,11 +464,11 @@ struct C_00863A20 : CD_008F8300 {
 #endif
 #ifndef DEF_C_008639F0
 #define DEF_C_008639F0
-struct C_008639F0 : C_00863A20 {
-    virtual ~C_008639F0();
+struct EnmEggFighterNormal_CStateSideSlideAppear : EnmEggFighterNormal_CStateMove2Point {
+    virtual ~EnmEggFighterNormal_CStateSideSlideAppear();
 };
 #endif
-C_008639F0::~C_008639F0() {}
+EnmEggFighterNormal_CStateSideSlideAppear::~EnmEggFighterNormal_CStateSideSlideAppear() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008FF370 (128 bytes) */
@@ -478,7 +478,7 @@ C_008639F0::~C_008639F0() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00864000Fv
+// SYMBOL: __dt__41EnmEggFighterShield_CStateSideSlideAppearFv
 #include "common.h"
 #ifndef DEF_CD_008FF3F0
 #define DEF_CD_008FF3F0
@@ -498,11 +498,11 @@ struct CD_008CF010 {
 #endif
 #ifndef DEF_C_00864060
 #define DEF_C_00864060
-struct C_00864060 : CD_008FF3F0 {
+struct EnmEggFighterShield_CStateMove2Point : CD_008FF3F0 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_00864060() {}
+    virtual ~EnmEggFighterShield_CStateMove2Point() {}
 #if (96) - (0 + 4) > 0
     u8 pad2[(96) - (0 + 4)];
 #endif
@@ -511,11 +511,11 @@ struct C_00864060 : CD_008FF3F0 {
 #endif
 #ifndef DEF_C_00864000
 #define DEF_C_00864000
-struct C_00864000 : C_00864060 {
-    virtual ~C_00864000();
+struct EnmEggFighterShield_CStateSideSlideAppear : EnmEggFighterShield_CStateMove2Point {
+    virtual ~EnmEggFighterShield_CStateSideSlideAppear();
 };
 #endif
-C_00864000::~C_00864000() {}
+EnmEggFighterShield_CStateSideSlideAppear::~EnmEggFighterShield_CStateSideSlideAppear() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00904DD0 (128 bytes) */
@@ -525,7 +525,7 @@ C_00864000::~C_00864000() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_008645B0Fv
+// SYMBOL: __dt__41EnmEggFighterSpring_CStateSideSlideAppearFv
 #include "common.h"
 #ifndef DEF_CD_00904E50
 #define DEF_CD_00904E50
@@ -545,11 +545,11 @@ struct CD_008CF010 {
 #endif
 #ifndef DEF_C_00864610
 #define DEF_C_00864610
-struct C_00864610 : CD_00904E50 {
+struct EnmEggFighterSpring_CStateMove2Point : CD_00904E50 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_00864610() {}
+    virtual ~EnmEggFighterSpring_CStateMove2Point() {}
 #if (96) - (0 + 4) > 0
     u8 pad2[(96) - (0 + 4)];
 #endif
@@ -558,11 +558,11 @@ struct C_00864610 : CD_00904E50 {
 #endif
 #ifndef DEF_C_008645B0
 #define DEF_C_008645B0
-struct C_008645B0 : C_00864610 {
-    virtual ~C_008645B0();
+struct EnmEggFighterSpring_CStateSideSlideAppear : EnmEggFighterSpring_CStateMove2Point {
+    virtual ~EnmEggFighterSpring_CStateSideSlideAppear();
 };
 #endif
-C_008645B0::~C_008645B0() {}
+EnmEggFighterSpring_CStateSideSlideAppear::~EnmEggFighterSpring_CStateSideSlideAppear() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090B3C0 (128 bytes) */
@@ -572,7 +572,7 @@ C_008645B0::~C_008645B0() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00864B50Fv
+// SYMBOL: __dt__40EnmEggFighterSword_CStateSideSlideAppearFv
 #include "common.h"
 #ifndef DEF_CD_0090B440
 #define DEF_CD_0090B440
@@ -592,11 +592,11 @@ struct CD_008CF010 {
 #endif
 #ifndef DEF_C_00864BB0
 #define DEF_C_00864BB0
-struct C_00864BB0 : CD_0090B440 {
+struct EnmEggFighterSword_CStateMove2Point : CD_0090B440 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_00864BB0() {}
+    virtual ~EnmEggFighterSword_CStateMove2Point() {}
 #if (96) - (0 + 4) > 0
     u8 pad2[(96) - (0 + 4)];
 #endif
@@ -605,9 +605,9 @@ struct C_00864BB0 : CD_0090B440 {
 #endif
 #ifndef DEF_C_00864B50
 #define DEF_C_00864B50
-struct C_00864B50 : C_00864BB0 {
-    virtual ~C_00864B50();
+struct EnmEggFighterSword_CStateSideSlideAppear : EnmEggFighterSword_CStateMove2Point {
+    virtual ~EnmEggFighterSword_CStateSideSlideAppear();
 };
 #endif
-C_00864B50::~C_00864B50() {}
+EnmEggFighterSword_CStateSideSlideAppear::~EnmEggFighterSword_CStateSideSlideAppear() {}
 #endif

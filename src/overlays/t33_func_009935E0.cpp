@@ -6,8 +6,8 @@ public:
 };
 extern "C" void func_000D6BF0(void*);
 class CD_00992D80 { public: virtual ~CD_00992D80(); };
-class C_0086D810 : public CD_00992D80 { public: virtual ~C_0086D810() {} };
-class C_0086DA90 : public C_0086D810 {
+class CStateMachine_BossEggLancer_CState : public CD_00992D80 { public: virtual ~CStateMachine_BossEggLancer_CState() {} };
+class BossEggLancer_CStateSpawn : public CStateMachine_BossEggLancer_CState {
 public:
     char p0[0x80 - 0x4];
     C_0086DC28 m80;
@@ -20,7 +20,7 @@ public:
     char p2[0x10];
     C_0086DC28 m100;
     C_0086DC28 m110;
-    virtual ~C_0086DA90();
+    virtual ~BossEggLancer_CStateSpawn();
     void operator delete(void* p) { func_000D6BF0(p); }
 };
-C_0086DA90::~C_0086DA90() {}
+BossEggLancer_CStateSpawn::~BossEggLancer_CStateSpawn() {}

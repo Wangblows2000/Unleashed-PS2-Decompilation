@@ -41,7 +41,7 @@ struct CC_002F36C0 { u8 b[0x30]; CC_002F36C0(); };
 class B1 { public: u8 pad[0x1C]; virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); };
 class B2 { public: u8 pad[0x28]; virtual void w0(); };
 class CC_00108840 : public B1, public B2 { public: u8 p4C[0x170 - 0x4C]; CC_00108840(void* h); };
-class C_0086D460 : public CC_00108840 {
+class BossBarrierDevice : public CC_00108840 {
 public:
     u8 u170; u8 p171[0x180 - 0x171];
     P m180;
@@ -54,9 +54,9 @@ public:
     s32 m250; s32 m254; f32 m258; u8 p25C[0x260 - 0x25C];
     CC_002F36C0 m260;
     u8 m290;
-    C_0086D460(const P& s);
+    BossBarrierDevice(const P& s);
 };
-C_0086D460::C_0086D460(const P& s) : CC_00108840(func_000E5540(Heap(), 8)), u170(0), m180(s), m21C(0), m220(0), m230(s.q), m240(s.v), m250(0), m258(s.f24) {
+BossBarrierDevice::BossBarrierDevice(const P& s) : CC_00108840(func_000E5540(Heap(), 8)), u170(0), m180(s), m21C(0), m220(0), m230(s.q), m240(s.v), m250(0), m258(s.f24) {
     m290 = 0;
     *(char**)this = D_009A5F58[0];
     func_001FA490((char*)this + 0xC0, D_007C2DE0);

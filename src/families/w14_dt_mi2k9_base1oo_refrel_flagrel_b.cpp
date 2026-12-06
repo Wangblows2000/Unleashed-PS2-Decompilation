@@ -3,12 +3,12 @@
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x00997650 (248 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_0086E9B0 (vtable 0086E9B0) : CD_00378480 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of clsBossEggDragoonIceWall (vtable 0086E9B0) : CD_00378480 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: release the
 // intrusive reference at +3704 (object {vptr, u16 counted +4, s16 count +6}; delete at zero; clear), then the
 // shared-flag release (u8 flag at +3696; global count D_00874440; func_0098DC30(&D_0099D6B0) when it reaches zero; global u8
 // D_0087443C cleared; flag cleared). Class names are placeholders.
-// SYMBOL: __dt__10C_0086E9B0Fv
+// SYMBOL: __dt__24clsBossEggDragoonIceWallFv
 #include "common.h"
 extern s32 D_00874440;
 extern u8 D_0099D6B0[];
@@ -45,14 +45,14 @@ struct CD_00378480 : UnkP_00997650, UnkQ_00997650 {
     virtual ~CD_00378480();
 };
 #endif
-struct C_0086E9B0 : CD_00378480 {
+struct clsBossEggDragoonIceWall : CD_00378480 {
     u8 pad0[3696 - 0x4C];
     u8 flag;
     u8 pad1[(3704 - 3696 - 1) > 0 ? (3704 - 3696 - 1) : 1];
     W14RefObj* p;
-    virtual ~C_0086E9B0();
+    virtual ~clsBossEggDragoonIceWall();
 };
-C_0086E9B0::~C_0086E9B0() {
+clsBossEggDragoonIceWall::~clsBossEggDragoonIceWall() {
     W14RefObj* q = p;
     if (q) {
         if (q->counted) {

@@ -9,26 +9,26 @@ struct C_0086CB30 {
     virtual ~C_0086CB30();
 };
 extern "C" void func_0010C250(void* list, long key, C_0086CB30* obj);
-struct C_0086CD20 : C_0086CB30 {
+struct CMessageProcess_CMessageCallImp_BossIceBall_Message_MsgGetDamageInfo : C_0086CB30 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086CD20(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086CD20();
+    CMessageProcess_CMessageCallImp_BossIceBall_Message_MsgGetDamageInfo(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossIceBall_Message_MsgGetDamageInfo();
 };
-struct C_0086CD10 : C_0086CB30 {
+struct CMessageProcess_CMessageCallImp_BossIceBall_Message_MsgHitEventCollision : C_0086CB30 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086CD10(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0086CD10();
+    CMessageProcess_CMessageCallImp_BossIceBall_Message_MsgHitEventCollision(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossIceBall_Message_MsgHitEventCollision();
 };
-struct C_0086CD00 : C_0086CB30 {
+struct CMessageProcess_CMessageCallImp_BossIceBall_Message_MsgDamageSuccess : C_0086CB30 {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0086CD00(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(1) {}
-    virtual ~C_0086CD00();
+    CMessageProcess_CMessageCallImp_BossIceBall_Message_MsgDamageSuccess(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(1) {}
+    virtual ~CMessageProcess_CMessageCallImp_BossIceBall_Message_MsgDamageSuccess();
 };
 extern "C" {
 extern UnkVec3Arr D_009A3458;
@@ -41,14 +41,14 @@ extern u8 D_009A4138[];
 extern "C" void func_00993060(void* self, void* list) {
     {
         UnkKeyFromAddr k(D_009A38E8);
-        func_0010C250(list, k.v, new C_0086CD20(D_009A3458));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossIceBall_Message_MsgGetDamageInfo(D_009A3458));
     }
     {
         UnkKeyFromAddr k(D_009A3958);
-        func_0010C250(list, k.v, new C_0086CD10(D_009A3468));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossIceBall_Message_MsgHitEventCollision(D_009A3468));
     }
     {
         UnkKeyFromAddr k(D_009A4138);
-        func_0010C250(list, k.v, new C_0086CD00(D_009A3478));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_BossIceBall_Message_MsgDamageSuccess(D_009A3478));
     }
 }

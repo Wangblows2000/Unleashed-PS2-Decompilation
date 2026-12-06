@@ -2,7 +2,7 @@
   "function": "0x0099B180",
   "module": "PS2ROOT/BIN/KEEPER.BIN",
   "size": 848,
-  "symbol": "__ct__10C_0086FD90FRC2P2",
+  "symbol": "__ct__25BossDarkGaiaThonicThunderFRC2P2",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -25,7 +25,7 @@
     "__ct__11CC_00277820Fiff": "0x00277820",
     "__register_global_object": "0x00539F80",
     "__vt__10C_0086FC70": "0x0086FC70",
-    "__vt__10C_0086FD90": "0x0086FD90",
+    "__vt__25BossDarkGaiaThonicThunder": "0x0086FD90",
     "func_00109F00": "0x00109F00",
     "func_001F94C0": "0x001F94C0",
     "func_001F9760": "0x001F9760",
@@ -47,22 +47,22 @@
     {
       "offset": "0x2c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086FD90"
+      "symbol": "__vt__25BossDarkGaiaThonicThunder"
     },
     {
       "offset": "0x34",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086FD90"
+      "symbol": "__vt__25BossDarkGaiaThonicThunder"
     },
     {
       "offset": "0x30",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0086FD90"
+      "symbol": "__vt__25BossDarkGaiaThonicThunder"
     },
     {
       "offset": "0x38",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0086FD90"
+      "symbol": "__vt__25BossDarkGaiaThonicThunder"
     },
     {
       "offset": "0x44",
@@ -987,11 +987,11 @@
     "executable_sha256": "fb0287538e53a2031a4c67eed7608f3a9f7383c1be63c0caacc3e4be23cfbd95",
     "original_bytes_sha256": "816f8c1f203312d8e07fbedbcfaa0783e76f09e39e42ea7219258705ed9965c1",
     "source": "src/overlays/t30_func_0099B180.cpp",
-    "source_sha256": "1f33593c1154a377a250bffb69c07e53a2c89815ca26b3517c0d262caf053335",
+    "source_sha256": "c3926db0d1d6d8b088bbb677d687a1870a39ea5097a9fd2dc276f0a9b6e72e73",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "a7ef499cb1b5862adfbea6c6c46f1ba64c978bae3cd303431c7fecb137e8c0ef",
+    "object_sha256": "71c9f78c44d14704dfabab67af2bbd2d5191a6ee6a8cc8782077bb7cdb393674",
     "compiled_function_sha256": "7f85b48a2a0924c343f2c2c43708409fc324ef1708d4852092a2ede08d7edb9b"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

@@ -3,16 +3,16 @@
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00907E80 (696 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template (ENM_NIGH layout, offsets fixed): MW C++ virtual destructor of C_00868040 (vtable 00868040) : CD_004174B0
+// Family template (ENM_NIGH layout, offsets fixed): MW C++ virtual destructor of EnmBigMother (vtable 00868040) : CD_004174B0
 // (out of line, flags 0; two polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)).
 // User body: func_00908D10(this); func_00908D30(this); release the intrusive reference at +0xA64 (cleared); delete and clear
 // the object at +0xA68; release the intrusive reference at +0xA6C (cleared); func_00908E20(this) if the word at +0xC60
 // is set; shared-flag release (u8 flag at +0x990; global count D_008741C4; func_008D7790(&D_009836B0) at zero; global u8
-// D_008741C0 cleared; flag cleared). Members: C_008680F0 (vptr +0, inline empty destructor) : CD_008E44F0 (out of line,
+// D_008741C0 cleared; flag cleared). Members: CStateMachine_EnmBigMother (vptr +0, inline empty destructor) : CD_008E44F0 (out of line,
 // flags 0) at +0xA04; CD_00388DD0 at +0xA5C; a holder at +0xA80 with a C_00866548 (vptr +0xC, inline empty
 // destructor) at +0x20; array of 3 x 0x90-byte CD_002F6F40 at +0xAB0 (__destroy_arr); CD_00405C70 at +0xC64 and
 // CD_0041BB40 at +0xC6C (out of line, flags -1); seven C_00866548 at +0xCF0..+0xD50. Class names are placeholders.
-// SYMBOL: __dt__10C_00868040Fv
+// SYMBOL: __dt__12EnmBigMotherFv
 #include "common.h"
 extern "C" void func_00908D10(void* self);
 extern "C" void func_00908D30(void* self);
@@ -66,8 +66,8 @@ struct CD_008E44F0 {
 #endif
 #ifndef DEF_C_008680F0
 #define DEF_C_008680F0
-struct C_008680F0 : CD_008E44F0 {
-    virtual ~C_008680F0() {}
+struct CStateMachine_EnmBigMother : CD_008E44F0 {
+    virtual ~CStateMachine_EnmBigMother() {}
 };
 #endif
 struct CD_00388DD0 { u8 d[8]; ~CD_00388DD0(); };
@@ -98,11 +98,11 @@ struct CD_004174B0 : UnkP_00907E80, UnkQ_00907E80 {
 };
 #endif
 
-struct C_00868040 : CD_004174B0 {
+struct EnmBigMother : CD_004174B0 {
     u8 pad0[0x990 - 0x4C];
     u8 flag;
     u8 pad1[0xA04 - 0x991];
-    C_008680F0 mi;
+    CStateMachine_EnmBigMother mi;
     u8 pad2[0xA5C - 0xA08];
     CD_00388DD0 m5c;
     W14RefObj* r64;
@@ -121,9 +121,9 @@ struct C_00868040 : CD_004174B0 {
     C_00866548 v4;
     C_00866548 v5;
     C_00866548 v6;
-    virtual ~C_00868040();
+    virtual ~EnmBigMother();
 };
-C_00868040::~C_00868040() {
+EnmBigMother::~EnmBigMother() {
     func_00908D10(this);
     func_00908D30(this);
     W14RefRelease(r64);
