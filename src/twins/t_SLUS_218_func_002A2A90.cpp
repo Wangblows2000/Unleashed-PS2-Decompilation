@@ -33,7 +33,8 @@ static inline int body(const R& r, void* L) {
     }
     return 1;
 }
-extern "C" int func_002A2A90(O* o, PM* pm, void* L) {
+extern "C" int SqPlus_CallMethodReturningCQuaternion_NoArgs(O* o, PM* pm, void* L) {
     PM f = *pm;
     return body((o->*f)(), L);
 }
+/* SqPlus_CallMethodReturningCQuaternion_NoArgs was func_002A2A90 (address 0x002A2A90); evidence: analysis/naming/names.csv */

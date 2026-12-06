@@ -79,8 +79,8 @@ extern "C" void func_00988330(O*, void*, s32, s32);
 extern "C" void func_001FA490(void*, const void*);
 extern "C" void func_001FA090(M*, f32, f32, f32);
 extern "C" void func_00987A10(O*, s32);
-extern "C" SP func_0098D420();
-extern "C" SP func_0098DA10(const bool&);
+extern "C" SP Message_MsgFinishForwardAutoRunMode_BEETLE_MakeSharedPtr_BEETLE();
+extern "C" SP Message_MsgEnablePlayerPad_BEETLE_MakeSharedPtr_BEETLE(const bool&);
 extern "C" void* func_001ED750(Cam*, s32, s32);
 extern "C" void InvokeTargetByIdWithFileLine(void*, const char*, s32, void*, SPB);
 extern "C" void func_001ECC90(Cam*, s32);
@@ -138,9 +138,9 @@ extern "C" void BossEggBeetle_CStateDie_vfunc05_BEETLE(T* s) {
                 q->uCFC = -1;
             }
             func_00988330(s->u5C, (u8*)s->u5C + 0xF1C, 2, 0);
-            InvokeTargetByIdWithFileLine((u8*)s->u5C + 0x20, D_00997900, 0x82A, func_001ED750(D_00872F48, 0, 0), func_0098D420());
+            InvokeTargetByIdWithFileLine((u8*)s->u5C + 0x20, D_00997900, 0x82A, func_001ED750(D_00872F48, 0, 0), Message_MsgFinishForwardAutoRunMode_BEETLE_MakeSharedPtr_BEETLE());
             bool b = false;
-            InvokeTargetByIdWithFileLine((u8*)s->u5C + 0x20, D_00997900, 0x82D, func_001ED750(D_00872F48, 0, 0), func_0098DA10(b));
+            InvokeTargetByIdWithFileLine((u8*)s->u5C + 0x20, D_00997900, 0x82D, func_001ED750(D_00872F48, 0, 0), Message_MsgEnablePlayerPad_BEETLE_MakeSharedPtr_BEETLE(b));
             func_00988330(s->u5C, (u8*)s->u5C + 0xF04, 0, 0);
             s->u5C->uD8C = 0;
             s->u5C->uD64 = 3;

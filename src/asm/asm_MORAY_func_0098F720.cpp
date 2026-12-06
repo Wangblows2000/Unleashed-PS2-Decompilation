@@ -25,7 +25,7 @@ extern "C" void func_00987C10(void);
 extern "C" void func_00987EB0(void);
 extern "C" void func_0098D4D0(void);
 extern "C" void func_00990B00(void);
-extern "C" void func_00990E50(void);
+extern "C" void Message_MsgGetDamageInfo_MORAY_MakeSharedPtr_MORAY(void);
 extern "C" void func_00990FE0(void);
 extern "C" void func_00991A50(void);
 #pragma schedule off
@@ -46,7 +46,7 @@ L0098F750:
     jal CVector_Construct49
     addiu a0, sp, 0xB0
     addiu a0, sp, 0x198
-    jal func_00990E50
+    jal Message_MsgGetDamageInfo_MORAY_MakeSharedPtr_MORAY
     addiu a1, sp, 0xB0
     lw v1, 0x198(sp)
     lw v0, 0x19C(sp)

@@ -3,7 +3,7 @@
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00914C30 (368 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: bool func(self, other): t (C_00866548, vptr at +0xC) initialised by func_001F94C0; sp = func_008EAC80(t); InvokeTargetByIdWithFileLine(self + 0x20, D_009790C0, 2042,
+// Family template: bool func(self, other): t (C_00866548, vptr at +0xC) initialised by func_001F94C0; sp = Message_MsgGetPosition_ENM_NIGH_MakeSharedPtr_ENM_NIGH(t); InvokeTargetByIdWithFileLine(self + 0x20, D_009790C0, 2042,
 // func_0010BB70(self + 0x20), sp) -> ok; if (ok) { func_008D0250(other->unk10, t) (C_00866548 result discarded); return true; } return false. Roles UNKNOWN (TENTATIVE).
 // SYMBOL: func_00914C30
 #include "common.h"
@@ -85,7 +85,7 @@ struct W21Obj { u32 unk0; };
 struct W21SpObj { W21Obj* px; UnkSharedCount pn; };
 extern u8 D_009790C0[];
 extern "C" void func_001F94C0(C_00866548* p);
-extern "C" W21SpObj func_008EAC80(const C_00866548& a);
+extern "C" W21SpObj Message_MsgGetPosition_ENM_NIGH_MakeSharedPtr_ENM_NIGH(const C_00866548& a);
 extern "C" void* func_0010BB70(void* p);
 extern "C" C_00866548 func_008D0250(u32 a, const C_00866548& b);
 extern "C" u8 InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, void* c, W21SpObj sp);
@@ -94,7 +94,7 @@ extern "C" bool func_00914C30(u8* self, u8* other) {
     func_001F94C0(&t);
     u8 ok;
     {
-        W21SpObj sp = func_008EAC80(t);
+        W21SpObj sp = Message_MsgGetPosition_ENM_NIGH_MakeSharedPtr_ENM_NIGH(t);
         ok = InvokeTargetByIdWithFileLine(self + 0x20, D_009790C0, 2042, func_0010BB70(self + 0x20), sp);
     }
     if (ok) {

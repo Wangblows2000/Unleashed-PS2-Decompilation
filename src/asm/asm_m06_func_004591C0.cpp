@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_002173B0(void);
 extern "C" void func_00458790(void);
-extern "C" void func_00459FC0(void);
+extern "C" void MoveUpDownScenes_PlayIdle(void);
 extern "C" void func_0045AEA0(void);
 #pragma schedule off
 extern "C" asm void func_004591C0(void) {
@@ -101,7 +101,7 @@ L004592FC:
     swc1 $f1, 0x1C(s1)
     jal func_0045AEA0
     daddu a0, s1, zero
-    jal func_00459FC0
+    jal MoveUpDownScenes_PlayIdle
     daddu a0, s1, zero
     daddu a0, s1, zero
     jal func_00458790

@@ -10,8 +10,8 @@
   "words_total": 173,
   "reasons": [],
   "symbols": {
-    "func_000DCE20": "0x000DCE20",
-    "func_000DD1C0": "0x000DD1C0",
+    "BasicString_ReplaceRange": "0x000DCE20",
+    "BasicString_Reserve": "0x000DD1C0",
     "func_002CE8A0": "0x002CE8A0"
   },
   "relocations": [
@@ -23,7 +23,7 @@
     {
       "offset": "0xa4",
       "type": "R_MIPS_26",
-      "symbol": "func_000DD1C0"
+      "symbol": "BasicString_Reserve"
     },
     {
       "offset": "0xe0",
@@ -33,12 +33,12 @@
     {
       "offset": "0x120",
       "type": "R_MIPS_26",
-      "symbol": "func_000DCE20"
+      "symbol": "BasicString_ReplaceRange"
     },
     {
       "offset": "0x148",
       "type": "R_MIPS_26",
-      "symbol": "func_000DD1C0"
+      "symbol": "BasicString_Reserve"
     },
     {
       "offset": "0x1c0",
@@ -53,7 +53,7 @@
     {
       "offset": "0x23c",
       "type": "R_MIPS_26",
-      "symbol": "func_000DCE20"
+      "symbol": "BasicString_ReplaceRange"
     },
     {
       "offset": "0x27c",
@@ -113,13 +113,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "db0a79b61054aeffa313de4023bffd7e6720f9a2ef38be18b6a4ed5e22e445ea",
     "source": "src/gameplay/t125_func_002D23B0.cpp",
-    "source_sha256": "1ab4e340355dee2375d75b5029aba6b11a70806cd9d0b39b402f5d4cc8136d49",
+    "source_sha256": "e056dd5be4c3fadb4907cbb8b55ccec62be38b9a2dfd024d177e6e522db393b2",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "2c7f0761ebc9664bdb732bc3bdc69ce53fca90fc6bbdeb65782d3832b25159cd",
+    "object_sha256": "0b95054eec04c3727af2fa633807dc67bacff245f2190379725694e2af8d656b",
     "compiled_function_sha256": "dbe900bcd4283cf57a3a78558a60e59af2620d94c8c6e9db6ed4e2fe5200dd52"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

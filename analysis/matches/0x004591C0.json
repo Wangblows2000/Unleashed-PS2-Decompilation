@@ -10,9 +10,9 @@
   "words_total": 104,
   "reasons": [],
   "symbols": {
+    "MoveUpDownScenes_PlayIdle": "0x00459FC0",
     "func_002173B0": "0x002173B0",
     "func_00458790": "0x00458790",
-    "func_00459FC0": "0x00459FC0",
     "func_0045AEA0": "0x0045AEA0"
   },
   "relocations": [
@@ -29,7 +29,7 @@
     {
       "offset": "0x160",
       "type": "R_MIPS_26",
-      "symbol": "func_00459FC0"
+      "symbol": "MoveUpDownScenes_PlayIdle"
     },
     {
       "offset": "0x16c",
@@ -64,13 +64,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "188bb2feb427516510cea1a916432dde3088d5c20cd356c5056ed3e4f5a06706",
     "source": "src/asm/asm_m06_func_004591C0.cpp",
-    "source_sha256": "1c49891983ffa61480d24aa23cee2d2319d6f00f2a4a98a4573b3eefcc57e0e2",
+    "source_sha256": "d22eb6952639f9c68df40a65b7cf5f1e50c3b6398b92608b645bac41fb57c8cb",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "171e676c7faccd1c31bfef0098b0be399edc0daf9ea586438975226cbbd9749a",
+    "object_sha256": "29e806fa54d9e2d0b1d296a08ebb8a07517e4177991c7bba0d8eb28a11187496",
     "compiled_function_sha256": "bd9cb2775794eef066541158a2bd14894b7dc3815b9934943a0f3647f964f86b"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

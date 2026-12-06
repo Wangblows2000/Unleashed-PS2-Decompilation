@@ -1,6 +1,6 @@
 /* ASM FALLBACK: 1 C attempt did not reproduce the original (inlined string search/strip loops) */
 #include "common.h"
-extern "C" void func_000DCE20(void);
+extern "C" void BasicString_ReplaceRange(void);
 extern "C" void func_002CE8A0(void);
 extern "C" void func_003115B0(void);
 extern "C" void func_00312120(void);
@@ -58,7 +58,7 @@ L00311AA4:
     dsra32 a1, a1, 0
     addiu a2, zero, -0x1
     daddu a3, zero, zero
-    jal func_000DCE20
+    jal BasicString_ReplaceRange
     daddu t0, zero, zero
     b L00311AF8
     nop
@@ -67,7 +67,7 @@ L00311AE0:
     addiu a1, zero, 0x1
     addiu a2, zero, -0x1
     daddu a3, zero, zero
-    jal func_000DCE20
+    jal BasicString_ReplaceRange
     daddu t0, zero, zero
 L00311AF8:
     bgez s1, L00311B84
@@ -351,7 +351,7 @@ L00311EA4:
     daddu a0, s3, zero
     daddu a2, a1, zero
     daddu a3, zero, zero
-    jal func_000DCE20
+    jal BasicString_ReplaceRange
     daddu t0, zero, zero
 L00311ECC:
     lh a2, 0x64(sp)

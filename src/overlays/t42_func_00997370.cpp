@@ -25,7 +25,7 @@ struct S {
 };
 extern "C" u8 D_009A4680[];
 extern "C" R CVector_Construct49();
-extern "C" SP2 func_00990E50(const R*);
+extern "C" SP2 Message_MsgGetDamageInfo_MORAY_MakeSharedPtr_MORAY(const R*);
 extern "C" SP2 func_00990FE0(const s32*);
 extern "C" u8 InvokeTargetByIdWithFileLine(void*, void*, s32, s32, SP);
 extern "C" s32 func_0010BB70(void*);
@@ -58,7 +58,7 @@ extern "C" s32 func_00997370(S* s, s32* p) {
     s32 ret;
     if (!(s->h4 & 1)) {
         R r = CVector_Construct49();
-        InvokeTargetByIdWithFileLine(s->u20, D_009A4680, 0x15D, *p, func_00990E50(&r));
+        InvokeTargetByIdWithFileLine(s->u20, D_009A4680, 0x15D, *p, Message_MsgGetDamageInfo_MORAY_MakeSharedPtr_MORAY(&r));
         if (s->r.h.d == r.h.d) return 0;
         s->r.h = r.h;
         func_00984220(&s->r.v, &r.v);

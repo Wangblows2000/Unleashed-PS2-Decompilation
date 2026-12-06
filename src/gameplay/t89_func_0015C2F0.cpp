@@ -13,7 +13,7 @@ extern "C" s32 sq_getinstanceup(void*, s32, UnkVirt_0015C2F0**, u32);
 extern "C" s32 sq_throwerror(void*, void*);
 extern "C" void sq_getinteger(void*, s32, s32*);
 extern "C" s32 func_0011B900(void*, s32);
-extern "C" void* func_00158720(void*, s32);
+extern "C" void* sqstd_createblob(void*, s32);
 extern "C" void func_0067EB10(void*, s32, s32);
 extern char D_007ACE00[];
 extern char D_007ACE20[];
@@ -28,6 +28,6 @@ extern "C" s32 func_0015C2F0(void* L) {
     s32 b = func_0011B900(L, n);
     s32 r = o->v0(b, n);
     if (r <= 0) return sq_throwerror(L, D_007ACE40);
-    func_0067EB10(func_00158720(L, r), b, r);
+    func_0067EB10(sqstd_createblob(L, r), b, r);
     return 1;
 }

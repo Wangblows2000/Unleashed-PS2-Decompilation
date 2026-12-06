@@ -1,7 +1,7 @@
 /* ASM FALLBACK: C attempts did not reproduce the original */
 #include "common.h"
 extern "C" void func_000D6BF0(void);
-extern "C" void func_000DCE20(void);
+extern "C" void BasicString_ReplaceRange(void);
 extern "C" void func_002CE8A0(void);
 extern "C" void func_003120D0(void);
 extern "C" void func_00312190(void);
@@ -243,7 +243,7 @@ L00311380:
     lb t1, 0x80(sp)
     addu t0, a3, v0
     addiu a0, sp, 0x60
-    jal func_000DCE20
+    jal BasicString_ReplaceRange
     daddu a2, zero, zero
     lw v1, 0x0(s1)
     andi v1, v1, 0x1
@@ -287,7 +287,7 @@ L0031141C:
     lb t1, 0x7C(sp)
     addu t0, a3, v0
     daddu a0, s1, zero
-    jal func_000DCE20
+    jal BasicString_ReplaceRange
     daddu a1, zero, zero
 L00311430:
     lw v1, 0x60(sp)

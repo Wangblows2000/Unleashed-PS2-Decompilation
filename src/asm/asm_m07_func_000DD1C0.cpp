@@ -6,7 +6,7 @@ extern "C" void func_0067B560(void);
 extern "C" void func_0067D008(void);
 extern "C" void func_0067EB10(void);
 #pragma schedule off
-extern "C" asm void func_000DD1C0(void) {
+extern "C" asm void BasicString_Reserve(void) {
     addiu sp, sp, -0x80
     lui at, 0x7FFF
     sd ra, 0x70(sp)
@@ -170,4 +170,4 @@ L000DD3E0:
     addiu sp, sp, 0x80
 }
 #pragma schedule on
-
+/* BasicString_Reserve was func_000DD1C0 (address 0x000DD1C0); evidence: analysis/naming/names.csv */

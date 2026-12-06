@@ -25,7 +25,7 @@ void func_00539F80(void*, void*, void*);
 u32* func_000E19A0(void*);
 void func_00459360(S*);
 void func_00459740(S*);
-void func_00459FC0(S*);
+void MoveUpDownScenes_PlayIdle(S*);
 s32 func_00217440(void*, const char*, const char*);
 void func_002194A0(void* d, void* s, const char* a, const char* b, s32 n);
 void CSDLIB_RCPtrAbs_Construct2(void* p, s32 f);
@@ -59,7 +59,7 @@ extern "C" void func_00459A80(S* s) {
     } else if (s->u78 < 0) {
         if (D_00872268) {
             s->b3 = 0;
-            func_00459FC0(s);
+            MoveUpDownScenes_PlayIdle(s);
         }
     } else {
         if (!func_00217440(s->u108->uF0, D_007FBC48, D_007FBBE0)) {

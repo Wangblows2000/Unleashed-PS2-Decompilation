@@ -10,9 +10,9 @@ extern "C" void func_00367270(void);
 extern "C" void func_00445F00(void);
 extern "C" void func_00469D10(void);
 extern "C" void func_00469E50(void);
-extern "C" void func_00469F60(void);
-extern "C" void func_0046A0B0(void);
-extern "C" void func_0046A200(void);
+extern "C" void UiCapTime_PlayAreaLaboAnim(void);
+extern "C" void UiCapTime_PlayAreaEggAnim(void);
+extern "C" void UiCapTime_PlayAreaEntAnim(void);
 extern "C" void func_0046A360(void);
 extern "C" void func_0046C830(void);
 extern "C" void func_0046DA20(void);
@@ -640,11 +640,11 @@ L0046AE64:
     nop
     jal func_0046A360
     daddu a0, s4, zero
-    jal func_0046A0B0
+    jal UiCapTime_PlayAreaEggAnim
     daddu a0, s4, zero
-    jal func_0046A200
+    jal UiCapTime_PlayAreaEntAnim
     daddu a0, s4, zero
-    jal func_00469F60
+    jal UiCapTime_PlayAreaLaboAnim
     daddu a0, s4, zero
     lui a1, 0x80
     addiu a0, sp, 0x80

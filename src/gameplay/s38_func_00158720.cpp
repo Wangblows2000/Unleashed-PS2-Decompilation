@@ -10,7 +10,7 @@ extern "C" s32 sq_call(void* a, s32 b, s32 c, s32 d);
 extern "C" s32 sq_getinstanceup(void* a, s32 b, void* c, u32 d);
 extern "C" void sq_settop(void* a, s32 b);
 extern "C" char D_007ACA10[];
-extern "C" s32 func_00158720(void* a, s32 arg) {
+extern "C" s32 sqstd_createblob(void* a, s32 arg) {
     s32 s0 = func_00119AD0(a);
     func_00118F30(a);
     sq_pushstring(a, D_007ACA10, -1);
@@ -29,3 +29,4 @@ extern "C" s32 func_00158720(void* a, s32 arg) {
     sq_settop(a, s0);
     return 0;
 }
+/* sqstd_createblob was func_00158720 (address 0x00158720); evidence: analysis/naming/names.csv */

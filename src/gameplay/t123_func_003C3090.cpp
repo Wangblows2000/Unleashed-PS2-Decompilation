@@ -21,7 +21,7 @@ extern "C" void Matrix4_Multiply(void);
 extern "C" void func_00520C60(void);
 extern "C" void func_00681230(void);
 #pragma schedule off
-extern "C" asm void func_003C3090(void) {
+extern "C" asm void GimEvilGroundBox_CreateHangPaths(void) {
     addiu sp, sp, -0x310
     addiu a1, zero, 0x7
     sd ra, 0x90(sp)
@@ -197,3 +197,4 @@ extern "C" asm void func_003C3090(void) {
     jr ra
     addiu sp, sp, 0x310
 }
+/* GimEvilGroundBox_CreateHangPaths was func_003C3090 (address 0x003C3090); evidence: analysis/naming/names.csv */

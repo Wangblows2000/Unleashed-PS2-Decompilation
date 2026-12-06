@@ -1939,7 +1939,7 @@ extern "C" UnkSharedPtr Message_MsgSonicReactionAttackPosition_MakeSharedPtr(u32
 // word argument stored at +0x10 (object size 0x14): boost::shared_ptr<T>(new T(arg)) between heap push(2)/pop.
 // 0086C1C0 sp_counted_base, 0086C520 exception, 0086C510 bad_alloc, 000D15C0 throw_exception, 0098D640 sp_enable_shared_from_this
 // (all placeholders, so main-executable and overlay copies both fit). Argument type UNKNOWN (stored as a word).
-// SYMBOL: func_0098D880
+// SYMBOL: Message_MsgGetPosition_BEETLE_MakeSharedPtr_BEETLE
 #include "common.h"
 struct boost_detail_sp_counted_base_BEETLE {
     long use_count_;
@@ -1994,7 +1994,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgGetPosition_BEETLE* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0098D880(u32 a) {
+extern "C" UnkSharedPtr Message_MsgGetPosition_BEETLE_MakeSharedPtr_BEETLE(u32 a) {
     HeapStack_Push(2);
     Message_MsgGetPosition_BEETLE* p = new Message_MsgGetPosition_BEETLE(a);
     HeapStack_Pop();
@@ -2008,7 +2008,7 @@ extern "C" UnkSharedPtr func_0098D880(u32 a) {
 // word argument stored at +0x10 (object size 0x14): boost::shared_ptr<T>(new T(arg)) between heap push(2)/pop.
 // 0086E280 sp_counted_base, 0086E380 exception, 0086E370 bad_alloc, 000D15C0 throw_exception, 0098B940 sp_enable_shared_from_this
 // (all placeholders, so main-executable and overlay copies both fit). Argument type UNKNOWN (stored as a word).
-// SYMBOL: func_0098B710
+// SYMBOL: Message_MsgGetDamageInfo_DRAGOON_MakeSharedPtr_DRAGOON
 #include "common.h"
 struct boost_detail_sp_counted_base_DRAGOON {
     long use_count_;
@@ -2063,7 +2063,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgGetDamageInfo_DRAGOON* p) : px(p), pn(p) { func_0098B940(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0098B710(u32 a) {
+extern "C" UnkSharedPtr Message_MsgGetDamageInfo_DRAGOON_MakeSharedPtr_DRAGOON(u32 a) {
     HeapStack_Push(2);
     Message_MsgGetDamageInfo_DRAGOON* p = new Message_MsgGetDamageInfo_DRAGOON(a);
     HeapStack_Pop();
@@ -2077,7 +2077,7 @@ extern "C" UnkSharedPtr func_0098B710(u32 a) {
 // word argument stored at +0x10 (object size 0x14): boost::shared_ptr<T>(new T(arg)) between heap push(2)/pop.
 // 008621C0 sp_counted_base, 00862330 exception, 00862320 bad_alloc, 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this
 // (all placeholders, so main-executable and overlay copies both fit). Argument type UNKNOWN (stored as a word).
-// SYMBOL: func_008D7310
+// SYMBOL: Message_MsgGetPosition_ENM_DAY_MakeSharedPtr_ENM_DAY
 #include "common.h"
 struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
@@ -2132,7 +2132,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgGetPosition_ENM_DAY* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_008D7310(u32 a) {
+extern "C" UnkSharedPtr Message_MsgGetPosition_ENM_DAY_MakeSharedPtr_ENM_DAY(u32 a) {
     HeapStack_Push(2);
     Message_MsgGetPosition_ENM_DAY* p = new Message_MsgGetPosition_ENM_DAY(a);
     HeapStack_Pop();
@@ -2146,7 +2146,7 @@ extern "C" UnkSharedPtr func_008D7310(u32 a) {
 // word argument stored at +0x10 (object size 0x14): boost::shared_ptr<T>(new T(arg)) between heap push(2)/pop.
 // 008621C0 sp_counted_base, 00862330 exception, 00862320 bad_alloc, 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this
 // (all placeholders, so main-executable and overlay copies both fit). Argument type UNKNOWN (stored as a word).
-// SYMBOL: func_008D9E20
+// SYMBOL: Message_MsgGetVelocity_ENM_DAY_MakeSharedPtr_ENM_DAY
 #include "common.h"
 struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
@@ -2201,7 +2201,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgGetVelocity_ENM_DAY* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_008D9E20(u32 a) {
+extern "C" UnkSharedPtr Message_MsgGetVelocity_ENM_DAY_MakeSharedPtr_ENM_DAY(u32 a) {
     HeapStack_Push(2);
     Message_MsgGetVelocity_ENM_DAY* p = new Message_MsgGetVelocity_ENM_DAY(a);
     HeapStack_Pop();
@@ -2284,7 +2284,7 @@ extern "C" UnkSharedPtr Message_MsgShieldIsSparking_MakeSharedPtr_ENM_DAY(u32 a)
 // word argument stored at +0x10 (object size 0x14): boost::shared_ptr<T>(new T(arg)) between heap push(2)/pop.
 // 008621C0 sp_counted_base, 00862330 exception, 00862320 bad_alloc, 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this
 // (all placeholders, so main-executable and overlay copies both fit). Argument type UNKNOWN (stored as a word).
-// SYMBOL: func_00917940
+// SYMBOL: Message_MsgGetMaxVelocity_ENM_DAY_MakeSharedPtr_ENM_DAY
 #include "common.h"
 struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
@@ -2339,7 +2339,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgGetMaxVelocity_ENM_DAY* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00917940(u32 a) {
+extern "C" UnkSharedPtr Message_MsgGetMaxVelocity_ENM_DAY_MakeSharedPtr_ENM_DAY(u32 a) {
     HeapStack_Push(2);
     Message_MsgGetMaxVelocity_ENM_DAY* p = new Message_MsgGetMaxVelocity_ENM_DAY(a);
     HeapStack_Pop();
@@ -2353,7 +2353,7 @@ extern "C" UnkSharedPtr func_00917940(u32 a) {
 // word argument stored at +0x10 (object size 0x14): boost::shared_ptr<T>(new T(arg)) between heap push(2)/pop.
 // 00866530 sp_counted_base, 00866500 exception, 008664F0 bad_alloc, 000D15C0 throw_exception, 008D0210 sp_enable_shared_from_this
 // (all placeholders, so main-executable and overlay copies both fit). Argument type UNKNOWN (stored as a word).
-// SYMBOL: func_008D67F0
+// SYMBOL: Message_MsgGetDamageInfo_ENM_NIGH_MakeSharedPtr_ENM_NIGH
 #include "common.h"
 struct boost_detail_sp_counted_base_ENM_NIGH {
     long use_count_;
@@ -2408,7 +2408,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgGetDamageInfo_ENM_NIGH* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_008D67F0(u32 a) {
+extern "C" UnkSharedPtr Message_MsgGetDamageInfo_ENM_NIGH_MakeSharedPtr_ENM_NIGH(u32 a) {
     HeapStack_Push(2);
     Message_MsgGetDamageInfo_ENM_NIGH* p = new Message_MsgGetDamageInfo_ENM_NIGH(a);
     HeapStack_Pop();
@@ -2422,7 +2422,7 @@ extern "C" UnkSharedPtr func_008D67F0(u32 a) {
 // word argument stored at +0x10 (object size 0x14): boost::shared_ptr<T>(new T(arg)) between heap push(2)/pop.
 // 00866530 sp_counted_base, 00866500 exception, 008664F0 bad_alloc, 000D15C0 throw_exception, 008D0210 sp_enable_shared_from_this
 // (all placeholders, so main-executable and overlay copies both fit). Argument type UNKNOWN (stored as a word).
-// SYMBOL: func_008EAC80
+// SYMBOL: Message_MsgGetPosition_ENM_NIGH_MakeSharedPtr_ENM_NIGH
 #include "common.h"
 struct boost_detail_sp_counted_base_ENM_NIGH {
     long use_count_;
@@ -2477,7 +2477,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgGetPosition_ENM_NIGH* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_008EAC80(u32 a) {
+extern "C" UnkSharedPtr Message_MsgGetPosition_ENM_NIGH_MakeSharedPtr_ENM_NIGH(u32 a) {
     HeapStack_Push(2);
     Message_MsgGetPosition_ENM_NIGH* p = new Message_MsgGetPosition_ENM_NIGH(a);
     HeapStack_Pop();
@@ -2491,7 +2491,7 @@ extern "C" UnkSharedPtr func_008EAC80(u32 a) {
 // word argument stored at +0x10 (object size 0x14): boost::shared_ptr<T>(new T(arg)) between heap push(2)/pop.
 // 0086F770 sp_counted_base, 0086F890 exception, 0086F880 bad_alloc, 000D15C0 throw_exception, 00988360 sp_enable_shared_from_this
 // (all placeholders, so main-executable and overlay copies both fit). Argument type UNKNOWN (stored as a word).
-// SYMBOL: func_009880E0
+// SYMBOL: Message_MsgGetDamageInfo_GAIA_1ST_MakeSharedPtr_GAIA_1ST
 #include "common.h"
 struct boost_detail_sp_counted_base_GAIA_1ST {
     long use_count_;
@@ -2546,7 +2546,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgGetDamageInfo_GAIA_1ST* p) : px(p), pn(p) { func_00988360(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_009880E0(u32 a) {
+extern "C" UnkSharedPtr Message_MsgGetDamageInfo_GAIA_1ST_MakeSharedPtr_GAIA_1ST(u32 a) {
     HeapStack_Push(2);
     Message_MsgGetDamageInfo_GAIA_1ST* p = new Message_MsgGetDamageInfo_GAIA_1ST(a);
     HeapStack_Pop();
@@ -2560,7 +2560,7 @@ extern "C" UnkSharedPtr func_009880E0(u32 a) {
 // word argument stored at +0x10 (object size 0x14): boost::shared_ptr<T>(new T(arg)) between heap push(2)/pop.
 // 0086FBC0 sp_counted_base, 0086FB90 exception, 0086FB80 bad_alloc, 000D15C0 throw_exception, 0098BF50 sp_enable_shared_from_this
 // (all placeholders, so main-executable and overlay copies both fit). Argument type UNKNOWN (stored as a word).
-// SYMBOL: func_00991DB0
+// SYMBOL: Message_MsgGetDamageInfo_KEEPER_MakeSharedPtr_KEEPER
 #include "common.h"
 struct boost_detail_sp_counted_base_KEEPER {
     long use_count_;
@@ -2615,7 +2615,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgGetDamageInfo_KEEPER* p) : px(p), pn(p) { func_0098BF50(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00991DB0(u32 a) {
+extern "C" UnkSharedPtr Message_MsgGetDamageInfo_KEEPER_MakeSharedPtr_KEEPER(u32 a) {
     HeapStack_Push(2);
     Message_MsgGetDamageInfo_KEEPER* p = new Message_MsgGetDamageInfo_KEEPER(a);
     HeapStack_Pop();
@@ -2629,7 +2629,7 @@ extern "C" UnkSharedPtr func_00991DB0(u32 a) {
 // word argument stored at +0x10 (object size 0x14): boost::shared_ptr<T>(new T(arg)) between heap push(2)/pop.
 // 0086DC10 sp_counted_base, 0086DFD0 exception, 0086DFC0 bad_alloc, 000D15C0 throw_exception, 00993E30 sp_enable_shared_from_this
 // (all placeholders, so main-executable and overlay copies both fit). Argument type UNKNOWN (stored as a word).
-// SYMBOL: func_00993ED0
+// SYMBOL: Message_MsgGetPosition_LANCER_MakeSharedPtr_LANCER
 #include "common.h"
 struct boost_detail_sp_counted_base_LANCER {
     long use_count_;
@@ -2684,7 +2684,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgGetPosition_LANCER* p) : px(p), pn(p) { func_00993E30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00993ED0(u32 a) {
+extern "C" UnkSharedPtr Message_MsgGetPosition_LANCER_MakeSharedPtr_LANCER(u32 a) {
     HeapStack_Push(2);
     Message_MsgGetPosition_LANCER* p = new Message_MsgGetPosition_LANCER(a);
     HeapStack_Pop();
@@ -2698,7 +2698,7 @@ extern "C" UnkSharedPtr func_00993ED0(u32 a) {
 // word argument stored at +0x10 (object size 0x14): boost::shared_ptr<T>(new T(arg)) between heap push(2)/pop.
 // 0086CAB0 sp_counted_base, 0086CBE0 exception, 0086CBD0 bad_alloc, 000D15C0 throw_exception, 00990DB0 sp_enable_shared_from_this
 // (all placeholders, so main-executable and overlay copies both fit). Argument type UNKNOWN (stored as a word).
-// SYMBOL: func_00990E50
+// SYMBOL: Message_MsgGetDamageInfo_MORAY_MakeSharedPtr_MORAY
 #include "common.h"
 struct boost_detail_sp_counted_base_MORAY {
     long use_count_;
@@ -2753,7 +2753,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgGetDamageInfo_MORAY* p) : px(p), pn(p) { func_00990DB0(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00990E50(u32 a) {
+extern "C" UnkSharedPtr Message_MsgGetDamageInfo_MORAY_MakeSharedPtr_MORAY(u32 a) {
     HeapStack_Push(2);
     Message_MsgGetDamageInfo_MORAY* p = new Message_MsgGetDamageInfo_MORAY(a);
     HeapStack_Pop();
@@ -2767,7 +2767,7 @@ extern "C" UnkSharedPtr func_00990E50(u32 a) {
 // word argument stored at +0x10 (object size 0x14): boost::shared_ptr<T>(new T(arg)) between heap push(2)/pop.
 // 0086CAB0 sp_counted_base, 0086CBE0 exception, 0086CBD0 bad_alloc, 000D15C0 throw_exception, 00990DB0 sp_enable_shared_from_this
 // (all placeholders, so main-executable and overlay copies both fit). Argument type UNKNOWN (stored as a word).
-// SYMBOL: func_009A0DE0
+// SYMBOL: Message_MsgGetPosition_MORAY_MakeSharedPtr_MORAY
 #include "common.h"
 struct boost_detail_sp_counted_base_MORAY {
     long use_count_;
@@ -2822,7 +2822,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgGetPosition_MORAY* p) : px(p), pn(p) { func_00990DB0(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_009A0DE0(u32 a) {
+extern "C" UnkSharedPtr Message_MsgGetPosition_MORAY_MakeSharedPtr_MORAY(u32 a) {
     HeapStack_Push(2);
     Message_MsgGetPosition_MORAY* p = new Message_MsgGetPosition_MORAY(a);
     HeapStack_Pop();
@@ -2836,7 +2836,7 @@ extern "C" UnkSharedPtr func_009A0DE0(u32 a) {
 // word argument stored at +0x10 (object size 0x14): boost::shared_ptr<T>(new T(arg)) between heap push(2)/pop.
 // 0086B9A0 sp_counted_base, 0086BAE0 exception, 0086BAD0 bad_alloc, 000D15C0 throw_exception, 009853E0 sp_enable_shared_from_this
 // (all placeholders, so main-executable and overlay copies both fit). Argument type UNKNOWN (stored as a word).
-// SYMBOL: func_00994940
+// SYMBOL: Message_MsgIsGround_PHOENIX_MakeSharedPtr_PHOENIX
 #include "common.h"
 struct boost_detail_sp_counted_base_PHOENIX {
     long use_count_;
@@ -2891,7 +2891,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgIsGround_PHOENIX* p) : px(p), pn(p) { func_009853E0(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00994940(u32 a) {
+extern "C" UnkSharedPtr Message_MsgIsGround_PHOENIX_MakeSharedPtr_PHOENIX(u32 a) {
     HeapStack_Push(2);
     Message_MsgIsGround_PHOENIX* p = new Message_MsgIsGround_PHOENIX(a);
     HeapStack_Pop();
@@ -2905,7 +2905,7 @@ extern "C" UnkSharedPtr func_00994940(u32 a) {
 // word argument stored at +0x10 (object size 0x14): boost::shared_ptr<T>(new T(arg)) between heap push(2)/pop.
 // 0086B9A0 sp_counted_base, 0086BAE0 exception, 0086BAD0 bad_alloc, 000D15C0 throw_exception, 009853E0 sp_enable_shared_from_this
 // (all placeholders, so main-executable and overlay copies both fit). Argument type UNKNOWN (stored as a word).
-// SYMBOL: func_00994AD0
+// SYMBOL: Message_MsgGetDamageInfo_PHOENIX_MakeSharedPtr_PHOENIX
 #include "common.h"
 struct boost_detail_sp_counted_base_PHOENIX {
     long use_count_;
@@ -2960,7 +2960,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgGetDamageInfo_PHOENIX* p) : px(p), pn(p) { func_009853E0(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00994AD0(u32 a) {
+extern "C" UnkSharedPtr Message_MsgGetDamageInfo_PHOENIX_MakeSharedPtr_PHOENIX(u32 a) {
     HeapStack_Push(2);
     Message_MsgGetDamageInfo_PHOENIX* p = new Message_MsgGetDamageInfo_PHOENIX(a);
     HeapStack_Pop();

@@ -15,7 +15,7 @@ extern "C" void func_00312420(void* s, s8 c);
 extern "C" s32 func_0010D340(void* p);
 extern "C" void func_00442CF0(char* self);
 extern "C" void func_001ED7D0(s32 a, s32 b, s32 c);
-extern "C" void func_003B81C0(char* self);
+extern "C" void PauseMenu_PlayCloseAnims(char* self);
 extern "C" void func_00445B30(char* self);
 extern "C" void* func_001ED9C0(s32 a);
 extern "C" void func_00462940(void* p);
@@ -58,7 +58,7 @@ extern "C" void PauseMenu_ConfirmSelection(char* self) {
     case 0:
         if (func_0010D340(D_0087F7B0)) func_00442CF0(self);
         func_001ED7D0(D_00872F48, 0, 0);
-        func_003B81C0(self);
+        PauseMenu_PlayCloseAnims(self);
         func_00445B30(self);
         func_00462940(func_001ED9C0(D_00872F48));
         break;

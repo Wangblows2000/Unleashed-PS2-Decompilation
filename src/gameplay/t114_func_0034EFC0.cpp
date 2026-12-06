@@ -42,7 +42,7 @@ extern "C" {
 extern u32 D_007D9930[];
 extern u32 D_007E92F4[];
 extern u16 D_007D5A00[];
-void func_000DD1C0(Buf*, u32);
+void BasicString_Reserve(Buf*, u32);
 void func_00312420(Buf*, s8);
 void func_000F98C0(void*, Buf*);
 }
@@ -52,7 +52,7 @@ inline u32* findc(u32* first, u32* last, u16 c) {
 }
 extern "C" s32 func_0034EFC0(void* self, WStr* in) {
     Buf b;
-    func_000DD1C0(&b, in->size() << 1);
+    BasicString_Reserve(&b, in->size() << 1);
     for (It it = in->begin(); it != in->end(); it.p++) {
         u16 c = *(u16*)it.p;
         u32* e = findc(D_007D9930, D_007E92F4, c);

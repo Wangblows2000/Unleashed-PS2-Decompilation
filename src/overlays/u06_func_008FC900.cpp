@@ -82,7 +82,7 @@ extern "C" C_00866548 func_008D2A00(const C_00866548& a, const C_00866548& b);
 extern "C" C_00866548 func_001F93C0(const C_00866548& v);
 extern "C" C_00866548 func_008D29B0(const C_00866548& v, f32 f);
 extern "C" C_00866548 func_008D0250(C_00866548* d, const C_00866548& s);
-extern "C" UnkSharedPtr func_008D6E20(s32*, const C_00866548&, const C_00866548&);
+extern "C" UnkSharedPtr Message_MsgDamage_ENM_NIGH_MakeSharedPtr_ENM_NIGH(s32*, const C_00866548&, const C_00866548&);
 extern "C" void InvokeTargetByIdWithFileLine(void*, const char*, s32, s32, UnkSharedPtr);
 struct A { s32 i0; char pad[0xC]; char s10[4]; };
 extern "C" s32 func_008FC900(char* s, A* a) {
@@ -93,7 +93,7 @@ extern "C" s32 func_008FC900(char* s, A* a) {
         C_00866548 d = func_008D2A00(func_008DFEF0(s), *(C_00866548*)(s + 0x520));
         func_008D0250(&d, func_008D29B0(func_001F93C0(d), 3.0f));
         C_00866548 p(*(C_00866548*)(s + 0x520));
-        UnkSharedPtr r = func_008D6E20(&x, p, d);
+        UnkSharedPtr r = Message_MsgDamage_ENM_NIGH_MakeSharedPtr_ENM_NIGH(&x, p, d);
         InvokeTargetByIdWithFileLine(s + 0x20, D_00976B40, 0x3DC, a->i0, r);
     }
     return 1;

@@ -69,7 +69,7 @@ extern "C" DV func_001F9D00(void* p);
 extern "C" u32 func_002A61B0(void* a, const CC_0098F600& b);
 extern "C" s32 func_00680488();
 extern "C" void func_00992E00(S* s, s32 n);
-extern "C" SP func_0098DBA0(const u32& m, const CVector_BEETLE& a, const CVector_BEETLE& b);
+extern "C" SP Message_MsgDamage_BEETLE_MakeSharedPtr_BEETLE(const u32& m, const CVector_BEETLE& a, const CVector_BEETLE& b);
 inline u32 getmask(Idx k0) {
     CC_0098F600 m;
     m = make(k0);
@@ -90,7 +90,7 @@ extern "C" s32 func_009917A0(S* s, X* a) {
     u32 mask = getmask(D_008731DC);
     func_00992E00(s, (func_00680488() % 2) ? 4 : 5);
     {
-        SP q = func_0098DBA0(mask, p, z);
+        SP q = Message_MsgDamage_BEETLE_MakeSharedPtr_BEETLE(mask, p, z);
         InvokeTargetByIdWithFileLine(s->u20, D_00998D90, 0x4F, a->v, q);
     }
     func_001620C0(s->u59C, CO_0098D2F0_0098F3A0(D_00998DB0), 0.0f);

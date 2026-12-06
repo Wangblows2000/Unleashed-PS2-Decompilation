@@ -1219,7 +1219,7 @@ addr	size	callers	callees	score	named	strings
 0x0042D560	412	8	7	11.5	0	
 0x003B8840	776	1	21	11.5	1	so_pause_index0 | select | select
 0x00394F30	688	0	23	11.5	0	
-0x00391000	216	7	9	11.5	0	ExternalTakeObject
+0x00391000	216	7	9	11.5	1	ExternalTakeObject
 0x0038A150	764	3	17	11.5	1	
 0x003794F0	3636	0	23	11.5	0	
 0x00365570	172	11	1	11.5	0	
@@ -1287,7 +1287,7 @@ addr	size	callers	callees	score	named	strings
 0x0037E840	680	1	20	11.0	0	
 0x0037CF70	1596	1	20	11.0	0	find_l | find_j | sleep | idle
 0x00377650	664	0	22	11.0	0	Fall
-0x0034E9C0	712	3	16	11.0	0	gm_CPlayerSpeedPostureExternalTakeObject
+0x0034E9C0	712	3	16	11.0	1	gm_CPlayerSpeedPostureExternalTakeObject
 0x0033F5D0	228	8	6	11.0	0	
 0x00331030	976	2	18	11.0	0	**** ***
 0x0032E4A0	2312	1	20	11.0	0	gm_GimSonicJumpStand.cpp | gm_GimSonicJumpStand.cpp | gm_GimSonicJumpStand.cpp | gm_GimSonicJumpStand.cpp
@@ -1302,7 +1302,7 @@ addr	size	callers	callees	score	named	strings
 0x0025F130	816	1	20	11.0	0	
 0x0025ED80	664	1	20	11.0	0	
 0x0025BDC0	80	10	2	11.0	0	
-0x0025BB80	572	2	18	11.0	0	ONE_PS2\character/sonic/sonic_always.one
+0x0025BB80	572	2	18	11.0	1	ONE_PS2\character/sonic/sonic_always.one
 0x0025B100	604	1	20	11.0	0	
 0x00250770	868	0	22	11.0	0	PS2 Off | PS2 On
 0x0023AD70	172	9	4	11.0	0	
@@ -1323,12 +1323,12 @@ addr	size	callers	callees	score	named	strings
 0x0018E1C0	1492	1	20	11.0	0	
 0x0018C4C0	1336	2	18	11.0	0	index out of range of bitset::test | index out of range of bitset::set | index out of range of bitset::set
 0x0018BF80	1336	2	18	11.0	0	index out of range of bitset::test | index out of range of bitset::set | index out of range of bitset::set
-0x00184EC0	556	7	8	11.0	0	gm_CPlayerSpeedContext.cpp
+0x00184EC0	556	7	8	11.0	1	gm_CPlayerSpeedContext.cpp
 0x00161B80	148	10	2	11.0	0	
 0x0015EEA0	840	7	8	11.0	0	
 0x0014ADD0	180	10	2	11.0	1	
 0x00124910	68	11	0	11.0	0	
-0x00113070	832	2	18	11.0	0	CStageChip
+0x00113070	832	2	18	11.0	1	CStageChip
 0x0010EBB0	764	0	22	11.0	1	
 0x000E8D80	8	11	0	11.0	0	
 0x000E7FA0	8	11	0	11.0	0	
@@ -1393,7 +1393,7 @@ addr	size	callers	callees	score	named	strings
 0x001E80D0	64	10	1	10.5	0	
 0x001E0F30	960	2	17	10.5	0	
 0x001BA7C0	932	0	21	10.5	0	IsReverseDrift | void | bool | IsDirectionLight
-0x001B8F30	1120	0	21	10.5	0	Walk | WallWalk | QuickStepPath
+0x001B8F30	1120	0	21	10.5	1	Walk | WallWalk | QuickStepPath
 0x001B58C0	964	1	19	10.5	0	Bobsleigh | IsWallWalk | OnWaterWalk | void
 0x001893E0	972	0	21	10.5	0	gm_CPlayerSpeedContext.cpp | ReactionJump
 0x00185D00	72	9	3	10.5	0	OutOfStick
@@ -1442,9 +1442,9 @@ addr	size	callers	callees	score	named	strings
 0x004B9590	496	1	18	10.0	0	ui_mv_common | KBMFLG | RBSFTG | YBZFaG
 0x004B08C0	880	1	18	10.0	0	%03d | title_txt | item_number
 0x0049C900	324	6	8	10.0	0	
-0x004844E0	1416	0	20	10.0	0	gm_CSonicStateHangOnIvy.cpp | gm_CSonicStateHangOnIvy.cpp | gm_CSonicStateHangOnIvy.cpp | HangOnFerrisWheelJump
+0x004844E0	1416	0	20	10.0	1	gm_CSonicStateHangOnIvy.cpp | gm_CSonicStateHangOnIvy.cpp | gm_CSonicStateHangOnIvy.cpp | HangOnFerrisWheelJump
 0x00478610	572	2	16	10.0	1	
-0x00476BF0	1688	0	20	10.0	0	gm_GimSonicShrineRobo.cpp | gm_GimSonicShrineRobo.cpp
+0x00476BF0	1688	0	20	10.0	1	gm_GimSonicShrineRobo.cpp | gm_GimSonicShrineRobo.cpp
 0x00468C30	688	1	18	10.0	0	day_%s | open | night_%s | open
 0x00459360	972	1	18	10.0	0	move_up | idle | select | sel_idle
 0x00456650	992	2	16	10.0	0	
@@ -1504,9 +1504,9 @@ addr	size	callers	callees	score	named	strings
 0x001DC420	80	8	4	10.0	0	
 0x001DBC40	444	2	16	10.0	0	
 0x001BBFD0	824	0	20	10.0	0	Land | SetGravity | Land | Fall
-0x001B8BE0	840	0	20	10.0	0	IsRight | void | bool | gm_CSonicStateRunQuickStep.cpp
+0x001B8BE0	840	0	20	10.0	1	IsRight | void | bool | gm_CSonicStateRunQuickStep.cpp
 0x001B5040	1080	0	20	10.0	0	LandJumpShort | JumpBall | Fall
-0x001B2F90	932	0	20	10.0	0	IsRight | void | bool | gm_SonicStateQuickStep.cpp
+0x001B2F90	932	0	20	10.0	1	IsRight | void | bool | gm_SonicStateQuickStep.cpp
 0x00194480	632	7	6	10.0	0	
 0x00191D70	32	10	0	10.0	0	
 0x0018CBD0	1136	3	14	10.0	0	
@@ -1551,7 +1551,7 @@ addr	size	callers	callees	score	named	strings
 0x005C4170	4984	1	17	9.5	0	
 0x00584990	864	9	1	9.5	0	
 0x00549B90	28	9	1	9.5	0	
-0x00536DE0	532	1	17	9.5	0	\nPX Ver.1.46.08 Build:Jun 14 2007 20:15
+0x00536DE0	532	1	17	9.5	1	\nPX Ver.1.46.08 Build:Jun 14 2007 20:15
 0x00521160	376	7	5	9.5	0	
 0x00517C80	304	9	1	9.5	0	
 0x00517B50	300	9	1	9.5	0	
@@ -1738,7 +1738,7 @@ addr	size	callers	callees	score	named	strings
 0x003D8790	44	9	0	9.0	0	
 0x003D8320	88	8	2	9.0	0	
 0x003D7D90	12	9	0	9.0	0	
-0x003D5FE0	1016	1	16	9.0	0	gm_GimSonicDashCircle.cpp | gm_GimSonicDashCircle.cpp
+0x003D5FE0	1016	1	16	9.0	1	gm_GimSonicDashCircle.cpp | gm_GimSonicDashCircle.cpp
 0x003D32F0	996	0	18	9.0	0	
 0x003D0910	300	6	6	9.0	0	
 0x003CAD30	100	9	0	9.0	0	
@@ -1879,7 +1879,7 @@ addr	size	callers	callees	score	named	strings
 0x00583F60	156	1	15	8.5	0	
 0x005838C0	1476	5	7	8.5	0	
 0x00529DB0	460	7	3	8.5	0	
-0x005214A0	496	1	15	8.5	0	\n%s Version %s\n | \nnn Ver 1.18.56 Build:Dec 26 2006 17:13 | SEGA NN Library for PlayStation2 | (C) SEGA Corporation Creative Center Gra
+0x005214A0	496	1	15	8.5	1	\n%s Version %s\n | \nnn Ver 1.18.56 Build:Dec 26 2006 17:13 | SEGA NN Library for PlayStation2 | (C) SEGA Corporation Creative Center Gra
 0x0051CF00	356	7	3	8.5	0	
 0x00518B00	808	1	15	8.5	0	
 0x00515540	496	1	15	8.5	0	
@@ -1946,7 +1946,7 @@ addr	size	callers	callees	score	named	strings
 0x003C0260	432	2	13	8.5	1	
 0x003BE040	452	1	15	8.5	0	
 0x003B8CE0	524	1	15	8.5	0	
-0x003AE3A0	812	1	15	8.5	0	game_over | open | gm_CsdDisp.cpp | cp_sonic_count
+0x003AE3A0	812	1	15	8.5	1	game_over | open | gm_CsdDisp.cpp | cp_sonic_count
 0x0039BCD0	176	7	3	8.5	1	
 0x003951E0	520	0	17	8.5	0	
 0x0038A000	336	4	9	8.5	0	
@@ -1998,7 +1998,7 @@ addr	size	callers	callees	score	named	strings
 0x002A0000	2916	1	15	8.5	1	SimpleModel | SimpleModel | SimpleModel | SimpleModel
 0x00298C50	136	8	1	8.5	0	
 0x00287DA0	88	8	1	8.5	0	
-0x00287BE0	404	5	7	8.5	0	csdmScene.cpp
+0x00287BE0	404	5	7	8.5	1	csdmScene.cpp
 0x00279180	104	6	5	8.5	0	
 0x00271700	1276	0	17	8.5	0	Evil | DamageDead | gm_EvilMoveStatus.cpp
 0x00269120	616	0	17	8.5	0	
@@ -2131,11 +2131,11 @@ addr	size	callers	callees	score	named	strings
 0x00457AE0	484	1	14	8.0	0	cp_ev_result2 | cp_ev_result2 | guage_base | idle
 0x00453FE0	1352	1	14	8.0	0	window_base | close | language_%02d | voice_%02d
 0x00452C90	976	1	14	8.0	0	index_%02d | %s_2 | decide | window_base
-0x0044A910	1488	0	16	8.0	0	gm_GimSonicBox.cpp
+0x0044A910	1488	0	16	8.0	1	gm_GimSonicBox.cpp
 0x0044A0B0	328	2	12	8.0	1	
 0x00448260	348	2	12	8.0	1	
 0x004406F0	480	1	14	8.0	0	
-0x00431660	748	1	14	8.0	0	gm_GimSonicCannon.cpp
+0x00431660	748	1	14	8.0	1	gm_GimSonicCannon.cpp
 0x0042D210	276	3	10	8.0	0	
 0x0042D110	40	7	2	8.0	0	
 0x00425CB0	812	0	16	8.0	0	
@@ -2217,7 +2217,7 @@ addr	size	callers	callees	score	named	strings
 0x0025D1E0	568	2	12	8.0	0	MOVIE TEST
 0x0025CAA0	720	0	16	8.0	0	
 0x00259750	884	2	12	8.0	0	
-0x0024B640	692	1	14	8.0	0	game_nuts_area
+0x0024B640	692	1	14	8.0	1	game_nuts_area
 0x0023FA00	88	6	4	8.0	0	
 0x00238FC0	8	8	0	8.0	0	
 0x00238880	652	1	14	8.0	0	
@@ -2300,7 +2300,7 @@ addr	size	callers	callees	score	named	strings
 0x006A59C0	400	2	11	7.5	0	\nADXPS2 Ver.2.63 Build:Nov 14 2007 20:4 | \nADXPS2 Ver.2.63 Build:Nov 14 2007 20:4 | \nADXPS2 Ver.2.63 Build:Nov 14 2007 20:4 | \nADXPS2 Ver.2.63 Build:Nov 14 2007 20:4
 0x006A2F18	416	6	3	7.5	0	
 0x006A1310	144	6	3	7.5	1	E04041201:not enough ADXF handle (adxf_C | E02111001:can't create stm handle (adxf_
-0x00694780	576	2	11	7.5	0	gm_CPlayerSpeedStateReactionAttack.cpp
+0x00694780	576	2	11	7.5	1	gm_CPlayerSpeedStateReactionAttack.cpp
 0x0068DB98	64	7	1	7.5	0	
 0x006815D0	300	7	1	7.5	0	
 0x0066E350	344	6	3	7.5	0	
@@ -2469,11 +2469,11 @@ addr	size	callers	callees	score	named	strings
 0x001C6AA0	560	0	15	7.5	0	index out of range of bitset::set | gm_CPlayerSonic.cpp
 0x001C0330	484	1	13	7.5	0	Reference
 0x001BA1C0	352	0	15	7.5	0	
-0x001B9480	588	0	15	7.5	0	QuickStepPath | gm_CSonicStateRunQuickStep.cpp
+0x001B9480	588	0	15	7.5	1	QuickStepPath | gm_CSonicStateRunQuickStep.cpp
 0x001B6630	516	0	15	7.5	0	fall
 0x001932B0	524	3	9	7.5	0	
 0x0018D640	176	5	5	7.5	0	
-0x00184B90	804	1	13	7.5	0	gm_CPlayerSpeedContext.cpp
+0x00184B90	804	1	13	7.5	1	gm_CPlayerSpeedContext.cpp
 0x0017E2C0	172	7	1	7.5	0	
 0x0017A2E0	396	0	15	7.5	0	Fall | Walk
 0x00175320	104	7	1	7.5	0	
@@ -2489,7 +2489,7 @@ addr	size	callers	callees	score	named	strings
 0x00116B70	52	7	1	7.5	0	
 0x00112470	264	5	5	7.5	0	
 0x000F9970	272	7	1	7.5	0	
-0x000F5D60	620	2	11	7.5	0	TObjCamera
+0x000F5D60	620	2	11	7.5	1	TObjCamera
 0x000E9C70	108	5	5	7.5	0	
 0x000E85F0	160	7	1	7.5	0	
 0x006F6080	24	7	0	7.0	0	
@@ -2596,16 +2596,16 @@ addr	size	callers	callees	score	named	strings
 0x0043F920	760	1	12	7.0	0	
 0x0043B1C0	760	2	10	7.0	0	
 0x00435A50	796	4	6	7.0	0	
-0x004350B0	764	1	12	7.0	0	gm_GimSonicIvy.cpp | gm_GimSonicIvy.cpp
+0x004350B0	764	1	12	7.0	1	gm_GimSonicIvy.cpp | gm_GimSonicIvy.cpp
 0x00434820	388	2	10	7.0	1	
-0x00433450	704	1	12	7.0	0	gm_GimSonicTrickStand.cpp
+0x00433450	704	1	12	7.0	1	gm_GimSonicTrickStand.cpp
 0x0042AEB0	468	0	14	7.0	0	
 0x0042AAC0	344	2	10	7.0	1	
 0x00422220	228	3	8	7.0	0	
 0x00420550	8	7	0	7.0	0	
 0x00417A60	444	1	12	7.0	1	CBoostOrb
 0x0040CCE0	228	3	8	7.0	0	
-0x00402370	872	1	12	7.0	0	gm_GimSonicReactionPlate.cpp | gm_GimSonicReactionPlate.cpp
+0x00402370	872	1	12	7.0	1	gm_GimSonicReactionPlate.cpp | gm_GimSonicReactionPlate.cpp
 0x003F2110	1452	3	8	7.0	0	
 0x003F00F0	112	6	2	7.0	0	
 0x003E85F0	268	4	6	7.0	0	key_navi | key_navi | open | key_navi
@@ -2635,7 +2635,7 @@ addr	size	callers	callees	score	named	strings
 0x0039CD70	20	7	0	7.0	0	
 0x0039CCF0	92	6	2	7.0	0	
 0x00397910	616	1	12	7.0	0	gm_GimSonicRocketSideF.cpp
-0x003957C0	588	1	12	7.0	0	gm_GimSonicBobsleigh.cpp
+0x003957C0	588	1	12	7.0	1	gm_GimSonicBobsleigh.cpp
 0x00392E80	348	0	14	7.0	0	
 0x0038E010	6320	0	14	7.0	1	Scenario_%03d | Time | Command | CameraMotion
 0x0038CF30	572	1	12	7.0	0	
@@ -2684,7 +2684,7 @@ addr	size	callers	callees	score	named	strings
 0x002A4170	160	4	6	7.0	0	
 0x0028C810	88	6	2	7.0	0	
 0x0028A380	1104	1	12	7.0	0	
-0x00286C50	140	6	2	7.0	0	csdmScene.cpp
+0x00286C50	140	6	2	7.0	1	csdmScene.cpp
 0x00284830	380	3	8	7.0	0	
 0x002746B0	680	2	10	7.0	0	
 0x002711A0	704	0	14	7.0	0	
@@ -2727,7 +2727,7 @@ addr	size	callers	callees	score	named	strings
 0x0020ADD0	232	1	12	7.0	0	damage
 0x0020AB70	128	4	6	7.0	0	
 0x0020A4C0	8	7	0	7.0	0	
-0x002095F0	644	0	14	7.0	0	gm_CPlayerSpeedStateCrashWall.cpp | CrashWallSlight
+0x002095F0	644	0	14	7.0	1	gm_CPlayerSpeedStateCrashWall.cpp | CrashWallSlight
 0x00206BA0	512	0	14	7.0	0	Walk | Fall
 0x00202200	8	7	0	7.0	0	
 0x002021F0	8	7	0	7.0	0	
@@ -2949,7 +2949,7 @@ addr	size	callers	callees	score	named	strings
 0x003CEFA0	656	1	11	6.5	0	gm_GimExplosion.cpp
 0x003C7BA0	216	0	13	6.5	1	
 0x003C2360	264	4	5	6.5	0	
-0x003BECF0	472	0	13	6.5	0	IsKeepMotion | Bobsleigh | Walk
+0x003BECF0	472	0	13	6.5	1	IsKeepMotion | Bobsleigh | Walk
 0x003BB340	596	1	11	6.5	1	
 0x003B83E0	360	1	11	6.5	0	so_pause_index0 | decide
 0x003B81C0	536	3	7	6.5	0	BG_effect | close_gy2_out | BG_effect | close_gy2_out
@@ -3068,7 +3068,7 @@ addr	size	callers	callees	score	named	strings
 0x001B4D30	352	0	13	6.5	0	Walk
 0x001B41A0	532	0	13	6.5	0	SquatToStand | Sliding | SquatWalk
 0x001B3AE0	264	0	13	6.5	0	Sliding
-0x0019EB60	468	2	9	6.5	0	gm_CSonicStatePluginBoost.cpp
+0x0019EB60	468	2	9	6.5	1	gm_CSonicStatePluginBoost.cpp
 0x00196550	3132	1	11	6.5	1	Gravity | AirDrag | ForwardPath | CheckDead
 0x00194E00	1220	1	11	6.5	0	Standard | OutOfControl | OutOfStick | KeepRunning
 0x001936D0	524	2	9	6.5	0	
@@ -3264,7 +3264,7 @@ addr	size	callers	callees	score	named	strings
 0x00422B10	408	0	12	6.0	0	
 0x00420350	236	3	6	6.0	0	
 0x0041DC30	436	4	4	6.0	0	gm_GimRing.cpp
-0x00416730	500	1	10	6.0	0	gm_GimSonicReel.cpp
+0x00416730	500	1	10	6.0	1	gm_GimSonicReel.cpp
 0x00413780	520	0	12	6.0	1	
 0x0040E5D0	8	6	0	6.0	0	
 0x0040D920	228	2	8	6.0	0	
@@ -3286,7 +3286,7 @@ addr	size	callers	callees	score	named	strings
 0x003DBF70	2988	2	8	6.0	0	Talk | Talk | GroupID | GroupID
 0x003D8780	16	6	0	6.0	0	
 0x003D8560	24	6	0	6.0	0	
-0x003D75B0	720	1	10	6.0	0	gm_GimSonicDashPanel.cpp | gm_GimSonicDashPanel.cpp
+0x003D75B0	720	1	10	6.0	1	gm_GimSonicDashPanel.cpp | gm_GimSonicDashPanel.cpp
 0x003D5A40	284	2	8	6.0	1	
 0x003D5660	160	4	4	6.0	0	
 0x003D4EA0	296	3	6	6.0	0	
@@ -3322,7 +3322,7 @@ addr	size	callers	callees	score	named	strings
 0x0037D5C0	288	1	10	6.0	0	SET_ENM_BRAVEHEART_D
 0x0037B180	720	1	10	6.0	0	
 0x00377DE0	272	0	12	6.0	0	Walk
-0x00377C30	428	0	12	6.0	0	gm_CPlayerSpeedStateCrashWallSlight.cpp | crash
+0x00377C30	428	0	12	6.0	1	gm_CPlayerSpeedStateCrashWallSlight.cpp | crash
 0x00377AF0	308	0	12	6.0	0	Standard
 0x00371440	1048	0	12	6.0	0	
 0x003618C0	348	1	10	6.0	0	
@@ -3354,7 +3354,7 @@ addr	size	callers	callees	score	named	strings
 0x00315130	348	0	12	6.0	0	__ot
 0x0030DBF0	348	0	12	6.0	0	__ot
 0x00306610	348	0	12	6.0	0	__ot
-0x003051A0	280	1	10	6.0	0	CameraControlParameter | CameraControlParameter | CameraControlParameter | CameraControlParameter
+0x003051A0	280	1	10	6.0	1	CameraControlParameter | CameraControlParameter | CameraControlParameter | CameraControlParameter
 0x002F82D0	436	0	12	6.0	1	
 0x002F7150	116	4	4	6.0	0	
 0x002E6DB0	516	2	8	6.0	0	
@@ -3496,7 +3496,7 @@ addr	size	callers	callees	score	named	strings
 0x001269F0	232	6	0	6.0	0	
 0x0011C850	8	6	0	6.0	0	
 0x0011B920	1068	1	10	6.0	0	wrong argument type, expected '%s' got ' | wrong index
-0x00118070	360	4	4	6.0	0	the object is not a nativeclosure
+0x00118070	360	4	4	6.0	1	the object is not a nativeclosure
 0x0010F310	352	2	8	6.0	0	
 0x0010DB10	168	4	4	6.0	0	
 0x0010D4A0	12	6	0	6.0	0	
@@ -3545,7 +3545,7 @@ addr	size	callers	callees	score	named	strings
 0x00696BA0	432	1	9	5.5	0	EE Work Size %d, %d\n | IOP Work Size %d, %d\n
 0x00695D60	264	2	7	5.5	1	
 0x00695B20	276	0	11	5.5	0	
-0x006924C0	1104	3	5	5.5	0	LEFT | OPEN | gm_GimSonicCollision2.cpp | LEFT
+0x006924C0	1104	3	5	5.5	1	LEFT | OPEN | gm_GimSonicCollision2.cpp | LEFT
 0x00691CE0	480	0	11	5.5	0	
 0x0068F0B0	236	4	3	5.5	0	
 0x0068EEF0	256	2	7	5.5	1	
@@ -3601,7 +3601,7 @@ addr	size	callers	callees	score	named	strings
 0x004F42F0	392	1	9	5.5	0	
 0x004F33B0	276	0	11	5.5	0	
 0x004EF440	708	0	11	5.5	0	select | select | sel_idle | select
-0x004E29B0	620	0	11	5.5	0	MotionType | void | unsigned int | Walk
+0x004E29B0	620	0	11	5.5	1	MotionType | void | unsigned int | Walk
 0x004DDCB0	324	1	9	5.5	0	
 0x004DAE90	448	0	11	5.5	1	Fall | Land
 0x004D6700	324	2	7	5.5	0	.?om
@@ -3629,7 +3629,7 @@ addr	size	callers	callees	score	named	strings
 0x0048FC20	540	0	11	5.5	0	index out of range of bitset::set | gm_CSonicBossShot.cpp
 0x0048D490	512	1	9	5.5	0	
 0x0048CC50	540	0	11	5.5	0	index out of range of bitset::set | gm_CSonicBossLaser.cpp
-0x0048B110	540	0	11	5.5	0	index out of range of bitset::set | gm_CSonicBossLaser.cpp
+0x0048B110	540	0	11	5.5	1	index out of range of bitset::set | gm_CSonicBossLaser.cpp
 0x00487C20	312	1	9	5.5	0	
 0x00487810	576	0	11	5.5	1	
 0x004850B0	224	0	11	5.5	0	
@@ -3639,7 +3639,7 @@ addr	size	callers	callees	score	named	strings
 0x0047EDF0	420	0	11	5.5	1	
 0x00479B70	296	1	9	5.5	0	
 0x00475AA0	156	4	3	5.5	0	
-0x00474FB0	424	1	9	5.5	0	index out of range of bitset::set | gm_GimSonicShrineRobo.cpp
+0x00474FB0	424	1	9	5.5	1	index out of range of bitset::set | gm_GimSonicShrineRobo.cpp
 0x00473D20	336	0	11	5.5	1	
 0x0046C200	172	3	5	5.5	0	
 0x0046B420	520	2	7	5.5	0	back_icon | close | back_icon | close
@@ -3685,7 +3685,7 @@ addr	size	callers	callees	score	named	strings
 0x0041E630	468	1	9	5.5	1	
 0x00416950	108	4	3	5.5	0	
 0x00415A50	544	1	9	5.5	1	
-0x00414320	432	1	9	5.5	0	gm_GimSonicPulley.cpp
+0x00414320	432	1	9	5.5	1	gm_GimSonicPulley.cpp
 0x00413F20	716	1	9	5.5	0	gm_GimSonicPulley.cpp | gm_GimSonicPulley.cpp
 0x00412920	860	0	11	5.5	0	gm_GimEvilCrank.cpp | gm_GimEvilCrank.cpp
 0x00411450	356	1	9	5.5	0	
@@ -3701,7 +3701,7 @@ addr	size	callers	callees	score	named	strings
 0x003FC920	344	0	11	5.5	0	__ot
 0x003FC7C0	344	0	11	5.5	0	__ot
 0x003FC200	72	4	3	5.5	0	
-0x003FC190	92	4	3	5.5	0	load_etc/movie_Subtitle_time_ms%02d.one
+0x003FC190	92	4	3	5.5	1	load_etc/movie_Subtitle_time_ms%02d.one
 0x003EE930	236	1	9	5.5	0	
 0x003EDF90	196	1	9	5.5	0	
 0x003E30C0	692	1	9	5.5	0	ctrl_info_06 | select | ctrl_info_06 | select
@@ -3773,7 +3773,7 @@ addr	size	callers	callees	score	named	strings
 0x00334610	1044	1	9	5.5	0	time_rec02 | time_rec02_txt | time_rec02 | time_rec02_txt
 0x003343C0	584	1	9	5.5	0	index_t_time | total_time | index_t_time | total_time
 0x00332640	68	5	1	5.5	0	
-0x0032FF30	612	0	11	5.5	0	Walk | RunQuickStep | JumpShort
+0x0032FF30	612	0	11	5.5	1	Walk | RunQuickStep | JumpShort
 0x0032E250	588	1	9	5.5	0	
 0x003263A0	564	1	9	5.5	0	
 0x003257B0	708	0	11	5.5	0	
@@ -3831,7 +3831,7 @@ addr	size	callers	callees	score	named	strings
 0x00306350	344	0	11	5.5	0	__ot
 0x003061F0	344	0	11	5.5	0	__ot
 0x00305870	60	5	1	5.5	0	
-0x00304620	336	1	9	5.5	0	SFreeCameraParam | SFreeCameraParam | SFreeCameraParam | SFreeCameraParam
+0x00304620	336	1	9	5.5	1	SFreeCameraParam | SFreeCameraParam | SFreeCameraParam | SFreeCameraParam
 0x002FA090	184	3	5	5.5	0	
 0x002F6340	364	1	9	5.5	0	
 0x002F3970	68	5	1	5.5	0	
@@ -3888,7 +3888,7 @@ addr	size	callers	callees	score	named	strings
 0x00299F60	264	3	5	5.5	0	
 0x00299DE0	264	3	5	5.5	0	
 0x00290020	312	3	5	5.5	1	
-0x00287E00	36	5	1	5.5	0	
+0x00287E00	36	5	1	5.5	1	
 0x002866A0	920	0	11	5.5	1	
 0x00284480	328	1	9	5.5	0	csdmProject.cpp
 0x002841E0	216	2	7	5.5	0	
@@ -4036,7 +4036,7 @@ addr	size	callers	callees	score	named	strings
 0x0011E620	252	1	9	5.5	0	compare func failed
 0x0011C250	388	2	7	5.5	0	wrong argument type, expected '%s' got '
 0x0011BD50	896	1	9	5.5	0	wrong argument type, expected '%s' got ' | wrong index
-0x00119630	164	4	3	5.5	0	invalid object type
+0x00119630	164	4	3	5.5	1	invalid object type
 0x001179D0	336	5	1	5.5	0	
 0x00117010	204	4	3	5.5	0	
 0x001104D0	200	2	7	5.5	0	
@@ -4258,7 +4258,7 @@ addr	size	callers	callees	score	named	strings
 0x004AFD90	188	4	2	5.0	0	
 0x004ACC10	504	0	10	5.0	0	open | close
 0x004A9160	392	1	8	5.0	0	
-0x004A82A0	512	0	10	5.0	0	index out of range of bitset::set | gm_GimSonicDGFeeler.cpp
+0x004A82A0	512	0	10	5.0	1	index out of range of bitset::set | gm_GimSonicDGFeeler.cpp
 0x004A7670	388	2	6	5.0	0	
 0x004A6270	444	1	8	5.0	0	standby | standby | fallstart | falling
 0x004A4E50	100	1	8	5.0	0	
@@ -4321,7 +4321,7 @@ addr	size	callers	callees	score	named	strings
 0x00430C30	204	1	8	5.0	0	
 0x0042FDF0	280	0	10	5.0	0	
 0x0042CBD0	248	1	8	5.0	0	constructor
-0x0042BD70	724	0	10	5.0	0	gm_GimSonicSpring2.cpp | gm_GimSonicSpring2.cpp
+0x0042BD70	724	0	10	5.0	1	gm_GimSonicSpring2.cpp | gm_GimSonicSpring2.cpp
 0x00422820	520	0	10	5.0	0	
 0x004224A0	12	5	0	5.0	0	
 0x00421F70	232	2	6	5.0	1	
@@ -4336,7 +4336,7 @@ addr	size	callers	callees	score	named	strings
 0x0040C1C0	844	1	8	5.0	0	
 0x0040B1E0	588	0	10	5.0	0	
 0x0040A520	256	0	10	5.0	0	bottompoint
-0x00409030	468	0	10	5.0	0	Invalid arguments TNPCModel::SQ_SetMotio | *.?na | disp01 | *.?na
+0x00409030	468	0	10	5.0	1	Invalid arguments TNPCModel::SQ_SetMotio | *.?na | disp01 | *.?na
 0x00408B90	248	1	8	5.0	0	constructor
 0x00403750	424	0	10	5.0	1	
 0x00403400	832	1	8	5.0	0	
@@ -4378,7 +4378,7 @@ addr	size	callers	callees	score	named	strings
 0x003CB0F0	376	1	8	5.0	0	
 0x003C9A10	248	2	6	5.0	0	
 0x003C9350	248	1	8	5.0	0	constructor
-0x003C8B60	240	1	8	5.0	0	ModeSwitch
+0x003C8B60	240	1	8	5.0	1	ModeSwitch
 0x003C8880	248	1	8	5.0	0	constructor
 0x003C6F90	240	1	8	5.0	0	
 0x003C6130	952	2	6	5.0	0	
@@ -4445,7 +4445,7 @@ addr	size	callers	callees	score	named	strings
 0x0032DAE0	300	1	8	5.0	1	
 0x0032C010	228	1	8	5.0	0	
 0x0032BE60	364	1	8	5.0	0	
-0x00328DC0	912	0	10	5.0	0	gm_SonicHorizonCamera.cpp
+0x00328DC0	912	0	10	5.0	1	gm_SonicHorizonCamera.cpp
 0x003287D0	424	2	6	5.0	0	
 0x00327420	716	1	8	5.0	0	
 0x003227C0	100	4	2	5.0	0	
@@ -4495,7 +4495,7 @@ addr	size	callers	callees	score	named	strings
 0x002BB990	248	1	8	5.0	0	constructor
 0x002B88F0	476	1	8	5.0	0	
 0x002B88E0	8	5	0	5.0	0	
-0x002B6A50	952	0	10	5.0	0	gm_Player3DNormalCamera3.cpp | gm_Player3DNormalCamera3.cpp
+0x002B6A50	952	0	10	5.0	1	gm_Player3DNormalCamera3.cpp | gm_Player3DNormalCamera3.cpp
 0x002AEB60	88	3	4	5.0	0	
 0x002AE970	368	1	8	5.0	0	
 0x002AE0F0	288	2	6	5.0	0	
@@ -4909,9 +4909,9 @@ addr	size	callers	callees	score	named	strings
 0x00484AD0	280	2	5	4.5	1	
 0x00483BA0	228	1	7	4.5	0	
 0x00480C10	200	0	9	4.5	1	
-0x0047D3F0	224	0	9	4.5	0	Invalid arguments TTalkQTE::SQ_SetEffect | Invalid arguments TTalkQTE::SQ_SetEffect | ui_cap_battle
-0x0047D310	224	0	9	4.5	0	Invalid arguments TTalkQTE::SQ_SetQteDat | Invalid arguments TTalkQTE::SQ_SetQteDat | ui_captalk_qte_ps2
-0x0047D080	296	0	9	4.5	0	Invalid arguments TTalkQTE::SQ_SetBaseDa | Invalid arguments TTalkQTE::SQ_SetBaseDa | ui_capital_talk | ui_capital_talk
+0x0047D3F0	224	0	9	4.5	1	Invalid arguments TTalkQTE::SQ_SetEffect | Invalid arguments TTalkQTE::SQ_SetEffect | ui_cap_battle
+0x0047D310	224	0	9	4.5	1	Invalid arguments TTalkQTE::SQ_SetQteDat | Invalid arguments TTalkQTE::SQ_SetQteDat | ui_captalk_qte_ps2
+0x0047D080	296	0	9	4.5	1	Invalid arguments TTalkQTE::SQ_SetBaseDa | Invalid arguments TTalkQTE::SQ_SetBaseDa | ui_capital_talk | ui_capital_talk
 0x0047B4A0	500	1	7	4.5	0	ev_captalk_sel_base | ev_captalk_sel_base | open | open
 0x0047B000	48	4	1	4.5	0	
 0x0047AFB0	72	4	1	4.5	0	
@@ -4980,11 +4980,11 @@ addr	size	callers	callees	score	named	strings
 0x00407190	216	2	5	4.5	0	.?nm
 0x00405E90	396	0	9	4.5	0	
 0x00400060	288	3	3	4.5	0	gm_GimSonicJumpSelector.cpp
-0x003FFEA0	448	1	7	4.5	0	gm_GimSonicJumpSelector.cpp
+0x003FFEA0	448	1	7	4.5	1	gm_GimSonicJumpSelector.cpp
 0x003FF5C0	144	1	7	4.5	0	
 0x003FF510	164	0	9	4.5	0	
 0x003FE1A0	612	1	7	4.5	0	
-0x003FDED0	712	0	9	4.5	0	gm_GimSonicSpring.cpp | gm_GimSonicSpring.cpp
+0x003FDED0	712	0	9	4.5	1	gm_GimSonicSpring.cpp | gm_GimSonicSpring.cpp
 0x003F94D0	472	2	5	4.5	0	
 0x003F7A00	952	0	9	4.5	0	
 0x003F71A0	224	0	9	4.5	0	Invalid arguments TChipTalk::SQ_SetBaseD | Invalid arguments TChipTalk::SQ_SetBaseD | cp_info_window
@@ -5057,7 +5057,7 @@ addr	size	callers	callees	score	named	strings
 0x00394530	292	0	9	4.5	1	
 0x003934F0	300	0	9	4.5	0	
 0x00392DD0	172	0	9	4.5	0	
-0x00392730	476	0	9	4.5	0	gm_GimRestartObject.cpp
+0x00392730	476	0	9	4.5	1	gm_GimRestartObject.cpp
 0x00392110	232	2	5	4.5	1	
 0x00391E50	360	0	9	4.5	0	ReactionNo | void
 0x00391760	284	0	9	4.5	0	ScenarioCommand | void
@@ -5086,7 +5086,7 @@ addr	size	callers	callees	score	named	strings
 0x00360F60	344	0	9	4.5	0	Walk | IsWallWalk | Walk
 0x00360940	268	0	9	4.5	0	IsBoost | void | bool
 0x003600D0	268	0	9	4.5	0	IsBoost | void | bool
-0x0035FD10	492	0	9	4.5	0	Invalid arguments CSoundSq::SQ_SeCall | Invalid arguments CSoundSq::SQ_SeCall | Invalid arguments CSoundSq::SQ_SeCall | Invalid arguments CSoundSq::SQ_SeCall
+0x0035FD10	492	0	9	4.5	1	Invalid arguments CSoundSq::SQ_SeCall | Invalid arguments CSoundSq::SQ_SeCall | Invalid arguments CSoundSq::SQ_SeCall | Invalid arguments CSoundSq::SQ_SeCall
 0x0035C230	168	4	1	4.5	1	
 0x0035C180	172	4	1	4.5	1	
 0x00357AA0	760	0	9	4.5	0	vector::assign length error\n | Memory allocation failure
@@ -5109,8 +5109,8 @@ addr	size	callers	callees	score	named	strings
 0x003336F0	272	2	5	4.5	0	
 0x003328F0	116	2	5	4.5	0	open
 0x00332870	124	2	5	4.5	0	area | _time
-0x00330A60	412	0	9	4.5	0	GAME OVER
-0x0032CE50	416	1	7	4.5	0	gm_GimSonicJumpPole.cpp
+0x00330A60	412	0	9	4.5	1	GAME OVER
+0x0032CE50	416	1	7	4.5	1	gm_GimSonicJumpPole.cpp
 0x003241F0	552	0	9	4.5	0	
 0x00323EC0	304	2	5	4.5	0	
 0x00322A50	588	0	9	4.5	0	
@@ -5621,7 +5621,7 @@ addr	size	callers	callees	score	named	strings
 0x004DEAB0	608	1	6	4.0	0	
 0x004DE990	288	2	4	4.0	0	
 0x004DCDE0	1572	0	8	4.0	1	DGShakeCam | BackToX | BackToZ | BackToY
-0x004DBC00	352	0	8	4.0	0	gm_CSonicStateAirBoostLinear.cpp
+0x004DBC00	352	0	8	4.0	1	gm_CSonicStateAirBoostLinear.cpp
 0x004DBAA0	344	0	8	4.0	0	Walk | Grind
 0x004D7D10	248	0	8	4.0	0	index out of range of bitset::set
 0x004D3BC0	172	1	6	4.0	0	
@@ -5866,7 +5866,7 @@ addr	size	callers	callees	score	named	strings
 0x0039B6B0	120	3	2	4.0	0	
 0x00399E10	96	4	0	4.0	0	
 0x00398B10	300	1	6	4.0	0	
-0x00397EB0	356	1	6	4.0	0	gm_GimSonicRocketSideF.cpp
+0x00397EB0	356	1	6	4.0	1	gm_GimSonicRocketSideF.cpp
 0x00397B80	220	1	6	4.0	0	
 0x00396230	248	0	8	4.0	0	
 0x00395F70	464	1	6	4.0	0	
@@ -5993,7 +5993,7 @@ addr	size	callers	callees	score	named	strings
 0x002C0000	192	1	6	4.0	0	call to empty boost::function | call to empty boost::function
 0x002BD770	428	0	8	4.0	0	
 0x002BC130	512	0	8	4.0	0	NONE | ENDSTOP | ENDDELETE | REPEAT
-0x002B21E0	556	2	4	4.0	0	gm_Player2DNormalCameraNew.cpp | gm_Player2DNormalCameraNew.cpp
+0x002B21E0	556	2	4	4.0	1	gm_Player2DNormalCameraNew.cpp | gm_Player2DNormalCameraNew.cpp
 0x002B0420	404	1	6	4.0	0	
 0x002B0110	180	3	2	4.0	0	
 0x002AFB80	72	3	2	4.0	0	
@@ -6012,7 +6012,7 @@ addr	size	callers	callees	score	named	strings
 0x002A2C20	652	1	6	4.0	0	
 0x002A24D0	508	0	8	4.0	0	
 0x002A1CA0	808	0	8	4.0	1	Invalid arguments SimpleModel::SqPlay
-0x002A1990	780	0	8	4.0	0	Invalid arguments SimpleModel::SqOpen
+0x002A1990	780	0	8	4.0	1	Invalid arguments SimpleModel::SqOpen
 0x0029FDC0	8	4	0	4.0	0	
 0x0029FAA0	248	0	8	4.0	0	
 0x0029EB60	408	1	6	4.0	0	
@@ -6108,7 +6108,7 @@ addr	size	callers	callees	score	named	strings
 0x00224CF0	188	2	4	4.0	0	basic_string: out_of_range
 0x00224B20	160	1	6	4.0	0	
 0x00223E40	8	4	0	4.0	0	
-0x002239D0	172	1	6	4.0	0	Anim2dDataMan | IsOk | AddFromOneInstance | AddFromOneInstance2
+0x002239D0	172	1	6	4.0	1	Anim2dDataMan | IsOk | AddFromOneInstance | AddFromOneInstance2
 0x0021FCC0	288	0	8	4.0	0	
 0x0021DB40	240	0	8	4.0	0	
 0x00219DD0	8	4	0	4.0	0	
@@ -6166,14 +6166,14 @@ addr	size	callers	callees	score	named	strings
 0x001E83B0	136	2	4	4.0	0	
 0x001E7D50	796	1	6	4.0	0	
 0x001E7000	228	2	4	4.0	0	
-0x001E6690	644	2	4	4.0	0	gm_CSonicContext.cpp
+0x001E6690	644	2	4	4.0	1	gm_CSonicContext.cpp
 0x001E2B90	8	4	0	4.0	0	
 0x001E2330	52	3	2	4.0	0	
 0x001E12F0	324	1	6	4.0	0	
 0x001DC480	80	2	4	4.0	0	
 0x001DB1D0	444	1	6	4.0	0	
 0x001DA840	28	4	0	4.0	0	
-0x001D9EF0	592	0	8	4.0	0	Sonic | RingLevelDown | ring_spread
+0x001D9EF0	592	0	8	4.0	1	Sonic | RingLevelDown | ring_spread
 0x001D9010	352	0	8	4.0	0	ring_inc_velocity
 0x001D82E0	104	3	2	4.0	0	
 0x001D81D0	88	3	2	4.0	0	
@@ -6184,7 +6184,7 @@ addr	size	callers	callees	score	named	strings
 0x001B8940	224	1	6	4.0	0	
 0x001B7B70	364	2	4	4.0	0	BATU | MARU | START | MISS
 0x001B4F80	180	0	8	4.0	0	
-0x001B3540	340	0	8	4.0	0	gm_SonicStateQuickStep.cpp
+0x001B3540	340	0	8	4.0	1	gm_SonicStateQuickStep.cpp
 0x001A42A0	112	3	2	4.0	0	
 0x0019EEA0	348	2	4	4.0	0	
 0x0019EA40	116	0	8	4.0	1	
@@ -6249,7 +6249,7 @@ addr	size	callers	callees	score	named	strings
 0x00145AF0	788	1	6	4.0	0	
 0x0013E1C0	1624	1	6	4.0	0	Invalid character | Invalid character | Invalid character | Invalid character
 0x001360E0	936	1	6	4.0	0	%.14g | %.14g | comparsion between '%.50s' and '%.50s'
-0x0012D710	144	3	2	4.0	0	end of statement expected (; or lf)
+0x0012D710	144	3	2	4.0	1	end of statement expected (; or lf)
 0x00128830	8	4	0	4.0	0	
 0x0011FA70	2996	0	8	4.0	0	native | name | parameters | varargs
 0x0011C0D0	380	1	6	4.0	0	wrong argument type, expected '%s' got '
@@ -6444,7 +6444,7 @@ addr	size	callers	callees	score	named	strings
 0x00692BC0	304	1	5	3.5	0	
 0x00692AA0	280	1	5	3.5	1	
 0x00692910	280	1	5	3.5	1	
-0x00691EC0	556	2	3	3.5	0	OPEN | gm_GimSonicCollision2.cpp | gm_GimSonicCollision2.cpp
+0x00691EC0	556	2	3	3.5	1	OPEN | gm_GimSonicCollision2.cpp | gm_GimSonicCollision2.cpp
 0x0068F2E0	188	0	7	3.5	0	
 0x0068EE10	208	1	5	3.5	0	
 0x0068E380	76	2	3	3.5	0	
@@ -6706,7 +6706,7 @@ addr	size	callers	callees	score	named	strings
 0x00444BD0	176	2	3	3.5	0	cp_so_cd | countdown | cp_so_start | countdown
 0x004432B0	512	1	5	3.5	0	start_base | open | start_msg | open
 0x0043FF10	364	1	5	3.5	0	
-0x0043A020	396	0	7	3.5	0	Invalid arguments clNPCTalk::SQ_LoadTalk | Invalid arguments clNPCTalk::SQ_LoadTalk | Invalid arguments clNPCTalk::SQ_LoadTalk | Invalid arguments clNPCTalk::SQ_LoadTalk
+0x0043A020	396	0	7	3.5	1	Invalid arguments clNPCTalk::SQ_LoadTalk | Invalid arguments clNPCTalk::SQ_LoadTalk | Invalid arguments clNPCTalk::SQ_LoadTalk | Invalid arguments clNPCTalk::SQ_LoadTalk
 0x004395E0	1136	0	7	3.5	0	Invalid arguments clNPCTalk::SQ_GetParam | Invalid arguments clNPCTalk::SQ_GetParam | TEXT_WAITTIME_FAST | TEXT_WAITTIME_MIDDLE
 0x00435D70	224	0	7	3.5	0	
 0x00433D00	244	1	5	3.5	1	
@@ -6728,8 +6728,8 @@ addr	size	callers	callees	score	named	strings
 0x0041A3D0	264	1	5	3.5	0	
 0x0041A250	264	1	5	3.5	0	
 0x0041A0D0	264	1	5	3.5	0	
-0x00419ED0	512	2	3	3.5	0	gm_GimTriggerPlaneControlSonic.cpp | gm_GimTriggerPlaneControlSonic.cpp
-0x00419CC0	520	2	3	3.5	0	gm_GimTriggerPlaneControlSonic.cpp | gm_GimTriggerPlaneControlSonic.cpp
+0x00419ED0	512	2	3	3.5	1	gm_GimTriggerPlaneControlSonic.cpp | gm_GimTriggerPlaneControlSonic.cpp
+0x00419CC0	520	2	3	3.5	1	gm_GimTriggerPlaneControlSonic.cpp | gm_GimTriggerPlaneControlSonic.cpp
 0x004174B0	196	2	3	3.5	1	
 0x00415F90	192	1	5	3.5	0	
 0x00415E00	396	1	5	3.5	0	
@@ -6743,7 +6743,7 @@ addr	size	callers	callees	score	named	strings
 0x0040D3B0	220	1	5	3.5	0	
 0x0040BD20	68	1	5	3.5	0	
 0x0040ABD0	132	1	5	3.5	0	
-0x004092A0	224	0	7	3.5	0	Invalid arguments TNPCModel::SQ_SetPosit | Invalid arguments TNPCModel::SQ_SetPosit
+0x004092A0	224	0	7	3.5	1	Invalid arguments TNPCModel::SQ_SetPosit | Invalid arguments TNPCModel::SQ_SetPosit
 0x00407E50	172	0	7	3.5	0	
 0x00406110	264	2	3	3.5	1	
 0x00405CD0	80	3	1	3.5	0	
@@ -6839,7 +6839,7 @@ addr	size	callers	callees	score	named	strings
 0x0039B9F0	108	3	1	3.5	0	
 0x0039B9B0	60	3	1	3.5	0	
 0x0039B970	60	3	1	3.5	0	
-0x003998C0	532	0	7	3.5	0	gm_GimSonicRocketWall.cpp
+0x003998C0	532	0	7	3.5	1	gm_GimSonicRocketWall.cpp
 0x003994B0	204	0	7	3.5	1	
 0x00398E50	168	1	5	3.5	1	
 0x003974A0	248	0	7	3.5	0	
@@ -6902,8 +6902,8 @@ addr	size	callers	callees	score	named	strings
 0x00363890	52	3	1	3.5	0	
 0x003617A0	256	0	7	3.5	1	
 0x00361100	332	0	7	3.5	0	
-0x0035FF00	356	0	7	3.5	0	Invalid arguments CSoundSq::SQ_PlayBgm | Invalid arguments CSoundSq::SQ_PlayBgm
-0x0035E5D0	1408	2	3	3.5	0	SND_SE_SYSTEM_MENU_SYS_MENU_01_DECIDE1 | SND_SE_SYSTEM_MENU_SYS_MENU_02_DECIDE2 | SND_SE_SYSTEM_MENU_SYS_MENU_03_DECIDE3 | SND_SE_SYSTEM_MENU_SYS_MENU_04_CANCEL
+0x0035FF00	356	0	7	3.5	1	Invalid arguments CSoundSq::SQ_PlayBgm | Invalid arguments CSoundSq::SQ_PlayBgm
+0x0035E5D0	1408	2	3	3.5	1	SND_SE_SYSTEM_MENU_SYS_MENU_01_DECIDE1 | SND_SE_SYSTEM_MENU_SYS_MENU_02_DECIDE2 | SND_SE_SYSTEM_MENU_SYS_MENU_03_DECIDE3 | SND_SE_SYSTEM_MENU_SYS_MENU_04_CANCEL
 0x0035E4D0	244	1	5	3.5	0	
 0x0035E360	200	1	5	3.5	0	
 0x0035D9F0	160	1	5	3.5	1	
@@ -7057,7 +7057,7 @@ addr	size	callers	callees	score	named	strings
 0x002A6600	172	1	5	3.5	0	index out of range of bitset::set
 0x002A5D60	84	2	3	3.5	0	
 0x002A3560	208	0	7	3.5	0	
-0x002A1FD0	696	0	7	3.5	0	Invalid arguments SimpleModel::SqChainPl
+0x002A1FD0	696	0	7	3.5	1	Invalid arguments SimpleModel::SqChainPl
 0x0029FBB0	148	2	3	3.5	0	
 0x0029DF20	184	1	5	3.5	0	
 0x0029D0F0	264	1	5	3.5	0	
@@ -7145,7 +7145,7 @@ addr	size	callers	callees	score	named	strings
 0x00223BB0	144	1	5	3.5	0	
 0x00221C40	616	0	7	3.5	0	
 0x002218D0	616	0	7	3.5	0	
-0x0021D0C0	676	0	7	3.5	0	Invalid arguments CAnim2dObject::SqDraw
+0x0021D0C0	676	0	7	3.5	1	Invalid arguments CAnim2dObject::SqDraw
 0x00219160	128	1	5	3.5	0	
 0x00218990	124	2	3	3.5	0	
 0x002169A0	232	0	7	3.5	0	
@@ -7332,7 +7332,7 @@ addr	size	callers	callees	score	named	strings
 0x000EBDA0	160	1	5	3.5	0	
 0x000E8800	260	0	7	3.5	1	
 0x000E5AE0	84	0	7	3.5	1	
-0x000E4F70	460	0	7	3.5	0	TMainTask | TMainTask
+0x000E4F70	460	0	7	3.5	1	TMainTask | TMainTask
 0x000E3B60	340	1	5	3.5	0	%s%s
 0x000DF750	168	0	7	3.5	0	
 0x000DD9C0	92	2	3	3.5	0	
@@ -7919,7 +7919,7 @@ addr	size	callers	callees	score	named	strings
 0x00445500	268	2	2	3.0	0	
 0x00445400	256	1	4	3.0	0	
 0x004434B0	264	1	4	3.0	0	ecp_start | ecp_start | open | ecp_start
-0x00441DB0	356	1	4	3.0	0	gm_GimSonicFerrisWheel.cpp
+0x00441DB0	356	1	4	3.0	1	gm_GimSonicFerrisWheel.cpp
 0x00440F50	172	2	2	3.0	0	
 0x00440EF0	80	2	2	3.0	0	
 0x0043D0A0	132	2	2	3.0	0	
@@ -7978,7 +7978,7 @@ addr	size	callers	callees	score	named	strings
 0x0040CBE0	96	2	2	3.0	0	
 0x0040C510	196	1	4	3.0	0	
 0x0040A620	160	1	4	3.0	0	
-0x00408EE0	188	0	6	3.0	0	Invalid arguments TNPCModel::SQ_SetTextu | Invalid arguments TNPCModel::SQ_SetTextu
+0x00408EE0	188	0	6	3.0	1	Invalid arguments TNPCModel::SQ_SetTextu | Invalid arguments TNPCModel::SQ_SetTextu
 0x00407FA0	264	2	2	3.0	0	
 0x00407B00	336	2	2	3.0	0	default
 0x00407680	192	0	6	3.0	1	
@@ -8093,9 +8093,9 @@ addr	size	callers	callees	score	named	strings
 0x00399640	140	1	4	3.0	0	
 0x003987B0	224	0	6	3.0	0	
 0x00396EA0	124	1	4	3.0	0	
-0x00394C60	356	0	6	3.0	0	gm_GimSonicBobsleigh.cpp
+0x00394C60	356	0	6	3.0	1	gm_GimSonicBobsleigh.cpp
 0x00394B40	280	1	4	3.0	0	
-0x003949D0	340	1	4	3.0	0	gm_GimSonicBobsleigh.cpp
+0x003949D0	340	1	4	3.0	1	gm_GimSonicBobsleigh.cpp
 0x00394700	140	1	4	3.0	0	
 0x00393230	200	1	4	3.0	1	
 0x00391C50	148	0	6	3.0	0	
@@ -8140,7 +8140,7 @@ addr	size	callers	callees	score	named	strings
 0x003639D0	656	1	4	3.0	0	gm_IDPostOffice.cpp | gm_IDPostOffice.cpp
 0x003637F0	144	2	2	3.0	1	
 0x0035CAE0	8	3	0	3.0	0	
-0x0035BB30	324	1	4	3.0	0	gm_Evil2PosCamera.cpp
+0x0035BB30	324	1	4	3.0	1	gm_Evil2PosCamera.cpp
 0x00358730	148	1	4	3.0	0	
 0x003518F0	128	2	2	3.0	0	
 0x00351840	172	2	2	3.0	1	
@@ -8181,7 +8181,7 @@ addr	size	callers	callees	score	named	strings
 0x00325020	172	0	6	3.0	1	
 0x00324AA0	124	1	4	3.0	0	
 0x003248E0	24	3	0	3.0	0	
-0x00323C30	324	1	4	3.0	0	gm_Sonic2PosCamera.cpp
+0x00323C30	324	1	4	3.0	1	gm_Sonic2PosCamera.cpp
 0x003207A0	8	3	0	3.0	0	
 0x003202E0	124	1	4	3.0	0	
 0x0031D030	240	0	6	3.0	0	bgm_boss_last1_run.aix | BOSS/LAST1RUN.AIX
@@ -8341,7 +8341,7 @@ addr	size	callers	callees	score	named	strings
 0x002A6830	76	2	2	3.0	0	
 0x002A6390	8	3	0	3.0	0	
 0x002A53F0	268	0	6	3.0	0	
-0x002A2290	316	0	6	3.0	0	Invalid arguments SimpleModel::SqIsPlay
+0x002A2290	316	0	6	3.0	1	Invalid arguments SimpleModel::SqIsPlay
 0x0029E220	316	3	0	3.0	0	
 0x0029E180	148	3	0	3.0	0	
 0x0029D310	344	1	4	3.0	0	
@@ -8427,7 +8427,7 @@ addr	size	callers	callees	score	named	strings
 0x00251620	88	3	0	3.0	0	
 0x0024F6C0	176	0	6	3.0	0	Spine
 0x0024F480	280	1	4	3.0	0	
-0x0024E890	320	2	2	3.0	0	gm_PlayerEvil.cpp
+0x0024E890	320	2	2	3.0	1	gm_PlayerEvil.cpp
 0x0024E780	200	0	6	3.0	0	
 0x0024C370	128	2	2	3.0	0	
 0x0024B900	8	3	0	3.0	0	
@@ -8697,7 +8697,7 @@ addr	size	callers	callees	score	named	strings
 0x00120810	444	0	6	3.0	0	wrong parameter
 0x0011EF10	996	0	6	3.0	0	wrong indexes
 0x0011C840	12	3	0	3.0	0	
-0x0011C530	444	1	4	3.0	0	the object must be a weakref
+0x0011C530	444	1	4	3.0	1	the object must be a weakref
 0x0011C3E0	328	1	4	3.0	0	
 0x0011B900	8	3	0	3.0	0	
 0x0011A990	316	2	2	3.0	0	
@@ -9368,8 +9368,8 @@ addr	size	callers	callees	score	named	strings
 0x004A4B10	88	1	3	2.5	0	
 0x004A43D0	92	1	3	2.5	0	
 0x004A3CB0	132	1	3	2.5	0	
-0x004A3080	168	0	5	2.5	0	load_etc/credit_texture_ | Group | .one
-0x004A2FD0	168	0	5	2.5	0	load_etc/credit_texture_ | Group | .one
+0x004A3080	168	0	5	2.5	1	load_etc/credit_texture_ | Group | .one
+0x004A2FD0	168	0	5	2.5	1	load_etc/credit_texture_ | Group | .one
 0x004A0580	204	1	3	2.5	0	
 0x0049F8F0	112	1	3	2.5	0	
 0x0049F590	424	0	5	2.5	0	
@@ -9491,7 +9491,7 @@ addr	size	callers	callees	score	named	strings
 0x0043CC10	164	1	3	2.5	0	
 0x00439B10	188	0	5	2.5	0	Invalid arguments clNPCTalk::SQ_GetTime
 0x00435F70	296	0	5	2.5	0	
-0x004358F0	352	1	3	2.5	0	gm_GimSonicIvy.cpp
+0x004358F0	352	1	3	2.5	1	gm_GimSonicIvy.cpp
 0x004353D0	228	2	1	2.5	0	
 0x00434EF0	440	1	3	2.5	0	
 0x00434DF0	96	1	3	2.5	0	
@@ -14643,7 +14643,7 @@ addr	size	callers	callees	score	named	strings
 0x003CC6A0	76	1	1	1.5	1	
 0x003CC4A0	152	0	3	1.5	0	
 0x003CC3F0	172	0	3	1.5	0	
-0x003C8810	112	0	3	1.5	0	
+0x003C8810	112	0	3	1.5	1	
 0x003C7EA0	212	0	3	1.5	0	
 0x003C5680	76	0	3	1.5	0	
 0x003C53E0	160	0	3	1.5	0	
@@ -23446,7 +23446,7 @@ addr	size	callers	callees	score	named	strings
 0x00121A60	60	0	1	0.5	1	
 0x00121A00	84	0	1	0.5	1	
 0x001216D0	812	0	1	0.5	1	
-0x00120E00	40	0	1	0.5	0	
+0x00120E00	40	0	1	0.5	1	
 0x00120DD0	40	0	1	0.5	0	
 0x00120DA0	40	0	1	0.5	0	
 0x00120D70	40	0	1	0.5	0	

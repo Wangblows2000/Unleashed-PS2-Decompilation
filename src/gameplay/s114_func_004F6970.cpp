@@ -10,7 +10,7 @@ extern u8 D_0084A130[];
 extern u8 D_0084A140[];
 extern u8 D_00851E50[];
 extern u8 D_0085D4F0[];
-extern "C" void func_004F6970(char* self) {
+extern "C" void CSDLIB_RCPtr_CSDLIB_CTexList_CreateTexListPS2(char* self) {
     char* p = func_0028DEE0()->v3(0x1C, D_007A6350, 0x28);
     if (p) {
         char* m = p + 4;
@@ -29,3 +29,4 @@ extern "C" void func_004F6970(char* self) {
     *(void**)self = D_0084A120;
     func_00286560(self, p);
 }
+/* CSDLIB_RCPtr_CSDLIB_CTexList_CreateTexListPS2 was func_004F6970 (address 0x004F6970); evidence: analysis/naming/names.csv */

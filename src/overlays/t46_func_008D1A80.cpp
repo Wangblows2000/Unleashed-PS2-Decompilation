@@ -67,7 +67,7 @@ static inline CC_008D38C0 make(Idx k0, Idx k1) {
 }
 struct S { u8 p0[0x20]; u8 u20[0x10]; };
 extern "C" u32 func_002A61B0(void* a, const CC_008D38C0& b);
-extern "C" SP func_008D2D60(const u32& m, const C_008621F8& a, const C_008621F8& b);
+extern "C" SP Message_MsgDamage_ENM_DAY_MakeSharedPtr_ENM_DAY(const u32& m, const C_008621F8& a, const C_008621F8& b);
 inline u32 getmask(Idx k0, Idx k1) {
     CC_008D38C0 m;
     m = make(k0, k1);
@@ -80,6 +80,6 @@ extern "C" void func_008D1A80(S* s) {
     C_008621F8 p(D_007C2DD0);
     C_008621F8 z(D_007C2DD0);
     s32 v = func_001ED750(D_00872F48, 0, 0);
-    SP q = func_008D2D60(mask, p, z);
+    SP q = Message_MsgDamage_ENM_DAY_MakeSharedPtr_ENM_DAY(mask, p, z);
     InvokeTargetByIdWithFileLine(s->u20, D_0093C430, 0x3EF, v, q);
 }

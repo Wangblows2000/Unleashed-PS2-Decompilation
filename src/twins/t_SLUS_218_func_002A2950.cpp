@@ -34,7 +34,8 @@ static inline int body(const R& r, void* L) {
     }
     return 1;
 }
-extern "C" int func_002A2950(O* o, PM* pm, void* L) {
+extern "C" int SqPlus_CallMethodReturningCVector_NoArgs_002A2950(O* o, PM* pm, void* L) {
     PM f = *pm;
     return body((o->*f)(), L);
 }
+/* SqPlus_CallMethodReturningCVector_NoArgs_002A2950 was func_002A2950 (address 0x002A2950); evidence: analysis/naming/names.csv */

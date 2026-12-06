@@ -17,7 +17,7 @@ extern "C" void func_00348E40(void);
 extern "C" void func_00458190(void);
 extern "C" void func_004583B0(void);
 extern "C" void func_004585A0(void);
-extern "C" void func_00459FC0(void);
+extern "C" void MoveUpDownScenes_PlayIdle(void);
 extern "C" void func_0045A610(void);
 extern "C" void func_0045C280(void);
 extern "C" void func_0047D8A0(void);
@@ -40,7 +40,7 @@ extern "C" asm void func_00458790(void) {
     sltiu at, s2, 0x12
     beql at, zero, L004591A0
     ld ra, 0x50(sp)
-    jal func_00459FC0
+    jal MoveUpDownScenes_PlayIdle
     sb zero, -0x475C(gp)
     lbu a1, 0x4(s0)
     andi v0, zero, 0x1

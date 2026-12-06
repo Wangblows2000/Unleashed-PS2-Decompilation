@@ -13,6 +13,8 @@
     "BasicString_AssignCStr": "0x000DCD20",
     "CSoundSq_Construct": "0x0035E460",
     "CSoundSq_Destruct": "0x0035E480",
+    "TChipTalk_GetInfoWinPosition": "0x003F54C0",
+    "TChipTalk_PlayKeyTalkScene": "0x003F5730",
     "func_000D2760": "0x000D2760",
     "func_000DCC90": "0x000DCC90",
     "func_000E1670": "0x000E1670",
@@ -51,11 +53,9 @@
     "func_003F52B0": "0x003F52B0",
     "func_003F5390": "0x003F5390",
     "func_003F5470": "0x003F5470",
-    "func_003F54C0": "0x003F54C0",
     "func_003F5640": "0x003F5640",
     "func_003F56A0": "0x003F56A0",
     "func_003F5700": "0x003F5700",
-    "func_003F5730": "0x003F5730",
     "func_003F5820": "0x003F5820",
     "func_003F5890": "0x003F5890",
     "func_003F58A0": "0x003F58A0",
@@ -243,7 +243,7 @@
     {
       "offset": "0x3c0",
       "type": "R_MIPS_26",
-      "symbol": "func_003F54C0"
+      "symbol": "TChipTalk_GetInfoWinPosition"
     },
     {
       "offset": "0x3e0",
@@ -363,7 +363,7 @@
     {
       "offset": "0x5ec",
       "type": "R_MIPS_26",
-      "symbol": "func_003F5730"
+      "symbol": "TChipTalk_PlayKeyTalkScene"
     },
     {
       "offset": "0x600",
@@ -383,7 +383,7 @@
     {
       "offset": "0x6a0",
       "type": "R_MIPS_26",
-      "symbol": "func_003F5730"
+      "symbol": "TChipTalk_PlayKeyTalkScene"
     },
     {
       "offset": "0x704",
@@ -413,7 +413,7 @@
     {
       "offset": "0x798",
       "type": "R_MIPS_26",
-      "symbol": "func_003F5730"
+      "symbol": "TChipTalk_PlayKeyTalkScene"
     },
     {
       "offset": "0x7cc",
@@ -1068,11 +1068,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "267829bdc1b055b4bc6bc9849e5ce1b62eaa1858dceec5b2eae3ebecef579b77",
     "source": "src/asm/asm_func_003F3A60.cpp",
-    "source_sha256": "539f4b015570580dee15e1ea6bf3b854dc60456385ccc29950d92cb656c73766",
+    "source_sha256": "9e38cf78595308102b91e19bd6de8943e87804ba85cb371b92449d09cf605124",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "3c6f29917db49b87070884634e0de108688d1911894e03324b25094c2e0c2e05",
+    "object_sha256": "d93e537419e6d986fec05798b324125ee88df4d2755bd8efae22e1e32d7123c0",
     "compiled_function_sha256": "bcd29c8dce3c4f3b3d39db24d2e9baed59ce0b36358c74ad1a1d83b700be3812"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

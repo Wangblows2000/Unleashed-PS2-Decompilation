@@ -1,5 +1,5 @@
 /*
- * func_0040B6D0 -- SLUS_218.46, 0x0040B6D0, 1232 bytes. Names are placeholders.
+ * GimCommonBeltConveyer_CreateCollision -- SLUS_218.46, 0x0040B6D0, 1232 bytes. Names are placeholders.
  * Creates two shapes (hkpBoxShape_Construct, stored at self+0x324/self+0x320), copies the matrices at
  * self+0xC0/0x290/0x2D0 and feeds the helpers returned by func_00109970/func_00109540.
  * TENTATIVE: all types and meanings.
@@ -80,7 +80,7 @@ extern "C" void func_00201C50(X* h, s32 n, s32 k);
 extern "C" s32 func_001FEE70(const CC_001FE690& a, const CC_001FE9D0& b);
 extern "C" void func_001091E0(S* s, CC_hkpBoxShape* p);
 extern "C" void func_001FE260(X* h, const M* m);
-extern "C" void func_0040B6D0(S* self) {
+extern "C" void GimCommonBeltConveyer_CreateCollision(S* self) {
     V a;
     V b;
     f32 h = 2.5f + (f32)self->n1A0;
@@ -125,3 +125,4 @@ extern "C" void func_0040B6D0(S* self) {
     func_002119A0(func_00109970(self, 0), D_007C2DD0);
     func_0020F470(func_00109970(self, 0), self->v1());
 }
+/* GimCommonBeltConveyer_CreateCollision was func_0040B6D0 (address 0x0040B6D0); evidence: analysis/naming/names.csv */

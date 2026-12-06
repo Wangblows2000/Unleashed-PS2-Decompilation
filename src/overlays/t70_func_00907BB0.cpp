@@ -120,7 +120,7 @@ void* func_00164120(void* p);
 s32 func_008D33A0(CO_008D36D0_008D3660* s, void* k);
 s32 func_008F2460(void* p);
 UnkSharedPtrD Message_MsgShieldIsSparking_MakeSharedPtr_ENM_DAY(s32& r);
-UnkSharedPtrD func_008D2D60(const u32& m, const C_008621F8& a, const C_008621F8& b);
+UnkSharedPtrD Message_MsgDamage_ENM_DAY_MakeSharedPtr_ENM_DAY(const u32& m, const C_008621F8& a, const C_008621F8& b);
 C_008621F8 func_001F9D00(void* p);
 C_008621F8 func_001F9C80(void* p);
 u32 func_002A61B0(void* a, const CC_008D38C0& b);
@@ -139,7 +139,7 @@ void func_008F28B0(void* p);
 s32 func_008F25D0(void* p, s32 a);
 UnkSharedPtr func_001620C0(void* sm, const CO_008D2510_008D3660& s, f32 t);
 UnkSharedPtrD func_008D2790(const s32& a);
-UnkSharedPtrD func_008D2BA0(const s32& a, const s32& b, const s32& c);
+UnkSharedPtrD Message_MsgActionChain_ENM_DAY_MakeSharedPtr_ENM_DAY(const s32& a, const s32& b, const s32& c);
 s32 func_001ED790(void* p, s32 a, s32 b);
 }
 static inline void SetMotion(u8* p, void* name) {
@@ -164,7 +164,7 @@ extern "C" s32 func_00907BB0(u8* p, Msg907BB0* msg) {
                 u32 mask = GetMask();
                 C_008621F8 a = func_001F9D00(p + 0x4D0);
                 C_008621F8 b = func_001F9C80(p + 0x4D0);
-                InvokeTargetByIdWithFileLine(p + 0x20, D_00942B40, 0x160, msg->f0, func_008D2D60(mask, a, b));
+                InvokeTargetByIdWithFileLine(p + 0x20, D_00942B40, 0x160, msg->f0, Message_MsgDamage_ENM_DAY_MakeSharedPtr_ENM_DAY(mask, a, b));
                 SetMotion(p, D_0093FAE0[0]);
                 flag = 0;
             } else {
@@ -201,7 +201,7 @@ extern "C" s32 func_00907BB0(u8* p, Msg907BB0* msg) {
             s32 a = *(s32*)(p + 0x9B8);
             s32 b = *(s32*)(p + 0x9BC);
             s32 c = 1;
-            InvokeTargetByIdWithFileLine(p + 0x20, D_00942B40, 0x19D, msg->f0, func_008D2BA0(a, b, c));
+            InvokeTargetByIdWithFileLine(p + 0x20, D_00942B40, 0x19D, msg->f0, Message_MsgActionChain_ENM_DAY_MakeSharedPtr_ENM_DAY(a, b, c));
         }
         return 1;
         }

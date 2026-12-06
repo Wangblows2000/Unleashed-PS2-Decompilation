@@ -176,7 +176,7 @@ extern "C" UnkSharedPtr Message_MsgGetHorzVelocity_MakeSharedPtr() {
 // 00862350, 00862340, 00865150) with fields from +0x10: m.
 // Overlay copies of the boost vtables: 00865470 sp_counted_impl_p, 008621C0 sp_counted_base, 00862330 exception, 00862320 bad_alloc;
 // 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this, 008621F8 vtable of the embedded member class. Field meanings UNKNOWN.
-// SYMBOL: func_0091B9C0
+// SYMBOL: Message_MsgGetGroundInfo_ENM_DAY_MakeSharedPtr_ENM_DAY
 #include "common.h"
 struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
@@ -245,7 +245,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgGetGroundInfo_ENM_DAY* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0091B9C0() {
+extern "C" UnkSharedPtr Message_MsgGetGroundInfo_ENM_DAY_MakeSharedPtr_ENM_DAY() {
     HeapStack_Push(2);
     Message_MsgGetGroundInfo_ENM_DAY* p = new Message_MsgGetGroundInfo_ENM_DAY();
     HeapStack_Pop();

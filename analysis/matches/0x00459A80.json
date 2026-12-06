@@ -25,6 +25,7 @@
     "D_00873730": "0x00873730",
     "D_00874C40": "0x00874C40",
     "D_00897CC0": "0x00897CC0",
+    "MoveUpDownScenes_PlayIdle": "0x00459FC0",
     "__vt__26CSDLIB_RCPtr_CSDLIB_CScene": "0x00850390",
     "func_000E1670": "0x000E1670",
     "func_000E16E0": "0x000E16E0",
@@ -35,7 +36,6 @@
     "func_00459360": "0x00459360",
     "func_00459740": "0x00459740",
     "func_00459DC0": "0x00459DC0",
-    "func_00459FC0": "0x00459FC0",
     "func_00539F80": "0x00539F80"
   },
   "relocations": [
@@ -152,7 +152,7 @@
     {
       "offset": "0xd4",
       "type": "R_MIPS_26",
-      "symbol": "func_00459FC0"
+      "symbol": "MoveUpDownScenes_PlayIdle"
     },
     {
       "offset": "0xe4",
@@ -1027,11 +1027,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "f7332941ddac1baa15d8cf1230ce03fe517e4cd120045761521d519350088bf6",
     "source": "src/gameplay/v16_func_00459A80.cpp",
-    "source_sha256": "a6ae6ff8e21772d0688b5e9be985cc2dfcafae0e1b17a8f85cd3454ebbd86f25",
+    "source_sha256": "361debd4eb9b8fccefa316806ccc834a5a29029a179d8e02de86d276b9ed93f5",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "9c88ff37e21b17a016e6268bca6b0b2b6c14f614b8e51c1476b52326778f9d16",
+    "object_sha256": "e871c9059c431538b1549faace762f4a3c82e8c907241c37e1f2982c122520f8",
     "compiled_function_sha256": "4333a6a7af6816902b2878b27b97a7f3175e4e2bec31b7e1ceb8e647f21d04b9"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

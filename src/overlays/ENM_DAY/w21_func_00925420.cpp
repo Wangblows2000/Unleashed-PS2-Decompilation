@@ -83,7 +83,7 @@ struct W21S {
 extern u8 D_009449D0[];
 extern void* D_00872F48;
 extern "C" void* func_001ED750(void* a, s32 b, s32 c);
-extern "C" W21SpObj func_00927850(const u8& z);
+extern "C" W21SpObj Message_MsgEnablePlayerPad_ENM_DAY_MakeSharedPtr_ENM_DAY(const u8& z);
 extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, void* c, W21SpObj sp);
 extern "C" void func_00925420(W21S* self) {
     self->unkD2C = 0;
@@ -93,6 +93,6 @@ extern "C" void func_00925420(W21S* self) {
     self->unkD18 = 1.0f;
     self->unkD3C = 0;
     u8 z = 1;
-    W21SpObj sp = func_00927850(z);
+    W21SpObj sp = Message_MsgEnablePlayerPad_ENM_DAY_MakeSharedPtr_ENM_DAY(z);
     InvokeTargetByIdWithFileLine((u8*)self + 0x20, D_009449D0, 0x575, func_001ED750(D_00872F48, 0, 0), sp);
 }

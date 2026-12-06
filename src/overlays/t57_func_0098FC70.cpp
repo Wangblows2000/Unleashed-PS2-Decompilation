@@ -258,7 +258,7 @@ extern "C" void* func_001ED750(void*, s32, s32);
 extern "C" void func_00990BF0(S*);
 extern "C" void func_00988E30(E*, void*, s32, s32);
 extern "C" void func_00447FE0(Q994*, s32, s32, f32);
-extern "C" UnkSharedPtr func_00993C70();
+extern "C" UnkSharedPtr Message_MsgFinishForwardAutoRunMode_LANCER_MakeSharedPtr_LANCER();
 struct SP2 { void* px; UnkSharedCount pn; SP2(const UnkSharedPtr& r) : px(r.px), pn(r.pn) {} };
 extern "C" void InvokeTargetByIdWithFileLine(void*, const char*, s32, void*, SP2);
 extern "C" void BossEggLancer_CStateDie_vfunc04_LANCER(S* s) {
@@ -292,7 +292,7 @@ extern "C" void BossEggLancer_CStateDie_vfunc04_LANCER(S* s) {
     s->w64->wF0 = 1;
     if (e->w11AC != 2) {
         D_00872CE8->w7EC = 0;
-        InvokeTargetByIdWithFileLine((char*)e + 0x20, D_0099D460, 0x1150, func_001ED750(D_00872F48, 0, 0), func_00993C70());
+        InvokeTargetByIdWithFileLine((char*)e + 0x20, D_0099D460, 0x1150, func_001ED750(D_00872F48, 0, 0), Message_MsgFinishForwardAutoRunMode_LANCER_MakeSharedPtr_LANCER());
         CVector_LANCER a(D_0099D000);
         a.y += 1.0f;
         Message_MsgSetPosition_LANCER o1(a);

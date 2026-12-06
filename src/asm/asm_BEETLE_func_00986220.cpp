@@ -20,7 +20,7 @@ extern "C" void func_00987A10(void);
 extern "C" void func_00988330(void);
 extern "C" void func_0098D2F0(void);
 extern "C" void func_0098D6E0(void);
-extern "C" void func_0098D880(void);
+extern "C" void Message_MsgGetPosition_BEETLE_MakeSharedPtr_BEETLE(void);
 extern "C" void func_0098F3A0(void);
 #pragma schedule off
 extern "C" asm void func_00986220(void) {
@@ -194,7 +194,7 @@ extern "C" asm void func_00986220(void) {
     addiu a0, sp, 0x118
     sw v1, 0x3C(sp)
     addiu a1, sp, 0xB0
-    jal func_0098D880
+    jal Message_MsgGetPosition_BEETLE_MakeSharedPtr_BEETLE
     sw v0, 0xC0(sp)
     lw v1, 0x118(sp)
     lw v0, 0x11C(sp)

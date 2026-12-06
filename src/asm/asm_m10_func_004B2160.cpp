@@ -13,8 +13,8 @@ extern "C" void func_004224B0(void);
 extern "C" void func_004B3C40(void);
 extern "C" void func_004B3D90(void);
 extern "C" void func_004B3EE0(void);
-extern "C" void func_004B6C70(void);
-extern "C" void func_004B70B0(void);
+extern "C" void MediaViewer_NextItemPage(void);
+extern "C" void MediaViewer_PrevItemPage(void);
 extern "C" void func_004B7930(void);
 extern "C" void func_004B7FD0(void);
 extern "C" void func_004B8000(void);
@@ -171,7 +171,7 @@ L004B231C:
     daddu a1, zero, zero
     jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0xB0(sp)
-    jal func_004B6C70
+    jal MediaViewer_NextItemPage
     daddu a0, s1, zero
     lbu v0, 0x614(s1)
     beql v0, zero, L004B23DC
@@ -254,7 +254,7 @@ L004B2454:
     daddu a1, zero, zero
     jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0xA8(sp)
-    jal func_004B70B0
+    jal MediaViewer_PrevItemPage
     daddu a0, s1, zero
     lbu v0, 0x614(s1)
     beql v0, zero, L004B2514
@@ -718,7 +718,7 @@ L004B2B18:
     nop
     bnez s3, L004B2B84
     nop
-    jal func_004B70B0
+    jal MediaViewer_PrevItemPage
     daddu a0, s1, zero
     jal func_004BA140
     daddu a0, s1, zero
@@ -774,7 +774,7 @@ L004B2C00:
     nop
     jal func_004BA140
     daddu a0, s1, zero
-    jal func_004B6C70
+    jal MediaViewer_NextItemPage
     daddu a0, s1, zero
     addiu v0, zero, -0x1
     sh v0, 0x666(s1)

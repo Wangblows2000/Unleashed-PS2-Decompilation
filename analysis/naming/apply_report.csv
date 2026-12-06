@@ -3,6 +3,7 @@ addr,name,result,detail
 0x000D1840,CTexListTextureArchive_Construct,skipped,already applied
 0x000D18D0,CSDLIB_RCPtr_unsigned_char_Construct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x000D1950,CTexListTextureArchive_Construct2,skipped,already applied
+0x000D2260,CSDLIB_RCPtr_CSDLIB_CTexList_CreateTexList,skipped,confidence TENTATIVE
 0x000D2360,CSDLIB_RCPtr_CSDLIB_CTexList_Construct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x000D2450,CSDLIB_RCPtr_CSDLIB_CTexList_vfunc01,skipped,already applied
 0x000D24C0,CSDLIB_RCPtrAbs_RCObject_Construct,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -72,8 +73,12 @@ addr,name,result,detail
 0x000DC850,NepsTexture_vfunc01,skipped,already applied
 0x000DCA10,NepsTexture_vfunc02,skipped,already applied
 0x000DCB50,NepsTexture_vfunc03,skipped,already applied
+0x000DCC90,BasicString_ReplaceRange_InitFromCStr,skipped,confidence TENTATIVE
 0x000DCD20,BasicString_AssignCStr,skipped,already applied
+0x000DCE20,BasicString_ReplaceRange,skipped,already applied
 0x000DCE20,basic_string,skipped,confidence TENTATIVE
+0x000DD1C0,BasicString_Reserve,skipped,already applied
+0x000DD4A0,BasicString_ReplaceRange_AssignRange,skipped,confidence TENTATIVE
 0x000DD6E0,NepsTextureMan_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x000DD740,NepsModelMan_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x000DD7A0,NepsModelMan_Destruct2,skipped,already applied
@@ -228,6 +233,7 @@ addr,name,result,detail
 0x000F9460,CTestCamera_MakeSharedPtr,skipped,already applied
 0x000F95B0,CStateMachineBase_CStateBase_MakeSharedPtr_MakeFunction0,skipped,already applied
 0x000F9640,CStateMachineBase_CStateBase_MakeSharedPtr,skipped,already applied
+0x000F98C0,BasicString_ReplaceRange_CopyConstruct,skipped,confidence TENTATIVE
 0x000FAFC0,boost_detail_sp_counted_base_Destruct3,skipped,no source references it (function outside the in-scope inventory or template only)
 0x000FB020,boost_detail_sp_counted_base_Destruct4,skipped,no source references it (function outside the in-scope inventory or template only)
 0x000FB080,boost_detail_sp_counted_base_Destruct5,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -375,6 +381,8 @@ addr,name,result,detail
 0x00116FA0,SQCollectable_Destruct2,skipped,no source references it (function outside the in-scope inventory or template only)
 0x001171C0,SQArray_Construct,skipped,already applied
 0x00118070,sq_setnativeclosurename,skipped,already applied
+0x001181E0,sq_setparamscheck,skipped,already applied
+0x001183D0,sq_bindenv,skipped,already applied
 0x00118E30,SQCollectable_Construct,skipped,already applied
 0x00119170,sq_getinteger,skipped,already applied
 0x001192E0,sq_getstring,skipped,already applied
@@ -395,6 +403,7 @@ addr,name,result,detail
 0x0011C8D0,SQVM_Push_Wrapper,skipped,already applied
 0x0011C9E0,base_getstackinfos,skipped,already applied
 0x0011D160,sq_base_register,skipped,already applied
+0x0011FA40,sq_bindenv_Arg1Sign,skipped,already applied
 0x00120E00,sq_getweakrefval_Arg1Sign,skipped,already applied
 0x00120E30,SQClass_Construct,skipped,already applied
 0x001216D0,SQClass_vfunc03,skipped,already applied
@@ -409,6 +418,7 @@ addr,name,result,detail
 0x00123290,SQInstance_vfunc04,skipped,already applied
 0x00123370,SQInstance_vfunc01,skipped,already applied
 0x00129F30,SQCompiler_Statement,skipped,already applied
+0x0012B1A0,SQCompiler_StatementSwitch,skipped,confidence TENTATIVE
 0x0012D710,SQCompiler_OptionalSemicolon,skipped,already applied
 0x001390C0,SQFunctionProto_Construct,skipped,already applied
 0x00139890,SQFunctionProto_vfunc01,skipped,already applied
@@ -454,20 +464,25 @@ addr,name,result,detail
 0x0014CC80,SQCollectable_Destruct6,skipped,already applied
 0x00150C40,SQVM_Execute,skipped,already applied
 0x00154A90,SQGenerator_Construct,skipped,already applied
+0x00156B10,SQVM_NewSlot,skipped,already applied
 0x001576B0,SQVM_Push,skipped,already applied
 0x001577A0,SQVM_vfunc01,skipped,already applied
 0x001582C0,sq_pushstring_Wrapper,skipped,already applied
 0x00158320,SQBlob_Destruct,skipped,already applied
+0x00158390,SQBlob_SqCtor,skipped,already applied
+0x00158720,sqstd_createblob,skipped,already applied
 0x00158A00,SQBlob_vfunc00,skipped,already applied
 0x00158B70,sq_pushstring_Wrapper2,skipped,already applied
 0x00158BD0,SQFile_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00158C50,sqstd_file_constructor,skipped,already applied
+0x00158E10,sqstd_createfile,skipped,already applied
 0x001597E0,SQFile_vfunc00,skipped,already applied
 0x0015C430,_stream_readn,skipped,already applied
 0x0015C8A0,_stream_writen,skipped,already applied
 0x0015CF90,init_streamclass,skipped,already applied
 0x0015D100,declare_stream,skipped,already applied
 0x0015D540,sqstd_string_format,skipped,already applied
+0x0015DD40,_regexp_capture,skipped,already applied
 0x0015E000,sq_pushstring_Wrapper3,skipped,already applied
 0x0015E220,__ptmf_scall_Wrapper,skipped,already applied
 0x0015E2F0,__ptmf_scall_Wrapper2,skipped,already applied
@@ -1253,6 +1268,7 @@ addr,name,result,detail
 0x001B8BE0,CStateRunQuickStep_vfunc04,skipped,already applied
 0x001B8F30,CStateRunQuickStep_Update,skipped,already applied
 0x001B9480,CStateRunQuickStep_vfunc06,skipped,already applied
+0x001BAB70,CSonicStateDrift_Update,skipped,already applied
 0x001BB0F0,CSonicStateHomingAttack_vfunc00,skipped,already applied
 0x001BB0F0,CSonicStateHomingAttack_vfunc01_AsBool,skipped,confidence TENTATIVE
 0x001BB130,CSonicStateHomingAttack_vfunc01,skipped,already applied
@@ -1577,6 +1593,7 @@ addr,name,result,detail
 0x001F0B20,boost_detail_sp_counted_base_Destruct216,skipped,no source references it (function outside the in-scope inventory or template only)
 0x001F0B80,boost_detail_sp_counted_impl_p_Message_MsgHitRigidBody_vfunc01,skipped,already applied
 0x001F0BC0,boost_detail_sp_counted_impl_p_Message_MsgLeaveRigidBody_vfunc01,skipped,already applied
+0x001F0E10,HavokPackfile_LoadFromMemory,skipped,confidence TENTATIVE
 0x001F10B0,hkErrStream_Construct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x001F1D00,CVector_Construct12,skipped,already applied
 0x001F1D00,__ct__13CC_CVector_12Fii,skipped,confidence TENTATIVE
@@ -1743,6 +1760,7 @@ addr,name,result,detail
 0x00207570,CPlayerSpeedStateReactionLand_SetParams,skipped,confidence TENTATIVE
 0x00207790,CVector_Construct18,skipped,already applied
 0x00207790,__ct__13CC_CVector_18Fv,skipped,confidence TENTATIVE
+0x00208500,CPlayerSpeedStateTrickJump_CStateQTE_vfunc07,skipped,already applied
 0x00208CD0,boost_detail_sp_counted_base_Destruct233,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00208D30,boost_detail_sp_counted_base_Destruct234,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00208D90,boost_detail_sp_counted_base_Destruct235,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -1757,6 +1775,7 @@ addr,name,result,detail
 0x00209CA0,boost_detail_sp_counted_impl_p_Message_MsgStartCrashWall_vfunc01,skipped,already applied
 0x0020B660,CVector_Construct19,skipped,already applied
 0x0020B660,__ct__13CC_CVector_19Fv,skipped,confidence TENTATIVE
+0x0020C0A0,Vector_InsertRealloc,skipped,confidence TENTATIVE
 0x0020E920,CPadControl_Construct,skipped,already applied
 0x0020E960,CPadControl_Destruct,skipped,already applied
 0x0020E960,__dt__14CD_CPadControlFv,skipped,confidence TENTATIVE
@@ -1828,6 +1847,8 @@ addr,name,result,detail
 0x0021A180,CSDLIB_RCPtr_CSDLIB_CTexList_Destruct2,skipped,already applied
 0x0021A2A0,CAnim2dObject_SqRegisterClass,skipped,already applied
 0x0021B5D0,SqPlus_CallMethodReturningCAnim2dScene_SqDispatch,skipped,already applied
+0x0021BCB0,SqPlus_CallMethodReturningCVector_TwoIntArgs_SqDispatch,skipped,already applied
+0x0021C390,SqPlus_DispatchPmfCall_0021C390,skipped,confidence TENTATIVE
 0x0021CA10,CAnim2dObject_SqCtor,skipped,confidence TENTATIVE
 0x0021CC30,CSDLIB_RCPtr_CSDLIB_CTexList_Destruct3,skipped,already applied
 0x0021CDE0,CAnim2dObject_SqPlay,skipped,already applied
@@ -1835,13 +1856,18 @@ addr,name,result,detail
 0x0021DD30,CAnim2dScene_SqCtor,skipped,confidence TENTATIVE
 0x0021DEF0,CSDLIB_RCPtr_CSDLIB_CScene_Destruct,skipped,already applied
 0x0021DF50,CAnim2dScene_SqRegisterClass,skipped,already applied
+0x0021EA80,SqPlus_CallMethodReturningCVector_StringArg_SqDispatch,skipped,already applied
+0x0021F2C0,SqPlus_DispatchPmfCall_0021F2C0,skipped,confidence TENTATIVE
 0x0021F7E0,CAnim2dScene_SqCtor,skipped,confidence TENTATIVE
 0x0021F9B0,CSDLIB_RCPtr_CSDLIB_CScene_Destruct2,skipped,already applied
+0x0021FA10,SqMethod_SetPlayModeFromString,skipped,confidence TENTATIVE
 0x0021FF10,CSDLIB_CResourceBase_CSDLIB_Project_vfunc01,skipped,already applied
 0x0021FF50,CSDLIB_CResourceBase_CSDLIB_Scene_vfunc01,skipped,already applied
 0x0021FFA0,sq_getinstanceup_Wrapper,skipped,already applied
 0x0021FFD0,sq_getinstanceup_Wrapper2,skipped,already applied
 0x00220260,SqPlus_CallMethodReturningCAnim2dScene,skipped,already applied
+0x00220430,SqPlus_CallMethodReturningCVector_StringArg,skipped,already applied
+0x002206E0,SqPlus_CallMethodReturningCVector_TwoIntArgs,skipped,already applied
 0x00221460,CSDLIB_RCPtr_CSDLIB_CScene_CFunctorBase_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00221460,__dt__42CD_CSDLIB_RCPtr_CSDLIB_CScene_CFunctorBaseFv,skipped,confidence TENTATIVE
 0x002217D0,CSDLIB_RCPtr_CSDLIB_CNode_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -1877,6 +1903,10 @@ addr,name,result,detail
 0x00223130,LoadNcpFilesFromArchive,skipped,already applied
 0x00223730,SqPlus_PopulateAncestry,skipped,already applied
 0x002239D0,Anim2dDataMan_SqBindMethods,skipped,already applied
+0x00223CF0,SqPlus_GetSelfAndMethodFromStack_00223CF0,skipped,confidence TENTATIVE
+0x00224030,SqPlus_GetSelfAndMethodFromStack_00224030,skipped,confidence TENTATIVE
+0x002242C0,SqPlus_GetSelfAndMethodFromStack_002242C0,skipped,confidence TENTATIVE
+0x00224550,SqPlus_GetSelfAndMethodFromStack_00224550,skipped,confidence TENTATIVE
 0x00224690,Anim2dDataMan_SqRegisterClass,skipped,confidence TENTATIVE
 0x00224CF0,basic_string,skipped,confidence TENTATIVE
 0x00225430,RigidBodyList_LoadPackfile,skipped,already applied
@@ -1918,6 +1948,7 @@ addr,name,result,detail
 0x0022D6D0,CForwardPathController_Destruct2,skipped,no source references it (function outside the in-scope inventory or template only)
 0x0022EA60,CObjForwardPath_Construct,skipped,already applied
 0x0022EA60,__ct__18CC_CObjForwardPathFPvRC20CO_000DCC90_000D2760RC20CO_000DCC90_000D2760ifUcUc,skipped,confidence TENTATIVE
+0x0022F0D0,CObjForwardPath_StateProc_0022F0D0,skipped,confidence TENTATIVE
 0x0022FB60,CMessageProcess_MessageCallBase_Destruct161,skipped,no source references it (function outside the in-scope inventory or template only)
 0x0022FBC0,CMessageProcess_MessageCallBase_Destruct162,skipped,no source references it (function outside the in-scope inventory or template only)
 0x0022FC20,CMessageProcess_MessageCallBase_Destruct163,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -2008,10 +2039,12 @@ addr,name,result,detail
 0x0023ABD0,__ct__16CC_CGameObject3DFi,skipped,confidence TENTATIVE
 0x0023AC20,CGameObject3D_Destruct,skipped,already applied
 0x0023AC20,__dt__16CD_CGameObject3DFv,skipped,confidence TENTATIVE
+0x0023B6D0,MovieInitializeParameter_SqCtor,skipped,confidence TENTATIVE
 0x0023B970,MovieManager_Construct,skipped,already applied
 0x0023B990,MovieManager_Destruct,skipped,already applied
 0x0023C490,MovieManager_SqCtor,skipped,confidence TENTATIVE
 0x0023C740,MovieManager_SqRegisterClass,skipped,already applied
+0x0023DD50,SqPlus_DispatchPmfCall_0023DD50,skipped,confidence TENTATIVE
 0x0023E6C0,MovieManager_SqCtor,skipped,confidence TENTATIVE
 0x0023F9A0,sq_getinstanceup_Wrapper4,skipped,already applied
 0x0023F9D0,sq_getinstanceup_Wrapper5,skipped,already applied
@@ -2205,6 +2238,7 @@ addr,name,result,detail
 0x0025B940,ModeSonicMotionViewer_vfunc01,skipped,already applied
 0x0025BA50,ModeSonicMotionViewer_vfunc03,skipped,already applied
 0x0025BB80,ModeSonicMotionViewer_UpdateLoadSequence,skipped,already applied
+0x0025D1E0,MovieTest_DrawDebugMenu,skipped,confidence TENTATIVE
 0x0025D6A0,LoadMovieScreenResources,skipped,confidence TENTATIVE
 0x0025DEB0,NNhkMotionObject_Construct,skipped,already applied
 0x0025DFE0,NNhkMotionObject_Destruct,skipped,already applied
@@ -2232,6 +2266,7 @@ addr,name,result,detail
 0x00265E70,CVector_Destruct41,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00266870,CVector_Construct29,skipped,already applied
 0x00267100,CVector_Construct30,skipped,already applied
+0x0026C910,EvilMoveStatus_StateProc_0026C910,skipped,confidence TENTATIVE
 0x0026EF00,EvilMoveStatus_StateProc,skipped,confidence TENTATIVE
 0x00274B10,CVector_Construct31,skipped,already applied
 0x00274B10,__ct__13CC_CVector_31Fv,skipped,confidence TENTATIVE
@@ -2315,11 +2350,15 @@ addr,name,result,detail
 0x002839A0,CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBase_vfunc01,skipped,already applied
 0x00283A10,CSDLIB_RCPtrAbs_RCObject_Construct10,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00283A90,CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBase_RCObjectImp_vfunc01,skipped,already applied
+0x00283CE0,CsdmFontData_Assign,skipped,confidence TENTATIVE
 0x00283E20,CSDLIB_CFontList_Construct,skipped,already applied
 0x00284F30,CsdmProject_CreateScene,skipped,confidence TENTATIVE
 0x002851D0,CsdmRCPtr_Assign_OnMemberAddr,skipped,address or name already used in config/symbols.txt
 0x00285400,CsdmProject_GetSceneByPath,skipped,confidence TENTATIVE
 0x00285690,CsdmProject_CreateScene2,skipped,confidence TENTATIVE
+0x00285A90,CsdmSceneList_InsertNode,skipped,already applied
+0x00285FD0,RbTree_InsertNode_U32KeyScenePtr2,skipped,already applied
+0x00286120,RbTree_InsertNode_F32KeyScenePtr,skipped,already applied
 0x00286270,CSDLIB_RCPtrAbs_RCObject_Construct11,skipped,already applied
 0x00286410,CSDLIB_RCPtrAbs_Construct,skipped,already applied
 0x00286410,CsdmRCPtr_ConstructNull,skipped,confidence TENTATIVE
@@ -2333,6 +2372,8 @@ addr,name,result,detail
 0x00287970,CsdmScene_GetOrCreateNode,skipped,already applied
 0x00287BE0,CsdmScene_GetOrCreateMotionPattern,skipped,already applied
 0x00287E00,CsdmScene_GetOrCreateMotionPattern_Wrapper,skipped,already applied
+0x00288680,RbTree_InsertNode_U64KeyNodePtr,skipped,already applied
+0x002889D0,RbTree_InsertNode_U32KeyScenePtr,skipped,already applied
 0x00288B20,CSDLIB_CSceneMotionRepeat_vfunc01,skipped,already applied
 0x00288BD0,CSDLIB_CSceneMotionRepeat_vfunc02,skipped,already applied
 0x00288C80,CSDLIB_CSceneObserver_Construct,skipped,already applied
@@ -2386,6 +2427,9 @@ addr,name,result,detail
 0x0029F280,SimpleModel_Construct,skipped,already applied
 0x0029F5C0,CTransformObject_Destruct4,skipped,already applied
 0x002A0000,SimpleModel_SqRegisterClass,skipped,already applied
+0x002A0E30,SqPlus_CallMethodReturningCQuaternion_NoArgs_SqDispatch,skipped,already applied
+0x002A0F90,SqPlus_CallMethodReturningCVector_NoArgs_002A2950_SqDispatch,skipped,already applied
+0x002A13B0,SqPlus_DispatchPmfCall_002A13B0,skipped,confidence TENTATIVE
 0x002A1770,SimpleModel_SqCtor,skipped,already applied
 0x002A1990,SimpleModel_SqOpen,skipped,already applied
 0x002A1CA0,SimpleModel_SqPlay,skipped,already applied
@@ -2394,6 +2438,8 @@ addr,name,result,detail
 0x002A2720,sq_getinstanceup_Wrapper6,skipped,already applied
 0x002A2750,sq_getinstanceup_Wrapper7,skipped,already applied
 0x002A2780,sq_getinstanceup_Wrapper8,skipped,already applied
+0x002A2950,SqPlus_CallMethodReturningCVector_NoArgs_002A2950,skipped,already applied
+0x002A2A90,SqPlus_CallMethodReturningCQuaternion_NoArgs,skipped,already applied
 0x002A3970,ScriptTable_GetNestedFloat,skipped,already applied
 0x002A3B90,ScriptTable_GetFloatAtKeyIdxKeyIdx,skipped,confidence TENTATIVE
 0x002A3DA0,SqTable_GetNestedFloatOrDefault,skipped,confidence TENTATIVE
@@ -2512,12 +2558,18 @@ addr,name,result,detail
 0x002B7520,boost_detail_sp_counted_impl_p_Message_MsgGetCameraTargetPosition_vfunc01,skipped,already applied
 0x002B7F50,CBinaryStream_Construct,skipped,already applied
 0x002B7F80,CBinaryStream_Destruct,skipped,already applied
+0x002B8D40,FreeCursor_HitCheckSqArray,skipped,confidence TENTATIVE
+0x002B8FA0,FreeCursor_HitCheckRange,skipped,confidence TENTATIVE
 0x002B9280,FreeCursor_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x002B9350,FreeCursor_Construct,skipped,already applied
 0x002B9E10,FreeCursor_SqRegisterClass,skipped,already applied
+0x002BAA70,SqPlus_DispatchPmfCall_002BAA70,skipped,confidence TENTATIVE
+0x002BAFF0,SqPlus_CallMethodReturningCVector_NoArgs_002BC6D0_SqDispatch,skipped,already applied
 0x002BBAB0,FreeCursor_SqCtor,skipped,already applied
+0x002BC130,FreeCursor_SqPlay,skipped,confidence TENTATIVE
 0x002BC360,sq_getinstanceup_Wrapper9,skipped,already applied
 0x002BC390,sq_getinstanceup_Wrapper10,skipped,already applied
+0x002BC6D0,SqPlus_CallMethodReturningCVector_NoArgs_002BC6D0,skipped,already applied
 0x002BD070,sq_getinstanceup_Wrapper11,skipped,already applied
 0x002BD0A0,CPyramidBase_Construct,skipped,already applied
 0x002BD0A0,__ct__15CC_CPyramidBaseFv,skipped,confidence TENTATIVE
@@ -2555,6 +2607,7 @@ addr,name,result,detail
 0x002C6AD0,TObjVOICE_Construct,skipped,already applied
 0x002C6CB0,TObjVOICE_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x002C76F0,WorldMap_SqCtor,skipped,already applied
+0x002C8120,WorldMap_BindScriptMembers,skipped,confidence TENTATIVE
 0x002C8350,UpdateWorldMapScreen,skipped,confidence TENTATIVE
 0x002CA5D0,CVector_Destruct50,skipped,already applied
 0x002CA5D0,__dt__13CD_CVector_50Fv,skipped,confidence TENTATIVE
@@ -2648,7 +2701,9 @@ addr,name,result,detail
 0x002E0DD0,CPlayerSpeedPosturePluginOnWater_vfunc02,skipped,already applied
 0x002E1640,CPlayerSpeedPosturePluginOnWater_vfunc01,skipped,already applied
 0x002E2E20,clOneFileSp_SqRegisterClass,skipped,already applied
+0x002E3B80,SqPlus_DispatchPmfCall_002E3B80,skipped,confidence TENTATIVE
 0x002E3DE0,clOneFileSp_SqCtor,skipped,already applied
+0x002E4350,clOneFileSp_SqAt,skipped,already applied
 0x002E5040,clAllOne_SqCtor,skipped,confidence TENTATIVE
 0x002E52A0,clAllOne_SqRegisterClass,skipped,already applied
 0x002E5E80,clAllOne_SqCtor,skipped,confidence TENTATIVE
@@ -2823,6 +2878,8 @@ addr,name,result,detail
 0x003053C0,CameraControlParameter_SqCtor,skipped,confidence TENTATIVE
 0x00305A40,TObjCamera_SqCtor,skipped,already applied
 0x00305C40,TObjCamera_SqRegisterClass,skipped,already applied
+0x00306350,SqPlus_CallMethodReturningCMatrix_NoArgs_00307C30_SqDispatch,skipped,already applied
+0x00306610,SqPlus_DispatchPmfCall_00306610,skipped,confidence TENTATIVE
 0x00306E00,Camera_SetParameterFromSqTable,skipped,confidence TENTATIVE
 0x00307300,sq_getinstanceup_Wrapper13,skipped,already applied
 0x00307330,sq_getinstanceup_Wrapper14,skipped,already applied
@@ -2831,22 +2888,37 @@ addr,name,result,detail
 0x003073D0,SqPlus_RegisterInstanceVariable_CVector,skipped,already applied
 0x00307630,SqPlus_RegisterInstanceVariable_float,skipped,already applied
 0x00307890,SqPlus_RegisterInstanceVariable_SFreeCameraParam,skipped,already applied
+0x00307C30,SqPlus_CallMethodReturningCMatrix_NoArgs_00307C30,skipped,already applied
+0x00307D70,SqPlus_CallMethodReturningCVector_InstanceArg,skipped,confidence TENTATIVE
 0x00308010,Std_SqCtor,skipped,confidence TENTATIVE
 0x00308630,ScriptBindings_RegisterAll,skipped,already applied
 0x00309E30,SquirrelPlus_Run2,skipped,already applied
 0x0030B2E0,__nw__FUi_Wrapper,skipped,already applied
 0x0030B800,CMatrix_SqRegisterClass,skipped,already applied
+0x0030D3B0,SqPlus_CallMethodReturningCMatrix_NoArgs_00310080_SqDispatch,skipped,already applied
+0x0030DBF0,SqPlus_DispatchPmfCall_0030DBF0,skipped,confidence TENTATIVE
 0x0030E180,CMatrix_SqCtor,skipped,already applied
 0x0030F320,CMatrix_SqMul,skipped,confidence TENTATIVE
 0x0030FA20,sq_getinstanceup_Wrapper17,skipped,already applied
 0x0030FA50,sq_getinstanceup_Wrapper18,skipped,already applied
+0x00310080,SqPlus_CallMethodReturningCMatrix_NoArgs_00310080,skipped,already applied
 0x00310240,SqCallMember1_ReturnCMatrix,skipped,confidence TENTATIVE
 0x003103A0,SqCallMethodReturningCVector,skipped,confidence TENTATIVE
+0x003122A0,BasicString_ReplaceRange_Wrapper,skipped,already applied
 0x00312C00,CQuaternion_SqCtor,skipped,confidence TENTATIVE
 0x00312E00,CQuaternion_SqRegisterClass,skipped,already applied
+0x003144D0,SqPlus_CallMethodReturningCMatrix_NoArgs_00316EA0_SqDispatch,skipped,already applied
+0x00314E70,CQuaternion_SqDispatch003170E0,skipped,already applied
+0x00314FD0,CQuaternion_SqDispatch00317060,skipped,already applied
+0x00315130,SqPlus_DispatchPmfCall_00315130,skipped,confidence TENTATIVE
 0x00315400,CQuaternionSq_SqCtor,skipped,already applied
+0x00315F10,CQuaternionSq_SqMul,skipped,already applied
 0x00316070,sq_pushobject_Wrapper,skipped,already applied
+0x00316250,CQuaternionSq_SqDiv,skipped,already applied
 0x003163B0,CQuaternionSq_SqRotation,skipped,already applied
+0x00316960,SqPlus_PushNewCQuaternionCopy,skipped,already applied
+0x00316CF0,SqPlus_CallMethodReturningCQuaternion,skipped,confidence TENTATIVE
+0x00316EA0,SqPlus_CallMethodReturningCMatrix_NoArgs_00316EA0,skipped,already applied
 0x003171F0,CVectorSq_Destruct,skipped,already applied
 0x003171F0,__dt__12CD_CVectorSqFv,skipped,confidence TENTATIVE
 0x00317270,CVectorSq_Construct,skipped,already applied
@@ -2856,10 +2928,30 @@ addr,name,result,detail
 0x00317840,CVectorSq_Construct5,skipped,already applied
 0x00317900,CVectorSq_SqCtor,skipped,confidence TENTATIVE
 0x00317B20,CVectorSq_SqRegisterClass,skipped,already applied
+0x00318CD0,CVectorSq_SqDispatch0031B150,skipped,confidence TENTATIVE
+0x00318E30,CVectorSq_SqDispatch0031B0E0,skipped,confidence TENTATIVE
+0x00318F90,CVectorSq_SqDispatch0031AFB0,skipped,confidence TENTATIVE
+0x003190F0,CVectorSq_SqDispatch0031AF60,skipped,confidence TENTATIVE
+0x00319250,CVectorSq_SqDispatch0031B2A0,skipped,confidence TENTATIVE
+0x003193B0,CVectorSq_SqDispatch0031B490,skipped,confidence TENTATIVE
+0x00319510,CVectorSq_SqDispatch0031B070,skipped,confidence TENTATIVE
+0x00319670,CVectorSq_SqDispatch0031B400,skipped,confidence TENTATIVE
+0x003197D0,CVectorSq_SqDispatch0031B370,skipped,confidence TENTATIVE
+0x00319930,CVectorSq_SqDispatch0031B230,skipped,confidence TENTATIVE
+0x00319A90,CVectorSq_SqDispatch0031B2F0,skipped,confidence TENTATIVE
+0x00319BF0,CVectorSq_SqDispatch0031AFF0,skipped,confidence TENTATIVE
+0x00319D50,CVectorSq_SqDispatch0031B1B0,skipped,confidence TENTATIVE
+0x00319EB0,SqPlus_DispatchPmfCall_00319EB0,skipped,confidence TENTATIVE
 0x0031A110,CVectorSq_SqCtor,skipped,confidence TENTATIVE
 0x0031ABA0,CVector_Destruct59,skipped,already applied
+0x0031AE40,Sq_PushCVectorInstance,skipped,already applied
 0x0031BAB0,CPadInfo_SqCtor,skipped,already applied
 0x0031BCB0,CPadInfo_SqRegisterClass,skipped,already applied
+0x0031C1B0,CPadInfo_SqDispatch0031C810,skipped,already applied
+0x0031C310,CPadInfo_SqDispatch0031C6D0,skipped,confidence TENTATIVE
+0x0031C310,SqPlus_CallMethodReturningCVector_NoArgs_0031C6D0_SqDispatch,skipped,address or name already used in config/symbols.txt
+0x0031C470,CPadInfo_SqDispatch0031C860,skipped,already applied
+0x0031C6D0,SqPlus_CallMethodReturningCVector_NoArgs_0031C6D0,skipped,already applied
 0x0031C910,AIXPlayer_Construct,skipped,already applied
 0x0031C910,__ct__12CC_AIXPlayerFv,skipped,confidence TENTATIVE
 0x0031C960,AIXPlayer_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -2873,6 +2965,8 @@ addr,name,result,detail
 0x0031D720,__ct__16CC_CPyramidCatchFv,skipped,confidence TENTATIVE
 0x0031D8E0,CPyramidCatch_Destruct,skipped,already applied
 0x0031DB20,CPyramidCatch_vfunc01,skipped,already applied
+0x0031E060,PyramidCatch_GetTargetDirection,skipped,confidence TENTATIVE
+0x0031EED0,GimPyramidCatch_SendCatchDamage,skipped,confidence TENTATIVE
 0x0031F250,CMessage_Destruct93,skipped,no source references it (function outside the in-scope inventory or template only)
 0x0031F3D0,CMessage_Destruct94,skipped,no source references it (function outside the in-scope inventory or template only)
 0x0031F560,CMessage_Destruct95,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -2886,6 +2980,11 @@ addr,name,result,detail
 0x0031FAF0,boost_detail_sp_counted_impl_p_Message_MsgSetYouEscaped_vfunc01,skipped,already applied
 0x0031FB30,boost_detail_sp_counted_impl_p_Message_MsgSetYouAreCatched_vfunc01,skipped,already applied
 0x00320BB0,MObject_SqRegisterClass,skipped,already applied
+0x00320FA0,MObject_SqDispatch003214F0,skipped,confidence TENTATIVE
+0x00321100,MObject_SqDispatch003216A0,skipped,confidence TENTATIVE
+0x00321260,MObject_SqDispatch00321560,skipped,confidence TENTATIVE
+0x00321260,SqPlus_CallMethodReturningCMatrix_NoArgs_00321560_SqDispatch,skipped,already applied
+0x00321560,SqPlus_CallMethodReturningCMatrix_NoArgs_00321560,skipped,already applied
 0x00323160,CVector_Construct53,skipped,already applied
 0x00323160,__ct__13CC_CVector_53Fv,skipped,confidence TENTATIVE
 0x00323240,CVector_Destruct60,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -2902,6 +3001,7 @@ addr,name,result,detail
 0x00325EA0,GimEvilSpew_Construct,skipped,already applied
 0x00325EA0,__ct__14CC_GimEvilSpewFPv,skipped,confidence TENTATIVE
 0x00326050,GimEvilSpew_Destruct,skipped,already applied
+0x003276F0,GimEvilSpew_SendDamageToTarget,skipped,already applied
 0x003284C0,CMessageProcess_MessageCallBase_Destruct242,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00328520,CMessageProcess_MessageCallBase_Destruct243,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00328580,CMessageProcess_CMessageCallImp_GimEvilSpew_Message_MsgDamageSuccess_vfunc01,skipped,already applied
@@ -2952,11 +3052,19 @@ addr,name,result,detail
 0x0032F9D0,boost_detail_sp_counted_impl_p_Message_MsgGetMaxVelocity_vfunc01,skipped,already applied
 0x0032FF30,CSonicStateWallWalk_Update,skipped,already applied
 0x00330A60,MLastResult_vfunc01,skipped,already applied
+0x00335A80,ResultWindowUi_Open,skipped,confidence TENTATIVE
+0x00335C30,ResultList_UpdateOpenScenes,skipped,confidence TENTATIVE
+0x00337240,EvilGoal_UpdateScene,skipped,confidence TENTATIVE
+0x00337490,IndexRank_UpdateScene,skipped,confidence TENTATIVE
 0x00339990,CMessage_Destruct104,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00339A00,CMessage_Destruct105,skipped,no source references it (function outside the in-scope inventory or template only)
 0x0033A1B0,MissionResult_Open,skipped,confidence TENTATIVE
+0x0033A610,ResultScreen_ResetEvilGoalScenes,skipped,confidence TENTATIVE
+0x0033A760,MissionResult_PlayResultWindowMotions,skipped,confidence TENTATIVE
+0x0033AB30,MissionResult_SetupClearScenes,skipped,confidence TENTATIVE
 0x0033AED0,TResult_Construct,skipped,already applied
 0x0033B070,TResult_Destruct,skipped,already applied
+0x0033C0D0,ResultWindow_OpenBgEffectAndWindow,skipped,confidence TENTATIVE
 0x0033C310,CMessage_Destruct106,skipped,no source references it (function outside the in-scope inventory or template only)
 0x0033C380,Message_MsgScenarioStageFinishReactionEnd_MakeSharedPtr,skipped,already applied
 0x0033C4A0,CMessage_Destruct107,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -2996,6 +3104,7 @@ addr,name,result,detail
 0x00350250,GimEvilFlame_Construct_New,skipped,already applied
 0x003502A0,GimEvilFlame_Construct,skipped,already applied
 0x003503D0,GimEvilFlame_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
+0x00350760,GimEvilFlame_SendDamageToTarget,skipped,already applied
 0x00351620,CMessageProcess_MessageCallBase_Destruct245,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00351680,CMessageProcess_MessageCallBase_Destruct246,skipped,no source references it (function outside the in-scope inventory or template only)
 0x003516E0,CMessageProcess_CMessageCallImp_GimEvilFlame_Message_MsgGetDamageInfo_vfunc01,skipped,already applied
@@ -3006,7 +3115,25 @@ addr,name,result,detail
 0x00351840,__dt__13CD_CVector_64Fv,skipped,confidence TENTATIVE
 0x00351B40,CConverseSq_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00352350,CConverse_SqRegisterClass,skipped,already applied
+0x00353BE0,CConverse_SqDispatch00356D40,skipped,confidence TENTATIVE
+0x00353BE0,SqPlus_CallMethodReturningCVector_IntArg_SqDispatch,skipped,address or name already used in config/symbols.txt
+0x00353D40,CConverse_SqDispatch00356C40,skipped,already applied
+0x00353EA0,CConverse_SqDispatch00356B50,skipped,already applied
+0x00354000,CConverse_SqDispatch00356AB0,skipped,already applied
+0x00354160,CConverse_SqDispatch00356980,skipped,already applied
+0x003542C0,CConverse_SqDispatch00356A00,skipped,already applied
+0x00354420,CConverse_SqDispatch00356900,skipped,already applied
+0x00354580,CConverse_SqDispatch00356890,skipped,already applied
+0x003546E0,CConverse_SqDispatch00356820,skipped,already applied
+0x00354840,CConverse_SqDispatch003567B0,skipped,already applied
+0x003549A0,CConverse_SqDispatch003566F0,skipped,already applied
+0x00354B00,CConverse_SqDispatch003566A0,skipped,already applied
+0x00354C60,CConverse_SqDispatch00356650,skipped,already applied
+0x00354DC0,CConverse_SqDispatch00356740,skipped,already applied
+0x00354F20,CConverse_SqDispatch00356610,skipped,already applied
+0x00355080,SqPlus_DispatchPmfCall_00355080,skipped,confidence TENTATIVE
 0x003552E0,CConverseSq_SqCtor,skipped,already applied
+0x00356D40,SqPlus_CallMethodReturningCVector_IntArg,skipped,already applied
 0x00358300,GimEvilPendulum_Construct_New,skipped,already applied
 0x00358350,GimEvilPendulum_Construct,skipped,already applied
 0x00358350,__ct__18CC_GimEvilPendulumFPv,skipped,confidence TENTATIVE
@@ -3042,6 +3169,7 @@ addr,name,result,detail
 0x0035E5D0,GetSoundIdByCueName,skipped,already applied
 0x0035F3C0,CSoundSq_SqCtor,skipped,confidence TENTATIVE
 0x0035F5D0,CSoundSq_SqRegisterClass,skipped,already applied
+0x0035F890,SqPlus_DispatchPmfCall_0035F890,skipped,confidence TENTATIVE
 0x0035FAF0,CSoundSq_SqCtor,skipped,confidence TENTATIVE
 0x0035FD10,CSoundSq_SqSeCall,skipped,already applied
 0x0035FF00,CSoundSq_SqPlayBgm,skipped,already applied
@@ -3061,6 +3189,11 @@ addr,name,result,detail
 0x003647B0,CNutsSce_vfunc00,skipped,already applied
 0x003728B0,CScenarioManager_SqDefaultConstruct,skipped,already applied
 0x00372CC0,CScenarioManager_SqRegisterClass,skipped,already applied
+0x003765C0,CScenarioManager_SqDispatch00377590,skipped,already applied
+0x00376720,CScenarioManager_SqDispatch00377520,skipped,already applied
+0x00376880,CScenarioManager_SqDispatch00377460,skipped,already applied
+0x003769E0,CScenarioManager_SqDispatch003774A0,skipped,already applied
+0x00376B40,SqPlus_DispatchMemberCall_00376B40,skipped,confidence TENTATIVE
 0x00376DA0,CScenarioManager_SqCtor,skipped,confidence TENTATIVE
 0x00377170,RegisterInstanceVariable_CScenarioManager,skipped,confidence TENTATIVE
 0x00377C30,CPlayerSpeedStateCrashWallSlight_vfunc04,skipped,already applied
@@ -3069,6 +3202,7 @@ addr,name,result,detail
 0x003783C0,__ct__16CC_EnemyShotBaseFv,skipped,confidence TENTATIVE
 0x00378480,EnemyShotBase_Destruct,skipped,already applied
 0x00378480,__dt__16CD_EnemyShotBaseFv,skipped,confidence TENTATIVE
+0x00378D00,EnemyShotBase_GetTargetPositionRaised,skipped,already applied
 0x00379180,CVector_Construct63,skipped,already applied
 0x00379180,__ct__13CC_CVector_63FPvPv,skipped,confidence TENTATIVE
 0x003792D0,CEntrance_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -3078,6 +3212,7 @@ addr,name,result,detail
 0x0037A410,CMessage_Destruct117,skipped,no source references it (function outside the in-scope inventory or template only)
 0x0037A480,CMessage_Destruct118,skipped,no source references it (function outside the in-scope inventory or template only)
 0x0037AFC0,CMessage_Destruct119,skipped,no source references it (function outside the in-scope inventory or template only)
+0x0037B6E0,Entrance_CheckTargetsBelowKillHeight,skipped,confidence TENTATIVE
 0x0037BA00,CMessageProcess_MessageCallBase_Destruct249,skipped,no source references it (function outside the in-scope inventory or template only)
 0x0037BA60,CMessageProcess_CMessageCallImp_CEntrance_Message_MsgPlayerHaveDisappeared_vfunc01,skipped,already applied
 0x0037C1E0,EnmBraveHeart_Construct_New,skipped,already applied
@@ -3086,6 +3221,7 @@ addr,name,result,detail
 0x0037C6B0,EnmBraveHeart_Destruct,skipped,already applied
 0x0037D7D0,EnmBraveHeart_vfunc02,skipped,already applied
 0x0037D900,EnmBraveHeart_vfunc03,skipped,already applied
+0x0037F410,EnmBraveHeart_HandleTargetDamageInfo,skipped,confidence TENTATIVE
 0x00380730,CMessageProcess_MessageCallBase_Destruct250,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00380790,CMessageProcess_MessageCallBase_Destruct251,skipped,no source references it (function outside the in-scope inventory or template only)
 0x003807F0,CMessageProcess_MessageCallBase_Destruct252,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -3299,25 +3435,44 @@ addr,name,result,detail
 0x0039BE20,NNOptMotionObject_vfunc01,skipped,already applied
 0x0039C550,NNOptMotionObject_vfunc02,skipped,already applied
 0x0039C7D0,NNOptMotionObject_vfunc03,skipped,already applied
+0x0039EB20,LockOnCursor_UpdateScenes,skipped,confidence TENTATIVE
+0x0039EDA0,CsdDisp_HandleLockonEvent,skipped,already applied
+0x0039F030,CsdDisp_HandleLockonMessage,skipped,confidence TENTATIVE
+0x0039F2E0,AthleticUi_ResetActionScenes,skipped,confidence TENTATIVE
+0x0039F4D0,AthleticUi_ResetQteScenes,skipped,confidence TENTATIVE
+0x0039F920,CockpitHud_ShowQteResult,skipped,confidence TENTATIVE
 0x003A0770,CsdDisp_HandleEvent,skipped,already applied
 0x003A1FF0,CMessage_Destruct131,skipped,no source references it (function outside the in-scope inventory or template only)
 0x003A2060,CockpitHud_HandleMessage,skipped,confidence TENTATIVE
 0x003A3A10,CMessage_Destruct132,skipped,no source references it (function outside the in-scope inventory or template only)
 0x003A3D00,CMessage_Destruct133,skipped,no source references it (function outside the in-scope inventory or template only)
 0x003A3D70,CMessage_Destruct134,skipped,no source references it (function outside the in-scope inventory or template only)
+0x003A3DE0,CockpitHud_PlayVitalMpOpen,skipped,already applied
+0x003A4030,CockpitHud_PlayVitalMpDamage,skipped,already applied
+0x003A4260,Hud_PlayVitalMpBaseEffect,skipped,confidence TENTATIVE
 0x003A48B0,CMessage_Destruct135,skipped,no source references it (function outside the in-scope inventory or template only)
+0x003A4920,RingCounterUi_Init,skipped,confidence TENTATIVE
 0x003A5900,CMessage_Destruct136,skipped,no source references it (function outside the in-scope inventory or template only)
 0x003A5970,CMessage_Destruct137,skipped,no source references it (function outside the in-scope inventory or template only)
 0x003A5B50,CMessage_Destruct138,skipped,no source references it (function outside the in-scope inventory or template only)
+0x003A5CA0,BoostGaugeUi_Init,skipped,confidence TENTATIVE
+0x003A5F80,BgEffect_StartClose,skipped,confidence TENTATIVE
+0x003A60A0,BgEffect_StartOpen,skipped,confidence TENTATIVE
 0x003A64E0,UpdateEvilCountHudScene,skipped,confidence TENTATIVE
+0x003A65B0,Hud_PlayBgEffectIdleOut,skipped,confidence TENTATIVE
 0x003A69E0,CockpitHud_UpdateCountText,skipped,confidence TENTATIVE
 0x003A6E80,CVector_Construct66,skipped,already applied
 0x003A7730,CVector_Destruct76,skipped,already applied
 0x003A8470,CsdDisp_vfunc02,skipped,already applied
+0x003A99D0,CompMsg_UpdateScene,skipped,confidence TENTATIVE
 0x003A9B60,CsdDisp_SelectCounterScene,skipped,confidence TENTATIVE
 0x003A9EC0,LoadCockpitNcpFiles,skipped,confidence TENTATIVE
 0x003AA600,PauseUi_LoadScenes,skipped,confidence TENTATIVE
+0x003AAA20,MissionResult_OpenClearOrFailureScene,skipped,confidence TENTATIVE
+0x003AAAF0,MissionResult_CloseFinishedScenes,skipped,confidence TENTATIVE
+0x003AAC80,Hud_OpenMissionCounterScenes,skipped,confidence TENTATIVE
 0x003AAE40,Hud_PlaySonicCpScenesMotion,skipped,confidence TENTATIVE
+0x003AAF70,Hud_SetupCpBoostScenes,skipped,confidence TENTATIVE
 0x003AB130,Hud_PlayCloseAnimations,skipped,confidence TENTATIVE
 0x003AB390,Hud_CloseScenes,skipped,confidence TENTATIVE
 0x003AB960,OpenHudCounterScenes,skipped,confidence TENTATIVE
@@ -3330,19 +3485,38 @@ addr,name,result,detail
 0x003AD600,UpdateTitleIntroWait,skipped,confidence TENTATIVE
 0x003AD780,SetupTitleCommonScene,skipped,confidence TENTATIVE
 0x003AD850,Title_LoadRegionLogoProject,skipped,confidence TENTATIVE
+0x003ADA30,Title_PlayIndexDecideMotion,skipped,confidence TENTATIVE
 0x003ADC30,LoadTitleCommonArchive,skipped,confidence TENTATIVE
 0x003AE3A0,CsdDisp_UpdateGameOver,skipped,already applied
 0x003AE6E0,Cockpit_SetupGameOverProject,skipped,confidence TENTATIVE
+0x003AE770,CockpitHud_LoadQteScenes,skipped,confidence TENTATIVE
+0x003AEBC0,Cockpit_UpdateMissionCount,skipped,confidence TENTATIVE
+0x003AF8C0,Cockpit_UpdateRecTimeScene,skipped,confidence TENTATIVE
 0x003B07E0,InfoWindow_Open,skipped,confidence TENTATIVE
+0x003B0F00,CockpitHud_Update,skipped,confidence TENTATIVE
+0x003B1420,ActionLink_SetLinkCountLayout,skipped,confidence TENTATIVE
 0x003B1650,Cockpit_SetupLockonProject,skipped,confidence TENTATIVE
+0x003B16F0,ComboCounterUi_UpdateBattleChain,skipped,already applied
 0x003B1990,CMessage_Destruct139,skipped,no source references it (function outside the in-scope inventory or template only)
+0x003B1F00,Qte_PlayEffectAndCountDownScenes,skipped,confidence TENTATIVE
+0x003B2140,CockpitHud_UpdateQteScenes,skipped,confidence TENTATIVE
 0x003B3050,LoadUiInfoWindowProject,skipped,confidence TENTATIVE
 0x003B3F00,CsdDisp_Construct,skipped,already applied
 0x003B3F00,__ct__10CC_CsdDispFPv,skipped,confidence TENTATIVE
 0x003B3F00,__ct__10CC_CsdDispFRC20CO_000E9C70_000E9A10,skipped,confidence TENTATIVE
 0x003B3F00,__ct__10CC_CsdDispFi,skipped,confidence TENTATIVE
 0x003B4060,CsdDisp_Destruct,skipped,already applied
+0x003B4190,RankTimeUi_Init,skipped,confidence TENTATIVE
+0x003B4810,BoostGauge_ApplyDamageLevelScene,skipped,confidence TENTATIVE
+0x003B4930,BoostGauge_SetDamageLevelScene,skipped,confidence TENTATIVE
+0x003B4C50,BoostGauge_ResetCellScenes,skipped,confidence TENTATIVE
+0x003B4E00,BoostGauge_UpdateCellScenes,skipped,confidence TENTATIVE
+0x003B4FE0,CockpitHud_UpdateBoostGauge,skipped,confidence TENTATIVE
 0x003B5FA0,CsdDisp_vfunc03,skipped,already applied
+0x003B6210,CpQteQs_HandleCsdMessage,skipped,confidence TENTATIVE
+0x003B65B0,QteQs_UpdateFade,skipped,confidence TENTATIVE
+0x003B6780,CpQteSlide_HandleCsdMessage,skipped,confidence TENTATIVE
+0x003B6A00,QteSlide_UpdateFade,skipped,confidence TENTATIVE
 0x003B6CA0,CMessageProcess_MessageCallBase_Destruct266,skipped,no source references it (function outside the in-scope inventory or template only)
 0x003B6D00,CMessageProcess_MessageCallBase_Destruct267,skipped,no source references it (function outside the in-scope inventory or template only)
 0x003B6D60,CMessageProcess_MessageCallBase_Destruct268,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -3371,7 +3545,15 @@ addr,name,result,detail
 0x003B7690,CMessage_Destruct140,skipped,no source references it (function outside the in-scope inventory or template only)
 0x003B7CC0,boost_detail_sp_counted_base_Destruct393,skipped,no source references it (function outside the in-scope inventory or template only)
 0x003B7D20,boost_detail_sp_counted_impl_p_Message_MsgGetActionLinkInfo_vfunc01,skipped,already applied
+0x003B7E30,PauseUi_UpdateIndexScenes,skipped,confidence TENTATIVE
+0x003B81C0,PauseMenu_PlayCloseAnims,skipped,already applied
+0x003B83E0,SoPause_PlayDecideScene,skipped,confidence TENTATIVE
+0x003B86C0,PauseMenu_UpdateIndexScenes,skipped,confidence TENTATIVE
 0x003B8840,PauseMenu_ConfirmSelection,skipped,already applied
+0x003B9260,PauseMenu_OpenScenes,skipped,confidence TENTATIVE
+0x003B94B0,PauseMenu_CloseScenes,skipped,confidence TENTATIVE
+0x003B9C30,PauseMenu_UpdateControlInfoSelection,skipped,already applied
+0x003B9EE0,PauseUi_UpdateMainFrame,skipped,confidence TENTATIVE
 0x003BA1F0,CVector_Construct67,skipped,already applied
 0x003BA230,CVector_Destruct77,skipped,no source references it (function outside the in-scope inventory or template only)
 0x003BA230,__dt__13CD_CVector_77Fv,skipped,confidence TENTATIVE
@@ -3401,6 +3583,7 @@ addr,name,result,detail
 0x003C0210,GimEvilShutter_Construct_New,skipped,already applied
 0x003C0260,GimEvilShutter_Construct,skipped,already applied
 0x003C0410,GimEvilShutter_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
+0x003C1F10,GimEvilShutter_HandleGetPosition,skipped,confidence TENTATIVE
 0x003C2150,CMessageProcess_MessageCallBase_Destruct278,skipped,no source references it (function outside the in-scope inventory or template only)
 0x003C21B0,CMessageProcess_MessageCallBase_Destruct279,skipped,no source references it (function outside the in-scope inventory or template only)
 0x003C2210,CMessageProcess_MessageCallBase_Destruct280,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -3420,6 +3603,7 @@ addr,name,result,detail
 0x003C2AF0,GimEvilGroundBox_Construct,skipped,already applied
 0x003C2CC0,GimEvilGroundBox_Destruct,skipped,already applied
 0x003C2FF0,GimEvilGroundBox_vfunc02,skipped,already applied
+0x003C3090,GimEvilGroundBox_CreateHangPaths,skipped,already applied
 0x003C33D0,GimEvilColumn_Construct_New,skipped,already applied
 0x003C3410,GimEvilColumn_Construct,skipped,already applied
 0x003C3500,GimEvilColumn_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -3433,6 +3617,7 @@ addr,name,result,detail
 0x003C4800,GimEvilFieldWall_Construct_New,skipped,already applied
 0x003C4850,GimEvilFieldWall_Construct,skipped,already applied
 0x003C4A10,GimEvilFieldWall_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
+0x003C5A40,GimEvilFieldWall_PushContactedObjects,skipped,already applied
 0x003C6540,Message_MsgGetCenterPosition_MakeSharedPtr,skipped,already applied
 0x003C6660,Message_MsgAddExternalForceReserve_MakeSharedPtr,skipped,already applied
 0x003C67A0,CMessage_Destruct145,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -3447,13 +3632,18 @@ addr,name,result,detail
 0x003C7C80,MAttract_vfunc01,skipped,already applied
 0x003C8190,ModeSwitch_SqCtor,skipped,confidence TENTATIVE
 0x003C8370,ModeSwitch_SqRegisterClass,skipped,already applied
+0x003C86B0,SqPlus_DispatchMemberCall_003C86B0,skipped,confidence TENTATIVE
 0x003C8810,SqPlus_CallFunctionReturningModeSwitch_SqDirectDispatch,skipped,already applied
 0x003C8980,ModeSwitch_SqCtor,skipped,confidence TENTATIVE
 0x003C8B60,SqPlus_CallFunctionReturningModeSwitch,skipped,already applied
 0x003C8E90,CGameSetting_SqCtor,skipped,confidence TENTATIVE
 0x003C9070,CGameSetting_SqRegisterClass,skipped,already applied
+0x003C91F0,SqPlus_DispatchMemberCall_003C91F0,skipped,confidence TENTATIVE
 0x003C9450,CGameSetting_SqCtor,skipped,confidence TENTATIVE
 0x003C96A0,SqRegisterVar_CGameSetting,skipped,confidence TENTATIVE
+0x003C9CB0,BossHud_UpdateHpGaugeBoss,skipped,confidence TENTATIVE
+0x003CA220,BossHud_UpdateHpGaugeBoos,skipped,confidence TENTATIVE
+0x003CBAB0,BossHud_UpdateHpGaugeRobo,skipped,confidence TENTATIVE
 0x003CC280,CSonicEffectBoostOnWater_Construct,skipped,already applied
 0x003CC350,CParticleState_Destruct15,skipped,no source references it (function outside the in-scope inventory or template only)
 0x003CC6A0,CSonicFovAnimPlugin_Construct,skipped,already applied
@@ -3557,6 +3747,7 @@ addr,name,result,detail
 0x003D9F80,GimEvilLever_Construct_New,skipped,already applied
 0x003D9FD0,GimEvilLever_Construct,skipped,already applied
 0x003DA150,GimEvilLever_Destruct,skipped,already applied
+0x003DB690,GimEvilLever_HandleGetPosition,skipped,confidence TENTATIVE
 0x003DB920,CMessageProcess_MessageCallBase_Destruct282,skipped,no source references it (function outside the in-scope inventory or template only)
 0x003DB980,CMessageProcess_MessageCallBase_Destruct283,skipped,no source references it (function outside the in-scope inventory or template only)
 0x003DB9E0,CMessageProcess_MessageCallBase_Destruct284,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -3567,13 +3758,33 @@ addr,name,result,detail
 0x003DD1B0,CSonicEffectWalk_Construct,skipped,already applied
 0x003DD280,CParticleState_Destruct17,skipped,no source references it (function outside the in-scope inventory or template only)
 0x003DD620,UiWorldMap_Setup,skipped,confidence TENTATIVE
+0x003DD8C0,WmWindow_ResetIndexedSceneIdle,skipped,confidence TENTATIVE
+0x003DDC80,WmWindow_UpdateIndexScenes,skipped,confidence TENTATIVE
+0x003DE460,WmWindow_PlayNewIconMoveMotions,skipped,confidence TENTATIVE
+0x003DE940,WmWindow_ScrollIndex,skipped,confidence TENTATIVE
 0x003E0E70,WmWindow_PlayOpenAnims,skipped,confidence TENTATIVE
 0x003E1200,WmWindow_CloseScenes,skipped,confidence TENTATIVE
+0x003E17C0,WmWindow_PlayPageChangeAnims,skipped,confidence TENTATIVE
+0x003E21F0,WmWindow_UpdateSlotScenes,skipped,confidence TENTATIVE
+0x003E2750,WmWindow_UpdateSlotSelect,skipped,confidence TENTATIVE
+0x003E2F70,WmWindow_PlayInfoCloseMotions,skipped,confidence TENTATIVE
+0x003E30C0,MainframeUi_UpdateControlInfo06,skipped,confidence TENTATIVE
+0x003E44E0,UiWorldMap_PlayWinIconScenes,skipped,confidence TENTATIVE
 0x003E4880,UiInfomation_PlayMotion,skipped,confidence TENTATIVE
 0x003E4940,OpenMainframeScene,skipped,confidence TENTATIVE
 0x003E4AA0,UiInfomation_PlaySonicEvilSwitch,skipped,confidence TENTATIVE
 0x003E4B70,Mainframe_PlayAnimation,skipped,already applied
+0x003E4E50,ExtraMenu_UpdateMlIndexSelection,skipped,confidence TENTATIVE
 0x003E5100,ExtraMenu_SwitchMlGallery,skipped,confidence TENTATIVE
+0x003E5AB0,MainframeUi_UpdateArrowButtons,skipped,confidence TENTATIVE
+0x003E60B0,IndexScenes_PlayClose01AndMlOpen01,skipped,confidence TENTATIVE
+0x003E61B0,IndexScenes_PlayOpen02AndMlClose01,skipped,confidence TENTATIVE
+0x003E6A40,MenuArrows_PlayIdleOpenSelect,skipped,confidence TENTATIVE
+0x003E6E90,GalleryScenes_ResetToIdle,skipped,confidence TENTATIVE
+0x003E6FF0,IndexScenes_UpdateNewEntrySelection,skipped,confidence TENTATIVE
+0x003E7110,IndexScenes_PlayOpen,skipped,confidence TENTATIVE
+0x003E7450,IndexScenes_PlayDecide,skipped,confidence TENTATIVE
+0x003E7AE0,IndexScenes_UpdateSelectIdle,skipped,confidence TENTATIVE
 0x003E8840,MainFrameUi_LoadScene,skipped,confidence TENTATIVE
 0x003E88A0,LoadUiUsualProject,skipped,confidence TENTATIVE
 0x003E8900,ExtraMenu_UpdateTopState,skipped,confidence TENTATIVE
@@ -3626,8 +3837,14 @@ addr,name,result,detail
 0x003F3A20,TChipTalk_vfunc02,skipped,already applied
 0x003F3A60,TChipTalk_vfunc03,skipped,already applied
 0x003F4800,LoadStringTripleListFromScript,skipped,confidence TENTATIVE
+0x003F51A0,CpInfoWin_PlayOpen,skipped,confidence TENTATIVE
+0x003F52B0,CpInfoWin_PlayIdle,skipped,confidence TENTATIVE
+0x003F5390,CpInfoWin_PlayClose,skipped,confidence TENTATIVE
+0x003F54C0,TChipTalk_GetInfoWinPosition,skipped,already applied
+0x003F5730,TChipTalk_PlayKeyTalkScene,skipped,already applied
 0x003F5AB0,TChipTalk_Construct_SqConstructor,skipped,confidence TENTATIVE
 0x003F5E70,TChipTalk_SqBindMethods,skipped,already applied
+0x003F69E0,TChipTalk_SqDispatchMethod,skipped,already applied
 0x003F6C40,TChipTalk_SqCtor,skipped,already applied
 0x003F7450,CVector_Construct74,skipped,already applied
 0x003F76C0,CLensFlare_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -3647,6 +3864,8 @@ addr,name,result,detail
 0x003FC190,MovieSubtitle_RequestTimeFile,skipped,already applied
 0x003FC250,CNutsMovie_SqCtor,skipped,already applied
 0x003FC4F0,CNutsMovie_SqRegisterClass,skipped,already applied
+0x003FC7C0,SqPlus_DispatchMemberCall_003FC7C0,skipped,confidence TENTATIVE
+0x003FC920,SqPlus_DispatchMemberCall_003FC920,skipped,confidence TENTATIVE
 0x003FCB80,CScenarioManager_SqCtor,skipped,confidence TENTATIVE
 0x003FCF50,SqRegisterVariable_CNutsMovie,skipped,already applied
 0x003FD2C0,StaticGimSonicSpring_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -3712,6 +3931,7 @@ addr,name,result,detail
 0x00407780,TNPCModel_vfunc03,skipped,already applied
 0x00407C50,TNPCModel_Construct_SqConstructor,skipped,confidence TENTATIVE
 0x004080B0,TNPCModel_SqRegisterClass,skipped,already applied
+0x00408A30,SqPlus_DispatchPmfCall_00408A30,skipped,confidence TENTATIVE
 0x00408C90,TNPCModel_SqCtor,skipped,already applied
 0x00408EE0,TNPCModel_SqSetTextureData,skipped,already applied
 0x00409030,TNPCModel_SqSetMotionData,skipped,already applied
@@ -3722,7 +3942,9 @@ addr,name,result,detail
 0x0040AD20,GimCommonBeltConveyer_Construct_New,skipped,already applied
 0x0040AD70,GimCommonBeltConveyer_Construct,skipped,already applied
 0x0040AF30,GimCommonBeltConveyer_Destruct,skipped,already applied
+0x0040B6D0,GimCommonBeltConveyer_CreateCollision,skipped,already applied
 0x0040C5E0,CMessage_Destruct160,skipped,no source references it (function outside the in-scope inventory or template only)
+0x0040C7A0,GimCommonBeltConveyer_CarryObject,skipped,confidence TENTATIVE
 0x0040D040,MLoad_Destruct,skipped,already applied
 0x0040D150,MLoad_vfunc00,skipped,already applied
 0x0040D5D0,MLoad_vfunc02,skipped,already applied
@@ -3737,12 +3959,15 @@ addr,name,result,detail
 0x0040E310,MSave_vfunc04,skipped,already applied
 0x0040E9E0,CMainSeqManager_SqCtor,skipped,confidence TENTATIVE
 0x0040EC80,CMainSeqManager_SqRegisterClass,skipped,already applied
+0x0040FB10,SqPlus_DispatchMemberCall_0040FB10,skipped,confidence TENTATIVE
+0x0040FC70,SqPlus_DispatchMemberCall_0040FC70,skipped,confidence TENTATIVE
 0x0040FED0,CMainSeqManager_SqCtor,skipped,confidence TENTATIVE
 0x00410710,SqPlus_RegisterInstanceVar_CMainSeqManager,skipped,already applied
 0x00410DF0,GimEvilCrank_Construct_New,skipped,already applied
 0x00410E40,GimEvilCrank_Construct,skipped,already applied
 0x00410FD0,GimEvilCrank_Destruct,skipped,already applied
 0x00411A00,CMessage_Destruct161,skipped,no source references it (function outside the in-scope inventory or template only)
+0x00412720,GimEvilCrank_HandleGetPosition,skipped,confidence TENTATIVE
 0x00412DA0,CMessageProcess_MessageCallBase_Destruct292,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00412E00,CMessageProcess_MessageCallBase_Destruct293,skipped,no source references it (function outside the in-scope inventory or template only)
 0x00412E60,CMessageProcess_MessageCallBase_Destruct294,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -3861,6 +4086,8 @@ addr,name,result,detail
 0x0041F820,GimTriggerPlaneLapTimer_Construct_New_2,skipped,address or name already used in config/symbols.txt
 0x0041F860,GimTriggerPlaneLapTimer_Construct,skipped,already applied
 0x0041F8C0,GimTriggerPlaneLapTimer_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
+0x00420B60,CsdCursor_PlaySelectMotion,skipped,confidence TENTATIVE
+0x00420FA0,StageSelect_ResetEntryScene,skipped,confidence TENTATIVE
 0x00421A30,HitTestSceneRectsAtPoint,skipped,confidence TENTATIVE
 0x00421CD0,CsdScene_HitTestRect,skipped,confidence TENTATIVE
 0x00421F70,CsdCursor_Destruct,skipped,already applied
@@ -3868,6 +4095,7 @@ addr,name,result,detail
 0x00423070,UiMainMenu_Setup,skipped,confidence TENTATIVE
 0x00423140,UiMainMenu_UpdateStageSelectAnims,skipped,confidence TENTATIVE
 0x00423290,MainMenu_UpdateSceneAnimations,skipped,confidence TENTATIVE
+0x00423490,MainMenu_PlayStageSelectDecide,skipped,confidence TENTATIVE
 0x00423600,MainMenu_HandleStageSelectInput,skipped,confidence TENTATIVE
 0x00423C80,MainMenu_PlayCloseAnimations,skipped,confidence TENTATIVE
 0x00423EE0,OpenMainMenuScenes,skipped,confidence TENTATIVE
@@ -3927,6 +4155,7 @@ addr,name,result,detail
 0x0042BD70,GimSonicSpring2_SendSpringImpulse,skipped,already applied
 0x0042C490,clNPCScreenEffect_SqCtor,skipped,already applied
 0x0042C6C0,clNPCScreenEffect_SqRegisterClass,skipped,already applied
+0x0042CA70,clNPCScreenEffect_SqDispatchMethod,skipped,already applied
 0x0042CCD0,clNPCScreenEffect_SqConstructDefault,skipped,confidence TENTATIVE
 0x0042DBC0,CVector_Construct78,skipped,already applied
 0x0042DBC0,__ct__13CC_CVector_78Fv,skipped,confidence TENTATIVE
@@ -3972,11 +4201,13 @@ addr,name,result,detail
 0x00436310,CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgGetExternalTakeOnInfo_vfunc01,skipped,already applied
 0x00436700,clNPCTalk_SqCtor,skipped,confidence TENTATIVE
 0x004369A0,clNPCTalk_SqRegisterClass,skipped,already applied
+0x00439030,clNPCTalk_SqDispatchMethod,skipped,already applied
 0x00439220,clNPCTalk_RegisterClassType,skipped,already applied
 0x00439330,clNPCTalk_SqCtor,skipped,confidence TENTATIVE
 0x0043A020,clNPCTalk_SqLoadTalkPack,skipped,already applied
 0x0043B4C0,clNPCBg_SqCtor,skipped,confidence TENTATIVE
 0x0043B870,clNPCBg_SqRegisterClass,skipped,already applied
+0x0043BDE0,clNPCBg_SqDispatchMethod,skipped,already applied
 0x0043BFD0,clNPCBg_RegisterClassType,skipped,already applied
 0x0043C0E0,clNPCBg_SqCtor,skipped,confidence TENTATIVE
 0x0043D6D0,CVector_Construct81,skipped,already applied
@@ -3999,7 +4230,15 @@ addr,name,result,detail
 0x00442400,CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgExternalTakeExit_vfunc01,skipped,already applied
 0x00442450,CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetExternalTakeOnInfo_vfunc01,skipped,already applied
 0x00442980,CtrlInfo_AdvancePage,skipped,confidence TENTATIVE
+0x004432B0,StageStart_SetupStartMsgScene,skipped,confidence TENTATIVE
+0x004435C0,McpStart_PlayOpenScenes,skipped,confidence TENTATIVE
 0x00443990,BossStartUi_OpenBossName,skipped,confidence TENTATIVE
+0x00443E50,CockpitHud_UpdateStartScenes,skipped,confidence TENTATIVE
+0x004443E0,BossStartUi_PlayCloseMotions,skipped,confidence TENTATIVE
+0x00444530,StageStartUi_CloseScene,skipped,confidence TENTATIVE
+0x00444960,CockpitHud_StartCountdown,skipped,confidence TENTATIVE
+0x00444BD0,Hud_PlaySonicCountdownScenes,skipped,confidence TENTATIVE
+0x00444F40,StageStartUi_LoadScene,skipped,confidence TENTATIVE
 0x004450E0,LoadUiPlayDayNightScene,skipped,confidence TENTATIVE
 0x00446430,CVector_Destruct85,skipped,already applied
 0x00446430,__dt__13CD_CVector_85Fv,skipped,confidence TENTATIVE
@@ -4065,10 +4304,12 @@ addr,name,result,detail
 0x00452680,UiSoPadSelect_RefreshHighlight,skipped,confidence TENTATIVE
 0x00452780,OptionMenu_OpenSoundItems,skipped,confidence TENTATIVE
 0x00452AC0,LanguageVoiceSelect_UpdateWindowAnim,skipped,confidence TENTATIVE
+0x00452C90,UiSoMainframe_HandleDecideInput,skipped,confidence TENTATIVE
 0x00453450,UiSoMainframe_UpdateOpening,skipped,confidence TENTATIVE
 0x00453DA0,UpdateOptionMenu,skipped,confidence TENTATIVE
 0x00453FE0,UpdateLanguageVoiceSelectWindow,skipped,confidence TENTATIVE
 0x00454B60,UpdateOptionItemSelectAnim,skipped,confidence TENTATIVE
+0x00454CF0,UiSoMainframe_PlayIndexSelectMotions,skipped,confidence TENTATIVE
 0x00454EC0,UiSoMainframe_ApplyAllTexts,skipped,confidence TENTATIVE
 0x004552C0,OptionMenu_ApplyLanguageSelection,skipped,confidence TENTATIVE
 0x004557E0,OptionMenu_ApplyVoiceSelection,skipped,confidence TENTATIVE
@@ -4076,11 +4317,23 @@ addr,name,result,detail
 0x00455E00,UiSoMainframe_ApplyPadSetting,skipped,confidence TENTATIVE
 0x00455FB0,Mainframe_UpdateButtonIcons,skipped,confidence TENTATIVE
 0x00456100,UiSoMainframe_ApplyOkBackSelectTexts,skipped,confidence TENTATIVE
+0x00457AE0,StatusGaugeUi_LoadProject,skipped,confidence TENTATIVE
 0x00457D10,StatusGaugeUi_ResetScenes,skipped,confidence TENTATIVE
+0x00458190,SkillGet_SetupScene,skipped,confidence TENTATIVE
+0x00459360,StatusGaugeUi_MoveSelectionUp,skipped,confidence TENTATIVE
+0x00459740,StatusGaugeUi_MoveSelectionDown,skipped,confidence TENTATIVE
+0x00459A80,StatusGaugeUi_HandleMoveInput,skipped,confidence TENTATIVE
+0x00459FC0,MoveUpDownScenes_PlayIdle,skipped,already applied
+0x0045A1D0,RankStatus_PlayUnlockOrRankUpScene,skipped,confidence TENTATIVE
+0x0045AFE0,StatusGaugeUi_UpdateUnlockItems,skipped,confidence TENTATIVE
 0x0045BA60,UpdateSkillGetPowerUpCsd,skipped,confidence TENTATIVE
+0x0045C520,CtrlInfoWindow_PlayTitleScenes,skipped,confidence TENTATIVE
+0x0045CED0,RankGauge_PlayMoveUpDownIdle,skipped,confidence TENTATIVE
+0x0045D080,StatusGaugeUi_Update,skipped,confidence TENTATIVE
 0x0045E370,GimEvilNeedleCommon_Construct,skipped,already applied
 0x0045E370,__ct__22CC_GimEvilNeedleCommonFv,skipped,confidence TENTATIVE
 0x0045E500,GimEvilNeedleCommon_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
+0x0045EA30,GimEvilNeedle_Update,skipped,confidence TENTATIVE
 0x0045F210,GimEvilNeedle_Construct_New,skipped,already applied
 0x0045F260,GimEvilNeedle_Construct,skipped,already applied
 0x0045F260,__ct__16CC_GimEvilNeedleFP1L,skipped,confidence TENTATIVE
@@ -4112,6 +4365,7 @@ addr,name,result,detail
 0x00462160,CsdNowLoading_Construct,skipped,already applied
 0x004622E0,CsdNowLoading_Destruct,skipped,already applied
 0x004624B0,UiUsual_SetupLoadingScene,skipped,confidence TENTATIVE
+0x00462610,StaticSe_LoadBankStep,skipped,confidence TENTATIVE
 0x00462D20,Mainframe_PlayOpenAnimation,skipped,confidence TENTATIVE
 0x00462E40,UiMainframe_PlayCloseAnim,skipped,confidence TENTATIVE
 0x00463020,LoadingScene_SetFlag,skipped,confidence TENTATIVE
@@ -4149,15 +4403,32 @@ addr,name,result,detail
 0x00467FB0,UiInfomation_SetMedalCountText,skipped,confidence TENTATIVE
 0x00468040,UiInfomation_SetSonicText,skipped,confidence TENTATIVE
 0x00468130,CapitalUi_SetAreaSceneName,skipped,confidence TENTATIVE
+0x00468560,AreaSelectUi_OpenEntranceArea,skipped,confidence TENTATIVE
+0x00468700,AreaSelectUi_OpenEggmanArea,skipped,confidence TENTATIVE
+0x004688A0,CapitalUi_PlayLaboOpen,skipped,confidence TENTATIVE
 0x00468C30,UiCapTime_LoadAndOpen,skipped,confidence TENTATIVE
+0x00469360,AreaSelect_UpdateEntScene,skipped,confidence TENTATIVE
+0x00469500,AreaSelect_UpdateLaboScene,skipped,confidence TENTATIVE
+0x004696C0,AreaSelect_UpdateEggScene,skipped,confidence TENTATIVE
 0x00469880,UiCapTime_PlayDayNightOpen,skipped,confidence TENTATIVE
+0x00469B70,AreaSelect_UpdateAreaLetterScenes,skipped,confidence TENTATIVE
 0x00469E50,UiCapTime_PlayDayNightOpen,skipped,confidence TENTATIVE
+0x00469F60,UiCapTime_PlayAreaLaboAnim,skipped,already applied
+0x0046A0B0,UiCapTime_PlayAreaEggAnim,skipped,already applied
+0x0046A200,UiCapTime_PlayAreaEntAnim,skipped,already applied
+0x0046A360,AreaSelectUi_UpdateAreaButtons,skipped,confidence TENTATIVE
+0x0046A5B0,ExtraMenu_SetupAreaSelectScenes,skipped,confidence TENTATIVE
+0x0046B1C0,UiCapTime_PlayAreaDecideAnim,skipped,confidence TENTATIVE
+0x0046B420,AreaSelectUi_SetupDayNightIcons,skipped,confidence TENTATIVE
 0x0046B630,PlayCloseOnAreaScenes,skipped,confidence TENTATIVE
 0x0046BE50,UiCapTime_Setup,skipped,confidence TENTATIVE
 0x0046C2B0,UiCapTime_Open,skipped,confidence TENTATIVE
 0x0046C890,WaitMainframeCloseThenChangeMode,skipped,confidence TENTATIVE
+0x0046CA90,UiBootMenuPs2_HandleBackInput,skipped,confidence TENTATIVE
 0x0046CC50,UiBootMenuPs2_Update,skipped,confidence TENTATIVE
 0x0046DAD0,UiCapTime_CheckDayNightTransitionEnd,skipped,confidence TENTATIVE
+0x0046DD20,UiBootMenuPs2_UpdateItemAnims,skipped,confidence TENTATIVE
+0x0046E0E0,ExtraMenu_UpdateAreaDayNightScenes,skipped,confidence TENTATIVE
 0x0046E750,UiMainframe_UpdateSonicEvilSwitch,skipped,confidence TENTATIVE
 0x0046EA20,SetMainframeHeadlineText,skipped,confidence TENTATIVE
 0x0046EDC0,ExtraMenu_UpdateTimeState,skipped,confidence TENTATIVE
@@ -4166,6 +4437,7 @@ addr,name,result,detail
 0x0046FBC0,__ct__13CC_CVector_83Fv,skipped,confidence TENTATIVE
 0x0046FC20,CSonicStateHangOnFerrisWheel_Enter,skipped,confidence TENTATIVE
 0x0046FEB0,CSonicStateHangOnFerrisWheel_Update,skipped,confidence TENTATIVE
+0x00470550,GimSonicShrineRobo_CreateStates,skipped,already applied
 0x00472010,GimSonicShrineRobo_CStateIdle_MakeSharedPtr_MakeFunction0,skipped,already applied
 0x004720A0,GimSonicShrineRobo_CStateIdle_MakeSharedPtr,skipped,already applied
 0x00472190,GimSonicShrineRobo_CStateAttack_MakeSharedPtr_MakeFunction0,skipped,already applied
@@ -4214,10 +4486,24 @@ addr,name,result,detail
 0x00477630,CMessageProcess_CMessageCallImp_GimSonicShrineRobo_Message_MsgHitEventCollision_vfunc01,skipped,already applied
 0x00477680,CMessageProcess_CMessageCallImp_GimSonicShrineRobo_Message_MsgDamage_vfunc01,skipped,already applied
 0x00477810,QteBase_UpdateScene,skipped,confidence TENTATIVE
+0x00477E60,CapTalkSelectUi_OpenScenes,skipped,confidence TENTATIVE
+0x004780B0,QteBase_PlayClearStepMotions,skipped,confidence TENTATIVE
+0x004782B0,QteBase_PlayEffectClearMotions,skipped,confidence TENTATIVE
+0x00478420,QteBase_PlayMissMotions,skipped,confidence TENTATIVE
 0x00478610,TTalkQTE_Construct,skipped,already applied
 0x00478900,TTalkQTE_Destruct,skipped,already applied
+0x0047A040,EvCapTalkBgObi_PlayIdle,skipped,confidence TENTATIVE
+0x0047A100,EvCapTalkBgObi_PlayOpen,skipped,confidence TENTATIVE
+0x0047A170,EvCapTalkBgObi_PlayClose,skipped,confidence TENTATIVE
+0x0047A450,EvNpcTalkL_PlayIdle,skipped,confidence TENTATIVE
+0x0047A510,EvNpcTalkL_PlayOpen,skipped,confidence TENTATIVE
+0x0047A580,EvNpcTalkL_PlayClose,skipped,confidence TENTATIVE
+0x0047B050,TTalkQTE_UpdateQteScenes,skipped,confidence TENTATIVE
+0x0047B4A0,CapTalkSelectUi_Init,skipped,confidence TENTATIVE
+0x0047B8F0,Hud_PlayDamageEffectScenes,skipped,confidence TENTATIVE
 0x0047B9A0,TTalkQTE_Construct_SqConstructor,skipped,confidence TENTATIVE
 0x0047C0C0,TTalkQTE_SqRegisterClass,skipped,already applied
+0x0047CA40,SqPlus_DispatchPmfCall_0047CA40,skipped,confidence TENTATIVE
 0x0047CCA0,TTalkQTE_SqCtor,skipped,already applied
 0x0047D080,TTalkQTE_SQ_SetBaseData,skipped,already applied
 0x0047D310,TTalkQTE_SqSetQteData,skipped,already applied
@@ -4242,6 +4528,7 @@ addr,name,result,detail
 0x0047F8D0,GimEvilElevator_Construct_New,skipped,already applied
 0x0047F920,GimEvilElevator_Construct,skipped,already applied
 0x0047FA90,GimEvilElevator_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
+0x00480210,GimEvilElevator_UpdateCarryState,skipped,confidence TENTATIVE
 0x00480C10,MSaveMain_Construct,skipped,already applied
 0x00480C10,__ct__12CC_MSaveMainFv,skipped,confidence TENTATIVE
 0x00480CE0,MSaveMain_Destruct,skipped,already applied
@@ -4491,6 +4778,7 @@ addr,name,result,detail
 0x004A58F0,EnmDarkGaiaFlyingHand_Destruct,skipped,already applied
 0x004A5D20,EnmDarkGaiaFlyingHand_vfunc02,skipped,already applied
 0x004A5E50,EnmDarkGaiaFlyingHand_vfunc03,skipped,already applied
+0x004A6440,EnmDarkGaiaFlyingHand_CreateTriggerShapes,skipped,already applied
 0x004A75C0,CMessageProcess_MessageCallBase_Destruct364,skipped,no source references it (function outside the in-scope inventory or template only)
 0x004A7620,CMessageProcess_CMessageCallImp_EnmDarkGaiaFlyingHand_Message_MsgHitEventCollision_vfunc01,skipped,already applied
 0x004A7800,EnmDarkGaiaFlyingHand_CStateStandby_MakeSharedPtr_MakeFunction0,skipped,already applied
@@ -4515,6 +4803,7 @@ addr,name,result,detail
 0x004A8630,GimSonicDGFeeler_Destruct,skipped,already applied
 0x004A8780,GimSonicDGFeeler_vfunc02,skipped,already applied
 0x004A8830,GimSonicDGFeeler_vfunc03,skipped,already applied
+0x004A8910,GimSonicDGFeeler_CreateCollision,skipped,already applied
 0x004A8C20,CMessageProcess_MessageCallBase_Destruct365,skipped,no source references it (function outside the in-scope inventory or template only)
 0x004A8C80,CMessageProcess_CMessageCallImp_GimSonicDGFeeler_Message_MsgHitEventCollision_vfunc01,skipped,already applied
 0x004A8D70,GimTriggerSolidQTE_Construct_New,skipped,already applied
@@ -4532,15 +4821,24 @@ addr,name,result,detail
 0x004A9990,ClearResult_Construct,skipped,confidence TENTATIVE
 0x004A9F20,UpdateMedalListScreen,skipped,confidence TENTATIVE
 0x004AB6B0,MedalList_UpdatePanelsAndArrows,skipped,confidence TENTATIVE
+0x004ABC90,PanelItem_PlayOpenAndSelIdle,skipped,confidence TENTATIVE
 0x004ADE70,ClearResult_TCSDDraw_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x004AE470,MGalleryTop_Destruct,skipped,already applied
 0x004AE8C0,MGalleryTop_vfunc00,skipped,already applied
 0x004AE8F0,MGalleryTop_vfunc01,skipped,already applied
+0x004AF880,MediaViewer_OpenBaseScenes,skipped,already applied
 0x004B1680,MenuArrows_HandlePadInput,skipped,confidence TENTATIVE
+0x004B3C40,ArrowRight_UpdateScene,skipped,confidence TENTATIVE
+0x004B3D90,ArrowLeft_UpdateScene,skipped,confidence TENTATIVE
 0x004B3EE0,MenuArrows_UpdateAnim,skipped,confidence TENTATIVE
+0x004B44B0,MenuArrows_UpdateDecideAnim,skipped,confidence TENTATIVE
 0x004B58F0,MediaViewer_OpenMenuIcons,skipped,confidence TENTATIVE
 0x004B59B0,MediaViewer_UpdateMenuIcons,skipped,confidence TENTATIVE
 0x004B6000,MediaViewer_UpdateItemImages,skipped,confidence TENTATIVE
+0x004B6C70,MediaViewer_NextItemPage,skipped,already applied
+0x004B70B0,MediaViewer_PrevItemPage,skipped,already applied
+0x004B74F0,MediaViewer_SelectCategory,skipped,confidence TENTATIVE
+0x004B7C60,MediaViewer_UpdateItemPageChange,skipped,confidence TENTATIVE
 0x004B8240,UiMvBgm_Setup,skipped,confidence TENTATIVE
 0x004B86A0,UiMediaViewerBgm_UpdatePlayingAnime,skipped,confidence TENTATIVE
 0x004B8AB0,MediaViewer_UpdatePlayingAnime,skipped,confidence TENTATIVE
@@ -4550,14 +4848,19 @@ addr,name,result,detail
 0x004BB5A0,UiMediaViewerBgm_Setup,skipped,confidence TENTATIVE
 0x004BC160,UiMediaViewerDoc_Setup,skipped,confidence TENTATIVE
 0x004BC870,MediaViewer_Update,skipped,confidence TENTATIVE
+0x004BD220,MediaViewer_UpdateDocWindow,skipped,confidence TENTATIVE
 0x004BDA60,TSoundGallery_Destruct,skipped,already applied
 0x004BE090,TTextGallery_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x004BE470,CautionWindowUi_LoadScene,skipped,confidence TENTATIVE
+0x004BE6F0,CautionWindowUi_Update,skipped,confidence TENTATIVE
+0x004BEE40,LoadingUi_PlayCautionWindowScenes,skipped,confidence TENTATIVE
 0x004BF290,GimEntrDoor_Construct_New,skipped,already applied
 0x004BF2E0,GimEntrDoor_Construct,skipped,already applied
 0x004BF2E0,__ct__14CC_GimEntrDoorFPv,skipped,confidence TENTATIVE
 0x004BF460,GimEntrDoor_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x004C1300,UiNextStg_Setup,skipped,confidence TENTATIVE
+0x004C1690,UiNextStg_UpdateSelectionAnim,skipped,confidence TENTATIVE
+0x004C1B60,UiNextStg_HandleDecideInput,skipped,confidence TENTATIVE
 0x004C2590,CParticleState_Destruct20,skipped,no source references it (function outside the in-scope inventory or template only)
 0x004C2690,GimCommonFieldWall_Construct_New,skipped,already applied
 0x004C26E0,GimCommonFieldWall_Construct,skipped,already applied
@@ -4576,6 +4879,7 @@ addr,name,result,detail
 0x004C7190,GimEntrLight2_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x004C7F60,CVector_Construct87,skipped,no source references it (function outside the in-scope inventory or template only)
 0x004C7F60,__ct__13CC_CVector_87Fv,skipped,confidence TENTATIVE
+0x004C83B0,FlyAttack_Update,skipped,already applied
 0x004C8AD0,GimRingGenerator3_Construct_New,skipped,already applied
 0x004C8B20,GimRingGenerator3_Construct,skipped,already applied
 0x004C8B20,__ct__20CC_GimRingGenerator3FP7L4C8A70,skipped,confidence TENTATIVE
@@ -4610,6 +4914,7 @@ addr,name,result,detail
 0x004CF120,__ct__13CC_GimEvilBoxFRC9W13Desc34,skipped,confidence TENTATIVE
 0x004CF500,GimEvilBox_Destruct,skipped,already applied
 0x004D0FF0,GimEvilBox_HandleDamage,skipped,confidence TENTATIVE
+0x004D1A10,GimEvilBox_StateProc_004D1A10,skipped,confidence TENTATIVE
 0x004D22C0,CMessageProcess_MessageCallBase_Destruct366,skipped,no source references it (function outside the in-scope inventory or template only)
 0x004D2320,CMessageProcess_MessageCallBase_Destruct367,skipped,no source references it (function outside the in-scope inventory or template only)
 0x004D2380,CMessageProcess_MessageCallBase_Destruct368,skipped,no source references it (function outside the in-scope inventory or template only)
@@ -4702,6 +5007,7 @@ addr,name,result,detail
 0x004DB530,CVector_Construct90,skipped,already applied
 0x004DB530,__ct__13CC_CVector_90Fv,skipped,confidence TENTATIVE
 0x004DBC00,CSonicStateAirBoostLinear_vfunc06,skipped,already applied
+0x004DBEA0,CSonicStateAirBoostLinear_CStateBegin_vfunc07,skipped,already applied
 0x004DC2B0,CMessage_Destruct177,skipped,no source references it (function outside the in-scope inventory or template only)
 0x004DC320,CVector_Destruct90,skipped,no source references it (function outside the in-scope inventory or template only)
 0x004DC3B0,CSonicStateAirBoostLinear_func_004DC3B0,skipped,confidence TENTATIVE
@@ -4760,10 +5066,18 @@ addr,name,result,detail
 0x004E6DE0,CVector_Construct95,skipped,already applied
 0x004E6E80,CVector_Destruct95,skipped,already applied
 0x004E6E80,__dt__13CD_CVector_95Fv,skipped,confidence TENTATIVE
+0x004E8F50,WorldMap_UpdateMapDirInput,skipped,confidence TENTATIVE
+0x004E98E0,Menu_UpdateArrowHoverSelection,skipped,confidence TENTATIVE
+0x004E9A60,WorldMapUi_GetSelectedAreaIndex,skipped,confidence TENTATIVE
 0x004E9F70,LoadWorldMapEarthModels,skipped,confidence TENTATIVE
 0x004EA370,TornadoModel_Load,skipped,confidence TENTATIVE
 0x004EAEC0,WorldControlUi_Load,skipped,confidence TENTATIVE
+0x004EC180,MenuArrows_PlayOpen,skipped,confidence TENTATIVE
+0x004EC280,MenuArrows_PlayIdleScenes,skipped,confidence TENTATIVE
+0x004EC380,MenuArrows_PlayCloseScenes,skipped,confidence TENTATIVE
+0x004EC570,WorldMapUi_InitAreaImages,skipped,confidence TENTATIVE
 0x004EE9C0,Menu_UpdateArrowSelection,skipped,confidence TENTATIVE
+0x004EF440,WorldMapUi_UpdateAreaSelection,skipped,confidence TENTATIVE
 0x004F0240,BootMenuUi_Proc,skipped,confidence TENTATIVE
 0x004F1860,WorldMap_UpdateSequence,skipped,confidence TENTATIVE
 0x004F24B0,TWorld_Construct,skipped,already applied
@@ -4802,6 +5116,7 @@ addr,name,result,detail
 0x004F61D0,GimCommonIFPlayCollision_Destruct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x004F6390,CSDLIB_CTexListPS2_Construct,skipped,already applied
 0x004F67D0,CSDLIB_CTexListPS2_Construct2,skipped,already applied
+0x004F6970,CSDLIB_RCPtr_CSDLIB_CTexList_CreateTexListPS2,skipped,already applied
 0x004F6C80,CSDLIB_CReadFileDefaultPS2_Destruct,skipped,already applied
 0x004F6D00,CSDLIB_CMemoryAlloc_Destruct3,skipped,already applied
 0x004F6D60,CSDLIB_CPlatform_Construct2,skipped,already applied
@@ -4840,8 +5155,22 @@ addr,name,result,detail
 0x005098B0,CSwapTexList_Construct,skipped,already applied
 0x005098F0,CSwapTexList_Construct2,skipped,already applied
 0x00509950,CSwapTexList_Destruct,skipped,already applied
+0x0050A290,Mainframe_BeginOpen,skipped,confidence TENTATIVE
 0x0050A5C0,FileSelect_LoadUiProject,skipped,confidence TENTATIVE
 0x0050CB80,FileSelect_UpdateSlotSelect,skipped,confidence TENTATIVE
+0x0050E670,FileSelect_SetupMessageWindowPs2,skipped,confidence TENTATIVE
+0x0050E840,FileSelect_SetupSlotListScenes,skipped,confidence TENTATIVE
+0x0050F2C0,FileSelect_SetupMessageWindowStoreSlot,skipped,confidence TENTATIVE
+0x0050F4A0,FileSelect_SetupMessageWindow,skipped,confidence TENTATIVE
+0x00511F80,FileSelect_PlaySlotMoveUpAnim,skipped,confidence TENTATIVE
+0x00512310,FileSelect_PlaySlotMoveDownAnim,skipped,confidence TENTATIVE
+0x00513250,FileSelect_UpdateWindowSelectMotions,skipped,confidence TENTATIVE
+0x005133C0,FileSelect_UpdateNamedItemSelectMotions,skipped,confidence TENTATIVE
+0x00513580,FileSelect_UpdateItemSelectMotions,skipped,already applied
+0x00513D10,FileSelect_UpdateScrollBarNodes,skipped,confidence TENTATIVE
+0x00514070,FileSelect_SetupSlotHitAreas,skipped,confidence TENTATIVE
+0x00514830,DefaultIcon_LoadTextures,skipped,confidence TENTATIVE
+0x00514FD0,SaveSlot_GetMiiPos,skipped,confidence TENTATIVE
 0x005182E0,Matrix44_Copy,skipped,confidence TENTATIVE
 0x005184C0,Matrix4_Multiply,skipped,already applied
 0x005214A0,NnLibrary_Initialize,skipped,already applied
@@ -5522,7 +5851,7 @@ addr,name,result,detail
 0x005CFC30,hkBaseObject_Construct203,skipped,no source references it (function outside the in-scope inventory or template only)
 0x005CFCD0,hkBaseObject_Construct204,skipped,no source references it (function outside the in-scope inventory or template only)
 0x005CFD70,hkBaseObject_Construct205,skipped,no source references it (function outside the in-scope inventory or template only)
-0x005CFF90,hkBaseObject_Construct206,skipped,no source references it (function outside the in-scope inventory or template only)
+0x005CFF90,hkBaseObject_Construct206,skipped,already applied
 0x005D0030,hkBaseObject_Construct207,skipped,no source references it (function outside the in-scope inventory or template only)
 0x005D00B0,hkBaseObject_Construct208,skipped,no source references it (function outside the in-scope inventory or template only)
 0x005D01C0,hkpFakeRigidBodyDeactivator_Destruct,skipped,already applied
@@ -5753,6 +6082,7 @@ addr,name,result,detail
 0x0068F1D0,__ct__21CC_CChangeProgressiveFv,skipped,confidence TENTATIVE
 0x0068F210,IChangeScreen_Destruct2,skipped,already applied
 0x0068F3F0,BootMenuFlow_UpdateLoadPhase,skipped,confidence TENTATIVE
+0x0068F940,BootMenuFlow_UpdatePhase2,skipped,confidence TENTATIVE
 0x006904B0,CChangePAL_NTSC_Construct,skipped,no source references it (function outside the in-scope inventory or template only)
 0x006904B0,__ct__18CC_CChangePAL_NTSCFv,skipped,confidence TENTATIVE
 0x006904F0,IChangeScreen_Destruct3,skipped,already applied
@@ -5899,8 +6229,11 @@ addr,name,result,detail
 0x008D2710,CMessage_Destruct_ENM_DAY,skipped,overlay function
 0x008D28E0,CMessage_Destruct2_ENM_DAY,skipped,overlay function
 0x008D2940,CMessage_Destruct3_ENM_DAY,skipped,overlay function
+0x008D29D0,Message_MsgAddExternalForceReserve_ENM_DAY_MakeSharedPtr_ENM_DAY,skipped,overlay function
 0x008D2B10,CMessage_Destruct4_ENM_DAY,skipped,overlay function
+0x008D2BA0,Message_MsgActionChain_ENM_DAY_MakeSharedPtr_ENM_DAY,skipped,overlay function
 0x008D2CF0,CMessage_Destruct5_ENM_DAY,skipped,overlay function
+0x008D2D60,Message_MsgDamage_ENM_DAY_MakeSharedPtr_ENM_DAY,skipped,overlay function
 0x008D2F10,CMessage_Destruct6_ENM_DAY,skipped,overlay function
 0x008D3000,basic_string,skipped,confidence TENTATIVE
 0x008D4360,boost_detail_sp_counted_base_Destruct2_ENM_DAY,skipped,overlay function
@@ -5962,6 +6295,7 @@ addr,name,result,detail
 0x008D66F0,CMessageProcess_CMessageCallImp_EnmNightmare_Message_MsgDamage_vfunc01_ENM_NIGH,skipped,overlay function
 0x008D6740,boost_detail_sp_counted_impl_p_CPlayerDrawShadow_vfunc01_ENM_NIGH,skipped,overlay function
 0x008D6750,boost_detail_sp_counted_impl_p_CPlayerDrawShadow_vfunc03_ENM_NIGH,skipped,overlay function
+0x008D67F0,Message_MsgGetDamageInfo_ENM_NIGH_MakeSharedPtr_ENM_NIGH,skipped,overlay function
 0x008D6910,CMessage_Destruct_ENM_NIGH,skipped,overlay function
 0x008D6970,CMessage_Destruct2_ENM_NIGH,skipped,overlay function
 0x008D69C0,CMessage_Destruct3_ENM_NIGH,skipped,overlay function
@@ -5969,6 +6303,7 @@ addr,name,result,detail
 0x008D6BB0,CMessage_Destruct4_ENM_NIGH,skipped,overlay function
 0x008D6C60,EnmAirCannon_vfunc05_ENM_DAY,skipped,overlay function
 0x008D6D90,CMessage_Destruct5_ENM_NIGH,skipped,overlay function
+0x008D6E20,Message_MsgDamage_ENM_NIGH_MakeSharedPtr_ENM_NIGH,skipped,overlay function
 0x008D6FD0,CMessage_Destruct6_ENM_NIGH,skipped,overlay function
 0x008D70C0,basic_string,skipped,confidence TENTATIVE
 0x008D70E0,EnmAirCannon_CAirCannonParam_vfunc00_ENM_DAY,skipped,overlay function
@@ -5978,6 +6313,7 @@ addr,name,result,detail
 0x008D7220,CMessageProcess_CMessageCallImp_EnmAirCannon_Message_MsgGetHomingAttackPosition_vfunc01_ENM_DAY,skipped,overlay function
 0x008D7270,CMessageProcess_CMessageCallImp_EnmAirCannon_Message_MsgGetHomingAttackPriority_vfunc01_ENM_DAY,skipped,overlay function
 0x008D72C0,CMessageProcess_CMessageCallImp_EnmAirCannon_Message_MsgDamage_vfunc01_ENM_DAY,skipped,overlay function
+0x008D7310,Message_MsgGetPosition_ENM_DAY_MakeSharedPtr_ENM_DAY,skipped,overlay function
 0x008D7430,CMessage_Destruct7_ENM_DAY,skipped,overlay function
 0x008D74A0,boost_detail_sp_counted_base_Destruct6_ENM_DAY,skipped,overlay function
 0x008D7500,boost_detail_sp_counted_impl_p_Message_MsgGetPosition_vfunc01_ENM_DAY,skipped,overlay function
@@ -6023,7 +6359,9 @@ addr,name,result,detail
 0x008D9790,CStateAttack_vfunc02_ENM_NIGH,skipped,overlay function
 0x008D97A0,CStateDamage_vfunc00_ENM_NIGH,skipped,overlay function
 0x008D9BC0,CStateDamage_vfunc01_ENM_NIGH,skipped,overlay function
+0x008D9CA0,Message_MsgIsPlayerDamaging_ENM_DAY_MakeSharedPtr_ENM_DAY,skipped,overlay function
 0x008D9DB0,CMessage_Destruct8_ENM_DAY,skipped,overlay function
+0x008D9E20,Message_MsgGetVelocity_ENM_DAY_MakeSharedPtr_ENM_DAY,skipped,overlay function
 0x008D9F40,CMessage_Destruct9_ENM_DAY,skipped,overlay function
 0x008D9FB0,boost_detail_sp_counted_base_Destruct7_ENM_DAY,skipped,overlay function
 0x008DA010,boost_detail_sp_counted_base_Destruct8_ENM_DAY,skipped,overlay function
@@ -6034,7 +6372,6 @@ addr,name,result,detail
 0x008DA160,CStateDamage_vfunc02_ENM_NIGH,skipped,overlay function
 0x008DA170,CStatePiyori_vfunc00_ENM_NIGH,skipped,overlay function
 0x008DA210,CStatePiyori_vfunc01_ENM_NIGH,skipped,overlay function
-0x008DA220,CMessageProcess_CMessageCallImp_EnmAirCannonShot_Message_MsgHitEventCollision_NewAndRegister_ENM_DAY,skipped,confidence TENTATIVE
 0x008DA2C0,EnmAirCannonShot_Construct_ENM_DAY,skipped,overlay function
 0x008DA460,CStatePiyori_vfunc02_ENM_NIGH,skipped,overlay function
 0x008DA540,CStateJoy_vfunc00_ENM_NIGH,skipped,overlay function
@@ -6075,7 +6412,6 @@ addr,name,result,detail
 0x008DBBB0,EnmEggTyphoonCyclone_vfunc07_ENM_DAY,skipped,overlay function
 0x008DBBC0,CStateReleased_vfunc01_ENM_NIGH,skipped,overlay function
 0x008DBC40,EnmEggTyphoonCyclone_vfunc08_ENM_DAY,skipped,overlay function
-0x008DBCA0,CMessageProcess_CMessageCallImp_EnmEggTyphoonCyclone_Message_MsgDamage_NewAndRegister_ENM_DAY,skipped,confidence TENTATIVE
 0x008DBE60,EnmEggTyphoonCyclone_Construct_ENM_DAY,skipped,overlay function
 0x008DC030,EnmEggTyphoonCyclone_Destruct_ENM_DAY,skipped,overlay function
 0x008DC3B0,CStateReleased_vfunc02_ENM_NIGH,skipped,overlay function
@@ -6092,7 +6428,6 @@ addr,name,result,detail
 0x008DC740,CStateOrder_vfunc02_ENM_NIGH,skipped,overlay function
 0x008DC780,CStateEscape_vfunc00_ENM_NIGH,skipped,overlay function
 0x008DC7E0,CStateEscape_vfunc01_ENM_NIGH,skipped,overlay function
-0x008DCC80,CMessageProcess_CMessageCallImp_EnmEggFlameCyclone_Message_MsgDamage_NewAndRegister_ENM_DAY,skipped,confidence TENTATIVE
 0x008DCD20,EnmEggFlameCyclone_Construct_ENM_DAY,skipped,overlay function
 0x008DCF00,EnmEggFlameCyclone_vfunc00_ENM_DAY,skipped,overlay function
 0x008DCF40,CStateSleep_Construct_ENM_NIGH,skipped,overlay function
@@ -6434,6 +6769,7 @@ addr,name,result,detail
 0x008EAC30,boost_detail_sp_counted_impl_p_EnmThunderBall_CStateBlow_vfunc01_ENM_DAY,skipped,overlay function
 0x008EAC60,boost_detail_sp_counted_impl_p_EnmThunderBall_CStateBlow_vfunc03_ENM_DAY,skipped,overlay function
 0x008EAC70,boost_detail_sp_counted_impl_p_EnmThunderBall_CStateAttack_vfunc01_ENM_DAY,skipped,overlay function
+0x008EAC80,Message_MsgGetPosition_ENM_NIGH_MakeSharedPtr_ENM_NIGH,skipped,overlay function
 0x008EACA0,boost_detail_sp_counted_impl_p_EnmThunderBall_CStateAttack_vfunc03_ENM_DAY,skipped,overlay function
 0x008EACB0,boost_detail_sp_counted_impl_p_EnmThunderBall_CStateDamage_vfunc01_ENM_DAY,skipped,overlay function
 0x008EACE0,boost_detail_sp_counted_impl_p_EnmThunderBall_CStateDamage_vfunc03_ENM_DAY,skipped,overlay function
@@ -6445,6 +6781,7 @@ addr,name,result,detail
 0x008EAD60,EnmThunderBall_vfunc01_ENM_DAY,skipped,overlay function
 0x008EAD70,EnmThunderBall_vfunc00_ENM_DAY,skipped,overlay function
 0x008EADA0,CMessage_Destruct7_ENM_NIGH,skipped,overlay function
+0x008EAE10,Message_MsgDamage_ENM_NIGH_MakeSharedPtr_2_ENM_NIGH,skipped,overlay function
 0x008EB020,boost_detail_sp_counted_impl_p_Message_MsgGetPosition_vfunc00_ENM_NIGH,skipped,overlay function
 0x008EB080,boost_detail_sp_counted_impl_p_Message_MsgGetPosition_vfunc01_ENM_NIGH,skipped,overlay function
 0x008EB0B0,boost_detail_sp_counted_impl_p_Message_MsgGetPosition_vfunc03_ENM_NIGH,skipped,overlay function
@@ -6559,7 +6896,6 @@ addr,name,result,detail
 0x008EF060,EnmMoleCannon_vfunc02_ENM_DAY,skipped,overlay function
 0x008EF070,EnmMoleCannon_vfunc01_ENM_DAY,skipped,overlay function
 0x008EF080,EnmMoleCannon_vfunc00_ENM_DAY,skipped,overlay function
-0x008EF1C0,CMessageProcess_CMessageCallImp_EnmMoleCannonBullet_Message_MsgHitEventCollision_NewAndRegister_ENM_DAY,skipped,confidence TENTATIVE
 0x008EF260,EnmMoleCannonBullet_Construct_ENM_DAY,skipped,overlay function
 0x008EF4D0,EnmMoleCannonBullet_vfunc00_ENM_DAY,skipped,overlay function
 0x008EF7A0,EnmMoleCannonBullet_vfunc05_ENM_DAY,skipped,overlay function
@@ -7661,11 +7997,15 @@ addr,name,result,detail
 0x009175C0,EnmTitan_vfunc00_ENM_NIGH,skipped,overlay function
 0x009175D0,EnmTitan_CStateSleep_vfunc04_ENM_NIGH,skipped,overlay function
 0x009175F0,CMessageProcess_CMessageCallImp_EnmAirChaser_Message_MsgGetPosition_vfunc01_ENM_DAY,skipped,overlay function
+0x00917640,Message_MsgFinishForwardAutoRunMode_ENM_DAY_MakeSharedPtr_ENM_DAY,skipped,overlay function
 0x00917660,EnmTitan_CStateSleep_vfunc05_ENM_NIGH,skipped,overlay function
 0x00917700,EnmTitan_CStateSpawn_vfunc04_ENM_NIGH,skipped,overlay function
 0x00917750,CMessage_Destruct13_ENM_DAY,skipped,overlay function
+0x009177C0,Message_MsgChangeForwardMode_ENM_DAY_MakeSharedPtr_ENM_DAY,skipped,overlay function
 0x009178D0,CMessage_Destruct14_ENM_DAY,skipped,overlay function
+0x00917940,Message_MsgGetMaxVelocity_ENM_DAY_MakeSharedPtr_ENM_DAY,skipped,overlay function
 0x00917A60,CMessage_Destruct15_ENM_DAY,skipped,overlay function
+0x00917AD0,Message_MsgForwardAutoRunMode_ENM_DAY_MakeSharedPtr_ENM_DAY,skipped,overlay function
 0x00917C10,CMessage_Destruct16_ENM_DAY,skipped,overlay function
 0x00917C80,Message_MsgGetForwardPathInfo_MakeSharedPtr_ENM_DAY,skipped,overlay function
 0x00917D00,EnmTitan_CStateSpawn_vfunc05_ENM_NIGH,skipped,overlay function
@@ -7695,7 +8035,6 @@ addr,name,result,detail
 0x009181B0,EnmTitan_CStateIdle_vfunc05_ENM_NIGH,skipped,overlay function
 0x009181E0,EnmAirChaserLaser_vfunc07_ENM_DAY,skipped,overlay function
 0x00918270,EnmAirChaserLaser_vfunc08_ENM_DAY,skipped,overlay function
-0x009182D0,CMessageProcess_CMessageCallImp_EnmAirChaserLaser_Message_MsgHitEventCollision_NewAndRegister_ENM_DAY,skipped,confidence TENTATIVE
 0x00918370,EnmAirChaserLaser_Construct_ENM_DAY,skipped,overlay function
 0x009185D0,EnmTitan_CStateWalk_vfunc04_ENM_NIGH,skipped,overlay function
 0x00918600,EnmAirChaserLaser_Destruct_ENM_DAY,skipped,overlay function
@@ -7723,7 +8062,6 @@ addr,name,result,detail
 0x00919920,EnmAirChaserLaser_vfunc01_ENM_DAY,skipped,overlay function
 0x00919930,EnmAirChaserLaser_vfunc00_ENM_DAY,skipped,overlay function
 0x00919A10,EnmTitan_CStateDeath_vfunc05_ENM_NIGH,skipped,overlay function
-0x00919A70,CMessageProcess_CMessageCallImp_EnmAirChaserMissile_Message_MsgHitEventCollision_NewAndRegister_ENM_DAY,skipped,confidence TENTATIVE
 0x00919B10,EnmAirChaserMissile_Construct_ENM_DAY,skipped,overlay function
 0x00919DA0,EnmAirChaserMissile_vfunc00_ENM_DAY,skipped,overlay function
 0x0091A1A0,EnmTitan_CStateDeath_vfunc06_ENM_NIGH,skipped,overlay function
@@ -7739,6 +8077,7 @@ addr,name,result,detail
 0x0091B860,EnmCureMaster_Destruct_ENM_NIGH,skipped,overlay function
 0x0091B910,CMessageProcess_MessageCallBase_Destruct48_ENM_DAY,skipped,overlay function
 0x0091B970,CMessageProcess_CMessageCallImp_EnmAirChaserMissile_Message_MsgHitEventCollision_vfunc01_ENM_DAY,skipped,overlay function
+0x0091B9C0,Message_MsgGetGroundInfo_ENM_DAY_MakeSharedPtr_ENM_DAY,skipped,overlay function
 0x0091BAE0,boost_detail_sp_counted_impl_p_Message_MsgGetGroundInfo_vfunc00_ENM_DAY,skipped,overlay function
 0x0091BB40,boost_detail_sp_counted_impl_p_Message_MsgGetGroundInfo_vfunc01_ENM_DAY,skipped,overlay function
 0x0091BB70,boost_detail_sp_counted_impl_p_Message_MsgGetGroundInfo_vfunc03_ENM_DAY,skipped,overlay function
@@ -7750,7 +8089,6 @@ addr,name,result,detail
 0x0091BBC0,EnmAirChaserMissileExplode_vfunc06_ENM_DAY_AsBool_ENM_DAY,skipped,overlay function
 0x0091BC00,EnmAirChaserMissileExplode_vfunc06_ENM_DAY,skipped,overlay function
 0x0091BC90,EnmAirChaserMissileExplode_vfunc07_ENM_DAY,skipped,overlay function
-0x0091BCF0,CMessageProcess_CMessageCallImp_EnmAirChaserMissileExplode_Message_MsgHitEventCollision_NewAndRegister_ENM_DAY,skipped,confidence TENTATIVE
 0x0091BD90,EnmAirChaserMissileExplode_Construct_ENM_DAY,skipped,overlay function
 0x0091BFB0,EnmAirChaserMissileExplode_Destruct_ENM_DAY,skipped,overlay function
 0x0091C360,CMessageProcess_MessageCallBase_Destruct49_ENM_DAY,skipped,overlay function
@@ -7951,6 +8289,7 @@ addr,name,result,detail
 0x00927810,boost_detail_sp_counted_impl_p_Message_MsgIsBoost_vfunc01_ENM_DAY,skipped,overlay function
 0x00927840,CStateMachine_EnmSpookyMaster_CState_Destruct11_ENM_NIGH,skipped,overlay function
 0x00927840,boost_detail_sp_counted_impl_p_Message_MsgIsBoost_vfunc03_ENM_DAY,skipped,overlay function
+0x00927850,Message_MsgEnablePlayerPad_ENM_DAY_MakeSharedPtr_ENM_DAY,skipped,overlay function
 0x009278B0,EnmSpookyMaster_CStateReleased_MakeSharedPtr_ENM_NIGH_MakeFunction0_ENM_NIGH,skipped,overlay function
 0x00927940,EnmSpookyMaster_CStateReleased_MakeSharedPtr_ENM_NIGH,skipped,overlay function
 0x00927970,CMessage_Destruct21_ENM_DAY,skipped,overlay function
@@ -8054,13 +8393,13 @@ addr,name,result,detail
 0x0092A0F0,CEnmThunderShield_vfunc02_ENM_DAY,skipped,overlay function
 0x0092A100,CEnmThunderShield_vfunc01_ENM_DAY,skipped,overlay function
 0x0092A110,CEnmThunderShield_vfunc00_ENM_DAY,skipped,overlay function
-0x0092A250,CMessageProcess_CMessageCallImp_CThunderSword_Message_MsgHitEventCollision_NewAndRegister_ENM_DAY,skipped,confidence TENTATIVE
 0x0092A2F0,CThunderSword_Construct_ENM_DAY,skipped,overlay function
 0x0092A4A0,CThunderSword_Destruct_ENM_DAY,skipped,overlay function
 0x0092A600,CThunderSword_vfunc05_ENM_DAY,skipped,overlay function
 0x0092AA60,CMessageProcess_CMessageCallImp_CThunderSword_Message_MsgHitEventCollision_vfunc00_ENM_DAY,skipped,overlay function
 0x0092AAC0,CMessageProcess_CMessageCallImp_CThunderSword_Message_MsgHitEventCollision_vfunc01_ENM_DAY,skipped,overlay function
 0x0092AB10,EnmFireMaster_vfunc05_ENM_NIGH,skipped,overlay function
+0x0092AB10,Message_MsgDamage_ENM_DAY_MakeSharedPtr_2_ENM_DAY,skipped,overlay function
 0x0092ACC0,CThunderSword_vfunc03_ENM_DAY,skipped,overlay function
 0x0092ACD0,CThunderSword_vfunc02_ENM_DAY,skipped,overlay function
 0x0092ACE0,CThunderSword_vfunc01_ENM_DAY,skipped,overlay function
@@ -8483,7 +8822,6 @@ addr,name,result,detail
 0x009368F0,EnmEggFighterMissile_vfunc02_ENM_DAY,skipped,overlay function
 0x00936900,EnmEggFighterMissile_vfunc01_ENM_DAY,skipped,overlay function
 0x00936910,EnmEggFighterMissile_vfunc00_ENM_DAY,skipped,overlay function
-0x00936A50,CMessageProcess_CMessageCallImp_EnmHorizontalMissile_Message_MsgHitEventCollision_NewAndRegister_ENM_DAY,skipped,confidence TENTATIVE
 0x00936AF0,EnmHorizontalMissile_Construct_ENM_DAY,skipped,overlay function
 0x00936D80,EnmHorizontalMissile_vfunc00_ENM_DAY,skipped,overlay function
 0x009371C0,EnmHorizontalMissile_vfunc05_ENM_DAY,skipped,overlay function
@@ -8494,6 +8832,8 @@ addr,name,result,detail
 0x00938000,CMessageProcess_CMessageCallImp_EnmEggFlameCycloneNight_Message_MsgDamage_vfunc01_ENM_NIGH,skipped,overlay function
 0x00938050,CMessageProcess_CMessageCallImp_EnmEggFlameCycloneNight_Message_MsgDamageSuccess_vfunc01_ENM_NIGH,skipped,overlay function
 0x009380A0,CMessageProcess_CMessageCallImp_EnmEggFlameCycloneNight_Message_MsgGetDamageInfo_vfunc01_ENM_NIGH,skipped,overlay function
+0x009380F0,Message_MsgDamage_ENM_NIGH_MakeSharedPtr_3_ENM_NIGH,skipped,overlay function
+0x009382A0,Message_MsgDamage_ENM_NIGH_MakeSharedPtr_4_ENM_NIGH,skipped,overlay function
 0x00938460,CMessageProcess_MessageCallBase_Destruct66_ENM_DAY,skipped,overlay function
 0x009384C0,CMessageProcess_CMessageCallImp_EnmHorizontalMissile_Message_MsgHitEventCollision_vfunc01_ENM_DAY,skipped,overlay function
 0x00938510,EnmEggFlameCycloneNight_vfunc03_ENM_NIGH,skipped,overlay function
@@ -8506,7 +8846,6 @@ addr,name,result,detail
 0x00938540,EnmHorizontalMissile_vfunc00_ENM_DAY,skipped,overlay function
 0x00938600,EnmEggFlameNight_Construct_ENM_NIGH_New_ENM_NIGH,skipped,overlay function
 0x00938650,EnmEggFlameNight_Construct_ENM_NIGH,skipped,overlay function
-0x00938680,CMessageProcess_CMessageCallImp_EnmVerticalMissile_Message_MsgHitEventCollision_NewAndRegister_ENM_DAY,skipped,confidence TENTATIVE
 0x009386E0,EnmEggFlameNight_Destruct_ENM_NIGH,skipped,overlay function
 0x00938720,EnmVerticalMissile_Construct_ENM_DAY,skipped,overlay function
 0x009389A0,EnmVerticalMissile_Destruct_ENM_DAY,skipped,overlay function
@@ -8667,7 +9006,6 @@ addr,name,result,detail
 0x0093DE60,EnmEggTyphoonCycloneNight_vfunc07_ENM_NIGH_AsBool_ENM_NIGH,skipped,overlay function
 0x0093DEA0,EnmEggTyphoonCycloneNight_vfunc07_ENM_NIGH,skipped,overlay function
 0x0093DF30,EnmEggTyphoonCycloneNight_vfunc08_ENM_NIGH,skipped,overlay function
-0x0093DF90,CMessageProcess_CMessageCallImp_EnmEggTyphoonCycloneNight_Message_MsgDamage_NewAndRegister_ENM_NIGH,skipped,confidence TENTATIVE
 0x0093E150,EnmEggTyphoonCycloneNight_Construct_ENM_NIGH,skipped,overlay function
 0x0093E390,EnmEggTyphoonCycloneNight_Destruct_ENM_NIGH,skipped,overlay function
 0x0093E780,EnmEggTyphoonCycloneNight_vfunc05_ENM_NIGH,skipped,overlay function
@@ -8705,7 +9043,9 @@ addr,name,result,detail
 0x009439C0,CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgGetDamageSuccessInfo_vfunc01_ENM_NIGH,skipped,overlay function
 0x00943A10,CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgDead_vfunc01_ENM_NIGH,skipped,overlay function
 0x00943A60,CMessageProcess_CMessageCallImp_EnmEggTyphoonNight_Message_MsgDamage_vfunc01_ENM_NIGH,skipped,overlay function
+0x00943C60,Message_MsgAddExternalForceReserve_ENM_NIGH_MakeSharedPtr_ENM_NIGH,skipped,overlay function
 0x00943DA0,CMessage_Destruct9_ENM_NIGH,skipped,overlay function
+0x00943E30,Message_MsgDamage_ENM_NIGH_MakeSharedPtr_5_ENM_NIGH,skipped,overlay function
 0x00944090,boost_detail_sp_counted_base_Destruct144_ENM_NIGH,skipped,overlay function
 0x009440F0,boost_detail_sp_counted_impl_p_Message_MsgAddExternalForceReserve_vfunc01_ENM_NIGH,skipped,overlay function
 0x00944120,boost_detail_sp_counted_impl_p_Message_MsgAddExternalForceReserve_vfunc03_ENM_NIGH,skipped,overlay function
@@ -9294,6 +9634,7 @@ addr,name,result,detail
 0x00987F10,CMessageProcess_CMessageCallImp_BossDarkGaiaFirst_Message_MsgGetDamageInfo_vfunc01_GAIA_1ST,skipped,overlay function
 0x00987F60,CMessageProcess_CMessageCallImp_BossDarkGaiaFirst_Message_MsgHitEventCollision_vfunc01_GAIA_1ST,skipped,overlay function
 0x00987FB0,CMessageProcess_CMessageCallImp_BossDarkGaiaFirst_Message_MsgDamage_vfunc01_GAIA_1ST,skipped,overlay function
+0x009880E0,Message_MsgGetDamageInfo_GAIA_1ST_MakeSharedPtr_GAIA_1ST,skipped,overlay function
 0x00988200,std_exception_Destruct_GAIA_1ST,skipped,overlay function
 0x00988260,std_exception_Destruct2_GAIA_1ST,skipped,overlay function
 0x009882B0,CMessageTypeGet_vfunc00_GAIA_1ST,skipped,overlay function
@@ -9304,10 +9645,12 @@ addr,name,result,detail
 0x009884C0,BossEggDragoon_Destruct_DRAGOON,skipped,overlay function
 0x00988550,CMessage_Destruct3_GAIA_1ST,skipped,overlay function
 0x009885B0,CMessage_Destruct4_GAIA_1ST,skipped,overlay function
+0x00988640,Message_MsgDamage_GAIA_1ST_MakeSharedPtr_GAIA_1ST,skipped,overlay function
 0x00988650,BossEggBeetle_CStateFootWork_vfunc04_BEETLE,skipped,overlay function
 0x009886B0,BossDarkGaiaSecond_vfunc05_GAIA_2ND,skipped,overlay function
 0x00988710,BossEggBeetle_CStateFootWork_vfunc05_BEETLE,skipped,overlay function
 0x009887F0,CMessage_Destruct5_GAIA_1ST,skipped,overlay function
+0x009888E0,Message_MsgDamage_GAIA_1ST_MakeSharedPtr_2_GAIA_1ST,skipped,overlay function
 0x00988960,BossEggBeetle_CStateDice_vfunc04_BEETLE,skipped,overlay function
 0x00988A20,BossEggBeetle_CStateDice_vfunc05_BEETLE,skipped,overlay function
 0x00988A90,basic_string,skipped,confidence TENTATIVE
@@ -9392,6 +9735,8 @@ addr,name,result,detail
 0x0098B590,CMessageProcess_CMessageCallImp_BossEggRaybird_Message_MsgGetHomingAttackPriority_vfunc01_RAYBIRD,skipped,overlay function
 0x0098B5E0,CMessageProcess_CMessageCallImp_BossEggDragoon_Message_MsgDamage_vfunc01_DRAGOON,skipped,overlay function
 0x0098B5E0,CMessageProcess_CMessageCallImp_BossEggRaybird_Message_MsgDamage_vfunc01_RAYBIRD,skipped,overlay function
+0x0098B6C0,Message_MsgFinishForwardAutoRunMode_RAYBIRD_MakeSharedPtr_RAYBIRD,skipped,overlay function
+0x0098B710,Message_MsgGetDamageInfo_DRAGOON_MakeSharedPtr_DRAGOON,skipped,overlay function
 0x0098B7A0,BossDarkGaiaSecond_CStateAtkWait_vfunc04_GAIA_2ND,skipped,overlay function
 0x0098B7A0,BossEggLancer_CStateSpawn_vfunc04_LANCER,skipped,overlay function
 0x0098B7D0,std_exception_Destruct_RAYBIRD,skipped,overlay function
@@ -9409,17 +9754,20 @@ addr,name,result,detail
 0x0098B910,BossDarkGaiaSecond_CStateAtkWait_vfunc06_GAIA_2ND,skipped,overlay function
 0x0098B910,BossEggLancer_CStateSpawn_vfunc06_LANCER,skipped,overlay function
 0x0098B920,BossDarkGaiaSecond_CStateDamage_vfunc04_GAIA_2ND,skipped,overlay function
+0x0098B920,Message_MsgEnablePlayerPad_RAYBIRD_MakeSharedPtr_RAYBIRD,skipped,overlay function
 0x0098B960,BossDarkGaiaFirst_CStateGrapple_vfunc05_GAIA_1ST,skipped,overlay function
 0x0098B970,CMessage_Destruct4_DRAGOON,skipped,overlay function
 0x0098B9E0,BossEggBeetle_CStateScissors2DSide_vfunc06_BEETLE,skipped,overlay function
 0x0098B9F0,BossEggBeetle_CStateScissors2DFront_vfunc04_BEETLE,skipped,overlay function
 0x0098BA40,CMessage_Destruct6_RAYBIRD,skipped,overlay function
 0x0098BA90,Message_MsgSSoSetFlyAttackMode_vfunc00_GAIA_2ND,skipped,overlay function
+0x0098BAB0,Message_MsgForwardAutoRunMode_RAYBIRD_MakeSharedPtr_RAYBIRD,skipped,overlay function
 0x0098BAD0,BossEggBeetle_CStateScissors2DFront_vfunc05_BEETLE,skipped,overlay function
 0x0098BB00,CMessage_Destruct7_GAIA_2ND,skipped,overlay function
 0x0098BB30,CMessage_Destruct5_DRAGOON,skipped,overlay function
 0x0098BB70,CMessage_Destruct8_GAIA_2ND,skipped,overlay function
 0x0098BBB0,BossDarkGaiaFirst_CStateGrapple_vfunc06_GAIA_1ST,skipped,overlay function
+0x0098BBC0,Message_MsgDamage_DRAGOON_MakeSharedPtr_DRAGOON,skipped,overlay function
 0x0098BBE0,CMessage_Destruct9_GAIA_2ND,skipped,overlay function
 0x0098BBF0,BossDarkGaiaFirst_CStateDamage_vfunc04_GAIA_1ST,skipped,overlay function
 0x0098BBF0,CMessage_Destruct7_RAYBIRD,skipped,overlay function
@@ -9547,6 +9895,7 @@ addr,name,result,detail
 0x0098D300,CNutsDarkGaiaFirst_Destruct_GAIA_1ST,skipped,overlay function
 0x0098D380,CNutsDarkGaiaFirst_vfunc00_GAIA_1ST,skipped,overlay function
 0x0098D390,BossEggLancer_CStateWideLaserAttack_vfunc04_LANCER,skipped,overlay function
+0x0098D420,Message_MsgFinishForwardAutoRunMode_BEETLE_MakeSharedPtr_BEETLE,skipped,overlay function
 0x0098D460,BossDarkGaiaSecond_CStatePiyo_vfunc05_GAIA_2ND,skipped,overlay function
 0x0098D480,BossEggLancer_CStateWideLaserAttack_vfunc05_LANCER,skipped,overlay function
 0x0098D530,std_exception_Destruct_BEETLE,skipped,overlay function
@@ -9556,13 +9905,16 @@ addr,name,result,detail
 0x0098D7A0,BossDarkGaiaSecond_CStatePiyo_vfunc06_GAIA_2ND,skipped,overlay function
 0x0098D810,CMessage_Destruct7_BEETLE,skipped,overlay function
 0x0098D870,BossMoray_Construct_MORAY,skipped,overlay function
+0x0098D880,Message_MsgGetPosition_BEETLE_MakeSharedPtr_BEETLE,skipped,overlay function
 0x0098D910,BossEggLancer_CStateWideLaserAttack_vfunc06_LANCER,skipped,overlay function
 0x0098D950,BossDarkGaiaSecond_CStateOpenEye_vfunc04_GAIA_2ND,skipped,overlay function
 0x0098D9A0,CMessage_Destruct8_BEETLE,skipped,overlay function
 0x0098D9C0,BossEggLancer_CStateDrillAttack_vfunc05_LANCER,skipped,overlay function
+0x0098DA10,Message_MsgEnablePlayerPad_BEETLE_MakeSharedPtr_BEETLE,skipped,overlay function
 0x0098DAB0,BossDarkGaiaSecond_CStateOpenEye_vfunc05_GAIA_2ND,skipped,overlay function
 0x0098DAB0,BossEggLancer_CStateDamage_vfunc05_LANCER,skipped,overlay function
 0x0098DB30,CMessage_Destruct9_BEETLE,skipped,overlay function
+0x0098DBA0,Message_MsgDamage_BEETLE_MakeSharedPtr_BEETLE,skipped,overlay function
 0x0098DC70,boost_detail_sp_counted_base_Destruct2_DRAGOON,skipped,overlay function
 0x0098DCD0,boost_detail_sp_counted_base_Destruct3_DRAGOON,skipped,overlay function
 0x0098DD30,std_bad_alloc_vfunc01_DRAGOON,skipped,overlay function
@@ -9736,8 +10088,10 @@ addr,name,result,detail
 0x00990DD0,BossEggLancer_CNutsEventManager_vfunc00_LANCER,skipped,overlay function
 0x00990DE0,CMessage_Destruct4_MORAY,skipped,overlay function
 0x00990DF0,boost_detail_sp_counted_impl_p_Message_MsgFinishForwardAutoRunMode_vfunc03_BEETLE,skipped,overlay function
+0x00990E50,Message_MsgGetDamageInfo_MORAY_MakeSharedPtr_MORAY,skipped,overlay function
 0x00990F70,CMessage_Destruct5_MORAY,skipped,overlay function
 0x00991130,CMessage_Destruct6_MORAY,skipped,overlay function
+0x009911C0,Message_MsgDamage_MORAY_MakeSharedPtr_MORAY,skipped,overlay function
 0x00991370,CMessage_Destruct7_MORAY,skipped,overlay function
 0x009913C0,BossEggDragoon_CState_Electric_vfunc06_DRAGOON,skipped,overlay function
 0x009913D0,CVector_Construct_PHOENIX,skipped,overlay function
@@ -9752,7 +10106,6 @@ addr,name,result,detail
 0x00991500,CStateMachine_BossDarkGaiaSecond_CState_vfunc05_GAIA_2ND,skipped,overlay function
 0x00991520,CStateMachine_BossDarkGaiaSecond_CState_Destruct3_GAIA_2ND,skipped,overlay function
 0x00991590,CStateMachine_BossDarkGaiaSecond_CState_Destruct4_GAIA_2ND,skipped,overlay function
-0x009915C0,CMessageProcess_CMessageCallImp_BossEggBeetleDice_Message_MsgHitEventCollision_NewAndRegister_BEETLE,skipped,confidence TENTATIVE
 0x00991600,BossEggLancer_CStateDamage_vfunc03_LANCER,skipped,overlay function
 0x00991600,CStateMachine_BossDarkGaiaSecond_CState_Destruct5_GAIA_2ND,skipped,overlay function
 0x00991670,CStateMachine_BossDarkGaiaSecond_CState_Destruct6_GAIA_2ND,skipped,overlay function
@@ -9826,6 +10179,7 @@ addr,name,result,detail
 0x00991D50,Message_MsgDamage_vfunc04_PHOENIX,skipped,overlay function
 0x00991D60,CMessageProcess_MessageCallBase_Destruct2_GAIA_2ND,skipped,overlay function
 0x00991D70,BossEggDragoon_StateWithMode_Destruct_DRAGOON,skipped,overlay function
+0x00991DB0,Message_MsgGetDamageInfo_KEEPER_MakeSharedPtr_KEEPER,skipped,overlay function
 0x00991DC0,CMessageProcess_MessageCallBase_Destruct3_GAIA_2ND,skipped,overlay function
 0x00991DE0,CStateMachine_BossEggDragoon_CState_Destruct_DRAGOON,skipped,overlay function
 0x00991DF0,BossEggLancer_WarpObject_Construct_LANCER,skipped,overlay function
@@ -9866,6 +10220,7 @@ addr,name,result,detail
 0x00992210,BossEggDragoon_StateWithMode_Destruct2_DRAGOON,skipped,overlay function
 0x00992210,EnemyShotBase_vfunc01_PHOENIX,skipped,overlay function
 0x00992210,boost_detail_sp_counted_impl_p_CSSonicFlyAttackCam_vfunc01_GAIA_2ND,skipped,overlay function
+0x00992230,Message_MsgDamage_KEEPER_MakeSharedPtr_KEEPER,skipped,overlay function
 0x00992240,EnemyShotBase_vfunc03_PHOENIX,skipped,overlay function
 0x00992240,boost_detail_sp_counted_impl_p_CSSonicFlyAttackCam_vfunc03_GAIA_2ND,skipped,overlay function
 0x00992250,boost_detail_sp_counted_impl_p_CSSonicFlyAtkStartCam_vfunc01_GAIA_2ND,skipped,overlay function
@@ -9887,6 +10242,7 @@ addr,name,result,detail
 0x00992590,CStateMachine_BossEggDragoon_CState_Destruct7_DRAGOON,skipped,overlay function
 0x009925B0,CMessage_Destruct13_GAIA_2ND,skipped,overlay function
 0x00992600,CStateMachine_BossEggDragoon_CState_Destruct8_DRAGOON,skipped,overlay function
+0x00992620,Message_MsgDamage_GAIA_2ND_MakeSharedPtr_GAIA_2ND,skipped,overlay function
 0x00992660,CMessage_Destruct7_KEEPER,skipped,overlay function
 0x009926F0,basic_string,skipped,confidence TENTATIVE
 0x00992700,boost_detail_sp_counted_base_Destruct2_MORAY,skipped,overlay function
@@ -10041,6 +10397,7 @@ addr,name,result,detail
 0x00993B70,BossEggBeetleDice_CStateExplosion_MakeSharedPtr_BEETLE_MakeFunction0_BEETLE,skipped,overlay function
 0x00993B80,BossDarkGaiaSecond_CStateAtk7_MakeSharedPtr_GAIA_2ND,skipped,overlay function
 0x00993C00,BossEggBeetleDice_CStateExplosion_MakeSharedPtr_BEETLE,skipped,overlay function
+0x00993C70,Message_MsgFinishForwardAutoRunMode_LANCER_MakeSharedPtr_LANCER,skipped,overlay function
 0x00993CF0,boost_detail_sp_counted_base_Destruct16_BEETLE,skipped,overlay function
 0x00993D50,boost_detail_sp_counted_base_Destruct17_BEETLE,skipped,overlay function
 0x00993D50,boost_detail_sp_counted_base_Destruct4_DRAGOON,skipped,overlay function
@@ -10060,6 +10417,7 @@ addr,name,result,detail
 0x00993E90,boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateShoot_vfunc01_BEETLE,skipped,overlay function
 0x00993EC0,boost_detail_sp_counted_impl_p_BossEggBeetleDice_CStateShoot_vfunc03_BEETLE,skipped,overlay function
 0x00993ED0,BossEggBeetleDice_vfunc03_BEETLE,skipped,overlay function
+0x00993ED0,Message_MsgGetPosition_LANCER_MakeSharedPtr_LANCER,skipped,overlay function
 0x00993ED0,boost_detail_sp_counted_base_Destruct8_DRAGOON,skipped,overlay function
 0x00993EE0,BossEggBeetleDice_vfunc02_BEETLE,skipped,overlay function
 0x00993EF0,BossEggBeetleDice_vfunc01_BEETLE,skipped,overlay function
@@ -10068,7 +10426,6 @@ addr,name,result,detail
 0x00993F90,boost_detail_sp_counted_base_Destruct10_DRAGOON,skipped,overlay function
 0x00993FF0,CMessage_Destruct12_LANCER,skipped,overlay function
 0x00993FF0,boost_detail_sp_counted_base_Destruct11_DRAGOON,skipped,overlay function
-0x00994040,CMessageProcess_CMessageCallImp_BossEggBeetleMissile_Message_MsgHitEventCollision_NewAndRegister_BEETLE,skipped,confidence TENTATIVE
 0x00994050,boost_detail_sp_counted_base_Destruct12_DRAGOON,skipped,overlay function
 0x009940B0,boost_detail_sp_counted_base_Destruct13_DRAGOON,skipped,overlay function
 0x00994110,boost_detail_sp_counted_base_Destruct14_DRAGOON,skipped,overlay function
@@ -10119,12 +10476,15 @@ addr,name,result,detail
 0x009947B0,BossDarkGaiaThonicShockWave_vfunc01_KEEPER,skipped,overlay function
 0x009947B0,CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgGetPosition_vfunc01_PHOENIX,skipped,overlay function
 0x00994800,CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgPlayActorRelease_vfunc01_PHOENIX,skipped,overlay function
+0x00994800,Message_MsgDamage_LANCER_MakeSharedPtr_LANCER,skipped,overlay function
 0x00994850,CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgPlayActorMotion_vfunc01_PHOENIX,skipped,overlay function
 0x009948A0,CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgHitEventCollision_vfunc01_PHOENIX,skipped,overlay function
 0x009948F0,CMessageProcess_CMessageCallImp_BossPhoenix_Message_MsgDamage_vfunc01_PHOENIX,skipped,overlay function
+0x00994940,Message_MsgIsGround_PHOENIX_MakeSharedPtr_PHOENIX,skipped,overlay function
 0x009949B0,CMessage_Destruct16_LANCER,skipped,overlay function
 0x009949C0,BossEggBeetleMissile_Destruct_BEETLE,skipped,overlay function
 0x00994A60,CMessage_Destruct6_PHOENIX,skipped,overlay function
+0x00994AD0,Message_MsgGetDamageInfo_PHOENIX_MakeSharedPtr_PHOENIX,skipped,overlay function
 0x00994BF0,CMessage_Destruct7_PHOENIX,skipped,overlay function
 0x00994C30,CMessage_Destruct17_LANCER,skipped,overlay function
 0x00994DB0,CMessage_Destruct8_PHOENIX,skipped,overlay function
@@ -10175,6 +10535,7 @@ addr,name,result,detail
 0x00995570,BossEggLancer_CStateFootWorkWV_MakeSharedPtr_LANCER,skipped,overlay function
 0x00995580,boost_detail_sp_counted_base_Destruct9_GAIA_2ND,skipped,overlay function
 0x00995580,boost_detail_sp_counted_impl_p_BossEggLancer_CStateDrillAttack_vfunc00_LANCER,skipped,overlay function
+0x009955A0,Message_MsgDamage_MORAY_MakeSharedPtr_2_MORAY,skipped,overlay function
 0x009955E0,boost_detail_sp_counted_base_Destruct10_GAIA_2ND,skipped,overlay function
 0x009955E0,boost_detail_sp_counted_impl_p_BossEggLancer_CStateFootWorkFV_vfunc00_LANCER,skipped,overlay function
 0x00995640,Message_MsgDamageSuccess_vfunc00_KEEPER,skipped,overlay function
@@ -10272,6 +10633,7 @@ addr,name,result,detail
 0x009960C0,BossIceBomb_Destruct_MORAY,skipped,overlay function
 0x009960D0,CMessageProcess_CMessageCallImp_clsBossEggDragoonGatling_Message_MsgHitEventCollision_vfunc01_DRAGOON,skipped,overlay function
 0x009960E0,BossEggLancer_CStateDie_MakeSharedPtr_LANCER_MakeFunction0_LANCER,skipped,overlay function
+0x00996120,Message_MsgDamage_DRAGOON_MakeSharedPtr_2_DRAGOON,skipped,overlay function
 0x00996170,BossEggLancer_CStateDie_MakeSharedPtr_LANCER,skipped,overlay function
 0x00996260,basic_string,skipped,confidence TENTATIVE
 0x009962D0,clsBossEggDragoonGatling_vfunc03_DRAGOON,skipped,overlay function
@@ -10280,7 +10642,6 @@ addr,name,result,detail
 0x00996300,clsBossEggDragoonGatling_vfunc00_DRAGOON,skipped,overlay function
 0x00996380,BossEggBeetleMissile_CStateStart_vfunc04_BEETLE,skipped,overlay function
 0x009963B0,BossEggBeetleMissile_CStateStart_vfunc05_BEETLE,skipped,overlay function
-0x00996440,CMessageProcess_CMessageCallImp_clsBossEggDragoonIce_Message_MsgHitEventCollision_NewAndRegister_DRAGOON,skipped,confidence TENTATIVE
 0x009964E0,clsBossEggDragoonIce_Construct_DRAGOON,skipped,overlay function
 0x00996590,BossDarkGaiaSecond_vfunc03_GAIA_2ND,skipped,overlay function
 0x009965A0,BossDarkGaiaSecond_vfunc02_GAIA_2ND,skipped,overlay function
@@ -10404,6 +10765,8 @@ addr,name,result,detail
 0x00998100,CMessageProcess_CMessageCallImp_BossIceBomb_Message_MsgDamage_vfunc01_MORAY,skipped,overlay function
 0x00998110,CMessageProcess_CMessageCallImp_clsBossEggDragoonIceWall_Message_MsgHitEventCollision_vfunc01_DRAGOON,skipped,overlay function
 0x00998120,boost_detail_sp_counted_base_Destruct22_LANCER,skipped,overlay function
+0x00998150,Message_MsgDamage_MORAY_MakeSharedPtr_3_MORAY,skipped,overlay function
+0x00998160,Message_MsgDamage_DRAGOON_MakeSharedPtr_3_DRAGOON,skipped,overlay function
 0x00998180,CDarkGaiaSecondDamageCam_vfunc02_GAIA_2ND,skipped,overlay function
 0x00998180,std_bad_alloc_vfunc01_LANCER,skipped,overlay function
 0x00998190,BossPhoenix_vfunc01_PHOENIX,skipped,overlay function
@@ -10426,6 +10789,7 @@ addr,name,result,detail
 0x009982F0,Foot_L_vfunc03_PHOENIX,skipped,overlay function
 0x009982F0,boost_detail_sp_counted_impl_p_BossEggLancer_CStateFootWorkQTE_vfunc03_LANCER,skipped,overlay function
 0x00998300,CMessageProcess_CMessageCallImp_BossDarkGaiaThonic_Message_MsgPlayActorRelease_vfunc01_KEEPER,skipped,overlay function
+0x00998300,Message_MsgDamage_MORAY_MakeSharedPtr_4_MORAY,skipped,overlay function
 0x00998300,boost_detail_sp_counted_impl_p_BossEggLancer_CStateWideRandom_vfunc01_LANCER,skipped,overlay function
 0x00998310,clsBossEggDragoonIceWall_vfunc03_DRAGOON,skipped,overlay function
 0x00998320,clsBossEggDragoonIceWall_vfunc02_DRAGOON,skipped,overlay function
@@ -10518,11 +10882,9 @@ addr,name,result,detail
 0x00998F10,clsBossEggDragoonIceChill_vfunc02_DRAGOON,skipped,overlay function
 0x00998F20,clsBossEggDragoonIceChill_vfunc01_DRAGOON,skipped,overlay function
 0x00998F30,clsBossEggDragoonIceChill_vfunc00_DRAGOON,skipped,overlay function
-0x00998F80,CMessageProcess_CMessageCallImp_BossEggLancerNapalm_Message_MsgHitEventCollision_NewAndRegister_LANCER,skipped,confidence TENTATIVE
 0x00998FA0,BossIceBreath_vfunc05_MORAY,skipped,overlay function
 0x00999020,BossEggLancerNapalm_Construct_LANCER,skipped,overlay function
 0x009994A0,BossEggLancerNapalm_vfunc00_LANCER,skipped,overlay function
-0x00999720,CMessageProcess_CMessageCallImp_CDarkGaiaSecondBall_Message_MsgHitEventCollision_NewAndRegister_GAIA_2ND,skipped,confidence TENTATIVE
 0x00999740,CMessage_Destruct8_KEEPER,skipped,overlay function
 0x009997C0,CDarkGaiaSecondBall_Construct_GAIA_2ND,skipped,overlay function
 0x00999870,CMessageProcess_MessageCallBase_Destruct18_MORAY,skipped,overlay function
@@ -10566,7 +10928,6 @@ addr,name,result,detail
 0x0099AF90,BossIceWall_vfunc02_MORAY,skipped,overlay function
 0x0099AFA0,BossIceWall_vfunc01_MORAY,skipped,overlay function
 0x0099AFB0,BossIceWall_vfunc00_MORAY,skipped,overlay function
-0x0099B0E0,CMessageProcess_CMessageCallImp_BossDarkGaiaThonicThunder_Message_MsgGetDamageInfo_NewAndRegister_KEEPER,skipped,confidence TENTATIVE
 0x0099B180,BossDarkGaiaThonicThunder_Construct_KEEPER,skipped,overlay function
 0x0099B180,CDarkGaiaSecondBall_vfunc05_GAIA_2ND,skipped,overlay function
 0x0099B190,CMessageProcess_MessageCallBase_Destruct7_GAIA_2ND,skipped,overlay function
@@ -10585,7 +10946,6 @@ addr,name,result,detail
 0x0099B4D0,BossDarkGaiaThonicThunder_Destruct_KEEPER,skipped,overlay function
 0x0099B4D0,BossEggLancerRock_vfunc06_LANCER,skipped,overlay function
 0x0099B560,BossEggLancerRock_vfunc07_LANCER,skipped,overlay function
-0x0099B5C0,CMessageProcess_CMessageCallImp_BossEggLancerRock_Message_MsgHitEventCollision_NewAndRegister_LANCER,skipped,confidence TENTATIVE
 0x0099B660,BossEggLancerRock_Construct_LANCER,skipped,overlay function
 0x0099B7B0,BossMorayBarrier_vfunc05_MORAY,skipped,overlay function
 0x0099B950,BossFeatherBalkan_vfunc05_PHOENIX,skipped,overlay function
@@ -10607,9 +10967,9 @@ addr,name,result,detail
 0x0099C090,CMessageProcess_CMessageCallImp_BossDarkGaiaThonicThunder_Message_MsgGetDamageInfo_vfunc01_KEEPER,skipped,overlay function
 0x0099C0A0,CVector_Construct4_GAIA_2ND,skipped,overlay function
 0x0099C0E0,CVector_Destruct3_GAIA_2ND,skipped,overlay function
+0x0099C0E0,Message_MsgIsGuarding_KEEPER_MakeSharedPtr_KEEPER,skipped,overlay function
 0x0099C1F0,CMessage_Destruct9_KEEPER,skipped,overlay function
 0x0099C260,BossShockWave_Construct_PHOENIX,skipped,overlay function
-0x0099C2B0,CMessageProcess_CMessageCallImp_CDarkGaiaSecondRock_Message_MsgHitEventCollision_NewAndRegister_GAIA_2ND,skipped,confidence TENTATIVE
 0x0099C320,boost_detail_sp_counted_base_Destruct6_KEEPER,skipped,overlay function
 0x0099C350,CDarkGaiaSecondRock_Construct_GAIA_2ND,skipped,overlay function
 0x0099C380,boost_detail_sp_counted_impl_p_Message_MsgIsGuarding_vfunc01_KEEPER,skipped,overlay function
@@ -10653,6 +11013,7 @@ addr,name,result,detail
 0x0099CDC0,BossEggLancerRock_vfunc00_LANCER,skipped,overlay function
 0x0099CE00,CMessageProcess_CMessageCallImp_BossShockWave_Message_MsgHitEventCollision_vfunc01_PHOENIX,skipped,overlay function
 0x0099CE20,Message_MsgSSoSetRockHitData_vfunc00_GAIA_2ND,skipped,overlay function
+0x0099CE50,Message_MsgIsGuarding_PHOENIX_MakeSharedPtr_PHOENIX,skipped,overlay function
 0x0099CE80,BossMoray_CStateSpawn_vfunc04_MORAY,skipped,overlay function
 0x0099CE80,CMessageTypeGet_vfunc00_KEEPER,skipped,overlay function
 0x0099CEB0,CMessageProcess_MessageCallBase_Destruct8_GAIA_2ND,skipped,overlay function
@@ -10754,7 +11115,9 @@ addr,name,result,detail
 0x009A0CE0,CMessageProcess_MessageCallBase_Destruct28_MORAY,skipped,overlay function
 0x009A0D40,CMessageProcess_CMessageCallImp_BossResetAttack_Message_MsgHitEventCollision_vfunc01_MORAY,skipped,overlay function
 0x009A0D90,CMessageProcess_CMessageCallImp_BossResetAttack_Message_MsgGetDamageInfo_vfunc01_MORAY,skipped,overlay function
+0x009A0DE0,Message_MsgGetPosition_MORAY_MakeSharedPtr_MORAY,skipped,overlay function
 0x009A0F00,CMessage_Destruct8_MORAY,skipped,overlay function
+0x009A0F70,Message_MsgDamage_MORAY_MakeSharedPtr_5_MORAY,skipped,overlay function
 0x009A1120,boost_detail_sp_counted_base_Destruct12_MORAY,skipped,overlay function
 0x009A1180,boost_detail_sp_counted_impl_p_Message_MsgGetPosition_vfunc01_MORAY,skipped,overlay function
 0x009A11B0,boost_detail_sp_counted_impl_p_Message_MsgGetPosition_vfunc03_MORAY,skipped,overlay function

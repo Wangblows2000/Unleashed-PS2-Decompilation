@@ -2,7 +2,7 @@
  "template": "src/templates/w21_sp_tmp_ok_discard_b.cpp",
  "template_sha256": "e85556a459dc526b89dbe34f916e595852f58d541529ea2a60a7e3f55b3ac4bb",
  "generated_source": "src/families/w21_sp_tmp_ok_discard_b.cpp",
- "generated_source_sha256": "45a949fcfcb76211ee8fb0b3f7156c72efd781b1b0cbbc07a5e1c0baa660b124",
+ "generated_source_sha256": "e85d95a656b0f63754d4765b74e037007ed0069276e94ed23e4931e833b1dec7",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -24,11 +24,11 @@
    "symbols": {
     "D_009790C0": "0x009790C0",
     "InvokeTargetByIdWithFileLine": "0x0010BBF0",
+    "Message_MsgGetPosition_ENM_NIGH_MakeSharedPtr_ENM_NIGH": "0x008EAC80",
     "__vt__10C_00866548": "0x00866548",
     "func_0010BB70": "0x0010BB70",
     "func_001F94C0": "0x001F94C0",
-    "func_008D0250": "0x008D0250",
-    "func_008EAC80": "0x008EAC80"
+    "func_008D0250": "0x008D0250"
    },
    "original_bytes_sha256": "64ae120ead39a1ecaa167fde580605eaa10ceebae8ad34f57104135b44b297cc",
    "compiled_function_sha256": "0c23be101b6fdccbc005a5b3c4a3bbb0c4a537c9cc76ba237fdc841d44a74007",

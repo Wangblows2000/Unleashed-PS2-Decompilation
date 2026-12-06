@@ -259,10 +259,10 @@ extern "C" void func_003AFBA0(void* a) {
 // Possibly an inlined constructor/initialiser chain; real names and types unknown.
 // SYMBOL: GimEvilGroundBox_vfunc02
 #include "common.h"
-extern "C" void func_003C3090(void* a);
+extern "C" void GimEvilGroundBox_CreateHangPaths(void* a);
 extern "C" void func_003C3040(void* a);
 extern "C" void GimEvilGroundBox_vfunc02(void* a) {
-    func_003C3090(a);
+    GimEvilGroundBox_CreateHangPaths(a);
     func_003C3040(a);
 }
 #endif

@@ -2,8 +2,8 @@
 #include "common.h"
 extern "C" void func_001ED790(void);
 extern "C" void func_00218A70(void);
-extern "C" void func_003A3DE0(void);
-extern "C" void func_003A4030(void);
+extern "C" void CockpitHud_PlayVitalMpOpen(void);
+extern "C" void CockpitHud_PlayVitalMpDamage(void);
 extern "C" void func_003A4260(void);
 extern "C" void func_003A4430(void);
 extern "C" void func_00681230(void);
@@ -192,12 +192,12 @@ L003A4838:
     sltu at, s2, v0
     beqz at, L003A4860
     nop
-    jal func_003A3DE0
+    jal CockpitHud_PlayVitalMpOpen
     nop
     b L003A4868
     nop
 L003A4860:
-    jal func_003A4030
+    jal CockpitHud_PlayVitalMpDamage
     nop
 L003A4868:
     lw a0, 0x50(s0)

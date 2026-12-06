@@ -4,8 +4,8 @@
 /* SLUS_218.46 0x000F98C0 (164 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: MSL basic_string-like copy constructor (overlay copy). Short form (bit 0 of the first word
-// clear): the 12-byte representation is copied as a whole; long form: zero three words, func_000DD1C0(this, size)
-// (reserve-like), func_000DCE20(this, 0, 0, data, data + size, tag) with an uninitialised empty tag object passed by
+// clear): the 12-byte representation is copied as a whole; long form: zero three words, BasicString_Reserve(this, size)
+// (reserve-like), BasicString_ReplaceRange(this, 0, 0, data, data + size, tag) with an uninitialised empty tag object passed by
 // value. Returns this. Interpretation TENTATIVE.
 // SYMBOL: func_000F98C0
 #include "common.h"
@@ -28,8 +28,8 @@ union W10StrRep {
     W10StrShort s;
 };
 #endif
-extern "C" void func_000DD1C0(void* self, u32 n);
-extern "C" void func_000DCE20(void* self, u32 pos, u32 n, const char* a, const char* b, W10Tag t);
+extern "C" void BasicString_Reserve(void* self, u32 n);
+extern "C" void BasicString_ReplaceRange(void* self, u32 pos, u32 n, const char* a, const char* b, W10Tag t);
 extern "C" W10StrRep* func_000F98C0(W10StrRep* self, const W10StrRep* src) {
     if (!(src->l.w0 & 1)) {
         *self = *src;
@@ -37,9 +37,9 @@ extern "C" W10StrRep* func_000F98C0(W10StrRep* self, const W10StrRep* src) {
         for (u32 i = 0; i < 3; i++) {
             ((u32*)self)[i] = 0;
         }
-        func_000DD1C0(self, src->l.size);
+        BasicString_Reserve(self, src->l.size);
         W10Tag t;
-        func_000DCE20(self, 0, 0, src->l.data, src->l.data + src->l.size, t);
+        BasicString_ReplaceRange(self, 0, 0, src->l.data, src->l.data + src->l.size, t);
     }
     return self;
 }

@@ -41,11 +41,11 @@ extern "C" void func_003F50A0(void);
 extern "C" void func_003F52B0(void);
 extern "C" void func_003F5390(void);
 extern "C" void func_003F5470(void);
-extern "C" void func_003F54C0(void);
+extern "C" void TChipTalk_GetInfoWinPosition(void);
 extern "C" void func_003F5640(void);
 extern "C" void func_003F56A0(void);
 extern "C" void func_003F5700(void);
-extern "C" void func_003F5730(void);
+extern "C" void TChipTalk_PlayKeyTalkScene(void);
 extern "C" void func_003F5820(void);
 extern "C" void func_003F5890(void);
 extern "C" void func_003F58A0(void);
@@ -308,7 +308,7 @@ L003F3DD8:
     bc1f L003F44C4
     nop
     addiu a0, sp, 0x220
-    jal func_003F54C0
+    jal TChipTalk_GetInfoWinPosition
     daddu a1, s1, zero
     lw a1, 0xB0(s1)
     addiu a0, sp, 0x2A0
@@ -452,7 +452,7 @@ L003F4024:
     lw v0, 0xBC(s1)
     bne v1, v0, L003F4054
     nop
-    jal func_003F5730
+    jal TChipTalk_PlayKeyTalkScene
     daddu a0, s1, zero
 L003F4054:
     addiu v0, zero, 0x4
@@ -500,7 +500,7 @@ L003F4070:
     lw v1, 0xBC(s1)
     bne a0, v1, L003F4108
     nop
-    jal func_003F5730
+    jal TChipTalk_PlayKeyTalkScene
     daddu a0, s1, zero
 L003F4108:
     lw v1, 0xA0(s1)
@@ -566,7 +566,7 @@ L003F41A0:
     lw a3, 0xC0(s1)
     jal func_003462C0
     addiu a2, zero, 0x1
-    jal func_003F5730
+    jal TChipTalk_PlayKeyTalkScene
     daddu a0, s1, zero
     b L003F42F8
     sw zero, 0x98(s1)

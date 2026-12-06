@@ -4,8 +4,8 @@
 /* SLUS_218.46 0x00231AE0 (268 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: MSL-like operator+(const string& a, const char* b) (TENTATIVE): local string t (zeroed),
-// n = strlen-like func_00681AF0(b); reserve-like func_000DD1C0(&t, a.size() + n); t.replace(0, 0, a.data, a.data +
-// a.size, tag).replace(a.size, 0, b, b + n, tag) through the w16 replace func_000DCE20 (two by-value tag locals, the second declared first); return
+// n = strlen-like func_00681AF0(b); reserve-like BasicString_Reserve(&t, a.size() + n); t.replace(0, 0, a.data, a.data +
+// a.size, tag).replace(a.size, 0, b, b + n, tag) through the w16 replace BasicString_ReplaceRange (two by-value tag locals, the second declared first); return
 // copies t through the out-of-line copy constructor CC_000F98C0 (MSL string), then t's inline destructor frees a long
 // buffer. String layout: bit 0 of word 0 long flag, size word 1, data word 2 (short: size in byte 0 bits 7..1).
 // SYMBOL: func_00231AE0
@@ -34,9 +34,9 @@ struct CC_000F98C0 {
         if (w0 & 1) operator delete(data);
     }
 };
-extern "C" CC_000F98C0* func_000DCE20(CC_000F98C0* self, u32 pos, u32 n1, const char* first, const char* last, W16FwdTag3 tag);
+extern "C" CC_000F98C0* BasicString_ReplaceRange(CC_000F98C0* self, u32 pos, u32 n1, const char* first, const char* last, W16FwdTag3 tag);
 extern "C" u32 func_00681AF0(const char* s);
-extern "C" void func_000DD1C0(CC_000F98C0* self, u32 n);
+extern "C" void BasicString_Reserve(CC_000F98C0* self, u32 n);
 extern "C" CC_000F98C0 func_00231AE0(const CC_000F98C0& a, const char* b) {
     CC_000F98C0 t;
     u32 n = func_00681AF0(b);
@@ -49,11 +49,11 @@ extern "C" CC_000F98C0 func_00231AE0(const CC_000F98C0& a, const char* b) {
         d = a.data;
         sz = a.size_;
     }
-    func_000DD1C0(&t, sz + n);
+    BasicString_Reserve(&t, sz + n);
     W16FwdTag3 t2;
     W16FwdTag3 t1;
-    CC_000F98C0* r = func_000DCE20(&t, 0, 0, d, d + sz, t1);
-    func_000DCE20(r, sz, 0, b, b + n, t2);
+    CC_000F98C0* r = BasicString_ReplaceRange(&t, 0, 0, d, d + sz, t1);
+    BasicString_ReplaceRange(r, sz, 0, b, b + n, t2);
     return t;
 }
 #endif

@@ -2,7 +2,7 @@
  "template": "src/templates/w6_strrep_call_size.cpp",
  "template_sha256": "b3fe1f791d153ea514619bd988bc23d79f418cc2424a7c2d941fb317fcabbbb5",
  "generated_source": "src/families/w6_strrep_call_size.cpp",
- "generated_source_sha256": "6abda42718bf51ca23ce3b77e6139e987480e89dc7f7ec52ddf5f0c6e482c04e",
+ "generated_source_sha256": "0e5a874e19c6024f72604def37ee639793373ea190a98d8c3f7920384ba83ca1",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,11 +22,12 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "func_000DCE20": "0x000DCE20"
+    "BasicString_ReplaceRange": "0x000DCE20"
    },
    "original_bytes_sha256": "5ac8df4390a3aa4723101f1bc46895a39559191e2eba271bb7c675cdf8b7b6a8",
    "compiled_function_sha256": "edf8832befcb458e8c0f49b30824af8ff19c550d1e6939390ce4850533132191",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_000DD4A0"
   },
   {
    "module": "SLUS_218.46",
@@ -42,7 +43,8 @@
    },
    "original_bytes_sha256": "a99a18af72d662fa30485c9e4b2f2e22eff8b13e4560af5469f54e1fc197028c",
    "compiled_function_sha256": "edf8832befcb458e8c0f49b30824af8ff19c550d1e6939390ce4850533132191",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0034FC50"
   },
   {
    "module": "PS2ROOT/BIN/BEETLE.BIN",
@@ -58,7 +60,8 @@
    },
    "original_bytes_sha256": "9e2286c337ec3e1a1ecf7fe4ef570796c7718ea216a9ad75812194eebc396e0c",
    "compiled_function_sha256": "edf8832befcb458e8c0f49b30824af8ff19c550d1e6939390ce4850533132191",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00990F10"
   },
   {
    "module": "PS2ROOT/BIN/DRAGOON.BIN",
@@ -74,7 +77,8 @@
    },
    "original_bytes_sha256": "6a1a670fefa93209b45c93d7eea208156880d7afb400b41539a0681fd5504b3a",
    "compiled_function_sha256": "edf8832befcb458e8c0f49b30824af8ff19c550d1e6939390ce4850533132191",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0098DF80"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
@@ -90,7 +94,8 @@
    },
    "original_bytes_sha256": "bcfa712fe5b2eebd483e16a062100a3cb6db3035f004f6728c8c6772ec2d1bee",
    "compiled_function_sha256": "edf8832befcb458e8c0f49b30824af8ff19c550d1e6939390ce4850533132191",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008D47A0"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -106,7 +111,8 @@
    },
    "original_bytes_sha256": "40e9555fdfc9376e71a8fb3f76d80de4f5cd1bcb09bec8aba778c2bd03e83bd1",
    "compiled_function_sha256": "edf8832befcb458e8c0f49b30824af8ff19c550d1e6939390ce4850533132191",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008D7B60"
   },
   {
    "module": "PS2ROOT/BIN/GAIA_1ST.BIN",
@@ -122,7 +128,8 @@
    },
    "original_bytes_sha256": "109d877724d2e2fc97ce46f2b556ed45441a499c7153b9128dad6ca24c1343bf",
    "compiled_function_sha256": "edf8832befcb458e8c0f49b30824af8ff19c550d1e6939390ce4850533132191",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0098A100"
   },
   {
    "module": "PS2ROOT/BIN/GAIA_2ND.BIN",
@@ -138,7 +145,8 @@
    },
    "original_bytes_sha256": "cae230eb5d46bf1cf15e594c6bbbc891cd454aec4c6b2b2e56ca51c21610f5d2",
    "compiled_function_sha256": "edf8832befcb458e8c0f49b30824af8ff19c550d1e6939390ce4850533132191",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00995FA0"
   },
   {
    "module": "PS2ROOT/BIN/KEEPER.BIN",
@@ -154,7 +162,8 @@
    },
    "original_bytes_sha256": "593678b38bf40d96fe04f466c0e7d6cf16a05091893ff191d36c177bf9f01e2b",
    "compiled_function_sha256": "edf8832befcb458e8c0f49b30824af8ff19c550d1e6939390ce4850533132191",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_009931F0"
   },
   {
    "module": "PS2ROOT/BIN/LANCER.BIN",
@@ -170,7 +179,8 @@
    },
    "original_bytes_sha256": "6ac995a5672d7150f0927d13a82ee3e8870499829e3837c5e3ffc337314b416d",
    "compiled_function_sha256": "edf8832befcb458e8c0f49b30824af8ff19c550d1e6939390ce4850533132191",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00998890"
   },
   {
    "module": "PS2ROOT/BIN/MORAY.BIN",
@@ -186,7 +196,8 @@
    },
    "original_bytes_sha256": "a8200f2fd1850ce1cddfea4f5c3b7496856d2faeaf88c1fc9a464821f215f46a",
    "compiled_function_sha256": "edf8832befcb458e8c0f49b30824af8ff19c550d1e6939390ce4850533132191",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_009929A0"
   },
   {
    "module": "PS2ROOT/BIN/PHOENIX.BIN",
@@ -202,7 +213,8 @@
    },
    "original_bytes_sha256": "ed25324282c711fa73b112efcaa0710a33985d7e39ae0c82b9e55fbc52e10e87",
    "compiled_function_sha256": "edf8832befcb458e8c0f49b30824af8ff19c550d1e6939390ce4850533132191",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00985CC0"
   },
   {
    "module": "PS2ROOT/BIN/RAYBIRD.BIN",
@@ -218,9 +230,11 @@
    },
    "original_bytes_sha256": "b24dab3533361bb26b3b1abdf07d817229909cb15a6dbba030da3e91bc49b5ff",
    "compiled_function_sha256": "edf8832befcb458e8c0f49b30824af8ff19c550d1e6939390ce4850533132191",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0098C800"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

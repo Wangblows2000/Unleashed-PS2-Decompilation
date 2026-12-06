@@ -103,7 +103,7 @@ s32 func_002AF780(void* mgr, s32 a, Mtx* m, s32 b, s32 c);
 void func_002F37D0(void* p);
 C_00866548 func_001F93C0(const void* p);
 void func_001F94D0(C_00866548* v, f32 k);
-SP func_008EAE10(const u32& m, const void* p, const C_00866548& v);
+SP Message_MsgDamage_ENM_NIGH_MakeSharedPtr_2_ENM_NIGH(const u32& m, const void* p, const C_00866548& v);
 void InvokeTargetByIdWithFileLine(void* a, void* b, s32 c, s32 d, SP e);
 }
 inline void* GetMgr() {
@@ -126,7 +126,7 @@ extern "C" s32 func_008EA5D0(S* s, s32* prm) {
     C_00866548 pos(v);
     mask = getmask(D_00873210, D_0087321C);
     {
-        SP r = func_008EAE10(mask, (u8*)s + 0x520, pos);
+        SP r = Message_MsgDamage_ENM_NIGH_MakeSharedPtr_2_ENM_NIGH(mask, (u8*)s + 0x520, pos);
         InvokeTargetByIdWithFileLine((u8*)s + 0x20, D_00975350, 0x121, *prm, r);
     }
     Mtx m((u8*)s + 0x4D0);

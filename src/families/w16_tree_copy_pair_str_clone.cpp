@@ -6,7 +6,7 @@
 // Family template: MSL red-black tree subtree copy (copy(t, src): allocate a node, copy both subtrees
 // recursively, construct the value, copy the colour) for a map<string, P*> (value_type pair: MSL string + cloning pointer, copied as
 // p ? p->clone() (vtable slot 2) : 0;
-// the inline string copy constructor calls func_000DD1C0 / the w16 replace func_000DCE20). Node {left 0,
+// the inline string copy constructor calls BasicString_Reserve / the w16 replace BasicString_ReplaceRange). Node {left 0,
 // right 4, parent|colour bit 0 at 8, value 0xC}, 0x1C bytes. Same two-level inline pattern as the w16 tree
 // erase families, written out explicitly (reconstruction device): level 0 inlines operator new + allocation
 // failure report (func_0067D008(D_0077F760[0]->unkC, D_007AD570); func_0067B560()), the pair copy constructor
@@ -40,16 +40,16 @@ struct W16Raw12 {
     u32 w[3];
 };
 #endif
-extern "C" W16TStr* func_000DCE20(W16TStr* self, u32 pos, u32 n1, const char* first, const char* last, W16FwdTag tag);
-extern "C" void func_000DD1C0(W16TStr* self, u32 n);
+extern "C" W16TStr* BasicString_ReplaceRange(W16TStr* self, u32 pos, u32 n1, const char* first, const char* last, W16FwdTag tag);
+extern "C" void BasicString_Reserve(W16TStr* self, u32 n);
 inline void w16_str_copy_000DCE20(W16TStr* self, const W16TStr* o) {
     if (!(o->w0 & 1)) {
         *(W16Raw12*)self = *(const W16Raw12*)o;
     } else {
         u32* w = (u32*)self;
         for (u32 i = 0; i < 3; i++) w[i] = 0;
-        func_000DD1C0(self, o->size_);
-        func_000DCE20(self, 0, 0, o->data, o->data + o->size_, W16FwdTag());
+        BasicString_Reserve(self, o->size_);
+        BasicString_ReplaceRange(self, 0, 0, o->data, o->data + o->size_, W16FwdTag());
     }
 }
 struct W16CloneT {

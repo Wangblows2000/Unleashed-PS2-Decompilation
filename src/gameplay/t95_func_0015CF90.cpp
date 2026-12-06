@@ -10,7 +10,7 @@ extern "C" s32 func_0011A500(void* L, s32 i);
 extern "C" void func_001173B0(void* L, s32 n);
 extern "C" void sq_settypetag(void* L, s32 a, s32 b);
 extern "C" void func_00117E60(void* L, void* f, s32 n);
-extern "C" void func_001181E0(void* L, s32 a, s32 b);
+extern "C" void sq_setparamscheck(void* L, s32 a, s32 b);
 extern "C" void sq_newslot(void* L, s32 i, s32 n);
 extern "C" void func_00119B60(void* L, s32 n);
 extern "C" void init_streamclass(void* L) {
@@ -24,7 +24,7 @@ extern "C" void init_streamclass(void* L) {
             Ent* e = &D_0075AB70[i];
             sq_pushstring(L, e->name, -1);
             func_00117E60(L, e->fn, 0);
-            func_001181E0(L, e->a, e->b);
+            sq_setparamscheck(L, e->a, e->b);
             sq_newslot(L, -3, 0);
         }
         sq_newslot(L, -3, 0);

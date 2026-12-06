@@ -3,7 +3,7 @@
 extern "C" void sq_pushstring(void);
 extern "C" void func_00116E70(void);
 extern "C" void func_00117E60(void);
-extern "C" void func_001181E0(void);
+extern "C" void sq_setparamscheck(void);
 extern "C" void func_00119B60(void);
 extern "C" void func_00119B70(void);
 extern "C" void sq_newslot(void);
@@ -190,7 +190,7 @@ L00436C2C:
     lw v0, 0xC5C(sp)
     daddu a1, v0, zero
     lw a2, 0xC60(sp)
-    jal func_001181E0
+    jal sq_setparamscheck
     nop
 L00436C54:
     lw a2, 0xC64(sp)
@@ -297,7 +297,7 @@ L00436DCC:
     lw a2, 0xC50(sp)
     daddu a1, a2, zero
     lw a2, 0xC54(sp)
-    jal func_001181E0
+    jal sq_setparamscheck
     nop
 L00436DF4:
     lw a2, 0xC58(sp)
@@ -405,7 +405,7 @@ L00436F70:
     lw a3, 0xC44(sp)
     daddu a1, a3, zero
     lw a2, 0xC48(sp)
-    jal func_001181E0
+    jal sq_setparamscheck
     nop
 L00436F98:
     lw a2, 0xC4C(sp)
@@ -512,7 +512,7 @@ L0043710C:
     daddu a1, a2, zero
     lw v0, 0xC3C(sp)
     daddu a2, v0, zero
-    jal func_001181E0
+    jal sq_setparamscheck
     nop
 L00437138:
     lw a2, 0xC40(sp)
@@ -619,7 +619,7 @@ L004372B0:
     lw a2, 0xC2C(sp)
     daddu a1, a2, zero
     lw a2, 0xC30(sp)
-    jal func_001181E0
+    jal sq_setparamscheck
     nop
 L004372D8:
     lw a0, 0xC34(sp)
@@ -731,7 +731,7 @@ L00437464:
     lw v1, 0xC20(sp)
     daddu a1, v1, zero
     lw a2, 0xC24(sp)
-    jal func_001181E0
+    jal sq_setparamscheck
     nop
 L0043748C:
     lw a0, 0xC28(sp)
@@ -842,7 +842,7 @@ L00437614:
     lw v1, 0xC14(sp)
     daddu a1, v1, zero
     lw a2, 0xC18(sp)
-    jal func_001181E0
+    jal sq_setparamscheck
     nop
 L0043763C:
     lw a1, 0xC1C(sp)
@@ -953,7 +953,7 @@ L004377C4:
     lw v0, 0xC08(sp)
     daddu a1, v0, zero
     lw a2, 0xC0C(sp)
-    jal func_001181E0
+    jal sq_setparamscheck
     nop
 L004377EC:
     lw a0, 0xC10(sp)
@@ -1066,7 +1066,7 @@ L00437984:
     lw a0, 0xC04(sp)
     lw a1, 0xBFC(sp)
     lw a2, 0xC00(sp)
-    jal func_001181E0
+    jal sq_setparamscheck
     nop
 L004379A4:
     lw a1, 0xC04(sp)
@@ -1179,7 +1179,7 @@ L00437B34:
     lw v0, 0xBF0(sp)
     daddu a1, v0, zero
     lw a2, 0xBF4(sp)
-    jal func_001181E0
+    jal sq_setparamscheck
     nop
 L00437B5C:
     lw a1, 0xBF8(sp)
@@ -1291,7 +1291,7 @@ L00437CF0:
     lw a0, 0xBEC(sp)
     lw a1, 0xBE4(sp)
     lw a2, 0xBE8(sp)
-    jal func_001181E0
+    jal sq_setparamscheck
     nop
 L00437D10:
     lw a2, 0xBEC(sp)
@@ -1405,7 +1405,7 @@ L00437EAC:
     lw a0, 0xBE0(sp)
     lw a1, 0xBD8(sp)
     lw a2, 0xBDC(sp)
-    jal func_001181E0
+    jal sq_setparamscheck
     nop
 L00437ECC:
     lw a0, 0xBE0(sp)
@@ -1515,7 +1515,7 @@ L00438054:
     daddu a0, v0, zero
     lw a1, 0xBCC(sp)
     lw a2, 0xBD0(sp)
-    jal func_001181E0
+    jal sq_setparamscheck
     nop
     daddu a2, v0, zero
 L0043807C:
@@ -1631,7 +1631,7 @@ L00438214:
     daddu a1, a2, zero
     lw v0, 0xBC8(sp)
     daddu a2, v0, zero
-    jal func_001181E0
+    jal sq_setparamscheck
     nop
     daddu a0, v0, zero
 L00438240:
@@ -1742,7 +1742,7 @@ L004383C4:
     daddu a1, a2, zero
     lw a3, 0xBC0(sp)
     daddu a2, a3, zero
-    jal func_001181E0
+    jal sq_setparamscheck
     nop
     daddu a0, v0, zero
 L004383F0:
@@ -1855,7 +1855,7 @@ L00438580:
     lw a1, 0xBB4(sp)
     lw v0, 0xBB8(sp)
     daddu a2, v0, zero
-    jal func_001181E0
+    jal sq_setparamscheck
     nop
     daddu a0, v0, zero
 L004385A8:
@@ -1963,7 +1963,7 @@ L00438720:
     daddu a1, a2, zero
     lw v0, 0xBB0(sp)
     daddu a2, v0, zero
-    jal func_001181E0
+    jal sq_setparamscheck
     nop
     daddu a0, v0, zero
 L0043874C:
@@ -2075,7 +2075,7 @@ L004388D8:
     lw v0, 0xBA4(sp)
     daddu a1, v0, zero
     lw a2, 0xBA8(sp)
-    jal func_001181E0
+    jal sq_setparamscheck
     nop
     daddu v1, v0, zero
 L00438900:
@@ -2185,7 +2185,7 @@ L00438A80:
     daddu a1, a3, zero
     lw v0, 0xBA0(sp)
     daddu a2, v0, zero
-    jal func_001181E0
+    jal sq_setparamscheck
     nop
 L00438AA8:
     daddu a0, s3, zero
@@ -2295,7 +2295,7 @@ L00438C30:
     lw v0, 0xB94(sp)
     daddu a1, v0, zero
     lw a2, 0xB98(sp)
-    jal func_001181E0
+    jal sq_setparamscheck
     nop
     daddu a3, v0, zero
 L00438C58:
@@ -2405,7 +2405,7 @@ L00438DDC:
     lw v0, 0xB8C(sp)
     daddu a1, v0, zero
     lw a2, 0xB90(sp)
-    jal func_001181E0
+    jal sq_setparamscheck
     nop
     daddu a3, v0, zero
 L00438E04:
@@ -2515,7 +2515,7 @@ L00438F84:
     daddu a1, a3, zero
     lw v0, 0xB88(sp)
     daddu a2, v0, zero
-    jal func_001181E0
+    jal sq_setparamscheck
     nop
     daddu a3, v0, zero
 L00438FB0:

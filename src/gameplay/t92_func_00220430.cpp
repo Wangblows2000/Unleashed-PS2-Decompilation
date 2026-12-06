@@ -41,8 +41,9 @@ static inline void Rest(void* L, const R& r) {
         if (ud) func_003173C0(ud, (void*)&r);
     }
 }
-extern "C" s32 func_00220430(O* o, PM* pm, void* L, void* x) {
+extern "C" s32 SqPlus_CallMethodReturningCVector_StringArg(O* o, PM* pm, void* L, void* x) {
     PM f = *pm;
     Rest(L, (o->*f)(sq_getstring_Wrapper(Tag(), L, x)));
     return 1;
 }
+/* SqPlus_CallMethodReturningCVector_StringArg was func_00220430 (address 0x00220430); evidence: analysis/naming/names.csv */

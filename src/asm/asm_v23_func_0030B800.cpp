@@ -3,7 +3,7 @@
 extern "C" void sq_pushstring(void);
 extern "C" void func_00116E70(void);
 extern "C" void func_00117E60(void);
-extern "C" void func_001181E0(void);
+extern "C" void sq_setparamscheck(void);
 extern "C" void func_00119B60(void);
 extern "C" void func_00119B70(void);
 extern "C" void sq_newslot(void);
@@ -265,7 +265,7 @@ L0030BBC4:
     lui v0, 0xFFFE
     daddu a2, s1, zero
     daddu a0, s0, zero
-    jal func_001181E0
+    jal sq_setparamscheck
     ori a1, v0, 0x7961
     daddu a0, s0, zero
 L0030BBE4:
@@ -330,7 +330,7 @@ L0030BCBC:
     lui v0, 0xFFFE
     daddu a2, s1, zero
     daddu a0, s0, zero
-    jal func_001181E0
+    jal sq_setparamscheck
     ori a1, v0, 0x7961
     daddu a0, s0, zero
 L0030BCDC:
@@ -518,7 +518,7 @@ L0030BFA0:
     lui v0, 0xFFFE
     daddu a2, s1, zero
     daddu a0, s0, zero
-    jal func_001181E0
+    jal sq_setparamscheck
     ori a1, v0, 0x7961
     daddu a0, s0, zero
 L0030BFC0:
@@ -1034,7 +1034,7 @@ L0030C7A4:
     lui v0, 0xFFFE
     daddu a2, s1, zero
     daddu a0, s0, zero
-    jal func_001181E0
+    jal sq_setparamscheck
     ori a1, v0, 0x7961
     daddu a0, s0, zero
 L0030C7C4:
@@ -1140,7 +1140,7 @@ L0030C940:
     lui v0, 0xFFFE
     daddu a2, s1, zero
     daddu a0, s0, zero
-    jal func_001181E0
+    jal sq_setparamscheck
     ori a1, v0, 0x7961
     daddu a0, s0, zero
 L0030C960:

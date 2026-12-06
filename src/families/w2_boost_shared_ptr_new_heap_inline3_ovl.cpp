@@ -7,7 +7,7 @@
 // for overlay members that use their own module's copies of the sp_counted_base / exception / bad_alloc vtables
 // (weak vtables emitted per module): 0086C1C0 sp_counted_base, 0086C520 exception, 0086C510 bad_alloc, 000D15C0 throw_exception,
 // 0098D640 sp_enable_shared_from_this. Heap push/pop 0x000D6480 / 0x000D64A0 are main-executable functions.
-// SYMBOL: func_0098D420
+// SYMBOL: Message_MsgFinishForwardAutoRunMode_BEETLE_MakeSharedPtr_BEETLE
 #include "common.h"
 struct boost_detail_sp_counted_base_BEETLE {
     long use_count_;
@@ -61,7 +61,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgFinishForwardAutoRunMode_BEETLE* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0098D420() {
+extern "C" UnkSharedPtr Message_MsgFinishForwardAutoRunMode_BEETLE_MakeSharedPtr_BEETLE() {
     HeapStack_Push(2);
     Message_MsgFinishForwardAutoRunMode_BEETLE* p = new Message_MsgFinishForwardAutoRunMode_BEETLE();
     HeapStack_Pop();
@@ -75,7 +75,7 @@ extern "C" UnkSharedPtr func_0098D420() {
 // for overlay members that use their own module's copies of the sp_counted_base / exception / bad_alloc vtables
 // (weak vtables emitted per module): 008621C0 sp_counted_base, 00862330 exception, 00862320 bad_alloc, 000D15C0 throw_exception,
 // 008D2760 sp_enable_shared_from_this. Heap push/pop 0x000D6480 / 0x000D64A0 are main-executable functions.
-// SYMBOL: func_00917640
+// SYMBOL: Message_MsgFinishForwardAutoRunMode_ENM_DAY_MakeSharedPtr_ENM_DAY
 #include "common.h"
 struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
@@ -129,7 +129,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgFinishForwardAutoRunMode_ENM_DAY* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00917640() {
+extern "C" UnkSharedPtr Message_MsgFinishForwardAutoRunMode_ENM_DAY_MakeSharedPtr_ENM_DAY() {
     HeapStack_Push(2);
     Message_MsgFinishForwardAutoRunMode_ENM_DAY* p = new Message_MsgFinishForwardAutoRunMode_ENM_DAY();
     HeapStack_Pop();
@@ -143,7 +143,7 @@ extern "C" UnkSharedPtr func_00917640() {
 // for overlay members that use their own module's copies of the sp_counted_base / exception / bad_alloc vtables
 // (weak vtables emitted per module): 008621C0 sp_counted_base, 00862330 exception, 00862320 bad_alloc, 000D15C0 throw_exception,
 // 008D2760 sp_enable_shared_from_this. Heap push/pop 0x000D6480 / 0x000D64A0 are main-executable functions.
-// SYMBOL: func_009177C0
+// SYMBOL: Message_MsgChangeForwardMode_ENM_DAY_MakeSharedPtr_ENM_DAY
 #include "common.h"
 struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
@@ -197,7 +197,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgChangeForwardMode_ENM_DAY* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_009177C0() {
+extern "C" UnkSharedPtr Message_MsgChangeForwardMode_ENM_DAY_MakeSharedPtr_ENM_DAY() {
     HeapStack_Push(2);
     Message_MsgChangeForwardMode_ENM_DAY* p = new Message_MsgChangeForwardMode_ENM_DAY();
     HeapStack_Pop();
@@ -211,7 +211,7 @@ extern "C" UnkSharedPtr func_009177C0() {
 // for overlay members that use their own module's copies of the sp_counted_base / exception / bad_alloc vtables
 // (weak vtables emitted per module): 0086FBC0 sp_counted_base, 0086FB90 exception, 0086FB80 bad_alloc, 000D15C0 throw_exception,
 // 0098BF50 sp_enable_shared_from_this. Heap push/pop 0x000D6480 / 0x000D64A0 are main-executable functions.
-// SYMBOL: func_0099C0E0
+// SYMBOL: Message_MsgIsGuarding_KEEPER_MakeSharedPtr_KEEPER
 #include "common.h"
 struct boost_detail_sp_counted_base_KEEPER {
     long use_count_;
@@ -265,7 +265,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgIsGuarding_KEEPER* p) : px(p), pn(p) { func_0098BF50(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0099C0E0() {
+extern "C" UnkSharedPtr Message_MsgIsGuarding_KEEPER_MakeSharedPtr_KEEPER() {
     HeapStack_Push(2);
     Message_MsgIsGuarding_KEEPER* p = new Message_MsgIsGuarding_KEEPER();
     HeapStack_Pop();
@@ -279,7 +279,7 @@ extern "C" UnkSharedPtr func_0099C0E0() {
 // for overlay members that use their own module's copies of the sp_counted_base / exception / bad_alloc vtables
 // (weak vtables emitted per module): 0086DC10 sp_counted_base, 0086DFD0 exception, 0086DFC0 bad_alloc, 000D15C0 throw_exception,
 // 00993E30 sp_enable_shared_from_this. Heap push/pop 0x000D6480 / 0x000D64A0 are main-executable functions.
-// SYMBOL: func_00993C70
+// SYMBOL: Message_MsgFinishForwardAutoRunMode_LANCER_MakeSharedPtr_LANCER
 #include "common.h"
 struct boost_detail_sp_counted_base_LANCER {
     long use_count_;
@@ -333,7 +333,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgFinishForwardAutoRunMode_LANCER* p) : px(p), pn(p) { func_00993E30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00993C70() {
+extern "C" UnkSharedPtr Message_MsgFinishForwardAutoRunMode_LANCER_MakeSharedPtr_LANCER() {
     HeapStack_Push(2);
     Message_MsgFinishForwardAutoRunMode_LANCER* p = new Message_MsgFinishForwardAutoRunMode_LANCER();
     HeapStack_Pop();
@@ -415,7 +415,7 @@ extern "C" UnkSharedPtr Message_MsgIsFrozen_MakeSharedPtr_MORAY() {
 // for overlay members that use their own module's copies of the sp_counted_base / exception / bad_alloc vtables
 // (weak vtables emitted per module): 0086B9A0 sp_counted_base, 0086BAE0 exception, 0086BAD0 bad_alloc, 000D15C0 throw_exception,
 // 009853E0 sp_enable_shared_from_this. Heap push/pop 0x000D6480 / 0x000D64A0 are main-executable functions.
-// SYMBOL: func_0099CE50
+// SYMBOL: Message_MsgIsGuarding_PHOENIX_MakeSharedPtr_PHOENIX
 #include "common.h"
 struct boost_detail_sp_counted_base_PHOENIX {
     long use_count_;
@@ -469,7 +469,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgIsGuarding_PHOENIX* p) : px(p), pn(p) { func_009853E0(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0099CE50() {
+extern "C" UnkSharedPtr Message_MsgIsGuarding_PHOENIX_MakeSharedPtr_PHOENIX() {
     HeapStack_Push(2);
     Message_MsgIsGuarding_PHOENIX* p = new Message_MsgIsGuarding_PHOENIX();
     HeapStack_Pop();
@@ -483,7 +483,7 @@ extern "C" UnkSharedPtr func_0099CE50() {
 // for overlay members that use their own module's copies of the sp_counted_base / exception / bad_alloc vtables
 // (weak vtables emitted per module): 0086D520 sp_counted_base, 0086D720 exception, 0086D710 bad_alloc, 000D15C0 throw_exception,
 // 0098B880 sp_enable_shared_from_this. Heap push/pop 0x000D6480 / 0x000D64A0 are main-executable functions.
-// SYMBOL: func_0098B6C0
+// SYMBOL: Message_MsgFinishForwardAutoRunMode_RAYBIRD_MakeSharedPtr_RAYBIRD
 #include "common.h"
 struct boost_detail_sp_counted_base_RAYBIRD {
     long use_count_;
@@ -537,7 +537,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgFinishForwardAutoRunMode_RAYBIRD* p) : px(p), pn(p) { func_0098B880(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0098B6C0() {
+extern "C" UnkSharedPtr Message_MsgFinishForwardAutoRunMode_RAYBIRD_MakeSharedPtr_RAYBIRD() {
     HeapStack_Push(2);
     Message_MsgFinishForwardAutoRunMode_RAYBIRD* p = new Message_MsgFinishForwardAutoRunMode_RAYBIRD();
     HeapStack_Pop();

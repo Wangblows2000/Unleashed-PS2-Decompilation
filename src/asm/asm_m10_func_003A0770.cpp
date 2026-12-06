@@ -19,7 +19,7 @@ extern "C" void func_0033A1B0(void);
 extern "C" void func_0039E110(void);
 extern "C" void func_0039F2E0(void);
 extern "C" void func_0039F4D0(void);
-extern "C" void func_003A4030(void);
+extern "C" void CockpitHud_PlayVitalMpDamage(void);
 extern "C" void func_003A5BC0(void);
 extern "C" void func_003A60A0(void);
 extern "C" void func_003A64E0(void);
@@ -394,7 +394,7 @@ L003A0C70:
     addiu a1, a1, 0x1B8
     bnez v0, L003A0CA8
     nop
-    jal func_003A4030
+    jal CockpitHud_PlayVitalMpDamage
     lw a0, 0x50(s2)
 L003A0CA8:
     lui a1, 0x7F

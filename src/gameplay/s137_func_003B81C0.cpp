@@ -20,7 +20,7 @@ extern "C" u8 D_0087F7B0[];
 extern "C" int func_0010D330(void*);
 extern "C" int func_001ED7D0(void*, int, int);
 extern void* D_00872F48;
-extern "C" void func_003B81C0(char* self) {
+extern "C" void PauseMenu_PlayCloseAnims(char* self) {
     S16 t;
     if (func_0010D330(D_0087F7B0)) {
         CSDLIB_RCPtr_CSDLIB_CScene a(*(void**)(self + 0x874), D_007F18B0, D_007F1938); CSDLIB_RCPtrAbs_Construct2(&a, 0);
@@ -43,3 +43,4 @@ extern "C" void func_003B81C0(char* self) {
         i++;
     } while (i < 3);
 }
+/* PauseMenu_PlayCloseAnims was func_003B81C0 (address 0x003B81C0); evidence: analysis/naming/names.csv */

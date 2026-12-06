@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template: reads a length from a two-form header (bit 0 of the first word set: length in the
 // second word; clear: length in bits 7..1 of the first byte, a 7-bit bitfield) and forwards
-// func_000DCE20(this, 0, len, a, b, tag) with an uninitialised empty tag object passed by value. Looks like an MSL
+// BasicString_ReplaceRange(this, 0, len, a, b, tag) with an uninitialised empty tag object passed by value. Looks like an MSL
 // basic_string short/long representation (TENTATIVE).
 // SYMBOL: func_000DD4A0
 #include "common.h"
@@ -17,7 +17,7 @@ struct W6StrShort {
 };
 struct W6Tag {};
 #endif
-extern "C" void func_000DCE20(void* self, u32 pos, u32 n, void* a, void* b, W6Tag t);
+extern "C" void BasicString_ReplaceRange(void* self, u32 pos, u32 n, void* a, void* b, W6Tag t);
 extern "C" void func_000DD4A0(void* self, void* a, void* b) {
     W6Tag t;
     u32 n;
@@ -26,7 +26,7 @@ extern "C" void func_000DD4A0(void* self, void* a, void* b) {
     } else {
         n = ((W6StrShort*)self)->size;
     }
-    func_000DCE20(self, 0, n, a, b, t);
+    BasicString_ReplaceRange(self, 0, n, a, b, t);
 }
 #endif
 

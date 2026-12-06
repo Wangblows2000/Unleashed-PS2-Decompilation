@@ -16,7 +16,7 @@ extern "C" void func_0067D008(void);
 extern "C" void func_008D0250(void);
 extern "C" void func_008D29B0(void);
 extern "C" void func_008D2A00(void);
-extern "C" void func_008D6E20(void);
+extern "C" void Message_MsgDamage_ENM_NIGH_MakeSharedPtr_ENM_NIGH(void);
 extern "C" void func_008D7460(void);
 extern "C" void func_008EAC30(void);
 extern "C" void func_008EAFC0(void);
@@ -158,7 +158,7 @@ L0092B1B0:
     addiu a0, sp, 0x160
     addiu a1, sp, 0x16C
     addiu a2, sp, 0xF0
-    jal func_008D6E20
+    jal Message_MsgDamage_ENM_NIGH_MakeSharedPtr_ENM_NIGH
     addiu a3, sp, 0x100
     lw v1, 0x160(sp)
     lw v0, 0x164(sp)

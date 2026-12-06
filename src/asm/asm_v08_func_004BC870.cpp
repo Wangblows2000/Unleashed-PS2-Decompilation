@@ -16,7 +16,7 @@ extern "C" void LoadNcpFilesFromArchive(void);
 extern "C" void func_0033F5D0(void);
 extern "C" void func_00343A90(void);
 extern "C" void func_00345A40(void);
-extern "C" void func_004AF880(void);
+extern "C" void MediaViewer_OpenBaseScenes(void);
 extern "C" void func_004AFD90(void);
 extern "C" void func_004AFEC0(void);
 extern "C" void func_004B08C0(void);
@@ -265,7 +265,7 @@ L004BCB60:
     addiu a0, s2, 0x1CC
     jal func_00217220
     addiu a0, s2, 0x1CC
-    jal func_004AF880
+    jal MediaViewer_OpenBaseScenes
     daddu a0, s2, zero
 L004BCBCC:
     lui v1, 0x4270

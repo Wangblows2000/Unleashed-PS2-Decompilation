@@ -16,7 +16,7 @@ extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
 extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 struct Bs { Bs(void* s, char* a, char* b) { func_002194A0(this, s, a, b, 1); } };
 class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* s, char* a, char* b) : Bs(s, a, b) {} virtual void v0(); char pad[4]; };
-extern "C" void func_003B16F0(S* self) {
+extern "C" void ComboCounterUi_UpdateBattleChain(S* self) {
     Big* o = func_001ED790(D_00872F48, 0, 0);
     if (!o) return;
     Message_MsgGetBattleChain l;
@@ -53,3 +53,4 @@ extern "C" void func_003B16F0(S* self) {
         }
     }
 }
+/* ComboCounterUi_UpdateBattleChain was func_003B16F0 (address 0x003B16F0); evidence: analysis/naming/names.csv */

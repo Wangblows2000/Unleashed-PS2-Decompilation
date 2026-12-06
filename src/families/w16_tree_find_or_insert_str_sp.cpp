@@ -7,7 +7,7 @@
 // ordering is the three-way compare func_00166550(a, b) < 0 on string keys at node + 0xC. Walk from the header at
 // tree + 4 recording parent, last-left flag, all-left flag and the last node not greater than the key; found ->
 // &node->value; otherwise a temporary value_type(key, shared_ptr()) is built inline (MSL string copy through
-// func_000DD1C0 / func_000DCE20, shared_ptr copy with add_ref), inserted through
+// BasicString_Reserve / BasicString_ReplaceRange, shared_ptr copy with add_ref), inserted through
 // func_001695C0(tree, parent, left, leftmost, tmp) and destroyed. Roles TENTATIVE.
 // SYMBOL: func_00168D50
 #include "common.h"
@@ -33,8 +33,8 @@ struct W16FwdTag {
 struct W16Raw12 {
     u32 w[3];
 };
-extern "C" W16TStr* func_000DCE20(W16TStr* self, u32 pos, u32 n1, const char* first, const char* last, W16FwdTag tag);
-extern "C" void func_000DD1C0(W16TStr* self, u32 n);
+extern "C" W16TStr* BasicString_ReplaceRange(W16TStr* self, u32 pos, u32 n1, const char* first, const char* last, W16FwdTag tag);
+extern "C" void BasicString_Reserve(W16TStr* self, u32 n);
 extern "C" void func_000D6BF0(void* p);
 struct W16FoiSpStr {
     W16TStr s;
@@ -44,8 +44,8 @@ struct W16FoiSpStr {
         } else {
             u32* w = (u32*)this;
             for (u32 i = 0; i < 3; i++) w[i] = 0;
-            func_000DD1C0(&s, o.s.size_);
-            func_000DCE20(&s, 0, 0, o.s.data, o.s.data + o.s.size_, W16FwdTag());
+            BasicString_Reserve(&s, o.s.size_);
+            BasicString_ReplaceRange(&s, 0, 0, o.s.data, o.s.data + o.s.size_, W16FwdTag());
         }
     }
     ~W16FoiSpStr() {

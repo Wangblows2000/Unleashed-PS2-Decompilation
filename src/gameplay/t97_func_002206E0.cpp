@@ -42,10 +42,11 @@ inline void rest(void* L, const R& r) {
         if (p) func_003173C0(p, (R*)&r);
     }
 }
-extern "C" s32 func_002206E0(O* o, PM* pm, void* L, s32 idx) {
+extern "C" s32 SqPlus_CallMethodReturningCVector_TwoIntArgs(O* o, PM* pm, void* L, s32 idx) {
     PM f = *pm;
     s32 x = sq_getstring_Wrapper(Z(), L, idx);
     s32 y = sq_getstring_Wrapper(Z(), L, idx + 1);
     rest(L, (o->*f)(x, y));
     return 1;
 }
+/* SqPlus_CallMethodReturningCVector_TwoIntArgs was func_002206E0 (address 0x002206E0); evidence: analysis/naming/names.csv */

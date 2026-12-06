@@ -7,7 +7,7 @@
 // the boost/runtime pieces: 0086C1C0 sp_counted_base vtable, 0086C520 exception, 0086C510 bad_alloc, 000D15C0 throw_exception.
 // Placeholders 0086C190..0086C1D8 as in that template; 0098D640 is the module's sp_enable_shared_from_this; the three-float
 // copy is the main executable's 0x001F9760 in every member.
-// SYMBOL: func_0098DBA0
+// SYMBOL: Message_MsgDamage_BEETLE_MakeSharedPtr_BEETLE
 #include "common.h"
 struct boost_detail_sp_counted_base_BEETLE {
     long use_count_;
@@ -86,7 +86,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgDamage_BEETLE* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0098DBA0(const u32& a, const void* b, const void* c) {
+extern "C" UnkSharedPtr Message_MsgDamage_BEETLE_MakeSharedPtr_BEETLE(const u32& a, const void* b, const void* c) {
     HeapStack_Push(2);
     Message_MsgDamage_BEETLE* p = new Message_MsgDamage_BEETLE(a, b, c);
     HeapStack_Pop();
@@ -100,7 +100,7 @@ extern "C" UnkSharedPtr func_0098DBA0(const u32& a, const void* b, const void* c
 // the boost/runtime pieces: 0086E280 sp_counted_base vtable, 0086E380 exception, 0086E370 bad_alloc, 000D15C0 throw_exception.
 // Placeholders 0086E1A0..0086E170 as in that template; 0098B940 is the module's sp_enable_shared_from_this; the three-float
 // copy is the main executable's 0x001F9760 in every member.
-// SYMBOL: func_0098BBC0
+// SYMBOL: Message_MsgDamage_DRAGOON_MakeSharedPtr_DRAGOON
 #include "common.h"
 struct boost_detail_sp_counted_base_DRAGOON {
     long use_count_;
@@ -179,7 +179,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgDamage_DRAGOON* p) : px(p), pn(p) { func_0098B940(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0098BBC0(const u32& a, const void* b, const void* c) {
+extern "C" UnkSharedPtr Message_MsgDamage_DRAGOON_MakeSharedPtr_DRAGOON(const u32& a, const void* b, const void* c) {
     HeapStack_Push(2);
     Message_MsgDamage_DRAGOON* p = new Message_MsgDamage_DRAGOON(a, b, c);
     HeapStack_Pop();
@@ -193,7 +193,7 @@ extern "C" UnkSharedPtr func_0098BBC0(const u32& a, const void* b, const void* c
 // the boost/runtime pieces: 0086E280 sp_counted_base vtable, 0086E380 exception, 0086E370 bad_alloc, 000D15C0 throw_exception.
 // Placeholders 0086E1A0..0086E170 as in that template; 0098B940 is the module's sp_enable_shared_from_this; the three-float
 // copy is the main executable's 0x001F9760 in every member.
-// SYMBOL: func_00996120
+// SYMBOL: Message_MsgDamage_DRAGOON_MakeSharedPtr_2_DRAGOON
 #include "common.h"
 struct boost_detail_sp_counted_base_DRAGOON {
     long use_count_;
@@ -272,7 +272,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgDamage_DRAGOON* p) : px(p), pn(p) { func_0098B940(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00996120(const u32& a, const void* b, const void* c) {
+extern "C" UnkSharedPtr Message_MsgDamage_DRAGOON_MakeSharedPtr_2_DRAGOON(const u32& a, const void* b, const void* c) {
     HeapStack_Push(2);
     Message_MsgDamage_DRAGOON* p = new Message_MsgDamage_DRAGOON(a, b, c);
     HeapStack_Pop();
@@ -286,7 +286,7 @@ extern "C" UnkSharedPtr func_00996120(const u32& a, const void* b, const void* c
 // the boost/runtime pieces: 0086E280 sp_counted_base vtable, 0086E380 exception, 0086E370 bad_alloc, 000D15C0 throw_exception.
 // Placeholders 0086E1A0..0086E170 as in that template; 0098B940 is the module's sp_enable_shared_from_this; the three-float
 // copy is the main executable's 0x001F9760 in every member.
-// SYMBOL: func_00998160
+// SYMBOL: Message_MsgDamage_DRAGOON_MakeSharedPtr_3_DRAGOON
 #include "common.h"
 struct boost_detail_sp_counted_base_DRAGOON {
     long use_count_;
@@ -365,7 +365,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgDamage_DRAGOON* p) : px(p), pn(p) { func_0098B940(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00998160(const u32& a, const void* b, const void* c) {
+extern "C" UnkSharedPtr Message_MsgDamage_DRAGOON_MakeSharedPtr_3_DRAGOON(const u32& a, const void* b, const void* c) {
     HeapStack_Push(2);
     Message_MsgDamage_DRAGOON* p = new Message_MsgDamage_DRAGOON(a, b, c);
     HeapStack_Pop();
@@ -379,7 +379,7 @@ extern "C" UnkSharedPtr func_00998160(const u32& a, const void* b, const void* c
 // the boost/runtime pieces: 008621C0 sp_counted_base vtable, 00862330 exception, 00862320 bad_alloc, 000D15C0 throw_exception.
 // Placeholders 00862350..008621F8 as in that template; 008D2760 is the module's sp_enable_shared_from_this; the three-float
 // copy is the main executable's 0x001F9760 in every member.
-// SYMBOL: func_008D2D60
+// SYMBOL: Message_MsgDamage_ENM_DAY_MakeSharedPtr_ENM_DAY
 #include "common.h"
 struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
@@ -458,7 +458,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgDamage_ENM_DAY* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_008D2D60(const u32& a, const void* b, const void* c) {
+extern "C" UnkSharedPtr Message_MsgDamage_ENM_DAY_MakeSharedPtr_ENM_DAY(const u32& a, const void* b, const void* c) {
     HeapStack_Push(2);
     Message_MsgDamage_ENM_DAY* p = new Message_MsgDamage_ENM_DAY(a, b, c);
     HeapStack_Pop();
@@ -472,7 +472,7 @@ extern "C" UnkSharedPtr func_008D2D60(const u32& a, const void* b, const void* c
 // the boost/runtime pieces: 008621C0 sp_counted_base vtable, 00862330 exception, 00862320 bad_alloc, 000D15C0 throw_exception.
 // Placeholders 00862350..008621F8 as in that template; 008D2760 is the module's sp_enable_shared_from_this; the three-float
 // copy is the main executable's 0x001F9760 in every member.
-// SYMBOL: func_0092AB10
+// SYMBOL: Message_MsgDamage_ENM_DAY_MakeSharedPtr_2_ENM_DAY
 #include "common.h"
 struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
@@ -551,7 +551,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgDamage_ENM_DAY* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0092AB10(const u32& a, const void* b, const void* c) {
+extern "C" UnkSharedPtr Message_MsgDamage_ENM_DAY_MakeSharedPtr_2_ENM_DAY(const u32& a, const void* b, const void* c) {
     HeapStack_Push(2);
     Message_MsgDamage_ENM_DAY* p = new Message_MsgDamage_ENM_DAY(a, b, c);
     HeapStack_Pop();
@@ -565,7 +565,7 @@ extern "C" UnkSharedPtr func_0092AB10(const u32& a, const void* b, const void* c
 // the boost/runtime pieces: 00866530 sp_counted_base vtable, 00866500 exception, 008664F0 bad_alloc, 000D15C0 throw_exception.
 // Placeholders 00866758..00866548 as in that template; 008D0210 is the module's sp_enable_shared_from_this; the three-float
 // copy is the main executable's 0x001F9760 in every member.
-// SYMBOL: func_008D6E20
+// SYMBOL: Message_MsgDamage_ENM_NIGH_MakeSharedPtr_ENM_NIGH
 #include "common.h"
 struct boost_detail_sp_counted_base_ENM_NIGH {
     long use_count_;
@@ -644,7 +644,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgDamage_ENM_NIGH* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_008D6E20(const u32& a, const void* b, const void* c) {
+extern "C" UnkSharedPtr Message_MsgDamage_ENM_NIGH_MakeSharedPtr_ENM_NIGH(const u32& a, const void* b, const void* c) {
     HeapStack_Push(2);
     Message_MsgDamage_ENM_NIGH* p = new Message_MsgDamage_ENM_NIGH(a, b, c);
     HeapStack_Pop();
@@ -658,7 +658,7 @@ extern "C" UnkSharedPtr func_008D6E20(const u32& a, const void* b, const void* c
 // the boost/runtime pieces: 00866530 sp_counted_base vtable, 00866500 exception, 008664F0 bad_alloc, 000D15C0 throw_exception.
 // Placeholders 00866758..00866548 as in that template; 008D0210 is the module's sp_enable_shared_from_this; the three-float
 // copy is the main executable's 0x001F9760 in every member.
-// SYMBOL: func_008EAE10
+// SYMBOL: Message_MsgDamage_ENM_NIGH_MakeSharedPtr_2_ENM_NIGH
 #include "common.h"
 struct boost_detail_sp_counted_base_ENM_NIGH {
     long use_count_;
@@ -737,7 +737,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgDamage_ENM_NIGH* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_008EAE10(const u32& a, const void* b, const void* c) {
+extern "C" UnkSharedPtr Message_MsgDamage_ENM_NIGH_MakeSharedPtr_2_ENM_NIGH(const u32& a, const void* b, const void* c) {
     HeapStack_Push(2);
     Message_MsgDamage_ENM_NIGH* p = new Message_MsgDamage_ENM_NIGH(a, b, c);
     HeapStack_Pop();
@@ -751,7 +751,7 @@ extern "C" UnkSharedPtr func_008EAE10(const u32& a, const void* b, const void* c
 // the boost/runtime pieces: 00866530 sp_counted_base vtable, 00866500 exception, 008664F0 bad_alloc, 000D15C0 throw_exception.
 // Placeholders 00866758..00866548 as in that template; 008D0210 is the module's sp_enable_shared_from_this; the three-float
 // copy is the main executable's 0x001F9760 in every member.
-// SYMBOL: func_009380F0
+// SYMBOL: Message_MsgDamage_ENM_NIGH_MakeSharedPtr_3_ENM_NIGH
 #include "common.h"
 struct boost_detail_sp_counted_base_ENM_NIGH {
     long use_count_;
@@ -830,7 +830,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgDamage_ENM_NIGH* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_009380F0(const u32& a, const void* b, const void* c) {
+extern "C" UnkSharedPtr Message_MsgDamage_ENM_NIGH_MakeSharedPtr_3_ENM_NIGH(const u32& a, const void* b, const void* c) {
     HeapStack_Push(2);
     Message_MsgDamage_ENM_NIGH* p = new Message_MsgDamage_ENM_NIGH(a, b, c);
     HeapStack_Pop();
@@ -844,7 +844,7 @@ extern "C" UnkSharedPtr func_009380F0(const u32& a, const void* b, const void* c
 // the boost/runtime pieces: 00866530 sp_counted_base vtable, 00866500 exception, 008664F0 bad_alloc, 000D15C0 throw_exception.
 // Placeholders 00866758..00866548 as in that template; 008D0210 is the module's sp_enable_shared_from_this; the three-float
 // copy is the main executable's 0x001F9760 in every member.
-// SYMBOL: func_009382A0
+// SYMBOL: Message_MsgDamage_ENM_NIGH_MakeSharedPtr_4_ENM_NIGH
 #include "common.h"
 struct boost_detail_sp_counted_base_ENM_NIGH {
     long use_count_;
@@ -923,7 +923,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgDamage_ENM_NIGH* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_009382A0(const u32& a, const void* b, const void* c) {
+extern "C" UnkSharedPtr Message_MsgDamage_ENM_NIGH_MakeSharedPtr_4_ENM_NIGH(const u32& a, const void* b, const void* c) {
     HeapStack_Push(2);
     Message_MsgDamage_ENM_NIGH* p = new Message_MsgDamage_ENM_NIGH(a, b, c);
     HeapStack_Pop();
@@ -937,7 +937,7 @@ extern "C" UnkSharedPtr func_009382A0(const u32& a, const void* b, const void* c
 // the boost/runtime pieces: 00866530 sp_counted_base vtable, 00866500 exception, 008664F0 bad_alloc, 000D15C0 throw_exception.
 // Placeholders 00866758..00866548 as in that template; 008D0210 is the module's sp_enable_shared_from_this; the three-float
 // copy is the main executable's 0x001F9760 in every member.
-// SYMBOL: func_00943E30
+// SYMBOL: Message_MsgDamage_ENM_NIGH_MakeSharedPtr_5_ENM_NIGH
 #include "common.h"
 struct boost_detail_sp_counted_base_ENM_NIGH {
     long use_count_;
@@ -1016,7 +1016,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgDamage_ENM_NIGH* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00943E30(const u32& a, const void* b, const void* c) {
+extern "C" UnkSharedPtr Message_MsgDamage_ENM_NIGH_MakeSharedPtr_5_ENM_NIGH(const u32& a, const void* b, const void* c) {
     HeapStack_Push(2);
     Message_MsgDamage_ENM_NIGH* p = new Message_MsgDamage_ENM_NIGH(a, b, c);
     HeapStack_Pop();
@@ -1030,7 +1030,7 @@ extern "C" UnkSharedPtr func_00943E30(const u32& a, const void* b, const void* c
 // the boost/runtime pieces: 0086F770 sp_counted_base vtable, 0086F890 exception, 0086F880 bad_alloc, 000D15C0 throw_exception.
 // Placeholders 0086F8D8..0086F788 as in that template; 00988360 is the module's sp_enable_shared_from_this; the three-float
 // copy is the main executable's 0x001F9760 in every member.
-// SYMBOL: func_00988640
+// SYMBOL: Message_MsgDamage_GAIA_1ST_MakeSharedPtr_GAIA_1ST
 #include "common.h"
 struct boost_detail_sp_counted_base_GAIA_1ST {
     long use_count_;
@@ -1109,7 +1109,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgDamage_GAIA_1ST* p) : px(p), pn(p) { func_00988360(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00988640(const u32& a, const void* b, const void* c) {
+extern "C" UnkSharedPtr Message_MsgDamage_GAIA_1ST_MakeSharedPtr_GAIA_1ST(const u32& a, const void* b, const void* c) {
     HeapStack_Push(2);
     Message_MsgDamage_GAIA_1ST* p = new Message_MsgDamage_GAIA_1ST(a, b, c);
     HeapStack_Pop();
@@ -1123,7 +1123,7 @@ extern "C" UnkSharedPtr func_00988640(const u32& a, const void* b, const void* c
 // the boost/runtime pieces: 0086F770 sp_counted_base vtable, 0086F890 exception, 0086F880 bad_alloc, 000D15C0 throw_exception.
 // Placeholders 0086F8D8..0086F788 as in that template; 00988360 is the module's sp_enable_shared_from_this; the three-float
 // copy is the main executable's 0x001F9760 in every member.
-// SYMBOL: func_009888E0
+// SYMBOL: Message_MsgDamage_GAIA_1ST_MakeSharedPtr_2_GAIA_1ST
 #include "common.h"
 struct boost_detail_sp_counted_base_GAIA_1ST {
     long use_count_;
@@ -1202,7 +1202,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgDamage_GAIA_1ST* p) : px(p), pn(p) { func_00988360(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_009888E0(const u32& a, const void* b, const void* c) {
+extern "C" UnkSharedPtr Message_MsgDamage_GAIA_1ST_MakeSharedPtr_2_GAIA_1ST(const u32& a, const void* b, const void* c) {
     HeapStack_Push(2);
     Message_MsgDamage_GAIA_1ST* p = new Message_MsgDamage_GAIA_1ST(a, b, c);
     HeapStack_Pop();
@@ -1216,7 +1216,7 @@ extern "C" UnkSharedPtr func_009888E0(const u32& a, const void* b, const void* c
 // the boost/runtime pieces: 0086F030 sp_counted_base vtable, 0086F000 exception, 0086EFF0 bad_alloc, 000D15C0 throw_exception.
 // Placeholders 0086EFB8..0086F090 as in that template; 00985540 is the module's sp_enable_shared_from_this; the three-float
 // copy is the main executable's 0x001F9760 in every member.
-// SYMBOL: func_00992620
+// SYMBOL: Message_MsgDamage_GAIA_2ND_MakeSharedPtr_GAIA_2ND
 #include "common.h"
 struct C_0086F030 {
     long use_count_;
@@ -1295,7 +1295,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgDamage_GAIA_2ND* p) : px(p), pn(p) { func_00985540(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00992620(const u32& a, const void* b, const void* c) {
+extern "C" UnkSharedPtr Message_MsgDamage_GAIA_2ND_MakeSharedPtr_GAIA_2ND(const u32& a, const void* b, const void* c) {
     HeapStack_Push(2);
     Message_MsgDamage_GAIA_2ND* p = new Message_MsgDamage_GAIA_2ND(a, b, c);
     HeapStack_Pop();
@@ -1309,7 +1309,7 @@ extern "C" UnkSharedPtr func_00992620(const u32& a, const void* b, const void* c
 // the boost/runtime pieces: 0086FBC0 sp_counted_base vtable, 0086FB90 exception, 0086FB80 bad_alloc, 000D15C0 throw_exception.
 // Placeholders 0086FD58..0086FC70 as in that template; 0098BF50 is the module's sp_enable_shared_from_this; the three-float
 // copy is the main executable's 0x001F9760 in every member.
-// SYMBOL: func_00992230
+// SYMBOL: Message_MsgDamage_KEEPER_MakeSharedPtr_KEEPER
 #include "common.h"
 struct boost_detail_sp_counted_base_KEEPER {
     long use_count_;
@@ -1388,7 +1388,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgDamage_KEEPER* p) : px(p), pn(p) { func_0098BF50(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00992230(const u32& a, const void* b, const void* c) {
+extern "C" UnkSharedPtr Message_MsgDamage_KEEPER_MakeSharedPtr_KEEPER(const u32& a, const void* b, const void* c) {
     HeapStack_Push(2);
     Message_MsgDamage_KEEPER* p = new Message_MsgDamage_KEEPER(a, b, c);
     HeapStack_Pop();
@@ -1402,7 +1402,7 @@ extern "C" UnkSharedPtr func_00992230(const u32& a, const void* b, const void* c
 // the boost/runtime pieces: 0086DC10 sp_counted_base vtable, 0086DFD0 exception, 0086DFC0 bad_alloc, 000D15C0 throw_exception.
 // Placeholders 0086DB50..0086DC28 as in that template; 00993E30 is the module's sp_enable_shared_from_this; the three-float
 // copy is the main executable's 0x001F9760 in every member.
-// SYMBOL: func_00994800
+// SYMBOL: Message_MsgDamage_LANCER_MakeSharedPtr_LANCER
 #include "common.h"
 struct boost_detail_sp_counted_base_LANCER {
     long use_count_;
@@ -1481,7 +1481,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgDamage_LANCER* p) : px(p), pn(p) { func_00993E30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00994800(const u32& a, const void* b, const void* c) {
+extern "C" UnkSharedPtr Message_MsgDamage_LANCER_MakeSharedPtr_LANCER(const u32& a, const void* b, const void* c) {
     HeapStack_Push(2);
     Message_MsgDamage_LANCER* p = new Message_MsgDamage_LANCER(a, b, c);
     HeapStack_Pop();
@@ -1495,7 +1495,7 @@ extern "C" UnkSharedPtr func_00994800(const u32& a, const void* b, const void* c
 // the boost/runtime pieces: 0086CAB0 sp_counted_base vtable, 0086CBE0 exception, 0086CBD0 bad_alloc, 000D15C0 throw_exception.
 // Placeholders 0086CA98..0086CAC8 as in that template; 00990DB0 is the module's sp_enable_shared_from_this; the three-float
 // copy is the main executable's 0x001F9760 in every member.
-// SYMBOL: func_009911C0
+// SYMBOL: Message_MsgDamage_MORAY_MakeSharedPtr_MORAY
 #include "common.h"
 struct boost_detail_sp_counted_base_MORAY {
     long use_count_;
@@ -1574,7 +1574,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgDamage_MORAY* p) : px(p), pn(p) { func_00990DB0(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_009911C0(const u32& a, const void* b, const void* c) {
+extern "C" UnkSharedPtr Message_MsgDamage_MORAY_MakeSharedPtr_MORAY(const u32& a, const void* b, const void* c) {
     HeapStack_Push(2);
     Message_MsgDamage_MORAY* p = new Message_MsgDamage_MORAY(a, b, c);
     HeapStack_Pop();
@@ -1588,7 +1588,7 @@ extern "C" UnkSharedPtr func_009911C0(const u32& a, const void* b, const void* c
 // the boost/runtime pieces: 0086CAB0 sp_counted_base vtable, 0086CBE0 exception, 0086CBD0 bad_alloc, 000D15C0 throw_exception.
 // Placeholders 0086CA98..0086CAC8 as in that template; 00990DB0 is the module's sp_enable_shared_from_this; the three-float
 // copy is the main executable's 0x001F9760 in every member.
-// SYMBOL: func_009955A0
+// SYMBOL: Message_MsgDamage_MORAY_MakeSharedPtr_2_MORAY
 #include "common.h"
 struct boost_detail_sp_counted_base_MORAY {
     long use_count_;
@@ -1667,7 +1667,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgDamage_MORAY* p) : px(p), pn(p) { func_00990DB0(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_009955A0(const u32& a, const void* b, const void* c) {
+extern "C" UnkSharedPtr Message_MsgDamage_MORAY_MakeSharedPtr_2_MORAY(const u32& a, const void* b, const void* c) {
     HeapStack_Push(2);
     Message_MsgDamage_MORAY* p = new Message_MsgDamage_MORAY(a, b, c);
     HeapStack_Pop();
@@ -1681,7 +1681,7 @@ extern "C" UnkSharedPtr func_009955A0(const u32& a, const void* b, const void* c
 // the boost/runtime pieces: 0086CAB0 sp_counted_base vtable, 0086CBE0 exception, 0086CBD0 bad_alloc, 000D15C0 throw_exception.
 // Placeholders 0086CA98..0086CAC8 as in that template; 00990DB0 is the module's sp_enable_shared_from_this; the three-float
 // copy is the main executable's 0x001F9760 in every member.
-// SYMBOL: func_00998150
+// SYMBOL: Message_MsgDamage_MORAY_MakeSharedPtr_3_MORAY
 #include "common.h"
 struct boost_detail_sp_counted_base_MORAY {
     long use_count_;
@@ -1760,7 +1760,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgDamage_MORAY* p) : px(p), pn(p) { func_00990DB0(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00998150(const u32& a, const void* b, const void* c) {
+extern "C" UnkSharedPtr Message_MsgDamage_MORAY_MakeSharedPtr_3_MORAY(const u32& a, const void* b, const void* c) {
     HeapStack_Push(2);
     Message_MsgDamage_MORAY* p = new Message_MsgDamage_MORAY(a, b, c);
     HeapStack_Pop();
@@ -1774,7 +1774,7 @@ extern "C" UnkSharedPtr func_00998150(const u32& a, const void* b, const void* c
 // the boost/runtime pieces: 0086CAB0 sp_counted_base vtable, 0086CBE0 exception, 0086CBD0 bad_alloc, 000D15C0 throw_exception.
 // Placeholders 0086CA98..0086CAC8 as in that template; 00990DB0 is the module's sp_enable_shared_from_this; the three-float
 // copy is the main executable's 0x001F9760 in every member.
-// SYMBOL: func_00998300
+// SYMBOL: Message_MsgDamage_MORAY_MakeSharedPtr_4_MORAY
 #include "common.h"
 struct boost_detail_sp_counted_base_MORAY {
     long use_count_;
@@ -1853,7 +1853,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgDamage_MORAY* p) : px(p), pn(p) { func_00990DB0(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00998300(const u32& a, const void* b, const void* c) {
+extern "C" UnkSharedPtr Message_MsgDamage_MORAY_MakeSharedPtr_4_MORAY(const u32& a, const void* b, const void* c) {
     HeapStack_Push(2);
     Message_MsgDamage_MORAY* p = new Message_MsgDamage_MORAY(a, b, c);
     HeapStack_Pop();
@@ -1867,7 +1867,7 @@ extern "C" UnkSharedPtr func_00998300(const u32& a, const void* b, const void* c
 // the boost/runtime pieces: 0086CAB0 sp_counted_base vtable, 0086CBE0 exception, 0086CBD0 bad_alloc, 000D15C0 throw_exception.
 // Placeholders 0086CA98..0086CAC8 as in that template; 00990DB0 is the module's sp_enable_shared_from_this; the three-float
 // copy is the main executable's 0x001F9760 in every member.
-// SYMBOL: func_009A0F70
+// SYMBOL: Message_MsgDamage_MORAY_MakeSharedPtr_5_MORAY
 #include "common.h"
 struct boost_detail_sp_counted_base_MORAY {
     long use_count_;
@@ -1946,7 +1946,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgDamage_MORAY* p) : px(p), pn(p) { func_00990DB0(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_009A0F70(const u32& a, const void* b, const void* c) {
+extern "C" UnkSharedPtr Message_MsgDamage_MORAY_MakeSharedPtr_5_MORAY(const u32& a, const void* b, const void* c) {
     HeapStack_Push(2);
     Message_MsgDamage_MORAY* p = new Message_MsgDamage_MORAY(a, b, c);
     HeapStack_Pop();

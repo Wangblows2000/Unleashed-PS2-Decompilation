@@ -12,7 +12,7 @@ extern "C" void SQVM_Push(void);
 extern "C" void func_00157770(void);
 extern "C" void func_00157790(void);
 #pragma schedule off
-extern "C" asm void func_001183D0(void) {
+extern "C" asm void sq_bindenv(void) {
     addiu sp, sp, -0x70
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)
@@ -341,4 +341,4 @@ L00118860:
     addiu sp, sp, 0x70
 }
 #pragma schedule on
-
+/* sq_bindenv was func_001183D0 (address 0x001183D0); evidence: analysis/naming/names.csv */

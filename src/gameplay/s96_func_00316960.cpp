@@ -10,7 +10,7 @@ extern "C" void sq_getinstanceup(void* L, s32 i, void* out, void* fn);
 extern "C" void func_002A2710(void);
 extern "C" char D_007CCD78[];
 
-extern "C" void func_00316960(void* L, void** p) {
+extern "C" void SqPlus_PushNewCQuaternionCopy(void* L, void** p) {
     s32 top = func_00119AD0();
     s32 ok;
     func_00118F20(L);
@@ -35,3 +35,4 @@ extern "C" void func_00316960(void* L, void** p) {
         if (r) { struct F4 { f32 a, b, c, d; }; **(F4**)r = **(F4**)p; }
     }
 }
+/* SqPlus_PushNewCQuaternionCopy was func_00316960 (address 0x00316960); evidence: analysis/naming/names.csv */

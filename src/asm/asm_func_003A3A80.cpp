@@ -2,8 +2,8 @@
 #include "common.h"
 extern "C" void func_001ED790(void);
 extern "C" void func_00218A70(void);
-extern "C" void func_003A3DE0(void);
-extern "C" void func_003A4030(void);
+extern "C" void CockpitHud_PlayVitalMpOpen(void);
+extern "C" void CockpitHud_PlayVitalMpDamage(void);
 extern "C" void func_00681230(void);
 #pragma schedule off
 extern "C" asm void func_003A3A80(void) {
@@ -161,12 +161,12 @@ L003A3C88:
     sltu at, s2, v1
     beqz at, L003A3CC8
     nop
-    jal func_003A3DE0
+    jal CockpitHud_PlayVitalMpOpen
     nop
     b L003A3CD0
     nop
 L003A3CC8:
-    jal func_003A4030
+    jal CockpitHud_PlayVitalMpDamage
     nop
 L003A3CD0:
     lui v1, 0x85

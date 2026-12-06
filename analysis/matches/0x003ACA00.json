@@ -11,11 +11,11 @@
   "reasons": [],
   "symbols": {
     "CSDLIB_RCPtrAbs_Construct2": "0x00286430",
+    "CockpitHud_PlayVitalMpOpen": "0x003A3DE0",
     "func_0010D300": "0x0010D300",
     "func_002178B0": "0x002178B0",
     "func_00217920": "0x00217920",
     "func_002194A0": "0x002194A0",
-    "func_003A3DE0": "0x003A3DE0",
     "func_003B8CC0": "0x003B8CC0"
   },
   "relocations": [
@@ -162,7 +162,7 @@
     {
       "offset": "0x31c",
       "type": "R_MIPS_26",
-      "symbol": "func_003A3DE0"
+      "symbol": "CockpitHud_PlayVitalMpOpen"
     },
     {
       "offset": "0x324",
@@ -327,11 +327,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "a80acb7a4ea3afb7c95af29742492db21c2872955f4660ae1307c4fc89e5fd79",
     "source": "src/gameplay/t134_func_003ACA00.cpp",
-    "source_sha256": "514b899ffe6c54896efcf807ab107a9a13fac28cf42e08dc4914cde51ef66c07",
+    "source_sha256": "5ba6dfd50f164e75009199c5f25c7b38ded2707ae0de6bb4401518d89459ac83",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "e39bda7cc8b09220d0305b8bbda60e979671581252db457b08a0594bbce65dbe",
+    "object_sha256": "94a8d7e2c2be18ff5d2f265ad9b817ba6292b0f5a57debe0998f7dae57b5ccb3",
     "compiled_function_sha256": "02629252f50d67b7765df6ca8c41a7e6b8667f135e91a6886fdfec82a90cc23d"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

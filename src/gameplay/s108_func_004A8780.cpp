@@ -3,7 +3,7 @@ class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 struct W { char b[16]; };
 class Obj { public: char pad[0x1C]; virtual void v0(); };
 struct P { char pad[0x1C]; void** vt; char p2[0x1B4-0x20]; int h; };
-extern "C" void func_004A8910(void*);
+extern "C" void GimSonicDGFeeler_CreateCollision(void*);
 extern "C" CVector func_001F9D00(void*);
 extern "C" void func_001F97A0(W*, CVector*);
 extern "C" void func_001F80F0(void*, CVector*);
@@ -12,7 +12,7 @@ class Q { public: char pad[0x1C]; virtual void v0(); virtual void v1(); virtual 
 extern "C" void GimSonicDGFeeler_vfunc02(char* s) {
     Q* q = (Q*)s;
     W w;
-    func_004A8910(s);
+    GimSonicDGFeeler_CreateCollision(s);
     {
         CVector t = func_001F9D00(s + 0xC0);
         func_001F80F0(s, &t);

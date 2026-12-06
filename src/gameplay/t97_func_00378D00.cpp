@@ -36,7 +36,7 @@ SP Message_MsgGetPosition_MakeSharedPtr(C* v);
 void InvokeTargetByIdWithFileLine(void* p, const char* s, s32 n, s32 h, SP sp);
 extern void* D_00872F48;
 extern char D_007ECBD0[];
-C func_00378D00(char* o) {
+C EnemyShotBase_GetTargetPositionRaised(char* o) {
     C v;
     s32 h = func_001ED750(D_00872F48, 0, 0);
     {
@@ -47,3 +47,4 @@ C func_00378D00(char* o) {
     return v;
 }
 }
+/* EnemyShotBase_GetTargetPositionRaised was func_00378D00 (address 0x00378D00); evidence: analysis/naming/names.csv */

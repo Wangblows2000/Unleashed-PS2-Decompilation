@@ -13,7 +13,7 @@ extern "C" void func_001F5340(void);
 extern "C" void func_001F5720(void);
 extern "C" void func_0053A030(void);
 #pragma schedule off
-extern "C" asm void func_0043BDE0(void) {
+extern "C" asm void clNPCBg_SqDispatchMethod(void) {
     addiu sp, sp, -0xE0
     sd ra, 0x70(sp)
     sq s6, 0x60(sp)
@@ -145,4 +145,4 @@ L0043BF70:
     nop
 }
 #pragma schedule on
-
+/* clNPCBg_SqDispatchMethod was func_0043BDE0 (address 0x0043BDE0); evidence: analysis/naming/names.csv */

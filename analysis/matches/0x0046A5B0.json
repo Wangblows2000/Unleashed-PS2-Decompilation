@@ -11,6 +11,9 @@
   "reasons": [],
   "symbols": {
     "CSDLIB_RCPtrAbs_Construct2": "0x00286430",
+    "UiCapTime_PlayAreaEggAnim": "0x0046A0B0",
+    "UiCapTime_PlayAreaEntAnim": "0x0046A200",
+    "UiCapTime_PlayAreaLaboAnim": "0x00469F60",
     "func_000E1670": "0x000E1670",
     "func_000E19A0": "0x000E19A0",
     "func_00218990": "0x00218990",
@@ -20,9 +23,6 @@
     "func_00445F00": "0x00445F00",
     "func_00469D10": "0x00469D10",
     "func_00469E50": "0x00469E50",
-    "func_00469F60": "0x00469F60",
-    "func_0046A0B0": "0x0046A0B0",
-    "func_0046A200": "0x0046A200",
     "func_0046A360": "0x0046A360",
     "func_0046C830": "0x0046C830",
     "func_0046DA20": "0x0046DA20",
@@ -209,17 +209,17 @@
     {
       "offset": "0x8cc",
       "type": "R_MIPS_26",
-      "symbol": "func_0046A0B0"
+      "symbol": "UiCapTime_PlayAreaEggAnim"
     },
     {
       "offset": "0x8d4",
       "type": "R_MIPS_26",
-      "symbol": "func_0046A200"
+      "symbol": "UiCapTime_PlayAreaEntAnim"
     },
     {
       "offset": "0x8dc",
       "type": "R_MIPS_26",
-      "symbol": "func_00469F60"
+      "symbol": "UiCapTime_PlayAreaLaboAnim"
     },
     {
       "offset": "0x8ec",
@@ -479,11 +479,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "ac439c73a24230db17fd52ca231b72ba0b504cba2ad77d6527d903262bb3aa76",
     "source": "src/asm/asm_m10_func_0046A5B0.cpp",
-    "source_sha256": "87fc02b981b5d3c52d86bed8d2ec2d01c18edf55f4e4111bb9c60d3fa88557b9",
+    "source_sha256": "b56d0ca472481d8fdf65ace8ca88fa530f2a5d44961adda4edf54956adc997fe",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "73ec3eefc85b307ff149e35d1dc53dc6eb65f2203b5521b2678d8f6ebba4a74b",
+    "object_sha256": "1ec46e218d98b78ea32b60ae8ac645d70dd1c38c1514d0d9b24df90869406c58",
     "compiled_function_sha256": "babea29fb55544f4a5e43ca15e18da46f447c452c870e1d8b24eb3ec52f4f00b"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

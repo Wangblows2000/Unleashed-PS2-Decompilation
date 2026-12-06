@@ -23,7 +23,7 @@ extern "C" void func_0050FBE0(T50E390*);
 extern "C" s32 func_005104D0(T50E390*);
 extern "C" void func_00513B40(T50E390*, s32);
 extern "C" void func_005142D0(T50E390*, s32);
-extern "C" void func_00513580(T50E390*, u8);
+extern "C" void FileSelect_UpdateItemSelectMotions(T50E390*, u8);
 extern "C" void func_0050E390(T50E390* s) {
     switch (s->st) {
     case 0:
@@ -62,5 +62,5 @@ extern "C" void func_0050E390(T50E390* s) {
         }
         break;
     }
-    func_00513580(s, s->b9E);
+    FileSelect_UpdateItemSelectMotions(s, s->b9E);
 }

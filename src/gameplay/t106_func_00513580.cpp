@@ -11,7 +11,7 @@ extern "C" s32 func_00217440(void*, void*, void*);
 struct Bs { Bs(void* s, void* a, void* b, int n) { func_002194A0(this, s, a, b, n); } };
 class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* s, void* a, void* b, int n) : Bs(s, a, b, n) {} virtual void v0(); char pad[0x4]; };
 struct T513580 { char pad0[0xD8]; s8 ids[4]; char padDC[0x6B0 - 0xDC]; char o6B0[4]; };
-extern "C" void func_00513580(T513580* s, u8 sel) {
+extern "C" void FileSelect_UpdateItemSelectMotions(T513580* s, u8 sel) {
     for (u32 i = 0; i < 4; i++) {
         if (s->ids[i] == -1) continue;
         char* name = D_00816550[s->ids[i]];
@@ -33,3 +33,4 @@ extern "C" void func_00513580(T513580* s, u8 sel) {
         }
     }
 }
+/* FileSelect_UpdateItemSelectMotions was func_00513580 (address 0x00513580); evidence: analysis/naming/names.csv */

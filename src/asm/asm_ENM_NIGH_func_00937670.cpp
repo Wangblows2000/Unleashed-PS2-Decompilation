@@ -11,9 +11,9 @@ extern "C" void func_001FD0F0(void);
 extern "C" void func_00201C00(void);
 extern "C" void func_008D0250(void);
 extern "C" void func_008D2A00(void);
-extern "C" void func_008EAC80(void);
+extern "C" void Message_MsgGetPosition_ENM_NIGH_MakeSharedPtr_ENM_NIGH(void);
 extern "C" void func_00937B70(void);
-extern "C" void func_009382A0(void);
+extern "C" void Message_MsgDamage_ENM_NIGH_MakeSharedPtr_4_ENM_NIGH(void);
 extern "C" void func_00938450(void);
 extern "C" void func_009384F0(void);
 #pragma schedule off
@@ -68,7 +68,7 @@ extern "C" asm void func_00937670(void) {
     jal func_001F94C0
     sw v0, 0x6C(sp)
     addiu a0, sp, 0xB0
-    jal func_008EAC80
+    jal Message_MsgGetPosition_ENM_NIGH_MakeSharedPtr_ENM_NIGH
     addiu a1, sp, 0x60
     lw v1, 0xB0(sp)
     lw v0, 0xB4(sp)
@@ -147,7 +147,7 @@ L0093781C:
     addiu a0, sp, 0xA0
     addiu a1, sp, 0xDC
     addiu a2, sp, 0x60
-    jal func_009382A0
+    jal Message_MsgDamage_ENM_NIGH_MakeSharedPtr_4_ENM_NIGH
     addiu a3, sp, 0x70
     lw v1, 0xA0(sp)
     lw v0, 0xA4(sp)

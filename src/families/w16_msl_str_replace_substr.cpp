@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template: MSL-like basic_string<char>::replace(pos, n1, str, pos2, n2) (TENTATIVE): func_00224DE0(&str,
 // &data, &size) reads str's buffer; pos2 > size reports through func_00224DB0(D_007C5C90); n2 = *min-like
-// func_00224BC0(&n2, &avail) (out of line, by reference); then the w16 replace func_000DCE20(this, pos, n1,
+// func_00224BC0(&n2, &avail) (out of line, by reference); then the w16 replace BasicString_ReplaceRange(this, pos, n1,
 // data + pos2, data + pos2 + n2, tag).
 // SYMBOL: func_00224CF0
 #include "common.h"
@@ -28,7 +28,7 @@ struct W16FwdTag {
     W16FwdTag() {}
 };
 #endif
-extern "C" W16TStr* func_000DCE20(W16TStr* self, u32 pos, u32 n1, const char* first, const char* last, W16FwdTag tag);
+extern "C" W16TStr* BasicString_ReplaceRange(W16TStr* self, u32 pos, u32 n1, const char* first, const char* last, W16FwdTag tag);
 extern "C" void func_00224DE0(const W16TStr* s, const char** d, u32* n);
 extern "C" void func_00224DB0(const char* msg);
 extern "C" char D_007C5C90[];
@@ -41,6 +41,6 @@ extern "C" W16TStr* func_00224CF0(W16TStr* self, u32 pos, u32 n1, const W16TStr*
     d += pos2;
     u32 avail = sz - pos2;
     n2 = *func_00224BC0(&n2, &avail);
-    return func_000DCE20(self, pos, n1, d, d + n2, W16FwdTag());
+    return BasicString_ReplaceRange(self, pos, n1, d, d + n2, W16FwdTag());
 }
 #endif

@@ -7,7 +7,7 @@ public:
 };
 struct V4 { f32 x, y, z, w; };
 extern "C" CVector_PHOENIX func_00984190(CVector_PHOENIX& a, const CVector_PHOENIX& b);
-extern "C" CVector_PHOENIX func_00378D00(void* s);
+extern "C" CVector_PHOENIX EnemyShotBase_GetTargetPositionRaised(void* s);
 extern "C" f32 func_001F94F0(const CVector_PHOENIX& a, const CVector_PHOENIX& b);
 extern "C" CVector_PHOENIX func_00984D10(const CVector_PHOENIX& a, const CVector_PHOENIX& b);
 extern "C" CVector_PHOENIX func_00984D00(const CVector_PHOENIX& a, const CVector_PHOENIX& b);
@@ -21,7 +21,7 @@ struct T16O4AF0 {
 };
 extern "C" void func_00984AF0(T16O4AF0* s) {
     func_00984190(s->uea0, s->ueb0);
-    func_00984190(s->ueb0, func_00378D00(s));
+    func_00984190(s->ueb0, EnemyShotBase_GetTargetPositionRaised(s));
     if (func_001F94F0(s->ueb0, s->u520) > 5.0f) {
         func_00984190(s->u5b0, s->u5a0);
         func_00984190(s->u5d0, s->u5c0);

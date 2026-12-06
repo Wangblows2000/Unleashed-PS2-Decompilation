@@ -12,7 +12,7 @@ extern "C" void func_001E81A0(void);
 extern "C" void func_001ED970(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001F9760(void);
-extern "C" void func_0039EDA0(void);
+extern "C" void CsdDisp_HandleLockonEvent(void);
 #pragma schedule off
 extern "C" asm void func_001E0090(void) {
     addiu sp, sp, -0xA0
@@ -62,7 +62,7 @@ L001E0110:
     lw a0, -0x5028(gp)
     daddu a0, v0, zero
     daddu a1, s1, zero
-    jal func_0039EDA0
+    jal CsdDisp_HandleLockonEvent
     addiu a2, sp, 0x80
     lui v0, 0x85
     daddu a0, s0, zero
@@ -84,7 +84,7 @@ L001E0110:
     lw a0, -0x5028(gp)
     daddu a0, v0, zero
     daddu a1, s1, zero
-    jal func_0039EDA0
+    jal CsdDisp_HandleLockonEvent
     addiu a2, sp, 0x70
     lui v0, 0x85
     addiu v0, v0, -0x5D40
@@ -125,7 +125,7 @@ L001E01C8:
     lw a0, -0x5028(gp)
     daddu a0, v0, zero
     daddu a1, s1, zero
-    jal func_0039EDA0
+    jal CsdDisp_HandleLockonEvent
     addiu a2, sp, 0x60
     lui v0, 0x85
     addiu v0, v0, -0x5D40
@@ -147,7 +147,7 @@ L001E024C:
     lw a0, -0x5028(gp)
     daddu a0, v0, zero
     daddu a1, s1, zero
-    jal func_0039EDA0
+    jal CsdDisp_HandleLockonEvent
     addiu a2, sp, 0x50
     lui v0, 0x85
     addiu v0, v0, -0x5D40
@@ -164,7 +164,7 @@ L001E02A0:
     lw a0, -0x5028(gp)
     daddu a0, v0, zero
     daddu a1, s1, zero
-    jal func_0039EDA0
+    jal CsdDisp_HandleLockonEvent
     addiu a2, sp, 0x40
     lui v0, 0x85
     addiu v0, v0, -0x5D40
@@ -193,7 +193,7 @@ L001E02F4:
     lw a0, -0x5028(gp)
     daddu a0, v0, zero
     daddu a1, s1, zero
-    jal func_0039EDA0
+    jal CsdDisp_HandleLockonEvent
     addiu a2, sp, 0x30
     lui v0, 0x85
     daddu a0, s0, zero

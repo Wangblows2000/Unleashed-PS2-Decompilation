@@ -49,7 +49,7 @@ extern "C" void func_001550D0(void);
 extern "C" void func_00155790(void);
 extern "C" void func_00155F60(void);
 extern "C" void func_00156480(void);
-extern "C" void func_00156B10(void);
+extern "C" void SQVM_NewSlot(void);
 extern "C" void func_00156D70(void);
 extern "C" void func_00157010(void);
 extern "C" void func_001572A0(void);
@@ -1388,7 +1388,7 @@ L00151F3C:
     addu a1, a3, a1
     sll v0, v0, 3
     addu a2, a3, v1
-    jal func_00156B10
+    jal SQVM_NewSlot
     addu a3, a3, v0
     bnel v0, zero, L00151FDC
     lbu v1, 0x7(s0)
@@ -3826,7 +3826,7 @@ L001543EC:
     addu a1, a3, a1
     sll v0, v0, 3
     addu a2, a3, v1
-    jal func_00156B10
+    jal SQVM_NewSlot
     addu a3, a3, v0
     bnel v0, zero, L00154448
     lbu v0, 0x5(s0)

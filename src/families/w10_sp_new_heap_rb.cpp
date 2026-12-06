@@ -81,7 +81,7 @@ extern "C" UnkSharedPtr Message_MsgEnablePlayerPad_MakeSharedPtr(const u8& a0) {
 // 0086C190, 0086C558, 0086C498) with fields from +0x10: rb.
 // Overlay copies of the boost vtables: 0086C480 sp_counted_impl_p, 0086C1C0 sp_counted_base, 0086C520 exception, 0086C510 bad_alloc;
 // 000D15C0 throw_exception, 0098D640 sp_enable_shared_from_this. Field meanings UNKNOWN.
-// SYMBOL: func_0098DA10
+// SYMBOL: Message_MsgEnablePlayerPad_BEETLE_MakeSharedPtr_BEETLE
 #include "common.h"
 struct boost_detail_sp_counted_base_BEETLE {
     long use_count_;
@@ -139,7 +139,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgEnablePlayerPad_BEETLE* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0098DA10(const u8& a0) {
+extern "C" UnkSharedPtr Message_MsgEnablePlayerPad_BEETLE_MakeSharedPtr_BEETLE(const u8& a0) {
     HeapStack_Push(2);
     Message_MsgEnablePlayerPad_BEETLE* p = new Message_MsgEnablePlayerPad_BEETLE(a0);
     HeapStack_Pop();
@@ -154,7 +154,7 @@ extern "C" UnkSharedPtr func_0098DA10(const u8& a0) {
 // 00862350, 00862308, 00865648) with fields from +0x10: rb.
 // Overlay copies of the boost vtables: 00865630 sp_counted_impl_p, 008621C0 sp_counted_base, 00862330 exception, 00862320 bad_alloc;
 // 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Field meanings UNKNOWN.
-// SYMBOL: func_00927850
+// SYMBOL: Message_MsgEnablePlayerPad_ENM_DAY_MakeSharedPtr_ENM_DAY
 #include "common.h"
 struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
@@ -212,7 +212,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgEnablePlayerPad_ENM_DAY* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00927850(const u8& a0) {
+extern "C" UnkSharedPtr Message_MsgEnablePlayerPad_ENM_DAY_MakeSharedPtr_ENM_DAY(const u8& a0) {
     HeapStack_Push(2);
     Message_MsgEnablePlayerPad_ENM_DAY* p = new Message_MsgEnablePlayerPad_ENM_DAY(a0);
     HeapStack_Pop();
@@ -373,7 +373,7 @@ extern "C" UnkSharedPtr func_00994570(const u8& a0) {
 // 0086D558, 0086D548, 0086D6F8) with fields from +0x10: rb.
 // Overlay copies of the boost vtables: 0086D6E0 sp_counted_impl_p, 0086D520 sp_counted_base, 0086D720 exception, 0086D710 bad_alloc;
 // 000D15C0 throw_exception, 0098B880 sp_enable_shared_from_this. Field meanings UNKNOWN.
-// SYMBOL: func_0098B920
+// SYMBOL: Message_MsgEnablePlayerPad_RAYBIRD_MakeSharedPtr_RAYBIRD
 #include "common.h"
 struct boost_detail_sp_counted_base_RAYBIRD {
     long use_count_;
@@ -431,7 +431,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgEnablePlayerPad_RAYBIRD* p) : px(p), pn(p) { func_0098B880(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0098B920(const u8& a0) {
+extern "C" UnkSharedPtr Message_MsgEnablePlayerPad_RAYBIRD_MakeSharedPtr_RAYBIRD(const u8& a0) {
     HeapStack_Push(2);
     Message_MsgEnablePlayerPad_RAYBIRD* p = new Message_MsgEnablePlayerPad_RAYBIRD(a0);
     HeapStack_Pop();

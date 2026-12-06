@@ -26,7 +26,7 @@ extern "C" void func_0067B560(void);
 extern "C" void func_0067D008(void);
 extern "C" void func_00985B10(void);
 extern "C" void func_0098BCC0(void);
-extern "C" void func_009911C0(void);
+extern "C" void Message_MsgDamage_MORAY_MakeSharedPtr_MORAY(void);
 extern "C" void func_00991AC0(void);
 extern "C" void func_00991B60(void);
 extern "C" void func_00995550(void);
@@ -145,7 +145,7 @@ L0099C250:
     addiu a0, sp, 0x148
     addiu a1, sp, 0x17C
     addiu a2, sp, 0x120
-    jal func_009911C0
+    jal Message_MsgDamage_MORAY_MakeSharedPtr_MORAY
     addiu a3, sp, 0x110
     lw v1, 0x148(sp)
     lw v0, 0x14C(sp)

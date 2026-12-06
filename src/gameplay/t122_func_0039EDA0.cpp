@@ -34,7 +34,8 @@ inline void H(Self* self, s32 n, void* v, char* s) {
         func_000DB420(self->m50->mA60, v);
     }
 }
-extern "C" void func_0039EDA0(Self* self, s32 n, void* v) {
+extern "C" void CsdDisp_HandleLockonEvent(Self* self, s32 n, void* v) {
     if (!func_001ED7D0(D_00872F48, 0, 0)) H(self, n, v, D_007EFEB0);
     else H(self, n, v, D_007EFEC0);
 }
+/* CsdDisp_HandleLockonEvent was func_0039EDA0 (address 0x0039EDA0); evidence: analysis/naming/names.csv */

@@ -2,7 +2,7 @@
  "template": "src/templates/w16_ctor_named_obj_str.cpp",
  "template_sha256": "42365437de0f27bd765c91a9719ebc09acd6cd6802d94417cbb321f3da4bb38b",
  "generated_source": "src/families/w16_ctor_named_obj_str.cpp",
- "generated_source_sha256": "7c39e82076d98f49fd2a0287d409ecf76ae98628fa66a0e5766ff688109493e3",
+ "generated_source_sha256": "19e5179407ca2d50258746b2fe72f2bdb8f44c93600715945676e4172c8572f5",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,17 +22,18 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "BasicString_ReplaceRange": "0x000DCE20",
+    "BasicString_Reserve": "0x000DD1C0",
     "D_00852E10": "0x00852E10",
     "D_00852E50": "0x00852E50",
     "__dl__FPv": "0x000D6BF0",
-    "func_000DCE20": "0x000DCE20",
-    "func_000DD1C0": "0x000DD1C0",
     "func_002CF420": "0x002CF420",
     "func_00681AF0": "0x00681AF0"
    },
    "original_bytes_sha256": "b8b95d0e3a141ef51bdd1ada1ee7668ae6fb1aa592813e93cd48a53da876f897",
    "compiled_function_sha256": "1bd0e563b25670f6995648f01f9c7910fe83e3463be1e3b422fe0b5d4ca98c66",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char_Destruct"
   }
  ],
  "date": "2026-11-28",

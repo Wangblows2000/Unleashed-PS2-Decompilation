@@ -41,7 +41,7 @@ public:
     virtual void v0();
     virtual ~C_0084B270();
 };
-extern "C" s32 func_00158390(void* v) {
+extern "C" s32 SQBlob_SqCtor(void* v) {
     s32 n;
     s32 top = func_00119AD0(v);
     n = 0;
@@ -59,3 +59,4 @@ extern "C" s32 func_00158390(void* v) {
     sq_setreleasehook(v, 1, func_001582F0);
     return 0;
 }
+/* SQBlob_SqCtor was func_00158390 (address 0x00158390); evidence: analysis/naming/names.csv */

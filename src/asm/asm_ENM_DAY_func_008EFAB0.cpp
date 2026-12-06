@@ -17,7 +17,7 @@ extern "C" void func_00539F80(void);
 extern "C" void func_0067B560(void);
 extern "C" void func_0067D008(void);
 extern "C" void func_008D24C0(void);
-extern "C" void func_008D2D60(void);
+extern "C" void Message_MsgDamage_ENM_DAY_MakeSharedPtr_ENM_DAY(void);
 extern "C" void func_008D3890(void);
 extern "C" void func_008D38C0(void);
 #pragma schedule off
@@ -134,7 +134,7 @@ L008EFC2C:
     addiu a0, sp, 0x190
     addiu a1, sp, 0x1AC
     addiu a2, sp, 0x170
-    jal func_008D2D60
+    jal Message_MsgDamage_ENM_DAY_MakeSharedPtr_ENM_DAY
     addiu a3, sp, 0x160
     lw v1, 0x190(sp)
     lw v0, 0x194(sp)

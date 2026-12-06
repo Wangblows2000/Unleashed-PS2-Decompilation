@@ -35,7 +35,7 @@ extern "C" void func_009885E0(void);
 extern "C" void func_00988E30(void);
 extern "C" void func_009909A0(void);
 extern "C" void func_00990C60(void);
-extern "C" void func_00993C70(void);
+extern "C" void Message_MsgFinishForwardAutoRunMode_LANCER_MakeSharedPtr_LANCER(void);
 extern "C" void func_00994570(void);
 #pragma schedule off
 extern "C" asm void BossEggLancer_CStateDie_vfunc05_LANCER(void) {
@@ -199,7 +199,7 @@ L00990268:
     addiu v0, zero, 0x2
     bnel v1, v0, L00990454
     addiu a0, sp, 0x2F0
-    jal func_00993C70
+    jal Message_MsgFinishForwardAutoRunMode_LANCER_MakeSharedPtr_LANCER
     addiu a0, sp, 0x300
     lw v1, 0x300(sp)
     lw v0, 0x304(sp)

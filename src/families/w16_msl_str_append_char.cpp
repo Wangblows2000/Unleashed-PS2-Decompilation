@@ -4,7 +4,7 @@
 /* SLUS_218.46 0x00312420 (76 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: MSL-like basic_string<char> member forwarding to the w16_msl_str_replace_range_tag
-// function func_000DCE20 (replace(pos, n1, first, last, tag); TENTATIVE identification): append(c) = replace(size(), 0,
+// function BasicString_ReplaceRange (replace(pos, n1, first, last, tag); TENTATIVE identification): append(c) = replace(size(), 0,
 // &c, &c + 1, tag) (c homed on the stack next to the tag).
 // SYMBOL: func_00312420
 #include "common.h"
@@ -27,8 +27,8 @@ struct W16FwdTag {
     W16FwdTag() {}
 };
 #endif
-extern "C" W16TStr* func_000DCE20(W16TStr* self, u32 pos, u32 n1, const char* first, const char* last, W16FwdTag tag);
+extern "C" W16TStr* BasicString_ReplaceRange(W16TStr* self, u32 pos, u32 n1, const char* first, const char* last, W16FwdTag tag);
 extern "C" W16TStr* func_00312420(W16TStr* self, char c) {
-    return func_000DCE20(self, self->size(), 0, &c, &c + 1, W16FwdTag());
+    return BasicString_ReplaceRange(self, self->size(), 0, &c, &c + 1, W16FwdTag());
 }
 #endif

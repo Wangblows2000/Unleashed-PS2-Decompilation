@@ -2,7 +2,7 @@
  "template": "src/templates/w16_msl_str_replace_fwd_tag.cpp",
  "template_sha256": "12eb7fcc69a795e0a61e3d39eacab07bb6f6fe63041e32caef84ff628439e485",
  "generated_source": "src/families/w16_msl_str_replace_fwd_tag.cpp",
- "generated_source_sha256": "fa69c87622b39ac8d58484b5568b3086f311e11786cf0cc00ace4fd7769138ca",
+ "generated_source_sha256": "3c81b3f482f739e030a7630e1c4913a8f22b2708da58decf54e22411120032da",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,19 +16,21 @@
    "module": "SLUS_218.46",
    "function": "0x003122A0",
    "size": 32,
-   "symbol": "func_003122A0",
+   "symbol": "BasicString_ReplaceRange_Wrapper",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "func_000DCE20": "0x000DCE20"
+    "BasicString_ReplaceRange": "0x000DCE20"
    },
    "original_bytes_sha256": "59d30f5659a09bef744f5271e52dcefeae1683f2063e3433689b3b34eabd2687",
    "compiled_function_sha256": "b2867393d6dd5f77df22ecbb334b2b1e2e573b333f1eaa3a080af1be3d8c0260",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_003122A0"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

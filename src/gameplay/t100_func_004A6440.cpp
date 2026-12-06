@@ -43,7 +43,7 @@ public:
     CC_hkpBoxShape(f32 k, const V4& v);
     static void* operator new(u32 n) { return heapNew(n); }
 };
-extern "C" void func_004A6440(UnkVirt_004A6440* self) {
+extern "C" void EnmDarkGaiaFlyingHand_CreateTriggerShapes(UnkVirt_004A6440* self) {
     char* s = (char*)self;
     if (*(void**)(s + 0xA88) == 0) {
         u32 s1[4];
@@ -68,3 +68,4 @@ extern "C" void func_004A6440(UnkVirt_004A6440* self) {
         func_000D2760(s2, -1);
     }
 }
+/* EnmDarkGaiaFlyingHand_CreateTriggerShapes was func_004A6440 (address 0x004A6440); evidence: analysis/naming/names.csv */

@@ -18,7 +18,7 @@ extern "C" void func_00208B10(void);
 extern "C" void func_0027D160(void);
 extern "C" void func_0027D280(void);
 #pragma schedule off
-extern "C" asm void func_00208500(void) {
+extern "C" asm void CPlayerSpeedStateTrickJump_CStateQTE_vfunc07(void) {
     addiu sp, sp, -0xB0
     sd ra, 0x40(sp)
     sq s3, 0x30(sp)
@@ -392,4 +392,4 @@ L00208A48:
     addiu sp, sp, 0xB0
 }
 #pragma schedule on
-
+/* CPlayerSpeedStateTrickJump_CStateQTE_vfunc07 was func_00208500 (address 0x00208500); evidence: analysis/naming/names.csv */

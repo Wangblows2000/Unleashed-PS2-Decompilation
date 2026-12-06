@@ -34,7 +34,7 @@ static inline int Get(char* self, int i) {
     s16 d = Abs((s16)(D_00802D20[idx] - *(s16*)(self + 0x664)));
     return func_0041FE80(r, idx, (u16)(i + d * 12));
 }
-extern "C" void func_004B6C70(char* self) {
+extern "C" void MediaViewer_NextItemPage(char* self) {
     char nb[4];
     int t0[12];
     int t1[12];
@@ -70,3 +70,4 @@ extern "C" void func_004B6C70(char* self) {
     }
     *(u8*)(self + 0x611) = 1;
 }
+/* MediaViewer_NextItemPage was func_004B6C70 (address 0x004B6C70); evidence: analysis/naming/names.csv */

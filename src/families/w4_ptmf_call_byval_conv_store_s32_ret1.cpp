@@ -68,7 +68,7 @@ extern "C" s32 func_00307B60(W4PmfObjARi* obj, W4PmfArgRetI pmf, void* vm, void*
 #if FAMILY_INSTANCE == 3
 // Family template: invoke a by-value pointer-to-member function (12-byte MW PMF, copied to the stack) on obj
 // with one argument produced by func_00316B90(tag, vm, b) (tag: empty object passed by value), hand its s32
-// result to func_0031AE40(vm, (s32) value); return 1. Real names unknown.
+// result to Sq_PushCVectorInstance(vm, (s32) value); return 1. Real names unknown.
 // SYMBOL: func_0031AFF0
 #include "common.h"
 #ifndef DEF_W4_PMF_ARG_S32
@@ -78,9 +78,9 @@ struct W4PmfObjARi { s32 Run(void* v); };
 typedef s32 (W4PmfObjARi::*W4PmfArgRetI)(void*);
 #endif
 extern "C" void* func_00316B90(W4Tag t, void* a, void* b);
-extern "C" void func_0031AE40(void* a, s32 v);
+extern "C" void Sq_PushCVectorInstance(void* a, s32 v);
 extern "C" s32 func_0031AFF0(W4PmfObjARi* obj, W4PmfArgRetI pmf, void* vm, void* b) {
-    func_0031AE40(vm, (obj->*pmf)(func_00316B90(W4Tag(), vm, b)));
+    Sq_PushCVectorInstance(vm, (obj->*pmf)(func_00316B90(W4Tag(), vm, b)));
     return 1;
 }
 #endif

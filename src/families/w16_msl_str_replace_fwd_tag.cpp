@@ -4,9 +4,9 @@
 /* SLUS_218.46 0x003122A0 (32 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: MSL-like basic_string<char> member forwarding to the w16_msl_str_replace_range_tag
-// function func_000DCE20 (replace(pos, n1, first, last, tag); TENTATIVE identification): forwards all arguments
+// function BasicString_ReplaceRange (replace(pos, n1, first, last, tag); TENTATIVE identification): forwards all arguments
 // including the by-value tag (a signed byte in $t1).
-// SYMBOL: func_003122A0
+// SYMBOL: BasicString_ReplaceRange_Wrapper
 #include "common.h"
 #ifndef DEF_W16STR_TAGFWD
 #define DEF_W16STR_TAGFWD
@@ -27,8 +27,8 @@ struct W16FwdTag {
     W16FwdTag() {}
 };
 #endif
-extern "C" W16TStr* func_000DCE20(W16TStr* self, u32 pos, u32 n1, const char* first, const char* last, W16FwdTag tag);
-extern "C" W16TStr* func_003122A0(W16TStr* self, u32 pos, u32 n1, const char* first, const char* last, W16FwdTag tag) {
-    return func_000DCE20(self, pos, n1, first, last, tag);
+extern "C" W16TStr* BasicString_ReplaceRange(W16TStr* self, u32 pos, u32 n1, const char* first, const char* last, W16FwdTag tag);
+extern "C" W16TStr* BasicString_ReplaceRange_Wrapper(W16TStr* self, u32 pos, u32 n1, const char* first, const char* last, W16FwdTag tag) {
+    return BasicString_ReplaceRange(self, pos, n1, first, last, tag);
 }
 #endif

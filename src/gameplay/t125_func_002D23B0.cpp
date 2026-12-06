@@ -1,8 +1,8 @@
 /* ASM FALLBACK: C reached 162/173; fused compare-branch register ($at vs $v0) not reproducible from C */
 #include "common.h"
 #pragma schedule off
-extern "C" void func_000DCE20(void);
-extern "C" void func_000DD1C0(void);
+extern "C" void BasicString_ReplaceRange(void);
+extern "C" void BasicString_Reserve(void);
 extern "C" void func_002CE8A0(void);
 extern "C" asm void func_002D23B0(void) {
     addiu sp, sp, -0xB0
@@ -49,7 +49,7 @@ L_002D241C:
     sltu v0, zero, s2
 L_002D2450:
     daddu a0, s5, zero
-    jal func_000DD1C0
+    jal BasicString_Reserve
     addu a1, s3, v0
     beqz s2, L_002D2498
     nop
@@ -85,7 +85,7 @@ L_002D24C0:
     addu t0, s4, s3
     daddu a0, s5, zero
     daddu a3, s4, zero
-    jal func_000DCE20
+    jal BasicString_ReplaceRange
     daddu a2, zero, zero
     b L_002D2634
     nop
@@ -96,7 +96,7 @@ L_002D24E0:
     dsubu v1, s0, v1
     daddu s6, zero, zero
     dsubu s1, v1, v0
-    jal func_000DD1C0
+    jal BasicString_Reserve
     daddu s0, zero, zero
     lbu v1, 0xA7(sp)
     beql v1, zero, L_002D2524
@@ -168,7 +168,7 @@ L_002D25DC:
     addu t0, s4, s3
     daddu a3, s4, zero
     daddu a0, s5, zero
-    jal func_000DCE20
+    jal BasicString_ReplaceRange
     daddu a2, zero, zero
 L_002D25F4:
     beqz s0, L_002D2634

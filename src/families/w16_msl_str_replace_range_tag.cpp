@@ -18,7 +18,7 @@
 // narrows plain 1-bit stores to lbu/sb); n2 through a tag-dispatch distance() with a named tag local (else MW
 // reuses n2 for the memcpy length); the temporary's data pointer through `W16RStr* tp`, short case first;
 // `if (!is_long) short size = n; else size = n;`.
-// SYMBOL: func_000DCE20
+// SYMBOL: BasicString_ReplaceRange
 #include "common.h"
 #ifndef DEF_W16STR_R
 #define DEF_W16STR_R
@@ -65,7 +65,7 @@ extern "C" char D_007A6B30[];
 extern "C" char D_008709B8;
 extern "C" char D_008709BC;
 extern "C" void func_000DD4A0(W16RStr* s, const char* first, const char* last, u32 tag);
-extern "C" W16RStr* func_000DCE20(W16RStr* self, u32 pos, u32 n1, const char* first, const char* last, w16_ra_tag) {
+extern "C" W16RStr* BasicString_ReplaceRange(W16RStr* self, u32 pos, u32 n1, const char* first, const char* last, w16_ra_tag) {
     bool is_long = self->w0 & 1;
     char* data;
     u32 cap;

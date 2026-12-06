@@ -154,7 +154,7 @@ void func_00539F80(void* obj, void* dtor, void* chain);
 void* func_000D6BD0(unsigned int n);
 s32 func_002AF780(void* e, s32 id, void* m, s32 b, s32 c);
 V func_00212E20(void* p);
-SP9CA0 func_008D9CA0();
+SP9CA0 Message_MsgIsPlayerDamaging_ENM_DAY_MakeSharedPtr_ENM_DAY();
 s32 func_001ED750(void* p, s32 a, s32 b);
 void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, s32 c, UnkSharedPtr sp);
 void func_008D59F0(O* s, void* p);
@@ -192,7 +192,7 @@ static inline void ChangeState(O* s, s32 st) {
 extern "C" void func_008D8D90(O* s) {
     Q8D8D90 q(s->q530);
     V pos = func_00212E20(s->pA34);
-    SP9CA0 sp = func_008D9CA0();
+    SP9CA0 sp = Message_MsgIsPlayerDamaging_ENM_DAY_MakeSharedPtr_ENM_DAY();
     InvokeTargetByIdWithFileLine(s->m20, D_0093CF90, 0x1F1, func_001ED750(D_00872F48, 0, 0), sp);
     func_008D59F0(s, &s->vAC0);
     if (sp.px->b10) {

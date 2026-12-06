@@ -96,7 +96,7 @@ struct Message_MsgIsPlayerInput : CMessage {
     Message_MsgIsPlayerInput(int x) : v(x), e(0) {}
     virtual ~Message_MsgIsPlayerInput() {}
 };
-extern "C" void func_004DBEA0(char* self) {
+extern "C" void CSonicStateAirBoostLinear_CStateBegin_vfunc07(char* self) {
     void* s1;
     char* s0 = func_00164070(func_00164070(self));
     TB* t = (TB*)func_00164070(self);
@@ -124,3 +124,4 @@ extern "C" void func_004DBEA0(char* self) {
         }
     }
 }
+/* CSonicStateAirBoostLinear_CStateBegin_vfunc07 was func_004DBEA0 (address 0x004DBEA0); evidence: analysis/naming/names.csv */

@@ -63,7 +63,7 @@ static inline void h1(S* self, O* o) {
     func_0049F3B0(o, &m);
     func_002AFA30(g3(), self->w78, &m);
 }
-extern "C" void func_004C83B0(S* self) {
+extern "C" void FlyAttack_Update(S* self) {
     O* o = func_00164070(self);
     void* r = o->pD0->v33();
     int a; f32 b;
@@ -107,3 +107,4 @@ extern "C" void func_004C83B0(S* self) {
     }
     func_0049F7F0(o, *func_00164090(self));
 }
+/* FlyAttack_Update was func_004C83B0 (address 0x004C83B0); evidence: analysis/naming/names.csv */

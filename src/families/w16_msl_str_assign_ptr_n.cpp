@@ -4,7 +4,7 @@
 /* SLUS_218.46 0x002D2130 (76 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: MSL-like basic_string<char>::assign(s, n) (TENTATIVE): call of
-// replace(0, size(), s, s + n, tag) through the w16_msl_str_replace_range_tag function func_000DCE20; the empty
+// replace(0, size(), s, s + n, tag) through the w16_msl_str_replace_range_tag function BasicString_ReplaceRange; the empty
 // iterator-category tag has a user-written empty constructor, so its (uninitialised) byte is passed in $t1.
 // size() reads the two-form representation (bit 0 of word 0 set: size word 1; clear: bits 7..1 of byte 0).
 // SYMBOL: func_002D2130
@@ -28,8 +28,8 @@ struct W16FwdTag {
     W16FwdTag() {}
 };
 #endif
-extern "C" W16TStr* func_000DCE20(W16TStr* self, u32 pos, u32 n1, const char* first, const char* last, W16FwdTag tag);
+extern "C" W16TStr* BasicString_ReplaceRange(W16TStr* self, u32 pos, u32 n1, const char* first, const char* last, W16FwdTag tag);
 extern "C" W16TStr* func_002D2130(W16TStr* self, const char* s, u32 n) {
-    return func_000DCE20(self, 0, self->size(), s, s + n, W16FwdTag());
+    return BasicString_ReplaceRange(self, 0, self->size(), s, s + n, W16FwdTag());
 }
 #endif

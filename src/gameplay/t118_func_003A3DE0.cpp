@@ -16,7 +16,7 @@ struct Bs { Bs(void* s, void* a, void* b) { func_002194A0(this, s, a, b, 1); } }
 class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* s, void* a, void* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
 static inline void run(const CSDLIB_RCPtr_CSDLIB_CScene& a) { CSDLIB_RCPtrAbs_Construct2((void*)&a, 0); }
 #define CSTR(t) ((t.w0 & 1) ? (void*)t.p : (void*)((char*)&t + 1))
-extern "C" void func_003A3DE0(char* self) {
+extern "C" void CockpitHud_PlayVitalMpOpen(char* self) {
     if (D_00871C14) {
         run(CSDLIB_RCPtr_CSDLIB_CScene(*(void**)(self + 0x86C), D_007F03E8, D_007EFED8));
         func_00217920(*(void**)(self + 0x86C), D_007F03E8);
@@ -41,3 +41,4 @@ extern "C" void func_003A3DE0(char* self) {
     run(CSDLIB_RCPtr_CSDLIB_CScene(*(void**)(self + 0x86C), D_007F0458, D_007EFED8));
     run(CSDLIB_RCPtr_CSDLIB_CScene(*(void**)(self + 0x86C), D_007F0468, D_007EFED8));
 }
+/* CockpitHud_PlayVitalMpOpen was func_003A3DE0 (address 0x003A3DE0); evidence: analysis/naming/names.csv */

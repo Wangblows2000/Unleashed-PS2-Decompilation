@@ -26,16 +26,16 @@ struct SP { void* px; Cnt pn; };
 struct Tag { Tag() {} };
 struct Str;
 extern "C" int func_00681AF0(const char* s);
-extern "C" void func_000DD1C0(Str* s, u32 n);
-extern "C" Str* func_000DCE20(Str* s, u32 pos, u32 n, const char* first, const char* last, Tag t);
+extern "C" void BasicString_Reserve(Str* s, u32 n);
+extern "C" Str* BasicString_ReplaceRange(Str* s, u32 pos, u32 n, const char* first, const char* last, Tag t);
 struct Str {
     u32 w[3];
     Str(const char* s, Tag t) {
         u32* p = (u32*)this;
         for (u32 i = 0; i < 3; i++) p[i] = 0;
         u32 n = func_00681AF0(s);
-        func_000DD1C0(this, n);
-        func_000DCE20(this, 0, 0, s, s + n, t);
+        BasicString_Reserve(this, n);
+        BasicString_ReplaceRange(this, 0, 0, s, s + n, t);
     }
 };
 struct Message_MsgPushCameraController : CMessageTypeSet {

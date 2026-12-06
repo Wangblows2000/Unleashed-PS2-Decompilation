@@ -1020,7 +1020,7 @@ extern "C" s32 func_0035F890(SQVM* L) {
 // func_00119B70(L) followed by `(self->*(*method))(L)` through __ptmf_scall. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
 // copied by a user assignment operator (high word first), and the index check takes the index by reference
 // (keeps `slt top, top`). Names and roles TENTATIVE (interpretation from the callees' code).
-// SYMBOL: func_003F69E0
+// SYMBOL: TChipTalk_SqDispatchMethod
 #include "common.h"
 #ifndef DEF_W12_LUA_DISPATCH_PMF
 #define DEF_W12_LUA_DISPATCH_PMF
@@ -1068,7 +1068,7 @@ extern "C" void func_00119B70(SQVM* L);
 #endif
 extern "C" s32 func_003F5CB0(void);
 extern "C" char D_007F5B60[];
-extern "C" s32 func_003F69E0(SQVM* L) {
+extern "C" s32 TChipTalk_SqDispatchMethod(SQVM* L) {
     Args a;
     a.L = L;
     a.top = func_00119AD0(L);
@@ -1188,7 +1188,7 @@ extern "C" s32 func_00408A30(SQVM* L) {
 // func_00119B70(L) followed by `(self->*(*method))(L)` through __ptmf_scall. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
 // copied by a user assignment operator (high word first), and the index check takes the index by reference
 // (keeps `slt top, top`). Names and roles TENTATIVE (interpretation from the callees' code).
-// SYMBOL: func_0042CA70
+// SYMBOL: clNPCScreenEffect_SqDispatchMethod
 #include "common.h"
 #ifndef DEF_W12_LUA_DISPATCH_PMF
 #define DEF_W12_LUA_DISPATCH_PMF
@@ -1236,7 +1236,7 @@ extern "C" void func_00119B70(SQVM* L);
 #endif
 extern "C" s32 func_0042C680(void);
 extern "C" char D_007F8FD0[];
-extern "C" s32 func_0042CA70(SQVM* L) {
+extern "C" s32 clNPCScreenEffect_SqDispatchMethod(SQVM* L) {
     Args a;
     a.L = L;
     a.top = func_00119AD0(L);

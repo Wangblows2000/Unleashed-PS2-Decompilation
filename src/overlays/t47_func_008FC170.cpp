@@ -74,7 +74,7 @@ extern "C" EFC170* func_008F9B00(void* m, const u32* id);
 extern "C" void func_002F7D40(void* p, MFC170* m, OFC170* o);
 extern "C" C_008621F8 func_001F9D00(const MFC170& m);
 extern "C" u32 func_002A61B0(void* a, const CC_008D38C0& b);
-extern "C" SP func_008D2D60(const u32& m, const C_008621F8& a, const C_008621F8& b);
+extern "C" SP Message_MsgDamage_ENM_DAY_MakeSharedPtr_ENM_DAY(const u32& m, const C_008621F8& a, const C_008621F8& b);
 extern "C" void InvokeTargetByIdWithFileLine(void* a, void* b, s32 c, void* d, SP e);
 static inline u32 GetMask(Idx k) {
     CC_008D38C0 m;
@@ -100,7 +100,7 @@ extern "C" s32 func_008FC170(OFC170* self, PFC170* p) {
         func_002F7D40(func_008F9B00(self->uBC0, &id)->p4, &m, self);
         u32 mask = GetMask(D_008731DC);
         C_008621F8 c = func_001F9D00(m);
-        SP q = func_008D2D60(mask, c, self->vB10);
+        SP q = Message_MsgDamage_ENM_DAY_MakeSharedPtr_ENM_DAY(mask, c, self->vB10);
         InvokeTargetByIdWithFileLine(self->u20, D_00940CD0, 0x221, p->p0, q);
     }
     return 1;

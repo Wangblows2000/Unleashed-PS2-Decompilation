@@ -10,8 +10,8 @@ struct Tag {
     Tag() {}
 };
 struct Str;
-extern "C" Str* func_000DCE20(Str* self, u32 pos, u32 n1, const char* first, const char* last, Tag tag);
-extern "C" void func_000DD1C0(Str* self, u32 n);
+extern "C" Str* BasicString_ReplaceRange(Str* self, u32 pos, u32 n1, const char* first, const char* last, Tag tag);
+extern "C" void BasicString_Reserve(Str* self, u32 n);
 extern "C" void func_000D6BF0(void* p);
 struct Str {
     union {
@@ -30,8 +30,8 @@ struct Str {
         } else {
             u32* w = (u32*)this;
             for (u32 i = 0; i < 3; i++) w[i] = 0;
-            func_000DD1C0(this, o.size_);
-            func_000DCE20(this, 0, 0, o.data, o.data + o.size_, Tag());
+            BasicString_Reserve(this, o.size_);
+            BasicString_ReplaceRange(this, 0, 0, o.data, o.data + o.size_, Tag());
         }
     }
     ~Str() { if (w0 & 1) func_000D6BF0(data); }
@@ -76,7 +76,7 @@ extern "C" Str func_002CDA70(Obj* o) {
         func_000D15C0(boost_io_too_few_args(o->i1C, o->i20));
     }
     Str t;
-    func_000DD1C0(&t, func_002CF310(o));
+    BasicString_Reserve(&t, func_002CF310(o));
     func_002CE840(&t, &o->s);
     for (u64 i = 0; i < o->n; i++) {
         Elem* e = &o->arr[i];

@@ -4,7 +4,7 @@ extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_001ED750(void);
 extern "C" void func_001F9760(void);
 extern "C" void func_00447FE0(void);
-extern "C" void func_0098BAB0(void);
+extern "C" void Message_MsgForwardAutoRunMode_RAYBIRD_MakeSharedPtr_RAYBIRD(void);
 #pragma schedule off
 extern "C" asm void func_009864C0(void) {
     addiu sp, sp, -0xF0
@@ -94,7 +94,7 @@ L009865E0:
     addiu v0, zero, 0x3
     sw zero, 0x6C(sp)
     sw v0, 0x48(sp)
-    jal func_0098BAB0
+    jal Message_MsgForwardAutoRunMode_RAYBIRD_MakeSharedPtr_RAYBIRD
     sw zero, 0xB0(sp)
     lw v1, 0xE0(sp)
     lw v0, 0xE4(sp)
@@ -236,7 +236,7 @@ L00986820:
     addiu a0, sp, 0xD0
 L00986824:
     addiu a1, sp, 0x40
-    jal func_0098BAB0
+    jal Message_MsgForwardAutoRunMode_RAYBIRD_MakeSharedPtr_RAYBIRD
     addiu a2, sp, 0xEF
     lw v1, 0xD0(sp)
     lw v0, 0xD4(sp)

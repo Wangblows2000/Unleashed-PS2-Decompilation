@@ -6,7 +6,7 @@ struct Ret { Node* it; u8 ok; };
 extern "C" u8 D_00871408;
 extern "C" u8 D_0087140C;
 extern "C" s32 func_00681890(char* a, char* b);
-extern "C" Node* func_002889D0(Tree* t, Node* y, bool comp, bool root, V* v);
+extern "C" Node* RbTree_InsertNode_U32KeyScenePtr(Tree* t, Node* y, bool comp, bool root, V* v);
 extern "C" void func_002888D0(Ret* r, Tree* t, V* v) {
     Node* j = 0;
     Node* y = (Node*)&t->root;
@@ -30,7 +30,7 @@ test:
     if (x) goto body;
     s32 lt2;
     if (j == 0 || (lt2 = func_00681890(j->key, v->key) < 0) != 0) {
-        r->it = func_002889D0(t, y, comp, leftmost, v);
+        r->it = RbTree_InsertNode_U32KeyScenePtr(t, y, comp, leftmost, v);
         r->ok = D_00871408;
     } else {
         r->it = j;

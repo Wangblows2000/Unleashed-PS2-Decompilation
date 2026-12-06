@@ -1,8 +1,8 @@
 /* ASM FALLBACK: 4 C attempts did not reproduce the original */
 #include "common.h"
 extern "C" void func_000D6BD0(void);
-extern "C" void func_000DCE20(void);
-extern "C" void func_000DD1C0(void);
+extern "C" void BasicString_ReplaceRange(void);
+extern "C" void BasicString_Reserve(void);
 extern "C" void func_000F2080(void);
 extern "C" void func_000F2090(void);
 extern "C" void func_00166C30(void);
@@ -186,7 +186,7 @@ L002E7C24:
     jal func_000F2080
     addiu a0, s3, 0xC
     lw a1, 0x4(v0)
-    jal func_000DD1C0
+    jal BasicString_Reserve
     daddu a0, s1, zero
     jal func_000F2080
     addiu a0, s3, 0xC
@@ -203,7 +203,7 @@ L002E7C24:
     lw a3, 0x8(v0)
     daddu a2, zero, zero
     lb t1, 0x6C(sp)
-    jal func_000DCE20
+    jal BasicString_ReplaceRange
     addu t0, t0, v1
 L002E7C98:
     jal func_000D6BD0

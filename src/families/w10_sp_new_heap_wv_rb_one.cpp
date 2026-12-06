@@ -8,7 +8,7 @@
 // 00862350, 00862308, 008652A8) with fields from +0x10: wv rb one.
 // Overlay copies of the boost vtables: 00865290 sp_counted_impl_p, 008621C0 sp_counted_base, 00862330 exception, 00862320 bad_alloc;
 // 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Field meanings UNKNOWN.
-// SYMBOL: func_00917AD0
+// SYMBOL: Message_MsgForwardAutoRunMode_ENM_DAY_MakeSharedPtr_ENM_DAY
 #include "common.h"
 struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
@@ -68,7 +68,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgForwardAutoRunMode_ENM_DAY* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00917AD0(u32 a0, const u8& a1) {
+extern "C" UnkSharedPtr Message_MsgForwardAutoRunMode_ENM_DAY_MakeSharedPtr_ENM_DAY(u32 a0, const u8& a1) {
     HeapStack_Push(2);
     Message_MsgForwardAutoRunMode_ENM_DAY* p = new Message_MsgForwardAutoRunMode_ENM_DAY(a0, a1);
     HeapStack_Pop();
@@ -83,7 +83,7 @@ extern "C" UnkSharedPtr func_00917AD0(u32 a0, const u8& a1) {
 // 0086D558, 0086D548, 0086D6C8) with fields from +0x10: wv rb one.
 // Overlay copies of the boost vtables: 0086D6B0 sp_counted_impl_p, 0086D520 sp_counted_base, 0086D720 exception, 0086D710 bad_alloc;
 // 000D15C0 throw_exception, 0098B880 sp_enable_shared_from_this. Field meanings UNKNOWN.
-// SYMBOL: func_0098BAB0
+// SYMBOL: Message_MsgForwardAutoRunMode_RAYBIRD_MakeSharedPtr_RAYBIRD
 #include "common.h"
 struct boost_detail_sp_counted_base_RAYBIRD {
     long use_count_;
@@ -143,7 +143,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgForwardAutoRunMode_RAYBIRD* p) : px(p), pn(p) { func_0098B880(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0098BAB0(u32 a0, const u8& a1) {
+extern "C" UnkSharedPtr Message_MsgForwardAutoRunMode_RAYBIRD_MakeSharedPtr_RAYBIRD(u32 a0, const u8& a1) {
     HeapStack_Push(2);
     Message_MsgForwardAutoRunMode_RAYBIRD* p = new Message_MsgForwardAutoRunMode_RAYBIRD(a0, a1);
     HeapStack_Pop();

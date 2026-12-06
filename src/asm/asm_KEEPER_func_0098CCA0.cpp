@@ -19,7 +19,7 @@ extern "C" void func_00539F80(void);
 extern "C" void func_00984890(void);
 extern "C" void func_00984C20(void);
 extern "C" void func_00987B10(void);
-extern "C" void func_00991DB0(void);
+extern "C" void Message_MsgGetDamageInfo_KEEPER_MakeSharedPtr_KEEPER(void);
 extern "C" void func_00991FF0(void);
 extern "C" void func_00993790(void);
 #pragma schedule off
@@ -53,7 +53,7 @@ L0098CD00:
     jal CVector_Construct49
     nop
     addiu a0, sp, 0x120
-    jal func_00991DB0
+    jal Message_MsgGetDamageInfo_KEEPER_MakeSharedPtr_KEEPER
     addiu a1, sp, 0xC0
     lw v1, 0x120(sp)
     lw v0, 0x124(sp)

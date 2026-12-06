@@ -93,7 +93,7 @@ extern u8 D_0097BB90[];
 extern u8 D_0097BB98[];
 u8 func_00278A50(void* p);
 Info CVector_Construct49();
-SPD func_008D67F0(const Info& i);
+SPD Message_MsgGetDamageInfo_ENM_NIGH_MakeSharedPtr_ENM_NIGH(const Info& i);
 void InvokeTargetByIdWithFileLine(void* a, void* b, s32 c, s32 d, SP e);
 s32 func_00406070(void* a, s32 b);
 u8 func_009228F0(void* p, f32 f);
@@ -111,7 +111,7 @@ extern "C" C_00866548 func_00922820(void* o);
 extern "C" C_00866548 func_008D2A00(const C_00866548& a, const C_00866548& b);
 extern "C" C_00866548 func_001F93C0(const C_00866548& v);
 extern "C" C_00866548 func_008D29B0(const C_00866548& v, f32 f);
-extern "C" SPD func_008D6E20(const u32* m, const C_00866548& a, const C_00866548& b);
+extern "C" SPD Message_MsgDamage_ENM_NIGH_MakeSharedPtr_ENM_NIGH(const u32* m, const C_00866548& a, const C_00866548& b);
 extern "C" s32 func_0092B3D0(u8* self, u8* p) {
     if (*(s32*)(self + 0xDAC) == 0 || *(s32*)(self + 0xD64) == 0 || *(s32*)(self + 0xD68) == 0 ||
         *(s32*)(self + 0xD60) == 0) return 0;
@@ -119,7 +119,7 @@ extern "C" s32 func_0092B3D0(u8* self, u8* p) {
     if (*(s32*)(self + 0xDA0) == 0) return 0;
     if (*(s32*)(self + 0x1060) == 3) return 0;
     Info info = CVector_Construct49();
-    InvokeTargetByIdWithFileLine(self + 0x20, D_0097BBF0, 0x324, *(s32*)p, func_008D67F0(info));
+    InvokeTargetByIdWithFileLine(self + 0x20, D_0097BBF0, 0x324, *(s32*)p, Message_MsgGetDamageInfo_ENM_NIGH_MakeSharedPtr_ENM_NIGH(info));
     if (func_00278A50(self) && *(s32*)(self + 0xD84) == 0 && *(s32*)(self + 0xD9C) != 0 &&
         func_002A6730(0xB, *(s32*)(p + 0x10))) {
         if (*(u8*)(self + 0x10BC) == 0xB) return 0;
@@ -167,7 +167,7 @@ extern "C" s32 func_0092B3D0(u8* self, u8* p) {
         C_00866548 d = func_008D2A00(func_00922820(self), *(C_00866548*)(self + 0x520));
         func_008D0250(&d, &func_008D29B0(func_001F93C0(d), 2.0f));
         C_00866548 q(*(C_00866548*)(self + 0x520));
-        InvokeTargetByIdWithFileLine(self + 0x20, D_0097BBF0, 0x37E, *(s32*)p, func_008D6E20(&mask, q, d));
+        InvokeTargetByIdWithFileLine(self + 0x20, D_0097BBF0, 0x37E, *(s32*)p, Message_MsgDamage_ENM_NIGH_MakeSharedPtr_ENM_NIGH(&mask, q, d));
         return 1;
     }
     f32 f = (f32)info.h.a8;

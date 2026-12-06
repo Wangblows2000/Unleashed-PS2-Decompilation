@@ -17,14 +17,14 @@
     "clNPCBg_RegisterClassType": "0x0043BFD0",
     "func_00116E70": "0x00116E70",
     "func_00117E60": "0x00117E60",
-    "func_001181E0": "0x001181E0",
     "func_00119B60": "0x00119B60",
     "func_00119B70": "0x00119B70",
     "func_0067EB10": "0x0067EB10",
     "func_00681140": "0x00681140",
     "sq_newslot": "0x00119B90",
     "sq_pushobject": "0x0011AAD0",
-    "sq_pushstring": "0x00116C00"
+    "sq_pushstring": "0x00116C00",
+    "sq_setparamscheck": "0x001181E0"
   },
   "relocations": [
     {
@@ -100,7 +100,7 @@
     {
       "offset": "0x228",
       "type": "R_MIPS_26",
-      "symbol": "func_001181E0"
+      "symbol": "sq_setparamscheck"
     },
     {
       "offset": "0x23c",
@@ -145,7 +145,7 @@
     {
       "offset": "0x390",
       "type": "R_MIPS_26",
-      "symbol": "func_001181E0"
+      "symbol": "sq_setparamscheck"
     },
     {
       "offset": "0x3a4",
@@ -190,7 +190,7 @@
     {
       "offset": "0x4f8",
       "type": "R_MIPS_26",
-      "symbol": "func_001181E0"
+      "symbol": "sq_setparamscheck"
     },
     {
       "offset": "0x50c",
@@ -395,11 +395,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "1309078f2422f2da4f0ca8250f53f153c9920c942d7a194fb6875477bee7dbf2",
     "source": "src/asm/asm_func_0043B870.cpp",
-    "source_sha256": "a90a6d539976dc6c9fdd0d7809791b44d4cdc18800eebce5860aa106de55fb2e",
+    "source_sha256": "1c32370b19cbcb7a6cfbf5bf6cd35c310809ede336d13c1154a3791152726d2f",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "b0c9e42033533b087ca0e49e441286b1bc672fa80b323ee2e1c9bc965e35117e",
+    "object_sha256": "7c80f091542f11ea426ba3de3597385dbc1986f6e0f0170c8b0fbbcc9989470e",
     "compiled_function_sha256": "c0a58d36e07f8960dafebe0bd271a93990f194cdddc147e13a9c2cd701caff21"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

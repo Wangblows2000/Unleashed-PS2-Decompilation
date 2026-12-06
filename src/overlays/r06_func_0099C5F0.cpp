@@ -113,7 +113,7 @@ extern "C" void* func_002A5FC0(const CC_00985B90&);
 extern "C" u32 func_002A64D0(void*);
 extern "C" u32 func_002A61B0(void*, const CC_00985B90&);
 extern "C" SPD func_009850D0(const u32&, const CVector_PHOENIX&, const CVector_PHOENIX&);
-extern "C" SPD func_0099CE50(void);
+extern "C" SPD Message_MsgIsGuarding_PHOENIX_MakeSharedPtr_PHOENIX(void);
 extern "C" u8 InvokeTargetByIdWithFileLine(void*, const char*, s32, s32, SPB);
 extern "C" s32 func_001ED750(void*, s32, s32);
 extern Idx D_008731D0;
@@ -134,7 +134,7 @@ extern "C" void func_0099C5F0(O* s) {
         if (r.a) {
             CVector_PHOENIX p0(Ref(func_001F9D00(s->m4D0)));
             CVector_PHOENIX p1(s->v5D0);
-            SPD a = func_0099CE50();
+            SPD a = Message_MsgIsGuarding_PHOENIX_MakeSharedPtr_PHOENIX();
             if (InvokeTargetByIdWithFileLine(s->u20, D_0099F9F0, 0x6D, func_001ED750(D_00872F48, 0, 0), a)) {
                 func_00984190(p1, D_007C2DD0);
             }

@@ -126,7 +126,7 @@ extern "C" f32 SetObjectCharacter_vfunc01(S925560* s);
 extern "C" void func_00921910(S925560* s, f32 t, C_008621F8* a, C_008621F8* b, s32 c, s32 d, f32 u);
 extern "C" f32 func_00238420(void* p);
 extern "C" void func_0039C9E0(void* p, s32 a, s32 b, s32 c, f32 t);
-extern "C" T69Sp func_00927850(const u8& t);
+extern "C" T69Sp Message_MsgEnablePlayerPad_ENM_DAY_MakeSharedPtr_ENM_DAY(const u8& t);
 extern "C" s32 func_001ED750(void* p, s32 a, s32 b);
 extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, s32 c, const T69SpB& sp);
 extern "C" C_008621F8 func_001F9D00(void* p);
@@ -158,7 +158,7 @@ extern "C" void func_00925560(S925560* s) {
     }
     {
         u8 t = 0;
-        T69Sp sp = func_00927850(t);
+        T69Sp sp = Message_MsgEnablePlayerPad_ENM_DAY_MakeSharedPtr_ENM_DAY(t);
         T69SpB c(sp);
         InvokeTargetByIdWithFileLine(s->u20, D_009449D0, 0x575, func_001ED750(D_00872F48, 0, 0), c);
     }

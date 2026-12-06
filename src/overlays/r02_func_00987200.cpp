@@ -77,7 +77,7 @@ extern "C" s64 func_00688688(f32);
 extern "C" s32 func_00539600(s64, s64);
 extern "C" s64 D_0086FFF0;
 extern "C" s32 func_0038A810();
-extern "C" SPD func_0098B920(const u8&);
+extern "C" SPD Message_MsgEnablePlayerPad_RAYBIRD_MakeSharedPtr_RAYBIRD(const u8&);
 extern "C" void* func_001ED750(void*, s32, s32);
 extern "C" void InvokeTargetByIdWithFileLine(void*, void*, s32, void*, SP);
 extern "C" void func_00298E00(void*, s32, F);
@@ -156,7 +156,7 @@ extern "C" void func_00987200(S* s) {
         Mo* m = s->wAC4;
         func_00447460(m, 20.0f + m->f70);
         u8 tag = 0;
-        InvokeTargetByIdWithFileLine((u8*)s + 0x20, D_0098D080, 0x402, func_001ED750(D_00872F48, 0, 0), func_0098B920(tag));
+        InvokeTargetByIdWithFileLine((u8*)s + 0x20, D_0098D080, 0x402, func_001ED750(D_00872F48, 0, 0), Message_MsgEnablePlayerPad_RAYBIRD_MakeSharedPtr_RAYBIRD(tag));
         s->fC7C = -85.0f;
         s->fC80 = 2.0f;
         s->fC84 = 0.8f;

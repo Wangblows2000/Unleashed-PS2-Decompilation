@@ -13,7 +13,7 @@ extern "C" void func_003B94B0(void*);
 extern "C" void PauseMenu_ConfirmSelection(void*);
 struct Bs { Bs(void* s, void* a, void* b) { func_002194A0(this, s, a, b, 1); } };
 class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* s, void* a, void* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
-extern "C" void func_003B9C30(char* self) {
+extern "C" void PauseMenu_UpdateControlInfoSelection(char* self) {
     char* a[3] = {D_007F1AE0, D_007F1AD0, 0};
     for (int i = 0; a[i]; i++) {
         if (func_00217440(self + 0x3A8, a[i], D_007F18D0)) {
@@ -46,3 +46,4 @@ extern "C" void func_003B9C30(char* self) {
         }
     }
 }
+/* PauseMenu_UpdateControlInfoSelection was func_003B9C30 (address 0x003B9C30); evidence: analysis/naming/names.csv */

@@ -18,13 +18,13 @@
     "D_00872F58": "0x00872F58",
     "D_00872FCC": "0x00872FCC",
     "D_0093D130": "0x0093D130",
+    "EnemyShotBase_GetTargetPositionRaised": "0x00378D00",
     "__ct__20CO_008D2510_008D3660FUi": "0x008D2510",
     "__dt__20CO_008D2510_008D3660Fv": "0x008D3660",
     "__vt__10C_008621F8": "0x008621F8",
     "func_0023AD20": "0x0023AD20",
     "func_0023AD70": "0x0023AD70",
     "func_0023B0A0": "0x0023B0A0",
-    "func_00378D00": "0x00378D00",
     "func_00552A30": "0x00552A30",
     "func_008CF260": "0x008CF260",
     "hkpCapsuleShape_Construct": "0x00595780"
@@ -98,7 +98,7 @@
     {
       "offset": "0xbc",
       "type": "R_MIPS_26",
-      "symbol": "func_00378D00"
+      "symbol": "EnemyShotBase_GetTargetPositionRaised"
     },
     {
       "offset": "0xcc",
@@ -218,11 +218,11 @@
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "26342fdec3a70cc011b5b37b063e7063c61d45b07008d3fdd374d4ced90b6b49",
     "source": "src/overlays/ENM_DAY/w22_008DA720.cpp",
-    "source_sha256": "30a48815840dfe78e67b8162dc8e40d41af9fb9eda89d445e1b5967f0b305e54",
+    "source_sha256": "f2e8aa188beb16fa9e37dd040426cf7bb24b9b2126dd95f3a3e5316a419b9f77",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "cab8b9a26e12b9ccf5624d70eef329b95e741e4f33a2c7a6b9e9e1a79acec7d5",
+    "object_sha256": "b5d14cde937e754246bf2ea1682f8e58e27db262de08f547b2271223ecac34dc",
     "compiled_function_sha256": "dcef7da72c5ea00c96a00e834ccd6b043a0a95366140efcb2a80e43b032e2168"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template: member returning a copy of string s with every ' ' replaced by the one-character string
 // D_007CFFD8 (TENTATIVE): t = s (string copy constructor func_000F98C0); while ((i = find-like func_002371F0(&t, ' ', 0))
-// != npos) t.replace(i, 1, D_007CFFD8, D_007CFFD8 + 1) (the w16 replace func_000DCE20, by-value tag); return t (copy
+// != npos) t.replace(i, 1, D_007CFFD8, D_007CFFD8 + 1) (the w16 replace BasicString_ReplaceRange, by-value tag); return t (copy
 // into the hidden result, then ~t through func_000D2760). The string class is CO_000F98C0_000D2760 (out-of-line copy
 // constructor and destructor).
 // SYMBOL: func_002E1890
@@ -20,14 +20,14 @@ struct CO_000F98C0_000D2760 {
 };
 extern "C" char D_007CFFD8[];
 extern "C" s32 func_002371F0(CO_000F98C0_000D2760* s, char c, u32 pos);
-extern "C" CO_000F98C0_000D2760* func_000DCE20(CO_000F98C0_000D2760* self, u32 pos, u32 n1, const char* first, const char* last, W16FwdTag2 tag);
+extern "C" CO_000F98C0_000D2760* BasicString_ReplaceRange(CO_000F98C0_000D2760* self, u32 pos, u32 n1, const char* first, const char* last, W16FwdTag2 tag);
 struct W16Owner_002E1890;
 extern "C" CO_000F98C0_000D2760 func_002E1890(W16Owner_002E1890* self, const CO_000F98C0_000D2760& s) {
     CO_000F98C0_000D2760 t(s);
     for (;;) {
         s32 i = func_002371F0(&t, ' ', 0);
         if (i == -1) break;
-        func_000DCE20(&t, i, 1, D_007CFFD8, D_007CFFD8 + 1, W16FwdTag2());
+        BasicString_ReplaceRange(&t, i, 1, D_007CFFD8, D_007CFFD8 + 1, W16FwdTag2());
     }
     return t;
 }

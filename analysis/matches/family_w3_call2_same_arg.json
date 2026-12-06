@@ -2,7 +2,7 @@
  "template": "src/templates/w3_call2_same_arg.cpp",
  "template_sha256": "15d1e331f7ad2cbacbf4c56eb48abc9419da01aedc1b2b95e7c1fd692a02e82f",
  "generated_source": "src/families/w3_call2_same_arg.cpp",
- "generated_source_sha256": "0c6e75303a14eb8f6519ff2f5f6fb1332568d80bd2208741a2d7127935955460",
+ "generated_source_sha256": "47b87cc5fbf82a294ef62ec0d5040396c6250d88b89daac701387e43a8a11af6",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -346,8 +346,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "func_003C3040": "0x003C3040",
-    "func_003C3090": "0x003C3090"
+    "GimEvilGroundBox_CreateHangPaths": "0x003C3090",
+    "func_003C3040": "0x003C3040"
    },
    "original_bytes_sha256": "e12218c5713d378f7028c538702c54513175469853b2757c94fe7ab2d8286d95",
    "compiled_function_sha256": "5d03f79052c551be8b9f44ccc015998961ee0dfa0c9e0b38dc6298333c003f8c",

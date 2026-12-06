@@ -154,7 +154,7 @@ extern "C" C_00866548 func_008D2A00(const C_00866548& a, const C_00866548& b);
 extern "C" f32 func_001F93A0(const C_00866548& v);
 extern "C" void* func_00201C00(u32 a);
 extern "C" s32 func_0010BB70(void* p);
-extern "C" SPD func_009380F0(const u32& m, const C_00866548& a, const C_00866548& b);
+extern "C" SPD Message_MsgDamage_ENM_NIGH_MakeSharedPtr_3_ENM_NIGH(const u32& m, const C_00866548& a, const C_00866548& b);
 extern "C" void func_0010BD30(void* a, void* b, s32 c, s32 d, SP e, f32 f);
 extern "C" s32 func_00936E20(u8* self, f32* pf, C_00866548* p) {
     u32 fl = func_001FEE70(CC_001FE690(), CC_001FE960(15));
@@ -170,7 +170,7 @@ extern "C" s32 func_00936E20(u8* self, f32* pf, C_00866548* p) {
         C_00866548 c1(*p);
         C_00866548 c2 = func_008D29B0(func_001F93C0(func_001F9CF0(self + 0xC0)), 3.0f);
         u32 mask = getmask(D_00873210);
-        func_0010BD30(self + 0x20, D_0097D8F0, 0x2DC, id, func_009380F0(mask, c1, c2), 0.0f);
+        func_0010BD30(self + 0x20, D_0097D8F0, 0x2DC, id, Message_MsgDamage_ENM_NIGH_MakeSharedPtr_3_ENM_NIGH(mask, c1, c2), 0.0f);
         return 1;
     }
     return 0;

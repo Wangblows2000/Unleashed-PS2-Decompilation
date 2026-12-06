@@ -17,7 +17,7 @@ extern "C" void* hkpCapsuleShape_Construct(void* p, W22Q* a, W22Q* b, f32 f);
 extern "C" void func_0023AD20(void* self);
 extern "C" s32 func_0023AD70(void* self, const CO_008D2510_008D3660& t, void* o, u32 g, void* v);
 extern "C" void func_0023B0A0(void* self, s32 a);
-extern "C" C_008621F8 func_00378D00(void* self);
+extern "C" C_008621F8 EnemyShotBase_GetTargetPositionRaised(void* self);
 extern "C" C_008621F8 func_008CF260(void* dst, const C_008621F8& src);
 extern "C" void func_008DA720(W22S* self) {
     func_0023AD20(self);
@@ -38,5 +38,5 @@ extern "C" void func_008DA720(W22S* self) {
         func_0023AD70(self, t, self->unkF4C, g, self->unk4D0);
     }
     func_0023B0A0(self, 1);
-    func_008CF260(self->unkF50, func_008CF260(self->unkF60, func_00378D00(self)));
+    func_008CF260(self->unkF50, func_008CF260(self->unkF60, EnemyShotBase_GetTargetPositionRaised(self)));
 }

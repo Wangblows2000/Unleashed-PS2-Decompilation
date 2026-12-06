@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template: string substring constructor string(const string& s, pos, n, const alloc& a) of an out-of-line
 // basic_string instantiation: func_00224C10(this, &a) (allocator/base init), func_00224BE0(this) (empty init),
-// reserve func_000DD1C0(this, pos > s.size() ? 0 : *min(&n, &(s.size() - pos))) with size func_002233C0 and min
+// reserve BasicString_Reserve(this, pos > s.size() ? 0 : *min(&n, &(s.size() - pos))) with size func_002233C0 and min
 // func_00224BC0 out of line, then replace func_00224CF0(this, 0, 0, s, pos, n). Returns this. Roles TENTATIVE.
 // SYMBOL: func_00224B20
 #include "common.h"
@@ -14,7 +14,7 @@ struct W16SsStr {
 };
 extern "C" void func_00224C10(W16SsStr* self, const void* a);
 extern "C" void func_00224BE0(W16SsStr* self);
-extern "C" void func_000DD1C0(W16SsStr* self, u32 n);
+extern "C" void BasicString_Reserve(W16SsStr* self, u32 n);
 extern "C" u32 func_002233C0(const W16SsStr* self);
 extern "C" const u32* func_00224BC0(const u32* a, const u32* b);
 extern "C" void func_00224CF0(W16SsStr* self, u32 pos, u32 n1, const W16SsStr* s, u32 pos2, u32 n2);
@@ -23,7 +23,7 @@ extern "C" W16SsStr* func_00224B20(W16SsStr* self, const W16SsStr* s, u32 pos, u
     func_00224BE0(self);
     u32 sz = func_002233C0(s);
     u32 rem;
-    func_000DD1C0(self, pos <= sz ? (rem = sz - pos, *func_00224BC0(&n, &rem)) : 0);
+    BasicString_Reserve(self, pos <= sz ? (rem = sz - pos, *func_00224BC0(&n, &rem)) : 0);
     func_00224CF0(self, 0, 0, s, pos, n);
     return self;
 }

@@ -15,7 +15,7 @@ extern "C" void func_00116CB0(void* L, int v);
 extern "C" void func_00119CB0(void* L, int i);
 extern "C" void func_001174D0(void* L, int i);
 struct R15 { int a; int b; };
-extern "C" int func_0015DD40(void* L) {
+extern "C" int _regexp_capture(void* L) {
     void* obj = 0;
     int base;
     int o84;
@@ -59,3 +59,4 @@ extern "C" int func_0015DD40(void* L) {
     }
     return 0;
 }
+/* _regexp_capture was func_0015DD40 (address 0x0015DD40); evidence: analysis/naming/names.csv */

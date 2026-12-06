@@ -5,7 +5,7 @@ extern "C" void func_002178B0(void);
 extern "C" void func_00217920(void);
 extern "C" void func_002194A0(void);
 extern "C" void CSDLIB_RCPtrAbs_Construct2(void);
-extern "C" void func_003A3DE0(void);
+extern "C" void CockpitHud_PlayVitalMpOpen(void);
 extern "C" void func_003B8CC0(void);
 #pragma schedule off
 extern "C" asm void func_003ACA00(void) {
@@ -213,7 +213,7 @@ L003ACCBC:
     addiu a1, a1, 0xA50
     daddu a0, s0, zero
 L003ACD1C:
-    jal func_003A3DE0
+    jal CockpitHud_PlayVitalMpOpen
     nop
     jal func_003B8CC0
     daddu a0, s0, zero

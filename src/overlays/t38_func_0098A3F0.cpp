@@ -71,8 +71,8 @@ extern "C" CVector_RAYBIRD func_009861D0(const void*, const void*);
 extern "C" CVector_RAYBIRD func_009860F0(const void*, f32);
 extern "C" CVector_RAYBIRD func_00989490(const void*, f32);
 extern "C" f32 func_001EC4E0(f32);
-extern "C" SP func_0098B6C0();
-extern "C" SP func_0098B920(const bool&);
+extern "C" SP Message_MsgFinishForwardAutoRunMode_RAYBIRD_MakeSharedPtr_RAYBIRD();
+extern "C" SP Message_MsgEnablePlayerPad_RAYBIRD_MakeSharedPtr_RAYBIRD(const bool&);
 extern "C" s32 func_001ED750(void*, s32, s32);
 extern "C" void InvokeTargetByIdWithFileLine(void* a, void* b, s32 c, s32 d, SPB e);
 extern "C" void func_0039CCF0(void*, void*, Mat*, void*);
@@ -109,9 +109,9 @@ extern "C" void func_0098A3F0(S* s) {
             func_00985180(s->uBD0, &func_009861D0(&func_00989490(&func_009860F0(&func_009861C0(s->u9D0, s->u9C0), s->f9B4), s->f9B8), s->u9C0));
         } else {
             s->wAB0 = 1;
-            InvokeTargetByIdWithFileLine(s->u20, D_0098D080, 0x802, func_001ED750(D_00872F48, 0, 0), func_0098B6C0());
+            InvokeTargetByIdWithFileLine(s->u20, D_0098D080, 0x802, func_001ED750(D_00872F48, 0, 0), Message_MsgFinishForwardAutoRunMode_RAYBIRD_MakeSharedPtr_RAYBIRD());
             z = false;
-            InvokeTargetByIdWithFileLine(s->u20, D_0098D080, 0x402, func_001ED750(D_00872F48, 0, 0), func_0098B920(z));
+            InvokeTargetByIdWithFileLine(s->u20, D_0098D080, 0x402, func_001ED750(D_00872F48, 0, 0), Message_MsgEnablePlayerPad_RAYBIRD_MakeSharedPtr_RAYBIRD(z));
             if (s->wC08 >= 0) {
                 func_002AFBD0(mgr(), s->wC08);
                 s->wC08 = -1;

@@ -133,7 +133,7 @@ extern "C" s32 func_002A5FC0(const CC_0098D1D0&);
 extern "C" s32 func_002A64D0(s32);
 extern "C" s32 func_002A61B0(s32, const CC_0098D1D0&);
 extern "C" void func_002F37D0(void*);
-extern "C" UnkSharedPtr func_0098BBC0(s32*, void*, CVector_DRAGOON*);
+extern "C" UnkSharedPtr Message_MsgDamage_DRAGOON_MakeSharedPtr_DRAGOON(s32*, void*, CVector_DRAGOON*);
 extern "C" void InvokeTargetByIdWithFileLine(void*, const char*, s32, s32, UnkSharedPtr);
 struct A1 { s32 u0; u8 p4[0xC]; u8 u10[4]; };
 struct S {
@@ -153,7 +153,7 @@ extern "C" s32 func_00986D30(S* s, A1* a) {
     x = func_002A61B0(x, Bits(Idx(D_008731E0), Idx(D_00873200)).m);
     func_002F37D0(s->uB20);
     {
-        UnkSharedPtr r = func_0098BBC0(&x, f, &v);
+        UnkSharedPtr r = Message_MsgDamage_DRAGOON_MakeSharedPtr_DRAGOON(&x, f, &v);
         InvokeTargetByIdWithFileLine(s->u20, D_0099A2D0, 0x4A3, a->u0, r);
     }
     s->wF38 = 1;

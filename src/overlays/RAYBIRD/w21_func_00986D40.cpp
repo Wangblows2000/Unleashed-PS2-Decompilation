@@ -71,9 +71,9 @@ struct W21SpObj { W21Obj* px; UnkSharedCount pn; };
 extern u8 D_0098D080[];
 extern void* D_00872F48;
 extern "C" void* func_001ED750(void* a, s32 b, s32 c);
-extern "C" W21SpObj func_0098B920(const u8& z);
+extern "C" W21SpObj Message_MsgEnablePlayerPad_RAYBIRD_MakeSharedPtr_RAYBIRD(const u8& z);
 extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, void* c, W21SpObj sp);
 extern "C" void func_00986D40(u8* self, u8 z) {
-    W21SpObj sp = func_0098B920(z);
+    W21SpObj sp = Message_MsgEnablePlayerPad_RAYBIRD_MakeSharedPtr_RAYBIRD(z);
     InvokeTargetByIdWithFileLine(self + 0x20, D_0098D080, 0x402, func_001ED750(D_00872F48, 0, 0), sp);
 }

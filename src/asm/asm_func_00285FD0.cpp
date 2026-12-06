@@ -7,7 +7,7 @@ extern "C" void CsdmRCPtr_Assign(void);
 extern "C" void func_0067B560(void);
 extern "C" void func_0067D008(void);
 #pragma schedule off
-extern "C" asm void func_00285FD0(void) {
+extern "C" asm void RbTree_InsertNode_U32KeyScenePtr2(void) {
     addiu sp, sp, -0x80
     sd ra, 0x70(sp)
     sq s6, 0x60(sp)
@@ -98,4 +98,4 @@ L002860F0:
     addiu sp, sp, 0x80
 }
 #pragma schedule on
-
+/* RbTree_InsertNode_U32KeyScenePtr2 was func_00285FD0 (address 0x00285FD0); evidence: analysis/naming/names.csv */

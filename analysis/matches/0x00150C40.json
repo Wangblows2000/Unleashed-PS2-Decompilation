@@ -13,6 +13,7 @@
     "SQArray_Construct": "0x001171C0",
     "SQGenerator_Construct": "0x00154A90",
     "SQTable_Construct": "0x0014ADD0",
+    "SQVM_NewSlot": "0x00156B10",
     "SQVM_Push": "0x001576B0",
     "func_0010B540": "0x0010B540",
     "func_001162C0": "0x001162C0",
@@ -60,7 +61,6 @@
     "func_00155790": "0x00155790",
     "func_00155F60": "0x00155F60",
     "func_00156480": "0x00156480",
-    "func_00156B10": "0x00156B10",
     "func_00156D70": "0x00156D70",
     "func_00157010": "0x00157010",
     "func_001572A0": "0x001572A0",
@@ -405,7 +405,7 @@
     {
       "offset": "0x1378",
       "type": "R_MIPS_26",
-      "symbol": "func_00156B10"
+      "symbol": "SQVM_NewSlot"
     },
     {
       "offset": "0x138c",
@@ -1055,7 +1055,7 @@
     {
       "offset": "0x37e4",
       "type": "R_MIPS_26",
-      "symbol": "func_00156B10"
+      "symbol": "SQVM_NewSlot"
     },
     {
       "offset": "0x37f8",
@@ -2235,11 +2235,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "59cca54462a0837de93ca7228cbdec950b2cd93fc0cdf8f0739eb53e8f865550",
     "source": "src/asm/asm_func_00150C40.cpp",
-    "source_sha256": "cbf64d8ebb9b943f0118e6137a1a8011dddf0cb89fb08287200510ee06aeb377",
+    "source_sha256": "3707a9304deee336d57851e032401d8cc10ec422214941995d1702737bcd7e17",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "b1eb83023d7a1bcc1a5a6c9f34c14a14f9470eea37ecbbb0e06ad348a60887b8",
+    "object_sha256": "573ef991a7f22cde2611eb1135631808c895054443a3eaf9485a9e74dbd2396f",
     "compiled_function_sha256": "01519d377fd65378476ce2a706a1811d99507d0652cc7c4c2238b8cf15962fdc"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

@@ -11,6 +11,7 @@
   "reasons": [],
   "symbols": {
     "CSDLIB_RCPtrAbs_Construct2": "0x00286430",
+    "ComboCounterUi_UpdateBattleChain": "0x003B16F0",
     "D_007EFED0": "0x007EFED0",
     "D_007EFF30": "0x007EFF30",
     "D_007F1038": "0x007F1038",
@@ -35,7 +36,6 @@
     "func_003AEA30": "0x003AEA30",
     "func_003AFBD0": "0x003AFBD0",
     "func_003AFD30": "0x003AFD30",
-    "func_003B16F0": "0x003B16F0",
     "func_003B1A00": "0x003B1A00",
     "func_003B2140": "0x003B2140",
     "func_003B7E20": "0x003B7E20",
@@ -197,7 +197,7 @@
     {
       "offset": "0x150",
       "type": "R_MIPS_26",
-      "symbol": "func_003B16F0"
+      "symbol": "ComboCounterUi_UpdateBattleChain"
     },
     {
       "offset": "0x158",
@@ -452,11 +452,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "dce1dd0422d56361aae770ddab931e8da87e472b52b88a198877bac8e144bea7",
     "source": "src/gameplay/t109_func_003B2510.cpp",
-    "source_sha256": "03e482eda972bfb54a1ee7b26c05cf08198c6562f1e35f3241870e2ff5aa4f07",
+    "source_sha256": "753fe19d21eed459ea2df4c05670a054baf96bdf3d3a8152dacbee76e28d7123",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "a21ae6f3299ac721fa1cfa3230eeb74e5ea6bffe2c88e999667f05e316b646f2",
+    "object_sha256": "d0742b9bf1290accc4a2fe3c88a016ffe98f3e50788186d20a4119358c4373d7",
     "compiled_function_sha256": "7740a0ce8f491141042a44bb3961873a87ad4ee758cd026f70d0fe86bbf7b8ef"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

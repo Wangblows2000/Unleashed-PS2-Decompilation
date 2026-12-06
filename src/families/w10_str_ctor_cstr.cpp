@@ -4,7 +4,7 @@
 /* SLUS_218.46 0x000DCC90 (140 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: constructor-like init from a C string: zero three words, len = func_00681AF0(s) (strlen-like),
-// func_000DD1C0(this, len) (reserve-like), then func_000DCE20(this, 0, 0, s, s + len, tag) with an uninitialised empty
+// BasicString_Reserve(this, len) (reserve-like), then BasicString_ReplaceRange(this, 0, 0, s, s + len, tag) with an uninitialised empty
 // tag object passed by value; returns this. Looks like an MSL basic_string(const char*) constructor in an
 // overlay copy (TENTATIVE).
 // SYMBOL: func_000DCC90
@@ -14,16 +14,16 @@
 struct W10Tag {};
 #endif
 extern "C" u32 func_00681AF0(const char* s);
-extern "C" void func_000DD1C0(void* self, u32 n);
-extern "C" void func_000DCE20(void* self, u32 pos, u32 n, const char* a, const char* b, W10Tag t);
+extern "C" void BasicString_Reserve(void* self, u32 n);
+extern "C" void BasicString_ReplaceRange(void* self, u32 pos, u32 n, const char* a, const char* b, W10Tag t);
 extern "C" u32* func_000DCC90(u32* self, const char* s) {
     for (u32 i = 0; i < 3; i++) {
         self[i] = 0;
     }
     u32 len = func_00681AF0(s);
-    func_000DD1C0(self, len);
+    BasicString_Reserve(self, len);
     W10Tag t;
-    func_000DCE20(self, 0, 0, s, s + len, t);
+    BasicString_ReplaceRange(self, 0, 0, s, s + len, t);
     return self;
 }
 #endif

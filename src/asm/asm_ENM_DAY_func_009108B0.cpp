@@ -11,8 +11,8 @@ extern "C" void func_00910D60(void);
 extern "C" void func_00910E70(void);
 extern "C" void func_00913290(void);
 extern "C" void func_00916A00(void);
-extern "C" void func_00917640(void);
-extern "C" void func_009177C0(void);
+extern "C" void Message_MsgFinishForwardAutoRunMode_ENM_DAY_MakeSharedPtr_ENM_DAY(void);
+extern "C" void Message_MsgChangeForwardMode_ENM_DAY_MakeSharedPtr_ENM_DAY(void);
 #pragma schedule off
 extern "C" asm void func_009108B0(void) {
     addiu sp, sp, -0xC0
@@ -95,7 +95,7 @@ L00910990:
     lbu v0, 0x94(sp)
     beqz v0, L00910BD0
     nop
-    jal func_00917640
+    jal Message_MsgFinishForwardAutoRunMode_ENM_DAY_MakeSharedPtr_ENM_DAY
     addiu a0, sp, 0xB8
     lw v1, 0xB8(sp)
     lw v0, 0xBC(sp)
@@ -161,7 +161,7 @@ L00910A88:
 L00910AD0:
     addiu a0, sp, 0xA8
 L00910AD4:
-    jal func_009177C0
+    jal Message_MsgChangeForwardMode_ENM_DAY_MakeSharedPtr_ENM_DAY
     nop
     lw v1, 0xA8(sp)
     lw v0, 0xAC(sp)

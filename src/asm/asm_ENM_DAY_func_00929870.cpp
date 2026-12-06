@@ -11,7 +11,7 @@ extern "C" void func_002C5D30(void);
 extern "C" void func_0067B560(void);
 extern "C" void func_0067D008(void);
 extern "C" void func_008D24C0(void);
-extern "C" void func_008D2D60(void);
+extern "C" void Message_MsgDamage_ENM_DAY_MakeSharedPtr_ENM_DAY(void);
 extern "C" void func_008D3890(void);
 extern "C" void func_008D38C0(void);
 extern "C" void func_008FF910(void);
@@ -163,7 +163,7 @@ L00929A50:
     addiu a0, sp, 0x148
     addiu a1, sp, 0x16C
     addiu a2, sp, 0x120
-    jal func_008D2D60
+    jal Message_MsgDamage_ENM_DAY_MakeSharedPtr_ENM_DAY
     addiu a3, sp, 0x110
     lw v1, 0x148(sp)
     lw v0, 0x14C(sp)

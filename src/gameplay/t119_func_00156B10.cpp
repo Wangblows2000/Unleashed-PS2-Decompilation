@@ -31,7 +31,7 @@ s32 func_00122000(SQClass* c, void* ss, const SQObjectPtr& key, const SQObjectPt
 SQString* func_00135D70(SQVM* v, const SQObjectPtr& o);
 const char* func_0014DF20(u32 type);
 }
-extern "C" bool func_00156B10(SQVM* v, const SQObjectPtr& self, const SQObjectPtr& key, const SQObjectPtr& val, bool bstatic) {
+extern "C" bool SQVM_NewSlot(SQVM* v, const SQObjectPtr& self, const SQObjectPtr& key, const SQObjectPtr& val, bool bstatic) {
     if (key._type == OT_NULL) {
         func_00135B70(v, D_007AC600);
         return false;
@@ -72,3 +72,4 @@ extern "C" bool func_00156B10(SQVM* v, const SQObjectPtr& self, const SQObjectPt
     }
     return true;
 }
+/* SQVM_NewSlot was func_00156B10 (address 0x00156B10); evidence: analysis/naming/names.csv */

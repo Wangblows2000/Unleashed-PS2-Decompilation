@@ -88,7 +88,7 @@ extern "C" T* func_001FEA90(T*, s32, s32, s32);
 extern "C" void* func_001FEE70(T*, T*);
 extern "C" M func_001FA1B0(const Q*);
 extern "C" void func_001F9D70(M*, const V*);
-extern "C" SP2 func_00998150(const u32&, const V&, const V&);
+extern "C" SP2 Message_MsgDamage_MORAY_MakeSharedPtr_3_MORAY(const u32&, const V&, const V&);
 extern "C" s32 func_0010BB70(void*);
 extern "C" void func_0010BD30(void*, void*, s32, s32, SP, f32);
 extern "C" void func_002AF3C0(void*);
@@ -149,7 +149,7 @@ extern "C" void func_00996D10(S* s) {
         if (s->u1E0 == 3) {
             s->u1E0 = 1;
             u32 mask = getMask(D_008731DC);
-            func_0010BD30(s->p20, D_009A4680, 0x133, func_0010BB70(s->p20), func_00998150(mask, D_007C2DD0, D_007C2DD0), 0.0f);
+            func_0010BD30(s->p20, D_009A4680, 0x133, func_0010BB70(s->p20), Message_MsgDamage_MORAY_MakeSharedPtr_3_MORAY(mask, D_007C2DD0, D_007C2DD0), 0.0f);
         }
         if (s->u1E0 != 1) s->u1E0 = 1;
     }

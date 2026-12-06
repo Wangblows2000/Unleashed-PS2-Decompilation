@@ -67,7 +67,7 @@ extern char D_0097E890[];
 extern char D_0097E898[];
 u8 func_00278A50(void* p);
 Info CVector_Construct49();
-SPD func_008D67F0(const Info& i);
+SPD Message_MsgGetDamageInfo_ENM_NIGH_MakeSharedPtr_ENM_NIGH(const Info& i);
 void InvokeTargetByIdWithFileLine(void* a, void* b, s32 c, s32 d, SP e);
 u8 func_00278870(void* p, f32 f);
 void func_00943280(void* o, s32 id, s32 f, s32 h);
@@ -85,7 +85,7 @@ extern "C" s32 func_00940BB0(u8* self, u8* p) {
         return 0;
     }
     Info info = CVector_Construct49();
-    InvokeTargetByIdWithFileLine(self + 0x20, D_0097E870, 0x3E1, *(s32*)p, func_008D67F0(info));
+    InvokeTargetByIdWithFileLine(self + 0x20, D_0097E870, 0x3E1, *(s32*)p, Message_MsgGetDamageInfo_ENM_NIGH_MakeSharedPtr_ENM_NIGH(info));
     if (*(s32*)(self + 0xAFC) == info.h.aC) return 0;
     *(Info*)(self + 0xAF0) = info;
     func_008D0250(self + 0xB20, p + 0x20);

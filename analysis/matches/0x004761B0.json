@@ -13,10 +13,10 @@
     "D_00872F48": "0x00872F48",
     "D_0087393C": "0x0087393C",
     "D_0087F7BC": "0x0087F7BC",
+    "GimSonicShrineRobo_CreateStates": "0x00470550",
     "func_001ED970": "0x001ED970",
     "func_001F7BD0": "0x001F7BD0",
     "func_003CC1C0": "0x003CC1C0",
-    "func_00470550": "0x00470550",
     "func_00474030": "0x00474030",
     "func_00475250": "0x00475250",
     "func_004CB8B0": "0x004CB8B0",
@@ -52,7 +52,7 @@
     {
       "offset": "0x4c",
       "type": "R_MIPS_26",
-      "symbol": "func_00470550"
+      "symbol": "GimSonicShrineRobo_CreateStates"
     },
     {
       "offset": "0x54",
@@ -162,11 +162,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "4b9609b10ed687c7e60d12490ec8e666633452005692f4c06fca961dd151827b",
     "source": "src/gameplay/t66_func_004761B0.cpp",
-    "source_sha256": "7218575337c782f9101b31a970b9bf8888d860e9ad24a60aba188eabdd58a180",
+    "source_sha256": "81fa40df574af18c27ca7c36b466cbb6ee4e94ec6a1035230614182728bad424",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "14184e405bc320af1dc771f34a7ab7a60e711a0208bbc76dc295f6d6a59b3d6c",
+    "object_sha256": "f319d295656d8293bbb7bd1ad95a77b65992737d75c3324fcf43a58ba391d807",
     "compiled_function_sha256": "9048ccaeea68c5114a35733d47b5fe595832f86c7535f8b80bb70b90218f65b5"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

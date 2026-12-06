@@ -5,8 +5,8 @@
 #if FAMILY_INSTANCE == 0
 // Family template: allocator::construct(p, v) for pair<string, P*> with a
 // cloning pointer, placement new (null check) of the pair copy constructor (second = v.second ? v.second->clone() (vtable slot 2) : 0). The MSL string copy constructor is inline: a short
-// string is copied as 12 raw bytes (FPU word copy); a long one is zeroed, reserved through func_000DD1C0(this, size)
-// and filled through the w16_msl_str_replace_range_tag function func_000DCE20(this, 0, 0, data, data + size, tag).
+// string is copied as 12 raw bytes (FPU word copy); a long one is zeroed, reserved through BasicString_Reserve(this, size)
+// and filled through the w16_msl_str_replace_range_tag function BasicString_ReplaceRange(this, 0, 0, data, data + size, tag).
 // Roles TENTATIVE.
 // SYMBOL: func_00166C70
 #include "common.h"
@@ -35,16 +35,16 @@ struct W16Raw12 {
     u32 w[3];
 };
 #endif
-extern "C" W16TStr* func_000DCE20(W16TStr* self, u32 pos, u32 n1, const char* first, const char* last, W16FwdTag tag);
-extern "C" void func_000DD1C0(W16TStr* self, u32 n);
+extern "C" W16TStr* BasicString_ReplaceRange(W16TStr* self, u32 pos, u32 n1, const char* first, const char* last, W16FwdTag tag);
+extern "C" void BasicString_Reserve(W16TStr* self, u32 n);
 inline void w16_str_copy_000DCE20(W16TStr* self, const W16TStr* o) {
     if (!(o->w0 & 1)) {
         *(W16Raw12*)self = *(const W16Raw12*)o;
     } else {
         u32* w = (u32*)self;
         for (u32 i = 0; i < 3; i++) w[i] = 0;
-        func_000DD1C0(self, o->size_);
-        func_000DCE20(self, 0, 0, o->data, o->data + o->size_, W16FwdTag());
+        BasicString_Reserve(self, o->size_);
+        BasicString_ReplaceRange(self, 0, 0, o->data, o->data + o->size_, W16FwdTag());
     }
 }
 struct W16Clone {

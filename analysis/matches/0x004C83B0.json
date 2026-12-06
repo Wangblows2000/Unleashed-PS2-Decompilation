@@ -2,7 +2,7 @@
   "function": "0x004C83B0",
   "module": "SLUS_218.46",
   "size": 904,
-  "symbol": "func_004C83B0",
+  "symbol": "FlyAttack_Update",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -923,13 +923,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "26f06f37c4399aefe295e293a1b741381bc05c40ecaaceeed98b88c3e514422f",
     "source": "src/gameplay/v22_func_004C83B0.cpp",
-    "source_sha256": "13315bd21f2eeb89f19ec70c9d4f344ce085c78e98b98dcf123df05d73b7ecbf",
+    "source_sha256": "07f9432506845f3abfc81388146915cc19e901d0fc2106a58fc23d744b16b62b",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "3ec5fc943b0dde769947228546438312c7dd84229b152371edffa81de032a598",
+    "object_sha256": "c0c913fc3836e93b30b9b36b0e5ec5934063d283cac7588bdb3f68c13ce6ca67",
     "compiled_function_sha256": "bd93aaaaf32adbb615ab5e9539a92040809921015b13ab70bc080b5b3940d837"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

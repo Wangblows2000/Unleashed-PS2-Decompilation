@@ -14,7 +14,7 @@ extern "C" void func_002E4660(void);
 extern "C" void func_0030A6E0(void);
 extern "C" void func_0030A710(void);
 #pragma schedule off
-extern "C" asm void func_002E4350(void) {
+extern "C" asm void clOneFileSp_SqAt(void) {
     addiu sp, sp, -0x70
     sd ra, 0x20(sp)
     sq s1, 0x10(sp)
@@ -224,4 +224,4 @@ L002E4644:
     addiu sp, sp, 0x70
 }
 #pragma schedule on
-
+/* clOneFileSp_SqAt was func_002E4350 (address 0x002E4350); evidence: analysis/naming/names.csv */

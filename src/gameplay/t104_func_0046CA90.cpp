@@ -5,9 +5,9 @@ extern "C" char D_007FCD88[];
 extern "C" char D_007FCDD0[];
 extern "C" s32 func_00469D10(char* s);
 extern "C" void func_0046A360(char* s);
-extern "C" void func_0046A0B0(char* s);
-extern "C" void func_0046A200(char* s);
-extern "C" void func_00469F60(char* s);
+extern "C" void UiCapTime_PlayAreaEggAnim(char* s);
+extern "C" void UiCapTime_PlayAreaEntAnim(char* s);
+extern "C" void UiCapTime_PlayAreaLaboAnim(char* s);
 extern "C" void func_00469E50(char* s);
 extern "C" void func_00445DB0(char* s);
 extern "C" void func_00681230(char* d, const char* s);
@@ -37,9 +37,9 @@ extern "C" void func_0046CA90(char* s) {
         *(s32*)(s + 0x58) = 4;
         if (func_00469D10(s)) {
             func_0046A360(s);
-            func_0046A0B0(s);
-            func_0046A200(s);
-            func_00469F60(s);
+            UiCapTime_PlayAreaEggAnim(s);
+            UiCapTime_PlayAreaEntAnim(s);
+            UiCapTime_PlayAreaLaboAnim(s);
             show(s);
             func_00469E50(s);
         }

@@ -41,8 +41,9 @@ static inline void Rest(void* L, const R& r) {
         if (ud) func_003173C0(ud, (void*)&r);
     }
 }
-extern "C" s32 func_00356D40(O* o, PM* pm, void* L, void* x) {
+extern "C" s32 SqPlus_CallMethodReturningCVector_IntArg(O* o, PM* pm, void* L, void* x) {
     PM f = *pm;
     Rest(L, (o->*f)(sq_getinteger_Wrapper5(Tag(), L, x)));
     return 1;
 }
+/* SqPlus_CallMethodReturningCVector_IntArg was func_00356D40 (address 0x00356D40); evidence: analysis/naming/names.csv */

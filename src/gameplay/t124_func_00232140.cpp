@@ -25,7 +25,7 @@ void* func_000E5540(void* p, s32 n);
 void CObjPathBase_Construct(O* self, void* r, s32 a, s32 b, Str* c, void* d, Mode e, f32 f);
 void func_000F98C0(Str* d, Str* s);
 u32 func_000DCDC0(Str* s, char* a, u32 pos);
-Str* func_000DCE20(Str* s, u32 pos, u32 n, char* first, char* last, Tag t);
+Str* BasicString_ReplaceRange(Str* s, u32 pos, u32 n, char* first, char* last, Tag t);
 void func_00232C20(Str* s, char* a);
 s32 func_002375B0(void* p, Str* s);
 void func_00237630(SP* r, void* p, s32 v);
@@ -71,7 +71,7 @@ extern "C" O* CObjGrindPath_Construct(O* self, s32 a, s32 b, Str* c, Prm* p, s32
     if (self->f120) {
         Str s;
         func_000F98C0(&s, c);
-        func_000DCE20(&s, func_000DCDC0(&s, D_007C6A10, 0), -1, 0, 0, Tag());
+        BasicString_ReplaceRange(&s, func_000DCDC0(&s, D_007C6A10, 0), -1, 0, 0, Tag());
         func_00232C20(&s, D_007C6A18);
         s32 v = func_002375B0(self->f114, &s);
         self->f15C = v;

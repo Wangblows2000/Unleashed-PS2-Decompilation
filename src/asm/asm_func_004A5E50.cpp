@@ -8,7 +8,7 @@ extern "C" void func_00279180(void);
 extern "C" void func_002AF3C0(void);
 extern "C" void func_002AFA30(void);
 extern "C" void func_00417580(void);
-extern "C" void func_004A6440(void);
+extern "C" void EnmDarkGaiaFlyingHand_CreateTriggerShapes(void);
 extern "C" void func_004A6640(void);
 extern "C" void func_004A66E0(void);
 extern "C" void func_00539F80(void);
@@ -28,7 +28,7 @@ extern "C" asm void EnmDarkGaiaFlyingHand_vfunc03(void) {
     lw a1, 0x1EF0(v0)
     jal func_004A6640
     daddu a0, s0, zero
-    jal func_004A6440
+    jal EnmDarkGaiaFlyingHand_CreateTriggerShapes
     daddu a0, s0, zero
     lwc1 $f0, 0xA7C(s0)
 L004A5E94:

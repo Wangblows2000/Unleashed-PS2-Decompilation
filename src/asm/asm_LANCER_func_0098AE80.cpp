@@ -21,7 +21,7 @@ extern "C" void func_00988E30(void);
 extern "C" void func_00993AF0(void);
 extern "C" void func_00993B40(void);
 extern "C" void func_00994690(void);
-extern "C" void func_00994800(void);
+extern "C" void Message_MsgDamage_LANCER_MakeSharedPtr_LANCER(void);
 extern "C" void func_00996600(void);
 extern "C" void func_009968C0(void);
 extern "C" void func_00996930(void);
@@ -462,7 +462,7 @@ L0098B498:
     addiu a0, sp, 0xE8
     addiu a1, sp, 0x160
     addiu a2, sp, 0xB0
-    jal func_00994800
+    jal Message_MsgDamage_LANCER_MakeSharedPtr_LANCER
     addiu a3, sp, 0xA0
     lw v1, 0xE8(sp)
     lw v0, 0xEC(sp)

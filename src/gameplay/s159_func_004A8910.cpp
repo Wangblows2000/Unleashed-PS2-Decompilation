@@ -24,7 +24,7 @@ extern "C" void func_00108E40(void*, void*, f32, f32, f32);
 extern "C" UnkB* func_001090D0(void*, int);
 extern "C" void func_00215630(void*, int);
 extern "C" void func_002152F0(void*, void*);
-extern "C" void func_004A8910(UnkVirt_004A8910* o) {
+extern "C" void GimSonicDGFeeler_CreateCollision(UnkVirt_004A8910* o) {
     char* self = (char*)o;
     F4 b1, a1, b2, a2;
     W16 b70, b60, b50, b40;
@@ -56,3 +56,4 @@ extern "C" void func_004A8910(UnkVirt_004A8910* o) {
     func_001090D0(self, 0)->v3(D_00872FA0);
     func_002152F0(func_001090D0(self, 0), self + 0xC0);
 }
+/* GimSonicDGFeeler_CreateCollision was func_004A8910 (address 0x004A8910); evidence: analysis/naming/names.csv */

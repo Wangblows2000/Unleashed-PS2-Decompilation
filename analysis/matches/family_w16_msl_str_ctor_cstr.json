@@ -2,7 +2,7 @@
  "template": "src/templates/w16_msl_str_ctor_cstr.cpp",
  "template_sha256": "32397c053cce4c30caa32f74e9b94476bca2172d8e98aba2a68c4d2c219b3684",
  "generated_source": "src/families/w16_msl_str_ctor_cstr.cpp",
- "generated_source_sha256": "13ee065774fd415cc4090789bff4ff72bef2ee0509b76dd25061a6542430198b",
+ "generated_source_sha256": "a3a82ed0b6ce2b019f76b764f38557cee35f4d39123f9679a1f194071427a946",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,15 +22,17 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "func_000DCE20": "0x000DCE20",
-    "func_000DD1C0": "0x000DD1C0",
+    "BasicString_ReplaceRange": "0x000DCE20",
+    "BasicString_Reserve": "0x000DD1C0",
     "func_00681AF0": "0x00681AF0"
    },
    "original_bytes_sha256": "a9c6c1e733fba3d895b902667b3a974e5efdae12cc24d6b97b313d7e8a62baf7",
    "compiled_function_sha256": "94036e7b5195e2297eeb661e5df65606c037de835b673b8a5842f4afde678d7b",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00312040"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

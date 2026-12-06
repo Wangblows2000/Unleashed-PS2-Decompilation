@@ -10,7 +10,7 @@ extern char D_008166D8[];
 int func_00514510(char*, s32);
 int func_00514570(char*, s32);
 void func_00514430(char*, s32);
-void func_00513580(S*, u8);
+void FileSelect_UpdateItemSelectMotions(S*, u8);
 int func_00513B90(S*, s8*, int, int, int, int, int);
 void func_00445C80(S*);
 void func_004FBDC0(void*, int);
@@ -35,7 +35,7 @@ extern "C" void func_00513780(S* s) {
             if (s->xD8[1] != -1) func_00514430(s->o6B0, D_00816550[s->xD8[1]]);
             if (s->xD8[2] != -1) func_00514430(s->o6B0, D_00816550[s->xD8[2]]);
             s->x157 = 3;
-            func_00513580(s, s->x9E);
+            FileSelect_UpdateItemSelectMotions(s, s->x9E);
             return;
         }
     }
@@ -67,5 +67,5 @@ extern "C" void func_00513780(S* s) {
         }
     }
 tail:
-    func_00513580(s, s->x9E);
+    FileSelect_UpdateItemSelectMotions(s, s->x9E);
 }

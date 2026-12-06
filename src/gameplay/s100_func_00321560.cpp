@@ -33,7 +33,8 @@ static inline int body(const R& r, void* L) {
     }
     return 1;
 }
-extern "C" int func_00321560(O* o, PM* pm, void* L) {
+extern "C" int SqPlus_CallMethodReturningCMatrix_NoArgs_00321560(O* o, PM* pm, void* L) {
     PM f = *pm;
     return body((o->*f)(), L);
 }
+/* SqPlus_CallMethodReturningCMatrix_NoArgs_00321560 was func_00321560 (address 0x00321560); evidence: analysis/naming/names.csv */

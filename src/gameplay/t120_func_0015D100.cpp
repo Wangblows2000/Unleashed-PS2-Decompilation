@@ -13,7 +13,7 @@ s32 func_0011A500(void* L, s32 i);
 void func_001173B0(void* L, s32 n);
 void sq_settypetag(void* L, s32 i, void* p);
 void func_00117E60(void* L, void* f, s32 n);
-void func_001181E0(void* L, s32 a, s32 b);
+void sq_setparamscheck(void* L, s32 a, s32 b);
 void sq_setnativeclosurename(void* L, s32 i, const char* s);
 void sq_newslot(void* L, s32 i, s32 n);
 void func_00119B60(void* L, s32 n);
@@ -36,7 +36,7 @@ extern "C" s32 declare_stream(void* L, const char* name, void* p, const char* ba
     for (i = 0; ta[i].name != 0; i++) {
         sq_pushstring(L, ta[i].name, -1);
         func_00117E60(L, ta[i].fn, 0);
-        func_001181E0(L, ta[i].a, ta[i].b);
+        sq_setparamscheck(L, ta[i].a, ta[i].b);
         sq_setnativeclosurename(L, -1, ta[i].name);
         sq_newslot(L, -3, 0);
     }
@@ -45,7 +45,7 @@ extern "C" s32 declare_stream(void* L, const char* name, void* p, const char* ba
     for (i = 0; tb[i].name != 0; i++) {
         sq_pushstring(L, tb[i].name, -1);
         func_00117E60(L, tb[i].fn, 0);
-        func_001181E0(L, tb[i].a, tb[i].b);
+        sq_setparamscheck(L, tb[i].a, tb[i].b);
         sq_setnativeclosurename(L, -1, tb[i].name);
         sq_newslot(L, -3, 0);
     }

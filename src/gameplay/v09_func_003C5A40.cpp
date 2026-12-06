@@ -79,7 +79,7 @@ static inline G* inst() {
     }
     return D_00873234;
 }
-extern "C" void func_003C5A40(char* s) {
+extern "C" void GimEvilFieldWall_PushContactedObjects(char* s) {
     X inv;
     func_001F9E20(&inv, s + 0xC0);
     List l;
@@ -114,3 +114,4 @@ extern "C" void func_003C5A40(char* s) {
         }
     }
 }
+/* GimEvilFieldWall_PushContactedObjects was func_003C5A40 (address 0x003C5A40); evidence: analysis/naming/names.csv */

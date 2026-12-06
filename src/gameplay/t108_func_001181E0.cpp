@@ -16,7 +16,7 @@ extern "C" char D_007AAB30[];
 extern "C" VV* func_00157770(void*, int);
 extern "C" int sq_throwerror(void*, char*);
 extern "C" int func_001458A0(Vec*, void*);
-extern "C" int func_001181E0(void* L, int p2, void* p3) {
+extern "C" int sq_setparamscheck(void* L, int p2, void* p3) {
     VV v = *func_00157770(L, -1);
     if (v.type != 0x08000200) return sq_throwerror(L, D_007AAB10);
     Obj* o = (Obj*)v.u.p;
@@ -46,3 +46,4 @@ extern "C" int func_001181E0(void* L, int p2, void* p3) {
     if (p2 == -99999) o->n18 = o->size;
     return 0;
 }
+/* sq_setparamscheck was func_001181E0 (address 0x001181E0); evidence: analysis/naming/names.csv */

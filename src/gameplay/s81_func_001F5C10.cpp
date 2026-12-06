@@ -12,7 +12,7 @@ extern "C" void SquirrelObject_Destruct(void* p, int a);
 extern "C" void SquirrelObject_CopyConstruct(void* d, void* s);
 extern "C" int func_00681140(char* b, int n, const char* f, ...);
 extern "C" void func_00680420(const char* s);
-extern "C" void func_001181E0(void* g, int a, char* s);
+extern "C" void sq_setparamscheck(void* g, int a, char* s);
 extern "C" void sq_newslot(void* g, int a, int b);
 extern "C" int CreateFunction(void* out, int a, int b, char* name) {
     char tmp[16];
@@ -35,7 +35,7 @@ extern "C" int CreateFunction(void* out, int a, int b, char* name) {
     } else {
         func_00681140(p, 0x40, D_007BFD40, D_007BFD48);
     }
-    if (p) func_001181E0(D_00872F70, c, p);
+    if (p) sq_setparamscheck(D_00872F70, c, p);
     sq_newslot(D_00872F70, -3, 0);
     SquirrelObject_CopyConstruct(out, tmp);
     SquirrelObject_Destruct(tmp, -1);

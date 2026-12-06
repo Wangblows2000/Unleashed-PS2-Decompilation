@@ -90,7 +90,7 @@ extern "C" UnkSharedPtr Message_MsgAddExternalForceReserve_MakeSharedPtr(const c
 // vptr +0xC): member +0x10 built from s, word +0x20 = c (taken by reference inside the constructor).
 // 008621C0 sp_counted_base, 00862330 exception, 00862320 bad_alloc, 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this,
 // 008621F8 vtable of the embedded member class whose constructor calls func_001F9760(member, s). Field meanings UNKNOWN.
-// SYMBOL: func_008D29D0
+// SYMBOL: Message_MsgAddExternalForceReserve_ENM_DAY_MakeSharedPtr_ENM_DAY
 #include "common.h"
 struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
@@ -159,7 +159,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgAddExternalForceReserve_ENM_DAY* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_008D29D0(const char* s, const u32& c) {
+extern "C" UnkSharedPtr Message_MsgAddExternalForceReserve_ENM_DAY_MakeSharedPtr_ENM_DAY(const char* s, const u32& c) {
     HeapStack_Push(2);
     Message_MsgAddExternalForceReserve_ENM_DAY* p = new Message_MsgAddExternalForceReserve_ENM_DAY(s, c);
     HeapStack_Pop();
@@ -173,7 +173,7 @@ extern "C" UnkSharedPtr func_008D29D0(const char* s, const u32& c) {
 // vptr +0xC): member +0x10 built from s, word +0x20 = c (taken by reference inside the constructor).
 // 00866530 sp_counted_base, 00866500 exception, 008664F0 bad_alloc, 000D15C0 throw_exception, 008D0210 sp_enable_shared_from_this,
 // 00866548 vtable of the embedded member class whose constructor calls func_001F9760(member, s). Field meanings UNKNOWN.
-// SYMBOL: func_00943C60
+// SYMBOL: Message_MsgAddExternalForceReserve_ENM_NIGH_MakeSharedPtr_ENM_NIGH
 #include "common.h"
 struct boost_detail_sp_counted_base_ENM_NIGH {
     long use_count_;
@@ -242,7 +242,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgAddExternalForceReserve_ENM_NIGH* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00943C60(const char* s, const u32& c) {
+extern "C" UnkSharedPtr Message_MsgAddExternalForceReserve_ENM_NIGH_MakeSharedPtr_ENM_NIGH(const char* s, const u32& c) {
     HeapStack_Push(2);
     Message_MsgAddExternalForceReserve_ENM_NIGH* p = new Message_MsgAddExternalForceReserve_ENM_NIGH(s, c);
     HeapStack_Pop();

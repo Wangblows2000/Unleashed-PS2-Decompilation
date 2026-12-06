@@ -12,10 +12,10 @@ extern "C" void func_0067B560(void);
 extern "C" void func_0067D008(void);
 extern "C" void func_00984890(void);
 extern "C" void func_00991CD0(void);
-extern "C" void func_00992230(void);
+extern "C" void Message_MsgDamage_KEEPER_MakeSharedPtr_KEEPER(void);
 extern "C" void func_00992DC0(void);
 extern "C" void func_00992DF0(void);
-extern "C" void func_0099C0E0(void);
+extern "C" void Message_MsgIsGuarding_KEEPER_MakeSharedPtr_KEEPER(void);
 extern "C" void func_0099C260(void);
 extern "C" void func_0099C300(void);
 #pragma schedule off
@@ -53,7 +53,7 @@ extern "C" asm void func_0099B670(void) {
     sw v0, 0xEC(sp)
     jal func_001F9760
     sw v0, 0xFC(sp)
-    jal func_0099C0E0
+    jal Message_MsgIsGuarding_KEEPER_MakeSharedPtr_KEEPER
     addiu a0, sp, 0x138
     lw v1, 0x138(sp)
     lw v0, 0x13C(sp)
@@ -233,7 +233,7 @@ L0099B964:
     addiu a0, sp, 0x128
     addiu a1, sp, 0x16C
     addiu a2, sp, 0x100
-    jal func_00992230
+    jal Message_MsgDamage_KEEPER_MakeSharedPtr_KEEPER
     addiu a3, sp, 0xF0
     lw v1, 0x128(sp)
     lw v0, 0x12C(sp)

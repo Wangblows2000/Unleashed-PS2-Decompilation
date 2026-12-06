@@ -107,7 +107,7 @@ extern "C" s32 func_00278870(T49Self008D6CB0* self, f32 t);
 extern "C" void func_008D7590(T49Self008D6CB0* self, s32 s);
 extern "C" void func_00278A90(T49Self008D6CB0* self);
 extern "C" T49Sp008D6CB0 func_008D2790(const s32& a);
-extern "C" T49Sp008D6CB0 func_008D2BA0(const s32& a, const s32& b, const s32& c);
+extern "C" T49Sp008D6CB0 Message_MsgActionChain_ENM_DAY_MakeSharedPtr_ENM_DAY(const s32& a, const s32& b, const s32& c);
 extern "C" s32 func_001ED790(void* p, s32 a, s32 b);
 extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, void* c, T49SpB008D6CB0 sp);
 inline Mgr1_008D6CB0* GetMgr1_008D6CB0() {
@@ -146,7 +146,7 @@ extern "C" s32 func_008D6CB0(T49Self008D6CB0* self, T49Msg008D6CB0* msg) {
         s32 a = self->unk9C0;
         s32 b = self->unk9C4;
         s32 c = 1;
-        InvokeTargetByIdWithFileLine(self->sub20, D_0093CCD0, 0x2CA, msg->unk0, func_008D2BA0(a, b, c));
+        InvokeTargetByIdWithFileLine(self->sub20, D_0093CCD0, 0x2CA, msg->unk0, Message_MsgActionChain_ENM_DAY_MakeSharedPtr_ENM_DAY(a, b, c));
     }
     return 1;
 }

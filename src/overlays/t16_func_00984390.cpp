@@ -27,7 +27,7 @@ extern "C" void func_000D2990(void* d, void* s, s32 n, void* t, u32 f);
 extern "C" void func_0023AD20(void* s);
 extern "C" void func_0023AD70(void* s, CO_00985040_00985AF0* o, CC_hkpCapsuleShape* sh, s32 a, void* q);
 extern "C" void func_0023B0A0(void* s, s32 a);
-extern "C" CVector_PHOENIX func_00378D00(void* s);
+extern "C" CVector_PHOENIX EnemyShotBase_GetTargetPositionRaised(void* s);
 extern "C" CVector_PHOENIX func_00984190(CVector_PHOENIX& a, const CVector_PHOENIX& b);
 extern "C" s32 func_002C5D30(s32 id, void* p, s32 a, s32 b, f32 f);
 struct T16O4390 {
@@ -43,6 +43,6 @@ extern "C" void func_00984390(T16O4390* s) {
         func_0023AD70(s, &o, s->ue9c, s->uf18, s->u4d0);
     }
     func_0023B0A0(s, 1);
-    func_00984190(s->uea0, func_00984190(s->ueb0, func_00378D00(s)));
+    func_00984190(s->uea0, func_00984190(s->ueb0, EnemyShotBase_GetTargetPositionRaised(s)));
     s->uf30 = func_002C5D30(0x821AE, s->u520, 0, 0, 500.0f);
 }

@@ -158,7 +158,7 @@ extern "C" UnkSharedPtr Message_MsgChangeCamera_MakeSharedPtr(const u32& a0, con
 // 00862350, 00862308, 00862298) with fields from +0x10: rw rw rw.
 // Overlay copies of the boost vtables: 00862280 sp_counted_impl_p, 008621C0 sp_counted_base, 00862330 exception, 00862320 bad_alloc;
 // 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Field meanings UNKNOWN.
-// SYMBOL: func_008D2BA0
+// SYMBOL: Message_MsgActionChain_ENM_DAY_MakeSharedPtr_ENM_DAY
 #include "common.h"
 struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
@@ -218,7 +218,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgActionChain_ENM_DAY* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_008D2BA0(const u32& a0, const u32& a1, const u32& a2) {
+extern "C" UnkSharedPtr Message_MsgActionChain_ENM_DAY_MakeSharedPtr_ENM_DAY(const u32& a0, const u32& a1, const u32& a2) {
     HeapStack_Push(2);
     Message_MsgActionChain_ENM_DAY* p = new Message_MsgActionChain_ENM_DAY(a0, a1, a2);
     HeapStack_Pop();

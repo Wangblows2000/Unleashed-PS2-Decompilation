@@ -2,8 +2,8 @@
 #include "common.h"
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000D6BF0(void);
-extern "C" void func_000DCE20(void);
-extern "C" void func_000DD1C0(void);
+extern "C" void BasicString_ReplaceRange(void);
+extern "C" void BasicString_Reserve(void);
 extern "C" void func_0067B560(void);
 extern "C" void func_0067D008(void);
 #pragma schedule off
@@ -59,7 +59,7 @@ L002A31E4:
     bnez v0, L002A31E4
     nop
     lw a1, 0x4(s0)
-    jal func_000DD1C0
+    jal BasicString_Reserve
     daddu a0, s5, zero
     lw a3, 0x8(s0)
     daddu a0, s5, zero
@@ -67,7 +67,7 @@ L002A31E4:
     daddu a1, zero, zero
     lb t1, 0x78(sp)
     daddu a2, zero, zero
-    jal func_000DCE20
+    jal BasicString_ReplaceRange
     addu t0, a3, v0
 L002A322C:
     lbu v0, 0xC(s0)

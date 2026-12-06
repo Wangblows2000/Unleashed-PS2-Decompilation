@@ -67,7 +67,7 @@ struct X { s32 v; };
 class DV : public C_008621F8 { public: DV(); };
 extern "C" DV func_001F9D00(void* p);
 extern "C" u32 func_002A61B0(void* a, const CC_008D38C0& b);
-extern "C" SP func_008D2D60(const u32& m, const C_008621F8& a, const C_008621F8& b);
+extern "C" SP Message_MsgDamage_ENM_DAY_MakeSharedPtr_ENM_DAY(const u32& m, const C_008621F8& a, const C_008621F8& b);
 inline u32 getmask(Idx k) {
     CC_008D38C0 m;
     m = make(k);
@@ -81,7 +81,7 @@ extern "C" s32 func_00939810(S* s, X* a) {
     C_008621F8 z(0.0f, 0.0f, 0.0f);
     u32 mask = getmask(D_008731DC);
     {
-        SP q = func_008D2D60(mask, p, z);
+        SP q = Message_MsgDamage_ENM_DAY_MakeSharedPtr_ENM_DAY(mask, p, z);
         InvokeTargetByIdWithFileLine(s->u20, D_00946C20, 0x182, a->v, q);
     }
     func_0093A0D0(s);

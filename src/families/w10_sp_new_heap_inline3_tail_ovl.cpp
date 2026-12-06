@@ -498,7 +498,7 @@ extern "C" UnkSharedPtr Message_MsgGetHomingTargetID_MakeSharedPtr() {
 // for overlay members that use their own module's copies of the sp_counted_base / exception / bad_alloc vtables
 // (weak vtables emitted per module): 008621C0 sp_counted_base, 00862330 exception, 00862320 bad_alloc, 000D15C0 throw_exception,
 // 008D2760 sp_enable_shared_from_this. Heap push/pop 0x000D6480 / 0x000D64A0 are main-executable functions.
-// SYMBOL: func_008D9CA0
+// SYMBOL: Message_MsgIsPlayerDamaging_ENM_DAY_MakeSharedPtr_ENM_DAY
 #include "common.h"
 struct boost_detail_sp_counted_base_ENM_DAY {
     long use_count_;
@@ -553,7 +553,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgIsPlayerDamaging_ENM_DAY* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_008D9CA0() {
+extern "C" UnkSharedPtr Message_MsgIsPlayerDamaging_ENM_DAY_MakeSharedPtr_ENM_DAY() {
     HeapStack_Push(2);
     Message_MsgIsPlayerDamaging_ENM_DAY* p = new Message_MsgIsPlayerDamaging_ENM_DAY();
     HeapStack_Pop();

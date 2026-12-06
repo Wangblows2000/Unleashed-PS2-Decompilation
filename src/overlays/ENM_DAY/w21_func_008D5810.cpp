@@ -85,14 +85,14 @@ extern u8 D_0093CCD0[];
 extern void* D_00872F48;
 extern "C" void func_001F94C0(C_008621F8* p);
 extern "C" void* func_001ED750(void* a, s32 b, s32 c);
-extern "C" W21SpObj func_008D7310(C_008621F8* v);
+extern "C" W21SpObj Message_MsgGetPosition_ENM_DAY_MakeSharedPtr_ENM_DAY(C_008621F8* v);
 extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, void* c, W21SpObj sp);
 extern "C" s32 func_008D54F0(void* self, C_008621F8* v, f32 a, f32 b, f32 c);
 extern "C" void func_008D5810(W21S* self) {
     C_008621F8 v;
     func_001F94C0(&v);
     {
-        W21SpObj sp = func_008D7310(&v);
+        W21SpObj sp = Message_MsgGetPosition_ENM_DAY_MakeSharedPtr_ENM_DAY(&v);
         InvokeTargetByIdWithFileLine((u8*)self + 0x20, D_0093CCD0, 0x13F, func_001ED750(D_00872F48, 0, 0), sp);
     }
     self->unkA1C = func_008D54F0(self, &v, self->unk9EC, self->unk9DC, self->unk9E0);

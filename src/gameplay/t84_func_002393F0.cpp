@@ -22,8 +22,8 @@ struct Str {
         }
     }
 };
-extern "C" void func_000DD1C0(Str* s, u32 n);
-extern "C" Str* func_000DCE20(Str* s, u32 pos, u32 n, const char* first, const char* last, Tag t);
+extern "C" void BasicString_Reserve(Str* s, u32 n);
+extern "C" Str* BasicString_ReplaceRange(Str* s, u32 pos, u32 n, const char* first, const char* last, Tag t);
 extern "C" Str func_002393F0(const Str& a, const Str& b) {
     Tag tb;
     Tag ta;
@@ -34,8 +34,8 @@ extern "C" Str func_002393F0(const Str& a, const Str& b) {
     const char* p;
     a.get(p, n);
     b.get(q, m);
-    func_000DD1C0(&t, n + m);
-    Str* r = func_000DCE20(&t, 0, 0, p, p + n, ta);
-    func_000DCE20(r, n, 0, q, q + m, tb);
+    BasicString_Reserve(&t, n + m);
+    Str* r = BasicString_ReplaceRange(&t, 0, 0, p, p + n, ta);
+    BasicString_ReplaceRange(r, n, 0, q, q + m, tb);
     return t;
 }

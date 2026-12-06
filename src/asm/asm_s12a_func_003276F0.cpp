@@ -21,7 +21,7 @@ extern "C" void func_00201C00(void);
 extern "C" void func_00324D30(void);
 extern "C" void func_003287D0(void);
 #pragma schedule off
-extern "C" asm void func_003276F0(void) {
+extern "C" asm void GimEvilSpew_SendDamageToTarget(void) {
     addiu sp, sp, -0x110
     lui v1, 0x85
     sd ra, 0x30(sp)
@@ -282,4 +282,4 @@ L00327AAC:
     addiu sp, sp, 0x110
 }
 #pragma schedule on
-
+/* GimEvilSpew_SendDamageToTarget was func_003276F0 (address 0x003276F0); evidence: analysis/naming/names.csv */

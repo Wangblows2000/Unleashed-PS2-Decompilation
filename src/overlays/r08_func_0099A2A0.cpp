@@ -81,7 +81,7 @@ extern "C" CVector_LANCER func_001F9D00(const M&);
 extern "C" u32 func_002A61B0(void*, const CC_00996B20&);
 extern "C" s32 func_00680488();
 extern "C" void func_0099ACB0(O*, s32);
-extern "C" SpObj func_00994800(const u32&, const CVector_LANCER&, const CVector_LANCER&);
+extern "C" SpObj Message_MsgDamage_LANCER_MakeSharedPtr_LANCER(const u32&, const CVector_LANCER&, const CVector_LANCER&);
 extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, u32 c, SPB sp);
 extern "C" s32 func_0099A2A0(O* s, u32* p) {
     if (s->u4 & 1) return 0;
@@ -91,7 +91,7 @@ extern "C" s32 func_0099A2A0(O* s, u32* p) {
     CVector_LANCER z(0.0f, 0.0f, 0.0f);
     mask = func_002A61B0(D_008731BC, W1(D_008731DC).b);
     func_0099ACB0(s, func_00680488() % 2 ? 4 : 5);
-    InvokeTargetByIdWithFileLine(s->u20, D_0099F380, 0x1BD, *p, func_00994800(mask, a, z));
+    InvokeTargetByIdWithFileLine(s->u20, D_0099F380, 0x1BD, *p, Message_MsgDamage_LANCER_MakeSharedPtr_LANCER(mask, a, z));
     }
     return 1;
 }

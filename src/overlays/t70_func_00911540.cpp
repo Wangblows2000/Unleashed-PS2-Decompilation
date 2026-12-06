@@ -100,8 +100,8 @@ V func_008D0870(const V& a, const V& b);
 V func_008D0AE0(const V& a, const V& b);
 s32 func_001ED750(void* p, s32 a, s32 b);
 void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, s32 c, UnkSharedPtr sp);
-UnkSharedPtrD func_00917940(f32* t);
-UnkSharedPtrD func_008D9E20(V* v);
+UnkSharedPtrD Message_MsgGetMaxVelocity_ENM_DAY_MakeSharedPtr_ENM_DAY(f32* t);
+UnkSharedPtrD Message_MsgGetVelocity_ENM_DAY_MakeSharedPtr_ENM_DAY(V* v);
 void func_00912CB0(S_00911540* s);
 V func_00911040(S_00911540* s, V v);
 }
@@ -151,8 +151,8 @@ extern "C" void func_00911540(S_00911540* s) {
         f32 t = 0.0f;
         V v;
         s32 r = func_001ED750(D_00872F48, 0, 0);
-        InvokeTargetByIdWithFileLine(s->m20, D_00943E30, 0x344, r, func_00917940(&t));
-        InvokeTargetByIdWithFileLine(s->m20, D_00943E30, 0x345, r, func_008D9E20(&v));
+        InvokeTargetByIdWithFileLine(s->m20, D_00943E30, 0x344, r, Message_MsgGetMaxVelocity_ENM_DAY_MakeSharedPtr_ENM_DAY(&t));
+        InvokeTargetByIdWithFileLine(s->m20, D_00943E30, 0x345, r, Message_MsgGetVelocity_ENM_DAY_MakeSharedPtr_ENM_DAY(&v));
         v.y = 0.0f;
         f32 m = s->fB18 * (1.0f - 0.1f * (func_001F93A0(v) / t));
         func_008CF260(&a, V(0.0f, 0.0f, s->fB38));

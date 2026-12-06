@@ -15,7 +15,7 @@ extern "C" void func_004BDD30(void);
 extern "C" void func_004BE290(void);
 extern "C" void func_00681230(void);
 #pragma schedule off
-extern "C" asm void func_004B70B0(void) {
+extern "C" asm void MediaViewer_PrevItemPage(void) {
     addiu sp, sp, -0x100
     sd ra, 0x40(sp)
     sq s3, 0x30(sp)
@@ -307,4 +307,4 @@ L004B747C:
     addiu sp, sp, 0x100
 }
 #pragma schedule on
-
+/* MediaViewer_PrevItemPage was func_004B70B0 (address 0x004B70B0); evidence: analysis/naming/names.csv */

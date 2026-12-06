@@ -10,13 +10,13 @@
   "words_total": 31,
   "reasons": [],
   "symbols": {
-    "func_00286120": "0x00286120"
+    "RbTree_InsertNode_F32KeyScenePtr": "0x00286120"
   },
   "relocations": [
     {
       "offset": "0x60",
       "type": "R_MIPS_26",
-      "symbol": "func_00286120"
+      "symbol": "RbTree_InsertNode_F32KeyScenePtr"
     }
   ],
   "word_diffs": [
@@ -31,13 +31,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "5e61310f454e13dcbf01c7a8bc18e262aa149ce024d5491cc6fb74f71c307457",
     "source": "src/gameplay/s176_func_00285F50.cpp",
-    "source_sha256": "b50728821ed30149596d4bc35c06aec8d3a99d3896e27077930b0ce936aa4648",
+    "source_sha256": "41ee1aaa8aad70bbf25260d0b7a06533fda663c72c80cdec56ec2b4ad68d2b02",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "63e3dea2187d7320f6a90aaaf0fbcf639bd7ffccf22c757a76149f4685e0460b",
+    "object_sha256": "3d6b7ee0eef8107cb28b95ae93532b27db022dccd48d865a50b1de849480d4e4",
     "compiled_function_sha256": "b2f5838bbc9a8f2633cee61a31c7065e637649076e2062df00aa733557a686dc"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

@@ -4,8 +4,8 @@
 /* SLUS_218.46 0x00312040 (136 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: MSL-like basic_string<char> member forwarding to the w16_msl_str_replace_range_tag
-// function func_000DCE20 (replace(pos, n1, first, last, tag); TENTATIVE identification): constructor from s: zero the 3
-// words, n = strlen-like func_00681AF0(s), reserve-like func_000DD1C0(this, n), replace(0, 0, s, s + n, tag).
+// function BasicString_ReplaceRange (replace(pos, n1, first, last, tag); TENTATIVE identification): constructor from s: zero the 3
+// words, n = strlen-like func_00681AF0(s), reserve-like BasicString_Reserve(this, n), replace(0, 0, s, s + n, tag).
 // SYMBOL: func_00312040
 #include "common.h"
 #ifndef DEF_W16STR_TAGFWD
@@ -28,13 +28,13 @@ struct W16FwdTag {
 };
 #endif
 extern "C" u32 func_00681AF0(const char* s);
-extern "C" void func_000DD1C0(W16TStr* self, u32 n);
-extern "C" W16TStr* func_000DCE20(W16TStr* self, u32 pos, u32 n1, const char* first, const char* last, W16FwdTag tag);
+extern "C" void BasicString_Reserve(W16TStr* self, u32 n);
+extern "C" W16TStr* BasicString_ReplaceRange(W16TStr* self, u32 pos, u32 n1, const char* first, const char* last, W16FwdTag tag);
 extern "C" void func_00312040(W16TStr* self, const char* s) {
     u32* w = (u32*)self;
     for (u32 i = 0; i < 3; i++) w[i] = 0;
     u32 n = func_00681AF0(s);
-    func_000DD1C0(self, n);
-    func_000DCE20(self, 0, 0, s, s + n, W16FwdTag());
+    BasicString_Reserve(self, n);
+    BasicString_ReplaceRange(self, 0, 0, s, s + n, W16FwdTag());
 }
 #endif

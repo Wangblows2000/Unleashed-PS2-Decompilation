@@ -10,13 +10,13 @@
   "words_total": 54,
   "reasons": [],
   "symbols": {
-    "func_00288680": "0x00288680"
+    "RbTree_InsertNode_U64KeyNodePtr": "0x00288680"
   },
   "relocations": [
     {
       "offset": "0xa8",
       "type": "R_MIPS_26",
-      "symbol": "func_00288680"
+      "symbol": "RbTree_InsertNode_U64KeyNodePtr"
     }
   ],
   "word_diffs": [
@@ -31,13 +31,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "a5d6615232c1459e18979ad3ff43a417849310bfe9db7bb3b2a6751cfbd9ce37",
     "source": "src/asm/asm_func_002885A0.cpp",
-    "source_sha256": "fa46ee0ed71bc88a9fe3d12aff90d9b56a063c49b516947d26da6642268e6356",
+    "source_sha256": "d74e2826998094bcee7b9b3d95d93730b6ab9db27874bf9e8bee2bf61853c387",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "f7b6b8cdadf73aba6423277f634b66ab7ef5dca9c2980cab35a16c7bcc1a8797",
+    "object_sha256": "3ff0cc45bef078e0cc056ea6af5097717ab016d2024e44c2faa75026116fdeea",
     "compiled_function_sha256": "3ae0e66e490107ea5ad8c3d3ca651b5d7ffb6ff80cbf9eae0689c09b70bf1773"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

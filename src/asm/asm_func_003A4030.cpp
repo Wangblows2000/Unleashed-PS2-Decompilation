@@ -9,7 +9,7 @@ extern "C" void func_00232C20(void);
 extern "C" void CSDLIB_RCPtrAbs_Construct2(void);
 extern "C" void func_00312420(void);
 #pragma schedule off
-extern "C" asm void func_003A4030(void) {
+extern "C" asm void CockpitHud_PlayVitalMpDamage(void) {
     addiu sp, sp, -0x60
     lbu v0, -0x6358(gp)
     sd ra, 0x10(sp)
@@ -158,4 +158,4 @@ L003A4254:
     addiu sp, sp, 0x60
 }
 #pragma schedule on
-
+/* CockpitHud_PlayVitalMpDamage was func_003A4030 (address 0x003A4030); evidence: analysis/naming/names.csv */

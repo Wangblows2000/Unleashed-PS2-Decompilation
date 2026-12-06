@@ -14,7 +14,7 @@ extern "C" char D_007CB750[];
 struct Node { Node* left; Node* right; u32 pc; Val value; };
 struct Tree { u32 size; Node* root; Node* pad8; Node* leftmost; };
 extern "C" void func_000DDCA0(Node* n, Node* root);
-extern "C" Node* func_00288680(Tree* t, Node* parent, bool comp, bool leftmost, const Val& v) {
+extern "C" Node* RbTree_InsertNode_U64KeyNodePtr(Tree* t, Node* parent, bool comp, bool leftmost, const Val& v) {
     if (t->size > 0xFFFFFFFEu) {
         func_0067D008(D_0077F760[0]->unkC, D_007CB730);
         func_0067B560();
@@ -43,3 +43,4 @@ extern "C" Node* func_00288680(Tree* t, Node* parent, bool comp, bool leftmost, 
     if (leftmost) t->leftmost = n;
     return n;
 }
+/* RbTree_InsertNode_U64KeyNodePtr was func_00288680 (address 0x00288680); evidence: analysis/naming/names.csv */

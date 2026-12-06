@@ -142,7 +142,7 @@ void func_00921910(void* s, C_008621F8 a, C_008621F8 b, s32 c, s32 d, f32 e, f32
 void func_00298E00(void* p, s32 h, F8 f);
 void func_00298C50(void* p, s32 h, s32 a);
 void func_00922790(void* s);
-UnkSharedPtrD func_00927850(const bool& b);
+UnkSharedPtrD Message_MsgEnablePlayerPad_ENM_DAY_MakeSharedPtr_ENM_DAY(const bool& b);
 s32 func_001ED750(void* p, s32 a, s32 b);
 void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, s32 c, UnkSharedPtr sp);
 }
@@ -228,7 +228,7 @@ extern "C" void func_00925820(S_00925820* s) {
             }
             func_00922790(s);
             bool on = 1;
-            InvokeTargetByIdWithFileLine(s->m20, D_009449D0, 0x575, func_001ED750(D_00872F48, 0, 0), func_00927850(on));
+            InvokeTargetByIdWithFileLine(s->m20, D_009449D0, 0x575, func_001ED750(D_00872F48, 0, 0), Message_MsgEnablePlayerPad_ENM_DAY_MakeSharedPtr_ENM_DAY(on));
         }
         break;
     }

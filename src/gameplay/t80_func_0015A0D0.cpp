@@ -5,7 +5,7 @@ extern "C" char D_007ACCB8[];
 extern "C" char D_007ACCC8[];
 extern "C" void sq_pushstring(void* v, const char* s, s32 len);
 extern "C" void func_00117E60(void* v, void* f, s32 nfree);
-extern "C" void func_001181E0(void* v, s32 n, const char* mask);
+extern "C" void sq_setparamscheck(void* v, s32 n, const char* mask);
 extern "C" void sq_setnativeclosurename(void* v, s32 idx, const char* name);
 extern "C" void sq_newslot(void* v, s32 idx, s32 bstatic);
 extern "C" void func_00116CB0(void* v, s32 n);
@@ -15,7 +15,7 @@ extern "C" s32 func_0015A0D0(void* v) {
     while (D_0075AA40[i].name != 0) {
         sq_pushstring(v, D_0075AA40[i].name, -1);
         func_00117E60(v, D_0075AA40[i].f, 0);
-        func_001181E0(v, D_0075AA40[i].nparamscheck, D_0075AA40[i].typemask);
+        sq_setparamscheck(v, D_0075AA40[i].nparamscheck, D_0075AA40[i].typemask);
         sq_setnativeclosurename(v, -1, D_0075AA40[i].name);
         sq_newslot(v, -3, 0);
         i++;

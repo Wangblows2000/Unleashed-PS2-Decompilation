@@ -15,7 +15,7 @@ extern "C" void func_00191D50(void);
 extern "C" void func_00191D70(void);
 extern "C" void func_001DB6B0(void);
 #pragma schedule off
-extern "C" asm void func_001BAB70(void) {
+extern "C" asm void CSonicStateDrift_Update(void) {
     addiu sp, sp, -0xF0
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)
@@ -355,4 +355,4 @@ L001BB048:
     addiu sp, sp, 0xF0
 }
 #pragma schedule on
-
+/* CSonicStateDrift_Update was func_001BAB70 (address 0x001BAB70); evidence: analysis/naming/names.csv */

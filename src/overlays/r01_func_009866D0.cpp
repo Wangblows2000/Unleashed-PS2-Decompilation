@@ -69,7 +69,7 @@ struct X { s32 v; };
 class DV : public CVector_GAIA_2ND { public: DV(); };
 extern "C" DV func_001F9D00(void* p);
 extern "C" u32 func_002A61B0(void* a, const CC_00994640& b);
-extern "C" SP func_00992620(const u32& m, const CVector_GAIA_2ND& a, const CVector_GAIA_2ND& b);
+extern "C" SP Message_MsgDamage_GAIA_2ND_MakeSharedPtr_GAIA_2ND(const u32& m, const CVector_GAIA_2ND& a, const CVector_GAIA_2ND& b);
 inline u32 getmask(Idx k0, Idx k1) {
     CC_00994640 m;
     m = make(k0, k1);
@@ -82,7 +82,7 @@ extern "C" s32 func_009866D0(S* s, X* a) {
     CVector_GAIA_2ND z(0.0f, 0.0f, 0.0f);
     u32 mask = getmask(D_008731D0, D_008731D4);
     {
-        SP q = func_00992620(mask, p, z);
+        SP q = Message_MsgDamage_GAIA_2ND_MakeSharedPtr_GAIA_2ND(mask, p, z);
         InvokeTargetByIdWithFileLine(s->u20, D_0099D980, 0x486, a->v, q);
     }
     return 1;

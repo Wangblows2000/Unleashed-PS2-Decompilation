@@ -16,6 +16,7 @@
     "D_0093CC60": "0x0093CC60",
     "D_009449D0": "0x009449D0",
     "InvokeTargetByIdWithFileLine": "0x0010BBF0",
+    "Message_MsgDamage_ENM_DAY_MakeSharedPtr_ENM_DAY": "0x008D2D60",
     "__ct__11CC_008D38C0Fv": "0x008D38C0",
     "__vt__10C_008621F8": "0x008621F8",
     "func_001F9D00": "0x001F9D00",
@@ -23,7 +24,6 @@
     "func_0067B560": "0x0067B560",
     "func_0067D008": "0x0067D008",
     "func_008D24C0": "0x008D24C0",
-    "func_008D2D60": "0x008D2D60",
     "func_008D3890": "0x008D3890"
   },
   "relocations": [
@@ -110,7 +110,7 @@
     {
       "offset": "0xf8",
       "type": "R_MIPS_26",
-      "symbol": "func_008D2D60"
+      "symbol": "Message_MsgDamage_ENM_DAY_MakeSharedPtr_ENM_DAY"
     },
     {
       "offset": "0x128",
@@ -255,11 +255,11 @@
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "2431079821e085e0d7ee756295b24ca808e27c79b83991cd4a71a7d364427055",
     "source": "src/overlays/t25_func_00926B90.cpp",
-    "source_sha256": "32c05d458d10afb7a06fe2e4e4725e1ef6061a32f4c0de2658be02717c2562bb",
+    "source_sha256": "9b6f05ef86d6c027e5739e464a0f66619fdfdf2a03e55ad88e54a52bc2d71735",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "b6033fcde7074ea32b3ff7b14ff73d9fef06ffacfdee58781886176ce3eb0732",
+    "object_sha256": "ee22cbdb428a818d098f94da062bc162a61732ad740447147e48b6a008e923fb",
     "compiled_function_sha256": "d241b1923742ee63b0aa49614e40208abe777f11d5cead00bf9ff0e5b49f2d3b"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

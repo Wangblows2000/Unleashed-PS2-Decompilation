@@ -2,7 +2,7 @@
  "template": "src/templates/w16_str_replace_spaces.cpp",
  "template_sha256": "4ddd847faa6c586a598c16113748bfede5cb204ef3aa1a9fa473045fd7018290",
  "generated_source": "src/families/w16_str_replace_spaces.cpp",
- "generated_source_sha256": "532fc940f1de7f51cd5f5701dd17ca429bd60ac5a792f86fce84bab18fb42dd5",
+ "generated_source_sha256": "f2613e06aa2f464bbdb0b91237908491dd3a05f77cee15efc321b3afc211f4cb",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,17 +22,19 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "BasicString_ReplaceRange": "0x000DCE20",
     "D_007CFFD8": "0x007CFFD8",
     "__ct__20CO_000F98C0_000D2760FRC20CO_000F98C0_000D2760": "0x000F98C0",
     "__dt__20CO_000F98C0_000D2760Fv": "0x000D2760",
-    "func_000DCE20": "0x000DCE20",
     "func_002371F0": "0x002371F0"
    },
    "original_bytes_sha256": "70a79bda53e0a1d183536788f72b985e48b456b8a0088eaa08a8f3bbd8923d16",
    "compiled_function_sha256": "a9a3c752040bb62a2043bc3f7546053625f16b8ea2bcd878bf461b7ce7a7375c",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_002E1890"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

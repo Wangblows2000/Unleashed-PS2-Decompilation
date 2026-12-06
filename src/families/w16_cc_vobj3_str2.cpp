@@ -5,8 +5,8 @@
 #if FAMILY_INSTANCE == 0
 // Family template: copy constructor of CC_CVector_43 = {three CVector (vptr +0xC; data = CC_001F9760 with an
 // out-of-line copy constructor) at 0, +0x10, +0x20; two MSL strings at +0x30, +0x3C (inline copy constructor:
-// short form copied as 12 raw bytes, long form reserved through func_000DD1C0 and filled through the w16 replace
-// func_000DCE20)}. Roles TENTATIVE.
+// short form copied as 12 raw bytes, long form reserved through BasicString_Reserve and filled through the w16 replace
+// BasicString_ReplaceRange)}. Roles TENTATIVE.
 // SYMBOL: __ct__13CC_CVector_43FRC13CC_CVector_43
 #include "common.h"
 #ifndef DEF_W16STR_TAGFWD
@@ -34,16 +34,16 @@ struct W16Raw12 {
     u32 w[3];
 };
 #endif
-extern "C" W16TStr* func_000DCE20(W16TStr* self, u32 pos, u32 n1, const char* first, const char* last, W16FwdTag tag);
-extern "C" void func_000DD1C0(W16TStr* self, u32 n);
+extern "C" W16TStr* BasicString_ReplaceRange(W16TStr* self, u32 pos, u32 n1, const char* first, const char* last, W16FwdTag tag);
+extern "C" void BasicString_Reserve(W16TStr* self, u32 n);
 inline void w16_str_copy_000DCE20(W16TStr* self, const W16TStr* o) {
     if (!(o->w0 & 1)) {
         *(W16Raw12*)self = *(const W16Raw12*)o;
     } else {
         u32* w = (u32*)self;
         for (u32 i = 0; i < 3; i++) w[i] = 0;
-        func_000DD1C0(self, o->size_);
-        func_000DCE20(self, 0, 0, o->data, o->data + o->size_, W16FwdTag());
+        BasicString_Reserve(self, o->size_);
+        BasicString_ReplaceRange(self, 0, 0, o->data, o->data + o->size_, W16FwdTag());
     }
 }
 struct W16CStrM {

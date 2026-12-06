@@ -14,7 +14,7 @@ extern "C" void sq_pushobject_Wrapper(void);
 extern "C" void func_003160A0(void);
 extern "C" void func_00316240(void);
 #pragma schedule off
-extern "C" asm void func_00316250(void) {
+extern "C" asm void CQuaternionSq_SqDiv(void) {
     addiu sp, sp, -0x80
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)
@@ -109,4 +109,4 @@ L00316398:
     addiu sp, sp, 0x80
 }
 #pragma schedule on
-
+/* CQuaternionSq_SqDiv was func_00316250 (address 0x00316250); evidence: analysis/naming/names.csv */

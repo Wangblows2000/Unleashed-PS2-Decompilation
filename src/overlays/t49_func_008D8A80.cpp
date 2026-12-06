@@ -100,7 +100,7 @@ extern "C" void* D_00872F48;
 extern "C" u8 D_0093CF90[];
 extern "C" f32 D_0093CF80[3];
 extern "C" const C_008621F8 D_007C2DD0;
-extern "C" T49Sp008D8A80 func_008D9E20(C_008621F8* v);
+extern "C" T49Sp008D8A80 Message_MsgGetVelocity_ENM_DAY_MakeSharedPtr_ENM_DAY(C_008621F8* v);
 extern "C" void* func_001ED750(void* p, s32 a, s32 b);
 extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, void* c, T49SpB008D8A80 sp);
 extern "C" void func_001F94D0(C_008621F8* v, f32 s);
@@ -111,7 +111,7 @@ extern "C" s32 func_00680488();
 extern "C" void func_008D8A80(O_008D8A80* self) {
     self->v26(9, 0, 0, 0.2f);
     C_008621F8 v;
-    InvokeTargetByIdWithFileLine((u8*)self + 0x20, D_0093CF90, 0x1C7, func_001ED750(D_00872F48, 0, 0), func_008D9E20(&v));
+    InvokeTargetByIdWithFileLine((u8*)self + 0x20, D_0093CF90, 0x1C7, func_001ED750(D_00872F48, 0, 0), Message_MsgGetVelocity_ENM_DAY_MakeSharedPtr_ENM_DAY(&v));
     switch (self->iA08) {
     case 0: {
         func_001F94D0(&v, 0.1f);

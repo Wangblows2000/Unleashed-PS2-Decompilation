@@ -7,8 +7,8 @@
 // because the embedded polymorphic member's vtables D_00852E10 (base) / D_00852E50 cannot be named as a class here):
 // nine words and a byte cleared, an MSL string at +0x28 (zeroed), byte +0x34 = 0xFF, member at +0x38 (vptr
 // D_00852E10 then D_00852E50, seven words cleared, bytes +0x58 = 0, +0x59 = 0x18, +0x5C = 0); if name is non-null a
-// temporary string is built from it (strlen-like func_00681AF0, reserve-like func_000DD1C0, the w16 replace
-// func_000DCE20) and passed to func_002CF420(this, &tmp); the temporary's long buffer is then freed. Returns this.
+// temporary string is built from it (strlen-like func_00681AF0, reserve-like BasicString_Reserve, the w16 replace
+// BasicString_ReplaceRange) and passed to func_002CF420(this, &tmp); the temporary's long buffer is then freed. Returns this.
 // SYMBOL: boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char_Destruct
 #include "common.h"
 void operator delete(void* p);
@@ -45,8 +45,8 @@ struct W16NamedObj {
 extern "C" u8 D_00852E10[];
 extern "C" u8 D_00852E50[];
 extern "C" u32 func_00681AF0(const char* s);
-extern "C" void func_000DD1C0(W16NStr* s, u32 n);
-extern "C" W16NStr* func_000DCE20(W16NStr* self, u32 pos, u32 n1, const char* first, const char* last, W16FwdTag4 tag);
+extern "C" void BasicString_Reserve(W16NStr* s, u32 n);
+extern "C" W16NStr* BasicString_ReplaceRange(W16NStr* self, u32 pos, u32 n1, const char* first, const char* last, W16FwdTag4 tag);
 extern "C" void func_002CF420(W16NamedObj* self, W16NStr* s);
 extern "C" W16NamedObj* boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char_Destruct(W16NamedObj* self, const char* name) {
     self->w0[0] = 0;
@@ -77,8 +77,8 @@ extern "C" W16NamedObj* boost_io_basic_altstringbuf_char_std_char_traits_char_st
     if (name) {
         W16NStr t;
         u32 n = func_00681AF0(name);
-        func_000DD1C0(&t, n);
-        func_000DCE20(&t, 0, 0, name, name + n, W16FwdTag4());
+        BasicString_Reserve(&t, n);
+        BasicString_ReplaceRange(&t, 0, 0, name, name + n, W16FwdTag4());
         func_002CF420(self, &t);
     }
     return self;

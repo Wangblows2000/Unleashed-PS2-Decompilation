@@ -18,7 +18,7 @@ extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 extern "C" void* func_001ED970(void* p);
 extern "C" void func_003ACA00(void* s);
 extern "C" void func_003B7E20(void* p);
-extern "C" void func_003B16F0(void* p);
+extern "C" void ComboCounterUi_UpdateBattleChain(void* p);
 extern "C" void func_003B2140(void* s);
 extern "C" void func_003B9EE0(void* s);
 extern "C" void func_003AFD30(void* s);
@@ -59,7 +59,7 @@ extern "C" int func_003B2510(S25* s, f32 dt) {
         func_003ACA00(s);
         func_003B7E20(func_001ED970(D_00872F48));
         for (;;) {
-            func_003B16F0(func_001ED970(D_00872F48));
+            ComboCounterUi_UpdateBattleChain(func_001ED970(D_00872F48));
             func_003B2140(s);
             func_003B9EE0(s);
             func_003AFD30(s);

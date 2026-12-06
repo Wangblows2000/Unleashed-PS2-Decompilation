@@ -52,7 +52,7 @@ struct SPT {
 };
 struct Tag { Tag() {} };
 extern "C" u32 func_002FCD20(char**);
-extern "C" void func_000DCE20(void*, s32, s32, char*, char*, Tag);
+extern "C" void BasicString_ReplaceRange(void*, s32, s32, char*, char*, Tag);
 extern "C" E func_002FCDD0(char**);
 extern "C" void func_002FE500(void*, E*, s32, const E&);
 extern "C" SPT func_002FD8E0(char** pp) {
@@ -60,7 +60,7 @@ extern "C" SPT func_002FD8E0(char** pp) {
     SPT sp;
     sp.reset(new T);
     u32 len = func_002FCD20(&p);
-    func_000DCE20(&sp.px->m10, 0, 0, p, p + len, Tag());
+    BasicString_ReplaceRange(&sp.px->m10, 0, 0, p, p + len, Tag());
     p += len;
     if (len & 3) {
         for (u32 i = 0; i < 4 - (len & 3); i++) p++;

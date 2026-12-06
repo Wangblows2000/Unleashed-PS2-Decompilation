@@ -3,7 +3,7 @@
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00920F60 (280 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: sp = func_00927850(z) (u8 parameter passed by reference); InvokeTargetByIdWithFileLine(self + 32, D_009449D0, 1397, func_001ED750(D_00872F48, 0, 0), sp) with the boost::shared_ptr
+// Family template: sp = Message_MsgEnablePlayerPad_ENM_DAY_MakeSharedPtr_ENM_DAY(z) (u8 parameter passed by reference); InvokeTargetByIdWithFileLine(self + 32, D_009449D0, 1397, func_001ED750(D_00872F48, 0, 0), sp) with the boost::shared_ptr
 // result copied into the by-value argument and both released. Roles UNKNOWN (TENTATIVE).
 // SYMBOL: func_00920F60
 #include "common.h"
@@ -79,17 +79,17 @@ struct W21SpObj { W21Obj* px; UnkSharedCount pn; };
 extern u8 D_009449D0[];
 extern void* D_00872F48;
 extern "C" void* func_001ED750(void* a, s32 b, s32 c);
-extern "C" W21SpObj func_00927850(const u8& z);
+extern "C" W21SpObj Message_MsgEnablePlayerPad_ENM_DAY_MakeSharedPtr_ENM_DAY(const u8& z);
 extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, void* c, W21SpObj sp);
 extern "C" void func_00920F60(u8* self, u8 z) {
-    W21SpObj sp = func_00927850(z);
+    W21SpObj sp = Message_MsgEnablePlayerPad_ENM_DAY_MakeSharedPtr_ENM_DAY(z);
     InvokeTargetByIdWithFileLine(self + 32, D_009449D0, 1397, func_001ED750(D_00872F48, 0, 0), sp);
 }
 #endif
 
 /* PS2ROOT/BIN/RAYBIRD.BIN 0x00986D40 (280 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: sp = func_0098B920(z) (u8 parameter passed by reference); InvokeTargetByIdWithFileLine(self + 32, D_0098D080, 1026, func_001ED750(D_00872F48, 0, 0), sp) with the boost::shared_ptr
+// Family template: sp = Message_MsgEnablePlayerPad_RAYBIRD_MakeSharedPtr_RAYBIRD(z) (u8 parameter passed by reference); InvokeTargetByIdWithFileLine(self + 32, D_0098D080, 1026, func_001ED750(D_00872F48, 0, 0), sp) with the boost::shared_ptr
 // result copied into the by-value argument and both released. Roles UNKNOWN (TENTATIVE).
 // SYMBOL: func_00986D40
 #include "common.h"
@@ -165,10 +165,10 @@ struct W21SpObj { W21Obj* px; UnkSharedCount pn; };
 extern u8 D_0098D080[];
 extern void* D_00872F48;
 extern "C" void* func_001ED750(void* a, s32 b, s32 c);
-extern "C" W21SpObj func_0098B920(const u8& z);
+extern "C" W21SpObj Message_MsgEnablePlayerPad_RAYBIRD_MakeSharedPtr_RAYBIRD(const u8& z);
 extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, void* c, W21SpObj sp);
 extern "C" void func_00986D40(u8* self, u8 z) {
-    W21SpObj sp = func_0098B920(z);
+    W21SpObj sp = Message_MsgEnablePlayerPad_RAYBIRD_MakeSharedPtr_RAYBIRD(z);
     InvokeTargetByIdWithFileLine(self + 32, D_0098D080, 1026, func_001ED750(D_00872F48, 0, 0), sp);
 }
 #endif

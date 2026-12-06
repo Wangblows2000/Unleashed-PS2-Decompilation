@@ -22,7 +22,7 @@ struct Holder {
     Node* release() { Node* r = n; n = 0; return r; }
 };
 static inline Node* link(Node* p, Node* n) { p->prev->next = n; n->prev = p->prev; p->prev = n; n->next = p; return n; }
-extern "C" int func_00285A90(It* out, List* l, It* pos, const V* v) {
+extern "C" int CsdmSceneList_InsertNode(It* out, List* l, It* pos, const V* v) {
     void* a = (char*)l + 4;
     Node* n = (Node*)func_000D6BD0(0x10);
     if (!n) {
@@ -36,3 +36,4 @@ extern "C" int func_00285A90(It* out, List* l, It* pos, const V* v) {
     out->p = nn;
     return 0;
 }
+/* CsdmSceneList_InsertNode was func_00285A90 (address 0x00285A90); evidence: analysis/naming/names.csv */

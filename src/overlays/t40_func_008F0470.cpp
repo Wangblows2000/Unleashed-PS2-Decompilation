@@ -97,7 +97,7 @@ s32 func_0039CCF0(void*, const void*, M40*, M40*);
 C_00866548 func_001F9D00(const M40&);
 C_00866548 func_008D0250(C_00866548* a, const C_00866548& b);
 void func_001F94D0(C_00866548* v, f32 k);
-SpObj func_008D6E20(const s32& a, const C_00866548& b, const C_00866548& c);
+SpObj Message_MsgDamage_ENM_NIGH_MakeSharedPtr_ENM_NIGH(const s32& a, const C_00866548& b, const C_00866548& c);
 void* func_001ED750(void* p, s32 a, s32 b);
 void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, void* c, SpObj sp);
 void func_008F1B80(void* p, s32 a);
@@ -116,7 +116,7 @@ extern "C" s32 func_008F0470(UnkVirt_008F0470* self) {
         C_00866548 v(*(C_00866548*)(s + 0xA70));
         func_001F94D0(&v, 10.0f);
         {
-            SpObj t = func_008D6E20(z, pos, v);
+            SpObj t = Message_MsgDamage_ENM_NIGH_MakeSharedPtr_ENM_NIGH(z, pos, v);
             InvokeTargetByIdWithFileLine(s + 0x20, D_00975BE0, 0x267, func_001ED750(D_00872F48, 0, 0), t);
         }
         if (*(s32*)(s + 0xB0C) == 2) {

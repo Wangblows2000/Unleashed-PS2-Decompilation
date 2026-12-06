@@ -13,9 +13,9 @@ extern "C" void func_00467AC0(void);
 extern "C" void func_00467CF0(void);
 extern "C" void func_00469D10(void);
 extern "C" void func_00469E50(void);
-extern "C" void func_00469F60(void);
-extern "C" void func_0046A0B0(void);
-extern "C" void func_0046A200(void);
+extern "C" void UiCapTime_PlayAreaLaboAnim(void);
+extern "C" void UiCapTime_PlayAreaEggAnim(void);
+extern "C" void UiCapTime_PlayAreaEntAnim(void);
 extern "C" void func_0046A360(void);
 extern "C" void func_0046B630(void);
 extern "C" void func_0046DA20(void);
@@ -50,11 +50,11 @@ extern "C" asm void func_0046BE50(void) {
     addiu v1, zero, 0xA
     jal func_0046A360
     daddu a0, s2, zero
-    jal func_0046A0B0
+    jal UiCapTime_PlayAreaEggAnim
     daddu a0, s2, zero
-    jal func_0046A200
+    jal UiCapTime_PlayAreaEntAnim
     daddu a0, s2, zero
-    jal func_00469F60
+    jal UiCapTime_PlayAreaLaboAnim
     daddu a0, s2, zero
     lui a1, 0x80
     addiu a0, sp, 0x50

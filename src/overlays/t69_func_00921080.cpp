@@ -122,7 +122,7 @@ extern void* D_00872F48;
 extern u8 D_009449D0[];
 UnkVirt_00921080* func_001ED790(void* p, s32 a, s32 b);
 void* func_001ED750(void* p, s32 a, s32 b);
-UnkSharedPtr func_00917AD0(const P921080& p, const bool& b);
+UnkSharedPtr Message_MsgForwardAutoRunMode_ENM_DAY_MakeSharedPtr_ENM_DAY(const P921080& p, const bool& b);
 UnkSharedPtr Message_MsgGetForwardPathInfo_MakeSharedPtr_ENM_DAY(C_008621F8* a, C_008621F8* b, C_008621F8* c, f32* f);
 void InvokeTargetByIdWithFileLine(void* a, void* b, s32 c, void* d, SpB921080 e);
 }
@@ -153,7 +153,7 @@ extern "C" u8 func_00921080(O921080* s) {
         p.f90 = 10.0f;
         p.f94 = 5.0f;
         p.f98 = 1.5f;
-        InvokeTargetByIdWithFileLine(s->sub20, D_009449D0, 0x59A, func_001ED750(D_00872F48, 0, 0), func_00917AD0(p, flag));
+        InvokeTargetByIdWithFileLine(s->sub20, D_009449D0, 0x59A, func_001ED750(D_00872F48, 0, 0), Message_MsgForwardAutoRunMode_ENM_DAY_MakeSharedPtr_ENM_DAY(p, flag));
     }
     Message_MsgIsForwardAutoRunMode_ENM_DAY q;
     func_001ED790(D_00872F48, 0, 0)->v130(&q);

@@ -7,7 +7,7 @@ extern "C" void func_00278A50(void);
 extern "C" void CVector_Construct49(void);
 extern "C" void func_00406070(void);
 extern "C" void func_008D0250(void);
-extern "C" void func_008D67F0(void);
+extern "C" void Message_MsgGetDamageInfo_ENM_NIGH_MakeSharedPtr_ENM_NIGH(void);
 extern "C" void func_008D6C20(void);
 extern "C" void func_00909450(void);
 #pragma schedule off
@@ -33,7 +33,7 @@ L0090A324:
     jal CVector_Construct49
     nop
     addiu a0, sp, 0xC8
-    jal func_008D67F0
+    jal Message_MsgGetDamageInfo_ENM_NIGH_MakeSharedPtr_ENM_NIGH
     addiu a1, sp, 0x80
     lw v1, 0xC8(sp)
     lw v0, 0xCC(sp)

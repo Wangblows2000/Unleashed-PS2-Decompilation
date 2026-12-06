@@ -3,12 +3,12 @@
 
 /* SLUS_218.46 0x0011FA40 (40 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: `if (func_001183D0(a, 1) < 0) return -1; return 1;`. Real names unknown.
-// SYMBOL: func_0011FA40
+// Family template: `if (sq_bindenv(a, 1) < 0) return -1; return 1;`. Real names unknown.
+// SYMBOL: sq_bindenv_Arg1Sign
 #include "common.h"
-extern "C" s32 func_001183D0(void* a, s32 b);
-extern "C" s32 func_0011FA40(void* a) {
-    if (func_001183D0(a, 1) < 0) return -1;
+extern "C" s32 sq_bindenv(void* a, s32 b);
+extern "C" s32 sq_bindenv_Arg1Sign(void* a) {
+    if (sq_bindenv(a, 1) < 0) return -1;
     return 1;
 }
 #endif

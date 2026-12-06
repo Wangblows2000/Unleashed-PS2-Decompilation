@@ -83,7 +83,7 @@ extern "C" V func_008D2A00(const V& a, const V& b);
 extern "C" void func_001F94D0(V* v, f32 s);
 extern "C" G96A3A0* func_002EE740();
 extern "C" G96A3A0* func_002EE8F0();
-extern "C" SPD func_008D6E20(const s32* z, const V& a, const V& b);
+extern "C" SPD Message_MsgDamage_ENM_NIGH_MakeSharedPtr_ENM_NIGH(const s32* z, const V& a, const V& b);
 extern "C" s32 func_001ED750(void* p, s32 a, s32 b);
 extern "C" void InvokeTargetByIdWithFileLine(void* p, const char* s, s32 n, s32 h, SPB sp);
 extern "C" void func_0096A3A0(u8* self) {
@@ -95,5 +95,5 @@ extern "C" void func_0096A3A0(u8* self) {
         func_001F94D0(&v, func_002EE8F0()->u34);
     }
     V p(*(V*)(self + 0x520));
-    InvokeTargetByIdWithFileLine(self + 0x20, D_00981D00, 0x4B6, func_001ED750(D_00872F48, 0, 0), func_008D6E20(&z, p, v));
+    InvokeTargetByIdWithFileLine(self + 0x20, D_00981D00, 0x4B6, func_001ED750(D_00872F48, 0, 0), Message_MsgDamage_ENM_NIGH_MakeSharedPtr_ENM_NIGH(&z, p, v));
 }

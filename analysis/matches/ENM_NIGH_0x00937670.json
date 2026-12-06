@@ -11,6 +11,8 @@
   "reasons": [],
   "symbols": {
     "InvokeTargetByIdWithFileLine": "0x0010BBF0",
+    "Message_MsgDamage_ENM_NIGH_MakeSharedPtr_4_ENM_NIGH": "0x009382A0",
+    "Message_MsgGetPosition_ENM_NIGH_MakeSharedPtr_ENM_NIGH": "0x008EAC80",
     "Vec3_Normalize": "0x001F9440",
     "func_00109540": "0x00109540",
     "func_0010BB70": "0x0010BB70",
@@ -21,9 +23,7 @@
     "func_00201C00": "0x00201C00",
     "func_008D0250": "0x008D0250",
     "func_008D2A00": "0x008D2A00",
-    "func_008EAC80": "0x008EAC80",
     "func_00937B70": "0x00937B70",
-    "func_009382A0": "0x009382A0",
     "func_00938450": "0x00938450",
     "func_009384F0": "0x009384F0"
   },
@@ -81,7 +81,7 @@
     {
       "offset": "0xc8",
       "type": "R_MIPS_26",
-      "symbol": "func_008EAC80"
+      "symbol": "Message_MsgGetPosition_ENM_NIGH_MakeSharedPtr_ENM_NIGH"
     },
     {
       "offset": "0x108",
@@ -106,7 +106,7 @@
     {
       "offset": "0x1f0",
       "type": "R_MIPS_26",
-      "symbol": "func_009382A0"
+      "symbol": "Message_MsgDamage_ENM_NIGH_MakeSharedPtr_4_ENM_NIGH"
     },
     {
       "offset": "0x234",
@@ -216,11 +216,11 @@
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "0815a87ca97df3e9f770309e63ea7cba1b8db6ebccdd1b0082a4ff99fae3d681",
     "source": "src/asm/asm_ENM_NIGH_func_00937670.cpp",
-    "source_sha256": "23ab57991ccd7982eaca462430c4f7eda017a165e1198851df91ed15e75f2d8d",
+    "source_sha256": "f4fd3110044a46a9bb6f3bd1d6bb6e3a4556a8f64d0cdb6a514400d025e22820",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "0d829af67db8e6be96109dc970d977d5118be78df3abcbe8f2262d5272de076d",
+    "object_sha256": "bec7f950424273f0ce2eb6c1e446baf28154aa66c99eb8c2eb781ff017143fa5",
     "compiled_function_sha256": "75a50ea6e80f04ae13492537f024122e4c79a24e43ca7ce9605323e259fae6a4"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

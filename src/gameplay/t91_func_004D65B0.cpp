@@ -25,7 +25,7 @@ struct Obj {
 };
 extern "C" char D_00804F38[];
 extern "C" void BasicString_AssignCStr(Str* s, const char* c);
-extern "C" Str* func_000DCE20(Str* s, u32 pos, u32 n, const char* first, const char* last, Tag t);
+extern "C" Str* BasicString_ReplaceRange(Str* s, u32 pos, u32 n, const char* first, const char* last, Tag t);
 extern "C" Ent* func_000FD9C0(Tbl* t, s32 i);
 extern "C" void func_0039C9E0(void* p, s32 id, u8 a, u8 b, f32 t);
 extern "C" void func_000DBA30(void* p, s32 id, u8 a, u8 b, f32 t);
@@ -39,7 +39,7 @@ extern "C" bool func_004D65B0(Obj* s, s32 id, s32 a, s32 b, f32 t) {
         if (id == s->ids[i]) {
             Tag tg;
             BasicString_AssignCStr(&s->name, func_000FD9C0(tb, i)->name);
-            func_000DCE20(&s->name, s->name.len() - 4, (u32)-1, 0, 0, tg);
+            BasicString_ReplaceRange(&s->name, s->name.len() - 4, (u32)-1, 0, 0, tg);
             break;
         }
     }

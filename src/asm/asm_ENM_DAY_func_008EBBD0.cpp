@@ -9,7 +9,7 @@ extern "C" void func_00278A90(void);
 extern "C" void func_002A66B0(void);
 extern "C" void func_002A6730(void);
 extern "C" void func_008D2790(void);
-extern "C" void func_008D2BA0(void);
+extern "C" void Message_MsgActionChain_ENM_DAY_MakeSharedPtr_ENM_DAY(void);
 extern "C" void func_008EC5C0(void);
 #pragma schedule off
 extern "C" asm void func_008EBBD0(void) {
@@ -143,7 +143,7 @@ L008EBD7C:
     sw v1, 0x68(sp)
     lw v1, 0x9BC(s2)
     sw v1, 0x64(sp)
-    jal func_008D2BA0
+    jal Message_MsgActionChain_ENM_DAY_MakeSharedPtr_ENM_DAY
     sw v0, 0x60(sp)
     lw v1, 0x48(sp)
     lw v0, 0x4C(sp)

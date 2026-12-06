@@ -1,6 +1,6 @@
 /* ASM FALLBACK: tag argument read through a computed stack pointer after the size select is not reproduced in C */
 #include "common.h"
-extern "C" void func_000DCE20(void);
+extern "C" void BasicString_ReplaceRange(void);
 #pragma schedule off
 extern "C" asm void func_002D04E0(void) {
     addiu sp, sp, -0x20
@@ -22,7 +22,7 @@ L_002D050C:
     dsra32 a3, a3, 0
     lb t1, 0x0(v0)
     dsra32 t0, t0, 0
-    jal func_000DCE20
+    jal BasicString_ReplaceRange
     daddu a2, zero, zero
     ld ra, 0x0(sp)
     jr ra

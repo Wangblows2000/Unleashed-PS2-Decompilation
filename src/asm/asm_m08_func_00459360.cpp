@@ -13,7 +13,7 @@ extern "C" void func_002C5C30(void);
 extern "C" void func_00458790(void);
 extern "C" void func_004591C0(void);
 extern "C" void func_00459DC0(void);
-extern "C" void func_00459FC0(void);
+extern "C" void MoveUpDownScenes_PlayIdle(void);
 extern "C" void func_0045A620(void);
 extern "C" void func_0045AEA0(void);
 extern "C" void func_00539F80(void);
@@ -159,7 +159,7 @@ L004594F4:
     ld ra, 0x40(sp)
     jal func_0045AEA0
     daddu a0, s2, zero
-    jal func_00459FC0
+    jal MoveUpDownScenes_PlayIdle
     daddu a0, s2, zero
     daddu a0, s2, zero
     jal func_00458790

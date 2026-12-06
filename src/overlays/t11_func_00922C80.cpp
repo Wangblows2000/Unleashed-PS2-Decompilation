@@ -81,7 +81,7 @@ extern "C" void* D_00872F48;
 extern "C" u8 D_009449D0[];
 extern "C" void func_00298E00(void* p, s32 id, T11F00922C80 f);
 extern "C" void func_00298C50(void* p, s32 id, s32 n);
-extern "C" T11SpObj00922C80 func_00917640();
+extern "C" T11SpObj00922C80 Message_MsgFinishForwardAutoRunMode_ENM_DAY_MakeSharedPtr_ENM_DAY();
 extern "C" void* func_001ED750(void* p, s32 a, s32 b);
 extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, void* c, T11SpObj00922C80 sp);
 inline void StopSe(void* p, s32 id) {
@@ -97,7 +97,7 @@ extern "C" void func_00922C80(O_00922C80* self) {
         self->i1654 = -1;
     }
     {
-        T11SpObj00922C80 sp = func_00917640();
+        T11SpObj00922C80 sp = Message_MsgFinishForwardAutoRunMode_ENM_DAY_MakeSharedPtr_ENM_DAY();
         InvokeTargetByIdWithFileLine((u8*)self + 0x20, D_009449D0, 0x748, func_001ED750(D_00872F48, 0, 0), sp);
     }
     self->flags |= 1;

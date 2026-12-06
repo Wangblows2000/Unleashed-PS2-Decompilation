@@ -4,7 +4,7 @@
 /* SLUS_218.46 0x003123A0 (116 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: MSL-like basic_string<char> member forwarding to the w16_msl_str_replace_range_tag
-// function func_000DCE20 (replace(pos, n1, first, last, tag); TENTATIVE identification): erase(pos) =
+// function BasicString_ReplaceRange (replace(pos, n1, first, last, tag); TENTATIVE identification): erase(pos) =
 // replace(pos - data(), 1, 0, 0, tag); returns pos (iterator returned through a hidden pointer;
 // the iterator argument arrives as a 64-bit value and is narrowed at each use).
 // SYMBOL: func_003123A0
@@ -35,10 +35,10 @@ struct W16StrIt {
     W16StrIt(char* q) : p(q) {}
 };
 #endif
-extern "C" W16TStr* func_000DCE20(W16TStr* self, u32 pos, u32 n1, const char* first, const char* last, W16FwdTag tag);
+extern "C" W16TStr* BasicString_ReplaceRange(W16TStr* self, u32 pos, u32 n1, const char* first, const char* last, W16FwdTag tag);
 extern "C" W16StrIt func_003123A0(W16TStr* self, long pos) {
     char* d = (self->w0 & 1) ? self->data : (char*)self + 1;
-    func_000DCE20(self, (char*)pos - d, 1, 0, 0, W16FwdTag());
+    BasicString_ReplaceRange(self, (char*)pos - d, 1, 0, 0, W16FwdTag());
     return W16StrIt((char*)pos);
 }
 #endif

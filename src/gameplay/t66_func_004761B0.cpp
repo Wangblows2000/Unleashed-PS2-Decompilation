@@ -5,7 +5,7 @@ extern "C" void* D_00872F48;
 extern "C" void func_001F7BD0(void* p, s32 a, s32 b);
 extern "C" void func_00475250(void* p, s32 a);
 extern "C" void func_00474030(void* p);
-extern "C" void func_00470550(void* p);
+extern "C" void GimSonicShrineRobo_CreateStates(void* p);
 extern "C" void func_004CBDE0(void* p);
 extern "C" void func_004CB8B0(void* p, s32 a, f32 f);
 extern "C" void func_004CC9C0(void* p, void* q, s32 a);
@@ -24,7 +24,7 @@ extern "C" void GimSonicShrineRobo_vfunc02(O4761B0* self) {
     func_001F7BD0(self, 4, 0x12C);
     func_00475250(self, 0);
     func_00474030(self);
-    func_00470550(self);
+    GimSonicShrineRobo_CreateStates(self);
     func_004CBDE0(self->p5A8);
     f32 t = self->p694->f1F0;
     self->f648 = t;

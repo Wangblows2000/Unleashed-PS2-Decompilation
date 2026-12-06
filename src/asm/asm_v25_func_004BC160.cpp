@@ -26,7 +26,7 @@ extern "C" void func_003432D0(void);
 extern "C" void func_00343A90(void);
 extern "C" void func_00345A40(void);
 extern "C" void func_004224A0(void);
-extern "C" void func_004AF880(void);
+extern "C" void MediaViewer_OpenBaseScenes(void);
 extern "C" void func_004AFC70(void);
 extern "C" void func_004AFD90(void);
 extern "C" void func_004B8DF0(void);
@@ -439,7 +439,7 @@ L004BC6B4:
     addiu a0, s1, 0x1CC
     jal func_00217220
     addiu a0, s1, 0x1CC
-    jal func_004AF880
+    jal MediaViewer_OpenBaseScenes
     daddu a0, s1, zero
     lw v0, 0x284(s1)
     bnel v0, zero, L004BC7D0

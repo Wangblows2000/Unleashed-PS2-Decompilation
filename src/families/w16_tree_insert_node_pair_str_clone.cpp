@@ -6,7 +6,7 @@
 // Family template: red-black tree "insert node at" (as w12_msl_tree_insert_node_vx) for a map<string, P*> (cloning
 // pointer: v.second ? v.second->clone() (vtable slot 2) : 0) whose node value is built inline: length check (size > 0xFFFFFFFE -> D_007AE880 report + abort), node =
 // operator new(0x1C) (null -> D_007AD570 report + abort), placement new of the pair copy constructor (inline MSL
-// string copy through func_000DD1C0 / the w16 replace func_000DCE20), links cleared, parent stored with the
+// string copy through BasicString_Reserve / the w16 replace BasicString_ReplaceRange), links cleared, parent stored with the
 // colour bit kept, child link chosen by comp, ++size, rebalance func_000DDCA0(node, root), header link updated when
 // leftmost. Roles TENTATIVE.
 // SYMBOL: func_00176330
@@ -36,16 +36,16 @@ struct W16Raw12 {
     u32 w[3];
 };
 #endif
-extern "C" W16TStr* func_000DCE20(W16TStr* self, u32 pos, u32 n1, const char* first, const char* last, W16FwdTag tag);
-extern "C" void func_000DD1C0(W16TStr* self, u32 n);
+extern "C" W16TStr* BasicString_ReplaceRange(W16TStr* self, u32 pos, u32 n1, const char* first, const char* last, W16FwdTag tag);
+extern "C" void BasicString_Reserve(W16TStr* self, u32 n);
 inline void w16_str_copy_000DCE20(W16TStr* self, const W16TStr* o) {
     if (!(o->w0 & 1)) {
         *(W16Raw12*)self = *(const W16Raw12*)o;
     } else {
         u32* w = (u32*)self;
         for (u32 i = 0; i < 3; i++) w[i] = 0;
-        func_000DD1C0(self, o->size_);
-        func_000DCE20(self, 0, 0, o->data, o->data + o->size_, W16FwdTag());
+        BasicString_Reserve(self, o->size_);
+        BasicString_ReplaceRange(self, 0, 0, o->data, o->data + o->size_, W16FwdTag());
     }
 }
 struct W16CloneI {

@@ -43,7 +43,7 @@ extern "C" void func_009875B0(void);
 extern "C" void func_009890C0(void);
 extern "C" void func_00990180(void);
 extern "C" void func_00990F80(void);
-extern "C" void func_00994940(void);
+extern "C" void Message_MsgIsGround_PHOENIX_MakeSharedPtr_PHOENIX(void);
 extern "C" void func_00995860(void);
 #pragma schedule off
 extern "C" asm void func_00992450(void) {
@@ -225,7 +225,7 @@ L00992554:
 L009926FC:
     addiu a0, sp, 0x430
 L00992700:
-    jal func_00994940
+    jal Message_MsgIsGround_PHOENIX_MakeSharedPtr_PHOENIX
     addiu a1, sp, 0x43C
     lw v1, 0x430(sp)
     lw v0, 0x434(sp)

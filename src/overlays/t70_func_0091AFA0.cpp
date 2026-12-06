@@ -134,7 +134,7 @@ struct S_0091AFA0 {
 extern "C" {
 C_008621F8 func_008CF260(C_008621F8* d, const C_008621F8& v);
 C_008621F8 func_0091AAB0(void* s);
-UnkSharedPtrD func_0091B9C0();
+UnkSharedPtrD Message_MsgGetGroundInfo_ENM_DAY_MakeSharedPtr_ENM_DAY();
 s32 func_001ED750(void* p, s32 a, s32 b);
 void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, s32 c, UnkSharedPtr sp);
 Q91AFA0 func_001F90B0(const C_008621F8& a, const C_008621F8& b, const C_008621F8& c);
@@ -181,7 +181,7 @@ extern "C" void func_0091AFA0(S_0091AFA0* s) {
             C_008621F8 dir = func_008D0AE0(s->v640, s->v630);
             dir.y = 0.0f;
             C_008621F8 t;
-            UnkSharedPtrD sp = func_0091B9C0();
+            UnkSharedPtrD sp = Message_MsgGetGroundInfo_ENM_DAY_MakeSharedPtr_ENM_DAY();
             InvokeTargetByIdWithFileLine((u8*)s + 0x20, D_009446D0, 0x1CA, func_001ED750(D_00872F48, 0, 0), sp);
             Obj91AFA0* o = sp.px;
             if (o->f20 < 0.0f) o->f20 = 0.0f;

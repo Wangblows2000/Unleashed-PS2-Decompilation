@@ -11,7 +11,7 @@ extern "C" void func_0021FF90(void);
 extern "C" char D_007C5B68[];
 class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 extern "C" CVector func_000DB420(int, int);
-extern "C" void func_0031AE40(void* L, void** p) {
+extern "C" void Sq_PushCVectorInstance(void* L, void** p) {
     s32 top = func_00119AD0();
     s32 ok;
     func_00118F20(L);
@@ -36,3 +36,4 @@ extern "C" void func_0031AE40(void* L, void** p) {
         if (r) { func_000DB420(*(s32*)((char*)r + 4), *(s32*)((char*)p + 4)); }
     }
 }
+/* Sq_PushCVectorInstance was func_0031AE40 (address 0x0031AE40); evidence: analysis/naming/names.csv */

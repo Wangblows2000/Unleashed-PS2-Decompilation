@@ -19,7 +19,7 @@ extern "C" void __construct_array(void*, void*, void*, int, int);
 extern "C" void NNModel_Construct(); extern "C" void NNModel_Destruct();
 extern "C" void NNTexList_Construct(); extern "C" void NNTexList_Destruct();
 extern "C" void func_003D8560(); extern "C" void func_003D8580();
-extern "C" void func_0040B550(void*); extern "C" void func_0040B6D0(void*); extern "C" void func_0040BC60(void*);
+extern "C" void func_0040B550(void*); extern "C" void GimCommonBeltConveyer_CreateCollision(void*); extern "C" void func_0040BC60(void*);
 extern "C" CVector func_001F9D00(void*);
 extern "C" void func_001F80F0(void*, const CVector&);
 extern "C" void* GimCommonBeltConveyer_Construct(char* t, char* a) {
@@ -44,7 +44,7 @@ extern "C" void* GimCommonBeltConveyer_Construct(char* t, char* a) {
     t[0x28C] = 0; t[0x28D] = 0; t[0x28E] = 0; t[0x28F] = 0;
     *(int*)(t + 0x320) = 0; *(int*)(t + 0x324) = 0;
     *(int*)(t + 0x328) = -1; *(int*)(t + 0x32C) = -1;
-    func_0040B550(t); func_0040B6D0(t); func_0040BC60(t);
+    func_0040B550(t); GimCommonBeltConveyer_CreateCollision(t); func_0040BC60(t);
     func_001F80F0(t, func_001F9D00(t + 0xC0));
     ((UnkVirt_0040AD70*)t)->v19(2, 0x7D0);
     return t;

@@ -30,7 +30,7 @@ extern "C" s32 func_00217A50(void* o, void* s);
 extern "C" void func_002178B0(void* o, void* s);
 extern "C" void func_00217920(void* o, void* s);
 extern "C" void func_0045AEA0(void* p);
-extern "C" void func_00459FC0(void* p);
+extern "C" void MoveUpDownScenes_PlayIdle(void* p);
 extern "C" void func_00458790(void* p, int a);
 extern "C" s32 func_002C5C30(int a, int b, int c, int d);
 extern "C" void func_002C5080(void* p, int h, int v);
@@ -89,7 +89,7 @@ extern "C" void func_00459740(S* s) {
         if (!func_00217A50(s->p108->fF0, D_007FBC50)) {
             func_002178B0(s->p108->fF0, D_007FBC50);
             func_0045AEA0(s);
-            func_00459FC0(s);
+            MoveUpDownScenes_PlayIdle(s);
             func_00458790(s, 0);
             return;
         }

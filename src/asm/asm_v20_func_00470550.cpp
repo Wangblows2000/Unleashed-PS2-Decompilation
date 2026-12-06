@@ -13,7 +13,7 @@ extern "C" void GimSonicShrineRobo_CStateDounced_MakeSharedPtr_MakeFunction0(voi
 extern "C" void GimSonicShrineRobo_CStateDead_MakeSharedPtr_MakeFunction0(void);
 extern "C" void GimSonicShrineRobo_CStateGrapple_MakeSharedPtr_MakeFunction0(void);
 #pragma schedule off
-extern "C" asm void func_00470550(void) {
+extern "C" asm void GimSonicShrineRobo_CreateStates(void) {
     addiu sp, sp, -0x190
     sd ra, 0x20(sp)
     sq s1, 0x10(sp)
@@ -248,4 +248,4 @@ L00470894:
     addiu sp, sp, 0x190
 }
 #pragma schedule on
-
+/* GimSonicShrineRobo_CreateStates was func_00470550 (address 0x00470550); evidence: analysis/naming/names.csv */

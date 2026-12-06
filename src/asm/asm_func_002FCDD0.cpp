@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000D71D0(void);
-extern "C" void func_000DCE20(void);
+extern "C" void BasicString_ReplaceRange(void);
 extern "C" void func_002FBCB0(void);
 extern "C" void func_002FBF20(void);
 extern "C" void func_002FCD20(void);
@@ -57,7 +57,7 @@ L002FCE24:
     lb t1, 0xB0(sp)
     daddu a2, zero, zero
     addu t0, a3, s0
-    jal func_000DCE20
+    jal BasicString_ReplaceRange
     addiu a0, v0, 0x30
     lw v0, 0xBC(sp)
     andi a0, s0, 0x3
