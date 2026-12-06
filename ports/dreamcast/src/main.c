@@ -7,6 +7,7 @@
 #include "platform/dc_platform.h"
 #include "platform/dc_disc.h"
 #include "platform/cri_adxf_dc.h"
+#include "platform/dc_psmem.h"
 #include <string.h>
 
 KOS_INIT_FLAGS(INIT_DEFAULT);
@@ -33,6 +34,16 @@ int main(int argc, char **argv) {
                 ADXF_Close(f);
             }
         }
+    }
+    if (dc_psmem_init("PSDATA.BIN") == 0) {
+        /* GetFileIdByPath table at 0x00811DA0: {char* path; int id}; pointers are original PS2 addresses. */
+        const uint32_t *t = (const uint32_t *)0x00811DA0u;
+        printf("UNLEASHED-DC: psmem path[0] %s -> %d, path[1020] %s -> %d\n",
+               (const char *)t[0], (int)t[1], (const char *)t[2040], (int)t[2041]);
+        extern int func_004DEE60(const char *); /* original GetFileIdByPath (decomp, compiled for SH-4) */
+        printf("UNLEASHED-DC: GetFileIdByPath adventure %d, test_tes_npc %d, bogus %d\n",
+               func_004DEE60("load_etc/adventure.one"), func_004DEE60("load_etc/test_tes_npc.one"),
+               func_004DEE60("load_etc/none.one"));
     }
     {
         extern int showcase_run(int afs_id, const char *music, int frames);

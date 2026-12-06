@@ -10,8 +10,15 @@ build/obj/%.o: src/%.c
 	@mkdir -p $(dir $@)
 	kos-cc $(KOS_CFLAGS) -MMD -c $< -o $@
 
-$(TARGET): $(OBJS)
-	kos-cc -o $@ $(OBJS)
+# Retained original game code (decomp ../../src), closure resolved by tools/gamelink.py from GAME_ROOTS.
+GAME_ROOTS = func_004DEE60
+build/game/objs.list: tools/gamelink.py src/game/sdk_map.txt Makefile
+	python3 tools/gamelink.py $(GAME_ROOTS)
+build/game/stubs.o: build/game/objs.list
+	kos-cc -c build/game/stubs.c -o $@
+
+$(TARGET): $(OBJS) build/game/objs.list build/game/stubs.o
+	kos-c++ -o $@ $(OBJS) @build/game/objs.list build/game/stubs.o build/game/syms.ld
 
 clean:
 	rm -rf build

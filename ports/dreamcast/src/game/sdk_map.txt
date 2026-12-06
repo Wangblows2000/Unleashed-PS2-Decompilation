@@ -1,0 +1,3 @@
+# PS2 SDK / libc functions (not decompiled) -> Dreamcast newlib/platform equivalents.
+# Format: <PS2 address> <DC symbol>  # evidence. Add only after checking the disassembly.
+0x00681890 strcmp   # EE-optimised newlib strcmp: 8/16-byte aligned word compare with 0x0101../0x8080.. NUL test, byte loop tail (show_asm.py 0x00681890)
