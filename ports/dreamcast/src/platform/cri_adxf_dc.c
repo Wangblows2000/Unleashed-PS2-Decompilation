@@ -35,8 +35,8 @@ typedef struct {
     int      used, stat;
     IOH      io;
     uint32_t nfiles;
-    uint32_t base_sct[8192];   /* start sector of each entry */
-    uint32_t size_byte[8192];  /* exact byte size of each entry */
+    uint32_t *base_sct;        /* start sector of each entry (nfiles, KOS heap: sized by the real table) */
+    uint32_t *size_byte;       /* exact byte size of each entry */
 } PART;
 
 struct ADXF_OBJ {
@@ -75,6 +75,7 @@ static int32_t load_partition(unsigned char *hdr, int32_t ptid, const char *fnam
     if (ptid < 0 || ptid >= ADXF_PART_MAX || !fname) return -1;
     pt = &g_part[ptid];
     if (pt->io.open) io_close(&pt->io);
+    free(pt->base_sct);
     memset(pt, 0, sizeof *pt);
     pt->used = 1;
     pt->stat = ADXF_STAT_ERROR;
@@ -82,6 +83,8 @@ static int32_t load_partition(unsigned char *hdr, int32_t ptid, const char *fnam
     if (io_read_sct(&pt->io, 0, 1, hdr) || memcmp(hdr, "AFS", 4) != 0) return -1;  /* "Illigal format(not AFS)" */
     pt->nfiles = rd32(hdr + 4);
     if (pt->nfiles == 0 || pt->nfiles > 8191) return -1;                         /* "Illigal number of file" */
+    if (!(pt->base_sct = malloc(pt->nfiles * 8u))) { printf("ADXF: no memory for %u-entry table\n", (unsigned)pt->nfiles); return -1; }
+    pt->size_byte = pt->base_sct + pt->nfiles;
     tsct = (8 + pt->nfiles * 8 + 2047) / 2048;
     if (tsct > 1 && io_read_sct(&pt->io, 1, tsct - 1, hdr + 2048)) return -1;
     for (i = 0; i < pt->nfiles; i++) {
@@ -97,6 +100,8 @@ int32_t ADXF_LoadPartitionNw(int32_t ptid, const char *fname, void *dir, void *p
     unsigned char *hdr = malloc(2048 * 33);
     int32_t r = hdr ? load_partition(hdr, ptid, fname, dir, ptinfo) : -1;
     if (!hdr) printf("ADXF: no memory for partition table\n");
+    printf("ADXF: LoadPartition %ld '%s' -> %ld (%u files)\n", (long)ptid, fname ? fname : "(null)", (long)r,
+           r == 0 ? (unsigned)g_part[ptid].nfiles : 0u);
     free(hdr);
     return r;
 }
@@ -133,8 +138,13 @@ ADXF ADXF_OpenAfs(int32_t ptid, int32_t flid) {
     ADXF f;
     if (ptid < 0 || ptid >= ADXF_PART_MAX) return 0;
     pt = &g_part[ptid];
-    if (pt->stat != ADXF_STAT_READEND || flid < 0 || (uint32_t)flid >= pt->nfiles) return 0;
-    if (!(f = alloc_handle())) return 0;
+    if (pt->stat != ADXF_STAT_READEND || flid < 0 || (uint32_t)flid >= pt->nfiles) {
+        static int told;
+        if (told++ < 4) printf("ADXF: OpenAfs(%ld, %ld) failed: partition stat %ld, %u files\n", (long)ptid, (long)flid,
+                               (long)pt->stat, (unsigned)pt->nfiles);
+        return 0;
+    }
+    if (!(f = alloc_handle())) { printf("ADXF: OpenAfs(%ld, %ld): no free handle\n", (long)ptid, (long)flid); return 0; }
     f->io = &pt->io; f->own_io = 0;
     f->base_sct = pt->base_sct[flid]; f->size_byte = pt->size_byte[flid];
     if (f->size_byte >= 16) {   /* compressed entry? present the inflated size to the game */
@@ -154,6 +164,9 @@ void ADXF_Close(ADXF f) {
     f->used = 0;
 }
 
+/* 0x6A16B8 (name unknown, CRI 2005 API): 1 once an asynchronous open has finished. Native opens complete inside
+ * ADXF_Open/ADXF_OpenAfs, so a valid handle is always done; NULL returns 0 like the original. */
+int32_t ADXF_DcIsOpenDone(ADXF f) { return f && f->used ? 1 : 0; }
 int32_t ADXF_GetFsizeSct(ADXF f)  { return f ? (int32_t)((f->size_byte + ADXF_SCT_SIZE - 1) / ADXF_SCT_SIZE) : -1; }
 int32_t ADXF_GetFsizeByte(ADXF f) { return f ? (int32_t)f->size_byte : -1; }
 int32_t ADXF_Tell(ADXF f)         { return f ? (int32_t)f->pos_sct : -1; }

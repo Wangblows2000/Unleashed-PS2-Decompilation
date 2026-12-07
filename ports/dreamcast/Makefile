@@ -1,9 +1,11 @@
 # Sonic Unleashed Dreamcast port. Build: . ./env.sh && make -j6 gdi   (make run: boot in flycast)
 TARGET  = build/unleashed.elf
 # dc_vu1.c needs the generated microcode tables (build/vu1/gen, tools/vu1c.py): linked once the VU1 stage is wired
-SRCS    = $(filter-out src/platform/dc_vu1.c,$(wildcard src/*.c src/platform/*.c))
+# DIAG=1: boot diagnostics (src/platform/dc_diag_cd.c wrappers, heap descriptor watch); off in normal builds
+DIAG   ?= 0
+SRCS    = $(filter-out src/platform/dc_vu1.c $(if $(filter 1,$(DIAG)),,src/platform/dc_diag_cd.c),$(wildcard src/*.c src/platform/*.c))
 OBJS    = $(patsubst src/%.c,build/obj/%.o,$(SRCS))
-KOS_CFLAGS += -Isrc -Wall
+KOS_CFLAGS += -Isrc -Wall $(if $(filter 1,$(DIAG)),-DDC_DIAG=1)
 
 all: $(TARGET)
 
@@ -14,7 +16,7 @@ build/obj/%.o: src/%.c
 # Retained original game code (decomp ../../src), closure resolved by tools/gamelink.py from GAME_ROOTS.
 GAME_ROOTS = func_004DEE60 func_004FF610 func_0067CBF8 table:0x00849AF0:0x0084A0F0
 # Original functions wrapped (ld --wrap): callers reach __wrap_<f> (platform), which calls the original __real_<f>.
-GAME_WRAPS = func_000D61D0
+GAME_WRAPS = func_000D61D0 Heap_Alloc $(if $(filter 1,$(DIAG)),func_00670B98 StartupDump_UpdateLoad func_0010D150 func_00462890 func_000D54F0)
 build/game/objs.list: tools/gamelink.py tools/mips2c.py tools/argmask.py tools/bin2asm.py tools/mwabi.py src/game/sdk_map.txt src/game/mw_vtables.csv src/game/force_bin.txt Makefile
 	python3 tools/gamelink.py $(GAME_ROOTS)
 build/game/stubs.o: build/game/objs.list

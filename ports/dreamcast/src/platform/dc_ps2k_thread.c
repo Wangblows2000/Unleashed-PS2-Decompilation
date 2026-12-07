@@ -1,3 +1,4 @@
+#include "dc_stackguard.h"
 #include <stdlib.h>
 #include <malloc.h>
 /* PS2 EE kernel: threads and semaphores on KOS.
@@ -128,15 +129,7 @@ static int tvalid(int id) { return id >= 1 && id < MAX_THR && thr[id].used; }
 static int semvalid(uint32_t id) { return id >= 1 && id < MAX_SEMA && sema[id].used; }
 
 static void *thr_stk[MAX_THR]; static size_t thr_stk_sz[MAX_THR];
-/* Stack high-water check (watchdog / fault): untouched canary words from the bottom of each EE thread stack. */
-void dc_ps2k_stack_report(void) {
-    for (int i = 2; i < MAX_THR; i++) if (thr_stk[i]) {
-        size_t q = 0, n = thr_stk_sz[i] / 4;
-        while (q < n && ((uint32_t *)thr_stk[i])[q] == 0xDEADBEEFu) q++;
-        printf("ps2k: thread %d stack %u bytes, used %u, headroom %u%s\n", i, (unsigned)thr_stk_sz[i],
-               (unsigned)((n - q) * 4), (unsigned)(q * 4), q ? "" : "  OVERFLOW");
-    }
-}
+void dc_ps2k_stack_report(void) { dc_stack_report(); }
 static void *thread_entry(void *p) {
     int id = (int)(uintptr_t)p;
     sem_wait(&thr[id].gate);               /* wait for the EE CPU token */
@@ -232,7 +225,7 @@ static uint32_t thread_call(int n, int32_t num, const uint32_t *a, int *ok) {
          * (which silently corrupts neighbouring KOS heap blocks, e.g. other threads' saved contexts) is detected */
         if (!thr_stk[id] || thr_stk_sz[id] != ss) { free(thr_stk[id]); thr_stk[id] = memalign(32, ss); thr_stk_sz[id] = ss; }
         if (!thr_stk[id]) return (uint32_t)-1;
-        for (size_t q = 0; q < ss / 4; q++) ((uint32_t *)thr_stk[id])[q] = 0xDEADBEEFu;
+        dc_stack_register((uintptr_t)thr_stk[id], (uintptr_t)thr_stk[id] + ss, "ee", id, 1);
         kthread_attr_t at = { .create_detached = true, .stack_size = ss, .stack_ptr = thr_stk[id], .prio = PRIO_DEFAULT, .label = "ps2" };
         {   struct mallinfo mi = mallinfo();
             printf("ps2k: StartThread %d: creating (kos heap used %u KiB, arena free %u KiB, prio %d)\n", id,

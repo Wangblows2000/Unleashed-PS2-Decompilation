@@ -3,8 +3,10 @@
 
 usage: build_dc_afs.py ASSETS_DIR OUT.AFS
 - Every kept AFS entry's one. container is rebuilt recursively with the same entry names and order.
-  Leaves named *.svr are replaced by converted/tex/<sha1(svr)>.dt (pvrtex .DT, VQ) when present; all
-  other leaves are copied unchanged. Entry data is 32-byte aligned inside containers (DMA friendly).
+  Leaves are copied unchanged: the ORIGINAL texture code parses the .svr files (sizes, GS upload packets) and
+  dc_gs_pvr converts the GS uploads to PVR textures. DC_AFS_TEX=dt replaces *.svr leaves by
+  converted/tex/<sha1(svr)>.dt (pvrtex .DT, VQ) - only valid once the SVR loader is hooked to bind .DT data;
+  with the original parser it reads VQ bytes as SVR headers (wrong sizes -> heap overrun, 2026-12-07). Entry data is 32-byte aligned inside containers (DMA friendly).
 - Language-variant ids (afs_langremap.csv targets: lang 1 = 2nd English set, 3 FR, 4 DE, 5 IT, 6 ES) are
   not stored: their table entries alias the English base entry, so func_000FE1E0 still returns a valid
   id and every console language loads English data.
@@ -40,7 +42,7 @@ def rebuild(buf, texdir):
         name = raw.split(b'\0')[0].decode('ascii', 'replace')
         if parse_one(sub) is not None:
             sub = rebuild(sub, texdir)
-        elif name.lower().endswith('.svr'):
+        elif name.lower().endswith('.svr') and os.environ.get('DC_AFS_TEX', 'svr') == 'dt':
             dt = os.path.join(texdir, hashlib.sha1(sub).hexdigest() + '.dt')
             STATS['svr'] += 1; STATS['svr_in'] += len(sub)
             if not os.path.exists(dt):   # SVR not on disk in unpacked/ (duplicate names in one container)

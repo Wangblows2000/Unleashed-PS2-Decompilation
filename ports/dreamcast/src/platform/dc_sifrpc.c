@@ -8,6 +8,7 @@
 #define MAX_SRV 32
 static struct { uint32_t id; dc_rpc_fn *fn; const char *name; uint32_t calls; } srv[MAX_SRV];
 static int nsrv;
+static uint32_t fcount[16][32];   /* per-server call histogram by fno (low 5 bits), watchdog diagnostics */
 
 void dc_sifrpc_register(uint32_t rpc_id, dc_rpc_fn *fn, const char *name) {
     if (nsrv < MAX_SRV) { srv[nsrv].id = rpc_id; srv[nsrv].fn = fn; srv[nsrv].name = name; nsrv++; }
@@ -55,6 +56,7 @@ uint32_t dc_sceSifBindRpc(uint32_t cd, uint32_t rpc_number, uint32_t mode) {
 /* sceSifCallRpc(cd, fno, mode, send, ssize, recv, rsize, end_func, [sp+0] end_param) */
 uint32_t dc_sceSifCallRpc(uint32_t cd, uint32_t fno, uint32_t mode, uint32_t send, uint32_t ssize, uint32_t recv,
                           uint32_t rsize, uint32_t end_func) {
+    { extern void dc_stack_check(const char *); dc_stack_check(__func__); }
     uint32_t h = CD(0x24);
     int k = (h & 0x80000000u) ? (int)(h & 0xFF) - 1 : -1;
     (void)mode;
@@ -63,6 +65,7 @@ uint32_t dc_sceSifCallRpc(uint32_t cd, uint32_t fno, uint32_t mode, uint32_t sen
         return (uint32_t)-1;
     }
     srv[k].calls++;
+    if (k < 16) fcount[k][fno & 31]++;
     srv[k].fn(fno, (void *)(uintptr_t)send, ssize, (void *)(uintptr_t)recv, rsize);
     if (end_func) {   /* completion callback (interrupt context on PS2); arg 9 is on the caller's stack */
         uint32_t ef_arg = *(volatile uint32_t *)(uintptr_t)dc_mips_argsp;
@@ -74,3 +77,13 @@ uint32_t dc_sceSifCallRpc(uint32_t cd, uint32_t fno, uint32_t mode, uint32_t sen
 }
 /* sceSifCheckStatRpc(cd): 1 while the call is in flight. Calls complete synchronously -> always 0. */
 uint32_t dc_sceSifCheckStatRpc(uint32_t cd) { (void)cd; return 0; }
+
+/* Watchdog report: which native RPC servers the game is calling and how often (a polling loop shows here). */
+void dc_sifrpc_stats(void) {
+    for (int i = 0; i < nsrv && i < 16; i++) {
+        if (!srv[i].calls) continue;
+        printf("SIFRPC %08x %-8s calls %lu:", (unsigned)srv[i].id, srv[i].name ? srv[i].name : "?", (unsigned long)srv[i].calls);
+        for (int f = 0; f < 32; f++) if (fcount[i][f]) printf(" f%d=%lu", f, (unsigned long)fcount[i][f]);
+        printf("\n");
+    }
+}

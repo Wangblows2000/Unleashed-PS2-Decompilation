@@ -7,6 +7,7 @@
  * config so they fit the actual block, leaving TEMP (heap 11, the default `new` heap) a remainder, then runs the
  * ORIGINAL function unchanged. Sizes are data only; allocation logic is untouched. Proportional scaling keeps the
  * original ratios; it is a stopgap until code-size reduction frees RAM (sizes logged so they can be tuned). */
+#include <kos.h>
 #include <stdint.h>
 #include <string.h>
 #include <stdio.h>
@@ -17,6 +18,7 @@
 #define HEAP_DESC       0x00877280u   /* 12 x 0x30 descriptors, +4 = size */
 #define NHEAP 12
 #define NCFG  12
+#define STATIC_FLOOR 0x3A0000
 #define W32(a) (*(volatile uint32_t *)(uintptr_t)(a))
 
 extern uint32_t __real_func_000D61D0(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t,
@@ -42,16 +44,32 @@ static void fit(uint32_t cfg) {
         fixed += v;
         if (v > 0x400) scal += v; else keep += v;
     }
-    int32_t reserve = block / 4 > 0x40000 ? block / 4 : 0x40000;   /* TEMP remainder kept for un-pushed `new` */
-    int32_t avail = block - reserve - keep;
     memcpy(row, orig[cfg], sizeof orig[cfg]);
-    if (fixed <= block - reserve || scal <= 0) return;
+    if (fixed + 0x100000 <= block) {   /* original sizes fit with >= 1 MiB TEMP remainder: no change */
+        printf("DC heapcfg %u: block 0x%X fixed 0x%X (original sizes), TEMP ~0x%X\n", (unsigned)cfg, (unsigned)block,
+               (unsigned)fixed, (unsigned)(block - fixed));
+        return;
+    }
+    /* STATIC (persistent boot resources) gets its MEASURED boot demand first: 1.38 MiB of resources + the CRI
+     * player work areas (AIX 0xB0388, 2 x ADX 0x581E4, ADX 0x18124 = ADXPlayer/AIXPlayer_vfunc01) = ~0x2F0000
+     * incl. block headers; floor 0x320000 (serial log 2026-12-07). Then the other heaps scale into the rest. */
+    int32_t stat = 0;
+    if (orig[cfg][1] > 0x400) {
+        stat = orig[cfg][1] < STATIC_FLOOR ? orig[cfg][1] : STATIC_FLOOR;
+        scal -= orig[cfg][1]; keep += stat;
+    }
+    int32_t rem = block - keep;
+    int32_t reserve = rem / 4 > 0x40000 ? rem / 4 : 0x40000;   /* TEMP remainder kept for un-pushed `new` */
+    int32_t avail = rem - reserve;
+    if (fixed <= block - reserve && !stat) return;
     if (avail < 0) avail = 0;
-    float k = (float)avail / (float)scal;
+    float k = scal > 0 ? (float)avail / (float)scal : 0.0f;
+    if (k > 1.0f) k = 1.0f;
     int32_t nf = keep;
+    if (stat) row[1] = stat;
     for (i = 0; i < NHEAP; i++) {
         int32_t v = orig[cfg][i];
-        if (v <= 0x400) continue;
+        if (v <= 0x400 || (i == 1 && stat)) continue;
         int32_t n = (int32_t)((float)v * k) & ~0xFF;
         if (n < 0x400) n = 0x400;
         row[i] = n; nf += n;
@@ -74,6 +92,56 @@ uint32_t __wrap_func_000D61D0(uint32_t cfg, uint32_t a1, uint32_t a2, uint32_t a
         uint32_t b = W32(HEAP_DESC + i * 0x30), s = W32(HEAP_DESC + i * 0x30 + 4);
         int bad = b < base || b + s > end || (int32_t)s < 0;
         if (bad || cfg == 0) printf("DC heap %-10s 0x%08X +0x%06X%s\n", names[i], (unsigned)b, (unsigned)s, bad ? "  OUT OF BLOCK" : "");
+    }
+    return r;
+}
+
+/* ld --wrap=Heap_Alloc: the original allocator returns 0 when a game heap is exhausted and NO original caller
+ * checks it (e.g. FileIoSyncManager ctor memsets 0x1580 bytes at the result). On PS2 the heaps were sized so this
+ * never happens; on DC a failure must stop with the heap named, never continue into memory corruption. */
+extern uint32_t __real_Heap_Alloc(uint32_t size, int b, int c, int d);
+uint32_t __wrap_Heap_Alloc(uint32_t size, int b, int c, int d) {
+    uint8_t idx = *(volatile uint8_t *)0x00872C98u, h = *(volatile uint8_t *)(uintptr_t)(0x00872C90u + idx);
+#ifdef DC_DIAG
+    static uint32_t last[NHEAP][8], hist[16][3], hn;
+    uint32_t prev5 = W32(HEAP_DESC + 1 * 0x30 + 5 * 4);
+#endif
+    uint32_t r = __real_Heap_Alloc(size, b, c, d);
+#ifdef DC_DIAG
+    if (h == 1) { hist[hn & 15][0] = size; hist[hn & 15][1] = r; hist[hn & 15][2] = (uint32_t)__builtin_return_address(0); hn++; }
+    if (h == 1 && !r) {   /* DIAG: free-list block at failure + recent STATIC allocations */
+        for (uint32_t a = (prev5 - 0x100) & ~15u; a < prev5 + 0x40; a += 16)
+            printf("DIAG %08X: %08X %08X %08X %08X\n", (unsigned)a, (unsigned)W32(a), (unsigned)W32(a + 4), (unsigned)W32(a + 8), (unsigned)W32(a + 12));
+        for (uint32_t k = hn - 16; k != hn; k++)
+            printf("DIAG alloc 0x%X -> %08X ra %08X\n", (unsigned)hist[k & 15][0], (unsigned)hist[k & 15][1], (unsigned)hist[k & 15][2]);
+    }
+    {   /* DIAG: report descriptor word changes of STATIC (heap 1) */
+        for (int j = 0; j < 8; j++) {
+            uint32_t v = W32(HEAP_DESC + 1 * 0x30 + j * 4);
+            if (v != last[1][j]) { printf("DIAG STATIC desc[%d] %08X -> %08X (alloc 0x%X heap %u -> %08X caller %p)\n", j, (unsigned)last[1][j], (unsigned)v, (unsigned)size, h, (unsigned)r, __builtin_return_address(0)); last[1][j] = v; }
+        }
+    }
+#endif
+    uint32_t base = W32(HEAP_BLOCK_BASE), end = base + W32(HEAP_BLOCK_SIZE);
+    if (size >= 0x10000 && r)   /* demand log for heap sizing (docs/MEMORY_HEAPS.md) */
+        printf("HEAP_ALLOC %s 0x%X -> 0x%08X (caller %p)\n", h < NHEAP ? names[h] : "?", (unsigned)size, (unsigned)r,
+               __builtin_return_address(0));
+    if (!r || r < base || r + size > end) {
+        uint32_t hb = W32(HEAP_DESC + h * 0x30), hs = W32(HEAP_DESC + h * 0x30 + 4);
+        printf("HEAP_ALLOC BAD: size 0x%X b %d -> 0x%08X; stack[%u]=%u (%s) desc base 0x%08X size 0x%X; caller %p\n",
+               (unsigned)size, b, (unsigned)r, idx, h, h < NHEAP ? names[h] : "?", (unsigned)hb, (unsigned)hs,
+               __builtin_return_address(0));
+        for (int i = 0; i < 12; i++) printf(" %08X", (unsigned)W32(HEAP_DESC + h * 0x30 + i * 4));
+        printf("\n");
+        for (int k = 0; k < NHEAP; k++) {
+            printf("  heap %-10s", names[k]);
+            for (int j = 0; j < 8; j++) printf(" %08X", (unsigned)W32(HEAP_DESC + k * 0x30 + j * 4));
+            printf("\n");
+        }
+        printf("HEAP EXHAUSTED: game heap %s cannot satisfy 0x%X bytes (DC heap budget, docs/MEMORY_HEAPS.md)\n",
+               h < NHEAP ? names[h] : "?", (unsigned)size);
+        extern void dc_trace_dump(void); dc_trace_dump();
+        arch_exit();
     }
     return r;
 }

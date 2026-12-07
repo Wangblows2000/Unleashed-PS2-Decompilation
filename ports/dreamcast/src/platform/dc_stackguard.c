@@ -1,0 +1,117 @@
+/* Stack guards + high-water tracking for every thread that runs translated game code.
+ * Translated (mips2c) frames are much larger than the original EE frames, so stack demand must be MEASURED:
+ *  - main ([kernel]) KOS stack: fixed 64 KiB at [_arch_mem_top - 64 KiB, _arch_mem_top) directly above the KOS
+ *    heap top (mm_sbrk limit), so an overflow silently writes into the newest heap blocks;
+ *  - EE threads (dc_ps2k_thread.c): own canary-filled stacks.
+ * Whole stacks are pre-filled with a canary; the lowest GUARD bytes are checked on every EE syscall and in the
+ * watchdog, so the FIRST breach is reported with the thread that was running and its pc/stack. */
+#include <kos.h>
+#include <kos/thread.h>
+#include <stdio.h>
+#include <stdint.h>
+#include "dc_stackguard.h"
+
+#define CANARY 0xDEADBEEFu
+#define GUARD  256u
+#define MAX_STK 72
+
+static struct { uintptr_t lo, hi; const char *name; int id; } stk[MAX_STK];
+static int nstk, breached;
+
+void dc_stack_register(uintptr_t lo, uintptr_t hi, const char *name, int id, int fill) {
+    if (fill) for (uint32_t *p = (uint32_t *)lo; (uintptr_t)p < hi; p++) *p = CANARY;
+    for (int i = 0; i < nstk; i++) if (stk[i].lo == lo) { stk[i].hi = hi; stk[i].name = name; stk[i].id = id; return; }
+    if (nstk < MAX_STK) { stk[nstk].lo = lo; stk[nstk].hi = hi; stk[nstk].name = name; stk[nstk].id = id; nstk++; }
+}
+void dc_stack_unregister(uintptr_t lo) {
+    for (int i = 0; i < nstk; i++) if (stk[i].lo == lo) { stk[i] = stk[--nstk]; return; }
+}
+/* main: fill from the stack bottom up to just below the live sp */
+void dc_stack_guard_main(void) {
+    uintptr_t hi = (uintptr_t)_arch_mem_top, lo = hi - THD_KERNEL_STACK_SIZE, sp;
+    __asm__ volatile("mov r15, %0" : "=r"(sp));
+    kthread_t *t = thd_get_current();
+    printf("STK main: sp %08lx, kthread stack %p size %u, KOS kernel-stack region [%08lx,%08lx)\n", (unsigned long)sp,
+           t->stack, (unsigned)t->stack_size, (unsigned long)lo, (unsigned long)hi);
+    if (t->stack && t->stack_size) { lo = (uintptr_t)t->stack; hi = lo + t->stack_size; }
+    if (sp <= lo + 1024 || sp > hi) { printf("STK main: sp outside its stack, not guarded\n"); return; }
+    for (uint32_t *p = (uint32_t *)lo; (uintptr_t)p < sp - 1024; p++) *p = CANARY;
+    dc_stack_register(lo, hi, "main", 1, 0);
+    { extern uint32_t *dc_stack_main_word; dc_stack_main_word = (uint32_t *)lo; }
+    {   /* DIAG: free KOS heap between the PS2 heap end and the main stack; nothing should write it */
+        extern uintptr_t dc_psheap_phys_end;
+        uintptr_t he = dc_psheap_phys_end + 16;
+        if (he < lo) { dc_stack_register(he, lo, "htop", 0, 1); printf("STK htop [%08lx,%08lx) guarded\n", (unsigned long)he, (unsigned long)lo); }
+        /* UTLB dump: VPN/PPN/size of every valid entry */
+        for (int e = 0; e < 64; e++) {
+            uint32_t aa = *(volatile uint32_t *)(0xF6000000u | (e << 8)), da = *(volatile uint32_t *)(0xF7000000u | (e << 8));
+            if (!(da & 0x100)) continue;
+            static const char *const sz[4] = {"1K", "4K", "64K", "1M"};
+            printf("UTLB %2d va %08lx pa %08lx %s\n", e, (unsigned long)(aa & 0xFFFFFC00u), (unsigned long)(da & 0x1FFFFC00u),
+                   sz[((da >> 6) & 2) | ((da >> 4) & 1)]);
+        }
+    }
+}
+void dc_stack_report(void) {
+    for (int i = 0; i < nstk; i++) {
+        const uint32_t *p = (const uint32_t *)stk[i].lo;
+        uint32_t n = (uint32_t)((stk[i].hi - stk[i].lo) / 4), sz = n * 4, b = 0, t;
+        while (b < n && p[b] != CANARY) b++;            /* intrusion from BELOW (foreign writes at the bottom) */
+        t = b; while (t < n && p[t] == CANARY) t++;      /* untouched run: above it = used by the stack itself */
+        printf("STK %-5s %2d [%08lx,%08lx) size %u: stack used %u (deepest sp %08lx), untouched %u, bottom intrusion %u bytes%s\n",
+               stk[i].name, stk[i].id, (unsigned long)stk[i].lo, (unsigned long)stk[i].hi, (unsigned)sz, (unsigned)((n - t) * 4),
+               (unsigned long)(stk[i].lo + t * 4), (unsigned)((t - b) * 4), (unsigned)(b * 4), b ? "  FOREIGN WRITE" : "");
+        if (b) {
+            printf("   bottom words:"); for (uint32_t k = 0; k < 8 && k < b; k++) printf(" %08lx", (unsigned long)p[k]); printf("\n");
+            /* extent of the same fill BELOW the stack (what lies under it is the KOS heap top) */
+            const uint32_t *q = p; uint32_t below = 0;
+            while (below < 65536 && q[-1 - (int)below] == p[0]) below++;
+            printf("   same word continues %u bytes below lo (%08lx); words below that:", (unsigned)(below * 4),
+                   (unsigned long)(stk[i].lo - below * 4));
+            for (int k = 1; k <= 4; k++) printf(" %08lx", (unsigned long)q[-(int)below - k]);
+            printf("\n");
+            /* run-length map of the 320 KiB under the stack (KOS heap top): locate the block that overflowed */
+            const uint32_t *r = (const uint32_t *)(stk[i].lo - 0x50000); int lines = 0;
+            while (r < (const uint32_t *)(stk[i].lo + b * 4) && lines < 60) {
+                const uint32_t *e = r + 1; while (e < (const uint32_t *)(stk[i].lo + b * 4) && *e == *r) e++;
+                if (e - r >= 16) { printf("   run %08lx..%08lx = %08lx\n", (unsigned long)r, (unsigned long)e, (unsigned long)*r); lines++; }
+                r = e;
+            }
+        }
+    }
+}
+/* cheap check: guard words of every stack; reports the first breach once (thread running now + its sp) */
+void dc_stack_check(const char *where) {
+    if (breached) return;
+    for (int i = 0; i < nstk; i++) {
+        const uint32_t *p = (const uint32_t *)stk[i].lo;
+        for (uint32_t k = 0; k < GUARD / 4; k++) if (p[k] != CANARY) {
+            uintptr_t sp; __asm__ volatile("mov r15, %0" : "=r"(sp));
+            breached = 1;
+            printf("STACK GUARD BREACHED: %s %d [%08lx,%08lx) word +%u = %08lx; detected at %s in thread '%s' sp %08lx\n",
+                   stk[i].name, stk[i].id, (unsigned long)stk[i].lo, (unsigned long)stk[i].hi, (unsigned)(k * 4),
+                   (unsigned long)p[k], where, thd_get_current()->label, (unsigned long)sp);
+            dc_stack_report();
+            { extern void dc_trace_dump(void); dc_trace_dump(); }
+            return;
+        }
+    }
+}
+/* very cheap: first guard word of the main stack only (called on every computed call) */
+uint32_t *dc_stack_main_word;
+void dc_stack_quick(uint32_t where_pc) {
+    if (breached || !dc_stack_main_word || *dc_stack_main_word == CANARY) return;
+    char b[48]; snprintf(b, sizeof b, "computed call to %08lx", (unsigned long)where_pc);
+    dc_stack_check(b);
+}
+
+/* abort() override: newlib/KOS abort is silent ("arch: aborting the system"); name the caller and thread so the
+ * cause is identifiable (KOS assert/new-failure/terminate all end here). */
+void abort(void) {
+    void *ra = __builtin_return_address(0);
+    kthread_t *t = thd_get_current();
+    dbgio_printf("ABORT: called from %p thread %d (%s)\n", ra, t ? (int)t->tid : -1, t ? t->label : "?");
+    extern void dc_trace_dump(void); dc_trace_dump();
+    arch_abort();
+    for (;;) {}
+}

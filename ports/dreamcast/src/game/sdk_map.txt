@@ -11,6 +11,8 @@
 0x006A2370 ADXF_ReadNw
 0x006A29F8 ADXF_GetFsizeSct
 0x006A2D00 ADXF_GetStat
+0x006A2C98 ADXF_GetNumReadSct   # lock; adxf_GetNumReadSct: NULL -> error E9040831 (0x831418), returns adxf+0x1C
+0x006A16B8 ADXF_DcIsOpenDone    # lock; 0x6A16F0: NULL -> E2005121504, else stm(adxf+4) b49==0 && b4D!=0 (open finished); original name unknown
 0x0067ECC8 memset   # EE-optimised newlib memset: a0 dst, a1 masked to byte and replicated (dsll 8/or), a2 count, 16-byte aligned fast path (show_asm.py 0x0067ECC8)
 # EE newlib/fdlibm, identified from disassembly (argument use, loop shape, constants); same C signatures on SH-4 newlib.
 0x0067E998 memchr   # a0 buf, a1 byte, a2 count; quad pxor/psubb scan, returns ptr or 0

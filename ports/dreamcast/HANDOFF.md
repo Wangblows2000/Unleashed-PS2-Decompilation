@@ -1,4 +1,4 @@
-# Handoff (2026-12-06, session 3)
+# Handoff (2026-12-07, session 4)
 
 Repo: `/home/wobbles/Desktop/unleashedps2/repo`, branch `dreamcast-port` (pushed). Game data: `~/Desktop/game` (complete, read-only).
 Tools: KOS `/opt/toolchains` (`. env.sh`), flycast-headless `~/Downloads/saturncast-linux-x64/flycast/` (`tools/run_flycast.sh <gdi|elf> [fields]`),
@@ -27,17 +27,20 @@ Kernel: full EE syscall table (dc_ps2kernel.c dispatcher + dc_ps2k_{intc,thread,
 Heaps: docs/MEMORY_HEAPS.md. The original heap table (12 heaps x 12 configs, 0x753F90) needs 0.3-10.7 MiB of fixed heaps;
 dc_heapcfg.c (`ld --wrap=func_000D61D0`) scales the selected config to the real block and logs `DC heapcfg`/`DC heap` lines.
 Block: 3 MiB + tail pages at boot (ELF .text 7.1 MB, 14,618 units). RAM is THE blocker for stages.
-Last stop (2026-12-07 05:00): boot passes SNDF init, SJX, PS2RNA (IOP heap via ORIGINAL sceSifInitIopHeap + dc_rpc_iop.c),
-DTX remote-SJ creates (TEMP-STUB handles), EE threads 2-5 start (CRI server threads, 64 KB canary-checked KOS stacks). After DTX fno 040a +
-`sceSifSetDma ... NOT delivered`, StartThread 6 (func 0x68D0A8, created by 0x68D110) leads to NONDETERMINISTIC failure: main resumes with
-garbage pc/pr (&thr[6], 0x300000/0x10000), executes .bss/.text garbage, or the whole system starves (no WD output). Suspects, in order:
-(1) translated-code stack overflow on EE thread stacks (frames >> EE frames; check `ps2k: thread N stack ... headroom` lines printed by the
-watchdog at 5 s / on fault - not yet seen because of the freeze; try 128 KB stacks from the PS2 heap), (2) remaining shared global state
-between the intc dispatcher thread and the token thread (dc_mips_argsp now saved/restored; dc_vu0_* and ps2_saved_irq are still shared),
-(3) newlib malloc exhaustion: the original heap-block grab (0x4FFE80 chain, decreasing malloc) leaves only 37 KiB of newlib heap.
-Fixed this session: decomp layout bug (src/game/force_bin.txt), MW aggregate-return ABI (tools/gccplugin/mwret.cc plugin; needs GMP
-headers, see Makefile), lui/addiu- and data-object-held function pointers linked (gamelink builds_in / data_addrs), psubb un-trapped,
-EE cache ops (dc_ps2libc.c), mislabelled sdk_map SIF entries 0x660D78/0x660698 (originals run now). Fault dump prints REGS/SPRAW/THD.
+Session 4 (2026-12-07) fixed, in boot order: `__ptmf_scall` hidden $t9 (dc_ptmf.c), MW 12-byte pmf layout (mwabi pmf pass),
+mips2c branch-likely delay-slot miscompile (678 sites), ADXF open-done/numread mapped native, sdr VoiceTrans status, MW virtual
+delete / explicit dtor slot calls (incl. templates), GCC-only new/delete forms (dc_cxxrt.c), decomp `.c` units compiled as C,
+vtable words of members linked under GCC names, MI secondary vtables, per-address closure scans, and the DC AFS texture
+replacement (original `.svr` restored: the original parser read `.DT` as SVR and overran the heap). See docs/COMPATIBILITY.md.
+Thread-6 corruption from session 3 was the ptmf $t9 bug (fixed).
+
+**Now:** the game main loop runs (per-frame `func_00501150` in the trace) and boot proceeds through texture-list setup.
+**RAM:** the original boot config needs STATIC 4.3 MiB + TEMP_SMALL 2 MiB + loaded files; the stock 16 MiB DC leaves a 4.6 MiB
+game block. Dev boots use flycast's 32 MiB RAM mod (`RAM32=1 tools/run_flycast.sh ...`, KOS detects it; psmem/heapcfg size
+from `_arch_mem_top`, original heap sizes when they fit). The shipped target stays stock 16 MiB: next RAM step is demand-paged
+game code (SH-4 MMU, code pages loaded from disc on ITLB miss, see "Code size" below) instead of a 6 MiB resident .text.
+Diagnostics: `make DIAG=1 gdi` adds dc_diag_cd.c wrappers (DiskReady, loader dumps, heap free validator) and the STATIC
+descriptor watch in dc_heapcfg.c.
 
 ## Code size (main RAM)
 - tools/argmask.py: whole-binary argument-register liveness; mips2c passes/declares only the live prefix (-19% on a 120-unit sample).
@@ -48,9 +51,10 @@ EE cache ops (dc_ps2libc.c), mislabelled sdk_map SIF entries 0x660D78/0x660698 (
   (link each overlay at its own address range, build-time) instead of linking it into the ELF.
 
 ## Next actions
-0. Resolve the thread-6 corruption above (stack canary report; bigger stacks; per-thread dc_vu0 / saved-irq state).
-1. DTX RPC 0x90000200 / PS2RNA: implement the IOP side natively (remote SJ = ring buffer in our RAM; PS2RNA voices -> AICA channels),
-   so SJUNI_CreateRmt succeeds; identify fnos from the CRI EE library (0x69xxxx-0x6Bxxxx) call sites.
-2. Continue boot to first frame through dc_gs_pvr (SVR loader hook: dc_gs_pvr_bind_dt, see dc_gs_pvr.h).
-3. Wire VU1 (Makefile stage + dc_ps2hw VIF hooks, see docs/VU1.md) once RAM allows; wire overlays (tools/overlays.py report).
-4. RAM: narrow virtual calls (argmask per-hierarchy unions), code overlays from disc.
+1. Boot in 32 MiB dev mode (`RAM32=1`), fix the next `GAME: MISSING` / computed-call / fault until the first GS frame reaches
+   dc_gs_pvr; check `build/run/last.png`.
+2. Demand-paged game code for stock 16 MiB (MMU ITLB/UTLB miss handler, read-only code pages from a disc image, LRU frames).
+3. Audio: ADXT (original) on native ADXF needs CRI-internal ADXF entry points (0x6A2E88, 0x6A14C0, 0x6A2778, 0x6A30C0,
+   0x6A34F8, 0x6A0048/0x6A0010, 0x6A1824); then SE path (sdr VoiceTrans -> AICA). Verify audible output (audio.wav).
+4. Overlays (ENM_DAY/ENM_NIGH/bosses) via tools/overlays.py once stages load.
+5. VU1 microcode wiring (docs/VU1.md).

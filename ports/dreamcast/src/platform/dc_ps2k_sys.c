@@ -82,7 +82,7 @@ static int is_self_elf(const char *p) {
 }
 
 static uint32_t sys_call(int n, int32_t num, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, int *ok) {
-    static int once_sif, once_iop, once_syscall, once_entry, once_tlb, once_cop, once_deci;
+    static int once_iop, once_syscall, once_entry, once_tlb, once_cop, once_deci;
     (void)t1;
     switch (n) {
     /* ---------------- reset / exit / exec ---------------- */
@@ -250,8 +250,16 @@ static uint32_t sys_call(int n, int32_t num, uint32_t a0, uint32_t a1, uint32_t 
                     * pending since SetDma delivers nothing) */
         return (uint32_t)-1;
     case 0x77:     /* sceSifSetDma(dmat, count) / isceSifSetDma: returns transfer id (0 = failure) */
-        once(&once_sif, "sceSifSetDma: no IOP, transfers NOT delivered", a0, a1);
         if (a1 == 0) return 0;
+        {   /* sound IOP side (DTR PCM rings, DTX packets) is native and synchronous: dc_rna.c */
+            extern int dc_rna_setdma(const uint32_t *, uint32_t);
+            static unsigned nlog;
+            if (!dc_rna_setdma((const uint32_t *)P(a0), a1) && nlog++ < 8) {
+                const uint32_t *d = (const uint32_t *)P(a0);
+                printf("ps2k: sceSifSetDma(%u desc) src %08lx dest %08lx size %#lx: no IOP consumer, NOT delivered\n", (unsigned)a1,
+                       (unsigned long)d[0], (unsigned long)d[1], (unsigned long)d[2]);
+            }
+        }
         { uint32_t id = sif_trid++; if (!sif_trid) sif_trid = 1; return id; }
     case 0x78:     /* sceSifSetDChain / isceSifSetDChain */
         return 0;

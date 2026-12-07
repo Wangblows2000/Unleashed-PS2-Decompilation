@@ -1,6 +1,7 @@
 #include "dc_psmem.h"
 #include "dc_disc.h"
 #include <arch/mmu.h>
+#include <arch/arch.h>
 #include <malloc.h>
 #include <string.h>
 #include <stdio.h>
@@ -9,6 +10,13 @@
 void *dc_psheap_mem;
 uint32_t dc_psheap_mb;       /* whole 1 MiB pages */
 uint32_t dc_psheap_tail;     /* extra 64 KiB pages after them */
+uintptr_t dc_psheap_phys_end; /* SH-4 address just past the last heap page backing (diagnostics) */
+/* Window page [0x600000,0x700000) holds the original MIPS .text (ends 0x6FF1E0, never executed or read on DC: code is
+ * AOT-translated) plus 3.5 KiB of data at [0x6FF200,0x700000). Only that 4 KiB is mapped (own backing); the 1 MiB
+ * of RAM behind the page becomes heap page 0 at PS2 0xA00000. A stray access to the text range is a TLB miss
+ * (identifiable fault), never silent corruption. */
+#define TEXT_PAGE_DATA 0x006FF000u
+static uint8_t text_page_data[0x1000] __attribute__((aligned(0x1000)));
 uint32_t dc_psheap_end(void) { return DC_PSMEM_HI + dc_psheap_mb * (1u << 20) + dc_psheap_tail * (1u << 16); }
 
 /* KOS heap left for platform code after the PS2 heap is carved out. Measured (WD line, 2026-12-07): ~300 KiB of
@@ -31,51 +39,56 @@ int dc_psmem_init(const char *disc_path) {
     {
         struct mallinfo mi = mallinfo();
         uintptr_t brk = (uintptr_t)sbrk(0);
-        uint32_t freeb = (uint32_t)(0x8D000000u - (brk | 0x80000000u)) + (uint32_t)mi.fordblks;
+        uint32_t freeb = (uint32_t)(_arch_mem_top - (brk | 0x80000000u)) + (uint32_t)mi.fordblks;   /* 16 or 32 MiB (KOS detects) */
         uint32_t avail = freeb > PSHEAP_RESERVE + size ? freeb - PSHEAP_RESERVE - size : 0;
         uint32_t n = avail / mb, t, tmax;
-        if (n > 16) n = 16;
+        /* UTLB bound: 3 views x (window pages + n + 1 heap pages) + 4 scratchpad pages <= UTLB_STATIC_MAX */
+        if (n > (UTLB_STATIC_MAX - 4) / 3 - size / mb - 1) n = (UTLB_STATIC_MAX - 4) / 3 - size / mb - 1;
         /* UTLB: 3 views x (window + heap pages) + 4 scratchpad pages */
-        tmax = (UTLB_STATIC_MAX - 4 - 3 * (size / mb + n)) / 3;
+        /* per view: 3 window 1 MiB pages + 1 4 KiB page (= size / mb) + n + 1 heap pages (+1 = reclaimed text page) */
+        tmax = (UTLB_STATIC_MAX - 4 - 3 * (size / mb + n + 1)) / 3;
         t = (avail - n * mb) >> 16;
         if (t > tmax) t = tmax;
         for (;;) {
             if ((mem = memalign(mb, size + n * mb + (t << 16)))) break;
-            if (t) t--; else if (n) { n--; t = (UTLB_STATIC_MAX - 4 - 3 * (size / mb + n)) / 3; if (t > 15) t = 15; } else break;
+            if (t) t--; else if (n) { n--; t = (UTLB_STATIC_MAX - 4 - 3 * (size / mb + n + 1)) / 3; if (t > 15) t = 15; } else break;
         }
         if (!mem) { printf("psmem: no memory for %u bytes\n", (unsigned)size); return -1; }
-        dc_psheap_mem = mem + size; dc_psheap_mb = n; dc_psheap_tail = t;
-        printf("psmem: heap %u MiB + %u x 64 KiB at PS2 %#x (free before %u KiB, reserve %u KiB)\n", (unsigned)n, (unsigned)t,
+        dc_psheap_mem = mem + size; dc_psheap_mb = n + 1; dc_psheap_tail = t;
+        dc_psheap_phys_end = (uintptr_t)mem + size + n * mb + (t << 16);
+        printf("psmem: heap %u MiB (1 reclaimed from the text page) + %u x 64 KiB at PS2 %#x (free before %u KiB, reserve %u KiB)\n", (unsigned)(n + 1), (unsigned)t,
                (unsigned)DC_PSMEM_HI, (unsigned)(freeb >> 10), (unsigned)(PSHEAP_RESERVE >> 10));
     }
     nsct = (f.size + 2047) / 2048;
     if (dc_disc_read(&f, 0, nsct, mem) != 0) { printf("psmem: read failed\n"); return -1; }
     memset(mem + f.size, 0, size - f.size);
+    memcpy(text_page_data, mem + (TEXT_PAGE_DATA - DC_PSMEM_LO), sizeof text_page_data);
+    memset(mem, 0, mb);   /* now heap page 0 */
     mmu_init_basic();
     /* Window + heap at the original addresses, plus the EE uncached (0x20000000|a) and uncached-accelerated
      * (0x30000000|a) views of the same pages: game code ORs those into pointers for DMA-coherent writes.
      * SH-4 operand cache index bits lie inside the 1 MiB page offset, so the aliases stay coherent. */
     {
         static const uint32_t views[3] = { 0, 0x20000000u, 0x30000000u };
-        uint32_t total = size / mb + dc_psheap_mb, v;
-        for (v = 0; v < 3; v++)
-            for (i = 0; i < total; i++) {
-                uintptr_t base = i < size / mb ? (uintptr_t)mem + i * mb : (uintptr_t)dc_psheap_mem + (i - size / mb) * mb;
-                uint32_t va = views[v] | (DC_PSMEM_LO + i * mb);
-                if (mmu_page_map_static(va, base & 0x1FFFFFFFu, PAGE_SIZE_1M, MMU_ALL_RDWR, true) != 0) {
-                    printf("psmem: map failed at %#x\n", (unsigned)va);
-                    return -1;
-                }
+        uint32_t v;
+        for (v = 0; v < 3; v++) {
+            for (i = 1; i < size / mb; i++)   /* window pages 1..3 (page 0 = text, reclaimed) */
+                if (mmu_page_map_static(views[v] | (DC_PSMEM_LO + i * mb), ((uintptr_t)mem + i * mb) & 0x1FFFFFFFu, PAGE_SIZE_1M, MMU_ALL_RDWR, true) != 0)
+                    goto fail;
+            if (mmu_page_map_static(views[v] | TEXT_PAGE_DATA, (uintptr_t)text_page_data & 0x1FFFFFFFu, PAGE_SIZE_4K, MMU_ALL_RDWR, true) != 0)
+                goto fail;
+            for (i = 0; i < dc_psheap_mb; i++) {   /* heap page 0 = reclaimed text-page RAM, then the allocated pages */
+                uintptr_t base = i == 0 ? (uintptr_t)mem : (uintptr_t)dc_psheap_mem + (i - 1) * mb;
+                if (mmu_page_map_static(views[v] | (DC_PSMEM_HI + i * mb), base & 0x1FFFFFFFu, PAGE_SIZE_1M, MMU_ALL_RDWR, true) != 0)
+                    goto fail;
             }
-        for (v = 0; v < 3; v++)
             for (i = 0; i < dc_psheap_tail; i++) {
-                uintptr_t base = (uintptr_t)dc_psheap_mem + dc_psheap_mb * mb + (i << 16);
-                uint32_t va = views[v] | (DC_PSMEM_HI + dc_psheap_mb * mb + (i << 16));
-                if (mmu_page_map_static(va, base & 0x1FFFFFFFu, PAGE_SIZE_64K, MMU_ALL_RDWR, true) != 0) {
-                    printf("psmem: map failed at %#x\n", (unsigned)va);
-                    return -1;
-                }
+                uintptr_t base = (uintptr_t)dc_psheap_mem + (dc_psheap_mb - 1) * mb + (i << 16);
+                if (mmu_page_map_static(views[v] | (DC_PSMEM_HI + dc_psheap_mb * mb + (i << 16)), base & 0x1FFFFFFFu, PAGE_SIZE_64K, MMU_ALL_RDWR, true) != 0)
+                    goto fail;
             }
+        }
+        if (0) { fail: printf("psmem: static TLB map failed\n"); return -1; }
     }
     {   /* EE scratchpad RAM (16 KiB at 0x70000000, CPU- and DMA-addressable): game packet code may build in it */
         static uint8_t spr[0x4000] __attribute__((aligned(0x4000)));
@@ -86,7 +99,7 @@ int dc_psmem_init(const char *disc_path) {
     }
     {   /* PS2 code pointers in the data (vtables etc.) -> SH-4 functions; table generated by tools/gamelink.py */
         extern const struct { uint32_t at; void (*fn)(void); } game_fnptr[];
-        for (i = 0; game_fnptr[i].at; i++) *(volatile uint32_t *)game_fnptr[i].at = (uint32_t)game_fnptr[i].fn;
+        for (i = 0; game_fnptr[i].at; i++) if (game_fnptr[i].at >= TEXT_PAGE_DATA) *(volatile uint32_t *)game_fnptr[i].at = (uint32_t)game_fnptr[i].fn;
         printf("psmem: %u code pointers patched\n", (unsigned)i);
     }
     printf("psmem: mapped %u KiB at %#x (phys %p)\n", (unsigned)(size >> 10), (unsigned)DC_PSMEM_LO, mem);

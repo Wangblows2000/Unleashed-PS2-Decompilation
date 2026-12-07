@@ -1,0 +1,7 @@
+#pragma once
+#include <stdint.h>
+void dc_stack_register(uintptr_t lo, uintptr_t hi, const char *name, int id, int fill);
+void dc_stack_unregister(uintptr_t lo);
+void dc_stack_guard_main(void);
+void dc_stack_report(void);
+void dc_stack_check(const char *where);

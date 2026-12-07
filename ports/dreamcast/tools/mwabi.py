@@ -17,6 +17,102 @@ import clang.cindex as ci
 ci.Config.set_library_file('/usr/lib/llvm-19/lib/libclang-19.so')
 K = ci.CursorKind
 
+# MWCC pointer-to-member-function ABI: 12 bytes {s32 this delta, s32 vtable offset (<0: non-virtual), u32 function or
+# vptr offset}, called through __ptmf_scall (0x0053A030). GCC's is 8 bytes {pfn, delta}, which changes the layout of
+# every class holding a pmf and makes pmf values written by GCC code unreadable by retained MIPS code (and vice
+# versa). Every declarator written as `R (C::*x)(A...)` becomes `__mwpmf<R (C::*)(A...)> x`: same 12-byte layout,
+# converted from GCC pmf constants (`&C::f`, non-virtual after rewrite 1 -> {delta, -1, f}), called via `o->*p`
+# with the original __ptmf_scall semantics (delta added to this, then direct or vtable call).
+PMF_PRELUDE = r'''extern "C" void *mips_resolve(unsigned int);
+template<class S> struct __mwpmf;
+template<class R, class... A> struct __mwpmf_bound {
+    void *s; unsigned t;
+    R operator()(A... a) const { return ((R (*)(void *, A...))mips_resolve(t))(s, a...); }
+};
+#define __MWPMF_BODY(Q) \
+    int d, v; unsigned f; \
+    __mwpmf() = default; \
+    __mwpmf(R (C::*p)(A...) Q) { struct G { unsigned p; int a; } g; __builtin_memcpy(&g, &p, sizeof g); \
+        if (!g.p) { d = 0; v = 0; f = 0; } else { d = g.a; v = -1; f = g.p; } } \
+    explicit operator bool() const { return (d | v | f) != 0; } \
+    friend bool operator==(const __mwpmf &x, const __mwpmf &y) { return x.d == y.d && x.v == y.v && x.f == y.f; } \
+    friend bool operator!=(const __mwpmf &x, const __mwpmf &y) { return !(x == y); } \
+    template<class O> friend __mwpmf_bound<R, A...> operator->*(O *o, const __mwpmf &p) { \
+        char *s = (char *)(void *)(C *)o + p.d; \
+        return {s, p.v < 0 ? p.f : *(unsigned *)(*(unsigned *)(s + p.f) + p.v)}; }
+template<class R, class C, class... A> struct __mwpmf<R (C::*)(A...)> { __MWPMF_BODY() };
+template<class R, class C, class... A> struct __mwpmf<R (C::*)(A...) const> { __MWPMF_BODY(const) };
+#undef __MWPMF_BODY
+'''
+QUALS = {'static', 'extern', 'const', 'volatile', 'typedef', 'inline', 'mutable', 'register'}
+
+# `delete p` with a template-dependent operand: MWCC dispatches through the destructor slot (flag 1) when T is
+# polymorphic. Expression SFINAE picks the class's __mw_dtor (emitted with the slot dispatchers) when present.
+DEL_PRELUDE = r'''template<class T> inline auto __mw_del_i(T *p, int) -> decltype(p->__mw_dtor(1), void()) { if (p) p->__mw_dtor(1); }
+template<class T> inline void __mw_del_i(T *p, long) { delete p; }
+template<class T> inline void __mw_delete(T *p) { __mw_del_i(p, 0); }
+'''
+
+def pmf_pass(tu, raw, in_file, edits, src):
+    TK = ci.TypeKind
+    def elem(t):
+        dims = ''
+        while t.kind in (TK.CONSTANTARRAY, TK.INCOMPLETEARRAY, TK.DEPENDENTSIZEDARRAY):
+            dims += f'[{t.element_count}]' if t.kind == TK.CONSTANTARRAY else '[]'; t = t.element_type
+        return t, dims
+    def is_pmf(t):
+        c = t.get_canonical()
+        return c.kind == TK.MEMBERPOINTER and c.get_pointee().get_canonical().kind in (TK.FUNCTIONPROTO, TK.FUNCTIONNOPROTO)
+    for c in tu.cursor.walk_preorder():
+        if not in_file(c): continue
+        if c.kind in (K.VAR_DECL, K.FIELD_DECL, K.PARM_DECL, K.TYPEDEF_DECL):
+            t = c.underlying_typedef_type if c.kind == K.TYPEDEF_DECL else c.type
+            et, dims = elem(t)
+            toks = list(c.get_tokens())
+            sp = [x.spelling for x in toks]
+            # only declarators written here (`R (C::*x)(...)`), not uses of a pmf typedef
+            star = next((i for i in range(len(sp) - 1) if sp[i] == '::' and sp[i + 1] == '*'), None)
+            if star is None or not is_pmf(et): continue
+            j = star
+            while j > 0 and sp[j] != '(': j -= 1
+            if j == 0: continue
+            k = j; depth = 0                     # end of the declarator parens
+            while k < len(sp):
+                depth += sp[k] == '('; depth -= sp[k] == ')'
+                if depth == 0: break
+                k += 1
+            k += 1                               # parameter list
+            if k >= len(sp) or sp[k] != '(': continue
+            depth = 0
+            while k < len(sp):
+                depth += sp[k] == '('; depth -= sp[k] == ')'
+                if depth == 0: break
+                k += 1
+            while k + 1 < len(sp) and sp[k + 1] in ('const', 'volatile'): k += 1
+            b = 0
+            while b < j and sp[b] in QUALS: b += 1
+            keep = ' '.join(sp[:b])
+            name = c.spelling if c.kind != K.PARM_DECL or c.spelling else ''
+            rep = f'__mwpmf<{et.spelling}> {name}{dims}'
+            if keep: edits.append((toks[0].extent.start.offset, toks[b].extent.start.offset, keep + ' '))
+            edits.append((toks[b].extent.start.offset, toks[k].extent.end.offset, rep))
+            if c.kind == K.VAR_DECL and c.storage_class == ci.StorageClass.STATIC or (c.kind == K.VAR_DECL and c.semantic_parent.kind == K.TRANSLATION_UNIT):
+                if any(ch.kind != K.TYPE_REF for ch in c.get_children()):
+                    print(f'mwabi: STATIC_PMF_INIT {c.spelling} at {src}:{c.location.line} (dynamic init: GCC .ctors are stripped)', file=sys.stderr)
+        elif c.kind == K.UNARY_OPERATOR:     # &C::vf of a (formerly) virtual method -> its slot dispatcher
+            ch = list(c.get_children())
+            if len(ch) == 1 and ch[0].kind == K.DECL_REF_EXPR and ch[0].referenced is not None \
+                    and ch[0].referenced.kind == K.CXX_METHOD and ch[0].referenced.is_virtual_method():
+                nt = [x for x in ch[0].get_tokens() if x.spelling == ch[0].referenced.spelling]
+                if nt: edits.append((nt[-1].extent.start.offset, nt[-1].extent.end.offset, '__mw_' + nt[-1].spelling))
+        elif c.kind == K.BINARY_OPERATOR:    # `x.*p` -> `(&(x))->*p` (.* cannot be overloaded)
+            ch = list(c.get_children())
+            if len(ch) != 2: continue
+            op = [x for x in c.get_tokens() if x.extent.start.offset >= ch[0].extent.end.offset and x.extent.end.offset <= ch[1].extent.start.offset]
+            if op and op[0].spelling == '.*':
+                edits.append((ch[0].extent.start.offset, ch[0].extent.start.offset, '(&('))
+                edits.append((op[0].extent.start.offset, op[0].extent.end.offset, '))->*'))
+
 def main():
     src, dst, defs = sys.argv[1], sys.argv[2], [a for a in sys.argv[3:] if not a.startswith('--vtables=')]
     vt = {}
@@ -89,6 +185,11 @@ def main():
                 chk = (f'void *__f = ((void**){d["vp"]})[{2 + n}]; '
                        f'if (!__f) dc_mw_null_slot(this, (const void*){d["vp"]}, {n}, "{m.spelling}"); ')
                 disp.append(f'{rt} __mw_{m.spelling}({params}) {{ {chk}return {call}; }} ')
+            if ('~', '') in d['slots']:   # slot call for `delete` / explicit dtor in templates (__mw_delete below)
+                n = d['slots'].index(('~', ''))
+                disp.append(f'void __mw_dtor(int __fl) {{ void *__f = ((void**){d["vp"]})[{2 + n}]; '
+                            f'if (!__f) dc_mw_null_slot(this, (const void*){d["vp"]}, {n}, "~"); '
+                            f'((void *(*)(void *, int))__f)((void *)this, __fl); }} ')
             end = c.extent.end.offset - 1  # before '}'
             while raw[end:end + 1] != b'}': end -= 1
             edits.append((end, end, ' ' + ''.join(disp)))
@@ -118,10 +219,59 @@ def main():
             p = c.referenced.semantic_parent
             if p is not None and info(p)['slots'] is not None:
                 print(f'mwabi: NEEDS_VTABLE {p.spelling} at {src}:{c.location.line}', file=sys.stderr)
+    # `delete p` where p's class has a (formerly) virtual destructor: MWCC calls the destructor's vtable slot with
+    # flag 1 (deleting: destroys the DYNAMIC type and frees through the game operator delete). GCC would call the
+    # static type's D1 non-virtually after rewrite 1, so the expression becomes that slot call.
+    for c in tu.cursor.walk_preorder():
+        if not in_file(c) or c.kind != K.CXX_DELETE_EXPR: continue
+        toks = [t.spelling for t in c.get_tokens()]
+        if len(toks) > 1 and toks[1] == '[': continue          # delete[]: not polymorphic in MWCC either
+        ch = list(c.get_children())
+        if not ch: continue
+        pt = ch[0].type.get_canonical().get_pointee()
+        decl = pt.get_declaration()
+        if decl is None or decl.kind not in (K.CLASS_DECL, K.STRUCT_DECL):
+            # dependent operand (delete inside a template): resolved per instantiation by __mw_delete, which uses the
+            # class's __mw_dtor slot call when it has one and a plain delete otherwise
+            if pt.kind == ci.TypeKind.UNEXPOSED or (decl is not None and decl.kind == K.TEMPLATE_TYPE_PARAMETER):
+                e = raw[ch[0].extent.start.offset:ch[0].extent.end.offset].decode()
+                edits.append((c.extent.start.offset, c.extent.end.offset, f'__mw_delete({e})'))
+            continue
+        d = info(decl)
+        if not d['slots'] or ('~', '') not in d['slots']: continue
+        n = d['slots'].index(('~', ''))
+        e = raw[ch[0].extent.start.offset:ch[0].extent.end.offset].decode()
+        edits.append((c.extent.start.offset, c.extent.end.offset,
+                      f'({{ auto __dp = ({e}); if (__dp) {{ void *__f = ((void **)__dp->__mwvp)[{2 + n}]; '
+                      f'if (!__f) dc_mw_null_slot(__dp, __dp->__mwvp, {n}, "~"); '
+                      f'((void *(*)(void *, int))__f)((void *)__dp, 1); }} }})'))
+    # explicit `p->~T()` / `o.~T()` of a (formerly) virtual destructor: MWCC calls the slot with flag -1 (destroy only;
+    # verified at 0x0050A108 `addiu $a1, $zero, -1` before the slot jalr)
+    for c in tu.cursor.walk_preorder():
+        if not in_file(c) or c.kind != K.CALL_EXPR or c.referenced is None or c.referenced.kind != K.DESTRUCTOR: continue
+        ch = list(c.get_children())
+        if not ch or ch[0].kind != K.MEMBER_REF_EXPR: continue
+        mtoks = [t.spelling for t in ch[0].get_tokens()]
+        if any(t == '::' for t in mtoks): continue                  # qualified: non-virtual in MWCC too
+        d = info(c.referenced.semantic_parent)
+        if not d['slots'] or ('~', '') not in d['slots']: continue
+        n = d['slots'].index(('~', ''))
+        base = list(ch[0].get_children())
+        if not base: continue
+        bt = raw[base[0].extent.start.offset:base[0].extent.end.offset].decode()
+        arrow = '->' in mtoks
+        obj = f'({bt})' if arrow else f'(&({bt}))'
+        edits.append((c.extent.start.offset, c.extent.end.offset,
+                      f'({{ auto __dp = {obj}; void *__f = ((void **)__dp->__mwvp)[{2 + n}]; '
+                      f'if (!__f) dc_mw_null_slot(__dp, __dp->__mwvp, {n}, "~"); '
+                      f'((void *(*)(void *, int))__f)((void *)__dp, -1); }})'))
+    pmf_pass(tu, raw, in_file, edits, src)
     out = bytearray(raw)
     for s, e, r in sorted(set(edits), key=lambda x: (x[0], x[1]), reverse=True):
         out[s:e] = r.encode()
-    if b'dc_mw_null_slot(this' in out:   # slot dispatchers report empty slots (dc_mips_rt.c)
+    if any(r.startswith('__mwpmf<') for _, _, r in edits): out[0:0] = PMF_PRELUDE.encode()   # after offset edits
+    if any(r.startswith('__mw_delete(') for _, _, r in edits): out[0:0] = DEL_PRELUDE.encode()
+    if b'dc_mw_null_slot(' in out and b'void dc_mw_null_slot' not in out:   # slot dispatchers report empty slots (dc_mips_rt.c)
         out[0:0] = b'extern "C" void dc_mw_null_slot(const void *, const void *, int, const char *);\n'
     open(dst, 'wb').write(bytes(out))
 

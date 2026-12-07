@@ -43,4 +43,5 @@ int32_t ADXF_Tell(ADXF adxf);
 int32_t ADXF_GetFsizeSct(ADXF adxf);
 int32_t ADXF_GetFsizeByte(ADXF adxf);
 int32_t ADXF_GetNumReadSct(ADXF adxf);
+int32_t ADXF_DcIsOpenDone(ADXF adxf);   /* 0x6A16B8 */
 #endif

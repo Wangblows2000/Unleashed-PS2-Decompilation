@@ -35,7 +35,9 @@ extern const struct { uint32_t ps2; void (*fn)(void); } game_funcs[];
 extern const unsigned game_funcs_count;
 void dc_trace_dump(void);
 void dc_emit(const char *s);
+void dc_stack_quick(uint32_t where_pc);
 void *mips_resolve(uint32_t addr) {
+    dc_stack_quick(addr);
     if (addr == 0) {   /* jalr through a null pointer (unset callback / empty vtable slot): report, never jump to 0 */
         dc_trace_dump();
         char b[64]; snprintf(b, sizeof b, "GAME: null computed call (caller %p)\n", __builtin_return_address(0)); dc_emit(b);
@@ -75,6 +77,7 @@ static void *wd_thread(void *p) {
     (void)p;
     for (int n = 0; n < 120; n++) {
         thd_sleep(1000);
+        { extern void dc_stack_check(const char *); dc_stack_check("watchdog"); }
         struct mallinfo mi = mallinfo();   /* KOS heap: in use / free (arena + untouched top) -> sizes the psmem reserve */
         uint32_t top = (uint32_t)(0x8D000000u - ((uintptr_t)sbrk(0) | 0x80000000u));
         printf("WD: main pc %08lx pr %08lx kos heap used %u KiB free %u KiB\n", (unsigned long)wd_target->context.pc,
@@ -90,7 +93,7 @@ static void *wd_thread(void *p) {
                 if (w > 0x8C010000u && w < 0x8C010000u + (8u << 20) && !(w & 1)) { m += snprintf(b + m, sizeof b - m, " %08lx", (unsigned long)w); n++; }
             }
             printf("%s\n", b);
-            if (n == 5 || n == 20) { thd_each(wd_thd_cb, 0); extern void dc_ps2k_stack_report(void); dc_ps2k_stack_report(); }
+            if (n == 5 || n == 20) { thd_each(wd_thd_cb, 0); extern void dc_ps2k_stack_report(void); dc_ps2k_stack_report(); extern void dc_rna_stats(void); dc_rna_stats(); extern void dc_sifrpc_stats(void); dc_sifrpc_stats(); }
             if (n == 6 || n == 21) {   /* loop body: distinct main pc/pr over 16 samples 5 ms apart + raw stack */
                 uint32_t pcs[16], prs[16]; int np = 0;
                 for (int k = 0; k < 16; k++) {
@@ -167,6 +170,18 @@ static void dc_fault_hook(irq_t code, irq_context_t *ctx, void *data) {
         for (int k = 0; k < 16; k++) m += snprintf(b + m, sizeof b - m, " %08lx", (unsigned long)sp[k]);
         snprintf(b + m, sizeof b - m, "\n"); dbgio_write_str(b);
         snprintf(b, sizeof b, "THD: %s\n", thd_get_current() ? thd_get_current()->label : "?"); dbgio_write_str(b);
+        {   /* code addresses stored on the stack around sp (saved pr chain, even when sp/frame are corrupted) */
+            extern char tlo[] __asm__("_start"), thi[] __asm__("_etext");
+            static char sb[1400]; int sm;
+            const uint32_t *q = (const uint32_t *)((ctx->r[15] & ~3u) - 0x100), *qe = q + 0x200;
+            sm = snprintf(sb, sizeof sb, "STKCODE:");
+            for (; q < qe; q++) {
+                if ((uintptr_t)q < 0x8C010000u || (uintptr_t)q >= 0x8D000000u) continue;
+                if (*q >= (uintptr_t)tlo && *q < (uintptr_t)thi && sm < (int)sizeof sb - 24)
+                    sm += snprintf(sb + sm, sizeof sb - sm, " %08lx@%04lx", (unsigned long)*q, (unsigned long)((uintptr_t)q & 0xFFFF));
+            }
+            snprintf(sb + sm, sizeof sb - sm, "\n"); dbgio_write_str(sb);
+        }
         /* code bytes before/at the fault pc (compare with the ELF: corrupted .text?) */
         const uint32_t *cp = (const uint32_t *)((ctx->pc & ~3u) - 32);
         if ((uintptr_t)cp >= 0x8C010000u && (uintptr_t)cp < 0x8D000000u) {

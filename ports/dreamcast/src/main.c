@@ -50,7 +50,7 @@ int main(int argc, char **argv) {
         /* Original game main (asm fallback 0x004FF610, translated by tools/mips2c.py). */
         extern unsigned func_004FF610(void);
         printf("UNLEASHED-DC: entering original main\n");
-        { extern void dc_watchdog_start(void); extern void dc_fault_hook_install(void); dc_watchdog_start(); dc_fault_hook_install(); }
+        { extern void dc_watchdog_start(void); extern void dc_fault_hook_install(void); dc_watchdog_start(); dc_fault_hook_install(); extern void dc_stack_guard_main(void); dc_stack_guard_main(); }
         func_004FF610();
         printf("UNLEASHED-DC: original main returned\n");
     }

@@ -16,6 +16,7 @@
  * Nothing here reaches the AICA yet: the protocols carry SPU2 voice/bank commands, not stream commands, so
  * every command is a TEMP-STUB that accepts the call, replies success and leaves device state idle. */
 #include "dc_sifrpc.h"
+#include "dc_rna.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -40,11 +41,14 @@ static void zero_reply(void *recv, uint32_t rsize) {
     if (recv && rsize) memset(recv, 0, rsize > 0x1000 ? 0x1000 : rsize);
 }
 
-/* sceSdRemote: every command reports success; BlockTrans/VoiceTrans status polls read 0 = transfer finished. */
+/* sceSdRemote: every command reports success. rSdVoiceTransStatus (0x80F0) / rSdBlockTransStatus (0x8100) in CHECK
+ * mode return 1 = transfer finished (libsd); the client at 0x698B34 loops until it reads 1. The SPU2 transfer itself
+ * is not performed (TEMP-STUB: SE voice data is not yet routed to AICA). */
 static void sdr_rpc(uint32_t fno, void *send, uint32_t ssize, void *recv, uint32_t rsize) {
     (void)send; (void)ssize;
     once(SDR_ID, fno & 0xFFF0u, "fno");
     zero_reply(recv, rsize);
+    if (((fno & 0xFFF0u) == 0x80F0u || (fno & 0xFFF0u) == 0x8100u) && recv && rsize >= 4) ((uint32_t *)recv)[0] = 1;
 }
 
 /* SNDF: fno high byte = command, low byte = voice index for the 0x700/0x800/0xA00 family. */
@@ -65,7 +69,7 @@ static void sfsv_rpc(uint32_t fno, void *send, uint32_t ssize, void *recv, uint3
 /* DTX: handles are opaque non-zero tokens the EE echoes back in later ops. */
 static void dtx_rpc(uint32_t fno, void *send, uint32_t ssize, void *recv, uint32_t rsize) {
     static uint32_t next_handle = 1;
-    (void)send; (void)ssize;
+    if (dc_rna_rpc(fno, (const uint32_t *)send, ssize, (uint32_t *)recv, rsize)) return;   /* native (dc_rna.c) */
     once(DTX_ID, fno, "fno");
     zero_reply(recv, rsize);
     /* creates that reply a handle the EE checks / stores: channel (2), op 0 (create), ops 0x20-0x22 = SJUNI/SJRMT

@@ -1,3 +1,4 @@
+#include "dc_stackguard.h"
 /* PS2 EE kernel services for translated/retained game code, implemented on KallistiOS.
  *
  * Translated code reaches here from MIPS `syscall` (v1 = number; negative numbers are the interrupt-context
@@ -23,6 +24,7 @@ void dc_ps2k_fatal(const char *what, int num) {
 }
 
 uint32_t ps2_syscall(int32_t num, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0) {
+    dc_stack_check("syscall");
     int n = num < 0 ? -num : num;
     uint32_t a[6] = { a0, a1, a2, a3, t0, 0 }, r;
     if (dc_ps2k_intc(n, num, a, &r) || dc_ps2k_thread(n, num, a, &r) || dc_ps2k_sys(n, num, a, &r)) return r;

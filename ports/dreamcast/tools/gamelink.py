@@ -12,12 +12,13 @@ BIN2ASM = os.environ.get('GAMELINK_BIN2ASM', '1') == '1'
 VTCSV = os.path.join(PORT, 'src', 'game', 'mw_vtables.csv')
 ARGMASK = os.path.join(PORT, 'build', 'game', 'argmask.txt')
 # Bump when compile flags / objcopy post-processing / source transforms change: all cached objects rebuild.
-OBJ_RECIPE = '2026-12-06.2'   # .2: hw register rewrite, sync barrier, __int128
+OBJ_RECIPE = '2026-12-07.2'   # .2: -fno-optimize-sibling-calls (sibcalls wrote callers' unreserved stack-arg area: docs/COMPATIBILITY.md), .1: -Os (RAM: -18% translated code; 16 KiB I-cache), .2 06: hw register rewrite, sync barrier, __int128
 JOBS = int(os.environ.get('GAMELINK_JOBS', '6'))   # parallel compile workers
 CXX = os.environ.get('KOS_CCPLUS', 'kos-c++')
 MWRET = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build', 'mwret.so')
-FLAGS = ['-c', '-O2', '-fno-exceptions', '-fno-rtti', '-fno-strict-aliasing', '-w', '-I' + os.path.join(REPO, 'include')]
+FLAGS = ['-c', '-Os', '-fno-optimize-sibling-calls', '-fno-exceptions', '-fno-rtti', '-fno-strict-aliasing', '-w', '-I' + os.path.join(REPO, 'include')]
 MARK_RE = re.compile(r'^/\* SLUS_218\.46 0x([0-9A-F]{8})', re.M)
+TEXT_LO, TEXT_END = 0x000D0000, 0x006FF200   # original MIPS .text [0xD0000, 0x6FF1E0): words there are code
 ADDR_RE = re.compile(r'_([0-9A-F]{8})\.(cpp|c)$')
 
 def index():
@@ -45,6 +46,8 @@ def addr_of(sym, names):
     m = re.match(r'^(?:func|sym)_([0-9A-F]{8})$', sym)
     return int(m.group(1), 16) if m else names.get(sym)
 
+PMF_RE = re.compile(r'\w\s*::\s*\*')   # pointer-to-member declarator -> mwabi (MW 12-byte pmf layout)
+
 def compile_one(path, inst, addr=None):
     rel = os.path.relpath(path, SRC) if path.startswith(SRC) else os.path.relpath(path, OUT); tag = '' if inst is None else f'.{inst}'
     obj = os.path.join(OUT, 'obj', rel + tag + '.o')
@@ -53,7 +56,7 @@ def compile_one(path, inst, addr=None):
     deps = [path]
     txt0 = open(path, errors='replace').read()
     if '/asm/' in path or re.search(r'^extern "C" asm ', txt0, re.M): deps += [os.path.join(HERE, 'mips2c.py'), ARGMASK]
-    elif 'virtual' in txt0: deps += [os.path.join(HERE, 'mwabi.py'), VTCSV]
+    elif 'virtual' in txt0 or PMF_RE.search(txt0): deps += [os.path.join(HERE, 'mwabi.py'), VTCSV]
     if not ('/asm/' in path or re.search(r'^extern "C" asm ', txt0, re.M)): deps += [MWRET]
     if not os.path.exists(obj) or os.path.getmtime(obj) < max(os.path.getmtime(d) for d in deps if os.path.exists(d)):
         os.makedirs(os.path.dirname(obj), exist_ok=True)
@@ -67,7 +70,7 @@ def compile_one(path, inst, addr=None):
             if os.path.exists(obj) and os.path.exists(src) and open(src, 'rb').read() == open(src + '.new', 'rb').read():
                 os.remove(src + '.new'); os.utime(obj); return obj, None
             os.replace(src + '.new', src)
-        elif 'virtual' in open(path, errors='replace').read():   # MWCC C++ ABI rewrite (tools/mwabi.py)
+        elif 'virtual' in txt0 or PMF_RE.search(txt0):   # MWCC C++ ABI rewrite incl. 12-byte pmfs (tools/mwabi.py)
             src = os.path.join(OUT, 'mwabi', rel.replace('.cpp', tag + '.cpp'))
             os.makedirs(os.path.dirname(src), exist_ok=True)
             r = subprocess.run([os.path.expanduser('~/src/venv/bin/python'), os.path.join(HERE, 'mwabi.py'), path, src] + defs + [f'--vtables={VTCSV}'] * os.path.exists(VTCSV),
@@ -97,7 +100,8 @@ def compile_one(path, inst, addr=None):
             open(src2, 'w').write(txt); src = src2
         # decomp C/C++: MW aggregate-return ABI (hidden result pointer = first argument; tools/gccplugin/mwret.cc)
         abi = [] if '/mips2c/' in src else ['-fpcc-struct-return', '-fplugin=' + MWRET]
-        r = subprocess.run([CXX] + FLAGS + abi + defs + [src, '-o', obj], capture_output=True, text=True)
+        lang = ['-x', 'c'] if src.endswith('.c') else []   # decomp C units keep C linkage (g++ would mangle them)
+        r = subprocess.run([CXX] + FLAGS + abi + defs + lang + [src, '-o', obj], capture_output=True, text=True)
         if r.returncode:
             el = [l for l in r.stderr.splitlines() if 'error:' in l]
             return None, (el[0].split('error:', 1)[1].strip() if el else (r.stderr.strip().splitlines() or ['error'])[-1])
@@ -133,19 +137,19 @@ def nm(obj, flag):
 HW_T = {'u8': 8, 's8': 8, 'u16': 16, 's16': 16, 'u32': 32, 's32': 32, 'int': 32, 'unsigned int': 32, 'unsigned': 32,
         'u64': 64, 's64': 64, 'long long': 64, 'unsigned long long': 64}
 HW_P = (r'\*\s*\(\s*(?:volatile\s+)?(u8|s8|u16|s16|u32|s32|u64|s64|unsigned long long|long long|unsigned int|unsigned|int)'
-        r'\s*(?:volatile\s*)?\*\s*\)\s*\(?\s*(0x1[0-2][0-9A-Fa-f]{6})[uUlL]*\s*\)?')
+        r'\s*(?:volatile\s*)?\*\s*\)\s*\(?\s*(0x1[0-2][0-9A-Fa-f]{6}|D_1[0-2][0-9A-F]{6})[uUlL]*\s*\)?')   # literal or D_ symbol
 def hw_rewrite(txt):
     """Decomp C accesses to literal PS2 hardware addresses -> native device layer calls (dc_ps2hw.c), at build time."""
     if not re.search(HW_P, txt): return txt, 0
     n = [0]
     def asg(m):
-        n[0] += 1; w = HW_T[m.group(1)]; a = m.group(2); op = m.group(3); e = m.group(4)
+        n[0] += 1; w = HW_T[m.group(1)]; a = m.group(2).replace('D_', '0x'); op = m.group(3); e = m.group(4)
         if op == '=': return f'dc_hw_w{w}({a}u, (unsigned long long)({e}));'
         return f'dc_hw_w{w}({a}u, (unsigned long long)(dc_hw_r{w}({a}u) {op[0]} ({e})));'
     txt = re.sub(HW_P + r'\s*(\|=|&=|\^=|=)(?!=)\s*([^;]+);', asg, txt)
     def rd(m):
         n[0] += 1; w = HW_T[m.group(1)]; t = m.group(1)
-        return f'(({t})dc_hw_r{w}({m.group(2)}u))'
+        return f'(({t})dc_hw_r{w}({m.group(2).replace("D_", "0x")}u))'
     txt = re.sub(HW_P, rd, txt)
     decl = ('extern "C" { void dc_hw_w8(unsigned, unsigned long long); void dc_hw_w16(unsigned, unsigned long long); '
             'void dc_hw_w32(unsigned, unsigned long long); void dc_hw_w64(unsigned, unsigned long long); '
@@ -166,6 +170,20 @@ def obj_words(obj):
                 out.add(struct.unpack_from('<I', d, o)[0])
     return out
 
+def mw_slots(img, a):
+    """Slot function addresses of the MW vtable at a ({rtti, 0, slot0, ...}), followed by the secondary vtables MWCC
+    emits right after it for multiple inheritance ({same rtti, negative this-offset, slots...}, e.g. CSDLIB::CScene
+    0x00851FB0 -> 0x00851FC0): virtual calls through a base-class pointer use those slots."""
+    import struct
+    W = lambda x: struct.unpack_from('<I', img, x - 0x00600000)[0]
+    ok = lambda x: 0x00600000 <= x and x + 4 <= 0x00600000 + len(img)
+    if not ok(a + 4): return []
+    rtti = W(a); o = a + 8; sl = []
+    while True:
+        while ok(o) and is_code(W(o)): sl.append(W(o)); o += 4
+        if rtti and ok(o + 8) and W(o) == rtti and W(o + 4) >= 0xFFFF0000 and is_code(W(o + 8)): o += 8; continue
+        return sl
+
 def vtable_slots(img, inv):
     """MW vtables (src/game/mw_vtables.csv) -> {vtable address: [slot function addresses]}: slot N at +8+4N,
     slots run while the word is a known function start."""
@@ -175,12 +193,8 @@ def vtable_slots(img, inv):
     for l in open(VTCSV).read().splitlines()[1:]:
         v = l.rsplit(',', 1)[1]
         if not v.startswith('0x'): continue   # CONFLICT: ambiguous recovery, skip
-        a = int(v, 16); sl = []; o = a + 8
-        while 0x00600000 <= o < 0x00600000 + len(img) - 3:
-            w = struct.unpack_from('<I', img, o - 0x00600000)[0]
-            if not is_code(w): break
-            sl.append(w); o += 4
-        vt[a] = sl
+        a = int(v, 16)
+        vt[a] = mw_slots(img, a)
     return vt
 
 def mips_vtables(elf, inv_sorted, img, a, cache):
@@ -205,11 +219,9 @@ def mips_vtables(elf, inv_sorted, img, a, cache):
     for c in sorted(consts):
         if not (0x00600000 <= c and c + 12 <= 0x00600000 + len(img)) or c & 3: continue
         r = W(c)
-        if W(c + 4) != 0 or not is_code(W(c + 8)): continue
+        if not (W(c + 4) == 0 or W(c + 4) >= 0xFFFF0000) or not is_code(W(c + 8)): continue   # 0 or MI this-offset
         if r and not (0x00600000 <= r < 0x00A00000): continue
-        o = c + 8; sl = []
-        while o + 4 <= 0x00600000 + len(img) and is_code(W(o)): sl.append(W(o)); o += 4
-        out.append((c, sl))
+        out.append((c, mw_slots(img, c)))
     cache[a] = out
     return out
 
@@ -324,7 +336,7 @@ def main(roots):
         if r.returncode: raise SystemExit('argmask failed')
         open(kf, 'w').write(key)
     os.environ['MIPS2C_MASKS'] = ARGMASK
-    vtabs = vtable_slots(img, inv); vt_done = set(); inv_sorted = sorted(inv); mvt_cache = {}
+    vtabs = vtable_slots(img, inv); vt_done = set(); inv_sorted = sorted(inv); mvt_cache = {}; scanned = set()
     want = list(roots); seen = set(); objs = []; addr_sym = {}; done_src = set(); defined = set(); undef = set(); fails = []; aliases = {}; mwref = {}; defmw = {}
     # Parallel build: the closure walk below stays serial (deterministic link order and duplicate handling);
     # a pool compiles the units of pending symbols ahead of it. Each unit is built once (futures keyed by unit).
@@ -392,8 +404,11 @@ def main(roots):
                 mo = re.search(r'N\d+CO_([0-9A-F]{8})_([0-9A-F]{8})(C[12]|D[012])E', s)   # CO_<ctor>_<dtor>
                 if mo and cv: a = int(mo.group(1 if mo.group(3)[0] == 'C' else 2), 16); mwref[s] = (a, cv[1])
                 elif m and cv: a = int(m.group(1), 16); mwref[s] = (a, cv[1])
+                elif m and 'func_' in m.group(0):   # const / substitution forms mwmangle does not parse: still a method
+                    a = int(m.group(1), 16); mwref[s] = (a, 'method')
         if a is None: continue
         if a in sdk: aliases[s] = sdk[a]; continue
+        failed_now = False
         for path, inst in srcs_for(a):
             if (path, inst) in done_src: continue
             done_src.add((path, inst))
@@ -405,30 +420,12 @@ def main(roots):
                 fails.append((s, os.path.relpath(path, REPO), err + ' [-> bin2asm fallback]'))
                 path, inst = gen_path(a), None; done_src.add((path, inst))
                 obj, err = unit(path, inst, a).result()
-            if not obj: fails.append((s, os.path.relpath(path, REPO), err)); continue
+            if not obj: fails.append((s, os.path.relpath(path, REPO), err)); failed_now = True; continue
             dd = nm(obj, '--defined-only')
             dup = sorted(x for x in (dd & defined) & tsyms(obj) if not x.startswith('_Z'))
             if dup:   # same function also defined by an earlier unit (family copy / bin2asm): first one wins
                 subprocess.run(['sh-elf-objcopy'] + [f'--weaken-symbol=_{x}' for x in dup] + [obj])
             objs.append(obj); defined |= dd
-            for v in builds_in.get(a, ()): want.append(f'func_{v:08X}')   # lui/addiu-built fn pointers (runtime calls)
-            # function pointers stored in the data objects this function addresses (hook fields, callback structs):
-            # exact inventory starts within 32 bytes of each address it forms (library targets)
-            for c in data_addrs(elf, inv_sorted2, a, dref_cache):
-                # whole function tables (runs of >= 2 consecutive library function starts, e.g. CRI SJ interface
-                # 0x7A099C) at or up to 256 bytes after the formed address, or containing it
-                k = bisect.bisect_right(run_lo, c + 0x100) - 1
-                while k >= 0 and run_hi[k] > c - 4 and run_lo[k] >= c - 0x1000:
-                    if run_lo[k] <= c + 0x100 and run_hi[k] > c:
-                        for o in range(run_lo[k], run_hi[k], 4):
-                            want.append(f'func_{struct.unpack_from("<I", img, o - 0x00600000)[0]:08X}')
-                    k -= 1
-                for o in range(c & ~3, (c & ~3) + 32, 4):
-                    if 0x00600000 <= o < 0x00600000 + len(img) - 3:
-                        w = struct.unpack_from('<I', img, o - 0x00600000)[0]
-                        # library range only (CRI/newlib/SDK hook structs); game-side pointers are vtables (linked
-                        # with their classes) - following them all costs ~2 MB of code the RAM budget cannot hold
-                        if w >= 0x00640000 and w in inv_set2 and w not in sdk: want.append(f'func_{w:08X}')
             if s in dd: addr_sym[a] = s
             elif inst is not None or ADDR_RE.search(path):   # one-function unit defining a differently named symbol
                 ts = sorted(x for x in tsyms(obj) if not x.startswith('_Z'))
@@ -454,10 +451,34 @@ def main(roots):
             for u in nm(obj, '-u'):
                 undef.add(u)
                 if not u.startswith('D_'): want.append(u)
+                elif TEXT_LO <= int(u[2:], 16) < TEXT_END:   # D_<code address>: a function pointer (decomp templates)
+                    want.append(f'func_{u[2:]}')
             # a linked function that references a vtable (ctor/dtor vptr store) makes its virtual slots reachable:
             # link them so the vtable words get patched to SH-4 code (virtual calls go straight through the slot)
             for w in obj_words(obj) & (set(vtabs) - vt_done):
                 vt_done.add(w); want += [f'func_{x:08X}' for x in vtabs[w]]
+        # per-ADDRESS scans of the original code (not per unit: a family file defining several addresses is
+        # compiled once, but each address forms its own constants / vtable stores)
+        if a not in scanned and not failed_now:
+            scanned.add(a)
+            for v in builds_in.get(a, ()): want.append(f'func_{v:08X}')   # lui/addiu-built fn pointers (runtime calls)
+            # function pointers stored in the data objects this function addresses (hook fields, callback structs):
+            # exact inventory starts within 32 bytes of each address it forms (library targets)
+            for c in data_addrs(elf, inv_sorted2, a, dref_cache):
+                # whole function tables (runs of >= 2 consecutive library function starts, e.g. CRI SJ interface
+                # 0x7A099C) at or up to 256 bytes after the formed address, or containing it
+                k = bisect.bisect_right(run_lo, c + 0x100) - 1
+                while k >= 0 and run_hi[k] > c - 4 and run_lo[k] >= c - 0x1000:
+                    if run_lo[k] <= c + 0x100 and run_hi[k] > c:
+                        for o in range(run_lo[k], run_hi[k], 4):
+                            want.append(f'func_{struct.unpack_from("<I", img, o - 0x00600000)[0]:08X}')
+                    k -= 1
+                for o in range(c & ~3, (c & ~3) + 32, 4):
+                    if 0x00600000 <= o < 0x00600000 + len(img) - 3:
+                        w = struct.unpack_from('<I', img, o - 0x00600000)[0]
+                        # library range only (CRI/newlib/SDK hook structs); game-side pointers are vtables (linked
+                        # with their classes) - following them all costs ~2 MB of code the RAM budget cannot hold
+                        if w >= 0x00640000 and w in inv_set2 and w not in sdk: want.append(f'func_{w:08X}')
             for w, sl in mips_vtables(elf, inv_sorted, img, a, mvt_cache):   # same, from the original code's constants
                 if w not in vt_done: vt_done.add(w); want += [f'func_{x:08X}' for x in sl]
     undef |= {r for r in roots if r.startswith('func_')}   # unresolved roots get trap stubs (and fnptr patches)
@@ -487,13 +508,38 @@ def main(roots):
         x, kind = defmw[a]
         if kind == 'method': aliases[u] = x
         else: cwrap.append((u, x, kind))
+    # vtable / callback words in the data window must reach the member with the MW calling convention: a member
+    # linked only under its GCC name (no C-name unit) gets a func_ADDR entry (ctor returns this, dtor takes the MW
+    # flag); C-name wrappers above serve their own address. Without this the word keeps its MIPS address.
+    data_words = set(struct.unpack_from(f'<{(len(img) - (TEXT_END - 0x00600000)) // 4}I', img, TEXT_END - 0x00600000))
+    for u, x, kind in cwrap:
+        au = addr_of(u, names)
+        if au is not None: addr_sym.setdefault(au, u)
+    for a, (x, kind) in sorted(defmw.items()):
+        if a in addr_sym or a not in data_words or kind == 'dtor0': continue   # D0 already deletes: no MW flag form
+        if kind == 'method': addr_sym[a] = x
+        else:
+            u = f'func_{a:08X}'
+            if u not in defined: cwrap.append((u, x, kind)); addr_sym[a] = u
     undef -= set(aliases) | {w[0] for w in wrappers} | {w[0] for w in cwrap}
     data = sorted({u for u in undef | defined if re.match(r'^D_[0-9A-F]{8}$', u)})
-    missing = sorted(u for u in undef if u not in data and u not in aliases)
+    # GCC sized deallocation (C++14): provided by src/platform/dc_cxxrt.c, forwarding to the game's operator delete
+    PROVIDED = {'_ZdlPvj', '_ZdaPvj', '_ZdaPv', '_ZnwjSt11align_val_t'}
+    missing = sorted(u for u in undef if u not in data and u not in aliases and u not in PROVIDED)
+    with open(os.path.join(OUT, 'mwref_unresolved.txt'), 'w') as f:   # why each C++ member ref stayed unresolved
+        for m in missing:
+            if not m.startswith('_Z'): continue
+            cv = mwmangle.convert(m); r = mwref.get(m)
+            f.write(f'{m} mw={cv} ref={r and hex(r[0])} {r and r[1]} addr_sym={r and addr_sym.get(r[0])} '
+                    f'defmw={r and defmw.get(r[0])}\n')
     os.makedirs(OUT, exist_ok=True)
     open(os.path.join(OUT, 'objs.list'), 'w').write('\n'.join(objs) + '\n')
     with open(os.path.join(OUT, 'syms.ld'), 'w') as f:
-        for d in data: f.write(f'_{d} = 0x{d[2:]};\n')
+        for d in data:
+            a = int(d[2:], 16)
+            t = addr_sym.get(a) or (f'func_{d[2:]}' if f'func_{d[2:]}' in undef else None)
+            if TEXT_LO <= a < TEXT_END and t: f.write(f'_{d} = _{t};\n')   # code address -> the SH-4 function
+            else: f.write(f'_{d} = 0x{d[2:]};\n')
         for s, t in sorted(aliases.items()): f.write(f'_{s} = _{t};\n')
     with open(os.path.join(OUT, 'stubs.c'), 'w') as f:
         f.write('/* generated by tools/gamelink.py: unresolved symbols trap */\n#include <stdio.h>\n#include <arch/arch.h>\n')
@@ -529,7 +575,7 @@ def main(roots):
     img = open(os.path.join(PORT, 'build', 'psdata.bin'), 'rb').read(); lo = 0x00600000
     for m in undef - defined:
         if re.match(r'^func_[0-9A-F]{8}$', m) and m not in aliases: addr_sym.setdefault(int(m[5:], 16), m)
-    pats = [(lo + i, addr_sym[w]) for i in range(0, len(img) - 3, 4)
+    pats = [(lo + i, addr_sym[w]) for i in range(TEXT_END - lo, len(img) - 3, 4)
             for w in [struct.unpack_from('<I', img, i)[0]] if w in addr_sym]
     with open(os.path.join(OUT, 'fnptr.c'), 'w') as f:
         f.write('/* generated by tools/gamelink.py: PS2 code pointers in the data window -> SH-4 functions */\n#include <stdint.h>\n')
