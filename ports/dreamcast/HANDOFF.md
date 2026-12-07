@@ -9,7 +9,7 @@ PC ring dump when execution reaches pc < 0x1000. Forces the interpreter (timing 
 
 ## Build / boot
 ```
-. ./env.sh && make -j6 gdi                       # incremental; SQCHECK=1 adds the Squirrel table checker (dc_sqcheck.c)
+. ./env.sh && make -j8 gdi                       # incremental; SQCHECK=1 adds the Squirrel table checker (dc_sqcheck.c)
 RAM32=1 timeout 300 tools/run_flycast.sh build/gdi/disc.gdi 3000     # -> build/run/serial.txt
 ```
 Build-stage timings are appended to `build/game/report.txt` (gamelink `stage ...` lines). No-change gamelink: 298 s -> ~105-125 s
@@ -31,6 +31,14 @@ argmask.txt re-translates every asm unit (~60 s) but recompiles only units whose
      a failed sq_call: the (benign, also on PS2) script error "the index 'CMovie' does not exist" in attract.nut ->
      movie_list.nut recursed until the main stack overflowed. Boot reaches MAttract (attract mode) script setup.
   Compile flags for decomp units are part of rewrite.stamp (flag change re-keys units; content key has the command).
+  8. MW destructors with class-specific delete (Havok pools etc., 53) -> original translated from the binary (gamelink custom_delete);
+  9. constant trackers decode the written GPR (mips_dest), SQRegFunction record arrays and game-range fn-pointer tables linked.
+  CURRENT fault: pc 0x40000032 pr 0x3F800000 — a 4x4 identity matrix (64 B) written over a saved-PR slot (phys 0x0DFFF840 at
+  depth of the fault); writers in the trace: func_005182E0 (matrix copy) / func_00520CF0 (rotation build), dest = caller's a0.
+  Find the caller via the write-guard core (FLYCAST_WGUARD= FLYCAST_WWATCH=0dfff840, OUT=build/runwg, TMO/WALL overrides).
+- Flycast always runs with full framebuffer emulation (run_flycast.sh; benchmark-accurate).
+- Focused rule tests: `python3 tests/translator/test_rules.py` (mips_dest, fold_addr, missing return, custom delete).
+- mwabi output cached per unit (source + mwabi.py + VTCSV); flag/stamp changes no longer re-run mwabi.
 - `src/game/asm_c/` (6 Squirrel functions, host differential tests `tests/asm_c/run.sh`) is linked by default; `NO_ASM_C=1`
   builds without it (A/B: identical boot behaviour through attract-mode script setup).
 - SQCHECK=1 diagnostics (dc_sqcheck.c): table invariants, SquirrelPlus.Run nesting (0x30A0C0/0x30A2B0), script error text

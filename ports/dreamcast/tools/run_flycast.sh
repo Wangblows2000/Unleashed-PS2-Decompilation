@@ -5,8 +5,8 @@
 # the shipped target is the stock 16 MiB Dreamcast, see docs/MEMORY_HEAPS.md)
 F=${FLYCAST_DIR:-$HOME/Downloads/saturncast-linux-x64/flycast}
 O=${OUT:-build/run}; rm -rf "$O"; mkdir -p "$O/system/dc"
-FLYCAST_SERIAL_CONSOLE=1 timeout 120 "$F/flycast-headless" --core "$F/flycast_libretro.so" --content "$1" \
-  --out "$O" --system "$O/system" --fields "${2:-600}" --wall-limit 100 --png-every 300 \
+FLYCAST_SERIAL_CONSOLE=1 timeout ${TMO:-120} "$F/flycast-headless" --core "$F/flycast_libretro.so" --content "$1" \
+  --out "$O" --system "$O/system" --fields "${2:-600}" --wall-limit ${WALL:-100} --png-every 300 \
   --until-serial "${3:-UNLEASHED-DC: exit}" --opt reicast_hle_bios=enabled --opt reicast_threaded_rendering=disabled --opt reicast_emulate_framebuffer=enabled \
   --opt reicast_internal_resolution=640x480 \
   $( [ "${RAM32:-0}" = 1 ] && echo --opt reicast_dc_32mb_mod=enabled ) > "$O/stdout.txt" 2> "$O/stderr.txt"

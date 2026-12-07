@@ -13,7 +13,7 @@ VTCSV = os.path.join(PORT, 'src', 'game', 'mw_vtables.csv')
 ARGMASK = os.path.join(PORT, 'build', 'game', 'argmask.txt')
 # Bump when compile flags / objcopy post-processing / source transforms change: all cached objects rebuild.
 OBJ_RECIPE = '2026-12-07.2'   # .2: -fno-optimize-sibling-calls (sibcalls wrote callers' unreserved stack-arg area: docs/COMPATIBILITY.md), .1: -Os (RAM: -18% translated code; 16 KiB I-cache), .2 06: hw register rewrite, sync barrier, __int128
-JOBS = int(os.environ.get('GAMELINK_JOBS', '6'))   # parallel compile workers
+JOBS = int(os.environ.get('GAMELINK_JOBS', '8'))   # parallel compile workers
 CXX = os.environ.get('KOS_CCPLUS', 'kos-c++')
 MWRET = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build', 'mwret.so')
 # port include dir first: src/game/include/common.h wraps the decomp header with PS2 EABI 64-bit alignment
@@ -65,7 +65,7 @@ def index():
     # for hot / frequently debugged MIPS-only functions. They take priority over the decomp unit for their address;
     # the decomp tree (MW-matching PS2 build) stays untouched.
     oc = os.path.join(PORT, 'src', 'game', 'asm_c')
-    for f in sorted(os.listdir(oc)) if os.path.isdir(oc) and not os.environ.get('NO_ASM_C') else ():   # NO_ASM_C=1: A/B
+    for f in sorted(os.listdir(oc)) if os.path.isdir(oc) and os.environ.get('ASM_C') == '1' else ():   # opt-in (make ASM_C=1)
         m = ADDR_RE.search(f)
         if m: by_addr.setdefault(int(m.group(1), 16), []).insert(0, (os.path.join(oc, f), None))
     names = {}
@@ -139,6 +139,37 @@ def rewrite_stamp():
         if not os.path.exists(REWRITE_STAMP) or open(REWRITE_STAMP).read() != fp: open(REWRITE_STAMP, 'w').write(fp)
         _RW[0] = REWRITE_STAMP
     return _RW[0]
+_VTI = [None]; _VTI_LOCK = threading.Lock(); _IDENT = re.compile(r'[A-Za-z_]\w*')
+def vt_index():
+    """mw_vtables.csv rows by the class's own (last) name component: __vt__10C_0084A660 -> C_0084A660,
+    __vt__Q23Foo3Bar -> Bar (MW length-prefixed names)"""
+    with _VTI_LOCK:
+        if _VTI[0] is None:
+            idx = {}
+            for l in (open(VTCSV).read().splitlines()[1:] if os.path.exists(VTCSV) else ()):
+                m = l.split(',')[0][6:]; i = 0; last = None
+                if m.startswith('Q') and len(m) > 1 and m[1].isdigit(): i = 2
+                while i < len(m) and m[i].isdigit():
+                    j = i
+                    while j < len(m) and m[j].isdigit(): j += 1
+                    n = int(m[i:j]); last = m[j:j + n]; i = j + n
+                idx.setdefault(last or m, []).append(l)
+            _VTI[0] = idx
+    return _VTI[0]
+def vt_slice_changed(path, out):
+    """Per-unit vtable key: the mw_vtables.csv rows whose class name occurs in the unit (decomp TUs declare their own
+    classes; common.h has none). Checked only when the CSV is newer than the unit's key file. Returns the new key when
+    it differs from the one recorded for the mwabi output `out` (mwabi must re-run), else None."""
+    kf = out + '.vtkey'; km = mtime(kf); vm = mtime(VTCSV, True)
+    if vm is None or (km is not None and km >= vm): return None
+    idx = vt_index(); ids = set(_IDENT.findall(open(path, errors='replace').read()))
+    key = __import__('hashlib').sha1('\n'.join(sorted(r for n in ids & idx.keys() for r in idx[n])).encode()).hexdigest()
+    old = open(kf).read() if km is not None else None
+    om = mtime(out)
+    if old == key or (old is None and om is not None and om >= vm):   # unchanged, or an output already built from this CSV
+        with open(kf, 'w') as fh: fh.write(key)   # mark checked (mtime) for this CSV
+        stat_add('cache: vtable slice unchanged'); return None
+    stat_add('vtable slice changed'); return key
 _MT = {}
 def mtime(p, shared=False):   # shared tool/header files: stat once per run
     if shared and p in _MT: return _MT[p]
@@ -154,12 +185,14 @@ def compile_one(path, inst, addr=None):
     deps = [path]
     is_asm, is_mw, uses_x = unit_class(path)
     if is_asm: deps += [os.path.join(HERE, 'mips2c.py'), ARGMASK, os.path.join(REPO, 'config', 'symbols.txt')]   # names -> argmask rows
-    elif is_mw: deps += [os.path.join(HERE, 'mwabi.py'), VTCSV]
+    elif is_mw: deps += [os.path.join(HERE, 'mwabi.py')]   # vtable rows: per-unit slice key (vt_slice_changed), not the whole CSV
     if not is_asm: deps += [MWRET, COMMON_WRAP, rewrite_stamp()]
     xinc = []   # GCC-ABI renames for translated callees with stack args (src/game/include/xargs.h): only where used
     if uses_x: xinc = ['-include', XARGS_H]; deps.append(XARGS_H)
     om = mtime(obj)
-    if om is not None and om >= max(m for m in (mtime(d, d != path) for d in deps) if m is not None):
+    vt_src = os.path.join(OUT, 'mwabi', rel.replace('.cpp', tag + '.cpp')) if is_mw and not is_asm else None
+    vt_new = vt_slice_changed(path, vt_src) if vt_src else None   # None: slice unchanged; else the new key to record
+    if vt_new is None and om is not None and om >= max(m for m in (mtime(d, d != path) for d in deps) if m is not None):
         stat_add('cache: object up to date')
     else:
         os.makedirs(os.path.dirname(obj), exist_ok=True)
@@ -176,9 +209,22 @@ def compile_one(path, inst, addr=None):
         elif is_mw:   # MWCC C++ ABI rewrite incl. 12-byte pmfs (tools/mwabi.py)
             src = os.path.join(OUT, 'mwabi', rel.replace('.cpp', tag + '.cpp'))
             os.makedirs(os.path.dirname(src), exist_ok=True)
-            r = subprocess.run([os.path.expanduser('~/src/venv/bin/python'), os.path.join(HERE, 'mwabi.py'), path, src] + defs + [f'--vtables={VTCSV}'] * os.path.exists(VTCSV),
-                               capture_output=True, text=True)
-            if r.returncode: return None, 'mwabi: ' + r.stderr.strip()[-160:]
+            # per-unit cache: mwabi output depends only on the source, mwabi.py and the vtable table (not on compile
+            # flags / rewrite stamps), so a flag change recompiles without re-running mwabi (~0.16 s per unit)
+            ma = mtime(src); dm = [mtime(x) for x in (path, os.path.join(HERE, 'mwabi.py'))]
+            if vt_new is None and ma is not None and ma >= max(m for m in dm if m is not None):
+                stat_add('cache: mwabi output')
+            else:
+                t = time.time()
+                r = subprocess.run([os.path.expanduser('~/src/venv/bin/python'), os.path.join(HERE, 'mwabi.py'), path, src + '.new'] + defs + [f'--vtables={VTCSV}'] * os.path.exists(VTCSV),
+                                   capture_output=True, text=True)
+                stat_add('mwabi.py', time.time() - t)
+                if r.returncode: return None, 'mwabi: ' + r.stderr.strip()[-160:]
+                if os.path.exists(src) and open(src, 'rb').read() == open(src + '.new', 'rb').read():
+                    os.remove(src + '.new'); stat_add('cache: mwabi output unchanged')
+                else: os.replace(src + '.new', src)
+            if vt_new is not None:   # record the slice only once the output matches it (an interrupted run re-checks)
+                with open(src + '.vtkey', 'w') as fh: fh.write(vt_new)
         txt = open(src, errors='replace').read()
         if '/mips2c/' not in src:
             txt2, nhw = hw_rewrite(txt)

@@ -20,11 +20,13 @@ BASE, FOFF = 0x000D0000, 0x200
 def orig_word(addr):
     return struct.unpack_from('<I', ELF, FOFF + addr - BASE)[0]
 
-def compile_mw(path):
+def compile_mw(path, inst=None):
+    """inst: family instance k (files with `#if FAMILY_INSTANCE == k` blocks compile one instance per translation unit,
+    as tools/scripts/match_family.py does; without the define only instance 0 is seen by the preprocessor)."""
     with tempfile.TemporaryDirectory() as td:
         for f in os.listdir(CDIR): shutil.copy(os.path.join(CDIR, f), td)
         env = dict(os.environ, MWCIncludes=os.path.join(REPO, 'include'))
-        r = subprocess.run([os.path.join(LOCAL, 'wibo'), './mwccps2.exe', *CFG['default_flags'].split(), '-c', os.path.abspath(path), '-o', 'out.o'],
+        r = subprocess.run([os.path.join(LOCAL, 'wibo'), './mwccps2.exe', *CFG['default_flags'].split(), *([f'-DFAMILY_INSTANCE={inst}'] if inst is not None else []), '-c', os.path.abspath(path), '-o', 'out.o'],
                            cwd=td, env=env, capture_output=True, text=True, timeout=300)
         p = os.path.join(td, 'out.o')
         return open(p, 'rb').read() if r.returncode == 0 and os.path.exists(p) else None
@@ -49,9 +51,16 @@ def elf_funcs_relocs(d):
     secoff = {i: s[4] for i, s in enumerate(sh)}
     return funcs, rels, secoff
 
-def targets(path):
+INST_RE = re.compile(r'^(/\* SLUS_218\.46 0x[0-9A-F]{8}[^\n]*\n)#if FAMILY_INSTANCE == (\d+)\n(.*?)^#endif', re.M | re.S)
+
+def instances(path):
+    """family instances that declare virtuals: [(k, marker line + block text)]; [] for a single-unit file"""
+    t = open(path, errors='replace').read()
+    return [(int(m.group(2)), m.group(1) + m.group(3)) for m in INST_RE.finditer(t) if 'virtual' in m.group(3)]
+
+def targets(path, text=None):
     """function symbol -> original address"""
-    t = open(path, errors='replace').read(); out = {}
+    t = text if text is not None else open(path, errors='replace').read(); out = {}
     m = re.search(r'_([0-9A-F]{8})\.cpp$', path)
     for mm in re.finditer(r'/\* SLUS_218\.46 0x([0-9A-F]{8}).*?\n(?:.*\n){0,12}?// SYMBOL: (\S+)', t):
         out[mm.group(2)] = int(mm.group(1), 16)
@@ -61,12 +70,13 @@ def targets(path):
         out['*'] = int(m.group(1), 16)
     return out
 
-def one(path):
+def one(job):
+    path, inst, text = job if isinstance(job, tuple) else (job, None, None)
     rows = []
-    d = compile_mw(path)
+    d = compile_mw(path, inst)
     if d is None: return path, None
     funcs, rels, secoff = elf_funcs_relocs(d)
-    tg = targets(path)
+    tg = targets(path, text)
     if '*' in tg and len(funcs) >= 1 and not any(n in funcs for n in tg if n != '*'):
         cand = [n for n in funcs if not n.startswith('__dt__') or len(funcs) == 1]
         if len(cand) == 1: tg[cand[0]] = tg['*']
@@ -93,15 +103,24 @@ def main():
         for dd, _, fs in os.walk(SRC):
             if '/asm' in dd or '/templates' in dd: continue
             files += [os.path.join(dd, f) for f in fs if f.endswith('.cpp') and 'virtual' in open(os.path.join(dd, f), errors='replace').read()]
-    res = list(ThreadPoolExecutor(2).map(one, files))
-    vt = {}; fails = 0
+    jobs = []
+    for f in files:   # family files: one job per instance (its marker + SYMBOL live inside the #if block)
+        inst = instances(f)
+        if '#if FAMILY_INSTANCE' in open(f, errors='replace').read(): jobs += [(f, k, blk) for k, blk in inst]
+        else: jobs.append(f)
+    res = list(ThreadPoolExecutor(int(os.environ.get('JOBS', '8'))).map(one, jobs))
+    vt = {}; fails = 0; seen = {}
     for p, rows in res:
         if rows is None: fails += 1; continue
-        for sym, a, f, fa in rows: vt.setdefault(sym, set()).add(a)
+        for sym, a, f, fa in rows: vt.setdefault(sym, set()).add(a); seen.setdefault((sym, a), []).append((f, fa))
     with open(out, 'w') as fh:
         fh.write('class_symbol,vtable_address\n')
         for sym in sorted(vt):
             fh.write(f'{sym},{"CONFLICT" if len(vt[sym]) > 1 else "0x%08X" % next(iter(vt[sym]))}\n')
-    print(f'files {len(files)} mw_compile_fail {fails} vtable_symbols {len(vt)} conflicts {sum(len(v) > 1 for v in vt.values())}')
+    for sym in sorted(k for k, v in vt.items() if len(v) > 1):   # conflict detail: which functions saw which address
+        for a in sorted(vt[sym]):
+            fs = seen[(sym, a)]
+            print(f'CONFLICT {sym} 0x{a:08X}: {len(fs)} functions, e.g. ' + ', '.join(f'{f}@0x{fa:X}' for f, fa in fs[:3]), file=sys.stderr)
+    print(f'files {len(files)} jobs {len(jobs)} mw_compile_fail {fails} vtable_symbols {len(vt)} conflicts {sum(len(v) > 1 for v in vt.values())}')
 
 if __name__ == '__main__': main()

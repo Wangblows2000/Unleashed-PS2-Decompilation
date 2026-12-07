@@ -157,4 +157,18 @@ U __wrap_func_00308580(SIG) {
     }
     return __real_func_00308580(ARGS);
 }
+
+/* Squirrel frees (0x13EAD0 -> 0x0D6BE0): ring of (pointer, caller); dc_bad_call_hook reports frees of a bad-call object */
+static struct { U p, caller, n; } frees[512]; static unsigned free_i, free_n;
+U __real_func_0013EAD0(SIG);
+U __wrap_func_0013EAD0(SIG) {
+    unsigned k = free_i++ & 511; frees[k].p = a0; frees[k].caller = (U)(uintptr_t)__builtin_return_address(0); frees[k].n = ++free_n;
+    return __real_func_0013EAD0(ARGS);
+}
+void dc_bad_call_hook(uint32_t obj) {
+    printf("SQCHK bad call on %08lx: Squirrel frees of it among the last %u:\n", (unsigned long)obj, free_n < 512 ? free_n : 512);
+    for (unsigned k = 0; k < 512; k++)
+        if (frees[k].p && frees[k].p <= obj && obj < frees[k].p + 0x40)
+            printf("SQCHK   free #%lu p %08lx caller %08lx\n", (unsigned long)frees[k].n, (unsigned long)frees[k].p, (unsigned long)frees[k].caller);
+}
 #endif
