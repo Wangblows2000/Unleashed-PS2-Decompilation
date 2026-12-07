@@ -19,9 +19,12 @@ void dc_ps2k_dmac_complete(int channel);
 #include <string.h>
 #include <arch/timer.h>
 #include "dc_gs_pvr.h"
+#include "dc_vu1.h"
 
 static uint32_t hw10[0x10000 / 4];                       /* 0x10000000..0x1000FFFF */
 uint8_t dc_vumem[0x10000] __attribute__((aligned(16)));  /* 0x11000000..0x1100FFFF */
+/* VU0 data memory (EE 0x11004000, 4 KiB) under the name the translated VU0 microcode uses (dc_vu1.c, vu1c --vu0) */
+__asm__(".global _dc_vu0_data\n\t.set _dc_vu0_data, _dc_vumem + 0x4000");
 static uint64_t gspriv[0x2000 / 8];                      /* 0x12000000..0x12001FFF */
 static uint64_t timer_t0[4];                             /* per-timer count origin (ns) */
 
@@ -39,12 +42,13 @@ void dc_ps2hw_report(void) {
            st.kicks[1], st.kicks[2], st.tags, st.tag_id[1], st.tag_id[2], st.tag_id[3] + st.tag_id[4], st.tag_id[5],
            st.tag_id[6], st.tag_id[7], st.vif[0x60], st.vif_bytes_unpack, st.vif[0x14] + st.vif[0x15], st.vif[0x17],
            st.vif[0x4A], st.mpg_bytes, st.vif[0x50] + st.vif[0x51], st.direct_qw, st.bad);
+    { extern volatile uint32_t dc_hwtrap_count; printf("HW: trapped pointer accesses %u\n", (unsigned)dc_hwtrap_count); }
     dc_gs_pvr_report();
 }
 
 /* ---------------- GIF (PATH1/2/3 packets) ---------------- */
 /* Parsing and rendering live in dc_gs_pvr.c (GS -> PowerVR2); any path (DMA ch1 DIRECT, ch2, GIF FIFO, VU1 XGKICK) calls this. */
-static void dc_gif_stream(const uint64_t *p, uint32_t qwc) { dc_gs_gif_stream(p, qwc); }
+void dc_gif_stream(const uint64_t *p, uint32_t qwc) { dc_gs_gif_stream(p, qwc); }   /* also VU1 XGKICK (dc_vu1.c) */
 
 /* ---------------- VIF1 ---------------- */
 static uint32_t vif1_num_left;   /* reserved for packets split across DMA tags (not needed yet: tags align) */
@@ -54,6 +58,18 @@ static void dc_vif1_stream(const uint32_t *w, uint32_t nwords) {
     while (nwords) {
         uint32_t code = *w++, cmd = (code >> 24) & 0x7F, num = (code >> 16) & 0xFF, imm = code & 0xFFFF; nwords--;
         st.vif[cmd >= 0x60 ? 0x60 : cmd]++;
+        if (cmd != 0x00 && cmd != 0x50 && cmd != 0x51) {   /* VIF1 registers, UNPACK, MPG, MSCAL*: VU1 runtime (dc_vu1.c) */
+            static int vu1_ready;
+            if (!vu1_ready) { dc_vu1_init(); vu1_ready = 1; }
+            int n = dc_vu1_vifcode(code, w, nwords);
+            if (n >= 0) {
+                if (cmd == 0x4A) st.mpg_bytes += (uint32_t)n * 4;
+                else if (cmd >= 0x60) st.vif_bytes_unpack += (uint32_t)n * 4;
+                if ((uint32_t)n > nwords) n = (int)nwords;
+                w += n; nwords -= (uint32_t)n;
+                continue;
+            }
+        }
         if (cmd == 0x20) { w++; nwords--; }                                   /* STMASK + 1 word */
         else if (cmd == 0x30 || cmd == 0x31) { w += 4; nwords -= 4; }         /* STROW/STCOL + 4 words */
         else if (cmd == 0x4A) {                                               /* MPG: num*2 words microcode */
@@ -83,9 +99,21 @@ static const void *dma_ptr(uint32_t addr) {
     if (addr & 0x80000000u) return (const void *)(uintptr_t)(0x70000000u | (addr & 0x3FF0u));
     return (const void *)(uintptr_t)(addr & 0x0FFFFFF0u);
 }
+/* VIF0 (DMA ch0 -> VU0): MPG/UNPACK/MSCAL/registers via the VU0 micro runtime (dc_vu1.c dc_vu0_vifcode). */
+extern int dc_vu0_vifcode(uint32_t code, const uint32_t *data, uint32_t avail);
+static void dc_vif0_stream(const uint32_t *w, uint32_t nwords) {
+    while (nwords) {
+        uint32_t code = *w++; nwords--;
+        int n = dc_vu0_vifcode(code, w, nwords);
+        if (n < 0) { st.bad++; printf("VIF0: unhandled code %08lx\n", (unsigned long)code); return; }
+        if ((uint32_t)n > nwords) n = (int)nwords;
+        w += n; nwords -= (uint32_t)n;
+    }
+}
 static void dma_data(int ch, uint32_t addr, uint32_t qwc) {
     if (!qwc) return;
     const void *p = dma_ptr(addr);
+    if (ch == 0) { dc_vif0_stream((const uint32_t *)p, qwc * 4); return; }
     if (ch == 1) dc_vif1_stream((const uint32_t *)p, qwc * 4);
     else dc_gif_stream((const uint64_t *)p, qwc);
 }
@@ -154,8 +182,8 @@ void dc_hw_w32(uint32_t a, uint64_t v64) {
     if (o < 0x2000 && (o & 0x7FF) == 0x10) timer_t0[o >> 11] = timer_ns_gettime64();                   /* Tn_MODE */
     if (o < 0x2000 && (o & 0x7FF) == 0x00) timer_t0[o >> 11] = timer_ns_gettime64() - (uint64_t)v * 1000000ull / 147456ull;
     R10(a) = v;
-    if ((o == 0x9000 || o == 0xA000) && (v & 0x100)) {   /* VIF1 / GIF channel start */
-        int ch = o == 0x9000 ? 1 : 2;
+    if ((o == 0x8000 || o == 0x9000 || o == 0xA000) && (v & 0x100)) {   /* VIF0 / VIF1 / GIF channel start */
+        int ch = (o >> 12) - 8;
         dma_run(ch);
         R10(a) &= ~0x100u;               /* transfer complete */
         R10(0x1000E010u) |= 1u << ch;    /* D_STAT.CIS */
@@ -178,4 +206,11 @@ void dc_hw_w128(uint32_t a, uint64_t lo, uint64_t hi) {
                             dc_vif1_stream(q, 4); return; }                                    /* VIF1 FIFO */
     if (a == 0x10004000u) return;                                                              /* VIF0 FIFO: VU0 micro, unused on DC */
     dc_hw_w64(a, lo); dc_hw_w64(a + 8, hi);
+}
+
+/* EE COP0 condition (bc0f/bc0t, e.g. the DMA wait loop func_00551A10): CPCOND0 = 1 when every channel selected
+ * in D_PCR.CPC (bits 0-9) has its D_STAT.CIS bit set. DMA here completes synchronously and sets CIS (dc_hw_w32). */
+int ps2_cpcond0(void) {
+    uint32_t pcr = R10(0x1000E020u) & 0x3FFu, cis = R10(0x1000E010u) & 0x3FFu;
+    return (pcr & ~cis) == 0;
 }

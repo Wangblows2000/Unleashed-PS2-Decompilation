@@ -6,6 +6,7 @@
 #include <stdint.h>
 #include <arch/arch.h>
 #include <kos/irq.h>
+#include <kos/thread.h>
 void mips_bad_jump(const char *fn, uint32_t target) {
     printf("GAME: bad computed jump in %s to %08x\n", fn, (unsigned)target);
     arch_exit();
@@ -40,7 +41,9 @@ void *mips_resolve(uint32_t addr) {
     dc_stack_quick(addr);
     if (addr == 0) {   /* jalr through a null pointer (unset callback / empty vtable slot): report, never jump to 0 */
         dc_trace_dump();
-        char b[64]; snprintf(b, sizeof b, "GAME: null computed call (caller %p)\n", __builtin_return_address(0)); dc_emit(b);
+        char b[96]; snprintf(b, sizeof b, "GAME: null computed call (caller %p, thread %s)\n", __builtin_return_address(0),
+                             irq_inside_int() ? "[irq]" : thd_get_current() ? thd_get_current()->label : "?"); dc_emit(b);
+        __asm__ volatile(".word 0xfffd");   /* illegal instruction: the fault hook dumps the caller's live registers */
         arch_exit();
     }
     extern char dc_text_lo[] __asm__("_start"), dc_text_hi[] __asm__("_etext");   /* SH-4 code: only .text is callable */
@@ -93,6 +96,11 @@ static void *wd_thread(void *p) {
                 if (w > 0x8C010000u && w < 0x8C010000u + (8u << 20) && !(w & 1)) { m += snprintf(b + m, sizeof b - m, " %08lx", (unsigned long)w); n++; }
             }
             printf("%s\n", b);
+            {   /* main thread's saved general registers (diagnose a loop from its live values) */
+                const uint32_t *r = wd_target->context.r; int q = snprintf(b, sizeof b, "WD regs:");
+                for (int k = 0; k < 16; k++) q += snprintf(b + q, sizeof b - q, " %08lx", (unsigned long)r[k]);
+                printf("%s\n", b);
+            }
             if (n == 5 || n == 20) { thd_each(wd_thd_cb, 0); extern void dc_ps2k_stack_report(void); dc_ps2k_stack_report(); extern void dc_rna_stats(void); dc_rna_stats(); extern void dc_sifrpc_stats(void); dc_sifrpc_stats(); }
             if (n == 6 || n == 21) {   /* loop body: distinct main pc/pr over 16 samples 5 ms apart + raw stack */
                 uint32_t pcs[16], prs[16]; int np = 0;
@@ -130,13 +138,36 @@ static void *wd_thread(void *p) {
     }
     return 0;
 }
-void dc_watchdog_start(void) { wd_target = thd_get_current(); thd_create(1, wd_thread, 0); }
+#ifdef DC_WATCH_ADDR
+/* Dev tool (make WATCH=0xADDR): SH-4 UBC operand-write breakpoint; logs pc/pr and the stored value of the first
+ * writes to one longword (heap-corruption hunting; the game heap layout is deterministic across builds). */
+#include <dc/ubc.h>
+static bool dc_watch_cb(const ubc_breakpoint_t *bp, const irq_context_t *ctx, void *u) {
+    static int n; (void)bp; (void)u;
+    if (n++ < 64) { char b[120]; snprintf(b, sizeof b, "WATCH %08lx <- %08lx pc %08lx pr %08lx\n", (unsigned long)DC_WATCH_ADDR,
+                    (unsigned long)*(volatile uint32_t *)DC_WATCH_ADDR, (unsigned long)ctx->pc, (unsigned long)ctx->pr); dbgio_write_str(b); }
+    return false;
+}
+static void dc_watch_install(void) {
+    static ubc_breakpoint_t bp;
+    bp.address = (void *)(uintptr_t)DC_WATCH_ADDR; bp.address_mask = ubc_address_mask_none; bp.access = ubc_access_operand;
+    bp.operand.rw = ubc_rw_write; bp.operand.size = ubc_size_any;
+    printf("WATCH: UBC write breakpoint at %08lx %s\n", (unsigned long)DC_WATCH_ADDR, ubc_add_breakpoint(&bp, dc_watch_cb, 0) ? "set" : "FAILED");
+}
+#endif
+void dc_watchdog_start(void) {
+    wd_target = thd_get_current(); thd_create(1, wd_thread, 0);
+#ifdef DC_WATCH_ADDR
+    dc_watch_install();
+#endif
+}
 
 /* Debug trace of translated-function entries (mips2c emits one store per entry): a 32-entry ring of
  * original PS2 function addresses. dc_fault_hook_install() prints it on CPU faults (TLB miss, address error,
  * illegal instruction) before handing the fault to the previous handler (KOS panic). */
 volatile uint32_t dc_trace[32];
 volatile uint32_t dc_trace_i;
+uint32_t dc_ee_sa;   /* EE SA register (mtsab/mtsah/mtsa, read by qfsrv; mips2c) */
 volatile uint32_t dc_mips_argsp;   /* caller sp at the last translated call: EE stack arguments 9+ (mips2c) */
 static irq_cb_t dc_prev_fault[0x200 / 0x20];
 /* Diagnostics are emitted as one complete line: IRQ/exception context -> dbgio (lock-free there),
@@ -155,8 +186,62 @@ void dc_trace_dump(void) {
     snprintf(buf + n, sizeof buf - n, "\n");
     dc_emit(buf);
 }
+/* PS2 hardware registers addressed through a pointer the build-time constant tracker (mips2c hw_access /
+ * gamelink hw_rewrite) cannot see -- base held in a callee-saved register across loop labels (timer polling in
+ * func_00557330: s3 = 0x10000010), or a channel pointer stored in data. 0x10000000-0x1200FFFF has no TLB entry, so
+ * the access takes a data TLB miss; emulate that one SH-4 integer load/store through the native device layer
+ * (dc_ps2hw.c) and resume. Any other address, or an instruction form not decoded here, still faults below. */
+extern uint32_t dc_hw_r8(uint32_t), dc_hw_r16(uint32_t), dc_hw_r32(uint32_t);
+extern void dc_hw_w8(uint32_t, uint64_t), dc_hw_w16(uint32_t, uint64_t), dc_hw_w32(uint32_t, uint64_t);
+volatile uint32_t dc_hwtrap_count;
+static int hw_ls(irq_context_t *ctx, uint32_t pc, uint32_t tea) {   /* 1 = emulated the access at pc */
+    uint16_t op = *(const uint16_t *)pc; uint32_t *R = ctx->r;
+    unsigned n = (op >> 8) & 15, m = (op >> 4) & 15, hi = op >> 12, lo = op & 15, sz = 0, st = 0, dst = 0, val = 0;
+    int inc = 0;   /* post-increment (+) / pre-decrement (-) register */
+    unsigned incr = 16;
+    switch (hi) {
+    case 0x6: if (lo <= 2) { sz = 1u << lo; dst = n; } else if (lo >= 4 && lo <= 6) { sz = 1u << (lo - 4); dst = n; inc = 1; incr = m; } else return 0; break;
+    case 0x2: if (lo <= 2) { sz = 1u << lo; st = 1; val = R[m]; } else if (lo >= 4 && lo <= 6) { sz = 1u << (lo - 4); st = 1; val = R[m]; inc = -1; incr = n; } else return 0; break;
+    case 0x5: sz = 4; dst = n; break;
+    case 0x1: sz = 4; st = 1; val = R[m]; break;
+    case 0x8: if (n == 4 || n == 5) { sz = n == 4 ? 1 : 2; dst = 0; } else if (n == 0 || n == 1) { sz = n == 0 ? 1 : 2; st = 1; val = R[0]; } else return 0; break;
+    case 0x0: if (lo >= 0xC && lo <= 0xE) { sz = 1u << (lo - 0xC); dst = n; } else if (lo >= 4 && lo <= 6) { sz = 1u << (lo - 4); st = 1; val = R[m]; } else return 0; break;
+    default: return 0;
+    }
+    uint32_t ea = tea;   /* the MMU reports the exact effective address (pre-decrement already applied) */
+    if (st) {
+        if (sz == 1) dc_hw_w8(ea, val & 0xFF); else if (sz == 2) dc_hw_w16(ea, val & 0xFFFF); else dc_hw_w32(ea, val);
+        if (inc < 0) R[incr] -= sz;
+    } else {
+        uint32_t v = sz == 1 ? (uint32_t)(int32_t)(int8_t)dc_hw_r8(ea) : sz == 2 ? (uint32_t)(int32_t)(int16_t)dc_hw_r16(ea) : dc_hw_r32(ea);
+        if (inc > 0 && incr != dst) R[incr] += sz;
+        R[dst] = v;
+    }
+    dc_hwtrap_count++;
+    return 1;
+}
+static int hw_emulate(irq_context_t *ctx, uint32_t tea) {
+    if (tea < 0x10000000u || tea >= 0x12010000u) return 0;
+    uint32_t pc = ctx->pc; uint16_t op = *(const uint16_t *)pc; uint32_t *R = ctx->r, tgt;
+    int t = ctx->sr & 1;
+    /* fault in a delay slot: SPC = the branch. Compute the branch from the pre-slot state, emulate the slot. */
+    if ((op & 0xF000) == 0xA000) tgt = pc + 4 + ((int32_t)((op & 0xFFF) << 20) >> 19);                  /* bra */
+    else if ((op & 0xF000) == 0xB000) { tgt = pc + 4 + ((int32_t)((op & 0xFFF) << 20) >> 19); }         /* bsr */
+    else if ((op & 0xFF00) == 0x8D00) tgt = t ? pc + 4 + ((int32_t)(int8_t)(op & 0xFF) << 1) : pc + 4;  /* bt/s */
+    else if ((op & 0xFF00) == 0x8F00) tgt = !t ? pc + 4 + ((int32_t)(int8_t)(op & 0xFF) << 1) : pc + 4; /* bf/s */
+    else if ((op & 0xF0FF) == 0x402B || (op & 0xF0FF) == 0x400B) tgt = R[(op >> 8) & 15];               /* jmp/jsr */
+    else if (op == 0x000B) tgt = ctx->pr;                                                                /* rts */
+    else if ((op & 0xF0FF) == 0x0023 || (op & 0xF0FF) == 0x0003) tgt = pc + 4 + R[(op >> 8) & 15];      /* braf/bsrf */
+    else { if (!hw_ls(ctx, pc, tea)) return 0; ctx->pc = pc + 2; return 1; }
+    if (!hw_ls(ctx, pc + 2, tea)) return 0;
+    if ((op & 0xF000) == 0xB000 || (op & 0xF0FF) == 0x400B || (op & 0xF0FF) == 0x0003) ctx->pr = pc + 4;
+    ctx->pc = tgt;
+    return 1;
+}
 static void dc_fault_hook(irq_t code, irq_context_t *ctx, void *data) {
     (void)data;
+    if ((code == EXC_DTLB_MISS_READ || code == EXC_DTLB_MISS_WRITE) &&
+        hw_emulate(ctx, *(volatile uint32_t *)0xFF00000Cu)) return;
     {   char b[96];
         snprintf(b, sizeof b, "FAULT: evt %04x pc %08lx pr %08lx tea %08lx\n", (unsigned)code, (unsigned long)ctx->pc,
                  (unsigned long)ctx->pr, (unsigned long)*(volatile uint32_t *)0xFF00000Cu);

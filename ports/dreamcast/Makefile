@@ -1,11 +1,12 @@
 # Sonic Unleashed Dreamcast port. Build: . ./env.sh && make -j6 gdi   (make run: boot in flycast)
 TARGET  = build/unleashed.elf
-# dc_vu1.c needs the generated microcode tables (build/vu1/gen, tools/vu1c.py): linked once the VU1 stage is wired
 # DIAG=1: boot diagnostics (src/platform/dc_diag_cd.c wrappers, heap descriptor watch); off in normal builds
 DIAG   ?= 0
-SRCS    = $(filter-out src/platform/dc_vu1.c $(if $(filter 1,$(DIAG)),,src/platform/dc_diag_cd.c),$(wildcard src/*.c src/platform/*.c))
+# WATCH=0xADDR (dev): UBC operand-write watch on one longword, logs pc/pr/value (src/platform/dc_mips_rt.c)
+WATCH  ?=
+SRCS    = $(filter-out $(if $(filter 1,$(DIAG)),,src/platform/dc_diag_cd.c),$(wildcard src/*.c src/platform/*.c))
 OBJS    = $(patsubst src/%.c,build/obj/%.o,$(SRCS))
-KOS_CFLAGS += -Isrc -Wall $(if $(filter 1,$(DIAG)),-DDC_DIAG=1)
+KOS_CFLAGS += -Isrc -Wall $(if $(filter 1,$(DIAG)),-DDC_DIAG=1) $(if $(WATCH),-DDC_WATCH_ADDR=$(WATCH)u)
 
 all: $(TARGET)
 
@@ -17,14 +18,34 @@ build/obj/%.o: src/%.c
 GAME_ROOTS = func_004DEE60 func_004FF610 func_0067CBF8 table:0x00849AF0:0x0084A0F0
 # Original functions wrapped (ld --wrap): callers reach __wrap_<f> (platform), which calls the original __real_<f>.
 GAME_WRAPS = func_000D61D0 Heap_Alloc $(if $(filter 1,$(DIAG)),func_00670B98 StartupDump_UpdateLoad func_0010D150 func_00462890 func_000D54F0)
+WATCH_WRAPS = memcpy memmove memset strcpy strncpy strcat sprintf func_0067EB10 func_0067EBC0 ADXF_ReadNw
+GAME_WRAPS += $(if $(WATCH),$(WATCH_WRAPS))
 build/game/objs.list: tools/gamelink.py tools/mips2c.py tools/argmask.py tools/bin2asm.py tools/mwabi.py src/game/sdk_map.txt src/game/mw_vtables.csv src/game/force_bin.txt Makefile
 	python3 tools/gamelink.py $(GAME_ROOTS)
 build/game/stubs.o: build/game/objs.list
 	kos-cc -c build/game/stubs.c -o $@
 	kos-cc -c build/game/fnptr.c -o build/game/fnptr.o
 
-$(TARGET): $(OBJS) build/game/objs.list build/game/stubs.o
-	kos-c++ -o $@ $(OBJS) @build/game/objs.list build/game/stubs.o build/game/fnptr.o build/game/syms.ld $(foreach w,$(GAME_WRAPS),-Wl,--wrap=$(w))
+# VU1 microcode translated to C at build time (docs/VU1.md): tools/vu1_extract.py + tools/vu1c.py -> build/vu1/gen
+VU1_UNITS = vu1_gen_00 vu1_gen_01 vu1_gen_02 vu1_gen_03 vu1_gen_04 vu1_gen_05 vu1_gen_06 vu1_gen_07 vu1_gen_tab
+VU1_OBJS  = $(patsubst %,build/obj/vu1/%.o,$(VU1_UNITS))
+build/stamps/vu1: tools/vu1_extract.py tools/vu1c.py tools/vu1dec.py tools/vu1flow.py ../../orig/SLUS_218.46
+	@mkdir -p build/stamps build/vu1
+	python3 tools/vu1_extract.py build/vu1 && python3 tools/vu1c.py --out build/vu1/gen $(if $(wildcard build/vu1/entries.txt),--entries build/vu1/entries.txt) && touch $@
+# VU0 micro mode (vcallms / VIF0 MSCAL): tools/vu0_extract.py + tools/vu1c.py --vu0 -> build/vu0/gen
+VU0_OBJS  = build/obj/vu0/vu0_gen_00.o build/obj/vu0/vu0_gen_tab.o
+build/stamps/vu0: tools/vu0_extract.py tools/vu1_extract.py tools/vu1c.py tools/vu1dec.py tools/vu1flow.py ../../orig/SLUS_218.46
+	@mkdir -p build/stamps build/vu0
+	python3 tools/vu0_extract.py build/vu0 && python3 tools/vu1c.py --vu0 --files 1 --chunks build/vu0/chunks.json --out build/vu0/gen && touch $@
+build/obj/vu0/%.o: build/stamps/vu0
+	@mkdir -p build/obj/vu0
+	kos-cc $(KOS_CFLAGS) -O2 -Isrc/platform -c build/vu0/gen/$*.c -o $@
+build/obj/vu1/%.o: build/stamps/vu1
+	@mkdir -p $(dir $@)
+	kos-cc $(KOS_CFLAGS) -O2 -Isrc/platform -c build/vu1/gen/$*.c -o $@
+
+$(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) build/game/objs.list build/game/stubs.o
+	kos-c++ -o $@ $(OBJS) $(VU1_OBJS) $(VU0_OBJS) @build/game/objs.list build/game/stubs.o build/game/fnptr.o build/game/syms.ld $(foreach w,$(GAME_WRAPS),-Wl,--wrap=$(w))
 
 clean:
 	rm -rf build
@@ -45,6 +66,10 @@ test: build/test_adxf
 test_vu0: tests/test_vu0_matrix.cpp tools/mips2c.py
 	python3 tools/mips2c.py ../../src/gameplay/Matrix4_Multiply_005184C0.cpp build/test_mm.cpp
 	g++ -O1 -w tests/test_vu0_matrix.cpp build/test_mm.cpp -o build/test_vu0 && build/test_vu0
+
+test_mmi: tools/test_mmi.py tools/mips2c.py
+	python3 tools/test_mmi.py build/test_mmi.cpp build/test_mmi.exp
+	g++ -O1 -w build/test_mmi.cpp -o build/test_mmi && build/test_mmi | diff - build/test_mmi.exp && echo "test_mmi: OK"
 
 # ---------------- reproducible GDI pipeline (all translation/conversion at build time) ----------------
 # make gdi   : extract -> convert assets -> translate+compile+link game code -> pack disc -> GDI -> validate

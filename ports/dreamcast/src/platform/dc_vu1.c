@@ -6,7 +6,7 @@
 dc_vu1_t dc_vu1;
 dc_vu1_stats_t dc_vu1_stats;
 
-static struct {
+static struct vifst {
     uint32_t cl, wl, mode, offset, base, itops;       /* STCYCL, STMOD, OFFSET, BASE, ITOP (latched for next MSCAL) */
     uint32_t tops_cur, dbf;                           /* TOPS (buffer receiving FLG=1 unpacks), DBF */
     uint32_t mask, row[4], col[4];
@@ -117,13 +117,13 @@ void dc_vu1_xgkick(dc_vu1_t *v, uint32_t a) {
 }
 
 /* ---------------------------------------------------------------- UNPACK */
-static void unpack(uint32_t code, const uint32_t *data, uint32_t avail_words) {
+static void unpack(struct vifst *vs, dc_vq_t *mem, uint32_t amask, uint32_t code, const uint32_t *data, uint32_t avail_words) {
     uint32_t cmd = (code >> 24) & 0x7F, num = (code >> 16) & 0xFF, imm = code & 0xFFFF;
     uint32_t vl = cmd & 3, vn = (cmd >> 2) & 3, masked = (cmd >> 4) & 1, usn = (imm >> 14) & 1, flg = (imm >> 15) & 1;
-    uint32_t cl = vif.cl, wl = vif.wl ? vif.wl : 1, addr = imm & 0x3FF;
+    uint32_t cl = vs->cl, wl = vs->wl ? vs->wl : 1, addr = imm & amask;
     uint32_t nelem = vn + 1, bits = (32u >> vl) * nelem;
     if (vl == 3) { nelem = 4; bits = 16; }
-    if (flg) addr = (addr + vif.tops_cur) & 0x3FF;
+    if (flg) addr = (addr + vs->tops_cur) & amask;
     if (!num) num = 256;
     dc_vu1_stats.unpack++;
     const uint8_t *src = (const uint8_t *)data;
@@ -131,7 +131,7 @@ static void unpack(uint32_t code, const uint32_t *data, uint32_t avail_words) {
     for (uint32_t i = 0; i < num; i++) {
         uint32_t j, g;
         if (cl >= wl) { g = i / wl; j = i % wl; } else { g = i / wl; j = i % wl; }
-        uint32_t dst = (addr + (cl >= wl ? g * cl + j : i)) & 0x3FF;
+        uint32_t dst = (addr + (cl >= wl ? g * cl + j : i)) & amask;
         uint32_t d[4] = { 0, 0, 0, 0 };
         int have = !(cl < wl && j >= cl);
         if (have && bitpos + bits <= srcbits) {
@@ -152,16 +152,16 @@ static void unpack(uint32_t code, const uint32_t *data, uint32_t avail_words) {
             memcpy(d, v, sizeof(d));
             bitpos += bits;
         }
-        if (vif.mode && have) {                       /* offset / difference modes add ROW */
-            for (int c = 0; c < 4; c++) { d[c] += vif.row[c]; if (vif.mode == 2) vif.row[c] = d[c]; }
+        if (vs->mode && have) {                       /* offset / difference modes add ROW */
+            for (int c = 0; c < 4; c++) { d[c] += vs->row[c]; if (vs->mode == 2) vs->row[c] = d[c]; }
         }
-        dc_vq_t *q = &dc_vu1.mem[dst];
+        dc_vq_t *q = &mem[dst];
         uint32_t jj = j > 3 ? 3 : j;
         for (int c = 0; c < 4; c++) {
-            uint32_t m = masked ? (vif.mask >> (2 * (4 * jj + c))) & 3 : 0;
+            uint32_t m = masked ? (vs->mask >> (2 * (4 * jj + c))) & 3 : 0;
             if (m == 0) q->u[c] = d[c];
-            else if (m == 1) q->u[c] = vif.row[c];
-            else if (m == 2) q->u[c] = vif.col[jj];
+            else if (m == 1) q->u[c] = vs->row[c];
+            else if (m == 2) q->u[c] = vs->col[jj];
             /* m == 3: write-protect */
         }
     }
@@ -176,7 +176,7 @@ int dc_vu1_vifcode(uint32_t code, const uint32_t *data, uint32_t avail) {
         if (cl < wl) reads = (n / wl) * cl + ((n % wl) < cl ? (n % wl) : cl);
         uint32_t words = (reads * bits + 31) / 32;
         if (words > avail) words = avail;
-        unpack(code, data, words);
+        unpack(&vif, dc_vu1.mem, 0x3FF, code, data, words);
         return (int)words;
     }
     switch (cmd) {
@@ -198,5 +198,114 @@ int dc_vu1_vifcode(uint32_t code, const uint32_t *data, uint32_t avail) {
         return (int)n;
     }
     default: return -1;                                                   /* NOP, DIRECT*, anything else: caller */
+    }
+}
+
+/* ================================================================ VU0 micro mode
+ * VIF0 (DMA ch0) uploads/unpacks into VU0 micro/data memory; VCALLMS/VCALLMSR (EE COP2) and VIF0 MSCAL run the
+ * translated microprogram (tools/vu0_extract.py + vu1c.py --vu0) to completion. Synchronous execution is exact for
+ * the EE side: COP2 macro instructions interlock while VU0 micro runs. VF/VI/ACC/Q/I are the SAME registers as COP2
+ * macro mode (dc_vu0_* in dc_mips_rt.c): copied into the VU0 context before the run and back after it.
+ * Data memory dc_vu0_data = dc_vumem + 0x4000 (EE 0x11004000, dc_ps2hw.c), 256 qwords, addresses wrap & 0xFF. */
+#include <stddef.h>
+extern const dc_vu1_prog_t dc_vu0_progs[];
+extern const unsigned dc_vu0_nprogs;
+extern dc_vq_t dc_vu0_data[256];
+extern float dc_vu0_vf[32][4], dc_vu0_acc[4], dc_vu0_q, dc_vu0_i;
+extern uint32_t dc_vu0_vi[32];
+static struct vifst vif0;
+static uint16_t seg_at0[512];                        /* VU0 micro memory: 4 KiB = 512 instructions */
+static uint8_t vu0_ctx[offsetof(dc_vu1_t, mem)] __attribute__((aligned(32)));   /* VU0 code never touches ->mem */
+#define VU0C ((dc_vu1_t *)vu0_ctx)
+static int vu0_ready;
+dc_vu1_stats_t dc_vu0_stats;
+
+static void vu0_init(void) {
+    if (vu0_ready) return;
+    vu0_ready = 1; memset(seg_at0, 0xFF, sizeof seg_at0); memset(&vif0, 0, sizeof vif0); vif0.cl = vif0.wl = 1;
+}
+static int find_prog0(uint32_t key) {
+    for (unsigned k = 0; k < dc_vu0_nprogs; k++) if (dc_vu0_progs[k].key == key) return (int)k;
+    return -1;
+}
+static void mpg0(uint32_t imm, const uint32_t *w, uint32_t nwords) {
+    uint32_t n = nwords / 2, addr = imm & 0x1FF;
+    dc_vu0_stats.mpg++;
+    for (uint32_t k = 0; k < n; k++) {
+        uint16_t s = seg_at0[(addr + k) & 0x1FF];
+        if (s == SEG_NONE) continue;
+        const dc_vu1_prog_t *p = &dc_vu0_progs[s];
+        for (uint32_t j = 0; j < p->num; j++) if (seg_at0[(p->addr + j) & 0x1FF] == s) seg_at0[(p->addr + j) & 0x1FF] = SEG_NONE;
+    }
+    uint32_t key = hash_chunk(imm & 0xFFFF, w, nwords);
+    int idx = find_prog0(key);
+    if (idx < 0) {
+        dc_vu0_stats.mpg_unknown++; dc_vu0_stats.last_unknown_key = key;
+        printf("VU0: MPG addr %u x%u has no translation (key %08lx)\n", (unsigned)addr, (unsigned)n, (unsigned long)key);
+        return;
+    }
+    for (uint32_t k = 0; k < n; k++) seg_at0[(addr + k) & 0x1FF] = (uint16_t)idx;
+}
+static void vu0_run(uint32_t pc) {
+    dc_vu1_t *v = VU0C;
+    memcpy(v->vf, dc_vu0_vf, sizeof v->vf);
+    v->vf[0][0] = v->vf[0][1] = v->vf[0][2] = 0.0f; v->vf[0][3] = 1.0f;
+    memcpy(v->acc, dc_vu0_acc, sizeof v->acc); v->q = dc_vu0_q; v->i = dc_vu0_i;
+    for (int k = 0; k < 16; k++) v->vi[k] = dc_vu0_vi[k] & 0xFFFF;
+    v->status = dc_vu0_vi[16]; v->mac = dc_vu0_vi[17]; v->clip = dc_vu0_vi[18];
+    v->itop = vif0.itops;
+    uint32_t fp = fpscr_enter();
+    dc_vu0_stats.runs++;
+    for (int guard = 0; guard < 1000000; guard++) {
+        uint16_t s = seg_at0[pc & 0x1FF];
+        if (s == SEG_NONE) { dc_vu0_stats.dispatch_miss++; dc_vu0_stats.last_miss_pc = pc; break; }
+        int rc = dc_vu0_progs[s].fn(v, pc);
+        if (rc == -1) break;
+        if (rc == -2) { dc_vu0_stats.dispatch_miss++; dc_vu0_stats.last_miss_key = dc_vu0_progs[s].key; dc_vu0_stats.last_miss_pc = v->miss_pc; break; }
+        pc = (uint32_t)rc;
+    }
+    fpscr_leave(fp);
+    if (dc_vu0_stats.dispatch_miss && dc_vu0_stats.dispatch_miss < 4)
+        printf("VU0: dispatch miss pc %lu key %08lx\n", (unsigned long)dc_vu0_stats.last_miss_pc, (unsigned long)dc_vu0_stats.last_miss_key);
+    memcpy(dc_vu0_vf[1], v->vf[1], sizeof v->vf - sizeof v->vf[0]);
+    memcpy(dc_vu0_acc, v->acc, sizeof v->acc); dc_vu0_q = v->q; dc_vu0_i = v->i;
+    for (int k = 1; k < 16; k++) dc_vu0_vi[k] = v->vi[k] & 0xFFFF;
+    dc_vu0_vi[16] = v->status; dc_vu0_vi[17] = v->mac; dc_vu0_vi[18] = v->clip;
+}
+/* EE COP2 VCALLMS imm (byte address in micro memory) / VCALLMSR (CMSAR0 = vi27, instruction index) */
+void dc_vu0_callms(uint32_t byteaddr) { vu0_init(); dc_vu0_stats.mscal++; vu0_run((byteaddr >> 3) & 0x1FF); }
+void dc_vu0_callmsr(void) { vu0_init(); dc_vu0_stats.mscal++; vu0_run(dc_vu0_vi[27] & 0x1FF); }
+
+/* One VIF0 code (dc_ps2hw.c dc_vif0_stream). Returns words consumed after the code, or -1 (not a VIF0 code). */
+int dc_vu0_vifcode(uint32_t code, const uint32_t *data, uint32_t avail) {
+    uint32_t cmd = (code >> 24) & 0x7F, num = (code >> 16) & 0xFF, imm = code & 0xFFFF;
+    vu0_init();
+    if (cmd >= 0x60) {
+        uint32_t vl = cmd & 3, vn = (cmd >> 2) & 3, n = num ? num : 256, cl = vif0.cl, wl = vif0.wl ? vif0.wl : 1;
+        uint32_t bits = vl == 3 ? 16 : (32u >> vl) * (vn + 1), reads = n;
+        if (cl < wl) reads = (n / wl) * cl + ((n % wl) < cl ? (n % wl) : cl);
+        uint32_t words = (reads * bits + 31) / 32;
+        if (words > avail) words = avail;
+        unpack(&vif0, dc_vu0_data, 0xFF, code & ~0x8000u, data, words);   /* VIF0 has no TOPS double buffer */
+        return (int)words;
+    }
+    switch (cmd) {
+    case 0x00: return 0;                                                  /* NOP */
+    case 0x01: vif0.cl = imm & 0xFF; vif0.wl = (imm >> 8) & 0xFF; return 0;
+    case 0x04: vif0.itops = imm & 0x3FF; return 0;
+    case 0x05: vif0.mode = imm & 3; return 0;
+    case 0x07: case 0x10: case 0x11: case 0x13: return 0;                /* MARK, FLUSHE, FLUSH, FLUSHA */
+    case 0x14: case 0x15: dc_vu0_stats.mscal++; vu0_run(imm & 0x1FF); return 0;   /* MSCAL, MSCALF */
+    case 0x17: dc_vu0_stats.mscal++; vu0_run(VU0C->tpc & 0x1FF); return 0;          /* MSCNT */
+    case 0x20: if (avail < 1) return 0; vif0.mask = data[0]; return 1;
+    case 0x30: if (avail < 4) return 0; memcpy(vif0.row, data, 16); return 4;
+    case 0x31: if (avail < 4) return 0; memcpy(vif0.col, data, 16); return 4;
+    case 0x4A: {
+        uint32_t n = (num ? num : 256) * 2;
+        if (n > avail) n = avail & ~1u;
+        mpg0(imm, data, n);
+        return (int)n;
+    }
+    default: return -1;
     }
 }

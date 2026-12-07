@@ -16,7 +16,13 @@ OBJ_RECIPE = '2026-12-07.2'   # .2: -fno-optimize-sibling-calls (sibcalls wrote 
 JOBS = int(os.environ.get('GAMELINK_JOBS', '6'))   # parallel compile workers
 CXX = os.environ.get('KOS_CCPLUS', 'kos-c++')
 MWRET = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build', 'mwret.so')
-FLAGS = ['-c', '-Os', '-fno-optimize-sibling-calls', '-fno-exceptions', '-fno-rtti', '-fno-strict-aliasing', '-w', '-I' + os.path.join(REPO, 'include')]
+# port include dir first: src/game/include/common.h wraps the decomp header with PS2 EABI 64-bit alignment
+COMMON_WRAP = os.path.join(PORT, 'src', 'game', 'include', 'common.h')
+FLAGS = ['-c', '-Os', '-fno-optimize-sibling-calls', '-fno-exceptions', '-fno-rtti', '-fno-strict-aliasing', '-w',
+         '-I' + os.path.dirname(COMMON_WRAP), '-I' + os.path.join(REPO, 'include')]
+# raw 64-bit types in decomp sources -> the 8-byte-aligned typedefs (struct layout = MW PS2 EABI; see COMMON_WRAP)
+W64 = ((re.compile(r'\bunsigned\s+long\s+long(?:\s+int)?\b'), 'u64'), (re.compile(r'\b(?:signed\s+)?long\s+long(?:\s+int)?\b'), 's64'),
+       (re.compile(r'\b(?<!long )double\b'), 'f64'))
 MARK_RE = re.compile(r'^/\* SLUS_218\.46 0x([0-9A-F]{8})', re.M)
 TEXT_LO, TEXT_END = 0x000D0000, 0x006FF200   # original MIPS .text [0xD0000, 0x6FF1E0): words there are code
 ADDR_RE = re.compile(r'_([0-9A-F]{8})\.(cpp|c)$')
@@ -57,7 +63,7 @@ def compile_one(path, inst, addr=None):
     txt0 = open(path, errors='replace').read()
     if '/asm/' in path or re.search(r'^extern "C" asm ', txt0, re.M): deps += [os.path.join(HERE, 'mips2c.py'), ARGMASK]
     elif 'virtual' in txt0 or PMF_RE.search(txt0): deps += [os.path.join(HERE, 'mwabi.py'), VTCSV]
-    if not ('/asm/' in path or re.search(r'^extern "C" asm ', txt0, re.M)): deps += [MWRET]
+    if not ('/asm/' in path or re.search(r'^extern "C" asm ', txt0, re.M)): deps += [MWRET, COMMON_WRAP]
     if not os.path.exists(obj) or os.path.getmtime(obj) < max(os.path.getmtime(d) for d in deps if os.path.exists(d)):
         os.makedirs(os.path.dirname(obj), exist_ok=True)
         src = path
@@ -79,6 +85,9 @@ def compile_one(path, inst, addr=None):
         txt = open(src, errors='replace').read()
         if '/mips2c/' not in src:
             txt2, nhw = hw_rewrite(txt)
+            if re.search(r'#\s*include\s*[<"]common\.h[">]', txt2):   # 64-bit members: EABI alignment (COMMON_WRAP)
+                for rx, ty in W64:
+                    txt2, k = rx.subn(ty, txt2); nhw += k
             # EE `sync` barriers in inline asm: not SH-4 assembly; a compiler/memory barrier keeps the ordering intent
             txt2, nsy = re.subn(r'(?:__)?asm(?:__)?\s*(?:volatile\s*|__volatile__\s*)?\(\s*"sync(?:\.[lp])?"\s*\)\s*;', '__sync_synchronize();', txt2)
             nhw += nsy
@@ -124,7 +133,7 @@ def compile_one(path, inst, addr=None):
                 subprocess.run(['sh-elf-objcopy', f'--redefine-sym={loc[0]}=_func_{addr:08X}', f'--globalize-symbol=_func_{addr:08X}', obj])
     return obj, None
 
-LIBC = {'dc_GetTimerSystemTime', 'dc_TimerBusClock2USec', 'dc_InitTimer', 'dc_sceSifInitRpc', 'dc_sceCdInit', 'dc_sceSifRebootIop', 'dc_sceSifSyncIop', 'dc_sceSifInitIopHeap', 'dc_sceSifLoadFileInit', 'dc_sceCdMmode', 'dc_sceFsReset', 'dc_sceSifLoadModule', 'dc_kputs', 'dc_sceGsResetPath', 'dc_sceDmaReset', 'dc_sceGsResetGraph', 'mips_bad_jump', 'dc_trace', 'dc_trace_i', 'dc_mips_argsp', 'dc_mw_null_slot', 'dc_trace_dump', 'mips_trap_insn', 'mips_resolve', 'ps2_syscall', 'ps2_cop0_status', 'ps2_cop0_set_status', 'ps2_cop0_count', 'ps2_di', 'ps2_ei', '__register_global_object', 'abort', 'memcpy', 'memset', 'memmove', 'strlen', 'strcmp', 'strcpy', 'malloc', 'free', 'sqrtf', 'fabsf', 'sinf', 'cosf', 'atan2f', 'printf', 'sprintf', 'vsprintf', 'dc_vu0_vf', 'dc_vu0_acc', 'dc_vu0_q', 'dc_vu0_i', 'dc_vu0_vi', 'dc_vu0_sink'}
+LIBC = {'dc_GetTimerSystemTime', 'dc_TimerBusClock2USec', 'dc_InitTimer', 'dc_sceSifInitRpc', 'dc_sceCdInit', 'dc_sceSifRebootIop', 'dc_sceSifSyncIop', 'dc_sceSifInitIopHeap', 'dc_sceSifLoadFileInit', 'dc_sceCdMmode', 'dc_sceFsReset', 'dc_sceSifLoadModule', 'dc_kputs', 'dc_sceGsResetPath', 'dc_sceDmaReset', 'dc_sceGsResetGraph', 'mips_bad_jump', 'dc_trace', 'dc_trace_i', 'dc_mips_argsp', 'dc_mw_null_slot', 'dc_trace_dump', 'mips_trap_insn', 'mips_resolve', 'ps2_syscall', 'ps2_cop0_status', 'ps2_cop0_set_status', 'ps2_cop0_count', 'ps2_di', 'ps2_ei', 'ps2_cpcond0', 'dc_ee_sa', 'dc_vu0_callms', 'dc_vu0_callmsr', '__register_global_object', 'abort', 'memcpy', 'memset', 'memmove', 'strlen', 'strcmp', 'strcpy', 'malloc', 'free', 'sqrtf', 'fabsf', 'sinf', 'cosf', 'atan2f', 'printf', 'sprintf', 'vsprintf', 'dc_vu0_vf', 'dc_vu0_acc', 'dc_vu0_q', 'dc_vu0_i', 'dc_vu0_vi', 'dc_vu0_sink'}
 
 def tsyms(obj):
     r = subprocess.run(['sh-elf-nm', '--defined-only', obj], capture_output=True, text=True).stdout
@@ -156,6 +165,27 @@ def hw_rewrite(txt):
             'unsigned dc_hw_r8(unsigned); unsigned dc_hw_r16(unsigned); unsigned dc_hw_r32(unsigned); '
             'unsigned long long dc_hw_r64(unsigned); }\n')
     return decl + txt, n[0]
+
+def is_cstr(img, p):
+    """p points into the data window at >= 3 printable ASCII bytes followed by NUL (a name string)."""
+    o = p - 0x00600000
+    if not (0 <= o < len(img) - 4): return False
+    n = 0
+    while o + n < len(img) and 32 <= img[o + n] < 127 and n < 128: n += 1
+    return n >= 3 and o + n < len(img) and img[o + n] == 0
+
+def named_table(img, e0, inv):
+    """Function words of a {name, function, ...} array containing the entry at e0: stride = distance to the next
+    entry of the same shape (8..32 bytes); walks both directions while entries keep the shape."""
+    import struct
+    W = lambda x: struct.unpack_from('<I', img, x - 0x00600000)[0] if 0x00600000 <= x <= 0x00600000 + len(img) - 4 else 0
+    ok = lambda e: is_cstr(img, W(e)) and W(e + 4) in inv
+    stride = next((k for k in range(8, 36, 4) if ok(e0 + k)), None)
+    if stride is None: return [W(e0 + 4)]
+    out = []; e = e0
+    while ok(e - stride): e -= stride
+    while ok(e): out.append(W(e + 4)); e += stride
+    return out
 
 def obj_words(obj):
     """All 4-byte-aligned words in an SH ELF object's PROGBITS sections (literal pools hold full constants)."""
@@ -231,7 +261,7 @@ def data_addrs(elf, inv_sorted, a, cache):
     import struct, bisect
     if a in cache: return cache[a]
     k = bisect.bisect_right(inv_sorted, a); end = min(inv_sorted[k] if k < len(inv_sorted) else a + 0x4000, a + 0x4000)
-    hi = {}; out = set()
+    hi = {}; out = set(); loads = set()
     for pc in range(a, end, 4):
         off = pc - 0xD0000 + 0x200
         if off + 4 > len(elf): break
@@ -241,9 +271,11 @@ def data_addrs(elf, inv_sorted, a, cache):
         mem = op in (0x20, 0x21, 0x23, 0x24, 0x25, 0x27, 0x37, 0x28, 0x29, 0x2B, 0x3F, 0x31, 0x39, 0x1E, 0x1F)
         if op in (0x09, 0x0D) or mem:
             base = 0x00877F70 if rs == 28 else hi.get(rs)
-            if base is not None: out.add((base + (imm if op == 0x0D else simm)) & 0xFFFFFFFF)
+            if base is not None:
+                out.add((base + (imm if op == 0x0D else simm)) & 0xFFFFFFFF)
+                if op == 0x23: loads.add((base + simm) & 0xFFFFFFFF)
         if op not in (0x2B, 0x29, 0x28, 0x3F, 0x39, 0x01, 0x04, 0x05, 0x14, 0x15, 0x1F) and rt in hi: hi.pop(rt, None)
-    cache[a] = out
+    cache[a] = out; cache[('L', a)] = loads
     return out
 
 _INVSET = {}
@@ -254,7 +286,12 @@ def inv_sorted_set(inv_sorted):
 def is_code(w):
     """Vtable slot test: any 4-aligned address in the original text range. The function inventory misses some
     entries (e.g. CPadAttachBase slot0 0xE25C0), and stopping the slot walk there dropped the whole vtable."""
-    return 0x000D0000 <= w < 0x00600000 and not w & 3
+    return not w & 3 and any(lo <= w < hi for lo, hi in CODE_RANGES)
+
+# Code in the original single RWX segment (0xD0000-0x872C00): main text ends at 0x6FF200 (Havok, CRI, newlib above
+# 0x600000), plus two islands (0x77C000-0x77D600, sinit functions 0x83A000-0x849AF0). Measured from the last `jr ra`
+# before each large data gap; the inventory has no function starts outside these ranges.
+CODE_RANGES = ((0x000D0000, 0x006FF200), (0x0077C000, 0x0077D600), (0x0083A000, 0x00849AF0))
 
 def expand_roots(roots):
     """'table:LO:HI' -> func_XXXXXXXX for every code pointer word in the data window range (e.g. the
@@ -317,7 +354,7 @@ def main(roots):
     img = open(os.path.join(PORT, 'build', 'psdata.bin'), 'rb').read()
     pre = {}; inv_sorted = sorted(inv); extra = set()
     for a0 in inv_sorted:
-        if a0 < 0x00600000:
+        if is_code(a0):
             for _, sl in mips_vtables(elf, inv_sorted, img, a0, pre): extra |= set(sl)
     for sl in vtable_slots(img, inv).values(): extra |= set(sl)
     inv |= extra
@@ -464,6 +501,12 @@ def main(roots):
             for v in builds_in.get(a, ()): want.append(f'func_{v:08X}')   # lui/addiu-built fn pointers (runtime calls)
             # function pointers stored in the data objects this function addresses (hook fields, callback structs):
             # exact inventory starts within 32 bytes of each address it forms (library targets)
+            # function-pointer VARIABLES: a word loaded (lw) from an exact fixed address that holds a function start
+            # (e.g. allocator hook D_008711D8 = 0x1F0C30, called by func_001F0C60), game range included
+            for c in (data_addrs(elf, inv_sorted2, a, dref_cache), dref_cache[('L', a)])[1]:
+                if 0x00600000 <= c < 0x00600000 + len(img) - 3 and not c & 3:
+                    w = struct.unpack_from('<I', img, c - 0x00600000)[0]
+                    if w in inv_set2 and w not in sdk: want.append(f'func_{w:08X}')
             for c in data_addrs(elf, inv_sorted2, a, dref_cache):
                 # whole function tables (runs of >= 2 consecutive library function starts, e.g. CRI SJ interface
                 # 0x7A099C) at or up to 256 bytes after the formed address, or containing it
@@ -479,6 +522,15 @@ def main(roots):
                         # library range only (CRI/newlib/SDK hook structs); game-side pointers are vtables (linked
                         # with their classes) - following them all costs ~2 MB of code the RAM budget cannot hold
                         if w >= 0x00640000 and w in inv_set2 and w not in sdk: want.append(f'func_{w:08X}')
+                        # named native-function table {C-string name, function, ...} (Squirrel SQRegFunction arrays
+                        # e.g. sqstd 0x75A9D0, command tables): walk the whole array at its stride
+                        elif w in inv_set2 and w not in sdk and o >= 0x00600004 and is_cstr(img, struct.unpack_from('<I', img, o - 4 - 0x00600000)[0]):
+                            want += [f'func_{x:08X}' for x in named_table(img, o - 4, inv_set2) if x not in sdk]
+                        # MW non-virtual pointer-to-member constant {delta, -1, function} (e.g. CAnalysisPad state
+                        # handlers 0x7688C0): a real call target through __ptmf_scall, game range included
+                        elif w in inv_set2 and w not in sdk and o >= 0x00600008 and \
+                                struct.unpack_from('<I', img, o - 4 - 0x00600000)[0] == 0xFFFFFFFF:
+                            want.append(f'func_{w:08X}')
             for w, sl in mips_vtables(elf, inv_sorted, img, a, mvt_cache):   # same, from the original code's constants
                 if w not in vt_done: vt_done.add(w); want += [f'func_{x:08X}' for x in sl]
     undef |= {r for r in roots if r.startswith('func_')}   # unresolved roots get trap stubs (and fnptr patches)

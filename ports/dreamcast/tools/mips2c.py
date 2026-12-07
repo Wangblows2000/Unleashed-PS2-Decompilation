@@ -83,7 +83,7 @@ def decode_word(w):
     raise Unsupported(f'.word {w:08X}')
 
 BRANCH = {'b', 'beq', 'bne', 'beqz', 'bnez', 'blez', 'bgtz', 'bltz', 'bgez', 'beql', 'bnel', 'blezl', 'bgtzl',
-          'bltzl', 'bgezl', 'bc1t', 'bc1f', 'bc1tl', 'bc1fl', 'j', 'jal', 'jalr', 'jr', 'bc0f'}
+          'bltzl', 'bgezl', 'bc1t', 'bc1f', 'bc1tl', 'bc1fl', 'j', 'jal', 'jalr', 'jr', 'bc0f', 'bc0t', 'bc0fl', 'bc0tl'}
 
 def cond(mn, ops):
     a = lambda i: f'(s64){R(ops[i])}'
@@ -101,6 +101,9 @@ def cond(mn, ops):
     if base == 'bgez': return f'{a(0)} >= 0'
     if base == 'bc1t': return 'fcc'
     if base == 'bc1f': return '!fcc'
+    # COP0 condition CPCOND0 = DMA channels selected by D_PCR.CPC have all completed (D_STAT.CIS), dc_ps2hw.c
+    if base == 'bc0t': return 'ps2_cpcond0()'
+    if base == 'bc0f': return '!ps2_cpcond0()'
     raise Unsupported('branch ' + mn)
 
 def target(op):
@@ -255,6 +258,44 @@ def simple_raw(mn, o):
     if mn == 'pexew':    # rd = {rt.w3, rt.w0, rt.w1, rt.w2} -> exchange even words: w0<->w2
         return (f'{{ u64 l_ = {R(o[1])}, h_ = {Q(o[1])}; {R(o[0])} = (u32)h_ | (l_ & 0xFFFFFFFF00000000ull); '
                 f'q_{o[0]} = (u32)l_ | (h_ & 0xFFFFFFFF00000000ull); }}')
+    # lane-wise MMI (EE Core Instruction Set manual): 128-bit rs/rt as byte/halfword/word lanes, little-endian
+    LANE = {  # mnemonic: (lane bits, signed, expression of a (rs lane) / b (rt lane) / s (shift amount))
+        'paddb': (8, 0, 'a + b'), 'paddh': (16, 0, 'a + b'), 'psubh': (16, 0, 'a - b'),
+        'paddw': (32, 0, 'a + b'), 'psubw': (32, 0, 'a - b'),
+        'pmaxh': (16, 1, 'a > b ? a : b'), 'pminh': (16, 1, 'a < b ? a : b'),
+        'pmaxw': (32, 1, 'a > b ? a : b'), 'pminw': (32, 1, 'a < b ? a : b'),
+        'pcgtb': (8, 1, 'a > b ? -1 : 0'), 'pcgth': (16, 1, 'a > b ? -1 : 0'), 'pcgtw': (32, 1, 'a > b ? -1 : 0'),
+        'pceqb': (8, 0, 'a == b ? -1 : 0'), 'pceqh': (16, 0, 'a == b ? -1 : 0'), 'pceqw': (32, 0, 'a == b ? -1 : 0'),
+        'psllh': (16, 0, 'b << s'), 'psrlh': (16, 0, 'b >> s'), 'psrah': (16, 1, 'b >> s'),
+        'psllw': (32, 0, 'b << s'), 'psrlw': (32, 0, 'b >> s'), 'psraw': (32, 1, 'b >> s'),
+    }
+    if mn in LANE:
+        bits, sg, ex = LANE[mn]; T = ('s' if sg else 'u') + str(bits); n = 128 // bits
+        sh = mn[:3] in ('psl', 'psr')   # immediate shift: rd, rt, sa (sa uses the low 4/5 bits)
+        if sh: srcs, sa = f'0, 0, {R(o[1])}, {Q(o[1])}', num(o[2]) & (bits - 1)
+        else: srcs, sa = f'{R(o[1])}, {Q(o[1])}, {R(o[2])}, {Q(o[2])}', 0
+        return (f'{{ u64 v_[4] = {{ {srcs} }}; {T} x_[{n}], y_[{n}], z_[{n}]; memcpy(x_, v_, 16); memcpy(y_, v_ + 2, 16); '
+                f'for (int k_ = 0; k_ < {n}; k_++) {{ {T} a = x_[k_], b = y_[k_]; const int s = {sa}; (void)a; (void)s; '
+                f'z_[k_] = ({T})({ex}); }} memcpy(v_, z_, 16); {R(o[0])} = v_[0]; q_{o[0]} = v_[1]; }}')
+    if mn in ('pextlb', 'pextub', 'pextlh', 'pextuh', 'ppacb', 'ppach'):
+        # pext[l|u][b|h]: interleave the low/high 64 bits, rt lane even, rs lane odd; ppac[b|h]: even lanes, rt low
+        el = 1 if mn[-1] == 'b' else 2
+        hi = mn.startswith('pextu')
+        body = (f'for (int k_ = 0; k_ < {8 // el}; k_++) {{ memcpy(z_ + 2 * k_ * {el}, y_ + {8 if hi else 0} + k_ * {el}, {el}); '
+                f'memcpy(z_ + (2 * k_ + 1) * {el}, x_ + {8 if hi else 0} + k_ * {el}, {el}); }}'
+                if mn.startswith('pext') else
+                f'for (int k_ = 0; k_ < {8 // el}; k_++) {{ memcpy(z_ + k_ * {el}, y_ + 2 * k_ * {el}, {el}); '
+                f'memcpy(z_ + 8 + k_ * {el}, x_ + 2 * k_ * {el}, {el}); }}')
+        return (f'{{ u64 v_[4] = {{ {R(o[1])}, {Q(o[1])}, {R(o[2])}, {Q(o[2])} }}; u8 x_[16], y_[16], z_[16]; '
+                f'memcpy(x_, v_, 16); memcpy(y_, v_ + 2, 16); {body} memcpy(v_, z_, 16); {R(o[0])} = v_[0]; q_{o[0]} = v_[1]; }}')
+    # SA register: mtsab rs, imm -> byte shift ((rs ^ imm) & 15) * 8; qfsrv rd, rs, rt = ({rs, rt} >> SA)[127:0]
+    if mn == 'mtsab': return f'dc_ee_sa = (((u32){R(o[0])} ^ {num(o[1]) & 0xFFFF}u) & 15u) * 8u;'
+    if mn == 'mtsah': return f'dc_ee_sa = (((u32){R(o[0])} ^ {num(o[1]) & 0xFFFF}u) & 7u) * 16u;'
+    if mn == 'mfsa': return f'{R(o[0])} = dc_ee_sa;'
+    if mn == 'mtsa': return f'dc_ee_sa = (u32){R(o[0])} & 127u;'
+    if mn == 'qfsrv':
+        return (f'{{ u64 v_[4] = {{ {R(o[2])}, {Q(o[2])}, {R(o[1])}, {Q(o[1])} }}; u8 b_[32]; memcpy(b_, v_, 32); '
+                f'memcpy(v_, b_ + ((dc_ee_sa >> 3) & 15u), 16); {R(o[0])} = v_[0]; q_{o[0]} = v_[1]; }}')
     if mn in ('paddub', 'psubb'):
         f = ('u8', 'r = a + b; if (r > 255) r = 255;') if mn == 'paddub' else ('s8', 'r = (s8)(a - b);')
         return (f'{{ u8 x_[16], y_[16], z_[16]; u64 v_[4] = {{ {R(o[1])}, {Q(o[1])}, {R(o[2])}, {Q(o[2])} }}; '
@@ -301,6 +342,9 @@ def vfield(op):   # 'vf3x' -> (vf index expr, lane)
     r, bc = vreg(op); return r, 'xyzw'.index(bc or 'x')
 def vu0(mn, o):
     if mn == 'vnop' or mn == 'vwaitq': return ''
+    # VU0 micro call: runs the translated microprogram to completion (dc_vu1.c); macro ops interlock on real HW
+    if mn == 'vcallms': return f'dc_vu0_callms({num(o[0]) & 0xFFFF}u);'
+    if mn == 'vcallmsr': return 'dc_vu0_callmsr();'
     if mn == 'lqc2':
         r, _ = vreg(o[0]); d = f'{VF}[{r}]' if r else 'dc_vu0_sink'
         return f'memcpy({d}, (void*)({mem(o[1])} & ~15u), 16);'
@@ -399,7 +443,7 @@ def hw_access(mn, o):
         if mn == 'ld': return f'{R(o[0])} = dc_hw_r64(0x{ea:08X}u);'
         return f'{R(o[0])} = (u64)(s64)({t})dc_hw_r{w}(0x{ea:08X}u);'
     return None
-NOWRITE = {'sb', 'sh', 'sw', 'sd', 'sq', 'swc1', 'sqc2', 'sdl', 'sdr', 'swl', 'swr', 'nop', 'sync', 'mtc1', 'mtlo', 'mthi',
+NOWRITE = {'sb', 'sh', 'sw', 'sd', 'sq', 'swc1', 'sqc2', 'sdl', 'sdr', 'swl', 'swr', 'nop', 'sync', 'mtsab', 'mtsah', 'mtsa', 'mtc1', 'mtlo', 'mthi',
            'mult', 'multu', 'div', 'divu', 'mult1', 'multu1', 'div1', 'divu1', 'ctc2.ni', 'qmtc2.ni', 'pref', 'syscall', 'di', 'ei'}
 def track(mn, o):
     if mn == 'lui': KNOWN[o[0]] = (num(o[1]) & 0xFFFF) << 16; return
@@ -412,6 +456,12 @@ def track(mn, o):
     if o and mn not in NOWRITE and not mn.startswith('v'): KNOWN.pop(o[0].strip(), None)
     if mn in ('mult', 'multu', 'mult1', 'multu1', 'madd', 'madd1') and len(o) == 3: KNOWN.pop(o[0], None)
 def simple(mn, o):
+    # a register write to $zero is discarded (hand-scheduled EE padding, e.g. `dsra32 zero, ra, 3` in 0x6671A8);
+    # NOWRITE ops (stores, mult/div with hi/lo side effects) keep their translation
+    # (qmfc2.i zero, vf0 / cfc2.i zero, viN = wait for VU0 micro: a no-op, VU0 runs synchronously at vcallms)
+    if o and o[0].strip() == 'zero' and mn not in NOWRITE and not mn.startswith(('b', 'j', 'v')) \
+            and mn not in ('pmfhl.lw', 'madd', 'maddu', 'madd1', 'maddu1', 'ctc2', 'ctc2.i', 'ctc2.ni', 'qmtc2',
+                           'qmtc2.i', 'qmtc2.ni', 'mtc0', 'mtc1', 'dmtc1'): return ''
     r = hw_access(mn, o)
     if r is None: r = simple_raw(mn, o)
     track(mn, o)
@@ -436,9 +486,12 @@ def f0_read_after(body, i):
         if writes and F(fo[0]) == 'f0': return False
     return False
 
+SRC_ADDR = None
+
 def translate_func(name, body, decls, ret_float):
     # computed jumps (jump tables): any instruction may be a target -> label every instruction address
-    m0 = re.fullmatch(r'func_([0-9A-F]{8})', name)
+    m0 = re.fullmatch(r'func_([0-9A-F]{8})', name) or (SRC_ADDR and re.fullmatch(r'([0-9A-F]{8})', SRC_ADDR))
+    # named functions (e.g. SQVM_Execute) take their address from the source file name (single-function files)
     if m0 and any(b[0] == 'ins' and b[1] == 'jr' and b[2] and b[2][0] != 'ra' for b in body):
         addr = int(m0.group(1), 16); nb2 = []; have = {b[1] for b in body if b[0] == 'label'}
         for b in body:
@@ -505,7 +558,7 @@ def translate_func(name, body, decls, ret_float):
                 ds_label = ds[1]; ds = body[i + 2] if i + 2 < len(body) else ('ins', 'nop', [])
             if ds[0] != 'ins' or ds[1] in BRANCH: raise Unsupported('delay slot')
             dss = simple(ds[1], ds[2])
-            likely = mn in ('beql', 'bnel', 'blezl', 'bgtzl', 'bltzl', 'bgezl', 'bc1tl', 'bc1fl')
+            likely = mn in ('beql', 'bnel', 'blezl', 'bgtzl', 'bltzl', 'bgezl', 'bc1tl', 'bc1fl', 'bc0tl', 'bc0fl')
             if mn == 'jal':
                 out.append(dss); out.append(call(ops[0], i))
             elif mn == 'jalr':
@@ -526,8 +579,6 @@ def translate_func(name, body, decls, ret_float):
                 t = ops[0]
                 if t in labels: out.append(dss); out.append(f'goto {t};')
                 else: out.append(dss); out.append(call(t, i)); out.append('return RET;')
-            elif mn == 'bc0f':
-                raise Unsupported('bc0f')
             else:
                 t = target(ops[-1]); c = cond(mn, ops[:-1])
                 if t not in labels: raise Unsupported('branch target ' + t)
@@ -603,7 +654,7 @@ extern "C" void mips_bad_jump(const char *fn, u32 target);
 extern "C" void mips_trap_insn(const char *insn, const char *fn);
 extern "C" void dc_mips_cache_line(u32 ea);
 extern "C" u32 ps2_cop0_status(void); extern "C" void ps2_cop0_set_status(u32); extern "C" u32 ps2_cop0_count(void);
-extern "C" void ps2_di(void); extern "C" void ps2_ei(void);
+extern "C" void ps2_di(void); extern "C" void ps2_ei(void); extern "C" int ps2_cpcond0(void); extern "C" u32 dc_ee_sa; extern "C" void dc_vu0_callms(u32); extern "C" void dc_vu0_callmsr(void);
 extern "C" u32 ps2_syscall(s32 num, u32 a0, u32 a1, u32 a2, u32 a3, u32 t0);
 extern "C" void *mips_resolve(u32 addr);
 extern "C" f32 dc_vu0_vf[32][4]; extern "C" f32 dc_vu0_acc[4]; extern "C" f32 dc_vu0_q, dc_vu0_i; extern "C" u32 dc_vu0_vi[32]; extern "C" f32 dc_vu0_sink[4];
@@ -637,6 +688,9 @@ def main():
     text = open(src, errors='replace').read()
     funcs = parse(text)
     if not funcs: raise SystemExit('mips2c: no asm function')
+    global SRC_ADDR
+    ma = re.search(r'_([0-9A-F]{8})\.(?:cpp|c|s)$', src)
+    SRC_ADDR = ma.group(1) if ma and len(funcs) == 1 and not funcs[0][0].startswith('func_') else None
     out = [PRELUDE]; allcalls = set(); defs = set()
     bodies = []
     for name, body in funcs:
