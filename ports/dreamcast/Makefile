@@ -20,8 +20,14 @@ GAME_ROOTS = func_004DEE60 func_004FF610 func_0067CBF8 table:0x00849AF0:0x0084A0
 GAME_WRAPS = func_000D61D0 Heap_Alloc $(if $(filter 1,$(DIAG)),func_00670B98 StartupDump_UpdateLoad func_0010D150 func_00462890 func_000D54F0)
 WATCH_WRAPS = memcpy memmove memset strcpy strncpy strcat sprintf func_0067EB10 func_0067EBC0 ADXF_ReadNw func_000E48A0
 GAME_WRAPS += $(if $(WATCH),$(WATCH_WRAPS))
-GAME_WRAPS += $(if $(SQCHECK),func_0014B650 func_0014B7D0 func_00122000)
-build/game/objs.list: tools/gamelink.py tools/passthru_scan.py tools/mips2c.py tools/argmask.py tools/bin2asm.py tools/mwabi.py src/game/sdk_map.txt src/game/mw_vtables.csv src/game/force_bin.txt Makefile
+GAME_WRAPS += $(if $(SQCHECK),func_0014B650 func_0014B7D0 func_00122000 func_0030A0C0 func_0030A2B0 func_00308580)
+# MWCC aggregate-return / aggregate-argument ABI for decomp objects (GCC plugin, loaded by tools/gamelink.py)
+GCC_PLUGIN_DIR = $(shell sh-elf-g++ -print-file-name=plugin)
+build/mwret.so: tools/gccplugin/mwret.cc
+	@mkdir -p build
+	g++ -shared -fPIC -fno-rtti -O2 -I$(GCC_PLUGIN_DIR)/include $(if $(wildcard $(HOME)/src/gmpdev/root/usr/include),-I$(HOME)/src/gmpdev/root/usr/include/x86_64-linux-gnu -I$(HOME)/src/gmpdev/root/usr/include) -o $@ $<   # gmp.h: local dev headers (no sudo)
+
+build/game/objs.list: build/mwret.so tools/gamelink.py tools/passthru_scan.py tools/mips2c.py tools/argmask.py tools/bin2asm.py tools/mwabi.py src/game/sdk_map.txt src/game/mw_vtables.csv src/game/force_bin.txt Makefile
 	python3 tools/gamelink.py $(GAME_ROOTS)
 build/game/stubs.o: build/game/objs.list
 	kos-cc -c build/game/stubs.c -o $@

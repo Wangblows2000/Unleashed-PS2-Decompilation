@@ -8,6 +8,8 @@
 
 - Original code on device (2026-12-06): AOT pipeline (mwabi C++ ABI rewrite, mips2c incl. VU0, bin2asm, vtable-slot closure, 4-worker gamelink, `make gdi` + validator). Original main runs static init, IOP boot (replaced), malloc heap init, SEGA NN library init banner. 8,092 units linked, 3.8 MB SH-4 text.
 
+- Session 5 (2026-12-07): build-time caches (nm, discovery, unit class, content keys; no-change gamelink 298 s -> ~110 s, per-stage timings in report.txt); MW ABI classes fixed in bulk: register pass-through (2,409 callers from binary), 64-bit register args (97 functions), aggregates > 8 bytes by reference (GCC plugin), decomp shims without entry symbols (binary fallback); VSync/I_STAT emulation. Boot passes Squirrel VM init and class registration; MW `long` 64-bit storage, split lui/addiu fn addresses (+44), missing-return paths (GCC unreachable suppressed) fixed in bulk -> attract-mode script setup runs.
+
 ## Blockers to running the original game (measured)
 1. (solved) MWCC C++ ABI: tools/mwabi.py rewrite + recovered vtables. (solved) data symbols / code pointers: data window + fnptr patching.
 2. Sourceless code (asm fallbacks, Havok, SDK) is translated from the binary by mips2c/bin2asm on demand; ~63 units still fail (rare EE ops, varargs builtins).

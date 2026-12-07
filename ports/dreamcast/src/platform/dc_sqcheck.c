@@ -123,4 +123,38 @@ U __wrap_func_00122000(SIG) {   /* SQClass::NewSlot(ss, key, val, bstatic) */
     }
     return __real_func_00122000(ARGS);
 }
+
+/* SquirrelPlus.Run (0x30A0C0) nesting: object run and the script text it compiles (0x30A2B0 -> 0x2E2150 -> 0x1F5920) */
+static int run_depth;
+U __real_func_0030A0C0(SIG);
+U __wrap_func_0030A0C0(SIG) {
+    run_depth++;
+    { static int dumped; if (run_depth == 2 && !dumped++) { extern void dc_trace_dump(void); printf("SQCHK Run re-entered: caller %p\n", __builtin_return_address(0)); dc_trace_dump(); } }
+    U r = __real_func_0030A0C0(ARGS); run_depth--; return r;
+}
+U __real_func_0030A2B0(SIG);
+U __wrap_func_0030A2B0(SIG) {   /* (result, obj, name, arg) */
+    static unsigned n;
+    if (n++ < 6 || run_depth >= 30) {
+        U o = a1, in = ok_ptr(o) ? rd(o) : 0, src = ok_ptr(in) ? (rd(in + 0x14) ? rd(in + 0x14) : rd(in + 4)) : 0;
+        printf("SQCHK Run depth %d obj %08lx inner %08lx src %08lx name %08lx caller %p\n", run_depth, o, in, src, a2, __builtin_return_address(0));
+        hexdump("obj", o, 0x30); if (ok_ptr(in)) hexdump("inner", in, 0x30); if (ok_ptr(src)) hexdump("src", src, 0x40);
+        if (ok_ptr(a2)) hexdump("name", a2, 0x20);
+        if (ok_ptr(src) && ok_ptr(rd(src + 0x14))) { printf("SQCHK buf %08lx size %lu\n", rd(src + 0x14), rd(src + 0x18)); hexdump("buf", rd(src + 0x14), 0x40); }
+        if (run_depth >= 32) { printf("SQCHK Run: depth limit, halting\n"); for (;;) {} }
+    }
+    return __real_func_0030A2B0(ARGS);
+}
+
+/* _sqerrorhandler_ (0x308580, original body: return 0): report the script error it receives */
+extern int sq_getstring(U v, int idx, U *out);
+U __real_func_00308580(SIG);
+U __wrap_func_00308580(SIG) {
+    static unsigned n; U str = 0;
+    if (n++ < 8) {
+        int r = sq_getstring(a0, 2, &str);
+        printf("SQCHK script error (Run depth %d): %s\n", run_depth, (r >= 0 && ok_ptr(str)) ? (const char *)str : "<not a string>");
+    }
+    return __real_func_00308580(ARGS);
+}
 #endif

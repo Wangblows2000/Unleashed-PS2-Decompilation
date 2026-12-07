@@ -85,6 +85,7 @@ def decode_word(w):
     if op == 0x25: return ('lhu', [rt, f'{imm}({rs})'], None)
     raise Unsupported(f'.word {w:08X}')
 
+SAVED = {'s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 'fp', 'gp', 'sp'}
 BRANCH = {'b', 'beq', 'bne', 'beqz', 'bnez', 'blez', 'bgtz', 'bltz', 'bgez', 'beql', 'bnel', 'blezl', 'bgtzl',
           'bltzl', 'bgezl', 'bc1t', 'bc1f', 'bc1tl', 'bc1fl', 'j', 'jal', 'jalr', 'jr', 'bc0f', 'bc0t', 'bc0fl', 'bc0tl'}
 
@@ -559,6 +560,28 @@ def translate_func(name, body, decls, ret_float):
         fn = f'((MIPS_FN_{"F" if ret_float else "I"})(mips_resolve((u32)r_jt)))'
         if ret_float: return f'dc_mips_argsp = (u32)r_sp; f0 = {fn}(ARGS);'
         return f'dc_mips_argsp = (u32)r_sp; r_v0 = (u64)(s64)(s32){fn}(ARGS);'
+    def fold_addr(i, slot=False):
+        """addiu/ori completing a lui-built function address -> `&func_X` (SH-4 address, not the MIPS one).
+        The lui is found by a backward walk over straight-line code: a delay slot looks past its own branch
+        (the slot runs before the transfer); a callee-saved register survives a jal/jalr. Labels end the walk."""
+        k, mn, ops = body[i]
+        if mn not in ('addiu', 'ori') or not FUNCS or len(ops) != 3: return None
+        base = ops[1]; prev = None; j = i - 1
+        while j >= max(0, i - 12):
+            b = body[j]
+            if b[0] != 'ins': break
+            if b[1] in BRANCH:
+                if base == 'ra' or (b[1] == 'jalr' and b[2] and b[2][0] == base): break
+                if not ((slot and j == i - 1) or (b[1] in ('jal', 'jalr') and base in SAVED)): break
+            elif b[2] and b[2][0] == base and b[1] not in ('sw', 'sd', 'sb', 'sh', 'sq', 'swc1', 'swl', 'swr', 'sdl', 'sdr'):
+                prev = b; break
+            j -= 1
+        if not (prev and prev[1] == 'lui'): return None
+        v = ((num(prev[2][1]) & 0xFFFF) << 16) + (num(ops[2]) if mn == 'addiu' else num(ops[2]) & 0xFFFF)
+        v &= 0xFFFFFFFF
+        if v not in FUNCS: return None
+        f = f'func_{v:08X}'; calls.add(f)
+        return f'{R(ops[0])} = (u64)(s64)(s32)(u32)(uintptr_t)&{f};'
     i = 0
     while i < len(body):
         k, mn, ops = body[i]
@@ -569,7 +592,7 @@ def translate_func(name, body, decls, ret_float):
             if ds[0] == 'label':   # another branch targets this delay slot: emit it again after the label
                 ds_label = ds[1]; ds = body[i + 2] if i + 2 < len(body) else ('ins', 'nop', [])
             if ds[0] != 'ins' or ds[1] in BRANCH: raise Unsupported('delay slot')
-            dss = simple(ds[1], ds[2])
+            dss = (None if ds_label else fold_addr(i + 1, True)) or simple(ds[1], ds[2])
             likely = mn in ('beql', 'bnel', 'blezl', 'bgtzl', 'bltzl', 'bgezl', 'bc1tl', 'bc1fl', 'bc0tl', 'bc0fl')
             if mn == 'jal':
                 out.append(dss); out.append(call(ops[0], i))
@@ -614,17 +637,8 @@ def translate_func(name, body, decls, ret_float):
             if lone:
                 f = f'func_{v:08X}'; calls.add(f)
                 out.append(f'{R(ops[0])} = (u64)(s64)(s32)(u32)(uintptr_t)&{f};'); KNOWN.pop(ops[0], None); i += 1; continue
-        if mn in ('addiu', 'ori') and FUNCS and i > 0:
-            prev = None   # last instruction (same basic block, <=8 back) writing the base register
-            for b in reversed(body[max(0, i - 8):i]):
-                if b[0] != 'ins' or b[1] in BRANCH: break
-                if b[2] and b[2][0] == ops[1] and b[1] not in ('sw', 'sd', 'sb', 'sh', 'sq', 'swc1'): prev = b; break
-            if prev and prev[1] == 'lui' and prev[2][0] == ops[1]:
-                v = ((num(prev[2][1]) & 0xFFFF) << 16) + (num(ops[2]) if mn == 'addiu' else num(ops[2]) & 0xFFFF)
-                v &= 0xFFFFFFFF
-                if v in FUNCS:
-                    f = f'func_{v:08X}'; calls.add(f)
-                    out.append(f'{R(ops[0])} = (u64)(s64)(s32)(u32)(uintptr_t)&{f};'); KNOWN.pop(ops[0], None); i += 1; continue
+        fa = fold_addr(i)
+        if fa: out.append(fa); KNOWN.pop(ops[0], None); i += 1; continue
         out.append(simple(mn, ops)); i += 1
     for m in re.finditer(r'q_(\w+)', '\n'.join(out)): used_q.add(m.group(1))
     ret = 'f0' if ret_float else '(u32)r_v0'

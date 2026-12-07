@@ -20,11 +20,32 @@ MWRET = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build', 
 XARGS_H = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'game', 'include', 'xargs.h')
 COMMON_WRAP = os.path.join(PORT, 'src', 'game', 'include', 'common.h')
 XARGS_NAMES = re.findall(r'^#define (func_[0-9A-F]{8}) ', open(XARGS_H).read(), re.M)
+DECOMP_FLAGS = ['-fsanitize=unreachable', '-fsanitize-trap=unreachable']   # decomp units only (see compile()); in rewrite.stamp
 FLAGS = ['-c', '-Os', '-fno-optimize-sibling-calls', '-fno-exceptions', '-fno-rtti', '-fno-strict-aliasing', '-w',
          '-I' + os.path.dirname(COMMON_WRAP), '-I' + os.path.join(REPO, 'include')]
 # raw 64-bit types in decomp sources -> the 8-byte-aligned typedefs (struct layout = MW PS2 EABI; see COMMON_WRAP)
 W64 = ((re.compile(r'\bunsigned\s+long\s+long(?:\s+int)?\b'), 'u64'), (re.compile(r'\b(?:signed\s+)?long\s+long(?:\s+int)?\b'), 's64'),
        (re.compile(r'\b(?<!long )double\b'), 'f64'))
+# MWCC PS2 `long` is 64-bit, 8-aligned (measured with the matched compiler: sizeof(long) = 8, {long; long; int} = 0x18,
+# long++ = ld/daddiu/sd; boost sp_counted_base: use @0, weak @8, vptr @0x10); GCC SH-4 long is 32-bit. Storage
+# (members, globals, locals: paren depth 0, not a function declarator) -> s64/u64. Parameters and return types stay
+# 32-bit: MW passes/returns a long in ONE register, the slot an int uses (per-file prototypes mix long and int), while
+# GCC would give s64 two slots and shift every later argument (func_00288120(self, d, long a2, ...) regression).
+LONG_RX = re.compile(r'\b(unsigned\s+|signed\s+)?long(?:\s+int)?\b(?!\s+(?:long|double)\b)')
+FNDECL_RX = re.compile(r'[\s*&]*(?:[A-Za-z_][\w:~]*\s*)\(')
+def long64(txt):
+    clean = re.sub(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', lambda m: ' ' * len(m.group(0)), txt, flags=re.S)
+    depth = [0] * (len(clean) + 1); d = 0
+    for i, c in enumerate(clean):
+        depth[i] = d; d += (c == '(') - (c == ')')
+    out = []; last = 0; n = 0
+    for m in LONG_RX.finditer(clean):
+        if depth[m.start()] != 0 or clean[m.start() - 1:m.start()] == '<' or FNDECL_RX.match(clean, m.end()): continue
+        out.append(txt[last:m.start()]); out.append('u64' if m.group(1) and m.group(1).startswith('unsigned') else 's64')
+        last = m.end(); n += 1
+    out.append(txt[last:])
+    return ''.join(out), n
+SYNC_RE = r'(?:__)?asm(?:__)?\s*(?:volatile\s*|__volatile__\s*)?\(\s*"sync(?:\.[lp])?"\s*\)\s*;'
 MARK_RE = re.compile(r'^/\* SLUS_218\.46 0x([0-9A-F]{8})', re.M)
 TEXT_LO, TEXT_END = 0x000D0000, 0x006FF200   # original MIPS .text [0xD0000, 0x6FF1E0): words there are code
 ADDR_RE = re.compile(r'_([0-9A-F]{8})\.(cpp|c)$')
@@ -44,7 +65,7 @@ def index():
     # for hot / frequently debugged MIPS-only functions. They take priority over the decomp unit for their address;
     # the decomp tree (MW-matching PS2 build) stays untouched.
     oc = os.path.join(PORT, 'src', 'game', 'asm_c')
-    for f in sorted(os.listdir(oc)) if os.path.isdir(oc) else ():
+    for f in sorted(os.listdir(oc)) if os.path.isdir(oc) and not os.environ.get('NO_ASM_C') else ():   # NO_ASM_C=1: A/B
         m = ADDR_RE.search(f)
         if m: by_addr.setdefault(int(m.group(1), 16), []).insert(0, (os.path.join(oc, f), None))
     names = {}
@@ -107,6 +128,17 @@ def unit_class(path):
     uses_x = '/asm/' not in path and any(n in txt0 for n in XARGS_NAMES)
     with _NMC_LOCK: _UCL[path] = (k, (is_asm, is_mw, uses_x)); _NMC_DIRTY[0] = True
     return is_asm, is_mw, uses_x
+REWRITE_STAMP = os.path.join(OUT, 'rewrite.stamp'); _RW = [None]
+def rewrite_stamp():
+    """File whose mtime changes only when the decomp source-rewrite rules (hw_rewrite, W64, sync) or compile flags change: decomp units
+    depend on it, so a rule change re-keys every unit once but recompiles only units whose rewritten text differs."""
+    if _RW[0] is None:
+        import inspect, hashlib
+        fp = hashlib.sha1((inspect.getsource(hw_rewrite) + inspect.getsource(long64) + repr([rx.pattern for rx, _ in W64]) + SYNC_RE + repr(FLAGS + DECOMP_FLAGS)).encode()).hexdigest()
+        os.makedirs(OUT, exist_ok=True)
+        if not os.path.exists(REWRITE_STAMP) or open(REWRITE_STAMP).read() != fp: open(REWRITE_STAMP, 'w').write(fp)
+        _RW[0] = REWRITE_STAMP
+    return _RW[0]
 _MT = {}
 def mtime(p, shared=False):   # shared tool/header files: stat once per run
     if shared and p in _MT: return _MT[p]
@@ -123,7 +155,7 @@ def compile_one(path, inst, addr=None):
     is_asm, is_mw, uses_x = unit_class(path)
     if is_asm: deps += [os.path.join(HERE, 'mips2c.py'), ARGMASK, os.path.join(REPO, 'config', 'symbols.txt')]   # names -> argmask rows
     elif is_mw: deps += [os.path.join(HERE, 'mwabi.py'), VTCSV]
-    if not is_asm: deps += [MWRET, COMMON_WRAP]
+    if not is_asm: deps += [MWRET, COMMON_WRAP, rewrite_stamp()]
     xinc = []   # GCC-ABI renames for translated callees with stack args (src/game/include/xargs.h): only where used
     if uses_x: xinc = ['-include', XARGS_H]; deps.append(XARGS_H)
     om = mtime(obj)
@@ -153,8 +185,9 @@ def compile_one(path, inst, addr=None):
             if re.search(r'#\s*include\s*[<"]common\.h[">]', txt2):   # 64-bit members: EABI alignment (COMMON_WRAP)
                 for rx, ty in W64:
                     txt2, k = rx.subn(ty, txt2); nhw += k
+                txt2, k = long64(txt2); nhw += k
             # EE `sync` barriers in inline asm: not SH-4 assembly; a compiler/memory barrier keeps the ordering intent
-            txt2, nsy = re.subn(r'(?:__)?asm(?:__)?\s*(?:volatile\s*|__volatile__\s*)?\(\s*"sync(?:\.[lp])?"\s*\)\s*;', '__sync_synchronize();', txt2)
+            txt2, nsy = re.subn(SYNC_RE, '__sync_synchronize();', txt2)
             nhw += nsy
             if nhw:   # literal PS2 hardware register accesses -> dc_ps2hw.c
                 src2 = os.path.join(OUT, 'hw', os.path.basename(src)); os.makedirs(os.path.dirname(src2), exist_ok=True)
@@ -173,7 +206,11 @@ def compile_one(path, inst, addr=None):
                                     f'{m.group(1)}() {{}} {m.group(1)}(long long v) : lo(v), hi(v < 0 ? ~0ull : 0) {{}} }};'), txt)
             open(src2, 'w').write(txt); src = src2
         # decomp C/C++: MW aggregate-return ABI (hidden result pointer = first argument; tools/gccplugin/mwret.cc)
-        abi = [] if '/mips2c/' in src else ['-fpcc-struct-return', '-fplugin=' + MWRET]
+        # MW returns normally when a non-void function flows off its end (matched decomp relies on it: v0 = whatever);
+        # GCC C++ marks that path __builtin_unreachable and merges it into unrelated code (0x1F5A30: a failed sq_call
+        # looped back into sq_call -> unbounded script recursion). -fsanitize=unreachable suppresses the inserted
+        # unreachable (cp_maybe_instrument_return); trap mode needs no runtime and turns explicit ones into traps.
+        abi = [] if '/mips2c/' in src else ['-fpcc-struct-return', '-fplugin=' + MWRET] + DECOMP_FLAGS
         lang = ['-x', 'c'] if src.endswith('.c') else []   # decomp C units keep C linkage (g++ would mangle them)
         cmd = [CXX] + FLAGS + abi + ([] if '/mips2c/' in src else xinc) + defs + lang + [src, '-o', obj]
         # content key: the exact compiler input (generated source text), command line, shared headers/plugin/compiler
@@ -622,7 +659,7 @@ def main(roots):
                 # MIPS address. Translate the ORIGINAL function from the binary instead (exact semantics).
                 fails.append((s, os.path.relpath(path, REPO), 'no entry symbol for its address [-> bin2asm fallback]'))
                 bin_fallback.add(a); seen.discard(s); want.append(s)
-            for u in nm(obj, '-u'):
+            for u in sorted(nm(obj, '-u')):   # sorted: link order independent of set hashing
                 if (xm := re.fullmatch(r'(func_[0-9A-F]{8})__gcc', u)):   # GCC-ABI entry (src/platform/dc_xargs.c,
                     want.append(xm.group(1)); continue                      # common.h renames): needs the translated body
                 undef.add(u)
@@ -631,7 +668,7 @@ def main(roots):
                     want.append(f'func_{u[2:]}')
             # a linked function that references a vtable (ctor/dtor vptr store) makes its virtual slots reachable:
             # link them so the vtable words get patched to SH-4 code (virtual calls go straight through the slot)
-            for w in obj_words(obj) & (set(vtabs) - vt_done):
+            for w in sorted(obj_words(obj) & (set(vtabs) - vt_done)):
                 vt_done.add(w); want += [f'func_{x:08X}' for x in vtabs[w]]
         # per-ADDRESS scans of the original code (not per unit: a family file defining several addresses is
         # compiled once, but each address forms its own constants / vtable stores)

@@ -92,6 +92,13 @@ void dc_stack_check(const char *where) {
                    stk[i].name, stk[i].id, (unsigned long)stk[i].lo, (unsigned long)stk[i].hi, (unsigned)(k * 4),
                    (unsigned long)p[k], where, thd_get_current()->label, (unsigned long)sp);
             dc_stack_report();
+            {   /* DIAG: code-address words on the current stack, innermost first (offline: symbolize, count frames) */
+                int n = 0;
+                printf("STK scan sp %08lx..%08lx:", (unsigned long)sp, (unsigned long)stk[i].hi);
+                for (uint32_t *w = (uint32_t *)(sp & ~3u); (uintptr_t)w < stk[i].hi && n < 4000; w++)
+                    if (*w >= 0x8c010000u && *w < (uint32_t)(uintptr_t)&_etext && (*w & 1) == 0) { printf(" %lx", (unsigned long)*w); n++; }
+                printf("\n");
+            }
             { extern void dc_trace_dump(void); dc_trace_dump(); }
             return;
         }
