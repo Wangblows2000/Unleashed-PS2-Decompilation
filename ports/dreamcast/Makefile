@@ -1,6 +1,7 @@
 # Sonic Unleashed Dreamcast port. Build: . ./env.sh && make -j6 gdi   (make run: boot in flycast)
 TARGET  = build/unleashed.elf
-SRCS    = $(wildcard src/*.c src/platform/*.c)
+# dc_vu1.c needs the generated microcode tables (build/vu1/gen, tools/vu1c.py): linked once the VU1 stage is wired
+SRCS    = $(filter-out src/platform/dc_vu1.c,$(wildcard src/*.c src/platform/*.c))
 OBJS    = $(patsubst src/%.c,build/obj/%.o,$(SRCS))
 KOS_CFLAGS += -Isrc -Wall
 
@@ -12,6 +13,8 @@ build/obj/%.o: src/%.c
 
 # Retained original game code (decomp ../../src), closure resolved by tools/gamelink.py from GAME_ROOTS.
 GAME_ROOTS = func_004DEE60 func_004FF610 func_0067CBF8 table:0x00849AF0:0x0084A0F0
+# Original functions wrapped (ld --wrap): callers reach __wrap_<f> (platform), which calls the original __real_<f>.
+GAME_WRAPS = func_000D61D0
 build/game/objs.list: tools/gamelink.py src/game/sdk_map.txt Makefile
 	python3 tools/gamelink.py $(GAME_ROOTS)
 build/game/stubs.o: build/game/objs.list
@@ -19,7 +22,7 @@ build/game/stubs.o: build/game/objs.list
 	kos-cc -c build/game/fnptr.c -o build/game/fnptr.o
 
 $(TARGET): $(OBJS) build/game/objs.list build/game/stubs.o
-	kos-c++ -o $@ $(OBJS) @build/game/objs.list build/game/stubs.o build/game/fnptr.o build/game/syms.ld
+	kos-c++ -o $@ $(OBJS) @build/game/objs.list build/game/stubs.o build/game/fnptr.o build/game/syms.ld $(foreach w,$(GAME_WRAPS),-Wl,--wrap=$(w))
 
 clean:
 	rm -rf build

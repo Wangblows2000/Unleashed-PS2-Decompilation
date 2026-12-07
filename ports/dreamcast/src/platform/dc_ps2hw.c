@@ -18,6 +18,7 @@ void dc_ps2k_dmac_complete(int channel);
 #include <stdio.h>
 #include <string.h>
 #include <arch/timer.h>
+#include "dc_gs_pvr.h"
 
 static uint32_t hw10[0x10000 / 4];                       /* 0x10000000..0x1000FFFF */
 uint8_t dc_vumem[0x10000] __attribute__((aligned(16)));  /* 0x11000000..0x1100FFFF */
@@ -34,49 +35,16 @@ static struct {
 
 void dc_ps2hw_report(void) {
     printf("HW: kicks vif1 %u gif %u | dmatags %u (cnt %u next %u ref %u call %u ret %u end %u) | vif unpack %u "
-           "(%u B) mscal %u mscnt %u mpg %u (%u B) direct %u (%u qw) | gif tags %u packed %u reglist %u image %u qw %u "
-           "| prims pt %u ln %u ls %u tri %u ts %u tf %u spr %u | tex0 %u bitblt %u imgqw %u bad %u\n",
+           "(%u B) mscal %u mscnt %u mpg %u (%u B) direct %u (%u qw) | bad %u\n",
            st.kicks[1], st.kicks[2], st.tags, st.tag_id[1], st.tag_id[2], st.tag_id[3] + st.tag_id[4], st.tag_id[5],
            st.tag_id[6], st.tag_id[7], st.vif[0x60], st.vif_bytes_unpack, st.vif[0x14] + st.vif[0x15], st.vif[0x17],
-           st.vif[0x4A], st.mpg_bytes, st.vif[0x50] + st.vif[0x51], st.direct_qw, st.gif_tags, st.gif_mode[0],
-           st.gif_mode[1], st.gif_mode[2], st.gif_qw, st.prim[0], st.prim[1], st.prim[2], st.prim[3], st.prim[4],
-           st.prim[5], st.prim[6], st.regs[0x06] + st.regs[0x07], st.regs[0x50], st.image_qw, st.bad);
+           st.vif[0x4A], st.mpg_bytes, st.vif[0x50] + st.vif[0x51], st.direct_qw, st.bad);
+    dc_gs_pvr_report();
 }
 
 /* ---------------- GIF (PATH1/2/3 packets) ---------------- */
-static void gif_reg(unsigned reg, uint64_t lo, uint64_t hi) {
-    (void)hi;
-    if (reg < 0x64) st.regs[reg]++;
-    if (reg == 0x00) st.prim[lo & 7]++;   /* PRIM */
-}
-/* Consume `qwc` quadwords of GIF stream at p. Returns quadwords consumed. */
-static void dc_gif_stream(const uint64_t *p, uint32_t qwc) {
-    while (qwc) {
-        uint64_t t0 = p[0], t1 = p[1]; p += 2; qwc--;
-        uint32_t nloop = t0 & 0x7FFF, flg = (t0 >> 58) & 3, nreg = (t0 >> 60) & 15;
-        if (!nreg) nreg = 16;
-        st.gif_tags++; st.gif_mode[flg]++;
-        if ((t0 >> 46) & 1) st.prim[(t0 >> 47) & 7]++;   /* PRE: PRIM field */
-        if (flg == 0) {           /* PACKED: nloop * nreg qwords */
-            for (uint32_t l = 0; l < nloop && qwc; l++)
-                for (uint32_t r = 0; r < nreg && qwc; r++) {
-                    unsigned reg = (t1 >> (r * 4)) & 15;
-                    if (reg == 0x0E) gif_reg(p[1] & 0xFF, p[0], 0);      /* A+D */
-                    else if (reg == 0x00) gif_reg(0, p[0], 0);           /* PRIM */
-                    else st.regs[reg]++;
-                    p += 2; qwc--; st.gif_qw++;
-                }
-        } else if (flg == 1) {    /* REGLIST: nloop * nreg 64-bit words, padded to qwords */
-            uint32_t words = nloop * nreg, q = (words + 1) / 2;
-            for (uint32_t w = 0; w < words; w++) { unsigned reg = (t1 >> ((w % nreg) * 4)) & 15; if (reg == 0) st.prim[p[w] & 7]++; st.regs[reg]++; }
-            if (q > qwc) q = qwc;
-            p += q * 2; qwc -= q; st.gif_qw += q;
-        } else {                  /* IMAGE (and disabled mode 3): nloop qwords of transfer data */
-            uint32_t q = nloop > qwc ? qwc : nloop;
-            p += q * 2; qwc -= q; st.image_qw += q;
-        }
-    }
-}
+/* Parsing and rendering live in dc_gs_pvr.c (GS -> PowerVR2); any path (DMA ch1 DIRECT, ch2, GIF FIFO, VU1 XGKICK) calls this. */
+static void dc_gif_stream(const uint64_t *p, uint32_t qwc) { dc_gs_gif_stream(p, qwc); }
 
 /* ---------------- VIF1 ---------------- */
 static uint32_t vif1_num_left;   /* reserved for packets split across DMA tags (not needed yet: tags align) */
@@ -177,7 +145,8 @@ void dc_hw_w32(uint32_t a, uint64_t v64) {
     if (a >= 0x12000000u && a < 0x12002000u) {
         uint64_t *g = &gspriv[(a & 0x1FFF) >> 3]; int sh = (a & 4) * 8;
         if (a == 0x12001000u) { *g &= ~((uint64_t)(v & 0x1F)); *g = (*g & ~0xFFFFFFE0ull) | (v & 0xFFFFFFE0u & ~0x200u); return; }
-        *g = (*g & ~(0xFFFFFFFFull << sh)) | ((uint64_t)v << sh); return;
+        *g = (*g & ~(0xFFFFFFFFull << sh)) | ((uint64_t)v << sh);
+        dc_gs_pvr_priv_write(a, gspriv); return;   /* DISPFB/DISPLAY: flip + display geometry */
     }
     if (a < 0x10000000u || a >= 0x10010000u) { st.bad++; return; }
     uint32_t o = a & 0xFFFF;

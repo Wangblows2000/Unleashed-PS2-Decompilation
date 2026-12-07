@@ -456,6 +456,16 @@ def translate_func(name, body, decls, ret_float):
     def call(tgt, i, indirect=False):
         fl = f0_read_after(body, i)
         rt = 'f32' if fl else 'u32'
+        mk = None if indirect else MASKS.get(tgt)
+        if mk:   # callee reads only a positional prefix of the universal arguments (tools/argmask.py)
+            ni, nf, ia = mk
+            ty = ', '.join(['u32'] * ni + ['f32'] * nf) or 'void'
+            fn = f'(({rt} (*)({ty}))&{tgt})'
+            calls.add(tgt)
+            args = ', '.join([f'(u32)r_{r}' for r in ARGI[:ni]] + [f'f{12 + k}' for k in range(nf)])
+            sp = 'dc_mips_argsp = (u32)r_sp; '   # always published: callee-side stack-arg detection uses its own extent
+            if fl: return f'{sp}f0 = {fn}({args});'
+            return f'{sp}r_v0 = (u64)(s64)(s32){fn}({args});'
         fn = f'((MIPS_FN_{"F" if fl else "I"})({"mips_resolve((u32)r_jt)" if indirect else "&" + tgt}))'
         if not indirect: calls.add(tgt)
         args = 'ARGS'
@@ -534,15 +544,16 @@ def translate_func(name, body, decls, ret_float):
     rtype = 'f32' if ret_float else 'u32'
     regs = ', '.join('r_' + r for r in REGS[1:]) + ', r_jt'
     qs = ''.join(f' u64 q_{q} = 0;' for q in sorted(used_q) if q != 'zero')
-    head = [f'extern "C" {rtype} {name}(u32 a0_, u32 a1_, u32 a2_, u32 a3_, u32 t0_, u32 t1_, u32 t2_, u32 t3_,',
-            '    f32 f12_, f32 f13_, f32 f14_, f32 f15_, f32 f16_, f32 f17_, f32 f18_, f32 f19_) {',
+    ni, nf = (MASKS[name][0], MASKS[name][1]) if name in MASKS else (8, 8)
+    params = ', '.join([f'u32 {r}_' for r in ARGI[:ni]] + [f'f32 f{12 + k}_' for k in range(nf)]) or 'void'
+    head = [f'extern "C" {rtype} {name}({params}) {{',
             f'  u64 {regs};{qs} u64 hi = 0, lo = 0, hi1 = 0, lo1 = 0; int fcc = 0; f32 acc = 0;',
-            '  f32 f0=0,f1=0,f2=0,f3=0,f4=0,f5=0,f6=0,f7=0,f8=0,f9=0,f10=0,f11=0,f12=f12_,f13=f13_,f14=f14_,f15=f15_,'
-            'f16=f16_,f17=f17_,f18=f18_,f19=f19_,f20=0,f21=0,f22=0,f23=0,f24=0,f25=0,f26=0,f27=0,f28=0,f29=0,f30=0,f31=0;',
+            '  f32 f0=0,f1=0,f2=0,f3=0,f4=0,f5=0,f6=0,f7=0,f8=0,f9=0,f10=0,f11=0,'
+            + ','.join(f'f{12 + k}=' + (f'f{12 + k}_' if k < nf else '0') for k in range(8))
+            + ',f20=0,f21=0,f22=0,f23=0,f24=0,f25=0,f26=0,f27=0,f28=0,f29=0,f30=0,f31=0;',
             f'  static u8 __attribute__((aligned(16))) dummy; (void)dummy; u8 frame[{frame}] __attribute__((aligned(16)));',
             '  r_at=r_v0=r_v1=r_t4=r_t5=r_t6=r_t7=r_s0=r_s1=r_s2=r_s3=r_s4=r_s5=r_s6=r_s7=r_t8=r_t9=r_k0=r_k1=r_fp=r_ra=r_jt=0;',
-            '  r_a0=(u64)(s64)(s32)a0_; r_a1=(u64)(s64)(s32)a1_; r_a2=(u64)(s64)(s32)a2_; r_a3=(u64)(s64)(s32)a3_;',
-            '  r_t0=(u64)(s64)(s32)t0_; r_t1=(u64)(s64)(s32)t1_; r_t2=(u64)(s64)(s32)t2_; r_t3=(u64)(s64)(s32)t3_;',
+            '  ' + ' '.join(f'r_{r}=' + (f'(u64)(s64)(s32){r}_;' if k < ni else '0;') for k, r in enumerate(ARGI)),
             f'  r_gp = 0x{GP:08X}u; r_sp = (u64)(s64)(s32)(u32)(uintptr_t)(frame + {frame - 64});'
             + (f' memcpy(frame + {frame - 64}, (const void *)(uintptr_t)dc_mips_argsp, 64);   /* incoming stack args */' if uses_inargs else ''),
             f'  dc_trace[dc_trace_i++ & 31] = "{name}";']
@@ -577,6 +588,8 @@ extern "C" const char *volatile dc_trace[32]; extern "C" volatile u32 dc_trace_i
 '''
 
 FUNCS = set()
+ARGI = ['a0', 'a1', 'a2', 'a3', 't0', 't1', 't2', 't3']
+MASKS = {}   # func -> (n_int, n_float, reads stack args) from tools/argmask.py (env MIPS2C_MASKS)
 DECL_FLOAT_RET = set()   # functions declared with a float return type
 
 def main():
@@ -584,6 +597,11 @@ def main():
     src, dst = sys.argv[1], sys.argv[2]
     fa = os.environ.get('MIPS2C_FUNCS')   # file of PS2 function start addresses (written by gamelink.py)
     if fa and os.path.exists(fa): FUNCS = {int(l, 16) for l in open(fa) if l.strip()}
+    mf = os.environ.get('MIPS2C_MASKS')
+    if mf and os.path.exists(mf):
+        for l in open(mf):
+            p = l.split()
+            if len(p) == 4: MASKS[p[0]] = (int(p[1]), int(p[2]), int(p[3]))
     float_ret = set(sys.argv[3].split(',')) if len(sys.argv) > 3 and sys.argv[3] else set()
     text = open(src, errors='replace').read()
     funcs = parse(text)

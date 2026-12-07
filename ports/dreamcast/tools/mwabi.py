@@ -85,8 +85,10 @@ def main():
                 ps = [a.type.spelling for a in m.get_arguments()]
                 params = ', '.join(f'{p} __a{i}' for i, p in enumerate(ps))
                 fty = f'{rt} (*)(void*{"".join(", " + p for p in ps)})'
-                call = f'(({fty})((void**){d["vp"]})[{2 + n}])((void*)this{"".join(f", __a{i}" for i in range(len(ps)))})'
-                disp.append(f'{rt} __mw_{m.spelling}({params}) {{ return {call}; }} ')
+                call = f'(({fty})__f)((void*)this{"".join(f", __a{i}" for i in range(len(ps)))})'
+                chk = (f'void *__f = ((void**){d["vp"]})[{2 + n}]; '
+                       f'if (!__f) dc_mw_null_slot(this, (const void*){d["vp"]}, {n}, "{m.spelling}"); ')
+                disp.append(f'{rt} __mw_{m.spelling}({params}) {{ {chk}return {call}; }} ')
             end = c.extent.end.offset - 1  # before '}'
             while raw[end:end + 1] != b'}': end -= 1
             edits.append((end, end, ' ' + ''.join(disp)))
@@ -119,6 +121,8 @@ def main():
     out = bytearray(raw)
     for s, e, r in sorted(set(edits), key=lambda x: (x[0], x[1]), reverse=True):
         out[s:e] = r.encode()
+    if b'dc_mw_null_slot(this' in out:   # slot dispatchers report empty slots (dc_mips_rt.c)
+        out[0:0] = b'extern "C" void dc_mw_null_slot(const void *, const void *, int, const char *);\n'
     open(dst, 'wb').write(bytes(out))
 
 main()

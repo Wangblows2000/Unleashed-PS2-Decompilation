@@ -1,0 +1,45 @@
+--- tools/mips2c.py	2026-12-06 22:57:26.446610936 +0000
++++ tools/mips2c.py	2026-12-06 23:48:48.601469182 +0000
+@@ -16,6 +16,7 @@
+ Known differences: EE float is not IEEE (no inf/NaN, saturating); SH-4 float is IEEE.
+ """
+ import os, re, sys
++OVL = os.environ.get('MIPS2C_OVL')   # overlay name: function-address constants >= 0x8CEA00 name that overlay's translated functions
+ 
+ REGS = ['zero', 'at', 'v0', 'v1', 'a0', 'a1', 'a2', 'a3', 't0', 't1', 't2', 't3', 't4', 't5', 't6', 't7',
+         's0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 't8', 't9', 'k0', 'k1', 'gp', 'sp', 'fp', 'ra']
+@@ -425,7 +426,7 @@
+ 
+ def translate_func(name, body, decls, ret_float):
+     # computed jumps (jump tables): any instruction may be a target -> label every instruction address
+-    m0 = re.fullmatch(r'func_([0-9A-F]{8})', name)
++    m0 = re.fullmatch(r'(?:func|ovl_\w+?)_([0-9A-F]{8})', name)
+     if m0 and any(b[0] == 'ins' and b[1] == 'jr' and b[2] and b[2][0] != 'ra' for b in body):
+         addr = int(m0.group(1), 16); nb2 = []; have = {b[1] for b in body if b[0] == 'label'}
+         for b in body:
+@@ -515,7 +516,7 @@
+                 if m2 in ('addiu', 'ori', 'daddiu') and len(o2) == 3 and o2[1] == ops[0]: lone = False; break
+                 if o2 and o2[0] == ops[0] and m2 not in ('sw', 'sd', 'sb', 'sh', 'sq') and not m2.startswith('b'): break
+             if lone:
+-                f = f'func_{v:08X}'; calls.add(f)
++                f = (f'ovl_{OVL}_{v:08X}' if OVL and v >= 0x008CEA00 else f'func_{v:08X}'); calls.add(f)
+                 out.append(f'{R(ops[0])} = (u64)(s64)(s32)(u32)(uintptr_t)&{f};'); KNOWN.pop(ops[0], None); i += 1; continue
+         if mn in ('addiu', 'ori') and FUNCS and i > 0:
+             prev = None   # last instruction (same basic block, <=8 back) writing the base register
+@@ -526,7 +527,7 @@
+                 v = ((num(prev[2][1]) & 0xFFFF) << 16) + (num(ops[2]) if mn == 'addiu' else num(ops[2]) & 0xFFFF)
+                 v &= 0xFFFFFFFF
+                 if v in FUNCS:
+-                    f = f'func_{v:08X}'; calls.add(f)
++                    f = (f'ovl_{OVL}_{v:08X}' if OVL and v >= 0x008CEA00 else f'func_{v:08X}'); calls.add(f)
+                     out.append(f'{R(ops[0])} = (u64)(s64)(s32)(u32)(uintptr_t)&{f};'); KNOWN.pop(ops[0], None); i += 1; continue
+         out.append(simple(mn, ops)); i += 1
+     for m in re.finditer(r'q_(\w+)', '\n'.join(out)): used_q.add(m.group(1))
+@@ -594,6 +595,7 @@
+         b, calls = translate_func(name, body, None, name in float_ret or name in DECL_FLOAT_RET)
+         bodies.append(b); allcalls |= calls; defs.add(name)
+     for c in sorted(allcalls - defs): out.append(f'extern "C" void {c}(void);')
++    out += [f'extern "C" {"f32" if (n in float_ret or n in DECL_FLOAT_RET) else "u32"} {n}(u32,u32,u32,u32,u32,u32,u32,u32,f32,f32,f32,f32,f32,f32,f32,f32);' for n, _ in funcs]
+     out += bodies
+     open(dst, 'w').write('\n'.join(out))
+ 

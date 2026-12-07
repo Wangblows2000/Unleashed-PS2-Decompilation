@@ -1,0 +1,44 @@
+/* PS2 VU1 on SH-4: data-memory model, VIF1 UNPACK/MPG/MSCAL handling, dispatch to build-time translated microprograms
+ * (tools/vu1c.py output) and XGKICK -> GIF.  No runtime interpretation: an MPG upload is matched by content hash to a
+ * translated chunk; unknown uploads are logged and their programs are skipped.
+ * Hooks for dc_ps2hw.c: replace the VIF1 "MPG" / "UNPACK" / "MSCAL" cases in dc_vif1_stream() with
+ *     int n = dc_vu1_vifcode(code, w, nwords);  if (n >= 0) { w += n; nwords -= n; continue; }
+ * (returns number of 32-bit data words consumed after the vifcode, or -1 if the code is not a VU1/VIF-register code.)
+ */
+#ifndef DC_VU1_H
+#define DC_VU1_H
+#include <stdint.h>
+
+typedef union { float f[4]; uint32_t u[4]; uint64_t q[2]; } dc_vq_t;
+
+typedef struct dc_vu1 {
+    float vf[32][4] __attribute__((aligned(32)));
+    float acc[4], q, p, i;
+    uint32_t vi[16];
+    uint32_t mac, status, clip, r;
+    uint32_t tops, itop;                 /* values seen by XTOP / XITOP in the running program */
+    uint32_t tpc;                        /* resume address for MSCNT (instruction after the E-bit delay slot) */
+    uint32_t miss_pc;                    /* last entry/JR target that had no translated label */
+    dc_vq_t mem[1024] __attribute__((aligned(32)));   /* VU1 data memory, 16 KiB */
+} dc_vu1_t;
+
+typedef int (*dc_vu1_fn)(dc_vu1_t *v, uint32_t pc);
+typedef struct { uint32_t key; uint16_t addr, num; dc_vu1_fn fn; } dc_vu1_prog_t;   /* sorted by key */
+extern const dc_vu1_prog_t dc_vu1_progs[];
+extern const unsigned dc_vu1_nprogs;
+
+extern dc_vu1_t dc_vu1;
+
+void dc_vu1_init(void);                  /* FBRST reset: clears VIF1 state, micro memory map */
+/* Handle one VIF1 code. data = words following the code, avail = words available. Returns words consumed or -1. */
+int  dc_vu1_vifcode(uint32_t code, const uint32_t *data, uint32_t avail);
+void dc_vu1_run(uint32_t entry);         /* start VU1 at micro address (MSCAL semantics for TOPS/ITOP not applied) */
+void dc_vu1_xgkick(dc_vu1_t *v, uint32_t qaddr);
+
+/* Provided by dc_ps2hw.c (must be non-static): feed a GIF packet (qwc quadwords) to the PowerVR2 backend. */
+extern void dc_gif_stream(const uint64_t *p, uint32_t qwc);
+
+/* statistics */
+typedef struct { unsigned mpg, mpg_unknown, mscal, runs, dispatch_miss, unpack, xgkick; uint32_t last_unknown_key, last_miss_key, last_miss_pc; } dc_vu1_stats_t;
+extern dc_vu1_stats_t dc_vu1_stats;
+#endif
