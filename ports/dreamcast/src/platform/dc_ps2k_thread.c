@@ -1,3 +1,5 @@
+#include <stdlib.h>
+#include <malloc.h>
 /* PS2 EE kernel: threads and semaphores on KOS.
  *
  * Scheduling model: the EE is a single CPU with strict priority scheduling and NO time slicing among equal
@@ -125,6 +127,16 @@ static void wake_wait(int i, int32_t r) {
 static int tvalid(int id) { return id >= 1 && id < MAX_THR && thr[id].used; }
 static int semvalid(uint32_t id) { return id >= 1 && id < MAX_SEMA && sema[id].used; }
 
+static void *thr_stk[MAX_THR]; static size_t thr_stk_sz[MAX_THR];
+/* Stack high-water check (watchdog / fault): untouched canary words from the bottom of each EE thread stack. */
+void dc_ps2k_stack_report(void) {
+    for (int i = 2; i < MAX_THR; i++) if (thr_stk[i]) {
+        size_t q = 0, n = thr_stk_sz[i] / 4;
+        while (q < n && ((uint32_t *)thr_stk[i])[q] == 0xDEADBEEFu) q++;
+        printf("ps2k: thread %d stack %u bytes, used %u, headroom %u%s\n", i, (unsigned)thr_stk_sz[i],
+               (unsigned)((n - q) * 4), (unsigned)(q * 4), q ? "" : "  OVERFLOW");
+    }
+}
 static void *thread_entry(void *p) {
     int id = (int)(uintptr_t)p;
     sem_wait(&thr[id].gate);               /* wait for the EE CPU token */
@@ -216,7 +228,15 @@ static uint32_t thread_call(int n, int32_t num, const uint32_t *a, int *ok) {
         if (ss > 0x80000) ss = 0x80000;
         thr[id].arg = a1; thr[id].prio = thr[id].init_prio; thr[id].wakeups = 0; thr[id].wait_type = TW_NONE;
         sem_destroy(&thr[id].gate); sem_init(&thr[id].gate, 0);
-        kthread_attr_t at = { .create_detached = true, .stack_size = ss, .prio = PRIO_DEFAULT, .label = "ps2" };
+        /* own stack with a canary-filled bottom: translated frames are far larger than the EE ones, so overflow
+         * (which silently corrupts neighbouring KOS heap blocks, e.g. other threads' saved contexts) is detected */
+        if (!thr_stk[id] || thr_stk_sz[id] != ss) { free(thr_stk[id]); thr_stk[id] = memalign(32, ss); thr_stk_sz[id] = ss; }
+        if (!thr_stk[id]) return (uint32_t)-1;
+        for (size_t q = 0; q < ss / 4; q++) ((uint32_t *)thr_stk[id])[q] = 0xDEADBEEFu;
+        kthread_attr_t at = { .create_detached = true, .stack_size = ss, .stack_ptr = thr_stk[id], .prio = PRIO_DEFAULT, .label = "ps2" };
+        {   struct mallinfo mi = mallinfo();
+            printf("ps2k: StartThread %d: creating (kos heap used %u KiB, arena free %u KiB, prio %d)\n", id,
+                   (unsigned)(mi.uordblks >> 10), (unsigned)(mi.fordblks >> 10), thd_get_current()->prio); }
         kthread_t *k = thd_create_ex(&at, thread_entry, (void *)(uintptr_t)id);
         printf("ps2k: StartThread %d func %08x ps2 stack %08x+%u -> kos stack %u, kthread %p\n", id, (unsigned)thr[id].func,
                (unsigned)thr[id].stack, (unsigned)thr[id].stack_size, (unsigned)ss, (void *)k);

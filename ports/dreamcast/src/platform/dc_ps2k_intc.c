@@ -176,9 +176,15 @@ static void fire_timers(void) {
     }
 }
 
+extern volatile uint32_t dc_mips_argsp;   /* dc_mips_rt.c: translated caller's sp, published before each call */
 static void *intc_thread(void *p) {
     (void)p;
     for (;;) {
+        /* This top-priority thread preempts the EE thread holding the CPU token at ANY instruction, e.g. between
+         * a translated caller's `dc_mips_argsp = sp` and the callee's entry copy of its stack args. Handlers run
+         * translated code that republishes dc_mips_argsp, so it is saved here and restored before blocking:
+         * the preempted thread resumes with its own value (as EE interrupt entry/exit preserves the CPU state). */
+        uint32_t saved_argsp = dc_mips_argsp;
         if (vsync_evt) {   /* kernel VBLANK_START work: *flag = 1, *csr = GS CSR (FIELD bit tracks DC vblank) */
             vsync_evt = 0;
             if (vsync_flag_ptr) *(volatile uint32_t *)(uintptr_t)vsync_flag_ptr = 1;
@@ -186,6 +192,7 @@ static void *intc_thread(void *p) {
         }
         process();
         fire_timers();
+        dc_mips_argsp = saved_argsp;
         uint64_t d = next_deadline();
         if (!d) { sem_wait(&intc_wake); continue; }
         uint64_t t = now_ns();

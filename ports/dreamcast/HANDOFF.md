@@ -27,8 +27,14 @@ Kernel: full EE syscall table (dc_ps2kernel.c dispatcher + dc_ps2k_{intc,thread,
 Heaps: docs/MEMORY_HEAPS.md. The original heap table (12 heaps x 12 configs, 0x753F90) needs 0.3-10.7 MiB of fixed heaps;
 dc_heapcfg.c (`ld --wrap=func_000D61D0`) scales the selected config to the real block and logs `DC heapcfg`/`DC heap` lines.
 Block: 3 MiB + tail pages at boot (ELF .text 7.1 MB, 14,618 units). RAM is THE blocker for stages.
-Last stop (2026-12-07 04:18): after SNDF init, SJX, PS2RNA sceSifAllocIopHeap OK -> `E0110102: ps2rna_init_psj: can't creat
-SJUNI_CreaetRmt`: CRI PS2RNA creates a remote stream joint over DTX RPC 0x90000200 (dc_rpc_sound.c TEMP-STUB fnos 0002/0403/040c/0422).
+Last stop (2026-12-07 05:00): boot passes SNDF init, SJX, PS2RNA (IOP heap via ORIGINAL sceSifInitIopHeap + dc_rpc_iop.c),
+DTX remote-SJ creates (TEMP-STUB handles), EE threads 2-5 start (CRI server threads, 64 KB canary-checked KOS stacks). After DTX fno 040a +
+`sceSifSetDma ... NOT delivered`, StartThread 6 (func 0x68D0A8, created by 0x68D110) leads to NONDETERMINISTIC failure: main resumes with
+garbage pc/pr (&thr[6], 0x300000/0x10000), executes .bss/.text garbage, or the whole system starves (no WD output). Suspects, in order:
+(1) translated-code stack overflow on EE thread stacks (frames >> EE frames; check `ps2k: thread N stack ... headroom` lines printed by the
+watchdog at 5 s / on fault - not yet seen because of the freeze; try 128 KB stacks from the PS2 heap), (2) remaining shared global state
+between the intc dispatcher thread and the token thread (dc_mips_argsp now saved/restored; dc_vu0_* and ps2_saved_irq are still shared),
+(3) newlib malloc exhaustion: the original heap-block grab (0x4FFE80 chain, decreasing malloc) leaves only 37 KiB of newlib heap.
 Fixed this session: decomp layout bug (src/game/force_bin.txt), MW aggregate-return ABI (tools/gccplugin/mwret.cc plugin; needs GMP
 headers, see Makefile), lui/addiu- and data-object-held function pointers linked (gamelink builds_in / data_addrs), psubb un-trapped,
 EE cache ops (dc_ps2libc.c), mislabelled sdk_map SIF entries 0x660D78/0x660698 (originals run now). Fault dump prints REGS/SPRAW/THD.
@@ -42,6 +48,7 @@ EE cache ops (dc_ps2libc.c), mislabelled sdk_map SIF entries 0x660D78/0x660698 (
   (link each overlay at its own address range, build-time) instead of linking it into the ELF.
 
 ## Next actions
+0. Resolve the thread-6 corruption above (stack canary report; bigger stacks; per-thread dc_vu0 / saved-irq state).
 1. DTX RPC 0x90000200 / PS2RNA: implement the IOP side natively (remote SJ = ring buffer in our RAM; PS2RNA voices -> AICA channels),
    so SJUNI_CreateRmt succeeds; identify fnos from the CRI EE library (0x69xxxx-0x6Bxxxx) call sites.
 2. Continue boot to first frame through dc_gs_pvr (SVR loader hook: dc_gs_pvr_bind_dt, see dc_gs_pvr.h).

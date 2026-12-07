@@ -90,7 +90,7 @@ static void *wd_thread(void *p) {
                 if (w > 0x8C010000u && w < 0x8C010000u + (8u << 20) && !(w & 1)) { m += snprintf(b + m, sizeof b - m, " %08lx", (unsigned long)w); n++; }
             }
             printf("%s\n", b);
-            if (n == 5 || n == 20) thd_each(wd_thd_cb, 0);
+            if (n == 5 || n == 20) { thd_each(wd_thd_cb, 0); extern void dc_ps2k_stack_report(void); dc_ps2k_stack_report(); }
             if (n == 6 || n == 21) {   /* loop body: distinct main pc/pr over 16 samples 5 ms apart + raw stack */
                 uint32_t pcs[16], prs[16]; int np = 0;
                 for (int k = 0; k < 16; k++) {
@@ -183,6 +183,7 @@ static void dc_fault_hook(irq_t code, irq_context_t *ctx, void *data) {
         }
         snprintf(b + m, sizeof b - m, "\n"); dbgio_write_str(b);
     }
+    { extern void dc_ps2k_stack_report(void); dc_ps2k_stack_report(); }
     irq_cb_t p = dc_prev_fault[code / 0x20];
     if (p.hdl) p.hdl(code, ctx, p.data);
     else { dbgio_printf("FAULT: no previous handler\n"); arch_abort();   /* arch_exit runs atexit handlers (mutexes) -> asserts inside the exception context */ }
