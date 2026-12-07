@@ -40,6 +40,13 @@ def index():
                 t = open(p, errors='replace').read(); per = '#if FAMILY_INSTANCE' in t
                 for k, mm in enumerate(MARK_RE.finditer(t)):
                     by_addr.setdefault(int(mm.group(1), 16), []).append((p, k if per else None))
+    # Dreamcast-side C replacements for asm fallbacks (src/game/asm_c/<name>_<ADDR>.cpp): behaviourally equivalent C
+    # for hot / frequently debugged MIPS-only functions. They take priority over the decomp unit for their address;
+    # the decomp tree (MW-matching PS2 build) stays untouched.
+    oc = os.path.join(PORT, 'src', 'game', 'asm_c')
+    for f in sorted(os.listdir(oc)) if os.path.isdir(oc) else ():
+        m = ADDR_RE.search(f)
+        if m: by_addr.setdefault(int(m.group(1), 16), []).insert(0, (os.path.join(oc, f), None))
     names = {}
     for l in open(os.path.join(REPO, 'config', 'symbols.txt')):
         m = re.match(r'\s*(\w+)\s*=\s*0x([0-9A-Fa-f]+)', l)
@@ -114,7 +121,7 @@ def compile_one(path, inst, addr=None):
     # cache key: object newer than its source AND the translator that produced it (deterministic regen on change)
     deps = [path]
     is_asm, is_mw, uses_x = unit_class(path)
-    if is_asm: deps += [os.path.join(HERE, 'mips2c.py'), ARGMASK]
+    if is_asm: deps += [os.path.join(HERE, 'mips2c.py'), ARGMASK, os.path.join(REPO, 'config', 'symbols.txt')]   # names -> argmask rows
     elif is_mw: deps += [os.path.join(HERE, 'mwabi.py'), VTCSV]
     if not is_asm: deps += [MWRET, COMMON_WRAP]
     xinc = []   # GCC-ABI renames for translated callees with stack args (src/game/include/xargs.h): only where used
@@ -538,8 +545,9 @@ def main(roots):
     import passthru_scan
     t = time.time(); pt = passthru_scan.flagged(); stat_add('passthru_scan', time.time() - t)
     force_bin |= pt; print(f'passthru: {len(pt)} decomp callers translated from the binary instead')
+    bin_fallback = set()   # one-function decomp units that define no entry symbol for their own address
     def srcs_for(a):
-        if a in force_bin and BIN2ASM: return [(gen_path(a), None)]   # decomp source not layout-faithful
+        if (a in force_bin or a in bin_fallback) and BIN2ASM: return [(gen_path(a), None)]   # decomp source not layout-faithful
         srcs = by_addr.get(a, [])
         if not srcs and 0x000D0000 <= a < 0x008CEA00 and BIN2ASM: srcs = [(gen_path(a), None)]
         return srcs[:1]
@@ -606,6 +614,14 @@ def main(roots):
                 cands = [(x, c[1]) for x, c in cands if c]
                 pick = [c for c in cands if re.search(r'(C1|D1)E', c[0])] or [c for c in cands if c[1] == 'method']
                 if len(pick) == 1: defmw[a] = pick[0]
+            if (a not in addr_sym and a not in defmw and s not in aliases and (inst is not None or ADDR_RE.search(path))
+                    and BIN2ASM and not path.startswith(os.path.join(OUT, 'bin2asm')) and 0x000D0000 <= a < 0x006FF1E4
+                    and (gen_path(a), None) not in done_src):
+                # the unit compiles but provides no symbol for its own function (matching shims such as
+                # `g_t88_00144870(p) { delete p; }` for an MW deleting destructor): vtable slots / calls would keep the
+                # MIPS address. Translate the ORIGINAL function from the binary instead (exact semantics).
+                fails.append((s, os.path.relpath(path, REPO), 'no entry symbol for its address [-> bin2asm fallback]'))
+                bin_fallback.add(a); seen.discard(s); want.append(s)
             for u in nm(obj, '-u'):
                 if (xm := re.fullmatch(r'(func_[0-9A-F]{8})__gcc', u)):   # GCC-ABI entry (src/platform/dc_xargs.c,
                     want.append(xm.group(1)); continue                      # common.h renames): needs the translated body

@@ -21,7 +21,7 @@ parameters stay ABI-compatible with universal-signature callers (computed calls,
 are ignored and stack args keep their positions because the list is a prefix.
 
 usage: argmask.py OUT.txt SDK_MAP.txt FUNCADDRS.txt   (needs rabbitizer: ~/src/venv/bin/python)
-OUT lines: <func> <n_int 0-8> <n_float 0-8> <reads incoming stack args 0/1>. Functions replaced through sdk_map are
+OUT lines: <func> <n_int 0-8> <n_float 0-8> <reads incoming stack args 0/1> <64-bit int args, e.g. a1,a3 or ->. Functions replaced through sdk_map are
 analysed (their original reads count for callers' liveness) but omitted, so call sites keep the universal signature.
 The file is rewritten only when its content changes (mtime-based rebuilds stay incremental).
 """
@@ -265,15 +265,66 @@ def main():
         inslot = {f for fs in slotf.values() for f in fs}
         print('t3/f19-live functions in vtable slots:', len([a for a in cand if a in inslot]), [hex(a) for a in cand if a in inslot][:30])
         print('all-live sample', [hex(a) for a in cand[:12]])
+    # ---- 64-bit register arguments (MW passes an 8-byte struct / u64 by value in ONE 64-bit GPR; GCC SH-4 and the
+    # translated ABI use two 32-bit slots). A function's argument is wide when its code reads the upper half: stored
+    # with sd/sdl/sdr/sq, or dsrl32/dsra32 of it, directly or through register copies (daddu/or x, a, zero; callee-saved
+    # copies survive calls), or when it is forwarded unchanged to a callee that reads it wide (least fixed point).
+    # Scan: linear from the entry over the function extent (superset of paths; defs kill aliases).
+    MOVE = {'daddu', 'or', 'dadd'}
+    CALLEE_SAVED = {'s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 'fp'}
+    wide = {}; fwd = {}
+    for k, a in enumerate(addrs):
+        end = min(addrs[k + 1] if k + 1 < len(addrs) else TEXT_END, a + 0x800)
+        al = {r: r for r in ARGI}; wd = set(); fw = []; b = a; stop = None
+        # stores below the register save area go to the outgoing argument area: EABI stack args (9+) take 8-byte
+        # slots written with sd whatever their type
+        save_lo = min([M.num(ops[1].split('(')[0]) for mn, ops, t in (dec[ix(x)] for x in range(a, min(end, a + 64), 4))
+                       if mn in ('sd', 'sq') and len(ops) == 2 and ops[1].endswith('(sp)')
+                       and ops[0] in ('ra', 'fp', 's0', 's1', 's2', 's3', 's4', 's5', 's6', 's7')] or [0])
+        while b < end:
+            mn, ops, t = dec[ix(b)]
+            if mn in ('sd', 'sdl', 'sdr', 'sq') and ops and ops[0] in al and not (
+                    len(ops) == 2 and ops[1].endswith('(sp)') and M.num(ops[1].split('(')[0]) < save_lo): wd.add(al[ops[0]])
+            if mn in ('dsrl32', 'dsra32') and len(ops) > 1 and ops[1] in al: wd.add(al[ops[1]])
+            if stop is None and mn in ('jal', 'j', 'jr', 'jalr', 'b'): stop = b + 4   # acts after its delay slot
+            # defs (delay slot included before the transfer takes effect)
+            if not (mn in STORE or mn in COND or mn in ('b', 'j', 'jal', 'jr', 'jalr') or not ops):
+                d, ismem = toks(ops[0])
+                if not ismem:
+                    d = d[0]
+                    if mn in MOVE and len(ops) == 3 and 'zero' in ops[1:] and (ops[1] if ops[2] == 'zero' else ops[2]) in al:
+                        al[d] = al[ops[1] if ops[2] == 'zero' else ops[2]]
+                    else: al.pop(d, None)
+            if b == stop:
+                pm, pops, pt = dec[ix(b - 4)]
+                if pm in ('jal', 'j') and pt is not None:
+                    fw.append((pt, {r: al[r] for r in ARGI if r in al}))
+                if pm in ('jr', 'j') or (pm == 'b'): break
+                if pm in ('jal', 'jalr'):   # caller-saved registers are dead after the call
+                    al = {r: v for r, v in al.items() if r in CALLEE_SAVED}
+                stop = None
+            b += 4
+        st = sorted(ARGI.index(x) for x in wd)   # varargs prologue spills a_k..t3 with sd: not wide (before propagation)
+        if 't3' in wd and len(st) >= 3 and st == list(range(st[0], 8)): wd = set()
+        wide[a] = wd; fwd[a] = fw
+    changed = True
+    while changed:
+        changed = False
+        for a in addrs:
+            for c, m in fwd[a]:
+                for cr, ours in m.items():
+                    if cr in wide.get(c, ()) and ours not in wide[a]: wide[a].add(ours); changed = True
     def counts(m):
         return (max([i + 1 for i in range(8) if m >> i & 1] + [0]), max([i + 1 for i in range(8) if m >> (8 + i) & 1] + [0]))
     lines = []; si = sf = full = 0
     for k, a in enumerate(addrs):
         ni, nf = counts(live[ix(a)]); si += ni; sf += nf; full += live[ix(a)] == FULL
         if a in excl: continue
-        lines.append(f'func_{a:08X} {ni} {nf} {inargs(k, a)}\n')
+        wd = ','.join(r for r in ARGI[:ni] if r in wide[a]) or '-'
+        lines.append(f'func_{a:08X} {ni} {nf} {inargs(k, a)} {wd}\n')
     txt = ''.join(lines)
     if not os.path.exists(out) or open(out).read() != txt: open(out, 'w').write(txt)
+    print(f'argmask: {sum(1 for a in addrs if wide[a])} functions take 64-bit register arguments;')
     print(f'argmask: {len(addrs)} functions, avg {si / len(addrs):.2f} int + {sf / len(addrs):.2f} float args (was 8+8), '
           f'{full} all-live; jalr unknown/vtable {nt[0]}/{nt[1]}, jr table/other {nt[2]}/{nt[3]}; {len(starts)} vtables')
 

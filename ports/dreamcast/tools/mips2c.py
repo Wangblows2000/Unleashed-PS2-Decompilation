@@ -8,6 +8,9 @@ Model (see ports/dreamcast/CLAUDE.md "Retained-code architecture"):
     preservation across C functions, so save/restore code is kept but harmless.
   * gp = 0x00877F70 (SLUS .reginfo); data addresses are valid via the MMU data window.
   * Calls use one universal C signature: 8 integer args (a0-a3, t0-t3) + 8 float args (f12-f19).
+  * 64-bit integer arguments (MW passes an 8-byte struct / u64 by value in ONE 64-bit GPR; argmask.py column 5) use
+    the GCC SH-4 layout at direct calls and in the callee: two 32-bit slots (low, high), r7 skipped when only it is
+    left (gcc_slots). Native decomp callees declared with the struct / u64 parameter get the same layout.
     On SH-4 GCC this matches any callee with <=8 int and <=8 float args. Return in v0 (int) or f0
     (float): float when the caller reads f0 after the call before writing it.
   * Branch delay slots are emitted in MIPS order: condition first, then delay slot, then branch.
@@ -534,12 +537,14 @@ def translate_func(name, body, decls, ret_float):
             if fl: return f'dc_mips_argsp = (u32)r_sp; f0 = {fn}((u32)r_t9, ARGS);'
             return f'dc_mips_argsp = (u32)r_sp; r_v0 = (u64)(s64)(s32){fn}((u32)r_t9, ARGS);'
         mk = None if indirect else MASKS.get(tgt)
-        if mk:   # callee reads only a positional prefix of the universal arguments (tools/argmask.py)
-            ni, nf, ia = mk
-            ty = ', '.join(['u32'] * ni + ['f32'] * nf) or 'void'
+        if mk or (not indirect and tgt in WIDE):
+            ni, nf = (mk[0], mk[1]) if mk else (8, 8)
+            sl = gcc_slots(ARGI[:ni], WIDE.get(tgt, ()))
+            ty = ', '.join(['u32'] * len(sl) + ['f32'] * nf) or 'void'
             fn = f'(({rt} (*)({ty}))&{tgt})'
             calls.add(tgt)
-            args = ', '.join([f'(u32)r_{r}' for r in ARGI[:ni]] + [f'f{12 + k}' for k in range(nf)])
+            args = ', '.join([{'one': f'(u32)r_{r}', 'lo': f'(u32)r_{r}', 'hi': f'(u32)(r_{r} >> 32)', 'pad': '0u'}[k]
+                              for k, r in sl] + [f'f{12 + k}' for k in range(nf)])
             sp = 'dc_mips_argsp = (u32)r_sp; '   # always published: callee-side stack-arg detection uses its own extent
             if fl: return f'{sp}f0 = {fn}({args});'
             return f'{sp}r_v0 = (u64)(s64)(s32){fn}({args});'
@@ -627,7 +632,10 @@ def translate_func(name, body, decls, ret_float):
     regs = ', '.join('r_' + r for r in REGS[1:]) + ', r_jt'
     qs = ''.join(f' u64 q_{q} = 0;' for q in sorted(used_q) if q != 'zero')
     ni, nf = (MASKS[name][0], MASKS[name][1]) if name in MASKS else (8, 8)
-    params = ', '.join([f'u32 {r}_' for r in ARGI[:ni]] + [f'f32 f{12 + k}_' for k in range(nf)]) or 'void'
+    sl = gcc_slots(ARGI[:ni], WIDE.get(name, ()))
+    params = ', '.join([{'one': f'u32 {r}_', 'lo': f'u32 {r}_lo', 'hi': f'u32 {r}_hi', 'pad': f'u32 pad{i}_'}[k]
+                        for i, (k, r) in enumerate(sl)] + [f'f32 f{12 + k}_' for k in range(nf)]) or 'void'
+    wset = WIDE.get(name, set())
     head = [f'extern "C" {rtype} {name}({params}) {{',
             f'  u64 {regs};{qs} u64 hi = 0, lo = 0, hi1 = 0, lo1 = 0; int fcc = 0; f32 acc = 0;',
             '  f32 f0=0,f1=0,f2=0,f3=0,f4=0,f5=0,f6=0,f7=0,f8=0,f9=0,f10=0,f11=0,'
@@ -635,7 +643,8 @@ def translate_func(name, body, decls, ret_float):
             + ',f20=0,f21=0,f22=0,f23=0,f24=0,f25=0,f26=0,f27=0,f28=0,f29=0,f30=0,f31=0;',
             f'  static u8 __attribute__((aligned(16))) dummy; (void)dummy; u8 frame[{frame}] __attribute__((aligned(16)));',
             '  r_at=r_v0=r_v1=r_t4=r_t5=r_t6=r_t7=r_s0=r_s1=r_s2=r_s3=r_s4=r_s5=r_s6=r_s7=r_t8=r_t9=r_k0=r_k1=r_fp=r_ra=r_jt=0;',
-            '  ' + ' '.join(f'r_{r}=' + (f'(u64)(s64)(s32){r}_;' if k < ni else '0;') for k, r in enumerate(ARGI)),
+            '  ' + ' '.join(f'r_{r}=' + ((f'(u64){r}_lo | ((u64){r}_hi << 32);' if r in wset else f'(u64)(s64)(s32){r}_;')
+                                         if k < ni else '0;') for k, r in enumerate(ARGI)),
             f'  r_gp = 0x{GP:08X}u; r_sp = (u64)(s64)(s32)(u32)(uintptr_t)(frame + {frame - inarg});'
             + (f' memcpy(frame + {frame - inarg}, (const void *)(uintptr_t)dc_mips_argsp, {inarg});   /* incoming stack args */' if uses_inargs else ''),
             f'  dc_trace[dc_trace_i++ & 31] = 0x{(int(m0.group(1), 16) if m0 else 0):08X}u;']
@@ -679,6 +688,19 @@ extern "C" volatile u32 dc_trace[32]; extern "C" volatile u32 dc_trace_i;   /* d
 FUNCS = set()
 ARGI = ['a0', 'a1', 'a2', 'a3', 't0', 't1', 't2', 't3']
 MASKS = {}   # func -> (n_int, n_float, reads stack args) from tools/argmask.py (env MIPS2C_MASKS)
+WIDE = {}    # func -> set of 64-bit int argument registers (argmask.py column 5); also keyed by config/symbols.txt name
+
+def gcc_slots(regs, wide):
+    """GCC SH-4 argument slots for MW integer argument registers `regs`: a 64-bit argument (MW: one GPR) takes two
+    consecutive 32-bit slots (low, high); when only r7 is left it goes to the stack whole and r7 stays unused (pad).
+    -> list of (kind, reg): kind 'one' | 'lo' | 'hi' | 'pad'"""
+    out = []
+    for r in regs:
+        if r in wide:
+            if len(out) == 3: out.append(('pad', None))
+            out += [('lo', r), ('hi', r)]
+        else: out.append(('one', r))
+    return out
 DECL_FLOAT_RET = set()   # functions declared with a float return type
 
 def load_tables():
@@ -688,10 +710,17 @@ def load_tables():
     if fa and os.path.exists(fa): FUNCS = {int(l, 16) for l in open(fa) if l.strip()}
     mf = os.environ.get('MIPS2C_MASKS')
     if mf and os.path.exists(mf):
-        MASKS.clear()
+        MASKS.clear(); WIDE.clear()
         for l in open(mf):
             p = l.split()
-            if len(p) == 4: MASKS[p[0]] = (int(p[1]), int(p[2]), int(p[3]))
+            if len(p) >= 4: MASKS[p[0]] = (int(p[1]), int(p[2]), int(p[3]))
+            if len(p) >= 5 and p[4] != '-': WIDE[p[0]] = set(p[4].split(','))
+        # named functions (asm refers to config/symbols.txt names, e.g. `jal sq_pushobject` = func_0011AAD0)
+        sy = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'config', 'symbols.txt')
+        if WIDE and os.path.exists(sy):
+            for l in open(sy):
+                m = re.match(r'\s*(\w+)\s*=\s*0x([0-9A-Fa-f]+)\s*;', l)
+                if m and f'func_{int(m.group(2), 16):08X}' in WIDE: WIDE[m.group(1)] = WIDE[f'func_{int(m.group(2), 16):08X}']
 
 def translate_file(src, dst, float_ret=frozenset()):
     """One source file -> one generated C++ unit. Per-file state is reset, so in-process use (gamelink worker pool)

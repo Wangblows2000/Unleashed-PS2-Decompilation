@@ -216,6 +216,7 @@ static void *intc_thread(void *p) {
 static volatile uint32_t vbs_acked;   /* VBLANKs up to this vblank_count were acknowledged by the game (I_STAT W1C) */
 static kthread_t *vsync_thr;          /* thread that made the SetVSyncFlag registration */
 static uint32_t vsync_reg_count;      /* vblank_count when it was made */
+static uint32_t vsync_acks;           /* VBS acknowledgements (I_STAT W1C bit 2) since it was made */
 uint32_t vsync_stale;                 /* registrations dropped because their frame was popped (watchdog report) */
 static int hw_vblank_pending(void) { return (*(volatile uint32_t *)0xA05F6900u >> 3) & 1; }
 uint32_t dc_ps2k_istat_read(void) {
@@ -232,7 +233,10 @@ void dc_ps2k_istat_write(uint32_t v) {   /* write 1 to clear */
         /* the registration belongs to the next VBLANK; when the game acknowledges a VBLANK that came after the
          * registration itself (its wait exited by polling I_STAT with interrupts disabled), that VBLANK never
          * reaches the kernel and the waiter is gone: the registration is dead (a later write hit a popped frame) */
-        if ((vsync_flag_ptr || vsync_csr_ptr) && (vblank_count != vsync_reg_count || hw_vblank_pending())) {
+        /* the libgraph wait acknowledges twice: before its poll and after it; the second acknowledgement means the
+         * waiter is done whichever way the poll exited, so a registration the kernel did not consume is dead */
+        if ((vsync_flag_ptr || vsync_csr_ptr) &&
+            (++vsync_acks >= 2 || vblank_count != vsync_reg_count || hw_vblank_pending())) {
             vsync_flag_ptr = vsync_csr_ptr = 0; vsync_stale++;
         }
         vbs_acked = vblank_count + (uint32_t)hw_vblank_pending();
@@ -411,7 +415,7 @@ static uint32_t intc_call(int n, int32_t num, uint32_t a0, uint32_t a1, uint32_t
     case 0x70: return dc_hw_r32(GS_IMR);                                  /* GsGetIMR (low 32 bits; IMR bits 8-14 only) */
     case 0x71: { uint32_t old = dc_hw_r32(GS_IMR); dc_hw_w32(GS_IMR, a0); return old; }   /* GsPutIMR(imr) -> old */
     case 0x73:     /* SetVSyncFlag(u32 *flag, u64 *csr): next VBLANK_START writes *flag=1, *csr=GS CSR once (one-shot) */
-        { irq_mask_t m = irq_disable(); vsync_flag_ptr = a0; vsync_csr_ptr = a1; vsync_thr = thd_current; vsync_reg_count = vblank_count; irq_restore(m); } return 0;
+        { irq_mask_t m = irq_disable(); vsync_flag_ptr = a0; vsync_csr_ptr = a1; vsync_thr = thd_current; vsync_reg_count = vblank_count; vsync_acks = 0; irq_restore(m); } return 0;
     default:
         *ok = 0;
         return 0;
