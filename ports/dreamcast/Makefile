@@ -15,7 +15,7 @@ build/obj/%.o: src/%.c
 GAME_ROOTS = func_004DEE60 func_004FF610 func_0067CBF8 table:0x00849AF0:0x0084A0F0
 # Original functions wrapped (ld --wrap): callers reach __wrap_<f> (platform), which calls the original __real_<f>.
 GAME_WRAPS = func_000D61D0
-build/game/objs.list: tools/gamelink.py src/game/sdk_map.txt Makefile
+build/game/objs.list: tools/gamelink.py tools/mips2c.py tools/argmask.py tools/bin2asm.py tools/mwabi.py src/game/sdk_map.txt src/game/mw_vtables.csv src/game/force_bin.txt Makefile
 	python3 tools/gamelink.py $(GAME_ROOTS)
 build/game/stubs.o: build/game/objs.list
 	kos-cc -c build/game/stubs.c -o $@

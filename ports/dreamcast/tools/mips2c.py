@@ -145,7 +145,7 @@ def simple_raw(mn, o):
     if mn == 'dsra32': return f'{R(o[0])} = (u64)((s64){R(o[1])} >> {32 + num(o[2])});'
     if mn == 'dsllv': return f'{R(o[0])} = {R(o[1])} << ({R(o[2])} & 63);'
     if mn in ('mult', 'mult1'):
-        d = f'{R(o[0])} = ' if len(o) == 3 else ''
+        d = f'{R(o[0])} = ' if len(o) == 3 and o[0] != 'zero' else ''
         src = o[1:] if len(o) == 3 else o; L, H = ('lo1', 'hi1') if mn == 'mult1' else ('lo', 'hi')
         return f'{{ s64 p = (s64)(s32){R(src[0])} * (s32){R(src[1])}; {L} = (u64)(s64)(s32)p; {H} = (u64)(s64)(s32)(p >> 32); {d + L + ";" if d else ""} }}'
     if mn in ('div', 'divu'):
@@ -164,7 +164,9 @@ def simple_raw(mn, o):
     if mn == 'di': return 'ps2_di();'
     if mn == 'ei': return 'ps2_ei();'
     if mn == 'sync' or mn.startswith('sync.'): return ''   # single-core SH-4: memory barrier not needed
-    if mn in ('break', 'mfc0', 'mtc0', 'sync', 'ei', 'di', 'cache', 'psubb', 'eret'):
+    if mn == 'cache' and int(o[0], 0) in (0x18, 0x1A, 0x1C):   # hit-type D-cache line op -> SH-4 purge (dc_ps2libc.c)
+        return f'dc_mips_cache_line({mem(o[1])});'
+    if mn in ('break', 'mfc0', 'mtc0', 'sync', 'ei', 'di', 'cache', 'eret'):
         return f'mips_trap_insn("{mn}", __func__);'   # PS2 kernel/privileged: needs a platform replacement
     if mn == 'mfhi': return f'{R(o[0])} = hi;'
     if mn == 'mflo': return f'{R(o[0])} = lo;'
@@ -186,6 +188,12 @@ def simple_raw(mn, o):
     if mn == 'neg.s': return f'{F(o[0])} = -{F(o[1])};'
     if mn == 'abs.s': return f'{F(o[0])} = fabsf({F(o[1])});'
     if mn == 'sqrt.s': return f'{F(o[0])} = sqrtf(fabsf({F(o[1])}));'
+    if mn == 'c1':   # rabbitizer leaves some EE COP1.S encodings undecoded: imm = ft<<16 | fs<<11 | fd<<6 | func
+        imm = num(o[0])
+        if imm & 0x3F == 4 and not (imm >> 21):   # SQRT.S fd, ft (EE: sqrt of |ft|)
+            return f'f{(imm >> 6) & 31} = sqrtf(fabsf(f{(imm >> 16) & 31}));'
+        raise Unsupported('c1 ' + o[0])
+    if mn == 'suba.s': return f'acc = {F(o[0])} - {F(o[1])};'
     if mn == 'rsqrt.s': return f'{F(o[0])} = {F(o[1])} / sqrtf(fabsf({F(o[2])}));'
     for k, op in (('add.s', '+'), ('sub.s', '-'), ('mul.s', '*'), ('div.s', '/')):
         if mn == k: return f'{F(o[0])} = {F(o[1])} {op} {F(o[2])};'
@@ -200,7 +208,7 @@ def simple_raw(mn, o):
     if mn == 'c.lt.s': return f'fcc = {F(o[0])} < {F(o[1])};'
     if mn == 'c.le.s': return f'fcc = {F(o[0])} <= {F(o[1])};'
     if mn == 'c.eq.s': return f'fcc = {F(o[0])} == {F(o[1])};'
-    if mn.startswith('v') or mn in ('lqc2', 'sqc2', 'qmtc2.ni', 'qmfc2.ni', 'qmtc2', 'qmfc2', 'cfc2.ni', 'ctc2.ni', 'cfc2', 'ctc2'):
+    if mn.startswith('v') or mn in ('lqc2', 'sqc2', 'qmtc2.ni', 'qmfc2.ni', 'qmtc2', 'qmfc2', 'qmtc2.i', 'qmfc2.i', 'cfc2.ni', 'ctc2.ni', 'cfc2', 'ctc2'):
         return vu0(mn, o)
     # EE extras
     if mn == 'pref': return ''
@@ -209,11 +217,11 @@ def simple_raw(mn, o):
     if mn == 'dsrlv': return f'{R(o[0])} = {R(o[1])} >> ({R(o[2])} & 63);'
     if mn == 'dsrav': return f'{R(o[0])} = (u64)((s64){R(o[1])} >> ({R(o[2])} & 63));'
     if mn in ('multu', 'multu1'):
-        d = f'{R(o[0])} = ' if len(o) == 3 else ''
+        d = f'{R(o[0])} = ' if len(o) == 3 and o[0] != 'zero' else ''
         src = o[1:] if len(o) == 3 else o; L, H = ('lo1', 'hi1') if mn.endswith('1') else ('lo', 'hi')
         return f'{{ u64 p = (u64)(u32){R(src[0])} * (u32){R(src[1])}; {L} = (u64)(s64)(s32)p; {H} = (u64)(s64)(s32)(p >> 32); {d + L + ";" if d else ""} }}'
     if mn in ('madd', 'madd1', 'maddu', 'maddu1'):
-        d = f'{R(o[0])} = ' if len(o) == 3 else ''
+        d = f'{R(o[0])} = ' if len(o) == 3 and o[0] != 'zero' else ''
         src = o[1:] if len(o) == 3 else o; L, H = ('lo1', 'hi1') if mn.endswith('1') else ('lo', 'hi')
         t = 's64' if not mn.startswith('maddu') else 'u64'; c = 's32' if t == 's64' else 'u32'
         return (f'{{ {t} p = ((({t})(u32){H} << 32) | (u32){L}) + ({t})({c}){R(src[0])} * ({c}){R(src[1])}; '
@@ -298,11 +306,11 @@ def vu0(mn, o):
         return f'memcpy({d}, (void*)({mem(o[1])} & ~15u), 16);'
     if mn == 'sqc2':
         r, _ = vreg(o[0]); return f'memcpy((void*)({mem(o[1])} & ~15u), {VF}[{r}], 16);'
-    if mn == 'qmtc2.ni' or mn == 'qmtc2':
+    if mn in ('qmtc2.ni', 'qmtc2', 'qmtc2.i'):
         r, _ = vreg(o[1]); d = f'{VF}[{r}]' if r else 'dc_vu0_sink'
         q = '((u64)0)' if o[0] == 'zero' else f'q_{o[0]}'
         return f'{{ u64 t_[2] = {{ {R(o[0])}, {q} }}; memcpy({d}, t_, 16); }}'
-    if mn == 'qmfc2.ni' or mn == 'qmfc2':
+    if mn in ('qmfc2.ni', 'qmfc2', 'qmfc2.i'):
         r, _ = vreg(o[1]); return f'{{ u64 t_[2]; memcpy(t_, {VF}[{r}], 16); {R(o[0])} = t_[0]; q_{o[0]} = t_[1]; }}'
     if mn in ('cfc2.ni', 'cfc2'):
         m = re.fullmatch(r'\$?vi(\d+)', o[1].strip()); return f'{R(o[0])} = (u64)(s64)(s32)dc_vu0_vi[{int(m.group(1))}];'
@@ -414,11 +422,16 @@ def f0_read_after(body, i):
     for kind, mn, ops in body[i + 2:i + 40]:
         if kind != 'ins': return False
         if mn in BRANCH: return False
+        if mn == 'c1' and ops:   # undecoded sqrt.s fd, ft
+            imm = num(ops[0])
+            if (imm >> 16) & 31 == 0: return True
+            if (imm >> 6) & 31 == 0: return False
+            continue
         fo = [o for o in ops if re.fullmatch(r'\$?f\d+', o)]
         if not fo: continue
         writes = mn not in ('swc1', 'mfc1') and not mn.startswith('c.') and not mn.endswith('a.s')
         reads = fo[1:] if writes else fo
-        if mn in ('madda.s', 'mula.s', 'adda.s', 'msuba.s'): reads = fo
+        if mn in ('madda.s', 'mula.s', 'adda.s', 'msuba.s', 'suba.s'): reads = fo
         if 'f0' in [F(x) for x in reads]: return True
         if writes and F(fo[0]) == 'f0': return False
     return False
@@ -473,6 +486,10 @@ def translate_func(name, body, decls, ret_float):
         # incoming argument area (translated: copies it at entry; native: reads it) sees the real values
         if fl: return f'dc_mips_argsp = (u32)r_sp; f0 = {fn}({args});'
         return f'dc_mips_argsp = (u32)r_sp; r_v0 = (u64)(s64)(s32){fn}({args});'
+    def tailcall():
+        fn = f'((MIPS_FN_{"F" if ret_float else "I"})(mips_resolve((u32)r_jt)))'
+        if ret_float: return f'dc_mips_argsp = (u32)r_sp; f0 = {fn}(ARGS);'
+        return f'dc_mips_argsp = (u32)r_sp; r_v0 = (u64)(s64)(s32){fn}(ARGS);'
     i = 0
     while i < len(body):
         k, mn, ops = body[i]
@@ -498,7 +515,9 @@ def translate_func(name, body, decls, ret_float):
                     for L in labels:
                         m = re.fullmatch(r'[LA]([0-9A-F]{8})', L)
                         if m: out.append(f'case 0x{m.group(1)}u: goto {L};')
-                    out.append(f'default: mips_bad_jump("{name}", jt); return RET; }} }}')
+                    # not one of this function's instruction addresses: indirect tail call (vtable/callback
+                    # pointer, already SH-4 after fnptr patching or a PS2 address resolved at run time)
+                    out.append(f'default: r_jt = jt; {tailcall()} return RET; }} }}')
             elif mn == 'j':
                 t = ops[0]
                 if t in labels: out.append(dss); out.append(f'goto {t};')
@@ -556,7 +575,7 @@ def translate_func(name, body, decls, ret_float):
             '  ' + ' '.join(f'r_{r}=' + (f'(u64)(s64)(s32){r}_;' if k < ni else '0;') for k, r in enumerate(ARGI)),
             f'  r_gp = 0x{GP:08X}u; r_sp = (u64)(s64)(s32)(u32)(uintptr_t)(frame + {frame - 64});'
             + (f' memcpy(frame + {frame - 64}, (const void *)(uintptr_t)dc_mips_argsp, 64);   /* incoming stack args */' if uses_inargs else ''),
-            f'  dc_trace[dc_trace_i++ & 31] = "{name}";']
+            f'  dc_trace[dc_trace_i++ & 31] = 0x{(int(m0.group(1), 16) if m0 else 0):08X}u;']
     body_txt = '\n'.join('  ' + l for l in out if l)
     body_txt = body_txt.replace('RET', ret).replace('ARGS', '(u32)r_a0, (u32)r_a1, (u32)r_a2, (u32)r_a3, (u32)r_t0, (u32)r_t1, (u32)r_t2, (u32)r_t3, f12, f13, f14, f15, f16, f17, f18, f19')
     return '\n'.join(head) + '\n' + body_txt + '\n  return ' + ret + ';\n}\n', calls
@@ -571,6 +590,7 @@ typedef u32 (*MIPS_FN_I)(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, 
 typedef f32 (*MIPS_FN_F)(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
 extern "C" void mips_bad_jump(const char *fn, u32 target);
 extern "C" void mips_trap_insn(const char *insn, const char *fn);
+extern "C" void dc_mips_cache_line(u32 ea);
 extern "C" u32 ps2_cop0_status(void); extern "C" void ps2_cop0_set_status(u32); extern "C" u32 ps2_cop0_count(void);
 extern "C" void ps2_di(void); extern "C" void ps2_ei(void);
 extern "C" u32 ps2_syscall(s32 num, u32 a0, u32 a1, u32 a2, u32 a3, u32 t0);
@@ -580,7 +600,7 @@ extern "C" void dc_hw_w8(u32, u64); extern "C" void dc_hw_w16(u32, u64); extern 
 extern "C" void dc_hw_w128(u32, u64, u64); extern "C" u32 dc_hw_r8(u32); extern "C" u32 dc_hw_r16(u32); extern "C" u32 dc_hw_r32(u32);
 extern "C" u64 dc_hw_r64(u32); extern "C" u64 dc_hw_r128(u32, u64 *);   /* PS2 hardware registers (dc_ps2hw.c) */
 extern "C" volatile u32 dc_mips_argsp;   /* caller sp at the last translated call (stack args, dc_mips_rt.c) */
-extern "C" const char *volatile dc_trace[32]; extern "C" volatile u32 dc_trace_i;   /* debug entry trace */   /* PS2 code address -> SH-4 function (dc_mips_rt.c) */
+extern "C" volatile u32 dc_trace[32]; extern "C" volatile u32 dc_trace_i;   /* debug entry trace */   /* PS2 code address -> SH-4 function (dc_mips_rt.c) */
 #define ULD_L(r, ea) do { u32 b_ = (ea) & ~7u; u32 n_ = (ea) & 7u; u64 w_ = *(u64*)b_; \\
     r = n_ == 7 ? w_ : (r & ((1ull << ((n_ + 1) * 8)) - 1)) | (w_ << ((7 - n_) * 8)); } while (0)
 #define ULD_R(r, ea) do { u32 b_ = (ea) & ~7u; u32 n_ = (ea) & 7u; u64 w_ = *(u64*)b_; \\

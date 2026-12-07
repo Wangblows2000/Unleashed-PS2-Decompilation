@@ -7,8 +7,14 @@
 #include <unistd.h>
 
 void *dc_psheap_mem;
-uint32_t dc_psheap_mb;
-uint32_t dc_psheap_end(void) { return DC_PSMEM_HI + dc_psheap_mb * (1u << 20); }
+uint32_t dc_psheap_mb;       /* whole 1 MiB pages */
+uint32_t dc_psheap_tail;     /* extra 64 KiB pages after them */
+uint32_t dc_psheap_end(void) { return DC_PSMEM_HI + dc_psheap_mb * (1u << 20) + dc_psheap_tail * (1u << 16); }
+
+/* KOS heap left for platform code after the PS2 heap is carved out. Measured (WD line, 2026-12-07): ~300 KiB of
+ * non-window KOS heap in use at the first game frames; 1 MiB keeps headroom for thread stacks / file buffers. */
+#define PSHEAP_RESERVE (1024u << 10)
+#define UTLB_STATIC_MAX 62  /* SH-4 UTLB has 64 entries; KOS mmu_page_map_static does not bound-check */
 
 int dc_psmem_init(const char *disc_path) {
     const uint32_t size = DC_PSMEM_HI - DC_PSMEM_LO, mb = 1u << 20;
@@ -19,24 +25,32 @@ int dc_psmem_init(const char *disc_path) {
         printf("psmem: %s missing or too large\n", disc_path);
         return -1;
     }
-    mem = memalign(mb, size);
-    if (!mem) { printf("psmem: no memory for %u bytes\n", (unsigned)size); return -1; }
-    nsct = (f.size + 2047) / 2048;
-    if (dc_disc_read(&f, 0, nsct, mem) != 0) { printf("psmem: read failed\n"); return -1; }
-    memset(mem + f.size, 0, size - f.size);
-    /* Original malloc heap: the game's own sbrk (0x658960) grows the pointer at 0x77BF64 from _end (0x9A6980)
-     * up to EndOfHeap(). Back the PS2 range [DC_PSMEM_HI, heap end) with RAM so heap pointers stay original
-     * PS2 addresses. Size = free RAM minus a reserve for KOS/platform buffers. */
+    /* One 1 MiB-aligned block: data window, then the original malloc heap (n x 1 MiB + t x 64 KiB pages).
+     * A single allocation pays the 1 MiB alignment slack once. The game's own sbrk (0x658960) grows the pointer
+     * at 0x77BF64 from _end (0x9A6980) up to EndOfHeap(); heap pointers stay original PS2 addresses. */
     {
         struct mallinfo mi = mallinfo();
         uintptr_t brk = (uintptr_t)sbrk(0);
         uint32_t freeb = (uint32_t)(0x8D000000u - (brk | 0x80000000u)) + (uint32_t)mi.fordblks;
-        uint32_t reserve = 2560u << 10, n = freeb > reserve + mb ? (freeb - reserve) / mb : 0;
+        uint32_t avail = freeb > PSHEAP_RESERVE + size ? freeb - PSHEAP_RESERVE - size : 0;
+        uint32_t n = avail / mb, t, tmax;
         if (n > 16) n = 16;
-        for (; n; n--) if ((dc_psheap_mem = memalign(mb, n * mb))) break;
-        dc_psheap_mb = n;
-        printf("psmem: heap %u MiB at PS2 %#x (free before %u KiB)\n", (unsigned)n, (unsigned)DC_PSMEM_HI, (unsigned)(freeb >> 10));
+        /* UTLB: 3 views x (window + heap pages) + 4 scratchpad pages */
+        tmax = (UTLB_STATIC_MAX - 4 - 3 * (size / mb + n)) / 3;
+        t = (avail - n * mb) >> 16;
+        if (t > tmax) t = tmax;
+        for (;;) {
+            if ((mem = memalign(mb, size + n * mb + (t << 16)))) break;
+            if (t) t--; else if (n) { n--; t = (UTLB_STATIC_MAX - 4 - 3 * (size / mb + n)) / 3; if (t > 15) t = 15; } else break;
+        }
+        if (!mem) { printf("psmem: no memory for %u bytes\n", (unsigned)size); return -1; }
+        dc_psheap_mem = mem + size; dc_psheap_mb = n; dc_psheap_tail = t;
+        printf("psmem: heap %u MiB + %u x 64 KiB at PS2 %#x (free before %u KiB, reserve %u KiB)\n", (unsigned)n, (unsigned)t,
+               (unsigned)DC_PSMEM_HI, (unsigned)(freeb >> 10), (unsigned)(PSHEAP_RESERVE >> 10));
     }
+    nsct = (f.size + 2047) / 2048;
+    if (dc_disc_read(&f, 0, nsct, mem) != 0) { printf("psmem: read failed\n"); return -1; }
+    memset(mem + f.size, 0, size - f.size);
     mmu_init_basic();
     /* Window + heap at the original addresses, plus the EE uncached (0x20000000|a) and uncached-accelerated
      * (0x30000000|a) views of the same pages: game code ORs those into pointers for DMA-coherent writes.
@@ -49,6 +63,15 @@ int dc_psmem_init(const char *disc_path) {
                 uintptr_t base = i < size / mb ? (uintptr_t)mem + i * mb : (uintptr_t)dc_psheap_mem + (i - size / mb) * mb;
                 uint32_t va = views[v] | (DC_PSMEM_LO + i * mb);
                 if (mmu_page_map_static(va, base & 0x1FFFFFFFu, PAGE_SIZE_1M, MMU_ALL_RDWR, true) != 0) {
+                    printf("psmem: map failed at %#x\n", (unsigned)va);
+                    return -1;
+                }
+            }
+        for (v = 0; v < 3; v++)
+            for (i = 0; i < dc_psheap_tail; i++) {
+                uintptr_t base = (uintptr_t)dc_psheap_mem + dc_psheap_mb * mb + (i << 16);
+                uint32_t va = views[v] | (DC_PSMEM_HI + dc_psheap_mb * mb + (i << 16));
+                if (mmu_page_map_static(va, base & 0x1FFFFFFFu, PAGE_SIZE_64K, MMU_ALL_RDWR, true) != 0) {
                     printf("psmem: map failed at %#x\n", (unsigned)va);
                     return -1;
                 }

@@ -23,16 +23,27 @@ python3 -I tools/convert_movies.py ~/Desktop/game .
 ## Boot status (original code on device)
 `make -j6 gdi` links GAME_ROOTS via tools/gamelink.py (~13,450 units; 6 workers); dev GDIs omit PS2_MOV (`MOVIES=1` for final). GDI validated by tools/validate_gdi.py.
 On device: sinit, IOP boot (replaced), heap, SEGA NN banner, sound/pad/mc/cdvd library init through native SIF RPC servers (src/platform/dc_sifrpc.c + dc_rpc_*.c), then game objects.
-Kernel: full EE syscall table (dc_ps2kernel.c dispatcher + dc_ps2k_{intc,thread,sys}.c). PS2 hardware: dc_ps2hw.c (DMA chains, VIF1/GIF parse, timers, GS CSR); DMAC completion raises AddDmacHandler handlers.
-Heap (measured): game requests one 25.1 MB sbrk block, retries 64 KiB smaller, settles at 2,368 KiB (dc_ps2libc.c logs). Main blocker for stages.
-Last stop (2026-12-06): null virtual call in CPadControl_vfunc02 (0x20ED40): arr[i]->vptr(+0x114) slot 10 == 0. Likely a derived ctor without its vptr store (mwabi NEEDS_VTABLE). mwabi dispatchers now report `GAME: null virtual slot N (method) obj vptr [rtti]`; mips_resolve(0) reports `null computed call`.
-Fixed this session: vtables referenced only by sourceless code (gamelink mips_vtables pre-pass; slots = any code-range word), EE stack args (mips2c dc_mips_argsp), fault output via dbgio_printf (IRQ-safe).
-Debug: `tools/run_flycast.sh build/gdi/disc.gdi 1500; grep -vE "^(WD|STACK|iop:)" build/run/serial.txt | grep -v "sbrk(+.*FAILED"`; symbolise with `sh-elf-nm -n build/unleashed.elf`.
+Kernel: full EE syscall table (dc_ps2kernel.c dispatcher + dc_ps2k_{intc,thread,sys}.c). PS2 hardware: dc_ps2hw.c (DMA chains, VIF1, timers, GS CSR); GIF -> dc_gs_pvr.c (GS->PowerVR2 backend, untested on screen).
+Heaps: docs/MEMORY_HEAPS.md. The original heap table (12 heaps x 12 configs, 0x753F90) needs 0.3-10.7 MiB of fixed heaps;
+dc_heapcfg.c (`ld --wrap=func_000D61D0`) scales the selected config to the real block and logs `DC heapcfg`/`DC heap` lines.
+Block: 3 MiB + tail pages at boot (ELF .text 7.1 MB, 14,618 units). RAM is THE blocker for stages.
+Last stop (2026-12-07 04:18): after SNDF init, SJX, PS2RNA sceSifAllocIopHeap OK -> `E0110102: ps2rna_init_psj: can't creat
+SJUNI_CreaetRmt`: CRI PS2RNA creates a remote stream joint over DTX RPC 0x90000200 (dc_rpc_sound.c TEMP-STUB fnos 0002/0403/040c/0422).
+Fixed this session: decomp layout bug (src/game/force_bin.txt), MW aggregate-return ABI (tools/gccplugin/mwret.cc plugin; needs GMP
+headers, see Makefile), lui/addiu- and data-object-held function pointers linked (gamelink builds_in / data_addrs), psubb un-trapped,
+EE cache ops (dc_ps2libc.c), mislabelled sdk_map SIF entries 0x660D78/0x660698 (originals run now). Fault dump prints REGS/SPRAW/THD.
+
+## Code size (main RAM)
+- tools/argmask.py: whole-binary argument-register liveness; mips2c passes/declares only the live prefix (-19% on a 120-unit sample).
+  Virtual/indirect calls use per-vtable-slot / address-taken unions, which are saturated (some varargs-like seeds) -> those calls stay 8+8.
+  Next: per-class (hierarchy) slot unions, or decomp prototypes for slot functions, to narrow virtual calls (sample: 4-int calls = -37%).
+- Next cheap wins: dc_trace store per function as u32 address instead of string (~270 KB); s32 register narrowing (scratch mips2c_next.py, ~3%).
+- VU1 generated code (~2 MB?) and overlays (5.8 MB SH-4) cannot be resident: load overlay code from disc into a fixed RAM window
+  (link each overlay at its own address range, build-time) instead of linking it into the ELF.
 
 ## Next actions
-1. Fix the null-slot stop (read the new diagnostic: rtti -> class; find its ctor and the missing vptr store).
-2. Continue boot to the first DMA kick; read `HW:` stats (VIF1 MPG/MSCAL -> VU1 microcode needs build-time translation).
-3. Memory plan (game wants 25 MB heap, has 2.4 MB): measure per-pool use once a stage loads; options: textures/geometry to VRAM instead of main RAM, AICA RAM for sound banks, smaller code (32-bit register model in mips2c: u64 GPRs double SH-4 code), stream stage data.
-4. Enemy/boss overlays `cdrom0:\PS2ROOT\BIN\{ENM_DAY,ENM_NIGH,BEETLE,...}.BIN` are PS2 MIPS code loaded via fileio: translate at build time (bin2asm/mips2c at their load address) and map loads to linked code.
-5. Sound: decode SFSV per-frame batch + SNDF voice fnos -> AICA (dc_rpc_sound.c TEMP-STUBs).
-6. GS -> PVR renderer from dc_ps2hw GIF stream.
+1. DTX RPC 0x90000200 / PS2RNA: implement the IOP side natively (remote SJ = ring buffer in our RAM; PS2RNA voices -> AICA channels),
+   so SJUNI_CreateRmt succeeds; identify fnos from the CRI EE library (0x69xxxx-0x6Bxxxx) call sites.
+2. Continue boot to first frame through dc_gs_pvr (SVR loader hook: dc_gs_pvr_bind_dt, see dc_gs_pvr.h).
+3. Wire VU1 (Makefile stage + dc_ps2hw VIF hooks, see docs/VU1.md) once RAM allows; wire overlays (tools/overlays.py report).
+4. RAM: narrow virtual calls (argmask per-hierarchy unions), code overlays from disc.

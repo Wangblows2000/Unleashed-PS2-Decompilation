@@ -1,3 +1,5 @@
+#include <malloc.h>
+#include <unistd.h>
 /* Runtime support for code translated from MIPS by tools/mips2c.py. */
 #include <kos/dbgio.h>
 #include <stdio.h>
@@ -39,7 +41,14 @@ void *mips_resolve(uint32_t addr) {
         char b[64]; snprintf(b, sizeof b, "GAME: null computed call (caller %p)\n", __builtin_return_address(0)); dc_emit(b);
         arch_exit();
     }
-    if (addr < 0x000D0000u || addr >= 0x008CEA00u) return (void *)(uintptr_t)addr;   /* already SH-4 */
+    if ((addr >= 0x8C010000u && addr < 0x8D000000u) || (addr >= 0xAC010000u && addr < 0xAD000000u))
+        return (void *)(uintptr_t)addr;   /* already SH-4 (fnptr-patched data / code-built SH-4 address) */
+    if (addr < 0x000D0000u || addr >= 0x008CEA00u) {   /* neither SH-4 code nor PS2 code: corrupt pointer */
+        dc_trace_dump();
+        char b[80]; snprintf(b, sizeof b, "GAME: computed call to bad address %08lx (caller %p)\n", (unsigned long)addr,
+                             __builtin_return_address(0)); dc_emit(b);
+        arch_exit();
+    }
     unsigned lo = 0, hi = game_funcs_count;
     while (lo < hi) {
         unsigned m = (lo + hi) / 2;
@@ -59,16 +68,19 @@ static void *wd_thread(void *p) {
     (void)p;
     for (int n = 0; n < 120; n++) {
         thd_sleep(1000);
-        printf("WD: main pc %08lx pr %08lx\n", (unsigned long)wd_target->context.pc, (unsigned long)wd_target->context.pr);
+        struct mallinfo mi = mallinfo();   /* KOS heap: in use / free (arena + untouched top) -> sizes the psmem reserve */
+        uint32_t top = (uint32_t)(0x8D000000u - ((uintptr_t)sbrk(0) | 0x80000000u));
+        printf("WD: main pc %08lx pr %08lx kos heap used %u KiB free %u KiB\n", (unsigned long)wd_target->context.pc,
+               (unsigned long)wd_target->context.pr, (unsigned)(mi.uordblks >> 10), (unsigned)((mi.fordblks + top) >> 10));
     }
     return 0;
 }
 void dc_watchdog_start(void) { wd_target = thd_get_current(); thd_create(1, wd_thread, 0); }
 
 /* Debug trace of translated-function entries (mips2c emits one store per entry): a 32-entry ring of
- * function-name pointers. dc_fault_hook_install() prints it on CPU faults (TLB miss, address error,
+ * original PS2 function addresses. dc_fault_hook_install() prints it on CPU faults (TLB miss, address error,
  * illegal instruction) before handing the fault to the previous handler (KOS panic). */
-const char *volatile dc_trace[32];
+volatile uint32_t dc_trace[32];
 volatile uint32_t dc_trace_i;
 volatile uint32_t dc_mips_argsp;   /* caller sp at the last translated call: EE stack arguments 9+ (mips2c) */
 static irq_cb_t dc_prev_fault[0x200 / 0x20];
@@ -82,8 +94,8 @@ void dc_trace_dump(void) {
     static char buf[32 * 10 + 64];
     int n = snprintf(buf, sizeof buf, "TRACE: last translated entries (newest first):");
     for (int k = 1; k <= 32 && n < (int)sizeof buf - 12; k++) {
-        const char *s = dc_trace[(dc_trace_i - k) & 31];
-        if (s) n += snprintf(buf + n, sizeof buf - n, " %s", s + 5);
+        uint32_t a = dc_trace[(dc_trace_i - k) & 31];
+        if (a) n += snprintf(buf + n, sizeof buf - n, " %08lX", (unsigned long)a);
     }
     snprintf(buf + n, sizeof buf - n, "\n");
     dc_emit(buf);
@@ -95,6 +107,14 @@ static void dc_fault_hook(irq_t code, irq_context_t *ctx, void *data) {
                  (unsigned long)ctx->pr, (unsigned long)*(volatile uint32_t *)0xFF00000Cu);
         dbgio_write_str(b); }
     dc_trace_dump();
+    {   char b[200]; int m = snprintf(b, sizeof b, "REGS:");
+        for (int k = 0; k < 16; k++) m += snprintf(b + m, sizeof b - m, " %08lx", (unsigned long)ctx->r[k]);
+        snprintf(b + m, sizeof b - m, "\n"); dbgio_write_str(b);
+        const uint32_t *sp = (const uint32_t *)ctx->r[15];
+        m = snprintf(b, sizeof b, "SPRAW:");
+        for (int k = 0; k < 16; k++) m += snprintf(b + m, sizeof b - m, " %08lx", (unsigned long)sp[k]);
+        snprintf(b + m, sizeof b - m, "\n"); dbgio_write_str(b);
+        snprintf(b, sizeof b, "THD: %s\n", thd_get_current() ? thd_get_current()->label : "?"); dbgio_write_str(b); }
     {   /* candidate return addresses on the SH-4 stack (symbolise with sh-elf-addr2line / nm) */
         const uint32_t *sp = (const uint32_t *)ctx->r[15];
         char b[24 * 9 + 16]; int m = snprintf(b, sizeof b, "STACK:");
@@ -106,7 +126,7 @@ static void dc_fault_hook(irq_t code, irq_context_t *ctx, void *data) {
     }
     irq_cb_t p = dc_prev_fault[code / 0x20];
     if (p.hdl) p.hdl(code, ctx, p.data);
-    else { dbgio_printf("FAULT: no previous handler\n"); arch_exit(); }
+    else { dbgio_printf("FAULT: no previous handler\n"); arch_abort();   /* arch_exit runs atexit handlers (mutexes) -> asserts inside the exception context */ }
 }
 void dc_fault_hook_install(void) {
     static const irq_t codes[] = { EXC_ITLB_MISS, EXC_DTLB_MISS_WRITE, EXC_INSTR_ADDRESS, EXC_DATA_ADDRESS_WRITE, EXC_ILLEGAL_INSTR };

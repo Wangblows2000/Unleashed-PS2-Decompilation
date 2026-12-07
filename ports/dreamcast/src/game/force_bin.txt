@@ -1,0 +1,4 @@
+# Functions translated from the ORIGINAL binary (bin2asm + mips2c) instead of their decomp source.
+# Use when the matched decomp source is not layout-faithful under GCC/SH-4 (the MW frame hid the mismatch).
+# Format: ADDRESS  reason
+00504B80  memset(&l,0,0x18) on a 0x14-byte decomp struct L116: under GCC it zeroes the saved PR -> return to 0

@@ -41,3 +41,21 @@ uint32_t dc_ps2_sbrk(uint32_t incr) {
         printf("HEAP: sbrk(+%u KiB) -> brk %08x, %u KiB left\n", (unsigned)(incr >> 10), (unsigned)nw, (unsigned)((end - nw) >> 10));
     return old;
 }
+
+/* EE kernel data-cache maintenance leaves (index loops over all D-cache lines, tag compared against [lo, hi]):
+ * 0x00658AB0 = writeback+invalidate range (called by SyncDCache 0x658B58 / 0x658BD8 with 64-byte aligned bounds),
+ * 0x00658BF0 = invalidate range. On Dreamcast every PS2 "DMA" is performed by the CPU (dc_ps2hw.c), so memory and
+ * cache are already coherent for it; an invalidate must NOT discard lines that software DMA just wrote. Both map
+ * to an SH-4 purge (writeback + invalidate) of the same range: data is preserved, real DC DMA (PVR/AICA/G2) that
+ * reads the range afterwards sees memory. */
+#include <arch/cache.h>
+static void dc_dcache_range(uint32_t lo, uint32_t hi) {
+    lo &= ~31u;
+    if (hi < lo) return;
+    dcache_purge_range((uintptr_t)lo, (size_t)(hi - lo + 64u));
+}
+uint32_t dc_ps2_dcache_wbinv(uint32_t lo, uint32_t hi) { dc_dcache_range(lo, hi); return 0; }
+uint32_t dc_ps2_dcache_inv(uint32_t lo, uint32_t hi) { dc_dcache_range(lo, hi); return 0; }
+/* `cache 0x18/0x1A/0x1C` (hit writeback-invalidate / invalidate / writeback, one 64-byte EE line) from translated
+ * code: purge the two 32-byte SH-4 lines (see above for why invalidate also writes back). */
+void dc_mips_cache_line(uint32_t ea) { dcache_purge_range((uintptr_t)(ea & ~63u), 64); }

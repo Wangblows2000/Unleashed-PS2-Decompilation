@@ -59,6 +59,8 @@ def bits(names):
 def use_def(mn, ops):
     base = mn.split('.')[0] if mn.startswith(('qmtc2', 'qmfc2', 'ctc2', 'cfc2')) else mn
     if mn == 'syscall': return bits(ARGI), 0
+    if mn == 'c1' and ops:   # undecoded EE COP1.S (sqrt.s fd, ft): see mips2c
+        imm = M.num(ops[0]); return bits([f'f{(imm >> 16) & 31}', f'f{(imm >> 11) & 31}']), bits([f'f{(imm >> 6) & 31}'])
     if mn == 'mtc1' and len(ops) == 2: return bits(toks(ops[0])[0]), bits(toks(ops[1])[0])
     tk = [toks(o) for o in ops]
     allr = [n for t, _ in tk for n in t]
@@ -115,7 +117,7 @@ def main():
     taken = {w(a) for a in range(TEXT_END & ~3, DATA_END, 4)} & fset
     use = [0] * total; dfn = [0] * total; succ = [()] * total; isds = bytearray(total)
     use[FULLNODE] = 0 if os.environ.get('ARGMASK_NOFULL') else FULL
-    for k in range(nslot): succ[SLOT0 + k] = tuple(ix(f) for f in slotf.get(k, ()))
+    for k in range(nslot): succ[SLOT0 + k] = () if os.environ.get('ARGMASK_NOINDIRECT') else tuple(ix(f) for f in slotf.get(k, ()))
     # ---- decode main text
     dec = [None] * N
     for n in range(N):
@@ -162,6 +164,7 @@ def main():
                 v = ((M.num(dec[k][1][1]) & 0xFFFF) << 16) + (M.num(ops[2]) if mn == 'addiu' else M.num(ops[2]) & 0xFFFF)
                 if (v & 0xFFFFFFFF) in fset: taken.add(v & 0xFFFFFFFF)
     succ[CBNODE] = tuple(ix(f) for f in sorted(taken))
+    if os.environ.get('ARGMASK_NOINDIRECT'): succ[CBNODE] = ()
     nt = [0, 0, 0, 0]
     for n in range(N):
         mn, ops, t = dec[n]
@@ -245,7 +248,22 @@ def main():
             if use[n] & 0x8080:
                 u7[dec[n][0]] += 1; ex.setdefault(dec[n][0], (hex(B.BASE + 4 * n), dec[n][1]))
         print('readers of t3/f19:', u7.most_common(15)); print(list(ex.items())[:15])
-        cand = [a for a in addrs if live[ix(a)] == FULL]
+        def explain(a, bit):
+            n = ix(a); path = []; seen = set()
+            while n not in seen:
+                seen.add(n)
+                if use[n] & bit: return path + [f'USE@{B.BASE + 4 * n:08X} {dec[n][0]} {",".join(dec[n][1])}' if n < N else f'node{n}']
+                nxt = [x for x in succ[n] if live[x] & bit]
+                if not nxt: return path + ['?']
+                m = nxt[0]
+                if m < N and n < N and abs(m - n) > 1: path.append(f'{B.BASE + 4 * n:08X}->{B.BASE + 4 * m:08X}')
+                n = m
+            return path + ['loop']
+        for a in (0x000D18D0, 0x000D1950, 0x000D2090):
+            print(hex(a), 'f19:', explain(a, 0x8000)[-6:]); print('   t3:', explain(a, 0x80)[-6:])
+        cand = [a for a in addrs if live[ix(a)] & 0x8080]
+        inslot = {f for fs in slotf.values() for f in fs}
+        print('t3/f19-live functions in vtable slots:', len([a for a in cand if a in inslot]), [hex(a) for a in cand if a in inslot][:30])
         print('all-live sample', [hex(a) for a in cand[:12]])
     def counts(m):
         return (max([i + 1 for i in range(8) if m >> i & 1] + [0]), max([i + 1 for i in range(8) if m >> (8 + i) & 1] + [0]))

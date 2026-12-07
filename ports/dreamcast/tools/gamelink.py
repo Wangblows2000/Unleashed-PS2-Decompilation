@@ -15,6 +15,7 @@ ARGMASK = os.path.join(PORT, 'build', 'game', 'argmask.txt')
 OBJ_RECIPE = '2026-12-06.2'   # .2: hw register rewrite, sync barrier, __int128
 JOBS = int(os.environ.get('GAMELINK_JOBS', '6'))   # parallel compile workers
 CXX = os.environ.get('KOS_CCPLUS', 'kos-c++')
+MWRET = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build', 'mwret.so')
 FLAGS = ['-c', '-O2', '-fno-exceptions', '-fno-rtti', '-fno-strict-aliasing', '-w', '-I' + os.path.join(REPO, 'include')]
 MARK_RE = re.compile(r'^/\* SLUS_218\.46 0x([0-9A-F]{8})', re.M)
 ADDR_RE = re.compile(r'_([0-9A-F]{8})\.(cpp|c)$')
@@ -53,14 +54,19 @@ def compile_one(path, inst, addr=None):
     txt0 = open(path, errors='replace').read()
     if '/asm/' in path or re.search(r'^extern "C" asm ', txt0, re.M): deps += [os.path.join(HERE, 'mips2c.py'), ARGMASK]
     elif 'virtual' in txt0: deps += [os.path.join(HERE, 'mwabi.py'), VTCSV]
+    if not ('/asm/' in path or re.search(r'^extern "C" asm ', txt0, re.M)): deps += [MWRET]
     if not os.path.exists(obj) or os.path.getmtime(obj) < max(os.path.getmtime(d) for d in deps if os.path.exists(d)):
         os.makedirs(os.path.dirname(obj), exist_ok=True)
         src = path
         if '/asm/' in path or re.search(r'^extern "C" asm ', open(path, errors='replace').read(), re.M):   # MIPS asm -> C (tools/mips2c.py)
             src = os.path.join(OUT, 'mips2c', os.path.basename(path))
             os.makedirs(os.path.dirname(src), exist_ok=True)
-            r = subprocess.run(['python3', os.path.join(HERE, 'mips2c.py'), path, src], capture_output=True, text=True)
+            # content-based cache: re-translate (cheap); when the generated C is unchanged the object is still valid
+            r = subprocess.run(['python3', os.path.join(HERE, 'mips2c.py'), path, src + '.new'], capture_output=True, text=True)
             if r.returncode: return None, 'mips2c: ' + r.stderr.strip()[-160:]
+            if os.path.exists(obj) and os.path.exists(src) and open(src, 'rb').read() == open(src + '.new', 'rb').read():
+                os.remove(src + '.new'); os.utime(obj); return obj, None
+            os.replace(src + '.new', src)
         elif 'virtual' in open(path, errors='replace').read():   # MWCC C++ ABI rewrite (tools/mwabi.py)
             src = os.path.join(OUT, 'mwabi', rel.replace('.cpp', tag + '.cpp'))
             os.makedirs(os.path.dirname(src), exist_ok=True)
@@ -89,7 +95,9 @@ def compile_one(path, inst, addr=None):
                          lambda m: (f'struct __attribute__((aligned(16))) {m.group(1)} {{ unsigned long long lo, hi; '
                                     f'{m.group(1)}() {{}} {m.group(1)}(long long v) : lo(v), hi(v < 0 ? ~0ull : 0) {{}} }};'), txt)
             open(src2, 'w').write(txt); src = src2
-        r = subprocess.run([CXX] + FLAGS + defs + [src, '-o', obj], capture_output=True, text=True)
+        # decomp C/C++: MW aggregate-return ABI (hidden result pointer = first argument; tools/gccplugin/mwret.cc)
+        abi = [] if '/mips2c/' in src else ['-fpcc-struct-return', '-fplugin=' + MWRET]
+        r = subprocess.run([CXX] + FLAGS + abi + defs + [src, '-o', obj], capture_output=True, text=True)
         if r.returncode:
             el = [l for l in r.stderr.splitlines() if 'error:' in l]
             return None, (el[0].split('error:', 1)[1].strip() if el else (r.stderr.strip().splitlines() or ['error'])[-1])
@@ -205,6 +213,27 @@ def mips_vtables(elf, inv_sorted, img, a, cache):
     cache[a] = out
     return out
 
+def data_addrs(elf, inv_sorted, a, cache):
+    """Data addresses the ORIGINAL MIPS function at a forms: lui+addiu/ori constants, lui base + load/store offset,
+    gp-relative addiu/load/store. Used to link function pointers held in the data objects it touches (hooks)."""
+    import struct, bisect
+    if a in cache: return cache[a]
+    k = bisect.bisect_right(inv_sorted, a); end = min(inv_sorted[k] if k < len(inv_sorted) else a + 0x4000, a + 0x4000)
+    hi = {}; out = set()
+    for pc in range(a, end, 4):
+        off = pc - 0xD0000 + 0x200
+        if off + 4 > len(elf): break
+        w = struct.unpack_from('<I', elf, off)[0]; op = w >> 26; rs = (w >> 21) & 31; rt = (w >> 16) & 31; imm = w & 0xFFFF
+        simm = imm - 0x10000 if imm & 0x8000 else imm
+        if op == 0x0F: hi[rt] = imm << 16; continue
+        mem = op in (0x20, 0x21, 0x23, 0x24, 0x25, 0x27, 0x37, 0x28, 0x29, 0x2B, 0x3F, 0x31, 0x39, 0x1E, 0x1F)
+        if op in (0x09, 0x0D) or mem:
+            base = 0x00877F70 if rs == 28 else hi.get(rs)
+            if base is not None: out.add((base + (imm if op == 0x0D else simm)) & 0xFFFFFFFF)
+        if op not in (0x2B, 0x29, 0x28, 0x3F, 0x39, 0x01, 0x04, 0x05, 0x14, 0x15, 0x1F) and rt in hi: hi.pop(rt, None)
+    cache[a] = out
+    return out
+
 _INVSET = {}
 def inv_sorted_set(inv_sorted):
     k = id(inv_sorted)
@@ -255,6 +284,24 @@ def main(roots):
             o2 = off + 8
             while o2 < len(elf) - 4 and struct.unpack_from('<I', elf, o2)[0] == 0 and o2 < off + 72: o2 += 4
             inv.add(o2 - 0x200 + 0xD0000)
+    # plus code addresses built by lui + addiu/ori (function pointers stored at run time, e.g. newlib's FILE
+    # write hook __swrite 0x681428) when they start a function: `addiu sp,sp,-N` prologue or right after jr ra
+    def w32(a): return struct.unpack_from('<I', elf, 0x200 + a - 0xD0000)[0]
+    hi = {}; built = []   # (instruction address, code address it materialises)
+    for a in range(0xD0000, 0x6FF1E4, 4):
+        w = w32(a); op = w >> 26
+        if op == 0x0F: hi[(w >> 16) & 31] = ((w & 0xFFFF) << 16, a)
+        elif op in (0x09, 0x0D) and (w >> 21) & 31 in hi and a - hi[(w >> 21) & 31][1] <= 32:
+            imm = w & 0xFFFF
+            v = (hi[(w >> 21) & 31][0] + (imm - 0x10000 if op == 0x09 and imm & 0x8000 else imm)) & 0xFFFFFFFF
+            if 0xD0008 <= v < 0x6FF1E4 and not v & 3 and v in inv: built.append((a, v))
+            elif 0xD0008 <= v < 0x6FF1E4 and not v & 3:
+                f = w32(v)
+                # previous terminator, skipping nop alignment padding: jr ra / jr reg / j (tail call) + delay slot
+                p = v - 4
+                while p > v - 72 and w32(p) == 0: p -= 4
+                term = lambda t: (t >> 26 == 0 and t & 0x3F == 8) or t >> 26 == 2   # jr (incl. jr ra) / j
+                if ((f >> 16) == 0x27BD and f & 0x8000) or term(w32(p - 4)) or term(w32(p)): inv.add(v); built.append((a, v))
     img = open(os.path.join(PORT, 'build', 'psdata.bin'), 'rb').read()
     pre = {}; inv_sorted = sorted(inv); extra = set()
     for a0 in inv_sorted:
@@ -283,6 +330,11 @@ def main(roots):
     # a pool compiles the units of pending symbols ahead of it. Each unit is built once (futures keyed by unit).
     from concurrent.futures import ThreadPoolExecutor
     pool = ThreadPoolExecutor(JOBS); futs = {}
+    import bisect
+    inv_sorted2 = sorted(inv); builds_in = {}; dref_cache = {}; inv_set2 = set(inv)
+    for ia, v in built:
+        k = bisect.bisect_right(inv_sorted2, ia) - 1
+        if k >= 0: builds_in.setdefault(inv_sorted2[k], set()).add(v)
     def gen_path(a): return os.path.join(OUT, 'bin2asm', 'asm', f'func_{a:08X}.cpp')
     def build_unit(path, inst, a):
         if path.startswith(os.path.join(OUT, 'bin2asm')):   # no decomp source: translate the original binary
@@ -307,7 +359,10 @@ def main(roots):
             if mo and cv: return int(mo.group(1 if mo.group(3)[0] == 'C' else 2), 16)
             if m and cv: return int(m.group(1), 16)
         return a
+    force_bin = {int(l.split()[0], 16) for l in open(os.path.join(PORT, 'src', 'game', 'force_bin.txt'))
+                 if l.strip() and not l.startswith('#')}
     def srcs_for(a):
+        if a in force_bin and BIN2ASM: return [(gen_path(a), None)]   # decomp source not layout-faithful
         srcs = by_addr.get(a, [])
         if not srcs and 0x000D0000 <= a < 0x008CEA00 and BIN2ASM: srcs = [(gen_path(a), None)]
         return srcs[:1]
@@ -336,12 +391,29 @@ def main(roots):
             if (path, inst) in done_src: continue
             done_src.add((path, inst))
             obj, err = unit(path, inst, a).result()
+            if not obj and BIN2ASM and not path.startswith(os.path.join(OUT, 'bin2asm')) and 0x000D0000 <= a < 0x006FF1E4 \
+                    and (gen_path(a), None) not in done_src:
+                # decomp source does not compile for SH-4 (missing declarations, EE-only constructs): translate the
+                # ORIGINAL function from the binary instead (same semantics as the matched source)
+                fails.append((s, os.path.relpath(path, REPO), err + ' [-> bin2asm fallback]'))
+                path, inst = gen_path(a), None; done_src.add((path, inst))
+                obj, err = unit(path, inst, a).result()
             if not obj: fails.append((s, os.path.relpath(path, REPO), err)); continue
             dd = nm(obj, '--defined-only')
             dup = sorted(x for x in (dd & defined) & tsyms(obj) if not x.startswith('_Z'))
             if dup:   # same function also defined by an earlier unit (family copy / bin2asm): first one wins
                 subprocess.run(['sh-elf-objcopy'] + [f'--weaken-symbol=_{x}' for x in dup] + [obj])
             objs.append(obj); defined |= dd
+            for v in builds_in.get(a, ()): want.append(f'func_{v:08X}')   # lui/addiu-built fn pointers (runtime calls)
+            # function pointers stored in the data objects this function addresses (hook fields, callback structs):
+            # exact inventory starts within 32 bytes of each address it forms (library targets)
+            for c in data_addrs(elf, inv_sorted2, a, dref_cache):
+                for o in range(c & ~3, (c & ~3) + 32, 4):
+                    if 0x00600000 <= o < 0x00600000 + len(img) - 3:
+                        w = struct.unpack_from('<I', img, o - 0x00600000)[0]
+                        # library range only (CRI/newlib/SDK hook structs); game-side pointers are vtables (linked
+                        # with their classes) - following them all costs ~2 MB of code the RAM budget cannot hold
+                        if w >= 0x00640000 and w in inv_set2 and w not in sdk: want.append(f'func_{w:08X}')
             if s in dd: addr_sym[a] = s
             elif inst is not None or ADDR_RE.search(path):   # one-function unit defining a differently named symbol
                 ts = sorted(x for x in tsyms(obj) if not x.startswith('_Z'))
