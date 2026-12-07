@@ -4,6 +4,7 @@
 #include <kos/dbgio.h>
 #include <stdio.h>
 #include <stdint.h>
+#include <string.h>
 #include <arch/arch.h>
 #include <kos/irq.h>
 #include <kos/thread.h>
@@ -37,10 +38,34 @@ extern const unsigned game_funcs_count;
 void dc_trace_dump(void);
 void dc_emit(const char *s);
 void dc_stack_quick(uint32_t where_pc);
+void dc_null_call_hook(uint32_t r9) __attribute__((weak));   /* dev tool (dc_watchsw.c) */
 void *mips_resolve(uint32_t addr) {
     dc_stack_quick(addr);
     if (addr == 0) {   /* jalr through a null pointer (unset callback / empty vtable slot): report, never jump to 0 */
+        /* caller's callee-saved r8-r14 (translated code keeps MIPS s-registers there), captured on this cold path only
+         * (no cost per computed call); valid while mips_resolve itself keeps no value in them, checked with objdump */
+        uint32_t cs[7];
+        __asm__ volatile("mov.l r8,@(0,%0)\n\tmov.l r9,@(4,%0)\n\tmov.l r10,@(8,%0)\n\tmov.l r11,@(12,%0)\n\t"
+                         "mov.l r12,@(16,%0)\n\tmov.l r13,@(20,%0)\n\tmov.l r14,@(24,%0)" : : "r"(cs) : "memory");
+        {   /* SH-4 stack above this frame (the translated caller's GCC frame and spill slots), 4 words per line */
+            const uint32_t *sp = (const uint32_t *)__builtin_frame_address(0);
+            for (int k = 0; k < 96; k += 4) { char b[96]; snprintf(b, sizeof b, "NULLSTK %08lx: %08lx %08lx %08lx %08lx\n", (unsigned long)(uintptr_t)(sp + k),
+                (unsigned long)sp[k], (unsigned long)sp[k + 1], (unsigned long)sp[k + 2], (unsigned long)sp[k + 3]); dc_emit(b); }
+        }
+        if (dc_null_call_hook) dc_null_call_hook(cs[1]);
         dc_trace_dump();
+        for (int k = 0; k < 7; k++) {   /* PS2 objects held in the caller's saved registers, and their vtable (+0x1C / +0) */
+            char b[200]; uint32_t o = cs[k]; int m = snprintf(b, sizeof b, "NULLCALL r%d %08lx", 8 + k, (unsigned long)o);
+            if (o >= 0x00600000u && o < 0x01F00000u && !(o & 3)) {
+                for (int i = 0; i < 10; i++) m += snprintf(b + m, sizeof b - m, " %08lx", (unsigned long)((volatile uint32_t *)o)[i]);
+                uint32_t vt = ((volatile uint32_t *)o)[7];
+                if (vt >= 0x00600000u && vt < 0x01F00000u && !(vt & 3)) {
+                    m += snprintf(b + m, sizeof b - m, " | vt+1C:");
+                    for (int i = 0; i < 8; i++) m += snprintf(b + m, sizeof b - m, " %08lx", (unsigned long)((volatile uint32_t *)vt)[i]);
+                }
+            }
+            snprintf(b + m, sizeof b - m, "\n"); dc_emit(b);
+        }
         char b[96]; snprintf(b, sizeof b, "GAME: null computed call (caller %p, thread %s)\n", __builtin_return_address(0),
                              irq_inside_int() ? "[irq]" : thd_get_current() ? thd_get_current()->label : "?"); dc_emit(b);
         __asm__ volatile(".word 0xfffd");   /* illegal instruction: the fault hook dumps the caller's live registers */
@@ -112,6 +137,14 @@ static void *wd_thread(void *p) {
                 }
                 for (int j = 0; j < np; j++) printf("WD sample pc %08lx pr %08lx\n", (unsigned long)pcs[j], (unsigned long)prs[j]);
                 printf("WD regs:"); for (int k = 0; k < 16; k++) printf(" %08lx", (unsigned long)wd_target->context.r[k]); printf("\n");
+#ifdef DC_WD_DUMP   /* dev (make WDDUMP=0xADDR): 512 bytes of PS2 memory around ADDR, hex + ASCII */
+                { static int once; if (!once++) for (uint32_t a = ((uint32_t)DC_WD_DUMP & ~15u) - 0x100; a < ((uint32_t)DC_WD_DUMP & ~15u) + 0x100; a += 16) {
+                    const volatile uint8_t *p = (const volatile uint8_t *)a; char asc[17];
+                    for (int i = 0; i < 16; i++) asc[i] = p[i] >= 32 && p[i] < 127 ? p[i] : '.';
+                    asc[16] = 0;
+                    printf("WDDUMP %08lx: %08lx %08lx %08lx %08lx %s\n", (unsigned long)a, (unsigned long)((const volatile uint32_t *)a)[0],
+                           (unsigned long)((const volatile uint32_t *)a)[1], (unsigned long)((const volatile uint32_t *)a)[2], (unsigned long)((const volatile uint32_t *)a)[3], asc); } }
+#endif
                 {   /* main blocked in a newlib recursive lock (r4 = lock): owner thread */
                     const uint32_t *lk = (const uint32_t *)wd_target->context.r[4];
                     if ((uintptr_t)lk >= 0x8C010000u && (uintptr_t)lk < 0x8D000000u) {
@@ -238,10 +271,67 @@ static int hw_emulate(irq_context_t *ctx, uint32_t tea) {
     ctx->pc = tgt;
     return 1;
 }
+#ifdef DC_WATCH_ADDR
+/* Dev tool (make WATCH=0xADDR): dc_psmem.c maps the view-0 1 MiB page holding the watched word read-only; every store
+ * to it takes a protection-violation exception, is emulated here through the P1 alias of its physical page, and stores
+ * that touch the watched longword are logged (pc, pr, old -> new, newest translated entries). */
+uint32_t dc_wp_lo, dc_wp_hi, dc_wp_phys;
+static int wp_ls(irq_context_t *ctx, uint32_t pc, uint32_t tea) {
+    uint16_t op = *(const uint16_t *)pc; uint32_t *R = ctx->r;
+    unsigned n = (op >> 8) & 15, m = (op >> 4) & 15, hi = op >> 12, lo = op & 15, sz = 0, dec = 16;
+    const void *src = 0; uint32_t val = 0;
+    switch (hi) {
+    case 0x2: if (lo <= 2) sz = 1u << lo; else if (lo >= 4 && lo <= 6) { sz = 1u << (lo - 4); dec = n; } else return 0; val = R[m]; break;
+    case 0x1: sz = 4; val = R[m]; break;
+    case 0x8: if (n == 0 || n == 1) { sz = n == 0 ? 1 : 2; val = R[0]; } else return 0; break;
+    case 0xC: if (n <= 2) { sz = 1u << n; val = R[0]; } else return 0; break;
+    case 0x0: if (lo >= 4 && lo <= 6) { sz = 1u << (lo - 4); val = R[m]; } else if ((op & 0xFF) == 0xC3) { sz = 4; val = R[0]; } else return 0; break;
+    case 0xF:
+        if (lo != 0xA && lo != 0xB && lo != 7) return 0;
+        if (ctx->fpscr & (1u << 20)) { sz = 8; src = (m & 1) ? &ctx->frbank[m & 14] : &ctx->fr[m]; } else { sz = 4; val = ctx->fr[m]; }
+        if (lo == 0xB) dec = n;
+        break;
+    default: return 0;
+    }
+    if (tea < dc_wp_lo || tea + sz > dc_wp_hi) return 0;
+    uint8_t *d = (uint8_t *)(0x80000000u | (dc_wp_phys + (tea - dc_wp_lo)));
+    uint32_t w = (uint32_t)DC_WATCH_ADDR, old = *(volatile uint32_t *)(0x80000000u | (dc_wp_phys + (w - dc_wp_lo)));
+    if (src) memcpy(d, src, 8); else if (sz == 1) *d = (uint8_t)val; else if (sz == 2) *(uint16_t *)d = (uint16_t)val; else *(uint32_t *)d = val;
+    if (dec < 16) R[dec] -= sz;
+    { static unsigned nt; if (nt++ < 4 || !(nt & 0xFFFF)) { char b[120]; snprintf(b, sizeof b, "WPTRAP #%u st%u @%08lx pc %08lx\n", nt, sz, (unsigned long)tea, (unsigned long)ctx->pc); dbgio_write_str(b); } }
+    if (tea < w + 4 && tea + sz > w) {
+        static int nl; uint32_t nw = *(volatile uint32_t *)(0x80000000u | (dc_wp_phys + (w - dc_wp_lo)));
+        if (nl++ < 64) { char b[200]; snprintf(b, sizeof b, "WPWATCH %08lx: %08lx -> %08lx (st%u @%08lx) pc %08lx pr %08lx tr %08lx %08lx %08lx %08lx\n",
+                 (unsigned long)w, (unsigned long)old, (unsigned long)nw, sz, (unsigned long)tea, (unsigned long)ctx->pc, (unsigned long)ctx->pr,
+                 (unsigned long)dc_trace[(dc_trace_i - 1) & 31], (unsigned long)dc_trace[(dc_trace_i - 2) & 31], (unsigned long)dc_trace[(dc_trace_i - 3) & 31],
+                 (unsigned long)dc_trace[(dc_trace_i - 4) & 31]); dbgio_write_str(b); }
+    }
+    return 1;
+}
+#endif
+static int slot_emulate(irq_context_t *ctx, uint32_t tea, int (*ls)(irq_context_t *, uint32_t, uint32_t)) {
+    uint32_t pc = ctx->pc; uint16_t op = *(const uint16_t *)pc; uint32_t *R = ctx->r, tgt;
+    int t = ctx->sr & 1;
+    if ((op & 0xF000) == 0xA000) tgt = pc + 4 + ((int32_t)((op & 0xFFF) << 20) >> 19);
+    else if ((op & 0xF000) == 0xB000) { tgt = pc + 4 + ((int32_t)((op & 0xFFF) << 20) >> 19); }
+    else if ((op & 0xFF00) == 0x8D00) tgt = t ? pc + 4 + ((int32_t)(int8_t)(op & 0xFF) << 1) : pc + 4;
+    else if ((op & 0xFF00) == 0x8F00) tgt = !t ? pc + 4 + ((int32_t)(int8_t)(op & 0xFF) << 1) : pc + 4;
+    else if ((op & 0xF0FF) == 0x402B || (op & 0xF0FF) == 0x400B) tgt = R[(op >> 8) & 15];
+    else if (op == 0x000B) tgt = ctx->pr;
+    else if ((op & 0xF0FF) == 0x0023 || (op & 0xF0FF) == 0x0003) tgt = pc + 4 + R[(op >> 8) & 15];
+    else { if (!ls(ctx, pc, tea)) return 0; ctx->pc = pc + 2; return 1; }
+    if (!ls(ctx, pc + 2, tea)) return 0;
+    if ((op & 0xF000) == 0xB000 || (op & 0xF0FF) == 0x400B || (op & 0xF0FF) == 0x0003) ctx->pr = pc + 4;
+    ctx->pc = tgt;
+    return 1;
+}
 static void dc_fault_hook(irq_t code, irq_context_t *ctx, void *data) {
     (void)data;
     if ((code == EXC_DTLB_MISS_READ || code == EXC_DTLB_MISS_WRITE) &&
         hw_emulate(ctx, *(volatile uint32_t *)0xFF00000Cu)) return;
+#ifdef DC_WATCH_ADDR
+    if ((code == EXC_DTLB_PV_WRITE || code == EXC_INITIAL_PAGE_WRITE) && slot_emulate(ctx, *(volatile uint32_t *)0xFF00000Cu, wp_ls)) return;
+#endif
     {   char b[96];
         snprintf(b, sizeof b, "FAULT: evt %04x pc %08lx pr %08lx tea %08lx\n", (unsigned)code, (unsigned long)ctx->pc,
                  (unsigned long)ctx->pr, (unsigned long)*(volatile uint32_t *)0xFF00000Cu);
@@ -289,7 +379,11 @@ static void dc_fault_hook(irq_t code, irq_context_t *ctx, void *data) {
     else { dbgio_printf("FAULT: no previous handler\n"); arch_abort();   /* arch_exit runs atexit handlers (mutexes) -> asserts inside the exception context */ }
 }
 void dc_fault_hook_install(void) {
-    static const irq_t codes[] = { EXC_ITLB_MISS, EXC_DTLB_MISS_WRITE, EXC_INSTR_ADDRESS, EXC_DATA_ADDRESS_WRITE, EXC_ILLEGAL_INSTR };
+    static const irq_t codes[] = { EXC_ITLB_MISS, EXC_DTLB_MISS_WRITE, EXC_INSTR_ADDRESS, EXC_DATA_ADDRESS_WRITE, EXC_ILLEGAL_INSTR
+#ifdef DC_WATCH_ADDR
+        , EXC_DTLB_PV_WRITE, EXC_INITIAL_PAGE_WRITE
+#endif
+    };
     for (unsigned k = 0; k < sizeof codes / sizeof codes[0]; k++) {
         dc_prev_fault[codes[k] / 0x20] = irq_get_handler(codes[k]);
         irq_set_handler(codes[k], dc_fault_hook, 0);

@@ -165,6 +165,7 @@ uint32_t dc_hw_r32(uint32_t a) {
     }
     if (a < 0x10000000u || a >= 0x10010000u) { st.bad++; return 0; }
     if ((a & 0xF7FF) == 0x0000 && (a & 0xFFFF) < 0x2000) return ps2_timer_count((a >> 11) & 3);   /* Tn_COUNT */
+    if ((a & 0xFFFF) == 0xF000) { extern uint32_t dc_ps2k_istat_read(void); return dc_ps2k_istat_read(); }   /* I_STAT */
     return R10(a);
 }
 void dc_hw_w32(uint32_t a, uint64_t v64) {
@@ -178,6 +179,7 @@ void dc_hw_w32(uint32_t a, uint64_t v64) {
     }
     if (a < 0x10000000u || a >= 0x10010000u) { st.bad++; return; }
     uint32_t o = a & 0xFFFF;
+    if (o == 0xF000) { extern void dc_ps2k_istat_write(uint32_t); dc_ps2k_istat_write(v); return; }   /* I_STAT: W1C */
     if (o == 0xE010) { uint32_t s = R10(a); R10(a) = (s & ~(v & 0xFFFF)) ^ (v & 0xFFFF0000u); return; }   /* D_STAT */
     if (o < 0x2000 && (o & 0x7FF) == 0x10) timer_t0[o >> 11] = timer_ns_gettime64();                   /* Tn_MODE */
     if (o < 0x2000 && (o & 0x7FF) == 0x00) timer_t0[o >> 11] = timer_ns_gettime64() - (uint64_t)v * 1000000ull / 147456ull;

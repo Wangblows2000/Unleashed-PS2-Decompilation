@@ -6,7 +6,7 @@ DIAG   ?= 0
 WATCH  ?=
 SRCS    = $(filter-out $(if $(filter 1,$(DIAG)),,src/platform/dc_diag_cd.c),$(wildcard src/*.c src/platform/*.c))
 OBJS    = $(patsubst src/%.c,build/obj/%.o,$(SRCS))
-KOS_CFLAGS += -Isrc -Wall $(if $(filter 1,$(DIAG)),-DDC_DIAG=1) $(if $(WATCH),-DDC_WATCH_ADDR=$(WATCH)u)
+KOS_CFLAGS += -Isrc -Wall $(if $(filter 1,$(DIAG)),-DDC_DIAG=1) $(if $(WATCH),-DDC_WATCH_ADDR=$(WATCH)u) $(if $(DBGRING),-DDC_DBGRING) $(if $(SQCHECK),-DDC_SQCHECK) $(if $(WDDUMP),-DDC_WD_DUMP=$(WDDUMP)u) $(if $(PAD),-DDC_PAD -DDC_PAD_STR='"$(PAD)"')
 
 all: $(TARGET)
 
@@ -18,9 +18,10 @@ build/obj/%.o: src/%.c
 GAME_ROOTS = func_004DEE60 func_004FF610 func_0067CBF8 table:0x00849AF0:0x0084A0F0
 # Original functions wrapped (ld --wrap): callers reach __wrap_<f> (platform), which calls the original __real_<f>.
 GAME_WRAPS = func_000D61D0 Heap_Alloc $(if $(filter 1,$(DIAG)),func_00670B98 StartupDump_UpdateLoad func_0010D150 func_00462890 func_000D54F0)
-WATCH_WRAPS = memcpy memmove memset strcpy strncpy strcat sprintf func_0067EB10 func_0067EBC0 ADXF_ReadNw
+WATCH_WRAPS = memcpy memmove memset strcpy strncpy strcat sprintf func_0067EB10 func_0067EBC0 ADXF_ReadNw func_000E48A0
 GAME_WRAPS += $(if $(WATCH),$(WATCH_WRAPS))
-build/game/objs.list: tools/gamelink.py tools/mips2c.py tools/argmask.py tools/bin2asm.py tools/mwabi.py src/game/sdk_map.txt src/game/mw_vtables.csv src/game/force_bin.txt Makefile
+GAME_WRAPS += $(if $(SQCHECK),func_0014B650 func_0014B7D0)
+build/game/objs.list: tools/gamelink.py tools/passthru_scan.py tools/mips2c.py tools/argmask.py tools/bin2asm.py tools/mwabi.py src/game/sdk_map.txt src/game/mw_vtables.csv src/game/force_bin.txt Makefile
 	python3 tools/gamelink.py $(GAME_ROOTS)
 build/game/stubs.o: build/game/objs.list
 	kos-cc -c build/game/stubs.c -o $@

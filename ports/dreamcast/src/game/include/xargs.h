@@ -1,0 +1,12 @@
+/* Force-included by tools/gamelink.py only into decomp units that reference one of these names (targeted cache
+ * invalidation: editing this list rebuilds those units, not every decomp unit).
+   Translated callees that take stack arguments (args 9+), called from decomp units: route the decomp calls to the
+ * GCC-ABI entries in src/platform/dc_xargs.c (translated code passes args 9+ in MIPS slots via dc_mips_argsp).
+ * Only for functions whose linked definition is translated; a decomp definition of one of these names would now
+ * be emitted as NAME__gcc and collide with dc_xargs.c at link time (visible, not silent). */
+#define func_00226FC0 func_00226FC0__gcc
+#define func_002AF480 func_002AF480__gcc
+#define func_002C4CE0 func_002C4CE0__gcc
+#define func_005076B0 func_005076B0__gcc
+#define func_0051D070 func_0051D070__gcc
+#define func_005388B0 func_005388B0__gcc

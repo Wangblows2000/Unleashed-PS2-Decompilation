@@ -1,0 +1,87 @@
+diff --git a/core/emulator.cpp b/core/emulator.cpp
+index e196b0bd0..2ffe0d393 100644
+--- a/core/emulator.cpp
++++ b/core/emulator.cpp
+@@ -539,6 +539,8 @@ void Emulator::init()
+ 
+ Sh4Executor *Emulator::getSh4Executor()
+ {
++	if (getenv("FLYCAST_WGUARD") != nullptr)	// write guard sees every store only in the interpreter
++		return interpreter;
+ #if FEAT_SHREC != DYNAREC_NONE
+ 	if(config::DynarecEnabled)
+ 		return recompiler;
+diff --git a/core/hw/mem/addrspace.cpp b/core/hw/mem/addrspace.cpp
+index 8cf37222d..83d0c0f7a 100644
+--- a/core/hw/mem/addrspace.cpp
++++ b/core/hw/mem/addrspace.cpp
+@@ -154,10 +154,41 @@ template u16 DYNACALL readt<u16>(u32 addr);
+ template u32 DYNACALL readt<u32>(u32 addr);
+ template u64 DYNACALL readt<u64>(u32 addr);
+ 
++
++// FLYCAST_WGUARD[=lo:hi] (port debugging): report SH-4 data writes (a) into the dead area just below the current
++// stack pointer (stale pointer into a returned frame), (b) into the guarded physical range lo:hi (hex) by code whose
++// r15 lies outside it (another thread / interrupt writing that stack). Interpreter only (see emulator.cpp).
++#include <cstdlib>
++#include <cstdio>
++#include <unordered_map>
++#include "hw/sh4/sh4_if.h"
++static bool wg_on = getenv("FLYCAST_WGUARD") != nullptr;
++static u32 wg_lo, wg_hi; static unsigned wg_lines;
++static void wg_check(u32 addr, u32 sz, u64 data)
++{
++	static bool init;
++	if (!init) { init = true; const char *e = getenv("FLYCAST_WGUARD"); if (e && *e) sscanf(e, "%x:%x", &wg_lo, &wg_hi); }
++	if (p_sh4rcb == nullptr) return;
++	Sh4Context &c = p_sh4rcb->cntx;
++	u32 pa = addr & 0x1FFFFFFF, sp = c.r[15] & 0x1FFFFFFF;
++	static u32 ww = 0; static bool wwi; static unsigned wwn;   // FLYCAST_WWATCH=phys: every write touching that word
++	if (!wwi) { wwi = true; const char *e = getenv("FLYCAST_WWATCH"); if (e) ww = strtoul(e, nullptr, 16) & 0x1FFFFFFC; }
++	if (ww && pa < ww + 4 && pa + sz > ww && wwn++ < 20000)
++		fprintf(stderr, "WWATCH pc %08x pr %08x sp %08x addr %08x sz %u val %08x\n", c.pc - 2, c.pr, c.r[15], addr, sz, (u32)data);
++	bool below = pa < sp - 8 && pa + 0x10000 > sp;
++	bool cross = wg_lo && pa >= wg_lo && pa < wg_hi && !(sp >= wg_lo && sp < wg_hi);
++	if (!below && !cross) return;
++	static std::unordered_map<u32, unsigned> per_pc;
++	unsigned &n = per_pc[c.pc];
++	if (n++ < 4 && wg_lines++ < 4000)
++		fprintf(stderr, "WGUARD %s pc %08x pr %08x sp %08x addr %08x sz %u val %08x%s\n", below ? "below-sp" : "cross-stack",
++			c.pc - 2, c.pr, c.r[15], addr, sz, (u32)data, n == 4 ? " (further hits from this pc suppressed)" : "");
++}
+ template<typename T>
+ void DYNACALL writet(u32 addr, T data)
+ {
+ 	constexpr u32 sz = sizeof(T);
++	if (unlikely(wg_on)) wg_check(addr, sz, (u64)data);
+ 
+ 	u32 page = addr>>24;
+ 	uintptr_t iirf = (uintptr_t)memInfo_ptr[page];
+diff --git a/core/hw/sh4/interpr/sh4_interpreter.cpp b/core/hw/sh4/interpr/sh4_interpreter.cpp
+index b6660e416..51f9ddd2b 100644
+--- a/core/hw/sh4/interpr/sh4_interpreter.cpp
++++ b/core/hw/sh4/interpr/sh4_interpreter.cpp
+@@ -1,3 +1,5 @@
++#include <cstdlib>
++#include <cstdio>
+ /*
+ 	Highly inefficient and boring interpreter. Nothing special here
+ */
+@@ -49,6 +51,17 @@ void Sh4Interpreter::Run()
+ 			try {
+ 				do
+ 				{
++					// FLYCAST_WGUARD: ring of the last 256 (pc, pr, r15); dumped once when execution reaches pc < 0x1000
++					static const bool pct = getenv("FLYCAST_WGUARD") != nullptr;
++					static u32 ring[256][3]; static u32 ri; static bool dumped;
++					if (pct) {
++						u32 pc0 = ctx->pc;
++						if (pc0 < 0x1000 && !dumped) {
++							dumped = true;
++							for (u32 k = 0; k < 256; k++) { u32 *e = ring[(ri + k) & 255]; fprintf(stderr, "PCRING pc %08x pr %08x sp %08x\n", e[0], e[1], e[2]); }
++						}
++						u32 *e = ring[ri++ & 255]; e[0] = pc0; e[1] = ctx->pr; e[2] = ctx->r[15];
++					}
+ 					u32 op = ReadNexOp();
+ 
+ 					ExecuteOpcode(op);

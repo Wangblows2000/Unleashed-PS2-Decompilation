@@ -17,7 +17,9 @@ JOBS = int(os.environ.get('GAMELINK_JOBS', '6'))   # parallel compile workers
 CXX = os.environ.get('KOS_CCPLUS', 'kos-c++')
 MWRET = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build', 'mwret.so')
 # port include dir first: src/game/include/common.h wraps the decomp header with PS2 EABI 64-bit alignment
+XARGS_H = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'game', 'include', 'xargs.h')
 COMMON_WRAP = os.path.join(PORT, 'src', 'game', 'include', 'common.h')
+XARGS_NAMES = re.findall(r'^#define (func_[0-9A-F]{8}) ', open(XARGS_H).read(), re.M)
 FLAGS = ['-c', '-Os', '-fno-optimize-sibling-calls', '-fno-exceptions', '-fno-rtti', '-fno-strict-aliasing', '-w',
          '-I' + os.path.dirname(COMMON_WRAP), '-I' + os.path.join(REPO, 'include')]
 # raw 64-bit types in decomp sources -> the 8-byte-aligned typedefs (struct layout = MW PS2 EABI; see COMMON_WRAP)
@@ -54,29 +56,85 @@ def addr_of(sym, names):
 
 PMF_RE = re.compile(r'\w\s*::\s*\*')   # pointer-to-member declarator -> mwabi (MW 12-byte pmf layout)
 
+# Build-stage accounting (summary at the end of report.txt): per-tool subprocess count and wall time, cache hits.
+import time, threading, collections
+STAT = collections.defaultdict(lambda: [0, 0.0]); STAT_LOCK = threading.Lock(); T_START = time.time()
+_run = subprocess.run
+def _timed_run(cmd, *a, **k):
+    t = time.time(); r = _run(cmd, *a, **k); dt = time.time() - t
+    b0 = os.path.basename(cmd[0]); key = os.path.basename(cmd[1]) if b0.startswith('python') else b0
+    with STAT_LOCK: e = STAT[key]; e[0] += 1; e[1] += dt
+    return r
+subprocess.run = _timed_run
+def stat_add(key, dt=0.0):
+    with STAT_LOCK: e = STAT[key]; e[0] += 1; e[1] += dt
+# mips2c runs in persistent worker processes (module + function tables loaded once per worker) instead of one Python
+# process per unit: ~10 ms instead of ~200 ms per unit, byte-identical output (mips2c.translate_file resets per-file
+# state). Created on first use, after main() has published MIPS2C_FUNCS / MIPS2C_MASKS in the environment.
+_M2C = None; _M2C_LOCK = threading.Lock()
+def m2c_pool():   # spawn context: never fork this multi-threaded process
+    global _M2C
+    with _M2C_LOCK:
+        if _M2C is None:
+            import multiprocessing, mips2c
+            from concurrent.futures import ProcessPoolExecutor
+            _M2C = ProcessPoolExecutor(JOBS, mp_context=multiprocessing.get_context('spawn'), initializer=mips2c.pool_init)
+        return _M2C
+def m2c_job(path, dst):
+    import mips2c; return m2c_pool().submit(mips2c.pool_job, path, dst)
+# Per-unit source classification, cached across runs keyed on (mtime_ns, size) of the source (saved with the nm cache).
+UCL_PATH = os.path.join(OUT, 'unitclass.pickle'); _UCL = None; XARGS_KEY = '\0'.join(XARGS_NAMES)
+def unit_class(path):
+    global _UCL
+    import pickle
+    st = os.stat(path); k = (st.st_mtime_ns, st.st_size, XARGS_KEY)
+    with _NMC_LOCK:
+        if _UCL is None:
+            try: _UCL = pickle.load(open(UCL_PATH, 'rb'))
+            except Exception: _UCL = {}
+        e = _UCL.get(path)
+    if e and e[0] == k: return e[1]
+    txt0 = open(path, errors='replace').read()
+    is_asm = '/asm/' in path or bool(re.search(r'^extern "C" asm ', txt0, re.M))
+    is_mw = not is_asm and ('virtual' in txt0 or bool(PMF_RE.search(txt0)))
+    uses_x = '/asm/' not in path and any(n in txt0 for n in XARGS_NAMES)
+    with _NMC_LOCK: _UCL[path] = (k, (is_asm, is_mw, uses_x)); _NMC_DIRTY[0] = True
+    return is_asm, is_mw, uses_x
+_MT = {}
+def mtime(p, shared=False):   # shared tool/header files: stat once per run
+    if shared and p in _MT: return _MT[p]
+    try: m = os.stat(p).st_mtime
+    except OSError: m = None
+    if shared: _MT[p] = m
+    return m
 def compile_one(path, inst, addr=None):
     rel = os.path.relpath(path, SRC) if path.startswith(SRC) else os.path.relpath(path, OUT); tag = '' if inst is None else f'.{inst}'
     obj = os.path.join(OUT, 'obj', rel + tag + '.o')
     defs = [] if inst is None else [f'-DFAMILY_INSTANCE={inst}']
     # cache key: object newer than its source AND the translator that produced it (deterministic regen on change)
     deps = [path]
-    txt0 = open(path, errors='replace').read()
-    if '/asm/' in path or re.search(r'^extern "C" asm ', txt0, re.M): deps += [os.path.join(HERE, 'mips2c.py'), ARGMASK]
-    elif 'virtual' in txt0 or PMF_RE.search(txt0): deps += [os.path.join(HERE, 'mwabi.py'), VTCSV]
-    if not ('/asm/' in path or re.search(r'^extern "C" asm ', txt0, re.M)): deps += [MWRET, COMMON_WRAP]
-    if not os.path.exists(obj) or os.path.getmtime(obj) < max(os.path.getmtime(d) for d in deps if os.path.exists(d)):
+    is_asm, is_mw, uses_x = unit_class(path)
+    if is_asm: deps += [os.path.join(HERE, 'mips2c.py'), ARGMASK]
+    elif is_mw: deps += [os.path.join(HERE, 'mwabi.py'), VTCSV]
+    if not is_asm: deps += [MWRET, COMMON_WRAP]
+    xinc = []   # GCC-ABI renames for translated callees with stack args (src/game/include/xargs.h): only where used
+    if uses_x: xinc = ['-include', XARGS_H]; deps.append(XARGS_H)
+    om = mtime(obj)
+    if om is not None and om >= max(m for m in (mtime(d, d != path) for d in deps) if m is not None):
+        stat_add('cache: object up to date')
+    else:
         os.makedirs(os.path.dirname(obj), exist_ok=True)
         src = path
-        if '/asm/' in path or re.search(r'^extern "C" asm ', open(path, errors='replace').read(), re.M):   # MIPS asm -> C (tools/mips2c.py)
+        if is_asm:   # MIPS asm -> C (tools/mips2c.py)
             src = os.path.join(OUT, 'mips2c', os.path.basename(path))
             os.makedirs(os.path.dirname(src), exist_ok=True)
             # content-based cache: re-translate (cheap); when the generated C is unchanged the object is still valid
-            r = subprocess.run(['python3', os.path.join(HERE, 'mips2c.py'), path, src + '.new'], capture_output=True, text=True)
-            if r.returncode: return None, 'mips2c: ' + r.stderr.strip()[-160:]
+            t = time.time(); rc, msg = m2c_job(path, src + '.new').result(); stat_add('mips2c (in-process pool)', time.time() - t)
+            if rc: return None, 'mips2c: ' + msg[-160:]
             if os.path.exists(obj) and os.path.exists(src) and open(src, 'rb').read() == open(src + '.new', 'rb').read():
-                os.remove(src + '.new'); os.utime(obj); return obj, None
+                os.remove(src + '.new'); os.utime(obj); stat_add('cache: mips2c output unchanged'); return obj, None
             os.replace(src + '.new', src)
-        elif 'virtual' in txt0 or PMF_RE.search(txt0):   # MWCC C++ ABI rewrite incl. 12-byte pmfs (tools/mwabi.py)
+        elif is_mw:   # MWCC C++ ABI rewrite incl. 12-byte pmfs (tools/mwabi.py)
             src = os.path.join(OUT, 'mwabi', rel.replace('.cpp', tag + '.cpp'))
             os.makedirs(os.path.dirname(src), exist_ok=True)
             r = subprocess.run([os.path.expanduser('~/src/venv/bin/python'), os.path.join(HERE, 'mwabi.py'), path, src] + defs + [f'--vtables={VTCSV}'] * os.path.exists(VTCSV),
@@ -110,7 +168,14 @@ def compile_one(path, inst, addr=None):
         # decomp C/C++: MW aggregate-return ABI (hidden result pointer = first argument; tools/gccplugin/mwret.cc)
         abi = [] if '/mips2c/' in src else ['-fpcc-struct-return', '-fplugin=' + MWRET]
         lang = ['-x', 'c'] if src.endswith('.c') else []   # decomp C units keep C linkage (g++ would mangle them)
-        r = subprocess.run([CXX] + FLAGS + abi + defs + lang + [src, '-o', obj], capture_output=True, text=True)
+        cmd = [CXX] + FLAGS + abi + ([] if '/mips2c/' in src else xinc) + defs + lang + [src, '-o', obj]
+        # content key: the exact compiler input (generated source text), command line, shared headers/plugin/compiler
+        # identity and the post-processing recipe. A dependency touched without a content change (tool edit that does
+        # not alter this unit's output, header re-saved) costs only the cheap source generation, never a recompile.
+        key = unit_key(cmd, txt)   # txt == contents of src on every path above
+        if os.path.exists(obj) and os.path.exists(obj + '.key') and open(obj + '.key').read() == key:
+            os.utime(obj); stat_add('cache: content key unchanged'); return obj, None
+        r = subprocess.run(cmd, capture_output=True, text=True)
         if r.returncode:
             el = [l for l in r.stderr.splitlines() if 'error:' in l]
             return None, (el[0].split('error:', 1)[1].strip() if el else (r.stderr.strip().splitlines() or ['error'])[-1])
@@ -131,17 +196,58 @@ def compile_one(path, inst, addr=None):
                    if l.split()[-1].startswith('__GLOBAL__sub_I_')]
             if len(loc) == 1:
                 subprocess.run(['sh-elf-objcopy', f'--redefine-sym={loc[0]}=_func_{addr:08X}', f'--globalize-symbol=_func_{addr:08X}', obj])
+        open(obj + '.key', 'w').write(key)
     return obj, None
+
+_SHARED = None
+def unit_key(cmd, text):
+    """sha1 over everything that determines an object's bytes (see compile_one)."""
+    global _SHARED
+    import hashlib
+    if _SHARED is None:
+        h = hashlib.sha1(OBJ_RECIPE.encode())
+        for d in (os.path.dirname(COMMON_WRAP), os.path.join(REPO, 'include')):   # every header decomp units can include
+            for root, _, fs in sorted(os.walk(d)):
+                for f in sorted(fs): h.update(f.encode()); h.update(open(os.path.join(root, f), 'rb').read())
+        if os.path.exists(MWRET): h.update(open(MWRET, 'rb').read())
+        h.update(subprocess.run([CXX, '--version'], capture_output=True, text=True).stdout.encode())
+        _SHARED = h.hexdigest()
+    h = hashlib.sha1(_SHARED.encode()); h.update('\0'.join(cmd).encode())
+    h.update(text.encode(errors='surrogateescape') if isinstance(text, str) else text)
+    return h.hexdigest()
 
 LIBC = {'dc_GetTimerSystemTime', 'dc_TimerBusClock2USec', 'dc_InitTimer', 'dc_sceSifInitRpc', 'dc_sceCdInit', 'dc_sceSifRebootIop', 'dc_sceSifSyncIop', 'dc_sceSifInitIopHeap', 'dc_sceSifLoadFileInit', 'dc_sceCdMmode', 'dc_sceFsReset', 'dc_sceSifLoadModule', 'dc_kputs', 'dc_sceGsResetPath', 'dc_sceDmaReset', 'dc_sceGsResetGraph', 'mips_bad_jump', 'dc_trace', 'dc_trace_i', 'dc_mips_argsp', 'dc_mw_null_slot', 'dc_trace_dump', 'mips_trap_insn', 'mips_resolve', 'ps2_syscall', 'ps2_cop0_status', 'ps2_cop0_set_status', 'ps2_cop0_count', 'ps2_di', 'ps2_ei', 'ps2_cpcond0', 'dc_ee_sa', 'dc_vu0_callms', 'dc_vu0_callmsr', '__register_global_object', 'abort', 'memcpy', 'memset', 'memmove', 'strlen', 'strcmp', 'strcpy', 'malloc', 'free', 'sqrtf', 'fabsf', 'sinf', 'cosf', 'atan2f', 'printf', 'sprintf', 'vsprintf', 'dc_vu0_vf', 'dc_vu0_acc', 'dc_vu0_q', 'dc_vu0_i', 'dc_vu0_vi', 'dc_vu0_sink'}
 
-def tsyms(obj):
-    r = subprocess.run(['sh-elf-nm', '--defined-only', obj], capture_output=True, text=True).stdout
-    return {l.split()[-1][1:] for l in r.splitlines() if len(l.split()) == 3 and l.split()[1] == 'T'}
+# Symbol tables of objects, cached across runs keyed on (mtime_ns, size): one `sh-elf-nm` per changed object instead
+# of three per object per run (measured: 72,041 nm runs = 168 s of a 298 s no-change gamelink stage).
+NMC_PATH = os.path.join(OUT, 'nmcache.pickle'); _NMC = None; _NMC_LOCK = threading.Lock(); _NMC_DIRTY = [False]
+def nm_all(obj):
+    global _NMC
+    import pickle
+    st = os.stat(obj); k = (st.st_mtime_ns, st.st_size)
+    with _NMC_LOCK:
+        if _NMC is None:
+            try: _NMC = pickle.load(open(NMC_PATH, 'rb'))
+            except Exception: _NMC = {}
+        e = _NMC.get(obj)
+    if e and e[0] == k: stat_add('cache: nm'); return e[1]
+    out = subprocess.run(['sh-elf-nm', obj], capture_output=True, text=True).stdout
+    syms = tuple((p[1] if len(p) == 3 else 'U', p[-1]) for p in (l.split() for l in out.splitlines()) if len(p) in (2, 3))
+    with _NMC_LOCK: _NMC[obj] = (k, syms); _NMC_DIRTY[0] = True
+    return syms
+def nm_save():
+    import pickle
+    if _NMC is not None and _NMC_DIRTY[0]:
+        pickle.dump(_NMC, open(NMC_PATH + '.tmp', 'wb'), protocol=pickle.HIGHEST_PROTOCOL); os.replace(NMC_PATH + '.tmp', NMC_PATH)
+    if _UCL is not None and _NMC_DIRTY[0]:
+        pickle.dump(_UCL, open(UCL_PATH + '.tmp', 'wb'), protocol=pickle.HIGHEST_PROTOCOL); os.replace(UCL_PATH + '.tmp', UCL_PATH)
 
-def nm(obj, flag):
-    r = subprocess.run(['sh-elf-nm', flag, obj], capture_output=True, text=True).stdout
-    return {l.split()[-1][1:] for l in r.splitlines() if l.strip() and l.split()[-1].startswith('_')}  # SH ELF: leading '_'
+def tsyms(obj):
+    return {n[1:] for t, n in nm_all(obj) if t == 'T'}
+
+def nm(obj, flag):   # '--defined-only' or '-u' (undefined incl. weak undefined); SH ELF: leading '_'
+    und = flag == '-u'
+    return {n[1:] for t, n in nm_all(obj) if (t == 'U') == und and n.startswith('_')}
 
 HW_T = {'u8': 8, 's8': 8, 'u16': 16, 's16': 16, 'u32': 32, 's32': 32, 'int': 32, 'unsigned int': 32, 'unsigned': 32,
         'u64': 64, 's64': 64, 'long long': 64, 'unsigned long long': 64}
@@ -317,47 +423,57 @@ def main(roots):
     by_addr, names, sdk = index()
     os.makedirs(OUT, exist_ok=True)
     fa = os.path.join(OUT, 'funcaddrs.txt')
-    inv = set(by_addr)
-    for l in open(os.path.join(REPO, 'analysis', 'functions', 'inventory.tsv')):
-        c = l.split('\t')
-        if c[0] == 'SLUS_218.46': inv.add(int(c[1], 16))
-    inv |= {int(r[5:], 16) for r in roots if r.startswith('func_')}
-    # plus every jal target and every address right after a `jr ra` + delay slot (leaf functions such as
-    # trivial constructors are missing from the inventory but are referenced by address from code)
-    import struct
+    # function-start discovery over the original binary + data window (pure function of the inputs below): cached
+    import struct, pickle, hashlib
     elf = open(os.path.join(REPO, 'orig', 'SLUS_218.46'), 'rb').read()
-    for off in range(0x200, 0x200 + 0x700000 - 0xD0000, 4):
-        w = struct.unpack_from('<I', elf, off)[0]
-        if w >> 26 == 3: inv.add((w & 0x3FFFFFF) << 2)
-        if w == 0x03E00008:   # function start = first non-nop word after the delay slot (alignment padding)
-            o2 = off + 8
-            while o2 < len(elf) - 4 and struct.unpack_from('<I', elf, o2)[0] == 0 and o2 < off + 72: o2 += 4
-            inv.add(o2 - 0x200 + 0xD0000)
-    # plus code addresses built by lui + addiu/ori (function pointers stored at run time, e.g. newlib's FILE
-    # write hook __swrite 0x681428) when they start a function: `addiu sp,sp,-N` prologue or right after jr ra
-    def w32(a): return struct.unpack_from('<I', elf, 0x200 + a - 0xD0000)[0]
-    hi = {}; built = []   # (instruction address, code address it materialises)
-    for a in range(0xD0000, 0x6FF1E4, 4):
-        w = w32(a); op = w >> 26
-        if op == 0x0F: hi[(w >> 16) & 31] = ((w & 0xFFFF) << 16, a)
-        elif op in (0x09, 0x0D) and (w >> 21) & 31 in hi and a - hi[(w >> 21) & 31][1] <= 32:
-            imm = w & 0xFFFF
-            v = (hi[(w >> 21) & 31][0] + (imm - 0x10000 if op == 0x09 and imm & 0x8000 else imm)) & 0xFFFFFFFF
-            if 0xD0008 <= v < 0x6FF1E4 and not v & 3 and v in inv: built.append((a, v))
-            elif 0xD0008 <= v < 0x6FF1E4 and not v & 3:
-                f = w32(v)
-                # previous terminator, skipping nop alignment padding: jr ra / jr reg / j (tail call) + delay slot
-                p = v - 4
-                while p > v - 72 and w32(p) == 0: p -= 4
-                term = lambda t: (t >> 26 == 0 and t & 0x3F == 8) or t >> 26 == 2   # jr (incl. jr ra) / j
-                if ((f >> 16) == 0x27BD and f & 0x8000) or term(w32(p - 4)) or term(w32(p)): inv.add(v); built.append((a, v))
     img = open(os.path.join(PORT, 'build', 'psdata.bin'), 'rb').read()
-    pre = {}; inv_sorted = sorted(inv); extra = set()
-    for a0 in inv_sorted:
-        if is_code(a0):
-            for _, sl in mips_vtables(elf, inv_sorted, img, a0, pre): extra |= set(sl)
-    for sl in vtable_slots(img, inv).values(): extra |= set(sl)
-    inv |= extra
+    def w32(a): return struct.unpack_from('<I', elf, 0x200 + a - 0xD0000)[0]
+    pk = hashlib.sha1(elf + img + open(os.path.join(REPO, 'analysis', 'functions', 'inventory.tsv'), 'rb').read()
+                      + open(__file__, 'rb').read() + repr(sorted(by_addr)).encode() + repr(sorted(roots)).encode()).hexdigest()
+    pf = os.path.join(OUT, 'discovery.pickle'); t_disc = time.time()
+    try: pk0, inv, built = pickle.load(open(pf, 'rb'))
+    except Exception: pk0 = None
+    if pk0 == pk: stat_add('cache: function discovery')
+    else:
+        inv = set(by_addr)
+        for l in open(os.path.join(REPO, 'analysis', 'functions', 'inventory.tsv')):
+            c = l.split('\t')
+            if c[0] == 'SLUS_218.46': inv.add(int(c[1], 16))
+        inv |= {int(r[5:], 16) for r in roots if r.startswith('func_')}
+        # plus every jal target and every address right after a `jr ra` + delay slot (leaf functions such as
+        # trivial constructors are missing from the inventory but are referenced by address from code)
+        for off in range(0x200, 0x200 + 0x700000 - 0xD0000, 4):
+            w = struct.unpack_from('<I', elf, off)[0]
+            if w >> 26 == 3: inv.add((w & 0x3FFFFFF) << 2)
+            if w == 0x03E00008:   # function start = first non-nop word after the delay slot (alignment padding)
+                o2 = off + 8
+                while o2 < len(elf) - 4 and struct.unpack_from('<I', elf, o2)[0] == 0 and o2 < off + 72: o2 += 4
+                inv.add(o2 - 0x200 + 0xD0000)
+        # plus code addresses built by lui + addiu/ori (function pointers stored at run time, e.g. newlib's FILE
+        # write hook __swrite 0x681428) when they start a function: `addiu sp,sp,-N` prologue or right after jr ra
+        hi = {}; built = []   # (instruction address, code address it materialises)
+        for a in range(0xD0000, 0x6FF1E4, 4):
+            w = w32(a); op = w >> 26
+            if op == 0x0F: hi[(w >> 16) & 31] = ((w & 0xFFFF) << 16, a)
+            elif op in (0x09, 0x0D) and (w >> 21) & 31 in hi and a - hi[(w >> 21) & 31][1] <= 32:
+                imm = w & 0xFFFF
+                v = (hi[(w >> 21) & 31][0] + (imm - 0x10000 if op == 0x09 and imm & 0x8000 else imm)) & 0xFFFFFFFF
+                if 0xD0008 <= v < 0x6FF1E4 and not v & 3 and v in inv: built.append((a, v))
+                elif 0xD0008 <= v < 0x6FF1E4 and not v & 3:
+                    f = w32(v)
+                    # previous terminator, skipping nop alignment padding: jr ra / jr reg / j (tail call) + delay slot
+                    p = v - 4
+                    while p > v - 72 and w32(p) == 0: p -= 4
+                    term = lambda t: (t >> 26 == 0 and t & 0x3F == 8) or t >> 26 == 2   # jr (incl. jr ra) / j
+                    if ((f >> 16) == 0x27BD and f & 0x8000) or term(w32(p - 4)) or term(w32(p)): inv.add(v); built.append((a, v))
+        pre = {}; inv_sorted = sorted(inv); extra = set()
+        for a0 in inv_sorted:
+            if is_code(a0):
+                for _, sl in mips_vtables(elf, inv_sorted, img, a0, pre): extra |= set(sl)
+        for sl in vtable_slots(img, inv).values(): extra |= set(sl)
+        inv |= extra
+        pickle.dump((pk, inv, built), open(pf + '.tmp', 'wb')); os.replace(pf + '.tmp', pf)
+        stat_add('function discovery (scan)', time.time() - t_disc)
     open(fa, 'w').write(''.join(f'{a:08X}\n' for a in sorted(inv) if 0x000D0000 <= a < 0x008CEA00))
     os.environ['MIPS2C_FUNCS'] = fa
     # argument-register masks (tools/argmask.py): rerun when its inputs' content changes; argmask.txt is rewritten
@@ -417,6 +533,11 @@ def main(roots):
         return a
     force_bin = {int(l.split()[0], 16) for l in open(os.path.join(PORT, 'src', 'game', 'force_bin.txt'))
                  if l.strip() and not l.startswith('#')}
+    # decomp callers that rely on MIPS argument-register pass-through (tools/passthru_scan.py): GCC would pass
+    # garbage, the original binary translated keeps the register semantics exactly
+    import passthru_scan
+    t = time.time(); pt = passthru_scan.flagged(); stat_add('passthru_scan', time.time() - t)
+    force_bin |= pt; print(f'passthru: {len(pt)} decomp callers translated from the binary instead')
     def srcs_for(a):
         if a in force_bin and BIN2ASM: return [(gen_path(a), None)]   # decomp source not layout-faithful
         srcs = by_addr.get(a, [])
@@ -486,6 +607,8 @@ def main(roots):
                 pick = [c for c in cands if re.search(r'(C1|D1)E', c[0])] or [c for c in cands if c[1] == 'method']
                 if len(pick) == 1: defmw[a] = pick[0]
             for u in nm(obj, '-u'):
+                if (xm := re.fullmatch(r'(func_[0-9A-F]{8})__gcc', u)):   # GCC-ABI entry (src/platform/dc_xargs.c,
+                    want.append(xm.group(1)); continue                      # common.h renames): needs the translated body
                 undef.add(u)
                 if not u.startswith('D_'): want.append(u)
                 elif TEXT_LO <= int(u[2:], 16) < TEXT_END:   # D_<code address>: a function pointer (decomp templates)
@@ -627,8 +750,22 @@ def main(roots):
     img = open(os.path.join(PORT, 'build', 'psdata.bin'), 'rb').read(); lo = 0x00600000
     for m in undef - defined:
         if re.match(r'^func_[0-9A-F]{8}$', m) and m not in aliases: addr_sym.setdefault(int(m[5:], 16), m)
+    # Frame fragments (shared tails / switch cases entered with the parent's frame live) pop a frame they never
+    # pushed: their first `addiu sp,sp,imm` (linear scan, jr-ra delay slot included) is positive. They are never
+    # callback targets, so a data word equal to one is not a code pointer (e.g. the string "hld\0" at 0x7FDF68 ==
+    # 0x00646C68, inside func_00646A40) and must stay unpatched.
+    def is_fragment(a):
+        if not 0x000D0000 <= a < 0x006FF200: return False
+        for k in range(512):
+            w = struct.unpack_from('<I', elf, 0x200 + a + 4 * k - 0xD0000)[0]
+            if w >> 16 == 0x27BD: return not w & 0x8000
+            if w == 0x03E00008:
+                d = struct.unpack_from('<I', elf, 0x200 + a + 4 * k + 4 - 0xD0000)[0]
+                return d >> 16 == 0x27BD and not d & 0x8000
+        return False
+    frag = {a for a in addr_sym if is_fragment(a)}
     pats = [(lo + i, addr_sym[w]) for i in range(TEXT_END - lo, len(img) - 3, 4)
-            for w in [struct.unpack_from('<I', img, i)[0]] if w in addr_sym]
+            for w in [struct.unpack_from('<I', img, i)[0]] if w in addr_sym and w not in frag]
     with open(os.path.join(OUT, 'fnptr.c'), 'w') as f:
         f.write('/* generated by tools/gamelink.py: PS2 code pointers in the data window -> SH-4 functions */\n#include <stdint.h>\n')
         for n in sorted({n for _, n in pats}): f.write(f'extern void {n}(void);\n')
@@ -641,11 +778,16 @@ def main(roots):
         f.write('const struct { uint32_t ps2; void (*fn)(void); } game_funcs[] = {\n')
         for a2, n in tab: f.write(f'  {{0x{a2:08X}u, {n}}},\n')
         f.write('};\nconst unsigned game_funcs_count = sizeof game_funcs / sizeof game_funcs[0];\n')
+    nm_save()
     with open(os.path.join(OUT, 'report.txt'), 'w') as f:
-        f.write(f'fnptr_patches {len(pats)}\n')
+        f.write(f'fnptr_patches {len(pats)} fragments_skipped {len(frag)}\n')
         f.write(f'objects {len(objs)} data_syms {len(data)} sdk_aliases {len(aliases)} missing {len(missing)} compile_fail {len(fails)}\n')
         for m in missing: f.write(f'missing {m}\n')
         for s, p, e in fails: f.write(f'fail {s} {p}: {e}\n')
+    with open(os.path.join(OUT, 'report.txt'), 'a') as f:
+        f.write(f'stage wall {time.time() - T_START:.1f}s (gamelink total)\n')
+        for k, (n, dt) in sorted(STAT.items(), key=lambda kv: -kv[1][1]): f.write(f'stage {k}: n={n} t={dt:.1f}s\n')
     print(open(os.path.join(OUT, 'report.txt')).read().splitlines()[0])
+    print(''.join(l + '\n' for l in open(os.path.join(OUT, 'report.txt')).read().splitlines() if l.startswith('stage')).rstrip())
 
 if __name__ == '__main__': main(sys.argv[1:])

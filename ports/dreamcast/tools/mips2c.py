@@ -258,6 +258,9 @@ def simple_raw(mn, o):
     if mn == 'pexew':    # rd = {rt.w3, rt.w0, rt.w1, rt.w2} -> exchange even words: w0<->w2
         return (f'{{ u64 l_ = {R(o[1])}, h_ = {Q(o[1])}; {R(o[0])} = (u32)h_ | (l_ & 0xFFFFFFFF00000000ull); '
                 f'q_{o[0]} = (u32)l_ | (h_ & 0xFFFFFFFF00000000ull); }}')
+    if mn == 'prot3w':   # rotate low 3 words: rd = {rt.w3, rt.w0, rt.w2, rt.w1}
+        return (f'{{ u64 l_ = {R(o[1])}, h_ = {Q(o[1])}; {R(o[0])} = (l_ >> 32) | ((u64)(u32)h_ << 32); '
+                f'q_{o[0]} = (u32)l_ | (h_ & 0xFFFFFFFF00000000ull); }}')
     # lane-wise MMI (EE Core Instruction Set manual): 128-bit rs/rt as byte/halfword/word lanes, little-endian
     LANE = {  # mnemonic: (lane bits, signed, expression of a (rs lane) / b (rt lane) / s (shift amount))
         'paddb': (8, 0, 'a + b'), 'paddh': (16, 0, 'a + b'), 'psubh': (16, 0, 'a - b'),
@@ -514,11 +517,15 @@ def translate_func(name, body, decls, ret_float):
     body = nb
     calls = set()
     fs = [num(o[2]) for k2, m2, o in body if k2 == 'ins' and m2 in ('addiu', 'daddiu') and o[:2] == ['sp', 'sp'] and num(o[2]) < 0]
-    frame = ((max([-x for x in fs] + [0]) + 64 + 15) // 16) * 16   # own frame + caller arg-area margin
     own = max([-x for x in fs] + [0])
-    # reads/writes at or above the own frame = the caller's outgoing argument area (stack args, varargs spill)
-    uses_inargs = any(k2 == 'ins' and any((mm := re.fullmatch(r'(-?(?:0x[0-9A-Fa-f]+|\d+))\(sp\)', o2)) and num(mm.group(1)) >= own
-                                          for o2 in o) for k2, m2, o in body if m2 not in ('addiu', 'daddiu'))
+    # reads/writes at or above the own frame = the caller's outgoing argument area (stack args in 8-byte EABI slots,
+    # varargs spill). Copied from the caller's frame at entry: at least 64 bytes, more when the function reaches
+    # further (e.g. func_005388B0 reads its 17th argument at incoming +64; a fixed 64-byte copy read SH stack garbage).
+    inoffs = [num(mm.group(1)) for k2, m2, o in body if k2 == 'ins' and m2 not in ('addiu', 'daddiu') for o2 in o
+              if (mm := re.fullmatch(r'(-?(?:0x[0-9A-Fa-f]+|\d+))\(sp\)', o2)) and num(mm.group(1)) >= own]
+    uses_inargs = bool(inoffs)
+    inarg = max(64, ((max(inoffs, default=0) - own + 16 + 15) // 16) * 16)
+    frame = ((own + inarg + 15) // 16) * 16   # own frame + caller arg area
     def call(tgt, i, indirect=False):
         fl = f0_read_after(body, i)
         rt = 'f32' if fl else 'u32'
@@ -629,8 +636,8 @@ def translate_func(name, body, decls, ret_float):
             f'  static u8 __attribute__((aligned(16))) dummy; (void)dummy; u8 frame[{frame}] __attribute__((aligned(16)));',
             '  r_at=r_v0=r_v1=r_t4=r_t5=r_t6=r_t7=r_s0=r_s1=r_s2=r_s3=r_s4=r_s5=r_s6=r_s7=r_t8=r_t9=r_k0=r_k1=r_fp=r_ra=r_jt=0;',
             '  ' + ' '.join(f'r_{r}=' + (f'(u64)(s64)(s32){r}_;' if k < ni else '0;') for k, r in enumerate(ARGI)),
-            f'  r_gp = 0x{GP:08X}u; r_sp = (u64)(s64)(s32)(u32)(uintptr_t)(frame + {frame - 64});'
-            + (f' memcpy(frame + {frame - 64}, (const void *)(uintptr_t)dc_mips_argsp, 64);   /* incoming stack args */' if uses_inargs else ''),
+            f'  r_gp = 0x{GP:08X}u; r_sp = (u64)(s64)(s32)(u32)(uintptr_t)(frame + {frame - inarg});'
+            + (f' memcpy(frame + {frame - inarg}, (const void *)(uintptr_t)dc_mips_argsp, {inarg});   /* incoming stack args */' if uses_inargs else ''),
             f'  dc_trace[dc_trace_i++ & 31] = 0x{(int(m0.group(1), 16) if m0 else 0):08X}u;']
     body_txt = '\n'.join('  ' + l for l in out if l)
     body_txt = body_txt.replace('RET', ret).replace('ARGS', '(u32)r_a0, (u32)r_a1, (u32)r_a2, (u32)r_a3, (u32)r_t0, (u32)r_t1, (u32)r_t2, (u32)r_t3, f12, f13, f14, f15, f16, f17, f18, f19')
@@ -674,21 +681,26 @@ ARGI = ['a0', 'a1', 'a2', 'a3', 't0', 't1', 't2', 't3']
 MASKS = {}   # func -> (n_int, n_float, reads stack args) from tools/argmask.py (env MIPS2C_MASKS)
 DECL_FLOAT_RET = set()   # functions declared with a float return type
 
-def main():
+def load_tables():
+    """Function-start set and argument masks (gamelink.py env); loaded once per process."""
     global FUNCS
-    src, dst = sys.argv[1], sys.argv[2]
     fa = os.environ.get('MIPS2C_FUNCS')   # file of PS2 function start addresses (written by gamelink.py)
     if fa and os.path.exists(fa): FUNCS = {int(l, 16) for l in open(fa) if l.strip()}
     mf = os.environ.get('MIPS2C_MASKS')
     if mf and os.path.exists(mf):
+        MASKS.clear()
         for l in open(mf):
             p = l.split()
             if len(p) == 4: MASKS[p[0]] = (int(p[1]), int(p[2]), int(p[3]))
-    float_ret = set(sys.argv[3].split(',')) if len(sys.argv) > 3 and sys.argv[3] else set()
+
+def translate_file(src, dst, float_ret=frozenset()):
+    """One source file -> one generated C++ unit. Per-file state is reset, so in-process use (gamelink worker pool)
+    produces byte-identical output to a fresh `python3 mips2c.py src dst` process."""
+    global SRC_ADDR
+    KNOWN.clear(); DECL_FLOAT_RET.clear()
     text = open(src, errors='replace').read()
     funcs = parse(text)
     if not funcs: raise SystemExit('mips2c: no asm function')
-    global SRC_ADDR
     ma = re.search(r'_([0-9A-F]{8})\.(?:cpp|c|s)$', src)
     SRC_ADDR = ma.group(1) if ma and len(funcs) == 1 and not funcs[0][0].startswith('func_') else None
     out = [PRELUDE]; allcalls = set(); defs = set()
@@ -699,6 +711,18 @@ def main():
     for c in sorted(allcalls - defs): out.append(f'extern "C" void {c}(void);')
     out += bodies
     open(dst, 'w').write('\n'.join(out))
+
+def pool_init(): load_tables()   # gamelink.py worker-pool initializer
+def pool_job(src, dst):          # gamelink.py worker-pool task: (rc, message) like the CLI's exit status / stderr
+    try: translate_file(src, dst); return 0, ''
+    except Unsupported as e: return 3, f'mips2c: unsupported {e}'
+    except SystemExit as e: return 1, str(e)
+    except Exception as e: return 1, f'{type(e).__name__}: {e}'
+
+def main():
+    load_tables()
+    float_ret = set(sys.argv[3].split(',')) if len(sys.argv) > 3 and sys.argv[3] else set()
+    translate_file(sys.argv[1], sys.argv[2], float_ret)
 
 if __name__ == '__main__':
     try: main()

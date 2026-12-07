@@ -38,7 +38,6 @@ static volatile uint32_t intc_stat;            /* pending INTC causes (I_STAT) *
 static volatile uint32_t dmac_pend;            /* pending DMAC channels */
 static volatile uint32_t sbus_pend;            /* pending SBUS causes */
 static uint32_t sbus_fn[32];
-static volatile int vsync_evt;
 static uint32_t vsync_flag_ptr, vsync_csr_ptr;
 static uint32_t vtlb_h[4], vcommon_h[16], vint_h[16];
 static uint32_t cpu_timer_handler;
@@ -48,6 +47,7 @@ static struct { int used; uint16_t ticks; uint64_t deadline_ns; uint32_t addr, a
 static semaphore_t intc_wake;
 static kthread_t *intc_thr;
 static volatile uint32_t vblank_count;
+static void intc_init(void);
 
 static uint64_t now_ns(void) { return timer_ns_gettime64(); }
 static uint64_t hsync_ticks_to_ns(uint32_t t) { return (uint64_t)t * 1000000000000ull / 15734264ull; }   /* NTSC HSYNC 15.734264 kHz */
@@ -58,7 +58,14 @@ static void *resolve(struct hnd *h) {
 }
 
 /* Insert before `next` (handler id, same cause) or append when next==0/invalid. Returns id or -1. */
+/* An asynchronous callback argument that points into SH-4 RAM outside the PS2 window is a native stack/heap address
+ * (translated frames live on KOS thread stacks): the callback would write through it after the frame may be gone. */
+static void async_arg_check(const char *what, uint32_t fn, uint32_t arg) {
+    if (arg >= 0x8C000000u && arg < 0x8E000000u)
+        printf("ps2k: %s callback %08lx with native-memory arg %08lx (stack object?)\n", what, (unsigned long)fn, (unsigned long)arg);
+}
 static int hnd_add(struct hnd *pool, int *head, int cause, uint32_t addr, int next, uint32_t arg) {
+    if (!irq_inside_int()) async_arg_check("handler", addr, arg);
     irq_mask_t m = irq_disable();
     int slot = -1;
     for (int i = 0; i < MAX_HND; i++) if (!pool[i].used) { slot = i; break; }
@@ -185,11 +192,6 @@ static void *intc_thread(void *p) {
          * translated code that republishes dc_mips_argsp, so it is saved here and restored before blocking:
          * the preempted thread resumes with its own value (as EE interrupt entry/exit preserves the CPU state). */
         uint32_t saved_argsp = dc_mips_argsp;
-        if (vsync_evt) {   /* kernel VBLANK_START work: *flag = 1, *csr = GS CSR (FIELD bit tracks DC vblank) */
-            vsync_evt = 0;
-            if (vsync_flag_ptr) *(volatile uint32_t *)(uintptr_t)vsync_flag_ptr = 1;
-            if (vsync_csr_ptr) *(volatile uint64_t *)(uintptr_t)vsync_csr_ptr = dc_hw_r32(GS_CSR);
-        }
         process();
         fire_timers();
         dc_mips_argsp = saved_argsp;
@@ -206,10 +208,61 @@ static void *intc_thread(void *p) {
     return 0;
 }
 
+/* I_STAT (0x1000F000) VBLANK_START acknowledgement. The game may wait for VBLANK with interrupts disabled by polling
+ * I_STAT and acknowledging the bit itself (libgraph VSync wait 0x658780: DI, write 4, poll bit 2 / flag, write 4,
+ * EI): that VBLANK then never reaches the kernel (no SetVSyncFlag write, no INTC handlers). ps2_di masks SH-4
+ * interrupts, so a VBLANK during DI is seen as the ASIC pending bit (ASIC_EVT_PVR_VBLANK_BEGIN, 0xA05F6900 bit 3)
+ * and its IRQ is delivered after EI: vbs_acked absorbs it. */
+static volatile uint32_t vbs_acked;   /* VBLANKs up to this vblank_count were acknowledged by the game (I_STAT W1C) */
+static kthread_t *vsync_thr;          /* thread that made the SetVSyncFlag registration */
+static uint32_t vsync_reg_count;      /* vblank_count when it was made */
+uint32_t vsync_stale;                 /* registrations dropped because their frame was popped (watchdog report) */
+static int hw_vblank_pending(void) { return (*(volatile uint32_t *)0xA05F6900u >> 3) & 1; }
+uint32_t dc_ps2k_istat_read(void) {
+    intc_init();
+    uint32_t s = intc_stat & 0x7FFFu;
+    if (hw_vblank_pending() && vblank_count + 1 > vbs_acked) s |= 0xCu;
+    return s;
+}
+void dc_ps2k_istat_write(uint32_t v) {   /* write 1 to clear */
+    intc_init();
+    irq_mask_t m = irq_disable();
+    intc_stat &= ~(v & 0x7FFFu);
+    if (v & 4u) {
+        /* the registration belongs to the next VBLANK; when the game acknowledges a VBLANK that came after the
+         * registration itself (its wait exited by polling I_STAT with interrupts disabled), that VBLANK never
+         * reaches the kernel and the waiter is gone: the registration is dead (a later write hit a popped frame) */
+        if ((vsync_flag_ptr || vsync_csr_ptr) && (vblank_count != vsync_reg_count || hw_vblank_pending())) {
+            vsync_flag_ptr = vsync_csr_ptr = 0; vsync_stale++;
+        }
+        vbs_acked = vblank_count + (uint32_t)hw_vblank_pending();
+    }
+    irq_restore(m);
+}
 static void vblank_irq(uint32_t code, void *data) {
     (void)code; (void)data;
     vblank_count++;
-    intc_stat |= 0xC; vsync_evt = 1;
+    if (vblank_count <= vbs_acked) { intc_stat |= 0x8; return; }   /* VBLANK_START already acknowledged by the game */
+    /* kernel VBLANK_START work (SetVSyncFlag): *flag = 1, *csr = GS CSR, ONE-SHOT, done here in interrupt context as
+     * the EE kernel does at interrupt entry -- before the interrupted code runs another instruction. Deferred to the
+     * dispatcher thread, the waiter (libgraph VSync 0x658780, flag/csr = locals of its own frame) could see I_STAT.VBS
+     * first, return, and the late write landed in its dead frame (saved PR = 1 -> jump to 1; found with the flycast
+     * write guard). A persistent registration did the same at every VBLANK. */
+    uint32_t fp = vsync_flag_ptr, cp = vsync_csr_ptr;
+    vsync_flag_ptr = vsync_csr_ptr = 0;
+    /* A registration can outlive its waiter: the libgraph wait also exits by polling I_STAT.VBS with interrupts
+     * disabled and acknowledges that VBLANK itself, so the kernel never consumed it. The next VBLANK would then write
+     * into the waiter's popped frame. On the PS2 that is a dead slot of the game's MIPS stack; here translated frames
+     * live on the native SH-4 stack and the slot is reused at once (it was func_000D8D70's saved PR -> jump to 1).
+     * A pointer into a native stack below the registering thread's current sp addresses a popped frame: dropped. */
+    uint32_t lo = fp && cp ? (fp < cp ? fp : cp) : (fp | cp);
+    if (lo >= 0x8C000000u && lo < 0x8E000000u && vsync_thr) {
+        uint32_t sp = vsync_thr == thd_current ? irq_get_context()->r[15] : vsync_thr->context.r[15];
+        if (lo < sp) { fp = cp = 0; vsync_stale++; }
+    }
+    if (fp) *(volatile uint32_t *)(uintptr_t)fp = 1;
+    if (cp) *(volatile uint64_t *)(uintptr_t)cp = dc_hw_r32(GS_CSR);
+    intc_stat |= 0xC;
     sem_signal(&intc_wake);
 }
 static void intc_init(void) {
@@ -323,6 +376,7 @@ static uint32_t intc_call(int n, int32_t num, uint32_t a0, uint32_t a1, uint32_t
          * ps2sdk numbering (+0xFE ReleaseAlarm, -0xFD iSetAlarm) is accepted too: decided by raw sign. */
         if ((n == 0xFD && num > 0) || (n == 0xFE && num > 0)) goto release;
         uint16_t ticks = (uint16_t)a0;
+        if (!irq_inside_int()) async_arg_check("alarm", a1, a2);   /* stdio: not with IRQs masked / in IRQ context */
         irq_mask_t m = irq_disable();
         int id = -1;
         for (int i = 0; i < MAX_ALARM; i++)
@@ -356,8 +410,8 @@ static uint32_t intc_call(int n, int32_t num, uint32_t a0, uint32_t a1, uint32_t
     }
     case 0x70: return dc_hw_r32(GS_IMR);                                  /* GsGetIMR (low 32 bits; IMR bits 8-14 only) */
     case 0x71: { uint32_t old = dc_hw_r32(GS_IMR); dc_hw_w32(GS_IMR, a0); return old; }   /* GsPutIMR(imr) -> old */
-    case 0x73:     /* SetVSyncFlag(u32 *flag, u64 *csr): at each VBLANK_START *flag=1, *csr=GS CSR */
-        vsync_flag_ptr = a0; vsync_csr_ptr = a1; return 0;
+    case 0x73:     /* SetVSyncFlag(u32 *flag, u64 *csr): next VBLANK_START writes *flag=1, *csr=GS CSR once (one-shot) */
+        { irq_mask_t m = irq_disable(); vsync_flag_ptr = a0; vsync_csr_ptr = a1; vsync_thr = thd_current; vsync_reg_count = vblank_count; irq_restore(m); } return 0;
     default:
         *ok = 0;
         return 0;

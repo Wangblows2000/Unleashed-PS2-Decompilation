@@ -79,7 +79,14 @@ int dc_psmem_init(const char *disc_path) {
                 goto fail;
             for (i = 0; i < dc_psheap_mb; i++) {   /* heap page 0 = reclaimed text-page RAM, then the allocated pages */
                 uintptr_t base = i == 0 ? (uintptr_t)mem : (uintptr_t)dc_psheap_mem + (i - 1) * mb;
-                if (mmu_page_map_static(views[v] | (DC_PSMEM_HI + i * mb), base & 0x1FFFFFFFu, PAGE_SIZE_1M, MMU_ALL_RDWR, true) != 0)
+                page_prot_t prot = MMU_ALL_RDWR;
+#ifdef DC_WATCH_ADDR   /* dev write watch (dc_mips_rt.c wp_ls): view-0 page of the watched word read-only */
+                { extern uint32_t dc_wp_lo, dc_wp_hi, dc_wp_phys;
+                  if (v == 0 && (uint32_t)DC_WATCH_ADDR - (DC_PSMEM_HI + i * mb) < mb) {
+                      prot = MMU_KERNEL_RDONLY; dc_wp_lo = DC_PSMEM_HI + i * mb; dc_wp_hi = dc_wp_lo + mb; dc_wp_phys = base & 0x1FFFFFFFu;
+                      printf("psmem: write watch page %#lx read-only\n", (unsigned long)dc_wp_lo); } }
+#endif
+                if (mmu_page_map_static(views[v] | (DC_PSMEM_HI + i * mb), base & 0x1FFFFFFFu, PAGE_SIZE_1M, prot, true) != 0)
                     goto fail;
             }
             for (i = 0; i < dc_psheap_tail; i++) {
