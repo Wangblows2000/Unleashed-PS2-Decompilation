@@ -377,6 +377,23 @@ def vtable_slots(img, inv):
         vt[a] = mw_slots(img, a)
     return vt
 
+def mips_dest(w):
+    """GPR an R5900 instruction writes (None: none / not a GPR). Constant trackers must drop exactly that register:
+    `jal` writes ra (its target bits are NOT an rt field), R-type writes rd (rt is a source)."""
+    op = w >> 26; rt = (w >> 16) & 31; rd = (w >> 11) & 31; fn = w & 0x3F
+    if op == 0x00:
+        if fn in (0x08, 0x0C, 0x0D, 0x0F, 0x11, 0x13) or 0x18 <= fn <= 0x1F: return None   # jr syscall break sync mthi mtlo mult/div
+        return rd
+    if op == 0x01: return 31 if 0x10 <= rt <= 0x13 else None                            # bltzal..bgezall
+    if op == 0x03: return 31
+    if op in (0x02, 0x04, 0x05, 0x06, 0x07, 0x14, 0x15, 0x16, 0x17): return None           # j, branches
+    if op in (0x10, 0x11, 0x12): return rt if (w >> 21) & 31 in (0, 1, 2) else None          # mfc/dmfc/cfc, qmfc2
+    if op == 0x1C: return None if fn in (0x11, 0x13, 0x1A, 0x1B) else rd                     # MMI (mthi1/mtlo1/div1)
+    if op in (0x1F, 0x28, 0x29, 0x2A, 0x2B, 0x2C, 0x2D, 0x2E, 0x2F, 0x31, 0x33, 0x35, 0x36, 0x39, 0x3D, 0x3E, 0x3F):
+        return None                                                                          # stores, FPU/VU loads, cache, pref
+    return rt
+
+
 def mips_vtables(elf, inv_sorted, img, a, cache):
     """Vtable-shaped data blocks addressed by the ORIGINAL MIPS code of the function at a (lui/addiu|ori pairs,
     gp-relative addiu): {rtti|0, 0, slot0, ...} with slots = consecutive known function starts. Catches vtables
@@ -393,7 +410,7 @@ def mips_vtables(elf, inv_sorted, img, a, cache):
         if op in (0x09, 0x0D):   # addiu / ori
             if rs == 28: consts.add((0x00877F70 + (imm - 0x10000 if imm & 0x8000 else imm)) & 0xFFFFFFFF)
             elif rs in hi: consts.add((hi[rs] + (imm if op == 0x0D else (imm - 0x10000 if imm & 0x8000 else imm))) & 0xFFFFFFFF)
-        if op not in (0x2B, 0x29, 0x28, 0x3F, 0x39, 0x01, 0x04, 0x05, 0x14, 0x15) and rt in hi: hi.pop(rt, None)
+        hi.pop(mips_dest(w), None)
     out = []
     W = lambda x: struct.unpack_from('<I', img, x - 0x00600000)[0]
     for c in sorted(consts):
@@ -424,7 +441,7 @@ def data_addrs(elf, inv_sorted, a, cache):
             if base is not None:
                 out.add((base + (imm if op == 0x0D else simm)) & 0xFFFFFFFF)
                 if op == 0x23: loads.add((base + simm) & 0xFFFFFFFF)
-        if op not in (0x2B, 0x29, 0x28, 0x3F, 0x39, 0x01, 0x04, 0x05, 0x14, 0x15, 0x1F) and rt in hi: hi.pop(rt, None)
+        hi.pop(mips_dest(w), None)
     cache[a] = out; cache[('L', a)] = loads
     return out
 
@@ -541,11 +558,11 @@ def main(roots):
     pool = ThreadPoolExecutor(JOBS); futs = {}
     import bisect
     inv_sorted2 = sorted(inv); builds_in = {}; dref_cache = {}; inv_set2 = set(inv)
-    run_lo, run_hi = [], []   # library function-pointer tables in the data window: [lo, hi) runs of >= 2 starts
+    run_lo, run_hi = [], []   # function-pointer tables in the data window: [lo, hi) runs of >= 2 starts (game + library)
     o = 0x00600000; n_img = 0x00600000 + len(img) - 3
     while o < n_img:
         st = o
-        while o < n_img and (lambda w: w >= 0x00640000 and w in inv_set2)(struct.unpack_from('<I', img, o - 0x00600000)[0]): o += 4
+        while o < n_img and (lambda w: w >= TEXT_LO and w in inv_set2)(struct.unpack_from('<I', img, o - 0x00600000)[0]): o += 4
         if o - st >= 8: run_lo.append(st); run_hi.append(o)
         o = max(o, st + 4)
     for ia, v in built:
@@ -583,6 +600,14 @@ def main(roots):
     t = time.time(); pt = passthru_scan.flagged(); stat_add('passthru_scan', time.time() - t)
     force_bin |= pt; print(f'passthru: {len(pt)} decomp callers translated from the binary instead')
     bin_fallback = set()   # one-function decomp units that define no entry symbol for their own address
+    custom_del = set()     # MW destructors with a class-specific delete (translated from the binary)
+    def custom_delete(a):
+        """True when the original function at a never calls the global operator delete 0x000D6BF0 (jal / j)."""
+        k = bisect.bisect_right(inv_sorted2, a); end = min(inv_sorted2[k] if k < len(inv_sorted2) else a + 0x800, a + 0x800)
+        for pc in range(a, end, 4):
+            w = struct.unpack_from('<I', elf, pc - 0xD0000 + 0x200)[0]
+            if w >> 26 in (2, 3) and (w & 0x3FFFFFF) << 2 == 0x000D6BF0: return False
+        return True
     def srcs_for(a):
         if (a in force_bin or a in bin_fallback) and BIN2ASM: return [(gen_path(a), None)]   # decomp source not layout-faithful
         srcs = by_addr.get(a, [])
@@ -659,6 +684,12 @@ def main(roots):
                 # MIPS address. Translate the ORIGINAL function from the binary instead (exact semantics).
                 fails.append((s, os.path.relpath(path, REPO), 'no entry symbol for its address [-> bin2asm fallback]'))
                 bin_fallback.add(a); seen.discard(s); want.append(s)
+            if (a in defmw and defmw[a][1] == 'dtor' and a not in bin_fallback and BIN2ASM and 0x000D0000 <= a < 0x006FF1E4
+                    and not path.startswith(os.path.join(OUT, 'bin2asm')) and custom_delete(a)):
+                # MW destructor whose flag>0 path frees through a class operator delete (Havok pools 0x552AF0 /
+                # 0x552630, virtual delete, array thunks), not the global 0xD6BF0 the generated wrappers assume.
+                # Run the ORIGINAL destructor (translated) for every MW-flag call; the decomp D1 stays for GCC callers.
+                bin_fallback.add(a); custom_del.add(a); seen.discard(f'func_{a:08X}'); want.append(f'func_{a:08X}')
             for u in sorted(nm(obj, '-u')):   # sorted: link order independent of set hashing
                 if (xm := re.fullmatch(r'(func_[0-9A-F]{8})__gcc', u)):   # GCC-ABI entry (src/platform/dc_xargs.c,
                     want.append(xm.group(1)); continue                      # common.h renames): needs the translated body
@@ -684,6 +715,14 @@ def main(roots):
                     w = struct.unpack_from('<I', img, c - 0x00600000)[0]
                     if w in inv_set2 and w not in sdk: want.append(f'func_{w:08X}')
             for c in data_addrs(elf, inv_sorted2, a, dref_cache):
+                # {name, function, ...} record arrays (Squirrel SQRegFunction: name, f, nparams, typemask; 16-byte
+                # stride, zero-terminated), e.g. the thread delegate 0x75A680 {"call", 0x120810}: link every entry
+                o = c
+                while 0x00600000 <= o and o + 16 <= 0x00600000 + len(img) and not c & 3:
+                    nm_, fn_ = struct.unpack_from('<II', img, o - 0x00600000)
+                    if not (0x00600000 <= nm_ < 0x00600000 + len(img) and fn_ in inv_set2): break
+                    if fn_ not in sdk: want.append(f'func_{fn_:08X}')
+                    o += 16
                 # whole function tables (runs of >= 2 consecutive library function starts, e.g. CRI SJ interface
                 # 0x7A099C) at or up to 256 bytes after the formed address, or containing it
                 k = bisect.bisect_right(run_lo, c + 0x100) - 1
@@ -709,6 +748,7 @@ def main(roots):
                             want.append(f'func_{w:08X}')
             for w, sl in mips_vtables(elf, inv_sorted, img, a, mvt_cache):   # same, from the original code's constants
                 if w not in vt_done: vt_done.add(w); want += [f'func_{x:08X}' for x in sl]
+    print(f'custom-delete MW destructors translated from the binary: {len(custom_del)}')
     undef |= {r for r in roots if r.startswith('func_')}   # unresolved roots get trap stubs (and fnptr patches)
     undef -= defined
     wrappers = []   # MW destructors take (this, short flag): flag>0 -> operator delete (docs/COMPATIBILITY.md)
