@@ -332,6 +332,13 @@ def main(roots):
     pool = ThreadPoolExecutor(JOBS); futs = {}
     import bisect
     inv_sorted2 = sorted(inv); builds_in = {}; dref_cache = {}; inv_set2 = set(inv)
+    run_lo, run_hi = [], []   # library function-pointer tables in the data window: [lo, hi) runs of >= 2 starts
+    o = 0x00600000; n_img = 0x00600000 + len(img) - 3
+    while o < n_img:
+        st = o
+        while o < n_img and (lambda w: w >= 0x00640000 and w in inv_set2)(struct.unpack_from('<I', img, o - 0x00600000)[0]): o += 4
+        if o - st >= 8: run_lo.append(st); run_hi.append(o)
+        o = max(o, st + 4)
     for ia, v in built:
         k = bisect.bisect_right(inv_sorted2, ia) - 1
         if k >= 0: builds_in.setdefault(inv_sorted2[k], set()).add(v)
@@ -408,6 +415,14 @@ def main(roots):
             # function pointers stored in the data objects this function addresses (hook fields, callback structs):
             # exact inventory starts within 32 bytes of each address it forms (library targets)
             for c in data_addrs(elf, inv_sorted2, a, dref_cache):
+                # whole function tables (runs of >= 2 consecutive library function starts, e.g. CRI SJ interface
+                # 0x7A099C) at or up to 256 bytes after the formed address, or containing it
+                k = bisect.bisect_right(run_lo, c + 0x100) - 1
+                while k >= 0 and run_hi[k] > c - 4 and run_lo[k] >= c - 0x1000:
+                    if run_lo[k] <= c + 0x100 and run_hi[k] > c:
+                        for o in range(run_lo[k], run_hi[k], 4):
+                            want.append(f'func_{struct.unpack_from("<I", img, o - 0x00600000)[0]:08X}')
+                    k -= 1
                 for o in range(c & ~3, (c & ~3) + 32, 4):
                     if 0x00600000 <= o < 0x00600000 + len(img) - 3:
                         w = struct.unpack_from('<I', img, o - 0x00600000)[0]

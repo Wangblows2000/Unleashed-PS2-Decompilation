@@ -68,7 +68,9 @@ static void dtx_rpc(uint32_t fno, void *send, uint32_t ssize, void *recv, uint32
     (void)send; (void)ssize;
     once(DTX_ID, fno, "fno");
     zero_reply(recv, rsize);
-    if ((fno == 2 || fno == 0x400) && rsize >= 4) {
+    /* creates that reply a handle the EE checks / stores: channel (2), op 0 (create), ops 0x20-0x22 = SJUNI/SJRMT
+     * remote stream joint create (callers 0x6C3EF0/0x6C3F44/0x6C3F98 store reply[0] as the remote SJ handle) */
+    if ((fno == 2 || fno == 0x400 || (fno >= 0x420 && fno <= 0x422)) && rsize >= 4) {
         ((uint32_t *)recv)[0] = next_handle++;
         if (!next_handle) next_handle = 1;
     }

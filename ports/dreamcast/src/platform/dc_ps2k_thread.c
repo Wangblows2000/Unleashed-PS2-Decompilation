@@ -218,6 +218,8 @@ static uint32_t thread_call(int n, int32_t num, const uint32_t *a, int *ok) {
         sem_destroy(&thr[id].gate); sem_init(&thr[id].gate, 0);
         kthread_attr_t at = { .create_detached = true, .stack_size = ss, .prio = PRIO_DEFAULT, .label = "ps2" };
         kthread_t *k = thd_create_ex(&at, thread_entry, (void *)(uintptr_t)id);
+        printf("ps2k: StartThread %d func %08x ps2 stack %08x+%u -> kos stack %u, kthread %p\n", id, (unsigned)thr[id].func,
+               (unsigned)thr[id].stack, (unsigned)thr[id].stack_size, (unsigned)ss, (void *)k);
         if (!k) return (uint32_t)-1;
         old = irq_disable();
         thr[id].k = k; make_ready(id);

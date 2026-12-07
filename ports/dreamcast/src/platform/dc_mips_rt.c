@@ -41,9 +41,10 @@ void *mips_resolve(uint32_t addr) {
         char b[64]; snprintf(b, sizeof b, "GAME: null computed call (caller %p)\n", __builtin_return_address(0)); dc_emit(b);
         arch_exit();
     }
-    if ((addr >= 0x8C010000u && addr < 0x8D000000u) || (addr >= 0xAC010000u && addr < 0xAD000000u))
+    extern char dc_text_lo[] __asm__("_start"), dc_text_hi[] __asm__("_etext");   /* SH-4 code: only .text is callable */
+    if (addr >= (uint32_t)(uintptr_t)dc_text_lo && addr < (uint32_t)(uintptr_t)dc_text_hi)
         return (void *)(uintptr_t)addr;   /* already SH-4 (fnptr-patched data / code-built SH-4 address) */
-    if (addr < 0x000D0000u || addr >= 0x008CEA00u) {   /* neither SH-4 code nor PS2 code: corrupt pointer */
+    if (addr < 0x000D0000u || addr >= 0x008CEA00u) {   /* neither SH-4 code nor PS2 code: corrupt / data pointer */
         dc_trace_dump();
         char b[80]; snprintf(b, sizeof b, "GAME: computed call to bad address %08lx (caller %p)\n", (unsigned long)addr,
                              __builtin_return_address(0)); dc_emit(b);
@@ -64,6 +65,12 @@ void *mips_resolve(uint32_t addr) {
  * thread) once per second, so long-running or spinning original code can be located (sh-elf-addr2line). */
 #include <kos/thread.h>
 static kthread_t *wd_target;
+static int wd_thd_cb(kthread_t *t, void *u) {   /* every thread: label, state, saved pc/pr */
+    (void)u;
+    printf("WD thd %-10s st %d pc %08lx pr %08lx\n", t->label, (int)t->state, (unsigned long)t->context.pc,
+           (unsigned long)t->context.pr);
+    return 0;
+}
 static void *wd_thread(void *p) {
     (void)p;
     for (int n = 0; n < 120; n++) {
@@ -72,6 +79,51 @@ static void *wd_thread(void *p) {
         uint32_t top = (uint32_t)(0x8D000000u - ((uintptr_t)sbrk(0) | 0x80000000u));
         printf("WD: main pc %08lx pr %08lx kos heap used %u KiB free %u KiB\n", (unsigned long)wd_target->context.pc,
                (unsigned long)wd_target->context.pr, (unsigned)(mi.uordblks >> 10), (unsigned)((mi.fordblks + top) >> 10));
+        {   /* hang diagnosis: newest translated entries (all threads) + main thread's stack return addresses */
+            extern volatile uint32_t dc_trace[32]; extern volatile uint32_t dc_trace_i;
+            uint32_t i = dc_trace_i; char b[200]; int m = snprintf(b, sizeof b, "WD trace:");
+            for (int k = 1; k <= 8; k++) m += snprintf(b + m, sizeof b - m, " %08lx", (unsigned long)dc_trace[(i - k) & 31]);
+            m += snprintf(b + m, sizeof b - m, " | stk:");
+            const uint32_t *sp = (const uint32_t *)wd_target->context.r[15];
+            for (int k = 0, n = 0; k < 512 && n < 8; k++) {
+                uint32_t w = sp[k];
+                if (w > 0x8C010000u && w < 0x8C010000u + (8u << 20) && !(w & 1)) { m += snprintf(b + m, sizeof b - m, " %08lx", (unsigned long)w); n++; }
+            }
+            printf("%s\n", b);
+            if (n == 5 || n == 20) thd_each(wd_thd_cb, 0);
+            if (n == 6 || n == 21) {   /* loop body: distinct main pc/pr over 16 samples 5 ms apart + raw stack */
+                uint32_t pcs[16], prs[16]; int np = 0;
+                for (int k = 0; k < 16; k++) {
+                    uint32_t pc = wd_target->context.pc, pr = wd_target->context.pr; int dup = 0;
+                    for (int j = 0; j < np; j++) if (pcs[j] == pc && prs[j] == pr) dup = 1;
+                    if (!dup) { pcs[np] = pc; prs[np] = pr; np++; }
+                    thd_sleep(5);
+                }
+                for (int j = 0; j < np; j++) printf("WD sample pc %08lx pr %08lx\n", (unsigned long)pcs[j], (unsigned long)prs[j]);
+                printf("WD regs:"); for (int k = 0; k < 16; k++) printf(" %08lx", (unsigned long)wd_target->context.r[k]); printf("\n");
+                {   /* main blocked in a newlib recursive lock (r4 = lock): owner thread */
+                    const uint32_t *lk = (const uint32_t *)wd_target->context.r[4];
+                    if ((uintptr_t)lk >= 0x8C010000u && (uintptr_t)lk < 0x8D000000u) {
+                        kthread_t *o = (kthread_t *)(uintptr_t)lk[0];
+                        printf("WD lock %p owner %p nest %ld spin %ld", (void *)lk, (void *)o, (long)lk[1], (long)lk[2]);
+                        if ((uintptr_t)o >= 0x8C010000u && (uintptr_t)o < 0x8D000000u)
+                            printf(" label '%s' st %d pc %08lx pr %08lx", o->label, (int)o->state, (unsigned long)o->context.pc, (unsigned long)o->context.pr);
+                        printf("\n");
+                    }
+                    FILE *f = stdout;   /* stdout FILE state (flush loops on a corrupted FILE) */
+                    printf("WD stdout %p flags %04x p %p r %d w %d base %p size %d lbf %d write %p cookie %p\n", (void *)f,
+                           (unsigned)(uint16_t)f->_flags, (void *)f->_p, f->_r, f->_w, (void *)f->_bf._base, f->_bf._size,
+                           f->_lbfsize, (void *)f->_write, f->_cookie);
+                }
+                const uint32_t *sp2 = (const uint32_t *)wd_target->context.r[15];
+                printf("WD sp %08lx:", (unsigned long)(uintptr_t)sp2);
+                for (int k = 0, c = 0; k < 400 && c < 40; k++) {   /* code addresses only, deep */
+                    uint32_t w = sp2[k];
+                    if (w > 0x8C010000u && w < 0x8C010000u + (8u << 20) && !(w & 1)) { printf(" %08lx", (unsigned long)w); c++; }
+                }
+                printf("\n");
+            }
+        }
     }
     return 0;
 }
@@ -114,7 +166,14 @@ static void dc_fault_hook(irq_t code, irq_context_t *ctx, void *data) {
         m = snprintf(b, sizeof b, "SPRAW:");
         for (int k = 0; k < 16; k++) m += snprintf(b + m, sizeof b - m, " %08lx", (unsigned long)sp[k]);
         snprintf(b + m, sizeof b - m, "\n"); dbgio_write_str(b);
-        snprintf(b, sizeof b, "THD: %s\n", thd_get_current() ? thd_get_current()->label : "?"); dbgio_write_str(b); }
+        snprintf(b, sizeof b, "THD: %s\n", thd_get_current() ? thd_get_current()->label : "?"); dbgio_write_str(b);
+        /* code bytes before/at the fault pc (compare with the ELF: corrupted .text?) */
+        const uint32_t *cp = (const uint32_t *)((ctx->pc & ~3u) - 32);
+        if ((uintptr_t)cp >= 0x8C010000u && (uintptr_t)cp < 0x8D000000u) {
+            m = snprintf(b, sizeof b, "CODE %08lx:", (unsigned long)(uintptr_t)cp);
+            for (int k = 0; k < 16; k++) m += snprintf(b + m, sizeof b - m, " %08lx", (unsigned long)cp[k]);
+            snprintf(b + m, sizeof b - m, "\n"); dbgio_write_str(b);
+        } }
     {   /* candidate return addresses on the SH-4 stack (symbolise with sh-elf-addr2line / nm) */
         const uint32_t *sp = (const uint32_t *)ctx->r[15];
         char b[24 * 9 + 16]; int m = snprintf(b, sizeof b, "STACK:");

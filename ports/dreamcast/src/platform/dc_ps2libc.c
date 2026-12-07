@@ -29,9 +29,13 @@ uint32_t dc_ps2_sbrk(uint32_t incr) {
         *(volatile uint32_t *)e = 12;   /* ENOMEM */
         heap_fail++;
         if (en) ps2_ei();
-        printf("HEAP: sbrk(+%u) FAILED: brk %08x end %08x (short by %u KiB, failure #%u)\n", (unsigned)incr,
-               (unsigned)old, (unsigned)end, (unsigned)((nw - end) >> 10), (unsigned)heap_fail);
-        dc_trace_dump();
+        /* rate-limited: a malloc retry loop must not drown the log (first 4, then every 256th) */
+        if (heap_fail <= 4 || !(heap_fail & 255) || incr < 0x10000u) {
+            if (heap_fail <= 400 || !(heap_fail & 255))
+                printf("HEAP: sbrk(+%u) FAILED: brk %08x end %08x (short by %u KiB, failure #%u)\n", (unsigned)incr,
+                       (unsigned)old, (unsigned)end, (unsigned)((nw - end) >> 10), (unsigned)heap_fail);
+            if (heap_fail <= 2 || incr < 0x10000u) dc_trace_dump();
+        }
         return 0xFFFFFFFFu;
     }
     *PS2_HEAP_PTR = nw;

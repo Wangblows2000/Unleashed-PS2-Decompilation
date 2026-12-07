@@ -191,8 +191,10 @@ static void *intc_thread(void *p) {
         uint64_t t = now_ns();
         if (d <= t) continue;
         uint64_t ms = (d - t) / 1000000ull;
-        if (ms >= 2) sem_wait_timed(&intc_wake, (unsigned)(ms - 1));   /* KOS ms granularity */
-        else while (now_ns() < d && !intc_stat && !dmac_pend) ;       /* sub-2ms: spin to keep HSYNC-unit accuracy */
+        /* block, never spin: this thread has the top priority, and a periodic sub-2 ms alarm (CRI server tick)
+         * turned the old busy-wait into 100% CPU, starving the game's main thread. KOS sleeps in 1 ms units, so a
+         * callback may run up to ~1 ms late (TODO: TMU-based wake for HSYNC-unit accuracy). */
+        sem_wait_timed(&intc_wake, ms >= 2 ? (unsigned)(ms - 1) : 1u);
     }
     return 0;
 }
