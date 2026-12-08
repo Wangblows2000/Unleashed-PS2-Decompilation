@@ -14,6 +14,24 @@ Indirect calls: MW virtual call pattern `lw Y,k(this); lw R,8+4N(Y); jalr R` use
 entry (vtables: mw_vtables.csv + scan of the data segment for {x, 0, code...}); any other jalr / computed jr is
 "everything live", except recognised jump tables (sltiu bound + lui/addiu table base), whose targets are read from
 the table. Least fixed point by worklist = exact path liveness, i.e. a safe superset of what the callee can read.
+MW multiple-inheritance secondary vtables ({rtti, -this_delta, slots}) join the slot unions (a call through a secondary
+vptr uses the same 8+4N offsets; tools/audit/jalr_wide.py).
+The 11 MWo3 code overlays ($UNLEASHED_GAME/PS2ROOT/BIN) are analysed as code too (no rows of their own): calls into
+an overlay region, overlay classes' vtable entries and overlay code pointers reach their liveness instead of being
+missed (vtables / pointers) or read as FULL (calls). Without the BINs the default mode skips them (sound only while
+the unions stay FULL); ARGMASK_CLOBBER=1 requires them.
+
+ARGMASK_CLOBBER=1 (src/prof/patches/argmask_clobber.patch): MIPS calling-convention liveness instead of "calls keep
+every register". A call's return edge drops the caller-saved argument registers (a0-a3, t0-t3, f12-f19: undefined
+after a call under the EE ABI) that the callee may write (transitive may-def summary; a register it provably preserves
+keeps its pre-call value in the original too, e.g. hand-written asm relying on a leaf), EXCEPT those the function's
+own instructions read after the call (or after later calls) before writing them (intra-procedural pre-pass `own`):
+the translation keeps every register over a call, so such reads see the pre-call value and stay live as before.
+What changes: a register the caller did not write since a previous call that may write it is no longer passed on to
+later callees (its value there is that callee's leftover in the original program, never an argument MWCC set up).
+Also exact in this mode: a normal branch always runs its delay slot (likely: only when taken; mips2c emits the same),
+syscall reads a0-a3 t0 (mips2c passes exactly those to ps2_syscall), and an adjacent ldl/ldr (lwl/lwr) pair into
+one register is a full definition (the merged result does not depend on the old value).
 
 mips2c declares a translated function with only a positional prefix of the universal parameter list (up to the
 highest live register in each class) and passes only the callee's prefix at direct call sites. Fewer declared
@@ -74,9 +92,10 @@ def use_def(mn, ops):
     if mn in MERGE: u |= bits(d)
     return u, bits(d)
 
-def decode(a):
-    """-> (mnemonic, ops list without the branch target, branch/jump target or None)"""
-    i = B.ins(a); name = i.getOpcodeName()
+def decode(a, i=None):
+    """-> (mnemonic, ops list without the branch target, branch/jump target or None); i: a rabbitizer instruction
+    at vram a (overlay code), default the main binary's word"""
+    i = B.ins(a) if i is None else i; name = i.getOpcodeName()
     txt = i.disassemble().replace('$', '')
     if '#' in txt and txt.split()[1:2] and txt.split()[1].startswith('0x'):
         txt = txt.split('#')[1].strip(); name = txt.split()[0]
@@ -86,6 +105,9 @@ def decode(a):
     if i.isBranch() and not i.isJump(): t = a + i.getBranchOffset(); ops = ops[:-1]
     elif name in ('j', 'jal'): t = i.getInstrIndexAsVram(); ops = []
     return name, ops, t
+
+CLOBBER = os.environ.get('ARGMASK_CLOBBER', '0') == '1'
+PAIR = {'ldr': ('ldl', 7), 'ldl': ('ldr', -7), 'lwr': ('lwl', 3), 'lwl': ('lwr', -3)}   # second op, its offset - first's
 
 def main():
     out, sdk, fa = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -102,31 +124,96 @@ def main():
     def ix(a): return (a - B.BASE) >> 2
     FULLNODE = N; CBNODE = N + 1; SLOT0 = N + 2   # pseudo nodes: constant FULL; address-taken union; vtable slots
     # ---- vtables -> slot entry sets
-    starts = set()
+    starts = set(); second = set()
     for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'game', 'mw_vtables.csv')):
         m = re.search(r',(0x[0-9A-Fa-f]+)', l)
         if m: starts.add(int(m.group(1), 16))
     for a in range(TEXT_END & ~3, DATA_END - 8, 4):
         if w(a + 4) == 0 and w(a + 8) in fset: starts.add(a)
+        elif w(a + 4) >= 0xFFFF0000 and not w(a + 4) & 3 and TEXT_END <= w(a) < DATA_END and w(a + 8) in fset: second.add(a)
     slotf = {}
     for v in starts:
         k = 0
         while v + 8 + 4 * k < DATA_END and w(v + 8 + 4 * k) in fset:
             slotf.setdefault(k, set()).add(w(v + 8 + 4 * k)); k += 1
     nslot = max(slotf) + 1 if slotf else 0
-    total = N + 2 + nslot
+    for v in second:   # secondary vtables widen the primary slots only (a slot past every primary vtable stays a callback)
+        k = 0
+        while k < nslot and v + 8 + 4 * k < DATA_END and w(v + 8 + 4 * k) in fset:
+            slotf.setdefault(k, set()).add(w(v + 8 + 4 * k)); k += 1
+    starts |= second
     taken = {w(a) for a in range(TEXT_END & ~3, DATA_END, 4)} & fset
+    # ---- MWo3 code overlays ($UNLEASHED_GAME/PS2ROOT/BIN, tools/overlays.py): their code joins the graph as nodes
+    # after the pseudo nodes (rows are written for the main text only). A main jal / j into an overlay region reaches
+    # every overlay whose text holds the address (one overlay per region is resident, which one is unknown); overlay
+    # code reaches its own image, the main text and the other region. Overlay classes' vtables (in the main data or an
+    # overlay's data) join the slot unions with their entries (slots < nslot: past it a vcall-shaped site stays a
+    # callback); main functions an overlay holds (data words, lui/addiu|ori pairs) and overlay code anything holds
+    # (main / overlay data words, code-built addresses, the overlay's static-initialiser table) are address-taken.
+    ovl = []; bdir = os.path.join(os.path.expanduser(os.environ.get('UNLEASHED_GAME', '~/Desktop/game')), 'PS2ROOT', 'BIN')
+    for nm in sorted(os.listdir(bdir)) if os.path.isdir(bdir) else ():
+        img = open(os.path.join(bdir, nm), 'rb').read()
+        if len(img) >= 0x40 and img[:4] == b'MWo3':
+            h = struct.unpack_from('<8I', img, 0); ovl.append((h[2], h[2] + 0x40 + h[3], h[2] + len(img), img, h[6], h[7]))
+    if CLOBBER and not ovl: raise SystemExit(f'argmask: ARGMASK_CLOBBER needs the MWo3 overlays in {bdir}')
+    OVB = N + 2 + nslot; OB = []; total = OVB
+    for o in ovl: OB.append(total); total += (o[2] - o[0] - 0x40) >> 2
+    olo = min((o[0] for o in ovl), default=0); ohi = max((o[2] for o in ovl), default=0)
+    def onode(j, x): return OB[j] + ((x - ovl[j][0] - 0x40) >> 2)
+    def onodes(x, home=None, text=True):
+        """overlay nodes address x can be: inside the home overlay's text (image) its own node, else every overlay of
+        ANOTHER region whose text (image) holds x; () if none"""
+        if not olo <= x < ohi or x & 3: return ()
+        if home is not None:
+            if ovl[home][0] + 0x40 <= x < ovl[home][1 if text else 2]: return (onode(home, x),)
+            return tuple(onode(j, x) for j, o in enumerate(ovl) if o[0] != ovl[home][0] and o[0] + 0x40 <= x < o[1 if text else 2])
+        return tuple(onode(j, x) for j, o in enumerate(ovl) if o[0] + 0x40 <= x < o[1 if text else 2])
+    slotn = {}; tnodes = set()
+    def vwalk(rd, v, hi, home):
+        k = 0
+        while k < nslot and v + 8 + 4 * k + 4 <= hi:
+            x = rd(v + 8 + 4 * k); ns = () if x in fset else onodes(x, home)
+            if x in fset: slotf.setdefault(k, set()).add(x)
+            elif ns: slotn.setdefault(k, set()).update(ns)
+            else: break
+            k += 1
+    def vscan(rd, lo, hi, home):
+        for a in range(lo, hi - 12, 4):
+            x, d = rd(a + 8), rd(a + 4)
+            if (x in fset or onodes(x, home)) and (d == 0 or (d >= 0xFFFF0000 and not d & 3 and (TEXT_END <= rd(a) < DATA_END or olo <= rd(a) < ohi))):
+                vwalk(rd, a, hi, home)
+    def hilo(rd, lo, hi):   # code-built addresses: lui r,hi ... addiu|ori x,r,lo within 6 words
+        h16 = {}
+        for a in range(lo, hi, 4):
+            x = rd(a); op, rs, rt = x >> 26, (x >> 21) & 31, (x >> 16) & 31
+            if op == 0x0F: h16[rt] = (a, (x & 0xFFFF) << 16)
+            elif op in (0x09, 0x0D) and rs in h16 and a - h16[rs][0] <= 24:
+                yield (h16[rs][1] + ((x & 0xFFFF) - ((x & 0x8000) << 1)) if op == 0x09 else h16[rs][1] | (x & 0xFFFF)) & 0xFFFFFFFF
+    oread = []
+    if ovl:
+        vscan(w, TEXT_END & ~3, DATA_END, None)   # main-data vtables, walked through overlay entries
+        for a in range(TEXT_END & ~3, DATA_END, 4): tnodes.update(onodes(w(a)))
+        for j, (lo, te, fe, img, sl, sh) in enumerate(ovl):
+            ro = lambda a, img=img, lo=lo: struct.unpack_from('<I', img, a - lo)[0]; oread.append(ro)
+            vscan(ro, te, fe, j)
     use = [0] * total; dfn = [0] * total; succ = [()] * total; isds = bytearray(total)
     use[FULLNODE] = 0 if os.environ.get('ARGMASK_NOFULL') else FULL
-    for k in range(nslot): succ[SLOT0 + k] = () if os.environ.get('ARGMASK_NOINDIRECT') else tuple(ix(f) for f in slotf.get(k, ()))
-    # ---- decode main text
-    dec = [None] * N
+    for k in range(nslot):
+        succ[SLOT0 + k] = () if os.environ.get('ARGMASK_NOINDIRECT') else tuple(ix(f) for f in slotf.get(k, ())) + tuple(sorted(slotn.get(k, ())))
+    # ---- decode main text and overlay images
+    dec = [('?', [], None)] * total
     for n in range(N):
         try: dec[n] = decode(B.BASE + 4 * n)
         except Exception: dec[n] = ('?', [], None)
+    for j, (lo, te, fe, img, sl, sh) in enumerate(ovl):
+        for a in range(lo + 0x40, fe, 4):
+            try: dec[onode(j, a)] = decode(a, B.rz.Instruction(oread[j](a), vram=a, category=B.rz.InstrCategory.R5900))
+            except Exception: pass
+    import bisect
+    def lo_of(n): return 0 if n < N else OB[bisect.bisect_right(OB, n) - 1]
     def tgt_ok(t): return t is not None and B.BASE <= t < TEXT_END and not t & 3
     def defn(n, r, lim=16):
-        for k in range(n - 1, max(-1, n - lim), -1):
+        for k in range(n - 1, max(lo_of(n) - 1, n - lim), -1):
             mn, ops, t = dec[k]
             if t is not None or mn in ('jr', 'jalr'): return None
             if ops and toks(ops[0])[0] == [r] and mn not in STORE and mn not in COND: return k
@@ -141,12 +228,12 @@ def main():
         k2 = defn(k, m.group(2))
         if k2 is None or dec[k2][0] != 'lw': return None
         return (off - 8) // 4
-    def jtable(n, r):
+    def jtable(n, r, rd=w, tbok=lambda tb: TEXT_END <= tb < DATA_END, tok=tgt_ok, rng=None):
         """jump table: lw r,0(x) <- addu x,idx,base <- lui/addiu base, sltiu bound -> target list or None"""
         k = defn(n, r)
         if k is None or dec[k][0] != 'lw' or not re.fullmatch(r'(0x0|0)?\(\w+\)', dec[k][1][1]): return None
         hi = lo = bound = None
-        for j in range(k - 1, max(-1, k - 14), -1):
+        for j in range(k - 1, max(lo_of(k) - 1, k - 14), -1):
             mn, ops, t = dec[j]
             if mn == 'lui' and hi is None: hi = M.num(ops[1]) & 0xFFFF
             elif mn == 'addiu' and lo is None and len(ops) == 3 and ops[0] == ops[1]: lo = M.num(ops[2])
@@ -154,9 +241,10 @@ def main():
             if (t is not None and mn not in COND) or mn in ('jr', 'jalr'): break
         if hi is None or lo is None or not bound or bound > 4096: return None
         tb = ((hi << 16) + lo) & 0xFFFFFFFF
-        if not (TEXT_END <= tb < DATA_END): return None
-        ts = [w(tb + 4 * e) for e in range(bound)]
-        return ts if all(tgt_ok(t) for t in ts) else None
+        if not tbok(tb) or not tbok(tb + 4 * bound - 4): return None
+        ts = [rd(tb + 4 * e) for e in range(bound)]
+        if rng is not None and all(tok(t) for t in ts): rng.append((tb, bound))
+        return ts if all(tok(t) for t in ts) else None
     for n in range(1, N):   # code-built function addresses (lui/addiu, lui/ori) are address-taken too
         mn, ops, t = dec[n]
         if mn in ('addiu', 'ori') and len(ops) == 3:
@@ -164,50 +252,150 @@ def main():
             if k is not None and dec[k][0] == 'lui':
                 v = ((M.num(dec[k][1][1]) & 0xFFFF) << 16) + (M.num(ops[2]) if mn == 'addiu' else M.num(ops[2]) & 0xFFFF)
                 if (v & 0xFFFFFFFF) in fset: taken.add(v & 0xFFFFFFFF)
-    succ[CBNODE] = tuple(ix(f) for f in sorted(taken))
+                else: tnodes.update(onodes(v & 0xFFFFFFFF))
+    for j, (lo, te, fe, img, sl, sh) in enumerate(ovl):   # overlay data words / code-built addresses (not jump tables)
+        ro = oread[j]; rng = []
+        own = lambda t, o=ovl[j]: t is not None and o[0] + 0x40 <= t < o[2] and not t & 3
+        for n in range(OB[j], OB[j] + ((fe - lo - 0x40) >> 2)):
+            mn, ops, t = dec[n]
+            if mn == 'jr' and ops and toks(ops[0])[0][0] != 'ra': jtable(n, toks(ops[0])[0][0], ro, lambda tb: te <= tb < fe, own, rng)
+        jtw = {tb + 4 * e for tb, b in rng for e in range(b)}   # case labels, not code pointers
+        for a in range(te, fe - 3, 4):
+            if a in jtw: continue
+            x = ro(a)
+            if x in fset: taken.add(x)
+            else: tnodes.update(onodes(x, j))
+        if lo <= sl <= sh <= fe: tnodes.update(n for a in range(sl, sh, 4) for n in onodes(ro(a), j, False))
+        for v in hilo(ro, lo + 0x40, te):
+            if v in fset: taken.add(v)
+            else: tnodes.update(onodes(v, j))
+    succ[CBNODE] = tuple(ix(f) for f in sorted(taken)) + tuple(sorted(tnodes))
     if os.environ.get('ARGMASK_NOINDIRECT'): succ[CBNODE] = ()
-    nt = [0, 0, 0, 0]
-    for n in range(N):
+    # per code space: node range, address -> node, target resolution, word reader, jump-table checks
+    def mres(t): return (ix(t),) if tgt_ok(t) else (onodes(t) or (FULLNODE,))
+    spaces = [(0, N, ix, mres, w, lambda tb: TEXT_END <= tb < DATA_END, tgt_ok)]
+    for j, o in enumerate(ovl):
+        own = lambda t, o=o: t is not None and o[0] + 0x40 <= t < o[2] and not t & 3
+        nd = lambda t, j=j: onode(j, t)
+        res = lambda t, own=own, nd=nd, j=j: (nd(t),) if own(t) else (ix(t),) if tgt_ok(t) else (onodes(t, j) or (FULLNODE,))
+        spaces.append((OB[j], OB[j] + ((o[2] - o[0] - 0x40) >> 2), nd, res, oread[j], lambda tb, o=o: o[1] <= tb < o[2], own))
+    nt = [0, 0, 0, 0]; rets = []; jkey = {}   # rets: (delay slot, return point, callee key); jkey: computed jumps
+    for n, n1, nd, res, rd, tbok, tok in ((n, *sp[1:]) for sp in spaces for n in range(sp[0], sp[1])):
         mn, ops, t = dec[n]
         use[n], dfn[n] = use_def(mn, ops)
+        if CLOBBER:
+            if mn == 'syscall': use[n] = bits(ARGI[:5])
+            if mn in PAIR and n + 1 < n1 and len(ops) == 2:   # first of an ldl/ldr pair: full definition with the second
+                m2, o2, _ = dec[n + 1]; mo = re.fullmatch(r'(-?(?:0x[0-9A-Fa-f]+|\d+))\((\w+)\)', ops[1])
+                mo2 = re.fullmatch(r'(-?(?:0x[0-9A-Fa-f]+|\d+))\((\w+)\)', o2[1]) if len(o2) == 2 else None
+                if (m2 == PAIR[mn][0] and mo and mo2 and o2[0] == ops[0] and mo.group(2) == mo2.group(2) != ops[0]
+                        and M.num(mo2.group(1)) - M.num(mo.group(1)) == PAIR[mn][1]):
+                    use[n] &= ~bits([ops[0]])
         if not (t is not None or mn in ('jr', 'jalr')):
-            if not isds[n]: succ[n] = (n + 1,) if n + 1 < N else ()
+            if not isds[n]: succ[n] = (n + 1,) if n + 1 < n1 else ()
             continue
         ds = n + 1
-        if ds >= N: succ[n] = (FULLNODE,); continue
-        after = (n + 2,) if n + 2 < N else ()
-        tn = (ix(t),) if tgt_ok(t) else (FULLNODE,) if t is not None else ()
+        if ds >= n1: succ[n] = (FULLNODE,); continue
+        after = (n + 2,) if n + 2 < n1 else ()
+        tn = res(t) if t is not None else ()
         if mn in COND:
             succ[n] = (ds,) + after; dss = tn + after
+            if CLOBBER:   # exact delay slots: a normal branch always runs its slot, a likely one only when taken
+                if mn.endswith('l') or mn.endswith('all'): dss = tn
+                else: succ[n] = (ds,)
         elif mn == 'jal':
             succ[n] = (ds,); dss = tn + after
+            rets.extend((ds, x, t if tgt_ok(t) else 'full') for x in after)
         elif mn in ('j', 'b'):
             succ[n] = (ds,); dss = tn
         elif mn == 'jalr':
             sl = vslot(n, toks(ops[-1])[0][0])
             succ[n] = (ds,); dss = ((SLOT0 + sl,) if sl is not None and sl < nslot else (CBNODE,)) + after
+            jkey[n] = ('s', sl) if sl is not None and sl < nslot else 'cb'; rets.extend((ds, x, jkey[n]) for x in after)
             nt[0 if sl is None else 1] += 1
         else:   # jr
             r = toks(ops[0])[0][0]
             succ[n] = (ds,)
             if r == 'ra': dss = ()
             else:
-                ts = jtable(n, r)
-                if ts is not None: dss = tuple(sorted({ix(x) for x in ts})); nt[2] += 1
+                ts = jtable(n, r, rd, tbok, tok)
+                if ts is not None: dss = tuple(sorted({nd(x) for x in ts})); nt[2] += 1
                 else:
                     sl = vslot(n, r)
                     dss = (SLOT0 + sl,) if sl is not None and sl < nslot else (CBNODE,); nt[3] += 1
+                    jkey[n] = ('s', sl) if sl is not None and sl < nslot else 'cb'
         succ[ds] = dss; isds[ds] = 1
-    # ---- worklist least fixed point
+    # ---- ARGMASK_FIXED=<file of `func_XXXXXXXX ni nf`>: functions the link defines natively (decomp C/C++ with a
+    # prototype, SDK aliases; gamelink's native-prototype rows, src/prof/patches/argmask_proto.patch). What runs at such
+    # an address reads exactly that row of the translated register file and nothing else (its own calls are native),
+    # so its entry is fixed to the row instead of the MIPS body's liveness.
+    fixed = {}
+    if os.environ.get('ARGMASK_FIXED'):
+        for l in open(os.environ['ARGMASK_FIXED']):
+            q = l.split()
+            if len(q) >= 3 and q[0].startswith('func_') and int(q[0][5:], 16) in fset: fixed[int(q[0][5:], 16)] = (int(q[1]), int(q[2]))
+        for a, (ni, nf) in fixed.items():
+            n = ix(a); use[n] = bits(ARGI[:ni] + ARGF[:nf]); dfn[n] = 0; succ[n] = ()
     preds = [[] for _ in range(total)]
     for n in range(total):
         for s in succ[n]: preds[s].append(n)
-    live = [0] * total; live[FULLNODE] = use[FULLNODE]
+    # ---- ARGMASK_CLOBBER: callee may-def summaries and own-code reads after calls (intra-procedural: a call's delay
+    # slot continues at its return point, callee entries and union nodes left out), then the return-edge masks
+    retmask = {}
+    if CLOBBER:
+        # may-def: argument registers a call can write in the ORIGINAL program (the callee's own definitions, its calls,
+        # jumps out of its extent; unions for vtable slots / callbacks; anything for out-of-text targets; a syscall
+        # none). A return edge cuts only these.
+        nf = len(addrs)
+        def fk(a): return bisect.bisect_right(addrs, a) - 1
+        mdl = [0] * nf; cal = [set() for _ in range(nf)]
+        for k, a in enumerate(addrs):
+            end = addrs[k + 1] if k + 1 < nf else TEXT_END
+            for n in range(ix(a), ix(end)):
+                mn, ops, t = dec[n]
+                if mn != 'syscall': mdl[k] |= dfn[n] & FULL
+                if t is not None and (mn == 'jal' or not a <= t < end): cal[k].add(fk(t) if tgt_ok(t) and fk(t) >= 0 else 'full')
+                elif n in jkey: cal[k].add(jkey[n])
+        md = mdl[:]; ch = True
+        while ch:
+            ch = False; ms = {'full': FULL, 'cb': FULL if tnodes else 0}
+            for f in taken: ms['cb'] |= md[fk(f)]
+            for k in range(nslot):
+                ms[('s', k)] = FULL if k in slotn else 0
+                for f in slotf.get(k, ()): ms[('s', k)] |= md[fk(f)]
+            for k in range(nf):
+                v = md[k]
+                for c in cal[k]: v |= md[c] if isinstance(c, int) else ms[c]
+                if v != md[k]: md[k] = v; ch = True
+        def callmd(c): return (md[fk(c)] if fk(c) >= 0 else FULL) if isinstance(c, int) else ms[c]
+        rds = {}
+        for d, x, _ in rets: rds.setdefault(d, set()).add(x)
+        def code(x): return not N <= x < OVB
+        # own graph: code nodes only; a call's delay slot continues at its return points (across later calls too: the
+        # translation keeps every register over a call); jal / syscall reads are not the function's own
+        own = [0] * total; work = [n for n in range(total) if code(n)]; inw = bytearray(total)
+        for n in work: inw[n] = 1
+        while work:
+            n = work.pop(); inw[n] = 0
+            o = 0
+            for s in (rds[n] if n in rds else succ[n]):
+                if code(s): o |= own[s]
+            v = (0 if dec[n][0] in ('jal', 'syscall') else use[n]) | (o & ~dfn[n])
+            if v != own[n]:
+                own[n] = v
+                for p in preds[n]:
+                    if code(p) and not inw[p] and (p not in rds or n in rds[p]): inw[p] = 1; work.append(p)
+        for d, x, c in rets: retmask[(d, x)] = ~(FULL & ~own[x] & callmd(c))
+    # ---- worklist least fixed point
+    live = [0] * total; live[FULLNODE] = use[FULLNODE]; rmn = {d for d, _ in retmask}
     work = list(range(total)); inw = bytearray(b'\1') * total
     while work:
         n = work.pop(); inw[n] = 0
         o = 0
-        for s in succ[n]: o |= live[s]
+        if retmask and n in rmn:
+            for s in succ[n]: o |= live[s] & retmask.get((n, s), -1)
+        else:
+            for s in succ[n]: o |= live[s]
         v = use[n] | (o & ~dfn[n])
         if v != live[n]:
             live[n] = v
@@ -378,7 +566,9 @@ def main():
     if not os.path.exists(out) or open(out).read() != txt: open(out, 'w').write(txt)
     print(f'argmask: {sum(1 for a in addrs if wide[a])} functions take 64-bit register arguments; {len(wret & set(addrs))} return 64-bit v0')
     print(f'argmask: {len(addrs)} functions, avg {si / len(addrs):.2f} int + {sf / len(addrs):.2f} float args (was 8+8), '
-          f'{full} all-live; jalr unknown/vtable {nt[0]}/{nt[1]}, jr table/other {nt[2]}/{nt[3]}; {len(starts)} vtables')
+          f'{full} all-live; jalr unknown/vtable {nt[0]}/{nt[1]}, jr table/other {nt[2]}/{nt[3]}; {len(starts)} vtables; '
+          f'{len(ovl)} overlays ({total - OVB} nodes): {len(slotn)} of {nslot} vtable slots reach overlay code, {len(tnodes)} overlay entries address-taken'
+          + ('; ARGMASK_CLOBBER' if CLOBBER else '') + (f'; {len(fixed)} fixed rows' if fixed else ''))
 
 if __name__ == '__main__':
     main()

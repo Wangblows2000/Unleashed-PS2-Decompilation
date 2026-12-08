@@ -22,11 +22,12 @@
 3. PS2 renderer: GS -> PVR backend and (if used) VU1 microprograms; IOP sound -> AICA. Threads/syscalls done.
 4. Memory: RAM32 dev mode holds the PS2 layout with COLD=1 (10.4 MB code paged). Stock 16 MiB needs demand-backed heap
    pages (docs/MEMORY_FIT.md §11.5), gated on gameplay measurement.
-5. Next boot stop: pc=pr=0x10 in MAutoSave after an htop guard overwrite (b10).
+5. b12: boot runs 3600 fields without a fault (stack-arg ABI fixes). Next: first visible frame (GS-PVR flip rule: the game
+   writes DISPFB without an FBP change).
 
 ## Outstanding
 - In-game verification of audio, movies, input, VMU saves and button prompts (all integrated; boot not in game yet).
-- Dist size vs 700 MB with AST1 audio (build agent measuring).
+- Dist size: 701.77 MB with AST1 movie audio (1.77 MB over); COLD.BIN DCC1 (-4.66 MB) pending its overlapped-inflate timing.
 - Unknown formats: som, fco/fte, nep, mop, set, dat, spac.
 
 ## Known issues

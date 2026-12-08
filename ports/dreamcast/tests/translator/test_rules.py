@@ -436,5 +436,90 @@ try:
 finally:
     shutil.rmtree(tmp)
 
+# --- 14. argmask: MI secondary vtables in the slot unions; ARGMASK_CLOBBER=1 (src/prof/patches/argmask_clobber.patch):
+# MIPS calling-convention liveness (a return edge drops the caller-saved argument registers the callee may write unless
+# the function's own code reads them after the call), exact delay slots, syscall a0-a3 t0, ldl/ldr pairs. A synthetic
+# image runs through the real argmask.main() (rabbitizer: ~/src/venv python); ARGMASK_PY= selects the file under test ---
+AM_SRC = r'''
+import os, sys, struct
+am, tools, outd, mode = sys.argv[1:5]
+os.environ['ARGMASK_CLOBBER'] = mode[0]
+if mode.endswith('f'):   # H defined natively with row (1, 0)
+    open(os.path.join(outd, 'fixed.txt'), 'w').write('func_00100140 1 0\n'); os.environ['ARGMASK_FIXED'] = os.path.join(outd, 'fixed.txt')
+sys.path.insert(0, tools)
+import importlib.util
+spec = importlib.util.spec_from_loader('argmask_t', loader=None); A = importlib.util.module_from_spec(spec)
+A.__file__ = os.path.join(outd, 'tools', 'argmask.py'); src = open(am).read()
+exec(compile(src.replace("sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))", "pass"), am, 'exec'), A.__dict__)
+R = {'zero': 0, 'v0': 2, 'v1': 3, 'a0': 4, 'a1': 5, 'a2': 6, 'a3': 7, 't0': 8, 't2': 10, 't3': 11, 't9': 25, 'ra': 31}
+def r3(f, d, s, t): return (R[s] << 21) | (R[t] << 16) | (R[d] << 11) | f
+def i(op, t, s, imm): return (op << 26) | (R[s] << 21) | (R[t] << 16) | (imm & 0xFFFF)
+JR, NOP = (31 << 21) | 8, 0
+def jal(a): return (3 << 26) | ((a >> 2) & 0x3FFFFFF)
+B0 = 0x00100000; G, H, Q, RR = B0 + 0x100, B0 + 0x140, B0 + 0x1C0, B0 + 0x200
+F = {B0: [jal(G), NOP, jal(H), NOP, JR, NOP],                                      # F1: t3 read only by H, after G
+     B0 + 0x40: [jal(G), NOP, jal(G), NOP, r3(0x21, 'v0', 't3', 'zero'), JR, NOP],   # F2: own read of t3 after 2 calls
+     B0 + 0x60: [jal(Q), NOP, jal(H), NOP, JR, NOP],                                # F3: Q preserves t3, H reads it
+     B0 + 0x80: [i(9, 'v1', 'zero', 0x3C), 0x0C, JR, NOP],                          # S: syscall
+     B0 + 0xC0: [i(0x1B, 'a1', 'a0', 0), i(0x1A, 'a1', 'a0', 7), r3(0x21, 'v0', 'a1', 'zero'), JR, NOP],   # P
+     G: [r3(0x21, 't3', 'zero', 'zero'), JR, NOP], H: [r3(0x21, 'v0', 't3', 'zero'), JR, NOP],   # G writes t3
+     B0 + 0x180: [i(5, 'zero', 'a0', 1), r3(0x2D, 'a3', 'zero', 'zero'), r3(0x21, 'v0', 'a3', 'zero'), JR, NOP],   # Bf
+     Q: [r3(0x21, 'v0', 'a0', 'zero'), JR, NOP], RR: [r3(0x21, 'v0', 't0', 'zero'), JR, NOP],
+     **{B0 + 0x240 + 0x20 * k: [i(0x23, 'v0', 'a0', 0), i(0x23, 't9', 'v0', 8 + 4 * k), (R['t9'] << 21) | (31 << 11) | 9, NOP, JR, NOP]
+        for k in range(3)},   # V, V2, V3: vcalls of slots 0, 1, 2
+     B0 + 0x2A0: [jal(0x140040), NOP, JR, NOP]}   # F4: calls overlay code OVF directly
+img = bytearray(0x340)
+for a, ws in F.items():
+    for k, x in enumerate(ws): struct.pack_into('<I', img, a - B0 + 4 * k, x)
+# primary {rtti, 0, Q, G, G} (3 slots), MI secondary {rtti, -0x20, RR}
+for a, x in ((0x2C0, B0 + 0x2F8), (0x2D0, B0 + 0x2C0), (0x2D8, Q), (0x2DC, G), (0x2E0, G), (0x2E8, B0 + 0x2C0), (0x2EC, 0xFFFFFFE0), (0x2F0, RR)):
+    struct.pack_into('<I', img, a, x)
+A.B.ELF, A.B.BASE, A.B.FOFF = bytes(img), B0, 0
+A.TEXT_END, A.DATA_END = B0 + 0x2C0, B0 + 0x340
+# MWo3 overlay at 0x140000: text OVF (reads t2), data: vtable {rtti, 0, Q, H, OVF} of an overlay class (H: main
+# function referenced only here); overlay code is analysed like the main text
+OV = 0x140000; ov = bytearray(0x70)
+struct.pack_into('<6I', ov, 0, 0x336F574D, 1, OV, 0x10, 0x20, 0); ov[0x20:0x24] = b'TEST'
+for k, x in enumerate([r3(0x21, 'v0', 't2', 'zero'), JR, NOP, NOP, B0 + 0x2C0, 0, Q, H, OV + 0x40]): struct.pack_into('<I', ov, 0x40 + 4 * k, x)
+os.makedirs(os.path.join(outd, 'PS2ROOT', 'BIN'), exist_ok=True); open(os.path.join(outd, 'PS2ROOT', 'BIN', 'TEST.BIN'), 'wb').write(ov)
+os.environ['UNLEASHED_GAME'] = outd
+fa = os.path.join(outd, 'fa.txt'); open(fa, 'w').write(''.join(f'{a:08X}\n' for a in sorted(F)))
+sys.argv = ['argmask.py', os.path.join(outd, 'am.txt'), '-', fa]
+A.main()
+'''
+tmp = tempfile.mkdtemp(); vpy = os.path.expanduser('~/src/venv/bin/python')
+ampy = os.environ.get('ARGMASK_PY', os.path.join(PORT, 'tools', 'argmask.py'))
+if os.path.exists(vpy):
+    os.makedirs(os.path.join(tmp, 'tools')); os.makedirs(os.path.join(tmp, 'src', 'game'))
+    open(os.path.join(tmp, 'src', 'game', 'mw_vtables.csv'), 'w').write('class_symbol,vtable_address\n')
+    open(os.path.join(tmp, 't.py'), 'w').write(AM_SRC)
+    rows = {}
+    for mode in ('0', '1', '0f'):
+        r = subprocess.run([vpy, os.path.join(tmp, 't.py'), ampy, os.path.join(PORT, 'tools'), tmp, mode], capture_output=True, text=True)
+        rows[mode] = {l.split()[0][5:]: (int(l.split()[1]), int(l.split()[2])) for l in open(os.path.join(tmp, 'am.txt'))} if r.returncode == 0 else {}
+        if r.returncode: print(r.stderr[-800:])
+    d, c = rows['0'], rows['1']
+    check('argmask: secondary vtable {rtti, -0x20, slot0} joins the slot-0 union (vcall caller reads t0)', d.get('00100240') == (5, 0), str(d.get('00100240')))
+    check('argmask: a main function only an overlay vtable holds joins its slot (slot 1: G + H reads t3)', d.get('00100260') == (8, 0), str(d.get('00100260')))
+    check('argmask: an overlay entry joins its vtable slot with its own liveness (slot 2: OVF reads t2)', d.get('00100280') == (7, 0), str(d.get('00100280')))
+    check('argmask: a main call into an overlay region reads what the overlay code reads (OVF: t2)', d.get('001002A0') == (7, 0), str(d.get('001002A0')))
+    check('argmask default: t3 read by a later callee flows back over the earlier call', d.get('00100000') == (8, 0), str(d.get('00100000')))
+    check('argmask default unchanged: syscall 8, ldl/ldr merge, superset delay slot', (d.get('00100080'), d.get('001000C0'), d.get('00100180')) == ((8, 0), (2, 0), (4, 0)))
+    if c != d:   # the file under test has ARGMASK_CLOBBER
+        check('argmask clobber: register a later callee reads is cut at the earlier call', c.get('00100000') == (0, 0), str(c.get('00100000')))
+        check('argmask clobber: a register the earlier callee cannot write stays live (Q preserves t3)', c.get('00100060') == (8, 0), str(c.get('00100060')))
+        check('argmask clobber: own read after two calls keeps the register live (translation keeps it over both)', c.get('00100040') == (8, 0), str(c.get('00100040')))
+        check('argmask clobber: syscall reads a0-a3 t0, ldl/ldr pair is a definition, delay slot exact',
+              (c.get('00100080'), c.get('001000C0'), c.get('00100180')) == ((5, 0), (1, 0), (1, 0)), str((c.get('00100080'), c.get('001000C0'), c.get('00100180'))))
+        check('argmask clobber: callee rows unchanged (H t3, Q a0, secondary slot t0)', (c.get('00100140'), c.get('001001C0'), c.get('00100200')) == ((8, 0), (1, 0), (5, 0)))
+    else: print('info argmask: ARGMASK_CLOBBER not in the file under test (default-mode checks only)')
+    f = rows['0f']
+    if f != d:   # the file under test has ARGMASK_FIXED
+        check('argmask fixed: a natively defined callee reads only its row (H 1 0: caller F1 and slot-1 vcall V2 read a0)',
+              (f.get('00100140'), f.get('00100000'), f.get('00100260')) == ((1, 0), (1, 0), (1, 0)), str((f.get('00100140'), f.get('00100000'), f.get('00100260'))))
+    else: print('info argmask: ARGMASK_FIXED not in the file under test')
+else: print('info argmask: ~/src/venv/bin/python (rabbitizer) missing, section 14 skipped')
+shutil.rmtree(tmp, ignore_errors=True)
+
 print(f'{len(FAILS)} failures')
 sys.exit(1 if FAILS else 0)

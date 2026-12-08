@@ -41,14 +41,15 @@ argmask.txt re-translates every asm unit (~60 s) but recompiles only units whose
   12. weak/COMDAT linkage merged same-named inline helpers across decomp TUs (8 different inline `inst()` singletons:
       0xD8640 wrote its mode id 0xC into TMainTask root[0] 0x877148 -> task walk 0xE48A0 ran through low memory)
       -> DECOMP_FLAGS += -fno-weak (66 multiply-defined weak symbols become TU-local).
-  CURRENT (2026-12-08 09:00): b10 committed (502bf82c): AICA audio (AST1 streams, SE banks), Sofdec player, input
-  tests, VU1 final translator (b9 f63552d6) with -ffp-contract=off, src/pvr TA pool, COLD=1 default (10.4 MB code paged
-  from COLD.BIN, DIRECT psmem keeps the PS2 heap extent). Boot (COLD=1, FULLMMU, RAM32; serial copy
-  build-snap/serial_b10_cold_mmu.txt): heap cfg 1 TEMP ~0xB1F780 = PS2 value, PAST the b4-b9 TEMP budget stop; then
-  FAULT pc=pr=0x10 '[kernel]' (MAutoSave, DMA agent saw it at field 924 on b5 objects) right after the htop guard
-  [8de30010,8dff0000) was overwritten (1.8 MB, no KOS heap growth) and an undelivered SIF DMA (dest IOP 0x146280).
-  Agents: dma = htop/layout side, vmu = SIF/save side. b11 building: SH-4 size patches (cmp32, named, argmask_proto,
-  argsp_native), gamelink nm memo, PVR RAM rule (ramplan stage, btn PAL8, 133 T8 forced VQ). Expect b11 boot = b10.
+  CURRENT (2026-12-08 12:00): b12 committed (b6719391). Boot (COLD=1, FULLMMU, RAM32; serial build-snap/serial_b12_cold_mmu.txt)
+  runs 3600/3600 fields with NO fault: game loop, CSD UI, VU1 programs uploaded, GS-PVR 737k prims / 1911 scenes,
+  pvn 34,898 native texture binds (bad 0, miss 0). Screen black: DISPFB written 2644x with FBP changed once, so
+  dc_gs_pvr_flip never runs and every scene is an RTT capture (PVR agent: flip rule / DBX-DBY / vblank present).
+  b12 fixed: mips2c volatile stack params (MAutoSave pc=0x10), force_bin of decomp callees with >8 int args called from
+  translated code (0x28ED40 NULL walk), MW record layout (reclayout), stack guard [brk, stack).
+  b13 staged: argmask soundness (overlay + MI secondary vtables, src/prof/patches/argmask_clobber.patch default mode).
+  Pending patches: VU1 native kernels (2.0x kick ns/v, bit-exact), COLD.BIN DCC1 + overlapped inflate (-4.66 MB; dist
+  is 1.77 MB over 700 MB without it; integrate only when overlap <= plain page-in time).
   Diagnostics: computed calls to SH-4 return addresses / bad addresses -> stub reports object, vtables (+0, +0x1C) and the
   TMainTask task tree (dc_mips_rt.c). Write-watch: write-guard core FLYCAST_WWATCH=<phys>; PS2 data window phys =
   0x0CF00000 + (addr - 0x600000); heap page i (addr >= 0xA00000) = 0x0D300000 + (i-1) MiB (page 0 = 0x0CF00000).
