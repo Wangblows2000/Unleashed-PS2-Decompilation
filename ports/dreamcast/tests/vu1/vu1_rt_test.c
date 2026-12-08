@@ -4,13 +4,19 @@
 #include <stdio.h>
 #include <string.h>
 #include "dc_vu1.h"
+#include "dc_vumem.h"
 
 static int fails;
 const dc_vu1_prog_t dc_vu0_progs[1]; const unsigned dc_vu0_nprogs = 0;   /* dc_vu1.c VU0 section (unused) */
-dc_vq_t dc_vu0_data[256]; float dc_vu0_vf[32][4], dc_vu0_acc[4], dc_vu0_q, dc_vu0_i; uint32_t dc_vu0_vi[32];
+float dc_vu0_vf[32][4], dc_vu0_acc[4], dc_vu0_q, dc_vu0_i; uint32_t dc_vu0_vi[32];
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); fails++; } } while (0)
-static uint32_t ran_tops, ran_itop, ran_pc, nruns;
-static int fake(dc_vu1_t *v, uint32_t pc) { ran_tops = v->tops; ran_itop = v->itop; ran_pc = pc; nruns++; v->tpc = pc; return -1; }
+static uint32_t ran_tops, ran_itop, ran_pc, nruns, ran_m50;
+/* stand-in translated program: reads data word mem[50].y and writes mem[51].z like generated code (v->mem) */
+static int fake(dc_vu1_t *v, uint32_t pc) {
+    ran_tops = v->tops; ran_itop = v->itop; ran_pc = pc; nruns++; v->tpc = pc;
+    ran_m50 = v->mem[50].u[1]; v->mem[51].u[2] = ran_m50 ^ 0x5A5A5A5Au;
+    return -1;
+}
 static const uint32_t mpgdata[4] = { 0x8000033C, 0x400002FF, 0x8000033C, 0x000002FF };
 static uint32_t H(uint32_t addr, const uint32_t *w, int n) { uint32_t h = (0x811C9DC5u ^ addr) * 0x01000193u; for (int i = 0; i < n; i++) h = (h ^ w[i]) * 0x01000193u; return h; }
 static int fake(dc_vu1_t *v, uint32_t pc);
@@ -85,6 +91,21 @@ int main(void) {
     dc_vu1.mem[40].q[0] = 2 | (1u << 15) | (1ull << 60);
     dc_vu1_xgkick(&dc_vu1, 40);
     CHECK(kq == 3 && kicked[0] == dc_vu1.mem[40].q[0]);
+    /* EE view (dc_vumem.h): one copy of each VU memory. EE 0x1100C000+x is dc_vu1.mem, 0x11004000+x dc_vu0_data. */
+    CHECK(dc_vu_ee_ptr(0x1100C000u) == &dc_vu1.mem[0].u[0] && dc_vu_ee_ptr(0x1100FFFCu) == &dc_vu1.mem[1023].u[3]);
+    CHECK(dc_vu_ee_ptr(0x11004010u) == &dc_vu0_data[1].u[0] && dc_vu_ee_ptr(0x11004FFCu) == &dc_vu0_data[255].u[3]);
+    CHECK(!dc_vu_ee_ptr(0x11001000u) && !dc_vu_ee_ptr(0x11003FFCu) && !dc_vu_ee_ptr(0x11005000u) && !dc_vu_ee_ptr(0x11007FFCu));
+    CHECK(dc_vu_ee_ptr(0x11000000u) && dc_vu_ee_ptr(0x11008000u) && dc_vu_ee_ptr(0x1100BFFCu));
+    CHECK(dc_vu_ee_ptr(0x11000FFCu) != dc_vu_ee_ptr(0x11008FFCu) && dc_vu_ee_ptr(0x1100BFFCu) != dc_vu_ee_ptr(0x1100FFFCu));
+    *dc_vu_ee_ptr(0x1100C000u + 50 * 16 + 4) = 0xC0FFEE11u;          /* EE store (dc_hw_w32 path) ... */
+    dc_vu1_vifcode(UP(0x14, 0, 0x20), 0, 0);                          /* ... then a VU1 program reads it */
+    CHECK(ran_m50 == 0xC0FFEE11u);
+    CHECK(*dc_vu_ee_ptr(0x1100C000u + 51 * 16 + 8) == (0xC0FFEE11u ^ 0x5A5A5A5Au));   /* VU1 result read back by the EE */
+    dc_vu1_vifcode(UP(0x6C, 1, 60), d, 4);                            /* VIF UNPACK visible to the EE */
+    CHECK(*dc_vu_ee_ptr(0x1100C000u + 60 * 16) == d[0] && *dc_vu_ee_ptr(0x1100C000u + 60 * 16 + 12) == d[3]);
+    *dc_vu_ee_ptr(0x1100C000u + 70 * 16) = 0x12345678u;                 /* EE store before a VU1 reset ... */
+    dc_vu1_init();
+    CHECK(dc_vu1.mem[70].u[0] == 0x12345678u && dc_vu1.vf[0][3] == 1.0f);   /* ... survives it (registers reset) */
     printf(fails ? "vu1_rt_test: %d FAILED\n" : "vu1_rt_test: all passed\n", fails);
     return fails != 0;
 }

@@ -24,7 +24,11 @@
  * the stub in place, rest of the original payload zeroed, blocks appended to the leaf.
  * The backend identifies a transfer by its source address: the stub (first transfer) or the next record's src offset
  * from the current stub (the following transfers of the same packet; never read). Record data is copied out at
- * upload time (CLUT entries) or loaded into VRAM (textures), like the GS keeps its copy of uploaded data. */
+ * upload time (CLUT entries) or loaded into VRAM (textures), like the GS keeps its copy of uploaded data.
+ * Lifetime = the GS copy's: the game never releases a GS texture explicitly (its texture objects only bind / look up,
+ * func_0051EDE0 / func_005256E0 / func_00509500); the copy is gone when its GS blocks are overwritten (IMAGE upload or
+ * render target), and the VRAM is freed there. A re-upload of the same record within the frame after the overwrite
+ * (texture swapping) takes the released VRAM back instead of loading it again (gs_pvr.c, park). */
 #include <stdint.h>
 
 #define PVTX_MAGIC 0x58545650u      /* 'PVTX' */
@@ -66,6 +70,8 @@ typedef struct {
     uint32_t inl_stub, inl_bad;        /* stubs validated (hash) / stub or sequence rejected (falls back to hashing) */
     uint32_t inl_vram, inl_fail;       /* VRAM held by native-leaf uploads (like GS memory) / preload failures */
     uint64_t inl_ns;                   /* time in identification + preload of native-leaf transfers */
+    uint32_t inl_reuse, inl_reuse_bytes; /* re-uploads of a record whose released VRAM was still parked (no load) */
+    uint32_t inl_park, inl_drop;       /* VRAM parked now (released by a GS overwrite) / parked VRAM freed unused */
 } gs_pvr_tex_stats_t;
 extern gs_pvr_tex_stats_t gs_pvr_tex_stats;
 #endif

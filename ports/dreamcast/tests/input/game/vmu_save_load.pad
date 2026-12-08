@@ -1,0 +1,18 @@
+# Save persistence across a restart: run new_game.pad (or options.pad) first with --system DIR, then this with the
+# same --system DIR: AUTO_LOAD must find the save (VMU block reads, no "no data" prompt) and Start Game must reach the
+# file select (MSaveMain 17) instead of a new game.
+#   python3 tools/input/run_script.py tests/input/game/options.pad    build-snap/gdi/disc.gdi --ram32 --system build-input/vmu_game
+#   python3 tools/input/run_script.py tests/input/game/vmu_save_load.pad build-snap/gdi/disc.gdi --ram32 --system build-input/vmu_game
+set timeout 3600
+expect_absent "HEAP EXHAUSTED"
+wait_serial "psmem: mapped" 1800
+wait_mode autoload 14400
+wait_serial /VMU: open .*BASLUS-21846SYS.* -> [0-9]/ 3600
+wait_mode attract 5400
+press_until START mode title every 30 timeout 9000
+wait_mem 0x00872CAC,0x40 == 3 1800
+wait 240
+press CROSS
+wait_mode savemain|adventure 2400
+png load_mode
+end

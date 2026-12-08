@@ -40,7 +40,7 @@ for a in $CALLERS; do
   kos-c++ $GF $(ren new $CALLERS $REPL) $(ren ref $(minus "$LIB" "$REPL")) -c $S/ref_$a.cpp -o $S/newc_$a.o
   objs="$objs $S/refc_$a.o $S/newc_$a.o"
 done
-for f in src/game/asm_c/softfp/softfp_*.cpp; do
+for f in src/game/asm_c/softfp_*.cpp; do
   b=$(basename $f .cpp)
   kos-c++ $GF -include $S/sig_new.h $(ren new $REPL) $(ren ref $(minus "$LIB" "$REPL")) -Isrc/game/include -I../../include -c $f -o $S/new_$b.o
   objs="$objs $S/new_$b.o"

@@ -1,0 +1,138 @@
+# DualShock 2 semantics through the real path: scripted controller -> flycast Maple bus -> KOS maple driver ->
+# src/platform/dc_rpc_pad.c -> padman frame read like scePadRead (tests/input/padtest.c prints every change).
+# Frame line: btn = active-low DS2 word (Cross 0x4000 ...), l/r = left/right stick, p = pressure bytes
+# R.L.U.D.Tri.Cir.Cross.Sq.L1.R1.L2.R2 (id 0x79 only). Run:
+#   python3 tools/input/run_script.py tests/input/padtest.pad build-input/padtest.elf
+set timeout 600
+expect_absent FAIL
+expect "PADTEST: maple A0 Dreamcast Controller"
+expect /PADTEST: maple A1 Visual Memory funcs/
+expect /PADTEST: maple A2 Puru Puru Pack funcs/
+expect "PADTEST: version 0403 ports 2 slots 1"
+expect /PADTEST: request analog accepted 1 busy_vbl [1-9]/
+wait_serial "PADTEST: phase 1 id=79"
+
+# ---- phase 1: analog + pressure (id 0x79). Released: no bit, every pressure 0, sticks centred
+wait_serial /ph=1 st=6 id=79 btn=ffff down=none l=80,80 r=80,80 p=00.00.00.00.00.00.00.00.00.00.00.00 /
+hold A
+wait_serial /ph=1 .* btn=bfff down=CROSS l=80,80 r=80,80 p=00.00.00.00.00.00.ff.00.00.00.00.00 /
+release
+wait_serial /ph=1 .* btn=ffff down=none .* p=00.00.00.00.00.00.00.00.00.00.00.00 /
+hold B
+wait_serial /btn=dfff down=CIRCLE .* p=00.00.00.00.00.ff.00.00.00.00.00.00 /
+release
+hold X
+wait_serial /btn=7fff down=SQUARE .* p=00.00.00.00.00.00.00.ff.00.00.00.00 /
+release
+hold Y
+wait_serial /btn=efff down=TRIANGLE .* p=00.00.00.00.ff.00.00.00.00.00.00.00 /
+release
+hold START
+wait_serial /btn=fff7 down=START .* p=00.00.00.00.00.00.00.00.00.00.00.00 /
+release
+hold UP
+wait_serial /btn=ffef down=UP .* p=00.00.ff.00.00.00.00.00.00.00.00.00 /
+release
+hold RIGHT
+wait_serial /btn=ffdf down=RIGHT .* p=ff.00.00.00.00.00.00.00.00.00.00.00 /
+release
+hold DOWN
+wait_serial /btn=ffbf down=DOWN .* p=00.00.00.ff.00.00.00.00.00.00.00.00 /
+release
+hold LEFT
+wait_serial /btn=ff7f down=LEFT .* p=00.ff.00.00.00.00.00.00.00.00.00.00 /
+release
+# Z/C/D (-> Select/L2/R2) exist only on arcade-stick type devices: the stock controller's condition data never sets
+# them (flycast masks 0xF901 like the real pad), so they must never show up here
+expect_absent /down=[A-Z+]*(SELECT|L2|R2|L3|R3)/
+hold Z C D
+wait 20
+release
+hold A B UP
+wait_serial /btn=9fef down=UP\+CIRCLE\+CROSS .* p=00.00.ff.00.00.ff.ff.00.00.00.00.00 /
+release
+wait_serial /ph=1 .* btn=ffff down=none l=80,80 r=80,80 p=00.00.00.00.00.00.00.00.00.00.00.00 /
+# left stick: Dreamcast -128..127 -> DS2 0..255, centre 0x80; the right stick (none on DC) stays centred
+# (the emulated stick has a circular gate: full diagonals come out at ~0.7 per axis, so the extremes go axis by axis)
+stick 127 0
+wait_serial /btn=ffff down=none l=ff,80 r=80,80 /
+stick 0 -128
+wait_serial /btn=ffff down=none l=80,00 r=80,80 /
+stick -128 0
+wait_serial /btn=ffff down=none l=00,80 r=80,80 /
+stick 0 127
+wait_serial /btn=ffff down=none l=80,ff r=80,80 /
+stick 64 -64
+wait_serial /l=c0,40 r=80,80 /
+stick 0 0
+wait_serial /l=80,80 r=80,80 p=00/
+# triggers -> L1/R1: digital bit from 0x40, pressure 0 below it, then 1..255 over the rest of the travel
+# (frames print on change only: Cross is held with L at 63 to get a line showing L1 still off, pressure 0)
+hold A
+trigger L 63
+wait_serial /btn=bfff down=CROSS l=80,80 r=80,80 p=00.00.00.00.00.00.ff.00.00.00.00.00 /
+release A
+wait_serial /btn=ffff down=none l=80,80 r=80,80 p=00.00.00.00.00.00.00.00.00.00.00.00 /
+trigger L 64
+wait_serial /btn=fbff down=L1 .* p=00.00.00.00.00.00.00.00.01.00.00.00 /
+trigger L 128
+wait_serial /btn=fbff down=L1 .* p=00.00.00.00.00.00.00.00.56.00.00.00 /
+trigger L 255
+wait_serial /btn=fbff down=L1 .* p=00.00.00.00.00.00.00.00.ff.00.00.00 /
+trigger L 0
+trigger R 200
+wait_serial /btn=f7ff down=R1 .* p=00.00.00.00.00.00.00.00.00.b5.00.00 /
+trigger R 63
+wait_serial /btn=ffff down=none .* p=00.00.00.00.00.00.00.00.00.00.00.00 /
+release
+png phase1_end
+
+# ---- phase 2: analog without pressure (id 0x73)
+press START LT RT
+wait_serial "PADTEST: phase 2 id=73"
+# press_until (the menu-driving step): tap Cross every 8 fields until the frame shows it
+press_until A serial /ph=2 st=6 id=73 btn=bfff down=CROSS l=80,80 r=80,80 p=- / every 8 timeout 120
+wait_serial /ph=2 .* btn=ffff down=none /
+stick 127 0
+wait_serial /ph=2 .* btn=ffff down=none l=ff,80 /
+release
+
+# ---- phase 3: digital (id 0x41): buttons only, the stick does not reach the button word
+press START LT RT
+wait_serial "PADTEST: phase 3 id=41"
+hold A
+wait_serial /ph=3 st=6 id=41 btn=bfff down=CROSS /
+release
+stick 127 0
+wait 20
+hold RIGHT
+wait_serial /ph=3 .* btn=ffdf down=RIGHT /
+release
+wait_serial /ph=3 .* btn=ffff down=none /
+
+# ---- phase 4: vibration pack (A2) through scePadSetActDirect: align {small, large}; small on -> level 7,
+# large L -> level (L + 31) / 32 (max 7); flycast reports strength 65535 * level / 7
+press START LT RT
+wait_serial "PADTEST: phase 4 id=79"
+expect "PADTEST: act align accepted 1"
+press A
+wait_serial "PADTEST: act 0 small=1 large=0"
+wait_rumble 0 65535 65535 300
+press A
+wait_serial "PADTEST: act 1 small=0 large=128"
+wait_rumble 0 37440 37460 300
+press A
+wait_serial "PADTEST: act 2 small=0 large=32"
+wait_rumble 0 9355 9370 300
+press A
+wait_serial "PADTEST: act 3 small=0 large=255"
+wait_rumble 0 65535 65535 300
+press A
+wait_serial "PADTEST: act 4 small=0 large=0"
+wait_rumble 0 0 0 300
+
+# ---- phase 5: port 2 has no controller: disconnected (state 0)
+press START LT RT
+wait_serial "PADTEST: port1 st=0"
+wait_serial "PADTEST: done"
+end

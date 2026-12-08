@@ -1,4 +1,4 @@
-/* Differential test: src/game/asm_c/softfp/ replacements (new_) vs the mips2c translation of the original PS2 fp-bit
+/* Differential test: src/game/asm_c/softfp_*.cpp replacements (new_) vs the mips2c translation of the original PS2 fp-bit
  * code (ref_), through the generated prototypes (sig_ref.h / sig_new.h, force-included by run_softfp.sh), plus real
  * game callers translated from the binary and linked against each side, and the tree translator's output for f0
  * returns (tree_). Operands: random bit patterns, random normals, close exponents (cancellation / rounding ties),
@@ -31,6 +31,9 @@ static double D(u64 u) { double d; memcpy(&d, &u, 8); return d; }
 static u64 U(double d) { u64 u; memcpy(&u, &d, 8); return u; }
 static u32 FU(f32 f) { u32 u; memcpy(&u, &f, 4); return u; }
 static f32 UF(u32 u) { f32 f; memcpy(&f, &u, 4); return f; }
+static u32 bitsof(f32 f) { return FU(f); }   /* tree_ return: f32 (float-return aware translator) or u32 */
+static u32 bitsof(u32 u) { return u; }
+static const char *rm_name() { const char *r = getenv("SOFTFP_RM"); return r && !strcmp(r, "rz") ? "toward zero" : "nearest"; }
 static int normal(u64 x) { u32 e = (u32)(x >> 52) & 0x7FF; return e && e != 0x7FF; }
 static u64 mk(u32 sign, u32 e, u64 m) { return ((u64)sign << 63) | ((u64)(e & 0x7FF) << 52) | (m & 0xFFFFFFFFFFFFFull); }
 #define LO(x) ((u32)(x))
@@ -187,10 +190,10 @@ static void *run(void *arg) {
         if (i % 4 == 0) f = (f & 0x807FFFFF) | ((1 + (u32)rnd() % 254) << 23);
         caller_3CFDD0(f, s0, s1);
     }
-    /* the tree translator (no float-return patch) on __truncdfsf2 itself */
+    /* the tree translator (tools/mips2c.py) on __truncdfsf2 itself; its definition is u32 (f0 dropped) or f32 */
     for (int i = 0; i < 1000; i++) {
         u64 a = U((double)(s32)rnd() / 1024.0);
-        tree_tot++; if (FU(ref_func_00689188(LO(a), HI(a), 0, 0, 0, 0, 0, 0)) != (u32)tree_func_00689188(LO(a), HI(a), 0, 0, 0, 0, 0, 0)) tree_bad++;
+        tree_tot++; if (FU(ref_func_00689188(LO(a), HI(a), 0, 0, 0, 0, 0, 0)) != bitsof(tree_func_00689188(LO(a), HI(a), 0, 0, 0, 0, 0, 0))) tree_bad++;
     }
     return 0;
 }
@@ -211,10 +214,10 @@ int main(int argc, char **argv) {
     if (stk == MAP_FAILED || obj == MAP_FAILED) { perror("mmap"); return 1; }
     pthread_attr_t at; pthread_attr_init(&at); pthread_attr_setstack(&at, stk, ss);
     pthread_t t; pthread_create(&t, &at, run, &N); pthread_join(t, 0);
-    printf("softfp: rounding mode %s\n", getenv("SOFTFP_RM") ? getenv("SOFTFP_RM") : "nearest");
+    printf("softfp: rounding mode %s\n", rm_name());
     printf("softfp: %ld comparisons (%ld unary conversions), %ld mismatches; %.1f%% of add/sub/mul/div cases on the FPU fast path\n",
            n_tot, n_unary, n_bad, 100.0 * n_fast / (4.0 * (NSPECIAL * NSPECIAL + N)));
     for (int k = 0; k < 32 && bad_op[k][0]; k++) printf("  mismatches %-12s %ld\n", bad_op[k], bad_n[k]);
-    printf("tree translator without the float-return patch: %ld of %ld f0-return results differ from the original\n", tree_bad, tree_tot);
+    printf("tree translator (tools/mips2c.py, generated callers 003CFDD0 + 00689188): %ld of %ld f0-return results differ from the original\n", tree_bad, tree_tot);
     return n_bad != 0;
 }

@@ -3,7 +3,8 @@
 GS 640x448 -> PVR 640x480: rows at GS y 0 / 112 / 224 (56 tall) are PVR y 0 / 120 / 240 (60 tall), columns 64 wide.
 Row A (original bytes, pack) must equal row B (native leaf) and row C (overwritten staging copy) pixel for pixel,
 and every cell must hold texture content (not the clear colour, not flat). Counters from serial.txt:
-inline transfers == expected, both negative cases rejected, 0 MISS, 0 preload failures."""
+inline transfers == expected, both negative cases rejected, 0 MISS, 0 preload failures. Lifetime (the screen is drawn
+from the last of its reloads): every 'PVRINL: lifetime' line printed, no MISMATCH, verdict PASS."""
 import re, sys
 from PIL import Image
 d = sys.argv[1]
@@ -27,4 +28,9 @@ f30 = re.search(r'frame 30: tex (\d+) clut (\d+) MISS (\d+).*?\| inl (\d+) fail 
 cnt = bool(m and m.group(1) == m.group(2) and neg and neg.groups() == ('1', '1') and f30 and f30.group(3) == '0' and f30.group(5) == '0')
 fail += not cnt
 print('%-4s counters: %s %s %s' % ('ok' if cnt else 'FAIL', m and m.group(0), neg and neg.group(0), f30 and f30.group(0)))
+lt = [l.strip() for l in ser.splitlines() if l.startswith('PVRINL: lifetime')]
+lok = len(lt) >= 6 and not any('MISMATCH' in l for l in lt) and lt[-1].endswith('-> PASS')
+fail += not lok
+for l in lt: print('     ' + l[8:])
+print('%-4s lifetime (release -> baseline, reload, in-place / swap reuse)' % ('ok' if lok else 'FAIL'))
 sys.exit(1 if fail else 0)

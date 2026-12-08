@@ -2,7 +2,7 @@
  * (vu1diff -D, format tests/vu1/vu1bench.h) through the SH-4 build of the translated chunks and src/platform/dc_vu1.c:
  *   - check: final registers / data memory / GIF stream hashed and compared with the host translation's results;
  *   - time:  dc_vu1_run() per case, minimum of REPS runs from the same restored state (GIF output only counted).
- * Serial output: "VUB: <unit> <entry> <ns> <vertices> <kqwc> <ok:R M K>" per case, then a summary.
+ * Serial output: "VUB: <unit> <entry> <ns> <vertices> <kqwc> <ok:R M K> <VU pairs executed>" per case, then a summary.
  * Build/run: tests/vu1/Makefile.sh4 (OUT=build-vu1/run tools/run_flycast.sh build-vu1/vu1bench_O2.elf ...). */
 #include <kos.h>
 #include <stdio.h>
@@ -13,11 +13,18 @@
 /* dc_vu1.c VU0 section externs (unused here) */
 const dc_vu1_prog_t dc_vu0_progs[1];
 const unsigned dc_vu0_nprogs = 0;
-dc_vq_t dc_vu0_data[256];
 float dc_vu0_vf[32][4], dc_vu0_acc[4], dc_vu0_q, dc_vu0_i;
 uint32_t dc_vu0_vi[32];
 
 extern const uint8_t vub_blob[], vub_blob_end[];
+#include <dc/matrix.h>
+static void dc_xm_load_probe(const float *m, const float *v, float *o) {
+    mat_load((const matrix_t *)m);
+    register float x __asm__("fr0") = v[0]; register float y __asm__("fr1") = v[1];
+    register float z __asm__("fr2") = v[2]; register float w __asm__("fr3") = v[3];
+    __asm__ __volatile__("ftrv xmtrx,fv0" : "+f"(x), "+f"(y), "+f"(z), "+f"(w));
+    o[0] = x; o[1] = y; o[2] = z; o[3] = w;
+}
 
 static int hashing;
 static uint32_t g_kh, g_kq, g_kn;
@@ -53,12 +60,32 @@ static uint32_t calib(uint32_t n) {
     return (uint32_t)(t1 - t0);
 }
 
+/* FPU behaviour probe under the dc_vu1_run FPSCR (RM = round to zero, DN = denormals flushed): real SH-4 gives
+ * 1/3 = 3eaaaaaa (RZ), 3eaaaaab means round-to-nearest (emulator ignores RM); tiny*tiny -> 0 (DN/underflow). */
+static void fpu_probe(void) {
+    volatile float a = 1.0f, b = 3.0f, t = 1e-30f, big = 3e38f;
+    uint32_t o, n; __asm__ volatile("sts fpscr,%0" : "=r"(o));
+    n = o | 1u | (1u << 18); __asm__ volatile("lds %0,fpscr" : : "r"(n));
+    float q = a / b, m = t * t, s = big + big, d = 1.1754944e-38f * 0.5f;
+    float mt[16] __attribute__((aligned(32))) = { 1.1f, 2.2f, 3.3f, 4.4f, 5.5f, 6.6f, 7.7f, 8.8f, 9.9f, 1.3f, 2.7f, 3.1f, 0.3f, 0.7f, 0.9f, 1.7f };
+    float v[4] = { 1.37f, -2.71f, 3.14f, 1.0f }, fo[4], so[4];
+    dc_xm_load_probe(mt, v, fo);
+    for (int i = 0; i < 4; i++) so[i] = ((mt[i] * v[0] + mt[4 + i] * v[1]) + mt[8 + i] * v[2]) + mt[12 + i] * v[3];
+    __asm__ volatile("lds %0,fpscr" : : "r"(o));
+    uint32_t u[4]; memcpy(&u[0], &q, 4); memcpy(&u[1], &m, 4); memcpy(&u[2], &s, 4); memcpy(&u[3], &d, 4);
+    printf("VUB: fpu RZ|DN: 1/3=%08lx tiny^2=%08lx max+max=%08lx minnorm/2=%08lx\n", (unsigned long)u[0], (unsigned long)u[1], (unsigned long)u[2], (unsigned long)u[3]);
+    int dif = 0; for (int i = 0; i < 4; i++) { uint32_t x, y; memcpy(&x, &fo[i], 4); memcpy(&y, &so[i], 4); dif += x != y; }
+    uint32_t x0, y0; memcpy(&x0, &fo[0], 4); memcpy(&y0, &so[0], 4);
+    printf("VUB: ftrv vs scalar chain: %d of 4 lanes differ (x: %08lx vs %08lx)\n", dif, (unsigned long)x0, (unsigned long)y0);
+}
+
 int main(int argc, char **argv) {
     (void)argc; (void)argv;
     const vub_hdr_t *h = (const vub_hdr_t *)vub_blob;
     if (h->magic != VUB_MAGIC || h->prefix != offsetof(dc_vu1_t, mem)) { printf("VUB: bad blob (magic %08lx prefix %lu)\n", (unsigned long)h->magic, (unsigned long)h->prefix); return 1; }
     printf("VUB: start units %lu records %lu reps %d\n", (unsigned long)h->nunits, (unsigned long)h->nrec, REPS);
     uint32_t c1 = calib(1000000), c2 = calib(4000000);
+    fpu_probe();
     printf("VUB: calib 4-insn loop: %lu ns / 1M iter, %lu ns / 4M iter\n", (unsigned long)c1, (unsigned long)c2);
     const uint32_t *p = (const uint32_t *)(h + 1);
     for (uint32_t k = 0; k < h->nunits; k++) {
@@ -103,8 +130,9 @@ int main(int argc, char **argv) {
             if ((uint32_t)(t1 - t0) < best) best = (uint32_t)(t1 - t0);
         }
         tot_ns += best; tot_v += r->nvert;
-        printf("VUB: %lu %lu %lu %lu %lu %c%c%c%s\n", (unsigned long)r->unit, (unsigned long)r->entry, (unsigned long)best,
-               (unsigned long)r->nvert, (unsigned long)r->kqwc, okr ? 'R' : 'r', okm ? 'M' : 'm', okk ? 'K' : 'k', r->flags & 1 ? " hostbad" : "");
+        printf("VUB: %lu %lu %lu %lu %lu %c%c%c %lu%s\n", (unsigned long)r->unit, (unsigned long)r->entry, (unsigned long)best,
+               (unsigned long)r->nvert, (unsigned long)r->kqwc, okr ? 'R' : 'r', okm ? 'M' : 'm', okk ? 'K' : 'k',
+               (unsigned long)r->npairs, r->flags & 1 ? " hostbad" : "");
     }
     printf("VUB: done records %lu ok %lu bad regs %lu mem %lu kick %lu miss %lu | total %lu us, %lu vertices\n",
            (unsigned long)h->nrec, (unsigned long)nok, (unsigned long)bad_r, (unsigned long)bad_m, (unsigned long)bad_k,

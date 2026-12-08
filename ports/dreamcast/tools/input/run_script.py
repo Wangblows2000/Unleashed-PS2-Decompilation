@@ -1,0 +1,309 @@
+#!/usr/bin/env python3
+"""Run a scripted-controller test in flycast and check it. Builds nothing of the game: give it an ELF or a GDI.
+
+usage: run_script.py SCRIPT CONTENT(.gdi|.elf) [--out DIR] [--fields N] [--wall S] [--tmo S] [--ram32]
+                     [--system DIR] [--png-every N] [--until-serial TEXT] [--opt key=value ...] [--mem MiB]
+                     [--compile-only]
+  --out DIR      output directory (default build-input/run_<script name>); wiped first
+  --system DIR   keep the flycast system dir (VMU image vmu_save_A1.bin) here between runs; default OUT/system (fresh)
+  --ram32        32 MiB RAM-mod console (the game currently needs it; tools/run_flycast.sh RAM32=1)
+Exit status: 0 pass, 1 fail, 2 usage / infrastructure error. Output in OUT: serial.txt, input.log, input.steps,
+harness.txt, frames.csv, audio.wav, PNGs, result.txt.
+
+Emulator: one instance per call, through tools/memguard.sh (FLYCAST_MEM MiB, default 1400) and the same machine-wide
+emulator slots as tools/run_flycast.sh (FLYCAST_SLOTS, default 2); framebuffer emulation always on; analogue stick and
+trigger deadzones 0% so script values reach the game exactly. Frontend: build-input/flycast-headless-input
+(tools/input/mkfrontend.py; built here if missing or older than its sources: a host tool, not part of the game build).
+
+Script (one command per line, # comments; NAMES = buttons joined by + or spaces):
+  wait N                        let N fields (1/59.94 s) pass
+  press NAMES [HOLD [GAP]]      hold NAMES for HOLD fields, release them, wait GAP fields (defaults: set hold/gap)
+  hold NAMES / release [NAMES]  keep pressed / release (no names: everything, stick centred, triggers 0)
+  stick X Y                     left stick, Dreamcast units -128..127 (0 0 = centre)
+  trigger L|R V                 analogue trigger 0..255 (LT/RT buttons = 255)
+  repeat N COMMAND...           the command N times
+  wait_serial TEXT|"TEXT"|/RE/ [TIMEOUT]    serial line containing TEXT / matching RE (after the last match)
+  wait_rumble PORT LO HI [TIMEOUT]          vibration strength in [LO, HI] (0..65535 = 65535 * level / 7)
+  wait_mem ADDR[,OFF...] OP VALUE [TIMEOUT] emulated RAM word (PS2 or DC address; OP == != >= <= & !& in; in: the
+                                word is a bit index set in VALUE); ADDR,OFF..: follow pointers (word at ADDR, +OFF)
+  wait_mode NAME|ID[|NAME..] [TIMEOUT]      game mode id (word 0x0087099C) becomes one of the NAMEs (title, attract,
+                                savemain, option, ...)
+  press_until NAMES COND [every N] [timeout T]   tap NAMES (N/2 fields down, N/2 up; default every 2*hold) until COND
+                                holds: mode NAME|ID[|..] / serial TEXT|/RE/ / mem ADDR[,OFF..] OP VALUE
+  png NAME                      PNG of the current picture -> OUT/NAME.png
+  option KEY=VALUE              change a flycast core option now (reicast_device_port1_slot1=None: pull the VMU)
+  mark TEXT                     label in input.log
+  expect TEXT|/RE/              after the run: some serial line must match
+  expect_absent TEXT|/RE/       after the run: no serial line may match
+  set hold|gap|timeout N        defaults (hold 6, gap 8, timeout 1800 fields)
+  set device stock|full|arcade|twin   controller type in port A for the whole run (default stock Dreamcast pad;
+                                full = flycast "Full Controller" with C/D/Z, the only way to reach Z/C/D -> Select/L2/R2)
+  include FILE                  another script (path relative to this one)
+  end                           stop the emulator: the run passed if every step ran and every expect holds
+Buttons: Dreamcast A B X Y START UP DOWN LEFT RIGHT C Z D LT RT; aliases with the PS2 names the game uses
+(src/platform/dc_rpc_pad.c map): CROSS=A CIRCLE=B SQUARE=X TRIANGLE=Y L1=LT R1=RT SELECT=Z L2=C R2=D."""
+import fcntl, os, re, shutil, subprocess, sys, time
+
+PORT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+RETRO = {'A': 0x001, 'X': 0x002, 'D': 0x004, 'START': 0x008, 'UP': 0x010, 'DOWN': 0x020, 'LEFT': 0x040,
+         'RIGHT': 0x080, 'B': 0x100, 'Y': 0x200, 'C': 0x400, 'Z': 0x800}   # DC button -> RetroPad bit (flycast map)
+ALIAS = {'CROSS': 'A', 'CIRCLE': 'B', 'SQUARE': 'X', 'TRIANGLE': 'Y', 'L1': 'LT', 'R1': 'RT', 'SELECT': 'Z',
+         'L2': 'C', 'R2': 'D'}
+# game mode ids (factory func_000D8640; current id at 0x0087099C), docs/INPUT_TEST.md
+MODES = {'debugselect': 1, 'actionsonic': 4, 'adventure': 6, 'option': 8, 'title': 9, 'load': 10, 'save': 11,
+         'attract': 12, 'movie': 13, 'world': 14, 'scenario': 15, 'savemain': 17, 'autoload': 18, 'autosave': 19,
+         'optionsave': 20, 'gallery': 23, 'screenmode': 31}
+MODE_ADDR = 0x0087099C
+# libretro device ids for port A (flycast libretro.cpp RETRO_DEVICE_SUBCLASS(RETRO_DEVICE_JOYPAD, n))
+DEVICES = {'stock': 0x001, 'twin': 0x201, 'arcade': 0x401, 'full': 0xA01}
+
+class ScriptError(Exception): pass
+
+def parse_arg(rest):
+    """TEXT, "TEXT" or /RE/ followed by optional words -> (kind, text, remaining words)"""
+    rest = rest.strip()
+    if rest.startswith('/'):
+        j = rest.rfind('/')
+        if j == 0: raise ScriptError('unterminated /regex/')
+        return 'r', rest[1:j], rest[j + 1:].split()
+    if rest.startswith('"'):
+        j = rest.find('"', 1)
+        if j < 0: raise ScriptError('unterminated "string"')
+        return 's', rest[1:j], rest[j + 1:].split()
+    w = rest.split()
+    if not w: raise ScriptError('missing argument')
+    return 's', w[0], w[1:]
+
+class Compiler:
+    def __init__(self):
+        self.out, self.expect, self.absent = [], [], []
+        self.mask = 0; self.lx = self.ly = self.lt = self.rt = 0
+        self.hold, self.gap, self.timeout = 6, 8, 1800
+        self.depth = 0
+        self.device = None
+    def names(self, words):
+        m, lt, rt = 0, None, None
+        for w in ' '.join(words).replace('+', ' ').split():
+            n = ALIAS.get(w.upper(), w.upper())
+            if n == 'LT': lt = 255
+            elif n == 'RT': rt = 255
+            elif n in RETRO: m |= RETRO[n]
+            else: raise ScriptError('unknown button %r' % w)
+        return m, lt, rt
+    def pad(self): self.out.append('B %x %d %d %d %d' % (self.mask, self.lx, self.ly, self.lt, self.rt))
+    def wait(self, n):
+        if n > 0: self.out.append('F %d' % n)
+    def mode_step(self, spec, tmo):
+        ids = [MODES[x.lower()] if x.lower() in MODES else int(x, 0) for x in spec.split('|')]
+        if len(ids) == 1: return 'M %d 0x%08X == %x' % (tmo, MODE_ADDR, ids[0])
+        if max(ids) > 31: raise ScriptError('mode set: ids 0..31')
+        return 'M %d 0x%08X in %x' % (tmo, MODE_ADDR, sum(1 << i for i in set(ids)))
+    def mem_step(self, a, tmo):
+        if a[1] not in ('==', '!=', '>=', '<=', '&', '!&', 'in'): raise ScriptError('bad operator %r' % a[1])
+        return 'M %d %s %s %x' % (tmo, a[0], a[1], int(a[2], 0))
+    def cmd(self, line, where):
+        w = line.split()
+        c, a = w[0].lower(), w[1:]
+        rest = line[len(w[0]):]
+        if c == 'wait': self.wait(int(a[0]))
+        elif c in ('hold', 'press'):
+            nm = [x for x in a if not x.isdigit()]; nums = [int(x) for x in a if x.isdigit()]
+            m, lt, rt = self.names(nm)
+            self.mask |= m
+            if lt is not None: self.lt = lt
+            if rt is not None: self.rt = rt
+            self.pad()
+            if c == 'press':
+                self.wait(nums[0] if nums else self.hold)
+                self.mask &= ~m
+                if lt is not None: self.lt = 0
+                if rt is not None: self.rt = 0
+                self.pad()
+                self.wait(nums[1] if len(nums) > 1 else self.gap)
+        elif c == 'release':
+            if not a: self.mask = 0; self.lx = self.ly = self.lt = self.rt = 0
+            else:
+                m, lt, rt = self.names(a); self.mask &= ~m
+                if lt is not None: self.lt = 0
+                if rt is not None: self.rt = 0
+            self.pad()
+        elif c == 'stick':
+            self.lx, self.ly = int(a[0]), int(a[1])
+            if not (-128 <= self.lx <= 127 and -128 <= self.ly <= 127): raise ScriptError('stick range -128..127')
+            self.pad()
+        elif c == 'trigger':
+            v = int(a[1])
+            if not 0 <= v <= 255: raise ScriptError('trigger range 0..255')
+            if a[0].upper() in ('L', 'LT', 'L1'): self.lt = v
+            elif a[0].upper() in ('R', 'RT', 'R1'): self.rt = v
+            else: raise ScriptError('trigger L|R')
+            self.pad()
+        elif c == 'repeat':
+            for _ in range(int(a[0])): self.cmd(' '.join(a[1:]), where)
+        elif c == 'wait_serial':
+            k, t, more = parse_arg(rest)
+            if k == 'r': re.compile(t)
+            self.out.append('S %d %s %s' % (int(more[0]) if more else self.timeout, k, t))
+        elif c == 'wait_rumble':
+            self.out.append('R %d %d %d %d' % (int(a[3]) if len(a) > 3 else self.timeout, int(a[0]), int(a[1]), int(a[2])))
+        elif c == 'wait_mem': self.out.append(self.mem_step(a, int(a[3]) if len(a) > 3 else self.timeout))
+        elif c == 'wait_mode': self.out.append(self.mode_step(a[0], int(a[1]) if len(a) > 1 else self.timeout))
+        elif c == 'press_until':
+            kinds = ('mode', 'serial', 'mem')
+            ki = next((i for i, x in enumerate(a) if x.lower() in kinds), None)
+            if ki is None or ki == 0: raise ScriptError('press_until NAMES mode|serial|mem ...')
+            m, lt, rt = self.names(a[:ki])
+            if lt is not None or rt is not None: raise ScriptError('press_until: digital buttons only')
+            kind, crest = a[ki].lower(), line.split(None, 1)[1]
+            crest = crest[crest.index(a[ki]) + len(a[ki]):]
+            every, tmo = 2 * self.hold, self.timeout
+            mm = re.search(r'\s+every\s+(\d+)', crest)
+            if mm: every = int(mm.group(1)); crest = crest[:mm.start()] + crest[mm.end():]
+            mm = re.search(r'\s+timeout\s+(\d+)', crest)
+            if mm: tmo = int(mm.group(1)); crest = crest[:mm.start()] + crest[mm.end():]
+            if every < 4: raise ScriptError('every >= 4 (2 fields down, 2 up)')
+            if kind == 'mode': sub = self.mode_step(crest.split()[0], 0)
+            elif kind == 'mem': sub = self.mem_step(crest.split(), 0)
+            else:
+                k, t, more = parse_arg(crest)
+                if k == 'r': re.compile(t)
+                sub = 'S 0 %s %s' % (k, t)
+            self.out.append('U %d %d %x %s' % (tmo, every, m, sub))
+        elif c == 'png':
+            if not re.fullmatch(r'[A-Za-z0-9_.-]+', a[0]): raise ScriptError('png name: letters, digits, _ . -')
+            self.out.append('P ' + a[0])
+        elif c == 'option':
+            if '=' not in a[0]: raise ScriptError('option KEY=VALUE')
+            self.out.append('O ' + a[0])
+        elif c == 'mark': self.out.append('L ' + rest.strip())
+        elif c in ('expect', 'expect_absent'):
+            k, t, _ = parse_arg(rest)
+            if k == 'r': re.compile(t)
+            (self.expect if c == 'expect' else self.absent).append((k, t, where))
+        elif c == 'set' and a and a[0] == 'device':
+            if a[1].lower() not in DEVICES: raise ScriptError('set device ' + '|'.join(DEVICES))
+            self.device = DEVICES[a[1].lower()]
+        elif c == 'set':
+            if a[0] not in ('hold', 'gap', 'timeout'): raise ScriptError('set hold|gap|timeout|device')
+            setattr(self, a[0], int(a[1]))
+        elif c == 'include': self.file(os.path.join(os.path.dirname(where.split(':')[0]), a[0]))
+        elif c == 'end': self.out.append('X')
+        else: raise ScriptError('unknown command %r' % c)
+    def file(self, path):
+        self.depth += 1
+        if self.depth > 8: raise ScriptError('include depth')
+        for i, line in enumerate(open(path), 1):
+            s = line.strip()
+            if not s or s.startswith('#'): continue
+            where = '%s:%d' % (path, i)
+            self.out.append('L %s' % where)
+            try: self.cmd(s, where)
+            except ScriptError as e: raise ScriptError('%s: %s' % (where, e))
+            except (IndexError, ValueError, KeyError) as e: raise ScriptError('%s: bad arguments (%s)' % (where, e))
+        self.depth -= 1
+
+def matches(kind, text, line): return re.search(text, line) is not None if kind == 'r' else text in line
+
+def main(argv):
+    if len(argv) < 2 or argv[0] in ('-h', '--help'): print(__doc__); return 2
+    script, content = argv[0], argv[1]
+    opt = {'--out': None, '--fields': '216000', '--wall': '1800', '--tmo': None, '--system': None, '--png-every': '0',
+           '--until-serial': None, '--mem': os.environ.get('FLYCAST_MEM', '1400')}
+    core_opts, ram32, compile_only, i = [], False, False, 2
+    while i < len(argv):
+        a = argv[i]
+        if a == '--ram32': ram32 = True
+        elif a == '--compile-only': compile_only = True
+        elif a == '--opt': core_opts.append(argv[i + 1]); i += 1
+        elif a in opt: opt[a] = argv[i + 1]; i += 1
+        else: print('unknown option', a); return 2
+        i += 1
+    comp = Compiler()
+    try: comp.file(script)
+    except (ScriptError, OSError, re.error) as e: print('script error:', e); return 2
+    name = os.path.splitext(os.path.basename(script))[0]
+    out = opt['--out'] or os.path.join(PORT, 'build-input', 'run_' + name)
+    if compile_only:
+        sys.stdout.write('\n'.join(comp.out) + '\n'); return 0
+    if not os.path.exists(content): print('no such content', content); return 2
+    fe = os.path.join(PORT, 'build-input', 'flycast-headless-input')
+    fdir = os.environ.get('FLYCAST_DIR', os.path.expanduser('~/Downloads/saturncast-linux-x64/flycast'))
+    srcs = [os.path.join(PORT, 'tools/input', f) for f in ('mkfrontend.py', 'input_engine.c')]
+    if not os.path.exists(fe) or any(os.path.getmtime(x) > os.path.getmtime(fe) for x in srcs):
+        print('building', fe)
+        subprocess.check_call([os.path.join(PORT, 'tools/memguard.sh'), '1200', sys.executable, os.path.join(PORT, 'tools/input/mkfrontend.py'),
+                               os.environ.get('FLYCAST_SRC', os.path.expanduser('~/src/flycast')),
+                               os.environ.get('FRONTEND_C', os.path.expanduser('~/Downloads/saturncast-linux-x64/tools/flycast/frontend.c')), fe])
+    shutil.rmtree(out, ignore_errors=True); os.makedirs(out)
+    sysdir = opt['--system'] or os.path.join(out, 'system')
+    os.makedirs(os.path.join(sysdir, 'dc'), exist_ok=True)
+    steps = os.path.join(out, 'input.steps')
+    open(steps, 'w').write('\n'.join(comp.out) + '\n')
+    opts = ['reicast_hle_bios=enabled', 'reicast_threaded_rendering=disabled', 'reicast_emulate_framebuffer=enabled',
+            'reicast_internal_resolution=640x480', 'reicast_analog_stick_deadzone=0%', 'reicast_trigger_deadzone=0%']
+    if ram32: opts.append('reicast_dc_32mb_mod=enabled')
+    opts += core_opts
+    cmd = [os.path.join(PORT, 'tools/memguard.sh'), opt['--mem'], fe, '--core', os.path.join(fdir, 'flycast_libretro.so'),
+           '--content', os.path.abspath(content), '--out', out, '--system', sysdir, '--fields', opt['--fields'],
+           '--wall-limit', opt['--wall'], '--input', steps]
+    if comp.device is not None: cmd += ['--device0', hex(comp.device)]
+    if int(opt['--png-every']): cmd += ['--png-every', opt['--png-every']]
+    if opt['--until-serial']: cmd += ['--until-serial', opt['--until-serial']]
+    for o in opts:
+        if 'emulate_framebuffer' in o and not o.endswith('=enabled'): print('framebuffer emulation must stay enabled'); return 2
+        cmd += ['--opt', o]
+    tmo = int(opt['--tmo'] or int(float(opt['--wall'])) + 120)
+    # the machine-wide emulator slots of tools/run_flycast.sh
+    lockdir = os.environ.get('XDG_RUNTIME_DIR', '/tmp'); slots = int(os.environ.get('FLYCAST_SLOTS', '2')); fd = None; told = False
+    while fd is None:
+        for k in range(slots):
+            f = open('%s/dcport-flycast.%d' % (lockdir, k), 'w')
+            try: fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB); fd = f; break
+            except OSError: f.close()
+        if fd is None:
+            if not told: print('waiting for a free emulator slot', file=sys.stderr); told = True
+            time.sleep(2)
+    t0 = time.time()
+    with open(os.path.join(out, 'stdout.txt'), 'w') as so, open(os.path.join(out, 'stderr.txt'), 'w') as se:
+        env = dict(os.environ, FLYCAST_SERIAL_CONSOLE='1')
+        try: rc = subprocess.run(cmd, stdout=so, stderr=se, env=env, timeout=tmo).returncode
+        except subprocess.TimeoutExpired: rc = 'timeout'
+    fd.close()
+    wall = time.time() - t0
+    h = {}
+    if os.path.exists(os.path.join(out, 'harness.txt')):
+        for line in open(os.path.join(out, 'harness.txt')):
+            if ' = ' in line: k, v = line.rstrip('\n').split(' = ', 1); h[k] = v
+    serial = open(os.path.join(out, 'serial.txt'), errors='replace').read().splitlines() if os.path.exists(os.path.join(out, 'serial.txt')) else []
+    res, fails = [], []
+    ir = h.get('input_result', 'missing')
+    res.append('input: result %s, steps %s/%s, fields %s (%s emulated s), wall %.0f s, stopped by %s, emulator rc %s' % (
+        ir, h.get('input_steps_done', '?'), h.get('input_steps', '?'), h.get('fields', '?'), h.get('emulated_seconds', '?'),
+        wall, h.get('stopped_by', '?'), rc))
+    if ir not in ('end', 'done'):
+        fs = h.get('input_fail_step', '-1')
+        if fs in ('-1', '?') and h.get('input_steps_done', '?').isdigit():   # stopped from outside (serial/fields/wall)
+            fs, ir = str(int(h['input_steps_done']) + 1), 'emulator stopped by %s' % h.get('stopped_by', '?')
+        where = ''
+        if fs.isdigit():
+            for s in comp.out[:int(fs)][::-1]:
+                if s.startswith('L ') and ':' in s: where = s[2:]; break
+        fails.append('script did not complete (%s at step %s%s)' % (ir, fs, ', ' + where if where else ''))
+    for k, t, where in comp.expect:
+        ok = any(matches(k, t, l) for l in serial)
+        res.append('expect %s %r: %s' % (where, t, 'ok' if ok else 'MISSING'))
+        if not ok: fails.append('expect %r (%s)' % (t, where))
+    for k, t, where in comp.absent:
+        hit = next((l for l in serial if matches(k, t, l)), None)
+        res.append('expect_absent %s %r: %s' % (where, t, 'ok' if hit is None else 'FOUND: ' + hit[:120]))
+        if hit is not None: fails.append('absent %r found (%s)' % (t, where))
+    res.append('rumble events %s; PNGs: %s' % (h.get('rumble_events', '0'),
+               ' '.join(sorted(f for f in os.listdir(out) if f.endswith('.png'))) or 'none'))
+    res.append('RESULT: %s%s' % ('PASS' if not fails else 'FAIL', '' if not fails else ' - ' + '; '.join(fails)))
+    open(os.path.join(out, 'result.txt'), 'w').write('\n'.join(res) + '\n')
+    print('\n'.join(res))
+    print('output:', out)
+    return 0 if not fails else 1
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

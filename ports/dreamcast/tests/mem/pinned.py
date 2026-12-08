@@ -26,8 +26,10 @@ entry (translated direct calls go through such literals) is added too, to a fixe
 
 usage: pinned.py ELF OUT.txt [--report OUT.tsv] [--hot HOT.txt]   (run from ports/dreamcast; ELF = build-snap/unleashed.elf)
 """
-import os, struct, subprocess, sys
-from collections import defaultdict
+import os, struct, subprocess, sys, time
+T0 = time.time()
+def log(m): print('pinned[%5.0fs]: %s' % (time.time() - T0, m), file=sys.stderr, flush=True)
+from collections import defaultdict, deque
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
@@ -39,6 +41,9 @@ SIFCALLRPC = 0x0065C330
 PTMF_SCALL = 0x0053A030
 GP = 0x00877F70                      # SLUS .reginfo gp (crt0: move gp, a0 = 0x877F70)
 absstore = None                      # absolute address -> function constants stored there (main fills)
+CAT = {}                             # inventory category per function start (GAME / CRI / HAVOK / SDK / ...)
+WILD = ('UNKNOWN', 'STATIC_INIT')    # categories whose field calls resolve against every module
+C_MODULES = ('SDK', 'CRI')           # C libraries: no MW vtables, so ld(ld(x)+off) calls are struct fields
 
 def word(a):
     o = FOFF + a - BASE
@@ -54,7 +59,7 @@ def load_funcs():
         p = l.split('\t')
         if p[0] != 'SLUS_218.46': continue
         a, n = int(p[1], 16), int(p[2])
-        if a < TEXT_HI and n > 0: fs[a] = (n, p[4])
+        if a < TEXT_HI and n > 0: fs[a] = (n, p[4]); CAT[a] = p[13] if len(p) > 13 else 'UNKNOWN'
     return fs
 
 # syscall number per stub (addiu v1,zero,N ; syscall ; jr ra) -> name of the kernel call
@@ -76,63 +81,106 @@ WRITE_RT = {0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x18, 0x19, 0x1A, 0x
 STORES = {0x28, 0x29, 0x2B, 0x3F, 0x1F, 0x2A, 0x2E, 0x2C, 0x2D}
 
 class F:
-    __slots__ = ('a', 'n', 'ins', 'calls', 'tails', 'ind', 'di', 'ei', 'mtc0', 'succ', 'callat', 'exits', 'jrsw', 'setters', 'jrt')
+    __slots__ = ('a', 'n', 'ins', 'calls', 'tails', 'ind', 'di', 'ei', 'mtc0', 'succ', 'callat', 'exits', 'jrsw', 'setters', 'jrt', 'fstores', 'fsetters')
+
+CALLER_SAVED_REGS = tuple(range(1, 16)) + (24, 25, 31)
+
+def _meet(states):
+    """constant-propagation meet: keep the registers with the same abstract value in every incoming state"""
+    if not states: return {}
+    out = dict(states[0])
+    for st in states[1:]:
+        for r in list(out):
+            if st.get(r) != out[r]: del out[r]
+    return out
 
 def decode(a, n, fstarts, fieldstore, consts_out):
+    """decode one function: calls, indirect-call shapes, switch tables, di/ei/mtc0 sites. Register contents are
+    tracked by a forward constant propagation (two passes; at a branch target the incoming states are met, so a
+    value set before a loop or in a delay slot stays known, one changed on any path is dropped)."""
     f = F(); f.a, f.n = a, n
     cnt = n // 4
     f.ins = [word(a + 4 * i) or 0 for i in range(cnt)]
-    f.calls, f.tails, f.ind = [], [], []          # (index, target) ; (index, kind, key)
     f.di, f.ei, f.mtc0 = set(), set(), set()
-    f.callat = {}                                 # index of a call (jal/jalr) -> list of targets ('d',t) / ('i',kind,key)
-    f.exits, f.jrsw, f.jrt = [], False, {}
     targets = set()
     for i, w in enumerate(f.ins):
         op = w >> 26
-        if op in BR_RS_RT or op in BR_RS or (op == 1 and ((w >> 16) & 31) in (0, 1, 2, 3, 0x10, 0x11, 0x12, 0x13)) \
-           or (op in (0x11, 0x12) and ((w >> 21) & 31) == 8):
-            targets.add(i + 1 + s16(w & 0xFFFF))
+        if is_branch(w): targets.add(i + 1 + s16(w & 0xFFFF))
         elif op == 2:
             t = ((a + 4 * i) & 0xF0000000) | ((w & 0x3FFFFFF) << 2)
             if a <= t < a + n: targets.add((t - a) // 4)
-    # constant / load-shape tracking (linear, reset at branch targets; a0-a3 known as arguments until the first label)
-    f.setters = []
-    regs = {4: ('arg', 0), 5: ('arg', 1), 6: ('arg', 2), 7: ('arg', 3), 28: ('c', GP)}
-    def val(r): return ('c', 0) if r == 0 else regs.get(r)
-    def setr(r, v):
-        if r: regs[r] = v if v is not None else None
-    for i, w in enumerate(f.ins):
-        if i in targets: regs = {28: ('c', GP)}
-        op, rs, rt, rd, fn = w >> 26, (w >> 21) & 31, (w >> 16) & 31, (w >> 11) & 31, w & 63
-        imm = w & 0xFFFF
-        if w == 0x42000039: f.di.add(i)
-        elif w == 0x42000038: f.ei.add(i)
-        elif op == 0x10 and rs == 4 and rd == 12: f.mtc0.add(i)
-        if op == 3:                                # jal: delay slot runs first
-            t = ((a + 4 * i) & 0xF0000000) | ((w & 0x3FFFFFF) << 2)
-            dregs = dict(regs); step(f.ins[i + 1] if i + 1 < cnt else 0, dregs, a, fstarts, fieldstore, consts_out, f)
-            f.calls.append((i, t, dregs)); f.callat[i] = [('d', t)]
-        elif op == 2:
-            t = ((a + 4 * i) & 0xF0000000) | ((w & 0x3FFFFFF) << 2)
-            if not (a <= t < a + n): f.tails.append((i, t)); f.callat[i] = [('d', t)]
-        elif op == 0 and fn in (8, 9):             # jr / jalr
-            v = val(rs)
-            if fn == 8 and rs == 31: f.exits.append(i)
-            else:
-                k = classify(v)
-                tg = []
-                if fn == 8 and k[0] == 'tab':              # MW switch: jr through a table of code addresses in this function
-                    p = k[1]
-                    while len(tg) < 1024:
-                        x = word(p)
-                        if x is None or not (a <= x < a + n) or x & 3: break
-                        tg.append((x - a) // 4); p += 4
-                if tg: f.jrt[i] = tg
-                elif fn == 8 and k[0] in ('unk', 'tab'): f.jrsw = True   # unresolved computed jump: any instruction
+    entry = {4: ('arg', 0), 5: ('arg', 1), 6: ('arg', 2), 7: ('arg', 3), 28: ('c', GP)}
+    srcs = defaultdict(list)                      # target index -> register states arriving by a jump
+    for final in (False, True):
+        f.calls, f.tails, f.ind = [], [], []
+        f.callat = {}
+        f.exits, f.jrsw, f.jrt = [], False, {}
+        f.setters, f.fstores, f.fsetters = [], [], []
+        rf = f if final else None
+        co = consts_out if final else set()
+        nsrcs = defaultdict(list)
+        regs = dict(entry); reach = True; pend = None   # pend: (kind, target index or table) of the transfer at i-1
+        for i, w in enumerate(f.ins):
+            if i in targets:
+                # pass 1 (optimistic): fall-through + forward jumps seen so far; final pass: + every jump of pass 1
+                ins = ([regs] if reach else []) + (srcs.get(i, []) if final else nsrcs.get(i, []))
+                regs = _meet(ins) if ins else {28: ('c', GP)}
+                reach = True
+            def val(r): return ('c', 0) if r == 0 else regs.get(r)
+            op, rs, rt, rd, fn = w >> 26, (w >> 21) & 31, (w >> 16) & 31, (w >> 11) & 31, w & 63
+            if final:
+                if w == 0x42000039: f.di.add(i)
+                elif w == 0x42000038: f.ei.add(i)
+                elif op == 0x10 and rs == 4 and rd == 12: f.mtc0.add(i)
+            xfer = None
+            if op == 3:                                # jal: delay slot runs first
+                t = ((a + 4 * i) & 0xF0000000) | ((w & 0x3FFFFFF) << 2)
+                dregs = dict(regs); step(f.ins[i + 1] if i + 1 < cnt else 0, dregs, a, fstarts, fieldstore, set(), None)
+                f.calls.append((i, t, dregs)); f.callat[i] = [('d', t)]
+                xfer = ('call',)
+            elif op == 2:
+                t = ((a + 4 * i) & 0xF0000000) | ((w & 0x3FFFFFF) << 2)
+                if not (a <= t < a + n): f.tails.append((i, t)); f.callat[i] = [('d', t)]; xfer = ('stop',)
+                else: xfer = ('jump', (t - a) // 4)
+            elif op == 0 and fn in (8, 9):             # jr / jalr
+                v = val(rs)
+                if fn == 8 and rs == 31: f.exits.append(i); xfer = ('stop',)
                 else:
-                    f.ind.append((i, k)); f.callat[i] = [('i',) + k]
-                    if fn == 8: f.tails.append((i, None))
-        step(w, regs, a, fstarts, fieldstore, consts_out, f)
+                    k = classify(v)
+                    tg = []
+                    if fn == 8 and k[0] == 'tab':      # MW switch: jr through a table of code addresses in this function
+                        p = k[1]
+                        while len(tg) < 1024:
+                            x = word(p)
+                            if x is None or not (a <= x < a + n) or x & 3: break
+                            tg.append((x - a) // 4); p += 4
+                    if tg: f.jrt[i] = tg; xfer = ('table', tg)
+                    elif fn == 8 and k[0] in ('unk', 'tab'): f.jrsw = True; xfer = ('stop',)
+                    else:
+                        f.ind.append((i, k)); f.callat[i] = [('i',) + k]
+                        if fn == 8: f.tails.append((i, None)); xfer = ('stop',)
+                        else: xfer = ('call',)
+            elif is_branch(w):
+                xfer = ('branch', i + 1 + s16(w & 0xFFFF),
+                        op == 4 and rs == 0 and rt == 0)   # b = beq zero, zero: no fall-through
+            step(w, regs, a, fstarts, fieldstore, co, rf)
+            if pend is not None:                       # i is the delay slot of the transfer at i-1
+                kind = pend[0]
+                if kind == 'call':
+                    for r in CALLER_SAVED_REGS: regs.pop(r, None)
+                elif kind == 'jump': nsrcs[pend[1]].append(dict(regs)); reach = False
+                elif kind == 'table':
+                    for j in pend[1]: nsrcs[j].append(dict(regs))
+                    reach = False
+                elif kind == 'branch':
+                    nsrcs[pend[1]].append(dict(regs))
+                    if pend[2]: reach = False
+                else: reach = False                    # return / tail call / computed jump
+                pend = None
+            elif xfer is not None: pend = xfer
+        for j, lst in nsrcs.items():
+            if j not in targets: targets.add(j)
+        srcs = nsrcs
     return f
 
 def classify(v):
@@ -140,7 +188,10 @@ def classify(v):
     if v[0] == 'c': return ('const', v[1])
     if v[0] == 'ld':
         b, off = v[1], v[2]
-        if b is not None and b[0] == 'ld': return ('vslot', off)
+        if b is not None and b[0] == 'ld':
+            bb = b[1]
+            if (bb is not None and bb[0] == 'c') or off >= 0x800: return ('field', off)   # global struct pointer / not a vtable
+            return ('vslot', off)
         if b is not None and b[0] == 'c': return ('ptr', b[1] + off)
         if b is not None and b[0] == 'tab': return ('tab', b[1] + off)
         return ('field', off)
@@ -177,7 +228,9 @@ def step(w, regs, a, fstarts, fieldstore, consts_out, f=None):
                 ad = (b[1] + s16(imm)) & 0xFFFFFFFF
                 if v[0] == 'c' and v[1] in fstarts: absstore[ad].add(v[1])
                 elif v[0] == 'arg' and f is not None: f.setters.append((v[1], ad))   # setter(fn): *ad = argN
-            elif v[0] == 'c' and v[1] in fstarts: fieldstore[s16(imm)].add(v[1])
+            elif f is None: pass
+            elif v[0] == 'c' and v[1] in fstarts: f.fstores.append((s16(imm), v[1]))     # obj->off = fn
+            elif v[0] == 'arg': f.fsetters.append((v[1], s16(imm)))                     # obj->off = argN
         return
     if op in WRITE_RT: setr(rt, None); return
     if op == 0:
@@ -243,85 +296,99 @@ def transfer(w, st):
         return (m, _set(tr, ('sp', s16(imm)), _get(tr, rt) if rt else None))
     if op in STORES and rs == 29: return (m, _set(tr, ('sp', s16(imm)), None))
     if op in (0x23, 0x27, 0x37, 0x1E) and rs == 29: return (m, _set(tr, rt, _get(tr, ('sp', s16(imm)))))
+    if op in (0x09, 0x19, 0x0D) and rs == 0:                                         # li: small constant
+        return (m, _set(tr, rt, ('K', s16(imm) if op != 0x0D else imm)))
     if op == 0:
-        x = ('T', False) if rs == 0 else _get(tr, rs)                                  # $zero: known zero
-        y = ('T', False) if rt == 0 else _get(tr, rt)
+        x = ('E', False) if rs == 0 else _get(tr, rs)                                  # $zero: exact 0
+        y = ('E', False) if rt == 0 else _get(tr, rt)
         if fn in (0x21, 0x2D, 0x25, 0x20, 0x2C):                                     # addu/daddu/or/add/dadd
             v = x if rt == 0 else y if rs == 0 else None
             return (m, _set(tr, rd, v))
         if fn == 0x24:                                                               # and: Status & EIE
             v = ('T', x[1]) if x and x[0] == 'S' else ('T', y[1]) if y and y[0] == 'S' else None
             return (m, _set(tr, rd, v))
-        if fn == 0x2B and rs == 0 and y and y[0] == 'T': return (m, _set(tr, rd, y))   # sltu rd, zero, rt
+        if fn == 0x2B and rs == 0 and y and y[0] in ('T', 'E'): return (m, _set(tr, rd, ('E', y[1])))   # sltu rd, zero, rt: exact 0/1
     for d in dests(w): tr = _set(tr, d, None)
     return (m, tr)
 
 def branch_dir(w, tr):
-    """'T' taken only / 'F' not taken only / 'B' both, from a known truth operand"""
+    """'T' taken only / 'F' not taken only / 'B' both, from a known truth operand ('T'/'E' vs zero, or an exact
+    0/1 'E' value vs a small constant 'K': `if (old == 1) EIntr()`)"""
     op, rs, rt = w >> 26, (w >> 21) & 31, (w >> 16) & 31
     if op in (4, 5, 0x14, 0x15):
         if rs == 0 and rt == 0: return 'T' if op in (4, 0x14) else 'F'
-        r = rs if rt == 0 else rt if rs == 0 else None
-        v = _get(tr, r) if r else None
-        if v and v[0] == 'T':
+        if rs and rt:
+            x, y = _get(tr, rs), _get(tr, rt)
+            if x and y and {x[0], y[0]} == {'E', 'K'}:
+                b, c = (x[1], y[1]) if x[0] == 'E' else (y[1], x[1])
+                eq = int(bool(b)) == c
+                return 'T' if (eq if op in (4, 0x14) else not eq) else 'F'
+            return 'B'
+        r = rs if rt == 0 else rt
+        v = _get(tr, r)
+        if v and v[0] == 'K': v = ('T', v[1] != 0)
+        if v and v[0] in ('T', 'E'):
             nz = v[1]
             taken = (not nz) if op in (4, 0x14) else nz
             return 'T' if taken else 'F'
     if op in (6, 7, 0x16, 0x17):
         v = _get(tr, rs)
-        if v and v[0] == 'T':
+        if v and v[0] in ('T', 'E'):
             taken = (not v[1]) if op in (6, 0x16) else v[1]
             return 'T' if taken else 'F'
     return 'B'
 
-def call_effect(f, i, st, summ):
-    """state after the callee of the call at i (jal / jalr / tail j) returns"""
+def skind(e):
+    if not e: return '-'
+    return 'lock' if e[0] else 'unlock' if not e[1] else 'ro'
+
+def call_effect(f, i, st, summ, need=None):
+    """state after the callee of the call at i (jal / jalr / tail j) returns. summ[callee] = (exit masked when
+    entered unmasked, exit masked when entered masked, returns old EIE); no entry = identity. A direct callee
+    reached in the masked state is recorded in need (its masked-entry summary is then computed on demand)."""
     m, tr = st
     for r in CALLER_SAVED: tr = _set(tr, r, None)
-    kinds = set(); old = True; known = False
+    outs = set(); old = True; known = False
     for t in f.callat.get(i, ()):
-        if t[0] == 'd' and t[1] in summ:
-            known = True; k, ro = summ[t[1]]; kinds.add(k); old = old and ro
-        else: kinds.add(None); old = False
+        e = None
+        if t[0] == 'd':
+            if m and need is not None: need.add(t[1])
+            e = summ.get(t[1])
+        if e is None: outs.add(m); old = False
+        else: known = True; outs.add(e[1] if m else e[0]); old = old and e[2]
     if not known: return [(m, tr)]
-    outs = set()
-    for k in kinds:
-        if k == 'mask': outs.add(True)
-        elif k == 'unmask': outs.add(False)
-        elif k == 'maybe': outs |= {True, False}
-        else: outs.add(m)
-    res = []
-    for nm in outs:
-        t2 = _set(tr, 2, ('T', not m)) if old and kinds <= {'mask'} else tr
-        res.append((nm, t2))
-    return res
+    t2 = _set(tr, 2, ('E', not m)) if old else tr
+    return [(nm, t2) for nm in outs]
 
 def is_xfer(w):
     return is_branch(w) or (w >> 26) in (2, 3) or ((w >> 26) == 0 and (w & 63) in (8, 9))
 
-def mask_flow(f, entry, summ):
-    """path-sensitive (bounded state sets) may-masked dataflow over the function's CFG. A state is
-    (masked, truth facts, pending branch direction for a delay slot). Returns (masked indices, exit states)."""
+def mask_flow(f, entry, summ, need=None):
+    """forward may-masked dataflow over the function's CFG, path-sensitive on the interrupt state only: at most one
+    state per (instruction, masked bit); truth facts are intersected at joins (monotone, so it terminates in a few
+    passes). A state also carries the pending branch direction for a delay slot. Returns (masked indices, exits)."""
     cnt = len(f.ins)
     if not cnt: return set(), []
-    S = [set() for _ in range(cnt)]
-    work = []; exits = []; masked = set()
+    S = [None] * cnt                                # per instruction: {masked: (facts frozenset, pending dir)}
+    work = []; inw = set(); exits = []; masked = set()
     def add(j, m, tr, d=None):
         if j < 0 or j >= cnt: return
-        s = (m, tr, d)
-        if s in S[j]: return
-        if len(S[j]) >= MAXST:                       # widen to one merged state per pending direction
-            ms = m or any(x[0] for x in S[j]); common = set(tr)
-            for x in S[j]: common &= set(x[1])
-            S[j] = set(); s = (ms, tuple(sorted(common, key=repr)), 'B' if d is not None else None)
-            if s in S[j]: return
-        S[j].add(s); work.append(j)
+        sj = S[j]
+        if sj is None: sj = S[j] = {}
+        old = sj.get(m)
+        if old is None: sj[m] = (frozenset(tr), d)
+        else:
+            nt = old[0] & frozenset(tr); nd = old[1] if old[1] == d else 'B'
+            if nt == old[0] and nd == old[1]: return
+            sj[m] = (nt, nd)
+        if j not in inw: inw.add(j); work.append(j)
     add(0, entry, ())
     while work:
-        i = work.pop()
+        i = work.pop(); inw.discard(i)
         w = f.ins[i]
         prev = f.ins[i - 1] if i > 0 else 0
-        for (m, tr, d) in list(S[i]):
+        for m, (trs, d) in list(S[i].items()):
+            tr = tuple(sorted(trs, key=repr))
             if m: masked.add(i)
             m2, tr2 = transfer(w, (m, tr))
             if d is None:                                          # not a delay slot
@@ -330,18 +397,18 @@ def mask_flow(f, entry, summ):
                 continue
             pop, pfn = prev >> 26, prev & 63
             if pop == 3 or (pop == 0 and pfn == 9):                # call: callee effect, then continue
-                for m3, tr3 in call_effect(f, i - 1, (m2, tr2), summ): add(i + 1, m3, tr3)
+                for m3, tr3 in call_effect(f, i - 1, (m2, tr2), summ, need): add(i + 1, m3, tr3)
             elif pop == 0 and pfn == 8:                            # jr
                 if (prev >> 21) & 31 == 31: exits.append((m2, tr2))
                 elif (i - 1) in f.jrt:
                     for j in f.jrt[i - 1]: add(j, m2, tr2)
-                elif (i - 1) in f.callat: exits += call_effect(f, i - 1, (m2, tr2), summ)
+                elif (i - 1) in f.callat: exits += call_effect(f, i - 1, (m2, tr2), summ, need)
                 else:
-                    for j in range(cnt): add(j, m2, tr2)            # switch table: any instruction may follow
+                    for j in range(cnt): add(j, m2, tr2)            # unresolved computed jump: any instruction
             elif pop == 2:
                 t = ((f.a + 4 * (i - 1)) & 0xF0000000) | ((prev & 0x3FFFFFF) << 2)
                 if f.a <= t < f.a + f.n: add((t - f.a) // 4, m2, tr2)
-                else: exits += call_effect(f, i - 1, (m2, tr2), summ)   # tail call
+                else: exits += call_effect(f, i - 1, (m2, tr2), summ, need)   # tail call
             else:
                 tgt = i + s16(prev & 0xFFFF)
                 if d in ('T', 'B'): add(tgt, m2, tr2)
@@ -401,12 +468,44 @@ def main():
     D = {}
     for fa, (n, _) in funcs.items():
         D[fa] = decode(fa, n, fstarts, fieldstore, consts)
-    setters = {fa: f.setters for fa, f in D.items() if f.setters}
-    for fa, f in D.items():                        # setter(fn) calls with a constant function argument
-        for i, t, dregs in f.calls:
-            for n, ad in setters.get(t, ()):
-                v = dregs.get(4 + n)
-                if v and v[0] == 'c' and v[1] in fstarts: absstore[ad].add(v[1])
+    log('decoded %d functions' % len(D))
+    # module of each function (inventory category; functions only the linked ELF knows inherit the preceding one)
+    cat = {}; last = 'UNKNOWN'
+    for x in sorted(D):
+        last = CAT.get(x, last); cat[x] = last
+    # function-pointer stores. absolute: *ad = fn. field: obj->off = fn, keyed by (module of the storing function,
+    # off): a struct's callback fields are written by its own module, or by that module's setter functions on behalf
+    # of callers (setter facts below), so a field call resolves only against stores of the caller's own module.
+    fieldstore = defaultdict(set)
+    for fa, f in D.items():
+        for off, fn in f.fstores: fieldstore[(cat[fa], off)].add(fn)
+    # setter facts: fa stores its argument n to key (('abs', ad) or ('fld', module, off)); propagated up through
+    # wrappers that pass their own argument on (fixed point over a set worklist), then every call that passes a
+    # constant function as that argument adds the function to the key's store set.
+    sfact = defaultdict(set)
+    for fa, f in D.items():
+        for n, ad in f.setters: sfact[fa].add((n, ('abs', ad)))
+        for n, off in f.fsetters: sfact[fa].add((n, ('fld', cat[fa], off)))
+    callsof = defaultdict(list)
+    for g, f in D.items():
+        for i, t, dregs in f.calls: callsof[t].append((g, dregs))
+    work = list(sfact); inq = set(work)
+    while work:
+        h = work.pop(); inq.discard(h)
+        for g, dregs in callsof.get(h, ()):
+            for m, key in list(sfact[h]):
+                v = dregs.get(4 + m)
+                if v and v[0] == 'arg' and v[1] < 4 and (v[1], key) not in sfact[g]:
+                    sfact[g].add((v[1], key))
+                    if g not in inq: inq.add(g); work.append(g)
+    for h, facts in sfact.items():
+        for g, dregs in callsof.get(h, ()):
+            for m, key in facts:
+                v = dregs.get(4 + m)
+                if v and v[0] == 'c' and v[1] in fstarts:
+                    if key[0] == 'abs': absstore[key[1]].add(v[1])
+                    else: fieldstore[key[1:]].add(v[1])
+    log('setter functions %d, field store keys %d' % (len(sfact), len(fieldstore)))
     # vtables (MW shape: {RTTI ptr, -vptr offset, slots...})
     vt_slot = defaultdict(set); nvt = 0
     for v in range(DATA_LO, DATA_HI - 12, 4):
@@ -440,29 +539,42 @@ def main():
             else: unresolved_reg.append((fa, 4 * i, cls, 'non-constant %s' % regname.get(argreg, argreg)))
     # interrupt-mask summaries to a fixed point: (kind, returns_old_EIE)
     summ = {}
-    def v0_is(ex, val): return ex and all(_get(t, 2) == ('T', val) for _, t in ex)
+    def v0_is(ex, val): return ex and all((_get(t, 2) or ('', None))[0] in ('T', 'E') and _get(t, 2)[1] == val for _, t in ex)
     callers = defaultdict(set)
     for fa, f in D.items():
         for c in f.callat.values():
             for t in c:
                 if t[0] == 'd': callers[t[1]].add(fa)
+    # Demand-driven: every function's unmasked-entry exit is computed; the masked-entry exit only for functions
+    # that are called in the masked state somewhere (need) or that may return masked (locks, for returns-old-EIE).
+    # Lock / unlock pairing: a function that may return masked when entered unmasked is a lock (counted locks
+    # return masked on the first entry only); one that may return unmasked when entered masked is an unlock.
+    # Assumption: an unlock call ends the masked region (a lock nested twice in ONE function is under-approximated).
+    need = set()
     work = sorted(fa for fa, f in D.items() if f.di or f.mtc0 or f.ei)
     inq = set(work); steps = 0
-    while work and steps < 200000:                 # worklist: re-evaluate the callers of a changed summary
+    while work and steps < 200000:                 # worklist (set-deduplicated): callers of a changed summary
         fa = work.pop(); inq.discard(fa); steps += 1
-        f = D[fa]
-        _, xu = mask_flow(f, False, summ)
-        _, xm = mask_flow(f, True, summ)
-        em, eu = any(m for m, _ in xu), any(not m for m, _ in xu)
-        mm, mu = any(m for m, _ in xm), any(not m for m, _ in xm)
-        k = 'mask' if em and not eu else 'maybe' if em else 'unmask' if mu and not mm else None
-        ro = bool(v0_is(xu, True) and v0_is(xm, False))
-        e = (k, ro) if (k or ro) else None
+        if steps % 500 == 0: log('summary step %d, queue %d, summaries %d, need %d' % (steps, len(work), len(summ), len(need)))
+        f = D[fa]; nd = set()
+        t1 = time.time()
+        _, xu = mask_flow(f, False, summ, nd)
+        em = any(m for m, _ in xu)
+        xm = mask_flow(f, True, summ, nd)[1] if (em or fa in need) else None
+        if time.time() - t1 > 1: log('slow mask_flow %08X (%d bytes, jrsw %d): %.1fs' % (fa, f.n, f.jrsw, time.time() - t1))
+        m_out = not any(not m for m, _ in xm) if xm is not None else True
+        ro = bool(xm is not None and v0_is(xu, True) and v0_is(xm, False))
+        e = (em, m_out, ro) if (em or not m_out or ro) else None
         if summ.get(fa) != e:
             if e is None: summ.pop(fa, None)
             else: summ[fa] = e
             for c in callers.get(fa, ()):
                 if c not in inq: inq.add(c); work.append(c)
+        for t in nd - need:
+            need.add(t)
+            if t in D and t not in inq: inq.add(t); work.append(t)
+    if work: log('WARNING: summary step cap reached, %d queued' % len(work))
+    log('summaries %d after %d steps' % (len(summ), steps))
     masked_funcs = {}; masked_calls = defaultdict(set)
     for fa, f in D.items():
         if not (f.di or f.mtc0 or any(t[0] == 'd' and t[1] in summ for c in f.callat.values() for t in c)): continue
@@ -471,8 +583,10 @@ def main():
         masked_funcs[fa] = len(hits)
         for i in hits:
             for t in f.callat.get(i, []): masked_calls[fa].add(t)
+    log('masked functions %d' % len(masked_funcs))
     # closure
     def edges(fa):
+        """(target, edge kind) pairs of fa's calls; kind = 'd' for direct, else the resolved (kind, key)"""
         f = D.get(fa)
         if f is None: return [], []
         out, unres = [], []
@@ -480,13 +594,16 @@ def main():
             for t in c:
                 if t[0] == 'd':
                     if t[1] == PTMF_SCALL: unres.append(('ptmf', 0))
-                    out.append(t[1])
-                else: out += resolve(t[1:], unres)
+                    out.append((t[1], 'd'))
+                else: out += [(x, t[1:]) for x in resolve(t[1:], unres, cat.get(fa))]
         return out, unres
-    def resolve(k, unres):
+    def resolve(k, unres, c=None):
         kind, key = k
         if kind == 'const': return [key] if key in fstarts else []
-        if kind == 'vslot': return list(vt_slot.get(key, ()))
+        if kind == 'vslot':
+            if c in C_MODULES:                     # C code (ee-gcc SDK, CRI): p->ops->fn is a struct field, not a vtable
+                unres.append(('field', key)); return list(fieldstore.get((c, key), ()))
+            return list(vt_slot.get(key, ()))
         if kind == 'ptr':
             x = word(key)
             r = ([x] if x in fstarts else []) + sorted(absstore.get(key, ()))
@@ -501,26 +618,43 @@ def main():
             if not r: unres.append(k)
             return r
         if kind == 'field':
-            unres.append(k); return list(fieldstore.get(key, ()))
+            unres.append(k)
+            if c is None or c in WILD: return sorted({x for (cc, o), xs in fieldstore.items() if o == key for x in xs})
+            return list(fieldstore.get((c, key), ()))
         unres.append(k); return []
     pinned = {}                                    # ps2 addr -> reason
     unres_sites = defaultdict(set)
+    via = {}                                       # ps2 addr -> edge kind it was first reached by (BFS)
+    parent = {}                                    # ps2 addr -> the function whose call first reached it
     def close(seeds, why):
-        work = list(seeds)
-        while work:
-            x = work.pop()
+        q = deque((x, 'root', None) for x in seeds)
+        while q:
+            x, k, frm = q.popleft()
             if x in pinned or x not in fstarts: continue
-            pinned[x] = why
+            pinned[x] = why; via[x] = k; parent[x] = frm
             es, un = edges(x)
             for u in un: unres_sites[x].add(u)
-            work += es
+            q.extend((t, kk, x) for t, kk in es)
     close(sorted(roots), 'intc')
     mseeds = set(masked_funcs)
     for fa, ts in masked_calls.items():
         for t in ts:
             if t[0] == 'd': mseeds.add(t[1])
-            else: mseeds |= set(resolve(t[1:], []))
+            else: mseeds |= set(resolve(t[1:], [], cat.get(fa)))
     close(sorted(mseeds), 'masked')
+    vk = defaultdict(int); vkey = defaultdict(int)
+    for x, k in via.items():
+        vk[k if k in ('d', 'root') else k[0]] += 1
+        if k not in ('d', 'root'): vkey[k] += 1
+    log('closure first reached by: ' + ', '.join('%s %d' % kv for kv in sorted(vk.items(), key=lambda kv: -kv[1])))
+    for k, n in sorted(vkey.items(), key=lambda kv: -kv[1])[:12]:
+        log('  %-6s %-10s first-reached %5d (resolves to %d)' % (k[0], k[1] if isinstance(k[1], str) else '%X' % k[1], n, len(resolve(k, []))))
+        sites = sorted({parent[x] for x, kk in via.items() if kk == k})
+        def chain(x):
+            c = []
+            while x is not None and len(c) < 12: c.append('%08X' % x); x = parent.get(x)
+            return ' <- '.join(c)
+        log('         %d calling functions; shallowest: %s' % (len(sites), chain(min(sites, key=lambda y: len(chain(y))))))
     # link mapping
     entry_of = {}
     for p2, sh in ps2map.items(): entry_of[p2] = sh
@@ -560,7 +694,7 @@ def main():
             fo.write('# roots\n')
             for r in sorted(roots): fo.write('root\t%08X\t%s\t%s\t%s\n' % (r, ','.join(sorted(roots[r])), funcs[r][1], syms[entry_of[r]][0] if r in entry_of else '-'))
             fo.write('# masked functions (instructions that may run masked)\n')
-            for m in sorted(masked_funcs): fo.write('masked\t%08X\t%d\t%s\t%s\n' % (m, masked_funcs[m], summ.get(m, ('-', 0))[0], funcs[m][1]))
+            for m in sorted(masked_funcs): fo.write('masked\t%08X\t%d\t%s\t%s\n' % (m, masked_funcs[m], skind(summ.get(m)), funcs[m][1]))
             fo.write('# unresolved registration sites\n')
             for x in unresolved_reg: fo.write('unreg\t%08X+%X\t%s\t%s\n' % x)
             fo.write('# pinned functions with unresolved indirect calls (kind key)\n')

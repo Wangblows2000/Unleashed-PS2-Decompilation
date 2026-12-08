@@ -1,0 +1,61 @@
+--- a/tools/gamelink.py
++++ b/tools/gamelink.py
+@@ -182,6 +182,21 @@
+     uses_x = '/asm/' not in path and any(n in txt0 for n in XARGS_NAMES)
+     with _NMC_LOCK: _UCL[path] = (k, (is_asm, is_mw, uses_x)); _NMC_DIRTY[0] = True
+     return is_asm, is_mw, uses_x
++def argsp_reader(a, ss, sdk):
++    """True when the code linked for address `a` (unit list ss = srcs_for(a)) may read dc_mips_argsp, the caller sp a
++    translated call publishes for the callee's EE stack args 9+:
++      - SDK aliases: src/platform implementations (dc_sifrpc.c reads arg 9 of sceSifCallRpc through it);
++      - no unit: a trap stub (conservative);
++      - a native unit (decomp C/C++, asm_c) whose source names dc_mips_argsp.
++    A translation reads it only in its entry copy, decided by its own column 4 (mips2c inoffs rule + callee guard).
++    GCC-compiled decomp C/C++ never names it: tools/prof/argsp_readers.py checks every decomp / port game source and
++    every linked object (readers: translated units and src/platform only). Decomp callers of translated stack-arg
++    functions go through dc_xargs.c (xargs.h), which publishes a slot of its own."""
++    if a in sdk or not ss: return True
++    p = ss[0][0]
++    if p.startswith(os.path.join(OUT, 'bin2asm')) or unit_class(p)[0]: return False
++    try: return 'dc_mips_argsp' in open(p, errors='replace').read()
++    except OSError: return True
+ REWRITE_STAMP = os.path.join(OUT, 'rewrite.stamp'); _RW = [None]
+ def rewrite_stamp():
+     """File whose mtime changes only when the decomp source-rewrite rules (hw_rewrite, W64, sync) or compile flags change: decomp units
+@@ -771,14 +786,11 @@
+     # 64-bit returns (argmask column 6 'w', src/prof/patches/softfp_abi.md) apply only to callees linked as
+     # translations: a decomp C/C++ callee returns its declared type (a 32-bit int leaves r1 undefined), so the flag is
+     # dropped where the link uses a C/C++ unit. Written only when changed (asm units depend on this file).
+-    # Column 4 (callee reads incoming stack args) is mips2c's own inoffs rule applied to the original binary, so it
+-    # describes the callee only where the link uses a translation of it. Selective dc_mips_argsp publication
+-    # (MIPS2C_ARGSP=sel: mips2c skips `dc_mips_argsp = sp` before direct calls to rows with 0) needs that, so every
+-    # other row gets 1: SDK aliases (dc_sifrpc.c reads arg 9 through dc_mips_argsp), decomp C/C++, asm_c replacements.
++    # Column 4 (callee reads incoming stack args) drives selective dc_mips_argsp publication (MIPS2C_ARGSP=sel: mips2c
++    # skips `dc_mips_argsp = sp` before direct calls to rows with 0). For a translated callee it is mips2c's own inoffs
++    # rule (the mips2c callee guard enforces it); a native callee can only consume the store by naming dc_mips_argsp,
++    # so rows get 1 exactly where the linked code may read it (argsp_reader).
+     eff, nat, pub = [], 0, 0
+-    def translated(a):
+-        ss = srcs_for(a)
+-        return a not in sdk and bool(ss) and (ss[0][0].startswith(os.path.join(OUT, 'bin2asm')) or unit_class(ss[0][0])[0])
+     for l in open(ARGMASK):
+         p = l.split()
+         if len(p) >= 6 and p[5] == 'w':
+@@ -787,7 +799,7 @@
+                     and not native_ret64(ss[0], int(p[0][5:], 16), names):   # a 64-bit native return keeps r0:r1
+                 l = ' '.join(p[:5]) + '\n'; nat += 1
+         p = l.split()
+-        if len(p) >= 4 and p[3] == '0' and not translated(int(p[0][5:], 16)):
++        if len(p) >= 4 and p[3] == '0' and argsp_reader(int(p[0][5:], 16), srcs_for(int(p[0][5:], 16)), sdk):
+             l = ' '.join(p[:3] + ['1'] + p[4:]) + '\n'; pub += 1
+         eff.append(l)
+     eff = ''.join(eff)
+@@ -796,7 +808,7 @@
+     cfg = f'TRACE={os.environ["MIPS2C_TRACE"]} ARGSP={os.environ["MIPS2C_ARGSP"]}\n'
+     if not os.path.exists(M2C_CFG) or open(M2C_CFG).read() != cfg: open(M2C_CFG, 'w').write(cfg)
+     print(f'wide returns: {eff.count(" w\n")} translated, {nat} dropped (C/C++ callee); '
+-          f'stack-arg rows forced to publish (not linked as a translation): {pub}')
++          f'stack-arg rows forced to publish (linked code may read dc_mips_argsp): {pub}')
+     while want:
+         for s2 in want[-4 * JOBS:]:   # prefetch: start compiling units of upcoming symbols
+             if s2 in seen: continue

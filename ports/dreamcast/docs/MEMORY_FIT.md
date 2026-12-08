@@ -327,6 +327,19 @@ before anyone applies them.
 
 Total for 1-9: about 330 KiB without changing behaviour, plus #10 once measured.
 
+**Patch for 1, 2, 4 and 9: `src/mem/bss_trim.patch` (2026-12-08). Not applied; the lead integrates it.**
+- Measured saving is 114,324 B of .bss (97,940 B in a link without src/dma/dc_dma.c):
+  - 1: 16,384 B (dc_ps2libc) + 16,384 B (dc_dma);
+  - 2 + 4: 65,172 B, more than estimated, because only 30 blocks of 256 B hold EE registers;
+  - 9: 16,384 B.
+  Code grows by 1.3 KiB.
+- The patch header gives the neutrality evidence:
+  - -Wall -Werror builds;
+  - `tests/mem/bss_trim_check.py`: every EE and GS-privileged address the port names or the game binary forms is backed, and the map is injective;
+  - viftest and dmatest outputs are identical to the unpatched sources;
+  - coldtest is 14/14 with the same page-in numbers through the smaller bounce buffer.
+- Hand-offs: proposal 3 (vumem coherence) goes to the VU1 agent. Proposals 7 and 8 go to the VMU owner.
+
 ## Needs physical hardware
 
 - UTLB/ITLB miss cost: the emulator gives 4.2 µs per soft miss including a flush.

@@ -1,0 +1,34 @@
+# Gameplay smoke (unverified until a stage loads): from a fresh boot to the first playable mode, then the controls the
+# game reads in a stage: left stick run, Cross jump, Square boost, L1/R1 (triggers) quick step, Start pause/resume.
+# Watch the PNGs and input.log; vibration events (rumble lines) are expected on boost/damage if vibration is on.
+#   python3 tools/input/run_script.py tests/input/game/gameplay_smoke.pad build-snap/gdi/disc.gdi --ram32
+include common/boot_to_title.pad
+press CROSS
+press_until CROSS mode adventure|world|actionsonic every 30 timeout 3600
+press_until START mode actionsonic every 60 timeout 18000
+wait 600
+png stage_start
+stick 0 -127
+wait 120
+png stage_run
+press CROSS 10 30
+png stage_jump
+press SQUARE 60 30
+png stage_boost
+trigger L 255
+wait 6
+trigger L 0
+wait 30
+trigger R 255
+wait 6
+trigger R 0
+wait 30
+png stage_quickstep
+release
+press START
+wait 60
+png stage_pause
+press START
+wait 60
+png stage_resume
+end

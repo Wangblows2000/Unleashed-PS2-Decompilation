@@ -1,7 +1,7 @@
 /* SH-4 benchmark + on-target check of the soft-float replacements (tests/asm_c/sh4_bench_softfp.sh builds it with the
  * game's compile flags and boots it in flycast). Every routine and real game caller is called through the prototype
  * mips2c generates (sig_ref.h / sig_new.h, force-included): ref_ = the original fp-bit code translated, new_ =
- * src/game/asm_c/softfp/. Times 256-operand sweeps (ns per call) and checks new_ == ref_ bit for bit on-target. */
+ * src/game/asm_c/softfp_*.cpp. Times 256-operand sweeps (ns per call) and checks new_ == ref_ bit for bit on-target. */
 #include <kos.h>
 #include <stdio.h>
 #include <stdint.h>

@@ -62,7 +62,7 @@ the translated soft-float library, whose results are wrong under the current ABI
 |---|---|---|---|
 | view_convert strength reduction | src/prof/patches/dc_gs_pvr_view_convert.patch | tests/asm_c/sh4_bench_view_convert.sh: 335 conversions (all PSM paths, 8..512 sizes), VRAM checksums identical | total 7119 -> 3918 ms (1.82x); PSMT4-swizzled 2.56x, PSMT8-swizzled 2.40x, CT32 1.70x, CT16 1.52x |
 | timer without 64-bit division | src/prof/patches/dc_ps2timer.patch | tests/asm_c/test_ps2timer.c: 40.2 M cases, 0 mismatches | removes __udivdi3 (13.7 % of busy in the wait loop) |
-| soft-float: all 10 fp-bit entry points | src/game/asm_c/softfp/ (move to asm_c/ after float_return + softfp_asm_c patches) | prototypes = generated ones; host 24.6 M comparisons 0 mismatches under RN and RZ; SH-4 3584 ops 0 mismatches (game FPSCR RZ+DN) | add 2.7x, sub 2.5x, mul 2.5x, div 5.8x, cmp 1.8x, floatsidf 4.9x, fixdfsi 1.7x, truncdfsf2 3.1x, extendsfdf2 3.7x, floatdidf 5.5x; real callers 1.6-2.5x |
+| soft-float: all 10 fp-bit entry points | src/game/asm_c/softfp_*.cpp (ASM_C=1; moved for b6) | prototypes = merged-tree mips2c (fret.txt, native_ret64); host 24.6 M comparisons 0 mismatches under RN and RZ; SH-4 3584 ops 0 mismatches (game FPSCR RZ+DN) | add 2.7x, sub 2.5x, mul 2.5x, div 5.8x, cmp 1.8x, floatsidf 4.9x, fixdfsi 1.7x, truncdfsf2 3.1x, extendsfdf2 3.7x, floatdidf 5.5x; real callers 1.6-2.5x |
 | mips2c TRACE=0 + selective dc_mips_argsp | src/prof/patches/mips2c_trace_argsp.patch | tests/asm_c/run_argsp.sh (arg 9 at incoming +0, negative control, callee guard) | translated fp-bit 4-16 % faster; sample .text -8.63 % |
 -O2 instead of -Os for translated code = +11 % time on the soft-float bench, so keep -Os.
 
@@ -81,8 +81,11 @@ mips2c output patterns (tools/prof/csz_sample.sh, 308 units = every 40th of buil
   b5 follow-up section: prototypes, RZ, SH-4 numbers, move conditions).
 - float_return.patch + argmask_struct_spill.patch (float_return.md): P0, f0 returns of binary-translated functions
   dropped; make_dp's 64-bit fraction truncated (original __extendsfdf2 wrong for nonzero floats).
-- mips2c_trace_argsp.patch: Makefile TRACE / ARGSP build variables. softfp_asm_c.patch: gamelink keeps 'w' for asm_c
-  replacements. All four apply in sequence with `patch -p1` (float_return, struct_spill, trace_argsp, softfp_asm_c).
+- mips2c_trace_argsp.patch, argmask_struct_spill.patch: applied for b6. float_return.patch and softfp_asm_c.patch
+  are superseded by ret_abi.patch (fret.txt, native_ret64).
+- argsp_native.patch (on the merged tree): also skip dc_mips_argsp before decomp C/C++ callees (71 % of stores
+  instead of 28 %, sample .text -4.37 % instead of -2.32 %). Proof: tools/prof/argsp_readers.py. Test:
+  tests/asm_c/run_argsp_native.sh.
 - dc_gs_pvr_view_convert.patch, dc_ps2timer.patch: exact hot-path fixes (tables above).
 - diagnostics.md: serial logging 16.4 % and per-syscall stack check 5.4 % of the boot window.
 - mips2c_codesize.md: code-size wins.

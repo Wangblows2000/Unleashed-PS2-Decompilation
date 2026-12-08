@@ -71,6 +71,9 @@ static bool g_poison_free = true;   /* off for aliasing cases: a key/val pointer
 static u32 halloc(u32 n) { u32 p = heap_ptr; heap_ptr = (heap_ptr + n + 7) & ~7u; if (heap_ptr > HEAP_END) { puts("heap overflow"); exit(2); } memset((void *)(uintptr_t)p, 0xCD, n); return p; }
 u32 fake_release(u32 a0, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32) { SNAP(); L('R'); L(a0); return 0x5EED; }
 void *mips_resolve(u32 addr) { SNAP(); if (addr != RELEASE_ADDR) { printf("bad computed call %08x\n", addr); exit(2); } return (void *)&fake_release; }
+/* jalr sites whose vtable slot can reach a wide_indirect.txt target (tools/mips2c.py): same resolution, the upper halves
+ * only matter for those targets (none here) */
+void *mips_resolve_w(u32 addr, u32, u32, u32) { return mips_resolve(addr); }
 void mips_bad_jump(const char *, u32 t) { printf("bad jump %08x\n", t); exit(2); }
 void mips_trap_insn(const char *i, const char *) { printf("trap %s\n", i); exit(2); }
 u32 func_0013EAD0(u32 size) { SNAP(); L('A'); L(size); return halloc(size); }

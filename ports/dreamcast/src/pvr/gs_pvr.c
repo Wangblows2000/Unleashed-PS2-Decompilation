@@ -154,14 +154,15 @@ static uint32_t frame_prims;
  * leaf: the record's build-time hash); r0/nr: its records (in an attached pack, or rc[] = copies of the native-leaf
  * records; NULL: none); rdata: pack data base. inl (native leaf): CLUT entries copied to cdat and texture data loaded
  * into vram at upload time (the source buffer may be reused right after, e.g. the CSD staging buffer), released
- * with the upload like GS memory. */
+ * with the upload like GS memory (parked for a re-upload of the same record, see park). vk: record of vram in rc[],
+ * vfp: fingerprint of its data, vstamp: newest frame that may still read vram (from before a park). */
 typedef struct {
-    uint8_t *raw; uint32_t bytes; uint32_t dbp, seq; uint16_t rrw, rrh; uint8_t psm, used, done, nr, inl;
+    uint8_t *raw; uint32_t bytes; uint32_t dbp, seq; uint16_t rrw, rrh; uint8_t psm, used, done, nr, inl, vk;
     uint64_t id;
     const pvtx_rec_t *r0; const uint8_t *rdata;
     pvtx_rec_t rc[2];
     uint32_t *cdat;
-    pvr_ptr_t vram; uint32_t vbytes; int32_t vtoff;
+    pvr_ptr_t vram; uint32_t vbytes, vfp, vstamp; int32_t vtoff;
 } upl_t;
 typedef struct {
     int16_t upl; uint16_t px, py, w, h; uint8_t psm, tw, th, state, alpha, pal, baked, pinned, borrow;
@@ -186,14 +187,67 @@ static void view_drop_vram(view_t *v) {
     v->vram = NULL; v->bytes = 0; v->borrow = 0;
 }
 static void view_free(view_t *v) { view_drop_vram(v); memset(v, 0, sizeof *v); v->upl = -1; }
+
+/* Native-leaf texture VRAM released by a GS overwrite, kept for a re-upload of the same record (the game uploads
+ * the same asset to GS memory again: texture swapping, staging copies). Content-exact: key = record identity
+ * (transfer hash + size, native format / size / flags / aux) + fingerprint of the native data; nothing is evicted
+ * that a draw could still need (a released GS texture can only come back by being uploaded again). Held for the
+ * rest of the frame it was released in and the next one (PARK_TICKS flips), then freed as the upload would have
+ * been; freed first under VRAM pressure (tex_evict). */
+#ifndef PARK_MAX
+#define PARK_MAX 64
+#endif
+#define PARK_TICKS 2
+typedef struct { pvr_ptr_t p; uint32_t bytes, stamp, tick, hhi, hlo, usize, word, fmt, size, aux, fp; int32_t toff; } park_t;
+static park_t park[PARK_MAX];
+static int npark;
+static uint32_t park_tick;
+static uint32_t rec_word(const pvtx_rec_t *R) { uint32_t w; memcpy(&w, &R->kind, 4); return w; }   /* kind psm twth flags */
+static uint32_t rec_fp(const pvtx_rec_t *R, const uint8_t *d) {   /* first + last 64 bytes of the native data */
+    uint32_t n = R->size < 64 ? R->size : 64;
+    return (uint32_t)pvr_hash(d, n) ^ (uint32_t)(pvr_hash(d + R->size - n, n) >> 32);
+}
+static void park_free(int j) {
+    park_t *e = &park[j];
+    vfree(e->p, e->bytes, e->stamp); vram_tex -= e->bytes;
+    gs_pvr_tex_stats.inl_park -= e->bytes; gs_pvr_tex_stats.inl_drop++;
+    park[j] = park[--npark];
+}
+static int park_oldest(void) { int b = 0; for (int j = 1; j < npark; j++) if (park[j].tick < park[b].tick) b = j; return b; }
+static void park_put(const upl_t *U, uint32_t stamp) {
+    const pvtx_rec_t *R = &U->rc[U->vk];
+    if (npark == PARK_MAX) park_free(park_oldest());
+    park_t *e = &park[npark++];
+    e->p = U->vram; e->bytes = U->vbytes; e->toff = U->vtoff; e->stamp = stamp; e->tick = park_tick;
+    e->hhi = R->hhi; e->hlo = R->hlo; e->usize = R->usize; e->word = rec_word(R); e->fmt = R->fmt; e->size = R->size;
+    e->aux = R->aux; e->fp = U->vfp;
+    gs_pvr_tex_stats.inl_park += e->bytes;
+}
+static int park_take(const pvtx_rec_t *R, uint32_t fp) {   /* index of the parked copy of record R, -1 if none */
+    for (int j = 0; j < npark; j++) {
+        const park_t *e = &park[j];
+        if (e->hlo == R->hlo && e->hhi == R->hhi && e->usize == R->usize && e->word == rec_word(R) && e->fmt == R->fmt &&
+            e->size == R->size && e->aux == R->aux && e->fp == fp) return j;
+    }
+    return -1;
+}
+static void park_age(void) {   /* once per flip */
+    park_tick++;
+    for (int j = 0; j < npark; ) if (park_tick - park[j].tick >= PARK_TICKS) park_free(j); else j++;
+}
+
 static void upl_release(int i) {
     upl_t *U = &upl[i];
-    uint32_t stamp = 0;
+    uint32_t stamp = U->vstamp;
     for (int k = 0; k < nviews; k++) if (views[k].upl == i && !views[k].dt) {
         if (views[k].last_used > stamp) stamp = views[k].last_used;
         view_free(&views[k]);
     }
-    if (U->vram) { vfree(U->vram, U->vbytes, stamp); vram_tex -= U->vbytes; gs_pvr_tex_stats.inl_vram -= U->vbytes; }
+    if (U->vram) {   /* GS copy overwritten: park the native copy (same record re-uploaded -> no load) */
+        gs_pvr_tex_stats.inl_vram -= U->vbytes;
+        if (U->inl) park_put(U, stamp);
+        else { vfree(U->vram, U->vbytes, stamp); vram_tex -= U->vbytes; }
+    }
     free(U->raw); free(U->cdat); memset(U, 0, sizeof *U);
 }
 
@@ -202,6 +256,7 @@ static void upl_release(int i) {
 static uint32_t tex_evict(uint32_t need) {
     uint32_t r = retired(), got = 0;
     zq_reap();
+    while (got < need && npark) { int j = park_oldest(); got += park[j].bytes; park_free(j); }   /* unused by any draw */
     while (got < need) {
         view_t *best = NULL;
         for (int k = 0; k < nviews; k++) {
@@ -363,7 +418,15 @@ static int inl_resolve(upl_t *U, const void *p) {
             if ((U->cdat = malloc(R->fmt * 4))) memcpy(U->cdat, d, R->fmt * 4);
             else TS.inl_fail++;
         } else if (R->kind == PVTX_TEX && !U->vram) {
-            if (rec_vram(R, d, 1, &U->vram, &U->vbytes, &U->vtoff) == 0) TS.inl_vram += U->vbytes;
+            uint32_t fp = rec_fp(R, d);
+            int j = park_take(R, fp);
+            U->vk = (uint8_t)k; U->vfp = fp;
+            if (j >= 0) {               /* same record released by a GS overwrite: its VRAM still holds the data */
+                const park_t *e = &park[j];
+                U->vram = e->p; U->vbytes = e->bytes; U->vtoff = e->toff; U->vstamp = e->stamp;
+                TS.inl_park -= e->bytes; TS.inl_reuse++; TS.inl_reuse_bytes += e->bytes; TS.inl_vram += e->bytes;
+                park[j] = park[--npark];
+            } else if (rec_vram(R, d, 1, &U->vram, &U->vbytes, &U->vtoff) == 0) TS.inl_vram += U->vbytes;
             else TS.inl_fail++;
         }
     }
@@ -1664,7 +1727,7 @@ void dc_gs_pvr_report(void) {
            "VRAM tex %u (peak %u) rtt %u (peak %u) deferred %u evict %u (%u B) fail %u free %u | "
            "frame: gif %u us, TA wait %u us submit %u us (%u B, %u xfers, %s), PVR render %u us | "
            "pvrtex xfers %u (%u B, hash %u us) tex %u clut %u miss %u (view %u clut %u) pal steal %u full %u dma %u sq %u (%u B, %u us) verify %u/%u bad | "
-           "pvn %u (%u B, %u us) stub %u bad %u vram %u fail %u\n",
+           "pvn %u (%u B, %u us) stub %u bad %u vram %u fail %u reuse %u (%u B) park %u drop %u\n",
            S.frames, S.prims, S.verts, S.fastv, U_(S.fast_ns / 1000), U_(gs_pvr_stats.entries[0]), U_(gs_pvr_stats.entries[1]), U_(gs_pvr_stats.entries[2]), U_(ta_ovf),
            S.scenes, S.rtt_scenes, S.bgcopy, S.promoted, S.zfit, S.off_target, S.no_tex,
            S.uploads, S.upl_bytes, S.conv, S.conv_bytes, U_(S.conv_ns / 1000), S.baked, S.hits, S.pal_new, S.pal_hit,
@@ -1673,7 +1736,8 @@ void dc_gs_pvr_report(void) {
            U_(ta_last.bytes), U_(ta_last.xfers), ta_mode == TA_SUBMIT_DMA ? "dma" : "sq", U_(st.rnd_last_time / 1000),
            U_(TS.xfers), U_(TS.xfer_bytes), U_(TS.hash_ns / 1000), U_(TS.tex_hit), U_(TS.clut_hit), U_(TS.miss), U_(TS.miss_view), U_(TS.miss_clut),
            U_(TS.pal_steal), U_(TS.pal_full), U_(TS.dma), U_(TS.sq), U_(TS.upload_bytes), U_(TS.upload_ns / 1000), U_(TS.verify_ok), U_(TS.verify_bad),
-           U_(TS.inl), U_(TS.inl_bytes), U_(TS.inl_ns / 1000), U_(TS.inl_stub), U_(TS.inl_bad), U_(TS.inl_vram), U_(TS.inl_fail));
+           U_(TS.inl), U_(TS.inl_bytes), U_(TS.inl_ns / 1000), U_(TS.inl_stub), U_(TS.inl_bad), U_(TS.inl_vram), U_(TS.inl_fail),
+           U_(TS.inl_reuse), U_(TS.inl_reuse_bytes), U_(TS.inl_park), U_(TS.inl_drop));
 }
 
 static int scene_cmp_order(const void *a, const void *b) { return scn[*(const int *)a].order - scn[*(const int *)b].order; }
@@ -1687,6 +1751,7 @@ void dc_gs_pvr_flip(void) {
     }
 #endif
     strip_end();
+    park_age();
     if (!frame_prims && !nscn) return;
     seg_close();
     /* displayed target: the FBP just put on DISPFB, else the last drawn screen-class target */

@@ -41,6 +41,11 @@ verified by disassembly and are listed in that file's header. `src/vmu/` holds t
 - **Ports.** PS2 port p is the p-th memory card in A1, A2, B1, … order.
   - The first GetInfo after boot or insertion returns -1 (card changed), as libmc expects.
   - When no card is present, every call returns -10, which the game shows as "no memory card".
+- **Memory.** dc_rpc_mc.c .bss is 25,204 B (was 80,620 B, docs/MEMORY_FIT.md #7, #8).
+  - The LZ match tables (32 KiB) are malloc'd for each `vmu_lz_compress` call. Without memory, compress returns 0
+    and the body is stored raw (an unchanged path, also taken when compression does not pay).
+  - Port 0's `mcc_t` is static. Port 1's (22.6 KiB) is malloc'd when its first card is seen and then kept. Without
+    memory, port 1 reports "no card".
 
 ## Ledger (PS2 operation -> DC replacement -> status -> evidence)
 | PS2 op | DC replacement | status | evidence |

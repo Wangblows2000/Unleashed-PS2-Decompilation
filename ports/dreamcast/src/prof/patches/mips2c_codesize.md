@@ -56,7 +56,24 @@ unmasked, and the patch skips 23,941 (28 %). The other 46,293 target callees lin
   with TRACE=0 about -10.6 %.
 - GCC-compiled decomp code never reads dc_mips_argsp. The only readers are src/platform/dc_sifrpc.c (SDK alias, still
   forced), dc_xargs.c (sets it itself) and dc_ps2k* (save/restore).
-- To do it, force only SDK aliases and asm_c units in gamelink; `eff_linkaware.py --sdk-only` builds such masks.
+- **Now a patch: `argsp_native.patch`** (gamelink only, on the merged b6 tree).
+  - `argsp_reader(a, ss, sdk)` forces column 4 = 1 only in three cases: SDK aliases, addresses with no unit (trap
+    stubs), and native units whose source names dc_mips_argsp.
+  - Translations and decomp C/C++ keep argmask's value.
+- **Proof** (tools/prof/argsp_readers.py, over 25,279 linked objects of the current build):
+  - 9,101 translated objects reference `_dc_mips_argsp`.
+  - 5 platform objects reference it, each with a known role: dc_mips_rt defines it; dc_xargs publishes its own slot;
+    dc_sifrpc reads arg 9 (an SDK alias, so its row is forced); dc_ps2k_intc and dc_ps2k_thread save and restore it.
+  - 0 native decomp or asm_c objects reference it.
+  - 0 decomp or port game sources name it outside comments.
+- **Test** (tests/asm_c/run_argsp_native.sh, PASS):
+  - The rule gives the right answer on real inputs: an SDK alias, a missing unit, a bin2asm unit, 267 decomp units,
+    16 asm_c units, dc_sifrpc.c and two stand-ins.
+  - At runtime the real translated caller func_008424B0 calls func_00553B30 linked as a native unit.
+    - A decomp-like callee: the store is skipped and the register args are intact.
+    - A dc_sifrpc-style reader: its row is forced, so the caller publishes and arg 9/10 arrive correctly.
+    - Negative control: the same reader with the row left unforced reads the poison value 0xDEAD0009, and the test
+      detects it.
 3. **VU1 microcode at -Os instead of -O2.** On vu1_gen_03.c: 271,680 -> 222,040 bytes (-18.3 %, ~0.46 MiB over
    2.5 MiB).
    - Speed is not measured: VU1 does not run yet in the reachable boot window (GS-PVR frames 0).

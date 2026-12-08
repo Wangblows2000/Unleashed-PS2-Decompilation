@@ -8,7 +8,9 @@
 #   pvrtest_dev.elf      GS_PVR_DEV_CONVERT + GS_PVR_VERIFY: every record compared with the runtime converter output
 #   pvrtest_conv.elf     GS_PVR_DEV_CONVERT without pack: the old runtime conversion (baseline measurements)
 #   pvrtest_inl.elf      native leaves (PVN1): synthetic SVRs (mk_leaves.py) uploaded from the original bytes (pack),
-#                        from native leaves, and from an overwritten staging copy; check_inl.py compares the rows:
+#                        from native leaves, and from an overwritten staging copy, then released by GS overwrites,
+#                        reloaded, re-uploaded in place and swapped (VRAM back to baseline, reuse without loads);
+#                        check_inl.py compares the rows and checks the lifetime lines:
 #   OUT=build-pvr/run_inl WALL=60 TMO=100 tools/run_flycast.sh build-pvr/pvrtest_inl.elf 300 'PVRINL: never'
 #   python3 tests/pvr/check_inl.py build-pvr/run_inl
 # The pack: dump_xfers (host) writes the test's IMAGE transfers, assets/tools/pvrtex/pvrtex.py converts them.

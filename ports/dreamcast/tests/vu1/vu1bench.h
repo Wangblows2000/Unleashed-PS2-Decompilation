@@ -14,7 +14,7 @@
 typedef struct { uint32_t magic, nunits, nrec, prefix; } vub_hdr_t;
 typedef struct {
     uint32_t unit, entry, nmem, flags;          /* flags bit0: host compare vs reference failed */
-    uint32_t h_regs, h_mem, h_kick, kqwc, nkick, nvert, tpc, pad;
+    uint32_t h_regs, h_mem, h_kick, kqwc, nkick, nvert, tpc, npairs;   /* npairs: VU pairs the reference executed */
 } vub_rec_t;
 
 static inline uint32_t vub_h(uint32_t h, uint32_t w) { return (h ^ w) * 16777619u; }

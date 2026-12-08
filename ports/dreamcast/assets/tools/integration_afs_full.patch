@@ -1,16 +1,23 @@
 --- a/ports/dreamcast/Makefile
 +++ b/ports/dreamcast/Makefile
-@@ -104,11 +104,30 @@
+@@ -109,13 +109,37 @@
+ $(ST)/extract: $(A)/tools/afs_extract.py
+ 	@mkdir -p $(ST)
  	$(PY) $(A)/tools/afs_extract.py $(GAME)/PS2ROOT/ONEPS2.AFS $(A)/extracted/oneps2 && touch $@
++# .DT textures (converted/tex): not on the gdi path (the AFS carries native PVN1 leaves, below); kept for tools.
  $(ST)/textures: $(ST)/extract $(A)/tools/convert_textures.py $(A)/tools/svr.py
  	$(PY) $(A)/tools/convert_textures.py $(A) --jobs 2 && touch $@
 -# AFS_FLAGS: --jobs N parallel entry compression (output identical for any N; entries cached in converted/afs_cache)
 -AFS_FLAGS ?= --jobs 2 --encoder 7z --dedupe
 -$(ST)/afs: $(ST)/textures $(A)/tools/build_dc_afs.py
++# converted/svr_index.tsv (sha1 -> path of every unpacked .svr; gen_buttons.py input) without the .DT conversion:
++# same file and cache key as the textures stage (convert_textures.svr_index), reused while the extraction is unchanged.
++$(ST)/svrindex: $(ST)/extract $(A)/tools/pvrtex/svr_index.py $(A)/tools/convert_textures.py
++	$(PY) $(A)/tools/pvrtex/svr_index.py $(A) && touch $@
 +# Dreamcast button prompts (build time): PS2 prompt icons/glyphs/text rewritten in copies of the original leaves
 +# (converted/buttons/, keyed by original sha1; docs/BUTTONS.md), substituted into the AFS by the plugin below.
 +BTN = $(A)/tools/buttons
-+$(ST)/buttons: $(ST)/textures $(BTN)/gen_buttons.py $(BTN)/prompts.csv $(BTN)/dcglyphs.py $(BTN)/svrio.py $(BTN)/fcofte.py $(BTN)/survey.py
++$(ST)/buttons: $(ST)/svrindex $(BTN)/gen_buttons.py $(BTN)/prompts.csv $(BTN)/dcglyphs.py $(BTN)/svrio.py $(BTN)/fcofte.py $(BTN)/survey.py
 +	$(PY) $(BTN)/gen_buttons.py $(A) && touch $@
 +# Build-time PVR textures (assets/tools/pvrtex/afs_plugin.py, docs/PVR.md "Native leaves"): every .svr leaf and every
 +# SVR embedded in a .nep is stored in its PowerVR2-native form (PVN1: original GBIX/PVRT header, stub, native records);

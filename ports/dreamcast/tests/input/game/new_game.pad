@@ -1,0 +1,18 @@
+# New game on a fresh VMU: Start Game -> MScenario -> (flag 0x14 == 0: no save yet) MAdventure (6), or MSaveMain (17)
+# with the file select when a save exists. Then cutscenes (Start skips) into the first playable mode, and the game's
+# first save to the VMU. Run with a fresh system dir (the default) so the VMU starts empty.
+#   python3 tools/input/run_script.py tests/input/game/new_game.pad build-snap/gdi/disc.gdi --ram32
+include common/boot_to_title.pad
+press CROSS
+wait_mode savemain|adventure 2400
+png newgame_mode
+# file select (only with an existing save): Cross confirms the first slot, Left/Right answer Yes/No windows
+press_until CROSS mode adventure|world|actionsonic|movie every 30 timeout 3600
+png newgame_adventure
+# opening scenes: Start skips movies / event scenes until the world map or a stage
+press_until START mode world|actionsonic every 60 timeout 18000
+png newgame_first_playable
+wait_serial /VMU: open .*BASLUS-21846(SYS|DAT[0-5])/ 18000
+wait_serial /VMU: close +-> 0,/ 3600
+png newgame_saved
+end

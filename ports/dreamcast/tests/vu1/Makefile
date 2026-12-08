@@ -30,21 +30,28 @@ $(B)/units.txt: $(B)/chunks.json tests/vu1/gen_units.py
 $(B)/obj/%.o: $(B)/gen/%.c src/platform/dc_vu1_rt.h src/platform/dc_vu1.h
 	@mkdir -p $(B)/obj
 	$(CC) $(CFL) -c $< -o $@
-$(B)/obj/dc_vu1.o: src/platform/dc_vu1.c src/platform/dc_vu1.h
+$(B)/obj/dc_vu1.o: src/platform/dc_vu1.c src/platform/dc_vu1.h src/platform/dc_vumem.h
 	@mkdir -p $(B)/obj
 	$(CC) $(CFL) -c $< -o $@
 $(B)/obj/vu1ref.o: tests/vu1/vu1ref.c tests/vu1/vu1ref.h
 	@mkdir -p $(B)/obj
 	$(CC) $(CFL) -Wall -c $< -o $@
-$(B)/obj/vu1diff.o: tests/vu1/vu1diff.c tests/vu1/vu1ref.h src/platform/dc_vu1.h
+$(B)/obj/vu1diff.o: tests/vu1/vu1diff.c tests/vu1/vu1ref.h tests/vu1/vu1bench.h src/platform/dc_vu1.h src/platform/dc_vumem.h
 	@mkdir -p $(B)/obj
 	$(CC) $(CFL) -Wall -c $< -o $@
 
 $(B)/vu1diff: $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/vu1ref.o $(B)/obj/vu1diff.o
 	$(CC) -o $@ $^ -lm
 
-test: $(B)/vu1diff $(B)/units.txt
+$(B)/vu1_rt: tests/vu1/vu1_rt_test.c src/platform/dc_vu1.c src/platform/dc_vu1.h src/platform/dc_vumem.h
+	$(CC) -O1 -w -Isrc/platform tests/vu1/vu1_rt_test.c src/platform/dc_vu1.c -lm -o $@
+
+# runtime unit test (VIF/MSCAL/XGKICK/EE window), the full differential run, then a run whose input words are EE
+# stores to 0x1100C000+ and whose result memory is read back through the EE window (-E)
+test: $(B)/vu1diff $(B)/units.txt $(B)/vu1_rt
+	$(B)/vu1_rt
 	$(B)/vu1diff $(B)/units.txt $(ARGS) -c $(B)/coverage.txt
+	$(B)/vu1diff $(B)/units.txt -E -m RZ -s 2 -r 3 -v 20
 
 # Trace build for one unit: make -f tests/vu1/Makefile trace ONLY=<chunk id>[,<id>...]  -> $(B)/vu1diff_tr
 # (translation prints "C <id> <pair> vi..." per pair, vu1diff -t prints "R <pc> vi..." from the reference)

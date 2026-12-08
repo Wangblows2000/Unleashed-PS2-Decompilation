@@ -1,7 +1,7 @@
 # P0: translated PS2 soft-float (libgcc fp-bit) loses the high word of every double
 
 Owner of the fix: lead (tools/argmask.py, tools/mips2c.py, tools/gamelink.py, src/game/force_bin.txt).
-Ready on my side: src/game/asm_c/softfp/ (fast, exact replacements; inactive until the ABI carries 64-bit values)
+Replacements: src/game/asm_c/softfp_*.cpp + softfp.h (moved there 2026-12-08, linked with ASM_C=1; was asm_c/softfp/)
 plus tests/asm_c/run_softfp.sh (host differential test), tests/asm_c/sh4_bench_softfp.sh (SH-4 benchmark).
 
 ## What is wrong
@@ -56,7 +56,7 @@ reason "passes doubles as s32").
    level only; they are in a subdirectory now so they cannot link against the current 32-bit ABI). Their prototypes
    use the wide convention the fix produces: each wide register = two u32 slots (lo, hi), u64 return.
 
-## Replacement code (src/game/asm_c/softfp/) and its validation
+## Replacement code (src/game/asm_c/softfp_*.cpp) and its validation
 - add/sub/mul/div: hardware double result, then an error-free transformation (TwoSum; Dekker TwoProduct, splitter
   2^27+1; exact division remainder) gives the exact rounding error, and the result is stepped one ulp toward zero
   when round-to-nearest went away from zero. That reproduces fp-bit's pack_d exactly (truncation of the 8 guard
@@ -136,3 +136,20 @@ Answers:
 - After that, the move is `mv src/game/asm_c/softfp/* src/game/asm_c/`, with softfp.h going along. I own that
   directory and will do it when the lead says so.
 - The struct-spill patch is needed by the original code path, not by the replacements: they never call make_dp.
+
+## b6 (merged tree: ret_abi.patch + struct_spill + trace_argsp), 2026-12-08
+- In the merged tree, f32 returns come from src/game/fret.txt (ret_abi; 0x00689188 is listed, 0x006890B8 is not and
+  returns u32). The 64-bit return flag is kept for native units defining `u64 func_X(` (native_ret64), which covers
+  these files.
+- Masks: tools/argmask.py of the merged tree, then link-aware column 4 (build-sh4/am/argmask_b6_eff.txt).
+- **All 10 prototypes match** what tools/mips2c.py now generates; each replacement is compiled against the generated
+  declaration.
+- run_softfp.sh, 2 M pairs: 24,586,009 comparisons, 0 mismatches, under round-to-nearest and under round-toward-zero.
+- The tree translator's own callers (003CFDD0 + 00689188): 0 of 126,000 f0-return results differ (ret_abi fixed it).
+- **Moved:** `src/game/asm_c/softfp/*` is now `src/game/asm_c/softfp_*.cpp` + `softfp.h`. The move is opt-in, so
+  the default build is unchanged.
+  - The 10 files compile with gamelink's native-unit flags (mwret plugin, DECOMP_FLAGS) against the generated
+    prototypes.
+  - softfp.h has no address, so gamelink ignores it.
+  - tests/asm_c/run.sh now skips softfp_* files. It also gained mips_resolve_w for the merged mips2c and still reports
+    0 mismatches.

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Host differential test of src/game/asm_c/softfp/ (soft-float replacements) against the mips2c translation of the
+# Host differential test of src/game/asm_c/softfp_*.cpp (soft-float replacements) against the mips2c translation of the
 # original PS2 libgcc fp-bit code (bin2asm disassembly of SLUS_218.46), all called through the prototypes and call
 # sites the translator generates.
 # usage (from ports/dreamcast):  tools/memguard.sh 1500 sh tests/asm_c/run_softfp.sh
@@ -10,7 +10,7 @@
 #   SOFTFP_RM=rz          run under round-toward-zero (the game's FPSCR.RM, src/main.c) instead of round-to-nearest
 # Builds:
 #   ref_   the original library translated (generated prototypes: wide (lo, hi) argument slots, u64 / f32 returns)
-#   new_   src/game/asm_c/softfp/*.cpp, each compiled against the GENERATED declaration of its address (sig_new.h):
+#   new_   src/game/asm_c/softfp_*.cpp, each compiled against the GENERATED declaration of its address (sig_new.h):
 #          a replacement whose prototype differs from what mips2c emits fails to compile
 #   real callers translated from the binary (00539510 u32->double, 005395E0 compare with 16.6, 006D9010
 #          floatsidf/muldf3/fixdfsi, 003CFDD0 extendsfdf2/fabs/truncdfsf2), linked once against ref_ and once against
@@ -52,7 +52,7 @@ for a in $CALLERS; do
   $CXX $(ren new $CALLERS $REPL) $(ren ref $(minus "$LIB" "$REPL")) -c $O/ref_$a.cpp -o $O/newc_$a.o
   objs="$objs $O/refc_$a.o $O/newc_$a.o"
 done
-for f in src/game/asm_c/softfp/softfp_*.cpp; do
+for f in src/game/asm_c/softfp_*.cpp; do
   b=$(basename $f .cpp)
   $CXX -include $O/sig_new.h $(ren new $REPL) $(ren ref $(minus "$LIB" "$REPL")) -Isrc/game/include -I../../include -c $f -o $O/new_$b.o
   objs="$objs $O/new_$b.o"

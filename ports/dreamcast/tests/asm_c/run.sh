@@ -13,7 +13,7 @@ for a in asm_func_0014B7D0 asm_m08_func_0014B130 asm_func_0014AE90 asm_func_0011
   python3 tools/mips2c.py ../../src/asm/$a.cpp $O/ref_$a.cpp
   $CXX $(ren ref) -c $O/ref_$a.cpp -o $O/ref_$a.o; objs="$objs $O/ref_$a.o"
 done
-for f in ${ASMC_SRC:-src/game/asm_c}/*.cpp; do
+for f in $(ls ${ASMC_SRC:-src/game/asm_c}/*.cpp | grep -v /softfp_); do   # softfp_*: tests/asm_c/run_softfp.sh
   b=$(basename $f .cpp)
   $CXX $(ren new) -Isrc/game/include -I../../include -c $f -o $O/new_$b.o; objs="$objs $O/new_$b.o"
 done

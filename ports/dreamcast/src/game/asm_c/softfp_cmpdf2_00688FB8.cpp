@@ -2,7 +2,7 @@
  * Original: unpack_d(a), unpack_d(b), return __fpcmp_parts_d 0x00688EB8 (no NaN special case in the wrapper).
  * Replacement: SH-4 double FPU for normal operands with a normal result, otherwise the original fp-bit path
  * (softfp.h). Verification: tests/asm_c/run_softfp.sh (host differential test vs the mips2c translation).
- * Requires the wide 64-bit argument/return ABI (softfp.h); kept in asm_c/softfp/ (gamelink does not pick it up) until that ABI fix lands. */
+ * ABI: wide 64-bit arguments/returns as mips2c generates them (softfp.h); linked with ASM_C=1. */
 #include "softfp.h"
 static inline int sf_cmp_ok(u64 x) { return sf_normal(x) || (x << 1) == 0; }   /* normal or +-0 */
 extern "C" u32 func_00688FB8(u32 a_lo, u32 a_hi, u32 b_lo, u32 b_hi) {   /* argmask: 2 0 0 a0,a1 */

@@ -1,7 +1,7 @@
 /* VU1 differential test (host): reference interpreter (vu1ref.c) vs tools/vu1c.py translated chunks driven by the
  * real runtime src/platform/dc_vu1.c (MPG hash match, seg_at dispatch, XGKICK sizing).
  *   vu1diff <units.txt> [-u unit] [-e entry] [-s seeds] [-m modes(RZHN)] [-r runs] [-S stalls(0|1)] [-v n] [-V n]
- *           [-c covfile] [-t] [-x <mode><seed>] [-D benchfile]
+ *           [-c covfile] [-t] [-x <mode><seed>] [-D benchfile] [-E] [-C] [-L maxcycles]
  * Modes: R realistic floats/ints, Z w=0 often, H finite edge values (huge, tiny, denormal, +-0), N inf/NaN patterns.
  * Not counted as mismatches (documented in docs/VU1.md, totals printed): runs whose float operands had exponent 255
  * (N mode: PS2 has no inf/NaN, data never holds them), ACC at a program end (dead), denormals kept where the VU
@@ -21,12 +21,12 @@
 #include "dc_vu1.h"
 #include "vu1ref.h"
 #include "vu1bench.h"
+#include "dc_vumem.h"
 #include <stddef.h>
 
 /* dc_vu1.c VU0 section externs (unused here) */
 const dc_vu1_prog_t dc_vu0_progs[1];
 const unsigned dc_vu0_nprogs = 0;
-dc_vq_t dc_vu0_data[256];
 float dc_vu0_vf[32][4], dc_vu0_acc[4], dc_vu0_q, dc_vu0_i;
 uint32_t dc_vu0_vi[32];
 extern float dc_xm_host[16];
@@ -156,13 +156,18 @@ static vuref_t R;
 static sigjmp_buf jb;
 static void on_alarm(int s) { (void)s; siglongjmp(jb, 1); }
 static int verbose, verbose_nan, stalls = 1, onlyent = -1, trace, onlyseed = -1; static char onlymode;
-static long capm[128], n_cap0, n_cap_print, maxcyc = 400000;
+static long capm[128], n_cap0, n_cap_print, maxcyc = 40000000;   /* -L: reference cycle cap (unmasked 0x8000|n loop counts need ~1M) */
 static long n_cases, n_runs, n_bad, n_cap, n_timeout, n_miss, n_leave, n_nan, n_nanbad, n_accdead, n_jrentry;
 static long fieldbad[16];
 static const char *FN[] = { "rc", "vf", "vi", "acc", "q", "p", "i", "clip", "tpc", "mem", "kick", "miss" };
 static uint8_t cov[2048];
 
 static unsigned last_mask; static long n_denorm;
+/* -E: the case's input words are EE stores to 0x1100C000+ (dc_vu_ee_ptr, the dc_hw_w32 path) and the result memory
+ * is read back through the same EE window: checks that the VU1 programs and the EE share one data memory. */
+static int ee_path;
+static uint32_t *ee_word(unsigned a, unsigned c) { return dc_vu_ee_ptr(0x1100C000u + 16 * (a & 0x3FF) + 4 * c); }
+static uint32_t tmem(unsigned a, unsigned c) { return ee_path ? *ee_word(a, c) : dc_vu1.mem[a].u[c]; }
 /* reference flushed a denormal to +-0 where the translation kept it: gcc folds x*1.0 (vf0.w) to x, so a denormal
  * operand passes a MUL/MADD-by-one unflushed (SH-4 DN / host DAZ only act inside real FPU ops).  Documented. */
 static int denorm_only(uint32_t ref, uint32_t c) { return ref == (c & 0x80000000u) && ((c >> 23) & 255) == 0 && (c & 0x7FFFFF); }
@@ -191,9 +196,9 @@ static int compare(const unit_t *u, int ent, int run, int rrc, char *why, int n)
     if ((R.clip & 0xFFFFFF) != (dc_vu1.clip & 0xFFFFFF)) NOTE(7, " clip ref %06x c %06x;", R.clip & 0xFFFFFF, dc_vu1.clip & 0xFFFFFF);
     if (rrc == VUREF_END && R.tpc != (dc_vu1.tpc & 0x7FF)) NOTE(8, " tpc ref %u c %u;", R.tpc, dc_vu1.tpc);
     int nm = 0;
-    for (int a = 0; a < 1024; a++) for (int c = 0; c < 4; c++) if (R.mem[a][c] != dc_vu1.mem[a].u[c]) {
-        if (denorm_only(R.mem[a][c], dc_vu1.mem[a].u[c])) { n_denorm++; continue; }
-        if (!nm++) NOTE(9, " mem[%d].%c ref %08x c %08x", a, "xyzw"[c], R.mem[a][c], dc_vu1.mem[a].u[c]);
+    for (int a = 0; a < 1024; a++) for (int c = 0; c < 4; c++) if (R.mem[a][c] != tmem(a, c)) {
+        if (denorm_only(R.mem[a][c], tmem(a, c))) { n_denorm++; continue; }
+        if (!nm++) NOTE(9, " mem[%d].%c ref %08x c %08x", a, "xyzw"[c], R.mem[a][c], tmem(a, c));
     }
     if (nm) { if (p - why < n - 40) p += snprintf(p, n - (p - why), " (+%d words);", nm - 1); }
     if (nrk != ntk || rk_over != tk_over) NOTE(10, " kicks ref %d+%d c %d+%d;", nrk, rk_over, ntk, tk_over);
@@ -212,6 +217,7 @@ static int compare(const unit_t *u, int ent, int run, int rrc, char *why, int n)
 
 static int setup_trans(const unit_t *u) {
     dc_vu1_init();
+    memset(dc_vu1.mem, 0, sizeof dc_vu1.mem);    /* reset keeps data memory: start every case from zero */
     for (int k = 0; k < u->nch; k++) {
         const chunk_t *c = &u->ch[k];
         uint32_t code = 0x4A000000u | ((c->num & 0xFF) << 16) | c->addr;
@@ -257,7 +263,7 @@ static void dump_units(void) {
     }
 }
 static void dump_record(const unit_t *u, uint32_t entry, int bad) {
-    vub_rec_t r = { (uint32_t)u->idx, entry, 0, (uint32_t)(bad != 0), vub_hash_regs(&dc_vu1), vub_hash_mem(&dc_vu1), g_kh, g_kq, g_kn, count_verts(), dc_vu1.tpc & 0x7FF, 0 };
+    vub_rec_t r = { (uint32_t)u->idx, entry, 0, (uint32_t)(bad != 0), vub_hash_regs(&dc_vu1), vub_hash_mem(&dc_vu1), g_kh, g_kq, g_kn, count_verts(), dc_vu1.tpc & 0x7FF, (uint32_t)(R.cyc - R.stall_cycles) };
     for (int a = 0; a < 1024; a++) for (int c = 0; c < 4; c++) r.nmem += snap.mem[a].u[c] != 0;
     fwrite(&r, sizeof r, 1, dumpf);
     fwrite(&snap, offsetof(dc_vu1_t, mem), 1, dumpf);
@@ -320,7 +326,10 @@ static int run_case(const unit_t *u, uint32_t entry, int md, uint32_t seed, int 
         n_runs++;
         for (int a = 0; a < 2048; a++) cov[a] |= R.exec[a];
         if (rrc == VUREF_CAP) { n_cap++; capm[md & 127]++; if (run == 0) n_cap0++; break; }
-        for (int k = 0; k < nupl; k++) dc_vu1.mem[upl[k].a].u[upl[k].c] = upl[k].x;
+        for (int k = 0; k < nupl; k++) {
+            if (ee_path) *ee_word(upl[k].a, upl[k].c) = upl[k].x;
+            else dc_vu1.mem[upl[k].a].u[upl[k].c] = upl[k].x;
+        }
         dc_vu1.tops = R.top; dc_vu1.itop = R.itop;
         unsigned miss0 = dc_vu1_stats.dispatch_miss;
         if (dumpf && run == 0) { memcpy(&snap, &dc_vu1, sizeof snap); g_kh = 2166136261u; g_kq = g_kn = 0; }
@@ -377,6 +386,7 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[k], "-t")) trace = 1;
         else if (!strcmp(argv[k], "-V")) verbose_nan = atoi(argv[++k]);
         else if (!strcmp(argv[k], "-C")) n_cap_print = 1;
+        else if (!strcmp(argv[k], "-E")) ee_path = 1;
         else if (!strcmp(argv[k], "-L")) maxcyc = atol(argv[++k]);
         else if (!strcmp(argv[k], "-D")) { dumpf = fopen(argv[++k], "wb"); if (!dumpf) { perror(argv[k]); return 2; } }
         else if (!strcmp(argv[k], "-x")) { onlymode = argv[++k][0]; onlyseed = atoi(argv[k] + 1); }
