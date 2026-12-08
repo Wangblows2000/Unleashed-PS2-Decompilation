@@ -12,14 +12,21 @@
 
 - Session 5 cont. (2026-12-07/08): mw_vtables per family instance + shape filter (1,866 classes, 0 conflicts); MW 16-byte local alignment; -fno-weak decomp link (inline singleton merge = TMainTask root corruption); memory guard after two thrash freezes. Parallel workstreams (docs/WORKSTREAMS.md): VMU saves verified in flycast (A/B atomic, 0 lost in kill sweep, 2 VMUs, hot-plug); native PVR2 GS backend 12/12 pixel checks (standalone); VIF walker keeps state across packets (old dropped DIRECT payloads); DMA API (ch2 TA/VRAM, G2 AICA) 25/25 tests.
 
+- Session 5 (2026-12-08): b7-b10 integrated (soft-float ABI, EE division, wide indirect, GD-ROM DMA + DCZ1 PSDATA,
+  GS->PVR backend v2 + PVN1 native textures + DC button prompts, full DC AFS, AICA AST1 audio, Sofdec player, input
+  tests, final VU1 translator, COLD=1 code paging). Boot passes the TEMP heap budget stop (cfg 1 TEMP = PS2 size).
+
 ## Blockers to running the original game (measured)
 1. (solved) MWCC C++ ABI: tools/mwabi.py rewrite + recovered vtables. (solved) data symbols / code pointers: data window + fnptr patching.
 2. Sourceless code (asm fallbacks, Havok, SDK) is translated from the binary by mips2c/bin2asm on demand; ~63 units still fail (rare EE ops, varargs builtins).
 3. PS2 renderer: GS -> PVR backend and (if used) VU1 microprograms; IOP sound -> AICA. Threads/syscalls done.
-4. Memory: PS2 heaps ~22 MB vs 4 MiB currently available above the window on DC; code 3.8 MB.
+4. Memory: RAM32 dev mode holds the PS2 layout with COLD=1 (10.4 MB code paged). Stock 16 MiB needs demand-backed heap
+   pages (docs/MEMORY_FIT.md §11.5), gated on gameplay measurement.
+5. Next boot stop: pc=pr=0x10 in MAutoSave after an htop guard overwrite (b10).
 
 ## Outstanding
-- Movie player, AIX playback, Maple input mapping in game, VMU saves in game (backend verified), PS2 button graphics replacement (in progress).
+- In-game verification of audio, movies, input, VMU saves and button prompts (all integrated; boot not in game yet).
+- Dist size vs 700 MB with AST1 audio (build agent measuring).
 - Unknown formats: som, fco/fte, nep, mop, set, dat, spac.
 
 ## Known issues

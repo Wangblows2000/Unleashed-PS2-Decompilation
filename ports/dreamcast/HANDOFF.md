@@ -1,4 +1,4 @@
-# Handoff (2026-12-08, session 5)
+# Handoff (2026-12-08, session 5, 09:00)
 
 Repo: `/home/wobbles/Desktop/unleashedps2/repo`, branch `dreamcast-port` (pushed). Game data: `~/Desktop/game` (complete, read-only).
 Tools: KOS `/opt/toolchains` (`. env.sh`), flycast-headless `~/Downloads/saturncast-linux-x64/flycast/` (`tools/run_flycast.sh <gdi|elf> [fields]`),
@@ -9,8 +9,9 @@ PC ring dump when execution reaches pc < 0x1000. Forces the interpreter (timing 
 
 ## Build / boot
 ```
-. ./env.sh && tools/memguard.sh 3500 env MEMGUARD_EXCL=gamelink make -j8 gdi   # incremental; SQCHECK=1 adds dc_sqcheck.c
-RAM32=1 timeout 300 tools/run_flycast.sh build/gdi/disc.gdi 3000     # -> build/run/serial.txt
+. ./env.sh && tools/memguard.sh 3500 env MEMGUARD_EXCL=gamelink make -j4 gdi   # incremental; COLD=1 default; ADXFTRACE=1 logs AFS ids
+FLYCAST_FULLMMU=1 OUT=build/run_mmu RAM32=1 TMO=1500 WALL=1400 tools/run_flycast.sh build/gdi/disc.gdi 3600 "arch: exit return code"
+# COLD=1 boots need FLYCAST_FULLMMU=1 (real TLB misses; without it P0 code runs garbage). COLD=0: old budget layout.
 ```
 Build-stage timings are appended to `build/game/report.txt` (gamelink `stage ...` lines). No-change gamelink: 298 s -> ~105-125 s
 (nm cache, discovery cache, unit-class cache, content keys). argmask.py (66 s) reruns only when its inputs change; a changed
@@ -40,12 +41,14 @@ argmask.txt re-translates every asm unit (~60 s) but recompiles only units whose
   12. weak/COMDAT linkage merged same-named inline helpers across decomp TUs (8 different inline `inst()` singletons:
       0xD8640 wrote its mode id 0xC into TMainTask root[0] 0x877148 -> task walk 0xE48A0 ran through low memory)
       -> DECOMP_FLAGS += -fno-weak (66 multiply-defined weak symbols become TU-local).
-  CURRENT (2026-12-08 06:50): b7 committed (39511dd9): soft-float 64-bit ABI, f32 returns (fret.txt), EE division, family
-  index, wide indirect, 16 layout force_bin rows, GD-ROM DMA + DCZ1 PSDATA (build/psdata.bin stays raw), per-thread SIF RPC
-  + VMU, VU1 EE window = dc_vu1.mem, gamelink unit cache/object store. Boot (RAM32, default and FULLMMU): HEAP EXHAUSTED
-  TEMP 0x9AC0 (cfg 1 TEMP 0x30F780) -- budget stop, same as b4/b5. Heaps 0-10 must keep PS2 positions (b6 finding,
-  COMPATIBILITY.md): the way past the stop is COLD=1 (src/mem, DMA agent D step), not heap shrinking. b8 building:
-  src/pvr GS backend (PVRTEX=1) + AFS full (PVN1 native textures, DC button prompts, leaf-share, English language set).
+  CURRENT (2026-12-08 09:00): b10 committed (502bf82c): AICA audio (AST1 streams, SE banks), Sofdec player, input
+  tests, VU1 final translator (b9 f63552d6) with -ffp-contract=off, src/pvr TA pool, COLD=1 default (10.4 MB code paged
+  from COLD.BIN, DIRECT psmem keeps the PS2 heap extent). Boot (COLD=1, FULLMMU, RAM32; serial copy
+  build-snap/serial_b10_cold_mmu.txt): heap cfg 1 TEMP ~0xB1F780 = PS2 value, PAST the b4-b9 TEMP budget stop; then
+  FAULT pc=pr=0x10 '[kernel]' (MAutoSave, DMA agent saw it at field 924 on b5 objects) right after the htop guard
+  [8de30010,8dff0000) was overwritten (1.8 MB, no KOS heap growth) and an undelivered SIF DMA (dest IOP 0x146280).
+  Agents: dma = htop/layout side, vmu = SIF/save side. b11 building: SH-4 size patches (cmp32, named, argmask_proto,
+  argsp_native), gamelink nm memo, PVR RAM rule (ramplan stage, btn PAL8, 133 T8 forced VQ). Expect b11 boot = b10.
   Diagnostics: computed calls to SH-4 return addresses / bad addresses -> stub reports object, vtables (+0, +0x1C) and the
   TMainTask task tree (dc_mips_rt.c). Write-watch: write-guard core FLYCAST_WWATCH=<phys>; PS2 data window phys =
   0x0CF00000 + (addr - 0x600000); heap page i (addr >= 0xA00000) = 0x0D300000 + (i-1) MiB (page 0 = 0x0CF00000).
@@ -65,14 +68,10 @@ argmask.txt re-translates every asm unit (~60 s) but recompiles only units whose
 0. Machine limits (two swap-thrash freezes 2026-12-07/08): heavy jobs via tools/memguard.sh (dcport.slice 4.4 GB), whole-game
    links exclusive (auto lock), 2 emulators max. After a freeze: kill orphan scopes under dcport.slice, then resume agents.
 1. Workstreams: docs/WORKSTREAMS.md (register), docs/AGENT_RULES.md, docs/PERF.md. Integrate agent patches one batch per
-   build, each with a game boot (RAM32 default + FLYCAST_FULLMMU=1). Done through b7. Remaining order:
-   b8 src/pvr/integration.patch + assets/tools/integration_afs_full.patch (+ seed assets/converted/pvrtex/vq) ->
-   b9 src/aica/integration.patch, then src/movie/integration.patch, tools/input/integration.patch ->
-   b10 src/mem/integration.patch (COLD=1 + src/mem/pinned.txt; boot FULLMMU) + src/prof/patches/argsp_native.patch + VU1
-   translator (agent confirms tools/vu1c.py) + DMA memcpy sdk_map (0x67EB10/0x67EBC0) + src/mem/bss_trim.patch ->
-   later: tools/audit/patches/layout_check.patch (full decomp recompile; take with the next mwret.cc change),
-   assets/tools/release_profile.patch (make dist), assets/tools/gamelink_nm_memo.patch. Refresh build-snap/ after each
-   verified build.
+   build, each with a game boot (FULLMMU). Done through b10 (+ b11 building). Pending: ABI agent reclayout
+   (tools/audit/patches/mw_reclayout.patch, when reported), layout_check.patch (full decomp recompile), VU1
+   vu1use hot list -> coldsplit --keep (once VU1 programs run), PVR <= PS2 leaf form, SH-4 indirect-call target sets.
+   Refresh build-snap/ after each verified build.
 2. Continue fault-by-fault to the first GS frame (`build/run/last.png`).
 3. ABI classes still open (ABI agent quantifies): pass-through args lost by decomp/family signatures (e.g. w3_call1_return_arg
    0xE9C00 forwards a1), indirect jalr calls to wide-arg functions, decomp D_ data definitions shadowing original data.
