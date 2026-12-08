@@ -55,6 +55,7 @@
 #include "third_party/file_dctex.h"
 #include "pvr_ta.h"
 #include "gs_pvr_ext.h"
+#include "dc_vu1_ta.h"
 #include "pvr_hash.h"
 #include "pvrtex.h"
 #include "../dma/dc_dma.h"
@@ -1691,6 +1692,75 @@ static uint32_t packed_fast(const uint64_t *p, uint32_t ngroups) {
         }
     } else if (type == 4 && vn == 0) strip_open = 0;   /* new strip not started after all (header stays, harmless) */
     return done;
+}
+
+/* ---------------- VU1 direct TA path (dc_vu1_ta.h, docs/VU1.md "Direct TA path") ----------------
+ * A native VU1 kernel's GIF packet converted by the kernel straight into the TA pool.  begin does what
+ * dc_gs_gif_stream does at the tag and before the first vertex; the kernel writes the entries the parser would
+ * (fast path or generic path: the same words); end leaves the state the parser leaves.  Exact cases only, else 0
+ * before any state change the parser would not redo the same way (the packet then goes to the parser).
+ * Depth fit: the parser samples per vertex on its generic path and per run on its fast path; both end with the fit
+ * from the final extremes when that solve succeeds, and keep the earlier fit when it fails on the spread (monotonic:
+ * no intermediate solve can succeed either).  The one case the sampling order changes the result (an intermediate
+ * b > 0, final b <= 0) is left to the parser: the hazard test below, before any state change. */
+static uint64_t vu_t0;                              /* begin -> end: S.build_ns as dc_gs_gif_stream */
+int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
+    const uint32_t n = tag[0] & 0x7FFF, w1 = tag[1];
+    vu_t0 = timer_ns_gettime64();
+    /* one tag (EOP), PACKED, NREG 3 = ST RGBAQ XYZF2, PRE, triangle strip, >= 3 vertices; the parser between tags */
+    if (!GS_PVR_FAST || gif.left || n < 3 || !((tag[0] >> 15) & 1) || ((w1 >> 26) & 3) || (w1 >> 28) != 3 || (tag[2] & 0xFFF) != 0x412
+        || !((w1 >> 14) & 1) || ((w1 >> 15) & 7) != 4) return 0;
+    for (int l = 0; l < TA_NLISTS; l++) if (!ta_avail(l, 2 * n + 16)) return 0;   /* entries <= 1.5 n + 2, header */
+    if (k->npos) {   /* depth-fit samples: merge like packed_fast (strict compares from zc's extremes) */
+        float qlo = zc.n ? zc.qlo : 3.0e38f, zlo = zc.zlo, qhi = zc.n ? zc.qhi : -3.0e38f, zhi = zc.zhi;
+        if (k->qlo < qlo) { qlo = k->qlo; zlo = k->zlo; }
+        if (k->qhi > qhi) { qhi = k->qhi; zhi = k->zhi; }
+        k->qlo = qlo; k->zlo = zlo; k->qhi = qhi; k->zhi = zhi;
+        if (qlo <= qhi && (zc.n ? (qlo < zc.qlo || qhi > zc.qhi) : qlo < qhi)   /* zfit_batch would solve */
+            && !(qhi - qlo < 0.05f * qhi) && !((zhi - zlo) / (qhi - qlo) > 0.0f)) return 0;   /* ... and fail on b */
+    }
+    gs_write(0x00, (w1 >> 15) & 0x7FF);             /* the tag's PRIM (PRE) */
+    const int ds = dirty;
+    if (ds) { strip_end(); build_state(); }         /* the first vertex_kick */
+    if (!cur.ok) return 0;                          /* parser: off-target vertices (state already built: same) */
+    const int l = cur.list;
+    const int hdr = cur_seg >= 0 && seg_scn[cur_seg] == tg[cur.tgt].open && lserial[l] == cur.serial;
+    /* list_ready where the parser calls it: fast_ready at the first vertex (clean state, no header), else the first
+     * drawn vertex's strip_begin (state built at the packet); never fails here (room checked, seg_ensure succeeds) */
+    if (ds ? k->ndraw != 0 : !hdr) list_ready(0);
+    if (!ds && !ta_room(l)) ta_grow(l);              /* packed_fast at the first vertex */
+    k->d = ta_wp[l]; k->dend = ta_we[l];
+    k->kx = fk.kx; k->ky = fk.ky; k->ofx = fk.ofx; k->ofy = fk.ofy;
+    k->ua = fk.ua; k->ub = fk.ub; k->va = fk.va; k->vb = fk.vb;
+    { const float ua = fk.ua, ub = fk.ub, va = fk.va, vb = fk.vb, uf = fk.uf, vf = fk.vf; const uint32_t u = gs.u, v = gs.v;
+      k->fu0 = ua * ((float)(int32_t)u * uf) + ub; k->fv0 = va * ((float)(int32_t)v * vf) + vb; }   /* as PF_BODY mode 0 */
+    k->zsub = fk.zsub; k->zmul = fk.zmul; k->zadd = fk.zadd;
+    k->fogmask = fk.fogmask; k->rgbor = fk.rgbor; k->alut = fk.alut; k->c8 = c8lut; k->mode = (uint32_t)fk.mode;
+    k->nput = 0;
+    return 1;
+}
+uint32_t *gs_pvr_vu_grow(dc_vu1_ta_t *k) {
+    const int l = cur.list;
+    ta_commit(l, (uint32_t)(k->d - ta_wp[l]) / 8);
+    uint32_t *d = ta_grow(l);                       /* not NULL: begin checked the room */
+    k->d = d; k->dend = ta_we[l];
+    return d;
+}
+void gs_pvr_vu_end(dc_vu1_ta_t *k, const uint32_t *gif, uint32_t n) {
+    const int l = cur.list;
+    ta_commit(l, (uint32_t)(k->d - ta_wp[l]) / 8);
+    const uint32_t *w = gif + 12 * (n - 1);          /* last vertex: GS registers as the parser leaves them */
+    gs.s = u2f(w[0]); gs.t = u2f(w[1]); gs.q = u2f(w[2]);
+    gs.r = w[4] & 255; gs.g = w[5] & 255; gs.b = w[6] & 255; gs.a = w[7] & 255; gs.fog = (w[11] >> 4) & 255;
+    if (fk.mode == 2 && k->npos) zfit_batch(k->qlo, k->zlo, k->qhi, k->zhi);
+    S.verts += k->nput; S.fastv += n; S.prims += k->ntri; frame_prims += k->ntri;   /* fastv: every vertex of the packet */
+    vn = 3; vq_list = l;
+    if (k->pre == 3) { strip_open = 1; strip_last = k->last; vq_end = ta_cnt[l]; }   /* history: last 3 entries */
+    else {   /* unsent prefix = the last two GS vertices (vq[0] is never read by a strip: shifted out first) */
+        strip_open = 0; strip_last = NULL; vq_end = 0;
+        memcpy(&vq[0], &k->pfx[0][1], sizeof(pv_t)); memcpy(&vq[1], &k->pfx[0][1], sizeof(pv_t)); memcpy(&vq[2], &k->pfx[1][1], sizeof(pv_t));
+    }
+    S.build_ns += timer_ns_gettime64() - vu_t0;
 }
 
 static void gif_packed(unsigned reg, uint64_t d0, uint64_t d1) {

@@ -27,7 +27,10 @@
 #if __has_include("dc_vu1_ta.h")
 #define MV_TA 1
 #include "dc_vu1_ta.h"
+#endif
 #include "third_party/file_dctex.h"
+#if defined(MV_TA) || defined(MV_TEX)
+#define MV_TEXTURE 1
 #endif
 #ifndef MV_TA_RENDER
 #define MV_TA_RENDER 1
@@ -117,7 +120,7 @@ static void present(void) {
 extern uint64_t dc_vu1_prof_ns[4];    /* dc_vu1.c -DDC_VU1_PROF: native kernels, translated runs, UNPACK, GIF consumer */
 static uint64_t prof[2][4];
 #endif
-#ifdef MV_TA
+#ifdef MV_TEXTURE
 static dc_tex mv_tex; static fDtHeader mv_hdr __attribute__((aligned(32)));
 static void tex_init(void) {          /* 64x64 RGB565 checker with a colour ramp, twiddled into VRAM, bound at MV_TBP */
     static uint16_t img[64 * 64] __attribute__((aligned(32)));
@@ -170,6 +173,8 @@ int main(int argc, char **argv) {
     printf("MESHVIEW: start corpus %u meshes %u streams %u B, REPS %d\n", (unsigned)v.h->nmesh, (unsigned)v.h->nstream, (unsigned)v.h->total, REPS);
 #ifdef MV_TA
     dc_vu1_ta_on = 0;                 /* measurement: GIF packets to the capture sink */
+#endif
+#ifdef MV_TEXTURE
     tex_init();
 #endif
 

@@ -1,0 +1,59 @@
+/* VU1 direct TA path: interface between the native VU1 kernels (src/platform/dc_vu1_native.c) and the GS -> PVR
+ * backend (src/pvr/gs_pvr.c).  docs/VU1.md "Direct TA path".
+ *
+ * A native kernel writes the program's GIF packet (PACKED, PRE, triangle strip, NREG 3 = ST RGBAQ XYZF2) into VU
+ * memory and XGKICKs it: dc_gs_gif_stream parses it and converts each vertex into a TA vertex entry.  The direct path
+ * skips the parse: the kernel converts its own packet into the TA pool, with the parser's words and strip rules.
+ *   gs_pvr_vu_begin(tag, ...)  does what the parser does at the tag (PRIM write, draw state, list header) and fills
+ *                              the conversion constants; 0 = not taken (the kernel XGKICKs as before, nothing changed
+ *                              that the parser would not redo the same way);
+ *   the kernel                 writes the TA vertex entries (below), calling gs_pvr_vu_grow() at a pool chunk end;
+ *   gs_pvr_vu_end(...)         leaves the parser state the packet leaves (GS vertex registers, strip history, depth
+ *                              fit, counters).
+ * Exactness: the TA pool words, the GS state and the depth fit after the packet equal the parser's (fast path, or
+ * generic path for the vertices it takes): tests/vu1/meshview.c (MV_TA) compares the pool words of both paths.
+ * Both run in the caller's FPSCR (dc_vu1_caller_fp).
+ *
+ * Vertex entry (8 words) of GS vertex i (packet words w = ST S T Q -, RGBAQ R G B A, XYZF2 X Y Z F):
+ *   0 PVR_CMD_VERTEX (EOL patched on a strip's last entry), 1 x = ((float)(X & 0xFFFF) - ofx) * kx, 2 y (same),
+ *   3 z: mode 1/2 Q (ZMIN if !(Q > ZMIN)), mode 0 fmac(zf - zsub, zmul, zadd) (ZMIN if !(z > ZMIN)) with
+ *     zf = (float)(int32_t)((((F word 2) >> 4) & 0xFFFFFF) >> 1) * 2,
+ *   4 u: mode 1/2 fmac(ua, S * rq, ub), rq = recip_q(Q) (FSRRA(Q * Q), sign of Q, 0 if !(Q * Q > 0)); mode 0 fu0,
+ *   5 v (same with T, va, vb, fv0),
+ *   6 alut[A & 255] << 24 | rgbor | c8[R & 255] << 16 | c8[G & 255] << 8 | c8[B & 255],
+ *   7 ((255 - ((F word 3 >> 4) & 255)) << 24) & fogmask.
+ * Strip rules (vertex_kick type 4 from an empty history): pre = vertices of the open strip, capped at 3.  pre < 2:
+ * the vertex joins the strip prefix (ADC ignored).  ADC (F word 3 bit 15) with pre == 3: the previous entry gets EOL,
+ * the prefix becomes (copy of the previous vertex, this one), pre = 2.  ADC with pre == 2: prefix (a, b) -> (b, this).
+ * Drawn vertex with pre == 2: the two prefix vertices and this one go to the pool (a new strip), pre = 3; with
+ * pre == 3: this one goes to the pool.  Each drawn vertex is one triangle (ntri).  A prefix not followed by a drawn
+ * vertex is never written. */
+#ifndef DC_VU1_TA_H
+#define DC_VU1_TA_H
+#include <stdint.h>
+
+typedef struct dc_vu1_ta {
+    /* gs_pvr_vu_begin -> kernel */
+    uint32_t *d, *dend;              /* next TA entry / end of the list's current pool chunk */
+    float kx, ky, ofx, ofy;
+    float ua, ub, va, vb;            /* modes 1/2 */
+    float fu0, fv0;                  /* mode 0: u, v (packet without UV) */
+    float zsub, zmul, zadd;          /* mode 0 depth */
+    uint32_t fogmask, rgbor;
+    const uint8_t *alut, *c8;
+    uint32_t mode;                   /* 0 UV / untextured, 1 STQ, 2 STQ with depth-fit samples */
+    /* kernel -> gs_pvr_vu_begin: Q extremes of the packet (first vertex with the smallest / largest Q > 0, its
+     * zf), npos = vertices with Q > 0; ndraw = drawn vertices (index >= 2, ADC clear) */
+    float qlo, zlo, qhi, zhi;
+    uint32_t npos, ndraw;
+    /* kernel -> gs_pvr_vu_end */
+    uint32_t *last;                  /* pre == 3: the strip's last entry */
+    uint32_t pre, ntri, nput;        /* nput: entries written */
+    uint32_t pfx[2][8] __attribute__((aligned(32)));   /* pre == 2: the unsent prefix (entry words) */
+} dc_vu1_ta_t;
+
+/* gs_pvr.c */
+int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k);
+uint32_t *gs_pvr_vu_grow(dc_vu1_ta_t *k);           /* k->d == k->dend: entries so far committed, next chunk */
+void gs_pvr_vu_end(dc_vu1_ta_t *k, const uint32_t *gif, uint32_t n);   /* gif: first vertex qword of the packet */
+#endif

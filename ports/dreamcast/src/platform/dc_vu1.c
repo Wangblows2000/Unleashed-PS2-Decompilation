@@ -18,13 +18,16 @@ uint32_t dc_vu1_prog_calls[DC_VU1_MAXPROG];        /* chunk-function dispatches 
  * dc_vumem array (that strong alias then wins); once dc_ps2hw.c uses dc_vu_ee_ptr this is the only definition. */
 dc_vq_t dc_vu0_data[256] __attribute__((weak, aligned(16)));
 static uint32_t vu0_micro[0x1000 / 4], vu1_micro[0x4000 / 4];
+/* Native-kernel constant cache generation (dc_vu1.h): bumped by every change to VU1 state a kernel may cache (translated
+ * program runs, reset, EE access to VU1 data, UNPACK into the constant qwords). */
+uint32_t dc_vu1_kgen;
 uint32_t *dc_vu_ee_ptr(uint32_t ea) {
     uint32_t o = ea & 0xFFFCu;
     switch (o >> 12) {
     case 0x0: return &vu0_micro[o >> 2];
     case 0x4: return &dc_vu0_data[0].u[0] + ((o & 0xFFF) >> 2);
     case 0x8: case 0x9: case 0xA: case 0xB: return &vu1_micro[(o & 0x3FFF) >> 2];
-    case 0xC: case 0xD: case 0xE: case 0xF: return &dc_vu1.mem[0].u[0] + ((o & 0x3FFF) >> 2);
+    case 0xC: case 0xD: case 0xE: case 0xF: dc_vu1_kgen++; return &dc_vu1.mem[0].u[0] + ((o & 0x3FFF) >> 2);
     default: return NULL;
     }
 }
@@ -41,6 +44,7 @@ static uint16_t seg_at[2048];                         /* micro addr -> index int
 #define SEG_NONE 0xFFFFu
 
 int dc_vu1_native_on = 1;
+int dc_vu1_ta_on = 1;
 #if defined(DC_VU1_PROF) && defined(DC_VU_SH4)        /* tests/vu1 meshview_<n>p: ns per stage (adds two timer reads each) */
 #include <arch/timer.h>
 uint64_t dc_vu1_prof_ns[4];                           /* 0 native kernels, 1 translated program runs, 2 UNPACK, 3 GIF consumer */
@@ -71,6 +75,7 @@ void dc_vu1_init(void) {
     vif.cl = vif.wl = 1;
     memset(seg_at, 0xFF, sizeof(seg_at));
     dc_vu1.vf[0][3] = 1.0f;
+    dc_vu1_kgen++;
 }
 
 /* ---------------------------------------------------------------- program table */
@@ -164,6 +169,7 @@ void dc_vu1_run(uint32_t pc) {
     ctx_check();
     uint32_t fp = fpscr_enter();
     run_fpscr = fp; in_run = 1;
+    int tr = 0;                                       /* a translated chunk ran: bump dc_vu1_kgen before the next kernel / at the end */
     for (int guard = 0; guard < 1000000; guard++) {
         pc &= 0x7FF;                                  /* 11-bit micro PC (16 KiB micro memory) */
         uint16_t s = seg_at[pc];
@@ -181,6 +187,7 @@ void dc_vu1_run(uint32_t pc) {
         if (dc_vu1_native_on) {
             dc_vu1n_fn nf = nat_lookup(s);
             if (nf) {
+                if (tr) { dc_vu1_kgen++; tr = 0; }
                 PROF_T0();
                 int nr = nf(&dc_vu1, pc);
                 PROF_ADD(0);
@@ -189,6 +196,7 @@ void dc_vu1_run(uint32_t pc) {
             }
         }
 #endif
+        tr = 1;                                       /* a translated run may change any register or memory */
         PROF_T0();
         int rc = dc_vu1_progs[s].fn(&dc_vu1, pc);
         PROF_ADD(1);
@@ -196,6 +204,7 @@ void dc_vu1_run(uint32_t pc) {
         if (rc == -2) { dc_vu1_stats.dispatch_miss++; dc_vu1_stats.last_miss_key = dc_vu1_progs[s].key; dc_vu1_stats.last_miss_pc = dc_vu1.miss_pc; break; }
         pc = (uint32_t)rc;
     }
+    if (tr) dc_vu1_kgen++;
     in_run = 0;
     fpscr_leave(fp);
 }
@@ -226,6 +235,22 @@ static void gif_out(const uint64_t *p, uint32_t qwc) {
     dc_gif_stream(p, qwc);
 }
 
+/* fn(arg) in the caller's FPSCR, as the GIF consumer (the direct TA path, dc_vu1_native.c / dc_vu1_ta.h) */
+int dc_vu1_caller_fp(int (*fn)(void *), void *arg) {
+#ifdef DC_VU_SH4
+    if (in_run) {
+        uint32_t m; __asm__ volatile("sts fpscr,%0" : "=r"(m));
+        fpscr_leave(run_fpscr);
+        PROF_T0();
+        int r = fn(arg);
+        PROF_ADD(3);
+        fpscr_leave(m);
+        return r;
+    }
+#endif
+    return fn(arg);
+}
+
 void dc_vu1_xgkick(dc_vu1_t *v, uint32_t a) {
     uint32_t start = a & 0x3FF, total = 0, cur = start;
     dc_vu1_stats.xgkick++;
@@ -254,6 +279,12 @@ static void unpack(struct vifst *vs, dc_vq_t *mem, uint32_t amask, uint32_t code
     uint32_t nelem = vn + 1, bits = (32u >> vl) * nelem;
     if (vl == 3) { nelem = 4; bits = 16; }
     if (flg) addr = (addr + vs->tops_cur) & amask;
+    if (mem == dc_vu1.mem) {                      /* native-kernel constant cache: qwords 218-219, 730-731, 1016-1019 */
+        /* last qword written: addr + (n1 / wl) * cl + n1 % wl (CL > WL) <= addr + n1 * cl; else addr + n1 (no division;
+         * a wrap past 1023 counts as reaching 1016-1019) */
+        const uint32_t n1 = (num ? num : 256) - 1, last = addr + (cl > wl ? n1 * cl : n1);
+        if (last >= 218 && (addr <= 219 || (addr <= 731 && last >= 730) || last >= 1016)) dc_vu1_kgen++;
+    }
     if (!num) num = 256;
     dc_vu1_stats.unpack++;
     const uint8_t *src = (const uint8_t *)data;
