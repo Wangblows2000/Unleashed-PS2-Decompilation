@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Focused host tests for translator / linker ABI rules (docs/COMPATIBILITY.md rows). No game data needed except
 where noted (skipped when ~/Desktop/game is absent). Run: python3 tests/translator/test_rules.py"""
-import os, sys, struct, subprocess, tempfile, shutil
+import os, re, sys, struct, subprocess, tempfile, shutil
 
 PORT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(PORT, 'tools'))
@@ -244,6 +244,12 @@ with tempfile.TemporaryDirectory() as tmp:
 pb = os.path.join(gamelink.PORT, 'build', 'psdata.bin')
 if os.path.exists(pb):
     check('build/psdata.bin is the raw window', os.path.getsize(pb) == 0x9A6980 - 0x600000 and open(pb, 'rb').read(4) != b'DCZ1')
+
+# --- 10. rewritten decomp sources (build/game/hw, ti) are named per unit, never by basename: 2,815 basenames repeat
+# across src/ directories, and two units writing one file would compile each other's text ---
+gsrc = open(gamelink.__file__).read()
+check('gamelink hw/ti paths are per unit (rel + instance)', not re.search(r"OUT, '(?:hw|ti)', os\.path\.basename", gsrc)
+      and len(re.findall(r"OUT, '(?:hw|ti)', rel \+ tag", gsrc)) == 3)
 
 print(f'{len(FAILS)} failures')
 sys.exit(1 if FAILS else 0)

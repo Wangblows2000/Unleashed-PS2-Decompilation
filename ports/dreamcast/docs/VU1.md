@@ -84,6 +84,11 @@ Options with `--ftrv` (tests/vu1/ftrv_cov.py prints the coverage and rejection r
   - Reference cycle cap `-L` (default 2,000,000): random ILW data gives unmasked `0x8000|n` loop counts (~1M pairs);
     the old 400,000 cap left 5,451 of 13,620 cases uncompared. Capped cases are reported (`ref cap by mode`), never
     counted as passes.
+  - Result 2026-12-08 (in-tree vu1c.py, build-vu1/test_final.txt, whole suite 77 min): vu1_rt all passed; vu1diff 13,620
+    cases / 21,574 runs, **0 mismatching** (every field 0, no hazards); ref cap 4,261 runs (2,417 cases never compared at
+    run 0: R 1,798, Z 922, H 946, N 595 capped runs); not counted (documented): inf/NaN-operand runs 7,458, dead ACC at
+    program end 1,122, JR via entry-state VI 9; 95 dispatch misses where the reference leaves at the same pc.
+    `-E`: 2,043 cases / 3,460 runs, 0 mismatching (ref cap 675 runs, 363 cases never compared at run 0).
 - Trace a divergence: `make -f tests/vu1/Makefile trace ONLY=<chunk>`, `build-vu1/vu1diff_tr ... -u U -e E -x R3 -t`,
   `python3 tests/vu1/trcmp.py`.
 - Variants: `make -f tests/vu1/Makefile B=build-vu1/x VU1C_FLAGS="--ftrv --acc-cfg --ftrv-ext --ftrv-cache" all`.
@@ -130,8 +135,26 @@ cannot carry gameplay vertex rates: transform-heavy programs need a native SH-4/
 - Now vs b5 with b5's flags (-O2): +50,098 B (+2.0%, `tests/vu1/gen_cmp.py build-vu1/head/gen build-vu1/gen --objs
   build-vu1/sh4/hd build-vu1/sh4/fm`; fit 40 B per added entry label). `-ffp-contract=off` adds 46 KB (+1.8%) and 1.9%
   flycast time for results identical on flycast (its FMAC is not fused): kept for exactness until FMAC is checked on hardware.
-- -Os: -21.9% size, +13.5% time. Unit 0x74FB34 (8 chunks, 1,785 pairs, 128 KB at -O2, 92 KB at -Os) has no static
-  reference (program table or code): candidate for removal once a run-time counter shows it is never uploaded.
+- -Os: -21.9% size, +13.5% time. Unit 0x74FB34 (unit 214, 8 chunks, 1,785 pairs; 91,328 B at -O2 now, 128 KB in the b6
+  shape) has no static reference (program table or code): cold, and a removal candidate once VU1MPG traces never show it.
+
+## Hot/cold (COLD=1, docs/MEMORY_FIT.md)
+- The mem integration (src/mem/integration.patch, cold.ld rule) passes `--objdir build/obj/vu1` to coldsplit.py with no
+  VU1 keep list: all 247 function sections, 2,570,860 B (40 pages of 64 KiB), are cold. That matches boot today: the b9
+  boot uploads 4 programs (VIF1 `mpg 4`, 6,432 B) and runs none (`mscal 0`) before it stops.
+- Run context: VU1 programs run synchronously inside the VIF1 DMA kick (dc_ps2hw.c dma_run -> MSCAL -> dc_vu1_run) on the
+  kicking thread. The only hard-coded VIF1 kick in the game (sw D1_TADR 0x5377A0, sw D1_CHCR 0x537828, func_00537650) is
+  in neither the masked set nor the interrupt-handler closure of tests/mem/pinned.py, so a page fault there can block.
+  The pager restores the faulting context's FPSCR (VU RZ+DN mode survives a page-in).
+- Measure before pinning: build-vu1/vu1use.patch (dc_vu1.c/h) prints `VU1MPG vu1c_<key>` at each program's first upload
+  (`VU1MPG unknown key` = upload without a translation), `VU1USE vu1c_<key>` at its first dispatch, and one `VU1CTX` line
+  per distinct run context (thread, SR.IMASK, IRQ); tests build with `-DDC_VU1_NO_TRACE`.
+  `python3 tests/vu1/vu1_hot.py --loaded --keep build/vu1/hot.txt build/run/serial.txt ...` turns the farthest runs
+  into a coldsplit `--keep` list (section names `vu1c_<key>` match coldsplit's `.text.<name>` rule; no coldsplit change)
+  and prints resident/cold bytes. Exit 2 = a program ran where a fault cannot block (imask, IRQ, prio-1 intc thread):
+  then it must be pinned.
+- Layout: coldsplit keeps object order, and vu1c emits chunks in key order, so the 31 multi-chunk units span 72 pages
+  (47 if vu1c emitted in unit / EE-address order). That only costs first-use page-ins (~33 ms each), so it is not changed.
 - 41,778 pairs but 2,097 unique pair words; 45% of 16-pair windows recur in other chunks: shared-code extraction is the
   remaining large size lever (not implemented).
 
@@ -142,4 +165,5 @@ cannot carry gameplay vertex rates: transform-heavy programs need a native SH-4/
   objects depend on the generated file and dc_vu1_rt.h / dc_vu1.h) and link with `src/platform/dc_vu1.c`.
 - `dc_ps2hw.c`: `dc_vu1_init()` at startup / VIF1 FBRST reset; VIF1 codes through `dc_vu1_vifcode`; EE 0x1100xxxx through
   `dc_vu_ee_ptr` (dc_vumem.h); `dc_gif_stream` non-static.
-- Runtime diagnostics: `dc_vu1_stats` (mpg_unknown / dispatch_miss with last_unknown_key / last_miss_key / last_miss_pc).
+- Runtime diagnostics: `dc_vu1_stats` (mpg_unknown / dispatch_miss with last_unknown_key / last_miss_key / last_miss_pc);
+  with build-vu1/vu1use.patch also `progs_used`, `dc_vu1_prog_calls[]` and the VU1MPG / VU1USE / VU1CTX serial lines.

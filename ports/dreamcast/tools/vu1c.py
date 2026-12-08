@@ -10,9 +10,11 @@ returns  >=0 : absolute pc where control left the chunk (dispatcher continues th
 Pipeline model (see docs/VU1.md): one pair per cycle, no vf/vi interlock stalls (results appear immediately),
 MAC/clip flags resolved statically per reader to the latest writer completed >=4 cycles earlier (path-sensitive),
 Q/P immediate unless a path reads Q while a DIV/SQRT/RSQRT is in flight (software-pipelined loops): that chunk gets a
-cycle counter + pending-Q model.  Lower ops read pre-pair register state (ordering/snapshots).  4x4 MULA/MADDA/MADD
-chains become dc_ftrv() (SH-4 FTRV).  Output is deterministic.
-entries.txt (optional): lines "<chunkid> <abs entry pc>" adding MSCAL entry labels discovered at runtime (miss log).
+cycle counter + pending-Q model.  Lower ops read pre-pair register state (ordering/snapshots).  With --ftrv, 4x4
+MULA/MADDA/MADD chains become dc_ftrv() (SH-4 FTRV; inexact, off by default).  Output is deterministic.
+Entry labels: each chunk's own (0, branch targets, E+2, pc+2 after branches) plus static_entries() (cross-chunk
+targets; written to <out>/entries_static.txt); entries.txt (optional): "<chunkid> <abs entry pc>" lines from a runtime
+miss log (dc_vu1_stats.last_miss_key/last_miss_pc).
 """
 import argparse, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -22,6 +24,12 @@ from vu1flow import *
 LN = 'xyzw'
 VU0, MASK, PFX = False, '0x3FF', 'vu1c'   # --vu0: VU0 micro mode (data memory mask 0xFF, dc_vu0_data, vu0c_ prefix)
 TRACE = bool(os.environ.get('VU1C_TRACE'))
+PCM = 0x7FF              # micro PC mask: VU1 2048 pairs (VU0: 0x1FF)
+NO_FTRV = True           # default: scalar MULA/MADD chains (exact VU rounding); --ftrv: SH-4 FTRV (inexact, no gain measured)
+ACC_CFG = False          # --acc-cfg: ACC liveness on the chunk CFG (loops) instead of the linear scan
+FTRV_EXT = False         # --ftrv-ext: chains whose last lower writes V/M (emitted after the FTRV) or holding Q ops (no in-flight Q)
+XM_CACHE = False         # --ftrv-cache: keep XMTRX loaded across FTRV sites while the matrix registers are unchanged
+JR_ALL = False           # --jr-switch-all: every JR/JALR switches over all chunk labels (old, larger code)
 NOPP = decode_pair(0x8000033C, 0x000002FF)
 EFU = ('esadd', 'ersadd', 'eleng', 'erleng', 'eatanxy', 'eatanxz', 'esum', 'esqrt', 'ersqrt', 'ercpr', 'esin', 'eatan', 'eexp')
 UNSUP = ('rnext', 'rget', 'rinit', 'rxor', 'fseq', 'fsset', 'fsand', 'fsor', '?')
@@ -67,8 +75,13 @@ class Gen:
         s.id = cid; s.base = base; s.n = n; s.P = pairs
         s.F = Flow(pairs, n)
         s.labels = set(s.F.labels) | {e - base for e in entries if 0 <= e - base < n}
+        # JR/JALR in-chunk dispatch: the site's constant targets (jr_constants), else the chunk's BAL/JALR return
+        # labels (saved links); any other target leaves through the dispatcher and re-enters via the entry switch
+        s.jrc = {} if JR_ALL else jr_constants(pairs, n)
+        s.retl = {k + 2 for k in range(n) if pairs[k]['lo']['op'] in ('bal', 'jalr') and k + 2 < n}
         s.errors = []; s.stats = dict(ftrv=0, snap=0, dynq=0, swap=0)
         s.rm = {}
+        s.fsites = {}; s.mregs = set(); s.xmc = False
         s.analyse()
 
     # ------------------------------------------------------------ analysis
@@ -135,16 +148,52 @@ class Gen:
         return rd | wr, wr
 
     def acc_dead_after(s, k):
-        """ACC value dead if next ACC-touching op (linear scan) overwrites it fully, or program ends, before any read."""
-        for j in range(k, s.n + 3):
+        """ACC value dead if the next ACC-touching op (linear scan) overwrites it fully, or the program ends (E-bit +
+        delay slot), before any read.  ACC at a program end is dead: no MSCAL/MSCNT entry (0, E+2) reads ACC before
+        writing all lanes (checked: tests/vu1, docs/VU1.md).  Branches and running off the chunk: live."""
+        end = None
+        for j in range(k, len(s.P)):
             p = s.P[j]; u = p['up']
-            if u['op'] in ('madd', 'msub') and not u.get('acc'): return False
-            if u['op'] in ('madd', 'msub') and u.get('acc'): return False
-            if u['op'] in ('opmsub',): return False
+            if u['op'] in ('madd', 'msub', 'opmsub'): return False
             if u.get('acc') and u['op'] in ('mul', 'add', 'sub') and u['dest'] == 15: return True
-            if p['lo']['op'] in BR: return False
-            if p['e']: return True
-        return True
+            if j == end: return True
+            if j >= s.n or p['lo']['op'] in BR: return False
+            if p['e']: end = j + 1
+        return False
+
+    def acc_live(s):
+        """Backward per-lane ACC liveness over the chunk CFG (vu1flow successors; least fixpoint).  A lane is live if
+        MADD/MSUB/OPMSUB (any form) reads it before an ACC-form op writes it (MULA/ADDA/SUBA/MADDA/MSUBA/OPMULA, dest
+        lanes).  Unknown continuations (JR, control leaving the chunk, lookahead pairs) are live; the E-bit delay slot
+        followed by the program end is not (see acc_dead_after).  -> {(pair, ctx): live lane mask at entry}."""
+        if getattr(s, '_accl', None) is not None: return s._accl
+        def rd(p):
+            u = p['up']
+            return u['dest'] if u['op'] in ('madd', 'msub', 'opmsub') else 0
+        def kill(p):
+            u = p['up']
+            return u['dest'] if u.get('acc') and u['op'] in ('mul', 'add', 'sub', 'madd', 'msub', 'opmula') else 0
+        nodes = list(s.F.succ)
+        live = {k: (15 if k[0] >= s.n else 0) for k in nodes}
+        def out(k):
+            ss = s.F.succ[k]
+            if not ss: return 15
+            r = 0
+            for t in ss:
+                if t[0] == 'e': r |= rd(s.P[t[1]])
+                elif not 0 <= t[0] < s.n: return 15
+                else: r |= live.get(t, 15)
+            return r
+        changed = True
+        while changed:
+            changed = False
+            for k in nodes:
+                if k[0] >= s.n: continue
+                p = s.P[k[0]]
+                v = rd(p) | (out(k) & ~kill(p) & 15)
+                if v != live[k]: live[k] = v; changed = True
+        s._accl = live
+        return live
 
     # ------------------------------------------------------------ upper op
     def blk(s, decl, body):
@@ -300,13 +349,14 @@ class Gen:
             # nested braces: close each
         elif up_first: L += UP + LO
         else: s.stats['swap'] += 1; L += LO + UP
+        if s.xmc and ((uw | lw) & s.mregs or p['lo']['op'] == 'xgkick'): L.append('xmk_ = 0;')
         if s.dynq: L.append('cyc++;')
         if TRACE: L.append('VU_TR(%d);' % i)
         return L
 
     def ftrv_at(s, i):
         """Return dict(M,V,D) if pairs i..i+3 form a 4x4 transform chain safe to hoist, else None."""
-        if i + 3 >= s.n: return None
+        if i + 3 >= s.n or NO_FTRV: return None
         U = [s.P[i + k]['up'] for k in range(4)]
         want = [('mul', True, 'bcx'), ('madd', True, 'bcy'), ('madd', True, 'bcz'), ('madd', False, 'bcw')]
         for u, w in zip(U, want):
@@ -316,29 +366,50 @@ class Gen:
         if any(u['ft'] != V for u in U[:3]) or (U[3]['ft'] != V and not w1): return None
         M = [u['fs'] for u in U]; D = U[3]['fd']
         if D == 0: return None
+        late = False
         for k in range(4):
             p = s.P[i + k]
-            if p['e'] or p['i'] or p['lo']['op'] in BR or p['lo']['op'] in ('xgkick',) or (k and (i + k) in s.labels): return None
+            if p['e'] or p['i'] or p['lo']['op'] in BR or p['lo']['op'] in ('xgkick',): return None
             if (i + k) in s.macw: return None
             lr, lw = lo_rw(p['lo']) if p['lo']['op'] != 'loi' else (set(), set())
-            if lw & set(M + [V, D]): return None
+            if lw & set(M + [V, D]):
+                # last pair's lower overwriting V/M: the pair's upper still reads the old values (pre-pair state), so
+                # the chain is a pure transform of the old operands; emit that lower after the FTRV (it must not
+                # touch D, which the upper writes after the lower read it)
+                if not (FTRV_EXT and k == 3 and D not in lr and D not in lw): return None
+                late = True
             if k < 3 and D in lr: return None
-            if s.P[i + k]['lo']['op'] in QW or s.P[i + k]['lo']['op'] == 'waitq': return None
-        if not s.acc_dead_after(i + 4): return None
-        return dict(M=M, V=V, D=D, w1=w1)
+            if p['lo']['op'] in QW or p['lo']['op'] == 'waitq':
+                if not FTRV_EXT or s.dynq: return None     # immediate-Q model: no reader sees Q in flight
+        if not s.acc_dead_after(i + 4) and not (ACC_CFG and i + 4 < s.n and not s.acc_live().get((i + 4, -2), 15)): return None
+        return dict(M=M, V=V, D=D, w1=w1, late=late)
 
     def ftrv(s, i, f):
         L = []
-        for k in range(4):
-            p = s.P[i + k]
-            LO = s.lower(i + k, -2)
-            L += LO
+        nlo = 3 if f.get('late') else 4
+        for k in range(nlo):
+            L += s.lower(i + k, -2)
             if s.dynq: L.append('cyc++;')
         M = f['M']
         vv = 'vv_' if f['w1'] else 'f%d' % f['V']
         pre = 'float vv_[4] = { f%d[0], f%d[1], f%d[2], 1.0f }; ' % ((f['V'],) * 3) if f['w1'] else ''
-        L.append('{ float mt_[16] DC_VU_ALIGN = { %s }; %sdc_ftrv(mt_, %s, f%d); }' % (
-            ', '.join('f%d[%d]' % (r, c) for r in M for c in range(4)), pre, vv, f['D']))
+        mt = ', '.join('f%d[%d]' % (r, c) for r in M for c in range(4))
+        lwk = lambda k: lo_rw(s.P[i + k]['lo'])[1] if s.P[i + k]['lo']['op'] != 'loi' else set()
+        if XM_CACHE:
+            lw = set()
+            for k in range(nlo): lw |= lwk(k)
+            if lw & s.mregs: L.append('xmk_ = 0;')
+            key = (1 << 20) | M[0] | (M[1] << 5) | (M[2] << 10) | (M[3] << 15)
+            L.append('if (xmk_ != %d) { float mt_[16] DC_VU_ALIGN = { %s }; dc_xm_load(mt_); xmk_ = %d; }' % (key, mt, key))
+            L.append('{ %sdc_xm_ftrv(%s, f%d); }' % (pre, vv, f['D']))
+            if f['D'] in s.mregs: L.append('xmk_ = 0;')
+        else:
+            L.append('{ float mt_[16] DC_VU_ALIGN = { %s }; %sdc_ftrv(mt_, %s, f%d); }' % (mt, pre, vv, f['D']))
+        if nlo == 3:
+            L += s.lower(i + 3, -2)
+            if s.dynq: L.append('cyc++;')
+            if XM_CACHE and lwk(3) & s.mregs: L.append('xmk_ = 0;')
+            s.stats['ftrv_late'] = s.stats.get('ftrv_late', 0) + 1
         s.stats['ftrv'] += 1
         return L
 
@@ -360,14 +431,25 @@ class Gen:
             L.append('c = %s;' % cond)
         if op in ('bal', 'jalr'):
             if ft: L.append('vi[%d] = %d;' % (ft, s.base + i + 2))
-        if op in ('jr', 'jalr'): L.append('tgt = vi[%d];' % fs)
+        if op in ('jr', 'jalr'): L.append('tgt = vi[%d] & 0x%X;' % (fs, PCM))   # micro PC width (VU1 11 bits, VU0 9)
         if s.dynq: L.append('cyc++;')
         if TRACE: L.append('VU_TR(%d);' % i)
         L += s.pair(i + 1, i) if i + 1 < len(s.P) else []
         if op in ('jr', 'jalr'):
-            L.append('switch ((int)tgt - %d) {' % s.base)
-            for t in sorted(s.labels): L.append('case %d: goto L%d;' % (t, t))
-            L.append('default: if ((int)tgt >= %d && (int)tgt < %d) { v->miss_pc = tgt; rc = -2; } else rc = (int)tgt; goto out; }' % (s.base, s.base + s.n))
+            if JR_ALL:
+                L.append('switch ((int)tgt - %d) {' % s.base)
+                for t in sorted(s.labels): L.append('case %d: goto L%d;' % (t, t))
+                L.append('default: if ((int)tgt >= %d && (int)tgt < %d) { v->miss_pc = tgt; rc = -2; } else rc = (int)tgt; goto out; }' % (s.base, s.base + s.n))
+                return L
+            kt = s.jrc.get(i)
+            cand = s.retl if kt is None else {(t & PCM) - s.base for t in kt if s.base <= (t & PCM) < s.base + s.n}
+            cases = sorted(x for x in cand if x in s.labels)
+            if cases:
+                L.append('switch ((int)tgt - %d) {' % s.base)
+                for t in cases: L.append('case %d: goto L%d;' % (t, t))
+                L.append('default: rc = (int)tgt; goto out; }')
+            else:
+                L.append('rc = (int)tgt; goto out;')
             return L
         t = i + 1 + l['imm']
         if op in COND:
@@ -376,14 +458,26 @@ class Gen:
             L.append(s.goto_t(t, None))
         return L
 
+    def ftrv_plan(s):
+        """FTRV chain sites in emission order (function() walks pairs: a chain consumes 4) and their matrix registers."""
+        s.fsites = {}; i = 0
+        while i < s.n:
+            f = s.ftrv_at(i)
+            if f: s.fsites[i] = f; i += 4
+            else: i += 1
+        s.mregs = set(r for f in s.fsites.values() for r in f['M'])
+        s.xmc = XM_CACHE and bool(s.fsites)
+
     def function(s):
         n = s.n; base = s.base
+        s.ftrv_plan()
         used, written = s.used_regs()
         out = []
         out.append('int %s_%s(dc_vu1_t *v, uint32_t pc) {' % (PFX, s.id))
         out.append('  dc_vq_t *m = %s; uint32_t vi[16], clip = v->clip, tgt = 0; float acc[4], q = v->q, p = v->p, ii = v->i;' % ('dc_vu0_data' if VU0 else 'v->mem'))
         out.append('  int rc = -1; int c = 0; (void)c; (void)m; (void)tgt; (void)p; (void)ii; (void)q; (void)clip; (void)acc;')
         if s.dynq: out.append('  int cyc = 0; float qp = 0; int qt = 0x7FFFFFFF;')
+        if s.xmc: out.append('  int xmk_ = 0;   /* matrix registers currently in XMTRX (0: none) */')
         out.append('  for (int k_ = 0; k_ < 16; k_++) vi[k_] = v->vi[k_];')
         out.append('  for (int k_ = 0; k_ < 4; k_++) acc[k_] = v->acc[k_];')
         for r in sorted(used):
@@ -398,19 +492,27 @@ class Gen:
         while i < n:
             if i in s.labels: out.append('L%d:;' % i)
             p = s.P[i]; l = p['lo']
-            f = s.ftrv_at(i)
+            f = s.fsites.get(i)
             if f:
                 out += ['  ' + x for x in s.ftrv(i, f)]
+                inner = [i + k for k in (1, 2, 3) if i + k in s.labels]
+                if inner:                    # entry inside the chain: scalar tail for that path only
+                    out.append('  goto L%d_x;' % i)
+                    for j in range(inner[0], i + 4):
+                        if j in s.labels: out.append('L%d:;' % j)
+                        out += ['  ' + x for x in s.pair(j, -2)]
+                    out.append('L%d_x:;' % i)
                 i += 4
                 if i >= n: out.append('  rc = %d; goto out;' % (base + n))
                 continue
             if l['op'] in BR:
                 out += ['  ' + x for x in s.upper(i)]
+                if s.xmc and up_rw(p['up'])[1] & s.mregs: out.append('  xmk_ = 0;')
                 out += ['  ' + x for x in s.branch(i)]
             elif p['e']:
                 out += ['  ' + x for x in s.pair(i, -2)]
                 out += ['  ' + x for x in s.pair(i + 1, 'e')]
-                out.append('  v->tpc = %d; rc = -1; goto out;' % (base + i + 2))
+                out.append('  v->tpc = %d; rc = -1; goto out;' % ((base + i + 2) & PCM))
             else:
                 out += ['  ' + x for x in s.pair(i, -2)]
                 if i + 1 == n: out.append('  rc = %d; goto out;' % (base + n))
@@ -427,6 +529,106 @@ class Gen:
         return out
 
 
+def jr_constants(P, n):
+    """Forward constant propagation of VI registers over one chunk's CFG (vu1flow.Flow).  -> ({pair index of each
+    JR/JALR: set of constant targets or None (= unknown: value from memory/entry)})."""
+    F = Flow(P, n)
+    TOP = None
+    def xfer(st, i):
+        l = P[i]['lo']; op = l['op']
+        if P[i]['i']: return st
+        w = None; val = TOP
+        if op in ('iaddiu', 'iaddi', 'isubiu'):
+            w = l['ft']; src = {0} if l['fs'] == 0 else st.get(l['fs'], TOP)
+            if src is not TOP:
+                k = -l['imm'] if op == 'isubiu' else l['imm']
+                val = frozenset((x + k) & 0xFFFF for x in src)
+        elif op in ('bal', 'jalr'): w = l['ft']; val = frozenset({i + 2})
+        elif op in ('iadd', 'isub', 'iand', 'ior'): w = l['fd']
+        elif op in ('ilw', 'ilwr', 'mtir', 'xtop', 'xitop', 'fmand', 'fmor', 'fmeq', 'fcget'): w = l['ft']
+        elif op in ('fcand', 'fceq', 'fcor'): w = 1
+        elif op in ('lqi', 'lqd'): w = l['fs']
+        elif op in ('sqi', 'sqd'): w = l['ft']
+        if not w: return st
+        st = dict(st); st[w] = val
+        return st
+    def join(a, b):
+        out = {}
+        for r in set(a) | set(b):
+            x, y = a.get(r, TOP), b.get(r, TOP)
+            out[r] = TOP if x is TOP or y is TOP or len(x | y) > 16 else x | y
+        return out
+    IN = {(0, -2): {}}
+    work = [(0, -2)]
+    while work:
+        nd = work.pop()
+        st = xfer(IN[nd], nd[0])
+        for s2 in F.succ.get(nd, []):
+            if s2[0] == 'e' or not 0 <= s2[0] < len(P): continue
+            new = join(IN[s2], st) if s2 in IN else st
+            if s2 not in IN or new != IN[s2]: IN[s2] = new; work.append(s2)
+    res = {}
+    for nd, st in IN.items():
+        i = nd[0]
+        if i < n and P[i]['lo']['op'] in ('jr', 'jalr') and not P[i]['i']:
+            v = st.get(P[i]['lo']['fs'], TOP) if P[i]['lo']['fs'] else frozenset({0})
+            if v is TOP or res.get(i, 0) is TOP: res[i] = TOP
+            else: res[i] = (res.get(i) or frozenset()) | v
+    return res
+
+
+def static_entries(chunks):
+    """Entry labels a chunk needs beyond its own flow labels, from the instruction words alone.  Control can arrive
+    from another chunk (any non-overlapping chunk may be resident next to it at run time) or from the VIF:
+      - MSCAL entry 0 (the only MSCAL the game emits: func_00537EA0 and the static init packet at 0x74F9E0);
+      - targets that leave the chunk that computes them: branch targets, conditional fall-through and BAL/JALR
+        return address (pc+2), E-bit+2 (MSCNT/TPC continuation), the chunk end when control can run off it;
+      - JR/JALR targets known by VI constant propagation (jr_constants; inside the chunk: own label).  JR targets
+        reloaded from VU memory (ILW) are saved BAL/JALR links (pc+2, covered); other unknown targets are reported.
+    A cross-chunk target of chunk A becomes a label of every chunk B covering it whose range does not overlap A.
+    -> ({chunk id: set(local index)}, [unknown JR sites])"""
+    own = {}; cross = []; unknown = []
+    rng = {c['id']: (c['addr'], c['addr'] + c['num']) for c in chunks}
+    for c in chunks:
+        base, n = c['addr'], c['num']
+        P = [decode_pair(c['words'][2 * k], c['words'][2 * k + 1]) for k in range(n)] + [NOPP] * 3
+        tg = set()
+        last = P[n - 1]['lo']['op']; prev = P[n - 2]['lo']['op'] if n > 1 else 'nop'
+        if not (n > 1 and (P[n - 2]['e'] or prev in ('b', 'jr'))) and last not in ('b', 'jr', 'bal', 'jalr'): tg.add(base + n)
+        for i in range(n):
+            p = P[i]; l = p['lo']
+            if p['e']: tg.add(base + i + 2)
+            if p['i']: continue
+            if l['op'] in BR and l['op'] not in ('jr', 'jalr'): tg.add((base + i + 1 + l['imm']) & PCM)
+            if l['op'] in COND or l['op'] in ('bal', 'jalr'): tg.add(base + i + 2)
+        for i, v in jr_constants(P, n).items():
+            if v is None: unknown.append((c['id'], base + i)); continue
+            for t in v:
+                t &= PCM
+                if base <= t < base + n: own.setdefault(c['id'], set()).add(t - base)
+                else: tg.add(t)
+        tg.add(0) if base == 0 else None
+        cross += [(t, c['id']) for t in tg if not base <= t < base + n]
+    out = {cid: set(v) for cid, v in own.items()}
+    for t, src in set(cross):
+        a0, a1 = rng[src]
+        for c in chunks:
+            b0, b1 = rng[c['id']]
+            if b0 <= t < b1 and (b1 <= a0 or a1 <= b0): out.setdefault(c['id'], set()).add(t - b0)
+    for c in chunks:
+        if c['addr'] == 0: out.setdefault(c['id'], set()).add(0)
+    return out, unknown
+
+
+def write_if_changed(path, text):
+    """Keep the old file (and its mtime) when the content is unchanged: objects compiled from it stay up to date."""
+    try:
+        if open(path).read() == text: return
+    except OSError:
+        pass
+    open(path, 'w').write(text)
+
+
 def main():
     ap = argparse.ArgumentParser()
     here = os.path.dirname(os.path.abspath(__file__))
@@ -436,9 +638,20 @@ def main():
     ap.add_argument('--files', type=int, default=8)
     ap.add_argument('--only', default=None, help='comma list of chunk id prefixes (tests)')
     ap.add_argument('--vu0', action='store_true', help='VU0 micro mode: 4 KiB data memory dc_vu0_data, no XGKICK')
+    ap.add_argument('--ftrv', action='store_true', help='SH-4 FTRV for MULAx..MADDw chains (FTRV precision != VU rounding; '
+                    'flycast: no speed gain, docs/VU1.md)')
+    ap.add_argument('--no-ftrv', action='store_true', help='scalar chains (the default)')
+    ap.add_argument('--ftrv-ext', action='store_true', help='FTRV also for chains with a late V/M load or Q ops')
+    ap.add_argument('--acc-cfg', action='store_true', help='ACC liveness over the CFG for FTRV chains (loops)')
+    ap.add_argument('--ftrv-cache', action='store_true', help='skip mat_load while XMTRX already holds the matrix registers')
+    ap.add_argument('--jr-switch-all', action='store_true', help='JR/JALR switch over every chunk label (pre-2026-12-08 code shape)')
+    ap.add_argument('--no-static-entries', action='store_true', help='labels from each chunk alone (no cross-chunk entry analysis)')
     a = ap.parse_args()
-    global VU0, MASK, PFX
-    if a.vu0: VU0, MASK, PFX = True, '0xFF', 'vu0c'
+    global VU0, MASK, PFX, NO_FTRV, XM_CACHE, ACC_CFG, FTRV_EXT, JR_ALL
+    NO_FTRV = a.no_ftrv or not a.ftrv; XM_CACHE = a.ftrv_cache; ACC_CFG = a.acc_cfg; FTRV_EXT = a.ftrv_ext
+    JR_ALL = a.jr_switch_all
+    global PCM
+    if a.vu0: VU0, MASK, PFX, PCM = True, '0xFF', 'vu0c', 0x1FF
     J = json.load(open(a.chunks))
     extra = {}
     if a.entries and os.path.exists(a.entries):
@@ -446,10 +659,16 @@ def main():
             t = ln.split()
             if len(t) == 2: extra.setdefault(t[0], set()).add(int(t[1], 0))
     byid = {c['id']: c for c in J['chunks']}
+    stat, unk = static_entries(J['chunks']) if not a.no_static_entries else ({}, [])
+    for cid, e in stat.items(): extra.setdefault(cid, set()).update(byid[cid]['addr'] + x for x in e)
     ctx = {}   # chunk id -> unit chunk ids (for delay-slot lookahead / cross-chunk context)
     for u in J['units']:
         for cid in u: ctx.setdefault(cid, u)
     os.makedirs(a.out, exist_ok=True)
+    with open(os.path.join(a.out, 'entries_static.txt'), 'w') as ef:
+        for cid, pc in unk: ef.write('# %s JR at %d: target from memory/entry state (saved link)\n' % (cid, pc))
+        for cid in sorted(stat):
+            for x in sorted(stat[cid]): ef.write('%s %d\n' % (cid, byid[cid]['addr'] + x))
     bodies = []; table = []; tot = dict(ftrv=0, snap=0, dynq=0, swap=0, errors=0)
     sel = a.only.split(',') if a.only else None
     for cid in sorted(byid):
@@ -473,11 +692,11 @@ def main():
     per = (len(bodies) + a.files - 1) // a.files
     for f in range(a.files):
         chunk = bodies[f * per:(f + 1) * per]
-        if chunk: open(os.path.join(a.out, '%s_gen_%02d.c' % (U, f)), 'w').write(hdr + '\n'.join(chunk) + '\n')
+        if chunk: write_if_changed(os.path.join(a.out, '%s_gen_%02d.c' % (U, f)), hdr + '\n'.join(chunk) + '\n')
     t = hdr + ''.join('int %s_%s(dc_vu1_t *v, uint32_t pc);\n' % (PFX, c) for c, _, _ in table)
     t += 'const dc_vu1_prog_t dc_%s_progs[] = {\n' % U + ''.join('  { 0x%sU, %d, %d, %s_%s },\n' % (c, b, n, PFX, c) for c, b, n in table) + '};\n'
     t += 'const unsigned dc_%s_nprogs = %d;\n' % (U, len(table))
-    open(os.path.join(a.out, '%s_gen_tab.c' % U), 'w').write(t)
+    write_if_changed(os.path.join(a.out, '%s_gen_tab.c' % U), t)
     sys.stderr.write('chunks %d  %s\n' % (len(table), tot))
 
 

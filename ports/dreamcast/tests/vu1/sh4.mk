@@ -12,7 +12,7 @@ B     ?= build-vu1
 S     := $(B)/sh4
 REPS  ?= 5
 GEN   := $(foreach i,00 01 02 03 04 05 06 07,vu1_gen_$(i)) vu1_gen_tab
-SCFL  = $(KOS_CFLAGS) -g0 -Isrc/platform -Itests/vu1
+SCFL  = $(KOS_CFLAGS) -g0 -DDC_VU1_NO_TRACE -Isrc/platform -Itests/vu1
 
 VARS := O2 Os fm f xe x hd
 all: $(foreach v,O2 Os fm f xe x,$(S)/vu1bench_$(v).elf)

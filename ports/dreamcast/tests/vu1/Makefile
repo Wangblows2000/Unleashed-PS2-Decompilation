@@ -7,7 +7,7 @@ CC     ?= gcc
 GENN   ?= 8
 ENTRIES ?= $(wildcard $(B)/entries.txt)
 VU1C_FLAGS ?=
-CFL    := -O1 -g0 -ffp-contract=off -frounding-math -fno-strict-aliasing -w -Isrc/platform -Itests/vu1
+CFL    := -O1 -g0 -ffp-contract=off -frounding-math -fno-strict-aliasing -w -DDC_VU1_NO_TRACE -Isrc/platform -Itests/vu1
 GENC   := $(foreach i,00 01 02 03 04 05 06 07,$(B)/gen/vu1_gen_$(i).c) $(B)/gen/vu1_gen_tab.c
 GENO   := $(patsubst $(B)/gen/%.c,$(B)/obj/%.o,$(GENC))
 ARGS   ?= -s 8 -r 3 -v 20
