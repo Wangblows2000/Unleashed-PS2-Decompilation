@@ -11,8 +11,8 @@
  *  0x1100xxxx  VU0/VU1 micro and data memory: plain memory (written by VIF UNPACK/MPG or directly).
  *  0x1200xxxx  GS privileged registers (PMODE, DISPFB, CSR, IMR...): shadow; CSR.FIELD follows the DC vblank.
  *
- * The packet consumers currently collect statistics (dc_ps2hw_report) while the GS -> PowerVR2 backend is
- * brought up; see docs/COMPATIBILITY.md. */
+ * VIF streams keep command state across DMA packets (TTE tag VIFcodes, split payloads); see vif_stream().
+ * Transfer accounting (bytes / synchronous time per channel) is in dc_ps2hw_report(); docs/DMA.md. */
 #include <stdint.h>
 void dc_ps2k_dmac_complete(int channel);
 #include <stdio.h>
@@ -30,105 +30,165 @@ static uint64_t timer_t0[4];                             /* per-timer count orig
 
 #define R10(a) hw10[((a) & 0xFFFF) >> 2]
 
-/* ---------------- statistics (until the PVR backend consumes these) ---------------- */
+/* ---------------- statistics ---------------- */
 static struct {
     unsigned kicks[10], tags, tag_id[8], vif[0x80], vif_bytes_unpack, mpg_bytes, direct_qw, gif_tags, gif_mode[4],
-             gif_qw, prim[8], regs[0x64], image_qw, bad;
+             gif_qw, prim[8], regs[0x64], image_qw, bad, split[2], staged_words;
+    uint32_t bytes[10];       /* bytes moved per channel (tag data, not the tags) */
+    uint64_t ns[10];          /* SH-4 time inside the channel's synchronous transfer (consumers included) */
 } st;
 
 void dc_ps2hw_report(void) {
-    printf("HW: kicks vif1 %u gif %u | dmatags %u (cnt %u next %u ref %u call %u ret %u end %u) | vif unpack %u "
-           "(%u B) mscal %u mscnt %u mpg %u (%u B) direct %u (%u qw) | bad %u\n",
-           st.kicks[1], st.kicks[2], st.tags, st.tag_id[1], st.tag_id[2], st.tag_id[3] + st.tag_id[4], st.tag_id[5],
+    printf("HW: kicks vif0 %u vif1 %u gif %u | dmatags %u (cnt %u next %u ref %u call %u ret %u end %u) | vif unpack %u "
+           "(%u B) mscal %u mscnt %u mpg %u (%u B) direct %u (%u qw) | split vif0 %u vif1 %u (%u words staged) | bad %u\n",
+           st.kicks[0], st.kicks[1], st.kicks[2], st.tags, st.tag_id[1], st.tag_id[2], st.tag_id[3] + st.tag_id[4], st.tag_id[5],
            st.tag_id[6], st.tag_id[7], st.vif[0x60], st.vif_bytes_unpack, st.vif[0x14] + st.vif[0x15], st.vif[0x17],
-           st.vif[0x4A], st.mpg_bytes, st.vif[0x50] + st.vif[0x51], st.direct_qw, st.bad);
+           st.vif[0x4A], st.mpg_bytes, st.vif[0x50] + st.vif[0x51], st.direct_qw, st.split[0], st.split[1], st.staged_words, st.bad);
+    printf("HW: dma bytes vif0 %lu vif1 %lu gif %lu | sync time us vif0 %lu vif1 %lu gif %lu\n",
+           (unsigned long)st.bytes[0], (unsigned long)st.bytes[1], (unsigned long)st.bytes[2],
+           (unsigned long)(st.ns[0] / 1000), (unsigned long)(st.ns[1] / 1000), (unsigned long)(st.ns[2] / 1000));
     { extern volatile uint32_t dc_hwtrap_count; printf("HW: trapped pointer accesses %u\n", (unsigned)dc_hwtrap_count); }
     dc_gs_pvr_report();
+}
+/* First kicks, then at most every DC_PS2HW_REPORT_MS: a report is ~600 bytes of polled serial output (tens of ms on
+ * a 115200-baud console), so a per-N-kicks report scaled its cost with the frame rate (docs/DMA.md). */
+#ifndef DC_PS2HW_REPORT_MS
+#define DC_PS2HW_REPORT_MS 10000u
+#endif
+static void maybe_report(void) {
+    static uint64_t last_ms;
+    unsigned k = st.kicks[0] + st.kicks[1] + st.kicks[2];
+    uint64_t now = timer_ms_gettime64();
+    if (k <= 4 || now - last_ms >= DC_PS2HW_REPORT_MS) { last_ms = now; dc_ps2hw_report(); }
 }
 
 /* ---------------- GIF (PATH1/2/3 packets) ---------------- */
 /* Parsing and rendering live in dc_gs_pvr.c (GS -> PowerVR2); any path (DMA ch1 DIRECT, ch2, GIF FIFO, VU1 XGKICK) calls this. */
 void dc_gif_stream(const uint64_t *p, uint32_t qwc) { dc_gs_gif_stream(p, qwc); }   /* also VU1 XGKICK (dc_vu1.c) */
 
-/* ---------------- VIF1 ---------------- */
-static uint32_t vif1_num_left;   /* reserved for packets split across DMA tags (not needed yet: tags align) */
-/* Consume `nwords` 32-bit words of VIF1 stream. */
-static void dc_vif1_stream(const uint32_t *w, uint32_t nwords) {
-    (void)vif1_num_left;
+/* ---------------- VIF0 / VIF1 streams ---------------- */
+/* The VIF sees one continuous word stream per channel; DMA packets (and FIFO qwords) are pieces of it. A VIFcode's
+ * data may therefore continue in the next packet: with CHCR.TTE the tag's upper 64 bits carry VIFcodes (typically
+ * STCYCL + UNPACK/DIRECT) whose data is the tag's packet (ref addr / cnt payload), and large UNPACK/MPG payloads may be
+ * split across tags. State is kept per VIF:
+ *  - DIRECT/DIRECTHL (VIF1): the remaining qword count is forwarded to the GIF packet by packet (dc_gs_gif_stream is
+ *    itself stateful), no copy;
+ *  - UNPACK/MPG/STMASK/STROW/STCOL: the consumer (dc_vu1.c) needs the whole payload at once; it gets a pointer into
+ *    the packet when the payload is contiguous (normal case, no copy) and a staging copy only when it is split. */
+typedef int (*vif_handler_t)(uint32_t code, const uint32_t *data, uint32_t avail);
+typedef struct {
+    uint32_t code, need, got;        /* pending command: data words needed / collected in buf */
+    uint32_t direct;                 /* VIF1 DIRECT qwords still owed to the GIF */
+    uint32_t cl, wl;                 /* STCYCL (snooped: UNPACK source length in fill mode) */
+    uint32_t buf[1024] __attribute__((aligned(16)));   /* largest payload: UNPACK 256 x V4-32 = 1024 words */
+} vif_state_t;
+static vif_state_t vifs[2] = { { .cl = 1, .wl = 1 }, { .cl = 1, .wl = 1 } };
+
+extern int dc_vu0_vifcode(uint32_t code, const uint32_t *data, uint32_t avail);
+static int vu1_vifcode(uint32_t code, const uint32_t *data, uint32_t avail) {
+    static int vu1_ready;
+    if (!vu1_ready) { dc_vu1_init(); vu1_ready = 1; }
+    return dc_vu1_vifcode(code, data, avail);
+}
+
+/* Data words that follow a VIFcode (DIRECT excluded: streamed). Same lengths as dc_vu1.c consumes. */
+static uint32_t vif_payload_words(const vif_state_t *s, uint32_t code) {
+    uint32_t cmd = (code >> 24) & 0x7F, num = (code >> 16) & 0xFF;
+    if (cmd >= 0x60) {
+        uint32_t vl = cmd & 3, vn = (cmd >> 2) & 3, n = num ? num : 256, cl = s->cl, wl = s->wl ? s->wl : 1;
+        uint32_t bits = vl == 3 ? 16 : (32u >> vl) * (vn + 1), reads = n;
+        if (cl < wl) reads = (n / wl) * cl + ((n % wl) < cl ? (n % wl) : cl);
+        return (reads * bits + 31) / 32;
+    }
+    switch (cmd) {
+    case 0x20: return 1;                                   /* STMASK */
+    case 0x30: case 0x31: return 4;                        /* STROW, STCOL */
+    case 0x4A: return (num ? num : 256) * 2;               /* MPG */
+    default: return 0;
+    }
+}
+
+static void vif_dispatch(int unit, uint32_t code, const uint32_t *data, uint32_t words) {
+    uint32_t cmd = (code >> 24) & 0x7F;
+    int n = unit ? vu1_vifcode(code, data, words) : dc_vu0_vifcode(code, data, words);
+    if (n < 0 && cmd != 0x00) {                            /* not a VIF code (NOP is valid) */
+        st.bad++;
+        if (st.bad <= 8) printf("VIF%d: unhandled code %08lx\n", unit, (unsigned long)code);
+    }
+    if (cmd == 0x4A) st.mpg_bytes += words * 4;
+    else if (cmd >= 0x60) st.vif_bytes_unpack += words * 4;
+}
+
+static void vif_stream(int unit, const uint32_t *w, uint32_t nwords) {
+    vif_state_t *s = &vifs[unit];
     while (nwords) {
-        uint32_t code = *w++, cmd = (code >> 24) & 0x7F, num = (code >> 16) & 0xFF, imm = code & 0xFFFF; nwords--;
-        st.vif[cmd >= 0x60 ? 0x60 : cmd]++;
-        if (cmd != 0x00 && cmd != 0x50 && cmd != 0x51) {   /* VIF1 registers, UNPACK, MPG, MSCAL*: VU1 runtime (dc_vu1.c) */
-            static int vu1_ready;
-            if (!vu1_ready) { dc_vu1_init(); vu1_ready = 1; }
-            int n = dc_vu1_vifcode(code, w, nwords);
-            if (n >= 0) {
-                if (cmd == 0x4A) st.mpg_bytes += (uint32_t)n * 4;
-                else if (cmd >= 0x60) st.vif_bytes_unpack += (uint32_t)n * 4;
-                if ((uint32_t)n > nwords) n = (int)nwords;
-                w += n; nwords -= (uint32_t)n;
-                continue;
-            }
-        }
-        if (cmd == 0x20) { w++; nwords--; }                                   /* STMASK + 1 word */
-        else if (cmd == 0x30 || cmd == 0x31) { w += 4; nwords -= 4; }         /* STROW/STCOL + 4 words */
-        else if (cmd == 0x4A) {                                               /* MPG: num*2 words microcode */
-            uint32_t n = (num ? num : 256) * 2; st.mpg_bytes += n * 4;
-            memcpy(dc_vumem + 0x8000 + ((imm * 8) & 0x3FFF), w, n * 4 > 0x4000 ? 0x4000 : n * 4);
-            w += n; nwords -= n;
-        } else if (cmd == 0x50 || cmd == 0x51) {                              /* DIRECT/DIRECTHL: imm qwords to GIF */
-            uint32_t q = imm ? imm : 65536;
-            while (((uintptr_t)w & 15) && nwords) { w++; nwords--; }          /* data is qword aligned */
-            if (q * 4 > nwords) q = nwords / 4;
+        if (s->direct) {                                   /* DIRECT payload: whole qwords to the GIF */
+            uint32_t q = nwords / 4;
+            if (!q) { st.bad++; return; }                  /* partial qword (malformed stream) */
+            if (q > s->direct) q = s->direct;
             st.direct_qw += q; dc_gif_stream((const uint64_t *)w, q);
-            w += q * 4; nwords -= q * 4;
-        } else if (cmd >= 0x60) {                                             /* UNPACK vn/vl */
-            uint32_t vl = cmd & 3, vn = (cmd >> 2) & 3, n = num ? num : 256;
-            uint32_t bits = (32 >> vl) * (vn + 1), words = (n * bits + 31) / 32;
-            st.vif_bytes_unpack += words * 4;
-            if (words > nwords) words = nwords;
-            w += words; nwords -= words;
-        } else if (cmd > 0x17 && cmd != 0x20) st.bad++;
+            s->direct -= q; w += q * 4; nwords -= q * 4;
+            continue;
+        }
+        if (s->need && !s->got && nwords >= s->need) {     /* whole payload in this packet (TTE tag code): in place */
+            uint32_t n = s->need; s->need = 0;
+            vif_dispatch(unit, s->code, w, n); w += n; nwords -= n;
+            continue;
+        }
+        if (s->need) {                                     /* payload split across packets: collect */
+            uint32_t take = s->need - s->got;
+            if (take > nwords) take = nwords;
+            memcpy(s->buf + s->got, w, take * 4);
+            st.staged_words += take;
+            s->got += take; w += take; nwords -= take;
+            if (s->got == s->need) { s->need = 0; vif_dispatch(unit, s->code, s->buf, s->got); }
+            continue;
+        }
+        uint32_t code = *w++, cmd = (code >> 24) & 0x7F, imm = code & 0xFFFF; nwords--;
+        st.vif[cmd >= 0x60 ? 0x60 : cmd]++;
+        if (cmd == 0x01) { s->cl = imm & 0xFF; s->wl = (imm >> 8) & 0xFF; }
+        if (unit == 1 && (cmd == 0x50 || cmd == 0x51)) {   /* DIRECT/DIRECTHL: imm qwords, qword-aligned data */
+            s->direct = imm ? imm : 65536;
+            while (((uintptr_t)w & 15) && nwords) { w++; nwords--; }
+            continue;
+        }
+        uint32_t dw = vif_payload_words(s, code);
+        if (dw <= nwords) { vif_dispatch(unit, code, w, dw); w += dw; nwords -= dw; continue; }
+        s->code = code; s->need = dw; s->got = nwords;     /* continues in the next packet */
+        memcpy(s->buf, w, nwords * 4);
+        st.split[unit]++; st.staged_words += nwords;   /* staged only if the payload really is split (above) */
+        return;
     }
 }
 
 /* ---------------- DMAC source-chain walker ---------------- */
 /* DMA addresses are EE physical: bit 31 selects scratchpad (mapped at 0x70000000 by dc_psmem); otherwise the
- * low 28 bits are the RAM address, which equals the PS2 virtual address mapped by dc_psmem (window + heap). */
+ * low 28 bits are the RAM address, which equals the PS2 virtual address mapped by dc_psmem (window + heap).
+ * The walker is zero-copy: consumers read the packets in place through the dc_psmem mapping. */
 static const void *dma_ptr(uint32_t addr) {
     if (addr & 0x80000000u) return (const void *)(uintptr_t)(0x70000000u | (addr & 0x3FF0u));
     return (const void *)(uintptr_t)(addr & 0x0FFFFFF0u);
 }
-/* VIF0 (DMA ch0 -> VU0): MPG/UNPACK/MSCAL/registers via the VU0 micro runtime (dc_vu1.c dc_vu0_vifcode). */
-extern int dc_vu0_vifcode(uint32_t code, const uint32_t *data, uint32_t avail);
-static void dc_vif0_stream(const uint32_t *w, uint32_t nwords) {
-    while (nwords) {
-        uint32_t code = *w++; nwords--;
-        int n = dc_vu0_vifcode(code, w, nwords);
-        if (n < 0) { st.bad++; printf("VIF0: unhandled code %08lx\n", (unsigned long)code); return; }
-        if ((uint32_t)n > nwords) n = (int)nwords;
-        w += n; nwords -= (uint32_t)n;
-    }
-}
 static void dma_data(int ch, uint32_t addr, uint32_t qwc) {
     if (!qwc) return;
     const void *p = dma_ptr(addr);
-    if (ch == 0) { dc_vif0_stream((const uint32_t *)p, qwc * 4); return; }
-    if (ch == 1) dc_vif1_stream((const uint32_t *)p, qwc * 4);
-    else dc_gif_stream((const uint64_t *)p, qwc);
+    st.bytes[ch] += qwc * 16;
+    if (ch == 2) dc_gif_stream((const uint64_t *)p, qwc);
+    else vif_stream(ch, (const uint32_t *)p, qwc * 4);
 }
 static void dma_run(int ch) {
     uint32_t base = 0x10008000u + ch * 0x1000u;
     uint32_t chcr = R10(base), mod = (chcr >> 2) & 3, tte = (chcr >> 6) & 1;
     st.kicks[ch]++;
-    { unsigned k = st.kicks[1] + st.kicks[2]; if (k <= 4 || (k & 63) == 0) dc_ps2hw_report(); }
-    if (mod == 0) { dma_data(ch, R10(base + 0x10), R10(base + 0x20) & 0xFFFF); R10(base + 0x20) = 0; return; }
+    maybe_report();
+    uint64_t t0 = timer_ns_gettime64();
+    if (mod == 0) { dma_data(ch, R10(base + 0x10), R10(base + 0x20) & 0xFFFF); R10(base + 0x20) = 0; goto out; }
     uint32_t tadr = R10(base + 0x30), asr[2] = { 0, 0 }, asp = (chcr >> 4) & 3;
     for (int guard = 0; guard < 65536; guard++) {
         const uint32_t *tag = (const uint32_t *)dma_ptr(tadr);
         uint32_t qwc = tag[0] & 0xFFFF, id = (tag[0] >> 28) & 7, irq = tag[0] >> 31, addr = tag[1];
         st.tags++; st.tag_id[id]++;
-        if (ch == 1 && tte) dc_vif1_stream(tag + 2, 2);   /* VIF1 receives the tag's upper 64 bits as VIFcodes */
+        if (ch < 2 && tte) vif_stream(ch, tag + 2, 2);   /* VIF receives the tag's upper 64 bits as VIFcodes */
         uint32_t next = tadr + 16;
         switch (id) {
         case 0: dma_data(ch, addr, qwc); goto done;                                  /* refe */
@@ -144,6 +204,8 @@ static void dma_run(int ch) {
     st.bad++;
 done:
     R10(base + 0x30) = tadr;
+out:
+    st.ns[ch] += timer_ns_gettime64() - t0;
 }
 
 /* ---------------- register access ---------------- */
@@ -204,9 +266,10 @@ void dc_hw_w64(uint32_t a, uint64_t v) {
 }
 void dc_hw_w128(uint32_t a, uint64_t lo, uint64_t hi) {
     if (a == 0x10006000u) { uint64_t q[2] = { lo, hi }; dc_gif_stream(q, 1); return; }        /* GIF FIFO (PATH3 by CPU) */
-    if (a == 0x10005000u) { uint32_t q[4] = { (uint32_t)lo, (uint32_t)(lo >> 32), (uint32_t)hi, (uint32_t)(hi >> 32) };
-                            dc_vif1_stream(q, 4); return; }                                    /* VIF1 FIFO */
-    if (a == 0x10004000u) return;                                                              /* VIF0 FIFO: VU0 micro, unused on DC */
+    if (a == 0x10005000u || a == 0x10004000u) {                                                /* VIF1 / VIF0 FIFO */
+        uint32_t q[4] __attribute__((aligned(16))) = { (uint32_t)lo, (uint32_t)(lo >> 32), (uint32_t)hi, (uint32_t)(hi >> 32) };
+        vif_stream(a == 0x10005000u, q, 4); return;
+    }
     dc_hw_w64(a, lo); dc_hw_w64(a + 8, hi);
 }
 
