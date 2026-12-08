@@ -44,10 +44,9 @@ static void search(uint32_t fno, void *send, uint32_t ssize, void *recv, uint32_
 static void ncmd(uint32_t fno, void *send, uint32_t ssize, void *recv, uint32_t rsize) {
     (void)ssize; (void)rsize;
     if (fno == 1) {   /* Read: lsn = absolute LBA, 2048 B sectors */
-        static const dc_disc_file raw = { 0, 0xFFFFFFFFu };
         uint32_t lsn = rd32(send, 0), n = rd32(send, 4);
         void *buf = (void *)(uintptr_t)rd32(send, 8);
-        if (dc_disc_read(&raw, lsn, n, buf)) printf("CDVD: read lsn %u x%u failed\n", (unsigned)lsn, (unsigned)n);
+        if (dc_disc_read_lba(lsn, n, buf)) printf("CDVD: read lsn %u x%u failed\n", (unsigned)lsn, (unsigned)n);
         return;   /* async call: no recv */
     }
     if (fno == 5 || fno == 0xE) { if (recv) wr32(recv, 0, 1); return; }   /* Seek / Break */

@@ -99,12 +99,14 @@ $(ST)/extract: $(A)/tools/afs_extract.py
 	$(PY) $(A)/tools/afs_extract.py $(GAME)/PS2ROOT/ONEPS2.AFS $(A)/extracted/oneps2 && touch $@
 $(ST)/textures: $(ST)/extract $(A)/tools/convert_textures.py $(A)/tools/svr.py
 	$(PY) $(A)/tools/convert_textures.py $(A) --jobs 2 && touch $@
+# AFS_FLAGS: --jobs N parallel entry compression (output identical for any N; entries cached in converted/afs_cache)
+AFS_FLAGS ?= --jobs 2 --encoder 7z --dedupe
 $(ST)/afs: $(ST)/textures $(A)/tools/build_dc_afs.py
 	@mkdir -p $(DISC)
-	$(PY) $(A)/tools/build_dc_afs.py $(A) $(DISC)/ONEPS2.AFS && touch $@
+	$(PY) $(A)/tools/build_dc_afs.py $(A) $(DISC)/ONEPS2.AFS $(AFS_FLAGS) && touch $@
 $(ST)/audio: $(A)/tools/convert_audio.py
 	@mkdir -p $(ST)
-	$(PY) $(A)/tools/convert_audio.py $(GAME) $(A) && touch $@
+	$(PY) $(A)/tools/convert_audio.py $(GAME) $(A) --aix-rate 32000 && touch $@
 $(ST)/movies: $(A)/tools/convert_movies.py $(A)/tools/sfd_demux.py
 	@mkdir -p $(ST)
 	$(PY) $(A)/tools/convert_movies.py $(GAME) $(A) && touch $@
@@ -117,20 +119,27 @@ $(DISC)/PSDATA.BIN: build/psdata.bin
 # PS2_MOV/ (user directive 2026-12-06); if the game crashes without them, stage dummy movie files instead.
 MOVIES ?= 0
 ifeq ($(MOVIES),1)
-assets: $(ST)/afs $(ST)/audio $(ST)/movies $(DISC)/PSDATA.BIN
-GDI_DATA = $(DISC)
+ASSET_DEPS = $(ST)/afs $(ST)/audio $(ST)/movies $(DISC)/PSDATA.BIN
+GDI_EXCL   =
 else
-assets: $(ST)/afs $(ST)/audio $(DISC)/PSDATA.BIN
-GDI_DATA = build/disc_dev
+ASSET_DEPS = $(ST)/afs $(ST)/audio $(DISC)/PSDATA.BIN
+GDI_EXCL   = --exclude PS2_MOV
 endif
+assets: $(ASSET_DEPS)
 
-build/gdi/disc.gdi: $(TARGET) assets tools/make_gdi.py
-ifneq ($(MOVIES),1)
-	rm -rf $(GDI_DATA) && cp -al $(DISC) $(GDI_DATA) && rm -rf $(GDI_DATA)/PS2_MOV
-endif
-	python3 tools/make_gdi.py $(TARGET) $(GDI_DATA) build/gdi
-	python3 tools/validate_gdi.py build/gdi $(GDI_DATA)
+# make_gdi.py reads $(DISC) in place (no tree copy) and updates build/gdi incrementally: only changed extents
+# (normally just 1ST_READ.BIN) are rewritten; the image bytes equal a from-scratch build (docs/BUILD_PERF.md).
+build/gdi/disc.gdi: $(TARGET) $(ASSET_DEPS) tools/make_gdi.py tools/validate_gdi.py
+	python3 tools/make_gdi.py $(TARGET) $(DISC) build/gdi $(GDI_EXCL)
+	python3 tools/validate_gdi.py build/gdi $(DISC) $(GDI_EXCL)
+	@touch $@
 gdi: build/gdi/disc.gdi
 run: gdi
 	tools/run_flycast.sh build/gdi/disc.gdi 1800
-.PHONY: assets gdi run test_vu0
+# Distributable: movies included, compact track 3 (no padding to the end of the high-density area), whole-file
+# content check, 700 MB cap (decimal, CD-R safe). Output build/dist/.
+dist: $(TARGET)
+	$(MAKE) MOVIES=1 assets
+	python3 tools/make_gdi.py $(TARGET) $(DISC) build/dist --layout compact
+	python3 tools/validate_gdi.py build/dist $(DISC) --full --cap 700000000
+.PHONY: assets gdi run dist test_vu0

@@ -18,11 +18,24 @@ python3 -I tools/build_manifest.py ~/Desktop/game .                             
 `som` (sig `OPT\x01`), `nut` (`fafa5249`), `fco`/`fte` (u32 4), `nep`, `mop`, `set`, `dat` (`ps2_`, `sgnt`), `spac` (134,847 tiny `.bin`), `mmd`, `wap/wcb/wic/wgc`.
 
 ## Size budget / conversion
-Raw: movies 1.57 GB, textures 0.76 GB, audio 0.53 GB. Converted (limit 1 GB GDI): disc tree 827 MiB.
-- `convert_textures.py`: SVR -> pvrtex VQ `.DT` (`converted/tex/<sha1>.dt`, `converted/textures.csv`). 4 PVR 8bpp palettes max, so VQ instead of palettes.
-- `build_dc_afs.py`: rebuilds `one.` containers with .svr leaves replaced by .dt (same names), English only, DCZ1 = {'DCZ1', u32 raw, u32 zsize, u32 0, raw deflate} when smaller.
-- `convert_audio.py`: 48 kHz ADX -> 32 kHz ADX v4 with loops rescaled; 24 kHz and AIX copied.
+Raw: movies 1.57 GB, textures 0.76 GB, audio 0.53 GB. Current disc tree and the plan to < 700 MB: `docs/BUILD_PERF.md`
+(`tools/disc_budget.py DISC_DIR --boot 1ST_READ.BIN [--replace REL=PATH]` prices a tree by category).
+- `convert_textures.py`: SVR -> pvrtex VQ `.DT` (`converted/tex/<sha1>.dt`, `converted/textures.csv`). Not on the disc
+  unless `DC_AFS_TEX=dt` (the runtime path converts the original SVR/GS uploads to PAL4/PAL8/16-bit, src/pvr).
+- `build_dc_afs.py`: rebuilds `one.` containers (32-byte aligned leaves, SVR kept), English only (language ids alias the
+  English entry), DCZ1 = {'DCZ1', u32 raw, u32 zsize, u32 0, raw deflate} when smaller. `--jobs N` (parallel, output
+  identical), per-entry cache `converted/afs_cache/`, `--dedupe` (identical entries share one extent: -9.3 MB),
+  `--encoder 7z` (7-Zip DEFLATE, same stream format for dc_inflate.c). Equivalence check: `tools/afs_equiv.c`.
+  `--plugin FILE.py` adds build-time leaf converters (`CONVERTERS = {'.ext': ('tag', fn(bytes, name) -> bytes|None)}`,
+  cached per leaf in `converted/leaf_cache/<tag>/`); per-class coverage (found/converted/bytes) goes to
+  `converted/afs_coverage.csv` on every run. `manifest_conversions.py assets` folds AFS/audio/movie status into
+  `manifest.csv`.
+- `convert_audio.py`: 48 kHz ADX -> 32 kHz ADX v4 with loops rescaled; 24 kHz copied; AIX copied, or with
+  `--aix-rate 32000` re-encoded and re-muxed (segments, layers, loop points kept; `tools/audio_quality.py` compares).
 - `convert_movies.py`: SFD demux -> 320x176 MPEG-1 260 kbps GOP 30 no B-frames + 22,050 Hz ADX.
+- Probes: `size_probe.py` (AFS codec options on a sample), `audio_probe.py` (dual-mono / band energy per file),
+  `tex_probe.py` (VQ PSNR vs SVR), `audio_quality.py` (SNR of conversions, ADX vs AICA ADPCM), `stagetime.py`
+  (stage wall/CPU/RSS/I-O), `test_make_gdi.py` (incremental GDI == fresh GDI).
 
 ## How the game addresses AFS entries (from decomp)
 - `OnePs2Afs_InitAndWait` (0x00504D20) loads the CRI ADXF partition `\PS2ROOT\ONEPS2.AFS` as ptid 0; files are then opened by **file id = AFS index**.

@@ -1,10 +1,50 @@
 #ifndef DC_DISC_H
 #define DC_DISC_H
-/* Raw GD-ROM access to the high-density data track (ISO9660 with absolute
- * extents). KOS /cd only mounts the low-density track of a GD-ROM. */
+/* Raw GD-ROM access to the high-density data track (ISO9660 with absolute extents; KOS /cd only mounts the
+ * low-density track of a GD-ROM). Thread-safe: every drive command is issued under one lock, either by the
+ * caller (synchronous calls) or by the reader thread (asynchronous requests). Reads use G1 ATA DMA
+ * (KOS cdrom_read_sectors_ex, dma = true) into 32-byte aligned SH-4 RAM (P1); any other destination (PS2 heap
+ * addresses mapped by the TLB, unaligned buffers) goes through a DMA bounce buffer + memcpy. Failed reads are
+ * retried (drive reinit on disc-change/no-disc status). See docs/GDROM.md. */
 #include <stdint.h>
 typedef struct { uint32_t lba; uint32_t size; } dc_disc_file;
 int dc_disc_init(void);                                       /* 0 ok */
 int dc_disc_open(const char *path, dc_disc_file *out);        /* '/' or '\\' separators, case-insensitive */
-int dc_disc_read(const dc_disc_file *f, uint32_t sct, uint32_t nsct, void *buf); /* sectors rel. to file */
+int dc_disc_read(const dc_disc_file *f, uint32_t sct, uint32_t nsct, void *buf); /* sectors rel. to file; 0 ok */
+int dc_disc_read_lba(uint32_t lba, uint32_t nsct, void *buf); /* absolute LBA; 0 ok */
+/* Byte-granular read (head/tail sectors through a small sector cache, whole sectors straight to buf); 0 ok. */
+int dc_disc_read_bytes(const dc_disc_file *f, uint32_t off, uint32_t len, void *buf);
+
+/* ---- asynchronous requests (reader thread, started on first use) ----
+ * The reader thread runs above the EE threads' KOS priority and sleeps while the DMA runs, so the game keeps
+ * the CPU. done() (optional) runs on the reader thread after state is final; it may set up and resubmit the
+ * same request (chained transfers). Requests are FIFO; front = 1 queues ahead of pending work (latency-critical
+ * small reads: file headers, audio streaming). */
+enum { DC_DISC_REQ_IDLE = 0, DC_DISC_REQ_QUEUED, DC_DISC_REQ_BUSY, DC_DISC_REQ_OK, DC_DISC_REQ_ERR };
+typedef struct dc_disc_req dc_disc_req;
+struct dc_disc_req {
+    uint32_t lba, nsct;
+    void *buf;
+    void (*done)(dc_disc_req *r);
+    void *user;
+    volatile int32_t state;
+    dc_disc_req *next;
+};
+int  dc_disc_submit(dc_disc_req *r, int front);   /* 0 queued, -1 no reader thread */
+int  dc_disc_wait(dc_disc_req *r);                /* blocks (not for IRQ context) until OK/ERR; 0 = OK */
+void dc_disc_wait_any(void);                      /* blocks until the next request completes */
+
+/* ---- statistics / test hooks ---- */
+typedef struct {
+    uint32_t reqs, sectors, dma_sectors, bounce_sectors, pio_sectors, retries, errors, cache_hits, cache_misses;
+    uint32_t p0_sectors;           /* DMA straight into TLB-mapped (PS2) memory via its physical pages */
+    uint64_t busy_us;           /* time spent inside drive commands */
+} dc_disc_stats_t;
+extern dc_disc_stats_t dc_disc_stats;
+void dc_disc_stats_print(const char *tag);
+/* Benchmark model of a slower drive (0 = off): each transfer takes at least seek_us + bytes / kbps. Test ELFs
+ * only (emulator drive reads are near-instant); never set in game builds. */
+extern uint32_t dc_disc_sim_kbps, dc_disc_sim_seek_us;
+extern int dc_disc_p0_direct;   /* 1 (default): TLB-mapped destinations by direct DMA when src/dma is linked */
+extern int dc_disc_use_dma;     /* 1 (default): DMA; 0: PIO (benchmark comparison) */
 #endif

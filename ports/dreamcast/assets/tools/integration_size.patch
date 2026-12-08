@@ -1,0 +1,18 @@
+--- Makefile	2026-12-07 23:16:15.089620268 +0000
++++ Makefile	2026-12-07 23:16:15.089620268 +0000
+@@ -100,13 +100,13 @@
+ $(ST)/textures: $(ST)/extract $(A)/tools/convert_textures.py $(A)/tools/svr.py
+ 	$(PY) $(A)/tools/convert_textures.py $(A) --jobs 2 && touch $@
+ # AFS_FLAGS: --jobs N parallel entry compression (output identical for any N; entries cached in converted/afs_cache)
+-AFS_FLAGS ?= --jobs 2
++AFS_FLAGS ?= --jobs 2 --encoder 7z --dedupe
+ $(ST)/afs: $(ST)/textures $(A)/tools/build_dc_afs.py
+ 	@mkdir -p $(DISC)
+ 	$(PY) $(A)/tools/build_dc_afs.py $(A) $(DISC)/ONEPS2.AFS $(AFS_FLAGS) && touch $@
+ $(ST)/audio: $(A)/tools/convert_audio.py
+ 	@mkdir -p $(ST)
+-	$(PY) $(A)/tools/convert_audio.py $(GAME) $(A) && touch $@
++	$(PY) $(A)/tools/convert_audio.py $(GAME) $(A) --aix-rate 32000 && touch $@
+ $(ST)/movies: $(A)/tools/convert_movies.py $(A)/tools/sfd_demux.py
+ 	@mkdir -p $(ST)
+ 	$(PY) $(A)/tools/convert_movies.py $(GAME) $(A) && touch $@

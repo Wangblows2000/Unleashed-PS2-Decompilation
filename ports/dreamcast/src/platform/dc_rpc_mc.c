@@ -1,368 +1,343 @@
-/* Native mcserv (IOP rpc 0x80000400) on Dreamcast VMUs. The unchanged EE libmc (0x68B7C0-0x68D100) sends fnos
- * (derived from the binary): 1 GetInfo, 2 Open (flag 0x40 = Mkdir), 3 Close, 4 Seek, 5 Read, 6 Write, 0xA Flush,
- * 0xC Chdir, 0xD GetDir, 0xE SetFileInfo/Rename (send+8 == 0x10), 0xF Delete, 0x10 Format, 0x11 Unformat,
- * 0x12 GetEntSpace, 0x14/0x15/0x35 misc, 0xFE Init. recv[0] = result code (libmc result: >=0 ok, <0 sceMcRes*).
- * Send layout: +0 port (or fd), +4 slot, +8 flags/mode, +0xC maxent/size, +0x10 table/ptr, +0x14 name[0x400].
+/* Native mcserv (IOP rpc 0x80000400) on Dreamcast VMUs. The unchanged EE libmc (0x68B7C0-0x68DB20) and the game's
+ * CMemoryCard (0x4F9150..) stay the interface; this file decodes the RPCs and serves them from src/vmu (virtual PS2
+ * card over a crash-safe VMU store, see src/vmu/vmu_card.h and docs/VMU.md).
  *
- * Storage: PS2 port 0/1 slot 0 -> VMU A1/B1 (maple unit 1). All PS2 files/dirs of a card live in ONE VMU file
- * "SONICUNL" (vmu_pkg header + icon + container: u32 magic, u32 n, n*{name[40],size,isdir}, data blobs). The
- * container is cached in the heap while a card is in use and rewritten on close/flush/delete/mkdir. Limits: a
- * VMU has 200 blocks of 512 B (~100 KiB minus header 640 B + dir/FAT); max 12 entries, depth 2. Free space is
- * reported in 1 KiB clusters (free 512 B blocks / 2). Card type is always 2 (PS2); format flag 1 when readable. */
+ * Send layouts, verified from the libmc disassembly (sceSifCallRpc sites; recv = 0x8B16C0, recv[0] = result):
+ *   1 GetInfo   send 0x8B0180: +4 port +8 slot +0xC/+0x10/+0x14 want format/free/type, +0x1C scratch (0x8B0600);
+ *               end func 0x68C388 copies scratch[0] type, [4] free clusters, [0x90] format to the caller.
+ *   2 Open      send 0x8B01B0: +0 port +4 slot +8 flags (0x40 = Mkdir), name +0x14 (also used by 0xC-0xF, 0x12)
+ *   3 Close / 0xA Flush: +0 fd.     4 Seek: +0 fd +0x10 offset +0x14 origin
+ *   5 Read      +0 fd +0xC size +0x18 dst +0x1C scratch; end func 0x68BF80 copies scratch {u32 head_len, tail_len,
+ *               head_dst, tail_dst, head[64] @0x10, tail[64] @0x50} into dst -> both lengths must be written as 0.
+ *   6 Write     +0 fd +0x14 head len (bytes inline at +0x20) +0xC tail len +0x18 tail ptr
+ *   0xC Chdir   +0x10 = buffer for the previous directory (end func 0x68C720 copies it out)
+ *   0xD GetDir  +8 mode (0 first, else continue) +0xC maxent (signed; < 0 = count only, CMemoryCard 0x4F9CB0 calls
+ *               with -1 first) +0x10 table (64-byte sceMcTblGetDir: size @0x10, attr @0x14, name @0x20)
+ *   0xE SetFileInfo +8 flags (0x10 = rename: new name at table +0x20 = *(+0x10) + 0x20)   0xF Delete
+ *   0x10 Format / 0x11 Unformat: send 0x8B0180 +4 port +8 slot     0x12 GetEntSpace   0xFE Init (+0x14/0x15/0x35)
+ * Result codes: libmc's error translation (0x68D7B0) maps -10 -> ENODEV (game -120 "no card"), -3 -> ENOSPC (-90),
+ * -1 -> 0x9003 (-150), -2 -> 0x2F (-140); CMemoryCard retries results below -2 up to 10 times.
+ *
+ * Devices: PS2 port p = the p-th memory card in A1, A2, B1, ... D2 order. Card sessions end on detach (maple
+ * attach/detach callbacks) or when the p-th card changes; the next GetInfo then reports -1 (new card), like libmc.
+ *
+ * Asynchronous completion: VMU block reads take one vblank, writes five (KOS queues Maple frames per vblank), so a
+ * save commit takes ~1-4 s. Calls served from RAM complete inline. Calls that need the VMU run on a worker thread
+ * when dc_sifrpc provides dc_sifrpc_defer/dc_sifrpc_complete (weak: the libmc end function then runs when the
+ * worker finishes, and sceMcSync(1) keeps reporting "running" so the game keeps drawing); without them they run
+ * inline (blocking, still correct). */
 #include "dc_sifrpc.h"
+#include <kos.h>
 #include <dc/maple.h>
-#include <dc/vmu_pkg.h>
-#include <dc/vmufs.h>
+#include <dc/maple/vmu.h>
+#include <arch/timer.h>
+#include <arch/rtc.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
 
-#define MAXE 12
-#define NAMELEN 40
-#define VMUNAME "SONICUNL"
-#define MAGIC 0x534C4E55u
-#define HDR_BYTES 640   /* vmu_pkg header (128) + 1 icon (512) */
+/* The backend is portable C in src/vmu (host-tested: tests/vmu/run_host.sh); built here as one unit so the main
+ * Makefile's src/platform glob picks it up without a new rule. */
+#include "../vmu/vmu_util.c"
+#include "../vmu/vmu_fs.c"
+#include "../vmu/vmu_card.c"
 
-#define R_CHANGED (-1)
-#define R_NOFORMAT (-2)
-#define R_FULL (-3)
-#define R_NOENTRY (-4)
-#define R_DENIED (-5)
-#define R_NOTEMPTY (-6)
-#define R_UPLIMIT (-7)
-#define R_NOCARD (-10)
+#define NPORT 2
+#define IDLE_COMMIT_MS 3000
 
-typedef struct { char name[NAMELEN]; uint32_t size; uint32_t isdir; uint8_t *data; } ent_t;
-typedef struct { int loaded, dirty, seen, nent; uint32_t pos; ent_t e[MAXE]; char cwd[NAMELEN]; } card_t;
-static card_t card[2];
-static struct { int used, port, idx; uint32_t pos, flags; } fdt[3];
+extern uint32_t dc_sifrpc_defer(void) __attribute__((weak));
+extern void dc_sifrpc_complete(uint32_t token) __attribute__((weak));
 
-static uint32_t rd32(const void *s, int o) { return *(const uint32_t *)((const char *)s + o); }
-static void wr32(void *s, int o, uint32_t v) { *(uint32_t *)((char *)s + o) = v; }
+typedef struct {
+    mcc_t card;
+    int mport, munit;        /* bound maple device, -1 none */
+    uint32_t gen;            /* attach/detach generation the session belongs to */
+    int fresh;               /* next GetInfo reports "new card" */
+    int lcd_done;
+} port_t;
+static port_t P[NPORT];
+static volatile uint32_t maple_gen[4][3];   /* per Maple slot, bumped by memory-card attach/detach (IRQ context) */
+static mutex_t lock = MUTEX_INITIALIZER;
+static semaphore_t work;
+
+typedef struct {
+    uint32_t fno, token, recv;
+    uint32_t w[8];           /* send words +0..+0x1C */
+    char name[0x400];
+    uint8_t head[16];
+    uint64_t t0;
+} job_t;
+static job_t queue[2];
+static volatile int qhead, qtail;
+
+/* statistics (VMU: lines + docs/VMU.md) */
+static uint32_t st_calls, st_deferred, st_sync_io;
+static uint64_t st_io_us_max;
+
 static void *ptr(uint32_t a) { return (void *)(uintptr_t)a; }
+static uint32_t rd(const void *s, int o) { uint32_t v; memcpy(&v, (const char *)s + o, 4); return v; }
+static void wr(void *s, int o, uint32_t v) { memcpy((char *)s + o, &v, 4); }
 
-static maple_device_t *dev(int port, int slot) {
-    maple_device_t *d;
-    if (port < 0 || port > 1 || slot != 0) return 0;
-    d = maple_enum_dev(port, 1);
-    return d && d->valid && (d->info.functions & MAPLE_FUNC_MEMCARD) ? d : 0;
-}
-
-static void unload(card_t *c) {
-    for (int i = 0; i < c->nent; i++) { free(c->e[i].data); c->e[i].data = 0; }
-    c->nent = 0; c->loaded = 0; c->dirty = 0;
-}
-static int nopen(int port) { int n = 0; for (int i = 0; i < 3; i++) n += fdt[i].used && fdt[i].port == port; return n; }
-
-/* container (de)serialisation */
-static int load(int port, maple_device_t *d) {
-    card_t *c = &card[port];
-    void *buf = 0; int sz = 0; vmu_pkg_t pkg;
-    if (c->loaded) return 0;
-    c->nent = 0;
-    if (vmufs_read(d, VMUNAME, &buf, &sz) == 0) {
-        const uint8_t *p;
-        if (vmu_pkg_parse(buf, (size_t)sz, &pkg) == 0 && pkg.data_len >= 8 && rd32(pkg.data, 0) == MAGIC) {
-            uint32_t n = rd32(pkg.data, 4), off;
-            p = pkg.data;
-            if (n > MAXE) n = MAXE;
-            off = 8 + n * 48;
-            for (uint32_t i = 0; i < n; i++) {
-                ent_t *e = &c->e[i];
-                memcpy(e->name, p + 8 + i * 48, NAMELEN); e->name[NAMELEN - 1] = 0;
-                e->size = rd32(p, 8 + i * 48 + 40); e->isdir = rd32(p, 8 + i * 48 + 44);
-                e->data = 0;
-                if (!e->isdir) {
-                    if (off + e->size > pkg.data_len) e->size = 0;
-                    e->data = malloc(e->size ? e->size : 1);
-                    if (e->data && e->size) memcpy(e->data, p + off, e->size); else e->size = 0;
-                    off += e->size;
-                }
-                c->nent++;
-            }
-        }
-        free(buf);
-    }
-    c->loaded = 1; c->dirty = 0;
-    return 0;
-}
-
-static void make_icon(uint8_t *ic, uint16_t *pal) {   /* 32x32 4bpp: blue field, white frame */
-    pal[0] = 0xF138; pal[1] = 0xFFFF; pal[2] = 0xF38F;
-    for (int y = 0; y < 32; y++) for (int x = 0; x < 32; x += 2) {
-        int a = (x == 0 || y == 0 || y == 31) ? 1 : ((y > 8 && y < 24 && x > 8 && x < 22) ? 2 : 0);
-        int b = (x == 30 || y == 0 || y == 31) ? 1 : ((y > 8 && y < 24 && x + 1 > 8 && x + 1 < 22) ? 2 : 0);
-        ic[y * 16 + x / 2] = (uint8_t)(a << 4 | b);
-    }
-}
-
-static uint32_t payload_bytes(const card_t *c) {
-    uint32_t n = 8 + (uint32_t)c->nent * 48;
-    for (int i = 0; i < c->nent; i++) n += c->e[i].size;
-    return n;
-}
-static int need_blocks(const card_t *c) { return (int)((HDR_BYTES + payload_bytes(c) + 511) / 512); }
-
-static int existing_blocks(maple_device_t *d) {
-    vmu_dir_t *dir = 0; int cnt = 0, r = 0;
-    if (vmufs_readdir(d, &dir, &cnt) == 0) {
-        for (int i = 0; i < cnt; i++) if (!strncmp(dir[i].filename, VMUNAME, 12)) r = dir[i].filesize;
-        free(dir);
-    }
-    return r;
-}
-
-static int store(int port, maple_device_t *d) {
-    card_t *c = &card[port];
-    vmu_pkg_t pkg; uint8_t *out = 0, *pl, icon[512]; int osz = 0, rc; uint32_t off;
-    if (!c->nent) { vmufs_delete(d, VMUNAME); c->dirty = 0; return 0; }
-    pl = malloc(payload_bytes(c));
-    if (!pl) return R_FULL;
-    wr32(pl, 0, MAGIC); wr32(pl, 4, (uint32_t)c->nent);
-    off = 8 + (uint32_t)c->nent * 48;
-    for (int i = 0; i < c->nent; i++) {
-        ent_t *e = &c->e[i];
-        memcpy(pl + 8 + i * 48, e->name, NAMELEN);
-        wr32(pl, 8 + i * 48 + 40, e->size); wr32(pl, 8 + i * 48 + 44, e->isdir);
-        if (e->size) { memcpy(pl + off, e->data, e->size); off += e->size; }
-    }
-    memset(&pkg, 0, sizeof pkg);
-    strcpy(pkg.desc_short, "Sonic Unleashed"); strcpy(pkg.desc_long, "Sonic Unleashed Save Data");
-    strcpy(pkg.app_id, "SonicUnleashed");
-    pkg.icon_cnt = 1; pkg.icon_data = icon; pkg.eyecatch_type = VMUPKG_EC_NONE;
-    pkg.data_len = (int)off; pkg.data = pl;
-    make_icon(icon, pkg.icon_pal);
-    rc = vmu_pkg_build(&pkg, &out, &osz);
-    free(pl);
-    if (rc < 0) return R_FULL;
-    rc = vmufs_write(d, VMUNAME, out, osz, VMUFS_OVERWRITE);
-    free(out);
-    if (rc < 0) return R_FULL;
-    c->dirty = 0;
-    return 0;
-}
-
-/* name handling: "/A/B", "A/B", relative to cwd; returns path without leading '/' */
-static void resolve(const card_t *c, const char *n, char *out, int *wild) {
-    char t[NAMELEN * 2 + 2]; size_t l;
-    if (*n == '/' || *n == '\\') { n++; t[0] = 0; }
-    else { strncpy(t, c->cwd, NAMELEN); t[NAMELEN] = 0; if (t[0]) strcat(t, "/"); }
-    l = strlen(t); strncat(t, n, sizeof t - l - 1);
-    for (char *p = t; *p; p++) if (*p == '\\') *p = '/';
-    l = strlen(t); while (l && t[l - 1] == '/') t[--l] = 0;
-    *wild = strpbrk(t, "*?") != 0;
-    strncpy(out, t, NAMELEN * 2); out[NAMELEN * 2] = 0;
-}
-static int glob(const char *p, const char *s) {
-    if (!*p) return !*s;
-    if (*p == '*') return glob(p + 1, s) || (*s && glob(p, s + 1));
-    return *s && (*p == '?' || *p == *s) && glob(p + 1, s + 1);
-}
-static int find(card_t *c, const char *path) {
-    for (int i = 0; i < c->nent; i++) if (!strcmp(c->e[i].name, path)) return i;
+/* ---------------- block device: KOS VMU (one Maple frame per vblank) */
+typedef struct { int port, unit; } bdev_t;
+static bdev_t BD[NPORT];
+static int b_read(void *ctx, int blk, uint8_t *buf) {
+    bdev_t *b = ctx; maple_device_t *d = maple_enum_dev(b->port, b->unit);
+    if (!d || !(d->info.functions & MAPLE_FUNC_MEMCARD)) return -1;
+    for (int t = 0; t < 3; t++) if (vmu_block_read(d, (uint16_t)blk, buf) == MAPLE_EOK) return 0;
     return -1;
 }
-/* parent dir of path must exist (root has none) */
-static int parent_ok(card_t *c, const char *path) {
-    const char *s = strrchr(path, '/'); char par[NAMELEN * 2 + 1];
-    if (!s) return 1;
-    memcpy(par, path, (size_t)(s - path)); par[s - path] = 0;
-    int i = find(c, par);
-    return i >= 0 && c->e[i].isdir;
+/* test hook (tests/vmu): when nonzero, each block write prints "VMU: wblk <n> blk <b>" with n counting from the
+ * value set (1 = first write after enabling), so a test runner can stop the emulator at an exact write */
+int dc_vmu_trace_writes;
+static int b_write(void *ctx, int blk, const uint8_t *buf) {
+    bdev_t *b = ctx; maple_device_t *d = maple_enum_dev(b->port, b->unit);
+    if (!d || !(d->info.functions & MAPLE_FUNC_MEMCARD)) return -1;
+    if (vmu_block_write(d, (uint16_t)blk, buf) != MAPLE_EOK) return -1;   /* KOS retries 4 times itself */
+    if (dc_vmu_trace_writes) printf("VMU: wblk %d blk %d\n", dc_vmu_trace_writes++, blk);
+    return 0;
 }
-static int add(card_t *c, const char *path, int isdir) {
-    if (c->nent >= MAXE || strlen(path) >= NAMELEN) return R_FULL;
-    ent_t *e = &c->e[c->nent];
-    memset(e, 0, sizeof *e); strcpy(e->name, path); e->isdir = (uint32_t)isdir;
-    return c->nent++;
+
+static void rtc_bcd(uint8_t *t) {
+    time_t s = rtc_unix_secs(); struct tm tm;
+    int y, v[8];
+    gmtime_r(&s, &tm);
+    y = tm.tm_year + 1900;
+    v[0] = y / 100; v[1] = y % 100; v[2] = tm.tm_mon + 1; v[3] = tm.tm_mday; v[4] = tm.tm_hour; v[5] = tm.tm_min;
+    v[6] = tm.tm_sec; v[7] = (tm.tm_wday + 6) % 7;
+    for (int i = 0; i < 8; i++) t[i] = (uint8_t)((v[i] / 10) << 4 | (v[i] % 10));
 }
-static void remove_ent(card_t *c, int i) {
-    free(c->e[i].data);
-    for (int k = i; k < c->nent - 1; k++) c->e[k] = c->e[k + 1];
-    c->nent--;
-    for (int k = 0; k < 3; k++) if (fdt[k].used && fdt[k].port == (int)(c - card)) {
-        if (fdt[k].idx == i) fdt[k].used = 0; else if (fdt[k].idx > i) fdt[k].idx--;
+
+/* VMU LCD (48x32, 1 bpp, rotated variant = first byte top-left): original emblem, a ring with a highlight. */
+static void lcd_logo(maple_device_t *d) {
+    static uint32_t bmp[48];   /* 192 bytes, 4-byte aligned */
+    uint8_t *b = (uint8_t *)bmp;
+    memset(bmp, 0, sizeof bmp);
+    for (int y = 0; y < 32; y++) for (int x = 0; x < 48; x++) {
+        int dx = 2 * x - 47, dy = 2 * y - 31, r2 = dx * dx + dy * dy;
+        if ((r2 >= 20 * 20 && r2 <= 28 * 28) || (r2 < 9 * 9 && dx > -4 && dy < 4)) b[y * 6 + x / 8] |= (uint8_t)(0x80 >> (x & 7));
     }
+    vmu_draw_lcd_rotated(d, bmp);
 }
 
-static void stamp(uint8_t *t) {   /* sceMcStDateTime: resv, sec, min, hour, day, month, year(u16) */
-    time_t now = time(0); struct tm *tm = gmtime(&now);
-    t[0] = 0; t[1] = (uint8_t)tm->tm_sec; t[2] = (uint8_t)tm->tm_min; t[3] = (uint8_t)tm->tm_hour;
-    t[4] = (uint8_t)tm->tm_mday; t[5] = (uint8_t)(tm->tm_mon + 1); *(uint16_t *)(t + 6) = (uint16_t)(tm->tm_year + 1900);
-}
-static void tbl(uint8_t *t, const char *name, uint32_t size, int isdir) {   /* sceMcTblGetDir, 64 bytes */
-    memset(t, 0, 64);
-    stamp(t); stamp(t + 0x18);
-    *(uint32_t *)(t + 8) = size;
-    *(uint16_t *)(t + 0xC) = isdir ? 0x8427 : 0x8497;
-    strncpy((char *)t + 0x20, name, 31);
+static void maple_cb(maple_device_t *d, void *u) { (void)u; if (d && d->port < 4 && d->unit < 3) maple_gen[d->port][d->unit]++; }
+
+/* p-th memory card in port/unit order */
+static int nth_card(int n, int *mp, int *mu) {
+    for (int p = 0; p < 4; p++) for (int u = 1; u < 3; u++) {
+        maple_device_t *d = maple_enum_dev(p, u);
+        if (d && (d->info.functions & MAPLE_FUNC_MEMCARD) && n-- == 0) { *mp = p; *mu = u; return 1; }
+    }
+    return 0;
 }
 
-static int getdir(card_t *c, const char *name, uint32_t mode, uint32_t maxent, uint8_t *table) {
-    char path[NAMELEN * 2 + 1], dir[NAMELEN * 2 + 1], *pat; int wild, n = 0; uint32_t skip, idx = 0;
-    resolve(c, name, path, &wild);
-    pat = strrchr(path, '/');
-    if (pat) { memcpy(dir, path, (size_t)(pat - path)); dir[pat - path] = 0; pat++; } else { dir[0] = 0; pat = path; }
-    if (dir[0]) { int i = find(c, dir); if (i < 0 || !c->e[i].isdir) return R_NOENTRY; }
-    skip = mode ? c->pos : 0;
-    for (int pass = 0; pass < 2 + c->nent; pass++) {
-        const char *nm; uint32_t size = 0; int isdir = 1;
-        if (pass < 2) nm = pass ? ".." : ".";
-        else {
-            ent_t *e = &c->e[pass - 2]; const char *s = strrchr(e->name, '/');
-            if (dir[0] ? (strncmp(e->name, dir, strlen(dir)) || e->name[strlen(dir)] != '/') : (s != 0)) continue;
-            nm = s ? s + 1 : e->name; size = e->isdir ? 0 : e->size; isdir = (int)e->isdir;
+/* Validate/refresh the session of PS2 port p. 0 = card present (session current), MC_NOCARD otherwise. */
+static int session(int p) {
+    port_t *s = &P[p]; int mp, mu; uint32_t g;
+    if (!nth_card(p, &mp, &mu)) {
+        if (s->mport >= 0) { mcc_reset(&s->card); s->mport = -1; }
+        s->fresh = 1;
+        return MC_NOCARD;
+    }
+    g = maple_gen[mp][mu];
+    if (s->mport != mp || s->munit != mu || s->gen != g) {   /* other card or re-attached: a new session */
+        mcc_reset(&s->card);
+        s->mport = mp; s->munit = mu; s->gen = g; s->fresh = 1; s->lcd_done = 0;
+        BD[p].port = mp; BD[p].unit = mu;
+    }
+    return MC_OK;
+}
+
+/* ---------------- request execution (io = 0: RAM only, may return MC_WOULDBLOCK without side effects) */
+#define FD_PORT(fd) ((int)(fd) / MC_MAXFD)
+#define FD_LOCAL(fd) ((int)(fd) % MC_MAXFD)
+
+static int exec(job_t *j, int io) {
+    uint32_t fno = j->fno;
+    int port, rc;
+    mcc_t *c;
+    if (fno == 3 || fno == 4 || fno == 5 || fno == 6 || fno == 0xA) {   /* fd based */
+        uint32_t fd = j->w[0];
+        if (fd >= NPORT * MC_MAXFD) return MC_DENIED;
+        port = FD_PORT(fd); c = &P[port].card;
+        if (session(port) || c->fd[FD_LOCAL(fd)].used == 2) {   /* card gone or replaced under an open file */
+            if (c->fd[FD_LOCAL(fd)].used) c->fd[FD_LOCAL(fd)].used = 0;
+            return MC_NOCARD;
         }
-        if (!glob(pat, nm)) continue;
-        if (idx++ < skip) continue;
-        if ((uint32_t)n >= maxent) break;
-        tbl(table + n * 64, nm, size, isdir); n++;
+        switch (fno) {
+        case 3: return mcc_close(c, io, FD_LOCAL(fd));
+        case 0xA: return mcc_flush(c, io, FD_LOCAL(fd));
+        case 4: return mcc_seek(c, FD_LOCAL(fd), (int32_t)j->w[4], (int)j->w[5]);
+        case 5: {
+            uint32_t *sc = ptr(j->w[7]);
+            if (sc) { sc[0] = 0; sc[1] = 0; }   /* no head/tail fix-up for the end function: data goes straight to dst */
+            return mcc_read(c, FD_LOCAL(fd), ptr(j->w[6]), j->w[3]);
+        }
+        default: {   /* 6 write: inline head then tail */
+            uint32_t hn = j->w[5] > 16 ? 16 : j->w[5], tn = j->w[3];
+            int a = 0, b = 0;
+            if (hn && (a = mcc_write(c, FD_LOCAL(fd), j->head, hn)) < 0) return a;
+            if (tn && (b = mcc_write(c, FD_LOCAL(fd), ptr(j->w[6]), tn)) < 0) return b;
+            return a + b;
+        }
+        }
     }
-    c->pos = skip + (uint32_t)n;
-    return n;
+    if (fno == 0x10 || fno == 0x11 || fno == 1) { port = (int)j->w[1]; if (j->w[2] != 0 || port < 0 || port >= NPORT) return MC_NOCARD; }
+    else { port = (int)j->w[0]; if (j->w[1] != 0 || port < 0 || port >= NPORT) return MC_NOCARD; }
+    if (session(port)) {
+        if (fno == 1) { uint32_t *sc = ptr(j->w[7]); if (sc) { sc[0] = 0; sc[1] = 0; sc[0x90 / 4] = 0; } }
+        return MC_NOCARD;
+    }
+    c = &P[port].card;
+    switch (fno) {
+    case 1: {
+        int type = 0, fr = 0, fm = 0; uint32_t *sc = ptr(j->w[7]);
+        rc = mcc_getinfo(c, io, &type, &fr, &fm);
+        if (rc == MC_WOULDBLOCK) return rc;
+        if (rc == MC_NOCARD) { type = fr = fm = 0; }
+        if (sc) { sc[0] = (uint32_t)type; sc[1] = (uint32_t)fr; sc[0x90 / 4] = (uint32_t)fm; }
+        if (rc == MC_OK || rc == MC_NOFORMAT) {
+            if (P[port].fresh) { P[port].fresh = 0; if (rc == MC_OK) rc = MC_CHANGED; }
+            if (!P[port].lcd_done && io) {
+                maple_device_t *d = maple_enum_dev(P[port].mport, P[port].munit);
+                if (d && (d->info.functions & MAPLE_FUNC_LCD)) lcd_logo(d);
+                P[port].lcd_done = 1;
+            }
+        }
+        return rc;
+    }
+    case 2: {
+        int fd = mcc_open(c, io, j->name, j->w[2]);
+        return fd < 0 || (j->w[2] & 0x40) ? fd : port * MC_MAXFD + fd;
+    }
+    case 0xC: {
+        char old[MC_NAMELEN + 2];
+        rc = mcc_chdir(c, io, j->name, old);
+        if (rc == MC_OK && j->w[4]) strcpy(ptr(j->w[4]), old);
+        return rc;
+    }
+    case 0xD: return mcc_getdir(c, io, j->name, j->w[2], (int32_t)j->w[3], ptr(j->w[4]));
+    case 0xE:
+        if (j->w[2] & 0x10) return mcc_rename(c, io, j->name, (const char *)ptr(j->w[4]) + 0x20);
+        return MC_OK;   /* attributes / times: not kept on the VMU */
+    case 0xF: return mcc_delete(c, io, j->name);
+    case 0x10: return mcc_format(c, io);
+    case 0x11: return mcc_unformat(c, io);
+    case 0x12: return 32;   /* free directory entries (unused by the game) */
+    default: {
+        static uint32_t told;
+        if (!(told & (1u << (fno & 31)))) { told |= 1u << (fno & 31); printf("VMU: mcserv fno 0x%lx not implemented (-> 0)\n", (unsigned long)fno); }
+        return 0;
+    }
+    }
 }
 
-static int do_open(int port, card_t *c, maple_device_t *d, const char *name, uint32_t flags) {
-    char path[NAMELEN * 2 + 1]; int wild, i, fd;
-    (void)d;
-    resolve(c, name, path, &wild);
-    if (!path[0] || wild) return R_NOENTRY;
-    i = find(c, path);
-    if (flags & 0x40) {   /* mkdir */
-        if (i >= 0) return R_DENIED;
-        if (strchr(path, '/') || (i = add(c, path, 1)) < 0) return i < 0 ? i : R_NOENTRY;
-        c->dirty = 1; return store(port, d);
+static const char *fname(uint32_t f) {
+    switch (f) { case 1: return "getinfo"; case 2: return "open"; case 3: return "close"; case 5: return "read"; case 6: return "write";
+    case 0xA: return "flush"; case 0xC: return "chdir"; case 0xD: return "getdir"; case 0xF: return "delete"; case 0x10: return "format"; }
+    return "op";
+}
+
+static void finish(job_t *j, int rc, int io) {
+    wr(ptr(j->recv), 0, (uint32_t)rc);
+    if (io) {
+        uint64_t us = timer_us_gettime64() - j->t0;
+        if (us > st_io_us_max) st_io_us_max = us;
+        printf("VMU: %s %s -> %d, %lu ms (VMU r/w blocks %lu/%lu)\n", fname(j->fno), j->fno == 2 || (j->fno >= 0xC && j->fno <= 0xF) ? j->name : "",
+               rc, (unsigned long)(us / 1000), (unsigned long)P[0].card.vfs.nreads, (unsigned long)P[0].card.vfs.nwrites);
     }
-    if (i < 0) {
-        if (!(flags & 0x200) || !parent_ok(c, path)) return R_NOENTRY;
-        if ((i = add(c, path, 0)) < 0) return i;
-        c->dirty = 1;
-    } else if (c->e[i].isdir) return R_DENIED;
-    else if ((flags & 0x400) && (flags & 2)) { free(c->e[i].data); c->e[i].data = 0; c->e[i].size = 0; c->dirty = 1; }
-    for (fd = 0; fd < 3; fd++) if (!fdt[fd].used) break;
-    if (fd == 3) return R_UPLIMIT;
-    fdt[fd].used = 1; fdt[fd].port = port; fdt[fd].idx = i; fdt[fd].pos = 0; fdt[fd].flags = flags;
-    return fd;
+}
+
+static void *worker(void *a) {
+    (void)a;
+    for (;;) {
+        int got = sem_wait_timed(&work, 500) == 0;
+        mutex_lock(&lock);
+        mcc_set_time_ms((uint32_t)timer_ms_gettime64());
+        if (got && qhead != qtail) {
+            job_t *j = &queue[qhead & 1];
+            uint32_t token = j->token;
+            int rc = exec(j, 1);
+            finish(j, rc, 1);
+            qhead++;
+            mutex_unlock(&lock);
+            dc_sifrpc_complete(token);
+            continue;
+        }
+        for (int p = 0; p < NPORT; p++)   /* abandoned changes (no icon.sys close) reach the VMU after 3 s idle */
+            if (P[p].card.mounted && mcc_dirty(&P[p].card) && !session(p)) {
+                int rc = mcc_idle_commit(&P[p].card, 1, (uint32_t)timer_ms_gettime64(), IDLE_COMMIT_MS);
+                if (rc) printf("VMU: idle commit port %d -> %d\n", p, rc);
+            }
+        mutex_unlock(&lock);
+    }
+    return 0;
 }
 
 static void mc_rpc(uint32_t fno, void *send, uint32_t ssize, void *recv, uint32_t rsize) {
-    int res = 0, port, slot; maple_device_t *d = 0; card_t *c;
+    job_t j; int rc, locked;
     (void)ssize;
+    st_calls++;
     if (fno == 0xFE) {   /* Init: libmc requires mcserv >= 0x20A, mcman >= 0x20E */
-        wr32(recv, 0, 0); if (rsize >= 12) { wr32(recv, 4, 0x20C); wr32(recv, 8, 0x210); }
+        wr(recv, 0, 0); if (rsize >= 12) { wr(recv, 4, 0x20C); wr(recv, 8, 0x210); }
         return;
     }
-    if (fno == 3 || fno == 4 || fno == 5 || fno == 6 || fno == 0xA) {   /* fd based */
-        uint32_t fd = rd32(send, 0);
-        if (fd > 2 || !fdt[fd].used) { wr32(recv, 0, (uint32_t)R_DENIED); return; }
-        port = fdt[fd].port; c = &card[port]; d = dev(port, 0);
-        if (!d) { fdt[fd].used = 0; wr32(recv, 0, (uint32_t)R_NOCARD); return; }
-        ent_t *e = &c->e[fdt[fd].idx];
-        if (fno == 3 || fno == 0xA) {
-            if (c->dirty) res = store(port, d);
-            if (fno == 3) { fdt[fd].used = 0; if (!nopen(port) && !c->dirty) unload(c); }
-        } else if (fno == 4) {
-            int32_t off = (int32_t)rd32(send, 0x10); uint32_t org = rd32(send, 0x14);
-            int64_t np = org == 0 ? off : org == 1 ? (int64_t)fdt[fd].pos + off : (int64_t)e->size + off;
-            if (np < 0) np = 0;
-            if (np > (int64_t)e->size) np = e->size;
-            fdt[fd].pos = (uint32_t)np; res = (int)np;
-        } else if (fno == 5) {
-            uint32_t n = rd32(send, 0xC), dst = rd32(send, 0x18);
-            if (!(fdt[fd].flags & 1)) res = R_DENIED;
-            else {
-                if (fdt[fd].pos >= e->size) n = 0; else if (n > e->size - fdt[fd].pos) n = e->size - fdt[fd].pos;
-                if (n) memcpy(ptr(dst), e->data + fdt[fd].pos, n);   /* head/tail scratch (send+0x1C) stays zeroed */
-                fdt[fd].pos += n; res = (int)n;
+    if (fno == 0x14 || fno == 0x15 || fno == 0x35) { wr(recv, 0, fno == 0x35 ? 0x210 : 0); return; }
+    j.fno = fno; j.recv = (uint32_t)(uintptr_t)recv; j.t0 = timer_us_gettime64();
+    for (int i = 0; i < 8; i++) j.w[i] = rd(send, i * 4);
+    if (fno == 6) memcpy(j.head, (const char *)send + 0x20, 16);
+    if (fno == 2 || (fno >= 0xC && fno <= 0xF) || fno == 0x12) { memcpy(j.name, (const char *)send + 0x14, 0x3FF); j.name[0x3FF] = 0; }
+    else j.name[0] = 0;
+    if (dc_sifrpc_defer && dc_sifrpc_complete) {
+        /* RAM-only calls (most of them: open/read/write/seek of a loaded directory) complete at once; calls that
+         * need VMU I/O go to the worker unless the caller made a blocking RPC (token 0). Jobs never overtake each
+         * other: the fast path only runs with an empty queue. */
+        locked = qhead == qtail && mutex_trylock(&lock) == 0;
+        if (locked) {
+            if (qhead == qtail) {
+                mcc_set_time_ms((uint32_t)timer_ms_gettime64());
+                rc = exec(&j, 0);
+                if (rc != MC_WOULDBLOCK) { finish(&j, rc, 0); mutex_unlock(&lock); return; }
             }
-        } else {   /* write: inline head (send+0x20, len +0x14) then tail from EE ptr +0x18, len +0xC */
-            uint32_t hn = rd32(send, 0x14), tn = rd32(send, 0xC), tp = rd32(send, 0x18), tot = hn + tn;
-            if (!(fdt[fd].flags & 2)) res = R_DENIED;
-            else if (fdt[fd].pos + tot > e->size) {
-                uint32_t old = e->size; uint8_t *nd; int ob = existing_blocks(d);
-                e->size = fdt[fd].pos + tot;   /* capacity check before commit */
-                if (need_blocks(c) * 512 > ob * 512 + vmufs_free_blocks(d) * 512) { e->size = old; res = R_FULL; }
-                else if (!(nd = realloc(e->data, e->size))) { e->size = old; res = R_FULL; }
-                else { memset(nd + old, 0, e->size - old); e->data = nd; }
-            }
-            if (!res) {
-                if (hn) memcpy(e->data + fdt[fd].pos, (const char *)send + 0x20, hn);
-                if (tn) memcpy(e->data + fdt[fd].pos + hn, ptr(tp), tn);
-                fdt[fd].pos += tot; c->dirty = 1; res = (int)tot;
-            }
+            mutex_unlock(&lock);
         }
-        wr32(recv, 0, (uint32_t)res);
-        return;
-    }
-    if (fno == 0x14 || fno == 0x15 || fno == 0x35) { wr32(recv, 0, fno == 0x35 ? 0x210 : 0); return; }
-    port = (int)rd32(send, 0); slot = (int)rd32(send, 4);
-    if (fno == 1) {   /* GetInfo(port, slot): scratch = send+0x1C: +0 type, +4 free clusters, +0x90 format */
-        uint32_t *sc = ptr(rd32(send, 0x1C)); int fb;
-        d = dev(port, slot);
-        if (!d) { if (sc) { sc[0] = 0; sc[1] = 0; sc[0x90 / 4] = 0; } wr32(recv, 0, (uint32_t)R_NOCARD); return; }
-        fb = vmufs_free_blocks(d);
-        if (sc) { sc[0] = 2; sc[1] = fb > 0 ? (uint32_t)fb / 2 : 0; sc[0x90 / 4] = fb >= 0; }
-        res = fb < 0 ? R_NOFORMAT : card[port].seen ? 0 : R_CHANGED;
-        card[port].seen = 1;
-        wr32(recv, 0, (uint32_t)res);
-        return;
-    }
-    d = dev(port, slot);
-    if (!d) { wr32(recv, 0, (uint32_t)R_NOCARD); return; }
-    c = &card[port];
-    if (load(port, d) < 0) { wr32(recv, 0, (uint32_t)R_NOFORMAT); return; }
-    {
-        const char *name = (const char *)send + 0x14; char path[NAMELEN * 2 + 1]; int wild, i;
-        switch (fno) {
-        case 2: res = do_open(port, c, d, name, rd32(send, 8)); break;
-        case 0xC: {   /* Chdir: old cwd -> send+0x10 buffer */
-            char *old = ptr(rd32(send, 0x10)); int ok = 1;
-            resolve(c, name, path, &wild);
-            if (path[0] && ((i = find(c, path)) < 0 || !c->e[i].isdir)) ok = 0;
-            if (ok) { if (old) { strncpy(old, "/", 2); strncat(old, c->cwd, NAMELEN); } memset(c->cwd, 0, NAMELEN); memcpy(c->cwd, path, strnlen(path, NAMELEN - 1)); }
-            else res = R_NOENTRY;
-            break; }
-        case 0xD: res = getdir(c, name, rd32(send, 8), rd32(send, 0xC), ptr(rd32(send, 0x10))); break;
-        case 0xE:
-            if (rd32(send, 8) == 0x10) {   /* Rename(old = name, new = 32 B string at +0x10 ptr) */
-                const char *nn = (const char *)ptr(rd32(send, 0x10)); size_t ol;
-                char np[NAMELEN * 2 + 2], *s;
-                resolve(c, name, path, &wild);
-                if ((i = find(c, path)) < 0) { res = R_NOENTRY; break; }
-                strcpy(np, path); s = strrchr(np, '/'); s = s ? s + 1 : np; *s = 0;
-                strncat(np, nn, 31);
-                if (strlen(np) >= NAMELEN) { res = R_DENIED; break; }
-                if (find(c, np) >= 0) { res = R_DENIED; break; }
-                ol = strlen(path);
-                for (int k = 0; k < c->nent; k++) {
-                    char *en = c->e[k].name; char tmp[NAMELEN * 2 + 2];
-                    if (k == i) { strcpy(en, np); continue; }
-                    if (c->e[i].isdir && !strncmp(en, path, ol) && en[ol] == '/') {
-                        strcpy(tmp, np); strncat(tmp, en + ol, NAMELEN); tmp[NAMELEN - 1] = 0; strcpy(en, tmp);
-                    }
-                }
-                c->dirty = 1; res = store(port, d);
-            }   /* SetFileInfo: attributes/times are not stored on VMU -> success */
-            break;
-        case 0xF:
-            resolve(c, name, path, &wild);
-            if ((i = find(c, path)) < 0) { res = R_NOENTRY; break; }
-            if (c->e[i].isdir) {
-                size_t l = strlen(path);
-                for (int k = 0; k < c->nent; k++) if (!strncmp(c->e[k].name, path, l) && c->e[k].name[l] == '/') res = R_NOTEMPTY;
-                if (res) break;
-            }
-            remove_ent(c, i); c->dirty = 1; res = store(port, d);
-            break;
-        case 0x10: case 0x11:   /* Format/Unformat: only this game's container is erased, other VMU files stay */
-            unload(c); c->loaded = 1; vmufs_delete(d, VMUNAME); break;
-        case 0x12: res = vmufs_free_blocks(d) / 2; break;
-        default: res = 0; break;
+        j.token = dc_sifrpc_defer();
+        if (j.token) {   /* deferred: the worker owns the call; libmc's end function runs at dc_sifrpc_complete */
+            st_deferred++;
+            while (qtail - qhead >= 2) thd_sleep(1);   /* libmc keeps one call in flight; never overwrite a job */
+            queue[qtail & 1] = j;
+            qtail++;
+            sem_signal(&work);
+            return;
         }
     }
-    if (!nopen(port) && !c->dirty && fno != 0xC) unload(c);   /* free heap cache; cwd persists */
-    wr32(recv, 0, (uint32_t)res);
+    /* no deferral support, or a blocking RPC: do the I/O now, after any queued job */
+    while (qhead != qtail) thd_sleep(1);
+    mutex_lock(&lock);
+    mcc_set_time_ms((uint32_t)timer_ms_gettime64());
+    rc = exec(&j, 0);
+    if (rc == MC_WOULDBLOCK) { st_sync_io++; rc = exec(&j, 1); finish(&j, rc, 1); }
+    else finish(&j, rc, 0);
+    mutex_unlock(&lock);
 }
 
-void dc_rpc_mc_init(void) { dc_sifrpc_register(0x80000400u, mc_rpc, "mcserv"); }
+void dc_rpc_mc_stats(void) {
+    printf("VMU: mcserv calls %lu deferred %lu blocking-io %lu max io %lu ms commits %lu/%lu loads %lu/%lu\n",
+           (unsigned long)st_calls, (unsigned long)st_deferred, (unsigned long)st_sync_io, (unsigned long)(st_io_us_max / 1000),
+           (unsigned long)P[0].card.commits, (unsigned long)P[1].card.commits, (unsigned long)P[0].card.loads, (unsigned long)P[1].card.loads);
+}
+
+void dc_rpc_mc_init(void) {
+    for (int p = 0; p < NPORT; p++) {
+        mcc_init(&P[p].card, b_read, b_write, &BD[p]);
+        P[p].card.now_bcd = rtc_bcd;
+        P[p].mport = -1; P[p].fresh = 1;
+    }
+    sem_init(&work, 0);
+    maple_attach_callback(MAPLE_FUNC_MEMCARD, maple_cb, 0);
+    maple_detach_callback(MAPLE_FUNC_MEMCARD, maple_cb, 0);
+    thd_create(0, worker, 0);
+    dc_sifrpc_register(0x80000400u, mc_rpc, "mcserv");
+}

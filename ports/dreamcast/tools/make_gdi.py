@@ -1,20 +1,45 @@
 #!/usr/bin/env python3
-"""Build a bootable Dreamcast GDI from an ELF and a data directory.
+"""Build a bootable Dreamcast GDI from an ELF and a data directory, deterministically and incrementally.
 
-usage: make_gdi.py ELF DATA_DIR OUT_DIR [--title TEXT]
+usage: make_gdi.py ELF DATA_DIR OUT_DIR [--title TEXT] [--exclude REL]... [--layout end|compact] [--full]
+                   [--date YYYYMMDD]
 GD-ROM layout (as used by GDIBuilder images that boot on GD-EMU/Flycast):
-  track 1  data, LBA 0, >=300 sectors, small ISO (low-density area)
+  track 1  data, LBA 0, 300 sectors, small ISO with README.TXT (low-density area)
   track 2  audio, 302 silent sectors at LBA 450
-  track 3  data, LBA 45000..549150 (~1 GB): IP.BIN in the 16-sector system area, ISO9660 with absolute
-           extents (mkisofs -C 0,45000); unscrambled 1ST_READ.BIN relocated to the end of the area.
-IP.BIN from KOS makeip, plus the high-density track table at 0x104 (track 3 start FAD, 0x41 = data).
-Limit: track 3 holds 504,150 sectors (1,032,499,200 bytes) including 1ST_READ.BIN.
+  track 3  data, LBA 45000..549150: IP.BIN (KOS makeip + high-density track table at 0x104) in the 16-sector
+           system area, then an ISO9660 file system with absolute extents (sector N of the track = LBA 45000+N).
+           --layout end (default): 1ST_READ.BIN sits at the end of the area (LBA 549000-n, as GDIBuilder does) and
+           the track file is the whole area (1,032,499,200 bytes, sparse on disk).
+           --layout compact: 1ST_READ.BIN follows the data and the track file ends there (smallest image; the
+           distributable form).
+Track-3 order: system area, PVD (16), terminator (17), L/M path tables, directories (breadth first), data files
+(path order, ONEPS2.AFS last because it changes most often), 1ST_READ.BIN. File names are ISO9660 'NAME.EXT;1'
+(upper case, as dc_disc.c and the boot ROM read the primary directory); no Joliet/RockRidge.
+Deterministic: fixed timestamps (--date), makeip -d, sorted names, no host data in the image. Same inputs give
+the same image bytes whether built from scratch or updated.
+Incremental: OUT_DIR/.make_gdi_state.json records each extent (lba, size, source identity = size/mtime/inode,
+SHA-1 for 1ST_READ.BIN). A rerun rewrites only metadata sectors that differ, files whose extent or identity
+changed, and zero-fills sectors that are no longer used. The state file is removed before the track is touched
+and written after it is complete, so an interrupted run forces a full rebuild. --full forces one.
+Data files are read in place from DATA_DIR (no temporary copy); --exclude REL (repeatable) skips a subtree,
+e.g. --exclude PS2_MOV for development images.
 """
-import os, shutil, struct, subprocess, sys, tempfile
+import hashlib, json, os, struct, subprocess, sys, tempfile
 
 GD_START, GD_END = 45000, 549150
+SEC = 2048
 KOS = os.environ.get('KOS_BASE', '/opt/toolchains/kos')
 OBJCOPY = '/opt/toolchains/sh-elf/bin/sh-elf-objcopy'
+BOOT = '1ST_READ.BIN'
+TAIL = ['ONEPS2.AFS']          # most frequently rebuilt data file(s): placed last so others keep their extents
+STATE = '.make_gdi_state.json'
+STATE_VER = 1
+DCHARS = set(b'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_')
+
+def both16(v): return struct.pack('<H', v) + struct.pack('>H', v)
+def both32(v): return struct.pack('<I', v) + struct.pack('>I', v)
+def nsec(n): return (n + SEC - 1) // SEC
+def pad(s, n): return s.encode('ascii')[:n].ljust(n, b' ')
 
 def iptoc(ip):
     ip = bytearray(ip)
@@ -22,60 +47,244 @@ def iptoc(ip):
         ip[0x104 + 4 * t:0x108 + 4 * t] = (struct.pack('<I', GD_START + 150)[:3] + b'\x41') if t == 0 else b'\xff' * 4
     return bytes(ip)
 
-def move_to_end(path, name):
-    with open(path, 'r+b') as f:
-        f.seek(16 * 2048); pvd = bytearray(f.read(2048))
-        assert pvd[:6] == b'\x01CD001'
-        root, rsize = struct.unpack_from('<I', pvd, 158)[0], struct.unpack_from('<I', pvd, 166)[0]
-        used = os.path.getsize(path) // 2048
-        for s in range((rsize + 2047) // 2048):
-            f.seek((root - GD_START + s) * 2048); sec = bytearray(f.read(2048)); p = 0
-            while p < 2048 and sec[p]:
-                if sec[p + 33:p + 33 + sec[p + 32]].split(b';')[0].upper() == name.encode():
-                    old, size = struct.unpack_from('<I', sec, p + 2)[0], struct.unpack_from('<I', sec, p + 10)[0]
-                    n = (size + 2047) // 2048; new = GD_END - 150 - n
-                    if new < GD_START + used: sys.exit('make_gdi: data does not fit the high-density area')
-                    f.seek((old - GD_START) * 2048); data = f.read(n * 2048)
-                    f.seek((old - GD_START) * 2048); f.write(bytes(n * 2048))
-                    f.seek((new - GD_START) * 2048); f.write(data)
-                    struct.pack_into('<I', sec, p + 2, new); struct.pack_into('>I', sec, p + 6, new)
-                    f.seek((root - GD_START + s) * 2048); f.write(sec)
-                    struct.pack_into('<I', pvd, 80, GD_END - GD_START); struct.pack_into('>I', pvd, 84, GD_END - GD_START)
-                    f.seek(16 * 2048); f.write(pvd); f.truncate((GD_END - GD_START) * 2048)
-                    return used
-                p += sec[p]
-    sys.exit('make_gdi: boot file not in root')
+def check_name(n, is_dir):
+    base, dot, ext = n.partition('.')
+    ok = n == n.upper() and base and all(c in DCHARS for c in base.encode()) and all(c in DCHARS for c in ext.encode()) \
+        and len(base) + len(ext) <= 30 and not (is_dir and dot)
+    if not ok: sys.exit(f'make_gdi: name not ISO9660-safe: {n!r}')
+
+class Iso:
+    """Deterministic ISO9660 image description: metadata bytes + file extents (LBAs absolute = base + sector)."""
+    def __init__(self, base, date):
+        self.base = base
+        y, mo, d = int(date[:4]), int(date[4:6]), int(date[6:8])
+        self.rdate = bytes([y - 1900, mo, d, 0, 0, 0, 0])
+        self.vdate = ('%04d%02d%02d00000000' % (y, mo, d)).encode() + b'\0'
+
+    def build(self, tree, files_order, volid, sys_area=b'', fixed=None, vol_end=None):
+        """tree: {dir_path_tuple: (subdirs[], files[])}; files_order: [(path_tuple, size)] data placement order;
+        fixed: {path_tuple: lba_rel} extents placed by the caller (after layout). Returns (meta, extents, vol)."""
+        dirs = []                                   # BFS order, children sorted (path table order)
+        q = [()]
+        while q:
+            d = q.pop(0); dirs.append(d)
+            q += [d + (s,) for s in sorted(tree[d][0])]
+        if max(len(d) for d in dirs) > 7: sys.exit('make_gdi: directory depth > 8')
+        dnum = {d: i + 1 for i, d in enumerate(dirs)}
+        def pt_entry(d, be):
+            name = d[-1].encode() if d else b'\0'
+            par = dnum[d[:-1]] if d else 1
+            e = bytes([len(name), 0]) + struct.pack('>I' if be else '<I', self.base + dloc[d]) + \
+                struct.pack('>H' if be else '<H', par) + name
+            return e + b'\0' * (len(e) & 1)
+        def recs(d):                                # directory record list (name bytes, is_dir, child key)
+            subs, fls = tree[d]
+            ent = [(s.encode(), True, d + (s,)) for s in subs] + [((f + ('' if '.' in f else '.') + ';1').encode(), False, d + (f,)) for f in fls]
+            key = lambda e: (e[0].split(b';')[0].partition(b'.')[0], e[0].split(b';')[0].partition(b'.')[2])
+            return sorted(ent, key=key)
+        def dsize(d):                               # sectors needed by directory d
+            used, secs = 68, 1                       # '.' and '..' (34 bytes each)
+            for name, _, _ in recs(d):
+                ln = 33 + len(name) + (1 - len(name) & 1)
+                if used + ln > SEC: secs += 1; used = 0
+                used += ln
+            return secs
+        dloc = {d: 0 for d in dirs}
+        pt_size = sum(len(pt_entry(d, False)) for d in dirs)
+        pts = nsec(pt_size)
+        lpt, mpt = 18, 18 + pts
+        cur = mpt + pts
+        dlen = {}
+        for d in dirs:
+            dloc[d] = cur; dlen[d] = dsize(d); cur += dlen[d]
+        meta_end = cur
+        ext = {}
+        for p, size in files_order:
+            ext[p] = (cur, size); cur += nsec(size)
+        data_end = cur
+        for p, (size, where) in (fixed or {}).items():
+            lba = cur if where == 'next' else where - nsec(size)
+            if lba < cur: sys.exit('make_gdi: data does not fit the high-density area')
+            ext[p] = (lba, size); cur = max(cur, lba + nsec(size))
+        vol = vol_end if vol_end is not None else cur
+        def drec(name, lba, size, isdir):
+            ln = 33 + len(name) + (1 - len(name) & 1)
+            r = bytes([ln, 0]) + both32(self.base + lba) + both32(size) + self.rdate + bytes([2 if isdir else 0, 0, 0]) + \
+                both16(1) + bytes([len(name)]) + name
+            return r + b'\0' * (ln - len(r))
+        meta = bytearray(meta_end * SEC)
+        meta[:len(sys_area)] = sys_area
+        for d in dirs:
+            par = d[:-1] if d else ()
+            out = [drec(b'\0', dloc[d], dlen[d] * SEC, True), drec(b'\1', dloc[par], dlen[par] * SEC, True)]
+            for name, isdir, key in recs(d):
+                if isdir: out.append(drec(name, dloc[key], dlen[key] * SEC, True))
+                else: out.append(drec(name, ext[key][0], ext[key][1], False))
+            o = dloc[d] * SEC; used = 0
+            for r in out:
+                if used + len(r) > SEC: o += SEC - used; used = 0
+                meta[o:o + len(r)] = r; o += len(r); used += len(r)
+        lt = b''.join(pt_entry(d, False) for d in dirs); mt = b''.join(pt_entry(d, True) for d in dirs)
+        meta[lpt * SEC:lpt * SEC + len(lt)] = lt; meta[mpt * SEC:mpt * SEC + len(mt)] = mt
+        pvd = bytearray(SEC)
+        pvd[0:8] = b'\x01CD001\x01\x00'
+        pvd[8:40] = pad('SEGA SEGAKATANA', 32); pvd[40:72] = pad(volid, 32)
+        pvd[80:88] = both32(vol); pvd[120:124] = both16(1); pvd[124:128] = both16(1); pvd[128:132] = both16(SEC)
+        pvd[132:140] = both32(pt_size); pvd[140:144] = struct.pack('<I', self.base + lpt)
+        pvd[148:152] = struct.pack('>I', self.base + mpt)
+        pvd[156:190] = drec(b'\0', dloc[()], dlen[()] * SEC, True)
+        pvd[190:318] = pad('', 128); pvd[318:446] = pad('', 128); pvd[446:574] = pad('', 128)
+        pvd[574:702] = pad('SONIC UNLEASHED DREAMCAST PORT', 128)
+        pvd[702:813] = pad('', 111)
+        pvd[813:830] = self.vdate; pvd[830:847] = self.vdate; pvd[847:864] = b'0' * 16 + b'\0'; pvd[864:881] = b'0' * 16 + b'\0'
+        pvd[881] = 1
+        meta[16 * SEC:17 * SEC] = pvd
+        meta[17 * SEC:17 * SEC + 7] = b'\xffCD001\x01'
+        return bytes(meta), ext, vol, data_end
+
+def scan(data, excludes):
+    """-> tree {dir tuple: (subdirs, files)}, files {path tuple: abs path}"""
+    tree, files = {(): ([], [])}, {}
+    if data and os.path.isdir(data):
+        for dp, dn, fn in os.walk(data):
+            rel = os.path.relpath(dp, data); key = () if rel == '.' else tuple(rel.split(os.sep))
+            dn[:] = sorted(x for x in dn if '/'.join(key + (x,)).upper() not in excludes)
+            for x in dn:
+                check_name(x, True); tree[key][0].append(x); tree[key + (x,)] = ([], [])
+            for x in sorted(fn):
+                if '/'.join(key + (x,)).upper() in excludes: continue
+                check_name(x, False); tree[key][1].append(x); files[key + (x,)] = os.path.join(dp, x)
+    return tree, files
+
+def ident(p):
+    st = os.stat(p); return [st.st_size, st.st_mtime_ns, st.st_ino, st.st_dev]
+
+def copy_into(fo, src, lba_rel, size):
+    """Write src at sector lba_rel of fo, zero the tail of its last sector."""
+    off = lba_rel * SEC
+    with open(src, 'rb') as fi:
+        done = 0
+        while done < size:
+            n = os.copy_file_range(fi.fileno(), fo.fileno(), size - done, done, off + done)
+            if n <= 0: break
+            done += n
+        if done < size:                     # fallback (cross-device / unsupported)
+            fi.seek(done); fo.seek(off + done)
+            while done < size:
+                b = fi.read(min(8 << 20, size - done))
+                if not b: sys.exit(f'make_gdi: {src} shrank while copying')
+                fo.write(b); done += len(b)
+    tail = -size % SEC
+    if tail: fo.seek(off + size); fo.write(b'\0' * tail)
+
+def zero(fo, lo, hi, length):
+    """Zero sectors [lo, hi) that lie inside the current file length."""
+    hi = min(hi, nsec(length))
+    z = b'\0' * (SEC * 512)
+    fo.seek(lo * SEC)
+    while lo < hi:
+        k = min(512, hi - lo); fo.write(z[:k * SEC]); lo += k
+
+def build_track(path, meta, items, length, full):
+    """items: {key: (lba_rel, size, ident, src)}; writes only what differs from the recorded state."""
+    sp = os.path.join(os.path.dirname(path), STATE + '.' + os.path.basename(path))
+    old = None
+    if not full and os.path.exists(path) and os.path.exists(sp):
+        try:
+            old = json.load(open(sp))
+            if old.get('v') != STATE_VER or os.path.getsize(path) != old['length']: old = None
+        except (ValueError, KeyError): old = None
+    if os.path.exists(sp): os.unlink(sp)
+    written = 0
+    if old is None:
+        with open(path, 'wb') as fo:
+            fo.write(meta); written += len(meta)
+            for k, (lba, size, idn, src) in sorted(items.items(), key=lambda kv: kv[1][0]):
+                copy_into(fo, src, lba, size); written += size
+            fo.truncate(length * SEC)
+    else:
+        with open(path, 'r+b') as fo:
+            om = nsec(len(meta))
+            fo.seek(0); cur = fo.read(len(meta))
+            if cur != meta:
+                for s in range(om):     # rewrite only differing metadata sectors
+                    if cur[s * SEC:(s + 1) * SEC] != meta[s * SEC:(s + 1) * SEC]:
+                        fo.seek(s * SEC); fo.write(meta[s * SEC:(s + 1) * SEC]); written += SEC
+            if length * SEC != old['length']: fo.truncate(length * SEC)
+            new_occ = [(0, om)] + [(lba, lba + nsec(size)) for lba, size, _, _ in items.values()]
+            for k, (lba, size, idn, src) in items.items():
+                o = old['items'].get(k)
+                if o and o[0] == lba and o[1] == size and o[2] == idn: continue
+                copy_into(fo, src, lba, size); written += size
+            # zero sectors that were used before (old metadata or extents) and are free now
+            old_occ = [(0, old['meta'])] + [(o[0], o[0] + nsec(o[1])) for o in old['items'].values()]
+            new_occ.sort()
+            for lo, hi in sorted(old_occ):
+                for nlo, nhi in new_occ:
+                    if nhi <= lo or nlo >= hi: continue
+                    if nlo > lo: zero(fo, lo, nlo, length * SEC); written += (nlo - lo) * SEC
+                    lo = max(lo, nhi)
+                    if lo >= hi: break
+                if lo < hi: zero(fo, lo, hi, length * SEC); written += (hi - lo) * SEC
+    st = {'v': STATE_VER, 'length': length * SEC, 'meta': nsec(len(meta)),
+          'items': {k: [lba, size, idn] for k, (lba, size, idn, _) in items.items()}}
+    with open(sp + '.tmp', 'w') as f: json.dump(st, f)
+    os.replace(sp + '.tmp', sp)
+    return written, old is None
+
+def put_if_changed(path, data):
+    if os.path.exists(path) and os.path.getsize(path) == len(data) and open(path, 'rb').read() == data: return False
+    with open(path + '.tmp', 'wb') as f: f.write(data)
+    os.replace(path + '.tmp', path); return True
 
 def main(a):
     if len(a) < 3: sys.exit(__doc__)
     elf, data, out = a[:3]
-    title = a[a.index('--title') + 1] if '--title' in a else 'SONIC UNLEASHED DC'
+    opt = lambda k, d=None: a[a.index(k) + 1] if k in a else d
+    title = opt('--title', 'SONIC UNLEASHED DC'); layout = opt('--layout', 'end'); date = opt('--date', '20261207')
+    excludes = {a[i + 1].strip('/').upper() for i, x in enumerate(a) if x == '--exclude'}
+    full = '--full' in a
+    if layout not in ('end', 'compact'): sys.exit('make_gdi: --layout end|compact')
     os.makedirs(out, exist_ok=True)
-    with tempfile.TemporaryDirectory() as tmp:
-        root = os.path.join(tmp, 'root')
-        shutil.copytree(data, root, copy_function=os.link if os.stat(data).st_dev == os.stat(tmp).st_dev else shutil.copy2) \
-            if os.path.isdir(data) else os.makedirs(root)
-        subprocess.run([OBJCOPY, '-O', 'binary', '-R', '.stack', elf, os.path.join(root, '1ST_READ.BIN')], check=True)
+    # boot file + IP.BIN (both small; regenerated every run, written into the track only when changed)
+    boot = os.path.join(out, BOOT)
+    subprocess.run([OBJCOPY, '-O', 'binary', '-R', '.stack', elf, boot + '.tmp'], check=True)
+    os.replace(boot + '.tmp', boot)
+    bh = hashlib.sha1(open(boot, 'rb').read()).hexdigest()
+    with tempfile.TemporaryDirectory(dir=out) as tmp:
         ip = os.path.join(tmp, 'IP.BIN')
-        subprocess.run([os.path.join(KOS, 'utils/makeip/makeip'), '-f', '-g', title[:128], '-c', 'UNLEASHED-DC',
+        subprocess.run([os.path.join(KOS, 'utils/makeip/makeip'), '-f', '-g', title[:128], '-c', 'UNLEASHED-DC', '-d', date,
                         '-i', 'GD-ROM1/1', ip], check=True, capture_output=True)
         ipd = open(ip, 'rb').read()
-        assert len(ipd) == 32768 and ipd.startswith(b'SEGA SEGAKATANA'), 'bad IP.BIN'
-        open(ip, 'wb').write(iptoc(ipd))
-        t3 = os.path.join(out, 'track03.bin')
-        subprocess.run(['xorriso', '-as', 'mkisofs', '-quiet', '-C', '0,%d' % GD_START, '-V', 'UNLEASHED_DC',
-                        '-G', ip, '-l', '-J', '-o', t3, root], check=True)
-        used = move_to_end(t3, '1ST_READ.BIN')
-        low = os.path.join(tmp, 'low'); os.makedirs(low)
-        open(os.path.join(low, 'README.TXT'), 'w').write('Sonic Unleashed Dreamcast port GD-ROM image\n')
-        t1 = os.path.join(out, 'track01.bin')
-        subprocess.run(['xorriso', '-as', 'mkisofs', '-quiet', '-V', 'UNLEASHED_DC', '-o', t1, low], check=True)
-        ls = max(os.path.getsize(t1) // 2048, 300)
-        with open(t1, 'r+b') as f: f.truncate(ls * 2048)
-        open(os.path.join(out, 'track02.raw'), 'wb').write(b'\0' * 2352 * 302)
-        open(os.path.join(out, 'disc.gdi'), 'w').write(
-            '3\n1 0 4 2048 track01.bin 0\n2 %d 0 2352 track02.raw 0\n3 %d 4 2048 track03.bin 0\n' % (ls + 150, GD_START))
-    print('GDI %s: track03 file system %d sectors (%.1f MB of %.1f MB)' % (out, used, used * 2048 / 1e6, (GD_END - GD_START) * 2048 / 1e6))
+    assert len(ipd) == 32768 and ipd.startswith(b'SEGA SEGAKATANA'), 'bad IP.BIN'
+    tree, files = scan(data, excludes)
+    if (BOOT,) in files: sys.exit('make_gdi: DATA_DIR must not contain 1ST_READ.BIN')
+    tree[()][1].append(BOOT)
+    order = sorted(files, key=lambda p: (p[-1] in TAIL and len(p) == 1, TAIL.index(p[-1]) if len(p) == 1 and p[-1] in TAIL else 0, p))
+    bsize = os.path.getsize(boot)
+    iso = Iso(GD_START, date)
+    fixed = {(BOOT,): (bsize, GD_END - 150 - GD_START if layout == 'end' else 'next')}   # end: last sector LBA 549000
+    meta, ext, vol, data_end = iso.build(tree, [(p, os.path.getsize(files[p])) for p in order], 'UNLEASHED_DC',
+                                         iptoc(ipd), fixed, GD_END - GD_START if layout == 'end' else None)
+    items = {'/'.join(p): (ext[p][0], ext[p][1], ident(files[p]), files[p]) for p in order}
+    items[BOOT] = (ext[(BOOT,)][0], bsize, bh, boot)
+    t3 = os.path.join(out, 'track03.bin')
+    w3, fresh = build_track(t3, meta, items, vol, full)
+    # track 1: low-density ISO (fixed content), track 2: silent audio, .gdi table
+    low = Iso(0, date)
+    readme = b'Sonic Unleashed Dreamcast port GD-ROM image\n'
+    lm, lext, lvol, _ = low.build({(): ([], ['README.TXT'])}, [(('README.TXT',), len(readme))], 'UNLEASHED_DC')
+    t1 = bytearray(max(lvol, 300) * SEC); t1[:len(lm)] = lm
+    lba = lext[('README.TXT',)][0]; t1[lba * SEC:lba * SEC + len(readme)] = readme
+    put_if_changed(os.path.join(out, 'track01.bin'), bytes(t1))
+    put_if_changed(os.path.join(out, 'track02.raw'), b'\0' * 2352 * 302)
+    ls = len(t1) // SEC
+    put_if_changed(os.path.join(out, 'disc.gdi'),
+                   ('3\n1 0 4 2048 track01.bin 0\n2 %d 0 2352 track02.raw 0\n3 %d 4 2048 track03.bin 0\n' % (ls + 150, GD_START)).encode())
+    used = data_end + nsec(bsize)
+    print('GDI %s (%s layout, %s): track03 %d sectors used (%.1f MB data + %.1f MB 1ST_READ.BIN), file %.1f MB; wrote %.1f MB'
+          % (out, layout, 'full write' if fresh else 'incremental', used, (data_end * SEC) / 1e6, bsize / 1e6,
+             vol * SEC / 1e6, w3 / 1e6))
 
 if __name__ == '__main__':
     main(sys.argv[1:])

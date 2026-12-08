@@ -36,7 +36,6 @@ static void complete(const uint8_t *send, int32_t res) {
 /* ---- FILEIO ---- */
 typedef struct { dc_disc_file f; uint32_t pos; uint8_t used; } fd_t;
 static fd_t fds[8];
-static uint8_t bounce[2048] __attribute__((aligned(32)));
 static char npath[160];
 static int nmiss;
 
@@ -55,27 +54,14 @@ static int norm(const char *s) {
     return 1;
 }
 
+/* Reads through dc_disc_read_bytes: head/tail sectors via the dc_disc sector cache (small sequential reads do
+ * not re-read the same sector), whole sectors straight to the EE buffer (DMA bounce for TLB-mapped buffers). */
 static int do_read(fd_t *f, uint8_t *dst, uint32_t n) {
-    uint32_t done = 0;
     if (f->pos >= f->f.size) return 0;
     if (n > f->f.size - f->pos) n = f->f.size - f->pos;
-    if (f->pos & 2047) {                          /* head */
-        uint32_t o = f->pos & 2047, c = 2048 - o;
-        if (c > n) c = n;
-        if (dc_disc_read(&f->f, f->pos >> 11, 1, bounce)) return -E_IO;
-        memcpy(dst, bounce + o, c); done = c;
-    }
-    if ((n - done) >= 2048) {                     /* whole sectors straight into the EE buffer */
-        uint32_t cnt = (n - done) >> 11;
-        if (dc_disc_read(&f->f, (f->pos + done) >> 11, cnt, dst + done)) return -E_IO;
-        done += cnt << 11;
-    }
-    if (done < n) {                               /* tail */
-        if (dc_disc_read(&f->f, (f->pos + done) >> 11, 1, bounce)) return -E_IO;
-        memcpy(dst + done, bounce, n - done); done = n;
-    }
-    f->pos += done;
-    return (int)done;
+    if (dc_disc_read_bytes(&f->f, f->pos, n, dst)) return -E_IO;
+    f->pos += n;
+    return (int)n;
 }
 
 static void fileio(uint32_t fno, void *sendv, uint32_t ssize, void *recv, uint32_t rsize) {

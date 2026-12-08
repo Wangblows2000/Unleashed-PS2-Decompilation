@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Convert every unique SVR texture to a Dreamcast .DT texture (pvrtex, VQ-compressed, twiddled).
 
-usage: convert_textures.py ASSETS_DIR [--jobs N] [--pvrtex PATH]
+usage: convert_textures.py ASSETS_DIR [--jobs N] [--pvrtex PATH] [--rescan]
 Reads extracted/oneps2/unpacked/**.svr, writes converted/tex/<sha1-of-svr>.dt (+ textures.csv).
 Content-addressed: identical SVRs (35,399 files, 9,153 unique) convert once; reruns skip existing outputs.
 Format choice: pvrtex -f AUTO (RGB565 opaque / ARGB1555 1-bit alpha / ARGB4444 graded alpha) with VQ
@@ -34,6 +34,27 @@ def conv(job):
     except Exception as e:
         return h, 'error', 0, repr(e)
 
+def svr_index(assets, src_root, rescan):
+    """[(sha1, path)] of every unpacked .svr in walk order. Cached in converted/svr_index.tsv, valid while the
+    extraction is unchanged (identity of extracted/oneps2/one_tree.csv, written by afs_extract.py): a rerun of
+    this stage then reads 35k small files' hashes from one file instead of 944 MB from the HDD (~17 min cold)."""
+    tree = os.path.join(assets, 'extracted/oneps2/one_tree.csv'); idx = os.path.join(assets, 'converted/svr_index.tsv')
+    st = os.stat(tree); key = 'one_tree %d %d' % (st.st_size, st.st_mtime_ns)
+    if not rescan and os.path.exists(idx):
+        with open(idx) as f:
+            if f.readline().rstrip('\n') == key:
+                return [(h, os.path.join(src_root, r)) for h, r in (l.rstrip('\n').split('\t', 1) for l in f)]
+    out = []
+    for root, _, fs in os.walk(src_root):
+        for f in fs:
+            if f.lower().endswith('.svr'):
+                p = os.path.join(root, f)
+                out.append((hashlib.sha1(open(p, 'rb').read()).hexdigest(), p))
+    with open(idx + '.tmp', 'w') as g:
+        g.write(key + '\n'); g.writelines('%s\t%s\n' % (h, os.path.relpath(p, src_root)) for h, p in out)
+    os.replace(idx + '.tmp', idx)
+    return out
+
 def main(a):
     assets = a[0]
     jobs_n = int(a[a.index('--jobs') + 1]) if '--jobs' in a else 2
@@ -42,12 +63,8 @@ def main(a):
     src_root = os.path.join(assets, 'extracted/oneps2/unpacked')
     out_dir = os.path.join(assets, 'converted/tex'); os.makedirs(out_dir, exist_ok=True)
     uniq = {}; refs = {}
-    for root, _, fs in os.walk(src_root):
-        for f in fs:
-            if f.lower().endswith('.svr'):
-                p = os.path.join(root, f)
-                h = hashlib.sha1(open(p, 'rb').read()).hexdigest()
-                uniq.setdefault(h, p); refs[h] = refs.get(h, 0) + 1
+    for h, p in svr_index(assets, src_root, '--rescan' in a):
+        uniq.setdefault(h, p); refs[h] = refs.get(h, 0) + 1
     jobs = [(h, p, os.path.join(out_dir, h + '.dt')) for h, p in sorted(uniq.items())]
     res = []
     with Pool(jobs_n) as pool:

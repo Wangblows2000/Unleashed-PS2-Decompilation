@@ -1,0 +1,165 @@
+VMU workstream -> lead: integration patch for lead-owned files (apply from ports/dreamcast: patch -p1 < tests/vmu/integration.patch)
+
+Why: a VMU block write costs 5 Maple vblanks (~83 ms; measured 1.1-1.2 s per new DAT save, 5.0 s for an
+incompressible one, emulator). libmc issues every mcserv call except Init with SIF_RPC_M_NOWAIT (mode 1, checked
+at the sceSifCallRpc call sites in 0x68BA00-0x68D800; Init and one other call use mode 0) and CMemoryCard polls
+sceMcSync(1) once per frame (0x4F93B0), i.e. the original game expects saves to run in the background while it
+keeps rendering. dc_rpc_mc.c already supports this through two weak hooks; this patch provides them:
+  dc_sifrpc.h/.c   dc_sifrpc_defer() / dc_sifrpc_complete(token); sceSifCheckStatRpc reports a deferred call in
+                   flight; the end function is delivered on the dispatcher thread when the server completes
+                   (or directly, as before, when completion happened before sceSifCallRpc returned).
+  dc_ps2k.h/_intc.c  dc_ps2k_post_call(mips_fn, arg): FIFO of calls run by the interrupt dispatcher thread's
+                   process() loop (interrupt context for the game: libmc's end function is iSignalSema).
+Without the patch everything still works: dc_rpc_mc.c falls back to blocking I/O on the calling thread
+(vmutest_sync.elf, same results, the game thread is stalled for the whole save instead).
+No Makefile change: dc_rpc_mc.c includes src/vmu/*.c (unity build), and src/platform/*.c is already globbed.
+Optional: add dc_rpc_mc_stats() (weak) next to dc_sifrpc_stats() in the dc_mips_rt.c watchdog report.
+Compile-checked with kos-cc -Wall -Wextra; the protocol is exercised by tests/vmu/dc_test.c stand-ins.
+
+--- a/src/platform/dc_ps2k.h
++++ b/src/platform/dc_ps2k.h
+@@ -22,4 +22,7 @@
+ dc_ps2k_group dc_ps2k_intc, dc_ps2k_thread, dc_ps2k_sys;
+ void dc_ps2k_fatal(const char *what, int num);   /* prints trace + message, halts */
+ uint32_t dc_vblank_count(void);
++/* Run translated fn(arg) on the interrupt dispatcher thread (interrupt context for the game), e.g. a SIF RPC end
++ * function whose call completed on a platform worker thread. Safe from any thread; FIFO order. */
++void dc_ps2k_post_call(uint32_t mips_fn, uint32_t arg);
+ #endif
+--- a/src/platform/dc_ps2k_intc.c
++++ b/src/platform/dc_ps2k_intc.c
+@@ -121,6 +121,20 @@
+     }
+ }
+ 
++/* dc_ps2k_post_call queue (single consumer: the dispatcher thread) */
++#define MAX_POST 16
++static struct { uint32_t fn, arg; } post_q[MAX_POST];
++static volatile uint32_t post_head, post_tail;
++static void intc_init(void);
++void dc_ps2k_post_call(uint32_t mips_fn, uint32_t arg) {
++    intc_init();
++    irq_mask_t m = irq_disable();
++    if (post_tail - post_head < MAX_POST) { post_q[post_tail % MAX_POST].fn = mips_fn; post_q[post_tail % MAX_POST].arg = arg; post_tail++; }
++    else printf("ps2k: post_call queue full, %08x dropped\n", (unsigned)mips_fn);
++    irq_restore(m);
++    sem_signal(&intc_wake);
++}
++
+ static int dmac_en(int ch) { return (dc_hw_r32(D_STAT) >> (16 + ch)) & 1; }   /* D_STAT mask half is the single source */
+ 
+ static void process(void) {
+@@ -147,6 +161,13 @@
+         if (ch >= 0) dmac_pend &= ~(1u << ch);
+         irq_restore(m);
+         if (ch >= 0) { did = 1; run_list(dmac_h, dmac_head, ch); }
++        if (post_head != post_tail) {
++            uint32_t fn = post_q[post_head % MAX_POST].fn, arg = post_q[post_head % MAX_POST].arg;
++            post_head++;
++            void *f = mips_resolve(fn);
++            if (f) CALL1(f, arg); else printf("ps2k: posted call %08x not linked, skipped\n", (unsigned)fn);
++            did = 1;
++        }
+         if (!did) return;
+     }
+ }
+--- a/src/platform/dc_sifrpc.h
++++ b/src/platform/dc_sifrpc.h
+@@ -10,6 +10,14 @@
+  * by return the reply is complete (sceSifCheckStatRpc then reports idle). */
+ typedef void dc_rpc_fn(uint32_t fno, void *send, uint32_t ssize, void *recv, uint32_t rsize);
+ void dc_sifrpc_register(uint32_t rpc_id, dc_rpc_fn *fn, const char *name);
++/* Deferred completion, for servers whose work needs slow device I/O (VMU block write ~83 ms). Called from inside
++ * a server's dc_rpc_fn: returns a nonzero token when the current call may complete later (the client used
++ * SIF_RPC_M_NOWAIT, mode bit 0, as libmc does for every call but Init), else 0 and the server must finish now.
++ * With a token the server returns at once without a reply; later, from any thread, it writes the reply to recv
++ * and calls dc_sifrpc_complete(token). Until then sceSifCheckStatRpc reports the call in flight; the client's
++ * end function runs on the interrupt dispatcher thread, as the IOP's completion interrupt did on PS2. */
++uint32_t dc_sifrpc_defer(void);
++void dc_sifrpc_complete(uint32_t token);
+ /* Server modules: defined (weak references) by dc_rpc_*.c; dc_sifrpc calls them once at first bind. */
+ void dc_rpc_pad_init(void);
+ void dc_rpc_sound_init(void);
+--- a/src/platform/dc_sifrpc.c
++++ b/src/platform/dc_sifrpc.c
+@@ -4,6 +4,7 @@
+ #include "dc_sifrpc.h"
+ #include "dc_ps2k.h"
+ #include <stdio.h>
++#include <arch/irq.h>
+ 
+ #define MAX_SRV 32
+ static struct { uint32_t id; dc_rpc_fn *fn; const char *name; uint32_t calls; } srv[MAX_SRV];
+@@ -53,30 +54,66 @@
+     CD(0x14) = 0; CD(0x18) = 0;
+     return 0;
+ }
++/* Deferred calls (dc_sifrpc.h). cur_* describe the server call in progress (servers run on the calling thread). */
++#define MAX_PEND 4
++static struct { uint32_t cd, end_func, ef_arg; volatile uint8_t used, done, stored; } pend[MAX_PEND];
++static uint32_t cur_cd, cur_mode, cur_token;
++static int cur_active;
++uint32_t dc_sifrpc_defer(void) {
++    if (!cur_active || !(cur_mode & 1) || cur_token) return cur_token;   /* blocking RPC: complete now */
++    irq_mask_t m = irq_disable();
++    for (int i = 0; i < MAX_PEND; i++)
++        if (!pend[i].used) { pend[i].used = 1; pend[i].done = pend[i].stored = 0; pend[i].cd = cur_cd; cur_token = (uint32_t)i + 1; break; }
++    irq_restore(m);
++    return cur_token;   /* 0 when the table is full: the server completes synchronously */
++}
++void dc_sifrpc_complete(uint32_t token) {
++    if (!token || token > MAX_PEND || !pend[token - 1].used) return;
++    irq_mask_t m = irq_disable();
++    int stored = pend[token - 1].stored;
++    uint32_t ef = pend[token - 1].end_func, arg = pend[token - 1].ef_arg;
++    pend[token - 1].done = 1;
++    if (stored) pend[token - 1].used = 0;   /* else dc_sceSifCallRpc has not returned yet: it runs the end function */
++    irq_restore(m);
++    if (stored && ef) dc_ps2k_post_call(ef, arg);
++}
++
+ /* sceSifCallRpc(cd, fno, mode, send, ssize, recv, rsize, end_func, [sp+0] end_param) */
+ uint32_t dc_sceSifCallRpc(uint32_t cd, uint32_t fno, uint32_t mode, uint32_t send, uint32_t ssize, uint32_t recv,
+                           uint32_t rsize, uint32_t end_func) {
+     { extern void dc_stack_check(const char *); dc_stack_check(__func__); }
+     uint32_t h = CD(0x24);
+     int k = (h & 0x80000000u) ? (int)(h & 0xFF) - 1 : -1;
+-    (void)mode;
+     if (k < 0 || k >= nsrv) {
+         printf("SIFRPC: call fno %u on unbound client %08x (rpc %08x)\n", (unsigned)fno, (unsigned)cd, (unsigned)CD(0x10));
+         return (uint32_t)-1;
+     }
+     srv[k].calls++;
+     if (k < 16) fcount[k][fno & 31]++;
++    uint32_t ef_arg = end_func ? *(volatile uint32_t *)(uintptr_t)dc_mips_argsp : 0;   /* arg 9: caller's stack */
++    if (end_func) { CD(0x1C) = end_func; CD(0x20) = ef_arg; }
++    cur_cd = cd; cur_mode = mode; cur_token = 0; cur_active = 1;
+     srv[k].fn(fno, (void *)(uintptr_t)send, ssize, (void *)(uintptr_t)recv, rsize);
+-    if (end_func) {   /* completion callback (interrupt context on PS2); arg 9 is on the caller's stack */
+-        uint32_t ef_arg = *(volatile uint32_t *)(uintptr_t)dc_mips_argsp;
+-        CD(0x1C) = end_func; CD(0x20) = ef_arg;
++    cur_active = 0;
++    if (cur_token) {   /* deferred: the end function runs at dc_sifrpc_complete (or now, if that already happened) */
++        uint32_t t = cur_token - 1;
++        irq_mask_t m = irq_disable();
++        int done = pend[t].done;
++        if (done) pend[t].used = 0; else { pend[t].end_func = end_func; pend[t].ef_arg = ef_arg; pend[t].stored = 1; }
++        irq_restore(m);
++        if (!done) return 0;
++    }
++    if (end_func) {   /* completion callback (interrupt context on PS2) */
+         void *f = mips_resolve(end_func);
+         if (f) CALL1(f, ef_arg);
+     }
+     return 0;
+ }
+-/* sceSifCheckStatRpc(cd): 1 while the call is in flight. Calls complete synchronously -> always 0. */
+-uint32_t dc_sceSifCheckStatRpc(uint32_t cd) { (void)cd; return 0; }
++/* sceSifCheckStatRpc(cd): 1 while a deferred call of this client is in flight (other calls complete synchronously). */
++uint32_t dc_sceSifCheckStatRpc(uint32_t cd) {
++    for (int i = 0; i < MAX_PEND; i++) if (pend[i].used && !pend[i].done && pend[i].cd == cd) return 1;
++    return 0;
++}
+ 
+ /* Watchdog report: which native RPC servers the game is calling and how often (a polling loop shows here). */
+ void dc_sifrpc_stats(void) {

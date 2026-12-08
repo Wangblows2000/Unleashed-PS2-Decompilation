@@ -39,8 +39,10 @@ enum { RQ_COMPLETE = 0, RQ_BUSY = 2 };
 
 /* DC -> PS2 button map (the one table). A->Cross B->Circle X->Square Y->Triangle Start->Start D-pad->D-pad.
  * DC has no L2/R2/Select/L3/R3 or right stick: Z->Select, C->L2, D->R2 (arcade-stick buttons; a stock pad never
- * sets them), L3/R3 unmapped, right stick centred. Triggers become L1/R1 (digital past TRIG_THRESH, pressure =
- * trigger value). ps2 = bit in the active-low u16; pidx = pressure byte in data[] (0 = none). */
+ * sets them), L3/R3 unmapped, right stick centred. Triggers become L1/R1: digital past TRIG_THRESH, and pressure
+ * follows the DualShock 2 rule that a released button reads 0 (pressure 0 below the threshold, then 1..255 over the
+ * remaining travel), so the digital bit and the pressure byte never disagree. ps2 = bit in the active-low u16;
+ * pidx = pressure byte in data[] (0 = none). */
 static const struct { uint32_t dc; uint16_t ps2; uint8_t pidx; } bmap[] = {
     { CONT_A,          0x4000, 14 },   /* Cross */
     { CONT_B,          0x2000, 13 },   /* Circle */
@@ -58,6 +60,7 @@ static const struct { uint32_t dc; uint16_t ps2; uint8_t pidx; } bmap[] = {
 #define TRIG_THRESH 0x40
 #define L1_BIT 0x0400
 #define R1_BIT 0x0800
+static uint8_t trig_press(uint8_t v) { return v < TRIG_THRESH ? 0 : (uint8_t)(1 + (v - TRIG_THRESH) * 254 / (255 - TRIG_THRESH)); }
 
 typedef struct {
     uint32_t buf;            /* EE pad buffer (0 = closed) */
@@ -67,7 +70,8 @@ typedef struct {
     int analog, press;       /* main mode / pressure mode */
     uint8_t align[6];
     uint32_t act_ctr;        /* last act DMA counter seen */
-    uint8_t rumble;          /* last intensity sent */
+    uint8_t rumble;          /* intensity the vibration pack is running at (0-7) */
+    uint8_t rumble_want;     /* intensity the game asked for; sent when the Maple frame is free */
     int connected;
 } pad_t;
 static pad_t pad[NPORT];
@@ -89,7 +93,7 @@ static void write_frame(int p) {
     int state, stable;
 
     q->connected = st != NULL;
-    if (!st) { q->age = 0; q->req_ticks = 0; q->rumble = 0; }
+    if (!st) { q->age = 0; q->req_ticks = 0; q->rumble = q->rumble_want = 0; }
     else if (q->age < 1000) q->age++;
     state = !st ? ST_DISC : q->age <= 2 ? ST_FINDPAD : q->age <= 4 ? ST_FINDCTP1 : ST_STABLE;
     stable = state == ST_STABLE;
@@ -116,7 +120,7 @@ static void write_frame(int p) {
             f[6] = (uint8_t)(st->joyx + 128);
             f[7] = (uint8_t)(st->joyy + 128);
         }
-        if (id == 0x79) { f[16] = lt; f[17] = rt; }
+        if (id == 0x79) { f[16] = trig_press(lt); f[17] = trig_press(rt); }
         *(uint32_t *)(f + 0x60) = len;
         f[0x64] = 2; f[0x65] = id; f[0x66] = 2;
         f[0x68] = 2; f[0x69] = q->analog ? 1 : 0; f[0x6A] = 2; f[0x6B] = 0;
@@ -144,21 +148,35 @@ static void write_frame(int p) {
 static void apply_rumble(int p, const uint8_t *data) {
     pad_t *q = &pad[p];
     int small = 0, large = 0, lvl;
-    maple_device_t *pp;
-    purupuru_effect_t e;
     for (int i = 0; i < 6; i++) {
         if (q->align[i] == 0 && data[i]) small = 1;
         else if (q->align[i] == 1 && data[i] > large) large = data[i];
     }
     lvl = small ? 7 : (large + 31) >> 5;
-    if (lvl > 7) lvl = 7;
-    if (lvl == q->rumble) return;
-    pp = maple_enum_dev(p, 1);
-    if (!pp || !(pp->info.functions & MAPLE_FUNC_PURUPURU)) return;
-    e.raw = 0;
-    e.cont = lvl != 0; e.motor = 1; e.fpow = (uint32_t)lvl; e.freq = 20; e.inc = 0;
-    purupuru_rumble(pp, &e);
-    q->rumble = (uint8_t)lvl;
+    q->rumble_want = (uint8_t)(lvl > 7 ? 7 : lvl);
+}
+
+/* Bring the vibration pack (either expansion slot of the controller) to rumble_want. purupuru_rumble only
+ * try-locks the device's Maple frame and returns MAPLE_EAGAIN when it is busy, so the state is recorded only
+ * once the command is queued and retried at the next vblank otherwise (a dropped stop would leave the motor on). */
+static void rumble_sync(int p) {
+    pad_t *q = &pad[p];
+    maple_device_t *pp = NULL;
+    purupuru_effect_t e;
+    int rc;
+    if (q->rumble_want == q->rumble) return;
+    for (int u = 1; u <= 2 && !pp; u++) {
+        pp = maple_enum_dev(p, u);
+        if (pp && !(pp->info.functions & MAPLE_FUNC_PURUPURU)) pp = NULL;
+    }
+    if (!pp) { q->rumble = q->rumble_want = 0; return; }   /* no pack (or pulled): nothing runs */
+    if (!q->rumble_want) rc = purupuru_rumble_raw(pp, 0);   /* all-zero condition = stop */
+    else {
+        e.raw = 0;
+        e.cont = 1; e.motor = 1; e.fpow = q->rumble_want; e.freq = 20; e.inc = 0;
+        rc = purupuru_rumble(pp, &e);
+    }
+    if (rc == MAPLE_EOK) q->rumble = q->rumble_want;
 }
 
 static void tick(void) {
@@ -166,6 +184,7 @@ static void tick(void) {
     for (int p = 0; p < NPORT; p++) {
         pad_t *q = &pad[p];
         const volatile uint32_t *ab = (const volatile uint32_t *)(uintptr_t)ACT_BUF(p);
+        rumble_sync(p);                     /* also stops a motor left running by a port close / end */
         if (!q->buf) continue;
         if (ab[0] != q->act_ctr) {          /* new scePadSetActDirect transfer */
             uint8_t data[6];
@@ -173,6 +192,7 @@ static void tick(void) {
             if (ab[1] == 1 && ab[2] == 6) {
                 for (int i = 0; i < 6; i++) data[i] = ((const volatile uint8_t *)ab)[0xC + i];
                 apply_rumble(p, data);
+                rumble_sync(p);
             }
         }
         write_frame(p);
@@ -196,14 +216,14 @@ static void pad_rpc(uint32_t fno, void *send, uint32_t ssize, void *recv, uint32
     mutex_lock(&lock);
     switch (cmd) {
     case 0x10:                                   /* init: EE clears its port table */
-        memset(pad, 0, sizeof pad); W(0xC) = 1; break;
     case 0x0F:                                   /* end */
-        memset(pad, 0, sizeof pad); W(0xC) = 1; break;
+        for (int p = 0; p < NPORT; p++) { uint8_t r = pad[p].rumble; memset(&pad[p], 0, sizeof pad[p]); pad[p].rumble = r; }
+        W(0xC) = 1; break;
     case 0x12: W(0xC) = MODVER; break;
     case 0x01: {                                 /* port open */
         uint32_t buf = W(0x10);
         if (!ok || !buf || (buf & 0x3F)) { W(0xC) = 0; break; }
-        memset(&pad[port], 0, sizeof pad[port]);
+        { uint8_t r = pad[port].rumble; memset(&pad[port], 0, sizeof pad[port]); pad[port].rumble = r; }
         memset(pad[port].align, 0xFF, 6);
         pad[port].buf = buf;
         pad[port].act_ctr = *(volatile uint32_t *)(uintptr_t)ACT_BUF(port);
@@ -212,7 +232,7 @@ static void pad_rpc(uint32_t fno, void *send, uint32_t ssize, void *recv, uint32
         break;
     }
     case 0x0E:                                   /* port close */
-        if (ok && pad[port].buf) { pad[port].buf = 0; W(0xC) = 1; } else W(0xC) = 0;
+        if (ok && pad[port].buf) { pad[port].buf = 0; pad[port].rumble_want = 0; W(0xC) = 1; } else W(0xC) = 0;
         break;
     case 0x06: {                                 /* set main mode */
         uint32_t mode = W(0xC);

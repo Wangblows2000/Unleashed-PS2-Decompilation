@@ -44,4 +44,27 @@ int32_t ADXF_GetFsizeSct(ADXF adxf);
 int32_t ADXF_GetFsizeByte(ADXF adxf);
 int32_t ADXF_GetNumReadSct(ADXF adxf);
 int32_t ADXF_DcIsOpenDone(ADXF adxf);   /* 0x6A16B8 */
+
+/* Dreamcast helpers (not CRI API). ADXF_ReadNw is asynchronous (CRI contract): poll ADXF_GetStat until
+ * ADXF_STAT_READEND before using the data. Platform code that needs the data at once uses ADXF_DcReadSync
+ * (= ReadNw + wait; returns sectors read, or <= 0 on error). */
+int32_t ADXF_DcReadSync(ADXF adxf, int32_t nsct, void *buf);
+typedef struct {
+    uint32_t opens, reads, read_sct, jobs, errors, open_waits, boosts, pf_hits, ra_issued, ra_hits;
+    uint64_t job_us, job_max_us, inflate_us, blocked_us, zin_bytes, zout_bytes, zwait_us;
+} ADXF_DcStats;
+extern int adxf_dc_yield_bytes, adxf_dc_prefetch, adxf_dc_readahead;   /* test hooks (defaults 0, 1, 1) */
+/* Read-ahead successor table: npairs pairs {closed flid, next flid} (-1 = after the first partition load); the
+ * array must stay valid. Default: the measured boot order. NULL disables. */
+void    ADXF_DcSetReadAhead(const int32_t *pairs, int npairs);
+extern ADXF_DcStats adxf_stats;
+void ADXF_DcStatsPrint(const char *tag);
+
+/* Platform callers (main.c, showcase.c, dc_adx.c) were written for the old synchronous ReadNw and use the data
+ * at once: their calls map to ADXF_DcReadSync. Game code reaches the real asynchronous ADXF_ReadNw through
+ * sdk_map (0x006A2370), never through this header. Define ADXF_DC_ASYNC_API before the include to call the
+ * CRI-semantics ReadNw directly (cri_adxf_dc.c, tests/gdrom). */
+#ifndef ADXF_DC_ASYNC_API
+#define ADXF_ReadNw ADXF_DcReadSync
+#endif
 #endif
