@@ -1,0 +1,26 @@
+#ifndef GS_PVR_EXT_H
+#define GS_PVR_EXT_H
+/* Extra interface of src/pvr/gs_pvr.c beyond src/platform/dc_gs_pvr.h (measurement, budgets, tests). */
+#include <stdint.h>
+
+typedef struct {
+    uint32_t entries[3];     /* last frame: 32-byte TA parameters per list (OP, PT, TR) */
+    uint32_t scenes;         /* last frame: PVR scenes submitted (RTT + screen) */
+    uint64_t gif_ns;         /* last frame: time spent in dc_gs_gif_stream (parse + convert + arena writes) */
+    uint64_t build_mark;
+} gs_pvr_stats_t;
+extern gs_pvr_stats_t gs_pvr_stats;
+
+typedef struct {
+    uint32_t tex, tex_peak;  /* bytes of PVR VRAM held by converted GS textures */
+    uint32_t rtt, rtt_peak;  /* bytes held by render-target textures */
+    uint32_t deferred;       /* freed, waiting for in-flight frames to retire */
+    uint32_t free;           /* pvr_mem_available() */
+    uint32_t evictions;
+    uint32_t pal_units_used; /* 16-entry palette units referenced by frames not yet rendered */
+} gs_pvr_vram_t;
+
+void gs_pvr_set_tex_budget(uint32_t bytes);   /* converted-texture VRAM cap (LRU eviction above it) */
+void gs_pvr_vram_usage(gs_pvr_vram_t *u);
+void gs_pvr_zfit(float *a, float *b, int *ok); /* current depth fit Zgs = a + b*Q */
+#endif

@@ -1,0 +1,21 @@
+--- a/ports/dreamcast/Makefile
++++ b/ports/dreamcast/Makefile
+@@ -4,7 +4,9 @@
+ DIAG   ?= 0
+ # WATCH=0xADDR (dev): UBC operand-write watch on one longword, logs pc/pr/value (src/platform/dc_mips_rt.c)
+ WATCH  ?=
+-SRCS    = $(filter-out $(if $(filter 1,$(DIAG)),,src/platform/dc_diag_cd.c),$(wildcard src/*.c src/platform/*.c))
++# GS->PVR backend v2 (src/pvr, docs/PVR.md) replaces src/platform/dc_gs_pvr.c (same API, dc_gs_pvr.h)
++SRCS    = $(filter-out src/platform/dc_gs_pvr.c $(if $(filter 1,$(DIAG)),,src/platform/dc_diag_cd.c),$(wildcard src/*.c src/platform/*.c)) \
++          src/pvr/gs_pvr.c src/pvr/pvr_ta.c
+ OBJS    = $(patsubst src/%.c,build/obj/%.o,$(SRCS))
+ KOS_CFLAGS += -Isrc -Wall $(if $(filter 1,$(DIAG)),-DDC_DIAG=1) $(if $(WATCH),-DDC_WATCH_ADDR=$(WATCH)u) $(if $(DBGRING),-DDC_DBGRING) $(if $(SQCHECK),-DDC_SQCHECK) $(if $(WDDUMP),-DDC_WD_DUMP=$(WDDUMP)u) $(if $(PAD),-DDC_PAD -DDC_PAD_STR='"$(PAD)"')
+ 
+@@ -16,6 +18,7 @@
+ 
+ all: $(TARGET)
+ 
++build/obj/pvr/%.o: KOS_CFLAGS += -Isrc/pvr -Isrc/platform
+ build/obj/%.o: src/%.c build/config.stamp
+ 	@mkdir -p $(dir $@)
+ 	kos-cc $(KOS_CFLAGS) -MMD -c $< -o $@
