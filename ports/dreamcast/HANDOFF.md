@@ -41,15 +41,16 @@ argmask.txt re-translates every asm unit (~60 s) but recompiles only units whose
   12. weak/COMDAT linkage merged same-named inline helpers across decomp TUs (8 different inline `inst()` singletons:
       0xD8640 wrote its mode id 0xC into TMainTask root[0] 0x877148 -> task walk 0xE48A0 ran through low memory)
       -> DECOMP_FLAGS += -fno-weak (66 multiply-defined weak symbols become TU-local).
-  CURRENT (2026-12-08 12:00): b12 committed (b6719391). Boot (COLD=1, FULLMMU, RAM32; serial build-snap/serial_b12_cold_mmu.txt)
-  runs 3600/3600 fields with NO fault: game loop, CSD UI, VU1 programs uploaded, GS-PVR 737k prims / 1911 scenes,
-  pvn 34,898 native texture binds (bad 0, miss 0). Screen black: DISPFB written 2644x with FBP changed once, so
-  dc_gs_pvr_flip never runs and every scene is an RTT capture (PVR agent: flip rule / DBX-DBY / vblank present).
-  b12 fixed: mips2c volatile stack params (MAutoSave pc=0x10), force_bin of decomp callees with >8 int args called from
-  translated code (0x28ED40 NULL walk), MW record layout (reclayout), stack guard [brk, stack).
-  b13 staged: argmask soundness (overlay + MI secondary vtables, src/prof/patches/argmask_clobber.patch default mode).
-  Pending patches: VU1 native kernels (2.0x kick ns/v, bit-exact), COLD.BIN DCC1 + overlapped inflate (-4.66 MB; dist
-  is 1.77 MB over 700 MB without it; integrate only when overlap <= plain page-in time).
+  CURRENT (2026-12-08 12:10): b14 committed (506252b9). FIRST VISIBLE FRAME: boot (COLD=1, FULLMMU, RAM32; serial
+  build-snap/serial_b14_cold_mmu.txt, PNGs build-snap/b14_png/) runs 3600 fields, no fault, 1320 GS-PVR frames; the
+  original CSD caution window ("Checking memory card ...") renders with textures. Title flow then waits in AUTO_LOAD:
+  the "accessing card" message's 0.5 s timer never decrements (VMU agent: frame-dt / timer source). Audio silent after
+  15 s (AICA agent; likely the same wait).
+  b13/b14: VU1 native kernels (bit-exact, x2.0), GS-PVR present on every DISPFB write (game rewrites DISPFB with the
+  same FBP per frame), ADC fast path (-46..51% backend), argmask soundness. b12: stack-arg ABI fixes.
+  Open: dc_vmem FATAL paged fault with IMASK set (func_00509280 -> cold 00509E00; random, DMA agent); dist 1.71 MB
+  over 700 MB (COLD.BIN partial DCC1 by page temperature pending; movie re-encode pvr1 levels running); DC wording
+  for memory-card messages (VMU agent, after the stall).
   Diagnostics: computed calls to SH-4 return addresses / bad addresses -> stub reports object, vtables (+0, +0x1C) and the
   TMainTask task tree (dc_mips_rt.c). Write-watch: write-guard core FLYCAST_WWATCH=<phys>; PS2 data window phys =
   0x0CF00000 + (addr - 0x600000); heap page i (addr >= 0xA00000) = 0x0D300000 + (i-1) MiB (page 0 = 0x0CF00000).
