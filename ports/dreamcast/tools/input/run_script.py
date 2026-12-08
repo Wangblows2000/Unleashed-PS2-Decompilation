@@ -31,6 +31,9 @@ Script (one command per line, # comments; NAMES = buttons joined by + or spaces)
   press_until NAMES COND [every N] [timeout T]   tap NAMES (N/2 fields down, N/2 up; default every 2*hold) until COND
                                 holds: mode NAME|ID[|..] / serial TEXT|/RE/ / mem ADDR[,OFF..] OP VALUE
   png NAME                      PNG of the current picture -> OUT/NAME.png
+  poke ADDR[,OFF...] VALUE      write a 32-bit word to emulated RAM (addressing as wait_mem; ,OFF: target = word(target)
+                                + OFF). Test-only state setup (tests/stage/); unmapped address -> the run fails
+  trace ADDR[,OFF...] NAME      log the word to OUT/memtrace.csv (field,name,value) at every change from now on
   option KEY=VALUE              change a flycast core option now (reicast_device_port1_slot1=None: pull the VMU)
   mark TEXT                     label in input.log
   expect TEXT|/RE/              after the run: some serial line must match
@@ -176,6 +179,14 @@ class Compiler:
             if '=' not in a[0]: raise ScriptError('option KEY=VALUE')
             self.out.append('O ' + a[0])
         elif c == 'mark': self.out.append('L ' + rest.strip())
+        elif c == 'poke':
+            if len(a) != 2: raise ScriptError('poke ADDR[,OFF..] VALUE')
+            for x in a[0].split(','): int(x, 0)
+            self.out.append('W %s %x' % (a[0], int(a[1], 0) & 0xFFFFFFFF))
+        elif c == 'trace':
+            if len(a) != 2 or not re.fullmatch(r'[A-Za-z0-9_.-]+', a[1]): raise ScriptError('trace ADDR[,OFF..] NAME')
+            for x in a[0].split(','): int(x, 0)
+            self.out.append('T %s %s' % (a[0], a[1]))
         elif c in ('expect', 'expect_absent'):
             k, t, _ = parse_arg(rest)
             if k == 'r': re.compile(t)

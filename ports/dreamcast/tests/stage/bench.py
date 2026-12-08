@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""Gameplay benchmark report for a tests/stage/*.pad run (docs/STAGE_BENCH.md).
+
+usage: bench.py RUN_DIR [--json]
+Reads RUN_DIR/input.log (bench:* marks), frames.csv (per-field present/changed/wall), memtrace.csv (trace words:
+mode, updates = inst+0x24 game-update counter), serial_fields.txt (serial line -> field) or serial.txt, harness.txt.
+Windows: load = bench:poke .. bench:loaded, run = bench:run_start .. bench:run_end (fields, 59.94 Hz).
+Stat lines are cumulative (GS-PVR frames/prims/verts, HW kicks/bytes): the report uses deltas of the last line at or
+before the window start and the last line inside the window. Exit 0 if the run window exists, 1 otherwise."""
+import json, os, re, sys
+
+HZ = 59.94
+
+def marks(d):
+    m = {}
+    p = os.path.join(d, 'input.log')
+    if not os.path.exists(p): return m
+    for line in open(p, errors='replace'):
+        r = re.match(r'field (\d+) mark (bench:\S+)', line)
+        if r and r.group(2) not in m: m[r.group(2)] = int(r.group(1))
+    return m
+
+def frames(d):
+    rows = []
+    p = os.path.join(d, 'frames.csv')
+    if not os.path.exists(p): return rows
+    for line in open(p):
+        if line.startswith('field'): continue
+        f = line.strip().split(',')
+        if len(f) >= 7: rows.append((int(f[0]), int(f[1]), int(f[2]), float(f[6])))
+    return rows
+
+def memtrace(d):
+    t = {}
+    p = os.path.join(d, 'memtrace.csv')
+    if not os.path.exists(p): return t
+    for line in open(p):
+        f = line.strip().split(',')
+        if len(f) == 3 and f[0].isdigit(): t.setdefault(f[1], []).append((int(f[0]), int(f[2])))
+    return t
+
+def at(series, field):   # value of a change-only trace at field
+    v = None
+    for f, x in series:
+        if f > field: break
+        v = x
+    return v
+
+def serial(d):
+    """[(field or None, line)]"""
+    p = os.path.join(d, 'serial_fields.txt')
+    if os.path.exists(p):
+        out = []
+        for line in open(p, errors='replace'):
+            f, _, s = line.rstrip('\n').partition('\t')
+            out.append((int(f) if f.isdigit() else None, s))
+        return out
+    p = os.path.join(d, 'serial.txt')
+    return [(None, s.rstrip('\n')) for s in open(p, errors='replace')] if os.path.exists(p) else []
+
+GS = re.compile(r'GS-PVR: frames (\d+) prims (\d+) verts (\d+)')
+def gsfields(s):
+    """numbers of interest from a GS-PVR report line"""
+    r = {}
+    m = GS.search(s)
+    if m: r['frames'], r['prims'], r['verts'] = map(int, m.groups())
+    for k, pat in (('gif_us', r'frame: gif (\d+) us'), ('ta_wait_us', r'TA wait (\d+) us'), ('ta_submit_us', r'submit (\d+) us'),
+                   ('ta_bytes', r'submit \d+ us \((\d+) B'), ('pvr_render_us', r'PVR render (\d+) us'),
+                   ('ta_pool_peak', r'TA pool \d+ KiB \(frame \d+, peak (\d+)\)'), ('vram_tex', r'VRAM tex (\d+)'),
+                   ('vram_free', r'free (\d+) \|'), ('upl', r'upl (\d+) \('), ('scenes', r'scenes (\d+) \('),
+                   ('spills', r'stream: spills (\d+)'), ('evict', r'evict (\d+)'), ('fail', r'fail (\d+) free')):
+        m = re.search(pat, s)
+        if m: r[k] = int(m.group(1))
+    return r
+
+HW = re.compile(r'HW: kicks vif0 (\d+) vif1 (\d+) gif (\d+)')
+HWB = re.compile(r'HW: dma bytes vif0 (\d+) vif1 (\d+) gif (\d+) \| sync time us vif0 (\d+) vif1 (\d+) gif (\d+)')
+
+def window_stats(ser, a, b):
+    """deltas of cumulative stat lines between field a and field b"""
+    def last(pred, lim, lo=None):
+        r = None
+        for f, s in ser:
+            if f is None or f > lim: continue
+            if lo is not None and f < lo: continue
+            if pred(s): r = (f, s)
+        return r
+    out = {}
+    g0, g1 = last(lambda s: GS.search(s), a), last(lambda s: GS.search(s), b, a)
+    if g1:
+        x1 = gsfields(g1[1]); x0 = gsfields(g0[1]) if g0 else {'frames': 0, 'prims': 0, 'verts': 0}
+        fr = x1['frames'] - x0['frames']
+        out['gs_lines'] = (g0[0] if g0 else None, g1[0])
+        out['gs_frames'] = fr
+        out['prims_per_frame'] = (x1['prims'] - x0['prims']) / fr if fr else None
+        out['verts_per_frame'] = (x1['verts'] - x0['verts']) / fr if fr else None
+        out['gs_last'] = {k: v for k, v in x1.items() if k not in ('frames', 'prims', 'verts')}
+        out['gs_span_fields'] = g1[0] - (g0[0] if g0 else a)
+    h0, h1 = last(lambda s: HWB.search(s), a), last(lambda s: HWB.search(s), b, a)
+    if h1:
+        v1 = list(map(int, HWB.search(h1[1]).groups())); v0 = list(map(int, HWB.search(h0[1]).groups())) if h0 else [0] * 6
+        d = [y - x for x, y in zip(v0, v1)]
+        out['dma_bytes'] = {'vif0': d[0], 'vif1': d[1], 'gif': d[2]}
+        out['dma_sync_us'] = {'vif0': d[3], 'vif1': d[4], 'gif': d[5]}
+    k0, k1 = last(lambda s: HW.search(s), a), last(lambda s: HW.search(s), b, a)
+    if k1:
+        v1 = list(map(int, HW.search(k1[1]).groups())); v0 = list(map(int, HW.search(k0[1]).groups())) if k0 else [0] * 3
+        out['kicks'] = {'vif0': v1[0] - v0[0], 'vif1': v1[1] - v0[1], 'gif': v1[2] - v0[2]}
+    vu = [s for f, s in ser if f is not None and a <= f <= b and re.match(r'(VU1|TA)[ :A-Za-z-]*\d', s) and not s.startswith('VU1MPG')]
+    if vu: out['vu1_ta_lines'] = vu[-3:]
+    return out
+
+FAULT = re.compile(r'^(FAULT:|GAME: MISSING|GAME: computed call|GAME: PS2 instruction|HEAP EXHAUSTED|UNLEASHED-DC: exit|STK .*overflow)')
+
+def report(d):
+    mk, fr, tr, ser = marks(d), frames(d), memtrace(d), serial(d)
+    r = {'run': d, 'marks': mk}
+    if fr: r['last_field'] = fr[-1][0]
+    if 'mode' in tr: r['mode_changes'] = tr['mode']
+    faults = [(f, s) for f, s in ser if FAULT.match(s)]
+    if faults: r['faults'] = faults[:5]
+    p0 = mk.get('bench:poke'); l0 = mk.get('bench:load_start'); l1 = mk.get('bench:loaded')
+    if p0 is not None and l1 is not None:
+        r['load_fields'] = l1 - p0; r['load_s'] = round((l1 - p0) / HZ, 2)
+        wall = sum(w for f, p, c, w in fr if p0 <= f < l1) / 1000.0
+        r['load_wall_s'] = round(wall, 1)
+    a, b = mk.get('bench:run_start'), mk.get('bench:run_end')
+    if a is None or b is None:
+        r['run_window'] = None
+        return r, 1
+    win = [x for x in fr if a <= x[0] < b]
+    n = len(win); ch = sum(x[2] for x in win); wall = sum(x[3] for x in win) / 1000.0
+    r['run_window'] = {'fields': n, 'emulated_s': round(n / HZ, 2), 'wall_s': round(wall, 1),
+                       'speed_x_realtime': round((n / HZ) / wall, 3) if wall else None,
+                       'pictures_changed': ch, 'picture_fps': round(ch / (n / HZ), 2) if n else None}
+    if 'updates' in tr:
+        u0, u1 = at(tr['updates'], a), at(tr['updates'], b)
+        if u0 is not None and u1 is not None:
+            du = (u1 - u0) & 0xFFFFFFFF
+            r['run_window']['game_updates'] = du
+            r['run_window']['updates_per_s'] = round(du / (n / HZ), 2) if n else None
+            r['run_window']['frame_time_ms'] = round(1000.0 * (n / HZ) / du, 2) if du else None
+    r['run_window'].update(window_stats(ser, a, b))
+    return r, 0
+
+def main(argv):
+    if not argv: print(__doc__); return 2
+    r, rc = report(argv[0])
+    if '--json' in argv: print(json.dumps(r, indent=1)); return rc
+    print('run:', r['run'])
+    print('marks:', ' '.join('%s@%d' % (k, v) for k, v in sorted(r['marks'].items(), key=lambda kv: kv[1])) or 'none')
+    if 'mode_changes' in r: print('mode word:', ' '.join('%d@%d' % (v, f) for f, v in r['mode_changes']))
+    if 'last_field' in r: print('last field:', r['last_field'])
+    for f, s in r.get('faults', []): print('FAULT field %s: %s' % (f, s[:160]))
+    if 'load_s' in r: print('load: %d fields = %.2f s emulated (%.1f s wall)' % (r['load_fields'], r['load_s'], r['load_wall_s']))
+    w = r['run_window']
+    if not w: print('run window: not reached'); return rc
+    print('run: %d fields = %.2f s emulated, %.1f s wall (%.3fx realtime)' % (w['fields'], w['emulated_s'], w['wall_s'], w['speed_x_realtime'] or 0))
+    print('pictures: %d changed -> %.2f fps' % (w['pictures_changed'], w['picture_fps'] or 0))
+    if 'game_updates' in w: print('game updates: %d -> %.2f /s, %.2f ms per update' % (w['game_updates'], w['updates_per_s'] or 0, w['frame_time_ms'] or 0))
+    if 'gs_frames' in w:
+        print('GS-PVR: %d frames, %.0f prims/frame, %.0f verts/frame (stat lines at fields %s)' % (
+            w['gs_frames'], w['prims_per_frame'] or 0, w['verts_per_frame'] or 0, w['gs_lines']))
+        print('GS-PVR last frame:', ' '.join('%s=%s' % kv for kv in w['gs_last'].items()))
+    if 'kicks' in w: print('HW kicks:', w['kicks'], 'dma bytes:', w.get('dma_bytes'), 'sync us:', w.get('dma_sync_us'))
+    for s in w.get('vu1_ta_lines', []): print('stat:', s[:200])
+    return rc
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

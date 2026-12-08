@@ -21,6 +21,10 @@
  *   O key=value              change a core option now (e.g. reicast_device_port1_slot1=None pulls the VMU)
  *   L text                   mark in input.log
  *   X                        stop the run (result "end")
+ *   W addr[,off..] v         poke: write the 32-bit word v (hex) to emulated RAM (same addressing as M; each ,off
+ *                            dereferences first: target = word(target) + off). Unmapped -> run stops, "poke_failed"
+ *   T addr[,off..] name      trace: from now on log the word to OUT/memtrace.csv (field,name,value) whenever it changes
+ * OUT/serial_fields.txt: one line per serial line, "field<TAB>line" (the field the frontend read it in).
  * Log: OUT/input.log (every step with its field, vibration events, timeouts); harness.txt gets input_* keys. */
 #include <regex.h>
 #include <zlib.h>
@@ -38,6 +42,9 @@ static long g_in_fail_step = -1;
 typedef struct { uint32_t va, pa, size; int key; } in_map;      /* key: UTLB entry number, -1 for psmem lines */
 static in_map g_map[128]; static int g_nmap;
 static uint8_t *g_ram; static size_t g_ram_n;
+typedef struct { uint32_t chain[8]; int nchain; char name[32]; uint32_t last; int have; } in_trace;
+static in_trace g_tr[16]; static int g_ntr; static FILE *g_trlog, *g_sflog;
+static uint32_t g_heap_va, g_heap_len;   /* PS2 heap from the psmem line (W/T addressing) */
 
 static void inlogf(const char *fmt, ...) {
     va_list ap; va_start(ap, fmt);
@@ -83,10 +90,15 @@ static void in_serial_line(const char *s) {
     unsigned n, va, pa, kb; char unit[8];
     if (g_nlines == g_cap_lines) { g_cap_lines = g_cap_lines ? g_cap_lines * 2 : 4096; g_lines = realloc(g_lines, sizeof *g_lines * g_cap_lines); }
     g_lines[g_nlines++] = strdup(s);
+    if (!g_sflog) { char p[1024]; snprintf(p, sizeof p, "%s/serial_fields.txt", g_out); g_sflog = fopen(p, "w"); }
+    if (g_sflog) fprintf(g_sflog, "%ld\t%s\n", g_field, s);
     if (sscanf(s, "UTLB %u va %x pa %x %7s", &n, &va, &pa, unit) == 4) {
         uint32_t sz = !strcmp(unit, "1M") ? 1u << 20 : !strcmp(unit, "64K") ? 1u << 16 : !strcmp(unit, "4K") ? 1u << 12 : 1u << 10;
         in_map_add((int)n, va, pa, sz);
     } else if (sscanf(s, "psmem: mapped %u KiB at %x (phys %x)", &kb, &va, &pa) == 3) in_map_add(-1, va, pa, kb << 10);
+    else if (sscanf(s, "psmem: heap %u MiB (1 reclaimed from the text page) + %u x 64 KiB at PS2 %x", &n, &kb, &va) == 3) {
+        g_heap_va = va; g_heap_len = (n << 20) + (kb << 16);
+    }
 }
 static int in_read32(uint32_t a, uint32_t *v) {
     uint32_t pa = 0; int ok = 0;
@@ -98,6 +110,46 @@ static int in_read32(uint32_t a, uint32_t *v) {
     if (!g_ram || (size_t)pa + 4 > g_ram_n) return 0;
     memcpy(v, g_ram + pa, 4);
     return 1;
+}
+
+/* W/T only: the PS2 heap (src/platform/dc_psmem.c layout, not in the UTLB dump): "psmem: heap N MiB ... + T x 64 KiB at
+ * PS2 HI" + "psmem: mapped S KiB at LO (phys P)": heap page 0 [HI, HI+1M) = the window's reclaimed text page (P), heap
+ * pages 1.. [HI+1M, HI + N MiB + T x 64 KiB) = P + S onwards. */
+static int in_heap_pa(uint32_t a, uint32_t *pa) {
+    uint32_t wpa = 0, wsz = 0;
+    for (int i = 0; i < g_nmap; i++) if (g_map[i].key < 0) { wpa = g_map[i].pa; wsz = g_map[i].size; }
+    if (!g_heap_len || !wsz || a < g_heap_va || a - g_heap_va >= g_heap_len) return 0;
+    *pa = a - g_heap_va < 0x100000u ? wpa + (a - g_heap_va) : wpa + wsz + (a - g_heap_va - 0x100000u);
+    return 1;
+}
+static int in_ram_off(uint32_t a, uint32_t *off) {   /* emulated address -> offset into g_ram; 0 = unmapped */
+    uint32_t pa = 0; int ok = 0;
+    if (a >= 0x0C000000u && (a & 0x1FFFFFFFu) >= 0x0C000000u && (a & 0x1FFFFFFFu) < 0x10000000u) { pa = a & 0x1FFFFFFFu; ok = 1; }
+    else for (int i = g_nmap - 1; i >= 0; i--)
+        if (a >= g_map[i].va && a - g_map[i].va < g_map[i].size) { pa = g_map[i].pa + (a - g_map[i].va); ok = 1; break; }
+    if (!ok) ok = in_heap_pa(a, &pa);
+    if (!ok || pa < 0x0C000000u || !g_ram || (size_t)(pa - 0x0C000000u) + 4 > g_ram_n) return 0;
+    *off = pa - 0x0C000000u;
+    return 1;
+}
+static int in_read32x(uint32_t a, uint32_t *v) {   /* in_read32 + the W/T identity fallback */
+    uint32_t off;
+    if (!in_ram_off(a, &off)) return 0;
+    memcpy(v, g_ram + off, 4); return 1;
+}
+static int in_chain_target(const uint32_t *ch, int n, uint32_t *t) {   /* W/T: follow ,off pointers */
+    uint32_t v = ch[0];
+    for (int k = 1; k < n; k++) { uint32_t w; if (!in_read32x(v, &w)) return 0; v = w + ch[k]; }
+    *t = v; return 1;
+}
+static void in_trace_tick(void) {
+    for (int i = 0; i < g_ntr; i++) {
+        uint32_t t, v; in_trace *r = &g_tr[i];
+        if (!in_chain_target(r->chain, r->nchain, &t) || !in_read32x(t, &v)) continue;
+        if (r->have && v == r->last) continue;
+        r->last = v; r->have = 1;
+        if (g_trlog) { fprintf(g_trlog, "%ld,%s,%u\n", g_field, r->name, (unsigned)v); }
+    }
 }
 
 /* ---- vibration (libretro rumble interface: flycast sends strength = 65535 * power on every SetCondition) ---- */
@@ -135,6 +187,11 @@ static int in_parse(char *s, in_step *st) {   /* 0 ok */
         return 0; }
     case 'P': case 'O': case 'L': while (*s == ' ') s++; st->txt = strdup(s); return *st->txt ? 0 : -1;
     case 'X': return 0;
+    case 'W': case 'T': { char ch[256], nm[64]; unsigned long v = 0;
+        if (st->op == 'W' ? sscanf(s, "%255s %lx", ch, &v) != 2 : sscanf(s, "%255s %63s", ch, nm) != 2) return -1;
+        for (char *t = strtok(ch, ","); t && st->nchain < 8; t = strtok(NULL, ",")) st->chain[st->nchain++] = (uint32_t)strtoul(t, NULL, 0);
+        st->b = (long)v; if (st->op == 'T') st->txt = strdup(nm);
+        return st->nchain ? 0 : -1; }
     }
     return -1;
 }
@@ -200,6 +257,8 @@ static int in_cond(in_step *s, char *what, size_t wn) {
 static uint16_t g_in_base;                             /* pad mask set by the last B step (U pulses on top of it) */
 /* run steps due at this field (called before retro_run, after the previous field's serial lines were read) */
 static void in_tick(void) {
+    if (g_ntr) in_trace_tick();
+    if ((g_field & 63) == 0) { if (g_trlog) fflush(g_trlog); if (g_sflog) fflush(g_sflog); }
     while (g_have_input && g_in_i < g_nin && !g_stop) {
         in_step *s = &g_in[g_in_i];
         long el = g_field - g_in_t0;
@@ -223,6 +282,23 @@ static void in_tick(void) {
         case 'O': set_opt_kv(s->txt, "input"); break;
         case 'L': inlogf("field %ld mark %s\n", g_field, s->txt); break;
         case 'X': g_stop = 1; g_stop_reason = "input_end"; g_in_result = "end"; break;
+        case 'W': { uint32_t t, off, v = (uint32_t)s->b;
+            if (!in_chain_target(s->chain, s->nchain, &t) || !in_ram_off(t, &off)) {
+                inlogf("field %ld step %d POKE FAILED 0x%08x (unmapped)\n", g_field, g_in_i + 1, (unsigned)s->chain[0]);
+                logf_("[input] field %ld: step %d poke of unmapped 0x%08x\n", g_field, g_in_i + 1, (unsigned)s->chain[0]);
+                g_in_result = "poke_failed"; g_in_fail_step = g_in_i + 1; g_stop = 1; g_stop_reason = "input_poke"; return;
+            }
+            memcpy(g_ram + off, &v, 4);
+            inlogf("field %ld poke 0x%08x = 0x%08x\n", g_field, (unsigned)t, (unsigned)v);
+            break; }
+        case 'T':
+            if (g_ntr < 16) {
+                in_trace *r = &g_tr[g_ntr++];
+                memcpy(r->chain, s->chain, sizeof r->chain); r->nchain = s->nchain;
+                snprintf(r->name, sizeof r->name, "%s", s->txt); r->have = 0;
+                if (!g_trlog) { char p[1024]; snprintf(p, sizeof p, "%s/memtrace.csv", g_out); g_trlog = fopen(p, "w"); if (g_trlog) fprintf(g_trlog, "field,name,value\n"); }
+            }
+            break;
         }
         if (s->op != 'L') inlogf("field %ld step %d %c done\n", g_field, g_in_i + 1, s->op);
         g_in_i++; g_in_t0 = g_field;
