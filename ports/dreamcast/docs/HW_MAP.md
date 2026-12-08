@@ -97,7 +97,7 @@ Unknown ids stay unbound; clients poll forever (logged once).
 | padman 0x80000100/0x80000101 (init, open, mode, act align, info) | `dc_rpc_pad.c` | Maple controller | impl: digital+analog stick, buttons, 2 ports; per-frame tick | R(?) / - |
 | pad pressure bytes (12 pressure) | derived from DC analog triggers? only L/R | Maple | partial (no pressure on face buttons) | - |
 | pad actuator (scePadSetActDirect, buffer 0x8AD780) | polled from buffer in tick; target = Jump Pack/rumble | Maple vibration (purupuru) | partial/untested | - |
-| mcserv 0x80000400 (GetInfo, Open/Close/Seek/Read/Write, Flush, Chdir, GetDir, SetFileInfo, Delete, Format, GetEntSpace, Init) | `dc_rpc_mc.c`, one VMU file "SONICUNL" containing virtual PS2 FS | Maple storage (VMU, `vmufs`) | impl, limits: 100 KiB, 12 entries, depth 2, 1 card | - (no persistence test seen) |
+| mcserv 0x80000400 (GetInfo, Open/Close/Seek/Read/Write, Flush, Chdir, GetDir, SetFileInfo, Delete, Format, GetEntSpace, Init) | `dc_rpc_mc.c` + `src/vmu/` (vmu_card/vmu_fs/vmu_util): PS2 memory-card model over per-directory A/B atomic VMS files, LZ + checksums, worker thread (calls never reorder), Maple hot-plug reset | Maple storage (VMU, `vmufs`) | impl + verified in flycast (docs/VMU.md): save/load/overwrite/delete, 7 slots, 2 VMUs (PS2 port 1 = A2), full/no VMU (-10), corruption detected, kill sweep over overwrite: 0 lost, persistence across restarts; host power-loss tests 0 lost. Game-side save not yet exercised | - (no persistence test seen) |
 | cdvd 0x592/593/595/597/59A/59C (Init, S-cmd, N-cmd Read/Seek/Break, SearchFile, Ready) | `dc_rpc_cdvd.c`; LSN = absolute GD LBA | GD-ROM | impl (sync) | - |
 | FILEIO 0x80000001 (open/close/read/write/lseek/getstat) | `dc_rpc_iop.c` | GD-ROM `/cd`; write -> ? | partial (`FIO: fno not implemented` default) | - |
 | IOP heap 0x80000003, LOADFILE 0x80000006 | `dc_rpc_iop.c` | none | impl (fake) | - |
@@ -150,7 +150,7 @@ impl 38, partial 17, stub 21, missing 11. TEMP-STUB group with gameplay effect: 
 9. Sound: SNDF/SFSV/sdr -> AICA (voices, volume/pan/pitch, ADPCM bank upload, BGM stream); silent now (F3).
 10. ADX BGM/voice hooked to game commands via DTX/SFSV (not only test player) with loop points (F2).
 11. Movies: Sofdec SFD (MPEG-1 on SH-4 + DTX/ADX); no player or IPU path (F11).
-12. VMU persistence verification + 100 KiB/12-entry limit vs real save size; pad actuator -> purupuru; face-button pressure.
+12. VMU: done in tests (docs/VMU.md). Open: real game save size vs 200 blocks (7 incompressible slots = 278 blocks), deferred NOWAIT RPC patch (tests/vmu/integration.patch) to apply after a game-verified boot, pad rumble/pressure untested in game.
 13. FILEIO 0x80000001 `default: not implemented` fnos and unknown RPC ids (bind polls forever): audit by running boot with log.
 14. Decomp-C >8 arg callers lacking stack args (`dc_mips_argsp`), EE FPU clamp semantics (correctness).
 15. Video mode: SetGsCrt/ResetGraph ignored; DC video set independent of game display config (pal/interlace, 4:3 vs 16:9).

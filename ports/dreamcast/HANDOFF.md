@@ -1,4 +1,4 @@
-# Handoff (2026-12-07, session 5)
+# Handoff (2026-12-08, session 5)
 
 Repo: `/home/wobbles/Desktop/unleashedps2/repo`, branch `dreamcast-port` (pushed). Game data: `~/Desktop/game` (complete, read-only).
 Tools: KOS `/opt/toolchains` (`. env.sh`), flycast-headless `~/Downloads/saturncast-linux-x64/flycast/` (`tools/run_flycast.sh <gdi|elf> [fields]`),
@@ -9,7 +9,7 @@ PC ring dump when execution reaches pc < 0x1000. Forces the interpreter (timing 
 
 ## Build / boot
 ```
-. ./env.sh && make -j8 gdi                       # incremental; SQCHECK=1 adds the Squirrel table checker (dc_sqcheck.c)
+. ./env.sh && tools/memguard.sh 3500 env MEMGUARD_EXCL=gamelink make -j8 gdi   # incremental; SQCHECK=1 adds dc_sqcheck.c
 RAM32=1 timeout 300 tools/run_flycast.sh build/gdi/disc.gdi 3000     # -> build/run/serial.txt
 ```
 Build-stage timings are appended to `build/game/report.txt` (gamelink `stage ...` lines). No-change gamelink: 298 s -> ~105-125 s
@@ -57,14 +57,19 @@ argmask.txt re-translates every asm unit (~60 s) but recompiles only units whose
 - docs/COMPATIBILITY.md has rows for all of the above.
 
 ## Next actions
-0. Parallel workstreams: docs/WORKSTREAMS.md (register; agents' ownership, task, result, next action), rules for agents
-   docs/AGENT_RULES.md, performance ledger docs/PERF.md. Refresh build-snap/ (gdi + elf + SNAPSHOT.txt) after verified
-   builds; integrate agents' patches (src/<area>/integration.patch) and reassign them when they finish.
-1. Boot the -fno-weak build; continue fault-by-fault to the first GS frame (dc_gs_pvr, `build/run/last.png`).
-2. ABI classes still open (ABI agent quantifies): pass-through args lost by decomp/family signatures (e.g. w3_call1_return_arg
+0. Machine limits (two swap-thrash freezes 2026-12-07/08): heavy jobs via tools/memguard.sh (dcport.slice 4.4 GB), whole-game
+   links exclusive (auto lock), 2 emulators max. After a freeze: kill orphan scopes under dcport.slice, then resume agents.
+1. Workstreams: docs/WORKSTREAMS.md (register), docs/AGENT_RULES.md, docs/PERF.md. Integrate agent patches one at a time,
+   each with a game boot: GD-ROM hang fix -> verify TMainTask root fix -> tests/vmu/integration.patch (deferred NOWAIT RPC)
+   -> src/dma (Makefile SRCS + sdk_map 0x67EB10/0x67EBC0 -> dc_game_memcpy/memmove) -> src/pvr/integration.patch (GS backend).
+   Refresh build-snap/ after each verified build.
+2. Continue fault-by-fault to the first GS frame (`build/run/last.png`).
+3. ABI classes still open (ABI agent quantifies): pass-through args lost by decomp/family signatures (e.g. w3_call1_return_arg
    0xE9C00 forwards a1), indirect jalr calls to wide-arg functions, decomp D_ data definitions shadowing original data.
-3. Demand-paged game code for stock 16 MiB (MMU ITLB miss handler, code pages from disc).
-4. Overlays via tools/overlays.py once stages load; VU1 microcode wiring (docs/VU1.md).
+4. Stock 16 MiB fit (DMA agent: census, heap profile, cold-code paging prototype in src/mem/).
+5. Assets build-time only (user 2026-12-08): PVR-native textures (PVR agent), AICA-native audio (AICA agent), models/stage
+   data + coverage reports (build agent), DC button prompts (VMU agent). No runtime conversion; misses = coverage bugs.
+6. Overlays via tools/overlays.py once stages load; VU1 microcode wiring (docs/VU1.md).
 
 ## Rebuild data (from `assets/`)
 ```
