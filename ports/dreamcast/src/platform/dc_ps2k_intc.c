@@ -121,6 +121,20 @@ static void run_list(struct hnd *pool, int *head, int cause) {
     }
 }
 
+/* dc_ps2k_post_call queue (single consumer: the dispatcher thread) */
+#define MAX_POST 16
+static struct { uint32_t fn, arg; } post_q[MAX_POST];
+static volatile uint32_t post_head, post_tail;
+static void intc_init(void);
+void dc_ps2k_post_call(uint32_t mips_fn, uint32_t arg) {
+    intc_init();
+    irq_mask_t m = irq_disable();
+    if (post_tail - post_head < MAX_POST) { post_q[post_tail % MAX_POST].fn = mips_fn; post_q[post_tail % MAX_POST].arg = arg; post_tail++; }
+    else printf("ps2k: post_call queue full, %08x dropped\n", (unsigned)mips_fn);
+    irq_restore(m);
+    sem_signal(&intc_wake);
+}
+
 static int dmac_en(int ch) { return (dc_hw_r32(D_STAT) >> (16 + ch)) & 1; }   /* D_STAT mask half is the single source */
 
 static void process(void) {
@@ -147,6 +161,13 @@ static void process(void) {
         if (ch >= 0) dmac_pend &= ~(1u << ch);
         irq_restore(m);
         if (ch >= 0) { did = 1; run_list(dmac_h, dmac_head, ch); }
+        if (post_head != post_tail) {
+            uint32_t fn = post_q[post_head % MAX_POST].fn, arg = post_q[post_head % MAX_POST].arg;
+            post_head++;
+            void *f = mips_resolve(fn);
+            if (f) CALL1(f, arg); else printf("ps2k: posted call %08x not linked, skipped\n", (unsigned)fn);
+            did = 1;
+        }
         if (!did) return;
     }
 }
@@ -184,6 +205,7 @@ static void fire_timers(void) {
 }
 
 extern volatile uint32_t dc_mips_argsp;   /* dc_mips_rt.c: translated caller's sp, published before each call */
+extern volatile uint32_t dc_wide_hi[4];   /* wide_ind.c: upper argument halves published by mips_resolve_w */
 static void *intc_thread(void *p) {
     (void)p;
     for (;;) {
@@ -192,9 +214,11 @@ static void *intc_thread(void *p) {
          * translated code that republishes dc_mips_argsp, so it is saved here and restored before blocking:
          * the preempted thread resumes with its own value (as EE interrupt entry/exit preserves the CPU state). */
         uint32_t saved_argsp = dc_mips_argsp;
+        uint32_t saved_hi[4] = {dc_wide_hi[0], dc_wide_hi[1], dc_wide_hi[2], dc_wide_hi[3]};   /* same for mips_resolve_w */
         process();
         fire_timers();
         dc_mips_argsp = saved_argsp;
+        for (int k = 0; k < 4; k++) dc_wide_hi[k] = saved_hi[k];
         uint64_t d = next_deadline();
         if (!d) { sem_wait(&intc_wake); continue; }
         uint64_t t = now_ns();

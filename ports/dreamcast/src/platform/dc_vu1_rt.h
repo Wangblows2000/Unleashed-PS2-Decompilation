@@ -5,7 +5,7 @@
 #include <stdint.h>
 #include <string.h>
 #include "dc_vu1.h"
-#ifdef __SH4__
+#ifdef DC_VU_SH4
 #include <dc/matrix.h>
 #endif
 
@@ -35,12 +35,13 @@ static inline float vu_ftoi(float x, float sc) {
     return vu_u2f((uint32_t)i);
 }
 
-/* MAC flag: per lane x=0..3: sign bit 15-c, zero 11-c, underflow 7-c (not reproduced: SH-4 flushes), overflow 3-c. */
+/* MAC flag (VU manual / PCSX2 VU_MAC_UPDATE layout): Z bits 0-3, S 4-7, U 8-11, O 12-15; lane x = highest bit of each
+ * nibble (Zx = bit 3, Sx = bit 7).  U is not reproduced (SH-4 DN flush); O only for inf results (RZ yields MAXF). */
 static inline uint32_t vu_mac1(float f, int c) {
-    uint32_t u = vu_f2u(f), e = (u >> 23) & 255, s = u >> 31;
-    if (e == 255) return (1u << (3 - c)) | (s << (15 - c));
-    if (e == 0) return (1u << (11 - c)) | (s << (15 - c));
-    return s << (15 - c);
+    uint32_t u = vu_f2u(f), e = (u >> 23) & 255, b = 3u - (uint32_t)c, m = (u >> 31) << (4 + b);
+    if (e == 0) m |= 1u << b;
+    else if (e == 255) m |= 1u << (12 + b);
+    return m;
 }
 static inline uint32_t vu_mac4(float x, float y, float z, float w, unsigned mask) {
     uint32_t m = 0;
@@ -53,7 +54,7 @@ static inline uint32_t vu_mac4(float x, float y, float z, float w, unsigned mask
 
 /* o = M0*v.x + M1*v.y + M2*v.z + M3*v.w, m = {M0[4],M1[4],M2[4],M3[4]} (VU MULAx/MADDAy/MADDAz/MADDw chain). */
 static inline void dc_ftrv(const float *m, const float *v, float *o) {
-#ifdef __SH4__
+#ifdef DC_VU_SH4
     mat_load((const matrix_t *)m);
     register float x __asm__("fr0") = v[0];
     register float y __asm__("fr1") = v[1];
@@ -67,6 +68,25 @@ static inline void dc_ftrv(const float *m, const float *v, float *o) {
     o[0] = r[0]; o[1] = r[1]; o[2] = r[2]; o[3] = r[3];
 #endif
 }
+
+/* XMTRX kept across FTRV sites (vu1c --ftrv-cache): dc_xm_load once while the matrix registers are unchanged,
+ * dc_xm_ftrv per vector.  The generated code tracks which registers are loaded (xmk_, reset on any write to a matrix
+ * register, after XGKICK and at function entry).  Host builds model XMTRX in dc_xm_host (dc_vu1.c). */
+#ifdef DC_VU_SH4
+static inline void dc_xm_load(const float *m) { mat_load((const matrix_t *)m); }
+static inline void dc_xm_ftrv(const float *v, float *o) {
+    register float x __asm__("fr0") = v[0];
+    register float y __asm__("fr1") = v[1];
+    register float z __asm__("fr2") = v[2];
+    register float w __asm__("fr3") = v[3];
+    __asm__ __volatile__("ftrv xmtrx,fv0" : "+f"(x), "+f"(y), "+f"(z), "+f"(w));
+    o[0] = x; o[1] = y; o[2] = z; o[3] = w;
+}
+#else
+extern float dc_xm_host[16];
+static inline void dc_xm_load(const float *m) { memcpy(dc_xm_host, m, sizeof dc_xm_host); }
+static inline void dc_xm_ftrv(const float *v, float *o) { dc_ftrv(dc_xm_host, v, o); }
+#endif
 
 /* Pending-Q model (chunks that read Q while a divide is in flight). */
 #define QUPD()   do { if (cyc >= qt) { q = qp; qt = 0x7FFFFFFF; } } while (0)

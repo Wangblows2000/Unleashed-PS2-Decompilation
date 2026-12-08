@@ -21,7 +21,7 @@ parameters stay ABI-compatible with universal-signature callers (computed calls,
 are ignored and stack args keep their positions because the list is a prefix.
 
 usage: argmask.py OUT.txt SDK_MAP.txt FUNCADDRS.txt   (needs rabbitizer: ~/src/venv/bin/python)
-OUT lines: <func> <n_int 0-8> <n_float 0-8> <reads incoming stack args 0/1> <64-bit int args, e.g. a1,a3 or ->. Functions replaced through sdk_map are
+OUT lines: <func> <n_int 0-8> <n_float 0-8> <reads incoming stack args 0/1> <64-bit int args, e.g. a1,a3 or -> [w = 64-bit v0 return]. Functions replaced through sdk_map are
 analysed (their original reads count for callers' liveness) but omitted, so call sites keep the universal signature.
 The file is rewritten only when its content changes (mtime-based rebuilds stay incremental).
 """
@@ -39,6 +39,7 @@ DATA_END = 0x00872C00
 STORE = {'sw', 'sd', 'sb', 'sh', 'sq', 'swc1', 'sdc1', 'swl', 'swr', 'sdl', 'sdr', 'sqc2', 'cache', 'pref',
          'mtc0', 'mthi', 'mtlo', 'mthi1', 'mtlo1', 'ctc1', 'ctc2', 'qmtc2', 'mtsab', 'mtsah',
          'adda.s', 'mula.s', 'madda.s', 'msuba.s', 'suba.s', 'tge', 'tlt', 'teq', 'tne', 'tgei', 'tlti', 'teqi', 'tnei'}
+LOADS = {'ld', 'lw', 'lwu', 'lq', 'ldl', 'ldr', 'lwl', 'lwr', 'lh', 'lhu', 'lb', 'lbu', 'lwc1', 'ldc1', 'lqc2'}
 MERGE = {'ldl', 'ldr', 'lwl', 'lwr', 'movn', 'movz'}           # destination is also read
 TWO_SRC = {'mult', 'multu', 'div', 'divu', 'mult1', 'multu1', 'div1', 'divu1', 'madd', 'maddu', 'madd1', 'maddu1'}
 COND = {'beq', 'bne', 'beqz', 'bnez', 'blez', 'bgtz', 'bltz', 'bgez', 'beql', 'bnel', 'blezl', 'bgtzl', 'bltzl',
@@ -281,10 +282,24 @@ def main():
         save_lo = min([M.num(ops[1].split('(')[0]) for mn, ops, t in (dec[ix(x)] for x in range(a, min(end, a + 64), 4))
                        if mn in ('sd', 'sq') and len(ops) == 2 and ops[1].endswith('(sp)')
                        and ops[0] in ('ra', 'fp', 's0', 's1', 's2', 's3', 's4', 's5', 's6', 's7')] or [0])
+        # ... unless the function reads the slot back or takes its address: then it is a local spill (libgcc fp-bit
+        # __adddf3 spills both doubles below its s0/ra slots and passes &slot to unpack_d; softfp_abi.md)
+        # An address taken at sp+t can be a local struct reaching up from t (fp-bit make_dp 0x00689158 builds an
+        # fp_number at sp+0 with `sd a3, 0x10(sp)` = the 64-bit fraction and passes sp to pack_d): every slot at or
+        # above the lowest taken address is then local too.
+        local = set(); taken = []
+        for x in range(a, end, 4):
+            mn, ops, t = dec[ix(x)]
+            if mn in LOADS and len(ops) == 2 and ops[1].endswith('(sp)'): local.add(M.num(ops[1].split('(')[0]))
+            elif mn in ('addiu', 'daddiu') and len(ops) == 3 and ops[1] == 'sp' and ops[0] != 'sp': local.add(M.num(ops[2])); taken.append(M.num(ops[2]))
+            elif mn in MOVE and len(ops) == 3 and 'sp' in ops[1:] and 'zero' in ops[1:]: local.add(0); taken.append(0)
+        tmin = min(taken) if taken else None
         while b < end:
             mn, ops, t = dec[ix(b)]
             if mn in ('sd', 'sdl', 'sdr', 'sq') and ops and ops[0] in al and not (
-                    len(ops) == 2 and ops[1].endswith('(sp)') and M.num(ops[1].split('(')[0]) < save_lo): wd.add(al[ops[0]])
+                    len(ops) == 2 and ops[1].endswith('(sp)') and M.num(ops[1].split('(')[0]) < save_lo
+                    and M.num(ops[1].split('(')[0]) not in local
+                    and not (tmin is not None and M.num(ops[1].split('(')[0]) >= tmin)): wd.add(al[ops[0]])
             if mn in ('dsrl32', 'dsra32') and len(ops) > 1 and ops[1] in al: wd.add(al[ops[1]])
             if stop is None and mn in ('jal', 'j', 'jr', 'jalr', 'b'): stop = b + 4   # acts after its delay slot
             # defs (delay slot included before the transfer takes effect)
@@ -314,6 +329,43 @@ def main():
             for c, m in fwd[a]:
                 for cr, ours in m.items():
                     if cr in wide.get(c, ()) and ours not in wide[a]: wide[a].add(ours); changed = True
+    # ---- 64-bit returns (fp-bit doubles come back in ONE 64-bit v0; the translated ABI returned u32). A function
+    # returns wide when a caller reads the upper half of its v0 after the call (sd/sq/sdl/sdr, dsrl32/dsra32, or v0
+    # passed on as a wide argument of the next call), or when it returns, unchanged, the v0 of a callee whose result
+    # is read wide (least fixed point over `jal g ... jr ra` with v0 intact). mips2c then defines it with a u64 return
+    # and keeps the full v0 at direct call sites; 32-bit callers still see the low word (GCC SH-4: u64 in r0:r1).
+    wret = set(); retfrom = {}
+    for k, a in enumerate(addrs):
+        end = min(addrs[k + 1] if k + 1 < len(addrs) else TEXT_END, a + 0x800)
+        b = a; V = None; src = None; stop = None; pend = None
+        while b < end:
+            mn, ops, t = dec[ix(b)]
+            if V is not None:
+                if mn in ('sd', 'sdl', 'sdr', 'sq') and ops and ops[0] in V: wret.add(src)
+                if mn in ('dsrl32', 'dsra32') and len(ops) > 1 and ops[1] in V: wret.add(src)
+            if stop is None and mn in ('jal', 'j', 'jr', 'jalr', 'b'): stop = b + 4
+            if V is not None and not (mn in STORE or mn in COND or mn in ('b', 'j', 'jal', 'jr', 'jalr') or not ops):
+                d, ismem = toks(ops[0])
+                if not ismem:
+                    d = d[0]
+                    if mn in MOVE and len(ops) == 3 and 'zero' in ops[1:] and (ops[1] if ops[2] == 'zero' else ops[2]) in V: V.add(d)
+                    else: V.discard(d)
+                if not V: V = None
+            if b == stop:
+                pm, pops, pt = dec[ix(b - 4)]
+                if V is not None and pm in ('jal', 'j') and pt is not None and V & wide.get(pt, set()): wret.add(src)
+                if V is not None and pm == 'jr' and pops and pops[0] == 'ra' and 'v0' in V: retfrom.setdefault(a, set()).add(src)
+                if pm in ('jal',) and pt is not None: V = {'v0'}; src = pt
+                elif pm in ('jalr',): V = None
+                elif pm in ('jr', 'j', 'b'): V = None
+                stop = None
+            b += 4
+    changed = True
+    while changed:
+        changed = False
+        for a in list(wret):
+            for g in retfrom.get(a, ()):
+                if g not in wret: wret.add(g); changed = True
     def counts(m):
         return (max([i + 1 for i in range(8) if m >> i & 1] + [0]), max([i + 1 for i in range(8) if m >> (8 + i) & 1] + [0]))
     lines = []; si = sf = full = 0
@@ -321,10 +373,10 @@ def main():
         ni, nf = counts(live[ix(a)]); si += ni; sf += nf; full += live[ix(a)] == FULL
         if a in excl: continue
         wd = ','.join(r for r in ARGI[:ni] if r in wide[a]) or '-'
-        lines.append(f'func_{a:08X} {ni} {nf} {inargs(k, a)} {wd}\n')
+        lines.append(f'func_{a:08X} {ni} {nf} {inargs(k, a)} {wd}' + (' w' if a in wret else '') + '\n')
     txt = ''.join(lines)
     if not os.path.exists(out) or open(out).read() != txt: open(out, 'w').write(txt)
-    print(f'argmask: {sum(1 for a in addrs if wide[a])} functions take 64-bit register arguments;')
+    print(f'argmask: {sum(1 for a in addrs if wide[a])} functions take 64-bit register arguments; {len(wret & set(addrs))} return 64-bit v0')
     print(f'argmask: {len(addrs)} functions, avg {si / len(addrs):.2f} int + {sf / len(addrs):.2f} float args (was 8+8), '
           f'{full} all-live; jalr unknown/vtable {nt[0]}/{nt[1]}, jr table/other {nt[2]}/{nt[3]}; {len(starts)} vtables')
 

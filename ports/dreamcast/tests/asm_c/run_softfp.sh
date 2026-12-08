@@ -66,4 +66,4 @@ done
 for a in 003CFDD0 00689188; do grep -h "^extern \"C\" [a-z0-9]* func_$a(.*{" $O/tree_$a.cpp | sed "s/ *{.*$/;/; s/func_$a(/tree_func_$a(/; s/\bu64\b/unsigned long long/g; s/\bu32\b/unsigned int/g; s/\bf32\b/float/g"; done > $O/sig_tree.h
 $CXX -include $O/sig_ref.h -include $O/sig_new.h -include $O/sig_tree.h -c tests/asm_c/test_softfp.cpp -o $O/test.o
 g++ -no-pie -Wl,-Ttext-segment=0x40000000 $O/test.o $objs -lpthread -o $O/test_softfp
-$O/test_softfp ${SOFTFP_N:-2000000} ${PSDATA:-build/disc_dev/PSDATA.BIN}
+$O/test_softfp ${SOFTFP_N:-2000000} ${PSDATA:-build/psdata.bin}

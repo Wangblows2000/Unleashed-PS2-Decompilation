@@ -12,6 +12,9 @@
  * Only a sector that straddles a physical page break is read through the bounce buffer. Without the DMA module
  * in the link (weak symbols) every P0 transfer uses the bounce buffer, as before. */
 #include "dc_disc.h"
+#include "dc_inflate.h"
+#include <stdlib.h>
+#include <malloc.h>
 #include <string.h>
 #include <ctype.h>
 #include <stdio.h>
@@ -234,6 +237,64 @@ int dc_disc_read_lba(uint32_t lba, uint32_t nsct, void *buf) {
 
 int dc_disc_read(const dc_disc_file *f, uint32_t sct, uint32_t nsct, void *buf) {
     return dc_disc_read_lba(f->lba + sct, nsct, buf);
+}
+
+/* ---- whole file, stored or DCZ1 ('DCZ1', u32 raw, u32 zsize, u32 0, raw deflate) ----
+ * DCZ1: ZF_SCT-sector chunks are double-buffered through the reader thread and inflated in the caller as they
+ * land (read and inflate overlap; temporary 128 KiB + 8 KiB, freed on return). */
+#define ZF_SCT 32            /* 2 x 64 KiB in flight: fewer drive commands per MiB */
+static uint32_t le32(const uint8_t *p);
+typedef struct { const dc_disc_file *f; uint32_t nsct, next, cons; uint8_t *buf[2]; dc_disc_req r[2]; int err; } zfile;
+static void zf_issue(zfile *z) {
+    uint32_t c = z->next++, s = c & 1, sct = c * ZF_SCT;
+    memset(&z->r[s], 0, sizeof z->r[s]);
+    z->r[s].lba = z->f->lba + sct;
+    z->r[s].nsct = z->nsct - sct < ZF_SCT ? z->nsct - sct : ZF_SCT;
+    z->r[s].buf = z->buf[s];
+    if (dc_disc_submit(&z->r[s], 1)) z->err = 1;
+}
+static int zf_refill(void *user, const uint8_t **p, size_t *n) {
+    zfile *z = user;
+    uint32_t c = z->cons, s = c & 1, off, len;
+    if (z->err || c >= z->next) return 1;
+    if (c > 0 && z->next * ZF_SCT < z->nsct) zf_issue(z);     /* chunk c-1 consumed: its buffer takes chunk c+1 */
+    if (dc_disc_wait(&z->r[s])) { z->err = 1; return 1; }
+    z->cons++;
+    off = c ? 0u : 16u;                                        /* chunk 0 starts with the 16-byte header */
+    len = z->r[s].nsct * 2048u;
+    if ((uint64_t)(c * ZF_SCT) * 2048u + len > z->f->size) len = z->f->size - c * ZF_SCT * 2048u;
+    *p = z->buf[s] + off; *n = len - off;
+    return 0;
+}
+long dc_disc_read_file_z(const dc_disc_file *f, void *dst, uint32_t cap) {
+    uint8_t *mem;
+    dc_inflate_ctx *ctx;
+    zfile z;
+    long r = -1;
+    uint32_t raw = 0;
+    int dcz;
+    if (!f->size) return 0;
+    mem = memalign(32, 2 * ZF_SCT * 2048 + sizeof *ctx);
+    if (!mem) return -1;
+    memset(&z, 0, sizeof z);
+    z.f = f; z.nsct = (f->size + 2047) / 2048; z.buf[0] = mem; z.buf[1] = mem + ZF_SCT * 2048;
+    ctx = (dc_inflate_ctx *)(mem + 2 * ZF_SCT * 2048);
+    zf_issue(&z);                                              /* chunk 0 carries the header: no separate */
+    if (z.nsct > ZF_SCT) zf_issue(&z);                         /* header read (and no second seek to it) */
+    if (dc_disc_wait(&z.r[0])) z.err = 1;
+    dcz = !z.err && f->size >= 16 && !memcmp(mem, "DCZ1", 4);
+    if (dcz) {
+        raw = le32(mem + 4);
+        if (raw <= cap && 16 + le32(mem + 8) <= f->size) {
+            memset(ctx, 0, sizeof *ctx);
+            r = dc_inflate_ex(ctx, dst, raw, 0, 0, zf_refill, &z);
+        }
+    }
+    while (z.cons < z.next) dc_disc_wait(&z.r[z.cons++ & 1]);  /* drain before freeing the buffers */
+    free(mem);
+    if (dcz) return r == (long)raw && !z.err ? r : -1;
+    if (z.err || f->size > cap) return -1;                     /* stored file: read as is */
+    return dc_disc_read(f, 0, z.nsct, dst) ? -1 : (long)f->size;
 }
 
 /* ---- sector cache (LRU, CACHE_N sectors) ---- */

@@ -10,7 +10,8 @@ Owner: gdrom workstream. Files: `src/platform/dc_disc.[ch]`, `cri_adxf_dc.[ch]`,
   Median compressed size is 16 KiB (raw 59 KiB). The largest compressed entry is 2 MiB.
 - Loader state machine `func_000D4810` (one file per step, one step per frame):
   1. Open by id: `func_000E3FA0`/`E3FD0` call `ADXF_OpenAfs` 0x6A1BF0.
-  2. Poll `ADXF_IsOpenDone` 0x6A16B8 once per frame. The loader gives up after 0x97 (151) polls.
+  2. Poll `ADXF_IsOpenDone` 0x6A16B8 once per frame (at boot: in a tight loop). Each failed poll increments a
+     global counter (gp-0x52F8 = 0x872C78); at 0x97 (151) the loader closes the handle and reopens the file.
   3. Call `ADXF_GetFsizeSct` 0x6A29F8 and shift left by 11, then allocate.
   4. Read through `func_00502080` with a3=1, which calls `ADXF_ReadNw` 0x6A2370 asynchronously.
   5. Poll `ADXF_GetStat` 0x6A2D00 once per frame until READEND, then call `GetNumReadSct` (result ignored) and Close.
@@ -30,8 +31,10 @@ Owner: gdrom workstream. Files: `src/platform/dc_disc.[ch]`, `cri_adxf_dc.[ch]`,
   - Transfer mode per request:
     - G1 DMA straight into the buffer (`cdrom_read_sectors_ex(..., true)`) if it is 32-byte aligned and in
       P1/P2. KOS invalidates the dcache range and sleeps on the DMA semaphore, so the CPU is free.
-    - Otherwise DMA into a 32 KiB bounce buffer plus memcpy. This covers TLB-mapped PS2 heap addresses, which
-      have no physical identity for DMA.
+    - TLB-mapped PS2 addresses (P0, 32-byte aligned): `dc_dma_phys` (src/dma) gives the physical address and the
+      contiguous length; the range is purged from the operand cache through its own virtual address, and the
+      DMA goes to the uncached P2 alias, split at physical page breaks. Needs `src/dma/dc_dma.c` in the link (weak
+      symbols); without it, or for unaligned buffers, the transfer uses the 32 KiB bounce buffer plus memcpy.
   - Errors are retried 3 times, with `cdrom_reinit` on DISC_CHG/NO_DISC/TIMEOUT.
   - An 8-sector LRU cache serves directory sectors and partial head/tail sectors (`dc_disc_read_bytes`).
 - `cri_adxf_dc.c`: true Nw semantics. `ReadNw` returns at once. `GetStat` reports READING until the data is in the
@@ -40,11 +43,27 @@ Owner: gdrom workstream. Files: `src/platform/dc_disc.[ch]`, `cri_adxf_dc.[ch]`,
   - DCZ1 entries: an `adxf` worker thread (PRIO_DEFAULT+1) inflates while the reader streams compressed data
     through a 4 x 16-sector ring. Decompression overlaps the next read.
   - `OpenAfs` reads the header sector asynchronously. It also prefetches the first 16 sectors of the entry into a
-    shared 32 KiB buffer, so a small file is fully read by the time the game calls `ReadNw`. No sector is read
-    twice.
+    shared buffer, so a small file is fully read by the time the game calls `ReadNw`. No sector is read twice.
+  - `IsOpenDone` is 1 at once for a valid handle (CRI: an AFS open needs no disc access, the partition table is
+    resident). GetFsize*/ReadNw/Close wait for the header (synchronous results, as in CRI).
+  - Boot read-ahead: when a file's read ends (READEND of its inflate job, else Close) and after each partition
+    load, the head (up to 32 sectors, 64 KiB) of the file the measured boot order says comes next is read into the
+    shared buffer, queued behind other work, as two requests (A = first 16 sectors, B = the rest). A matching
+    OpenAfs (same absolute LBA) takes it over: no open wait, and a small entry is already in RAM. A claim while A
+    is in flight waits only for A (never longer than the open's own prefetch); inflate waits for B. A wrong guess
+    costs one background read. Reads issued through `ADXF_DcReadSync` (platform self-test/tools) do not drive it.
+    Table: `g_ra_def` in cri_adxf_dc.c (from `tests/gdrom/parse_trace.py` ids); `ADXF_DcSetReadAhead` replaces
+    it, `adxf_dc_readahead = 0` (or `-DADXF_DC_RA_DEFAULT=0`) disables it.
+  - DCZ2 entries (build agent's `--leaf-share`, patch `assets/tools/dcz2_adxf.patch` applied 2026-12-08): segment
+    list of raw-DEFLATE streams at output offsets, read in disc order through the same ring; the open's head
+    (prefetch / read-ahead) serves the first span. Read-ahead part B is waited for before DCZ1 or DCZ2 use g_pf.
+  - `dc_disc_read_file_z`: whole file into memory; a DCZ1 file is inflated while its later chunks (2 x 64 KiB in
+    flight) are read; a stored file is read as is. Candidate loader for PSDATA.BIN (integration patch).
+  - Sync objects (mutex/condvar/semaphores) are initialised at run time on first use: a soft restart (exit ->
+    entry after HEAP EXHAUSTED) clears .bss but keeps .data, so static initialisers kept stale semaphore counts.
   - If GetStat is polled less than 4 ms apart (a busy-wait, i.e. the sync path), the worker is boosted to
-    PRIO_DEFAULT-1 so the waiter does not starve it. Otherwise the worker runs below the game thread and yields
-    every 4 KiB of output.
+    PRIO_DEFAULT-1 so the waiter does not starve it. Otherwise the worker runs below the game thread (no yield:
+    see "Rejected" below).
 - `dc_inflate.c`: reentrant streaming inflater (refill callback, yield hook). It has a 10-bit fast Huffman table
   and a bounds-check-free inner loop. It also fixes a stored-block bug that dropped buffered bytes.
 - `ADXF_DcReadSync` = ReadNw + wait. `cri_adxf_dc.h` maps `ADXF_ReadNw` to it for platform callers (main.c,
@@ -55,7 +74,9 @@ Owner: gdrom workstream. Files: `src/platform/dc_disc.[ch]`, `cri_adxf_dc.[ch]`,
 | System | Status | Notes |
 |---|---|---|
 | CRI ADXF ReadNw/GetStat/Stop/Close | Replaced (native, async) | CRI status codes and return values kept. Divergences: no 64-byte buffer alignment requirement; a partial read of a DCZ1 entry inflates the whole entry once into a cache. |
-| ADXF OpenAfs / IsOpenDone | Replaced (native, async) | Header read is queued at open; IsOpenDone turns true when it completes. GetFsize*/ReadNw/Close wait for the open if needed. |
+| ADXF OpenAfs / IsOpenDone | Replaced (native, async) | Header read is queued at open; IsOpenDone is 1 at once (CRI: AFS open needs no disc access). GetFsize*/ReadNw/Close wait for the header. |
+| ADXF boot read-ahead | Added (DC only) | Head of the next boot file read during the game's CPU gap after Close. Game-visible results unchanged (same sizes, status sequence, data); only timing differs. |
+| GD-ROM DMA into PS2-mapped memory | Native (src/dma) | Physical address + cache purge + P2 alias instead of bounce + memcpy. Data identical (test ELF). |
 | ADXF LoadPartitionNw | Replaced (sync) | Called once at boot; returns READEND. |
 | cdvd N-cmd Read, FILEIO read | Replaced (sync, via the reader thread) | Same data. The bounce buffer moved into `dc_disc_read_bytes`. |
 
@@ -133,3 +154,131 @@ Matrix with 32 files, an 8 ms frame loop and the PRIO_MAX meter:
 
 - The yield is now off by default (`adxf_dc_yield_bytes`, a test hook).
 - The open prefetch saves 7% here and cuts the disc wait by a factor of 7.
+
+## Storage format decision (per file class)
+
+Rule (coordinator, 2026-12-08): data on disc is in its final in-memory format; load-time decompression only where it
+is a measured net load-time gain that overlaps the GD-ROM reads; disc < 700 MB.
+
+| class | stored as | reason |
+|---|---|---|
+| ONEPS2.AFS entries (all 4783) | DCZ1 deflate (2.70:1, 915 -> 339 MiB) | Uncompressed does not fit 700 MB. Deflate is a measured net gain: 71 files load in 4834 ms async (inflate overlapped) vs ~10 s to read 19.2 MiB raw at the emulator's 1.96 MB/s; read-bound on hardware too (below). No entry compresses worse than 1.1:1. |
+| PSDATA.BIN (3.83 MB, read once at boot) | recommended: DCZ1 (0.74 MB, 19.4%) | Raw read is the biggest boot read (1.95 s emulator, ~3.2 s at 1.2 MB/s). `dc_disc_read_file_z` inflates while the rest streams: see "PSDATA" below. Lead files: integration patch. |
+| LZMA for the AFS | rejected for load-path data | See below. |
+
+### LZMA vs deflate (decode time vs read time)
+
+Measured (host, 656-entry sample, 194.9 MiB raw): deflate 72.0 MiB (0.369), LZMA1 58.5 MiB (0.300): LZMA stores
+18.8% fewer bytes (the build agent measured -33.5 MB on the whole AFS). Host decode: zlib 194 MB/s, liblzma 52 MB/s
+(3.77x slower).
+
+SH-4 estimate (200 MHz, 16 KiB operand cache, in-order, no branch prediction):
+- deflate: measured 3.80 MB/s out on flycast's SH-4 = ~53 cycles per output byte.
+- LZMA: range decoder is bit-serial (per bit: 16-bit prob load, 32x32 multiply, compare, unpredictable branch,
+  prob update, normalise: ~15-20 instructions); literals cost 8-9 bit decodes. With the host ratio (3.77x) that is
+  ~200 cycles/byte = ~1.0 MB/s; the 14-16 KiB probability tables plus window/output streaming exceed the 16 KiB
+  operand cache, so 0.6-1.0 MB/s (200-330 cycles/byte) is the expected range. ESTIMATE, needs hardware check.
+- Per MiB of loaded data, read at an assumed 1.2 MB/s: deflate reads 0.37 MiB (0.31 s) and inflates in 0.26 s,
+  overlapped: ~0.31 s (read-bound). LZMA reads 0.30 MiB (0.25 s) but decodes in 1.0-1.7 s: ~1.0-1.7 s
+  (decode-bound), 3-5x slower loads, with the CPU busy (the game's frame loop loses it).
+- Decision: keep deflate everywhere on the load path. Disc space is not the constraint today (AFS 358 MB + PSDATA
+  + ELF < 400 MB without movies). Only if the final disc with movies exceeds 700 MB, LZMA for rarely-loaded large
+  entries would be the fallback, chosen by measured load frequency.
+
+## Game boot hang (2026-12-07/08): root causes and fixes
+
+1. Stale objects in the lead link (build race): main.c/dc_adx.c/showcase.c compiled against the old header called
+   the async `ADXF_ReadNw` and used the buffer at once ("id 0 ... magic BAD"). Fixed by the header mapping platform
+   callers to `ADXF_DcReadSync` and a clean rebuild.
+2. `IsOpenDone` returned 0 until the header DMA (>= 1 vblank) landed; the loader's 151-poll counter then closed
+   and reopened id 3 forever (wait in `ADXF_Close` -> `wait_open`). Fixed: 1 at once (CRI semantics, above).
+3. Soft restart after HEAP EXHAUSTED kept .data semaphore counts from the first run: `dc_disc_init` waited forever
+   ("DISC: wait stuck ... reader up phase 0"). Fixed: runtime init of every sync object. `dc_disc_wait` now prints
+   a stuck-wait report every 16 s (request, queue, reader phase).
+Verified: game boots load 10 files (3 4198 1 4199 1842 4723 4217 4229 12 4218) and reach the TEMP heap exhaustion
+(lead's issue) at field ~750, soft-restart and repeat it (EMULATOR).
+
+### DMA straight into PS2-mapped memory (test ELF, `GDBFLAGS=-DGDB_P0`, build-gdrom/run_p0_serial2.txt)
+
+1 MiB read to 0x680000 over two 1 MiB TLB pages mapped physically swapped (crosses a discontiguous break):
+
+| path | data | time (EMULATOR) | sectors |
+|---|---|---|---|
+| P0 direct (dc_dma_phys + purge + P2 alias) | ok, also checked through the P2 physical view | 534 ms | 512 p0-dma, 0 bounce |
+| bounce (32 KiB chunks + memcpy) | ok | 548 ms | 512 bounce |
+| unaligned destination (+4) | ok, takes the bounce path | - | - |
+
+- In the game boot no transfer goes into P0 memory today (DISC trace: p0-dma 0): ADXF entries are DCZ1, so the DMA
+  lands in the ring (P1) and the inflater writes the destination. The P0 path serves stored entries and cdvd/FILEIO
+  reads into PS2 buffers. Game runs new vs bounce: identical timelines (deterministic emulator).
+- The 19-sector partition table read used the bounce (malloc'd, 8-byte aligned): now memalign(32), DMA in place.
+
+### Boot read-ahead (test ELF, boot list, 300 ms idle gap before each file, open -> READEND summed)
+
+| drive | read-ahead off | on | caller blocked off -> on |
+|---|---|---|---|
+| EMULATOR (1.96 MB/s, >= 1 vblank per request) | 843 ms | 642 ms (-24%) | 228 -> 27 ms |
+| model: ASSUMED 1200 KB/s + 100 ms seek | 1848 ms | 812 ms (-56%) | 1084 -> 129 ms |
+
+Hits 9/9 in the timed runs (the first file has no predecessor in that loop), 10/10 in the verify pass, where every
+claim happened while the read was still in flight (condvar path). Verify: async == sync for all 10 boot files.
+
+### Whole-file DCZ1 load with overlapped inflate (`dc_disc_read_file_z`, test ELF)
+
+Boot list + largest AFS entry (id 735, 2.0 MB -> 3.7 MB), 11 files, 6.6 MiB out, vs serial read then inflate:
+
+| drive | overlapped | serial (read + inflate) |
+|---|---|---|
+| EMULATOR | 3451 ms | 5136 ms (1495 + 3305) |
+| model 1200 KB/s + 100 ms seek (ASSUMED) | 5465 ms | 7159 ms (3591 + 3250) |
+
+## Physical-hardware checks (not verifiable in flycast)
+
+1. GD-ROM sustained DMA rate (inner/outer AFS positions) and per-command latency for sequential 16/32/64-sector
+   requests: gdbench `GDB raw dma` lines. The drive model (1200 KB/s, 100 ms seek) is an assumption.
+2. Random-seek time across the AFS (`GDB seek`), and the gain of the boot read-ahead (`GDB readahead model` vs real).
+3. SH-4 inflate rate (`GDB inflate`, 3.80 MB/s on flycast) and, if LZMA is ever reconsidered, an LZMA decoder on the
+   real CPU (estimate 0.6-1.0 MB/s).
+4. P0 direct DMA with dirty cache lines over the destination (`GDB p0 direct`: the test pre-fills through the cache;
+   flycast has no cache model). A failure shows as 0xA5 bytes in the data or a FAIL line.
+5. KOS wakeup latency of the reader/worker threads (10 ms tick) under game load: ADXF stats "caller blocked".
+6. PSDATA.BIN load time raw vs DCZ1 (`psmem:` timestamps; expected ~3.2 s -> ~1.0 s at 1.2 MB/s).
+7. Disc-change / no-disc error path (retry + cdrom_reinit) by opening the lid during a load.
+
+## In-game boot (EMULATOR, RAM32, lead GDI copy, game objects snapshot 2026-12-07 23:17)
+
+The boot does not reach attract yet: after 10 files the game stops at the TEMP heap exhaustion (lead's issue,
+field ~750) and soft-restarts. "Boot to last load" = KOS start to the Close of id 4218 (the last file before the
+stop). Two boots per run (`tests/gdrom/boot_timeline.py build-gdrom/g<variant>/run/serial.txt`).
+
+| variant | first game open (id 3) | last load end | game phase (id 3 -> 4218) | caller blocked in ADXF | read-ahead hits |
+|---|---|---|---|---|---|
+| old: pre-workstream sync, PIO | 1190 / 1212 ms | 9079 ms | 7889 ms | 1071 ms | - |
+| pio: async, PIO (no read-ahead build) | 1171 / 1211 | 9521 / 9557 | 8350 / 8346 | 12 / 16 | - |
+| nora: async, DMA, read-ahead off | 3196 / 3218 | 11670 / 11512 | 8474 / 8294 | 166 / 110 | - |
+| new: async, DMA, read-ahead | 3295 / 3314 | 11804 / 11763 | 8509 / 8449 | 0 / 0 | 10/10, 10/10 |
+| psz: new + DCZ1 PSDATA.BIN (integration patch) | 1908 / 1941 | 10271 / 10123 | 8363 / 8182 | 0 / 0 | 10/10 |
+
+Reading the table:
+- The 2 s between PIO and DMA rows before the first open is PSDATA.BIN (3.8 MB): flycast PIO is instant (HLE
+  artifact), DMA is modelled at 1.96 MB/s. PIO rows are not hardware predictions.
+- DCZ1 PSDATA: first game open 1.4 s earlier (3307 -> 1908 ms), same game behaviour (serial logs equal apart from
+  code addresses; the DCZ1 image inflates byte-identical to the raw one, checked on the host).
+- Read-ahead: every open, size query and ReadNw of the boot is non-blocking (caller blocked 166/110 -> 0 ms).
+  The game phase is dominated by the game's own CPU between loads (0.3-3 s per file), so the total moves within the
+  run-to-run noise (+-150 ms) in the emulator; the hardware-relevant gain is the drive-model row above (open ->
+  READEND 1848 -> 804 ms over the 10 files: seeks hidden in the gaps).
+- The guess after the platform self-test's partition load (main.c reads ids 0 and 1842 at every boot) is wrong
+  and costs that self-test ~13 ms; the self-test itself costs ~250 ms per boot.
+- Async vs old sync: the inflate worker only gets the game's idle CPU (frames keep running during loads), so loads
+  finish later than in a blocking loader (game phase +0.6 s vs old; old also had instant PIO reads).
+- new vs bounce (P0-direct off): identical timelines (no P0 transfers in the boot).
+
+### DCZ2 reader (applied 2026-12-08)
+
+- Host `host_adxf`: CRCs of all 4783 ids equal the DCZ1 reference on the DCZ1 AFS, the 7z DCZ1 AFS and the 7z
+  leaf-share (DCZ2) AFS. `afs_equiv`: 4200 DCZ1 + 583 DCZ2, 0 mismatches.
+- `assets/tools/dcz2_dctest.c` (emulator, build-gdrom/dcz2): 66 ids byte-equal to DCZ1, CRCs equal host. Load time
+  DCZ1 -> DCZ2: worst-case set 8254 -> 9193 ms, stage set 7979 -> 7943 ms; drive model (ASSUMED) 15332 -> 21589 ms
+  and 12648 -> 13814 ms (one seek per shared group).
+- Game boot with the merged file: every non-watchdog serial line equal to the run before the patch (DCZ1 path).

@@ -1,0 +1,96 @@
+--- a/tools/mips2c.py
++++ b/tools/mips2c.py
+@@ -587,7 +587,7 @@
+             # linked as translations (argmask column 4 = this file's inoffs rule over the callee's extent; SDK-aliased,
+             # decomp C/C++ and asm_c callees carry 1), and not an xargs.h GCC-ABI entry. Indirect calls, PTMF helpers,
+             # unknown callees (no mask row) and computed tail calls always publish (the other emitters below).
+-            sp = '' if ARGSP_SEL and mk and mk[2] == 0 and tgt not in XARGS else 'dc_mips_argsp = (u32)r_sp; '
++            sp = '' if ARGSP_SEL and mk and mk[2] == 0 and NAME2F.get(tgt, tgt) not in XARGS else 'dc_mips_argsp = (u32)r_sp; '
+             if fl: return f'{sp}f0 = {fn}({args});'
+             if wr: return f'{sp}r_v0 = {fn}({args});'
+             return f'{sp}r_v0 = (u64)(s64)(s32){fn}({args});'
+@@ -850,11 +850,16 @@
+             if len(p) >= 4: MASKS[p[0]] = (int(p[1]), int(p[2]), int(p[3]))
+             if len(p) >= 5 and p[4] != '-': WIDE[p[0]] = set(p[4].split(','))
+             if len(p) >= 6 and p[5] == 'w': WRET.add(p[0])
+-        # named functions (asm refers to config/symbols.txt names, e.g. `jal sq_pushobject` = func_0011AAD0)
++        # named functions (asm refers to config/symbols.txt names, e.g. `jal sq_pushobject` = func_0011AAD0): the row
++        # of the address applies to the name (MIPS2C_NAMED=0: only WIDE / WRET, i.e. named callees and named definitions
++        # keep the universal 8+8 list and always publish dc_mips_argsp)
+         sy = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'config', 'symbols.txt')
+-        if (WIDE or WRET) and os.path.exists(sy):
++        named = os.environ.get('MIPS2C_NAMED', '1') != '0'
++        if (WIDE or WRET or named) and os.path.exists(sy):
+             for l in open(sy):
+                 m = re.match(r'\s*(\w+)\s*=\s*0x([0-9A-Fa-f]+)\s*;', l)
++                if named and m and f'func_{int(m.group(2), 16):08X}' in MASKS and m.group(1) not in MASKS:
++                    MASKS[m.group(1)] = MASKS[f'func_{int(m.group(2), 16):08X}']
+                 if m and f'func_{int(m.group(2), 16):08X}' in WIDE: WIDE[m.group(1)] = WIDE[f'func_{int(m.group(2), 16):08X}']
+                 if m and f'func_{int(m.group(2), 16):08X}' in WRET: WRET.add(m.group(1))
+ 
+--- a/tests/translator/test_rules.py
++++ b/tests/translator/test_rules.py
+@@ -245,5 +245,63 @@
+ if os.path.exists(pb):
+     check('build/psdata.bin is the raw window', os.path.getsize(pb) == 0x9A6980 - 0x600000 and open(pb, 'rb').read(4) != b'DCZ1')
+ 
++# 11. MIPS2C_NAMED (src/prof/patches/mips2c_named.patch): config/symbols.txt names take the argmask row of their address
++# at call sites (masked cast, selective dc_mips_argsp) and in their own definition; MIPS2C_NAMED=0 keeps the universal
++# 8+8 call / definition for names.
++ASMN = """#include "common.h"
++extern "C" void sq_pushobject(void);
++extern "C" asm void t_named_00100400(void) {
++    addiu sp, sp, -0x20
++    sd ra, 0x10(sp)
++    jal sq_pushobject
++    nop
++    ld ra, 0x10(sp)
++    jr ra
++    addiu sp, sp, 0x20
++}
++"""
++ASMN2 = """#include "common.h"
++extern "C" asm void sq_pushobject(void) {
++    jr ra
++    addu v0, a0, a1
++}
++"""
++tmp = tempfile.mkdtemp(); env0 = {k: os.environ.get(k) for k in ('MIPS2C_MASKS', 'MIPS2C_ARGSP', 'MIPS2C_NAMED')}
++try:
++    mf = os.path.join(tmp, 'masks.txt')
++    open(mf, 'w').write('func_0011AAD0 2 0 0 -\nfunc_00100400 0 0 0 -\n')
++    outs = {}
++    for named in ('1', '0'):
++        os.environ.update({'MIPS2C_MASKS': mf, 'MIPS2C_ARGSP': 'sel', 'MIPS2C_NAMED': named}); mips2c.load_tables()
++        mips2c.FUNCS = set()
++        for nm_, asm_ in (('c', ASMN), ('d', ASMN2)):
++            src = os.path.join(tmp, f't_named_00100400.cpp' if nm_ == 'c' else 'sq_pushobject_0011AAD0.cpp')
++            dst = os.path.join(tmp, f'out{nm_}{named}.cpp'); open(src, 'w').write(asm_)
++            mips2c.translate_file(src, dst); outs[nm_ + named] = open(dst).read()
++    c1, d1, c0, d0 = outs['c1'], outs['d1'], outs['c0'], outs['d0']
++    check('named: call takes the address row (masked cast, no argsp store for column 4 = 0)',
++          'r_v0 = (u64)(s64)(s32)((u32 (*)(u32, u32))&sq_pushobject)((u32)r_a0, (u32)r_a1);' in c1
++          and 'dc_mips_argsp = (u32)r_sp; r_v0 = (u64)(s64)(s32)((u32 (*)(u32, u32))&sq_pushobject)' not in c1,
++          [l for l in c1.splitlines() if 'sq_pushobject' in l])
++    check('named: definition declares the address row', 'extern "C" u32 sq_pushobject(u32 a0_, u32 a1_) {' in d1,
++          [l for l in d1.splitlines() if 'sq_pushobject(' in l])
++    check('named: MIPS2C_NAMED=0 keeps the universal call', '((MIPS_FN_I)(&sq_pushobject))' in c0 and 'dc_mips_argsp = (u32)r_sp;' in c0,
++          [l for l in c0.splitlines() if 'sq_pushobject' in l])
++    check('named: MIPS2C_NAMED=0 keeps the universal definition',
++          'extern "C" u32 sq_pushobject(u32 a0_, u32 a1_, u32 a2_, u32 a3_, u32 t0_, u32 t1_, u32 t2_, u32 t3_, f32 f12_' in d0,
++          [l for l in d0.splitlines() if 'sq_pushobject(' in l])
++    CXXN = shutil.which('sh-elf-g++')
++    if CXXN:
++        for k in ('c1', 'd1'):
++            r = subprocess.run([CXXN, '-Os', '-m4-single', '-ml', '-w', '-c', os.path.join(tmp, f'out{k}.cpp'), '-o', os.path.join(tmp, k + '.o')],
++                               capture_output=True, text=True)
++            check(f'named: generated unit {k} compiles (sh-elf-g++)', r.returncode == 0, r.stderr[-300:])
++finally:
++    shutil.rmtree(tmp)
++    for k, v in env0.items():
++        if v is None: os.environ.pop(k, None)
++        else: os.environ[k] = v
++    mips2c.load_tables(); mips2c.MASKS.clear(); mips2c.WIDE.clear(); mips2c.WRET.clear()
++
+ print(f'{len(FAILS)} failures')
+ sys.exit(1 if FAILS else 0)

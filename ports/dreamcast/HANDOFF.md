@@ -40,7 +40,13 @@ argmask.txt re-translates every asm unit (~60 s) but recompiles only units whose
   12. weak/COMDAT linkage merged same-named inline helpers across decomp TUs (8 different inline `inst()` singletons:
       0xD8640 wrote its mode id 0xC into TMainTask root[0] 0x877148 -> task walk 0xE48A0 ran through low memory)
       -> DECOMP_FLAGS += -fno-weak (66 multiply-defined weak symbols become TU-local).
-  CURRENT (2026-12-08): -fno-weak build links (gamelink: own-address inline exports globalized, duplicate GCC vtables localized, local syms no longer count as definitions) and boots past original main. Static check: D8640 now uses its TU-local inst() -> 0x874500 (root[0]=0xC store gone). Runtime check BLOCKED: main hangs in the GD-ROM agent's uncommitted async ADXF open (wait_open -> dc_disc_wait from func_006A1D38); agent assigned to fix. Laptop froze 2026-12-07 from swap thrash: all heavy jobs now run through tools/memguard.sh (dcport.slice cap), 2 emulators max.
+  CURRENT (2026-12-08 05:00): b5 (soft-float 64-bit ABI, EE division plugin, family per-instance index, wide indirect calls,
+  FPSCR RZ+DN, EE sqrtf) boots to the same point as b4: HEAP EXHAUSTED TEMP 0x9AC0 at ~field 1552 (budget; TEMP 0x30F780 left
+  in cfg 1). FLYCAST_FULLMMU=1 now reaches the same stop (field 1568): the field-660 NULL read is fixed (family index).
+  b5 snapshot (objects) in build-snap/. b6 building: ret_abi (src/game/fret.txt f32 returns), argmask struct-spill, mips2c
+  TRACE/ARGSP=sel, DEV RAM32 heap scaling (dc_heapcfg.c: PLAYER/PARTICLE/AREA1-3 x0.25, 32 MiB emulator only),
+  per-thread RPC contexts + VMU integration (dc_sifrpc.c), view_convert, ps2timer, GD-ROM DMA + DCZ1 PSDATA (disc copy only:
+  build/psdata.bin must stay raw, gamelink guards it), VU1 data window = dc_vu1.mem.
   Diagnostics: computed calls to SH-4 return addresses / bad addresses -> stub reports object, vtables (+0, +0x1C) and the
   TMainTask task tree (dc_mips_rt.c). Write-watch: write-guard core FLYCAST_WWATCH=<phys>; PS2 data window phys =
   0x0CF00000 + (addr - 0x600000); heap page i (addr >= 0xA00000) = 0x0D300000 + (i-1) MiB (page 0 = 0x0CF00000).
@@ -60,9 +66,11 @@ argmask.txt re-translates every asm unit (~60 s) but recompiles only units whose
 0. Machine limits (two swap-thrash freezes 2026-12-07/08): heavy jobs via tools/memguard.sh (dcport.slice 4.4 GB), whole-game
    links exclusive (auto lock), 2 emulators max. After a freeze: kill orphan scopes under dcport.slice, then resume agents.
 1. Workstreams: docs/WORKSTREAMS.md (register), docs/AGENT_RULES.md, docs/PERF.md. Integrate agent patches one at a time,
-   each with a game boot: GD-ROM hang fix -> verify TMainTask root fix -> tests/vmu/integration.patch (deferred NOWAIT RPC)
-   -> src/dma (Makefile SRCS + sdk_map 0x67EB10/0x67EBC0 -> dc_game_memcpy/memmove) -> src/pvr/integration.patch (GS backend).
-   Refresh build-snap/ after each verified build.
+   each with a game boot: b4 boot + commit -> b5 (soft-float ABI + eediv) -> src/prof/patches/dc_gs_pvr_view_convert.patch +
+   dc_ps2timer.patch -> tests/vmu/integration.patch (make the cur_* RPC state per-thread first: concurrent RPCs from two game
+   threads overwrite it) -> src/dma (Makefile SRCS + sdk_map 0x67EB10/0x67EBC0 -> dc_game_memcpy/memmove) -> buttons + leaf-share
+   (build agent combined patch, after GD-ROM agent applies assets/tools/dcz2_adxf.patch) -> src/mem/integration.patch (COLD=1,
+   needs FLYCAST_FULLMMU=1) -> src/pvr/integration.patch. Refresh build-snap/ after each verified build.
 2. Continue fault-by-fault to the first GS frame (`build/run/last.png`).
 3. ABI classes still open (ABI agent quantifies): pass-through args lost by decomp/family signatures (e.g. w3_call1_return_arg
    0xE9C00 forwards a1), indirect jalr calls to wide-arg functions, decomp D_ data definitions shadowing original data.

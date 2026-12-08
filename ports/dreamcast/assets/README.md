@@ -19,7 +19,8 @@ python3 -I tools/build_manifest.py ~/Desktop/game .                             
 
 ## Size budget / conversion
 Raw: movies 1.57 GB, textures 0.76 GB, audio 0.53 GB. Current disc tree and the plan to < 700 MB: `docs/BUILD_PERF.md`
-(`tools/disc_budget.py DISC_DIR --boot 1ST_READ.BIN [--replace REL=PATH]` prices a tree by category).
+(`tools/disc_budget.py DISC_DIR --boot 1ST_READ.BIN [--replace REL=PATH] [--overlay REL=DIR]` prices a tree by category;
+audio is classed by content, so AST1 files at original .ADX/.AIX paths and PS2_MOV `<NAME>.AST` show as "(AST1)").
 - `svr.py` (SVR decoder used by convert_textures): pf 8 is GS PSMCT16 (R bits 0-4, A bit 15). Direct CT16 levels of
   64x64 and larger are stored as CT32 in GS memory order (pvrtex.ct16_in_ct32). Fixed 2026-12-08: before that it
   swapped red and blue and ignored the CT32 storage (PVR agent report). Regression test:

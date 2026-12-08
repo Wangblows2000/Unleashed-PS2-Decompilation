@@ -175,5 +175,75 @@ try:
 finally:
     shutil.rmtree(tmp); gamelink.VTCSV = os.path.join(PORT, 'src', 'game', 'mw_vtables.csv'); gamelink._VTI[0] = None; gamelink._MT.clear()
 
+# 7. 64-bit v0 returns (fp-bit doubles, src/prof/patches/softfp_abi.md): a WRET callee keeps the full v0 at the call
+# site, a WRET function returns u64; other callees keep the 32-bit sign-extended v0. argmask/gamelink rows on the
+# real binary are checked when a build has produced them.
+ASMW = '''#include "common.h"
+extern "C" void ext_d(void);
+extern "C" void ext_i(void);
+extern "C" asm void t_wret(void) {
+    addiu sp, sp, -0x20
+    sd ra, 0x10(sp)
+    jal ext_i
+    nop
+    jal ext_d
+    daddu a0, v0, zero
+    ld ra, 0x10(sp)
+    jr ra
+    addiu sp, sp, 0x20
+}
+'''
+tmp = tempfile.mkdtemp()
+try:
+    src = os.path.join(tmp, 't_wret_00100100.cpp'); dst = os.path.join(tmp, 'outw.cpp')
+    open(src, 'w').write(ASMW)
+    mips2c.FUNCS = set(); mips2c.MASKS.clear(); mips2c.WIDE.clear(); mips2c.WRET.clear()
+    mips2c.MASKS.update({'ext_d': (2, 0, 0), 'ext_i': (1, 0, 0)}); mips2c.WIDE['ext_d'] = {'a0', 'a1'}
+    mips2c.WRET.update({'ext_d', 't_wret'})
+    mips2c.translate_file(src, dst)
+    out = open(dst).read()
+    check('wret: definition returns u64', 'extern "C" u64 t_wret(' in out and 'return r_v0;' in out, out[-400:])
+    check('wret: WRET call keeps the full v0', 'r_v0 = ((u64 (*)(u32, u32, u32, u32))&ext_d)((u32)r_a0, (u32)(r_a0 >> 32), (u32)r_a1, (u32)(r_a1 >> 32));' in out,
+          [l for l in out.splitlines() if 'ext_d' in l])
+    check('wret: other callee keeps 32-bit sign extension', 'r_v0 = (u64)(s64)(s32)((u32 (*)(u32))&ext_i)((u32)r_a0);' in out,
+          [l for l in out.splitlines() if 'ext_i' in l])
+    CXXW = shutil.which('sh-elf-g++')
+    if CXXW:
+        r = subprocess.run([CXXW, '-Os', '-m4-single', '-ml', '-w', '-c', dst, '-o', dst + '.o'], capture_output=True, text=True)
+        check('wret: generated unit compiles (sh-elf-g++)', r.returncode == 0, r.stderr[-300:])
+finally:
+    shutil.rmtree(tmp); mips2c.MASKS.clear(); mips2c.WIDE.clear(); mips2c.WRET.clear()
+am = os.path.join(PORT, 'build', 'game', 'argmask_eff.txt')
+if os.path.exists(am):
+    rows = {l.split()[0]: l.split()[1:] for l in open(am)}
+    check('argmask: __adddf3 spills a0/a1 locally -> wide a0,a1 + 64-bit v0', rows.get('func_00688A58', [])[3:] == ['a0,a1', 'w'], rows.get('func_00688A58'))
+    check('argmask: compare 00688FB8 wide a0,a1, int return', rows.get('func_00688FB8', [])[3:] == ['a0,a1'], rows.get('func_00688FB8'))
+    check('argmask: __floatsidf 00689008 64-bit v0', rows.get('func_00689008', [])[3:] == ['-', 'w'], rows.get('func_00689008'))
+    check('gamelink: 64-bit v0 dropped for C++ callee SqObject_GetSize 001F4B60', 'w' not in rows.get('func_001F4B60', ['w']), rows.get('func_001F4B60'))
+else:
+    print('skip argmask row checks (no build/game/argmask_eff.txt)')
+
+# --- 8. symbols defined by Makefile-generated objects linked next to stubs.o must never get a trap stub ---
+# (b5: stubs.c trapped mips_resolve_w, which wide_ind.c from tools/audit/gen_wide_ind.py defines -> multiple definition)
+import re as _re
+gw = open(os.path.join(os.path.dirname(gamelink.__file__), 'audit', 'gen_wide_ind.py')).read()
+wide_defs = set(_re.findall(r"void \*(\w+)\(uint32_t addr", gw))
+check('gamelink LIBC covers wide_ind.c definitions', wide_defs and wide_defs <= gamelink.LIBC, sorted(wide_defs - gamelink.LIBC))
+
+# --- 9. build/psdata.bin stays the RAW data window (gamelink vtable / code-pointer / data-shadow scans); only the disc
+# copy is DCZ1 (b6: the GD-ROM patch compressed build/psdata.bin -> function discovery lost 730 functions) ---
+mp = os.path.join(os.path.dirname(gamelink.__file__), 'make_psdata.py')
+with tempfile.TemporaryDirectory() as tmp:
+    raw = os.path.join(tmp, 'raw.bin'); open(raw, 'wb').write(bytes(range(256)) * 64)
+    z = os.path.join(tmp, 'z.bin'); r = subprocess.run([sys.executable, mp, '--z', raw, z], capture_output=True)
+    import zlib as _zl
+    zz = open(z, 'rb').read() if r.returncode == 0 else b''
+    check('make_psdata --z: DCZ1 round-trips to the raw input', zz[:4] == b'DCZ1' and _zl.decompress(zz[16:], -15) == open(raw, 'rb').read())
+    r2 = subprocess.run([sys.executable, mp, '--z', z, os.path.join(tmp, 'zz.bin')], capture_output=True)
+    check('make_psdata --z: refuses DCZ1 input', r2.returncode != 0)
+pb = os.path.join(gamelink.PORT, 'build', 'psdata.bin')
+if os.path.exists(pb):
+    check('build/psdata.bin is the raw window', os.path.getsize(pb) == 0x9A6980 - 0x600000 and open(pb, 'rb').read(4) != b'DCZ1')
+
 print(f'{len(FAILS)} failures')
 sys.exit(1 if FAILS else 0)

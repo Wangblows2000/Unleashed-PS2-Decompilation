@@ -88,7 +88,7 @@ Access through `dc_hw_r/wNN` generated at build time; unmapped pages fault.
 | kputs 0x659750 | `dc_kputs` -> stdout | serial | impl | R |
 | sceGsResetPath 0x671E10, sceDmaReset 0x6715A8, sceGsResetGraph 0x671C70 | `dc_ps2gs.c` no-op / GParam bookkeeping | none (video mode not set from game) | stub-by-design | - |
 | sceSifBindRpc 0x65C150, CallRpc 0x65C330, CheckStatRpc 0x65C530 | `dc_sifrpc.c` table of native servers; sync completion | SH-4 (dispatch) | impl | R |
-| ADXF_LoadPartitionNw 0x6A03A8, GetPtStat 0x6A0D90, Open 0x6A15C8, OpenAfs 0x6A1BF0, Close 0x6A1D38, ReadNw 0x6A2370, GetFsizeSct 0x6A29F8, GetStat 0x6A2D00 | `cri_adxf_dc.c` over GD-ROM sector reads (`dc_disc.c`, `dc_inflate.c`) | GD-ROM (G1 DMA via KOS cdrom) | impl (sync) | T:test_adxf 4783 files |
+| ADXF_LoadPartitionNw 0x6A03A8, GetPtStat 0x6A0D90, Open 0x6A15C8, OpenAfs 0x6A1BF0, Close 0x6A1D38, ReadNw 0x6A2370, GetFsizeSct 0x6A29F8, GetStat 0x6A2D00 | `cri_adxf_dc.c` over the async GD-ROM reader thread (`dc_disc.c`) + inflate worker (`dc_inflate.c`), boot read-ahead | GD-ROM (G1 DMA via KOS cdrom; PS2-mapped destinations by physical address via src/dma) | impl (async Nw, docs/GDROM.md) | T:test_adxf, tests/gdrom host_adxf/host_inflate 4783 files, gdbench verify + P0 on DC |
 
 ## 4. IOP services via SIF RPC (`dc_sifrpc.c` + `dc_rpc_*`)
 Unknown ids stay unbound; clients poll forever (logged once).

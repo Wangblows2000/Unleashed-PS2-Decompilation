@@ -203,7 +203,7 @@ int main(int argc, char **argv) {
     /* fp-bit returns pointers to static fp_numbers in PS2 data (e.g. the NaN for inf - inf at 0x0082E7C8), 006D9010
      * reads a constant at 0x00837BD0: map the PS2 data window [0x600000, 0x9A6980) from PSDATA.BIN at its original
      * address, as dc_psmem.c does on the DC */
-    const char *pd = argc > 2 ? argv[2] : "build/disc_dev/PSDATA.BIN";
+    const char *pd = argc > 2 ? argv[2] : "build/psdata.bin";   /* raw window (the disc copy is DCZ1) */
     void *win = mmap((void *)0x600000, 0x3A7000, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0);
     FILE *f = fopen(pd, "rb");
     if (win == MAP_FAILED || !f || fread(win, 1, 0x3A6980, f) != 0x3A6980) { printf("cannot map %s\n", pd); return 1; }

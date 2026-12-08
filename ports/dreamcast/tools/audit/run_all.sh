@@ -33,3 +33,15 @@ $PY tools/audit/matherrno_cost.py -j "$J"  # measurement: -fno-math-errno (each 
 python3 tools/audit/make_patches.py
 $MG 1000 $PY tools/audit/ret_abi.py       # section 11: return-value ABI (fret.txt, ret_abi.tsv, ret_abi_forcebin.txt)
 python3 tools/audit/ret_patch.py          # -> tools/audit/patches/ret_abi.patch, ret_abi_forcebin.patch
+# section 12: decomp layout fidelity (memdump plugin over every linked decomp unit, original-side dataflow, coverage compare)
+[ build-abi/memdump.so -nt tools/audit/memdump.cc ] || $MG 1000 g++ -shared -fPIC -fno-rtti -O2 -I"$D/include" $GMP -o build-abi/memdump.so tools/audit/memdump.cc
+$MG 1000 $PY tools/audit/layout_sweep.py -j "$J" --addrs 00504B80 > build-abi/layout_sweep.log
+$MG 1000 $PY tools/audit/layout_audit.py  # -> build-abi/layout.tsv, layout_forcebin.txt (verdicts: build-abi/layout_confirmed.tsv)
+python3 tools/audit/layout_patch.py        # -> tools/audit/patches/layout_check.patch, layout_forcebin.patch
+# section 13: heap allocation sizes (layout_audit heap rows, verdicts build-abi/heap_confirmed.tsv -> abi_b8_forcebin.patch)
+# and MW base-class tail padding: every linked decomp unit with / without the tailpad rewrite, then the memdump sweep +
+# audit of the rewritten units (expected: no alloc-smaller left)
+$MG 1000 $PY tools/audit/tailpad.py -j "$J"                    # -> build-abi/tailpad.tsv
+$MG 1000 $PY tools/audit/layout_sweep.py --tailpad -j "$J" > build-abi/layout_sweep_tp.log
+$MG 1000 $PY tools/audit/layout_audit.py --tsv build-abi/mdump_tp.tsv > build-abi/layout_tp.tsv
+python3 tools/audit/tailpad_patch.py       # -> tools/audit/patches/mw_tailpad.patch (against the current gamelink.py)

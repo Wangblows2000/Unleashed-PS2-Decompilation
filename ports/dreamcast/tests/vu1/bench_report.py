@@ -20,7 +20,7 @@ def units(path):
 def serial(path):
     R = []; info = {}
     for line in open(path, errors='replace'):
-        m = re.match(r'VUB: (\d+) (\d+) (\d+) (\d+) (\d+) ([RrMmKk]{3})(?: (\d+))?', line)
+        m = re.match(r'VUB: (\d+) (\d+) (\d+) (\d+) (\d+) ([RrMmKkSs]{3,4})(?: (\d+))?', line)
         if m:
             R.append(tuple(int(x) for x in m.groups()[:5]) + (m.group(6), int(m.group(7) or 0)))
         elif line.startswith('VUB: '):
@@ -45,7 +45,7 @@ def per_chunk(U, R):
     C = collections.defaultdict(lambda: [0, 0, 0, 0, 0, 0])   # cases, verts, ns, kqwc, bad, VU pairs
     for unit, entry, ns, nv, kq, ok, pr in R:
         cid = next((c for c, a, n in U.get(unit, []) if a <= entry < a + n), '?')
-        e = C[cid]; e[0] += 1; e[1] += nv; e[2] += ns; e[3] += kq; e[4] += ok != 'RMK'; e[5] += pr
+        e = C[cid]; e[0] += 1; e[1] += nv; e[2] += ns; e[3] += kq; e[4] += ok[:3] != 'RMK'; e[5] += pr
     return C
 
 
@@ -86,11 +86,11 @@ def main():
     Cs = [per_chunk(U, r) for r, _ in runs]
     Ss = [sizes(d) for d in a.objs]
     for (r, info), s in zip(runs, a.serial):
-        tot_ns = sum(x[2] for x in r); tot_v = sum(x[3] for x in r); bad = sum(x[5] != 'RMK' for x in r); tot_p = sum(x[6] for x in r)
-        print('%s: %d cases, check failures %d, total %.2f ms, %d VU pairs executed -> %.2f ns per VU pair (VU1 itself: 3.4 ns)' % (
-            s, len(r), bad, tot_ns / 1e6, tot_p, tot_ns / max(tot_p, 1)))
+        tot_ns = sum(x[2] for x in r); tot_v = sum(x[3] for x in r); bad = sum(x[5][:3] != 'RMK' for x in r); sbad = sum(x[5][3:] == 's' for x in r); tot_p = sum(x[6] for x in r)
+        print('%s: %d cases, check failures %d (control-flow %d), total %.2f ms, %d VU pairs executed -> %.2f ns per VU pair (VU1 itself: 3.4 ns)' % (
+            s, len(r), bad, sbad, tot_ns / 1e6, tot_p, tot_ns / max(tot_p, 1)))
         for l in info.get('lines', []):
-            if 'calib' in l or 'done' in l: print('  ' + l)
+            if any(k in l for k in ('calib', 'done', 'fpu', 'fmac', 'ftrv')): print('  ' + l)
     if Ss:
         for d, S in zip(a.objs, Ss): print('%s: %d chunk functions, %d bytes .text' % (d, len(S), sum(S.values())))
     C = Cs[0]

@@ -22,4 +22,7 @@ typedef int dc_ps2k_group(int n, int32_t num, const uint32_t *a, uint32_t *ret);
 dc_ps2k_group dc_ps2k_intc, dc_ps2k_thread, dc_ps2k_sys;
 void dc_ps2k_fatal(const char *what, int num);   /* prints trace + message, halts */
 uint32_t dc_vblank_count(void);
+/* Run translated fn(arg) on the interrupt dispatcher thread (interrupt context for the game), e.g. a SIF RPC end
+ * function whose call completed on a platform worker thread. Safe from any thread; FIFO order. */
+void dc_ps2k_post_call(uint32_t mips_fn, uint32_t arg);
 #endif

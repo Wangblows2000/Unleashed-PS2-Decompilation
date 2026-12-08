@@ -1,13 +1,14 @@
 bss_trim.patch: platform .bss trims, docs/MEMORY_FIT.md section 10 proposals 1, 2, 4 and 9. No behaviour change.
 Not applied to the tree. The lead integrates it:  cd ports/dreamcast && patch -p1 < src/mem/bss_trim.patch
-(`patch --dry-run` is clean against the tree of 2026-12-08.) Files: dc_ps2k_sys.c, dc_ps2libc.c and dc_disc.c (lead)
+(`patch --dry-run` is clean against the tree of 2026-12-08 06:20. It was regenerated after the VU1 agent moved
+dc_vumem out of dc_ps2hw.c.) Files: dc_ps2k_sys.c, dc_ps2libc.c and dc_disc.c (lead)
 plus dc_ps2hw.c and src/dma/dc_dma.c (mem/DMA agent). They are bundled so the change lands in one step.
 
 .bss saved (sh-elf-size, KOS_CFLAGS -O2 -Wall -Werror, before -> after):
   dc_ps2libc.o  16,392 -> 8       (1) no inline arch_dcache_purge_all; its 16 KiB line buffer was private to this TU
   dc_dma.o      20,948 -> 4,564   (1) same, via the shared helper (weak ref)
   dc_ps2k_sys.o 17,396 -> 17,396  (1) keeps the one remaining copy of the buffer, out of line
-  dc_ps2hw.o   140,504 -> 75,332  (2) EE register shadow 64 KiB -> 30 x 256 B blocks; (4) GS privileged 8 KiB -> 512 B
+  dc_ps2hw.o    74,968 -> 9,796   (2) EE register shadow 64 KiB -> 30 x 256 B blocks; (4) GS privileged 8 KiB -> 512 B
   dc_disc.o     51,432 -> 35,048  (9) g_bounce 32 KiB -> 16 KiB
   total 114,324 B (97,940 B in a link without src/dma/dc_dma.c). Code grows by 1.3 KiB (r10p/gs_reg lookups).
 
@@ -33,15 +34,15 @@ Tests (2026-12-08, scratch tree = current tree + this patch, flycast emulator, o
     lui 0x1000/0x1001 + offset, static scan of SLUS_218.46) are backed. All 6 GS privileged addresses are backed.
     gs_reg is injective and the DISPFB/DISPLAY indices are unchanged.
   tests/dma viftest (chain walker + VIF streams through dc_ps2hw.c): patched "VIFTEST DONE 0". Its serial output is
-    identical to the unpatched current dc_ps2hw.c except one emulator timing figure (vif1 sync 49 vs 50 us).
+    byte-identical to the unpatched dc_ps2hw.c of 06:20. viftest.c now stubs dc_vu_ee_ptr (dc_vumem.h).
   tests/dma dmatest: patched "DMATEST DONE 0". The 25 TEST lines and the BENCH numbers are identical to the unpatched run.
     It also passes when linked with the purge helper (the game configuration).
   tests/mem coldtest under FLYCAST_FULLMMU (page-ins through dc_disc's bounce path, BOUNCE_SCT 8): 14/14 PASS.
     The page-in count, the fill time (4,413,679 vs 4,413,704 us) and the per-thread counts match the unpatched run.
 
 diff -ru a/src/dma/dc_dma.c b/src/dma/dc_dma.c
---- a/src/dma/dc_dma.c
-+++ b/src/dma/dc_dma.c
+--- a/src/dma/dc_dma.c	2026-12-08 06:17:40.602484198 +0000
++++ b/src/dma/dc_dma.c	2026-12-08 06:17:40.610484789 +0000
 @@ -82,9 +82,12 @@
      uintptr_t a = (uintptr_t)p & ~31u, e = (uintptr_t)p + n;
      for (; a < e; a += 32) __asm__ __volatile__("ocbwb @%0" : : "r"(a) : "memory");
@@ -57,8 +58,8 @@ diff -ru a/src/dma/dc_dma.c b/src/dma/dc_dma.c
      for (; a < e; a += 32) __asm__ __volatile__("ocbp @%0" : : "r"(a) : "memory");
  }
 diff -ru a/src/platform/dc_disc.c b/src/platform/dc_disc.c
---- a/src/platform/dc_disc.c
-+++ b/src/platform/dc_disc.c
+--- a/src/platform/dc_disc.c	2026-12-08 06:17:40.598483903 +0000
++++ b/src/platform/dc_disc.c	2026-12-08 06:17:40.610484789 +0000
 @@ -38,7 +38,9 @@
  #endif
  int dc_disc_p0_direct = DC_DISC_P0_DEFAULT;
@@ -71,13 +72,14 @@ diff -ru a/src/platform/dc_disc.c b/src/platform/dc_disc.c
  #define CACHE_N    8                     /* sector cache: directory sectors, byte-read head/tail sectors */
  
 diff -ru a/src/platform/dc_ps2hw.c b/src/platform/dc_ps2hw.c
---- a/src/platform/dc_ps2hw.c
-+++ b/src/platform/dc_ps2hw.c
-@@ -21,14 +21,62 @@
- #include "dc_gs_pvr.h"
+--- a/src/platform/dc_ps2hw.c	2026-12-08 06:17:40.598483903 +0000
++++ b/src/platform/dc_ps2hw.c	2026-12-08 06:17:40.614485083 +0000
+@@ -23,11 +23,59 @@
  #include "dc_vu1.h"
+ #include "dc_vumem.h"
  
 -static uint32_t hw10[0x10000 / 4];                       /* 0x10000000..0x1000FFFF */
+-static uint64_t gspriv[0x2000 / 8];                      /* 0x12000000..0x12001FFF */
 +/* EE register page 0x10000000..0x1000FFFF. Only the 256-byte blocks that hold registers are backed (EE register map:
 + * timers 0x0000/0x0800/0x1000/0x1800, IPU 0x2000, GIF 0x3000, VIF0 0x3800-0x39FF, VIF1 0x3C00-0x3DFF, FIFOs
 + * 0x4000-0x7000, DMAC channels 0x8000-0xD400, DMAC control 0xE000, INTC 0xF000, SIO 0xF100, SBUS 0xF200, MCH 0xF400,
@@ -109,10 +111,6 @@ diff -ru a/src/platform/dc_ps2hw.c b/src/platform/dc_ps2hw.c
 +    uint32_t o = a & 0xFFFCu, b = blk10[o >> 8];
 +    return b ? &hw10[(b - 1) * 64 + ((o & 0xFFu) >> 2)] : r10_other(o);
 +}
- uint8_t dc_vumem[0x10000] __attribute__((aligned(16)));  /* 0x11000000..0x1100FFFF */
- /* VU0 data memory (EE 0x11004000, 4 KiB) under the name the translated VU0 microcode uses (dc_vu1.c, vu1c --vu0) */
- __asm__(".global _dc_vu0_data\n\t.set _dc_vu0_data, _dc_vumem + 0x4000");
--static uint64_t gspriv[0x2000 / 8];                      /* 0x12000000..0x12001FFF */
 +/* GS privileged registers 0x12000000..0x12001FFF: two backed 256-byte blocks, PMODE..BGCOLOR (0x0000-0x00E0) at
 + * gspriv[0..31] (the natural index: dc_gs_pvr_priv_write reads DISPFB/DISPLAY as gspriv[off >> 3]) and CSR..SIGLBLID
 + * (0x1000-0x1080) at gspriv[32..63]; reserved addresses -> overflow table (logged). Was a flat 8 KiB array. */
@@ -139,18 +137,18 @@ diff -ru a/src/platform/dc_ps2hw.c b/src/platform/dc_ps2hw.c
  
  /* ---------------- statistics ---------------- */
  static struct {
-@@ -218,7 +266,7 @@
+@@ -217,7 +265,7 @@
  uint32_t dc_hw_r32(uint32_t a) {
-     if (a >= 0x11000000u && a < 0x11010000u) return *(uint32_t *)(dc_vumem + (a & 0xFFFF));
+     if (a >= 0x11000000u && a < 0x11010000u) { uint32_t *p = dc_vu_ee_ptr(a); if (!p) st.bad++; return p ? *p : 0; }
      if (a >= 0x12000000u && a < 0x12002000u) {
 -        uint64_t v = gspriv[(a & 0x1FFF) >> 3];
 +        uint64_t v = *gs_reg(a);
          if (a == 0x12001000u) {   /* CSR: FINISH set (drawing is synchronous), FIELD from the DC vblank count */
              extern uint32_t dc_vblank_count(void);
              v |= 2u; v = (v & ~(1u << 13)) | ((dc_vblank_count() & 1u) << 13);
-@@ -234,7 +282,7 @@
+@@ -233,7 +281,7 @@
      uint32_t v = (uint32_t)v64;
-     if (a >= 0x11000000u && a < 0x11010000u) { *(uint32_t *)(dc_vumem + (a & 0xFFFF)) = v; return; }
+     if (a >= 0x11000000u && a < 0x11010000u) { uint32_t *p = dc_vu_ee_ptr(a); if (p) *p = v; else st.bad++; return; }
      if (a >= 0x12000000u && a < 0x12002000u) {
 -        uint64_t *g = &gspriv[(a & 0x1FFF) >> 3]; int sh = (a & 4) * 8;
 +        uint64_t *g = gs_reg(a); int sh = (a & 4) * 8;
@@ -158,8 +156,8 @@ diff -ru a/src/platform/dc_ps2hw.c b/src/platform/dc_ps2hw.c
          *g = (*g & ~(0xFFFFFFFFull << sh)) | ((uint64_t)v << sh);
          dc_gs_pvr_priv_write(a, gspriv); return;   /* DISPFB/DISPLAY: flip + display geometry */
 diff -ru a/src/platform/dc_ps2k_sys.c b/src/platform/dc_ps2k_sys.c
---- a/src/platform/dc_ps2k_sys.c
-+++ b/src/platform/dc_ps2k_sys.c
+--- a/src/platform/dc_ps2k_sys.c	2026-12-08 06:17:40.590483312 +0000
++++ b/src/platform/dc_ps2k_sys.c	2026-12-08 06:17:40.610484789 +0000
 @@ -10,6 +10,12 @@
  #include <stdio.h>
  #include <string.h>
@@ -174,8 +172,8 @@ diff -ru a/src/platform/dc_ps2k_sys.c b/src/platform/dc_ps2k_sys.c
  uint32_t ps2_cop0_count(void);
  uint32_t dc_psheap_end(void);     /* dc_psmem.c */
 diff -ru a/src/platform/dc_ps2libc.c b/src/platform/dc_ps2libc.c
---- a/src/platform/dc_ps2libc.c
-+++ b/src/platform/dc_ps2libc.c
+--- a/src/platform/dc_ps2libc.c	2026-12-08 06:17:40.594483608 +0000
++++ b/src/platform/dc_ps2libc.c	2026-12-08 06:17:40.610484789 +0000
 @@ -54,13 +54,17 @@
   * to an SH-4 purge (writeback + invalidate) of the same range: data is preserved, real DC DMA (PVR/AICA/G2) that
   * reads the range afterwards sees memory. */

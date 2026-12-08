@@ -1,0 +1,95 @@
+--- a/tools/gamelink.py
++++ b/tools/gamelink.py
+@@ -550,19 +550,27 @@
+ # Symbol tables of objects, cached across runs keyed on (mtime_ns, size): one `sh-elf-nm` per changed object instead
+ # of three per object per run (measured: 72,041 nm runs = 168 s of a 298 s no-change gamelink stage).
+ NMC_PATH = os.path.join(OUT, 'nmcache.pickle'); _NMC = None; _NMC_LOCK = threading.Lock(); _NMC_DIRTY = [False]
++_NMV = {}   # this run: object -> symbols, read once (stat-checked) and not rewritten since
++def nm_forget(obj):   # call after anything rewrites obj during the run
++    _NMV.pop(obj, None)
++    with _NMC_LOCK:
++        if _NMC is not None and _NMC.pop(obj, None) is not None: _NMC_DIRTY[0] = True
+ def nm_all(obj):
+     global _NMC
+     import pickle
++    v = _NMV.get(obj)
++    if v is not None: stat_add('cache: nm'); return v
+     st = os.stat(obj); k = (st.st_mtime_ns, st.st_size)
+     with _NMC_LOCK:
+         if _NMC is None:
+             try: _NMC = pickle.load(open(NMC_PATH, 'rb'))
+             except Exception: _NMC = {}
+         e = _NMC.get(obj)
+-    if e and e[0] == k: stat_add('cache: nm'); return e[1]
++    if e and e[0] == k: stat_add('cache: nm'); _NMV[obj] = e[1]; return e[1]
+     out = subprocess.run(['sh-elf-nm', obj], capture_output=True, text=True).stdout
+     syms = tuple((p[1] if len(p) == 3 else 'U', p[-1]) for p in (l.split() for l in out.splitlines()) if len(p) in (2, 3))
+     with _NMC_LOCK: _NMC[obj] = (k, syms); _NMC_DIRTY[0] = True
++    _NMV[obj] = syms
+     return syms
+ def nm_save():
+     import pickle
+@@ -604,7 +612,7 @@
+         if o is not owner_obj.get(a): stat_add('fno-weak: non-owner local copy exported')
+     for o in sorted(set(glob) | set(zt_fix)):
+         subprocess.run(['sh-elf-objcopy'] + [f'--globalize-symbol=_{x}' for x in glob.get(o, ())]
+-                       + [f'--localize-symbol={x}' for x in zt_fix.get(o, ())] + [o], check=True)
++                       + [f'--localize-symbol={x}' for x in zt_fix.get(o, ())] + [o], check=True); nm_forget(o)
+     print(f'fno-weak fixups: {sum(map(len, glob.values()))} local copies exported, '
+           f'{sum(map(len, zt_fix.values()))} duplicate GCC vtable/VTT/typeinfo copies localized')
+ 
+@@ -910,7 +918,7 @@
+                 if r.returncode: return None, 'bin2asm: ' + r.stderr.strip()[-160:]
+                 open(path, 'w').write(r.stdout)
+         r = compile_one(path, inst, a)
+-        if r[0]: unit_post(r[0])
++        if r[0]: nm_forget(r[0]); unit_post(r[0])
+         return r
+     VTK = frozenset(vtabs); vtw = {}   # object -> ((mtime_ns, size), its words that are vtable addresses)
+     def unit_post(obj):   # in the worker thread
+@@ -1045,12 +1053,12 @@
+             # -fno-weak (DECOMP_FLAGS): an inline definition of the unit's OWN function is emitted as a local copy.
+             # The owner unit's copy is the canonical definition -> export it (idempotent on cached objects).
+             own = sorted(x for x in lsyms(obj) if x == s or addr_of(x, names) == a)
+-            if own: subprocess.run(['sh-elf-objcopy'] + [f'--globalize-symbol=_{x}' for x in own] + [obj]); stat_add('fno-weak: own export globalized')
++            if own: subprocess.run(['sh-elf-objcopy'] + [f'--globalize-symbol=_{x}' for x in own] + [obj]); nm_forget(obj); stat_add('fno-weak: own export globalized')
+             owner_obj.setdefault(a, obj)
+             dd = nm(obj, '--defined-only')
+             dup = sorted(x for x in (dd & defined) & tsyms(obj) if not x.startswith('_Z'))
+             if dup:   # same function also defined by an earlier unit (family copy / bin2asm): first one wins
+-                subprocess.run(['sh-elf-objcopy'] + [f'--weaken-symbol=_{x}' for x in dup] + [obj])
++                subprocess.run(['sh-elf-objcopy'] + [f'--weaken-symbol=_{x}' for x in dup] + [obj]); nm_forget(obj)
+             objs.append(obj); defined |= dd; linked_units.append((path, inst))
+             if s in dd: addr_sym[a] = s
+             elif inst is not None or ADDR_RE.search(path):   # one-function unit defining a differently named symbol
+--- a/tests/gamelink/test_unit_cache.py
++++ b/tests/gamelink/test_unit_cache.py
+@@ -69,6 +69,7 @@
+ def reset_run_caches():   # a new gamelink process: per-run caches start empty
+     gl._MT.clear(); gl._RW[0] = None; gl._SHARED = None
+     if PATCHED: gl._KP.clear(); gl._PITEMS.clear()
++    if hasattr(gl, '_NMV'): gl._NMV.clear()
+ COMPILES = []; _run = subprocess.run
+ def _spy(cmd, *a, **k):   # compiler runs that produce an object (not `--version` probes)
+     if cmd and cmd[0] == gl.CXX and '-c' in cmd: COMPILES.append(cmd[-1])
+@@ -168,6 +169,20 @@
+     fs[10].result(); pool.close()
+     check('UnitPool: no job ran twice', len(order) == len(set(order)))
+     check('UnitPool: close() cancelled the queued jobs, all futures done', any(f.cancelled() for f in fs) and all(f.done() for f in fs))
++if hasattr(gl, 'nm_forget'):
++    # per-run symbol memo: one stat per object per run; a rewrite + nm_forget is seen at once
++    o = RES['m2c'][0]; gl._NMV.clear(); n_stat = [0]; _st = os.stat
++    def cstat(p, *a, **k):
++        if p == o: n_stat[0] += 1
++        return _st(p, *a, **k)
++    os.stat = cstat
++    s1 = gl.nm_all(o); k1 = n_stat[0]; s2 = gl.nm_all(o); gl.tsyms(o); gl.lsyms(o); gl.nm(o, '-u')
++    check('nm memo: later reads in the run do not stat the object', k1 == 1 and n_stat[0] == 1 and s2 == s1, n_stat[0])
++    t = next(n for ty, n in s1 if ty == 'T')
++    _run(['sh-elf-objcopy', f'--weaken-symbol={t}', o], check=True); gl.nm_forget(o)
++    s3 = gl.nm_all(o); os.stat = _st
++    check('nm memo: nm_forget after objcopy returns the new symbols', ('W', t) in s3 and ('T', t) not in s3, [x for x in s3 if x[1] == t])
++    gl._NMV.clear()
+ 
+ # ---- Makefile: which variables re-run gamelink (make -q on a stub tree) ----
+ M = os.path.join(T, 'mk'); os.makedirs(M)

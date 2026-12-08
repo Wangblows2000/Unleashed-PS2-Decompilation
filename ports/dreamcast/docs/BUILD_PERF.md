@@ -11,7 +11,7 @@ Measured 2026-12-07/08 in `build-assets/` copies, never in `build/`. Heavy runs 
 | Stage (Makefile) | Reruns when | Before | After | Notes |
 |---|---|---|---|---|
 | extract (`afs_extract.py`) | script change | not completed (run killed by the 2026-12-07 freeze at 3,540/4,783 entries, 2.4 GB written) | same | one-time; writes ~4.4 GB |
-| textures (`convert_textures.py`) | script / svr.py change | **995 s wall, 15 s CPU, 944 MB read** for a no-op (re-hashes 35k SVRs) | **15.8 s wall, 1.1 CPU-s, 6 MB read** (index built once: 1,248 s, IO-bound) | SHA-1 index `converted/svr_index.tsv`, valid while `extracted/oneps2/one_tree.csv` is unchanged (`--rescan` forces). Full conversion ~0.12 CPU-s per texture (tex_probe: 199 in 23 CPU-s) = ~18 CPU-min for 9,153 |
+| textures (`convert_textures.py`) | script / svr.py change | **995 s wall, 15 s CPU, 944 MB read** for a no-op (re-hashes 35k SVRs) | **15.8 s wall, 1.1 CPU-s, 6 MB read** (index built once: 1,248 s, IO-bound) | SHA-1 index `converted/svr_index.tsv`, valid while `extracted/oneps2/one_tree.csv` is unchanged (`--rescan` forces). Full conversion ~0.12 CPU-s per texture (tex_probe: 199 in 23 CPU-s) = ~18 CPU-min for 9,153. svr.py CT16 fix (2026-12-08): `svr.DECODE_VERSION` reconverts only pf 8: 2,953 textures, 577 s wall, 503 CPU-s at `--jobs 2`, 6,200 pf 9 cached |
 | afs (`build_dc_afs.py`) | script / textures change | 228 s wall, 118 s CPU, 1 thread | 95 s cold (4 jobs), **67 s warm** (I/O: 862 MB raw read) | output byte-identical (cmp); per-entry cache `converted/afs_cache/` |
 | afs, `--encoder 7z --dedupe` | flag change | - | **cold cache: 490.6 s wall, 793 CPU-s (`--jobs 2`), peak RSS 44 MB**; warm cache as zlib (entries cached per encoder); output 331.7 MB vs 348.7 MB zlib (-17.0 MB, -4.9 %) | 7-Zip `-mx9`: ~7.6x zlib CPU; `-mpass=15` measured 11x more CPU again for 0.2 % and dropped |
 | audio (`convert_audio.py`) | script change | - | no-op 9 s (0.1 CPU-s); full 503 s wall, 270 CPU-s, 424 MiB peak (54 ADX + 9 AIX re-encoded) | default mode verified a no-op on the lead's tree (no inode changed, audio.csv identical) |
@@ -88,20 +88,125 @@ Running total, each step measured above (MB, final image incl. movies):
 | baseline (2026-12-07 tree) | - | 996.4 | |
 | AFS `--dedupe` + AIX `--aix-rate 32000` | -47.3 | **949.1** | build, implemented (`integration_size.patch`), verified (afs_equiv, flycast) |
 | AFS `--encoder 7z` | -17.0 | **932.1** | build, implemented, verified; costs 793 CPU-s (490.6 s wall at `--jobs 2`) CPU on a cold cache only |
-| VQ `.DT` textures in the AFS | ~-104.5 (-110 with zlib) | ~827.6 | PVR (converter plugin via `--plugin`) + lead (loader binding) |
-| LZMA AFS entries | ~-33.5 (xz is 81.1 % of zlib-9, 7z-DEFLATE 95.2 %) | ~794.1 | GD-ROM (decoder) + build (encoder flag); needs SH-4 decode-speed check |
-| AICA ADPCM for music, AIX and movie audio | ~-50.0 (11.1 % of 450.6 MB) | ~744.1 | AICA + lead; ~4 dB SNR loss, replaces the retained CRI ADX decoder |
-| music ADX at 24 kHz (after AICA) | ~-60 (25 % of 239.5 MB) | ~684 | user decision: drops the 12-16 kHz band |
+| AFS `--leaf-share 65536` (DCZ2) | -129.9 | **802.2** | build, implemented and verified (afs_equiv, host + DC reader tests, game boot A/B below); needs `dcz2_adxf.patch` (GD-ROM) before `integration_leafshare.patch` (lead) |
+| VQ `.DT` textures in the AFS | ~-55 (estimate: the -104.5 shrinks because shared textures are already stored once) | ~747 | PVR (converter plugin via `--plugin`) + lead (loader binding) |
+| LZMA AFS entries | ~-22 (estimate, 15 % of the AFS) | ~725 | GD-ROM (decoder) + build (encoder flag); needs SH-4 decode-speed check |
+| `--leaf-share 16384` instead of 65536 | ~-35 (estimate from the probe) | ~690 | build; costs more seeks (p99 13 extra spans per entry instead of 5) |
+| or AICA ADPCM for music, AIX and movie audio | ~-50.0 (11.1 % of 450.6 MB) | ~675 | AICA + lead; ~4 dB SNR loss, replaces the retained CRI ADX decoder |
 
-The measured steps that keep full audio bandwidth reach ~744 MB at best, 44 MB over the cap. Reaching < 700 MB
-needs either the 24 kHz music step (~684 MB, the user's call because it is audible) or a reduction in the AFS model
-and stage data below (not measured yet). Movies stay as they are (224 MB, video already 260 kbps). Boot without the
-SQCHECK ELF saves another 5.7 MB (lead).
+With leaf sharing, the path to < 700 MB no longer needs lower music rates: DT textures + LZMA + either the smaller
+leaf-share threshold or AICA ADPCM (estimates; each step is measured once its owner lands it). 24 kHz music is not
+taken (coordinator 2026-12-08: audible loss). Movies stay as they are (224 MB, video already 260 kbps). Boot without
+the SQCHECK ELF saves another 5.7 MB (lead).
 
-Remaining targets in the build area (models, stages, other data), uncompressed leaf bytes in the AFS:
-svr 487.2 MB (textures, PVR), sno 212.8, dat 78.8, nep 51.8, som 34.8, sncp 30.2, hkx 20.8, nut 10.3. No reduction
-there yet: each needs proof of which bytes the retained decomp parser reads before anything is stripped or re-laid
-out, and must hook in through `--plugin` (below).
+## Model, motion and stage data (2026-12-08)
+
+`assets/tools/leaf_survey.py` (per leaf type, stored entries only) and `leaf_dedupe_probe.py` (cross-entry sharing):
+
+| Type | Leaves | Raw MB | zlib of distinct content MB | Raw MB that repeats another entry's leaf |
+|---|---|---|---|---|
+| .svr (textures, PVR) | 15,851 | 483.9 | 87.9 | 262.8 |
+| .sno (NN models) | 7,401 | 212.4 | 41.5 | 75.8 |
+| .dat (`ps2_` SE banks 76.7 MB raw, `sgnt` paths) | 661 | 78.6 | 10.9 | 64.2 |
+| .nep (particles) | 514 | 51.8 | 0.8 | 47.8 |
+| .som (motions) | 6,612 | 33.2 | 4.9 | 26.6 |
+| .sncp (FAPC UI) | 282 | 30.2 | 2.7 | 14.0 |
+| .hkx (Havok) | 1,740 | 20.2 | 7.0 | 6.8 |
+
+**Per-type stripping: not worth it.** The NN model loader `func_00108680` (src/gameplay/p5_func_00108680.cpp) reads
+the NSIF header (magic +0, chunk count +8, data offset +0xC, NOF0 offset +0x14), applies every NOF0 relocation to the
+data area, then walks the chunks for NSTL (texture list) and NSOB (object) and stops at NSOB or NEND. NSOB is
+134.7 of the 136.6 MB of distinct .sno bytes, and its VIF/VU1 packets are consumed on the DC (docs/VU1.md: VIF1 UNPACK
++ translated microcode). The chunks the loader skips (NSNN node names 0.33 MB, NFN0 file name 0.14 MB) sit inside
+the relocated area or are too small to matter. The other types are small once compressed (distinct zlib: dat 10.9,
+hkx 7.0, som 4.9, sncp 2.7, nep 0.8 MB), so even a 30 % strip would save < 8 MB. They also lack a cited reader
+proof, and the `ps2_` SE banks belong to the AICA stream. Nothing was stripped.
+
+**Leaf sharing: about -136 MB, bytes unchanged.** The same leaf (with its container pad) repeats across stored entries
+(day/night and per-act variants, per-stage SE banks, shared motion packs): 190 MB of zlib output. `build_dc_afs.py
+--leaf-share MIN` stores each such leaf once (format in the script docstring: 'DCZ2' segment list). The game still
+gets exactly the original container bytes from the same id, size and calls. Only the platform reader changes: it
+inflates segments in disc order straight into the caller's buffer (`assets/tools/dcz2_adxf.patch` for
+src/platform/cri_adxf_dc.c, GD-ROM owner, +~150 lines; no extra RAM beyond a header buffer up to 6 KB).
+Leaves are grouped by the exact set of entries that hold them. MIN is the minimum group size (compressed bytes saved
+per extra disc read; from the probe):
+
+| MIN (group zlib) | saving (probe, zlib-6) | extra spans per entry: median / p90 / p99 / max |
+|---|---|---|
+| 16 KiB | -175.5 MB | 0 / 3 / 13 / 18 |
+| **64 KiB (chosen)** | -134.3 MB | 0 / 1 / 5 / 8 |
+| 256 KiB | -63.8 MB | 0 / 0 / 1 / 2 |
+
+Measured at 64 KiB:
+
+| AFS | Size | Build (cold, `--jobs 2`) | Check |
+|---|---|---|---|
+| zlib `--dedupe` (reference) | 348.7 MB | - | - |
+| zlib `--leaf-share 65536` | **212.5 MB (-136.2)** | 122 s wall | afs_equiv OK: 4,783 ids, 4,200 DCZ1 + 583 DCZ2, 0 mismatches |
+| 7z `--dedupe` (current pipeline) | 331.7 MB | 491 s | afs_equiv OK |
+| 7z `--leaf-share 65536` | **201.8 MB (-129.9)** | 526 s wall, 346 CPU-s (load average 17.6) | afs_equiv OK: 4,783 ids, 0 mismatches |
+
+190 groups, 433 DCZ2 entries, max 364 segments (5,840-byte header), 38 MB of shared streams.
+
+Reader checks (`assets/tools/dcz2_adxf.patch` applied to copies of the current file):
+- Host: `tests/gdrom/host_adxf.c` against the patched file gives the reference CRC list
+  (build-gdrom/afs_crc_host.txt) for all 4,783 ids, both on the DCZ2 AFS and on the lead's DCZ1 AFS (no regression).
+  That covers whole reads, partial reads through zcache, Stop rules and the EOF read.
+- Dreamcast: `assets/tools/dcz2_dctest.c` is a KOS ELF using the async ring + G1 DMA + worker path on a GDI holding both
+  AFS files, in the emulator. It checks 15 worst-case DCZ2 ids (most spans, multi-sector headers, repeated leaves)
+  and 51 consecutive stage ids (2895-2955). All 66 are byte-equal to the DCZ1 copy, and all 66 CRCs match the host
+  reference. `kos-cc -Wall -Werror` is clean.
+
+- Game boot A/B: one game ELF links the lead's current objects (`build-assets/game.mk`, a copy of tests/gdrom/game.mk
+  with the patched reader, current build/ objects, `wide_ind.o` regenerated) and boots RAM32 for 1,800 fields on two
+  images that differ only in ONEPS2.AFS (7z `--dedupe` vs 7z `--leaf-share 65536`). Both runs give 581 serial lines,
+  and every non-watchdog line is identical, up to the known TEMP heap exhaustion. The 10 boot files
+  (3 4198 1 4199 1842 4723 4217 4229 12 4218) are all DCZ1 in the leaf-shared AFS. So in-game this proves that the
+  patched reader and the shared AFS change nothing on the DCZ1 path. The DCZ2 path in-game runs once the game loads
+  stage data; until then it is covered by the DC test ELF and the host test above.
+
+Load time, same ids from each AFS (emulator; the model row uses dc_disc's drive model with ASSUMED real-GD-ROM-like
+parameters, 1200 KB/s + 100 ms per non-sequential request, not a measurement):
+
+| Set | Emulator drive DCZ1 -> DCZ2 | Drive model DCZ1 -> DCZ2 |
+|---|---|---|
+| 51 consecutive stage ids (29.7 MB raw) | 8,029 -> 8,027 ms | 12,624 -> 13,876 ms (+9.9 %) |
+| 15 worst-case DCZ2 ids (28.5 MB raw) | 8,277 -> 9,219 ms | 15,349 -> 21,639 ms (+41 %) |
+
+The reader reuses the open's header sector, prefetch or boot read-ahead as the start of the first span. A first
+version re-read sector 0 and paid an extra seek per entry: worst-case set 23,212 ms in the model. The extra time is
+the inherent cost of one seek per shared group. MIN trades it against size, and real-drive seek cost needs hardware
+measurement.
+
+## Button prompts + language fix + leaf sharing (2026-12-08)
+
+`assets/tools/integration_buttons_leafshare.patch` (Makefile + build_dc_afs.py) replaces integration_leafshare.patch
+and assets/tools/buttons/integration.patch:
+- a buttons stage, with `--plugin buttons/afs_plugin.py` as the last plugin;
+- `--leaf-share 65536` (needs dcz2_adxf.patch first);
+- the language fix.
+
+**Language fix, checked against the data.** The base ids of afs_langremap.csv hold Japanese data, and the lang-1
+targets hold English. For example, the info_text glyph atlas of id 30 is kana/kanji, while its lang-1 id 4224 is
+Latin. 506 of the 515 base/English pairs differ (text .svr/.fco/.fte). The old builder stored the bases, so every
+language loaded Japanese data. `check_langalias.py` decodes every id func_000FE1E0 can return (bases + all targets,
+3,085 ids) and compares them with the original English leaves:
+- current AFS: FAIL, 3,031 ids resolve to Japanese data;
+- new AFS: PASS, 0 failures, 636 leaves matched as button substitutes.
+
+Counts: before 2,009 stored, 2,570 language-aliased, 204 duplicate-aliased; after 2,008 / 2,570 / 205. The same
+number of language aliases, but the English set is now the stored one.
+
+**Sharing uses post-plugin bytes.** Leaves are hashed after the converters run (rebuild), so a substituted leaf can
+only share with identical substituted copies.
+
+| Check | Result |
+|---|---|
+| afs_equiv vs a zlib `--dedupe` reference built with the same plugin and fix | OK, 4,783 ids (4,218 DCZ1 + 565 DCZ2), 0 mismatches |
+| `check_afs_buttons.py` (leaves decoded from the built AFS) | 0 PS2-prompt original leaves left; 39 of 141 substitutes stored. The other 102 map rows are leaves of the aliased JP/FR/DE/IT/ES entries |
+| tests/buttons/check_buttons.py on the AFS-extracted leaves | ALL PASS, 264 prompts |
+| AFS (7z, leaf-share 65536, buttons, fix) | **200.3 MB** (189 groups, 430 DCZ2 entries) vs 201.8 without buttons/fix, 331.7 current |
+| AFS stage build, `--jobs 2` | uncached (empty converted/) 731.5 s wall, 763 CPU-s; cached 72.5 s wall, 51 CPU-s; outputs identical |
 
 ## Pipeline: build-time conversion, coverage and caching
 
@@ -119,3 +224,147 @@ assets:
    `manifest_conversions.py` folds all of them into `manifest.csv` (`conversion_status`, `dc_destination`).
 
 Textures (`convert_textures.py`) keep their own SHA-1 index (`converted/svr_index.tsv`), so a no-op is 15.8 s.
+
+## Game objects: gamelink rebuild cost (2026-12-08)
+
+`assets/tools/gamelink_cache.patch` changes tools/gamelink.py and the Makefile and adds tests/gamelink/test_unit_cache.py.
+Apply it from the port root with `patch -p1 < assets/tools/gamelink_cache.patch`. `build-assets/gamelink/make_patch.sh`
+regenerates it against the current tree with anchored edits, which fail loudly if an anchor moved. Applying it
+rebuilds nothing: objects keyed with the old formula are accepted once and re-keyed (test S12). Tests:
+`python3 tests/gamelink/test_unit_cache.py [GAMELINK_PY [MAKEFILE]]` reports 0 failures on the patched tree. On the
+unpatched tree it reports 2, the stale mips2c objects after a FLAGS change.
+
+### What re-keyed b4 and b5 (obj/*.o.key mtimes, git diff)
+
+- **b4**: it rebuilt 9,387 of the 9,636 mips2c objects, plus about 20 decomp objects. FPUDETECT was not the cause.
+  The cause was the mips2c.py prelude edit (`dc_ee_divf`/`dc_ee_rsqrtf`, the `mips_resolve_w` declaration)
+  together with the new wide_indirect.txt. Every mips2c output starts with the prelude, so every unit's text changed.
+  FPUDETECT changed build/config.stamp, which only re-ran gamelink (the no-change cost below).
+- **b5**: build/mwret.so changed, so every decomp unit re-keyed. That is correct, since they load the plugin.
+
+| Input | Re-keys / re-runs today | Patched |
+|---|---|---|
+| build/config.stamp (DIAG, WATCH, SQCHECK, FPUDETECT, DBGRING, WDDUMP, PAD) | re-runs gamelink (no-change run, 331-710 s) | not a gamelink input. build/game.stamp holds what gamelink reads: GAME_ROOTS, ASM_C, GAMELINK_BIN2ASM, TRACE, ARGSP |
+| GAME_ROOTS | **does not re-run gamelink** (not in config.stamp) | re-runs |
+| Makefile edit | re-runs gamelink | no |
+| mwret.so bytes | decomp units; mips2c units too whenever they reach the key check | decomp units only |
+| xargs.h | its users by mtime, plus every unit that reaches a key check | units that `-include` it or name it |
+| common.h, include/ | every unit at its next key check | decomp units |
+| mips2c.py prelude edit | every mips2c unit | units whose body uses the edited items (b4 edit: 1,603 of 10,616) |
+| FLAGS | decomp units; **mips2c objects stay stale** | every unit |
+| a reverted input (plugin, header, flag) | recompile | object store hit, no compile |
+| a unit that does not compile | recompiled every run (62-73 per run) | only when its key changes |
+
+### Per-unit compile cost (sh-elf-g++ 15.3 -Os, `ctime.py`, 60 random linked units per class)
+
+| Class | Linked units | CPU mean | p50 / p90 / max | Peak RSS p50 / max |
+|---|---|---|---|---|
+| mips2c (asm, bin2asm) | 12,290 | 0.56 s | 0.45 / 0.66 / 3.47 s | 46 / 104 MiB |
+| decomp, plain | 8,204 | 0.04 s | | 39 MiB |
+| decomp, mwabi | 4,739 | 0.05 s | | 39 MiB |
+
+A full rebuild is about 7,450 compiler CPU-s, and 92% of it is mips2c units. A decomp-only rebuild (b5) is about
+600 CPU-s of compiles, so the walk, not compiling, sets its wall time.
+
+### Where the wall time goes, and before/after
+
+All runs are in the sandbox `build-assets/glsand`, on one sample: 900 units invalidated (300 mips2c, 600 decomp,
+`invalidate.py`, seed 5). `prof_run.py` samples the main thread every 20 ms, and `inflight.py` counts running cc1plus
+once a second. Load average was 8-13 (b5 and other agents), so walls are inflated; compare the rows with each other.
+The patched outputs (fnptr.c, objs.list, stubs.c, syms.ld) are identical to base. All 863 rebuilt sample objects are
+byte-identical to base.
+
+| Run | gamelink wall | Python CPU | children CPU | compiles in flight | main thread |
+|---|---|---|---|---|---|
+| base | 781.6 s | 198.1 s | 258.7 s | 0.46 (none 63% of the time) | 47.6% waiting for the unit it needs, 22.5% fnptr name set, 19.7% reading objects, 5.7% stat |
+| patched, first run (no units.list) | 550.2 s | 104.9 s | 257.6 s | 0.77 | 71.7% waiting |
+| patched, warm start, object reads in the main thread | 445.7 s | 103.1 s | 263.6 s | 2.01 | 65.7% reading objects (cold HDD, one at a time) |
+| **patched, warm start + worker-side reads** | **228.6 s** | 90.4 s | 266.1 s | **3.56** (4.29 over the compile span) | 36.5% os.stat in nm_all (GIL reacquire behind busy workers), 15.8% waiting |
+| no change, base | 331.4 s | 169.6 s | 6.5 s (63 failing units recompiled) | | |
+| no change, patched | 120.0 s | 68.0 s | 3.3 s (0 compiles, 62 known failures) | | |
+| config.stamp-only change (FPUDETECT etc.) | base: a no-change run | | | | patched: gamelink does not run |
+
+memguard never throttled: gamelink peaked at 357 MiB, and a compiler takes 40-100 MiB.
+
+### What the patch changes
+
+1. **Scoped content key.** Every key covers OBJ_RECIPE, the compiler identity and the command line.
+   - Decomp units (`-fplugin=`) add the plugin bytes and the project headers. xargs.h counts only where the unit
+     `-include`s it or names it.
+   - mips2c units add their body plus the prelude items it references, transitively. Unrecognised prelude items are
+     always kept. For each name they `#include`, the key records whether it exists in the project include dirs and
+     its content, so a shadowing header still re-keys them.
+2. **Object store** `build/game/ocache/<key[:2]>/<key>.o`, holding objects as compile_one left them (the walk's
+   in-place symbol fixups run again every time). LRU, `GAMELINK_OCACHE_MB` (default 1024, 0 = off).
+3. **Failure cache** `<obj>.fail`: a unit that does not compile is retried only when its key changes.
+4. **Work queue** (`UnitPool`) instead of the 4*JOBS prefetch window. The previous run's linked units
+   (`build/game/units.list`) are queued in link order, and a unit the walk asks for jumps the queue. The walk, the
+   link order and the build_unit calls are unchanged. `GAMELINK_WARM=0` disables the warm start.
+5. Atomic writes of the shared hw/ and ti/ sources (family instances share them across workers).
+6. mips2c units depend on rewrite.stamp, and an unchanged translation still goes through the content key, so a FLAGS
+   change reaches them.
+7. fnptr.c builds its set of pattern names once. Base rebuilt the 20k-name set for each of 26k table entries, about
+   70 CPU-s on every run.
+8. The worker that built a unit also reads its symbol table and vtable words. The walk uses that result if the object
+   is unchanged since (the nm cache's (mtime_ns, size) rule), and otherwise reads the object itself.
+- Makefile: the `build/game.stamp` change described in the inputs table. The final link still depends on
+  config.stamp.
+
+### JOBS
+
+Keep JOBS=8. The total stays under 1.3 GB against the memguard cap of 3,500 MiB: gamelink is at most 357 MiB, the
+compilers at most 8 x 104 MiB, plus the mips2c workers. Compiles are CPU-bound on 2 cores / 4 threads, and 8 slots
+cover the per-unit Python and I/O gaps. Before the work queue, the setting did not matter, because b5 averaged
+0.5 compiles in flight and b4 1.2.
+
+### Open
+
+- Prelude scoping assumes mips2c output starts with `mips2c.PRELUDE`. If it does not, the key falls back to the whole
+  text, which is safe but slower.
+- A recipe-only Makefile edit no longer re-runs gamelink. Bump OBJ_RECIPE or touch build/game.stamp. A new Makefile
+  variable that reaches gamelink or mips2c (exported ones included, like TRACE and ARGSP) must be added to GAME_VARS.
+  The test covers the current set.
+- Pre-existing, not changed by the patch: `defmw.setdefault` iterates a `set` of symbol names, so C1/C2 and D1/D2 picks
+  in stubs.c and syms.ld vary with the Python hash seed (497 lines between two runs). All 497 pairs were aliases at
+  the same address in this link, but a class with virtual bases would get a nondeterministic variant. Fix: iterate
+  `sorted(dd)` there, or set `PYTHONHASHSEED=0` in the recipe.
+- Remaining main-thread cost after the patch: nm_all stats each object about 5 times per run.
+
+## Release profile: make dist (2026-12-08)
+
+`assets/tools/release_profile.patch` changes the Makefile and src/main.c. Apply it after gamelink_cache.patch; to
+regenerate it, run `build-assets/release/make_release_patch.sh`. Test: `build-assets/release/test_release.py`
+(0 failures; the unpatched files fail 8 checks).
+
+`make dist` runs one inner make with `RELEASE=1 TRACE=0 MOVIES=1` and every dev switch off. It then builds the
+compact-layout GDI in build/dist, prints the disc_budget category report, and runs `validate_gdi.py --full --cap
+700000000`. The outer make of `make dist` writes no build-variable stamps, so repeated dist runs do not toggle
+config.stamp.
+
+What DC_RELEASE does in main.c:
+- **Removed:** the self-test, the GD-ROM/ADXF id check, the psmem and GetFileIdByPath prints, the debug watchdog thread,
+  the main-stack canary, the showcase fallback (src/showcase.c is not linked) and the 600-frame shell loop.
+- **Kept:**
+  - dc_disc_init, which starts the GD-ROM reader. The game loads the ONEPS2.AFS partition itself (dev boot serial,
+    line 168).
+  - PSDATA mapping.
+  - The fault hook. Its DTLB-miss path emulates PS2 hardware registers, so it is functional, not only a diagnostic.
+  - The original main.
+  - One error line each for: GD-ROM init failed, PSDATA.BIN not loaded, original main returned.
+
+Size against the 700 MB cap, from `disc_budget.py assets/converted/disc --overlay PS2_MOV=build-aica/disc/PS2_MOV`
+(AST1 movie audio):
+
+| Category | MB |
+|---|---|
+| AFS (current converted tree) | 331.7 |
+| music (ADX) | 269.4 |
+| movie video (MPEG-1) | 119.9 |
+| movie audio (AST1) | 92.9 (ADX was 104.1) |
+| stage music (AIX) | 77.1 |
+| voice/SFX mono (ADX) | 10.7 |
+| Dev image | 691.8 |
+| **Final image** | **904.7 (-204.7 MB over the cap)** |
+
+With the integrated AFS (about 200 MB) the final image is about 773 MB, still about 73 MB over. The dist validator
+fails until the music or movie budget shrinks.

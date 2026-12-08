@@ -1,0 +1,73 @@
+--- a/ports/dreamcast/tools/gamelink.py
++++ b/ports/dreamcast/tools/gamelink.py
+@@ -48,6 +48,47 @@
+     for m in LONG_RX.finditer(clean):
+         if depth[m.start()] != 0 or clean[m.start() - 1:m.start()] == '<' or FNDECL_RX.match(clean, m.end()): continue
+         out.append(txt[last:m.start()]); out.append('u64' if m.group(1) and m.group(1).startswith('unsigned') else 's64')
++        last = m.end(); n += 1
++    out.append(txt[last:])
++    return ''.join(out), n
++# MW base-class tail padding (docs/ABI_AUDIT.md section 13; tools/audit/tailpad.py measures it): GCC (Itanium ABI) starts a
++# derived class's first own field at the non-POD base's data size (dsize), mwccps2 at sizeof(base). boost sp_counted_impl_p:
++# base {s64 use, s64 weak, __mwvp} dsize 0x14 / sizeof 0x18 -> GCC px_ @0x14 + new(0x18), MW px_ @0x18 + new(0x20); the original
++# dispose deletes the word past the GCC block. Each `struct|class N : B... {` gets an unnamed zero-width bit-field of a type
++# aligned to alignof(B) (not a member: aggregates, emptiness, standard-layout unchanged) -> next field at sizeof(B).
++TP_HEAD = re.compile(r'\b(struct|class)\s+((?:__attribute__\s*\(\((?:[^()]|\([^()]*\))*\)\)\s*|alignas\s*\([^()]*\)\s*)*)'
++                     r'([A-Za-z_]\w*)\s*(<(?:[^<>{};]|<(?:[^<>{};]|<[^<>{};]*>)*>)*>)?\s*(?:final\s*)?:(?!:)([^{};]*)\{')
++TP_STRIP = re.compile(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'', re.S)
++
++
++def tp_bases(clause):
++    """base-clause text -> list of base type names, or None (virtual base / unparseable)."""
++    out = []; d = 0; cur = ''
++    for c in clause + ',':
++        if c in '<(': d += 1
++        elif c in '>)': d -= 1
++        if c == ',' and d == 0:
++            b = re.sub(r'\b(public|private|protected)\b', ' ', cur).strip()
++            if not b or re.search(r'\bvirtual\b', b) or '...' in b: return None
++            out.append(b); cur = ''
++        else: cur += c
++    return out if d == 0 else None
++
++
++def tailpad(txt):
++    """MW layout: a derived class's first own field at sizeof(base) (no Itanium tail-padding reuse); see module doc."""
++    clean = TP_STRIP.sub(lambda m: ' ' * len(m.group(0)), txt)
++    out = []; last = 0; n = 0
++    for m in TP_HEAD.finditer(clean):
++        if re.search(r'\benum\s*$', clean[max(0, m.start() - 12):m.start()]): continue
++        if 'packed' in m.group(2) or 'packed' in m.group(5): continue
++        bases = tp_bases(m.group(5))
++        if not bases: continue
++        al = [f'__alignof__({b})' for b in bases]
++        ex = al[0]
++        for a in al[1:]: ex = f'({ex} > {a} ? {ex} : {a})'
++        out.append(txt[last:m.end()])
++        out.append(f' typedef char __attribute__((aligned({ex}))) __mw_tpt; __mw_tpt : 0; ')
+         last = m.end(); n += 1
+     out.append(txt[last:])
+     return ''.join(out), n
+@@ -193,7 +234,7 @@
+     depend on it, so a rule change re-keys every unit once but recompiles only units whose rewritten text differs."""
+     if _RW[0] is None:
+         import inspect, hashlib
+-        fp = hashlib.sha1((inspect.getsource(hw_rewrite) + inspect.getsource(long64) + repr([rx.pattern for rx, _ in W64]) + SYNC_RE + repr(FLAGS + DECOMP_FLAGS)).encode()).hexdigest()
++        fp = hashlib.sha1((inspect.getsource(hw_rewrite) + inspect.getsource(long64) + inspect.getsource(tailpad) + inspect.getsource(tp_bases) + TP_HEAD.pattern + repr([rx.pattern for rx, _ in W64]) + SYNC_RE + repr(FLAGS + DECOMP_FLAGS)).encode()).hexdigest()
+         os.makedirs(OUT, exist_ok=True)
+         if not os.path.exists(REWRITE_STAMP) or open(REWRITE_STAMP).read() != fp: open(REWRITE_STAMP, 'w').write(fp)
+         _RW[0] = REWRITE_STAMP
+@@ -296,8 +337,12 @@
+             # EE `sync` barriers in inline asm: not SH-4 assembly; a compiler/memory barrier keeps the ordering intent
+             txt2, nsy = re.subn(SYNC_RE, '__sync_synchronize();', txt2)
+             nhw += nsy
++            ntp = 0
++            if src.endswith('.cpp'):   # MW layout: derived fields start at sizeof(base), no tail-padding reuse
++                txt2, ntp = tailpad(txt2); nhw += ntp
+             if nhw:   # literal PS2 hardware register accesses -> dc_ps2hw.c
+-                src2 = os.path.join(OUT, 'hw', os.path.basename(src)); os.makedirs(os.path.dirname(src2), exist_ok=True)
++                # tail-padded units: one file per unit + instance (basenames repeat across overlay directories)
++                src2 = os.path.join(OUT, 'hw', rel + tag + '.cpp' if ntp else os.path.basename(src)); os.makedirs(os.path.dirname(src2), exist_ok=True)
+                 put_text(src2, txt2); src = src2; txt = txt2
+         if '__int128' in txt:   # same EE quadword type spelled __int128: value type with identical size/alignment
+             txt = ('struct __attribute__((aligned(16))) dc_q128 { unsigned long long lo, hi; dc_q128() {} '

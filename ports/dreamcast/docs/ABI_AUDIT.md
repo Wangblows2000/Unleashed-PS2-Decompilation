@@ -9,11 +9,13 @@ MW vtable CSV conflicts, 12-byte MW pmfs (mwabi `__mwpmf`).
 ## Rerun
 ```
 . ./env.sh && sh tools/audit/run_all.sh          # every heavy step under tools/memguard.sh 1000, -j2 sweep
-tools/memguard.sh 1000 ~/src/venv/bin/python tests/audit/test_audit.py   # 54 checks + 1 info, 0 failures (2026-12-08)
+tools/memguard.sh 1000 ~/src/venv/bin/python tests/audit/test_audit.py   # 59 checks + 1 info, 0 failures (2026-12-08)
 ~/src/venv/bin/python tests/audit/eediv/run.py     # plugin EE-division test (section 9), 0 failures
 ~/src/venv/bin/python tests/audit/sigshort/run.py   # class 1b (0xE9C00 case + force_bin_1b7.patch), 0 failures
 ~/src/venv/bin/python tests/audit/dshadow_link/run.py  # class 7 two-TU link + dshadow_rule.patch, 0 failures
 tools/memguard.sh 1000 ~/src/venv/bin/python tests/audit/retabi/run.py   # section 11 return-value ABI, 53 checks, 0 failures
+tools/memguard.sh 1000 ~/src/venv/bin/python tests/audit/layout/run.py    # section 12 layout fidelity, 32 checks, 0 failures
+tools/memguard.sh 1000 ~/src/venv/bin/python tests/audit/tailpad/run.py   # section 13 tail padding, 14 checks, 0 failures
 ```
 Inputs are copied from `build/game` (objs.list, nmcache, argmask, funcaddrs, syms.ld, stubs.c) plus `sh-elf-nm` of
 `build/unleashed.elf` (`build-abi/elf.nm`); `build/` is never written. Patches already integrated by the lead are detected
@@ -37,6 +39,8 @@ arity, varargs spills not reads): 1.73 int + 0.06 float args per function on ave
 | 1b | Decomp/family signature drops argument registers the original body passes on (callee or tail target reads them) | 153 functions: 140 already routed, 8 open harmful/possible | `force_bin_1b7.patch` (+8) |
 | 7 | Decomp data that cannot bind to the original storage | 626 plain `D_` defs / 250 objects: all overridden; 2 units keep GCC vtables (virtual bases) | `force_bin_1b7.patch` (+2), rule `dshadow_rule.patch` |
 | 11 | Return values across the translated/native boundary: f0 returns dropped, f0 read past labels, void/int/float decls vs original v0/f0 use | 323 float-returning functions (106 linked translated u32, 16 executed); 1,400 call pairs, 321 executed | `ret_abi.patch` (FRET + mips2c f0 rules + gamelink 64-bit rule), `ret_abi_forcebin.patch` (+15) |
+| 12 | Decomp layout fidelity: a local / struct the decomp declares shorter than what the original code (or the callee it is passed to) writes | 12,157 decomp functions compared; 16 linked functions confirmed (15 write past a GCC local, 1 reads a split object), 0 executed in boot coverage; 0x504B80 already routed | `layout_forcebin.patch` (+16), build-time check `layout_check.patch` |
+| 13 | Heap blocks smaller than the original allocation; MW base-class layout (GCC reuses non-POD base tail padding) | 466 linked alloc-smaller (1 executed) + 17 more layout-only functions: 483 total, all boost sp_counted_impl_p; 12 heap-callee fp | `mw_tailpad.patch` (gamelink tailpad(), root cause); `abi_b8_forcebin.patch` not needed (0 rows) |
 
 ### 1. Pass-through and shape (`passthru_exact.py`, `sitecls.py` -> `build-abi/passthru_exact.tsv`, `.txt`)
 For each linked decomp call: GCC slots passed vs slots the callee reads (translated: argmask_exact; decomp: declaration).
@@ -166,6 +170,15 @@ This has 1 instance (0x3051A0, Squirrel CameraControlParameter registration) and
 10. `git apply .../ret_abi.patch` (tools/mips2c.py, tools/gamelink.py, new src/game/fret.txt; section 11) and
     `git apply .../ret_abi_forcebin.patch` (src/game/force_bin.txt +15). mips2c.py and fret.txt are asm-unit deps: every
     translated unit re-translates once. To refresh the table later: copy `build-abi/fret.txt` to `src/game/`.
+11. `git apply .../layout_forcebin.patch` (src/game/force_bin.txt +16; section 12). Optional guard for future decomp
+    edits: `git apply .../layout_check.patch` (mwret.cc layout pass, gamelink.py MWRET_LAYOUT_EXT + `mwret-layout:`
+    lines / `<obj>.layout`, new src/game/layout_extent.txt). Diagnostic only, objects unchanged; the plugin bytes are
+    in the content key, so every decomp unit recompiles once. Refresh: copy `build-abi/layout_extent.txt` to src/game/.
+12. `git apply .../mw_tailpad.patch` (tools/gamelink.py; section 13). The rewrite stamp changes, so every decomp unit
+    regenerates its text once. Only the 483 units whose code changes recompile; the others match their content key.
+    It stacks with `layout_check.patch` in either order. If gamelink.py has moved, regenerate the patch first:
+    `python3 tools/audit/tailpad_patch.py`. There are no b8 force_bin rows: every heap row is either
+    tail padding (fixed here) or a false positive.
 Then do one full game link (exclusive) and run a flycast smoke test.
 
 ## 8. EE float semantics vs SH-4 IEEE (2026-12-08)
@@ -382,3 +395,176 @@ Test `tests/audit/retabi/run.py` (53 checks, 0 failures):
 - GCC long long in r0:r1;
 - v0_prov, gcc_ret and hidden_ok cases;
 - every open tsv row is covered by a proposal.
+
+## 12. Decomp layout fidelity (`memdump.cc`, `layout_sweep.py`, `layout_audit.py` -> `build-abi/layout.tsv`, 2026-12-08)
+Decomp files redeclare class layouts per file. MW gives every aggregate local its own 16-byte slot, so matching code
+can write past a local the decomp declared too short and still be correct on the EE. Under GCC the local is packed
+and the extra bytes land on a neighbour or a saved register (0x504B80: memset 0x18 over a 0x14-byte struct zeroed the
+saved PR). The audit compares each linked decomp function's memory-access signature with the original MIPS function.
+
+Compiled side: `tools/audit/memdump.cc`, a GIMPLE pass after "optimized", run by `layout_sweep.py` on the exact
+gamelink decomp command (`-S -o /dev/null`; 12,943 units, 0 failures, about 22 min at -j2; cache key = command + text +
+plugin bytes). It emits these records:
+- A: each access with base kind (parameter value, aggregate parm, `<retval>`, local, global, absolute), byte offset,
+  width, r/w, flags (inlined, bit-field, aggregate copy);
+- K: mem* calls (builtin and the SLUS aliases);
+- L: local aggregate sizes;
+- E: addresses passed to calls, as MW argument GPRs (hidden aggregate result = a0, float args skipped). gpr 0 also
+  names the object a call's aggregate result is stored in.
+
+Original side: `layout_audit.analyse`, a worklist dataflow over each original function.
+- Registers hold (argument k | entry sp | constant | global array with an index) + offset. Copies, spills and
+  pointers stored into the argument object and reloaded (0x28E300) are followed. Likely branches, tail `j` and memsets
+  are handled.
+- Switch tables are read from the binary: a `jr` whose target was loaded from a global table goes to the table's
+  in-function targets, not to every block start.
+- Varying offsets (loops, indexed arrays) keep only the displacement.
+- `extent(f, k)` = bytes f writes / reads through GPR k, following addresses it passes on 3 levels deep. Excluded:
+  operator delete and free paths, and SDK str* word reads.
+
+Classes (`build-abi/layout.tsv`, ranked linked > routed, by class, executed, write before read):
+
+| class | meaning | linked functions (executed) | verdict |
+|---|---|---|---|
+| memcall-overflow | constant mem* over a GCC local beyond its size | 0 (+0x504B80 routed, executed) | calibration hit |
+| callee-overflow | a local passed to a callee whose ORIGINAL write extent through that GPR exceeds the GCC object | 15 (0) | 15 bug |
+| callee-overread | the same, for reads | 6 (1) | 4 bug, 2 fp (0x51F680 reads per light type; the original slot is also 0x30) |
+| global-read | uncovered constant global read | 1 (1) | fp (0xE3B60 string walk: GCC folds the first p+1) |
+| local-overflow, memsize, addr-offset, addr-global, field-*/global-write | | 0 | |
+| partial / varidx / noorig / inlined | low confidence: store merging over padding, index loops, args the original never touches, GCC-inlined bodies | 4 / 115 / 1 / 35 (2 / 20 / 0 / 3) | not proposed |
+
+False positives on hand-verified samples:
+- hard classes: 3 of 19 functions (16 %). Writes 0 of 15; reads 3 of 7.
+- low-confidence classes: 9 functions checked (0x40B430, 0x4AB6B0, 0x10D550, 0x28F820, 0x266910, 0xE3D60, 0x107C60,
+  0x0DCC90, 0x28C770): 0 bugs.
+- known-good units (`CLEAN` in the test, 10 functions): 0 hard rows.
+
+Twelve earlier false positives were removed by generic rules, not by verdicts:
+- 0x1EDDE0 / 0x368390: switch-table blocks merged with every jr target;
+- 4 x SDK str* quadword reads;
+- 6 x stack string lists, where the original loads the argument per iteration and GCC folds the constant
+  (forwarded args that are unknown in the original suppress the addr-* checks);
+- 0x1EEE70: GCC loop-distribution memcpy (memsize now only for explicit SLUS mem* calls);
+- 0x185C20: the deleting path through operator delete 0x0D6BF0.
+
+Confirmed (`build-abi/layout_confirmed.tsv`, routed to bin2asm by `layout_forcebin.patch`, +16):
+- 0x201EA0 -> 0x1F2890 (both bin) fills a 40-byte hit record; it stores a float at +0x24.
+  - 0x18FBD0 (Pr 32 B, 8 B past), 0x191E20, 0x2BF7C0 (36 B);
+  - 0x2BFAB0 via 0x2021E0 -> 0x1FD630 -> 0x1F13B0 (decomp, also stores +0x24). CBoxCastColumn raycasts.
+- CVector_Construct49 0x2F36C0 writes 48 B (vtable +0x2C): 0x351300, 0x45F0D0, 0x464D20, 0x465B80 (32-byte S).
+- 0x243490: M{f32[15]} 60 B, but 0x0D7A30 stores 16 words.
+- 0x3EDEC0: Obj{a,b} 8 B; 0x194770 stores the union word at +8.
+- 0x3F8670: B30 48 B; asm 0x5182E0 copies 64 B (the original slot sp+0xB0..0xF0 is 64 B).
+- 0x4A4D10 (MCredit): O 68 B; 0x0E5EE0's union constructors reach +0x50.
+- 0x4DBEA0 (air boost state): X{char[8]} used as a 12-byte MSL string (0x0DCC90 zeroes 3 words).
+- 0x508070: Loc116 40 B; 0x0FE1A0 memcpy 0x2C. Same s116 author pattern as 0x504B80.
+- 0x30AB90: T{char[8]} used as a 12-byte SquirrelObject (hidden-result write by 0x1F45E0, reads of +8).
+- 0x16C760 (read): q, v, mat are one 96-byte object at sp+0x1C0 in the original. The decomp splits them, so
+  0x16EA60 reads src+0x10 / +0x20 from unrelated stack.
+
+None of these 16 functions appears in the boot coverage. They run in gameplay: collision casts, Sonic states, credits, Squirrel glue.
+
+Build-time check (`layout_check.patch`, `tools/audit/layout_patch.py`): the mwret plugin gains a diagnostic GIMPLE
+pass (objects byte-identical, 7/7 units in the test). It prints `mwret-layout: FILE:LINE: FN: ...` for two cases:
+- a constant mem* call or constant-offset access past a GCC local;
+- a local smaller than the original callee's write extent for that GPR. The table is src/game/layout_extent.txt:
+  13,076 addresses with an extent above one word, plus C aliases. gamelink sets `MWRET_LAYOUT_EXT`.
+
+gamelink echoes the lines and keeps `<obj>.layout`. The expected output on the current tree is the rows above,
+0x504B80 included, until they are routed.
+
+Test `tests/audit/layout/run.py` (32 checks, 0 failures):
+- analyser cases: 0x504B80, 0x190210, 0x28E300, 0x28C770, 0x5220B0, 0x1EDDE0 / 0x368390 tables, 0x3E7110 unknown
+  args, 0x0E1480, 0x0E6360;
+- extent rules: SDK str* reads, 0x201EA0 40 B;
+- memdump on synthetic C: A / K / L / E records, including the hidden-result E record;
+- calibration and the clean list;
+- every confirmed bug is proposed;
+- both patches apply; the patched plugin builds, is byte-identical and reports 0x504B80, 0x191E20 and 0x351300.
+
+## 13. Heap allocation sizes and MW base-class tail padding (`layout_audit.py heap_rows`, `tailpad.py`, 2026-12-08)
+Question: does a linked decomp function allocate a block smaller than the original does at the same call site? If it
+does, a constructor (translated or decomp) writes past the block, and the heap corruption only shows in gameplay.
+
+Method (same sweep as section 12; `memdump.cc` adds two records, `layout_sweep.py` exports `$MEMDUMP_ALLOC`):
+- `H fn id callee size` for every allocation: operator new / new[] (also aligned), plus the game allocators in
+  `build-abi/alloc_names.txt`. size is `c<N>` (constant), `m<M>+<B>` (array: n*M+B) or `?`. The result is base `h <id>`,
+  so the A / E records show what the function and its callees store into the block.
+- `N fn callee gpr value`: integer constants passed to calls (element sizes for `__construct_new_array` 0x539830).
+- Original side: the constant (`li a0,N`) at the allocator call, or a computed size. Allocators: 0xD6550 Heap_Alloc,
+  0xD6BD0 __nw, 0xD6BE0 __nwa, 0xD66E0, 0xD6690 calloc, 0x552A30 Havok pool (size in a1: the inlined class operator new
+  of Hd), plus 4 wrappers (<= 0x40 bytes, j/jal to an allocator, a0 untouched): 0xDD5A0, 0x11C850, 0x13EAD0, 0x1F0C30.
+- Classes, hard: alloc-smaller (constant decomp size not among the original's constants, and an original one is
+  larger), array-elem-smaller (multiplier not an element size of the original / decomp construct_new_array and smaller
+  than the largest), heap-self-overflow (own constant access past the block), heap-callee-overflow (a callee's original
+  write extent through the block is larger than the block). Soft: alloc-larger, alloc-computed, alloc-noorig,
+  heap-*-overread. Callee extents stop at the callee's exact arity (`build-abi/argmask_exact.txt`): a register past the
+  last argument is stale.
+
+Result (11,906 decomp functions compared; hand verdicts in `build-abi/heap_confirmed.tsv`):
+
+| class | linked functions | executed | verdict |
+|---|---|---|---|
+| alloc-smaller | 466 | 1 | 466 real: tail padding (below), fixed at the root by `mw_tailpad.patch` |
+| heap-callee-overflow | 12 | 0 | 12 fp: 0x1F4D40 a2 -> sq_pushuserpointer 0x116E00 a1 |
+| heap-self-overflow, array-elem-smaller, soft classes | 0 | 0 | - |
+
+- False positives: 12 / 478 hard-class functions (2.5 %). All 12 share one path. sq_pushuserpointer copies the
+  pointer into a stack SQObjectPtr whose release path (refcount at +4) runs only when type & 0x08000000. The type is the
+  constant OT_USERPOINTER 0x800, so the path never runs and the block is pushed only as a value.
+- Rules that removed false positives during the hand pass: exact arity (SqCtor via 0x1F4D40 a2 -> 0x119AD0, 1 argument),
+  element sizes (0x403400), and the Havok seed (0x4CE220: Hd::operator new is inlined as 0x552A30 with the size in a1).
+
+**Root cause: Itanium tail-padding reuse.** GCC puts a derived class's first own field at the data size (dsize) of a
+non-POD base. mwccps2 puts it at sizeof(base). Example: boost `sp_counted_base` is {s64 use_count_ @0, s64 weak_count_ @8,
+__mwvp @0x10}, dsize 0x14, sizeof 0x18.
+- GCC: `sp_counted_impl_p<T>::px_` @0x14 in new(0x18).
+- MW: px_ @0x18 in new(0x20). Original 0x0F7610: `li a0,0x20`, `sw px,0x18(v0)`.
+- The MW vtable 0x84ACD0 slot dispose 0xFBE30 (delete_member18_vslot14) deletes the word at +0x18, which is past the GCC
+  block. So every shared_ptr created by decomp code frees garbage on its last release.
+- Scope: 456 `operator new(0x18, align_val_t)` plus 10 `func_000D6BD0(0x18)` (class operator new), across about 40
+  families (boost_shared_ptr_new 134, w9_..._heap_arg_ovl 28, w2_..._heap_inline3 28, w10_sp_new_inline2_ovl 23, ...).
+  Hand-checked: 0x0F7610, 0x0F4E20, 0x198E20, 0x2ED3F0, 0x197190.
+
+Fix (`tools/audit/patches/mw_tailpad.patch`, tools/gamelink.py): `tailpad()` runs on every decomp C++ unit after the
+hw / long64 / sync rewrites. Each `struct|class N [<..>] [final] : BASES {` gets, after its `{`:
+`typedef char __attribute__((aligned(MAX alignof(BASES)))) __mw_tpt; __mw_tpt : 0;`
+- An unnamed zero-width bit-field is not a member, so aggregates, emptiness (EBO), standard-layout and the
+  `__mwvp` position are unchanged. It aligns the next field to alignof(base), which is sizeof(base) rounded: MW placement.
+- Skipped: enum bases, packed classes, virtual bases. Headers (src/game/include, include/) declare no derived classes.
+- Dependent bases resolve at instantiation.
+- Measurement (`tools/audit/tailpad.py` -> `build-abi/tailpad.tsv`): every linked decomp unit compiled with and without
+  the rewrite, functions compared. 1,977 units declare a derived class; 483 units change code, 0 compile failures:
+  - the 466 alloc-smaller functions;
+  - 14 out-of-line `sp_counted_impl_p` constructors (w13 / w19_sp_counted_impl_ctor). The originals store px at +0x18
+    (0x162B20, 0x0E9EC0); the decomp stored +0x14, so a block allocated by translated code kept px at +0x18 unset;
+  - 0x310C60 / 0x2D0AF0 (`C_00852F50 : sp_counted_base`, px_ +0x18 and a flag byte +0x1C). The block is 0x20 in both
+    layouts, so the size check could not see them;
+  - overlay 0x98D6E0. Overlay addresses are outside the heap audit's range.
+  No other class changes code. 1 of the 483 is in boot coverage: 0x4829C0 (w2_boost_shared_ptr_ctor_ptr_nvdtor #12).
+- Re-sweep of the 483 rewritten units (`layout_sweep.py --tailpad` -> `layout_tp.tsv`): 0 heap rows. Only 0x4DBEA0's
+  section-12 rows remain, and that function is already routed (b7).
+- The rewrite stamp includes tailpad's source. Only units whose text changes recompile. Tail-padded units get their own
+  `hw/<rel>.<inst>.cpp`, because family instances share a basename.
+
+Executed low-confidence rows of `layout.tsv` (varidx 20, inlined 3, partial 2 rows; 24 functions): all hand-checked,
+0 bugs. Verdicts are in `layout_confirmed.tsv`:
+- varidx: loop / table indices bounded by the original;
+- inlined 0x0D28B0 / 0x502A30: the 12-byte `__mwpmf`, the mwabi pmf rewrite;
+- partial 0x504870 / 0x1E8710: the original moves the same bytes through a loop (walked pointer, unrolled u64 compare).
+
+`abi_b8_forcebin.patch`: no rows. No heap row needs bin2asm: the 466 real rows are fixed by mw_tailpad, and the rest
+are fp. `layout_patch.py` writes the patch only when `heap_forcebin.txt` has `bug` rows.
+
+Test `tests/audit/tailpad/run.py` (14 checks, 0 failures):
+- the patch applies, `layout_check.patch` still stacks on it, and the patched gamelink block is the measured `tailpad()`, in the stamp, after the sync rewrite;
+- synthetic layouts with the exact decomp command:
+  - before: the GCC baseline reuses tail padding;
+  - after: sp_counted_impl_p is 0x20 with px_ @0x18; a non-POD {int,char} base, a dependent template base, two bases
+    in both orders, a base-only class used as a base, `final`, `class ... public`, and `::` in template arguments all get MW offsets;
+  - unchanged: POD bases, EBO, aggregate init, enum bases, comments / strings, packed;
+- real unit families/boost_shared_ptr_new.cpp #0: only CFreeCamera_MakeSharedPtr changes, to new(32) and px_ @+24.
+
+`test_audit.py` section 14 runs it and checks that every `tailpad` verdict is in `tailpad.tsv` and has no alloc-smaller row in `layout_tp.tsv`.
+`tools/audit/tailpad_patch.py` regenerates the patch against the current gamelink.py.
+

@@ -16,6 +16,16 @@ KOS_INIT_FLAGS(INIT_DEFAULT);
 
 int main(int argc, char **argv) {
     (void)argc; (void)argv;
+    /* EE COP1 semantics (docs/ABI_AUDIT.md classes 2 and 8): rounds toward zero, flushes denormals. KOS boots with
+     * FPSCR 0x00040000 (DN=1, RM=nearest). RM=01 (and DN=1 explicitly) before any thread exists: KOS threads inherit
+     * the creator's FPSCR (irq.c thread context init), thdswitch saves/restores it per thread, and exception entry
+     * runs on its own FPSCR and restores the interrupted one, so every EE thread keeps the EE rounding. */
+    __builtin_sh_set_fpscr(__builtin_sh_get_fpscr() | 1u | (1u << 18));
+#ifdef DC_FPU_DETECT
+    /* dev (make FPUDETECT=1): trap invalid / div-by-zero / overflow, log each site once, resume with the EE result
+     * (src/fpu/dc_fpu_ee.c; needs real SH-4: flycast raises no FPU exceptions) */
+    { extern void dc_fpu_ee_init(unsigned); dc_fpu_ee_init(0xE00u); }
+#endif
     dc_platform_init();
     printf("UNLEASHED-DC: platform init ok\n");
     dc_platform_selftest();

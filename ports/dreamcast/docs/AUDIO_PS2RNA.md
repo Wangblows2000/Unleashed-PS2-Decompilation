@@ -1,5 +1,13 @@
 # CRI PS2RNA / DTX / DTR / SJX / remote-SJ: what the IOP side must do
 
+> Status 2026-12-08: `src/platform/dc_rna.c` implements this IOP side on the AICA (16-bit PCM rings, channels
+> 48..63, direct register path when src/aica is linked, uploads via `aica_xfer` = G2 DMA / store queues). It carries
+> PCM that the EE-side ADXT decodes at runtime, which the build-time-conversion directive retires: game streams are
+> AST1 files played by `src/aica/aica_ast.c` through the ADXT/AIXP shim `src/aica/cri_adxt_dc.c` (docs/AICA.md);
+> with the shim linked this path only carries non-AST1 starts (logged AICA MISS). Movie audio is converted at build
+> time too (`<NAME>.AST`) and played by `src/aica/aica_movie.c` from the movie player (docs/AICA.md "Movie audio"),
+> so no runtime ADX decode remains in the shipped path once the movie player uses it.
+
 Source: EE client code in `orig/SLUS_218.46` (CRI "PS2RNA Ver.1.35", "DTX Ver.1.11", "SJRMT Ver.1.03",
 ADXT/PS2EE 10.39, all built Nov 14 2007). Tags: **V** = VERIFIED by disassembly (addresses given),
 **H** = HYPOTHESIS, **U** = UNKNOWN (the code does not say).

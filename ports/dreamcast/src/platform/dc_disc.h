@@ -14,6 +14,10 @@ int dc_disc_read(const dc_disc_file *f, uint32_t sct, uint32_t nsct, void *buf);
 int dc_disc_read_lba(uint32_t lba, uint32_t nsct, void *buf); /* absolute LBA; 0 ok */
 /* Byte-granular read (head/tail sectors through a small sector cache, whole sectors straight to buf); 0 ok. */
 int dc_disc_read_bytes(const dc_disc_file *f, uint32_t off, uint32_t len, void *buf);
+/* Whole file into dst (capacity cap): a DCZ1 file ('DCZ1', u32 raw size, u32 deflate size, u32 0, raw deflate) is
+ * inflated while its later sectors are still being read; any other file is read as stored. Returns the bytes
+ * written (raw size), or -1 (read error, corrupt stream, cap too small). Not for IRQ / reader-thread context. */
+long dc_disc_read_file_z(const dc_disc_file *f, void *dst, uint32_t cap);
 
 /* ---- asynchronous requests (reader thread, started on first use) ----
  * The reader thread runs above the EE threads' KOS priority and sleeps while the DMA runs, so the game keeps

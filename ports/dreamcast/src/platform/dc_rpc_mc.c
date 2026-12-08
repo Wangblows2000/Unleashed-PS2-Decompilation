@@ -51,13 +51,14 @@ extern uint32_t dc_sifrpc_defer(void) __attribute__((weak));
 extern void dc_sifrpc_complete(uint32_t token) __attribute__((weak));
 
 typedef struct {
-    mcc_t card;
+    mcc_t *card;             /* port 0: static; port 1: allocated when its card first attaches (docs/MEMORY_FIT.md #8) */
     int mport, munit;        /* bound maple device, -1 none */
     uint32_t gen;            /* attach/detach generation the session belongs to */
     int fresh;               /* next GetInfo reports "new card" */
     int lcd_done;
 } port_t;
 static port_t P[NPORT];
+static mcc_t card0;
 static volatile uint32_t maple_gen[4][3];   /* per Maple slot, bumped by memory-card attach/detach (IRQ context) */
 static mutex_t lock = MUTEX_INITIALIZER;
 static semaphore_t work;
@@ -133,17 +134,27 @@ static int nth_card(int n, int *mp, int *mu) {
     return 0;
 }
 
+static void card_init(int p, mcc_t *c) {
+    mcc_init(c, b_read, b_write, &BD[p]);
+    c->now_bcd = rtc_bcd;
+    P[p].card = c;
+}
 /* Validate/refresh the session of PS2 port p. 0 = card present (session current), MC_NOCARD otherwise. */
 static int session(int p) {
     port_t *s = &P[p]; int mp, mu; uint32_t g;
     if (!nth_card(p, &mp, &mu)) {
-        if (s->mport >= 0) { mcc_reset(&s->card); s->mport = -1; }
+        if (s->mport >= 0) { mcc_reset(s->card); s->mport = -1; }
         s->fresh = 1;
         return MC_NOCARD;
     }
+    if (!s->card) {   /* first card for this port: its state is allocated now and kept (not in IRQ context) */
+        mcc_t *c = malloc(sizeof *c);
+        if (!c) return MC_NOCARD;
+        card_init(p, c);
+    }
     g = maple_gen[mp][mu];
     if (s->mport != mp || s->munit != mu || s->gen != g) {   /* other card or re-attached: a new session */
-        mcc_reset(&s->card);
+        mcc_reset(s->card);
         s->mport = mp; s->munit = mu; s->gen = g; s->fresh = 1; s->lcd_done = 0;
         BD[p].port = mp; BD[p].unit = mu;
     }
@@ -161,8 +172,10 @@ static int exec(job_t *j, int io) {
     if (fno == 3 || fno == 4 || fno == 5 || fno == 6 || fno == 0xA) {   /* fd based */
         uint32_t fd = j->w[0];
         if (fd >= NPORT * MC_MAXFD) return MC_DENIED;
-        port = FD_PORT(fd); c = &P[port].card;
-        if (session(port) || c->fd[FD_LOCAL(fd)].used == 2) {   /* card gone or replaced under an open file */
+        port = FD_PORT(fd);
+        rc = session(port); c = P[port].card;
+        if (!c) return MC_NOCARD;   /* port never had a card: no fd can be open on it */
+        if (rc || c->fd[FD_LOCAL(fd)].used == 2) {   /* card gone or replaced under an open file */
             if (c->fd[FD_LOCAL(fd)].used) c->fd[FD_LOCAL(fd)].used = 0;
             return MC_NOCARD;
         }
@@ -190,7 +203,7 @@ static int exec(job_t *j, int io) {
         if (fno == 1) { uint32_t *sc = ptr(j->w[7]); if (sc) { sc[0] = 0; sc[1] = 0; sc[0x90 / 4] = 0; } }
         return MC_NOCARD;
     }
-    c = &P[port].card;
+    c = P[port].card;
     switch (fno) {
     case 1: {
         int type = 0, fr = 0, fm = 0; uint32_t *sc = ptr(j->w[7]);
@@ -246,7 +259,7 @@ static void finish(job_t *j, int rc, int io) {
         uint64_t us = timer_us_gettime64() - j->t0;
         if (us > st_io_us_max) st_io_us_max = us;
         printf("VMU: %s %s -> %d, %lu ms (VMU r/w blocks %lu/%lu)\n", fname(j->fno), j->fno == 2 || (j->fno >= 0xC && j->fno <= 0xF) ? j->name : "",
-               rc, (unsigned long)(us / 1000), (unsigned long)P[0].card.vfs.nreads, (unsigned long)P[0].card.vfs.nwrites);
+               rc, (unsigned long)(us / 1000), (unsigned long)P[0].card->vfs.nreads, (unsigned long)P[0].card->vfs.nwrites);
     }
 }
 
@@ -267,8 +280,8 @@ static void *worker(void *a) {
             continue;
         }
         for (int p = 0; p < NPORT; p++)   /* abandoned changes (no icon.sys close) reach the VMU after 3 s idle */
-            if (P[p].card.mounted && mcc_dirty(&P[p].card) && !session(p)) {
-                int rc = mcc_idle_commit(&P[p].card, 1, (uint32_t)timer_ms_gettime64(), IDLE_COMMIT_MS);
+            if (P[p].card && P[p].card->mounted && mcc_dirty(P[p].card) && !session(p)) {
+                int rc = mcc_idle_commit(P[p].card, 1, (uint32_t)timer_ms_gettime64(), IDLE_COMMIT_MS);
                 if (rc) printf("VMU: idle commit port %d -> %d\n", p, rc);
             }
         mutex_unlock(&lock);
@@ -324,17 +337,15 @@ static void mc_rpc(uint32_t fno, void *send, uint32_t ssize, void *recv, uint32_
 }
 
 void dc_rpc_mc_stats(void) {
+    const mcc_t *c0 = P[0].card, *c1 = P[1].card;   /* c1 is NULL until port 1 sees a card */
     printf("VMU: mcserv calls %lu deferred %lu blocking-io %lu max io %lu ms commits %lu/%lu loads %lu/%lu\n",
            (unsigned long)st_calls, (unsigned long)st_deferred, (unsigned long)st_sync_io, (unsigned long)(st_io_us_max / 1000),
-           (unsigned long)P[0].card.commits, (unsigned long)P[1].card.commits, (unsigned long)P[0].card.loads, (unsigned long)P[1].card.loads);
+           (unsigned long)c0->commits, (unsigned long)(c1 ? c1->commits : 0), (unsigned long)c0->loads, (unsigned long)(c1 ? c1->loads : 0));
 }
 
 void dc_rpc_mc_init(void) {
-    for (int p = 0; p < NPORT; p++) {
-        mcc_init(&P[p].card, b_read, b_write, &BD[p]);
-        P[p].card.now_bcd = rtc_bcd;
-        P[p].mport = -1; P[p].fresh = 1;
-    }
+    for (int p = 0; p < NPORT; p++) { P[p].card = 0; P[p].mport = -1; P[p].fresh = 1; }
+    card_init(0, &card0);
     sem_init(&work, 0);
     maple_attach_callback(MAPLE_FUNC_MEMCARD, maple_cb, 0);
     maple_detach_callback(MAPLE_FUNC_MEMCARD, maple_cb, 0);

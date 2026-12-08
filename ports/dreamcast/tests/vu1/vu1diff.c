@@ -156,7 +156,7 @@ static vuref_t R;
 static sigjmp_buf jb;
 static void on_alarm(int s) { (void)s; siglongjmp(jb, 1); }
 static int verbose, verbose_nan, stalls = 1, onlyent = -1, trace, onlyseed = -1; static char onlymode;
-static long capm[128], n_cap0, n_cap_print, maxcyc = 40000000;   /* -L: reference cycle cap (unmasked 0x8000|n loop counts need ~1M) */
+static long capm[128], n_cap0, n_cap_print, maxcyc = 2000000;    /* -L: reference cycle cap (unmasked 0x8000|n loop counts need ~1M; 400k left 40% uncompared) */
 static long n_cases, n_runs, n_bad, n_cap, n_timeout, n_miss, n_leave, n_nan, n_nanbad, n_accdead, n_jrentry;
 static long fieldbad[16];
 static const char *FN[] = { "rc", "vf", "vi", "acc", "q", "p", "i", "clip", "tpc", "mem", "kick", "miss" };

@@ -20,6 +20,22 @@
 #define NCFG  12
 #define STATIC_FLOOR 0x3A0000
 #define W32(a) (*(volatile uint32_t *)(uintptr_t)(a))
+/* DEV (32 MiB emulator RAM only, never on a retail 16 MiB console): heaps that are still EMPTY when the boot exhausts
+ * TEMP in config 1 (PLAYER, PARTICLE, AREA1-3: 4.4 MiB unused at the failure point, docs/MEMORY_FIT.md section 3) get
+ * DEV_K of their fitted size, so TEMP has room and the boot can be followed past the budget blocker while cold-code
+ * paging (src/mem) is integrated. Logged as "DEV". Sizes are data only; the original allocator is unchanged. */
+/* OFF by default: heaps 0-10 must keep their PS2 positions across config switches. Measured (b6, 2026-12-08): a STATIC
+ * object (0xD3BAD8, func_000FD190 / CO_000FE1A0 dtor) still holds an array allocated in config-0 TEMP_SMALL (0xFE9096);
+ * after the switch to config 1 the original code runs __destroy_new_array (0x539630) on it. With the PS2 layout that
+ * address is inside the still-empty AREA1, so the stale header survives; shrinking PLAYER/PARTICLE/AREA1 moved live
+ * TEMP_SMALL over it -> dtor call through a garbage pointer. Only TEMP (the last heap) may differ from PS2.
+ * make DEVHEAP=1 re-enables the scaling for experiments only. */
+#define DEV_K 0.25f
+#ifdef DC_DEVHEAP
+static int dev_ram32(void) { return _arch_mem_top > 0x8D000000u; }   /* KOS: 0x8E000000 with 32 MiB */
+#else
+static int dev_ram32(void) { return 0; }
+#endif
 
 extern uint32_t __real_func_000D61D0(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t,
                                      float, float, float, float, float, float, float, float);
@@ -45,7 +61,8 @@ static void fit(uint32_t cfg) {
         if (v > 0x400) scal += v; else keep += v;
     }
     memcpy(row, orig[cfg], sizeof orig[cfg]);
-    if (fixed + 0x100000 <= block) {   /* original sizes fit with >= 1 MiB TEMP remainder: no change */
+    int dev = cfg != 0 && dev_ram32();
+    if (fixed + 0x100000 <= block && !dev) {   /* original sizes fit with >= 1 MiB TEMP remainder: no change */
         printf("DC heapcfg %u: block 0x%X fixed 0x%X (original sizes), TEMP ~0x%X\n", (unsigned)cfg, (unsigned)block,
                (unsigned)fixed, (unsigned)(block - fixed));
         return;
@@ -54,28 +71,31 @@ static void fit(uint32_t cfg) {
      * player work areas (AIX 0xB0388, 2 x ADX 0x581E4, ADX 0x18124 = ADXPlayer/AIXPlayer_vfunc01) = ~0x2F0000
      * incl. block headers; floor 0x320000 (serial log 2026-12-07). Then the other heaps scale into the rest. */
     int32_t stat = 0;
-    if (orig[cfg][1] > 0x400) {
+    if (orig[cfg][1] > 0x400 && !dev) {
         stat = orig[cfg][1] < STATIC_FLOOR ? orig[cfg][1] : STATIC_FLOOR;
         scal -= orig[cfg][1]; keep += stat;
     }
     int32_t rem = block - keep;
     int32_t reserve = rem / 4 > 0x40000 ? rem / 4 : 0x40000;   /* TEMP remainder kept for un-pushed `new` */
     int32_t avail = rem - reserve;
-    if (fixed <= block - reserve && !stat) return;
+    if (fixed <= block - reserve && !stat && !dev) return;
     if (avail < 0) avail = 0;
     float k = scal > 0 ? (float)avail / (float)scal : 0.0f;
-    if (k > 1.0f) k = 1.0f;
+    if (k > 1.0f || (dev && fixed + 0x100000 <= block)) k = 1.0f;   /* DEV: original sizes, only the empty heaps shrink */
     int32_t nf = keep;
     if (stat) row[1] = stat;
     for (i = 0; i < NHEAP; i++) {
         int32_t v = orig[cfg][i];
         if (v <= 0x400 || (i == 1 && stat)) continue;
-        int32_t n = (int32_t)((float)v * k) & ~0xFF;
+        float kk = k;
+        if (dev && (i == 3 || i == 5 || i == 6 || i == 7 || i == 8)) kk *= DEV_K;
+        int32_t n = (int32_t)((float)v * kk) & ~0xFF;
         if (n < 0x400) n = 0x400;
         row[i] = n; nf += n;
     }
-    printf("DC heapcfg %u: block 0x%X fixed 0x%X -> 0x%X (x%.3f), TEMP ~0x%X\n",
-           (unsigned)cfg, (unsigned)block, (unsigned)fixed, (unsigned)nf, (double)k, (unsigned)(block - nf));
+    printf("DC heapcfg %u: block 0x%X fixed 0x%X -> 0x%X (x%.3f%s), TEMP ~0x%X\n",
+           (unsigned)cfg, (unsigned)block, (unsigned)fixed, (unsigned)nf, (double)k,
+           dev ? ", DEV RAM32: PLAYER/PARTICLE/AREA1-3 x0.25" : "", (unsigned)(block - nf));
 }
 
 uint32_t __wrap_func_000D61D0(uint32_t cfg, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1,

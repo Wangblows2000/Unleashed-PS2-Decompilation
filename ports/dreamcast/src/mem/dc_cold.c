@@ -56,12 +56,41 @@ static int cold_fill(void *dst, uint32_t va, uint32_t len, void *arg) {
 }
 
 #ifdef DC_COLD_REPORT   /* test builds: print the counters every DC_COLD_REPORT seconds while page-ins happen */
+/* Heap touch census (test builds only; docs/MEMORY_FIT.md section 11): 64 KiB pages of the game heap block (base/size
+ * at gp-0x52F4/-0x52F0, 12 descriptors at 0x00877280) holding any non-zero word. Lower bound of the RAM that a
+ * demand-zero backing of the PS2 heap layout would have allocated so far (pages keep their content, like PS2). */
+#define HC_W32(a) (*(volatile uint32_t *)(uintptr_t)(a))
+static uint32_t heap_hw, heap_last;
+static void heap_census(int force) {
+    uint32_t base = HC_W32(0x00872C7Cu), size = HC_W32(0x00872C80u);
+    if (!base || !size || size > 0x4000000u) return;
+    uint32_t lo = base & ~0xFFFFu, hi = (base + size + 0xFFFFu) & ~0xFFFFu, n = 0;
+    static uint8_t nz[1024];
+    for (uint32_t p = lo, k = 0; p < hi && k < sizeof nz; p += 0x10000, k++) {
+        const volatile uint32_t *w = (const volatile uint32_t *)(uintptr_t)p; unsigned i = 0;
+        while (i < 0x4000 && !w[i]) i++;
+        nz[k] = i < 0x4000; n += nz[k];
+    }
+    if (n > heap_hw) heap_hw = n;
+    if (!force && n == heap_last) return;
+    heap_last = n;
+    printf("heapscan: block %08lx+%06lx: %lu of %lu pages non-zero (%lu KiB), high water %lu KiB |",
+           (unsigned long)base, (unsigned long)size, (unsigned long)n, (unsigned long)((hi - lo) >> 16),
+           (unsigned long)(n * 64), (unsigned long)(heap_hw * 64));
+    for (int h = 0; h < 12; h++) {
+        uint32_t b = HC_W32(0x00877280u + h * 0x30), s = HC_W32(0x00877280u + h * 0x30 + 4), c = 0, t = 0;
+        for (uint32_t p = b & ~0xFFFFu; p < b + s && p >= lo && p < hi; p += 0x10000) { t++; c += nz[(p - lo) >> 16]; }
+        printf(" %d:%lu/%lu", h, (unsigned long)c, (unsigned long)t);
+    }
+    printf("\n");
+}
 static void *reporter(void *a) {
     (void)a;
     uint32_t last = 0;
     for (;;) {
         thd_sleep(DC_COLD_REPORT * 1000);
         if (pageins != last) { last = pageins; dc_cold_stats(); }
+        heap_census(0);
     }
     return NULL;
 }
@@ -84,7 +113,7 @@ int dc_cold_init(const char *path, unsigned nframes) {
     uint32_t size = (cold_hi - cold_lo + DC_VM_FRAME - 1) & ~(DC_VM_FRAME - 1);
     if (dc_vm_add_paged(cold_lo, size, NULL, cold_fill, NULL) != 0) { printf("cold: add_paged failed\n"); return -1; }
 #ifdef DC_COLD_REPORT
-    thd_create(1, reporter, NULL);
+    thd_create(1, reporter, NULL);                       /* detached, default priority */
 #endif
     printf("cold: .cold %#lx..%#lx (%lu KiB) paged from %s, %u x 64 KiB frames\n", (unsigned long)cold_lo,
            (unsigned long)cold_hi, (unsigned long)((cold_hi - cold_lo) >> 10), path, nframes);
@@ -96,4 +125,7 @@ void dc_cold_stats(void) {
            (unsigned long)pageins, (unsigned long)(dc_vm_stats.thread_fill_ns / 1000), (unsigned long)dc_vm_stats.evictions,
            (unsigned long)dc_vm_stats.miss_paged_resident, (unsigned long)reads_failed, (unsigned long)dc_vm_stats.fatal);
     for (int i = 0; i < 8 && by_thread[i].label; i++) printf("cold: pageins on thread '%s': %lu\n", by_thread[i].label, (unsigned long)by_thread[i].n);
+#ifdef DC_COLD_REPORT
+    heap_census(1);
+#endif
 }

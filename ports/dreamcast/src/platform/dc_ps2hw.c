@@ -8,7 +8,8 @@
  *              Starting a channel (CHCR.STR) runs the transfer synchronously through the native consumers
  *              (VIF1 -> dc_vif1_*, GIF -> dc_gif_*), then completes it (STR cleared, D_STAT.CIS set) exactly as
  *              the hardware reports completion to code that polls it.
- *  0x1100xxxx  VU0/VU1 micro and data memory: plain memory (written by VIF UNPACK/MPG or directly).
+ *  0x1100xxxx  VU0/VU1 micro and data memory: dc_vu1.c's memories through dc_vu_ee_ptr (dc_vumem.h): VU1 data is
+ *              dc_vu1.mem, VU0 data is dc_vu0_data, so EE stores are seen by the next VU program; holes count as bad.
  *  0x1200xxxx  GS privileged registers (PMODE, DISPFB, CSR, IMR...): shadow; CSR.FIELD follows the DC vblank.
  *
  * VIF streams keep command state across DMA packets (TTE tag VIFcodes, split payloads); see vif_stream().
@@ -20,11 +21,9 @@ void dc_ps2k_dmac_complete(int channel);
 #include <arch/timer.h>
 #include "dc_gs_pvr.h"
 #include "dc_vu1.h"
+#include "dc_vumem.h"
 
 static uint32_t hw10[0x10000 / 4];                       /* 0x10000000..0x1000FFFF */
-uint8_t dc_vumem[0x10000] __attribute__((aligned(16)));  /* 0x11000000..0x1100FFFF */
-/* VU0 data memory (EE 0x11004000, 4 KiB) under the name the translated VU0 microcode uses (dc_vu1.c, vu1c --vu0) */
-__asm__(".global _dc_vu0_data\n\t.set _dc_vu0_data, _dc_vumem + 0x4000");
 static uint64_t gspriv[0x2000 / 8];                      /* 0x12000000..0x12001FFF */
 static uint64_t timer_t0[4];                             /* per-timer count origin (ns) */
 
@@ -216,7 +215,7 @@ static uint32_t ps2_timer_count(int t) {
     return (uint32_t)ticks & 0xFFFF;
 }
 uint32_t dc_hw_r32(uint32_t a) {
-    if (a >= 0x11000000u && a < 0x11010000u) return *(uint32_t *)(dc_vumem + (a & 0xFFFF));
+    if (a >= 0x11000000u && a < 0x11010000u) { uint32_t *p = dc_vu_ee_ptr(a); if (!p) st.bad++; return p ? *p : 0; }
     if (a >= 0x12000000u && a < 0x12002000u) {
         uint64_t v = gspriv[(a & 0x1FFF) >> 3];
         if (a == 0x12001000u) {   /* CSR: FINISH set (drawing is synchronous), FIELD from the DC vblank count */
@@ -232,7 +231,7 @@ uint32_t dc_hw_r32(uint32_t a) {
 }
 void dc_hw_w32(uint32_t a, uint64_t v64) {
     uint32_t v = (uint32_t)v64;
-    if (a >= 0x11000000u && a < 0x11010000u) { *(uint32_t *)(dc_vumem + (a & 0xFFFF)) = v; return; }
+    if (a >= 0x11000000u && a < 0x11010000u) { uint32_t *p = dc_vu_ee_ptr(a); if (p) *p = v; else st.bad++; return; }
     if (a >= 0x12000000u && a < 0x12002000u) {
         uint64_t *g = &gspriv[(a & 0x1FFF) >> 3]; int sh = (a & 4) * 8;
         if (a == 0x12001000u) { *g &= ~((uint64_t)(v & 0x1F)); *g = (*g & ~0xFFFFFFE0ull) | (v & 0xFFFFFFE0u & ~0x200u); return; }

@@ -85,3 +85,87 @@ Hot code is small, so size work does not trade against the hot paths found so fa
 - fp-bit parts: 112-628 bytes.
 - Squirrel helpers: under 0.5 KB each.
 - SQVM_Execute: 88 KB, the only large hot function.
+
+## Round 3 (2026-12-08): where the translated bytes go, and three behaviour-identical patches
+
+Sample: the same 308 units (build-sh4/csz/list.txt), re-translated by tools/prof/csz_m2c.py with the tree mips2c,
+masks build-sh4/am/argmask_b6_eff.txt, MIPS2C_TRACE=1 MIPS2C_ARGSP=sel, gamelink flags: **155,067 B** .text.
+
+### Attribution (tools/prof/csz_attr.sh; each variant removes one construct, NOT behaviour-preserving)
+| construct | variant | units (base B) | delta | share |
+|---|---|---|---|---|
+| 8+8 marshalling at full-arity call sites: float args f12-f19 (passing them + keeping them live / spilled) | nof | 77 (38,852) | -8,064 B | -20.8 % |
+| same, floats + stack ints t0-t3 | args4 | 77 (38,852) | -13,112 B | -33.7 % |
+| 64-bit register shadows in compares / slt / movz (patch 1 below) | p1 | 308 (155,067) | -5,384 B | -3.5 % |
+| sign extension of 32-bit results `(u64)(s64)(s32)` | zext | 77 (38,852) | -788 B | -2.0 % (after patch 1: -0.25 %, 14 units) |
+| run-time resolve call per indirect call | resolve | 66 (19,404) | -352 B | -1.8 % (~0.6 % of the sample) |
+| delay-slot re-emission at ds labels (212 in the sample, all in 6 units) | nods | 6 (27,264) | -700 B for 159 removed | <= 0.45 % of the sample |
+Spill / reload of r_* across calls has no separate variant: the dominant spill is f12-f19 kept alive for 8+8 calls
+(base: 2,413 `fmov.s @(r0,r15)` loads), already inside nof. Whole build (build/game/mips2c): 77,852 direct call
+sites, 35,120 of them pass 8+8 (full row, no row, or named callee).
+
+### The patches (each alone against the tree; they stack: all three = -11,380 B, -7.34 %, ~0.58 MiB)
+| patch | sample .text | applied to 7.87 MiB | whole build |
+|---|---|---|---|
+| mips2c_cmp32.patch (mips2c) | 149,683 B, -5,384 B, -3.47 % | ~0.27 MiB | all translated compares on proven sign-extended registers |
+| argmask_proto.patch (gamelink, on argsp_native.patch) | 150,067 B, -5,000 B, -3.22 % | ~0.25 MiB | 1,883 decomp rows narrowed + 35 SDK rows; 6,000 8+8 sites narrowed |
+| mips2c_named.patch (mips2c) | 154,063 B, -1,004 B, -0.65 % | ~0.05 MiB (sample has 80 named direct sites; the build has 5,872, so likely ~0.1 MiB) | 870 named 8+8 sites narrowed, named definitions get their row |
+| all three | 143,687 B, -11,380 B, -7.34 % | ~0.58 MiB | |
+Dropped: mips2c_sxhi.patch (hi/lo pseudo-registers in the sign-extension dataflow): +12 B on 167 units.
+
+1. **mips2c_cmp32.patch: 32-bit compares on proven sign-extended registers.**
+   - mips2c keeps every GPR as u64. For a sign-extended value, 64-bit ==, != and signed < equal their 32-bit forms,
+     and unsigned < equals (u32) <. On SH-4 the 64-bit forms cost a pair compare (subc / cmp/hi chains).
+   - `sx_states()`: forward must-dataflow over the function body (meet = AND). A bit per GPR and hi/lo pseudo
+     registers says "provably sign-extended here". It models delay slots, likely annulment, ds labels, jump tables
+     and calls (v0 sign-extended unless a WRET callee). Entry: every argument register except WIDE (64-bit) params.
+   - Narrowed: beq/bne/beqz/bnez/blez/bgtz/bltz/bgez conditions, slt/sltu/slti/sltiu (immediate in s32 range),
+     movz/movn. MIPS2C_CMP32=0 restores the 64-bit forms.
+   - Instruction mix on the sample: subc 402 -> 146, compares 3390 -> 2832, branches 4710 -> 4247.
+2. **argmask_proto.patch: native-prototype argument masks (gamelink).**
+   - argmask rows come from MIPS liveness of the original binary. A decomp callee whose MIPS body reaches a computed
+     jalr gets the full 8+8 row, but the GCC definition linked for it reads only its declared parameters.
+   - Rule: for a row whose address links the decomp C++ unit (one `extern "C"` definition of func_<addr>, every
+     parameter and the return a 32-bit scalar), the row becomes min(row, prototype) per class. Rejected: asm / MW /
+     family units, xargs names, structs or unknown typedefs by value, aggregate returns (hidden result pointer),
+     64-bit types, varargs, function pointers.
+   - SDK aliases had no row at all (argmask.py omits them, so every call to strcmp / memset / dc_sceSif* passed 8+8;
+     724 sites in the build). They get the replacement's prototype: ISO C for the libc names, the src/platform C
+     definition otherwise. Column 4 = 1 (always publish dc_mips_argsp, as argsp_reader requires).
+   - SH-4 ABI property this relies on (tests/asm_c/abi_prefix_check.py, kos-c++ -Os -m4-single -ml): the k-th int /
+     k-th float parameter of ANY declared order sits where the universal (u32 x8, f32 x8) list puts it
+     (i0-3 = r4-r7, i4-7 = @(0..12,r15), f0-7 = fr5 fr4 fr7 fr6 fr9 fr8 fr11 fr10). 481 prototypes (all grouped
+     (ni, nf) plus 400 random interleavings), 3,966 parameters: PASS. So the narrowed call fills every location the
+     callee reads with the same value.
+   - Guard: after the closure the address must still link that native object (first strong definition of func_<addr>
+     and of its symbols.txt names). A data-shadow / no-entry-symbol bin2asm fallback or an earlier duplicate
+     definition is written to build/game/argmask_proto_excl.txt, and gamelink re-runs once (translations depend on
+     argmask_eff.txt). Simulated on the current link: 2,034 rows narrowed at eff time, 17 would be excluded once.
+   - GAMELINK_PROTO_MASKS=0 disables it. Offline application to any argmask file: tools/prof/argmask_proto_eff.py.
+3. **mips2c_named.patch: symbols.txt names take the row of their address.**
+   - mips2c keyed MASKS by func_<addr> only (WIDE and WRET were already aliased), so `jal sq_pushobject` and every
+     other named callee got the universal 8+8 call and always published dc_mips_argsp. Named definitions declared
+     8+8 parameters.
+   - Now names alias the row (call site and definition). It is the same row every func_<addr> caller already uses,
+     so it is the existing masked-call assumption, not a new one. MIPS2C_NAMED=0 restores the old output.
+
+### Proofs
+- test_rules (tests/asm_c/run_rules_patched.sh, GAMELINK= for the gamelink patch): new sections 10 (cmp32),
+  11 (named), 12 (proto: rule accepts / rejects 19 prototype shapes, SDK rows on the real platform sources).
+  Each patch alone and all stacked: 0 failures (79 checks stacked). The tree translator fails the named checks.
+- Byte-exact differential harness (tests/asm_c/run_m2cdiff.sh): the sample translated by the reference and the
+  patched translator, both rewritten identically for the host, run from 300 random register / memory states per
+  function; return, call trace (callee, every argument, dc_mips_argsp), memory, MIPS frame and dc_* globals compared.
+  - Harness fix found by the first run: the MIPS frame region was committed memory, so a wild store of one run
+    leaked into the next (func_005EB550 heap sift with a random index). It is now lazy like all other memory.
+    Self-control (A against A, M2CDIFF_SELF=1): 50,100 runs, 0 mismatches.
+  - Callee view (M2CDIFF_VIEW): for narrowed callees the stubs record the arguments the callee reads (its
+    prototype / row), so a narrowed call compares equal iff those values are equal.
+  - Results: see the table in docs/SH4_PERF.md (base-p1: 167 functions, 0 mismatches).
+- run_argsp.sh / run_softfp.sh with the patched translators: see docs/SH4_PERF.md.
+
+### What is left in 8+8 marshalling (next lever, not in these patches)
+After the three patches 28,162 of the 35,120 8+8 sites remain: callees linked as translations whose original MIPS
+body reaches an unknown jalr ("everything live" in argmask.py). Narrowing those needs indirect-call target sets
+(vtable slot unions are already used; function-pointer tables are not). On the 77-unit subset the full 8+8 list
+costs up to 33.7 %, so this is the largest remaining construct.

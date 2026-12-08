@@ -33,7 +33,7 @@ f32 dc_vu0_vf[32][4]; f32 dc_vu0_acc[4]; f32 dc_vu0_q, dc_vu0_i; u32 dc_vu0_vi[3
 enum { O_OK, O_CALLS, O_PAGES, O_TIME, O_FAULT, O_FPE, O_N };
 static const char *ONAME[O_N] = {"ok", "call-cap", "page-cap", "time-cap", "fault", "sigfpe"};
 static const uintptr_t PG = 4096, LAZY_LO = 0x10000, LAZY_HI = 0xFFFFF000u;
-static const uintptr_t FR_LO = 0x30000000u, FR_HI = 0x30100000u;   /* MIPS frames (h_fpush), committed */
+static const uintptr_t FR_LO = 0x30000000u, FR_HI = 0x30100000u;   /* MIPS frames (h_fpush): lazy like the rest */
 static const u32 ARGSP0 = 0x2F000000u;                              /* incoming stack args area (lazy) */
 static const int MAXP = 4096, MAXCALLS = 4096, TRMAX = 1 << 20;
 
@@ -88,13 +88,17 @@ static void on_sig(int sig, siginfo_t *si, void *) {
 }
 
 static void trw(u32 w) { if (ntr >= TRMAX) siglongjmp(jb, O_CALLS); tr[ntr++] = w; }
-extern "C" u64 h_call(u32 id, char rt, const u32 *i, int ni, const f32 *f, int nf) {
+// ap = 0: a callee-view stub of a callee that never reads dc_mips_argsp (mask column 4 = 0): its value is not part
+// of what the callee observes, so a constant is recorded (selective publication may legitimately skip the store)
+extern "C" u64 h_call_v(u32 id, char rt, const u32 *i, int ni, const f32 *f, int nf, int ap);
+extern "C" u64 h_call(u32 id, char rt, const u32 *i, int ni, const f32 *f, int nf) { return h_call_v(id, rt, i, ni, f, nf, 1); }
+extern "C" u64 h_call_v(u32 id, char rt, const u32 *i, int ni, const f32 *f, int nf, int ap) {
     if (++ncalls > MAXCALLS) siglongjmp(jb, O_CALLS);
     u64 h = mix(seed ^ id);
     trw(id); trw((u32)ni | (u32)nf << 8 | (u32)(u8)rt << 16);
     for (int k = 0; k < ni; k++) { trw(i[k]); h = mix(h ^ i[k]); }
     for (int k = 0; k < nf; k++) { u32 b; memcpy(&b, &f[k], 4); trw(b); h = mix(h ^ b); }
-    trw(dc_mips_argsp); h = mix(h ^ (u64)ncalls);
+    trw(ap ? dc_mips_argsp : 0xA59A59A5u); h = mix(h ^ (u64)ncalls);
     return (u64)word(h) | ((u64)(u32)(mix(h) >> 32) << 32);
 }
 extern "C" void h_dummy(u32 id) { h_call(id ^ 0xD0D0D0D0u, 'v', 0, 0, 0, 0); }
@@ -102,6 +106,13 @@ extern "C" unsigned char *h_fpush(unsigned n) {
     n = (n + 15) & ~15u;
     if (hsp - n < FR_LO) siglongjmp(jb, O_FAULT);
     hsp -= n; if (hsp < hlow) hlow = hsp;
+    // frame pages are materialised like any lazy page (initial fill, recorded, reset after the run): a wild store of
+    // one run into the frame region must not leak into the next run (it did while the region was committed memory)
+    for (uintptr_t pg = hsp & ~(PG - 1); pg < hsp + n; pg += PG)
+        if (!touched(pg)) {
+            if (np >= MAXP) siglongjmp(jb, O_PAGES);
+            mprotect((void *)pg, PG, PROT_READ | PROT_WRITE); fill(pg, (u8 *)pg); pages[np++] = pg;
+        }
     for (uintptr_t a = hsp; a < hsp + n; a += 4) { u32 w = word(mix(a ^ 0xF4A3E000ull ^ seed)); memcpy((void *)a, &w, 4); }
     return (unsigned char *)hsp;
 }
@@ -165,9 +176,12 @@ static void globals_init() {
 }
 static void globals_snap(std::vector<u8> &g) {
     g.clear();
-    auto put = [&](const volatile void *p, size_t n) { const volatile u8 *b = (const volatile u8 *)p; for (size_t k = 0; k < n; k++) g.push_back(b[k]); };
+    auto put = [&](const volatile void *p, size_t n) { const volatile u8 *b = (const volatile u8 *)p; for (size_t k = 0; k < n; k++) g.push_back((u8)b[k]); };
     put(dc_vu0_vf, sizeof dc_vu0_vf); put(dc_vu0_acc, sizeof dc_vu0_acc); put(&dc_vu0_q, 4); put(&dc_vu0_i, 4);
-    put(dc_vu0_vi, sizeof dc_vu0_vi); put(dc_vu0_sink, sizeof dc_vu0_sink); put(&dc_ee_sa, 4); put(&dc_mips_argsp, 4);
+    put(dc_vu0_vi, sizeof dc_vu0_vi); put(dc_vu0_sink, sizeof dc_vu0_sink); put(&dc_ee_sa, 4);
+    // final dc_mips_argsp: compared unless M2CDIFF_VIEW (selective publication): every reader gets a fresh store from
+    // its own caller (column 4 = 1 / indirect / unmasked calls always publish), so a stale final value is unobservable
+    if (!getenv("M2CDIFF_VIEW")) put(&dc_mips_argsp, 4);
     put(dc_trace, sizeof dc_trace); put(&dc_trace_i, 4);
 }
 static void run(const HFn &F, int which, const u32 *ia, const f32 *fa, Snap &s) {
@@ -199,7 +213,11 @@ static bool same(const Snap &a, const Snap &b, char *why, size_t wn) {
     if (a.ret != b.ret) { snprintf(why, wn, "return %016llx vs %016llx", (unsigned long long)a.ret, (unsigned long long)b.ret); return false; }
     if (a.tr != b.tr) {
         size_t k = 0; while (k < a.tr.size() && k < b.tr.size() && a.tr[k] == b.tr[k]) k++;
-        snprintf(why, wn, "call trace differs at word %zu (%zu vs %zu words)", k, a.tr.size(), b.tr.size()); return false;
+        snprintf(why, wn, "call trace differs at word %zu (%zu vs %zu words)", k, a.tr.size(), b.tr.size());
+        if (getenv("M2CDIFF_DUMP"))   // debug: the trace words around the first difference
+            for (size_t j = k > 40 ? k - 40 : 0; j < k + 8 && j < a.tr.size() && j < b.tr.size(); j++)
+                fprintf(stderr, "  tr[%zu] %08x %08x%s\n", j, a.tr[j], b.tr[j], a.tr[j] != b.tr[j] ? "  <--" : "");
+        return false;
     }
     if (a.glob != b.glob) { snprintf(why, wn, "dc_* globals differ"); return false; }
     if (a.flow != b.flow || a.frame != b.frame) { snprintf(why, wn, "MIPS frame region differs"); return false; }
@@ -242,10 +260,12 @@ int main(int argc, char **argv) {
     }
     tr = (u32 *)malloc(sizeof(u32) * TRMAX);
     stack_t ss; ss.ss_sp = malloc(1 << 16); ss.ss_size = 1 << 16; ss.ss_flags = 0; sigaltstack(&ss, 0);
-    if (mmap((void *)FR_LO, FR_HI - FR_LO, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0) != (void *)FR_LO) { perror("frame region"); return 2; }
+    if (mmap((void *)FR_LO, FR_HI - FR_LO, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0) != (void *)FR_LO) { perror("frame region"); return 2; }
     reserve();
+    gaps[ngaps].lo = FR_LO; gaps[ngaps].hi = FR_HI; ngaps++;
     struct sigaction sa; memset(&sa, 0, sizeof sa); sa.sa_sigaction = on_sig; sa.sa_flags = SA_SIGINFO | SA_ONSTACK;
     sigaction(SIGSEGV, &sa, 0); sigaction(SIGBUS, &sa, 0); sigaction(SIGFPE, &sa, 0); sigaction(SIGVTALRM, &sa, 0);
+    const int self = getenv("M2CDIFF_SELF") != 0;
     long cnt[O_N] = {0}; long bad = 0, runs = 0; int fns = 0, fns_cmp = 0, shown = 0;
     Snap A, B; char why[256];
     for (int fi = 0; fi < h_nfns; fi++) {
@@ -257,7 +277,7 @@ int main(int argc, char **argv) {
             u32 ia[16]; f32 fa[16]; u64 h = mix(seed ^ 0xA5A5ull);
             for (int k = 0; k < F.ni; k++) { h = mix(h); ia[k] = (k == 0 && (h & 1)) ? 0x20000000u + (u32)((h >> 8) & 0xFFFF0u) : word(h >> 1); }
             for (int k = 0; k < F.nf; k++) { h = mix(h); fa[k] = (h & 7) == 0 ? 0.0f : (h & 7) == 1 ? 1.0f : h_f32(h >> 3); }
-            run(F, 0, ia, fa, A); run(F, 1, ia, fa, B); runs++;
+            run(F, 0, ia, fa, A); run(F, self ? 0 : 1, ia, fa, B); runs++;   // M2CDIFF_SELF=1: A twice (determinism control)
             if (!same(A, B, why, sizeof why)) {
                 bad++;
                 if (shown++ < 40) printf("m2cdiff: MISMATCH %s seed %d: %s\n", F.name, s, why);

@@ -10,6 +10,14 @@
  * by return the reply is complete (sceSifCheckStatRpc then reports idle). */
 typedef void dc_rpc_fn(uint32_t fno, void *send, uint32_t ssize, void *recv, uint32_t rsize);
 void dc_sifrpc_register(uint32_t rpc_id, dc_rpc_fn *fn, const char *name);
+/* Deferred completion, for servers whose work needs slow device I/O (VMU block write ~83 ms). Called from inside
+ * a server's dc_rpc_fn: returns a nonzero token when the current call may complete later (the client used
+ * SIF_RPC_M_NOWAIT, mode bit 0, as libmc does for every call but Init), else 0 and the server must finish now.
+ * With a token the server returns at once without a reply; later, from any thread, it writes the reply to recv
+ * and calls dc_sifrpc_complete(token). Until then sceSifCheckStatRpc reports the call in flight; the client's
+ * end function runs on the interrupt dispatcher thread, as the IOP's completion interrupt did on PS2. */
+uint32_t dc_sifrpc_defer(void);
+void dc_sifrpc_complete(uint32_t token);
 /* Server modules: defined (weak references) by dc_rpc_*.c; dc_sifrpc calls them once at first bind. */
 void dc_rpc_pad_init(void);
 void dc_rpc_sound_init(void);

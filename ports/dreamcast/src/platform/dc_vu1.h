@@ -9,6 +9,11 @@
 #define DC_VU1_H
 #include <stdint.h>
 
+/* SH-4 target test: sh-elf-gcc -m4-single defines __sh__ / __SH4_SINGLE__, never __SH4__. */
+#if defined(__sh__) && !defined(DC_VU_SH4)
+#define DC_VU_SH4 1
+#endif
+
 typedef union { float f[4]; uint32_t u[4]; uint64_t q[2]; } dc_vq_t;
 
 typedef struct dc_vu1 {

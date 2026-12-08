@@ -12,6 +12,13 @@
  *                                                 func_0067ECC8 / func_0067EB10 / func_0067EBC0): destination (arg 0)
  *                                                 and source (arg 1) bases, constant size (arg 2)
  *   L <fn> <name> <size> <align>                  local aggregate / array variables (bytes, bits)
+ *   E <fn> <callee> <gpr> <base> <id> <off>         a base address passed to a (non-builtin) call in MW argument GPR
+ *                                                 <gpr> (a0 = 0; hidden aggregate result counted; floats skipped);
+ *                                                 gpr 0 also names the object a call's aggregate result is stored in
+ *   H <fn> <id> <callee> <size>                   heap allocation (operator new / new[], or a name listed in the file
+ *                                                 $MEMDUMP_ALLOC: game allocators); its result is base h <id>.
+ *                                                 size: c<N> constant, m<M>+<B> = n*M + B, ? = other
+ *   N <fn> <callee> <gpr> <value>                 integer constant passed to a (non-builtin) call in MW argument GPR
  * Offsets / sizes in bytes. Pointers are followed through SSA copies, conversions, POINTER_PLUS by constants,
  * ADDR_EXPR of constant-offset references and PHIs whose arguments agree. */
 #include "gcc-plugin.h"
@@ -66,6 +73,9 @@ static std::map<tree, Base> memo;
 static std::set<tree> busy;
 static std::map<tree, int> parm_ix;
 static std::map<tree, std::string> local_id;
+static std::map<std::string, int> alloc_kind;   /* $MEMDUMP_ALLOC: name [mul] (mul = calloc: size = a0 * a1) */
+static std::map<gimple *, int> alloc_ids;
+static const char *cur_fn;
 
 static std::string var_id(tree v) {
     auto it = local_id.find(v);
@@ -82,6 +92,64 @@ static bool cst(tree t, long *v) {
 }
 
 static Base addr_of(tree ref);
+
+static void alloc_load() {
+    static bool done;
+    if (done) return;
+    done = true;
+    const char *p = getenv("MEMDUMP_ALLOC");
+    FILE *f = p ? fopen(p, "r") : NULL;
+    char ln[512], nm[400], k[16];
+    while (f && fgets(ln, sizeof ln, f)) {
+        if (ln[0] == '#') continue;
+        int n = sscanf(ln, "%399s %15s", nm, k);
+        if (n >= 1) alloc_kind[nm] = (n == 2 && !strcmp(k, "mul")) ? 2 : 1;
+    }
+    if (f) fclose(f);
+}
+static int alloc_call(gimple *st) {   /* 0 no, 1 size = arg 0, 2 size = arg 0 * arg 1 */
+    if (!is_gimple_call(st) || gimple_call_internal_p(st) || gimple_call_num_args(st) < 1) return 0;
+    tree fd = gimple_call_fndecl(st);
+    if (!fd) return 0;
+    alloc_load();
+    auto it = alloc_kind.find(asmname(fd));
+    if (it != alloc_kind.end()) return gimple_call_num_args(st) >= (unsigned)it->second ? it->second : 0;
+    if (DECL_IS_OPERATOR_NEW_P(fd) && (gimple_call_num_args(st) == 1 || strstr(asmname(fd), "align_val_t"))) return 1;
+    return 0;
+}
+static std::string lin_size(tree t, int depth) {   /* size operand -> c<N> | m<M>+<B> | ? */
+    long v, w;
+    char buf[64];
+    if (cst(t, &v)) { snprintf(buf, sizeof buf, "c%ld", v); return buf; }
+    if (!t || TREE_CODE(t) != SSA_NAME || SSA_NAME_IS_DEFAULT_DEF(t) || depth > 4) return "?";
+    gimple *d = SSA_NAME_DEF_STMT(t);
+    if (!is_gimple_assign(d)) return "?";
+    enum tree_code c = gimple_assign_rhs_code(d);
+    if (CONVERT_EXPR_CODE_P(c) || c == SSA_NAME) return lin_size(gimple_assign_rhs1(d), depth + 1);
+    if (c == MULT_EXPR && cst(gimple_assign_rhs2(d), &v)) { snprintf(buf, sizeof buf, "m%ld+0", v); return buf; }
+    if (c == LSHIFT_EXPR && cst(gimple_assign_rhs2(d), &v) && v >= 0 && v < 31) { snprintf(buf, sizeof buf, "m%ld+0", 1L << v); return buf; }
+    if (c == PLUS_EXPR && cst(gimple_assign_rhs2(d), &w)) {
+        std::string a = lin_size(gimple_assign_rhs1(d), depth + 1);
+        long m, b;
+        if (sscanf(a.c_str(), "m%ld+%ld", &m, &b) == 2) { snprintf(buf, sizeof buf, "m%ld+%ld", m, b + w); return buf; }
+    }
+    return "?";
+}
+static int alloc_id(gimple *st) {   /* numbers allocation calls per function; writes the H record once */
+    auto it = alloc_ids.find(st);
+    if (it != alloc_ids.end()) return it->second;
+    int id = (int)alloc_ids.size();
+    alloc_ids[st] = id;
+    int k = alloc_call(st);
+    std::string sz = lin_size(gimple_call_arg(st, 0), 0);
+    if (k == 2) {
+        long a, b;
+        if (cst(gimple_call_arg(st, 0), &a) && cst(gimple_call_arg(st, 1), &b)) { char buf[48]; snprintf(buf, sizeof buf, "c%ld", a * b); sz = buf; }
+        else sz = "?";
+    }
+    fprintf(out, "H\t%s\t%d\t%s\t%s\n", cur_fn, id, asmname(gimple_call_fndecl(st)), sz.c_str());
+    return id;
+}
 
 static Base ptr_value(tree t) {   /* t: pointer-valued operand -> base + offset */
     Base none;
@@ -115,7 +183,8 @@ static Base ptr_value(tree t) {   /* t: pointer-valued operand -> base + offset 
                 Base b = ptr_value(a1);
                 if (b.k && cst(gimple_assign_rhs2(d), &v)) { r = b; r.off += v; }
             } else if (c == INTEGER_CST && cst(a1, &v)) { r.k = 'a'; r.id = "0"; r.off = v; }
-        } else if (gimple_code(d) == GIMPLE_PHI) {
+        } else if (alloc_call(d)) { r.k = 'h'; r.id = std::to_string(alloc_id(d)); }
+        else if (gimple_code(d) == GIMPLE_PHI) {
             gphi *phi = as_a<gphi *>(d);
             bool first = true, ok = true;
             for (unsigned i = 0; i < gimple_phi_num_args(phi) && ok; i++) {
@@ -214,7 +283,7 @@ static int memfn(tree callee) {   /* 1 memset, 2 memcpy / memmove (dst, src, n) 
 static void dump_fn(function *f) {
     tree fn = f->decl;
     const char *me = asmname(fn);
-    memo.clear(); busy.clear(); parm_ix.clear(); local_id.clear();
+    memo.clear(); busy.clear(); parm_ix.clear(); local_id.clear(); alloc_ids.clear(); cur_fn = me;
     std::string ps;
     if (aggregate_value_p(TREE_TYPE(TREE_TYPE(fn)), fn) || rcls(TREE_TYPE(TREE_TYPE(fn))) == 'S') ps += 'R';
     int ix = 0;
@@ -239,8 +308,31 @@ static void dump_fn(function *f) {
                 continue;
             }
             if (!is_gimple_call(st) || gimple_call_internal_p(st)) continue;
+            if (alloc_call(st)) alloc_id(st);   /* H record even when the result is unused or not a known pointer */
             tree callee = gimple_call_fndecl(st);
             int mf = memfn(callee);
+            if (callee && !mf && !fndecl_built_in_p(callee)) {   /* E: local / argument / global address passed to a call */
+                int gpr = rcls(gimple_call_return_type(as_a<gcall *>(st))) == 'S' ? 1 : 0;   /* hidden result first */
+                tree lhs = gimple_call_lhs(st);
+                if (gpr && lhs && is_mem(lhs)) {   /* the object receiving an aggregate result: MW passes its address in a0 */
+                    Base b = addr_of(lhs);
+                    if (b.k == 'l' || b.k == 'p' || b.k == 'r' || b.k == 'g' || b.k == 'h')
+                        fprintf(out, "E\t%s\t%s\t0\t%c\t%s\t%ld\n", me, asmname(callee), b.k, b.id.c_str(), b.off);
+                }
+                for (unsigned k = 0; k < gimple_call_num_args(st); k++) {
+                    tree a = gimple_call_arg(st, k);
+                    char c = cls(TREE_TYPE(a));
+                    if (c == 'f') continue;
+                    long cv;
+                    if (cst(a, &cv) && !POINTER_TYPE_P(TREE_TYPE(a))) fprintf(out, "N\t%s\t%s\t%d\t%ld\n", me, asmname(callee), gpr, cv);
+                    else if (POINTER_TYPE_P(TREE_TYPE(a)) || c == 'i') {
+                        Base b = ptr_value(a);
+                        if (b.k == 'l' || b.k == 'p' || b.k == 'r' || b.k == 'g' || b.k == 'h')
+                            fprintf(out, "E\t%s\t%s\t%d\t%c\t%s\t%ld\n", me, asmname(callee), gpr, b.k, b.id.c_str(), b.off);
+                    }
+                    gpr++;
+                }
+            }
             if (!mf || gimple_call_num_args(st) < 3) continue;
             long n = 0; bool hasn = cst(gimple_call_arg(st, 2), &n);
             for (int k = 0; k < (mf == 2 ? 2 : 1); k++) {

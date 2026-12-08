@@ -269,6 +269,33 @@ static int test_p0(void) {
     return fail;
 }
 
+/* dc_disc_read_file_z (whole DCZ1 file, inflate overlapped with the reads; candidate loader for PSDATA.BIN) vs the
+ * serial read-then-inflate the game build uses today, on AFS entries: the boot list plus the largest entry. */
+static int test_filez(const char *tag) {
+    uint32_t big = 0, fail = 0;
+    uint64_t tz = 0, ts = 0, trd = 0, tin = 0, tot = 0;
+    for (uint32_t i = 0; i < g_nfiles; i++) if (g_size[i] > g_size[big]) big = i;
+    for (uint32_t k = 0; k <= g_nids; k++) {
+        uint32_t id = k < g_nids ? g_ids[k] : big, nb = 0;
+        dc_disc_file e = { g_afs.lba + g_off[id] / 2048, g_size[id] };
+        uint8_t *x = memalign(32, 4u << 20), *y = memalign(32, 4u << 20);
+        uint64_t t0, a = 0, b = 0;
+        long r;
+        if (!x || !y) { free(x); free(y); printf("GDB filez: no memory\n"); return 1; }
+        t0 = us();
+        r = dc_disc_read_file_z(&e, x, 4u << 20);
+        tz += us() - t0;
+        t0 = us();
+        if (old_read(id, y, &nb, &a, &b) || r != (long)nb || memcmp(x, y, nb)) { fail++; printf("GDB filez FAIL id %u (%ld vs %u)\n", (unsigned)id, r, (unsigned)nb); }
+        ts += us() - t0; trd += a; tin += b; tot += nb;
+        if (k == g_nids) printf("GDB filez %s largest id %u: %u -> %u bytes\n", tag, (unsigned)id, (unsigned)g_size[id], (unsigned)nb);
+        free(x); free(y);
+    }
+    printf("GDB filez %s: %u files %u KiB: overlapped %u ms vs serial %u ms (read %u + inflate %u): %s\n", tag, (unsigned)(g_nids + 1),
+           (unsigned)(tot >> 10), (unsigned)(tz / 1000), (unsigned)(ts / 1000), (unsigned)(trd / 1000), (unsigned)(tin / 1000), fail ? "FAIL" : "ok");
+    return (int)fail;
+}
+
 /* Read-ahead latency: the boot list with an idle gap before each file (the game's CPU work between loads), time
  * from OpenAfs to READEND (busy-wait caller), read-ahead off vs on. */
 static void ralat(const char *tag, int gap_ms) {
@@ -320,7 +347,7 @@ int main(int argc, char **argv) {
     vblank_handler_add(vbl, 0);
     spin_calibrate();
     printf("GDB: AFS lba %u size %u files %u, spin %.1f/us\n", (unsigned)g_afs.lba, (unsigned)g_afs.size, (unsigned)g_nfiles, g_spin_rate);
-#ifndef GDB_QUICK
+#if !defined(GDB_QUICK) && !defined(GDB_P0)
     bench_raw();
     bench_seek();
     bench_inflate();
@@ -342,11 +369,13 @@ int main(int argc, char **argv) {
         int pf = test_p0();
         int vf = verify();                              /* boot order: read-ahead in flight / claimed paths */
         ADXF_DcStatsPrint("verify");
+        vf += test_filez("emu");
         ralat("emu", 300);
         dc_disc_sim_kbps = GDB_SIM_KBPS; dc_disc_sim_seek_us = GDB_SIM_SEEK_US;
         printf("GDB: drive model %u KB/s, seek %u us (ASSUMED real-GD-ROM-like parameters, not a measurement)\n",
                (unsigned)dc_disc_sim_kbps, (unsigned)dc_disc_sim_seek_us);
         ralat("model", 300);
+        vf += test_filez("model");
         dc_disc_stats_print("end");
         printf("GDB p0/readahead: p0 %s, verify %s\n", pf ? "FAIL" : "ok", vf ? "FAIL" : "ok");
         printf("GDB: done\n");

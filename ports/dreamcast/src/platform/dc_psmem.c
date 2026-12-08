@@ -28,7 +28,7 @@ int dc_psmem_init(const char *disc_path) {
     const uint32_t size = DC_PSMEM_HI - DC_PSMEM_LO, mb = 1u << 20;
     dc_disc_file f;
     uint8_t *mem;
-    uint32_t i, nsct;
+    uint32_t i;
     if (dc_disc_open(disc_path, &f) != 0 || f.size > size) {
         printf("psmem: %s missing or too large\n", disc_path);
         return -1;
@@ -59,9 +59,11 @@ int dc_psmem_init(const char *disc_path) {
         printf("psmem: heap %u MiB (1 reclaimed from the text page) + %u x 64 KiB at PS2 %#x (free before %u KiB, reserve %u KiB)\n", (unsigned)(n + 1), (unsigned)t,
                (unsigned)DC_PSMEM_HI, (unsigned)(freeb >> 10), (unsigned)(PSHEAP_RESERVE >> 10));
     }
-    nsct = (f.size + 2047) / 2048;
-    if (dc_disc_read(&f, 0, nsct, mem) != 0) { printf("psmem: read failed\n"); return -1; }
-    memset(mem + f.size, 0, size - f.size);
+    {   /* DCZ1 (tools/make_psdata.py) is inflated while it is read; a stored image reads as before */
+        long got = dc_disc_read_file_z(&f, mem, size);
+        if (got < 0) { printf("psmem: read failed\n"); return -1; }
+        memset(mem + got, 0, size - (uint32_t)got);
+    }
     memcpy(text_page_data, mem + (TEXT_PAGE_DATA - DC_PSMEM_LO), sizeof text_page_data);
     memset(mem, 0, mb);   /* now heap page 0 */
     mmu_init_basic();

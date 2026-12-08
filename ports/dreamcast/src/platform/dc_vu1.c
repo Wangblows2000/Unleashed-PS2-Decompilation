@@ -1,10 +1,31 @@
 /* VU1 runtime: VU1 data memory, VIF1 register/UNPACK/MPG/MSCAL, translated-program dispatch, XGKICK. See dc_vu1.h. */
+#include <stddef.h>
 #include <stdio.h>
 #include <string.h>
 #include "dc_vu1.h"
+#include "dc_vumem.h"
 
 dc_vu1_t dc_vu1;
 dc_vu1_stats_t dc_vu1_stats;
+
+/* EE view of the VU memories (dc_vumem.h).  VU1 data IS dc_vu1.mem and VU0 data IS dc_vu0_data: no shadow copy.
+ * dc_vu0_data is weak only for the transition from the old dc_ps2hw.c, which aliased it into its own 64 KiB
+ * dc_vumem array (that strong alias then wins); once dc_ps2hw.c uses dc_vu_ee_ptr this is the only definition. */
+dc_vq_t dc_vu0_data[256] __attribute__((weak, aligned(16)));
+static uint32_t vu0_micro[0x1000 / 4], vu1_micro[0x4000 / 4];
+uint32_t *dc_vu_ee_ptr(uint32_t ea) {
+    uint32_t o = ea & 0xFFFCu;
+    switch (o >> 12) {
+    case 0x0: return &vu0_micro[o >> 2];
+    case 0x4: return &dc_vu0_data[0].u[0] + ((o & 0xFFF) >> 2);
+    case 0x8: case 0x9: case 0xA: case 0xB: return &vu1_micro[(o & 0x3FFF) >> 2];
+    case 0xC: case 0xD: case 0xE: case 0xF: return &dc_vu1.mem[0].u[0] + ((o & 0x3FFF) >> 2);
+    default: return NULL;
+    }
+}
+#ifndef DC_VU_SH4
+float dc_xm_host[16];          /* host model of the SH-4 XMTRX bank (dc_vu1_rt.h dc_xm_*) */
+#endif
 
 static struct vifst {
     uint32_t cl, wl, mode, offset, base, itops;       /* STCYCL, STMOD, OFFSET, BASE, ITOP (latched for next MSCAL) */
@@ -15,7 +36,9 @@ static uint16_t seg_at[2048];                         /* micro addr -> index int
 #define SEG_NONE 0xFFFFu
 
 void dc_vu1_init(void) {
-    memset(&dc_vu1, 0, sizeof(dc_vu1));
+    /* VU1 reset: registers and VIF1 state.  Data memory is kept (a reset does not clear it, and the EE may have
+     * stored into 0x1100C000+ before the first VIF1 code triggers this lazy init in dc_ps2hw.c). */
+    memset(&dc_vu1, 0, offsetof(dc_vu1_t, mem));
     memset(&vif, 0, sizeof(vif));
     vif.cl = vif.wl = 1;
     memset(seg_at, 0xFF, sizeof(seg_at));
@@ -55,7 +78,7 @@ static void mpg(uint32_t imm, const uint32_t *w, uint32_t nwords) {
 
 /* ---------------------------------------------------------------- execution */
 static inline uint32_t fpscr_enter(void) {
-#ifdef __SH4__
+#ifdef DC_VU_SH4
     uint32_t o, n; __asm__ volatile("sts fpscr,%0" : "=r"(o));
     n = o | 1u | (1u << 18);                          /* RM=round-to-zero (VU truncates), DN=flush denormals */
     __asm__ volatile("lds %0,fpscr" : : "r"(n));
@@ -65,24 +88,29 @@ static inline uint32_t fpscr_enter(void) {
 #endif
 }
 static inline void fpscr_leave(uint32_t o) {
-#ifdef __SH4__
+#ifdef DC_VU_SH4
     __asm__ volatile("lds %0,fpscr" : : "r"(o));
 #else
     (void)o;
 #endif
 }
 
+static uint32_t run_fpscr, in_run;                    /* caller FPSCR while a VU1 program runs (GIF consumer) */
+
 void dc_vu1_run(uint32_t pc) {
     uint32_t fp = fpscr_enter();
+    run_fpscr = fp; in_run = 1;
     dc_vu1_stats.runs++;
     for (int guard = 0; guard < 1000000; guard++) {
-        uint16_t s = seg_at[pc & 0x7FF];
+        pc &= 0x7FF;                                  /* 11-bit micro PC (16 KiB micro memory) */
+        uint16_t s = seg_at[pc];
         if (s == SEG_NONE) { dc_vu1_stats.dispatch_miss++; dc_vu1_stats.last_miss_key = 0; dc_vu1_stats.last_miss_pc = pc; break; }
         int rc = dc_vu1_progs[s].fn(&dc_vu1, pc);
         if (rc == -1) break;
         if (rc == -2) { dc_vu1_stats.dispatch_miss++; dc_vu1_stats.last_miss_key = dc_vu1_progs[s].key; dc_vu1_stats.last_miss_pc = dc_vu1.miss_pc; break; }
         pc = (uint32_t)rc;
     }
+    in_run = 0;
     fpscr_leave(fp);
 }
 
@@ -96,6 +124,20 @@ static void start_program(uint32_t pc) {              /* MSCAL/MSCNT/MSCALF: lat
 }
 
 /* ---------------------------------------------------------------- GIF kick */
+/* The GIF/GS consumer is ordinary port code: run it in the caller's FPSCR, not the VU mode (RZ|DN). */
+static void gif_out(const uint64_t *p, uint32_t qwc) {
+#ifdef DC_VU_SH4
+    if (in_run) {
+        uint32_t m; __asm__ volatile("sts fpscr,%0" : "=r"(m));
+        fpscr_leave(run_fpscr);
+        dc_gif_stream(p, qwc);
+        fpscr_leave(m);
+        return;
+    }
+#endif
+    dc_gif_stream(p, qwc);
+}
+
 void dc_vu1_xgkick(dc_vu1_t *v, uint32_t a) {
     uint32_t start = a & 0x3FF, total = 0, cur = start;
     dc_vu1_stats.xgkick++;
@@ -108,11 +150,11 @@ void dc_vu1_xgkick(dc_vu1_t *v, uint32_t a) {
         if (eop || total >= 1024) break;
     }
     if (total > 1024) total = 1024;
-    if (start + total <= 1024) dc_gif_stream(&v->mem[start].q[0], total);
+    if (start + total <= 1024) gif_out(&v->mem[start].q[0], total);
     else {                                            /* wraps the 16 KiB memory */
         uint32_t first = 1024 - start;
-        dc_gif_stream(&v->mem[start].q[0], first);
-        dc_gif_stream(&v->mem[0].q[0], total - first);
+        gif_out(&v->mem[start].q[0], first);
+        gif_out(&v->mem[0].q[0], total - first);
     }
 }
 
@@ -181,7 +223,7 @@ int dc_vu1_vifcode(uint32_t code, const uint32_t *data, uint32_t avail) {
     }
     switch (cmd) {
     case 0x01: vif.cl = imm & 0xFF; vif.wl = (imm >> 8) & 0xFF; return 0;
-    case 0x02: vif.offset = imm & 0x3FF; return 0;
+    case 0x02: vif.offset = imm & 0x3FF; vif.dbf = 0; vif.tops_cur = vif.base; return 0;   /* OFFSET clears DBF, TOPS = BASE */
     case 0x03: vif.base = imm & 0x3FF; return 0;
     case 0x04: vif.itops = imm & 0x3FF; return 0;
     case 0x05: vif.mode = imm & 3; return 0;
@@ -206,11 +248,10 @@ int dc_vu1_vifcode(uint32_t code, const uint32_t *data, uint32_t avail) {
  * translated microprogram (tools/vu0_extract.py + vu1c.py --vu0) to completion. Synchronous execution is exact for
  * the EE side: COP2 macro instructions interlock while VU0 micro runs. VF/VI/ACC/Q/I are the SAME registers as COP2
  * macro mode (dc_vu0_* in dc_mips_rt.c): copied into the VU0 context before the run and back after it.
- * Data memory dc_vu0_data = dc_vumem + 0x4000 (EE 0x11004000, dc_ps2hw.c), 256 qwords, addresses wrap & 0xFF. */
+ * Data memory dc_vu0_data (EE 0x11004000, dc_vumem.h), 256 qwords, addresses wrap & 0xFF. */
 #include <stddef.h>
 extern const dc_vu1_prog_t dc_vu0_progs[];
 extern const unsigned dc_vu0_nprogs;
-extern dc_vq_t dc_vu0_data[256];
 extern float dc_vu0_vf[32][4], dc_vu0_acc[4], dc_vu0_q, dc_vu0_i;
 extern uint32_t dc_vu0_vi[32];
 static struct vifst vif0;
@@ -246,6 +287,7 @@ static void mpg0(uint32_t imm, const uint32_t *w, uint32_t nwords) {
     }
     for (uint32_t k = 0; k < n; k++) seg_at0[(addr + k) & 0x1FF] = (uint16_t)idx;
 }
+#pragma GCC diagnostic ignored "-Warray-bounds"   /* rest of file (VU0): VU0C is the register prefix of dc_vu1_t only, ->mem never touched */
 static void vu0_run(uint32_t pc) {
     dc_vu1_t *v = VU0C;
     memcpy(v->vf, dc_vu0_vf, sizeof v->vf);

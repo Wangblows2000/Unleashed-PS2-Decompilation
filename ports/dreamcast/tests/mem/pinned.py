@@ -10,13 +10,24 @@ functions keep its call structure 1:1), the closure of:
          callbacks (SetAlarm / iSetAlarm), sceSifCallRpc end functions (run by dc_sifrpc.c), and every function
          such a handler calls;
   masked every function with code that may run with interrupts masked: contains `di` / `mtc0 $12`, or is
-         called (directly or transitively) from a call site where the interrupt state may be masked (forward
-         dataflow over each function's CFG with per-function summaries: a call to a function that may return
-         masked, e.g. a DI wrapper or a CRI lock, masks the rest of the caller until an `ei` / unmask call).
-Edges: jal / j (tail call) targets; jalr through a vtable slot (t9 = *(*(x+a)+slot)) -> every function at that
-slot offset in every vtable of the original data image (conservative); jalr through a static pointer / table ->
-the words there; jalr through a struct field (t9 = *(x+off)) -> every function constant stored at field offset
-`off` anywhere in the code (approximate: data-initialised fields are not seen; such sites are reported).
+         called from a call site where the interrupt state may be masked. Forward dataflow over each function's CFG,
+         path-sensitive on the EIE bit (mfc0 Status / DIntr's returned old state / `bne x, 1` tests are tracked), with
+         demand-driven per-function summaries: exit state when entered unmasked for every function, exit state when
+         entered masked only for functions called masked somewhere (or that may return masked). Lock / unlock pairing:
+         a function that may return masked (counted lock, DI wrapper) masks the rest of the caller until a call that
+         may return unmasked when entered masked (unlock, EI wrapper). Assumption: a lock nested twice in ONE
+         function is under-approximated.
+Edges (each indirect site resolved by its load shape; set worklists, no per-site rescans):
+  jal / j (tail call) targets;
+  jalr through a static pointer / table -> the words there plus every function stored to that address by any code,
+       directly or through a setter (a function storing its argument there; propagated up through wrappers);
+  jalr through *(*(x+a)+slot) in MW C++ modules (GAME / HAVOK) -> every function at that slot offset in every
+       MW-shaped vtable of the data image (conservative; no receiver typing);
+  jalr through a struct field *(x+off), and the same double-load shape in the C libraries (SDK / CRI, inventory
+       category: no vtables there) -> function constants stored at field offset `off` by code of the CALLER'S OWN
+       module, plus function arguments of that module's setter functions (callers anywhere). Assumption: a struct's
+       callback fields are written by its module or that module's setters; a field written directly by another
+       module, or initialised in data, is missed (such sites are reported as unresolved).
 The dc_disc reader / adxf worker / sound RPC threads run no game code (no mips_resolve calls in dc_disc.c,
 cri_adxf_dc.c, dc_rpc_sound.c, dc_adx.c), so they add no roots.
 Mapping to the link: game_funcs[] (PS2 address -> SH-4 entry) and nm -S of the linked ELF; functions replaced by
@@ -86,12 +97,17 @@ class F:
 CALLER_SAVED_REGS = tuple(range(1, 16)) + (24, 25, 31)
 
 def _meet(states):
-    """constant-propagation meet: keep the registers with the same abstract value in every incoming state"""
+    """constant-propagation meet: keep the registers with the same abstract value in every incoming state. NULL
+    meets anything known as that value (`p = c ? *g : 0; if (p) p(...)`): a call target or base that may be 0 adds
+    no target, so this only over-approximates."""
     if not states: return {}
     out = dict(states[0])
     for st in states[1:]:
         for r in list(out):
-            if st.get(r) != out[r]: del out[r]
+            v = st.get(r)
+            if v == out[r] or v == ('c', 0): continue
+            if out[r] == ('c', 0) and v is not None: out[r] = v
+            else: del out[r]
     return out
 
 def decode(a, n, fstarts, fieldstore, consts_out):
@@ -109,7 +125,8 @@ def decode(a, n, fstarts, fieldstore, consts_out):
         elif op == 2:
             t = ((a + 4 * i) & 0xF0000000) | ((w & 0x3FFFFFF) << 2)
             if a <= t < a + n: targets.add((t - a) // 4)
-    entry = {4: ('arg', 0), 5: ('arg', 1), 6: ('arg', 2), 7: ('arg', 3), 28: ('c', GP)}
+    entry = {4: ('arg', 0), 5: ('arg', 1), 6: ('arg', 2), 7: ('arg', 3),        # EE ABI: args 0-3 in a0-a3,
+             8: ('arg', 4), 9: ('arg', 5), 10: ('arg', 6), 11: ('arg', 7), 28: ('c', GP)}   # 4-7 in t0-t3
     srcs = defaultdict(list)                      # target index -> register states arriving by a jump
     for final in (False, True):
         f.calls, f.tails, f.ind = [], [], []
@@ -495,7 +512,7 @@ def main():
         for g, dregs in callsof.get(h, ()):
             for m, key in list(sfact[h]):
                 v = dregs.get(4 + m)
-                if v and v[0] == 'arg' and v[1] < 4 and (v[1], key) not in sfact[g]:
+                if v and v[0] == 'arg' and (v[1], key) not in sfact[g]:
                     sfact[g].add((v[1], key))
                     if g not in inq: inq.add(g); work.append(g)
     for h, facts in sfact.items():
@@ -521,8 +538,24 @@ def main():
     # syscall stubs and root registration sites
     stubs = {fa: stub_syscall(fa, n) for fa, (n, _) in funcs.items()}
     stubs = {k: v for k, v in stubs.items() if v is not None}
-    roots = defaultdict(set); unresolved_reg = []
-    regname = {4: 'a0', 5: 'a1', 6: 'a2', 11: 't3'}
+    roots = defaultdict(set); unresolved_reg = []; regwrap = defaultdict(set); reg_loads = []
+    regname = {0: 'a0', 1: 'a1', 2: 'a2', 3: 'a3', 4: 't0', 5: 't1', 6: 't2', 7: 't3'}
+    callsites = defaultdict(lambda: defaultdict(list))   # callee -> caller -> [(call index, regs at the call)]
+    for fa, f in D.items():
+        for i, t, dregs in f.calls: callsites[t][fa].append((i, dregs))
+    callsites = {t: list(d.items()) for t, d in callsites.items()}
+    def reg_arg(fa, i, dregs, n, cls):
+        """handler argument n of a registration call at fa+4i: root, wrapper fact (True if new) or unresolved"""
+        v = dregs.get(4 + n)
+        if v and v[0] == 'c':
+            if v[1] == 0: return False
+            if v[1] in fstarts: roots[v[1]].add(cls)
+            else: unresolved_reg.append((fa, 4 * i, cls, 'const %08x not a function' % v[1]))
+        elif v and v[0] == 'arg':
+            if (v[1], cls) not in regwrap[fa]: regwrap[fa].add((v[1], cls)); return True
+        elif v and v[0] == 'ld': reg_loads.append((fa, i, cls, classify(v), regname.get(n, n)))   # resolved below
+        else: unresolved_reg.append((fa, 4 * i, cls, 'non-constant %s' % regname.get(n, n)))
+        return False
     for fa, f in D.items():
         for i, t, dregs in f.calls:
             argreg = None; cls = None
@@ -531,12 +564,17 @@ def main():
             elif t == SIFCALLRPC:
                 argreg = 11; cls = 'sifrpc_end'
             if argreg is None: continue
-            v = dregs.get(argreg)
-            if v and v[0] == 'c':
-                if v[1] == 0: continue
-                if v[1] in fstarts: roots[v[1]].add(cls)
-                else: unresolved_reg.append((fa, 4 * i, cls, 'const %08x not a function' % v[1]))
-            else: unresolved_reg.append((fa, 4 * i, cls, 'non-constant %s' % regname.get(argreg, argreg)))
+            reg_arg(fa, i, dregs, argreg - 4, cls)
+    # registration wrappers: a function passing its own argument n as the handler is itself a registration call
+    # for argument n (fixed point over a set worklist up the callers)
+    work = list(regwrap); inq = set(work)
+    while work:
+        h = work.pop(); inq.discard(h)
+        for g, f in callsites.get(h, ()):
+            for i, dregs in f:
+                for n, cls in list(regwrap[h]):
+                    if reg_arg(g, i, dregs, n, cls) and g not in inq: inq.add(g); work.append(g)
+    log('registration roots %d, wrappers %d, unresolved sites %d' % (len(roots), len(regwrap), len(unresolved_reg)))
     # interrupt-mask summaries to a fixed point: (kind, returns_old_EIE)
     summ = {}
     def v0_is(ex, val): return ex and all((_get(t, 2) or ('', None))[0] in ('T', 'E') and _get(t, 2)[1] == val for _, t in ex)
@@ -595,7 +633,10 @@ def main():
                 if t[0] == 'd':
                     if t[1] == PTMF_SCALL: unres.append(('ptmf', 0))
                     out.append((t[1], 'd'))
-                else: out += [(x, t[1:]) for x in resolve(t[1:], unres, cat.get(fa))]
+                else:
+                    k = t[1:]
+                    if k[0] == 'vslot' and cat.get(fa) in C_MODULES: k = ('field', k[1])   # C code: struct field
+                    out += [(x, k) for x in resolve(k, unres, cat.get(fa))]
         return out, unres
     def resolve(k, unres, c=None):
         kind, key = k
@@ -635,6 +676,10 @@ def main():
             es, un = edges(x)
             for u in un: unres_sites[x].add(u)
             q.extend((t, kk, x) for t, kk in es)
+    for fa, i, cls, k, rn in reg_loads:            # handler loaded from memory: the functions stored there
+        ts = [x for x in resolve(k, [], cat.get(fa)) if x in fstarts]
+        for x in ts: roots[x].add(cls)
+        if not ts: unresolved_reg.append((fa, 4 * i, cls, 'loaded %s (%s %s) unresolved' % (rn, k[0], k[1] if isinstance(k[1], str) else '%X' % k[1])))
     close(sorted(roots), 'intc')
     mseeds = set(masked_funcs)
     for fa, ts in masked_calls.items():
@@ -648,7 +693,7 @@ def main():
         if k not in ('d', 'root'): vkey[k] += 1
     log('closure first reached by: ' + ', '.join('%s %d' % kv for kv in sorted(vk.items(), key=lambda kv: -kv[1])))
     for k, n in sorted(vkey.items(), key=lambda kv: -kv[1])[:12]:
-        log('  %-6s %-10s first-reached %5d (resolves to %d)' % (k[0], k[1] if isinstance(k[1], str) else '%X' % k[1], n, len(resolve(k, []))))
+        log('  %-6s %-10s first-reached %5d' % (k[0], k[1] if isinstance(k[1], str) else '%X' % k[1], n))
         sites = sorted({parent[x] for x, kk in via.items() if kk == k})
         def chain(x):
             c = []
@@ -697,6 +742,9 @@ def main():
             for m in sorted(masked_funcs): fo.write('masked\t%08X\t%d\t%s\t%s\n' % (m, masked_funcs[m], skind(summ.get(m)), funcs[m][1]))
             fo.write('# unresolved registration sites\n')
             for x in unresolved_reg: fo.write('unreg\t%08X+%X\t%s\t%s\n' % x)
+            fo.write('# registration wrappers (function, handler argument, kind)\n')
+            for w in sorted(regwrap):
+                for n, cls in sorted(regwrap[w]): fo.write('regwrap\t%08X\targ%d\t%s\t%s\n' % (w, n, cls, funcs[w][1]))
             fo.write('# pinned functions with unresolved indirect calls (kind key)\n')
             for x in sorted(unres_sites): fo.write('unind\t%08X\t%s\t%s\n' % (x, pinned.get(x), ' '.join('%s:%s' % (k, hex(v) if isinstance(v, int) else v) for k, v in sorted(unres_sites[x], key=str))))
             fo.write('# pinned linked functions\n')

@@ -1,15 +1,15 @@
 --- a/tools/gamelink.py
 +++ b/tools/gamelink.py
-@@ -225,7 +225,7 @@
-     if is_asm: deps += [os.path.join(HERE, 'mips2c.py'), ARGMASK_EFF, os.path.join(REPO, 'config', 'symbols.txt'),   # names -> argmask rows
-                         os.path.join(PORT, 'src', 'game', 'wide_indirect.txt')]   # jalr sites -> mips_resolve_w (ABI audit class 2)
+@@ -247,7 +247,7 @@
+                         os.path.join(PORT, 'src', 'game', 'wide_indirect.txt'),   # jalr sites -> mips_resolve_w (ABI audit class 2)
+                         os.path.join(PORT, 'src', 'game', 'fret.txt')]   # f32 returns (ABI audit section 11)
      elif is_mw: deps += [os.path.join(HERE, 'mwabi.py')]   # vtable rows: per-unit slice key (vt_slice_changed), not the whole CSV
 -    if not is_asm: deps += [MWRET, COMMON_WRAP, rewrite_stamp()]
 +    deps += [rewrite_stamp()] + ([] if is_asm else [MWRET, COMMON_WRAP])   # rewrite.stamp hashes FLAGS: mips2c units too
      xinc = []   # GCC-ABI renames for translated callees with stack args (src/game/include/xargs.h): only where used
      if uses_x: xinc = ['-include', XARGS_H]; deps.append(XARGS_H)
      om = mtime(obj)
-@@ -242,9 +242,9 @@
+@@ -264,9 +264,9 @@
              # content-based cache: re-translate (cheap); when the generated C is unchanged the object is still valid
              t = time.time(); rc, msg = m2c_job(path, src + '.new').result(); stat_add('mips2c (in-process pool)', time.time() - t)
              if rc: return None, 'mips2c: ' + msg[-160:]
@@ -22,7 +22,7 @@
          elif is_mw:   # MWCC C++ ABI rewrite incl. 12-byte pmfs (tools/mwabi.py)
              src = os.path.join(OUT, 'mwabi', rel.replace('.cpp', tag + '.cpp'))
              os.makedirs(os.path.dirname(src), exist_ok=True)
-@@ -276,20 +276,20 @@
+@@ -298,20 +298,20 @@
              nhw += nsy
              if nhw:   # literal PS2 hardware register accesses -> dc_ps2hw.c
                  src2 = os.path.join(OUT, 'hw', os.path.basename(src)); os.makedirs(os.path.dirname(src2), exist_ok=True)
@@ -46,7 +46,7 @@
          # decomp C/C++: MW aggregate-return ABI (hidden result pointer = first argument; tools/gccplugin/mwret.cc)
          # MW returns normally when a non-void function flows off its end (matched decomp relies on it: v0 = whatever);
          # GCC C++ marks that path __builtin_unreachable and merges it into unrelated code (0x1F5A30: a failed sq_call
-@@ -302,12 +302,20 @@
+@@ -324,12 +324,20 @@
          # identity and the post-processing recipe. A dependency touched without a content change (tool edit that does
          # not alter this unit's output, header re-saved) costs only the cheap source generation, never a recompile.
          key = unit_key(cmd, txt)   # txt == contents of src on every path above
@@ -69,7 +69,7 @@
          # decomp files may each define the game's operator new/delete (identical bodies): keep one
          # D_XXXXXXXX storage lives in the mapped PS2 data window (syms.ld absolute symbols win over weak defs)
          dsyms = [l.split()[-1] for l in subprocess.run(['sh-elf-nm', '--defined-only', obj], capture_output=True, text=True).stdout.splitlines()
-@@ -325,12 +333,182 @@
+@@ -347,12 +355,182 @@
                     if l.split()[-1].startswith('__GLOBAL__sub_I_')]
              if len(loc) == 1:
                  subprocess.run(['sh-elf-objcopy', f'--redefine-sym={loc[0]}=_func_{addr:08X}', f'--globalize-symbol=_func_{addr:08X}', obj])
@@ -255,7 +255,7 @@
      global _SHARED
      import hashlib
      if _SHARED is None:
-@@ -687,8 +865,7 @@
+@@ -709,8 +887,7 @@
      want = list(roots); seen = set(); objs = []; addr_sym = {}; done_src = set(); defined = set(); undef = set(); fails = []; aliases = {}; mwref = {}; defmw = {}; owner_obj = {}
      # Parallel build: the closure walk below stays serial (deterministic link order and duplicate handling);
      # a pool compiles the units of pending symbols ahead of it. Each unit is built once (futures keyed by unit).
@@ -265,24 +265,32 @@
      import bisect
      inv_sorted2 = sorted(inv); builds_in = {}; dref_cache = {}; inv_set2 = set(inv)
      run_lo, run_hi = [], []   # function-pointer tables in the data window: [lo, hi) runs of >= 2 starts (game + library)
-@@ -711,10 +888,9 @@
+@@ -732,11 +909,16 @@
+                                    capture_output=True, text=True)
                  if r.returncode: return None, 'bin2asm: ' + r.stderr.strip()[-160:]
                  open(path, 'w').write(r.stdout)
-         return compile_one(path, inst, a)
+-        return compile_one(path, inst, a)
 -    def unit(path, inst, a):
 -        k = (path, inst)
 -        if k not in futs: futs[k] = pool.submit(build_unit, path, inst, a)
 -        return futs[k]
++        r = compile_one(path, inst, a)
++        if r[0]: unit_post(r[0])
++        return r
++    VTK = frozenset(vtabs); vtw = {}   # object -> ((mtime_ns, size), its words that are vtable addresses)
++    def unit_post(obj):   # in the worker thread
++        try: st = os.stat(obj); nm_all(obj); vtw[obj] = ((st.st_mtime_ns, st.st_size), obj_words(obj) & VTK)
++        except Exception: pass   # the walk reads it itself (and fails there as before)
 +    def unit(path, inst, a, urgent=True):
 +        k = (path, inst); unit_addr.setdefault(k, a)   # first request's address, as before
 +        return pool.submit(k, build_unit, (path, inst, unit_addr[k]), urgent)
      def peek_addr(s):   # side-effect-free version of the address resolution below (prefetch only)
          a = addr_of(s, names)
          if a is None and s.startswith('_Z'):
-@@ -766,6 +942,17 @@
-     if not os.path.exists(ARGMASK_EFF) or open(ARGMASK_EFF).read() != eff: open(ARGMASK_EFF, 'w').write(eff)
-     os.environ['MIPS2C_MASKS'] = ARGMASK_EFF
-     print(f'wide returns: {eff.count(" w\n")} translated, {nat} dropped (C/C++ callee)')
+@@ -802,6 +984,17 @@
+     if not os.path.exists(M2C_CFG) or open(M2C_CFG).read() != cfg: open(M2C_CFG, 'w').write(cfg)
+     print(f'wide returns: {eff.count(" w\n")} translated, {nat} dropped (C/C++ callee); '
+           f'stack-arg rows forced to publish (not linked as a translation): {pub}')
 +    # warm start: queue the units the previous run linked (link order). A source basename shared by two units (e.g. a
 +    # decomp func_X.cpp and the bin2asm func_X.cpp) maps to one generated mips2c/hw path: those stay walk-ordered.
 +    UL = os.path.join(OUT, 'units.list')
@@ -297,7 +305,7 @@
      while want:
          for s2 in want[-4 * JOBS:]:   # prefetch: start compiling units of upcoming symbols
              if s2 in seen: continue
-@@ -822,7 +1009,7 @@
+@@ -858,7 +1051,7 @@
              dup = sorted(x for x in (dd & defined) & tsyms(obj) if not x.startswith('_Z'))
              if dup:   # same function also defined by an earlier unit (family copy / bin2asm): first one wins
                  subprocess.run(['sh-elf-objcopy'] + [f'--weaken-symbol=_{x}' for x in dup] + [obj])
@@ -306,7 +314,17 @@
              if s in dd: addr_sym[a] = s
              elif inst is not None or ADDR_RE.search(path):   # one-function unit defining a differently named symbol
                  ts = sorted(x for x in tsyms(obj) if not x.startswith('_Z'))
-@@ -918,6 +1105,10 @@
+@@ -904,7 +1097,8 @@
+                     want.append(f'func_{u[2:]}')
+             # a linked function that references a vtable (ctor/dtor vptr store) makes its virtual slots reachable:
+             # link them so the vtable words get patched to SH-4 code (virtual calls go straight through the slot)
+-            for w in sorted(obj_words(obj) & (set(vtabs) - vt_done)):
++            e = vtw.pop(obj, None); st = os.stat(obj)
++            for w in sorted((e[1] if e and e[0] == (st.st_mtime_ns, st.st_size) else obj_words(obj) & VTK) - vt_done):
+                 vt_done.add(w); want += [f'func_{x:08X}' for x in vtabs[w]]
+         # per-ADDRESS scans of the original code (not per unit: a family file defining several addresses is
+         # compiled once, but each address forms its own constants / vtable stores)
+@@ -954,6 +1148,10 @@
              for w, sl in mips_vtables(elf, inv_sorted, img, a, mvt_cache):   # same, from the original code's constants
                  if w not in vt_done: vt_done.add(w); want += [f'func_{x:08X}' for x in sl]
      print(f'custom-delete MW destructors translated from the binary: {len(custom_del)}')
@@ -317,15 +335,28 @@
      fno_weak_fixup(objs, owner_obj, names, defined, undef)
      undef |= {r for r in roots if r.startswith('func_')}   # unresolved roots get trap stubs (and fnptr patches)
      undef -= defined
+@@ -1071,9 +1269,9 @@
+         f.write('const struct { uint32_t at; void (*fn)(void); } game_fnptr[] = {\n')
+         for at, n in pats: f.write(f'  {{0x{at:08X}u, {n}}},\n')
+         f.write('  {0, 0}};\n')
+-        tab = sorted(addr_sym.items())
++        tab = sorted(addr_sym.items()); pat_names = {x for _, x in pats}   # built once (per entry: ~70 CPU-s a run)
+         for a2, n in tab:
+-            if n not in {x for _, x in pats}: f.write(f'extern void {n}(void);\n')
++            if n not in pat_names: f.write(f'extern void {n}(void);\n')
+         f.write('const struct { uint32_t ps2; void (*fn)(void); } game_funcs[] = {\n')
+         for a2, n in tab: f.write(f'  {{0x{a2:08X}u, {n}}},\n')
+         f.write('};\nconst unsigned game_funcs_count = sizeof game_funcs / sizeof game_funcs[0];\n')
 --- a/Makefile
 +++ b/Makefile
-@@ -30,13 +30,17 @@
+@@ -37,13 +37,18 @@
  GAME_WRAPS += $(if $(WATCH),$(WATCH_WRAPS))
  GAME_WRAPS += sqrtf   # EE sqrt.s = sqrt(|x|): src/platform/dc_ee_math.c (docs/ABI_AUDIT.md class 5)
  GAME_WRAPS += $(if $(SQCHECK),func_0014B650 func_0014B7D0 func_00122000 func_0030A0C0 func_0030A2B0 func_00308580 func_0013EAD0)
-+# gamelink inputs set here (closure roots, asm_c opt-in, bin2asm switch): only these re-run it. DIAG/WATCH/SQCHECK/
-+# FPUDETECT/... change platform objects and the link line (GAME_WRAPS), never the game objects (docs/BUILD_PERF.md).
-+GAME_VARS = GAME_ROOTS=$(GAME_ROOTS) ASM_C=$(ASM_C) GAMELINK_BIN2ASM=$(GAMELINK_BIN2ASM)
++# Variables gamelink (or mips2c under it) reads: only these re-run it. A new variable that reaches gamelink, exported
++# ones included, goes here too. DIAG/WATCH/SQCHECK/FPUDETECT/DBGRING/WDDUMP/PAD change platform objects and the link
++# line (GAME_WRAPS), never the game objects (docs/BUILD_PERF.md).
++GAME_VARS = GAME_ROOTS=$(GAME_ROOTS) ASM_C=$(ASM_C) GAMELINK_BIN2ASM=$(GAMELINK_BIN2ASM) TRACE=$(TRACE) ARGSP=$(ARGSP)
 +$(shell mkdir -p build; echo '$(GAME_VARS)' | cmp -s - build/game.stamp || echo '$(GAME_VARS)' > build/game.stamp)
  # MWCC aggregate-return / aggregate-argument ABI for decomp objects (GCC plugin, loaded by tools/gamelink.py)
  GCC_PLUGIN_DIR = $(shell sh-elf-g++ -print-file-name=plugin)
@@ -338,7 +369,7 @@
  	python3 tools/gamelink.py $(GAME_ROOTS)
  build/game/stubs.o: build/game/objs.list
  	kos-cc -c build/game/stubs.c -o $@
-@@ -62,7 +66,7 @@
+@@ -69,7 +74,7 @@
  	@mkdir -p $(dir $@)
  	kos-cc $(KOS_CFLAGS) -O2 -Isrc/platform -c build/vu1/gen/$*.c -o $@
  
@@ -532,14 +563,14 @@
 +os.makedirs(os.path.join(M, 'tools', 'gccplugin')); open(os.path.join(M, 'tools', 'gccplugin', 'mwret.cc'), 'w').write('')
 +os.utime(os.path.join(M, 'tools', 'gccplugin', 'mwret.cc'), (9e8, 9e8)); os.utime(os.path.join(M, 'Makefile'), (1e9, 1e9))
 +def mq(*a):
-+    env = {k: v for k, v in os.environ.items() if k not in ('DIAG', 'WATCH', 'SQCHECK', 'FPUDETECT', 'ASM_C', 'GAME_ROOTS', 'MAKEFLAGS')}
++    env = {k: v for k, v in os.environ.items() if k not in ('DIAG', 'WATCH', 'SQCHECK', 'FPUDETECT', 'ASM_C', 'GAME_ROOTS', 'TRACE', 'ARGSP', 'MAKEFLAGS', 'MAKELEVEL')}
 +    return subprocess.run(['make', '-q', '-C', M, 'build/game/objs.list'] + list(a), capture_output=True, text=True, env=env).returncode
 +def fresh():   # stamps for the default variables, objs.list newer than everything
 +    mq(); os.makedirs(os.path.join(M, 'build', 'game'), exist_ok=True)
 +    p = os.path.join(M, 'build', 'game', 'objs.list'); time.sleep(0.05); open(p, 'w').write(''); time.sleep(0.05)
 +fresh(); check('make: objs.list up to date', mq() == 0)
 +for var, want_patched, want_base in (('FPUDETECT=1', 0, 1), ('DIAG=1', 0, 1), ('WATCH=0x8C000000', 0, 1), ('SQCHECK=1', 0, 1),
-+                                     ('ASM_C=1', 1, 1), ('GAME_ROOTS=func_004DEE60', 1, 0)):
++                                     ('ASM_C=1', 1, 1), ('TRACE=0', 1, 1), ('ARGSP=all', 1, 1), ('GAME_ROOTS=func_004DEE60', 1, 0)):
 +    fresh(); r = mq(var); w = want_patched if 'game.stamp' in open(MK).read() else want_base
 +    check(f'make: {var} {"re-runs" if w else "does not re-run"} gamelink', r == w, f'make -q = {r}')
 +fresh(); os.utime(os.path.join(M, 'Makefile'))

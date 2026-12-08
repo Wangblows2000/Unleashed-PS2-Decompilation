@@ -13,8 +13,9 @@
  *  - 0x90000200  CRI DTX (IOP<->EE data transfer; "DTX Ver.1.11", bind in DTX_Init 0x6B9108, id data word at
  *                0x790634). Calls: fno 2 create channel (send 4 words, reply handle, must be non-zero), fno 3
  *                destroy, fno 0x400+op generic ops via 0x6B9270 (op 0 = create: reply handle, must be non-zero).
- * Nothing here reaches the AICA yet: the protocols carry SPU2 voice/bank commands, not stream commands, so
- * every command is a TEMP-STUB that accepts the call, replies success and leaves device state idle. */
+ * SNDF / SFSV / sdr are served by the AICA SE path (src/aica/: the original SNDFI.IRX driver, AOT-translated, with
+ * libsd on the AICA) when it is linked; the weak references below fall back to TEMP-STUBs (accept, reply success,
+ * device idle) when it is not. DTX goes to dc_rna.c. */
 #include "dc_sifrpc.h"
 #include "dc_rna.h"
 #include <stdio.h>
@@ -24,6 +25,9 @@
 #define SNDF_ID 0x534E4446u
 #define SFSV_ID 0x53465356u
 #define DTX_ID  0x90000200u
+
+extern int dc_sndf_rpc(uint32_t sid, uint32_t fno, void *send, uint32_t ssize, void *recv, uint32_t rsize) __attribute__((weak));
+extern int dc_sdr_rpc(uint32_t fno, void *send, uint32_t ssize, void *recv, uint32_t rsize) __attribute__((weak));
 
 #define FAKE_IOP_BASE 0x00100000u   /* SNDF fno 0x100 reply[1]: base of the fake IOP sound heap */
 
@@ -42,10 +46,10 @@ static void zero_reply(void *recv, uint32_t rsize) {
 }
 
 /* sceSdRemote: every command reports success. rSdVoiceTransStatus (0x80F0) / rSdBlockTransStatus (0x8100) in CHECK
- * mode return 1 = transfer finished (libsd); the client at 0x698B34 loops until it reads 1. The SPU2 transfer itself
- * is not performed (TEMP-STUB: SE voice data is not yet routed to AICA). */
+ * mode return 1 = transfer finished (libsd); the client at 0x698B34 loops until it reads 1. Without src/aica the SPU2
+ * transfer itself is not performed (TEMP-STUB fallback). */
 static void sdr_rpc(uint32_t fno, void *send, uint32_t ssize, void *recv, uint32_t rsize) {
-    (void)send; (void)ssize;
+    if (dc_sdr_rpc) { dc_sdr_rpc(fno, send, ssize, recv, rsize); return; }
     once(SDR_ID, fno & 0xFFF0u, "fno");
     zero_reply(recv, rsize);
     if (((fno & 0xFFF0u) == 0x80F0u || (fno & 0xFFF0u) == 0x8100u) && recv && rsize >= 4) ((uint32_t *)recv)[0] = 1;
@@ -53,7 +57,7 @@ static void sdr_rpc(uint32_t fno, void *send, uint32_t ssize, void *recv, uint32
 
 /* SNDF: fno high byte = command, low byte = voice index for the 0x700/0x800/0xA00 family. */
 static void sndf_rpc(uint32_t fno, void *send, uint32_t ssize, void *recv, uint32_t rsize) {
-    (void)send; (void)ssize;
+    if (dc_sndf_rpc) { dc_sndf_rpc(SNDF_ID, fno, send, ssize, recv, rsize); return; }
     once(SNDF_ID, fno & 0xFF00u, "fno");
     zero_reply(recv, rsize);
     if (fno == 0x100 && rsize >= 8)   /* init: reply[1] = IOP base address the EE adds buffer sizes to */
@@ -61,7 +65,7 @@ static void sndf_rpc(uint32_t fno, void *send, uint32_t ssize, void *recv, uint3
 }
 
 static void sfsv_rpc(uint32_t fno, void *send, uint32_t ssize, void *recv, uint32_t rsize) {
-    (void)send; (void)ssize;
+    if (dc_sndf_rpc) { dc_sndf_rpc(SFSV_ID, fno, send, ssize, recv, rsize); return; }
     once(SFSV_ID, fno, "fno");
     zero_reply(recv, rsize);
 }

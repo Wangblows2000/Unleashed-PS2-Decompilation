@@ -43,6 +43,9 @@ static int rec(int u, uint32_t code, const uint32_t *d, uint32_t avail) {
 int dc_vu1_vifcode(uint32_t code, const uint32_t *d, uint32_t avail) { return rec(1, code, d, avail); }
 int dc_vu0_vifcode(uint32_t code, const uint32_t *d, uint32_t avail) { return rec(0, code, d, avail); }
 void dc_vu1_init(void) {}
+/* EE view of the VU memories (dc_vumem.h; dc_vu1.c in the game): plain storage here */
+static uint32_t vumem_stub[0x10000 / 4];
+uint32_t *dc_vu_ee_ptr(uint32_t ea) { return &vumem_stub[(ea & 0xFFFF) >> 2]; }
 void dc_gs_gif_stream(const uint64_t *p, uint32_t qwc) {
     gif_calls++;
     for (uint32_t i = 0; i < qwc * 4 && ngifw < LOGW; i++) gifw[ngifw++] = ((const uint32_t *)p)[i];

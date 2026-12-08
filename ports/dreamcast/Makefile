@@ -5,12 +5,21 @@ DIAG   ?= 0
 # WATCH=0xADDR (dev): UBC operand-write watch on one longword, logs pc/pr/value (src/platform/dc_mips_rt.c)
 WATCH  ?=
 SRCS    = $(filter-out $(if $(filter 1,$(DIAG)),,src/platform/dc_diag_cd.c),$(wildcard src/*.c src/platform/*.c))
+SRCS   += src/dma/dc_dma.c   # dc_disc: GD-ROM DMA straight into PS2-mapped memory (weak refs; docs/GDROM.md)
+SRCS   += $(if $(FPUDETECT),src/fpu/dc_fpu_ee.c)   # dev: EE float-semantics trap detector (docs/ABI_AUDIT.md)
 OBJS    = $(patsubst src/%.c,build/obj/%.o,$(SRCS))
-KOS_CFLAGS += -Isrc -Wall $(if $(filter 1,$(DIAG)),-DDC_DIAG=1) $(if $(WATCH),-DDC_WATCH_ADDR=$(WATCH)u) $(if $(DBGRING),-DDC_DBGRING) $(if $(SQCHECK),-DDC_SQCHECK) $(if $(WDDUMP),-DDC_WD_DUMP=$(WDDUMP)u) $(if $(PAD),-DDC_PAD -DDC_PAD_STR='"$(PAD)"')
+KOS_CFLAGS += -Isrc -Wall $(if $(filter 1,$(DIAG)),-DDC_DIAG=1) $(if $(WATCH),-DDC_WATCH_ADDR=$(WATCH)u) $(if $(DBGRING),-DDC_DBGRING) $(if $(SQCHECK),-DDC_SQCHECK) $(if $(WDDUMP),-DDC_WD_DUMP=$(WDDUMP)u) $(if $(PAD),-DDC_PAD -DDC_PAD_STR='"$(PAD)"') $(if $(FPUDETECT),-DDC_FPU_DETECT) $(if $(DEVHEAP),-DDC_DEVHEAP)
 
 # Build-variable stamp: changing DIAG/WATCH/SQCHECK/ASM_C/... rebuilds what they affect (platform objects, game link).
 # ASM_C=1: link the hand-written C replacements in src/game/asm_c/ (opt-in until they pass a boot; see HANDOFF).
-CONFIG_VARS = DIAG=$(DIAG) WATCH=$(WATCH) DBGRING=$(DBGRING) SQCHECK=$(SQCHECK) WDDUMP=$(WDDUMP) PAD=$(PAD) ASM_C=$(ASM_C)
+# TRACE=0: translated functions skip the per-entry dc_trace store (dc_trace_dump in fault reports then shows nothing
+# useful); dev default 1. ARGSP=all: publish dc_mips_argsp before every translated call (default sel: only before
+# calls whose callee may read incoming stack args; src/prof/patches/mips2c_codesize.md).
+TRACE  ?= 1
+ARGSP  ?= sel
+export MIPS2C_TRACE = $(TRACE)
+export MIPS2C_ARGSP = $(ARGSP)
+CONFIG_VARS = DIAG=$(DIAG) WATCH=$(WATCH) DBGRING=$(DBGRING) SQCHECK=$(SQCHECK) WDDUMP=$(WDDUMP) PAD=$(PAD) ASM_C=$(ASM_C) FPUDETECT=$(FPUDETECT) TRACE=$(TRACE) ARGSP=$(ARGSP) DEVHEAP=$(DEVHEAP)
 $(shell mkdir -p build; echo '$(CONFIG_VARS)' | cmp -s - build/config.stamp || echo '$(CONFIG_VARS)' > build/config.stamp)
 export ASM_C
 
@@ -26,18 +35,26 @@ GAME_ROOTS = func_004DEE60 func_004FF610 func_0067CBF8 table:0x00849AF0:0x0084A0
 GAME_WRAPS = func_000D61D0 Heap_Alloc $(if $(filter 1,$(DIAG)),func_00670B98 StartupDump_UpdateLoad func_0010D150 func_00462890 func_000D54F0)
 WATCH_WRAPS = memcpy memmove memset strcpy strncpy strcat sprintf func_0067EB10 func_0067EBC0 ADXF_ReadNw func_000E48A0
 GAME_WRAPS += $(if $(WATCH),$(WATCH_WRAPS))
+GAME_WRAPS += sqrtf   # EE sqrt.s = sqrt(|x|): src/platform/dc_ee_math.c (docs/ABI_AUDIT.md class 5)
 GAME_WRAPS += $(if $(SQCHECK),func_0014B650 func_0014B7D0 func_00122000 func_0030A0C0 func_0030A2B0 func_00308580 func_0013EAD0)
+# Variables gamelink (or mips2c under it) reads: only these re-run it. A new variable that reaches gamelink, exported
+# ones included, goes here too. DIAG/WATCH/SQCHECK/FPUDETECT/DBGRING/WDDUMP/PAD change platform objects and the link
+# line (GAME_WRAPS), never the game objects (docs/BUILD_PERF.md).
+GAME_VARS = GAME_ROOTS=$(GAME_ROOTS) ASM_C=$(ASM_C) GAMELINK_BIN2ASM=$(GAMELINK_BIN2ASM) TRACE=$(TRACE) ARGSP=$(ARGSP)
+$(shell mkdir -p build; echo '$(GAME_VARS)' | cmp -s - build/game.stamp || echo '$(GAME_VARS)' > build/game.stamp)
 # MWCC aggregate-return / aggregate-argument ABI for decomp objects (GCC plugin, loaded by tools/gamelink.py)
 GCC_PLUGIN_DIR = $(shell sh-elf-g++ -print-file-name=plugin)
 build/mwret.so: tools/gccplugin/mwret.cc
 	@mkdir -p build
 	g++ -shared -fPIC -fno-rtti -O2 -I$(GCC_PLUGIN_DIR)/include $(if $(wildcard $(HOME)/src/gmpdev/root/usr/include),-I$(HOME)/src/gmpdev/root/usr/include/x86_64-linux-gnu -I$(HOME)/src/gmpdev/root/usr/include) -o $@ $<   # gmp.h: local dev headers (no sudo)
 
-build/game/objs.list: build/mwret.so tools/gamelink.py tools/passthru_scan.py tools/mips2c.py tools/argmask.py tools/bin2asm.py tools/mwabi.py src/game/sdk_map.txt src/game/mw_vtables.csv src/game/force_bin.txt Makefile build/config.stamp
+build/game/objs.list: build/mwret.so tools/gamelink.py tools/passthru_scan.py tools/mips2c.py tools/argmask.py tools/bin2asm.py tools/mwabi.py src/game/sdk_map.txt src/game/mw_vtables.csv src/game/force_bin.txt src/game/wide_indirect.txt build/game.stamp
 	python3 tools/gamelink.py $(GAME_ROOTS)
 build/game/stubs.o: build/game/objs.list
 	kos-cc -c build/game/stubs.c -o $@
 	kos-cc -c build/game/fnptr.c -o build/game/fnptr.o
+	python3 tools/audit/gen_wide_ind.py src/game/wide_indirect.txt build/game/wide_ind.c   # docs/ABI_AUDIT.md class 2
+	kos-cc -c -Os build/game/wide_ind.c -o build/game/wide_ind.o
 
 # VU1 microcode translated to C at build time (docs/VU1.md): tools/vu1_extract.py + tools/vu1c.py -> build/vu1/gen
 VU1_UNITS = vu1_gen_00 vu1_gen_01 vu1_gen_02 vu1_gen_03 vu1_gen_04 vu1_gen_05 vu1_gen_06 vu1_gen_07 vu1_gen_tab
@@ -57,8 +74,8 @@ build/obj/vu1/%.o: build/stamps/vu1
 	@mkdir -p $(dir $@)
 	kos-cc $(KOS_CFLAGS) -O2 -Isrc/platform -c build/vu1/gen/$*.c -o $@
 
-$(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) build/game/objs.list build/game/stubs.o
-	kos-c++ -o $@ $(OBJS) $(VU1_OBJS) $(VU0_OBJS) @build/game/objs.list build/game/stubs.o build/game/fnptr.o build/game/syms.ld $(foreach w,$(GAME_WRAPS),-Wl,--wrap=$(w))
+$(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) build/game/objs.list build/game/stubs.o build/config.stamp   # GAME_WRAPS
+	kos-c++ -o $@ $(OBJS) $(VU1_OBJS) $(VU0_OBJS) @build/game/objs.list build/game/stubs.o build/game/fnptr.o build/game/wide_ind.o build/game/syms.ld $(foreach w,$(GAME_WRAPS),-Wl,--wrap=$(w))
 
 clean:
 	rm -rf build
@@ -112,9 +129,9 @@ $(ST)/movies: $(A)/tools/convert_movies.py $(A)/tools/sfd_demux.py
 	$(PY) $(A)/tools/convert_movies.py $(GAME) $(A) && touch $@
 build/psdata.bin: tools/make_psdata.py ../../orig/SLUS_218.46
 	python3 tools/make_psdata.py ../../orig/SLUS_218.46 $@
-$(DISC)/PSDATA.BIN: build/psdata.bin
+$(DISC)/PSDATA.BIN: build/psdata.bin tools/make_psdata.py
 	@mkdir -p $(DISC)
-	cp $< $@
+	python3 tools/make_psdata.py --z $< $@   # DCZ1 on disc; build/psdata.bin stays raw (gamelink input)
 # MOVIES=1 only for the final build (after gameplay is confirmed at target frame rate). Development GDIs omit
 # PS2_MOV/ (user directive 2026-12-06); if the game crashes without them, stage dummy movie files instead.
 MOVIES ?= 0

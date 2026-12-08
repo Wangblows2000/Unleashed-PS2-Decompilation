@@ -31,15 +31,22 @@
 #define RPC_PAD1 0x80000101u
 #define NPORT 2
 #define MODVER 0x0403u          /* EE rejects anything whose (version >> 8) != 4 */
-#define ACT_BUF(p) (0x008AD780u + (uint32_t)(p) * 0x80u)   /* EE-side act DMA source (slot 0) */
+/* EE-side act DMA source (slot 0): the game's scePadSetActDirect buffer 0x8AD780 (PS2 address, psmem-mapped).
+ * A variable only so the pad test ELF (tests/input/padtest.c, no psmem) can point it at its own memory. */
+uint32_t dc_rpc_pad_act_base = 0x008AD780u;
+#define ACT_BUF(p) (dc_rpc_pad_act_base + (uint32_t)(p) * 0x80u)
 
 /* libpad states / request states */
 enum { ST_DISC = 0, ST_FINDPAD = 1, ST_FINDCTP1 = 2, ST_STABLE = 6 };
 enum { RQ_COMPLETE = 0, RQ_BUSY = 2 };
 
 /* DC -> PS2 button map (the one table). A->Cross B->Circle X->Square Y->Triangle Start->Start D-pad->D-pad.
- * DC has no L2/R2/Select/L3/R3 or right stick: Z->Select, C->L2, D->R2 (arcade-stick buttons; a stock pad never
- * sets them), L3/R3 unmapped, right stick centred. Triggers become L1/R1: digital past TRIG_THRESH, and pressure
+ * DC has no L2/R2/Select/L3/R3 or right stick: Z->Select, C->L2, D->R2 (buttons of the arcade stick / full
+ * controller; a stock pad never sets them), L3/R3 unmapped, right stick centred. That loses nothing a player needs
+ * (audit, docs/INPUT_TEST.md "Select/L2/R2"): the game's CPadAttach tables never map L2/R2/R3, and Select (and the
+ * raw R3) is read only by debug code (world.nut DebugMode/DebugPad, CSonicTestCamera, ModeSonicMotionViewer, the
+ * port-2 heap viewer). So no chord or trigger-depth synthesis on the stock pad: input timing stays 1:1.
+ * Triggers become L1/R1: digital past TRIG_THRESH, and pressure
  * follows the DualShock 2 rule that a released button reads 0 (pressure 0 below the threshold, then 1..255 over the
  * remaining travel), so the digital bit and the pressure byte never disagree. ps2 = bit in the active-low u16;
  * pidx = pressure byte in data[] (0 = none). */

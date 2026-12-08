@@ -255,6 +255,74 @@ FAULT. Also, `sh-elf-objdump` of `_func_008473F0` must reference `_D_00828280`.
 - Data-dependent NULL dereferences can only be found dynamically, so FULLMMU runs are the detector.
 - A zero page at VA 0 is **not** recommended. It would hide this class of port bug instead of trapping it.
 
+## 8. Pinned-resident code for COLD=1 (b5 snapshot, 2026-12-08)
+
+`tests/mem/pinned.py build-snap/unleashed.elf src/mem/pinned.txt --report build-mem/pinned.tsv --hot HOT` writes
+the SH-4 names of game functions that must never be paged out. `coldsplit.py` always keeps them hot (`--pinned`,
+default src/mem/pinned.txt; integration.patch makes the cold.ld rule depend on it). Rerun it after every relink of
+the snapshot. Cost: **27-39 s CPU** (user time, nice 10, under memguard 1500 MiB; about 3-6 min wall while the lead
+build keeps the load at 16). The target was under 180 s.
+
+**Roots.** 16 roots, 13 of them linked:
+- AddIntcHandler (sc 0x10), 6 handlers:
+  - GS 0x537000;
+  - SDK timer-alarm 0x663350;
+  - 0x501150, 0x504B30, 0x557620, 0x6893E0.
+- AddDmacHandler (sc 0x12): SIF command dispatcher 0x65B7B0, 0x66BA20, 0x66BB68.
+- 7 sceSifCallRpc end functions.
+
+Handlers passed through a wrapper are followed up the callers: 0x502660, 0x672BB0 and 0x65CBD8 (`regwrap` lines in
+the report). There are no thread roots. The only no-block thread is the platform `gdrom` reader, and it and the
+`adxf` worker run no game code.
+
+**Unresolved registration sites: 4, all accounted for.**
+- 0x66F4E0: three end functions loaded from 0x77D7E8. That global's only writer is an uncalled setter
+  (0x66F4BC, no jal, no pointer word), so it stays NULL.
+- 0x502740: re-registers handlers from the table at 0x89B374. Only the 0x502660 wrapper fills that table, and the
+  constant arguments of that wrapper are already roots.
+
+**Masked code.** 97 functions contain instructions that may run with interrupts masked. 8 lock/unlock summaries.
+79 functions are pinned for this reason.
+
+| set (b5 ELF, `nm -S`) | functions | bytes |
+|---|---:|---:|
+| **pinned total** (src/mem/pinned.txt) | **1,200** | **570,932** |
+| reached from interrupt / end-function roots | 1,082 | 408,474 |
+| masked regions and their callees | 79 | 27,920 |
+| SH-4 literal supplement (game entries referenced by pinned SH-4 code) | 39 | 134,538 |
+| overlap with hot_boot1_5s (2,168 fn, 629,682 B) | 260 | 144,210 |
+| **extra resident beyond hot_boot1_5s** | **940** | **426,722** |
+| overlap with hot_boot1_final (3,423 fn, 1,273,678 B) | 284 | 149,838 |
+| extra resident beyond hot_boot1_final | 916 | 421,094 |
+
+**16 MiB budget.** The section 4 table counts the whole boot coverage as hot (1,303,748 B at object granularity).
+Pinning adds 421,094 B at function granularity, which leaves **about 7.63 MB for the PS2 heap** instead of
+8,051,522 B. If src/mem/bss_trim.patch lands (-114,324 B), that becomes 7.74 MB.
+
+**Algorithm (why it is fast and bounded now).**
+- Interrupt-mask summaries are demand-driven and per entry state:
+  - the masked-entry flow runs only for functions called masked or that may return masked;
+  - before this change, "unmask" summaries spread up the whole call graph (4,500+ summaries, not converging).
+  - Now: 238 steps, 8 summaries.
+- Field calls (`*(x+off)`) resolve only against stores made by the caller's own module (inventory category), plus
+  that module's setter functions. Setter facts are propagated through wrappers to a fixed point.
+  - Before, one SDK alarm and one SIF-command dispatch site matched every function stored at offset 0x28 / 0x0
+    anywhere, which pulled in Havok code.
+- The double-load shape `*(*(x+a)+off)` counts as a vtable call only in the MW C++ modules (GAME, HAVOK). In the C
+  libraries (SDK, CRI) it is a struct field. This removed the fan-out over all 2,493 MW vtables, which covered 8,000
+  of the previous 20,263 closure functions.
+- The closure is a BFS that records the edge each function was first reached by. It logs the top keys with the
+  shortest root chain, which is the diagnostic for the next explosion.
+
+**Assumptions and limits.**
+- Lock/unlock pairing: a lock nested twice in one function is under-approximated.
+- A callback field written directly by another module, or initialised in data, is missed.
+- MW vslots are over-approximated (no receiver typing). None is reached from the current roots.
+- 127 pinned functions have indirect sites with approximate or no resolution (92 field, 28 ptr to a NULL global
+  set at runtime, 5 computed, 2 table; `unind` lines). Most are in the CRI range 0x69-0x6D.
+- Safety net: a page fault that is still missed under SR.BL / IMASK, or on the reader thread, stops with PC, PR,
+  page and thread (section 9).
+
 ## 9. Unserviceable page faults: report and stop (dc_vmem, 2026-12-08)
 
 A dc_cold page-in blocks the faulting thread until the dc_disc reader has read the 64 KiB page. Some contexts

@@ -12,7 +12,12 @@
  *    chunks the cursor has passed are returned to the EE as free (line 0) in the SJX reply. That is the EE's only
  *    feedback, exactly as on PS2. Stop / flush returns every held chunk (the EE restarts only once all are back).
  * AICA ring placement is rotated so that the first chunk written to an idle ring lands at AICA buffer offset 0
- * (AICA channels key on at their base); IOP ring offsets stay what the EE uses. */
+ * (AICA channels key on at their base); IOP ring offsets stay what the EE uses.
+ * AICA access: when the SE path (src/aica/aica_sd.c) is linked, PS2RNA channels are AICA channels 48..63 programmed
+ * directly from the SH-4 by aica_stream_* (no KOS ARM driver: its snd_init would overwrite AICA RAM used by the SE
+ * path and race the SH-4's monitor-register reads). Without it (weak references unresolved) the KOS driver is used.
+ * SetDma descriptors that address neither a ring nor a DTX work area go to the SE path (dc_sndf_setdma: bank IOP
+ * parts and VoiceTrans staging). */
 #include <kos.h>
 #include <dc/sound/sound.h>
 #include <dc/sound/sfxmgr.h>
@@ -22,6 +27,19 @@
 #include <string.h>
 #include <stdint.h>
 #include "dc_rna.h"
+
+/* SE path (src/aica/): weak, so this file links whether or not the lead has added src/aica to the build */
+extern void aica_sd_init(void) __attribute__((weak));
+extern int  aica_stream_alloc(void) __attribute__((weak));
+extern void aica_stream_free(int ch) __attribute__((weak));
+extern void aica_stream_start(int ch, uint32_t aica_addr, uint32_t nsamples, uint32_t rate, uint32_t vol256, int pan15, int mono) __attribute__((weak));
+extern void aica_stream_go(uint64_t mask) __attribute__((weak));
+extern void aica_xfer(uint32_t aram, const void *src, uint32_t n) __attribute__((weak));   /* G2 DMA / SQ (aica_sd.c) */
+extern void aica_stream_update(int ch, uint32_t rate, uint32_t vol256, int pan15, int mono) __attribute__((weak));
+extern void aica_stream_stop(int ch) __attribute__((weak));
+extern uint32_t aica_chan_pos(int ch) __attribute__((weak));
+extern int  dc_sndf_setdma(uint32_t src, uint32_t dst, uint32_t size) __attribute__((weak));
+#define DIRECT (aica_sd_init != 0)
 
 #define RING     0x4000u
 #define MAXRMT   32
@@ -66,8 +84,9 @@ static void once(const char *what, uint32_t a, uint32_t b) {
 static void init(void) {
     if (inited) return;
     inited = 1;
-    snd_init();
-    printf("RNA: AICA ready, sound RAM free %u KiB\n", (unsigned)(snd_mem_available() >> 10));
+    if (DIRECT) aica_sd_init(); else snd_init();
+    printf("RNA: AICA ready (%s), sound RAM free %u KiB\n", DIRECT ? "direct SH-4 channels 48..63" : "KOS driver",
+           (unsigned)(snd_mem_available() >> 10));
 }
 /* EE DMA addresses are physical (& 0x0FFFFFFF): PS2 window/heap VAs are below 0x02000000; SH-4 RAM masks to
  * 0x0Cxxxxxx and is reachable again through P1. */
@@ -92,6 +111,14 @@ static void rmt_push(int r, uint32_t off, uint32_t len) {
 
 /* ---------------- AICA channels ---------------- */
 static void chan_cmd(int chn, uint32_t cmdv, const rmt_t *R, const obj_t *O, int c) {
+    if (DIRECT) {                                     /* start: KYONB only; obj_play keys the object's channels together */
+        uint32_t f = O && O->sfreq ? O->sfreq : 48000, v = O ? O->vol : 256;
+        int p = O ? (int)O->pan[c] : 0, mono = O && O->nch == 1;
+        if (cmdv == AICA_CH_CMD_START) aica_stream_start(chn, R->aica, RING / 2, f, v, p, mono);
+        else if (cmdv == AICA_CH_CMD_STOP) aica_stream_stop(chn);
+        else aica_stream_update(chn, f, v, p, mono);
+        return;
+    }
     AICA_CMDSTR_CHANNEL(tmp, cmd, ch);
     memset(tmp, 0, sizeof tmp);
     cmd->cmd = AICA_CMD_CHAN; cmd->timestamp = 0; cmd->size = AICA_CMDSTR_CHANNEL_SIZE; cmd->cmd_id = chn;
@@ -109,15 +136,18 @@ static void return_all(obj_t *O);
 static void obj_play(obj_t *O, int on) {
     if (on == O->playing) return;
     if (on) {
-        snd_sh4_to_aica_stop();   /* batch: all channels of the object key on in the same driver pass */
+        uint64_t go = 0;
+        if (!DIRECT) snd_sh4_to_aica_stop();   /* batch: all channels of the object key on in the same driver pass */
         for (int c = 0; c < O->nch; c++) {
             rmt_t *R = &rmt[O->rmt[c]];
-            if (O->chn[c] < 0) O->chn[c] = snd_sfx_chn_alloc();
+            if (O->chn[c] < 0) O->chn[c] = DIRECT ? aica_stream_alloc() : snd_sfx_chn_alloc();
             if (O->chn[c] < 0 || !R->aica) { once("no AICA channel/ring", (uint32_t)c, (uint32_t)O->chn[c]); continue; }
             chan_cmd(O->chn[c], AICA_CH_CMD_START, R, O, c);
+            go |= 1ull << O->chn[c];
             O->lastpos[c] = 0; O->credit[c] = 0;
         }
-        snd_sh4_to_aica_start();
+        if (DIRECT) { if (go) aica_stream_go(go); }   /* one KYONEX: stereo pair starts on the same sample */
+        else snd_sh4_to_aica_start();
     } else {
         for (int c = 0; c < O->nch; c++) if (O->chn[c] >= 0) chan_cmd(O->chn[c], AICA_CH_CMD_STOP, NULL, NULL, c);
     }
@@ -149,7 +179,7 @@ static void obj_tick(obj_t *O) {
     for (int c = 0; c < O->nch; c++) {
         rmt_t *R = &rmt[O->rmt[c]];
         if (O->chn[c] < 0) continue;
-        uint16_t pos = snd_get_pos((unsigned)O->chn[c]);
+        uint16_t pos = DIRECT ? (uint16_t)aica_chan_pos(O->chn[c]) : snd_get_pos((unsigned)O->chn[c]);
         uint32_t d = (uint32_t)((pos - O->lastpos[c]) & (RING / 2 - 1)) * 2;
         O->lastpos[c] = pos;
         O->credit[c] += d;
@@ -246,7 +276,10 @@ int dc_rna_rpc(uint32_t fno, const uint32_t *s, uint32_t ssize, uint32_t *r, uin
         if (ns >= 1 && s[0] && s[0] <= MAXOBJ && obj[s[0] - 1].used) {
             obj_t *O = &obj[s[0] - 1];
             obj_play(O, 0);
-            for (int c = 0; c < 2; c++) if (O->chn[c] >= 0) { snd_sfx_chn_free(O->chn[c]); if (O->chn[1] == O->chn[0]) break; }
+            for (int c = 0; c < 2; c++) if (O->chn[c] >= 0) {
+                if (DIRECT) aica_stream_free(O->chn[c]); else snd_sfx_chn_free(O->chn[c]);
+                if (O->chn[1] == O->chn[0]) break;
+            }
             O->used = 0;
         }
         return 1;
@@ -284,7 +317,8 @@ static int dma_one(uint32_t src, uint32_t dst, uint32_t size) {
         const uint8_t *p = ee_ptr(src);
         while (size) {                                 /* rotated placement; split at the AICA buffer end */
             uint32_t a = (off - R->rot) & (RING - 1), n = RING - a < size ? RING - a : size;
-            spu_memload(R->aica + a, p, n);
+            if (aica_xfer && !((R->aica + a) & 3) && !((uintptr_t)p & 3) && !(n & 3)) aica_xfer(R->aica + a, p, n);
+            else spu_memload(R->aica + a, (void *)p, n);
             p += n; off = (off + n) & (RING - 1); size -= n;
         }
         return 1;
@@ -310,8 +344,11 @@ static int dma_one(uint32_t src, uint32_t dst, uint32_t size) {
 }
 int dc_rna_setdma(const uint32_t *d, uint32_t count) {
     int any = 0;
-    if (!inited) return 0;
-    for (uint32_t i = 0; i < count; i++, d += 4) any |= dma_one(d[0], d[1], d[2]);
+    for (uint32_t i = 0; i < count; i++, d += 4) {
+        int r = inited && dma_one(d[0], d[1], d[2]);
+        if (!r && dc_sndf_setdma) r = dc_sndf_setdma(d[0], d[1], d[2]);   /* SE banks / VoiceTrans staging */
+        any |= r;
+    }
     return any;
 }
 void dc_rna_stats(void) {

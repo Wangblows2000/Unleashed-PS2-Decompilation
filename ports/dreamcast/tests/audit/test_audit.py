@@ -291,5 +291,57 @@ check('retabi test: ret_abi.patch (FRET, f0_pass_after, f0 past labels, native_r
       'pass-through, 3e label / jump-table cases, byte-identical elsewhere',
       r.returncode == 0 and 'retabi: 0 failures' in r.stdout, '\n'.join(l for l in r.stdout.splitlines() if l.startswith('FAIL')) or r.stderr[-300:])
 
+# 13. decomp layout fidelity (docs/ABI_AUDIT.md section 12): memory-access signature vs the original MIPS function
+r = subprocess.run([sys.executable, os.path.join(PORT, 'tests', 'audit', 'layout', 'run.py')], capture_output=True, text=True)
+check('layout test: analyser cases (0x504B80 memset, slots, switch tables, varying), memdump plugin, calibration on layout.tsv, '
+      'layout_check.patch build-time warning, layout_forcebin.patch',
+      r.returncode == 0 and 'layout: 0 failures' in r.stdout, '\n'.join(l for l in r.stdout.splitlines() if l.startswith('FAIL')) or r.stderr[-300:])
+
+# 14. b8 force_bin rows (docs/ABI_AUDIT.md section 13): heap allocation sizes + executed low-confidence verdicts
+pb8 = os.path.join(PORT, 'tools', 'audit', 'patches', 'abi_b8_forcebin.patch')
+plf = os.path.join(PORT, 'tools', 'audit', 'patches', 'layout_forcebin.patch')
+hc = os.path.join(PORT, 'build-abi', 'heap_confirmed.tsv')
+hv = [l.rstrip('\n').split('\t') for l in open(hc) if l.strip() and not l.startswith('#')] if os.path.exists(hc) else []
+hbug = {q[0] for q in hv if len(q) >= 3 and q[1] == 'bug'}
+lv = os.path.join(PORT, 'build-abi', 'layout_confirmed.tsv')
+lvr = [l.rstrip('\n').split('\t') for l in open(lv) if l.strip() and not l.startswith('#')] if os.path.exists(lv) else []
+check('layout/heap verdicts: every executed low-confidence row of layout.tsv has a hand verdict',
+      not [r for r in (l.rstrip('\n').split('\t') for l in open(os.path.join(PORT, 'build-abi', 'layout.tsv')).read().splitlines()[1:])
+           if r[7] == 'linked' and r[4] == '1' and r[0] in ('varidx', 'inlined', 'partial', 'noorig') and r[10] == '-'],
+      'see build-abi/layout.tsv') if os.path.exists(os.path.join(PORT, 'build-abi', 'layout.tsv')) else None
+# tail-padding class: root-cause fix tools/audit/patches/mw_tailpad.patch (gamelink tailpad(); tests/audit/tailpad/run.py)
+r = subprocess.run([sys.executable, os.path.join(PORT, 'tests', 'audit', 'tailpad', 'run.py')], capture_output=True, text=True)
+check('tailpad test: mw_tailpad.patch applies, MW base-class layout (sp_counted_impl_p px_ 0x18, new 0x20), EBO / POD / aggregates '
+      'unchanged, real unit 0x0F7610', r.returncode == 0 and 'tailpad: 0 failures' in r.stdout,
+      '\n'.join(l for l in r.stdout.splitlines() if l.startswith('FAIL')) or r.stderr[-300:])
+htp = {q[0] for q in hv if len(q) >= 3 and q[1] == 'tailpad'}
+tpt = os.path.join(PORT, 'build-abi', 'tailpad.tsv')
+if htp and os.path.exists(tpt):
+    tpch = {l.split('\t')[2] for l in open(tpt) if l.rstrip('\n').endswith('\tchanged')}
+    check(f'tail-padding verdicts ({len(htp)}): every function is changed by the mw_tailpad rewrite (build-abi/tailpad.tsv)', htp <= tpch, sorted(htp - tpch)[:10])
+tpr = os.path.join(PORT, 'build-abi', 'layout_tp.tsv')
+if htp and os.path.exists(tpr):
+    left = {l.split('\t')[1] for l in open(tpr) if l.split('\t')[0] == 'alloc-smaller'}
+    check('after the mw_tailpad rewrite no tail-padding allocation is smaller than the original (build-abi/layout_tp.tsv)', not (htp & left), sorted(htp & left)[:10])
+if hbug or os.path.exists(pb8):
+    td = tempfile.mkdtemp()
+    try:
+        wd = os.path.join(td, 'w'); gd = os.path.join(wd, 'ports', 'dreamcast', 'src', 'game'); os.makedirs(gd)
+        fb = os.path.join(gd, 'force_bin.txt'); shutil.copy(os.path.join(PORT, 'src', 'game', 'force_bin.txt'), fb)
+        def listed(path): return {l.split()[0].upper() for l in open(path) if l.strip() and not l.startswith('#')}
+        def adds(patch): return [l[1:].split()[0].upper() for l in open(patch) if l.startswith('+') and not l.startswith('+++') and l[1:].strip() and not l[1:].startswith('#')]
+        if os.path.exists(plf) and not set(adds(plf)) <= listed(fb):   # b7 (layout_forcebin) first when not yet integrated
+            subprocess.run(['git', 'apply', plf], cwd=wd, capture_output=True)
+        r = subprocess.run(['git', 'apply', pb8], cwd=wd, capture_output=True, text=True) if os.path.exists(pb8) else None
+        integrated = os.path.exists(pb8) and set(adds(pb8)) <= listed(os.path.join(PORT, 'src', 'game', 'force_bin.txt'))
+        check('abi_b8_forcebin.patch applies after layout_forcebin.patch (or is integrated)', integrated or (r is not None and r.returncode == 0),
+              r.stderr if r is not None else 'no patch')
+        got = listed(fb) | (listed(os.path.join(PORT, 'src', 'game', 'force_bin.txt')) if integrated else set())
+        check(f'abi_b8_forcebin: every confirmed heap bug ({len(hbug)}) is routed to bin2asm', hbug <= got, sorted(hbug - got))
+        check('abi_b8_forcebin: adds only hand-confirmed bugs', set(adds(pb8)) <= (hbug | {q[0] for q in lvr if len(q) >= 3 and q[1] == 'bug'}) if os.path.exists(pb8) else True,
+              sorted(set(adds(pb8)) - hbug) if os.path.exists(pb8) else '')
+    finally:
+        shutil.rmtree(td, ignore_errors=True)
+
 print(f'{len(FAILS)} failures')
 sys.exit(1 if FAILS else 0)

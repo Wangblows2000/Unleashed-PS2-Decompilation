@@ -50,6 +50,8 @@ def gen_text(path, inst, txt0):
         for rx, ty in G.W64: txt2, k = rx.subn(ty, txt2); nhw += k
         txt2, k = G.long64(txt2); nhw += k
     txt2, nsy = re.subn(G.SYNC_RE, '__sync_synchronize();', txt2); nhw += nsy
+    if hasattr(G, 'tailpad') and path.endswith('.cpp'):   # mw_tailpad.patch integrated: MW base-class layout (section 13)
+        txt2, ntp = G.tailpad(txt2); nhw += ntp
     if nhw: txt = txt2
     if '__int128' in txt:
         txt = ('struct __attribute__((aligned(16))) dc_q128 { unsigned long long lo, hi; dc_q128() {} '

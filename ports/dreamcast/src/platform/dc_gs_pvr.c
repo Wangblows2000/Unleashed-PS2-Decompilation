@@ -213,6 +213,19 @@ static inline uint32_t map4(uint32_t x, uint32_t y, uint32_t w, uint32_t h) {
     uint32_t col = py * S2 * 2 + ((x + swap) & 7) * 4, byte = (x >> 3) & 3;
     return (page + blk + col + byte) * 2 + ((y >> 1) & 1);
 }
+/* map4 for power-of-two w, h (every converted view: w = 1 << tw, h = 1 << th, see view_get): ph, pv are powers of two,
+ * so pn / pv and pn % pv are a shift and a mask. Same value as map4(x, y, w, h); per-view constants from m4_init. */
+typedef struct { uint32_t S2, ph, pvs; } m4_t;
+static inline unsigned lg2(uint32_t v) { unsigned n = 0; while (v > 1) { v >>= 1; n++; } return n; }
+static inline m4_t m4_init(uint32_t w, uint32_t h) { m4_t M = { w < h ? w : h, (w + 127) / 128, lg2((h + 127) / 128) }; return M; }
+static inline uint32_t map4p(uint32_t x, uint32_t y, const m4_t *M) {
+    uint32_t S2 = M->S2, pn = (y >> 7) * M->ph + (x >> 7);
+    uint32_t page = (pn >> M->pvs) * 32 * S2 * 2 + (pn & ((1u << M->pvs) - 1)) * 64 * 4, lx = x & 0x7F, ly = y & 0x7F;
+    uint32_t blk = ((lx & ~0x1Fu) >> 1) * S2 + (ly & ~15u) * 2, swap = (((y + 2) >> 2) & 1) * 4, py = (((y & ~3u) >> 1) + (y & 1)) & 7;
+    uint32_t col = py * S2 * 2 + ((x + swap) & 7) * 4, byte = (x >> 3) & 3;
+    return (page + blk + col + byte) * 2 + ((y >> 1) & 1);
+}
+static inline uint32_t wrap(uint32_t i, uint32_t n) { return i < n ? i : i % n; }   /* == i % n, no division in range */
 
 static inline uint32_t texel32(const upl_t *U, const view_t *V, unsigned x, unsigned y) {   /* RGBA bytes (R low) */
     x += V->px; y += V->py;
@@ -226,10 +239,10 @@ static inline uint32_t texel32(const upl_t *U, const view_t *V, unsigned x, unsi
                return (r | (r >> 5)) | ((g | (g >> 5)) << 8) | ((b | (b >> 5)) << 16) | ((w >> 15) ? 0x80u << 24 : 0); }
     }
 }
-static inline unsigned index_at(const upl_t *U, const view_t *V, unsigned x, unsigned y, int bits, int swz) {
+static inline unsigned index_at(const upl_t *U, const view_t *V, unsigned x, unsigned y, int bits, int swz, const m4_t *M) {
     if (swz) {
-        if (bits == 8) return U->raw[map8(x, y, V->w) % U->bytes];
-        uint32_t n = map4(x, y, V->w, V->h); return (U->raw[(n >> 1) % U->bytes] >> ((n & 1) * 4)) & 15;
+        if (bits == 8) return U->raw[wrap(map8(x, y, V->w), U->bytes)];
+        uint32_t n = map4p(x, y, M); return (U->raw[wrap(n >> 1, U->bytes)] >> ((n & 1) * 4)) & 15;
     }
     x += V->px; y += V->py;
     if (x >= U->rrw) x = U->rrw - 1;
@@ -242,8 +255,9 @@ static inline unsigned index_at(const upl_t *U, const view_t *V, unsigned x, uns
 static int view_convert(view_t *V) {
     upl_t *Uo = &upl[V->upl], Ul = *Uo, *U = &Ul;   /* local copy: stride remap must not stick */
     uint64_t t0 = timer_ns_gettime64();
-    unsigned w = V->w, h = V->h, mn = w < h ? w : h, mask = mn - 1;
+    unsigned w = V->w, h = V->h, mn = w < h ? w : h, mask = mn - 1, ms = lg2(mn);   /* mn power of two: x / mn = x >> ms */
     if (w < 8 || h < 8 || w > 1024 || h > 1024) { warn_once(8, "texture size outside PVR range (8..1024)"); return -1; }
+    m4_t M4 = m4_init(w, h);
     int tex_psm = V->psm, up_psm = U->psm;
     int pal = tex_psm == 0x13 ? 8 : tex_psm == 0x14 ? 4 : 0, swz = 0;
     if (pal) {
@@ -279,19 +293,19 @@ static int view_convert(view_t *V) {
             if (kind == 0) o = ((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3);
             else if (kind == 1) o = ((a >= 0x40) << 15) | ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
             else { unsigned a4 = (a * 15 + 64) >> 7; if (a4 > 15) a4 = 15; o = (a4 << 12) | ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4); }
-            tw[TWID(x & mask, y & mask) + (x / mn + y / mn) * mn * mn] = o;
+            tw[TWID(x & mask, y & mask) + ((x >> ms) + (y >> ms)) * mn * mn] = o;
         }
     } else if (pal == 8) {
         fmt = PVR_TXRFMT_PAL8BPP;
         for (unsigned y = 0; y < h; y += 2) for (unsigned x = 0; x < w; x++)
-            tw[TWID(((y & mask) >> 1), x & mask) + (x / mn + y / mn) * mn * mn / 2] =
-                index_at(U, V, x, y, 8, swz) | (index_at(U, V, x, y + 1, 8, swz) << 8);
+            tw[TWID(((y & mask) >> 1), x & mask) + ((x >> ms) + (y >> ms)) * mn * mn / 2] =
+                index_at(U, V, x, y, 8, swz, &M4) | (index_at(U, V, x, y + 1, 8, swz, &M4) << 8);
     } else {
         fmt = PVR_TXRFMT_PAL4BPP;
         for (unsigned y = 0; y < h; y += 2) for (unsigned x = 0; x < w; x += 2)
-            tw[TWID(((x & mask) >> 1), ((y & mask) >> 1)) + (x / mn + y / mn) * mn * mn / 4] =
-                index_at(U, V, x, y, 4, swz) | (index_at(U, V, x, y + 1, 4, swz) << 4) |
-                (index_at(U, V, x + 1, y, 4, swz) << 8) | (index_at(U, V, x + 1, y + 1, 4, swz) << 12);
+            tw[TWID(((x & mask) >> 1), ((y & mask) >> 1)) + ((x >> ms) + (y >> ms)) * mn * mn / 4] =
+                index_at(U, V, x, y, 4, swz, &M4) | (index_at(U, V, x, y + 1, 4, swz, &M4) << 4) |
+                (index_at(U, V, x + 1, y, 4, swz, &M4) << 8) | (index_at(U, V, x + 1, y + 1, 4, swz, &M4) << 12);
     }
     V->vram = pvr_mem_malloc(bytes);
     if (!V->vram) { free(tw); S.vram_fail++; warn_once(10, "PVR VRAM exhausted for texture"); return -1; }
@@ -681,6 +695,12 @@ void dc_gs_pvr_report(void) {
 }
 
 void dc_gs_pvr_flip(void) {
+#ifdef DC_FPU_DETECT
+    {   /* game frame: re-arm FPU traps after a native fallback, per-site summary every 600 flips (src/fpu) */
+        extern void dc_fpu_ee_tick(void); extern void dc_fpu_ee_report(void); static unsigned nf;
+        dc_fpu_ee_tick(); if (++nf % 600 == 0) dc_fpu_ee_report();
+    }
+#endif
     strip_end();
     if (!frame_prims) { return; }
     pvr_wait_ready();

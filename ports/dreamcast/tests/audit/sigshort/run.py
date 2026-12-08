@@ -73,6 +73,11 @@ def main():
         if r.returncode:   # already integrated by the lead (b5): the current file is the patched state
             rv = subprocess.run(['git', 'apply', '-R', '--check', pt], cwd=wd, capture_output=True, text=True)
             if rv.returncode == 0: print('     force_bin_1b7.patch already applied in the current src/game/force_bin.txt'); r = rv
+            else:   # integrated, then later lead edits moved its context: every added address is listed in the file
+                have = {l.split()[0].upper() for l in open(fbp) if l.strip() and not l.startswith('#')}
+                add = [l[1:].split()[0].upper() for l in open(pt) if l.startswith('+') and not l.startswith('+++') and l[1:].strip() and not l[1:].startswith('#')]
+                if add and all(a in have for a in add):
+                    print(f'     force_bin_1b7.patch integrated: all {len(add)} added addresses are in the current src/game/force_bin.txt'); r = rv; r.returncode = 0
         check('force_bin_1b7.patch applies to (or is already applied in) the current src/game/force_bin.txt', r.returncode == 0, r.stderr)
         tsv = os.path.join(PORT, 'build-abi', 'sig_short.tsv'); dsv = os.path.join(PORT, 'build-abi', 'dshadow.tsv')
         if r.returncode == 0 and os.path.exists(tsv):
