@@ -43,7 +43,11 @@ audio is classed by content, so AST1 files at original .ADX/.AIX paths and PS2_M
   `manifest.csv`, plus the per-id load buffers `ram_ps2_bytes` / `ram_dc_bytes` (sector-rounded inflated size the
   game allocates; PS2 = the original the id carries on DC). `check_manifest.py ASSETS [AFS]` checks the mapping is
   complete (ids, aliases, extents, DCZ headers, coverage). `ram_report.py ASSETS AFS SERIAL` matches a boot's
-  `HEAP_ALLOC` file buffers to AFS entries and lists the leaves that grew (docs/BUILD_PERF.md "RAM").
+  `HEAP_ALLOC` file buffers to AFS entries and lists the leaves that grew (docs/BUILD_PERF.md "RAM"); with an
+  ADXFTRACE=1 boot it names the file ids. `dist_size.py DISC BOOT [--overlay REL=DIR]` gives the exact compact GDI size
+  (make_gdi's own layout) against the 700 MB distributable cap. afs_one rows carry per-leaf statuses from the leaf
+  cache (converted / kept by the converter / not on DC because the id carries the English leaves); disc rows take the
+  AICA stage's aica_manifest.csv.
 - `convert_audio.py`: 48 kHz ADX -> 32 kHz ADX v4 with loops rescaled; 24 kHz copied; AIX copied, or with
   `--aix-rate 32000` re-encoded and re-muxed (segments, layers, loop points kept; `tools/audio_quality.py` compares).
 - `convert_movies.py`: SFD demux -> 320x176 MPEG-1 260 kbps GOP 30 no B-frames + 22,050 Hz ADX.

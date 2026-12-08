@@ -18,6 +18,10 @@ Chaining with assets/tools/buttons/afs_plugin.py (loaded AFTER this one): that p
 version of a leaf, then calls conv_svr with the substituted bytes, so the PVN1 records, stub check and svr_id are
 built from the substituted pixels. Both the original and the substituted sha1 of every map.csv .svr row are class
 'btn' (never VQ), so prompt glyphs are stored exact (T4 -> PAL4 + ARGB8888 CLUT, T8 / CT32 -> 16-bit colour).
+
+RAM plan (PVRTEX_PLAN, default PVRTEX_OUT/ram_plan.tsv, written by ram_plan.py before the AFS stage): SVRs listed
+there take their VQ form at any PSNR (pvrtex.FORCE_VQ), so no stored entry is larger in RAM than the PS2 original.
+The plan is part of the cache tag. No plan file: gates only (how ram_plan.py measures the unplanned sizes).
 """
 import hashlib, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -26,7 +30,14 @@ import pvrtex  # noqa: E402
 
 OUT = os.environ.get('PVRTEX_OUT', os.path.normpath(os.path.join(HERE, '..', '..', '..', 'build-pvr', 'pvrtex')))
 VQ = os.path.join(OUT, 'vq')
+PLAN = os.environ.get('PVRTEX_PLAN', os.path.join(OUT, 'ram_plan.tsv'))
 _cls = None
+
+def plan_shas(path=PLAN):
+    """sha1s of the RAM plan's forced-VQ SVRs (empty without a plan file)"""
+    if not path or not os.path.exists(path): return frozenset()
+    return frozenset(l.split('\t', 1)[0] for l in open(path).read().splitlines()[1:] if l)
+pvrtex.FORCE_VQ = plan_shas()
 
 ASSETS = os.path.normpath(os.path.join(HERE, '..', '..'))
 BTN_MAP = os.path.join(ASSETS, 'converted', 'buttons', 'map.csv')
@@ -66,6 +77,6 @@ def conv_nep(b, name):
     return pvrtex.leaf_nep(b, VQ, 'fx')
 
 _classes()   # once, in build_dc_afs's main process (the worker processes are forked after the plugin is loaded)
-_TAG = hashlib.sha1(repr((sorted(pvrtex.VQ_GATE.items()), pvrtex.CLASS_VERSION, sorted(btn_shas()))).encode()
-                    + b'pvn1-v1').hexdigest()[:8]
+_TAG = hashlib.sha1(repr((sorted(pvrtex.VQ_GATE.items()), pvrtex.CLASS_VERSION, sorted(btn_shas()),
+                          sorted(pvrtex.FORCE_VQ))).encode() + b'pvn1-v1').hexdigest()[:8]
 CONVERTERS = {'.svr': ('pvn1-svr-' + _TAG, conv_svr), '.nep': ('pvn1-nep2-' + _TAG, conv_nep)}   # nep2: chunks rewritten

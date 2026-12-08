@@ -51,6 +51,7 @@ static void upload_ref(uint32_t dbp, uint32_t dpsm, uint32_t rrw, uint32_t rrh, 
 
 typedef struct { uint32_t tbp0, cbp; int ok; } view_t;
 static view_t vw[3][INL_N];
+#define COLW (640 / INL_N)                         /* one column per texture (tests/pvr/check_inl.py) */
 static uint32_t gs_next = 144 * 32;              /* blocks after the 640x448 CT32 frame (pages 0..139) */
 static uint32_t expect_inl, tbase[3][INL_N], rstart[3], gs_end;
 static int counting = 1, draw_row[3] = { 1, 1, 1 };
@@ -134,7 +135,7 @@ static void draw(void) {
                        (uint64_t)x->th << 30 | 1ull << 34 | 1ull << 35 | (uint64_t)v->cbp << 37 | (uint64_t)cpsm << 51);
             ad_end();
             float f = w >= 512 ? 7.5f : 1.5f;   /* texels per PVR pixel: pixel centres at texel quarters (no boundary rounding) */
-            sprite_uv(i * 64, r * 112, i * 64 + 64, r * 112 + 56, 64 * f, 60 * f);
+            sprite_uv(i * COLW, r * 112, i * COLW + COLW, r * 112 + 56, COLW * f, 60 * f);
             flush();
         }
 }

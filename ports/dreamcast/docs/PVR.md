@@ -7,7 +7,7 @@ Accelerator by one DMA per list range. The PVR2 does all rasterising, texturing,
 | File | Role |
 |---|---|
 | `src/pvr/gs_pvr.c` | GIF parser, GS state, vertex fast path, render targets and scenes, texture/CLUT cache, VRAM accounting, depth fit |
-| `src/pvr/pvr_ta.[ch]` | per-list TA arenas (OP/PT/TR), scene submission by the shared DMA queue (`src/dma`, ranges >= 4 KiB) or store queues, timing stats |
+| `src/pvr/pvr_ta.[ch]` | TA parameter pool shared by OP/PT/TR (4 KiB chunks, 176 KiB), scene submission by the shared DMA queue (`src/dma`, ranges >= 4 KiB) or store queues, timing stats |
 | `src/pvr/pvrtex.h`, `pvr_hash.h` | build-time texture pack format + transfer identity hash (shared with the host converter) |
 | `assets/tools/pvrtex/` | build-time converter `pvrtex.py` (+ `pvrhash.c`, host build of `pvr_hash.h`); `afs_plugin.py`: `build_dc_afs.py --plugin` that stores the textures as native leaves (PVN1) in ONEPS2.AFS; `svr_index.py`: `converted/svr_index.tsv` without the .DT conversion |
 | `src/pvr/gs_pvr_ext.h` | extra interface: per-frame stats, `gs_pvr_set_tex_budget`, `gs_pvr_vram_usage`, `gs_pvr_zfit` |
@@ -126,14 +126,41 @@ pack. Residency, identity, disc and RAM follow from that.
   `gs_pvr_detach_pack` (releases uploads identified from it). Hashing runs only while a pack is attached (release).
 - VQ gate per class (`pvrtex.VQ_GATE`, class from the inventory path: AFS entry name, then container/file names such
   as `cp_*`, `ui_*`, `*result*`): UI 32 dB, world and characters 30 dB, particles 28 dB, `btn` never (class version
-  3). Visual check of three textures at 30.7-32.4 dB (two backgrounds, one results banner): VQ blocking barely
+  3). Below the gate the RAM plan can still force VQ (next section). Visual check of three textures at 30.7-32.4 dB (two backgrounds, one results banner): VQ blocking barely
   visible at 2x zoom; the banner is UI-classed since class version 2.
 - Button prompts (`btn`): the original and substituted sha1 of every `.svr` row of `converted/buttons/map.csv`
-  (docs/BUTTONS.md) are class `btn`, never VQ: T4 -> PAL4 + ARGB8888 CLUT (exact), T8 / CT32 -> 16-bit colour by alpha
-  content (ARGB4444 for anti-aliased glyphs). Chain: `assets/tools/buttons/afs_plugin.py` is loaded after
+  (docs/BUTTONS.md) are class `btn`, never VQ: T4 -> PAL4 + ARGB8888 CLUT (exact), T8 -> PAL8 + ARGB8888 CLUT (exact,
+  class version 5; the T8 view binds the unbaked PAL8 record and its CLUT goes to a palette bank at draw time), CT32
+  -> 16-bit colour by alpha content (ARGB4444 for anti-aliased glyphs). Chain: `assets/tools/buttons/afs_plugin.py` is loaded after
   `pvrtex/afs_plugin.py`, substitutes the prompt leaf and calls the pvrtex converter with the substituted bytes, so
   the records, stub check and svr id come from the substituted pixels (leaf cache tag
   `buttons-<map>-svr-pvn1-svr-<pvrtex tag>`).
+
+## RAM rule (no stored entry larger in RAM than the PS2 original)
+The game holds a loaded entry twice in the worst case: the whole-file buffer of the inflated size (`func_000D6690`,
+0x800 granule) and, for a package, the TextureArchive block that `func_000D1D70` (pattern `*.?vr`, 0x7A60D0) builds
+from its .svr leaves (align32(8 + 40 n) + sum of align32(leaf)). Both scopes are measured; nothing is converted at
+runtime.
+- Formats: T4 -> PAL4 (PS2 size + 128 B of stub/block/records per leaf); baked T8 views drop their CLUT copy
+  (KNOWN record, aux `0xFFFFFFFE`, -1 KiB per T8 leaf); T8 above the class gate -> VQ; `btn` T8 -> PAL8 (PS2 size).
+  Remaining growth: T8 below the gate stored 16-bit (2x) and the PAL4 overhead.
+- Plan (`assets/tools/pvrtex/ram_plan.py`, before the AFS stage): every distinct stored entry is rebuilt with the
+  gates only and its leaves measured. Where an entry or a .svr container sum is larger than PS2, T8 leaves of that
+  scope are switched to their VQ form, best PSNR first, until the scope fits or no candidate is left (class floors: ui
+  26, world / chr / fx 24 dB). The exact pass rebuilds the affected entries with the plan. Output
+  `PVRTEX_OUT/ram_plan.tsv` (sha1, psnr, class, w, h, saving; read by the pvrtex plugin as `FORCE_VQ`, part of its
+  cache tag) and `ram_plan.txt` (summary + every entry still larger: entry delta, largest container-sum delta, .svr
+  leaves grown, T8 below the floor). Forced-VQ encodes are cached in `PVRTEX_OUT/ramplan/`.
+- Result (class version 5, 2,008 distinct stored entries): 133 T8 SVRs forced to VQ (PSNR min 25.8, median 29.5 dB).
+  Raw PS2 929,864,737 B -> DC 690,670,400 B. Still larger than PS2: 805 entries, +178,020 B in total (603 by <= 256 B,
+  189 by <= 1 KiB, 11 by <= 4 KiB, 2 above; max +4,920 B `3026_stage_model`); only 84 of them change their 0x800
+  allocation (+176,128 B). Entries with a container whose .svr sum is larger: 1,027, +788,640 B summed over the
+  largest container of each (PAL4 overhead, e.g. `2990_stage_model` +15,520 B over 193 leaves). Boot entries: 4217 and 4712 within PS2 in both scopes; 4198 entry -1,760 / sum +128,
+  4199 -5,824 / +128, 4229 +288 / +384, 4236 and 4328 +576.
+- Visual check of the six lowest-PSNR forced textures (25.8-26.2 dB: a ground and a cottage texture, the world-map
+  stage labels, two media-viewer image sets): blocking visible at 2x zoom, label text legible.
+- Left for the lead to decide: the PAL4 overhead cannot be planned away (no T8 left in those scopes). Shrinking it
+  means a shorter record form (src/pvr parse change) and still leaves stub + block (~64 B per leaf).
 
 ## Integration (lead)
 1. `git apply ports/dreamcast/src/pvr/integration.patch`. It drops `src/platform/dc_gs_pvr.c` from `SRCS` and adds
@@ -143,10 +170,16 @@ pack. Residency, identity, disc and RAM follow from that.
    `dc_gs_pvr_flip`, `dc_gs_pvr_bind_dt`) use the unchanged API. `dc_gs_pvr.c` changed once since 2026-12-06 (uncommitted `DC_FPU_DETECT`
    flip hook); `gs_pvr.c` carries the same hook.
 3. Init also calls `pvr_set_zclip(0)`. `pvr_init` parameters are unchanged (PT list on, autosort off).
-4. RAM: the default arenas are OP 12288 + PT 2048 + TR 4096 entries of 32 B = 576 KiB bss.
-   - Totals: new code 55 KiB text + 632 KiB bss; old `dc_gs_pvr.o` 21 KiB text + 248 KiB bss.
-   - For the 16 MiB budget, override with `-DTA_OP_ENTRIES=6144 -DTA_PT_ENTRIES=1024 -DTA_TR_ENTRIES=2048` (288 KiB).
-   - On arena overflow, primitives are dropped (counted as `ovf`), never corrupted.
+4. RAM: one TA pool of 5632 entries of 32 B (176 KiB) shared by the three lists, handed out in 4 KiB chunks in frame
+   order (`TA_POOL_ENTRIES` overrides). Measured with the game's `KOS_CFLAGS` (`sh-elf-size`): `gs_pvr.o` 65,994 +
+   `pvr_ta.o` 180,656 = 246,650 B bss (b9: 655,908 B, three arenas OP 384 + PT 64 + TR 128 KiB); old `dc_gs_pvr.o`
+   247,852 B (OP 128 + TR 64 + PT 32 KiB buffers). Text 58.2 KiB (old 20.6 KiB).
+   - When the pool or the scene / segment tables cannot take the next primitive, the batch is flushed mid-frame
+     (`batch_flush`: open scenes rendered to their capture textures, drawing goes on from those captures), so nothing
+     is dropped; the cost is one extra scene render + background copy and the depth buffer does not carry over (see
+     open issues). `ovf` counts only a single primitive larger than the whole pool.
+   - Report line: `TA pool <size> KiB (frame <most used by one batch>, peak <most ever>) flush scn <n> pool <n>`.
+     Size the pool from the in-game `peak` once gameplay frames render (boot so far: 65 OP entries = 1 chunk).
 5. Diagnostics: `dc_gs_pvr_report()` prints one line every 120 frames (now with the pvrtex counters).
    `-DGS_PVR_PROFILE` adds fast-path timing.
 6. TA and texture DMA go through the `src/dma/dc_dma.c` queue, which the Makefile already builds (GD-ROM agent's
@@ -167,6 +200,11 @@ pack. Residency, identity, disc and RAM follow from that.
    No platform hook: `cri_adxf_dc.c`, `dc_disc.c` and the heap code stay unchanged (DCZ2 reader already applied), no
    pack is attached. `PVRTEX_OUT` (default `assets/converted/pvrtex`) holds the VQ cache; copy `build-pvr/pvrtex/vq`
    there to skip the first-build encodes.
+8. RAM rule: `assets/tools/integration_ram_rule.patch` (`git apply --check` OK from the repo root against the current
+   Makefile with the AICA plugin). Adds `$(ST)/ramplan` (`ram_plan.py`, texture plugins only) before `$(ST)/afs`, which
+   now depends on it; the plan lives in `PVRTEX_OUT` and is part of the pvrtex leaf-cache tag, so a plan change
+   rebuilds only the leaves it touches. Warm caches: 177-235 s (2 jobs, host under load). Residual per entry: `PVRTEX_OUT/ram_plan.txt`;
+   check a built AFS with `tests/pvr/ram_delta.py ASSETS ONEPS2.AFS [--detail IDS]` (exit 1 while any entry is larger).
 
 ## Hardware ledger
 | PS2 operation | Replacement | DC hardware | Status | Differences | Evidence |
@@ -174,7 +212,7 @@ pack. Residency, identity, disc and RAM follow from that.
 | GIF PACKED/REGLIST/IMAGE parsing | stateful parser; register ids decoded once per tag | SH-4 | done | none known | pvrtest cells, both runs 12/12 |
 | GS vertex kick (strips, lists, fans, sprites, lines, points) | fast path for PACKED {RGBAQ,ST,UV,FOG}+XYZ(F)2 strips/lists, written straight into the arena with MOVCA; generic path for the rest | SH-4 -> RAM arena | done | the fast path starts a new strip only with >= 3 non-ADC vertices in the tag (otherwise generic path, same output) | bench below; 3-vertex-strip microbench |
 | GS draw state (TEX0/ALPHA/TEST/FRAME...) | TA polygon header per state; re-sending an unchanged register keeps the header | TA header | done | | kind 3 bench: 6 headers for 750 strips |
-| GIF -> GS transfer (PATH3) | per-list arenas, one TA DMA per contiguous range at flip; SQ fallback | DMAC ch2 -> TA FIFO | done | DMA is synchronous (`pvr_dma_load_ta` blocking) | submit 55-67 us/frame flat (DMA) vs 189-846 us (SQ) |
+| GIF -> GS transfer (PATH3) | shared chunked TA pool, one TA DMA per run of pool-contiguous chunks at flip (or mid-frame batch flush when the pool / scene table is full); SQ fallback | DMAC ch2 -> TA FIFO | done | a flushed batch loses depth continuity | submit 56-120 us/frame (DMA) vs 190-873 us (SQ); `pvrtest_flush` 12/12 with 5 flushes per frame |
 | GS primitive order | in-list order kept, TR autosort off (presort); no-depth-test prims after TR/PT are promoted to TR/PT so 2D layering survives OP->PT->TR list order | ISP/TSP | done | promoted OP prims are drawn with ONE/ZERO in TR | cell (3,2) |
 | Render targets (FRAME != display) | scene per target; sampling a target seals its scene and renders it to texture first (ping-pong buffers, background copy of earlier content) | PVR render-to-texture | done | RGB565 output only (alpha of 32-bit targets lost) | cell (1,2) two passes |
 | Framebuffer-sourced textures | display-sized targets render to a shared 1024x512 capture texture (scaled 640x480) | PVR RTT | done | one capture pool: two different screen-sized targets sampled in one frame conflict | cell (2,2) = copy of (0,0), mean diff < 12 |
@@ -349,11 +387,31 @@ fully cached 2 min 30 s (46 CPU-s). A cold VQ cache adds the ~3,300 T8 encodes (
 .svr hashed, 9,153 unique; idle IO class, load average ~12), cached 3-8 s; output identical (cmp) to the textures
 stage's `converted/svr_index.tsv`.
 
+### RAM rule (2026-12-08; host, shadow `build-pvr/afsfull`, plan class version 5)
+AFS built with the planned plugin chain (pvrtex WIP + buttons, `--jobs 2 --encoder zlib --leaf-share 65536`,
+11 min 34 s wall with an empty leaf cache for the planned tag, load average ~9): 159,256,576 B, 690.7 MB inflated
+(= the plan's figure).
+
+| Check | Result |
+|---|---|
+| `tests/pvr/ram_delta.py` (2,213 distinct id/extent pairs) | PS2 960,740,041 -> DC 718,608,800 B; larger: 830 pairs, +179,748 B (max +4,920 `3026_stage_model`, +4,376 `3433_havok_A`); larger 0x800 allocation: 84 distinct sources, +176,128 B |
+| boot entries `--detail` (inflated) | 4217 -69,888 B, 4712 -15,072, 4198 -1,760, 4199 -5,824, 1 -7 (no texture), 4229 +288 (3 PAL4 x +128 .svr), 4236 / 4328 +576 (6 leaves x +128, ui_key_00/01 PAL8); the three larger ones keep their 0x800 allocation (0x25800, 0x12800) |
+| `check_btn_pvn.py` | PASS: 17,192 PVN1 .svr leaves, 0 PS2-prompt originals; 110/110 prompt textures exact (PAL8 34, PAL4 74, ARGB4444 2); `check_buttons.py` ALL PASS, 264 prompts |
+| `check_langalias.py --buttons --plugin pvrtex --plugin buttons` | PASS: 3,085 returnable ids, 0 failures, 636 button substitutes, 23,547 plugin conversions |
+| planner rerun | plan identical (cmp); 61 entries still larger hold a T8 whose VQ form is below the floor |
+
 ## Open issues
 - RTT output is RGB565: the alpha of 32-bit render targets is lost. ARGB4444 output would need an FB_W_CTRL switch per
   scene.
 - After a scene split, depth is not restored: the background copy carries no depth. Planned: replay the OP prims of
-  the earlier part.
+  the earlier part. The same holds for a mid-frame batch flush (TA pool or scene table full): later depth-tested
+  geometry no longer sees the earlier part's depth. Counted on the report line (`flush scn / pool`).
+- The game draws during boot without changing DISPFB (b8/b9: `frames 1` for the whole boot), so nothing after the
+  first frame reaches the screen and, before the flush existed, scenes piled up until "too many PVR scenes in one
+  frame" (24) and later primitives were dropped. Only a DISPFB FBP change presents a frame (same rule as the old
+  backend). The report line now has `DISPFB writes <n> chg <n>, empty flips <n>`, and the first flush prints them:
+  writes without FBP change = single-buffered / front-buffer drawing (present on a vblank cadence instead); no writes
+  at all = the game's flip path does not reach `dc_hw_w32` (check the vblank handler / sceGsSwapDBuff mapping).
 - A third re-render of the same target in one frame can overwrite a buffer that is still waiting to be sampled.
 - Sampling the previously displayed buffer (previous frame) is unsupported. So are PSM reinterpretation of targets
   (for example a T8 view of CT32), Z-buffer sampling, and offscreen targets larger than 640x480.
@@ -366,9 +424,11 @@ stage's `converted/svr_index.tsv`.
 - Native leaves are verified with synthetic SVRs only (`pvrtest_inl`); the game has not booted far enough to load a
   texture. First in-game check: the report line's `pvn` counters (identified transfers, stub checks, `bad`, preload
   `fail`) and `miss` = 0.
-- Button prompt textures (class `btn`, never VQ): the 34 T8 and 2 CT32 ones are ARGB4444 (4-bit channels, mean
-  |diff| vs the PS2 display colours <= 6.5, max 16; glyph shapes exact). PAL8 would keep them exact at 1 B/texel but
-  needs a palette bank per CLUT (see the T8 note below).
+- Button prompt textures (class `btn`, never VQ): the 34 T8 ones are PAL8 (exact colours, 1 B/texel = the PS2 size;
+  baked 16-bit doubled `ui_key_00` 33,824 -> 65,696 B and kept 4236 / 4328 / 4712 larger than PS2); the 2 CT32 ones
+  are ARGB4444. Each PAL8 needs one of the four 256-entry palette banks while drawn (`ui_mainframe`: ui_key_00 +
+  ui_key_01 = 2 banks; PAL4 units fill from the top). In game: `pal full` must stay 0 (a full bank table leaves the
+  texture undrawn in release builds).
 - Live native-leaf VRAM (the GS copy of a texture still in GS memory) is not evictable: it is the only copy once the
   source buffer is reused, and the game never says it is done with it. It is freed when the game overwrites the GS
   blocks, so it is bounded by what the game keeps in GS memory (4 MiB minus frame buffers), x2 for T8 textures
@@ -376,10 +436,11 @@ stage's `converted/svr_index.tsv`.
   the preload fails (counted `fail`) and the texture is missing until re-uploaded. In game: watch `vram` / `park` /
   `reuse` / `drop` on the report line; a high `drop` with re-uploads more than one frame apart would argue for a
   longer park window (memory vs DMA trade, no behaviour change).
-- T8 textures that stay 16-bit (UI class below 40 dB, others below their gate) cost 2 B/texel in RAM and VRAM (the
-  PS2 asset is 1 B/texel). PAL8 would keep 1 B/texel but needs one of the 4 256-entry palette banks per distinct CLUT
-  in every frame; the build cannot guarantee that per frame (several entries are live at once), and a failed bank
-  would need a runtime colour bake. Revisit with in-game `pal_full` / bank-pressure counters.
+- T8 textures that stay 16-bit (below their class gate, in scopes that the RAM plan did not need to shrink, or below
+  the plan's floor) cost 2 B/texel in RAM and VRAM (PS2: 1 B/texel). PAL8 keeps 1 B/texel and is used for the 34
+  `btn` T8 prompts; for the rest it needs one of the four 256-entry palette banks per distinct CLUT in every frame,
+  which the build cannot guarantee (several entries are live at once), and a failed bank would need a runtime colour
+  bake. Revisit with the in-game `pal full` counter.
 - The DMA preload of native-leaf textures waits for completion (source may be reused). Real-hardware DMA vs store
   queue throughput decides whether DMA is worth it there.
 - PS2 mipmaps (11 df 0x61 files) are covered but not used: the backend samples level 0. PVR mipmaps need square

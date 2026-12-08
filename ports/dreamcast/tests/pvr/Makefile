@@ -7,6 +7,10 @@
 #   pvrtest_pressure.elf same + 24 KiB texture budget (LRU eviction / re-upload every frame) + CLUT copies
 #   pvrtest_dev.elf      GS_PVR_DEV_CONVERT + GS_PVR_VERIFY: every record compared with the runtime converter output
 #   pvrtest_conv.elf     GS_PVR_DEV_CONVERT without pack: the old runtime conversion (baseline measurements)
+#   pvrtest_flush.elf    release backend with a 48-entry TA pool of 8-entry chunks and a 1-scene table: every frame
+#                        of the test scene is submitted in several mid-frame batches (batch_flush on both limits),
+#                        strips cross pool chunks; no benchmarks. Same check.py probes:
+#   OUT=build-pvr/run_flush WALL=60 TMO=100 tools/run_flycast.sh build-pvr/pvrtest_flush.elf 300 'PVRTEST: never'
 #   pvrtest_inl.elf      native leaves (PVN1): synthetic SVRs (mk_leaves.py) uploaded from the original bytes (pack),
 #                        from native leaves, and from an overwritten staging copy, then released by GS overwrites,
 #                        reloaded, re-uploaded in place and swapped (VRAM back to baseline, reuse without loads);
@@ -22,12 +26,16 @@ UNP  := $(ROOT)/assets/extracted/oneps2/unpacked
 SVR_FILES := $(wildcard $(UNP)/0011_ui_bootmenu_ps2.sncp/ui_bootmsg.svr) \
              $(wildcard $(UNP)/0002_sonic_icon.gif/ui_caution_window.one.d/ui_caution_txt.svr)
 HAVE_SVR := $(if $(SVR_FILES),1,)
-CFLAGS := $(KOS_CFLAGS) -Wall -Wextra -Wno-unused-parameter -I$(ROOT)/src/pvr -I$(ROOT)/src/platform -I$(B) $(if $(HAVE_SVR),-DHAVE_SVR)
+# PVRSRC: backend sources (and headers) under test; WIP copies: make PVRSRC=$(ROOT)/build-pvr/wip B=<own output dir>
+# (src/pvr holds tested states only)
+PVRSRC ?= $(ROOT)/src/pvr
+CFLAGS := $(KOS_CFLAGS) -Wall -Wextra -Wno-unused-parameter -I$(PVRSRC) -I$(ROOT)/src/pvr -I$(ROOT)/src/platform -I$(B) $(if $(HAVE_SVR),-DHAVE_SVR)
 PVRTEX := python3 -I $(ROOT)/assets/tools/pvrtex/pvrtex.py
 DEV  := -DGS_PVR_DEV_CONVERT
 SVRH := $(if $(HAVE_SVR),$(B)/svr_data.h)
 
-all: $(B)/pvrtest.elf $(B)/pvrtest_pressure.elf $(B)/pvrtest_dev.elf $(B)/pvrtest_conv.elf $(B)/pvrtest_inl.elf
+all: $(B)/pvrtest.elf $(B)/pvrtest_pressure.elf $(B)/pvrtest_dev.elf $(B)/pvrtest_conv.elf $(B)/pvrtest_inl.elf $(B)/pvrtest_flush.elf \
+     $(B)/pvrtest_adc.elf $(B)/pvrtest_adc_ref.elf $(B)/pvrtest_adc_c8.elf
 
 $(B)/svr_data.h: $(ROOT)/tests/pvr/mk_svr.py $(SVR_FILES)
 	@mkdir -p $(B)
@@ -46,25 +54,30 @@ $(B)/obj/pack.o: $(B)/pvrtex_test.bin
 	kos-cc -c $(B)/obj/pack.S -o $@
 
 # ---- objects: backend in three configurations, test in four
-$(B)/obj/rel/%.o: $(ROOT)/src/pvr/%.c
+$(B)/obj/rel/%.o: $(PVRSRC)/%.c
 	@mkdir -p $(dir $@)
 	kos-cc $(CFLAGS) -MMD -c $< -o $@
-$(B)/obj/dev/%.o: $(ROOT)/src/pvr/%.c
+$(B)/obj/dev/%.o: $(PVRSRC)/%.c
 	@mkdir -p $(dir $@)
 	kos-cc $(CFLAGS) $(DEV) -DGS_PVR_VERIFY -MMD -c $< -o $@
-$(B)/obj/conv/%.o: $(ROOT)/src/pvr/%.c
+$(B)/obj/conv/%.o: $(PVRSRC)/%.c
 	@mkdir -p $(dir $@)
 	kos-cc $(CFLAGS) $(DEV) -MMD -c $< -o $@
+FLUSH := -DTA_CHUNK_SHIFT=3 -DTA_POOL_ENTRIES=48 -DSCN_MAX=1
+$(B)/obj/flush/%.o: $(PVRSRC)/%.c $(ROOT)/tests/pvr/Makefile
+	@mkdir -p $(dir $@)
+	kos-cc $(CFLAGS) $(FLUSH) -MMD -c $< -o $@
 $(B)/obj/dma.o: $(ROOT)/src/dma/dc_dma.c
 	@mkdir -p $(dir $@)
 	kos-cc $(CFLAGS) -MMD -c $< -o $@
-$(B)/obj/t_%.o: $(ROOT)/tests/pvr/pvrtest.c $(ROOT)/tests/pvr/testtex.h $(SVRH)
+$(B)/obj/t_%.o: $(ROOT)/tests/pvr/pvrtest.c $(ROOT)/tests/pvr/testtex.h $(SVRH) $(ROOT)/tests/pvr/Makefile
 	@mkdir -p $(dir $@)
 	kos-cc $(CFLAGS) $(TFLAGS_$*) -MMD -c $< -o $@
 TFLAGS_rel      := -DPVRTEST_PACK
 TFLAGS_pressure := -DPVRTEST_PACK -DPVRTEST_PRESSURE=24576 -DPVRTEST_PALS
 TFLAGS_dev      := -DPVRTEST_PACK -DPVRTEST_PRESSURE=24576 -DPVRTEST_PALS
 TFLAGS_conv     :=
+TFLAGS_flush    := -DPVRTEST_PACK -DPVRTEST_NOBENCH $(FLUSH)
 
 $(B)/pvrtest.elf: $(B)/obj/t_rel.o $(B)/obj/rel/gs_pvr.o $(B)/obj/rel/pvr_ta.o $(B)/obj/dma.o $(B)/obj/pack.o
 	kos-cc -o $@ $^ -lm
@@ -73,6 +86,33 @@ $(B)/pvrtest_pressure.elf: $(B)/obj/t_pressure.o $(B)/obj/rel/gs_pvr.o $(B)/obj/
 $(B)/pvrtest_dev.elf: $(B)/obj/t_dev.o $(B)/obj/dev/gs_pvr.o $(B)/obj/rel/pvr_ta.o $(B)/obj/dma.o $(B)/obj/pack.o
 	kos-cc -o $@ $^ -lm
 $(B)/pvrtest_conv.elf: $(B)/obj/t_conv.o $(B)/obj/conv/gs_pvr.o $(B)/obj/rel/pvr_ta.o $(B)/obj/dma.o
+	kos-cc -o $@ $^ -lm
+$(B)/pvrtest_flush.elf: $(B)/obj/t_flush.o $(B)/obj/flush/gs_pvr.o $(B)/obj/flush/pvr_ta.o $(B)/obj/dma.o $(B)/obj/pack.o
+	kos-cc -o $@ $^ -lm
+
+# ---- ADC equivalence (pvrtest_adc.c): every build prints the same PVRADC lines (TA list hashes per frame)
+#   for v in adc adc_ref adc_c8; do OUT=build-pvr/run_$v WALL=60 TMO=100 tools/run_flycast.sh build-pvr/pvrtest_$v.elf 200 'PVRADC: done'; done
+#   grep -h '^PVRADC: frame' build-pvr/run_adc*/serial.txt | sort | uniq -c   (each line 3 times)
+ADCFL_adc    := $(DEV)
+ADCFL_adcref := $(DEV) -DGS_PVR_FAST=0
+ADCFL_adcc8  := $(DEV) -DTA_CHUNK_SHIFT=3
+$(B)/obj/adc/%.o: $(PVRSRC)/%.c $(ROOT)/tests/pvr/Makefile
+	@mkdir -p $(dir $@)
+	kos-cc $(CFLAGS) $(ADCFL_adc) -MMD -c $< -o $@
+$(B)/obj/adcref/%.o: $(PVRSRC)/%.c $(ROOT)/tests/pvr/Makefile
+	@mkdir -p $(dir $@)
+	kos-cc $(CFLAGS) $(ADCFL_adcref) -MMD -c $< -o $@
+$(B)/obj/adcc8/%.o: $(PVRSRC)/%.c $(ROOT)/tests/pvr/Makefile
+	@mkdir -p $(dir $@)
+	kos-cc $(CFLAGS) $(ADCFL_adcc8) -MMD -c $< -o $@
+$(B)/obj/t_adc%.o: $(ROOT)/tests/pvr/pvrtest_adc.c $(ROOT)/tests/pvr/Makefile
+	@mkdir -p $(dir $@)
+	kos-cc $(CFLAGS) $(ADCFL_adc$*) -MMD -c $< -o $@
+$(B)/pvrtest_adc.elf: $(B)/obj/t_adc.o $(B)/obj/adc/gs_pvr.o $(B)/obj/adc/pvr_ta.o $(B)/obj/dma.o
+	kos-cc -o $@ $^ -lm
+$(B)/pvrtest_adc_ref.elf: $(B)/obj/t_adcref.o $(B)/obj/adcref/gs_pvr.o $(B)/obj/adc/pvr_ta.o $(B)/obj/dma.o
+	kos-cc -o $@ $^ -lm
+$(B)/pvrtest_adc_c8.elf: $(B)/obj/t_adcc8.o $(B)/obj/adcc8/gs_pvr.o $(B)/obj/adcc8/pvr_ta.o $(B)/obj/dma.o
 	kos-cc -o $@ $^ -lm
 
 # ---- native leaves
@@ -92,5 +132,6 @@ $(B)/pvrtest_inl.elf: $(B)/obj/t_inl.o $(B)/obj/rel/gs_pvr.o $(B)/obj/rel/pvr_ta
 clean:
 	rm -rf $(B)/obj $(B)/pvrtest*.elf $(B)/svr_data.h $(B)/dump_xfers $(B)/test_xfers.bin $(B)/pvrtex_test.bin $(B)/inl
 
+$(B)/obj/%.d: ;   # dependency files are only read (no implicit rule may try to "remake" them)
 -include $(wildcard $(B)/obj/*.d $(B)/obj/*/*.d)
 .PHONY: all clean

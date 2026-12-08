@@ -126,6 +126,74 @@ a653623f 18 pairs 1.3 us, beae1fa7 13 pairs 0.8 us; PS2 VU1: 0.04-0.2 us). Chunk
 the used VF registers; loops crossing chunk boundaries, e.g. bbc4a904 at 487 ns/pair). The translated VU1 path alone
 cannot carry gameplay vertex rates: transform-heavy programs need a native SH-4/PVR path (see open issues).
 
+## Mesh corpus (real game meshes, tests/vu1/mesh_corpus.py, 2026-12-08)
+How the game draws Ninja (.sno, "NS" Ninja Next) models, from the files and the code:
+- Meshes are PREBUILT VIF1 packets in the .sno, sent by DMA REF; nothing is built per vertex at run time. NSOB
+  vertex list = {flags, qwc, packet, nmtx, mtxpal}; each mesh set {center, radius, node, mtx, mat, vtx, prim}. Batch =
+  STCYCL 4/4, UNPACK V4-32 to 0x200 / 0x000 alternately (header {nvert, 0, 0, nvert*208}, GIF tag NLOOP nvert EOP PRE
+  NREG 3 ST/RGBAQ/XYZF2, then 3 qw per vertex: pos+weight, normal, uv + bone refs), MSCNT. Prelit terrain: STCYCL 3/1,
+  V3-32 pos +0x202, V4-8 colour +0x203, V2-32 uv +0x204. Material texture = NSTL index (material word 23 >> 16).
+- Program: state D_0089C934 = 0; skinned func_00522F20 k = (flags&3)<<11 | (flags&0x70)<<1, rigid func_00523060
+  k = (flags&3)<<11 | (flags&8)<<28; k -> D_0076A2B0 / D_0076AF30 -> microcode id -> func_00536110 packet (MPG to micro
+  0). Library unit 11 (4 chunks) sits at micro 1024 from PX_Initialize (packet 0x702700) and serves the clipper (JALR).
+- Constants before BASE 0 / OFFSET 0x200 / MSCAL 0 (the init run XGKICKs the PRMODE A+D at 0x1F8): bones 0x180+4i,
+  material 0x1F0-0x1F4, guard band 0x1FA/0x1FB (SLUS 0x76BA10), MVP 0x1FC-0x1FF (VU columns), viewport 0x2DA/0x2DB,
+  fog 0xDA-0xDC (func_00536BF0), light directions 0x3F8, light colours 0x3FC. Skinned/rigid/prelit programs read the same layout.
+
+Corpus = 6 models from 4 AFS families: sonic.sno (0735 sonic_always), chse_m.sno + goalring.sno (3156), stg121_o_A09
+(3307), stg033_b_S01 (3026), stg174_o_S01 (3657): 114 mesh sets, 33,197 vertices, 1,868 batches, 6 programs. Camera per
+model from its bounding sphere (pitch 0.25, 2.6 r, fov 55, 640x448), identity bones (bind pose), rigid meshes placed by
+their node's inverse bind matrix, one directional light. Format VMC1 (`tests/vu1/vmc.h`): per mesh the library / program /
+constant / mesh VIF1 streams, chunk key, k, flags, nvert, nbatch, texture name + NSTL index, PRMODE and the word offsets of
+the MVP and PRMODE in the constant stream (patch them for another camera / no texture).
+```
+python3 tests/vu1/mesh_corpus.py build-vu1/meshes/corpus.vmc --json build-vu1/meshes/corpus.json \
+  0735_sonic_always.one/sonic_always.one.d/sonic_model.one.d/sonic_model_default.one.d/sonic.sno \
+  3156_stage_model.one/enemy_stage061.one.d/archive.one.d/model.one.d/chse_m.sno \
+  3156_stage_model.one/gimmick_stage061.one.d/archive.one.d/model.one.d/goalring.sno \
+  3307_stage_model_02.one/stage_model_02.one.d/stg121_o_A09.sno 3026_stage_model.one/stage_model.one.d/stg033_b_S01.sno \
+  3657_stage_model.one/stage_model.one.d/stg174_o_S01.sno          # paths under assets/extracted/oneps2/unpacked
+```
+Loader (`tests/vu1/vmc.c`, test only): `vmc_open(&v, blob, size)`; `vmc_kick(&v, i, VMC_PATH_VIF)` sends the library (once),
+the program (when it changes), the constants and the mesh through `dc_vu1_vifcode`; the translated program XGKICKs to
+`dc_gif_stream` (-> `dc_gs_gif_stream`). `VMC_PATH_DMA` (-DVMC_DMA) builds a REF chain for the dc_ps2hw.c D1 walker.
+The GS context is the caller's: PRMODECONT 0, TEST ZTE GEQUAL, Z24, XYOFFSET 2048-320 / 2048-224; TEX0 is not in the stream.
+
+Checks (`tools/memguard.sh 3000 make -f tests/vu1/Makefile -j2 mesh` = corpus, meshrun, poison run, PNGs; SH-4 viewer:
+`make -f tests/vu1/sh4.mk meshview`, run lines in sh4.mk):
+- Host `build-vu1/meshrun corpus.vmc [-g gif.bin] [-p] [-v] [-m mesh]` (reference interpreter vs translation before every MSCAL /
+  MSCNT, all state + GIF): 1,982 runs, 0 mismatches, 0 dispatch misses, 0 unknown MPG, 33,197 GIF vertices = corpus.
+  The programs' software pipelines read up to 3 qwords past the last vertex (LQ/LQI/ILW prefetch, 11,184 reads);
+  `-p` fills them with garbage (0x7F7F03FF) and the GIF output stays byte-identical: discarded. No other uninitialised read.
+- `tests/vu1/gif_raster.py` (host Z-buffered Gouraud raster of gif.bin): Sonic T-pose, chaser robot parts, goal ring
+  disc, snow-stage structure (snw_* textures), terrain pieces, all recognisable (build-vu1/meshes/png).
+- SH-4 `meshview_<n>.elf` (sh4.mk `meshview`; src/pvr rel + O2 VU objects + corpus): GIF FNV hash of every mesh equals the
+  host translation (`tests/vu1/meshcheck.py gif.bin serial.txt`: 114/114). Flycast screenshots build-vu1/run_mesh0/last.png
+  (Sonic, 18 meshes) and run_mesh3/last.png (stg121_o_A09) match the host raster.
+
+Per model on flycast (flycast ns, RAM32, framebuffer emulation; kick = constants + mesh through VIF/VU1, GIF counted
+only, min of 3; `meshcheck.py --md`; per-mesh lines in build-vu1/run_mesh0/serial.txt). VU cycles = reference interpreter
+with stalls (PS2 VU1 at 294.912 MHz):
+
+| model | meshes | vertices | batches | program | VU cyc/v | kick ms | flycast ns/v | chunk calls | dispatch miss |
+|---|---|---|---|---|---|---|---|---|---|
+| sonic.sno | 18 | 5,893 | 397 | 51e3322a 3c86d23c (skinned) | 82.9 | 58.9 | 9,989 | 415 | 0 |
+| chse_m.sno | 24 | 1,175 | 153 | 41493c4e (skinned) | 48.6 | 13.2 | 11,200 | 177 | 0 |
+| goalring.sno | 3 | 348 | 32 | 5914e443 (rigid) | 47.5 | 3.4 | 9,675 | 35 | 0 |
+| stg121_o_A09.sno | 8 | 2,928 | 232 | c7a466da (rigid prelit) | 43.8 | 24.0 | 8,187 | 240 | 0 |
+| stg033_b_S01.sno | 2 | 256 | 32 | d8dd38e2 (terrain) | 44.0 | 2.4 | 9,210 | 34 | 0 |
+| stg174_o_S01.sno | 59 | 22,597 | 1,022 | d8dd38e2 (terrain) | 42.1 | 172.6 | 7,638 | 1,081 | 0 |
+| all | 114 | 33,197 | 1,868 | 6 | 49.8 | 274.4 | 8,265 | 1,982 | 0 |
+
+- Chunk calls = batches + 1 per mesh: every run is one chunk call (no chunk-boundary crossings, no misses).
+- Full path per frame (VU1 + GS -> PVR conversion, flycast): Sonic 5,893 v 69.8 ms (11.8 us/v), stg121 2,928 v 28.2 ms
+  (9.6 us/v); flip < 0.1 ms; PVR render 6.8-9.3 ms. The VU1 translation is ~85% of it: at 10-12 us per vertex (VU1 +
+  GS) a 30 fps frame (33 ms) holds ~3,000 vertices before any game logic; Sonic alone takes 2 frames.
+- Hot set (`vu1_hot.py` on the meshview serial): executed 6 sections 58,028 B; loaded (+ library unit 11, 4 chunks,
+  never called here: no mesh crossed the guard band) 10 sections 85,828 B of 2,617,140 B -> build-vu1/meshes/vu1_keep_loaded.txt
+  (coldsplit `--keep`; the library must stay resident: the clipper runs whenever a mesh crosses the guard band). Run context:
+  main thread, imask 0, no IRQ (pageable).
+
 ## Size
 - b5 -> b6: +380 KB in the lead build. Cause: the static entry labels (correctness: MSCNT E+2, BAL/JALR returns, JR
   targets, fall-through; b5 translation in vu1bench: 15 of 364 cases abort on dispatch miss) multiplied by a code-shape
@@ -146,7 +214,7 @@ cannot carry gameplay vertex rates: transform-heavy programs need a native SH-4/
   kicking thread. The only hard-coded VIF1 kick in the game (sw D1_TADR 0x5377A0, sw D1_CHCR 0x537828, func_00537650) is
   in neither the masked set nor the interrupt-handler closure of tests/mem/pinned.py, so a page fault there can block.
   The pager restores the faulting context's FPSCR (VU RZ+DN mode survives a page-in).
-- Measure before pinning: build-vu1/vu1use.patch (dc_vu1.c/h) prints `VU1MPG vu1c_<key>` at each program's first upload
+- Measure before pinning: dc_vu1.c (vu1use.patch, in the tree) prints `VU1MPG vu1c_<key>` at each program's first upload
   (`VU1MPG unknown key` = upload without a translation), `VU1USE vu1c_<key>` at its first dispatch, and one `VU1CTX` line
   per distinct run context (thread, SR.IMASK, IRQ); tests build with `-DDC_VU1_NO_TRACE`.
   `python3 tests/vu1/vu1_hot.py --loaded --keep build/vu1/hot.txt build/run/serial.txt ...` turns the farthest runs

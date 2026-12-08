@@ -202,6 +202,23 @@ Flycast caveats:
      after the heap, because the heap's alignment slack and free-list fragments count as free memory but cannot
      hold 1 MiB: "cold: no memory for 16 frames", then a fault in .cold at field 196.
 
+  6. **htop guard vs KOS heap growth (b10 RAM32 boot, 2026-12-08).** That boot reported `STACK GUARD BREACHED:
+     htop [8de30010,8dff0000) … untouched 4, bottom intrusion 196600 bytes FOREIGN WRITE`. It was a false alarm:
+     - The word at 8de30004 is a malloc chunk header, 0x00030009: a 192 KiB KOS block directly after the PS2 heap
+       (phys end 8de30000).
+     - The 4 untouched bytes are the next chunk's prev_size, and the word at 8de6000c is the new top chunk's size.
+     - KOS mm_sbrk grows the heap up to the main stack bottom, so htop is KOS heap territory.
+
+     `src/mem/htop_guard.patch` (dc_stackguard.c, lead-owned) checks only [current brk, main stack). It prints the
+     PS2 heap's last word through `dc_vm_phys`: in the boot, 01f2fffc → phys 0de2fffc, below brk 8de31000.
+     - `tests/mem/htoptest`: 6/6 pass.
+     - `htoptest_old` (tree guard) reproduces the b10 numbers exactly: bottom intrusion 196600, untouched 4.
+     - Boot `build-mem/run_htop_boot` (b5 game + b10 platform + patch): brk grows 8de31000 → 8de81000 with no
+       breach. The same pc = 0x10 fault follows, with the same trace and registers. The main stack has 21,340
+       bytes untouched.
+
+     The htop region is not the cause of pc = 0x10.
+
 - **Next stop after TEMP (runs 4/5, deterministic, 0 evictions so not paging).** In MAutoSave, at field 750 / 924:
   `rts` to 0x00000010 (pc = pr = 0x10), `[kernel]` thread.
   - Just before it: `ps2k: sceSifSetDma(2 desc) src 01409e60 dest 00146280 size 0x30000 / 0x2ec80: no IOP
@@ -212,6 +229,9 @@ Flycast caveats:
   - Reading: a saved PR on the native stack was overwritten. The likely cause is a formatted string longer than
     on PS2, from the undelivered IOP transfer or a reply it feeds.
   - Owner: the SIF DMA / mcserv (VMU) side. It is outside the memory-fit area.
+  - Root cause (VMU/mc agent, proven by write watch): translated func_004FDCE0 stores 0x10 into its own incoming
+    stack-arg slot. Its decomp caller FC550 declares one argument, so that slot is FC550's saved PR (0x8dfff694).
+    Fix: volatile stack parameters in mips2c (a patch to the lead). It is not the heap layout.
 
 ## 7. FULLMMU-only NULL read: root cause (2026-12-08, build-snap 93fa61db)
 

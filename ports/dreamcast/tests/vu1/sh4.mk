@@ -67,5 +67,38 @@ $(S)/blob.o: $(B)/bench.bin
 $(S)/vu1bench_%.elf: $(S)/vu1bench.o $(S)/dc_vu1.o $(S)/blob.o $(foreach g,$(GEN),$(S)/%/$(g).o)
 	kos-cc -o $@ $(filter %.o,$^) -lm
 
-.PHONY: all
+# ---- real-mesh viewer (docs/VU1.md "Mesh corpus"): corpus -> VIF1 -> translated VU1 (O2 objects) -> src/pvr
+#   python3 tests/vu1/mesh_corpus.py $(B)/meshes/corpus.vmc --json $(B)/meshes/corpus.json <models...>   (docs/VU1.md)
+#   . ./env.sh && tools/memguard.sh 3000 make -f tests/vu1/sh4.mk -j2 meshview
+#   OUT=$(B)/run_mesh RAM32=1 WALL=150 TMO=180 tools/run_flycast.sh $(B)/sh4/meshview_0.elf 1500 'MESHVIEW: ready'
+#   python3 tests/vu1/meshcheck.py $(B)/meshes/gif.bin $(B)/run_mesh/serial.txt    (SH-4 GIF hashes == host translation)
+# meshview_<n>.elf renders corpus model n; dc_vu1.c is built with its trace lines (VU1MPG/VU1USE/VU1CTX for vu1_hot.py).
+MV      := $(S)/mv
+MVCFL    = $(KOS_CFLAGS) -g0 -O2 -Isrc/pvr -Isrc/platform -Itests/vu1
+MV_MODELS ?= 0 3
+meshview: $(foreach n,$(MV_MODELS),$(S)/meshview_$(n).elf)
+$(MV)/pvr_%.o: src/pvr/%.c
+	@mkdir -p $(MV)
+	kos-cc $(MVCFL) -c $< -o $@
+$(MV)/dma.o: src/dma/dc_dma.c
+	@mkdir -p $(MV)
+	kos-cc $(MVCFL) -c $< -o $@
+$(MV)/dc_vu1_trace.o: src/platform/dc_vu1.c src/platform/dc_vu1.h src/platform/dc_vumem.h
+	@mkdir -p $(MV)
+	kos-cc $(MVCFL) -c $< -o $@
+$(MV)/vmc.o: tests/vu1/vmc.c tests/vu1/vmc.h src/platform/dc_vu1.h
+	@mkdir -p $(MV)
+	kos-cc $(MVCFL) -c $< -o $@
+$(MV)/meshview_%.o: tests/vu1/meshview.c tests/vu1/vmc.h src/platform/dc_vu1.h
+	@mkdir -p $(MV)
+	kos-cc $(MVCFL) -DMV_MODEL=$* -c $< -o $@
+$(MV)/corpus.o: $(B)/meshes/corpus.vmc
+	@mkdir -p $(MV)
+	printf '\t.section .data\n\t.balign 32\n\t.global _mv_corpus, _mv_corpus_end\n_mv_corpus:\n\t.incbin "%s"\n_mv_corpus_end:\n' $< > $(MV)/corpus.S
+	kos-cc -c $(MV)/corpus.S -o $@
+$(S)/meshview_%.elf: $(MV)/meshview_%.o $(MV)/vmc.o $(MV)/dc_vu1_trace.o $(MV)/corpus.o $(MV)/pvr_gs_pvr.o $(MV)/pvr_pvr_ta.o $(MV)/dma.o \
+                     $(foreach g,$(GEN),$(S)/O2/$(g).o)
+	kos-cc -o $@ $^ -lm
+
+.PHONY: all meshview
 .SECONDARY:

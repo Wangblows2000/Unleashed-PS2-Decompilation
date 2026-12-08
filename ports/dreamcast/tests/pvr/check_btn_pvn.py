@@ -8,8 +8,8 @@ ASSETS: the real assets dir (converted/buttons, converted/svr_index.tsv, extract
    - svr_id of an ORIGINAL PS2-prompt texture = FAIL (substitution missed before the PVN1 conversion);
    - svr_id of a substituted texture: the leaf must equal pvrtex.leaf_svr(substituted, class 'btn') rebuilt here (so
      records, stub check and svr_id come from the substituted pixels), its stub check must verify, it must hold no VQ
-     record, and its decoded level 0 must equal the substituted SVR's pixels in the PVR form (PAL4: ARGB8888 CLUT,
-     exact; T8 / CT32: 16-bit colour by alpha content, exact to that format). .fco rows: leaf == substitute.
+     record, and its decoded level 0 must equal the substituted SVR's pixels in the PVR form (T4 / T8: PAL4 / PAL8 with
+     an ARGB8888 CLUT, exact; CT32: 16-bit colour by alpha content, exact to that format). .fco rows: leaf == substitute.
    Map rows whose leaf is not stored (Japanese / FR / DE / IT / ES entries alias English) are rebuilt here instead.
 2. Runs tests/buttons/check_buttons.py unchanged, with svrio.rgba answering the PVN1-decoded pixels: the DC texture =
    the leaf from the AFS, the PS2 texture = its own PVN1 form (same class), so "pixels changed outside prompts" compares
@@ -34,7 +34,7 @@ def pvr_form(b):
     if t.bits:
         p = t.pal.astype(np.uint32); argb = (a8(p[:, 3]) << 24) | (p[:, 0] << 16) | (p[:, 1] << 8) | p[:, 2]
         px = argb[t.idx]
-        if t.bits == 4: return pvn_decode.argb_rgba(px)
+        return pvn_decode.argb_rgba(px)          # T4 -> PAL4, T8 -> PAL8 (class 'btn'): ARGB8888 CLUT, exact
     else:
         c = t.rgba.astype(np.uint32); px = (a8(c[..., 3]) << 24) | (c[..., 0] << 16) | (c[..., 1] << 8) | c[..., 2]
     al = px >> 24
@@ -94,11 +94,11 @@ def main(a):
         stats.append((dd.max(), dd.mean(), r['name'], [hex(x[5]) for x in recs if x[0] == pvrtex.K_TEX][0]))
         DEC[hashlib.sha1(S[k]).hexdigest()] = img
     print('PVN1 prompt textures: %d/%d decode exactly to the substitute in PVR form (no VQ); vs PS2 display RGBA: '
-          'mean |diff| %.2f, max %d (format quantisation: PAL4 = ARGB8888 CLUT, 16-bit = 1555/565/4444)' %
+          'mean |diff| %.2f, max %d (format quantisation: PAL4/PAL8 = ARGB8888 CLUT, 16-bit = 1555/565/4444)' %
           (exact, len(stats), np.mean([s[1] for s in stats]), max(s[0] for s in stats)))
     fm = {}
     for s in stats: fm[s[3]] = fm.get(s[3], 0) + 1
-    print('  formats:', {('PAL4' if v == hex(pvrtex.F_PAL4) else 'ARGB4444' if v == hex(pvrtex.F_ARGB4444) else 'ARGB1555'
+    print('  formats:', {('PAL4' if v == hex(pvrtex.F_PAL4) else 'PAL8' if v == hex(pvrtex.F_PAL8) else 'ARGB4444' if v == hex(pvrtex.F_ARGB4444) else 'ARGB1555'
           if v == hex(pvrtex.F_ARGB1555) else 'RGB565' if v == hex(pvrtex.F_RGB565) else v): c for v, c in fm.items()})
     for s in sorted(stats, key=lambda s: -s[1])[:3]: print('  largest mean |diff|: %s %s mean %.2f max %d' % (s[2], s[3], s[1], s[0]))
     # 2. check_buttons on the decoded pixels

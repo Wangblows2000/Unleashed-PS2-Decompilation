@@ -404,6 +404,7 @@ int main(int argc, char **argv) {
     display_init();
     upload_textures();
     printf("PVRTEST: start, PVR VRAM free %lu\n", (unsigned long)pvr_mem_available());
+#ifndef PVRTEST_NOBENCH
     calibrate();
     microbench(4000);
     microbench(12000);
@@ -412,6 +413,7 @@ int main(int argc, char **argv) {
     tagbench();
     for (bench_kind = 1; bench_kind <= 4; bench_kind++) { printf("PVRTEST: kind %d\n", bench_kind); bench(6000, TA_SUBMIT_DMA, 8); }
     bench_kind = 0;
+#endif
     ta_mode = TA_SUBMIT_DMA;
 #ifdef PVRTEST_PRESSURE
     gs_pvr_set_tex_budget(PVRTEST_PRESSURE);   /* converted-texture cap below the scene's 40960 B: LRU eviction every frame */

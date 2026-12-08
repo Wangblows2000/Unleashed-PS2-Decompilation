@@ -49,7 +49,7 @@ def main():
     vq = os.path.join(od, 'vq'); os.makedirs(vq, exist_ok=True)
     pvrtex._hashlib(od)
     rng = np.random.default_rng(7)
-    # (svr, class, embedded): world T8 -> VQ when it reaches the gate, ui T8 -> exact 16-bit colour
+    # (svr, class, embedded): world T8 -> VQ when it reaches the gate, ui T8 -> exact 16-bit colour, btn T8 -> PAL8
     tex = [(mk('t8_128x64', 9, 0x6C, 128, 64, rng), 'world', 0),
            (mk('t8_ui_128x64', 9, 0x6C, 128, 64, rng, False), 'ui', 0),
            (mk('t4_128x128', 9, 0x68, 128, 128, rng), 'world', 0),
@@ -59,7 +59,8 @@ def main():
            (mk('t8_mip_64x64', 9, 0x6D, 64, 64, rng), 'world', 0),
            (mk('ct16_512_band', 8, 0x60, 512, 512, rng), 'world', 0),
            (mk('nep_t4_64x64', 9, 0x68, 64, 64, rng), 'fx', 1),
-           (mk('nep_t8_64x64', 9, 0x6C, 64, 64, rng), 'fx', 1)]
+           (mk('nep_t8_64x64', 9, 0x6C, 64, 64, rng), 'fx', 1),
+           (mk('t8_btn_128x64', 9, 0x6C, 128, 64, rng, False), 'btn', 0)]
     blob, rows, pk = bytearray(), [], pvrtex.Pack(os.path.join(od, 'inl_pack.data.tmp'))
     def put(b):
         blob.extend(b'\0' * (-len(blob) % 32)); o = len(blob); blob.extend(b); return o
@@ -77,7 +78,7 @@ def main():
     for (name, b), cls, emb in tex:
         offs = []
         xf = pvrtex.svr_transfers(b, offs)
-        recs, notes = pvrtex.convert_transfers(xf, vq, pvrtex.VQ_GATE[cls])
+        recs, notes = pvrtex.convert_transfers(xf, *pvrtex.vq_args(b, vq, cls), t8_pal=cls == 'btn')
         for r in recs: pk.add(*r)
         pf, df, w, h, o, ln = pvrtex.svr.header(b)
         if emb:   # texture chunk k of the shared .nep: payload = chunk data + o, in the original and in the leaf

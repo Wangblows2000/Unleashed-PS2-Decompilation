@@ -251,5 +251,190 @@ gsrc = open(gamelink.__file__).read()
 check('gamelink hw/ti paths are per unit (rel + instance)', not re.search(r"OUT, '(?:hw|ti)', os\.path\.basename", gsrc)
       and len(re.findall(r"OUT, '(?:hw|ti)', rel \+ tag", gsrc)) == 3)
 
+# --- 11. MIPS2C_CMP32: compares on registers proven sign-extended on every path are emitted 32-bit (forward dataflow
+# over delay slots, likely annulment, delay-slot labels, calls); anything else keeps the 64-bit compare ---
+ASMC = """#include "common.h"
+extern "C" void ext_i(void);
+extern "C" void ext_w(void);
+extern "C" asm void t_cmp32(void) {
+    addiu sp, sp, -0x30
+    sd s0, 0x10(sp)
+    sd ra, 0x20(sp)
+    lw s0, 0x0(a0)
+    ld t0, 0x8(a0)
+    beqz s0, L0010A001
+    nop
+    beqz t0, L0010A001
+    nop
+    slt v1, s0, a1
+    sltu v1, a2, a3
+    sltiu v1, a1, -0x1
+    slti v1, t0, 0x5
+    bgezl a1, L0010A002
+    ld a2, 0x10(a0)
+    bnez a2, L0010A003
+    nop
+  L0010A002:
+    bnez a2, L0010A003
+    nop
+    jal ext_w
+    nop
+    bnez v0, L0010A003
+    nop
+    jal ext_i
+    nop
+    movz a3, s0, v0
+    movn a3, s0, t0
+  L0010A003:
+    bne s0, a1, L0010A001
+    nop
+  L0010A001:
+    ld s0, 0x10(sp)
+    ld ra, 0x20(sp)
+    jr ra
+    addiu sp, sp, 0x30
+}
+"""
+tmp = tempfile.mkdtemp()
+try:
+    src = os.path.join(tmp, 't_cmp32_00100200.cpp'); dst = os.path.join(tmp, 'outc.cpp'); dst0 = os.path.join(tmp, 'outc0.cpp')
+    open(src, 'w').write(ASMC)
+    mips2c.FUNCS = set(); mips2c.MASKS.clear(); mips2c.WIDE.clear(); mips2c.WRET.clear()
+    mips2c.MASKS.update({'ext_i': (0, 0, 0), 'ext_w': (0, 0, 0)}); mips2c.WRET.add('ext_w')
+    mips2c.translate_file(src, dst); out = open(dst).read()
+    lines = out.splitlines()
+    has = lambda t: any(t in l for l in lines)
+    check('cmp32: lw-defined s0 compared 32-bit (later ld restore in the epilogue does not count)', has('int bc = ((u32)r_s0 == 0);'), [l for l in lines if 'bc =' in l])
+    check('cmp32: ld-defined t0 keeps the 64-bit compare', has('int bc = (r_t0 == 0);'))
+    check('cmp32: slt / sltu / sltiu on proven registers', has('r_v1 = (s32)r_s0 < (s32)r_a1;') and has('r_v1 = (u32)r_a2 < (u32)r_a3;') and has('r_v1 = (u32)r_a1 < 4294967295u;'))
+    check('cmp32: slti on an ld result stays 64-bit', has('r_v1 = (s64)r_t0 < (s64)5;'))
+    check('cmp32: likely branch: annulled ld leaves a2 proven on the fall-through', has('int bc = ((u32)r_a2 != 0);'))
+    check('cmp32: likely branch: taken path (ld a2) keeps the 64-bit compare at the join', has('int bc = (r_a2 != 0);'))
+    check('cmp32: v0 of a 64-bit-return (WRET) callee keeps the 64-bit compare', has('int bc = (r_v0 != 0);'))
+    check('cmp32: movz on the v0 of a 32-bit callee is 32-bit, movn on an ld result 64-bit',
+          has('if ((u32)r_v0 == 0) r_a3 = r_s0;') and has('if (r_t0 != 0) r_a3 = r_s0;'))
+    check('cmp32: bne of two proven registers', has('int bc = ((u32)r_s0 != (u32)r_a1);'))
+    saved = mips2c.CMP32; mips2c.CMP32 = False
+    try: mips2c.translate_file(src, dst0)
+    finally: mips2c.CMP32 = saved
+    out0 = open(dst0).read()
+    check('cmp32: MIPS2C_CMP32=0 emits the 64-bit compares', 'int bc = (r_s0 == 0);' in out0 and '(u32)r_' not in ''.join(l for l in out0.splitlines() if 'bc =' in l))
+    CXXC = shutil.which('sh-elf-g++')
+    if CXXC:
+        r = subprocess.run([CXXC, '-Os', '-m4-single', '-ml', '-w', '-c', dst, '-o', dst + '.o'], capture_output=True, text=True)
+        check('cmp32: generated unit compiles (sh-elf-g++)', r.returncode == 0, r.stderr[-300:])
+finally:
+    shutil.rmtree(tmp); mips2c.MASKS.clear(); mips2c.WIDE.clear(); mips2c.WRET.clear()
+# delay-slot label: the slot is also reached by a (likely) jump whose annulled-otherwise slot loads a1 -> its slt stays 64-bit
+ASMD = """#include "common.h"
+extern "C" asm void t_dsl(void) {
+    beql a0, zero, L0010A005
+    ld a1, 0x0(a2)
+    bnez a3, L0010A006
+  L0010A005:
+    slt v0, a1, a3
+    jr ra
+    nop
+  L0010A006:
+    jr ra
+    slt v0, a3, a0
+}
+"""
+tmp = tempfile.mkdtemp()
+try:
+    src = os.path.join(tmp, 't_dsl_00100300.cpp'); dst = os.path.join(tmp, 'outd.cpp')
+    open(src, 'w').write(ASMD); mips2c.FUNCS = set(); mips2c.MASKS.clear()
+    mips2c.translate_file(src, dst); out = open(dst).read()
+    check('cmp32: delay slot reached through its label from an ld path keeps the 64-bit slt', 'r_v0 = (s64)r_a1 < (s64)' in out and '(s32)r_a1' not in out, out[-600:])
+    check('cmp32: delay slot of jr ra on proven registers is 32-bit', 'r_v0 = (s32)r_a3 < (s32)r_a0;' in out)
+finally:
+    shutil.rmtree(tmp)
+
+# 12. MIPS2C_NAMED (src/prof/patches/mips2c_named.patch): config/symbols.txt names take the argmask row of their address
+# at call sites (masked cast, selective dc_mips_argsp) and in their own definition; MIPS2C_NAMED=0 keeps the universal
+# 8+8 call / definition for names.
+ASMN = """#include "common.h"
+extern "C" void sq_pushobject(void);
+extern "C" asm void t_named_00100400(void) {
+    addiu sp, sp, -0x20
+    sd ra, 0x10(sp)
+    jal sq_pushobject
+    nop
+    ld ra, 0x10(sp)
+    jr ra
+    addiu sp, sp, 0x20
+}
+"""
+ASMN2 = """#include "common.h"
+extern "C" asm void sq_pushobject(void) {
+    jr ra
+    addu v0, a0, a1
+}
+"""
+tmp = tempfile.mkdtemp(); env0 = {k: os.environ.get(k) for k in ('MIPS2C_MASKS', 'MIPS2C_ARGSP', 'MIPS2C_NAMED')}
+try:
+    mf = os.path.join(tmp, 'masks.txt')
+    open(mf, 'w').write('func_0011AAD0 2 0 0 -\nfunc_00100400 0 0 0 -\n')
+    outs = {}
+    for named in ('1', '0'):
+        os.environ.update({'MIPS2C_MASKS': mf, 'MIPS2C_ARGSP': 'sel', 'MIPS2C_NAMED': named}); mips2c.load_tables()
+        mips2c.FUNCS = set()
+        for nm_, asm_ in (('c', ASMN), ('d', ASMN2)):
+            src = os.path.join(tmp, f't_named_00100400.cpp' if nm_ == 'c' else 'sq_pushobject_0011AAD0.cpp')
+            dst = os.path.join(tmp, f'out{nm_}{named}.cpp'); open(src, 'w').write(asm_)
+            mips2c.translate_file(src, dst); outs[nm_ + named] = open(dst).read()
+    c1, d1, c0, d0 = outs['c1'], outs['d1'], outs['c0'], outs['d0']
+    check('named: call takes the address row (masked cast, no argsp store for column 4 = 0)',
+          'r_v0 = (u64)(s64)(s32)((u32 (*)(u32, u32))&sq_pushobject)((u32)r_a0, (u32)r_a1);' in c1
+          and 'dc_mips_argsp = (u32)r_sp; r_v0 = (u64)(s64)(s32)((u32 (*)(u32, u32))&sq_pushobject)' not in c1,
+          [l for l in c1.splitlines() if 'sq_pushobject' in l])
+    check('named: definition declares the address row', 'extern "C" u32 sq_pushobject(u32 a0_, u32 a1_) {' in d1,
+          [l for l in d1.splitlines() if 'sq_pushobject(' in l])
+    check('named: MIPS2C_NAMED=0 keeps the universal call', '((MIPS_FN_I)(&sq_pushobject))' in c0 and 'dc_mips_argsp = (u32)r_sp;' in c0,
+          [l for l in c0.splitlines() if 'sq_pushobject' in l])
+    check('named: MIPS2C_NAMED=0 keeps the universal definition',
+          'extern "C" u32 sq_pushobject(u32 a0_, u32 a1_, u32 a2_, u32 a3_, u32 t0_, u32 t1_, u32 t2_, u32 t3_, f32 f12_' in d0,
+          [l for l in d0.splitlines() if 'sq_pushobject(' in l])
+    CXXN = shutil.which('sh-elf-g++')
+    if CXXN:
+        for k in ('c1', 'd1'):
+            r = subprocess.run([CXXN, '-Os', '-m4-single', '-ml', '-w', '-c', os.path.join(tmp, f'out{k}.cpp'), '-o', os.path.join(tmp, k + '.o')],
+                               capture_output=True, text=True)
+            check(f'named: generated unit {k} compiles (sh-elf-g++)', r.returncode == 0, r.stderr[-300:])
+finally:
+    shutil.rmtree(tmp)
+    for k, v in env0.items():
+        if v is None: os.environ.pop(k, None)
+        else: os.environ[k] = v
+    mips2c.load_tables(); mips2c.MASKS.clear(); mips2c.WIDE.clear(); mips2c.WRET.clear()
+
+# 13. native-prototype argument masks (src/prof/patches/argmask_proto.patch): gamelink.native_proto() reads the
+# extern "C" definition of the native callee and accepts only 32-bit scalar parameter / return types.
+tmp = tempfile.mkdtemp()
+try:
+    def np_(src, a=0x00123450):
+        p = os.path.join(tmp, f'u_{a:08X}.cpp'); open(p, 'w').write('#include "common.h"\n' + src); return gamelink.native_proto(p, a)
+    check('proto: ints, pointer, reference, array, float in any order',
+          np_('extern "C" void func_00123450(s32 a, f32 b, char *c, int &d, float e[4], unsigned f, long g) { }') == (6, 1))
+    check('proto: void / empty parameter lists', np_('extern "C" s32 func_00123450(void) { return 0; }') == (0, 0)
+          and np_('extern "C" u8 *func_00123450() { return 0; }') == (0, 0))
+    check('proto: comments ignored', np_('/* extern "C" void func_00123450(double x) { } */\nextern "C" void func_00123450(u32 a) { }') == (1, 0))
+    for d, why in (('void func_00123450(struct V v)', 'struct by value'), ('void func_00123450(Vec v)', 'unknown typedef'),
+                   ('Vec func_00123450(int a)', 'aggregate return (hidden result pointer)'), ('void func_00123450(double d)', 'double'),
+                   ('void func_00123450(long long x)', 'long long'), ('s64 func_00123450(int a)', '64-bit return'),
+                   ('void func_00123450(int a, ...)', 'varargs'), ('void func_00123450(void (*cb)(int))', 'function pointer'),
+                   ('void func_00123450(f64 d)', 'f64'), ('void func_00123450(enum E e)', 'enum')):
+        check(f'proto: rejected: {why}', np_(f'extern "C" {d} {{ }}') is None)
+    check('proto: definition only (declaration ignored)', np_('extern "C" void func_00123450(int a);\n') is None)
+    check('proto: other address not matched', np_('extern "C" void func_00123454(int a) { }') is None)
+    check('proto: more than 8 per class rejected', np_('extern "C" void func_00123450(' + ', '.join(f'int a{k}' for k in range(9)) + ') { }') is None)
+    # SDK aliases: libc ISO prototypes, src/platform C definitions (real files)
+    check('proto: SDK libc rows', gamelink.sdk_proto('memset') == (3, 0) and gamelink.sdk_proto('atan2f') == (0, 2))
+    check('proto: SDK platform definition (8 ints over two lines)', gamelink.sdk_proto('dc_sceSifCallRpc') == (8, 0))
+    check('proto: SDK pointer typedef return / uint64_t parameter rejected',
+          gamelink.sdk_proto('ADXF_Open') is None and gamelink.sdk_proto('dc_TimerBusClock2USec') is None)
+finally:
+    shutil.rmtree(tmp)
+
 print(f'{len(FAILS)} failures')
 sys.exit(1 if FAILS else 0)

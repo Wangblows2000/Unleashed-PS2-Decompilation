@@ -304,11 +304,18 @@ class Pack:
         os.replace(path + '.tmp', path); os.remove(self.tmp)
         return len(recs), ntex, nclut, data_off + self.size
 
-def convert_transfers(xf, vq_cache=None, vq_psnr=VQ_PSNR):
+CLUT_DROPPED = 0xFFFFFFFE   # aux of a KNOWN record standing for a CLUT transfer whose entries are never read
+
+def convert_transfers(xf, vq_cache=None, vq_psnr=VQ_PSNR, t8_pal=False):
     """[(role, bytes, dpsm, rrw, rrh, view[, clut transfer index])] -> records
     (h, usize, kind, psm, tw, th, flags, fmt, data, aux) + notes. A T8 view is baked with the CLUT given by index
-    (default: the last CLUT transfer before it, the SVR pairing)."""
+    (default: the last CLUT transfer before it, the SVR pairing); t8_pal: kept as PAL8 instead (exact, 1 B/texel like
+    the PS2 asset; its CLUT record keeps the entries, bound to palette RAM at draw time like PAL4).
+    CLUTs paired only with T8 views (no T4 view in the list) become KNOWN records without data (aux CLUT_DROPPED):
+    the backend always binds T8 through the baked record and pairs it by the CLUT transfer's identity (gs_pvr.c
+    view_load), never reading the entries (1 KiB less per T8 leaf in RAM)."""
     recs, notes, first, last_clut = [], [], None, None
+    paired, t4 = set(), any(t[5] and t[5][0] == 0x14 for t in xf)
     for n, t in enumerate(xf):
         role, raw, dpsm, rrw, rrh, view = t[:6]
         h = phash(raw)
@@ -320,13 +327,15 @@ def convert_transfers(xf, vq_cache=None, vq_psnr=VQ_PSNR):
             w, hh = 1 << tw, 1 << th
             nch = int(role.split('/')[1]) if '/' in role else 1
             flags, aux = 0, 0
-            if psm == 0x13:
+            if psm == 0x13 and not t8_pal:
                 ci = t[6] if len(t) > 6 and t[6] is not None else last_clut
                 if ci is None: fmt, nat, note = None, None, 'T8 without CLUT'
                 else:
                     c = xf[ci]
                     fmt, flags, nat, note = t8_baked(raw, dpsm, rrw, rrh, w, hh, c[1], c[2], vq_cache, vq_psnr)
                     aux = phash(c[1]) & 0xFFFFFFFF
+                    if fmt is not None: paired.add(ci)
+                    if note.startswith('vq ') and 'rejected' not in note: notes.append('%s: %s' % (role, note))
             else:
                 full, frows = raw, rrh
                 if nch > 1:   # banded level: the bands are consecutive in GS memory; the record holds the whole level
@@ -339,6 +348,10 @@ def convert_transfers(xf, vq_cache=None, vq_psnr=VQ_PSNR):
             first = h
         else:
             recs.append((h, len(raw), K_KNOWN, dpsm, 0, 0, 0, 0, b'', (first or 0) & 0xFFFFFFFF))
+    if not t4:
+        for ci in paired:
+            r = recs[ci]
+            if r[2] == K_CLUT: recs[ci] = (r[0], r[1], K_KNOWN, r[3], 0, 0, 0, 0, b'', CLUT_DROPPED)
     return recs, notes
 
 # ---------------------------------------------------------------- native leaves (PVN1, src/pvr/pvrtex.h)
@@ -348,7 +361,8 @@ PVN_MAGIC = 0x314E5650                    # 'PVN1'
 # colour (visual check: 32.7 dB banner, 34.7 dB logo with small print readable); world / character surfaces 30 dB,
 # particles 28 dB (checked on backgrounds at 31.5-32.4 dB). At these gates UI T8 RAM stays below the PS2 size in
 # aggregate (docs/PVR.md, Native leaves). 'btn' (None = never VQ): textures carrying Dreamcast button prompts
-# (assets/tools/buttons, map.csv original and substituted sha1s), so glyph edges stay exact (T4 -> PAL4, T8 -> 16-bit).
+# (assets/tools/buttons, map.csv original and substituted sha1s), so glyph edges stay exact (T4 -> PAL4, T8 -> PAL8).
+# Below the gate a T8 can still be forced to VQ by the RAM plan (FORCE_VQ, ram_plan.py).
 VQ_GATE = {'ui': 32.0, 'world': 30.0, 'chr': 30.0, 'fx': 28.0, 'btn': None}
 UI_PREFIX = ('ui', 'talk', 'cp', 'edtxt', 'gallery', 'savemain', 'telop', 'mission', 'info', 'cautionmessage',
              'continue', 'loading', 'radar', 'screen', 'worldmap', 'chip', 'movie')
@@ -356,7 +370,16 @@ CHR_PREFIX = ('sonic', 'evil', 'ssonic')
 
 UI_PART = ('ui_', 'cp_', 'font', 'telop', 'talk', 'mission', 'radar', 'result', 'window', 'msg', 'txt', 'caution',
            'loading', 'continue', 'save')
-CLASS_VERSION = 3
+CLASS_VERSION = 5   # 4: baked T8 CLUT entries dropped (KNOWN), RAM plan (FORCE_VQ); 5: 'btn' T8 -> PAL8
+# RAM plan (assets/tools/pvrtex/ram_plan.py, read by afs_plugin.py): sha1 of SVRs whose T8 view takes its VQ form at
+# any PSNR, chosen so that no stored AFS entry is larger in RAM than the PS2 original (best PSNR first, per-class floor).
+FORCE_VQ = frozenset()
+
+def vq_args(b, vq_cache, cls):
+    """(VQ cache or None, PSNR gate) for the SVR bytes b of class cls (FORCE_VQ: any PSNR)"""
+    if FORCE_VQ and hashlib.sha1(b).hexdigest() in FORCE_VQ: return vq_cache, -1.0
+    gate = VQ_GATE[cls]
+    return (vq_cache if gate else None), (gate or 0)
 
 def path_class(path):
     """Texture class of an inventory path: AFS entry name (e.g. .../unpacked/0011_ui_bootmenu_ps2.sncp/x.svr), then
@@ -368,13 +391,13 @@ def path_class(path):
     if stem.startswith(CHR_PREFIX): return 'chr'
     return 'world'
 
-def native_block(b, vq_cache, vq_psnr, blk_pos):
+def native_block(b, vq_cache, vq_psnr, blk_pos, t8_pal=False):
     """SVR bytes -> (o, span, block, check, recs, notes): o = payload offset in b, span = original payload bytes,
     block = pvn_blk_t + records + src offsets + data, laid out for a block at leaf offset blk_pos (data 32-aligned)."""
     offs = []
     xf = svr_transfers(b, offs)
     pf, df, w, h, o, ln = svr.header(b)
-    recs, notes = convert_transfers(xf, vq_cache, vq_psnr)
+    recs, notes = convert_transfers(xf, vq_cache, vq_psnr, t8_pal)
     if not any(r[2] == K_TEX for r in recs): raise ValueError('no texture record: ' + '; '.join(notes))
     n = len(recs)
     hdr_len = 16 + 36 * n
@@ -401,10 +424,10 @@ def stub(check, blk, span):
     return struct.pack('<IIiI', PVN_MAGIC, check, blk, span)
 
 def leaf_svr(b, vq_cache, cls='world'):
-    """.svr leaf -> native leaf: original header (GBIX/PVRT chunks, original PVRT length), stub, block. None: keep."""
+    """.svr leaf -> native leaf: original header (GBIX/PVRT chunks, original PVRT length), stub, block. None: keep.
+    Class 'btn' (button prompts, never VQ): T8 stays PAL8 (exact, PS2 size in RAM; baked 16-bit would double it)."""
     pf, df, w, h, o, ln = svr.header(b)
-    gate = VQ_GATE[cls]
-    o2, span, block, check, recs, notes = native_block(b, vq_cache if gate else None, gate or 0, o + 16)
+    o2, span, block, check, recs, notes = native_block(b, *vq_args(b, vq_cache, cls), o + 16, t8_pal=cls == 'btn')
     return b[:o] + stub(check, 16, span) + block
 
 def embedded_svrs(b):
@@ -430,8 +453,7 @@ def leaf_embedded(b, vq_cache, cls='fx'):
         try:
             sub = b[g:g + n]
             pos = base + len(tail)
-            gate = VQ_GATE[cls]
-            o, span, block, check, recs, notes = native_block(sub, vq_cache if gate else None, gate or 0, pos)
+            o, span, block, check, recs, notes = native_block(sub, *vq_args(sub, vq_cache, cls), pos)
         except Exception:
             continue
         so = g + o
@@ -463,14 +485,12 @@ def leaf_nep(b, vq_cache, cls='fx'):
     ch = nep_chunks(b)
     if ch is None: return leaf_embedded(b, vq_cache, cls)
     out, done = bytearray(), 0
-    gate = VQ_GATE[cls]
     for p, t, hs, ds, ts in ch[:-1]:
         if t == 0:
             d = b[p + hs:p + hs + ds]
             try:
                 o = svr.header(d)[4]
-                o2, span, block, check, recs, notes = native_block(d, vq_cache if gate else None, gate or 0,
-                                                                  len(out) + hs + o + 16)
+                o2, span, block, check, recs, notes = native_block(d, *vq_args(d, vq_cache, cls), len(out) + hs + o + 16)
                 nd = d[:o] + stub(check, 16, span) + block
                 hdr = bytearray(b[p:p + hs]); tot = hs + len(nd) + (-(hs + len(nd)) % 32)
                 struct.pack_into('<II', hdr, 8, len(nd), tot)

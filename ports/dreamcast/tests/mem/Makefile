@@ -5,7 +5,7 @@ PORT  := $(abspath ../..)
 B     := $(PORT)/build-mem
 CFLAGS_T := $(KOS_CFLAGS) -O2 -Wall -I$(PORT)/src -I$(PORT)/src/platform
 
-all: $(B)/covtest_p.elf $(B)/vmtest.elf $(B)/coldtest_gdi/disc.gdi $(B)/coldtest_fatal_gdi/disc.gdi
+all: $(B)/covtest_p.elf $(B)/vmtest.elf $(B)/coldtest_gdi/disc.gdi $(B)/coldtest_z_gdi/disc.gdi $(B)/coldtest_fatal_gdi/disc.gdi $(B)/htoptest.elf $(B)/htoptest_old.elf
 
 $(B)/obj/%.o: %.c
 	@mkdir -p $(B)/obj
@@ -30,13 +30,16 @@ $(B)/vmtest.elf: $(B)/obj/vmtest.o $(B)/obj/dc_vmem.o
 $(B)/coldobj/coldfuncs.o: cold/coldfuncs.c
 	@mkdir -p $(B)/coldobj
 	kos-cc $(CFLAGS_T) -c $< -o $@
-$(B)/obj/dc_cold.o: $(PORT)/src/mem/dc_cold.c $(PORT)/src/mem/dc_cold.h $(PORT)/src/mem/dc_vmem.h
+# COLD_SRC: the pager under test (default the tree's; the DCC1 reader until src/mem/cold_deflate.patch lands:
+# COLD_SRC=$(B)/wip/dc_cold.c, needed by coldtest_z)
+COLD_SRC ?= $(PORT)/src/mem/dc_cold.c
+$(B)/obj/dc_cold.o: $(COLD_SRC) $(PORT)/src/mem/dc_cold.h $(PORT)/src/mem/dc_vmem.h $(PORT)/src/platform/dc_inflate.h
 	@mkdir -p $(B)/obj
-	kos-cc $(CFLAGS_T) -c $< -o $@
+	kos-cc $(CFLAGS_T) -I$(PORT)/src/mem -c $< -o $@
 $(B)/obj/dc_disc.o: $(PORT)/src/platform/dc_disc.c
 	@mkdir -p $(B)/obj
 	kos-cc $(CFLAGS_T) -c $< -o $@
-$(B)/obj/dc_inflate.o: $(PORT)/src/platform/dc_inflate.c
+$(B)/obj/dc_inflate.o: $(PORT)/src/platform/dc_inflate.c $(PORT)/src/platform/dc_inflate.h
 	@mkdir -p $(B)/obj
 	kos-cc $(CFLAGS_T) -c $< -o $@
 $(B)/cold.ld: $(B)/coldobj/coldfuncs.o coldsplit.py
@@ -52,6 +55,14 @@ $(B)/coldtest_gdi/disc.gdi: $(B)/coldtest.elf
 	sh-elf-objcopy -R .cold $< $(B)/coldtest_nc.elf
 	python3 $(PORT)/tools/make_gdi.py $(B)/coldtest_nc.elf $(B)/coldtest_disc $(B)/coldtest_gdi --layout compact
 
+# same test, COLD.BIN as DCC1 deflate pages (src/mem/tools/coldpack.py; docs/MEMORY_FIT.md section 12)
+$(B)/coldtest_z_gdi/disc.gdi: $(B)/coldtest.elf $(PORT)/src/mem/tools/coldpack.py
+	@mkdir -p $(B)/coldtest_z_disc
+	python3 $(PORT)/src/mem/tools/coldpack.py $< $(B)/coldtest_z_disc/COLD.BIN
+	sh-elf-objcopy -R .cold $< $(B)/coldtest_z_nc.elf
+	python3 $(PORT)/tools/make_gdi.py $(B)/coldtest_z_nc.elf $(B)/coldtest_z_disc $(B)/coldtest_z_gdi --layout compact
+# host round trip of the packer through the port's decoder: python3 tests/mem/test_coldpack.py [GAME_COLD.ELF]
+
 # production fatal path (no hook): must print 'dc_vmem: FATAL' and stop
 $(B)/obj/coldtest_fatal.o: coldtest.c
 	@mkdir -p $(B)/obj
@@ -64,5 +75,20 @@ $(B)/coldtest_fatal_gdi/disc.gdi: $(B)/coldtest_fatal.elf
 	sh-elf-objcopy -O binary -j .cold $< $(B)/coldtest_fatal_disc/COLD.BIN
 	sh-elf-objcopy -R .cold $< $(B)/coldtest_fatal_nc.elf
 	python3 $(PORT)/tools/make_gdi.py $(B)/coldtest_fatal_nc.elf $(B)/coldtest_fatal_disc $(B)/coldtest_fatal_gdi --layout compact
+
+# htop guard (src/mem/htop_guard.patch): patched stackguard vs the tree's copy (stock 16 MiB, no FULLMMU needed)
+$(B)/sg/src/platform/dc_stackguard.c: $(PORT)/src/platform/dc_stackguard.c $(PORT)/src/mem/htop_guard.patch
+	rm -rf $(B)/sg; mkdir -p $(B)/sg/src/platform; cp $< $(B)/sg/src/platform/
+	cd $(B)/sg && patch -p1 -s < $(PORT)/src/mem/htop_guard.patch
+$(B)/obj/htoptest.o: htoptest.c $(B)/sg/src/platform/dc_stackguard.c
+	@mkdir -p $(B)/obj
+	kos-cc $(CFLAGS_T) -DSG_SRC='"$(B)/sg/src/platform/dc_stackguard.c"' -c $< -o $@
+$(B)/obj/htoptest_old.o: htoptest.c $(PORT)/src/platform/dc_stackguard.c
+	@mkdir -p $(B)/obj
+	kos-cc $(CFLAGS_T) -DSG_SRC='"$(PORT)/src/platform/dc_stackguard.c"' -c $< -o $@
+$(B)/htoptest.elf: $(B)/obj/htoptest.o
+	kos-cc -o $@ $^
+$(B)/htoptest_old.elf: $(B)/obj/htoptest_old.o
+	kos-cc -o $@ $^
 
 .PHONY: all

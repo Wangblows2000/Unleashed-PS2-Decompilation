@@ -207,6 +207,63 @@ def native_ret64(src, a, names):
         if inst < len(ms): t = t[ms[inst].start():ms[inst + 1].start() if inst + 1 < len(ms) else len(t)]
     nm = {f'func_{a:08X}'} | {n for n, v in names.items() if v == a}
     return any(re.search(RET64_RX + r'(?:\w+::)*' + re.escape(n) + r'\s*\(', t) for n in nm)
+# Native-prototype argument masks (src/prof/patches/mips2c_codesize.md). argmask rows come from MIPS liveness of the
+# ORIGINAL binary, so a decomp callee whose MIPS body reaches a computed jalr gets the full 8+8 row although the GCC
+# definition linked for it reads only its declared parameters. The SH-4 ABI puts the k-th int / k-th float parameter
+# of ANY declared order where the universal (u32 x8, f32 x8) list puts them (tests/asm_c/abi_prefix_check.py), so a
+# translated caller passing min(row, prototype) per class fills every location the callee reads with the same value.
+# Only valid while the link really uses that definition for the address: checked after the closure (proto_guard).
+PROTO_MASKS = os.environ.get('GAMELINK_PROTO_MASKS', '1') == '1'
+PROTO_EXCL = os.path.join(OUT, 'argmask_proto_excl.txt')   # addresses the guard found linked otherwise (persistent)
+PROTO_INT = {'s8', 'u8', 's16', 'u16', 's32', 'u32', 'int', 'char', 'short', 'long', 'bool', 'size_t', 'uint', 'u_int'}
+PROTO_FLT = {'f32', 'float'}
+PROTO_DROP = {'const', 'volatile', 'signed', 'register', 'static', 'inline', '__inline', '__inline__'}
+PROTO_INT |= {'uint32_t', 'int32_t', 'uint16_t', 'int16_t', 'uint8_t', 'int8_t', 'uintptr_t', 'intptr_t'}
+def scalar_proto(ret, params):
+    """(ni, nf) when the return type and every parameter are 32-bit scalars, else None (see native_proto)."""
+    def cls(decl, isret):
+        if re.search(r'\b(?:double|f64|s64|u64|__int128|u?int64_t)\b|\blong\s+long\b|\.\.\.', decl): return None
+        if '*' in decl or '&' in decl or '[' in decl: return 'i'
+        toks = [x for x in decl.split() if x not in PROTO_DROP]
+        if isret and toks == ['void']: return 'v'
+        if not toks: return None
+        if toks[0] == 'unsigned': return 'i'
+        return 'i' if toks[0] in PROTO_INT else 'f' if toks[0] in PROTO_FLT else None
+    if cls(ret, True) is None: return None
+    ps = params.strip(); ni = nf = 0
+    for d in ([] if ps in ('', 'void') else ps.split(',')):
+        c = cls(d, False)
+        if c is None: return None
+        ni += c == 'i'; nf += c == 'f'
+    return (ni, nf) if ni <= 8 and nf <= 8 else None
+def native_proto(path, a):
+    """(ni, nf) of the one extern "C" definition of func_<a> in the decomp C++ unit `path`, or None unless its return
+    type and every parameter are 32-bit scalars: integer types (long included: long64() keeps prototype longs 32-bit),
+    pointers, references, arrays, f32 / float. Rejected: struct / class / enum / unknown typedef by value, aggregate
+    returns (MW hidden result pointer = first argument), 64-bit types (long long, s64, u64, double, f64), varargs,
+    function-pointer declarators, attributes, definitions inside `extern "C" { }` blocks (all simply unmatched)."""
+    try: t = open(path, errors='replace').read()
+    except OSError: return None
+    t = re.sub(r'/\*.*?\*/|//[^\n]*', ' ', t, flags=re.S)
+    ms = list(re.finditer(r'extern\s+"C"\s+([\w\s\*&]+?)\bfunc_%08X\s*\(([^()]*)\)\s*\{' % a, t))
+    return scalar_proto(ms[0].group(1), ms[0].group(2)) if len(ms) == 1 else None
+# SDK aliases (sdk_map.txt) have no argmask row (argmask.py: the original's liveness does not bound the replacement),
+# so translated calls to them use the universal 8+8 list. The replacement is native: libc (ISO C prototypes below) or
+# a src/platform C definition (same scalar rule). Their rows: the prototype, column 4 = 1 (argsp_reader: an SDK alias
+# may read dc_mips_argsp, e.g. dc_sceSifCallRpc arg 9).
+PROTO_LIBC = {'strcmp': (2, 0), 'strncmp': (3, 0), 'strcpy': (2, 0), 'strncpy': (3, 0), 'strncat': (3, 0), 'strlen': (1, 0),
+              'strchr': (2, 0), 'memset': (3, 0), 'memchr': (3, 0), 'memcmp': (3, 0), 'memcpy': (3, 0), 'memmove': (3, 0),
+              'asinf': (0, 1), 'atan2f': (0, 2), 'log10f': (0, 1), 'powf': (0, 2), 'sqrtf': (0, 1), 'sinf': (0, 1), 'cosf': (0, 1)}
+_PLAT = [None]
+def sdk_proto(name):
+    if name in PROTO_LIBC: return PROTO_LIBC[name]
+    if _PLAT[0] is None:
+        pd = os.path.join(PORT, 'src', 'platform')
+        _PLAT[0] = '\n'.join(re.sub(r'/\*.*?\*/|//[^\n]*', ' ', open(os.path.join(pd, f), errors='replace').read(), flags=re.S)
+                             for f in sorted(os.listdir(pd)) if f.endswith('.c'))
+    ms = list(re.finditer(r'(?m)^[ \t]*((?:[\w\*]+[ \t\*]+)+?)\b%s\s*\(([^()]*)\)\s*\{' % re.escape(name), _PLAT[0]))
+    if len(ms) != 1 or re.search(r'\bstatic\b', ms[0].group(1)): return None
+    return scalar_proto(ms[0].group(1), ms[0].group(2))
 def unit_class(path):
     global _UCL
     import pickle
@@ -223,6 +280,21 @@ def unit_class(path):
     uses_x = '/asm/' not in path and any(n in txt0 for n in XARGS_NAMES)
     with _NMC_LOCK: _UCL[path] = (k, (is_asm, is_mw, uses_x)); _NMC_DIRTY[0] = True
     return is_asm, is_mw, uses_x
+def argsp_reader(a, ss, sdk):
+    """True when the code linked for address `a` (unit list ss = srcs_for(a)) may read dc_mips_argsp, the caller sp a
+    translated call publishes for the callee's EE stack args 9+:
+      - SDK aliases: src/platform implementations (dc_sifrpc.c reads arg 9 of sceSifCallRpc through it);
+      - no unit: a trap stub (conservative);
+      - a native unit (decomp C/C++, asm_c) whose source names dc_mips_argsp.
+    A translation reads it only in its entry copy, decided by its own column 4 (mips2c inoffs rule + callee guard).
+    GCC-compiled decomp C/C++ never names it: tools/prof/argsp_readers.py checks every decomp / port game source and
+    every linked object (readers: translated units and src/platform only). Decomp callers of translated stack-arg
+    functions go through dc_xargs.c (xargs.h), which publishes a slot of its own."""
+    if a in sdk or not ss: return True
+    p = ss[0][0]
+    if p.startswith(os.path.join(OUT, 'bin2asm')) or unit_class(p)[0]: return False
+    try: return 'dc_mips_argsp' in open(p, errors='replace').read()
+    except OSError: return True
 def psdata_img():
     """Raw PS2 data window image [0x600000, 0x9A6980) (tools/make_psdata.py); the disc copy is DCZ1, this one never is."""
     img = open(os.path.join(PORT, 'build', 'psdata.bin'), 'rb').read()
@@ -595,19 +667,27 @@ LIBC = {'dc_GetTimerSystemTime', 'dc_TimerBusClock2USec', 'dc_InitTimer', 'dc_sc
 # Symbol tables of objects, cached across runs keyed on (mtime_ns, size): one `sh-elf-nm` per changed object instead
 # of three per object per run (measured: 72,041 nm runs = 168 s of a 298 s no-change gamelink stage).
 NMC_PATH = os.path.join(OUT, 'nmcache.pickle'); _NMC = None; _NMC_LOCK = threading.Lock(); _NMC_DIRTY = [False]
+_NMV = {}   # this run: object -> symbols, read once (stat-checked) and not rewritten since
+def nm_forget(obj):   # call after anything rewrites obj during the run
+    _NMV.pop(obj, None)
+    with _NMC_LOCK:
+        if _NMC is not None and _NMC.pop(obj, None) is not None: _NMC_DIRTY[0] = True
 def nm_all(obj):
     global _NMC
     import pickle
+    v = _NMV.get(obj)
+    if v is not None: stat_add('cache: nm'); return v
     st = os.stat(obj); k = (st.st_mtime_ns, st.st_size)
     with _NMC_LOCK:
         if _NMC is None:
             try: _NMC = pickle.load(open(NMC_PATH, 'rb'))
             except Exception: _NMC = {}
         e = _NMC.get(obj)
-    if e and e[0] == k: stat_add('cache: nm'); return e[1]
+    if e and e[0] == k: stat_add('cache: nm'); _NMV[obj] = e[1]; return e[1]
     out = subprocess.run(['sh-elf-nm', obj], capture_output=True, text=True).stdout
     syms = tuple((p[1] if len(p) == 3 else 'U', p[-1]) for p in (l.split() for l in out.splitlines()) if len(p) in (2, 3))
     with _NMC_LOCK: _NMC[obj] = (k, syms); _NMC_DIRTY[0] = True
+    _NMV[obj] = syms
     return syms
 def nm_save():
     import pickle
@@ -649,7 +729,7 @@ def fno_weak_fixup(objs, owner_obj, names, defined, undef):
         if o is not owner_obj.get(a): stat_add('fno-weak: non-owner local copy exported')
     for o in sorted(set(glob) | set(zt_fix)):
         subprocess.run(['sh-elf-objcopy'] + [f'--globalize-symbol=_{x}' for x in glob.get(o, ())]
-                       + [f'--localize-symbol={x}' for x in zt_fix.get(o, ())] + [o], check=True)
+                       + [f'--localize-symbol={x}' for x in zt_fix.get(o, ())] + [o], check=True); nm_forget(o)
     print(f'fno-weak fixups: {sum(map(len, glob.values()))} local copies exported, '
           f'{sum(map(len, zt_fix.values()))} duplicate GCC vtable/VTT/typeinfo copies localized')
 
@@ -955,7 +1035,7 @@ def main(roots):
                 if r.returncode: return None, 'bin2asm: ' + r.stderr.strip()[-160:]
                 open(path, 'w').write(r.stdout)
         r = compile_one(path, inst, a)
-        if r[0]: unit_post(r[0])
+        if r[0]: _NMV.pop(r[0], None); unit_post(r[0])   # memo only: an up-to-date object keeps its nm cache entry
         return r
     VTK = frozenset(vtabs); vtw = {}   # object -> ((mtime_ns, size), its words that are vtable addresses)
     def unit_post(obj):   # in the worker thread
@@ -1003,32 +1083,47 @@ def main(roots):
     # 64-bit returns (argmask column 6 'w', src/prof/patches/softfp_abi.md) apply only to callees linked as
     # translations: a decomp C/C++ callee returns its declared type (a 32-bit int leaves r1 undefined), so the flag is
     # dropped where the link uses a C/C++ unit. Written only when changed (asm units depend on this file).
-    # Column 4 (callee reads incoming stack args) is mips2c's own inoffs rule applied to the original binary, so it
-    # describes the callee only where the link uses a translation of it. Selective dc_mips_argsp publication
-    # (MIPS2C_ARGSP=sel: mips2c skips `dc_mips_argsp = sp` before direct calls to rows with 0) needs that, so every
-    # other row gets 1: SDK aliases (dc_sifrpc.c reads arg 9 through dc_mips_argsp), decomp C/C++, asm_c replacements.
+    # Column 4 (callee reads incoming stack args) drives selective dc_mips_argsp publication (MIPS2C_ARGSP=sel: mips2c
+    # skips `dc_mips_argsp = sp` before direct calls to rows with 0). For a translated callee it is mips2c's own inoffs
+    # rule (the mips2c callee guard enforces it); a native callee can only consume the store by naming dc_mips_argsp,
+    # so rows get 1 exactly where the linked code may read it (argsp_reader).
+    # Native callees with a full-arity row get min(row, declared prototype) per class (native_proto; PROTO_EXCL lists
+    # addresses an earlier link resolved to another definition).
     eff, nat, pub = [], 0, 0
-    def translated(a):
-        ss = srcs_for(a)
-        return a not in sdk and bool(ss) and (ss[0][0].startswith(os.path.join(OUT, 'bin2asm')) or unit_class(ss[0][0])[0])
+    proto_rows = {}; proto_excl = set(); proto_sdk = 0
+    if PROTO_MASKS and os.path.exists(PROTO_EXCL): proto_excl = {int(x, 16) for x in open(PROTO_EXCL).read().split()}
     for l in open(ARGMASK):
         p = l.split()
+        if PROTO_MASKS and len(p) >= 5 and p[4] == '-' and (p[1] != '0' or p[2] != '0'):
+            a = int(p[0][5:], 16); ss = srcs_for(a)
+            if (a not in sdk and a not in proto_excl and ss and ss[0][1] is None and ss[0][0].startswith(SRC + os.sep)
+                    and ss[0][0].endswith('.cpp') and '/families/' not in ss[0][0] and unit_class(ss[0][0])[:2] == (False, False)
+                    and f'func_{a:08X}' not in XARGS_NAMES and (pr := native_proto(ss[0][0], a))):
+                ni, nf = min(int(p[1]), pr[0]), min(int(p[2]), pr[1])
+                if (ni, nf) != (int(p[1]), int(p[2])):
+                    l = ' '.join([p[0], str(ni), str(nf)] + p[3:]) + '\n'; proto_rows[a] = ss[0][0]
+            p = l.split()
         if len(p) >= 6 and p[5] == 'w':
             ss = srcs_for(int(p[0][5:], 16))
             if ss and not ss[0][0].startswith(os.path.join(OUT, 'bin2asm')) and not unit_class(ss[0][0])[0] \
                     and not native_ret64(ss[0], int(p[0][5:], 16), names):   # a 64-bit native return keeps r0:r1
                 l = ' '.join(p[:5]) + '\n'; nat += 1
         p = l.split()
-        if len(p) >= 4 and p[3] == '0' and not translated(int(p[0][5:], 16)):
+        if len(p) >= 4 and p[3] == '0' and argsp_reader(int(p[0][5:], 16), srcs_for(int(p[0][5:], 16)), sdk):
             l = ' '.join(p[:3] + ['1'] + p[4:]) + '\n'; pub += 1
         eff.append(l)
+    if PROTO_MASKS:   # SDK aliases: rows from the replacement's prototype (sdk_proto)
+        have = {e.split()[0] for e in eff if e.split()}
+        for a2, n2 in sorted(sdk.items()):
+            if f'func_{a2:08X}' not in have and (pr := sdk_proto(n2)): eff.append(f'func_{a2:08X} {pr[0]} {pr[1]} 1 -\n'); proto_sdk += 1
     eff = ''.join(eff)
     if not os.path.exists(ARGMASK_EFF) or open(ARGMASK_EFF).read() != eff: open(ARGMASK_EFF, 'w').write(eff)
     os.environ['MIPS2C_MASKS'] = ARGMASK_EFF
     cfg = f'TRACE={os.environ["MIPS2C_TRACE"]} ARGSP={os.environ["MIPS2C_ARGSP"]}\n'
     if not os.path.exists(M2C_CFG) or open(M2C_CFG).read() != cfg: open(M2C_CFG, 'w').write(cfg)
     print(f'wide returns: {eff.count(" w\n")} translated, {nat} dropped (C/C++ callee); '
-          f'stack-arg rows forced to publish (not linked as a translation): {pub}')
+          f'stack-arg rows forced to publish (linked code may read dc_mips_argsp): {pub}; '
+          f'native-prototype masks narrowed: {len(proto_rows)} ({len(proto_excl)} excluded), SDK alias rows: {proto_sdk}')
     # warm start: queue the units the previous run linked (link order). A source basename shared by two units (e.g. a
     # decomp func_X.cpp and the bin2asm func_X.cpp) maps to one generated mips2c/hw path: those stay walk-ordered.
     UL = os.path.join(OUT, 'units.list')
@@ -1090,12 +1185,12 @@ def main(roots):
             # -fno-weak (DECOMP_FLAGS): an inline definition of the unit's OWN function is emitted as a local copy.
             # The owner unit's copy is the canonical definition -> export it (idempotent on cached objects).
             own = sorted(x for x in lsyms(obj) if x == s or addr_of(x, names) == a)
-            if own: subprocess.run(['sh-elf-objcopy'] + [f'--globalize-symbol=_{x}' for x in own] + [obj]); stat_add('fno-weak: own export globalized')
+            if own: subprocess.run(['sh-elf-objcopy'] + [f'--globalize-symbol=_{x}' for x in own] + [obj]); nm_forget(obj); stat_add('fno-weak: own export globalized')
             owner_obj.setdefault(a, obj)
             dd = nm(obj, '--defined-only')
             dup = sorted(x for x in (dd & defined) & tsyms(obj) if not x.startswith('_Z'))
             if dup:   # same function also defined by an earlier unit (family copy / bin2asm): first one wins
-                subprocess.run(['sh-elf-objcopy'] + [f'--weaken-symbol=_{x}' for x in dup] + [obj])
+                subprocess.run(['sh-elf-objcopy'] + [f'--weaken-symbol=_{x}' for x in dup] + [obj]); nm_forget(obj)
             objs.append(obj); defined |= dd; linked_units.append((path, inst))
             if s in dd: addr_sym[a] = s
             elif inst is not None or ADDR_RE.search(path):   # one-function unit defining a differently named symbol
@@ -1198,6 +1293,27 @@ def main(roots):
         for p, i in linked_units: f.write(f'{p}\t{"-" if i is None else i}\t{unit_addr[(p, i)]:08X}\n')
     os.replace(UL + '.tmp', UL)
     fno_weak_fixup(objs, owner_obj, names, defined, undef)
+    if proto_rows:   # proto_guard: a narrowed row is exact only where the link uses the native definition it was read from
+        first = {}   # symbol -> object holding its strong definition (duplicates were weakened: first unit wins)
+        for o in objs:
+            for x in tsyms(o): first.setdefault(x, o)
+        rev = collections.defaultdict(set)
+        for n, v in names.items(): rev[v].add(n)
+        bad = []
+        for a, path in sorted(proto_rows.items()):
+            # another object holds the definition (bin2asm fallback for a data shadow / missing entry symbol, an
+            # earlier duplicate): its callers were narrowed for the wrong code. Undefined: trap stub, args unread.
+            ob = os.path.join(OUT, 'obj', os.path.relpath(path, SRC) + '.o')
+            if any(first.get(x, ob) != ob for x in {f'func_{a:08X}'} | rev[a]): bad.append(a)
+        if bad:   # persist the exclusions and rerun (translations depend on argmask_eff.txt); the set only grows
+            open(PROTO_EXCL, 'w').write(''.join(f'{x:08X}\n' for x in sorted(proto_excl | set(bad))))
+            print(f'gamelink: native-prototype masks: {len(bad)} addresses linked to another definition '
+                  f'({", ".join(f"{x:08X}" for x in bad[:8])}): excluded in {os.path.relpath(PROTO_EXCL, PORT)}, relinking')
+            nm_save()
+            k = int(os.environ.get('GAMELINK_PROTO_RERUN', '0'))
+            if k >= 3: raise SystemExit('gamelink: native-prototype guard still failing after 3 reruns')
+            os.environ['GAMELINK_PROTO_RERUN'] = str(k + 1); sys.stdout.flush(); sys.stderr.flush()
+            os.execv(sys.executable, [sys.executable] + sys.argv)
     undef |= {r for r in roots if r.startswith('func_')}   # unresolved roots get trap stubs (and fnptr patches)
     undef -= defined
     wrappers = []   # MW destructors take (this, short flag): flag>0 -> operator delete (docs/COMPATIBILITY.md)

@@ -46,6 +46,32 @@ $(B)/vu1diff: $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/vu1ref.o $(B)/obj/vu1diff.o
 $(B)/vu1_rt: tests/vu1/vu1_rt_test.c src/platform/dc_vu1.c src/platform/dc_vu1.h src/platform/dc_vumem.h
 	$(CC) -O1 -w -Isrc/platform tests/vu1/vu1_rt_test.c src/platform/dc_vu1.c -lm -o $@
 
+# Real-mesh corpus (docs/VU1.md "Mesh corpus"; needs assets/extracted): make -f tests/vu1/Makefile mesh
+# reference vs translation on every run of the corpus, the prefetch-poison GIF identity, host PNGs ($(B)/meshes/png)
+U := assets/extracted/oneps2/unpacked
+MESH_MODELS ?= 0735_sonic_always.one/sonic_always.one.d/sonic_model.one.d/sonic_model_default.one.d/sonic.sno \
+  3156_stage_model.one/enemy_stage061.one.d/archive.one.d/model.one.d/chse_m.sno \
+  3156_stage_model.one/gimmick_stage061.one.d/archive.one.d/model.one.d/goalring.sno \
+  3307_stage_model_02.one/stage_model_02.one.d/stg121_o_A09.sno 3026_stage_model.one/stage_model.one.d/stg033_b_S01.sno \
+  3657_stage_model.one/stage_model.one.d/stg174_o_S01.sno
+$(B)/meshes/corpus.vmc: tests/vu1/mesh_corpus.py $(addprefix $(U)/,$(MESH_MODELS))
+	@mkdir -p $(B)/meshes
+	$(PY) tests/vu1/mesh_corpus.py $@ --json $(B)/meshes/corpus.json $(MESH_MODELS)
+$(B)/obj/dc_vu1_native.o: src/platform/dc_vu1_native.c src/platform/dc_vu1.h src/platform/dc_vu1_rt.h
+	@mkdir -p $(B)/obj
+	$(CC) $(CFL) -Wall -c $< -o $@
+$(B)/meshrun: tests/vu1/meshrun.c tests/vu1/vmc.c tests/vu1/vmc.h tests/vu1/vu1ref.h $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native.o $(B)/obj/vu1ref.o
+	$(CC) $(CFL) -o $@ tests/vu1/meshrun.c tests/vu1/vmc.c $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native.o $(B)/obj/vu1ref.o -lm
+mesh: $(B)/meshrun $(B)/meshes/corpus.vmc
+	$(B)/meshrun $(B)/meshes/corpus.vmc -g $(B)/meshes/gif.bin > $(B)/meshes/meshrun.txt || { grep -v ^MESH $(B)/meshes/meshrun.txt; exit 1; }
+	grep -v ^MESH $(B)/meshes/meshrun.txt
+	$(B)/meshrun $(B)/meshes/corpus.vmc -p -g $(B)/meshes/gif_poison.bin > $(B)/meshes/meshrun_poison.txt
+	cmp $(B)/meshes/gif.bin $(B)/meshes/gif_poison.bin && echo "prefetch past the last vertex: discarded (GIF identical under poison)"
+	$(B)/meshrun $(B)/meshes/corpus.vmc -N -g $(B)/meshes/gif_native.bin > $(B)/meshes/meshrun_native.txt || { grep -v ^MESH $(B)/meshes/meshrun_native.txt; exit 1; }
+	grep -v ^MESH $(B)/meshes/meshrun_native.txt
+	cmp $(B)/meshes/gif.bin $(B)/meshes/gif_native.bin && echo "native kernels: GIF output bit-identical to the translation"
+	$(PY) tests/vu1/gif_raster.py $(B)/meshes/corpus.json $(B)/meshes/gif.bin $(B)/meshes/png
+
 # runtime unit test (VIF/MSCAL/XGKICK/EE window), the full differential run, then a run whose input words are EE
 # stores to 0x1100C000+ and whose result memory is read back through the EE window (-E)
 test: $(B)/vu1diff $(B)/units.txt $(B)/vu1_rt
@@ -63,4 +89,4 @@ trace: $(B)/tr/stamp $(B)/obj/dc_vu1.o $(B)/obj/vu1ref.o tests/vu1/vu1diff.c tes
 	$(CC) $(CFL) -include tests/vu1/trace.h -o $(B)/vu1diff_tr $(B)/tr/vu1_gen_00.c $(B)/tr/vu1_gen_tab.c tests/vu1/vu1diff.c $(B)/obj/dc_vu1.o $(B)/obj/vu1ref.o -lm
 	rm -f $(B)/tr/stamp
 
-.PHONY: all test trace
+.PHONY: mesh all test trace

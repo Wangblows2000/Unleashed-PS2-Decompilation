@@ -89,12 +89,131 @@ SAVED = {'s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 'fp', 'gp', 'sp'}
 BRANCH = {'b', 'beq', 'bne', 'beqz', 'bnez', 'blez', 'bgtz', 'bltz', 'bgez', 'beql', 'bnel', 'blezl', 'bgtzl',
           'bltzl', 'bgezl', 'bc1t', 'bc1f', 'bc1tl', 'bc1fl', 'j', 'jal', 'jalr', 'jr', 'bc0f', 'bc0t', 'bc0fl', 'bc0tl'}
 
+# ---------------- 32-bit compares on sign-extended registers (MIPS2C_CMP32, default on) ----------------
+# Every EE 32-bit operation leaves its result sign-extended (bits 63..32 = bit 31). On two such values a 64-bit compare
+# equals the 32-bit one: == / != on the low words, signed < on (s32), unsigned < on (u32) (sign-extended values order
+# like their u32 low words). sx_states() runs a forward must-dataflow over the function's MIPS control flow (delay
+# slots, likely annulment, delay-slot labels, jump tables, calls) and gives, per instruction, the registers that hold a
+# sign-extended value on every path reaching it; compares (b*, slt*, movz/movn) whose register operands are all in it
+# are emitted 32-bit, so GCC drops the upper halves that only those compares read (their sign extension, spills and
+# second compare word). Behaviour-identical by construction; tests/asm_c/run_m2cdiff.sh checks it.
+CMP32 = True
+SX_NOW = 0         # bit set of REGS indices (+ SX_HL pseudo registers) proven sign-extended at the emitted instruction
+SX_HL = {'hi': 32, 'lo': 33, 'hi1': 34, 'lo1': 35}
+SX_ALL = (1 << 36) - 1
+SX_ALWAYS = {'addiu', 'addi', 'addu', 'add', 'subu', 'sub', 'negu', 'lui', 'andi', 'slt', 'sltu', 'slti', 'sltiu',
+             'sll', 'srl', 'sra', 'sllv', 'srlv', 'srav', 'lb', 'lbu', 'lh', 'lhu', 'lw', 'lwl', 'lwr', 'mfc1',
+             'cfc2', 'cfc2.ni', 'dsra32', 'la'}   # destination always (u64)(s64)(s32)-shaped (or 0..0xFFFF / 0..1)
+SX_SRC1 = {'ori', 'xori', 'not', 'dsra'}          # sign-extended iff operand 1 is
+SX_SRC12 = {'and', 'or', 'xor', 'nor'}            # sign-extended iff operands 1 and 2 are (bitwise)
+SX_MUL = {'mult': 'lo', 'multu': 'lo', 'madd': 'lo', 'maddu': 'lo', 'mult1': 'lo1', 'multu1': 'lo1', 'madd1': 'lo1',
+          'maddu1': 'lo1'}                        # write lo/hi (lo1/hi1) sign-extended, 3-operand form also rd = lo
+SX_DIV = {'div', 'divu', 'div1', 'divu1'}         # conditional hi/lo write of sign-extended values: no change
+SX_MF = {'mfhi': 'hi', 'mflo': 'lo', 'mfhi1': 'hi1', 'mflo1': 'lo1'}
+SX_MT = {'mthi': 'hi', 'mtlo': 'lo', 'mthi1': 'hi1', 'mtlo1': 'lo1'}
+SX_NOWRITE = {'sb', 'sh', 'sw', 'sd', 'sq', 'swc1', 'sqc2', 'sdl', 'sdr', 'swl', 'swr', 'nop', 'sync', 'mtsab', 'mtsah',
+              'mtsa', 'mtc1', 'dmtc1', 'pref', 'di', 'ei', 'cache', 'mtc0', 'break', 'eret', 'ctc2', 'ctc2.i', 'ctc2.ni',
+              'qmtc2', 'qmtc2.i', 'qmtc2.ni', 'lwc1'}   # no GPR written
+
+def sx_bit(r):
+    r = r.strip()
+    return 0 if r == 'zero' else 1 << REGS.index(r) if r in REGS else None
+
+def sx_is(S, r):
+    """register operand r (or 'zero') is proven sign-extended in state S"""
+    b = sx_bit(r)
+    return b is not None and (b == 0 or bool(S & b))
+
+def sx_step(S, mn, o):
+    """state after the non-control instruction mn o (mirrors simple() / simple_raw() / hw_access())"""
+    def put(r, ok):
+        b = sx_bit(r)
+        if not b: return S   # $zero (write discarded) or not a GPR
+        return S | b if ok else S & ~b
+    def hl(n, ok): return S | (1 << SX_HL[n]) if ok else S & ~(1 << SX_HL[n])
+    if mn in SX_NOWRITE or mn.startswith('sync.'): return S
+    if mn == 'syscall': return S | sx_bit('v0')
+    if mn in SX_ALWAYS: return put(o[0], True)
+    if mn == 'mfc0' and len(o) > 1 and o[1].strip() in ('Status', '12', '$12', 'Count', '9', '$9'): return put(o[0], True)
+    if mn in SX_SRC1 and len(o) >= 2: return put(o[0], sx_is(S, o[1]))
+    if mn in SX_SRC12 and len(o) == 3: return put(o[0], sx_is(S, o[1]) and sx_is(S, o[2]))
+    if mn == 'daddu' and len(o) == 3:   # move (daddu rd, rs, zero); a real 64-bit add can leave the 32-bit range
+        return put(o[0], (o[2].strip() == 'zero' and sx_is(S, o[1])) or (o[1].strip() == 'zero' and sx_is(S, o[2])))
+    if mn in ('movz', 'movn') and len(o) == 3: return put(o[0], sx_is(S, o[0]) and sx_is(S, o[1]))   # conditional
+    if mn in SX_MF: return put(o[0], bool(S & (1 << SX_HL[SX_MF[mn]])))
+    if mn in SX_MT: return hl(SX_MT[mn], sx_is(S, o[0]))
+    if mn in SX_MUL:
+        lo = SX_MUL[mn]; S = hl(lo, True); S = hl('hi' + lo[2:], True)
+        return put(o[0], True) if len(o) == 3 else S
+    if mn in SX_DIV: return S
+    for r in o:   # anything else: every GPR operand may have been written with a value of unknown shape
+        b = sx_bit(r)
+        if b: S &= ~b
+    return S
+
+def sx_states(body, entry, call_v0):
+    """-> per body index: bit set of registers proven sign-extended whenever that instruction executes (as itself, as a
+    branch delay slot, or re-emitted after a delay-slot label); 0 for unreached indices.
+    call_v0(i) -> True (v0 sign-extended after the call at i), False (v0 of unknown shape), None (v0 unchanged: f0 call)."""
+    n = len(body); lab = {b[1]: k for k, b in enumerate(body) if b[0] == 'label'}
+    jt_labels = [k for L, k in lab.items() if re.fullmatch(r'[LA]([0-9A-F]{8})', L)]
+    st = [None] * n; work = [0] if n else []
+    if n: st[0] = entry
+    likely = ('beql', 'bnel', 'blezl', 'bgtzl', 'bltzl', 'bgezl', 'bc1tl', 'bc1fl', 'bc0tl', 'bc0fl')
+    def flow(q, S, out):
+        if q < n: out.append((q, S))
+    def succ(i, S):
+        out = []; k, mn, ops = body[i]
+        if k == 'label': flow(i + 1, S, out); return out
+        if mn not in BRANCH: flow(i + 1, sx_step(S, mn, ops), out); return out
+        d = i + 1
+        if d < n and body[d][0] == 'label': d += 1
+        ds = body[d] if d < n else ('ins', 'nop', [])
+        Sd = sx_step(S, ds[1], ds[2]) if ds[0] == 'ins' else S
+        nxt = d + 1
+        if mn in ('jal', 'jalr'):
+            v = call_v0(i)
+            if v is not None: Sd = Sd | sx_bit('v0') if v else Sd & ~sx_bit('v0')
+            flow(nxt, Sd, out)
+        elif mn == 'jr':
+            if ops[0] != 'ra':
+                for k2 in jt_labels: flow(k2, Sd, out)
+        elif mn == 'j':
+            if ops[0] in lab: flow(lab[ops[0]], Sd, out)
+        else:
+            t = ops[-1].strip() if ops else None
+            if t in lab: flow(lab[t], Sd, out)
+            if mn != 'b': flow(nxt, S if mn in likely else Sd, out)
+        return out
+    while work:
+        i = work.pop()
+        for q, S in succ(i, st[i]):
+            m = S if st[q] is None else st[q] & S
+            if m != st[q]: st[q] = m; work.append(q)
+    use = [SX_ALL] * n; ran = [False] * n
+    for i in range(n):
+        if st[i] is None or body[i][0] != 'ins': continue
+        use[i] &= st[i]; ran[i] = True
+        if body[i][1] in BRANCH:   # its delay slot executes in the branch's state (also when reached via a ds label)
+            d = i + 1
+            if d < n and body[d][0] == 'label': d += 1
+            if d < n: use[d] &= st[i]; ran[d] = True
+    return [use[i] if ran[i] else 0 for i in range(n)]
+
+def R32(r): return '0u' if r.strip() == 'zero' else f'(u32){R(r)}'
+def S32(r): return '0' if r.strip() == 'zero' else f'(s32){R(r)}'
+def sx_ok(*rs): return CMP32 and all(sx_is(SX_NOW, r) for r in rs)
+
 def cond(mn, ops):
     a = lambda i: f'(s64){R(ops[i])}'
     base = mn[:-1] if mn.endswith('l') and mn not in ('bc1fl', 'bc1tl') and mn != 'bnel' and mn != 'beql' else mn
     if mn in ('beql', 'bnel'): base = mn[:-1]
     if mn in ('bc1tl', 'bc1fl'): base = mn[:-1]
     if base == 'b': return '1'
+    if base in ('beq', 'bne') and sx_ok(ops[0], ops[1]):
+        return f'{R32(ops[0])} {"==" if base == "beq" else "!="} {R32(ops[1])}'
+    if base in ('beqz', 'bnez', 'blez', 'bgtz', 'bltz', 'bgez') and sx_ok(ops[0]):
+        return f'{(R32 if base in ("beqz", "bnez") else S32)(ops[0])} ' + {'beqz': '==', 'bnez': '!=', 'blez': '<=', 'bgtz': '>', 'bltz': '<', 'bgez': '>='}[base] + ' 0'
     if base == 'beq': return f'{R(ops[0])} == {R(ops[1])}'
     if base == 'bne': return f'{R(ops[0])} != {R(ops[1])}'
     if base == 'beqz': return f'{R(ops[0])} == 0'
@@ -135,6 +254,11 @@ def simple_raw(mn, o):
     if mn == 'xor': return f'{R(o[0])} = {R(o[1])} ^ {R(o[2])};'
     if mn == 'nor': return f'{R(o[0])} = ~({R(o[1])} | {R(o[2])});'
     if mn == 'not': return f'{R(o[0])} = ~{R(o[1])};'
+    if mn == 'slt' and sx_ok(o[1], o[2]): return f'{R(o[0])} = {S32(o[1])} < {S32(o[2])};'
+    if mn == 'sltu' and sx_ok(o[1], o[2]): return f'{R(o[0])} = {R32(o[1])} < {R32(o[2])};'
+    if mn == 'slti' and sx_ok(o[1]) and -2**31 <= num(o[2]) < 2**31: return f'{R(o[0])} = {S32(o[1])} < {num(o[2])};'
+    if mn == 'sltiu' and sx_ok(o[1]) and -2**31 <= num(o[2]) < 2**31:
+        return f'{R(o[0])} = {R32(o[1])} < {num(o[2]) & 0xFFFFFFFF}u;'
     if mn == 'slt': return f'{R(o[0])} = (s64){R(o[1])} < (s64){R(o[2])};'
     if mn == 'sltu': return f'{R(o[0])} = {R(o[1])} < {R(o[2])};'
     if mn == 'slti': return f'{R(o[0])} = (s64){R(o[1])} < (s64){num(o[2])};'
@@ -160,6 +284,7 @@ def simple_raw(mn, o):
         t = 's32' if mn == 'div' else 'u32'
         return (f'if ((u32){R(src[1])}) {{ lo = (u64)(s64)(s32)(({t}){R(src[0])} / ({t}){R(src[1])}); '
                 f'hi = (u64)(s64)(s32)(({t}){R(src[0])} % ({t}){R(src[1])}); }}')
+    if mn in ('movz', 'movn') and sx_ok(o[2]): return f'if ({R32(o[2])} {"==" if mn == "movz" else "!="} 0) {R(o[0])} = {R(o[1])};'
     if mn == 'movz': return f'if ({R(o[2])} == 0) {R(o[0])} = {R(o[1])};'
     if mn == 'movn': return f'if ({R(o[2])} != 0) {R(o[0])} = {R(o[1])};'
     if mn == 'syscall':
@@ -528,6 +653,7 @@ def f0_pass_after(body, i):
 SRC_ADDR = None
 
 def translate_func(name, body, decls, ret_float):
+    global SX_NOW
     # computed jumps (jump tables): any instruction may be a target -> label every instruction address
     m0 = re.fullmatch(r'func_([0-9A-F]{8})', name) or (SRC_ADDR and re.fullmatch(r'([0-9A-F]{8})', SRC_ADDR))
     # named functions (e.g. SQVM_Execute) take their address from the source file name (single-function files)
@@ -562,6 +688,10 @@ def translate_func(name, body, decls, ret_float):
     uses_inargs = bool(inoffs)
     inarg = max(64, ((max(inoffs, default=0) - own + 16 + 15) // 16) * 16)
     frame = ((own + inarg + 15) // 16) * 16   # own frame + caller arg area
+    def call_v0(i):   # v0 after the call at body[i] (sx_states): mirrors call() below
+        indirect = body[i][1] == 'jalr'; tgt = None if indirect else body[i][2][0]
+        if f0_read_after(body, i) or (ret_float and f0_pass_after(body, i)): return None   # f0 result, v0 unchanged
+        return True if not indirect and tgt in PTMF else not (not indirect and tgt in WRET)
     def call(tgt, i, indirect=False):
         # f0 result: read after the call, or handed back by an f32 function (tail `j`, `jal .. jr ra` with f0 intact)
         tail = body[i][1] == 'j'
@@ -587,7 +717,7 @@ def translate_func(name, body, decls, ret_float):
             # linked as translations (argmask column 4 = this file's inoffs rule over the callee's extent; SDK-aliased,
             # decomp C/C++ and asm_c callees carry 1), and not an xargs.h GCC-ABI entry. Indirect calls, PTMF helpers,
             # unknown callees (no mask row) and computed tail calls always publish (the other emitters below).
-            sp = '' if ARGSP_SEL and mk and mk[2] == 0 and tgt not in XARGS else 'dc_mips_argsp = (u32)r_sp; '
+            sp = '' if ARGSP_SEL and mk and mk[2] == 0 and NAME2F.get(tgt, tgt) not in XARGS else 'dc_mips_argsp = (u32)r_sp; '
             if fl: return f'{sp}f0 = {fn}({args});'
             if wr: return f'{sp}r_v0 = {fn}({args});'
             return f'{sp}r_v0 = (u64)(s64)(s32){fn}({args});'
@@ -643,17 +773,21 @@ def translate_func(name, body, decls, ret_float):
         if v not in FUNCS: return None
         f = f'func_{v:08X}'; calls.add(f)
         return f'{R(ops[0])} = (u64)(s64)(s32)(u32)(uintptr_t)&{f};'
+    sxs = sx_states(body, SX_ALL & ~sum(sx_bit(r) for r in WIDE.get(name, ())), call_v0) if CMP32 else [0] * len(body)
     i = 0
     while i < len(body):
         k, mn, ops = body[i]
         if k == 'label': out.append(f'{mn}:;'); KNOWN.clear(); i += 1; continue
+        SX_NOW = sxs[i]
         if mn in BRANCH:
             ds = body[i + 1] if i + 1 < len(body) else ('ins', 'nop', [])
             ds_label = None
             if ds[0] == 'label':   # another branch targets this delay slot: emit it again after the label
                 ds_label = ds[1]; ds = body[i + 2] if i + 2 < len(body) else ('ins', 'nop', [])
             if ds[0] != 'ins' or ds[1] in BRANCH: raise Unsupported('delay slot')
+            dpos = i + 2 if ds_label else i + 1; SX_NOW = sxs[dpos] if dpos < len(body) else 0
             dss = (None if ds_label else fold_addr(i + 1, True)) or simple(ds[1], ds[2])
+            SX_NOW = sxs[i]
             likely = mn in ('beql', 'bnel', 'blezl', 'bgtzl', 'bltzl', 'bgezl', 'bc1tl', 'bc1fl', 'bc0tl', 'bc0fl')
             if mn == 'jal':
                 out.append(dss); out.append(call(ops[0], i))
@@ -812,8 +946,9 @@ DECL_FLOAT_RET = set()   # functions declared with a float return type
 
 def load_tables():
     """Function-start set and argument masks (gamelink.py env); loaded once per process."""
-    global FUNCS, TRACE, ARGSP_SEL
+    global FUNCS, TRACE, ARGSP_SEL, CMP32
     TRACE = os.environ.get('MIPS2C_TRACE', '1') != '0'
+    CMP32 = os.environ.get('MIPS2C_CMP32', '1') != '0'
     ARGSP_SEL = os.environ.get('MIPS2C_ARGSP', 'all') == 'sel'   # standalone default: always publish
     here = os.path.dirname(os.path.abspath(__file__))
     xh = os.path.join(here, '..', 'src', 'game', 'include', 'xargs.h'); XARGS.clear(); NAME2F.clear()
@@ -850,11 +985,16 @@ def load_tables():
             if len(p) >= 4: MASKS[p[0]] = (int(p[1]), int(p[2]), int(p[3]))
             if len(p) >= 5 and p[4] != '-': WIDE[p[0]] = set(p[4].split(','))
             if len(p) >= 6 and p[5] == 'w': WRET.add(p[0])
-        # named functions (asm refers to config/symbols.txt names, e.g. `jal sq_pushobject` = func_0011AAD0)
+        # named functions (asm refers to config/symbols.txt names, e.g. `jal sq_pushobject` = func_0011AAD0): the row
+        # of the address applies to the name (MIPS2C_NAMED=0: only WIDE / WRET, i.e. named callees and named definitions
+        # keep the universal 8+8 list and always publish dc_mips_argsp)
         sy = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'config', 'symbols.txt')
-        if (WIDE or WRET) and os.path.exists(sy):
+        named = os.environ.get('MIPS2C_NAMED', '1') != '0'
+        if (WIDE or WRET or named) and os.path.exists(sy):
             for l in open(sy):
                 m = re.match(r'\s*(\w+)\s*=\s*0x([0-9A-Fa-f]+)\s*;', l)
+                if named and m and f'func_{int(m.group(2), 16):08X}' in MASKS and m.group(1) not in MASKS:
+                    MASKS[m.group(1)] = MASKS[f'func_{int(m.group(2), 16):08X}']
                 if m and f'func_{int(m.group(2), 16):08X}' in WIDE: WIDE[m.group(1)] = WIDE[f'func_{int(m.group(2), 16):08X}']
                 if m and f'func_{int(m.group(2), 16):08X}' in WRET: WRET.add(m.group(1))
 

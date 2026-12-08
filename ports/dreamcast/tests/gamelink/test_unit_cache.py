@@ -69,6 +69,7 @@ gl.m2c_job = lambda path, dst: Done(mips2c.pool_job(path, dst))
 def reset_run_caches():   # a new gamelink process: per-run caches start empty
     gl._MT.clear(); gl._RW[0] = None; gl._SHARED = None
     if PATCHED: gl._KP.clear(); gl._PITEMS.clear()
+    if hasattr(gl, '_NMV'): gl._NMV.clear()
 COMPILES = []; _run = subprocess.run
 def _spy(cmd, *a, **k):   # compiler runs that produce an object (not `--version` probes)
     if cmd and cmd[0] == gl.CXX and '-c' in cmd: COMPILES.append(cmd[-1])
@@ -168,6 +169,20 @@ if PATCHED:
     fs[10].result(); pool.close()
     check('UnitPool: no job ran twice', len(order) == len(set(order)))
     check('UnitPool: close() cancelled the queued jobs, all futures done', any(f.cancelled() for f in fs) and all(f.done() for f in fs))
+if hasattr(gl, 'nm_forget'):
+    # per-run symbol memo: one stat per object per run; a rewrite + nm_forget is seen at once
+    o = RES['m2c'][0]; gl._NMV.clear(); n_stat = [0]; _st = os.stat
+    def cstat(p, *a, **k):
+        if p == o: n_stat[0] += 1
+        return _st(p, *a, **k)
+    os.stat = cstat
+    s1 = gl.nm_all(o); k1 = n_stat[0]; s2 = gl.nm_all(o); gl.tsyms(o); gl.lsyms(o); gl.nm(o, '-u')
+    check('nm memo: later reads in the run do not stat the object', k1 == 1 and n_stat[0] == 1 and s2 == s1, n_stat[0])
+    t = next(n for ty, n in s1 if ty == 'T')
+    _run(['sh-elf-objcopy', f'--weaken-symbol={t}', o], check=True); gl.nm_forget(o)
+    s3 = gl.nm_all(o); os.stat = _st
+    check('nm memo: nm_forget after objcopy returns the new symbols', ('W', t) in s3 and ('T', t) not in s3, [x for x in s3 if x[1] == t])
+    gl._NMV.clear()
 
 # ---- Makefile: which variables re-run gamelink (make -q on a stub tree) ----
 M = os.path.join(T, 'mk'); os.makedirs(M)

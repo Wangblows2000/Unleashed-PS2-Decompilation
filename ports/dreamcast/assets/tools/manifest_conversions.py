@@ -15,7 +15,7 @@ usage: manifest_conversions.py ASSETS_DIR [--afs DISC_AFS] [--audio-csv CSV] [--
   button prompts), not the language choice.
 Rewrites manifest.csv atomically; other columns are untouched (build_manifest.py owns them).
 """
-import csv, os, struct, sys
+import csv, hashlib, os, struct, sys
 
 def main(a):
     assets = a[0]
@@ -24,6 +24,8 @@ def main(a):
     audio = opt('--audio-csv', os.path.join(assets, 'converted/audio.csv'))
     movies = opt('--movies-csv', os.path.join(assets, 'converted/movies.csv'))
     coverage = opt('--coverage', os.path.join(assets, 'converted/afs_coverage.csv'))
+    aica = opt('--aica-csv', os.path.join(assets, 'converted/aica/aica_manifest.csv'))
+    leaf_cache = opt('--leaf-cache', os.path.join(assets, 'converted/leaf_cache'))
     lrows = list(csv.DictReader(open(os.path.join(assets, 'afs_langremap.csv'))))
     lang = {int(r['to_index']): int(r['from_index']) for r in lrows}
     english = {int(r['from_index']): int(r['to_index']) for r in lrows if r['lang_code'] == '1'}
@@ -54,12 +56,24 @@ def main(a):
             for r in csv.DictReader(open(path)):
                 if 'action' in r: conv[r['source']] = (r['action'] + ' (%s -> %s bytes)' % (r['src_bytes'], r['dst_bytes']), r['dest'])
                 else: conv[r['source']] = ('demux+transcode (video %s, audio %s bytes)' % (r['video_bytes'], r['audio_bytes']), r['video'] + ';' + r['audio'])
+    aica_leaf = {}
+    if os.path.exists(aica):                 # AICA stage (src/aica/tools/aica_convert.py): disc ADX/AIX -> AST1, SE banks
+        for r in csv.DictReader(open(aica)):
+            md = dict(x.split('=', 1) for x in r['metadata'].split() if '=' in x)
+            if r['source'] == 'disc':
+                size = ' (%s -> %s bytes)' % (md['orig_bytes'], md['bytes']) if 'bytes' in md and 'orig_bytes' in md else ''
+                dest = os.path.normpath(os.path.join('converted/aica', r['converted_path']))
+                conv[r['original_path']] = (('%s%s' % (r['conversion'], size)) if r['status'] == 'ok' else
+                                            '%s: %s' % (r['conversion'], r['status']), dest)
+            elif r['source'] == 'afs_one':
+                aica_leaf[r['original_path']] = r['conversion'] + ('' if r['status'] == 'ok' else ': ' + r['status'])
     classes = {}
     if os.path.exists(coverage):
         classes = {r['leaf_ext']: r['converter'] for r in csv.DictReader(open(coverage)) if r['converter']}
     mp = os.path.join(assets, 'manifest.csv')
     rows = list(csv.reader(open(mp, newline='')))
-    hdr = rows[0]; ci, di, si, ix, op = (hdr.index(k) for k in ('conversion_status', 'dc_destination', 'source', 'afs_index', 'original_path'))
+    hdr = rows[0]; ci, di, si, ix, op, xi = (hdr.index(k) for k in ('conversion_status', 'dc_destination', 'source', 'afs_index',
+                                                                      'original_path', 'extracted_path'))
     for k in ('ram_ps2_bytes', 'ram_dc_bytes'):
         if k not in hdr:
             hdr.append(k)
@@ -68,6 +82,21 @@ def main(a):
     osize = {int(r[ix]): int(r[sz]) for r in rows[1:] if r[si] == 'afs'}
     ram = []
     counts = {}
+    leaf_memo = {}
+    def leaf_status(r, ext):
+        """per leaf: what the build's converter did with these bytes (its leaf cache, keyed on the original's sha1)"""
+        tag = classes[ext]; path = os.path.join(assets, r[xi])
+        if path not in leaf_memo:
+            try: k = hashlib.sha1(open(path, 'rb').read()).hexdigest()
+            except OSError: leaf_memo[path] = 'converter %s: extracted leaf missing' % tag; return leaf_memo[path]
+            cp = os.path.join(leaf_cache, tag, k[:2], k)
+            if not os.path.exists(cp): leaf_memo[path] = 'converter %s: no leaf-cache entry' % tag
+            elif open(cp, 'rb').read(4) == b'KEEP' and os.path.getsize(cp) == 4:
+                leaf_memo[path] = 'unchanged leaf (kept by %s)' % tag
+            else: leaf_memo[path] = 'converted by %s (%d -> %d bytes)' % (tag, os.path.getsize(path), os.path.getsize(cp))
+        st = leaf_memo[path]
+        if st.startswith('converted') and r[op] in aica_leaf: st += '; ' + aica_leaf[r[op]]
+        return st
     for r in rows[1:]:
         r[rp] = r[rd] = ''
         if r[si] == 'afs':
@@ -77,10 +106,12 @@ def main(a):
         elif r[si] == 'disc' and r[op] in conv:
             r[ci], r[di] = conv[r[op]]
         elif r[si] == 'afs_one':
-            ext = os.path.splitext(r[op].lower())[1] or '(none)'
-            r[ci] = ('converted by ' + classes[ext]) if ext in classes else 'unchanged leaf (rebuilt container)'
+            ext = os.path.splitext(r[op].lower())[1] or '(none)'; i = int(r[ix])
+            if content_id(i) != i: r[ci] = 'not on DC: id %d carries the leaves of id %d (English)' % (i, content_id(i))
+            else: r[ci] = leaf_status(r, ext) if ext in classes else 'unchanged leaf (rebuilt container)'
             r[di] = 'ONEPS2.AFS id %s' % r[ix]
-        counts[r[si] + ': ' + r[ci].split(' (')[0].split(' of id')[0]] = counts.get(r[si] + ': ' + r[ci].split(' (')[0].split(' of id')[0], 0) + 1
+        key = r[si] + ': ' + ('not on DC (language group)' if r[ci].startswith('not on DC') else r[ci].split(' (')[0].split(' of id')[0])
+        counts[key] = counts.get(key, 0) + 1
     with open(mp + '.tmp', 'w', newline='') as g: csv.writer(g).writerows(rows)
     os.replace(mp + '.tmp', mp)
     for k in sorted(counts): print('%7d  %s' % (counts[k], k))

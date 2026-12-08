@@ -21,8 +21,9 @@ layouts keep working. A runtime miss is a build-coverage bug (dev builds log `<A
   `src/platform/dc_psmem.c`, `HANDOFF.md`, `PROGRESS.md`, `docs/COMPATIBILITY.md`, `docs/HW_MAP.md`,
   `docs/WORKSTREAMS.md`, `docs/PERF.md`, `.gitignore`. Changes needed there: write them as a patch file in your own area
   (`<your dir>/integration.patch`) plus the reason. The lead applies it.
-- `src/*.c` and `src/platform/*.c` are compiled into every game build. If you own one, it must compile at every save.
-  Develop larger changes in your own module directory, then swap them in complete. Check with `kos-cc -c` into your build dir.
+- `src/*.c`, `src/platform/*.c` and every wired module (`src/pvr`, `src/mem`, `src/aica`, `src/movie`, `src/dma`, ...) are
+  compiled into every game build: a lead build may start at any moment. Files there hold only complete, tested states.
+  Develop changes in copies under your `build-<area>/` dir (or as a patch), then swap them in complete with the tests named. Check with `kos-cc -c` into your build dir.
 - New modules: `src/<area>/` (not globbed by the main Makefile until the lead wires it), tests in `tests/<area>/`,
   build output in `build-<area>/` (git-ignored).
 

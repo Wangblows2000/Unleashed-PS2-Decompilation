@@ -391,26 +391,65 @@ What DC_RELEASE does in main.c:
   - The original main.
   - One error line each for: GD-ROM init failed, PSDATA.BIN not loaded, original main returned.
 
-Size against the 700 MB cap, from `disc_budget.py assets/converted/disc --overlay PS2_MOV=build-aica/disc/PS2_MOV`
-(AST1 movie audio), with the b8 AFS (commit 2dacd306):
+Size against the 700 MB cap for b10 (commit 502bf82c). Columns:
+- **b10 as built**: AICA AST1 for all of PS2ROOT/ADX, COLD=1, MOVIES=1, but movie audio is still ADX.
+- **+ AST1 movie audio**: adds `--overlay PS2_MOV=build-aica/disc/PS2_MOV`, the AICA stream's movie audio. That is
+  pending as a MOVIES=1 category.
 
-| Category | MB |
-|---|---|
-| music (ADX) | 269.4 |
-| AFS (b8: PVN1 + buttons + leaf-share + language fix) | 155.5 (was 331.7) |
-| movie video (MPEG-1) | 119.9 |
-| movie audio (AST1) | 92.9 (ADX was 104.1) |
-| stage music (AIX) | 77.1 |
-| voice/SFX mono (ADX) | 10.7 |
-| Dev image (no boot binary) | 515.5 |
-| **Final image** | **728.5 (28.5 MB over the cap)** |
+Run `disc_budget.py assets/converted/disc --boot <1ST_READ.BIN> [--overlay ...]` for the categories, and
+`assets/tools/dist_size.py DISC BOOT [--overlay ...]` for the exact image. dist_size runs make_gdi's own compact
+layout and sums the three track files the way validate_gdi does, so it agrees with disc_budget to 0.1 MB. The boot
+binary is the b10 dev 1ST_READ.BIN (2,843,944 bytes, ADXFTRACE=1). The release binary differs slightly.
 
-The dist validator fails until about 29 MB more comes off. Music ADX is now the largest category, at 269.4 MB, all
-stereo at 32 kHz. Its largest folders are TWN 96.2 MB, STG_E 72.8 MB and SYS 47.3 MB. The gap is 11% of the music
-ADX: for example, 28 kHz music would remove about 34 MB (arithmetic, not measured). The choice belongs to the AICA
-stream. Movie audio is 22.05 kHz stereo and voice is 24 kHz mono.
+| Category | b8 (MB) | b10 as built | + AST1 movie audio |
+|---|---|---|---|
+| music | 269.4 (ADX) | 242.0 (AST1) | 242.0 |
+| AFS | 155.5 | 154.9 | 154.9 |
+| movie video (MPEG-1) | 119.9 | 119.9 | 119.9 |
+| movie audio | 104.1 (ADX) | 104.1 (ADX) | 92.9 (AST1) |
+| stage music | 77.1 (AIX) | 69.4 (AST1) | 69.4 |
+| cold game code (COLD.BIN) | in 1ST_READ.BIN | 10.4 | 10.4 |
+| voice/SFX mono | 10.7 (ADX) | 10.1 (AST1) | 10.1 |
+| boot 1ST_READ.BIN | not counted | 2.8 | 2.8 |
+| PSDATA | 0.7 | 0.7 | 0.7 |
+| ISO metadata + tracks 1-2 | (2.0 estimated) | 1.4 | 1.4 |
+| **Image** | 728.5 (no boot) | **715.9 (15.9 over)** | **704.7 (4,685,728 bytes over)** |
+
+With AST1 movie audio the image is still 4.7 MB over the cap. The AICA stream decides what to cut.
+
+**After b10 (2026-12-08, measured).** The 09:00 AFS (152,713,216 bytes) was built with the PVR stream's RAM plan,
+which forces VQ on the textures that grew. With it, `dist_size.py` gives **702,461,600 bytes, 2.46 MB over**.
+
+Lossless levers:
+
+| Lever | Saves | How it was measured |
+|---|---|---|
+| ISO9660 extent sharing for identical disc files | 0 | No two of the 377 files are byte-identical. Aligned 64 KiB blocks repeat for only 0.07 MB. Not implemented. |
+| Release profile TRACE=0 (one 32.7-byte store per translated function) | -0.37 MB: 1ST_READ -0.063, COLD.BIN -0.306 | Exact store count (11,287 mips2c units, one store each: 1,940 hot, 9,347 cold). Bytes per store from compiling 80 random units both ways with gamelink's flags (22-60 B). `build-assets/trace/trace_cost.py` |
+| COLD.BIN paged DEFLATE: 64 KiB pages (the dc_cold page) stored as raw DEFLATE plus a page table, inflated on page-in | -4.37 MB packed, -4.21 MB if each page is sector-aligned (10.42 MB → 6.05 MB, 7z-mx9) | Every page-in also reads about 42% fewer sectors. Needs a reader in src/mem/dc_cold.c (mem stream) and a packer step after objcopy (build) |
+| 1ST_READ.BIN as a self-extracting boot image | -1.26 MB (2.84 MB → 1.58 MB, DEFLATE-9 per 64 KiB) | Needs a boot stub that inflates to 0x8c010000. Costs boot time |
+| AFS `--leaf-share 16384` | several MB (not re-measured since PVN1) | Lossless, but more GD-ROM seeks per entry: p99 13 spans instead of 5 |
+
+TRACE=0 plus COLD.BIN paging gives about 697.8 MB, roughly 2.2 MB under the cap, with no quality change.
 
 ## RAM: file load buffers, PS2 vs DC (2026-12-08, b8 AFS)
+
+**b10 boot, traced (ADXFTRACE=1, COLD=1, FULLMMU).** `ram_report.py ... --caller 0x8c1a003e` resolves every file
+buffer to its id; the trace gives 14 reads. Only two entries in the boot grow:
+
+| Id | Entry | Delta |
+|---|---|---|
+| 4217 | English ui_file_select.sncp | +79,872 |
+| 4712 | English ui_mainframe.sncp | +69,632 |
+
+- Total boot TEMP growth is +147,456 bytes.
+- The untraced picks were wrong in two places. The 0x11F000 buffer is 4217 (not base id 22, though the same content).
+  The first 0x52000 buffer is 1842 adventure.nut (-2,048).
+- The game loads the lang-1 target ids, not the bases.
+
+In the 09:00 RAM-plan AFS, 4217 is -69,632 and 4712 is -16,384 against PS2. Over all ids, DC load buffers total
+1194.5 MB against PS2 1487.8 MB. 354 ids are still larger, but only by one or two sectors each (+729 KB in total,
+at most +4,096 for havok_A.one and stage_model.one id 3026).
 
 The DC heap is the binding constraint. The boot-time TEMP heap is about 3 MiB on DC (`DC heapcfg 1: ... TEMP
 ~0x2FF780`) and about 17 MiB on PS2 (docs/MEMORY_HEAPS.md). Every byte a converted entry adds to its load buffer comes
