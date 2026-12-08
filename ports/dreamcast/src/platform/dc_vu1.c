@@ -40,6 +40,29 @@ static struct vifst {
 static uint16_t seg_at[2048];                         /* micro addr -> index into dc_vu1_progs, 0xFFFF = none */
 #define SEG_NONE 0xFFFFu
 
+int dc_vu1_native_on = 1;
+#if defined(DC_VU1_PROF) && defined(DC_VU_SH4)        /* tests/vu1 meshview_<n>p: ns per stage (adds two timer reads each) */
+#include <arch/timer.h>
+uint64_t dc_vu1_prof_ns[4];                           /* 0 native kernels, 1 translated program runs, 2 UNPACK, 3 GIF consumer */
+#define PROF_T0() uint64_t pt0_ = timer_ns_gettime64()
+#define PROF_ADD(k) (dc_vu1_prof_ns[k] += timer_ns_gettime64() - pt0_)
+#else
+#define PROF_T0() ((void)0)
+#define PROF_ADD(k) ((void)0)
+#endif
+#if DC_VU1_NATIVE
+/* dc_vu1_progs index -> native kernel: 0 = not looked up, 1 = none, 2 + k = dc_vu1_natives[k] */
+static uint8_t nat_idx[DC_VU1_MAXPROG];
+static dc_vu1n_fn nat_lookup(unsigned s) {
+    if (s >= DC_VU1_MAXPROG || !&dc_vu1_nnatives) return 0;
+    if (!nat_idx[s]) {
+        nat_idx[s] = 1;
+        for (unsigned k = 0; k < dc_vu1_nnatives && k < 250; k++) if (dc_vu1_natives[k].key == dc_vu1_progs[s].key) { nat_idx[s] = (uint8_t)(2 + k); break; }
+    }
+    return nat_idx[s] > 1 ? dc_vu1_natives[nat_idx[s] - 2].fn : 0;
+}
+#endif
+
 void dc_vu1_init(void) {
     /* VU1 reset: registers and VIF1 state.  Data memory is kept (a reset does not clear it, and the EE may have
      * stored into 0x1100C000+ before the first VIF1 code triggers this lazy init in dc_ps2hw.c). */
@@ -154,7 +177,21 @@ void dc_vu1_run(uint32_t pc) {
             ++dc_vu1_stats.progs_used;
 #endif
         }
+#if DC_VU1_NATIVE
+        if (dc_vu1_native_on) {
+            dc_vu1n_fn nf = nat_lookup(s);
+            if (nf) {
+                PROF_T0();
+                int nr = nf(&dc_vu1, pc);
+                PROF_ADD(0);
+                if (nr < 0) { dc_vu1_stats.native++; break; }
+                if (nr > 0) dc_vu1_stats.native_fallback++;
+            }
+        }
+#endif
+        PROF_T0();
         int rc = dc_vu1_progs[s].fn(&dc_vu1, pc);
+        PROF_ADD(1);
         if (rc == -1) break;
         if (rc == -2) { dc_vu1_stats.dispatch_miss++; dc_vu1_stats.last_miss_key = dc_vu1_progs[s].key; dc_vu1_stats.last_miss_pc = dc_vu1.miss_pc; break; }
         pc = (uint32_t)rc;
@@ -179,7 +216,9 @@ static void gif_out(const uint64_t *p, uint32_t qwc) {
     if (in_run) {
         uint32_t m; __asm__ volatile("sts fpscr,%0" : "=r"(m));
         fpscr_leave(run_fpscr);
+        PROF_T0();
         dc_gif_stream(p, qwc);
+        PROF_ADD(3);
         fpscr_leave(m);
         return;
     }
@@ -219,9 +258,75 @@ static void unpack(struct vifst *vs, dc_vq_t *mem, uint32_t amask, uint32_t code
     dc_vu1_stats.unpack++;
     const uint8_t *src = (const uint8_t *)data;
     uint32_t bitpos = 0, srcbits = avail_words * 32;
-    for (uint32_t i = 0; i < num; i++) {
-        uint32_t j, g;
-        if (cl >= wl) { g = i / wl; j = i % wl; } else { g = i / wl; j = i % wl; }
+    if (!vs->mode && vl != 3 && cl >= wl) {
+        /* fast path (every mesh UNPACK of the game's Ninja draw: V4-32, V3-32 / V2-32 / V4-8 with MASK 0, STCYCL cl >= wl,
+         * STMOD 0): element i -> addr + (i / wl) * cl + i % wl, elements read in order; per-format loops; same result
+         * as the general loop below (tests/vu1/unpack_eq.c) */
+        uint32_t have_n = num * bits <= srcbits ? num : srcbits / bits;   /* elements with full data */
+        uint32_t idx = addr, j = 0;
+        const uint32_t skip = cl - wl + 1;                                /* index step after the last element of a cycle */
+#define UNPACK_NEXT() do { if (++j == wl) { j = 0; idx = (idx + skip) & amask; } else idx = (idx + 1) & amask; } while (0)
+        if (masked && vs->mask) {                                          /* write mask: decoded per cycle position */
+            uint8_t mk[4][4];
+            for (int c = 0; c < 16; c++) mk[c >> 2][c & 3] = (vs->mask >> (2 * c)) & 3;
+            const uint8_t *b = src;
+            const uint32_t step = 4u >> vl;
+            for (uint32_t i = 0; i < num; i++) {
+                uint32_t *q = mem[idx].u, d[4] = { 0, 0, 0, 0 };
+                if (i < have_n) {
+                    for (uint32_t e = 0; e < nelem; e++, b += step) {
+                        if (vl == 0) d[e] = b[0] | (b[1] << 8) | (b[2] << 16) | ((uint32_t)b[3] << 24);
+                        else if (vl == 1) { uint32_t x = b[0] | (b[1] << 8); d[e] = usn ? x : (uint32_t)(int32_t)(int16_t)x; }
+                        else d[e] = usn ? b[0] : (uint32_t)(int32_t)(int8_t)b[0];
+                    }
+                    if (vn == 0) d[1] = d[2] = d[3] = d[0];
+                }
+                const uint32_t jj = j > 3 ? 3 : j;
+                for (int c = 0; c < 4; c++) {
+                    const uint32_t m = mk[jj][c];
+                    if (m == 0) q[c] = d[c];
+                    else if (m == 1) q[c] = vs->row[c];
+                    else if (m == 2) q[c] = vs->col[jj];
+                }
+                UNPACK_NEXT();
+            }
+            return;
+        }
+        uint32_t i = 0;                                                    /* MASK 0 / unmasked: data in every field */
+        if (vl == 0) {
+            const uint32_t *w = data;
+            if (vn == 3) for (; i < have_n; i++, w += 4) { uint32_t *q = mem[idx].u; q[0] = w[0]; q[1] = w[1]; q[2] = w[2]; q[3] = w[3]; UNPACK_NEXT(); }
+            else if (vn == 2) for (; i < have_n; i++, w += 3) { uint32_t *q = mem[idx].u; q[0] = w[0]; q[1] = w[1]; q[2] = w[2]; q[3] = 0; UNPACK_NEXT(); }
+            else if (vn == 1) for (; i < have_n; i++, w += 2) { uint32_t *q = mem[idx].u; q[0] = w[0]; q[1] = w[1]; q[2] = 0; q[3] = 0; UNPACK_NEXT(); }
+            else for (; i < have_n; i++, w++) { uint32_t *q = mem[idx].u; q[0] = q[1] = q[2] = q[3] = w[0]; UNPACK_NEXT(); }
+        } else if (vl == 2 && vn == 3) {                                   /* V4-8 (vertex colours) */
+            const uint8_t *b = src;
+            if (usn) for (; i < have_n; i++, b += 4) { uint32_t *q = mem[idx].u; q[0] = b[0]; q[1] = b[1]; q[2] = b[2]; q[3] = b[3]; UNPACK_NEXT(); }
+            else for (; i < have_n; i++, b += 4) {
+                uint32_t *q = mem[idx].u;
+                q[0] = (uint32_t)(int32_t)(int8_t)b[0]; q[1] = (uint32_t)(int32_t)(int8_t)b[1];
+                q[2] = (uint32_t)(int32_t)(int8_t)b[2]; q[3] = (uint32_t)(int32_t)(int8_t)b[3]; UNPACK_NEXT();
+            }
+        } else {                                                           /* 16-bit and other 8-bit formats */
+            const uint8_t *b = src;
+            const uint32_t step = 4u >> vl;
+            for (; i < have_n; i++) {
+                uint32_t d[4] = { 0, 0, 0, 0 };
+                for (uint32_t e = 0; e < nelem; e++, b += step) {
+                    if (vl == 1) { uint32_t x = b[0] | (b[1] << 8); d[e] = usn ? x : (uint32_t)(int32_t)(int16_t)x; }
+                    else d[e] = usn ? b[0] : (uint32_t)(int32_t)(int8_t)b[0];
+                }
+                if (vn == 0) d[1] = d[2] = d[3] = d[0];
+                uint32_t *q = mem[idx].u; q[0] = d[0]; q[1] = d[1]; q[2] = d[2]; q[3] = d[3];
+                UNPACK_NEXT();
+            }
+        }
+        for (; i < num; i++) { uint32_t *q = mem[idx].u; q[0] = q[1] = q[2] = q[3] = 0; UNPACK_NEXT(); }   /* short data */
+#undef UNPACK_NEXT
+        return;
+    }
+    uint32_t g = 0, j = 0;                            /* g = i / wl, j = i % wl */
+    for (uint32_t i = 0; i < num; i++, j = j + 1 == wl ? (g++, 0) : j + 1) {
         uint32_t dst = (addr + (cl >= wl ? g * cl + j : i)) & amask;
         uint32_t d[4] = { 0, 0, 0, 0 };
         int have = !(cl < wl && j >= cl);
@@ -267,7 +372,9 @@ int dc_vu1_vifcode(uint32_t code, const uint32_t *data, uint32_t avail) {
         if (cl < wl) reads = (n / wl) * cl + ((n % wl) < cl ? (n % wl) : cl);
         uint32_t words = (reads * bits + 31) / 32;
         if (words > avail) words = avail;
+        PROF_T0();
         unpack(&vif, dc_vu1.mem, 0x3FF, code, data, words);
+        PROF_ADD(2);
         return (int)words;
     }
     switch (cmd) {

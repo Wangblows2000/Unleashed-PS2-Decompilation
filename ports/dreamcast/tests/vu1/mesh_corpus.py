@@ -216,6 +216,9 @@ def main():
     ap.add_argument('out'); ap.add_argument('models', nargs='+')
     ap.add_argument('--json'); ap.add_argument('--assets', default=os.path.join(ROOT, 'assets', 'extracted', 'oneps2', 'unpacked'))
     ap.add_argument('--slus', default=ELF)
+    ap.add_argument('--dist', type=float, default=2.6, help='camera distance in bounding radii (close: < 1.5 puts '
+                    'vertices outside the guard band, i.e. the clipper path)')
+    ap.add_argument('--yaw', type=float, default=0.0, help='camera yaw, radians')
     a = ap.parse_args()
     slus = Slus(a.slus)
     streams, skey, meshes, strs = [], {}, [], bytearray(b'\0')
@@ -230,7 +233,7 @@ def main():
     for mp in a.models:
         path = mp if os.path.isabs(mp) else os.path.join(a.assets, mp)
         m = Sno(open(path, 'rb').read()); tex = m.textures()
-        mvp_cam, view = camera(m.center, m.radius)
+        mvp_cam, view = camera(m.center, m.radius, yaw=a.yaw, dist=a.dist)
         light = norm([-0.35, 0.55, 0.75])
         for i, ms in enumerate(m.meshsets()):
             v = m.vtxlist(ms['vtx']); mat = m.material(ms['mat'])

@@ -44,7 +44,9 @@ void dc_vu1_xgkick(dc_vu1_t *v, uint32_t qaddr);
 extern void dc_gif_stream(const uint64_t *p, uint32_t qwc);
 
 /* statistics */
-typedef struct { unsigned mpg, mpg_unknown, mscal, runs, dispatch_miss, unpack, xgkick, progs_used; uint32_t last_unknown_key, last_miss_key, last_miss_pc; } dc_vu1_stats_t;
+typedef struct { unsigned mpg, mpg_unknown, mscal, runs, dispatch_miss, unpack, xgkick, progs_used; uint32_t last_unknown_key, last_miss_key, last_miss_pc;
+                 unsigned native, native_fallback; } dc_vu1_stats_t;   /* native: batches run by a dc_vu1_native.c kernel;
+                                                                       * native_fallback: kernel entries handed back (clipper) */
 extern dc_vu1_stats_t dc_vu1_stats;
 /* Reached VU1 programs (hot/cold code split, tests/vu1/vu1_hot.py): dispatches per dc_vu1_progs[] index.  Unless
  * DC_VU1_NO_TRACE, the serial console gets one line per program at its first upload ("VU1MPG vu1c_<key> ...", or
@@ -52,4 +54,18 @@ extern dc_vu1_stats_t dc_vu1_stats;
  * call #<n> (run <r>)"), and one "VU1CTX" line per distinct run context (thread, SR.IMASK, IRQ). */
 #define DC_VU1_MAXPROG 512
 extern uint32_t dc_vu1_prog_calls[DC_VU1_MAXPROG];
+
+/* Native kernels (dc_vu1_native.c; docs/VU1.md "Native kernels").  With DC_VU1_NATIVE != 0 (default) dc_vu1_run calls
+ * fn(v, pc) before a program's translated chunk: it returns -1 (batch done: GIF kicked, TPC and the carried registers
+ * set), 0 (pc is not its batch entry) or 1 (batch it does not cover, e.g. a vertex outside the guard band: nothing the
+ * program reads was changed, the translated program runs it).  The table is weak: without dc_vu1_native.o linked every
+ * program runs translated.  dc_vu1_native_on = 0 switches the kernels off at run time (tests). */
+#ifndef DC_VU1_NATIVE
+#define DC_VU1_NATIVE 1
+#endif
+typedef int (*dc_vu1n_fn)(dc_vu1_t *v, uint32_t pc);
+typedef struct { uint32_t key; dc_vu1n_fn fn; } dc_vu1n_t;               /* sorted by key (= dc_vu1_prog_t.key) */
+extern const dc_vu1n_t dc_vu1_natives[] __attribute__((weak));
+extern const unsigned dc_vu1_nnatives __attribute__((weak));
+extern int dc_vu1_native_on;
 #endif

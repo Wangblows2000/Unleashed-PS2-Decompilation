@@ -87,17 +87,22 @@ static const struct { uint64_t regs; int nreg, tme, fst; } lay[] = {
 #define NLAY (sizeof lay / sizeof lay[0])
 static uint64_t fbits(float f) { uint32_t u; memcpy(&u, &f, 4); return u; }
 
+/* STQ vertices: Z = 1000 + 4e6 * Q (one perspective mapping, as real data), so the per-frame depth fit is the same
+ * whether it is updated per vertex (generic path) or per batch (fast path); otherwise Z is random */
+static float last_q;
 static void vertex(int L, int adc) {
+    int stq = lay[L].tme && !lay[L].fst;
     for (int k = 0; k < lay[L].nreg; k++) {
         unsigned r = (lay[L].regs >> (4 * k)) & 15;
         switch (r) {
         case 1: qw(rn(256) | ((uint64_t)rn(256) << 32), rn(256) | ((uint64_t)rn(256) << 32)); break;
-        case 2: { float q = 0.25f + rn(1000) * 0.002f; qw(fbits(rn(1000) * 0.001f * q) | (fbits(rn(1000) * 0.001f * q) << 32), fbits(q)); } break;
+        case 2: { float q = 0.25f + rn(1000) * 0.002f; last_q = q; qw(fbits(rn(1000) * 0.001f * q) | (fbits(rn(1000) * 0.001f * q) << 32), fbits(q)); } break;
         case 3: qw(rn(256) | ((uint64_t)rn(256) << 32), 0); break;
         case 0xA: qw(0, (uint64_t)rn(256) << 36); break;
         case 4: case 5: {
             uint64_t lo = ((2048 * 16 + rn(640 * 16)) & 0xFFFF) | ((uint64_t)((2048 * 16 + rn(448 * 16)) & 0xFFFF) << 32);
-            uint64_t hi = r == 5 ? rn(1u << 24) : ((uint64_t)rn(1u << 24) << 4) | ((uint64_t)rn(256) << 36);
+            uint32_t z = stq ? (uint32_t)(1000.0f + 4.0e6f * last_q) : rn(1u << 24);
+            uint64_t hi = r == 5 ? z : ((uint64_t)z << 4) | ((uint64_t)rn(256) << 36);
             qw(lo, hi | ((uint64_t)adc << 47));
         } break;
         }

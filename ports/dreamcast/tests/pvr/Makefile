@@ -35,7 +35,7 @@ DEV  := -DGS_PVR_DEV_CONVERT
 SVRH := $(if $(HAVE_SVR),$(B)/svr_data.h)
 
 all: $(B)/pvrtest.elf $(B)/pvrtest_pressure.elf $(B)/pvrtest_dev.elf $(B)/pvrtest_conv.elf $(B)/pvrtest_inl.elf $(B)/pvrtest_flush.elf \
-     $(B)/pvrtest_adc.elf $(B)/pvrtest_adc_ref.elf $(B)/pvrtest_adc_c8.elf
+     $(B)/pvrtest_adc.elf $(B)/pvrtest_adc_ref.elf $(B)/pvrtest_adc_c8.elf $(B)/pvrtest_disp.elf
 
 $(B)/svr_data.h: $(ROOT)/tests/pvr/mk_svr.py $(SVR_FILES)
 	@mkdir -p $(B)
@@ -105,14 +105,29 @@ $(B)/obj/adcref/%.o: $(PVRSRC)/%.c $(ROOT)/tests/pvr/Makefile
 $(B)/obj/adcc8/%.o: $(PVRSRC)/%.c $(ROOT)/tests/pvr/Makefile
 	@mkdir -p $(dir $@)
 	kos-cc $(CFLAGS) $(ADCFL_adcc8) -MMD -c $< -o $@
-$(B)/obj/t_adc%.o: $(ROOT)/tests/pvr/pvrtest_adc.c $(ROOT)/tests/pvr/Makefile
+$(B)/obj/adc_t_adc.o: $(ROOT)/tests/pvr/pvrtest_adc.c $(ROOT)/tests/pvr/Makefile
 	@mkdir -p $(dir $@)
-	kos-cc $(CFLAGS) $(ADCFL_adc$*) -MMD -c $< -o $@
-$(B)/pvrtest_adc.elf: $(B)/obj/t_adc.o $(B)/obj/adc/gs_pvr.o $(B)/obj/adc/pvr_ta.o $(B)/obj/dma.o
+	kos-cc $(CFLAGS) $(ADCFL_adc) -MMD -c $< -o $@
+$(B)/obj/adc_t_adcref.o: $(ROOT)/tests/pvr/pvrtest_adc.c $(ROOT)/tests/pvr/Makefile
+	@mkdir -p $(dir $@)
+	kos-cc $(CFLAGS) $(ADCFL_adcref) -MMD -c $< -o $@
+$(B)/obj/adc_t_adcc8.o: $(ROOT)/tests/pvr/pvrtest_adc.c $(ROOT)/tests/pvr/Makefile
+	@mkdir -p $(dir $@)
+	kos-cc $(CFLAGS) $(ADCFL_adcc8) -MMD -c $< -o $@
+$(B)/pvrtest_adc.elf: $(B)/obj/adc_t_adc.o $(B)/obj/adc/gs_pvr.o $(B)/obj/adc/pvr_ta.o $(B)/obj/dma.o
 	kos-cc -o $@ $^ -lm
-$(B)/pvrtest_adc_ref.elf: $(B)/obj/t_adcref.o $(B)/obj/adcref/gs_pvr.o $(B)/obj/adc/pvr_ta.o $(B)/obj/dma.o
+$(B)/pvrtest_adc_ref.elf: $(B)/obj/adc_t_adcref.o $(B)/obj/adcref/gs_pvr.o $(B)/obj/adc/pvr_ta.o $(B)/obj/dma.o
 	kos-cc -o $@ $^ -lm
-$(B)/pvrtest_adc_c8.elf: $(B)/obj/t_adcc8.o $(B)/obj/adcc8/gs_pvr.o $(B)/obj/adcc8/pvr_ta.o $(B)/obj/dma.o
+$(B)/pvrtest_adc_c8.elf: $(B)/obj/adc_t_adcc8.o $(B)/obj/adcc8/gs_pvr.o $(B)/obj/adcc8/pvr_ta.o $(B)/obj/dma.o
+	kos-cc -o $@ $^ -lm
+
+# ---- present rule (pvrtest_disp.c): DISPFB rewritten with the same FBP every frame (front buffer, offscreen + copy)
+#   OUT=build-pvr/run_disp WALL=60 TMO=100 tools/run_flycast.sh build-pvr/pvrtest_disp.elf 300 'PVRDISP: done'
+#   python3 tests/pvr/check_disp.py build-pvr/run_disp
+$(B)/obj/disp_t.o: $(ROOT)/tests/pvr/pvrtest_disp.c $(ROOT)/tests/pvr/Makefile
+	@mkdir -p $(dir $@)
+	kos-cc $(CFLAGS) $(ADCFL_adc) -MMD -c $< -o $@
+$(B)/pvrtest_disp.elf: $(B)/obj/disp_t.o $(B)/obj/adc/gs_pvr.o $(B)/obj/adc/pvr_ta.o $(B)/obj/dma.o
 	kos-cc -o $@ $^ -lm
 
 # ---- native leaves

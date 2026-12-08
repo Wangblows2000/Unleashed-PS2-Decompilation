@@ -2,12 +2,14 @@
 # Run from the port root through memguard:  tools/memguard.sh 3000 make -f tests/vu1/Makefile -j2 test
 # Outputs only under $(B) (default build-vu1/); never touches build/.
 B      ?= build-vu1
+# VU1 runtime sources under test (VU1_SRC=<dir> builds the tests against a work-in-progress copy of src/platform's dc_vu1*)
+VU1_SRC ?= src/platform
 PY     ?= python3
 CC     ?= gcc
 GENN   ?= 8
 ENTRIES ?= $(wildcard $(B)/entries.txt)
 VU1C_FLAGS ?=
-CFL    := -O1 -g0 -ffp-contract=off -frounding-math -fno-strict-aliasing -w -DDC_VU1_NO_TRACE -Isrc/platform -Itests/vu1
+CFL    := -O1 -g0 -ffp-contract=off -frounding-math -fno-strict-aliasing -w -DDC_VU1_NO_TRACE -I$(VU1_SRC) -Isrc/platform -Itests/vu1
 GENC   := $(foreach i,00 01 02 03 04 05 06 07,$(B)/gen/vu1_gen_$(i).c) $(B)/gen/vu1_gen_tab.c
 GENO   := $(patsubst $(B)/gen/%.c,$(B)/obj/%.o,$(GENC))
 ARGS   ?= -s 8 -r 3 -v 20
@@ -27,24 +29,24 @@ $(GENC): $(B)/gen/stamp
 $(B)/units.txt: $(B)/chunks.json tests/vu1/gen_units.py
 	$(PY) tests/vu1/gen_units.py $< $@
 
-$(B)/obj/%.o: $(B)/gen/%.c src/platform/dc_vu1_rt.h src/platform/dc_vu1.h
+$(B)/obj/%.o: $(B)/gen/%.c $(VU1_SRC)/dc_vu1_rt.h $(VU1_SRC)/dc_vu1.h
 	@mkdir -p $(B)/obj
 	$(CC) $(CFL) -c $< -o $@
-$(B)/obj/dc_vu1.o: src/platform/dc_vu1.c src/platform/dc_vu1.h src/platform/dc_vumem.h
+$(B)/obj/dc_vu1.o: $(VU1_SRC)/dc_vu1.c $(VU1_SRC)/dc_vu1.h $(VU1_SRC)/dc_vumem.h
 	@mkdir -p $(B)/obj
 	$(CC) $(CFL) -c $< -o $@
 $(B)/obj/vu1ref.o: tests/vu1/vu1ref.c tests/vu1/vu1ref.h
 	@mkdir -p $(B)/obj
 	$(CC) $(CFL) -Wall -c $< -o $@
-$(B)/obj/vu1diff.o: tests/vu1/vu1diff.c tests/vu1/vu1ref.h tests/vu1/vu1bench.h src/platform/dc_vu1.h src/platform/dc_vumem.h
+$(B)/obj/vu1diff.o: tests/vu1/vu1diff.c tests/vu1/vu1ref.h tests/vu1/vu1bench.h $(VU1_SRC)/dc_vu1.h $(VU1_SRC)/dc_vumem.h
 	@mkdir -p $(B)/obj
 	$(CC) $(CFL) -Wall -c $< -o $@
 
 $(B)/vu1diff: $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/vu1ref.o $(B)/obj/vu1diff.o
 	$(CC) -o $@ $^ -lm
 
-$(B)/vu1_rt: tests/vu1/vu1_rt_test.c src/platform/dc_vu1.c src/platform/dc_vu1.h src/platform/dc_vumem.h
-	$(CC) -O1 -w -Isrc/platform tests/vu1/vu1_rt_test.c src/platform/dc_vu1.c -lm -o $@
+$(B)/vu1_rt: tests/vu1/vu1_rt_test.c $(VU1_SRC)/dc_vu1.c $(VU1_SRC)/dc_vu1.h $(VU1_SRC)/dc_vumem.h
+	$(CC) -O1 -w -I$(VU1_SRC) -Isrc/platform tests/vu1/vu1_rt_test.c $(VU1_SRC)/dc_vu1.c -lm -o $@
 
 # Real-mesh corpus (docs/VU1.md "Mesh corpus"; needs assets/extracted): make -f tests/vu1/Makefile mesh
 # reference vs translation on every run of the corpus, the prefetch-poison GIF identity, host PNGs ($(B)/meshes/png)
@@ -57,7 +59,7 @@ MESH_MODELS ?= 0735_sonic_always.one/sonic_always.one.d/sonic_model.one.d/sonic_
 $(B)/meshes/corpus.vmc: tests/vu1/mesh_corpus.py $(addprefix $(U)/,$(MESH_MODELS))
 	@mkdir -p $(B)/meshes
 	$(PY) tests/vu1/mesh_corpus.py $@ --json $(B)/meshes/corpus.json $(MESH_MODELS)
-$(B)/obj/dc_vu1_native.o: src/platform/dc_vu1_native.c src/platform/dc_vu1.h src/platform/dc_vu1_rt.h
+$(B)/obj/dc_vu1_native.o: $(VU1_SRC)/dc_vu1_native.c $(VU1_SRC)/dc_vu1.h $(VU1_SRC)/dc_vu1_rt.h
 	@mkdir -p $(B)/obj
 	$(CC) $(CFL) -Wall -c $< -o $@
 $(B)/meshrun: tests/vu1/meshrun.c tests/vu1/vmc.c tests/vu1/vmc.h tests/vu1/vu1ref.h $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native.o $(B)/obj/vu1ref.o
@@ -71,6 +73,21 @@ mesh: $(B)/meshrun $(B)/meshes/corpus.vmc
 	grep -v ^MESH $(B)/meshes/meshrun_native.txt
 	cmp $(B)/meshes/gif.bin $(B)/meshes/gif_native.bin && echo "native kernels: GIF output bit-identical to the translation"
 	$(PY) tests/vu1/gif_raster.py $(B)/meshes/corpus.json $(B)/meshes/gif.bin $(B)/meshes/png
+# close-camera corpus (0.8 bounding radii, yaw 0.6): vertices outside the guard band -> the library clipper; native kernels hand
+# those batches back to the translation (docs/VU1.md "Native kernels"); -P: all VU memory starts as garbage
+$(B)/meshes/corpus_close.vmc: tests/vu1/mesh_corpus.py $(addprefix $(U)/,$(MESH_MODELS))
+	@mkdir -p $(B)/meshes
+	$(PY) tests/vu1/mesh_corpus.py $@ --dist 0.8 --yaw 0.6 --json $(B)/meshes/corpus_close.json $(MESH_MODELS)
+mesh_close: $(B)/meshrun $(B)/meshes/corpus_close.vmc
+# (exit status 1 here: the clipper LQs the w lane of clip-array entries the program stored as xyz -> "uninit reads";
+#  the runs must match and the GIF must stay identical with all VU memory poisoned, -P below)
+	$(B)/meshrun $(B)/meshes/corpus_close.vmc -g $(B)/meshes/gif_close.bin > $(B)/meshes/meshrun_close.txt || grep -q 'mismatching runs 0 ' $(B)/meshes/meshrun_close.txt
+	grep -v ^MESH $(B)/meshes/meshrun_close.txt
+	$(B)/meshrun $(B)/meshes/corpus_close.vmc -N -g $(B)/meshes/gif_close_native.bin > $(B)/meshes/meshrun_close_native.txt || grep -q 'mismatching runs 0 ' $(B)/meshes/meshrun_close_native.txt
+	grep -v ^MESH $(B)/meshes/meshrun_close_native.txt
+	cmp $(B)/meshes/gif_close.bin $(B)/meshes/gif_close_native.bin && echo "close camera: native kernels + clipper fallback bit-identical"
+	$(B)/meshrun $(B)/meshes/corpus_close.vmc -P -N -g $(B)/meshes/gif_close_P-N.bin > /dev/null || true
+	cmp $(B)/meshes/gif_close.bin $(B)/meshes/gif_close_P-N.bin && echo "close camera: uninitialised clipper reads discarded (GIF identical under -P)"
 
 # runtime unit test (VIF/MSCAL/XGKICK/EE window), the full differential run, then a run whose input words are EE
 # stores to 0x1100C000+ and whose result memory is read back through the EE window (-E)
@@ -89,4 +106,4 @@ trace: $(B)/tr/stamp $(B)/obj/dc_vu1.o $(B)/obj/vu1ref.o tests/vu1/vu1diff.c tes
 	$(CC) $(CFL) -include tests/vu1/trace.h -o $(B)/vu1diff_tr $(B)/tr/vu1_gen_00.c $(B)/tr/vu1_gen_tab.c tests/vu1/vu1diff.c $(B)/obj/dc_vu1.o $(B)/obj/vu1ref.o -lm
 	rm -f $(B)/tr/stamp
 
-.PHONY: mesh all test trace
+.PHONY: mesh_close mesh all test trace

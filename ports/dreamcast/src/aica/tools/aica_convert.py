@@ -315,6 +315,8 @@ def main():
         ab = a22 = sec = 0
         for r in res:
             if r['status'] != 'ok': fails.append('movie %s: %s' % (r['source'], r['status'])); continue
+            stale = os.path.splitext(r['ast'])[0] + '.ADX'   # earlier runtime-ADX movie audio: one path on the disc (AST)
+            if os.path.exists(stale): os.remove(stale)
             if r['out_samples'] != int(round(r['orig_samples'] * r['rate'] / r['orig_rate'])) and not r['start_offset']:
                 fails.append('movie %s: sample count %d' % (r['source'], r['out_samples']))
             ab += r['bytes']; a22 += int(r['adx22_bytes'] or 0); sec += r['orig_samples'] / r['orig_rate']

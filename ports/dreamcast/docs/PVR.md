@@ -23,6 +23,10 @@ python3 tests/pvr/check.py build-pvr/run_pvrtest/last.png       # 12 probes, exi
 OUT=build-pvr/run_inl WALL=60 TMO=100 tools/run_flycast.sh build-pvr/pvrtest_inl.elf 300 'PVRINL: never'
 python3 tests/pvr/check_inl.py build-pvr/run_inl                # native leaves (.svr + chunk-list .nep), VRAM lifetime
 python3 -I tests/pvr/check_btn_pvn.py assets DC.AFS build-pvr/btn_pvn   # prompts in a built AFS, check_buttons on PVN1 pixels
+OUT=build-pvr/run_disp WALL=60 TMO=100 tools/run_flycast.sh build-pvr/pvrtest_disp.elf 300 'PVRDISP: done'
+python3 tests/pvr/check_disp.py build-pvr/run_disp               # present on a same-FBP DISPFB rewrite (5 checks)
+for v in adc adc_ref adc_c8; do OUT=build-pvr/run_$v tools/run_flycast.sh build-pvr/pvrtest_$v.elf 400 'PVRADC: done'; done
+grep -h '^PVRADC: frame' build-pvr/run_adc*/serial.txt | sort | uniq -c   # every line 3 times (fast = generic TA words)
 ```
 Same for `pvrtest_pressure.elf`. It sets a 24 KiB texture budget, draws a different texture copy each frame (LRU
 eviction and re-conversion) and uses 6 PAL8 CLUTs per frame (more than 4 banks, so some are baked). The capture must be
@@ -400,12 +404,94 @@ AFS built with the planned plugin chain (pvrtex WIP + buttons, `--jobs 2 --encod
 | `check_langalias.py --buttons --plugin pvrtex --plugin buttons` | PASS: 3,085 returnable ids, 0 failures, 636 button substitutes, 23,547 plugin conversions |
 | planner rerun | plan identical (cmp); 61 entries still larger hold a T8 whose VQ form is below the floor |
 
+### Real-asset stress (2026-12-08, emulator; `tests/stress`)
+Real game content through the game's src/pvr path. `tests/stress/mk_stress.py` reads the DC ONEPS2.AFS
+(build-pvr/afs/pvn_zlib.AFS). It decodes the Ninja .sno meshes: VIF1 positions, colours, UVs (V2-16 4.12 or V2-32),
+with node transforms applied. Textures are the PVN1 leaves the game loads, uploaded through the game's own GS transfers
+(DMA REF in place). The blob is `build-pvr/stress/scenes.bin` (game data, git-ignored).
+
+`stress.c` is a CPU stand-in for VU1: it transforms on the CPU and emits PACKED ST/RGBAQ/XYZF2 strips. It sets ADC on
+the first two vertices of each strip and on clipped vertices. Phases 8-10 instead use the VU1 agent's corpus through
+translated VU1 microcode (VIF1 -> dc_vu1 -> XGKICK).
+
+The run uses 12 phases x 8 frames, 3 of them warm-up. One PNG per phase.
+```
+python3 -B tests/stress/mk_stress.py build-pvr/afs/pvn_zlib.AFS build-pvr/stress/scenes.bin --vmc build-vu1/meshes/corpus.json
+tools/memguard.sh 1500 make -C tests/stress V=_all XFLAGS='-DPHASE_FRAMES=8 -DWARM=3' [PVRSRC=<wip dir>]
+sh-elf-strip -o build-pvr/stress/stress_all_s.elf build-pvr/stress/stress_all.elf   # flycast refuses ELF files > 16 MiB
+SYM_ELF=build-pvr/stress/stress_all.elf PNGF=6 tests/stress/run.sh build-pvr/stress/stress_all_s.elf build-pvr/stress/run_all
+```
+`STRESS_PASSES` (opaque / transparent mask), `STRESS_WALL_TEST` and `TA_POOL_ENTRIES` select diagnosis variants.
+`tests/stress/preview.py` is an untextured host z-buffer reference of the same camera.
+
+Per frame, HEAD vs `build-pvr/adc_fastpath.patch` (ADC inside strips on the fast path). Times in ms:
+
+| Phase | verts / strips | TA B/frame | flushes | frame HEAD / ADC | GS backend HEAD / ADC (us/vertex) | transform | area op / tr (screens) |
+|---|---|---|---|---|---|---|---|
+| 0 stg061 1x | 94,341 / 12,931 | 2,800,172 | 15 | 334 / 221 | 243 / 131 (2.58 / 1.38) | 91 | 59.1 / 21.6 |
+| 1 stg061 2x | 193,044 / 26,686 | 5,654,553 | 32 | 680 / 442 | 495 / 256 | 185 | 122 / 42 |
+| 2 stg061 4x | 391,176 / 54,036 | 11,326,092 | 64 | 1374 / 882 | 1001 / 508 | 373 | 226 / 71 |
+| 3 stg061 overview | 140,347 / 19,964 | 4,516,160 | 25 | 501 / 335 | 364 / 197 | 137 | 0.9 / 0.9 |
+| 4 stg174 | 22,305 / 1,024 | 577,248 | 3 | 56 / 44 | 36 / 24 | 20 | 25 / 30 |
+| 5 stg031 | 38,727 / 6,670 | 972,038 | 5 | 160 / 115 | 121 / 76 | 39 | 16 / 1.9 |
+| 6 texture wall (425) + stg061 | 97,622 / 13,744 | 2,688,371 | 15 | 689 / 577 | 584 / 472 (incl. 244 upload) | - | 61 / 20 |
+| 7 16 Sonic + stg061 | 189,605 / 19,612 | 5,831,609 | 33 | 571 / 406 | 392 / 226 | 179 | 64 / 16 |
+| 8 VU1 stg174 terrain | 22,597 / 1,022 | 725,753 | 4 | 293 / 295 | 31.7 / 33.6 (1.40 / 1.49) | 262 VU1 (11.6 us/v) | - |
+| 9 VU1 terrain 4x | 90,388 / 4,088 | 2,900,864 | 16 | 1171 / 1180 | 129 / 136 | 1043 VU1 | - |
+| 10 VU1 16 Sonic + terrain | 116,885 / 7,374 | 3,749,222 | 21 | 964 / 976 | 117 / 129 | 847 VU1 | - |
+| 11 stg061 draw dist E/3 | 29,382 / 4,533 | 721,088 | 4 | 114 / 71 | 86 / 42 | 28 | 42 / 18 |
+
+Across all phases:
+- VRAM textures are 0.9-1.7 MB resident, with 0 evictions and 0 GS upload bytes per frame in steady state.
+- `ovf` is 0. TA wait is 8 us and TA submit about 1.1 ms (DMA).
+- `pal full` is 0 until phase 5. stg031 then fails 24 palette binds per frame (104 T4 textures drawn > 64 PAL4 units).
+
+Screenshots checked (`build-pvr/stress/run_all/ram_<p>006.png`, `run_p11bigu/ram_011010.png`):
+- Single scene with the 2 MiB pool, phase 11, 696 KiB of TA: correct. Sky dome with clouds, sea, islands, thatched huts,
+  bridge, flowers, the same layout as the host preview. One distant band shows horizontally smeared UVs.
+- The same view with mid-frame flushes (normal 176 KiB pool, phases 0/1/2/11): the later TR batches (sea planes) cover
+  the earlier opaque geometry, so the islands and huts are gone. The cause is depth loss across a flush, the first
+  real-data evidence for that open issue.
+- 2 MiB pool with 2.8 MB in one scene (phase 0): completely black. One scene above the 768 KiB vertex buffer does not
+  render; that is a hard per-scene cap.
+- Phase 5 (stg031 city), phase 6 (wall), phase 7 (16 Sonics): plausible.
+- Phases 8-10 (VU1 terrain): one large black shape in the middle (VU1 data path; reported to the VU1 agent).
+
+Bottlenecks, ranked:
+1. TA input per frame vs one scene. stg061 at 1x is 2.8 MB/frame: 15 flushes, so 16 renders plus 15 background copies,
+   and wrong pictures (depth loss). The pool is 176 KiB; the hard per-scene cap is the 768 KiB vertex buffer. Even the
+   E/3 draw distance needs 721 KB.
+   - Needed: the game's own visibility at this rate is unknown. Streaming of the open scene (prototype
+     build-pvr/wip2: OP only, 180 spills, 0 fewer flushes, because stg061 geometry is in PT, see 3).
+   - Needed also: a pool closer to the cap (RAM cost).
+2. Backend CPU. HEAD costs 2.58 us/vertex on stg061 (7.3 vertices/strip). Of each strip's vertices, 41% took the
+   generic path because ADC sat on the first vertices. The ADC patch brings this to 1.38 us/vertex (-46..51% on stage
+   phases; VU1-output phases +6..10%). At 30 fps this is still about 130 ms for 94k vertices. Next steps:
+   - the VU1 agent's direct-TA hook (no GIF parsing);
+   - per-strip overhead.
+3. All stage materials use the PT list. TEST 0x5000d = ATE GREATER AREF 0 and 0x507fd = AREF 0x7F, so 100% of stage
+   opaque geometry is punch-through. That costs PT sorting on real hardware and blocks OP streaming.
+   - Proposal: an alpha test that cannot fail goes to OP. That covers AREF 0, a texture with no alpha-0 texel (565,
+     or a palette without alpha 0) and vertex alpha > 0. Only 12 stg061 vertices have alpha 0.
+4. Palette RAM. stg031 draws 104 PAL4 textures per frame (1,664 entries > 1,024), so 24 binds per frame fail and those
+   textures are not drawn. Fix options:
+   - reload palettes per scene (palette writes deferred to scene submit);
+   - build-time VQ for the overflow T4 textures.
+5. Fill. Opaque 59 and translucent 21.6 screens per frame on stg061 at 1x (all meshes in the frustum, no game culling).
+   The translucent part is mostly sea planes.
+6. VU1 microcode (VU1 agent): 11.6 us/vertex on terrain, 8x the GS backend cost.
+
 ## Open issues
 - RTT output is RGB565: the alpha of 32-bit render targets is lost. ARGB4444 output would need an FB_W_CTRL switch per
   scene.
 - After a scene split, depth is not restored: the background copy carries no depth. Planned: replay the OP prims of
   the earlier part. The same holds for a mid-frame batch flush (TA pool or scene table full): later depth-tested
   geometry no longer sees the earlier part's depth. Counted on the report line (`flush scn / pool`).
+- Present rule (`build-pvr/flip_present.patch`, 2026-12-08, waiting for a game build). The b12 boot rewrites DISPFB1
+  with the same FBP every frame (PS2Skeleton_vfunc10 -> func_004FFC00 / func_004FF8F0; 2644 writes, 1 FBP change), so
+  nothing was presented. With the patch, every DISPFB write presents what was drawn since the last present. The
+  display log (`GS-DISP:` lines, GS_PVR_DISPLOG) shows the game's flip scheme. `pvrtest_disp` passes.
+  Remaining caveat: a present does not keep the displayed buffer's content into the next frame.
 - The game draws during boot without changing DISPFB (b8/b9: `frames 1` for the whole boot), so nothing after the
   first frame reaches the screen and, before the flush existed, scenes piled up until "too many PVR scenes in one
   frame" (24) and later primitives were dropped. Only a DISPFB FBP change presents a frame (same rule as the old

@@ -186,13 +186,149 @@ with stalls (PS2 VU1 at 294.912 MHz):
 | all | 114 | 33,197 | 1,868 | 6 | 49.8 | 274.4 | 8,265 | 1,982 | 0 |
 
 - Chunk calls = batches + 1 per mesh: every run is one chunk call (no chunk-boundary crossings, no misses).
-- Full path per frame (VU1 + GS -> PVR conversion, flycast): Sonic 5,893 v 69.8 ms (11.8 us/v), stg121 2,928 v 28.2 ms
+- Full path per frame (VU1 + GS -> PVR conversion, flycast, before "Native kernels"): Sonic 5,893 v 69.8 ms (11.8 us/v), stg121 2,928 v 28.2 ms
   (9.6 us/v); flip < 0.1 ms; PVR render 6.8-9.3 ms. The VU1 translation is ~85% of it: at 10-12 us per vertex (VU1 +
   GS) a 30 fps frame (33 ms) holds ~3,000 vertices before any game logic; Sonic alone takes 2 frames.
 - Hot set (`vu1_hot.py` on the meshview serial): executed 6 sections 58,028 B; loaded (+ library unit 11, 4 chunks,
   never called here: no mesh crossed the guard band) 10 sections 85,828 B of 2,617,140 B -> build-vu1/meshes/vu1_keep_loaded.txt
   (coldsplit `--keep`; the library must stay resident: the clipper runs whenever a mesh crosses the guard band). Run context:
   main thread, imask 0, no IRQ (pageable).
+
+## Native kernels (src/platform/dc_vu1_native.c + dc_vu1_native_sh4.c, 2026-12-08)
+Status: in the tree since b13 (build-vu1/vu1_native.patch). Tests build against `VU1_SRC` (default src/platform).
+
+Why: on flycast the translated programs cost 4.5 us per corpus vertex (kick), so VU1 + GS takes 10-12 us per vertex.
+That is about 3,000 vertices per 30 fps frame. The kernels cover the 6 programs the Ninja mesh draw uses.
+
+Dispatch (dc_vu1.c):
+- `dc_vu1_run` looks up the program's key once per program slot in `dc_vu1_natives[]` (weak, sorted).
+- At each dispatch it calls `fn(&dc_vu1, pc)` before the translated chunk. Return values:
+  - -1: the batch is done. GIF packet in VU memory, XGKICK, and VF16 / VF28 / VF29 / Q / I / VI6 / VI7 / TPC as the program leaves them.
+  - 0: pc is not a batch entry (e.g. the MSCAL 0 init). The translated program runs.
+  - 1: the kernel hands the batch back. The translated program (and the library clipper) runs it, and nothing it reads was changed.
+- `dc_vu1_stats.native` / `native_fallback` count the -1 and 1 cases.
+- `-DDC_VU1_NATIVE=0` compiles the dispatch out. `dc_vu1_native_on = 0` switches it off at run time.
+
+| key | program key k (bit 31: rigid path only; 0x20 / 0x40: skinned path only) | kind | input / batch |
+|---|---|---|---|
+| d8dd38e2 | 0x1000 | prelit terrain | V3-32 pos, V4-8 RGBA, V2-32 uv |
+| c7a466da | 0x80001000 (rigid) | prelit, uv ITOF12 | as d8dd38e2 |
+| 41493c4e | 0x800 | lit: light matrix VF5-8, colour matrix VF9-12 | V4-32 pos / normal / uv |
+| 5914e443 | 0x80000800 (rigid) | lit, uv + normal ITOF12 | as 41493c4e |
+| 51e3322a | 0x820 (skinned) | 2-bone skin + lit | pos+weight, normal, uv + bone refs |
+| 3c86d23c | 0x860 (skinned) | 1-bone skin + lit | as 51e3322a |
+
+Kernel = batch(), parameterised per program:
+- Prechecks hand the batch back (1) when any of these holds:
+  - the vertex count is outside 1-26, or the header is not `n*208`;
+  - the output or clip area does not fit;
+  - a guard-band limit is outside the exact direct-compare range (`gb_ok`);
+  - VF0.w != 1;
+  - a colour cap is >= 2^30;
+  - a bone's 4 rows wrap VU memory;
+  - any vertex is outside the guard band. The program would call the clipper for this case.
+- Pass 1 (skinned only, C): blend the bones as in the program and normalise N with SQRT and DIV. Results go to locals,
+  not back into the batch. The last vertex leaves the program's garbage VF28 / VF29 (2-bone: l2 / N1^2 / N2^2 and the
+  normalised N; 1-bone: raw N), and the first two cull tests of the next phase read them.
+- Pass 2 (SH-4 asm `vu1n_p2_<v>`) computes, per vertex:
+  - clip = ((M0x + M1y) + M2z) + M3;
+  - Q = 1/w, or +-MAX for |w| < FMIN;
+  - ST, the screen position, the guard band, fog, the strip cull (ADC);
+  - FTOI4 XYZF2, and the prelit RGBA copy.
+- Pass 3 (SH-4 asm `vu1n_p3_*`, lit only): clamp(C * max(L * (n, 1), 0)), the cap, then FTOI0.
+- Exactness:
+  - Every float operation is the program's, in its order, under the VU1 FPSCR (RZ + DN set by dc_vu1_run).
+  - There is no FMAC: the file has `#pragma GCC optimize("fp-contract=off")` and the asm has no fmac.
+  - `fsqrt` is inline, because sqrtf would be a libm call.
+  - Products by VF0.w = 1 are dropped, which is exact.
+- Not written: the skinned programs' in-place vertex rewrite and the clip array at TOP+192. Only the program and its
+  clipper read them; a handed-back batch reruns the program from the untouched input.
+- Asm source: `tests/vu1/native_sh4.s`. `python3 tests/vu1/gen_native_sh4.py [VU1_SRC]` writes `dc_vu1_native_sh4.c`
+  (a top-level `__asm__`, so no Makefile rule). Host builds use the C passes, with the same operations.
+- `-DDC_VU1N_ASM=0`: C passes on SH-4 too.
+- `-DDC_VU1N_FTRV=1` (not the default): the pass-2 clip transform uses FTRV, with XMTRX loaded once per batch. This is
+  not exact; see the tolerances below.
+
+Exactness evidence:
+- Host `make -f tests/vu1/Makefile mesh` (meshrun -N): native vs reference interpreter on every batch. 1,868 native runs,
+  0 mismatches, and GIF bit-identical to the translation.
+- Host `mesh_close`: corpus_close.vmc, camera at 0.8 radii, yaw 0.6.
+  - 1,350 native and 518 handed back (clipper), 27,630 GIF vertices, bit-identical.
+  - Also identical with all VU memory poisoned (-P). The clipper's 1,536 "uninit" reads are the w lane of clip-array
+    entries the program stored as xyz, and they are discarded.
+- SH-4 flycast `meshview_<n>` measures every mesh both ways from the same VU1 state:
+  - 33,197 vertices, 0 differing GIF words; meshcheck 114/114 hashes equal to the host.
+  - Close variant `c`: 0 differing words, 518 handed back.
+  - last.png native vs translated render (`t` variant): 0 differing pixels for Sonic and stg174 (untextured Gouraud + Z).
+- `tests/vu1/unpack_eq.c`: 200,000 random STCYCL / STMOD / STMASK / ROW / COL / BASE / OFFSET / UNPACK commands
+  (VU0 + VU1). VU memory after every command is identical to HEAD's dc_vu1.c.
+- FTRV tolerance (`f` variant, whole corpus, against the exact kernels):
+  - structure, ADC, RGBA and fog: 0 differences;
+  - XY: 9 vertices differ, max 1/16 px;
+  - Z: 1,592 differ, max 2 (GS Z units);
+  - ST: 3,174 differ, max relative 2.9e-7;
+  - renders: 0 differing pixels.
+  - This is a hardware-transform rounding difference, documented in COMPATIBILITY.md.
+
+UNPACK fast path (dc_vu1.c `unpack`): STMOD 0, vl != 3, CL >= WL, which covers every mesh UNPACK. It uses an element
+counter instead of `/` and `%`, per-format loops, and a decoded write mask. The corpus UNPACK cost drops from 103 ms to
+20 ms per pass on flycast, which helps the translated path too.
+
+Flycast numbers (emulated SH-4 time, RAM32, framebuffer emulation; `meshcheck.py --native exact --md`). Kick = constants +
+mesh through VIF / UNPACK / VU1 per vertex. Kernel = `p` variant per-stage profile, minus the timer pair (~0.76 us per batch):
+
+| program | vertices / batches | translated kick ns/v | native kick ns/v | x | kernel ns/v | FTRV kick ns/v |
+|---|---|---|---|---|---|---|
+| d8dd38e2 | 22,853 / 1,054 | 3,909 | 1,752 | 2.2 | ~1,030 | 1,610 |
+| c7a466da | 2,928 / 232 | 4,719 | 2,438 | 1.9 | ~1,190 | 2,274 |
+| 41493c4e | 1,175 / 153 | 6,839 | 4,041 | 1.7 | ~2,180 | 3,865 |
+| 5914e443 | 348 / 32 | 6,410 | 3,885 | 1.7 | ~2,010 | 3,729 |
+| 51e3322a | 2,320 / 159 | 6,613 | 3,993 | 1.7 | ~3,460 | 3,885 |
+| 3c86d23c | 3,573 / 238 | 5,706 | 3,693 | 1.5 | ~3,060 | 3,647 |
+| corpus | 33,197 / 1,868 | 4,494 | 2,283 | 2.0 | | 2,151 |
+
+- Full path per frame (VU1 + GS -> PVR, render model, frame 2 / 60):
+  - Sonic (5,893 v): translated 44.1 ms, native 30.8 ms (5.2 us/v), of which GS -> PVR 8.0 ms.
+  - stg174 (22,597 v): translated 117.0 ms, native 68.2 ms (3.0 us/v), of which GS -> PVR 28.2 ms.
+  - FTRV: 30.4 / 65.0 ms.
+  - Translated Sonic was 69.8 ms in the corpus section's measurement. The UNPACK fast path saves ~2.5 us/v of that
+    (~15 ms); the rest comes from other changes since then.
+- Flycast cost model (`tests/vu1/calib.c`, sh4.mk `calib`):
+  - ~5 ns per ALU or FPU instruction, including fdiv, fsqrt, fsrra, ftrv and fipr;
+  - 8.8 ns per load, store or pref;
+  - 15 ns for a mul.l + sts pair.
+  - Flycast does not model SH-4 latencies or dual issue, so real hardware will rank them differently (fdiv / fsqrt
+    ~10+ cycles latency, FTRV throughput 1 per 4 cycles, loads 1 cycle on a cache hit).
+- Where it lands against the 1 us/vertex target, and why:
+  - Prelit terrain kernel: ~1.03 us/v, at the target. The kick is 1.75 us because UNPACK (3 streams) and the per-batch
+    VIF / C setup add ~0.7 us.
+  - Lit: ~2.0-2.2 us/v. Skinned: ~3.1-3.5 us/v.
+  - The exact floor is set by the program's own operation count at ~5 ns each, plus 8.8 ns per constant / vertex load.
+    Pass 2 is ~1 us; the lighting pass adds 16 multiply / adds, 3 compares, clamps and FTOI per vertex; the skin pass
+    (still C) adds ~1.4 us/v.
+  - Remaining levers:
+    - asm skin pass (~0.5 us/v on Sonic);
+    - per-batch constant cache (41493c4e averages 7.7 vertices per batch, ~2 us setup per batch);
+    - an early guard-band test for skinned batches. In the close corpus every skinned batch is handed back after a
+      wasted skin pass: native 10.3 vs translated 8.4 us/v there.
+    - FTRV / FIPR / FSRRA for all transforms: est. ~0.8 / 1.1 / 1.6 us/v, but not exact (guard-band, cull and colour
+      decisions need margin checks).
+  - Phase 2, direct TA submission, removes the GIF packet write and the GS parse. GS -> PVR is now 26% (Sonic) / 41%
+    (stg174) of the path.
+
+Proposed phase-2 interface (needs agreement from the src/pvr owner):
+- `int gs_pvr_direct_begin(const uint64_t *giftag, uint32_t nv, gs_pvr_direct_t *k)` applies the tag as the GIF path
+  would. It returns 0 when the fast path cannot take it; the kernel then XGKICKs as now.
+- Otherwise it fills `k` with the list, the write pointer, the room, and the conversion constants (ofx / ofy / kx / ky,
+  ua / ub / va / vb, alut / rgbor, fogmask, ZMIN).
+- The kernel writes PVR vertices from its integer XY (the FTOI4 value, the same number gs_pvr converts today), Q, S, T,
+  RGBA and fog.
+- `gs_pvr_direct_end(nwritten, last vertex state)` updates the GS vertex history and strip state.
+- Output must equal the GIF path: the same TA words, checked with the meshview pixel and TA-word comparisons.
+
+Tests: meshview variants `_` (exact), `t` (render translated, pixel baseline), `f` (FTRV), `p` (stage profile),
+`c` (close corpus), as listed in sh4.mk. Flycast logs are in build-vu1/run_fin{0,0t,0f,5,5t,5f}/serial.txt and
+build-vu1/run_nat0p, run_nat0c.
 
 ## Size
 - b5 -> b6: +380 KB in the lead build. Cause: the static entry labels (correctness: MSCNT E+2, BAL/JALR returns, JR

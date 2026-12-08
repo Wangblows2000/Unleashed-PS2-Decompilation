@@ -10,9 +10,13 @@
 # REPS = timed runs per case (minimum reported).
 B     ?= build-vu1
 S     := $(B)/sh4
+# VU1 runtime sources (as tests/vu1/Makefile; VU1_SRC=<dir> for a work-in-progress copy)
+VU1_SRC ?= src/platform
+# headers the generated VU objects depend on (GENHDR=src/platform with a VU1_SRC copy whose dc_vu1.h only adds declarations)
+GENHDR ?= $(VU1_SRC)
 REPS  ?= 5
 GEN   := $(foreach i,00 01 02 03 04 05 06 07,vu1_gen_$(i)) vu1_gen_tab
-SCFL  = $(KOS_CFLAGS) -g0 -DDC_VU1_NO_TRACE -Isrc/platform -Itests/vu1
+SCFL  = $(KOS_CFLAGS) -g0 -DDC_VU1_NO_TRACE -I$(VU1_SRC) -Isrc/platform -Itests/vu1
 
 VARS := O2 Os fm f xe x hd
 all: $(foreach v,O2 Os fm f xe x,$(S)/vu1bench_$(v).elf)
@@ -48,15 +52,15 @@ C_xe := -O2
 C_x  := -O2
 C_hd := -O2
 define OBJV
-$(S)/$(1)/%.o: $(B)/$(G_$(1))/%.c src/platform/dc_vu1_rt.h src/platform/dc_vu1.h
+$(S)/$(1)/%.o: $(B)/$(G_$(1))/%.c $(GENHDR)/dc_vu1_rt.h $(GENHDR)/dc_vu1.h
 	@mkdir -p $$(dir $$@)
 	kos-cc $$(SCFL) $(C_$(1)) -c $$< -o $$@
 endef
 $(foreach v,$(VARS),$(eval $(call OBJV,$(v))))
-$(S)/dc_vu1.o: src/platform/dc_vu1.c src/platform/dc_vu1.h src/platform/dc_vumem.h
+$(S)/dc_vu1.o: $(VU1_SRC)/dc_vu1.c $(VU1_SRC)/dc_vu1.h $(VU1_SRC)/dc_vumem.h
 	@mkdir -p $(S)
 	kos-cc $(SCFL) -O2 -c $< -o $@
-$(S)/vu1bench.o: tests/vu1/vu1bench.c tests/vu1/vu1bench.h src/platform/dc_vu1.h
+$(S)/vu1bench.o: tests/vu1/vu1bench.c tests/vu1/vu1bench.h $(VU1_SRC)/dc_vu1.h
 	@mkdir -p $(S)
 	kos-cc $(SCFL) -O2 -DREPS=$(REPS) -c $< -o $@
 $(S)/blob.o: $(B)/bench.bin
@@ -67,38 +71,85 @@ $(S)/blob.o: $(B)/bench.bin
 $(S)/vu1bench_%.elf: $(S)/vu1bench.o $(S)/dc_vu1.o $(S)/blob.o $(foreach g,$(GEN),$(S)/%/$(g).o)
 	kos-cc -o $@ $(filter %.o,$^) -lm
 
-# ---- real-mesh viewer (docs/VU1.md "Mesh corpus"): corpus -> VIF1 -> translated VU1 (O2 objects) -> src/pvr
-#   python3 tests/vu1/mesh_corpus.py $(B)/meshes/corpus.vmc --json $(B)/meshes/corpus.json <models...>   (docs/VU1.md)
+# ---- real-mesh viewer (docs/VU1.md "Mesh corpus", "Native kernels"): corpus -> VIF1 -> VU1 (native kernels
+# $(VU1_SRC)/dc_vu1_native.c, else the O2 translation) -> src/pvr
 #   . ./env.sh && tools/memguard.sh 3000 make -f tests/vu1/sh4.mk -j2 meshview
-#   OUT=$(B)/run_mesh RAM32=1 WALL=150 TMO=180 tools/run_flycast.sh $(B)/sh4/meshview_0.elf 1500 'MESHVIEW: ready'
-#   python3 tests/vu1/meshcheck.py $(B)/meshes/gif.bin $(B)/run_mesh/serial.txt    (SH-4 GIF hashes == host translation)
-# meshview_<n>.elf renders corpus model n; dc_vu1.c is built with its trace lines (VU1MPG/VU1USE/VU1CTX for vu1_hot.py).
-MV      := $(S)/mv
-MVCFL    = $(KOS_CFLAGS) -g0 -O2 -Isrc/pvr -Isrc/platform -Itests/vu1
-MV_MODELS ?= 0 3
-meshview: $(foreach n,$(MV_MODELS),$(S)/meshview_$(n).elf)
+#   OUT=$(B)/run_mesh0 RAM32=1 WALL=170 TMO=200 tools/run_flycast.sh $(B)/sh4/meshview_0.elf 1500 'MESHVIEW: ready'
+#   python3 tests/vu1/meshcheck.py $(B)/meshes/gif.bin $(B)/run_mesh0/serial.txt    (SH-4 GIF hashes == host translation)
+# meshview_<n><v>.elf renders corpus model n; v = "" native kernels (exact scalar), f = native kernels with FTRV,
+# With a VU1_SRC that has the direct TA path (dc_vu1_ta.h) and GSPVR=build-vu1/wip/pvr/gs_pvr.c: d = TA pool compare
+# direct vs GS parser per mesh (MV_TACMP), x = textured render (checker), u = render through the GS parser (combine: xu).
+# t = exact kernels measured, translated programs rendered (pixel baseline), p = stage profile (dc_vu1.c -DDC_VU1_PROF:
+# "MESHVIEW: prof" lines; timer reads inflate the totals), g = src/pvr built with -DGS_PVR_PROFILE (GS-PVR fast-path us), c = close-camera corpus (corpus_close.vmc: guard band
+# crossings, clipper fallback; meshcheck.py against gif_close.bin).  Every variant measures each mesh
+# translated and native from the same VU1 state and compares the two GIF streams (tests/vu1/gifcmp.h).
+# dc_vu1.c is built with its trace lines (VU1MPG/VU1USE/VU1CTX for vu1_hot.py).
+MV      ?= $(S)/mv
+# ELF directory; MV / MVOUT elsewhere for a VU1_SRC work copy
+MVOUT   ?= $(S)
+MVCFL    = $(KOS_CFLAGS) -g0 -O2 -Isrc/pvr -I$(VU1_SRC) -Isrc/platform -Itests/vu1
+MV_MODELS ?= 0 5
+MV_VARS  ?= _ f t
+meshview: $(foreach n,$(MV_MODELS),$(foreach x,$(MV_VARS),$(MVOUT)/meshview_$(n)$(subst _,,$(x)).elf))
 $(MV)/pvr_%.o: src/pvr/%.c
 	@mkdir -p $(MV)
 	kos-cc $(MVCFL) -c $< -o $@
+$(MV)/pvrprof_%.o: src/pvr/%.c
+	@mkdir -p $(MV)
+	kos-cc $(MVCFL) -DGS_PVR_PROFILE -c $< -o $@
+# GSPVR=<file>: a gs_pvr.c work copy (direct TA hook prototype, build-vu1/wip/pvr)
+GSPVR   ?= src/pvr/gs_pvr.c
+$(MV)/pvr_gs_pvr.o: $(GSPVR)
+	@mkdir -p $(MV)
+	kos-cc $(MVCFL) -c $< -o $@
+$(MV)/pvrprof_gs_pvr.o: $(GSPVR)
+	@mkdir -p $(MV)
+	kos-cc $(MVCFL) -DGS_PVR_PROFILE -c $< -o $@
 $(MV)/dma.o: src/dma/dc_dma.c
 	@mkdir -p $(MV)
 	kos-cc $(MVCFL) -c $< -o $@
-$(MV)/dc_vu1_trace.o: src/platform/dc_vu1.c src/platform/dc_vu1.h src/platform/dc_vumem.h
+$(MV)/dc_vu1_trace.o: $(VU1_SRC)/dc_vu1.c $(VU1_SRC)/dc_vu1.h $(VU1_SRC)/dc_vumem.h
 	@mkdir -p $(MV)
 	kos-cc $(MVCFL) -c $< -o $@
-$(MV)/vmc.o: tests/vu1/vmc.c tests/vu1/vmc.h src/platform/dc_vu1.h
+$(MV)/dc_vu1_prof.o: $(VU1_SRC)/dc_vu1.c $(VU1_SRC)/dc_vu1.h $(VU1_SRC)/dc_vumem.h
+	@mkdir -p $(MV)
+	kos-cc $(MVCFL) -DDC_VU1_NO_TRACE -DDC_VU1_PROF -c $< -o $@
+$(MV)/native.o: $(VU1_SRC)/dc_vu1_native.c $(VU1_SRC)/dc_vu1.h $(VU1_SRC)/dc_vu1_rt.h
+	@mkdir -p $(MV)
+	kos-cc $(MVCFL) -ffp-contract=off -c $< -o $@
+$(MV)/native_sh4.o: $(VU1_SRC)/dc_vu1_native_sh4.c
 	@mkdir -p $(MV)
 	kos-cc $(MVCFL) -c $< -o $@
-$(MV)/meshview_%.o: tests/vu1/meshview.c tests/vu1/vmc.h src/platform/dc_vu1.h
+$(MV)/native_f.o: $(VU1_SRC)/dc_vu1_native.c $(VU1_SRC)/dc_vu1.h $(VU1_SRC)/dc_vu1_rt.h
 	@mkdir -p $(MV)
-	kos-cc $(MVCFL) -DMV_MODEL=$* -c $< -o $@
-$(MV)/corpus.o: $(B)/meshes/corpus.vmc
+	kos-cc $(MVCFL) -ffp-contract=off -DDC_VU1N_FTRV=1 -c $< -o $@
+$(MV)/vmc.o: tests/vu1/vmc.c tests/vu1/vmc.h $(VU1_SRC)/dc_vu1.h
 	@mkdir -p $(MV)
-	printf '\t.section .data\n\t.balign 32\n\t.global _mv_corpus, _mv_corpus_end\n_mv_corpus:\n\t.incbin "%s"\n_mv_corpus_end:\n' $< > $(MV)/corpus.S
-	kos-cc -c $(MV)/corpus.S -o $@
-$(S)/meshview_%.elf: $(MV)/meshview_%.o $(MV)/vmc.o $(MV)/dc_vu1_trace.o $(MV)/corpus.o $(MV)/pvr_gs_pvr.o $(MV)/pvr_pvr_ta.o $(MV)/dma.o \
-                     $(foreach g,$(GEN),$(S)/O2/$(g).o)
-	kos-cc -o $@ $^ -lm
+	kos-cc $(MVCFL) -c $< -o $@
+# corpus.o / corpus_close.o (a pattern stem cannot be empty: one static pattern rule for both)
+$(MV)/corpus.o $(MV)/corpus_close.o: $(MV)/%.o: $(B)/meshes/%.vmc
+	@mkdir -p $(MV)
+	printf '\t.section .data\n\t.balign 32\n\t.global _mv_corpus, _mv_corpus_end\n_mv_corpus:\n\t.incbin "%s"\n_mv_corpus_end:\n' $< > $(MV)/$*.S
+	kos-cc -c $(MV)/$*.S -o $@
+MVGEN = $(foreach g,$(GEN),$(S)/O2/$(g).o)
+MVCOM = $(MV)/vmc.o $(MV)/native_sh4.o $(MV)/pvr_pvr_ta.o $(MV)/dma.o $(MVGEN)
+define MVELF
+$(MV)/meshview_$(1)$(2).o: tests/vu1/meshview.c tests/vu1/vmc.h tests/vu1/gifcmp.h $(VU1_SRC)/dc_vu1.h
+	@mkdir -p $(MV)
+	kos-cc $(MVCFL) -DMV_MODEL=$(1) $(if $(filter t,$(2)),-DMV_RENDER_NATIVE=0) $(if $(filter p,$(2)),-DMV_PROF) \
+	  $(if $(findstring d,$(2)),-DMV_TACMP) $(if $(findstring x,$(2)),-DMV_TEX) $(if $(findstring u,$(2)),-DMV_TA_RENDER=0) -c $$< -o $$@
+$(MVOUT)/meshview_$(1)$(2).elf: $(MV)/meshview_$(1)$(2).o $(if $(filter f,$(2)),$(MV)/native_f.o,$(MV)/native.o) \
+  $(if $(filter p,$(2)),$(MV)/dc_vu1_prof.o,$(MV)/dc_vu1_trace.o) $(if $(filter c,$(2)),$(MV)/corpus_close.o,$(MV)/corpus.o) $(MVCOM) \
+  $(if $(filter g,$(2)),$(MV)/pvrprof_gs_pvr.o,$(MV)/pvr_gs_pvr.o)
+	kos-cc -o $$@ $$^ -lm
+endef
+$(foreach n,$(MV_MODELS),$(foreach x,$(MV_VARS),$(eval $(call MVELF,$(n),$(subst _,,$(x))))))
 
-.PHONY: all meshview
+# flycast cost calibration (tests/vu1/calib.c): OUT=$(B)/run_calib RAM32=1 tools/run_flycast.sh $(B)/sh4/calib.elf 600 'CALIB: done'
+calib: $(S)/calib.elf
+$(S)/calib.elf: tests/vu1/calib.c
+	@mkdir -p $(S)
+	kos-cc $(KOS_CFLAGS) -O2 -o $@ $< -lm
+
+.PHONY: all meshview calib
 .SECONDARY:

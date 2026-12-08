@@ -78,9 +78,10 @@ static struct {
     unsigned frames, prims, verts, dropped, off_target, no_tex, uploads, upl_bytes, conv, conv_bytes,
              hits, vram_fail, unsupported, evict, evict_bytes, baked, pal_new, pal_hit, scenes, rtt_scenes, bgcopy,
              promoted, zfit, fastv,
-             flush_scn, flush_pool, flush_split, dispfb_w, dispfb_chg, flip_empty, frame_scenes;   /* mid-frame flushes */
+             flush_scn, flush_pool, flush_split, dispfb_w, dispfb_chg, dispfb_tick, flip_empty, frame_scenes, l2l;   /* mid-frame flushes */
     uint64_t conv_ns, build_ns, fast_ns;
 } S;
+static uint64_t l2l_last;   /* BITBLTBUF of the last local->local transfer (ignored; display log) */
 gs_pvr_stats_t gs_pvr_stats;
 static uint32_t warned[2];
 static void warn_once(int id, const char *msg) {
@@ -898,6 +899,8 @@ typedef struct {
     uint8_t used, screen, psm, sampled;
     uint16_t fbp, fbw, gw, gh;     /* GS FRAME + extent (pixels) */
     uint16_t pw, ph, tw, th;       /* PVR render size, texture allocation (power of two) */
+    uint32_t dstates, dsamp;       /* display log: draw states since the last DISPFB write, targets sampled (bits) */
+    uint64_t dxy, dsc;             /* display log: last XYOFFSET / SCISSOR drawn with */
     float sx, sy;                  /* PVR pixels per GS pixel */
     pvr_ptr_t buf[2];
     int8_t latest, open;           /* buffer with the newest content (-1 none); open scene this frame (-1 none) */
@@ -1151,7 +1154,7 @@ static void build_state(void) {
         if (gh > T->gh) T->gh = gh;
     }
     tgt_geometry(T);
-    cur.tgt = ti;
+    cur.tgt = ti; T->dstates++; T->dxy = gs.xyoff[c]; T->dsc = sc;
     /* geometry transform */
     cur.kx = T->sx / 16.0f; cur.ky = T->sy / 16.0f;
     cur.ofx = (float)(gs.xyoff[c] & 0xFFFF); cur.ofy = (float)((gs.xyoff[c] >> 32) & 0xFFFF);
@@ -1174,6 +1177,7 @@ static void build_state(void) {
                     cur.ok = 0; return;
                 }
             }
+            T->dsamp |= 1u << si;
             if (TT->open >= 0) scene_seal(TT->open, 0);
             if (TT->latest < 0) { warn_once(27, "sampled render target has no content (previous frame / dropped)"); S.no_tex++; cur.ok = 0; return; }
             TT->sampled = 1; *tgt_stampp(TT, TT->latest) = frame_no;
@@ -1459,7 +1463,7 @@ static void gs_write(unsigned reg, uint64_t v) {
     case 0x50: gs.bitbltbuf = v; break;
     case 0x51: gs.trxpos = v; break;
     case 0x52: gs.trxreg = v; break;
-    case 0x53: gs.trxdir = v; if ((v & 3) == 0) xfer_begin(); else xfer.u = -1; break;
+    case 0x53: gs.trxdir = v; if ((v & 3) == 0) xfer_begin(); else { xfer.u = -1; if ((v & 3) == 2) { S.l2l++; l2l_last = gs.bitbltbuf; } } break;
     case 0x54: xfer_feed(&v, 8); break;
     default: break;   /* TEXFLUSH, TEXA/DTHE/COLCLAMP/PABE/FBA, SIGNAL/FINISH/LABEL, MIPTBP: no PVR equivalent */
     }
@@ -1471,7 +1475,12 @@ static struct { uint32_t left; uint32_t words; uint8_t flg, nreg, ri, fast; uint
 /* PACKED vertex fast path. Used for tags whose register groups are {RGBAQ, ST, UV, FOG}* + XYZ2/XYZF2 while the
  * draw state is clean and the current strip / triangle list is already open (header in the list): each GS vertex
  * is converted straight into the TA arena with no intermediate copies. Produces exactly the same parameters as the
- * generic path (vertex_kick); anything else (ADC vertices, partial triangles, state changes) leaves the fast path. */
+ * generic path (vertex_kick). ADC vertices in strips are handled here the way vertex_kick does (no-op on a strip's
+ * first two vertices; else end the strip at the previous vertex and restart from the last two GS vertices); anything
+ * else (ADC in triangle lists, partial triangles, state changes) leaves the fast path. */
+#ifndef GS_PVR_FAST
+#define GS_PVR_FAST 1      /* 0: generic path only (tests/pvr pvrtest_adc reference build) */
+#endif
 static uint8_t c8lut[256];
 /* 1/q via FSRRA(q*q) (SH-4 reciprocal square root, rel. error < 2^-21) instead of FDIV; sign restored. */
 static inline float recip_q(float q) {
@@ -1496,8 +1505,8 @@ static int fast_ready(const uint64_t *p, uint32_t avail) {
     if (type == 4) {
         if (vn == 3 && strip_open && strip_last) return hdr;
         if (vn != 0 || strip_open || avail < 3) return 0;
-        const uint32_t *xw = (const uint32_t *)p + 4 * (gif.nreg - 1) + 3;
-        if (((xw[0] | xw[4 * gif.nreg] | xw[8 * gif.nreg]) >> 15) & 1) return 0;
+        /* ADC among the first three vertices: no-op on the first two (no triangle ends there), a prefix shift on the
+         * third; packed_fast handles both (pre < 2 / pre == 2), and takes at least three vertices (one chunk) */
         if (hdr && ta_avail(l, 8)) { strip_last = NULL; strip_open = 1; return 1; }
         return strip_begin(0);
     }
@@ -1518,12 +1527,13 @@ static int fast_ready(const uint64_t *p, uint32_t avail) {
         else if ((R) == 0xA) { fog = ((W)[3] >> 4) & 255; }                                                       \
     } while (0)
 #define PF_BODY(NREG, R0, R1, R2, XYZF, TYPE, MODE)                                                                \
-    for (; done < ngroups; done++, w += 4 * (NREG), d += 8) {                                                      \
+    for (; done < ngroups; done++, w += 4 * (NREG)) {                                                              \
         if ((TYPE) == 3 && k3 == 0 && ((w[4 * (3 * (NREG) - 1) + 3] >> 15) & 1)) break;                           \
+        const uint32_t *xw = w + 4 * ((NREG) - 1);                                                                 \
+        const int adc = (TYPE) == 4 && pre >= 2 && ((xw[3] >> 15) & 1);                                           \
+        if ((TYPE) == 4 && d + (adc ? (pre == 3 ? 16 : 0) : 8) > dend) break;   /* room: append 1, restart 2 */  \
         if ((R0) < 0) { for (unsigned k = 0; k + 1 < (unsigned)(NREG); k++) { unsigned R = gif.rid[k]; PF_REG(R, w + 4 * k); } } \
         else { PF_REG(R0, w); PF_REG(R1, w + 4); PF_REG(R2, w + 8); }                                              \
-        const uint32_t *xw = w + 4 * ((NREG) - 1);                                                                 \
-        if ((TYPE) == 4 && ((xw[3] >> 15) & 1)) break;                                                             \
         if (XYZF) fog = (xw[3] >> 4) & 255;                                                                        \
         float fx = ((float)(int32_t)(xw[0] & 0xFFFF) - ofx) * kx, fy = ((float)(int32_t)(xw[1] & 0xFFFF) - ofy) * ky; \
         float fu, fv, z;                                                                                           \
@@ -1542,10 +1552,25 @@ static int fast_ready(const uint64_t *p, uint32_t avail) {
             z = (zf - zsub) * zmul + zadd;                                                                         \
             if (!(z > ZMIN)) z = ZMIN;                                                                             \
         }                                                                                                          \
-        ta_movca(d, ((TYPE) == 3 && k3 == 2) ? PVR_CMD_VERTEX_EOL : PVR_CMD_VERTEX);                               \
-        ((float *)d)[1] = fx; ((float *)d)[2] = fy; ((float *)d)[3] = z; ((float *)d)[4] = fu; ((float *)d)[5] = fv; \
-        d[6] = col;                                                                                                \
-        d[7] = ((255u - fog) << 24) & fogmask;                                                                     \
+        uint32_t *o = d;                                                                                           \
+        if ((TYPE) == 4 && adc) {   /* ADC: the triangle ending here is not drawn (vertex_kick draw = 0) */        \
+            if (pre == 3) {         /* end the strip at the previous vertex; new strip prefix (previous, this) */  \
+                last[0] = PVR_CMD_VERTEX_EOL;                                                                      \
+                ta_movca(d, PVR_CMD_VERTEX);                                                                       \
+                d[1] = last[1]; d[2] = last[2]; d[3] = last[3]; d[4] = last[4]; d[5] = last[5]; d[6] = last[6]; d[7] = last[7]; \
+                o = d + 8; d += 16; pre = 2;                                                                       \
+            } else {                /* prefix (a, b) -> (b, this): nothing drawn yet */                            \
+                o = d - 8; o[-7] = o[1]; o[-6] = o[2]; o[-5] = o[3]; o[-4] = o[4]; o[-3] = o[5]; o[-2] = o[6]; o[-1] = o[7]; \
+            }                                                                                                      \
+        } else {                                                                                                   \
+            d += 8;                                                                                                \
+            if ((TYPE) == 4) { if (pre >= 2) ntri++; if (pre < 3) pre++; }                                         \
+        }                                                                                                          \
+        ta_movca(o, ((TYPE) == 3 && k3 == 2) ? PVR_CMD_VERTEX_EOL : PVR_CMD_VERTEX);                               \
+        ((float *)o)[1] = fx; ((float *)o)[2] = fy; ((float *)o)[3] = z; ((float *)o)[4] = fu; ((float *)o)[5] = fv; \
+        o[6] = col;                                                                                                \
+        o[7] = ((255u - fog) << 24) & fogmask;                                                                     \
+        last = o;                                                                                                  \
         if ((TYPE) == 3 && ++k3 == 3) k3 = 0;                                                                      \
     }
 
@@ -1565,7 +1590,10 @@ typedef struct {
     uint32_t fogmask, rgbor; const uint8_t *alut; int mode;
 } fk_t;
 static fk_t fk;
-typedef struct { uint32_t col, u, v, fog; float s, t, q, qlo, zlo, qhi, zhi; const uint32_t *cw; uint32_t *d; } pf_io_t;
+/* pre: vertices of the open TA strip so far, capped at 3 (3 = drawing; 2 = an unsent two-vertex prefix after an ADC
+ * restart); last: its last vertex (end-of-strip patch, restart copy); ntri: triangles drawn; dend: end of the room. */
+typedef struct { uint32_t col, u, v, fog; float s, t, q, qlo, zlo, qhi, zhi; const uint32_t *cw; uint32_t *d;
+                 uint32_t pre, ntri; uint32_t *last, *dend; } pf_io_t;
 
 static void fk_z(void) {   /* non-STQ depth mapping: fitted (Z - a) / b, else Z * zscale + 1e-6 */
     fk.zsub = zc.ok ? zc.a : 0.0f; fk.zmul = zc.ok ? zc.inv_b : cur.zscale; fk.zadd = zc.ok ? 0.0f : 1e-6f;
@@ -1594,10 +1622,12 @@ static void fk_build(void) {
     PFU const uint32_t fogmask = fk.fogmask, rgbor = fk.rgbor; PFU const uint8_t *alut = fk.alut;                 \
     uint32_t col = io->col, u = io->u, v = io->v, fog = io->fog; float s = io->s, t = io->t, q = io->q;           \
     PFU float qlo = io->qlo, zlo = io->zlo, qhi = io->qhi, zhi = io->zhi;                                         \
-    const uint32_t *cw = io->cw; uint32_t *d = io->d; uint32_t done = 0, k3 = 0;
+    const uint32_t *cw = io->cw; uint32_t *d = io->d; uint32_t done = 0, k3 = 0;                                  \
+    PFU uint32_t pre = io->pre, ntri = 0; uint32_t *last = io->last; PFU uint32_t *const dend = io->dend;
 #define PF_STORE                                                                                                   \
     io->col = col; io->u = u; io->v = v; io->fog = fog; io->s = s; io->t = t; io->q = q;                          \
-    io->qlo = qlo; io->zlo = zlo; io->qhi = qhi; io->zhi = zhi; io->cw = cw; io->d = d;
+    io->qlo = qlo; io->zlo = zlo; io->qhi = qhi; io->zhi = zhi; io->cw = cw; io->d = d;                           \
+    io->pre = pre; io->ntri = ntri; io->last = last;
 #define PF_NAME(NREG, R0, R1, R2, XYZF, TYPE, MODE) pf_##NREG##_##R0##_##R1##_##R2##_##XYZF##_##TYPE##_##MODE
 #define PF_KEY(NREG, R0, R1, R2, XYZF, TYPE, MODE) \
     ((unsigned)(R0) | (R1) << 4 | (R2) << 8 | (NREG) << 12 | (XYZF) << 16 | (TYPE) << 20 | (MODE) << 24)
@@ -1640,19 +1670,25 @@ static uint32_t packed_fast(const uint64_t *p, uint32_t ngroups) {
     io.u = gs.u; io.v = gs.v; io.fog = gs.fog & 255; io.s = gs.s; io.t = gs.t; io.q = gs.q; io.cw = NULL;
     io.qlo = zc.n ? zc.qlo : 3.0e38f; io.zlo = zc.zlo; io.qhi = zc.n ? zc.qhi : -3.0e38f; io.zhi = zc.zhi;
     uint32_t *d0 = ta_wp[l];
-    io.d = d0;
+    io.d = d0; io.dend = ta_we[l]; io.last = strip_last; io.pre = vn == 3 ? 3 : 0; io.ntri = 0;
     unsigned key = gif.key | ((unsigned)type << 20) | ((unsigned)fk.mode << 24);
     if (key != last_key) { last_key = key; last_fn = pf_select(key); }
     uint32_t done = last_fn((const uint32_t *)p, ngroups, &io);
     if (done) {
-        const uint32_t *cw = io.cw; uint32_t *d = io.d;
-        ta_commit(l, done);
+        const uint32_t *cw = io.cw;
+        /* strip ending in an ADC restart prefix: its two vertices stay unsent past the list end; the generic path takes
+         * over (GS history = those two, read by vq_sync) and starts the next strip from them */
+        uint32_t pend = type == 4 && io.pre < 3 ? io.pre : 0, nput = (uint32_t)(io.d - d0) / 8 - pend;
+        ta_commit(l, nput);
         if (cw) { gs.r = cw[0] & 255; gs.g = cw[1] & 255; gs.b = cw[2] & 255; gs.a = cw[3] & 255; }
         gs.u = io.u; gs.v = io.v; gs.fog = io.fog; gs.s = io.s; gs.t = io.t; gs.q = io.q;
         if (fk.mode == 2) zfit_batch(io.qlo, io.zlo, io.qhi, io.zhi);
-        uint32_t np = type == 3 ? done / 3 : vn == 3 ? done : done - 2;   /* a new strip's first two vertices draw nothing */
-        S.verts += done; S.fastv += done; S.prims += np; frame_prims += np;
-        if (type == 4) { vn = 3; vq_end = ta_cnt[l]; vq_list = l; strip_last = d - 8; }   /* GS strip history = last three list vertices */
+        uint32_t np = type == 3 ? done / 3 : io.ntri;
+        S.verts += nput; S.fastv += done; S.prims += np; frame_prims += np;
+        if (type == 4) {   /* GS strip history = the last three list vertices (with an unsent prefix: its two) */
+            vn = 3; vq_end = ta_cnt[l] + pend; vq_list = l;
+            if (pend) { strip_open = 0; strip_last = NULL; } else strip_last = io.last;
+        }
     } else if (type == 4 && vn == 0) strip_open = 0;   /* new strip not started after all (header stays, harmless) */
     return done;
 }
@@ -1701,7 +1737,7 @@ void dc_gs_gif_stream(const uint64_t *p, uint32_t qwc) {
         if (gif.flg == 0) {
             while (qwc && gif.left) {
                 uint32_t avail;
-                if (gif.fast && gif.ri == 0 && (avail = (gif.left < qwc ? gif.left : qwc) / gif.nreg) && fast_ready(p, avail)) {
+                if (GS_PVR_FAST && gif.fast && gif.ri == 0 && (avail = (gif.left < qwc ? gif.left : qwc) / gif.nreg) && fast_ready(p, avail)) {
                     {
 #ifdef GS_PVR_PROFILE
                         uint64_t tf0 = timer_ns_gettime64();
@@ -1745,7 +1781,7 @@ void dc_gs_pvr_report(void) {
            "frame: gif %u us, TA wait %u us submit %u us (%u B, %u xfers, %s), PVR render %u us | "
            "pvrtex xfers %u (%u B, hash %u us) tex %u clut %u miss %u (view %u clut %u) pal steal %u full %u dma %u sq %u (%u B, %u us) verify %u/%u bad | "
            "pvn %u (%u B, %u us) stub %u bad %u vram %u fail %u reuse %u (%u B) park %u drop %u | "
-           "TA pool %u KiB (frame %u, peak %u) flush scn %u pool %u (split strips %u) | DISPFB writes %u chg %u, empty flips %u\n",
+           "TA pool %u KiB (frame %u, peak %u) flush scn %u pool %u (split strips %u) | DISPFB writes %u chg %u tick %u, empty flips %u, local->local %u\n",
            S.frames, S.prims, S.verts, S.fastv, U_(S.fast_ns / 1000), U_(gs_pvr_stats.entries[0]), U_(gs_pvr_stats.entries[1]), U_(gs_pvr_stats.entries[2]), U_(ta_ovf),
            S.scenes, S.rtt_scenes, S.bgcopy, S.promoted, S.zfit, S.off_target, S.no_tex,
            S.uploads, S.upl_bytes, S.conv, S.conv_bytes, U_(S.conv_ns / 1000), S.baked, S.hits, S.pal_new, S.pal_hit,
@@ -1757,7 +1793,7 @@ void dc_gs_pvr_report(void) {
            U_(TS.inl), U_(TS.inl_bytes), U_(TS.inl_ns / 1000), U_(TS.inl_stub), U_(TS.inl_bad), U_(TS.inl_vram), U_(TS.inl_fail),
            U_(TS.inl_reuse), U_(TS.inl_reuse_bytes), U_(TS.inl_park), U_(TS.inl_drop),
            U_(TA_NCHUNKS * TA_CHUNK * 32 / 1024), U_(ta_last.chunks * TA_CHUNK * 32 / 1024), U_(ta_peak * TA_CHUNK * 32 / 1024),
-           S.flush_scn, S.flush_pool, S.flush_split, S.dispfb_w, S.dispfb_chg, S.flip_empty);
+           S.flush_scn, S.flush_pool, S.flush_split, S.dispfb_w, S.dispfb_chg, S.dispfb_tick, S.flip_empty, S.l2l);
 }
 
 static int scene_cmp_order(const void *a, const void *b) { return scn[*(const int *)a].order - scn[*(const int *)b].order; }
@@ -1843,8 +1879,74 @@ void dc_gs_pvr_flip(void) {
     if (S.frames % REPORT_FRAMES == 0) dc_gs_pvr_report();
 }
 
+/* Display log (GS_PVR_DISPLOG = number of DISPFB writes covered, 0 = off): every new PMODE / SMODE2 / DISPFB1/2 /
+ * DISPLAY1/2 value (complete 64-bit writes) and, at each DISPFB write, the render targets drawn since the previous
+ * one (FRAME FBP/FBW/PSM, last XYOFFSET and SCISSOR, targets sampled while drawing it, local->local transfers),
+ * printed when that pattern changes. Shows how a game presents: FBP flips, DBX/DBY flips in one FBP, front-buffer
+ * drawing, or offscreen drawing + copy. */
+#ifndef GS_PVR_DISPLOG
+#define GS_PVR_DISPLOG 400
+#endif
+#if GS_PVR_DISPLOG
+static void disp_log(uint32_t a, const uint64_t *gspriv) {
+    static uint32_t ndisp, nlines, rep, l2l_prev; static uint64_t last[0x18]; static uint8_t seen[0x18]; static char prev[400];
+    uint32_t off = a & 0x1FF8, r = off >> 3;
+    if (!(a & 4) || off > 0xA0 || nlines >= 160) return;          /* complete value: after the high word */
+    int isfb = off == 0x70 || off == 0x90;
+    if (isfb && ++ndisp > GS_PVR_DISPLOG) return;
+    uint64_t v = gspriv[r];
+    if (!seen[r] || last[r] != v) {
+        seen[r] = 1; last[r] = v; nlines++;
+        if (isfb) printf("GS-DISP: w%u DISPFB%d fbp %03x fbw %u psm %u dbx %u dby %u\n", (unsigned)ndisp, off == 0x90 ? 2 : 1,
+                         (unsigned)(v & 0x1FF), (unsigned)((v >> 9) & 0x3F), (unsigned)((v >> 15) & 0x1F),
+                         (unsigned)((v >> 32) & 0x7FF), (unsigned)((v >> 43) & 0x7FF));
+        else if (off == 0x80 || off == 0xA0)
+            printf("GS-DISP: w%u DISPLAY%d dx %u dy %u magh %u magv %u dw %u dh %u\n", (unsigned)ndisp, off == 0xA0 ? 2 : 1,
+                   (unsigned)(v & 0xFFF), (unsigned)((v >> 12) & 0x7FF), (unsigned)((v >> 23) & 15), (unsigned)((v >> 27) & 3),
+                   (unsigned)((v >> 32) & 0xFFF), (unsigned)((v >> 44) & 0x7FF));
+        else printf("GS-DISP: w%u reg %02x = %08x%08x\n", (unsigned)ndisp, (unsigned)off, (unsigned)(v >> 32), (unsigned)v);
+    }
+    if (!isfb) return;
+    char b[400]; int n = 0;
+    for (int i = 0; i < TGT_MAX && n < 340; i++) {
+        tgt_t *T = &tg[i];
+        if (!T->used || !T->dstates) continue;
+        n += snprintf(b + n, sizeof b - n, " [fbp %03x w%u psm %u xy %u:%u,%u:%u sc %u-%u,%u-%u samp %02x]", (unsigned)T->fbp,
+                      (unsigned)T->fbw, (unsigned)T->psm, (unsigned)((T->dxy & 0xFFFF) >> 4), (unsigned)(T->dxy & 15),
+                      (unsigned)(((T->dxy >> 32) & 0xFFFF) >> 4), (unsigned)((T->dxy >> 32) & 15),
+                      (unsigned)(T->dsc & 0x7FF), (unsigned)((T->dsc >> 16) & 0x7FF), (unsigned)((T->dsc >> 32) & 0x7FF),
+                      (unsigned)((T->dsc >> 48) & 0x7FF), (unsigned)T->dsamp);
+    }
+    if (S.l2l != l2l_prev && n < 360) n += snprintf(b + n, sizeof b - n, " l2l %u (sbp %04x -> dbp %04x)", (unsigned)(S.l2l - l2l_prev),
+                                                (unsigned)(l2l_last & 0x3FFF), (unsigned)((l2l_last >> 32) & 0x3FFF));
+    if (!n) snprintf(b, sizeof b, " (no draws)");
+    if (strcmp(b, prev)) {
+        char st[96]; int m = 0;
+        for (int i = 0; i < TGT_MAX && m < 80; i++) if (tg[i].used && tg[i].dstates) m += snprintf(st + m, sizeof st - m, " %u", (unsigned)tg[i].dstates);
+        st[m] = 0;
+        if (rep) printf("GS-DISP: (same pattern x%u)\n", (unsigned)rep);
+        printf("GS-DISP: w%u frames %u disp %03x:%s | states%s\n", (unsigned)ndisp, S.frames, (unsigned)gs.disp_fbp, b, st);
+        memcpy(prev, b, sizeof prev); rep = 0; nlines++;
+    } else rep++;
+    for (int i = 0; i < TGT_MAX; i++) { tg[i].dstates = 0; tg[i].dsamp = 0; }
+    l2l_prev = S.l2l;
+}
+#endif
+
+/* DISPFB1/2 write = the game's flip point. PS2 games write DISPFB once per frame when they flip; a changed FBP is a
+ * double-buffer flip. Sonic Unleashed rewrites the SAME FBP every frame (PS2Skeleton_vfunc10 -> func_004FFC00 /
+ * func_004FF8F0: DISPFB1 = FBP of the displayed buffer, b12 boot: 2644 writes, 1 FBP change) - the PS2 shows that
+ * buffer continuously, so the frame is complete at that write. Each write therefore presents what was drawn since the
+ * last present (dc_gs_pvr_flip returns at once when nothing was drawn: the 2nd..4th writes of one flip are empty).
+ * GS_PVR_DISPFB_TICK 0: old rule, FBP changes only. */
+#ifndef GS_PVR_DISPFB_TICK
+#define GS_PVR_DISPFB_TICK 1
+#endif
 void dc_gs_pvr_priv_write(uint32_t a, const uint64_t *gspriv) {
     uint32_t off = a & 0x1FF8;
+#if GS_PVR_DISPLOG
+    disp_log(a, gspriv);
+#endif
     if (off == 0x80 || off == 0xA0) {     /* DISPLAY1/2: DW (VCK units) / (MAGH+1), DH+1 lines / (MAGV+1) */
         uint64_t d = gspriv[off >> 3]; uint32_t magh = (d >> 23) & 15, magv = (d >> 27) & 3, dw = (d >> 32) & 0xFFF, dh = (d >> 44) & 0x7FF;
         if (dw) { gs.disp_w = (dw + 1) / (magh + 1); gs.disp_h = (dh + 1) / (magv + 1); dirty = 1; }
@@ -1852,6 +1954,7 @@ void dc_gs_pvr_priv_write(uint32_t a, const uint64_t *gspriv) {
         int k = off == 0x90; uint32_t fbp = gspriv[off >> 3] & 0x1FF;
         S.dispfb_w++;
         if (fbp != gs.last_fbp[k]) { gs.last_fbp[k] = fbp; gs.disp_fbp = fbp; S.dispfb_chg++; dc_gs_pvr_flip(); }
+        else if (GS_PVR_DISPFB_TICK) { S.dispfb_tick++; dc_gs_pvr_flip(); }
     }
 }
 

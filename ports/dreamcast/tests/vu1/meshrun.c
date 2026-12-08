@@ -154,11 +154,13 @@ static long t_runs, t_bad, t_meshes_bad, t_kicks, t_verts, t_cap, t_nat;
 static int64_t t_cyc;
 
 static int native;            /* -N: dc_vu1_native.c kernels on (default off: the translation alone) */
+static int poison_all;        /* -P: VU memory starts as garbage (0x7F7F03FF) instead of 0: GIF output must not change */
 static int poison; static uint32_t last_unpack;   /* -p: prove the prefetched words past the last vertex are discarded */
 static int run_mesh(vmc_t *v, uint32_t mi) {
     const vmc_mesh_t *m = &v->m[mi];
     cur_mesh = mi;
     dc_vu1_init(); memset(dc_vu1.mem, 0, sizeof dc_vu1.mem);
+    if (poison_all) for (int a = 0; a < 1024; a++) for (int c = 0; c < 4; c++) dc_vu1.mem[a].u[c] = 0x7F7F03FFu;
     memset(&R, 0, sizeof R);
     R.lazy = lazy_fn; R.kick = ref_kick; R.stalls = 1; R.vf[0][3] = 0x3F800000u;
     for (int k = 0; k < MAXK; k++) { if (!RK[k].d) RK[k].d = malloc(1024 * 16); if (!TK[k].d) TK[k].d = malloc(1024 * 16); }
@@ -240,6 +242,7 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "-v")) verbose = 1;
         else if (!strcmp(argv[i], "-p")) poison = 1;
         else if (!strcmp(argv[i], "-N")) native = 1;
+        else if (!strcmp(argv[i], "-P")) poison_all = 1;
         else cp = argv[i];
     }
     if (!cp) { fprintf(stderr, "usage: meshrun corpus.vmc [-g gif.bin] [-m mesh] [-v]\n"); return 2; }
