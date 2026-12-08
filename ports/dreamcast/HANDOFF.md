@@ -10,8 +10,9 @@ PC ring dump when execution reaches pc < 0x1000. Forces the interpreter (timing 
 ## Build / boot
 ```
 . ./env.sh && tools/memguard.sh 3500 env MEMGUARD_EXCL=gamelink make -j4 gdi   # incremental; COLD=1 default; ADXFTRACE=1 logs AFS ids
-FLYCAST_FULLMMU=1 OUT=build/run_mmu RAM32=1 TMO=1500 WALL=1400 tools/run_flycast.sh build/gdi/disc.gdi 3600 "arch: exit return code"
-# COLD=1 boots need FLYCAST_FULLMMU=1 (real TLB misses; without it P0 code runs garbage). COLD=0: old budget layout.
+OUT=build/run_mmu RAM32=1 TMO=1500 WALL=1400 tools/run_flycast.sh build/gdi/disc.gdi 3600 "arch: exit return code"   # no card
+OUT=build/run_vmu RAM32=1 TMO=1500 WALL=1400 tools/run_game_vmu.sh build/gdi/disc.gdi 3600   # A1 VMU + A2 Purupuru, PNGs
+# FLYCAST_FULLMMU=1 is the harness default (run_flycast.sh, run_game_vmu.sh, run_script.py): COLD=1 needs real TLB misses.
 ```
 Build-stage timings are appended to `build/game/report.txt` (gamelink `stage ...` lines). No-change gamelink: 298 s -> ~105-125 s
 (nm cache, discovery cache, unit-class cache, content keys). argmask.py (66 s) reruns only when its inputs change; a changed

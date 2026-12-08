@@ -15,6 +15,8 @@
 #     such a callee's stubs record only the arguments it reads and dc_mips_argsp only when argsp = 1 (mask column 4);
 #     the final dc_mips_argsp is then not compared (selective publication). Definitions may differ by a class-wise
 #     parameter prefix (both variants get the same argument vectors).
+#   M2CDIFF_S1=1: both variants poison the caller-saved argument registers after every call (MIPS convention:
+#     undefined after a call; src/prof/patches/argmask_clobber.patch) -- proves a narrowing exact under it
 #   M2CDIFF_DUMP=1: print the call-trace words around the first difference
 set -e
 cd "$(dirname "$0")/../.."

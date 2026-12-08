@@ -87,7 +87,10 @@ def main():
             vt = {int(m, 16) for l in (open(dsv).read().splitlines()[1:] if os.path.exists(dsv) else [])
                   if l.split('\t')[4] == 'BUG gcc-vtable' for m in re.findall(r'unit addrs ([0-9A-F]{8})', l)}
             miss = sorted(f'{a:08X}' for a in need | vt if a not in fb2 and a not in pts)
-            check(f'patched force_bin routes all {len(need)} OPEN harmful/possible 1b rows + {len(vt)} GCC-vtable units', not miss and need, miss)
+            padd = {int(l[1:].split()[0], 16) for l in open(pt) if l.startswith('+') and not l.startswith('+++') and l[1:].strip() and not l[1:].startswith('#')}
+            intg = bool(padd) and padd <= set(SS.routed(os.path.join(PORT, 'src', 'game', 'force_bin.txt'))[0])   # lead integrated it: rows now say force_bin
+            check(f'patched force_bin routes all {len(need)} OPEN harmful/possible 1b rows + {len(vt)} GCC-vtable units'
+                  + (f' (patch integrated: its {len(padd)} addresses are routed)' if intg and not need else ''), not miss and (need or intg), miss)
             fixed = {int(x[0], 16) for x in rows if x[7] == 'OPEN' and x[9] in ('benign', 'false-positive')}
             check('benign / false-positive rows are not forced', not (fixed & (set(fb2) - set(fb))), sorted(fixed & set(fb2)))
     finally:

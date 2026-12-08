@@ -77,4 +77,11 @@ extern uint32_t dc_vu1_kgen;
  * dc_vu1_ta_on = 0 sends every packet through XGKICK (tests).  dc_vu1_caller_fp runs fn in the caller's FPSCR. */
 extern int dc_vu1_ta_on;
 int dc_vu1_caller_fp(int (*fn)(void *), void *arg);
+#ifdef DC_VU1_PROF
+/* VU1 profile (SH-4, -DDC_VU1_PROF on dc_vu1.c and dc_vu1_native.c; game: make VU1PROF=1): per-program runs, native /
+ * handed-back batches, packets (direct TA share), GS vertices, ns per vertex; dc_vu1_prof_report prints the window since
+ * its previous call ("VU1PROF:" lines, docs/VU1.md "In-game profile"); dc_vu1_prof_direct: a direct TA packet of n vertices */
+void dc_vu1_prof_report(void);
+void dc_vu1_prof_direct(uint32_t n);
+#endif
 #endif

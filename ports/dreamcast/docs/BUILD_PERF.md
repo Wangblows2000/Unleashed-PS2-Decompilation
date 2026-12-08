@@ -432,6 +432,42 @@ Lossless levers:
 
 TRACE=0 plus COLD.BIN paging gives about 697.8 MB, roughly 2.2 MB under the cap, with no quality change.
 
+**b11 (c8cfa223, the 09:00 RAM-plan AFS), measured with `dist_size.py`.** The boot binary is the b11 dev
+1ST_READ.BIN, 2,737,448 bytes. COLD.BIN is 9,830,400 bytes, 0.59 MB smaller than b10 after SH-4 code-size round 3.
+
+| Movie audio | Image | Margin |
+|---|---|---|
+| ADX (as built) | 713,008,800 | 13.0 MB over |
+| AST1 (overlay) | 701,765,280 | 1,765,280 bytes over |
+
+b11 COLD.BIN with paged DEFLATE (150 pages, 7z-mx9) shrinks to 5,748,467 bytes (58.5%): 4.08 MB saved if the pages
+are packed, 3.92 MB if each is sector-aligned. That brings the image to about 697.7 MB, and to about 697.5 MB with
+TRACE=0 as well. This work belongs to the mem/DMA stream.
+
+**MOVIES=1 tree for real (2026-12-08 11:15).**
+- `make build/stamps/movie_audio` has now run in the port root, as the coordinator asked (1 min 43 s):
+  - 58 SFDs converted, 0 failed;
+  - AST 92,860,416 bytes, against the 22,050 Hz ADX at 104,049,576 bytes (-10.8%);
+  - start offsets all 0; SNR min 17.67 dB, median 24.68 dB.
+- The stage did not remove the 58 earlier `PS2_MOV/*.ADX`: only `$(ST)/movies` (convert_movies.py) does that, and
+  that stage has not run since 12-06. `src/aica/tools/aica_convert.py` (`--only mov`) now deletes the disc `<NAME>.ADX`
+  next to each AST that converted successfully. The tree now holds 58 × (.M1V + .AST), 0 .ADX, and no logs; the
+  sidecar logs are in assets/converted/aica/logs.
+- `dist_size.py` on the real tree (b12 1ST_READ.BIN 2,745,768 bytes and b12 COLD.BIN 9,764,864, b11 AFS):
+  **701,707,936 bytes, 1,707,936 over**. COLD paging (mem/DMA) would bring it to about 697.6 MB.
+- Still pending: `$(ST)/movies`. convert_movies.py (LEVELS 'pvr1', b10) is newer than its stamp and
+  converted/movie/LEVELS does not exist. The next MOVIES=1 build therefore re-encodes all 58 videos with the PVR level
+  mapping, so the 119.9 MB of video is the pre-pvr1 encode.
+- **Done at 12:00.** `nice -n 19 tools/memguard.sh 2500 make build/stamps/movies` re-encoded all 58 videos with
+  LEVELS pvr1, one at a time: 40 min 52 s wall, 16 min 40 s user CPU, alongside b13. converted/movie/LEVELS = `pvr1`.
+  - Every M1V is newer than the marker and the disc copies are hard links to it.
+  - Video went from 119,859,475 to 119,936,555 bytes (+77,080, +0.06%).
+  - Per movie: min 35.9 kbps (M8_16, 744 s), median 272.4, max 541.7 (SEGALOGO, 2 s); overall 228.8 kbps (was
+    228.6).
+  - movies.csv now lists the AST audio, and the manifest is refreshed.
+  - The real tree is now **701,781,664 bytes, 1,781,664 over**. That uses the b12 boot (2,745,768); COLD.BIN is
+    9,764,864, the same size in b12 and b13.
+
 ## RAM: file load buffers, PS2 vs DC (2026-12-08, b8 AFS)
 
 **b10 boot, traced (ADXFTRACE=1, COLD=1, FULLMMU).** `ram_report.py ... --caller 0x8c1a003e` resolves every file

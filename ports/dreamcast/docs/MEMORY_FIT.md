@@ -587,12 +587,154 @@ The only layout that is both PS2-exact and fits 16 MiB is a virtual one:
    - the texture payload in TEMP file buffers (section 3, 21-34%), moved to VRAM by a build-time repack;
    - bss_trim (−114 KB, section 10).
 
+## 12. COLD.BIN as DEFLATE pages ('DCC1', 2026-12-08)
+
+The dist image is 2.46 MB over the 700 MB cap (BUILD_PERF.md "After b10" levers). COLD.BIN is the plain .cold
+image: 10.4 MB in b10, 11.08 MB in the b5-game + b10-platform test link.
+
+**Format** (`src/mem/tools/coldpack.py`, which also documents it):
+- One 2048-byte header sector: `DCC1`, version, page size 64 KiB, page count, image bytes, then a table of
+  {offset, length | stored flag} per page.
+- Each 64 KiB page is independent raw DEFLATE, in the dialect of `src/platform/dc_inflate.c` (the DCZ1 decoder;
+  no new decoder).
+- Pages are packed back to back, but a compressed page never spans more than 32 sectors
+  (offset % 2048 + length ≤ 64 KiB).
+- A page is stored as-is when DEFLATE is not smaller or the bound fails. A stored page starts on a sector and is
+  read straight into the frame.
+- Encoder: per page, the smaller of zlib -9 and 7-Zip -mx9 DEFLATE. Every page is round-tripped before it is
+  written, and the whole file is re-read with the reference reader.
+
+**Size** (the test link's .cold, 169 pages):
+
+| Encoder | COLD.BIN | vs plain |
+|---|---|---|
+| plain image | 11,075,584 B (5,408 sectors) | – |
+| zlib -9 only | 6,502,400 B | −4.57 MB |
+| auto (7z won all 169 pages) | **6,414,336 B (3,132 sectors)** | **−4.66 MB (57.9%)**, 0 stored |
+
+- A page-in reads 19.5 sectors on average instead of 32 (−39%).
+- Packer time: about 14 s for 169 pages (2 jobs, 7z per page).
+
+**Reader** (v1: `src/mem/cold_deflate.patch`; v2 with the optional chained reads below: `src/mem/cold_dcc1_overlap.patch`, which also carries the Makefile hunk and supersedes both earlier patches):
+- `dc_cold_init` reads the header and table. A size mismatch with the linked .cold is an error, which catches a
+  stale COLD.BIN. A file without `DCC1` is taken as the plain image, as before.
+- A compressed page-in reads its sectors into a 64 KiB bounce buffer and inflates with `dc_inflate_ex` into the
+  frame. One bounce buffer and one inflate context are shared, under a mutex.
+- The bounce buffer and context (72 KiB) are allocated in `dc_cold_prealloc`, before the PS2 heap is sized. They
+  are freed again when the file is a plain image.
+
+**Tests:**
+- `tests/mem/test_coldpack.py`: 23/23 on the host.
+  - Synthetic images (compressible, incompressible, partial last page, 1 byte, the sector bound) are checked with
+    both the Python reader and the port's own decoder (`tests/mem/coldpack_host.c` compiles
+    `src/platform/dc_inflate.c`).
+  - The real ELF's .cold section equals `sh-elf-objcopy -j .cold`, and all 169 pages inflate identically.
+- `coldtest` (plain): 14/14.
+- `coldtest_z` (DCC1): 14/14. Its page-ins take 15.7 ms each against 33.7 ms plain, but those test pages are
+  mostly zeros (1 sector each).
+- `vmtest`: 18/18.
+- Emulator inflate of a test page: 2.6 ms.
+
+**A/B game boot** (FULLMMU, RAM32, b5 game + b10 platform + htop_guard.patch, 16 frames):
+- Both boots use one ELF; the executable without .cold is byte-identical between them. Only COLD.BIN differs:
+  plain in `build-mem/run_cz_raw`, DCC1 in `build-mem/run_cz_dcc1`.
+- The disc is 2,276 sectors smaller with DCC1.
+
+Both boots fault at the same point: pc = 0x10, with the same trace and registers. dc_vmem counters at the fault
+are identical: 24 thread page-ins, 8 evictions, 60 resident reloads. KOS heap use is +73 KiB (bounce buffer and
+context). Page-in costs, emulator numbers:
+
+| COLD.BIN | Sectors per page-in | Read | Inflate | Fill per page-in |
+|---|---|---|---|---|
+| plain (7 page-ins) | 32 | 36.1 ms | – | **36.1 ms** |
+| DCC1 (first 7) | 19.7 | 29.7 ms | 21.4 ms | 51.2 ms |
+| DCC1 (all 24) | 19.2 | 27.8 ms | 21.7 ms (about 3 MB/s) | **49.5 ms** |
+
+In the emulator, inflating costs more than the sectors save: 8.3 ms less reading, 21.7 ms more inflating, so a
+page-in takes +13.4 ms (+37%). The size saving is unaffected.
+
+- **Sector-aligned pages do not help.** They save at most one sector per page and cost 0.16 MB.
+- **A faster DEFLATE level does not help either.** Inflate speed depends on the decoder, not the encoder level.
+- **Overlapped read + inflate, measured (reader v2, `src/mem/cold_dcc1_overlap.patch`).**
+  - A compressed page is read as a chain of `chunk`-sector requests into the bounce buffer. The first goes to the
+    front of the dc_disc queue; each request's `done()` (reader thread) submits the next at the front, so the
+    chain has no gap. `dc_inflate_ex` starts with no input, and its refill waits for each request in turn.
+  - The chunk is the reader default (`DC_COLD_CHUNK`) or header word 6 (`coldpack.py --chunk N`), so one ELF can
+    be measured with several discs.
+
+**Overlap A/B** (2026-12-08, emulator numbers; FULLMMU, RAM32, 16 frames; one ELF `build-mem/cz2/` = b5 game +
+the VMU agent's two volatile-stack-arg objects (the set run_vol2 booted) + reader v2; discs differ only in
+COLD.BIN; runs `build-mem/run_cz2_<variant>`). Equal set: the first 9 page-ins (the same 9 pages in every run;
+raw and chunk 8 stop there, see below):
+
+| COLD.BIN | Requests (9 page-ins) | Fill per page-in | Disc wait | Inflate (not hidden) |
+|---|---:|---:|---:|---:|
+| plain | 9 | **39.1 ms** | 39.1 ms | – |
+| DCC1, chunk 32 (one command, no overlap) | 9 | **49.5 ms** | 28.2 ms | 21.3 ms |
+| DCC1, chunk 8 | 26 | 54.1 ms | 33.1 ms | 21.0 ms |
+| DCC1, chunk 4 | 45 | 83.3 ms | 62.4 ms | 20.9 ms |
+| DCC1, chunk 2 | 88 | 162.2 ms | 141.3 ms | 20.9 ms |
+
+Full 60 s runs (28 page-ins, 12 evictions, 97 resident reloads, 0 corrupt, the same counters in every run):
+chunk 32 53.1 ms, chunk 4 84.7 ms, chunk 2 163.8 ms per page-in.
+
+- **The chained overlap loses at every chunk size.** The emulator charges about 12-14 ms per GD-ROM command
+  (the fit over the five rows: ~12 ms per command + ~0.85 ms per sector). The inflate it can hide is ~21 ms per
+  page, but chunk 8 already adds 1.9 commands per page. Chunk 32 (a single command) stays the best DCC1 variant,
+  equal to reader v1 (49.5 ms, earlier table).
+- **Default chunk: 32** (one command per page). The chain code stays: a disc packed with `--chunk N` turns it on
+  without a rebuild, for a hardware check, where sequential commands hit the drive's read-ahead.
+- **Parked (needs hardware, see the list below): a real overlap without extra commands:** one command per page, and the inflate follows the G1 DMA
+  progress (SB_GDSTARD 0xA05F74F4 inside the bounce buffer's physical range; invalidate each newly landed span
+  before reading it). Expected cost ≈ command latency + max(transfer, inflate) ≈ 12 + 21 ≈ 33-35 ms < plain
+  39 ms. It needs flycast to advance the G1 DMA registers during a transfer (unverified) and nothing from
+  dc_disc.c beyond "the BUSY request's buffer".
+- **The size goal does not need every page compressed.** The dist is 1.77 MB over the cap. Compressing only the
+  best-saving pages (stored pages are read straight into the frame, plain speed) saves 2.0 MB with 61 of 169
+  pages, 2.5 MB with 80, 3.0 MB with 99 (from the chunk-32 COLD.BIN table). With 61 pages compressed, an average
+  page-in costs about +3.8 ms instead of +10.4 ms (if page-ins hit pages evenly); a page-in profile could steer
+  the hot pages to the stored set. Needs a `coldpack.py --target-saving` option (not written).
+- **New fault, not caused by the reader:** raw and chunk 8 stopped at field ~818 with a paged fault with interrupts
+  masked on the main thread. Root cause and fix: section 13 (DI/EI state leaked across threads).
+
+## 13. "Paged fault with interrupts masked": DI/EI state leaked across threads (2026-12-08)
+
+**Symptom** (section 12 A/B, raw and chunk 8 boots, field ~818): `dc_vmem: FATAL paged fault with interrupts masked
+(SR.IMASK), no sync fill: va 4078dea8 pc 4078dea8 pr 8c08728c sr 400000f0 thread '[kernel]'`. The hot
+func_00509280 (unpinned; texture/material compare, 9 game callers, none of them pinned or masked in pinned.py's
+analysis) calls the cold func_00509E00 on the main thread with SR.IMASK = 15. It is fatal only when that page is not
+resident, so it hits COLD boots at random.
+
+**Root cause: a port path, not a masked section of the original.** `dc_ps2kernel.c` emulated EIE with ONE global
+flag and ONE saved SR mask, while on the EE (and for a KOS thread's SR) the interrupt-enable state is per thread:
+1. thread M executes DI (global EIE = 0, M's SR masked) and blocks inside it in a kernel service (SignalSema /
+   WaitSema reschedule through a KOS semaphore);
+2. thread B runs: its DI is a no-op (EIE already 0), so B's "critical section" is not masked at all; its EI sets
+   EIE = 1 and restores M's saved mask in B;
+3. M resumes with its own saved SR, still masked, while EIE = 1: M's EI is a no-op, and every later DI/EI pair
+   saves and restores the masked state. M stays masked for good: no pre-emption, and the next cold page-in on M
+   is fatal.
+
+**Fix** (`src/mem/ps2_eie_per_thread.patch`, lead file dc_ps2kernel.c): EIE is read from the current SR.IMASK; DI
+masks, EI unmasks (`irq_disable()` / `irq_enable()`); no global state. DI twice + EI once = enabled, as on the EE.
+
+**Test** `tests/mem/eitest.c` (`make -C tests/mem build-mem/eitest.elf build-mem/eitest_old.elf`; no FULLMMU): the
+scenario above with the real dc_ps2kernel.c. Tree copy (`eitest_old`): 5 FAIL, among them "M after EI: eie 1
+masked 1 (masked for good)" and "B's DI did not mask B". Patched (`eitest`): 11/11 PASS.
+
 ## Needs physical hardware
 
 - UTLB/ITLB miss cost: the emulator gives 4.2 µs per soft miss including a flush.
 - GD-ROM seek and 64 KiB read latency for page-ins (emulator 33 ms). Interaction with ADX streaming: page-ins are
   queued at the front.
 - I-cache invalidate (CCR.ICI) cost per page-in.
+- DCC1 inflate time per 64 KiB code page (emulator: 21.7 ms, about 3 MB/s) against the GD-ROM time of the 12.8
+  sectors it saves per page-in (section 12).
+- GD-ROM cost per extra command for consecutive sectors (emulator: 12-14 ms, which sinks the chained overlap;
+  the drive's read-ahead may make it far cheaper: `coldpack.py --chunk 8` discs test it without a rebuild).
+- Parked (lead decision 2026-12-08, cannot be verified in flycast): DCC1 overlap with one command per page, the
+  inflate following the G1 DMA progress (SB_GDSTARD). First check on hardware: does SB_GDSTARD advance per sector
+  during one CD_CMD_DMAREAD? If yes, expected page-in ≈ command latency + max(transfer, inflate) (section 12).
 - `ldtlb` with SH=1, C=1 for 64 KiB pages of P1 RAM, and the eviction flush keeping the wired entries (reads the
   0xF6/0xF7 arrays through P2).
 - CPU-cached access to VRAM, if VRAM-backed heap pages are pursued.

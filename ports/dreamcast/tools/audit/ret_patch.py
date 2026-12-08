@@ -116,20 +116,27 @@ def diff(rel, old, new):
 
 
 def main():
-    d = ''
-    for rel, fn in (('tools/mips2c.py', mips2c), ('tools/gamelink.py', gamelink)):
+    d = ''; done = []
+    for rel, fn, mark in (('tools/mips2c.py', mips2c, 'def f0_pass_after('), ('tools/gamelink.py', gamelink, 'def native_ret64(')):
         old = open(os.path.join(PORT, rel)).read()
+        if mark in old: done.append(rel); continue   # integrated by the lead (b13+): nothing to patch
         d += diff(rel, old, fn(old))
     fr = open(os.path.join(ABI, 'fret.txt')).read().splitlines(True)
-    d += '--- /dev/null\n+++ b/ports/dreamcast/src/game/fret.txt\n' + f'@@ -0,0 +1,{len(fr)} @@\n' + ''.join('+' + l for l in fr)
+    frp = os.path.join(PORT, 'src', 'game', 'fret.txt')
+    if os.path.exists(frp):   # integrated table: refresh only when the audit's table differs
+        d += diff('src/game/fret.txt', open(frp).read(), ''.join(fr))
+    else:
+        d += '--- /dev/null\n+++ b/ports/dreamcast/src/game/fret.txt\n' + f'@@ -0,0 +1,{len(fr)} @@\n' + ''.join('+' + l for l in fr)
     os.makedirs(OUT, exist_ok=True)
-    open(os.path.join(OUT, 'ret_abi.patch'), 'w').write(d)
+    if d: open(os.path.join(OUT, 'ret_abi.patch'), 'w').write(d)
+    print(f'ret_abi.patch: {"integrated: " + ", ".join(done) + "; " if done else ""}'
+          f'{"fret.txt unchanged" if not d else "written"}')
     fbp = os.path.join(PORT, 'src', 'game', 'force_bin.txt'); old = open(fbp).read().splitlines(True)
     have = {l.split()[0].upper() for l in old if l.strip() and not l.startswith('#')}
     add = [l for l in open(os.path.join(ABI, 'ret_abi_forcebin.txt')) if l.startswith('#') or (l.split() and l.split()[0] not in have)]
     if any(not l.startswith('#') for l in add):
         open(os.path.join(OUT, 'ret_abi_forcebin.patch'), 'w').write(diff('src/game/force_bin.txt', ''.join(old), ''.join(old + add)))
-    print(f'ret_abi.patch: mips2c + gamelink + fret.txt ({sum(1 for l in fr if not l.startswith("#"))} functions); '
+    print(f'ret_abi: fret.txt {sum(1 for l in fr if not l.startswith("#"))} functions; '
           f'ret_abi_forcebin.patch: +{sum(1 for l in add if not l.startswith("#"))} addresses')
 
 

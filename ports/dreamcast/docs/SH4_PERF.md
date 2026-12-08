@@ -127,6 +127,13 @@ targets outside funcaddrs, which bin2asm translates as functions; exact):
   ARGMASK_CLOBBER and ARGMASK_FIXED opt-ins (round 4 above).
 - argmask_tail.patch (argmask + test_rules section 14, against the tree after 1ffa222b): rows for tail-call
   entries; exact. With FIXED it is what makes the FIXED proof pass (round 4).
+- argmask_w2k.patch (argmask + test_rules section 14 mode L; P0 correctness, main-path blocker after b16): argmask's
+  64-bit v0 / 64-bit argument scans stopped at +0x800 from the entry, so newlib _strtod_r (0x6821A8) never marked
+  ratio() 0x6802B8 (read at +0x950) or __fixdfdi 0x686618 (+0xAB0) as 64-bit returns; the translated ratio returned
+  the low word and strtod("32.73333") looped forever in its correction loop (MAttract subtitle times, AFS 2265).
+  Whole extent (<= 0x10000): +3 'w' functions (2 translated; 0x1F5230 is linked natively, flag dropped), 0 changes
+  in 64-bit arguments. tests/asm_c/run_strtod_host.sh (original strtod closure translated and run on the host): b16
+  masks 19 of 98 subtitle numbers hang, patched 98/98 bit-exact.
 - mips2c_cmp32.patch, mips2c_named.patch (mips2c, each against the tree), argmask_proto.patch (gamelink + test_rules,
   stacked on argsp_native.patch; all four rebased on the tree of 2026-12-08 06:57; plain-tree variant
   build-sh4/tp/proto7/argmask_proto_tree.patch): round 3 code size, table above. mips2c_sxhi.patch dropped (+12 B).

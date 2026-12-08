@@ -22,6 +22,28 @@ import gamelink as G
 M, B = R.M, R.B
 ABI = os.path.join(PORT, 'build-abi'); PATCHES = os.path.join(PORT, 'tools', 'audit', 'patches')
 FAILS = []
+ORIG_F0RA = r'''def f0_read_after(body, i):
+    """True if f0 is read after the call at body[i] before being written (float return)."""
+    for kind, mn, ops in body[i + 2:i + 40]:
+        if kind != 'ins': return False
+        if mn in BRANCH: return False
+        if mn == 'c1' and ops:   # undecoded sqrt.s fd, ft
+            imm = num(ops[0])
+            if (imm >> 16) & 31 == 0: return True
+            if (imm >> 6) & 31 == 0: return False
+            continue
+        fo = [o for o in ops if re.fullmatch(r'\$?f\d+', o)]
+        if not fo: continue
+        writes = mn not in ('swc1', 'mfc1') and not mn.startswith('c.') and not mn.endswith('a.s')
+        reads = fo[1:] if writes else fo
+        if mn in ('madda.s', 'mula.s', 'adda.s', 'msuba.s', 'suba.s'): reads = fo
+        if 'f0' in [F(x) for x in reads]: return True
+        if writes and F(fo[0]) == 'f0': return False
+    return False
+
+'''   # tools/mips2c.py before ret_abi.patch (git d20b3277): the baseline when a later lead edit superseded the hunk
+
+
 def check(name, ok, detail=''):
     print(('ok   ' if ok else 'FAIL ') + name + ('' if ok or not detail else '  -- ' + str(detail)[:300]))
     if not ok: FAILS.append(name)
@@ -97,16 +119,26 @@ def main():
             # integrated (b6, merged by hand with src/prof/patches/mips2c_trace_argsp.patch): the current files are the
             # patched view; the baseline = current mips2c with each ret_abi hunk inverted (ret_patch.py replacement pairs)
             print('     ret_abi.patch already integrated: functional checks run on the current mips2c.py / gamelink.py / fret.txt')
+            if os.path.exists(pa) and open(os.path.join(PORT, 'src', 'game', 'fret.txt')).read() != open(os.path.join(ABI, 'fret.txt')).read():
+                r1 = subprocess.run(['git', 'apply', pa], cwd=wd, capture_output=True, text=True)   # audit's fret.txt refresh
+                check('ret_abi.patch (src/game/fret.txt refresh) applies to the current fret.txt', r1.returncode == 0, r1.stderr)
             import ret_patch as RP
             pairs = []; RP_rep = RP.rep
             RP.rep = lambda s_, a_, b_: (pairs.append((a_, b_)), s_)[1]
             try: RP.mips2c(''); 
             finally: RP.rep = RP_rep
-            base = cur_m; miss = []
+            base = cur_m; miss = []; sup = []
             for a_, b_ in reversed(pairs):
-                if base.count(b_) == 1: base = base.replace(b_, a_)
-                else: miss.append(b_.strip().splitlines()[0][:70] if b_.strip() else '?')
-            check(f'integrated mips2c carries every ret_abi hunk verbatim ({len(pairs) - len(miss)}/{len(pairs)})', not miss, miss)
+                if base.count(b_) == 1: base = base.replace(b_, a_); continue
+                # superseded by a later lead edit that keeps the hunk (b15: f0_read_after also reads the delay slot of the
+                # next branch / call): the baseline gets the whole pre-ret_abi function back
+                m_ = re.search(r'^def f0_read_after\(body, i\):\n.*?(?=^\S)', base, re.S | re.M)
+                if (a_.lstrip().startswith('"""True if f0 is read after the call') and m_ and 'Labels do not end the' in m_.group(0)
+                        and "if kind == 'label': continue" in m_.group(0)):
+                    base = base[:m_.start()] + ORIG_F0RA + base[m_.end():]; sup.append('f0_read_after'); continue
+                miss.append(b_.strip().splitlines()[0][:70] if b_.strip() else '?')
+            check(f'integrated mips2c carries every ret_abi hunk ({len(pairs) - len(miss) - len(sup)}/{len(pairs)} verbatim'
+                  + (f', superseded keeping it: {", ".join(sup)}' if sup else '') + ')', not miss, miss)
             base_ok = not miss
             open(os.path.join(pd0, 'tools', 'mips2c.py'), 'w').write(base)
             fbc = {l.split()[0].upper() for l in open(os.path.join(PORT, 'src', 'game', 'force_bin.txt')) if l.strip() and not l.startswith('#')}
@@ -230,14 +262,27 @@ def main():
             check("gcc_ret: r0 written after the last call -> 'garbage'", R.gcc_ret(obj, 'k', 'r0') == 'garbage')
         else: check('gcc_ret probe compiles', False, e)
         check('hidden_ok(0x190210): a0 saved in s1, forwarded to a later call (CVector return)', R.hidden_ok(0x190210) is True)
+        # f0 read in the delay slot of the next branch / call (class 3f, mips2c b15): `jal X; nop; jal Y; mov.s $f12, $f0`
+        ds = lambda *tail: [('ins', 'jal', ['func_00100000']), ('ins', 'nop', []), ('ins', 'daddu', ['a0', 's0', 'zero'])] + list(tail)
+        check('f0_read_lab: read in the next call\'s delay slot = 3, in the next branch\'s slot = 3, slot writes f0 = 0, plain read = 1, '
+              'read after the next call = 0',
+              R.f0_read_lab(ds(('ins', 'jal', ['func_00200000']), ('ins', 'mov.s', ['f12', 'f0'])), 0) == 3
+              and R.f0_read_lab(ds(('ins', 'beqz', ['v0', 'L1']), ('label', 'L0'), ('ins', 'swc1', ['f0', '0x8(sp)'])), 0) == 3
+              and R.f0_read_lab(ds(('ins', 'jal', ['func_00200000']), ('ins', 'mov.s', ['f0', 'f2'])), 0) == 0
+              and R.f0_read_lab(ds(('ins', 'mov.s', ['f12', 'f0'])), 0) == 1
+              and R.f0_read_lab(ds(('ins', 'jal', ['func_00200000']), ('ins', 'nop', []), ('ins', 'mov.s', ['f12', 'f0'])), 0) == 0)
+        frb = {l.split()[0] for l in open(os.path.join(ABI, 'fret.txt')) if l.strip() and not l.startswith('#')}
+        check('fret.txt (audit) lists the delay-slot-only translated callees func_0018AF10 / func_0054F320',
+              {'func_0018AF10', 'func_0054F320'} <= frb)
         check('hidden_ok(0x54B7D0): stores through a0+0x20 (matrix return)', R.hidden_ok(0x54B7D0) is True)
         check('hidden_ok(0x16E260): a0 overwritten before any store / call -> False', R.hidden_ok(0x16E260) is False)
         # ---- audit outputs
         rows = [l.rstrip('\n').split('\t') for l in open(os.path.join(ABI, 'ret_abi.tsv')).read().splitlines()[1:]]
         prop = {l.split()[0] for l in open(os.path.join(ABI, 'ret_abi_forcebin.txt')) if l.strip() and not l.startswith('#')}
         fb2 = {l.split()[0].upper() for l in open(os.path.join(pd, 'src', 'game', 'force_bin.txt')) if l.strip() and not l.startswith('#')}
-        check('patched force_bin.txt lists every proposal (incl. 002CFDB0, 0018B3B0, 00525A30, 00537AE0)',
-              prop <= fb2 and {'002CFDB0', '0018B3B0', '00525A30', '00537AE0'} <= prop, prop - fb2)
+        k4 = {'002CFDB0', '0018B3B0', '00525A30', '00537AE0'}   # proposed, or routed already (integrated: ret_abi proposes 0)
+        check(f'patched force_bin.txt lists every proposal ({len(prop)}) and 002CFDB0, 0018B3B0, 00525A30, 00537AE0',
+              prop <= fb2 and k4 <= (prop | fb2), sorted((prop | k4) - fb2))
         op = [r for r in rows if r[11] in ('open', 'mismatch', 'truncates a real upper half')]
         unc = [r[:4] for r in op if not ((r[10] == 'force_bin callee' and r[3] in prop) or (r[10] == 'force_bin caller' and r[1] in prop)
                                          or (r[10] == 'force_bin' and r[3] in prop))]

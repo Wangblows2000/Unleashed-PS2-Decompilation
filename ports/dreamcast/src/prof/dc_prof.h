@@ -4,6 +4,7 @@
  * Host side: tools/prof/symbolize.py (ELF symbols / link map -> function self time, PS2 addresses, origin class).
  *
  * Output (one window):  PROF W <seq> <t_ms> <samples> <dropped> <hz> <paused> <tag>
+ *                       PROF F <frames> <vblanks>                 (KOS pvr_get_stats deltas over the window)
  *                       PROF T <tid> <samples> <label>
  *                       PROF P <pc> <n> [<pc> <n> ...]            (hex, every non-zero entry, 12 per line)
  *                       PROF R <pc> <pr> <n> [<pc> <pr> <n> ...]  (hex, 8 per line)
@@ -20,6 +21,8 @@ extern "C" {
 /* hz: sample rate (0 = 997, prime to stay out of step with 60 Hz frames and the 100 Hz scheduler tick).
  * period_ms: dump+reset interval in milliseconds (0: no dump thread; call dc_prof_dump yourself). */
 void dc_prof_start(unsigned hz, unsigned period_ms);
+/* as dc_prof_start; frames > 0: a window every `frames` rendered frames (PVR scenes) instead of every period_ms */
+void dc_prof_start_frames(unsigned hz, unsigned period_ms, unsigned frames);
 void dc_prof_init(void);                 /* dc_prof_start(997, 10000) */
 void dc_prof_stop(void);
 void dc_prof_dump(const char *tag, int reset);   /* print the current window (tag in the W line), optionally reset */

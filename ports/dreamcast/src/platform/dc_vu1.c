@@ -45,14 +45,36 @@ static uint16_t seg_at[2048];                         /* micro addr -> index int
 
 int dc_vu1_native_on = 1;
 int dc_vu1_ta_on = 1;
-#if defined(DC_VU1_PROF) && defined(DC_VU_SH4)        /* tests/vu1 meshview_<n>p: ns per stage (adds two timer reads each) */
+#if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
+/* VU1 profile (tests/vu1 meshview_<n>p; game: make VU1PROF=1, printed by dc_vu1_prof_report from the watchdog).
+ * Two timer reads per stage, so the totals are inflated by ~0.5-1 us per run / kernel call / kick. */
 #include <arch/timer.h>
-uint64_t dc_vu1_prof_ns[4];                           /* 0 native kernels, 1 translated program runs, 2 UNPACK, 3 GIF consumer */
+uint64_t dc_vu1_prof_ns[4];   /* 0 native kernels (with their XGKICK / direct TA), 1 translated chunk calls, 2 UNPACK,
+                               * 3 GIF consumer + direct TA conversion */
+/* per program, by the dc_vu1_progs slot a run enters (the first DC_VU1_PP - 1 programs reached; later ones in pp[0]) */
+#define DC_VU1_PP 24
+typedef struct { uint32_t key, runs, native, fallback, kicks, direct, gsv; uint64_t ns, ns_gif; } vu1_pp_t;
+static vu1_pp_t pp[DC_VU1_PP], *pp_cur = &pp[0];
+static uint8_t pp_ix[DC_VU1_MAXPROG]; static unsigned pp_n = 1;
+static vu1_pp_t *pp_slot(uint32_t s) {
+    if (s >= DC_VU1_MAXPROG) return &pp[0];
+    unsigned i = pp_ix[s];
+    if (!i && pp_n < DC_VU1_PP) { i = pp_n++; pp_ix[s] = (uint8_t)i; pp[i].key = dc_vu1_progs[s].key; }
+    return &pp[i];
+}
 #define PROF_T0() uint64_t pt0_ = timer_ns_gettime64()
 #define PROF_ADD(k) (dc_vu1_prof_ns[k] += timer_ns_gettime64() - pt0_)
+#define PROF_ADDG() do { const uint64_t d_ = timer_ns_gettime64() - pt0_; dc_vu1_prof_ns[3] += d_; pp_cur->ns_gif += d_; } while (0)
+#define PROF_RUN0(pc) const uint64_t prun_ = timer_ns_gettime64(); pp_cur = pp_slot(seg_at[(pc) & 0x7FF]); pp_cur->runs++
+#define PROF_RUN1() (pp_cur->ns += timer_ns_gettime64() - prun_)
+#define PROF_NAT(r) do { if ((r) < 0) pp_cur->native++; else if ((r) > 0) pp_cur->fallback++; } while (0)
 #else
 #define PROF_T0() ((void)0)
 #define PROF_ADD(k) ((void)0)
+#define PROF_ADDG() ((void)0)
+#define PROF_RUN0(pc) ((void)0)
+#define PROF_RUN1() ((void)0)
+#define PROF_NAT(r) ((void)0)
 #endif
 #if DC_VU1_NATIVE
 /* dc_vu1_progs index -> native kernel: 0 = not looked up, 1 = none, 2 + k = dc_vu1_natives[k] */
@@ -166,6 +188,7 @@ static inline void ctx_check(void) {}
 
 void dc_vu1_run(uint32_t pc) {
     dc_vu1_stats.runs++;
+    PROF_RUN0(pc);
     ctx_check();
     uint32_t fp = fpscr_enter();
     run_fpscr = fp; in_run = 1;
@@ -191,6 +214,7 @@ void dc_vu1_run(uint32_t pc) {
                 PROF_T0();
                 int nr = nf(&dc_vu1, pc);
                 PROF_ADD(0);
+                PROF_NAT(nr);
                 if (nr < 0) { dc_vu1_stats.native++; break; }
                 if (nr > 0) dc_vu1_stats.native_fallback++;
             }
@@ -207,6 +231,7 @@ void dc_vu1_run(uint32_t pc) {
     if (tr) dc_vu1_kgen++;
     in_run = 0;
     fpscr_leave(fp);
+    PROF_RUN1();
 }
 
 static void start_program(uint32_t pc) {              /* MSCAL/MSCNT/MSCALF: latch TOP/ITOP, flip the double buffer */
@@ -227,7 +252,7 @@ static void gif_out(const uint64_t *p, uint32_t qwc) {
         fpscr_leave(run_fpscr);
         PROF_T0();
         dc_gif_stream(p, qwc);
-        PROF_ADD(3);
+        PROF_ADDG();
         fpscr_leave(m);
         return;
     }
@@ -243,7 +268,7 @@ int dc_vu1_caller_fp(int (*fn)(void *), void *arg) {
         fpscr_leave(run_fpscr);
         PROF_T0();
         int r = fn(arg);
-        PROF_ADD(3);
+        PROF_ADDG();
         fpscr_leave(m);
         return r;
     }
@@ -254,11 +279,20 @@ int dc_vu1_caller_fp(int (*fn)(void *), void *arg) {
 void dc_vu1_xgkick(dc_vu1_t *v, uint32_t a) {
     uint32_t start = a & 0x3FF, total = 0, cur = start;
     dc_vu1_stats.xgkick++;
+#if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
+    pp_cur->kicks++;
+#endif
     for (int g = 0; g < 1024; g++) {
         uint64_t t0 = v->mem[cur & 0x3FF].q[0];
         uint32_t nloop = t0 & 0x7FFF, eop = (t0 >> 15) & 1, flg = (t0 >> 58) & 3, nreg = (t0 >> 60) & 15, d;
         if (!nreg) nreg = 16;
         d = flg == 0 ? nloop * nreg : flg == 1 ? (nloop * nreg + 1) / 2 : nloop;
+#if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
+        if (flg == 0) {                               /* GS vertices: NLOOP of a PACKED tag with an XYZ register */
+            const uint64_t rg = v->mem[cur & 0x3FF].q[1];
+            for (uint32_t k = 0; k < nreg; k++) { const uint32_t r = (rg >> (4 * k)) & 15; if (r == 4 || r == 5 || r == 0xC || r == 0xD) { pp_cur->gsv += nloop; break; } }
+        }
+#endif
         total += 1 + d; cur += 1 + d;
         if (eop || total >= 1024) break;
     }
@@ -270,6 +304,51 @@ void dc_vu1_xgkick(dc_vu1_t *v, uint32_t a) {
         gif_out(&v->mem[0].q[0], total - first);
     }
 }
+
+#if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
+void dc_vu1_prof_direct(uint32_t n) { pp_cur->direct++; pp_cur->gsv += n; }   /* dc_vu1_native.c: a packet sent to the TA pool */
+/* One report per call over the window since the previous call (counters are read unlocked: a profile, not exact
+ * accounting); nothing when no VU1 program ran.  Lines:
+ *   VU1PROF: <ms> ms: runs R (native N, handed back F) | packets K direct D (P%) | GS vertices V | VU1 T us = U ns/v
+ *            (kernels A, translated B, GIF/TA C) | UNPACK E us
+ *   VU1PROF:  <key> runs .. native .. fb .. | pk .. direct ..% | v .. | T us U ns/v (GIF/TA C us)   (top 8 by time)
+ * kernels include their own XGKICK / direct TA, which GIF/TA also counts; ns/v = run time / GS vertices. */
+void dc_vu1_prof_report(void) {
+    static vu1_pp_t last[DC_VU1_PP]; static uint64_t lns[4], lt;
+    const uint64_t now = timer_ns_gettime64();
+    vu1_pp_t d[DC_VU1_PP]; uint64_t ns[4];
+    uint32_t runs = 0, nat = 0, fb = 0, pk = 0, dir = 0, gsv = 0; uint64_t tns = 0;
+    const unsigned n = pp_n;
+    for (unsigned i = 0; i < n; i++) {
+        const vu1_pp_t c = pp[i];
+        d[i].key = c.key; d[i].runs = c.runs - last[i].runs; d[i].native = c.native - last[i].native;
+        d[i].fallback = c.fallback - last[i].fallback; d[i].kicks = c.kicks - last[i].kicks; d[i].direct = c.direct - last[i].direct;
+        d[i].gsv = c.gsv - last[i].gsv; d[i].ns = c.ns - last[i].ns; d[i].ns_gif = c.ns_gif - last[i].ns_gif;
+        last[i] = c;
+        runs += d[i].runs; nat += d[i].native; fb += d[i].fallback; pk += d[i].kicks + d[i].direct; dir += d[i].direct;
+        gsv += d[i].gsv; tns += d[i].ns;
+    }
+    for (int k = 0; k < 4; k++) { const uint64_t c = dc_vu1_prof_ns[k]; ns[k] = c - lns[k]; lns[k] = c; }
+    const uint64_t win = now - lt; lt = now;           /* the first window starts at boot, like the counters */
+    if (!runs) return;
+    printf("VU1PROF: %lu ms: runs %lu (native %lu, handed back %lu) | packets %lu direct %lu (%lu%%) | GS vertices %lu | VU1 %lu us = %lu ns/v "
+           "(kernels %lu, translated %lu, GIF/TA %lu) | UNPACK %lu us\n", (unsigned long)(win / 1000000), (unsigned long)runs,
+           (unsigned long)nat, (unsigned long)fb, (unsigned long)pk, (unsigned long)dir, (unsigned long)(pk ? 100ull * dir / pk : 0),
+           (unsigned long)gsv, (unsigned long)(tns / 1000), (unsigned long)(gsv ? tns / gsv : 0), (unsigned long)(ns[0] / 1000),
+           (unsigned long)(ns[1] / 1000), (unsigned long)(ns[3] / 1000), (unsigned long)(ns[2] / 1000));
+    for (int t = 0; t < 8; t++) {                     /* top programs by run time */
+        unsigned b = DC_VU1_PP;
+        for (unsigned i = 0; i < n; i++) if (d[i].runs && (b == DC_VU1_PP || d[i].ns > d[b].ns)) b = i;
+        if (b == DC_VU1_PP) break;
+        const vu1_pp_t *e = &d[b]; const uint32_t epk = e->kicks + e->direct;
+        printf("VU1PROF:  %08lx runs %lu native %lu fb %lu | pk %lu direct %lu%% | v %lu | %lu us %lu ns/v (GIF/TA %lu us)\n",
+               (unsigned long)e->key, (unsigned long)e->runs, (unsigned long)e->native, (unsigned long)e->fallback, (unsigned long)epk,
+               (unsigned long)(epk ? 100ull * e->direct / epk : 0), (unsigned long)e->gsv, (unsigned long)(e->ns / 1000),
+               (unsigned long)(e->gsv ? e->ns / e->gsv : 0), (unsigned long)(e->ns_gif / 1000));
+        d[b].runs = 0;
+    }
+}
+#endif
 
 /* ---------------------------------------------------------------- UNPACK */
 static void unpack(struct vifst *vs, dc_vq_t *mem, uint32_t amask, uint32_t code, const uint32_t *data, uint32_t avail_words) {

@@ -63,8 +63,11 @@ def main(a):
             if r['source'] == 'disc':
                 size = ' (%s -> %s bytes)' % (md['orig_bytes'], md['bytes']) if 'bytes' in md and 'orig_bytes' in md else ''
                 dest = os.path.normpath(os.path.join('converted/aica', r['converted_path']))
-                conv[r['original_path']] = (('%s%s' % (r['conversion'], size)) if r['status'] == 'ok' else
-                                            '%s: %s' % (r['conversion'], r['status']), dest)
+                st = ('%s%s' % (r['conversion'], size)) if r['status'] == 'ok' else '%s: %s' % (r['conversion'], r['status'])
+                if r['original_path'] in conv and r['format'] == 'sofdec_sfd_audio':   # SFD: video from movies.csv + AST audio
+                    v_st, v_dest = conv[r['original_path']]
+                    conv[r['original_path']] = ('%s; audio %s' % (v_st, st), v_dest.split(';')[0] + ';' + dest)
+                else: conv[r['original_path']] = (st, dest)
             elif r['source'] == 'afs_one':
                 aica_leaf[r['original_path']] = r['conversion'] + ('' if r['status'] == 'ok' else ': ' + r['status'])
     classes = {}

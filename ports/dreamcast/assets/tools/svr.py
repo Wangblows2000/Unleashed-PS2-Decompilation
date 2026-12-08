@@ -12,7 +12,7 @@ decode(path) -> PIL RGBA image.
 """
 import struct, sys
 
-DECODE_VERSION = {8: 2, 9: 1}   # per pixel_fmt: bump when that format's decoding changes (convert_textures reconverts)
+DECODE_VERSION = {8: 3, 9: 2}   # per pixel_fmt: bump when that format's decoding changes (convert_textures reconverts)
 import numpy as np
 from PIL import Image
 
@@ -55,22 +55,29 @@ def map8(w, h):
         _MAP8[(w, h)] = (block + col + byte).ravel()
     return _MAP8[(w, h)]
 
-def map4(w, h, S=None):
-    """PS2 PSMT4 -> linear nibble index map."""
+def _page4():
+    """Square PSMT4 page (128x128 texels) -> nibble index into its 64x32 PSMCT32 page (8 KiB, raster order)."""
+    y, x = np.mgrid[0:128, 0:128]
+    block = ((x & ~0x1f) >> 1) * 128 + (y & ~0xf) * 2
+    swap = (((y + 2) >> 2) & 1) * 4
+    py = (((y & ~3) >> 1) + (y & 1)) & 7
+    col = py * 256 + ((x + swap) & 7) * 4
+    return (block + col + ((x >> 3) & 3)) * 2 + ((y >> 1) & 1)
+
+def map4(w, h):
+    """PS2 PSMT4 -> linear nibble index map of the data uploaded as PSMCT32 (w/2, h/4), DBW = w/128, TBW = w/64.
+    A PSMT4 page (128x128) and a PSMCT32 page (64x32) are both 8 KiB and a page row holds w/128 of each, so texel page
+    (x/128, y/128) is CT32 page (x/128, y/128) of the upload; inside it the square-page layout _page4 applies.
+    Checked against the GS block/column tables for 128..1024 x 128..1024 (tests/pvr/test_swizzle.py); before
+    2026-12-08 the page and row terms used min(w, h) and were right only for square textures (234 SVRs had
+    scrambled pixels, e.g. the Yes/No labels ui_fs_12/13)."""
     if (w, h) not in _MAP4:
-        S = min(w, h)            # row stride term; validated on square and 2:1 / 1:2 / 4:1 textures
+        loc = _page4()
         y, x = np.mgrid[0:h, 0:w]
-        ph = (w + 127) // 128; pv = (h + 127) // 128
-        pn = (y // 128) * ph + (x // 128)
-        page = (pn // pv) * 32 * S * 2 + (pn % pv) * 64 * 4
-        lx, ly = x & 0x7f, y & 0x7f
-        block = ((lx & ~0x1f) >> 1) * S + (ly & ~0xf) * 2
-        swap = (((y + 2) >> 2) & 1) * 4
-        py = (((y & ~3) >> 1) + (y & 1)) & 7
-        col = py * S * 2 + ((x + swap) & 7) * 4
-        byte = (x >> 3) & 3
-        bits = (y >> 1) & 1
-        _MAP4[(w, h)] = ((page + block + col + byte) * 2 + bits).ravel()
+        n = loc[y & 127, x & 127]
+        word = n >> 3                                   # CT32 word in the page: x' = word & 63, y' = word >> 6
+        g = ((y >> 7) * 32 + (word >> 6)) * (w // 2) + (x >> 7) * 64 + (word & 63)
+        _MAP4[(w, h)] = (g * 8 + (n & 7)).ravel()
     return _MAP4[(w, h)]
 
 def unswizzle8(data, w, h):

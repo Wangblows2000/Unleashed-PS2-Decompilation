@@ -463,7 +463,8 @@ def main():
     CALLEE_SAVED = {'s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 'fp'}
     wide = {}; fwd = {}
     for k, a in enumerate(addrs):
-        end = min(addrs[k + 1] if k + 1 < len(addrs) else TEXT_END, a + 0x800)
+        # whole extent (<= 0x10000, as inargs): a 0x800 window missed 64-bit uses past +2 KiB of long functions
+        end = min(addrs[k + 1] if k + 1 < len(addrs) else TEXT_END, a + 0x10000)
         al = {r: r for r in ARGI}; wd = set(); fw = []; b = a; stop = None
         # stores below the register save area go to the outgoing argument area: EABI stack args (9+) take 8-byte
         # slots written with sd whatever their type
@@ -524,7 +525,8 @@ def main():
     # and keeps the full v0 at direct call sites; 32-bit callers still see the low word (GCC SH-4: u64 in r0:r1).
     wret = set(); retfrom = {}
     for k, a in enumerate(addrs):
-        end = min(addrs[k + 1] if k + 1 < len(addrs) else TEXT_END, a + 0x800)
+        # whole extent (<= 0x10000): newlib _strtod_r reads ratio()'s double v0 at +0x950 (b16: strtod never converged)
+        end = min(addrs[k + 1] if k + 1 < len(addrs) else TEXT_END, a + 0x10000)
         b = a; V = None; src = None; stop = None; pend = None
         while b < end:
             mn, ops, t = dec[ix(b)]

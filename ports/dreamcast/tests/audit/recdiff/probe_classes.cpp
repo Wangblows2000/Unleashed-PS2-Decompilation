@@ -57,3 +57,50 @@ struct PK3 { char c; PK2 p; int j; };
 struct ZL { char x[0]; };
 struct ZT { int n; char d[0]; };
 struct ZM { ZL z; int k; };
+// member-level packed (Squirrel SQObject glue form) and pack(1) of a single 64-bit member (h6 form)
+struct PK4 { int p; u64 b __attribute__((packed)); };
+struct PK5 { int p; u64 b __attribute__((packed)); } __attribute__((packed));
+#pragma pack(push, 1)
+struct PK6 { s64 v; };
+#pragma pack(pop)
+struct PK7 { char c; PK6 x; };
+struct PK8 { char c; PK5 y; };
+// plain #pragma pack(N): honoured by both compilers
+#pragma pack(1)
+struct PA { char c; int i; };
+#pragma pack()
+#pragma pack(2)
+struct PB { char c; int i; };
+#pragma pack()
+struct PC { char c; int i; } __attribute__((__packed__));
+// base-type alignment and size: x at alignof(T), record size from sizeof(T) (long double, pointers to member,
+// bool, enums, 128-bit, empty / polymorphic / bit-field records)
+struct S1 { char c; };
+struct SPM { int a; void f(); };
+#pragma enumsalwaysint off
+enum ESM { ESM0, ESM1 };
+#pragma enumsalwaysint reset
+struct AB { char c; bool x; };
+struct AS { char c; short x; };
+struct AI { char c; int x; };
+struct AL { char c; long x; };
+struct ALL { char c; long long x; };
+struct AF { char c; float x; };
+struct AD { char c; double x; };
+struct ALD { char c; long double x; };
+struct ALDS { long double a[3]; };
+struct AE { char c; E1 x; };
+struct AES { char c; ESM x; char d; };
+struct AP { char c; void* x; };
+struct APM { char c; void (SPM::*x)(); };
+struct APD { char c; int SPM::*x; };
+struct AQ { char c; q128 x; };
+struct AS1 { char c; S1 x; };
+struct AEm { char c; Emp x; };
+struct ABF { char c; BF1 x; };
+struct AV { char c; V1 x; };
+struct AWX { char c; W1 x; };
+// 64-bit template arguments: GCC drops the aligned(8) of the s64 / f64 typedefs in a template argument (T = long long /
+// double, 4-aligned on SH-4); MW: 8-aligned
+template<class T> struct TPA { char c; T a; };
+struct TPU { TPA<s64> x; TPA<f64> y; TPA<int> z; };

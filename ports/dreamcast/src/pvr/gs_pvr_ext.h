@@ -3,9 +3,11 @@
 /* Extra interface of src/pvr/gs_pvr.c beyond src/platform/dc_gs_pvr.h (measurement, budgets, tests). */
 #include <stdint.h>
 
+#define GS_PVR_STATS_RTT 1   /* gs_pvr_stats has rtt / bgcopy / flat_bg / clear_only */
 typedef struct {
     uint32_t entries[3];     /* last frame: 32-byte TA parameters per list (OP, PT, TR) */
     uint32_t scenes;         /* last frame: PVR scenes submitted (RTT + screen) */
+    uint32_t rtt, bgcopy, flat_bg, clear_only;   /* last frame: RTT scenes, capture copies, flat backgrounds, clear-only scenes not rendered */
     uint64_t gif_ns;         /* last frame: time spent in dc_gs_gif_stream (parse + convert + arena writes) */
     uint64_t build_mark;
 } gs_pvr_stats_t;

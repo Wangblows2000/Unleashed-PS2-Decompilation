@@ -15,6 +15,13 @@ int cf_0(int), cf_10(int);
 __attribute__((noipa)) int cf_hot(int x) { return x * 7 + 1; }   /* resident (hot list) */
 static int ref(int n, int x) { return (int)(x * (n + 3) + (int)((0x13570000u + n) & 0xFFFF)) ^ (int)0x2468ACE0; }
 static int ref_chain(int d, int x) { return d < 0 ? x * 7 + 1 : ref(d, x) + ref_chain(d - 1, x + 1); }
+extern const uint32_t cf_blob[16384];
+static uint32_t blob_word(int i) {   /* = the Makefile's coldblob.inc generator */
+    static uint32_t x = 0x12345678u; static int at = 0;
+    if (i == 0) { x = 0x12345678u; at = 0; }
+    for (; at <= i && i < 8192; at++) { x ^= x << 13; x ^= x >> 17; x ^= x << 5; }
+    return i < 8192 ? x : ((uint32_t)i * 0x9E3779B9u) >> 20;
+}
 
 static int fails;
 #define CHECK(name, cond, ...) do { if (cond) printf("TEST %s PASS\n", name); else { fails++; printf("TEST %s FAIL ", name); printf(__VA_ARGS__); printf("\n"); } } while (0)
@@ -93,6 +100,12 @@ int main(int argc, char **argv) {
     dcache_wback_range(0x00A00000u, 1 << 20);
     for (int i = 0; i < 4096; i++) if (ps2u[i * 64] != 0xC0DE0000u + i || heap1m[i * 256] != (uint8_t)(i & 0xFF)) ok = 0;
     CHECK("direct_regions_during_paging", ok, "direct data mismatch");
+    {   /* a page that is several chained requests in a DCC1 COLD.BIN (data read from .cold, after evictions) */
+        uint32_t bad = 0, pins = dc_vm_stats.pageins_thread;
+        for (int i = 0; i < 16384; i++) if (cf_blob[i] != blob_word(i)) bad++;
+        CHECK("blob_page", bad == 0 && dc_cold_contains((uint32_t)(uintptr_t)cf_blob) && dc_vm_stats.pageins_thread > pins,
+              "bad words %lu, pageins %lu -> %lu", (unsigned long)bad, (unsigned long)pins, (unsigned long)dc_vm_stats.pageins_thread);
+    }
     CHECK("no_fatal", dc_vm_stats.fatal == 0, "fatal %lu", (unsigned long)dc_vm_stats.fatal);
     /* B: unserviceable faults are reported (PC/PR/page), not hung on */
     dc_vm_fatal_hook = fatal_hook;

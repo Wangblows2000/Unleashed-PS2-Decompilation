@@ -9,7 +9,7 @@
  *   phase 4  restart: bit rot in DAT2 + other games' files fill the VMU: damaged-data report, full-card refusal,
  *            previous data intact
  *   phase 5  restart: cleanup, recovery save of DAT2, format (game files only), done
- *   NOVMU=1 build/run (no memory card attached): every call reports no card.
+ *   NOVMU=1 build/run (no memory card in Controller A): every call on both ports reports no card.
  * -DNO_DEFER builds the variant without deferred completion (blocking I/O fallback). */
 #include <kos.h>
 #include <dc/maple.h>
@@ -216,6 +216,11 @@ int main(int argc, char **argv) {
     CHECK(mc_open(0, "/BASLUS-21846DAT0/BASLUS-21846DAT0", 1) == -10);
     CHECK(mc_mkdir(0, "/BASLUS-21846DAT0") == -10);
     CHECK(save_new(0, 0, 1, 0) == -10);
+    /* PS2 port 1 = Controller A, Expansion Socket 2: no card there either (run_dc.sh b1only: a VMU in B1 only is
+     * never used, the game's messages name Controller A's sockets) */
+    rc = mc_getinfo(1, &t, &f, &fm);
+    printf("VMUTEST: no-VMU port 1 getinfo %d\n", rc);
+    CHECK(rc == -10);
     goto out;
 #endif
 #ifdef HOTPLUG

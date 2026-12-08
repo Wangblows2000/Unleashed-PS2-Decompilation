@@ -1,0 +1,29 @@
+kind,table,pattern,replacement,extra
+# Dreamcast wording for the memory-card messages (English: the only language stored on the DC disc, every language id
+# aliases it - tools/build_dc_afs.py). Rows are applied in order to each cell's text: soft line breaks are joined with
+# spaces, hard ones (after . ? ! or before "Do ") are kept as paragraph breaks; the result is re-wrapped to the cell's
+# original width (window width of its group at most) and line count. '~' = space that never breaks a line.
+# {blocks:N} = VMU blocks for a PS2 requirement of N KiB clusters under src/vmu/vmu_card.h's capacity mapping.
+table,4218_CautionMessage_ps2_Caution.fco,,,
+table,4229_SaveMain_ps2_Save.fco,,,
+table,4233_telop_text.fco,,,
+break,,^Do ,,
+rule,,space in the memory card \(PS2\),space on the memory card (PS2),
+rule,,No memory card \(PS2\) inserted in MEMORY CARD slot (\d),"No VMU inserted in Controller~A, Expansion~Socket~\1",
+rule,,Checking memory card \(PS2\) in MEMORY CARD slot (\d),"Checking the VMU in Controller~A, Expansion~Socket~\1",
+rule,,(The|the) memory card \(PS2\) in MEMORY CARD slot (\d),"\1 VMU in Controller~A, Expansion~Socket~\2",
+rule,,memory card \(PS2\) in MEMORY CARD slot (\d),"the VMU in Controller~A, Expansion~Socket~\1",
+rule,,Select the MEMORY CARD slot you want to use,Select the VMU you want to use,
+rule,,Accessing memory card \(PS2\),Accessing the VMU,
+rule,,memory card \(PS2\),VMU,
+rule,,(\d+)KB free space is needed,{blocks:\1} free blocks are needed,
+rule,,(\d+)KB of free space must,{blocks:\1} free blocks must,
+rule,,(\d+)KB is needed,{blocks:\1} free blocks are needed,
+forbid,,memory card|MEMORY CARD|PS2|\dKB|slot \d,,
+# glyphs a table lacks: copied from a same-font table and fitted to the target font's metrics (refs = characters with
+# the same vertical extent in both), or rot180 = the target font's own digit turned half a turn
+borrow,4218_CautionMessage_ps2_Caution.fco,V,4233_telop_text.fco:V,ACDEFMNOPRSU
+borrow,4218_CautionMessage_ps2_Caution.fco,x,4233_telop_text.fco:x,acemnorsuvw
+borrow,4229_SaveMain_ps2_Save.fco,V,4233_telop_text.fco:V,ACDEFMNOPRSU
+borrow,4229_SaveMain_ps2_Save.fco,9,rot180:6,
+borrow,4229_SaveMain_ps2_Save.fco,0,4230_stage_call_text.fco:0,123578

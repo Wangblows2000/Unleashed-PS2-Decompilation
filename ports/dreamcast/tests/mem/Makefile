@@ -5,7 +5,7 @@ PORT  := $(abspath ../..)
 B     := $(PORT)/build-mem
 CFLAGS_T := $(KOS_CFLAGS) -O2 -Wall -I$(PORT)/src -I$(PORT)/src/platform
 
-all: $(B)/covtest_p.elf $(B)/vmtest.elf $(B)/coldtest_gdi/disc.gdi $(B)/coldtest_z_gdi/disc.gdi $(B)/coldtest_fatal_gdi/disc.gdi $(B)/htoptest.elf $(B)/htoptest_old.elf
+all: $(B)/covtest_p.elf $(B)/vmtest.elf $(B)/coldtest_gdi/disc.gdi $(B)/coldtest_z_gdi/disc.gdi $(B)/coldtest_zc1_gdi/disc.gdi $(B)/coldtest_fatal_gdi/disc.gdi $(B)/htoptest.elf $(B)/htoptest_old.elf $(B)/eitest.elf $(B)/eitest_old.elf
 
 $(B)/obj/%.o: %.c
 	@mkdir -p $(B)/obj
@@ -27,9 +27,11 @@ $(B)/vmtest.elf: $(B)/obj/vmtest.o $(B)/obj/dc_vmem.o
 	kos-cc -o $@ $^
 
 # disc-backed cold code: coldfuncs.o (function sections) split by coldsplit.py; cf_hot stays resident
-$(B)/coldobj/coldfuncs.o: cold/coldfuncs.c
+$(B)/coldblob.inc: cold/gen_blob.py
+	python3 cold/gen_blob.py > $@
+$(B)/coldobj/coldfuncs.o: cold/coldfuncs.c $(B)/coldblob.inc
 	@mkdir -p $(B)/coldobj
-	kos-cc $(CFLAGS_T) -c $< -o $@
+	kos-cc $(CFLAGS_T) -I$(B) -c $< -o $@
 # COLD_SRC: the pager under test (default the tree's; the DCC1 reader until src/mem/cold_deflate.patch lands:
 # COLD_SRC=$(B)/wip/dc_cold.c, needed by coldtest_z)
 COLD_SRC ?= $(PORT)/src/mem/dc_cold.c
@@ -61,6 +63,12 @@ $(B)/coldtest_z_gdi/disc.gdi: $(B)/coldtest.elf $(PORT)/src/mem/tools/coldpack.p
 	python3 $(PORT)/src/mem/tools/coldpack.py $< $(B)/coldtest_z_disc/COLD.BIN
 	sh-elf-objcopy -R .cold $< $(B)/coldtest_z_nc.elf
 	python3 $(PORT)/tools/make_gdi.py $(B)/coldtest_z_nc.elf $(B)/coldtest_z_disc $(B)/coldtest_z_gdi --layout compact
+# DCC1 with 1-sector chained reads (every compressed page = a chain of requests; stresses the overlap path)
+$(B)/coldtest_zc1_gdi/disc.gdi: $(B)/coldtest.elf $(PORT)/src/mem/tools/coldpack.py
+	@mkdir -p $(B)/coldtest_zc1_disc
+	python3 $(PORT)/src/mem/tools/coldpack.py $< $(B)/coldtest_zc1_disc/COLD.BIN --chunk 1
+	sh-elf-objcopy -R .cold $< $(B)/coldtest_zc1_nc.elf
+	python3 $(PORT)/tools/make_gdi.py $(B)/coldtest_zc1_nc.elf $(B)/coldtest_zc1_disc $(B)/coldtest_zc1_gdi --layout compact
 # host round trip of the packer through the port's decoder: python3 tests/mem/test_coldpack.py [GAME_COLD.ELF]
 
 # production fatal path (no hook): must print 'dc_vmem: FATAL' and stop
@@ -92,3 +100,18 @@ $(B)/htoptest_old.elf: $(B)/obj/htoptest_old.o
 	kos-cc -o $@ $^
 
 .PHONY: all
+
+# DI/EI per-thread EIE (src/mem/ps2_eie_per_thread.patch): patched dc_ps2kernel.c vs the tree's copy (no FULLMMU)
+$(B)/ek/src/platform/dc_ps2kernel.c: $(PORT)/src/platform/dc_ps2kernel.c $(PORT)/src/mem/ps2_eie_per_thread.patch
+	rm -rf $(B)/ek; mkdir -p $(B)/ek/src/platform; cp $< $(B)/ek/src/platform/
+	cd $(B)/ek && patch -p1 -s < $(PORT)/src/mem/ps2_eie_per_thread.patch
+$(B)/obj/eitest.o: eitest.c $(B)/ek/src/platform/dc_ps2kernel.c
+	@mkdir -p $(B)/obj
+	kos-cc $(CFLAGS_T) -DEI_SRC='"$(B)/ek/src/platform/dc_ps2kernel.c"' -c $< -o $@
+$(B)/obj/eitest_old.o: eitest.c $(PORT)/src/platform/dc_ps2kernel.c
+	@mkdir -p $(B)/obj
+	kos-cc $(CFLAGS_T) -DEI_SRC='"$(PORT)/src/platform/dc_ps2kernel.c"' -c $< -o $@
+$(B)/eitest.elf: $(B)/obj/eitest.o
+	kos-cc -o $@ $^
+$(B)/eitest_old.elf: $(B)/obj/eitest_old.o
+	kos-cc -o $@ $^

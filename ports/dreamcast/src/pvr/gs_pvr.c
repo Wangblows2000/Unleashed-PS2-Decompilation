@@ -77,7 +77,7 @@
 /* ---------------- stats / logging ---------------- */
 static struct {
     unsigned frames, prims, verts, dropped, off_target, no_tex, uploads, upl_bytes, conv, conv_bytes,
-             hits, vram_fail, unsupported, evict, evict_bytes, baked, pal_new, pal_hit, scenes, rtt_scenes, bgcopy,
+             hits, vram_fail, unsupported, evict, evict_bytes, baked, pal_new, pal_hit, scenes, rtt_scenes, bgcopy, flat_bg, clear_only,
              promoted, zfit, fastv,
              flush_scn, flush_pool, flush_split, dispfb_w, dispfb_chg, dispfb_tick, flip_empty, frame_scenes, l2l;   /* mid-frame flushes */
     uint64_t conv_ns, build_ns, fast_ns;
@@ -148,6 +148,7 @@ static struct {
     int ok, list, textured, stq, decal, fge, tgt, ztest, promoted;
     pvr_poly_hdr_t hdr;
     uint32_t clip[8]; int clip_en;
+    float scx0, scy0, scx1, scy1;   /* scissor in PVR pixels */
     float kx, ky, ofx, ofy, ufac, vfac, zscale, ua, ub, va, vb;
     uint32_t fixalpha; int use_fix, force_a;
     uint32_t serial;
@@ -607,17 +608,18 @@ static inline uint32_t spread(uint32_t x) {
 }
 #define TWID(x, y) (spread(y) | (spread(x) << 1))
 
-/* GS swizzle of PSMT8 / PSMT4 data uploaded as CT32 (empirical, assets/tools/svr.py map8/map4). */
+/* GS swizzle of PSMT8 / PSMT4 data uploaded as CT32 (assets/tools/svr.py map8 / map4; tests/pvr/test_swizzle.py checks
+ * both against the GS block / column tables). PSMT4: a 128x128 texel page is the 64x32 CT32 page at the same page
+ * position of the upload (w / 2 words per row); inside it the square-page layout. */
 static inline uint32_t map8(uint32_t x, uint32_t y, uint32_t w) {
     uint32_t blk = (y & ~15u) * w + (x & ~15u) * 2, swap = (((y + 2) >> 2) & 1) * 4, py = (((y & ~3u) >> 1) + (y & 1)) & 7;
     return blk + py * w * 2 + ((x + swap) & 7) * 4 + ((y >> 1) & 1) + ((x >> 2) & 2);
 }
-static inline uint32_t map4(uint32_t x, uint32_t y, uint32_t w, uint32_t h) {
-    uint32_t S2 = w < h ? w : h, ph = (w + 127) / 128, pv = (h + 127) / 128, pn = (y / 128) * ph + (x / 128);
-    uint32_t page = (pn / pv) * 32 * S2 * 2 + (pn % pv) * 64 * 4, lx = x & 0x7F, ly = y & 0x7F;
-    uint32_t blk = ((lx & ~0x1Fu) >> 1) * S2 + (ly & ~15u) * 2, swap = (((y + 2) >> 2) & 1) * 4, py = (((y & ~3u) >> 1) + (y & 1)) & 7;
-    uint32_t col = py * S2 * 2 + ((x + swap) & 7) * 4, byte = (x >> 3) & 3;
-    return (page + blk + col + byte) * 2 + ((y >> 1) & 1);
+static inline uint32_t map4(uint32_t x, uint32_t y, uint32_t w) {
+    uint32_t lx = x & 0x7F, ly = y & 0x7F, swap = (((y + 2) >> 2) & 1) * 4, py = (((y & ~3u) >> 1) + (y & 1)) & 7;
+    uint32_t b = ((lx & ~0x1Fu) >> 1) * 128 + (ly & ~15u) * 2 + py * 256 + ((x + swap) & 7) * 4 + ((x >> 3) & 3);   /* byte in the page */
+    uint32_t wd = b >> 2, g = ((y >> 7) * 32 + (wd >> 6)) * (w / 2) + (x >> 7) * 64 + (wd & 63);
+    return (g * 4 + (b & 3)) * 2 + ((y >> 1) & 1);
 }
 
 static inline uint32_t texel32(const upl_t *U, const view_t *V, unsigned x, unsigned y) {   /* RGBA bytes (R low) */
@@ -635,7 +637,7 @@ static inline uint32_t texel32(const upl_t *U, const view_t *V, unsigned x, unsi
 static inline unsigned index_at(const upl_t *U, const view_t *V, unsigned x, unsigned y, int bits, int swz) {
     if (swz) {
         if (bits == 8) return U->raw[map8(x, y, V->w) % U->bytes];
-        uint32_t n = map4(x, y, V->w, V->h); return (U->raw[(n >> 1) % U->bytes] >> ((n & 1) * 4)) & 15;
+        uint32_t n = map4(x, y, V->w); return (U->raw[(n >> 1) % U->bytes] >> ((n & 1) * 4)) & 15;
     }
     x += V->px; y += V->py;
     if (x >= U->rrw) x = U->rrw - 1;
@@ -907,8 +909,13 @@ typedef struct {
     int8_t latest, open;           /* buffer with the newest content (-1 none); open scene this frame (-1 none) */
     uint32_t stamp[2];             /* frame stamp of the last frame that rendered into / sampled buf[i] */
     uint32_t nscenes, lastdraw;
+    uint8_t flat;                  /* content = one colour (a clear-only scene, not rendered): flat_col */
+    uint32_t flat_col;
 } tgt_t;
-typedef struct { int8_t tgt, src, dst; uint8_t tr_seen, pt_seen, to_fb, drop; int order; } scn_t;
+/* clear tracking: clr_n = TA entries written by clear pieces (opaque untextured sprites without depth test, full
+ * target height, one colour clr_col, left to right without gaps up to cov_x), bg_n = entries of the background copy /
+ * flat quad, cov_bad = anything else drawn (sprites; other primitives show up as extra entries at the seal) */
+typedef struct { int8_t tgt, src, dst; uint8_t tr_seen, pt_seen, to_fb, drop, cov_bad, bg_kind; int order; uint32_t clr_n, bg_n, clr_col; float cov_x; } scn_t;
 static tgt_t tg[TGT_MAX];
 static scn_t scn[SCN_MAX];
 static int nscn, seal_ctr, draw_ctr;
@@ -984,9 +991,9 @@ static void tgt_range(const tgt_t *T, uint32_t *b0, uint32_t *b1) {
 }
 static void tgt_invalidate_range(uint32_t b0, uint32_t b1) {
     for (int i = 0; i < TGT_MAX; i++) {
-        if (!tg[i].used || tg[i].latest < 0) continue;
+        if (!tg[i].used || (tg[i].latest < 0 && !tg[i].flat)) continue;
         uint32_t t0, t1; tgt_range(&tg[i], &t0, &t1);
-        if (b0 < t1 && t0 < b1) tg[i].latest = -1;
+        if (b0 < t1 && t0 < b1) { tg[i].latest = -1; tg[i].flat = 0; }
     }
 }
 /* GS block layouts within a page (block number at block column x, row y) */
@@ -996,7 +1003,7 @@ static const uint8_t blk16[8][4] = { {0,2,8,10}, {1,3,9,11}, {4,6,12,14}, {5,7,1
 static int tgt_lookup_tex(uint32_t tbp0, uint32_t *ox, uint32_t *oy) {
     for (int i = 0; i < TGT_MAX; i++) {
         tgt_t *T = &tg[i];
-        if (!T->used || (T->latest < 0 && T->open < 0)) continue;
+        if (!T->used || (T->latest < 0 && T->open < 0 && !T->flat)) continue;
         uint32_t b0, b1; tgt_range(T, &b0, &b1);
         if (tbp0 < b0 || tbp0 >= b1) continue;
         uint32_t off = tbp0 - b0, page = off / 32, blk = off % 32, bx = 0, by = 0;
@@ -1016,17 +1023,33 @@ static void seg_close(void) {
     for (int l = 0; l < TA_NLISTS; l++) segs[cur_seg].e[l] = ta_cnt[l];
     cur_seg = -1;
 }
+/* width of the target's GS extent in PVR pixels (a screen-class target narrower than the display, e.g. FBW 8 = 512
+ * pixels under a 640-pixel DISPLAY, renders 1:1 into the left part of its capture) */
+static float tgt_wext(const tgt_t *T) { float w = T->fbw * 64.0f * T->sx; return w < T->pw ? w : T->pw; }
+static uint32_t scn_entries(int si) {
+    uint32_t n = 0;
+    for (int j = 0; j < nseg; j++) if (seg_scn[j] == si) for (int l = 0; l < TA_NLISTS; l++) n += segs[j].e[l] - segs[j].s[l];
+    return n;
+}
 static void scene_seal(int si, int to_fb) {
     scn_t *s = &scn[si]; tgt_t *T = &tg[s->tgt];
     if (cur_seg >= 0 && seg_scn[cur_seg] == si) seg_close();
     s->order = ++seal_ctr;
     T->open = -1;
-    if (to_fb) { s->to_fb = 1; T->latest = -1; return; }
+    if (to_fb) { s->to_fb = 1; T->latest = -1; T->flat = 0; return; }
+    if (!s->cov_bad && s->clr_n && s->cov_x >= tgt_wext(T) - 0.5f && scn_entries(si) == s->clr_n + s->bg_n) {
+        /* clear-only scene (the game clears a target it draws next frame): its content is one colour; not rendered,
+         * the next scene of the target starts with a flat quad of that colour instead of a copy of a capture */
+        s->drop = 1; T->latest = -1; T->flat = 1; T->flat_col = s->clr_col; S.clear_only++;
+        if (s->bg_kind == 1) S.bgcopy--; else if (s->bg_kind == 2) S.flat_bg--;   /* counters: backgrounds rendered */
+        return;
+    }
     tgt_geometry(T);
     if (!tgt_buf(T, s->dst)) { s->drop = 1; return; }
-    T->latest = s->dst; T->sampled = 0; *tgt_stampp(T, s->dst) = frame_no;
+    T->latest = s->dst; T->flat = 0; T->sampled = 0; *tgt_stampp(T, s->dst) = frame_no;
 }
 static void emit_bg(int si);
+static void emit_flat(int si, uint32_t argb);
 static void batch_flush(int pool);
 /* Make sure the current segment records into the open scene of target ti. clear: first primitive overwrites the
  * whole target (no copy of the previous content needed). Returns 0 when nothing can be recorded. */
@@ -1052,7 +1075,10 @@ static int seg_ensure(int ti, int clear) {
     seg_scn[cur_seg] = si;
     for (int l = 0; l < TA_NLISTS; l++) { segs[cur_seg].s[l] = segs[cur_seg].e[l] = ta_cnt[l]; lserial[l] = 0; }
     T->lastdraw = ++draw_ctr;
-    if (created && scn[si].src >= 0) emit_bg(si);
+    if (created) {
+        if (scn[si].src >= 0) emit_bg(si);
+        else if (T->flat && !clear) emit_flat(si, T->flat_col);
+    }
     return 1;
 }
 
@@ -1081,7 +1107,28 @@ static void emit_bg(int si) {
     }
     *tgt_stampp(T, s->src) = frame_no;
     lserial[TA_OP] = 0;
-    S.bgcopy++;
+    s->bg_n = 5; s->bg_kind = 1; S.bgcopy++;
+}
+/* Flat background of a scene that continues a target cleared to one colour (tgt_t.flat): untextured, ALWAYS, no depth
+ * write; replaces the copy of a capture (no render of the clear, no texture fetch). */
+static void emit_flat(int si, uint32_t argb) {
+    scn_t *s = &scn[si]; tgt_t *T = &tg[s->tgt];
+    if (!ta_avail(TA_OP, 5)) return;
+    tgt_geometry(T);
+    pvr_poly_cxt_t cx; pvr_poly_hdr_t h;
+    pvr_poly_cxt_col(&cx, PVR_LIST_OP_POLY);
+    cx.gen.culling = PVR_CULLING_NONE; cx.gen.shading = PVR_SHADE_FLAT;
+    cx.depth.comparison = PVR_DEPTHCMP_ALWAYS; cx.depth.write = PVR_DEPTHWRITE_DISABLE;
+    pvr_poly_compile(&h, &cx);
+    if (!ta_put32(TA_OP, (const uint32_t *)&h)) return;
+    float xs[4] = { 0, (float)T->pw, 0, (float)T->pw }, ys[4] = { 0, 0, (float)T->ph, (float)T->ph }, z = 1.0f;
+    for (int i = 0; i < 4; i++) {
+        uint32_t d[8] = { i == 3 ? PVR_CMD_VERTEX_EOL : PVR_CMD_VERTEX, 0, 0, 0, 0, 0, argb, 0 };
+        memcpy(&d[1], &xs[i], 4); memcpy(&d[2], &ys[i], 4); memcpy(&d[3], &z, 4);
+        ta_put32(TA_OP, d);
+    }
+    lserial[TA_OP] = 0;
+    s->bg_n = 5; s->bg_kind = 2; S.flat_bg++;
 }
 
 /* ---------------- GS blend -> PVR ---------------- */
@@ -1180,6 +1227,7 @@ static void build_state(void) {
             }
             T->dsamp |= 1u << si;
             if (TT->open >= 0) scene_seal(TT->open, 0);
+            if (TT->latest < 0 && TT->flat) { seg_ensure(si, 0); seg_close(); if (TT->open >= 0) scene_seal(TT->open, 0); }   /* flat: capture it */
             if (TT->latest < 0) { warn_once(27, "sampled render target has no content (previous frame / dropped)"); S.no_tex++; cur.ok = 0; return; }
             TT->sampled = 1; *tgt_stampp(TT, TT->latest) = frame_no;
             tex_ptr = *tgt_bufp(TT, TT->latest); tex_w = TT->tw; tex_h = TT->th;
@@ -1266,6 +1314,7 @@ static void build_state(void) {
     /* scissor -> PVR user clip (32 px tiles, rounded outward) */
     float kx = T->sx, ky = T->sy, pw = T->pw, ph = T->ph;
     cur.clip_en = !(x0 <= 0 && y0 <= 0 && x1 * kx >= pw - 1 && y1 * ky >= ph - 1);
+    cur.scx0 = x0 * kx; cur.scy0 = y0 * ky; cur.scx1 = x1 * kx; cur.scy1 = y1 * ky;
     if (cur.clip_en) {
         int tx0 = (int)(x0 * kx) / 32, ty0 = (int)(y0 * ky) / 32, tx1 = ((int)(x1 * kx) + 31) / 32 - 1, ty1 = ((int)(y1 * ky) + 31) / 32 - 1;
         if (tx1 > 19) { tx1 = 19; }
@@ -1361,9 +1410,25 @@ static void emit_sprite(const pv_t *a, const pv_t *b) {
     /* clear: opaque sprite without depth test covering the whole target */
     const tgt_t *T = &tg[cur.tgt];
     float xl = a->x < b->x ? a->x : b->x, xh = a->x < b->x ? b->x : a->x, yl = a->y < b->y ? a->y : b->y, yh = a->y < b->y ? b->y : a->y;
-    int clear = cur.list == TA_OP && !cur.ztest && !cur.clip_en && xl <= 0.5f && yl <= 0.5f && xh >= T->pw - 0.5f && yh >= T->ph - 0.5f;
+    /* clear piece: opaque, untextured, no depth test, full target height inside the scissor (a clear is often drawn as
+     * columns, e.g. 20 sprites of 32 pixels); clear: one piece covering the target's whole extent */
+    if (xl < cur.scx0) xl = cur.scx0;
+    if (xh > cur.scx1) xh = cur.scx1;
+    if (yl < cur.scy0) yl = cur.scy0;
+    if (yh > cur.scy1) yh = cur.scy1;
+    const float wext = tgt_wext(T);
+    int piece = cur.list == TA_OP && !cur.ztest && !cur.textured && !cur.fge && yl <= 0.5f && yh >= T->ph - 0.5f && xh > xl;
+    int clear = piece && xl <= 0.5f && xh >= wext - 0.5f;
+    int si0 = T->open; uint32_t c0 = ta_cnt[TA_OP], f0 = S.flush_scn + S.flush_pool;
     if (!strip_begin(clear)) return;
     strip_push(&p0); strip_push(&p1); strip_push(&p2); strip_push(&p3); strip_end(); S.prims++; frame_prims++;
+    if (T->open < 0) return;
+    scn_t *s = &scn[T->open];
+    if (!piece || f0 != S.flush_scn + S.flush_pool || (s->clr_n && b->argb != s->clr_col) || xl > s->cov_x + 0.5f) { s->cov_bad = 1; return; }
+    if (s->cov_bad) return;
+    s->clr_n += ta_cnt[TA_OP] - c0 - (T->open != si0 ? s->bg_n : 0);
+    s->clr_col = b->argb;
+    if (xh > s->cov_x) s->cov_x = xh;
 }
 static void emit_line(const pv_t *a, const pv_t *b) {
     float dx = b->x - a->x, dy = b->y - a->y, l = sqrtf(dx * dx + dy * dy), nx = 0.5f, ny = 0;
@@ -1636,12 +1701,15 @@ static void fk_build(void) {
     static uint32_t PF_NAME(NREG, R0, R1, R2, XYZF, TYPE, MODE)(const uint32_t *w, uint32_t ngroups, pf_io_t *io) { \
         PF_LOCALS PF_BODY(NREG, R0, R1, R2, XYZF, TYPE, MODE) PF_STORE return done;                                \
     }
-/* specialised layouts: {RGBAQ,ST}/{ST,RGBAQ} (+FOG) STQ, {RGBAQ,UV}/{UV,RGBAQ}, RGBAQ only; XYZ2 or XYZF2; strip/list */
+/* specialised layouts: {RGBAQ,ST}/{ST,RGBAQ} (+FOG) STQ, {RGBAQ,UV}/{UV,RGBAQ}, RGBAQ only; XYZ2 or XYZF2; strip/list;
+ * untextured {RGBAQ,ST}/{ST,RGBAQ} strips (mode 0 with ST registers: the VU1 mesh layout ST RGBAQ XYZF2 when the
+ * direct TA path does not take the packet, untextured PATH2/3 strips; ~0.9 KB each, so strips only, no FOG) */
 #define PF_STQ(X, NREG, R0, R1, R2, XYZF, TYPE) X(NREG, R0, R1, R2, XYZF, TYPE, 1) X(NREG, R0, R1, R2, XYZF, TYPE, 2)
 #define PF_TYPE(X, T)                                                                                              \
     PF_STQ(X, 3, 1, 2, 0, 0, T) PF_STQ(X, 3, 2, 1, 0, 0, T) PF_STQ(X, 3, 1, 2, 0, 1, T) PF_STQ(X, 3, 2, 1, 0, 1, T) \
     X(3, 1, 3, 0, 0, T, 0) X(3, 3, 1, 0, 0, T, 0) X(2, 1, 0, 0, 0, T, 0) X(2, 1, 0, 0, 1, T, 0)
-#define PF_LIST(X) PF_TYPE(X, 4) PF_TYPE(X, 3) PF_STQ(X, 4, 2, 1, 0xA, 0, 4) PF_STQ(X, 4, 1, 2, 0xA, 0, 4)
+#define PF_ST0(X) X(3, 1, 2, 0, 0, 4, 0) X(3, 2, 1, 0, 0, 4, 0) X(3, 1, 2, 0, 1, 4, 0) X(3, 2, 1, 0, 1, 4, 0)
+#define PF_LIST(X) PF_TYPE(X, 4) PF_TYPE(X, 3) PF_STQ(X, 4, 2, 1, 0xA, 0, 4) PF_STQ(X, 4, 1, 2, 0xA, 0, 4) PF_ST0(X)
 PF_LIST(PF_FN)
 static uint32_t pf_generic(const uint32_t *w, uint32_t ngroups, pf_io_t *io) {   /* any other layout / mode */
     const unsigned nreg = gif.nreg, xyzf = (gif.key >> 16) & 1, type = gs.prim & 7, mode = fk.mode;
@@ -1845,7 +1913,7 @@ void dc_gs_gif_stream(const uint64_t *p, uint32_t qwc) {
 #define U_(x) ((unsigned)(x))
 void dc_gs_pvr_report(void) {
     pvr_stats_t st; pvr_get_stats(&st);
-    printf("GS-PVR: frames %u prims %u verts %u (fast %u, %u us) | entries op %u pt %u tr %u ovf %u | scenes %u (rtt %u, bgcopy %u) promoted %u zfit %u | "
+    printf("GS-PVR: frames %u prims %u verts %u (fast %u, %u us) | entries op %u pt %u tr %u ovf %u | scenes %u (rtt %u, bgcopy %u, flat bg %u, clear-only %u) promoted %u zfit %u | "
            "drop off-target %u no-tex %u | upl %u (%u B) conv %u (%u B, %u us) baked %u hits %u pal new %u hit %u | "
            "VRAM tex %u (peak %u) rtt %u (peak %u) deferred %u evict %u (%u B) fail %u free %u | "
            "frame: gif %u us, TA wait %u us submit %u us (%u B, %u xfers, %s), PVR render %u us | "
@@ -1853,7 +1921,7 @@ void dc_gs_pvr_report(void) {
            "pvn %u (%u B, %u us) stub %u bad %u vram %u fail %u reuse %u (%u B) park %u drop %u | "
            "TA pool %u KiB (frame %u, peak %u) flush scn %u pool %u (split strips %u) | DISPFB writes %u chg %u tick %u, empty flips %u, local->local %u\n",
            S.frames, S.prims, S.verts, S.fastv, U_(S.fast_ns / 1000), U_(gs_pvr_stats.entries[0]), U_(gs_pvr_stats.entries[1]), U_(gs_pvr_stats.entries[2]), U_(ta_ovf),
-           S.scenes, S.rtt_scenes, S.bgcopy, S.promoted, S.zfit, S.off_target, S.no_tex,
+           S.scenes, S.rtt_scenes, S.bgcopy, S.flat_bg, S.clear_only, S.promoted, S.zfit, S.off_target, S.no_tex,
            S.uploads, S.upl_bytes, S.conv, S.conv_bytes, U_(S.conv_ns / 1000), S.baked, S.hits, S.pal_new, S.pal_hit,
            U_(vram_tex), U_(vram_tex_peak), U_(vram_rtt), U_(vram_rtt_peak), U_(vram_zq), S.evict, S.evict_bytes, S.vram_fail, U_(pvr_mem_available()),
            U_(gs_pvr_stats.gif_ns / 1000), U_(ta_last.wait_ns / 1000), U_(ta_last.submit_ns / 1000),
@@ -1921,8 +1989,10 @@ void dc_gs_pvr_flip(void) {
     }
 #endif
     strip_end();
-    park_age();
     if (!frame_prims && !nscn) { S.flip_empty++; return; }
+    park_age();   /* per presented frame: the game writes DISPFB more than once per frame (DISPFB2 + DISPFB1); an empty
+                   * write must not age parked textures, or a texture released in frame N is freed before its
+                   * re-upload in frame N+1 */
     seg_close();
     /* displayed target: the FBP just put on DISPFB, else the last drawn screen-class target */
     int disp = -1;
@@ -1932,13 +2002,16 @@ void dc_gs_pvr_flip(void) {
     for (int si = 0; si < nscn; si++) if (scn[si].order == 0 && scn[si].tgt != disp) scene_seal(si, 0);
     if (disp >= 0) {
         tgt_t *D = &tg[disp];
-        if (D->open < 0 && D->latest >= 0) { seg_ensure(disp, 0); seg_close(); }   /* content only in the capture */
+        if (D->open < 0 && (D->latest >= 0 || D->flat)) { seg_ensure(disp, 0); seg_close(); }   /* content only in the capture / flat */
         if (D->open >= 0) scene_seal(D->open, 1);
     }
     gs_pvr_stats.entries[0] = ta_cnt[0]; gs_pvr_stats.entries[1] = ta_cnt[1]; gs_pvr_stats.entries[2] = ta_cnt[2];
     int on_screen = batch_submit();
     gs_pvr_stats.gif_ns = S.build_ns - gs_pvr_stats.build_mark; gs_pvr_stats.build_mark = S.build_ns;
     gs_pvr_stats.scenes = S.frame_scenes; S.frame_scenes = 0;
+    {   static unsigned r0, b0, f0, c0;
+        gs_pvr_stats.rtt = S.rtt_scenes - r0; gs_pvr_stats.bgcopy = S.bgcopy - b0; gs_pvr_stats.flat_bg = S.flat_bg - f0; gs_pvr_stats.clear_only = S.clear_only - c0;
+        r0 = S.rtt_scenes; b0 = S.bgcopy; f0 = S.flat_bg; c0 = S.clear_only; }
     ta_frame_end();
     batch_reset();
     for (int i = 0; i < TGT_MAX; i++) { tg[i].nscenes = 0; tg[i].sampled = 0; }

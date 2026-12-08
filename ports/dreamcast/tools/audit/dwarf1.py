@@ -80,25 +80,30 @@ def records(data):
         return '?'
     recs = {}
     for k in dbg:
-        stack = []   # (end, record name or None)
+        stack = []   # (end, record name or None, record dict or None)
         for o, tag, at, pos in per[k]:
             while stack and o >= stack[-1][0]: stack.pop()
             tn = TAG.get(tag); name = at.get(0x3)
-            ctx = [nm for _, nm in stack if nm]
+            ctx = [nm for _, nm, _ in stack if nm]
             if tn in ('struct', 'union', 'class'):
                 full = '::'.join(ctx + [name or f'@anon{k}_{o:x}'])
-                if full not in recs or (recs[full]['size'] is None and at.get(0xb) is not None):   # definition wins over a declaration
-                    recs[full] = {'kind': tn, 'size': at.get(0xb), 'members': [], 'bases': [], 'key': (k, o)}
-                if 0x1 in at: stack.append((at[0x1], full.split('::')[-1] if name else f'@anon{k}_{o:x}'))
+                r = {'kind': tn, 'size': at.get(0xb), 'members': [], 'bases': [], 'key': (k, o)}
+                if full not in recs or (recs[full]['size'] is None and at.get(0xb) is not None): recs[full] = r   # definition wins over a declaration
+                elif at.get(0xb) is not None and recs[full]['size'] is not None and 0x1 in at:
+                    # another definition under the same name: template instances (MW drops the arguments) -> full#2, #3, ...
+                    n = 2
+                    while f'{full}#{n}' in recs: n += 1
+                    recs[f'{full}#{n}'] = r
+                else: r = None
+                if 0x1 in at: stack.append((at[0x1], full.split('::')[-1] if name else f'@anon{k}_{o:x}', r))
             elif tn in ('member', 'inheritance') and stack and stack[-1][1]:
-                owner = '::'.join(ctx)
-                r = recs.get(owner)
-                if r is None or r['key'][0] != k: continue
+                r = stack[-1][2]
+                if r is None: continue
                 off = loc_const(at.get(0x2)); off = 0 if off is None else off
                 if tn == 'member': r['members'].append((name, off, at.get(0xc), at.get(0xd), tname(k, at, pos)))
                 else: r['bases'].append((tname(k, at, pos), off, 0x30 in at))
             elif 0x1 in at:
-                stack.append((at[0x1], None))
+                stack.append((at[0x1], None, None))
     return recs
 
 

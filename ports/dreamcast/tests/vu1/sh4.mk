@@ -80,7 +80,7 @@ $(S)/vu1bench_%.elf: $(S)/vu1bench.o $(S)/dc_vu1.o $(S)/blob.o $(foreach g,$(GEN
 # With a VU1_SRC that has the direct TA path (dc_vu1_ta.h) and GSPVR=build-vu1/wip/pvr/gs_pvr.c: d = TA pool compare
 # direct vs GS parser per mesh (MV_TACMP), x = textured render (checker), u = render through the GS parser (combine: xu).
 # t = exact kernels measured, translated programs rendered (pixel baseline), p = stage profile (dc_vu1.c -DDC_VU1_PROF:
-# "MESHVIEW: prof" lines; timer reads inflate the totals), g = src/pvr built with -DGS_PVR_PROFILE (GS-PVR fast-path us), c = close-camera corpus (corpus_close.vmc: guard band
+# "MESHVIEW: prof" lines, and the in-game "VU1PROF:" report at render frames 2 / 60; timer reads inflate the totals), g = src/pvr built with -DGS_PVR_PROFILE (GS-PVR fast-path us), c = close-camera corpus (corpus_close.vmc: guard band
 # crossings, clipper fallback; meshcheck.py against gif_close.bin).  Every variant measures each mesh
 # translated and native from the same VU1 state and compares the two GIF streams (tests/vu1/gifcmp.h).
 # dc_vu1.c is built with its trace lines (VU1MPG/VU1USE/VU1CTX for vu1_hot.py).
@@ -90,6 +90,8 @@ MVOUT   ?= $(S)
 MVCFL    = $(KOS_CFLAGS) -g0 -O2 -Isrc/pvr -I$(VU1_SRC) -Isrc/platform -Itests/vu1
 MV_MODELS ?= 0 5
 MV_VARS  ?= _ f t
+# MVSRC: the meshview source (a work copy elsewhere)
+MVSRC    ?= tests/vu1/meshview.c
 meshview: $(foreach n,$(MV_MODELS),$(foreach x,$(MV_VARS),$(MVOUT)/meshview_$(n)$(subst _,,$(x)).elf))
 $(MV)/pvr_%.o: src/pvr/%.c
 	@mkdir -p $(MV)
@@ -117,6 +119,9 @@ $(MV)/dc_vu1_prof.o: $(VU1_SRC)/dc_vu1.c $(VU1_SRC)/dc_vu1.h $(VU1_SRC)/dc_vumem
 $(MV)/native.o: $(VU1_SRC)/dc_vu1_native.c $(VU1_SRC)/dc_vu1.h $(VU1_SRC)/dc_vu1_rt.h
 	@mkdir -p $(MV)
 	kos-cc $(MVCFL) -ffp-contract=off -c $< -o $@
+$(MV)/native_prof.o: $(VU1_SRC)/dc_vu1_native.c $(VU1_SRC)/dc_vu1.h $(VU1_SRC)/dc_vu1_rt.h
+	@mkdir -p $(MV)
+	kos-cc $(MVCFL) -ffp-contract=off -DDC_VU1_PROF -c $< -o $@
 $(MV)/native_sh4.o: $(VU1_SRC)/dc_vu1_native_sh4.c
 	@mkdir -p $(MV)
 	kos-cc $(MVCFL) -c $< -o $@
@@ -134,11 +139,11 @@ $(MV)/corpus.o $(MV)/corpus_close.o: $(MV)/%.o: $(B)/meshes/%.vmc
 MVGEN = $(foreach g,$(GEN),$(S)/O2/$(g).o)
 MVCOM = $(MV)/vmc.o $(MV)/native_sh4.o $(MV)/pvr_pvr_ta.o $(MV)/dma.o $(MVGEN)
 define MVELF
-$(MV)/meshview_$(1)$(2).o: tests/vu1/meshview.c tests/vu1/vmc.h tests/vu1/gifcmp.h $(VU1_SRC)/dc_vu1.h
+$(MV)/meshview_$(1)$(2).o: $(MVSRC) tests/vu1/vmc.h tests/vu1/gifcmp.h $(VU1_SRC)/dc_vu1.h
 	@mkdir -p $(MV)
 	kos-cc $(MVCFL) -DMV_MODEL=$(1) $(if $(filter t,$(2)),-DMV_RENDER_NATIVE=0) $(if $(filter p,$(2)),-DMV_PROF) \
 	  $(if $(findstring d,$(2)),-DMV_TACMP) $(if $(findstring x,$(2)),-DMV_TEX) $(if $(findstring u,$(2)),-DMV_TA_RENDER=0) -c $$< -o $$@
-$(MVOUT)/meshview_$(1)$(2).elf: $(MV)/meshview_$(1)$(2).o $(if $(filter f,$(2)),$(MV)/native_f.o,$(MV)/native.o) \
+$(MVOUT)/meshview_$(1)$(2).elf: $(MV)/meshview_$(1)$(2).o $(if $(filter f,$(2)),$(MV)/native_f.o,$(if $(filter p,$(2)),$(MV)/native_prof.o,$(MV)/native.o)) \
   $(if $(filter p,$(2)),$(MV)/dc_vu1_prof.o,$(MV)/dc_vu1_trace.o) $(if $(filter c,$(2)),$(MV)/corpus_close.o,$(MV)/corpus.o) $(MVCOM) \
   $(if $(filter g,$(2)),$(MV)/pvrprof_gs_pvr.o,$(MV)/pvr_gs_pvr.o)
 	kos-cc -o $$@ $$^ -lm

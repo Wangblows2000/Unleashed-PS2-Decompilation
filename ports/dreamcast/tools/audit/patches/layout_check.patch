@@ -204,7 +204,7 @@
  # mips2c build variables (Makefile TRACE / ARGSP): their output depends on them, so translated units key on this file
  os.environ.setdefault('MIPS2C_TRACE', '1'); os.environ.setdefault('MIPS2C_ARGSP', 'sel')
  M2C_CFG = os.path.join(PORT, 'build', 'game', 'mips2c_cfg.txt')
-@@ -338,6 +339,9 @@
+@@ -556,6 +557,9 @@
              el = [l for l in r.stderr.splitlines() if 'error:' in l]
              err = el[0].split('error:', 1)[1].strip() if el else (r.stderr.strip().splitlines() or ['error'])[-1]
              open(fail, 'w').write(key + '\n' + err); return None, err
@@ -216,7 +216,7 @@
          dsyms = [l.split()[-1] for l in subprocess.run(['sh-elf-nm', '--defined-only', obj], capture_output=True, text=True).stdout.splitlines()
 --- /dev/null
 +++ b/ports/dreamcast/src/game/layout_extent.txt
-@@ -0,0 +1,13041 @@
+@@ -0,0 +1,13045 @@
 +# ADDRESS  W0,W1,..  [NAMES]: bytes the ORIGINAL function writes through MW argument GPR k (a0 = 0; a hidden
 +# aggregate result is a0), following addresses it passes on (3 levels; operator delete / free excluded);
 +# extents of one word or less are 0. NAMES = other symbols of the address. tools/audit/layout_audit.py,
@@ -514,14 +514,16 @@
 +000E9C00 8
 +000E9C30 8
 +000E9C70 16
-+000E9CE0 8
++000E9CE0 8,8
++000E9D60 0,8
++000E9EB0 8
 +000E9EC0 28
 +000E9F10 20
 +000E9F30 8
 +000EA120 28
 +000EA1E0 8
 +000EA220 8,8
-+000EA310 8
++000EA310 8,8
 +000EA350 8,8
 +000EA3B0 20
 +000EA3F0 8
@@ -3166,7 +3168,6 @@
 +001FA020 64
 +001FA070 64
 +001FA090 64
-+001FA0A0 64
 +001FA0D0 64
 +001FA0E0 64
 +001FA0F0 64
@@ -3481,8 +3482,8 @@
 +00215B90 136 MTitle_vfunc00
 +00215E00 8
 +00215E40 8 SharedPtr_ConstructFromRawPtr_C
-+00215F20 8
-+00215F60 8
++00215F20 8,8
++00215F60 8,8
 +00216020 20
 +00216060 68 MTitle_vfunc02
 +002160C0 64
@@ -3626,6 +3627,7 @@
 +00222DC0 16
 +00222E10 16
 +00222E20 12
++00222E30 8
 +00222E90 84 CSDLIB_CResourceBase_CSDLIB_Project_Construct
 +00222FC0 8
 +00222FD0 8
@@ -3638,6 +3640,7 @@
 +00223730 72,0,8 SqPlus_PopulateAncestry
 +00223880 8
 +00223900 8
++00223940 8
 +00223970 16
 +002239A0 16
 +00223A80 12
@@ -3670,6 +3673,7 @@
 +00224C90 72
 +00224CF0 12
 +00224E70 16
++00224E90 8
 +00224FE0 8
 +00225060 8
 +00225140 8
@@ -4429,7 +4433,7 @@
 +00276F10 40
 +00276FC0 8,8
 +00276FF0 8
-+002770B0 8
++002770B0 8,8
 +00277450 20
 +002774F0 1356 Enemy_Construct
 +00277820 1356 Enemy_Construct2
@@ -6357,7 +6361,7 @@
 +0033E600 56 MAdventure_Destruct
 +0033E850 64 MAdventure_vfunc00
 +0033ED40 8 SharedPtr_ConstructFromRawPtr_B
-+0033EE20 8
++0033EE20 8,8
 +0033F5A0 28
 +0033F5D0 208,0,24
 +0033F6C0 188 CConverse_vfunc00
@@ -7681,7 +7685,7 @@
 +003EAEF0 16
 +003EAFB0 16,2712
 +003EB340 12
-+003EB3D0 0,64
++003EB3D0 0,60
 +003EB480 11904
 +003EB490 11904
 +003EB510 16
@@ -8082,8 +8086,8 @@
 +0040D150 84 MLoad_vfunc00
 +0040D370 8
 +0040D3B0 8 SharedPtr_ConstructFromRawPtr
-+0040D490 8
-+0040D4D0 8
++0040D490 8,8
++0040D4D0 8,8
 +0040D590 20
 +0040D5D0 68 MLoad_vfunc02
 +0040D630 64
@@ -8309,7 +8313,7 @@
 +00422220 8
 +004225A0 32
 +00422A30 112
-+00422A80 88
++00422A80 96
 +00422B10 32
 +00422CB0 24
 +00422E20 24
@@ -8702,7 +8706,7 @@
 +00450B30 376
 +00450CE0 8
 +00451220 392
-+004513C0 336
++004513C0 348
 +00451C30 365
 +00452C90 388
 +00453060 376
@@ -8723,7 +8727,7 @@
 +00456AD0 268
 +00456E20 172 MEvilResult3_Destruct
 +00457180 256
-+00457280 220
++00457280 228
 +004573E0 260
 +004575E0 260
 +00457750 260
@@ -8829,7 +8833,7 @@
 +00462160 180 CsdNowLoading_Construct
 +004622E0 180 CsdNowLoading_Destruct
 +004623D0 97
-+00462440 76
++00462440 88
 +004624B0 136
 +00462610 180
 +00462790 136
@@ -9114,8 +9118,8 @@
 +00480E00 84 MSaveMain_vfunc00
 +00481040 8
 +00481080 8
-+00481160 8
-+004811A0 8
++00481160 8,8
++004811A0 8,8
 +00481260 20
 +004812A0 68 MSaveMain_vfunc02
 +00481300 64
@@ -9138,8 +9142,8 @@
 +00482370 132
 +00482860 8
 +004828A0 8
-+00482980 8
-+004829C0 8
++00482980 8,8
++004829C0 8,8
 +00482A80 20
 +00482E00 80 CSonicPosturePluginForwardAutoRunQuickStep_Construct
 +00482E80 0,12,12,12
@@ -9642,7 +9646,7 @@
 +004C04C0 614
 +004C0600 8
 +004C0AE0 224
-+004C0BD0 180
++004C0BD0 192
 +004C1890 216
 +004C1960 209
 +004C1B60 216
@@ -11745,8 +11749,8 @@
 +0063A640 0,80,0,0,0,12
 +0063B800 12
 +0063B9C0 12
-+0063BD30 0,0,16,12
-+0063C2E0 0,0,0,12,12
++0063BD30 0,0,16,8
++0063C2E0 0,0,0,8,8
 +0063CEB0 0,32
 +0063D050 12
 +0063D210 0,24
@@ -11755,7 +11759,7 @@
 +0063E1E0 0,0,0,0,16,0,12,12
 +0063F320 0,0,0,0,12
 +0063F5C0 0,16,16
-+0063FAF0 0,0,0,16,12
++0063FAF0 0,0,0,16,8
 +0063FD20 0,0,0,0,16
 +00640E40 0,0,0,16
 +00641210 12
@@ -11777,7 +11781,7 @@
 +006458C0 16
 +00645940 16
 +00645A20 16
-+00645FD0 0,16,12
++00645FD0 0,16,8
 +006461B0 0,24,12
 +006463F0 56
 +00646880 32

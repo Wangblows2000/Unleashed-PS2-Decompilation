@@ -1,0 +1,123 @@
+--- a/ports/dreamcast/tools/gccplugin/mwret.cc
++++ b/ports/dreamcast/tools/gccplugin/mwret.cc
+@@ -145,6 +145,104 @@
+     }
+     return NULL_TREE;
+ }
++/* Incoming stack arguments (docs/ABI_AUDIT.md section 15). SH-4 GCC passes int arguments 5+, float arguments 9+ and
++ * 64-bit pairs / small aggregates that no longer fit in registers in the CALLER's outgoing area at the callee's entry
++ * sp. The callee owns those words: GCC keeps a stack parameter's pseudo in its slot (REG_EQUIV) and out-of-SSA may
++ * coalesce other variables with it, an assigned or address-taken parameter lives there, so the callee STORES into
++ * the caller's area. A caller that declares fewer arguments (per-file decomp declarations, translated MIPS callers,
++ * vtable / function-pointer calls) reserves less or none: the store lands in the caller's frame (MAutoSave cold boot,
++ * pc = 0x10: func_004FDCE0 wrote its t0 slot = FC550's saved PR; tools/mips2c.py makes translated stack parameters
++ * volatile). Decomp definitions: before SSA, every stack-passed parameter (by value; by-reference ones hold a
++ * pointer the callee only reads) is replaced in the whole body by a local, `local = parm` is inserted on the entry
++ * edge and the parameter becomes a volatile memory object: read once, never a pseudo, never coalesced, never written.
++ * Stack-ness follows the target hooks exactly (tools/audit/stackarg.cc validates the same emulation against
++ * crtl->args.size). -fplugin-arg-mwret-no-stackarg disables it (measurement); -fplugin-arg-mwret-stackarg-stats lists
++ * the rewritten parameters on stderr. */
++#include "tree-pass.h"
++#include "context.h"
++#include "basic-block.h"
++#include "tree-ssa-alias.h"
++#include "internal-fn.h"
++#include "gimple-expr.h"
++#include "gimple.h"
++#include "gimple-iterator.h"
++#include "gimple-walk.h"
++#include "cfg.h"
++#include "explow.h"
++#include "tm_p.h"
++#include <vector>
++static bool sa_on = true, sa_stats = false;
++static void sa_stack_params(tree fn, std::vector<tree> &outp) {
++    tree fty = TREE_TYPE(fn);
++    CUMULATIVE_ARGS cum;
++    memset(&cum, 0, sizeof cum);
++    INIT_CUMULATIVE_ARGS(cum, fty, NULL_RTX, fn, -1);
++    cumulative_args_t cv = pack_cumulative_args(&cum);
++    std::vector<std::pair<tree, tree> > args;   /* (passed type, parm or NULL for the hidden result pointer) */
++    if (aggregate_value_p(DECL_RESULT(fn), fn) && !targetm.calls.struct_value_rtx(fty, 1)) args.push_back({ptr_type_node, NULL_TREE});
++    for (tree a = DECL_ARGUMENTS(fn); a; a = DECL_CHAIN(a)) args.push_back({DECL_ARG_TYPE(a), a});
++    for (auto &x : args) {
++        if (!x.first || x.first == error_mark_node) return;
++        function_arg_info a(x.first, true);
++        bool byref = apply_pass_by_reference_rules(&cum, a);
++        int uns = TYPE_UNSIGNED(a.type);
++        a.mode = promote_function_mode(a.type, a.mode, &uns, fty, 0);
++        rtx r = targetm.calls.function_arg(cv, a);
++        int partial = targetm.calls.arg_partial_bytes(cv, a);
++        if ((!r || partial) && x.second && !byref && !DECL_BY_REFERENCE(x.second) && !DECL_HAS_VALUE_EXPR_P(x.second)
++            && !TREE_THIS_VOLATILE(x.second) && COMPLETE_TYPE_P(TREE_TYPE(x.second))
++            && TREE_CODE(TYPE_SIZE_UNIT(TREE_TYPE(x.second))) == INTEGER_CST)
++            outp.push_back(x.second);
++        targetm.calls.function_arg_advance(cv, a);
++    }
++}
++static tree sa_subst(tree *tp, int *walk_sub, void *data) {
++    walk_stmt_info *wi = (walk_stmt_info *)data;
++    if (TYPE_P(*tp)) { *walk_sub = 0; return NULL_TREE; }
++    if (TREE_CODE(*tp) == PARM_DECL) {
++        hash_map<tree, tree> *m = (hash_map<tree, tree> *)wi->info;
++        if (tree *r = m->get(*tp)) { *tp = *r; wi->changed = true; }
++        *walk_sub = 0;
++    }
++    return NULL_TREE;
++}
++namespace {
++const pass_data sa_data = {GIMPLE_PASS, "mw_stackarg", OPTGROUP_NONE, TV_NONE, PROP_cfg, 0, 0, 0, 0};
++struct sa_pass : gimple_opt_pass {
++    sa_pass(gcc::context *c) : gimple_opt_pass(sa_data, c) {}
++    unsigned int execute(function *f) final override {
++        tree fn = current_function_decl;
++        if (!fn || !f->cfg || !DECL_ARGUMENTS(fn)) return 0;
++        std::vector<tree> sp;
++        sa_stack_params(fn, sp);
++        if (sp.empty()) return 0;
++        hash_map<tree, tree> m;
++        gimple_seq init = NULL;
++        for (tree p : sp) {
++            tree l = build_decl(DECL_SOURCE_LOCATION(p), VAR_DECL, DECL_NAME(p), TREE_TYPE(p));
++            DECL_CONTEXT(l) = fn; TREE_USED(l) = 1; DECL_ARTIFICIAL(l) = DECL_ARTIFICIAL(p); DECL_IGNORED_P(l) = DECL_IGNORED_P(p);
++            TREE_ADDRESSABLE(l) = TREE_ADDRESSABLE(p); DECL_NOT_GIMPLE_REG_P(l) = DECL_NOT_GIMPLE_REG_P(p);
++            TREE_READONLY(l) = 0; DECL_SEEN_IN_BIND_EXPR_P(l) = 1;
++            add_local_decl(f, l);
++            m.put(p, l);
++            gimple_seq_add_stmt(&init, gimple_build_assign(l, p));
++            if (sa_stats) fprintf(stderr, "mwret-stackarg: %s %s\n", IDENTIFIER_POINTER(DECL_ASSEMBLER_NAME(fn)),
++                                  DECL_NAME(p) ? IDENTIFIER_POINTER(DECL_NAME(p)) : "?");
++        }
++        basic_block bb;
++        FOR_ALL_BB_FN(bb, f)
++            for (gimple_stmt_iterator gsi = gsi_start_bb(bb); !gsi_end_p(gsi); gsi_next(&gsi)) {
++                walk_stmt_info wi;
++                memset(&wi, 0, sizeof wi);
++                wi.info = &m;
++                walk_gimple_op(gsi_stmt(gsi), sa_subst, &wi);
++            }
++        for (tree p : sp) { TREE_THIS_VOLATILE(p) = 1; TREE_SIDE_EFFECTS(p) = 1; TREE_ADDRESSABLE(p) = 0; }
++        gsi_insert_seq_on_edge_immediate(single_succ_edge(ENTRY_BLOCK_PTR_FOR_FN(f)), init);
++        return 0;
++    }
++};
++}
+ static void ee_pre_genericize(void *gcc_data, void *) {
+     tree fn = (tree)gcc_data;
+     if (!fn || TREE_CODE(fn) != FUNCTION_DECL || !DECL_SAVED_TREE(fn)) return;
+@@ -161,9 +259,15 @@
+         if (!strcmp(info->argv[i].key, "no-eediv")) ee_on = false;
+         else if (!strcmp(info->argv[i].key, "eediv-stats")) ee_stats = true;
+         else if (!strcmp(info->argv[i].key, "eediv-nosat")) ee_sat = false;
++        else if (!strcmp(info->argv[i].key, "no-stackarg")) sa_on = false;
++        else if (!strcmp(info->argv[i].key, "stackarg-stats")) sa_stats = true;
+     }
+     if (ee_on) register_callback(info->base_name, PLUGIN_PRE_GENERICIZE, ee_pre_genericize, NULL);
+     if (ee_on && ee_stats) register_callback(info->base_name, PLUGIN_FINISH, ee_finish, NULL);
++    if (sa_on) {   /* stack-argument pass (section 15) */
++        static struct register_pass_info sa_rp = {new sa_pass(g), "cfg", 1, PASS_POS_INSERT_AFTER};
++        register_callback(info->base_name, PLUGIN_PASS_MANAGER_SETUP, NULL, &sa_rp);
++    }
+     targetm.calls.struct_value_rtx = mw_struct_value_rtx;
+     sh_pass_by_reference = targetm.calls.pass_by_reference; targetm.calls.pass_by_reference = mw_pass_by_reference;
+     sh_callee_copies = targetm.calls.callee_copies; targetm.calls.callee_copies = mw_callee_copies;

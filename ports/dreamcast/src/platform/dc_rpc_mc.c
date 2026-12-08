@@ -18,8 +18,8 @@
  * Result codes: libmc's error translation (0x68D7B0) maps -10 -> ENODEV (game -120 "no card"), -3 -> ENOSPC (-90),
  * -1 -> 0x9003 (-150), -2 -> 0x2F (-140); CMemoryCard retries results below -2 up to 10 times.
  *
- * Devices: PS2 port p = the p-th memory card in A1, A2, B1, ... D2 order. Card sessions end on detach (maple
- * attach/detach callbacks) or when the p-th card changes; the next GetInfo then reports -1 (new card), like libmc.
+ * Devices: PS2 port p = the memory card in Controller A, Expansion Socket p+1 (A1, A2). Card sessions end on detach (maple
+ * attach/detach callbacks) or when the card in that socket changes; the next GetInfo then reports -1 (new card), like libmc.
  *
  * Asynchronous completion: VMU block reads take one vblank, writes five (KOS queues Maple frames per vblank), so a
  * save commit takes ~1-4 s. Calls served from RAM complete inline. Calls that need the VMU run on a worker thread
@@ -125,13 +125,13 @@ static void lcd_logo(maple_device_t *d) {
 
 static void maple_cb(maple_device_t *d, void *u) { (void)u; if (d && d->port < 4 && d->unit < 3) maple_gen[d->port][d->unit]++; }
 
-/* p-th memory card in port/unit order */
+/* PS2 port n = the memory card in Controller A, Expansion Socket n+1 (fixed, so the game's "slot 1/2" messages,
+ * reworded at build time to "Controller A, Expansion Socket 1/2" by assets/tools/vmutext, name the right socket) */
 static int nth_card(int n, int *mp, int *mu) {
-    for (int p = 0; p < 4; p++) for (int u = 1; u < 3; u++) {
-        maple_device_t *d = maple_enum_dev(p, u);
-        if (d && (d->info.functions & MAPLE_FUNC_MEMCARD) && n-- == 0) { *mp = p; *mu = u; return 1; }
-    }
-    return 0;
+    maple_device_t *d = n >= 0 && n < 2 ? maple_enum_dev(0, n + 1) : NULL;
+    if (!d || !(d->info.functions & MAPLE_FUNC_MEMCARD)) return 0;
+    *mp = 0; *mu = n + 1;
+    return 1;
 }
 
 static void card_init(int p, mcc_t *c) {

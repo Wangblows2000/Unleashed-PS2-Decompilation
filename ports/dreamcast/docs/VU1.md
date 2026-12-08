@@ -398,11 +398,69 @@ Exactness evidence (flycast):
 - last.png direct vs parser (`_` vs `u`, `x` vs `xu`): 0 differing pixels for Sonic and stg174, untextured and textured
   (`x`: 64x64 RGB565 checker bound at TEX0, MV_TBP). Also 0 against HEAD's phase-1 build.
 
+### In-game profile (`make VU1PROF=1`)
+- `-DDC_VU1_PROF` on dc_vu1.c, dc_vu1_native.c and dc_mips_rt.c. The watchdog thread calls `dc_vu1_prof_report()`
+  once per second, and keeps calling it after its own 120 s of lines.
+- Without the flag, the three objects compile to the same code as before (checked by object disassembly).
+- Each report covers the time since the previous call (the first one: since boot), and nothing is printed when no VU1
+  program ran:
+  - one summary line:
+    `VU1PROF: <ms> ms: runs (native, handed back) | packets, direct (%) | GS vertices | VU1 us = ns/v (kernels,
+    translated, GIF/TA) | UNPACK us`;
+  - then the 8 programs with the most run time:
+    `VU1PROF:  <key> runs .. native .. fb .. | pk .. direct ..% | v .. | us ns/v (GIF/TA us)`.
+- What is counted where:
+  - A run is attributed to the program whose slot it enters. The first 23 programs reached get their own rows; later
+    ones share the row with key 0.
+  - GS vertices are the NLOOP of PACKED tags with an XYZ register, plus the vertices of direct packets.
+  - "kernels" includes the kernels' own XGKICK / direct TA time, which "GIF/TA" also counts.
+  - Counters are read without locks: it is a profile, not exact accounting.
+  - Two timer reads per run, kernel call, translated chunk call, kick and UNPACK inflate the times (flycast: ~0.4 us
+    per pair; meshview VU1+GS per frame: Sonic 21.8 -> 23.0 ms, stg174 55.0 -> 59.9 ms).
+- meshview `p` prints the same lines at render frames 2 (since start) and 60 (frames 3-60).
+
 Tests: meshview variants `_` (exact), `t` (render translated, pixel baseline), `f` (FTRV), `p` (stage profile),
 `c` (close corpus), `d` (direct TA vs parser pool compare), `x` (textured), `u` (render through the parser), as listed
 in sh4.mk. Phase-2 flycast logs: build-vu1/run_td{0,0d,0u,0x,0xu,5,5u,5x,5xu,0c}/serial.txt, HEAD baseline
 build-vu1/run_h{0,0x,5,5x,0c}. Flycast logs are in build-vu1/run_fin{0,0t,0f,5,5t,5f}/serial.txt and
 build-vu1/run_nat0p, run_nat0c.
+
+### Stress with real content (tests/vu1/vstress.c, vstress.mk; 2026-12-08, flycast)
+The stg174 Egg Dragoon scene through the game's path: 12 models, 164 mesh sets, 51,144 vertices, PVN1 textures.
+- Content: terrain stg174_o_S01 + stg174_a_S01, the boss with 2 drills, 4 ice walls, 21 rings, Sonic with his shadow,
+  the werehog and an NPC.
+- Camera: third person behind Sonic running round the tower base. Each mesh set has a sphere frustum test before its
+  kick. Scale N submits the whole set N times.
+- Logs: build-vu1/run_vs (176 KiB TA pool, as the game), run_vs_p (profile build), run_vs_big (2 MiB pool, no
+  mid-frame flushes). Screenshots: ram_00P012.png, where P is the phase.
+
+| Phase (flycast) | Frame | VU1 | GS->PVR | Vertices | Vertices/s | TA data | Flushes per frame |
+|---|---|---|---|---|---|---|---|
+| Objects + characters | 99 ms | 72 ms | 22 ms | 25.5 k | 257 k/s | 0.8 MB | 4 |
+| Terrain only | 352 ms | 320 ms | 27 ms | 10.6 k | 30 k/s | 0.3 MB | 1 |
+| 1x | 451 ms | 393 ms | 49 ms | 36.1 k | 80 k/s | 1.09 MB | 6 |
+| 2x | 889 ms | 772 ms | 100 ms | 73.8 k | 82 k/s | 2.2 MB | 12 |
+| 4x | 1852 ms | 1613 ms | 203 ms | 150.8 k | 81 k/s | 4.5 MB | 26 |
+
+How to read the table:
+- The VU1 and GS->PVR columns come from the profile build. VU1 = kernels + translated + UNPACK - GIF/TA; GS->PVR is
+  GIF/TA.
+- TA wait is 0 to 13 us and flip submit 0.2 to 2.4 ms.
+- Uploads are 0 B per frame after warm-up. VRAM tex peaks at 1.0 MB with no evictions.
+- PVR render time is not modelled by flycast (a constant 7.5 ms).
+
+Findings:
+- Every terrain batch with a vertex outside the guard band goes back to the translated program and its clipper
+  library (translated, micro 1024). That is 72 % of the visible terrain batches, and 68 % from a camera 30 back and
+  25 up.
+  - Cost: about 0.93 ms per batch, i.e. 46 us per vertex against 2.7 to 3.4 us per vertex in the native kernels.
+  - Share: 333 of the 451 ms of a 1x frame.
+- Host classification of one frame (guard band VF16 (0, 0, -, 1) / VF17 (4095, 4095, -, 1e7)) for the triangles of
+  the batches that go back:
+  - 27 % are inside, 63 % lie wholly outside one plane, and 11 % actually cross a plane (6 % the w = 1 plane).
+  - 146 of the 333 batches that go back have no crossing triangle.
+- The native kernels cost 2.7 to 3.4 us per GS vertex including direct TA, plus UNPACK at 0.6 us per vertex. At 33 ms
+  that leaves room for about 8.5 k vertices per frame on flycast.
 
 ## Size
 - b5 -> b6: +380 KB in the lead build. Cause: the static entry labels (correctness: MSCNT E+2, BAL/JALR returns, JR

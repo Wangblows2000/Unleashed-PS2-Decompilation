@@ -1,0 +1,82 @@
+--- a/tools/argmask.py
++++ b/tools/argmask.py
+@@ -463,7 +463,8 @@
+     CALLEE_SAVED = {'s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 'fp'}
+     wide = {}; fwd = {}
+     for k, a in enumerate(addrs):
+-        end = min(addrs[k + 1] if k + 1 < len(addrs) else TEXT_END, a + 0x800)
++        # whole extent (<= 0x10000, as inargs): a 0x800 window missed 64-bit uses past +2 KiB of long functions
++        end = min(addrs[k + 1] if k + 1 < len(addrs) else TEXT_END, a + 0x10000)
+         al = {r: r for r in ARGI}; wd = set(); fw = []; b = a; stop = None
+         # stores below the register save area go to the outgoing argument area: EABI stack args (9+) take 8-byte
+         # slots written with sd whatever their type
+@@ -524,7 +525,8 @@
+     # and keeps the full v0 at direct call sites; 32-bit callers still see the low word (GCC SH-4: u64 in r0:r1).
+     wret = set(); retfrom = {}
+     for k, a in enumerate(addrs):
+-        end = min(addrs[k + 1] if k + 1 < len(addrs) else TEXT_END, a + 0x800)
++        # whole extent (<= 0x10000): newlib _strtod_r reads ratio()'s double v0 at +0x950 (b16: strtod never converged)
++        end = min(addrs[k + 1] if k + 1 < len(addrs) else TEXT_END, a + 0x10000)
+         b = a; V = None; src = None; stop = None; pend = None
+         while b < end:
+             mn, ops, t = dec[ix(b)]
+--- a/tests/translator/test_rules.py
++++ b/tests/translator/test_rules.py
+@@ -451,7 +451,7 @@
+ spec = importlib.util.spec_from_loader('argmask_t', loader=None); A = importlib.util.module_from_spec(spec)
+ A.__file__ = os.path.join(outd, 'tools', 'argmask.py'); src = open(am).read()
+ exec(compile(src.replace("sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))", "pass"), am, 'exec'), A.__dict__)
+-R = {'zero': 0, 'v0': 2, 'v1': 3, 'a0': 4, 'a1': 5, 'a2': 6, 'a3': 7, 't0': 8, 't2': 10, 't3': 11, 't9': 25, 'ra': 31}
++R = {'sp': 29, 'zero': 0, 'v0': 2, 'v1': 3, 'a0': 4, 'a1': 5, 'a2': 6, 'a3': 7, 't0': 8, 't2': 10, 't3': 11, 't9': 25, 'ra': 31}
+ def r3(f, d, s, t): return (R[s] << 21) | (R[t] << 16) | (R[d] << 11) | f
+ def i(op, t, s, imm): return (op << 26) | (R[s] << 21) | (R[t] << 16) | (imm & 0xFFFF)
+ JR, NOP = (31 << 21) | 8, 0
+@@ -469,6 +469,23 @@
+         for k in range(3)},   # V, V2, V3: vcalls of slots 0, 1, 2
+      B0 + 0x2A0: [jal(0x140040), NOP, JR, NOP],   # F4: calls overlay code OVF directly
+      B0 + 0x2B0: [(2 << 26) | ((B0 + 0xC8) >> 2), NOP, (2 << 26) | ((B0 + 0x2B8) >> 2), NOP]}   # T: tail call into P+8 (reads a1); j to a label
++NI = 0x240   # straight-line filler (0x900 bytes): the long-function cases below put their 64-bit use past +0x800
++if mode == 'L':   # 64-bit scans over the whole function extent: LC reads LR's v0 wide (sd) after a call at +0x908; LA
++    # reads its a1 wide (dsrl32) at +0x900; LR returns a0 in v0
++    LC, LR, LA = B0, B0 + 0x980, B0 + 0x9A0
++    F = {LC: [i(9, 'sp', 'sp', -0x20), i(0x3F, 'ra', 'sp', 0x18)] + [NOP] * NI
++             + [jal(LR), NOP, i(0x3F, 'v0', 'sp', 0x10), i(0x37, 'ra', 'sp', 0x18), JR, i(9, 'sp', 'sp', 0x20)],
++         LR: [JR, r3(0x2D, 'v0', 'a0', 'zero')],
++         LA: [NOP] * NI + [r3(0x3E, 'v0', 'zero', 'a1'), JR, NOP]}
++    img = bytearray(0x1300)
++    for a, ws in F.items():
++        for k, x in enumerate(ws): struct.pack_into('<I', img, a - B0 + 4 * k, x)
++    A.B.ELF, A.B.BASE, A.B.FOFF = bytes(img), B0, 0
++    A.TEXT_END, A.DATA_END = B0 + 0x12C0, B0 + 0x1300
++    os.makedirs(os.path.join(outd, 'L'), exist_ok=True); os.environ['UNLEASHED_GAME'] = os.path.join(outd, 'L')
++    fa = os.path.join(outd, 'fa.txt'); open(fa, 'w').write(''.join(f'{a:08X}\n' for a in sorted(F)))
++    sys.argv = ['argmask.py', os.path.join(outd, 'am.txt'), '-', fa]
++    A.main(); sys.exit(0)
+ img = bytearray(0x340)
+ for a, ws in F.items():
+     for k, x in enumerate(ws): struct.pack_into('<I', img, a - B0 + 4 * k, x)
+@@ -495,9 +512,10 @@
+     open(os.path.join(tmp, 'src', 'game', 'mw_vtables.csv'), 'w').write('class_symbol,vtable_address\n')
+     open(os.path.join(tmp, 't.py'), 'w').write(AM_SRC)
+     rows = {}
+-    for mode in ('0', '1', '0f'):
++    for mode in ('0', '1', '0f', 'L'):
+         r = subprocess.run([vpy, os.path.join(tmp, 't.py'), ampy, os.path.join(PORT, 'tools'), tmp, mode], capture_output=True, text=True)
+         rows[mode] = {l.split()[0][5:]: (int(l.split()[1]), int(l.split()[2])) for l in open(os.path.join(tmp, 'am.txt'))} if r.returncode == 0 else {}
++        if mode == 'L': rawL = {l.split()[0][5:]: l.split()[3:] for l in open(os.path.join(tmp, 'am.txt'))} if r.returncode == 0 else {}
+         if r.returncode: print(r.stderr[-800:])
+     d, c = rows['0'], rows['1']
+     check('argmask: secondary vtable {rtti, -0x20, slot0} joins the slot-0 union (vcall caller reads t0)', d.get('00100240') == (5, 0), str(d.get('00100240')))
+@@ -519,6 +537,12 @@
+               (d.get('001000C8'), d.get('001002B0')) == ((2, 0), (2, 0)), str((d.get('001000C8'), d.get('001002B0'))))
+         check('argmask tail: a j target that stays a label gets its node row too (unused name; self loop reads nothing)', d.get('001002B8') == (0, 0), str(d.get('001002B8')))
+     else: print('info argmask: tail-call entries not in the file under test')
++    # 64-bit ABI scans cover the whole function extent (src/prof/patches/argmask_w2k.patch): newlib _strtod_r reads
++    # ratio()'s double v0 at +0x950 and hung in its correction loop while the scans stopped at +0x800
++    check('argmask 64-bit: a v0 read wide after a call past +0x800 of the caller marks the callee w',
++          rawL.get('00100980', [])[-1:] == ['w'], str(rawL.get('00100980')))
++    check('argmask 64-bit: an argument read wide (dsrl32) past +0x800 of straight-line code is wide',
++          rawL.get('001009A0', ['', ''])[1:2] == ['a1'], str(rawL.get('001009A0')))
+     f = rows['0f']
+     if f != d:   # the file under test has ARGMASK_FIXED
+         check('argmask fixed: a natively defined callee reads only its row (H 1 0: caller F1 and slot-1 vcall V2 read a0)',

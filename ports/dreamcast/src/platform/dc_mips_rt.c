@@ -167,6 +167,9 @@ void *mips_resolve(uint32_t addr) {
  * thread) once per second, so long-running or spinning original code can be located (sh-elf-addr2line). */
 #include <kos/thread.h>
 static kthread_t *wd_target;
+#ifdef DC_VU1_PROF
+void dc_vu1_prof_report(void);                       /* dc_vu1.c */
+#endif
 static int wd_thd_cb(kthread_t *t, void *u) {   /* every thread: label, state, saved pc/pr */
     (void)u;
     printf("WD thd %-10s st %d pc %08lx pr %08lx\n", t->label, (int)t->state, (unsigned long)t->context.pc,
@@ -177,6 +180,9 @@ static void *wd_thread(void *p) {
     (void)p;
     for (int n = 0; n < 120; n++) {
         thd_sleep(1000);
+#ifdef DC_VU1_PROF
+        dc_vu1_prof_report();                         /* make VU1PROF=1: "VU1PROF:" lines, the last second (dc_vu1.c) */
+#endif
         { extern void dc_stack_check(const char *); dc_stack_check("watchdog"); }
         struct mallinfo mi = mallinfo();   /* KOS heap: in use / free (arena + untouched top) -> sizes the psmem reserve */
         uint32_t top = (uint32_t)(0x8D000000u - ((uintptr_t)sbrk(0) | 0x80000000u));
@@ -246,6 +252,9 @@ static void *wd_thread(void *p) {
             }
         }
     }
+#ifdef DC_VU1_PROF
+    for (;;) { thd_sleep(1000); dc_vu1_prof_report(); }   /* the VU1 profile continues past the watchdog's 120 s */
+#endif
     return 0;
 }
 #ifdef DC_WATCH_ADDR

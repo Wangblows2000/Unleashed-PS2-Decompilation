@@ -24,7 +24,8 @@ OUT=build-pvr/run_inl WALL=60 TMO=100 tools/run_flycast.sh build-pvr/pvrtest_inl
 python3 tests/pvr/check_inl.py build-pvr/run_inl                # native leaves (.svr + chunk-list .nep), VRAM lifetime
 python3 -I tests/pvr/check_btn_pvn.py assets DC.AFS build-pvr/btn_pvn   # prompts in a built AFS, check_buttons on PVN1 pixels
 OUT=build-pvr/run_disp WALL=60 TMO=100 tools/run_flycast.sh build-pvr/pvrtest_disp.elf 300 'PVRDISP: done'
-python3 tests/pvr/check_disp.py build-pvr/run_disp               # present on a same-FBP DISPFB rewrite (5 checks)
+python3 tests/pvr/check_disp.py build-pvr/run_disp               # present on a same-FBP DISPFB rewrite, clear-only scenes (8 checks)
+python3 -B tests/pvr/test_swizzle.py [SVR ...]                  # host: PSMT4/8 swizzle maps (svr.py, gs_pvr.c, pvrtex leaves) vs GS tables
 for v in adc adc_ref adc_c8; do OUT=build-pvr/run_$v tools/run_flycast.sh build-pvr/pvrtest_$v.elf 400 'PVRADC: done'; done
 grep -h '^PVRADC: frame' build-pvr/run_adc*/serial.txt | sort | uniq -c   # every line 3 times (fast = generic TA words)
 ```
@@ -214,7 +215,7 @@ runtime.
 | PS2 operation | Replacement | DC hardware | Status | Differences | Evidence |
 |---|---|---|---|---|---|
 | GIF PACKED/REGLIST/IMAGE parsing | stateful parser; register ids decoded once per tag | SH-4 | done | none known | pvrtest cells, both runs 12/12 |
-| GS vertex kick (strips, lists, fans, sprites, lines, points) | fast path for PACKED {RGBAQ,ST,UV,FOG}+XYZ(F)2 strips/lists, written straight into the arena with MOVCA; generic path for the rest | SH-4 -> RAM arena | done | the fast path starts a new strip only with >= 3 non-ADC vertices in the tag (otherwise generic path, same output) | bench below; 3-vertex-strip microbench |
+| GS vertex kick (strips, lists, fans, sprites, lines, points) | fast path for PACKED {RGBAQ,ST,UV,FOG}+XYZ(F)2 strips/lists, written straight into the arena with MOVCA; untextured {ST,RGBAQ} strips (`PF_ST0`, the VU1 mesh layout when the direct TA path does not take the packet; VU1 agent, 2026-12-08); generic path for the rest | SH-4 -> RAM arena | done | the fast path starts a new strip only with >= 3 non-ADC vertices in the tag (otherwise generic path, same output) | bench below; 3-vertex-strip microbench |
 | GS draw state (TEX0/ALPHA/TEST/FRAME...) | TA polygon header per state; re-sending an unchanged register keeps the header | TA header | done | | kind 3 bench: 6 headers for 750 strips |
 | GIF -> GS transfer (PATH3) | shared chunked TA pool, one TA DMA per run of pool-contiguous chunks at flip (or mid-frame batch flush when the pool / scene table is full); SQ fallback | DMAC ch2 -> TA FIFO | done | a flushed batch loses depth continuity | submit 56-120 us/frame (DMA) vs 190-873 us (SQ); `pvrtest_flush` 12/12 with 5 flushes per frame |
 | GS primitive order | in-list order kept, TR autosort off (presort); no-depth-test prims after TR/PT are promoted to TR/PT so 2D layering survives OP->PT->TR list order | ISP/TSP | done | promoted OP prims are drawn with ONE/ZERO in TR | cell (3,2) |
@@ -487,17 +488,30 @@ Bottlenecks, ranked:
 - After a scene split, depth is not restored: the background copy carries no depth. Planned: replay the OP prims of
   the earlier part. The same holds for a mid-frame batch flush (TA pool or scene table full): later depth-tested
   geometry no longer sees the earlier part's depth. Counted on the report line (`flush scn / pool`).
-- Present rule (`build-pvr/flip_present.patch`, 2026-12-08, waiting for a game build). The b12 boot rewrites DISPFB1
-  with the same FBP every frame (PS2Skeleton_vfunc10 -> func_004FFC00 / func_004FF8F0; 2644 writes, 1 FBP change), so
-  nothing was presented. With the patch, every DISPFB write presents what was drawn since the last present. The
-  display log (`GS-DISP:` lines, GS_PVR_DISPLOG) shows the game's flip scheme. `pvrtest_disp` passes.
-  Remaining caveat: a present does not keep the displayed buffer's content into the next frame.
-- The game draws during boot without changing DISPFB (b8/b9: `frames 1` for the whole boot), so nothing after the
-  first frame reaches the screen and, before the flush existed, scenes piled up until "too many PVR scenes in one
-  frame" (24) and later primitives were dropped. Only a DISPFB FBP change presents a frame (same rule as the old
-  backend). The report line now has `DISPFB writes <n> chg <n>, empty flips <n>`, and the first flush prints them:
-  writes without FBP change = single-buffered / front-buffer drawing (present on a vblank cadence instead); no writes
-  at all = the game's flip path does not reach `dc_hw_w32` (check the vblank handler / sceGsSwapDBuff mapping).
+- Present rule (b14, 506252b9): every DISPFB write presents what was drawn since the last present. Game scheme (b14
+  GS-DISP log, b15 scene trace): offscreen + copy. The frame is drawn into FBP 0x000 (CT32, FBW 8 = 512x448), copied
+  by 20 TR sprites of 32 pixels into FBP 0x070 (CT16 640x448, XYOFFSET y 0 / 8 per field), DISPFB1 = 0x070 once per
+  frame (func_004FF8F0, a 64-bit store = two priv_write calls: the low word presents, the high word is an empty flip).
+  No partial redraws, no DBX/DBY flips.
+- Clear-only scenes (fix16, 2026-12-08): after the copy the game clears FBP 0 for the next frame in 32-pixel columns.
+  Before: the clear was a second RTT scene with a full-screen capture copy, and the next frame's scene began with
+  another copy of that capture (b14: rtt 2495 / bgcopy 2494 in 1320 frames). Now: clear pieces (opaque untextured
+  sprites without depth test, full target height, one colour, gapless from x = 0) are tracked per scene against the
+  target's GS extent (FBW * 64, not the 640-pixel PVR size); a scene made only of them is not rendered, the target
+  keeps the colour (tgt_t.flat) and its next scene starts with a flat untextured quad; a flat target that is sampled
+  first gets a capture of its colour. Per frame: 1 RTT, 0 copies, 1 flat quad (pvrtest_disp frames 60..99).
+  Report line: `scenes (rtt, bgcopy, flat bg, clear-only)`; per frame in gs_pvr_stats.
+- Parked native-leaf textures age per presented frame (fix16). With the b14 rule the empty second DISPFB write aged
+  them too, so a texture released in frame N was freed before its re-upload in frame N+1 (b14: reuse 3569 of 32772
+  uploads, drop 12805).
+- Non-square PSMT4 textures (fixed in `build-pvr/swizzle.patch`, 2026-12-08). Game textures of >= 128x128 are uploaded
+  as PSMCT32 (w/2, h/4) in GS memory order. `svr.map4` (build-time converter, host decoder) and the GS_PVR_DEV_CONVERT
+  copy in gs_pvr.c used min(w, h) as the row stride. That is right only for square textures: 234 unique SVRs (579
+  paths, 277 AFS entries) had scrambled pixels. Example: the Yes/No dialog labels `ui_fs_12` / `ui_fs_13` (256x128,
+  4217_ui_file_select.sncp; b15 no-memory-card dialog). Now each 128x128 texel page is the 64x32 CT32 page at the same
+  page position. `tests/pvr/test_swizzle.py` checks map4 and map8 against the GS manual block and column tables, for
+  every size from 128 to 1024.
+- Remaining caveat: a present does not keep the displayed buffer's content into the next frame.
 - A third re-render of the same target in one frame can overwrite a buffer that is still waiting to be sampled.
 - Sampling the previously displayed buffer (previous frame) is unsupported. So are PSM reinterpretation of targets
   (for example a T8 view of CT32), Z-buffer sampling, and offscreen targets larger than 640x480.

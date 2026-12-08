@@ -7,6 +7,7 @@
 #include <kos/dbgio.h>
 #include <stdlib.h>
 #include <arch/irq.h>
+#include <dc/pvr.h>
 
 /* Sample clock: TMU1. KOS uses TMU0 (thread/primary timer) and TMU2 (ms/us clock) and leaves TMU1 unused (default
  * handler only). The watchdog timer would be the other free source, but flycast does not raise its interval interrupt
@@ -40,8 +41,16 @@ static pr_ent *prs;
 static th_ent thds[NTHD];
 static volatile uint32_t n_samples, n_dropped, n_paused, n_ticks;
 static volatile int paused, running;
-static unsigned cur_hz, cur_period;
+static unsigned cur_hz, cur_period, cur_frames;
 static uint32_t seq;
+/* rendered frames (KOS pvr_get_stats frame_count: one per pvr_scene_finish, i.e. per dc_gs_pvr_flip that drew) and
+ * vblanks since the last dump: symbolize.py turns window samples into ms per frame */
+static uint32_t last_frames, last_vbl;
+static void frame_counts(uint32_t *fr, uint32_t *vb) {
+    pvr_stats_t st; memset(&st, 0, sizeof st);
+    if (pvr_get_stats(&st) < 0) { *fr = last_frames; *vb = last_vbl; return; }
+    *fr = (uint32_t)st.frame_count; *vb = (uint32_t)st.vbl_count;
+}
 
 static inline uint32_t hash(uint32_t x, unsigned bits) { return (x * 2654435761u) >> (32 - bits); }
 
@@ -122,6 +131,9 @@ void dc_prof_dump(const char *tag, int reset) {
     snprintf(b, sizeof b, "PROF W %lu %lu %lu %lu %u %lu %s\n", (unsigned long)seq, (unsigned long)(ticks / cur_hz * 1000u + ticks % cur_hz * 1000u / cur_hz),
              (unsigned long)n_samples, (unsigned long)n_dropped, cur_hz, (unsigned long)n_paused, tag ? tag : "-");
     put(b);
+    { uint32_t fr, vb; frame_counts(&fr, &vb);
+      snprintf(b, sizeof b, "PROF F %lu %lu\n", (unsigned long)(fr - last_frames), (unsigned long)(vb - last_vbl)); put(b);
+      if (reset) { last_frames = fr; last_vbl = vb; } }
     for (unsigned k = 0; k < NTHD; k++) if (thds[k].n) {
         /* label read from the thread seen by the ISR (if it has exited since, the text may be stale) */
         snprintf(b, sizeof b, "PROF T %d %lu %.40s\n", thds[k].tid, (unsigned long)thds[k].n, thds[k].t ? thds[k].t->label : "?");
@@ -157,15 +169,19 @@ void dc_prof_dump(const char *tag, int reset) {
 static void *dump_thread(void *p) {
     (void)p;
     while (running) {
-        thd_sleep(cur_period);
-        if (running) dc_prof_dump("periodic", 1);
+        if (cur_frames) {   /* frame windows: dump after every cur_frames rendered frames (polled every 20 ms) */
+            uint32_t fr, vb; frame_counts(&fr, &vb);
+            if (fr - last_frames < cur_frames) { thd_sleep(20); continue; }
+        } else thd_sleep(cur_period);
+        if (running) dc_prof_dump(cur_frames ? "frames" : "periodic", 1);
     }
     return NULL;
 }
 
-void dc_prof_start(unsigned hz, unsigned period_ms) {
+/* period_ms: time windows (0: none, dc_prof_dump by hand); frames: windows of that many rendered frames instead */
+void dc_prof_start_frames(unsigned hz, unsigned period_ms, unsigned frames) {
     if (running) return;
-    cur_hz = hz ? hz : 997; cur_period = period_ms;
+    cur_hz = hz ? hz : 997; cur_period = period_ms; cur_frames = frames;
     char b[96];
     if (!pcs) pcs = malloc(NPC * sizeof *pcs);
     if (!prs) prs = malloc(NPR * sizeof *prs);
@@ -175,8 +191,9 @@ void dc_prof_start(unsigned hz, unsigned period_ms) {
     running = 1;
     snprintf(b, sizeof b, "PROF start %u Hz period %u ms\n", cur_hz, period_ms);
     put(b);
+    frame_counts(&last_frames, &last_vbl);
     tmu_start(cur_hz);
-    if (period_ms) {
+    if (period_ms || frames) {
         kthread_attr_t at; memset(&at, 0, sizeof at);
         /* priority 1 (above the game's threads): a dump runs to completion as one block; the game stalls meanwhile,
          * sampling is paused and the next window starts after it */
@@ -184,6 +201,8 @@ void dc_prof_start(unsigned hz, unsigned period_ms) {
         thd_create_ex(&at, dump_thread, NULL);
     }
 }
+
+void dc_prof_start(unsigned hz, unsigned period_ms) { dc_prof_start_frames(hz, period_ms, 0); }
 
 void dc_prof_init(void) { dc_prof_start(997, 10000); }
 
@@ -202,13 +221,16 @@ void dc_prof_stop(void) {
 #ifndef DC_PROF_PERIOD
 #define DC_PROF_PERIOD 10000
 #endif
+#ifndef DC_PROF_FRAMES
+#define DC_PROF_FRAMES 0   /* N > 0: a window every N rendered frames instead of every DC_PROF_PERIOD ms */
+#endif
 #endif
 #ifdef DC_PROF_AUTO
-__attribute__((constructor)) static void dc_prof_auto(void) { dc_prof_start(DC_PROF_HZ, DC_PROF_PERIOD); }
+__attribute__((constructor)) static void dc_prof_auto(void) { dc_prof_start_frames(DC_PROF_HZ, DC_PROF_PERIOD, DC_PROF_FRAMES); }
 #endif
 
 /* DC_PROF_INJECT (tools/prof/inject.py): entry used in place of main() in an existing ELF. */
 #ifdef DC_PROF_INJECT
 int main(int argc, char **argv);
-int dc_prof_main(int argc, char **argv) { dc_prof_start(DC_PROF_HZ, DC_PROF_PERIOD); return main(argc, argv); }
+int dc_prof_main(int argc, char **argv) { dc_prof_start_frames(DC_PROF_HZ, DC_PROF_PERIOD, DC_PROF_FRAMES); return main(argc, argv); }
 #endif

@@ -463,6 +463,13 @@ static int ensure_loaded(mcc_t *c, mcc_dir_t *d) {
 }
 
 /* ---------------------------------------------------------------- operations */
+int mcc_free_clusters(int free_blocks) {
+    int avail = free_blocks - MCC_SLOT_BLOCKS;
+    if (avail < MCC_SYS_BLOCKS) return 0;
+    if (avail < MCC_SLOT_BLOCKS) return MCC_PS2_SYS_CLUSTERS;
+    return MCC_PS2_SLOT_CLUSTERS + (avail - MCC_SLOT_BLOCKS) * MCC_PS2_SLOT_CLUSTERS / MCC_SLOT_BLOCKS;
+}
+
 int mcc_getinfo(mcc_t *c, int io, int *type, int *freec, int *formatted) {
     int rc;
     if (!c->mounted) { if (!io) return MC_WOULDBLOCK; if ((rc = mount_full(c))) return rc; }
@@ -472,10 +479,7 @@ int mcc_getinfo(mcc_t *c, int io, int *type, int *freec, int *formatted) {
     }
     *type = 2;
     if (c->unformatted) { *freec = 0; *formatted = 0; return MC_NOFORMAT; }
-    {
-        int fb = vfs_free_blocks(&c->vfs) - MCC_SLOT_BLOCKS;
-        *freec = fb > 0 ? fb * MCC_PS2_SLOT_CLUSTERS / MCC_SLOT_BLOCKS : 0;
-    }
+    *freec = mcc_free_clusters(vfs_free_blocks(&c->vfs));
     *formatted = 1;
     return MC_OK;
 }

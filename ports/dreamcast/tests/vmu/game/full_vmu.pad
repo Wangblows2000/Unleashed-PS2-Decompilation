@@ -1,0 +1,18 @@
+# Full VMU in A1 (tests/vmu/vmu_fill.py image with FREE blocks): AUTO_LOAD finds no system data; the game's own space
+# check (0x4F9100, GetInfo free clusters vs 67 for SYS) decides between the create dialog and the not-enough-space
+# one. Shows the first dialog, answers it with Cross (the default), shows the next one. No save may reach the VMU
+# when it does not fit (run_watch.sh prints the directory afterwards).
+set timeout 3600
+expect_absent "HEAP EXHAUSTED"
+wait_serial "psmem: mapped" 1800
+wait_mode attract 9000
+wait_mode autoload 5400
+wait 2600
+png full_dialog
+press CROSS
+wait 900
+png full_after
+press CROSS
+wait 900
+png full_after2
+end

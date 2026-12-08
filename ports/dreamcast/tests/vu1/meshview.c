@@ -118,6 +118,7 @@ static void present(void) {
 
 #ifdef MV_PROF
 extern uint64_t dc_vu1_prof_ns[4];    /* dc_vu1.c -DDC_VU1_PROF: native kernels, translated runs, UNPACK, GIF consumer */
+void dc_vu1_prof_report(void);        /* dc_vu1.c -DDC_VU1_PROF: the game's "VU1PROF:" lines (make VU1PROF=1) */
 static uint64_t prof[2][4];
 #endif
 #ifdef MV_TEXTURE
@@ -338,6 +339,9 @@ int main(int argc, char **argv) {
             dc_gs_pvr_report();
 #ifdef MV_TA
             printf("MESHVIEW: frame %d: direct packets %u xgkicks %u\n", frame, dc_vu1_stats.ta_direct, dc_vu1_stats.xgkick);
+#endif
+#ifdef MV_PROF
+            dc_vu1_prof_report();     /* the in-game profile lines: frame 2 = since start, frame 60 = frames 3-60 */
 #endif
         }
         if (frame == 61) printf("MESHVIEW: ready\n");

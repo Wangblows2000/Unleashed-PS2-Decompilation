@@ -68,6 +68,7 @@ static int put(mcc_t *c, const char *p, uint32_t fl, const uint8_t *d, uint32_t 
     for (uint32_t o = 0; o < n; o += 2048) { uint32_t k = n - o < 2048 ? n - o : 2048; if ((rc = mcc_write(c, fd, d + o, k)) != (int)k) { mcc_close(c, 1, fd); return rc < 0 ? rc : -99; } }
     return mcc_close(c, 1, fd);
 }
+static int g_isys_random;   /* icon.sys bytes incompressible (worst-case size tests) */
 /* New save: state machine 0x4F8020 order (mkdir, chdir, data, vew.ico, icon.sys last) */
 static int game_save_new(mcc_t *c, int slot, const uint8_t *data, uint32_t n) {
     char dn[32], path[64]; static uint8_t ico[ICOSZ], isys[964]; int rc, t, f, fm;
@@ -80,6 +81,7 @@ static int game_save_new(mcc_t *c, int slot, const uint8_t *data, uint32_t n) {
     memset(ico, 0x5A, sizeof ico);
     if ((rc = put(c, "vew.ico", 0x202, ico, ICOSZ))) return rc;
     memset(isys, 0, sizeof isys); memcpy(isys, "PS2D", 4); isys[6] = (uint8_t)slot;
+    if (g_isys_random) make_data(isys + 8, sizeof isys - 8, (unsigned)slot + 99, 1);
     return put(c, "icon.sys", 0x202, isys, 964);
 }
 /* Overwrite: state machine 0x4F7B10 (delete icon.sys, rewrite data WRONLY, icon.sys last) */
@@ -239,6 +241,33 @@ static void test_full(void) {
     printf("  incompressible DAT directory: %u blocks (MCC_SLOT_BLOCKS %d)\n", (unsigned)c->commit_blocks, MCC_SLOT_BLOCKS);
     CHECK(c->commit_blocks <= MCC_SLOT_BLOCKS);
     card_free(c); free(r);
+    {   /* SYS worst case (data and icon.sys incompressible) is within MCC_SYS_BLOCKS */
+        static uint8_t sy[SYSSZ], so[SYSSZ];
+        make_data(sy, SYSSZ, 7, 1);
+        r = fresh_vmu(); c = card_on(r);
+        g_isys_random = 1; CHECK(game_save_new(c, 6, sy, SYSSZ) == 0); g_isys_random = 0;
+        printf("  incompressible SYS directory: %u blocks (MCC_SYS_BLOCKS %d)\n", (unsigned)c->commit_blocks, MCC_SYS_BLOCKS);
+        CHECK(c->commit_blocks <= MCC_SYS_BLOCKS);
+        card_free(c); free(r);
+        /* the mapping: each per-directory check of the game (0x4F9100) passes exactly at its block threshold */
+        CHECK(mcc_free_clusters(MCC_SLOT_BLOCKS + MCC_SYS_BLOCKS - 1) < MCC_PS2_SYS_CLUSTERS);
+        CHECK(mcc_free_clusters(MCC_SLOT_BLOCKS + MCC_SYS_BLOCKS) >= MCC_PS2_SYS_CLUSTERS);
+        CHECK(mcc_free_clusters(2 * MCC_SLOT_BLOCKS - 1) < MCC_PS2_SLOT_CLUSTERS);
+        CHECK(mcc_free_clusters(2 * MCC_SLOT_BLOCKS) >= MCC_PS2_SLOT_CLUSTERS);
+        for (int b = 1; b <= 200; b++) CHECK(mcc_free_clusters(b) >= mcc_free_clusters(b - 1));
+        /* nearly full VMU (other games' files): exactly the SYS threshold free -> the game's SYS check passes and the
+         * worst-case SYS save fits; a DAT slot is refused by the game's own check, before and after */
+        r = fresh_vmu(); c = card_on(r); v = &c->vfs; k = 0;
+        CHECK(mcc_getinfo(c, 1, &t, &f, &fm) == 0);
+        while (vfs_free_blocks(v) > MCC_SLOT_BLOCKS + MCC_SYS_BLOCKS) { char n[13]; sprintf(n, "OTHER%07d", k++); CHECK(vfs_create(v, n, junk, 1, 0) == 0); }
+        CHECK(mcc_getinfo(c, 1, &t, &f, &fm) == 0 && f >= MCC_PS2_SYS_CLUSTERS && f < MCC_PS2_SLOT_CLUSTERS);
+        g_isys_random = 1; CHECK(game_save_new(c, 6, sy, SYSSZ) == 0); g_isys_random = 0;
+        CHECK(mcc_getinfo(c, 1, &t, &f, &fm) == 0 && f < MCC_PS2_SLOT_CLUSTERS);
+        card_free(c); c = card_on(r);
+        CHECK(game_load(c, 6, so, SYSSZ) == 0 && !memcmp(so, sy, SYSSZ));
+        fs_consistent(r, "full-sys");
+        card_free(c); free(r);
+    }
 }
 
 static void test_corrupt(void) {

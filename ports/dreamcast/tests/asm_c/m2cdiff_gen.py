@@ -30,6 +30,14 @@ dummies = set()
 # callee view (M2CDIFF_VIEW=file of `callee ni nf [argsp]`): such a callee's stubs record only its first ni int / nf
 # float arguments, the ones it reads (native prototype or mask row: src/prof/patches/argmask_proto.patch,
 # mips2c_named.patch), and dc_mips_argsp only when argsp = 1 (mask column 4; default 1)
+# M2CDIFF_S1=1 (src/prof/patches/argmask_clobber.patch): both variants get `S1_CLOBBER;` after every jal / jalr call
+# line, which sets the caller-saved argument registers (a0-a3, t0-t3, f12-f19) to fixed poison values: the MIPS
+# calling convention leaves them undefined after a call, so the comparison then proves a mask narrowing exact under
+# that convention (values the translation would carry over a call are the same poison in both variants)
+S1 = os.environ.get('M2CDIFF_S1') == '1'
+S1CALL = re.compile(r'&H_[a-z]_[if]*_\w+\)+\(|h_resolve(?:_w)?_[IF]\(')
+S1DEF = ('#define S1_CLOBBER (r_a0 = r_a1 = r_a2 = r_a3 = r_t0 = r_t1 = r_t2 = r_t3 = 0x5A5A00005A5A0001ull, '
+         'f12 = f13 = f14 = f15 = f16 = f17 = f18 = f19 = -1.25e-3f)\n')
 VIEW = {}
 if os.environ.get('M2CDIFF_VIEW'):
     for l in open(os.environ['M2CDIFF_VIEW']):
@@ -52,6 +60,11 @@ def rewrite(src):
     src = RES.sub(lambda m: f'((MIPS_FN_{m.group(1)})(h_resolve{m.group(2) or ""}_{m.group(1)}(', src)
     src, nf = FRAME.subn(lambda m: f'HFrame hf_({m.group(1)}); u8 *frame = hf_.p;', src)
     if nf != len(defs): raise SystemExit(f'm2cdiff_gen: {nf} frames for {len(defs)} functions')
+    if S1:
+        ls = src.split('\n')
+        for k, l in enumerate(ls):
+            if S1CALL.search(l) and l.rstrip().endswith(';') and not l.lstrip().startswith(('extern', '#', 'typedef')): ls[k] = l + ' S1_CLOBBER;'
+        src = '\n'.join(ls)
     body = src.split('#define ULD_R', 1)[-1]
     if re.search(r'mips_resolve(_w)?\(', body): raise SystemExit('m2cdiff_gen: unrewritten mips_resolve call')
     for _, n, _ in defs:
@@ -59,7 +72,7 @@ def rewrite(src):
     decl = ''.join(f'extern "C" void HADDR_{n}(void);\n' for _, n, _ in defs)
     decl += ''.join(f'extern "C" void {n}(void);\n' for n in sorted(set(re.findall(r'&(H_[a-z]_[if]*_\w+)\)', src))))
     for n in re.findall(r'^extern "C" void (\w+)\(void\);$', src, re.M): dummies.add(n)
-    return '#include "m2cdiff.h"\n' + decl + src, defs
+    return '#include "m2cdiff.h"\n' + (S1DEF if S1 else '') + decl + src, defs
 
 def put(p, text):   # unchanged files keep their mtime (run_m2cdiff.sh recompiles only what changed)
     if not os.path.exists(p) or open(p).read() != text: open(p, 'w').write(text)

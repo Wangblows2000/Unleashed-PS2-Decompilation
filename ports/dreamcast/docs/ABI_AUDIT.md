@@ -8,14 +8,17 @@ MW vtable CSV conflicts, 12-byte MW pmfs (mwabi `__mwpmf`).
 
 ## Rerun
 ```
-. ./env.sh && sh tools/audit/run_all.sh          # every heavy step under tools/memguard.sh 1000, -j2 sweep
-tools/memguard.sh 1000 ~/src/venv/bin/python tests/audit/test_audit.py   # 59 checks + 1 info, 0 failures (2026-12-08)
+. ./env.sh && tools/memguard.sh 1800 env SN=bNN sh tools/audit/run_all.sh   # SN = build label; heavy steps memguarded inside, -j2
+tools/memguard.sh 1000 ~/src/venv/bin/python tests/audit/test_audit.py   # 72 checks + 1 info, 0 failures (2026-12-08)
+# test_audit.py imports rabbitizer: without it, it re-executes itself under ~/src/venv/bin/python (or exits saying so)
 ~/src/venv/bin/python tests/audit/eediv/run.py     # plugin EE-division test (section 9), 0 failures
 ~/src/venv/bin/python tests/audit/sigshort/run.py   # class 1b (0xE9C00 case + force_bin_1b7.patch), 0 failures
 ~/src/venv/bin/python tests/audit/dshadow_link/run.py  # class 7 two-TU link + dshadow_rule.patch, 0 failures
-tools/memguard.sh 1000 ~/src/venv/bin/python tests/audit/retabi/run.py   # section 11 return-value ABI, 53 checks, 0 failures
-tools/memguard.sh 1000 ~/src/venv/bin/python tests/audit/layout/run.py    # section 12 layout fidelity, 32 checks, 0 failures
+tools/memguard.sh 1000 ~/src/venv/bin/python tests/audit/retabi/run.py   # section 11 return-value ABI, 56 checks, 0 failures
+tools/memguard.sh 1000 ~/src/venv/bin/python tests/audit/layout/run.py    # section 12 layout fidelity, 35 checks, 0 failures
 tools/memguard.sh 1000 ~/src/venv/bin/python tests/audit/tailpad/run.py   # section 13 tail padding, 14 checks, 0 failures
+tools/memguard.sh 1000 ~/src/venv/bin/python tests/audit/recdiff/run.py   # section 14 record-layout equivalence, 19 checks, 0 failures
+~/src/venv/bin/python tests/audit/stackarg/run.py [--run]   # section 15 incoming stack args, 17 checks (--run: 25, 2 flycast runs), 0 failures
 ```
 Inputs are copied from `build/game` (objs.list, nmcache, argmask, funcaddrs, syms.ld, stubs.c) plus `sh-elf-nm` of
 `build/unleashed.elf` (`build-abi/elf.nm`); `build/` is never written. Patches already integrated by the lead are detected
@@ -41,6 +44,8 @@ arity, varargs spills not reads): 1.73 int + 0.06 float args per function on ave
 | 11 | Return values across the translated/native boundary: f0 returns dropped, f0 read past labels, void/int/float decls vs original v0/f0 use | 323 float-returning functions (106 linked translated u32, 16 executed); 1,400 call pairs, 321 executed | `ret_abi.patch` (FRET + mips2c f0 rules + gamelink 64-bit rule), `ret_abi_forcebin.patch` (+15) |
 | 12 | Decomp layout fidelity: a local / struct the decomp declares shorter than what the original code (or the callee it is passed to) writes | 12,157 decomp functions compared; 16 linked functions confirmed (15 write past a GCC local, 1 reads a split object), 0 executed in boot coverage; 0x504B80 already routed | `layout_forcebin.patch` (+16), build-time check `layout_check.patch` |
 | 13 | Heap blocks smaller than the original allocation; MW base-class layout (GCC reuses non-POD base tail padding) | 466 linked alloc-smaller (1 executed) + 17 more layout-only functions: 483 total, all boost sp_counted_impl_p; 12 heap-callee fp | `mw_tailpad.patch` (gamelink tailpad(), root cause); `abi_b8_forcebin.patch` not needed (0 rows) |
+| 14 | Record layout mwccps2 vs GCC (sizeof, alignof, every base / field offset, bit positions) of every record in every linked unit; rule probe per layout class | 12,680 units, 25,603 records (25,592 compared), 355 records alignof-probed: 1 size diff (unused zero-size Sb) + 16 alignof-only (invisible packing), all harmless, 0 bugs, 0 fp. Rule probe: 7 classes differ with 0 linked instances | `mw_reclayout.patch` (gamelink reclayout(): guard, changes no linked code today); sweep guard in run_all.sh |
+| 15 | Incoming stack-argument slots: callee stores into / loads from the caller's outgoing area that a shorter declaration did not reserve; class B (MW stack args 9+, `this` included, variadic) from translated callers | b11: 2 decomp + 5 platform + 3 lib writers, all with full callers (0 corrupt); 71 translated writers -> 15 corrupt sites (b12 with mips2c volatile: 0 / 0); 4,138 short reads, 1 lost-argument callee (0x536000) and 4 class B callees, all routed in b12; 5 class B safe | `mwret_stackarg.patch` (pass `mw_stackarg`: 0 slot stores in 456 units, +932 B), guards in test_audit section 16 |
 
 ### 1. Pass-through and shape (`passthru_exact.py`, `sitecls.py` -> `build-abi/passthru_exact.tsv`, `.txt`)
 For each linked decomp call: GCC slots passed vs slots the callee reads (translated: argmask_exact; decomp: declaration).
@@ -179,6 +184,14 @@ This has 1 instance (0x3051A0, Squirrel CameraControlParameter registration) and
     It stacks with `layout_check.patch` in either order. If gamelink.py has moved, regenerate the patch first:
     `python3 tools/audit/tailpad_patch.py`. There are no b8 force_bin rows: every heap row is either
     tail padding (fixed here) or a false positive.
+13. `git apply .../mw_reclayout.patch` (tools/gamelink.py; section 14), after mw_tailpad. reclayout() runs on every
+    decomp C / C++ unit after tailpad and is in the rewrite stamp. Every unit regenerates its text once. Only
+    gameplay/s38_func_00156A50 changes text (an unused zero-size record gets `char __mw_z;`), and no object code changes.
+    Regenerate it if gamelink.py has moved: `python3 tools/audit/reclayout_patch.py`.
+14. `git apply .../mwret_stackarg.patch` (tools/gccplugin/mwret.cc only; section 15). It applies to the current mwret.cc
+    (eediv integrated) and stacks with layout_check.patch in either order (checked, the stacked plugin builds). The plugin bytes are in every decomp unit's content key, so all decomp units
+    recompile once. Only units with stack-passed parameters change code: 161 of 456, +932 B net. Together with the
+    mips2c volatile stack parameters (b12), no GCC-compiled game function stores into its incoming argument words.
 Then do one full game link (exclusive) and run a flycast smoke test.
 
 ## 8. EE float semantics vs SH-4 IEEE (2026-12-08)
@@ -568,3 +581,248 @@ Test `tests/audit/tailpad/run.py` (14 checks, 0 failures):
 `test_audit.py` section 14 runs it and checks that every `tailpad` verdict is in `tailpad.tsv` and has no alloc-smaller row in `layout_tp.tsv`.
 `tools/audit/tailpad_patch.py` regenerates the patch against the current gamelink.py.
 
+## 14. Record-layout equivalence, mwccps2 vs GCC (`recdiff.py`, `dwarf1.py` -> `build-abi/recdiff*.tsv`, 2026-12-08)
+Goal: catch layout classes by comparison, not by symptom, as tail padding was. Every record type in every linked decomp
+unit is laid out by both compilers and compared.
+- GCC: the unit's text exactly as gamelink compiles it (`build-abi/msrc`: mwabi `__mwvp`, W64, long64, hw), plus the b9
+  tailpad rewrite. Built with the decomp command + `-g -fno-eliminate-unused-debug-types`; layouts are read from DWARF 5
+  (`sh-elf-readelf`). Anonymous union / struct members are flattened into their owner. Local types and port-generated
+  `__mw*` records are skipped.
+- MW: the ORIGINAL text compiled by mwccps2 (wibo, config/compiler.json flags) with `-g`, plus one `T* __mw_rp_i;` per
+  GCC record name, so MW describes every type GCC saw. Its DWARF 1 (`.debug`, several sections linked by `.rel.debug`) is
+  read by `tools/audit/dwarf1.py`. MW numbers bit-field bit offsets from the LSB of the storage unit.
+- Compared: sizeof, every base offset, every named field offset, and bit-field absolute bit positions and widths.
+  MW names template instances without their arguments, so dwarf1 keeps each definition (`P`, `P#2`). An instance is
+  matched by identical layout, or else by its member names and kinds.
+  `__mwvp` is GCC-only, and MW DWARF does not describe the vptr: its position is checked through the fields around it.
+- Harm: memdump gains `T fn record field` and `U fn record` records (fields / whole records each function accesses, at
+  -Os after inlining). A difference is "touched" when a function of the unit accesses a moved field, or the whole record.
+  Verdicts go in `build-abi/recdiff_confirmed.tsv`.
+- alignof: `char a[__alignof__(T)]` records (`recdiff.py --align`), one per complete record of every unit whose ORIGINAL
+  text has explicit alignment controls (aligned / packed / pack / mode(TI)) or a 64-bit template
+  argument (common.h has none). Elsewhere a record's alignment is the max of its members' on both compilers, and every base type's alignment is in the rule probe.
+
+Rule probe (`tests/audit/recdiff/probe_classes.cpp`, 77 records, both compilers, after the b9 rewrites):
+
+| class | MW vs GCC | linked instances | fix |
+|---|---|---|---|
+| bit-fields, 32-bit and smaller containers: order, straddle, mixed types, bool / enum bit-fields (BF1-6, 8-13) | equal | all compared, 0 diffs | none |
+| u64 bit-field crossing a 64-bit unit (BF7) | b @64 MW, @96 GCC | 0 (the 8 decomp files with 64-bit bit-fields are equal) | guard: recdiff sweep |
+| wchar_t | not a type under the project mwccps2 flags (`declaration syntax error`) | 0 possible | none |
+| enum size (SE, AE) | equal, 4 bytes | all compared | none |
+| `#pragma enumsalwaysint off` enum (AES) | MW 1 byte, GCC 4 (pragma ignored) | 0 uses | reclayout: `__packed__` on those enums |
+| packed enum attribute | MW rejects it | 0 possible | none |
+| polymorphic / derived polymorphic (V1-V4, mwabi `__mwvp`) | equal | all compared | none |
+| virtual bases | 0 decomp uses (outside templates) | 0 | none |
+| one empty base (DE, DE4) | equal | all compared | none |
+| 2nd empty base (DE2) | MW gives it a byte (size 8 / 4) | 0 | guard |
+| empty member of the empty base's type (DE3) | MW +0, GCC +1 | 0 | guard |
+| 2nd non-POD base in the 1st base's tail padding (MD, ME) | GCC reuses it (MB @6 / MW @8) | 0 | guard |
+| `#pragma pack(push, N)` / `pop`, record-level `packed` / `__packed__` (PK1-3, PK7, PK8, PC) | MW ignores them: layout, alignment and code are identical with and without (probe + disassembly) | 0 layout diffs; 16 alignof-only (below) | reclayout: dropped where visible |
+| plain `#pragma pack(N)`, member-level `packed` (PA, PB, PK4, PK5) | equal | all compared | none |
+| long double (ALD, ALDS) | 8 bytes both; MW 8-aligned, GCC 4 | 0 uses | reclayout: f64 (8-aligned double) |
+| record of only zero-length arrays (ZL, ZM) | MW 1 byte, GCC 0 | 1 (Sb, unused) | reclayout: `char __mw_z;` |
+| 64-bit members, MW long (W1-W5, AL, ALL, AD, AWX) | equal (W64 / long64) | all compared | none |
+| 64-bit template argument (TPA<s64>, TPA<f64>, TPU) | GCC drops the typedef's aligned(8) in a template argument: T = long long / double, 4-aligned (a @4, size 12 / MW @8, 16) | 1 unit uses one (v09_func_00139240 `VT<u64>`): T only behind a pointer, equal | guard |
+| 128-bit (Q1, Q2, AQ, mode(TI)) | equal (aligned(16) value struct) | 355 records alignof-compared | none |
+| alignof of bool, short, int, float, pointer, pmf, pdm, empty, char-only, polymorphic, bit-field records | equal | | none |
+
+Sweep (b9 text, tailpad integrated): 12,680 linked decomp units (12,678 ok, 2 ok-partial); GCC records 25,603. 25,592 were
+compared, including template instances (matched by layout / member kinds) and 2 nested records that MW names unqualified.
+The other 11 are port-generated 128-bit value structs (`V`, `u128`, `dc_q128`), which are scalar TImode types in MW.
+Their size and alignment (16 / 16) are covered by the alignof sweep and by Q1 / AQ. 1 size difference (Sb).
+alignof: 108 units with explicit alignment controls or a 64-bit template argument, 355 records, 16 differ. Verdicts (`build-abi/recdiff_confirmed.tsv`, all
+hand-checked; class report `build-abi/recdiff_class.tsv`):
+- `Sb` (gameplay/s38_func_00156A50, `struct Sb { char x[0x0]; };`): size MW 1 / GCC 0. Declared, never used (no T/U
+  access; object code identical with the `__mw_z` byte). Harmless.
+- `H6Pk` x3 (h6_func_001F5020 / 5280 / 52E0, `#pragma pack(push, 1) struct H6Pk { s64 v; };`) and `U` x13 (Squirrel
+  glue, `struct U { int p; u64 b __attribute__((packed)); } __attribute__((packed));`): alignof MW 8 / 4, GCC 1. Offsets
+  and size are equal. Only used through pointers: `(H6Pk*)(self + 4)` and `U*` parameters. GCC's alignment of 1 gives
+  byte loads, which are unaligned-safe. MW itself emits ldl/ldr there: for H6Pk because the pointer comes from a `u8*`
+  (MW output is identical with the pragma removed), and for U::b because the member is packed. Harmless. Dropping the
+  packing would turn the loads into `mov.l` pairs at self+4 / x+4: correct for 4-aligned objects, but no gain. So
+  reclayout keeps invisible packing.
+- 0 bugs, 0 false positives: every reported difference is real (checked by probe), and none is harmful.
+
+`mw_reclayout.patch` (tools/gamelink.py +101, after mw_tailpad): `reclayout()` runs on every decomp C / C++ unit right
+after tailpad and is in the rewrite stamp. Rules:
+- `#pragma pack(push, N)` / `pop` and record-level packed are blanked, unless they are invisible. Invisible means: a struct
+  of known-size fields, offsets and size equal packed and natural, used only through pointers.
+- zero-size records get `char __mw_z;`.
+- `long double` becomes `f64` (or an aligned(8) double when common.h is not included).
+- enums under `#pragma enumsalwaysint off` get `__packed__`.
+
+Linked today it changes the text of one unit (s38, Sb) and the code of none. It is a guard: a future decomp edit with a
+visible pack, a zero-size member record, a long double or a small enum gets the MW layout at build time. The classes
+with no rewrite (BF7, DE2, DE3, MD / ME, 64-bit template arguments; 0 linked instances) are caught by the sweep (`run_all.sh` section 14,
+`recdiff.tsv` must stay empty except the verdict rows).
+
+Residual: MW DWARF does not describe the vptr. Its position is covered by the fields around it (every field after a
+vptr compared equal) and by the mwabi disassembly checks. 2 units are `ok-partial` (the MW probe needed fewer names;
+1 of 2 types compared in each).
+
+Test `tests/audit/recdiff/run.py` (20 checks, 0 failures). `test_audit.py` section 15 runs it, requires a verdict for
+every difference, requires `recdiff_proposed.tsv` to be empty, and requires every remaining alignof row to be invisible
+packing with a harmless verdict.
+
+## 15. Incoming stack arguments (`stackarg_scan.py`, `stackarg.cc`, `stackarg_audit.py` -> `build-abi/stackarg/b11/*.tsv`, 2026-12-08)
+Class: on SH-4, GCC passes some arguments on the stack at the callee's entry sp:
+- int arguments 5+;
+- float arguments 9+;
+- a 64-bit pair or a 5..8-byte aggregate that no longer fits in r4-r7. It goes to the stack whole, and r7 stays free for
+  later words. Doubles take even FP pairs.
+
+These words are in the CALLER's outgoing area (the bottom of its frame, sized for its largest call). The callee owns
+them, and GCC writes into them in four ways:
+- a stack parameter's pseudo is REG_EQUIV to its slot and spills there;
+- out-of-SSA coalescing puts other variables into the slot (`r_t0 = (s32)t0_` in translated code);
+- an assigned or address-taken parameter lives in the slot;
+- a sibcall rewrites the slot.
+
+A caller that declares fewer arguments reserves less. This happens with per-file decomp declarations, translated
+callers with argmask masks, and function-pointer / vtable calls. The callee's store then lands in the caller's frame.
+This was the boot stop pc = 0x10 in MAutoSave: translated func_004FDCE0 wrote its t0 slot, which was the saved PR of
+decomp FC550 (1 declared argument, no area).
+
+A LOAD past the bytes passed reads garbage where MIPS had t0-t3. That is a lost argument if the original caller set
+the register and the original callee reads it.
+
+Method:
+- **Binary scan** (`stackarg_scan.py ELF [--only NAMES]`) covers every function label of the linked ELF. It runs a CFG
+  dataflow over sp, sp-derived registers, constants and words loaded from incoming slots (also through the function's
+  spill slots). It follows delay slots, call clobbers, `mova` + `braf` switch tables, literal pools and `mova` float
+  data, and long branches (`braf Rn`). It records every load (R), store (W) and address (A) at entry sp + k, k >= 0.
+  A store of the word just loaded from the same slot is P (pass-through: memory unchanged). This replaces
+  tests/vmu/stackarg/inarg_scan.py, which had false positives on shrink-wrapped frames and pool data.
+- **GCC facts** come from `stackarg.cc`, an audit plugin run by `stackarg_sweep.py` with the exact gamelink decomp
+  command. It records:
+  - per definition (D): the incoming stack bytes and the slot of each parameter, emulated with the target hooks
+    (INIT_CUMULATIVE_ARGS, by-reference rules, promote_function_mode, function_arg / arg_partial_bytes /
+    function_arg_advance, hidden result pointer);
+  - per function (R): crtl->args.size and outgoing_args_size;
+  - per call (C): the stack bytes passed and the call kind (direct, function pointer, mwabi vtable slot `vt:<record>:<off>`);
+  - stores to parameters (W).
+
+  2,529 units were swept at b11, with 2,832 definitions. The emulation equals crtl->args.size on every one.
+  `sh4_slots()` (Python) gives the same bytes and per-parameter offsets as the plugin. On all 2,812 swept callers the
+  largest site equals outgoing_args_size. Units that were not swept use the b5 abidump class strings through
+  `sh4_slots()`.
+- **Join** (`stackarg_audit.py`):
+  - Writers are non-translated functions that store W into their slots. A function's kind comes from its defining
+    object: an `asm` unit anywhere counts as translated. Non-FUNC labels count as labels.
+  - Sites are the calls to every function that reads or writes its slots. Callers are found four ways:
+    - decomp callers come from the plugin C rows (exact);
+    - mwabi vtable dispatch maps the slot word of the class's MW vtable to the original callee;
+    - translated direct callers use the callee's argmask slots. PTMF helpers take 20 bytes;
+    - translated `jalr` uses the universal 16 bytes, against every function in a game_fnptr data slot.
+  - The verdict is "corrupt" when a store ends past the caller's outgoing area, and "garbage" when a load ends past the
+    bytes passed.
+  - For garbage, two things are checked for the MIPS registers behind the slots. At the ORIGINAL call site, `sitecls`
+    gives set / incoming / clobbered / nosite. In the original callee, `build-abi/argmask_exact.txt` says whether the
+    register is inside the exact mask.
+  - Class B: decomp definitions with MW EE stack arguments, joined with their translated callers. These are integer
+    args 9+ (`this`, the hidden result pointer and 64-bit values count as one GPR each), float args 9+, or variadic
+    definitions (including C++ `f(...)`).
+    - Direct translated callers come from the binary.
+    - Indirect ones come from game_fnptr slots and from the original `lui`+`addiu` builds and data words.
+
+Results (game_b11.elf, the 09:23 lead build: 30,795 labels; slot accessors: translated 6,394, decomp 245,
+platform/lib 295):
+
+| what | count | verdict |
+|---|---|---|
+| decomp writers | 2: func_0022CCF0 (`n = -n` on its 5th word, hidden result + 4 args), func_00224CF0 (MSL string replace, address-taken arg) | their callers pass the full area (0x22CCF0: translated 0x1DC7F0; 0x224CF0: decomp 0x224B20 8 B, translated 0x53C180): 0 corrupt |
+| platform writers | 5: chan_cmd and IMP_libsd_17 (sibcalls rewriting their 5th word), sndfi_call and 2 statics of the generated IRX driver | prototype-checked platform callers: 0 corrupt |
+| KOS / newlib writers | 3: vmufs_setup, __ssvfiscanf_r, __gethex | library-internal callers: 0 corrupt |
+| false positive | 1: ic_entry_mask (KOS data word in .text, not a FUNC) | excluded |
+| pass-through stores (P) | 19 functions: 12 ADX/AIX `__wrap_func_006A*/6B*` forwarders, dc_inflate_ex, sdr_rpc, dc_sndf_rpc, 2 libstdc++ dyncast helpers, ... | benign: the same word goes back. This holds even for decomp callers of the ADXT wrappers, which pass 0 bytes |
+| translated writers (b11, before the mips2c volatile fix) | 71 | 15 corrupt sites from decomp callers that pass 0 bytes (func_00526050 x3, func_0050B770 x3, func_004BC870 x2, func_002BD1C0 x2, func_001E1910, func_0036C300, func_003E8900, func_00487EA0, func_004A9F20, func_004B2CE0). `tools/mips2c.py` volatile stack params (b12) removes them. Verified on the b12 ELF (`build-abi/stackarg/b12`, 30,300 functions scanned): 0 translated writers, 0 corrupt sites; 4,505 short reads (translated callees 4,103, platform 402, decomp 0); lost arguments 0; class B 5 definitions, all safe |
+| reads past the passed bytes | 4,138 sites, 1,037 callees: translated 3,714 (decomp callers), platform stubs / dc_ptmf 402, decomp 7 (translated callers) | MIPS caller regs: clobbered 11,951, incoming 3,051, nosite 226, set 31. In the original callee's mask: 82 (all at clobbered sites except below). The rest are universal calls forwarding t0-t3 that the original callee never reads |
+| lost arguments | 2 sites, 1 callee: func_00536000 <- 0x506010 / 0x508430. Its s64 args a3-a5 sit on the SH-4 stack, while the translated callers pass u32 slots, so t0 / t1 are set and read | routed by force_bin (args9 rows, b12) |
+| class B (MW stack args 9+) | 9 decomp definitions. 4 are routed in b12 (0x289BA0, 0x395F70, 0x3D6660, 0x1F3180). 2 read args 9+ but have only one decomp caller, which passes all args: 0x32D6D0 MakeSharedPtr3 (20 B, jal 0x32CEF0) and 0x226670 (28 B, jal 0x226A30); neither has a translated caller, and the address is never taken. 3 are variadic and read no slot (0x15E530 is `rts; mov #0,r0`, plus 0xE9D30 and 0x2DAB00). Members: 7,760 member definitions, at most 7 int-class args with `this` | 0 new force_bin rows |
+
+Fix, decomp callees: `mwret_stackarg.patch` (tools/gccplugin/mwret.cc, new GIMPLE pass `mw_stackarg` after "cfg").
+- The pass decides stack-ness with the same target-hook emulation as the audit plugin.
+- For every stack-passed by-value parameter it does four things:
+  - replace the parameter by a local in the whole body;
+  - insert `local = parm` on the entry edge;
+  - mark the PARM_DECL volatile;
+  - clear its addressable flag.
+
+  The parameter is then read once, never a pseudo, never coalesced, never written.
+- By-reference parameters (the callee only reads the pointer) are skipped. So are DECL_BY_REFERENCE parameters and
+  parameters with a value expression.
+- Plugin flags: `-fplugin-arg-mwret-no-stackarg` (off, for measurement) and `-fplugin-arg-mwret-stackarg-stats`
+  (lists the rewritten parameters).
+
+The pass was measured on every linked decomp unit that defines a function with stack parameters (456 units, built
+with the gamelink command, objects scanned):
+- 0 functions store into an incoming slot;
+- text 98,466 -> 99,398 bytes (+932): 150 units grow (at most +32 B, s121_func_00536000), 11 shrink.
+
+On b11 it changes no linked hazard (0 corrupt decomp sites). It is the guard for what the audit cannot see:
+- 12 decomp function-pointer calls that pass stack bytes to unknown targets;
+- future decomp edits and routes;
+- vtable slots whose callee changes.
+
+Translated callees are covered by the mips2c volatile stack parameters. Platform code needs no change: its writers have
+prototype-checked callers, and its forwarders only pass words through.
+
+Test: `tests/audit/stackarg/run.py` (17 checks, with `--run` 25, 0 failures):
+- emulation == crtl->args.size on the fixtures;
+- site bytes and call kinds (short declaration 0, full 8, variadic 12, function pointer 12, vtable slot 4);
+- the unpatched fixtures store into their slots: int 5 address-taken, pair, float 9, aggregate, hidden result,
+  `this` + 4, and the func_004FDCE0 coalescing pattern;
+- with the pass, none stores, and exactly the expected 12 parameters are rewritten;
+- the sibcall fixture (`fx_sib.c`, kos-cc -O2) gives P for re-stored words and W for a changed word;
+- `--run` (flycast) calls each fixture from an asm caller that reserves no area, with canary words at the callee's entry
+  sp. Unpatched, 5 fixtures change the caller frame; patched, 0. Results equal the full-argument calls.
+
+`test_audit.py` section 16 runs that test and checks:
+- the sh4_slots cases;
+- emul.tsv is empty;
+- fix_writers.tsv is empty;
+- args9.tsv has no ROUTE row. A future candidate gets a ready row in `args9_forcebin.txt`; "ROUTE + xargs" means decomp
+  callers pass args 9+ and need a dc_xargs.c entry;
+- every lost-argument callee in sites.tsv is force_bin-routed;
+- the newest snapshot (bNN with writers.tsv, now b15) has no corrupt writer site and no translated writer.
+
+## 16. Full rerun on b13 / b15 (2026-12-08)
+Sections 1-11 ran on the b13 link (objs.list 12:05, `tools/argmask.py` with the overlay / MI-secondary-vtable soundness
+patch; argmask_def / argmask_exact now peak at about 1.2 GB, so run_all.sh caps them at 1500 MB). Sections 12-14 ran on the
+generated sources of the b15 tree. Section 15 ran on the b15 ELF (`build-abi/stackarg/b15`). Command:
+`tools/memguard.sh 1800 env SN=b15 sh tools/audit/run_all.sh` (run_all.sh now requires SN).
+
+| class | b13 / b15 result | open harmful | fix |
+|---|---|---|---|
+| 1 pass-through / shape | 54 short or shape sites, all at original sites where the registers are clobbered; 0 definite or shape owners, 44 possible-only | 0 | force_bin_abi integrated |
+| 1b signatures | 11,804 linked decomp functions with an exact mask; 5 OPEN rows: 3 benign, 2 false positive | 0 | force_bin_1b7 integrated |
+| 3 wide indirect | 103 non-universal signatures, 8 indirect targets (3 decomp, 5 translated); `build-abi/wide_indirect.txt` == `src/game/wide_indirect.txt`; 4,144 of 6,847 jalr sites can reach one, 0 reach only wide targets | 0 | integrated |
+| 7 data shadows | 745 definitions: 626 ok-overridden, 117 info, 2 ok-singleton, 0 BUG | 0 | dshadow_rule + the 2 vtable units integrated |
+| 11 return values | 339 float-returning functions (was 323). New class 3f: 273 pairs (82 executed) read f0 only in the delay slot of the next branch / call; mips2c b15 handles those sites. 3a 249 accidental, 3b 273 / 3c 857 fixed by fret, 3e 24 fixed, force_bin proposals 0 | 2 callees: func_0018AF10, func_0054F320 (translated, 0 executed). b15 types their callers' calls f32, but the callees are not in src/game/fret.txt, so they are still defined u32 and fr0 is stale | `ret_abi.patch` = src/game/fret.txt refresh (+16 functions, 12 evidence updates) |
+| 12 layout | 11,806 functions compared. The confirmed classes have 0 open (0x504B80 routed). 12 heap-callee-overflow false positives. Low confidence, not proposed: partial 4, varidx 115, noorig 1, inlined 35 | 0 | layout_forcebin integrated; `layout_check.patch` (optional guard) applies |
+| 13 tail padding | integrated: 1,974 units rewritten, 480 change code (466 functions by symbol + 14 by unit address), alloc-smaller 0 in layout.tsv | 0 | mw_tailpad integrated |
+| 14 record layout | 12,580 units, 25,480 records compared: 0 size / offset diffs, 16 alignof-only (invisible packing) | 0 | mw_reclayout integrated |
+| 15 stack args (b15) | 0 translated writers, 0 corrupt sites. 12 other writers: 6 platform (new: `unpack`, static in dc_vu1.c, every caller sees the prototype), 3 lib, 2 decomp, 1 label. 4,592 short reads, 0 lost arguments; class B: 5 safe | 0 | `mwret_stackarg.patch` (guard: 240 units, 0 stores left, +920 B) |
+
+Class 3f, the audit gap closed here. `ret_abi.f0_read_lab` stopped at the next branch, as mips2c did before b15. A read of
+f0 in that branch's delay slot (`jal X; nop; jal Y; mov.s $f12, $f0`) runs before the branch and is X's result. Only
+direct `jal func_` sites are scanned. The mixed f/v function is 0x53A030 (`__ptmf_scall`): its callers read v0 or f0
+of the target, and mips2c emits `dc_ptmf_scall_f` per site.
+
+Patch status against HEAD (5dd7ed2b):
+- Integrated: force_bin_abi, force_bin_1b7, layout_forcebin, ret_abi_forcebin, dshadow_rule, mwret_eediv, ee_div,
+  mw_tailpad, mw_reclayout, ret_abi (mips2c / gamelink part).
+- Integrated in the lead's own form: fpscr_round_zero (main.c), ee_sqrtf (dc_ee_math.c), wide_indirect.
+- Ready: `mwret_stackarg.patch` and `ret_abi.patch` (fret.txt refresh; fret.txt is an asm-unit dependency, so every
+  translated unit re-translates once).
+- Optional: `layout_check.patch`. It stacks with mwret_stackarg in either order, and the stacked plugin builds. Also
+  optional: `fpu_detect.patch` (dev).
+
+The tests now accept the integrated state:
+- sigshort: an integrated force_bin_1b7 counts as routed.
+- retabi: the f0_read_after hunk superseded by b15 is reconstructed from the pre-patch function. Added checks: the fret
+  refresh applies, and the f0_read_lab delay-slot cases.
+- tailpad: `tailpad.py` measures integrated units by stripping the inserted bit-fields; round trip checked on
+  boost_shared_ptr_new #0.
+- test_audit: tail-padding functions now translated from the binary (force_bin) count as covered.

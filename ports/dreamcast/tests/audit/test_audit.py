@@ -2,8 +2,16 @@
 """Focused tests for the ABI audit (tools/audit) and the proposed fixes (tools/audit/patches).
 Run: . ./env.sh && ~/src/venv/bin/python tests/audit/test_audit.py
 Needs the original binary (orig/SLUS_218.46); compiler tests need sh-elf-g++ / the MW compiler (skipped otherwise);
-tests over build-abi/ results need tools/audit/run_all.sh to have run."""
+tests over build-abi/ results need tools/audit/run_all.sh to have run.
+The original-binary checks import rabbitizer (tools/argmask.py), installed only in ~/src/venv: under another interpreter
+the script re-executes itself with ~/src/venv/bin/python (plain python3 failed sigshort / retabi / layout on import)."""
 import os, sys, re, subprocess, struct, tempfile, shutil
+try: import rabbitizer
+except ImportError:
+    _vp = os.path.expanduser('~/src/venv/bin/python')
+    if os.path.exists(_vp) and not os.environ.get('TEST_AUDIT_VENV'):   # (a venv python's realpath is the system one)
+        os.environ['TEST_AUDIT_VENV'] = '1'; os.execv(_vp, [_vp] + sys.argv)
+    sys.exit('test_audit: needs rabbitizer (~/src/venv/bin/python)')
 PORT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path[:0] = [os.path.join(PORT, 'tools', 'audit'), os.path.join(PORT, 'tools')]
 import abi_link as L
@@ -318,7 +326,9 @@ htp = {q[0] for q in hv if len(q) >= 3 and q[1] == 'tailpad'}
 tpt = os.path.join(PORT, 'build-abi', 'tailpad.tsv')
 if htp and os.path.exists(tpt):
     tpch = {l.split('\t')[2] for l in open(tpt) if l.rstrip('\n').endswith('\tchanged')}
-    check(f'tail-padding verdicts ({len(htp)}): every function is changed by the mw_tailpad rewrite (build-abi/tailpad.tsv)', htp <= tpch, sorted(htp - tpch)[:10])
+    fbt = {l.split()[0].upper() for l in open(os.path.join(PORT, 'src', 'game', 'force_bin.txt')) if re.match(r'[0-9A-Fa-f]{8}\s', l)}
+    check(f'tail-padding verdicts ({len(htp)}): every function is changed by the mw_tailpad rewrite (build-abi/tailpad.tsv) or is '
+          f'translated from the binary ({len(htp & fbt)} in force_bin.txt)', htp - fbt <= tpch, sorted(htp - fbt - tpch)[:10])
 tpr = os.path.join(PORT, 'build-abi', 'layout_tp.tsv')
 if htp and os.path.exists(tpr):
     left = {l.split('\t')[1] for l in open(tpr) if l.split('\t')[0] == 'alloc-smaller'}
@@ -342,6 +352,79 @@ if hbug or os.path.exists(pb8):
               sorted(set(adds(pb8)) - hbug) if os.path.exists(pb8) else '')
     finally:
         shutil.rmtree(td, ignore_errors=True)
+
+# 15. record-layout equivalence (docs/ABI_AUDIT.md section 14): mwccps2 vs GCC records of every linked unit, mw_reclayout.patch
+r = subprocess.run([sys.executable, os.path.join(PORT, 'tests', 'audit', 'recdiff', 'run.py')], capture_output=True, text=True)
+check('recdiff test: DWARF 1 reader, rule probe per layout class (bit-fields, enums, empty / multiple / virtual bases, 64 / 128-bit, '
+      'pack, zero-size), mw_reclayout rewrite, memdump T/U, verdicts', r.returncode == 0 and 'recdiff: 0 failures' in r.stdout,
+      '\n'.join(l for l in r.stdout.splitlines() if l.startswith('FAIL')) or r.stderr[-300:])
+rcl = os.path.join(PORT, 'build-abi', 'recdiff_class.tsv'); rcf = os.path.join(PORT, 'build-abi', 'recdiff_confirmed.tsv')
+if os.path.exists(rcl):
+    rrows = [l.rstrip('\n').split('\t') for l in open(rcl)][1:]
+    rver = {(q[0], q[1]): q[2] for q in (l.rstrip('\n').split('\t') for l in open(rcf) if l.strip() and not l.startswith('#')) if len(q) >= 4} if os.path.exists(rcf) else {}
+    check(f'record-layout diffs ({len(rrows)}): every one has a hand verdict (bug / harmless / fp)', all((q[0], q[1]) in rver for q in rrows),
+          [(q[0], q[1]) for q in rrows if (q[0], q[1]) not in rver][:8])
+    check('record-layout diffs: no bug verdict left without a fix (reclayout rewrite or force_bin)',
+          all(v != 'bug' for v in rver.values()) or os.path.exists(os.path.join(PORT, 'tools', 'audit', 'patches', 'mw_reclayout.patch')),
+          sorted(k for k, v in rver.items() if v == 'bug')[:8])
+rpp = os.path.join(PORT, 'build-abi', 'recdiff_proposed.tsv')
+if os.path.exists(rpp):
+    left = [l for l in open(rpp)][1:]
+    check(f'with mw_reclayout applied no record of a linked unit differs from mwccps2 in size / offsets (build-abi/recdiff_proposed.tsv)', not left, left[:5])
+rap = os.path.join(PORT, 'build-abi', 'recdiff_align_proposed.tsv')
+if os.path.exists(rap) and os.path.exists(rcl):
+    inv = {(q[0], q[1]) for q in rrows if q[2] == 'align' and q[3] == 'pointer-only' and rver.get((q[0], q[1])) == 'harmless'}
+    aleft = [tuple(l.split('\t')[:2]) for l in open(rap)][1:]
+    check(f'with mw_reclayout the only alignof differences left ({len(aleft)}) are invisible packing with a harmless verdict', set(aleft) <= inv, sorted(set(aleft) - inv)[:5])
+
+# 16. incoming stack-argument slots (docs/ABI_AUDIT.md section 15): audit plugin, binary scanner, mwret stack-arg pass
+r = subprocess.run([sys.executable, os.path.join(PORT, 'tests', 'audit', 'stackarg', 'run.py')]
+                   + (['--run'] if os.environ.get('STACKARG_RUN') else []), capture_output=True, text=True)
+check('stackarg test: emulated stack bytes == crtl->args.size, site bytes / call kinds, scanner sees unpatched stores, '
+      'the pass leaves none (STACKARG_RUN=1: flycast frame canaries)', r.returncode == 0 and 'stackarg test: 0 failures' in r.stdout,
+      '\n'.join(l for l in r.stdout.splitlines() if l.startswith('FAIL')) or r.stderr[-300:])
+sys.path.insert(0, os.path.join(PORT, 'tools', 'audit'))
+import stackarg_audit as SAA
+check('sh4_slots: int 5 / pair with r7 left / float 9 / aggregate / hidden return / double pairs',
+      SAA.sh4_slots('iiiii') == (4, [None] * 4 + [0]) and SAA.sh4_slots('iiil') == (8, [None] * 3 + [0])
+      and SAA.sh4_slots('iiili')[1] == [None, None, None, 0, None] and SAA.sh4_slots('f' * 9) == (4, [None] * 8 + [0])
+      and SAA.sh4_slots('iiiiW') == (8, [None] * 4 + [0]) and SAA.sh4_slots('Riiii') == (4, [None] * 4 + [0])
+      and SAA.sh4_slots('fdddd') == (8, [None] * 4 + [0]))
+sab = os.path.join(PORT, 'build-abi', 'stackarg')   # newest audited snapshot (bNN with writers.tsv), b11 at minimum
+snaps = sorted((int(d[1:]), d) for d in (os.listdir(sab) if os.path.isdir(sab) else []) if re.fullmatch(r'b\d+', d) and os.path.exists(os.path.join(sab, d, 'writers.tsv')))
+sad = os.path.join(sab, snaps[-1][1] if snaps else 'b11')
+swt = os.path.join(sad, 'writers.tsv')
+if os.path.exists(swt):   # frame corruption: a store into a slot the shortest caller did not reserve
+    wr = [l.rstrip('\n').split('\t') for l in open(swt)][1:]
+    bad = [r[:3] for r in wr if 'corrupt' in '\t'.join(r) or (len(r) > 2 and r[2] == 'translated')]
+    check(f'stack-slot writers ({os.path.basename(sad)}): no corrupt site, no translated writer (mips2c volatile stack params)', not bad, bad[:5])
+if os.path.exists(os.path.join(sad, 'emul.tsv')):
+    check('stackarg sweep: emulation == crtl->args.size for every swept definition', not open(os.path.join(sad, 'emul.tsv')).read().strip())
+a9 = os.path.join(sad, 'args9.tsv')
+if os.path.exists(a9):   # class B: decomp callees reading MW stack args 9+ (this / hidden result counted; variadic)
+    rows9 = [l.rstrip('\n').split('\t') for l in open(a9)][1:]
+    v9 = {r[1]: r[-1] for r in rows9}
+    check('class B: every decomp callee that reads MW stack args 9+ and has a translated caller is force_bin-routed '
+          f'(no ROUTE rows in {os.path.relpath(a9, PORT)})', not [r for r in rows9 if r[-1].startswith('ROUTE')],
+          [r[:2] + r[-1:] for r in rows9 if r[-1].startswith('ROUTE')][:5])
+    check('class B: the wide9 callees (0x289BA0, 0x395F70, 0x3D6660, 0x1F3180) are routed (a decomp row says routed; once '
+          'the build links them translated they have no row) and the variadic 0x15E530 reads no stack argument',
+          all(v9.get(a, 'routed').startswith('routed') for a in ('00289BA0', '00395F70', '003D6660', '001F3180'))
+          and v9.get('0015E530', '').startswith('safe: no read'), {a: v9.get(a) for a in ('00289BA0', '00395F70', '003D6660', '001F3180', '0015E530')})
+sst = os.path.join(sad, 'sites.tsv')
+if os.path.exists(sst):   # lost arguments: original caller set the register and the original callee reads it
+    lost = set()
+    for l in list(open(sst))[1:]:
+        q = l.rstrip('\n').split('\t')
+        if len(q) > 9 and any(f'{x}=set' in q[8] and f'{x}=mask' in q[9] for x in L.ARGI): lost.add(q[0])
+    fba = {int(x.split()[0], 16) for x in open(os.path.join(PORT, 'src', 'game', 'force_bin.txt')) if re.match(r'[0-9A-Fa-f]{8}\s', x)}
+    nms = L.load_names()
+    check('stack-slot reads past the passed bytes: every callee with a lost argument (MIPS caller set the register, MIPS '
+          'callee reads it) is force_bin-routed', all(L.addr_of(c, nms) in fba for c in lost), sorted(lost))
+svf = os.path.join(PORT, 'build-abi', 'stackarg', 'fix_writers.tsv')
+if os.path.exists(svf):
+    left = [l for l in open(svf) if l.strip() and not l.startswith('#')]
+    check('with the stack-arg pass no decomp accessor unit stores into an incoming slot (build-abi/stackarg/fix_writers.tsv)', not left, left[:5])
 
 print(f'{len(FAILS)} failures')
 sys.exit(1 if FAILS else 0)

@@ -5,6 +5,8 @@ DIAG   ?= 0
 # WATCH=0xADDR (dev): UBC operand-write watch on one longword, logs pc/pr/value (src/platform/dc_mips_rt.c)
 WATCH  ?=
 # ADXFTRACE=1 (dev): src/platform/cri_adxf_dc.c logs every file open/read (AFS id, size) -- maps HEAP_ALLOC buffers to entries
+# VU1PROF=1 (dev): -DDC_VU1_PROF on dc_vu1.c / dc_vu1_native.c / dc_mips_rt.c: per-program VU1 profile, "VU1PROF:" lines
+#   once per second from the watchdog thread (runs, native / handed-back batches, direct TA share, ns per GS vertex; docs/VU1.md)
 # GS->PVR backend v2 (src/pvr, docs/PVR.md) replaces src/platform/dc_gs_pvr.c (same API, dc_gs_pvr.h); its TA and
 # texture DMA use the shared queue of src/dma/dc_dma.c (already in SRCS below).
 SRCS    = $(filter-out src/platform/dc_gs_pvr.c $(if $(filter 1,$(DIAG)),,src/platform/dc_diag_cd.c),$(wildcard src/*.c src/platform/*.c src/mem/*.c)) \
@@ -31,7 +33,7 @@ TRACE  ?= 1
 ARGSP  ?= sel
 export MIPS2C_TRACE = $(TRACE)
 export MIPS2C_ARGSP = $(ARGSP)
-CONFIG_VARS = DIAG=$(DIAG) WATCH=$(WATCH) DBGRING=$(DBGRING) SQCHECK=$(SQCHECK) WDDUMP=$(WDDUMP) PAD=$(PAD) ASM_C=$(ASM_C) FPUDETECT=$(FPUDETECT) TRACE=$(TRACE) ARGSP=$(ARGSP) DEVHEAP=$(DEVHEAP) RELEASE=$(RELEASE) ADXFTRACE=$(ADXFTRACE) COLD=$(COLD)
+CONFIG_VARS = DIAG=$(DIAG) WATCH=$(WATCH) DBGRING=$(DBGRING) SQCHECK=$(SQCHECK) WDDUMP=$(WDDUMP) PAD=$(PAD) ASM_C=$(ASM_C) FPUDETECT=$(FPUDETECT) TRACE=$(TRACE) ARGSP=$(ARGSP) DEVHEAP=$(DEVHEAP) RELEASE=$(RELEASE) ADXFTRACE=$(ADXFTRACE) COLD=$(COLD) VU1PROF=$(VU1PROF)
 ifneq ($(MAKECMDGOALS),dist)   # make dist: only its inner make (release variables) writes the stamps
 $(shell mkdir -p build; echo '$(CONFIG_VARS)' | cmp -s - build/config.stamp || echo '$(CONFIG_VARS)' > build/config.stamp)
 endif
@@ -45,6 +47,7 @@ all: $(TARGET)
 PVRTEX ?= 1
 build/obj/pvr/%.o: KOS_CFLAGS += -Isrc/pvr -Isrc/platform $(if $(filter 1,$(PVRTEX)),,-DGS_PVR_DEV_CONVERT)
 
+build/obj/platform/dc_vu1.o build/obj/platform/dc_vu1_native.o build/obj/platform/dc_mips_rt.o: KOS_CFLAGS += $(if $(filter 1,$(VU1PROF)),-DDC_VU1_PROF)
 build/obj/%.o: src/%.c build/config.stamp
 	@mkdir -p $(dir $@)
 	kos-cc $(KOS_CFLAGS) -MMD -c $< -o $@
@@ -194,6 +197,13 @@ $(ST)/svrindex: $(ST)/extract $(A)/tools/pvrtex/svr_index.py $(A)/tools/convert_
 BTN = $(A)/tools/buttons
 $(ST)/buttons: $(ST)/svrindex $(BTN)/gen_buttons.py $(BTN)/prompts.csv $(BTN)/dcglyphs.py $(BTN)/svrio.py $(BTN)/fcofte.py $(BTN)/survey.py
 	$(PY) $(BTN)/gen_buttons.py $(A) && touch $@
+# Dreamcast memory-card wording (build time, docs/VMU.md "Dreamcast wording"): the caution/save/telop message tables
+# rewritten in copies (converted/vmutext/, keyed by original sha1; "VMU in Controller A, Expansion Socket N", sizes in
+# VMU blocks from src/vmu/vmu_card.h's capacity mapping), substituted by the plugin below. Its leaves are disjoint from
+# the buttons leaves (asserted against converted/buttons/map.csv, hence the dependency).
+VMT = $(A)/tools/vmutext
+$(ST)/vmutext: $(ST)/extract $(ST)/buttons $(VMT)/vmutext.py $(VMT)/wording.csv $(VMT)/glyphs.csv $(BTN)/fcofte.py $(BTN)/fcorender.py $(BTN)/svrio.py src/vmu/vmu_card.h
+	$(PY) $(VMT)/vmutext.py $(A) && touch $@
 # Build-time PVR textures (assets/tools/pvrtex/afs_plugin.py, docs/PVR.md "Native leaves"): every .svr leaf and every
 # SVR embedded in a .nep is stored in its PowerVR2-native form (PVN1: original GBIX/PVRT header, stub, native records);
 # src/pvr binds the game's uploads by source address, nothing is converted at runtime. Replaces the converted/tex .DT
@@ -201,11 +211,13 @@ $(ST)/buttons: $(ST)/svrindex $(BTN)/gen_buttons.py $(BTN)/prompts.csv $(BTN)/dc
 # textures, ~0.45 s each; seed it from build-pvr/pvrtex/vq to skip that).
 PVRTEX_OUT ?= $(A)/converted/pvrtex
 PVRTEX_DEPS = $(A)/tools/pvrtex/afs_plugin.py $(A)/tools/pvrtex/pvrtex.py $(A)/tools/pvrtex/pvrhash.c src/pvr/pvr_hash.h $(A)/tools/svr.py
-# Plugin chain (fixed order, not in AFS_FLAGS): pvrtex first, buttons LAST. The buttons plugin substitutes the DC prompt
-# leaf, then hands the substituted .svr to the pvrtex converter, so its PVN1 records and identity come from the
+# Plugin chain (fixed order, not in AFS_FLAGS): pvrtex first, vmutext just before buttons, buttons LAST. The buttons
+# plugin substitutes the DC prompt leaf, then hands the substituted .svr to the pvrtex converter (through vmutext,
+# which passes every leaf it does not reword unchanged), so its PVN1 records and identity come from the
 # substituted pixels; prompt textures are never VQ (pvrtex class 'btn'). .nep: pvrtex only; .fco: buttons only.
-# .dat SE banks: src/aica/tools/afs_plugin_aica.py (AICA ADPCM, docs/AICA.md).
-AFS_PLUGINS = --plugin $(A)/tools/pvrtex/afs_plugin.py --plugin src/aica/tools/afs_plugin_aica.py --plugin $(BTN)/afs_plugin.py
+# .dat SE banks: src/aica/tools/afs_plugin_aica.py (AICA ADPCM, docs/AICA.md). vmutext: memory-card message .fco/.fte
+# and their glyph-atlas .svr (handed on to pvrtex like a prompt .svr); buttons passes them through unchanged.
+AFS_PLUGINS = --plugin $(A)/tools/pvrtex/afs_plugin.py --plugin src/aica/tools/afs_plugin_aica.py --plugin $(VMT)/afs_plugin.py --plugin $(BTN)/afs_plugin.py
 # AFS_FLAGS: --jobs N parallel entry compression (output identical for any N; entries cached in converted/afs_cache,
 # converted leaves in converted/leaf_cache). --leaf-share writes DCZ2 entries (reader in src/platform/cri_adxf_dc.c).
 # Leaves are shared by their bytes AFTER the plugins (PVN1 / substituted prompts), so a prompt never shares with a PS2
@@ -217,9 +229,9 @@ AFS_FLAGS ?= --jobs 2 --encoder 7z --leaf-share 65536
 # pvrtex plugin (part of its cache tag); PVRTEX_OUT/ram_plan.txt reports what stays larger (PAL4 leaf overhead). Texture
 # plugins only (the AICA SE-bank plugin keeps every size); unplanned leaves use their own cache tag (warm VQ cache:
 # 177-235 s with 2 jobs, measured).
-$(ST)/ramplan: $(ST)/extract $(ST)/buttons $(BTN)/afs_plugin.py $(A)/tools/build_dc_afs.py $(A)/tools/pvrtex/ram_plan.py $(PVRTEX_DEPS)
-	PVRTEX_OUT=$(PVRTEX_OUT) $(PY) $(A)/tools/pvrtex/ram_plan.py $(A) --jobs 2 --plugin $(A)/tools/pvrtex/afs_plugin.py --plugin $(BTN)/afs_plugin.py && touch $@
-$(ST)/afs: $(ST)/extract $(ST)/buttons $(ST)/aica $(ST)/ramplan $(BTN)/afs_plugin.py $(A)/tools/build_dc_afs.py $(PVRTEX_DEPS) src/aica/tools/afs_plugin_aica.py
+$(ST)/ramplan: $(ST)/extract $(ST)/buttons $(ST)/vmutext $(BTN)/afs_plugin.py $(VMT)/afs_plugin.py $(A)/tools/build_dc_afs.py $(A)/tools/pvrtex/ram_plan.py $(PVRTEX_DEPS)
+	PVRTEX_OUT=$(PVRTEX_OUT) $(PY) $(A)/tools/pvrtex/ram_plan.py $(A) --jobs 2 --plugin $(A)/tools/pvrtex/afs_plugin.py --plugin $(VMT)/afs_plugin.py --plugin $(BTN)/afs_plugin.py && touch $@
+$(ST)/afs: $(ST)/extract $(ST)/buttons $(ST)/vmutext $(ST)/aica $(ST)/ramplan $(BTN)/afs_plugin.py $(VMT)/afs_plugin.py $(A)/tools/build_dc_afs.py $(PVRTEX_DEPS) src/aica/tools/afs_plugin_aica.py
 	@mkdir -p $(DISC)
 	PVRTEX_OUT=$(PVRTEX_OUT) $(PY) $(A)/tools/build_dc_afs.py $(A) $(DISC)/ONEPS2.AFS $(AFS_FLAGS) $(AFS_PLUGINS) && touch $@
 # AICA build-time audio conversion (no runtime decode): SE banks -> converted/aica/se (packed into ONEPS2.AFS by
@@ -245,14 +257,19 @@ build/psdata.bin: tools/make_psdata.py ../../orig/SLUS_218.46
 $(DISC)/PSDATA.BIN: build/psdata.bin tools/make_psdata.py
 	@mkdir -p $(DISC)
 	python3 tools/make_psdata.py --z $< $@   # DCZ1 on disc; build/psdata.bin stays raw (gamelink input)
+# PS2 memory-card icon (MAutoSave 0x4FD250 loads it through ADXF at init and keeps it as the vew.ico save data;
+# missing -> save state 0x4F9040 fails every save with -20 before any card call). Copied unchanged.
+$(DISC)/ICONS/ICON.ICO: $(GAME)/PS2ROOT/ICONS/ICON.ICO
+	@mkdir -p $(dir $@)
+	cp $< $@
 # MOVIES=1 only for the final build (after gameplay is confirmed at target frame rate). Development GDIs omit
 # PS2_MOV/ (user directive 2026-12-06); if the game crashes without them, stage dummy movie files instead.
 MOVIES ?= 0
 ifeq ($(MOVIES),1)
-ASSET_DEPS = $(ST)/afs $(ST)/audio $(ST)/movies $(ST)/movie_audio $(DISC)/PSDATA.BIN
+ASSET_DEPS = $(ST)/afs $(ST)/audio $(ST)/movies $(ST)/movie_audio $(DISC)/PSDATA.BIN $(DISC)/ICONS/ICON.ICO
 GDI_EXCL   =
 else
-ASSET_DEPS = $(ST)/afs $(ST)/audio $(DISC)/PSDATA.BIN
+ASSET_DEPS = $(ST)/afs $(ST)/audio $(DISC)/PSDATA.BIN $(DISC)/ICONS/ICON.ICO
 GDI_EXCL   = --exclude PS2_MOV
 endif
 assets: $(ASSET_DEPS)
@@ -288,7 +305,7 @@ input-padtest:
 # switch off), movies included, compact track 3 (no padding to the end of the high-density area), category size report,
 # whole-file content check, 700 MB cap (decimal, CD-R safe). Output build/dist/. Builds in build/ like a dev build: the
 # next dev build re-keys the TRACE-dependent mips2c objects (object-store hits once both sets were built).
-DIST_VARS = RELEASE=1 TRACE=0 MOVIES=1 DIAG=0 WATCH= DBGRING= SQCHECK= WDDUMP= PAD= FPUDETECT= DEVHEAP= ADXFTRACE=
+DIST_VARS = RELEASE=1 TRACE=0 MOVIES=1 DIAG=0 WATCH= DBGRING= SQCHECK= WDDUMP= PAD= FPUDETECT= DEVHEAP= ADXFTRACE= VU1PROF=
 dist:
 	$(MAKE) $(DIST_VARS) $(TARGET) assets
 	python3 tools/make_gdi.py $(TARGET) $(DISC) build/dist --layout compact

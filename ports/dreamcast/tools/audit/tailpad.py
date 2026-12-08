@@ -80,6 +80,9 @@ def norm_asm(s):
     return out
 
 
+TP_INS = re.compile(r' typedef char __attribute__\(\(aligned\(.*?\)\)\) __mw_tpt; __mw_tpt : 0; ')   # tailpad()'s insertion
+
+
 def measure(obj):
     import abi_sweep as W
     G = W.G
@@ -88,8 +91,10 @@ def measure(obj):
     gsrc = os.path.join(ABI, 'msrc', rel + ext)
     if ext == '.c' or not os.path.exists(gsrc): return obj, [], 'skip'
     txt = open(gsrc, errors='replace').read()
-    if '__mw_tpt' in txt: return obj, [], 'integrated'   # mw_tailpad.patch in gamelink: msrc is already rewritten
-    txt2, n = tailpad(txt)
+    if '__mw_tpt' in txt:   # mw_tailpad integrated in gamelink: msrc is rewritten; the baseline strips the inserted bit-fields
+        txt2 = txt; txt, n = TP_INS.subn('', txt); st = 'integrated'
+    else:
+        txt2, n = tailpad(txt); st = 'rewrites'
     if not n: return obj, [], 'none'
     d = os.path.join(ABI, 'tpsrc', rel); os.makedirs(d, exist_ok=True)
     res = []
@@ -111,7 +116,7 @@ def measure(obj):
         res.append(norm_asm(open(p + '.s').read()))
     a, b = res
     ch = sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k))
-    return obj, ch, f'rewrites {n}'
+    return obj, ch, f'{st} {n}'
 
 
 _FAM = {}

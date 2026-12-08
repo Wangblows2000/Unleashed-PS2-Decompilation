@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Add the SH-4 sampling profiler (src/prof/dc_prof.c) to an already linked game ELF, without relinking the game.
 
-usage: inject.py IN.elf OUT.elf [--hz 997] [--period 10000]
+usage: inject.py IN.elf OUT.elf [--hz 997] [--period 10000] [--frames N]
+(--frames N: a window every N rendered frames instead of every --period ms)
 
 KOS's arch_main() clears [__bss_start, end) and calls main(). The linker leaves an alignment gap between the end of
 .data/.got (__bss_start) and the start of the .bss section (2**14 aligned); nothing lives there. The profiler is
@@ -55,6 +56,7 @@ def main():
     src, dst = a[0], a[1]
     hz = int(a[a.index('--hz') + 1]) if '--hz' in a else 997
     period = int(a[a.index('--period') + 1]) if '--period' in a else 10000
+    frames = int(a[a.index('--frames') + 1]) if '--frames' in a else 0
     S = syms(src)
     sec = sections(src)
     bss_start = S['__bss_start'][0]
@@ -62,7 +64,7 @@ def main():
     base = (bss_start + 31) & ~31
     tmp = tempfile.mkdtemp(dir=os.path.dirname(os.path.abspath(dst)))
     obj = os.path.join(tmp, 'dc_prof_inj.o')
-    sh('kos-cc', '-Os', '-Wall', '-DDC_PROF_INJECT', '-DDC_PROF_HZ=%d' % hz, '-DDC_PROF_PERIOD=%d' % period,
+    sh('kos-cc', '-Os', '-Wall', '-DDC_PROF_INJECT', '-DDC_PROF_HZ=%d' % hz, '-DDC_PROF_PERIOD=%d' % period, '-DDC_PROF_FRAMES=%d' % frames,
        '-I' + os.path.join(PORT, 'src'), '-c', os.path.join(PORT, 'src/prof/dc_prof.c'), '-o', obj)
     # resolve the object's undefined symbols to IN.elf's addresses (absolute definitions; ld -R would also merge the
     # executable's e_flags and refuse the object)
@@ -111,8 +113,8 @@ def main():
     open(dst, 'wb').write(f)
     shutil.rmtree(tmp, ignore_errors=True)
     print('inject: %s -> %s: .prof %d bytes at %08x-%08x (gap to .bss %08x), main literal %d, __bss_start literal %d '
-          '(%08x -> %08x), %d Hz, %d ms windows' % (src, dst, n, base, base + n, bss_sec, nm, nb, bss_start, new_bss,
-                                                   hz, period))
+          '(%08x -> %08x), %d Hz, windows %s' % (src, dst, n, base, base + n, bss_sec, nm, nb, bss_start, new_bss,
+                                                   hz, '%d frames' % frames if frames else '%d ms' % period))
 
 
 if __name__ == '__main__':

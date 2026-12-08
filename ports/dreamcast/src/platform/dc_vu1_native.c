@@ -283,6 +283,9 @@ static int ta_direct(dc_vu1_t *v, uint32_t top, uint32_t n) {
     const ta_arg_t a = { &k, v->mem[top + 112].u, v->mem[top + 113].u, n };
     if (!dc_vu1_caller_fp(ta_run, (void *)&a)) return 0;
     dc_vu1_stats.xgkick++; dc_vu1_stats.ta_direct++;
+#if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
+    dc_vu1_prof_direct(n);
+#endif
     return 1;
 }
 #endif

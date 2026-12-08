@@ -31,7 +31,7 @@ import abi_link as L
 import bin2asm as B
 import mips2c as M
 ABI = L.ABI
-VERSION = '5'
+VERSION = '6'   # 6: f0 read in the delay slot of the next branch / call (class 3f)
 GPR = r'\b(v0|v1|a[0-3]|t[0-9]|s[0-8]|ra|sp|fp|gp|at|k[01])\b'
 STOREM = {'sb', 'sh', 'sw', 'sd', 'sq', 'swl', 'swr', 'sdl', 'sdr', 'swc1', 'sqc2', 'sdc1', 'cache', 'pref'}
 NOW = M.NOWRITE | STOREM | {'mtc1', 'ctc1', 'dmtc1', 'teq', 'tne', 'tge', 'tlt', 'jr', 'jalr', 'syscall'}
@@ -64,11 +64,18 @@ def f0_rw(mn, ops):
 
 def f0_read_lab(body, i):
     """f0 read after the call at body[i] before it is written: 1 = mips2c f0_read_after sees it, 2 = only past a
-    label (mips2c stops at labels: the callee f0 is dropped), 0 = not read. Branches stop the scan."""
+    label (mips2c stops at labels: the callee f0 is dropped), 3 = only in the delay slot of the next branch / call,
+    which runs before that branch takes effect (`jal X; nop; jal Y; mov.s $f12, $f0`: mips2c before b15 stopped at the
+    branch), 0 = not read. The next branch ends the scan after its delay slot."""
     seen_lab = False
-    for kind, mn, ops in body[i + 2:i + 40]:
+    for j in range(i + 2, min(len(body), i + 40)):
+        kind, mn, ops = body[j]
         if kind == 'label': seen_lab = True; continue
-        if kind != 'ins' or mn in M.BRANCH: return 0
+        if kind != 'ins': return 0
+        if mn in M.BRANCH:
+            d = j + 1
+            while d < len(body) and body[d][0] == 'label': d += 1
+            return 3 if (d < len(body) and body[d][0] == 'ins' and body[d][1] not in M.BRANCH and f0_rw(body[d][1], body[d][2])[0]) else 0
         r, w = f0_rw(mn, ops)
         if r: return 2 if seen_lab else 1
         if w: return 0
@@ -410,6 +417,11 @@ def main():
                 'f0 read after the call only past a label' + (' (jump-table function: mips2c labels every instruction)' if lost[0][8] else '')
                 + ': mips2c f0_read_after stops at labels, the callee f0 is dropped and a stale f0 is read',
                 'mips2c f0_read_after passes labels', 'fixed by patch')
+        dsl = [s_ for s_ in ss if kd == 'jal' and s_[3] == 3]
+        if dsl:   # mips2c b15 f0_read_after reads the next delay slot (f0_use); before, the call was typed u32 (stale f0)
+            add('3f', F, 'translated', x, 'reads fr0 in a later delay slot', f'{fx[0]}:{fx[1] if fx[0] != "bin" else tret(x)}', len(dsl),
+                'f0 read only in the delay slot of the next branch / call (runs before it): mips2c typed the call u32',
+                'mips2c f0_read_after reads the delay slot (b15)', 'fixed by patch' if hasattr(M, 'f0_use') else 'open')
         if 'fpass' in reads and F_now:
             add('3d', F, 'translated:f32', x, 'returns the callee f0', f'{fx[0]}:{fx[1]}', len(ss),
                 'jal/j X then jr ra with f0 intact in an f32 translation: mips2c never assigns f0 from the call',

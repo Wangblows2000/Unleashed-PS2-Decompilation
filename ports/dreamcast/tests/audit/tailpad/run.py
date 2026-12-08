@@ -136,7 +136,11 @@ def main():
         # real unit: families/boost_shared_ptr_new.cpp instance 0 (generated text from layout_sweep)
         ms = os.path.join(ABI, 'msrc', 'families', 'boost_shared_ptr_new.cpp.0.cpp')
         if os.path.exists(ms):
-            txt = open(ms, errors='replace').read(); txt2, n2 = GP.tailpad(txt)
+            txt = open(ms, errors='replace').read()
+            if '__mw_tpt' in txt:   # gamelink already rewrites (integrated): baseline = the text without the inserted bit-fields
+                txi = txt; txt = T.TP_INS.sub('', txt)
+                check('integrated gamelink text == tailpad(text without the inserted bit-fields) (boost_shared_ptr_new #0)', GP.tailpad(txt)[0] == txi)
+            txt2, n2 = GP.tailpad(txt)
             def comp(t, name):
                 p = os.path.join(td, name + '.cpp'); open(p, 'w').write(t)
                 cmd = [G.CXX] + ['-S' if f == '-c' else f for f in G.FLAGS] + ['-fpcc-struct-return', '-fplugin=' + G.MWRET] + G.DECOMP_FLAGS \

@@ -1,8 +1,9 @@
 /* ADC equivalence test for the GS -> PVR backend (src/pvr): random triangle strips with random ADC patterns (single
  * ADC vertices, runs, ADC among a strip's first vertices), every fast-path register layout (untextured, STQ, STQ + FOG,
- * UV, XYZF2, a generic layout), strips continued across GIF tags, GIF packets cut at random quadwords, state changes
- * while a strip restart is pending. Per frame the TA lists (OP / PT / TR, every 32-byte entry in list order) are hashed
- * before the flip and printed as "PVRADC: frame ...". Every build must print the same lines:
+ * UV, XYZF2, untextured with ST registers, a generic layout), strips continued across GIF tags, GIF packets cut at
+ * random quadwords, state changes while a strip restart is pending. Per frame the TA lists (OP / PT / TR, every
+ * 32-byte entry in list order) are hashed before the flip and printed as "PVRADC: frame ...". Every build must print
+ * the same lines:
  *   pvrtest_adc.elf       release vertex paths (fast path on)
  *   pvrtest_adc_ref.elf   GS_PVR_FAST=0: generic path only (vertex_kick), the reference
  *   pvrtest_adc_c8.elf    fast path with 8-entry pool chunks (room ends inside strips and restart prefixes)
@@ -83,6 +84,9 @@ static const struct { uint64_t regs; int nreg, tme, fst; } lay[] = {
     { 0x531, 3, 1, 1 },     /* RGBAQ, UV, XYZ2 */
     { 0x5A12, 4, 1, 0 },    /* ST, RGBAQ, FOG, XYZ2 */
     { 0x4A13, 4, 1, 1 },    /* UV, RGBAQ, FOG, XYZF2: generic layout function */
+    { 0x412, 3, 0, 0 },     /* ST, RGBAQ, XYZF2 untextured (TME 0: mode 0 with ST registers, the VU1 mesh layout) */
+    { 0x521, 3, 0, 0 },     /* RGBAQ, ST, XYZ2 untextured */
+    { 0x5A12, 4, 0, 0 },    /* ST, RGBAQ, FOG, XYZ2 untextured (generic layout function) */
 };
 #define NLAY (sizeof lay / sizeof lay[0])
 static uint64_t fbits(float f) { uint32_t u; memcpy(&u, &f, 4); return u; }
