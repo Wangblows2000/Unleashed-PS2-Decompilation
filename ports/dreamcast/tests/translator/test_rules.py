@@ -77,6 +77,31 @@ if CXX:
             return '__builtin_unreachable' in open(o + '.t').read()
         check('baseline: GCC marks the missing-return path unreachable', unreachable([]))
         check('DECOMP_FLAGS: missing-return path kept (no __builtin_unreachable)', not unreachable(gamelink.DECOMP_FLAGS))
+        # same-named inline function with different bodies in two TUs: must stay TU-local (not weak/COMDAT-merged)
+        for nm_, body in (('a', 'struct I { int p[10]; int f; }; extern "C" I X; inline I* inst() { return &X; } extern "C" int fa() { return inst()->f; }'),
+                          ('b', 'struct I { int p[12]; int f; }; extern "C" I Y; inline I* inst() { return &Y; } extern "C" int fb() { return inst()->f; }')):
+            open(os.path.join(tmp, nm_ + '.cpp'), 'w').write(body)
+            subprocess.run([CXX, '-Os', '-m4-single', '-ml', '-w', '-fno-inline'] + gamelink.DECOMP_FLAGS + ['-c', nm_ + '.cpp', '-o', nm_ + '.o'], check=True, cwd=tmp)
+        syms = subprocess.run([CXX.replace('g++', 'nm'), 'a.o', 'b.o'], capture_output=True, text=True, cwd=tmp).stdout
+        check('DECOMP_FLAGS: inline helpers are TU-local (no weak inst() to merge)', ' t __Z4instv' in syms and ' W __Z4instv' not in syms, syms)
+        # link fixups: owner's inline own-address export becomes global, non-owner copy stays local; duplicate GCC
+        # vtables of a virtual-base class stay global in the first object only
+        vb = 'struct B { int b; }; struct D : virtual B { int d; D(); }; D::D() {} '
+        for nm_, body in (('own', 'extern "C" inline int func_00123450(int x) { return x + 1; } void* ref = (void*)&func_00123450; ' + vb),
+                          ('non', 'extern "C" inline int func_00123450(int x) { return x + 2; } void* ref2 = (void*)&func_00123450; ' + vb.replace('D::D() {}', 'D* mk() { return new D; }')),
+                          ('use', 'extern "C" int func_00123450(int); int use(int v) { return func_00123450(v); }')):
+            open(os.path.join(tmp, nm_ + '.cpp'), 'w').write(body)
+            subprocess.run([CXX, '-Os', '-m4-single', '-ml', '-w'] + gamelink.DECOMP_FLAGS + ['-c', nm_ + '.cpp', '-o', nm_ + '.o'], check=True, cwd=tmp)
+        objs = [os.path.join(tmp, x + '.o') for x in ('non', 'own', 'use')]
+        defined = set().union(*(gamelink.nm(o, '--defined-only') for o in objs)); undef = set().union(*(gamelink.nm(o, '-u') for o in objs))
+        check('fno-weak: local copies are not counted as definitions', 'func_00123450' not in defined and 'func_00123450' in undef)
+        gamelink.fno_weak_fixup(objs, {0x123450: objs[1]}, {}, defined, undef)
+        tys = {o: {n: t for t, n in gamelink.nm_all(o)} for o in objs}
+        check('fno-weak: address owner copy exported', tys[objs[1]].get('_func_00123450') == 'T' and tys[objs[0]].get('_func_00123450') == 't', tys)
+        zt = [o for o in objs if tys[o].get('__ZTV1D') == 'R']
+        check('fno-weak: one global GCC vtable copy', len(zt) == 1 and tys[objs[1]].get('__ZTV1D') == 'r', tys)
+        r = subprocess.run([CXX.replace('g++', 'ld'), '-EL', '-r', '-o', os.path.join(tmp, 'all.o')] + objs, capture_output=True, text=True)
+        check('fno-weak: objects link without multiple definitions', r.returncode == 0, r.stderr)
     finally:
         shutil.rmtree(tmp)
 else:
@@ -120,6 +145,11 @@ if os.path.exists(mw_vtables.CDIR) and os.path.exists(FAM):
     _, rows = mw_vtables.one((FAM, 1, blk[1]))
     check('mw_vtables: instance 1 resolves __vt__10C_0084A660 = 0x84A660 at 0xEA120',
           rows is not None and ('__vt__10C_0084A660', 0x84A660) in [(r[0], r[1]) for r in rows] and all(r[3] == 0xEA120 for r in rows), rows)
+    # vtable shape filter: {RTTI in data window, -(vptr offset)}; mispaired relocations of non-matching units rejected
+    check('mw_vtables: shape accepts 0x84A2C0 (CVector), 0x859A70 (vptr at +0x20)', mw_vtables.valid_vtable(0x84A2C0) and mw_vtables.valid_vtable(0x859A70))
+    check('mw_vtables: shape rejects 0x50000 / 0xC00034 (outside the data image)', not mw_vtables.valid_vtable(0x50000) and not mw_vtables.valid_vtable(0xC00034))
+    vrows = dict(l.strip().split(',') for l in open(os.path.join(PORT, 'src', 'game', 'mw_vtables.csv')) if not l.startswith('class'))
+    check('mw_vtables.csv: no CONFLICT rows, CVector = 0x0084A2C0', 'CONFLICT' not in vrows.values() and vrows.get('__vt__7CVector') == '0x0084A2C0')
 else:
     print('skip mw_vtables test (no MW compiler / decomp tree)')
 

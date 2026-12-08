@@ -5,7 +5,15 @@
 # the shipped target is the stock 16 MiB Dreamcast, see docs/MEMORY_HEAPS.md)
 F=${FLYCAST_DIR:-$HOME/Downloads/saturncast-linux-x64/flycast}
 O=${OUT:-build/run}; rm -rf "$O"; mkdir -p "$O/system/dc"
-FLYCAST_SERIAL_CONSOLE=1 timeout ${TMO:-120} "$F/flycast-headless" --core "$F/flycast_libretro.so" --content "$1" \
+# at most FLYCAST_SLOTS (default 2) emulators machine-wide; each capped at 1400 MiB (tools/memguard.sh)
+L=${XDG_RUNTIME_DIR:-/tmp}/dcport-flycast; n=0; slot=
+while [ -z "$slot" ]; do
+  for i in $(seq 0 $(( ${FLYCAST_SLOTS:-2} - 1 ))); do
+    exec 9>"$L.$i"; if flock -n 9; then slot=$i; break; fi; exec 9>&-
+  done
+  [ -z "$slot" ] && { [ $n = 0 ] && echo "run_flycast: waiting for a free emulator slot" >&2; n=1; sleep 2; }
+done
+FLYCAST_SERIAL_CONSOLE=1 timeout ${TMO:-120} "$(dirname "$0")/memguard.sh" ${FLYCAST_MEM:-1400} "$F/flycast-headless" --core "$F/flycast_libretro.so" --content "$1" \
   --out "$O" --system "$O/system" --fields "${2:-600}" --wall-limit ${WALL:-100} --png-every 300 \
   --until-serial "${3:-UNLEASHED-DC: exit}" --opt reicast_hle_bios=enabled --opt reicast_threaded_rendering=disabled --opt reicast_emulate_framebuffer=enabled \
   --opt reicast_internal_resolution=640x480 \

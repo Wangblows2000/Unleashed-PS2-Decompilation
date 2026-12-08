@@ -1,0 +1,16 @@
+# Workstream register (lead-maintained; checked at every coordination step)
+
+Rules for agents: `docs/AGENT_RULES.md`. Lead = integration owner (translator/linker/Makefile/runtime core, root-cause
+debugging, commits). Game snapshot for agents: `build-snap/` (`SNAPSHOT.txt` says which build).
+
+| Stream | Agent | Exclusive ownership | Current task | Last verified result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| Root cause / ABI fixes, integration | lead | translator/linker/build core, dc_mips_rt.c, dc_psmem.c, docs ledgers | TMainTask root[0] = 0xC: weak inline `inst()` merged across TUs -> `-fno-weak` for decomp (full rebuild running) | vtable family-instance fix: dispose fault gone (boot reaches task loop) | - | boot the -fno-weak build; continue fault chain to first GS frame |
+| PowerVR2 native rendering | pvr | src/pvr/**, tests/pvr/**, docs/PVR.md, build-pvr/ | direct TA submission, render-to-texture, depth calibration, VRAM budget; standalone test ELF | (started 2026-12-07) | game draws no GS frame yet (standalone verification) | integrate its interface into dc_gs_pvr.c |
+| AICA audio + streaming | aica | dc_rna.c, dc_rpc_sound.c, dc_adx.c, src/aica/**, tests/aica/**, docs/AICA.md, docs/AUDIO_PS2RNA.md, build-aica/ | SNDF/SFSV/libsd/DTX -> AICA voices, sound-RAM manager, ADX strategy (measured) | - | - | - |
+| VMU saves + Maple, then controller UI | vmu | dc_rpc_mc.c, dc_rpc_pad.c, dc_pad.c (read-only now), src/vmu/**, tests/vmu/**, docs/VMU.md, assets/tools/buttons/**, tests/buttons/**, docs/BUTTONS.md, build-vmu/, build-buttons/ | Dreamcast button prompts: locate PS2 glyphs/strings in assets, build-time DC replacements | VMU (2026-12-07): mcserv over VMU, A/B atomic, LZ, kill-sweep 0 lost, 2 VMUs, hot-plug; lead re-ran host tests: ALL PASS | tests/vmu/integration.patch (deferred NOWAIT RPC) not yet game-tested | lead: apply patch after current boot check, game save test |
+| DMA / memory / cache | dma | dc_ps2hw.c, src/dma/**, tests/dma/**, docs/DMA.md, build-dma/ | transfer audit + benchmark matrix, src/dma API, convert measured hot transfers | - | - | - |
+| GD-ROM async I/O + loading | gdrom | dc_disc.c, cri_adxf_dc.c, dc_rpc_cdvd.c, dc_rpc_iop.c, dc_inflate.c, src/gdrom/**, tests/gdrom/**, docs/GDROM.md, build-gdrom/ | async reads, read-ahead, decompression overlap, ADXF Nw semantics, load-time measurements | - | - | - |
+| SH-4 hot paths / translated code | sh4 (asm_c agent, reused) | src/game/asm_c/**, tests/asm_c/**, src/prof/**, tools/prof/**, docs/SH4_PERF.md, build-sh4/ | sampling profiler, hot-function ranking, optimise top translated hot paths | asm_c differential harness: 0 mismatches incl. aliasing (3m50s) | - | - |
+| ABI audit (static) | abi | tools/audit/**, tests/audit/**, docs/ABI_AUDIT.md | machine-checked lists of remaining ABI mismatch classes + proposed translator patches with tests | - | - | - |
+| Build pipeline + assets | build | assets/tools/**, assets/README.md, tools/make_gdi.py, tools/validate_gdi.py, tools/make_psdata.py, docs/BUILD_PERF.md, build-assets/ | stage timings, incremental GDI packaging, size plan < 700 MB, native-format asset conversion | incremental game build 19 s (platform change), 2m35s (vtable CSV change) | - | - |

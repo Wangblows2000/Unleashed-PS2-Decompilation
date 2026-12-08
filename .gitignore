@@ -33,6 +33,7 @@ __pycache__/
 /ports/dreamcast/assets/extracted/
 /ports/dreamcast/assets/converted/
 /ports/dreamcast/build/
+/ports/dreamcast/build-*/
 *.elf
 *.cdi
 *.gdi

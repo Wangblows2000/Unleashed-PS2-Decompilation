@@ -33,27 +33,38 @@ argmask.txt re-translates every asm unit (~60 s) but recompiles only units whose
   Compile flags for decomp units are part of rewrite.stamp (flag change re-keys units; content key has the command).
   8. MW destructors with class-specific delete (Havok pools etc., 53) -> original translated from the binary (gamelink custom_delete);
   9. constant trackers decode the written GPR (mips_dest), SQRegFunction record arrays and game-range fn-pointer tables linked.
-  CURRENT fault: pc 0x40000032 pr 0x3F800000 — a 4x4 identity matrix (64 B) written over a saved-PR slot (phys 0x0DFFF840 at
-  depth of the fault); writers in the trace: func_005182E0 (matrix copy) / func_00520CF0 (rotation build), dest = caller's a0.
-  Find the caller via the write-guard core (FLYCAST_WGUARD= FLYCAST_WWATCH=0dfff840, OUT=build/runwg, TMO/WALL overrides).
+  10. 16-byte alignment of aggregate locals (mwret.cc mw_align) -> identity matrix over a saved PR (pc 0x40000032);
+  11. mw_vtables.py preprocessed only instance 0 of family files: 449 vtables missing, derived vptr stores not inserted
+      (sp_counted_impl_p ctor 0xEA120 left the abstract base vtable -> null dispose); per-instance compile + shape filter
+      (RTTI in data window, word1 = -vptr offset) -> 1,866 classes, 0 conflicts;
+  12. weak/COMDAT linkage merged same-named inline helpers across decomp TUs (8 different inline `inst()` singletons:
+      0xD8640 wrote its mode id 0xC into TMainTask root[0] 0x877148 -> task walk 0xE48A0 ran through low memory)
+      -> DECOMP_FLAGS += -fno-weak (66 multiply-defined weak symbols become TU-local).
+  CURRENT (2026-12-08): -fno-weak build links (gamelink: own-address inline exports globalized, duplicate GCC vtables localized, local syms no longer count as definitions) and boots past original main. Static check: D8640 now uses its TU-local inst() -> 0x874500 (root[0]=0xC store gone). Runtime check BLOCKED: main hangs in the GD-ROM agent's uncommitted async ADXF open (wait_open -> dc_disc_wait from func_006A1D38); agent assigned to fix. Laptop froze 2026-12-07 from swap thrash: all heavy jobs now run through tools/memguard.sh (dcport.slice cap), 2 emulators max.
+  Diagnostics: computed calls to SH-4 return addresses / bad addresses -> stub reports object, vtables (+0, +0x1C) and the
+  TMainTask task tree (dc_mips_rt.c). Write-watch: write-guard core FLYCAST_WWATCH=<phys>; PS2 data window phys =
+  0x0CF00000 + (addr - 0x600000); heap page i (addr >= 0xA00000) = 0x0D300000 + (i-1) MiB (page 0 = 0x0CF00000).
+  The in-game WATCH= build (UBC / read-only page) does NOT work in flycast (neither is emulated).
 - Flycast always runs with full framebuffer emulation (run_flycast.sh; benchmark-accurate).
-- Focused rule tests: `python3 tests/translator/test_rules.py` (mips_dest, fold_addr, missing return, custom delete).
-- mwabi output cached per unit (source + mwabi.py + VTCSV); flag/stamp changes no longer re-run mwabi.
-- `src/game/asm_c/` (6 Squirrel functions, host differential tests `tests/asm_c/run.sh`) is linked by default; `NO_ASM_C=1`
-  builds without it (A/B: identical boot behaviour through attract-mode script setup).
+- Focused rule tests: `python3 tests/translator/test_rules.py` (mips_dest, fold_addr, missing return, -fno-weak, alignment,
+  custom delete, family vtables + shape filter, vtable slice cache).
+- mwabi output cached per unit (source + mwabi.py + the unit's vtable-row slice, `<out>.vtkey`): a CSV change re-runs mwabi
+  only where the unit's classes changed.
+- `src/game/asm_c/` (6 Squirrel functions, host differential tests `tests/asm_c/run.sh`: 0 mismatches) is opt-in (`ASM_C=1`);
+  build variables are stamped (build/config.stamp) so changing them reruns what they affect.
 - SQCHECK=1 diagnostics (dc_sqcheck.c): table invariants, SquirrelPlus.Run nesting (0x30A0C0/0x30A2B0), script error text
   (_sqerrorhandler_ 0x308580 wrapper). Stack overflow report prints a code-address scan of the stack (dc_stackguard.c).
 - docs/COMPATIBILITY.md has rows for all of the above.
 
 ## Next actions
-1. Boot the plugin rebuild; continue fault-by-fault to the first GS frame (dc_gs_pvr, `build/run/last.png`).
-2. Deterministic link order: sort set iterations in gamelink's closure walk (`nm(obj,'-u')` loop, `obj_words` intersection);
-   then validate an incremental build against a clean build (objs.list + ELF hash).
-3. Indirect translated calls to wide-argument functions still truncate (jalr path in mips2c.call); 232 pass-through sites
-   without an owner address (tools/passthru_scan.py).
-4. Demand-paged game code for stock 16 MiB (MMU ITLB miss handler, code pages from disc).
-5. Audio: ADXT on native ADXF (CRI-internal ADXF entries 0x6A2E88, 0x6A14C0, 0x6A2778, 0x6A30C0, 0x6A34F8, 0x6A0048/0x6A0010, 0x6A1824).
-6. Overlays via tools/overlays.py once stages load; VU1 microcode wiring (docs/VU1.md).
+0. Parallel workstreams: docs/WORKSTREAMS.md (register; agents' ownership, task, result, next action), rules for agents
+   docs/AGENT_RULES.md, performance ledger docs/PERF.md. Refresh build-snap/ (gdi + elf + SNAPSHOT.txt) after verified
+   builds; integrate agents' patches (src/<area>/integration.patch) and reassign them when they finish.
+1. Boot the -fno-weak build; continue fault-by-fault to the first GS frame (dc_gs_pvr, `build/run/last.png`).
+2. ABI classes still open (ABI agent quantifies): pass-through args lost by decomp/family signatures (e.g. w3_call1_return_arg
+   0xE9C00 forwards a1), indirect jalr calls to wide-arg functions, decomp D_ data definitions shadowing original data.
+3. Demand-paged game code for stock 16 MiB (MMU ITLB miss handler, code pages from disc).
+4. Overlays via tools/overlays.py once stages load; VU1 microcode wiring (docs/VU1.md).
 
 ## Rebuild data (from `assets/`)
 ```

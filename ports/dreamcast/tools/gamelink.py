@@ -20,7 +20,9 @@ MWRET = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build', 
 XARGS_H = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'game', 'include', 'xargs.h')
 COMMON_WRAP = os.path.join(PORT, 'src', 'game', 'include', 'common.h')
 XARGS_NAMES = re.findall(r'^#define (func_[0-9A-F]{8}) ', open(XARGS_H).read(), re.M)
-DECOMP_FLAGS = ['-fsanitize=unreachable', '-fsanitize-trap=unreachable']   # decomp units only (see compile()); in rewrite.stamp
+DECOMP_FLAGS = ['-fsanitize=unreachable', '-fsanitize-trap=unreachable', '-fno-weak']   # -fno-weak: decomp TUs redeclare same-named inline helpers/classes with file-specific bodies and
+# layouts (e.g. 8 different inline inst() singletons); weak/COMDAT linkage merged them across files (0xD8640 wrote a mode id
+# into the TMainTask root list). Each TU keeps its own copy, as MW inlined them per function.   # decomp units only (see compile()); in rewrite.stamp
 FLAGS = ['-c', '-Os', '-fno-optimize-sibling-calls', '-fno-exceptions', '-fno-rtti', '-fno-strict-aliasing', '-w',
          '-I' + os.path.dirname(COMMON_WRAP), '-I' + os.path.join(REPO, 'include')]
 # raw 64-bit types in decomp sources -> the 8-byte-aligned typedefs (struct layout = MW PS2 EABI; see COMMON_WRAP)
@@ -335,9 +337,39 @@ def nm_save():
 def tsyms(obj):
     return {n[1:] for t, n in nm_all(obj) if t == 'T'}
 
-def nm(obj, flag):   # '--defined-only' or '-u' (undefined incl. weak undefined); SH ELF: leading '_'
+def nm(obj, flag):   # '--defined-only' (GLOBAL definitions) or '-u' (undefined incl. weak undefined); SH ELF: leading '_'
+    # local symbols (lowercase nm types: static functions, -fno-weak inline copies) satisfy no other object's reference
     und = flag == '-u'
-    return {n[1:] for t, n in nm_all(obj) if (t == 'U') == und and n.startswith('_')}
+    return {n[1:] for t, n in nm_all(obj) if (t == 'U') == und and (und or t.isupper()) and n.startswith('_')}
+
+def lsyms(obj):   # local text definitions
+    return {n[1:] for t, n in nm_all(obj) if t == 't' and n.startswith('_')}
+
+ZT_RE = re.compile(r'^_?_ZT[VTCIS]')
+def fno_weak_fixup(objs, owner_obj, names, defined, undef):
+    """-fno-weak link fixups (docs/COMPATIBILITY.md 'inline helpers'): (1) a function referenced by another object
+    but defined only as a local -fno-weak inline copy gets that copy exported: the address owner's copy if linked,
+    else the first in link order (the copy the weak linker used to pick); (2) GCC vtables/VTTs/typeinfo (virtual
+    bases keep GCC vtables) are emitted strong in every TU: the first stays global, later identical copies go local."""
+    g = set(defined); seen_zt = set(); loc_of = {}; zt_fix = {}
+    for o in objs:
+        for t, n in nm_all(o):
+            if t == 't' and n.startswith('_'): loc_of.setdefault(n[1:], []).append(o)
+            elif t in 'RDB' and ZT_RE.match(n):
+                if n in seen_zt: zt_fix.setdefault(o, []).append(n)
+                else: seen_zt.add(n)
+    glob = {}
+    for u in sorted(undef - g):
+        if u not in loc_of: continue
+        a = addr_of(u, names); o = owner_obj.get(a) if a is not None else None
+        o = o if o in loc_of[u] else loc_of[u][0]
+        glob.setdefault(o, []).append(u); defined.add(u)
+        if o is not owner_obj.get(a): stat_add('fno-weak: non-owner local copy exported')
+    for o in sorted(set(glob) | set(zt_fix)):
+        subprocess.run(['sh-elf-objcopy'] + [f'--globalize-symbol=_{x}' for x in glob.get(o, ())]
+                       + [f'--localize-symbol={x}' for x in zt_fix.get(o, ())] + [o], check=True)
+    print(f'fno-weak fixups: {sum(map(len, glob.values()))} local copies exported, '
+          f'{sum(map(len, zt_fix.values()))} duplicate GCC vtable/VTT/typeinfo copies localized')
 
 HW_T = {'u8': 8, 's8': 8, 'u16': 16, 's16': 16, 'u32': 32, 's32': 32, 'int': 32, 'unsigned int': 32, 'unsigned': 32,
         'u64': 64, 's64': 64, 'long long': 64, 'unsigned long long': 64}
@@ -597,7 +629,7 @@ def main(roots):
         open(kf, 'w').write(key)
     os.environ['MIPS2C_MASKS'] = ARGMASK
     vtabs = vtable_slots(img, inv); vt_done = set(); inv_sorted = sorted(inv); mvt_cache = {}; scanned = set()
-    want = list(roots); seen = set(); objs = []; addr_sym = {}; done_src = set(); defined = set(); undef = set(); fails = []; aliases = {}; mwref = {}; defmw = {}
+    want = list(roots); seen = set(); objs = []; addr_sym = {}; done_src = set(); defined = set(); undef = set(); fails = []; aliases = {}; mwref = {}; defmw = {}; owner_obj = {}
     # Parallel build: the closure walk below stays serial (deterministic link order and duplicate handling);
     # a pool compiles the units of pending symbols ahead of it. Each unit is built once (futures keyed by unit).
     from concurrent.futures import ThreadPoolExecutor
@@ -695,6 +727,11 @@ def main(roots):
                 path, inst = gen_path(a), None; done_src.add((path, inst))
                 obj, err = unit(path, inst, a).result()
             if not obj: fails.append((s, os.path.relpath(path, REPO), err)); failed_now = True; continue
+            # -fno-weak (DECOMP_FLAGS): an inline definition of the unit's OWN function is emitted as a local copy.
+            # The owner unit's copy is the canonical definition -> export it (idempotent on cached objects).
+            own = sorted(x for x in lsyms(obj) if x == s or addr_of(x, names) == a)
+            if own: subprocess.run(['sh-elf-objcopy'] + [f'--globalize-symbol=_{x}' for x in own] + [obj]); stat_add('fno-weak: own export globalized')
+            owner_obj.setdefault(a, obj)
             dd = nm(obj, '--defined-only')
             dup = sorted(x for x in (dd & defined) & tsyms(obj) if not x.startswith('_Z'))
             if dup:   # same function also defined by an earlier unit (family copy / bin2asm): first one wins
@@ -795,6 +832,7 @@ def main(roots):
             for w, sl in mips_vtables(elf, inv_sorted, img, a, mvt_cache):   # same, from the original code's constants
                 if w not in vt_done: vt_done.add(w); want += [f'func_{x:08X}' for x in sl]
     print(f'custom-delete MW destructors translated from the binary: {len(custom_del)}')
+    fno_weak_fixup(objs, owner_obj, names, defined, undef)
     undef |= {r for r in roots if r.startswith('func_')}   # unresolved roots get trap stubs (and fnptr patches)
     undef -= defined
     wrappers = []   # MW destructors take (this, short flag): flag>0 -> operator delete (docs/COMPATIBILITY.md)

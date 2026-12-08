@@ -20,6 +20,14 @@ BASE, FOFF = 0x000D0000, 0x200
 def orig_word(addr):
     return struct.unpack_from('<I', ELF, FOFF + addr - BASE)[0]
 
+DATA_LO, DATA_HI = 0x006FF200, 0x009A6980   # original data image (tools/make_psdata.py window; text ends 0x6FF1E0)
+def valid_vtable(a):
+    """MW vtable shape in the original image: 4-aligned inside the data window, {RTTI pointer (data window),
+    -(vptr offset in the object) (0, or e.g. 0xFFFFFFE0 for a vptr at +0x20), slots...}"""
+    if a & 3 or not (DATA_LO <= a < DATA_HI - 8) or FOFF + a - BASE + 8 > len(ELF): return False
+    rtti, adj = orig_word(a), orig_word(a + 4)
+    return DATA_LO <= rtti < DATA_HI and (adj == 0 or (adj >= 0xFFFFF000 and not adj & 3))
+
 def compile_mw(path, inst=None):
     """inst: family instance k (files with `#if FAMILY_INSTANCE == k` blocks compile one instance per translation unit,
     as tools/scripts/match_family.py does; without the define only instance 0 is seen by the preprocessor)."""
@@ -94,7 +102,9 @@ def one(job):
                 hv = his[(sym, (w >> 21) & 31)]
                 sx = lambda v: (v & 0xFFFF) - 0x10000 if v & 0x8000 else v & 0xFFFF
                 val_o = hv[0] + sx(w); add = hv[1] + sx(cw)
-                rows.append((sym, (val_o - add) & 0xFFFFFFFF, os.path.relpath(path, REPO), addr))
+                va = (val_o - add) & 0xFFFFFFFF
+                if not valid_vtable(va): continue   # mispaired relocation in a non-matching unit (reported in rejects)
+                rows.append((sym, va, os.path.relpath(path, REPO), addr))
     return path, rows
 
 def main():
