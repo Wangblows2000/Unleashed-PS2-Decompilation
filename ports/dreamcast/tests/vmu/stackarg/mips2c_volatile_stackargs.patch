@@ -1,0 +1,37 @@
+--- a/tools/mips2c.py	2026-12-08 08:57:10.984893740 +0000
++++ b/tools/mips2c.py	2026-12-08 08:57:18.041005074 +0000
+@@ -842,7 +842,13 @@
+     qs = ''.join(f' u64 q_{q} = 0;' for q in sorted(used_q) if q != 'zero')
+     ni, nf = (MASKS[name][0], MASKS[name][1]) if name in MASKS else (8, 8)
+     sl = gcc_slots(ARGI[:ni], WIDE.get(name, ()))
+-    params = ', '.join([{'one': f'u32 {r}_', 'lo': f'u32 {r}_lo', 'hi': f'u32 {r}_hi', 'pad': f'u32 pad{i}_'}[k]
++    # int slots 4+ arrive on the stack, in the CALLER's outgoing area (SH-4 GCC: args 5-8 at entry sp+0..15). The
++    # callee owns those words, and GCC may reuse a parameter's slot as the home of a variable it coalesces with
++    # (out-of-SSA: r_t0 = (s32)t0_ -> r_t0 lives in t0_'s slot). A decomp caller that declares fewer args reserves no
++    # such area: the store overwrites the caller's frame (func_004FDCE0 wrote 0x10 into FC550's saved PR -> pc 0x10,
++    # docs/COMPATIBILITY.md). volatile keeps every stack parameter a read-only memory object: no coalescing, no stores.
++    params = ', '.join([('volatile ' if i >= 4 else '') + {'one': f'u32 {r}_', 'lo': f'u32 {r}_lo', 'hi': f'u32 {r}_hi',
++                                                           'pad': f'u32 pad{i}_'}[k]
+                         for i, (k, r) in enumerate(sl)] + [f'f32 f{12 + k}_' for k in range(nf)]) or 'void'
+     wset = WIDE.get(name, set())
+     head = [f'extern "C" {rtype} {name}({params}) {{',
+--- a/docs/COMPATIBILITY.md	2026-12-08 09:02:14.433880518 +0000
++++ b/docs/COMPATIBILITY.md	2026-12-08 09:02:24.558052649 +0000
+@@ -49,6 +49,7 @@
+ - Non-English languages not on disc (ids alias to English).
+ 
+ ## Regression tests
++- `tests/vmu/stackarg/run.sh [ELF]`: incoming stack-arg slot stores (mips2c volatile stack params): the b5 func_004FDCE0 fixture is flagged unpatched and clean with volatile; every mips2c definition with >4 int slots is volatile; the ELF's translated functions store into no incoming slot.
+ - `tests/test_adx.c`: decoded PCM vs `vgmstream-cli` max diff 0 (MENU.ADX, EGG ADX). `tests/test_inflate.c`: 183/183 entries vs zlib.
+ - `make test` also run against compressed DC AFS (all ids byte-equal after inflate).
+ - flycast GDI run: AFS read+inflate, 39 textures rendered (screenshot checked), audio.wav rms 2872.
+@@ -67,7 +68,8 @@
+ | Window page [0x600000,0x700000) unmapped except 4 KiB at 0x6FF000 (dc_psmem.c) | platform memory | Holds only MIPS .text (ends 0x6FF1E0, never executed/read: AOT translated) + 3.5 KiB data at 0x6FF200. Its 1 MiB RAM becomes PS2 heap page 0 (0xA00000). Stray access = TLB miss fault. fnptr patch table no longer scans text (14,426 bogus entries, ~115 KB). |
+ | Game code built `-Os` (gamelink OBJ_RECIPE 2026-12-07.1) | build | Code is the largest RAM consumer (7.45 MB); -Os measured -18% translated / -8% decomp. Same semantics. |
+ | ADXF partition tables sized by real entry count | platform | 4 x 64 KiB fixed BSS -> nfiles x 8 bytes. |
+-| Game code built `-fno-optimize-sibling-calls` (OBJ_RECIPE 2026-12-07.2) | build / ABI | SH-4 GCC passes int args 5-8 on the stack in the CALLER's outgoing area. Translated functions use the universal 8-int signature; decomp callers declare them with fewer args and reserve no area. A sibling call (e.g. AddIntcHandler stub 0x657F40 -> ps2_syscall, 6 args) rewrites its incoming arg slots = the caller's locals/saved PR (func_00502660: PR <- stale stack word -> jump into the stack). Without sibcalls, translated code only reads its incoming stack args (mips2c never writes or takes the address of parameters). |
++| Game code built `-fno-optimize-sibling-calls` (OBJ_RECIPE 2026-12-07.2) | build / ABI | SH-4 GCC passes int args 5-8 on the stack in the CALLER's outgoing area. Translated functions use the universal 8-int signature; decomp callers declare them with fewer args and reserve no area. A sibling call (e.g. AddIntcHandler stub 0x657F40 -> ps2_syscall, 6 args) rewrites its incoming arg slots = the caller's locals/saved PR (func_00502660: PR <- stale stack word -> jump into the stack). Without sibcalls the callee can still store into those slots: see the next row. |
++| mips2c stack parameters `volatile` (tools/mips2c.py, int slots 4+) | build / ABI | GCC may reuse a stack parameter's incoming slot as the home of a variable it coalesces with it (out-of-SSA: `r_t0 = (s32)t0_`), i.e. STORE into the caller's outgoing area. MAutoSave cold boot: func_004FDCE0 (8+8 signature) wrote r_t0 = 0x10 (func_004F76F0 size arg) into its t0_ slot = FC550's saved PR (FC550 declares 1 arg) -> FAULT pc = pr = 0x10 (flycast write watch: pc 0x4050d4d2 `mov.l r12,@(44,r2)`, addr 0x8dfff694). b5 cold ELF: 54 translated functions had such stores (camera vfuncs, RigidBodyList_LoadPackfile, SDK). A volatile parameter is a read-only memory object: no coalescing, no store. Code size unchanged or smaller (func_004FDCE0 1976 -> 1880 B). Test: `sh tests/vmu/stackarg/run.sh [ELF]` (fixture + generator + ELF scan). |
+ | MW pointer-to-member-function ABI (tools/mwabi.py pmf pass) | ABI | MWCC pmfs are 12 bytes {this delta, vtable offset (<0 non-virtual), function / vptr offset}; GCC's are 8 bytes. Every `R (C::*x)(A)` declarator in decomp C++ becomes `__mwpmf<R (C::*)(A)>` (same 12-byte layout, so class layouts and values shared with retained MIPS code match); `o->*p` calls follow __ptmf_scall exactly; `&C::vf` of a formerly virtual method -> its `__mw_vf` slot dispatcher (same dispatch result; the stored pmf words are {0,-1,dispatcher} instead of {0,vtoff,vptroff}). Found by a translated caller reading a GCC pmf (SH-4 address in the delta word). |
+ | __ptmf_scall / __ptmf_scall4 hidden $t9 input (src/platform/dc_ptmf.c, tools/mips2c.py PTMF) | ABI | The MW helpers take &pmf in $t9, which the universal 8+8 translated ABI drops (GCC folded the null read into abort()). Translated call sites pass $t9 explicitly to native equivalents with the original instruction logic. |
+ | mips2c branch-likely delay slot that is also a jump target (tools/mips2c.py) | translator fix | The not-taken path re-ran the annulled delay slot (678 sites / 75 functions). Found via the file manager (0xD4810) opening AFS id 0xC8D91C (its name pointer) instead of 3 -> boot looped in the startup loader. Fall-through now always skips the re-emitted slot. |

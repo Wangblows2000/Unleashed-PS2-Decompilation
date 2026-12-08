@@ -842,7 +842,13 @@ def translate_func(name, body, decls, ret_float):
     qs = ''.join(f' u64 q_{q} = 0;' for q in sorted(used_q) if q != 'zero')
     ni, nf = (MASKS[name][0], MASKS[name][1]) if name in MASKS else (8, 8)
     sl = gcc_slots(ARGI[:ni], WIDE.get(name, ()))
-    params = ', '.join([{'one': f'u32 {r}_', 'lo': f'u32 {r}_lo', 'hi': f'u32 {r}_hi', 'pad': f'u32 pad{i}_'}[k]
+    # int slots 4+ arrive on the stack, in the CALLER's outgoing area (SH-4 GCC: args 5-8 at entry sp+0..15). The
+    # callee owns those words, and GCC may reuse a parameter's slot as the home of a variable it coalesces with
+    # (out-of-SSA: r_t0 = (s32)t0_ -> r_t0 lives in t0_'s slot). A decomp caller that declares fewer args reserves no
+    # such area: the store overwrites the caller's frame (func_004FDCE0 wrote 0x10 into FC550's saved PR -> pc 0x10,
+    # docs/COMPATIBILITY.md). volatile keeps every stack parameter a read-only memory object: no coalescing, no stores.
+    params = ', '.join([('volatile ' if i >= 4 else '') + {'one': f'u32 {r}_', 'lo': f'u32 {r}_lo', 'hi': f'u32 {r}_hi',
+                                                           'pad': f'u32 pad{i}_'}[k]
                         for i, (k, r) in enumerate(sl)] + [f'f32 f{12 + k}_' for k in range(nf)]) or 'void'
     wset = WIDE.get(name, set())
     head = [f'extern "C" {rtype} {name}({params}) {{',

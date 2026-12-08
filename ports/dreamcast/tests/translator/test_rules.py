@@ -393,7 +393,7 @@ try:
     check('named: MIPS2C_NAMED=0 keeps the universal call', '((MIPS_FN_I)(&sq_pushobject))' in c0 and 'dc_mips_argsp = (u32)r_sp;' in c0,
           [l for l in c0.splitlines() if 'sq_pushobject' in l])
     check('named: MIPS2C_NAMED=0 keeps the universal definition',
-          'extern "C" u32 sq_pushobject(u32 a0_, u32 a1_, u32 a2_, u32 a3_, u32 t0_, u32 t1_, u32 t2_, u32 t3_, f32 f12_' in d0,
+          'extern "C" u32 sq_pushobject(u32 a0_, u32 a1_, u32 a2_, u32 a3_, volatile u32 t0_, volatile u32 t1_, volatile u32 t2_, volatile u32 t3_, f32 f12_' in d0,   # stack slots volatile (mips2c_volatile_stackargs)
           [l for l in d0.splitlines() if 'sq_pushobject(' in l])
     CXXN = shutil.which('sh-elf-g++')
     if CXXN:
