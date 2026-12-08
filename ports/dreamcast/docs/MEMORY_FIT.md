@@ -1,0 +1,338 @@
+# Fitting the game into the stock 16 MiB Dreamcast
+
+Owner: memory-fit workstream (src/mem/**, tests/mem/**, build-mem/). The heap config tables are in docs/MEMORY_HEAPS.md
+(lead). All timings are **emulator numbers** (flycast, framebuffer emulation on); see the hardware list at the end.
+
+## 1. Census (snapshot 93fa61db, build-snap/unleashed.elf)
+
+`tests/mem/census.py ELF OBJS_LIST --platform-objdir DIR... --csv --funcs` assigns each symbol to the object
+that defines it (aliases counted once). Sections: .text 12,800,488, .rodata 432,192, .eh_frame 7,228, .data 15,064,
+.bss 1,153,216 (sum 14,408,188). The image ends 14.47 MB above 0x8C000000, which leaves 2.3 MB in 16 MiB: not even
+the 3 MiB PS2 data window fits.
+
+| origin | .text | .rodata | .data | .bss |
+|---|---:|---:|---:|---:|
+| translated MIPS (bin2asm + mips2c asm fallbacks) | 8,177,346 | 76 | 0 | 0 |
+| decomp C++ (gameplay, families, unsorted, overlays, library, twins, sinit) | 1,508,656 | 2,287 | 0 | 24 |
+| VU1 + VU0 generated (vu1 2,604,848; vu0 15,304) | 2,616,974 | 2,996 | 0 | 0 |
+| platform (src/platform) | 104,292 | 1,414 | 9,276 | 1,114,697 |
+| KOS, newlib, libgcc, libstdc++, generated tables (game_funcs 207,816, game_fnptr 160,648) | 380,130 | 386,517 | 5,352 | 35,974 |
+| other objects + unattributed (padding, unnamed literals) | 13,090 | 38,902 | 436 | 2,521 |
+
+The PS2 data window holds PSDATA.BIN (3,828,096 bytes, SLUS [0x600000,0x9A6980)). It is mapped as 3 MiB of 1 MiB pages
+plus a 4 KiB page (the data tail of the old .text page). The RAM behind window page 0 is reused as heap page 0.
+
+## 2. What executes (coverage trap, one exclusive game link)
+
+`tests/mem/covpatch.py` writes `trapa #0xC8` over the first instruction of every translated or decomp function
+(27,896 functions, 12,302,128 bytes). The handler in `tests/mem/cov.c` restores the instruction, syncs the I-cache
+and records the first-execution order. Validated by tests/mem/covtest.c (all PASS: results unchanged, each function
+counted once, also across threads). Game run: RAM32, `build-mem/run_game2/serial.txt`. The final dump runs at
+`exit()`, i.e. at the farthest point the boot reaches: heap cfg 1, HEAP EXHAUSTED in TEMP, about field 750.
+
+| origin | functions | bytes | executed | executed bytes |
+|---|---:|---:|---:|---:|
+| bin2asm | 10,755 | 4,737,374 | 1,262 | 497,250 (10.5%) |
+| mips2c asm | 1,429 | 3,438,964 | 179 | 551,846 (16.0%) |
+| VU generated | 249 | 2,616,974 | 0 | 0 |
+| gameplay | 5,804 | 984,108 | 848 | 138,252 |
+| families | 8,640 | 397,266 | 959 | 46,206 |
+| sinit / unsorted / other | 1,019 | 127,442 | 185 | 22,928 |
+| **total** | 27,896 | 12,302,128 | 3,433 | **1,256,482 (10.2%)** |
+
+At about 5 s (title, heap cfg 0), 2,175 functions had run (618,096 bytes, 5.0%). `tests/mem/covreport.py` turns a log
+into this table and into a hot list. At object granularity, `coldsplit.py` keeps 1,303,748 bytes resident and moves
+11,097,014 bytes to `.cold`.
+
+## 3. PS2 heap profile (the game's own descriptors at 0x00877280)
+
+Measured by wrapping the game's alloc paths (func_000D53D0 / func_000D5460) and free (func_000D54F0).
+used = descriptor size (+4) minus `func_000D5360(desc)` (total free). The peak is tracked per heap.
+
+| config | heap | DC size | PS2 original | peak during boot | largest request |
+|---|---|---:|---:|---:|---:|
+| 0 (title) | STATIC | 4,505,600 | 0x44C000 | 4,114,560 | 1,454,208 |
+| 0 | TEMP_SMALL | 2,048,000 | 0x1F4000 | 1,515,392 | 1,024 (pool) |
+| 0 | TEMP | 6,173,568 | ~18.2 MB (block − fixed) | 875,200 | 430,080 |
+| 1 | STATIC | 4,505,600 | same | 4,179,392 | 1,454,208 |
+| 1 | TEMP_SMALL | 1,843,200 | 0x1C2000 | 130,048 | 1,024 |
+| 1 | TEMP | 2,226,048 (lead: 3,208,064) | ~14.2 MB | 1,920,448 + the failed 819,000 | 1,095,680 |
+| 1 | PLAYER, CSD, PARTICLE, AREA1-3 (+ MESSAGE, HSM, AREA4) | 4,464,640 (+ 67,584) | same | **0 (not used yet)** | – |
+
+- In cfg 1, the TEMP demand at the failure is at least 2,739,440 bytes plus block headers.
+- The cfg 1 fixed heaps take 0xA60800 = 10,881,024 bytes, but 4,532,224 bytes of them are still empty when it fails. Their real
+  peaks need gameplay, so do not shrink them on boot data.
+- The PS2 asks for a 25,100,288-byte block (0x17F0000). The DC gives 13.4 MB in RAM32 mode.
+- Texture payload in the TEMP file buffers at the cfg 1 failure:
+
+  | file buffer | texture (.svr) share |
+  |---|---:|
+  | ui_loading.one | 48.2% |
+  | ui_file_select.sncp | 24.8% |
+  | SaveMain_ps2_Save.fco | 66.9% |
+  | ui_caution_window.sncp | 32.0% |
+  | all 4 file buffers | 600,704 / 1,761,280 = 34.1% |
+  | all TEMP demand (incl. 0x42C80 and 0xC7F30) | 21% |
+
+  The .svr payloads sit at arbitrary offsets inside each buffer, so moving them to VRAM needs a build-time repack plus
+  a loader change (asset/GS owners).
+
+## 4. Design: cold code on disc, dynamic UTLB
+
+1. **Hot/cold split at link time** (`tests/mem/coldsplit.py`). Every game object not in the measured hot set (plus the
+   VU1 function sections) goes to an output section `.cold` at VMA 0x40000000. The section is split out with objcopy:
+   `-j .cold` gives COLD.BIN (disc), `-R .cold` gives 1ST_READ.BIN. Only code moves; .rodata/.data stay resident.
+   Literal pools and switch tables are inside the function sections, so no data moves with them.
+2. **Demand paging** (`src/mem/dc_vmem.c`, `src/mem/dc_cold.c`).
+   - An instruction or data TLB miss in .cold redirects the faulting thread to the pager. The pager reads the
+     64 KiB page from COLD.BIN through the dc_disc request queue (front of the queue) into a frame pool (clock
+     replacement), then a trap restores the full register context and retries the access.
+   - The frames are 64 KiB aligned, so the P1 and P0 views share cache index bits. The I-cache is invalidated per
+     page-in.
+   - A fault with interrupts masked has no blocking path and is reported as fatal with the address. The hot set must
+     cover such code.
+3. **Dynamic UTLB for the PS2 window and heap** (dc_psmem patch).
+   - Today dc_psmem wires about 58 of the 64 UTLB entries, which leaves the pager about 4 slots. This also caps the
+     heap at 12 MiB + 3 × 64 KiB even in RAM32 mode.
+   - As dc_vmem DIRECT regions (same addresses, same 1 MiB pages, same 3 views + scratchpad) every entry is
+     replaceable, and refills cost one exception.
+   - Physical backing no longer needs one 1 MiB-aligned block. The alignment slack is < 64 KiB instead of < 1 MiB.
+     Free 64 KiB pages anywhere can extend the heap.
+
+### Bytes saved per measure
+
+| measure | saving | status |
+|---|---:|---|
+| cold code on disc (hot set = farthest boot point) | 11,097,014 − 1,048,576 pool = **10,048,438** | verified end to end in coldtest (emulator); in-game boot pending (§6) |
+| dynamic UTLB (psmem DIRECT regions) | alignment slack ≤ 1 MiB → < 64 KiB (this build: 48 KiB); removes the UTLB heap cap | patch, tested in coldtest |
+| identical-function dedup | 150 KB as-is, 309 KB with the self-literal masked (1.2-2.5%) | measured only; only matters for hot code |
+| compression of code pages | zlib 1.71x / LZMA 1.97x per 64 KiB (12.8 MB → 7.5 / 6.5 MB) | rejected for RAM: cold code compressed would still need 6.5 MB |
+| game_fnptr (init-only) | 160,648 | future: reuse its pages as heap pages via DIRECT regions |
+| heap slack at boot (STATIC 326 KB, TEMP_SMALL cfg 0 533 KB) | ≤ 859 KB | needs gameplay peaks first |
+
+### 16 MiB budget with cold code on disc
+
+| item | bytes |
+|---|---:|
+| system area 0x8C000000-0x8C010000 | 65,536 |
+| platform + KOS/libs code | 486,430 |
+| VU0 code | 15,304 |
+| hot game code (boot coverage) | 1,303,748 |
+| .rodata + .eh_frame | 439,420 |
+| .data + .bss | 1,168,280 |
+| KOS heap reserve | 1,048,576 |
+| PS2 data window | 3,149,824 |
+| cold-code frames (16 × 64 KiB) | 1,048,576 |
+| **left for the PS2 heap** | **8,051,522** |
+
+Even with all cold code on disc, the PS2 heap gets 8.05 MB. The PS2 asks for 25.1 MB, and the cfg 1 fixed sizes plus
+the measured TEMP demand already come to 13.6 MB. Code is the first blocker (now solved by paging). The heap is the
+second, and it can only be sized from gameplay peaks. Levers, in order:
+
+1. Measured per-heap sizes (dc_heapcfg) once the boot reaches a stage.
+2. Smaller platform .bss (1.1 MB of rings and bounce buffers, owned by other agents).
+3. VRAM-backed heap pages through DIRECT regions. Needs the PVR VRAM budget and the CPU cost of VRAM access on
+   hardware.
+4. Build-time split of texture payload out of the TEMP file buffers (21-34% of them at this point).
+
+## 5. Prototype tests (tests/mem, emulator)
+
+Build: `. ./env.sh && tools/memguard.sh 1200 make -C tests/mem -j2`. The paging tests need real TLB misses:
+`FLYCAST_FULLMMU=1`. Without it, the fork's WinCE hack hides the misses.
+
+- **covtest**: `OUT=build-mem/run_cov tools/run_flycast.sh build-mem/covtest_p.elf 600 "UNLEASHED-DC: exit"`.
+  8/8 PASS. Trap first call 2.6 µs vs later calls 0.1 µs.
+- **vmtest**: `FLYCAST_FULLMMU=1 OUT=build-mem/run_vm tools/run_flycast.sh build-mem/vmtest.elf 900 "UNLEASHED-DC: exit"`.
+  16/16 PASS: DIRECT 1M/64K/4K, paged SYNC and THREAD fill, register and FPU state preserved, concurrent faults,
+  other threads run during a fill.
+  - Soft miss 4.2 µs including a full flush per iteration.
+  - SYNC page-in 1.03 ms per 64 KiB.
+- **coldtest** (end to end: coldsplit linker split → COLD.BIN on a test GDI → dc_cold over dc_disc, psmem-style
+  DIRECT regions first): `FLYCAST_FULLMMU=1 OUT=build-mem/run_cold tools/run_flycast.sh build-mem/coldtest_gdi/disc.gdi 3600 "UNLEASHED-DC: exit"`.
+  11/11 PASS: 12 pages and 4 frames, evict and refetch, a call chain deeper than the pool (returns re-fault), 2
+  threads, DIRECT data intact during paging.
+  - 132 page-ins at 33.4 ms each (emulated GD-ROM seek + 32 sectors), read errors 0, fatal 0.
+
+Flycast caveats:
+- The fast MMU caches replaced UTLB entries until MMUCR.TI. dc_vmem therefore evicts with a full flush that keeps the
+  wired entries, which is correct on hardware too.
+- Without FLYCAST_FULLMMU, misses are resolved by the WinCE hack and P0 code runs garbage.
+
+## 6. In-game status (2026-12-08)
+
+- **The baseline game faults under real MMU semantics.** The unmodified coverage build (same objects as snapshot
+  93fa61db), run with `FLYCAST_FULLMMU=1 RAM32=1`, stops at about field 660:
+  `FAULT: evt 0040 pc 8c34a152 tea 00000000`. That is a NULL read in func_00549F00, called in a loop from
+  func_005533B0 (trace `00549F00 005533B0 ...`). Log: build-mem/run_game_fmmu/serial.txt. In the default fast-MMU
+  mode, flycast's WinCE hack satisfies P0 misses without an exception, so this read passes silently.
+  **On hardware (MMU on), it is a TLB-miss crash.** Dev runs should use FLYCAST_FULLMMU=1. That is also required
+  once dc_psmem uses DIRECT regions or the build has `.cold` code.
+- **The in-game cold-code boot is pending.** The build-mem link target and the script are ready:
+  `sh build-mem/run_cold_game.sh` runs coldsplit, the exclusive link, COLD.BIN, the GDI and a FULLMMU boot.
+  The hot list is the 5 s coverage, so all code run between 5 s and the fault is paged in from disc.
+  The first attempt (02:05) did not link: the lead's gamelink was re-translating build/game/obj
+  (new `mips_resolve_w`, `dc_wide_hi` in wide_ind.o, not yet built), so no consistent object set existed.
+  Rerun it after that gamelink finishes. Expected result: the same fault point and trace as the baseline FULLMMU run,
+  plus a `cold: pageins ...` line at exit.
+
+## 7. FULLMMU-only NULL read: root cause (2026-12-08, build-snap 93fa61db)
+
+**Fault:** `FAULT: evt 0040 pc 8c34a152 tea 00000000`. The faulting instruction is `mov.b @r5,r1`, i.e. MIPS
+`lb v1,0(a1)` in func_00549F00 (a string-key hash map insert, hash = h·31 + c). The key pointer is NULL.
+
+**Call chain (original MIPS):**
+- func_00553430: `for (p = list; *p; p++) this->vfunc[0x14](this, *p, 0)`.
+- That calls func_005533B0: `key = name ? name : func_00553B80(obj)`, where func_00553B80 returns `*(char **)obj`.
+  It then inserts into the map at this+8.
+- The calls are virtual, through vtables 0x85DB70, 0x861B90 and 0x861BC0.
+- This is the Havok class-name registry:
+  - `obj` is an hkClass object.
+  - Its first word is the class name.
+  - The list is the 382-entry class array at 0x7BF060.
+
+**Evidence at the fault:**
+- SPRAW[6] = 0x00828280. That stack slot is where func_00549F00 saves its `value` argument (`mov.l r6,@(24,r15)`).
+- 0x00828280 is entry 96 of the class list (stored at 0x7BF1E0).
+- In SLUS_218.46 the object is all zero. Like every hkClass here, it is built at run time by a static initialiser.
+
+**Who builds it:**
+- On PS2, sinit 0x008473F0 (sinit table 0x849AF0) calls the 13-argument constructor 0x00553B30 with
+  this = 0x828280 and name = 0x779FC0 ("hkpConstrainedSystemFilter").
+- On PS2 the name is therefore never NULL. This is **not** benign PS2 behaviour. It is a **port bug**.
+
+**Root cause (class: build tooling, tools/gamelink.py `index()`):**
+- A file whose name ends in `_XXXXXXXX.cpp` is indexed by that address with instance None, and the
+  family-marker branch is skipped.
+- `src/families/w5_hk_152_008473F0.cpp` is a multi-instance family file named after its template seed. Its
+  instances are 0x008415D0 and 0x008424B0, not 0x008473F0.
+- It was compiled without `-DFAMILY_INSTANCE`. `#if FAMILY_INSTANCE == 0` is then true, so the **instance-0 body
+  (0x8415D0)** was built. Its `__GLOBAL__sub_I_` was exported as `func_008473F0`.
+- build-snap's `_func_008473F0` (0x8cb95dc4) constructs D_0081E3E0 / D_0081E420 (0x8415D0's globals) a second time.
+  0x828250 / 0x828280 are never built.
+- The correct unit, `src/sinit/func_008473F0.cpp`, lost to the family file in `os.walk` order.
+- Flycast's default fast-MMU mode serves the P0 read at address 0 from physical memory, so the class gets
+  registered under a garbage key and the bug stays hidden.
+
+**Census (`tests/mem/family_census.py build-snap/unleashed.elf`):**
+- 517 addresses select a multi-instance family file without an instance number. In 497 of them the seed is
+  instance 0, so the right body is built by luck.
+- 20 seeds are mis-bound; 14 are linked. Of these:
+
+  | seed | effect |
+  |---|---|
+  | **sinit 0x008473F0** | hkClass 'hkpConstrainedSystemFilter' (0x828280) never built: this fault |
+  | **sinit 0x008428F0** | runs 0x842100's body; hkClass 'hkpShape' (0x81FD20) never built. It is class-list entry 361 (the next NULL-name fault) and the parent class of 4 other classes |
+  | **0x0040D5D0** | calls func_00216120 instead of func_0040D690 |
+  | **0x0051E680** | tail-jumps to func_005182E0 instead of func_00536A60 |
+  | **0x00693520** | different branch targets and constants |
+  | 0x0039CCF0, 0x003BCAD0 | aliased to a byte-identical instance-0 body (harmless) |
+  | 7 others | translated from the binary (bin_fallback), unaffected |
+
+**Fix (proposal for the lead):** `src/mem/gamelink_family.patch`.
+- `index()` indexes a multi-instance family file by its file-name address only when that address is one of its
+  instances, and then with that instance number. Otherwise the next unit for the address is used, or the binary
+  translation.
+- `src/templates` is skipped (generator inputs with `@A0@` placeholders).
+- `compile_one()` passes `-DFAMILY_INSTANCE=-1` to a family file compiled without an instance number, so a
+  default instance-0 body can never be built again.
+- Selection delta against the current index:
+
+  | change | addresses |
+  |---|---:|
+  | same body (object tag `.0`, recompile only) | 497 |
+  | seeds now get their own instance-1 body | 16 |
+  | 0x8473F0 → src/sinit | 1 |
+  | seeds not in their file → binary translation (not linked today) | 3 |
+
+**Focused test:** `python3 tests/mem/test_family_index.py [gamelink.py]`. Current tools/gamelink.py: 6 FAIL. Patched
+copy: 7/7 PASS. After the rebuild, verify with a `FLYCAST_FULLMMU=1 RAM32=1` boot: it must pass field 660 without a
+FAULT. Also, `sh-elf-objdump` of `_func_008473F0` must reference `_D_00828280`.
+
+**Zero-base access census** (all MIPS loads/stores with base `$zero`, .text plus sinit code): 21.
+- 19 are `sw` to 0x0/0x4, mostly Havok deliberate-crash stores on error paths (func_0054FA20, func_005502D0).
+- 2 are `lw 0x4(zero)`, in func_00122000 (guarded by a branch-likely; executed at boot without faulting) and
+  func_00156480.
+- Data-dependent NULL dereferences can only be found dynamically, so FULLMMU runs are the detector.
+- A zero page at VA 0 is **not** recommended. It would hide this class of port bug instead of trapping it.
+
+## 9. Unserviceable page faults: report and stop (dc_vmem, 2026-12-08)
+
+A dc_cold page-in blocks the faulting thread until the dc_disc reader has read the 64 KiB page. Some contexts
+cannot block. `miss()` now classifies the context before it redirects the thread to the pager:
+
+| case | before | now |
+|---|---|---|
+| SR.IMASK != 0 (inside `ps2_di`, platform `irq_disable` regions) | fatal line without PR/page | `dc_vmem: FATAL paged fault with interrupts masked (SR.IMASK), no sync fill: va page pc pr sr thread`, then `arch_abort()` |
+| SR.BL = 1 | — | same report (reason `DC_VM_F_BL`). The SH-4 resets on a TLB miss with BL=1, so this branch only covers a spoofed SR |
+| fault on the dc_disc reader thread (label `gdrom`, registered by `dc_cold_init` via `dc_vm_noblock_thread`) | **deadlock**: the reader waits for its own page-in, then "DISC: wait stuck" every 16 s | report (reason `DC_VM_F_NOBLOCK`) and stop |
+| fault inside a KOS IRQ handler | KOS "double fault" panic (register dump) | unchanged. KOS checks `inside_int` before calling the handler |
+
+- Other fatal paths now give the same report format: write to a paged region, no frame, fill error, too many
+  concurrent faults, and a miss outside the regions.
+- `dc_vm_fatal_hook` (tests) can repair the context instead of stopping. `dc_vm_resident(va)` is a diagnostic.
+- `dc_cold_stats` also prints page-ins per faulting thread label. `-DDC_COLD_REPORT=N` prints the counters every N s
+  while page-ins happen, so a run that hangs still shows them.
+
+Tests (`tests/mem/coldtest.c`, FLYCAST_FULLMMU=1, emulator):
+- `fatal_masked_reported`: a load from a non-resident cold page under `irq_disable()` is reported with
+  reason/va/page/pc/sr, is not paged in, and resumes through the hook.
+- `fatal_reader_reported`: the same load from a dc_disc `done()` callback (reader thread) is reported with thread
+  `gdrom`. Before this change it hung.
+- `after_fatal_pagein`: the page then pages in normally from a thread that can block.
+- All 14 coldtest cases pass (run `build-mem/run_coldB`). The production variant (`coldtest_fatal.elf`, no hook,
+  `-DCOLDTEST_FATAL`) prints `dc_vmem: FATAL ... va 40020000 page 40020000 pc 8c010138 pr 8c0108d2 sr 400000f1
+  thread '[kernel]'` and then `arch: aborting the system`. It does not reach the "NOT STOPPED" line
+  (`build-mem/run_coldF`).
+
+## 10. Platform .bss census (snapshot 93fa61db, `nm -l -S` with DWARF; measurement + proposals only)
+
+.bss is 1,153,216 B. 1,152,663 B of it is attributed to named symbols (`build-mem/bss_snap.txt`).
+
+| owner (file) | bytes | main buffers |
+|---|---:|---|
+| dc_adx.c | 264,372 | g_ring 147,456 (4096 ADX frames x 36 B), g_pcm 65,536, g_rd 32,832, g_ring_idx 16,384 |
+| dc_gs_pvr.c | 247,852 | buf_op 131,072 (4096 x 32 B), buf_tr 65,536 (2048), buf_pt 32,768 (1024), views 13,824, upl 3,840 |
+| cri_adxf_dc.c | 207,908 | g_ring 131,072 (NZSLOT 4 x 32 KiB), g_pf 32,768, g_hdr 32,768 (16 handles x 2048), g_zctx 8,168 |
+| dc_ps2hw.c | 140,504 | hw10 65,536 (EE 0x1000xxxx shadow), dc_vumem 65,536 (0x1100xxxx), gspriv 8,192 |
+| dc_disc.c | 51,428 | g_bounce 32,768, g_cd 16,384 (8-sector cache), pvd 2,048 |
+| KOS cache.h `arch_dcache_purge_all` static buffer | 49,152 | 16 KiB **per translation unit**: dc_ps2k_sys.c, dc_ps2libc.c, KOS snd_stream.c (+1 more once src/dma/dc_dma.c is linked) |
+| dc_rpc_mc.c | 47,848 | P[2] 45,352 (mcc_t card state per port), queue 2,184 |
+| vmu/vmu_util.c | 32,768 | head 16,384 + prev 16,384 (LZ hash tables, used only while saving) |
+| dc_vu1.c | 23,004 | dc_vu1 17,024 (VU1 regs + 16 KiB data memory), seg_at 4,096 |
+| dc_rna.c | 21,604 | rmt 17,536 (32 x 548 B), pk 2,176, obj 1,024 |
+| dc_psmem.c | 20,496 | spr 16,384 (EE scratchpad), text_page_data 4,096 |
+| dc_ps2k_thread.c / dc_ps2k_intc.c | 9,516 / 5,660 | thr, sema / handler pools, alarms |
+| rest (KOS + small) | ~30,000 | |
+
+**High-water marks.** No log has high-water marks for these buffers.
+- GS-PVR prints only the last frame's list entries, and gameplay does not render yet.
+- dc_adx does not stream music in the boot logs.
+- ADXF and dc_disc print totals, not peak occupancy.
+
+So the ring proposals below come from sizing arithmetic. They need one instrumented gameplay run (peak counters)
+before anyone applies them.
+
+| # | proposal (owner applies) | saves | basis / risk |
+|---|---|---:|---|
+| 1 | One out-of-line `dcache_purge_all` helper (single static buffer) for dc_ps2k_sys.c, dc_ps2libc.c and src/dma/dc_dma.c instead of the inline KOS one | 16 KiB now, 32 KiB with dc_dma | Same code, one copy. The address-array variant (no buffer) needs a hardware check of write-back |
+| 2 | dc_ps2hw.c: back the EE register page with a compact table (only timer, IPU, GIF, VIF, DMAC channel, INTC blocks; <= 0x200 B per 1 KiB quarter-page) instead of 64 KiB | ~32 KiB | All accesses already go through R10()/dc_hw_r32 |
+| 3 | dc_ps2hw.c: dc_vumem has 24 KiB of holes (0x11001000-0x11003FFF and 0x11005000-0x11007FFF). Its VU1 data window 0x1100C000-0x1100FFFF duplicates `dc_vu1.mem`: an EE write there is **not seen by the VU1 programs** (correctness issue). Alias that window to dc_vu1.mem | 24 + 16 KiB | Fixes the incoherence |
+| 4 | dc_ps2hw.c: gspriv 8 KiB shadow for ~20 GS privileged registers | ~7.9 KiB | |
+| 5 | dc_adx.c: RING_FR 4096 -> 2048 (1.5 s of 44.1 kHz stereo instead of 3 s; a refill is 910 frames). g_ring_idx u32 -> u16 | 72 + 12 KiB | Needs a measured worst-case gap between refills during a page-in burst |
+| 6 | cri_adxf_dc.c: NZSLOT 4 -> 2 (64 KiB ahead of the inflater) | 64 KiB | Needs the ADXF line's "disc wait" under load. Inflate is far faster than the 33 ms page-in |
+| 7 | vmu_util.c: allocate head/prev only while saving (malloc/free) | 32 KiB steady state | Save is rare. It must not run while the heap is exhausted |
+| 8 | dc_rpc_mc.c: allocate port B's mcc_t on attach | 22.7 KiB | Most setups have one VMU |
+| 9 | dc_disc.c: g_bounce 16 -> 8 sectors (P0-direct DMA handles aligned transfers) | 16 KiB | More DMA commands for unaligned reads only |
+| 10 | dc_gs_pvr.c: add a per-frame peak counter for op/pt/tr and size the lists to peak + 25 % once gameplay renders. pt was 0 in every log | up to ~150 KiB | Overflow drops primitives (counted as `ovf`) |
+
+Total for 1-9: about 330 KiB without changing behaviour, plus #10 once measured.
+
+## Needs physical hardware
+
+- UTLB/ITLB miss cost: the emulator gives 4.2 µs per soft miss including a flush.
+- GD-ROM seek and 64 KiB read latency for page-ins (emulator 33 ms). Interaction with ADX streaming: page-ins are
+  queued at the front.
+- I-cache invalidate (CCR.ICI) cost per page-in.
+- `ldtlb` with SH=1, C=1 for 64 KiB pages of P1 RAM, and the eviction flush keeping the wired entries (reads the
+  0xF6/0xF7 arrays through P2).
+- CPU-cached access to VRAM, if VRAM-backed heap pages are pursued.

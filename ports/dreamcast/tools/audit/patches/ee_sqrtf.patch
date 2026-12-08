@@ -1,0 +1,22 @@
+diff -ruN a/ports/dreamcast/Makefile b/ports/dreamcast/Makefile
+--- a/ports/dreamcast/Makefile	2026-12-08 01:01:23.148161961 +0000
++++ b/ports/dreamcast/Makefile	2026-12-08 01:01:23.172153090 +0000
+@@ -26,6 +26,7 @@
+ GAME_WRAPS = func_000D61D0 Heap_Alloc $(if $(filter 1,$(DIAG)),func_00670B98 StartupDump_UpdateLoad func_0010D150 func_00462890 func_000D54F0)
+ WATCH_WRAPS = memcpy memmove memset strcpy strncpy strcat sprintf func_0067EB10 func_0067EBC0 ADXF_ReadNw func_000E48A0
+ GAME_WRAPS += $(if $(WATCH),$(WATCH_WRAPS))
++GAME_WRAPS += sqrtf   # EE sqrt.s = sqrt(|x|): src/platform/dc_ee_math.c (docs/ABI_AUDIT.md class 5)
+ GAME_WRAPS += $(if $(SQCHECK),func_0014B650 func_0014B7D0 func_00122000 func_0030A0C0 func_0030A2B0 func_00308580 func_0013EAD0)
+ # MWCC aggregate-return / aggregate-argument ABI for decomp objects (GCC plugin, loaded by tools/gamelink.py)
+ GCC_PLUGIN_DIR = $(shell sh-elf-g++ -print-file-name=plugin)
+diff -ruN a/ports/dreamcast/src/platform/dc_ee_math.c b/ports/dreamcast/src/platform/dc_ee_math.c
+--- a/ports/dreamcast/src/platform/dc_ee_math.c	1970-01-01 01:00:00.000000000 +0100
++++ b/ports/dreamcast/src/platform/dc_ee_math.c	2026-12-08 01:01:23.152160482 +0000
+@@ -0,0 +1,7 @@
++/* EE COP1 sqrt.s returns sqrt(|x|) (no NaN on the EE); newlib sqrtf(-x) = NaN. Decomp units call sqrtf through
++ * GCC's builtin (a call to _sqrtf at -Os), translated units already emit sqrtf(fabsf(x)) (mips2c). Linked with
++ * -Wl,--wrap=sqrtf (Makefile GAME_WRAPS): every sqrtf reference gets the EE result. Original users: 0x003094B0
++ * Standard_SqSqrtf (Squirrel sqrt(): script values), 0x00159B00, 0x00280E70, 0x00435F70, 0x004E8DF0, 0x00504100
++ * (docs/ABI_AUDIT.md class 5). */
++extern float __real_sqrtf(float);
++float __wrap_sqrtf(float x) { return __real_sqrtf(__builtin_fabsf(x)); }

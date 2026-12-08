@@ -1,0 +1,29 @@
+--- a/tools/argmask.py
++++ b/tools/argmask.py
+@@ -284,17 +284,22 @@
+                        and ops[0] in ('ra', 'fp', 's0', 's1', 's2', 's3', 's4', 's5', 's6', 's7')] or [0])
+         # ... unless the function reads the slot back or takes its address: then it is a local spill (libgcc fp-bit
+         # __adddf3 spills both doubles below its s0/ra slots and passes &slot to unpack_d; softfp_abi.md)
+-        local = set()
++        # An address taken at sp+t can be a local struct reaching up from t (fp-bit make_dp 0x00689158 builds an
++        # fp_number at sp+0 with `sd a3, 0x10(sp)` = the 64-bit fraction and passes sp to pack_d): every slot at or
++        # above the lowest taken address is then local too.
++        local = set(); taken = []
+         for x in range(a, end, 4):
+             mn, ops, t = dec[ix(x)]
+             if mn in LOADS and len(ops) == 2 and ops[1].endswith('(sp)'): local.add(M.num(ops[1].split('(')[0]))
+-            elif mn in ('addiu', 'daddiu') and len(ops) == 3 and ops[1] == 'sp' and ops[0] != 'sp': local.add(M.num(ops[2]))
+-            elif mn in MOVE and len(ops) == 3 and 'sp' in ops[1:] and 'zero' in ops[1:]: local.add(0)
++            elif mn in ('addiu', 'daddiu') and len(ops) == 3 and ops[1] == 'sp' and ops[0] != 'sp': local.add(M.num(ops[2])); taken.append(M.num(ops[2]))
++            elif mn in MOVE and len(ops) == 3 and 'sp' in ops[1:] and 'zero' in ops[1:]: local.add(0); taken.append(0)
++        tmin = min(taken) if taken else None
+         while b < end:
+             mn, ops, t = dec[ix(b)]
+             if mn in ('sd', 'sdl', 'sdr', 'sq') and ops and ops[0] in al and not (
+                     len(ops) == 2 and ops[1].endswith('(sp)') and M.num(ops[1].split('(')[0]) < save_lo
+-                    and M.num(ops[1].split('(')[0]) not in local): wd.add(al[ops[0]])
++                    and M.num(ops[1].split('(')[0]) not in local
++                    and not (tmin is not None and M.num(ops[1].split('(')[0]) >= tmin)): wd.add(al[ops[0]])
+             if mn in ('dsrl32', 'dsra32') and len(ops) > 1 and ops[1] in al: wd.add(al[ops[1]])
+             if stop is None and mn in ('jal', 'j', 'jr', 'jalr', 'b'): stop = b + 4   # acts after its delay slot
+             # defs (delay slot included before the transfer takes effect)

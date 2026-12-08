@@ -1,0 +1,33 @@
+"""build_dc_afs.py leaf converter (--plugin src/aica/tools/afs_plugin_aica.py): SE banks (se_*.dat, 'ps2_DTPK') ->
+the same bank with its SPU part pre-converted to AICA ADPCM blocks (src/aica/tools/vag2aica.c, beam K=16). Same size
+and layout, so container offsets and every IOP-side byte stay identical; the game loads it through its unchanged
+SNDF calls and src/aica/aica_sd.c only copies the blocks (no runtime conversion; an unconverted bank plays as silence
+and logs 'AICA MISS'). Uses OUT/se/<sha1-16>.dat from aica_convert.py when present, else runs vag2aica.
+Env: AICA_VAG2AICA (default build/host/vag2aica), AICA_CONV_DIR (default assets/converted/aica)."""
+import hashlib, os, subprocess, tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PORT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+TOOL = os.environ.get('AICA_VAG2AICA', os.path.join(PORT, 'build', 'host', 'vag2aica'))
+CONV = os.environ.get('AICA_CONV_DIR', os.path.join(PORT, 'assets', 'converted', 'aica'))
+
+
+def se_bank(data, name):
+    base = os.path.basename(name).lower()
+    if not (base.startswith('se_') and data[:8] == b'ps2_DTPK'):
+        return None
+    pre = os.path.join(CONV, 'se', hashlib.sha1(data).hexdigest()[:16] + '.dat')
+    if os.path.exists(pre):
+        out = open(pre, 'rb').read()
+    else:
+        with tempfile.TemporaryDirectory() as td:
+            i, o = os.path.join(td, 'in.dat'), os.path.join(td, 'out.dat')
+            open(i, 'wb').write(data)
+            subprocess.run([TOOL, '-k', '16', i, o], check=True, capture_output=True)
+            out = open(o, 'rb').read()
+    if len(out) != len(data):
+        raise RuntimeError('vag2aica changed the size of ' + name)
+    return out
+
+
+CONVERTERS = {'.dat': ('aica-se-v1', se_bank)}

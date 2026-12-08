@@ -1,0 +1,146 @@
+--- a/ports/dreamcast/tools/gccplugin/mwret.cc
++++ b/ports/dreamcast/tools/gccplugin/mwret.cc
+@@ -14,6 +14,16 @@
+ #include "function.h"
+ #include "fold-const.h"
+ #include "real.h"
++#include "tree-pass.h"
++#include "context.h"
++#include "basic-block.h"
++#include "tree-ssa-alias.h"
++#include "internal-fn.h"
++#include "gimple-expr.h"
++#include "gimple.h"
++#include "gimple-iterator.h"
++#include "gimple-ssa.h"
++#include "stringpool.h"
+ /* Aggregate ARGUMENTS: MW passes an aggregate of <= 8 bytes by value in one GPR (64-bit for 8 bytes; GCC SH-4: two
+  * 32-bit registers, which the translated ABI mirrors, tools/mips2c.py gcc_slots) and anything larger BY REFERENCE: a
+  * pointer in the argument register, the callee copies (verified: SLUS 0x00224410 reads a 12-byte vector through a3
+@@ -155,6 +165,104 @@
+ static void ee_finish(void *, void *) {
+     fprintf(stderr, "mwret-eediv: div %u rsqrt %u sqrt %u const-skipped %u\n", ee_ndiv, ee_nrsq, ee_nsqrt, ee_nconst);
+ }
++/* Layout check (docs/ABI_AUDIT.md section 12). Decomp sources redeclare layouts per file; MW gives every aggregate
++ * local its own 16-byte-aligned slot, so matched code may write past a local into padding the original frame has
++ * (SLUS 0x00504B80: memset 0x18 over a 0x14-byte struct; under GCC it zeroed the saved PR). A GIMPLE pass after
++ * "optimized" reports each constant-size memset/memcpy/memmove (builtin or the SLUS aliases func_0067ECC8 /
++ * func_0067EB10 / func_0067EBC0) and each constant-offset access that reaches past the end of a local aggregate:
++ *   mwret-layout: FILE:LINE: FUNCTION: memset of 24 bytes at +0 over the 20-byte local 'l'
++ * on stderr (gamelink prints them and keeps <obj>.layout). Diagnostic only: code generation is unchanged. */
++static tree lc_local(tree p, long *off, int depth) {   /* pointer operand -> local VAR_DECL it points into (+off) */
++    if (!p || depth > 6) return NULL_TREE;
++    STRIP_NOPS(p);
++    if (TREE_CODE(p) == SSA_NAME && !SSA_NAME_IS_DEFAULT_DEF(p)) {
++        gimple *d = SSA_NAME_DEF_STMT(p);
++        if (!is_gimple_assign(d)) return NULL_TREE;
++        enum tree_code c = gimple_assign_rhs_code(d);
++        if (c == ADDR_EXPR || c == SSA_NAME || CONVERT_EXPR_CODE_P(c)) return lc_local(gimple_assign_rhs1(d), off, depth + 1);
++        if (c == POINTER_PLUS_EXPR && TREE_CODE(gimple_assign_rhs2(d)) == INTEGER_CST) {
++            tree v = lc_local(gimple_assign_rhs1(d), off, depth + 1);
++            if (v) *off += (long)wi::to_wide(gimple_assign_rhs2(d)).to_shwi();
++            return v;
++        }
++        return NULL_TREE;
++    }
++    if (TREE_CODE(p) != ADDR_EXPR) return NULL_TREE;
++    poly_int64 bs, bp; tree vo = NULL_TREE; machine_mode mode; int uns = 0, rev = 0, vol = 0;
++    tree b = get_inner_reference(TREE_OPERAND(p, 0), &bs, &bp, &vo, &mode, &uns, &rev, &vol);
++    if (vo || !bp.is_constant()) return NULL_TREE;
++    long o = bp.to_constant() / BITS_PER_UNIT;
++    if (TREE_CODE(b) == MEM_REF && TREE_CODE(TREE_OPERAND(b, 1)) == INTEGER_CST) {
++        tree v = lc_local(TREE_OPERAND(b, 0), off, depth + 1);
++        if (v) *off += o + (long)wi::to_wide(TREE_OPERAND(b, 1)).to_shwi();
++        return v;
++    }
++    if (TREE_CODE(b) != VAR_DECL || TREE_STATIC(b) || DECL_EXTERNAL(b)) return NULL_TREE;
++    *off += o;
++    return b;
++}
++static void lc_report(gimple *st, const char *what, long n, long off, tree var) {
++    long sz = int_size_in_bytes(TREE_TYPE(var));
++    if (sz < 0 || off + n <= sz) return;
++    location_t l = gimple_location(st);
++    fprintf(stderr, "mwret-layout: %s:%d: %s: %s of %ld bytes at +%ld over the %ld-byte local '%s'\n",
++            l != UNKNOWN_LOCATION ? LOCATION_FILE(l) : "?", l != UNKNOWN_LOCATION ? LOCATION_LINE(l) : 0,
++            IDENTIFIER_POINTER(DECL_ASSEMBLER_NAME(current_function_decl)), what, n, off, sz,
++            DECL_NAME(var) ? IDENTIFIER_POINTER(DECL_NAME(var)) : "<tmp>");
++}
++static int lc_memfn(tree callee) {   /* 1 memset, 2 memcpy / memmove */
++    if (!callee) return 0;
++    if (fndecl_built_in_p(callee, BUILT_IN_NORMAL)) {
++        enum built_in_function c = DECL_FUNCTION_CODE(callee);
++        return c == BUILT_IN_MEMSET ? 1 : (c == BUILT_IN_MEMCPY || c == BUILT_IN_MEMMOVE) ? 2 : 0;
++    }
++    const char *n = IDENTIFIER_POINTER(DECL_ASSEMBLER_NAME(callee));
++    if (!strcmp(n, "memset") || !strcmp(n, "func_0067ECC8")) return 1;
++    if (!strcmp(n, "memcpy") || !strcmp(n, "memmove") || !strcmp(n, "func_0067EB10") || !strcmp(n, "func_0067EBC0")) return 2;
++    return 0;
++}
++static void lc_access(gimple *st, tree ref, const char *what) {
++    poly_int64 bs, bp; tree vo = NULL_TREE; machine_mode mode; int uns = 0, rev = 0, vol = 0;
++    tree b = get_inner_reference(ref, &bs, &bp, &vo, &mode, &uns, &rev, &vol);
++    if (vo || !bs.is_constant() || !bp.is_constant() || TREE_CODE(b) != MEM_REF || TREE_CODE(TREE_OPERAND(b, 1)) != INTEGER_CST) return;
++    long off = 0;
++    tree v = lc_local(TREE_OPERAND(b, 0), &off, 0);
++    if (!v) return;
++    off += (long)wi::to_wide(TREE_OPERAND(b, 1)).to_shwi() + bp.to_constant() / BITS_PER_UNIT;
++    lc_report(st, what, (bs.to_constant() + BITS_PER_UNIT - 1) / BITS_PER_UNIT, off, v);
++}
++namespace {
++const pass_data lc_data = { GIMPLE_PASS, "mwret-layout", OPTGROUP_NONE, TV_NONE, PROP_cfg | PROP_ssa, 0, 0, 0, 0 };
++struct lc_pass : gimple_opt_pass {
++    lc_pass(gcc::context *c) : gimple_opt_pass(lc_data, c) {}
++    unsigned int execute(function *f) final override {
++        basic_block bb;
++        FOR_EACH_BB_FN(bb, f)
++            for (gimple_stmt_iterator gsi = gsi_start_bb(bb); !gsi_end_p(gsi); gsi_next(&gsi)) {
++                gimple *st = gsi_stmt(gsi);
++                if (gimple_clobber_p(st)) continue;
++                if (is_gimple_assign(st)) {
++                    tree l = gimple_assign_lhs(st);
++                    if (TREE_CODE(l) != SSA_NAME) lc_access(st, l, "store");
++                    if (gimple_assign_single_p(st) && TREE_CODE(gimple_assign_rhs1(st)) != SSA_NAME && !CONSTANT_CLASS_P(gimple_assign_rhs1(st))
++                        && TREE_CODE(gimple_assign_rhs1(st)) != ADDR_EXPR) lc_access(st, gimple_assign_rhs1(st), "load");
++                    continue;
++                }
++                if (!is_gimple_call(st) || gimple_call_internal_p(st) || gimple_call_num_args(st) < 3) continue;
++                int mf = lc_memfn(gimple_call_fndecl(st));
++                tree n = gimple_call_arg(st, 2);
++                if (!mf || TREE_CODE(n) != INTEGER_CST) continue;
++                for (int k = 0; k < (mf == 2 ? 2 : 1); k++) {
++                    long off = 0;
++                    tree v = lc_local(gimple_call_arg(st, k), &off, 0);
++                    if (v) lc_report(st, mf == 1 ? "memset" : k ? "memcpy source" : "memcpy", (long)wi::to_wide(n).to_shwi(), off, v);
++                }
++            }
++        return 0;
++    }
++    opt_pass *clone() final override { return new lc_pass(m_ctxt); }
++};
++}
+ int plugin_init(struct plugin_name_args *info, struct plugin_gcc_version *ver) {
+     if (!plugin_default_version_check(ver, &gcc_version)) return 1;
+     for (int i = 0; i < info->argc; i++) {
+@@ -169,5 +277,9 @@
+     sh_callee_copies = targetm.calls.callee_copies; targetm.calls.callee_copies = mw_callee_copies;
+     register_callback(info->base_name, PLUGIN_ALL_PASSES_START, mw_align_locals, NULL);
+     register_callback(info->base_name, PLUGIN_FINISH_DECL, mw_align_decl, NULL);
++    static struct register_pass_info lc_rp;   /* layout check (diagnostic only) */
++    lc_rp.pass = new lc_pass(g); lc_rp.reference_pass_name = "optimized"; lc_rp.ref_pass_instance_number = 1;
++    lc_rp.pos_op = PASS_POS_INSERT_AFTER;
++    register_callback(info->base_name, PLUGIN_PASS_MANAGER_SETUP, NULL, &lc_rp);
+     return 0;
+ }
+--- a/ports/dreamcast/tools/gamelink.py
++++ b/ports/dreamcast/tools/gamelink.py
+@@ -308,6 +308,9 @@
+         if r.returncode:
+             el = [l for l in r.stderr.splitlines() if 'error:' in l]
+             return None, (el[0].split('error:', 1)[1].strip() if el else (r.stderr.strip().splitlines() or ['error'])[-1])
++        lw = [l for l in r.stderr.splitlines() if l.startswith('mwret-layout:')]   # write past a GCC local (docs/ABI_AUDIT.md 12)
++        if lw: print('\n'.join(lw), flush=True)
++        if lw or os.path.exists(obj + '.layout'): open(obj + '.layout', 'w').write(''.join(l + '\n' for l in lw))
+         # decomp files may each define the game's operator new/delete (identical bodies): keep one
+         # D_XXXXXXXX storage lives in the mapped PS2 data window (syms.ld absolute symbols win over weak defs)
+         dsyms = [l.split()[-1] for l in subprocess.run(['sh-elf-nm', '--defined-only', obj], capture_output=True, text=True).stdout.splitlines()

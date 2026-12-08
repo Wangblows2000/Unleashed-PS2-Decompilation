@@ -1,0 +1,253 @@
+/* IOP kernel services for AOT-translated IOP modules (iop_rt.h): the original SNDFI.IRX driver runs unchanged on
+ * the SH-4 against these native implementations of the IOP imports it uses.
+ *
+ * Execution model (replaces the IOP CPU, keeps its scheduling contract):
+ *  - One "IOP lock" serialises all IOP code: IOP threads, the hard-timer handler and RPC server functions. The IOP is
+ *    a uniprocessor whose interrupt handler cannot interleave with a thread inside CpuSuspendIntr, so suspending
+ *    interrupts is implicit and CpuSuspendIntr/CpuResumeIntr only report state.
+ *  - IOP threads (CreateThread/StartThread) are KOS threads with their own MIPS stack; SleepThread/DelayThread/
+ *    sceSifRpcLoop release the lock while blocked. iWakeupThread is a counting wakeup, as on the IOP.
+ *  - Hard timers (timrman) are a KOS thread that calls the module's handler at compare * prescale / 36.864 MHz,
+ *    under the lock; the handler's return value is the next compare (IOP semantics).
+ *  - SIF RPC servers registered by the module are invoked synchronously by iop_rpc_call() (dc_rpc_sound.c): the
+ *    EE send data is copied into the server's receive buffer and the returned buffer is copied back, exactly the
+ *    data movement the SIF DMA performs. sceSifSetDma from the IOP copies to EE memory (PS2 data window).
+ *  - AllocSysMemory = host heap (64-byte aligned); regions are registered so EE sceSifSetDma into IOP memory lands. */
+#include <kos.h>
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+#include <malloc.h>
+#include "iop_rt.h"
+#include "iop_env.h"
+
+u32 iop_v1;
+static mutex_t iop_mtx = MUTEX_INITIALIZER;
+static int cur_tid;                       /* IOP thread whose code currently runs (valid under the lock) */
+static uint64_t iop_busy_us;              /* time spent inside IOP code (profiling) */
+static uint64_t lock_t0;
+
+void iop_lock(void) { mutex_lock(&iop_mtx); lock_t0 = timer_us_gettime64(); }
+void iop_unlock(void) { iop_busy_us += timer_us_gettime64() - lock_t0; mutex_unlock(&iop_mtx); }
+uint64_t iop_busy_time_us(void) { return iop_busy_us; }
+
+void iop_trap(u32 pc, u32 code) { printf("IOP: trap %u at module pc %#lx\n", (unsigned)code, (unsigned long)(pc)); }
+void iop_break(u32 pc) { printf("IOP: break at %#lx\n", (unsigned long)pc); }
+void iop_syscall(u32 pc) { printf("IOP: syscall at %#lx\n", (unsigned long)pc); }
+void iop_badjump(u32 pc, u32 t) { printf("IOP: FATAL bad indirect jump at %#lx -> %#lx\n", (unsigned long)pc, (unsigned long)t); }
+
+/* ---------------- sysmem ---------------- */
+#define MAXREG 16
+static struct { u32 base, size; } reg[MAXREG];
+IMP(sysmem_4) {                           /* AllocSysMemory(type, size, addr) */
+    (void)a0; (void)a2; (void)a3; (void)sp;
+    void *p = memalign(64, a1 ? a1 : 64);
+    if (!p) { printf("IOP: AllocSysMemory(%lu) failed\n", (unsigned long)a1); return 0; }
+    for (int i = 0; i < MAXREG; i++) if (!reg[i].base) { reg[i].base = (u32)(uintptr_t)p; reg[i].size = a1; break; }
+    printf("IOP: AllocSysMemory(%lu) -> %p\n", (unsigned long)a1, p);
+    return (u32)(uintptr_t)p;
+}
+IMP(sysmem_5) {                           /* FreeSysMemory(ptr) */
+    (void)a1; (void)a2; (void)a3; (void)sp;
+    for (int i = 0; i < MAXREG; i++) if (reg[i].base == a0) reg[i].base = 0;
+    free((void *)(uintptr_t)a0);
+    return 0;
+}
+void *iop_mem(u32 iop_addr, u32 size) {
+    for (int i = 0; i < MAXREG; i++)
+        if (reg[i].base && iop_addr >= reg[i].base && iop_addr - reg[i].base + size <= reg[i].size) return (void *)(uintptr_t)iop_addr;
+    u32 b = (u32)(uintptr_t)sndfi_img;
+    if (iop_addr >= b && iop_addr - b + size <= sndfi_size) return (void *)(uintptr_t)iop_addr;
+    return NULL;
+}
+
+/* ---------------- intrman / loadcore / sysclib / stdio ---------------- */
+IMP(intrman_17) { (void)a1; (void)a2; (void)a3; (void)sp; if (a0) MW(a0) = 0; return 0; }   /* CpuSuspendIntr(&state) */
+IMP(intrman_18) { (void)a0; (void)a1; (void)a2; (void)a3; (void)sp; return 0; }             /* CpuResumeIntr(state) */
+IMP(loadcore_6) { (void)a0; (void)a1; (void)a2; (void)a3; (void)sp; return 0; }             /* RegisterLibraryEntries */
+IMP(loadcore_7) { (void)a0; (void)a1; (void)a2; (void)a3; (void)sp; return 0; }
+IMP(sysclib_12) { (void)a3; (void)sp; memcpy((void *)(uintptr_t)a0, (const void *)(uintptr_t)a1, a2); return a0; }
+IMP(sysclib_14) { (void)a3; (void)sp; memset((void *)(uintptr_t)a0, (int)a1, a2); return a0; }
+IMP(stdio_4) {                            /* printf: 32-bit varargs, as on the IOP */
+    printf("SNDFI: ");
+    printf((const char *)(uintptr_t)a0, a1, a2, a3, SARG(sp, 0), SARG(sp, 1), SARG(sp, 2));
+    return 0;
+}
+
+/* ---------------- threads ---------------- */
+#define MAXTH 8
+typedef struct { int used; u32 entry, stksz, prio; void *stk; semaphore_t wake; kthread_t *k; u32 arg; } th_t;
+static th_t th[MAXTH + 1];
+IMP(thbase_4) {                           /* CreateThread(param {attr, option, entry, stacksize, priority}) */
+    (void)a1; (void)a2; (void)a3; (void)sp;
+    for (int i = 1; i <= MAXTH; i++) if (!th[i].used) {
+        th[i].used = 1; th[i].entry = MW(a0 + 8); th[i].stksz = MW(a0 + 12); th[i].prio = MW(a0 + 16);
+        th[i].stk = memalign(64, th[i].stksz + 0x100);
+        sem_init(&th[i].wake, 0);
+        return (u32)i;
+    }
+    return (u32)-1;
+}
+u32 iop_thread_stack_top(int tid) { return (u32)(uintptr_t)th[tid].stk + th[tid].stksz; }
+static void *th_main(void *p) {
+    int tid = (int)(uintptr_t)p;
+    iop_lock();
+    cur_tid = tid;
+    sndfi_call(th[tid].entry, th[tid].arg, 0, 0, 0, iop_thread_stack_top(tid) - 0x10);
+    iop_unlock();
+    return NULL;
+}
+IMP(thbase_6) {                           /* StartThread(tid, arg) */
+    (void)a2; (void)a3; (void)sp;
+    if (a0 < 1 || a0 > MAXTH || !th[a0].used) return (u32)-1;
+    th[a0].arg = a1;
+    /* IOP threads outrank the EE emulation (separate CPU): one step above KOS default priority */
+    kthread_attr_t at = { .create_detached = true, .stack_size = 16384, .prio = PRIO_DEFAULT - 1, .label = "iop" };
+    th[a0].k = thd_create_ex(&at, th_main, (void *)(uintptr_t)a0);
+    return th[a0].k ? 0 : (u32)-1;
+}
+IMP(thbase_5) { (void)a1; (void)a2; (void)a3; (void)sp; return 0; }    /* DeleteThread: thread already parked */
+IMP(thbase_10) { (void)a1; (void)a2; (void)a3; (void)sp; return 0; }   /* TerminateThread: driver shutdown only */
+IMP(thbase_20) { (void)a0; (void)a1; (void)a2; (void)a3; (void)sp; return (u32)cur_tid; }   /* GetThreadId */
+IMP(thbase_24) {                          /* SleepThread */
+    (void)a0; (void)a1; (void)a2; (void)a3; (void)sp;
+    int me = cur_tid;
+    iop_unlock();
+    sem_wait(&th[me].wake);
+    iop_lock();
+    cur_tid = me;
+    return 0;
+}
+IMP(thbase_26) {                          /* iWakeupThread(tid) */
+    (void)a1; (void)a2; (void)a3; (void)sp;
+    if (a0 >= 1 && a0 <= MAXTH && th[a0].used) sem_signal(&th[a0].wake);
+    return 0;
+}
+IMP(thbase_33) {                          /* DelayThread(usec) */
+    (void)a1; (void)a2; (void)a3; (void)sp;
+    int me = cur_tid;
+    iop_unlock();
+    thd_sleep(a0 < 1000 ? 1 : a0 / 1000);
+    iop_lock();
+    cur_tid = me;
+    return 0;
+}
+/* IOP system clock = 36.864 MHz */
+IMP(thbase_34) {                          /* GetSystemTime(iop_sys_clock_t *) */
+    (void)a1; (void)a2; (void)a3; (void)sp;
+    uint64_t c = timer_us_gettime64() * 36864ull / 1000ull;
+    MW(a0) = (u32)c; MW(a0 + 4) = (u32)(c >> 32);
+    return 0;
+}
+IMP(thbase_40) {                          /* SysClock2USec(clock *, u32 *sec, u32 *usec) */
+    (void)a3; (void)sp;
+    uint64_t c = (uint64_t)MW(a0) | (uint64_t)MW(a0 + 4) << 32, us = c * 1000ull / 36864ull;
+    MW(a1) = (u32)(us / 1000000ull); MW(a2) = (u32)(us % 1000000ull);
+    return 0;
+}
+
+/* ---------------- hard timer ---------------- */
+static struct { int used, run; u32 prescale, compare, handler, arg; kthread_t *k; uint32_t ticks; } tm;
+IMP(timrman_4) { (void)a0; (void)a1; (void)a3; (void)sp; tm.used = 1; tm.prescale = a2 ? a2 : 1; return 1; }   /* AllocHardTimer */
+IMP(timrman_6) { (void)a0; (void)a1; (void)a2; (void)a3; (void)sp; tm.run = 0; tm.used = 0; return 0; }        /* FreeHardTimer */
+IMP(timrman_22) { (void)a0; (void)a1; (void)a2; (void)sp; if (a3) tm.prescale = a3; return 0; }              /* SetupHardTimer */
+IMP(timrman_20) { (void)a0; (void)sp; tm.compare = a1; tm.handler = a2; tm.arg = a3; return 0; }             /* SetTimerHandler */
+static void *timer_main(void *p) {
+    (void)p;
+    uint64_t next = timer_us_gettime64();
+    while (tm.run) {
+        /* period = compare * prescale / 36.864 MHz (sysclock source); 720 * 256 -> 5 ms (200 Hz) */
+        uint64_t per = (uint64_t)tm.compare * tm.prescale * 1000ull / 36864ull;
+        next += per ? per : 5000;
+        uint64_t now = timer_us_gettime64();
+        if (next > now) thd_sleep((int)((next - now + 999) / 1000));
+        else if (now - next > 100000) next = now;               /* fell far behind (debugger/stall): resync */
+        iop_lock();
+        u32 r = sndfi_call(tm.handler, tm.arg, 0, 0, 0, iop_thread_stack_top(0) - 0x10);
+        if (r) tm.compare = r;
+        tm.ticks++;
+        iop_unlock();
+    }
+    return NULL;
+}
+IMP(timrman_23) {                         /* StartHardTimer */
+    (void)a0; (void)a1; (void)a2; (void)a3; (void)sp;
+    tm.run = 1;
+    kthread_attr_t at = { .create_detached = true, .stack_size = 8192, .prio = PRIO_DEFAULT - 2, .label = "iop-timer" };
+    tm.k = thd_create_ex(&at, timer_main, NULL);
+    return 0;
+}
+uint32_t iop_timer_ticks(void) { return tm.ticks; }
+
+/* ---------------- SIF ---------------- */
+#define MAXSRV 4
+static struct { u32 sid, func, buf; int tid; } srv[MAXSRV];
+IMP(sifcmd_14) { (void)a0; (void)a1; (void)a2; (void)a3; (void)sp; return 0; }   /* sceSifInitRpc */
+IMP(sifcmd_19) { (void)a0; (void)a1; (void)a2; (void)a3; (void)sp; return 0; }   /* sceSifSetRpcQueue */
+IMP(sifcmd_17) {                          /* sceSifRegisterRpc(sd, sid, func, buf, cfunc, cbuf, qd) */
+    (void)a0; (void)a3;
+    for (int i = 0; i < MAXSRV; i++) if (!srv[i].sid) {
+        srv[i].sid = a1; srv[i].func = a2; srv[i].buf = a3; srv[i].tid = cur_tid;
+        (void)sp;
+        return 0;
+    }
+    return (u32)-1;
+}
+IMP(sifcmd_22) {                          /* sceSifRpcLoop: requests are delivered by iop_rpc_call; park forever */
+    (void)a0; (void)a1; (void)a2; (void)a3; (void)sp;
+    semaphore_t never; sem_init(&never, 0);
+    iop_unlock();
+    for (;;) sem_wait(&never);
+    return 0;
+}
+IMP(sifcmd_24) { (void)a0; (void)a1; (void)a2; (void)a3; (void)sp; return 0; }
+IMP(sifcmd_25) { (void)a0; (void)a1; (void)a2; (void)a3; (void)sp; return 0; }
+int iop_rpc_ready(u32 sid) { for (int i = 0; i < MAXSRV; i++) if (srv[i].sid == sid) return 1; return 0; }
+int iop_rpc_call(u32 sid, u32 fno, const void *send, u32 ssize, void *recv, u32 rsize) {
+    for (int i = 0; i < MAXSRV; i++) if (srv[i].sid == sid) {
+        iop_lock();
+        int me = cur_tid;
+        cur_tid = srv[i].tid;
+        if (send && ssize) memcpy((void *)(uintptr_t)srv[i].buf, send, ssize);
+        /* below the frames of the server thread parked in sceSifRpcLoop, like the IOP's own dispatch from that loop */
+        u32 r = sndfi_call(srv[i].func, fno, srv[i].buf, ssize, 0, iop_thread_stack_top(srv[i].tid) - 0x100);
+        if (recv && rsize && r) memcpy(recv, (const void *)(uintptr_t)r, rsize);
+        cur_tid = me;
+        iop_unlock();
+        return 1;
+    }
+    return 0;
+}
+/* EE addresses in SIF DMA descriptors are physical; PS2 data-window VAs are below 0x02000000 and SH-4 RAM is
+ * reachable through P1 (same rule as dc_rna.c). */
+static void *ee_ptr(u32 a) {
+    a &= 0x0FFFFFFFu;
+    if ((a & 0x0F000000u) == 0x0C000000u) a |= 0x80000000u;
+    return (void *)(uintptr_t)a;
+}
+IMP(sifman_7) {                           /* sceSifSetDma(desc {src, dest, size, attr} x n, n): IOP -> EE */
+    (void)a2; (void)a3; (void)sp;
+    for (u32 i = 0; i < a1; i++) {
+        u32 d = a0 + i * 16;
+        memcpy(ee_ptr(MW(d + 4)), (const void *)(uintptr_t)MW(d), MW(d + 8));
+    }
+    return 1;
+}
+IMP(sifman_8) { (void)a0; (void)a1; (void)a2; (void)a3; (void)sp; return (u32)-1; }   /* sceSifDmaStat: done */
+
+/* ---------------- module start ---------------- */
+static int started;
+int iop_sndfi_start(void) {
+    if (started) return 0;
+    started = 1;
+    sndfi_relocate();
+    /* thread 0 = loader context (module entry, timer handler) */
+    th[0].used = 1; th[0].stksz = 0x2000; th[0].stk = memalign(64, th[0].stksz + 0x100);
+    iop_lock();
+    cur_tid = 0;
+    u32 r = sndfi_call(sndfi_entry(), 0, 0, 0, 0, iop_thread_stack_top(0) - 0x10);   /* argc 0 = load */
+    iop_unlock();
+    printf("IOP: SNDFI.IRX start -> %lu (image %p, %#lx bytes)\n", (unsigned long)r, (void *)sndfi_img, (unsigned long)sndfi_size);
+    thd_pass();
+    return (int)r;
+}

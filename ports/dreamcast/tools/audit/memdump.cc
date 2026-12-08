@@ -1,0 +1,277 @@
+/* Layout-fidelity audit plugin (tools/audit/layout_sweep.py, docs/ABI_AUDIT.md section 12). Loaded next to the build's
+ * mwret.so on the exact decomp compile command (-Os, -S -o /dev/null). A GIMPLE pass right after "optimized" (the
+ * code GCC is about to expand, so dead accesses are gone as in MW's output) writes, per function, every memory access
+ * whose address is a known base plus a CONSTANT byte offset:
+ *   D <fn> <ret> <params>                       ret/param classes as abidump.cc (R = hidden aggregate result first)
+ *   A <fn> <base> <id> <off> <size> <r|w> <flags>  base: p = pointer value of parameter <id> (DECL_ARGUMENTS index),
+ *                                                 P = parameter object (aggregate parm), r = <retval> object,
+ *                                                 l = local variable <id>, g = global <id> (assembler name),
+ *                                                 a = absolute address (<id> = 0, off = address)
+ *                                                 flags: i = from an inlined body, B = bit-field, c = aggregate copy
+ *   K <fn> <callee> <arg> <base> <id> <off> <size|->   memset/memcpy/memmove (builtin or the SLUS aliases
+ *                                                 func_0067ECC8 / func_0067EB10 / func_0067EBC0): destination (arg 0)
+ *                                                 and source (arg 1) bases, constant size (arg 2)
+ *   L <fn> <name> <size> <align>                  local aggregate / array variables (bytes, bits)
+ * Offsets / sizes in bytes. Pointers are followed through SSA copies, conversions, POINTER_PLUS by constants,
+ * ADDR_EXPR of constant-offset references and PHIs whose arguments agree. */
+#include "gcc-plugin.h"
+#include "plugin-version.h"
+#include "tree.h"
+#include "tree-pass.h"
+#include "context.h"
+#include "function.h"
+#include "basic-block.h"
+#include "tree-ssa-alias.h"
+#include "internal-fn.h"
+#include "gimple-expr.h"
+#include "gimple.h"
+#include "gimple-iterator.h"
+#include "gimple-ssa.h"
+#include "tree-phinodes.h"
+#include "ssa-iterators.h"
+#include "stringpool.h"
+#include "stor-layout.h"
+#include "cgraph.h"
+#include <string>
+#include <map>
+#include <set>
+
+int plugin_is_GPL_compatible;
+static FILE *out;
+
+static char cls(tree t) {
+    if (!t) return '?';
+    if (TREE_CODE(t) == REAL_TYPE) return int_size_in_bytes(t) == 4 ? 'f' : 'd';
+    if (AGGREGATE_TYPE_P(t) || TREE_CODE(t) == COMPLEX_TYPE || VECTOR_TYPE_P(t)) {
+        HOST_WIDE_INT n = int_size_in_bytes(t);
+        return (n < 0 || n > 8) ? 'A' : n > 4 ? 'W' : 'a';
+    }
+    if (INTEGRAL_TYPE_P(t) || POINTER_TYPE_P(t) || TREE_CODE(t) == OFFSET_TYPE || TREE_CODE(t) == NULLPTR_TYPE)
+        return int_size_in_bytes(t) > 4 ? 'l' : 'i';
+    return '?';
+}
+static char rcls(tree t) {
+    if (!t || VOID_TYPE_P(t)) return 'v';
+    char c = cls(t);
+    return (c == 'a' || c == 'W' || c == 'A') ? 'S' : c;
+}
+static const char *asmname(tree d) {
+    if (!d) return "?";
+    if (HAS_DECL_ASSEMBLER_NAME_P(d)) { tree a = DECL_ASSEMBLER_NAME(d); if (a) return IDENTIFIER_POINTER(a); }
+    return DECL_NAME(d) ? IDENTIFIER_POINTER(DECL_NAME(d)) : "?";
+}
+
+struct Base { char k = 0; std::string id; long off = 0; };
+static std::map<tree, Base> memo;
+static std::set<tree> busy;
+static std::map<tree, int> parm_ix;
+static std::map<tree, std::string> local_id;
+
+static std::string var_id(tree v) {
+    auto it = local_id.find(v);
+    if (it != local_id.end()) return it->second;
+    char buf[64];
+    snprintf(buf, sizeof buf, "%s.%u", DECL_NAME(v) ? IDENTIFIER_POINTER(DECL_NAME(v)) : "tmp", DECL_UID(v));
+    return local_id[v] = buf;
+}
+
+static bool cst(tree t, long *v) {
+    if (!t || TREE_CODE(t) != INTEGER_CST) return false;
+    *v = (long)wi::to_wide(t).to_shwi();   /* sizetype offsets: sign-extended */
+    return true;
+}
+
+static Base addr_of(tree ref);
+
+static Base ptr_value(tree t) {   /* t: pointer-valued operand -> base + offset */
+    Base none;
+    if (!t) return none;
+    STRIP_NOPS(t);
+    long v;
+    if (TREE_CODE(t) == INTEGER_CST) { if (cst(t, &v)) { Base b; b.k = 'a'; b.id = "0"; b.off = v; return b; } return none; }
+    if (TREE_CODE(t) == ADDR_EXPR) return addr_of(TREE_OPERAND(t, 0));
+    if (TREE_CODE(t) != SSA_NAME) return none;
+    auto it = memo.find(t);
+    if (it != memo.end()) return it->second;
+    if (busy.count(t)) return none;
+    busy.insert(t);
+    Base r;
+    if (SSA_NAME_IS_DEFAULT_DEF(t)) {
+        tree var = SSA_NAME_VAR(t);
+        if (var && TREE_CODE(var) == PARM_DECL && parm_ix.count(var)) { r.k = 'p'; r.id = std::to_string(parm_ix[var]); }
+    } else {
+        gimple *d = SSA_NAME_DEF_STMT(t);
+        if (is_gimple_assign(d)) {
+            enum tree_code c = gimple_assign_rhs_code(d);
+            tree a1 = gimple_assign_rhs1(d);
+            if (c == POINTER_PLUS_EXPR) {
+                Base b = ptr_value(a1);
+                if (b.k && cst(gimple_assign_rhs2(d), &v)) { r = b; r.off += v; }
+            } else if (c == SSA_NAME || CONVERT_EXPR_CODE_P(c)) {
+                tree ty = TREE_TYPE(gimple_assign_lhs(d));
+                if (POINTER_TYPE_P(ty) || (INTEGRAL_TYPE_P(ty) && TYPE_PRECISION(ty) >= 32)) r = ptr_value(a1);
+            } else if (c == ADDR_EXPR) r = addr_of(TREE_OPERAND(a1, 0));
+            else if (c == PLUS_EXPR) {   /* integer address arithmetic: (u32)p + 16 */
+                Base b = ptr_value(a1);
+                if (b.k && cst(gimple_assign_rhs2(d), &v)) { r = b; r.off += v; }
+            } else if (c == INTEGER_CST && cst(a1, &v)) { r.k = 'a'; r.id = "0"; r.off = v; }
+        } else if (gimple_code(d) == GIMPLE_PHI) {
+            gphi *phi = as_a<gphi *>(d);
+            bool first = true, ok = true;
+            for (unsigned i = 0; i < gimple_phi_num_args(phi) && ok; i++) {
+                Base b = ptr_value(gimple_phi_arg_def(phi, i));
+                if (!b.k) ok = false;
+                else if (first) { r = b; first = false; }
+                else if (b.k != r.k || b.id != r.id || b.off != r.off) ok = false;
+            }
+            if (!ok || first) r = Base();
+        }
+    }
+    busy.erase(t);
+    memo[t] = r;
+    return r;
+}
+
+/* reference expression -> base of the referenced storage + constant byte offset (bitpos/8); size in bits */
+static Base ref_base(tree ref, long *bitsize, long *bitpos) {
+    Base none;
+    poly_int64 bs, bp; tree off = NULL_TREE; machine_mode mode; int uns = 0, rev = 0, vol = 0;
+    tree b = get_inner_reference(ref, &bs, &bp, &off, &mode, &uns, &rev, &vol);
+    if (off || !bs.is_constant() || !bp.is_constant()) return none;
+    *bitsize = bs.to_constant(); *bitpos = bp.to_constant();
+    Base r;
+    long v;
+    if (TREE_CODE(b) == MEM_REF) {
+        r = ptr_value(TREE_OPERAND(b, 0));
+        if (!r.k || !cst(TREE_OPERAND(b, 1), &v)) return none;
+        r.off += v;
+    } else if (TREE_CODE(b) == TARGET_MEM_REF) {
+        if (TMR_INDEX(b) || TMR_INDEX2(b)) return none;
+        r = ptr_value(TMR_BASE(b));
+        if (!r.k) return none;
+        if (TMR_OFFSET(b)) { if (!cst(TMR_OFFSET(b), &v)) return none; r.off += v; }
+    } else if (TREE_CODE(b) == PARM_DECL && parm_ix.count(b)) { r.k = 'P'; r.id = std::to_string(parm_ix[b]); }
+    else if (TREE_CODE(b) == RESULT_DECL) { r.k = 'r'; r.id = "0"; }
+    else if (TREE_CODE(b) == VAR_DECL) {
+        if (TREE_STATIC(b) || DECL_EXTERNAL(b)) { r.k = 'g'; r.id = asmname(b); }
+        else { r.k = 'l'; r.id = var_id(b); }
+    } else return none;
+    r.off += *bitpos / BITS_PER_UNIT;
+    return r;
+}
+
+static Base addr_of(tree ref) {
+    long bs, bp;
+    return ref_base(ref, &bs, &bp);
+}
+
+static bool is_mem(tree t) {
+    if (!t) return false;
+    switch (TREE_CODE(t)) {
+    case MEM_REF: case TARGET_MEM_REF: case COMPONENT_REF: case ARRAY_REF: case ARRAY_RANGE_REF: case BIT_FIELD_REF:
+    case REALPART_EXPR: case IMAGPART_EXPR: case VIEW_CONVERT_EXPR:
+        return true;
+    case VAR_DECL: case PARM_DECL: case RESULT_DECL:
+        return !is_gimple_reg(t);
+    default: return false;
+    }
+}
+
+static bool inlined(gimple *st) {
+    for (tree b = gimple_block(st); b && TREE_CODE(b) == BLOCK; b = BLOCK_SUPERCONTEXT(b))
+        if (inlined_function_outer_scope_p(b)) return true;
+    return false;
+}
+
+static void access(const char *fn, tree ref, char rw, gimple *st) {
+    long bs = 0, bp = 0;
+    Base b = ref_base(ref, &bs, &bp);
+    if (!b.k || bs <= 0) return;
+    std::string fl;
+    if (inlined(st)) fl += 'i';
+    if (bs % BITS_PER_UNIT || bp % BITS_PER_UNIT) fl += 'B';
+    tree ty = TREE_TYPE(ref);
+    if (ty && AGGREGATE_TYPE_P(ty)) fl += 'c';
+    long lo = b.off, hi = (bp + bs + BITS_PER_UNIT - 1) / BITS_PER_UNIT - bp / BITS_PER_UNIT;
+    fprintf(out, "A\t%s\t%c\t%s\t%ld\t%ld\t%c\t%s\n", fn, b.k, b.id.c_str(), lo, hi, rw, fl.empty() ? "-" : fl.c_str());
+}
+
+static int memfn(tree callee) {   /* 1 memset, 2 memcpy / memmove (dst, src, n) */
+    if (!callee) return 0;
+    if (fndecl_built_in_p(callee, BUILT_IN_NORMAL)) {
+        switch (DECL_FUNCTION_CODE(callee)) {
+        case BUILT_IN_MEMSET: return 1;
+        case BUILT_IN_MEMCPY: case BUILT_IN_MEMMOVE: return 2;
+        default: return 0;
+        }
+    }
+    const char *n = asmname(callee);
+    if (!strcmp(n, "memset") || !strcmp(n, "func_0067ECC8")) return 1;
+    if (!strcmp(n, "memcpy") || !strcmp(n, "memmove") || !strcmp(n, "func_0067EB10") || !strcmp(n, "func_0067EBC0")) return 2;
+    return 0;
+}
+
+static void dump_fn(function *f) {
+    tree fn = f->decl;
+    const char *me = asmname(fn);
+    memo.clear(); busy.clear(); parm_ix.clear(); local_id.clear();
+    std::string ps;
+    if (aggregate_value_p(TREE_TYPE(TREE_TYPE(fn)), fn) || rcls(TREE_TYPE(TREE_TYPE(fn))) == 'S') ps += 'R';
+    int ix = 0;
+    for (tree a = DECL_ARGUMENTS(fn); a; a = DECL_CHAIN(a)) { ps += cls(TREE_TYPE(a)); parm_ix[a] = ix++; }
+    fprintf(out, "D\t%s\t%c\t%s\n", me, rcls(TREE_TYPE(TREE_TYPE(fn))), ps.empty() ? "-" : ps.c_str());
+    unsigned li; tree var;
+    FOR_EACH_LOCAL_DECL(f, li, var) {
+        if (TREE_CODE(var) != VAR_DECL || TREE_STATIC(var) || DECL_EXTERNAL(var)) continue;
+        tree t = TREE_TYPE(var);
+        if (!t || !(AGGREGATE_TYPE_P(t) || TREE_CODE(t) == COMPLEX_TYPE || VECTOR_TYPE_P(t))) continue;
+        fprintf(out, "L\t%s\t%s\t%ld\t%u\n", me, var_id(var).c_str(), (long)int_size_in_bytes(t), (unsigned)DECL_ALIGN(var));
+    }
+    basic_block bb;
+    FOR_EACH_BB_FN(bb, f) {
+        for (gimple_stmt_iterator gsi = gsi_start_bb(bb); !gsi_end_p(gsi); gsi_next(&gsi)) {
+            gimple *st = gsi_stmt(gsi);
+            if (gimple_clobber_p(st)) continue;   /* end-of-scope marker, not an access */
+            if (is_gimple_assign(st)) {
+                tree l = gimple_assign_lhs(st);
+                if (is_mem(l)) access(me, l, 'w', st);
+                if (gimple_assign_single_p(st) && is_mem(gimple_assign_rhs1(st))) access(me, gimple_assign_rhs1(st), 'r', st);
+                continue;
+            }
+            if (!is_gimple_call(st) || gimple_call_internal_p(st)) continue;
+            tree callee = gimple_call_fndecl(st);
+            int mf = memfn(callee);
+            if (!mf || gimple_call_num_args(st) < 3) continue;
+            long n = 0; bool hasn = cst(gimple_call_arg(st, 2), &n);
+            for (int k = 0; k < (mf == 2 ? 2 : 1); k++) {
+                Base b = ptr_value(gimple_call_arg(st, k));
+                if (!b.k) continue;
+                char nb[32]; if (hasn) snprintf(nb, sizeof nb, "%ld", n); else strcpy(nb, "-");
+                fprintf(out, "K\t%s\t%s\t%d\t%c\t%s\t%ld\t%s\n", me, asmname(callee), k, b.k, b.id.c_str(), b.off, nb);
+            }
+        }
+    }
+}
+
+namespace {
+const pass_data md_data = { GIMPLE_PASS, "memdump", OPTGROUP_NONE, TV_NONE, PROP_cfg | PROP_ssa, 0, 0, 0, 0 };
+struct md_pass : gimple_opt_pass {
+    md_pass(gcc::context *c) : gimple_opt_pass(md_data, c) {}
+    unsigned int execute(function *f) final override { if (out) dump_fn(f); return 0; }
+    opt_pass *clone() final override { return new md_pass(m_ctxt); }
+};
+}
+
+int plugin_init(struct plugin_name_args *info, struct plugin_gcc_version *ver) {
+    if (!plugin_default_version_check(ver, &gcc_version)) return 1;
+    for (int i = 0; i < info->argc; i++)
+        if (!strcmp(info->argv[i].key, "out") && info->argv[i].value) out = fopen(info->argv[i].value, "w");
+    if (!out) return 1;
+    static struct register_pass_info rp;
+    rp.pass = new md_pass(g);
+    rp.reference_pass_name = "optimized";
+    rp.ref_pass_instance_number = 1;
+    rp.pos_op = PASS_POS_INSERT_AFTER;
+    register_callback(info->base_name, PLUGIN_PASS_MANAGER_SETUP, NULL, &rp);
+    return 0;
+}

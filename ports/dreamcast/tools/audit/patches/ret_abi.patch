@@ -1,0 +1,466 @@
+--- a/ports/dreamcast/tools/mips2c.py
++++ b/ports/dreamcast/tools/mips2c.py
+@@ -476,8 +476,13 @@
+     return r
+ 
+ def f0_read_after(body, i):
+-    """True if f0 is read after the call at body[i] before being written (float return)."""
+-    for kind, mn, ops in body[i + 2:i + 40]:
++    """True if f0 is read after the call at body[i] before being written (float return). Labels do not end the
++    scan (docs/ABI_AUDIT.md section 11): MW keeps nothing in f0 across a call, so an f0 read after a join point on
++    the call's path is its result; a jump-table function labels every instruction, its delay slots included."""
++    k = i + 1
++    while k < len(body) and body[k][0] == 'label': k += 1   # delay slot
++    for kind, mn, ops in body[k + 1:k + 40]:
++        if kind == 'label': continue
+         if kind != 'ins': return False
+         if mn in BRANCH: return False
+         if mn == 'c1' and ops:   # undecoded sqrt.s fd, ft
+@@ -492,6 +497,32 @@
+         if mn in ('madda.s', 'mula.s', 'adda.s', 'msuba.s', 'suba.s'): reads = fo
+         if 'f0' in [F(x) for x in reads]: return True
+         if writes and F(fo[0]) == 'f0': return False
++    return False
++
++def f0_pass_after(body, i):
++    """The call at body[i] reaches `jr ra` with f0 untouched on the straight-line path (labels pass, unconditional
++    `b` followed): the function returns the callee's f0 (MW keeps nothing in f0 across a call, so an f0 returned
++    after it is the callee's result). docs/ABI_AUDIT.md section 11."""
++    lab = {b[1]: k for k, b in enumerate(body) if b[0] == 'label'}
++    k = i + 1
++    while k < len(body) and body[k][0] == 'label': k += 1   # delay slot (labelled in a jump-table function)
++    k += 1; hops = 0; n = 0
++    def fw(mn, ops):
++        if mn == 'c1' and ops: return (num(ops[0]) >> 6) & 31 == 0
++        fo = [o for o in ops if re.fullmatch(r'\$?f\d+', o)]
++        return bool(fo) and mn not in ('swc1', 'mfc1') and not mn.startswith('c.') and not mn.endswith('a.s') and F(fo[0]) == 'f0'
++    while k < len(body) and n < 80:
++        n += 1; kind, mn, ops = body[k]
++        if kind != 'ins': k += 1; continue
++        d = k + 1
++        while d < len(body) and body[d][0] == 'label': d += 1
++        ds = body[d] if d < len(body) and body[d][0] == 'ins' else None
++        if mn == 'jr' and ops and ops[0] == 'ra': return not (ds and fw(ds[1], ds[2]))
++        if mn == 'b' and ops and ops[-1] in lab and hops < 4:
++            if ds and fw(ds[1], ds[2]): return False
++            k = lab[ops[-1]] + 1; hops += 1; continue
++        if mn in BRANCH or fw(mn, ops): return False
++        k += 1
+     return False
+ 
+ SRC_ADDR = None
+@@ -532,7 +563,9 @@
+     inarg = max(64, ((max(inoffs, default=0) - own + 16 + 15) // 16) * 16)
+     frame = ((own + inarg + 15) // 16) * 16   # own frame + caller arg area
+     def call(tgt, i, indirect=False):
+-        fl = f0_read_after(body, i)
++        # f0 result: read after the call, or handed back by an f32 function (tail `j`, `jal .. jr ra` with f0 intact)
++        tail = body[i][1] == 'j'
++        fl = (ret_float if tail else f0_read_after(body, i)) or (ret_float and f0_pass_after(body, i))
+         rt = 'f32' if fl else 'u32'
+         if not indirect and tgt in PTMF:   # MW pmf-call helper: $t9 = &pmf is a hidden input -> explicit arg
+             fn = PTMF[tgt] + ('_f' if fl else '')
+@@ -749,6 +782,7 @@
+ # upper halves the universal call drops; any other target resolves exactly as mips_resolve.
+ WIDE_ROWS = []   # (vtable slots or None = any, wide registers) per wide_indirect.txt row
+ WRET = set()     # functions returning a 64-bit v0 (argmask.py column 6 'w'; fp-bit doubles, src/prof/patches/softfp_abi.md)
++FRET = set()     # functions returning float in f0 (src/game/fret.txt, tools/audit/ret_abi.py): defined with an f32 return
+ 
+ def gcc_slots(regs, wide):
+     """GCC SH-4 argument slots for MW integer argument registers `regs`: a 64-bit argument (MW: one GPR) takes two
+@@ -776,6 +810,15 @@
+             if len(p) >= 5:
+                 WIDE_ROWS.append((None if p[4] == '-' else {int(x) for x in p[4].split(',')},
+                                   set() if p[3] == '-' else set(p[3].split(','))))
++    FRET.clear()
++    fr = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'game', 'fret.txt')
++    if os.path.exists(fr):   # original callers read f0 after the call / the return block leaves f0 (docs/ABI_AUDIT.md 11)
++        FRET.update(p[0] for p in (l.split('#')[0].split() for l in open(fr)) if p)
++        sy = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'config', 'symbols.txt')
++        if os.path.exists(sy):
++            for l in open(sy):
++                m = re.match(r'\s*(\w+)\s*=\s*0x([0-9A-Fa-f]+)\s*;', l)
++                if m and f'func_{int(m.group(2), 16):08X}' in FRET: FRET.add(m.group(1))
+     mf = os.environ.get('MIPS2C_MASKS')
+     if mf and os.path.exists(mf):
+         MASKS.clear(); WIDE.clear(); WRET.clear()
+@@ -805,7 +848,7 @@
+     out = [PRELUDE]; allcalls = set(); defs = set()
+     bodies = []
+     for name, body in funcs:
+-        b, calls = translate_func(name, body, None, name in float_ret or name in DECL_FLOAT_RET)
++        b, calls = translate_func(name, body, None, name in float_ret or name in DECL_FLOAT_RET or name in FRET)
+         bodies.append(b); allcalls |= calls; defs.add(name)
+     for c in sorted(allcalls - defs): out.append(f'extern "C" void {c}(void);')
+     out += bodies
+--- a/ports/dreamcast/tools/gamelink.py
++++ b/ports/dreamcast/tools/gamelink.py
+@@ -150,6 +150,19 @@
+         if hit and not (0x686000 <= a < 0x68A000): out.add(a)
+     if new != cache: pickle.dump(new, open(FPB_PATH + '.tmp', 'wb')); os.replace(FPB_PATH + '.tmp', FPB_PATH)
+     return out
++RET64_RX = r'\b(?:s64|u64|(?:unsigned\s+|signed\s+)?long\s+long(?:\s+int)?|u?int64_t)\s+'
++def native_ret64(src, a, names):
++    """The decomp definition of the function at `a` (unit src = (path, family instance)) returns a 64-bit integer:
++    GCC SH-4 returns it in r0:r1, so argmask's 64-bit-v0 flag stays valid for it (docs/ABI_AUDIT.md section 11).
++    `long` is not one: long64() leaves function return types 32-bit."""
++    path, inst = src
++    try: t = open(path, errors='replace').read()
++    except OSError: return False
++    if inst is not None:
++        ms = list(MARK_RE.finditer(t))
++        if inst < len(ms): t = t[ms[inst].start():ms[inst + 1].start() if inst + 1 < len(ms) else len(t)]
++    nm = {f'func_{a:08X}'} | {n for n, v in names.items() if v == a}
++    return any(re.search(RET64_RX + r'(?:\w+::)*' + re.escape(n) + r'\s*\(', t) for n in nm)
+ def unit_class(path):
+     global _UCL
+     import pickle
+@@ -223,7 +236,8 @@
+     deps = [path]
+     is_asm, is_mw, uses_x = unit_class(path)
+     if is_asm: deps += [os.path.join(HERE, 'mips2c.py'), ARGMASK_EFF, os.path.join(REPO, 'config', 'symbols.txt'),   # names -> argmask rows
+-                        os.path.join(PORT, 'src', 'game', 'wide_indirect.txt')]   # jalr sites -> mips_resolve_w (ABI audit class 2)
++                        os.path.join(PORT, 'src', 'game', 'wide_indirect.txt'),   # jalr sites -> mips_resolve_w (ABI audit class 2)
++                        os.path.join(PORT, 'src', 'game', 'fret.txt')]   # f32 returns (ABI audit section 11)
+     elif is_mw: deps += [os.path.join(HERE, 'mwabi.py')]   # vtable rows: per-unit slice key (vt_slice_changed), not the whole CSV
+     if not is_asm: deps += [MWRET, COMMON_WRAP, rewrite_stamp()]
+     xinc = []   # GCC-ABI renames for translated callees with stack args (src/game/include/xargs.h): only where used
+@@ -759,7 +773,8 @@
+         p = l.split()
+         if len(p) >= 6 and p[5] == 'w':
+             ss = srcs_for(int(p[0][5:], 16))
+-            if ss and not ss[0][0].startswith(os.path.join(OUT, 'bin2asm')) and not unit_class(ss[0][0])[0]:
++            if ss and not ss[0][0].startswith(os.path.join(OUT, 'bin2asm')) and not unit_class(ss[0][0])[0] \
++                    and not native_ret64(ss[0], int(p[0][5:], 16), names):   # a 64-bit native return keeps r0:r1
+                 l = ' '.join(p[:5]) + '\n'; nat += 1
+         eff.append(l)
+     eff = ''.join(eff)
+--- /dev/null
++++ b/ports/dreamcast/src/game/fret.txt
+@@ -0,0 +1,326 @@
++# Original functions returning float in f0 (tools/audit/ret_abi.py, docs/ABI_AUDIT.md section 11): an original
++# caller reads f0 after the call (f, also through `jal X .. jr ra` / `j X` pass-through) or every return block
++# leaves an unconsumed f0 (bf); no caller reads v0. mips2c defines these with an f32 return. Format: func_ADDR evidence
++func_000D7830 f
++func_000D7870 bf
++func_000D7910 f
++func_000DB060 f
++func_000E4C80 bf
++func_000E7100 bf
++func_000EDE10 bf,f
++func_000F2760 bf
++func_000F28E0 bf,f
++func_000F6AF0 f
++func_00111D50 f
++func_0015E700 bf
++func_001619E0 f
++func_00161A10 bf,f
++func_00164080 bf,f
++func_001640A0 f
++func_001646F0 bf,f
++func_00167660 f
++func_00168CF0 bf,f
++func_00168D00 f
++func_0016E3B0 f
++func_0016E420 bf,f
++func_0016E450 bf,f
++func_0016EC60 f
++func_0016F710 f
++func_001746C0 f
++func_00174FF0 f
++func_0017F480 f
++func_00182EB0 f
++func_00182F00 bf
++func_00182FA0 bf
++func_00183040 bf,f
++func_00184210 bf,f
++func_00184230 f
++func_001856F0 bf,f
++func_00185F00 bf,f
++func_001866C0 bf,f
++func_00188090 bf,f
++func_00188110 bf,f
++func_00189030 f
++func_0018A240 bf,f
++func_0018A440 bf,f
++func_0018A7F0 bf,f
++func_0018AE20 bf,f
++func_0018AE30 f
++func_0018B0B0 f
++func_0018B320 bf,f
++func_0018B3B0 f
++func_0018B630 bf,f
++func_0018B640 bf,f
++func_0018B670 f
++func_0018BE50 bf,f
++func_0018BE70 bf,f
++func_0018FDA0 bf,f
++func_001B4CA0 f
++func_001D7500 bf,f
++func_001D7510 bf,f
++func_001D7600 f
++func_001D9460 bf,f
++func_001D9470 bf,f
++func_001DAEC0 f
++func_001DFCC0 f
++func_001DFDB0 f
++func_001E23F0 bf,f
++func_001E3400 f
++func_001E5860 bf,f
++func_001EC4E0 f
++func_001EC500 f
++func_001ECB90 bf
++func_001ECBA0 bf,f
++func_001EE380 f
++func_001EE390 f
++func_001EE740 f
++func_001F12C0 bf
++func_001F4520 bf,f
++func_001F5460 bf,f
++func_001F7DE0 f
++func_001F7E30 f
++func_001F81C0 f
++func_001F86B0 bf
++func_001F8800 bf,f
++func_001F9300 f
++func_001F93A0 f
++func_001F93B0 f
++func_001F9440 f
++func_001F94F0 f
++func_001F9500 f
++func_001F96E0 f
++func_00207090 bf,f
++func_0020FDF0 f
++func_002105C0 bf,f
++func_00213010 bf,f
++func_00213300 bf,f
++func_002181F0 f
++func_00218290 f
++func_00226930 f
++func_00227320 f
++func_00227A70 bf
++func_00229820 f
++func_00229C00 bf,f
++func_0022DC80 bf
++func_00238390 f
++func_00238420 f
++func_00238770 f
++func_00238880 bf,f
++func_00238B10 f
++func_00238B40 f
++func_0023B140 f
++func_0024C2D0 f
++func_0025B510 bf
++func_0025FE40 f
++func_002600C0 f
++func_00260100 f
++func_00260700 bf,f
++func_002726B0 bf,f
++func_00274F30 f
++func_00278A40 bf
++func_00278F40 bf,f
++func_00278FB0 bf,f
++func_0027FED0 bf
++func_002817F0 f
++func_00282EF0 bf,f
++func_00282F80 bf,f
++func_00283010 bf
++func_00286FC0 bf
++func_00287820 bf,f
++func_00287840 bf,f
++func_00287860 bf,f
++func_00287D80 f
++func_00288040 bf,f
++func_0028BF40 f
++func_0028F7B0 f
++func_0028F7D0 bf,f
++func_0028F7E0 bf,f
++func_0029DDC0 bf,f
++func_0029FDB0 f
++func_002A3640 f
++func_002A36E0 f
++func_002A37F0 f
++func_002A3970 f
++func_002A3B90 f
++func_002A3DA0 f
++func_002A4060 f
++func_002AF300 bf,f
++func_002AF8B0 bf
++func_002B2A60 f
++func_002B8070 f
++func_002C3330 f
++func_002C33B0 f
++func_002F60D0 f
++func_002FCD70 f
++func_003003E0 f
++func_003091D0 bf
++func_00317400 f
++func_00317410 f
++func_00317420 f
++func_00322830 f
++func_0032D2B0 f
++func_00332630 f
++func_00332640 f
++func_00332690 f
++func_00333270 f
++func_00343C80 f
++func_00345D30 bf,f
++func_0034C7C0 bf,f
++func_0034C890 f
++func_0034D140 bf,f
++func_0034D150 f
++func_003589D0 f
++func_0035BDC0 f
++func_00380480 f
++func_003898F0 bf,f
++func_00399DB0 f
++func_00399E10 f
++func_0039B390 f
++func_0039B450 f
++func_0039CFA0 bf,f
++func_003B4AD0 f
++func_003C60F0 bf,f
++func_003C6100 f
++func_003CB270 f
++func_003CB2E0 f
++func_003CB370 bf,f
++func_003CB3B0 f
++func_003D8380 bf,f
++func_003D8390 bf,f
++func_003D83B0 bf,f
++func_003D8470 bf,f
++func_003D8800 bf,f
++func_003D8810 f
++func_003EC5F0 f
++func_003F4DA0 f
++func_003FC110 f
++func_003FC150 f
++func_003FC170 f
++func_003FE600 f
++func_00402760 f
++func_00402790 f
++func_00412400 f
++func_00412610 bf,f
++func_00416940 f
++func_0041FA10 f
++func_0042EFF0 f
++func_0042F4B0 f
++func_004353B0 bf,f
++func_004353D0 f
++func_004363B0 bf,f
++func_00436400 bf,f
++func_00436440 bf,f
++func_00436490 bf,f
++func_004364D0 bf,f
++func_00436520 f
++func_00436590 f
++func_00447330 bf,f
++func_00447410 f
++func_00459DC0 f
++func_0045A620 f
++func_0045AB30 f
++func_0049B5D0 f
++func_004A0580 f
++func_004A38E0 f
++func_004A44D0 f
++func_004A4510 f
++func_004AB690 bf
++func_004AC400 bf,f
++func_004AC740 bf,f
++func_004C4070 f
++func_004C40A0 f
++func_004CE800 f
++func_00516C70 f
++func_00516E00 f
++func_00516E08 bf
++func_00516E20 bf,f
++func_00517E40 bf,f
++func_00517E70 f
++func_00517E90 f
++func_00517ED0 bf,f
++func_00517EF0 bf,f
++func_00518190 bf
++func_005181C0 f
++func_005181E0 bf,f
++func_00518920 f
++func_005189C0 f
++func_0051ADF0 f
++func_00541A50 bf
++func_0054F210 f
++func_00587280 bf
++func_00591A60 bf
++func_005930F0 bf,f
++func_00593110 bf,f
++func_00593120 bf,f
++func_005970F0 bf
++func_005984C0 bf
++func_0059ABF0 bf,f
++func_0059FE90 bf
++func_005A7EC0 bf
++func_005A8880 bf
++func_005B0858 f
++func_005BD0C0 bf
++func_005BD0F0 bf
++func_005C4000 f
++func_005D79C0 f
++func_005DD9E0 f
++func_00601D20 bf,f
++func_00616060 bf
++func_00616780 f
++func_0061BCC0 f
++func_0063C290 bf,f
++func_00643A60 f
++func_00664050 bf
++func_006763C0 f
++func_006767D0 bf,f
++func_00676B68 bf,f
++func_00676D30 f
++func_00676D64 bf
++func_00676D78 bf
++func_00676E70 bf
++func_00676EB8 bf
++func_00677020 bf,f
++func_0067704C bf
++func_00677070 bf
++func_00677104 bf
++func_00677134 bf
++func_0067716C bf
++func_00677268 bf
++func_006772D8 bf,f
++func_006773B0 f
++func_00677F48 bf,f
++func_00679308 bf
++func_006793F8 bf
++func_00679C78 bf,f
++func_00679D34 bf
++func_00679D70 bf,f
++func_0067ACD0 bf,f
++func_0067AFA0 bf,f
++func_0067AFC8 f
++func_0067B078 bf,f
++func_0067B090 f
++func_0067B0F8 bf
++func_0067B168 bf,f
++func_0067B178 bf,f
++func_0067B1F0 bf,f
++func_0067B2A0 f
++func_0067B358 f
++func_0067B488 f
++func_0067B4A0 f
++func_0067B4B8 f
++func_0067B4D0 f
++func_0067B500 f
++func_0067B518 f
++func_0067B530 f
++func_0067B548 f
++func_00686448 f
++func_00688548 bf,f
++func_00688658 f
++func_00689188 f
++func_0068A218 bf
++func_0068ED30 bf
++func_0069AB10 bf
++func_0069AB20 bf
++func_006ACEA8 bf
++func_006B1A38 bf
++func_006FE440 bf

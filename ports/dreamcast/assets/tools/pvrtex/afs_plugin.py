@@ -1,0 +1,71 @@
+"""build_dc_afs.py --plugin: native PVR texture leaves (PVN1, src/pvr/pvrtex.h). Replaces the texture payload of
+every .svr leaf and every SVR embedded in a .nep particle leaf with its build-time PowerVR2 form, so ONEPS2.AFS
+carries the native textures instead of the PS2 ones (no separate texture pack on disc or in RAM).
+
+The game still parses the result through its original calls: the GBIX/PVRT chunk headers are unchanged (PVRT length
+keeps the original value, so func_005341F0 derives the same mip count); the payload is only ever used as the DMA REF
+source address of the GS upload packets (func_00534AB0 / func_00535080 / func_00538C00 never dereference it) or
+copied whole (CSD staging buffer, func_004F64E0). .svr leaves shrink to header + native data (the loader allocates
+the rebuilt file size, func_000D4810 -> smaller TEMP/AREA buffers). .nep leaves are chunk lists walked by their
+size fields (func_000DD850): each texture chunk is replaced by the native leaf form of its SVR and its size fields
+rewritten (pvrtex.leaf_nep), the other chunks are copied unchanged at their new (32-aligned) offsets.
+
+Work directory (default build-pvr/pvrtex, PVRTEX_OUT overrides): svr_sha1.tsv (inventory path -> SVR sha1, for the
+texture class; rebuilt from assets/manifest.csv when stale), vq/ (VQ encode cache), libpvrhash.so (host build of
+src/pvr/pvr_hash.h). The leaf cache tag covers the format version, the VQ gates and the button-prompt texture set.
+
+Chaining with assets/tools/buttons/afs_plugin.py (loaded AFTER this one): that plugin substitutes the Dreamcast prompt
+version of a leaf, then calls conv_svr with the substituted bytes, so the PVN1 records, stub check and svr_id are
+built from the substituted pixels. Both the original and the substituted sha1 of every map.csv .svr row are class
+'btn' (never VQ), so prompt glyphs are stored exact (T4 -> PAL4 + ARGB8888 CLUT, T8 / CT32 -> 16-bit colour).
+"""
+import hashlib, os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import pvrtex  # noqa: E402
+
+OUT = os.environ.get('PVRTEX_OUT', os.path.normpath(os.path.join(HERE, '..', '..', '..', 'build-pvr', 'pvrtex')))
+VQ = os.path.join(OUT, 'vq')
+_cls = None
+
+ASSETS = os.path.normpath(os.path.join(HERE, '..', '..'))
+BTN_MAP = os.path.join(ASSETS, 'converted', 'buttons', 'map.csv')
+
+def btn_shas():
+    """original + substituted sha1 of every button-prompt texture (assets/tools/buttons/gen_buttons.py map.csv)"""
+    if not os.path.exists(BTN_MAP): return set()
+    import csv
+    return {r[k] for r in csv.DictReader(open(BTN_MAP)) if r['ext'] == '.svr' for k in ('orig_sha1', 'out_sha1')}
+
+def _classes():
+    """{sha1: class} from the inventory (UI wins when one texture is shared by several classes), then 'btn'."""
+    global _cls
+    if _cls is None:
+        _cls, rank = {}, {'ui': 2, 'chr': 1, 'world': 0}
+        idx = pvrtex.svr_index(ASSETS, OUT) if os.path.exists(os.path.join(ASSETS, 'manifest.csv')) else {}
+        for path, sha in idx.items():
+            c = pvrtex.path_class(path)
+            if rank[c] >= rank[_cls.get(sha, 'world')]: _cls[sha] = c
+        for sha in btn_shas(): _cls[sha] = 'btn'
+    return _cls
+
+def _init():
+    os.makedirs(VQ, exist_ok=True)
+    pvrtex._hashlib(OUT)
+
+def conv_svr(b, name):
+    _init()
+    try:
+        return pvrtex.leaf_svr(b, VQ, _classes().get(hashlib.sha1(b).hexdigest(), 'world'))
+    except Exception as e:
+        print('pvrtex plugin: %s kept (%s)' % (name, e), file=sys.stderr)
+        return None
+
+def conv_nep(b, name):
+    _init()
+    return pvrtex.leaf_nep(b, VQ, 'fx')
+
+_classes()   # once, in build_dc_afs's main process (the worker processes are forked after the plugin is loaded)
+_TAG = hashlib.sha1(repr((sorted(pvrtex.VQ_GATE.items()), pvrtex.CLASS_VERSION, sorted(btn_shas()))).encode()
+                    + b'pvn1-v1').hexdigest()[:8]
+CONVERTERS = {'.svr': ('pvn1-svr-' + _TAG, conv_svr), '.nep': ('pvn1-nep2-' + _TAG, conv_nep)}   # nep2: chunks rewritten

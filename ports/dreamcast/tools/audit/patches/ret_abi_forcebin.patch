@@ -1,0 +1,23 @@
+--- a/ports/dreamcast/src/game/force_bin.txt
++++ b/ports/dreamcast/src/game/force_bin.txt
+@@ -268,3 +268,20 @@
+ 00521DD0  ABI 1b: sig (ii) drops f12,f13,f14 [harmful, GCC garbage] f12>tail:00521160(t:harmful) f13>tail:00521160(t:harmful) f14>tail:00521160(t:harmful)
+ 002CFA30  ABI 7: decomp unit keeps GCC vtables (5: ZTC76boost_io_basic_oaltstringstream_char_std_ch...; virtual base): its D1 stores a GCC vptr over the MW vbase pointer and the MW-flag wrapper always destroys the virtual base (MW flag 0 = keep it)
+ 002CFCA0  ABI 7: decomp unit keeps GCC vtables (2: ZTT43std_basic_ostream_char_std_char_traits_char...; virtual base): its D1 stores a GCC vptr over the MW vbase pointer and the MW-flag wrapper always destroys the virtual base (MW flag 0 = keep it)
++# ABI audit section 11 (tools/audit/ret_abi.py): decomp return type disagrees with what the original callers read
++# (void / int / float / 32-bit long). Translated from the binary (with src/game/fret.txt). Format: ADDRESS  reason
++0016E230  ABI 11: 3a decomp:v vs caller reads r0 (3 callers)
++0016E260  ABI 11: 3a decomp:v vs caller reads r0 (32 callers)
++0016E290  ABI 11: 3a decomp:v vs caller reads r0 (1 callers)
++0016E480  ABI 11: 3a decomp:v vs caller reads r0 (1 callers)
++0016E820  ABI 11: 3a decomp:v vs caller reads r0 (2 callers)
++0016E830  ABI 11: 3a decomp:v vs caller reads r0 (8 callers)
++0016EB70  ABI 11: 3a decomp:v vs caller reads r0 (2 callers)
++00182E40  ABI 11: 3a decomp:v vs caller reads r0 (2 callers)
++0018B3B0  ABI 11: 3a decomp:i vs caller reads fr0 (5 callers)
++001F7C90  ABI 11: 3a decomp:v vs caller reads r0 (2 callers)
++002CFDB0  ABI 11: 1 decomp:i vs caller u64 (argmask w) (1 callers)
++0034B8B0  ABI 11: 3a decomp:v vs caller reads r0 (1 callers)
++003E43E0  ABI 11: 3a decomp:v vs caller reads r0 (3 callers)
++00525A30  ABI 11: 3a decomp:v vs caller reads r0 (1 callers, executed)
++00537AE0  ABI 11: 3a decomp:v vs caller reads r0 (1 callers, executed)

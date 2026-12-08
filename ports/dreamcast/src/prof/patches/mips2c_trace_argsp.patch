@@ -1,0 +1,132 @@
+--- a/tools/mips2c.py
++++ b/tools/mips2c.py
+@@ -549,7 +549,12 @@
+             calls.add(tgt)
+             args = ', '.join([{'one': f'(u32)r_{r}', 'lo': f'(u32)r_{r}', 'hi': f'(u32)(r_{r} >> 32)', 'pad': '0u'}[k]
+                               for k, r in sl] + [f'f{12 + k}' for k in range(nf)])
+-            sp = 'dc_mips_argsp = (u32)r_sp; '   # always published: callee-side stack-arg detection uses its own extent
++            # caller sp for the callee's incoming stack args (EE EABI args 9+ at sp+0..). Skipped (MIPS2C_ARGSP=sel) only
++            # when the callee provably reads none: mask column 4 = 0, which gamelink's argmask_eff keeps only for callees
++            # linked as translations (argmask column 4 = this file's inoffs rule over the callee's extent; SDK-aliased,
++            # decomp C/C++ and asm_c callees carry 1), and not an xargs.h GCC-ABI entry. Indirect calls, PTMF helpers,
++            # unknown callees (no mask row) and computed tail calls always publish (the other emitters below).
++            sp = '' if ARGSP_SEL and mk and mk[2] == 0 and tgt not in XARGS else 'dc_mips_argsp = (u32)r_sp; '
+             if fl: return f'{sp}f0 = {fn}({args});'
+             if wr: return f'{sp}r_v0 = {fn}({args});'
+             return f'{sp}r_v0 = (u64)(s64)(s32){fn}({args});'
+@@ -684,7 +689,11 @@
+                                          if k < ni else '0;') for k, r in enumerate(ARGI)),
+             f'  r_gp = 0x{GP:08X}u; r_sp = (u64)(s64)(s32)(u32)(uintptr_t)(frame + {frame - inarg});'
+             + (f' memcpy(frame + {frame - inarg}, (const void *)(uintptr_t)dc_mips_argsp, {inarg});   /* incoming stack args */' if uses_inargs else ''),
+-            f'  dc_trace[dc_trace_i++ & 31] = 0x{(int(m0.group(1), 16) if m0 else 0):08X}u;']
++            ] + ([f'  dc_trace[dc_trace_i++ & 31] = 0x{(int(m0.group(1), 16) if m0 else 0):08X}u;'] if TRACE else [])
++    # callee half of the selective dc_mips_argsp contract: a body that copies incoming stack args while its own row says
++    # column 4 = 0 would read a stale area (its callers skip the store): fail the unit loudly instead
++    if ARGSP_SEL and uses_inargs and MASKS.get(NAME2F.get(name, name), (0, 0, 1))[2] == 0:
++        head.insert(0, f'#error "mips2c: {name} reads incoming stack args (+{min(inoffs) - own}..+{max(inoffs) - own}) but its argmask column 4 is 0: callers skip dc_mips_argsp"')
+     body_txt = '\n'.join('  ' + l for l in out if l)
+     body_txt = body_txt.replace('RET', ret).replace('ARGS', '(u32)r_a0, (u32)r_a1, (u32)r_a2, (u32)r_a3, (u32)r_t0, (u32)r_t1, (u32)r_t2, (u32)r_t3, f12, f13, f14, f15, f16, f17, f18, f19')
+     return '\n'.join(head) + '\n' + body_txt + '\n  return ' + ret + ';\n}\n', calls
+@@ -748,6 +757,10 @@
+ # targets it returns a universal-signature adapter (tools/audit/gen_wide_ind.py -> wide_ind.c) that re-inserts the
+ # upper halves the universal call drops; any other target resolves exactly as mips_resolve.
+ WIDE_ROWS = []   # (vtable slots or None = any, wide registers) per wide_indirect.txt row
++TRACE = True     # per-function entry store dc_trace[dc_trace_i++ & 31] = addr (fault reports: dc_trace_dump); MIPS2C_TRACE=0 omits it
++ARGSP_SEL = False   # MIPS2C_ARGSP=sel (gamelink default): publish dc_mips_argsp only where the callee may read stack args
++XARGS = set()    # src/game/include/xargs.h names (translated callees with stack args called through GCC-ABI entries)
++NAME2F = {}      # config/symbols.txt name -> func_XXXXXXXX (mask rows are keyed by address names)
+ WRET = set()     # functions returning a 64-bit v0 (argmask.py column 6 'w'; fp-bit doubles, src/prof/patches/softfp_abi.md)
+ 
+ def gcc_slots(regs, wide):
+@@ -765,7 +778,17 @@
+ 
+ def load_tables():
+     """Function-start set and argument masks (gamelink.py env); loaded once per process."""
+-    global FUNCS
++    global FUNCS, TRACE, ARGSP_SEL
++    TRACE = os.environ.get('MIPS2C_TRACE', '1') != '0'
++    ARGSP_SEL = os.environ.get('MIPS2C_ARGSP', 'all') == 'sel'   # standalone default: always publish
++    here = os.path.dirname(os.path.abspath(__file__))
++    xh = os.path.join(here, '..', 'src', 'game', 'include', 'xargs.h'); XARGS.clear(); NAME2F.clear()
++    if ARGSP_SEL and os.path.exists(xh): XARGS.update(re.findall(r'^#define (func_[0-9A-F]{8}) ', open(xh).read(), re.M))
++    sy = os.path.join(here, '..', '..', '..', 'config', 'symbols.txt')
++    if ARGSP_SEL and os.path.exists(sy):
++        for l in open(sy):
++            m = re.match(r'\s*(\w+)\s*=\s*0x([0-9A-Fa-f]+)\s*;', l)
++            if m: NAME2F[m.group(1)] = f'func_{int(m.group(2), 16):08X}'
+     fa = os.environ.get('MIPS2C_FUNCS')   # file of PS2 function start addresses (written by gamelink.py)
+     if fa and os.path.exists(fa): FUNCS = {int(l, 16) for l in open(fa) if l.strip()}
+     WIDE_ROWS.clear()
+--- a/tools/gamelink.py
++++ b/tools/gamelink.py
+@@ -20,6 +20,9 @@
+ # port include dir first: src/game/include/common.h wraps the decomp header with PS2 EABI 64-bit alignment
+ XARGS_H = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'game', 'include', 'xargs.h')
+ COMMON_WRAP = os.path.join(PORT, 'src', 'game', 'include', 'common.h')
++# mips2c build variables (Makefile TRACE / ARGSP): their output depends on them, so translated units key on this file
++os.environ.setdefault('MIPS2C_TRACE', '1'); os.environ.setdefault('MIPS2C_ARGSP', 'sel')
++M2C_CFG = os.path.join(PORT, 'build', 'game', 'mips2c_cfg.txt')
+ XARGS_NAMES = re.findall(r'^#define (func_[0-9A-F]{8}) ', open(XARGS_H).read(), re.M)
+ DECOMP_FLAGS = ['-fsanitize=unreachable', '-fsanitize-trap=unreachable', '-fno-weak']   # -fno-weak: decomp TUs redeclare same-named inline helpers/classes with file-specific bodies and
+ # layouts (e.g. 8 different inline inst() singletons); weak/COMDAT linkage merged them across files (0xD8640 wrote a mode id
+@@ -222,7 +225,7 @@
+     # cache key: object newer than its source AND the translator that produced it (deterministic regen on change)
+     deps = [path]
+     is_asm, is_mw, uses_x = unit_class(path)
+-    if is_asm: deps += [os.path.join(HERE, 'mips2c.py'), ARGMASK_EFF, os.path.join(REPO, 'config', 'symbols.txt'),   # names -> argmask rows
++    if is_asm: deps += [os.path.join(HERE, 'mips2c.py'), ARGMASK_EFF, M2C_CFG, os.path.join(REPO, 'config', 'symbols.txt'),   # names -> argmask rows
+                         os.path.join(PORT, 'src', 'game', 'wide_indirect.txt')]   # jalr sites -> mips_resolve_w (ABI audit class 2)
+     elif is_mw: deps += [os.path.join(HERE, 'mwabi.py')]   # vtable rows: per-unit slice key (vt_slice_changed), not the whole CSV
+     if not is_asm: deps += [MWRET, COMMON_WRAP, rewrite_stamp()]
+@@ -754,18 +757,31 @@
+     # 64-bit returns (argmask column 6 'w', src/prof/patches/softfp_abi.md) apply only to callees linked as
+     # translations: a decomp C/C++ callee returns its declared type (a 32-bit int leaves r1 undefined), so the flag is
+     # dropped where the link uses a C/C++ unit. Written only when changed (asm units depend on this file).
+-    eff, nat = [], 0
++    # Column 4 (callee reads incoming stack args) is mips2c's own inoffs rule applied to the original binary, so it
++    # describes the callee only where the link uses a translation of it. Selective dc_mips_argsp publication
++    # (MIPS2C_ARGSP=sel: mips2c skips `dc_mips_argsp = sp` before direct calls to rows with 0) needs that, so every
++    # other row gets 1: SDK aliases (dc_sifrpc.c reads arg 9 through dc_mips_argsp), decomp C/C++, asm_c replacements.
++    eff, nat, pub = [], 0, 0
++    def translated(a):
++        ss = srcs_for(a)
++        return a not in sdk and bool(ss) and (ss[0][0].startswith(os.path.join(OUT, 'bin2asm')) or unit_class(ss[0][0])[0])
+     for l in open(ARGMASK):
+         p = l.split()
+         if len(p) >= 6 and p[5] == 'w':
+             ss = srcs_for(int(p[0][5:], 16))
+             if ss and not ss[0][0].startswith(os.path.join(OUT, 'bin2asm')) and not unit_class(ss[0][0])[0]:
+                 l = ' '.join(p[:5]) + '\n'; nat += 1
++        p = l.split()
++        if len(p) >= 4 and p[3] == '0' and not translated(int(p[0][5:], 16)):
++            l = ' '.join(p[:3] + ['1'] + p[4:]) + '\n'; pub += 1
+         eff.append(l)
+     eff = ''.join(eff)
+     if not os.path.exists(ARGMASK_EFF) or open(ARGMASK_EFF).read() != eff: open(ARGMASK_EFF, 'w').write(eff)
+     os.environ['MIPS2C_MASKS'] = ARGMASK_EFF
+-    print(f'wide returns: {eff.count(" w\n")} translated, {nat} dropped (C/C++ callee)')
++    cfg = f'TRACE={os.environ["MIPS2C_TRACE"]} ARGSP={os.environ["MIPS2C_ARGSP"]}\n'
++    if not os.path.exists(M2C_CFG) or open(M2C_CFG).read() != cfg: open(M2C_CFG, 'w').write(cfg)
++    print(f'wide returns: {eff.count(" w\n")} translated, {nat} dropped (C/C++ callee); '
++          f'stack-arg rows forced to publish (not linked as a translation): {pub}')
+     while want:
+         for s2 in want[-4 * JOBS:]:   # prefetch: start compiling units of upcoming symbols
+             if s2 in seen: continue
+--- a/Makefile
++++ b/Makefile
+@@ -12,7 +12,14 @@
+ 
+ # Build-variable stamp: changing DIAG/WATCH/SQCHECK/ASM_C/... rebuilds what they affect (platform objects, game link).
+ # ASM_C=1: link the hand-written C replacements in src/game/asm_c/ (opt-in until they pass a boot; see HANDOFF).
+-CONFIG_VARS = DIAG=$(DIAG) WATCH=$(WATCH) DBGRING=$(DBGRING) SQCHECK=$(SQCHECK) WDDUMP=$(WDDUMP) PAD=$(PAD) ASM_C=$(ASM_C) FPUDETECT=$(FPUDETECT)
++# TRACE=0: translated functions skip the per-entry dc_trace store (dc_trace_dump in fault reports then shows nothing
++# useful); dev default 1. ARGSP=all: publish dc_mips_argsp before every translated call (default sel: only before
++# calls whose callee may read incoming stack args; src/prof/patches/mips2c_codesize.md).
++TRACE  ?= 1
++ARGSP  ?= sel
++export MIPS2C_TRACE = $(TRACE)
++export MIPS2C_ARGSP = $(ARGSP)
++CONFIG_VARS = DIAG=$(DIAG) WATCH=$(WATCH) DBGRING=$(DBGRING) SQCHECK=$(SQCHECK) WDDUMP=$(WDDUMP) PAD=$(PAD) ASM_C=$(ASM_C) FPUDETECT=$(FPUDETECT) TRACE=$(TRACE) ARGSP=$(ARGSP)
+ $(shell mkdir -p build; echo '$(CONFIG_VARS)' | cmp -s - build/config.stamp || echo '$(CONFIG_VARS)' > build/config.stamp)
+ export ASM_C
+ 

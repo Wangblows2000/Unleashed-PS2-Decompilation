@@ -1,0 +1,491 @@
+/* SCE libsd (SPU2) semantics on the Dreamcast AICA. Original SPU2 voice state (VOLL/VOLR/PITCH/ADSR1/ADSR2/SSA/
+ * LSAX, KON/KOFF/VMIX switches, core MVOL) is kept as the IOP driver wrote it; AICA channel registers are derived
+ * from it at key-on and on every later parameter change. All 48 SPU2 voices map 1:1 onto AICA channels 0..47
+ * (core c voice v -> channel 24c+v); channels 48..63 carry PS2RNA PCM streams. The SH-4 programs the channels
+ * directly over G2 (KOS leaves the ARM7 in its idle loop), so no ARM driver competes for the monitor registers.
+ *
+ * Wave data: SPU2 ADPCM blocks are converted to AICA ADPCM block-linearly (vag_adpcm.h) when they are transferred
+ * (sceSdVoiceTrans), into one AICA RAM region that mirrors SPU2 RAM [0x20000, 0x200000) at 7/8 scale. The VAG
+ * block flags (loop start / end / repeat) are recorded per wave so key-on can program LSA/LEA/LPCTL exactly where
+ * the SPU2 would loop or stop. Differences from SPU2 (envelope curve shapes, 3 dB pan steps, no reverb) are listed
+ * in docs/AICA.md. */
+#include <kos.h>
+#include <dc/spu.h>
+#include <dc/g2bus.h>
+#include <dc/sound/sound.h>
+#include <math.h>
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+#include "aica_sd.h"
+#include "vag_adpcm.h"
+
+aica_sd_stats_t aica_sd_stats;
+
+/* ---- CPU -> sound RAM transfers (src/dma, weak: the plain KOS copy is used when src/dma is not linked) ----
+ * Rules from the DMA workstream (docs/DMA.md): G2 DMA for >= 512 bytes with source and sound RAM 32-byte aligned,
+ * store queues for 4-byte aligned sources, CPU copy otherwise. Synchronous: the data is in sound RAM on return. */
+typedef uint32_t dc_dma_ticket_t;
+extern dc_dma_ticket_t dc_dma_aica(uint32_t aram_off, const void *src, size_t len, unsigned flags, void (*cb)(void *), void *arg) __attribute__((weak));
+extern void dc_dma_wait(int engine, dc_dma_ticket_t t) __attribute__((weak));
+extern void dc_sq_copy_aram(uint32_t aram_off, const void *src, size_t n) __attribute__((weak));
+void aica_xfer(uint32_t aram, const void *src, uint32_t n) {    /* aram, src, n: multiples of 4 */
+    const uint8_t *s = src;
+    uint32_t head = (32 - (aram & 31)) & 31;
+    if (head > n) head = n;
+    if (n - head >= 512 && !(((uintptr_t)s + head) & 31) && dc_dma_aica && dc_dma_wait) {
+        if (head) spu_memload(aram, (void *)s, head);
+        dc_dma_ticket_t t = dc_dma_aica(aram + head, s + head, (n - head) & ~31u, 0, NULL, NULL);
+        if (t) {
+            dc_dma_wait(1, t);
+            aica_sd_stats.dma_bytes += (n - head) & ~31u;
+            uint32_t done = head + ((n - head) & ~31u);
+            if (done < n) spu_memload(aram + done, (void *)(s + done), n - done);
+            return;
+        }
+        s += head; aram += head; n -= head;            /* rejected: fall through for the rest */
+    }
+    if (!(aram & 31) && !((uintptr_t)s & 3) && n >= 32 && dc_sq_copy_aram) {
+        uint32_t b = n & ~31u;
+        dc_sq_copy_aram(aram, s, b);
+        aica_sd_stats.sq_bytes += b;
+        s += b; aram += b; n -= b;
+    }
+    if (n) spu_memload(aram, (void *)s, n);
+}
+int aica_sd_trace;              /* 1: log every key-on / key-off (tests) */
+
+#define REGBASE   0xA0700000u
+#define CH(c, r)  (REGBASE + (uint32_t)(c) * 0x80u + (r))
+#define SPU_LO    0x20000u
+#define SPU_HI    0x200000u
+#define NV        48
+
+static inline void wr(uint32_t a, uint32_t v) { g2_write_32(a, v); aica_sd_stats.aica_writes++; }
+static inline uint32_t rd(uint32_t a) { return g2_read_32(a); }
+
+/* ---------------- SPU2 state ---------------- */
+typedef struct {
+    uint16_t voll, volr, pitch, adsr1, adsr2;
+    uint32_t ssa, lsax; int lsax_set;
+    int on;                     /* keyed on (KON seen, no KOFF since) */
+    int oneshot;                /* LPCTL 0 at key-on */
+    uint32_t reg0;              /* AICA reg 0 as last programmed (without KYONB/KYONEX) */
+} voice_t;
+static voice_t vc[NV];
+static uint32_t vmix[4][2] = { { 0xFFFFFF, 0xFFFFFF }, { 0, 0 }, { 0xFFFFFF, 0xFFFFFF }, { 0, 0 } };  /* L, EL, R, ER */
+static uint16_t mvol[2][2] = { { 0x3FFF, 0x3FFF }, { 0x3FFF, 0x3FFF } };   /* [core][L/R] */
+static uint16_t mmix[2] = { 0xFFF, 0xFFF };
+static uint32_t spu_aica;       /* AICA RAM base mirroring SPU2 0x20000 */
+static int inited;
+
+static uint32_t map(uint32_t spu) { return spu_aica + ((spu - SPU_LO) >> 4) * 14 + (spu & 15); }
+uint32_t aica_sd_map(uint32_t spu) { return map(spu); }
+
+/* ---------------- wave records (from VAG block flags) ---------------- */
+typedef struct { uint32_t start, end, loop; uint8_t repeat; } wave_t;   /* block indices (spu >> 4) */
+#define MAXW 4096
+static wave_t wv[MAXW];
+static int nw;
+static int wave_find(uint32_t blk) {         /* last wave with start <= blk */
+    int lo = 0, hi = nw - 1, r = -1;
+    while (lo <= hi) { int m = (lo + hi) / 2; if (wv[m].start <= blk) { r = m; lo = m + 1; } else hi = m - 1; }
+    return r;
+}
+static void wave_drop_range(uint32_t b0, uint32_t b1) {   /* remove waves starting in [b0, b1) */
+    int j = 0;
+    for (int i = 0; i < nw; i++) if (wv[i].start < b0 || wv[i].start >= b1) wv[j++] = wv[i];
+    nw = j;
+}
+static int wave_add(uint32_t start) {
+    if (nw == MAXW) return -1;
+    int i = nw;
+    while (i > 0 && wv[i - 1].start > start) { wv[i] = wv[i - 1]; i--; }
+    wv[i] = (wave_t){ start, start, 0xFFFFFFFFu, 0 };
+    nw++;
+    return i;
+}
+
+/* ---------------- conversion pitch / volume / envelope ---------------- */
+/* SPU2 pitch: 0x1000 = 48000 Hz sample rate. AICA: 44100 * 2^OCT * (1 + FNS/1024).
+ * For OCT < 0 flycast steps the channel with (1024|FNS) >> -OCT (10-bit fraction, truncated): measured -0.14 % at
+ * 16 kHz with the nearest FNS. Whether the hardware truncates too is unverified, so FNS is chosen to minimise the
+ * worse of the two errors (exact model and truncated model). */
+static uint32_t aica_pitch(uint32_t p) {
+    if (!p) p = 1;
+    double r = 48000.0 * p / (4096.0 * 44100.0);
+    int oct = (int)floor(log2(r));
+    if (oct < -8) oct = -8;
+    if (oct > 7) oct = 7;
+    double sc = ldexp(1.0, oct);
+    int f0 = (int)((r / sc - 1.0) * 1024.0 + 0.5), sh = oct < 0 ? -oct : 0, fns = f0;
+    double be = 1e9;
+    for (int f = f0 - (1 << sh); f <= f0 + (1 << sh); f++) {
+        if (f < 0 || f > 1023) continue;
+        double ex = (1024 + f) / 1024.0 * sc, tr = (double)((1024 + f) >> sh) / 1024.0 * ldexp(1.0, oct + sh);
+        double e1 = fabs(ex / r - 1.0), e2 = fabs(tr / r - 1.0), e = e1 > e2 ? e1 : e2;
+        if (e < be) { be = e; fns = f; }
+    }
+    if (fns < 0) fns = 0;
+    if (fns > 1023) fns = 1023;
+    return ((uint32_t)(oct & 15) << 11) | (uint32_t)fns;
+}
+static uint32_t aica_pitch_hz(uint32_t hz) { return aica_pitch((uint32_t)((uint64_t)hz * 4096u / 48000u)); }
+/* amplitude (0..1) pair -> TL (0.375 dB units), DIPAN (3 dB units, bit4 = attenuate right) */
+static void level_regs(double l, double r, uint32_t *tl, uint32_t *pan) {
+    double m = l > r ? l : r, s = l > r ? r : l;
+    if (m < 1e-5) { *tl = 255; *pan = 0; return; }
+    double db = -20.0 * log10(m);
+    int t = (int)(db / 0.375 + 0.5);
+    *tl = t > 255 ? 255 : (uint32_t)t;
+    int n = s < 1e-5 ? 15 : (int)(20.0 * log10(m / s) / 3.0 + 0.5);
+    if (n > 15) n = 15;
+    *pan = n == 0 ? 0 : (l > r ? (0x10u | (uint32_t)n) : (uint32_t)n);
+}
+static void voice_level(int v, uint32_t *tl, uint32_t *pan) {
+    int core = v / 24, bit = 1 << (v % 24);
+    double l = (vc[v].voll & 0x4000 ? (0x8000 - (vc[v].voll & 0x7FFF)) & 0x7FFF : vc[v].voll & 0x3FFF) / 16383.0;
+    double r = (vc[v].volr & 0x4000 ? (0x8000 - (vc[v].volr & 0x7FFF)) & 0x7FFF : vc[v].volr & 0x3FFF) / 16383.0;
+    if (!(vmix[0][core] & bit)) l = 0;
+    if (!(vmix[2][core] & bit)) r = 0;
+    l *= (mvol[core][0] & 0x3FFF) / 16383.0; r *= (mvol[core][1] & 0x3FFF) / 16383.0;
+    if (core == 0) { l *= (mvol[1][0] & 0x3FFF) / 16383.0; r *= (mvol[1][1] & 0x3FFF) / 16383.0; }
+    level_regs(l, r, tl, pan);
+}
+
+/* AICA EG full-range times in ms at effective rate 2R (KRS = 0xF), attack 0 -> max and decay 0 -> -96 dB
+ * (Yamaha AICA/SCSP envelope tables). */
+static const float ar_ms[32] = { 1e9f, 8100, 6000, 4000, 3000, 2000, 1500, 1000, 760, 500, 380, 250, 190, 130, 95, 63,
+                                 47, 31, 24, 15, 12, 7.9f, 6.0f, 3.8f, 3.0f, 2.0f, 1.6f, 1.1f, 0.85f, 0.53f, 0.40f, 0.0f };
+static const float dr_ms[32] = { 1e9f, 118200, 88600, 59100, 44300, 29600, 22200, 14800, 11100, 7400, 5500, 3700, 2800,
+                                 1800, 1400, 920, 690, 460, 340, 230, 170, 110, 85, 57, 43, 28, 22, 14, 11, 7.1f, 5.4f, 3.6f };
+static int pick(const float *t, double ms) {          /* nearest rate on a log scale */
+    if (ms >= t[1]) return ms > 2.0 * t[1] ? 0 : 1;
+    int best = 31; double be = 1e30;
+    for (int r = 1; r < 32; r++) { double e = fabs(log((t[r] + 0.01) / (ms + 0.01))); if (e < be) { be = e; best = r; } }
+    return best;
+}
+/* SPU2 envelope step model (one step every `cyc` samples at 48 kHz, psx-spx / SPU2 manual):
+ * shift = rate >> 2, step = rate & 3; increase step (7-step) << max(0, 11-shift), decrease (8-step) << ...;
+ * cyc = 1 << max(0, shift-11). Exponential decrease scales the step by level/0x8000. */
+static void spu_rate(int rate, int dec, double *stp, double *cyc) {
+    int sh = rate >> 2, st = rate & 3;
+    *stp = (double)((dec ? 8 - st : 7 - st) << (sh < 11 ? 11 - sh : 0));
+    *cyc = (double)(1 << (sh > 11 ? sh - 11 : 0));
+}
+static double ms_lin_inc(int rate, int expo) {        /* 0 -> 0x7FFF */
+    double s, c; spu_rate(rate, 0, &s, &c);
+    double n = expo ? (0x6000 / s + 0x1FFF / s * 4.0) : 0x7FFF / s;
+    return n * c / 48.0;
+}
+static double db_per_ms_exp_dec(int rate) {           /* exponential decrease: dB per ms */
+    double s, c; spu_rate(rate, 1, &s, &c);
+    double tau = 32768.0 * c / s;                     /* samples */
+    return 8.6859 / (tau / 48.0);
+}
+static double ms_lin_dec(int rate) {                  /* 0x7FFF -> 0 */
+    double s, c; spu_rate(rate, 1, &s, &c);
+    return 0x7FFF / s * c / 48.0;
+}
+static int decay_rate_for(int rate, int expo) {       /* SPU decreasing phase -> AICA D1R/D2R/RR */
+    if (rate >= 127) return 0;
+    double full_ms = expo ? 96.0 / db_per_ms_exp_dec(rate) : 2.0 * ms_lin_dec(rate);   /* linear: -48 dB at its end */
+    return pick(dr_ms, full_ms);
+}
+static void eg_regs(int v, uint32_t *r10, uint32_t *r14) {
+    uint32_t a1 = vc[v].adsr1, a2 = vc[v].adsr2;
+    int ar = (a1 >> 8) & 0x7F, dr = (a1 >> 4) & 15, sl = a1 & 15;
+    int sr = (a2 >> 6) & 0x7F, sdec = (a2 >> 14) & 1, sexp = (a2 >> 15) & 1, rexp = (a2 >> 5) & 1, rr = a2 & 31;
+    int AR = ar >= 127 ? 0 : pick(ar_ms, ms_lin_inc(ar, (a1 >> 15) & 1));
+    if (ar < 127 && AR == 0) AR = 1;
+    int D1R = pick(dr_ms, 96.0 / db_per_ms_exp_dec(dr * 4));
+    double sl_amp = (sl + 1) / 16.0;
+    int DL = (int)(-20.0 * log10(sl_amp) / 3.0 + 0.5);
+    if (DL > 31) DL = 31;
+    int D2R = sdec ? decay_rate_for(sr, sexp) : 0;    /* AICA decay2 cannot rise: increasing sustain holds */
+    int RR = decay_rate_for(rr * 4, rexp);
+    if (!RR) RR = 1;
+    *r10 = (uint32_t)(D2R << 11 | D1R << 6 | AR);
+    *r14 = (uint32_t)(0xF << 10 | DL << 5 | RR);
+}
+
+/* ---------------- channel programming ---------------- */
+static void kyonex(uint32_t c, uint32_t reg0) { wr(CH(c, 0x00), reg0 | 0x8000u); }
+static void voice_keyon_prog(int v) {
+    voice_t *V = &vc[v];
+    uint32_t blk = V->ssa >> 4;
+    int w = wave_find(blk);
+    uint32_t lsa = 0, lea = 28, lp = 0;
+    if (w >= 0 && blk <= wv[w].end) {
+        uint32_t n = (wv[w].end - blk + 1) * 28;
+        lea = n;
+        if (wv[w].repeat) {
+            lp = 1;
+            uint32_t lb = V->lsax_set ? V->lsax >> 4 : wv[w].loop;
+            if (lb != 0xFFFFFFFFu && lb >= blk && lb <= wv[w].end) lsa = (lb - blk) * 28;
+        }
+    } else printf("AICA-SD: key-on voice %d: no wave at SPU %#lx\n", v, (unsigned long)V->ssa);
+    if (lea > 65535) { lea = 65535; aica_sd_stats.long_waves++; if (lsa >= lea) lsa = 0; }
+    uint32_t sa = map(V->ssa), r10, r14, tl, pan;
+    eg_regs(v, &r10, &r14);
+    voice_level(v, &tl, &pan);
+    V->oneshot = !lp;
+    V->reg0 = (2u << 7) | (lp << 9) | ((sa >> 16) & 0x7F);
+    wr(CH(v, 0x00), V->reg0);
+    wr(CH(v, 0x04), sa & 0xFFFF);
+    wr(CH(v, 0x08), lsa);
+    wr(CH(v, 0x0C), lea);
+    wr(CH(v, 0x10), r10);
+    wr(CH(v, 0x14), r14);
+    wr(CH(v, 0x18), aica_pitch(V->pitch));
+    wr(CH(v, 0x1C), 0);
+    wr(CH(v, 0x20), 0);
+    wr(CH(v, 0x24), 0xF00u | pan);
+    wr(CH(v, 0x28), tl << 8 | 0x24);
+    if (aica_sd_trace)
+        printf("AICA-SD: kon v%d ssa=%#lx pitch=%#x(%u Hz) aica=%#lx lea=%lu lsa=%lu lp=%lu adsr=%04x/%04x eg=%03lx/%04lx vol=%04x/%04x tl=%lu pan=%#lx\n", v,
+               (unsigned long)V->ssa, V->pitch, (unsigned)(V->pitch * 48000u / 4096u), (unsigned long)aica_pitch(V->pitch), (unsigned long)lea, (unsigned long)lsa,
+               (unsigned long)lp, V->adsr1, V->adsr2, (unsigned long)r10, (unsigned long)r14, V->voll, V->volr,
+               (unsigned long)tl, (unsigned long)pan);
+}
+static void voice_update_level(int v) {
+    uint32_t tl, pan;
+    voice_level(v, &tl, &pan);
+    wr(CH(v, 0x24), 0xF00u | pan);
+    wr(CH(v, 0x28), tl << 8 | 0x24);
+}
+
+/* ---------------- init ---------------- */
+void aica_sd_init(void) {
+    if (inited) return;
+    inited = 1;
+    /* KOS spu_init() left the ARM7 in an idle loop at AICA RAM 0; keep the first 4 KiB, allocate the rest */
+    snd_mem_init(0x1000);
+    spu_aica = snd_mem_malloc((SPU_HI - SPU_LO) / 16 * 14);
+    for (int c = 0; c < 64; c++) {
+        wr(CH(c, 0x00), 0x8000u);              /* key off */
+        wr(CH(c, 0x28), 0xFF00u | 0x24);
+        wr(CH(c, 0x24), 0);
+    }
+    wr(REGBASE + 0x2800, 0x000F);              /* master volume max, stereo */
+    printf("AICA-SD: SPU2 mirror at AICA %#lx (%u KiB), free %u KiB\n", (unsigned long)spu_aica,
+           (unsigned)((SPU_HI - SPU_LO) / 16 * 14 >> 10), (unsigned)(snd_mem_available() >> 10));
+}
+
+/* ---------------- libsd ---------------- */
+int aica_sd_set_param(uint32_t e, uint32_t val) {
+    uint32_t reg = e >> 8, core = e & 1, v = core * 24 + ((e >> 1) & 31);
+    switch (reg) {
+    case 0x00: case 0x01:                       /* VOLL / VOLR */
+        if (v >= NV) break;
+        if (reg == 0) vc[v].voll = (uint16_t)val; else vc[v].volr = (uint16_t)val;
+        if (vc[v].on) voice_update_level((int)v);
+        break;
+    case 0x02:                                   /* PITCH */
+        if (v >= NV) break;
+        vc[v].pitch = (uint16_t)val;
+        if (vc[v].on) wr(CH(v, 0x18), aica_pitch(val));
+        break;
+    case 0x03: case 0x04:                        /* ADSR1 / ADSR2 */
+        if (v >= NV) break;
+        if (reg == 3) vc[v].adsr1 = (uint16_t)val; else vc[v].adsr2 = (uint16_t)val;
+        if (vc[v].on) { uint32_t r10, r14; eg_regs((int)v, &r10, &r14); wr(CH(v, 0x10), r10); wr(CH(v, 0x14), r14); }
+        break;
+    case 0x08: mmix[core] = (uint16_t)val; break;                                   /* MMIX */
+    case 0x09: case 0x0A:                                                           /* MVOLL / MVOLR */
+        mvol[core][reg - 9] = (uint16_t)val;
+        for (int i = 0; i < NV; i++) if (vc[i].on) voice_update_level(i);
+        break;
+    default: break;                              /* EVOL/AVOL/BVOL: effect returns (no reverb on AICA path) */
+    }
+    return 0;
+}
+static int envx_of(int v) {
+    if (!vc[v].on && !vc[v].reg0) return 0;
+    aica_sd_stats.envx_reads++;
+    int old = irq_disable();
+    g2_write_8(REGBASE + 0x280D, (uint8_t)v);
+    uint32_t m = rd(REGBASE + 0x2810);
+    irq_restore(old);
+    uint32_t eg = m & 0x1FFF, lp = (m >> 15) & 1, sgc = (m >> 13) & 3;
+    /* ended: one-shot passed its end (LP), or released to <= -90 dB (SGC 3 = release; flycast reports EG 0x1FFF above
+     * attenuation 0x3BF). A slow attack also starts near 0x3FF, so attenuation alone does not mean "ended". */
+    if ((vc[v].oneshot && lp) || (sgc == 3 && eg >= 0x3C0)) {
+        if (vc[v].on) { vc[v].on = 0; wr(CH(v, 0x00), vc[v].reg0); }   /* clear KYONB: a later KYONEX must not restart it */
+        return 0;
+    }
+    if (eg > 0x3FF) eg = 0x3FF;
+    double amp = pow(10.0, -(eg * 96.0 / 1024.0) / 20.0);
+    int x = (int)(amp * 32767.0);
+    return x < 1 ? 1 : x;
+}
+uint32_t aica_sd_get_param(uint32_t e) {
+    uint32_t reg = e >> 8, core = e & 1, v = core * 24 + ((e >> 1) & 31);
+    switch (reg) {
+    case 0x00: return v < NV ? vc[v].voll : 0;
+    case 0x01: return v < NV ? vc[v].volr : 0;
+    case 0x02: return v < NV ? vc[v].pitch : 0;
+    case 0x03: return v < NV ? vc[v].adsr1 : 0;
+    case 0x04: return v < NV ? vc[v].adsr2 : 0;
+    case 0x05: return v < NV ? (uint32_t)envx_of((int)v) : 0;   /* ENVX */
+    case 0x08: return mmix[core];
+    case 0x09: case 0x0A: return mvol[core][reg - 9];
+    default: return 0;
+    }
+}
+void aica_sd_set_switch(uint32_t e, uint32_t val) {
+    uint32_t reg = e >> 8, core = e & 1;
+    val &= 0xFFFFFF;
+    if (reg == 0x15) {                                   /* KON */
+        uint32_t last = 0; int any = 0;
+        for (int i = 0; i < 24; i++) if (val & (1u << i)) {
+            int v = (int)core * 24 + i;
+            if (vc[v].on) { wr(CH(v, 0x00), vc[v].reg0); kyonex((uint32_t)v, vc[v].reg0); timer_spin_delay_us(20); }
+            voice_keyon_prog(v);
+            vc[v].on = 1; vc[v].lsax_set = 0;
+            wr(CH(v, 0x00), vc[v].reg0 | 0x4000u);
+            last = (uint32_t)v; any = 1;
+            aica_sd_stats.keyon++;
+        }
+        if (any) kyonex(last, vc[last].reg0 | 0x4000u);
+    } else if (reg == 0x16) {                            /* KOFF */
+        uint32_t last = 0; int any = 0;
+        for (int i = 0; i < 24; i++) if (val & (1u << i)) {
+            int v = (int)core * 24 + i;
+            if (!vc[v].on) continue;
+            vc[v].on = 0;
+            if (aica_sd_trace) printf("AICA-SD: koff v%d\n", v);
+            wr(CH(v, 0x00), vc[v].reg0);
+            last = (uint32_t)v; any = 1;
+            aica_sd_stats.keyoff++;
+        }
+        if (any) kyonex(last, vc[last].reg0);
+    } else if (reg >= 0x18 && reg <= 0x1B) {             /* VMIXL, VMIXEL, VMIXR, VMIXER */
+        vmix[reg - 0x18][core] = val;
+        if (reg == 0x18 || reg == 0x1A) for (int i = 0; i < 24; i++) if (vc[core * 24 + i].on) voice_update_level((int)core * 24 + i);
+    }
+}
+uint32_t aica_sd_get_switch(uint32_t e) {
+    uint32_t reg = e >> 8, core = e & 1, r = 0;
+    if (reg >= 0x18 && reg <= 0x1B) return vmix[reg - 0x18][core];
+    if (reg == 0x17) for (int i = 0; i < 24; i++) if (vc[core * 24 + i].reg0 && !envx_of((int)core * 24 + i)) r |= 1u << i;   /* ENDX */
+    return r;
+}
+void aica_sd_set_addr(uint32_t e, uint32_t val) {
+    uint32_t reg = e >> 8, core = e & 1, v = core * 24 + ((e >> 1) & 31);
+    if (v >= NV) return;
+    if (reg == 0x20) vc[v].ssa = val;                    /* SSA */
+    else if (reg == 0x21) { vc[v].lsax = val; vc[v].lsax_set = 1; }   /* LSAX */
+}
+
+/* VoiceTrans write: SE bank wave data arrives pre-converted at build time (src/aica/tools/vag2aica.c: each 16-byte
+ * block = {AICA_BLK_MARK, SPU2 flag byte, 14 bytes AICA ADPCM}); it is copied block-linearly into the AICA mirror and
+ * the flag bytes give the wave loop/end records. No runtime conversion: an unconverted block is a build-coverage bug,
+ * reported as "AICA MISS" and stored as silence. */
+static uint32_t cont_spu;                                /* SPU address where the previous transfer ended */
+static int vwave = -1;
+static uint8_t stage[32 + 14 * 256] __attribute__((aligned(32)));
+static void aica_put(uint32_t dst, const uint8_t *src, uint32_t n) {   /* n even, dst even */
+    /* src is laid out at the same alignment (mod 32) as dst */
+    if (dst & 3) { g2_write_16(SPU_RAM_UNCACHED_BASE + dst, (uint16_t)(src[0] | src[1] << 8)); dst += 2; src += 2; n -= 2; }
+    uint32_t body = n & ~3u;
+    if (body) aica_xfer(dst, src, body);
+    if (n & 2) g2_write_16(SPU_RAM_UNCACHED_BASE + dst + body, (uint16_t)(src[body] | src[body + 1] << 8));
+}
+int aica_sd_voice_trans(int ch, uint32_t mode, const void *iop, uint32_t spu, uint32_t size) {
+    (void)ch;
+    if (mode & 1) return 0;                              /* read-back not supported (unused by the game) */
+    if (spu < SPU_LO || spu + size > SPU_HI || (spu & 15)) {
+        printf("AICA-SD: VoiceTrans to SPU %#lx+%#lx outside the mirrored range\n", (unsigned long)spu, (unsigned long)size);
+        return -1;
+    }
+    uint64_t t0 = timer_us_gettime64();
+    uint32_t nb = size >> 4, b0 = spu >> 4;
+    const uint8_t *src = iop;
+    if (spu != cont_spu || vwave < 0) { vwave = -1; }
+    wave_drop_range(vwave >= 0 ? b0 + 1 : b0, b0 + nb + 1);
+    if (vwave >= 0 && (vwave >= nw || wv[vwave].start > b0)) vwave = -1;
+    uint32_t miss = 0;
+    for (uint32_t k = 0; k < nb;) {
+        uint32_t chunk = nb - k > 256 ? 256 : nb - k;
+        uint32_t dst = map((b0 + k) << 4);
+        uint8_t *o = stage + (dst & 31);
+        for (uint32_t j = 0; j < chunk; j++) {
+            const uint8_t *blk = src + (k + j) * 16;
+            uint32_t b = b0 + k + j;
+            if (vwave < 0) { vwave = wave_add(b); aica_sd_stats.waves++; }   /* wave start (AICA key-on decoder state) */
+            if ((blk[0] & 0xF0) == AICA_BLK_MARK) { memcpy(o + j * 14, blk + 2, 14); aica_sd_stats.preconv++; }
+            else { memset(o + j * 14, 0x80, 14); miss++; }   /* codes +0/-0 alternating at the minimum step: silence */
+            if (vwave >= 0) {
+                wv[vwave].end = b;
+                if (blk[1] & 4) wv[vwave].loop = b;
+                if (blk[1] & 1) { wv[vwave].repeat = (blk[1] & 2) != 0; vwave = -1; }
+            }
+        }
+        aica_put(dst, o, chunk * 14);
+        k += chunk;
+    }
+    if (miss) {
+        aica_sd_stats.miss_blocks += miss;
+        printf("AICA MISS se-bank SPU %#lx+%#lx: %lu of %lu blocks not converted at build time\n", (unsigned long)spu,
+               (unsigned long)size, (unsigned long)miss, (unsigned long)nb);
+    }
+    cont_spu = spu + size;
+    aica_sd_stats.trans_bytes += size;
+    aica_sd_stats.trans_us += (uint32_t)(timer_us_gettime64() - t0);
+    return (int)size;
+}
+
+/* ---------------- PS2RNA streams (channels 48..63) ---------------- */
+static uint64_t stream_used;
+int aica_stream_alloc(void) {
+    for (int c = 48; c < 64; c++) if (!(stream_used & (1ull << c))) { stream_used |= 1ull << c; return c; }
+    return -1;
+}
+void aica_stream_free(int c) { if (c >= 48 && c < 64) { aica_stream_stop(c); stream_used &= ~(1ull << c); } }
+static void stream_level(int c, uint32_t vol256, int pan15, int mono) {
+    double a = (vol256 > 256 ? 256 : vol256) / 256.0;
+    uint32_t tl, pan;
+    if (pan15 < -15) pan15 = -15;
+    if (pan15 > 15) pan15 = 15;
+    if (mono && pan15 == 0) level_regs(a, a, &tl, &pan);
+    else {                                               /* CRI pan -15..15: -15 = left only, +15 = right only */
+        double l = pan15 <= 0 ? 1.0 : (15 - pan15) / 15.0, r = pan15 >= 0 ? 1.0 : (15 + pan15) / 15.0;
+        level_regs(a * l, a * r, &tl, &pan);
+    }
+    wr(CH(c, 0x24), 0xF00u | pan);
+    wr(CH(c, 0x28), tl << 8 | 0x24);
+}
+void aica_stream_start(int c, uint32_t addr, uint32_t n, uint32_t rate, uint32_t vol256, int pan15, int mono) {
+    uint32_t r0 = (1u << 9) | ((addr >> 16) & 0x7F);      /* 16-bit PCM, loop the ring */
+    wr(CH(c, 0x00), r0);
+    wr(CH(c, 0x04), addr & 0xFFFF);
+    wr(CH(c, 0x08), 0);
+    wr(CH(c, 0x0C), n);
+    wr(CH(c, 0x10), 0x1F);                               /* AR max, no decay */
+    wr(CH(c, 0x14), 0xF << 10 | 0x1F);
+    wr(CH(c, 0x18), aica_pitch_hz(rate));
+    wr(CH(c, 0x1C), 0); wr(CH(c, 0x20), 0);
+    stream_level(c, vol256, pan15, mono);
+    wr(CH(c, 0x00), r0 | 0x4000u);
+}
+void aica_stream_go(uint64_t mask) {                     /* key on several stream channels together */
+    /* KYONEX acts on every channel with KYONB set; the write keeps the channel's own PCMS/LPCTL/SA bits */
+    for (int c = 63; c >= 48; c--) if (mask & (1ull << c)) { kyonex((uint32_t)c, 0x4000u | (rd(CH(c, 0)) & 0x3FFFu)); break; }
+}
+void aica_stream_update(int c, uint32_t rate, uint32_t vol256, int pan15, int mono) {
+    wr(CH(c, 0x18), aica_pitch_hz(rate));
+    stream_level(c, vol256, pan15, mono);
+}
+void aica_stream_stop(int c) {
+    uint32_t r0 = rd(CH(c, 0)) & 0x3FFF & ~0x4000u;
+    wr(CH(c, 0x00), r0);
+    kyonex((uint32_t)c, r0);
+}
+uint32_t aica_chan_pos(int c) {
+    int old = irq_disable();
+    g2_write_8(REGBASE + 0x280D, (uint8_t)c);
+    uint32_t p = rd(REGBASE + 0x2814) & 0xFFFF;
+    irq_restore(old);
+    return p;
+}

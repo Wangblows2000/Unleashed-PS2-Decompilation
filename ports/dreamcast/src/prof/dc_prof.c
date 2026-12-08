@@ -1,0 +1,214 @@
+/* SH-4 sampling profiler: see dc_prof.h. Dev-only module (src/prof/, wired by the lead via integration.patch). */
+#include "dc_prof.h"
+#include <stdio.h>
+#include <string.h>
+#include <kos/irq.h>
+#include <kos/thread.h>
+#include <kos/dbgio.h>
+#include <stdlib.h>
+#include <arch/irq.h>
+
+/* Sample clock: TMU1. KOS uses TMU0 (thread/primary timer) and TMU2 (ms/us clock) and leaves TMU1 unused (default
+ * handler only). The watchdog timer would be the other free source, but flycast does not raise its interval interrupt
+ * (measured: zero samples), so it cannot be used for emulator profiling.
+ * The module calls only KOS functions that every game ELF links (irq, thread create/sleep, dbgio, snprintf, malloc):
+ * TMU1 is programmed directly and time is counted in sample ticks, so tools/prof/inject.py can add it to an existing
+ * ELF without a relink. */
+#define TMU_TSTR  (*(volatile uint8_t  *)0xFFD80004u)
+#define TMU_TCOR1 (*(volatile uint32_t *)0xFFD80014u)
+#define TMU_TCNT1 (*(volatile uint32_t *)0xFFD80018u)
+#define TMU_TCR1  (*(volatile uint16_t *)0xFFD8001Cu)
+#define TCR_UNF   0x0100u
+#define TCR_UNIE  0x0020u
+#define TMU_PCK   (199499520u / 4u)   /* peripheral clock, as KOS timer.c; TPSC 0 = Pck/4 */
+#ifndef DC_PROF_PC_BITS
+#define DC_PROF_PC_BITS 14          /* 16384 exact-PC entries (128 KiB) */
+#endif
+#ifndef DC_PROF_PR_BITS
+#define DC_PROF_PR_BITS 14          /* 16384 (pc, pr) entries (192 KiB) */
+#endif
+#define NPC (1u << DC_PROF_PC_BITS)
+#define NPR (1u << DC_PROF_PR_BITS)
+#define NTHD 32
+#define PROBES 24
+
+typedef struct { uint32_t pc, n; } pc_ent;
+typedef struct { uint32_t pc, pr, n; } pr_ent;
+typedef struct { int tid; uint32_t n; kthread_t *t; } th_ent;
+static pc_ent *pcs;   /* malloc'd at start (128 KiB + 192 KiB with the defaults) */
+static pr_ent *prs;
+static th_ent thds[NTHD];
+static volatile uint32_t n_samples, n_dropped, n_paused, n_ticks;
+static volatile int paused, running;
+static unsigned cur_hz, cur_period;
+static uint32_t seq;
+
+static inline uint32_t hash(uint32_t x, unsigned bits) { return (x * 2654435761u) >> (32 - bits); }
+
+static void prof_isr(irq_t src, irq_context_t *cx, void *data) {
+    (void)src; (void)data;
+    TMU_TCR1 = TMU_TCR1 & ~TCR_UNF;   /* ack the underflow */
+    n_ticks++;
+    if (paused) { n_paused++; return; }
+    uint32_t pc = cx->pc, pr = cx->pr;
+    n_samples++;
+    uint32_t h = hash(pc >> 1, DC_PROF_PC_BITS), k;
+    for (k = 0; k < PROBES; k++, h = (h + 1) & (NPC - 1)) {
+        if (pcs[h].pc == pc) { pcs[h].n++; break; }
+        if (!pcs[h].n) { pcs[h].pc = pc; pcs[h].n = 1; break; }
+    }
+    if (k == PROBES) n_dropped++;
+    h = hash((pc >> 1) ^ (pr * 0x9E37u), DC_PROF_PR_BITS);
+    for (k = 0; k < PROBES; k++, h = (h + 1) & (NPR - 1)) {
+        if (prs[h].pc == pc && prs[h].pr == pr) { prs[h].n++; break; }
+        if (!prs[h].n) { prs[h].pc = pc; prs[h].pr = pr; prs[h].n = 1; break; }
+    }
+    kthread_t *t = thd_current;
+    int tid = t ? (int)t->tid : -1;
+    for (k = 0; k < NTHD; k++) {
+        if (thds[k].n && thds[k].tid == tid) { thds[k].n++; break; }
+        if (!thds[k].n) { thds[k].tid = tid; thds[k].t = t; thds[k].n = 1; break; }
+    }
+}
+
+static void tmu_start(unsigned hz) {
+    irq_mask_t old = irq_disable();
+    TMU_TSTR = TMU_TSTR & ~2u;                        /* stop TMU1 (TSTR is shared with TMU0/TMU2) */
+    irq_set_handler(EXC_TMU1_TUNI1, prof_isr, NULL);
+    TMU_TCOR1 = TMU_TCNT1 = TMU_PCK / (4u * hz);       /* reload: underflow hz times per second */
+    TMU_TCR1 = TCR_UNIE;                              /* TPSC 0 (Pck/4), underflow interrupt on, UNF clear */
+    irq_set_priority(IRQ_SRC_TMU1, 15);
+    TMU_TSTR = TMU_TSTR | 2u;
+    irq_restore(old);
+}
+
+static void tmu_stop(void) {
+    irq_mask_t old = irq_disable();
+    TMU_TSTR = TMU_TSTR & ~2u;
+    TMU_TCR1 = 0;
+    irq_set_priority(IRQ_SRC_TMU1, 0);
+    irq_set_handler(EXC_TMU1_TUNI1, NULL, NULL);
+    irq_restore(old);
+}
+
+/* Serial output. Flycast models the SCIF baud rate: at KOS's 115200 a 100 KB window takes ~9 s, so the dump runs the
+ * SCIF at its maximum rate (SCBRR2 = 0, 1.5625 Mbaud, ~140 KB/s measured in flycast) and restores it afterwards.
+ * DC_PROF_FASTSER=0 keeps the console baud (needed with a real serial cable unless the host follows the change). */
+#ifndef DC_PROF_FASTSER
+#define DC_PROF_FASTSER 1
+#endif
+#define SCBRR2 (*(volatile uint8_t *)0xFFE80004u)
+static char line[192];
+static int  llen;
+static void flush_line(void) { if (llen) { line[llen++] = '\n'; line[llen] = 0; dbgio_write_str(line); llen = 0; } }
+static void put(const char *s) { dbgio_write_str(s); }
+static const char hexd[] = "0123456789abcdef";
+static void add_hex(uint32_t v) {
+    char t[9]; int i = 8; t[8] = 0;
+    do { t[--i] = hexd[v & 15]; v >>= 4; } while (v);
+    line[llen++] = ' ';
+    while (t[i]) line[llen++] = t[i++];
+}
+/* entries per line: P lines carry (pc n) pairs, R lines (pc pr n) triples */
+static void begin(const char *hdr) { if (!llen) { strcpy(line, hdr); llen = (int)strlen(hdr); } }
+
+void dc_prof_dump(const char *tag, int reset) {
+    char b[128];
+    paused = 1;   /* samples taken while dumping are counted as paused, not attributed */
+    uint32_t ticks = n_ticks;
+#if DC_PROF_FASTSER
+    uint8_t brr = SCBRR2; SCBRR2 = 0;
+#endif
+    snprintf(b, sizeof b, "PROF W %lu %lu %lu %lu %u %lu %s\n", (unsigned long)seq, (unsigned long)(ticks / cur_hz * 1000u + ticks % cur_hz * 1000u / cur_hz),
+             (unsigned long)n_samples, (unsigned long)n_dropped, cur_hz, (unsigned long)n_paused, tag ? tag : "-");
+    put(b);
+    for (unsigned k = 0; k < NTHD; k++) if (thds[k].n) {
+        /* label read from the thread seen by the ISR (if it has exited since, the text may be stale) */
+        snprintf(b, sizeof b, "PROF T %d %lu %.40s\n", thds[k].tid, (unsigned long)thds[k].n, thds[k].t ? thds[k].t->label : "?");
+        put(b);
+    }
+    int cnt = 0;
+    for (unsigned i = 0; i < NPC; i++) if (pcs[i].n) {
+        begin("PROF P"); add_hex(pcs[i].pc); add_hex(pcs[i].n);
+        if (++cnt == 12) { flush_line(); cnt = 0; }
+    }
+    flush_line(); cnt = 0;
+    for (unsigned i = 0; i < NPR; i++) if (prs[i].n) {
+        begin("PROF R"); add_hex(prs[i].pc); add_hex(prs[i].pr); add_hex(prs[i].n);
+        if (++cnt == 8) { flush_line(); cnt = 0; }
+    }
+    flush_line();
+    snprintf(b, sizeof b, "PROF E %lu\n", (unsigned long)seq);
+    put(b);
+#if DC_PROF_FASTSER
+    SCBRR2 = brr;
+#endif
+    if (reset) {
+        irq_mask_t old = irq_disable();
+        memset(pcs, 0, NPC * sizeof *pcs); memset(prs, 0, NPR * sizeof *prs); memset(thds, 0, sizeof thds);
+        n_samples = n_dropped = n_paused = 0;
+        n_ticks = 0;   /* the dump itself is outside every window */
+        irq_restore(old);
+    }
+    seq++;
+    paused = 0;
+}
+
+static void *dump_thread(void *p) {
+    (void)p;
+    while (running) {
+        thd_sleep(cur_period);
+        if (running) dc_prof_dump("periodic", 1);
+    }
+    return NULL;
+}
+
+void dc_prof_start(unsigned hz, unsigned period_ms) {
+    if (running) return;
+    cur_hz = hz ? hz : 997; cur_period = period_ms;
+    char b[96];
+    if (!pcs) pcs = malloc(NPC * sizeof *pcs);
+    if (!prs) prs = malloc(NPR * sizeof *prs);
+    if (!pcs || !prs) { put("PROF start failed: no memory for tables\n"); return; }
+    memset(pcs, 0, NPC * sizeof *pcs); memset(prs, 0, NPR * sizeof *prs); memset(thds, 0, sizeof thds);
+    n_samples = n_dropped = n_paused = n_ticks = 0; seq = 0; paused = 0;
+    running = 1;
+    snprintf(b, sizeof b, "PROF start %u Hz period %u ms\n", cur_hz, period_ms);
+    put(b);
+    tmu_start(cur_hz);
+    if (period_ms) {
+        kthread_attr_t at; memset(&at, 0, sizeof at);
+        /* priority 1 (above the game's threads): a dump runs to completion as one block; the game stalls meanwhile,
+         * sampling is paused and the next window starts after it */
+        at.create_detached = 1; at.stack_size = 8192; at.prio = 1; at.label = "prof-dump";
+        thd_create_ex(&at, dump_thread, NULL);
+    }
+}
+
+void dc_prof_init(void) { dc_prof_start(997, 10000); }
+
+void dc_prof_stop(void) {
+    if (!running) return;
+    tmu_stop();
+    running = 0;
+}
+
+/* DC_PROF_AUTO: start from a constructor (KOS runs constructors after thread/IRQ/timer init, before main), so linking
+ * this object is the whole integration. DC_PROF_HZ / DC_PROF_PERIOD select the rate and the window length. */
+#if defined(DC_PROF_AUTO) || defined(DC_PROF_INJECT)
+#ifndef DC_PROF_HZ
+#define DC_PROF_HZ 997
+#endif
+#ifndef DC_PROF_PERIOD
+#define DC_PROF_PERIOD 10000
+#endif
+#endif
+#ifdef DC_PROF_AUTO
+__attribute__((constructor)) static void dc_prof_auto(void) { dc_prof_start(DC_PROF_HZ, DC_PROF_PERIOD); }
+#endif
+
+/* DC_PROF_INJECT (tools/prof/inject.py): entry used in place of main() in an existing ELF. */
+#ifdef DC_PROF_INJECT
+int main(int argc, char **argv);
+int dc_prof_main(int argc, char **argv) { dc_prof_start(DC_PROF_HZ, DC_PROF_PERIOD); return main(argc, argv); }
+#endif

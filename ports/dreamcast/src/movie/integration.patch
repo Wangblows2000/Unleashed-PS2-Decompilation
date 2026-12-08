@@ -1,0 +1,188 @@
+# Movie workstream -> integration requests (not applied: files owned by the lead / asset pipeline). Apply from the
+# port root: patch -p1 < src/movie/integration.patch  (hunks are plain unified diffs against the files as of 2026-12-08).
+# Evidence and measurements: docs/MOVIE.md. All timings are flycast (emulator) numbers.
+#
+# PREREQUISITE: apply src/aica/integration.patch FIRST. The movie player's audio is the AICA workstream's
+# build-time AST1 track played by src/aica/aica_movie.c (its A/V master clock); that patch links src/aica/*.c into
+# the game and adds the $(ST)/movie_audio stage that writes $(DISC)/PS2_MOV/<dir>/<NAME>.AST. One movie-audio path:
+# no runtime ADX decode, no KOS snd_stream / ARM driver in the movie player.
+#
+# 1. Makefile: compile src/movie (MPEG-1 decoder, player, MWSFD shim) into the game.
+# 2. src/game/sdk_map.txt: alias the 17 Sofdec entry points the movie wrapper calls, plus the wrapper's frame push
+#    0x00240E10 (its IPU CSC copy 0x00240410 drives PS2 IPU DMA registers and cannot run on DC). The CRI Sofdec library
+#    (0x6D3D70..0x6DF170, mwPly*/MWSFD/SFD/SJ internals) then drops out of the link closure.
+#    Contract kept: handle in the wrapper's work buffer (CalcWork size -> Heap_Alloc -> Create), GetStat values,
+#    GetCurFrm frame object word 0, GetTime count/scale, Pause/IsPause, Destroy-before-free order.
+# 3. assets/tools/yuv_scale.py: --pvr-levels, build-time level mapping so the PowerVR2 YUV422 conversion
+#    (full-range, 11/8 chroma gain) shows BT.601 colours. Without it the movie is washed out (black = grey 16):
+#    snapshot RGB PSNR vs the BT.601 reference 25-27 dB; with it 41-44 dB (tests/movie/check_png.py).
+# 4. assets/tools/convert_movies.py: video only (M1V, with --pvr-levels; converted/movie/LEVELS marker re-converts
+#    existing videos once), staged into $(DISC)/PS2_MOV/<dir>/<NAME>.M1V (hard link). The disc tree had no
+#    pipeline stage for PS2_MOV before (its files were stale copies from 2026-12-06). <NAME>.ADX (old runtime movie
+#    audio) is no longer produced and stale copies are deleted from converted/movie and $(DISC)/PS2_MOV.
+#    Then: make MOVIES=1 assets (~15 min video re-conversion with 2 jobs, plus the AICA movie_audio stage).
+#
+# Runtime requirements (already true in the game build): pvr_init before the first movie (dc_dma_init is called
+# by dcmv_create); aica_sd owns the AICA (initialised by the game's sound driver; aica_movie also calls the
+# idempotent aica_sd_init); ADXF_DcSetRoot already points the CRI file layer at the disc root, movie paths are
+# "PS2_MOV/MOVIEn/NAME.M1V|AST". Dev log on a missing converted file: "MOVIE MISS <path>" (status 4, the game's
+# error path; a missing .AST plays the video on the timer clock); a non-AST1 audio file logs "AICA MISS movie".
+#
+# Known integration risks (docs/MOVIE.md "Open"): the wrapper's two w*h*4 RGBA buffers (0x00240650) are still
+# allocated but unused on DC (614 KB at 320x240); the movie texture is bound by TBP0 every new frame, an unrelated
+# IMAGE upload into the same GS region (CTextureSwap shared area) unbinds it until the next frame.
+
+--- a/Makefile
++++ b/Makefile
+@@ -8,6 +8,7 @@
+ SRCS   += src/dma/dc_dma.c   # dc_disc: GD-ROM DMA straight into PS2-mapped memory (weak refs; docs/GDROM.md)
+ SRCS   += $(if $(FPUDETECT),src/fpu/dc_fpu_ee.c)   # dev: EE float-semantics trap detector (docs/ABI_AUDIT.md)
+ SRCS   += $(wildcard src/aica/*.c src/dma/*.c)   # AICA audio (docs/AICA.md); src/dma: drop if the DMA patch adds it
++SRCS   += src/movie/m1v_dec.c src/movie/dc_movie.c src/movie/dc_mwsfd.c   # CRI Sofdec replacement (docs/MOVIE.md; sdk_map.txt MWSFD block)
+ OBJS    = $(patsubst src/%.c,build/obj/%.o,$(SRCS)) build/aica/sndfi_gen.o
+ KOS_CFLAGS += -Isrc -Wall $(if $(filter 1,$(DIAG)),-DDC_DIAG=1) $(if $(WATCH),-DDC_WATCH_ADDR=$(WATCH)u) $(if $(DBGRING),-DDC_DBGRING) $(if $(SQCHECK),-DDC_SQCHECK) $(if $(WDDUMP),-DDC_WD_DUMP=$(WDDUMP)u) $(if $(PAD),-DDC_PAD -DDC_PAD_STR='"$(PAD)"') $(if $(FPUDETECT),-DDC_FPU_DETECT)
+ 
+--- a/src/game/sdk_map.txt
++++ b/src/game/sdk_map.txt
+@@ -53,3 +53,27 @@
+ 0x0065C150 dc_sceSifBindRpc      # binds rpc_number (a1); callers poll cd->server (+0x24) e.g. scePadInit 0x66DC58 (0x80000100/101)
+ 0x0065C330 dc_sceSifCallRpc      # a0 cd,a1 fno,a2 mode,a3 send,t0 ssize,t1 recv,t2 rsize,t3 end_func, 0xC0(sp)=end_param -> cd+0x20; 75 callers
+ 0x0065C530 dc_sceSifCheckStatRpc # pkt_addr && rpc_id match && pkt flag&1 -> 1 else 0
++# CRI Sofdec (MWSFD, library excluded from decomp) -> Dreamcast movie player src/movie/dc_mwsfd.c (docs/MOVIE.md).
++# Evidence: the only game caller is the movie wrapper 0x00240650..0x00240E10 (used by MovieManager 0x0023B9F0..);
++# names from CRI error strings in the bodies/callees (build-movie/probe/sfdx.py), argument use from the wrapper's decomp.
++0x006A59A8 dc_mwPlySetCbFunc        # j 0x006C5008; 0x00240650 registers the empty callback 0x00240590 (arg 0)
++0x006D7B58 dc_mwPlyInitSfdFx        # 0x00240650: 0x20-byte init param {float vhz (59.94/50/60 by video mode), ...}
++0x006D3F08 dc_mwPlyCalcWorkCprmSfd  # 0x00240650: returns work size for the 0x3C-byte create param; wrapper Heap_Allocs it
++0x006D4F08 dc_mwPlyCreateSofdec     # 0x00240650: create param (+0x18 work, +0x1C size) -> handle stored at wrapper+0
++0x006D5510 dc_mwPlyDestroy          # "E2053005 forgot free."; 0x00240990 (work freed by the wrapper afterwards)
++0x006D7F08 dc_mwPlyFinishSfdFx      # 0x00240990 after Destroy, no arguments
++0x006DA170 dc_mwPlyGetStat          # 0x00240AE0: 1 prep, 2 playing, 3 play end, 4 error -> wrapper+0x70 flags
++0x006D61B0 dc_mwPlyGetCurFrm        # 0x00240A30: 0xA0-byte frame object, word 0 = frame buffer (0 = no new frame)
++0x006D6B50 dc_mwPlyRelCurFrm        # 0x00240A30 after the frame push
++0x006D88A8 dc_mwPlyStartFname       # 0x00240B80: "PS2_MOV/<dir>/<name>.sfd" (MovieManager "%s/%s")
++0x006D8D20 dc_mwPlyStop             # "mwSfdStop" strings; 0x00240BD0
++0x006D8E08 dc_mwPlyPause            # 0x00240C00 (h, switch)
++0x006D8690 dc_mwPlyIsPause          # "SFD_GetPaStat"; 0x00240C30
++0x006DA728 dc_mwPlyGetTime          # 0x00240C70/CD0/D20: (h, &count, &scale) -> count*1000/scale ms etc.
++0x006D9C68 dc_mwPlySetAudioCh       # 0x00240D80 (MovieManager SetSfdCh)
++0x006D9CF0 dc_mwPlyGetAudioCh       # 0x00240DB0 (MovieManager GetSfdCh); calls mwPlyGetSfdHn 0x006D9A40
++0x006DA858 dc_mwPlySetOutVol        # 0x00240DE0
++# Movie wrapper frame push (game code, decomp src/gameplay/s21_func_00240E10.cpp): flips +0x80, FlushCache, IPU CSC DMA
++# copy 0x00240410 (PS2 IPU registers 0x1000B000/B400) into the RGBA buffer, selects that buffer's GS upload packet.
++# Replaced: the DC frame already is a PVR YUV422 texture -> bound to the texture object's TEX0.TBP0 (docs/MOVIE.md).
++0x00240E10 dc_mwsfd_frame_push
+--- a/assets/tools/yuv_scale.py
++++ b/assets/tools/yuv_scale.py
+@@ -1,10 +1,17 @@
+ #!/usr/bin/env python3
+ """Scale a raw yuv420p stream (stdin -> stdout) with Lanczos per plane.
+-usage: yuv_scale.py IN_W IN_H OUT_W OUT_H   (used because the minimal ffmpeg build's swscale is broken)"""
++usage: yuv_scale.py IN_W IN_H OUT_W OUT_H [--pvr-levels]   (used because the minimal ffmpeg build's swscale is broken)
++--pvr-levels: map BT.601 limited-range YUV to the range the PowerVR2 YUV422 texture conversion expects (it uses Y
++as is and R = Y + 11/8 V', G = Y - 11/32 U' - 11/16 V', B = Y + 55/32 U'), so the Dreamcast shows BT.601 colours:
++Y = (Y - 16) * 255/219, U' = 1.1735 (U - 128), V' = 1.161 (V - 128). Measured: docs/MOVIE.md (41-44 dB vs 25-27 dB)."""
+ import sys
+ import numpy as np
+ from PIL import Image
+ iw, ih, ow, oh = map(int, sys.argv[1:5])
++pvr = '--pvr-levels' in sys.argv[5:]
++LY = np.clip(np.round((np.arange(256) - 16) * 255 / 219), 0, 255).astype(np.uint8)
++LU = np.clip(np.round(128 + (np.arange(256) - 128) * 1.1735), 0, 255).astype(np.uint8)
++LV = np.clip(np.round(128 + (np.arange(256) - 128) * 1.161), 0, 255).astype(np.uint8)
+ fs = iw * ih * 3 // 2
+ src, dst = sys.stdin.buffer, sys.stdout.buffer
+ def sc(p, w, h, W, H):
+@@ -14,4 +21,7 @@
+     if len(d) < fs: break
+     a = np.frombuffer(d, np.uint8)
+     y, u, v = a[:iw * ih], a[iw * ih:iw * ih * 5 // 4], a[iw * ih * 5 // 4:]
+-    dst.write(sc(y, iw, ih, ow, oh) + sc(u, iw // 2, ih // 2, ow // 2, oh // 2) + sc(v, iw // 2, ih // 2, ow // 2, oh // 2))
++    y, u, v = sc(y, iw, ih, ow, oh), sc(u, iw // 2, ih // 2, ow // 2, oh // 2), sc(v, iw // 2, ih // 2, ow // 2, oh // 2)
++    if pvr:
++        y, u, v = (L[np.frombuffer(p, np.uint8)].tobytes() for L, p in ((LY, y), (LU, u), (LV, v)))
++    dst.write(y + u + v)
+--- a/assets/tools/convert_movies.py
++++ b/assets/tools/convert_movies.py
+@@ -1,43 +1,68 @@
+ #!/usr/bin/env python3
+-"""Convert all SFD movies to Dreamcast streams: <NAME>.M1V (MPEG-1, 320x176, 30 fps, ~260 kbps, GOP 30,
+-no B-frames for cheaper SH-4 decode) + <NAME>.ADX (CRI ADX, stereo, 22,050 Hz). Originals stay untouched.
++"""Convert the video of all SFD movies to Dreamcast streams: <NAME>.M1V (MPEG-1, 320x176, 30 fps, ~260 kbps, GOP 30,
++no B-frames for cheaper SH-4 decode; luma/chroma pre-mapped to the PowerVR2 YUV converter's levels, docs/MOVIE.md).
++The audio track is converted by the AICA stage (src/aica/tools/aica_convert.py --only mov, Makefile
++$(ST)/movie_audio) to <NAME>.AST next to the M1V on the disc; the movie player plays it through src/aica/aica_movie.h.
++Originals stay untouched.
+ 
+ usage: convert_movies.py GAME_ROOT ASSETS_DIR
+-Output: ASSETS_DIR/converted/movie/{MOVIE1,MOVIE2}/NAME.M1V|ADX and converted/movies.csv.
++Output: ASSETS_DIR/converted/movie/{MOVIE1,MOVIE2}/NAME.M1V (conversion cache), staged as a hard link (copy if
++linking fails) to ASSETS_DIR/converted/disc/PS2_MOV/{MOVIE1,MOVIE2}/NAME.M1V, and converted/movies.csv.
++<NAME>.ADX files of the earlier runtime-ADX movie audio are removed from both trees (one movie-audio path: AST).
+ Source frame rate per file from sfd_inventory.csv (30 or 29.97). 512x360 -> 320x176 keeps the aspect
+ within 2% while staying macroblock aligned.
+ """
+-import csv, os, subprocess, sys, tempfile
++import csv, os, shutil, subprocess, sys, tempfile
+ 
+ HERE = os.path.dirname(os.path.abspath(__file__))
+ FF = os.path.expanduser('~/src/ffmpeg/inst/bin/ffmpeg')
+-W, H, VBR, AR = 320, 176, '260k', 22050
++W, H, VBR = 320, 176, '260k'
++LEVELS = 'pvr1'   # video level mapping version (converted/movie/LEVELS); a change re-converts the video
++
++def stage(src, dst):
++    """dst = src (hard link, or a copy across file systems); replaces a stale dst."""
++    os.makedirs(os.path.dirname(dst), exist_ok=True)
++    if os.path.exists(dst):
++        if os.path.samefile(src, dst): return
++        os.remove(dst)
++    try: os.link(src, dst)
++    except OSError: shutil.copy2(src, dst)
+ 
+ def main(game, assets):
+     inv = {r['path']: r for r in csv.DictReader(open(os.path.join(assets, 'sfd_inventory.csv')))}
++    lv = os.path.join(assets, 'converted/movie/LEVELS')   # videos older than this marker predate the level mapping
++    os.makedirs(os.path.dirname(lv), exist_ok=True)
++    if not os.path.exists(lv) or open(lv).read().strip() != LEVELS: open(lv, 'w').write(LEVELS + '\n')
++    t_lv = os.path.getmtime(lv)
+     rows = []
+     for rel, r in sorted(inv.items()):
+         sub = os.path.basename(os.path.dirname(rel)); name = os.path.splitext(os.path.basename(rel))[0]
+         od = os.path.join(assets, 'converted/movie', sub); os.makedirs(od, exist_ok=True)
+-        mv, ad = os.path.join(od, name + '.M1V'), os.path.join(od, name + '.ADX')
+-        if not (os.path.exists(mv) and os.path.exists(ad)):
++        dd = os.path.join(assets, 'converted/disc/PS2_MOV', sub)
++        mv = os.path.join(od, name + '.M1V')
++        if os.path.exists(mv) and os.path.getmtime(mv) < t_lv: os.remove(mv)
++        if not os.path.exists(mv):
+             with tempfile.TemporaryDirectory() as t:
+                 pre = os.path.join(t, 's')
+                 subprocess.run([sys.executable, '-I', os.path.join(HERE, 'sfd_demux.py'), os.path.join(game, rel), pre], check=True, capture_output=True)
+                 fps = r['fps'] or '30'
+                 dec = subprocess.Popen([FF, '-loglevel', 'error', '-f', 'mpegvideo', '-i', pre + '.m1v', '-f', 'rawvideo', '-pix_fmt', 'yuv420p', 'pipe:1'], stdout=subprocess.PIPE)
+-                scl = subprocess.Popen([sys.executable, '-I', os.path.join(HERE, 'yuv_scale.py'), r['width'], r['height'], str(W), str(H)], stdin=dec.stdout, stdout=subprocess.PIPE)
++                scl = subprocess.Popen([sys.executable, '-I', os.path.join(HERE, 'yuv_scale.py'), r['width'], r['height'], str(W), str(H), '--pvr-levels'], stdin=dec.stdout, stdout=subprocess.PIPE)
+                 enc = subprocess.run([FF, '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'yuv420p', '-s', f'{W}x{H}', '-r', fps, '-i', 'pipe:0',
+                                       '-c:v', 'mpeg1video', '-b:v', VBR, '-g', '30', '-bf', '0', '-f', 'mpeg1video', mv + '.tmp'], stdin=scl.stdout)
+                 dec.wait(); scl.wait()
+                 if enc.returncode: print('FAIL video', rel); continue
+-                subprocess.run([FF, '-loglevel', 'error', '-y', '-i', pre + '.adx', '-ar', str(AR), '-c:a', 'adpcm_adx', '-f', 'adx', ad + '.tmp'], check=True)
+-                os.replace(mv + '.tmp', mv); os.replace(ad + '.tmp', ad)
+-        rows.append([rel, os.path.relpath(mv, assets), os.path.getsize(mv), os.path.relpath(ad, assets), os.path.getsize(ad), r['seconds']])
+-        print(rel, rows[-1][2], rows[-1][4], flush=True)
++                os.replace(mv + '.tmp', mv)
++        stage(mv, os.path.join(dd, name + '.M1V'))
++        for stale in (os.path.join(od, name + '.ADX'), os.path.join(dd, name + '.ADX')):
++            if os.path.exists(stale): os.remove(stale)
++        ast = os.path.join(dd, name + '.AST')   # written by the AICA stage (may run after this one)
++        rows.append([rel, os.path.relpath(mv, assets), os.path.getsize(mv), os.path.relpath(ast, assets),
++                     os.path.getsize(ast) if os.path.exists(ast) else 0, r['seconds']])
++        print(rel, rows[-1][2], flush=True)
+     with open(os.path.join(assets, 'converted/movies.csv'), 'w', newline='') as g:
+         w = csv.writer(g); w.writerow(['source', 'video', 'video_bytes', 'audio', 'audio_bytes', 'seconds']); w.writerows(rows)
+-    print('movies %d, video %.1f MB, audio %.1f MB' % (len(rows), sum(r[2] for r in rows) / 1e6, sum(r[4] for r in rows) / 1e6))
++    print('movies %d, video %.1f MB (audio: AICA stage, PS2_MOV/*.AST)' % (len(rows), sum(r[2] for r in rows) / 1e6))
+ 
+ if __name__ == '__main__':
+     main(*sys.argv[1:3])

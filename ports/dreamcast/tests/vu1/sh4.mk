@@ -1,0 +1,54 @@
+# SH-4 (KOS) build of the VU1 chunks + on-target benchmark/check ELFs. Outputs only under $(B)/sh4.
+#   . ./env.sh && tools/memguard.sh 3000 make -f tests/vu1/sh4.mk -j2          (needs $(B)/gen from tests/vu1/Makefile)
+#   OUT=$(B)/run_O2 RAM32=1 WALL=300 TMO=330 tools/run_flycast.sh $(B)/sh4/vu1bench_O2.elf 100000
+#   python3 tests/vu1/bench_report.py $(B)/run_O2/serial.txt [$(B)/run_Os/serial.txt]
+# Variants: O2 (game default), Os (all chunks -Os), nf (-O2, vu1c --no-ftrv: scalar MULA/MADD chains), xe (-O2,
+# --acc-cfg --ftrv-ext: more FTRV chains), x (xe + --ftrv-cache: XMTRX kept loaded).  REPS = timed runs per case (minimum reported).
+B     ?= build-vu1
+S     := $(B)/sh4
+REPS  ?= 5
+GEN   := $(foreach i,00 01 02 03 04 05 06 07,vu1_gen_$(i)) vu1_gen_tab
+SCFL  = $(KOS_CFLAGS) -g0 -Isrc/platform -Itests/vu1
+
+all: $(foreach v,O2 Os nf xe x,$(S)/vu1bench_$(v).elf)
+
+$(B)/bench.bin: $(B)/vu1diff $(B)/units.txt
+	$(B)/vu1diff $(B)/units.txt -m R -s 1 -r 1 -v 0 -D $@ > $(B)/bench_dump.txt
+
+$(S)/O2/%.o: $(B)/gen/%.c src/platform/dc_vu1_rt.h src/platform/dc_vu1.h
+	@mkdir -p $(dir $@)
+	kos-cc $(SCFL) -O2 -c $< -o $@
+$(S)/Os/%.o: $(B)/gen/%.c src/platform/dc_vu1_rt.h src/platform/dc_vu1.h
+	@mkdir -p $(dir $@)
+	kos-cc $(SCFL) -Os -c $< -o $@
+# translation variants: gen_<v> from vu1c.py flags, objects -O2 in $(S)/<v>
+VF_nf := --no-ftrv
+VF_xe := --acc-cfg --ftrv-ext
+VF_x  := --acc-cfg --ftrv-ext --ftrv-cache
+define VARIANT
+$(B)/gen_$(1)/stamp: $(B)/chunks.json tools/vu1c.py tools/vu1dec.py tools/vu1flow.py
+	@mkdir -p $$(dir $$@)
+	python3 tools/vu1c.py --chunks $(B)/chunks.json --out $(B)/gen_$(1) --files 8 $(VF_$(1)) > $(B)/gen_$(1)/log.txt
+	touch $$@
+$(B)/gen_$(1)/%.c: $(B)/gen_$(1)/stamp ;
+$(S)/$(1)/%.o: $(B)/gen_$(1)/%.c src/platform/dc_vu1_rt.h src/platform/dc_vu1.h
+	@mkdir -p $$(dir $$@)
+	kos-cc $$(SCFL) -O2 -c $$< -o $$@
+endef
+$(foreach v,nf xe x,$(eval $(call VARIANT,$(v))))
+$(S)/dc_vu1.o: src/platform/dc_vu1.c src/platform/dc_vu1.h
+	@mkdir -p $(S)
+	kos-cc $(SCFL) -O2 -c $< -o $@
+$(S)/vu1bench.o: tests/vu1/vu1bench.c tests/vu1/vu1bench.h src/platform/dc_vu1.h
+	@mkdir -p $(S)
+	kos-cc $(SCFL) -O2 -DREPS=$(REPS) -c $< -o $@
+$(S)/blob.o: $(B)/bench.bin
+	@mkdir -p $(S)
+	printf '\t.section .rodata\n\t.balign 32\n\t.global _vub_blob, _vub_blob_end\n_vub_blob:\n\t.incbin "%s"\n_vub_blob_end:\n' $< > $(S)/blob.S
+	kos-cc -c $(S)/blob.S -o $@
+
+$(S)/vu1bench_%.elf: $(S)/vu1bench.o $(S)/dc_vu1.o $(S)/blob.o $(foreach g,$(GEN),$(S)/%/$(g).o)
+	kos-cc -o $@ $(filter %.o,$^) -lm
+
+.PHONY: all
+.SECONDARY:

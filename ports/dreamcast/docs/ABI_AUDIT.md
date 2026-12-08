@@ -1,0 +1,384 @@
+# Static ABI audit (MW/EE original vs GCC/SH-4 port)
+
+Owner: ABI-audit workstream. Tools `tools/audit/`, tests `tests/audit/test_audit.py`, results `build-abi/` (machine-readable),
+proposed lead-file changes `tools/audit/patches/*.patch` (apply from repo root: `git apply ports/dreamcast/tools/audit/patches/X.patch`).
+Already-fixed classes are not re-reported: MW long 64-bit, >8-byte aggregates by reference / hidden return, 16-aligned locals,
+lui/addiu across calls, missing returns, custom-delete dtors, family-instance vtables, weak/COMDAT merging (-fno-weak),
+MW vtable CSV conflicts, 12-byte MW pmfs (mwabi `__mwpmf`).
+
+## Rerun
+```
+. ./env.sh && sh tools/audit/run_all.sh          # every heavy step under tools/memguard.sh 1000, -j2 sweep
+tools/memguard.sh 1000 ~/src/venv/bin/python tests/audit/test_audit.py   # 54 checks + 1 info, 0 failures (2026-12-08)
+~/src/venv/bin/python tests/audit/eediv/run.py     # plugin EE-division test (section 9), 0 failures
+~/src/venv/bin/python tests/audit/sigshort/run.py   # class 1b (0xE9C00 case + force_bin_1b7.patch), 0 failures
+~/src/venv/bin/python tests/audit/dshadow_link/run.py  # class 7 two-TU link + dshadow_rule.patch, 0 failures
+tools/memguard.sh 1000 ~/src/venv/bin/python tests/audit/retabi/run.py   # section 11 return-value ABI, 53 checks, 0 failures
+```
+Inputs are copied from `build/game` (objs.list, nmcache, argmask, funcaddrs, syms.ld, stubs.c) plus `sh-elf-nm` of
+`build/unleashed.elf` (`build-abi/elf.nm`); `build/` is never written. Patches already integrated by the lead are detected
+(reverse-apply, or >= 90 % of the added lines verbatim after later lead edits) and tested on the current files.
+Pipeline: `abidump.cc` (GCC plugin: decl/call/type/feature records per decomp TU) <- `abi_sweep.py` (-S -O0 replay of
+gamelink's compile, 12,943 objects, 0 failures) -> `abi_link.py` (link model) -> per-class scanners.
+`argmask_exact.py` = argmask.py with exact liveness (return edges after jal/jalr, likely-branch delay slots, per-syscall
+arity, varargs spills not reads): 1.73 int + 0.06 float args per function on average, 0 all-live
+(the superset argmask.txt gives 8+8 to 15,009 functions). Peak RSS of argmask_exact is about 580 MB; jalr_wide takes 18 s.
+
+## Classes ranked by runtime impact
+
+| # | class | count | status / fix |
+|---|---|---|---|
+| 1 | Pass-through / slot-shape argument mismatch (decomp caller vs linked callee) | 363 sites, 244 owner functions | `force_bin_abi.patch` (+244 owners, +003051A0) |
+| 2 | FPU rounding: EE rounds toward zero, KOS boots FPSCR 0x00040000 (round to nearest) | every float op in game threads | `fpscr_round_zero.patch` (one line in main.c) |
+| 3 | Indirect calls (universal 8+8 ABI) to wide-signature targets | 8 targets; 4,176 / 6,907 jalr sites can reach one | `wide_indirect.patch` + `tools/audit/gen_wide_ind.py` |
+| 4 | sqrtf of a negative value: EE sqrt.s = sqrt(abs(x)), newlib = NaN | 9 calls in 6 decomp functions, including Squirrel sqrt() | `ee_sqrtf.patch` (--wrap=sqrtf) |
+| 5 | MW data-member pointers (offset+1, null 0) vs GCC (offset, null -1) | 1 function (0x3051A0) | in `force_bin_abi.patch` |
+| 6 | Same-named classes with different layouts across TUs via strong symbols | 219 refs / 79 classes, all dtors, size-only | 0 field-offset conflicts: none |
+| 1b | Decomp/family signature drops argument registers the original body passes on (callee or tail target reads them) | 153 functions: 140 already routed, 8 open harmful/possible | `force_bin_1b7.patch` (+8) |
+| 7 | Decomp data that cannot bind to the original storage | 626 plain `D_` defs / 250 objects: all overridden; 2 units keep GCC vtables (virtual bases) | `force_bin_1b7.patch` (+2), rule `dshadow_rule.patch` |
+| 11 | Return values across the translated/native boundary: f0 returns dropped, f0 read past labels, void/int/float decls vs original v0/f0 use | 323 float-returning functions (106 linked translated u32, 16 executed); 1,400 call pairs, 321 executed | `ret_abi.patch` (FRET + mips2c f0 rules + gamelink 64-bit rule), `ret_abi_forcebin.patch` (+15) |
+
+### 1. Pass-through and shape (`passthru_exact.py`, `sitecls.py` -> `build-abi/passthru_exact.tsv`, `.txt`)
+For each linked decomp call: GCC slots passed vs slots the callee reads (translated: argmask_exact; decomp: declaration).
+Original call sites are classified as set / incoming / clobbered / nosite. Clobbered means garbage in the original too, so it is dropped.
+Result: 363 short or shape sites (definite 245, shape 114). Callee kinds: decomp 123, translated 146, translated* 38.
+Original sites of short rows: incoming 187, set 2, nosite 3. Fixed point: 4 iterations. Owners: 244 (208 first order, 36 cascade);
+all 244 are new relative to passthru_scan. A further 43 are possible-only and not routed.
+Top callees: func_00538270 56 sites (shape), LoadNcpFilesFromArchive 16, func_0067A730 12 (double vs wide a0),
+func_001FA490 11, func_00688688 10, TObject_Construct 10.
+Verified examples (tests 5):
+- 0x4FE6E0 -> 0x538270. The decomp declares `(int,int,int,u64)` but the definition is `(char*,s32,s64,s64)`.
+  Original: `addiu a2,zero,0x44` / `sd a2,0x18` (64-bit, high word 0). GCC: the caller sets `mov #68,r6` and leaves r7 unset,
+  while the callee stores r6/r7 to +24/+28. Result: E.a gets a garbage high word.
+- 0x33BAD0 -> LoadNcpFilesFromArchive 0x223130. The original jal passes the caller's incoming a1 untouched, and the callee reads it
+  (`daddu s1,a1,zero`). The decomp caller declares one argument, so r5 holds garbage.
+- 0x1FA230 -> 0x520CF0: a0 set, a1 incoming (sitecls), callee reads 2 registers.
+Fix: translate the owners from the binary (force_bin), which keeps the original register semantics exactly.
+
+### 2. FPU rounding mode (`fpscr_round_zero.patch`)
+KOS `startup.S` loads FPSCR 0x00040000 (DN=1, RM=nearest). New threads copy the creator's FPSCR (KOS irq.c thread context init).
+The EE COP1 rounds toward zero (docs/HW_MAP.md "known diff"). dc_vu1 already switches to RM=zero for VU code.
+The patch sets RM=01 at the top of main(), before any thread exists. Codegen checked: FR/SZ/PR are preserved (`and 0x380000`).
+Needs a reference-trace comparison (player movement) to quantify the drift that is removed.
+
+### 3. Wide indirect targets (`jalr_wide.py` -> `jalr_wide.tsv`, `wide_targets.tsv`, `wide_indirect.txt`)
+mips2c sends every jalr through `MIPS_FN_I/F(8 x u32, 8 x f32)`, which drops upper halves. 90 linked functions have a non-universal
+signature. Eight of them are vtable entries; five of those are reached only through MI secondary vtables
+`{rtti, -delta, slots}`, which the scan now includes:
+- `std::basic_streambuf` 0x852E10 slot 6 xsgetn 0x2CD010 and slot 10 xsputn 0x2CCEF0. streamsize is 64-bit
+  (`sd a2`; `slt at,v0,a2`; `ld`): a3 lands in the high half, so min(n, avail) is corrupted.
+- CPlayerSpeed MI vtable 0x84C200 (delta -0x20) slot 13: 0x17A780 takes an 8-byte pair by value (`sd a1`).
+- CSonicAnimation MI vtables: 0x1612C0 (iWf) slot 1 and 0x15E840 slot 2. Also 0x16ABF0, 0x1C4F40, 0x49AAF0 at slot 13.
+
+There are 6,907 translated jalr sites. 4,176 have a wide target in their slot union (3,785 vtable, 391 callback).
+No site has only wide candidates, so none is proven to reach one: this is latent, at superset precision.
+Decomp-side indirect calls with l/W/d: 2. One is sqstd_printcallstack (variadic print with a double, debug only). The other is the
+w19 vcall26 {f32,0} pair, which is benign because a non-wide target ignores r6.
+Fix: candidate sites call `mips_resolve_w(addr, hi(a1)|0, hi(a2)|0, hi(a3)|0)`. For the 8 targets it publishes `dc_wide_hi[]` and
+returns a universal adapter that calls the real slot layout. Any other target resolves exactly like mips_resolve.
+Targets are weak references, so nothing is pulled into the link closure. Measured on 6 sample units: 33 sites cost +204 B of text,
+about 6.2 B per site, so about 26 KB over 4,176 sites. wide_ind.o is 592 B. The adapter disassembly is checked in tests 6.
+
+### 4. sqrtf (`ee_sqrtf.patch`)
+Builtin sqrtf in decomp compiles to a call to newlib `_sqrtf`. Original users of sqrt.s: 0x3094B0 Standard_SqSqrtf (script-visible),
+0x159B00, 0x280E70, 0x435F70, 0x4E8DF0, 0x504100. The patch links with `--wrap=sqrtf`, where `__wrap_sqrtf(x) = __real_sqrtf(fabsf(x))`.
+No recompilation is needed. Translated code already uses `sqrtf(fabsf())`.
+
+### 1b. Signatures shorter than the original body (`sig_short.py` -> `build-abi/sig_short.tsv`, `sig_short_forcebin.txt`)
+Class 1 compares a decomp CALLER with its callee. 1b checks every linked decomp/family DEFINITION: GCC signature
+(abidump `D` record: params incl. this / hidden return) against the registers the original body reads before writing
+(argmask_exact: a0-a3/t0-t3, f12-f19, delay slots, tail jumps). A lost register is traced forward through the original
+CFG (`explain()`): consumed at `jal`/`j` (pass-through), by an indirect call, or as an ldl/ldr/lwl/lwr merge destination
+(argmask counts those as reads: false positive). The consumer as linked decides the verdict: translated callee or
+universal ABI reads it -> harmful; decomp callee -> its signature; native SDK alias -> its prototype arity
+(strcpy 2, dc_TimerBusClock2USec 3). `gcc_treatment()` disassembles the object: the SH register is `preserved` until the
+first call (works by accident today) or `clobbered` (garbage). Exclusions: MW dtor flag a1 (consumed by gamelink's
+stubs.c wrapper, 328), `_ZZ` local classes, symbols the object does not emit, 3 variadics.
+Result (snapshot = last complete link, objs.list 01:04, 12,155 functions with an exact mask): 153 rows.
+- 140 already routed by force_bin.txt (the class 1 `force_bin_abi.patch` owners: 139 harmful, 1 possible).
+- 13 open: 7 harmful, 1 possible -> `force_bin_1b7.patch`; 2 false positive (0x1F4B60 SqObject_GetSize, 0x2907C0: ldl/ldr
+  merge); 3 benign (0xE3130 / 0xE3190: a3/t0 into dc_TimerBusClock2USec which reads 3 registers; 0x39B6B0: a2 into decomp
+  0x399D50 which ignores it).
+- Open harmful: 0x22CA80 CPathRigidBodyCollision_Construct (a1 -> translated 0x214780), 0x48FBA0 (a1 -> translated
+  0x1FA490), w2_tail_call_member_addr instances 0x23BD20 / 0x2C2760 / 0x2C2770 / 0x4F7920 (a1 = src of a tail-jumped
+  strcpy 0x6819D8), all r5 `preserved` (accidental); 0x521DD0 (f12-f14 -> tail 0x521160, GCC clobbers fr5/fr4/fr7:
+  garbage today). Possible: 0x2B9840 (a1 -> 0x3172D0, not linked).
+- Fix class: all 8 are both translator-fixable (force_bin, proposed: decomp sources stay untouched) and signature-fixable
+  (one forwarding call, register arguments only); none needs stack arguments.
+- The 0xE9C00 case (w3_call1_return_arg instance 0, `void *f(void *a) { g(a); return a; }`, original `jal 0xE9C30`
+  passes a1 on) is linked from the binary today (passthru_scan). `tests/audit/sigshort` compiles that instance with the
+  gamelink command and checks: GCC signature `i`, argmask 2 ints, lost a1, consumed at `call:000E9C30`, verdict harmful,
+  r5 preserved, plus the classifier edge cases and that the patched force_bin.txt routes every open harmful/possible row.
+
+### 7. Decomp data definitions (`dshadow.py` -> `build-abi/dshadow.tsv`; `tests/audit/dshadow_link`)
+Every data symbol a linked decomp object defines (761 in 250 objects with `D_`):
+- 626 plain global `D_XXXXXXXX`: compile_one weakens them, syms.ld assigns the absolute address; all 626 final values equal
+  the address, 0 section-relative relocations onto their storage. The two-TU test links this exactly (both literal pools
+  hold the absolute address). Their weak storage (24,088 B) stays in the image unused (no --gc-sections): reclaimable.
+- 0 local/mangled `D_` (file static, function local, class static: split state, the test shows tu_a keeping its copy),
+  0 config/symbols.txt data names defined by decomp.
+- 2 function-local statics (0x3AD600 `inst()::obj` + guard): `ok-singleton`. The original stores the shared pointer
+  D_00872CC0 only at its 243 guard sites (guard 0x872C34 stored 243x) and never resets it, so the first constructed copy
+  (decomp private or original 0x874C40) is the one every caller uses.
+- 126 info: weak operator new/delete copies (nm W), keep-alive pointers (`w12_ref_X = func_X`, `keep_X`), CSWTCH tables.
+- BUG gcc-vtable, 7 symbols in 2 one-function family units: 0x2CFCA0 `std_basic_ostream` dtor
+  (w16_dt_vbase_stream_base) and 0x2CFA30 `boost_io_basic_oaltstringstream` dtor (w16_dt_vbase_sp_stream). Virtual bases
+  keep GCC vtables (mwabi does not rewrite them). The MW-flag wrapper (stubs.c) calls GCC D1, which stores
+  `_ZTV+12` at +0 (the MW vbase-pointer member; MW vptr at +4 = 0x852EE0 is not set) and always destroys the virtual base.
+  The original honours MW flag 0 = keep it: 8 original call sites of 0x2CFCA0 (0x2CF420, 0x2D0540 x2, 0x2D0BB0 x2,
+  0x2D5000, 0x3106B0 x2, all translated asm units) pass `a1 = 0`, then destroy the virtual base themselves through the
+  vbase pointer the GCC D1 has just overwritten. Writers on the decomp side: the D1 / D4 dtors; MW tables 0x852EE0 /
+  0x852F10 used by 3 / 5 original functions. Fix: force_bin both (`force_bin_1b7.patch`).
+- Gamelink rule (`dshadow_rule.patch`, tools/gamelink.py): `data_shadow(obj)` flags a local/mangled `D_`, a symbols.txt
+  data name, or a `_ZTV/_ZTT/_ZTC` definition; a flagged one-function decomp unit is swapped for the bin2asm translation
+  (same path as the compile-failure fallback, logged in report.txt); a multi-function unit is only reported. On the current
+  snapshot it flags exactly the 2 units above. Plain `D_` keep the weaken + syms.ld rule (proven by the test). Localizing
+  is not an option: relocations to local symbols are section-relative and cannot be redirected.
+
+### 5. Other MW-vs-GCC checks (`mw_probe.py` -> `build-abi/mw_probe.txt`, `abi_layout.py` -> `features.tsv`, `layout_w64.tsv`)
+Identical under both compilers:
+- enum size and signedness, bool, plain char signedness;
+- bitfield allocation (3 unions, byte-compared);
+- f2i / f2u / f2u8 / f2s16 truncation and saturation;
+- 64-bit shifts and multiplies (fix 157 sites / 98 units, fixu 93 / 46, i64shift 44 / 13: exact two-word ops);
+- 8-byte struct return (memory on both sides).
+
+Differences, all handled: zero-width bitfield `bf{u4,:0,u4}` (MW 4 vs GCC 8) has 0 uses in decomp.
+The 29 misaligned 64-bit members are all explicitly `packed` Squirrel/H6 records and get the same layout on both sides.
+There are 2 variadic decomp definitions, with int varargs only.
+Data-member pointers: MW `&C::a` = offset+1 (orig 0x305244 `li v0,1`, 0x305268 `li v0,5`, callee subtracts 1). GCC passes -1 and 3.
+This has 1 instance (0x3051A0, Squirrel CameraControlParameter registration) and goes through force_bin.
+
+## Integration (lead)
+1. `git apply ports/dreamcast/tools/audit/patches/force_bin_abi.patch` (src/game/force_bin.txt; objs.list depends on it).
+2. `git apply .../fpscr_round_zero.patch` (src/main.c).
+3. `git apply .../ee_sqrtf.patch` (Makefile GAME_WRAPS, new src/platform/dc_ee_math.c).
+4. `git apply .../wide_indirect.patch`. It touches mips2c.py, gamelink.py (asm unit deps), Makefile (gen + link wide_ind.o),
+   dc_ps2k_intc.c (save/restore dc_wide_hi with dc_mips_argsp), and adds src/game/wide_indirect.txt.
+   Translated units re-translate because mips2c.py changed.
+   To refresh the table later: copy `build-abi/wide_indirect.txt` to `src/game/`.
+5. `git apply .../ee_div.patch` after 4 (mips2c EE division; translated units re-translate once together with 4).
+6. Optional dev: `git apply .../fpu_detect.patch` after 2; build with `make FPUDETECT=1` on SH-4 hardware.
+7. `git apply .../mwret_eediv.patch` (tools/gccplugin/mwret.cc only; section 9). The plugin bytes are in every decomp
+   unit's content key: all decomp units recompile once.
+8. `git apply .../force_bin_1b7.patch` (src/game/force_bin.txt, +10: class 1b and the 2 GCC-vtable units).
+9. `git apply .../dshadow_rule.patch` (tools/gamelink.py: data-shadow units -> bin2asm; guards future units).
+10. `git apply .../ret_abi.patch` (tools/mips2c.py, tools/gamelink.py, new src/game/fret.txt; section 11) and
+    `git apply .../ret_abi_forcebin.patch` (src/game/force_bin.txt +15). mips2c.py and fret.txt are asm-unit deps: every
+    translated unit re-translates once. To refresh the table later: copy `build-abi/fret.txt` to `src/game/`.
+Then do one full game link (exclusive) and run a flycast smoke test.
+
+## 8. EE float semantics vs SH-4 IEEE (2026-12-08)
+
+### EE behaviour (sources)
+No EE Core manual is available locally, so the behaviour comes from PCSX2. PCSX2 is an emulator, not hardware
+documentation; it is used because it reproduces game behaviour. Facts taken from its source:
+- `pcsx2/FPU.cpp`:
+  - `fpuDouble`: exponent-0 operands become signed zero (denormals flushed); exponent-255 operands become +-Fmax
+    (0x7F7FFFFF).
+  - `checkOverflow`: an inf result becomes +-Fmax (O flag on add/sub/mul).
+  - `checkUnderflow`: a denormal result becomes signed zero (U flag).
+  - `checkDivideByZero`: the divisor test uses the exponent only. x/0 and 0/0 both give `((a^b)&sign)|Fmax` (D or I
+    flag), never NaN.
+  - `SQRT_S`: exponent-0 input gives +0; a negative input gives sqrt(|x|) (I flag).
+  - `RSQRT_S`: a zero divisor gives `(a&sign)|Fmax`.
+  - `CVT_W`: |x| >= 2^31 saturates to 0x7FFFFFFF / 0x80000000.
+  - `MADD`: the product is rounded first (two steps, not fused).
+- `pcsx2/Pcsx2Config.cpp`: the EE FPU and VU defaults are `ChopZero` rounding with DaZ+FtZ. The EE divide alone uses
+  `Nearest`, with the comment "to match old behavior" and a TODO.
+  The round-toward-zero setting for EE division is therefore **unproven**.
+- `pcsx2/VUops.cpp`:
+  - `vuDouble` (operands): denormals become zero; inf/NaN become +-Fmax when overflow clamping is on.
+  - `_vuDIV`: x/0 and 0/0 give +-Fmax with sign = xor.
+  - `_vuSQRT` uses |x|.
+  - `_vuRSQRT`: a zero divisor gives +-Fmax with the numerator's sign.
+  - Unproven: the output clamp of VU add/mul. The macros that would do it are not in the excerpt read.
+- Original binary: 1,252 div.s, 169 rsqrt.s, 18 vdiv, 5 vrsqrt; 6,183 c.*.s compares. The only FCR31 write is
+  `ctc1 zero,$31` in crt0 (0xD0118). The game never selects a rounding mode, which is consistent with a fixed EE mode.
+
+### SH-4 side (KOS, measured)
+- KOS `startup.S` sets FPSCR 0x00040000: DN=1 already, RM=nearest.
+- New threads copy the creator's FPSCR (`irq.c` thread context init).
+- `thdswitch.s` saves and restores FPSCR per thread.
+- Exception entry (`entry.s`) runs on FPSCR 0x00300000 (FR/SZ only: enables off, DN=0) and restores the interrupted
+  FPSCR on `rte`.
+- DN=1 matches the EE flush-to-zero. `fpscr_round_zero.patch` now sets RM=01 and DN=1 explicitly, before the first
+  thread.
+- flycast (`build-abi/fpu_run/serial.txt`, informational checks):
+  - RM is honoured (1 + 0.75 ulp gives 0x3F800001 under nearest, 0x3F800000 under zero);
+  - DN flushes denormal results;
+  - denormal **operands** are computed as non-zero (SH7750 hardware treats them as zero);
+  - **no FPU exceptions are raised and no sticky flags are set**.
+
+### Detector (dev only, `src/fpu/dc_fpu_ee.c`, `fpu_detect.patch`, `make FPUDETECT=1`)
+- Enables V/Z/O traps.
+- The EXC_FPU handler decodes the instruction (fadd/fsub/fmul/fdiv/fmac/fsqrt/ftrc/fsrra/fipr/ftrv/fcmp) and writes the
+  EE result.
+- For a delay-slot fault (SPC = the branch) it emulates the FPU op plus bra/bsr/bt.s/bf.s/jmp/jsr/braf/bsrf/rts.
+- It logs each site once: SH-4 pc and PS2 function+offset (from the gamelink `game_funcs` table), operands, EE result.
+- Unhandled cases (PR=1, unknown op) re-execute natively with traps off; `dc_fpu_ee_tick()` re-arms them every game
+  flip, and a summary prints every 600 flips.
+- Standalone test `sh tests/audit/fpu_test/run.sh`: flycast, 0 failures.
+  - Part A: EE helpers, plus synthetic-context emulation including rts/bsr delay slots.
+  - Part B, live traps: needs real SH-4. It prints EMU-NO-TRAP on flycast.
+- Patch order: `fpscr_round_zero.patch`, then `fpu_detect.patch`.
+
+### Static scan (`fdiv_scan.py` -> `build-abi/fdiv_sites.tsv`, ranked)
+- Each EE division / rsqrt gets: divisor source (sqrt = normalisation, load, arith, arg, call, const) and guard
+  (heuristic backward CFG walk: a compare of the divisor, or of its sqrt operand, feeding a branch).
+- 1,444 sites in 661 functions. Linked: 797 unguarded, 22 partial, 296 guarded, 269 constant divisor.
+- Linked and not fully guarded: **819 sites in 412 functions**, of which 61 are normalise/rsqrt patterns.
+  By form: translated 640, decomp 179.
+- Top of the ranking:
+  - 0x63504C in func_00634D30 (fan-in 12): `sqrt.s` of a dot product, then `div.s`, no guard.
+    A zero vector gives +Fmax on the EE and NaN on SH-4. NaN then poisons positions permanently (NaN*0 = NaN,
+    while Fmax*0 = 0 on the EE).
+  - VU0 vrsqrt in 0x5AFA40 / 0x5AAB38.
+  - Rsqrt helper 0x516E20 (asm fallback: `1.0 rsqrt.s x`, fan-in 4).
+  - Decomp 0xD9040 (fan-in 29): `1.0/(float)D_0087C330[0]`.
+- Fix for translated code, `ee_div.patch` (mips2c, applies after `wide_indirect.patch`):
+  - div.s / rsqrt.s / vdiv / vrsqrt become `dc_ee_divf` / `dc_ee_rsqrtf`: exact EE zero-divisor and saturation rules.
+  - This also fixes a translator bug: vdiv of x/0 always gave +Fmax, losing the sign xor.
+  - Measured on 29 units / 120 sites: +2,708 B of text (22.6 B per site), about 25 KB in total.
+- Decomp (179 linked sites): `mwret_eediv.patch`, section 9.
+
+## 9. EE division in decomp units (`mwret_eediv.patch`, 2026-12-08)
+- Pass: PLUGIN_PRE_GENERICIZE walk in tools/gccplugin/mwret.cc. It runs for decomp C++ and C units; mips2c units do not
+  load the plugin.
+- Every single-precision `a / b` whose divisor is not a constant with a normal encoding becomes the `dc_ee_divf`
+  sequence from the mips2c prelude:
+  - zero divisor (exponent field 0, so denormals count): `((a ^ b) & sign) | Fmax`;
+  - otherwise `q = a / b`, and an inf/NaN `q` becomes `sign(q) | Fmax`.
+- `a / sqrtf(x)` becomes `dc_ee_rsqrtf`: the zero test is on `x`, the result `(a & sign) | Fmax`, else `a / sqrtf(|x|)`.
+  No decomp unit spells rsqrt this way; the path is covered by the test only.
+- Every other `sqrtf(x)` becomes `sqrtf(fabsf(x))`.
+- Operands are evaluated once, before the branch.
+- The RDIV_EXPR node is rewritten in place (to a COMPOUND_EXPR), so shared references see the rewrite.
+- Left alone:
+  - constant normal divisors (`a / 4.0f` is byte-identical);
+  - double divisions.
+- Constant zero divisor: folds to `sign(a) | Fmax`.
+- Plugin args:
+  - `-fplugin-arg-mwret-no-eediv`: baseline;
+  - `-fplugin-arg-mwret-eediv-stats`: counts;
+  - `-fplugin-arg-mwret-eediv-nosat`: drops the quotient saturation. With RM = round-to-zero, a finite quotient
+    cannot overflow to inf, so the saturation only acts on inf/NaN operands. The default keeps parity with mips2c.
+- Test: `tests/audit/eediv/run.py`, 0 failures. It applies the patch to a copy and builds it with the Makefile command
+  plus -Wall (no warnings), then checks:
+  - sem.cpp disassembly: one fdiv per site, the 0x7F800000 and 0x7F7FFFFF literals, no fsrra. Constant divisor and
+    double are byte-identical to the baseline. Constant zero folds. A C unit gets the same rewrite.
+  - Host semantics: the plugin's own GIMPLE (`-fdump-tree-gimple` -> C by `gimple2c.py`) is run against the mips2c
+    prelude, bit-exact for every input including inf/NaN/denormals, in RZ/RN with and without DAZ+FTZ.
+    It is also run against the EE rules written out independently (finite inputs, DAZ = SH-4 DN):
+    2,097,777 vectors per mode, 0 failures. Operands are evaluated once; compound assignment, nesting and the
+    0xD9040 shape are covered.
+  - Decomp sites, compiled with the exact gamelink command on the prepared unit text. Disassembly is in
+    `build-abi/eediv/*.dis`.
+
+    | site | text bytes | per site |
+    |---|---|---|
+    | 0xD9040 (`1.0f / (f32)D_0087C330[0]`) | 184 -> 240 | +56 |
+    | 0x5145D0 (2 sites) | 108 -> 212 | +52 / site |
+    | 0x51A7E0 | 96 -> 164 | +68 |
+- Cost (`tools/audit/eediv_cost.py`): every linked decomp unit (12,943, 0 failed, 112 s at -j2) was compiled with the
+  patched plugin. Units with no `/` or `sqrtf` after comment stripping cannot have a site; no shared header contains one.
+  - 126 units have sites: 163 divisions, 0 rsqrt, 9 sqrtf. 77 constant divisors were skipped.
+  - Text of those units: 33,553 -> 43,335 B, **+9,782 B (60.0 B per division)**. That is +0.074% of the 13.24 MB game
+    text.
+  - With `eediv-nosat`: +6,858 B (42.1 B per division).
+  - Hot path: about 10 extra integer instructions per division (bit move, tst/bf, then and/cmp/eq/bf on the quotient),
+    no calls. The zero branch is out of line.
+  - At -Os the bigger body can change inlining. Example: 0x503FA0's helper `ax` is now called 4 times instead of
+    inlined, and the size change is counted in the totals.
+- Coverage of the 179 linked unguarded/partial decomp-form sites from `fdiv_sites.tsv`:
+
+  | handled by | sites | notes |
+  |---|---|---|
+  | rewritten by the plugin | 130 | 9 of them sit in inline helpers (0x503FA0: 1 source division, 4 original div.s) |
+  | mips2c `dc_ee_divf` (`ee_div.patch`) | 42 | the linked object is bin2asm/translated, not the decomp file |
+  | left alone (constant divisor in source) | 7 | `/0.1f`, `/0.15f`, `/0.4f`, `/60.0f`, `/360.0f`, `/2.0f`, `/26.0f` |
+
+  The constant-divisor sites have no zero divisor. Only overflow saturation for |c| < 1 is not applied there.
+- sqrtf: with gamelink's flags (-Os, math-errno on) sqrtf stays a call to `__wrap_sqrtf` (`ee_sqrtf.patch`). The
+  plugin's fabs (usually in the jsr delay slot) makes decomp code correct without the wrap.
+  Option for the lead, not in this patch: `-fno-math-errno` in DECOMP_FLAGS (measured in section 10).
+
+## 10. `-fno-math-errno` for DECOMP_FLAGS (measurement only, `matherrno_cost.py` -> `build-abi/matherrno/cost.tsv`)
+Every linked decomp unit whose stripped text names a libm function (6 of 12,943; no other libm entry point is called by
+decomp code) compiled with the gamelink command, 4 variants, patched plugin build-abi/eediv/mwret.so:
+
+| variant | .text of the 6 units | fsqrt | fabs | sqrtf relocs |
+|---|---|---|---|---|
+| v0 today (math-errno) | 916 B | 0 | 0 | 6 |
+| v1 v0 + -fno-math-errno | 824 B (-92) | 8 | 0 | 0 |
+| v2 mwret_eediv | 1,252 B | 0 | 2 | 6 |
+| v3 v2 + -fno-math-errno | 1,180 B (-72) | 8 | 2 | 0 |
+
+- Units: 0x504100, 0x159B00, 0x280E70, 0x3094B0 Standard_SqSqrtf (Squirrel sqrt), 0x435F70, 0x4E8DF0. 9 source sqrtf
+  sites are calls through one sqrtf literal per unit (v0) and become 8 inline fsqrt (0x280E70 and 0x4E8DF0 have 2
+  each; Standard_SqSqrtf's two calls merge into one).
+- fabs + fsqrt sites (v3): 2, 0x159B00 and Standard_SqSqrtf. At the other 6 the argument is a sum of squares and GCC
+  drops the plugin's fabs as provably non-negative.
+- Without mwret_eediv (v1) no fabs is emitted: the 2 sites lose the `__wrap_sqrtf` (ee_sqrtf.patch) protection and return
+  NaN for a negative argument, where the EE returns sqrt(|x|). So the flag is safe only together with or after
+  mwret_eediv. With it, the flag removes every decomp call into newlib's sqrtf (errno path) for -72 B.
+
+## 11. Return-value ABI across the translated/native boundary (`ret_abi.py` -> `build-abi/ret_abi.tsv`, 2026-12-08)
+Inputs: b5 argmask (`argmask_w.txt` = build/game/argmask.txt, `argmask_eff.txt`), the snapshot link with b5 routing
+(force_bin 260, passthru 2,409, fp-bit users 81 -> bin2asm), abidump D/C records, and every original jal/j site
+(129,014, cached in `ret_sites.pickle`). Executed = DMA-agent coverage `build-mem/hot_boot1_final.txt` (3,433 symbols).
+Evidence for "X returns float": an original caller reads f0 after `jal X` before writing it (`f`; labels pass,
+branches stop), propagated through `jal X .. jr ra` / `j X` pass-through (MW keeps nothing in f0/v0 across a call, so
+a value handed back after the call is X's result), or every return block of X leaves an unconsumed f0 (`bf`).
+323 functions (166 f, 102 f+bf, 55 bf), 0 with v0 evidence too -> `build-abi/fret.txt`.
+
+Root causes in mips2c (verified on the snapshot ELF):
+- **f0 returns dropped.** A translation is f32 only for `float_ret` (gamelink never passes it) or `extern "C" asm f32`
+  (bin2asm always emits void), so 2 of 12,513 generated files return f0. func_0067B168 (`lui t7,0x7F80; jr ra;
+  mtc1 t7,f0` = +inf) links as `rts; mov #0,r0` with fr0 untouched. The MW libm wrappers at 0x67AFC8-0x67B530 and
+  0x689188 run in the boot coverage. Example: 0x67B4B8 = `j atan2f`, 53 executed translated callers.
+- **f0 read past a label is lost.** `f0_read_after` stops at labels. Jump-table functions label EVERY instruction,
+  delay slots included, so none of their calls capture a float result. Class 3e: 24 pairs, 7 executed, e.g.
+  0x65A048 -> 0x689188, 0x250770 -> 0x67B4B8, 0x24D370 -> 0x516E00.
+- **Pass-through.** An f32 translation ending `jal X .. jr ra` or `j X` never assigns f0 from the call.
+
+| class | what | pairs (executed) | callees (executed) | status |
+|---|---|---|---|---|
+| 1 | 'w' dropped for a C/C++ callee (argmask vs argmask_eff): 64-bit value truncated? | 4 (1) | 4 (1) | 1 real: 0x2CFDB0 `extern "C" long` returns 0x7FFFFFFFFFFFFFFF (GCC: r0 = -1) -> force_bin; 0xE3200, 0xEAF00 (v0 = 32-bit), 0x1F4B60 (= sq_getsize int) ok |
+| 2 | native caller of a translated u64 (WRET) function | 3 (0) | 1 (0) | all 3 call 0x654FF0 declaring 32-bit: ok. 0 callers declare 64 bits |
+| 3a | translated caller reads r0/fr0, decomp callee declares void/int/float otherwise | 306 (91) | 73 (15) | 247 accidental (GCC object: r0/fr0 still holds the last callee's value at rts: 216 r0, 31 fr0); 59 open (13 void callees, r0 garbage) -> force_bin |
+| 3b | native caller vs translated callee: reads fr0 of a u32 translation / reads r0 of a float function | 275 (70) | 36 (7) | 274 fixed by fret; 1 open: 0x18B3B0 (w15 decl `s32 func_0067B358`, a tan wrapper; 5 translated callers read fr0) -> force_bin |
+| 3c | translated caller reads f0 of a translated u32 callee | 788 (152) | 74 (15) | all fixed by fret |
+| 3d | f32 translation passes a callee f0 through | 0 | - | only 2 DECL f32 translations today; covered by f0_pass_after after fret |
+| 3e | f0 read after the call only past a label | 24 (7) | 14 (4) | fixed by the f0_read_after change |
+| 4 | aggregate via hidden pointer (mwret r4 = MW a0) vs the original body | 0 open | - | 0x190210 forwards a saved a0 copy and 0x54B7D0 stores through a0+0x20; both consistent. 0 SDK-alias S calls |
+
+Fixes (`tools/audit/ret_patch.py` writes both patches against the current lead files):
+- `ret_abi.patch`:
+  - mips2c `FRET` (src/game/fret.txt plus symbols.txt names) -> f32 definitions.
+  - `f0_read_after` skips the delay slot and its labels, then passes labels; branches still stop it.
+  - `call()`: a tail `j` in an f32 function takes `f0 = callee`. A non-f32 tail `j` no longer copies f0 from
+    unreachable code, which used to return a stale r_v0. `jal X .. jr ra` with f0 intact takes f0 from X (`f0_pass_after`).
+  - gamelink: asm units depend on fret.txt. `native_ret64()` keeps the argmask 'w' for a C/C++ callee whose definition
+    returns s64/u64/long long, because GCC returns those in r0:r1. MW `long` is excluded since long64() leaves return types 32-bit.
+    Today it changes 0 rows: no linked decomp definition returns 64 bits.
+- `ret_abi_forcebin.patch`: force_bin +15, all translated from the binary with the f32 table:
+  - 0x2CFDB0 (class 1);
+  - 0x18B3B0 (3b/3a);
+  - the 13 void-declared callees whose original callers read v0. Executed: 0x525A30, 0x537AE0.
+    The others: 0x16E230, 0x16E260 (32 callers), 0x16E290, 0x16E480, 0x16E820, 0x16E830, 0x16EB70, 0x182E40, 0x1F7C90,
+    0x34B8B0, 0x3E43E0.
+- Not proposed: the 247 accidental 3a rows. They work because the decomp body ends in the same call as the original
+  and gamelink compiles with -fno-optimize-sibling-calls; `gcc_ret` re-verifies them on each run.
+
+Test `tests/audit/retabi/run.py` (53 checks, 0 failures):
+- both patches apply to copies of the current files;
+- 0x67B168: current mips2c u32 and no fr0 write in the SH-4 object; patched f32 and fr0 written;
+- 0x67B4B8: f0 = tail callee;
+- pass-through 0x67AFC8 -> 0x679C78 (executed);
+- 3e label 0x2347F0 and jump-table 0x65A048 (executed);
+- the patched mips2c is byte-identical on 51 untouched executed-first functions;
+- native_ret64: synthetic, family-cut and the 4 b5 rows;
+- GCC long long in r0:r1;
+- v0_prov, gcc_ret and hidden_ok cases;
+- every open tsv row is covered by a proposal.

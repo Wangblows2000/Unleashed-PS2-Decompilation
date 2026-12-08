@@ -1,0 +1,47 @@
+SH-4 sampling profiler wiring (src/prof/dc_prof.c). Two ways to use it:
+
+1. No rebuild, no source change (preferred for profiling a given build): add the profiler to a linked ELF.
+       python3 tools/prof/inject.py build/unleashed.elf build-sh4/x_prof.elf [--hz 997] [--period 2000]
+       python3 tools/make_gdi.py build-sh4/x_prof.elf <disc dir> <gdi dir> --exclude PS2_MOV
+       RAM32=1 OUT=<run dir> tools/run_flycast.sh <gdi dir>/disc.gdi <fields>
+       python3 tools/prof/symbolize.py <run dir>/serial.txt build-sh4/x_prof.elf --demangle [--csv out.csv]
+   inject.py links dc_prof.c (-DDC_PROF_INJECT) into the alignment gap between __bss_start and .bss and patches two
+   literal-pool words of arch_main (&main -> dc_prof_main, __bss_start -> end of .prof); game code is untouched.
+   (memguard auto-locks commands containing "unleashed.elf": copy the ELF to another name first.)
+2. Build integration: apply in ports/dreamcast  patch -p1 < src/prof/integration.patch, then
+       make PROF=1 gdi   (optional PROF_HZ=997 PROF_PERIOD=10000)
+   The init call is the constructor in dc_prof.c (built with -DDC_PROF_AUTO): KOS runs constructors from _init()
+   after IRQ/timer/thread init and before main(). PROF joins CONFIG_VARS so toggling it relinks (as DIAG/SQCHECK do).
+Hardware: TMU1 (unused by KOS 2.3); interrupt priority 15. Sampling pauses during dumps. Use short windows
+(--period 2000) when the run may end abruptly (abort/reboot loses the window in progress).
+
+--- a/Makefile
++++ b/Makefile
+@@ -4,14 +4,17 @@
+ DIAG   ?= 0
+ # WATCH=0xADDR (dev): UBC operand-write watch on one longword, logs pc/pr/value (src/platform/dc_mips_rt.c)
+ WATCH  ?=
+-SRCS    = $(filter-out $(if $(filter 1,$(DIAG)),,src/platform/dc_diag_cd.c),$(wildcard src/*.c src/platform/*.c))
++# PROF=1 (dev only): SH-4 sampling profiler, src/prof/dc_prof.c (TMU1 interrupt, starts from a constructor, prints
++# PROF windows to serial every PROF_PERIOD ms; host side tools/prof/symbolize.py, docs/SH4_PERF.md). Not for release.
++PROF   ?= 0
++SRCS    = $(filter-out $(if $(filter 1,$(DIAG)),,src/platform/dc_diag_cd.c),$(wildcard src/*.c src/platform/*.c)) $(if $(filter 1,$(PROF)),src/prof/dc_prof.c)
+ SRCS   += $(if $(FPUDETECT),src/fpu/dc_fpu_ee.c)   # dev: EE float-semantics trap detector (docs/ABI_AUDIT.md)
+ OBJS    = $(patsubst src/%.c,build/obj/%.o,$(SRCS))
+ KOS_CFLAGS += -Isrc -Wall $(if $(filter 1,$(DIAG)),-DDC_DIAG=1) $(if $(WATCH),-DDC_WATCH_ADDR=$(WATCH)u) $(if $(DBGRING),-DDC_DBGRING) $(if $(SQCHECK),-DDC_SQCHECK) $(if $(WDDUMP),-DDC_WD_DUMP=$(WDDUMP)u) $(if $(PAD),-DDC_PAD -DDC_PAD_STR='"$(PAD)"') $(if $(FPUDETECT),-DDC_FPU_DETECT)
+ 
+ # Build-variable stamp: changing DIAG/WATCH/SQCHECK/ASM_C/... rebuilds what they affect (platform objects, game link).
+ # ASM_C=1: link the hand-written C replacements in src/game/asm_c/ (opt-in until they pass a boot; see HANDOFF).
+-CONFIG_VARS = DIAG=$(DIAG) WATCH=$(WATCH) DBGRING=$(DBGRING) SQCHECK=$(SQCHECK) WDDUMP=$(WDDUMP) PAD=$(PAD) ASM_C=$(ASM_C) FPUDETECT=$(FPUDETECT)
++CONFIG_VARS = PROF=$(PROF) PROF_HZ=$(PROF_HZ) PROF_PERIOD=$(PROF_PERIOD) DIAG=$(DIAG) WATCH=$(WATCH) DBGRING=$(DBGRING) SQCHECK=$(SQCHECK) WDDUMP=$(WDDUMP) PAD=$(PAD) ASM_C=$(ASM_C) FPUDETECT=$(FPUDETECT)
+ $(shell mkdir -p build; echo '$(CONFIG_VARS)' | cmp -s - build/config.stamp || echo '$(CONFIG_VARS)' > build/config.stamp)
+ export ASM_C
+ 
+@@ -20,6 +23,7 @@
+ build/obj/%.o: src/%.c build/config.stamp
+ 	@mkdir -p $(dir $@)
+ 	kos-cc $(KOS_CFLAGS) -MMD -c $< -o $@
++build/obj/prof/dc_prof.o: KOS_CFLAGS += -O2 -DDC_PROF_AUTO $(if $(PROF_HZ),-DDC_PROF_HZ=$(PROF_HZ)) $(if $(PROF_PERIOD),-DDC_PROF_PERIOD=$(PROF_PERIOD))
+ 
+ # Retained original game code (decomp ../../src), closure resolved by tools/gamelink.py from GAME_ROOTS.
+ GAME_ROOTS = func_004DEE60 func_004FF610 func_0067CBF8 table:0x00849AF0:0x0084A0F0

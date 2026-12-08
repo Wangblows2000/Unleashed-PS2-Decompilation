@@ -1,0 +1,295 @@
+#!/usr/bin/env python3
+"""Focused tests for the ABI audit (tools/audit) and the proposed fixes (tools/audit/patches).
+Run: . ./env.sh && ~/src/venv/bin/python tests/audit/test_audit.py
+Needs the original binary (orig/SLUS_218.46); compiler tests need sh-elf-g++ / the MW compiler (skipped otherwise);
+tests over build-abi/ results need tools/audit/run_all.sh to have run."""
+import os, sys, re, subprocess, struct, tempfile, shutil
+PORT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path[:0] = [os.path.join(PORT, 'tools', 'audit'), os.path.join(PORT, 'tools')]
+import abi_link as L
+ABI = os.path.join(PORT, 'build-abi')
+FAILS = []
+def check(name, ok, detail=''):
+    print(('ok   ' if ok else 'FAIL ') + name + (f'  ({detail})' if detail and not ok else ''))
+    if not ok: FAILS.append(name)
+HAVE_CXX = shutil.which('sh-elf-g++') is not None
+
+# 1. slot model used by the pass-through comparison (= mips2c.gcc_slots for translated callees)
+import mips2c
+check('gcc_slots matches mips2c', all(L.gcc_slots(L.ARGI[:n], w) == mips2c.gcc_slots(L.ARGI[:n], w)
+      for n in range(9) for w in (set(), {'a1'}, {'a3'}, {'a0', 'a2'})))
+check('gcc_int_slots: this + u64 + int = 4', L.gcc_int_slots('ili') == 4)
+check('gcc_int_slots: 3 ints + u64 -> pad (6)', L.gcc_int_slots('iiil') == 6)
+check('gcc_int_slots: hidden return + this = 2', L.gcc_int_slots('Ri') == 2)
+check('n_float: f,d -> 3 FP regs', L.n_float('fd') == 3)
+
+# 2. data-member pointer encoding (MW offset+1, null 0) -- the rule behind patches/force_bin_abi.patch row 003051A0
+w = lambda a: L.word(a)
+check('orig 0x305244: v0 = 1 (MW &C::a, offset 0 + 1)', w(0x305244) == 0x24020001)
+check('orig 0x305268: v0 = 5 (MW &C::b, offset 4 + 1)', w(0x305268) == 0x24020005)
+check('orig 0x305254 / 0x305278: a2 = v0 - 1', w(0x305254) == 0x2446FFFF and w(0x305278) == 0x2446FFFF)
+OBJ = os.path.join(PORT, 'build', 'game', 'obj', 'gameplay', 'CameraControlParameter_SqRegisterClass_003051A0.cpp.o')
+if HAVE_CXX and os.path.exists(OBJ):
+    dis = subprocess.run(['sh-elf-objdump', '-d', '--no-show-raw-insn', OBJ], capture_output=True, text=True).stdout
+    check('GCC build of 0x3051A0 passes offsets -1 / 3 (bug present while it is compiled from decomp)',
+          'mov\t#-1,r6' in dis and 'mov\t#3,r6' in dis)
+FB = os.path.join(PORT, 'src', 'game', 'force_bin.txt')
+fb = {l.split()[0].upper() for l in open(FB) if l.strip() and not l.startswith('#')}
+print(('info ' if '003051A0' not in fb else 'ok   ') + 'force_bin routes 003051A0 ' + ('(patch not applied yet)' if '003051A0' not in fb else ''))
+
+# 3. MW probe facts the audit relies on (needs the MW compiler via wibo)
+import mw_probe
+if HAVE_CXX and os.path.exists(mw_probe.__file__) and os.path.isdir(os.path.join(L.REPO, 'tools', 'local', 'mwcps2')):
+    td = tempfile.mkdtemp()
+    try:
+        md = mw_probe.mw_compile(mw_probe.PROBE, td); gd, _ = mw_probe.gcc_compile(mw_probe.PROBE, td)
+        import elfo
+        mv, gv = elfo.words(md, 'probe'), elfo.words(gd, 'probe')
+        diff = {n for n, a, b in zip(mw_probe.NAMES, mv, gv) if a != b}
+        check('MW vs GCC: only the known differences', diff == {'sizeof bf{u4,:0,u4}', 'sizeof {char;long double}',
+              'sizeof {char;double}', 'sizeof {char;long long}', 'sizeof long', 'sizeof pmf'}, sorted(diff))
+        check('MW data-member pointer = offset + 1', elfo.data_of(md, 'pdm') == b'\x05\0\0\0' and elfo.data_of(gd, 'pdm') == b'\x04\0\0\0')
+        check('bitfield allocation identical (3 unions)', all(elfo.data_of(md, s) == elfo.data_of(gd, s) for s in ('ub1', 'ub9', 'ub10')))
+    finally:
+        shutil.rmtree(td)
+else:
+    print('skip MW probe (no compiler)')
+
+# 4. results of the sweep (tools/audit/run_all.sh)
+pe = os.path.join(ABI, 'passthru_exact.tsv')
+if os.path.exists(pe):
+    rows = [l.rstrip('\n').split('\t') for l in open(pe)][1:]
+    own = {r[0] for r in rows if r[12] == '1' or r[13] == '1'}
+    # known example from the brief: 0x1FA230 (family w4_local40_fill_then_use) calls 0x520CF0 with 1 argument while the
+    # original 0x520CF0 reads a1 (argmask_def: 2 int registers)
+    check('passthru_exact flags 001FA230 -> 00520CF0', any(r[0] == '001FA230' and r[4] == '00520CF0' for r in rows) or
+          '001FA230' in {l.split()[0] for l in open(FB) if l.strip() and not l.startswith('#')}, [r for r in rows if r[0] == '001FA230'][:2])
+    check('passthru_exact: every definite row has callee reads > passed', all(
+        int(r[9]) > int(r[8]) or int(r[11]) > int(r[10]) or r[13] == '1' or r[12] == '0' for r in rows))
+else:
+    print('skip sweep-result tests (run tools/audit/run_all.sh)')
+ds = os.path.join(ABI, 'dshadow.tsv')
+if os.path.exists(ds):
+    drows = [l.rstrip('\n').split('\t') for l in open(ds)][1:]
+    bad = [r for r in drows if r[4].startswith('BUG') and r[4] != 'BUG gcc-vtable']
+    check('dshadow: every decomp D_ definition is overridden by its absolute address (no private / named / reloc BUG)', not bad, bad[:3])
+    vt = {a for r in drows if r[4] == 'BUG gcc-vtable' for a in re.findall(r'unit addrs ([0-9A-F]{8})', r[5])}
+    fbp = os.path.join(PORT, 'tools', 'audit', 'patches', 'force_bin_1b7.patch')
+    fbt = (open(FB).read() + (open(fbp).read() if os.path.exists(fbp) else ''))
+    check('dshadow: every GCC-vtable unit is routed to bin2asm by force_bin.txt / force_bin_1b7.patch',
+          all(re.search(r'^\+?' + a + r'\s', fbt, re.M) for a in vt), sorted(vt))
+
+# 5. class 1 verified examples (original words; GCC objects of the current build when present)
+check('orig 0x4FE8BC: caller sets a2 = 0x44 (64-bit sign-extended) for func_00538270', w(0x4FE8BC) == 0x24060044)
+check('orig 0x538278 / 0x538280: func_00538270 stores a2 and a3 as 64-bit (sd)', w(0x538278) == 0xFC660018 and w(0x538280) == 0xFC670010)
+O1 = os.path.join(PORT, 'build', 'game', 'obj', 'gameplay')
+if HAVE_CXX and os.path.exists(os.path.join(O1, 't34_func_00538270.cpp.o')):
+    d1 = subprocess.run(['sh-elf-objdump', '-d', '--no-show-raw-insn', os.path.join(O1, 't34_func_00538270.cpp.o')], capture_output=True, text=True).stdout
+    d2 = subprocess.run(['sh-elf-objdump', '-d', '--no-show-raw-insn', os.path.join(O1, 't128_func_004FE6E0.cpp.o')], capture_output=True, text=True).stdout
+    check('GCC func_00538270 reads a = (r6, r7) (s64 in two slots)', 'mov.l\tr6,@(24,r4)' in d1 and 'mov.l\tr7,@(28,r4)' in d1)
+    check('GCC caller 0x4FE6E0 sets r6 = 0x44 and never r7 (high word of a = garbage while compiled from decomp)',
+          'mov\t#68,r6' in d2 and not re.search(r',r7\n', d2.split('mov\t#68,r6')[1].split('jsr')[0]))
+check('orig 0x33BAE0: jal LoadNcpFilesFromArchive with a1 untouched since entry', w(0x33BAE0) == 0x0C088C4C and
+      all(((w(a) >> 11) & 31) != 5 and ((w(a) >> 16) & 31) != 5 for a in range(0x33BAD0, 0x33BAE8, 4) if w(a) >> 26 == 0))
+check('orig 0x223150: LoadNcpFilesFromArchive reads a1 (s1 = a1)', w(0x223150) == 0x00A0882D)
+
+# 6. class 2: indirect calls to wide targets (tools/audit/patches/wide_indirect.patch)
+check('orig vtable basic_streambuf 0x852E10: slot 6 = 0x2CD010, slot 10 = 0x2CCEF0', w(0x852E30) == 0x2CD010 and w(0x852E40) == 0x2CCEF0)
+check('orig xsputn 0x2CCEF0: n is 64-bit (sd a2; slt at,v0,a2; ld)', w(0x2CCF0C) == 0xFFA60040 and w(0x2CCF24) == 0x0046082A and w(0x2CCF3C) == 0xDC500000)
+check('orig CPlayerSpeed MI vtable 0x84C200 (delta -0x20): slot 13 = 0x17A780 (sd a1: 8-byte by value)',
+      w(0x84C204) == 0xFFFFFFE0 and w(0x84C23C) == 0x17A780 and w(0x17A7A0) == 0xFFA50058)
+wi = os.path.join(ABI, 'wide_indirect.txt')
+PATCHES = os.path.join(PORT, 'tools', 'audit', 'patches')
+def apply_stack(td, names):
+    """apply proposed patches (in order) to the lead-file copies in td/ports. Tried on scratch copies, first success wins:
+    (A) all apply forward; (B) the lead applied the stack: unwind it (reverse order) and re-apply; (C) per patch: forward,
+    or skipped when it reverse-applies (applied) or when >= 90 % of its added lines are verbatim in the file (integrated
+    by the lead and edited since). td ends up with the patched text. -> (ok, msg)"""
+    def run(d, n, *a):
+        return subprocess.run(['patch', '-p1', '-s', '-N', *a, '-d', d, '-i', os.path.join(PATCHES, n + '.patch')],
+                              capture_output=True, text=True)
+    def integrated(d, n):
+        cur = None; tot = hit = 0; txt = {}
+        for l in open(os.path.join(PATCHES, n + '.patch')).read().splitlines():
+            if l.startswith('+++ '):
+                cur = os.path.join(d, l[4:].split('\t')[0].split('/', 1)[1])
+                txt[cur] = open(cur).read() if os.path.exists(cur) else ''
+            elif l.startswith('+') and cur and len(l[1:].strip()) > 12:
+                tot += 1; hit += l[1:].strip() in txt[cur]
+        return bool(tot) and hit >= 0.9 * tot, f'{hit}/{tot}'
+    def A(d):
+        for n in names:
+            r = run(d, n)
+            if r.returncode: return f'{n}: ' + r.stdout + r.stderr
+    def B(d):
+        for n in reversed(names):
+            if run(d, n, '-R', '--dry-run').returncode: return f'{n}: does not reverse-apply'
+            run(d, n, '-R')
+        return A(d)
+    def C(d):
+        notes = []
+        for n in names:
+            if run(d, n, '--dry-run').returncode == 0: run(d, n); continue
+            if run(d, n, '-R', '--dry-run').returncode == 0: notes.append(f'{n} applied'); continue
+            ok, frac = integrated(d, n)
+            if not ok: return f'{n}: neither applies nor reverse-applies ({frac} added lines verbatim)'
+            notes.append(f'{n} integrated by the lead with edits ({frac} added lines verbatim)')
+        C.notes = notes
+    errs = []
+    for mode in (A, B, C):
+        d = tempfile.mkdtemp(dir=td)
+        shutil.copytree(os.path.join(td, 'ports'), os.path.join(d, 'ports'))
+        e = mode(d)
+        if e is None:
+            shutil.rmtree(os.path.join(td, 'ports')); shutil.move(os.path.join(d, 'ports'), os.path.join(td, 'ports')); shutil.rmtree(d)
+            return True, 'ok' + (f' ({"; ".join(C.notes)})' if mode is C else '')
+        errs.append(f'{mode.__name__}: {e}'); shutil.rmtree(d)
+    return False, ' | '.join(errs)
+if os.path.exists(wi):
+    rows2 = {l.split()[0]: l.split() for l in open(wi) if l.strip() and not l.startswith('#')}
+    check('wide_indirect: xsputn row = 8 int, 8 float, wide a2, slot 10', rows2.get('func_002CCEF0', [])[1:5] == ['8', '8', 'a2', '10'])
+    check('wide_indirect: CPlayerSpeed row = 2 int, wide a1, slot 13', rows2.get('func_0017A780', [])[1:5] == ['2', '0', 'a1', '13'])
+    if HAVE_CXX:
+        td = tempfile.mkdtemp()
+        try:
+            import gen_wide_ind
+            c = os.path.join(td, 'w.c'); open(c, 'w').write(gen_wide_ind.gen(gen_wide_ind.rows(wi)))
+            r = subprocess.run(['kos-cc', '-Os', '-Wall', '-Werror', '-Wno-unused-parameter', '-c', c, '-o', c + '.o'], capture_output=True, text=True)
+            check('wide_ind.c compiles warning-free', r.returncode == 0, r.stderr[-300:])
+            if r.returncode == 0:
+                d = subprocess.run(['sh-elf-objdump', '-d', '--no-show-raw-insn', c + '.o'], capture_output=True, text=True).stdout
+                ad = d.split('<_W_func_002CCEF0>:')[1].split('\n\n')[0]
+                # universal (a0,a1,a2,a3,t0..t3) -> (a0,a1,a2_lo,a2_hi,a3,t0..t3): r4-r6 pass, r7 = dc_wide_hi[2], a3 -> stack 0
+                check('adapter W_func_002CCEF0: r7 = dc_wide_hi[2], incoming r7 -> first stack slot',
+                      'mov.l\t@(8,r1),r7' in ad and 'mov.l\tr7,@r15' in ad, ad[:400])
+                nm = subprocess.run(['sh-elf-nm', c + '.o'], capture_output=True, text=True).stdout
+                check('wide targets are weak references (no link-closure pull)', nm.count(' w _func_') == len(rows2))
+            # patched mips2c: a slot-10 jalr site resolves through mips_resolve_w with hi(a2) only
+            for f in ('tools/mips2c.py', 'tools/gamelink.py', 'Makefile', 'src/platform/dc_ps2k_intc.c', 'src/game/wide_indirect.txt'):
+                if not os.path.exists(os.path.join(PORT, f)): continue
+                os.makedirs(os.path.dirname(os.path.join(td, 'ports/dreamcast', f)), exist_ok=True)
+                shutil.copy(os.path.join(PORT, f), os.path.join(td, 'ports/dreamcast', f))
+            okp, msg = apply_stack(td, ['wide_indirect', 'ee_div'])   # ee_div is stacked on wide_indirect (mips2c.py)
+            check('wide_indirect.patch applies to (or is applied in) the current lead files', okp, msg)
+            r = subprocess.CompletedProcess([], 0 if okp else 1)
+            src = os.path.join(L.REPO, 'src', 'asm', 'asm_v14_func_002C6520.cpp')
+            env = dict(os.environ, MIPS2C_MASKS=os.path.join(PORT, 'build', 'game', 'argmask.txt'),
+                       MIPS2C_FUNCS=os.path.join(PORT, 'build', 'game', 'funcaddrs.txt'))
+            if r.returncode == 0 and os.path.exists(src) and os.path.exists(env['MIPS2C_MASKS']):
+                out = os.path.join(td, 'o.cpp')
+                r = subprocess.run([sys.executable, os.path.join(td, 'ports/dreamcast/tools/mips2c.py'), src, out], env=env, capture_output=True, text=True)
+                t = open(out).read() if r.returncode == 0 else ''
+                check('patched mips2c: 0x2C6564 (slot 10) -> mips_resolve_w(jt, 0, hi(a2), 0)',
+                      'mips_resolve_w((u32)r_jt, 0u, (u32)(r_a2 >> 32), 0u)' in t, r.stderr[-300:])
+        finally:
+            shutil.rmtree(td)
+else:
+    print('skip class 2 tests (run tools/audit/jalr_wide.py)')
+
+# 7. class 5b: FPU rounding (tools/audit/patches/fpscr_round_zero.patch)
+kb = os.environ.get('KOS_BASE', '/opt/toolchains/kos')
+st = os.path.join(kb, 'kernel', 'arch', 'dreamcast', 'kernel', 'startup.S')
+if os.path.exists(st):
+    check('KOS boots with FPSCR 0x00040000 (RM = round to nearest)', 'Use 00040000 (DN=1)' in open(st).read())
+pt = open(os.path.join(PATCHES, 'fpscr_round_zero.patch')).read()
+check('fpscr patch sets RM=01 and DN=1 before dc_platform_init', '+    __builtin_sh_set_fpscr(__builtin_sh_get_fpscr() | 1u | (1u << 18));' in pt
+      and pt.index('__builtin_sh_set_fpscr') < pt.index(' dc_platform_init();'))
+
+# 8. class 5c: sqrtf of a negative value (tools/audit/patches/ee_sqrtf.patch)
+check('orig Standard_SqSqrtf 0x3094F0 / 0x309528: sqrt.s (EE: sqrt(|x|))', (w(0x3094F0) & 0xFFE0003F) == 0x46000004 and (w(0x309528) & 0xFFE0003F) == 0x46000004)
+OS = os.path.join(PORT, 'build', 'game', 'obj', 'gameplay', 'Standard_SqSqrtf_003094B0.cpp.o')
+if HAVE_CXX and os.path.exists(OS):
+    rel = subprocess.run(['sh-elf-objdump', '-r', OS], capture_output=True, text=True).stdout
+    check('GCC Standard_SqSqrtf calls newlib _sqrtf (wrappable, NaN for x < 0 without the patch)', '_sqrtf' in rel)
+sp = open(os.path.join(PATCHES, 'ee_sqrtf.patch')).read()
+check('ee_sqrtf patch: GAME_WRAPS += sqrtf and __wrap_sqrtf = __real_sqrtf(fabsf(x))', '+GAME_WRAPS += sqrtf' in sp and
+      '__real_sqrtf(__builtin_fabsf(x))' in sp)
+
+# 9. EE float semantics (class 8): detector, division semantics, static scan
+check('orig 0x635048 sqrt.s f2 then 0x63504C div.s f1,f1,f2 (unguarded normalise)', w(0x635048) == 0x46020084 and w(0x63504C) == 0x46020843)
+check('orig 0x5183C8: vdiv Q, vf0w, vf31x (VU0 macro divide)', (w(0x5183C8) & 0x7FF) == 0x3BC)
+check('orig 0xD905C/0xD9060: cvt.s.w then div.s 1.0/(float)global (decomp 0xD9040, fan-in 29)', w(0xD905C) == 0x46800020 and w(0xD9060) == 0x46000803)
+fs = os.path.join(ABI, 'fdiv_sites.tsv')
+if os.path.exists(fs):
+    fr = [l.rstrip('\n').split('\t') for l in open(fs)][1:]
+    check('fdiv_scan: 1444 div.s/rsqrt.s/vdiv/vrsqrt sites', len(fr) == 1444, len(fr))
+    check('fdiv_scan: 0x63504C ranked unguarded normalise', any(r[6] == '0063504C' and r[1] == 'unguarded' and r[4] == 'normalise' for r in fr))
+ser = os.path.join(ABI, 'fpu_run', 'serial.txt')
+if os.path.exists(ser):
+    st_ = open(ser, errors='replace').read()
+    check('fpu_test ELF (flycast): 0 failures', 'FPUTEST DONE 0 failures' in st_)
+    print('info fpu_test live traps: ' + ('EMU-NO-TRAP (emulator raises no FPU exceptions; needs SH-4 hardware)' if 'EMU-NO-TRAP' in st_ else 'taken'))
+if HAVE_CXX:
+    td = tempfile.mkdtemp()
+    try:
+        r = subprocess.run(['kos-cc', '-O2', '-Wall', '-Werror', '-I' + os.path.join(PORT, 'src'), '-c',
+                            os.path.join(PORT, 'src', 'fpu', 'dc_fpu_ee.c'), '-o', os.path.join(td, 'f.o')], capture_output=True, text=True)
+        check('src/fpu/dc_fpu_ee.c compiles warning-free', r.returncode == 0, r.stderr[-300:])
+        for f in ('src/main.c', 'src/platform/dc_gs_pvr.c', 'Makefile', 'tools/mips2c.py', 'tools/gamelink.py', 'src/platform/dc_ps2k_intc.c',
+                  'src/game/wide_indirect.txt'):
+            if not os.path.exists(os.path.join(PORT, f)): continue
+            os.makedirs(os.path.dirname(os.path.join(td, 'ports/dreamcast', f)), exist_ok=True)
+            shutil.copy(os.path.join(PORT, f), os.path.join(td, 'ports/dreamcast', f))
+        ok1, m1 = apply_stack(td, ['fpscr_round_zero', 'fpu_detect'])
+        ok2, m2 = apply_stack(td, ['wide_indirect', 'ee_div'])
+        ok = ok1 and ok2
+        check('patch stack fpscr_round_zero -> fpu_detect, wide_indirect -> ee_div applies (or is applied)', ok, m1 + ' / ' + m2)
+        if ok:
+            t = open(os.path.join(td, 'ports/dreamcast/tools/mips2c.py')).read()
+            blk = t[t.index('static inline f32 dc_ee_f(u32 u)'):t.index('static inline f32 dc_ee_rsqrtf')]
+            blk += t[t.index('static inline f32 dc_ee_rsqrtf'):].split('\n}\n', 1)[0] + '\n}\n'
+            h = os.path.join(td, 'h.cpp')
+            open(h, 'w').write('#include <cstdint>\n#include <cstring>\n#include <cmath>\n#include <cstdio>\ntypedef uint32_t u32; typedef float f32;\n' + blk + r"""
+static u32 B(float f) { u32 u; memcpy(&u, &f, 4); return u; }
+int main() { volatile float z = 0.0f, nz = -0.0f, one = 1.0f, m1 = -1.0f, big = 3e38f, tiny = 1e-3f, six = 6, three = 3, m2 = -2;
+  u32 v[] = { B(dc_ee_divf(one, z)), B(dc_ee_divf(m1, z)), B(dc_ee_divf(z, z)), B(dc_ee_divf(nz, z)), B(dc_ee_divf(big, tiny)),
+              B(dc_ee_divf(six, three)), B(dc_ee_rsqrtf(one, z)), B(dc_ee_rsqrtf(m2, z)), B(dc_ee_rsqrtf(one, m2 * m2)) };
+  for (u32 x : v) printf("%08x\n", x); }
+""")
+            r = subprocess.run(['g++', '-O2', '-o', os.path.join(td, 'h'), h], capture_output=True, text=True)
+            got = subprocess.run([os.path.join(td, 'h')], capture_output=True, text=True).stdout.split() if r.returncode == 0 else []
+            check('ee_div semantics (host): x/0, -x/0, 0/0, -0/0, overflow, 6/3, rsqrt(1,0), rsqrt(-2,0), rsqrt(1,4)',
+                  got == ['7f7fffff', 'ff7fffff', '7f7fffff', 'ff7fffff', '7f7fffff', '40000000', '7f7fffff', 'ff7fffff', '3f000000'], got or r.stderr[-200:])
+            src = os.path.join(L.REPO, 'src', 'gameplay', 't87_func_00518310.cpp')
+            env = dict(os.environ, MIPS2C_MASKS=os.path.join(PORT, 'build', 'game', 'argmask.txt'),
+                       MIPS2C_FUNCS=os.path.join(PORT, 'build', 'game', 'funcaddrs.txt'))
+            if os.path.exists(src) and os.path.exists(env['MIPS2C_MASKS']):
+                out = os.path.join(td, 'v.cpp')
+                r = subprocess.run([sys.executable, os.path.join(td, 'ports/dreamcast/tools/mips2c.py'), src, out], env=env, capture_output=True, text=True)
+                check('patched mips2c: vdiv at 0x5183C8 -> dc_ee_divf (sign-xor Fmax, was +Fmax only)',
+                      r.returncode == 0 and 'dc_vu0_q = dc_ee_divf(dc_vu0_vf[0][3], dc_vu0_vf[31][0]);' in open(out).read(), r.stderr[-300:])
+    finally:
+        shutil.rmtree(td)
+
+# 10. decomp divisions: EE division semantics in the GCC plugin (tools/audit/patches/mwret_eediv.patch)
+r = subprocess.run([sys.executable, os.path.join(PORT, 'tests', 'audit', 'eediv', 'run.py')], capture_output=True, text=True)
+check('eediv plugin test (tests/audit/eediv/run.py): patch, disassembly, host semantics, 0xD9040/0x5145D0/0x51A7E0',
+      r.returncode == 0 and 'eediv: 0 failures' in r.stdout, '\n'.join(l for l in r.stdout.splitlines() if l.startswith('FAIL')) or r.stderr[-300:])
+cost = os.path.join(PORT, 'build-abi', 'eediv', 'cost.tsv')
+if os.path.exists(cost):
+    rows = [l.rstrip('\n').split('\t') for l in open(cost)][1:]
+    check('eediv_cost: every linked decomp unit compiled with the pass (no FAIL rows)', rows and all(r[1] != 'FAIL' for r in rows))
+
+# 11. class 1b (decomp signatures dropping pass-through argument registers) and class 7 (data shadowing) focused tests
+for t, tag in (('sigshort', 'sig_short: 0xE9C00 caught, classifier edge cases, force_bin_1b7.patch routes every OPEN harmful row'),
+               ('dshadow_link', 'dshadow: two-TU link (plain D_ absolute, static D_ split), dshadow_rule.patch data_shadow()')):
+    r = subprocess.run([sys.executable, os.path.join(PORT, 'tests', 'audit', t, 'run.py')], capture_output=True, text=True)
+    check(f'{t} test: {tag}', r.returncode == 0 and f'{t}: 0 failures' in r.stdout,
+          '\n'.join(l for l in r.stdout.splitlines() if l.startswith('FAIL')) or r.stderr[-300:])
+mc = os.path.join(PORT, 'build-abi', 'matherrno', 'cost.tsv')
+if os.path.exists(mc):   # measurement only (tools/audit/matherrno_cost.py): -fno-math-errno inlines every sqrtf call
+    rows = [l.rstrip('\n').split('\t') for l in open(mc)]
+    h = rows[0]; rows = rows[1:]
+    col = lambda r, k: int(r[h.index(k)])
+    check('matherrno_cost: -fno-math-errno leaves no sqrtf call (v1, v3) and does not grow .text',
+          rows and all(col(r, 'v1_sqrtf_rel') == 0 and col(r, 'v3_sqrtf_rel') == 0 and col(r, 'v1_text') <= col(r, 'v0_text')
+                       and col(r, 'v3_text') <= col(r, 'v2_text') for r in rows), rows[:2])
+
+# 12. return-value ABI (docs/ABI_AUDIT.md section 11): f32 returns (fret.txt), f0 past labels, 64-bit native returns
+r = subprocess.run([sys.executable, os.path.join(PORT, 'tests', 'audit', 'retabi', 'run.py')], capture_output=True, text=True)
+check('retabi test: ret_abi.patch (FRET, f0_pass_after, f0 past labels, native_ret64) + ret_abi_forcebin.patch; 0x67B168 fr0, '
+      'pass-through, 3e label / jump-table cases, byte-identical elsewhere',
+      r.returncode == 0 and 'retabi: 0 failures' in r.stdout, '\n'.join(l for l in r.stdout.splitlines() if l.startswith('FAIL')) or r.stderr[-300:])
+
+print(f'{len(FAILS)} failures')
+sys.exit(1 if FAILS else 0)

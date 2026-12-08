@@ -1,0 +1,92 @@
+# SH-4 hot paths: profiler, measurements, optimisations
+
+All timings below are **flycast emulator numbers** (flycast-headless, `reicast_emulate_framebuffer=enabled`, RAM32=1 dev
+console) unless marked otherwise. They rank CPU time; absolute frame times need physical-Dreamcast confirmation.
+
+## Profiler (src/prof/, tools/prof/)
+- `src/prof/dc_prof.c`: TMU1 underflow interrupt (KOS leaves TMU1 unused; registers programmed directly, no KOS timer
+  API) at 997 Hz, priority 15. The ISR stores the
+  interrupted context's PC, the (PC, PR) pair and the KOS thread id into fixed open-addressing tables (16384 entries
+  each, 24 probes; overflow counted as `dropped`). A priority-1 thread prints and clears the tables every
+  `period` ms (a *window*); the dump raises the SCIF to 1.5625 Mbaud (flycast models the baud rate: 115200 costs
+  ~85 us per byte of output) and pauses sampling, so dump time belongs to no window. Measured overhead (build-sh4/selftest/ovh.c, emulator):
+  2.2 us per sample including KOS interrupt entry/exit = 0.22 % at 997 Hz, 1.1 % at 4999 Hz.
+- Watchdog timer: rejected, flycast never raises its interval interrupt (self-test: 0 samples).
+- Blind spots: code running with IMASK 15 (irq_disable) or inside other ISRs is attributed to the first instruction
+  after the unmask / to the interrupted code.
+- `tools/prof/inject.py IN.elf OUT.elf [--hz N] [--period MS]`: adds the profiler to an already linked game ELF (no
+  relink, no source change): links dc_prof.c into the alignment gap between `__bss_start` and `.bss`, patches
+  arch_main's literal pool (&main -> dc_prof_main, `__bss_start` -> end of the blob). Then `tools/make_gdi.py` (only
+  1ST_READ.BIN is rewritten) and run_flycast. Use `--period 2000` when the run ends abruptly (the window in progress
+  is lost).
+- `tools/prof/symbolize.py SERIAL ELF [--map MAP] [--windows a-b] [--per-window] [--demangle] [--csv]`: self time and
+  code size per function (exact PC -> enclosing ELF symbol), class from the link map object path, or without a map
+  from DWARF aranges (platform/KOS/newlib/VU carry debug info) + libgcc.a's symbol list + the mips2c file names
+  (build/game/mips2c and build/game/bin2asm/asm); game code with no debug info and no translation = decomp.
+  sqcheck, idle and profiler are excluded from the ranking. PS2 address from func_ name / config/symbols.txt.
+  Callers from PR (exact for leaf functions).
+- `tools/prof/codesize.py ELF [--top N]`: .text by class and the largest functions.
+- `tools/prof/link_game.sh`: copies the lead's compiled objects (build/ read only) into build-sh4/snap, links them
+  with the profiler (constructor start) mirroring the Makefile link line plus `-Wl,-Map`, packages build-sh4/gdi.
+- Self-test (`build-sh4/selftest/proftest.c`, 4.5 s): spin_a / spin_b split 2289 / 754 samples (loop work 3:1),
+  leaf spin_c attributed 100 % to its caller via PR, 997 Hz measured, 0 dropped.
+- Integration into the main build: `src/prof/integration.patch` (`make PROF=1`).
+
+## Measurements (flycast, RAM32=1, 997 Hz)
+### Boot to TEMP heap exhaustion, build-snap 93fa61db (build-sh4/run_snap2, 2 s windows 0-4, 9.8 s)
+22 % idle. Non-idle 7635 samples: platform 30 %, libgcc 27 %, kos 17 %, decomp 17 %, mips2c 8 %.
+| % non-idle | function | class | bytes | note |
+|---|---|---|---|---|
+| 23.9 | __udivsi3_i4i | libgcc | 208 | all from view_convert |
+| 16.3 | view_convert | platform | 3488 | GS upload -> PVR texture conversion (dc_gs_pvr.c) |
+| 14.1 | scif_write | kos | 108 | serial logging at 115200 baud, + scif_flush 2.3 % |
+| 5.4 | dc_stack_check | platform | 312 | guard scan of every stack on each ps2_syscall (diagnostic) |
+| 4.6 | codes | platform | 1530 | dc_inflate (AFS entry decompression) |
+| 3.4 | __sdivsi3_i4i | libgcc | 852 | all from view_convert |
+| 2.8 | func_0014A580 | decomp | 408 | Squirrel (string table) |
+| 1.2 | SQVM_Execute | mips2c | 88396 | Squirrel VM |
+view_convert and its divisions = 43.7 %; per source line: map4() (PSMT4 swizzle: pn / pv, pn % pv), index_at's
+`% U->bytes`, the `x / mn + y / mn` block offset. Diagnostics (serial + stack check) = 21.8 %.
+
+### Startup wait loop, build before the GD-ROM fix (build-sh4/run_cur, 84.9 s, 71 % idle; not representative)
+Non-idle 24522: scif_write 12.0 %, fp-bit unpack_d 10.1 %, __udiv_qrnnd_16 8.0 % + __udivdi3 5.7 % (callers
+dc_GetTimerSystemTime / dc_TimerBusClock2USec), pack_d 5.4 %, func_000D4810 3.5 %, _fpadd_parts 3.4 %, __floatsidf
+2.7 %, __floatdidf 2.2 %, _fpmul_parts 2.1 %, dc_GetTimerSystemTime 2.0 %, func_000D0D10 2.0 %. The loop computes with
+the translated soft-float library, whose results are wrong under the current ABI (src/prof/patches/softfp_abi.md).
+
+### SQCHECK snapshot (build-snap of 2026-12-07, 63.6 s): dc_sqcheck 76-90 % of samples; of the rest scif_write+flush
+30-53 %, then dc_inflate, dc_stack_check, VIF unpack, Squirrel VM.
+
+## Optimisations (all bit-exact; emulator timings)
+| change | where | check | gain |
+|---|---|---|---|
+| view_convert strength reduction | src/prof/patches/dc_gs_pvr_view_convert.patch | tests/asm_c/sh4_bench_view_convert.sh: 335 conversions (all PSM paths, 8..512 sizes), VRAM checksums identical | total 7119 -> 3918 ms (1.82x); PSMT4-swizzled 2.56x, PSMT8-swizzled 2.40x, CT32 1.70x, CT16 1.52x |
+| timer without 64-bit division | src/prof/patches/dc_ps2timer.patch | tests/asm_c/test_ps2timer.c: 40.2 M cases, 0 mismatches | removes __udivdi3 (13.7 % of busy in the wait loop) |
+| soft-float: all 10 fp-bit entry points | src/game/asm_c/softfp/ (move to asm_c/ after float_return + softfp_asm_c patches) | prototypes = generated ones; host 24.6 M comparisons 0 mismatches under RN and RZ; SH-4 3584 ops 0 mismatches (game FPSCR RZ+DN) | add 2.7x, sub 2.5x, mul 2.5x, div 5.8x, cmp 1.8x, floatsidf 4.9x, fixdfsi 1.7x, truncdfsf2 3.1x, extendsfdf2 3.7x, floatdidf 5.5x; real callers 1.6-2.5x |
+| mips2c TRACE=0 + selective dc_mips_argsp | src/prof/patches/mips2c_trace_argsp.patch | tests/asm_c/run_argsp.sh (arg 9 at incoming +0, negative control, callee guard) | translated fp-bit 4-16 % faster; sample .text -8.63 % |
+-O2 instead of -Os for translated code = +11 % time on the soft-float bench, so keep -Os.
+
+## Code size (build-snap 93fa61db, tools/prof/codesize.py)
+.text 12.21 MiB: mips2c 7.87 MiB (64.5 %, 12326 functions, avg 669 B), vu 2.50 MiB (249, avg 10.5 KB), decomp 1.41 MiB
+(15444, avg 95 B), stubs 0.12, platform 0.10, kos 0.10, libc 0.08, libgcc 0.02. Largest: func_0024D370 232 KB,
+SQVM_Execute 88 KB, func_00685300 79 KB, func_005AAB38 69 KB (all mips2c). Hot functions are small (view_convert
+3.5 KB, fp-bit parts 112-628 B) except SQVM_Execute.
+mips2c output patterns (tools/prof/csz_sample.sh, 308 units = every 40th of build/game/mips2c, gamelink flags,
+155,931 B): no dc_trace prologue store -6.39 %, no dc_mips_argsp stores -6.70 %, both -13.11 % (~1.03 MiB of the
+7.87 MiB). Implemented (mips2c_trace_argsp.patch, re-translated sample tools/prof/csz_m2c.sh, 158,903 B): TRACE=0
+-6.21 %, ARGSP=sel -2.32 % (link-aware: decomp C/C++ callees still publish), both -8.63 % (~0.68 MiB). VU1 at -Os instead of -O2: vu1_gen_03 -18.3 % (speed unmeasured). Proposals: src/prof/patches/mips2c_codesize.md.
+
+## Patches / proposals (src/prof/patches/)
+- softfp_abi.md: P0 correctness, translated soft-float loses the high word of every double (fixed by the lead for b5;
+  b5 follow-up section: prototypes, RZ, SH-4 numbers, move conditions).
+- float_return.patch + argmask_struct_spill.patch (float_return.md): P0, f0 returns of binary-translated functions
+  dropped; make_dp's 64-bit fraction truncated (original __extendsfdf2 wrong for nonzero floats).
+- mips2c_trace_argsp.patch: Makefile TRACE / ARGSP build variables. softfp_asm_c.patch: gamelink keeps 'w' for asm_c
+  replacements. All four apply in sequence with `patch -p1` (float_return, struct_spill, trace_argsp, softfp_asm_c).
+- dc_gs_pvr_view_convert.patch, dc_ps2timer.patch: exact hot-path fixes (tables above).
+- diagnostics.md: serial logging 16.4 % and per-syscall stack check 5.4 % of the boot window.
+- mips2c_codesize.md: code-size wins.
+
+## Physical-DC checks needed
+TMU1 sampling rate and ISR overhead; SCIF at SCBRR2 = 0 (profiler dumps); FPU double results under KOS FPSCR (DN=1,
+PR switching) for the soft-float fast path; all timings and ratios above (emulator); serial busy-wait cost.

@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""Class 2: indirect calls whose possible targets do not take the universal translated ABI.
+
+mips2c emits every jalr / computed tail call as MIPS_FN_I/F(8 x u32, 8 x f32): one 32-bit slot per MIPS argument
+register, upper halves dropped, v0 truncated to 32 bits. A target whose linked signature is not one-slot-per-register
+receives shifted / truncated arguments:
+  translated wide (argmask column 5: 64-bit register args, declared lo/hi by mips2c),
+  decomp with 8-byte integer (l), 8-byte aggregate by value (W: MW one GPR, GCC two), double (d: GCC FP pair,
+  MW one GPR) parameters, or 64-bit / double returns.
+Possible targets of a jalr: MW virtual-call pattern `lw Y,k(this); lw R,8+4N(Y); jalr R` -> union of slot N over
+every vtable (mw_vtables.csv + {rtti,0,code...} scan, as argmask.py); other jalr -> every address-taken function
+(data-window words). Decomp-side indirect calls (abidump `C ... *`) passing l/W/d are listed too.
+Output: build-abi/jalr_wide.tsv (site rows), build-abi/wide_targets.tsv (wide functions that are indirect targets)
+usage: ~/src/venv/bin/python tools/audit/jalr_wide.py"""
+import os, sys, re, struct, bisect, collections
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+import abi_link as L
+sys.path.insert(0, os.path.join(L.PORT, 'tools'))
+import bin2asm as B
+
+TEXT_END, DATA_END = 0x006FF1E4, 0x00872C00
+
+
+def main():
+    lk = L.Link()
+    fa = sorted(int(l, 16) for l in open(os.path.join(L.ABI, 'funcaddrs.txt')) if l.strip())
+    fset = set(fa)
+    w = L.word
+    # linked form of each address
+    form = {}; wide = {}
+    for o in lk.objs:
+        k = lk.kind(o)
+        if k == 'translated':
+            for a in lk.unit_addrs(o):
+                form.setdefault(a, 'translated')
+                m = lk.mask.get(a)
+                if m and m[3]: wide[a] = 'translated wide ' + ','.join(sorted(m[3]))
+        elif k == 'decomp':
+            d = lk.dump(o)['D']; ua = lk.unit_addrs(o)
+            for s, (pub, ret, params, va) in d.items():
+                if not pub: continue
+                a = L.addr_of(s, lk.names)
+                if a is None and len(ua) == 1 and len([x for x in d.values() if x[0]]) == 1: a = ua[0]
+                if a is None: continue
+                form.setdefault(a, 'decomp')
+                why = []
+                if any(c in 'lWd' for c in params): why.append(f'params {params}')
+                if ret in 'ld': why.append(f'returns {ret}')
+                if va: why.append('variadic')
+                if why and a not in wide: wide[a] = f'decomp {s}: ' + '; '.join(why)
+    # vtables and slot unions
+    starts = set()
+    for l in open(os.path.join(L.PORT, 'src', 'game', 'mw_vtables.csv')):
+        m = re.search(r',(0x[0-9A-Fa-f]+)', l)
+        if m: starts.add(int(m.group(1), 16))
+    # primary {rtti, 0, slots} and MI secondary {rtti, -this_delta, slots} vtables (e.g. CPlayerSpeed 0x0084C200:
+    # rtti 0x007B06C8, delta -0x20); a call through a secondary vptr uses the same 8+4N slot offsets
+    for a in range(TEXT_END & ~3, DATA_END - 8, 4):
+        if (w(a + 4) == 0 or (w(a + 4) >= 0xFFFF0000 and TEXT_END <= w(a) < DATA_END)) and w(a + 8) in fset: starts.add(a)
+    slotf = collections.defaultdict(set)
+    for v in starts:
+        k = 0
+        while v + 8 + 4 * k < DATA_END and w(v + 8 + 4 * k) in fset:
+            slotf[k].add(w(v + 8 + 4 * k)); k += 1
+    taken = {w(a) for a in range(TEXT_END & ~3, DATA_END, 4)} & fset
+    wt = sorted(a for a in wide if a in taken or any(a in s for s in slotf.values()))
+    with open(os.path.join(L.ABI, 'wide_targets.tsv'), 'w') as f:
+        f.write('addr\tform\tslots\tin_data\twhy\n')
+        for a in wt:
+            sl = ','.join(str(k) for k, s in sorted(slotf.items()) if a in s) or '-'
+            f.write(f'{a:08X}\t{form.get(a, "?")}\t{sl}\t{int(a in taken)}\t{wide[a]}\n')
+    # src/game/wide_indirect.txt rows for the mips2c guarded indirect call (tools/audit/patches/wide_indirect.patch):
+    # func ni nf wide-regs slots. Decomp params map to MW EABI registers: hidden return (R) / i a A l W -> next of
+    # a0..t3 (l W one 64-bit GPR = wide), f -> next of f12..f19; d (GCC FP pair) / variadic are not expressible.
+    ARGI = ['a0', 'a1', 'a2', 'a3', 't0', 't1', 't2', 't3']
+    def regs_of(a):
+        if form.get(a) == 'translated':
+            m = lk.mask.get(a); return (m[0], m[1], sorted(m[3])) if m else None
+        why = wide[a]
+        mp = re.search(r'params (\S+)', why)
+        if 'variadic' in why or 'returns' in why or not mp or 'd' in mp.group(1): return None
+        ni = nf = 0; wr = []
+        for c in mp.group(1).replace(';', ''):
+            if c == 'f': nf += 1
+            else:
+                if c in 'lW': wr.append(ARGI[ni])
+                ni += 1
+        return ni, nf, wr
+    with open(os.path.join(L.ABI, 'wide_indirect.txt'), 'w') as f:
+        f.write('# indirect-call targets whose linked signature is not one 32-bit slot per MIPS register (generated by\n'
+                '# tools/audit/jalr_wide.py, docs/ABI_AUDIT.md class 2). mips2c compares a jalr target against the rows\n'
+                '# whose vtable slot matches the site (all rows for non-vtable sites) and calls a match with its real layout.\n'
+                '# func  n_int n_float wide-regs  vtable-slots  # why\n')
+        for a in wt:
+            rg = regs_of(a)
+            if rg is None: f.write(f'# func_{a:08X} not expressible: {wide[a]}\n'); continue
+            sl = ','.join(str(k) for k, s in sorted(slotf.items()) if a in s) or '-'
+            f.write(f'func_{a:08X} {rg[0]} {rg[1]} {",".join(rg[2]) or "-"} {sl}  # {wide[a]}\n')
+    # jalr sites in translated functions
+    rows = []; nsites = 0
+    def dec(a):
+        i = B.ins(a); t = i.disassemble().replace('$', '')
+        if '#' in t: t = t.split('#')[1].strip()
+        p = t.split(None, 1); return p[0], [x.strip() for x in p[1].split(',')] if len(p) > 1 else []
+    for a in sorted(x for x, f in form.items() if f == 'translated' and x < TEXT_END):
+        k = bisect.bisect_right(fa, a); end = min(fa[k] if k < len(fa) else a + 0x400, a + 0x10000, TEXT_END)
+        for pc in range(a, end, 4):
+            if (w(pc) >> 26) != 0 or (w(pc) & 0x3F) != 9: continue   # SPECIAL jalr
+            nsites += 1
+            r = 'r%d' % ((w(pc) >> 21) & 31)
+            mn, ops = dec(pc); reg = ops[-1] if ops else ''
+            slot = None
+            for q in range(pc - 4, max(a, pc - 64) - 4, -4):   # lw reg, off(Y) <- lw Y, k(Z)
+                m2, o2 = dec(q)
+                if m2 in ('jal', 'jalr', 'jr', 'j', 'b') or m2.startswith('b'): break
+                if o2 and o2[0] == reg:
+                    mm = re.fullmatch(r'(-?(?:0x[0-9A-Fa-f]+|\d+))\((\w+)\)', o2[1]) if m2 == 'lw' and len(o2) > 1 else None
+                    if mm:
+                        off = int(mm.group(1), 0)
+                        if off >= 8 and not (off - 8) % 4: slot = (off - 8) // 4
+                    break
+            cands = slotf.get(slot, set()) if slot is not None else taken
+            wc = sorted(c for c in cands if c in wide)
+            if wc:
+                rows.append((a, pc, 'slot %d' % slot if slot is not None else 'callback', len(cands), len(wc),
+                             ' '.join(f'{c:08X}' for c in wc[:6])))
+    # decomp-side indirect calls passing l/W/d (GCC two-slot / FP-pair layout through a pointer)
+    drows = []
+    for o in lk.objs:
+        if lk.kind(o) != 'decomp': continue
+        for caller, callee, ret, args, nproto, va, defd in lk.dump(o)['C']:
+            if callee == '*' and (any(c in 'lWd' for c in args) or ret in 'ld'):
+                drows.append((os.path.relpath(o, L.OBJROOT), caller, args, ret))
+    with open(os.path.join(L.ABI, 'jalr_wide.tsv'), 'w') as f:
+        f.write('function\tjalr_pc\ttarget_set\tcandidates\twide_candidates\texamples\n')
+        for r in rows: f.write(f'{r[0]:08X}\t{r[1]:08X}\t{r[2]}\t{r[3]}\t{r[4]}\t{r[5]}\n')
+        f.write('# decomp indirect calls with 64-bit / 8-byte aggregate / double arguments or returns\n')
+        for r in drows: f.write('decomp\t' + '\t'.join(r) + '\n')
+    exact = [r for r in rows if r[3] == r[4]]
+    print(f'jalr_wide: {len(wide)} linked functions with a non-universal signature, {len(wt)} of them indirect targets '
+          f'({sum(1 for a in wt if form.get(a) == "decomp")} decomp, {sum(1 for a in wt if form.get(a) == "translated")} translated)')
+    print(f'  translated jalr sites {nsites}; sites whose target set contains such a function {len(rows)} '
+          f'(vtable slot {sum(1 for r in rows if r[2] != "callback")}, callback {sum(1 for r in rows if r[2] == "callback")}); '
+          f'all candidates wide {len(exact)}; decomp indirect calls with l/W/d {len(drows)}')
+
+
+if __name__ == '__main__':
+    main()
