@@ -25,6 +25,7 @@
 #include "pvr_ta.h"
 #include "dc_vu1.h"
 #include "vmc.h"
+#include "vscene.h"
 
 KOS_INIT_FLAGS(INIT_DEFAULT);
 extern const uint8_t stress_blob[], stress_bnd[];
@@ -32,11 +33,8 @@ extern uint8_t stress_vmc[], stress_vmc_end[];
 
 typedef struct { uint32_t kind, dpsm, rrw, rrh, off, bytes; } xf_t;
 typedef struct { uint32_t pay, pf, vpsm, tw, th, nx; xf_t x[16]; char name[32]; } tex_t;
-typedef struct { int32_t tex; uint32_t skinned; float w[16]; } vmcx_t;
-typedef struct { float c[3], r; } bnd_t;
 static const tex_t *TX; static const uint8_t *LE; static uint32_t ntex;
-static const vmcx_t *VX; static uint32_t nvx; static const bnd_t *BN;
-static vmc_t VMC;
+static uint32_t nvx;
 
 /* dc_vu1.c VU0 section externs (unused) + the XGKICK consumer (dc_ps2hw.c in the game) */
 const dc_vu1_prog_t dc_vu0_progs[1];
@@ -121,102 +119,23 @@ static void mesh_state(int tex, int tr) {   /* the material state the game sets 
     cur_tex = tex; cur_tr = tr; f_binds++;
 }
 
-/* ---------------- camera */
-typedef struct { float m[16]; } mat4;   /* column-major: clip = M * (x, y, z, 1) */
-static mat4 mmul(const mat4 *a, const mat4 *b) {
-    mat4 r;
-    for (int c = 0; c < 4; c++) for (int k = 0; k < 4; k++)
-        r.m[c * 4 + k] = a->m[k] * b->m[c * 4] + a->m[4 + k] * b->m[c * 4 + 1] + a->m[8 + k] * b->m[c * 4 + 2] + a->m[12 + k] * b->m[c * 4 + 3];
-    return r;
-}
-static mat4 lookat(const float e[3], const float t[3]) {   /* view space: x right, y up, z forward */
-    float f[3] = { t[0] - e[0], t[1] - e[1], t[2] - e[2] }, l = sqrtf(f[0] * f[0] + f[1] * f[1] + f[2] * f[2]);
-    f[0] /= l; f[1] /= l; f[2] /= l;
-    float s[3] = { f[2], 0, -f[0] }; l = sqrtf(s[0] * s[0] + s[2] * s[2]); if (l < 1e-6f) { s[0] = 1; l = 1; } s[0] /= l; s[2] /= l;
-    float u[3] = { f[1] * s[2] - f[2] * s[1], f[2] * s[0] - f[0] * s[2], f[0] * s[1] - f[1] * s[0] };
-    mat4 v = { { s[0], u[0], f[0], 0, s[1], u[1], f[1], 0, s[2], u[2], f[2], 0,
-                 -(s[0] * e[0] + s[1] * e[1] + s[2] * e[2]), -(u[0] * e[0] + u[1] * e[1] + u[2] * e[2]),
-                 -(f[0] * e[0] + f[1] * e[1] + f[2] * e[2]), 1 } };
-    return v;
-}
-static mat4 place(float x, float y, float z, float yaw, float sc) {   /* model -> world: scale, yaw about +y, translate */
-    float c = cosf(yaw) * sc, s = sinf(yaw) * sc;
-    mat4 m = { { c, 0, -s, 0, 0, sc, 0, 0, s, 0, c, 0, x, y, z, 1 } };
-    return m;
-}
-#define NEAR 0.25f
-static mat4 V, PV;                       /* view, projection (VU constants: clip z = near, w = depth) */
+/* ---------------- scene (vscene.h): one mesh */
 static uint32_t f_verts, f_mesh, f_cull, f_kick_err;
 static uint64_t f_kick_ns, f_state_ns;
-static int sphere_vis(const mat4 *MV, const bnd_t *b) {   /* MV: mesh space -> view; conservative 55 x 70 deg frustum */
-    if (b->r < 0.0f) return 1;
-    const float *m = MV->m, *c = b->c;
-    float sx = sqrtf(m[0] * m[0] + m[1] * m[1] + m[2] * m[2]);   /* uniform scale of the instance */
-    float r = b->r * sx;
-    float x = m[0] * c[0] + m[4] * c[1] + m[8] * c[2] + m[12];
-    float y = m[1] * c[0] + m[5] * c[1] + m[9] * c[2] + m[13];
-    float z = m[2] * c[0] + m[6] * c[1] + m[10] * c[2] + m[14];
-    if (z + r < NEAR) return 0;
-    if (x - r > z * 0.75f + r * 0.3f || -x - r > z * 0.75f + r * 0.3f) return 0;
-    if (y - r > z * 0.55f + r * 0.2f || -y - r > z * 0.55f + r * 0.2f) return 0;
-    return 1;
-}
-static void vu_mesh(uint32_t i, const mat4 *W) {           /* W: instance model -> world */
+static void vs_mesh(uint32_t i, const mat4 *W) {           /* W: instance model -> world */
     const vmc_mesh_t *m = &VMC.m[i];
-    mat4 Wn; memcpy(Wn.m, VX[i].w, 64);
-    mat4 MW = mmul(W, &Wn), MV = mmul(&V, &MW);
-    if (!sphere_vis(&MV, &BN[i])) { f_cull++; return; }
+    mat4 M;
+    if (!vs_mvp(i, W, &M)) { f_cull++; return; }
     uint64_t t0 = timer_ns_gettime64();
     mesh_state(VX[i].tex, (m->prmode & 0x40) != 0);
     uint64_t t1 = timer_ns_gettime64();
-    mat4 M = mmul(&PV, &MV);
     float *c = (float *)vmc_stream(&VMC, m->s_const, NULL);
     memcpy(c + m->mvp_word, M.m, 64);                   /* VU column layout = column-major */
+    SP_T(t14);
     if (vmc_kick(&VMC, i, VMC_PATH_VIF)) f_kick_err++;
+    SP_ACC(14, t14);
     f_kick_ns += timer_ns_gettime64() - t1; f_state_ns += t1 - t0;
     f_verts += m->nvert; f_mesh++;
-}
-/* corpus mesh ranges per model (by name) */
-enum { M_TERR, M_TERRA, M_BOSS, M_DRILL, M_ICE0, M_ICE1, M_RING, M_SRING, M_SHADOW, M_SONIC, M_EVIL, M_NPC, NMOD };
-static const char *mname[NMOD] = { "stg174_o_S01", "stg174_a_S01", "EggDragoon_h", "edrn_Drill", "icewall_00", "icewall_01",
-                                   "ring_h", "superring_05", "sonic_shadow", "/sonic.sno", "evilsonic.sno", "ptr_npc_boy01_h" };
-static uint32_t m0[NMOD], mn[NMOD];
-static void draw_model(int k, const mat4 *W) { for (uint32_t j = 0; j < mn[k]; j++) vu_mesh(m0[k] + j, W); }
-
-#define R_RUN 178.0f                    /* path radius round the tower (ring wall 120..145, ground beyond) */
-#define Y_RUN (-158.0f)                 /* tower base */
-static void path_pt(float a, float r, float dy, float *p) { p[0] = r * cosf(a); p[1] = Y_RUN + dy; p[2] = r * sinf(a); }
-static void draw_scene(float a, int copies, int terrain, int objects) {
-    for (int c = 0; c < copies; c++) {
-        const float da = c * 0.045f;                    /* copy c: 8 units further along the path */
-        float p[3];
-        if (terrain) {
-            mat4 R = place(0, 0, 0, c * 0.2269f, 1.0f);   /* 13 deg about the tower axis */
-            draw_model(M_TERR, &R);
-        }
-        if (objects) {
-            /* boss ahead outside the path, facing back; drills at its sides; ice walls across the path */
-            path_pt(a + 0.13f + da, R_RUN + 22.0f, 12.0f, p); mat4 B = place(p[0], p[1], p[2], -(a + da), 1.0f); draw_model(M_BOSS, &B);
-            for (int s = -1; s <= 1; s += 2) {
-                path_pt(a + 0.13f + da + s * 0.05f, R_RUN + 16.0f, 4.0f, p); mat4 D = place(p[0], p[1], p[2], -(a + da), 1.0f); draw_model(M_DRILL, &D);
-            }
-            for (int w = 0; w < 4; w++) {
-                path_pt(a + 0.05f + da + w * 0.012f, R_RUN + (w & 1 ? 2.5f : -2.5f), 0, p);
-                mat4 I = place(p[0], p[1], p[2], -(a + da), 1.0f); draw_model(w & 2 ? M_ICE1 : M_ICE0, &I);
-            }
-            for (int r = 0; r < 20; r++) {
-                path_pt(a + 0.012f + da + r * 0.0035f, R_RUN, 1.0f, p); mat4 Rg = place(p[0], p[1], p[2], r * 0.3f, 1.0f); draw_model(M_RING, &Rg);
-            }
-            path_pt(a + 0.09f + da, R_RUN, 1.5f, p); mat4 S = place(p[0], p[1], p[2], a, 1.0f); draw_model(M_SRING, &S);
-            /* characters: Sonic on the path (facing along it) with his shadow, the werehog and an NPC beside him */
-            float yaw = -(a + da) + (float)M_PI;            /* model +z along the path tangent */
-            path_pt(a + da, R_RUN, 0, p); mat4 C = place(p[0], p[1], p[2], yaw, 1.0f); draw_model(M_SONIC, &C);
-            mat4 Sh = place(p[0], p[1] + 0.02f, p[2], yaw, 1.0f); draw_model(M_SHADOW, &Sh);
-            path_pt(a + da + 0.018f, R_RUN - 2.0f, 0, p); mat4 E = place(p[0], p[1], p[2], yaw, 1.0f); draw_model(M_EVIL, &E);
-            path_pt(a + da + 0.03f, R_RUN + 2.5f, 0, p); mat4 N = place(p[0], p[1], p[2], yaw + 0.6f, 1.0f); draw_model(M_NPC, &N);
-        }
-        if (terrain) { mat4 R = place(0, 0, 0, c * 0.2269f, 1.0f); draw_model(M_TERRA, &R); }   /* alpha terrain last */
-    }
 }
 
 static void frame_begin(void) {
@@ -244,14 +163,11 @@ volatile uint32_t stress_phase __attribute__((used));
 #ifndef STRESS_PHASES
 #define STRESS_PHASES 0x7F
 #endif
-enum { NPHASE = 7 };
-static const char *pname[NPHASE] = { "objects+characters", "terrain only", "1x", "2x", "4x", "1x high camera", "1x GS parser" };
-static const int pcopies[NPHASE] = { 1, 1, 1, 2, 4, 1, 1 };
 typedef struct { uint64_t frame, cpu, kick, state, gif, flip, tawait, tasub, render, verts, mesh, cull, upb, upt, binds, tabytes,
-                 eop, ept, etr, flushes, scenes, direct, xgk, nat, nfb, n; uint32_t chunks, peak, vram_tex, vram_peak, evict, free, kerr;
-                 uint64_t pns[4]; } acc_t;
+                 eop, ept, etr, flushes, scenes, direct, xgk, nat, nfb, nlib, n; uint32_t chunks, peak, vram_tex, vram_peak, evict, free, kerr;
+                 uint64_t pns[4], lns[4]; } acc_t;
 #ifdef DC_VU1_PROF
-extern uint64_t dc_vu1_prof_ns[4];
+extern uint64_t dc_vu1_prof_ns[4], dc_vu1n_prof_ns[4];
 void dc_vu1_prof_report(void);
 #endif
 
@@ -269,16 +185,11 @@ int main(int argc, char **argv) {
     dc_vu1_init();
     if (vmc_open(&VMC, stress_vmc, (uint32_t)(stress_vmc_end - stress_vmc)) || VMC.h->nmesh != nvx ||
         ((const uint32_t *)stress_bnd)[1] != nvx) { printf("VSTRESS: corpus rejected\n"); return 1; }
-    uint32_t tot = 0;
-    for (int k = 0; k < NMOD; k++) {
-        for (uint32_t i = 0; i < VMC.h->nmesh; i++)
-            if (strstr(vmc_str(&VMC, VMC.m[i].model), mname[k])) { if (!mn[k]) m0[k] = i; mn[k]++; tot += VMC.m[i].nvert; }
-        if (!mn[k]) { printf("VSTRESS: model %s missing\n", mname[k]); return 1; }
-    }
+    uint32_t tot;
+    const int mr = vs_models(&tot);
+    if (mr < 0) { printf("VSTRESS: model %s missing\n", mname[-1 - mr]); return 1; }
     printf("VSTRESS: corpus %u meshes %u streams %u B, %u textures (%u B leaves), %u vertices per model set\n", (unsigned)VMC.h->nmesh,
            (unsigned)VMC.h->nstream, (unsigned)VMC.h->total, (unsigned)ntex, (unsigned)H[13], (unsigned)tot);
-    float tn = 1.0f / tanf(27.5f * (float)M_PI / 180.0f);
-    mat4 P = { { tn * 0.75f, 0, 0, 0, 0, tn, 0, 0, 0, 0, 0, 1, 0, 0, NEAR, 0 } };   /* clip z = near, w = depth */
     static acc_t A[NPHASE];
     uint64_t tprev = timer_ns_gettime64();
     for (uint32_t frame = 0; frame < NPHASE * PHASE_FRAMES; frame++) {
@@ -286,22 +197,18 @@ int main(int argc, char **argv) {
         if (!((STRESS_PHASES >> ph) & 1)) { frame += PHASE_FRAMES - 1 - fi; continue; }
         stress_phase = ph * 1000 + fi;
         dc_vu1_ta_on = ph != 6;
-        /* third person: Sonic at path angle a, eye 7 units behind and 2.5 up (a little outside), looking past him */
-        float a = 0.3f + fi * 0.012f, eye[3], at[3], s[3];
-        path_pt(a, R_RUN, 0, s);
-        float tx = -sinf(a), tz = cosf(a), ox = cosf(a), oz = sinf(a);
-        const float back = ph == 5 ? 30.0f : 7.0f, up = ph == 5 ? 25.0f : 2.5f;
-        eye[0] = s[0] - back * tx + 1.5f * ox; eye[1] = s[1] + up; eye[2] = s[2] - back * tz + 1.5f * oz;
-        at[0] = s[0] + 8.0f * tx - 1.0f * ox; at[1] = s[1] + 1.2f; at[2] = s[2] + 8.0f * tz - 1.0f * oz;
-        V = lookat(eye, at); PV = P;
+        vs_frame(ph, fi);
+#if defined(DC_VU1N_SPROF)
+        if (fi == WARM) { memset(dc_vu1n_sp, 0, sizeof dc_vu1n_sp); memset(dc_vu1n_spc, 0, sizeof dc_vu1n_spc); dc_vu1n_spv = 0; }
+#endif
         f_verts = f_mesh = f_cull = f_up_bytes = f_up_tex = f_binds = 0; f_kick_ns = f_state_ns = 0;
-        uint32_t d0 = dc_vu1_stats.ta_direct, x0 = dc_vu1_stats.xgkick, n0 = dc_vu1_stats.native, b0 = dc_vu1_stats.native_fallback;
+        uint32_t d0 = dc_vu1_stats.ta_direct, x0 = dc_vu1_stats.xgkick, n0 = dc_vu1_stats.native, b0 = dc_vu1_stats.native_fallback, l0 = dc_vu1_stats.native_lib;
 #ifdef DC_VU1_PROF
-        uint64_t p0[4]; memcpy(p0, dc_vu1_prof_ns, sizeof p0);
+        uint64_t p0[4], lp0[4]; memcpy(p0, dc_vu1_prof_ns, sizeof p0); memcpy(lp0, dc_vu1n_prof_ns, sizeof lp0);
 #endif
         uint64_t t0 = timer_ns_gettime64();
         frame_begin();
-        draw_scene(a, pcopies[ph], ph != 0, ph != 1);
+        vs_draw(ph);
         ad_begin(); ad(XYOFFSET_1, (2048 * 16) | ((uint64_t)(2048 * 16) << 32)); ad(PRMODECONT, 1); ad_end(); flush();
         uint64_t t1 = timer_ns_gettime64();
         dc_gs_pvr_flip();
@@ -316,12 +223,12 @@ int main(int argc, char **argv) {
             X->tabytes += ta_last.bytes; X->eop += gs_pvr_stats.entries[0]; X->ept += gs_pvr_stats.entries[1]; X->etr += gs_pvr_stats.entries[2];
             X->flushes += ta_last.flushes; X->scenes += gs_pvr_stats.scenes;
             X->direct += dc_vu1_stats.ta_direct - d0; X->xgk += dc_vu1_stats.xgkick - x0; X->n++;
-            X->nat += dc_vu1_stats.native - n0; X->nfb += dc_vu1_stats.native_fallback - b0;
+            X->nat += dc_vu1_stats.native - n0; X->nfb += dc_vu1_stats.native_fallback - b0; X->nlib += dc_vu1_stats.native_lib - l0;
             if (ta_last.chunks > X->chunks) X->chunks = ta_last.chunks;
             X->peak = ta_peak; X->vram_tex = vu.tex; X->vram_peak = vu.tex_peak; X->evict = vu.evictions; X->free = vu.free;
             X->kerr += f_kick_err;
 #ifdef DC_VU1_PROF
-            for (int k = 0; k < 4; k++) X->pns[k] += dc_vu1_prof_ns[k] - p0[k];
+            for (int k = 0; k < 4; k++) { X->pns[k] += dc_vu1_prof_ns[k] - p0[k]; X->lns[k] += dc_vu1n_prof_ns[k] - lp0[k]; }
 #endif
         }
         tprev = t2;
@@ -330,14 +237,14 @@ int main(int argc, char **argv) {
             uint64_t fr = X->frame / n;
             printf("VSTRESS: phase %d %-18s frame %6lu us (%.1f fps) | cpu %6lu: VU1 kick %6lu, mesh state+tex %5lu, GS backend (in both) %6lu | "
                    "flip %5lu (TA wait %lu submit %lu) | PVR render %lu us | verts %lu (%lu k/s) meshes %lu culled %lu | "
-                   "batches native %lu handed back %lu | packets direct %lu xgkick %lu | TA %lu B/frame, entries op %lu pt %lu tr %lu, pool peak %lu/%u chunks (batch max %lu), "
+                   "batches native %lu (library path %lu) handed back %lu | packets direct %lu xgkick %lu | TA %lu B/frame, entries op %lu pt %lu tr %lu, pool peak %lu/%u chunks (batch max %lu), "
                    "flushes %.2f/frame, scenes %.2f | upload %lu B/frame (%lu tex), binds %lu | VRAM tex %lu (peak %lu) free %lu evict %lu | kick err %lu\n",
                    ph, pname[ph], (unsigned long)(fr / 1000), fr ? 1e9 / (double)fr : 0.0, (unsigned long)(X->cpu / n / 1000),
                    (unsigned long)(X->kick / n / 1000), (unsigned long)(X->state / n / 1000), (unsigned long)(X->gif / n / 1000),
                    (unsigned long)(X->flip / n / 1000), (unsigned long)(X->tawait / n / 1000), (unsigned long)(X->tasub / n / 1000),
                    (unsigned long)(X->render / n / 1000), (unsigned long)(X->verts / n),
                    (unsigned long)(fr ? X->verts / n * 1000000ull / fr : 0), (unsigned long)(X->mesh / n), (unsigned long)(X->cull / n),
-                   (unsigned long)(X->nat / n), (unsigned long)(X->nfb / n), (unsigned long)(X->direct / n), (unsigned long)(X->xgk / n), (unsigned long)(X->tabytes / n),
+                   (unsigned long)(X->nat / n), (unsigned long)(X->nlib / n), (unsigned long)(X->nfb / n), (unsigned long)(X->direct / n), (unsigned long)(X->xgk / n), (unsigned long)(X->tabytes / n),
                    (unsigned long)(X->eop / n), (unsigned long)(X->ept / n), (unsigned long)(X->etr / n), (unsigned long)X->peak,
                    (unsigned)TA_NCHUNKS, (unsigned long)X->chunks, (double)X->flushes / n, (double)X->scenes / n,
                    (unsigned long)(X->upb / n), (unsigned long)(X->upt / n), (unsigned long)(X->binds / n), (unsigned long)X->vram_tex,
@@ -346,7 +253,25 @@ int main(int argc, char **argv) {
             printf("VSTRESS: phase %d VU1 split: kernels %lu us (incl. direct TA), translated %lu, UNPACK %lu, GIF/TA %lu (per frame)\n", ph,
                    (unsigned long)(X->pns[0] / n / 1000), (unsigned long)(X->pns[1] / n / 1000), (unsigned long)(X->pns[2] / n / 1000),
                    (unsigned long)(X->pns[3] / n / 1000));
+            printf("VSTRESS: phase %d library path: pass 2+3 %lu us, lib_emit %lu (clipper %lu, piece kicks %lu) (per frame)\n", ph,
+                   (unsigned long)(X->lns[0] / n / 1000), (unsigned long)(X->lns[1] / n / 1000), (unsigned long)(X->lns[2] / n / 1000),
+                   (unsigned long)(X->lns[3] / n / 1000));
             dc_vu1_prof_report();
+#endif
+#if defined(DC_VU1N_SPROF)
+            {   /* stage profile over the measured frames: ns per frame / per call / per native-batch vertex (80.2 ns ticks: TMU2 at Pck / 4) */
+                static const char *const sn[16] = { "kernel prechecks", "pass 1", "pass 2 (+skin)", "pass 3", "kick (direct TA / XGKICK)",
+                    " TA scan", " TA begin", " TA convert", " TA end", "epilogue", "dc_vu1_run total", "kernel call", "UNPACK",
+                    "empty timer pair", "vmc_kick per mesh", "translated chunk" };
+                const uint64_t nv = dc_vu1n_spv ? dc_vu1n_spv : 1;
+                printf("VSTRESS: phase %d stage profile: %lu native-batch vertices per frame\n", ph, (unsigned long)(dc_vu1n_spv / n));
+                for (int k = 0; k < 16; k++) if (dc_vu1n_spc[k]) {
+                    const uint64_t ns = dc_vu1n_sp[k] * 80200ull / 1000ull;
+                    printf("VSTRESS: phase %d stage %2d %-26s %7lu us/frame %6lu calls/frame %6lu ns/call %5lu ns/v\n", ph, k, sn[k],
+                           (unsigned long)(ns / n / 1000), (unsigned long)(dc_vu1n_spc[k] / n), (unsigned long)(ns / dc_vu1n_spc[k]),
+                           (unsigned long)(ns / nv));
+                }
+            }
 #endif
             dc_gs_pvr_report();
         }

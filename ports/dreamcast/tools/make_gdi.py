@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Build a bootable Dreamcast GDI from an ELF and a data directory, deterministically and incrementally.
 
-usage: make_gdi.py ELF DATA_DIR OUT_DIR [--title TEXT] [--exclude REL]... [--layout end|compact] [--full]
-                   [--date YYYYMMDD]
+usage: make_gdi.py ELF DATA_DIR OUT_DIR [--title TEXT] [--exclude REL]... [--overlay DIR]... [--layout end|compact]
+                   [--full] [--date YYYYMMDD]
 GD-ROM layout (as used by GDIBuilder images that boot on GD-EMU/Flycast):
   track 1  data, LBA 0, 300 sectors, small ISO with README.TXT (low-density area)
   track 2  audio, 302 silent sectors at LBA 450
@@ -22,7 +22,9 @@ SHA-1 for 1ST_READ.BIN). A rerun rewrites only metadata sectors that differ, fil
 changed, and zero-fills sectors that are no longer used. The state file is removed before the track is touched
 and written after it is complete, so an interrupted run forces a full rebuild. --full forces one.
 Data files are read in place from DATA_DIR (no temporary copy); --exclude REL (repeatable) skips a subtree,
-e.g. --exclude PS2_MOV for development images.
+e.g. --exclude PS2_MOV for development images. --overlay DIR (repeatable) merges another tree, read in place the
+same way, onto the DATA_DIR file system (--exclude applies to DATA_DIR only; a file present in both is an error),
+e.g. the dummy movies of development images (assets/tools/make_dummy_movies.py) in place of the excluded PS2_MOV.
 """
 import hashlib, json, os, struct, subprocess, sys, tempfile
 
@@ -156,6 +158,16 @@ def scan(data, excludes):
                 check_name(x, False); tree[key][1].append(x); files[key + (x,)] = os.path.join(dp, x)
     return tree, files
 
+def merge(tree, files, ov):
+    """add overlay tree ov (scan result) to tree/files; a file in both is an error"""
+    t2, f2 = ov
+    for key in sorted(t2, key=len):
+        if key and key not in tree:
+            tree[key[:-1]][0].append(key[-1]); tree[key] = ([], [])
+    for p in sorted(f2):
+        if p in files: sys.exit(f'make_gdi: {"/".join(p)} is in DATA_DIR and in an --overlay tree')
+        files[p] = f2[p]; tree[p[:-1]][1].append(p[-1])
+
 def ident(p):
     st = os.stat(p); return [st.st_size, st.st_mtime_ns, st.st_ino, st.st_dev]
 
@@ -258,6 +270,9 @@ def main(a):
         ipd = open(ip, 'rb').read()
     assert len(ipd) == 32768 and ipd.startswith(b'SEGA SEGAKATANA'), 'bad IP.BIN'
     tree, files = scan(data, excludes)
+    for ov in [a[i + 1] for i, x in enumerate(a) if x == '--overlay']:
+        if not os.path.isdir(ov): sys.exit(f'make_gdi: --overlay {ov}: not a directory')
+        merge(tree, files, scan(ov, set()))
     if (BOOT,) in files: sys.exit('make_gdi: DATA_DIR must not contain 1ST_READ.BIN')
     tree[()][1].append(BOOT)
     order = sorted(files, key=lambda p: (p[-1] in TAIL and len(p) == 1, TAIL.index(p[-1]) if len(p) == 1 and p[-1] in TAIL else 0, p))

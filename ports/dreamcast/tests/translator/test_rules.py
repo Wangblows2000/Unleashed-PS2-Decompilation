@@ -551,5 +551,139 @@ if os.path.exists(vpy):
 else: print('info argmask: ~/src/venv/bin/python (rabbitizer) missing, section 14 skipped')
 shutil.rmtree(tmp, ignore_errors=True)
 
+# 15. rare EE forms (tools/audit/patches/xl_mips2c.patch, docs/ABI_AUDIT.md section 18): MW inline-asm local labels
+# (@L<address> keeps the jump-table form, other @name -> at_name), D_XXXXXXXX operands (absolute: syms.ld defines every
+# D_ symbol at its PS2 address) in loads / stores / la, rabbitizer's `move` (= or rd, rs, zero), pcpyh and padduw (host
+# semantics against a reference model). gamelink link rules (tools/audit/patches/xl_link.patch) when integrated.
+if hasattr(mips2c, 'dsym'):
+    ASMR = '''#include "common.h"
+extern "C" char D_00872F58[];
+extern "C" asm void func_00100300(void) {
+    lw a0, D_00872F58
+    lw a1, D_00872F58+4
+    beqz a0, @L00100320
+    nop
+    bnel a0, a1, @out
+    sw a1, D_00873E20
+    la v0, D_00816B60
+    lwc1 $f2, D_008702F0
+    move v1, a0
+    b @out
+    nop
+@L00100320:
+    addiu v0, zero, 0x1
+@out:
+    jr ra
+    nop
+}
+'''
+    ASMAT = '''#include "common.h"
+extern "C" asm void func_00100400(void) {
+    lw a0, D_00872F58
+    jr ra
+    daddu v0, at, zero
+}
+'''
+    tmp = tempfile.mkdtemp()
+    try:
+        src = os.path.join(tmp, 'r_func_00100300.cpp'); dst = os.path.join(tmp, 'outr.cpp')
+        open(src, 'w').write(ASMR)
+        mips2c.FUNCS = set(); mips2c.MASKS.clear()
+        mips2c.translate_file(src, dst)
+        out = open(dst).read()
+        check('rare: @L<address> label / branch keep the L<address> form', 'goto L00100320;' in out and '  L00100320:;' in out, out[-600:])
+        check('rare: @name label / likely branch -> at_name', 'goto at_out;' in out and '  at_out:;' in out and '@' not in out.split('*/', 1)[-1])
+        check('rare: lw / lw +4 / sw (likely delay slot) on D_ operands use the PS2 address',
+              'r_a0 = (u64)(s64)*(s32*)(u32)0x00872F58u;' in out and 'r_a1 = (u64)(s64)*(s32*)(u32)0x00872F5Cu;' in out
+              and '{ *(u32*)(u32)0x00873E20u = (u32)r_a1; goto at_out; }' in out, [l for l in out.splitlines() if '0x0087' in l])
+        check('rare: la / lwc1 on D_ operands', 'r_v0 = (u64)(s64)(s32)0x00816B60u;' in out and 'f2 = *(f32*)(u32)0x008702F0u;' in out)
+        check('rare: move = or rd, rs, zero (64-bit copy)', 'r_v1 = r_a0 | ((u64)0);' in out)
+        open(src, 'w').write(ASMAT)
+        try: mips2c.translate_file(src, dst); at_ok = False
+        except mips2c.Unsupported as e: at_ok = 'at' in str(e)
+        check('rare: D_ operand in a function that names at -> unsupported (MW lui-at form unknown; bin2asm fallback)', at_ok)
+        CXXR = shutil.which('sh-elf-g++')
+        if CXXR:
+            open(src, 'w').write(ASMR); mips2c.translate_file(src, dst)
+            r = subprocess.run([CXXR, '-Os', '-m4-single', '-ml', '-w', '-c', dst, '-o', dst + '.o'], capture_output=True, text=True)
+            check('rare: generated unit compiles (sh-elf-g++)', r.returncode == 0, r.stderr[-300:])
+        # pcpyh / padduw: emitted statements run on the host against the EE definitions
+        HCXX = shutil.which('g++') or shutil.which('c++')
+        if HCXX:
+            vec = [(0x123456789ABCDEF0, 0x0FEDCBA987654321, 0xFFFFFFFF80000000, 0x00000001FFFFFFFE),
+                   (0x8000FFFF0001CAFE, 0x7FFF00000000BEEF, 0x80000001FFFFFFFF, 0xFFFFFFFF00000002)]
+            stm = [mips2c.simple('pcpyh', ['v0', 'a0']), mips2c.simple('padduw', ['v1', 'a0', 'a1'])]
+            prog = ('#include <stdint.h>\n#include <string.h>\n#include <stdio.h>\n'
+                    'typedef uint8_t u8; typedef int8_t s8; typedef uint16_t u16; typedef int16_t s16; typedef uint32_t u32;'
+                    ' typedef int32_t s32; typedef uint64_t u64; typedef int64_t s64;\nint main(void) {\n'
+                    + ''.join(f'  {{ u64 r_a0 = {a}ull, q_a0 = {b}ull, r_a1 = {c}ull, q_a1 = {d}ull, r_v0 = 0, q_v0 = 0, r_v1 = 0, q_v1 = 0;\n'
+                              f'    {stm[0]}\n    {stm[1]}\n    printf("%llx %llx %llx %llx\\n", (unsigned long long)r_v0, (unsigned long long)q_v0,'
+                              f' (unsigned long long)r_v1, (unsigned long long)q_v1); }}\n' for a, b, c, d in vec) + '  return 0;\n}\n')
+            open(os.path.join(tmp, 'h.c'), 'w').write(prog)
+            r = subprocess.run([HCXX, '-x', 'c++', '-O2', '-o', os.path.join(tmp, 'h'), os.path.join(tmp, 'h.c')], capture_output=True, text=True)
+            got = subprocess.run([os.path.join(tmp, 'h')], capture_output=True, text=True).stdout.split() if r.returncode == 0 else []
+            def ref(a, b, c, d):
+                rep = lambda h: h * 0x0001000100010001
+                w = lambda lo, hi: [(lo >> (32 * k)) & 0xFFFFFFFF for k in (0, 1)] + [(hi >> (32 * k)) & 0xFFFFFFFF for k in (0, 1)]
+                s = [min(x + y, 0xFFFFFFFF) for x, y in zip(w(a, b), w(c, d))]
+                return [f'{rep(a & 0xFFFF):x}', f'{rep(b & 0xFFFF):x}', f'{s[0] | s[1] << 32:x}', f'{s[2] | s[3] << 32:x}']
+            want = [x for v in vec for x in ref(*v)]
+            check('rare: pcpyh (halfword 0 / 4 to every halfword of the low / high doubleword) and padduw (unsigned saturating '
+                  'word add) match the EE definitions on the host', got == want, f'{r.stderr[-200:]} got {got} want {want}')
+        else: print('info rare: no host g++, pcpyh / padduw semantics skipped')
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True); mips2c.MASKS.clear()
+else: print('info rare: xl_mips2c.patch not in the mips2c under test, section 15 skipped')
+if hasattr(gamelink, 'CFREE_RE'):
+    check('xl_link: func_/lbl_ names of data addresses are absolute symbols, code / overlay / D_ names are not',
+          all(gamelink.DATA_NAME_RE.fullmatch(s) and not gamelink.in_code(int(s[-8:], 16)) for s in ('func_008867F0', 'lbl_0086FF30'))
+          and all(gamelink.in_code(int(s[-8:], 16)) or gamelink.OVL_LO <= int(s[-8:], 16) < gamelink.OVL_HI for s in ('func_002676B0', 'func_0083A100', 'func_008DDA30'))
+          and not gamelink.DATA_NAME_RE.fullmatch('D_00872F58'))
+    check('xl_link: C++-mangled free func_ with pointer / integer parameters aliases the C-linkage definition; float / 64-bit do not',
+          gamelink.CFREE_RE.fullmatch('_Z13func_002676B0PviS_').group(1) == 'func_002676B0'
+          and not gamelink.CFREE_RE.fullmatch('_Z13func_00100000f') and not gamelink.CFREE_RE.fullmatch('_Z13func_00100000x'))
+    check('xl_link: family PMF placeholders recognised', bool(gamelink.PMF_PH_RE.match('_ZN9W10PmfObj18W10PMF_T1_00325670Ev'))
+          and not gamelink.PMF_PH_RE.match('_ZN7CPlayer3fooEv'))
+else: print('info xl_link: tools/audit/patches/xl_link.patch not in the gamelink under test')
+
+# 16. data-only entry points (tools/audit/patches/pmf_entries.patch, docs/ABI_AUDIT.md section 19): a function after a
+# tail call `j` / computed `jr` reached only through data is discovered when the word is a MW non-virtual PMF
+# {delta, -1, f} or the target opens a frame; jump-table case labels after a `jr` are not (b18: 0x351C90 not linked)
+if hasattr(gamelink, 'data_entries'):
+    T = 0x00351C60; code = {}
+    def put(a, *ws):
+        for k, w in enumerate(ws): code[a + 4 * k] = w
+    put(T, enc_j(2, 0x3440B0), 0, 0, 0)                                    # thunk A: j; nop; pad pad
+    put(T + 0x10, enc_j(2, 0x3444B0), 0, 0, 0)                             # thunk B (PMF only)
+    put(T + 0x20, enc_i(0x23, A0, 25, 0x1C), enc_i(0x23, 25, 25, 0x110), enc_r(25, 0, 0, 8), 0)   # virtual thunk C
+    put(T + 0x30, enc_i(0x09, 29, 29, 0xFFE0), enc_r(0, 0, 0, 0x25), enc_r(31, 0, 0, 8), enc_i(0x09, 29, 29, 0x20))  # D
+    put(T + 0x40, enc_i(0x23, A0, 8, 0), enc_r(8, 0, 0, 8), 0, enc_i(0x09, 0, 2, 1))  # jr t0 dispatch, case label E
+    put(T + 0x50, enc_i(0x09, 0, 2, 2), enc_r(31, 0, 0, 8), 0, 0)          # F: mid-function (no terminator before)
+    word = lambda a: code.get(a, 0)
+    neg = lambda d: d & 0xFFFFFFFF
+    img = struct.pack('<22I', 0, 0, 0xFFFFFFFF, T + 0x10, 0,               # PMF {0, -1, B}
+                      neg(-8), 0xFFFFFFFF, T + 0x20, 0,                    # PMF {-8, -1, C} (virtual-call thunk)
+                      0, 0x10020002, T + 0x30, 0,                          # task table entry D (frame-opening, after C's jr t9)
+                      T + 0x4C, T + 0x4C,                                  # jump table -> case label E (after jr t0)
+                      5, 0xFFFFFFFF, T + 0x4C,                             # PMF-shaped, delta not 4-aligned -> label E
+                      0, 0xFFFFFFFF, T + 0x54, T)                          # PMF to mid-function F; known A
+    got = gamelink.data_entries(img, word, {T})
+    check('pmf_entries: PMF member / virtual-call thunks and frame-opening table entries after j / jr are discovered; '
+          'jump-table case labels, mid-function words and known starts are not',
+          got == {T + 0x10, T + 0x20, T + 0x30}, sorted(hex(x) for x in got))
+    pb, slus = os.path.join(gamelink.PORT, 'build', 'psdata.bin'), os.path.join(gamelink.REPO, 'orig', 'SLUS_218.46')
+    if os.path.exists(pb) and os.path.exists(slus) and os.path.getsize(pb) == 0x9A6980 - 0x600000:
+        elf = open(slus, 'rb').read(); img = open(pb, 'rb').read()
+        w32 = lambda a: struct.unpack_from('<I', elf, 0x200 + a - 0xD0000)[0]
+        got = gamelink.data_entries(img, w32, set())
+        # 0x351C90: b18 'computed call to PS2 code 00351c90 not linked'; 0x16B4A0 virtual-call thunk; 0x32DA20 task
+        # table 0x7C09D4; 0x64D748 / 0x5C3828: jump-table labels (20 / 3 table words)
+        check('pmf_entries: real binary (0x351C90 PMF thunk, 0x16B4A0 virtual thunk, 0x32DA20 task entry in; '
+              'jump-table labels 0x64D748 / 0x5C3828 out)',
+              {0x351C90, 0x16B4A0, 0x32DA20} <= got and not {0x64D748, 0x5C3828} & got,
+              sorted(hex(x) for x in {0x351C90, 0x16B4A0, 0x32DA20, 0x64D748, 0x5C3828} & got))
+    else: print('info pmf_entries: build/psdata.bin or orig/SLUS_218.46 missing, real-binary check skipped')
+else: print('info pmf_entries: tools/audit/patches/pmf_entries.patch not in the gamelink under test')
+
 print(f'{len(FAILS)} failures')
 sys.exit(1 if FAILS else 0)

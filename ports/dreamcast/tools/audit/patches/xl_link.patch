@@ -1,0 +1,89 @@
+--- a/ports/dreamcast/tools/gamelink.py
++++ b/ports/dreamcast/tools/gamelink.py
+@@ -1029,6 +1029,20 @@
+ # 0x600000), plus two islands (0x77C000-0x77D600, sinit functions 0x83A000-0x849AF0). Measured from the last `jr ra`
+ # before each large data gap; the inventory has no function starts outside these ranges.
+ CODE_RANGES = ((0x000D0000, 0x006FF200), (0x0077C000, 0x0077D600), (0x0083A000, 0x00849AF0))
++def in_code(a): return any(lo <= a < hi for lo, hi in CODE_RANGES)
++OVL_LO, OVL_HI = 0x008CEA00, 0x009A6980   # MWo3 overlay regions (tools/overlays.py); not in the SLUS image
++# Link-level translation-failure classes (docs/ABI_AUDIT.md section 18, tools/audit/xlfail.py):
++# a func_/lbl_ name whose address is neither code nor overlay region is DATA (s32_func_0031D500 passes the
++# destructor-chain node func_008867F0 to __register_global_object; func_0053B9D0 / 0053B610 pass lbl_0086FF30 ==
++# D_0086FF30 as the exception-table end): an absolute symbol at the PS2 address, never a unit / trap function.
++DATA_NAME_RE = re.compile(r'(?:func|lbl)_([0-9A-F]{8})')
++# C++-mangled reference to a free function declared without extern "C" (p5_func_00272F40: `void func_002676B0(void*,
++# s32, void*)` -> _Z13func_002676B0PviS_): same SH-4 calling convention as the C-linkage definition for pointer /
++# integer parameters, so it aliases func_ADDR. Floating, 64-bit and class-by-value parameters stay unresolved.
++CFREE_RE = re.compile(r'_Z13(func_[0-9A-F]{8})((?:[PRK]*(?:[vcahstijlmb]|S\d*_))+)')
++# family placeholder members the family table does not define (w10_pmf2_distinct_dispatch instances 0x325670 /
++# 0x325710 / 0x3F1CC0 call W10PmfObj::W10PMF_T1_<addr>): the instance cannot link; translate it from the binary
++PMF_PH_RE = re.compile(r'_ZN\d+W\d+Pmf')
+ 
+ def expand_roots(roots):
+     """'table:LO:HI' -> func_XXXXXXXX for every code pointer word in the data window range (e.g. the
+@@ -1122,6 +1136,7 @@
+     os.environ['MIPS2C_MASKS'] = ARGMASK
+     vtabs = vtable_slots(img, inv); vt_done = set(); inv_sorted = sorted(inv); mvt_cache = {}; scanned = set()
+     want = list(roots); seen = set(); objs = []; addr_sym = {}; done_src = set(); defined = set(); undef = set(); fails = []; aliases = {}; mwref = {}; defmw = {}; owner_obj = {}
++    absdata = {}; cfree = {}   # data-address func_/lbl_ names -> address; C++ free-function refs -> func_ADDR
+     # Parallel build: the closure walk below stays serial (deterministic link order and duplicate handling);
+     # a pool compiles the units of pending symbols ahead of it. Each unit is built once (futures keyed by unit).
+     pool = UnitPool(JOBS); unit_addr = {}; linked_units = []   # (path, inst) -> address its build was given
+@@ -1188,9 +1203,10 @@
+             if w >> 26 in (2, 3) and (w & 0x3FFFFFF) << 2 == 0x000D6BF0: return False
+         return True
+     def srcs_for(a):
+-        if (a in force_bin or a in bin_fallback) and BIN2ASM: return [(gen_path(a), None)]   # decomp source not layout-faithful
++        if (a in force_bin or a in bin_fallback) and BIN2ASM:   # decomp source not layout-faithful
++            return [(gen_path(a), None)] if in_code(a) else []     # bin2asm reads the SLUS image: no overlay / data
+         srcs = by_addr.get(a, [])
+-        if not srcs and 0x000D0000 <= a < 0x008CEA00 and BIN2ASM: srcs = [(gen_path(a), None)]
++        if not srcs and in_code(a) and BIN2ASM: srcs = [(gen_path(a), None)]
+         return srcs[:1]
+     # 64-bit returns (argmask column 6 'w', src/prof/patches/softfp_abi.md) apply only to callees linked as
+     # translations: a decomp C/C++ callee returns its declared type (a 32-bit int leaves r1 undefined), so the flag is
+@@ -1257,6 +1273,11 @@
+         s = want.pop()
+         if s in seen: continue
+         seen.add(s)
++        md = DATA_NAME_RE.fullmatch(s)
++        if md and not in_code(int(md.group(1), 16)) and not OVL_LO <= int(md.group(1), 16) < OVL_HI:
++            absdata[s] = int(md.group(1), 16); continue
++        mf = CFREE_RE.fullmatch(s)
++        if mf: cfree[s] = mf.group(1); want.append(mf.group(1)); continue
+         a = addr_of(s, names)
+         if a is None and s.startswith('_Z'):     # GCC-mangled member -> MW name -> original address
+             cv = mwmangle.convert(s)
+@@ -1283,6 +1304,13 @@
+                 path, inst = gen_path(a), None; done_src.add((path, inst))
+                 obj, err = unit(path, inst, a).result()
+             if not obj: fails.append((s, os.path.relpath(path, REPO), err)); failed_now = True; continue
++            ph = sorted(x for x in nm(obj, '-u') if PMF_PH_RE.match(x) and not ((lambda cv: cv and cv[0] in names)(mwmangle.convert(x)))) \
++                if inst is not None and BIN2ASM and in_code(a) and (gen_path(a), None) not in done_src else []
++            if ph:
++                fails.append((s, os.path.relpath(path, REPO), f'references {ph[0]} (family placeholder not in the family table) [-> bin2asm fallback]'))
++                path, inst = gen_path(a), None; done_src.add((path, inst))
++                obj, err = unit(path, inst, a).result()
++                if not obj: fails.append((s, os.path.relpath(path, REPO), err)); failed_now = True; continue
+             shadow = data_shadow(obj, names) if not path.startswith(os.path.join(OUT, 'bin2asm')) else []
+             if shadow and BIN2ASM and (inst is not None or ADDR_RE.search(path)) and 0x000D0000 <= a < 0x006FF1E4 \
+                     and (gen_path(a), None) not in done_src:
+@@ -1466,7 +1494,9 @@
+         else:
+             u = f'func_{a:08X}'
+             if u not in defined: cwrap.append((u, x, kind)); addr_sym[a] = u
+-    undef -= set(aliases) | {w[0] for w in wrappers} | {w[0] for w in cwrap}
++    for s, f in cfree.items():
++        if f in defined: aliases[s] = f
++    undef -= set(aliases) | {w[0] for w in wrappers} | {w[0] for w in cwrap} | set(absdata)
+     data = sorted({u for u in undef | defined if re.match(r'^D_[0-9A-F]{8}$', u)})
+     # GCC sized deallocation (C++14): provided by src/platform/dc_cxxrt.c, forwarding to the game's operator delete
+     PROVIDED = {'_ZdlPvj', '_ZdaPvj', '_ZdaPv', '_ZnwjSt11align_val_t'}
+@@ -1486,6 +1516,7 @@
+             if TEXT_LO <= a < TEXT_END and t: f.write(f'_{d} = _{t};\n')   # code address -> the SH-4 function
+             else: f.write(f'_{d} = 0x{d[2:]};\n')
+         for s, t in sorted(aliases.items()): f.write(f'_{s} = _{t};\n')
++        for s, a in sorted(absdata.items()): f.write(f'_{s} = 0x{a:08X};\n')   # data address under a func_/lbl_ name
+     with open(os.path.join(OUT, 'stubs.c'), 'w') as f:
+         f.write('/* generated by tools/gamelink.py: unresolved symbols trap */\n#include <stdio.h>\n#include <arch/arch.h>\n')
+         for g, t, fl in wrappers:

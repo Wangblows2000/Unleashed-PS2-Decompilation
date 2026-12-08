@@ -11,6 +11,7 @@ Targets: 30 FPS (33.3 ms frame), 16 MB RAM / 8 MB VRAM / 2 MB ARAM (stock DC).
 | VRAM | free after init | 5,188,352 B free | same | <= 8 MB used | `UNLEASHED-DC: ... PVR VRAM free` |
 | ARAM | used | 0 (game audio silent) | same | <= 2 MB | AICA stream |
 | CPU | hot functions | not profiled | - | - | SH-4 stream (src/prof) |
+| VU1 | vstress stg174 frame, VU1 + GS->PVR (tests/vu1/vstress.c; 176 KiB TA pool) | 1x 451 ms, terrain only 352 ms, objects 99 ms (2026-12-08, b17 tree) | 1x 181 ms, terrain 84 ms, objects 97 ms (build-vu1/vu1_clip.patch: native library path + clipper, exact) | 33.3 ms | docs/VU1.md "Stress with real content", "Library path"; clipper 47.6 ms of the terrain frame is the next lever; HW? |
 | PVR | TA submission CPU / frame | not measured | - | - | PVR stream |
 | Audio | SH-4 % per stream, underruns | ADX SH-4 decode (tests only) | - | AICA-side | AICA stream |
 | Load | boot to attract-mode | not measured | - | - | GD-ROM stream |

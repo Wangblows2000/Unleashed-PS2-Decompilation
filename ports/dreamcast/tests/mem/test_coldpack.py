@@ -109,6 +109,12 @@ lines = [l.split() for l in open(ef) if not l.startswith('#')]
 check('temp_export', nexp == 3 and lines == [['7', '_f_b'], ['3', '_f_c'], ['3', '_f_d']], str(lines))
 check('temp_export_roundtrip_superset', all(a >= b for a, b in zip(coldpack.read_temp([ef], 4, syms), [0, 7, 0, 3])),
       str(coldpack.read_temp([ef], 4, syms)))
+# a name defined twice (static helper copied into several objects) is ambiguous: not exported, not mapped
+dsyms = syms + [(PAGE * 1 + 8, 16, '_dup'), (PAGE * 3 + 200, 16, '_dup')]
+df = os.path.join(tmp, 'dup.txt'); open(df, 'w').write('4 _dup\n2 _f_a\n')
+check('temp_dup_name_ignored', coldpack.read_temp([df], 4, dsyms) == [2, 0, 0, 0], str(coldpack.read_temp([df], 4, dsyms)))
+dexp = os.path.join(tmp, 'dupexp.txt'); coldpack.export_temp([0, 7, 0, 3], dsyms, dexp)
+check('temp_export_skips_dup', '_dup' not in open(dexp).read(), open(dexp).read())
 if coldpack.shutil.which('7z'):
     blob7, rows7 = coldpack.pack(code * 2 + noise[:3000], 'auto', 2)
     check('auto_7z_roundtrip', coldpack.unpack(blob7) == code * 2 + noise[:3000] and host_ok(blob7, code * 2 + noise[:3000], 'auto')[0])

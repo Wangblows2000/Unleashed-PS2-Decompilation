@@ -12,8 +12,8 @@ RAM the game spends per entry (decomp): func_000D6690 allocates the whole inflat
 32-aligned .svr leaf sizes directly in it, which bounds any package the game builds from it).
 
 Unplanned sizes: build_dc_afs.rebuild with the plugins loaded under PVRTEX_PLAN='' (gates only; leaf cache shared
-with the AFS stage's unplanned tag). Candidates: T8 SVRs (.svr leaves and the SVRs of .nep leaves) of at least
-64x64 (the VQ minimum), not class 'btn', whose VQ form is smaller than the stored form. Greedy over the scopes still
+with the AFS stage's unplanned tag; the palette plan t4_plan.tsv applies). Candidates: T8 SVRs and T4 SVRs baked by
+the palette plan (.svr leaves and the SVRs of .nep leaves) of at least 64x64 (the VQ minimum), not class 'btn', whose VQ form is smaller than the stored form. Greedy over the scopes still
 larger than PS2: best PSNR first, down to the class floor; a SVR is forced everywhere it occurs. The scopes containing
 a forced SVR are rebuilt with the plan for the exact result. Whatever stays larger (PAL4 leaves: ~128 B record /
 stub overhead per leaf, no T8 in the scope) is listed in the report for the lead: per entry the inflated delta, the
@@ -49,11 +49,16 @@ def walk(buf, path=()):
         yield path, name, os.path.splitext(name.lower())[1] or '(none)', sub
 
 def t8_big(b):
+    """(w, h) of a VQ candidate SVR: T8, or T4 baked by the palette plan (t4_plan.py, FORCE_T4BAKE), >= 64x64"""
     try:
         pf, df, w, h, o, ln = PT.pvrtex.svr.header(b)
     except Exception:
         return None
-    return (w, h) if df in (0x6A, 0x6B, 0x6C, 0x6D) and w * h >= 4096 else None
+    if w * h < 4096: return None
+    if df in (0x6A, 0x6B, 0x6C, 0x6D): return w, h
+    if df in (0x66, 0x67, 0x68, 0x69) and PT.pvrtex.FORCE_T4BAKE and hashlib.sha1(b).hexdigest() in PT.pvrtex.FORCE_T4BAKE:
+        return w, h
+    return None
 
 def vq_psnr(notes):
     m = [re.match(r'.*: vq ([\d.]+) dB$', x) for x in notes]
@@ -68,7 +73,7 @@ def forced(kind, b, sha, cache):
     try:
         if kind == '.svr':
             o = pv.svr.header(b)[4]
-            r = pv.native_block(b, PT.VQ, -1.0, o + 16); n, p = o + 16 + len(r[2]), vq_psnr(r[5])
+            r = pv.native_block(b, PT.VQ, -1.0, o + 16, t4_bake=sha in pv.FORCE_T4BAKE); n, p = o + 16 + len(r[2]), vq_psnr(r[5])
         else:
             n = len(pv.leaf_nep(b, PT.VQ, 'fx') or b)
             d = [b[q + hs:q + hs + ds] for q, t, hs, ds, ts in (pv.nep_chunks(b) or [])[:-1] if t == 0] or \

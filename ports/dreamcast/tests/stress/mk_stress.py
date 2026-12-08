@@ -183,12 +183,12 @@ def main(a):
             if mp not in pools:
                 pool = {}
                 for i in [mid] + [j for j in range(mid - 12, mid + 13) if j != mid]:
-                    for pth, d in entry_leaves(f, tab, i):
+                    for pth, d in (entry_leaves(fb, tab_b, i) if conv else entry_leaves(f, tab, i)):
                         if pth.lower().endswith('.svr'): pool.setdefault(pth.rsplit('/', 1)[-1].lower(), d)
                 pools[mp] = pool
                 sm = sno.Sno(open(os.path.join(U, mp), 'rb').read()); models[mp] = sm.nodes(sm.obj())
             tn = (m.get('texture') or '').lower()
-            ti = add_tex(('vmc', mp, tn), tn, pools[mp][tn]) if tn in pools[mp] else -1
+            ti = add_tex(('vmc', mp, tn), tn, conv(pools[mp][tn], tn) if conv else pools[mp][tn]) if tn in pools[mp] else -1   # same converter as the scenes
             nodes = models[mp]; nd = m.get('node', -1)
             skinned = m.get('nmtx', 0) > 0
             W = np.eye(4)

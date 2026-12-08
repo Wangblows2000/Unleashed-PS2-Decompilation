@@ -7,7 +7,8 @@ Checks (exit 1 on any failure):
         window (rect +3 px); each face icon rect now carries its DC colour (A red / B blue / X yellow / Y green) and no
         PS2 symbol hue; each replaced font glyph no longer correlates with a PS2 symbol and does correlate with the DC
         glyph drawn for it.
-  fco : only the listed cells differ, each by exactly the removed digit code; the file re-parses and round-trips.
+  fco : only the listed cells differ, each by exactly the removed codes (the digit of L1/R1, the words of a WORD
+        row); the file re-parses and round-trips.
 Sheets: per texture original | Dreamcast (2x, prompt boxes), per prompt crop pairs, and the edited text cells."""
 import csv, hashlib, os, sys, collections
 import numpy as np
@@ -135,12 +136,15 @@ def check_fco(key, rs, out, mp=None):
             c0 = d0['groups'][int(r['x'])]['cells'][int(r['y'])]; c1 = d1['groups'][int(r['x'])]['cells'][int(r['y'])]
             TEXT.append((fcorender.render_cell(c0['codes'], bx, A0), fcorender.render_cell(c1['codes'], bx, A1)))
     chk(fcofte.write_fco(d1) == out, 'fco round trip ' + key)
-    want = collections.Counter((int(r['x']), int(r['y'])) for r in rs)
+    want = collections.defaultdict(set)              # (group, cell) -> code positions the rows remove
+    for r in rs:
+        w = int(r['w']); want[(int(r['x']), int(r['y']))] |= set(range(w, w + int(r['h']))) if r['ps2'] == 'WORD' else {w + 1}
     for gi, (g0, g1) in enumerate(zip(d0['groups'], d1['groups'])):
         for ci, (c0, c1) in enumerate(zip(g0['cells'], g1['cells'])):
-            k = want.get((gi, ci), 0)
-            chk(len(c0['codes']) - len(c1['codes']) == k, 'fco cell length %s %d/%d' % (key[:10], gi, ci))
-            if k == 0: chk(c0 == c1, 'unlisted fco cell changed %s %d/%d' % (key[:10], gi, ci))
+            dl = want.get((gi, ci), set())
+            chk(c1['codes'] == [x for i, x in enumerate(c0['codes']) if i not in dl],
+                'fco cell codes %s %d/%d (only the listed codes may be removed)' % (key[:10], gi, ci))
+            if not dl: chk(c0 == c1, 'unlisted fco cell changed %s %d/%d' % (key[:10], gi, ci))
 
 def texture_tile(a0, a1, rs, name):
     sc = max(1, min(3, 300 // max(a0.shape[:2])))

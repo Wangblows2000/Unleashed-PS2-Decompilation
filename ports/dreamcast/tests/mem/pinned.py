@@ -32,12 +32,20 @@ The dc_disc reader / adxf worker / sound RPC threads run no game code (no mips_r
 cri_adxf_dc.c, dc_rpc_sound.c, dc_adx.c), so they add no roots.
 Mapping to the link: game_funcs[] (PS2 address -> SH-4 entry) and nm -S of the linked ELF; functions replaced by
 native platform code (src/game/sdk_map.txt dc_*) are not in game_funcs and are resident anyway.
-SH-4 level supplement: every 32-bit literal inside a pinned linked function that is another game function's SH-4
-entry (translated direct calls go through such literals) is added too, to a fixed point.
+SH-4 level supplement: every function a pinned linked function references in its SH-4 code (R_SH_DIR32 relocations
+kept by -Wl,--emit-relocs: translated direct calls and function pointers go through literal-pool words) is added
+too, to a fixed point. An ELF without relocations falls back to scanning every aligned word for a game function's
+entry; with COLD=1 that collides with float constants and instruction pairs (.cold starts at 0x40000000 = 2.0f).
 
-usage: pinned.py ELF OUT.txt [--report OUT.tsv] [--hot HOT.txt]   (run from ports/dreamcast; ELF = build-snap/unleashed.elf)
+usage: pinned.py ELF OUT.txt [--report OUT.tsv] [--hot HOT.txt] [--cache FILE] [--verify]
+  (run from ports/dreamcast; ELF = build-snap/unleashed.elf)
+--cache FILE: the link-independent PS2 closure (~80 s) is stored in / loaded from FILE, keyed by this script, the
+  inventory, the original binary and the set of linked PS2 functions; the link mapping then takes a few seconds.
+--verify: OUT is the list the link's cold.ld used. Every function the link's own analysis pins must lie outside
+  .cold; if one is in .cold, OUT is rewritten with the link's set and the exit status is 3 (regenerate cold.ld,
+  relink once: the set depends only on the objects). OUT is left untouched when the link is consistent.
 """
-import os, struct, subprocess, sys, time
+import bisect, hashlib, os, pickle, struct, subprocess, sys, time
 T0 = time.time()
 def log(m): print('pinned[%5.0fs]: %s' % (time.time() - T0, m), file=sys.stderr, flush=True)
 from collections import defaultdict, deque
@@ -462,16 +470,40 @@ def elf_info(elf):
     return syms, ps2map, rd
 
 # ---------------------------------------------------------------- main
-def main():
-    a = sys.argv[1:]
-    rep = hotf = None
-    if '--report' in a:
-        i = a.index('--report'); rep = a[i + 1]; del a[i:i + 2]
-    if '--hot' in a:
-        i = a.index('--hot'); hotf = a[i + 1]; del a[i:i + 2]
-    elf, out = a
+COLD_LO, COLD_HI = 0x40000000, 0x80000000    # .cold VMA (src/mem/dc_cold.c)
+
+def elf_relocs(elf):
+    """sorted (r_offset, target) of the R_SH_DIR32 relocations kept by --emit-relocs (target = symbol + addend), or
+    None when the ELF has no relocation sections"""
+    d = open(elf, 'rb').read()
+    shoff, = struct.unpack_from('<I', d, 0x20); shentsize, shnum = struct.unpack_from('<HH', d, 0x2E)
+    sh = [struct.unpack_from('<10I', d, shoff + i * shentsize) for i in range(shnum)]
+    rela = [x for x in sh if x[1] == 4 and x[5]]                # SHT_RELA with entries
+    if not rela: return None
+    out = []; vals = {}
+    for x in rela:
+        if x[6] not in vals:                                     # sh_link: its symbol table -> st_value per index
+            st = sh[x[6]]
+            vals[x[6]] = [v for (_, v, _, _, _, _) in struct.iter_unpack('<IIIBBH', d[st[4]:st[4] + st[5]])]
+        val = vals[x[6]]
+        for o, info, add in struct.iter_unpack('<IIi', d[x[4]:x[4] + x[5]]):
+            if info & 0xFF == 1: out.append((o, (val[info >> 8] + add) & 0xFFFFFFFF))   # R_SH_DIR32
+    out.sort()
+    return out
+
+def cache_key(ps2map):
+    """inputs of ps2_closure: this script, the inventory, the original binary, the linked PS2 function starts"""
+    h = hashlib.sha256()
+    h.update(open(os.path.abspath(__file__), 'rb').read())
+    h.update(open(os.path.join(REPO, 'analysis', 'functions', 'inventory.tsv'), 'rb').read())
+    h.update(ORIG)
+    h.update(struct.pack('<%dI' % len(ps2map), *sorted(ps2map)))
+    return h.hexdigest()
+
+def ps2_closure(ps2map):
+    """the link-independent part: closure over the ORIGINAL MIPS code (inventory functions + every linked PS2
+    function start) -> pinned PS2 addresses and the report facts. ~80 s; cached by --cache"""
     funcs = load_funcs()
-    syms, ps2map, rd = elf_info(elf)
     # function starts: inventory + every linked game function (bin2asm functions the inventory missed)
     starts = sorted(set(funcs) | {p for p in ps2map if BASE <= p < TEXT_HI})
     nextof = {x: (starts[k + 1] if k + 1 < len(starts) else TEXT_HI) for k, x in enumerate(starts)}
@@ -700,6 +732,40 @@ def main():
             while x is not None and len(c) < 12: c.append('%08X' % x); x = parent.get(x)
             return ' <- '.join(c)
         log('         %d calling functions; shallowest: %s' % (len(sites), chain(min(sites, key=lambda y: len(chain(y))))))
+    return {'pinned': dict(pinned), 'roots': {k: set(v) for k, v in roots.items()}, 'masked_funcs': dict(masked_funcs),
+            'unresolved_reg': list(unresolved_reg), 'regwrap': {k: set(v) for k, v in regwrap.items()},
+            'unres_sites': {k: set(v) for k, v in unres_sites.items()}, 'nsumm': len(summ), 'nvt': nvt,
+            'summ_kind': {m: skind(summ.get(m)) for m in masked_funcs},
+            'fname': {x: funcs[x][1] for x in set(roots) | set(masked_funcs) | set(regwrap) if x in funcs}}
+
+
+def main():
+    a = sys.argv[1:]
+    rep = hotf = cache = None; verify = '--verify' in a
+    if verify: a.remove('--verify')
+    if '--cache' in a:
+        i = a.index('--cache'); cache = a[i + 1]; del a[i:i + 2]
+    if '--report' in a:
+        i = a.index('--report'); rep = a[i + 1]; del a[i:i + 2]
+    if '--hot' in a:
+        i = a.index('--hot'); hotf = a[i + 1]; del a[i:i + 2]
+    elf, out = a
+    syms, ps2map, rd = elf_info(elf)
+    R = None
+    key = cache_key(ps2map)
+    if cache and os.path.exists(cache):
+        try:
+            with open(cache, 'rb') as fc: C = pickle.load(fc)
+            if C.get('key') == key: R = C; log('PS2 closure from %s' % cache)
+        except Exception as e: log('cache %s unreadable (%s): recomputing' % (cache, e))
+    if R is None:
+        R = ps2_closure(ps2map)
+        R['key'] = key
+        if cache:
+            with open(cache + '.tmp', 'wb') as fc: pickle.dump(R, fc)
+            os.replace(cache + '.tmp', cache)
+    pinned, roots, masked_funcs, unresolved_reg = R['pinned'], R['roots'], R['masked_funcs'], R['unresolved_reg']
+    regwrap, unres_sites, fname, summ_kind = R['regwrap'], R['unres_sites'], R['fname'], R['summ_kind']
     # link mapping
     entry_of = {}
     for p2, sh in ps2map.items(): entry_of[p2] = sh
@@ -708,23 +774,61 @@ def main():
     lp = {}                                        # SH entry -> reason
     for p2, why in pinned.items():
         if p2 in entry_of: lp[entry_of[p2]] = why
-    # SH-4 literal supplement (fixed point)
+    # --wrap (Makefile GAME_WRAPS): game_funcs maps the PS2 address to the platform's __wrap_X, which calls the
+    # translated original through __real_X = X. X is no game_funcs entry, so neither the mapping nor the literal
+    # supplement below reaches it: pin X with its wrapper (its PS2 callees are already in the closure).
+    byname = {v[0]: k for k, v in syms.items() if isinstance(k, int) and isinstance(v, tuple)}
+    nwrap = 0
+    for e in list(lp):
+        nm = syms[e][0]
+        if nm.startswith('___wrap_') and '_' + nm[len('___wrap_'):] in byname:
+            r = byname['_' + nm[len('___wrap_'):]]
+            if r not in lp: lp[r] = 'wrapped'; nwrap += 1
+    if nwrap: log('wrapped originals of pinned __wrap_ functions: %d' % nwrap)
+    # SH-4 supplement (fixed point): functions a pinned function references in its SH-4 code (translated direct
+    # calls and function pointers go through literal-pool words). With relocations in the ELF (link with
+    # -Wl,--emit-relocs) these are exactly the R_SH_DIR32 targets that are function starts. Without them the old
+    # scan takes every aligned word that equals a game function's entry; with COLD=1 that collides with float
+    # constants and instruction pairs (.cold at 0x40000000 = 2.0f..), so its set changes from link to link.
+    rel = elf_relocs(elf)
+    fstart_sh = {k for k, v in syms.items() if isinstance(k, int) and isinstance(v, tuple)}
     work = list(lp); nsup = 0
-    while work:
-        e = work.pop()
-        nm, sz = syms[e]
-        b = rd(e, (sz + 3) & ~3) or b''
-        for k in range(0, len(b) - 3, 4):
-            x = struct.unpack_from('<I', b, k)[0]
-            if x in shset and x not in lp: lp[x] = 'literal'; work.append(x); nsup += 1
+    if rel is not None:
+        roff = [o for o, _ in rel]
+        while work:
+            e = work.pop()
+            nm, sz = syms[e]
+            for k in range(bisect.bisect_left(roff, e), bisect.bisect_left(roff, e + sz)):
+                x = rel[k][1]
+                if (x in shset or COLD_LO <= x < COLD_HI) and x in fstart_sh and x not in lp:
+                    lp[x] = 'literal'; work.append(x); nsup += 1
+    else:
+        log('WARNING: %s has no relocations (link with -Wl,--emit-relocs): word scan, link-dependent' % elf)
+        while work:
+            e = work.pop()
+            nm, sz = syms[e]
+            b = rd(e, (sz + 3) & ~3) or b''
+            for k in range(0, len(b) - 3, 4):
+                x = struct.unpack_from('<I', b, k)[0]
+                if x in shset and x not in lp: lp[x] = 'literal'; work.append(x); nsup += 1
     total = sum(syms[e][1] for e in lp)
     by = defaultdict(lambda: [0, 0])
     for e, why in lp.items(): by[why][0] += 1; by[why][1] += syms[e][1]
-    with open(out, 'w') as fo:
-        for e in sorted(lp, key=lambda e: syms[e][0]): fo.write(syms[e][0] + '\n')
+    cold = sorted((e for e in lp if COLD_LO <= e < COLD_HI), key=lambda e: syms[e][0])
+    if verify:
+        # the link's own set against the list its cold.ld used (OUT): every function it needs resident must be
+        # outside .cold. A miss rewrites OUT with the link's set (exit 3: regenerate cold.ld and relink once; the set
+        # depends only on the objects, so the second link converges). Otherwise OUT is left untouched.
+        if cold:
+            print('pinned: STALE %s: %d functions that must stay resident are in .cold (%d bytes):' %
+                  (out, len(cold), sum(syms[e][1] for e in cold)))
+            for e in cold[:24]: print('  %s %08x %s' % (syms[e][0], e, lp[e]))
+    if not verify or cold:
+        with open(out, 'w') as fo:
+            for e in sorted(lp, key=lambda e: syms[e][0]): fo.write(syms[e][0] + '\n')
     nlinked_roots = sum(1 for r in roots if r in entry_of)
     print('pinned: roots %d (%d linked), masked functions %d, mask summaries %d, vtables %d' %
-          (len(roots), nlinked_roots, len(masked_funcs), len(summ), nvt))
+          (len(roots), nlinked_roots, len(masked_funcs), R['nsumm'], R['nvt']))
     print('pinned: PS2 closure %d functions, linked %d (+%d by SH-4 literals), %d bytes -> %s' %
           (len(pinned), len(lp), nsup, total, out))
     for why, (c, b) in sorted(by.items()): print('  %-8s %5d functions %9d bytes' % (why, c, b))
@@ -737,18 +841,22 @@ def main():
     if rep:
         with open(rep, 'w') as fo:
             fo.write('# roots\n')
-            for r in sorted(roots): fo.write('root\t%08X\t%s\t%s\t%s\n' % (r, ','.join(sorted(roots[r])), funcs[r][1], syms[entry_of[r]][0] if r in entry_of else '-'))
+            for r in sorted(roots): fo.write('root\t%08X\t%s\t%s\t%s\n' % (r, ','.join(sorted(roots[r])), fname.get(r, '?'), syms[entry_of[r]][0] if r in entry_of else '-'))
             fo.write('# masked functions (instructions that may run masked)\n')
-            for m in sorted(masked_funcs): fo.write('masked\t%08X\t%d\t%s\t%s\n' % (m, masked_funcs[m], skind(summ.get(m)), funcs[m][1]))
+            for m in sorted(masked_funcs): fo.write('masked\t%08X\t%d\t%s\t%s\n' % (m, masked_funcs[m], summ_kind[m], fname.get(m, '?')))
             fo.write('# unresolved registration sites\n')
             for x in unresolved_reg: fo.write('unreg\t%08X+%X\t%s\t%s\n' % x)
             fo.write('# registration wrappers (function, handler argument, kind)\n')
             for w in sorted(regwrap):
-                for n, cls in sorted(regwrap[w]): fo.write('regwrap\t%08X\targ%d\t%s\t%s\n' % (w, n, cls, funcs[w][1]))
+                for n, cls in sorted(regwrap[w]): fo.write('regwrap\t%08X\targ%d\t%s\t%s\n' % (w, n, cls, fname.get(w, '?')))
             fo.write('# pinned functions with unresolved indirect calls (kind key)\n')
             for x in sorted(unres_sites): fo.write('unind\t%08X\t%s\t%s\n' % (x, pinned.get(x), ' '.join('%s:%s' % (k, hex(v) if isinstance(v, int) else v) for k, v in sorted(unres_sites[x], key=str))))
             fo.write('# pinned linked functions\n')
             for e in sorted(lp, key=lambda e: syms[e][0]): fo.write('pin\t%s\t%d\t%s\n' % (syms[e][0], syms[e][1], lp[e]))
+    if verify:
+        if cold: return 3
+        print('pinned: verify OK: all %d functions resident (%s used by the link)' % (len(lp), out))
+    return 0
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

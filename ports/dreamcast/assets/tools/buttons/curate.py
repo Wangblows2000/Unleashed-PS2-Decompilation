@@ -12,7 +12,7 @@ Review decisions (contact sheets build-buttons/probe/crops_*.png, survey/tex_she
 - every font-atlas glyph that matches a PS2 symbol, and every baked white symbol in a non-atlas texture (mono_*),
   if listed in MONO_TEX by texture name.
 - text: L1 / R1 in .fco cells -> L / R (digit code removed). L2/R2/L3/R3/SELECT have no stock DC pad equivalent:
-  reported, not edited."""
+  reported, not edited (the game's pad layer tables use none of them). 'left analog stick' -> 'analog stick' (WORD_DEL)."""
 import csv, hashlib, os, sys, collections
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -29,7 +29,25 @@ CRACK_LAYOUT = {(7, 6): 'circle', (71, 6): 'cross', (7, 71): 'triangle', (71, 71
 MONO_TEX = {'cp_ps2_qte00'}                               # baked white outline legend (QTE)
 # reviewed single decisions (original sha1 -> rows): the white PS2 left-stick cap marked "L" in the main-menu
 # rotate-stick legend (ui_key_04, entry 4776); the gate ring around it and the unmarked frames are kept
-EXTRA = {'00d9bdfd7b3df75a7b1421fe9104e0b8b46b0899': [dict(kind='glyph', x=41, y=7, w=18, h=18, ps2='LSTICK', dc='STICK', style='mono')]}
+# the PS2 D-pad (four separate dark keys, as ui_key_01) left of the 'Select' legend in the options key sheet
+# ui_option_key02 (entries 4719 EU / 4720 US): not pixel-identical to the ui_key_01 reference, so the survey's exact
+# search missed it; found by audit_afs.py (shape match, distance 5.9) on the DC AFS. The two white outline D-pads
+# after it are the Wii / GC variants (kept, like ui_key_02/03).
+EXTRA = {'00d9bdfd7b3df75a7b1421fe9104e0b8b46b0899': [dict(kind='glyph', x=41, y=7, w=18, h=18, ps2='LSTICK', dc='STICK', style='mono')],
+         'a9bd3a414e873cf379de1539180c86ad47a5d253': [dict(kind='tex', x=10, y=104, w=21, h=21, ps2='DPAD', dc='DPAD', style='icon')]}
+# DualShock wording: 'left analog stick' -> 'analog stick' (the DC pad has one analogue stick). Found by reading
+# every original .fco with audit_afs.py's letter references (all 3,395 tables; English only: the other languages are
+# not stored in the DC AFS, see Open issues): (fco sha1, group, cell, code position of 'left', codes removed =
+# 'left' + the following space codes, path)
+WORD_DEL = [
+    ('33bd25d49320a179877cb64a1444041f0bcb992c', 0, 1, 0, 6, '4680_sonic_start_timetable_stage075.one/start_sonic_boss.one.d/boss_ps2.one.d/boss_ps2_text.fco'),
+    ('33bd25d49320a179877cb64a1444041f0bcb992c', 0, 1, 40, 6, '4680_sonic_start_timetable_stage075.one/start_sonic_boss.one.d/boss_ps2.one.d/boss_ps2_text.fco'),
+    ('33bd25d49320a179877cb64a1444041f0bcb992c', 0, 1, 82, 6, '4680_sonic_start_timetable_stage075.one/start_sonic_boss.one.d/boss_ps2.one.d/boss_ps2_text.fco'),
+    ('ed76fb2bea8a5abda76b3fb14d62808146d3b2ed', 7, 0, 12, 7, '4686_stg031.one/stg031.one.d/stg031_converse.one.d/Chip_Talk_stg031_Sheet1.fco'),
+    ('694088b1f001f48c3b00137d16b6e58045f18587', 91, 0, 13, 7, '4689_stg111.one/stg111.one.d/stg111_converse.one.d/Chip_Talk_stg111_Sheet1.fco'),
+    ('36e77eba0f5144af96a3df71ce3d54c33dec138f', 12, 2, 13, 7, '4706_stg175.one/stg175.one.d/stg175_converse.one.d/Chip_Talk_stg175_Sheet1.fco'),
+    ('36e77eba0f5144af96a3df71ce3d54c33dec138f', 14, 0, 13, 7, '4706_stg175.one/stg175.one.d/stg175_converse.one.d/Chip_Talk_stg175_Sheet1.fco'),
+]
 DC = {'circle': 'B', 'cross': 'A', 'square': 'X', 'triangle': 'Y', 'L1': 'L', 'R1': 'R', 'START': 'START',
       'DPAD': 'DPAD', 'LSTICK': 'STICK'}
 
@@ -151,6 +169,8 @@ def main():
             if (sha, c['group'], c['cell'], pos) in seen: continue
             seen.add((sha, c['group'], c['cell'], pos))
             add(kind='text', key=sha, x=c['group'], y=c['cell'], w=pos, ps2=k, dc=k[0], path=c['fco'])
+    for sha, g, c, pos, k, path in WORD_DEL:
+        add(kind='text', key=sha, x=g, y=c, w=pos, h=k, ps2='WORD', dc='left', path=path)
     with open(os.path.join(HERE, 'prompts.csv'), 'w', newline='') as f:
         w = csv.DictWriter(f, fieldnames=['kind', 'key', 'x', 'y', 'w', 'h', 'ps2', 'dc', 'style', 'path'])
         w.writeheader(); w.writerows(rows)

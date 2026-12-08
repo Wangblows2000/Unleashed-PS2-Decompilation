@@ -12,8 +12,11 @@ uint16_t ta_chunk[TA_NLISTS][TA_NCHUNKS];
 uint32_t *ta_wp[TA_NLISTS], *ta_we[TA_NLISTS];
 uint32_t ta_cnt[TA_NLISTS];
 uint32_t ta_used, ta_peak;
+uint32_t ta_nfree;
+static uint16_t ta_freec[TA_NCHUNKS];
 uint32_t ta_ovf;
 int ta_mode = TA_SUBMIT_DMA;
+int ta_is_open;
 ta_frame_stats_t ta_last, ta_cur;
 
 static const pvr_list_t list_id[TA_NLISTS] = { PVR_LIST_OP_POLY, PVR_LIST_PT_POLY, PVR_LIST_TR_POLY };
@@ -23,7 +26,7 @@ static void pool_reset(void) {
     memset(ta_cnt, 0, sizeof ta_cnt);
     for (int l = 0; l < TA_NLISTS; l++) ta_wp[l] = ta_we[l] = NULL;
     if (ta_used > ta_peak) ta_peak = ta_used;
-    ta_used = 0;
+    ta_used = 0; ta_nfree = 0;
 }
 void ta_init(void) {
     dc_dma_init();
@@ -31,8 +34,10 @@ void ta_init(void) {
     ta_ovf = 0;
 }
 uint32_t *ta_grow(int l) {
-    if (ta_used >= TA_NCHUNKS) return NULL;
-    uint32_t c = ta_used++;
+    uint32_t c;
+    if (ta_nfree) c = ta_freec[--ta_nfree];
+    else if (ta_used < TA_NCHUNKS) c = ta_used++;
+    else return NULL;
     ta_chunk[l][ta_cnt[l] >> TA_CHUNK_SHIFT] = (uint16_t)c;     /* ta_cnt[l] is a multiple of TA_CHUNK here */
     uint32_t *p = (uint32_t *)(ta_pool + (c << (TA_CHUNK_SHIFT + 5)));
     ta_wp[l] = p; ta_we[l] = p + 8 * TA_CHUNK;
@@ -71,29 +76,56 @@ static void send_range(int l, uint32_t s, uint32_t e) {
     }
 }
 
-void ta_scene(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride, const ta_seg_t *seg, int nseg) {
-    uint64_t t0 = timer_ns_gettime64();
+static uint64_t open_t0, open_t1;
+static uint32_t open_b0;
+void ta_open(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride) {
+    open_t0 = timer_ns_gettime64(); open_b0 = ta_cur.bytes;
     pvr_wait_ready();                       /* previous scene's TA data handed to the renderer */
-    uint64_t t1 = timer_ns_gettime64();
+    open_t1 = timer_ns_gettime64();
     if (rtt) pvr_scene_begin_rtt(rtt, rw, rh, stride); else pvr_scene_begin();
-    for (int l = 0; l < TA_NLISTS; l++) {
-        pvr_list_begin(list_id[l]);
-        uint32_t rs = 0, re = 0; int open = 0;
-        for (int i = 0; i < nseg; i++) {
-            uint32_t s = seg[i].s[l], e = seg[i].e[l];
-            if (e <= s) continue;
-            if (open && s == re) { re = e; continue; }     /* adjacent: one transfer */
-            if (open) send_range(l, rs, re);
-            rs = s; re = e; open = 1;
-        }
+    ta_is_open = 1;
+}
+uint32_t ta_send_list(int l, const ta_seg_t *seg, int nseg, int keep_open) {
+    uint64_t t0 = timer_ns_gettime64();
+    uint32_t b0 = ta_cur.bytes;
+    ta_cur.lbytes[l] -= b0;
+    pvr_list_begin(list_id[l]);             /* same list still open: continues it (store queues locked again) */
+    uint32_t rs = 0, re = 0; int open = 0;
+    for (int i = 0; i < nseg; i++) {
+        uint32_t s = seg[i].s[l], e = seg[i].e[l];
+        if (e <= s) continue;
+        if (open && s == re) { re = e; continue; }     /* adjacent: one transfer */
         if (open) send_range(l, rs, re);
-        ta_sync();
-        pvr_list_finish();                  /* blank header if empty + end-of-list */
+        rs = s; re = e; open = 1;
     }
+    if (open) send_range(l, rs, re);
+    ta_sync();
+    if (keep_open) sq_unlock();             /* list left open: no end-of-list; pvr_list_begin locks again */
+    else pvr_list_finish();                 /* blank header if empty + end-of-list */
+    if (keep_open) ta_cur.submit_ns += timer_ns_gettime64() - t0;   /* outside ta_open..ta_close timing */
+    ta_cur.lbytes[l] += ta_cur.bytes;
+    return ta_cur.bytes - b0;
+}
+void ta_close(void) {
     { dc_dma_ticket t = dc_dma_last(DC_DMA_PVR); if (t) dc_dma_wait(DC_DMA_PVR, t); }   /* texture uploads of this scene */
     pvr_scene_finish();
+    ta_is_open = 0;
     uint64_t t2 = timer_ns_gettime64();
-    ta_cur.wait_ns += t1 - t0; ta_cur.submit_ns += t2 - t1; ta_cur.scene_ns += t2 - t0; ta_cur.scenes++;
+    ta_cur.wait_ns += open_t1 - open_t0; ta_cur.submit_ns += t2 - open_t1; ta_cur.scene_ns += t2 - open_t0; ta_cur.scenes++;
+    if (ta_cur.bytes - open_b0 > ta_cur.scene_peak) ta_cur.scene_peak = ta_cur.bytes - open_b0;
+}
+void ta_scene(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride, const ta_seg_t *seg, int nseg) {
+    ta_open(rtt, rw, rh, stride);
+    for (int l = 0; l < TA_NLISTS; l++) ta_send_list(l, seg, nseg, 0);
+    ta_close();
+}
+void ta_release(int l) {
+    if (ta_wp[l]) {
+        uint32_t incur = (uint32_t)(ta_wp[l] - (ta_we[l] - 8 * TA_CHUNK)) >> 3;   /* entries in the current chunk */
+        uint32_t nch = (ta_cnt[l] - incur) / TA_CHUNK + 1;
+        for (uint32_t k = 0; k < nch; k++) ta_freec[ta_nfree++] = ta_chunk[l][k];
+    }
+    ta_cnt[l] = 0; ta_wp[l] = ta_we[l] = NULL;
 }
 
 void ta_frame_end(void) {

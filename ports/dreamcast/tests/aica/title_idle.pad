@@ -1,0 +1,129 @@
+# Title idle path (MOVIES=0 dummy movies, b18 run build-aica/run_title_mv3): boot -> AUTO_LOAD dialogs -> MAttract
+# (SEGA logo dummy, then the opening movie M0_01: START skips it) -> MTitle with TITLE.ADX + TITLE_FX.ADX -> no input:
+# the idle timeout returns to MAttract (BGM fade id 0x3C, TITLE.ADX closed) -> opening movie dummy again, START skips
+# it -> MTitle again (TITLE.ADX restarts). The title BGM loop seam is checked by tests/aica/title_bgm.pad.
+# MTitle state 3 = menu loop: idle counter (+0x80, +1 per update, never reset by input) > 34.5 x (+0x84 =
+# 60/D_008709A8 updates per second, func_002167B0/func_00216890) -> MAttract (func_002C1FC0(mgr, 0x3C): 60-frame
+# fade). The limit counts game updates, so in emulated time it scales with the port's frame rate (b18: TITLE.ADX go
+# -> close 54 s, title entry -> mode 12 after 3611 fields).
+#   FLYCAST_FULLMMU=1 python3 tools/input/run_script.py tests/aica/title_idle.pad <GDI> --ram32 --out build-aica/run_idle
+#     --wall 3000 --png-every 600 --opt reicast_device_port1_slot1=None
+# Do not leave the second attract running: ~20 s into the opening-movie dummy the original code makes a computed call
+# to 0x00351C90 (from func_00356A00 CConverse_SqDispatch), not linked in b18 -> reset -> the reboot faults.
+# FLYCAST_FULLMMU=1: COLD builds (b15+) need real TLB misses (Makefile `make run`); without it the PS2 data window
+# reads as zeros ("psmem path[0] (null)") and boot dies in a null computed call.
+# --opt reicast_device_port1_slot1=None: no VMU, as tools/run_flycast.sh boots (the harness frontend attaches a blank
+# VMU by default, which gives a "create new system data?" -> slot-select loop instead of the no-card dialog).
+# Buttons are Dreamcast names: the game's prompts read "(A) Accept" = DC A (CROSS alias, src/platform/dc_rpc_pad.c).
+set timeout 3600
+expect_absent "HEAP EXHAUSTED"
+expect_absent "psmem: static TLB map failed"
+expect_absent /^GAME: MISSING/
+expect_absent /^GAME: computed call to PS2 code .* not linked/
+wait_serial "psmem: mapped" 1800
+mark boot: waiting for MAttract
+wait_mode attract 9000
+wait_mode autoload 5400
+# AUTO_LOAD without a VMU (b15): "No memory card (PS2) inserted ... continue without saving?", two buttons (left =
+# Yes, highlighted by default), "(A) Accept"; no-input boot: on screen by field 2400 (absent at 2100).
+mark autoload: waiting for the no-memory-card dialog
+wait 1950
+png nocard_dialog
+press LEFT
+wait 20
+png nocard_yes
+press A
+wait 60
+png nocard_after_a
+press_until A mode attract|title every 30 timeout 1800
+mark attract2: after AUTO_LOAD (SEGA logo movie next), no input for 12 s
+png after_autoload
+wait 30
+png a2_01
+wait 30
+png a2_02
+wait 30
+png a2_03
+wait 30
+png a2_04
+wait 30
+png a2_05
+wait 30
+png a2_06
+wait 30
+png a2_07
+wait 30
+png a2_08
+wait 30
+png a2_09
+wait 30
+png a2_10
+wait 30
+png a2_11
+wait 30
+png a2_12
+wait 30
+png a2_13
+wait 30
+png a2_14
+wait 30
+png a2_15
+wait 30
+png a2_16
+wait 30
+png a2_17
+wait 30
+png a2_18
+wait 30
+png a2_19
+wait 30
+png a2_20
+wait 30
+png a2_21
+wait 30
+png a2_22
+wait 30
+png a2_23
+wait 30
+png a2_24
+press_until START mode title every 60 timeout 9000
+mark title: entered (MTitle state 0 starts TITLE.ADX + TITLE_FX.ADX)
+png title_enter
+# MTitle states 0-2 take ~3 s (sound archive 0x1273 load), state 3 = press-start loop with the 34.5 s (2070 updates if D_008709A8 = 1)
+# idle timeout -> MAttract + BGM fade (id 0x3C). (The MTitle object is on the PS2 heap, which wait_mem cannot read.)
+wait 900
+png title_15s
+wait 900
+png title_30s
+wait_mode attract 4800
+mark attract3: idle timeout (BGM fade 0x3C); START after 6 s must skip the movie
+wait 30
+png a3_01
+wait 30
+png a3_02
+wait 30
+png a3_03
+wait 30
+png a3_04
+wait 30
+png a3_05
+wait 30
+png a3_06
+wait 30
+png a3_07
+wait 30
+png a3_08
+wait 30
+png a3_09
+wait 30
+png a3_10
+wait 30
+png a3_11
+wait 30
+png a3_12
+press_until START mode title every 60 timeout 1800
+mark title2: entered again (TITLE.ADX restart)
+png title2_enter
+wait 900
+png title2_15s
+end

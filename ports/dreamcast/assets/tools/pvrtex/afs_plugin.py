@@ -38,8 +38,10 @@ def plan_shas(path=PLAN):
     if not path or not os.path.exists(path): return frozenset()
     return frozenset(l.split('\t', 1)[0] for l in open(path).read().splitlines()[1:] if l)
 pvrtex.FORCE_VQ = plan_shas()
+T4PLAN = os.environ.get('PVRTEX_T4PLAN', os.path.join(OUT, 't4_plan.tsv'))
+pvrtex.FORCE_T4BAKE = plan_shas(T4PLAN)   # t4_plan.py: T4 textures baked (palette RAM overflow of their stage)
 
-ASSETS = os.path.normpath(os.path.join(HERE, '..', '..'))
+ASSETS = os.environ.get('PVRTEX_ASSETS', os.path.normpath(os.path.join(HERE, '..', '..')))   # assets/ (manifest, buttons)
 BTN_MAP = os.path.join(ASSETS, 'converted', 'buttons', 'map.csv')
 
 def btn_shas():
@@ -78,5 +80,5 @@ def conv_nep(b, name):
 
 _classes()   # once, in build_dc_afs's main process (the worker processes are forked after the plugin is loaded)
 _TAG = hashlib.sha1(repr((sorted(pvrtex.VQ_GATE.items()), pvrtex.CLASS_VERSION, sorted(btn_shas()),
-                          sorted(pvrtex.FORCE_VQ))).encode() + b'pvn1-v1').hexdigest()[:8]
+                          sorted(pvrtex.FORCE_VQ), sorted(pvrtex.FORCE_T4BAKE))).encode() + b'pvn1-v1').hexdigest()[:8]
 CONVERTERS = {'.svr': ('pvn1-svr-' + _TAG, conv_svr), '.nep': ('pvn1-nep2-' + _TAG, conv_nep)}   # nep2: chunks rewritten

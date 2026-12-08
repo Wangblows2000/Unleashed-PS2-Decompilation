@@ -42,16 +42,20 @@ argmask.txt re-translates every asm unit (~60 s) but recompiles only units whose
   12. weak/COMDAT linkage merged same-named inline helpers across decomp TUs (8 different inline `inst()` singletons:
       0xD8640 wrote its mode id 0xC into TMainTask root[0] 0x877148 -> task walk 0xE48A0 ran through low memory)
       -> DECOMP_FLAGS += -fno-weak (66 multiply-defined weak symbols become TU-local).
-  CURRENT (2026-12-08 15:30): b17 committed (ca0e9517). Boot (COLD=1, FULLMMU, RAM32, no VMU, tests/aica/title_bgm.pad;
-  serial build-snap/serial_b17_title.txt, PNGs build-snap/b17_png/): 12,228 fields, no fault. The no-VMU caution dialog
-  renders clean Yes/No and Dreamcast wording (T4 swizzle fix + vmutext). The MAttract strtod hang is fixed (argmask
-  whole-function 64-bit scans). Attract then stops at "MOVIE MISS PS2_MOV/MOVIE1/SEGALOGO.M1V" (dev GDI has no movies):
-  AICA agent builds same-duration dummy M1Vs for MOVIES=0 (make_gdi overlay), then the title BGM check.
-  b18 building: fret refresh (ret_abi), mwret stack-arg guard, layout_check, per-thread EIE (dc_ps2kernel.c; fixes the
-  IMASK FATAL and an unmasked-DI atomicity hole). Open: dist 1.78 MB over (DMA partial DCC1), VU1 clipper fallback
-  (333 of 451 ms/frame in the stg174 real-asset stress; VU1 agent), mid-frame TA flushes and PT->OP (PVR agent),
-  game-code frame profile (SH-4 agent, src/prof PROF=1), float-semantics audit (ABI agent, ABI_AUDIT section 17),
-  button-prompt coverage audit (VMU agent).
+  CURRENT (2026-12-08 19:30): b19 committed. Boots (COLD=1, FULLMMU, RAM32, no VMU, dummy movies): title_idle.pad
+  passes title idle -> SEGALOGO/Sonic Team attract -> title again; title_bgm.pad: caution dialog (Dreamcast legend) ->
+  Start Game -> SELECT FILE (3 slots "NO DATA"). No FAULT / computed-call / exit-halt lines (serial build-snap/
+  serial_b19_*.txt). b19 contents: dummy movies (MOVIES=0 overlay), PMF member-thunk discovery (0x351C90 not-linked
+  crash), exit_halt (no dcload: halt, no warm re-entry), partial DCC1 by temperature (COLDPACK, src/mem/cold_temp.txt,
+  +2.04 MB dist margin), pinned gate (PINCHECK; relink once on exit 3), t4_plan (bake 1,765 T4 textures), PT->OP
+  (FL_AMIN), TA list streaming, VU1 exact clipper + per-vertex cuts (stress 451 -> 175 ms), -ffp-contract=off /
+  -fno-math-errno for mips2c (fpsem), xl_link, eeinline, buttons audit on the AFS, FIFO emulator slots.
+  b20 queued: mips2c bzero rule (tools/mips2c.py, in tree, not yet built).
+  Open: title "PRESS START" and SELECT FILE thumbnail texture garbage (PVR), t4_plan button-class map
+  (tests/pvr/test_t4_plan.py, PVR agent), white Sonic after flush, PVR memory drain; VU1 asm clipper / pass fusion;
+  title/attract game-code profile (SH-4); ANON demand heap + 16 MiB plan (DMA); overlay link (ABI); movie quad UVs,
+  A/V sync (AICA); VMS / LCD icon, 91/92-block boundary (VMU); tests/audit/test_audit.py patch-state rows for
+  integrated patches (12 rows; ABI agent).
   b15-b16: mips2c f0 delay-slot fix (AUTO_LOAD), VU1 phase 2 direct TA.
   b13/b14: VU1 native kernels, GS-PVR present on every DISPFB write (first visible frame), ADC fast path, argmask
   soundness. b12: stack-arg ABI fixes.

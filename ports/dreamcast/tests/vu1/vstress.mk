@@ -5,7 +5,9 @@
 #   PVRTEX_OUT=$PWD/$(B)/pvrtex python3 -B tests/vu1/vstress_data.py build-pvr/afs/pvn_zlib.AFS \
 #       $(B)/s174_tex.bin $(B)/s174_bnd.bin $(B)/s174.json          (any AFS with PVN1 leaves)
 #   . ./env.sh && tools/memguard.sh 2000 make -f tests/vu1/vstress.mk -j2      (needs build-vu1/sh4/O2: tests/vu1/sh4.mk)
-#   PNGF=12 tests/stress/run.sh $(B)/vstress.elf build-vu1/run_vs              (flycast, one PNG per phase)
+#   OUT=build-vu1/run_vs RAM32=1 FLYCAST_FULLMMU=0 WALL=800 TMO=900 tools/run_flycast.sh $(B)/vstress.elf 8000 'STRESS: done'
+#       (flycast through the FIFO emulator-slot harness; tests/stress/run.sh gives one PNG per phase but takes no slot)
+#   SRC=<dir>: dc_vu1*.c from a work-in-progress copy of src/platform (headers there first)
 # Objects are compiled like the game's (plain KOS_CFLAGS, as the game Makefile's build/obj rule): src/pvr, src/dma,
 # src/platform/dc_vu1.c + dc_vu1_native.c + dc_vu1_native_sh4.c, the O2 translated microcode (build-vu1/sh4/O2),
 # tests/vu1/vmc.c.  vstress_p.elf: -DDC_VU1_PROF on dc_vu1.c / dc_vu1_native.c / vstress.c (VU1 time split; timer
@@ -14,6 +16,7 @@
 #   OV = object dir suffix for an XFLAGS variant (V=_big OV=_big XFLAGS=-DTA_POOL_ENTRIES=65536: no mid-frame flushes)
 HERE := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 ROOT ?= $(abspath $(HERE)/../..)
+SRC ?= $(ROOT)/src/platform
 B    ?= $(ROOT)/build-vu1/stress
 VB   := $(ROOT)/build-vu1/sh4/O2
 GEN  := $(foreach i,00 01 02 03 04 05 06 07,$(VB)/vu1_gen_$(i).o) $(VB)/vu1_gen_tab.o
@@ -21,7 +24,7 @@ XFLAGS ?=
 V ?=
 QF ?=
 OV ?=
-CF := $(KOS_CFLAGS) -Wall -I$(ROOT)/src -I$(ROOT)/src/pvr -I$(ROOT)/src/platform -I$(HERE) $(XFLAGS)
+CF := $(KOS_CFLAGS) -Wall -I$(SRC) -I$(ROOT)/src -I$(ROOT)/src/pvr -I$(ROOT)/src/platform -I$(HERE) -I$(ROOT)/tests/vu1 $(XFLAGS)
 O := $(B)/obj$(OV)
 all: $(B)/vstress$(V).elf $(B)/vstress$(V)_p.elf
 $(O)/pvr_%.o: $(ROOT)/src/pvr/%.c
@@ -30,13 +33,13 @@ $(O)/pvr_%.o: $(ROOT)/src/pvr/%.c
 $(O)/dma.o: $(ROOT)/src/dma/dc_dma.c
 	@mkdir -p $(O)
 	kos-cc $(CF) -MMD -c $< -o $@
-$(O)/%.o: $(ROOT)/src/platform/%.c
+$(O)/%.o: $(SRC)/%.c
 	@mkdir -p $(O)
 	kos-cc $(CF) -MMD -c $< -o $@
-$(O)/%_p.o: $(ROOT)/src/platform/%.c
+$(O)/%_p.o: $(SRC)/%.c
 	@mkdir -p $(O)
 	kos-cc $(CF) -DDC_VU1_PROF -MMD -c $< -o $@
-$(O)/vmc.o: $(HERE)/vmc.c
+$(O)/vmc.o: $(ROOT)/tests/vu1/vmc.c
 	@mkdir -p $(O)
 	kos-cc $(CF) -MMD -c $< -o $@
 $(O)/vstress$(V).o: $(HERE)/vstress.c $(HERE)/vstress.mk

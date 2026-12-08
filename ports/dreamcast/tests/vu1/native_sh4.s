@@ -429,10 +429,13 @@
 	VU1N_P2 _vu1n_p2f_S1, 0, 0, 1, 1
 ! ---- pass 3 (lit programs): colour = clamp(C * max(L * (n, 1), 0)), RGBAQ = FTOI0.
 ! int vu1n_p3_<v>(vu1n_p3_t *a): a = { K3, normals (in + 16, 48 B / vertex; skinned: rec N, 32 B, unnormalised:
-! normalised here as the program's skin pass), out (RGBAQ of vertex 0, 48 B / vertex), n }.
+! normalised here as the program's skin pass), out (RGBAQ of vertex 0, 48 B / vertex), n, a3 }.
 ! K3: 0 2^-12, 1 cap rgb (VF18.y), 2 cap a (VF18.z), 3 FMIN, 4 MAXF, 5-20 L lane-major, 21-36 C lane-major.
 ! fr0-3 l, fr4-6 n, fr7-8 temporaries, fr9 0, fr10 cap rgb, fr11 cap a; r1 K cursor, r2 count, r5 K3, r6 n, r7 out.
-.macro VU1N_P3 name, itofn, skin
+! k3 variants (kc_build's kc.k3: L lane 3 = (+-0, +-0, +-0, 1), C lane 3 = (+-0, +-0, +-0, normal or 0), C3 rgb normal
+! or 0; every lit batch of the game): l3 = 1 for any finite n, so C3 * l3 = C3 and the alpha lane is the constant a3
+! (its FTOI0, r4): l lane 3, four multiplies and the alpha lane are not computed; the same values as the general variant.
+.macro VU1N_P3 name, itofn, skin, k3
 	.text
 	.align 5
 	.global \name
@@ -441,6 +444,9 @@
 	mov.l	@(4,r4),r6
 	mov.l	@(8,r4),r7
 	mov.l	@(12,r4),r2
+.if \k3
+	mov.l	@(16,r4),r4
+.endif
 	mov	r5,r1
 	add	#4,r1
 	fmov.s	@r1+,fr10
@@ -497,6 +503,47 @@
 	float	fpul,fr6
 	fmul	fr7,fr6
 .endif
+  .if \k3
+  .irp c, fr0, fr1, fr2
+	fmov.s	@r1+,\c
+	fmul	fr4,\c
+	fmov.s	@r1+,fr7
+	fmul	fr5,fr7
+	fadd	fr7,\c
+	fmov.s	@r1+,fr7
+	fmul	fr6,fr7
+	fadd	fr7,\c
+	fmov.s	@r1+,fr7
+	fadd	fr7,\c
+	fcmp/gt	fr9,\c
+	bt	1f
+	fmov	fr9,\c
+1:
+  .endr
+	add	#16,r1
+  .irp j, 0, 4, 8
+	fmov.s	@r1+,fr7
+	fmul	fr0,fr7
+	fmov.s	@r1+,fr8
+	fmul	fr1,fr8
+	fadd	fr8,fr7
+	fmov.s	@r1+,fr8
+	fmul	fr2,fr8
+	fadd	fr8,fr7
+	fmov.s	@r1+,fr8
+	fadd	fr8,fr7
+	fcmp/gt	fr7,fr10
+	bt	2f
+	fmov	fr10,fr7
+2:	fcmp/gt	fr9,fr7
+	bt	3f
+	fmov	fr9,fr7
+3:	ftrc	fr7,fpul
+	sts	fpul,r0
+	mov.l	r0,@(\j,r7)
+  .endr
+	mov.l	r4,@(12,r7)
+  .else
   .irp c, fr0, fr1, fr2, fr3
 	fmov.s	@r1+,\c
 	fmul	fr4,\c
@@ -541,6 +588,7 @@
 	sts	fpul,r0
 	mov.l	r0,@(\j,r7)
   .endr
+  .endif
 	add	#48,r7
 	dt	r2
 	bt	.Ldone\@
@@ -550,9 +598,12 @@
 	rts
 	mov	#0,r0
 .endm
-	VU1N_P3 _vu1n_p3_L,  0, 0
-	VU1N_P3 _vu1n_p3_LI, 1, 0
-	VU1N_P3 _vu1n_p3_S,  0, 1
+	VU1N_P3 _vu1n_p3_L,  0, 0, 0
+	VU1N_P3 _vu1n_p3_LI, 1, 0, 0
+	VU1N_P3 _vu1n_p3_S,  0, 1, 0
+	VU1N_P3 _vu1n_p3k_L,  0, 0, 1
+	VU1N_P3 _vu1n_p3k_LI, 1, 0, 1
+	VU1N_P3 _vu1n_p3k_S,  0, 1, 1
 ! ---- pass 4 (direct TA path, dc_vu1_ta.h): GIF packet vertices -> TA vertex entries, in the caller's FPSCR.
 ! uint32_t vu1n_ta_<m>(dc_vu1_ta_t *k, const uint32_t *w, uint32_t i, uint32_t n): w = words of vertex i (>= 2); runs
 ! the strip rules from vertex i while the pool chunk has room for 3 entries; returns the first vertex not done (n when

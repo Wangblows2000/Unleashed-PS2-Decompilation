@@ -12,7 +12,11 @@
  * recomputed with the game's own total-free walker func_000D5360 and the high-water mark is kept.
  *
  * Output (serial, from a 5 s dump thread): "COVN <hits> / <patched>", "COV <seq> <addr> ..." (new hits, 8 per line),
- * "HEAPP <id> <name> size <bytes> used <now> peak <max> allocs <n> fails <n> maxreq <bytes>". */
+ * "HEAPP <id> <name> size <bytes> used <now> peak <max> allocs <n> fails <n> maxreq <bytes>".
+ *
+ * COV_REARM_MS (optional): once that many ms after boot, every function hit so far is patched again (IRQs off for the
+ * loop) and the hit list restarts: "COVREARM <ms> <n>", then COV lines from sequence 1 again. The hits after it are
+ * the functions executed in the later phase (title / gameplay loop), not only the first-ever executions. */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -119,9 +123,35 @@ void dc_mem_dump(void) {
     mutex_unlock(&dump_mtx);
 }
 
+#ifdef COV_REARM_MS
+static void cov_rearm(void) {
+    const uint32_t n = dc_cov_tab[1], *e = &dc_cov_tab[2];
+    uint32_t k = 0;
+    mutex_lock(&dump_mtx);
+    int o = irq_disable();
+    cov_hits = 0; cov_dumped = 0;
+    for (uint32_t i = 0; i < n; i++)
+        if (cov_seq[i]) {
+            cov_seq[i] = 0; k++;
+            *(volatile uint16_t *)(uintptr_t)e[i * 2] = 0xC300u | COV_TRAP;
+            icache_sync_range(e[i * 2] & ~31u, 32);
+        }
+    irq_restore(o);
+    printf("COVREARM %lu %lu\n", (unsigned long)timer_ms_gettime64(), (unsigned long)k);
+    mutex_unlock(&dump_mtx);
+}
+#endif
+
 static void *dump_thread(void *a) {
     (void)a;
-    for (;;) { thd_sleep(5000); dc_mem_dump(); }
+    for (;;) {
+        thd_sleep(5000);
+#ifdef COV_REARM_MS
+        static int rearmed;
+        if (!rearmed && timer_ms_gettime64() >= (COV_REARM_MS)) { dc_mem_dump(); cov_rearm(); rearmed = 1; }
+#endif
+        dc_mem_dump();
+    }
     return NULL;
 }
 

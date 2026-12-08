@@ -92,7 +92,9 @@ for u in units:
     for v, r in (('A', ra), ('B', rb)):
         h = hashlib.md5(r.encode()).hexdigest(); put(os.path.join(out, 'src', h + '.cpp'), r)
         build.append(f'{v} {u} {h} {",".join(n for _, n, _ in da)}')
-    def plist(params): return [x.strip().split()[0] for x in params.split(',')] if params.strip() != 'void' else []
+    # type of each parameter; top-level qualifiers dropped (b18's stack-argument guard declares t0-t3 `volatile u32`:
+    # not part of the function type, the run wrappers declare the plain types)
+    def plist(params): return [[w for w in x.split() if w not in ('volatile', 'const')][0] for x in params.split(',')] if params.strip() != 'void' else []
     for (rt, n, pa), (_, _, pb) in zip(da, db):
         fns.append((u, n, rt, plist(pa), plist(pb)))
 

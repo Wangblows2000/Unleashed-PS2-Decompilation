@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Validate a GDI built by make_gdi.py against the disc data directory it was built from.
 
-usage: validate_gdi.py GDI_DIR DATA_DIR [--exclude REL]... [--full] [--cap BYTES]
+usage: validate_gdi.py GDI_DIR DATA_DIR [--exclude REL]... [--overlay DIR]... [--full] [--cap BYTES]
 Checks: .gdi track table (3 tracks, LBAs/types as make_gdi.py writes them), track files present with whole
 sectors, total image <= cap (default 1 GiB dev cap; distributable: --cap 700000000), IP.BIN 'SEGA SEGAKATANA'
 header and the track-3 start FAD in its track table, ISO9660 PVD + terminator, every directory record inside the
 track and the volume, no two file extents overlapping, every file of DATA_DIR (minus --exclude subtrees) present
 in the track-3 file system with identical size and identical content: first and last 64 KiB by default (wrong extent, truncated or
-partial copy), whole files with --full. 1ST_READ.BIN is compared in full against GDI_DIR/1ST_READ.BIN when make_gdi.py left it there.
+partial copy), whole files with --full. --overlay DIR (repeatable): the trees make_gdi.py --overlay merged; their files
+are expected on the disc as well (and count as known files). 1ST_READ.BIN is compared in full against GDI_DIR/1ST_READ.BIN when make_gdi.py left it there.
 Reports the used extent (data actually on the disc) separately from the nominal track size ('end' layout pads
 track 3 to the whole high-density area). Exit status 1 on any failure."""
 import hashlib, os, struct, sys
@@ -91,12 +92,16 @@ def main(a):
         if full or sz <= 2 * K: return [(0, sz)]
         return [(0, K), (sz - K, K)]
     checked = nbytes = 0
-    for dp, dn, fns in os.walk(data_dir):
-        rd = os.path.relpath(dp, data_dir).replace(os.sep, '/')
-        dn[:] = [d for d in dn if (d if rd == '.' else rd + '/' + d).upper() not in excludes]
+    roots = [(data_dir, excludes)] + [(a[i + 1], set()) for i, x in enumerate(a) if x == '--overlay']   # make_gdi.py --overlay
+    expect = set()
+    for root, exc in roots:
+      for dp, dn, fns in os.walk(root):
+        rd = os.path.relpath(dp, root).replace(os.sep, '/')
+        dn[:] = [d for d in dn if (d if rd == '.' else rd + '/' + d).upper() not in exc]
         for fn in fns:
-            p = os.path.join(dp, fn); rel = os.path.relpath(p, data_dir).replace(os.sep, '/').upper()
-            if rel in excludes: continue
+            p = os.path.join(dp, fn); rel = os.path.relpath(p, root).replace(os.sep, '/').upper()
+            if rel in exc: continue
+            expect.add(rel)
             if rel not in files: fail(f'{rel} not on disc')
             ext, fsz = files[rel]; sz = os.path.getsize(p)
             if fsz != sz: fail(f'{rel} size {fsz} on disc != {sz}')
@@ -107,8 +112,7 @@ def main(a):
     if os.path.exists(boot):
         ext, fsz = files['1ST_READ.BIN']
         if fsz != os.path.getsize(boot) or same(boot, ext, fsz, [(0, fsz)]) is not None: fail('1ST_READ.BIN differs from GDI_DIR/1ST_READ.BIN')
-    extra = set(files) - {'1ST_READ.BIN'} - {os.path.relpath(os.path.join(dp, f), data_dir).replace(os.sep, '/').upper()
-                                               for dp, _, fs in os.walk(data_dir) for f in fs}
+    extra = set(files) - {'1ST_READ.BIN'} - expect
     if extra: fail(f'{len(extra)} files on disc not in DATA_DIR, e.g. {sorted(extra)[0]}')
     print(f'validate_gdi: OK {checked} data files ({nbytes / 1e6:.1f} MB, {"full" if full else "sampled"} compare) + 1ST_READ.BIN '
           f'({files["1ST_READ.BIN"][1]} bytes); used {used} sectors = {used * SEC / 1e6:.1f} MB; '

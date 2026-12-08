@@ -15,9 +15,14 @@ SRCS   += src/dma/dc_dma.c   # dc_disc: GD-ROM DMA straight into PS2-mapped memo
 SRCS   += $(if $(FPUDETECT),src/fpu/dc_fpu_ee.c)   # dev: EE float-semantics trap detector (docs/ABI_AUDIT.md)
 SRCS   += $(wildcard src/aica/*.c)   # AICA audio (docs/AICA.md)
 SRCS   += src/movie/m1v_dec.c src/movie/dc_movie.c src/movie/dc_mwsfd.c   # CRI Sofdec replacement (docs/MOVIE.md; sdk_map.txt MWSFD block)
+# PROF=1 (dev only): SH-4 sampling profiler, src/prof/dc_prof.c (TMU1 interrupt, started by a constructor; prints a
+#   PROF window to serial every PROF_PERIOD ms, or every PROF_FRAMES rendered frames when set; host side
+#   tools/prof/symbolize.py, docs/SH4_PERF.md). Optional PROF_HZ (default 997). Not for release.
+PROF   ?= 0
+SRCS   += $(if $(filter 1,$(PROF)),src/prof/dc_prof.c)
 # RELEASE=1 (make dist): -DDC_RELEASE compiles out main.c's self-tests and boot diagnostics; the showcase is not linked.
 RELEASE ?= 0
-SRCS   := $(filter-out $(if $(filter 1,$(RELEASE)),src/showcase.c),$(SRCS))
+SRCS   := $(filter-out $(if $(filter 1,$(RELEASE)),src/showcase.c src/platform/dc_adx.c src/prof/dc_prof.c),$(SRCS))   # dc_adx: showcase-only player (256 KiB bss)
 OBJS    = $(patsubst src/%.c,build/obj/%.o,$(SRCS)) build/aica/sndfi_gen.o
 KOS_CFLAGS += -Isrc -Wall $(if $(filter 1,$(DIAG)),-DDC_DIAG=1) $(if $(WATCH),-DDC_WATCH_ADDR=$(WATCH)u) $(if $(DBGRING),-DDC_DBGRING) $(if $(SQCHECK),-DDC_SQCHECK) $(if $(WDDUMP),-DDC_WD_DUMP=$(WDDUMP)u) $(if $(PAD),-DDC_PAD -DDC_PAD_STR='"$(PAD)"') $(if $(FPUDETECT),-DDC_FPU_DETECT) $(if $(filter 1,$(RELEASE)),-DDC_RELEASE) $(if $(DEVHEAP),-DDC_DEVHEAP) $(if $(ADXFTRACE),-DDC_ADXF_TRACE)
 
@@ -33,7 +38,7 @@ TRACE  ?= 1
 ARGSP  ?= sel
 export MIPS2C_TRACE = $(TRACE)
 export MIPS2C_ARGSP = $(ARGSP)
-CONFIG_VARS = DIAG=$(DIAG) WATCH=$(WATCH) DBGRING=$(DBGRING) SQCHECK=$(SQCHECK) WDDUMP=$(WDDUMP) PAD=$(PAD) ASM_C=$(ASM_C) FPUDETECT=$(FPUDETECT) TRACE=$(TRACE) ARGSP=$(ARGSP) DEVHEAP=$(DEVHEAP) RELEASE=$(RELEASE) ADXFTRACE=$(ADXFTRACE) COLD=$(COLD) VU1PROF=$(VU1PROF)
+CONFIG_VARS = DIAG=$(DIAG) WATCH=$(WATCH) DBGRING=$(DBGRING) SQCHECK=$(SQCHECK) WDDUMP=$(WDDUMP) PAD=$(PAD) ASM_C=$(ASM_C) FPUDETECT=$(FPUDETECT) TRACE=$(TRACE) ARGSP=$(ARGSP) DEVHEAP=$(DEVHEAP) RELEASE=$(RELEASE) ADXFTRACE=$(ADXFTRACE) COLD=$(COLD) VU1PROF=$(VU1PROF) GSDISP=$(GSDISP) PROF=$(PROF) PROF_HZ=$(PROF_HZ) PROF_PERIOD=$(PROF_PERIOD) PROF_FRAMES=$(PROF_FRAMES)
 ifneq ($(MAKECMDGOALS),dist)   # make dist: only its inner make (release variables) writes the stamps
 $(shell mkdir -p build; echo '$(CONFIG_VARS)' | cmp -s - build/config.stamp || echo '$(CONFIG_VARS)' > build/config.stamp)
 endif
@@ -45,12 +50,15 @@ all: $(TARGET)
 # (assets/tools/integration_afs_full.patch). An upload without a record is logged as PVRTEX MISS (build-coverage bug).
 # PVRTEX=0 (development): the runtime converter is compiled in again and converts such uploads (docs/PVR.md).
 PVRTEX ?= 1
-build/obj/pvr/%.o: KOS_CFLAGS += -Isrc/pvr -Isrc/platform $(if $(filter 1,$(PVRTEX)),,-DGS_PVR_DEV_CONVERT)
+# GSDISP=N (dev): src/pvr/gs_pvr.c display log ("GS-DISP:" lines: DISPFB/DISPLAY values and render targets of the
+#   first N DISPFB writes); off by default (serial volume, docs/SH4_PERF.md)
+build/obj/pvr/%.o: KOS_CFLAGS += -Isrc/pvr -Isrc/platform $(if $(filter 1,$(PVRTEX)),,-DGS_PVR_DEV_CONVERT) $(if $(GSDISP),-DDC_GSDISP_LOG=$(GSDISP))
 
 build/obj/platform/dc_vu1.o build/obj/platform/dc_vu1_native.o build/obj/platform/dc_mips_rt.o: KOS_CFLAGS += $(if $(filter 1,$(VU1PROF)),-DDC_VU1_PROF)
 build/obj/%.o: src/%.c build/config.stamp
 	@mkdir -p $(dir $@)
 	kos-cc $(KOS_CFLAGS) -MMD -c $< -o $@
+build/obj/prof/dc_prof.o: KOS_CFLAGS += -O2 -DDC_PROF_AUTO $(if $(PROF_HZ),-DDC_PROF_HZ=$(PROF_HZ)) $(if $(PROF_PERIOD),-DDC_PROF_PERIOD=$(PROF_PERIOD)) $(if $(PROF_FRAMES),-DDC_PROF_FRAMES=$(PROF_FRAMES))
 
 # AICA audio (src/aica, docs/AICA.md): Sega SNDF driver SNDFI.IRX translated ahead of time to C (IOP side of the
 # game's SNDF/SFSV/libsd RPCs). Generated code: no strict aliasing (MIPS register file in memory), warnings off.
@@ -133,15 +141,39 @@ build/obj/vu1/%.o: build/vu1/gen/%.c src/platform/dc_vu1_rt.h src/platform/dc_vu
 # tests/mem/covreport.py --hot) and the never-paged set (src/mem/pinned.txt, tests/mem/pinned.py: interrupt
 # handlers, code that may run with interrupts masked) are linked at VMA 0x40000000 (.cold) and paged from COLD.BIN
 # by src/mem/dc_cold.c.
+# COLD.BIN = .cold as 64 KiB pages + page table (src/mem/tools/coldpack.py 'DCC1', read by src/mem/dc_cold.c;
+# docs/MEMORY_FIT.md section 12). A DEFLATE page saves disc space and costs an inflate on every page-in; a stored
+# page is read straight into the frame (plain speed). COLD_SAVING (bytes, K/M = 10^3/10^6): compress the pages
+# paged in least, by the page-ins per cold function measured in game boots (COLD_TEMP, coldpack.py --temp-export),
+# until COLD_SAVING is saved; the rest stay stored. Empty: every page that shrinks. COLDPACK=0: the plain image.
+COLDPACK ?= 1
+COLD_SAVING ?= 3.5M
+COLD_TEMP ?= src/mem/cold_temp.txt
+COLDPACK_ARGS = $(if $(filter 0,$(COLDPACK)),--raw,$(if $(COLD_SAVING),--target-saving $(COLD_SAVING) $(addprefix --temp ,$(wildcard $(COLD_TEMP)))))
 ifeq ($(COLD),1)
-build/cold.ld: build/game/objs.list src/mem/hot.txt src/mem/pinned.txt tests/mem/coldsplit.py
-	python3 tests/mem/coldsplit.py build/game/objs.list src/mem/hot.txt $@ --objdir build/obj/vu1 --pinned src/mem/pinned.txt
+# Pinned set (never paged, tests/mem/pinned.py, docs/MEMORY_FIT.md section 8) from the current link, never a stale
+# list. build/pinned.txt starts as a copy of src/mem/pinned.txt. After every link, PINCHECK runs the link's own
+# analysis (PS2 closure cached in build/pinned_ps2.pkl: ~8 s unless pinned.py, the inventory or the linked function
+# set changed, then ~60 s). If a function that must stay resident landed in .cold, it rewrites build/pinned.txt
+# with the link's set (exit 3) and the recipe regenerates cold.ld and relinks once. The set depends only on the
+# objects, so the second link converges; a second miss fails the build and removes the ELF.
+build/pinned.txt: | src/mem/pinned.txt
+	cp src/mem/pinned.txt $@
+COLDSPLIT = python3 tests/mem/coldsplit.py build/game/objs.list src/mem/hot.txt build/cold.ld --objdir build/obj/vu1 --pinned build/pinned.txt
+PINCHECK  = python3 tests/mem/pinned.py $@ build/pinned.txt --cache build/pinned_ps2.pkl --report build/pinned.tsv --verify
+build/cold.ld: build/game/objs.list src/mem/hot.txt build/pinned.txt tests/mem/coldsplit.py
+	$(COLDSPLIT)
 COLD_LD  = build/cold.ld
 COLD_LDF = KOS_LDFLAGS="$(subst $(KOS_BASE)/utils/ldscripts/shlelf.xc,$(abspath build/cold.ld),$(KOS_LDFLAGS))"
 endif
+# COLD=1 keeps the relocations in the ELF (--emit-relocs; not in 1ST_READ.BIN or COLD.BIN): PINCHECK follows the SH-4
+# references of pinned functions through them (a word scan would match float constants in the .cold range)
+EMIT_RELOCS = -Wl,--emit-relocs
+GAME_LINK = $(COLD_LDF) kos-c++ -o $@ $(OBJS) $(VU1_OBJS) $(VU0_OBJS) @build/game/objs.list build/game/stubs.o build/game/fnptr.o build/game/wide_ind.o build/game/syms.ld $(foreach w,$(GAME_WRAPS),-Wl,--wrap=$(w)) $(if $(filter 1,$(COLD)),$(EMIT_RELOCS))
 $(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) build/game/objs.list build/game/stubs.o build/config.stamp $(COLD_LD)   # GAME_WRAPS
-	$(COLD_LDF) kos-c++ -o $@ $(OBJS) $(VU1_OBJS) $(VU0_OBJS) @build/game/objs.list build/game/stubs.o build/game/fnptr.o build/game/wide_ind.o build/game/syms.ld $(foreach w,$(GAME_WRAPS),-Wl,--wrap=$(w))
-	$(if $(filter 1,$(COLD)),sh-elf-objcopy -O binary -j .cold $@ $(DISC)/COLD.BIN,rm -f $(DISC)/COLD.BIN)
+	$(GAME_LINK)
+	$(if $(filter 1,$(COLD)),$(PINCHECK) || { [ $$? = 3 ] && $(COLDSPLIT) && $(GAME_LINK) && $(PINCHECK); } || { rm -f $@; false; })
+	$(if $(filter 1,$(COLD)),python3 src/mem/tools/coldpack.py $@ $(DISC)/COLD.BIN $(COLDPACK_ARGS),rm -f $(DISC)/COLD.BIN)
 
 clean:
 	rm -rf build
@@ -229,9 +261,14 @@ AFS_FLAGS ?= --jobs 2 --encoder 7z --leaf-share 65536
 # pvrtex plugin (part of its cache tag); PVRTEX_OUT/ram_plan.txt reports what stays larger (PAL4 leaf overhead). Texture
 # plugins only (the AICA SE-bank plugin keeps every size); unplanned leaves use their own cache tag (warm VQ cache:
 # 177-235 s with 2 jobs, measured).
-$(ST)/ramplan: $(ST)/extract $(ST)/buttons $(ST)/vmutext $(BTN)/afs_plugin.py $(VMT)/afs_plugin.py $(A)/tools/build_dc_afs.py $(A)/tools/pvrtex/ram_plan.py $(PVRTEX_DEPS)
+# t4_plan.py: palette RAM plan (4-bit textures of a stage whose distinct CLUTs exceed the palette budget are baked to
+# direct colour / VQ at build time; afs_plugin.py reads $(PVRTEX_OUT)/t4_plan.tsv). Runs before ram_plan and the AFS stage.
+$(ST)/t4plan: $(ST)/extract $(A)/tools/pvrtex/t4_plan.py $(PVRTEX_DEPS)
+	@mkdir -p $(ST)
+	PVRTEX_OUT=$(PVRTEX_OUT) $(PY) $(A)/tools/pvrtex/t4_plan.py $(A) $(PVRTEX_OUT)/t4_plan.tsv && touch $@
+$(ST)/ramplan: $(ST)/extract $(ST)/t4plan $(ST)/buttons $(ST)/vmutext $(BTN)/afs_plugin.py $(VMT)/afs_plugin.py $(A)/tools/build_dc_afs.py $(A)/tools/pvrtex/ram_plan.py $(PVRTEX_DEPS)
 	PVRTEX_OUT=$(PVRTEX_OUT) $(PY) $(A)/tools/pvrtex/ram_plan.py $(A) --jobs 2 --plugin $(A)/tools/pvrtex/afs_plugin.py --plugin $(VMT)/afs_plugin.py --plugin $(BTN)/afs_plugin.py && touch $@
-$(ST)/afs: $(ST)/extract $(ST)/buttons $(ST)/vmutext $(ST)/aica $(ST)/ramplan $(BTN)/afs_plugin.py $(VMT)/afs_plugin.py $(A)/tools/build_dc_afs.py $(PVRTEX_DEPS) src/aica/tools/afs_plugin_aica.py
+$(ST)/afs: $(ST)/extract $(ST)/t4plan $(ST)/buttons $(ST)/vmutext $(ST)/aica $(ST)/ramplan $(BTN)/afs_plugin.py $(VMT)/afs_plugin.py $(A)/tools/build_dc_afs.py $(PVRTEX_DEPS) src/aica/tools/afs_plugin_aica.py
 	@mkdir -p $(DISC)
 	PVRTEX_OUT=$(PVRTEX_OUT) $(PY) $(A)/tools/build_dc_afs.py $(A) $(DISC)/ONEPS2.AFS $(AFS_FLAGS) $(AFS_PLUGINS) && touch $@
 # AICA build-time audio conversion (no runtime decode): SE banks -> converted/aica/se (packed into ONEPS2.AFS by
@@ -264,13 +301,21 @@ $(DISC)/ICONS/ICON.ICO: $(GAME)/PS2ROOT/ICONS/ICON.ICO
 	cp $< $@
 # MOVIES=1 only for the final build (after gameplay is confirmed at target frame rate). Development GDIs omit
 # PS2_MOV/ (user directive 2026-12-06); if the game crashes without them, stage dummy movie files instead.
+# MOVIES=0: the real PS2_MOV/ is excluded and dummy movies take its place (without them MAttract's SEGA logo
+# fails, DCMV_ERROR, and the attract never reaches the title): one video-only M1V per SFD with the real
+# conversion's frame rate and playback length (max of video and audio), dark picture + position bar, 58 files,
+# 4,201 s, 6.9 MB; written outside $(DISC) (whose PS2_MOV/ holds the real files) and merged by make_gdi --overlay.
 MOVIES ?= 0
+MOVIE_DUMMY = $(A)/converted/movie_dummy
+$(ST)/movie_dummy: $(A)/tools/make_dummy_movies.py $(A)/sfd_inventory.csv
+	@mkdir -p $(ST)
+	$(PY) $(A)/tools/make_dummy_movies.py $(GAME) $(A) $(MOVIE_DUMMY) && touch $@
 ifeq ($(MOVIES),1)
 ASSET_DEPS = $(ST)/afs $(ST)/audio $(ST)/movies $(ST)/movie_audio $(DISC)/PSDATA.BIN $(DISC)/ICONS/ICON.ICO
 GDI_EXCL   =
 else
-ASSET_DEPS = $(ST)/afs $(ST)/audio $(DISC)/PSDATA.BIN $(DISC)/ICONS/ICON.ICO
-GDI_EXCL   = --exclude PS2_MOV
+ASSET_DEPS = $(ST)/afs $(ST)/audio $(ST)/movie_dummy $(DISC)/PSDATA.BIN $(DISC)/ICONS/ICON.ICO
+GDI_EXCL   = --exclude PS2_MOV --overlay $(MOVIE_DUMMY)/disc
 endif
 assets: $(ASSET_DEPS)
 

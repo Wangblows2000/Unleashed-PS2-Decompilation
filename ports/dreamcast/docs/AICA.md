@@ -235,3 +235,55 @@ strtod 0x67EB10-0x680138, soft-double fp-bit 0x6886C8-0x6891E0), 110 s+ of emula
 **Audio.** No `AICA-ADXT: ... request` line (title never reached; `AICA-ADXT wd: starts 0`), `AICA-SE wd: keyon 6`.
 SEs: 8.96, 11.72 (logos, mono), 14.38, 24.51, 34.40, 47.27 (dialog, mono, peak ~20k), 42.20 and 49.88 s (1.52 s, stereo,
 L/R corr -0.32 / -0.58: dialog accept); silent 51.4 .. 165.6 s = the hang. Title BGM still unverified in-game.
+
+## Dummy movies + title BGM in-game (b17/b18, 2026-12-08, EMULATOR)
+**Blocker.** b17 got past the strtod hang and AUTO_LOAD, then MAttract logged `MOVIE MISS PS2_MOV/MOVIE1/SEGALOGO.M1V`
+(MOVIES=0 GDIs exclude PS2_MOV/), the shim set DCMV_ERROR and the attract stayed black for 9000 fields.
+**Stage** (`build-aica/dummy_movies.patch`: `assets/tools/make_dummy_movies.py`, `tools/make_gdi.py` +
+`tools/validate_gdi.py --overlay DIR`, Makefile `$(ST)/movie_dummy`, MOVIES=0 only). For each SFD of
+`sfd_inventory.csv`: one video-only `PS2_MOV/{MOVIE1,MOVIE2}/<NAME>.M1V`, MPEG-1 320x176 GOP 30 no B (as
+convert_movies.py), rate from the SFD sequence header (29.97 / 30), pictures = max(SFD video pictures, ceil(ADX audio
+s x fps)) because the player ends at PLAYEND = video done and audio done. Dark blue-grey picture + an 8-line bottom bar
+whose length is the position (a frozen bar = hang). ffmpeg rawvideo pipe, bitexact, single thread: deterministic;
+cache = `dummy_movies.csv` (SFD size/mtime, version, output size), cached rerun 0.09 s. 58 files, 4,201.2 s (the
+inventory's 4,194.3 s is the video length; 7 s more from audio tails), 6,884,643 B. Output in
+`assets/converted/movie_dummy/disc/`, merged by `make_gdi.py --overlay` (a file in both trees is an error), so
+`converted/disc/PS2_MOV/` (real M1V + AST for MOVIES=1) is untouched. b18 dev GDI with overlay: 320 files,
+1,033,823,904 B, validate OK. No AST: the player logs `MOVIE MISS ....AST` and runs on the SH-4 timer (clock source 2).
+**Runs** (`FLYCAST_FULLMMU=1`, no VMU, private GDIs; `tests/aica/title_bgm.pad`, `tests/aica/title_idle.pad`):
+run_title_mv1 (b17), run_title_mv (b18), run_title_mv3 (b18, idle path), run_title_mv4 (b18, Start Game, PASS).
+- SEGA logo dummy plays its length: `ADXF T 53097 open SEGALOGO.M1V`, bar visible in a2_03..a2_10 (8 PNGs, 30-field
+  steps = 3.9-4.0 s; file 117 pictures = 3.90 s), then the game's Sonic Team logo, then M0_01 (opening, 363 s dummy)
+  at T 70.3 s. START (every 60 fields) skips it: TITLE request T 72.48 s, mode 9 at field 4435 (b17) / 4438 (b18).
+- Title: TITLE.ADX + TITLE_FX.ADX request paused T 72.48/72.55 s, go 76.80/76.86 s (sound archive 0x1273 loaded),
+  TITLE_FX end 82.68 s (5.81 s; file 5.75 s). Menu (Start Game / Options) on screen between +15 s and +30 s.
+- Idle timeout (run 3): mode 12 at field 8049 (title entry + 3611 fields); TITLE.ADX closed T 130.78 s after a
+  1.5 s fade (func_002C1FC0(mgr, 0x3C)); the limit is 34.5 s of game updates, ~56 s emulated at b18's ~39 frames/s.
+  Second attract plays the M0_01 dummy (a3_07..a3_12), START skips it after 5.4 s, MTitle again at field 8472 and
+  TITLE.ADX restarts (request 139.93 s, go 143.02 s, key-on 144.75 s; 52.6 s until the next timeout fade).
+- START at title + 15 s (state 3, menu not drawn yet) does nothing: the trigger MTitle polls (func_00365270(mgr, 0, 1))
+  comes from the menu UI. Whether the PS2 intro is skippable there is not verified.
+- Start Game (run 4): START at title + ~31 s -> mode 15 (MScenario "SELECT FILE", NO DATA x3, DC A/B prompts) at field
+  6442; that branch does not fade the BGM: TITLE.ADX keeps streaming to the end of the run (no ADXF close).
+**TITLE.ADX output** (`analyze_game_audio.py --ast .../SYS/TITLE.ADX`): key-on 78.69 s (run 2); stream position
+tracked exactly (max residual 0.0 samples) at 32041.4 Hz of audio.wav time = register rate 31998.34 Hz +0.134 %
+(the AST player locks to the SH-4 timer, flycast's AICA runs slow against its TMU; 0.134 % = 2.3 cents); gain -4.89 dB
+both channels, L/R correlation 0.473 (stereo kept). 1 s windows: median 44.9 dB SNR, 49/55 >= 20 dB; only windows
+0-3 are low (TITLE_FX mixed over the start). Title 2 (run 3): median 42.5 dB, same rate/gain. Analyzer fixes in this
+pass: reads an unfinalised audio.wav, multi-reference key-on search with a silence mask, coarse rate fit, fractional
+position refinement (whole-sample tracking had capped the fit at ~20 dB median, 19.5 dB -> 44.9 dB).
+**Loop seam (run 4, Start Game path).** TITLE.ADX streamed from key-on 78.69 s through MTitle and mode 15 to the end
+of the run (192.6 s, 113.9 s of output): one straight position line over 110 tracked windows (32041.41 Hz, residual 0.0
+samples) across the seam at 95.06 s after key-on (output 173.75 s); 104/113 1 s windows >= 20 dB, median 44.4 dB.
+Stream 93.0-95.2 s is the song's near-silent tail (output rms 2-5 LSB, equal to the reference level), so SNR there is
+quantization-limited (7-14 dB = ~1 LSB residual, also the +-50 ms seam figure); the first audible output after the
+seam matches at 41 dB and the following windows at 43-44 dB: no gap, click or repeat at the loop. The other low
+windows are additive SEs over an unchanged BGM gain: 104.2-105.4 s (menu confirm) and 111.9-112.5 s (SELECT FILE).
+**Found for other areas.** (1) b18 (run 3): ~20 s into the second attract's M0_01 dummy, `GAME: computed call to PS2
+code 00351c90 not linked (caller 0x405b326c` = func_00356A00 CConverse_SqDispatch); the system reset and the reboot
+faulted in static init (TLB miss va 0x185345c4, pc 8c215346), "SH4 exception when blocked". The opening movie's
+subtitle/converse sequence reaches an unlinked function; real movies will too. Both pads now `expect_absent` it.
+(2) Movie quad: the 320x176 picture covers x 0..394, y 60..394 of 640x480 (UVs span the whole 512x256 texture);
+real conversions too. (3) `MOVIE MISS <name>.AST` is logged for every intentionally video-only dummy.
+(4) Title scene: some texture garbage in the first seconds (field_004800.png). (5) D_00872CAC is a generic global, not
+the MTitle object (that is on the PS2 heap, wait_mem cannot read it).

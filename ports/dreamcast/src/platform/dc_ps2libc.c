@@ -20,7 +20,9 @@ extern uint32_t func_0067CBF8(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, 
 static uint32_t heap_peak, heap_fail;
 
 uint32_t dc_ps2_sbrk(uint32_t incr) {
+#ifndef DC_RELEASE
     { extern void dc_stack_check(const char *); dc_stack_check(__func__); }
+#endif
     int en = (ps2_cop0_status() & 0x10000u) != 0;
     uint32_t old, nw, end = dc_psheap_end();
     if (en) ps2_di();

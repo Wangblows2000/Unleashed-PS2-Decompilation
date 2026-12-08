@@ -1,0 +1,72 @@
+--- a/ports/dreamcast/tools/mips2c.py
++++ b/ports/dreamcast/tools/mips2c.py
+@@ -43,8 +43,19 @@
+     if not m: raise Unsupported('freg ' + r)
+     return f'f{m.group(1)}'
+ 
++DSYM = re.compile(r'D_([0-9A-F]{8})(?:\s*([+-])\s*(0x[0-9A-Fa-f]+|\d+))?')   # D_XXXXXXXX[+-off]: absolute (syms.ld)
++
++def dsym(op):
++    """address of a decomp data symbol operand, or None. D_XXXXXXXX names the PS2 address itself: gamelink's syms.ld
++    defines every D_ symbol absolute and weakens object definitions, and dc_psmem maps the data window there."""
++    m = DSYM.fullmatch(op.strip())
++    if not m: return None
++    off = int(m.group(3), 0) if m.group(3) else 0
++    return (int(m.group(1), 16) + (-off if m.group(2) == '-' else off)) & 0xFFFFFFFF
++
+ def mem(op):
+     m = re.fullmatch(r'(-?0x[0-9A-Fa-f]+|-?\d+)?\((\w+)\)', op.strip())
++    if not m and dsym(op) is not None: return f'(u32)0x{dsym(op):08X}u'   # MW `lw rt, D_X` (gp-relative or lui at)
+     if not m: raise Unsupported('mem ' + op)
+     off = num(m.group(1) or '0')
+     return f'(u32)({R(m.group(2))} + {off})'
+@@ -65,6 +76,8 @@
+         if cur is None: continue
+         s = line.split('#')[0].strip()
+         if not s: continue
++        if '@' in s:   # MW inline-asm local labels (`@L002A7534:`, `bnel v0, v1, @L40`): @L<address> keeps the address
++            s = re.sub(r'@(L[0-9A-F]{8})\b', r'\1', s); s = re.sub(r'@(\w+)', r'at_\1', s)   # form (jump tables)
+         if s == '}': cur = None; continue
+         if s.startswith('.set') or s.startswith('nop') and False: continue
+         m = re.fullmatch(r'(\w+):', s)
+@@ -72,7 +85,13 @@
+         if s.startswith('.word'): cur[1].append(('word', s.split()[1], [])); continue
+         parts = s.split(None, 1)
+         ops = [o.strip() for o in parts[1].split(',')] if len(parts) > 1 else []
+-        cur[1].append(('ins', parts[0], ops))
++        if parts[0] == 'move' and len(ops) == 2: parts[0] = 'or'; ops.append('zero')   # rabbitizer prints `or rd, rs, $zero` as
++        cur[1].append(('ins', parts[0], ops))                                            # `move` (bin2asm: crt0 0xD01C0)
++    for name, body in funcs:   # MW assembles `lw rt, D_X` gp-relative or as `lui at` + `lw rt, %lo(D_X)(at)` (which one
++        # is not in the source): only the load/store is translated, so a function that also names `at` is left to bin2asm
++        if any(k == 'ins' and mn != 'la' and len(o) > 1 and dsym(o[-1]) is not None for k, mn, o in body) and \
++                any(k == 'ins' and 'at' in o for k, mn, o in body):
++            raise Unsupported(f'mem D_ operand with at in {name}')
+     return funcs
+ 
+ def decode_word(w):
+@@ -345,6 +364,7 @@
+         return vu0(mn, o)
+     # EE extras
+     if mn == 'pref': return ''
++    if mn == 'la' and dsym(o[1]) is not None: return f'{R(o[0])} = (u64)(s64)(s32)0x{dsym(o[1]):08X}u;'
+     if mn == 'la': return f'{R(o[0])} = (u64)(s64)(s32)(u32)(uintptr_t)&{o[1].strip()};'
+     if mn == 'dsra': return f'{R(o[0])} = (u64)((s64){R(o[1])} >> {num(o[2])});'
+     if mn == 'dsrlv': return f'{R(o[0])} = {R(o[1])} >> ({R(o[2])} & 63);'
+@@ -377,6 +397,9 @@
+         op = {'por': '|', 'pand': '&', 'pxor': '^', 'pnor': '|'}[mn]; nt = '~' if mn == 'pnor' else ''
+         return (f'{{ u64 l_ = {nt}({R(o[1])} {op} {R(o[2])}); u64 h_ = {nt}({Q(o[1])} {op} {Q(o[2])}); '
+                 f'{R(o[0])} = l_; q_{o[0]} = h_; }}')
++    if mn == 'pcpyh':    # rd = rt halfword 0 in the 4 low halfwords, rt halfword 4 in the 4 high ones
++        return (f'{{ u64 l_ = (u64)(u16){R(o[1])} * 0x0001000100010001ull, h_ = (u64)(u16){Q(o[1])} * 0x0001000100010001ull; '
++                f'{R(o[0])} = l_; q_{o[0]} = h_; }}')
+     if mn == 'pcpyud':   # rd.lo = rs.hi, rd.hi = rt.hi
+         return f'{{ u64 l_ = {Q(o[1])}, h_ = {Q(o[2])}; {R(o[0])} = l_; q_{o[0]} = h_; }}'
+     if mn == 'pextlw':   # rd = {rs.w1, rt.w1, rs.w0, rt.w0}
+@@ -395,6 +418,7 @@
+     LANE = {  # mnemonic: (lane bits, signed, expression of a (rs lane) / b (rt lane) / s (shift amount))
+         'paddb': (8, 0, 'a + b'), 'paddh': (16, 0, 'a + b'), 'psubh': (16, 0, 'a - b'),
+         'paddw': (32, 0, 'a + b'), 'psubw': (32, 0, 'a - b'),
++        'padduw': (32, 0, '(u32)(a + b) < a ? 0xFFFFFFFFu : a + b'),   # unsigned saturating (EE crt0 0xD0008)
+         'pmaxh': (16, 1, 'a > b ? a : b'), 'pminh': (16, 1, 'a < b ? a : b'),
+         'pmaxw': (32, 1, 'a > b ? a : b'), 'pminw': (32, 1, 'a < b ? a : b'),
+         'pcgtb': (8, 1, 'a > b ? -1 : 0'), 'pcgth': (16, 1, 'a > b ? -1 : 0'), 'pcgtw': (32, 1, 'a > b ? -1 : 0'),

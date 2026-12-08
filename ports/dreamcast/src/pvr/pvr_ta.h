@@ -10,7 +10,8 @@
  * entries) in frame order. A list is its chunk table ta_chunk[l][]: entry i of list l is entry i % 128 of pool chunk
  * ta_chunk[l][i / 128]; every chunk but the list's last is full, so entry indices (ta_cnt, scene ranges) are the
  * list's logical positions. Chunks of one list that follow each other in the pool are sent as one range. The pool
- * is reset at the end of each frame (ta_frame_end). Previous layout: three fixed arenas (OP 384 + PT 64 + TR 128 KiB).
+ * is reset at the end of each frame (ta_frame_end); ta_release() returns one list's chunks early (OP streaming, see
+ * gs_pvr.c op_spill). Previous layout: three fixed arenas (OP 384 + PT 64 + TR 128 KiB).
  *
  * Submission modes (ta_mode):
  *  TA_SUBMIT_DMA (default): ranges >= TA_DMA_MIN (4 KiB) by SH-4 DMAC ch2 -> TA FIFO through the shared queue of
@@ -24,8 +25,11 @@ enum { TA_OP = 0, TA_PT = 1, TA_TR = 2, TA_NLISTS = 3 };
 enum { TA_SUBMIT_DMA = 0, TA_SUBMIT_SQ = 1 };
 
 #ifndef TA_POOL_ENTRIES
-#define TA_POOL_ENTRIES 5632    /* 176 KiB for all lists: whole src/pvr bss <= the old dc_gs_pvr.c (OP 128 + TR 64 + PT 32 KiB
-                                   * arenas); a batch needing more is flushed mid-frame (gs_pvr.c batch_flush), not dropped */
+#define TA_POOL_ENTRIES 8192    /* 256 KiB for all lists (the old dc_gs_pvr.c arenas were OP 128 + TR 64 + PT 32 KiB). One list
+                                   * streams to the TA (gs_pvr.c list_spill); the others wait here until their scene is
+                                   * sealed: stress stg061 at draw distance E/3 has PT + TR 229 KB per frame (one scene
+                                   * at 256 KiB, 0.2 flushes per frame at 224 KiB). A batch needing more is flushed
+                                   * mid-frame (batch_flush), not dropped */
 #endif
 #ifndef TA_CHUNK_SHIFT
 #define TA_CHUNK_SHIFT 7                                /* tests: smaller chunks (tests/pvr pvrtest_flush) */
@@ -40,15 +44,17 @@ extern uint16_t ta_chunk[TA_NLISTS][TA_NCHUNKS];
 extern uint32_t *ta_wp[TA_NLISTS], *ta_we[TA_NLISTS];   /* next free slot / end of the list's current chunk */
 extern uint32_t ta_cnt[TA_NLISTS];                       /* entries of each list this frame */
 extern uint32_t ta_used, ta_peak;                        /* chunks handed out this frame / most in one frame */
+extern uint32_t ta_nfree;                                /* released chunks (ta_release) available for reuse */
 extern uint32_t ta_ovf;
 extern int ta_mode;
+extern int ta_is_open;                                   /* between ta_open and ta_close */
 
 uint32_t *ta_grow(int l);   /* new current chunk for list l (its current one is full); NULL when the pool is used up */
 
 /* Free entries in list l's current chunk (contiguous room for the fast vertex path). */
 static inline uint32_t ta_room(int l) { return (uint32_t)(ta_we[l] - ta_wp[l]) >> 3; }
 /* Can list l take n more entries (current chunk + unused chunks)? */
-static inline int ta_avail(int l, uint32_t n) { return ta_room(l) + (TA_NCHUNKS - ta_used) * TA_CHUNK >= n; }
+static inline int ta_avail(int l, uint32_t n) { return ta_room(l) + (TA_NCHUNKS - ta_used + ta_nfree) * TA_CHUNK >= n; }
 /* Entry i (< ta_cnt[l]) of list l. */
 static inline uint32_t *ta_entry(int l, uint32_t i) {
     return (uint32_t *)(ta_pool + ((uint32_t)ta_chunk[l][i >> TA_CHUNK_SHIFT] << (TA_CHUNK_SHIFT + 5)) + ((i & (TA_CHUNK - 1)) << 5));
@@ -86,14 +92,25 @@ typedef struct {
     uint64_t dmawait_ns;                     /* last frame: waits for queued TA DMA before CPU writes to the TA */
     uint32_t bytes, xfers, scenes, dma_xfers; /* last frame */
     uint32_t chunks, flushes;                /* last frame: most pool chunks used by one batch, mid-frame flushes */
+    uint32_t lbytes[TA_NLISTS], scene_peak;  /* last frame: bytes sent per list; most bytes of one scene (vertex buffer) */
+#define TA_STATS_LISTS 1
 } ta_frame_stats_t;
 extern ta_frame_stats_t ta_last, ta_cur;
 
 void ta_init(void);
 /* Submit one PVR scene. rtt == NULL: on-screen framebuffer; else render-to-texture into rtt (render_w x render_h,
- * stride_px pixels per row, 16-bit). seg[0..nseg): entry ranges, sent in order per list (adjacent ranges and pool-contiguous chunks merged). */
+ * stride_px pixels per row, 16-bit). seg[0..nseg): entry ranges, sent in order per list (adjacent ranges and pool-contiguous chunks merged).
+ * = ta_open + ta_send_list per list + ta_close. */
 void ta_scene(pvr_ptr_t rtt, uint32_t render_w, uint32_t render_h, uint32_t stride_px,
               const ta_seg_t *seg, int nseg);
+/* Scene in steps (one scene at the TA at a time). ta_send_list(keep_open = 1): the list stays open at the TA (no
+ * end-of-list; the store queues are released, transfers finished) so a later ta_send_list of the same list continues
+ * it; the list's ranges may then be released. Returns the bytes sent. */
+void ta_open(pvr_ptr_t rtt, uint32_t render_w, uint32_t render_h, uint32_t stride_px);
+uint32_t ta_send_list(int l, const ta_seg_t *seg, int nseg, int keep_open);
+void ta_close(void);
+/* Return every pool chunk of list l (all its entries are sent or dead) and empty the list. */
+void ta_release(int l);
 /* End of frame: reset the pool, roll stats. */
 void ta_frame_end(void);
 /* Mid-frame batch flush (gs_pvr.c batch_flush, after its scenes were submitted): reset the pool, keep the frame stats. */

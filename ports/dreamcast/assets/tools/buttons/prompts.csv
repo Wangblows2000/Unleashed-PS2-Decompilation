@@ -136,6 +136,7 @@ tex,f68f343a1cd74b9faf497733fd8f14b7dd09a073,45,0,21,21,DPAD,DPAD,icon,
 tex,f68f343a1cd74b9faf497733fd8f14b7dd09a073,1,1,20,19,cross,A,icon,
 tex,f68f343a1cd74b9faf497733fd8f14b7dd09a073,23,1,20,19,circle,B,icon,
 glyph,00d9bdfd7b3df75a7b1421fe9104e0b8b46b0899,41,7,18,18,LSTICK,STICK,mono,
+tex,a9bd3a414e873cf379de1539180c86ad47a5d253,10,104,21,21,DPAD,DPAD,icon,
 glyph,9b44da1326cc6ee234c71e34d5825cd30634722a,114,88,20,17,triangle,Y,mono,0029_evil_result_ps2_text.fco/evil_result_ps2_text.fte
 glyph,9b44da1326cc6ee234c71e34d5825cd30634722a,143,111,21,17,square,X,mono,0029_evil_result_ps2_text.fco/evil_result_ps2_text.fte
 glyph,d6d3d61023786e89f63ed7c3f50b7d6886b45030,88,83,21,17,triangle,Y,mono,0306_evil_result_ps2_text.fco/evil_result_ps2_text.fte
@@ -330,3 +331,10 @@ text,36e77eba0f5144af96a3df71ce3d54c33dec138f,12,2,56,,L1,L,,4706_stg175.one/stg
 text,36e77eba0f5144af96a3df71ce3d54c33dec138f,12,2,82,,R1,R,,4706_stg175.one/stg175.one.d/stg175_converse.one.d/Chip_Talk_stg175_Sheet1.fco
 text,36e77eba0f5144af96a3df71ce3d54c33dec138f,14,0,56,,L1,L,,4706_stg175.one/stg175.one.d/stg175_converse.one.d/Chip_Talk_stg175_Sheet1.fco
 text,36e77eba0f5144af96a3df71ce3d54c33dec138f,14,0,82,,R1,R,,4706_stg175.one/stg175.one.d/stg175_converse.one.d/Chip_Talk_stg175_Sheet1.fco
+text,33bd25d49320a179877cb64a1444041f0bcb992c,0,1,0,6,WORD,left,,4680_sonic_start_timetable_stage075.one/start_sonic_boss.one.d/boss_ps2.one.d/boss_ps2_text.fco
+text,33bd25d49320a179877cb64a1444041f0bcb992c,0,1,40,6,WORD,left,,4680_sonic_start_timetable_stage075.one/start_sonic_boss.one.d/boss_ps2.one.d/boss_ps2_text.fco
+text,33bd25d49320a179877cb64a1444041f0bcb992c,0,1,82,6,WORD,left,,4680_sonic_start_timetable_stage075.one/start_sonic_boss.one.d/boss_ps2.one.d/boss_ps2_text.fco
+text,ed76fb2bea8a5abda76b3fb14d62808146d3b2ed,7,0,12,7,WORD,left,,4686_stg031.one/stg031.one.d/stg031_converse.one.d/Chip_Talk_stg031_Sheet1.fco
+text,694088b1f001f48c3b00137d16b6e58045f18587,91,0,13,7,WORD,left,,4689_stg111.one/stg111.one.d/stg111_converse.one.d/Chip_Talk_stg111_Sheet1.fco
+text,36e77eba0f5144af96a3df71ce3d54c33dec138f,12,2,13,7,WORD,left,,4706_stg175.one/stg175.one.d/stg175_converse.one.d/Chip_Talk_stg175_Sheet1.fco
+text,36e77eba0f5144af96a3df71ce3d54c33dec138f,14,0,13,7,WORD,left,,4706_stg175.one/stg175.one.d/stg175_converse.one.d/Chip_Talk_stg175_Sheet1.fco

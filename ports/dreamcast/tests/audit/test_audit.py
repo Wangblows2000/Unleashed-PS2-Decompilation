@@ -432,6 +432,19 @@ check('fpsem test: probe EE / SH7750 reference (x/0, inf*0, NaN patterns, fused 
       'report join, snapshot / boot-table checks', r.returncode == 0 and 'fpsem test: 0 failures' in r.stdout,
       '\n'.join(l for l in r.stdout.splitlines() if 'FAIL' in l) or r.stderr[-300:])
 
+# 18. translation failures (docs/ABI_AUDIT.md section 18): b18 census, xl_link.patch rules, xl_mips2c.patch units
+r = subprocess.run([sys.executable, os.path.join(PORT, 'tests', 'audit', 'xlfail', 'run.py')], capture_output=True, text=True)
+check('xlfail test: b18 census + classes, xl_link.patch rules (data names, C++ free functions, PMF fallback units compile), '
+      'xl_mips2c.patch (40 units translate and compile)', r.returncode == 0 and 'xlfail test: 0 failures' in r.stdout,
+      '\n'.join(l for l in r.stdout.splitlines() if 'FAIL' in l) or r.stderr[-300:])
+
+# 19. data-only entry points + exit path (docs/ABI_AUDIT.md section 19): pmf_entries.patch data_entries, the b18 class
+# census (tools/audit/pmf_census.py), SNDFI double relocation, exit_halt.patch
+r = subprocess.run([sys.executable, os.path.join(PORT, 'tests', 'audit', 'pmf', 'run.py')], capture_output=True, text=True)
+check('pmf test: data_entries (synthetic + real binary), 0x351C90 PMF thunk, b18 census (111 reachable unlinked), '
+      'SNDFI double relocation, exit_halt.patch compiles', r.returncode == 0 and 'pmf test: 0 failures' in r.stdout,
+      '\n'.join(l for l in r.stdout.splitlines() if 'FAIL' in l) or r.stderr[-300:])
+
 # patch state from the code content (tests/audit/patchstate.py): the eediv / layout / stackarg tests skip patch(1) when the
 # lead has integrated a patch (combined mwret.cc: hunk context of one patch goes stale when another lands)
 sys.path.insert(0, os.path.join(PORT, 'tests', 'audit'))

@@ -47,7 +47,8 @@ int main(int argc, char **argv) {
         }
         uint32_t avail = rnd() % 4 == 0 ? rnd() % 60 : 1000;                          /* sometimes short data */
         int w = vif(code, data, avail);
-        printf("%d %08x %d %08x %08x\n", it, code, w, fnv(dc_vu1.mem, sizeof dc_vu1.mem), fnv(dc_vu0_data, sizeof dc_vu0_data));
+        printf("%d %08x %d %08x %08x %u %u\n", it, code, w, fnv(dc_vu1.mem, sizeof dc_vu1.mem), fnv(dc_vu0_data, sizeof dc_vu0_data),
+               dc_vu1_stats.unpack, (unsigned)dc_vu1_kgen);
     }
     return 0;
 }

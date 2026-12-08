@@ -13,7 +13,7 @@ VTCSV = os.path.join(PORT, 'src', 'game', 'mw_vtables.csv')
 ARGMASK = os.path.join(PORT, 'build', 'game', 'argmask.txt')
 ARGMASK_EFF = os.path.join(PORT, 'build', 'game', 'argmask_eff.txt')   # argmask.txt + link decisions (mips2c input)
 # Bump when compile flags / objcopy post-processing / source transforms change: all cached objects rebuild.
-OBJ_RECIPE = '2026-12-07.2'   # .2: -fno-optimize-sibling-calls (sibcalls wrote callers' unreserved stack-arg area: docs/COMPATIBILITY.md), .1: -Os (RAM: -18% translated code; 16 KiB I-cache), .2 06: hw register rewrite, sync barrier, __int128
+OBJ_RECIPE = '2026-12-08.1'   # .1 08: -ffp-contract=off, mips2c units -fno-math-errno (EE float semantics: docs/ABI_AUDIT.md section 17), .2: -fno-optimize-sibling-calls (sibcalls wrote callers' unreserved stack-arg area: docs/COMPATIBILITY.md), .1: -Os (RAM: -18% translated code; 16 KiB I-cache), .2 06: hw register rewrite, sync barrier, __int128
 JOBS = int(os.environ.get('GAMELINK_JOBS', '8'))   # parallel compile workers
 CXX = os.environ.get('KOS_CCPLUS', 'kos-c++')
 MWRET = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build', 'mwret.so')
@@ -28,8 +28,15 @@ XARGS_NAMES = re.findall(r'^#define (func_[0-9A-F]{8}) ', open(XARGS_H).read(), 
 DECOMP_FLAGS = ['-fsanitize=unreachable', '-fsanitize-trap=unreachable', '-fno-weak']   # -fno-weak: decomp TUs redeclare same-named inline helpers/classes with file-specific bodies and
 # layouts (e.g. 8 different inline inst() singletons); weak/COMDAT linkage merged them across files (0xD8640 wrote a mode id
 # into the TMainTask root list). Each TU keeps its own copy, as MW inlined them per function.   # decomp units only (see compile()); in rewrite.stamp
-FLAGS = ['-c', '-Os', '-fno-optimize-sibling-calls', '-fno-exceptions', '-fno-rtti', '-fno-strict-aliasing', '-w',
+# -ffp-contract=off: no FMAC (fused, one rounding) for a*b+c; the EE rounds the product first (MADD.S, MUL.S + ADD.S),
+# as the VU code already is (Makefile VU_CFLAGS). docs/ABI_AUDIT.md section 17.
+FLAGS = ['-c', '-Os', '-fno-optimize-sibling-calls', '-ffp-contract=off', '-fno-exceptions', '-fno-rtti', '-fno-strict-aliasing', '-w',
          '-I' + os.path.dirname(COMMON_WRAP), '-I' + os.path.join(REPO, 'include')]
+# mips2c units only: -fno-math-errno inlines FSQRT for sqrt.s / vsqrt / dc_ee_rsqrtf instead of calling newlib's software
+# sqrtf (~37.6 k calls per boot). mips2c always emits sqrtf(fabsf(x)), so errno was never set; the result is the same bit
+# for bit under FPSCR RM=01 (tests/audit/fpsem sqrt_eq), except a denormal operand: FSQRT (DN=1) gives 0, as the EE.
+# Decomp units keep the call: their sqrtf goes through __wrap_sqrtf (the fabsf), which an inline FSQRT would bypass.
+M2C_FLAGS = ['-fno-math-errno']
 # raw 64-bit types in decomp sources -> the 8-byte-aligned typedefs (struct layout = MW PS2 EABI; see COMMON_WRAP)
 W64 = ((re.compile(r'\bunsigned\s+long\s+long(?:\s+int)?\b'), 'u64'), (re.compile(r'\b(?:signed\s+)?long\s+long(?:\s+int)?\b'), 's64'),
        (re.compile(r'\b(?<!long )double\b'), 'f64'))
@@ -536,7 +543,7 @@ def compile_one(path, inst, addr=None):
         # GCC C++ marks that path __builtin_unreachable and merges it into unrelated code (0x1F5A30: a failed sq_call
         # looped back into sq_call -> unbounded script recursion). -fsanitize=unreachable suppresses the inserted
         # unreachable (cp_maybe_instrument_return); trap mode needs no runtime and turns explicit ones into traps.
-        abi = [] if '/mips2c/' in src else ['-fpcc-struct-return', '-fplugin=' + MWRET] + DECOMP_FLAGS
+        abi = M2C_FLAGS if '/mips2c/' in src else ['-fpcc-struct-return', '-fplugin=' + MWRET] + DECOMP_FLAGS
         lang = ['-x', 'c'] if src.endswith('.c') else []   # decomp C units keep C linkage (g++ would mangle them)
         cmd = [CXX] + FLAGS + abi + ([] if '/mips2c/' in src else xinc) + defs + lang + [src, '-o', obj]
         # content key: the exact compiler input (generated source text), command line, shared headers/plugin/compiler
@@ -1022,6 +1029,47 @@ def is_code(w):
 # 0x600000), plus two islands (0x77C000-0x77D600, sinit functions 0x83A000-0x849AF0). Measured from the last `jr ra`
 # before each large data gap; the inventory has no function starts outside these ranges.
 CODE_RANGES = ((0x000D0000, 0x006FF200), (0x0077C000, 0x0077D600), (0x0083A000, 0x00849AF0))
+def in_code(a): return any(lo <= a < hi for lo, hi in CODE_RANGES)
+
+def data_entries(img, word, known):
+    """Function starts reached only through data, after a tail call (`j`) or computed jump (`jr rs`): the jal, jr-ra and
+    lui+addiu rules never see them. A data-window word pointing at a code address whose preceding words end a function
+    (jr / j + delay slot, nop padding skipped) is a start when (a) it is the function of a MW non-virtual
+    pointer-to-member {s32 delta (4-aligned, |delta| < 64 KiB), -1, f} or (b) the target opens a frame (addiu sp, sp, -N).
+    Jump-table case labels (also right after a `jr`) are neither. b18: CConverse_SqDispatch 0x356A00 -> __ptmf_scall
+    0x53A030 -> 0x351C90, the 16-byte member thunk `j 0x3444B0` after the previous thunk's `j`, held only by the PMF
+    {0, -1, 0x351C90} at 0x760370 -> 'computed call to PS2 code 00351c90 not linked'. Also MW virtual-call thunks
+    (lw t9, 0x1C(a0); lw t9, N(t9); jr t9), this-adjusting thunks and task tables {0, id, create, ...} (0x7C0xxx)."""
+    import struct
+    n = len(img) // 4; W = struct.unpack_from(f'<{n}I', img); out = set()
+    term = lambda x: x >> 26 == 2 or (x >> 26 == 0 and x & 0x3F == 8 and not (x >> 11) & 0x3FF)   # j / jr rs (incl. ra)
+    def bound(v):
+        p = v - 4
+        while p > v - 72 and p > 0xD0004 and word(p) == 0: p -= 4
+        return (term(word(p)) and v >= p + 8) or term(word(p - 4))
+    for k in range(n):
+        v = W[k]
+        if v in known or v in out or not is_code(v) or v < 0xD0008: continue
+        pmf = False
+        if k >= 2 and W[k - 1] == 0xFFFFFFFF:
+            d = W[k - 2] - (1 << 32) if W[k - 2] & 0x80000000 else W[k - 2]
+            pmf = -0x10000 < d < 0x10000 and not d & 3
+        f = word(v)
+        if (pmf or (f >> 16 == 0x27BD and f & 0x8000)) and bound(v): out.add(v)
+    return out
+OVL_LO, OVL_HI = 0x008CEA00, 0x009A6980   # MWo3 overlay regions (tools/overlays.py); not in the SLUS image
+# Link-level translation-failure classes (docs/ABI_AUDIT.md section 18, tools/audit/xlfail.py):
+# a func_/lbl_ name whose address is neither code nor overlay region is DATA (s32_func_0031D500 passes the
+# destructor-chain node func_008867F0 to __register_global_object; func_0053B9D0 / 0053B610 pass lbl_0086FF30 ==
+# D_0086FF30 as the exception-table end): an absolute symbol at the PS2 address, never a unit / trap function.
+DATA_NAME_RE = re.compile(r'(?:func|lbl)_([0-9A-F]{8})')
+# C++-mangled reference to a free function declared without extern "C" (p5_func_00272F40: `void func_002676B0(void*,
+# s32, void*)` -> _Z13func_002676B0PviS_): same SH-4 calling convention as the C-linkage definition for pointer /
+# integer parameters, so it aliases func_ADDR. Floating, 64-bit and class-by-value parameters stay unresolved.
+CFREE_RE = re.compile(r'_Z13(func_[0-9A-F]{8})((?:[PRK]*(?:[vcahstijlmb]|S\d*_))+)')
+# family placeholder members the family table does not define (w10_pmf2_distinct_dispatch instances 0x325670 /
+# 0x325710 / 0x3F1CC0 call W10PmfObj::W10PMF_T1_<addr>): the instance cannot link; translate it from the binary
+PMF_PH_RE = re.compile(r'_ZN\d+W\d+Pmf')
 
 def expand_roots(roots):
     """'table:LO:HI' -> func_XXXXXXXX for every code pointer word in the data window range (e.g. the
@@ -1096,6 +1144,7 @@ def main(roots):
                 for _, sl in mips_vtables(elf, inv_sorted, img, a0, pre): extra |= set(sl)
         for sl in vtable_slots(img, inv).values(): extra |= set(sl)
         inv |= extra
+        inv |= data_entries(img, w32, inv)   # PMF member thunks, frame-opening table entries after j / jr
         pickle.dump((pk, inv, built), open(pf + '.tmp', 'wb')); os.replace(pf + '.tmp', pf)
         stat_add('function discovery (scan)', time.time() - t_disc)
     open(fa, 'w').write(''.join(f'{a:08X}\n' for a in sorted(inv) if 0x000D0000 <= a < 0x008CEA00))
@@ -1115,6 +1164,7 @@ def main(roots):
     os.environ['MIPS2C_MASKS'] = ARGMASK
     vtabs = vtable_slots(img, inv); vt_done = set(); inv_sorted = sorted(inv); mvt_cache = {}; scanned = set()
     want = list(roots); seen = set(); objs = []; addr_sym = {}; done_src = set(); defined = set(); undef = set(); fails = []; aliases = {}; mwref = {}; defmw = {}; owner_obj = {}
+    absdata = {}; cfree = {}   # data-address func_/lbl_ names -> address; C++ free-function refs -> func_ADDR
     # Parallel build: the closure walk below stays serial (deterministic link order and duplicate handling);
     # a pool compiles the units of pending symbols ahead of it. Each unit is built once (futures keyed by unit).
     pool = UnitPool(JOBS); unit_addr = {}; linked_units = []   # (path, inst) -> address its build was given
@@ -1181,9 +1231,10 @@ def main(roots):
             if w >> 26 in (2, 3) and (w & 0x3FFFFFF) << 2 == 0x000D6BF0: return False
         return True
     def srcs_for(a):
-        if (a in force_bin or a in bin_fallback) and BIN2ASM: return [(gen_path(a), None)]   # decomp source not layout-faithful
+        if (a in force_bin or a in bin_fallback) and BIN2ASM:   # decomp source not layout-faithful
+            return [(gen_path(a), None)] if in_code(a) else []     # bin2asm reads the SLUS image: no overlay / data
         srcs = by_addr.get(a, [])
-        if not srcs and 0x000D0000 <= a < 0x008CEA00 and BIN2ASM: srcs = [(gen_path(a), None)]
+        if not srcs and in_code(a) and BIN2ASM: srcs = [(gen_path(a), None)]
         return srcs[:1]
     # 64-bit returns (argmask column 6 'w', src/prof/patches/softfp_abi.md) apply only to callees linked as
     # translations: a decomp C/C++ callee returns its declared type (a 32-bit int leaves r1 undefined), so the flag is
@@ -1250,6 +1301,11 @@ def main(roots):
         s = want.pop()
         if s in seen: continue
         seen.add(s)
+        md = DATA_NAME_RE.fullmatch(s)
+        if md and not in_code(int(md.group(1), 16)) and not OVL_LO <= int(md.group(1), 16) < OVL_HI:
+            absdata[s] = int(md.group(1), 16); continue
+        mf = CFREE_RE.fullmatch(s)
+        if mf: cfree[s] = mf.group(1); want.append(mf.group(1)); continue
         a = addr_of(s, names)
         if a is None and s.startswith('_Z'):     # GCC-mangled member -> MW name -> original address
             cv = mwmangle.convert(s)
@@ -1276,6 +1332,13 @@ def main(roots):
                 path, inst = gen_path(a), None; done_src.add((path, inst))
                 obj, err = unit(path, inst, a).result()
             if not obj: fails.append((s, os.path.relpath(path, REPO), err)); failed_now = True; continue
+            ph = sorted(x for x in nm(obj, '-u') if PMF_PH_RE.match(x) and not ((lambda cv: cv and cv[0] in names)(mwmangle.convert(x)))) \
+                if inst is not None and BIN2ASM and in_code(a) and (gen_path(a), None) not in done_src else []
+            if ph:
+                fails.append((s, os.path.relpath(path, REPO), f'references {ph[0]} (family placeholder not in the family table) [-> bin2asm fallback]'))
+                path, inst = gen_path(a), None; done_src.add((path, inst))
+                obj, err = unit(path, inst, a).result()
+                if not obj: fails.append((s, os.path.relpath(path, REPO), err)); failed_now = True; continue
             shadow = data_shadow(obj, names) if not path.startswith(os.path.join(OUT, 'bin2asm')) else []
             if shadow and BIN2ASM and (inst is not None or ADDR_RE.search(path)) and 0x000D0000 <= a < 0x006FF1E4 \
                     and (gen_path(a), None) not in done_src:
@@ -1459,7 +1522,9 @@ def main(roots):
         else:
             u = f'func_{a:08X}'
             if u not in defined: cwrap.append((u, x, kind)); addr_sym[a] = u
-    undef -= set(aliases) | {w[0] for w in wrappers} | {w[0] for w in cwrap}
+    for s, f in cfree.items():
+        if f in defined: aliases[s] = f
+    undef -= set(aliases) | {w[0] for w in wrappers} | {w[0] for w in cwrap} | set(absdata)
     data = sorted({u for u in undef | defined if re.match(r'^D_[0-9A-F]{8}$', u)})
     # GCC sized deallocation (C++14): provided by src/platform/dc_cxxrt.c, forwarding to the game's operator delete
     PROVIDED = {'_ZdlPvj', '_ZdaPvj', '_ZdaPv', '_ZnwjSt11align_val_t'}
@@ -1479,6 +1544,7 @@ def main(roots):
             if TEXT_LO <= a < TEXT_END and t: f.write(f'_{d} = _{t};\n')   # code address -> the SH-4 function
             else: f.write(f'_{d} = 0x{d[2:]};\n')
         for s, t in sorted(aliases.items()): f.write(f'_{s} = _{t};\n')
+        for s, a in sorted(absdata.items()): f.write(f'_{s} = 0x{a:08X};\n')   # data address under a func_/lbl_ name
     with open(os.path.join(OUT, 'stubs.c'), 'w') as f:
         f.write('/* generated by tools/gamelink.py: unresolved symbols trap */\n#include <stdio.h>\n#include <arch/arch.h>\n')
         for g, t, fl in wrappers:

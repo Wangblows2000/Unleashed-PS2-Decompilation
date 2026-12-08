@@ -31,6 +31,7 @@
 #ifndef DC_VU1_TA_H
 #define DC_VU1_TA_H
 #include <stdint.h>
+#define DC_VU1_TA_AMIN 1             /* dc_vu1_ta_t has amin */
 
 typedef struct dc_vu1_ta {
     /* gs_pvr_vu_begin -> kernel */
@@ -49,6 +50,9 @@ typedef struct dc_vu1_ta {
     /* kernel -> gs_pvr_vu_end */
     uint32_t *last;                  /* pre == 3: the strip's last entry */
     uint32_t pre, ntri, nput;        /* nput: entries written */
+    /* kernel -> gs_pvr_vu_begin (here, not after ndraw: pass 4 assembly uses the offsets up to `last`) */
+    uint32_t amin;                   /* smallest A byte (RGBAQ word 3 & 255, before alut) over ALL the packet's vertices,
+                                      * ADC ones included (the parser checks every vertex); 0 when not known exactly */
     uint32_t pfx[2][8] __attribute__((aligned(32)));   /* pre == 2: the unsent prefix (entry words) */
 } dc_vu1_ta_t;
 

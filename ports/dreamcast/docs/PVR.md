@@ -458,36 +458,228 @@ Screenshots checked (`build-pvr/stress/run_all/ram_<p>006.png`, `run_p11bigu/ram
 - Phase 5 (stg031 city), phase 6 (wall), phase 7 (16 Sonics): plausible.
 - Phases 8-10 (VU1 terrain): one large black shape in the middle (VU1 data path; reported to the VU1 agent).
 
-Bottlenecks, ranked:
-1. TA input per frame vs one scene. stg061 at 1x is 2.8 MB/frame: 15 flushes, so 16 renders plus 15 background copies,
-   and wrong pictures (depth loss). The pool is 176 KiB; the hard per-scene cap is the 768 KiB vertex buffer. Even the
-   E/3 draw distance needs 721 KB.
-   - Needed: the game's own visibility at this rate is unknown. Streaming of the open scene (prototype
-     build-pvr/wip2: OP only, 180 spills, 0 fewer flushes, because stg061 geometry is in PT, see 3).
-   - Needed also: a pool closer to the cap (RAM cost).
-2. Backend CPU. HEAD costs 2.58 us/vertex on stg061 (7.3 vertices/strip). Of each strip's vertices, 41% took the
-   generic path because ADC sat on the first vertices. The ADC patch brings this to 1.38 us/vertex (-46..51% on stage
-   phases; VU1-output phases +6..10%). At 30 fps this is still about 130 ms for 94k vertices. Next steps:
-   - the VU1 agent's direct-TA hook (no GIF parsing);
-   - per-strip overhead.
-3. All stage materials use the PT list. TEST 0x5000d = ATE GREATER AREF 0 and 0x507fd = AREF 0x7F, so 100% of stage
-   opaque geometry is punch-through. That costs PT sorting on real hardware and blocks OP streaming.
-   - Proposal: an alpha test that cannot fail goes to OP. That covers AREF 0, a texture with no alpha-0 texel (565,
-     or a palette without alpha 0) and vertex alpha > 0. Only 12 stg061 vertices have alpha 0.
-4. Palette RAM. stg031 draws 104 PAL4 textures per frame (1,664 entries > 1,024), so 24 binds per frame fail and those
-   textures are not drawn. Fix options:
-   - reload palettes per scene (palette writes deferred to scene submit);
-   - build-time VQ for the overflow T4 textures.
-5. Fill. Opaque 59 and translucent 21.6 screens per frame on stg061 at 1x (all meshes in the frustum, no game culling).
-   The translucent part is mostly sea planes.
-6. VU1 microcode (VU1 agent): 11.6 us/vertex on terrain, 8x the GS backend cost.
+Bottlenecks, ranked (status after `build-pvr/stream_ptop.patch`, next section):
+1. TA input per frame vs one scene. stg061 at 1x is 2.49 MB/frame (after the harness dedup). b17 flushed 13.8 times
+   per frame; with list streaming, PT->OP and the new sizes (1 MiB vertex buffer, 256 KiB pool) it flushes 3 times.
+   What is left: the lists that are not streamed must fit in the pool, and one scene must fit in the vertex buffer.
+   The full stg061 frame does not fit in 8 MiB VRAM next to the 2 MiB of render targets (about 2.15 MB of TA data,
+   x2 with KOS). Draw distance E/3 and stg174 render without a split.
+2. Backend CPU. 1.38 us/vertex with the ADC patch (about 124 ms of GS backend for stg061 1x in the emulator). Next:
+   the VU1 agent's direct-TA path and per-strip overhead.
+3. Done: all stage materials used PT. Alpha tests that cannot fail now go to OP: stg061 60% OP, stg174 87%,
+   stg031 77%, Sonic 99%.
+4. Done: stg031 palette binds (24 per frame failed). T4 textures over the palette budget are baked at build time;
+   `pal full` is 0 in stg031.
+5. New: the upload table (192 live GS uploads) was full in every stress run, so textures went unbound and their
+   geometry was dropped (15,056 to 67,136 vertices per phase). It now holds 512 entries.
+6. Fill. Opaque 59 and translucent 21.6 screens per frame on stg061 at 1x (all meshes in the frustum, no game
+   culling). The translucent part is mostly sea planes.
+7. VU1 microcode (VU1 agent): 11.6 us/vertex on terrain, 8x the GS backend cost. The VU1-output phases stay in PT.
+
+### Stress bottlenecks: root cause and fixes (2026-12-08, emulator; `build-pvr/stream_ptop.patch`)
+Before = b17 tree (`src/pvr` + `assets/tools/pvrtex` with fix16 and swizzle). After = the patch (`build-pvr/wip3`).
+Both blobs come from the same base AFS, converted by each converter (`--reconvert`). Each model basename is drawn once
+per scene (the old blob drew models repeated across a stage's chunk sets again: 15.5% of the stg061 geometry was a
+harness artifact; `--dup` restores it).
+```
+python3 -B tests/stress/mk_stress.py build-pvr/afs/pvn_zlib.AFS build-pvr/stress/scenes_b17.bin --vmc build-vu1/meshes/corpus.json --reconvert build-pvr/afs/base_zlib.AFS
+PVRTEX_DIR=$PWD/build-pvr/wip3/pvrtex python3 -B tests/stress/mk_stress.py ... build-pvr/stress/scenes_wip3.bin ...   # same arguments
+make -C tests/stress V=_w5 PVRSRC=$PWD/build-pvr/wip3 BLOB=$PWD/build-pvr/stress/scenes_wip3.bin XFLAGS='-DPHASE_FRAMES=8 -DWARM=3'
+```
+`-DSTRESS_FRAMELOG` adds one `STRESSF:` line per frame (CPU, GS backend, TA bytes, flushes, scenes, DMA waits).
+`-DDC_GS_PVR_VBUF=<bytes>` sets the PVR vertex buffer, `-DTA_POOL_ENTRIES=<n>` the pool (32 B entries). `tests/stress/table.py` turns a log into the table below;
+`tests/stress/ptop.py` gives, per scene of a blob, why its alpha-tested meshes stay PT or go to OP.
+
+**1. Mid-frame flushes.** What dominates, stg061 at 1x (b17 blob: 83,884 vertices, 11,707 strips, 2,485,625 B of
+TA input per frame, 13.8 flushes):
+- Duplicate submits: none left. The 15.5% in the old blob came from the harness (see above), not the backend.
+- Strip splitting: 7.3 vertices per strip, 57% of the strips are quads, and no strip starts with the previous strip's
+  last two vertices (`tests/stress/merge.py`: 5 of 16,890 strip starts in stg061 share even one vertex), so strips cannot be joined.
+- Vertex format: 32 B of TA input per textured vertex is already the TA's smallest textured form. The 16-bit UV form
+  only saves VRAM (20 instead of 24 B per vertex) and is not exact (7-bit mantissa).
+- So the cause is the amount of geometry per frame: 2.49 MB against a 176 KiB RAM pool (each full pool was one
+  flush) and a 768 KiB vertex buffer in VRAM (about 24 B per vertex + 12 B per strip there: 2.15 MB for this frame).
+
+Fixes:
+- List streaming (`list_spill`). When the pool is short, the open scene gets its TA scene now (rendered into its
+  capture). Its biggest list goes to the TA, and those chunks return to the pool (free list). The list stays open at
+  the TA, and later spills append to it. The other lists follow when the scene is sealed. Everything in that scene shares
+  one depth buffer. A streamed screen is presented by one background-copy scene at the flip. Two limits are left:
+  - the TA takes each list once per scene, so only one list streams; the other lists of the scene must fit in the
+    pool until it is sealed (stg061 1x: PT 0.77 MB + TR 0.19 MB per frame; at E/3: 229 KB);
+  - one scene's TA data must fit in the vertex buffer: `STRM_CAP` = vertex buffer - pool - 16 KiB (752 KiB of
+    input with the new defaults).
+  Either one seals the scene, and the next one starts from its capture (counted as `flush pool`).
+- Alpha tests that cannot fail go to OP (item 2). OP is the list the stage geometry streams in.
+- Sizes from the measured peaks (table below). `DC_GS_PVR_VBUF` is now 1 MiB (was 768 KiB) and `TA_POOL_ENTRIES`
+  is 8192 = 256 KiB (was 176 KiB; the old dc_gs_pvr.c arenas were 224 KiB). KOS `pvr_init` always allocates two
+  vertex buffers (two buffer sets, `pvr_buffers.c`, also with `vbuf_doublebuf_disabled`), so each byte costs 2 B of
+  VRAM: texture RAM goes from about 5.19 MB to about 4.7 MB. The pool costs +80 KiB of RAM.
+- Deferred VRAM frees (`vfree`). A full queue (96) used to call `pvr_wait_ready()`. While a streamed scene is open,
+  that call cannot return before its 100 ms timeout: KOS clears `ta_busy` only when all lists of the open scene
+  arrived. Phase 6 (texture wall: uploads replace textures in use) took 5-11 s per frame, all of it in the GS backend.
+  Now the queue holds 384 entries. It waits only when no TA scene is open, and otherwise frees the oldest entry early
+  (counted: `zq wait / force`).
+- VRAM drain (`vram_drain`). In phase 6 the deferred frees did not retire inside one texture-heavy frame (3 MB
+  deferred), so uploads failed (4 s per frame). When a texture allocation fails and the deferred bytes would cover it,
+  the batch is flushed (`flush vram`), the backend waits for the render and frees the queue, and the allocation is
+  retried. KOS prints `out of PVR memory` for each failed first try (109-150 lines in a full run, all in phase 6).
+- Depth across a split: the PVR2 keeps depth in the tile buffer and has no depth buffer in VRAM to save or load.
+  Sending the earlier depth-writing geometry again needs the same vertex-buffer space whose lack forced the split.
+  The hardware route is multi-pass rendering: `TA_LIST_CONT` (0x5F8160) lets one render take the OP / PT / TR lists
+  again in a second pass, and region-array entries without Z clear keep depth between passes. That removes the
+  one-list-per-scene limit of streaming (above) with depth kept, but every pass still has to fit in the vertex
+  buffer. KOS defines the register only (no multi-pass tile matrix); not implemented, emulator support not checked.
+
+**2. Alpha tests that cannot fail -> OP.** The converter stores each view's lowest texel alpha level in PVN1 record
+flags bits 6-7 (`FL_AMIN`): 2 = every texel GS alpha >= 0x80, 1 = >= 1, 0 = some 0 or unknown. The level is taken from
+the alpha the PVR draws: CT32 converted; CT16 texels and CLUTs bit 15 -> 255 / 0, because the backend does not apply
+TEXA (same assumption as the converter: TA0 0, TA1 >= 0x80); CT24 opaque. A PAL4 record carries the mask of the palette
+indices its texels use (aux `0x10000 | mask`). At bind time the backend takes the level from the alpha of those bound
+CLUT entries (`pb[].ge1 / ge80`, written by `pal_bind`). `build_state` handles ATE with GEQUAL / GREATER / NOTEQUAL
+and no blending. `need` = the lowest passing alpha. The texel bound uses MODULATE `(At * Av) >> 7`, DECAL /
+HIGHLIGHT2 `At`, HIGHLIGHT `>= At`; untextured or TCC 0 uses `Av`. When the test cannot fail for any vertex alpha
+>= `avmin`, the state goes to OP. A vertex below `avmin` (checked in `vertex_kick` and the `packed_fast` pre-scan;
+`gs_pvr_vu_begin` uses the kernel's `amin`, see Open issues) locks the state to PT until a draw register changes
+(`pt_lock`). Render-target textures never move. On the GS a test that always passes draws exactly like no test (ABE off), so the moved geometry is drawn
+the same.
+Vertices by decision (`tests/stress/ptop.py`, after blob): stg061 60% OP / 32% PT (alpha-0 texels with AREF 0x7F, or
+alpha-0 texels) / 8% TR; stg174 87% OP; stg031 77% OP; Sonic 99% OP. Before, everything alpha-tested was PT: 92% of
+stg061, 87% of stg174, 88% of stg031, 99% of Sonic. Report line: `alpha test -> OP n states, PT kept, PT lock`.
+
+**3. stg031 palette binds.** `assets/tools/pvrtex/t4_plan.py ASSETS OUT.tsv [--budget 40]` runs at build time, before
+`ram_plan.py` and the AFS stage. A stage family is the AFS entries between two `space.bin` entries that hold a `stgNNN`
+entry. In each family the plan counts the distinct T4 CLUTs by content, because `pal_bind` shares units by content.
+Above 40 of the 64 PAL4 units (the rest stay for HUD, character and effect palettes and the PAL8 banks), it bakes
+every T4 SVR of a CLUT, cheapest CLUT first. Cost = baked native leaf minus PAL4 native leaf, converted exactly as
+the AFS stage converts (class VQ gate, VQ cache `PVRTEX_OUT/vq` shared with that stage). A 16-bit bake is 4x the PS2
+texel bytes. A VQ bake (>= 64x64, above the class gate) is about half plus the codebook, so large VQ-able textures go
+first and save RAM and VRAM. Baked means the T8 form: CLUT applied, record aux = CLUT transfer hash. The CLUT record
+is dropped when no unbaked T4 view is left. `afs_plugin.py` reads `PVRTEX_OUT/t4_plan.tsv` (`PVRTEX_T4PLAN`) into
+`pvrtex.FORCE_T4BAKE`. `ram_plan.py` treats baked T4 SVRs of >= 64x64 as VQ candidates, like T8.
+At runtime `view_load` returns -3 for a baked T4 view, and `build_state` gets the view again paired with its CLUT
+upload, as for T8 (counted `T4 baked`). The game's uploads and draws do not change.
+Plan over the game: 14m33s for the first run (VQ encodes), then cached. It bakes 1,765 T4 SVRs in 36 families,
+1,523 of them VQ: PS2 19,762,176 B, PAL4 20,008,928 B, baked 12,586,240 B (0.64x PS2, -7.4 MB against PAL4). stg031:
+176 T4 textures with 176 distinct CLUTs, 136 baked. The first version baked the smallest textures first (16-bit
+exact): 1,374 SVRs, PS2 7,738,560 B -> 9,302,816 B (1.20x PS2, +1.37 MB over PAL4), against the RAM rule. With cost order the stress blob's textures are
+3,207,168 B, against 3,669,216 B for the tree converter and 4,020,896 B for the first plan.
+Converter test `tests/pvr/test_pvrtex_t4.py [--pvrtex DIR]`: 59 checks, 0 failures. It uses synthetic T4 / T8 / CT32 /
+CT16 SVRs and checks the PAL4 aux masks, that baking is exact against PAL4 + CLUT (64x64 own-PSM and 128x128
+CT32-swizzled uploads), the CLUT hash in aux, the dropped CLUT record, the AMIN levels and the `FORCE_T4BAKE` routing.
+`CLASS_VERSION` is 6, so the AFS is reconverted.
+
+**4. sea_na_net00 smear: cleared for the texture.** `sea_na_net00.svr` (T4 256x128, CT32 CLUT, uploaded as CT32
+128x32) is the non-square PSMT4 case of the swizzle fix. On the host, `svr.decode` with the old map4 (row stride
+min(w, h)) gives scrambled texels, and the fixed map4 gives the net. The converter's PAL4 record
+(`build-pvr/wip3/pvrtex`) through its CLUT equals the fixed decode for all 32,768 texels, colour and alpha. The
+backend draws that record as is.
+Horizontally streaked bands are still visible in the phase 11 frames, for example the green and grey bands at the left
+of `run_w6v15/ram_011006.png`. They belong to other meshes; their UVs are not checked yet. `run_p11bigu` is not a
+reference any more: the dedup moved the dense-part camera, so the same frame now looks at a rock face. The host
+preview (`preview.py --scene 0 --frame 94 --far 0.3333`) confirms that view.
+
+**5. Found by the stress: upload table full.** `upl[]` held 192 live GS uploads (textures + CLUTs in GS memory).
+When it is full, a new upload is not identified, so its texture is not bound (`no tex`) and its geometry is dropped
+(`drop off-target`). Every run printed `upload table full`, b17 included:
+- stg174 after stg061 lost 15,056 vertices in 8 frames in both b17 and w6: the drum wall of the arena (host preview:
+  a solid cylinder). That is why the phase 4 picture shows the arena's inside.
+- stg031 lost 67,136 vertices in b17 and 58,576 in w6.
+- The texture wall lost 22,978 in b17 and 18,142 in w6.
+- Which textures were lost depends on the phase order. A run of phases 0/4/5/11 drew the drum but lost the rock in
+  front of the phase 11 camera (63,570 vertices).
+The table now holds 512 entries (`UPL_MAX`, about 150 B each: +48 KiB bss). With it, no run prints the warning. The
+only vertices left undrawn are 1,632 in the texture wall: 408 failed palette binds of its 425 textures, which are not
+planned for baking.
+A run without spills is the reference: 1 MiB pool, 1.5 MiB vertex buffer, phases 4 and 11 (`run_w6g`). The streamed
+run sends the same TA data within the per-spill headers: phase 4 OP 561,203 vs 560,806 B, phase 11 573,516 vs
+573,158 B. The pictures match the host preview. In phase 4 the drum wall is drawn. In phase 11 the rock is in front
+of the camera, and the sea, drawn later, does not cover it.
+
+**Results, before / after** (emulator, 8 frames per phase, 3 of them warm-up). Before = b17 (`run_b17`). After = the
+patch with its defaults: vertex buffer 1 MiB, pool 256 KiB, `UPL_MAX` 512 (`run_w6e`, `build-pvr/stress/build_w6e.sh`).
+"Vertices dropped" is the backend's `drop off-target` (texture not bound) per phase. b17's lower TA totals in phases
+4-6 are the geometry it dropped.
+| Phase | frame ms | GS backend ms | flushes / frame | scenes / frame | TA KB/frame after: OP / PT / TR | pal full | vertices dropped |
+|---|---|---|---|---|---|---|---|
+| 0 stg061 1x | 198 / 205 | 117 / 124 | 13.8 / 3 | 14.8 / 4 | 1521 / 773 / 189 | 0 / 0 | 0 / 0 |
+| 1 stg061 2x | 387 / 401 | 225 / 238 | 28 / 6 | 29 / 8 | 3063 / 1542 / 374 | 0 / 0 | 0 / 0 |
+| 2 stg061 4x | 764 / 789 | 441 / 465 | 56 / 12 | 57 / 14 | 6108 / 3077 / 737 | 0 / 0 | 0 / 0 |
+| 3 stg061 overview | 295 / 306 | 174 / 186 | 22 / 5 | 23 / 7 | 2386 / 1272 / 302 | 0 / 0 | 0 / 0 |
+| 4 stg174 | 44 / 43 | 24 / 23 | 3 / 0 | 4 / 2 | 561 / 0 / 76 | 0 / 0 | 15,056 / 0 |
+| 5 stg031 | 115 / 116 | 76 / 76 | 5 / 1 | 6 / 3 | 877 / 166 / 196 | 192 / 0 | 67,136 / 0 |
+| 6 texture wall + stg061 | 342 / 500 | 246 / 404 | 14 / 5 | 15 / 6 | 1582 / 799 / 182 | 1440 / 408 | 22,978 / 1,632 |
+| 7 16 Sonic + stg061 | 386 / 401 | 216 / 231 | 31 / 6 | 32 / 8 | 4527 / 779 / 213 | 0 / 0 | 0 / 0 |
+| 8 VU1 stg174 terrain | 255 / 94 | 27 / 27 | 4 / 0 | 5 / 2 | 0 / 674 / 50 | 0 / 0 | 0 / 0 |
+| 9 VU1 stg174 terrain 4x | 1018 / 376 | 111 / 110 | 16 / 3 | 17 / 4 | 0 / 2701 / 196 | 0 / 0 | 0 / 0 |
+| 10 VU1 16 Sonic + terrain | 614 / 441 | 92 / 94 | 21 / 3 | 22 / 5 | 0 / 3662 / 82 | 0 / 0 | 0 / 0 |
+| 11 stg061 draw dist E/3 | 61 / 63 | 36 / 38 | 3 / 0 | 4 / 2 | 344 / 122 / 106 | 0 / 0 | 0 / 0 |
+
+b17's per-list byte counters do not cover the frame (OP 160 B), so its split is not compared; the host split is
+in item 2.
+- Mid-frame flushes on stg061 1x: 13.8 -> 3 per frame. With the old sizes (768 KiB / 176 KiB, `run_w6u`) it is 5.
+  stg174 3 -> 0, stg031 5 -> 1, draw distance E/3 3 -> 0 (one scene: the rock in front of the camera keeps its depth
+  against the sea drawn later).
+- The emulator frame time does not drop: it measures SH-4 time, and the flushes cost there only in background
+  copies. GS backend +7 ms on stg061 1x. Phase 6 costs +158 ms: about 21,000 more vertices drawn, 15 VRAM drains
+  and 150 KOS `out of PVR memory` prints. Frame times of phases 8-10 come from the VU1 agent's kernels in
+  `build-vu1/sh4`, which changed between runs; the GS backend column is the comparable one.
+- Palette binds: stg031 192 -> 0 failed per phase. The wall (425 textures, synthetic thrash) 1440 -> 408.
+
+Vertex buffer / pool, flushes per frame (scene peak = most TA input in one scene; texture RAM after `pvr_init`):
+
+| Run | vertex buffer / pool | texture RAM | stg061 1x | stg174 | stg031 | E/3 |
+|---|---|---|---|---|---|---|
+| `run_w6u` | 768 KiB / 176 KiB | 5.19 MB | 5 | 0 | 2 | 1 |
+| `run_w6d` | 1 MiB / 224 KiB | about 4.7 MB | 4 | 0 | 1 | 0.2 |
+| `run_w6e` (defaults) | 1 MiB / 256 KiB | about 4.7 MB | 3 | 0 | 1 | 0 |
+| `run_w6q` | 1.5 MiB / 256 KiB | 3.6 MB | - | 0 | - | 0 |
+| `run_w6g` (no spills) | 1.5 MiB / 1 MiB | 3.6 MB | - | 0, one scene | - | 0, one scene |
+
+Scene peaks with the defaults are 0.60-1.03 MB of TA input. The stg061 1x frame (2.49 MB) does not fit in one scene
+at any size that leaves VRAM for textures and the 2 MiB of render targets.
+`run_w6v15` and `run_w6p` (phases subsets) lost textures to the full upload table and are kept only for the record.
+
+Screenshots (`build-pvr/stress/run_<run>/ram_<phase>006.png`; game data, git-ignored):
+- stg061 1x (`000006`): b17 and w6e look alike. After 3 flushes the sea still covers the islands.
+- stg174 (`004006`): w6e shows the closed drum wall with its glowing rim, as the host preview does. b17 / w6 show the
+  arena's inside because the drum was dropped.
+- stg031 (`005006`): w6e shows the city like b17 plus the textures b17 dropped. A new full-height dark band at the
+  left edge appears in every run with the larger upload table. No triangle in front of the camera covers that area in
+  the host data; open.
+- texture wall (`006006`): b17 draws the first rows and some tiles. w6e fills the wall.
+- E/3 (`011006`): b17 shows the sea over everything. w6e shows the rock face in front of the camera, matching
+  `preview.py --scene 0 --frame 94 --far 0.3333`.
 
 ## Open issues
+- Stress stg031 (phase 5): with the larger upload table a full-height dark band appears at the left edge
+  (`run_w6e/ram_005006.png`). No triangle in front of the camera covers that area in the host data. Not explained.
+- VU1 direct path: `gs_pvr_vu_begin` cannot see the packet's vertex alphas (the kernel writes them later). Until the
+  VU1 agent's `build-vu1/vu1_ta_amin.patch` (`dc_vu1_ta_t.amin`, `DC_VU1_TA_AMIN`; on top of `vu1_clip.patch`) is in,
+  an OP-promoted state sends the packet to the parser. With it, the packet goes to the parser only when `amin` is
+  below the state's `avmin`. Not run yet with both patches.
 - RTT output is RGB565: the alpha of 32-bit render targets is lost. ARGB4444 output would need an FB_W_CTRL switch per
   scene.
-- After a scene split, depth is not restored: the background copy carries no depth. Planned: replay the OP prims of
-  the earlier part. The same holds for a mid-frame batch flush (TA pool or scene table full): later depth-tested
-  geometry no longer sees the earlier part's depth. Counted on the report line (`flush scn / pool`).
+- After a scene split, depth is not restored: the background copy carries no depth. The same holds for a mid-frame
+  batch flush (TA pool, vertex buffer, scene table or VRAM): later depth-tested geometry no longer sees the earlier
+  part's depth. Counted on the report line (`flush scn / pool`, `flush vram`). Replaying the earlier geometry needs
+  the vertex-buffer space whose lack caused the split. The hardware route is multi-pass (`TA_LIST_CONT`, region-array
+  entries without Z clear), which keeps depth across passes of one render but still needs every pass in the vertex
+  buffer; KOS has no multi-pass tile matrix (not implemented).
+- List streaming streams one list per scene (the TA takes each list once per scene). The other lists of the scene
+  must fit in the TA pool until the scene is sealed: on stg061 1x the PT + TR lists (0.96 MB per frame) cause the
+  remaining flushes at any vertex buffer size.
+- KOS `pvr_init` allocates two vertex buffers, OPB sets and tile matrices (`pvr_buffers.c`, also with
+  `vbuf_doublebuf_disabled`), so `DC_GS_PVR_VBUF` costs twice its size in texture RAM.
+- `vram_drain`: KOS prints `out of PVR memory` for each failed first allocation before the drain retries it.
+- CT16 alpha levels (`FL_AMIN`) assume the backend draws CT16 alpha as converted (bit 15 -> 255 / 0), as the converter
+  does (TEXA TA0 0, TA1 >= 0x80). A game TEXA with TA1 < 0x80 would make the OP decision wrong for those textures.
+- The VU1-output path (stress phases 8-10) still lands in PT: 2.7 MB of PT per frame in phase 9, while the host
+  analysis puts 87% of stg174 in OP. The vertex alpha or TEST that path passes keeps the states PT (VU1 agent).
+- VU1 agent report: Sonic white after a mid-frame flush on the VU direct path. Not reproduced on the CPU path
+  (phase 7: same counters with and without flushes, Sonic textured).
+- `stream_ptop.patch` adds about 7 ms of GS backend CPU on stg061 1x (117 -> 124 ms per frame, emulator), most likely
+  the `packed_fast` vertex-alpha pre-scan and the DMA syncs of list spills. Not profiled yet.
 - Present rule (b14, 506252b9): every DISPFB write presents what was drawn since the last present. Game scheme (b14
   GS-DISP log, b15 scene trace): offscreen + copy. The frame is drawn into FBP 0x000 (CT32, FBW 8 = 512x448), copied
   by 20 TR sprites of 32 pixels into FBP 0x070 (CT16 640x448, XYOFFSET y 0 / 8 per field), DISPFB1 = 0x070 once per

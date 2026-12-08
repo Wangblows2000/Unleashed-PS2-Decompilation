@@ -146,10 +146,12 @@ def sym_pages(off, n):
 def read_temp(paths, npages, syms=None):
     """page-in count per page, summed over files. A file holds "page count" lines, "count symbol" lines (a cold
     function name: survives relinks; a page gets the largest count of its functions; needs syms = elf_cold_syms),
-    or is a serial log whose last "cold: temp" report is used."""
+    or is a serial log whose last "cold: temp" report is used. A name defined more than once (static helpers such
+    as dc_ee_divf, copied into many objects) is ambiguous and ignored."""
     byname = {}
     for o, n, name in syms or ():
         byname.setdefault(name, []).append((o, n))
+    byname = {k: v for k, v in byname.items() if len(v) == 1}
     tot = [0] * npages
     for p in paths:
         rows, plain = {}, [0] * npages
@@ -175,9 +177,13 @@ def read_temp(paths, npages, syms=None):
 
 def export_temp(temp, syms, out):
     """page temperature -> "count symbol" lines: every cold function of a paged-in page, with the largest count of
-    the pages it spans (a superset of the functions that faulted; robust input for a later link)"""
+    the pages it spans (a superset of the functions that faulted; robust input for a later link). Names defined
+    more than once are left out: a later link could not tell their copies apart."""
     best = {}
+    cnt = {}
+    for o, n, name in syms: cnt[name] = cnt.get(name, 0) + 1
     for o, n, name in syms:
+        if cnt[name] > 1: continue
         c = max((temp[pg] for pg in sym_pages(o, n) if pg < len(temp)), default=0)
         if c: best[name] = max(best.get(name, 0), c)
     with open(out, 'w') as f:

@@ -13,6 +13,21 @@
 #if defined(__sh__) && !defined(DC_VU_SH4)
 #define DC_VU_SH4 1
 #endif
+/* stage profile (tests only, -DDC_VU1N_SPROF, SH-4): raw TMU2 ticks (Pck / 4: 80.2 ns) per stage, calls per stage,
+ * vertices of the native batches (tests/vu1/vstress.c prints them per phase) */
+#if defined(DC_VU1N_SPROF) && defined(DC_VU_SH4)
+extern uint64_t dc_vu1n_sp[16]; extern uint32_t dc_vu1n_spc[16], dc_vu1n_spv;
+static inline uint32_t dc_sp_rd(void) { return *(volatile uint32_t *)0xFFD80024u; }
+static inline void dc_sp_acc(int k, uint32_t t0) {
+    const uint32_t t1 = dc_sp_rd();
+    dc_vu1n_sp[k] += t0 >= t1 ? t0 - t1 : t0 + *(volatile uint32_t *)0xFFD80020u - t1; dc_vu1n_spc[k]++;
+}
+#define SP_T(t) const uint32_t t = dc_sp_rd()
+#define SP_ACC(k, t) dc_sp_acc(k, t)
+#else
+#define SP_T(t) ((void)0)
+#define SP_ACC(k, t) ((void)0)
+#endif
 
 typedef union { float f[4]; uint32_t u[4]; uint64_t q[2]; } dc_vq_t;
 
@@ -45,10 +60,13 @@ extern void dc_gif_stream(const uint64_t *p, uint32_t qwc);
 
 /* statistics */
 typedef struct { unsigned mpg, mpg_unknown, mscal, runs, dispatch_miss, unpack, xgkick, progs_used; uint32_t last_unknown_key, last_miss_key, last_miss_pc;
-                 unsigned native, native_fallback, ta_direct; } dc_vu1_stats_t;   /* native: batches run by a dc_vu1_native.c
-                                                                       * kernel; native_fallback: kernel entries handed back
-                                                                       * (clipper); ta_direct: kernel packets converted into
-                                                                       * the TA pool (dc_vu1_ta.h) instead of XGKICKed */
+                 unsigned native, native_fallback, ta_direct, native_lib, lib_clip; } dc_vu1_stats_t;   /* native: batches run by a
+                                                                       * dc_vu1_native.c kernel; native_fallback: kernel entries
+                                                                       * handed back; ta_direct: kernel packets converted into
+                                                                       * the TA pool (dc_vu1_ta.h) instead of XGKICKed;
+                                                                       * native_lib: native batches that took the library path
+                                                                       * (a vertex outside the guard band); lib_clip:
+                                                                       * triangles the library path clipped */
 extern dc_vu1_stats_t dc_vu1_stats;
 /* Reached VU1 programs (hot/cold code split, tests/vu1/vu1_hot.py): dispatches per dc_vu1_progs[] index.  Unless
  * DC_VU1_NO_TRACE, the serial console gets one line per program at its first upload ("VU1MPG vu1c_<key> ...", or

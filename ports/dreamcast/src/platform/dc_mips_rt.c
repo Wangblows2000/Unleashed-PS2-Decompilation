@@ -89,7 +89,9 @@ static uint32_t dc_bad_call_stub(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t
 }
 static int cmp_u32(const void *a, const void *b) { uint32_t x = *(const uint32_t *)a, y = *(const uint32_t *)b; return x < y ? -1 : x > y; }
 void *mips_resolve(uint32_t addr) {
+#ifndef DC_RELEASE
     dc_stack_quick(addr);
+#endif
     if (addr == 0) {   /* jalr through a null pointer (unset callback / empty vtable slot): report, never jump to 0 */
         /* caller's callee-saved r8-r14 (translated code keeps MIPS s-registers there), captured on this cold path only
          * (no cost per computed call); valid while mips_resolve itself keeps no value in them, checked with objdump */
@@ -183,7 +185,10 @@ static void *wd_thread(void *p) {
 #ifdef DC_VU1_PROF
         dc_vu1_prof_report();                         /* make VU1PROF=1: "VU1PROF:" lines, the last second (dc_vu1.c) */
 #endif
-        { extern void dc_stack_check(const char *); dc_stack_check("watchdog"); }
+        { extern void dc_stack_check_all(const char *); dc_stack_check_all("watchdog"); }
+        /* serial volume: the per-second report (WD: main / trace / regs, ~300 B of polled 115200-baud output) only
+         * every 10 s; the one-shot hang dumps at 5/6/20/21 s stay. The stack check above still runs every second. */
+        if (n % 10 != 9 && n != 5 && n != 6 && n != 20 && n != 21) continue;
         struct mallinfo mi = mallinfo();   /* KOS heap: in use / free (arena + untouched top) -> sizes the psmem reserve */
         uint32_t top = (uint32_t)(0x8D000000u - ((uintptr_t)sbrk(0) | 0x80000000u));
         printf("WD: main pc %08lx pr %08lx kos heap used %u KiB free %u KiB\n", (unsigned long)wd_target->context.pc,

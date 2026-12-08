@@ -62,8 +62,14 @@ $(B)/meshes/corpus.vmc: tests/vu1/mesh_corpus.py $(addprefix $(U)/,$(MESH_MODELS
 $(B)/obj/dc_vu1_native.o: $(VU1_SRC)/dc_vu1_native.c $(VU1_SRC)/dc_vu1.h $(VU1_SRC)/dc_vu1_rt.h
 	@mkdir -p $(B)/obj
 	$(CC) $(CFL) -Wall -c $< -o $@
-$(B)/meshrun: tests/vu1/meshrun.c tests/vu1/vmc.c tests/vu1/vmc.h tests/vu1/vu1ref.h $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native.o $(B)/obj/vu1ref.o
+$(B)/meshrun: tests/vu1/meshrun.c tests/vu1/vscene.h tests/vu1/vmc.c tests/vu1/vmc.h tests/vu1/vu1ref.h $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native.o $(B)/obj/vu1ref.o
 	$(CC) $(CFL) -o $@ tests/vu1/meshrun.c tests/vu1/vmc.c $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native.o $(B)/obj/vu1ref.o -lm
+# FTRV error measurement build (tests/vu1/ftrv_meas.h inside pass2_c; docs/VU1.md "FTRV bound")
+$(B)/obj/dc_vu1_native_fm.o: $(VU1_SRC)/dc_vu1_native.c $(VU1_SRC)/dc_vu1.h $(VU1_SRC)/dc_vu1_rt.h tests/vu1/ftrv_meas.h
+	@mkdir -p $(B)/obj
+	$(CC) $(CFL) -DDC_VU1N_FTRV_MEAS -Wall -c $< -o $@
+$(B)/meshrun_fm: tests/vu1/meshrun.c tests/vu1/vscene.h tests/vu1/vmc.c tests/vu1/vmc.h tests/vu1/vu1ref.h $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native_fm.o $(B)/obj/vu1ref.o
+	$(CC) $(CFL) -DDC_VU1N_FTRV_MEAS -o $@ tests/vu1/meshrun.c tests/vu1/vmc.c $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native_fm.o $(B)/obj/vu1ref.o -lm
 mesh: $(B)/meshrun $(B)/meshes/corpus.vmc
 	$(B)/meshrun $(B)/meshes/corpus.vmc -g $(B)/meshes/gif.bin > $(B)/meshes/meshrun.txt || { grep -v ^MESH $(B)/meshes/meshrun.txt; exit 1; }
 	grep -v ^MESH $(B)/meshes/meshrun.txt
@@ -73,21 +79,33 @@ mesh: $(B)/meshrun $(B)/meshes/corpus.vmc
 	grep -v ^MESH $(B)/meshes/meshrun_native.txt
 	cmp $(B)/meshes/gif.bin $(B)/meshes/gif_native.bin && echo "native kernels: GIF output bit-identical to the translation"
 	$(PY) tests/vu1/gif_raster.py $(B)/meshes/corpus.json $(B)/meshes/gif.bin $(B)/meshes/png
-# close-camera corpus (0.8 bounding radii, yaw 0.6): vertices outside the guard band -> the library clipper; native kernels hand
-# those batches back to the translation (docs/VU1.md "Native kernels"); -P: all VU memory starts as garbage
+# close-camera corpus (0.8 bounding radii, yaw 0.6): vertices outside the guard band -> the library clipper (micro 1024);
+# the native kernels run those batches through their library path (docs/VU1.md "Library path"); -P: all VU memory
+# starts as garbage
 $(B)/meshes/corpus_close.vmc: tests/vu1/mesh_corpus.py $(addprefix $(U)/,$(MESH_MODELS))
 	@mkdir -p $(B)/meshes
 	$(PY) tests/vu1/mesh_corpus.py $@ --dist 0.8 --yaw 0.6 --json $(B)/meshes/corpus_close.json $(MESH_MODELS)
 mesh_close: $(B)/meshrun $(B)/meshes/corpus_close.vmc
-# (exit status 1 here: the clipper LQs the w lane of clip-array entries the program stored as xyz -> "uninit reads";
-#  the runs must match and the GIF must stay identical with all VU memory poisoned, -P below)
+# (exit status 1 here: the clipper LQs the clip-array entry one past the last vertex and TOP+436 before it knows it
+#  needs them -> "uninit reads"; the runs must match and the GIF must stay identical with all VU memory poisoned, -P below)
 	$(B)/meshrun $(B)/meshes/corpus_close.vmc -g $(B)/meshes/gif_close.bin > $(B)/meshes/meshrun_close.txt || grep -q 'mismatching runs 0 ' $(B)/meshes/meshrun_close.txt
 	grep -v ^MESH $(B)/meshes/meshrun_close.txt
 	$(B)/meshrun $(B)/meshes/corpus_close.vmc -N -g $(B)/meshes/gif_close_native.bin > $(B)/meshes/meshrun_close_native.txt || grep -q 'mismatching runs 0 ' $(B)/meshes/meshrun_close_native.txt
 	grep -v ^MESH $(B)/meshes/meshrun_close_native.txt
-	cmp $(B)/meshes/gif_close.bin $(B)/meshes/gif_close_native.bin && echo "close camera: native kernels + clipper fallback bit-identical"
+	cmp $(B)/meshes/gif_close.bin $(B)/meshes/gif_close_native.bin && echo "close camera: native kernels + native library path bit-identical"
 	$(B)/meshrun $(B)/meshes/corpus_close.vmc -P -N -g $(B)/meshes/gif_close_P-N.bin > /dev/null || true
 	cmp $(B)/meshes/gif_close.bin $(B)/meshes/gif_close_P-N.bin && echo "close camera: uninitialised clipper reads discarded (GIF identical under -P)"
+
+# the vstress scene on the host (tests/vu1/vscene.h; data: tests/vu1/vstress.mk header): every run of 16 frames of phases
+# 0-5 through the reference interpreter and the native kernels (library path included), compared field by field
+SCENE := $(B)/stress/s174.vmc -S $(B)/stress/s174_tex.bin $(B)/stress/s174_bnd.bin -F 0x3F
+mesh_scene: $(B)/meshrun
+	$(B)/meshrun $(SCENE) -N > $(B)/stress/meshrun_scene.txt || grep -q 'mismatching runs 0 ' $(B)/stress/meshrun_scene.txt
+	grep -v ^MESH $(B)/stress/meshrun_scene.txt
+# FTRV models against the exact clip transform over the same views: max screen / Z / ST error, decision flips, the gate
+mesh_ftrv: $(B)/meshrun_fm
+	$(B)/meshrun_fm $(SCENE) -N > $(B)/stress/meshrun_ftrv.txt || grep -q 'mismatching runs 0 ' $(B)/stress/meshrun_ftrv.txt
+	grep '^FTRV\|^meshes' $(B)/stress/meshrun_ftrv.txt
 
 # runtime unit test (VIF/MSCAL/XGKICK/EE window), the full differential run, then a run whose input words are EE
 # stores to 0x1100C000+ and whose result memory is read back through the EE window (-E)
@@ -106,4 +124,4 @@ trace: $(B)/tr/stamp $(B)/obj/dc_vu1.o $(B)/obj/vu1ref.o tests/vu1/vu1diff.c tes
 	$(CC) $(CFL) -include tests/vu1/trace.h -o $(B)/vu1diff_tr $(B)/tr/vu1_gen_00.c $(B)/tr/vu1_gen_tab.c tests/vu1/vu1diff.c $(B)/obj/dc_vu1.o $(B)/obj/vu1ref.o -lm
 	rm -f $(B)/tr/stamp
 
-.PHONY: mesh_close mesh all test trace
+.PHONY: mesh_close mesh mesh_scene mesh_ftrv all test trace

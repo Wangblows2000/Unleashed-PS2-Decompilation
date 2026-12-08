@@ -140,6 +140,12 @@ def stream(out, orate, fn, after):
                 y = rs(mono, q, p, rt)
                 cc = np.dot(x, y) / np.sqrt(np.dot(x, x) * np.dot(y, y) + 1e-9)
                 if cc > best[0]: best = (cc, p)
+            # fractional refinement (+-1 sample, 0.05 steps): a whole-sample position error caps the fit at ~20 dB
+            # for 1-4 kHz content (TITLE.ADX: 19.5 dB median whole-sample, 49 dB fractional, b18 run)
+            for p in np.arange(best[1] - 1.0, best[1] + 1.0001, 0.05):
+                y = rs(mono, q, p, rt)
+                cc = np.dot(x, y) / np.sqrt(np.dot(x, x) * np.dot(y, y) + 1e-9)
+                if cc > best[0]: best = (cc, p)
         pos = best[1] if best[0] > 0.8 else pred
         if best[0] > 0.8:
             pts.append((w, pos))

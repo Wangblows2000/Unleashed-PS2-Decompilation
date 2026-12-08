@@ -15,7 +15,9 @@ prompts.csv rows (kind,key,x,y,w,h,ps2,dc,style,path):
         style icon (coloured DC icon) | crack (DC icon + the original cracks/ring overlaid) | mono (white outline)
   glyph key = SVR sha1 of a font atlas, rect = the glyph cell from the .fte UVs, style mono (tinted by the renderer)
   text  key = FCO sha1, x = group, y = cell, w = code position of the L/R letter, ps2 = L1/R1, dc = L/R:
-        the digit code after the letter is removed and the cell's run positions are shifted (runs are inclusive)
+        the digit code after the letter is removed and the cell's run positions are shifted (runs are inclusive);
+        ps2 = WORD: the h codes from w are removed (DualShock wording, e.g. 'left ' of 'left analog stick': the DC
+        pad has one analogue stick), dc = the removed words
 Pixels outside the replaced icons stay bit-identical; palette entries used outside are never changed (only entries
 freed by the removed PS2 icon, or unused ones, receive new colours; the rest maps to the nearest existing colour)."""
 import csv, hashlib, os, sys, collections
@@ -185,15 +187,21 @@ def edit_svr(b, rows):
     return out, int(wm.sum()), em, ex
 
 # ------------------------------------------------------------------ text edits
+def deleted(r):
+    """code positions a text row removes: L1/R1 -> the digit after the letter at w; WORD -> codes w .. w+h-1"""
+    w = int(r['w'])
+    return list(range(w, w + int(r['h']))) if r['ps2'] == 'WORD' else [w + 1]
+
 def edit_fco(b, rows):
     d = fcofte.read_fco(b)
     assert fcofte.write_fco(d) == b, 'fco round trip'
     n = 0
     for r in sorted(rows, key=lambda r: (int(r['x']), int(r['y']), -int(r['w']))):
         c = d['groups'][int(r['x'])]['cells'][int(r['y'])]
-        pos = int(r['w']) + 1                 # the digit after the L/R letter
-        del c['codes'][pos]
-        sh = lambda st, en: (st - (st > pos), en - (en >= pos))
+        dl = deleted(r)
+        for pos in reversed(dl): del c['codes'][pos]
+        # runs are inclusive [st, en]: st moves left by the deleted codes before it, en by those at or before it
+        sh = lambda st, en: (st - sum(p < st for p in dl), en - sum(p <= en for p in dl))
         c['runs1'] = [sh(st, en) + tuple(rest) for st, en, *rest in c['runs1']]
         c['runs2'] = [sh(st, en) + tuple(rest) for st, en, *rest in c['runs2']]
         c['runs3'] = [sh(st, en) + (k,) for st, en, k in c['runs3']]

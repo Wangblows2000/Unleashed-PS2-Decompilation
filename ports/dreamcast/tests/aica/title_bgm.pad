@@ -1,14 +1,15 @@
-# In-game audio + attract check: boot -> AUTO_LOAD dialogs -> MAttract (SEGA logo movie: on MOVIES=0 GDIs the dummy
-# M1V, assets/tools/make_dummy_movies.py: 117 pictures at 29.97 fps = 3.90 s, dark picture + growing bar) -> MTitle
-# with TITLE.ADX (BGM) + TITLE_FX.ADX (one-shot) -> 34.5 s idle timeout -> MAttract (movie: START must skip it) ->
-# MTitle again -> START -> mode 0x11, running on past the TITLE.ADX loop seam (95.17 s of the stream).
-# MTitle state 0 (func_00216440) starts SYS/TITLE.ADX (BGM id 0x3F) and SYS/TITLE_FX.ADX (0x40) through func_002C0BE0;
-# the ADXT shim (src/aica/cri_adxt_dc.c) logs "AICA-ADXT: ADXT <name> request", "... go", or "AICA MISS stream".
-# MTitle state 3 = press-start loop: idle counter (+0x80) never reset by input, 34.5 s -> MAttract (BGM fade id 0x3C);
-# trigger bit 1 -> mode 0x11, bit 4 -> mode 8 (option).
+# In-game title BGM check: boot -> AUTO_LOAD dialogs -> MAttract (SEGA logo movie: on MOVIES=0 GDIs the dummy M1V,
+# assets/tools/make_dummy_movies.py: 117 pictures at 29.97 fps = 3.90 s, dark picture + growing bar; then the opening
+# movie M0_01, which START skips) -> MTitle with TITLE.ADX (BGM id 0x3F) + TITLE_FX.ADX (0x40, one-shot) -> the
+# menu (Start Game / Options) is up ~20-30 s after entry -> START = Start Game (state 3 trigger 1 -> mode 0x11
+# path; that branch plays SE 0xF and does NOT fade the BGM, unlike the idle timeout 0x3C and Options 9) -> keep
+# running until TITLE.ADX passes its loop seam (stream 95.17 s; key-on ~6 s after title entry).
+# The idle-timeout / second-attract path is tests/aica/title_idle.pad.
+# MTitle state 0 (func_00216440) starts SYS/TITLE.ADX and SYS/TITLE_FX.ADX through func_002C0BE0; the ADXT shim
+# (src/aica/cri_adxt_dc.c) logs "AICA-ADXT: ADXT <name> request", "... go", "... end" or "AICA MISS stream".
 #   FLYCAST_FULLMMU=1 python3 tools/input/run_script.py tests/aica/title_bgm.pad <GDI> --ram32 --out build-aica/run_title
 #     --wall 3000 --png-every 600 --opt reicast_device_port1_slot1=None
-#   then python3 tests/aica/analyze_game_audio.py build-aica/run_title [--ast .../TITLE.ADX --after S]
+#   then python3 tests/aica/analyze_game_audio.py build-aica/run_title --ast .../TITLE.ADX --after <title entry s>
 # FLYCAST_FULLMMU=1: COLD builds (b15+) need real TLB misses (Makefile `make run`); without it the PS2 data window
 # reads as zeros ("psmem path[0] (null)") and boot dies in a null computed call.
 # --opt reicast_device_port1_slot1=None: no VMU, as tools/run_flycast.sh boots (the harness frontend attaches a blank
@@ -18,6 +19,7 @@ set timeout 3600
 expect_absent "HEAP EXHAUSTED"
 expect_absent "psmem: static TLB map failed"
 expect_absent /^GAME: MISSING/
+expect_absent /^GAME: computed call to PS2 code .* not linked/
 wait_serial "psmem: mapped" 1800
 mark boot: waiting for MAttract
 wait_mode attract 9000
@@ -87,53 +89,25 @@ png a2_24
 press_until START mode title every 60 timeout 9000
 mark title: entered (MTitle state 0 starts TITLE.ADX + TITLE_FX.ADX)
 png title_enter
-# MTitle states 0-2 take ~3 s (sound archive 0x1273 load), state 3 = press-start loop with a 34.5 s idle timeout
-# (no input) -> MAttract + BGM fade (id 0x3C). (The MTitle object is on the PS2 heap, which wait_mem cannot read.)
+# MTitle states 0-2 take ~3 s (sound archive 0x1273 load); the title intro runs before the menu takes input (b18:
+# START at +15 s did nothing, menu on screen at +30 s). Idle timeout (no input, not reset by input) ~56 s after
+# state 3 on b18, so Start Game must come before that.
 wait 900
 png title_15s
 wait 900
 png title_30s
-wait_mode attract 1800
-mark attract3: idle timeout (BGM fade 0x3C); START after 6 s must skip the movie
-wait 30
-png a3_01
-wait 30
-png a3_02
-wait 30
-png a3_03
-wait 30
-png a3_04
-wait 30
-png a3_05
-wait 30
-png a3_06
-wait 30
-png a3_07
-wait 30
-png a3_08
-wait 30
-png a3_09
-wait 30
-png a3_10
-wait 30
-png a3_11
-wait 30
-png a3_12
-press_until START mode title every 60 timeout 1800
-mark title2: entered again (TITLE.ADX restart)
-png title2_enter
-wait 900
-png title2_15s
-mark title2: START (state 3 trigger bit 1 -> mode 0x11, bit 4 -> mode 8)
-press START
-wait 120
+press_until START mem 0x0087099C != 9 every 60 timeout 1200
+mark start game: left MTitle (BGM not faded by this branch)
 png after_start
-wait 1800
+wait 600
+png after_start_10s
+wait 1200
 png after_start_30s
-wait 1800
-png after_start_60s
-wait 2000
-mark title2 + 95 s (TITLE.ADX loop seam at 95.17 s of the stream)
-png after_start_95s
-wait 300
+wait 1200
+png after_start_50s
+wait 1200
+png after_start_70s
+mark title + ~102 s: TITLE.ADX loop seam (stream 95.17 s)
+wait 900
+png after_start_85s
 end

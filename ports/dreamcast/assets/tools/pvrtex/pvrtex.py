@@ -44,6 +44,9 @@ import svr  # noqa: E402  (map8 / map4 swizzle maps, header parser)
 MAGIC, VERSION = 0x58545650, 1            # 'PVTX'
 K_TEX, K_CLUT, K_KNOWN = 1, 2, 3
 FL_BAKED, FL_VQ = 4, 8                    # record flags (bits 0-1: alpha kind 0 opaque / 1 binary / 2 graded; bits 4-5: bands - 1)
+FL_AMIN_SHIFT = 6                         # bits 6-7: lowest GS texel alpha of the view (the game's alpha test, src/pvr
+                                          # gs_pvr.c PT -> OP): 0 some texel 0 / unknown, 1 all >= 1, 2 all >= 0x80
+PAL4_MASK = 1 << 16                       # aux of an unbaked PAL4 record: this bit | mask of the palette indices used
 F_VQ = 1 << 30
 PVRTEX_BIN = os.path.expanduser('~/src/pvrtex/pvrtex')
 VQ_PSNR = 35.0
@@ -125,6 +128,11 @@ def clut_entries(raw, dpsm, cnt):
         j = np.arange(cnt); j = (j & ~0x18) | ((j & 8) << 1) | ((j & 0x10) >> 1); t = t[j]
     return t.astype('<u4').tobytes()
 
+def alevel(a):
+    """FL_AMIN level of converted alpha (GS alpha a >= 0x80 -> 255, else 2a: 255 <=> a >= 0x80, > 0 <=> a >= 1)"""
+    a = np.asarray(a)
+    return 2 if (a == 255).all() else 1 if (a > 0).all() else 0
+
 def pack16(kind, argb):
     a, r, g, b = argb >> 24, (argb >> 16) & 255, (argb >> 8) & 255, argb & 255
     if kind == 0: v = ((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3)
@@ -132,8 +140,10 @@ def pack16(kind, argb):
     else: v = ((a >> 4) << 12) | ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4)
     return v.astype(np.uint16)
 
-def view_native(raw, dpsm, rrw, rrh, psm, w, h):
-    """(fmt, alpha_kind, native bytes) of TEX0 view (psm, w, h) at offset 0 of an upload, or (None, reason, None)."""
+def view_native(raw, dpsm, rrw, rrh, psm, w, h, info=None):
+    """(fmt, alpha_kind, native bytes) of TEX0 view (psm, w, h) at offset 0 of an upload, or (None, reason, None).
+    info (dict): receives 'alevel' (FL_AMIN level of a direct view's alpha as drawn: CT32 converted, CT16 bit 15 -> 255 / 0,
+    CT24 opaque; the backend does not apply TEXA, so this is what the PVR alpha-tests)."""
     if not (8 <= w <= 1024 and 8 <= h <= 1024): return None, 'size outside PVR range', None
     nb = len(raw); a8 = np.frombuffer(raw, np.uint8); tw = twid(w, h)
     pal = 8 if psm == 0x13 else 4 if psm == 0x14 else 0
@@ -158,6 +168,7 @@ def view_native(raw, dpsm, rrw, rrh, psm, w, h):
     if psm in (2, 0x0A) and dpsm == 0 and w >= 64 and h >= 64:      # CT16 stored as CT32 (GS memory order)
         hw = np.frombuffer(raw, '<u2'); c = hw[ct16_in_ct32(w, h) % len(hw)].astype(np.uint32)
         v = ((c >> 15) << 15) | ((c & 31) << 10) | (((c >> 5) & 31) << 5) | ((c >> 10) & 31)
+        if info is not None: info['alevel'] = 2 if (c >> 15).all() else 0
         out = np.zeros(w * h, np.uint16); out[tw] = v; return F_ARGB1555, 1, out.tobytes()
     if not (dpsm == psm or (psm in (2, 0x0A) and dpsm in (2, 0x0A))) or dpsm not in (0, 1, 2, 0x0A):
         return None, 'unsupported upload/TEX0 PSM', None
@@ -168,13 +179,16 @@ def view_native(raw, dpsm, rrw, rrh, psm, w, h):
         al = c >> 24
         kind = 0 if (al >= 0x80).all() else 2 if ((al > 0) & (al < 0x80)).any() else 1
         a = np.where(al >= 0x80, 255, al * 2)
+        if info is not None: info['alevel'] = alevel(a)
         argb = (a << 24) | ((c & 255) << 16) | (((c >> 8) & 255) << 8) | ((c >> 16) & 255)
         v = pack16(kind, argb)
     elif dpsm == 1:
         p = a8[:rrw * rrh * 3].reshape(-1, 3).astype(np.uint32)[i]; kind = 0
+        if info is not None: info['alevel'] = 2
         v = pack16(0, (255 << 24) | (p[:, 0] << 16) | (p[:, 1] << 8) | p[:, 2])
     else:
         c = np.frombuffer(raw[:rrw * rrh * 2], '<u2').astype(np.uint32)[i]; kind = 1
+        if info is not None: info['alevel'] = 2 if (c >> 15).all() else 0
         v = ((c >> 15) << 15) | ((c & 31) << 10) | (((c >> 5) & 31) << 5) | ((c >> 10) & 31)
     out = np.zeros(w * h, np.uint16); out[tw] = v
     return (F_RGB565, F_ARGB1555, F_ARGB4444)[kind], kind, out.tobytes()
@@ -215,23 +229,30 @@ def vq_encode(argb, w, h, cache):
     mse = ((ref - np.stack(q, -1)) ** 2).mean()
     return (pfmt << 27) | F_VQ, data, 10 * np.log10(255.0 ** 2 / max(mse, 1e-9)), cbn * 8
 
-def t8_baked(raw, dpsm, rrw, rrh, w, h, clut_raw, clut_dpsm, vq_cache, vq_psnr):
-    """(fmt, flags, data, note) of a T8 view with its CLUT applied at build time."""
-    idx = t8_indices(raw, dpsm, rrw, rrh, w, h)
+def t4_indices(raw, dpsm, rrw, rrh, w, h):
+    fmt, _, nat = view_native(raw, dpsm, rrw, rrh, 0x14, w, h)
+    if fmt is None: return None
+    p = np.frombuffer(nat, np.uint8); t = np.empty(w * h, np.uint8); t[0::2] = p & 15; t[1::2] = p >> 4
+    return t[twid(w, h)]                                      # raster order
+
+def t8_baked(raw, dpsm, rrw, rrh, w, h, clut_raw, clut_dpsm, vq_cache, vq_psnr, bits=8):
+    """(fmt, flags, data, note) of a T8 view (bits 4: T4) with its CLUT applied at build time."""
+    idx = (t8_indices if bits == 8 else t4_indices)(raw, dpsm, rrw, rrh, w, h)
     if idx is None: return None, 0, None, 'unsupported upload/TEX0 PSM'
-    pal = np.frombuffer(clut_entries(clut_raw, clut_dpsm, 256), '<u4').astype(np.uint32)
+    pal = np.frombuffer(clut_entries(clut_raw, clut_dpsm, 256 if bits == 8 else 16), '<u4').astype(np.uint32)
     argb = pal[idx]
     al = argb >> 24
     kind = 0 if (al == 255).all() else 2 if ((al > 0) & (al < 255)).any() else 1
+    lv = alevel(al) << FL_AMIN_SHIFT
     out = np.zeros(w * h, np.uint16); out[twid(w, h)] = pack16(kind, argb)
     exact = out.tobytes()
     if vq_cache and w * h >= 64 * 64:
         r = vq_encode(argb, w, h, vq_cache)
         if r and r[2] >= vq_psnr and len(r[1]) < len(exact):
-            return r[0], FL_BAKED | FL_VQ | (0 if r[0] >> 27 & 7 == 1 else 1 if r[0] >> 27 & 7 == 0 else 2), r[1], 'vq %.1f dB' % r[2]
+            return r[0], FL_BAKED | FL_VQ | lv | (0 if r[0] >> 27 & 7 == 1 else 1 if r[0] >> 27 & 7 == 0 else 2), r[1], 'vq %.1f dB' % r[2]
         note = 'vq %.1f dB rejected' % r[2] if r else 'vq failed'
     else: note = ''
-    return (F_RGB565, F_ARGB1555, F_ARGB4444)[kind], FL_BAKED | kind, exact, note
+    return (F_RGB565, F_ARGB1555, F_ARGB4444)[kind], FL_BAKED | lv | kind, exact, note
 
 # ---------------------------------------------------------------- transfers of one SVR
 def svr_transfers(b, offs=None):
@@ -306,16 +327,18 @@ class Pack:
 
 CLUT_DROPPED = 0xFFFFFFFE   # aux of a KNOWN record standing for a CLUT transfer whose entries are never read
 
-def convert_transfers(xf, vq_cache=None, vq_psnr=VQ_PSNR, t8_pal=False):
+def convert_transfers(xf, vq_cache=None, vq_psnr=VQ_PSNR, t8_pal=False, t4_bake=False):
     """[(role, bytes, dpsm, rrw, rrh, view[, clut transfer index])] -> records
     (h, usize, kind, psm, tw, th, flags, fmt, data, aux) + notes. A T8 view is baked with the CLUT given by index
     (default: the last CLUT transfer before it, the SVR pairing); t8_pal: kept as PAL8 instead (exact, 1 B/texel like
     the PS2 asset; its CLUT record keeps the entries, bound to palette RAM at draw time like PAL4).
     CLUTs paired only with T8 views (no T4 view in the list) become KNOWN records without data (aux CLUT_DROPPED):
     the backend always binds T8 through the baked record and pairs it by the CLUT transfer's identity (gs_pvr.c
-    view_load), never reading the entries (1 KiB less per T8 leaf in RAM)."""
+    view_load), never reading the entries (1 KiB less per T8 leaf in RAM).
+    t4_bake: T4 views are baked like T8 (palette RAM overflow plan, FORCE_T4BAKE); else PAL4 (aux = PAL4_MASK | used
+    index mask). Every view record carries its lowest texel alpha level in flags bits 6-7 (FL_AMIN_SHIFT)."""
     recs, notes, first, last_clut = [], [], None, None
-    paired, t4 = set(), any(t[5] and t[5][0] == 0x14 for t in xf)
+    paired, t4 = set(), not t4_bake and any(t[5] and t[5][0] == 0x14 for t in xf)
     for n, t in enumerate(xf):
         role, raw, dpsm, rrw, rrh, view = t[:6]
         h = phash(raw)
@@ -327,12 +350,13 @@ def convert_transfers(xf, vq_cache=None, vq_psnr=VQ_PSNR, t8_pal=False):
             w, hh = 1 << tw, 1 << th
             nch = int(role.split('/')[1]) if '/' in role else 1
             flags, aux = 0, 0
-            if psm == 0x13 and not t8_pal:
+            if (psm == 0x13 and not t8_pal) or (psm == 0x14 and t4_bake):
                 ci = t[6] if len(t) > 6 and t[6] is not None else last_clut
-                if ci is None: fmt, nat, note = None, None, 'T8 without CLUT'
+                if ci is None: fmt, nat, note = None, None, 'T%d without CLUT' % (8 if psm == 0x13 else 4)
                 else:
                     c = xf[ci]
-                    fmt, flags, nat, note = t8_baked(raw, dpsm, rrw, rrh, w, hh, c[1], c[2], vq_cache, vq_psnr)
+                    fmt, flags, nat, note = t8_baked(raw, dpsm, rrw, rrh, w, hh, c[1], c[2], vq_cache, vq_psnr,
+                                                     8 if psm == 0x13 else 4)
                     aux = phash(c[1]) & 0xFFFFFFFF
                     if fmt is not None: paired.add(ci)
                     if note.startswith('vq ') and 'rejected' not in note: notes.append('%s: %s' % (role, note))
@@ -340,9 +364,13 @@ def convert_transfers(xf, vq_cache=None, vq_psnr=VQ_PSNR, t8_pal=False):
                 full, frows = raw, rrh
                 if nch > 1:   # banded level: the bands are consecutive in GS memory; the record holds the whole level
                     full = b''.join(x[1] for x in xf[n:n + nch]); frows = rrh * nch
-                fmt, kind, nat = view_native(full, dpsm, rrw, frows, psm, w, hh)
+                info = {}
+                fmt, kind, nat = view_native(full, dpsm, rrw, frows, psm, w, hh, info)
                 note = kind if fmt is None else ''
-                flags = kind if fmt is not None else 0
+                flags = kind | info.get('alevel', 0) << FL_AMIN_SHIFT if fmt is not None else 0
+                if fmt == F_PAL4:   # used palette indices: the backend checks the bound CLUT's alpha over them
+                    p = np.frombuffer(nat, np.uint8); u = np.union1d(np.unique(p & 15), np.unique(p >> 4))
+                    aux = PAL4_MASK | int(sum(1 << int(i) for i in u))
             if fmt is None: notes.append('%s: %s' % (role, note)); recs.append((h, len(raw), K_KNOWN, psm, tw, th, 0, 0, b'', 0xFFFFFFFF))
             else: recs.append((h, len(raw), K_TEX, psm, tw, th, flags | (nch - 1) << 4, fmt, nat, aux))
             first = h
@@ -370,10 +398,12 @@ CHR_PREFIX = ('sonic', 'evil', 'ssonic')
 
 UI_PART = ('ui_', 'cp_', 'font', 'telop', 'talk', 'mission', 'radar', 'result', 'window', 'msg', 'txt', 'caution',
            'loading', 'continue', 'save')
-CLASS_VERSION = 5   # 4: baked T8 CLUT entries dropped (KNOWN), RAM plan (FORCE_VQ); 5: 'btn' T8 -> PAL8
+CLASS_VERSION = 6   # 4: baked T8 CLUT entries dropped (KNOWN), RAM plan (FORCE_VQ); 5: 'btn' T8 -> PAL8;
+                    # 6: alpha level flags (FL_AMIN), PAL4 used-index mask (aux), T4 bake plan (FORCE_T4BAKE)
 # RAM plan (assets/tools/pvrtex/ram_plan.py, read by afs_plugin.py): sha1 of SVRs whose T8 view takes its VQ form at
 # any PSNR, chosen so that no stored AFS entry is larger in RAM than the PS2 original (best PSNR first, per-class floor).
 FORCE_VQ = frozenset()
+FORCE_T4BAKE = frozenset()   # sha1 of SVRs whose T4 views are baked (t4_plan.py: palette RAM overflow of a stage)
 
 def vq_args(b, vq_cache, cls):
     """(VQ cache or None, PSNR gate) for the SVR bytes b of class cls (FORCE_VQ: any PSNR)"""
@@ -391,13 +421,13 @@ def path_class(path):
     if stem.startswith(CHR_PREFIX): return 'chr'
     return 'world'
 
-def native_block(b, vq_cache, vq_psnr, blk_pos, t8_pal=False):
+def native_block(b, vq_cache, vq_psnr, blk_pos, t8_pal=False, t4_bake=False):
     """SVR bytes -> (o, span, block, check, recs, notes): o = payload offset in b, span = original payload bytes,
     block = pvn_blk_t + records + src offsets + data, laid out for a block at leaf offset blk_pos (data 32-aligned)."""
     offs = []
     xf = svr_transfers(b, offs)
     pf, df, w, h, o, ln = svr.header(b)
-    recs, notes = convert_transfers(xf, vq_cache, vq_psnr, t8_pal)
+    recs, notes = convert_transfers(xf, vq_cache, vq_psnr, t8_pal, t4_bake)
     if not any(r[2] == K_TEX for r in recs): raise ValueError('no texture record: ' + '; '.join(notes))
     n = len(recs)
     hdr_len = 16 + 36 * n
@@ -427,7 +457,8 @@ def leaf_svr(b, vq_cache, cls='world'):
     """.svr leaf -> native leaf: original header (GBIX/PVRT chunks, original PVRT length), stub, block. None: keep.
     Class 'btn' (button prompts, never VQ): T8 stays PAL8 (exact, PS2 size in RAM; baked 16-bit would double it)."""
     pf, df, w, h, o, ln = svr.header(b)
-    o2, span, block, check, recs, notes = native_block(b, *vq_args(b, vq_cache, cls), o + 16, t8_pal=cls == 'btn')
+    o2, span, block, check, recs, notes = native_block(b, *vq_args(b, vq_cache, cls), o + 16, t8_pal=cls == 'btn',
+                                                       t4_bake=cls != 'btn' and hashlib.sha1(b).hexdigest() in FORCE_T4BAKE)
     return b[:o] + stub(check, 16, span) + block
 
 def embedded_svrs(b):

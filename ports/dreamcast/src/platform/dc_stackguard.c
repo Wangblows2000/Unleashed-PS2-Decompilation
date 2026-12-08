@@ -108,28 +108,48 @@ void dc_stack_report(void) {
         }
     }
 }
-/* cheap check: guard words of every stack; reports the first breach once (thread running now + its sp) */
-void dc_stack_check(const char *where) {
-    if (breached) return;
-    for (int i = 0; i < nstk; i++) {
-        const uint32_t *p = (const uint32_t *)chk_lo(i);
-        for (uint32_t k = 0; k < GUARD / 4 && (uintptr_t)(p + k) < stk[i].hi; k++) if (p[k] != CANARY) {
-            uintptr_t sp; __asm__ volatile("mov r15, %0" : "=r"(sp));
-            breached = 1;
-            printf("STACK GUARD BREACHED: %s %d [%08lx,%08lx) word +%u = %08lx; detected at %s in thread '%s' sp %08lx\n",
-                   stk[i].name, stk[i].id, (unsigned long)(uintptr_t)p, (unsigned long)stk[i].hi, (unsigned)(k * 4),
-                   (unsigned long)p[k], where, thd_get_current()->label, (unsigned long)sp);
-            dc_stack_report();
-            {   /* DIAG: code-address words on the current stack, innermost first (offline: symbolize, count frames) */
-                int n = 0;
-                printf("STK scan sp %08lx..%08lx:", (unsigned long)sp, (unsigned long)stk[i].hi);
-                for (uint32_t *w = (uint32_t *)(sp & ~3u); (uintptr_t)w < stk[i].hi && n < 4000; w++)
-                    if (*w >= 0x8c010000u && *w < (uint32_t)(uintptr_t)&_etext && (*w & 1) == 0) { printf(" %lx", (unsigned long)*w); n++; }
-                printf("\n");
-            }
-            { extern void dc_trace_dump(void); dc_trace_dump(); }
-            return;
+/* Guard check of stack i: its GUARD lowest bytes must still hold the canary. Reports the first breach once (thread
+ * running now + its sp) and returns 1. */
+static int check_one(int i, const char *where) {
+    const uint32_t *p = (const uint32_t *)chk_lo(i);
+    for (uint32_t k = 0; k < GUARD / 4 && (uintptr_t)(p + k) < stk[i].hi; k++) if (p[k] != CANARY) {
+        uintptr_t sp; __asm__ volatile("mov r15, %0" : "=r"(sp));
+        breached = 1;
+        printf("STACK GUARD BREACHED: %s %d [%08lx,%08lx) word +%u = %08lx; detected at %s in thread '%s' sp %08lx\n",
+               stk[i].name, stk[i].id, (unsigned long)(uintptr_t)p, (unsigned long)stk[i].hi, (unsigned)(k * 4),
+               (unsigned long)p[k], where, thd_get_current()->label, (unsigned long)sp);
+        dc_stack_report();
+        {   /* DIAG: code-address words on the current stack, innermost first (offline: symbolize, count frames) */
+            int n = 0;
+            printf("STK scan sp %08lx..%08lx:", (unsigned long)sp, (unsigned long)stk[i].hi);
+            for (uint32_t *w = (uint32_t *)(sp & ~3u); (uintptr_t)w < stk[i].hi && n < 4000; w++)
+                if (*w >= 0x8c010000u && *w < (uint32_t)(uintptr_t)&_etext && (*w & 1) == 0) { printf(" %lx", (unsigned long)*w); n++; }
+            printf("\n");
         }
+        { extern void dc_trace_dump(void); dc_trace_dump(); }
+        return 1;
+    }
+    return 0;
+}
+/* Every stack (watchdog, and the computed-call quick check once the main stack's first guard word changed). */
+void dc_stack_check_all(const char *where) {
+    if (breached) return;
+    for (int i = 0; i < nstk; i++) if (check_one(i, where)) return;
+}
+/* Hot paths (every EE syscall, sceSifCallRpc, the PS2 sbrk): DC_STACK_RR stacks per call, round robin, so every guard
+ * word of every stack is still checked within nstk / DC_STACK_RR calls (a canary, once overwritten, stays changed, so
+ * a breach is still caught, at most that many calls later; the report names the breached stack either way). Checking
+ * all stacks on every call cost 64 words x nstk per syscall: 12.5 ms per frame, 23 % of the SH-4, on the b17 no-card
+ * dialog (build-sh4/prof/b17, docs/SH4_PERF.md). */
+#ifndef DC_STACK_RR
+#define DC_STACK_RR 2
+#endif
+void dc_stack_check(const char *where) {
+    static int rr;
+    if (breached) return;
+    for (int j = 0; j < DC_STACK_RR && j < nstk; j++) {
+        if (rr >= nstk) rr = 0;
+        if (check_one(rr++, where)) return;
     }
 }
 /* very cheap: first guard word of the main stack only (called on every computed call) */
@@ -137,7 +157,7 @@ uint32_t *dc_stack_main_word;
 void dc_stack_quick(uint32_t where_pc) {
     if (breached || !dc_stack_main_word || *dc_stack_main_word == CANARY) return;
     char b[48]; snprintf(b, sizeof b, "computed call to %08lx", (unsigned long)where_pc);
-    dc_stack_check(b);
+    dc_stack_check_all(b);
 }
 
 /* abort() override: newlib/KOS abort is silent ("arch: aborting the system"); name the caller and thread so the

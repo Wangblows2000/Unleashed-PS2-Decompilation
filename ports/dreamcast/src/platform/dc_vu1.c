@@ -187,6 +187,7 @@ static inline void ctx_check(void) {}
 #endif
 
 void dc_vu1_run(uint32_t pc) {
+    SP_T(t10);
     dc_vu1_stats.runs++;
     PROF_RUN0(pc);
     ctx_check();
@@ -212,7 +213,9 @@ void dc_vu1_run(uint32_t pc) {
             if (nf) {
                 if (tr) { dc_vu1_kgen++; tr = 0; }
                 PROF_T0();
+                SP_T(t11);
                 int nr = nf(&dc_vu1, pc);
+                SP_ACC(11, t11);
                 PROF_ADD(0);
                 PROF_NAT(nr);
                 if (nr < 0) { dc_vu1_stats.native++; break; }
@@ -222,7 +225,9 @@ void dc_vu1_run(uint32_t pc) {
 #endif
         tr = 1;                                       /* a translated run may change any register or memory */
         PROF_T0();
+        SP_T(t15);
         int rc = dc_vu1_progs[s].fn(&dc_vu1, pc);
+        SP_ACC(15, t15);
         PROF_ADD(1);
         if (rc == -1) break;
         if (rc == -2) { dc_vu1_stats.dispatch_miss++; dc_vu1_stats.last_miss_key = dc_vu1_progs[s].key; dc_vu1_stats.last_miss_pc = dc_vu1.miss_pc; break; }
@@ -232,6 +237,7 @@ void dc_vu1_run(uint32_t pc) {
     in_run = 0;
     fpscr_leave(fp);
     PROF_RUN1();
+    SP_ACC(10, t10);
 }
 
 static void start_program(uint32_t pc) {              /* MSCAL/MSCNT/MSCALF: latch TOP/ITOP, flip the double buffer */
@@ -351,6 +357,38 @@ void dc_vu1_prof_report(void) {
 #endif
 
 /* ---------------------------------------------------------------- UNPACK */
+/* n >= 1 qwords from s to d (V4-32 with STCYCL n/n: the data is the VU memory image).  SH-4: FMOV.D pairs with FPSCR.SZ
+ * set when both are 8-byte aligned (VIF data follows a 32-bit VIFcode, so the source may be only 4-byte aligned); KOS
+ * saves / resets FPSCR on interrupt entry, so SZ set here never leaks into a handler. */
+static inline void qcopy(uint32_t *d, const uint32_t *s, uint32_t n) {
+#ifdef DC_VU_SH4
+    if (!(((uintptr_t)d | (uintptr_t)s) & 7)) {
+        uint32_t fp, t;
+        __asm__ __volatile__(
+            "sts fpscr,%[fp]\n\t"
+            "mov %[fp],%[t]\n\t"
+            "or %[sz],%[t]\n\t"
+            "lds %[t],fpscr\n"
+            "1:\n\t"
+            "fmov @%[s]+,dr0\n\t"
+            "fmov @%[s]+,dr2\n\t"
+            "dt %[n]\n\t"
+            "fmov dr0,@%[d]\n\t"
+            "add #8,%[d]\n\t"
+            "fmov dr2,@%[d]\n\t"
+            "bf.s 1b\n\t"
+            "add #8,%[d]\n\t"
+            "lds %[fp],fpscr\n"
+            : [s] "+r"(s), [d] "+r"(d), [n] "+r"(n), [fp] "=&r"(fp), [t] "=&r"(t)
+            : [sz] "r"(0x100000u)
+            : "fr0", "fr1", "fr2", "fr3", "t", "memory");
+        return;
+    }
+    do { const uint32_t a = s[0], b = s[1], c = s[2], e = s[3]; d[0] = a; d[1] = b; d[2] = c; d[3] = e; d += 4; s += 4; } while (--n);
+#else
+    memcpy(d, s, (size_t)n * 16);
+#endif
+}
 static void unpack(struct vifst *vs, dc_vq_t *mem, uint32_t amask, uint32_t code, const uint32_t *data, uint32_t avail_words) {
     uint32_t cmd = (code >> 24) & 0x7F, num = (code >> 16) & 0xFF, imm = code & 0xFFFF;
     uint32_t vl = cmd & 3, vn = (cmd >> 2) & 3, masked = (cmd >> 4) & 1, usn = (imm >> 14) & 1, flg = (imm >> 15) & 1;
@@ -403,7 +441,54 @@ static void unpack(struct vifst *vs, dc_vq_t *mem, uint32_t amask, uint32_t code
             return;
         }
         uint32_t i = 0;                                                    /* MASK 0 / unmasked: data in every field */
-        if (vl == 0) {
+        if (cl == wl || wl == 1) {
+            /* constant stride: STCYCL n/n (every mesh V4-32: consecutive qwords) or n/1 (prelit: every cl-th); the index
+             * advances by st per element, so the cycle position j plays no part; wrap at the end of data memory */
+            const uint32_t st = cl == wl ? 1 : cl, nq = amask + 1;
+            if (vl == 0 && vn == 3 && st == 1) {                           /* V4-32: block copy up to the wrap */
+                const uint32_t *w = data;
+                while (i < have_n) {
+                    uint32_t run = have_n - i;
+                    if (run > nq - idx) run = nq - idx;
+                    qcopy(mem[idx].u, w, run);
+                    i += run; w += 4 * run; idx = (idx + run) & amask;
+                }
+            } else {
+                dc_vq_t *q = &mem[idx], *const end = mem + nq;
+#define CS_NEXT() do { q += st; if (q >= end) q -= nq; } while (0)
+                if (vl == 0) {
+                    const uint32_t *w = data;
+                    if (vn == 3) for (; i < have_n; i++, w += 4) { uint32_t *u = q->u; u[0] = w[0]; u[1] = w[1]; u[2] = w[2]; u[3] = w[3]; CS_NEXT(); }
+                    else if (vn == 2) for (; i < have_n; i++, w += 3) { uint32_t *u = q->u; u[0] = w[0]; u[1] = w[1]; u[2] = w[2]; u[3] = 0; CS_NEXT(); }
+                    else if (vn == 1) for (; i < have_n; i++, w += 2) { uint32_t *u = q->u; u[0] = w[0]; u[1] = w[1]; u[2] = 0; u[3] = 0; CS_NEXT(); }
+                    else for (; i < have_n; i++, w++) { uint32_t *u = q->u; u[0] = u[1] = u[2] = u[3] = w[0]; CS_NEXT(); }
+                } else if (vl == 2 && vn == 3) {                           /* V4-8 (vertex colours) */
+                    const uint8_t *b = src;
+                    if (usn) for (; i < have_n; i++, b += 4) { uint32_t *u = q->u; u[0] = b[0]; u[1] = b[1]; u[2] = b[2]; u[3] = b[3]; CS_NEXT(); }
+                    else for (; i < have_n; i++, b += 4) {
+                        uint32_t *u = q->u;
+                        u[0] = (uint32_t)(int32_t)(int8_t)b[0]; u[1] = (uint32_t)(int32_t)(int8_t)b[1];
+                        u[2] = (uint32_t)(int32_t)(int8_t)b[2]; u[3] = (uint32_t)(int32_t)(int8_t)b[3]; CS_NEXT();
+                    }
+                } else {                                                   /* 16-bit and other 8-bit formats */
+                    const uint8_t *b = src;
+                    const uint32_t step = 4u >> vl;
+                    for (; i < have_n; i++) {
+                        uint32_t d[4] = { 0, 0, 0, 0 };
+                        for (uint32_t e = 0; e < nelem; e++, b += step) {
+                            if (vl == 1) { uint32_t x = b[0] | (b[1] << 8); d[e] = usn ? x : (uint32_t)(int32_t)(int16_t)x; }
+                            else d[e] = usn ? b[0] : (uint32_t)(int32_t)(int8_t)b[0];
+                        }
+                        if (vn == 0) d[1] = d[2] = d[3] = d[0];
+                        uint32_t *u = q->u; u[0] = d[0]; u[1] = d[1]; u[2] = d[2]; u[3] = d[3];
+                        CS_NEXT();
+                    }
+                }
+                for (; i < num; i++) { uint32_t *u = q->u; u[0] = u[1] = u[2] = u[3] = 0; CS_NEXT(); }   /* short data */
+#undef CS_NEXT
+                return;
+            }
+        } else if (vl == 0) {
             const uint32_t *w = data;
             if (vn == 3) for (; i < have_n; i++, w += 4) { uint32_t *q = mem[idx].u; q[0] = w[0]; q[1] = w[1]; q[2] = w[2]; q[3] = w[3]; UNPACK_NEXT(); }
             else if (vn == 2) for (; i < have_n; i++, w += 3) { uint32_t *q = mem[idx].u; q[0] = w[0]; q[1] = w[1]; q[2] = w[2]; q[3] = 0; UNPACK_NEXT(); }
@@ -478,12 +563,39 @@ int dc_vu1_vifcode(uint32_t code, const uint32_t *data, uint32_t avail) {
     uint32_t cmd = (code >> 24) & 0x7F, num = (code >> 16) & 0xFF, imm = code & 0xFFFF;
     if (cmd >= 0x60) {
         uint32_t vl = cmd & 3, vn = (cmd >> 2) & 3, n = num ? num : 256, cl = vif.cl, wl = vif.wl ? vif.wl : 1;
+        if (vl == 0 && vn && !vif.mode && cl >= wl && (cl == wl || wl == 1) && !((cmd & 0x10) && vif.mask)) {
+            /* mesh entry (every V2 / V3 / V4-32 UNPACK of the game's Ninja draw: STMOD 0, no write mask in effect, STCYCL
+             * n/n or n/1) with full data and no wrap past qword 1023: unpack()'s stores without its setup -- element i to
+             * addr + i * st, missing lanes 0; same memory, stats and constant-cache test (tests/vu1/unpack_eq.c) */
+            const uint32_t words = n * (vn + 1), st = cl == wl ? 1 : cl;
+            uint32_t addr = imm & 0x3FF;
+            if (imm & 0x8000) addr = (addr + vif.tops_cur) & 0x3FF;
+            const uint32_t last = addr + (n - 1) * st;
+            if (words <= avail && last <= 1023) {
+                PROF_T0();
+                SP_T(t12);
+                if (last >= 218 && (addr <= 219 || (addr <= 731 && last >= 730) || last >= 1016)) dc_vu1_kgen++;
+                dc_vu1_stats.unpack++;
+                uint32_t *q = dc_vu1.mem[addr].u;
+                const uint32_t *w = data, sw = 4 * st;
+                if (vn == 3) {
+                    if (st == 1) qcopy(q, w, n);
+                    else for (; n; n--, w += 4, q += sw) { const uint32_t a = w[0], b = w[1], c = w[2], d = w[3]; q[0] = a; q[1] = b; q[2] = c; q[3] = d; }
+                } else if (vn == 2) for (; n; n--, w += 3, q += sw) { const uint32_t a = w[0], b = w[1], c = w[2]; q[0] = a; q[1] = b; q[2] = c; q[3] = 0; }
+                else for (; n; n--, w += 2, q += sw) { const uint32_t a = w[0], b = w[1]; q[0] = a; q[1] = b; q[2] = 0; q[3] = 0; }
+                SP_ACC(12, t12);
+                PROF_ADD(2);
+                return (int)words;
+            }
+        }
         uint32_t bits = vl == 3 ? 16 : (32u >> vl) * (vn + 1), reads = n;
         if (cl < wl) reads = (n / wl) * cl + ((n % wl) < cl ? (n % wl) : cl);
         uint32_t words = (reads * bits + 31) / 32;
         if (words > avail) words = avail;
         PROF_T0();
+        SP_T(t12);
         unpack(&vif, dc_vu1.mem, 0x3FF, code, data, words);
+        SP_ACC(12, t12);
         PROF_ADD(2);
         return (int)words;
     }

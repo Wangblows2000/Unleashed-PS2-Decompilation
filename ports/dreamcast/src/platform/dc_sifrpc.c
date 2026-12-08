@@ -94,7 +94,9 @@ void dc_sifrpc_complete(uint32_t token) {
 /* sceSifCallRpc(cd, fno, mode, send, ssize, recv, rsize, end_func, [sp+0] end_param) */
 uint32_t dc_sceSifCallRpc(uint32_t cd, uint32_t fno, uint32_t mode, uint32_t send, uint32_t ssize, uint32_t recv,
                           uint32_t rsize, uint32_t end_func) {
+#ifndef DC_RELEASE
     { extern void dc_stack_check(const char *); dc_stack_check(__func__); }
+#endif
     uint32_t h = CD(0x24);
     int k = (h & 0x80000000u) ? (int)(h & 0xFF) - 1 : -1;
     if (k < 0 || k >= nsrv) {

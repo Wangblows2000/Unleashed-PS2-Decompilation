@@ -24,7 +24,9 @@ void dc_ps2k_fatal(const char *what, int num) {
 }
 
 uint32_t ps2_syscall(int32_t num, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0) {
-    dc_stack_check("syscall");
+#ifndef DC_RELEASE
+    dc_stack_check("syscall");   /* dev: guard words, round robin (dc_stackguard.c) */
+#endif
     int n = num < 0 ? -num : num;
     uint32_t a[6] = { a0, a1, a2, a3, t0, 0 }, r;
     if (dc_ps2k_intc(n, num, a, &r) || dc_ps2k_thread(n, num, a, &r) || dc_ps2k_sys(n, num, a, &r)) return r;

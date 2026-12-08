@@ -1,0 +1,37 @@
+--- a/ports/dreamcast/tools/gamelink.py
++++ b/ports/dreamcast/tools/gamelink.py
+@@ -13,7 +13,7 @@
+ ARGMASK = os.path.join(PORT, 'build', 'game', 'argmask.txt')
+ ARGMASK_EFF = os.path.join(PORT, 'build', 'game', 'argmask_eff.txt')   # argmask.txt + link decisions (mips2c input)
+ # Bump when compile flags / objcopy post-processing / source transforms change: all cached objects rebuild.
+-OBJ_RECIPE = '2026-12-07.2'   # .2: -fno-optimize-sibling-calls (sibcalls wrote callers' unreserved stack-arg area: docs/COMPATIBILITY.md), .1: -Os (RAM: -18% translated code; 16 KiB I-cache), .2 06: hw register rewrite, sync barrier, __int128
++OBJ_RECIPE = '2026-12-08.1'   # .1 08: -ffp-contract=off, mips2c units -fno-math-errno (EE float semantics: docs/ABI_AUDIT.md section 17), .2: -fno-optimize-sibling-calls (sibcalls wrote callers' unreserved stack-arg area: docs/COMPATIBILITY.md), .1: -Os (RAM: -18% translated code; 16 KiB I-cache), .2 06: hw register rewrite, sync barrier, __int128
+ JOBS = int(os.environ.get('GAMELINK_JOBS', '8'))   # parallel compile workers
+ CXX = os.environ.get('KOS_CCPLUS', 'kos-c++')
+ MWRET = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build', 'mwret.so')
+@@ -28,8 +28,15 @@
+ DECOMP_FLAGS = ['-fsanitize=unreachable', '-fsanitize-trap=unreachable', '-fno-weak']   # -fno-weak: decomp TUs redeclare same-named inline helpers/classes with file-specific bodies and
+ # layouts (e.g. 8 different inline inst() singletons); weak/COMDAT linkage merged them across files (0xD8640 wrote a mode id
+ # into the TMainTask root list). Each TU keeps its own copy, as MW inlined them per function.   # decomp units only (see compile()); in rewrite.stamp
+-FLAGS = ['-c', '-Os', '-fno-optimize-sibling-calls', '-fno-exceptions', '-fno-rtti', '-fno-strict-aliasing', '-w',
++# -ffp-contract=off: no FMAC (fused, one rounding) for a*b+c; the EE rounds the product first (MADD.S, MUL.S + ADD.S),
++# as the VU code already is (Makefile VU_CFLAGS). docs/ABI_AUDIT.md section 17.
++FLAGS = ['-c', '-Os', '-fno-optimize-sibling-calls', '-ffp-contract=off', '-fno-exceptions', '-fno-rtti', '-fno-strict-aliasing', '-w',
+          '-I' + os.path.dirname(COMMON_WRAP), '-I' + os.path.join(REPO, 'include')]
++# mips2c units only: -fno-math-errno inlines FSQRT for sqrt.s / vsqrt / dc_ee_rsqrtf instead of calling newlib's software
++# sqrtf (~37.6 k calls per boot). mips2c always emits sqrtf(fabsf(x)), so errno was never set; the result is the same bit
++# for bit under FPSCR RM=01 (tests/audit/fpsem sqrt_eq), except a denormal operand: FSQRT (DN=1) gives 0, as the EE.
++# Decomp units keep the call: their sqrtf goes through __wrap_sqrtf (the fabsf), which an inline FSQRT would bypass.
++M2C_FLAGS = ['-fno-math-errno']
+ # raw 64-bit types in decomp sources -> the 8-byte-aligned typedefs (struct layout = MW PS2 EABI; see COMMON_WRAP)
+ W64 = ((re.compile(r'\bunsigned\s+long\s+long(?:\s+int)?\b'), 'u64'), (re.compile(r'\b(?:signed\s+)?long\s+long(?:\s+int)?\b'), 's64'),
+        (re.compile(r'\b(?<!long )double\b'), 'f64'))
+@@ -536,7 +543,7 @@
+         # GCC C++ marks that path __builtin_unreachable and merges it into unrelated code (0x1F5A30: a failed sq_call
+         # looped back into sq_call -> unbounded script recursion). -fsanitize=unreachable suppresses the inserted
+         # unreachable (cp_maybe_instrument_return); trap mode needs no runtime and turns explicit ones into traps.
+-        abi = [] if '/mips2c/' in src else ['-fpcc-struct-return', '-fplugin=' + MWRET] + DECOMP_FLAGS
++        abi = M2C_FLAGS if '/mips2c/' in src else ['-fpcc-struct-return', '-fplugin=' + MWRET] + DECOMP_FLAGS
+         lang = ['-x', 'c'] if src.endswith('.c') else []   # decomp C units keep C linkage (g++ would mangle them)
+         cmd = [CXX] + FLAGS + abi + ([] if '/mips2c/' in src else xinc) + defs + lang + [src, '-o', obj]
+         # content key: the exact compiler input (generated source text), command line, shared headers/plugin/compiler

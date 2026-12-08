@@ -1,0 +1,34 @@
+--- a/Makefile
++++ b/Makefile
+@@ -151,13 +151,28 @@
+ COLD_TEMP ?= src/mem/cold_temp.txt
+ COLDPACK_ARGS = $(if $(filter 0,$(COLDPACK)),--raw,$(if $(COLD_SAVING),--target-saving $(COLD_SAVING) $(addprefix --temp ,$(wildcard $(COLD_TEMP)))))
+ ifeq ($(COLD),1)
+-build/cold.ld: build/game/objs.list src/mem/hot.txt src/mem/pinned.txt tests/mem/coldsplit.py
+-	python3 tests/mem/coldsplit.py build/game/objs.list src/mem/hot.txt $@ --objdir build/obj/vu1 --pinned src/mem/pinned.txt
++# Pinned set (never paged, tests/mem/pinned.py, docs/MEMORY_FIT.md section 8) from the current link, never a stale
++# list. build/pinned.txt starts as a copy of src/mem/pinned.txt. After every link, PINCHECK runs the link's own
++# analysis (PS2 closure cached in build/pinned_ps2.pkl: ~8 s unless pinned.py, the inventory or the linked function
++# set changed, then ~60 s). If a function that must stay resident landed in .cold, it rewrites build/pinned.txt
++# with the link's set (exit 3) and the recipe regenerates cold.ld and relinks once. The set depends only on the
++# objects, so the second link converges; a second miss fails the build and removes the ELF.
++build/pinned.txt: | src/mem/pinned.txt
++	cp src/mem/pinned.txt $@
++COLDSPLIT = python3 tests/mem/coldsplit.py build/game/objs.list src/mem/hot.txt build/cold.ld --objdir build/obj/vu1 --pinned build/pinned.txt
++PINCHECK  = python3 tests/mem/pinned.py $@ build/pinned.txt --cache build/pinned_ps2.pkl --report build/pinned.tsv --verify
++build/cold.ld: build/game/objs.list src/mem/hot.txt build/pinned.txt tests/mem/coldsplit.py
++	$(COLDSPLIT)
+ COLD_LD  = build/cold.ld
+ COLD_LDF = KOS_LDFLAGS="$(subst $(KOS_BASE)/utils/ldscripts/shlelf.xc,$(abspath build/cold.ld),$(KOS_LDFLAGS))"
+ endif
++# COLD=1 keeps the relocations in the ELF (--emit-relocs; not in 1ST_READ.BIN or COLD.BIN): PINCHECK follows the SH-4
++# references of pinned functions through them (a word scan would match float constants in the .cold range)
++EMIT_RELOCS = -Wl,--emit-relocs
++GAME_LINK = $(COLD_LDF) kos-c++ -o $@ $(OBJS) $(VU1_OBJS) $(VU0_OBJS) @build/game/objs.list build/game/stubs.o build/game/fnptr.o build/game/wide_ind.o build/game/syms.ld $(foreach w,$(GAME_WRAPS),-Wl,--wrap=$(w)) $(if $(filter 1,$(COLD)),$(EMIT_RELOCS))
+ $(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) build/game/objs.list build/game/stubs.o build/config.stamp $(COLD_LD)   # GAME_WRAPS
+-	$(COLD_LDF) kos-c++ -o $@ $(OBJS) $(VU1_OBJS) $(VU0_OBJS) @build/game/objs.list build/game/stubs.o build/game/fnptr.o build/game/wide_ind.o build/game/syms.ld $(foreach w,$(GAME_WRAPS),-Wl,--wrap=$(w))
++	$(GAME_LINK)
++	$(if $(filter 1,$(COLD)),$(PINCHECK) || { [ $$? = 3 ] && $(COLDSPLIT) && $(GAME_LINK) && $(PINCHECK); } || { rm -f $@; false; })
+ 	$(if $(filter 1,$(COLD)),python3 src/mem/tools/coldpack.py $@ $(DISC)/COLD.BIN $(COLDPACK_ARGS),rm -f $(DISC)/COLD.BIN)
+ 
+ clean:

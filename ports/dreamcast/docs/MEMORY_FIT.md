@@ -353,6 +353,57 @@ the report). There are no thread roots. The only no-block thread is the platform
 | overlap with hot_boot1_final (3,423 fn, 1,273,678 B) | 284 | 149,838 |
 | extra resident beyond hot_boot1_final | 916 | 421,094 |
 
+**b18 refresh (2026-12-08): the tree's list is stale.** src/mem/pinned.txt is still the b5 output (05:13), and
+the lead's b18 cold.ld uses it.
+- pinned.py on the b18 ELF: 14 roots (11 linked), 796 linked functions, 419,244 B.
+- Of the 1,200 b5 names, only 762 are b18 functions; the other 438 are gone or renamed, so they pin nothing.
+- **53 functions pinned by the b18 analysis are missing from the tree list** (5 intc, 48 literal; 8,250 B).
+  30 of them are cold in the lead's b18 link. One of the 30 is the intc-reachable func_0067B548 (at 0x40058340):
+  it is a real miss, because a page-in from an interrupt handler is fatal. The other 29 are "literal".
+- **The literal supplement was link-dependent (root cause of most "literal" pins with COLD=1).** It took every
+  aligned word in a pinned function that equals some game function's entry. .cold starts at 0x40000000 = 2.0f,
+  so float constants (2.0-4.0) and instruction pairs (high halfword 0x40xx = shll/shlr/lds...) match whatever
+  cold function sits at that address in this link. Example: _NNMotionObject_vfunc03 at 0x40000000 is "pinned".
+  Run on my b18 link with the union list, it flagged 12 different cold functions (26,788 B) at 0x40000000+.
+  - Consequences: spurious pins, which only cost RAM. But also a gate that cannot converge: each relink moves
+    other functions under the float constants.
+  - Fix: with relocations in the ELF (`-Wl,--emit-relocs`), the supplement follows only the R_SH_DIR32 targets
+    that are function starts (game entries or .cold functions, so a wrapper's `__real_X` is covered as well).
+    Without relocations it falls back to the old scan and prints a warning.
+- **--wrap gap, fixed in pinned.py.** game_funcs maps a wrapped function's PS2 address to the platform's
+  `__wrap_X`, which calls the translated original `X` through `__real_X`. `X` is not a game_funcs entry, so
+  neither the mapping nor the literal supplement reached it. pinned.py now pins `X` with its pinned wrapper
+  (`wrapped`): 4 functions (ADXT_Stop 0x6AB8B8, 0x6AB9A8, 0x6AC710, 0x6AD750; 916 B). These are cold in b18
+  builds that use a fresh list without the fix.
+- 19 b5-pinned functions are still linked but no longer reached (15 were intc in b5; most are CRI 0x6A-0x6C).
+  They are kept until that is explained; they cost 3.8 KB.
+- **Candidate list `build-mem/pinned_b18.txt`, 815 functions**: the b18 analysis with the wrap fix, plus those
+  19. It is the set the b18 cold-game boots in section 12 ran with (`build-mem/pinned_union.txt`, the same
+  functions).
+
+**Root fix: the build checks every link against its own analysis** (`src/mem/pinned_gate.patch`, 21 Makefile lines
+on top of the applied cold_build.patch; regenerate against the tree with `sh build-mem/mk_cold_patch.sh`).
+- `pinned.py --cache FILE` stores the link-independent PS2 closure. The key is pinned.py itself, the inventory,
+  the original binary and the set of linked PS2 functions. On a key hit, the link mapping alone takes 1 s; a miss
+  costs 26 s unloaded (77-91 s under a lead build).
+- `pinned.py --verify`: every function the link's own analysis pins must lie outside .cold.
+  - On a miss it rewrites the list the link used with the link's set and exits 3.
+  - The recipe then regenerates cold.ld and relinks once. The set depends only on the objects, so this converges.
+  - A second miss fails the build and removes the ELF.
+  - build/pinned.txt is seeded from src/mem/pinned.txt; the link's analysis owns it from then on.
+- The COLD=1 link keeps its relocations (`-Wl,--emit-relocs`). They are non-alloc sections, so they are not in
+  1ST_READ.BIN or COLD.BIN. This makes the literal supplement a function of the objects alone.
+- Checked on the real links:
+  - the lead's b18 ELF with the b5 list, word scan: exit 3, 30 functions / 4,758 B in .cold (29 of them are
+    "literal" matches, see above);
+  - the snapshot ELF, analysis with and without the cache: the same list and report, byte for byte.
+- The recipe logic (consistent, stale once, stale twice, tool error) was tested with stub commands:
+  rc 0 / relink + rc 0 / rc 2 with no ELF / rc 2 with no ELF.
+- Real link with the recipe (`build-mem/gate_run.sh`, b18 snapshot objects, `--emit-relocs`, seed = tree
+  src/mem/pinned.txt with the interim func_0067B548, 2026-12-08 17:09): check 1 "verify OK: all 746 functions
+  resident", exit 0. That is convergence on the first link, and the list it writes is byte-identical to the seed.
+  The check takes 60 s on a cache miss and 8.1 s on a hit (mostly reading the relocations of the 41 MB ELF).
+
 **16 MiB budget.** The section 4 table counts the whole boot coverage as hot (1,303,748 B at object granularity).
 Pinning adds 421,094 B at function granularity, which leaves **about 7.63 MB for the PS2 heap** instead of
 8,051,522 B. If src/mem/bss_trim.patch lands (-114,324 B), that becomes 7.74 MB.
@@ -615,7 +666,7 @@ image: 10.4 MB in b10, 11.08 MB in the b5-game + b10-platform test link.
 - A page-in reads 19.5 sectors on average instead of 32 (−39%).
 - Packer time: about 14 s for 169 pages (2 jobs, 7z per page).
 
-**Reader** (v1: `src/mem/cold_deflate.patch`; v2 with the optional chained reads below: `src/mem/cold_dcc1_overlap.patch`, which also carries the Makefile hunk and supersedes both earlier patches):
+**Reader** (v1: `src/mem/cold_deflate.patch`; v2 with the optional chained reads below: `src/mem/cold_dcc1_overlap.patch`. Integration patch: `src/mem/cold_build.patch` = reader v2 + the Makefile hunk for the temperature-selected partial DCC1 below; it supersedes all three):
 - `dc_cold_init` reads the header and table. A size mismatch with the linked .cold is an error, which catches a
   stale COLD.BIN. A file without `DCC1` is taken as the plain image, as before.
 - A compressed page-in reads its sectors into a 64 KiB bounce buffer and inflates with `dc_inflate_ex` into the
@@ -689,11 +740,40 @@ chunk 32 53.1 ms, chunk 4 84.7 ms, chunk 2 163.8 ms per page-in.
   before reading it). Expected cost ≈ command latency + max(transfer, inflate) ≈ 12 + 21 ≈ 33-35 ms < plain
   39 ms. It needs flycast to advance the G1 DMA registers during a transfer (unverified) and nothing from
   dc_disc.c beyond "the BUSY request's buffer".
-- **The size goal does not need every page compressed.** The dist is 1.77 MB over the cap. Compressing only the
-  best-saving pages (stored pages are read straight into the frame, plain speed) saves 2.0 MB with 61 of 169
-  pages, 2.5 MB with 80, 3.0 MB with 99 (from the chunk-32 COLD.BIN table). With 61 pages compressed, an average
-  page-in costs about +3.8 ms instead of +10.4 ms (if page-ins hit pages evenly); a page-in profile could steer
-  the hot pages to the stored set. Needs a `coldpack.py --target-saving` option (not written).
+- **The size goal does not need every page compressed: temperature-selected partial DCC1** (2026-12-08, b18).
+  `coldpack.py --target-saving SIZE --temp FILE` compresses the coldest pages first (fewest page-ins, then
+  largest saving) until SIZE is saved; the rest stay stored and are read straight into the frame. `--temp` takes
+  "count symbol" lines (`src/mem/cold_temp.txt`, from `--temp-export`), which survive relinks. A name defined more
+  than once (static helpers such as dc_ee_divf, with 133 copies) is ignored, because it would warm every page
+  that holds a copy.
+  - **Temperature** (reader v2 page-in counters; b18 cold-game link, 60 s boot, which reaches the pre-title
+    screen only):
+    - 39 page-ins on 26 of 149 pages: 14 pages × 1, 11 × 2, 1 × 3;
+    - 123 pages are never paged in, and compressing them would save 3.38 MB.
+  - **Dist** (`dist_size.py`, current tree, b18 dev 1ST_READ.BIN 2,763,304 B):
+
+    | COLD.BIN | bytes | image | margin to 700 MB |
+    |---|---:|---:|---:|
+    | plain | 9,764,864 | 701,472,416 | −1,472,416 |
+    | `--target-saving 3.5M`, temperature (lead b18 ELF, src/mem/cold_temp.txt) | 6,248,448 (129 pages compressed) | 697,956,000 | **+2,044,000** |
+    | full DCC1 | 5,695,488 | 697,403,040 | +2,596,960 |
+
+    The dist's TRACE=0 shrinks both (estimate −0.2 MB). The self-extracting 1ST_READ.BIN is not needed for a
+    2 MB margin.
+  - **Boot cost** (emulator, FULLMMU, RAM32, 16 frames; the same 39 page-ins in every variant; fill = time
+    inside cold_fill):
+
+    | COLD.BIN | page-ins served compressed | fill total | per page-in | vs plain |
+    |---|---:|---:|---:|---:|
+    | plain | 0 | 1,460,341 µs | 37.4 ms | |
+    | temperature 3.5M | 5 | 1,496,508 µs | 38.4 ms | +0.9 ms (+2.5%) |
+    | full DCC1 | 39 | 2,002,495 µs | 51.3 ms | +13.9 ms (+37%) |
+
+    None of the three boots hit a FATAL (b18 with the section 13 fix; cz4 on the old code stopped at field 592).
+  - **Limit:** the profile covers boot only. Pages first used at the title or in gameplay are compressed
+    (+~8 ms per page-in). Refresh `src/mem/cold_temp.txt` from a title or gameplay run: `coldpack.py ELF OUT --raw
+    --temp SERIAL... --temp-export src/mem/cold_temp.txt`, where SERIAL is a cold-game serial log with
+    "cold: temp" rows.
 - **New fault, not caused by the reader:** raw and chunk 8 stopped at field ~818 with a paged fault with interrupts
   masked on the main thread. Root cause and fix: section 13 (DI/EI state leaked across threads).
 
@@ -721,6 +801,106 @@ masks, EI unmasks (`irq_disable()` / `irq_enable()`); no global state. DI twice 
 **Test** `tests/mem/eitest.c` (`make -C tests/mem build-mem/eitest.elf build-mem/eitest_old.elf`; no FULLMMU): the
 scenario above with the real dc_ps2kernel.c. Tree copy (`eitest_old`): 5 FAIL, among them "M after EI: eie 1
 masked 1 (masked for good)" and "B's DI did not mask B". Patched (`eitest`): 11/11 PASS.
+
+**In-game evidence** (cz4, 2026-12-08: the b15 cold-game link with the OLD global-EIE dc_ps2kernel.c plus a
+logger, `build-mem/cz4/dc_ps2kernel_diag.c`; plain COLD.BIN, FULLMMU, RAM32; emulator numbers). Boot 1 stopped at
+field 592 with the same FATAL (`va 4004ec24`, a cold destructor, called from the hot stub func_000EA070,
+thread '[kernel]'). Just before it the logger printed 3 × "EI is a no-op but this thread IS masked", all on
+'[kernel]': the first right after "libpad: pad port is already open" (caller func_006624F0), then twice from
+func_006989F8. There were 0 "DI is a no-op on an unmasked thread" events, so the leak is the B-side EI clearing
+the global flag while M was blocked inside its DI section (step 2 above), not a nested DI. The b18 boots below
+(the fix in the tree) are the check that it is gone.
+
+## 14. What still needs RAM32: census at the farthest boot point (2026-12-08, b18 objects; emulator)
+
+**Run.** `sh build-mem/mc_run.sh`: one diagnostic link (`build-mem/mc.mk`) and one RAM32 FULLMMU boot of 3600 fields
+(60 s, pre-title config 1; b18 does not get past attract without movies). The link is the gate_run.sh set: b18
+snapshot game objects, platform objects from the tree, plain COLD.BIN, 16 frames. It adds two probes:
+- `build-mem/mc/dc_mcensus.c`: `--wrap` of malloc / free / calloc / realloc / memalign / aligned_alloc. It tracks
+  live KOS blocks by caller and scans which pages of the PS2 window and heap are non-zero, at 4 KiB and 64 KiB
+  (`build-mem/mc/mreport.py` resolves callers).
+- `tests/mem/cov.c` with `COV_REARM_MS=40000`: covpatch arms the 3,207 resident non-pinned hot game functions
+  (src/mem/hot.txt minus the pinned list, 1,034,124 B). At 43.1 s every hit function is re-armed, so the hits after
+  that are the functions the later loop still executes (`build-mem/mc/covphase.py`).
+- Correction applied below: aligned_alloc tail-calls memalign, so the first run counted its blocks twice; the
+  duplicate line, 417,560 B, is dropped. dc_mcensus.c is fixed for the next run.
+
+**Physical RAM at that point, stock 16 MiB = 16,384 KiB.**
+
+| item | KiB | source |
+|---|---:|---|
+| system area + KOS main stack | 128 | |
+| ELF image to `_end` | 3,774 | .text 2,127: platform + KOS + libs 676, game resident 1,451 (boot-coverage hot 1,138, pinned-only 271, other 42); .rodata/.eh_frame 424; .data 146 (`sndfi_img` 130); .bss 1,070 |
+| cold frames | 1,024 | 16 x 64 KiB |
+| KOS heap, platform | 1,346 | census, table below |
+| PS2 window data + bss | 1,856 | 64 KiB pages 0x700000-0x8D0000. data: 354 of 371 4 KiB pages non-zero. bss: 52 of 93 |
+| PS2 window overlay regions | 0 | 0x8CEA00-0x9A6980 (872 KiB): **0 of 218 pages touched** |
+| PS2 heap, pages touched | 11,136 | 174 of 345 64 KiB pages at 60 s. At 4 KiB granularity: 9,804 KiB at 20 s, against 10,816 at 64 KiB |
+| **total with a demand-backed heap and window** | **19,264** | **2,880 KiB over stock** |
+| today's design (physical PS2 block, 1 MiB aligned) | 31,040 | heap block alone 21,696 KiB |
+
+**KOS heap by caller** (1,378,524 B live at 20 s; the later WD lines show no growth up to 60 s):
+
+| caller | KiB | what |
+|---|---:|---|
+| dc_ps2k_thread (StartThread) | 320 | 5 EE thread stacks: 4 x the PS2 size, clamped to [64 KiB, 512 KiB] |
+| KOS thd_create_ex | 328 | 13 thread stacks 304, plus 21 kthread_t 24 |
+| sndf.c heap_ptr | 256 | IOP-heap staging windows for SE bank wave data (sceSifAllocIopHeap range) |
+| iop_env.c IMP_sysmem_4 | 200 | SNDFI IRX AllocSysMemory |
+| dc_mips_rt mips_resolve | 96 | MIPS -> SH-4 address table |
+| fs_iso9660_init | 64 | KOS ISO9660 cache |
+| cri_adxf_dc | 37 | AFS sector table (sized by the real table) |
+| maple, eh_alloc pool, IOP threads, sndfi, pty, stdio | 45 | |
+
+Transient peaks, all before the PS2 heap is sized: main.c 400 KiB (dev self-test, not in RELEASE),
+dc_disc_read_file_z 136 KiB, dc_cold_prealloc 72 KiB.
+
+**VRAM/AICA staging in main RAM** (static, b18 `nm -S`):
+- PVR: `ta_pool` 176 KiB, `views` 28.5 KiB, `upl` 24.8 KiB.
+- ADX: dc_adx.c rings 256 KiB (`g_ring` 144, `g_pcm` 64, `g_rd` 32, `g_ring_idx` 16). **Only src/showcase.c calls
+  dc_adx**, and that is the dev path.
+- File streaming: cri_adxf rings 224 KiB.
+- AICA: aica_sd `wv` 64 KiB.
+- IOP image: `sndfi_img` 130 KiB (.data).
+- Plus the 456 KiB of IOP heap above.
+- Total about 1.4 MiB.
+
+**Code phases (coverage re-arm).**
+- Before 43 s: 3,120 of the 3,207 armed functions ran (1,026,712 B).
+- After 43 s: 420 ran (112,460 B).
+- 914,252 B of resident non-pinned hot code ran only during the boot.
+- 87 functions (7 KB) never ran.
+- Cold paging in the same run: 39 page-ins, 26 distinct pages, in 60 s.
+
+**Plan, with numbers per item.** Heap config itself has no lever. Heaps 0-10 keep their PS2 bases and sizes
+(section 11), and TEMP keeps its PS2 size virtually.
+
+| # | measure | saves (KiB) | status / gate |
+|---|---|---:|---|
+| 1 | **Demand-backed PS2 heap and window** (dc_vmem region kind ANON, section 11.5; the psmem block becomes virtual) | 10,560 vs today's heap block; overlay regions 872 while no overlay is loaded | **prerequisite for everything else; works the same on RAM32**. Design in 11.5. The window data stays file-backed |
+| 2 | **Resident code = pinned + measured steady-state set**: boot-only hot code to .cold (coldsplit input = re-arm hits from title + gameplay, not boot coverage) | up to 893 (b18 boot); the real value is 1,010 minus the title/gameplay set | b19 title + gameplay re-arm run. Boot cost about 15-30 extra page-ins (~37 ms each) |
+| 3 | Leave dc_adx.c + showcase.c out of the game link (dev only) | 256 .bss + code | lead (Makefile SRCS) |
+| 4 | IOP emulation buffers: release the SE staging windows after rSdVoiceTrans, and size the SNDFI AllocSysMemory | up to 456 (+130 .data image) | AICA owner: which of the 456 KiB stay live after bank upload |
+| 5 | Thread stacks sized by measured high water (canaries in dc_stackguard) | ~200 of 648 | measure first |
+| 6 | Cold frames 16 -> 8 | 512 | FRAMES=8 boot plus gameplay page-in rate (26 distinct pages in 60 s here) |
+| 7 | Small: fs_iso9660 cache 64 -> 16, cri_adxf NZSLOT 4 -> 2 (section 10 #6), TA pool sized to measured peak | 48 + 64 + up to 100 | owners: platform / PVR |
+| 8 | 4 KiB ANON pages only for sparse ranges (window bss) | ~160 | 64 KiB everywhere else (UTLB reach) |
+| 9 | Native texture data held in RAM by the loaded leaves (PVN1) while VRAM holds the upload | earlier estimate 21-34 % of TEMP file buffers, i.e. 1,000-1,600 of the 77 touched TEMP pages | b19 ADXFTRACE run resolves the loaded ids. The design change belongs to PVR: VRAM residency for the asset lifetime |
+
+Items 2-8 at their maximum give 2,689 KiB. Even then the b18 60 s point stays **about 190 KiB over stock before
+gameplay**, and item 2's maximum will shrink once the title/gameplay code is counted. Gameplay has not run yet (config 6 alone fixes 15.4 MiB of heaps; their touched part is unknown). So stock
+16 MiB needs a heap-content lever as well: item 9, or heap pages backed outside main RAM (VRAM, depending on the
+PVR budget). The code and platform levers are not enough on their own.
+
+**Next measurement (b19, once it reaches the title).** One diagnostic link serves all of these:
+- the census;
+- the coverage re-arm at the title and again in gameplay;
+- the cold temperature report (cold_temp.txt refresh);
+- heapscan;
+- ADXFTRACE.
+
+Run `sh build-mem/mc_run.sh` on a b19 snapshot (FIELDS and COV_REARM_MS set to the title / gameplay points). It
+yields items 2, 6 and 9 and the gameplay heap pages.
 
 ## Needs physical hardware
 

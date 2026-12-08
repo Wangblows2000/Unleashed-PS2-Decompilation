@@ -5,8 +5,12 @@
  *   key  = pvr_hash(bytes of one GS IMAGE transfer) (pvr_hash.h) + byte count
  *   TEX  : native texture of the TEX0 view (psm, 1 << tw, 1 << th) at offset 0 of that upload: PVR texture data
  *          (twiddled; VQ = codebook (size - w*h/4 bytes, small codebook) + indices), fmt = PVR_TXRFMT_* bits.
- *          flags & BAKED: colour already applied with the CLUT whose transfer hash low word is aux (T8). Unbaked T8
- *          = PAL8 (button-prompt class: exact, 1 B/texel), its CLUT bound to palette RAM at draw time like PAL4.
+ *          flags & BAKED: colour already applied with the CLUT whose transfer hash low word is aux (T8; T4 of the
+ *          palette RAM plan, assets/tools/pvrtex/t4_plan.py). Unbaked T8 = PAL8 (button-prompt class: exact,
+ *          1 B/texel), its CLUT bound to palette RAM at draw time like PAL4. Unbaked T4 (PAL4): aux = PVTX_PAL4_MASK |
+ *          mask of the palette indices its texels use (bit i = index i; aux 0: older leaf, unknown).
+ *          flags & AMIN (>> 6): lowest GS alpha of the view's texels, 0 = some texel 0 or unknown, 1 = all >= 1,
+ *          2 = all >= 0x80 (PAL4 / PAL8: 0, the bound CLUT decides); gs_pvr.c moves alpha tests that cannot fail to OP.
  *   CLUT : ARGB8888 palette table (fmt = entry count); palette RAM entry i of (CSA, i) = t[CSA*16 + i] for 256-entry
  *          uploads (CSM1 order resolved at build time), t[i] for 16-entry uploads.
  *   KNOWN: transfer covered without data (mip levels > 0; extra bands of banded levels, aux = first band's hlo;
@@ -37,7 +41,8 @@
 #define PVTX_MAGIC 0x58545650u      /* 'PVTX' */
 #define PVTX_VERSION 1u
 enum { PVTX_TEX = 1, PVTX_CLUT = 2, PVTX_KNOWN = 3 };
-enum { PVTX_FL_KIND = 3, PVTX_FL_BAKED = 4, PVTX_FL_VQ = 8, PVTX_FL_BANDS = 0x30 };
+enum { PVTX_FL_KIND = 3, PVTX_FL_BAKED = 4, PVTX_FL_VQ = 8, PVTX_FL_BANDS = 0x30, PVTX_FL_AMIN = 0xC0, PVTX_FL_AMIN_SHIFT = 6 };
+#define PVTX_PAL4_MASK 0x10000u
 /* KIND: alpha 0 opaque / 1 binary / 2 graded. BANDS (>> 4): extra row bands of a level the game sends as separate
  * transfers (>= 0x7FFF1 bytes); the record holds the whole level, each extra band is a KNOWN record with
  * aux = this record's hlo, uploaded to the blocks following the previous band. */
