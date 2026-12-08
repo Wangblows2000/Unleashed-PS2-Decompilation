@@ -14,6 +14,19 @@
 #include "function.h"
 #include "fold-const.h"
 #include "real.h"
+#include "tree-pass.h"
+#include "context.h"
+#include "basic-block.h"
+#include "tree-ssa-alias.h"
+#include "internal-fn.h"
+#include "gimple-expr.h"
+#include "gimple.h"
+#include "gimple-iterator.h"
+#include "gimple-ssa.h"
+#include "stringpool.h"
+#include <string>
+#include <map>
+#include <vector>
 /* Aggregate ARGUMENTS: MW passes an aggregate of <= 8 bytes by value in one GPR (64-bit for 8 bytes; GCC SH-4: two
  * 32-bit registers, which the translated ABI mirrors, tools/mips2c.py gcc_slots) and anything larger BY REFERENCE: a
  * pointer in the argument register, the callee copies (verified: SLUS 0x00224410 reads a 12-byte vector through a3
@@ -145,6 +158,104 @@ static tree ee_walk(tree *tp, int *walk_sub, void *) {
     }
     return NULL_TREE;
 }
+/* Incoming stack arguments (docs/ABI_AUDIT.md section 15). SH-4 GCC passes int arguments 5+, float arguments 9+ and
+ * 64-bit pairs / small aggregates that no longer fit in registers in the CALLER's outgoing area at the callee's entry
+ * sp. The callee owns those words: GCC keeps a stack parameter's pseudo in its slot (REG_EQUIV) and out-of-SSA may
+ * coalesce other variables with it, an assigned or address-taken parameter lives there, so the callee STORES into
+ * the caller's area. A caller that declares fewer arguments (per-file decomp declarations, translated MIPS callers,
+ * vtable / function-pointer calls) reserves less or none: the store lands in the caller's frame (MAutoSave cold boot,
+ * pc = 0x10: func_004FDCE0 wrote its t0 slot = FC550's saved PR; tools/mips2c.py makes translated stack parameters
+ * volatile). Decomp definitions: before SSA, every stack-passed parameter (by value; by-reference ones hold a
+ * pointer the callee only reads) is replaced in the whole body by a local, `local = parm` is inserted on the entry
+ * edge and the parameter becomes a volatile memory object: read once, never a pseudo, never coalesced, never written.
+ * Stack-ness follows the target hooks exactly (tools/audit/stackarg.cc validates the same emulation against
+ * crtl->args.size). -fplugin-arg-mwret-no-stackarg disables it (measurement); -fplugin-arg-mwret-stackarg-stats lists
+ * the rewritten parameters on stderr. */
+#include "tree-pass.h"
+#include "context.h"
+#include "basic-block.h"
+#include "tree-ssa-alias.h"
+#include "internal-fn.h"
+#include "gimple-expr.h"
+#include "gimple.h"
+#include "gimple-iterator.h"
+#include "gimple-walk.h"
+#include "cfg.h"
+#include "explow.h"
+#include "tm_p.h"
+#include <vector>
+static bool sa_on = true, sa_stats = false;
+static void sa_stack_params(tree fn, std::vector<tree> &outp) {
+    tree fty = TREE_TYPE(fn);
+    CUMULATIVE_ARGS cum;
+    memset(&cum, 0, sizeof cum);
+    INIT_CUMULATIVE_ARGS(cum, fty, NULL_RTX, fn, -1);
+    cumulative_args_t cv = pack_cumulative_args(&cum);
+    std::vector<std::pair<tree, tree> > args;   /* (passed type, parm or NULL for the hidden result pointer) */
+    if (aggregate_value_p(DECL_RESULT(fn), fn) && !targetm.calls.struct_value_rtx(fty, 1)) args.push_back({ptr_type_node, NULL_TREE});
+    for (tree a = DECL_ARGUMENTS(fn); a; a = DECL_CHAIN(a)) args.push_back({DECL_ARG_TYPE(a), a});
+    for (auto &x : args) {
+        if (!x.first || x.first == error_mark_node) return;
+        function_arg_info a(x.first, true);
+        bool byref = apply_pass_by_reference_rules(&cum, a);
+        int uns = TYPE_UNSIGNED(a.type);
+        a.mode = promote_function_mode(a.type, a.mode, &uns, fty, 0);
+        rtx r = targetm.calls.function_arg(cv, a);
+        int partial = targetm.calls.arg_partial_bytes(cv, a);
+        if ((!r || partial) && x.second && !byref && !DECL_BY_REFERENCE(x.second) && !DECL_HAS_VALUE_EXPR_P(x.second)
+            && !TREE_THIS_VOLATILE(x.second) && COMPLETE_TYPE_P(TREE_TYPE(x.second))
+            && TREE_CODE(TYPE_SIZE_UNIT(TREE_TYPE(x.second))) == INTEGER_CST)
+            outp.push_back(x.second);
+        targetm.calls.function_arg_advance(cv, a);
+    }
+}
+static tree sa_subst(tree *tp, int *walk_sub, void *data) {
+    walk_stmt_info *wi = (walk_stmt_info *)data;
+    if (TYPE_P(*tp)) { *walk_sub = 0; return NULL_TREE; }
+    if (TREE_CODE(*tp) == PARM_DECL) {
+        hash_map<tree, tree> *m = (hash_map<tree, tree> *)wi->info;
+        if (tree *r = m->get(*tp)) { *tp = *r; wi->changed = true; }
+        *walk_sub = 0;
+    }
+    return NULL_TREE;
+}
+namespace {
+const pass_data sa_data = {GIMPLE_PASS, "mw_stackarg", OPTGROUP_NONE, TV_NONE, PROP_cfg, 0, 0, 0, 0};
+struct sa_pass : gimple_opt_pass {
+    sa_pass(gcc::context *c) : gimple_opt_pass(sa_data, c) {}
+    unsigned int execute(function *f) final override {
+        tree fn = current_function_decl;
+        if (!fn || !f->cfg || !DECL_ARGUMENTS(fn)) return 0;
+        std::vector<tree> sp;
+        sa_stack_params(fn, sp);
+        if (sp.empty()) return 0;
+        hash_map<tree, tree> m;
+        gimple_seq init = NULL;
+        for (tree p : sp) {
+            tree l = build_decl(DECL_SOURCE_LOCATION(p), VAR_DECL, DECL_NAME(p), TREE_TYPE(p));
+            DECL_CONTEXT(l) = fn; TREE_USED(l) = 1; DECL_ARTIFICIAL(l) = DECL_ARTIFICIAL(p); DECL_IGNORED_P(l) = DECL_IGNORED_P(p);
+            TREE_ADDRESSABLE(l) = TREE_ADDRESSABLE(p); DECL_NOT_GIMPLE_REG_P(l) = DECL_NOT_GIMPLE_REG_P(p);
+            TREE_READONLY(l) = 0; DECL_SEEN_IN_BIND_EXPR_P(l) = 1;
+            add_local_decl(f, l);
+            m.put(p, l);
+            gimple_seq_add_stmt(&init, gimple_build_assign(l, p));
+            if (sa_stats) fprintf(stderr, "mwret-stackarg: %s %s\n", IDENTIFIER_POINTER(DECL_ASSEMBLER_NAME(fn)),
+                                  DECL_NAME(p) ? IDENTIFIER_POINTER(DECL_NAME(p)) : "?");
+        }
+        basic_block bb;
+        FOR_ALL_BB_FN(bb, f)
+            for (gimple_stmt_iterator gsi = gsi_start_bb(bb); !gsi_end_p(gsi); gsi_next(&gsi)) {
+                walk_stmt_info wi;
+                memset(&wi, 0, sizeof wi);
+                wi.info = &m;
+                walk_gimple_op(gsi_stmt(gsi), sa_subst, &wi);
+            }
+        for (tree p : sp) { TREE_THIS_VOLATILE(p) = 1; TREE_SIDE_EFFECTS(p) = 1; TREE_ADDRESSABLE(p) = 0; }
+        gsi_insert_seq_on_edge_immediate(single_succ_edge(ENTRY_BLOCK_PTR_FOR_FN(f)), init);
+        return 0;
+    }
+};
+}
 static void ee_pre_genericize(void *gcc_data, void *) {
     tree fn = (tree)gcc_data;
     if (!fn || TREE_CODE(fn) != FUNCTION_DECL || !DECL_SAVED_TREE(fn)) return;
@@ -155,19 +266,186 @@ static void ee_pre_genericize(void *gcc_data, void *) {
 static void ee_finish(void *, void *) {
     fprintf(stderr, "mwret-eediv: div %u rsqrt %u sqrt %u const-skipped %u\n", ee_ndiv, ee_nrsq, ee_nsqrt, ee_nconst);
 }
+/* Layout check (docs/ABI_AUDIT.md section 12). Decomp sources redeclare layouts per file; MW gives every aggregate
+ * local its own 16-byte-aligned slot, so matched code may write past a local into padding the original frame has
+ * (SLUS 0x00504B80: memset 0x18 over a 0x14-byte struct; under GCC it zeroed the saved PR). A GIMPLE pass after
+ * "optimized" reports each constant-size memset/memcpy/memmove (builtin or the SLUS aliases func_0067ECC8 /
+ * func_0067EB10 / func_0067EBC0) and each constant-offset access that reaches past the end of a local aggregate:
+ *   mwret-layout: FILE:LINE: FUNCTION: memset of 24 bytes at +0 over the 20-byte local 'l'
+ * on stderr (gamelink prints them and keeps <obj>.layout). Diagnostic only: code generation is unchanged.
+ * Callee extents: src/game/layout_extent.txt ($MWRET_LAYOUT_EXT, set by gamelink; tools/audit/layout_audit.py) lists
+ * the bytes each ORIGINAL function writes through each MW argument GPR. A local whose address goes to such a callee
+ * and is smaller than that extent is reported too (0x201EA0 / 0x2F36C0 / 0x0FE1A0 cases: a decomp struct shorter
+ * than the record the callee fills in):
+ *   mwret-layout: FILE:LINE: FUNCTION: func_00201EA0(a1) write of 40 bytes at +0 over the 36-byte local 'r' */
+static tree lc_local(tree p, long *off, int depth) {   /* pointer operand -> local VAR_DECL it points into (+off) */
+    if (!p || depth > 6) return NULL_TREE;
+    STRIP_NOPS(p);
+    if (TREE_CODE(p) == SSA_NAME && !SSA_NAME_IS_DEFAULT_DEF(p)) {
+        gimple *d = SSA_NAME_DEF_STMT(p);
+        if (!is_gimple_assign(d)) return NULL_TREE;
+        enum tree_code c = gimple_assign_rhs_code(d);
+        if (c == ADDR_EXPR || c == SSA_NAME || CONVERT_EXPR_CODE_P(c)) return lc_local(gimple_assign_rhs1(d), off, depth + 1);
+        if (c == POINTER_PLUS_EXPR && TREE_CODE(gimple_assign_rhs2(d)) == INTEGER_CST) {
+            tree v = lc_local(gimple_assign_rhs1(d), off, depth + 1);
+            if (v) *off += (long)wi::to_wide(gimple_assign_rhs2(d)).to_shwi();
+            return v;
+        }
+        return NULL_TREE;
+    }
+    if (TREE_CODE(p) != ADDR_EXPR) return NULL_TREE;
+    poly_int64 bs, bp; tree vo = NULL_TREE; machine_mode mode; int uns = 0, rev = 0, vol = 0;
+    tree b = get_inner_reference(TREE_OPERAND(p, 0), &bs, &bp, &vo, &mode, &uns, &rev, &vol);
+    if (vo || !bp.is_constant()) return NULL_TREE;
+    long o = bp.to_constant() / BITS_PER_UNIT;
+    if (TREE_CODE(b) == MEM_REF && TREE_CODE(TREE_OPERAND(b, 1)) == INTEGER_CST) {
+        tree v = lc_local(TREE_OPERAND(b, 0), off, depth + 1);
+        if (v) *off += o + (long)wi::to_wide(TREE_OPERAND(b, 1)).to_shwi();
+        return v;
+    }
+    if (TREE_CODE(b) != VAR_DECL || TREE_STATIC(b) || DECL_EXTERNAL(b)) return NULL_TREE;
+    *off += o;
+    return b;
+}
+static void lc_report(gimple *st, const char *what, long n, long off, tree var) {
+    long sz = int_size_in_bytes(TREE_TYPE(var));
+    if (sz < 0 || off + n <= sz) return;
+    location_t l = gimple_location(st);
+    fprintf(stderr, "mwret-layout: %s:%d: %s: %s of %ld bytes at +%ld over the %ld-byte local '%s'\n",
+            l != UNKNOWN_LOCATION ? LOCATION_FILE(l) : "?", l != UNKNOWN_LOCATION ? LOCATION_LINE(l) : 0,
+            IDENTIFIER_POINTER(DECL_ASSEMBLER_NAME(current_function_decl)), what, n, off, sz,
+            DECL_NAME(var) ? IDENTIFIER_POINTER(DECL_NAME(var)) : "<tmp>");
+}
+static int lc_memfn(tree callee) {   /* 1 memset, 2 memcpy / memmove */
+    if (!callee) return 0;
+    if (fndecl_built_in_p(callee, BUILT_IN_NORMAL)) {
+        enum built_in_function c = DECL_FUNCTION_CODE(callee);
+        return c == BUILT_IN_MEMSET ? 1 : (c == BUILT_IN_MEMCPY || c == BUILT_IN_MEMMOVE) ? 2 : 0;
+    }
+    const char *n = IDENTIFIER_POINTER(DECL_ASSEMBLER_NAME(callee));
+    if (!strcmp(n, "memset") || !strcmp(n, "func_0067ECC8")) return 1;
+    if (!strcmp(n, "memcpy") || !strcmp(n, "memmove") || !strcmp(n, "func_0067EB10") || !strcmp(n, "func_0067EBC0")) return 2;
+    return 0;
+}
+static void lc_access(gimple *st, tree ref, const char *what) {
+    poly_int64 bs, bp; tree vo = NULL_TREE; machine_mode mode; int uns = 0, rev = 0, vol = 0;
+    tree b = get_inner_reference(ref, &bs, &bp, &vo, &mode, &uns, &rev, &vol);
+    if (vo || !bs.is_constant() || !bp.is_constant() || TREE_CODE(b) != MEM_REF || TREE_CODE(TREE_OPERAND(b, 1)) != INTEGER_CST) return;
+    long off = 0;
+    tree v = lc_local(TREE_OPERAND(b, 0), &off, 0);
+    if (!v) return;
+    off += (long)wi::to_wide(TREE_OPERAND(b, 1)).to_shwi() + bp.to_constant() / BITS_PER_UNIT;
+    lc_report(st, what, (bs.to_constant() + BITS_PER_UNIT - 1) / BITS_PER_UNIT, off, v);
+}
+static std::map<std::string, std::vector<long> > lc_ext;   /* callee -> write extent per MW argument GPR */
+static bool lc_ext_loaded;
+static void lc_ext_load() {   /* lines: ADDRESS W0,W1,.. [NAMES] -> func_ADDRESS and each name */
+    lc_ext_loaded = true;
+    const char *p = getenv("MWRET_LAYOUT_EXT");
+    FILE *f = p ? fopen(p, "r") : NULL;
+    if (!f) return;
+    char ln[1024];
+    while (fgets(ln, sizeof ln, f)) {
+        if (ln[0] == '#') continue;
+        char *sv = NULL, *ad = strtok_r(ln, " \t\n", &sv), *ws = strtok_r(NULL, " \t\n", &sv);
+        if (!ad || !ws) continue;
+        std::vector<long> v;
+        for (char *e = ws; *e; ) { v.push_back(strtol(e, &e, 10)); if (*e == ',') e++; else break; }
+        lc_ext[std::string("func_") + ad] = v;
+        for (char *nm; (nm = strtok_r(NULL, " \t\n", &sv)); ) lc_ext[nm] = v;
+    }
+    fclose(f);
+}
+static void lc_callee(gimple *st, tree fd) {   /* MW GPRs: hidden aggregate result first, float args take none */
+    if (!lc_ext_loaded) lc_ext_load();
+    if (lc_ext.empty()) return;
+    std::map<std::string, std::vector<long> >::iterator it = lc_ext.find(IDENTIFIER_POINTER(DECL_ASSEMBLER_NAME(fd)));
+    if (it == lc_ext.end()) return;
+    const std::vector<long> &ext = it->second;
+    char what[480];
+    int gpr = 0;
+    tree rt = gimple_call_return_type(as_a<gcall *>(st));
+    if (rt && (AGGREGATE_TYPE_P(rt) || TREE_CODE(rt) == COMPLEX_TYPE || VECTOR_TYPE_P(rt))) {
+        tree l = gimple_call_lhs(st);
+        if (l && !ext.empty() && ext[0] > 0) {
+            poly_int64 bs, bp; tree vo = NULL_TREE; machine_mode mode; int uns = 0, rev = 0, vol = 0;
+            tree b = get_inner_reference(l, &bs, &bp, &vo, &mode, &uns, &rev, &vol);
+            if (!vo && bp.is_constant() && TREE_CODE(b) == VAR_DECL && !TREE_STATIC(b) && !DECL_EXTERNAL(b)) {
+                snprintf(what, sizeof what, "%s(result) write", it->first.c_str());
+                lc_report(st, what, ext[0], bp.to_constant() / BITS_PER_UNIT, b);
+            }
+        }
+        gpr = 1;
+    }
+    for (unsigned k = 0; k < gimple_call_num_args(st) && gpr < (int)ext.size(); k++) {
+        tree a = gimple_call_arg(st, k), t = TREE_TYPE(a);
+        if (TREE_CODE(t) == REAL_TYPE && int_size_in_bytes(t) == 4) continue;
+        if (ext[gpr] > 0 && POINTER_TYPE_P(t)) {
+            long off = 0;
+            tree v = lc_local(a, &off, 0);
+            if (v) { snprintf(what, sizeof what, "%s(a%d) write", it->first.c_str(), gpr); lc_report(st, what, ext[gpr], off, v); }
+        }
+        gpr++;
+    }
+}
+namespace {
+const pass_data lc_data = { GIMPLE_PASS, "mwret-layout", OPTGROUP_NONE, TV_NONE, PROP_cfg | PROP_ssa, 0, 0, 0, 0 };
+struct lc_pass : gimple_opt_pass {
+    lc_pass(gcc::context *c) : gimple_opt_pass(lc_data, c) {}
+    unsigned int execute(function *f) final override {
+        basic_block bb;
+        FOR_EACH_BB_FN(bb, f)
+            for (gimple_stmt_iterator gsi = gsi_start_bb(bb); !gsi_end_p(gsi); gsi_next(&gsi)) {
+                gimple *st = gsi_stmt(gsi);
+                if (gimple_clobber_p(st)) continue;
+                if (is_gimple_assign(st)) {
+                    tree l = gimple_assign_lhs(st);
+                    if (TREE_CODE(l) != SSA_NAME) lc_access(st, l, "store");
+                    if (gimple_assign_single_p(st) && TREE_CODE(gimple_assign_rhs1(st)) != SSA_NAME && !CONSTANT_CLASS_P(gimple_assign_rhs1(st))
+                        && TREE_CODE(gimple_assign_rhs1(st)) != ADDR_EXPR) lc_access(st, gimple_assign_rhs1(st), "load");
+                    continue;
+                }
+                if (!is_gimple_call(st) || gimple_call_internal_p(st)) continue;
+                tree fd = gimple_call_fndecl(st);
+                int mf = lc_memfn(fd);
+                if (fd && !mf && !fndecl_built_in_p(fd)) { lc_callee(st, fd); continue; }
+                if (gimple_call_num_args(st) < 3) continue;
+                tree n = gimple_call_arg(st, 2);
+                if (!mf || TREE_CODE(n) != INTEGER_CST) continue;
+                for (int k = 0; k < (mf == 2 ? 2 : 1); k++) {
+                    long off = 0;
+                    tree v = lc_local(gimple_call_arg(st, k), &off, 0);
+                    if (v) lc_report(st, mf == 1 ? "memset" : k ? "memcpy source" : "memcpy", (long)wi::to_wide(n).to_shwi(), off, v);
+                }
+            }
+        return 0;
+    }
+    opt_pass *clone() final override { return new lc_pass(m_ctxt); }
+};
+}
 int plugin_init(struct plugin_name_args *info, struct plugin_gcc_version *ver) {
     if (!plugin_default_version_check(ver, &gcc_version)) return 1;
     for (int i = 0; i < info->argc; i++) {
         if (!strcmp(info->argv[i].key, "no-eediv")) ee_on = false;
         else if (!strcmp(info->argv[i].key, "eediv-stats")) ee_stats = true;
         else if (!strcmp(info->argv[i].key, "eediv-nosat")) ee_sat = false;
+        else if (!strcmp(info->argv[i].key, "no-stackarg")) sa_on = false;
+        else if (!strcmp(info->argv[i].key, "stackarg-stats")) sa_stats = true;
     }
     if (ee_on) register_callback(info->base_name, PLUGIN_PRE_GENERICIZE, ee_pre_genericize, NULL);
     if (ee_on && ee_stats) register_callback(info->base_name, PLUGIN_FINISH, ee_finish, NULL);
+    if (sa_on) {   /* stack-argument pass (section 15) */
+        static struct register_pass_info sa_rp = {new sa_pass(g), "cfg", 1, PASS_POS_INSERT_AFTER};
+        register_callback(info->base_name, PLUGIN_PASS_MANAGER_SETUP, NULL, &sa_rp);
+    }
     targetm.calls.struct_value_rtx = mw_struct_value_rtx;
     sh_pass_by_reference = targetm.calls.pass_by_reference; targetm.calls.pass_by_reference = mw_pass_by_reference;
     sh_callee_copies = targetm.calls.callee_copies; targetm.calls.callee_copies = mw_callee_copies;
     register_callback(info->base_name, PLUGIN_ALL_PASSES_START, mw_align_locals, NULL);
     register_callback(info->base_name, PLUGIN_FINISH_DECL, mw_align_decl, NULL);
+    static struct register_pass_info lc_rp;   /* layout check (diagnostic only) */
+    lc_rp.pass = new lc_pass(g); lc_rp.reference_pass_name = "optimized"; lc_rp.ref_pass_instance_number = 1;
+    lc_rp.pos_op = PASS_POS_INSERT_AFTER;
+    register_callback(info->base_name, PLUGIN_PASS_MANAGER_SETUP, NULL, &lc_rp);
     return 0;
 }

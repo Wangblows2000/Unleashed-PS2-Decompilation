@@ -426,5 +426,30 @@ if os.path.exists(svf):
     left = [l for l in open(svf) if l.strip() and not l.startswith('#')]
     check('with the stack-arg pass no decomp accessor unit stores into an incoming slot (build-abi/stackarg/fix_writers.tsv)', not left, left[:5])
 
+# 17. EE float semantics vs SH-4 IEEE (docs/ABI_AUDIT.md section 17): probe reference model, recursive-descent scan, report
+r = subprocess.run([sys.executable, os.path.join(PORT, 'tests', 'audit', 'fpsem', 'run.py')], capture_output=True, text=True)
+check('fpsem test: probe EE / SH7750 reference (x/0, inf*0, NaN patterns, fused madd, NaN compares, ftrc, sqrt), scan reach(), '
+      'report join, snapshot / boot-table checks', r.returncode == 0 and 'fpsem test: 0 failures' in r.stdout,
+      '\n'.join(l for l in r.stdout.splitlines() if 'FAIL' in l) or r.stderr[-300:])
+
+# patch state from the code content (tests/audit/patchstate.py): the eediv / layout / stackarg tests skip patch(1) when the
+# lead has integrated a patch (combined mwret.cc: hunk context of one patch goes stale when another lands)
+sys.path.insert(0, os.path.join(PORT, 'tests', 'audit'))
+import patchstate as PS
+with tempfile.TemporaryDirectory() as td:
+    os.makedirs(os.path.join(td, 'tools'))
+    pp = os.path.join(td, 'x.patch')
+    open(pp, 'w').write('--- a/ports/dreamcast/tools/x.cc\n+++ b/ports/dreamcast/tools/x.cc\n@@ -1,2 +1,4 @@\n int a;\n+static int ee_on = 1;\n'
+                        '+    if (ee_on) go ();\n+}\n int b;\n')
+    open(os.path.join(td, 'tools', 'x.cc'), 'w').write('int a;\nint z;\n  static int ee_on = 1;\nint q;\n    if (ee_on) go ();\nint b;\n')
+    i1 = PS.integrated(pp, td)[0]
+    open(os.path.join(td, 'tools', 'x.cc'), 'w').write('int a;\nint b;\n')
+    i2 = PS.integrated(pp, td)[0]
+    check('patchstate: integrated = added lines present verbatim (moved, re-indented, lone braces ignored); absent = not',
+          i1 and not i2, (i1, i2))
+for n in ('mwret_eediv', 'mwret_stackarg', 'layout_check'):
+    inte, frac, det = PS.integrated(os.path.join(PATCHES, n + '.patch'))
+    print(('info ' if not inte else 'ok   ') + f'{n}.patch ' + ('integrated (' + det + ')' if inte else f'not integrated ({det}): the test applies it'))
+
 print(f'{len(FAILS)} failures')
 sys.exit(1 if FAILS else 0)

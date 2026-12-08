@@ -10,6 +10,8 @@ import os, re, sys, shutil, hashlib, subprocess, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); PORT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.join(PORT, 'tools'))
 import gamelink as G
+sys.path.insert(0, os.path.join(PORT, 'tests', 'audit'))
+import patchstate as PS
 OUT = os.path.join(PORT, 'build-abi', 'eediv'); os.makedirs(OUT, exist_ok=True)
 MG = [os.path.join(PORT, 'tools', 'memguard.sh'), '1000']
 PATCH = os.path.join(PORT, 'tools', 'audit', 'patches', 'mwret_eediv.patch')
@@ -26,11 +28,13 @@ def build_plugin():
     try:
         d = os.path.join(td, 'ports', 'dreamcast', 'tools', 'gccplugin'); os.makedirs(d)
         shutil.copy(os.path.join(PORT, 'tools', 'gccplugin', 'mwret.cc'), d)
-        r = subprocess.run(['patch', '-p1', '-s', '-N', '-d', td, '-i', PATCH], capture_output=True, text=True)
-        if r.returncode:   # integrated by the lead: the current file already is the patched text
-            rr = subprocess.run(['patch', '-p1', '-s', '-R', '--dry-run', '-d', td, '-i', PATCH], capture_output=True, text=True)
-            if rr.returncode == 0: r = rr; print('     mwret_eediv.patch is applied in tools/gccplugin/mwret.cc (testing the current file)')
-        check('mwret_eediv.patch applies to (or is applied in) the current tools/gccplugin/mwret.cc', r.returncode == 0, r.stdout + r.stderr)
+        inte, frac, det = PS.integrated(PATCH)   # integrated by the lead (decided from the code content): test the current file
+        if inte:
+            ok, msg = True, ''; print(f'     mwret_eediv.patch is integrated in tools/gccplugin/mwret.cc ({det}); testing the current file')
+        else:
+            r = subprocess.run(['patch', '-p1', '-s', '-N', '-d', td, '-i', PATCH], capture_output=True, text=True)
+            ok, msg = r.returncode == 0, r.stdout + r.stderr + f' [content: {det}]'
+        check('mwret_eediv.patch applies to (or is integrated in) the current tools/gccplugin/mwret.cc', ok, msg)
         src = open(os.path.join(d, 'mwret.cc'), 'rb').read()
         key = hashlib.sha1(src).hexdigest()
         if os.path.exists(SO) and os.path.exists(SO + '.key') and open(SO + '.key').read() == key: return

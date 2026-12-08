@@ -254,15 +254,30 @@ def main(argv):
         cmd += ['--opt', o]
     tmo = int(opt['--tmo'] or int(float(opt['--wall'])) + 120)
     # the machine-wide emulator slots of tools/run_flycast.sh
+    # (FIFO: queue dcport-flycast.q/<prio><ns>.<pid>, only the oldest live waiter takes a slot; FLYCAST_PRIO=0 first)
     lockdir = os.environ.get('XDG_RUNTIME_DIR', '/tmp'); slots = int(os.environ.get('FLYCAST_SLOTS', '2')); fd = None; told = False
+    qd = os.path.join(lockdir, 'dcport-flycast.q'); os.makedirs(qd, exist_ok=True)
+    me = '%s%d.%d' % (os.environ.get('FLYCAST_PRIO', '1'), time.time_ns(), os.getpid()); open(os.path.join(qd, me), 'w').close()
     while fd is None:
-        for k in range(slots):
-            f = open('%s/dcport-flycast.%d' % (lockdir, k), 'w')
-            try: fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB); fd = f; break
-            except OSError: f.close()
+        head = None
+        for f in sorted(os.listdir(qd)):
+            try: os.kill(int(f.rsplit('.', 1)[1]), 0); head = f; break
+            except PermissionError: head = f; break
+            except (ProcessLookupError, ValueError):
+                try: os.remove(os.path.join(qd, f))
+                except OSError: pass
+        if head is not None and head.rsplit('.', 1)[1] == str(os.getpid()):   # by pid: entries may be renamed
+            for k in range(slots):
+                f = open('%s/dcport-flycast.%d' % (lockdir, k), 'w')
+                try: fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB); fd = f; break
+                except OSError: f.close()
         if fd is None:
             if not told: print('waiting for a free emulator slot', file=sys.stderr); told = True
             time.sleep(2)
+    for f in os.listdir(qd):
+        if f.endswith('.%d' % os.getpid()):
+            try: os.remove(os.path.join(qd, f))
+            except OSError: pass
     t0 = time.time()
     with open(os.path.join(out, 'stdout.txt'), 'w') as so, open(os.path.join(out, 'stderr.txt'), 'w') as se:
         env = dict(os.environ, FLYCAST_SERIAL_CONSOLE='1')

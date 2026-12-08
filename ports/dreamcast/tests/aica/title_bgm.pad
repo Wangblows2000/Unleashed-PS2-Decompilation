@@ -1,10 +1,12 @@
-# In-game audio check: boot -> MTitle with TITLE.ADX (BGM) + TITLE_FX.ADX (one-shot), then START -> mode 0x11 and keep
-# running past the TITLE.ADX loop seam (95.17 s of the stream) if the BGM carries on there.
+# In-game audio + attract check: boot -> AUTO_LOAD dialogs -> MAttract (SEGA logo movie: on MOVIES=0 GDIs the dummy
+# M1V, assets/tools/make_dummy_movies.py: 117 pictures at 29.97 fps = 3.90 s, dark picture + growing bar) -> MTitle
+# with TITLE.ADX (BGM) + TITLE_FX.ADX (one-shot) -> 34.5 s idle timeout -> MAttract (movie: START must skip it) ->
+# MTitle again -> START -> mode 0x11, running on past the TITLE.ADX loop seam (95.17 s of the stream).
 # MTitle state 0 (func_00216440) starts SYS/TITLE.ADX (BGM id 0x3F) and SYS/TITLE_FX.ADX (0x40) through func_002C0BE0;
 # the ADXT shim (src/aica/cri_adxt_dc.c) logs "AICA-ADXT: ADXT <name> request", "... go", or "AICA MISS stream".
-# MTitle state 3 (object D_00872CAC +0x40) = press-start loop: idle counter +0x80 never reset by input, 34.5 s ->
-# MAttract (BGM fade id 0x3C); trigger bit 1 -> mode 0x11, bit 4 -> mode 8 (option).
-#   FLYCAST_FULLMMU=1 python3 tools/input/run_script.py tests/aica/title_bgm.pad build-aica/gdi/disc.gdi --ram32 --out build-aica/run_title
+# MTitle state 3 = press-start loop: idle counter (+0x80) never reset by input, 34.5 s -> MAttract (BGM fade id 0x3C);
+# trigger bit 1 -> mode 0x11, bit 4 -> mode 8 (option).
+#   FLYCAST_FULLMMU=1 python3 tools/input/run_script.py tests/aica/title_bgm.pad <GDI> --ram32 --out build-aica/run_title
 #     --wall 3000 --png-every 600 --opt reicast_device_port1_slot1=None
 #   then python3 tests/aica/analyze_game_audio.py build-aica/run_title [--ast .../TITLE.ADX --after S]
 # FLYCAST_FULLMMU=1: COLD builds (b15+) need real TLB misses (Makefile `make run`); without it the PS2 data window
@@ -32,20 +34,98 @@ press A
 wait 60
 png nocard_after_a
 press_until A mode attract|title every 30 timeout 1800
-mark after autoload: attract pass 2 or title
+mark attract2: after AUTO_LOAD (SEGA logo movie next), no input for 12 s
 png after_autoload
-press_until START mode title every 30 timeout 9000
+wait 30
+png a2_01
+wait 30
+png a2_02
+wait 30
+png a2_03
+wait 30
+png a2_04
+wait 30
+png a2_05
+wait 30
+png a2_06
+wait 30
+png a2_07
+wait 30
+png a2_08
+wait 30
+png a2_09
+wait 30
+png a2_10
+wait 30
+png a2_11
+wait 30
+png a2_12
+wait 30
+png a2_13
+wait 30
+png a2_14
+wait 30
+png a2_15
+wait 30
+png a2_16
+wait 30
+png a2_17
+wait 30
+png a2_18
+wait 30
+png a2_19
+wait 30
+png a2_20
+wait 30
+png a2_21
+wait 30
+png a2_22
+wait 30
+png a2_23
+wait 30
+png a2_24
+press_until START mode title every 60 timeout 9000
 mark title: entered (MTitle state 0 starts TITLE.ADX + TITLE_FX.ADX)
 png title_enter
-wait_mem 0x00872CAC,0x40 == 3 1800
-mark title: press-start loop (state 3)
-wait 300
-png title_menu
-wait 1200
-mark title: 25 s in state 3
-png title_25s
+# MTitle states 0-2 take ~3 s (sound archive 0x1273 load), state 3 = press-start loop with a 34.5 s idle timeout
+# (no input) -> MAttract + BGM fade (id 0x3C). (The MTitle object is on the PS2 heap, which wait_mem cannot read.)
+wait 900
+png title_15s
+wait 900
+png title_30s
+wait_mode attract 1800
+mark attract3: idle timeout (BGM fade 0x3C); START after 6 s must skip the movie
+wait 30
+png a3_01
+wait 30
+png a3_02
+wait 30
+png a3_03
+wait 30
+png a3_04
+wait 30
+png a3_05
+wait 30
+png a3_06
+wait 30
+png a3_07
+wait 30
+png a3_08
+wait 30
+png a3_09
+wait 30
+png a3_10
+wait 30
+png a3_11
+wait 30
+png a3_12
+press_until START mode title every 60 timeout 1800
+mark title2: entered again (TITLE.ADX restart)
+png title2_enter
+wait 900
+png title2_15s
+mark title2: START (state 3 trigger bit 1 -> mode 0x11, bit 4 -> mode 8)
 press START
-mark title: START -> mode 0x11
 wait 120
 png after_start
 wait 1800
@@ -53,7 +133,7 @@ png after_start_30s
 wait 1800
 png after_start_60s
 wait 2000
-mark 95 s after title entry (TITLE.ADX loop seam at 95.17 s of the stream)
+mark title2 + 95 s (TITLE.ADX loop seam at 95.17 s of the stream)
 png after_start_95s
 wait 300
 end

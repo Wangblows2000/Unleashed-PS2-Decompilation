@@ -81,21 +81,54 @@ def stream(out, orate, fn, after):
     def rs(e, n, pos0, rt):                       # n output samples of e from stream position pos0 at rate rt
         t = pos0 + np.arange(n) * rt / orate
         return np.interp(t, np.arange(len(e)), e, right=0.0)
-    # key-on: FFT cross-correlation of 1 s of stream start (mono sum) with 30 s of output after `after`
+    # key-on: FFT cross-correlation of 1 s of the stream (mono sum) with 30 s of output after `after`; the reference
+    # second is taken at stream time 0, 3, 6, 10 s and the best match wins (another sound over the stream start --
+    # TITLE_FX over TITLE, an SE -- or a quiet intro defeats a start-only match)
     o = out[:, 0] + out[:, 1]
     s0 = int(after * orate); seg = o[s0:s0 + 30 * orate]
-    ref = rs(E[0] + E[-1], orate, 0, rate0)
-    nf = 1 << int(np.ceil(np.log2(len(seg) + len(ref))))
-    xc = np.fft.irfft(np.fft.rfft(seg, nf) * np.conj(np.fft.rfft(ref, nf)), nf)[:len(seg) - len(ref)]
-    e2 = np.convolve(seg ** 2, np.ones(len(ref)), 'valid')[:len(xc)]
-    c = xc / np.sqrt(e2 * np.dot(ref, ref) + 1e-9)
-    k0 = int(np.argmax(c)); on = s0 + k0
-    print('  key-on at output %.3f s (corr %.4f over the first 1 s)' % (on / orate, c[k0]))
+    e2c = {}
+    best = (-2.0, 0, 0)
+    for r in (0, 3, 6, 10):
+        if (r + 1) * h['rate'] > len(E[0]): break
+        ref = rs(E[0] + E[-1], orate, r * h['rate'], rate0)
+        if np.dot(ref, ref) < 1e3 * len(ref): continue
+        nf = 1 << int(np.ceil(np.log2(len(seg) + len(ref))))
+        xc = np.fft.irfft(np.fft.rfft(seg, nf) * np.conj(np.fft.rfft(ref, nf)), nf)[:len(seg) - len(ref)]
+        if len(ref) not in e2c: e2c[len(ref)] = np.convolve(seg ** 2, np.ones(len(ref)), 'valid')
+        e2 = e2c[len(ref)][:len(xc)]
+        c = np.where(e2 > 1e3 * len(ref), xc / np.sqrt(np.maximum(e2, 1.0) * np.dot(ref, ref)), -1.0)   # near-silent output: no match
+        k = int(np.argmax(c))
+        if c[k] > best[0]: best = (float(c[k]), k - int(round(r * orate * h['rate'] / rate0)), r)
+    on = s0 + best[1]
+    print('  key-on at output %.3f s (corr %.4f, reference second at stream %d s)' % (on / orate, best[0], best[2]))
     # track the stream position per 1 s window (refined +-150 samples on 0.25 s; follows rate error and seams),
     # then a least-squares fit of the stream channels per output channel: gain + SNR
     mono = E[0] + E[-1]
     nwin = int((len(out) - on) / orate)
     rt, b, pts, rows = rate0, 0.0, [], []
+    # coarse rate/offset: 0.5 s of stream every 2 s located by FFT cross-correlation within +-1 s of its predicted
+    # output position, then a line fit. The player locks the AST rate to the SH-4 timer (aica_ast.c), so the rate in
+    # audio.wav time is not the register rate (flycast's AICA runs slow vs its TMU) and a register-rate model drifts
+    # out of phase within a second.
+    cpts = []
+    hr = h['rate']
+    for r in range(2, int(len(E[0]) / hr) - 1, 2):
+        ref = rs(mono, orate // 2, r * hr, rate0)
+        if np.dot(ref, ref) < 1e3 * len(ref): continue
+        p0 = on + int(r * hr / rate0 * orate) - orate
+        x = o[max(0, p0):p0 + 2 * orate + len(ref)]
+        if len(x) < len(ref) + orate: break
+        nf = 1 << int(np.ceil(np.log2(len(x) + len(ref))))
+        xc = np.fft.irfft(np.fft.rfft(x, nf) * np.conj(np.fft.rfft(ref, nf)), nf)[:len(x) - len(ref)]
+        e2 = np.convolve(x ** 2, np.ones(len(ref)), 'valid')[:len(xc)]
+        cc = np.where(e2 > 1e3 * len(ref), xc / np.sqrt(np.maximum(e2, 1.0) * np.dot(ref, ref)), -1.0)
+        k = int(np.argmax(cc))
+        if cc[k] > 0.5: cpts.append(((max(0, p0) + k - on) / orate, r * hr))
+    if len(cpts) >= 3:
+        tt = np.array([t for t, _ in cpts]); pp = np.array([v for _, v in cpts])
+        rt, b = np.polyfit(tt, pp, 1)
+        print('  coarse fit over %d points: rate %.2f Hz in audio.wav time (register %.2f, %+.3f %%), stream position %+.1f at key-on' % (
+            len(cpts), rt, rate0, (rt / rate0 - 1) * 100, b))
     q = orate // 4
     for w in range(nwin):
         a0 = on + w * orate
@@ -107,8 +140,8 @@ def stream(out, orate, fn, after):
                 y = rs(mono, q, p, rt)
                 cc = np.dot(x, y) / np.sqrt(np.dot(x, x) * np.dot(y, y) + 1e-9)
                 if cc > best[0]: best = (cc, p)
-        pos = best[1] if best[0] > 0.9 else pred
-        if best[0] > 0.9:
+        pos = best[1] if best[0] > 0.8 else pred
+        if best[0] > 0.8:
             pts.append((w, pos))
             if len(pts) >= 2:
                 tt = np.array([t for t, _ in pts], float); pp = np.array([v for _, v in pts], float)

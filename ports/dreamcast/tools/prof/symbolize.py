@@ -187,14 +187,28 @@ def load_libgcc():
     return {p[2].lstrip('_') for p in (l.split() for l in out.splitlines()) if len(p) == 3 and p[1] in 'Tt'}
 
 
+def load_libc():
+    """names defined by the toolchain's newlib libc.a / libm.a (assembly string routines carry no DWARF)"""
+    r = set()
+    for lib in ('libc.a', 'libm.a'):
+        try:
+            path = subprocess.run(['sh-elf-gcc', '-ml', '-m4-single', '-print-file-name=' + lib], capture_output=True,
+                                  text=True).stdout.strip()
+            out = subprocess.run(['sh-elf-nm', '--defined-only', path], capture_output=True, text=True).stdout
+        except OSError:
+            continue
+        r |= {p[2].lstrip('_') for p in (l.split() for l in out.splitlines()) if len(p) == 3 and p[1] in 'Tt'}
+    return r
+
+
 def load_sdk(path):
     """native names src/game/sdk_map.txt aliases PS2 addresses to (`0xADDR name  # comment`)"""
     r = set()
     if os.path.exists(path):
         for ln in open(path, errors='replace'):
-            m = re.match(r'\s*0x[0-9A-Fa-f]+\s+(\w+)', ln)
+            m = re.match(r'\s*0x([0-9A-Fa-f]+)\s+(\w+)', ln)
             if m:
-                r.add(m.group(1))
+                r.add(m.group(2)); r.add('func_%08X' % int(m.group(1), 16))   # native name and the PS2 alias symbol
     return r
 
 
@@ -244,6 +258,7 @@ def main():
     dwarf = not a.map
     m2c = load_mips2c(a.mips2c_dir) if dwarf else set()
     libgcc = load_libgcc() if dwarf else set()
+    libc = load_libc() if dwarf else set()
     fsize = {n: s for s, n in info}
     sec_starts = [s[0] for s in secs]
     ps2 = load_ps2(a.symbols)
@@ -257,6 +272,8 @@ def main():
             if i < 0:
                 r = ('?%08x' % pc, 0, False)
             else:
+                while i > 0 and info[i][0] == 0 and re.match(r'L_\w+$', info[i][1]):
+                    i -= 1   # local label of an assembly routine (newlib memcpy.S L_al4both_loop): the routine
                 s, n = info[i]
                 r = (n, addrs[i], not s or pc < addrs[i] + s)
             fcache[pc] = r
@@ -294,6 +311,8 @@ def main():
             return 'profiler'
         if name in sdk:
             return 'sdk'
+        if re.match(r'_ZL\d+dc_ee_\w+$', name):
+            return 'mips2c'   # EE-semantics helper of the mips2c prelude (dc_ee_divf, ...) emitted out of line in a unit
         if dwarf:
             o = obj_of(start)
             if o:
@@ -302,6 +321,8 @@ def main():
                         return c
             if name.lstrip('_') in libgcc:
                 return 'libgcc'
+            if name.lstrip('_') in libc:
+                return 'libc'   # newlib (string routines are SH assembly without DWARF: memcpy, memset, strcmp, ...)
             p2 = ps2_of(name, start).lstrip('~')
             if p2 != '-' and int(p2, 16) in m2c:
                 return 'mips2c'

@@ -9,7 +9,7 @@ port = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 idx = {}
 for root, _, fs in os.walk(os.path.join(port, '..', '..', 'src')):
     for f in fs: idx.setdefault(f, os.path.join(root, f))
-units = [l.strip() for l in open(os.path.join(port, 'build-sh4', 'csz', 'list.txt')) if l.strip()]
+units = [l.strip() for l in open(os.environ.get('CSZ_LIST') or os.path.join(port, 'build-sh4', 'csz', 'list.txt')) if l.strip()]   # CSZ_LIST: another unit list
 def src(u):
     b = os.path.join(port, 'build', 'game', 'bin2asm', 'asm', u)
     return b if os.path.exists(b) else idx.get(u)

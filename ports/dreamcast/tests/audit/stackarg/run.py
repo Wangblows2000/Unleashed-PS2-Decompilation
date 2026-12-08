@@ -5,12 +5,12 @@ usage, from ports/dreamcast after `. ./env.sh`:  python3 tests/audit/stackarg/ru
   1 audit plugin (tools/audit/stackarg.cc): emulated incoming stack bytes == crtl->args.size for every fixture
     definition; per-site stack bytes and call kinds (short declaration 0, full 8, variadic 12, function pointer,
     mwabi vtable slot).
-  2 binary scanner (tools/audit/stackarg_scan.py): with the build's mwret.so the fixtures store into their incoming
+  2 binary scanner (tools/audit/stackarg_scan.py): with the pass off (no-stackarg) the fixtures store into their incoming
     slots (6 by-value classes + the func_004FDCE0 coalescing pattern of tests/vmu/stackarg); with the patched plugin
     none does; the pass reports exactly the expected parameters; a sibcall forwarder that re-stores its incoming words
     (fx_sib.c, kos-cc -O2 like platform code) is classified P (pass-through, memory unchanged), a changed word W.
   3 --run (flycast-headless): sa_main.c calls every fixture with full arguments (same results both builds) and from a
-    caller that reserves no outgoing area (canary words at the callee's entry sp): corrupted with the build's plugin,
+    caller that reserves no outgoing area (canary words at the callee's entry sp): corrupted with the pass off,
     intact with the pass.
 Output: build-abi/stackarg/test/. Exit status 0 = all checks pass."""
 import os, re, sys, subprocess, shutil
@@ -24,7 +24,8 @@ def check(name, ok, detail=''):
     if not ok: FAILS.append(name)
 def sh(cmd, **kw): return subprocess.run(MG + cmd, capture_output=True, text=True, **kw)
 
-# plugins: the audit plugin and mwret.cc with the patch applied (the build's mwret.so is the unpatched baseline)
+# plugins: the audit plugin and mwret.cc with the stack-arg pass (the patch applied, or the current file when the lead has
+# integrated it: decided from the code content). Baseline = the same plugin with -fplugin-arg-mwret-no-stackarg.
 D = subprocess.run(['sh-elf-g++', '-print-file-name=plugin'], capture_output=True, text=True).stdout.strip() + '/include'
 GMP = []
 g = os.path.expanduser('~/src/gmpdev/root/usr/include')
@@ -36,8 +37,13 @@ def plugin(src, out):
     return r.returncode == 0
 pt = os.path.join(O, 'pt'); shutil.rmtree(pt, ignore_errors=True); os.makedirs(pt + '/tools/gccplugin')
 shutil.copy('tools/gccplugin/mwret.cc', pt + '/tools/gccplugin/mwret.cc')
-r = subprocess.run(['patch', '-p3', '-s', '-i', os.path.abspath('tools/audit/patches/mwret_stackarg.patch')], cwd=pt, capture_output=True, text=True)
-check('mwret_stackarg.patch applies to tools/gccplugin/mwret.cc', r.returncode == 0, r.stdout + r.stderr)
+sys.path.insert(0, 'tests/audit'); import patchstate as PS
+inte, frac, det = PS.integrated('tools/audit/patches/mwret_stackarg.patch')
+if inte: ok, msg = True, ''; print(f'     mwret_stackarg.patch is integrated ({det}); testing the current mwret.cc')
+else:
+    r = subprocess.run(['patch', '-p3', '-s', '-i', os.path.abspath('tools/audit/patches/mwret_stackarg.patch')], cwd=pt, capture_output=True, text=True)
+    ok, msg = r.returncode == 0, r.stdout + r.stderr + f' [content: {det}]'
+check('mwret_stackarg.patch applies to (or is integrated in) tools/gccplugin/mwret.cc', ok, msg)
 AUD = os.path.join(O, 'stackarg.so'); FIX = os.path.join(O, 'mwret.so')   # named mwret.so: plugin args are -fplugin-arg-mwret-*
 check('audit plugin builds', plugin('tools/audit/stackarg.cc', AUD))
 check('patched mwret builds', plugin(pt + '/tools/gccplugin/mwret.cc', FIX))
@@ -68,11 +74,12 @@ def scan(o):
     rows = subprocess.run(['python3', 'tools/audit/stackarg_scan.py', o], capture_output=True, text=True).stdout.splitlines()
     return {p[0]: [a for a in p[5].split(',') if a.startswith('W:')] for p in (l.split('\t') for l in rows) if len(p) > 5}
 stats = {}
-for v, pl in (('plain', BASE), ('fix', FIX)):
+for v in ('plain', 'fix'):
     for f in ('fx_callee', 'fdce0'):
         src = f'{T}/{f}.cpp' if f != 'fdce0' else 'tests/vmu/stackarg/fx_func_004FDCE0.cpp'
         o = os.path.join(O, f'{f}_{v}.o')
-        r = sh(['kos-c++', '-c'] + FL + ['-fplugin=' + pl] + (['-fplugin-arg-mwret-stackarg-stats'] if v == 'fix' else []) + [src, '-o', o])
+        r = sh(['kos-c++', '-c'] + FL + ['-fplugin=' + FIX] + (['-fplugin-arg-mwret-stackarg-stats'] if v == 'fix' else
+               ['-fplugin-arg-mwret-no-stackarg']) + [src, '-o', o])
         check(f'compile {f} {v}', r.returncode == 0, r.stderr[-500:])
         if v == 'fix': stats[f] = sorted(l.split()[1:] for l in r.stderr.splitlines() if l.startswith('mwret-stackarg:'))
 w_plain = {**scan(os.path.join(O, 'fx_callee_plain.o')), **scan(os.path.join(O, 'fdce0_plain.o'))}

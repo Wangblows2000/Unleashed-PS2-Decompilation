@@ -16,7 +16,8 @@ SH-4 sampling profiler wiring (src/prof/dc_prof.c). Two ways to use it:
 Frame windows: each window ends with "PROF F <frames> <vblanks>" (KOS pvr_get_stats frame_count = pvr_scene_finish
 calls in dc_gs_pvr_flip, and vbl_count); symbolize.py turns sample counts into ms/frame per function and class.
 Hardware: TMU1 (unused by KOS 2.3); interrupt priority 15. Sampling pauses during dumps (SCIF at the fastest baud).
-Rebased on the b17 Makefile (2026-12-08).
+Rebased on the b17 Makefile (2026-12-08). The same Makefile hunks are part of build-sh4/perf/b19/b19_platform.patch
+(apply one or the other, not both).
 
 --- a/Makefile
 +++ b/Makefile

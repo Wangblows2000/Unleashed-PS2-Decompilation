@@ -7,14 +7,25 @@
 cd "$(dirname "$0")/../.."
 E=${1:-build-pvr/stress/stress.elf}; O=${2:-build-pvr/stress/run}
 F=${FLYCAST_DIR:-$HOME/Downloads/saturncast-linux-x64/flycast}
-A=$(${KOS_CC_BASE:-/opt/toolchains/sh-elf}/bin/sh-elf-nm "${SYM_ELF:-$E}" | awk '$3 == "_stress_phase" { print $1 }')   # SYM_ELF: unstripped ELF of a stripped $E
 P=$(for p in 0 1 2 3 4 5 6 7 8 9 10 11; do printf '%d,' $((p * 1000 + ${PNGF:-26})); done | sed 's/,$//')
 rm -rf "$O"; mkdir -p "$O/system/dc"
-L=${XDG_RUNTIME_DIR:-/tmp}/dcport-flycast; slot=
+# emulator slot: the FIFO queue of tools/run_flycast.sh (only the oldest live waiter takes a free slot)
+L=${XDG_RUNTIME_DIR:-/tmp}/dcport-flycast; n=0; slot=
+Q=$L.q; mkdir -p "$Q"; me="${FLYCAST_PRIO:-1}$(date +%s%N).$$"; : > "$Q/$me"
 while [ -z "$slot" ]; do
-  for i in $(seq 0 $(( ${FLYCAST_SLOTS:-2} - 1 ))); do exec 9>"$L.$i"; if flock -n 9; then slot=$i; break; fi; exec 9>&-; done
-  [ -z "$slot" ] && sleep 2
+  head=
+  for f in $(ls "$Q" | sort); do
+    if kill -0 "${f##*.}" 2>/dev/null; then head=$f; break; fi; rm -f "$Q/$f"
+  done
+  if [ "$head" = "$me" ]; then
+    for i in $(seq 0 $(( ${FLYCAST_SLOTS:-2} - 1 ))); do
+      exec 9>"$L.$i"; if flock -n 9; then slot=$i; break; fi; exec 9>&-
+    done
+  fi
+  [ -z "$slot" ] && { [ $n = 0 ] && echo "stress run.sh: waiting for a free emulator slot" >&2; n=1; sleep 2; }
 done
+rm -f "$Q/$me"
+A=$(${KOS_CC_BASE:-/opt/toolchains/sh-elf}/bin/sh-elf-nm "${SYM_ELF:-$E}" | awk '$3 == "_stress_phase" { print $1 }')   # after the slot wait (rebuilt meanwhile); SYM_ELF: unstripped ELF of a stripped $E
 FLYCAST_SERIAL_CONSOLE=1 timeout ${TMO:-900} tools/memguard.sh ${FLYCAST_MEM:-1400} "$F/flycast-headless" --core "$F/flycast_libretro.so" \
   --content "$E" --out "$O" --system "$O/system" --fields ${FIELDS:-8000} --wall-limit ${WALL:-800} --ram 0x$A --png-ram $P \
   --until-serial "STRESS: done" --opt reicast_hle_bios=enabled --opt reicast_threaded_rendering=disabled \

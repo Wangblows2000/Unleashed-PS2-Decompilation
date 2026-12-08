@@ -22,8 +22,10 @@
 3. PS2 renderer: GS -> PVR backend and (if used) VU1 microprograms; IOP sound -> AICA. Threads/syscalls done.
 4. Memory: RAM32 dev mode holds the PS2 layout with COLD=1 (10.4 MB code paged). Stock 16 MiB needs demand-backed heap
    pages (docs/MEMORY_FIT.md §11.5), gated on gameplay measurement.
-5. b14: first visible frame (CSD caution window) after 3600 fault-free fields. Next: AUTO_LOAD wait (message timer never
-   decrements), then title screen.
+5. b14: first visible frame (CSD caution window). b15: past AUTO_LOAD (mips2c f0 delay slot). b17: clean caution dialog
+   (T4 swizzle, Dreamcast VMU wording), strtod hang fixed, attract reached; next: dummy movies on dev GDIs, then title.
+6. Real-asset PVR stress (stg174, native VU1 + direct TA, emulator): 451 ms/frame at 1x, 333 ms of it the VU1 clipper
+   fallback on terrain; objects + characters 99 ms native. Fixes in progress: native clipper, TA pool / flushes, PT->OP.
 
 ## Outstanding
 - In-game verification of audio, movies, input, VMU saves and button prompts (all integrated; boot not in game yet).

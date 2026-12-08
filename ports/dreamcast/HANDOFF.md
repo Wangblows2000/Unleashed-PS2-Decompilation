@@ -42,12 +42,17 @@ argmask.txt re-translates every asm unit (~60 s) but recompiles only units whose
   12. weak/COMDAT linkage merged same-named inline helpers across decomp TUs (8 different inline `inst()` singletons:
       0xD8640 wrote its mode id 0xC into TMainTask root[0] 0x877148 -> task walk 0xE48A0 ran through low memory)
       -> DECOMP_FLAGS += -fno-weak (66 multiply-defined weak symbols become TU-local).
-  CURRENT (2026-12-08 13:10): b15 committed (816492b4). Boot (COLD=1, FULLMMU, RAM32; serial
-  build-snap/serial_b15_cold_mmu.txt, PNGs build-snap/b15_png/): 3600 fields, no fault, 848 GS-PVR frames; past AUTO_LOAD
-  (b15 fix: mips2c f0 result read in a later delay slot, 535 sites) to the "No memory card ... continue without saving?"
-  Yes/No dialog. Open: VMU capacity (game asks 67 + 88 KB free, VMU has 100 KB; VMU agent maps saves), garbled Yes/No
-  label textures (PVR agent), DC wording for card messages (VMU agent), title BGM check via tests/aica/title_bgm.pad
-  (AICA agent), dc_vmem FATAL paged fault with IMASK set (DMA agent), dist 1.78 MB over (partial COLD DCC1).
+  CURRENT (2026-12-08 15:30): b17 committed (ca0e9517). Boot (COLD=1, FULLMMU, RAM32, no VMU, tests/aica/title_bgm.pad;
+  serial build-snap/serial_b17_title.txt, PNGs build-snap/b17_png/): 12,228 fields, no fault. The no-VMU caution dialog
+  renders clean Yes/No and Dreamcast wording (T4 swizzle fix + vmutext). The MAttract strtod hang is fixed (argmask
+  whole-function 64-bit scans). Attract then stops at "MOVIE MISS PS2_MOV/MOVIE1/SEGALOGO.M1V" (dev GDI has no movies):
+  AICA agent builds same-duration dummy M1Vs for MOVIES=0 (make_gdi overlay), then the title BGM check.
+  b18 building: fret refresh (ret_abi), mwret stack-arg guard, layout_check, per-thread EIE (dc_ps2kernel.c; fixes the
+  IMASK FATAL and an unmasked-DI atomicity hole). Open: dist 1.78 MB over (DMA partial DCC1), VU1 clipper fallback
+  (333 of 451 ms/frame in the stg174 real-asset stress; VU1 agent), mid-frame TA flushes and PT->OP (PVR agent),
+  game-code frame profile (SH-4 agent, src/prof PROF=1), float-semantics audit (ABI agent, ABI_AUDIT section 17),
+  button-prompt coverage audit (VMU agent).
+  b15-b16: mips2c f0 delay-slot fix (AUTO_LOAD), VU1 phase 2 direct TA.
   b13/b14: VU1 native kernels, GS-PVR present on every DISPFB write (first visible frame), ADC fast path, argmask
   soundness. b12: stack-arg ABI fixes.
   Diagnostics: computed calls to SH-4 return addresses / bad addresses -> stub reports object, vtables (+0, +0x1C) and the

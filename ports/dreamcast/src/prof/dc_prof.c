@@ -107,6 +107,21 @@ static void tmu_stop(void) {
 #define DC_PROF_FASTSER 1
 #endif
 #define SCBRR2 (*(volatile uint8_t *)0xFFE80004u)
+#define SCSCR2 (*(volatile uint16_t *)0xFFE80008u)
+#define SCFSR2 (*(volatile uint16_t *)0xFFE80010u)
+#define SCFDR2 (*(volatile uint16_t *)0xFFE8001Cu)
+/* Rate change only with the transmitter idle and disabled, as KOS scif_init does (SH7750 manual: SCBRR2 is written
+ * with TE = RE = 0). Writing SCBRR2 while another thread's byte was in flight wedged flycast's SCIF for good -- no
+ * serial output at all afterwards, the game itself kept running (b17 attract run, 2026-12-08, the dump preempted a
+ * GS-PVR report mid-line). Bounded waits: TX FIFO empty, then TEND (last stop bit sent). */
+static void scif_rate(uint8_t brr) {
+    for (int t = 0; t < 4000000 && (((SCFDR2 >> 8) & 0x1F) || !(SCFSR2 & 0x40)); t++) {}
+    uint16_t scr = SCSCR2;
+    SCSCR2 = scr & ~0x30u;                          /* TE, RE off */
+    SCBRR2 = brr;
+    for (volatile int d = 0; d < 2000; d++) {}       /* >= 1 bit time at the slower rate (8.7 us at 115200) */
+    SCSCR2 = scr;
+}
 static char line[192];
 static int  llen;
 static void flush_line(void) { if (llen) { line[llen++] = '\n'; line[llen] = 0; dbgio_write_str(line); llen = 0; } }
@@ -126,7 +141,7 @@ void dc_prof_dump(const char *tag, int reset) {
     paused = 1;   /* samples taken while dumping are counted as paused, not attributed */
     uint32_t ticks = n_ticks;
 #if DC_PROF_FASTSER
-    uint8_t brr = SCBRR2; SCBRR2 = 0;
+    uint8_t brr = SCBRR2; scif_rate(0);
 #endif
     snprintf(b, sizeof b, "PROF W %lu %lu %lu %lu %u %lu %s\n", (unsigned long)seq, (unsigned long)(ticks / cur_hz * 1000u + ticks % cur_hz * 1000u / cur_hz),
              (unsigned long)n_samples, (unsigned long)n_dropped, cur_hz, (unsigned long)n_paused, tag ? tag : "-");
@@ -153,7 +168,7 @@ void dc_prof_dump(const char *tag, int reset) {
     snprintf(b, sizeof b, "PROF E %lu\n", (unsigned long)seq);
     put(b);
 #if DC_PROF_FASTSER
-    SCBRR2 = brr;
+    scif_rate(brr);
 #endif
     if (reset) {
         irq_mask_t old = irq_disable();
@@ -169,9 +184,11 @@ void dc_prof_dump(const char *tag, int reset) {
 static void *dump_thread(void *p) {
     (void)p;
     while (running) {
-        if (cur_frames) {   /* frame windows: dump after every cur_frames rendered frames (polled every 20 ms) */
+        if (cur_frames) {   /* frame windows: dump after every cur_frames rendered frames (polled every 20 ms), or
+                             * after cur_period ms (if set) when fewer frames came (loads, static screens: a window
+                             * that never closes is lost when the run ends) */
             uint32_t fr, vb; frame_counts(&fr, &vb);
-            if (fr - last_frames < cur_frames) { thd_sleep(20); continue; }
+            if (fr - last_frames < cur_frames && !(cur_period && n_ticks / cur_hz * 1000u >= cur_period)) { thd_sleep(20); continue; }
         } else thd_sleep(cur_period);
         if (running) dc_prof_dump(cur_frames ? "frames" : "periodic", 1);
     }

@@ -17,6 +17,8 @@ usage: . ./env.sh; tools/memguard.sh 1000 ~/src/venv/bin/python tests/audit/layo
 import os, re, sys, subprocess, tempfile, shutil, py_compile
 HERE = os.path.dirname(os.path.abspath(__file__)); PORT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.join(PORT, 'tools')); sys.path.insert(0, os.path.join(PORT, 'tools', 'audit'))
+sys.path.insert(0, os.path.dirname(HERE))
+import patchstate as PS
 import layout_audit as LA
 import layout_sweep as LS
 import bin2asm as B
@@ -173,8 +175,12 @@ extern "C" int f_local(void) {
         os.makedirs(os.path.join(pd, 'tools', 'gccplugin')); os.makedirs(os.path.join(pd, 'src', 'game'))
         for rel in ('tools/gccplugin/mwret.cc', 'tools/gamelink.py', 'src/game/force_bin.txt'):
             shutil.copy(os.path.join(PORT, rel), os.path.join(pd, rel))
-        r = subprocess.run(['git', 'apply', os.path.join(PATCHES, 'layout_check.patch')], cwd=wd, capture_output=True, text=True)
-        check('layout_check.patch applies to the current mwret.cc + gamelink.py', r.returncode == 0, r.stderr)
+        inte, frac, det = PS.integrated(os.path.join(PATCHES, 'layout_check.patch'))   # decided from the code content
+        if inte: ok, msg = True, ''; print(f'     layout_check.patch is integrated ({det}); testing the current files')
+        else:
+            r = subprocess.run(['git', 'apply', os.path.join(PATCHES, 'layout_check.patch')], cwd=wd, capture_output=True, text=True)
+            ok, msg = r.returncode == 0, r.stderr + f' [content: {det}]'
+        check('layout_check.patch applies to (or is integrated in) the current mwret.cc + gamelink.py', ok, msg)
         pf = os.path.join(PATCHES, 'layout_forcebin.patch')
         if os.path.exists(pf):
             r2 = subprocess.run(['git', 'apply', pf], cwd=wd, capture_output=True, text=True)

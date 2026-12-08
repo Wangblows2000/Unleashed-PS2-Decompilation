@@ -37,11 +37,15 @@ uint32_t ps2_syscall(int32_t num, uint32_t a0, uint32_t a1, uint32_t a2, uint32_
  * against interrupt handlers AND thread switches (EE scheduling is interrupt/syscall driven). On DC the
  * equivalent is masking KOS interrupts (which also stops pre-emption). Nesting follows the EE: DI when
  * already disabled is a no-op; EI re-enables. */
-static int ps2_eie = 1;
-static irq_mask_t ps2_saved_irq;
-uint32_t ps2_cop0_status(void) { return ps2_eie ? 0x00010001u : 0x00000001u; }
-void ps2_di(void) { if (ps2_eie) { ps2_saved_irq = irq_disable(); ps2_eie = 0; } }
-void ps2_ei(void) { if (!ps2_eie) { ps2_eie = 1; irq_restore(ps2_saved_irq); } }
+/* EIE is per thread: on the EE it is part of the thread context, and so is a KOS thread's SR. EIE is therefore read
+ * from the current SR.IMASK; DI masks, EI unmasks (DI twice + EI once = enabled, as on the EE). The earlier global
+ * EIE flag + one saved mask leaked: a thread that blocked inside DI (sem_wait in a kernel service) while another
+ * thread ran DI/EI resumed with a masked SR and EIE = 1, so its own EI was a no-op and it stayed masked for good;
+ * a cold page-in there is fatal (docs/MEMORY_FIT.md section 13, tests/mem/eitest.c). */
+static inline int sr_masked(void) { uint32_t sr; __asm__ volatile("stc sr, %0" : "=r"(sr)); return (sr & 0xF0u) != 0; }
+uint32_t ps2_cop0_status(void) { return sr_masked() ? 0x00000001u : 0x00010001u; }
+void ps2_di(void) { (void)irq_disable(); }
+void ps2_ei(void) { irq_enable(); }
 void ps2_cop0_set_status(uint32_t v) { if (v & 0x10000u) ps2_ei(); else ps2_di(); }
 /* COP0 Count: EE counts at the CPU clock (294.912 MHz). Derived from the KOS ns timer. */
 uint32_t ps2_cop0_count(void) { return (uint32_t)(timer_ns_gettime64() * 294912ull / 1000000ull); }

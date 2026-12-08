@@ -20,6 +20,7 @@ MWRET = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build', 
 # port include dir first: src/game/include/common.h wraps the decomp header with PS2 EABI 64-bit alignment
 XARGS_H = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'game', 'include', 'xargs.h')
 COMMON_WRAP = os.path.join(PORT, 'src', 'game', 'include', 'common.h')
+os.environ.setdefault('MWRET_LAYOUT_EXT', os.path.join(PORT, 'src', 'game', 'layout_extent.txt'))   # mwret layout check (ABI audit 12)
 # mips2c build variables (Makefile TRACE / ARGSP): their output depends on them, so translated units key on this file
 os.environ.setdefault('MIPS2C_TRACE', '1'); os.environ.setdefault('MIPS2C_ARGSP', 'sel')
 M2C_CFG = os.path.join(PORT, 'build', 'game', 'mips2c_cfg.txt')
@@ -556,6 +557,9 @@ def compile_one(path, inst, addr=None):
             el = [l for l in r.stderr.splitlines() if 'error:' in l]
             err = el[0].split('error:', 1)[1].strip() if el else (r.stderr.strip().splitlines() or ['error'])[-1]
             open(fail, 'w').write(key + '\n' + err); return None, err
+        lw = [l for l in r.stderr.splitlines() if l.startswith('mwret-layout:')]   # write past a GCC local (docs/ABI_AUDIT.md 12)
+        if lw: print('\n'.join(lw), flush=True)
+        if lw or os.path.exists(obj + '.layout'): open(obj + '.layout', 'w').write(''.join(l + '\n' for l in lw))
         # decomp files may each define the game's operator new/delete (identical bodies): keep one
         # D_XXXXXXXX storage lives in the mapped PS2 data window (syms.ld absolute symbols win over weak defs)
         dsyms = [l.split()[-1] for l in subprocess.run(['sh-elf-nm', '--defined-only', obj], capture_output=True, text=True).stdout.splitlines()

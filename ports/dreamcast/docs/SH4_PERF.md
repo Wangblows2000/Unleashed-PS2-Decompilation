@@ -30,7 +30,20 @@ console) unless marked otherwise. They rank CPU time; absolute frame times need 
   with the profiler (constructor start) mirroring the Makefile link line plus `-Wl,-Map`, packages build-sh4/gdi.
 - Self-test (`build-sh4/selftest/proftest.c`, 4.5 s): spin_a / spin_b split 2289 / 754 samples (loop work 3:1),
   leaf spin_c attributed 100 % to its caller via PR, 997 Hz measured, 0 dropped.
-- Integration into the main build: `src/prof/integration.patch` (`make PROF=1`).
+- Integration into the main build: `src/prof/integration.patch` (`make PROF=1 [PROF_FRAMES=N | PROF_PERIOD=ms]`;
+  also part of build-sh4/perf/b19/b19_platform.patch).
+- Frame windows (2026-12-08): `inject.py --frames N` / `PROF_FRAMES=N` dump a window every N rendered frames (KOS
+  pvr_get_stats frame_count = completed on-screen renders), or after PROF_PERIOD ms when fewer frames came (static
+  screens). Each window ends with `PROF F <frames> <vblanks>`; symbolize.py prints ms/frame per function and class
+  (classes: mips2c, decomp, sdk = src/game/sdk_map.txt aliases, platform, kos, libgcc, libc = newlib incl. its SH
+  assembly string routines, stubs, idle). `--fields A-B [--vbl-offset N]` keeps the windows inside harness fields
+  A..B (running vblank sum). `tools/prof/framestat.py RUN_DIR...`: ms per changed picture per pad-script phase
+  (frames.csv + input.log marks), runs side by side, for before/after numbers without the profiler.
+- Serial rate switch (fixed 2026-12-08): writing SCBRR2 while another thread's byte was in flight wedged flycast's
+  SCIF for the rest of the run (b17: no serial output after the dump preempted a GS-PVR report mid-line; the game
+  ran on). The dump now drains the FIFO, waits for TEND and changes the rate with TE/RE off (KOS scif_init order).
+- `tools/prof/relink.sh snap DIR` / `link DIR OUT.elf [OVERRIDE_DIR]`: relinks a snapshot of the lead's objects with
+  replaced platform objects (link line from the Makefile itself, printed in a scratch copy); OUT.cold = COLD.BIN.
 
 ## Measurements (flycast, RAM32=1, 997 Hz)
 ### Boot to TEMP heap exhaustion, build-snap 93fa61db (build-sh4/run_snap2, 2 s windows 0-4, 9.8 s)
@@ -56,6 +69,22 @@ the translated soft-float library, whose results are wrong under the current ABI
 
 ### SQCHECK snapshot (build-snap of 2026-12-07, 63.6 s): dc_sqcheck 76-90 % of samples; of the rest scif_write+flush
 30-53 %, then dc_inflate, dc_stack_check, VIF unpack, Squirrel VM.
+
+### b17 AUTO_LOAD (mode 0x12 before the no-card dialog; build-sh4/prof/b17, windows 2-6 = fields ~670-1650)
+300 frames in 15.3 s: 50.8 ms/frame (3.22 vblanks), 49.2 ms/frame non-idle (CPU-bound). By class (ms/frame):
+platform 25.7, kos 9.7, mips2c 6.7, decomp 3.6, libc 2.7, idle 1.6, sdk 0.35, stubs 0.29, libgcc 0.2.
+| ms/f | function | class | note |
+|---|---|---|---|
+| 12.24 (+0.63 chk_lo, 0.30 dc_stack_quick) | dc_stack_check | platform | 64 guard words x every stack on each EE syscall / sceSifCallRpc / sbrk (dev diagnostic) |
+| 7.52 (+0.71 scif_flush) | scif_write | kos | polled 115200-baud console: GS-DISP per-flip lines, WD per second, GS-PVR every 120 frames (~15.5 KB / 10 s) |
+| 2.50, 1.64, 0.84, 0.76 | dc_gs_gif_stream, gs_write, pf_3_2_1_0_1_4_2, vif_stream | platform | GS/VIF emulation |
+| 2.12 | memcpy | libc | half from IMP_sifman_7 (SIF DMA) |
+| 1.32, 0.96 | dc_ps2k_thread, mips_resolve | platform | |
+| 0.92, 0.81, 0.32 | func_0034D150, func_00525A30, func_00525760 | mips2c | |
+| 0.29 | dc_ee_divf (out of line) | mips2c | 215 out-of-line copies of the prelude's EE division helpers in b17 |
+Debug output + stack checks = ~22 ms of the 50.8 ms frame; game code (mips2c + decomp + sdk + stubs + libgcc) ~11.
+Fixes: build-sh4/perf/b19/b19_platform.patch (stack checks round robin + compiled out of RELEASE, serial volume),
+build-sh4/perf/eeinline/eeinline.patch (always_inline EE helpers).
 
 ## Optimisations (all bit-exact; emulator timings)
 | change | where | check | gain |
@@ -137,6 +166,19 @@ targets outside funcaddrs, which bin2asm translates as functions; exact):
 - mips2c_cmp32.patch, mips2c_named.patch (mips2c, each against the tree), argmask_proto.patch (gamelink + test_rules,
   stacked on argsp_native.patch; all four rebased on the tree of 2026-12-08 06:57; plain-tree variant
   build-sh4/tp/proto7/argmask_proto_tree.patch): round 3 code size, table above. mips2c_sxhi.patch dropped (+12 B).
+
+- b19_platform.patch (build-sh4/perf/b19; platform files dc_stackguard.c/.h, dc_mips_rt.c, dc_ps2kernel.c,
+  dc_ps2libc.c, dc_sifrpc.c, src/pvr/gs_pvr.c, Makefile): (1) hot-path stack checks round robin, DC_STACK_RR = 2
+  stacks per call (watchdog and the computed-call check keep the all-stacks scan, dc_stack_check_all), all hot-path
+  calls compiled out of RELEASE builds; tests/asm_c/test_stackguard.sh (the real file on the host, 30 stacks, every
+  breach position: original detects at call 1, 3766 ns/call; patched within 15 calls (bound 15), 505 ns/call;
+  non-advancing mutant FAILs). (2) serial volume: GS-DISP display log off unless `make GSDISP=N`; GS-PVR report at
+  most once per 10 s (any caller); watchdog's periodic lines every 10 s (one-shot hang dumps at 5/6/20/21 s kept).
+  (3) `make PROF=1` wiring (= src/prof/integration.patch). Perf runs: build without ADXFTRACE.
+- eeinline.patch (build-sh4/perf/eeinline; tools/mips2c.py prelude): always_inline on dc_ee_f/u/sat/divf/rsqrtf.
+  At gamelink's -Os GCC kept 215 out-of-line copies of dc_ee_divf/rsqrtf in b17 (a call + PR save per float divide).
+  Size (1-in-4 sample of the 211 units with copies, gamelink flags): 53 units .text 190382 -> 198098 B (+7716 B,
+  +4.05 %; ~+31 KB for all 211), copies 29 -> 0. csz: 308 units differ only in the 14 prelude lines.
 
 ## Physical-DC checks needed
 TMU1 sampling rate and ISR overhead; SCIF at SCBRR2 = 0 (profiler dumps); FPU double results under KOS FPSCR (DN=1,
