@@ -30,11 +30,11 @@
  
 --- a/tests/translator/test_rules.py
 +++ b/tests/translator/test_rules.py
-@@ -245,5 +245,63 @@
- if os.path.exists(pb):
-     check('build/psdata.bin is the raw window', os.path.getsize(pb) == 0x9A6980 - 0x600000 and open(pb, 'rb').read(4) != b'DCZ1')
+@@ -251,5 +251,63 @@
+ check('gamelink hw/ti paths are per unit (rel + instance)', not re.search(r"OUT, '(?:hw|ti)', os\.path\.basename", gsrc)
+       and len(re.findall(r"OUT, '(?:hw|ti)', rel \+ tag", gsrc)) == 3)
  
-+# 11. MIPS2C_NAMED (src/prof/patches/mips2c_named.patch): config/symbols.txt names take the argmask row of their address
++# 12. MIPS2C_NAMED (src/prof/patches/mips2c_named.patch): config/symbols.txt names take the argmask row of their address
 +# at call sites (masked cast, selective dc_mips_argsp) and in their own definition; MIPS2C_NAMED=0 keeps the universal
 +# 8+8 call / definition for names.
 +ASMN = """#include "common.h"

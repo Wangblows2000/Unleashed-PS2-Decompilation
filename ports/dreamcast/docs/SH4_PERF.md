@@ -85,9 +85,14 @@ call sites, up to 33.7 % of a 77-unit subset (floats alone 20.8 %); 35,120 of th
 | argmask_proto.patch (gamelink): native-prototype masks for decomp callees + SDK alias rows | -5,000 B (-3.22 %) | ~0.25 MiB |
 | mips2c_named.patch: symbols.txt names take their address's row | -1,004 B (-0.65 %) | ~0.05 MiB (build has ~1.8x the sample's named-site density) |
 | all three stacked | -11,380 B (-7.34 %) | ~0.58 MiB |
-Proofs: test_rules sections 10-12 (79 checks stacked, 0 failures); SH-4 ABI prefix property
+Proofs: test_rules sections 11-13 (argsp_native + all three stacked: 80 ok, 0 failures); SH-4 ABI prefix property
 (tests/asm_c/abi_prefix_check.py: 481 prototypes, 3,966 parameters); byte-exact host differential harness
-(tests/asm_c/run_m2cdiff.sh, 300 random states per function; results below); run_argsp.sh; run_softfp.sh.
+(tests/asm_c/run_m2cdiff.sh, 300 random states per function, sample translated by reference vs patched mips2c):
+self-control 167 fns 0 mismatches; cmp32 167 fns 0 (29,550 runs compared byte-exact); named 17 fns 0 (2,603);
+proto 52 fns 0 (9,481); all three 177 fns 0 (32,119); negative controls zext 27 and protoneg 1,316 mismatches
+(FAIL as required). 68 / 65 runs of func_004D6FE0 where only the reference faults reading the null page (a load
+the narrowing made dead) are counted apart (mips2c_codesize.md). run_softfp.sh (cmp32, all three): 24.6 M
+comparisons, RN and RZ, 0 mismatches; run_argsp.sh PASS (cmp32, named, all three); run_argsp_native.sh PASS.
 
 ## Patches / proposals (src/prof/patches/)
 - softfp_abi.md: P0 correctness, translated soft-float loses the high word of every double (fixed by the lead for b5;
@@ -103,8 +108,8 @@ Proofs: test_rules sections 10-12 (79 checks stacked, 0 failures); SH-4 ABI pref
 - diagnostics.md: serial logging 16.4 % and per-syscall stack check 5.4 % of the boot window.
 - mips2c_codesize.md: code-size wins.
 - mips2c_cmp32.patch, mips2c_named.patch (mips2c, each against the tree), argmask_proto.patch (gamelink + test_rules,
-  stacked on argsp_native.patch, which was rebased onto the current tree): round 3 code size, table above.
-  mips2c_sxhi.patch dropped (+12 B).
+  stacked on argsp_native.patch; all four rebased on the tree of 2026-12-08 06:57; plain-tree variant
+  build-sh4/tp/proto7/argmask_proto_tree.patch): round 3 code size, table above. mips2c_sxhi.patch dropped (+12 B).
 
 ## Physical-DC checks needed
 TMU1 sampling rate and ISR overhead; SCIF at SCBRR2 = 0 (profiler dumps); FPU double results under KOS FPSCR (DN=1,

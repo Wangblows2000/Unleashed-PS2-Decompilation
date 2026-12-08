@@ -1,6 +1,6 @@
 --- a/tools/gamelink.py
 +++ b/tools/gamelink.py
-@@ -550,19 +550,27 @@
+@@ -595,19 +595,27 @@
  # Symbol tables of objects, cached across runs keyed on (mtime_ns, size): one `sh-elf-nm` per changed object instead
  # of three per object per run (measured: 72,041 nm runs = 168 s of a 298 s no-change gamelink stage).
  NMC_PATH = os.path.join(OUT, 'nmcache.pickle'); _NMC = None; _NMC_LOCK = threading.Lock(); _NMC_DIRTY = [False]
@@ -29,7 +29,7 @@
      return syms
  def nm_save():
      import pickle
-@@ -604,7 +612,7 @@
+@@ -649,7 +657,7 @@
          if o is not owner_obj.get(a): stat_add('fno-weak: non-owner local copy exported')
      for o in sorted(set(glob) | set(zt_fix)):
          subprocess.run(['sh-elf-objcopy'] + [f'--globalize-symbol=_{x}' for x in glob.get(o, ())]
@@ -38,16 +38,16 @@
      print(f'fno-weak fixups: {sum(map(len, glob.values()))} local copies exported, '
            f'{sum(map(len, zt_fix.values()))} duplicate GCC vtable/VTT/typeinfo copies localized')
  
-@@ -910,7 +918,7 @@
+@@ -955,7 +963,7 @@
                  if r.returncode: return None, 'bin2asm: ' + r.stderr.strip()[-160:]
                  open(path, 'w').write(r.stdout)
          r = compile_one(path, inst, a)
 -        if r[0]: unit_post(r[0])
-+        if r[0]: nm_forget(r[0]); unit_post(r[0])
++        if r[0]: _NMV.pop(r[0], None); unit_post(r[0])   # memo only: an up-to-date object keeps its nm cache entry
          return r
      VTK = frozenset(vtabs); vtw = {}   # object -> ((mtime_ns, size), its words that are vtable addresses)
      def unit_post(obj):   # in the worker thread
-@@ -1045,12 +1053,12 @@
+@@ -1090,12 +1098,12 @@
              # -fno-weak (DECOMP_FLAGS): an inline definition of the unit's OWN function is emitted as a local copy.
              # The owner unit's copy is the canonical definition -> export it (idempotent on cached objects).
              own = sorted(x for x in lsyms(obj) if x == s or addr_of(x, names) == a)

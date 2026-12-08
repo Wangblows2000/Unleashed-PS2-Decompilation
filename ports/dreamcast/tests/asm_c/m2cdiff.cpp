@@ -286,10 +286,12 @@ int main(int argc, char **argv) {
             for (int k = 0; k < F.ni; k++) { h = mix(h); ia[k] = (k == 0 && (h & 1)) ? 0x20000000u + (u32)((h >> 8) & 0xFFFF0u) : word(h >> 1); }
             for (int k = 0; k < F.nf; k++) { h = mix(h); fa[k] = (h & 7) == 0 ? 0.0f : (h & 7) == 1 ? 1.0f : h_f32(h >> 3); }
             run(F, 0, ia, fa, A); run(F, self ? 0 : 1, ia, fa, B); runs++;   // M2CDIFF_SELF=1: A twice (determinism control)
-            if (A.out == O_FAULT && !A.fwr && A.fault < 0x10000 && (B.out == O_OK || B.out == O_CALLS)) {
-                // the reference faults READING the null page (unmappable) and the patched code completes: a load the
-                // patch made dead (e.g. an argument a narrowed callee never reads, no longer computed). Not a
-                // difference on any state where the reference itself is defined; counted and listed, not compared.
+            if (A.out == O_FAULT && !A.fwr && A.fault < 0x10000 && (B.out == O_OK || B.out == O_CALLS)
+                && A.tr.size() <= B.tr.size() && std::equal(A.tr.begin(), A.tr.end(), B.tr.begin())) {
+                // the reference faults READING the null page (unmappable) and the patched code completes, after the
+                // same calls so far (reference trace = prefix of the patched trace): a load the patch made dead (e.g.
+                // an argument a narrowed callee never reads, no longer computed). Not a difference on any state where
+                // the reference itself is defined; counted and listed, not compared.
                 deadld++; if (deadshown++ < 8) printf("m2cdiff: note %s seed %d: reference-only null-page read fault at %lx\n", F.name, s, (unsigned long)A.fault);
             } else if (!same(A, B, why, sizeof why)) {
                 bad++;

@@ -206,11 +206,11 @@
      xh = os.path.join(here, '..', 'src', 'game', 'include', 'xargs.h'); XARGS.clear(); NAME2F.clear()
 --- a/tests/translator/test_rules.py
 +++ b/tests/translator/test_rules.py
-@@ -245,5 +245,104 @@
- if os.path.exists(pb):
-     check('build/psdata.bin is the raw window', os.path.getsize(pb) == 0x9A6980 - 0x600000 and open(pb, 'rb').read(4) != b'DCZ1')
+@@ -251,5 +251,104 @@
+ check('gamelink hw/ti paths are per unit (rel + instance)', not re.search(r"OUT, '(?:hw|ti)', os\.path\.basename", gsrc)
+       and len(re.findall(r"OUT, '(?:hw|ti)', rel \+ tag", gsrc)) == 3)
  
-+# --- 10. MIPS2C_CMP32: compares on registers proven sign-extended on every path are emitted 32-bit (forward dataflow
++# --- 11. MIPS2C_CMP32: compares on registers proven sign-extended on every path are emitted 32-bit (forward dataflow
 +# over delay slots, likely annulment, delay-slot labels, calls); anything else keeps the 64-bit compare ---
 +ASMC = """#include "common.h"
 +extern "C" void ext_i(void);

@@ -140,7 +140,9 @@ Dropped: mips2c_sxhi.patch (hi/lo pseudo-registers in the sign-extension dataflo
    - Guard: after the closure the address must still link that native object (first strong definition of func_<addr>
      and of its symbols.txt names). A data-shadow / no-entry-symbol bin2asm fallback or an earlier duplicate
      definition is written to build/game/argmask_proto_excl.txt, and gamelink re-runs once (translations depend on
-     argmask_eff.txt). Simulated on the current link: 2,034 rows narrowed at eff time, 17 would be excluded once.
+     argmask_eff.txt; GAMELINK_PROTO_RERUN bounds it at 3). Simulated: 2,034 rows narrowed at eff time, 17 excluded
+     once. Against the link of 2026-12-08 06:43 (tools/prof/argmask_proto_eff.py): 1,881 decomp rows narrowed (1,624
+     of them from 8+8), 113 rejected (prototype not 32-bit scalar), 35 SDK alias rows added, 9 SDK rejected.
    - GAMELINK_PROTO_MASKS=0 disables it. Offline application to any argmask file: tools/prof/argmask_proto_eff.py.
 3. **mips2c_named.patch: symbols.txt names take the row of their address.**
    - mips2c keyed MASKS by func_<addr> only (WIDE and WRET were already aliased), so `jal sq_pushobject` and every
@@ -150,9 +152,12 @@ Dropped: mips2c_sxhi.patch (hi/lo pseudo-registers in the sign-extension dataflo
      so it is the existing masked-call assumption, not a new one. MIPS2C_NAMED=0 restores the old output.
 
 ### Proofs
-- test_rules (tests/asm_c/run_rules_patched.sh, GAMELINK= for the gamelink patch): new sections 10 (cmp32),
-  11 (named), 12 (proto: rule accepts / rejects 19 prototype shapes, SDK rows on the real platform sources).
-  Each patch alone and all stacked: 0 failures (79 checks stacked). The tree translator fails the named checks.
+- test_rules (tests/asm_c/run_rules_patched.sh, GAMELINK= for the gamelink patch): new sections 11 (cmp32, 13
+  checks), 12 (named, 6), 13 (proto: rule accepts / rejects 19 prototype shapes, SDK rows on the real platform
+  sources). Rebased on the tree of 2026-12-08 06:57 (gamelink warm start, test_rules section 10): tree 42 ok; cmp32
+  55, named 48, proto 61, argsp_native + all three stacked 80 ok, 0 failures each. The tree translator fails the
+  named checks. argmask_proto.patch is stacked on argsp_native.patch (both touch the argmask_eff loop); the variant
+  against the plain tree is build-sh4/tp/proto7/argmask_proto_tree.patch (61 ok).
 - Byte-exact differential harness (tests/asm_c/run_m2cdiff.sh): the sample translated by the reference and the
   patched translator, both rewritten identically for the host, run from 300 random register / memory states per
   function; return, call trace (callee, every argument, dc_mips_argsp), memory, MIPS frame and dc_* globals compared.
@@ -165,9 +170,26 @@ Dropped: mips2c_sxhi.patch (hi/lo pseudo-registers in the sign-extension dataflo
     including their loads. On a random state where such a load reads the null page (unmappable on the host) the
     reference faults and the patched code completes (func_004D6FE0: `lw a0, 0(v0)` for func_000FCCB0(void)). These
     runs are counted separately, not compared; on every state where the reference itself is defined the two agree.
-    A one-sided fault of the PATCHED side, or a write fault, still fails.
-  - Results: HARNESS_RESULTS
-- run_argsp.sh / run_softfp.sh with the patched translators: see docs/SH4_PERF.md.
+    A one-sided fault of the PATCHED side, or a write fault, still fails, and the reference's call trace up to its
+    fault must be a prefix of the patched trace. The other seeds of the same function still compare byte-exact.
+  - Results (300 seeds per function; logs build-sh4/m2cdiff/*.log, *.final.log):
+    | run | functions | mismatches | compared byte-exact | ref-only null reads |
+    |---|---|---|---|---|
+    | self-control (base vs base) | 167 | 0 | 29,550 in 164 functions | - |
+    | cmp32 | 167 | 0 | 29,550 in 164 functions | 0 |
+    | named (callee view) | 17 | 0 | 2,603 in 17 functions | 0 |
+    | proto, decomp + SDK (callee view) | 52 | 0 | 9,481 in 50 functions | 68 (func_004D6FE0) |
+    | all three (callee view) | 177 | 0 | 32,119 in 173 functions | 65 (func_004D6FE0) |
+    | negative control zext (drops a needed sign extension; 50 seeds) | 77 | 27 in 5 functions: FAIL | | |
+    | negative control protoneg (rows narrowed one below the prototype; 50 seeds) | 65 | 1,316: FAIL | | |
+    All 68 / 65 classified runs are func_004D6FE0 (filtered rerun, argv[2]); the same function compares byte-exact
+    on 86 / 70 other seeds.
+    The remaining runs per function are inconclusive with EQUAL outcomes on both sides (fault, page / time / call
+    caps): mostly random pointers into unmapped memory.
+- SH-4 ABI prefix property: tests/asm_c/abi_prefix_check.py PASS (above).
+- run_softfp.sh with cmp32 and with all three stacked (proto masks): 24,586,009 comparisons each under RN and RZ,
+  0 mismatches. run_argsp.sh: PASS for cmp32, named and all three. run_argsp_native.sh with the rebased
+  argsp_native.patch: PASS.
 
 ### What is left in 8+8 marshalling (next lever, not in these patches)
 After the three patches 28,162 of the 35,120 8+8 sites remain: callees linked as translations whose original MIPS

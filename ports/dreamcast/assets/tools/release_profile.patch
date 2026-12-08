@@ -1,22 +1,19 @@
 --- a/Makefile
 +++ b/Makefile
-@@ -4,11 +4,13 @@
- DIAG   ?= 0
- # WATCH=0xADDR (dev): UBC operand-write watch on one longword, logs pc/pr/value (src/platform/dc_mips_rt.c)
- WATCH  ?=
--SRCS    = $(filter-out $(if $(filter 1,$(DIAG)),,src/platform/dc_diag_cd.c),$(wildcard src/*.c src/platform/*.c))
-+# RELEASE=1 (make dist): -DDC_RELEASE compiles out main.c's self-tests and boot diagnostics; the showcase is not linked.
-+RELEASE ?= 0
-+SRCS    = $(filter-out $(if $(filter 1,$(DIAG)),,src/platform/dc_diag_cd.c) $(if $(filter 1,$(RELEASE)),src/showcase.c),$(wildcard src/*.c src/platform/*.c))
+@@ -10,8 +10,11 @@
+           src/pvr/gs_pvr.c src/pvr/pvr_ta.c
  SRCS   += src/dma/dc_dma.c   # dc_disc: GD-ROM DMA straight into PS2-mapped memory (weak refs; docs/GDROM.md)
  SRCS   += $(if $(FPUDETECT),src/fpu/dc_fpu_ee.c)   # dev: EE float-semantics trap detector (docs/ABI_AUDIT.md)
++# RELEASE=1 (make dist): -DDC_RELEASE compiles out main.c's self-tests and boot diagnostics; the showcase is not linked.
++RELEASE ?= 0
++SRCS   := $(filter-out $(if $(filter 1,$(RELEASE)),src/showcase.c),$(SRCS))
  OBJS    = $(patsubst src/%.c,build/obj/%.o,$(SRCS))
 -KOS_CFLAGS += -Isrc -Wall $(if $(filter 1,$(DIAG)),-DDC_DIAG=1) $(if $(WATCH),-DDC_WATCH_ADDR=$(WATCH)u) $(if $(DBGRING),-DDC_DBGRING) $(if $(SQCHECK),-DDC_SQCHECK) $(if $(WDDUMP),-DDC_WD_DUMP=$(WDDUMP)u) $(if $(PAD),-DDC_PAD -DDC_PAD_STR='"$(PAD)"') $(if $(FPUDETECT),-DDC_FPU_DETECT) $(if $(DEVHEAP),-DDC_DEVHEAP)
 +KOS_CFLAGS += -Isrc -Wall $(if $(filter 1,$(DIAG)),-DDC_DIAG=1) $(if $(WATCH),-DDC_WATCH_ADDR=$(WATCH)u) $(if $(DBGRING),-DDC_DBGRING) $(if $(SQCHECK),-DDC_SQCHECK) $(if $(WDDUMP),-DDC_WD_DUMP=$(WDDUMP)u) $(if $(PAD),-DDC_PAD -DDC_PAD_STR='"$(PAD)"') $(if $(FPUDETECT),-DDC_FPU_DETECT) $(if $(filter 1,$(RELEASE)),-DDC_RELEASE) $(if $(DEVHEAP),-DDC_DEVHEAP)
  
  # Build-variable stamp: changing DIAG/WATCH/SQCHECK/ASM_C/... rebuilds what they affect (platform objects, game link).
  # ASM_C=1: link the hand-written C replacements in src/game/asm_c/ (opt-in until they pass a boot; see HANDOFF).
-@@ -19,8 +21,10 @@
+@@ -22,8 +25,10 @@
  ARGSP  ?= sel
  export MIPS2C_TRACE = $(TRACE)
  export MIPS2C_ARGSP = $(ARGSP)
@@ -28,7 +25,7 @@
  export ASM_C
  
  all: $(TARGET)
-@@ -41,7 +45,9 @@
+@@ -50,7 +55,9 @@
  # ones included, goes here too. DIAG/WATCH/SQCHECK/FPUDETECT/DBGRING/WDDUMP/PAD change platform objects and the link
  # line (GAME_WRAPS), never the game objects (docs/BUILD_PERF.md).
  GAME_VARS = GAME_ROOTS=$(GAME_ROOTS) ASM_C=$(ASM_C) GAMELINK_BIN2ASM=$(GAMELINK_BIN2ASM) TRACE=$(TRACE) ARGSP=$(ARGSP)
@@ -38,7 +35,7 @@
  # MWCC aggregate-return / aggregate-argument ABI for decomp objects (GCC plugin, loaded by tools/gamelink.py)
  GCC_PLUGIN_DIR = $(shell sh-elf-g++ -print-file-name=plugin)
  build/mwret.so: tools/gccplugin/mwret.cc
-@@ -153,10 +159,14 @@
+@@ -186,10 +193,14 @@
  gdi: build/gdi/disc.gdi
  run: gdi
  	tools/run_flycast.sh build/gdi/disc.gdi 1800

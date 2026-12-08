@@ -1,6 +1,6 @@
 --- a/tools/gamelink.py
 +++ b/tools/gamelink.py
-@@ -166,6 +166,63 @@
+@@ -207,6 +207,63 @@
          if inst < len(ms): t = t[ms[inst].start():ms[inst + 1].start() if inst + 1 < len(ms) else len(t)]
      nm = {f'func_{a:08X}'} | {n for n, v in names.items() if v == a}
      return any(re.search(RET64_RX + r'(?:\w+::)*' + re.escape(n) + r'\s*\(', t) for n in nm)
@@ -64,7 +64,7 @@
  def unit_class(path):
      global _UCL
      import pickle
-@@ -795,9 +852,22 @@
+@@ -1022,9 +1079,22 @@
      # skips `dc_mips_argsp = sp` before direct calls to rows with 0). For a translated callee it is mips2c's own inoffs
      # rule (the mips2c callee guard enforces it); a native callee can only consume the store by naming dc_mips_argsp,
      # so rows get 1 exactly where the linked code may read it (argsp_reader).
@@ -87,7 +87,7 @@
          if len(p) >= 6 and p[5] == 'w':
              ss = srcs_for(int(p[0][5:], 16))
              if ss and not ss[0][0].startswith(os.path.join(OUT, 'bin2asm')) and not unit_class(ss[0][0])[0] \
-@@ -807,13 +877,18 @@
+@@ -1034,13 +1104,18 @@
          if len(p) >= 4 and p[3] == '0' and argsp_reader(int(p[0][5:], 16), srcs_for(int(p[0][5:], 16)), sdk):
              l = ' '.join(p[:3] + ['1'] + p[4:]) + '\n'; pub += 1
          eff.append(l)
@@ -104,12 +104,12 @@
 -          f'stack-arg rows forced to publish (linked code may read dc_mips_argsp): {pub}')
 +          f'stack-arg rows forced to publish (linked code may read dc_mips_argsp): {pub}; '
 +          f'native-prototype masks narrowed: {len(proto_rows)} ({len(proto_excl)} excluded), SDK alias rows: {proto_sdk}')
-     while want:
-         for s2 in want[-4 * JOBS:]:   # prefetch: start compiling units of upcoming symbols
-             if s2 in seen: continue
-@@ -967,6 +1042,25 @@
-                 if w not in vt_done: vt_done.add(w); want += [f'func_{x:08X}' for x in sl]
-     print(f'custom-delete MW destructors translated from the binary: {len(custom_del)}')
+     # warm start: queue the units the previous run linked (link order). A source basename shared by two units (e.g. a
+     # decomp func_X.cpp and the bin2asm func_X.cpp) maps to one generated mips2c/hw path: those stay walk-ordered.
+     UL = os.path.join(OUT, 'units.list')
+@@ -1210,6 +1285,27 @@
+         for p, i in linked_units: f.write(f'{p}\t{"-" if i is None else i}\t{unit_addr[(p, i)]:08X}\n')
+     os.replace(UL + '.tmp', UL)
      fno_weak_fixup(objs, owner_obj, names, defined, undef)
 +    if proto_rows:   # proto_guard: a narrowed row is exact only where the link uses the native definition it was read from
 +        first = {}   # symbol -> object holding its strong definition (duplicates were weakened: first unit wins)
@@ -123,23 +123,25 @@
 +            # earlier duplicate): its callers were narrowed for the wrong code. Undefined: trap stub, args unread.
 +            ob = os.path.join(OUT, 'obj', os.path.relpath(path, SRC) + '.o')
 +            if any(first.get(x, ob) != ob for x in {f'func_{a:08X}'} | rev[a]): bad.append(a)
-+        if bad:   # persist the exclusions and rerun once: translations depend on argmask_eff.txt
++        if bad:   # persist the exclusions and rerun (translations depend on argmask_eff.txt); the set only grows
 +            open(PROTO_EXCL, 'w').write(''.join(f'{x:08X}\n' for x in sorted(proto_excl | set(bad))))
 +            print(f'gamelink: native-prototype masks: {len(bad)} addresses linked to another definition '
 +                  f'({", ".join(f"{x:08X}" for x in bad[:8])}): excluded in {os.path.relpath(PROTO_EXCL, PORT)}, relinking')
 +            nm_save()
-+            if os.environ.get('GAMELINK_PROTO_RERUN') == '1': raise SystemExit('gamelink: native-prototype guard failed twice')
-+            os.environ['GAMELINK_PROTO_RERUN'] = '1'; os.execv(sys.executable, [sys.executable] + sys.argv)
++            k = int(os.environ.get('GAMELINK_PROTO_RERUN', '0'))
++            if k >= 3: raise SystemExit('gamelink: native-prototype guard still failing after 3 reruns')
++            os.environ['GAMELINK_PROTO_RERUN'] = str(k + 1); sys.stdout.flush(); sys.stderr.flush()
++            os.execv(sys.executable, [sys.executable] + sys.argv)
      undef |= {r for r in roots if r.startswith('func_')}   # unresolved roots get trap stubs (and fnptr patches)
      undef -= defined
      wrappers = []   # MW destructors take (this, short flag): flag>0 -> operator delete (docs/COMPATIBILITY.md)
 --- a/tests/translator/test_rules.py
 +++ b/tests/translator/test_rules.py
-@@ -245,5 +245,33 @@
- if os.path.exists(pb):
-     check('build/psdata.bin is the raw window', os.path.getsize(pb) == 0x9A6980 - 0x600000 and open(pb, 'rb').read(4) != b'DCZ1')
+@@ -251,5 +251,33 @@
+ check('gamelink hw/ti paths are per unit (rel + instance)', not re.search(r"OUT, '(?:hw|ti)', os\.path\.basename", gsrc)
+       and len(re.findall(r"OUT, '(?:hw|ti)', rel \+ tag", gsrc)) == 3)
  
-+# 12. native-prototype argument masks (src/prof/patches/argmask_proto.patch): gamelink.native_proto() reads the
++# 13. native-prototype argument masks (src/prof/patches/argmask_proto.patch): gamelink.native_proto() reads the
 +# extern "C" definition of the native callee and accepts only 32-bit scalar parameter / return types.
 +tmp = tempfile.mkdtemp()
 +try:

@@ -125,7 +125,9 @@ used = descriptor size (+4) minus `func_000D5360(desc)` (total free). The peak i
 | cold-code frames (16 × 64 KiB) | 1,048,576 |
 | **left for the PS2 heap** | **8,051,522** |
 
-Even with all cold code on disc, the PS2 heap gets 8.05 MB. The PS2 asks for 25.1 MB, and the cfg 1 fixed sizes plus
+Even with all cold code on disc, the PS2 heap gets 8.05 MB. Measured on stock 16 MiB (section 6, run 6: hot =
+boot-final list + pinned.txt, b5 objects): the game block is 7,143,296 B (0x6CFF80). Section 11 has the PS2-layout
+consequences. The PS2 asks for 25.1 MB, and the cfg 1 fixed sizes plus
 the measured TEMP demand already come to 13.6 MB. Code is the first blocker (now solved by paging). The heap is the
 second, and it can only be sized from gameplay peaks. Levers, in order:
 
@@ -167,13 +169,49 @@ Flycast caveats:
   mode, flycast's WinCE hack satisfies P0 misses without an exception, so this read passes silently.
   **On hardware (MMU on), it is a TLB-miss crash.** Dev runs should use FLYCAST_FULLMMU=1. That is also required
   once dc_psmem uses DIRECT regions or the build has `.cold` code.
-- **The in-game cold-code boot is pending.** The build-mem link target and the script are ready:
-  `sh build-mem/run_cold_game.sh` runs coldsplit, the exclusive link, COLD.BIN, the GDI and a FULLMMU boot.
-  The hot list is the 5 s coverage, so all code run between 5 s and the fault is paged in from disc.
-  The first attempt (02:05) did not link: the lead's gamelink was re-translating build/game/obj
-  (new `mips_resolve_w`, `dc_wide_hi` in wide_ind.o, not yet built), so no consistent object set existed.
-  Rerun it after that gamelink finishes. Expected result: the same fault point and trace as the baseline FULLMMU run,
-  plus a `cold: pageins ...` line at exit.
+- **In-game cold-code boot (D), b5 snapshot, COLD=1, FULLMMU** (`sh build-mem/run_cold_game.sh [HOT]`, env
+  FRAMES / FIELDS / RAM32 / RUN; logs build-mem/run_cold_game*/serial.txt; times are emulator numbers):
+
+  | run | setup | result |
+  |---|---|---|
+  | 1 | RAM32, 5 s hot list, 16 frames | FATAL at field 256: NULL+4 read in KOS `mallinfo` (watchdog thread) |
+  | 2 | + fix 1 | system hang at about 5 s, right after a fault dump printed during a cold page-in |
+  | 3 | + fix 2 | 3600 fields, no fault. Config 1 reached with TEMP ~0x4EF780 (b5: 0x30F780). 1327 page-ins and 1312 evictions; 46.6 s of the 60 s emulated were page-in fills, so the 5 s hot list misses the title code |
+  | 4 | + fix 3, heap uncapped (to 0x02000000); hot = src/mem/hot.txt (boot final); 16 frames | heap 22 MiB, block 0x164FF80. Config 1 TEMP ~0xBEF780. TEMP allocations pass b5's TEMP end (0x01716980) up to 0x018B3380: **past the TEMP budget stop**. Stops at field 750 (below) |
+  | 5 | + fix 4 (EndOfHeap cap), fix 5; 24 frames | heap 21 MiB + 3 × 64 KiB = the PS2 block exactly (0x157FF80). Config 0 TEMP ~0xEE3380, **config 1 TEMP ~0xB1F780** (b5: 0x30F780, +8.5 MiB). 20 distinct cold pages (1,280 KiB), 0 evictions. The same stop, at field 924 |
+  | 6 | stock 16 MiB, 16 frames | psmem heap 6 MiB + 8 × 64 KiB (11,373 KiB free after the 1 MiB pool), block 0x6CFF80 (6.81 MiB). The PS2 sizes do not fit even config 0, so `fit()` scales (STATIC floor 0x3A0000, TEMP ~0xDF380). STATIC is then exhausted (0x2FF00 request) at field 473 |
+
+  Fixes, all in src/mem/integration.patch or src/mem:
+  1. **dc_stackguard htop fill.** It wrote 0xDEADBEEF from the PS2 heap end to the main stack, over KOS blocks
+     allocated after the PS2 heap: the dc_cold pool's 64 KiB alignment slack, which held the watchdog and reporter
+     stacks and malloc chunk headers. The top chunk size became 0xDEADBEEC, and a bin chain reached NULL. The fill
+     now starts above the KOS top chunk (`sbrk(0)` − `mallinfo().keepcost`). In the lead build this is latent:
+     nothing is allocated above the PS2 heap before the fill.
+  2. **dc_fault_hook vs dc_vmem.** The hook is installed after dc_vmem, so it saw every serviced miss (cold
+     page-in, DIRECT refill). For each one it printed a full dump: printf, plus a 9 MB canary scan. A dump while
+     the watchdog held the stdout lock stopped the system. Misses inside dc_vmem regions (`dc_vm_owns`) now go
+     straight to dc_vmem.
+  3. **DMA to DIRECT memory.** `dc_dma_phys` looked up P0 addresses in the UTLB only. With dynamic refill a DIRECT
+     page is often not in the UTLB, so a GD-ROM or PVR DMA to or from the heap failed (`dc_disc`: -1) or was
+     rejected. Fix: `dc_vm_phys(va)`, the authoritative translation (weak ref; the lead build is unchanged).
+     vmtest `direct_phys_flushed`, `paged_phys`: 18/18 pass.
+  4. **psmem heap sizing with DIRECT regions.** The UTLB cap (14+1 MiB) is dropped because DIRECT wires no
+     entries. The heap ends at the original EndOfHeap 0x01F30000 (crt0 0x000D0198: SetupThread(stack −1, size
+     0xD0000), SetupHeap(_end, −1)), so the RAM32 block equals the PS2 block.
+  5. **dc_cold frame pool before the heap** (`dc_cold_prealloc`, called by dc_psmem). On 16 MiB the pool failed
+     after the heap, because the heap's alignment slack and free-list fragments count as free memory but cannot
+     hold 1 MiB: "cold: no memory for 16 frames", then a fault in .cold at field 196.
+
+- **Next stop after TEMP (runs 4/5, deterministic, 0 evictions so not paging).** In MAutoSave, at field 750 / 924:
+  `rts` to 0x00000010 (pc = pr = 0x10), `[kernel]` thread.
+  - Just before it: `ps2k: sceSifSetDma(2 desc) src 01409e60 dest 00146280 size 0x30000 / 0x2ec80: no IOP
+    consumer, NOT delivered`.
+  - Trace (newest first): memcpy ×5 … sprintf 0x681230 ← free 0x0D54F0 ← 004FDCE0 (asm fallback, state handler) ←
+    006FF040 ← 00515540.
+  - The SH-4 stack holds 004FA900 → 004FAE10 (state dispatch, cold).
+  - Reading: a saved PR on the native stack was overwritten. The likely cause is a formatted string longer than
+    on PS2, from the undelivered IOP transfer or a reply it feeds.
+  - Owner: the SIF DMA / mcserv (VMU) side. It is outside the memory-fit area.
 
 ## 7. FULLMMU-only NULL read: root cause (2026-12-08, build-snap 93fa61db)
 
@@ -407,6 +445,127 @@ Total for 1-9: about 330 KiB without changing behaviour, plus #10 once measured.
   - viftest and dmatest outputs are identical to the unpatched sources;
   - coldtest is 14/14 with the same page-in numbers through the smaller bounce buffer.
 - Hand-offs: proposal 3 (vumem coherence) goes to the VU1 agent. Proposals 7 and 8 go to the VMU owner.
+
+## 11. PS2 layout for heaps 0-10, TEMP takes the remainder (2026-12-08)
+
+**Rule** (lead b6 finding, kept here). Heaps 0-10 keep their PS2 base and size in every config. Only TEMP (heap 11,
+the last one) may differ. Objects outlive config switches and keep pointers into the old layout, and the original
+code frees them later. So `fit()` scaling (proportional or DEV) is ruled out. The savings must come from resident
+code/data, and from heap pages that are never touched.
+
+### 11.1 The release after the switch (0xD3BAD8): original order, main thread
+
+- **What the object is.** func_000FE1A0 (ctor) / func_000FD0C0 (dtor) / func_000FD190 (reset) manage a 0x2C-byte
+  loaded-file holder:
+  - func_000FD610 polls the async load (func_000D4EC0, request id at +0x28) and checks the 4-byte magic.
+  - func_000FD750 parses the file. It allocates +0x20 = `new[]` of sub-holders (element dtor FD0C0) and sets
+    +0x24 = owns.
+  - FD190 releases p4 / p8 (func_000D6700), then the array (__destroy_new_array 0x539630).
+- **Who releases.** The mode objects hold these holders in a `boost::shared_ptr<std::map<std::string, holder>>`:
+  - control block vtable 0x84A660 = sp_counted_impl_p<map<string,…>>, built at 0x215E40 (MTitle), 0x40D3B0
+    (MLoad), 0x33ED40 (MAdventure), 0x481080 / 0x4828A0 (MSaveMain / MAutoSave);
+  - dispose F12E0 → map dtor EA000 → FD0C0 per value → FD190.
+  - Holders that are re-used for a new load are reset through FD190 directly (StartupDump_UpdateLoad,
+    func_00462610, the FD610 error path).
+- **Order.** Every mode init (`*_vfunc00`) calls func_000D61D0(cfg) first and only then builds its resources. The
+  previous mode's map goes away when its last reference drops, which is after that call. So a config-0 array
+  released after the switch to config 1 is the original sequence. It is not a DC reordering.
+- **Thread (measured).** COLD=1 build, b5 objects, PS2 layout, RAM32 (`tests/mem/fd190_probe.c`, ld
+  `--wrap=func_000FD190`). Every array release ran on the EE main thread (KOS `[kernel]`); none ran on a loader,
+  RPC or sound thread:
+  - before `DC heapcfg 1`: four config-0 TEMP_SMALL arrays (holders 0xCAF6C8 STATIC via func_00462610, 0x87F808
+    .bss via StartupDump_UpdateLoad, two element dtors);
+  - after the switch, through field 924 (runs 4 and 5): one release (STATIC holder 0xB0E5D4 via func_00482370,
+    autosave; array 0x1277C10 in config-1 TEMP_SMALL).
+  - The b6 address 0xD3BAD8 was not released in this b5 run before field 924. Its STATIC address can differ between
+    snapshots. The probe logs every owned-array release, with the heap that holds the array now, and the thread.
+    A later run on the b6 objects names the 0xD3BAD8 caller directly.
+- **On PS2** the stale array lies in the still-empty AREA1 (config 1), so its header and elements are intact when
+  FD190 walks them. This is a latent bug in the original code that is benign only with the original layout.
+  Keeping heaps 0-10 at their PS2 positions reproduces the PS2 outcome exactly.
+
+### 11.2 Fixed heaps 0-10 per config (PS2 table 0x753F90; -1 = keep, counted at the config-0 size)
+
+| config | selected by | heaps 0-10 |
+|---|---|---:|
+| 0 | boot (func_000D6080) | 0x69CC00 = 6.61 MiB |
+| 1 | MTitle, MLoad, MSaveMain, MAutoSave, MTestHavok, ModeSonicMotionViewer, some MActionSonic stages | 0xA60800 = 10.38 MiB |
+| 2, 3, 4, 5, 9, 10, 11 | MActionSonic (by stage id) | 0x969000 - 0xC09400 = 9.4 - 12.0 MiB |
+| **6** | **MAdventure** | **0xF65580 = 15.40 MiB** (AREA1 0x4B0000, AREA4 0x2EE000, TEMP_SMALL 0x2D5000) |
+| 7 | MMovie, MCredit | 0x6E6A00 = 6.90 MiB |
+| 8 | no mode init in the decomp | 0x5CFD80 |
+
+The PS2 heap ends at EndOfHeap 0x01F30000 (crt0: SetupThread(stack −1, size 0xD0000), SetupHeap(_end, −1)). The
+game's sbrk then gets a block of 0x157FF80 = 22.5 MB. TEMP on PS2 is therefore 0xEE3380 (15.6 MB) in config 0,
+0xB1F780 (11.6 MB) in config 1, and 0x61AA00 (6.4 MB) in config 6.
+
+### 11.3 TEMP remainder with COLD=1 (measured, section 6 runs; emulator)
+
+| build | heap block | config 0 TEMP | config 1 TEMP |
+|---|---:|---:|---:|
+| b5 lead, RAM32 (static UTLB, all code resident) | — | — | 0x30F780 (3.06 MiB), exhausted at field ~1552 |
+| COLD=1, RAM32, 24 frames (run 5) | 0x157FF80 = the PS2 block | 0xEE3380 | **0xB1F780** (11.6 MiB = PS2), not exhausted |
+| COLD=1, stock 16 MiB, 16 frames (run 6) | 0x6CFF80 (6.81 MiB) | 0x33380 with the PS2 sizes (< the 0.875 MB boot peak) | **−0x390880**: heaps 0-10 alone exceed the block by 3.74 MB |
+
+- On RAM32 the PS2 layout fits completely: heaps 0-10 at their PS2 positions and TEMP at its PS2 size. The TEMP
+  budget stop is gone. Measured TEMP use in config 1 by field 924: at least 0x018B3380 − 0x01407200 = 4.75 MB.
+- On stock 16 MiB, with physical backing, the PS2 layout cannot fit:
+  - config 1 needs 10.38 MiB of fixed heaps plus ≥ 4.75 MB of TEMP;
+  - config 6 (MAdventure) needs 15.4 MiB of fixed heaps alone.
+  - Code residency (COLD=1) is already in these numbers. The rest of the resident image is listed in section 4.
+- Where stock 16 MiB goes in run 6:
+  - ELF image to `_end`: 3,916,416 B (with the 64 KiB system area; .text 2.25 MB = platform + hot boot-final +
+    pinned);
+  - cold frames: 1 MiB;
+  - KOS early allocations: ~0.17 MB;
+  - PS2 data window: 4 MiB, of which 1 MiB is reclaimed as heap page 0;
+  - KOS reserve: 1 MiB;
+  - the rest is the heap: 6.5 MiB, plus the 0x59680 window tail above `_end`, = 6.81 MiB.
+
+### 11.4 Heap pages actually touched (heapscan, run 5)
+
+`DC_COLD_REPORT` builds count the 64 KiB pages of the block that hold a non-zero word, now and at any sample
+("ever"). This is a lower bound for written pages: a page written only with zeros does not count. Per heap in the
+config-1 layout, as now / ever / spanned:
+
+| point | pages ever non-zero | never touched |
+|---|---:|---:|
+| config 0, TEMP loads | 54 of 345 (3,456 KiB) | 291 |
+| config 1, autosave (field 924) | **143 of 345 (9,152 KiB)** | 202 (12.6 MB) |
+
+- Config 1 detail: STATIC 30/70; TEMP_SMALL 14/29; TEMP 59/179.
+- PLAYER 9/12, PARTICLE 9/16, AREA1 14/14 and AREA2 9/14 are stale config-0 TEMP / TEMP_SMALL data under the new
+  layout. That data must persist (11.1).
+- **No heap range is unused at every config switch in a way a static layout could exploit.** The ranges that are
+  empty in config 1 (PLAYER - AREA3) carry config-0 data that the original code still reads. AREA4 / HSM / MESSAGE
+  are 0x400 - 0x10000.
+
+### 11.5 Plan: virtual PS2 block, physical pages on first touch
+
+The only layout that is both PS2-exact and fits 16 MiB is a virtual one:
+
+1. **Map the whole PS2 block virtually.** Map [0x009A6980, 0x01F30000) at the original addresses, in all 3 views,
+   as a new dc_vmem region kind ANON:
+   - RW;
+   - a 64 KiB frame is zero-filled in the miss handler on first touch;
+   - frames are never evicted (no backing store);
+   - out of frames is FATAL with the address.
+
+   dc_heapcfg `fit()` becomes a no-op: every config keeps the PS2 sizes, TEMP included.
+2. **Physical need = pages touched.** So far that is ≥ 9.15 MB by the autosave in config 1. Gameplay (config 6
+   AREA1 4.7 MB, PLAYER, PARTICLE) adds to it. The stock pool after code and data is the 6.81 MiB block of run 6, 2.0 MB short of what was touched by field 924.
+3. **Requirements.**
+   - The zero fill runs in the miss handler. It does not block, so it is safe with SR.IMASK set. SR.BL = 1 resets on
+     any TLB miss, the same as DIRECT today.
+   - DMA engines bypass the MMU. `dc_vm_phys` must back an untouched page before it returns its physical address.
+     `dc_dma_phys` callers already split transfers per contiguous run.
+   - UTLB reach drops from 1 MiB to 64 KiB pages: 4 MiB of heap per full UTLB. Measure the miss rate. Promote
+     densely touched 1 MiB ranges to 1 MiB frames where 16 contiguous frames exist.
+   - **Never release a touched page.** 11.1 shows stale data is read after a switch.
+4. **Gate.** Before any heap-backing change, a gameplay run must measure the "ever" pages. If the union stays above
+   the stock pool, the remaining levers are:
+   - the texture payload in TEMP file buffers (section 3, 21-34%), moved to VRAM by a build-time repack;
+   - bss_trim (−114 KB, section 10).
 
 ## Needs physical hardware
 

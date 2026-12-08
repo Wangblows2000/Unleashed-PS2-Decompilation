@@ -27,6 +27,8 @@ static void count_thread(void) {
 /* THREAD fill: runs on the faulting thread (normal context, may block). One 64 KiB page = 32 sectors, queued at
  * the front of the dc_disc request queue so a page-in is not stuck behind bulk AFS/ADX reads. The page past the
  * end of COLD.BIN is partially filled (rest zeroed). */
+static uint8_t seen[64];                                /* 512 pages = 32 MiB of .cold */
+static uint32_t distinct;
 static int cold_fill(void *dst, uint32_t va, uint32_t len, void *arg) {
     (void)arg;
     uint32_t off = va - cold_lo, nsct, avail;
@@ -51,6 +53,9 @@ static int cold_fill(void *dst, uint32_t va, uint32_t len, void *arg) {
     if (rc != 0) { reads_failed++; return -1; }
     if (nsct * 2048 < len) memset((char *)dst + nsct * 2048, 0, len - nsct * 2048);
     pageins++;
+    {   uint32_t pg = off / DC_VM_FRAME;   /* distinct pages ever loaded = cold working set beyond the hot list */
+        if (pg < sizeof seen * 8 && !(seen[pg >> 3] & (1u << (pg & 7)))) { seen[pg >> 3] |= (uint8_t)(1u << (pg & 7)); distinct++; }
+    }
     count_thread();
     return 0;
 }
@@ -99,6 +104,17 @@ static void *reporter(void *a) {
 }
 #endif
 
+/* dc_psmem sizes the PS2 heap from the free KOS heap: it calls this first (weak ref), so the frame pool is taken
+ * before the heap and the KOS reserve stays intact (a pool allocated after the heap fails on 16 MiB: the heap's
+ * 1 MiB alignment slack and the free-list fragments are counted as free but cannot hold a 1 MiB pool). */
+static void *pre_pool;
+static unsigned pre_n;
+int dc_cold_prealloc(unsigned nframes) {
+    if (!__cold_start || (uintptr_t)__cold_end == (uintptr_t)__cold_start) return 0;
+    if (!pre_pool && (pre_pool = memalign(DC_VM_FRAME, nframes * DC_VM_FRAME))) pre_n = nframes;
+    return pre_pool ? 0 : -1;
+}
+
 int dc_cold_contains(uint32_t addr) { return addr - cold_lo < cold_hi - cold_lo; }
 
 int dc_cold_init(const char *path, unsigned nframes) {
@@ -109,7 +125,8 @@ int dc_cold_init(const char *path, unsigned nframes) {
         printf("cold: %s missing or smaller than .cold (%lu bytes)\n", path, (unsigned long)(cold_hi - cold_lo));
         return -1;
     }
-    void *pool = memalign(DC_VM_FRAME, nframes * DC_VM_FRAME);
+    void *pool = pre_pool && pre_n == nframes ? pre_pool : NULL;
+    if (!pool) { free(pre_pool); pre_pool = NULL; pool = memalign(DC_VM_FRAME, nframes * DC_VM_FRAME); }
     if (!pool) { printf("cold: no memory for %u frames\n", nframes); return -1; }
     if (dc_vm_init(pool, nframes) != 0) return -1;
     dc_vm_noblock_thread("gdrom");                       /* dc_disc reader: a page-in there would wait for itself */
@@ -124,8 +141,9 @@ int dc_cold_init(const char *path, unsigned nframes) {
 }
 
 void dc_cold_stats(void) {
-    printf("cold: pageins %lu (fill %lu us total), evictions %lu, resident TLB reloads %lu, read errors %lu, fatal %lu\n",
-           (unsigned long)pageins, (unsigned long)(dc_vm_stats.thread_fill_ns / 1000), (unsigned long)dc_vm_stats.evictions,
+    printf("cold: pageins %lu (distinct pages %lu = %lu KiB, fill %lu us total), evictions %lu, resident TLB reloads %lu, read errors %lu, fatal %lu\n",
+           (unsigned long)pageins, (unsigned long)distinct, (unsigned long)(distinct * 64),
+           (unsigned long)(dc_vm_stats.thread_fill_ns / 1000), (unsigned long)dc_vm_stats.evictions,
            (unsigned long)dc_vm_stats.miss_paged_resident, (unsigned long)reads_failed, (unsigned long)dc_vm_stats.fatal);
     for (int i = 0; i < 8 && by_thread[i].label; i++) printf("cold: pageins on thread '%s': %lu\n", by_thread[i].label, (unsigned long)by_thread[i].n);
 #ifdef DC_COLD_REPORT

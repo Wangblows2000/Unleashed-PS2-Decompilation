@@ -324,11 +324,50 @@ cover the per-unit Python and I/O gaps. Before the work queue, the setting did n
 - A recipe-only Makefile edit no longer re-runs gamelink. Bump OBJ_RECIPE or touch build/game.stamp. A new Makefile
   variable that reaches gamelink or mips2c (exported ones included, like TRACE and ARGSP) must be added to GAME_VARS.
   The test covers the current set.
-- Pre-existing, not changed by the patch: `defmw.setdefault` iterates a `set` of symbol names, so C1/C2 and D1/D2 picks
-  in stubs.c and syms.ld vary with the Python hash seed (497 lines between two runs). All 497 pairs were aliases at
-  the same address in this link, but a class with virtual bases would get a nondeterministic variant. Fix: iterate
-  `sorted(dd)` there, or set `PYTHONHASHSEED=0` in the recipe.
-- Remaining main-thread cost after the patch: nm_all stats each object about 5 times per run.
+- Fixed with the patch (lead, b7): `defmw.setdefault` iterated a `set` of symbol names, so C1/C2 and D1/D2 picks in
+  stubs.c and syms.ld varied with the Python hash seed. It now iterates `sorted(dd)`.
+- Main-thread nm_all cost: fixed by the follow-up patch below.
+
+### Follow-up: nm memo (assets/tools/gamelink_nm_memo.patch)
+
+**Problem.** After the cache patch, nm_all still ran os.stat and took the nm-cache lock on every call: 171,303 calls
+per run, about 7 per object. The stat runs on the main thread while 8 workers hold the interpreter lock, so each call
+waits to get it back.
+
+**What the patch changes:**
+- A per-run memo `_NMV` serves repeat calls with no stat and no lock. The first call per object per run still checks
+  (mtime_ns, size) against the persistent cache.
+- `nm_forget(obj)` drops the memo and cache entry after every in-run rewrite: the fno_weak_fixup objcopy, own
+  globalize, and duplicate weaken.
+- build_unit drops only the memo entry, so an up-to-date object keeps its persistent nm entry. The first draft dropped
+  both and caused 26,950 nm runs.
+
+**Test.** tests/gamelink/test_unit_cache.py now also checks:
+- one os.stat per object per run;
+- an objcopy `--weaken-symbol` followed by nm_forget reads back ('W', sym).
+
+**Measured** in the sandbox (build-assets/glsand, prof_run main-thread sampler at 20 ms, niced, other agents' jobs
+running):
+
+| Run | Wall | Python CPU | nm_all share of main-thread samples |
+|---|---|---|---|
+| 900-unit sample rebuild, before (X6_D) | 241.3 s | 84.8 s | 29.2% (about 52 s) |
+| 900-unit sample rebuild, memo (X5_memo) | 202.3 s | 80.4 s | below 0.3% |
+| No-change run, before (N3_D) | 1031.5 s | 74.1 s | 13.6% |
+| No-change run, memo (N4_memo) | 305.7 s | 62.5 s | 0.2% |
+
+- The two sample runs were adjacent, at load 10-11. The sample wall drop of 39 s (-16%) is the main-thread time the
+  workers no longer wait on.
+- The no-change walls are not comparable: both ran beside another agent's whole-game gamelink, at load 17-18. Only the
+  CPU and the sample shares count there.
+- A third pair (X3_D 275.7 s, X4_memo 509.8 s) is confounded and not used: mwabi.py took 2.1 s in one run and 214.2 s
+  in the other.
+- Lock enter/exit samples in the no-change run fell from 6.4% to 2.0%.
+- In every run, fnptr.c, objs.list, stubs.c and syms.ld are equal to the reference after C1/C2 normalisation, and the
+  sample objects' md5s match.
+
+**Remaining main-thread time** is waiting on worker futures: 50-60% of samples, mostly mwabi.py (6 units, 113-124 s)
+and the compiles. The walk's own Python is also on the main thread: `main`, regex matching and path joins.
 
 ## Release profile: make dist (2026-12-08)
 
@@ -353,18 +392,98 @@ What DC_RELEASE does in main.c:
   - One error line each for: GD-ROM init failed, PSDATA.BIN not loaded, original main returned.
 
 Size against the 700 MB cap, from `disc_budget.py assets/converted/disc --overlay PS2_MOV=build-aica/disc/PS2_MOV`
-(AST1 movie audio):
+(AST1 movie audio), with the b8 AFS (commit 2dacd306):
 
 | Category | MB |
 |---|---|
-| AFS (current converted tree) | 331.7 |
 | music (ADX) | 269.4 |
+| AFS (b8: PVN1 + buttons + leaf-share + language fix) | 155.5 (was 331.7) |
 | movie video (MPEG-1) | 119.9 |
 | movie audio (AST1) | 92.9 (ADX was 104.1) |
 | stage music (AIX) | 77.1 |
 | voice/SFX mono (ADX) | 10.7 |
-| Dev image | 691.8 |
-| **Final image** | **904.7 (-204.7 MB over the cap)** |
+| Dev image (no boot binary) | 515.5 |
+| **Final image** | **728.5 (28.5 MB over the cap)** |
 
-With the integrated AFS (about 200 MB) the final image is about 773 MB, still about 73 MB over. The dist validator
-fails until the music or movie budget shrinks.
+The dist validator fails until about 29 MB more comes off. Music ADX is now the largest category, at 269.4 MB, all
+stereo at 32 kHz. Its largest folders are TWN 96.2 MB, STG_E 72.8 MB and SYS 47.3 MB. The gap is 11% of the music
+ADX: for example, 28 kHz music would remove about 34 MB (arithmetic, not measured). The choice belongs to the AICA
+stream. Movie audio is 22.05 kHz stereo and voice is 24 kHz mono.
+
+## RAM: file load buffers, PS2 vs DC (2026-12-08, b8 AFS)
+
+The DC heap is the binding constraint. The boot-time TEMP heap is about 3 MiB on DC (`DC heapcfg 1: ... TEMP
+~0x2FF780`) and about 17 MiB on PS2 (docs/MEMORY_HEAPS.md). Every byte a converted entry adds to its load buffer comes
+out of that 3 MiB.
+
+**Columns.** manifest.csv now has `ram_ps2_bytes` and `ram_dc_bytes` on every afs row, written by
+`manifest_conversions.py`.
+- Each value is the buffer the game's file loader allocates: `ADXF_GetFsizeSct x 2048`, so the inflated size rounded
+  up to 2048-byte sectors.
+- PS2 is the original size of the content the id carries on DC. For a language-group member that is the English (lang
+  1) original, because every member loads the English data on DC.
+- DC is the inflated size of the stored entry: DCZ1 or DCZ2 raw size, or the stored size for a raw entry.
+- Other rows (afs_one leaves, disc files) leave both columns empty.
+
+**Totals over all 4783 ids:**
+- PS2 1487.8 MB, DC 1242.4 MB.
+- 651 ids grow, together +21.3 MB. 738 ids shrink, together -266.7 MB. 3394 ids are unchanged.
+- The largest growths are all T8 leaves that became 16-bit PVN1 (2 bytes per texel):
+
+| Entry | PS2 | DC | Delta |
+|---|---|---|---|
+| ui_media_viewer.sncp (ids 42, 317, 836, 1355, 3715, 4234) | 2,603,008 | 3,807,232 | +1,204,224 |
+| ui_mv_doc.sncp (id 45) | 1,302,528 | 2,031,616 | +729,088 |
+| stage_model.one (id 3156) | 2,154,496 | 2,473,984 | +319,488 |
+| cp_ev_result2.sncp (ids 1831, 4191, 4711, 4768) | 937,984 | 1,110,016 | +172,032 |
+
+**Boot report.** `assets/tools/ram_report.py ASSETS DC.AFS SERIAL [--caller 0x8cba095e] [--out CSV]` reads the
+`HEAP_ALLOC` lines of a flycast serial log. It matches each file-loader allocation to the AFS entries with that DC load
+size, and for every candidate that grew it lists the grown leaves with their SVR pixel format. Output:
+assets/converted/ram_boot.csv. The b8 run is `build-assets/ram/ram_report_b8.txt`, on serial
+`build-assets/ram/serial_b8.txt`.
+
+The log carries no file ids, so equal sizes stay ambiguous. The table picks the candidate whose name fits the boot's
+save/file-select sequence:
+
+| Alloc (boot 1, caller 0x8cba095e) | Picked entry | PS2 | DC | Delta | Other candidates |
+|---|---|---|---|---|---|
+| TEMP 0x69000 | 1 sonic_icon.gif | 430,080 | 430,080 | 0 | unique |
+| STATIC 0x2a000 | 2 sonic_icon.gif | 174,080 | 172,032 | -2,048 | unique |
+| TEMP 0x52000 (heap cfg 0) | 794 ui_mainframe.sncp | 266,240 | 335,872 | **+69,632** | 1842 adventure.nut, 3307 stage_model_02 |
+| TEMP 0x60800 (cfg 1) | 0 ui_loading.one | 395,264 | 395,264 | 0 | 3 more, all +0 |
+| TEMP 0x11f000 (cfg 1) | 22 ui_file_select.sncp | 1,095,680 | 1,175,552 | **+79,872** | 6 ui_title_common_tgs ids, -876,544 each |
+| TEMP 0x25800 (cfg 1) | 37 SaveMain_ps2_Save.fco | 153,600 | 153,600 | 0 | 2921 havok_D.one, +0 |
+
+- With these picks, boot file buffers grow by +149,504 bytes over PS2. The whole candidate range is -878,592 to
+  +149,504.
+- A `-DDC_ADXF_TRACE` boot prints the file ids and settles the picks.
+
+The grown leaves are all `svr pf 0x09 df 0x6c` T8 textures. Each 128x128 leaf goes from 17,440 to 33,952 bytes:
+- ui_file_select: ui_fs_03 and default_icon_00..03 (+16,512 each); ui_fs_tuika (128x64, +8,320).
+- ui_mainframe: ui_key_00 (256x128, 33,824 to 66,720); ui_sun_medals, ui_moon_medals, ui_mf_06 and ui_key_01 (+8,320
+  each); ui_mf_04 (+4,224).
+
+**The b8 boot stops on exactly this.**
+- After the three cfg 1 file buffers and two other TEMP blocks (0x56460, 0xC7F30), the TEMP heap has 0x8C0 (2,240)
+  bytes left.
+- The next request is 0x2400 (9,216) bytes: `HEAP EXHAUSTED: game heap TEMP cannot satisfy 0x2400`. It is short by
+  about 7 KB.
+- ui_file_select's growth alone is +79,872, 11 times that shortfall.
+- Storing its six grown leaves at their PS2 size would clear this allocation, provided nothing else differs. One way is
+  PVR 8 bpp palettised textures, which keep T8 at 1 byte per texel. The PVR stream owns that.
+
+**Check.** `assets/tools/check_manifest.py ASSETS [DC.AFS]` verifies mapping completeness and exits 1 on any failure:
+- one afs row per id, each with a status, destination and RAM columns;
+- the table's extents lie inside the file and do not overlap unless identical;
+- the language aliases are exactly afs_langremap.csv's targets;
+- every duplicate alias shares a stored extent;
+- DCZ1/DCZ2 headers parse and every DCZ2 stream lies inside the file;
+- every afs_one index is valid;
+- every disc row has a status;
+- the coverage report is current.
+
+On b8 it passes:
+- 4783 ids: 1586 DCZ1, 422 DCZ2, 2570 language aliases, 205 duplicate aliases;
+- 176 leaf-share groups (the same count build_dc_afs.py reports), 2110 shared streams;
+- coverage 17716/173036 leaves (.svr 17192, .nep 514, .fco 10), leaf bytes 912.0 to 692.7 MB.
