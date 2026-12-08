@@ -41,16 +41,14 @@ argmask.txt re-translates every asm unit (~60 s) but recompiles only units whose
   12. weak/COMDAT linkage merged same-named inline helpers across decomp TUs (8 different inline `inst()` singletons:
       0xD8640 wrote its mode id 0xC into TMainTask root[0] 0x877148 -> task walk 0xE48A0 ran through low memory)
       -> DECOMP_FLAGS += -fno-weak (66 multiply-defined weak symbols become TU-local).
-  CURRENT (2026-12-08 12:10): b14 committed (506252b9). FIRST VISIBLE FRAME: boot (COLD=1, FULLMMU, RAM32; serial
-  build-snap/serial_b14_cold_mmu.txt, PNGs build-snap/b14_png/) runs 3600 fields, no fault, 1320 GS-PVR frames; the
-  original CSD caution window ("Checking memory card ...") renders with textures. Title flow then waits in AUTO_LOAD:
-  the "accessing card" message's 0.5 s timer never decrements (VMU agent: frame-dt / timer source). Audio silent after
-  15 s (AICA agent; likely the same wait).
-  b13/b14: VU1 native kernels (bit-exact, x2.0), GS-PVR present on every DISPFB write (game rewrites DISPFB with the
-  same FBP per frame), ADC fast path (-46..51% backend), argmask soundness. b12: stack-arg ABI fixes.
-  Open: dc_vmem FATAL paged fault with IMASK set (func_00509280 -> cold 00509E00; random, DMA agent); dist 1.71 MB
-  over 700 MB (COLD.BIN partial DCC1 by page temperature pending; movie re-encode pvr1 levels running); DC wording
-  for memory-card messages (VMU agent, after the stall).
+  CURRENT (2026-12-08 13:10): b15 committed (816492b4). Boot (COLD=1, FULLMMU, RAM32; serial
+  build-snap/serial_b15_cold_mmu.txt, PNGs build-snap/b15_png/): 3600 fields, no fault, 848 GS-PVR frames; past AUTO_LOAD
+  (b15 fix: mips2c f0 result read in a later delay slot, 535 sites) to the "No memory card ... continue without saving?"
+  Yes/No dialog. Open: VMU capacity (game asks 67 + 88 KB free, VMU has 100 KB; VMU agent maps saves), garbled Yes/No
+  label textures (PVR agent), DC wording for card messages (VMU agent), title BGM check via tests/aica/title_bgm.pad
+  (AICA agent), dc_vmem FATAL paged fault with IMASK set (DMA agent), dist 1.78 MB over (partial COLD DCC1).
+  b13/b14: VU1 native kernels, GS-PVR present on every DISPFB write (first visible frame), ADC fast path, argmask
+  soundness. b12: stack-arg ABI fixes.
   Diagnostics: computed calls to SH-4 return addresses / bad addresses -> stub reports object, vtables (+0, +0x1C) and the
   TMainTask task tree (dc_mips_rt.c). Write-watch: write-guard core FLYCAST_WWATCH=<phys>; PS2 data window phys =
   0x0CF00000 + (addr - 0x600000); heap page i (addr >= 0xA00000) = 0x0D300000 + (i-1) MiB (page 0 = 0x0CF00000).
