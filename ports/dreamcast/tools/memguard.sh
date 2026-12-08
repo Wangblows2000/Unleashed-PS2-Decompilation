@@ -7,6 +7,9 @@
 # game: objs.list, game_r.o, Makefile.game, game.mk, link_game) waits for the lock $XDG_RUNTIME_DIR/dcport-<name>.
 # Without systemd user scopes it runs the command unguarded (still exclusive).
 max=$1; shift
+# `memguard.sh N env MEMGUARD_EXCL=x cmd` (the documented whole-game-link form) sets the variable for cmd only: take the
+# lock here as well (without this the env form ran unlocked)
+if [ "$1" = env ]; then for a in "$@"; do case "$a" in MEMGUARD_EXCL=*) : "${MEMGUARD_EXCL:=${a#MEMGUARD_EXCL=}}";; esac; done; fi
 case "$*" in *objs.list*|*game_r.o*|*Makefile.game*|*game.mk*|*link_game*|*unleashed.elf*) : ${MEMGUARD_EXCL:=gamelink};; esac
 if [ -n "$MEMGUARD_EXCL" ]; then
   exec 8>"${XDG_RUNTIME_DIR:-/tmp}/dcport-$MEMGUARD_EXCL"
