@@ -9,7 +9,7 @@ MW vtable CSV conflicts, 12-byte MW pmfs (mwabi `__mwpmf`).
 ## Rerun
 ```
 . ./env.sh && tools/memguard.sh 1800 env SN=bNN sh tools/audit/run_all.sh   # SN = build label; heavy steps memguarded inside, -j2
-tools/memguard.sh 1000 ~/src/venv/bin/python tests/audit/test_audit.py   # 72 checks + 1 info, 0 failures (2026-12-08)
+tools/memguard.sh 1500 ~/src/venv/bin/python tests/audit/test_audit.py   # 78 checks + 1 info, 0 failures (b19, 2026-12-08)
 # test_audit.py imports rabbitizer: without it, it re-executes itself under ~/src/venv/bin/python (or exits saying so)
 ~/src/venv/bin/python tests/audit/eediv/run.py     # plugin EE-division test (section 9), 0 failures
 ~/src/venv/bin/python tests/audit/sigshort/run.py   # class 1b (0xE9C00 case + force_bin_1b7.patch), 0 failures
@@ -19,10 +19,17 @@ tools/memguard.sh 1000 ~/src/venv/bin/python tests/audit/layout/run.py    # sect
 tools/memguard.sh 1000 ~/src/venv/bin/python tests/audit/tailpad/run.py   # section 13 tail padding, 14 checks, 0 failures
 tools/memguard.sh 1000 ~/src/venv/bin/python tests/audit/recdiff/run.py   # section 14 record-layout equivalence, 19 checks, 0 failures
 ~/src/venv/bin/python tests/audit/stackarg/run.py [--run]   # section 15 incoming stack args, 17 checks (--run: 25, 2 flycast runs), 0 failures
+~/src/venv/bin/python tests/audit/fpsem/run.py     # section 17 float semantics: probe reference model, scan, report, fpsem_flags, sqrt_eq
+# section 17 data: fpsem_scan.py SNAP (static), fpsem/build_flycast.sh + run_flycast.sh (probe boot), fpsem_report.py --classes
+tools/memguard.sh 1500 ~/src/venv/bin/python tests/audit/xlfail/run.py   # section 18 translation failures, 6 sections, 0 failures
+tools/memguard.sh 1500 ~/src/venv/bin/python tests/audit/pmf/run.py      # section 19 data-only entry points + exit path, 0 failures
 ```
 Inputs are copied from `build/game` (objs.list, nmcache, argmask, funcaddrs, syms.ld, stubs.c) plus `sh-elf-nm` of
 `build/unleashed.elf` (`build-abi/elf.nm`); `build/` is never written. Patches already integrated by the lead are detected
-(reverse-apply, or >= 90 % of the added lines verbatim after later lead edits) and tested on the current files.
+(reverse-apply, or >= 90 % of the added lines verbatim after later lead edits) and tested on the current files. The
+eediv / layout / stackarg tests decide this from the file contents only (`tests/audit/patchstate.py`: >= 90 % of a
+patch's significant added lines present in every target), since patches the lead lands together on mwret.cc invalidate
+each other's hunk context; the stackarg baseline is the same plugin with `-fplugin-arg-mwret-no-stackarg`.
 Pipeline: `abidump.cc` (GCC plugin: decl/call/type/feature records per decomp TU) <- `abi_sweep.py` (-S -O0 replay of
 gamelink's compile, 12,943 objects, 0 failures) -> `abi_link.py` (link model) -> per-class scanners.
 `argmask_exact.py` = argmask.py with exact liveness (return edges after jal/jalr, likely-branch delay slots, per-syscall
@@ -46,6 +53,9 @@ arity, varargs spills not reads): 1.73 int + 0.06 float args per function on ave
 | 13 | Heap blocks smaller than the original allocation; MW base-class layout (GCC reuses non-POD base tail padding) | 466 linked alloc-smaller (1 executed) + 17 more layout-only functions: 483 total, all boost sp_counted_impl_p; 12 heap-callee fp | `mw_tailpad.patch` (gamelink tailpad(), root cause); `abi_b8_forcebin.patch` not needed (0 rows) |
 | 14 | Record layout mwccps2 vs GCC (sizeof, alignof, every base / field offset, bit positions) of every record in every linked unit; rule probe per layout class | 12,680 units, 25,603 records (25,592 compared), 355 records alignof-probed: 1 size diff (unused zero-size Sb) + 16 alignof-only (invisible packing), all harmless, 0 bugs, 0 fp. Rule probe: 7 classes differ with 0 linked instances | `mw_reclayout.patch` (gamelink reclayout(): guard, changes no linked code today); sweep guard in run_all.sh |
 | 15 | Incoming stack-argument slots: callee stores into / loads from the caller's outgoing area that a shorter declaration did not reserve; class B (MW stack args 9+, `this` included, variadic) from translated callers | b11: 2 decomp + 5 platform + 3 lib writers, all with full callers (0 corrupt); 71 translated writers -> 15 corrupt sites (b12 with mips2c volatile: 0 / 0); 4,138 short reads, 1 lost-argument callee (0x536000) and 4 class B callees, all routed in b12; 5 class B safe | `mwret_stackarg.patch` (pass `mw_stackarg`: 0 slot stores in 456 units, +932 B), guards in test_audit section 16 |
+| 17 | PS2 float semantics (section 17): x/0, overflow, sqrt(-x), NaN compares, denormals, cvt.w.s, exp-255 data, fused madd, doubles; static sites + flycast probe with an EE / SH7750 reference model, b18 boot | 0 deviating ops in the fixed classes and 0 in compares; 1 exp-255 chain (uninitialised stack after a singular-matrix early-out, 18,051 ops, recomputed per call, harmless in boot); fused madd 33,737 of 1.1 M FMAC executions differ by 1-3 ulp | `fpsem_flags.patch` (accepted for b19: -ffp-contract=off, mips2c -fno-math-errno); detection for gameplay: probe / `fpu_detect.patch` |
+| 18 | Translation failures (section 18): trap stubs and units that do not translate | b18: 124 symbols (41 final failures, 101 traps), 23 referenced from main-region code, 0 hit in boot; 110 are overlay-region code | `xl_link.patch` (13 resolved), `xl_mips2c.patch` (sweep: 1 of 24,711 functions and 1 of 1,724 asm units left, a non-function fragment); overlay link proposal |
+| 19 | Data-only entry points (section 19): functions after a tail call `j` / computed `jr`, reached only through PMF constants {delta, -1, f} or function tables, so discovery misses them and the closure window skips them | b18: 181 (111 PMF, 70 table), 111 reachable from linked code and not linked; hit: 0x351C90 (`computed call to PS2 code 00351c90 not linked` in the attract movie), followed by a reset and a static-init fault on the reboot | `pmf_entries.patch` (gamelink `data_entries`), `pmf_test_rules.patch` (test_rules 16), `exit_halt.patch` (reset path: halt, no warm re-entry); integrated for b19 |
 
 ### 1. Pass-through and shape (`passthru_exact.py`, `sitecls.py` -> `build-abi/passthru_exact.tsv`, `.txt`)
 For each linked decomp call: GCC slots passed vs slots the callee reads (translated: argmask_exact; decomp: declaration).
@@ -826,3 +836,315 @@ The tests now accept the integrated state:
 - tailpad: `tailpad.py` measures integrated units by stripping the inserted bit-fields; round trip checked on
   boost_shared_ptr_new #0.
 - test_audit: tail-padding functions now translated from the binary (force_bin) count as covered.
+
+## 17. PS2 float semantics, quantified (`fpsem_scan.py`, `fpsem/fpsem_probe.h`, `fpsem_report.py`, 2026-12-08)
+Sections 8-10 fixed division, rounding and sqrt. This section measures every class of EE-vs-IEEE difference: static
+sites, how many execute in a boot, and how many executed operations give a different result on SH-4 than on the EE.
+
+### Method
+- **Static** (`tools/audit/fpsem_scan.py SNAP`; SNAP = `build-abi/fpsem/gdi_b18`: b18 ELF, objs.list, nmcache, unitclass,
+  GDI):
+  - MIPS side: original instructions of every linked function, by link form (translated = mips2c from asm / bin2asm,
+    decomp = GCC from C). The form decides each site's semantics.
+  - SH-4 side: the linked ELF decoded by recursive descent from each function entry (`reach()`: bra / bt / bf targets,
+    delay slots, casesi tables bounded by their `cmp/hi`, braf through a literal). Reached as code: translated 83.5 %,
+    decomp 79.9 %, VU 84.8 % of the bytes; the rest is literal pools and switch tables. A linear sweep counted table data
+    as FPU opcodes (VU: 11,131 "fmac", really 9; 2 translated "fdiv without literal", really 0).
+- **Dynamic** (`tools/audit/fpsem/build_flycast.sh`): a private flycast core. Its interpreter runs every F-line opcode
+  between `fpsem::pre()` and `fpsem::post()`; FLYCAST_INTERP=1 selects the interpreter, FPSEM_OUT the table. Per
+  (pc, event): count, first operands, caller.
+  - Occurrences: inf / NaN / denormal operands, results and FPU loads (with address); zero divisors; negative sqrt;
+    NaN / inf compares; ftrc out of range; arithmetic under RM != 01 or DN = 0; PR=1; executions per pc.
+  - Reference model: every executed fadd / fsub / fmul / fdiv / fmac / fsqrt / fcmp / ftrc is recomputed twice.
+    EE: exp-255 operands -> sign|Fmax, denormals -> 0, chop, x/0 -> sign-xor|Fmax, sqrt |x|, product rounded before
+    the add, cvt.w saturating by sign. SH7750 under the port's FPSCR: RM=01, DN=1 (denormal operands and results 0),
+    IEEE inf / NaN, fused fmac, ftrc NaN -> 0x80000000. hw != EE is a deviation `d_*`; flycast != hw is `emu`.
+  - `FPSEM_WATCH=w,...`: every 32-bit store (mov.l, movca.l, fmov) of a watched word, with its address.
+- Boot: `FLYCAST_DIR=build-abi/fpsem/fly FLYCAST_INTERP=1 FPSEM_OUT=... RAM32=1 tools/run_flycast.sh
+  build-abi/fpsem/gdi_b18/disc.gdi 3600` (60 emulated s, 230 s wall). There was no pad script (no input) and the
+  default flycast controller, so the boot ends at the AUTO_LOAD memory-card CAUTION window waiting for a press. No heap
+  exhaustion occurred (26 TEMP allocations, no HEAP EXHAUSTED line). Gameplay is not covered. FPU code ran in 79
+  translated and 69 decomp functions; no VU1 kernel ran. The b17 snapshot (14:27) gave the same classes (`ref3600.tsv`).
+
+### Semantics per form
+| EE op | EE | translated (mips2c) | decomp (GCC) | VU0 macro (mips2c) | VU micro (vu1c) |
+|---|---|---|---|---|---|
+| div.s / vdiv | x/0, 0/0 -> sign-xor Fmax | dc_ee_divf | eediv plugin (non-constant divisor) | dc_ee_divf | vu_div |
+| rsqrt.s / vrsqrt | zero divisor -> sign(a) Fmax | dc_ee_rsqrtf | none in C | dc_ee_rsqrtf | vu_div(a, sqrtf(fabsf(b))) |
+| sqrt.s / vsqrt | sqrt(abs x) | sqrtf(fabsf) | __wrap_sqrtf = sqrtf(fabsf) | sqrtf(fabsf) | sqrtf(fabsf), all 88 sites |
+| add / sub / mul overflow | +-Fmax | FPSCR RM=01 | RM=01 | RM=01 | RM=01 |
+| madd.s / vmadd; mul + add | product rounded, then the add | `acc + a*b` -> FMAC (fused) | a*b+c -> FMAC | `acc + a*b` -> FMAC | -ffp-contract=off: two roundings |
+| c.eq / c.lt / c.le | ordered, no NaN | C compare (false on NaN) | C compare | vmax / vmini `a > b ? a : b` | - |
+| cvt.w.s / vftoi | saturates by sign | (s32) = ftrc | ftrc | (s32)(x * 2^n) | vu_ftoi (saturates) |
+| exp-255 operand | +-Fmax | IEEE inf / NaN | same | same | same |
+| denormal operand / result | 0 | DN=1: 0 | same | same | same |
+
+### Result (b18, `build-abi/fpsem/b18_3600.tsv`, `fpsem_report.py gdi_b18 b18_3600.tsv --classes`)
+Game code = translated + decomp + VU. "hw != EE" = executed operations whose SH7750 result differs from the EE result
+(pcs in parentheses). sqrt executes 0 fsqrt because every translated / decomp sqrt is a call to newlib's software
+`sqrtf`, so its argument is protected by the fabsf before the call (static). The probe still sees the operands in
+`__ieee754_sqrtf` (lib): only the exp-255 chain below reaches it.
+
+| class | MIPS sites | SH-4 sites (game code) | executed pcs / ops (game code) | events (pcs) | hw != EE (pcs) |
+|---|---|---|---|---|---|
+| x/0 (div.s, rsqrt.s, vdiv, vrsqrt) | div 1,188 + rsqrt 168 + vdiv 18 + vrsqrt 5 | fdiv 1,138 | 56 / 374,468 | div0 0 (0) | d_div 0 (0) |
+| overflow to inf | arith 26,643 + varith 2,051 | farith 98,561 | 954 / 3,688,781 | res_inf 0 (0) | d_rnd 0 (0) |
+| sqrt / rsqrt of a negative | sqrt 114 + vsqrt 18 + rsqrt 168 + vrsqrt 5 | fsqrt 103 | 0 / 0 | sqrt_neg 0 (0) | d_sqrt 0 (0) |
+| NaN / inf in compares | cmp 6,009 | fcmp 19,689 | 211 / 796,569 | cmp_nan 3,285 (2), cmp_inf 382 (2) | d_cmp 0 (0) |
+| denormal operands | - | - | - | opnd_den 7,658 (10) | d_den 0 (0) |
+| float -> int (cvt.w.s / ftrc) | cvtws 1,118 + vftoi 2 | ftrc 3,129 | 68 / 155,623 | ftrc_oor 0 (0) | d_cvt 0 (0) |
+| exp-255 data in arithmetic | infnan_const 1 | - | - | opnd_nan 21,333 (7), opnd_inf 0 (0), load_nan 49,994 (61), load_inf 252,208 (160) | d_nan 18,051 (7), d_vec 0 (0) |
+| fused madd (FMAC) | - | fmac 8,469 | 291 / 1,101,782 | - | d_fma 33,737 (26) |
+| double precision (PR=1) | - | pr1 66 | 1 / 1 | pr1 1 (1) | - |
+
+| class | harmful (boot) | fix | test |
+|---|---|---|---|
+| x/0 | 0 | integrated: ee_div (mips2c), mwret_eediv (decomp), vu_div | `tests/audit/eediv` (2.1 M vectors x 3 FPSCR modes), test_audit ee_div, probe_test x/0 |
+| overflow | 0 | integrated: fpscr_round_zero (RM=01; IEEE round-to-zero overflow = +-Fmax) | `tests/audit/fpu_test`, probe_test Fmax*2, every boot table: rm_near 0 |
+| sqrt of a negative | 0 | integrated: mips2c fabsf, ee_sqrtf, vu1c fabsf | test_audit ee_sqrtf, fpsem: 88 VU sqrt sites use fabsf, probe_test sqrt(-4) |
+| compares | 0 (d_cmp 0) | none needed so far | probe_test: -1 pattern == -1 pattern (EE true), +NaN > 1 (EE true), -NaN > 0 (same) |
+| denormals | 0 on hardware | integrated: DN=1 (KOS default, set again in main.c) | probe_test den * 2^30, every boot table: dn_off 0 |
+| float -> int | 0 (d_cvt 0) | none: ftrc saturates by sign like cvt.w.s; only a +NaN pattern differs (EE 0x7FFFFFFF, SH-4 0x80000000) | probe_test ftrc +NaN, ftrc 3e9 |
+| exp-255 data | 0 in boot: one chain, recomputed every call, no compare reads it | none in bulk (below); detection: this probe, `fpu_detect.patch` V trap on hardware | probe_test NaN + 1, inf * 0; store watch |
+| fused madd | precision only: 1-3 ulp | `fpsem_flags.patch` (-ffp-contract=off; accepted for b19) | fpsem fx_madd (FMAC with gamelink FLAGS, none with the patch), probe_test fused vs two-step |
+| double precision | not measured (1 op in boot) | none | - |
+
+### Findings
+- **Fixed classes stay fixed.** Over 49.4 M FPU operations, no division by zero, no inf result, no negative sqrt, no
+  out-of-range ftrc. All arithmetic ran under RM=01 / DN=1, so no game FPU code runs on the exception-entry FPSCR.
+  d_div, d_sqrt, d_rnd, d_den, d_cmp, d_cvt and d_vec are 0.
+- **NaN / inf data is moved, rarely computed on.**
+  - 56,558 NaN-pattern (49,994 in game code) and 252,208 inf-pattern loads into FPU registers; most are bit copies through FPU registers (exact
+    on SH-4): integer words (-1, -10) in float-typed copies, 0x7F800000 words in the 0x286000-0x28D000 code and the libm wrapper
+    0x67B168.
+  - Compares on them: 3,285 NaN and 382 inf compares at 4 pcs, outcome identical on both (0x517F30 `s == 0`,
+    0x2896A0 `640 == -1 pattern`, 0x50A760 / 0x2184A0 inf == inf).
+- **The one exp-255 chain** (18,051 deviating ops at 7 game pcs, every call of the camera update 0x29DA80, about 27
+  per second):
+  - 0x29DA80 copies the 3x4 matrix of the camera object D_008775B8 (+0x100) to the stack and calls 0xD7AF0.
+  - 0xD7AF0 (decomp) inverts it via 0xD7B90 (asm fallback, translated) into a local, then copies the local back. For
+    a singular matrix (det == 0, `c.eq.s` at the top), 0xD7B90 returns without writing its output.
+  - The local then holds stack words left by the MW soft-float double routines (0x6887A0 unpack_d stores 0xFFB38A00
+    there: store watch). The pattern spreads as 0x7FF38A00 / 0xFFF38A00 into the frustum planes at +0x00..+0x8C of
+    D_008775B8 and through the normalise 0x517F30 / rsqrt 0x516E20.
+  - EE: the same garbage is a finite +-1.4e38-class number; results are finite garbage. SH-4: NaN.
+  - Both are recomputed from the matrix on every call (no accumulation in 0x29DA80). No compare read the planes in this
+    boot: d_cmp 0. In gameplay, culling would compare against them; a singular camera matrix there would cull
+    differently (EE: garbage planes, SH-4: every NaN compare false).
+  - Not a bulk fix: a load clamp (exp 255 -> sign|Fmax) on every FPU operand loaded from memory touches all of the
+    26,643 + 2,051 VU0 arithmetic sites for one known chain. Detect instead: the probe for emulator runs, and
+    `fpu_detect.patch` (V/Z/O traps, EE result, section 8) on hardware once gameplay runs. If gameplay shows the
+    singular case, the targeted fix is in 0xD7AF0's caller chain (the camera matrix), not in float semantics.
+- **Fused madd**:
+  - GCC contracts a*b+c into FMAC. flycast models FMAC as `std::fma`, with one rounding, and the probe's hardware model follows it.
+  - The EE rounds the product first (PCSX2 MADD.S); the VU micro code already uses -ffp-contract=off for this reason.
+  - Static: FMAC sites, translated 7,938 and decomp 522 (VU 9).
+  - Boot: 1,101,782 game FMAC executions at 291 pcs. 33,737 (3.06 %) differ from the two-step result, at 26 pcs, by
+    1-3 ulp: CSD layout (0x28AA10-0x28DB90), the libm kernels (0x679C78, 0x679D70), the camera (0x29DA80).
+  - `fpsem_flags.patch`: `-ffp-contract=off` in gamelink FLAGS, plus an OBJ_RECIPE bump (full recompile).
+    `fpcontract_cost.py` measured it on the 20 + 20 units with the most FMAC: translated +0.31 B, decomp +1.18 B per
+    removed FMAC. Fewer moves into fr0 offset the extra fadd. Total about +3 KiB. 0 real FMAC left; the 5 objdump
+    shows are the 0x7F7FFFFF literal.
+  - It buys bit-identity with the EE's rounding (physics drift as on the PS2), not a visible fix. Accepted for b19.
+- **Double precision**:
+  - Decomp f64 code (66 fcnvsd / fcnvds sites) runs on the SH-4 FPU under RZ. MW used soft-float doubles, which round to
+    nearest.
+  - 1 such op executed in boot. Platform / lib doubles (__ieee754_log for audio pitch, geometry) are port code.
+- **Side finding (performance, not semantics)**:
+  - Translated sqrt.s / vsqrt and the rsqrt helper call newlib `sqrtf`. Its `__ieee754_sqrtf` is software, with no
+    fsqrt: about 37.6 k calls per 60 s boot.
+  - `fpsem_flags.patch` also gives mips2c units `-fno-math-errno` (`M2C_FLAGS`; same OBJ_RECIPE bump): GCC inlines
+    FSQRT. mips2c always emits `sqrtf(fabsf(x))`, so errno was never set. Decomp units keep the call, because their
+    sqrtf goes through `__wrap_sqrtf` (the fabsf; section 10).
+  - Same result bit for bit (`tests/audit/fpsem/sqrt_eq.cpp`): the linked newlib `__ieee754_sqrtf` machine code
+    (232 B, from the ELF) runs on a small SH-4 interpreter. Its rounding step is a run-time float add of the globals
+    `one` / `tiny`, so it follows FPSCR.RM. The interpreter result is compared with FSQRT (IEEE, RM=01, DN=1 operand
+    flush):
+    - every mantissa of 2 binades (both exponent parities), 4,098 mantissas of every other exponent, specials, and
+      negatives through fabsf: 18.9 M inputs, 0 unexplained differences;
+    - under RN the two are also equal (65,536 / 65,536), and newlib(RN) differs from FSQRT(RZ) on 32,668, so the
+      check is sensitive to the mode;
+    - one difference by design: a denormal |x| gives 0 under FSQRT with DN=1, which is the EE result; newlib gives
+      the true root. The newlib `sqrtf` wrapper returns the `__ieee754_sqrtf` result unchanged for non-negative inputs
+      (disassembly), and `__wrap_sqrtf` only adds the fabsf.
+  - Measured on the 24 mips2c units with the most sqrt sites: .text 56,603 -> 55,991 B (-612 B), 42 sqrtf calls ->
+    52 inline FSQRT (11.8 B per site). Estimated over all 296 translated sqrt / rsqrt sites: about -3.5 KiB, which offsets the +3 KiB of
+    -ffp-contract=off.
+- **Emulator only**: `emu` 1,641 at 0xD8000 (decomp). flycast computes denormal operands as non-zero (section 8);
+  hardware with DN=1 matches the EE there.
+
+Tools / files:
+- `tools/audit/fpsem_scan.py` (static; `--sh4-only`), `tools/audit/fpsem/fpsem_probe.h` + `build_flycast.sh` (probe
+  core, `FPSEM_WATCH`).
+- `tools/audit/fpsem_report.py` (per event / kind / function, `_fn.tsv` with callers, `--classes` table).
+- `tools/audit/fpcontract_cost.py` (-> `build-abi/fpsem/fpc/cost.tsv`), `tools/audit/patches/fpsem_flags.patch`.
+- Test `tests/audit/fpsem/run.py`:
+  - probe_test.cpp: 16 reference-model / event cases;
+  - scan reach(): casesi, literal, padding;
+  - report join;
+  - fpsem_flags.patch: the fx_madd.cpp fixture (FMAC -> FMUL + FADD), the mips2c PRELUDE fixture (sqrtf call ->
+    inline FSQRT, no FSRRA), decomp left without -fno-math-errno;
+  - sqrt_eq.cpp: newlib sqrtf (linked code, interpreted) == FSQRT bit for bit under RM=01 / DN=1;
+  - snapshot checks, and per boot-table guards: rm_near / dn_off / div0 / res_inf / sqrt_neg 0, and d_* 0 in the fixed
+    classes.
+- In test_audit as one check.
+
+## 18. Translation failures (`xlfail.py`, `xlsweep.py`, `xlunits.py` -> `build-abi/xlfail/`, 2026-12-08)
+
+PROGRESS item 2 ("~63 units still fail: rare EE ops, varargs builtins") is stale. Counted on the b18 link (snapshot
+`build-abi/xlfail/b18`: report.txt, stubs.c, units.lst, nmcache):
+- 143 unit failures in report.txt. 102 are rescued by gamelink's bin2asm fallback (linked, translated from the binary;
+  exact): 70 units GCC rejects (34 "taking address of rvalue", 6 `u64` undeclared, 4 mips2c outputs with an
+  undeclared `la D_X` symbol, the rest single cases), 16 mips2c `@label` branch targets, 14 mips2c `D_X` memory operands, 2 `@label`
+  definitions. 41 fail for good.
+- 101 trap stubs. Failed + trapped = 124 distinct symbols. No trap was hit in the b18 boots.
+- No varargs-builtin failure exists in b18 or in the whole-binary sweep.
+
+| class (xlfail.py) | symbols | from main-region linked code | fix | test |
+|---|---|---|---|---|
+| overlay-region function referenced by the main link (trap) | 72 | 8 (0x2F12C0 `j 0x8DDA30`, 0x2F12A0, 0x2F0CE0, 5 w13 `CC_` ctors) | overlay link (below) | census |
+| bin2asm on an overlay-region address (reads past SLUS) | 35 | 3 (0x95CD40, 0x967320, `CC_008DD990`) | overlay link; gamelink no longer sends them to bin2asm (`in_code`) | xlfail 1 |
+| overlay-region decomp unit does not compile | 3 | 0 | overlay link | census |
+| family PMF placeholder not in the family table (trap) | 8 (5 instances) | 8 | instance recompiled from the binary (bin2asm fallback) | xlfail 1, 3 |
+| C++-mangled free function vs C-linkage `func_` (trap) | 2 | 2 (p5_func_00272F40) | alias to the C definition (pointer / integer parameters only) | xlfail 1, 4 |
+| `func_`/`lbl_` name for a data address (trap / bin2asm past the image) | 2 | 2 (`func_008867F0` dtor-chain node, `lbl_0086FF30`) | absolute symbol in syms.ld | xlfail 1, 2 |
+| bin2asm on data in the text tail / switch-case fragment | 2 | 0 (data-only) | none needed (0x682298 fragment, 0x6FF200 data) | census |
+
+Whole-binary sweep (`xlsweep.py`: every inventory function of [0x0D0000, 0x6FF1E4) through bin2asm + mips2c, and every
+decomp asm unit through mips2c; translation only):
+- current mips2c: 24,707 / 24,711 functions and 1,690 / 1,724 asm units translate. Failures: `padduw` (crt0 0xD0008),
+  `pcpyh` (0x67E998 memchr, 0x67ECC8 memset; both SDK-aliased), 16 + 2 `@label`, 14 `D_X` operands, 0xE4BEC.
+- with `xl_mips2c.patch` (patched copy run as tools/mips2c.py): 24,710 / 24,711 functions and 1,723 / 1,724 asm
+  units translate (`build-abi/xlfail/sweep_rare/`). The 36 non-fragment failures and the 4 `la D_X` units also
+  compile with gamelink's command (`xlunits.py`, 40 / 40).
+- 0xE4BEC is not a function: a switch-case fragment the inventory lists (branch target before its entry; the asm
+  unit holds a raw `.word` branch). Nothing links it.
+
+Patches (lead-owned files):
+- `tools/audit/patches/xl_link.patch` (gamelink.py):
+  - `in_code()` over CODE_RANGES: bin2asm only for code addresses (force_bin, bin_fallback, no-source path);
+  - `func_`/`lbl_` names of data addresses -> absolute symbols in syms.ld (no trap);
+  - `_Z13func_X<pointer/integer params>` -> alias of the C-linkage `func_X`;
+  - a family instance whose object still references a placeholder PMF member (`W\d+Pmf`) that mwmangle / names cannot
+    resolve is recompiled from the binary (fail line `[-> bin2asm fallback]`).
+  - Expected on b18: 13 symbols resolved; left: the 110 overlay-region symbols and the data-only 0x682298 fragment.
+- `tools/audit/patches/xl_mips2c.patch` (mips2c.py):
+  - MW inline-asm local labels: `@L<8 hex>` -> `L<8 hex>` (keeps the jump-table label form), other `@name` -> `at_name`;
+  - `D_XXXXXXXX[+-off]` operands of loads, stores and `la` -> the PS2 address (syms.ld defines every D_ symbol
+    absolute at its PS2 address and weakens object copies). MW assembles `lw rt, D_X` gp-relative or as
+    `lui at` + `%lo(at)` (b18 0x53C3FC: `lui at` in a delay slot); which one is not in the source, so a function that
+    also names `at` stays unsupported (bin2asm fallback). None of the 20 units does;
+  - `move rd, rs` (rabbitizer's print of `or rd, rs, zero`) -> `or` (64-bit copy);
+  - `pcpyh`, `padduw` (unsigned saturating word add).
+  - Outputs of every unit that translated before are byte-identical (1,690 asm units + 1,500 sampled binary
+    functions; only `CPlayerSpeedPosturePluginOnWater_vfunc00` changes: its `la D_0084A2C0` did not compile before).
+- `tools/audit/patches/xl_test_rules.patch` (tests/translator/test_rules.py section 15): `@L` / `@name` labels, D_
+  load / store / likely-slot store / `la` / `lwc1`, `move`, the `at` guard, sh-elf-g++ compile, pcpyh / padduw run on
+  the host against the EE definitions (a non-saturating padduw fails it), xl_link rules when integrated. Sections
+  skip with an info line when the patch is absent.
+
+Overlay link (proposal, no patch: HANDOFF item 6). 110 of the 124 symbols are overlay-region code (ENM
+0x8CEA00-0x983B00, boss 0x983B00-0x9A6980; 11 MWo3 overlays, one resident per region). 96 overlay-region objects
+are linked into the main image today, although the overlay code proper is tools/overlays.py's. 11 symbols are
+referenced from main-region code. Proposal: gamelink stops pulling overlay-region symbols into the main closure and
+routes the 11 main-code references through `dc_overlay_resolve` (src/platform/dc_overlay.c), the same way unlinked
+code pointers in data already keep their MIPS address.
+
+Rerun:
+```
+. ./env.sh; ~/src/venv/bin/python tools/audit/xlfail.py build-abi/xlfail/b18          # census -> xlfail.tsv
+XLSWEEP_TMP=/tmp/x tools/memguard.sh 1500 ~/src/venv/bin/python tools/audit/xlsweep.py build-abi/xlfail/b18   # current mips2c
+XLSWEEP_MIPS2C=<patched mips2c.py> ... xlsweep.py build-abi/xlfail/sweep_rare           # with xl_mips2c.patch
+tools/memguard.sh 1500 ~/src/venv/bin/python tests/audit/xlfail/run.py                   # 6 sections, in test_audit
+```
+
+## 19. Data-only entry points and the reset path (`pmf_census.py` -> `build-abi/pmf/`, 2026-12-08)
+
+b18, about 20 s into the attract opening movie (M0_01):
+`GAME: computed call to PS2 code 00351c90 not linked (caller 0x405b326c)`, inside func_00356A00 (CConverse_SqDispatch).
+The system then reset, and the reboot faulted in static init (TLB miss va 0x185345c4, pc 8c215346).
+
+How the target is formed:
+- CConverse_SqDispatch 0x356A00 copies a 12-byte pointer-to-member from its argument to the stack.
+- It then calls `__ptmf_scall` 0x53A030, which does `lw at, 0(t9); lw t8, 4(t9); lw t9, 8(t9)`; `bltz t8` takes the
+  non-virtual path; `jr t9`.
+- The PMF value comes from the constant {0, -1, 0x351C90} at 0x760370. It is the only data word holding 0x351C90.
+  Squirrel registration 0x352350 copies these records into native closures with `ld` / `lwc1`.
+- 0x351C90 is a 16-byte member thunk, `j 0x3444B0; nop; nop; nop`. It sits right after the previous thunk's `j`.
+
+Why it is missed:
+- Discovery adds starts from three sources: jal targets, the first word after `jr ra` + delay slot, and
+  lui+addiu-built addresses. None of them sees a function that follows a tail call `j` or a computed `jr` and is
+  reached only through data. So 0x351C90 is not in funcaddrs.
+- The closure's existing PMF rule (a 32-byte window after each address a linked function forms, `w in inv_set2`)
+  therefore skips it.
+- It is the same class as the function-table runs: a frame-opening function after a `j` breaks the run of known starts.
+
+Class census (`tools/audit/pmf_census.py`, b18 game_funcs and funcaddrs). 181 entry points outside discovery:
+
+| kind | targets | linked | reachable (closure window from linked code) | reachable, not linked |
+|---|---|---|---|---|
+| PMF {delta, -1, f}, 0x754xxx-0x768xxx | 111 | 2 (by name) | 110 | 108 |
+| function tables: task tables 0x7C0xxx (35), library 0x82xxxx-0x83xxxx (27), Squirrel class 0x75Axxx (5), 0x79xxxx (3) | 70 | 0 | 3 | 3 |
+
+- Shapes: 96 frame-opening functions, 36 `j` thunks (19 16-byte member thunks + this-adjusting
+  `j f; lw a0, N(a0)`), 35 MW virtual-call thunks (`lw t9, 0x1C(a0); lw t9, N(t9); jr t9`), 14 other.
+- Each of the 111 reachable-unlinked targets is a potential `not linked` reset at runtime; 0x351C90 is the one b18
+  hit.
+- Excluded on purpose:
+  - jump-table case labels: about 230 data words point right after a `jr reg` dispatch or into padding;
+  - PMF-shaped words with a non-4-aligned delta (0x7A66D4 {-1, -1, 0xFA000});
+  - targets with no terminator before them.
+
+Fix: `tools/audit/patches/pmf_entries.patch` (gamelink.py, +28 lines).
+- New `data_entries(img, word, known)`, called once in function discovery (the pickle key includes gamelink's
+  source).
+- A data-window word whose code target comes right after a function end (`j` / `jr rs` + delay slot, nop padding
+  skipped) is a start when either:
+  - it is the function word of a PMF {s32 delta, 4-aligned, |delta| < 64 KiB; -1; f}, or
+  - the target opens a frame (`addiu sp, sp, -N`).
+- On the real binary it adds exactly the 181 entries.
+- The existing closure rules then link them: the PMF window, function-table runs, and SQRegFunction arrays.
+  bin2asm / mips2c translate each as a direct tail call (`j` thunks) or a `jr t9` switch with a `mips_resolve`
+  default (virtual thunks).
+- Sample objects are 0.8-1.9 KB.
+- Cost: `argmask_eff.txt` changes, so every asm unit is retranslated; objects recompile only where the C changes.
+
+Tests:
+- `tools/audit/patches/pmf_test_rules.patch` (test_rules section 16):
+  - synthetic image: in are the PMF member thunk after `j`, the virtual-call thunk, and the task entry after `jr t9`;
+    out are the jump-table label after `jr t0`, the bad-delta PMF, the mid-function word, and the known start;
+  - real binary: 0x351C90, 0x16B4A0 and 0x32DA20 in; jump-table labels 0x64D748 and 0x5C3828 out.
+- `tests/audit/pmf/run.py` (in test_audit) adds the census and the exit-path evidence.
+
+Reset path:
+- KOS `arch_exit` -> `exit` -> ARCH_EXIT_RETURN returns to the boot loader. Without dcload, the boot ROM re-enters
+  1ST_READ.BIN with .data as the first run left it. KOS re-initialises and .bss is cleared, but in-place one-shot
+  fixups are not idempotent.
+- `sndfi_relocate` (irx2c) adds the image base to SNDFI.IRX's R_MIPS_32 words in the `sndfi_img` C array. The word at
+  +0x12EB8 holds 0x12F44, the "SNDF Driver Ver 2.28(...)" format. After a second rebase it reads
+  2 x 0x8c290b40 + 0x12F44 = 0x185345c4: exactly the faulting TEA (strlen from vfprintf in the [kernel] thread, right
+  after "AICA-SD: SPU2 mirror").
+- `tools/audit/patches/exit_halt.patch` (src/main.c):
+  - an `atexit` handler halts every exit / arch_exit (the fatal port traps) when no dcload is attached
+    (`irq_disable`, `sleep` loop) after printing `UNLEASHED-DC: exit -> halted (...)`. `tools/run_flycast.sh`'s
+    `--until-serial` stops on that line;
+  - a .data first-entry flag halts a warm re-entry (`arch_abort` from the fault handler skips atexit);
+  - the trap stays the last line of the log.
+- LoadExecPS2(self) keeps `arch_reboot` (a real reset, which reloads the disc).
+
+b19 verification:
+- `pmf_census.py` on the b19 link (base: b18 funcaddrs) finds 0 targets that are reachable and not linked:
+  - PMF: 110 of 111 linked, including every reachable one;
+  - tables: 8 of 70 linked, including all 3 reachable;
+  - func_00351C90 is in .cold at 0x405b2fac.
+- The lead's `build/run_b19_idle` (title_idle.pad) and `run_b19_title` (title_bgm.pad) PASS. M0_01 opens twice, so
+  the attract movie loop completes. There is no `not linked` line and no reboot.
+- test_audit has 0 failures on b19. The rows written as bug reproductions for patches the lead has since integrated
+  now check the integrated behaviour:
+  - class 1 0x4FE6E0: the caller is force_bin-routed, and the translated calls pass a2 as (lo, hi);
+  - wide_indirect, ee_div: decided by behaviour, since the lead's later edits keep patch(1) from applying;
+  - dshadow / eediv / retabi: decided by patchstate. retabi rebuilds the pre-patch baseline across the lead's
+    `BZERO` insertion.
+- wide_indirect is integrated, and b19's mips2c emits `mips_resolve_w` for the slot-10 site 0x2C6564. It is not an
+  open bug.

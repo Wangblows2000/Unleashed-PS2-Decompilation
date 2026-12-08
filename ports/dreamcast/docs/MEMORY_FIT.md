@@ -401,8 +401,16 @@ on top of the applied cold_build.patch; regenerate against the tree with `sh bui
   rc 0 / relink + rc 0 / rc 2 with no ELF / rc 2 with no ELF.
 - Real link with the recipe (`build-mem/gate_run.sh`, b18 snapshot objects, `--emit-relocs`, seed = tree
   src/mem/pinned.txt with the interim func_0067B548, 2026-12-08 17:09): check 1 "verify OK: all 746 functions
-  resident", exit 0. That is convergence on the first link, and the list it writes is byte-identical to the seed.
-  The check takes 60 s on a cache miss and 8.1 s on a hit (mostly reading the relocations of the 41 MB ELF).
+  resident", exit 0. That is convergence on the first link. On success the check leaves the list untouched, so
+  it stays the 1,201-entry seed: the 746 functions the link needs, plus 455 that stay resident without being
+  needed. A stale check rewrites the list with exactly the needed set. The check takes 60 s on a cache miss and
+  8.1 s on a hit (mostly reading the relocations of the 41 MB ELF).
+- Stale seed on the real link (same set; seed = the b18 pinned.txt, 1,200 entries without func_0067B548;
+  2026-12-08 19:30, emulator machine under load):
+  - check 1: STALE, 1 function in .cold (`_func_0067B548`, intc, 76 B), exit 3;
+  - coldsplit + link 2 with the derived 746-function list (resident hot 1,485,796 -> 1,483,832 B);
+  - check 2: "verify OK: all 746 functions resident", exit 0;
+  - 1,293 s in total: link 1 529 s, check 7 s, link 2 + check 754 s.
 
 **16 MiB budget.** The section 4 table counts the whole boot coverage as hot (1,303,748 B at object granularity).
 Pinning adds 421,094 B at function granularity, which leaves **about 7.63 MB for the PS2 heap** instead of
@@ -900,7 +908,56 @@ PVR budget). The code and platform levers are not enough on their own.
 - ADXFTRACE.
 
 Run `sh build-mem/mc_run.sh` on a b19 snapshot (FIELDS and COV_REARM_MS set to the title / gameplay points). It
-yields items 2, 6 and 9 and the gameplay heap pages.
+yields items 2, 6 and 9 and the gameplay heap pages. The same link also measures:
+- item 5: `kstk` lines, the high water of the KOS thread stacks;
+- item 7: fs_iso9660 skipped (`MC_NOISO=1`), plus the `ADXF mcensus` stats; `NZ2=1` adds a second boot with a
+  2-slot cri_adxf ring.
+
+## 15. ANON: demand-backed PS2 memory (item 1; src/mem/psmem_anon.patch)
+
+**What the patch does.**
+- **dc_psmem.c.**
+  - [0x800000, EndOfHeap 0x1F30000) becomes one dc_vmem ANON region in each of the 3 EE views; the views 1 and 2
+    are aliases and share one page table.
+  - The window page [0x700000,0x800000) and the 4 KiB text data page stay DIRECT. The game's sbrk and EndOfHeap
+    are unchanged (0x1F30000), so every heap keeps its PS2 base and size.
+  - **Pool.** The KOS heap left after a 1.5 MiB reserve. Grain 1 MiB when the pool covers the 24 MiB range
+    (RAM32: 1 MiB UTLB entries, as DIRECT had), else 64 KiB.
+  - **Image.** The image above 0x800000 is copied in per non-zero 4 KiB, so only the pages that hold data are
+    backed.
+  - **Knobs (.data, patched into the ELF by the tests).**
+    - `dc_psmem_anon_grain`: 16 forces 64 KiB, 20 forces 1 MiB.
+    - `dc_psmem_anon_4k` (64 KiB grain only): 1 = window bss [0x870000,0x8D0000) in 4 KiB pages (item 8);
+      2 = everything in 4 KiB pages (measurement).
+  - `DC_PSMEM_PHYS=1` builds the old physical block.
+- **dc_vmem.c.**
+  - Region kind ANON. A page is zero-filled on its first touch (`movca.l`, nothing read from memory) and never
+    evicted. Out of frames is FATAL with the address.
+  - DMA: `dc_vm_phys` backs an untouched page before it returns the physical address. That fill purges its lines
+    (`ocbp`), so no stale zero line sits in front of the engine's data. A CPU first touch writes back (`ocbwb`) and
+    keeps the lines.
+  - 4 KiB ANON regions use 4 KiB slots of 64 KiB pool frames, picked with the VA's cache colour (bits 13:12), so
+    there are no operand-cache synonyms.
+  - `dc_vm_anon_peek` gives diagnostics a non-backing lookup.
+- **Diagnostics.**
+  - dc_cold.c: the report-build heapscan reads backed pages through P1, and now prints the `vmem: anon` line. It no
+    longer backs the whole heap on its first scan.
+  - dc_stackguard.c: the htop line peeks the last heap page. Before, `dc_vm_phys` backed it: +64 KiB, or a whole
+    1 MiB group on RAM32.
+
+**Unit tests** (`tests/mem/anontest.c`, `make -C tests/mem anon`, FULLMMU; emulator numbers).
+
+| build | checks | zero fill | refill of a backed page |
+|---|---|---|---|
+| 64 KiB grain | 20/20 | 270 µs per 64 KiB | 4.1 µs incl. a UTLB flush |
+| 1 MiB grain | 17/17 | 365 µs per 64 KiB = 5.8 ms per 1 MiB group | 4.3 µs incl. a UTLB flush |
+
+The checks cover: zero on first read; aliases share pages; data reaches memory; persistence across a UTLB flush;
+DMA backing and the purge; physical runs; touch order; 1 MiB groups, including a partial end group; 4 KiB colour and
+refill; peek; and the out-of-frames FATAL.
+
+On hardware, the 1 MiB zero fill runs in the miss exception with interrupts masked (a few ms per group). That is
+acceptable for the RAM32 dev path only; the stock path uses 64 KiB.
 
 ## Needs physical hardware
 

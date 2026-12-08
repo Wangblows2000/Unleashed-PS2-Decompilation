@@ -111,7 +111,11 @@ def main():
         if r.returncode:   # already integrated by the lead (b5): the current file is the patched state
             rv = subprocess.run(['git', 'apply', '-R', '--check', pt], cwd=wd, capture_output=True, text=True)
             if rv.returncode == 0: print('     dshadow_rule.patch already applied in the current tools/gamelink.py'); r = rv
-        check('dshadow_rule.patch applies to (or is already applied in) the current tools/gamelink.py', r.returncode == 0, r.stderr)
+            else:   # integrated, and gamelink.py edited around it since (hunk context stale): decide from the content
+                sys.path.insert(0, os.path.join(PORT, 'tests', 'audit')); import patchstate as PS
+                inte, frac, det = PS.integrated(pt)
+                if inte: print(f'     dshadow_rule.patch integrated in the current tools/gamelink.py ({det}); testing the current file'); r = subprocess.CompletedProcess([], 0)
+        check('dshadow_rule.patch applies to (or is integrated in) the current tools/gamelink.py', r.returncode == 0, r.stderr)
         if r.returncode == 0:
             pg = open(os.path.join(wd, 'ports', 'dreamcast', 'tools', 'gamelink.py')).read()
             src = pg[pg.index('DSHADOW_D = '):pg.index('    return out\n', pg.index('def data_shadow')) + len('    return out\n')]

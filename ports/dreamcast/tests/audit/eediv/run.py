@@ -120,8 +120,11 @@ def main():
     sys.path.insert(0, HERE); import gimple2c
     open(os.path.join(OUT, 'sem_host.c'), 'w').write(gimple2c.convert(open(gim).read()))
     t = open(os.path.join(PORT, 'tools', 'mips2c.py')).read()
-    blk = t[t.index('static inline f32 dc_ee_f(u32 u)'):]
-    blk = blk[:blk.index('\n}\n', blk.index('static inline f32 dc_ee_rsqrtf')) + 3]
+    # the prelude as integrated (b17+: always_inline added by the lead, ee_div.patch had plain `static inline`)
+    pre = re.compile(r'^static inline (?:__attribute__\(\(always_inline\)\) )?f32 (dc_ee_f|dc_ee_rsqrtf)\(', re.M)
+    st = {m.group(1): m.start() for m in pre.finditer(t)}
+    blk = t[st['dc_ee_f']:]
+    blk = blk[:blk.index('\n}\n', st['dc_ee_rsqrtf'] - st['dc_ee_f']) + 3]
     open(os.path.join(OUT, 'prelude.h'), 'w').write('#include <string.h>\n#include <math.h>\ntypedef float f32; typedef unsigned int u32;\n' + blk)
     exe = os.path.join(OUT, 'host_test')
     r = subprocess.run(MG + ['gcc', '-std=gnu11', '-O1', '-frounding-math', '-fwrapv', '-msse2', '-I', OUT, os.path.join(HERE, 'host_main.c'),

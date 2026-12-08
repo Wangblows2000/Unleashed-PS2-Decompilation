@@ -93,10 +93,24 @@ check('orig 0x538278 / 0x538280: func_00538270 stores a2 and a3 as 64-bit (sd)',
 O1 = os.path.join(PORT, 'build', 'game', 'obj', 'gameplay')
 if HAVE_CXX and os.path.exists(os.path.join(O1, 't34_func_00538270.cpp.o')):
     d1 = subprocess.run(['sh-elf-objdump', '-d', '--no-show-raw-insn', os.path.join(O1, 't34_func_00538270.cpp.o')], capture_output=True, text=True).stdout
-    d2 = subprocess.run(['sh-elf-objdump', '-d', '--no-show-raw-insn', os.path.join(O1, 't128_func_004FE6E0.cpp.o')], capture_output=True, text=True).stdout
     check('GCC func_00538270 reads a = (r6, r7) (s64 in two slots)', 'mov.l\tr6,@(24,r4)' in d1 and 'mov.l\tr7,@(28,r4)' in d1)
-    check('GCC caller 0x4FE6E0 sets r6 = 0x44 and never r7 (high word of a = garbage while compiled from decomp)',
-          'mov\t#68,r6' in d2 and not re.search(r',r7\n', d2.split('mov\t#68,r6')[1].split('jsr')[0]))
+    # The bug (decomp caller 0x4FE6E0 set r6 = 0x44 and never r7: high word of a = garbage) was fixed by routing the
+    # caller to bin2asm (force_bin.txt class 1 row, passthru scan "passes iiil, callee reads def(iill)"): the linked
+    # caller is the translated one, and mips2c passes the 64-bit a2 as (lo, hi) = (r6, r7), a3 as (lo, hi) after it.
+    fbt1 = open(os.path.join(PORT, 'src', 'game', 'force_bin.txt')).read()
+    ol = os.path.join(PORT, 'build', 'game', 'objs.list'); mc = os.path.join(PORT, 'build', 'game', 'mips2c', 'func_004FE6E0.cpp')
+    objs1 = open(ol).read() if os.path.exists(ol) else ''
+    t1 = open(mc).read() if os.path.exists(mc) else ''
+    calls1 = re.findall(r'&func_00538270\)\(([^;]*)\);', t1)
+    check('class 1 fixed: caller 0x4FE6E0 is force_bin-routed, linked translated (not t128 decomp), and every call passes a2 as '
+          '(lo, hi) to func_00538270 (r6, r7)',
+          re.search(r'^004FE6E0\s.*-> func_00538270', fbt1, re.M) is not None and '/bin2asm/asm/func_004FE6E0.cpp.o' in objs1
+          and 't128_func_004FE6E0.cpp.o' not in objs1 and len(calls1) >= 1
+          and all('(u32)r_a2, (u32)(r_a2 >> 32), (u32)r_a3' in c for c in calls1), calls1[:2] or 'no translated caller / build')
+    if os.path.exists(os.path.join(O1, 't128_func_004FE6E0.cpp.o')):   # stale decomp object (no longer linked): the original bug, for reference
+        d2 = subprocess.run(['sh-elf-objdump', '-d', '--no-show-raw-insn', os.path.join(O1, 't128_func_004FE6E0.cpp.o')], capture_output=True, text=True).stdout
+        print('info decomp 0x4FE6E0 (not linked) sets r6 = 0x44 and never r7: '
+              + str('mov\t#68,r6' in d2 and not re.search(r',r7\n', d2.split('mov\t#68,r6')[1].split('jsr')[0])))
 check('orig 0x33BAE0: jal LoadNcpFilesFromArchive with a1 untouched since entry', w(0x33BAE0) == 0x0C088C4C and
       all(((w(a) >> 11) & 31) != 5 and ((w(a) >> 16) & 31) != 5 for a in range(0x33BAD0, 0x33BAE8, 4) if w(a) >> 26 == 0))
 check('orig 0x223150: LoadNcpFilesFromArchive reads a1 (s1 = a1)', w(0x223150) == 0x00A0882D)
@@ -153,6 +167,27 @@ def apply_stack(td, names):
             return True, 'ok' + (f' ({"; ".join(C.notes)})' if mode is C else '')
         errs.append(f'{mode.__name__}: {e}'); shutil.rmtree(d)
     return False, ' | '.join(errs)
+sys.path.insert(0, os.path.join(PORT, 'tests', 'audit'))
+import patchstate as PS
+def rd(rel):
+    p = os.path.join(PORT, rel)
+    return open(p, errors='replace').read() if os.path.exists(p) else ''
+def file_frac(patch, rel):
+    """share of a patch's significant added lines present verbatim in one tree file (patchstate's rule, per file)"""
+    add = PS.targets(os.path.join(PATCHES, patch + '.patch')).get(rel, []); have = {l.strip() for l in rd(rel).splitlines()}
+    return sum(a in have for a in add) / len(add) if add else 1.0
+def wide_indirect_integrated():
+    """wide_indirect.patch as the lead integrated it (b19: Makefile / gamelink lines edited since, so patch(1) fails):
+    decided from the behaviour in the tree files. -> (ok, detail)"""
+    mk, gl, ic = rd('Makefile'), rd('tools/gamelink.py'), rd('src/platform/dc_ps2k_intc.c')
+    d = dict(rows=bool(rd('src/game/wide_indirect.txt').strip()),
+             gen=re.search(r'gen_wide_ind\.py src/game/wide_indirect\.txt build/game/wide_ind\.c', mk) is not None,
+             link=re.search(r'^GAME_LINK = .*build/game/wide_ind\.o', mk, re.M) is not None,
+             dep=re.search(r'^build/game/objs\.list:.*src/game/wide_indirect\.txt', mk, re.M) is not None,
+             rekey=re.search(r"if is_asm: deps \+= \[[^\]]*'wide_indirect\.txt'\)", gl, re.S) is not None,
+             resolve_w='mips_resolve_w' in ic,
+             mips2c=file_frac('wide_indirect', 'tools/mips2c.py') >= PS.THRESH)
+    return all(d.values()), ' '.join(f'{k}={int(v)}' for k, v in d.items())
 if os.path.exists(wi):
     rows2 = {l.split()[0]: l.split() for l in open(wi) if l.strip() and not l.startswith('#')}
     check('wide_indirect: xsputn row = 8 int, 8 float, wide a2, slot 10', rows2.get('func_002CCEF0', [])[1:5] == ['8', '8', 'a2', '10'])
@@ -178,16 +213,19 @@ if os.path.exists(wi):
                 os.makedirs(os.path.dirname(os.path.join(td, 'ports/dreamcast', f)), exist_ok=True)
                 shutil.copy(os.path.join(PORT, f), os.path.join(td, 'ports/dreamcast', f))
             okp, msg = apply_stack(td, ['wide_indirect', 'ee_div'])   # ee_div is stacked on wide_indirect (mips2c.py)
-            check('wide_indirect.patch applies to (or is applied in) the current lead files', okp, msg)
-            r = subprocess.CompletedProcess([], 0 if okp else 1)
+            wint, wdet = wide_indirect_integrated()
+            check('wide_indirect.patch applies to, or is integrated in, the current lead files (b19: integrated with edits; '
+                  'behaviour: wide_indirect.txt -> wide_ind.o linked, asm units keyed on it, mips_resolve_w, mips2c rows)',
+                  okp or wint, msg + ' | integrated: ' + wdet)
             src = os.path.join(L.REPO, 'src', 'asm', 'asm_v14_func_002C6520.cpp')
             env = dict(os.environ, MIPS2C_MASKS=os.path.join(PORT, 'build', 'game', 'argmask.txt'),
                        MIPS2C_FUNCS=os.path.join(PORT, 'build', 'game', 'funcaddrs.txt'))
-            if r.returncode == 0 and os.path.exists(src) and os.path.exists(env['MIPS2C_MASKS']):
-                out = os.path.join(td, 'o.cpp')
-                r = subprocess.run([sys.executable, os.path.join(td, 'ports/dreamcast/tools/mips2c.py'), src, out], env=env, capture_output=True, text=True)
+            if (okp or wint) and os.path.exists(src) and os.path.exists(env['MIPS2C_MASKS']):
+                out = os.path.join(td, 'o.cpp')   # patched copy when the stack applied, else the tree's (integrated) mips2c
+                m2c = os.path.join(td, 'ports/dreamcast/tools/mips2c.py') if okp else os.path.join(PORT, 'tools', 'mips2c.py')
+                r = subprocess.run([sys.executable, m2c, src, out], env=env, capture_output=True, text=True)
                 t = open(out).read() if r.returncode == 0 else ''
-                check('patched mips2c: 0x2C6564 (slot 10) -> mips_resolve_w(jt, 0, hi(a2), 0)',
+                check(('patched' if okp else 'current') + ' mips2c: 0x2C6564 (slot 10) -> mips_resolve_w(jt, 0, hi(a2), 0)',
                       'mips_resolve_w((u32)r_jt, 0u, (u32)(r_a2 >> 32), 0u)' in t, r.stderr[-300:])
         finally:
             shutil.rmtree(td)
@@ -241,11 +279,23 @@ if HAVE_CXX:
         ok1, m1 = apply_stack(td, ['fpscr_round_zero', 'fpu_detect'])
         ok2, m2 = apply_stack(td, ['wide_indirect', 'ee_div'])
         ok = ok1 and ok2
-        check('patch stack fpscr_round_zero -> fpu_detect, wide_indirect -> ee_div applies (or is applied)', ok, m1 + ' / ' + m2)
-        if ok:
-            t = open(os.path.join(td, 'ports/dreamcast/tools/mips2c.py')).read()
-            blk = t[t.index('static inline f32 dc_ee_f(u32 u)'):t.index('static inline f32 dc_ee_rsqrtf')]
-            blk += t[t.index('static inline f32 dc_ee_rsqrtf'):].split('\n}\n', 1)[0] + '\n}\n'
+        # b19: wide_indirect / ee_div are integrated with later edits (Makefile / gamelink lines extended, the mips2c
+        # prelude made always_inline), so patch(1) no longer applies: decide from the behaviour of the tree files
+        # (wide_indirect: wide_indirect_integrated; ee_div: div.s / rsqrt.s / vdiv / vrsqrt -> dc_ee_divf / dc_ee_rsqrtf,
+        # and the prelude's semantics below)
+        m2c_t = rd('tools/mips2c.py')
+        ee_int = all(x in m2c_t for x in ("if mn == 'div.s': return f'{F(o[0])} = dc_ee_divf(", "if mn == 'rsqrt.s': return f'{F(o[0])} = dc_ee_rsqrtf(",
+                                          "dc_vu0_q = dc_ee_divf(", "dc_vu0_q = dc_ee_rsqrtf(")) \
+                 and re.search(r'^static inline (__attribute__\(\(always_inline\)\) )?f32 dc_ee_divf\(f32 a, f32 b\)', m2c_t, re.M) is not None
+        wint2 = wide_indirect_integrated()[0]
+        check('patch stack fpscr_round_zero -> fpu_detect, wide_indirect -> ee_div applies, or is integrated (b19: wide_indirect '
+              'and ee_div by behaviour)', ok or (ok1 and wint2 and ee_int), m1 + ' / ' + m2 + f' | wide_indirect integrated {wint2}, ee_div integrated {ee_int}')
+        if ok or (ok1 and wint2 and ee_int):
+            t = open(os.path.join(td, 'ports/dreamcast/tools/mips2c.py')).read() if ok else m2c_t
+            pre = re.compile(r'^static inline (?:__attribute__\(\(always_inline\)\) )?(f32|u32) (dc_ee_\w+)\(', re.M)
+            i0 = next(m.start() for m in pre.finditer(t) if m.group(2) == 'dc_ee_f')
+            i1 = next(m.start() for m in pre.finditer(t) if m.group(2) == 'dc_ee_rsqrtf')
+            blk = t[i0:i1] + t[i1:].split('\n}\n', 1)[0] + '\n}\n'
             h = os.path.join(td, 'h.cpp')
             open(h, 'w').write('#include <cstdint>\n#include <cstring>\n#include <cmath>\n#include <cstdio>\ntypedef uint32_t u32; typedef float f32;\n' + blk + r"""
 static u32 B(float f) { u32 u; memcpy(&u, &f, 4); return u; }
@@ -263,8 +313,9 @@ int main() { volatile float z = 0.0f, nz = -0.0f, one = 1.0f, m1 = -1.0f, big = 
                        MIPS2C_FUNCS=os.path.join(PORT, 'build', 'game', 'funcaddrs.txt'))
             if os.path.exists(src) and os.path.exists(env['MIPS2C_MASKS']):
                 out = os.path.join(td, 'v.cpp')
-                r = subprocess.run([sys.executable, os.path.join(td, 'ports/dreamcast/tools/mips2c.py'), src, out], env=env, capture_output=True, text=True)
-                check('patched mips2c: vdiv at 0x5183C8 -> dc_ee_divf (sign-xor Fmax, was +Fmax only)',
+                r = subprocess.run([sys.executable, os.path.join(td, 'ports/dreamcast/tools/mips2c.py') if ok else os.path.join(PORT, 'tools', 'mips2c.py'),
+                                    src, out], env=env, capture_output=True, text=True)
+                check(('patched' if ok else 'current') + ' mips2c: vdiv at 0x5183C8 -> dc_ee_divf (sign-xor Fmax, was +Fmax only)',
                       r.returncode == 0 and 'dc_vu0_q = dc_ee_divf(dc_vu0_vf[0][3], dc_vu0_vf[31][0]);' in open(out).read(), r.stderr[-300:])
     finally:
         shutil.rmtree(td)

@@ -136,6 +136,13 @@ def main():
                 if (a_.lstrip().startswith('"""True if f0 is read after the call') and m_ and 'Labels do not end the' in m_.group(0)
                         and "if kind == 'label': continue" in m_.group(0)):
                     base = base[:m_.start()] + ORIG_F0RA + base[m_.end():]; sup.append('f0_read_after'); continue
+                # a pure insertion whose context the lead edited since (b19: `BZERO = True` between WRET and FRET): the
+                # inserted lines are present once each -> the baseline drops them
+                al, bl = a_.splitlines(True), b_.splitlines(True)
+                ins = [l for l in bl if l not in al]
+                if [l for l in bl if l in al] == al and ins and all(base.count(l) == 1 for l in ins):
+                    for l in ins: base = base.replace(l, '', 1)
+                    sup.append('inserted lines, context edited: ' + ins[0].strip()[:40]); continue
                 miss.append(b_.strip().splitlines()[0][:70] if b_.strip() else '?')
             check(f'integrated mips2c carries every ret_abi hunk ({len(pairs) - len(miss) - len(sup)}/{len(pairs)} verbatim'
                   + (f', superseded keeping it: {", ".join(sup)}' if sup else '') + ')', not miss, miss)
@@ -158,26 +165,29 @@ def main():
         M2 = load(os.path.join(pd, 'tools', 'mips2c.py'), 'mips2c_ret')
         M0 = load(os.path.join(pd0, 'tools', 'mips2c.py'), 'mips2c_base') if (applied and base_ok) else M
         if applied and not base_ok: print('info baseline mips2c not reconstructible: "current mips2c" checks use the integrated file')
+        # integrated: the bug side is the pre-ret_abi baseline rebuilt from the current file, the fix side is the tree's mips2c
+        CUR, PAT = ('baseline (pre-ret_abi) mips2c', 'integrated mips2c') if applied and base_ok else ('current mips2c', 'patched mips2c')
+        CURO, PATO = ('baseline object', 'integrated object') if applied and base_ok else ('current object', 'patched object')
         for m_ in (M0, M2): m_.load_tables()
         check('patched mips2c loads FRET from src/game/fret.txt', len(M2.FRET) >= len(fr) and 'func_0067B168' in M2.FRET, len(M2.FRET))
         o1 = tr(M0, 0x67B168, td); o2 = tr(M2, 0x67B168, td)
-        check('current mips2c: func_0067B168 (+inf in f0) defined u32, returns (u32)r_v0 (f0 dropped)',
+        check(f'{CUR}: func_0067B168 (+inf in f0) defined u32, returns (u32)r_v0 (f0 dropped)',
               o1 and 'extern "C" u32 func_0067B168(' in o1 and 'return (u32)r_v0;' in fbody(o1, 0x67B168), fbody(o1 or '', 0x67B168)[:200])
-        check('patched mips2c: func_0067B168 defined f32, returns f0',
+        check(f'{PAT}: func_0067B168 defined f32, returns f0',
               o2 and 'extern "C" f32 func_0067B168(' in o2 and 'return f0;' in fbody(o2, 0x67B168), fbody(o2 or '', 0x67B168)[:200])
         ob1, e1 = compile_(o1 or '', td, 'b168_cur'); ob2, e2 = compile_(o2 or '', td, 'b168_pat')
         check('both translations compile with the gamelink translated-unit flags', ob1 and ob2, e1 + e2)
         if ob1 and ob2:
             i1 = disasm(ob1, 'func_0067B168'); i2 = disasm(ob2, 'func_0067B168')
-            check('SH-4: current object never writes fr0 (native callers read garbage)', i1 and not writes(i1, 'fr0'), i1)
-            check('SH-4: patched object writes fr0 before rts', i2 and writes(i2, 'fr0') and 'rts' in i2, i2)
+            check(f'SH-4: {CURO} never writes fr0 (native callers read garbage)', i1 and not writes(i1, 'fr0'), i1)
+            check(f'SH-4: {PATO} writes fr0 before rts', i2 and writes(i2, 'fr0') and 'rts' in i2, i2)
         o1 = tr(M0, 0x67B4B8, td); o2 = tr(M2, 0x67B4B8, td)
         x = None
         mm = re.search(r'\bj\s+(func_[0-9A-F]{8})', B.asm_text(0x67B4B8)); x = int(mm.group(1)[5:], 16) if mm else None
         check('0x67B4B8 is a tail jump (`j atan2f` alias)', x is not None, B.asm_text(0x67B4B8)[:200])
-        check('current mips2c: func_0067B4B8 u32, the tail callee f0 not assigned',
+        check(f'{CUR}: func_0067B4B8 u32, the tail callee f0 not assigned',
               o1 and 'extern "C" u32 func_0067B4B8(' in o1 and not assigns_f0_from(fbody(o1, 0x67B4B8), x), fbody(o1 or '', 0x67B4B8)[:300])
-        check('patched mips2c: func_0067B4B8 f32, f0 = tail callee, returns f0',
+        check(f'{PAT}: func_0067B4B8 f32, f0 = tail callee, returns f0',
               o2 and 'extern "C" f32 func_0067B4B8(' in o2 and assigns_f0_from(fbody(o2, 0x67B4B8), x) and 'return f0;' in fbody(o2, 0x67B4B8),
               fbody(o2 or '', 0x67B4B8)[:300])
         ob, e = compile_(o2 or '', td, 'b4b8_pat')
@@ -196,16 +206,16 @@ def main():
         check('pass-through example found (fret function, `jal X .. jr ra` with f0 intact)', s is not None)
         if s:
             print(f'     pass-through: func_{s[0]:08X} -> func_{s[1]:08X}{" (executed)" if s[0] in exe else ""}')
-            check('current mips2c: pass-through callee f0 not assigned (stale f0 returned)', not assigns_f0_from(a1, s[1]))
-            check('patched mips2c: f32 definition, f0 = callee at the call', assigns_f0_from(a2, s[1]) and f'extern "C" f32 func_{s[0]:08X}(' in a2)
+            check(f'{CUR}: pass-through callee f0 not assigned (stale f0 returned)', not assigns_f0_from(a1, s[1]))
+            check(f'{PAT}: f32 definition, f0 = callee at the call', assigns_f0_from(a2, s[1]) and f'extern "C" f32 func_{s[0]:08X}(' in a2)
         for jt in (False, True):
             s, a1, a2 = first(lambda s: s[2] == 'jal' and (s[3] == 2 or (jt and s[3] == 1)) and bool(s[8]) == jt)
             tag = 'jump-table function' if jt else 'label between call and read'
             check(f'class 3e example found ({tag})', s is not None)
             if s:
                 print(f'     3e {tag}: func_{s[0]:08X} -> func_{s[1]:08X}{" (executed)" if s[0] in exe else ""}')
-                check(f'current mips2c drops the callee f0 ({tag})', not assigns_f0_from(a1, s[1]))
-                check(f'patched mips2c assigns f0 from the call ({tag})', assigns_f0_from(a2, s[1]))
+                check(f'{CUR} drops the callee f0 ({tag})', not assigns_f0_from(a1, s[1]))
+                check(f'{PAT} assigns f0 from the call ({tag})', assigns_f0_from(a2, s[1]))
         # ---- regression: functions the patch must not change
         bad = {s[0] for s in sites if s[2] == 'j' or s[3] == 2 or (s[3] == 1 and s[8]) or (s[6] and not s[3])}
         cand = sorted({s[0] for s in sites} - bad, key=lambda a: (a not in exe, a))
@@ -216,7 +226,7 @@ def main():
             if a1 is None and a2 is None: continue
             if a1 == a2: same += 1
             else: diff += 1; dl.append(f'{a:08X}')
-        check(f'patched mips2c byte-identical on untouched functions ({same} compared)', same >= 20 and diff == 0, dl)
+        check(f'{PAT} byte-identical to {CUR} on untouched functions ({same} compared)', same >= 20 and diff == 0, dl)
         # ---- gamelink native_ret64 ('w' kept for a 64-bit native return)
         gt = open(os.path.join(pd, 'tools', 'gamelink.py')).read()
         m = re.search(r"^RET64_RX = .*?(?=^def unit_class)", gt, re.S | re.M)
