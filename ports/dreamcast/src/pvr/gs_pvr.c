@@ -55,6 +55,9 @@
 #include "third_party/file_dctex.h"
 #include "pvr_ta.h"
 #include "gs_pvr_ext.h"
+#include "pvr_hash.h"
+#include "pvrtex.h"
+#include "../dma/dc_dma.h"
 
 #define UPL_MAX 192
 #define VIEW_MAX 384
@@ -147,12 +150,15 @@ static uint32_t serial_ctr = 1;
 static uint32_t frame_prims;
 
 /* ---------------- textures ---------------- */
-typedef struct { uint8_t *raw; uint32_t bytes; uint32_t dbp, seq; uint16_t rrw, rrh; uint8_t psm, used, consumed; } upl_t;
+/* raw: copy of the upload bytes (GS_PVR_DEV_CONVERT builds only); id: pvr_hash of the completed transfer; r0/nr: its
+ * records in the attached pack (r0 < 0: none) */
+typedef struct { uint8_t *raw; uint32_t bytes; uint32_t dbp, seq; uint16_t rrw, rrh; uint8_t psm, used, consumed, done; uint64_t id; int32_t r0; uint32_t nr; } upl_t;
 typedef struct {
     int16_t upl; uint16_t px, py, w, h; uint8_t psm, tw, th, state, alpha, pal, baked, pinned;
     uint32_t tbp0, fmt, bytes, last_used, fail_frame;
     uint32_t cbp, csa, cpsm, cseq;           /* baked CLUT identity */
     pvr_ptr_t vram; const dc_tex *dt; uint32_t blocks;
+    int32_t toff; uint32_t rec1;             /* texture address = vram + toff (VQ small codebook); pack record + 1 */
 } view_t;
 static upl_t upl[UPL_MAX];
 static view_t views[VIEW_MAX];
@@ -184,7 +190,7 @@ static uint32_t tex_evict(uint32_t need) {
         for (int k = 0; k < nviews; k++) {
             view_t *v = &views[k];
             if (!v->vram || v->dt || v->pinned || v->state != 1 || v->last_used > r) continue;
-            if (v->upl < 0 || !upl[v->upl].raw) continue;           /* raw gone: cannot be re-created */
+            if (v->upl < 0 || (!v->rec1 && !upl[v->upl].raw)) continue;   /* not re-creatable */
             if (!best || v->last_used < best->last_used) best = v;
         }
         if (!best) break;
@@ -206,8 +212,43 @@ static pvr_ptr_t vram_alloc(uint32_t bytes, int is_tex) {
     return p;
 }
 
-/* current IMAGE transfer */
-static struct { int u; uint32_t got, total; } xfer = { -1, 0, 0 };
+/* ---------------- build-time texture pack (pvrtex.h) ---------------- */
+static struct { const pvtx_rec_t *rec; uint32_t n; const uint8_t *data; } pk;
+gs_pvr_tex_stats_t gs_pvr_tex_stats;
+#define TS gs_pvr_tex_stats
+static int32_t pk_find(uint64_t h, uint32_t usize, uint32_t *nr) {   /* first record of key (h, usize), -1 if none */
+    uint32_t hhi = (uint32_t)(h >> 32), hlo = (uint32_t)h, lo = 0, hi = pk.n, k = 0;
+    while (lo < hi) {
+        uint32_t m = (lo + hi) >> 1; const pvtx_rec_t *r = &pk.rec[m];
+        if (r->hhi < hhi || (r->hhi == hhi && (r->hlo < hlo || (r->hlo == hlo && r->usize < usize)))) lo = m + 1; else hi = m;
+    }
+    while (lo + k < pk.n && pk.rec[lo + k].hhi == hhi && pk.rec[lo + k].hlo == hlo && pk.rec[lo + k].usize == usize) k++;
+    *nr = k;
+    return k ? (int32_t)lo : -1;
+}
+int gs_pvr_attach_pack(const void *pack, uint32_t bytes) {
+    const pvtx_hdr_t *h = (const pvtx_hdr_t *)pack;
+    if (!pack || ((uintptr_t)pack & 31) || bytes < sizeof *h || h->magic != PVTX_MAGIC || h->version != PVTX_VERSION ||
+        h->rec_off + (uint64_t)h->nrec * sizeof(pvtx_rec_t) > bytes || (uint64_t)h->data_off + h->data_size > bytes || (h->data_off & 31)) {
+        printf("PVRTEX: invalid pack (%u bytes)\n", (unsigned)bytes); return -1;
+    }
+    pk.rec = (const pvtx_rec_t *)((const uint8_t *)pack + h->rec_off); pk.n = h->nrec; pk.data = (const uint8_t *)pack + h->data_off;
+    printf("PVRTEX: pack %u records (tex %u, clut %u), data %u bytes\n", (unsigned)h->nrec, (unsigned)h->ntex, (unsigned)h->nclut, (unsigned)h->data_size);
+    return 0;
+}
+/* An upload used as texture / CLUT without a matching record: a build-coverage bug. Logged once per identity. */
+static void tex_miss(const upl_t *U, const char *what, unsigned psm, unsigned w, unsigned h) {
+    static uint32_t seen[128]; static unsigned ns;
+    uint32_t k = (uint32_t)U->id ^ (uint32_t)(U->id >> 32) * 31u ^ (psm << 24) ^ (w << 12) ^ h ^ (uint32_t)what[0] << 20;
+    TS.miss++;
+    for (unsigned i = 0; i < 128 && i < ns; i++) if (seen[i] == k) return;
+    seen[ns++ & 127] = k;
+    printf("PVRTEX MISS %s id=%08lx%08lx size=%u dbp=%04x dpsm=%02x rr=%ux%u view psm=%02x %ux%u\n", what,
+           (unsigned long)(U->id >> 32), (unsigned long)(uint32_t)U->id, (unsigned)U->bytes, (unsigned)U->dbp, U->psm, U->rrw, U->rrh, psm, w, h);
+}
+
+/* current IMAGE transfer: identified by a streaming hash as it arrives (no copy of the bytes) */
+static struct { int u; uint32_t got, total; pvr_hash_t hs; } xfer = { -1, 0, 0, { 0, 0, 0, 0, { 0 } } };
 static void tgt_invalidate_range(uint32_t b0, uint32_t b1);
 
 static void xfer_begin(void) {
@@ -219,7 +260,7 @@ static void xfer_begin(void) {
     if (((gs.trxpos >> 32) & 0x7FF) || ((gs.trxpos >> 48) & 0x7FF)) warn_once(2, "IMAGE DSAX/DSAY != 0 ignored");
     uint32_t bytes = ((uint64_t)rrw * rrh * bpp + 7) / 8;
     S.uploads++; S.upl_bytes += bytes;
-    if (!rrw || !rrh || bytes > RAW_MAX) { warn_once(3, "IMAGE upload too large (>1 MiB) not stored"); return; }
+    if (!rrw || !rrh) return;
     int slot = -1;
     uint32_t n1 = dbp + (bytes + 255) / 256;
     for (int i = 0; i < UPL_MAX; i++) {   /* replace same base, free overlapped older uploads */
@@ -231,25 +272,48 @@ static void xfer_begin(void) {
         if (views[k].dt && views[k].tbp0 < n1 && dbp < views[k].tbp0 + views[k].blocks) view_free(&views[k]);
     tgt_invalidate_range(dbp, n1);
     if (slot < 0) { warn_once(4, "upload table full"); return; }
-    uint8_t *raw = malloc((bytes + 15) & ~15u);
-    if (!raw) { warn_once(5, "out of memory for upload"); return; }
-    upl[slot] = (upl_t){ raw, bytes, dbp, ++upl_seq, rrw, rrh, dpsm, 1, 0 };
+    uint8_t *raw = NULL;
+#ifdef GS_PVR_DEV_CONVERT
+    if (bytes <= RAW_MAX && !(raw = malloc((bytes + 15) & ~15u))) warn_once(5, "out of memory for upload copy");
+#endif
+    memset(&upl[slot], 0, sizeof upl[slot]);
+    upl[slot].raw = raw; upl[slot].bytes = bytes; upl[slot].dbp = dbp; upl[slot].seq = ++upl_seq;
+    upl[slot].rrw = rrw; upl[slot].rrh = rrh; upl[slot].psm = dpsm; upl[slot].used = 1; upl[slot].r0 = -1;
     xfer.u = slot; xfer.got = 0; xfer.total = bytes;
+    pvr_hash_init(&xfer.hs, bytes);
 }
 static void xfer_feed(const void *p, uint32_t n) {
     if (xfer.u < 0) return;
     if (n > xfer.total - xfer.got) n = xfer.total - xfer.got;
-    memcpy(upl[xfer.u].raw + xfer.got, p, n);
+    upl_t *U = &upl[xfer.u];
+    uint64_t t0 = timer_ns_gettime64();
+    pvr_hash_update(&xfer.hs, p, n);
+    if (U->raw) memcpy(U->raw + xfer.got, p, n);
     xfer.got += n;
-    if (xfer.got >= xfer.total) { xfer.u = -1; dirty = 1; }   /* CLUT / texture content changed */
+    if (xfer.got >= xfer.total) {           /* complete: identity -> pack records */
+        U->id = pvr_hash_final(&xfer.hs); U->done = 1;
+        U->r0 = pk.n ? pk_find(U->id, U->bytes, &U->nr) : -1;
+        TS.xfers++; TS.xfer_bytes += U->bytes;
+        xfer.u = -1; dirty = 1;              /* CLUT / texture content changed */
+    }
+    TS.hash_ns += timer_ns_gettime64() - t0;
 }
 
-/* ---------------- CLUT read / palette banks ---------------- */
-/* CLUT as ARGB8888 (alpha expanded: PS2 0x80 -> 255). Returns upload index or -1. */
+/* ---------------- CLUT / palette banks ---------------- */
+static int clut_upl(uint32_t cbp, uint32_t cpsm) {   /* complete CLUT-sized upload at CBP with a PSM matching CPSM */
+    for (int i = 0; i < UPL_MAX; i++)
+        if (upl[i].used && upl[i].done && upl[i].dbp == cbp && (cpsm == 0 ? upl[i].psm == 0 : upl[i].psm == 2 || upl[i].psm == 10) && upl[i].rrw * upl[i].rrh <= 256) return i;
+    return -1;
+}
+static const pvtx_rec_t *rec_clut(const upl_t *U) {
+    for (uint32_t k = 0; U->r0 >= 0 && k < U->nr; k++) if (pk.rec[U->r0 + k].kind == PVTX_CLUT) return &pk.rec[U->r0 + k];
+    return NULL;
+}
+#ifdef GS_PVR_DEV_CONVERT
+/* Runtime CLUT conversion (development fallback / verification only): ARGB8888, PS2 alpha 0x80 -> 255. */
 static int clut_read(uint32_t cbp, uint32_t csa, uint32_t cpsm, unsigned ncol, uint32_t *out) {
-    int ui = -1;
-    for (int i = 0; i < UPL_MAX; i++) if (upl[i].used && upl[i].raw && upl[i].dbp == cbp && (cpsm == 0 ? upl[i].psm == 0 : upl[i].psm == 2 || upl[i].psm == 10) && upl[i].rrw * upl[i].rrh <= 256) { ui = i; break; }
-    if (ui < 0) { warn_once(6, "CLUT upload not found for TEX0 (CBP)"); return -1; }
+    int ui = clut_upl(cbp, cpsm);
+    if (ui < 0 || !upl[ui].raw) { warn_once(6, "CLUT upload not found for TEX0 (CBP)"); return -1; }
     const upl_t *U = &upl[ui];
     unsigned cnt = U->rrw * U->rrh;
     for (unsigned i = 0; i < ncol; i++) {
@@ -264,17 +328,31 @@ static int clut_read(uint32_t cbp, uint32_t csa, uint32_t cpsm, unsigned ncol, u
     }
     return ui;
 }
+#endif
 
-static struct { uint32_t cbp, csa, cpsm, ncol, seq; uint8_t valid; } pb[64];   /* indexed by first 16-entry unit */
+/* Palette RAM: 64 units of 16 entries (a 256-entry CLUT takes 16 aligned units). Units hold CLUT records keyed by
+ * record identity (identical CLUTs at different CBPs or re-uploaded share a unit) + CSA + size. A unit is rewritten
+ * once no frame in flight uses it; failing that, one not used by the frame being built (counted: pal_steal). */
+static struct { int32_t id; uint32_t csa, ncol; uint8_t valid; } pb[64];       /* indexed by first unit */
 static uint32_t unit_last[64];                                                  /* frame stamp of last use */
 static int pal_bind(uint32_t cbp, uint32_t csa, uint32_t cpsm, unsigned ncol) {
     int nunit = ncol == 256 ? 16 : 1;
-    int ui = -1;
-    for (int i = 0; i < UPL_MAX; i++) if (upl[i].used && upl[i].raw && upl[i].dbp == cbp && upl[i].rrw * upl[i].rrh <= 256) { ui = i; break; }
+    int ui = clut_upl(cbp, cpsm);
     if (ui < 0) { warn_once(6, "CLUT upload not found for TEX0 (CBP)"); return -2; }
-    uint32_t seq = upl[ui].seq;
+    const upl_t *U = &upl[ui];
+    const pvtx_rec_t *C = rec_clut(U);
+    int32_t id;
+    if (C) id = (int32_t)(C - pk.rec);
+    else {
+        tex_miss(U, "clut", cpsm, U->rrw, U->rrh); TS.miss_clut++;
+#ifdef GS_PVR_DEV_CONVERT
+        id = -2 - (int32_t)(U->seq & 0x3FFFFFFF);
+#else
+        return -2;
+#endif
+    }
     for (int u = 0; u < 64; u++)
-        if (pb[u].valid && pb[u].cbp == cbp && pb[u].csa == csa && pb[u].cpsm == cpsm && pb[u].ncol == ncol && pb[u].seq == seq) {
+        if (pb[u].valid && pb[u].id == id && pb[u].csa == csa && pb[u].ncol == ncol) {
             for (int k = 0; k < nunit; k++) unit_last[u + k] = frame_no;
             S.pal_hit++;
             return u;
@@ -286,22 +364,43 @@ static int pal_bind(uint32_t cbp, uint32_t csa, uint32_t cpsm, unsigned ncol) {
         int u = nunit == 16 ? c : 63 - c;
         uint32_t newest = 0;
         for (int k = 0; k < nunit; k++) if (unit_last[u + k] > newest) newest = unit_last[u + k];
-        if (newest > r) continue;                     /* in use by a frame not yet rendered (or this frame) */
+        if (newest >= frame_no) continue;             /* used by the frame being built */
         if (newest < best_age) { best_age = newest; best = u; if (!newest) break; }
     }
-    if (best < 0) return -1;
-    uint32_t col[256];
-    if (clut_read(cbp, csa, cpsm, ncol, col) < 0) return -2;
+    if (best < 0) { TS.pal_full++; return -1; }
+    if (best_age > r) TS.pal_steal++;
+    if (C) {
+        const uint32_t *t = (const uint32_t *)(pk.data + C->off);
+        uint32_t cnt = C->fmt, base = cnt >= 256 ? csa * 16 : 0;
+#ifdef GS_PVR_VERIFY
+        uint32_t chk[256];
+        if (U->raw && clut_read(cbp, csa, cpsm, ncol, chk) >= 0) {
+            int bad = 0;
+            for (unsigned i = 0; i < ncol; i++) bad |= chk[i] != (base + i < cnt ? t[base + i] : 0);
+            if (bad) { TS.verify_bad++; printf("PVRTEX VERIFY clut mismatch cbp=%04x csa=%u\n", (unsigned)cbp, (unsigned)csa); } else TS.verify_ok++;
+        }
+#endif
+        for (unsigned i = 0; i < ncol; i++) pvr_set_pal_entry(best * 16 + i, base + i < cnt ? t[base + i] : 0);
+        TS.clut_hit++;
+    }
+#ifdef GS_PVR_DEV_CONVERT
+    else {
+        uint32_t col[256];
+        if (clut_read(cbp, csa, cpsm, ncol, col) < 0) return -2;
+        for (unsigned i = 0; i < ncol; i++) pvr_set_pal_entry(best * 16 + i, col[i]);
+    }
+#endif
     for (int u = 0; u < 64; u++)                       /* entries overlapping the chosen units become invalid */
         if (pb[u].valid) { int n = pb[u].ncol == 256 ? 16 : 1; if (u < best + nunit && best < u + n) pb[u].valid = 0; }
-    for (unsigned i = 0; i < ncol; i++) pvr_set_pal_entry(best * 16 + i, col[i]);
-    pb[best].cbp = cbp; pb[best].csa = csa; pb[best].cpsm = cpsm; pb[best].ncol = ncol; pb[best].seq = seq; pb[best].valid = 1;
+    pb[best].id = id; pb[best].csa = csa; pb[best].ncol = ncol; pb[best].valid = 1;
     for (int k = 0; k < nunit; k++) unit_last[best + k] = frame_no;
     S.pal_new++;
     return best;
 }
 
-/* ---------------- texture conversion ---------------- */
+/* ---------------- runtime texture conversion (development fallback / verification only) ----------------
+ * Release builds bind build-time records only (view_from_rec); an upload without a record is a PVRTEX MISS. */
+#ifdef GS_PVR_DEV_CONVERT
 static inline uint32_t spread(uint32_t x) {
     x = (x | (x << 8)) & 0x00FF00FF; x = (x | (x << 4)) & 0x0F0F0F0F;
     x = (x | (x << 2)) & 0x33333333; x = (x | (x << 1)) & 0x55555555; return x;
@@ -357,32 +456,32 @@ static inline uint32_t rgba_to_argb(uint32_t c) {   /* GS RGBA bytes (A 0..0x80)
     return (a << 24) | ((c & 255) << 16) | (((c >> 8) & 255) << 8) | ((c >> 16) & 255);
 }
 
-/* Convert a view's upload to PVR VRAM. Returns 0 on success. */
-static int view_convert(view_t *V) {
+/* Convert a view's upload into a twiddled PVR buffer (memalign; *pbytes, *pfmt). NULL on failure. */
+static uint16_t *view_conv_buf(view_t *V, uint32_t *pbytes, uint32_t *pfmt) {
     upl_t *Uo = &upl[V->upl], Ul = *Uo, *U = &Ul;   /* local copy: stride remap must not stick */
     uint64_t t0 = timer_ns_gettime64();
     unsigned w = V->w, h = V->h, mn = w < h ? w : h, mask = mn - 1, sh = (unsigned)__builtin_ctz(mn);
     static uint32_t xt[1024];   /* per-column twiddle offset (mn is a power of two: no divisions per texel) */
-    if (w < 8 || h < 8 || w > 1024 || h > 1024) { warn_once(8, "texture size outside PVR range (8..1024)"); return -1; }
+    if (w < 8 || h < 8 || w > 1024 || h > 1024) { warn_once(8, "texture size outside PVR range (8..1024)"); return NULL; }
     int tex_psm = V->psm, up_psm = U->psm;
     int pal = tex_psm == 0x13 ? 8 : tex_psm == 0x14 ? 4 : 0, swz = 0;
     if (pal) {
         if (up_psm == tex_psm) swz = 0;
         else if (up_psm == 0 && ((pal == 8 && w >= 128 && h >= 64) || (pal == 4 && w >= 128 && h >= 128)) && U->bytes * 2 >= w * h * (pal == 8 ? 2 : 1)) swz = 1;
         else if (up_psm == 0) swz = 0;   /* small T8/T4 stored as CT32-sized raster: byte order is raster */
-        else { warn_once(9, "unsupported upload/TEX0 PSM combination"); return -1; }
+        else { warn_once(9, "unsupported upload/TEX0 PSM combination"); return NULL; }
         if (up_psm == 0 && !swz) { /* raw bytes in raster order, upload dims in pixels differ: remap stride */
             U->rrw = (uint16_t)(pal == 8 ? U->rrw * 4 : U->rrw * 8); }
     } else if (!(up_psm == 0 || up_psm == 1 || up_psm == 2 || up_psm == 10) || !(tex_psm == up_psm || (tex_psm == 2 && up_psm == 10) || (tex_psm == 10 && up_psm == 2))) {
-        warn_once(9, "unsupported upload/TEX0 PSM combination"); return -1;
+        warn_once(9, "unsupported upload/TEX0 PSM combination"); return NULL;
     }
     uint32_t clut[256];
-    if (pal && V->baked && clut_read(V->cbp, V->csa, V->cpsm, pal == 8 ? 256 : 16, clut) < 0) return -1;
+    if (pal && V->baked && clut_read(V->cbp, V->csa, V->cpsm, pal == 8 ? 256 : 16, clut) < 0) return NULL;
     int direct = !pal || V->baked;
     uint32_t bytes; uint16_t *tw;
     if (direct) bytes = w * h * 2; else if (pal == 8) bytes = w * h; else bytes = w * h / 2;
     tw = memalign(32, (bytes + 31) & ~31u);
-    if (!tw) return -1;
+    if (!tw) return NULL;
     uint32_t fmt = 0;
     if (direct) {
         unsigned kind = 0;   /* 0 opaque 565, 1 binary 1555, 2 graded 4444 */
@@ -433,15 +532,103 @@ static int view_convert(view_t *V) {
                                  (index_at(U, V, x + 1, y, 4, swz) << 8) | (index_at(U, V, x + 1, y + 1, 4, swz) << 12);
         }
     }
+    (void)Uo; (void)t0;
+    *pbytes = bytes; *pfmt = fmt; V->pal = direct ? 0 : pal;
+    return tw;
+}
+static int view_convert(view_t *V) {
+    uint64_t t0 = timer_ns_gettime64();
+    uint32_t bytes, fmt;
+    uint16_t *tw = view_conv_buf(V, &bytes, &fmt);
+    if (!tw) return -1;
     V->vram = vram_alloc(bytes, 1);
     if (!V->vram) { free(tw); S.vram_fail++; warn_once(10, "PVR VRAM exhausted for texture"); return -2; }
-    V->bytes = bytes;
+    V->bytes = bytes; V->toff = 0;
     pvr_txr_load(tw, V->vram, bytes);
     free(tw);
-    V->fmt = fmt; V->pal = direct ? 0 : pal;
+    V->fmt = fmt;
     S.conv++; S.conv_bytes += bytes; S.conv_ns += timer_ns_gettime64() - t0;
-    if (bytes * 4 > RAW_MAX / 2 && !pal) { free(Uo->raw); Uo->raw = NULL; Uo->consumed = 1; V->pinned = 1; }   /* big raster: drop raw after use */
     return 0;
+}
+#endif
+
+/* Bind a build-time record: native data straight from the pack into VRAM (DMA for >= 4 KiB, else store queues). */
+static int view_from_rec(view_t *V, const pvtx_rec_t *R) {
+    uint64_t t0 = timer_ns_gettime64();
+    const uint8_t *src = pk.data + R->off;
+    uint32_t bytes = (R->size + 31) & ~31u, pre = 0;
+    if (R->flags & PVTX_FL_VQ) pre = 2048 - (R->size - V->w * V->h / 4);   /* codebook entries below a small codebook */
+    V->vram = vram_alloc(bytes, 1);
+    if (!V->vram) { S.vram_fail++; warn_once(10, "PVR VRAM exhausted for texture"); return -2; }
+    V->bytes = bytes; V->toff = 0;
+    if (pre && ((uint32_t)(uintptr_t)V->vram & 0x7FFFFF) < pre) {   /* codebook base would fall below VRAM start */
+        pvr_mem_free(V->vram); vram_tex -= bytes;
+        V->vram = vram_alloc(bytes + pre, 1);
+        if (!V->vram) { S.vram_fail++; return -2; }
+        V->bytes = bytes + pre; V->toff = (int32_t)pre;
+    }
+    uint8_t *dst = (uint8_t *)V->vram + V->toff;
+    if (bytes >= 4096 && dc_dma_pvr(src, (uint32_t)(uintptr_t)dst, bytes, DC_DMA_VRAM64, 0, NULL, NULL)) TS.dma++;
+    else { pvr_txr_load(src, dst, bytes); TS.sq++; }
+    V->toff -= (int32_t)pre;
+    V->fmt = R->fmt; V->pal = (R->psm == 0x14 && !(R->flags & PVTX_FL_BAKED)) ? 4 : (R->psm == 0x13 && !(R->flags & PVTX_FL_BAKED)) ? 8 : 0;
+    V->alpha = (R->flags & PVTX_FL_KIND) != 0;
+    V->rec1 = (uint32_t)(R - pk.rec) + 1;
+    TS.tex_hit++; TS.upload_bytes += bytes; TS.upload_ns += timer_ns_gettime64() - t0;
+#ifdef GS_PVR_VERIFY
+    if (!(R->flags & PVTX_FL_VQ) && upl[V->upl].raw) {   /* record == runtime converter output (VQ is lossy: skipped) */
+        view_t T = *V; uint32_t cb, cf;
+        uint16_t *ref = view_conv_buf(&T, &cb, &cf);
+        if (ref) {
+            uint32_t mf = PVR_TXRFMT_VQ_ENABLE | (7u << 27);
+            if (cb != R->size || (cf & mf) != (R->fmt & mf) || memcmp(ref, src, cb)) {
+                TS.verify_bad++;
+                printf("PVRTEX VERIFY mismatch tbp0=%04x psm=%02x %ux%u bytes %u/%u fmt %08x/%08x\n", (unsigned)V->tbp0, V->psm, V->w, V->h,
+                       (unsigned)cb, (unsigned)R->size, (unsigned)cf, (unsigned)R->fmt);
+            } else TS.verify_ok++;
+            free(ref);
+        }
+    }
+#endif
+    return 0;
+}
+static int view_load(view_t *V) {
+    upl_t *U = &upl[V->upl];
+    const pvtx_rec_t *R = NULL;
+    if (!U->done) return -1;
+    if (U->r0 >= 0 && !V->px && !V->py) {
+        uint8_t twth = (uint8_t)(V->tw | (V->th << 4));
+        for (uint32_t k = 0; k < U->nr && !R; k++) {
+            const pvtx_rec_t *c = &pk.rec[U->r0 + k];
+            if (c->kind != PVTX_TEX || c->psm != V->psm || c->twth != twth) continue;
+            if (c->flags & PVTX_FL_BAKED) {   /* colour applied at build time: the bound CLUT must be the paired one */
+                if (!V->baked || V->csa) continue;
+                int ci = clut_upl(V->cbp, V->cpsm);
+                if (ci < 0 || (uint32_t)upl[ci].id != c->aux) continue;
+            } else if (V->baked) continue;
+            if (c->flags & PVTX_FL_BANDS) {   /* banded level: every extra band must be resident and the paired one */
+                uint32_t nb = (c->flags & PVTX_FL_BANDS) >> 4, step = (U->bytes + 255) / 256, ok = 1;
+                for (uint32_t b = 1; b <= nb && ok; b++) {
+                    int f = 0;
+                    for (int i = 0; i < UPL_MAX && !f; i++) {
+                        const upl_t *B = &upl[i];
+                        if (!B->used || !B->done || B->dbp != U->dbp + b * step || B->r0 < 0) continue;
+                        for (uint32_t q = 0; q < B->nr; q++) if (pk.rec[B->r0 + q].kind == PVTX_KNOWN && pk.rec[B->r0 + q].aux == c->hlo) f = 1;
+                    }
+                    ok = f;
+                }
+                if (!ok) continue;
+            }
+            R = c;
+        }
+    }
+    if (R) return view_from_rec(V, R);
+    if (U->r0 >= 0) TS.miss_view++;
+    tex_miss(U, U->r0 >= 0 ? "view" : "tex", V->psm, V->w, V->h);
+#ifdef GS_PVR_DEV_CONVERT
+    if (U->raw) return view_convert(V);
+#endif
+    return -1;
 }
 
 static view_t *view_find(uint32_t tbp0, unsigned psm, unsigned tw, unsigned th, int baked, uint32_t cbp, uint32_t csa, uint32_t cpsm, uint32_t cseq) {
@@ -478,7 +665,6 @@ static view_t *view_get(uint32_t tbp0, unsigned psm, unsigned tw, unsigned th, i
         ui = i; break;
     }
     if (ui < 0) return NULL;
-    if (!upl[ui].raw) { if (!v) warn_once(12, "upload raw already consumed by a previous view"); return NULL; }
     if (!v) {
         if (nviews < VIEW_MAX) v = &views[nviews++];
         else { for (int i = 0; i < nviews; i++) if (!views[i].dt && views[i].upl < 0) { v = &views[i]; break; } }
@@ -493,7 +679,7 @@ static view_t *view_get(uint32_t tbp0, unsigned psm, unsigned tw, unsigned th, i
         v->baked = baked; v->cbp = cbp; v->csa = csa; v->cpsm = cpsm; v->cseq = cseq;
     }
     v->last_used = frame_no;
-    int rc = view_convert(v);
+    int rc = view_load(v);
     if (rc == -2) { v->state = 3; v->fail_frame = frame_no; return NULL; }
     if (rc) { v->state = 2; return NULL; }
     v->state = 1;
@@ -806,26 +992,32 @@ static void build_state(void) {
             cur.va = (float)(1u << th) * TT->sy / TT->th; cur.vb = oy * TT->sy / TT->th;
             cur.ufac = 1.0f / (16.0f * (1u << tw)); cur.vfac = 1.0f / (16.0f * (1u << th));
         } else {
-            V = view_get(tbp0, psm, tw, th, 0, 0, 0, 0, 0);
+            unsigned cbp = (t0 >> 37) & 0x3FFF, cpsm = (t0 >> 51) & 15, csa = (t0 >> 56) & 31;
+            if ((psm == 0x13 || psm == 0x14) && ((t0 >> 55) & 1)) { warn_once(15, "CSM2 CLUT unsupported"); cur.ok = 0; return; }
+            if (psm == 0x13) {   /* T8: colour applied at build time with its paired CLUT (palette RAM: 4 banks of 256) */
+                int ci = clut_upl(cbp, cpsm);
+                V = ci < 0 ? NULL : view_get(tbp0, psm, tw, th, 1, cbp, csa, cpsm, upl[ci].seq);
+            } else V = view_get(tbp0, psm, tw, th, 0, 0, 0, 0, 0);
             if (!V) { S.no_tex++; cur.ok = 0; return; }
             if (V->pal) {
-                unsigned cbp = (t0 >> 37) & 0x3FFF, cpsm = (t0 >> 51) & 15, csa = (t0 >> 56) & 31;
-                if ((t0 >> 55) & 1) { warn_once(15, "CSM2 CLUT unsupported"); cur.ok = 0; return; }
                 unsigned ncol = V->pal == 8 ? 256 : 16;
                 int unit = pal_bind(cbp, csa, cpsm, ncol);
                 if (unit == -2) { cur.ok = 0; return; }
                 if (unit >= 0) {
                     V->alpha = 1;
                     V->fmt = (V->pal == 8 ? PVR_TXRFMT_PAL8BPP | PVR_TXRFMT_8BPP_PAL(unit / 16) : PVR_TXRFMT_PAL4BPP | PVR_TXRFMT_4BPP_PAL(unit));
-                } else {   /* palette RAM busy: CLUT applied at conversion (direct colour) */
-                    int ui = -1;
-                    for (int i = 0; i < UPL_MAX; i++) if (upl[i].used && upl[i].raw && upl[i].dbp == cbp && upl[i].rrw * upl[i].rrh <= 256) { ui = i; break; }
+                } else {
+#ifdef GS_PVR_DEV_CONVERT   /* palette RAM full: CLUT applied by the runtime converter (development only) */
+                    int ui = clut_upl(cbp, cpsm);
                     view_t *B = ui < 0 ? NULL : view_get(tbp0, psm, tw, th, 1, cbp, csa, cpsm, upl[ui].seq);
                     if (!B) { S.no_tex++; cur.ok = 0; return; }
                     V = B;
+#else
+                    S.no_tex++; cur.ok = 0; return;
+#endif
                 }
             }
-            tex_ptr = V->vram; tex_w = V->w; tex_h = V->h; tex_alpha = V->alpha;
+            tex_ptr = (uint8_t *)V->vram + V->toff; tex_w = V->w; tex_h = V->h; tex_alpha = V->alpha;
             tex_fmt = V->dt ? (PVR_TXRFMT_RGB565 | PVR_TXRFMT_TWIDDLED) : V->pal ? V->fmt : (V->fmt | PVR_TXRFMT_TWIDDLED);
             cur.ufac = 1.0f / (16.0f * V->w); cur.vfac = 1.0f / (16.0f * V->h);
         }
@@ -1347,18 +1539,28 @@ void dc_gs_pvr_report(void) {
     printf("GS-PVR: frames %u prims %u verts %u (fast %u, %u us) | entries op %u pt %u tr %u ovf %u | scenes %u (rtt %u, bgcopy %u) promoted %u zfit %u | "
            "drop off-target %u no-tex %u | upl %u (%u B) conv %u (%u B, %u us) baked %u hits %u pal new %u hit %u | "
            "VRAM tex %u (peak %u) rtt %u (peak %u) deferred %u evict %u (%u B) fail %u free %u | "
-           "frame: gif %u us, TA wait %u us submit %u us (%u B, %u xfers, %s), PVR render %u us\n",
+           "frame: gif %u us, TA wait %u us submit %u us (%u B, %u xfers, %s), PVR render %u us | "
+           "pvrtex xfers %u (%u B, hash %u us) tex %u clut %u miss %u (view %u clut %u) pal steal %u full %u dma %u sq %u (%u B, %u us) verify %u/%u bad\n",
            S.frames, S.prims, S.verts, S.fastv, U_(S.fast_ns / 1000), U_(gs_pvr_stats.entries[0]), U_(gs_pvr_stats.entries[1]), U_(gs_pvr_stats.entries[2]), U_(ta_ovf),
            S.scenes, S.rtt_scenes, S.bgcopy, S.promoted, S.zfit, S.off_target, S.no_tex,
            S.uploads, S.upl_bytes, S.conv, S.conv_bytes, U_(S.conv_ns / 1000), S.baked, S.hits, S.pal_new, S.pal_hit,
            U_(vram_tex), U_(vram_tex_peak), U_(vram_rtt), U_(vram_rtt_peak), U_(vram_zq), S.evict, S.evict_bytes, S.vram_fail, U_(pvr_mem_available()),
            U_(gs_pvr_stats.gif_ns / 1000), U_(ta_last.wait_ns / 1000), U_(ta_last.submit_ns / 1000),
-           U_(ta_last.bytes), U_(ta_last.xfers), ta_mode == TA_SUBMIT_DMA ? "dma" : "sq", U_(st.rnd_last_time / 1000));
+           U_(ta_last.bytes), U_(ta_last.xfers), ta_mode == TA_SUBMIT_DMA ? "dma" : "sq", U_(st.rnd_last_time / 1000),
+           U_(TS.xfers), U_(TS.xfer_bytes), U_(TS.hash_ns / 1000), U_(TS.tex_hit), U_(TS.clut_hit), U_(TS.miss), U_(TS.miss_view), U_(TS.miss_clut),
+           U_(TS.pal_steal), U_(TS.pal_full), U_(TS.dma), U_(TS.sq), U_(TS.upload_bytes), U_(TS.upload_ns / 1000), U_(TS.verify_ok), U_(TS.verify_bad));
 }
 
 static int scene_cmp_order(const void *a, const void *b) { return scn[*(const int *)a].order - scn[*(const int *)b].order; }
 
 void dc_gs_pvr_flip(void) {
+#ifdef DC_FPU_DETECT
+    {   /* game frame: re-arm FPU traps after a native fallback, per-site summary every 600 flips (src/fpu); same hook
+         * as src/platform/dc_gs_pvr.c */
+        extern void dc_fpu_ee_tick(void); extern void dc_fpu_ee_report(void); static unsigned nf;
+        dc_fpu_ee_tick(); if (++nf % 600 == 0) dc_fpu_ee_report();
+    }
+#endif
     strip_end();
     if (!frame_prims && !nscn) return;
     seg_close();

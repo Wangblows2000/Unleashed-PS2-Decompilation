@@ -12,6 +12,7 @@
 #include "dc_gs_pvr.h"
 #include "gs_pvr_ext.h"
 #include "pvr_ta.h"
+#include "pvrtex.h"
 #ifdef HAVE_SVR
 #include "svr_data.h"
 #endif
@@ -61,19 +62,7 @@ static uint64_t alpha(int a, int b, int c, int d, int fix) { return a | b << 2 |
 #define FBP_B 140
 #define ZBP 280
 #define FBP_OFF 432          /* offscreen 128x128 target: blocks 0x3600.. */
-#define T_CHECK 0x3800       /* CT32 64x64 */
-#define T_T8 0x3840          /* PSMT8 64x64 */
-#define C_T8 0x3850          /* CT32 16x16 CLUT */
-#define C_X(k) (0x3B00 + 4 * (k))
-#define T_EV(k) (0x3C00 + 0x40 * (k))   /* PVRTEST_PRESSURE: 64x64 CT32 copies for eviction */   /* PVRTEST_PALS: extra CLUT copies */
-#define T_T4 0x3860          /* PSMT4 64x64 */
-#define C_T4 0x3870          /* CT32 8x2 CLUT */
-#define T_ALPHA 0x3880       /* CT32 32x32 binary alpha */
-#define T_SVR0 0x3900
-#define C_SVR0 0x3980
-#define T_SVR1 0x3A00
-#define C_SVR1 0x3A80
-
+#define TT_UP(dbp, dbw, dpsm, w, h, data, bytes, is_clut, vpsm, vtw, vth, crel) upload(dbp, dbw, dpsm, w, h, data, bytes)
 static void upload(uint32_t dbp, uint32_t dbw, uint32_t dpsm, uint32_t w, uint32_t h, const void *data, uint32_t bytes) {
     ad_begin();
     ad(BITBLTBUF, ((uint64_t)dbp << 32) | ((uint64_t)dbw << 48) | ((uint64_t)dpsm << 56));
@@ -84,52 +73,8 @@ static void upload(uint32_t dbp, uint32_t dbw, uint32_t dpsm, uint32_t w, uint32
     memset(&pk[2 * pq], 0, nq * 16); memcpy(&pk[2 * pq], data, bytes); pq += nq;
     flush();
 }
-static uint32_t csm1(uint32_t i) { return (i & ~0x18u) | ((i & 8) << 1) | ((i & 0x10) >> 1); }
-
-static uint32_t tex_check[64 * 64], tex_alpha[32 * 32], clut8[256], clut4[16];
-static uint8_t tex_t8[64 * 64], tex_t4[64 * 32];
-static uint32_t hue(int i, int n) {   /* RGBA (R low), alpha 0x80 */
-    float h = 6.0f * i / n; int k = (int)h; float f = h - k; uint32_t q = (uint32_t)(255 * (1 - f)), t = (uint32_t)(255 * f), r, g, b;
-    switch (k % 6) { case 0: r = 255; g = t; b = 0; break; case 1: r = q; g = 255; b = 0; break; case 2: r = 0; g = 255; b = t; break;
-                     case 3: r = 0; g = q; b = 255; break; case 4: r = t; g = 0; b = 255; break; default: r = 255; g = 0; b = q; }
-    return r | g << 8 | b << 16 | 0x80u << 24;
-}
-static void upload_textures(void) {
-    for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++)
-        tex_check[y * 64 + x] = ((x / 8 + y / 8) & 1) ? 0x80FFFFFFu : 0x800060FFu;           /* white / orange */
-    upload(T_CHECK, 1, 0, 64, 64, tex_check, sizeof tex_check);
-#ifdef PVRTEST_PRESSURE
-    for (int k = 0; k < 6; k++) upload(T_EV(k), 1, 0, 64, 64, tex_check, sizeof tex_check);   /* same image, 6 addresses */
-#endif
-    for (int i = 0; i < 256; i++) clut8[csm1(i)] = hue(i, 256);
-    for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++) tex_t8[y * 64 + x] = (uint8_t)((x * 4 + y) & 255);
-    upload(T_T8, 1, 0x13, 64, 64, tex_t8, sizeof tex_t8);
-    upload(C_T8, 1, 0, 16, 16, clut8, sizeof clut8);
-#ifdef PVRTEST_PALS
-    for (int k = 0; k < 4; k++) upload(C_X(k), 1, 0, 16, 16, clut8, sizeof clut8);   /* same CLUT at 4 more addresses */
-#endif
-    for (int i = 0; i < 16; i++) clut4[i] = hue(i, 16);
-    for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x += 2) {
-        int a = ((x / 16) + 4 * (y / 16)) & 15, b = ((x + 1) / 16 + 4 * (y / 16)) & 15;
-        tex_t4[(y * 64 + x) / 2] = (uint8_t)(a | b << 4);
-    }
-    upload(T_T4, 1, 0x14, 64, 64, tex_t4, sizeof tex_t4);
-    upload(C_T4, 1, 0, 8, 2, clut4, sizeof clut4);
-    for (int y = 0; y < 32; y++) for (int x = 0; x < 32; x++) {
-        int dx = x - 16, dy = y - 16, in = dx * dx + dy * dy < 14 * 14;
-        tex_alpha[y * 32 + x] = in ? 0x8000FF00u : 0x00FF00FFu;                     /* green disc, magenta outside (alpha 0) */
-    }
-    upload(T_ALPHA, 1, 0, 32, 32, tex_alpha, sizeof tex_alpha);
-#ifdef HAVE_SVR
-    for (int i = 0; i < SVR_COUNT && i < 2; i++) {
-        const svr_tex_t *s = &svr_tex[i];
-        uint32_t tbp = i ? T_SVR1 : T_SVR0, cbp = i ? C_SVR1 : C_SVR0, bytes = s->w * s->h * s->bits / 8;
-        uint32_t cw = s->w / 2, ch = bytes / 4 / cw;                                /* swizzled index data as CT32 */
-        upload(tbp, cw / 64 ? cw / 64 : 1, 0, cw, ch, s->idx, bytes);
-        if (s->bits == 8) upload(cbp, 1, 0, 16, 16, s->pal, 1024); else upload(cbp, 1, 0, 8, 2, s->pal, 64);
-    }
-#endif
-}
+#include "testtex.h"
+static void upload_textures(void) { gen_textures(); }
 
 /* ---------------- display ---------------- */
 static uint64_t gspriv[0x400];
@@ -451,6 +396,10 @@ static void bench(int ntris, int mode, int frames) {
 int main(int argc, char **argv) {
     (void)argc; (void)argv;
     dc_gs_pvr_init();
+#ifdef PVRTEST_PACK   /* build-time texture pack of the test's transfers (tests/pvr/dump_xfers.c -> pvrtex.py) */
+    extern const uint8_t pvrtest_pack[], pvrtest_pack_end[];
+    if (gs_pvr_attach_pack(pvrtest_pack, (uint32_t)(pvrtest_pack_end - pvrtest_pack))) printf("PVRTEST: pack rejected\n");
+#endif
     pvr_set_bg_color(0.0f, 0.0f, 0.0f);
     display_init();
     upload_textures();
@@ -485,6 +434,14 @@ int main(int argc, char **argv) {
                    (unsigned)u.pal_units_used, zok, (double)za, (double)zb,
                    (unsigned)(st.rnd_last_time / 1000));
             dc_gs_pvr_report();
+            const gs_pvr_tex_stats_t *T = &gs_pvr_tex_stats;
+            printf("PVRTEST: pvrtex frame %d: xfers %u (%u B) hash %u ns/KiB | tex %u clut %u | native upload %u (%u B) %u us avg, dma %u sq %u | "
+                   "MISS %u (view %u clut %u) pal steal %u full %u | verify ok %u bad %u\n",
+                   frame, (unsigned)T->xfers, (unsigned)T->xfer_bytes, (unsigned)(T->xfer_bytes ? T->hash_ns * 1024 / T->xfer_bytes : 0),
+                   (unsigned)T->tex_hit, (unsigned)T->clut_hit, (unsigned)T->tex_hit, (unsigned)T->upload_bytes,
+                   (unsigned)(T->tex_hit ? T->upload_ns / T->tex_hit / 1000 : 0), (unsigned)T->dma, (unsigned)T->sq,
+                   (unsigned)T->miss, (unsigned)T->miss_view, (unsigned)T->miss_clut, (unsigned)T->pal_steal, (unsigned)T->pal_full,
+                   (unsigned)T->verify_ok, (unsigned)T->verify_bad);
         }
         if (frame == 61) printf("PVRTEST: scene ready\n");
     }

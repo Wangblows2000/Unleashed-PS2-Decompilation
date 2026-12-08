@@ -1,0 +1,445 @@
+#!/usr/bin/env python3
+"""Build-time PVR texture pack (PVRTEX.BIN): every GS IMAGE transfer the game can make for a texture asset, converted
+once into the PowerVR2-native form the runtime backend (src/pvr/gs_pvr.c) binds without any per-texel work.
+
+usage:
+  pvrtex.py svr   ASSETS_DIR OUT_DIR [--jobs N] [--limit N]   all unique .svr of the inventory -> OUT_DIR/PVRTEX.BIN
+                                                              + OUT_DIR/coverage.csv (per manifest row) + stats
+  pvrtex.py xfers LIST.bin OUT.bin [SVR ...]                  explicit transfer list (tests/pvr) [+ .svr files]
+
+Identity: a record is keyed by pvr_hash(transfer bytes) + byte count (src/pvr/pvr_hash.h, compiled for the host
+here, so both sides run one source). The original asset bytes are not modified: the game parses and uploads them
+as before; the backend hashes each completed IMAGE transfer and binds the record's native data instead.
+
+Transfers of an SVR (reproduced from the original upload builder func_00534AB0 / func_00538C00 and the PSM table
+at 0x817C20 of SLUS_218.46: {bpp, x shift, y shift, min w, min h} per PSM):
+  CLUT  (indexed): CT16 (pf 8) / CT32 (pf 9), 8x2 for 16 colours, 16x16 for 256.
+  level (per mip level, offsets rounded to 16): with w >= min_w and h >= min_h the level is uploaded as PSMCT32
+        (w >> xs, h >> ys) = data stored in GS memory order of its PSM ("swizzled"); else in its own PSM, w x h.
+        T8 128x64 (1,1), T4 128x128 (1,2), CT16 64x64 (0,1), CT32 2048 (never). Levels of >= 0x7FFF1 bytes are
+        sent in 2^k row bands (one transfer each): the first band carries the record, the others are covered.
+Native forms (bit-exact with the runtime converter they replace, which stays in gs_pvr.c only under
+GS_PVR_DEV_CONVERT, except VQ):
+  T4   -> PAL4 twiddled (indices unchanged) + CLUT record: ARGB8888 palette entries (CSM1 order resolved, alpha
+          0x80 -> 255); palette RAM units are shared by CLUT identity.
+  T8   -> colour baked with the CLUT the asset pairs it with (record aux = CLUT identity, checked at bind time):
+          VQ (PVR 2x2 vector quantisation, pvrtex small codebook) when its PSNR against the exact image is >= --vq-psnr
+          (default 35 dB) and it is smaller, else RGB565 / ARGB1555 / ARGB4444 by alpha content (exact).
+          Reason: 2870 of 2877 256-colour CLUTs are distinct and 682 AFS entries hold > 4 of them, while palette
+          RAM holds 4 banks of 256, so PAL8 would need runtime colour baking.
+  CT32 -> RGB565 / ARGB1555 / ARGB4444 by alpha content, CT16 -> ARGB1555 (also the CT16-in-CT32 GS memory order
+          of uploads >= 64x64, which the runtime converter never handled), CT24 -> RGB565.
+  Mip levels > 0 are covered without data (the backend samples level 0). Banded levels: the record (key = first band,
+  flags bits 4-5 = bands - 1) holds the whole level; the other bands are covered records whose aux = first band's
+  hash low word, which the backend checks before binding.
+"""
+import csv, ctypes, hashlib, os, struct, subprocess, sys
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '..'))
+import svr  # noqa: E402  (map8 / map4 swizzle maps, header parser)
+
+MAGIC, VERSION = 0x58545650, 1            # 'PVTX'
+K_TEX, K_CLUT, K_KNOWN = 1, 2, 3
+FL_BAKED, FL_VQ = 4, 8                    # record flags (bits 0-1: alpha kind 0 opaque / 1 binary / 2 graded; bits 4-5: bands - 1)
+F_VQ = 1 << 30
+PVRTEX_BIN = os.path.expanduser('~/src/pvrtex/pvrtex')
+VQ_PSNR = 35.0
+# KOS PVR_TXRFMT_* (dc/pvr.h)
+F_ARGB1555, F_RGB565, F_ARGB4444, F_PAL4, F_PAL8 = 0 << 27, 1 << 27, 2 << 27, 5 << 27, 6 << 27
+PSM_TABLE = {0x00: (32, 0, 0, 2048, 2048), 0x01: (24, 0, 0, 2048, 2048), 0x02: (16, 0, 1, 64, 64),
+             0x0A: (16, 0, 1, 64, 64), 0x13: (8, 1, 1, 128, 64), 0x14: (4, 1, 2, 128, 128)}
+SPLIT = 0x7FFF1
+
+# ---------------------------------------------------------------- hash (host build of src/pvr/pvr_hash.h)
+_lib = None
+def _hashlib(outdir):
+    global _lib
+    if _lib is None:
+        so = os.path.join(outdir, 'libpvrhash.so'); src = os.path.join(HERE, 'pvrhash.c')
+        hdr = os.path.join(HERE, '..', '..', '..', 'src', 'pvr', 'pvr_hash.h')
+        if not os.path.exists(so) or os.path.getmtime(so) < max(os.path.getmtime(src), os.path.getmtime(hdr)):
+            subprocess.check_call(['cc', '-O2', '-shared', '-fPIC', '-o', so + '.tmp', src]); os.replace(so + '.tmp', so)
+        _lib = ctypes.CDLL(so); _lib.pvr_hash_buf.restype = ctypes.c_uint64
+        _lib.pvr_hash_buf.argtypes = [ctypes.c_char_p, ctypes.c_uint32]
+    return _lib
+def phash(b): return _lib.pvr_hash_buf(bytes(b), len(b))
+
+# ---------------------------------------------------------------- layouts
+def spread(v):
+    v = v.astype(np.uint32)
+    v = (v | (v << 8)) & 0x00FF00FF; v = (v | (v << 4)) & 0x0F0F0F0F
+    v = (v | (v << 2)) & 0x33333333; return (v | (v << 1)) & 0x55555555
+
+def twid(w, h):
+    """PVR twiddled texel index of raster (x, y): square mn x mn blocks along the long side (as gs_pvr.c TWID)."""
+    mn = min(w, h); sh = mn.bit_length() - 1; m = mn - 1
+    y, x = np.mgrid[0:h, 0:w].astype(np.uint32)
+    return ((spread(y & m) | (spread(x & m) << 1)) + (((x >> sh) + (y >> sh)) << (2 * sh))).ravel()
+
+# GS local memory tables (PSMCT32 / PSMCT16 block and column order)
+BLK32 = np.array([[0, 1, 4, 5, 16, 17, 20, 21], [2, 3, 6, 7, 18, 19, 22, 23], [8, 9, 12, 13, 24, 25, 28, 29],
+                  [10, 11, 14, 15, 26, 27, 30, 31]])
+BLK16 = np.array([[0, 2, 8, 10], [1, 3, 9, 11], [4, 6, 12, 14], [5, 7, 13, 15], [16, 18, 24, 26], [17, 19, 25, 27],
+                  [20, 22, 28, 30], [21, 23, 29, 31]])
+COL32 = np.array([[0, 1, 4, 5, 8, 9, 12, 13], [2, 3, 6, 7, 10, 11, 14, 15], [16, 17, 20, 21, 24, 25, 28, 29],
+                  [18, 19, 22, 23, 26, 27, 30, 31], [32, 33, 36, 37, 40, 41, 44, 45], [34, 35, 38, 39, 42, 43, 46, 47],
+                  [48, 49, 52, 53, 56, 57, 60, 61], [50, 51, 54, 55, 58, 59, 62, 63]])
+COL16 = np.array([[0, 2, 8, 10, 16, 18, 24, 26, 1, 3, 9, 11, 17, 19, 25, 27],
+                  [4, 6, 12, 14, 20, 22, 28, 30, 5, 7, 13, 15, 21, 23, 29, 31],
+                  [32, 34, 40, 42, 48, 50, 56, 58, 33, 35, 41, 43, 49, 51, 57, 59],
+                  [36, 38, 44, 46, 52, 54, 60, 62, 37, 39, 45, 47, 53, 55, 61, 63],
+                  [64, 66, 72, 74, 80, 82, 88, 90, 65, 67, 73, 75, 81, 83, 89, 91],
+                  [68, 70, 76, 78, 84, 86, 92, 94, 69, 71, 77, 79, 85, 87, 93, 95],
+                  [96, 98, 104, 106, 112, 114, 120, 122, 97, 99, 105, 107, 113, 115, 121, 123],
+                  [100, 102, 108, 110, 116, 118, 124, 126, 101, 103, 109, 111, 117, 119, 125, 127]])
+
+def ct16_in_ct32(w, h):
+    """Raster CT16 texel (x, y) -> halfword index into data uploaded as PSMCT32 (w, h/2) with TBW = w/64."""
+    bw = max(w // 64, 1)
+    y, x = np.mgrid[0:h, 0:w]
+    a16 = ((y // 64) * bw + x // 64) * 4096 + BLK16[(y % 64) // 8, (x % 64) // 16] * 128 + COL16[y % 8, x % 16]
+    Y, X = np.mgrid[0:max(h // 2, 1), 0:w]                       # inverse of the CT32 upload address
+    a32 = ((Y // 32) * bw + X // 64) * 2048 + BLK32[(Y % 32) // 8, (X % 64) // 8] * 64 + COL32[Y % 8, X % 8]
+    inv = np.full(a32.max() + 1, -1, np.int64); inv[a32.ravel()] = (Y * w + X).ravel()
+    word = inv[(a16 >> 1).ravel()]
+    assert (word >= 0).all()
+    return word * 2 + (a16.ravel() & 1)
+
+# ---------------------------------------------------------------- conversion (mirrors gs_pvr.c view_convert / clut_read)
+def clut_entries(raw, dpsm, cnt):
+    """ARGB8888 palette table t: the runtime writes t[csa*16 + i] (cnt >= 256) or t[i] (cnt < 256) to palette RAM."""
+    if dpsm == 0:
+        c = np.frombuffer(raw[:cnt * 4], '<u4').astype(np.uint32)
+        r, g, b, a = c & 255, (c >> 8) & 255, (c >> 16) & 255, c >> 24
+        a = np.where(a >= 128, 255, a * 2)
+    else:
+        c = np.frombuffer(raw[:cnt * 2], '<u2').astype(np.uint32)
+        r, g, b = (c & 31) << 3, ((c >> 5) & 31) << 3, ((c >> 10) & 31) << 3
+        r, g, b = r | (r >> 5), g | (g >> 5), b | (b >> 5); a = np.where(c >> 15, 255, 0)
+    t = (a << 24) | (r << 16) | (g << 8) | b
+    if cnt >= 256:
+        j = np.arange(cnt); j = (j & ~0x18) | ((j & 8) << 1) | ((j & 0x10) >> 1); t = t[j]
+    return t.astype('<u4').tobytes()
+
+def pack16(kind, argb):
+    a, r, g, b = argb >> 24, (argb >> 16) & 255, (argb >> 8) & 255, argb & 255
+    if kind == 0: v = ((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3)
+    elif kind == 1: v = ((a >= 0x80).astype(np.uint32) << 15) | ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3)
+    else: v = ((a >> 4) << 12) | ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4)
+    return v.astype(np.uint16)
+
+def view_native(raw, dpsm, rrw, rrh, psm, w, h):
+    """(fmt, alpha_kind, native bytes) of TEX0 view (psm, w, h) at offset 0 of an upload, or (None, reason, None)."""
+    if not (8 <= w <= 1024 and 8 <= h <= 1024): return None, 'size outside PVR range', None
+    nb = len(raw); a8 = np.frombuffer(raw, np.uint8); tw = twid(w, h)
+    pal = 8 if psm == 0x13 else 4 if psm == 0x14 else 0
+    if pal:
+        swz = False
+        if dpsm == psm: sw = rrw
+        elif dpsm == 0 and ((pal == 8 and w >= 128 and h >= 64) or (pal == 4 and w >= 128 and h >= 128)) \
+                and nb * 2 >= w * h * (2 if pal == 8 else 1): swz = True
+        elif dpsm == 0: sw = rrw * (4 if pal == 8 else 8)
+        else: return None, 'unsupported upload/TEX0 PSM', None
+        if swz:
+            if pal == 8: idx = a8[svr.map8(w, h) % nb]
+            else:
+                n = svr.map4(w, h); idx = (a8[(n >> 1) % nb] >> ((n & 1) * 4)) & 15
+        else:
+            y = np.minimum(np.arange(h), rrh - 1); x = np.minimum(np.arange(w), sw - 1)
+            i = (y[:, None] * sw + x[None, :]).ravel()
+            idx = a8[i] if pal == 8 else (a8[i >> 1] >> ((i & 1) * 4)) & 15
+        out = np.zeros(w * h, np.uint8); out[tw] = idx
+        if pal == 8: return F_PAL8, 0, out.tobytes()
+        return F_PAL4, 0, (out[0::2] | (out[1::2] << 4)).astype(np.uint8).tobytes()
+    if psm in (2, 0x0A) and dpsm == 0 and w >= 64 and h >= 64:      # CT16 stored as CT32 (GS memory order)
+        hw = np.frombuffer(raw, '<u2'); c = hw[ct16_in_ct32(w, h) % len(hw)].astype(np.uint32)
+        v = ((c >> 15) << 15) | ((c & 31) << 10) | (((c >> 5) & 31) << 5) | ((c >> 10) & 31)
+        out = np.zeros(w * h, np.uint16); out[tw] = v; return F_ARGB1555, 1, out.tobytes()
+    if not (dpsm == psm or (psm in (2, 0x0A) and dpsm in (2, 0x0A))) or dpsm not in (0, 1, 2, 0x0A):
+        return None, 'unsupported upload/TEX0 PSM', None
+    y = np.minimum(np.arange(h), rrh - 1); x = np.minimum(np.arange(w), rrw - 1)
+    i = (y[:, None] * rrw + x[None, :]).ravel()
+    if dpsm == 0:
+        c = np.frombuffer(raw[:rrw * rrh * 4], '<u4').astype(np.uint32)[i]
+        al = c >> 24
+        kind = 0 if (al >= 0x80).all() else 2 if ((al > 0) & (al < 0x80)).any() else 1
+        a = np.where(al >= 0x80, 255, al * 2)
+        argb = (a << 24) | ((c & 255) << 16) | (((c >> 8) & 255) << 8) | ((c >> 16) & 255)
+        v = pack16(kind, argb)
+    elif dpsm == 1:
+        p = a8[:rrw * rrh * 3].reshape(-1, 3).astype(np.uint32)[i]; kind = 0
+        v = pack16(0, (255 << 24) | (p[:, 0] << 16) | (p[:, 1] << 8) | p[:, 2])
+    else:
+        c = np.frombuffer(raw[:rrw * rrh * 2], '<u2').astype(np.uint32)[i]; kind = 1
+        v = ((c >> 15) << 15) | ((c & 31) << 10) | (((c >> 5) & 31) << 5) | ((c >> 10) & 31)
+    out = np.zeros(w * h, np.uint16); out[tw] = v
+    return (F_RGB565, F_ARGB1555, F_ARGB4444)[kind], kind, out.tobytes()
+
+def t8_indices(raw, dpsm, rrw, rrh, w, h):
+    fmt, _, nat = view_native(raw, dpsm, rrw, rrh, 0x13, w, h)
+    if fmt is None: return None
+    return np.frombuffer(nat, np.uint8)[twid(w, h)]           # raster order
+
+def vq_encode(argb, w, h, cache):
+    """pvrtex VQ (small codebook) of an ARGB8888 raster -> (fmt, cb_bytes + index bytes, psnr) or None."""
+    from PIL import Image
+    import tempfile
+    rgba = np.stack([(argb >> 16) & 255, (argb >> 8) & 255, argb & 255, argb >> 24], -1).astype(np.uint8).reshape(h, w, 4)
+    key = hashlib.sha1(rgba.tobytes() + struct.pack('<II', w, h)).hexdigest()
+    dt = os.path.join(cache, key + '.dt')
+    if not os.path.exists(dt):
+        with tempfile.TemporaryDirectory() as t:
+            png = os.path.join(t, 'i.png'); Image.fromarray(rgba, 'RGBA').save(png)
+            r = subprocess.run([PVRTEX_BIN, '-i', png, '-o', dt + '.tmp.dt', '-f', 'AUTO', '-c', 'small'], capture_output=True)
+            if r.returncode or not os.path.exists(dt + '.tmp.dt'): return None
+            os.replace(dt + '.tmp.dt', dt)
+    d = open(dt, 'rb').read()
+    hs, cbn, ptype = 32 * (d[9] + 1), d[10] + 1, struct.unpack_from('<I', d, 16)[0]
+    if not (ptype >> 30) & 1 or struct.unpack_from('<HH', d, 12) != (w, h): return None
+    pfmt = (ptype >> 27) & 7
+    data = d[hs:hs + cbn * 8 + w * h // 4]
+    cb = np.frombuffer(data[:cbn * 8], '<u2').reshape(cbn, 4)
+    ind = np.frombuffer(data[cbn * 8:], np.uint8).astype(np.int64) - (256 - cbn)
+    y, x = np.mgrid[0:h, 0:w]; bt = twid(w // 2, h // 2).reshape(h // 2, w // 2)
+    v = cb[ind[bt[y // 2, x // 2]], (x & 1) * 2 + (y & 1)].astype(np.int64).ravel()
+    if pfmt == 1: q = [((v >> 11) & 31) * 255 // 31, ((v >> 5) & 63) * 255 // 63, (v & 31) * 255 // 31, np.full_like(v, 255)]
+    elif pfmt == 0: q = [((v >> 10) & 31) * 255 // 31, ((v >> 5) & 31) * 255 // 31, (v & 31) * 255 // 31, (v >> 15) * 255]
+    elif pfmt == 2: q = [((v >> 8) & 15) * 17, ((v >> 4) & 15) * 17, (v & 15) * 17, (v >> 12) * 17]
+    else: return None
+    ref = rgba.reshape(-1, 4).astype(np.float64)
+    mse = ((ref - np.stack(q, -1)) ** 2).mean()
+    return (pfmt << 27) | F_VQ, data, 10 * np.log10(255.0 ** 2 / max(mse, 1e-9)), cbn * 8
+
+def t8_baked(raw, dpsm, rrw, rrh, w, h, clut_raw, clut_dpsm, vq_cache, vq_psnr):
+    """(fmt, flags, data, note) of a T8 view with its CLUT applied at build time."""
+    idx = t8_indices(raw, dpsm, rrw, rrh, w, h)
+    if idx is None: return None, 0, None, 'unsupported upload/TEX0 PSM'
+    pal = np.frombuffer(clut_entries(clut_raw, clut_dpsm, 256), '<u4').astype(np.uint32)
+    argb = pal[idx]
+    al = argb >> 24
+    kind = 0 if (al == 255).all() else 2 if ((al > 0) & (al < 255)).any() else 1
+    out = np.zeros(w * h, np.uint16); out[twid(w, h)] = pack16(kind, argb)
+    exact = out.tobytes()
+    if vq_cache and w * h >= 64 * 64:
+        r = vq_encode(argb, w, h, vq_cache)
+        if r and r[2] >= vq_psnr and len(r[1]) < len(exact):
+            return r[0], FL_BAKED | FL_VQ | (0 if r[0] >> 27 & 7 == 1 else 1 if r[0] >> 27 & 7 == 0 else 2), r[1], 'vq %.1f dB' % r[2]
+        note = 'vq %.1f dB rejected' % r[2] if r else 'vq failed'
+    else: note = ''
+    return (F_RGB565, F_ARGB1555, F_ARGB4444)[kind], FL_BAKED | kind, exact, note
+
+# ---------------------------------------------------------------- transfers of one SVR
+def svr_transfers(b):
+    """[(role, bytes, dpsm, rrw, rrh, view)] in upload order; view = (psm, tw, th) for level 0, else None."""
+    pf, df, w, h, o, ln = svr.header(b)
+    end = o - 8 + ln
+    bits = 4 if df in (0x66, 0x67, 0x68, 0x69) else 8 if df in (0x6A, 0x6B, 0x6C, 0x6D) else 0
+    if not bits and df not in (0x60, 0x61): raise ValueError('data format 0x%x not handled' % df)
+    if pf not in (8, 9): raise ValueError('pixel format %d not handled' % pf)
+    psm = 0x14 if bits == 4 else 0x13 if bits == 8 else 0 if pf == 9 else 2
+    out, off = [], o
+    if bits:
+        n = 16 if bits == 4 else 256; psz = n * (4 if pf == 9 else 2)
+        out.append(('clut', b[off:off + psz], 0 if pf == 9 else 2, 8 if n == 16 else 16, 2 if n == 16 else 16, None))
+        off += psz
+    bpp, xs, ys, mw, mh = PSM_TABLE[psm]
+    mips = df in (0x61, 0x67, 0x69, 0x6B, 0x6D)
+    lw, lh, lev = w, h, 0
+    while lw and lh:
+        lb = lw * lh * bpp // 8
+        if off + lb > end: break
+        if lw < mw or lh < mh: up, uw, uh, ubpp = psm, lw, lh, bpp
+        else: up, uw, uh, ubpp = 0, lw >> xs, lh >> ys, 32
+        nch = 1
+        if lb >= SPLIT:
+            k = 1
+            while (lb >> k) >= SPLIT: k += 1
+            nch = 1 << k
+        rows = uh // nch; cb = uw * rows * ubpp // 8
+        for c in range(nch):
+            view = (psm, lw.bit_length() - 1, lh.bit_length() - 1) if lev == 0 and c == 0 else None
+            out.append(('level%d' % lev if nch == 1 else 'level%d.%d/%d' % (lev, c, nch), b[off + c * cb:off + (c + 1) * cb],
+                        up, uw, rows, view))
+        off += (lb + 15) & ~15; lev += 1
+        if not mips: break
+        lw >>= 1; lh >>= 1
+    return out
+
+# ---------------------------------------------------------------- pack
+class Pack:
+    """Records in memory, native data streamed to a side file (deduplicated by content, 32-byte aligned)."""
+    def __init__(self, tmp):
+        self.recs, self.blobs, self.size, self.tmp = [], {}, 0, tmp
+        self.f = open(tmp, 'wb')
+    def blob(self, b):
+        k = hashlib.sha1(b).digest()
+        if k not in self.blobs:
+            self.blobs[k] = self.size; pad = (-len(b)) & 31
+            self.f.write(b); self.f.write(b'\0' * pad); self.size += len(b) + pad
+        return self.blobs[k]
+    def add(self, h, usize, kind, psm=0, tw=0, th=0, flags=0, fmt=0, data=b'', aux=0):
+        off = self.blob(data) if data else 0
+        r = (h >> 32, h & 0xFFFFFFFF, usize, kind, psm, tw | (th << 4), flags, fmt, off, len(data), aux)
+        self.recs.append(r)
+    def write(self, path):
+        import shutil
+        self.f.close()
+        recs = sorted(set(self.recs))
+        hdr_sz, rec_sz = 32, 32 * len(recs)
+        data_off = (hdr_sz + rec_sz + 31) & ~31
+        ntex = sum(1 for r in recs if r[3] == K_TEX); nclut = sum(1 for r in recs if r[3] == K_CLUT)
+        with open(path + '.tmp', 'wb') as f:
+            f.write(struct.pack('<8I', MAGIC, VERSION, len(recs), hdr_sz, data_off, self.size, ntex, nclut))
+            for r in recs: f.write(struct.pack('<3I4B4I', *r))
+            f.write(b'\0' * (data_off - hdr_sz - rec_sz))
+            with open(self.tmp, 'rb') as d: shutil.copyfileobj(d, f, 1 << 20)
+        os.replace(path + '.tmp', path); os.remove(self.tmp)
+        return len(recs), ntex, nclut, data_off + self.size
+
+def convert_transfers(xf, vq_cache=None, vq_psnr=VQ_PSNR):
+    """[(role, bytes, dpsm, rrw, rrh, view[, clut transfer index])] -> records
+    (h, usize, kind, psm, tw, th, flags, fmt, data, aux) + notes. A T8 view is baked with the CLUT given by index
+    (default: the last CLUT transfer before it, the SVR pairing)."""
+    recs, notes, first, last_clut = [], [], None, None
+    for n, t in enumerate(xf):
+        role, raw, dpsm, rrw, rrh, view = t[:6]
+        h = phash(raw)
+        if role == 'clut':
+            last_clut = n
+            recs.append((h, len(raw), K_CLUT, dpsm, 0, 0, 0, rrw * rrh, clut_entries(raw, dpsm, rrw * rrh), 0))
+        elif view:
+            psm, tw, th = view
+            w, hh = 1 << tw, 1 << th
+            nch = int(role.split('/')[1]) if '/' in role else 1
+            flags, aux = 0, 0
+            if psm == 0x13:
+                ci = t[6] if len(t) > 6 and t[6] is not None else last_clut
+                if ci is None: fmt, nat, note = None, None, 'T8 without CLUT'
+                else:
+                    c = xf[ci]
+                    fmt, flags, nat, note = t8_baked(raw, dpsm, rrw, rrh, w, hh, c[1], c[2], vq_cache, vq_psnr)
+                    aux = phash(c[1]) & 0xFFFFFFFF
+            else:
+                full, frows = raw, rrh
+                if nch > 1:   # banded level: the bands are consecutive in GS memory; the record holds the whole level
+                    full = b''.join(x[1] for x in xf[n:n + nch]); frows = rrh * nch
+                fmt, kind, nat = view_native(full, dpsm, rrw, frows, psm, w, hh)
+                note = kind if fmt is None else ''
+                flags = kind if fmt is not None else 0
+            if fmt is None: notes.append('%s: %s' % (role, note)); recs.append((h, len(raw), K_KNOWN, psm, tw, th, 0, 0, b'', 0xFFFFFFFF))
+            else: recs.append((h, len(raw), K_TEX, psm, tw, th, flags | (nch - 1) << 4, fmt, nat, aux))
+            first = h
+        else:
+            recs.append((h, len(raw), K_KNOWN, dpsm, 0, 0, 0, 0, b'', (first or 0) & 0xFFFFFFFF))
+    return recs, notes
+
+def _svr_job(args):
+    sha, path, outdir, vq_psnr = args
+    _hashlib(outdir)
+    try:
+        b = open(path, 'rb').read()
+        recs, notes = convert_transfers(svr_transfers(b), os.path.join(outdir, 'vq') if vq_psnr else None, vq_psnr)
+        return sha, recs, notes, ''
+    except Exception as e:
+        return sha, [], [], repr(e)
+
+def svr_index(assets, outdir):
+    """{extracted_path: sha1} for every manifest svr_texture row (cached, keyed on the manifest identity)."""
+    man = os.path.join(assets, 'manifest.csv'); st = os.stat(man)
+    key = 'manifest %d %d' % (st.st_size, st.st_mtime_ns); cache = os.path.join(outdir, 'svr_sha1.tsv')
+    if os.path.exists(cache):
+        with open(cache) as f:
+            if f.readline().rstrip('\n') == key: return dict(l.rstrip('\n').split('\t') for l in f)
+    m = {}
+    for r in csv.DictReader(open(man)):
+        if r['format'] == 'svr_texture' and r['extracted_path'] not in m:
+            m[r['extracted_path']] = hashlib.sha1(open(os.path.join(assets, r['extracted_path']), 'rb').read()).hexdigest()
+    with open(cache + '.tmp', 'w') as g:
+        g.write(key + '\n'); g.writelines('%s\t%s\n' % kv for kv in m.items())
+    os.replace(cache + '.tmp', cache)
+    return m
+
+def cmd_svr(a):
+    from multiprocessing import Pool
+    assets, outdir = a[0], a[1]
+    jobs = int(a[a.index('--jobs') + 1]) if '--jobs' in a else 2
+    limit = int(a[a.index('--limit') + 1]) if '--limit' in a else 0
+    vq_psnr = float(a[a.index('--vq-psnr') + 1]) if '--vq-psnr' in a else VQ_PSNR   # 0: no VQ
+    os.makedirs(os.path.join(outdir, 'vq'), exist_ok=True); _hashlib(outdir)
+    idx = svr_index(assets, outdir)
+    uniq = {}
+    for p, s in sorted(idx.items()): uniq.setdefault(s, os.path.join(assets, p))
+    work = sorted(uniq.items())[:limit or None]
+    pk, res = Pack(os.path.join(outdir, 'PVRTEX.data.tmp')), {}
+    tot = {'tex': 0, 'clut': 0, 'known': 0, 'vram': 0, 'svr_bytes': 0, 'vq': 0, 'baked16': 0, 'pal4': 0, 'direct': 0}
+    with Pool(jobs) as pool:
+        for i, (sha, recs, notes, err) in enumerate(pool.imap_unordered(_svr_job, [(s, p, outdir, vq_psnr) for s, p in work], chunksize=16)):
+            res[sha] = ([r[:8] for r in recs], notes, err)     # data not kept in memory
+            for h, us, kind, psm, tw, th, flags, fmt, data, aux in recs:
+                pk.add(h, us, kind, psm, tw, th, flags, fmt, data, aux)
+                if kind == K_TEX:
+                    tot['tex'] += 1; tot['vram'] += len(data)
+                    tot['vq' if flags & FL_VQ else 'baked16' if flags & FL_BAKED else 'pal4' if psm == 0x14 else 'direct'] += 1
+                elif kind == K_CLUT: tot['clut'] += 1
+                else: tot['known'] += 1
+            tot['svr_bytes'] += os.path.getsize(uniq[sha])
+            if i % 1000 == 0: print('pvrtex: %d/%d' % (i, len(work)), flush=True)
+    n, ntex, nclut, size = pk.write(os.path.join(outdir, 'PVRTEX.BIN'))
+    # coverage per manifest row
+    st = {'converted': 0, 'partial': 0, 'failed': 0, 'not_built': 0}
+    with open(os.path.join(outdir, 'coverage.csv'), 'w', newline='') as g:
+        w = csv.writer(g); w.writerow(['afs_index', 'original_path', 'sha1', 'status', 'records', 'note'])
+        for r in csv.DictReader(open(os.path.join(assets, 'manifest.csv'))):
+            if r['format'] != 'svr_texture': continue
+            sha = idx[r['extracted_path']]
+            if sha not in res: s, nrec, note = 'not_built', 0, ''
+            else:
+                recs, notes, err = res[sha]
+                s = 'failed' if err or not any(x[2] == K_TEX for x in recs) else 'partial' if notes else 'converted'
+                nrec, note = len(recs), err or '; '.join(notes)
+            st[s] += 1; w.writerow([r['afs_index'], r['original_path'], sha, s, nrec, note])
+    uni = {'converted': 0, 'partial': 0, 'failed': 0}
+    for recs, notes, err in res.values():
+        uni['failed' if err or not any(x[2] == K_TEX for x in recs) else 'partial' if notes else 'converted'] += 1
+    lines = ['unique svr %d (%d bytes); manifest rows %d' % (len(work), tot['svr_bytes'], sum(st.values())),
+             'unique: ' + ' '.join('%s %d' % kv for kv in uni.items()),
+             'rows: ' + ' '.join('%s %d' % kv for kv in st.items()),
+             'records %d (tex %d, clut %d, covered-only %d); pack %d bytes (data %d, deduped); native tex VRAM sum %d' %
+             (n, ntex, nclut, n - ntex - nclut, size, pk.size, tot['vram']),
+             'tex records: T8 vq %d, T8 baked 16-bit %d, T4 pal4 %d, direct 16-bit %d (vq psnr >= %.1f dB)' %
+             (tot['vq'], tot['baked16'], tot['pal4'], tot['direct'], vq_psnr)]
+    open(os.path.join(outdir, 'stats.txt'), 'w').write('\n'.join(lines) + '\n')
+    print('\n'.join('pvrtex: ' + l for l in lines))
+
+def cmd_xfers(a):
+    """LIST.bin: repeated {u32 magic 'XFER', u32 dpsm, rrw, rrh, nbytes, nviews, (psm, tw, th, clut) * nviews,
+    is_clut; data padded to 4}; clut = index of the CLUT transfer in the list (T8 views) or -1. Optional .svr paths
+    add their transfers."""
+    lst, out = a[0], a[1]
+    _hashlib(os.path.dirname(os.path.abspath(out)))
+    b = open(lst, 'rb').read(); o = 0; items = []
+    while o < len(b):
+        mg, dpsm, rrw, rrh, nb, nv = struct.unpack_from('<6I', b, o); o += 24
+        assert mg == 0x52454658, 'bad transfer list'
+        views = [struct.unpack_from('<3Ii', b, o + 16 * k) for k in range(nv)]; o += 16 * nv
+        is_clut = struct.unpack_from('<I', b, o)[0]; o += 4
+        items.append((dpsm, rrw, rrh, b[o:o + nb], views, is_clut)); o += (nb + 3) & ~3
+    xf, cpos = [], {}
+    for i, (dpsm, rrw, rrh, raw, views, is_clut) in enumerate(items):   # CLUTs first: views refer to them by position
+        if is_clut: cpos[i] = len(xf); xf.append(('clut', raw, dpsm, rrw, rrh, None))
+    for i, (dpsm, rrw, rrh, raw, views, is_clut) in enumerate(items):
+        for v in views: xf.append(('level0', raw, dpsm, rrw, rrh, v[:3], cpos[v[3]] if v[3] >= 0 else None))
+        if not views and not is_clut: xf.append(('data', raw, dpsm, rrw, rrh, None))
+    for p in a[2:]: xf += svr_transfers(open(p, 'rb').read())
+    vq = os.path.join(os.path.dirname(os.path.abspath(out)), 'vq'); os.makedirs(vq, exist_ok=True)
+    pk = Pack(out + '.data.tmp'); recs, notes = convert_transfers(xf, vq)
+    for r in recs: pk.add(*r)
+    n, ntex, nclut, size = pk.write(out)
+    print('pvrtex: %s: %d records (tex %d, clut %d), %d bytes%s' % (out, n, ntex, nclut, size,
+          ''.join('\n  note: ' + x for x in notes)))
+
+if __name__ == '__main__':
+    if len(sys.argv) < 2 or sys.argv[1] not in ('svr', 'xfers'): sys.exit(__doc__)
+    (cmd_svr if sys.argv[1] == 'svr' else cmd_xfers)(sys.argv[2:])

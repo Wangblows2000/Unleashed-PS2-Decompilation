@@ -1,21 +1,37 @@
---- a/ports/dreamcast/Makefile
-+++ b/ports/dreamcast/Makefile
-@@ -4,7 +4,9 @@
+--- a/ports/dreamcast/Makefile	2026-12-08 01:50:54.119478764 +0000
++++ b/ports/dreamcast/Makefile	2026-12-08 01:50:54.151479516 +0000
+@@ -4,7 +4,10 @@
  DIAG   ?= 0
  # WATCH=0xADDR (dev): UBC operand-write watch on one longword, logs pc/pr/value (src/platform/dc_mips_rt.c)
  WATCH  ?=
 -SRCS    = $(filter-out $(if $(filter 1,$(DIAG)),,src/platform/dc_diag_cd.c),$(wildcard src/*.c src/platform/*.c))
-+# GS->PVR backend v2 (src/pvr, docs/PVR.md) replaces src/platform/dc_gs_pvr.c (same API, dc_gs_pvr.h)
++# GS->PVR backend v2 (src/pvr, docs/PVR.md) replaces src/platform/dc_gs_pvr.c (same API, dc_gs_pvr.h); it uses the
++# shared DMA queue of src/dma (drop src/dma/dc_dma.c here if src/dma/*.c is already in SRCS).
 +SRCS    = $(filter-out src/platform/dc_gs_pvr.c $(if $(filter 1,$(DIAG)),,src/platform/dc_diag_cd.c),$(wildcard src/*.c src/platform/*.c)) \
-+          src/pvr/gs_pvr.c src/pvr/pvr_ta.c
++          src/pvr/gs_pvr.c src/pvr/pvr_ta.c src/dma/dc_dma.c
+ SRCS   += $(if $(FPUDETECT),src/fpu/dc_fpu_ee.c)   # dev: EE float-semantics trap detector (docs/ABI_AUDIT.md)
  OBJS    = $(patsubst src/%.c,build/obj/%.o,$(SRCS))
- KOS_CFLAGS += -Isrc -Wall $(if $(filter 1,$(DIAG)),-DDC_DIAG=1) $(if $(WATCH),-DDC_WATCH_ADDR=$(WATCH)u) $(if $(DBGRING),-DDC_DBGRING) $(if $(SQCHECK),-DDC_SQCHECK) $(if $(WDDUMP),-DDC_WD_DUMP=$(WDDUMP)u) $(if $(PAD),-DDC_PAD -DDC_PAD_STR='"$(PAD)"')
- 
-@@ -16,6 +18,7 @@
+ KOS_CFLAGS += -Isrc -Wall $(if $(filter 1,$(DIAG)),-DDC_DIAG=1) $(if $(WATCH),-DDC_WATCH_ADDR=$(WATCH)u) $(if $(DBGRING),-DDC_DBGRING) $(if $(SQCHECK),-DDC_SQCHECK) $(if $(WDDUMP),-DDC_WD_DUMP=$(WDDUMP)u) $(if $(PAD),-DDC_PAD -DDC_PAD_STR='"$(PAD)"') $(if $(FPUDETECT),-DDC_FPU_DETECT)
+@@ -17,6 +20,12 @@
  
  all: $(TARGET)
  
-+build/obj/pvr/%.o: KOS_CFLAGS += -Isrc/pvr -Isrc/platform
++# PVRTEX=0 (default until the game attaches a build-time texture pack, docs/PVR.md "Build-time textures"): the
++# development converter stays compiled in and textures without a pack record are converted at runtime (logged as
++# PVRTEX MISS). PVRTEX=1: release backend, no runtime texture conversion.
++PVRTEX ?= 0
++build/obj/pvr/%.o: KOS_CFLAGS += -Isrc/pvr -Isrc/platform $(if $(filter 1,$(PVRTEX)),,-DGS_PVR_DEV_CONVERT)
++
  build/obj/%.o: src/%.c build/config.stamp
  	@mkdir -p $(dir $@)
  	kos-cc $(KOS_CFLAGS) -MMD -c $< -o $@
+@@ -105,6 +114,9 @@
+ 	$(PY) $(A)/tools/convert_textures.py $(A) --jobs 2 && touch $@
+ # AFS_FLAGS: --jobs N parallel entry compression (output identical for any N; entries cached in converted/afs_cache)
+ AFS_FLAGS ?= --jobs 2 --encoder 7z --dedupe
++# Build-time PVR textures: every SVR transfer -> native PVR record (assets/tools/pvrtex, docs/PVR.md)
++$(ST)/pvrtex: $(ST)/extract $(A)/tools/pvrtex/pvrtex.py $(A)/tools/pvrtex/pvrhash.c src/pvr/pvr_hash.h $(A)/tools/svr.py
++	$(PY) $(A)/tools/pvrtex/pvrtex.py svr $(A) build/pvrtex --jobs 2 && touch $@
+ $(ST)/afs: $(ST)/textures $(A)/tools/build_dc_afs.py
+ 	@mkdir -p $(DISC)
+ 	$(PY) $(A)/tools/build_dc_afs.py $(A) $(DISC)/ONEPS2.AFS $(AFS_FLAGS) && touch $@

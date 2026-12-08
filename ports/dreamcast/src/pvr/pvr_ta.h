@@ -7,8 +7,9 @@
  * set of arena ranges per list. ta_scene() opens the scene, sends each list's ranges to the TA and closes it.
  *
  * Submission modes (ta_mode):
- *  TA_SUBMIT_DMA (default): SH-4 DMAC ch2 -> TA FIFO (pvr_dma_load_ta) straight from the arena. CPU cost is the
- *                           cache write-back of the arena + DMA setup; the transfer runs on the bus.
+ *  TA_SUBMIT_DMA (default): ranges >= TA_DMA_MIN (4 KiB) by SH-4 DMAC ch2 -> TA FIFO through the shared queue of
+ *                           src/dma (dc_dma_pvr DC_DMA_TA) straight from the arena; smaller ranges by store queues.
+ *                           CPU cost: cache write-back of the arena + DMA setup; the transfer runs on the bus.
  *  TA_SUBMIT_SQ           : store-queue copy (pvr_prim = sq_fast_cpy), the previous dc_gs_pvr.c behaviour. */
 #include <stdint.h>
 #include <kos.h>
@@ -59,7 +60,8 @@ static inline int ta_put32(int l, const uint32_t *src) {
 
 typedef struct {
     uint64_t wait_ns, submit_ns, scene_ns;   /* last frame: pvr_wait_ready, list submission, whole ta_scene calls */
-    uint32_t bytes, xfers, scenes;           /* last frame */
+    uint64_t dmawait_ns;                     /* last frame: waits for queued TA DMA before CPU writes to the TA */
+    uint32_t bytes, xfers, scenes, dma_xfers; /* last frame */
 } ta_frame_stats_t;
 extern ta_frame_stats_t ta_last, ta_cur;
 

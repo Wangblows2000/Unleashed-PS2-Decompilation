@@ -7,14 +7,16 @@ Accelerator by one DMA per list range. The PVR2 does all rasterising, texturing,
 | File | Role |
 |---|---|
 | `src/pvr/gs_pvr.c` | GIF parser, GS state, vertex fast path, render targets and scenes, texture/CLUT cache, VRAM accounting, depth fit |
-| `src/pvr/pvr_ta.[ch]` | per-list TA arenas (OP/PT/TR), scene submission by DMA (`pvr_dma_load_ta`) or store queues, timing stats |
+| `src/pvr/pvr_ta.[ch]` | per-list TA arenas (OP/PT/TR), scene submission by the shared DMA queue (`src/dma`, ranges >= 4 KiB) or store queues, timing stats |
+| `src/pvr/pvrtex.h`, `pvr_hash.h` | build-time texture pack format + transfer identity hash (shared with the host converter) |
+| `assets/tools/pvrtex/` | build-time converter `pvrtex.py` (+ `pvrhash.c`, host build of `pvr_hash.h`) |
 | `src/pvr/gs_pvr_ext.h` | extra interface: per-frame stats, `gs_pvr_set_tex_budget`, `gs_pvr_vram_usage`, `gs_pvr_zfit` |
 | `src/pvr/integration.patch` | main Makefile change (lead applies) |
-| `tests/pvr/` | standalone test ELF (synthetic GIF packets + 2 original SVR textures), `check.py` pixel probes |
+| `tests/pvr/` | standalone test ELFs (synthetic GIF packets + 2 original SVR textures, `testtex.h`), `dump_xfers.c` (host: transfer list for the test pack), `check.py` pixel probes |
 
 ## Build, run, verify
 ```
-. ./env.sh && tools/memguard.sh 1200 make -C tests/pvr -j2      # build-pvr/pvrtest.elf, build-pvr/pvrtest_pressure.elf
+. ./env.sh && tools/memguard.sh 1200 make -C tests/pvr -j2      # build-pvr/pvrtest{,_pressure,_dev,_conv}.elf
 OUT=build-pvr/run_pvrtest WALL=90 TMO=150 tools/run_flycast.sh build-pvr/pvrtest.elf 450 'PVRTEST: never'
 python3 tests/pvr/check.py build-pvr/run_pvrtest/last.png       # 12 probes, exit 1 on failure
 ```
@@ -24,19 +26,61 @@ identical. `HAVE_SVR` embeds `ui_bootmsg.svr` (T8) and `ui_caution_txt.svr` (T4)
 `build-pvr/svr_data.h`, with reference PNGs `build-pvr/ref_svr*.png`. The header is game data and stays in git-ignored
 `build-pvr/`.
 
+## Build-time textures (no runtime conversion)
+User directive 2026-12-08: no runtime texture conversion. `assets/tools/pvrtex/pvrtex.py` converts every texture
+transfer of the inventory once, at build time, into the PVR-native form; the backend only identifies and binds it.
+- Identity: `pvr_hash` (`src/pvr/pvr_hash.h`, two multiplicative lanes + additive lane, streaming) of the bytes of one
+  GS IMAGE transfer + byte count. The backend hashes each transfer as its pieces arrive (no copy of the bytes) and
+  looks the key up in the attached pack (binary search over sorted 32-byte records). The host converter compiles the
+  same header (`pvrhash.c`, ctypes), so both sides use one source. Original asset bytes are not modified.
+- Transfers per SVR are reproduced from the game's upload builder (func_00534AB0 / func_00538C00, PSM table at
+  0x817C20 of SLUS_218.46: {bpp, x shift, y shift, min w, min h}): CLUT 8x2 / 16x16; each level as PSMCT32
+  (w >> xs, h >> ys) in GS memory order when w >= min w and h >= min h (T8 128x64, T4 128x128, CT16 64x64), else in
+  its own PSM; levels >= 0x7FFF1 bytes go in 2^k row bands.
+- Native forms (records bit-exact with the runtime converter, checked by `pvrtest_dev.elf`, except VQ):
+
+  | Source | Native record | Why |
+  |---|---|---|
+  | T4 + CLUT | PAL4 twiddled + CLUT record (ARGB8888 table, CSM1 resolved) | lossless, 4 bpp; palette units keyed by CLUT identity, so identical CLUTs share a unit |
+  | T8 + CLUT | colour baked with the paired CLUT (record aux = CLUT hash, checked at bind): VQ (pvrtex small codebook) if PSNR >= 35 dB and smaller, else 565/1555/4444 by alpha | 2870 of 2877 256-colour CLUTs are distinct and 682 AFS entries hold > 4 of them, but palette RAM has 4 banks of 256: PAL8 would need runtime baking |
+  | CT32 | 565 / 1555 / 4444 by alpha content | as the runtime path |
+  | CT16 | ARGB1555, including the CT16-in-CT32 GS memory order of uploads >= 64x64 (GS block/column tables) | the runtime converter never handled that case |
+  | mip levels > 0, extra bands | covered without data (not a miss) | the backend samples level 0 |
+- Runtime (`gs_pvr.c`): `gs_pvr_attach_pack(pack, bytes)` (RAM-resident, 32-byte aligned). A view whose upload has
+  a matching TEX record is uploaded straight from the pack: `dc_dma_pvr(..., DC_DMA_VRAM64)` for >= 4 KiB, store
+  queues below; `ta_scene` waits for the last PVR DMA ticket before `pvr_scene_finish`. VQ small codebooks: texture
+  address = data - (2048 - codebook bytes). An upload used as texture or CLUT without a record prints
+  `PVRTEX MISS <tex|view|clut> id=<hash> size dbp dpsm rr view` once per identity and counts in
+  `gs_pvr_tex_stats.miss`. Release builds have no converter and no copies of upload bytes; `-DGS_PVR_DEV_CONVERT`
+  keeps the old converter as a development fallback for misses (and the palette-full bake); `-DGS_PVR_VERIFY`
+  compares every record with it.
+- Palette RAM: units reused once no frame in flight uses them; failing that, a unit not used by the frame being built
+  (counted `pal_steal`: the in-flight frame may show it); none: the primitive is dropped (`pal_full`, release).
+- Test pack: `dump_xfers` (host) writes the test's transfers, `pvrtex.py xfers` converts them, the ELF embeds the pack.
+  Inventory pack: `pvrtex.py svr ASSETS OUT --jobs 2` -> `OUT/PVRTEX.BIN`, `coverage.csv` (per manifest row:
+  converted / partial / failed + note), `stats.txt`; VQ results cached in `OUT/vq/` (incremental reruns).
+
 ## Integration (lead)
 1. `git apply ports/dreamcast/src/pvr/integration.patch`. It drops `src/platform/dc_gs_pvr.c` from `SRCS` and adds
    `src/pvr/gs_pvr.c` and `src/pvr/pvr_ta.c` with `-Isrc/pvr -Isrc/platform`. Verified: the patch applies, and both
    files compile warning-free with the game's `KOS_CFLAGS`.
 2. No caller changes. `dc_platform.c` (`dc_gs_pvr_init`) and `dc_ps2hw.c` (`dc_gs_gif_stream`, `dc_gs_pvr_priv_write`,
-   `dc_gs_pvr_flip`, `dc_gs_pvr_bind_dt`) use the unchanged API. `dc_gs_pvr.c` has not changed since 2026-12-06, so
-   there is nothing to merge.
+   `dc_gs_pvr_flip`, `dc_gs_pvr_bind_dt`) use the unchanged API. `dc_gs_pvr.c` changed once since 2026-12-06 (uncommitted `DC_FPU_DETECT`
+   flip hook); `gs_pvr.c` carries the same hook.
 3. Init also calls `pvr_set_zclip(0)`. `pvr_init` parameters are unchanged (PT list on, autosort off).
 4. RAM: the default arenas are OP 12288 + PT 2048 + TR 4096 entries of 32 B = 576 KiB bss.
    - Totals: new code 55 KiB text + 632 KiB bss; old `dc_gs_pvr.o` 21 KiB text + 248 KiB bss.
    - For the 16 MiB budget, override with `-DTA_OP_ENTRIES=6144 -DTA_PT_ENTRIES=1024 -DTA_TR_ENTRIES=2048` (288 KiB).
    - On arena overflow, primitives are dropped (counted as `ovf`), never corrupted.
-5. Diagnostics: `dc_gs_pvr_report()` prints one line every 300 frames. `-DGS_PVR_PROFILE` adds fast-path timing.
+5. Diagnostics: `dc_gs_pvr_report()` prints one line every 120 frames (now with the pvrtex counters).
+   `-DGS_PVR_PROFILE` adds fast-path timing.
+6. The patch also adds `src/dma/dc_dma.c` (TA and texture DMA go through its queue; drop it from the patch line if
+   `src/dma/*.c` is already in `SRCS`), the `$(ST)/pvrtex` asset stage, and `PVRTEX ?= 0`: until the game attaches a
+   pack, the pvr objects build with `-DGS_PVR_DEV_CONVERT` (runtime fallback, every texture logged as a MISS).
+   `PVRTEX=1` is the release backend (no converter: 50.7 KiB text vs 56.6 KiB with it).
+7. Pack residency in the game (open): the whole-inventory pack is far larger than RAM (see measurements). Planned:
+   per-AFS-entry sidecar packs attached by the platform loader when the game reads that entry (needs multi-pack
+   attach/detach in `gs_pvr.c` and a hook in the platform file layer).
 
 ## Hardware ledger
 | PS2 operation | Replacement | DC hardware | Status | Differences | Evidence |
@@ -49,8 +93,8 @@ identical. `HAVE_SVR` embeds `ui_bootmsg.svr` (T8) and `ui_caution_txt.svr` (T4)
 | Render targets (FRAME != display) | scene per target; sampling a target seals its scene and renders it to texture first (ping-pong buffers, background copy of earlier content) | PVR render-to-texture | done | RGB565 output only (alpha of 32-bit targets lost) | cell (1,2) two passes |
 | Framebuffer-sourced textures | display-sized targets render to a shared 1024x512 capture texture (scaled 640x480) | PVR RTT | done | one capture pool: two different screen-sized targets sampled in one frame conflict | cell (2,2) = copy of (0,0), mean diff < 12 |
 | GS Z (ZTST GEQUAL/GREATER/ALWAYS) | STQ prims: z = Q; non-STQ: z from a per-frame fit Zgs = a + b*Q | ISP depth (1/w float) | done | needs >= 5% Q spread among depth-tested STQ prims; before the fit: Z * 2^-zbits + 1e-6 | cell (3,1) boundary at x = 560; fit a=1000 b=8e6 recovered exactly |
-| GS textures CT32/CT24/CT16, T8/T4 + CLUT | converted once per upload (twiddled), cached by (TBP, PSM, size); CLUT in palette RAM | TSP twiddled 565/1555/4444, PAL8/PAL4 | done | ARGB8888 palette (halves bilinear fill for paletted textures) | cells (1,0), (3,0), (0,1), (0,2) vs ref PNGs |
-| CLUT bank management | 64 units of 16; PAL8 from bank 0 up, PAL4 from unit 63 down; reuse only after the frames using a unit retired; none free: CLUT baked into a direct-colour texture | palette RAM | done | baked textures cost 2 B/texel VRAM | pressure run: baked 4, still 12/12 |
+| GS textures CT32/CT24/CT16, T8/T4 + CLUT | build-time records (assets/tools/pvrtex) keyed by the transfer hash, bound by DMA from the pack; T4 PAL4, T8 baked VQ/16-bit, CT32 565/1555/4444, CT16 1555 | TSP twiddled 565/1555/4444, VQ, PAL4; DMAC ch2 VRAM64 | done (test); game pack residency open | T8 VQ lossy (PSNR >= 35 dB); T8 that fail VQ cost 2 B/texel; ARGB8888 palette | dev ELF: 73/73 records bit-exact vs runtime converter; cells (1,0), (3,0), (0,1), (0,2) |
+| CLUT bank management | 64 units of 16 keyed by CLUT record identity (shared across CBPs/re-uploads); reuse after retirement, else steal a unit unused by the current frame (counted), else drop (counted) | palette RAM | done | stolen unit may show in an in-flight frame; T8 never uses palette RAM | pressure run: 0 steals, 0 full, 12/12 |
 | GS memory (4 MiB) | texture VRAM budget + LRU eviction of re-creatable views whose frames retired; frees deferred until retirement | 8 MiB VRAM | done | budget is soft: textures still used by unretired frames are kept | pressure run: 252 evictions, 12/12 |
 | ALPHA blend | Cs/Cd/0 x As/Ad/FIX -> PVR src/dst factors | TSP blend | partial | subtractive and other combinations approximated (SRCALPHA/INVSRCALPHA, warned); Ad treated as 1; no overbright | cell (1,1) |
 | Alpha test GEQUAL/GREATER | PT list, ALPHA_REF 0x80 | PT list | partial | LESS/LEQUAL/EQUAL ignored; ref fixed at 0x80 | cell (2,1) |
@@ -117,6 +161,26 @@ bandwidth, and dual issue.
   including two 128x128 SVRs; 5.2 ms before) and 2.5 ms in the pressure run (mostly 64x64). This is still slow and is
   listed under open issues.
 
+### Build-time textures and DMA (2026-12-08, emulator)
+| Metric | Before (runtime conversion) | After (build-time pack) |
+|---|---|---|
+| Per texture, normal run (6 textures, 61,440 B native) | 8.1 ms convert+upload (48,607 us / 6; `pvrtest_conv.elf`, T8 baked at runtime) | 15 us native upload avg (DMA 4, SQ 2) + hash 13.4 us/KiB of transfer (53,376 B: 0.71 ms total) |
+| Pressure run (252 evictions) | 2.5 ms per re-conversion (phase 1) | 20 us per re-upload (71 uploads, 593,920 B, DMA 69) |
+| Upload byte copies in RAM | every upload copied (<= 1 MiB each) | none (streaming hash; dev builds keep the copy) |
+| Test texture VRAM | 40,960 B (T8 as PAL8 + bank) | 61,440 B (T8 baked 16-bit: both test T8 fail the VQ gate) |
+| Backend text (game flags) | 56.6 KiB with converter | 50.7 KiB release |
+| TA submit 65/196/327 KB | KOS DMA 55-67 us | dc_dma queue 56 us (SQ 190/520/846 us) |
+
+Inventory (`pvrtex.py svr`, 2 jobs, 19 min cold incl. 2877 VQ encodes; VQ cached for reruns):
+- 9,153 unique SVRs (265,080,576 B) -> pack 225,501,984 B (records 14,623: 8,907 TEX, 5,671 CLUT, 45 covered).
+- TEX: T4 PAL4 6,101; T8 VQ 1,675; T8 baked 16-bit 1,202; direct 16-bit 175 (CT32 98, CT16 77 incl. 6 banded).
+- Native VRAM if every texture were resident: 226,145,280 B (original GS bytes 265 MB).
+- Coverage: 9,153 / 9,153 unique and 36,841 / 36,841 manifest svr rows converted, 0 partial, 0 failed (first run:
+  48 rows failed = 6 banded 512x512 CT16 uploads; fixed by banded records). Rerun with warm VQ cache: 5 min 19 s.
+- Palette data: 2,870 of 2,877 256-colour CLUTs distinct; 682 of 4,054 AFS entries hold > 4 of them (max 47);
+  2,801 of 6,101 16-colour CLUTs distinct; 50 AFS entries hold > 60 (max 197).
+- VQ quality sample (24 random T8): PSNR median 35.5 dB, UI 24-33 dB, backgrounds 34-45 dB; 0.45 s per encode.
+
 ## Open issues
 - RTT output is RGB565: the alpha of 32-bit render targets is lost. ARGB4444 output would need an FB_W_CTRL switch per
   scene.
@@ -127,9 +191,22 @@ bandwidth, and dual issue.
   (for example a T8 view of CT32), Z-buffer sampling, and offscreen targets larger than 640x480.
 - Blend approximations, alpha-test modes, fog table and REGION clamp: see the ledger.
 - UV-mode prims with varying Z get perspective-correct interpolation.
-- Per-strip overhead (about 4 us in the emulator) dominates scenes made of short strips. Next candidates:
+- Per-strip overhead (about 4 us in the emulator) dominates scenes made of short strips (not addressed in the
+  build-time texture task). Next candidates:
   - build the fast-path tag key without 64-bit tag arithmetic;
   - an async double-buffered arena, so DMA overlaps the next frame's build.
-- Texture conversion costs about 0.6 us per texel in the emulator (scan pass plus twiddle with a per-texel GS
-  address). Use table-driven swizzle and a single pass.
+- Build-time textures: the game does not attach a pack yet. The whole-inventory pack is 225 MB (RAM 16 MiB), so it
+  needs per-AFS-entry sidecars attached by the platform loader (multi-pack attach/detach + loader hook). Until then
+  the game builds with `-DGS_PVR_DEV_CONVERT` (patch default `PVRTEX=0`).
+- Transfer hashing costs 13.4 us/KiB in the emulator (20.8 us/KiB with the dev copy). If game re-uploads are
+  frequent, add an address cache (source pointer + size + sampled words) or have the loader hook register asset
+  ranges. Measure in game first.
+- T8 textures that fail the VQ PSNR gate (1202 of 2877) cost 2 B/texel VRAM (PAL8 would be 1 B/texel but needs one of
+  4 palette banks per texture). Option: PAL8 for them when banks are free, baked fallback record otherwise.
+- PS2 mipmaps (11 df 0x61 files) are covered but not used: the backend samples level 0. PVR mipmaps need square
+  textures.
+- `assets/tools/svr.py` decodes pf 8 (16-bit) as RGB5A3 with R in the high bits and ignores the CT16-in-CT32 order of
+  >= 64x64 direct textures; the GS semantics (R low, bit 15 alpha) and the GS-table order produce coherent images
+  (checked on npc face/body and a banded 512x512 texture). The build agent's `convert_textures.py` .DT output inherits
+  that error for the 2953 pf 8 files.
 - All timings are emulator numbers. Physical-DC verification is still pending.

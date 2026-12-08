@@ -5,6 +5,7 @@
 #include <arch/timer.h>
 #include <dc/pvr.h>
 #include "pvr_ta.h"
+#include "../dma/dc_dma.h"
 
 static uint8_t arena_op[TA_OP_ENTRIES * 32] __attribute__((aligned(32)));
 static uint8_t arena_pt[TA_PT_ENTRIES * 32] __attribute__((aligned(32)));
@@ -19,19 +20,31 @@ ta_frame_stats_t ta_last, ta_cur;
 static const pvr_list_t list_id[TA_NLISTS] = { PVR_LIST_OP_POLY, PVR_LIST_PT_POLY, PVR_LIST_TR_POLY };
 
 void ta_init(void) {
+    dc_dma_init();
     memset(ta_cnt, 0, sizeof ta_cnt);
     ta_ovf = 0;
 }
 
+/* TA ranges >= TA_DMA_MIN bytes go through the shared DMA queue (src/dma: SH-4 DMAC ch2, FIFO with texture uploads);
+ * smaller ones by store queues. Queued TA transfers reach the TA in submission order, so consecutive DMA ranges are
+ * not waited for; anything written to the TA by the CPU (SQ range, pvr_list_finish) first waits for the last one. */
+#ifndef TA_DMA_MIN
+#define TA_DMA_MIN 4096u
+#endif
+static dc_dma_ticket ta_pending;
+static void ta_sync(void) {
+    if (ta_pending) { uint64_t t = timer_ns_gettime64(); dc_dma_wait(DC_DMA_PVR, ta_pending); ta_pending = 0; ta_cur.dmawait_ns += timer_ns_gettime64() - t; }
+}
 static void send_range(int l, uint32_t s, uint32_t e) {
     const uint8_t *src = ta_base[l] + 32 * s;
     uint32_t bytes = 32 * (e - s);
     ta_cur.bytes += bytes; ta_cur.xfers++;
-    if (ta_mode == TA_SUBMIT_DMA) {
-        /* dma_map_src() writes the arena lines back from the operand cache before the transfer. */
-        if (pvr_dma_load_ta(src, bytes, true, NULL, NULL) == 0) return;
-        /* DMA busy/failed: fall back to the store queues so the frame stays complete. */
+    if (ta_mode == TA_SUBMIT_DMA && bytes >= TA_DMA_MIN) {
+        dc_dma_ticket t = dc_dma_pvr(src, 0, bytes, DC_DMA_TA, 0, NULL, NULL);   /* writes the arena back from cache */
+        if (t) { ta_pending = t; ta_cur.dma_xfers++; return; }
+        /* rejected: store queues keep the frame complete */
     }
+    ta_sync();
     pvr_prim(src, bytes);
 }
 
@@ -51,8 +64,10 @@ void ta_scene(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride, const ta
             rs = s; re = e; open = 1;
         }
         if (open) send_range(l, rs, re);
+        ta_sync();
         pvr_list_finish();                  /* blank header if empty + end-of-list */
     }
+    { dc_dma_ticket t = dc_dma_last(DC_DMA_PVR); if (t) dc_dma_wait(DC_DMA_PVR, t); }   /* texture uploads of this scene */
     pvr_scene_finish();
     uint64_t t2 = timer_ns_gettime64();
     ta_cur.wait_ns += t1 - t0; ta_cur.submit_ns += t2 - t1; ta_cur.scene_ns += t2 - t0; ta_cur.scenes++;
