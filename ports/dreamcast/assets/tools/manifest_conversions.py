@@ -3,7 +3,7 @@
 
 usage: manifest_conversions.py ASSETS_DIR [--afs DISC_AFS] [--audio-csv CSV] [--movies-csv CSV] [--coverage CSV]
 - afs rows: destination 'ONEPS2.AFS id N' with how it is stored, read back from the built AFS table: 'stored DCZ1
-  (n -> m bytes)' / 'stored raw', 'language alias of id X' (afs_langremap.csv), 'duplicate alias of id X' (same
+  (n -> m bytes)' / 'stored DCZ2 leaf-shared (n bytes, k segments, extent m bytes)' (--leaf-share) / 'stored raw', 'language alias of id X' (afs_langremap.csv), 'duplicate alias of id X' (same
   extent as a lower stored id: build_dc_afs.py --dedupe).
 - disc rows (PS2ROOT/ADX, PS2_MOV): action and destination from converted/audio.csv and converted/movies.csv.
 - afs_one rows (nested leaves): 'in container' unless the leaf class has a converter in afs_coverage.csv.
@@ -29,7 +29,10 @@ def main(a):
         heads = {}
         for e, i in first.items():
             f.seek(e[0]); h = f.read(16)
-            heads[e] = ('stored DCZ1 (%d -> %d bytes)' % (struct.unpack_from('<I', h, 4)[0], e[1])) if h[:4] == b'DCZ1' else 'stored raw (%d bytes)' % e[1]
+            if h[:4] == b'DCZ1': heads[e] = 'stored DCZ1 (%d -> %d bytes)' % (struct.unpack_from('<I', h, 4)[0], e[1])
+            elif h[:4] == b'DCZ2': heads[e] = 'stored DCZ2 leaf-shared (%d bytes, %d segments, extent %d bytes)' % (
+                struct.unpack_from('<I', h, 4)[0], struct.unpack_from('<I', h, 8)[0], e[1])
+            else: heads[e] = 'stored raw (%d bytes)' % e[1]
     def afs_status(i):
         if i in lang: return 'language alias of id %d' % lang[i]
         j = first[tab[i]]

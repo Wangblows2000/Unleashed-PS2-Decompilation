@@ -3,11 +3,13 @@
 
 usage: convert_textures.py ASSETS_DIR [--jobs N] [--pvrtex PATH] [--rescan]
 Reads extracted/oneps2/unpacked/**.svr, writes converted/tex/<sha1-of-svr>.dt (+ textures.csv).
-Content-addressed: identical SVRs (35,399 files, 9,153 unique) convert once; reruns skip existing outputs.
+Content-addressed: identical SVRs (35,399 files, 9,153 unique) convert once; reruns skip existing outputs unless
+svr.DECODE_VERSION of that pixel format changed since the stamp converted/tex/DECODER (then those are reconverted:
+2026-12-08 CT16 fix, pf 8).
 Format choice: pvrtex -f AUTO (RGB565 opaque / ARGB1555 1-bit alpha / ARGB4444 graded alpha) with VQ
 (-c small: codebook sized to the texture). Dimensions are kept (all SVRs are power-of-two 8..1024).
 """
-import csv, hashlib, os, subprocess, sys, tempfile
+import csv, hashlib, os, struct, subprocess, sys, tempfile
 from multiprocessing import Pool
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -15,9 +17,14 @@ import svr
 
 PVRTEX = os.path.expanduser('~/src/pvrtex/pvrtex')
 
+def pixel_fmt(src):
+    try: return svr.header(open(src, 'rb').read(64))[0]
+    except (AssertionError, struct.error): return None
+
 def conv(job):
-    h, src, out = job
-    if os.path.exists(out): return h, 'cached', os.path.getsize(out), ''
+    h, src, out, stale = job
+    if os.path.exists(out) and not (stale and pixel_fmt(src) in stale):
+        return h, 'cached', os.path.getsize(out), ''
     try:
         im = svr.decode(src)
         w, hh = im.size
@@ -65,7 +72,11 @@ def main(a):
     uniq = {}; refs = {}
     for h, p in svr_index(assets, src_root, '--rescan' in a):
         uniq.setdefault(h, p); refs[h] = refs.get(h, 0) + 1
-    jobs = [(h, p, os.path.join(out_dir, h + '.dt')) for h, p in sorted(uniq.items())]
+    stamp = os.path.join(out_dir, 'DECODER')
+    have = eval(open(stamp).read()) if os.path.exists(stamp) else {8: 1, 9: 1}   # no stamp: outputs predate versioning
+    stale = frozenset(pf for pf, v in svr.DECODE_VERSION.items() if have.get(pf) != v)
+    if stale: print(f'reconverting pixel formats {sorted(stale)} (decoder changed)')
+    jobs = [(h, p, os.path.join(out_dir, h + '.dt'), stale) for h, p in sorted(uniq.items())]
     res = []
     with Pool(jobs_n) as pool:
         for i, r in enumerate(pool.imap_unordered(conv, jobs, chunksize=8)):
@@ -77,6 +88,7 @@ def main(a):
         for h, st, sz, note in sorted(res):
             w.writerow([h, os.path.relpath(uniq[h], src_root), refs[h], st, srcsz[h], sz, note])
     ok = [r for r in res if r[1] != 'error']
+    if len(ok) == len(res): open(stamp + '.tmp', 'w').write(repr(svr.DECODE_VERSION)); os.replace(stamp + '.tmp', stamp)
     print(f'unique {len(jobs)}, converted {len(ok)}, errors {len(res) - len(ok)}, '
           f'svr {sum(srcsz.values())/1e6:.1f} MB -> dt {sum(r[2] for r in ok)/1e6:.1f} MB')
 

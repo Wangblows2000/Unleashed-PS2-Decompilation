@@ -2,12 +2,17 @@
 """Decoder for Sonic Unleashed PS2 SVR textures (GBIX + PVRT header, PS2 pixel layouts).
 
 Header: 'GBIX' u32 len, global index...; 'PVRT' u32 len, u8 pixel_fmt, u8 data_fmt, u16 0, u16 w, u16 h.
-pixel_fmt: 8 = RGB5A3 (16-bit), 9 = ARGB8888 (stored R,G,B,A bytes, PS2 alpha 0..0x80).
+pixel_fmt: 8 = GS PSMCT16 (R bits 0-4, G 5-9, B 10-14, A bit 15), 9 = ARGB8888 (stored R,G,B,A bytes, PS2 alpha
+0..0x80). Direct CT16 levels of 64x64 and larger are uploaded as PSMCT32 (w, h/2) and stored in GS memory order
+(PSM table 0x817C20 of SLUS_218.46: CT16 min 64x64); pvrtex.ct16_in_ct32 maps them (fixed 2026-12-08: this decoder
+read CT16 as RGB5A3 with red/blue swapped and ignored the CT32 storage, test_svr_ct16.py).
 data_fmt : 0x60 direct, 0x66/0x68 4-bit indexed (16/32-bit palette), 0x6A/0x6C 8-bit indexed.
 Validated: palette precedes indices; 8-bit CLUT in PS2 CSM1 order; swizzle rule in swizzled().
 decode(path) -> PIL RGBA image.
 """
 import struct, sys
+
+DECODE_VERSION = {8: 2, 9: 1}   # per pixel_fmt: bump when that format's decoding changes (convert_textures reconverts)
 import numpy as np
 from PIL import Image
 
@@ -21,14 +26,14 @@ def header(b):
     return pf, df, w, h, o + 16, ln
 
 def colors16(a):
+    """GS PSMCT16 -> RGBA8 (5-bit channels widened like gs_pvr / pvrtex.clut_entries: v << 3 | v >> 2; A bit -> 255 / 0)."""
     a = a.astype(np.uint32)
     out = np.zeros(a.shape + (4,), np.uint8)
-    op = (a & 0x8000) != 0
-    r5, g5, b5 = (a >> 10) & 31, (a >> 5) & 31, a & 31
-    out[..., 0] = np.where(op, (r5 << 3) | (r5 >> 2), ((a >> 8) & 15) * 17)
-    out[..., 1] = np.where(op, (g5 << 3) | (g5 >> 2), ((a >> 4) & 15) * 17)
-    out[..., 2] = np.where(op, (b5 << 3) | (b5 >> 2), (a & 15) * 17)
-    out[..., 3] = np.where(op, 255, ((a >> 12) & 7) * 255 // 7)
+    r5, g5, b5 = a & 31, (a >> 5) & 31, (a >> 10) & 31
+    out[..., 0] = (r5 << 3) | (r5 >> 2)
+    out[..., 1] = (g5 << 3) | (g5 >> 2)
+    out[..., 2] = (b5 << 3) | (b5 >> 2)
+    out[..., 3] = np.where(a & 0x8000, 255, 0)
     return out
 
 def colors32(raw):
@@ -91,7 +96,14 @@ def decode(path, pal_first=True, swz=None, csm=True):
     pf, df, w, h, o, ln = header(b)
     if df in (0x60, 0x61):
         if pf == 9: px = colors32(b[o:o + w * h * 4])
-        else: px = colors16(np.frombuffer(b[o:o + w * h * 2], '<u2'))
+        else:
+            hw = np.frombuffer(b[o:o + w * h * 2], '<u2')
+            if w >= 64 and h >= 64:                  # CT16 stored as CT32 (GS memory order)
+                import os
+                sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pvrtex'))
+                from pvrtex import ct16_in_ct32
+                hw = hw[ct16_in_ct32(w, h) % len(hw)]
+            px = colors16(hw)
         return Image.fromarray(px[:w * h].reshape(h, w, 4), 'RGBA')
     bits = 4 if df in (0x66, 0x67, 0x68, 0x69) else 8
     n = 16 if bits == 4 else 256

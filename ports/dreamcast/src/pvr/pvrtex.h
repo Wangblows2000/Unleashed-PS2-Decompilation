@@ -9,7 +9,22 @@
  *   CLUT : ARGB8888 palette table (fmt = entry count); palette RAM entry i of (CSA, i) = t[CSA*16 + i] for 256-entry
  *          uploads (CSM1 order resolved at build time), t[i] for 16-entry uploads.
  *   KNOWN: transfer covered without data (mip levels > 0; extra bands of banded levels, aux = first band's hlo).
- * The pack holds no game-parsed data: the original asset bytes are unchanged and still uploaded by the game. */
+ * The pack holds no game-parsed data: the original asset bytes are unchanged and still uploaded by the game.
+ *
+ * Native leaves (PVN1, written by assets/tools/pvrtex/afs_plugin.py into ONEPS2.AFS): the same records travel inside
+ * the asset itself, so they are resident exactly while the game keeps the asset loaded (no separate pack, no load or
+ * free hook). The SVR header the game parses (GBIX/PVRT chunks, original PVRT length -> same mip count) is unchanged;
+ * the pixel payload (only ever read as the DMA REF source of the GS upload packets, func_00534AB0/func_00535080) is
+ * replaced at its first byte (= source address of the asset's first IMAGE transfer) by a stub:
+ *   pvn_stub_t  { 'PVN1', check, blk = block address - stub address, span = original payload bytes }
+ *   pvn_blk_t   { nrec, data_off, svr_id, 0 } + pvtx_rec_t[nrec] (upload order, off from the block) + u32 src[nrec]
+ *               (payload offset of each record's transfer) + data (32-byte aligned in the leaf)
+ *   check = low word of pvr_hash(block bytes [0, 16 + 36 * nrec)).
+ * .svr leaves: block right after the stub, the leaf ends after its data (smaller game buffer). Embedded SVRs (.nep):
+ * the stub in place, rest of the original payload zeroed, blocks appended to the leaf.
+ * The backend identifies a transfer by its source address: the stub (first transfer) or the next record's src offset
+ * from the current stub (the following transfers of the same packet; never read). Record data is copied out at
+ * upload time (CLUT entries) or loaded into VRAM (textures), like the GS keeps its copy of uploaded data. */
 #include <stdint.h>
 
 #define PVTX_MAGIC 0x58545650u      /* 'PVTX' */
@@ -21,16 +36,23 @@ enum { PVTX_FL_KIND = 3, PVTX_FL_BAKED = 4, PVTX_FL_VQ = 8, PVTX_FL_BANDS = 0x30
  * aux = this record's hlo, uploaded to the blocks following the previous band. */
 
 typedef struct { uint32_t magic, version, nrec, rec_off, data_off, data_size, ntex, nclut; } pvtx_hdr_t;
+#define PVN_MAGIC 0x314E5650u       /* 'PVN1' */
+#define PVN_MAX_REC 64u
+typedef struct { uint32_t magic, check; int32_t blk; uint32_t span; } pvn_stub_t;
+typedef struct { uint32_t nrec, data_off, svr_id, rsv; } pvn_blk_t;
 typedef struct {
     uint32_t hhi, hlo, usize;
     uint8_t kind, psm, twth, flags;    /* twth: tw | th << 4 */
     uint32_t fmt, off, size, aux;      /* off: from data_off */
 } pvtx_rec_t;
 
-/* Attach a pack resident in RAM (32-byte aligned, kept for the lifetime of the textures bound from it).
- * Returns 0, or -1 if the header is invalid. Call before the game's first IMAGE upload (uploads made earlier are
- * not identified). One pack at a time. */
+/* Attach a pack resident in RAM (32-byte aligned). Up to GS_PVR_MAX_PACKS at once; uploads made before the attach
+ * are not identified. Returns 0, or -1 if the header is invalid / the table is full. Detach before freeing the
+ * pack: uploads identified from it are released (their textures are gone, as after a GS overwrite). Native leaves
+ * need neither call. */
+#define GS_PVR_MAX_PACKS 8
 int gs_pvr_attach_pack(const void *pack, uint32_t bytes);
+int gs_pvr_detach_pack(const void *pack);
 
 typedef struct {
     uint32_t xfers, xfer_bytes;        /* IMAGE transfers identified (hashed) / bytes */
@@ -40,6 +62,10 @@ typedef struct {
     uint32_t dma, sq;                  /* native uploads by DMA (>= 4 KiB) / store queues */
     uint32_t verify_ok, verify_bad;    /* GS_PVR_VERIFY: record == runtime converter output */
     uint64_t hash_ns, upload_ns, upload_bytes;
+    uint32_t inl, inl_bytes;           /* transfers identified from native leaves (PVN1) / their bytes (never read) */
+    uint32_t inl_stub, inl_bad;        /* stubs validated (hash) / stub or sequence rejected (falls back to hashing) */
+    uint32_t inl_vram, inl_fail;       /* VRAM held by native-leaf uploads (like GS memory) / preload failures */
+    uint64_t inl_ns;                   /* time in identification + preload of native-leaf transfers */
 } gs_pvr_tex_stats_t;
 extern gs_pvr_tex_stats_t gs_pvr_tex_stats;
 #endif

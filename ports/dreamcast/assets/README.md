@@ -20,12 +20,22 @@ python3 -I tools/build_manifest.py ~/Desktop/game .                             
 ## Size budget / conversion
 Raw: movies 1.57 GB, textures 0.76 GB, audio 0.53 GB. Current disc tree and the plan to < 700 MB: `docs/BUILD_PERF.md`
 (`tools/disc_budget.py DISC_DIR --boot 1ST_READ.BIN [--replace REL=PATH]` prices a tree by category).
+- `svr.py` (SVR decoder used by convert_textures): pf 8 is GS PSMCT16 (R bits 0-4, A bit 15). Direct CT16 levels of
+  64x64 and larger are stored as CT32 in GS memory order (pvrtex.ct16_in_ct32). Fixed 2026-12-08: before that it
+  swapped red and blue and ignored the CT32 storage (PVR agent report). Regression test:
+  `tools/test_svr_ct16.py ASSETS --old OLD_SVR_PY` compares texels with pvrtex.py. `svr.DECODE_VERSION` per pixel format
+  makes convert_textures reconvert just that format (stamp `converted/tex/DECODER`).
 - `convert_textures.py`: SVR -> pvrtex VQ `.DT` (`converted/tex/<sha1>.dt`, `converted/textures.csv`). Not on the disc
   unless `DC_AFS_TEX=dt` (the runtime path converts the original SVR/GS uploads to PAL4/PAL8/16-bit, src/pvr).
 - `build_dc_afs.py`: rebuilds `one.` containers (32-byte aligned leaves, SVR kept), English only (language ids alias the
   English entry), DCZ1 = {'DCZ1', u32 raw, u32 zsize, u32 0, raw deflate} when smaller. `--jobs N` (parallel, output
   identical), per-entry cache `converted/afs_cache/`, `--dedupe` (identical entries share one extent: -9.3 MB),
   `--encoder 7z` (7-Zip DEFLATE, same stream format for dc_inflate.c). Equivalence check: `tools/afs_equiv.c`.
+  `--leaf-share MIN` stores leaves that repeat across entries once ('DCZ2' segment-list entries; the inflated bytes
+  equal the DCZ1 entry; reader: `tools/dcz2_adxf.patch` for src/platform/cri_adxf_dc.c, DC test `tools/dcz2_dctest.c`;
+  sizing probes `tools/leaf_survey.py`, `tools/leaf_dedupe_probe.py`; numbers in docs/BUILD_PERF.md).
+  Checks: `tools/check_langalias.py ASSETS AFS [--buttons]` (every id func_000FE1E0 can return resolves to stored English
+  data), `tools/check_afs_buttons.py` (prompt leaves as stored in a built AFS -> tree for tests/buttons/check_buttons.py).
   `--plugin FILE.py` adds build-time leaf converters (`CONVERTERS = {'.ext': ('tag', fn(bytes, name) -> bytes|None)}`,
   cached per leaf in `converted/leaf_cache/<tag>/`); per-class coverage (found/converted/bytes) goes to
   `converted/afs_coverage.csv` on every run. `manifest_conversions.py assets` folds AFS/audio/movie status into

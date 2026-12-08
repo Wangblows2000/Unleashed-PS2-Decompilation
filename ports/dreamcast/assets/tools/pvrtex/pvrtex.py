@@ -6,6 +6,7 @@ usage:
   pvrtex.py svr   ASSETS_DIR OUT_DIR [--jobs N] [--limit N]   all unique .svr of the inventory -> OUT_DIR/PVRTEX.BIN
                                                               + OUT_DIR/coverage.csv (per manifest row) + stats
   pvrtex.py xfers LIST.bin OUT.bin [SVR ...]                  explicit transfer list (tests/pvr) [+ .svr files]
+  native leaves (the game's form): afs_plugin.py -> leaf_svr / leaf_embedded, records inside the asset (PVN1)
 
 Identity: a record is keyed by pvr_hash(transfer bytes) + byte count (src/pvr/pvr_hash.h, compiled for the host
 here, so both sides run one source). The original asset bytes are not modified: the game parses and uploads them
@@ -231,8 +232,9 @@ def t8_baked(raw, dpsm, rrw, rrh, w, h, clut_raw, clut_dpsm, vq_cache, vq_psnr):
     return (F_RGB565, F_ARGB1555, F_ARGB4444)[kind], FL_BAKED | kind, exact, note
 
 # ---------------------------------------------------------------- transfers of one SVR
-def svr_transfers(b):
-    """[(role, bytes, dpsm, rrw, rrh, view)] in upload order; view = (psm, tw, th) for level 0, else None."""
+def svr_transfers(b, offs=None):
+    """[(role, bytes, dpsm, rrw, rrh, view)] in upload order; view = (psm, tw, th) for level 0, else None.
+    offs (list): receives each transfer's source offset from the payload start (= header bytes, svr.header 'o')."""
     pf, df, w, h, o, ln = svr.header(b)
     end = o - 8 + ln
     bits = 4 if df in (0x66, 0x67, 0x68, 0x69) else 8 if df in (0x6A, 0x6B, 0x6C, 0x6D) else 0
@@ -243,6 +245,7 @@ def svr_transfers(b):
     if bits:
         n = 16 if bits == 4 else 256; psz = n * (4 if pf == 9 else 2)
         out.append(('clut', b[off:off + psz], 0 if pf == 9 else 2, 8 if n == 16 else 16, 2 if n == 16 else 16, None))
+        if offs is not None: offs.append(off - o)
         off += psz
     bpp, xs, ys, mw, mh = PSM_TABLE[psm]
     mips = df in (0x61, 0x67, 0x69, 0x6B, 0x6D)
@@ -262,6 +265,7 @@ def svr_transfers(b):
             view = (psm, lw.bit_length() - 1, lh.bit_length() - 1) if lev == 0 and c == 0 else None
             out.append(('level%d' % lev if nch == 1 else 'level%d.%d/%d' % (lev, c, nch), b[off + c * cb:off + (c + 1) * cb],
                         up, uw, rows, view))
+            if offs is not None: offs.append(off + c * cb - o)
         off += (lb + 15) & ~15; lev += 1
         if not mips: break
         lw >>= 1; lh >>= 1
@@ -334,6 +338,147 @@ def convert_transfers(xf, vq_cache=None, vq_psnr=VQ_PSNR):
         else:
             recs.append((h, len(raw), K_KNOWN, dpsm, 0, 0, 0, 0, b'', (first or 0) & 0xFFFFFFFF))
     return recs, notes
+
+# ---------------------------------------------------------------- native leaves (PVN1, src/pvr/pvrtex.h)
+PVN_MAGIC = 0x314E5650                    # 'PVN1'
+# T8 VQ gate per texture class (PSNR dB the VQ form must reach against the exact colour-baked image). A T8 texture that
+# fails stays exact 16-bit = 2 B/texel, twice the PS2 asset in RAM. UI 32 dB: text and line art below it keep exact
+# colour (visual check: 32.7 dB banner, 34.7 dB logo with small print readable); world / character surfaces 30 dB,
+# particles 28 dB (checked on backgrounds at 31.5-32.4 dB). At these gates UI T8 RAM stays below the PS2 size in
+# aggregate (docs/PVR.md, Native leaves). 'btn' (None = never VQ): textures carrying Dreamcast button prompts
+# (assets/tools/buttons, map.csv original and substituted sha1s), so glyph edges stay exact (T4 -> PAL4, T8 -> 16-bit).
+VQ_GATE = {'ui': 32.0, 'world': 30.0, 'chr': 30.0, 'fx': 28.0, 'btn': None}
+UI_PREFIX = ('ui', 'talk', 'cp', 'edtxt', 'gallery', 'savemain', 'telop', 'mission', 'info', 'cautionmessage',
+             'continue', 'loading', 'radar', 'screen', 'worldmap', 'chip', 'movie')
+CHR_PREFIX = ('sonic', 'evil', 'ssonic')
+
+UI_PART = ('ui_', 'cp_', 'font', 'telop', 'talk', 'mission', 'radar', 'result', 'window', 'msg', 'txt', 'caution',
+           'loading', 'continue', 'save')
+CLASS_VERSION = 3
+
+def path_class(path):
+    """Texture class of an inventory path: AFS entry name (e.g. .../unpacked/0011_ui_bootmenu_ps2.sncp/x.svr), then
+    any container / file name marking 2D interface art (e.g. .../2892_ssonic_goal_timetable.one/.../cp_so_res_window01.svr)."""
+    parts = path.replace('\\', '/').lower().split('/')
+    i = next((k for k, x in enumerate(parts) if x[:4].isdigit() and '_' in x), 0)
+    stem = parts[i].split('_', 1)[1] if '_' in parts[i] else parts[i]
+    if stem.startswith(UI_PREFIX) or any(x.startswith(UI_PART) for x in parts[i + 1:]): return 'ui'
+    if stem.startswith(CHR_PREFIX): return 'chr'
+    return 'world'
+
+def native_block(b, vq_cache, vq_psnr, blk_pos):
+    """SVR bytes -> (o, span, block, check, recs, notes): o = payload offset in b, span = original payload bytes,
+    block = pvn_blk_t + records + src offsets + data, laid out for a block at leaf offset blk_pos (data 32-aligned)."""
+    offs = []
+    xf = svr_transfers(b, offs)
+    pf, df, w, h, o, ln = svr.header(b)
+    recs, notes = convert_transfers(xf, vq_cache, vq_psnr)
+    if not any(r[2] == K_TEX for r in recs): raise ValueError('no texture record: ' + '; '.join(notes))
+    n = len(recs)
+    hdr_len = 16 + 36 * n
+    data_off = hdr_len + (-(blk_pos + hdr_len) % 32)
+    blobs, data = {}, bytearray()
+    fixed = []
+    for r in recs:
+        d = r[8]
+        if d:
+            k = hashlib.sha1(d).digest()
+            if k not in blobs:
+                blobs[k] = data_off + len(data); data += d + b'\0' * (-len(d) % 32)
+            off = blobs[k]
+        else: off = 0
+        fixed.append((r[0] >> 32, r[0] & 0xFFFFFFFF, r[1], r[2], r[3], r[4] | (r[5] << 4), r[6], r[7], off, len(d), r[9]))
+    svr_id = int(hashlib.sha1(b).hexdigest()[:8], 16)
+    head = struct.pack('<4I', n, data_off, svr_id, 0) + b''.join(struct.pack('<3I4B4I', *f) for f in fixed) + \
+        struct.pack('<%dI' % n, *offs)
+    check = phash(head) & 0xFFFFFFFF
+    block = head + b'\0' * (data_off - hdr_len) + bytes(data)
+    return o, min(ln - 8, len(b) - o), block, check, recs, notes
+
+def stub(check, blk, span):
+    return struct.pack('<IIiI', PVN_MAGIC, check, blk, span)
+
+def leaf_svr(b, vq_cache, cls='world'):
+    """.svr leaf -> native leaf: original header (GBIX/PVRT chunks, original PVRT length), stub, block. None: keep."""
+    pf, df, w, h, o, ln = svr.header(b)
+    gate = VQ_GATE[cls]
+    o2, span, block, check, recs, notes = native_block(b, vq_cache if gate else None, gate or 0, o + 16)
+    return b[:o] + stub(check, 16, span) + block
+
+def embedded_svrs(b):
+    """[(gbix offset, svr length)] of SVRs embedded in a leaf (.nep particle files: GBIX + PVRT, payload at +0x20)."""
+    out, i = [], 0
+    while True:
+        g = b.find(b'GBIX', i)
+        if g < 0: return out
+        i = g + 4
+        if g + 32 > len(b) or b[g + 16:g + 20] != b'PVRT' or struct.unpack_from('<I', b, g + 4)[0] != 8: continue
+        ln = struct.unpack_from('<I', b, g + 20)[0]
+        pf, df = b[g + 24], b[g + 25]; w, h = struct.unpack_from('<HH', b, g + 28)
+        if pf not in (8, 9) or df not in (0x60, 0x61, 0x66, 0x67, 0x68, 0x69, 0x6A, 0x6B, 0x6C, 0x6D): continue
+        if w & (w - 1) or h & (h - 1) or not 8 <= w <= 1024 or not 8 <= h <= 1024 or g + 24 + ln > len(b): continue
+        out.append((g, 24 + ln)); i = g + 24 + ln
+
+def leaf_embedded(b, vq_cache, cls='fx'):
+    """Leaf with embedded SVRs -> same layout (every byte the game parses stays at its offset): each payload gets the
+    stub at its first byte and is otherwise zeroed; the blocks are appended (32-aligned). None: nothing converted."""
+    out = bytearray(b); tail = bytearray(); done = 0
+    base = (len(b) + 31) & ~31
+    for g, n in embedded_svrs(b):
+        try:
+            sub = b[g:g + n]
+            pos = base + len(tail)
+            gate = VQ_GATE[cls]
+            o, span, block, check, recs, notes = native_block(sub, vq_cache if gate else None, gate or 0, pos)
+        except Exception:
+            continue
+        so = g + o
+        out[so:so + span] = stub(check, pos - so, span) + b'\0' * (span - 16)
+        tail += block + b'\0' * (-len(block) % 32); done += 1
+    if not done: return None
+    return bytes(out) + b'\0' * (base - len(b)) + bytes(tail)
+
+def nep_chunks(b):
+    """[(off, type, hdr, data, total)] of a .nep chunk list up to its end chunk (type 3), or None.
+    Layout (func_000DD850, the only reader of '.nep' leaves): chunk = {u32 type (0 texture SVR, 1 model, 2 particle,
+    3 end), u32 header bytes (data at chunk + header), u32 data bytes, u32 total bytes (next chunk at chunk + total)}
+    + name; every chunk starts 32-aligned (all 44 distinct .nep of the game)."""
+    out, p = [], 0
+    while p + 16 <= len(b):
+        t, hs, ds, ts = struct.unpack_from('<4I', b, p)
+        if t == 3: out.append((p, t, hs, ds, ts)); return out
+        if t > 3 or hs < 16 or ts < hs + ds or ts % 32 or p + ts > len(b): return None
+        out.append((p, t, hs, ds, ts)); p += ts
+    return None
+
+def leaf_nep(b, vq_cache, cls='fx'):
+    """.nep leaf -> chunk list with every texture chunk (type 0) holding the native leaf form of its SVR (original
+    GBIX/PVRT header incl. the original PVRT length, stub, block; data bytes / total bytes rewritten, total kept a
+    multiple of 32 so every later chunk keeps its 32-byte alignment). func_000DD850 walks the chunks by their total
+    field and hands each handler chunk + header (texture: NeParticle::Texture init, func_00100DF0, reads the GBIX/PVRT
+    header and passes header + 0x20 to the upload builder, data bytes unused), so no other offset needs rewriting.
+    Not a chunk list: leaf_embedded (in place). None: nothing converted."""
+    ch = nep_chunks(b)
+    if ch is None: return leaf_embedded(b, vq_cache, cls)
+    out, done = bytearray(), 0
+    gate = VQ_GATE[cls]
+    for p, t, hs, ds, ts in ch[:-1]:
+        if t == 0:
+            d = b[p + hs:p + hs + ds]
+            try:
+                o = svr.header(d)[4]
+                o2, span, block, check, recs, notes = native_block(d, vq_cache if gate else None, gate or 0,
+                                                                  len(out) + hs + o + 16)
+                nd = d[:o] + stub(check, 16, span) + block
+                hdr = bytearray(b[p:p + hs]); tot = hs + len(nd) + (-(hs + len(nd)) % 32)
+                struct.pack_into('<II', hdr, 8, len(nd), tot)
+                out += hdr + nd + b'\0' * (tot - hs - len(nd)); done += 1
+                continue
+            except Exception:
+                pass
+        out += b[p:p + ts]
+    out += b[ch[-1][0]:]
+    return bytes(out) if done else None
 
 def _svr_job(args):
     sha, path, outdir, vq_psnr = args

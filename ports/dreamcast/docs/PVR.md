@@ -9,16 +9,20 @@ Accelerator by one DMA per list range. The PVR2 does all rasterising, texturing,
 | `src/pvr/gs_pvr.c` | GIF parser, GS state, vertex fast path, render targets and scenes, texture/CLUT cache, VRAM accounting, depth fit |
 | `src/pvr/pvr_ta.[ch]` | per-list TA arenas (OP/PT/TR), scene submission by the shared DMA queue (`src/dma`, ranges >= 4 KiB) or store queues, timing stats |
 | `src/pvr/pvrtex.h`, `pvr_hash.h` | build-time texture pack format + transfer identity hash (shared with the host converter) |
-| `assets/tools/pvrtex/` | build-time converter `pvrtex.py` (+ `pvrhash.c`, host build of `pvr_hash.h`) |
+| `assets/tools/pvrtex/` | build-time converter `pvrtex.py` (+ `pvrhash.c`, host build of `pvr_hash.h`); `afs_plugin.py`: `build_dc_afs.py --plugin` that stores the textures as native leaves (PVN1) in ONEPS2.AFS |
 | `src/pvr/gs_pvr_ext.h` | extra interface: per-frame stats, `gs_pvr_set_tex_budget`, `gs_pvr_vram_usage`, `gs_pvr_zfit` |
-| `src/pvr/integration.patch` | main Makefile change (lead applies) |
-| `tests/pvr/` | standalone test ELFs (synthetic GIF packets + 2 original SVR textures, `testtex.h`), `dump_xfers.c` (host: transfer list for the test pack), `check.py` pixel probes |
+| `src/pvr/integration.patch` | Makefile: GS backend switch + `PVRTEX` (lead applies) |
+| `assets/tools/integration_afs_full.patch` | Makefile AFS stage (PVN1 + buttons chain + leaf-share), `build_dc_afs.py` language fix + `load_plugins`, `check_langalias.py --plugin` (lead applies) |
+| `tests/pvr/` | standalone test ELFs (synthetic GIF packets + 2 original SVR textures, `testtex.h`), `dump_xfers.c` (host: transfer list for the test pack), `check.py` pixel probes; `pvrtest_inl.c` + `mk_leaves.py` + `check_inl.py`: native leaves vs original bytes; `pvn_decode.py` (host PVN1 decoder) + `check_btn_pvn.py`: button prompts in a built AFS |
 
 ## Build, run, verify
 ```
 . ./env.sh && tools/memguard.sh 1200 make -C tests/pvr -j2      # build-pvr/pvrtest{,_pressure,_dev,_conv}.elf
 OUT=build-pvr/run_pvrtest WALL=90 TMO=150 tools/run_flycast.sh build-pvr/pvrtest.elf 450 'PVRTEST: never'
 python3 tests/pvr/check.py build-pvr/run_pvrtest/last.png       # 12 probes, exit 1 on failure
+OUT=build-pvr/run_inl WALL=60 TMO=100 tools/run_flycast.sh build-pvr/pvrtest_inl.elf 300 'PVRINL: never'
+python3 tests/pvr/check_inl.py build-pvr/run_inl                # native leaves (.svr + chunk-list .nep)
+python3 -I tests/pvr/check_btn_pvn.py assets DC.AFS build-pvr/btn_pvn   # prompts in a built AFS, check_buttons on PVN1 pixels
 ```
 Same for `pvrtest_pressure.elf`. It sets a 24 KiB texture budget, draws a different texture copy each frame (LRU
 eviction and re-conversion) and uses 6 PAL8 CLUTs per frame (more than 4 banks, so some are baked). The capture must be
@@ -42,11 +46,12 @@ transfer of the inventory once, at build time, into the PVR-native form; the bac
   | Source | Native record | Why |
   |---|---|---|
   | T4 + CLUT | PAL4 twiddled + CLUT record (ARGB8888 table, CSM1 resolved) | lossless, 4 bpp; palette units keyed by CLUT identity, so identical CLUTs share a unit |
-  | T8 + CLUT | colour baked with the paired CLUT (record aux = CLUT hash, checked at bind): VQ (pvrtex small codebook) if PSNR >= 35 dB and smaller, else 565/1555/4444 by alpha | 2870 of 2877 256-colour CLUTs are distinct and 682 AFS entries hold > 4 of them, but palette RAM has 4 banks of 256: PAL8 would need runtime baking |
+  | T8 + CLUT | colour baked with the paired CLUT (record aux = CLUT hash, checked at bind): VQ (pvrtex small codebook) if its PSNR reaches the class gate (`pvrtex.VQ_GATE`; `pvrtex.py svr` default 35 dB) and it is smaller, else 565/1555/4444 by alpha | 2870 of 2877 256-colour CLUTs are distinct and 682 AFS entries hold > 4 of them, but palette RAM has 4 banks of 256: PAL8 would need runtime baking |
   | CT32 | 565 / 1555 / 4444 by alpha content | as the runtime path |
   | CT16 | ARGB1555, including the CT16-in-CT32 GS memory order of uploads >= 64x64 (GS block/column tables) | the runtime converter never handled that case |
   | mip levels > 0, extra bands | covered without data (not a miss) | the backend samples level 0 |
-- Runtime (`gs_pvr.c`): `gs_pvr_attach_pack(pack, bytes)` (RAM-resident, 32-byte aligned). A view whose upload has
+- Runtime (`gs_pvr.c`): native leaves first (next section); else `gs_pvr_attach_pack(pack, bytes)` (RAM-resident,
+  32-byte aligned, up to 8, `gs_pvr_detach_pack`). A view whose upload has
   a matching TEX record is uploaded straight from the pack: `dc_dma_pvr(..., DC_DMA_VRAM64)` for >= 4 KiB, store
   queues below; `ta_scene` waits for the last PVR DMA ticket before `pvr_scene_finish`. VQ small codebooks: texture
   address = data - (2048 - codebook bytes). An upload used as texture or CLUT without a record prints
@@ -59,6 +64,64 @@ transfer of the inventory once, at build time, into the PVR-native form; the bac
 - Test pack: `dump_xfers` (host) writes the test's transfers, `pvrtex.py xfers` converts them, the ELF embeds the pack.
   Inventory pack: `pvrtex.py svr ASSETS OUT --jobs 2` -> `OUT/PVRTEX.BIN`, `coverage.csv` (per manifest row:
   converted / partial / failed + note), `stats.txt`; VQ results cached in `OUT/vq/` (incremental reruns).
+
+## Native leaves (PVN1): the textures travel inside the game's own assets
+Phase 3 (2026-12-08): the build-time records replace the PS2 texture payload inside ONEPS2.AFS instead of a separate
+pack. Residency, identity, disc and RAM follow from that.
+- Evidence from the original code (why the payload can be replaced and shrunk):
+  - Loader `func_000D4810`: whole-file requests (AFS id at +0x18, size `func_000E4140` at +0xC) read into a buffer of
+    that size (+0x10, `func_000D6690` / `Heap_Alloc` / caller buffer by +0x9C) by ADXF (`func_000E40F0`, completion
+    callback 0xD4640, state 7 = done). The DC AFS inflates DCZ1 entries, so the buffer = rebuilt container size.
+  - SVR parse `func_005343A0` reads only the chunk headers (GBIX/TIPS/TIPM/REGS skipped by length) and the first
+    8 bytes of PVRT data (copied to obj+8; mip count `func_005341F0(w, h, PVRT length - 8)`); it stops at PVRT and
+    returns the payload pointer. Callers: `func_0051EEE0` (stores it at obj+0x30), `func_00535360` / `func_005354F0`,
+    `func_00504520`, CSD `func_004F64E0` (memcpy of the whole SVR into a shared staging buffer, upload, obj+0x30 = 0),
+    `NeParticle_Texture_vfunc02` (payload = embedded SVR + 0x20). obj+0x30 is read by `func_00528400` /
+    `func_00524E00` (GS residency re-uploads), which pass it to the same packet builders.
+  - Packet builders `func_00534AB0` / `func_00535080`: the payload pointer is only handed to `func_00534F30`
+    (stored into the DMA tag, `sw t3, 0x74`) / `func_00538C00` and advanced by CLUT/level sizes; never dereferenced.
+  - So the payload is read only as a DMA REF source (and copied whole by the CSD path). On DC the DMA walker
+    (`dc_ps2hw.c`) passes REF sources zero-copy to `dc_gs_gif_stream`, so the backend sees the source address.
+- Leaf format (`pvrtex.h`): original header bytes unchanged (PVRT length too), then at the payload's first byte a
+  16-byte stub {'PVN1', check, block offset, original payload span} and the block {nrec, data offset, svr id} +
+  records (the same 32-byte records as the pack, data offsets from the block) + the original payload offset of each
+  record's transfer + 32-byte aligned native data. `.svr` leaves end after the block (smaller game buffer).
+- `.nep` leaves (`pvrtex.leaf_nep`, 2026-12-08): a .nep is a chunk list {u32 type (0 texture SVR, 1 model, 2 particle,
+  3 end), u32 header bytes, u32 data bytes, u32 total bytes} + 48-byte name, then the data; every chunk starts
+  32-aligned (all 44 distinct .nep). Its only reader is `func_000DD850` (the one code reference to the ".nep" string
+  at 0x7A6B50, found by scanning every lui/addiu pair of the executable): for each container entry named *.nep it
+  walks `chunk += total` until type 3 and calls the handler with (name = chunk + 0x10, data = chunk + header, data
+  bytes): type 0 `func_001009C0` -> `NeParticle_Texture_vfunc02` (uses only the data pointer: `func_005343A0` reads
+  the GBIX/PVRT headers, `func_0051EEE0` gets data + 0x20; data bytes ignored), type 1 `func_000FF220` ->
+  `NeParticle_Model_vfunc02` (0x00100530: copies data bytes into its own allocation), type 2 `func_000DC0C0` (copies
+  data bytes into its own allocation). Only texture chunks are used in place, and no field points across chunks.
+  So each texture chunk holds the native leaf form of its SVR (as a .svr leaf) with data/total bytes rewritten
+  (total kept a multiple of 32, later chunks keep their alignment); model and particle chunks are copied unchanged at
+  their new offsets. Before (phase 3) the .nep kept every byte at its offset with blocks appended (+42%).
+- Identification (`inl_resolve`, before any hashing): the first transfer of an asset starts at the stub (magic +
+  block hash checked once per stub address, cached); the following transfers of the same packet must arrive at the
+  next record's payload offset with the record's byte count, in order (as `func_00534AB0` emits them). Their bytes
+  are never read: the source may lie beyond the shortened leaf. Anything else clears the context and falls back to
+  the hash path (packs) or a MISS. Cost: one cached hash check per stub, no per-byte work.
+- Lifetime (no load/free hook): the records live exactly as long as the game keeps the asset loaded, because they are
+  part of it. The GS keeps its copy of uploaded data even when the source is reused (CSD staging buffer), so a
+  native-leaf upload copies its CLUT entries (<= 1 KiB, malloc) and loads its texture into VRAM at transfer time
+  (DMA >= 4 KiB, waited for: the game may overwrite the source as soon as its upload call returns). That VRAM belongs
+  to the upload and is freed when a later upload overlaps its GS blocks (as GS memory is overwritten); views borrow
+  it. Hence no hook in `cri_adxf_dc.c` / `dc_disc.c` / the heap code: attach/detach cannot go out of step with the
+  game's buffers, and staging copies work, which address registration could not handle.
+- Multi-pack API kept for packs outside the AFS (tests, development): `gs_pvr_attach_pack` (up to 8),
+  `gs_pvr_detach_pack` (releases uploads identified from it). Hashing runs only while a pack is attached (release).
+- VQ gate per class (`pvrtex.VQ_GATE`, class from the inventory path: AFS entry name, then container/file names such
+  as `cp_*`, `ui_*`, `*result*`): UI 32 dB, world and characters 30 dB, particles 28 dB, `btn` never (class version
+  3). Visual check of three textures at 30.7-32.4 dB (two backgrounds, one results banner): VQ blocking barely
+  visible at 2x zoom; the banner is UI-classed since class version 2.
+- Button prompts (`btn`): the original and substituted sha1 of every `.svr` row of `converted/buttons/map.csv`
+  (docs/BUTTONS.md) are class `btn`, never VQ: T4 -> PAL4 + ARGB8888 CLUT (exact), T8 / CT32 -> 16-bit colour by alpha
+  content (ARGB4444 for anti-aliased glyphs). Chain: `assets/tools/buttons/afs_plugin.py` is loaded after
+  `pvrtex/afs_plugin.py`, substitutes the prompt leaf and calls the pvrtex converter with the substituted bytes, so
+  the records, stub check and svr id come from the substituted pixels (leaf cache tag
+  `buttons-<map>-svr-pvn1-svr-<pvrtex tag>`).
 
 ## Integration (lead)
 1. `git apply ports/dreamcast/src/pvr/integration.patch`. It drops `src/platform/dc_gs_pvr.c` from `SRCS` and adds
@@ -74,13 +137,22 @@ transfer of the inventory once, at build time, into the PVR-native form; the bac
    - On arena overflow, primitives are dropped (counted as `ovf`), never corrupted.
 5. Diagnostics: `dc_gs_pvr_report()` prints one line every 120 frames (now with the pvrtex counters).
    `-DGS_PVR_PROFILE` adds fast-path timing.
-6. The patch also adds `src/dma/dc_dma.c` (TA and texture DMA go through its queue; drop it from the patch line if
-   `src/dma/*.c` is already in `SRCS`), the `$(ST)/pvrtex` asset stage, and `PVRTEX ?= 0`: until the game attaches a
-   pack, the pvr objects build with `-DGS_PVR_DEV_CONVERT` (runtime fallback, every texture logged as a MISS).
-   `PVRTEX=1` is the release backend (no converter: 50.7 KiB text vs 56.6 KiB with it).
-7. Pack residency in the game (open): the whole-inventory pack is far larger than RAM (see measurements). Planned:
-   per-AFS-entry sidecar packs attached by the platform loader when the game reads that entry (needs multi-pack
-   attach/detach in `gs_pvr.c` and a hook in the platform file layer).
+6. TA and texture DMA go through the `src/dma/dc_dma.c` queue, which the Makefile already builds (GD-ROM agent's
+   `SRCS +=` line). The patch adds `PVRTEX ?= 1` (release backend, no runtime converter: 50.7 KiB text vs
+   56.6 KiB; `PVRTEX=0` compiles the development converter back in).
+7. Textures in the game: `assets/tools/integration_afs_full.patch` (separate from the GS patch; the two apply in
+   either order, both checked with `git apply --check` from the repo root). It replaces
+   `assets/tools/integration_buttons_leafshare.patch` and the AFS part of the earlier GS patch:
+   - Makefile: buttons stage (`gen_buttons.py`), fixed plugin chain `AFS_PLUGINS` = pvrtex then buttons (LAST),
+     `AFS_FLAGS ?= --jobs 2 --encoder 7z --leaf-share 65536`, `PVRTEX_OUT` / `PVRTEX_DEPS`; `$(ST)/textures`
+     (converted/tex .DT) is no longer an AFS input (still built for `converted/svr_index.tsv`, which `gen_buttons.py`
+     reads).
+   - `build_dc_afs.py`: language fix (store the English lang-1 set, alias the Japanese bases and FR/DE/IT/ES to it),
+     `load_plugins` (shared with the check), docstring.
+   - `check_langalias.py --plugin ...`: expected leaves = the plugin chain's output for the English originals.
+   No platform hook: `cri_adxf_dc.c`, `dc_disc.c` and the heap code stay unchanged (DCZ2 reader already applied), no
+   pack is attached. `PVRTEX_OUT` (default `assets/converted/pvrtex`) holds the VQ cache; copy `build-pvr/pvrtex/vq`
+   there to skip the first-build encodes.
 
 ## Hardware ledger
 | PS2 operation | Replacement | DC hardware | Status | Differences | Evidence |
@@ -93,7 +165,8 @@ transfer of the inventory once, at build time, into the PVR-native form; the bac
 | Render targets (FRAME != display) | scene per target; sampling a target seals its scene and renders it to texture first (ping-pong buffers, background copy of earlier content) | PVR render-to-texture | done | RGB565 output only (alpha of 32-bit targets lost) | cell (1,2) two passes |
 | Framebuffer-sourced textures | display-sized targets render to a shared 1024x512 capture texture (scaled 640x480) | PVR RTT | done | one capture pool: two different screen-sized targets sampled in one frame conflict | cell (2,2) = copy of (0,0), mean diff < 12 |
 | GS Z (ZTST GEQUAL/GREATER/ALWAYS) | STQ prims: z = Q; non-STQ: z from a per-frame fit Zgs = a + b*Q | ISP depth (1/w float) | done | needs >= 5% Q spread among depth-tested STQ prims; before the fit: Z * 2^-zbits + 1e-6 | cell (3,1) boundary at x = 560; fit a=1000 b=8e6 recovered exactly |
-| GS textures CT32/CT24/CT16, T8/T4 + CLUT | build-time records (assets/tools/pvrtex) keyed by the transfer hash, bound by DMA from the pack; T4 PAL4, T8 baked VQ/16-bit, CT32 565/1555/4444, CT16 1555 | TSP twiddled 565/1555/4444, VQ, PAL4; DMAC ch2 VRAM64 | done (test); game pack residency open | T8 VQ lossy (PSNR >= 35 dB); T8 that fail VQ cost 2 B/texel; ARGB8888 palette | dev ELF: 73/73 records bit-exact vs runtime converter; cells (1,0), (3,0), (0,1), (0,2) |
+| GS textures CT32/CT24/CT16, T8/T4 + CLUT | build-time records (assets/tools/pvrtex) stored in the asset itself (native leaves, identified by source address) or in a pack (keyed by transfer hash); T4 PAL4, T8 baked VQ/16-bit, CT32 565/1555/4444, CT16 1555 | TSP twiddled 565/1555/4444, VQ, PAL4; DMAC ch2 VRAM64 | done (test ELFs); in game after the AFS plugin is applied | T8 VQ lossy (gate per class: UI 40 dB, world/character 30, particles 28); T8 that fail VQ cost 2 B/texel; ARGB8888 palette | dev ELF: 73/73 records bit-exact vs runtime converter; `pvrtest_inl`: native leaves == original-byte path pixel for pixel (10 textures, 3 paths) |
+| GS upload source lifetime (GS keeps its copy) | native-leaf uploads load their VRAM texture / copy their CLUT at transfer time; released when a later upload overlaps the GS blocks | VRAM, malloc (CLUT) | done (test) | that VRAM is not evictable (like GS memory, bounded by the game's GS use) | `pvrtest_inl` row C: staging buffer overwritten before the draw |
 | CLUT bank management | 64 units of 16 keyed by CLUT record identity (shared across CBPs/re-uploads); reuse after retirement, else steal a unit unused by the current frame (counted), else drop (counted) | palette RAM | done | stolen unit may show in an in-flight frame; T8 never uses palette RAM | pressure run: 0 steals, 0 full, 12/12 |
 | GS memory (4 MiB) | texture VRAM budget + LRU eviction of re-creatable views whose frames retired; frees deferred until retirement | 8 MiB VRAM | done | budget is soft: textures still used by unretired frames are kept | pressure run: 252 evictions, 12/12 |
 | ALPHA blend | Cs/Cd/0 x As/Ad/FIX -> PVR src/dst factors | TSP blend | partial | subtractive and other combinations approximated (SRCALPHA/INVSRCALPHA, warned); Ad treated as 1; no overbright | cell (1,1) |
@@ -181,6 +254,68 @@ Inventory (`pvrtex.py svr`, 2 jobs, 19 min cold incl. 2877 VQ encodes; VQ cached
   2,801 of 6,101 16-colour CLUTs distinct; 50 AFS entries hold > 60 (max 197).
 - VQ quality sample (24 random T8): PSNR median 35.5 dB, UI 24-33 dB, backgrounds 34-45 dB; 0.45 s per encode.
 
+### Native leaves (2026-12-08; AFS on the host, test ELF in the emulator)
+AFS measured with `build-pvr/afs/run.sh` / `run_pvn.sh`: the same `build_dc_afs.py --jobs 2 --dedupe` on the same
+extracted data, without and with `--plugin assets/tools/pvrtex/afs_plugin.py` (shadow assets dir, nothing written to
+`assets/converted`). Raw = inflated entry = the buffer the game allocates for a whole-entry load.
+
+| Metric | Original leaves | Native leaves | Change |
+|---|---|---|---|
+| ONEPS2.AFS file, 7z (Makefile `AFS_FLAGS` encoder) | 331,735,040 B | 255,522,816 B | -76.2 MB (-23.0%) |
+| ONEPS2.AFS file, zlib-9 | 348,749,824 B | 265,560,064 B | -83.2 MB (-23.9%) |
+| Raw bytes of stored entries | 928,764,736 B | 731,673,152 B | -197.1 MB (-21.2%) |
+| .svr leaves (17,270) raw | 487,216,768 B | 265,501,152 B | -45.5% |
+| .nep leaves (514) raw | 51,781,216 B | 73,544,896 B | +42% (phase-3 in-place form; chunk rewrite since: +0.2%, see below) |
+| Boot/menu entries raw | bootmenu 135,104; title_common 2,059,552; mainmenu 1,891,424 | 100,064; 1,184,832; 1,010,976 | -26%, -42%, -47% |
+| Largest entries raw | stage_model 4,042,208; sonic_always 3,693,920 | 3,980,288; 3,701,024 | -1.5%, +0.2% |
+| Entries that grow most | ui_media_viewer (T8 thumbnails at 23-26 dB stay 16-bit) | +1,135,968 B | |
+
+Per class (6,752 distinct .svr in stored entries; leaf / original raw bytes): world 4,152 assets 0.43 (T8: 1,907 VQ,
+148 16-bit), UI 2,498 assets 0.96 (T8: 241 VQ, 321 16-bit; T4 PAL4 1,857 = original size; CT32 halved), characters
+102 assets 0.86. With the UI gate at 40 dB UI leaves were 1.21x the original (499 T8 16-bit): 32 dB was chosen.
+Leaf conversion: 2 min 22 s for the whole AFS with warm VQ cache and empty leaf cache (2 jobs).
+Cross-entry duplication among stored entries (original bytes): .svr 17,193 leaves / 6,752 distinct, 261 MB raw
+duplicated; .nep 514 / 44 distinct, 47.8 MB duplicated. Native leaves are deterministic per original leaf, so
+`build_dc_afs.py --leaf-share` (build agent's choice of flags) dedups them exactly as before.
+
+Runtime (`pvrtest_inl.elf`, emulator): 43 native-leaf transfers (622,570 B, never read) identified, CLUTs copied and
+textures preloaded into VRAM (589,440 B) in 359 us total, 17 stub hash checks; the same textures from original bytes:
+26 hashed transfers (591,861 B) 8,463 us of hashing before any upload. Rows A/B/C identical pixel for pixel for all
+10 textures (VQ, PAL4 with CT32 and CT16 CLUTs, CT32, CT16-in-CT32, 8-transfer mip chain, 2-band 512x512, two
+.nep-embedded); negative cases rejected (1 + 1). The emulator's DMA is near-instant, so the preload time needs a DC
+check.
+
+### Full AFS configuration (2026-12-08; host, `integration_afs_full.patch`)
+PVN1 native leaves + Dreamcast button prompts (chained) + `--leaf-share 65536` (DCZ2) + language fix, built with the
+patched `build_dc_afs.py` in a shadow assets dir (`build-pvr/afsfull`, script `run.sh`), same
+extracted data, `--jobs 2`. The machine ran other agents' jobs at the same time (load average 12-15 on 4 threads),
+so wall times are upper bounds.
+
+| ONEPS2.AFS (7z) | Bytes | vs current |
+|---|---|---|
+| current pipeline (`--dedupe`, PS2 leaves) | 331,735,040 | |
+| PVN1 only (`--dedupe`) | 255,522,816 | -76.2 MB |
+| leaf-share + buttons + language fix, PS2 leaves (build agent, BUILD_PERF.md) | 200.3 MB | -131.4 MB |
+| **all four** (176 share groups, 22.1 MB shared streams, 422 DCZ2 entries, extra reads p90 1 / max 8) | **155,521,024** | **-176.2 MB (-53.1%)** |
+| same with the phase-3 in-place .nep form | 155,539,456 | |
+
+| Check | Result |
+|---|---|
+| `afs_equiv` (dc_inflate) vs a zlib `--dedupe` DCZ1 reference built with the same plugins and fix | OK, 4,783 ids, 4,231 DCZ1 + 552 DCZ2, 1,237.4 MB decoded, 0 mismatches |
+| `check_langalias.py --buttons --plugin pvrtex --plugin buttons` | PASS: 3,085 returnable ids, 0 failures, 636 button substitutes, 23,547 plugin conversions (negative control on the PVN1-only AFS: FAIL, 3,067) |
+| `tests/pvr/check_btn_pvn.py` (leaves walked from the AFS) | PASS: 17,192 PVN1 .svr leaves, 0 PS2-prompt originals; 110/110 prompt textures equal `leaf_svr(substitute, 'btn')`, stub check OK, no VQ, decode exactly to the substitute in PVR form (74 PAL4, 36 ARGB4444); `check_buttons.py` on the decoded pixels ALL PASS, 264 prompts |
+| `pvrtest_inl` (emulator) with a real chunk-list .nep (texture, particle, texture, end; 2nd texture chunk moves 3136 -> 3264) | 10/10 rows A == B == C, inl 43/43, negative 1 + 1, MISS 0, fail 0 |
+| cached rebuild | output identical (cmp) |
+
+Raw (inflated, distinct extents, = what a whole-entry load allocates): 928,764,736 -> 709,092,128 B (-23.7%; the
+stored set now holds the English entries instead of the Japanese bases). Leaves: .svr 482,270,112 -> 262,819,328
+(-45.5%); .nep 51,781,216 -> 51,892,608 (+0.2%; in-place form 73,544,896, +42%); .fco 10 substituted. Entries:
+bootmenu -24.5%, title_common -42.5%, mainmenu -46.5%, stage_model -0.8 to -29%, sonic_always +0.2%,
+ui_media_viewer +46.3% (+1,204,960 B: UI T8 thumbnails below the 32 dB gate and prompt textures stay 16-bit).
+Stage time: uncached (empty afs_cache and leaf_cache, warm VQ cache) 24 min 14 s wall (measured before the .nep chunk rewrite,
+which changes 44 distinct leaves; a repeat under load average 19 was stopped); .nep converter change only 2 min 42 s;
+fully cached 2 min 30 s (46 CPU-s). A cold VQ cache adds the ~3,300 T8 encodes (~0.45 s each, 2 jobs).
+
 ## Open issues
 - RTT output is RGB565: the alpha of 32-bit render targets is lost. ARGB4444 output would need an FB_W_CTRL switch per
   scene.
@@ -195,18 +330,23 @@ Inventory (`pvrtex.py svr`, 2 jobs, 19 min cold incl. 2877 VQ encodes; VQ cached
   build-time texture task). Next candidates:
   - build the fast-path tag key without 64-bit tag arithmetic;
   - an async double-buffered arena, so DMA overlaps the next frame's build.
-- Build-time textures: the game does not attach a pack yet. The whole-inventory pack is 225 MB (RAM 16 MiB), so it
-  needs per-AFS-entry sidecars attached by the platform loader (multi-pack attach/detach + loader hook). Until then
-  the game builds with `-DGS_PVR_DEV_CONVERT` (patch default `PVRTEX=0`).
-- Transfer hashing costs 13.4 us/KiB in the emulator (20.8 us/KiB with the dev copy). If game re-uploads are
-  frequent, add an address cache (source pointer + size + sampled words) or have the loader hook register asset
-  ranges. Measure in game first.
-- T8 textures that fail the VQ PSNR gate (1202 of 2877) cost 2 B/texel VRAM (PAL8 would be 1 B/texel but needs one of
-  4 palette banks per texture). Option: PAL8 for them when banks are free, baked fallback record otherwise.
+- Native leaves are verified with synthetic SVRs only (`pvrtest_inl`); the game has not booted far enough to load a
+  texture. First in-game check: the report line's `pvn` counters (identified transfers, stub checks, `bad`, preload
+  `fail`) and `miss` = 0.
+- Button prompt textures (class `btn`, never VQ): the 34 T8 and 2 CT32 ones are ARGB4444 (4-bit channels, mean
+  |diff| vs the PS2 display colours <= 6.5, max 16; glyph shapes exact). PAL8 would keep them exact at 1 B/texel but
+  needs a palette bank per CLUT (see the T8 note below).
+- Native-leaf VRAM is not evictable (it is the only copy once the source buffer is reused). It is bounded by what the
+  game keeps in GS memory (4 MiB minus frame buffers), x2 for T8 textures stored as 16-bit. If VRAM runs out the
+  preload fails (counted `fail`) and the texture is missing until re-uploaded.
+- T8 textures that stay 16-bit (UI class below 40 dB, others below their gate) cost 2 B/texel in RAM and VRAM (the
+  PS2 asset is 1 B/texel). PAL8 would keep 1 B/texel but needs one of the 4 256-entry palette banks per distinct CLUT
+  in every frame; the build cannot guarantee that per frame (several entries are live at once), and a failed bank
+  would need a runtime colour bake. Revisit with in-game `pal_full` / bank-pressure counters.
+- The DMA preload of native-leaf textures waits for completion (source may be reused). Real-hardware DMA vs store
+  queue throughput decides whether DMA is worth it there.
 - PS2 mipmaps (11 df 0x61 files) are covered but not used: the backend samples level 0. PVR mipmaps need square
   textures.
-- `assets/tools/svr.py` decodes pf 8 (16-bit) as RGB5A3 with R in the high bits and ignores the CT16-in-CT32 order of
-  >= 64x64 direct textures; the GS semantics (R low, bit 15 alpha) and the GS-table order produce coherent images
-  (checked on npc face/body and a banded 512x512 texture). The build agent's `convert_textures.py` .DT output inherits
-  that error for the 2953 pf 8 files.
+- `assets/tools/svr.py` pf 8 decoding (red/blue swap, CT16-in-CT32 order): fixed by the build agent in the working
+  tree (2026-12-08, uses `pvrtex.ct16_in_ct32`). The native leaves never used svr.py's colour decoding.
 - All timings are emulator numbers. Physical-DC verification is still pending.
