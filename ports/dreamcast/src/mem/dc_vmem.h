@@ -47,6 +47,8 @@ void dc_vm_flush(void);                                /* drop all dynamic UTLB 
 
 /* Threads that must never block in a page-in, matched by KOS thread label (max 4; e.g. "gdrom" = dc_disc reader). */
 int dc_vm_noblock_thread(const char *label);
+uint32_t dc_vm_phys(uint32_t va, uint32_t *run);       /* DMA: physical address (DIRECT; PAGED if resident), 0xFFFFFFFF none */
+int dc_vm_owns(uint32_t va);                           /* va lies in a DIRECT or PAGED region (its misses are serviced) */
 int dc_vm_resident(uint32_t va);                       /* PAGED page of va is resident in a frame (diagnostics/tests) */
 
 /* fatal (unserviceable) fault report. Without a hook: printed, then arch_abort(). A hook (tests) that returns

@@ -45,6 +45,7 @@ static int utlb_find(uint32_t va, uint32_t *pbase, uint32_t *vbase, uint32_t *si
     return 0;
 }
 
+extern uint32_t dc_vm_phys(uint32_t va, uint32_t *run) __attribute__((weak));   /* src/mem/dc_vmem.c */
 uint32_t dc_dma_phys(const void *p, size_t *contig) {
     uint32_t va = (uint32_t)(uintptr_t)p;
     if (va >= 0x80000000u && va < 0xE0000000u) {          /* P1 / P2 / P3 (KOS: P3 unmapped, treat as identity) */
@@ -55,6 +56,10 @@ uint32_t dc_dma_phys(const void *p, size_t *contig) {
         if (va >= 0xE0000000u) return 0xFFFFFFFFu;
         if (contig) *contig = 0x20000000u - (va & 0x1FFFFFFFu);
         return va & 0x1FFFFFFFu;
+    }
+    if (dc_vm_phys) {                                     /* dc_vmem (COLD=1 / DIRECT psmem): authoritative, the */
+        uint32_t run, pa = dc_vm_phys(va, &run);          /* UTLB holds only recently refilled DIRECT pages */
+        if (pa != 0xFFFFFFFFu) { if (contig) *contig = run; return pa; }
     }
     uint32_t pb, vb, sz;
     irq_mask_t m = irq_disable();

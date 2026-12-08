@@ -19,6 +19,9 @@
  *                                                 $MEMDUMP_ALLOC: game allocators); its result is base h <id>.
  *                                                 size: c<N> constant, m<M>+<B> = n*M + B, ? = other
  *   N <fn> <callee> <gpr> <value>                 integer constant passed to a (non-builtin) call in MW argument GPR
+ *   T <fn> <record> <field>                       a named field the function accesses (COMPONENT_REF; anonymous union /
+ *                                                 struct members under their owner; section 14 record-layout audit)
+ *   U <fn> <record>                               a whole record accessed (aggregate copy / clear)
  * Offsets / sizes in bytes. Pointers are followed through SSA copies, conversions, POINTER_PLUS by constants,
  * ADDR_EXPR of constant-offset references and PHIs whose arguments agree. */
 #include "gcc-plugin.h"
@@ -252,7 +255,48 @@ static bool inlined(gimple *st) {
     return false;
 }
 
+/* record-layout audit (section 14): which record fields / whole records a function touches */
+static std::set<std::string> fld_seen;
+static std::string rec_name(tree t) {
+    std::string n;
+    for (int d = 0; t && d < 8; d++) {
+        if (TREE_CODE(t) == RECORD_TYPE || TREE_CODE(t) == UNION_TYPE) {
+            tree tn = TYPE_NAME(t);
+            if (tn && TREE_CODE(tn) == TYPE_DECL) tn = DECL_NAME(tn);
+            if (!tn || TREE_CODE(tn) != IDENTIFIER_NODE || IDENTIFIER_ANON_P(tn)) return n.empty() ? "<anon>" : "<anon>::" + n;
+            n = n.empty() ? std::string(IDENTIFIER_POINTER(tn)) : std::string(IDENTIFIER_POINTER(tn)) + "::" + n;
+            t = TYPE_CONTEXT(t);
+        } else if (t && TREE_CODE(t) == NAMESPACE_DECL && DECL_NAME(t) && !IDENTIFIER_ANON_P(DECL_NAME(t))
+                   && strcmp(IDENTIFIER_POINTER(DECL_NAME(t)), "::") && DECL_CONTEXT(t)) {
+            n = std::string(IDENTIFIER_POINTER(DECL_NAME(t))) + "::" + n;
+            t = DECL_CONTEXT(t);
+        } else break;
+    }
+    return n;
+}
+static void fields(const char *fn, tree ref) {
+    for (tree r = ref; r && (TREE_CODE(r) == COMPONENT_REF || TREE_CODE(r) == ARRAY_REF || TREE_CODE(r) == BIT_FIELD_REF
+                             || TREE_CODE(r) == REALPART_EXPR || TREE_CODE(r) == IMAGPART_EXPR || TREE_CODE(r) == VIEW_CONVERT_EXPR);
+         r = TREE_OPERAND(r, 0)) {
+        if (TREE_CODE(r) != COMPONENT_REF) continue;
+        tree f = TREE_OPERAND(r, 1);
+        if (TREE_CODE(f) != FIELD_DECL || !DECL_NAME(f)) continue;
+        tree o = TREE_OPERAND(r, 0); std::string ctx = rec_name(DECL_CONTEXT(f));
+        while (ctx.compare(0, 6, "<anon>") == 0 && TREE_CODE(o) == COMPONENT_REF) {   /* anonymous union / struct: the owner's member */
+            ctx = rec_name(DECL_CONTEXT(TREE_OPERAND(o, 1))); o = TREE_OPERAND(o, 0);
+        }
+        std::string k = std::string("T\t") + fn + "\t" + ctx + "\t" + IDENTIFIER_POINTER(DECL_NAME(f));
+        if (fld_seen.insert(k).second) fprintf(out, "%s\n", k.c_str());
+    }
+    tree ty = TREE_TYPE(ref);
+    if (ty && (TREE_CODE(ty) == RECORD_TYPE || TREE_CODE(ty) == UNION_TYPE)) {   /* whole-record access (copy / clear) */
+        std::string k = std::string("U\t") + fn + "\t" + rec_name(ty);
+        if (fld_seen.insert(k).second) fprintf(out, "%s\n", k.c_str());
+    }
+}
+
 static void access(const char *fn, tree ref, char rw, gimple *st) {
+    fields(fn, ref);
     long bs = 0, bp = 0;
     Base b = ref_base(ref, &bs, &bp);
     if (!b.k || bs <= 0) return;
@@ -283,7 +327,7 @@ static int memfn(tree callee) {   /* 1 memset, 2 memcpy / memmove (dst, src, n) 
 static void dump_fn(function *f) {
     tree fn = f->decl;
     const char *me = asmname(fn);
-    memo.clear(); busy.clear(); parm_ix.clear(); local_id.clear(); alloc_ids.clear(); cur_fn = me;
+    memo.clear(); busy.clear(); parm_ix.clear(); local_id.clear(); alloc_ids.clear(); fld_seen.clear(); cur_fn = me;
     std::string ps;
     if (aggregate_value_p(TREE_TYPE(TREE_TYPE(fn)), fn) || rcls(TREE_TYPE(TREE_TYPE(fn))) == 'S') ps += 'R';
     int ix = 0;

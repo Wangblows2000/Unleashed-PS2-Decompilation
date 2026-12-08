@@ -161,7 +161,12 @@ Dropped: mips2c_sxhi.patch (hi/lo pseudo-registers in the sign-extension dataflo
     Self-control (A against A, M2CDIFF_SELF=1): 50,100 runs, 0 mismatches.
   - Callee view (M2CDIFF_VIEW): for narrowed callees the stubs record the arguments the callee reads (its
     prototype / row), so a narrowed call compares equal iff those values are equal.
-  - Results: see the table in docs/SH4_PERF.md (base-p1: 167 functions, 0 mismatches).
+  - Reference-only null-page read faults: narrowing drops the computation of arguments the callee never reads,
+    including their loads. On a random state where such a load reads the null page (unmappable on the host) the
+    reference faults and the patched code completes (func_004D6FE0: `lw a0, 0(v0)` for func_000FCCB0(void)). These
+    runs are counted separately, not compared; on every state where the reference itself is defined the two agree.
+    A one-sided fault of the PATCHED side, or a write fault, still fails.
+  - Results: HARNESS_RESULTS
 - run_argsp.sh / run_softfp.sh with the patched translators: see docs/SH4_PERF.md.
 
 ### What is left in 8+8 marshalling (next lever, not in these patches)

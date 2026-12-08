@@ -4,7 +4,10 @@ TARGET  = build/unleashed.elf
 DIAG   ?= 0
 # WATCH=0xADDR (dev): UBC operand-write watch on one longword, logs pc/pr/value (src/platform/dc_mips_rt.c)
 WATCH  ?=
-SRCS    = $(filter-out $(if $(filter 1,$(DIAG)),,src/platform/dc_diag_cd.c),$(wildcard src/*.c src/platform/*.c))
+# GS->PVR backend v2 (src/pvr, docs/PVR.md) replaces src/platform/dc_gs_pvr.c (same API, dc_gs_pvr.h); its TA and
+# texture DMA use the shared queue of src/dma/dc_dma.c (already in SRCS below).
+SRCS    = $(filter-out src/platform/dc_gs_pvr.c $(if $(filter 1,$(DIAG)),,src/platform/dc_diag_cd.c),$(wildcard src/*.c src/platform/*.c)) \
+          src/pvr/gs_pvr.c src/pvr/pvr_ta.c
 SRCS   += src/dma/dc_dma.c   # dc_disc: GD-ROM DMA straight into PS2-mapped memory (weak refs; docs/GDROM.md)
 SRCS   += $(if $(FPUDETECT),src/fpu/dc_fpu_ee.c)   # dev: EE float-semantics trap detector (docs/ABI_AUDIT.md)
 OBJS    = $(patsubst src/%.c,build/obj/%.o,$(SRCS))
@@ -24,6 +27,12 @@ $(shell mkdir -p build; echo '$(CONFIG_VARS)' | cmp -s - build/config.stamp || e
 export ASM_C
 
 all: $(TARGET)
+
+# PVRTEX=1 (default): release backend, no runtime texture conversion; textures come from the PVN1 native AFS leaves
+# (assets/tools/integration_afs_full.patch). An upload without a record is logged as PVRTEX MISS (build-coverage bug).
+# PVRTEX=0 (development): the runtime converter is compiled in again and converts such uploads (docs/PVR.md).
+PVRTEX ?= 1
+build/obj/pvr/%.o: KOS_CFLAGS += -Isrc/pvr -Isrc/platform $(if $(filter 1,$(PVRTEX)),,-DGS_PVR_DEV_CONVERT)
 
 build/obj/%.o: src/%.c build/config.stamp
 	@mkdir -p $(dir $@)
@@ -114,13 +123,37 @@ PY      = python3 -I
 $(ST)/extract: $(A)/tools/afs_extract.py
 	@mkdir -p $(ST)
 	$(PY) $(A)/tools/afs_extract.py $(GAME)/PS2ROOT/ONEPS2.AFS $(A)/extracted/oneps2 && touch $@
+# .DT textures (converted/tex): not on the gdi path (the AFS carries native PVN1 leaves, below); kept for tools.
 $(ST)/textures: $(ST)/extract $(A)/tools/convert_textures.py $(A)/tools/svr.py
 	$(PY) $(A)/tools/convert_textures.py $(A) --jobs 2 && touch $@
-# AFS_FLAGS: --jobs N parallel entry compression (output identical for any N; entries cached in converted/afs_cache)
-AFS_FLAGS ?= --jobs 2 --encoder 7z --dedupe
-$(ST)/afs: $(ST)/textures $(A)/tools/build_dc_afs.py
+# converted/svr_index.tsv (sha1 -> path of every unpacked .svr; gen_buttons.py input) without the .DT conversion:
+# same file and cache key as the textures stage (convert_textures.svr_index), reused while the extraction is unchanged.
+$(ST)/svrindex: $(ST)/extract $(A)/tools/pvrtex/svr_index.py $(A)/tools/convert_textures.py
+	$(PY) $(A)/tools/pvrtex/svr_index.py $(A) && touch $@
+# Dreamcast button prompts (build time): PS2 prompt icons/glyphs/text rewritten in copies of the original leaves
+# (converted/buttons/, keyed by original sha1; docs/BUTTONS.md), substituted into the AFS by the plugin below.
+BTN = $(A)/tools/buttons
+$(ST)/buttons: $(ST)/svrindex $(BTN)/gen_buttons.py $(BTN)/prompts.csv $(BTN)/dcglyphs.py $(BTN)/svrio.py $(BTN)/fcofte.py $(BTN)/survey.py
+	$(PY) $(BTN)/gen_buttons.py $(A) && touch $@
+# Build-time PVR textures (assets/tools/pvrtex/afs_plugin.py, docs/PVR.md "Native leaves"): every .svr leaf and every
+# SVR embedded in a .nep is stored in its PowerVR2-native form (PVN1: original GBIX/PVRT header, stub, native records);
+# src/pvr binds the game's uploads by source address, nothing is converted at runtime. Replaces the converted/tex .DT
+# outputs (no longer an AFS input). PVRTEX_OUT: VQ encode cache + inventory index (a cold build encodes ~3,300 T8
+# textures, ~0.45 s each; seed it from build-pvr/pvrtex/vq to skip that).
+PVRTEX_OUT ?= $(A)/converted/pvrtex
+PVRTEX_DEPS = $(A)/tools/pvrtex/afs_plugin.py $(A)/tools/pvrtex/pvrtex.py $(A)/tools/pvrtex/pvrhash.c src/pvr/pvr_hash.h $(A)/tools/svr.py
+# Plugin chain (fixed order, not in AFS_FLAGS): pvrtex first, buttons LAST. The buttons plugin substitutes the DC prompt
+# leaf, then hands the substituted .svr to the pvrtex converter, so its PVN1 records and identity come from the
+# substituted pixels; prompt textures are never VQ (pvrtex class 'btn'). .nep: pvrtex only; .fco: buttons only.
+AFS_PLUGINS = --plugin $(A)/tools/pvrtex/afs_plugin.py --plugin $(BTN)/afs_plugin.py
+# AFS_FLAGS: --jobs N parallel entry compression (output identical for any N; entries cached in converted/afs_cache,
+# converted leaves in converted/leaf_cache). --leaf-share writes DCZ2 entries (reader in src/platform/cri_adxf_dc.c).
+# Leaves are shared by their bytes AFTER the plugins (PVN1 / substituted prompts), so a prompt never shares with a PS2
+# copy, and identical PVN1 leaves of different entries are stored once.
+AFS_FLAGS ?= --jobs 2 --encoder 7z --leaf-share 65536
+$(ST)/afs: $(ST)/extract $(ST)/buttons $(BTN)/afs_plugin.py $(A)/tools/build_dc_afs.py $(PVRTEX_DEPS)
 	@mkdir -p $(DISC)
-	$(PY) $(A)/tools/build_dc_afs.py $(A) $(DISC)/ONEPS2.AFS $(AFS_FLAGS) && touch $@
+	PVRTEX_OUT=$(PVRTEX_OUT) $(PY) $(A)/tools/build_dc_afs.py $(A) $(DISC)/ONEPS2.AFS $(AFS_FLAGS) $(AFS_PLUGINS) && touch $@
 $(ST)/audio: $(A)/tools/convert_audio.py
 	@mkdir -p $(ST)
 	$(PY) $(A)/tools/convert_audio.py $(GAME) $(A) --aix-rate 32000 && touch $@

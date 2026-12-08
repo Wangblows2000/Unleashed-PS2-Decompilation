@@ -121,6 +121,23 @@ static int is_noblock(void) {
     for (int i = 0; i < 4 && noblock[i][0]; i++) if (!strcmp(t->label, noblock[i])) return 1;
     return 0;
 }
+int dc_vm_owns(uint32_t va) { return find(va) != NULL; }
+/* Physical address of va for DMA engines (they bypass the MMU): DIRECT regions always (the UTLB holds only the
+ * recently used part of them, so a UTLB scan is not enough), PAGED pages only while resident. *run = bytes physically
+ * contiguous from va (to the region end / frame end). 0xFFFFFFFF = no backing. */
+uint32_t dc_vm_phys(uint32_t va, uint32_t *run) {
+    region_t *r = find(va);
+    if (!r) return 0xFFFFFFFFu;
+    if (r->kind == K_DIRECT) {
+        if (run) *run = r->size - (va - r->va);
+        return (r->pa + (va - r->va)) & 0x1FFFFFFFu;
+    }
+    uint32_t page = (va - r->va) / DC_VM_FRAME, off = (va - r->va) % DC_VM_FRAME;
+    uint16_t i = r->pt[page];
+    if (i == NONE) return 0xFFFFFFFFu;
+    if (run) *run = DC_VM_FRAME - off;
+    return (((uintptr_t)pool + i * DC_VM_FRAME) & 0x1FFFFFFFu) + off;
+}
 int dc_vm_resident(uint32_t va) {
     region_t *r = find(va);
     return r && r->kind == K_PAGED && r->pt[(va - r->va) / DC_VM_FRAME] != NONE;

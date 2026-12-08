@@ -28,6 +28,7 @@ def patched(s):
                       "            if src.endswith('.cpp'):   # MW layout: derived fields start at sizeof(base), no tail-padding reuse\n"
                       "                txt2, ntp = tailpad(txt2); nhw += ntp\n")
     a = "                src2 = os.path.join(OUT, 'hw', os.path.basename(src)); "
+    if a not in s: return s   # the lead made hw/ paths per unit (relative): nothing to add
     s = rep(s, a, "                # tail-padded units: one file per unit + instance (basenames repeat across overlay directories)\n"
                   "                src2 = os.path.join(OUT, 'hw', rel + tag + '.cpp' if ntp else os.path.basename(src)); ")
     return s

@@ -65,22 +65,25 @@ static void heap_census(int force) {
     uint32_t base = HC_W32(0x00872C7Cu), size = HC_W32(0x00872C80u);
     if (!base || !size || size > 0x4000000u) return;
     uint32_t lo = base & ~0xFFFFu, hi = (base + size + 0xFFFFu) & ~0xFFFFu, n = 0;
-    static uint8_t nz[1024];
+    static uint8_t nz[1024], ever[1024];   /* ever: page non-zero at any sample (union = pages a demand-backed heap needs) */
+    uint32_t ne = 0;
     for (uint32_t p = lo, k = 0; p < hi && k < sizeof nz; p += 0x10000, k++) {
         const volatile uint32_t *w = (const volatile uint32_t *)(uintptr_t)p; unsigned i = 0;
         while (i < 0x4000 && !w[i]) i++;
-        nz[k] = i < 0x4000; n += nz[k];
+        nz[k] = i < 0x4000; n += nz[k]; ever[k] |= nz[k]; ne += ever[k];
     }
     if (n > heap_hw) heap_hw = n;
     if (!force && n == heap_last) return;
     heap_last = n;
-    printf("heapscan: block %08lx+%06lx: %lu of %lu pages non-zero (%lu KiB), high water %lu KiB |",
+    printf("heapscan: block %08lx+%06lx: %lu of %lu pages non-zero (%lu KiB), high water %lu KiB, ever %lu KiB |",
            (unsigned long)base, (unsigned long)size, (unsigned long)n, (unsigned long)((hi - lo) >> 16),
-           (unsigned long)(n * 64), (unsigned long)(heap_hw * 64));
-    for (int h = 0; h < 12; h++) {
-        uint32_t b = HC_W32(0x00877280u + h * 0x30), s = HC_W32(0x00877280u + h * 0x30 + 4), c = 0, t = 0;
-        for (uint32_t p = b & ~0xFFFFu; p < b + s && p >= lo && p < hi; p += 0x10000) { t++; c += nz[(p - lo) >> 16]; }
-        printf(" %d:%lu/%lu", h, (unsigned long)c, (unsigned long)t);
+           (unsigned long)(n * 64), (unsigned long)(heap_hw * 64), (unsigned long)(ne * 64));
+    for (int h = 0; h < 12; h++) {   /* heap h: pages non-zero now / ever / spanned, in the CURRENT layout */
+        uint32_t b = HC_W32(0x00877280u + h * 0x30), s = HC_W32(0x00877280u + h * 0x30 + 4), c = 0, e = 0, t = 0;
+        for (uint32_t p = b & ~0xFFFFu; p < b + s && p >= lo && p < hi; p += 0x10000) {
+            t++; c += nz[(p - lo) >> 16]; e += ever[(p - lo) >> 16];
+        }
+        printf(" %d:%lu/%lu/%lu", h, (unsigned long)c, (unsigned long)e, (unsigned long)t);
     }
     printf("\n");
 }

@@ -61,7 +61,8 @@ def _hashlib(outdir):
         so = os.path.join(outdir, 'libpvrhash.so'); src = os.path.join(HERE, 'pvrhash.c')
         hdr = os.path.join(HERE, '..', '..', '..', 'src', 'pvr', 'pvr_hash.h')
         if not os.path.exists(so) or os.path.getmtime(so) < max(os.path.getmtime(src), os.path.getmtime(hdr)):
-            subprocess.check_call(['cc', '-O2', '-shared', '-fPIC', '-o', so + '.tmp', src]); os.replace(so + '.tmp', so)
+            tmp = f'{so}.{os.getpid()}.tmp'   # per-process: AFS --jobs workers may build it concurrently
+            subprocess.check_call(['cc', '-O2', '-shared', '-fPIC', '-o', tmp, src]); os.replace(tmp, so)
         _lib = ctypes.CDLL(so); _lib.pvr_hash_buf.restype = ctypes.c_uint64
         _lib.pvr_hash_buf.argtypes = [ctypes.c_char_p, ctypes.c_uint32]
     return _lib
@@ -193,9 +194,10 @@ def vq_encode(argb, w, h, cache):
     if not os.path.exists(dt):
         with tempfile.TemporaryDirectory() as t:
             png = os.path.join(t, 'i.png'); Image.fromarray(rgba, 'RGBA').save(png)
-            r = subprocess.run([PVRTEX_BIN, '-i', png, '-o', dt + '.tmp.dt', '-f', 'AUTO', '-c', 'small'], capture_output=True)
-            if r.returncode or not os.path.exists(dt + '.tmp.dt'): return None
-            os.replace(dt + '.tmp.dt', dt)
+            tmp = f'{dt}.{os.getpid()}.tmp.dt'   # per-process: the same texture can be encoded by two AFS workers
+            r = subprocess.run([PVRTEX_BIN, '-i', png, '-o', tmp, '-f', 'AUTO', '-c', 'small'], capture_output=True)
+            if r.returncode or not os.path.exists(tmp): return None
+            os.replace(tmp, dt)
     d = open(dt, 'rb').read()
     hs, cbn, ptype = 32 * (d[9] + 1), d[10] + 1, struct.unpack_from('<I', d, 16)[0]
     if not (ptype >> 30) & 1 or struct.unpack_from('<HH', d, 12) != (w, h): return None
@@ -501,9 +503,10 @@ def svr_index(assets, outdir):
     for r in csv.DictReader(open(man)):
         if r['format'] == 'svr_texture' and r['extracted_path'] not in m:
             m[r['extracted_path']] = hashlib.sha1(open(os.path.join(assets, r['extracted_path']), 'rb').read()).hexdigest()
-    with open(cache + '.tmp', 'w') as g:
+    tmp = f'{cache}.{os.getpid()}.tmp'   # per-process (concurrent AFS workers)
+    with open(tmp, 'w') as g:
         g.write(key + '\n'); g.writelines('%s\t%s\n' % kv for kv in m.items())
-    os.replace(cache + '.tmp', cache)
+    os.replace(tmp, cache)
     return m
 
 def cmd_svr(a):

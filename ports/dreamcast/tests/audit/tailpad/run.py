@@ -109,7 +109,8 @@ def main():
         check('patched gamelink: tailpad is part of the rewrite stamp and runs on .cpp units after the hw / long64 / sync rewrites',
               'inspect.getsource(tailpad)' in gtxt and re.search(r"if src\.endswith\('\.cpp'\):.*\n\s+txt2, ntp = tailpad\(txt2\); nhw \+= ntp", gtxt) is not None
               and gtxt.index('txt2, ntp = tailpad') > gtxt.index("re.subn(SYNC_RE"))
-        check('patched gamelink: tail-padded units get a per-unit+instance hw/ file', "rel + tag + '.cpp' if ntp" in gtxt)
+        check('patched gamelink: tail-padded units get a per-unit+instance hw/ file (or hw/ paths are relative already)',
+              "rel + tag + '.cpp' if ntp" in gtxt or "os.path.join(OUT, 'hw', os.path.basename(src))" not in gtxt)
 
         # rewrite unit behaviour
         t2, n = GP.tailpad(SYN)

@@ -7,6 +7,7 @@
  * Behaviour: unchanged (reads only, then calls the original). */
 #include <stdint.h>
 #include <stdio.h>
+#include <kos/thread.h>
 
 #define W32(a) (*(volatile uint32_t *)(uintptr_t)(a))
 #define W8(a)  (*(volatile uint8_t *)(uintptr_t)(a))
@@ -35,8 +36,10 @@ uint32_t __wrap_func_000FD190(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
         int key = a0 == 0x00D3BAD8u;
         if ((p20 && b24 && n < 64) || (key && nd < 8)) {
             n++;
-            printf("FD190 PROBE: s %08lx (%s) p20 %08lx (%s now) own %u ra %p\n", (unsigned long)a0, heap_of(a0),
-                   (unsigned long)p20, p20 ? heap_of(p20) : "-", b24, __builtin_return_address(0));
+            kthread_t *t = thd_get_current();
+            printf("FD190 PROBE: s %08lx (%s) p20 %08lx (%s now) own %u ra %p thread '%s'\n", (unsigned long)a0,
+                   heap_of(a0), (unsigned long)p20, p20 ? heap_of(p20) : "-", b24, __builtin_return_address(0),
+                   t ? t->label : "?");
             if (key && nd++ == 0) dc_trace_dump();
         }
     }

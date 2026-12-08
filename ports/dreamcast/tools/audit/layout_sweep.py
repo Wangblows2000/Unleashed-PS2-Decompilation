@@ -5,6 +5,7 @@ constant offset, size, read/write), mem* call sizes and local aggregates. Source
 (abi_sweep.gen_text); translated units skipped. Never writes build/. Cached on command + text + plugin bytes.
 usage: ~/src/venv/bin/python tools/audit/layout_sweep.py [-j N] [--only SUBSTR] [--addrs A,B]   (needs . ./env.sh)
   --addrs: compile these decomp functions' units as well (by address, even when routed to bin2asm: calibration)
+  --objs FILE: only these objects (-> build-abi/mdump_only.tsv)
   --tailpad: the text after tools/audit/tailpad.py's rewrite (mw_tailpad.patch), units with a rewrite only ->
              build-abi/mdump_tp/, build-abi/mdump_tp.tsv (then: layout_audit.py --tsv build-abi/mdump_tp.tsv)
 Output: build-abi/mdump.tsv (obj  source  inst  dumpfile  status)"""
@@ -69,6 +70,9 @@ def main():
     jobs = int(a[a.index('-j') + 1]) if '-j' in a else 2
     objs = [l.strip() for l in open(os.path.join(ABI, 'objs.list')) if l.strip().startswith(W.OBJROOT)]
     if '--only' in a: objs = [o for o in objs if a[a.index('--only') + 1] in o]
+    if '--objs' in a:   # explicit object list (one path per line, e.g. units with record-layout diffs, section 14)
+        want = {l.strip() for l in open(a[a.index('--objs') + 1]) if l.strip()}
+        objs = [o for o in objs if o in want]
     if TAILPAD:   # only units whose code the rewrite changes (build-abi/tailpad.tsv from tools/audit/tailpad.py)
         tpu = {l.split('\t')[0] for l in open(os.path.join(ABI, 'tailpad.tsv')) if l.rstrip('\n').endswith('\tchanged')}
         objs = [o for o in objs if o in tpu]
@@ -87,7 +91,7 @@ def main():
         for r in ex.map(one, objs):
             rows.append(r); n += 1
             if n % 1000 == 0: print(f'{n}/{len(objs)} {time.time() - t:.0f}s', flush=True)
-    out = os.path.join(ABI, 'mdump_tp.tsv' if TAILPAD else 'mdump.tsv' if '--only' not in a else 'mdump_only.tsv')
+    out = os.path.join(ABI, 'mdump_tp.tsv' if TAILPAD else 'mdump.tsv' if '--only' not in a and '--objs' not in a else 'mdump_only.tsv')
     with open(out, 'w') as f:
         for obj, src, inst, dump, st in rows: f.write(f'{obj}\t{src}\t{"" if inst is None else inst}\t{dump}\t{st}\n')
     from collections import Counter

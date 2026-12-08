@@ -115,6 +115,16 @@ int main(int argc, char **argv) {
     for (uint32_t i = 0; i < (2u << 20) / 4; i += 4096 / 4) if (v[i] != ~i) ok = 0;
     CHECK("direct_refill_after_flush", ok && *(volatile uint32_t *)&dc_vm_stats.miss_direct - m0 >= 137, "ok %d misses %lu", ok, (unsigned long)(dc_vm_stats.miss_direct - m0));
     printf("INFO direct misses %lu\n", (unsigned long)dc_vm_stats.miss_direct);
+    /* DMA translation must not depend on the UTLB contents (dynamic: only recently used DIRECT pages are in it) */
+    {   uint32_t run1 = 0, run2 = 0, run3 = 0;
+        dc_vm_flush();
+        uint32_t p1 = dc_vm_phys(VA_DIRECT + 0x12344, &run1), p2 = dc_vm_phys(VA_DIRECT + 0x100010, &run2);
+        uint32_t p3 = dc_vm_phys(VA_DIRECT + 0x1FFFE0, &run3), p4 = dc_vm_phys(VA_DIRECT + 0x200000, NULL);
+        CHECK("direct_phys_flushed", p1 == phys + 0x12344 && run1 == 0x100000 - 0x12344 && p2 == phys + 0x100010
+              && run2 == 0x80000 - 0x10 && p3 == phys + 0x1FFFE0 && run3 == 0x20 && p4 == 0xFFFFFFFFu,
+              "p1 %08lx/%lx p2 %08lx/%lx p3 %08lx/%lx p4 %08lx", (unsigned long)p1, (unsigned long)run1, (unsigned long)p2,
+              (unsigned long)run2, (unsigned long)p3, (unsigned long)run3, (unsigned long)p4);
+    }
 
     /* ---- PAGED, SYNC fill: 12 pages > 8 frames ---- */
     img_a = memalign(32, NPAGES * PG); img_t = memalign(32, NPAGES * PG);
@@ -138,6 +148,15 @@ int main(int argc, char **argv) {
     CHECK("paged_sync_exec", ok, "wrong result");
     CHECK("paged_sync_evict", dc_vm_stats.pageins_sync >= NPAGES + 4 && dc_vm_stats.evictions + 8 >= dc_vm_stats.pageins_sync,
           "pageins %lu evictions %lu", (unsigned long)dc_vm_stats.pageins_sync, (unsigned long)dc_vm_stats.evictions);
+    {   int res = 0, nres = 0, okp = 1;
+        uint32_t plo = (uint32_t)(uintptr_t)pool & 0x1FFFFFFFu;
+        for (int p = 0; p < NPAGES; p++) {
+            uint32_t va = VA_SYNC + p * PG + 0x234, run = 0, pa = dc_vm_phys(va, &run);
+            if (dc_vm_resident(va)) { res++; if (pa - plo >= 8u * PG || (pa & (PG - 1)) != 0x234 || run != PG - 0x234) okp = 0; }
+            else { nres++; if (pa != 0xFFFFFFFFu) okp = 0; }
+        }
+        CHECK("paged_phys", okp && res && nres, "ok %d resident %d not %d", okp, res, nres);
+    }
     ok = check_ids(VA_SYNC) && check_ids(VA_SYNC) && check_ids(VA_SYNC);          /* distinct page contents, evicted and reloaded */
     CHECK("paged_sync_distinct_pages", ok, "stale or wrong page mapped");
     ok = memcmp((void *)(uintptr_t)(VA_SYNC + 5 * PG), img_a + 5 * PG, PG) == 0;   /* data read of a paged page */

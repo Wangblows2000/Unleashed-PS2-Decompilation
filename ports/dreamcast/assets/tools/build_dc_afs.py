@@ -4,13 +4,20 @@
 usage: build_dc_afs.py ASSETS_DIR OUT.AFS [--jobs N] [--encoder zlib|7z] [--no-cache] [--dedupe] [--plugin FILE.py]...
                        [--leaf-share MIN_BYTES] [--min-unit BYTES]
 - Every kept AFS entry's one. container is rebuilt recursively with the same entry names and order.
-  Leaves are copied unchanged: the ORIGINAL texture code parses the .svr files (sizes, GS upload packets) and
+  Leaves are copied unchanged unless a --plugin converts them. The Makefile chain (fixed order):
+  assets/tools/pvrtex/afs_plugin.py (.svr, .nep -> PVN1 native PVR leaves, parsed by the ORIGINAL texture code,
+  bound by src/pvr; docs/PVR.md) then assets/tools/buttons/afs_plugin.py (LAST: substitutes the Dreamcast prompt
+  .svr/.fco and passes a substituted .svr on to the pvrtex converter; docs/BUTTONS.md). Without plugins the
+  ORIGINAL texture code parses the .svr files (sizes, GS upload packets) and
   dc_gs_pvr converts the GS uploads to PVR textures. DC_AFS_TEX=dt replaces *.svr leaves by
   converted/tex/<sha1(svr)>.dt (pvrtex .DT, VQ) - only valid once the SVR loader is hooked to bind .DT data;
   with the original parser it reads VQ bytes as SVR headers (wrong sizes -> heap overrun, 2026-12-07). Entry data is 32-byte aligned inside containers (DMA friendly).
-- Language-variant ids (afs_langremap.csv targets: lang 1 = 2nd English set, 3 FR, 4 DE, 5 IT, 6 ES) are
-  not stored: their table entries alias the English base entry, so func_000FE1E0 still returns a valid
-  id and every console language loads English data.
+- Language variants (afs_langremap.csv = the remap tables func_000FE1E0 searches: base id -> lang 1 English,
+  3 FR, 4 DE, 5 IT, 6 ES; language 0 and ids missing from a table keep the base id): the BASE ids hold the JAPANESE
+  data (kana/kanji glyph atlases, ruby runs in their .fco; e.g. id 30 info_text vs its lang-1 id 4224), the lang-1
+  targets the English data. Only the English set is stored: a base id with a lang-1 target and every FR/DE/IT/ES
+  target of that base alias the English entry (a base without a lang-1 target keeps its own data), so every id
+  func_000FE1E0 can return resolves to stored English data (assets/tools/check_langalias.py).
 - Entries whose rebuilt bytes equal an earlier stored entry are not stored twice either: their table entry
   points at the earlier copy (same offset and size; --dedupe enables). The game sees identical bytes.
 - Each stored entry is raw-DEFLATE compressed when that is smaller: 'DCZ1', u32 raw size, u32 compressed
@@ -23,7 +30,9 @@ usage: build_dc_afs.py ASSETS_DIR OUT.AFS [--jobs N] [--encoder zlib|7z] [--no-c
   (kept under the same name in the same container) or None to keep the original. Results are cached per converter
   tag and input SHA-1 in converted/leaf_cache/<tag>/, so changing one converter (new tag) reconverts only its leaf
   class; entries whose rebuilt bytes did not change come from the entry cache. Coverage per leaf extension (leaves
-  found, converted, bytes in/out, converter) is written to converted/afs_coverage.csv on every run.
+  found, converted, bytes in/out, converter) is written to converted/afs_coverage.csv on every run. A later plugin
+  may chain an earlier one: plugins are loaded in command-line order into this module's CONVERTERS, which a plugin
+  module can read as sys.modules['__main__'].CONVERTERS while it loads (load_plugins).
 - --leaf-share MIN (implies --dedupe): leaves (with their 32-byte container pad) that occur more than once among the
   stored entries are stored once. Units are grouped by the exact set of entries that contain them; a group is shared
   when its estimated compressed size (= bytes saved per extra disc read) >= MIN, else its copies stay inline; repeats
@@ -296,6 +305,15 @@ def main_share(a, assets, out, jobs, encoder, cache, ex, texdir, entries, alias)
           f'p99 {v[int(len(v)*.99)]}, max {v[-1]}')
     return cov
 
+def load_plugins(a):
+    """--plugin FILE.py ... in order: each module's CONVERTERS updates (and may chain) the ones loaded before it."""
+    import importlib.util
+    for i, x in enumerate(a):
+        if x == '--plugin':
+            spec = importlib.util.spec_from_file_location('afs_plugin_%d' % i, a[i + 1])
+            m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+            CONVERTERS.update(m.CONVERTERS)
+
 def main(a):
     assets, out = a[0], a[1]
     jobs = int(a[a.index('--jobs') + 1]) if '--jobs' in a else 4
@@ -304,18 +322,20 @@ def main(a):
     dedupe = '--dedupe' in a
     global LEAF_CACHE
     LEAF_CACHE = None if '--no-cache' in a else os.path.join(assets, 'converted/leaf_cache')
-    import importlib.util
-    for i, x in enumerate(a):
-        if x == '--plugin':
-            spec = importlib.util.spec_from_file_location('afs_plugin_%d' % i, a[i + 1])
-            m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
-            CONVERTERS.update(m.CONVERTERS)
+    load_plugins(a)
     ex = os.path.join(assets, 'extracted/oneps2')
     texdir = os.path.join(assets, 'converted/tex')
     cache = None if '--no-cache' in a else os.path.join(assets, 'converted/afs_cache')
     entries = list(csv.DictReader(open(os.path.join(ex, 'afs_entries.csv'))))
     n = len(entries)
-    alias = {int(r['to_index']): int(r['from_index']) for r in csv.DictReader(open(os.path.join(assets, 'afs_langremap.csv')))}
+    remap = list(csv.DictReader(open(os.path.join(assets, 'afs_langremap.csv'))))
+    eng = {int(r['from_index']): int(r['to_index']) for r in remap if r['lang_code'] == '1'}   # base (JP) -> English
+    alias = {}
+    for r in remap:
+        f, t = int(r['from_index']), int(r['to_index'])
+        if r['lang_code'] == '1': alias[f] = t                # base id serves the English set
+        else: alias[t] = eng.get(f, f)                        # other languages: English (base if none)
+    assert not set(alias.values()) & set(alias), 'alias chains'
     if '--leaf-share' in a:
         cov = main_share(a, assets, out, jobs, encoder, cache, ex, texdir, entries, alias)
         write_coverage(assets, cov)

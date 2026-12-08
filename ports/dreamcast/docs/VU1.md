@@ -89,14 +89,57 @@ Options with `--ftrv` (tests/vu1/ftrv_cov.py prints the coverage and rejection r
 - Variants: `make -f tests/vu1/Makefile B=build-vu1/x VU1C_FLAGS="--ftrv --acc-cfg --ftrv-ext --ftrv-cache" all`.
 
 ## SH-4 benchmark (tests/vu1/sh4.mk, flycast)
-`vu1diff -D` records the R-mode cases (registers, non-zero data words, the host translation's result hashes, VU pairs
-executed); `vu1bench.c` replays them on the SH-4 build (min of 5 timed runs per case, GIF output only hashed) and checks
-the result hashes. `bench_report.py` -> per-chunk ns, ns per VU pair, A/B ratios, sizes.
+`vu1diff -D -L 40000000` records the 364 R-mode run-0 cases (registers, non-zero data words, the host translation's result
+hashes, VU pairs executed); `vu1bench.c` replays them on the SH-4 build (min of 5 timed runs per case, GIF output only
+hashed), checks the hashes (R regs, M memory, K GIF bytes, S control flow = stop pc + XGKICK count/sizes) and dumps the
+final state of failing cases (`VUD:`); the same file built for the host (`build-vu1/host/vu1bench_host <records>`) dumps
+the expected state, `tests/vu1/vud_diff.py` diffs them. `bench_report.py` -> per-chunk ns, ns/VU pair, A/B, sizes.
+Conditions: flycast-headless (saturncast), RAM32=1, `reicast_emulate_framebuffer=enabled`, one emulator. Flycast time
+is instruction-count based (4-instruction loop = 15.04 ns/iteration, ~0.75 cycle/instruction at 200 MHz; no cache, FPU
+latency or stall model): "flycast ns", not hardware time. Timer floor ~2 us per call (2-pair E-stub = 2.08 us).
+
+Totals over the 364 cases (107.7 M VU pairs executed, 2.62 M GIF vertices), VU .text = sh-elf-size of the 9 objects
+(all rows compiled with the fixed `DC_VU_SH4` runtime, i.e. real FTRV where used):
+
+| config | translation | gcc | VU .text | flycast total | on-target check |
+|---|---|---|---|---|---|
+| b5 (git HEAD vu1c.py) | FTRV, no static entries | -O2 | 2,523,740 | 6.878 s (15 cases abort on dispatch miss; other 349: 5.516 s vs 5.462 s now at -O2) | 205/364, 15 control-flow |
+| b6 (04:37 tree) | FTRV 595, JR switch = all labels | -O2 | 2,895,636 | 12.335 s | 215/364 (FTRV rounding), control flow 364/364 |
+| same, -Os | as b6 | -Os | 2,260,276 | 14.003 s (+13.5%) | as b6 |
+| x | FTRV 1,024 + XMTRX cache | -O2 | 2,995,264 | 12.839 s | 174/364, control flow 364/364 |
+| scalar, JR all | no FTRV | -O2 | 2,860,704 | 12.222 s | 361/364 |
+| scalar, JR all | no FTRV | -O2 -ffp-contract=off | 2,902,508 | 12.458 s | 361/364 |
+| **default now** | scalar, JR targeted | -O2 -ffp-contract=off | 2,620,108 | 12.317 s | 361/364 (3 = flycast denormal operands), control flow 364/364 |
+| default, Makefile flags as b5 | scalar, JR targeted | -O2 | 2,573,828 | 12.077 s | 361/364 |
+
+The 3 failing cases with exact translation: flycast keeps denormal operands under FPSCR.DN=1 (probe; real SH-4 flushes them,
+as the host's DAZ): `vud_diff.py` shows MAXF/0 swaps after divisions by integer bit patterns in float lanes.
+FTRV: no gain on flycast (mat_load per site; the cache variant is slower: key compare + lost scheduling) and inexact.
+Cost per VU pair: 115 ns on average (VU1: 3.39 ns/pair, ~34x), 50-490 ns per chunk; per-vertex for chunks with a vertex
+loop (innermost backward loop holding a 4x4 chain, `--chunks`): 0.8-5.5 us/vertex (e.g. 77d8ff03 59-pair loop 3.2 us,
+a653623f 18 pairs 1.3 us, beae1fa7 13 pairs 0.8 us; PS2 VU1: 0.04-0.2 us). Chunk calls cost ~2-3 us each (copy-in/out of
+the used VF registers; loops crossing chunk boundaries, e.g. bbc4a904 at 487 ns/pair). The translated VU1 path alone
+cannot carry gameplay vertex rates: transform-heavy programs need a native SH-4/PVR path (see open issues).
+
+## Size
+- b5 -> b6: +380 KB in the lead build. Cause: the static entry labels (correctness: MSCNT E+2, BAL/JALR returns, JR
+  targets, fall-through; b5 translation in vu1bench: 15 of 364 cases abort on dispatch miss) multiplied by a code-shape
+  flaw: every JR/JALR (233 sites) switched over all labels of its chunk. Now a JR switches over its constant targets
+  (jr_constants) or the chunk's own BAL/JALR return labels; other targets leave through the dispatcher (`--jr-switch-all`
+  restores the old shape). Switch cases: b5 6,667 -> b6 12,761 -> now 6,274.
+- Now vs b5 with b5's flags (-O2): +50,098 B (+2.0%, `tests/vu1/gen_cmp.py build-vu1/head/gen build-vu1/gen --objs
+  build-vu1/sh4/hd build-vu1/sh4/fm`; fit 40 B per added entry label). `-ffp-contract=off` adds 46 KB (+1.8%) and 1.9%
+  flycast time for results identical on flycast (its FMAC is not fused): kept for exactness until FMAC is checked on hardware.
+- -Os: -21.9% size, +13.5% time. Unit 0x74FB34 (8 chunks, 1,785 pairs, 128 KB at -O2, 92 KB at -Os) has no static
+  reference (program table or code): candidate for removal once a run-time counter shows it is never uploaded.
+- 41,778 pairs but 2,097 unique pair words; 45% of 16-pair windows recur in other chunks: shared-code extraction is the
+  remaining large size lever (not implemented).
 
 ## Wiring (Makefile / gamelink)
 - Stage `build/stamps/vu1`: `python3 tools/vu1_extract.py build/vu1 && python3 tools/vu1c.py --out build/vu1/gen [--entries build/vu1/entries.txt]`
   (depends on `orig/SLUS_218.46`, tools/vu1*.py; ~30 s). Outputs `build/vu1/gen/vu1_gen_00..07.c`, `vu1_gen_tab.c`.
-- Compile each generated file with the platform flags + `-Isrc/platform` (`-O2`) and link with `src/platform/dc_vu1.c`.
+- Compile each generated file with the platform flags + `-O2 -ffp-contract=off -Isrc/platform` (build-vu1/integration.patch;
+  objects depend on the generated file and dc_vu1_rt.h / dc_vu1.h) and link with `src/platform/dc_vu1.c`.
 - `dc_ps2hw.c`: `dc_vu1_init()` at startup / VIF1 FBRST reset; VIF1 codes through `dc_vu1_vifcode`; EE 0x1100xxxx through
   `dc_vu_ee_ptr` (dc_vumem.h); `dc_gif_stream` non-static.
 - Runtime diagnostics: `dc_vu1_stats` (mpg_unknown / dispatch_miss with last_unknown_key / last_miss_key / last_miss_pc).
