@@ -4,9 +4,14 @@
 #include <string.h>
 #include "dc_vu1.h"
 #include "dc_vumem.h"
+#if defined(DC_VU_SH4) && !defined(DC_VU1_NO_TRACE)
+#include <kos/thread.h>
+#include <kos/irq.h>
+#endif
 
 dc_vu1_t dc_vu1;
 dc_vu1_stats_t dc_vu1_stats;
+uint32_t dc_vu1_prog_calls[DC_VU1_MAXPROG];        /* chunk-function dispatches per dc_vu1_progs[] index */
 
 /* EE view of the VU memories (dc_vumem.h).  VU1 data IS dc_vu1.mem and VU0 data IS dc_vu0_data: no shadow copy.
  * dc_vu0_data is weak only for the transition from the old dc_ps2hw.c, which aliased it into its own 64 KiB
@@ -72,7 +77,21 @@ static void mpg(uint32_t imm, const uint32_t *w, uint32_t nwords) {
         if (s != SEG_NONE) seg_clear_chunk(s);
     }
     int idx = find_prog(hash_chunk(addr, w, nwords));
-    if (idx < 0) { dc_vu1_stats.mpg_unknown++; dc_vu1_stats.last_unknown_key = hash_chunk(addr, w, nwords); return; }
+    if (idx < 0) {
+        dc_vu1_stats.mpg_unknown++; dc_vu1_stats.last_unknown_key = hash_chunk(addr, w, nwords);
+#ifndef DC_VU1_NO_TRACE
+        if (dc_vu1_stats.mpg_unknown <= 16)
+            printf("VU1MPG unknown key %08lx addr %u n %u (no translation)\n", (unsigned long)dc_vu1_stats.last_unknown_key, (unsigned)addr, (unsigned)n);
+#endif
+        return;
+    }
+#ifndef DC_VU1_NO_TRACE
+    static uint8_t up_seen[DC_VU1_MAXPROG];         /* first upload of each program: the loaded set (hot/cold split) */
+    if (idx < DC_VU1_MAXPROG && !up_seen[idx]) {
+        up_seen[idx] = 1;
+        printf("VU1MPG vu1c_%08lx addr %u n %u (mpg %u)\n", (unsigned long)dc_vu1_progs[idx].key, (unsigned)addr, (unsigned)n, dc_vu1_stats.mpg);
+    }
+#endif
     for (uint32_t k = 0; k < n; k++) seg_at[(addr + k) & 0x7FF] = (uint16_t)idx;
 }
 
@@ -97,14 +116,44 @@ static inline void fpscr_leave(uint32_t o) {
 
 static uint32_t run_fpscr, in_run;                    /* caller FPSCR while a VU1 program runs (GIF consumer) */
 
+#if defined(DC_VU_SH4) && !defined(DC_VU1_NO_TRACE)
+/* COLD=1 code split (docs/MEMORY_FIT.md): translated VU1 code may be demand-paged only where a page fault can block.
+ * Prints each distinct run context once: thread, SR.IMASK, inside a KOS IRQ.  imask != 0, irq 1 or the intc
+ * dispatcher thread (prio 1, dc_ps2k_intc.c) mean the programs run there must be pinned resident. */
+static void ctx_check(void) {
+    static uintptr_t seen[8]; static unsigned nseen;
+    uint32_t sr; __asm__ volatile("stc sr,%0" : "=r"(sr));
+    unsigned im = (sr >> 4) & 0xF; int ii = irq_inside_int();
+    kthread_t *t = thd_get_current();
+    uintptr_t id = (uintptr_t)t ^ (im ? 1u : 0u) ^ (ii ? 2u : 0u);
+    for (unsigned k = 0; k < nseen; k++) if (seen[k] == id) return;
+    if (nseen == 8) return;
+    seen[nseen++] = id;
+    printf("VU1CTX run %u thread %d '%s' prio %d imask %u irq %d\n", dc_vu1_stats.runs, t ? (int)t->tid : -1,
+           t ? t->label : "?", t ? (int)t->prio : -1, im, ii);
+}
+#else
+static inline void ctx_check(void) {}
+#endif
+
 void dc_vu1_run(uint32_t pc) {
+    dc_vu1_stats.runs++;
+    ctx_check();
     uint32_t fp = fpscr_enter();
     run_fpscr = fp; in_run = 1;
-    dc_vu1_stats.runs++;
     for (int guard = 0; guard < 1000000; guard++) {
         pc &= 0x7FF;                                  /* 11-bit micro PC (16 KiB micro memory) */
         uint16_t s = seg_at[pc];
         if (s == SEG_NONE) { dc_vu1_stats.dispatch_miss++; dc_vu1_stats.last_miss_key = 0; dc_vu1_stats.last_miss_pc = pc; break; }
+        if (s < DC_VU1_MAXPROG && !dc_vu1_prog_calls[s]++) {   /* first call: the reached-program log (hot/cold code split) */
+#ifndef DC_VU1_NO_TRACE
+            fpscr_leave(fp);
+            printf("VU1USE vu1c_%08lx first call #%u (run %u)\n", (unsigned long)dc_vu1_progs[s].key, ++dc_vu1_stats.progs_used, dc_vu1_stats.runs);
+            fpscr_enter();
+#else
+            ++dc_vu1_stats.progs_used;
+#endif
+        }
         int rc = dc_vu1_progs[s].fn(&dc_vu1, pc);
         if (rc == -1) break;
         if (rc == -2) { dc_vu1_stats.dispatch_miss++; dc_vu1_stats.last_miss_key = dc_vu1_progs[s].key; dc_vu1_stats.last_miss_pc = dc_vu1.miss_pc; break; }

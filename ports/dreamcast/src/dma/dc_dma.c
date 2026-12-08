@@ -87,9 +87,12 @@ void dc_dma_wback(const void *p, size_t n) {
     uintptr_t a = (uintptr_t)p & ~31u, e = (uintptr_t)p + n;
     for (; a < e; a += 32) __asm__ __volatile__("ocbwb @%0" : : "r"(a) : "memory");
 }
+/* game build: the shared out-of-line purge in dc_ps2k_sys.c (one 16 KiB KOS line buffer for the whole port). Weak, so
+ * the standalone tests (tests/dma) link without it and purge the range line by line instead (same result). */
+extern void dc_dcache_purge_all(void) __attribute__((weak));
 void dc_dma_purge(const void *p, size_t n) {
     if (!n) return;
-    if (n >= DC_DMA_PURGE_ALL_MIN) { dcache_purge_all(); return; }
+    if (n >= DC_DMA_PURGE_ALL_MIN && dc_dcache_purge_all) { dc_dcache_purge_all(); return; }
     uintptr_t a = (uintptr_t)p & ~31u, e = (uintptr_t)p + n;
     for (; a < e; a += 32) __asm__ __volatile__("ocbp @%0" : : "r"(a) : "memory");
 }

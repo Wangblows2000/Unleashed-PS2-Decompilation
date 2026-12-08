@@ -64,8 +64,12 @@
 #define RAW_MAX (1u << 20)
 #define REPORT_FRAMES 120
 #define TGT_MAX 8
-#define SCN_MAX 24
-#define SEG_MAX 96
+#ifndef SCN_MAX
+#define SCN_MAX 24     /* PVR scenes per batch (frame, or up to a mid-frame flush) */
+#endif
+#ifndef SEG_MAX
+#define SEG_MAX 96     /* scene segments per batch */
+#endif
 #define ZQ_MAX 96
 #define ZMIN 1e-8f
 
@@ -73,7 +77,8 @@
 static struct {
     unsigned frames, prims, verts, dropped, off_target, no_tex, uploads, upl_bytes, conv, conv_bytes,
              hits, vram_fail, unsupported, evict, evict_bytes, baked, pal_new, pal_hit, scenes, rtt_scenes, bgcopy,
-             promoted, zfit, fastv;
+             promoted, zfit, fastv,
+             flush_scn, flush_pool, flush_split, dispfb_w, dispfb_chg, flip_empty, frame_scenes;   /* mid-frame flushes */
     uint64_t conv_ns, build_ns, fast_ns;
 } S;
 gs_pvr_stats_t gs_pvr_stats;
@@ -791,7 +796,7 @@ static int view_load(view_t *V) {
                 if (!V->baked || V->csa) continue;
                 int ci = clut_upl(V->cbp, V->cpsm);
                 if (ci < 0 || (uint32_t)upl[ci].id != c->aux) continue;
-            } else if (V->baked) continue;
+            } else if (V->baked && c->psm != 0x13) continue;   /* T8 view: baked record, or PAL8 (CLUT bound at draw) */
             if (c->flags & PVTX_FL_BANDS) {   /* banded level: every extra band must be resident and the paired one */
                 uint32_t nb = (c->flags & PVTX_FL_BANDS) >> 4, step = (U->bytes + 255) / 256, ok = 1;
                 for (uint32_t b = 1; b <= nb && ok; b++) {
@@ -1018,15 +1023,16 @@ static void scene_seal(int si, int to_fb) {
     T->latest = s->dst; T->sampled = 0; *tgt_stampp(T, s->dst) = frame_no;
 }
 static void emit_bg(int si);
+static void batch_flush(int pool);
 /* Make sure the current segment records into the open scene of target ti. clear: first primitive overwrites the
  * whole target (no copy of the previous content needed). Returns 0 when nothing can be recorded. */
 static int seg_ensure(int ti, int clear) {
     tgt_t *T = &tg[ti];
     if (cur_seg >= 0 && T->open >= 0 && seg_scn[cur_seg] == T->open) return 1;
+    if ((T->open < 0 && nscn >= SCN_MAX) || nseg >= SEG_MAX) batch_flush(0);   /* tables full: submit, go on */
     seg_close();
     int si = T->open, created = 0;
     if (si < 0) {
-        if (nscn >= SCN_MAX) { warn_once(23, "too many PVR scenes in one frame"); return 0; }
         si = nscn++; created = 1;
         scn_t *s = &scn[si]; memset(s, 0, sizeof *s);
         s->tgt = ti; s->order = 0;
@@ -1038,7 +1044,6 @@ static int seg_ensure(int ti, int clear) {
         uint32_t b0, b1; tgt_range(T, &b0, &b1);
         for (int i = 0; i < UPL_MAX; i++) if (upl[i].used && upl[i].dbp >= b0 && upl[i].dbp < b1) upl_release(i);
     }
-    if (nseg >= SEG_MAX) { warn_once(24, "too many scene segments in one frame"); return 0; }
     cur_seg = nseg++;
     seg_scn[cur_seg] = si;
     for (int l = 0; l < TA_NLISTS; l++) { segs[cur_seg].s[l] = segs[cur_seg].e[l] = ta_cnt[l]; lserial[l] = 0; }
@@ -1051,7 +1056,7 @@ static int seg_ensure(int ti, int clear) {
 static void emit_bg(int si) {
     scn_t *s = &scn[si]; tgt_t *T = &tg[s->tgt];
     pvr_ptr_t src = *tgt_bufp(T, s->src);
-    if (!src) return;
+    if (!src || !ta_avail(TA_OP, 5)) return;              /* header + 4 vertices, never a partial strip */
     pvr_poly_cxt_t cx; pvr_poly_hdr_t h;
     pvr_poly_cxt_txr(&cx, PVR_LIST_OP_POLY, PVR_TXRFMT_RGB565 | PVR_TXRFMT_NONTWIDDLED, T->tw, T->th, src, PVR_FILTER_NEAREST);
     cx.gen.culling = PVR_CULLING_NONE;
@@ -1180,7 +1185,8 @@ static void build_state(void) {
         } else {
             unsigned cbp = (t0 >> 37) & 0x3FFF, cpsm = (t0 >> 51) & 15, csa = (t0 >> 56) & 31;
             if ((psm == 0x13 || psm == 0x14) && ((t0 >> 55) & 1)) { warn_once(15, "CSM2 CLUT unsupported"); cur.ok = 0; return; }
-            if (psm == 0x13) {   /* T8: colour applied at build time with its paired CLUT (palette RAM: 4 banks of 256) */
+            if (psm == 0x13) {   /* T8: colour applied at build time with its paired CLUT, or a PAL8 record ('btn' class
+                                  * leaves: CLUT bound to palette RAM below, 4 banks of 256) */
                 int ci = clut_upl(cbp, cpsm);
                 V = ci < 0 ? NULL : view_get(tbp0, psm, tw, th, 1, cbp, csa, cpsm, upl[ci].seq);
             } else V = view_get(tbp0, psm, tw, th, 0, 0, 0, 0, 0);
@@ -1311,9 +1317,10 @@ static inline uint32_t *put_vertex(int l, const pv_t *v) {
     return d;
 }
 static int list_ready(int clear) {   /* scene segment, room for a small primitive, header of the current state */
-    if (!seg_ensure(cur.tgt, clear)) return 0;
     int l = cur.list;
-    if (ta_cnt[l] + 8 > ta_cap[l]) { ta_ovf++; return 0; }
+    if (!ta_avail(l, 16) && nscn) batch_flush(1);   /* pool short: submit the batch, go on */
+    if (!seg_ensure(cur.tgt, clear)) return 0;
+    if (!ta_avail(l, 8)) { ta_ovf++; return 0; }
     scn_t *s = &scn[seg_scn[cur_seg]];
     if (l == TA_TR) s->tr_seen = 1; else if (l == TA_PT) s->pt_seen = 1;
     if (lserial[l] != cur.serial) {
@@ -1369,15 +1376,16 @@ static void emit_point(const pv_t *a) {
 }
 
 static pv_t vq[3]; static int vn;
-/* After the fast path the GS strip history is the last three arena vertices of the open strip: copied into vq only
- * when the generic path needs it. */
-static const uint32_t *vq_end;
+/* After the fast path the GS strip history is the last three vertices of the open strip in its list (entries
+ * vq_end-3 .. vq_end-1 of list vq_list, possibly in two pool chunks): copied into vq only when the generic path needs
+ * it. 0 = none. */
+static uint32_t vq_end; static int vq_list;
 static inline void vq_sync(void) {
     if (!vq_end) return;
-    for (int k = 0; k < 3; k++) memcpy(&vq[k], vq_end - 8 * (3 - k) + 1, sizeof(pv_t));
-    vq_end = NULL;
+    for (int k = 0; k < 3; k++) memcpy(&vq[k], ta_entry(vq_list, vq_end - 3 + k) + 1, sizeof(pv_t));
+    vq_end = 0;
 }
-static void prim_reset(void) { strip_end(); vn = 0; vq_end = NULL; }
+static void prim_reset(void) { strip_end(); vn = 0; vq_end = 0; }
 
 static void vertex_kick(uint32_t X, uint32_t Y, uint32_t Z, uint32_t F, int draw) {
     vq_sync();
@@ -1396,7 +1404,14 @@ static void vertex_kick(uint32_t X, uint32_t Y, uint32_t Z, uint32_t F, int draw
         if (vn < 3) vq[vn++] = nv; else { vq[0] = vq[1]; vq[1] = vq[2]; vq[2] = nv; }
         if (vn == 3) {
             if (!draw || !ok) { strip_end(); break; }
-            if (strip_open) { strip_push(&nv); S.prims++; frame_prims++; }
+            if (strip_open) {
+                if (!ta_avail(cur.list, 1) && nscn) {   /* pool full inside a strip: flush, go on as a new strip from the
+                                                         * last two vertices (same triangle; culling is off) */
+                    batch_flush(1); S.flush_split++;
+                    if (strip_begin(0)) { strip_push(&vq[0]); strip_push(&vq[1]); strip_push(&vq[2]); }
+                } else strip_push(&nv);
+                S.prims++; frame_prims++;
+            }
             else if (strip_begin(0)) { strip_push(&vq[0]); strip_push(&vq[1]); strip_push(&vq[2]); S.prims++; frame_prims++; }
         }
         break;
@@ -1483,7 +1498,7 @@ static int fast_ready(const uint64_t *p, uint32_t avail) {
         if (vn != 0 || strip_open || avail < 3) return 0;
         const uint32_t *xw = (const uint32_t *)p + 4 * (gif.nreg - 1) + 3;
         if (((xw[0] | xw[4 * gif.nreg] | xw[8 * gif.nreg]) >> 15) & 1) return 0;
-        if (hdr && ta_cnt[l] + 8 <= ta_cap[l]) { strip_last = NULL; strip_open = 1; return 1; }
+        if (hdr && ta_avail(l, 8)) { strip_last = NULL; strip_open = 1; return 1; }
         return strip_begin(0);
     }
     if (type == 3) return vn == 0 && (hdr || list_ready(0));
@@ -1614,28 +1629,30 @@ static pf_fn_t pf_select(unsigned key) {
 static uint32_t packed_fast(const uint64_t *p, uint32_t ngroups) {
     static unsigned last_key = ~0u; static pf_fn_t last_fn;
     const int type = gs.prim & 7, l = cur.list;
-    uint32_t room = ta_cap[l] - ta_cnt[l];
+    uint32_t room = ta_room(l);                     /* contiguous: the rest of the list's current pool chunk */
+    if (!room && ta_grow(l)) room = TA_CHUNK;
     if (ngroups > room) ngroups = room;
     if (type == 3) ngroups -= ngroups % 3;
+    else if (vn == 0 && ngroups < 3) ngroups = 0;   /* a new strip's first three vertices in one chunk, else generic path */
     const uint8_t *alut = fk.alut;
     pf_io_t io;
     io.col = ((uint32_t)alut[gs.a & 255] << 24) | fk.rgbor | ((uint32_t)c8lut[gs.r & 255] << 16) | ((uint32_t)c8lut[gs.g & 255] << 8) | c8lut[gs.b & 255];
     io.u = gs.u; io.v = gs.v; io.fog = gs.fog & 255; io.s = gs.s; io.t = gs.t; io.q = gs.q; io.cw = NULL;
     io.qlo = zc.n ? zc.qlo : 3.0e38f; io.zlo = zc.zlo; io.qhi = zc.n ? zc.qhi : -3.0e38f; io.zhi = zc.zhi;
-    uint32_t *d0 = (uint32_t *)(ta_base[l] + 32 * ta_cnt[l]);
+    uint32_t *d0 = ta_wp[l];
     io.d = d0;
     unsigned key = gif.key | ((unsigned)type << 20) | ((unsigned)fk.mode << 24);
     if (key != last_key) { last_key = key; last_fn = pf_select(key); }
     uint32_t done = last_fn((const uint32_t *)p, ngroups, &io);
     if (done) {
         const uint32_t *cw = io.cw; uint32_t *d = io.d;
-        ta_cnt[l] += done;
+        ta_commit(l, done);
         if (cw) { gs.r = cw[0] & 255; gs.g = cw[1] & 255; gs.b = cw[2] & 255; gs.a = cw[3] & 255; }
         gs.u = io.u; gs.v = io.v; gs.fog = io.fog; gs.s = io.s; gs.t = io.t; gs.q = io.q;
         if (fk.mode == 2) zfit_batch(io.qlo, io.zlo, io.qhi, io.zhi);
         uint32_t np = type == 3 ? done / 3 : vn == 3 ? done : done - 2;   /* a new strip's first two vertices draw nothing */
         S.verts += done; S.fastv += done; S.prims += np; frame_prims += np;
-        if (type == 4) { vn = 3; vq_end = d; strip_last = d - 8; }   /* GS strip history = last three arena vertices */
+        if (type == 4) { vn = 3; vq_end = ta_cnt[l]; vq_list = l; strip_last = d - 8; }   /* GS strip history = last three list vertices */
     } else if (type == 4 && vn == 0) strip_open = 0;   /* new strip not started after all (header stays, harmless) */
     return done;
 }
@@ -1727,7 +1744,8 @@ void dc_gs_pvr_report(void) {
            "VRAM tex %u (peak %u) rtt %u (peak %u) deferred %u evict %u (%u B) fail %u free %u | "
            "frame: gif %u us, TA wait %u us submit %u us (%u B, %u xfers, %s), PVR render %u us | "
            "pvrtex xfers %u (%u B, hash %u us) tex %u clut %u miss %u (view %u clut %u) pal steal %u full %u dma %u sq %u (%u B, %u us) verify %u/%u bad | "
-           "pvn %u (%u B, %u us) stub %u bad %u vram %u fail %u reuse %u (%u B) park %u drop %u\n",
+           "pvn %u (%u B, %u us) stub %u bad %u vram %u fail %u reuse %u (%u B) park %u drop %u | "
+           "TA pool %u KiB (frame %u, peak %u) flush scn %u pool %u (split strips %u) | DISPFB writes %u chg %u, empty flips %u\n",
            S.frames, S.prims, S.verts, S.fastv, U_(S.fast_ns / 1000), U_(gs_pvr_stats.entries[0]), U_(gs_pvr_stats.entries[1]), U_(gs_pvr_stats.entries[2]), U_(ta_ovf),
            S.scenes, S.rtt_scenes, S.bgcopy, S.promoted, S.zfit, S.off_target, S.no_tex,
            S.uploads, S.upl_bytes, S.conv, S.conv_bytes, U_(S.conv_ns / 1000), S.baked, S.hits, S.pal_new, S.pal_hit,
@@ -1737,10 +1755,56 @@ void dc_gs_pvr_report(void) {
            U_(TS.xfers), U_(TS.xfer_bytes), U_(TS.hash_ns / 1000), U_(TS.tex_hit), U_(TS.clut_hit), U_(TS.miss), U_(TS.miss_view), U_(TS.miss_clut),
            U_(TS.pal_steal), U_(TS.pal_full), U_(TS.dma), U_(TS.sq), U_(TS.upload_bytes), U_(TS.upload_ns / 1000), U_(TS.verify_ok), U_(TS.verify_bad),
            U_(TS.inl), U_(TS.inl_bytes), U_(TS.inl_ns / 1000), U_(TS.inl_stub), U_(TS.inl_bad), U_(TS.inl_vram), U_(TS.inl_fail),
-           U_(TS.inl_reuse), U_(TS.inl_reuse_bytes), U_(TS.inl_park), U_(TS.inl_drop));
+           U_(TS.inl_reuse), U_(TS.inl_reuse_bytes), U_(TS.inl_park), U_(TS.inl_drop),
+           U_(TA_NCHUNKS * TA_CHUNK * 32 / 1024), U_(ta_last.chunks * TA_CHUNK * 32 / 1024), U_(ta_peak * TA_CHUNK * 32 / 1024),
+           S.flush_scn, S.flush_pool, S.flush_split, S.dispfb_w, S.dispfb_chg, S.flip_empty);
 }
 
 static int scene_cmp_order(const void *a, const void *b) { return scn[*(const int *)a].order - scn[*(const int *)b].order; }
+/* Submit the sealed scenes of the batch in seal order. Returns 1 when one went to the framebuffer. */
+static int batch_submit(void) {
+    int ord[SCN_MAX], n = 0, on_screen = 0;
+    for (int si = 0; si < nscn; si++) if (!scn[si].drop && scn[si].order > 0) ord[n++] = si;
+    qsort(ord, n, sizeof ord[0], scene_cmp_order);
+    for (int k = 0; k < n; k++) {
+        int si = ord[k];
+        ta_seg_t sg[SEG_MAX]; int ns = 0;
+        for (int j = 0; j < nseg; j++) if (seg_scn[j] == si) sg[ns++] = segs[j];
+        tgt_t *T = &tg[scn[si].tgt];
+        if (scn[si].to_fb) { ta_scene(NULL, 0, 0, 0, sg, ns); on_screen = 1; }
+        else { ta_scene(*tgt_bufp(T, scn[si].dst), T->pw, T->ph, T->tw, sg, ns); S.rtt_scenes++; }
+        S.scenes++; S.frame_scenes++;
+    }
+    return on_screen;
+}
+static void batch_reset(void) {
+    nscn = 0; nseg = 0; cur_seg = -1;
+    for (int i = 0; i < TGT_MAX; i++) tg[i].open = -1;
+    memset(lserial, 0, sizeof lserial);
+}
+/* Mid-frame flush when the scene / segment tables (pool = 0) or the TA pool (pool = 1) cannot take the next primitive:
+ * every open scene is sealed as a capture of its target (render to texture), the batch is submitted and the pool
+ * reset; drawing goes on in new scenes that start from those captures (emit_bg), so nothing is dropped and the
+ * draw order is kept. The depth buffer does not carry over (the capture is colour only). The flip keeps its rule:
+ * the displayed target's capture goes to the framebuffer at the next DISPFB change. Typical cause: a game phase that
+ * draws without changing DISPFB (front-buffer drawing during loading, docs/PVR.md); the first flush of each kind
+ * prints the DISPFB / flip counters. */
+static void batch_flush(int pool) {
+    static uint8_t said[2];
+    if (!said[pool]) {
+        said[pool] = 1;
+        printf("GS-PVR: %s after %d scenes / %d segments / %u TA KiB since the last flip (DISPFB writes %u, FBP changes %u, "
+               "flips %u, empty flips %u): flushing mid-frame\n", pool ? "TA pool full" : "scene table full", nscn, nseg,
+               (unsigned)(ta_used * TA_CHUNK * 32 / 1024), S.dispfb_w, S.dispfb_chg, S.frames, S.flip_empty);
+    }
+    if (pool) S.flush_pool++; else S.flush_scn++;
+    strip_end(); vq_sync();
+    seg_close();
+    for (int si = 0; si < nscn; si++) if (scn[si].order == 0) scene_seal(si, 0);
+    batch_submit();
+    ta_flush();
+    batch_reset();
+}
 
 void dc_gs_pvr_flip(void) {
 #ifdef DC_FPU_DETECT
@@ -1752,7 +1816,7 @@ void dc_gs_pvr_flip(void) {
 #endif
     strip_end();
     park_age();
-    if (!frame_prims && !nscn) return;
+    if (!frame_prims && !nscn) { S.flip_empty++; return; }
     seg_close();
     /* displayed target: the FBP just put on DISPFB, else the last drawn screen-class target */
     int disp = -1;
@@ -1765,28 +1829,14 @@ void dc_gs_pvr_flip(void) {
         if (D->open < 0 && D->latest >= 0) { seg_ensure(disp, 0); seg_close(); }   /* content only in the capture */
         if (D->open >= 0) scene_seal(D->open, 1);
     }
-    /* submit scenes in seal order */
-    int ord[SCN_MAX], n = 0;
-    for (int si = 0; si < nscn; si++) if (!scn[si].drop && scn[si].order > 0) ord[n++] = si;
-    qsort(ord, n, sizeof ord[0], scene_cmp_order);
     gs_pvr_stats.entries[0] = ta_cnt[0]; gs_pvr_stats.entries[1] = ta_cnt[1]; gs_pvr_stats.entries[2] = ta_cnt[2];
-    int on_screen = 0;
-    for (int k = 0; k < n; k++) {
-        int si = ord[k];
-        ta_seg_t sg[SEG_MAX]; int ns = 0;
-        for (int j = 0; j < nseg; j++) if (seg_scn[j] == si) sg[ns++] = segs[j];
-        tgt_t *T = &tg[scn[si].tgt];
-        if (scn[si].to_fb) { ta_scene(NULL, 0, 0, 0, sg, ns); on_screen = 1; }
-        else { ta_scene(*tgt_bufp(T, scn[si].dst), T->pw, T->ph, T->tw, sg, ns); S.rtt_scenes++; }
-        S.scenes++;
-    }
+    int on_screen = batch_submit();
     gs_pvr_stats.gif_ns = S.build_ns - gs_pvr_stats.build_mark; gs_pvr_stats.build_mark = S.build_ns;
-    gs_pvr_stats.scenes = n;
+    gs_pvr_stats.scenes = S.frame_scenes; S.frame_scenes = 0;
     ta_frame_end();
-    nscn = 0; nseg = 0; cur_seg = -1;
-    for (int i = 0; i < TGT_MAX; i++) { tg[i].open = -1; tg[i].nscenes = 0; tg[i].sampled = 0; }
-    frame_prims = 0; dirty = 1; vn = 0; vq_end = NULL; zc.n = 0;
-    memset(lserial, 0, sizeof lserial);
+    batch_reset();
+    for (int i = 0; i < TGT_MAX; i++) { tg[i].nscenes = 0; tg[i].sampled = 0; }
+    frame_prims = 0; dirty = 1; vn = 0; vq_end = 0; zc.n = 0;
     if (on_screen) { fc_snap[frame_no & 7] = pvr_flips(); frame_no++; }
     zq_reap();
     S.frames++;
@@ -1800,7 +1850,8 @@ void dc_gs_pvr_priv_write(uint32_t a, const uint64_t *gspriv) {
         if (dw) { gs.disp_w = (dw + 1) / (magh + 1); gs.disp_h = (dh + 1) / (magv + 1); dirty = 1; }
     } else if (off == 0x70 || off == 0x90) {   /* DISPFB1/2 */
         int k = off == 0x90; uint32_t fbp = gspriv[off >> 3] & 0x1FF;
-        if (fbp != gs.last_fbp[k]) { gs.last_fbp[k] = fbp; gs.disp_fbp = fbp; dc_gs_pvr_flip(); }
+        S.dispfb_w++;
+        if (fbp != gs.last_fbp[k]) { gs.last_fbp[k] = fbp; gs.disp_fbp = fbp; S.dispfb_chg++; dc_gs_pvr_flip(); }
     }
 }
 

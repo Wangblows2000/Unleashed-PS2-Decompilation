@@ -5,10 +5,13 @@
  *   key  = pvr_hash(bytes of one GS IMAGE transfer) (pvr_hash.h) + byte count
  *   TEX  : native texture of the TEX0 view (psm, 1 << tw, 1 << th) at offset 0 of that upload: PVR texture data
  *          (twiddled; VQ = codebook (size - w*h/4 bytes, small codebook) + indices), fmt = PVR_TXRFMT_* bits.
- *          flags & BAKED: colour already applied with the CLUT whose transfer hash low word is aux (T8).
+ *          flags & BAKED: colour already applied with the CLUT whose transfer hash low word is aux (T8). Unbaked T8
+ *          = PAL8 (button-prompt class: exact, 1 B/texel), its CLUT bound to palette RAM at draw time like PAL4.
  *   CLUT : ARGB8888 palette table (fmt = entry count); palette RAM entry i of (CSA, i) = t[CSA*16 + i] for 256-entry
  *          uploads (CSM1 order resolved at build time), t[i] for 16-entry uploads.
- *   KNOWN: transfer covered without data (mip levels > 0; extra bands of banded levels, aux = first band's hlo).
+ *   KNOWN: transfer covered without data (mip levels > 0; extra bands of banded levels, aux = first band's hlo;
+ *          aux 0xFFFFFFFE: a CLUT transfer used only by baked T8 views, whose entries are never read: the baked view
+ *          is paired by the CLUT upload's identity, not its entries; 1 KiB less per T8 leaf in RAM).
  * The pack holds no game-parsed data: the original asset bytes are unchanged and still uploaded by the game.
  *
  * Native leaves (PVN1, written by assets/tools/pvrtex/afs_plugin.py into ONEPS2.AFS): the same records travel inside

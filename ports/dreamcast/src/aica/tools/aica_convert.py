@@ -31,6 +31,16 @@ import csv, hashlib, os, re, struct, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 
 VG = os.path.expanduser('~/src/vgmstream/build/cli/vgmstream-cli')
+_PORT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
+
+
+def sidecar(out):
+    """Conversion log of OUT (converter stdout/stderr + parameters; the up-to-date check reads it). Kept under
+    assets/converted/aica/logs/, never next to OUT: OUT is usually in the disc tree, which make_gdi packs as is."""
+    rel = os.path.relpath(os.path.abspath(out), _PORT)
+    log = os.path.join(_PORT, 'assets', 'converted', 'aica', 'logs', rel + '.csv')
+    os.makedirs(os.path.dirname(log), exist_ok=True)
+    return log
 
 
 def newer(out, *deps):
@@ -89,7 +99,7 @@ def conv_stream(job):
                loop=int(m['loop'] is not None), ls=m['loop'][0] if m['loop'] else 0, le=m['loop'][1] if m['loop'] else 0,
                orig_bytes=os.path.getsize(src), status='ok', stored_ch='', trans='', snr='', bytes='', out_rate='', out_ls='', out_le='')
     want = 'target_rate=%d' % R
-    if not newer(out, src, tool) or not os.path.exists(out + '.csv') or want not in open(out + '.csv').read():
+    if not newer(out, src, tool) or not os.path.exists(sidecar(out)) or want not in open(sidecar(out)).read():
         r = subprocess.run([VG, '-i', '-o', tmp, src], capture_output=True, text=True)
         if r.returncode:
             row['status'] = 'vgmstream failed'; return row
@@ -98,8 +108,8 @@ def conv_stream(job):
             lp = resample(tmp, m['rate'], R, lp)
         args = [tool, '-l', ','.join(map(str, layers)), '-s', str(m['rate']), tmp, out] + ([str(lp[0]), str(lp[1])] if lp else [])
         r = subprocess.run(args, capture_output=True, text=True)
-        open(out + '.csv', 'w').write(r.stdout + ('exit=%d\n' % r.returncode) + want + '\n' + r.stderr)
-    log = open(out + '.csv').read()
+        open(sidecar(out), 'w').write(r.stdout + ('exit=%d\n' % r.returncode) + want + '\n' + r.stderr)
+    log = open(sidecar(out)).read()
     f = log.splitlines()[0].split(',') if log and not log.startswith('exit') else []
     ex = int(re.search(r'exit=(\d+)', log).group(1))
     if len(f) >= 13:
@@ -159,7 +169,7 @@ def conv_movie(job):
     os.makedirs(os.path.dirname(out), exist_ok=True)
     row = dict(source=src, ast=out, status='ok', adx22_bytes=os.path.getsize(adx22) if os.path.exists(adx22) else '')
     want = 'movie_rate=%d' % R
-    if not newer(out, src, tool) or not os.path.exists(out + '.csv') or want not in open(out + '.csv').read():
+    if not newer(out, src, tool) or not os.path.exists(sidecar(out)) or want not in open(sidecar(out)).read():
         apts, vpts = sfd_audio(dmx, src, tmp + '.adx')
         m = vg_meta(tmp + '.adx')
         r = subprocess.run([VG, '-i', '-o', tmp, tmp + '.adx'], capture_output=True, text=True)
@@ -188,10 +198,10 @@ def conv_movie(job):
         r = subprocess.run([tool, '-s', str(rate), tmp, out], capture_output=True, text=True)
         meta = 'orig_rate=%d orig_ch=%d orig_samples=%d audio_pts0=%d video_pts0=%d start_offset=%d out_samples=%d' % (
             rate, ch, nf, apts, vpts, s0, n2)
-        open(out + '.csv', 'w').write(r.stdout + ('exit=%d\n' % r.returncode) + want + '\n' + meta + '\n' + r.stderr)
+        open(sidecar(out), 'w').write(r.stdout + ('exit=%d\n' % r.returncode) + want + '\n' + meta + '\n' + r.stderr)
         for t in (tmp + '.adx', tmp + '.ext.wav'):
             if os.path.exists(t): os.remove(t)
-    log = open(out + '.csv').read()
+    log = open(sidecar(out)).read()
     f = log.splitlines()[0].split(',') if log and not log.startswith('exit') else []
     if int(re.search(r'exit=(\d+)', log).group(1)) or len(f) < 13:
         row['status'] = 'adx2aica failed: ' + log.strip().splitlines()[-1]; return row

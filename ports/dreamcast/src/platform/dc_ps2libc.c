@@ -54,13 +54,17 @@ uint32_t dc_ps2_sbrk(uint32_t incr) {
  * to an SH-4 purge (writeback + invalidate) of the same range: data is preserved, real DC DMA (PVR/AICA/G2) that
  * reads the range afterwards sees memory. */
 #include <arch/cache.h>
+void dc_dcache_purge_range(uintptr_t start, size_t count);   /* dc_ps2k_sys.c: one copy of the KOS purge buffer */
 static void dc_dcache_range(uint32_t lo, uint32_t hi) {
     lo &= ~31u;
     if (hi < lo) return;
-    dcache_purge_range((uintptr_t)lo, (size_t)(hi - lo + 64u));
+    dc_dcache_purge_range((uintptr_t)lo, (size_t)(hi - lo + 64u));
 }
 uint32_t dc_ps2_dcache_wbinv(uint32_t lo, uint32_t hi) { dc_dcache_range(lo, hi); return 0; }
 uint32_t dc_ps2_dcache_inv(uint32_t lo, uint32_t hi) { dc_dcache_range(lo, hi); return 0; }
 /* `cache 0x18/0x1A/0x1C` (hit writeback-invalidate / invalidate / writeback, one 64-byte EE line) from translated
  * code: purge the two 32-byte SH-4 lines (see above for why invalidate also writes back). */
-void dc_mips_cache_line(uint32_t ea) { dcache_purge_range((uintptr_t)(ea & ~63u), 64); }
+void dc_mips_cache_line(uint32_t ea) {   /* = dcache_purge_range(ea & ~63, 64): two 32-byte lines, never purge-all */
+    dcache_purge_line((void *)(uintptr_t)(ea & ~63u));
+    dcache_purge_line((void *)(uintptr_t)((ea & ~63u) + 32u));
+}

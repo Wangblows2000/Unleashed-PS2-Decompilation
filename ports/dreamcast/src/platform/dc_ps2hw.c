@@ -23,11 +23,59 @@ void dc_ps2k_dmac_complete(int channel);
 #include "dc_vu1.h"
 #include "dc_vumem.h"
 
-static uint32_t hw10[0x10000 / 4];                       /* 0x10000000..0x1000FFFF */
-static uint64_t gspriv[0x2000 / 8];                      /* 0x12000000..0x12001FFF */
+/* EE register page 0x10000000..0x1000FFFF. Only the 256-byte blocks that hold registers are backed (EE register map:
+ * timers 0x0000/0x0800/0x1000/0x1800, IPU 0x2000, GIF 0x3000, VIF0 0x3800-0x39FF, VIF1 0x3C00-0x3DFF, FIFOs
+ * 0x4000-0x7000, DMAC channels 0x8000-0xD400, DMAC control 0xE000, INTC 0xF000, SIO 0xF100, SBUS 0xF200, MCH 0xF400,
+ * D_ENABLER/W 0xF500): 30 x 256 B instead of a flat 64 KiB shadow (bss_trim, docs/MEMORY_FIT.md section 10).
+ * blk10[offset >> 8] = backing block + 1; 0 = reserved range -> a small overflow table (each new address logged). */
+#define NBLK10 30
+static uint32_t hw10[NBLK10 * 64];
+static const uint8_t blk10[256] = {
+    [0x00] = 1, [0x08] = 2, [0x10] = 3, [0x18] = 4, [0x20] = 5, [0x30] = 6, [0x38] = 7, [0x39] = 8, [0x3C] = 9,
+    [0x3D] = 10, [0x40] = 11, [0x50] = 12, [0x60] = 13, [0x70] = 14, [0x80] = 15, [0x90] = 16, [0xA0] = 17,
+    [0xB0] = 18, [0xB4] = 19, [0xC0] = 20, [0xC4] = 21, [0xC8] = 22, [0xD0] = 23, [0xD4] = 24, [0xE0] = 25,
+    [0xF0] = 26, [0xF1] = 27, [0xF2] = 28, [0xF4] = 29, [0xF5] = 30,
+};
+#define NX10 32
+static struct { uint32_t o, v; } hw10x[NX10];
+static unsigned hw10x_n;
+static uint32_t *r10_other(uint32_t o) {
+    for (unsigned i = 0; i < hw10x_n; i++) if (hw10x[i].o == o) return &hw10x[i].v;
+    if (hw10x_n < NX10) {
+        printf("ps2hw: EE register %08lx is in a reserved range (shadow slot %u)\n", 0x10000000ul | o, hw10x_n);
+        hw10x[hw10x_n].o = o; hw10x[hw10x_n].v = 0;
+        return &hw10x[hw10x_n++].v;
+    }
+    static int told;
+    if (!told) { told = 1; printf("ps2hw: reserved EE register shadow full (%08lx shares the last slot)\n", 0x10000000ul | o); }
+    return &hw10x[NX10 - 1].v;
+}
+static inline uint32_t *r10p(uint32_t a) {
+    uint32_t o = a & 0xFFFCu, b = blk10[o >> 8];
+    return b ? &hw10[(b - 1) * 64 + ((o & 0xFFu) >> 2)] : r10_other(o);
+}
+/* GS privileged registers 0x12000000..0x12001FFF: two backed 256-byte blocks, PMODE..BGCOLOR (0x0000-0x00E0) at
+ * gspriv[0..31] (the natural index: dc_gs_pvr_priv_write reads DISPFB/DISPLAY as gspriv[off >> 3]) and CSR..SIGLBLID
+ * (0x1000-0x1080) at gspriv[32..63]; reserved addresses -> overflow table (logged). Was a flat 8 KiB array. */
+static uint64_t gspriv[64];
+#define NXGS 8
+static struct { uint32_t o; uint64_t v; } gsx[NXGS];
+static unsigned gsx_n;
+static uint64_t *gs_reg(uint32_t a) {
+    uint32_t o = a & 0x1FF8u;
+    if (o < 0x100u) return &gspriv[o >> 3];
+    if (o - 0x1000u < 0x100u) return &gspriv[32 + ((o - 0x1000u) >> 3)];
+    for (unsigned i = 0; i < gsx_n; i++) if (gsx[i].o == o) return &gsx[i].v;
+    if (gsx_n < NXGS) {
+        printf("ps2hw: GS privileged register %08lx is in a reserved range (shadow slot %u)\n", 0x12000000ul | o, gsx_n);
+        gsx[gsx_n].o = o; gsx[gsx_n].v = 0;
+        return &gsx[gsx_n++].v;
+    }
+    return &gsx[NXGS - 1].v;
+}
 static uint64_t timer_t0[4];                             /* per-timer count origin (ns) */
 
-#define R10(a) hw10[((a) & 0xFFFF) >> 2]
+#define R10(a) (*r10p(a))
 
 /* ---------------- statistics ---------------- */
 static struct {
@@ -217,7 +265,7 @@ static uint32_t ps2_timer_count(int t) {
 uint32_t dc_hw_r32(uint32_t a) {
     if (a >= 0x11000000u && a < 0x11010000u) { uint32_t *p = dc_vu_ee_ptr(a); if (!p) st.bad++; return p ? *p : 0; }
     if (a >= 0x12000000u && a < 0x12002000u) {
-        uint64_t v = gspriv[(a & 0x1FFF) >> 3];
+        uint64_t v = *gs_reg(a);
         if (a == 0x12001000u) {   /* CSR: FINISH set (drawing is synchronous), FIELD from the DC vblank count */
             extern uint32_t dc_vblank_count(void);
             v |= 2u; v = (v & ~(1u << 13)) | ((dc_vblank_count() & 1u) << 13);
@@ -233,7 +281,7 @@ void dc_hw_w32(uint32_t a, uint64_t v64) {
     uint32_t v = (uint32_t)v64;
     if (a >= 0x11000000u && a < 0x11010000u) { uint32_t *p = dc_vu_ee_ptr(a); if (p) *p = v; else st.bad++; return; }
     if (a >= 0x12000000u && a < 0x12002000u) {
-        uint64_t *g = &gspriv[(a & 0x1FFF) >> 3]; int sh = (a & 4) * 8;
+        uint64_t *g = gs_reg(a); int sh = (a & 4) * 8;
         if (a == 0x12001000u) { *g &= ~((uint64_t)(v & 0x1F)); *g = (*g & ~0xFFFFFFE0ull) | (v & 0xFFFFFFE0u & ~0x200u); return; }
         *g = (*g & ~(0xFFFFFFFFull << sh)) | ((uint64_t)v << sh);
         dc_gs_pvr_priv_write(a, gspriv); return;   /* DISPFB/DISPLAY: flip + display geometry */

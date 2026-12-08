@@ -1,3 +1,4 @@
+#include "mem/dc_cold.h"
 /* Dreamcast port entry point.
  * Platform bring-up shell: initialises KOS, PVR, Maple and the CD
  * filesystem, then hands control to the retained game code once the
@@ -27,6 +28,11 @@ int main(int argc, char **argv) {
     { extern void dc_fpu_ee_init(unsigned); dc_fpu_ee_init(0xE00u); }
 #endif
     dc_platform_init();
+#ifdef DC_RELEASE
+    /* release (make dist): no self-tests or boot diagnostics. dc_disc_init starts the GD-ROM reader; the original game
+     * loads the ONEPS2.AFS partition itself. */
+    if (dc_disc_init() != 0) { printf("UNLEASHED-DC: GD-ROM init failed\n"); return 1; }
+#else
     printf("UNLEASHED-DC: platform init ok\n");
     dc_platform_selftest();
     printf("UNLEASHED-DC: selftest done\n");
@@ -48,7 +54,10 @@ int main(int argc, char **argv) {
         }
         free(buf);
     }
+#endif
     if (dc_psmem_init("PSDATA.BIN") == 0) {
+        dc_cold_init("COLD.BIN", DC_COLD_FRAMES);   /* .cold code pager (no-op without COLD=1); before the first call into game code */
+#ifndef DC_RELEASE
         /* GetFileIdByPath table at 0x00811DA0: {char* path; int id}; pointers are original PS2 addresses. */
         const uint32_t *t = (const uint32_t *)0x00811DA0u;
         printf("UNLEASHED-DC: psmem path[0] %s -> %d, path[1020] %s -> %d\n",
@@ -57,13 +66,22 @@ int main(int argc, char **argv) {
         printf("UNLEASHED-DC: GetFileIdByPath adventure %d, test_tes_npc %d, bogus %d\n",
                func_004DEE60("load_etc/adventure.one"), func_004DEE60("load_etc/test_tes_npc.one"),
                func_004DEE60("load_etc/none.one"));
+#endif
         /* Original game main (asm fallback 0x004FF610, translated by tools/mips2c.py). */
         extern unsigned func_004FF610(void);
+#ifdef DC_RELEASE
+        { extern void dc_fault_hook_install(void); dc_fault_hook_install(); }   /* also emulates PS2 hardware registers */
+#else
         printf("UNLEASHED-DC: entering original main\n");
         { extern void dc_watchdog_start(void); extern void dc_fault_hook_install(void); dc_watchdog_start(); dc_fault_hook_install(); extern void dc_stack_guard_main(void); dc_stack_guard_main(); }
+#endif
         func_004FF610();
         printf("UNLEASHED-DC: original main returned\n");
     }
+#ifdef DC_RELEASE
+    else printf("UNLEASHED-DC: PSDATA.BIN not loaded\n");
+    return 1;   /* the original main does not return */
+#else
     {
         extern int showcase_run(int afs_id, const char *music, int frames);
         showcase_run(3479, "ADX\\SYS\\MENU.ADX", 600);
@@ -76,4 +94,5 @@ int main(int argc, char **argv) {
     }
     printf("UNLEASHED-DC: exit\n");
     return 0;
+#endif
 }

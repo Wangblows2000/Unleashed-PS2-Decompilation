@@ -1,6 +1,8 @@
 #include "dc_psmem.h"
 #include "dc_disc.h"
 #include <arch/mmu.h>
+#include "../mem/dc_vmem.h"
+#include "../mem/dc_cold.h"
 #include <arch/arch.h>
 #include <malloc.h>
 #include <string.h>
@@ -22,6 +24,7 @@ uint32_t dc_psheap_end(void) { return DC_PSMEM_HI + dc_psheap_mb * (1u << 20) + 
 /* KOS heap left for platform code after the PS2 heap is carved out. Measured (WD line, 2026-12-07): ~300 KiB of
  * non-window KOS heap in use at the first game frames; 1 MiB keeps headroom for thread stacks / file buffers. */
 #define PSHEAP_RESERVE (1024u << 10)
+#define PS2_HEAP_END 0x01F30000u   /* original EndOfHeap: 32 MiB EE RAM minus the 0xD0000 main stack (crt0) */
 #define UTLB_STATIC_MAX 62  /* SH-4 UTLB has 64 entries; KOS mmu_page_map_static does not bound-check */
 
 int dc_psmem_init(const char *disc_path) {
@@ -37,21 +40,36 @@ int dc_psmem_init(const char *disc_path) {
      * A single allocation pays the 1 MiB alignment slack once. The game's own sbrk (0x658960) grows the pointer
      * at 0x77BF64 from _end (0x9A6980) up to EndOfHeap(); heap pointers stay original PS2 addresses. */
     {
+#ifndef DC_WATCH_ADDR
+        {   /* COLD=1: the dc_cold frame pool is taken first, the PS2 heap gets what is left (src/mem/dc_cold.c) */
+            extern int dc_cold_prealloc(unsigned nframes) __attribute__((weak));
+            if (dc_cold_prealloc && dc_cold_prealloc(DC_COLD_FRAMES) != 0) printf("psmem: no memory for the dc_cold frame pool\n");
+        }
+#endif
         struct mallinfo mi = mallinfo();
         uintptr_t brk = (uintptr_t)sbrk(0);
         uint32_t freeb = (uint32_t)(_arch_mem_top - (brk | 0x80000000u)) + (uint32_t)mi.fordblks;   /* 16 or 32 MiB (KOS detects) */
         uint32_t avail = freeb > PSHEAP_RESERVE + size ? freeb - PSHEAP_RESERVE - size : 0;
+#ifndef DC_WATCH_ADDR
+        /* dc_vmem DIRECT regions wire no UTLB entries: the heap is bounded by RAM and by the ORIGINAL EndOfHeap.
+         * crt0 (0x000D0198) calls SetupThread(gp, stack -1, size 0xD0000) and SetupHeap(_end, -1): the EE kernel puts
+         * the main stack at the top of the 32 MiB RAM and ends the heap below it, at 0x02000000 - 0xD0000. */
+#define PSHEAP_TMAX(n) 15u
+        if (avail > PS2_HEAP_END - DC_PSMEM_HI - mb) avail = PS2_HEAP_END - DC_PSMEM_HI - mb;   /* - mb: reclaimed page */
+        uint32_t n = avail / mb, t, tmax;
+#else
+        /* per view: 3 window 1 MiB pages + 1 4 KiB page (= size / mb) + n + 1 heap pages (+1 = reclaimed text page) */
+#define PSHEAP_TMAX(n) ((UTLB_STATIC_MAX - 4 - 3 * (size / mb + (n) + 1)) / 3)
         uint32_t n = avail / mb, t, tmax;
         /* UTLB bound: 3 views x (window pages + n + 1 heap pages) + 4 scratchpad pages <= UTLB_STATIC_MAX */
         if (n > (UTLB_STATIC_MAX - 4) / 3 - size / mb - 1) n = (UTLB_STATIC_MAX - 4) / 3 - size / mb - 1;
-        /* UTLB: 3 views x (window + heap pages) + 4 scratchpad pages */
-        /* per view: 3 window 1 MiB pages + 1 4 KiB page (= size / mb) + n + 1 heap pages (+1 = reclaimed text page) */
-        tmax = (UTLB_STATIC_MAX - 4 - 3 * (size / mb + n + 1)) / 3;
+#endif
+        tmax = PSHEAP_TMAX(n);
         t = (avail - n * mb) >> 16;
         if (t > tmax) t = tmax;
         for (;;) {
             if ((mem = memalign(mb, size + n * mb + (t << 16)))) break;
-            if (t) t--; else if (n) { n--; t = (UTLB_STATIC_MAX - 4 - 3 * (size / mb + n + 1)) / 3; if (t > 15) t = 15; } else break;
+            if (t) t--; else if (n) { n--; t = PSHEAP_TMAX(n); if (t > 15) t = 15; } else break;
         }
         if (!mem) { printf("psmem: no memory for %u bytes\n", (unsigned)size); return -1; }
         dc_psheap_mem = mem + size; dc_psheap_mb = n + 1; dc_psheap_tail = t;
@@ -67,6 +85,40 @@ int dc_psmem_init(const char *disc_path) {
     memcpy(text_page_data, mem + (TEXT_PAGE_DATA - DC_PSMEM_LO), sizeof text_page_data);
     memset(mem, 0, mb);   /* now heap page 0 */
     mmu_init_basic();
+#ifndef DC_WATCH_ADDR   /* dynamic UTLB (dc_vmem) */
+    /* Window + heap at the original addresses, plus the EE uncached (0x20000000|a) and uncached-accelerated
+     * (0x30000000|a) views of the same pages: game code ORs those into pointers for DMA-coherent writes.
+     * SH-4 operand cache index bits lie inside the 1 MiB page offset, so the aliases stay coherent.
+     * dc_vmem DIRECT regions (src/mem/dc_vmem.c): the UTLB is refilled on demand instead of wiring ~58 static
+     * entries, so the heap size is no longer bounded by the UTLB and dc_cold has replaceable entries. */
+    {
+        static const uint32_t views[3] = { 0, 0x20000000u, 0x30000000u };
+        uint32_t v;
+        if (dc_vm_init(NULL, 0) != 0) goto fail;   /* DIRECT regions only; dc_cold_init adds the frame pool */
+        for (v = 0; v < 3; v++) {
+            if (dc_vm_add_direct(views[v] | (DC_PSMEM_LO + mb), ((uintptr_t)mem + mb) & 0x1FFFFFFFu, size - mb, DC_VM_1M, DC_VM_RW, 1) != 0)
+                goto fail;   /* window pages 1..3 (page 0 = text, reclaimed) */
+            if (dc_vm_add_direct(views[v] | TEXT_PAGE_DATA, (uintptr_t)text_page_data & 0x1FFFFFFFu, 0x1000, DC_VM_4K, DC_VM_RW, 1) != 0)
+                goto fail;
+            if (dc_vm_add_direct(views[v] | DC_PSMEM_HI, (uintptr_t)mem & 0x1FFFFFFFu, mb, DC_VM_1M, DC_VM_RW, 1) != 0)
+                goto fail;   /* heap page 0 = reclaimed text-page RAM */
+            if (dc_psheap_mb > 1 && dc_vm_add_direct(views[v] | (DC_PSMEM_HI + mb), (uintptr_t)dc_psheap_mem & 0x1FFFFFFFu,
+                                                     (dc_psheap_mb - 1) * mb, DC_VM_1M, DC_VM_RW, 1) != 0)
+                goto fail;
+            if (dc_psheap_tail && dc_vm_add_direct(views[v] | (DC_PSMEM_HI + dc_psheap_mb * mb),
+                                                   ((uintptr_t)dc_psheap_mem + (dc_psheap_mb - 1) * mb) & 0x1FFFFFFFu,
+                                                   dc_psheap_tail << 16, DC_VM_64K, DC_VM_RW, 1) != 0)
+                goto fail;
+        }
+        if (0) { fail: printf("psmem: TLB region setup failed\n"); return -1; }
+    }
+    {   /* EE scratchpad RAM (16 KiB at 0x70000000, CPU- and DMA-addressable): game packet code may build in it */
+        static uint8_t spr[0x4000] __attribute__((aligned(0x4000)));
+        if (dc_vm_add_direct(0x70000000u, (uintptr_t)spr & 0x1FFFFFFFu, 0x4000, DC_VM_4K, DC_VM_RW, 1) != 0) {
+            printf("psmem: scratchpad map failed\n"); return -1;
+        }
+    }
+#else   /* dev write watch needs the per-page static map below */
     /* Window + heap at the original addresses, plus the EE uncached (0x20000000|a) and uncached-accelerated
      * (0x30000000|a) views of the same pages: game code ORs those into pointers for DMA-coherent writes.
      * SH-4 operand cache index bits lie inside the 1 MiB page offset, so the aliases stay coherent. */
@@ -106,6 +158,7 @@ int dc_psmem_init(const char *disc_path) {
                 printf("psmem: scratchpad map failed\n"); return -1;
             }
     }
+#endif
     {   /* PS2 code pointers in the data (vtables etc.) -> SH-4 functions; table generated by tools/gamelink.py */
         extern const struct { uint32_t at; void (*fn)(void); } game_fnptr[];
         for (i = 0; game_fnptr[i].at; i++) if (game_fnptr[i].at >= TEXT_PAGE_DATA) *(volatile uint32_t *)game_fnptr[i].at = (uint32_t)game_fnptr[i].fn;

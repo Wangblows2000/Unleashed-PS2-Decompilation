@@ -38,7 +38,9 @@ int dc_disc_use_dma = DC_DISC_DMA_DEFAULT;
 #endif
 int dc_disc_p0_direct = DC_DISC_P0_DEFAULT;
 
-#define BOUNCE_SCT 16                    /* 32 KiB DMA bounce (reader thread only) */
+#define BOUNCE_SCT 8                     /* 16 KiB DMA bounce (reader thread only). Used for one sector at a physical page
+                                          * break (P0-direct DMA) or, without src/dma, in BOUNCE_SCT chunks: same data,
+                                          * smaller chunks (bss_trim, docs/MEMORY_FIT.md section 10) */
 #define RETRIES    3
 #define CACHE_N    8                     /* sector cache: directory sectors, byte-read head/tail sectors */
 

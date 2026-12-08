@@ -53,3 +53,27 @@
 0x0065C150 dc_sceSifBindRpc      # binds rpc_number (a1); callers poll cd->server (+0x24) e.g. scePadInit 0x66DC58 (0x80000100/101)
 0x0065C330 dc_sceSifCallRpc      # a0 cd,a1 fno,a2 mode,a3 send,t0 ssize,t1 recv,t2 rsize,t3 end_func, 0xC0(sp)=end_param -> cd+0x20; 75 callers
 0x0065C530 dc_sceSifCheckStatRpc # pkt_addr && rpc_id match && pkt flag&1 -> 1 else 0
+# CRI Sofdec (MWSFD, library excluded from decomp) -> Dreamcast movie player src/movie/dc_mwsfd.c (docs/MOVIE.md).
+# Evidence: the only game caller is the movie wrapper 0x00240650..0x00240E10 (used by MovieManager 0x0023B9F0..);
+# names from CRI error strings in the bodies/callees (build-movie/probe/sfdx.py), argument use from the wrapper's decomp.
+0x006A59A8 dc_mwPlySetCbFunc        # j 0x006C5008; 0x00240650 registers the empty callback 0x00240590 (arg 0)
+0x006D7B58 dc_mwPlyInitSfdFx        # 0x00240650: 0x20-byte init param {float vhz (59.94/50/60 by video mode), ...}
+0x006D3F08 dc_mwPlyCalcWorkCprmSfd  # 0x00240650: returns work size for the 0x3C-byte create param; wrapper Heap_Allocs it
+0x006D4F08 dc_mwPlyCreateSofdec     # 0x00240650: create param (+0x18 work, +0x1C size) -> handle stored at wrapper+0
+0x006D5510 dc_mwPlyDestroy          # "E2053005 forgot free."; 0x00240990 (work freed by the wrapper afterwards)
+0x006D7F08 dc_mwPlyFinishSfdFx      # 0x00240990 after Destroy, no arguments
+0x006DA170 dc_mwPlyGetStat          # 0x00240AE0: 1 prep, 2 playing, 3 play end, 4 error -> wrapper+0x70 flags
+0x006D61B0 dc_mwPlyGetCurFrm        # 0x00240A30: 0xA0-byte frame object, word 0 = frame buffer (0 = no new frame)
+0x006D6B50 dc_mwPlyRelCurFrm        # 0x00240A30 after the frame push
+0x006D88A8 dc_mwPlyStartFname       # 0x00240B80: "PS2_MOV/<dir>/<name>.sfd" (MovieManager "%s/%s")
+0x006D8D20 dc_mwPlyStop             # "mwSfdStop" strings; 0x00240BD0
+0x006D8E08 dc_mwPlyPause            # 0x00240C00 (h, switch)
+0x006D8690 dc_mwPlyIsPause          # "SFD_GetPaStat"; 0x00240C30
+0x006DA728 dc_mwPlyGetTime          # 0x00240C70/CD0/D20: (h, &count, &scale) -> count*1000/scale ms etc.
+0x006D9C68 dc_mwPlySetAudioCh       # 0x00240D80 (MovieManager SetSfdCh)
+0x006D9CF0 dc_mwPlyGetAudioCh       # 0x00240DB0 (MovieManager GetSfdCh); calls mwPlyGetSfdHn 0x006D9A40
+0x006DA858 dc_mwPlySetOutVol        # 0x00240DE0
+# Movie wrapper frame push (game code, decomp src/gameplay/s21_func_00240E10.cpp): flips +0x80, FlushCache, IPU CSC DMA
+# copy 0x00240410 (PS2 IPU registers 0x1000B000/B400) into the RGBA buffer, selects that buffer's GS upload packet.
+# Replaced: the DC frame already is a PVR YUV422 texture -> bound to the texture object's TEX0.TBP0 (docs/MOVIE.md).
+0x00240E10 dc_mwsfd_frame_push

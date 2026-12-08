@@ -1,3 +1,5 @@
+#include "../mem/dc_cold.h"
+#include "../mem/dc_vmem.h"
 #include <stdlib.h>
 #include <malloc.h>
 #include <unistd.h>
@@ -119,7 +121,7 @@ void *mips_resolve(uint32_t addr) {
         arch_exit();
     }
     extern char dc_text_lo[] __asm__("_start"), dc_text_hi[] __asm__("_etext");   /* SH-4 code: only .text is callable */
-    if (addr >= (uint32_t)(uintptr_t)dc_text_lo && addr < (uint32_t)(uintptr_t)dc_text_hi) {
+    if ((addr >= (uint32_t)(uintptr_t)dc_text_lo && addr < (uint32_t)(uintptr_t)dc_text_hi) || dc_cold_contains(addr)) {   /* .cold: demand-paged code */
         /* already SH-4 (fnptr-patched data / code-built SH-4 address). A target right after a call (jsr @Rn / bsr /
          * bsrf + delay slot) is a saved return address read as a function pointer (dangling object / stale vtable):
          * hand the caller the stub, which reports the object instead of executing another function's epilogue. */
@@ -399,6 +401,10 @@ static void dc_fault_hook(irq_t code, irq_context_t *ctx, void *data) {
     (void)data;
     if ((code == EXC_DTLB_MISS_READ || code == EXC_DTLB_MISS_WRITE) &&
         hw_emulate(ctx, *(volatile uint32_t *)0xFF00000Cu)) return;
+    if ((code == EXC_DTLB_MISS_READ || code == EXC_DTLB_MISS_WRITE) && dc_vm_owns(*(volatile uint32_t *)0xFF00000Cu)) {
+        irq_cb_t p = dc_prev_fault[code / 0x20];   /* dc_vmem DIRECT refill / cold page-in: serviced there, no dump */
+        if (p.hdl) { p.hdl(code, ctx, p.data); return; }
+    }
 #ifdef DC_WATCH_ADDR
     if ((code == EXC_DTLB_PV_WRITE || code == EXC_INITIAL_PAGE_WRITE) && slot_emulate(ctx, *(volatile uint32_t *)0xFF00000Cu, wp_ls)) return;
 #endif

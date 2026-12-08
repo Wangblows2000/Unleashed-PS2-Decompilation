@@ -4,26 +4,37 @@ TARGET  = build/unleashed.elf
 DIAG   ?= 0
 # WATCH=0xADDR (dev): UBC operand-write watch on one longword, logs pc/pr/value (src/platform/dc_mips_rt.c)
 WATCH  ?=
+# ADXFTRACE=1 (dev): src/platform/cri_adxf_dc.c logs every file open/read (AFS id, size) -- maps HEAP_ALLOC buffers to entries
 # GS->PVR backend v2 (src/pvr, docs/PVR.md) replaces src/platform/dc_gs_pvr.c (same API, dc_gs_pvr.h); its TA and
 # texture DMA use the shared queue of src/dma/dc_dma.c (already in SRCS below).
-SRCS    = $(filter-out src/platform/dc_gs_pvr.c $(if $(filter 1,$(DIAG)),,src/platform/dc_diag_cd.c),$(wildcard src/*.c src/platform/*.c)) \
+SRCS    = $(filter-out src/platform/dc_gs_pvr.c $(if $(filter 1,$(DIAG)),,src/platform/dc_diag_cd.c),$(wildcard src/*.c src/platform/*.c src/mem/*.c)) \
           src/pvr/gs_pvr.c src/pvr/pvr_ta.c
 SRCS   += src/dma/dc_dma.c   # dc_disc: GD-ROM DMA straight into PS2-mapped memory (weak refs; docs/GDROM.md)
 SRCS   += $(if $(FPUDETECT),src/fpu/dc_fpu_ee.c)   # dev: EE float-semantics trap detector (docs/ABI_AUDIT.md)
-OBJS    = $(patsubst src/%.c,build/obj/%.o,$(SRCS))
-KOS_CFLAGS += -Isrc -Wall $(if $(filter 1,$(DIAG)),-DDC_DIAG=1) $(if $(WATCH),-DDC_WATCH_ADDR=$(WATCH)u) $(if $(DBGRING),-DDC_DBGRING) $(if $(SQCHECK),-DDC_SQCHECK) $(if $(WDDUMP),-DDC_WD_DUMP=$(WDDUMP)u) $(if $(PAD),-DDC_PAD -DDC_PAD_STR='"$(PAD)"') $(if $(FPUDETECT),-DDC_FPU_DETECT) $(if $(DEVHEAP),-DDC_DEVHEAP)
+SRCS   += $(wildcard src/aica/*.c)   # AICA audio (docs/AICA.md)
+SRCS   += src/movie/m1v_dec.c src/movie/dc_movie.c src/movie/dc_mwsfd.c   # CRI Sofdec replacement (docs/MOVIE.md; sdk_map.txt MWSFD block)
+# RELEASE=1 (make dist): -DDC_RELEASE compiles out main.c's self-tests and boot diagnostics; the showcase is not linked.
+RELEASE ?= 0
+SRCS   := $(filter-out $(if $(filter 1,$(RELEASE)),src/showcase.c),$(SRCS))
+OBJS    = $(patsubst src/%.c,build/obj/%.o,$(SRCS)) build/aica/sndfi_gen.o
+KOS_CFLAGS += -Isrc -Wall $(if $(filter 1,$(DIAG)),-DDC_DIAG=1) $(if $(WATCH),-DDC_WATCH_ADDR=$(WATCH)u) $(if $(DBGRING),-DDC_DBGRING) $(if $(SQCHECK),-DDC_SQCHECK) $(if $(WDDUMP),-DDC_WD_DUMP=$(WDDUMP)u) $(if $(PAD),-DDC_PAD -DDC_PAD_STR='"$(PAD)"') $(if $(FPUDETECT),-DDC_FPU_DETECT) $(if $(filter 1,$(RELEASE)),-DDC_RELEASE) $(if $(DEVHEAP),-DDC_DEVHEAP) $(if $(ADXFTRACE),-DDC_ADXF_TRACE)
 
 # Build-variable stamp: changing DIAG/WATCH/SQCHECK/ASM_C/... rebuilds what they affect (platform objects, game link).
 # ASM_C=1: link the hand-written C replacements in src/game/asm_c/ (opt-in until they pass a boot; see HANDOFF).
 # TRACE=0: translated functions skip the per-entry dc_trace store (dc_trace_dump in fault reports then shows nothing
 # useful); dev default 1. ARGSP=all: publish dc_mips_argsp before every translated call (default sel: only before
 # calls whose callee may read incoming stack args; src/prof/patches/mips2c_codesize.md).
+# COLD (default 1 since b10): with it the PS2 heap keeps its original extent (EndOfHeap 0x01F30000, DIRECT dc_vmem regions)
+# and every heap config gets its PS2 TEMP size; boots need real TLB misses (flycast: FLYCAST_FULLMMU=1, as `make run`).
+COLD ?= 1
 TRACE  ?= 1
 ARGSP  ?= sel
 export MIPS2C_TRACE = $(TRACE)
 export MIPS2C_ARGSP = $(ARGSP)
-CONFIG_VARS = DIAG=$(DIAG) WATCH=$(WATCH) DBGRING=$(DBGRING) SQCHECK=$(SQCHECK) WDDUMP=$(WDDUMP) PAD=$(PAD) ASM_C=$(ASM_C) FPUDETECT=$(FPUDETECT) TRACE=$(TRACE) ARGSP=$(ARGSP) DEVHEAP=$(DEVHEAP)
+CONFIG_VARS = DIAG=$(DIAG) WATCH=$(WATCH) DBGRING=$(DBGRING) SQCHECK=$(SQCHECK) WDDUMP=$(WDDUMP) PAD=$(PAD) ASM_C=$(ASM_C) FPUDETECT=$(FPUDETECT) TRACE=$(TRACE) ARGSP=$(ARGSP) DEVHEAP=$(DEVHEAP) RELEASE=$(RELEASE) ADXFTRACE=$(ADXFTRACE) COLD=$(COLD)
+ifneq ($(MAKECMDGOALS),dist)   # make dist: only its inner make (release variables) writes the stamps
 $(shell mkdir -p build; echo '$(CONFIG_VARS)' | cmp -s - build/config.stamp || echo '$(CONFIG_VARS)' > build/config.stamp)
+endif
 export ASM_C
 
 all: $(TARGET)
@@ -38,6 +49,22 @@ build/obj/%.o: src/%.c build/config.stamp
 	@mkdir -p $(dir $@)
 	kos-cc $(KOS_CFLAGS) -MMD -c $< -o $@
 
+# AICA audio (src/aica, docs/AICA.md): Sega SNDF driver SNDFI.IRX translated ahead of time to C (IOP side of the
+# game's SNDF/SFSV/libsd RPCs). Generated code: no strict aliasing (MIPS register file in memory), warnings off.
+GAME ?= $(HOME)/Desktop/game
+build/aica/sndfi_gen.c: $(GAME)/PS2ROOT/MODULES/SNDFI.IRX src/aica/tools/irx2c.py
+	@mkdir -p $(dir $@)
+	python3 src/aica/tools/irx2c.py $< $@ sndfi
+build/aica/sndfi_gen.o: build/aica/sndfi_gen.c src/aica/iop_rt.h build/config.stamp
+	kos-cc $(KOS_CFLAGS) -Isrc/aica -O2 -fno-strict-aliasing -w -c $< -o $@
+# host converters (build time only): SE banks -> AICA ADPCM blocks, ADX/AIX -> AST1 streams
+build/host/vag2aica: src/aica/tools/vag2aica.c src/aica/vag_adpcm.c src/aica/vag_adpcm.h
+	@mkdir -p $(dir $@)
+	cc -O2 -DAADPCM_BEAM -Isrc/aica src/aica/tools/vag2aica.c src/aica/vag_adpcm.c -lm -o $@
+build/host/adx2aica: src/aica/tools/adx2aica.c src/aica/vag_adpcm.c src/aica/vag_adpcm.h src/aica/aica_ast.h
+	@mkdir -p $(dir $@)
+	cc -O2 -Isrc/aica src/aica/tools/adx2aica.c src/aica/vag_adpcm.c -lm -o $@
+
 # Retained original game code (decomp ../../src), closure resolved by tools/gamelink.py from GAME_ROOTS.
 GAME_ROOTS = func_004DEE60 func_004FF610 func_0067CBF8 table:0x00849AF0:0x0084A0F0
 # Original functions wrapped (ld --wrap): callers reach __wrap_<f> (platform), which calls the original __real_<f>.
@@ -45,12 +72,22 @@ GAME_WRAPS = func_000D61D0 Heap_Alloc $(if $(filter 1,$(DIAG)),func_00670B98 Sta
 WATCH_WRAPS = memcpy memmove memset strcpy strncpy strcat sprintf func_0067EB10 func_0067EBC0 ADXF_ReadNw func_000E48A0
 GAME_WRAPS += $(if $(WATCH),$(WATCH_WRAPS))
 GAME_WRAPS += sqrtf   # EE sqrt.s = sqrt(|x|): src/platform/dc_ee_math.c (docs/ABI_AUDIT.md class 5)
+# ADXT/AIXP shim (src/aica/cri_adxt_dc.c, docs/AICA.md): the game's ADX/AIX streams play from the build-time AST1
+# files on the AICA; any other handle or file falls through to the original (translated) CRI code.
+# ADXT StartFname StartAfs Stop Destroy GetStat IsReadyPlayStart Pause SetOutVol
+GAME_WRAPS += func_006AE8C8 func_006AE668 func_006AB8B8 func_006AB278 func_006AB9A8 func_006AD6E8 func_006AD750 func_006AC710
+# AIXP StartFname StartAfs Stop Destroy GetStat Pause SetOutVol SetTrVol
+GAME_WRAPS += func_006B1360 func_006B13D0 func_006B16B8 func_006B0F48 func_006B17A0 func_006B1E90 func_006B2CD0 func_006B2E70
+# ADXT_Finish AIXP_Finish (the last Finish destroys objects without the wrapped Destroy: native slots released first)
+GAME_WRAPS += func_006A4168 func_006B09C0
 GAME_WRAPS += $(if $(SQCHECK),func_0014B650 func_0014B7D0 func_00122000 func_0030A0C0 func_0030A2B0 func_00308580 func_0013EAD0)
 # Variables gamelink (or mips2c under it) reads: only these re-run it. A new variable that reaches gamelink, exported
 # ones included, goes here too. DIAG/WATCH/SQCHECK/FPUDETECT/DBGRING/WDDUMP/PAD change platform objects and the link
 # line (GAME_WRAPS), never the game objects (docs/BUILD_PERF.md).
 GAME_VARS = GAME_ROOTS=$(GAME_ROOTS) ASM_C=$(ASM_C) GAMELINK_BIN2ASM=$(GAMELINK_BIN2ASM) TRACE=$(TRACE) ARGSP=$(ARGSP)
+ifneq ($(MAKECMDGOALS),dist)   # make dist: only its inner make (release variables) writes the stamps
 $(shell mkdir -p build; echo '$(GAME_VARS)' | cmp -s - build/game.stamp || echo '$(GAME_VARS)' > build/game.stamp)
+endif
 # MWCC aggregate-return / aggregate-argument ABI for decomp objects (GCC plugin, loaded by tools/gamelink.py)
 GCC_PLUGIN_DIR = $(shell sh-elf-g++ -print-file-name=plugin)
 build/mwret.so: tools/gccplugin/mwret.cc
@@ -76,15 +113,32 @@ VU0_OBJS  = build/obj/vu0/vu0_gen_00.o build/obj/vu0/vu0_gen_tab.o
 build/stamps/vu0: tools/vu0_extract.py tools/vu1_extract.py tools/vu1c.py tools/vu1dec.py tools/vu1flow.py ../../orig/SLUS_218.46
 	@mkdir -p build/stamps build/vu0
 	python3 tools/vu0_extract.py build/vu0 && python3 tools/vu1c.py --vu0 --files 1 --chunks build/vu0/chunks.json --out build/vu0/gen && touch $@
-build/obj/vu0/%.o: build/stamps/vu0
+# Generated VU code: -ffp-contract=off keeps every VU MUL/ADD a separately rounded SH-4 fmul/fadd (the VU rounds the
+# product; a contracted FMAC may not), i.e. bit-identical to the host-verified translation (docs/VU1.md, tests/vu1).
+# Objects also depend on the runtime headers (dc_vu1_rt.h holds the inline VU ops).
+VU_CFLAGS = $(KOS_CFLAGS) -O2 -ffp-contract=off -Isrc/platform
+build/obj/vu0/%.o: build/stamps/vu0 src/platform/dc_vu1_rt.h src/platform/dc_vu1.h
 	@mkdir -p build/obj/vu0
-	kos-cc $(KOS_CFLAGS) -O2 -Isrc/platform -c build/vu0/gen/$*.c -o $@
-build/obj/vu1/%.o: build/stamps/vu1
+	kos-cc $(VU_CFLAGS) -c build/vu0/gen/$*.c -o $@
+# tools/vu1c.py rewrites a generated file only when its content changes: objects depend on the file itself
+build/vu1/gen/%.c: build/stamps/vu1 ;
+build/obj/vu1/%.o: build/vu1/gen/%.c src/platform/dc_vu1_rt.h src/platform/dc_vu1.h
 	@mkdir -p $(dir $@)
-	kos-cc $(KOS_CFLAGS) -O2 -Isrc/platform -c build/vu1/gen/$*.c -o $@
+	kos-cc $(VU_CFLAGS) -c $< -o $@
 
-$(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) build/game/objs.list build/game/stubs.o build/config.stamp   # GAME_WRAPS
-	kos-c++ -o $@ $(OBJS) $(VU1_OBJS) $(VU0_OBJS) @build/game/objs.list build/game/stubs.o build/game/fnptr.o build/game/wide_ind.o build/game/syms.ld $(foreach w,$(GAME_WRAPS),-Wl,--wrap=$(w))
+# COLD=1 (16 MiB build, docs/MEMORY_FIT.md): game objects outside the measured hot set (src/mem/hot.txt, from
+# tests/mem/covreport.py --hot) and the never-paged set (src/mem/pinned.txt, tests/mem/pinned.py: interrupt
+# handlers, code that may run with interrupts masked) are linked at VMA 0x40000000 (.cold) and paged from COLD.BIN
+# by src/mem/dc_cold.c.
+ifeq ($(COLD),1)
+build/cold.ld: build/game/objs.list src/mem/hot.txt src/mem/pinned.txt tests/mem/coldsplit.py
+	python3 tests/mem/coldsplit.py build/game/objs.list src/mem/hot.txt $@ --objdir build/obj/vu1 --pinned src/mem/pinned.txt
+COLD_LD  = build/cold.ld
+COLD_LDF = KOS_LDFLAGS="$(subst $(KOS_BASE)/utils/ldscripts/shlelf.xc,$(abspath build/cold.ld),$(KOS_LDFLAGS))"
+endif
+$(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) build/game/objs.list build/game/stubs.o build/config.stamp $(COLD_LD)   # GAME_WRAPS
+	$(COLD_LDF) kos-c++ -o $@ $(OBJS) $(VU1_OBJS) $(VU0_OBJS) @build/game/objs.list build/game/stubs.o build/game/fnptr.o build/game/wide_ind.o build/game/syms.ld $(foreach w,$(GAME_WRAPS),-Wl,--wrap=$(w))
+	$(if $(filter 1,$(COLD)),sh-elf-objcopy -O binary -j .cold $@ $(DISC)/COLD.BIN,rm -f $(DISC)/COLD.BIN)
 
 clean:
 	rm -rf build
@@ -100,6 +154,11 @@ build/test_adxf: tests/test_adxf.c src/platform/cri_adxf_dc.c src/platform/cri_a
 test: build/test_adxf
 	build/test_adxf $(GAME)/PS2ROOT assets/extracted/oneps2/raw
 .PHONY: test
+# VU1 host tests (docs/VU1.md): dc_vu1.c unit test, reference interpreter vs translated chunks, EE-window run.
+# Outputs in build-vu1/ only.
+test_vu1:
+	tools/memguard.sh 3000 $(MAKE) -f tests/vu1/Makefile -j2 test
+.PHONY: test_vu1
 
 # host regression test: VU0 macro translation (tools/mips2c.py) of the original Matrix4_Multiply
 test_vu0: tests/test_vu0_matrix.cpp tools/mips2c.py
@@ -145,21 +204,34 @@ PVRTEX_DEPS = $(A)/tools/pvrtex/afs_plugin.py $(A)/tools/pvrtex/pvrtex.py $(A)/t
 # Plugin chain (fixed order, not in AFS_FLAGS): pvrtex first, buttons LAST. The buttons plugin substitutes the DC prompt
 # leaf, then hands the substituted .svr to the pvrtex converter, so its PVN1 records and identity come from the
 # substituted pixels; prompt textures are never VQ (pvrtex class 'btn'). .nep: pvrtex only; .fco: buttons only.
-AFS_PLUGINS = --plugin $(A)/tools/pvrtex/afs_plugin.py --plugin $(BTN)/afs_plugin.py
+# .dat SE banks: src/aica/tools/afs_plugin_aica.py (AICA ADPCM, docs/AICA.md).
+AFS_PLUGINS = --plugin $(A)/tools/pvrtex/afs_plugin.py --plugin src/aica/tools/afs_plugin_aica.py --plugin $(BTN)/afs_plugin.py
 # AFS_FLAGS: --jobs N parallel entry compression (output identical for any N; entries cached in converted/afs_cache,
 # converted leaves in converted/leaf_cache). --leaf-share writes DCZ2 entries (reader in src/platform/cri_adxf_dc.c).
 # Leaves are shared by their bytes AFTER the plugins (PVN1 / substituted prompts), so a prompt never shares with a PS2
 # copy, and identical PVN1 leaves of different entries are stored once.
 AFS_FLAGS ?= --jobs 2 --encoder 7z --leaf-share 65536
-$(ST)/afs: $(ST)/extract $(ST)/buttons $(BTN)/afs_plugin.py $(A)/tools/build_dc_afs.py $(PVRTEX_DEPS)
+$(ST)/afs: $(ST)/extract $(ST)/buttons $(ST)/aica $(BTN)/afs_plugin.py $(A)/tools/build_dc_afs.py $(PVRTEX_DEPS) src/aica/tools/afs_plugin_aica.py
 	@mkdir -p $(DISC)
 	PVRTEX_OUT=$(PVRTEX_OUT) $(PY) $(A)/tools/build_dc_afs.py $(A) $(DISC)/ONEPS2.AFS $(AFS_FLAGS) $(AFS_PLUGINS) && touch $@
-$(ST)/audio: $(A)/tools/convert_audio.py
+# AICA build-time audio conversion (no runtime decode): SE banks -> converted/aica/se (packed into ONEPS2.AFS by
+# the plugin above); every PS2ROOT/ADX ADX/AIX -> AST1 at the 32 kHz music policy, written to the disc tree at the
+# original path and name (played by the ADXT/AIXP shim; replaces convert_audio.py's ADX re-encode: the original
+# decoder cannot read AST1, so the shim wraps above and this stage go together).
+$(ST)/aica: $(ST)/extract src/aica/tools/aica_convert.py build/host/vag2aica
 	@mkdir -p $(ST)
-	$(PY) $(A)/tools/convert_audio.py $(GAME) $(A) --aix-rate 32000 && touch $@
+	$(PY) src/aica/tools/aica_convert.py $(GAME) $(A) $(A)/converted/aica --only se --jobs 2 --tools build/host && touch $@
+$(ST)/audio: src/aica/tools/aica_convert.py build/host/adx2aica
+	@mkdir -p $(ST) $(DISC)
+	$(PY) src/aica/tools/aica_convert.py $(GAME) $(A) $(A)/converted/aica --only adx --jobs 2 --tools build/host --rate 32000 --disc $(DISC) && touch $@
 $(ST)/movies: $(A)/tools/convert_movies.py $(A)/tools/sfd_demux.py
 	@mkdir -p $(ST)
 	$(PY) $(A)/tools/convert_movies.py $(GAME) $(A) && touch $@
+# Movie audio (src/aica/aica_movie.h, played by the movie player): every SFD's audio track -> one-shot AST1,
+# 22,050 Hz, timing preserved, at $(DISC)/PS2_MOV/<dir>/<NAME>.AST next to <NAME>.M1V (replaces <NAME>.ADX on the disc)
+$(ST)/movie_audio: src/aica/tools/aica_convert.py $(A)/tools/sfd_demux.py build/host/adx2aica
+	@mkdir -p $(ST) $(DISC)
+	$(PY) src/aica/tools/aica_convert.py $(GAME) $(A) $(A)/converted/aica --only mov --jobs 2 --tools build/host --disc $(DISC) && touch $@
 build/psdata.bin: tools/make_psdata.py ../../orig/SLUS_218.46
 	python3 tools/make_psdata.py ../../orig/SLUS_218.46 $@
 $(DISC)/PSDATA.BIN: build/psdata.bin tools/make_psdata.py
@@ -169,7 +241,7 @@ $(DISC)/PSDATA.BIN: build/psdata.bin tools/make_psdata.py
 # PS2_MOV/ (user directive 2026-12-06); if the game crashes without them, stage dummy movie files instead.
 MOVIES ?= 0
 ifeq ($(MOVIES),1)
-ASSET_DEPS = $(ST)/afs $(ST)/audio $(ST)/movies $(DISC)/PSDATA.BIN
+ASSET_DEPS = $(ST)/afs $(ST)/audio $(ST)/movies $(ST)/movie_audio $(DISC)/PSDATA.BIN
 GDI_EXCL   =
 else
 ASSET_DEPS = $(ST)/afs $(ST)/audio $(DISC)/PSDATA.BIN
@@ -185,11 +257,33 @@ build/gdi/disc.gdi: $(TARGET) $(ASSET_DEPS) tools/make_gdi.py tools/validate_gdi
 	@touch $@
 gdi: build/gdi/disc.gdi
 run: gdi
-	tools/run_flycast.sh build/gdi/disc.gdi 1800
-# Distributable: movies included, compact track 3 (no padding to the end of the high-density area), whole-file
-# content check, 700 MB cap (decimal, CD-R safe). Output build/dist/.
-dist: $(TARGET)
-	$(MAKE) MOVIES=1 assets
+	$(if $(filter 1,$(COLD)),FLYCAST_FULLMMU=1 )tools/run_flycast.sh build/gdi/disc.gdi 1800
+# Scripted controller (tools/input, docs/INPUT_TEST.md): drives the game through the Maple bus like a player, with a VMU
+# in A1 and a vibration pack in A2, and checks serial markers. Exit status = pass/fail; output build-input/run_<name>/.
+#   make play [SCRIPT=tests/input/game/options.pad] [RAM32=0]     make input-regress (title, options, new game)
+#   make input-padtest: DS2 semantics of the pad path (src/platform/dc_rpc_pad.c) on a test ELF, stock pad and full
+#   controller (Z/C/D -> Select/L2/R2); no game build needed
+SCRIPT ?= tests/input/game/title_menu.pad
+INPUT_RUN = python3 tools/input/run_script.py $(1) build/gdi/disc.gdi $(if $(filter 0,$(RAM32)),,--ram32)
+play: gdi
+	$(call INPUT_RUN,$(SCRIPT))
+input-regress: gdi
+	$(call INPUT_RUN,tests/input/game/title_menu.pad)
+	$(call INPUT_RUN,tests/input/game/options.pad)
+	$(call INPUT_RUN,tests/input/game/new_game.pad)
+input-padtest:
+	tools/memguard.sh 1200 $(MAKE) -C tests/input -j2
+	python3 tools/input/run_script.py tests/input/padtest.pad build-input/padtest.elf
+	python3 tools/input/run_script.py tests/input/padtest_full.pad build-input/padtest.elf --out build-input/run_padtest_full
+.PHONY: play input-regress input-padtest
+# Distributable: release profile (DC_RELEASE main.c, TRACE=0: no per-entry trace store in translated code, every dev
+# switch off), movies included, compact track 3 (no padding to the end of the high-density area), category size report,
+# whole-file content check, 700 MB cap (decimal, CD-R safe). Output build/dist/. Builds in build/ like a dev build: the
+# next dev build re-keys the TRACE-dependent mips2c objects (object-store hits once both sets were built).
+DIST_VARS = RELEASE=1 TRACE=0 MOVIES=1 DIAG=0 WATCH= DBGRING= SQCHECK= WDDUMP= PAD= FPUDETECT= DEVHEAP= ADXFTRACE=
+dist:
+	$(MAKE) $(DIST_VARS) $(TARGET) assets
 	python3 tools/make_gdi.py $(TARGET) $(DISC) build/dist --layout compact
+	python3 -I assets/tools/disc_budget.py $(DISC) --boot build/dist/1ST_READ.BIN
 	python3 tools/validate_gdi.py build/dist $(DISC) --full --cap 700000000
 .PHONY: assets gdi run dist test_vu0

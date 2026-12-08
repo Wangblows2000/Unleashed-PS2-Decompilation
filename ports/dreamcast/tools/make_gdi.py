@@ -248,7 +248,7 @@ def main(a):
     os.makedirs(out, exist_ok=True)
     # boot file + IP.BIN (both small; regenerated every run, written into the track only when changed)
     boot = os.path.join(out, BOOT)
-    subprocess.run([OBJCOPY, '-O', 'binary', '-R', '.stack', elf, boot + '.tmp'], check=True)
+    subprocess.run([OBJCOPY, '-O', 'binary', '-R', '.stack', '-R', '.cold', elf, boot + '.tmp'], check=True)   # .cold -> COLD.BIN (Makefile COLD=1)
     os.replace(boot + '.tmp', boot)
     bh = hashlib.sha1(open(boot, 'rb').read()).hexdigest()
     with tempfile.TemporaryDirectory(dir=out) as tmp:

@@ -9,6 +9,8 @@
 #include <kos/thread.h>
 #include <stdio.h>
 #include <stdint.h>
+#include <malloc.h>
+#include <unistd.h>
 #include "dc_stackguard.h"
 
 #define CANARY 0xDEADBEEFu
@@ -38,9 +40,15 @@ void dc_stack_guard_main(void) {
     for (uint32_t *p = (uint32_t *)lo; (uintptr_t)p < sp - 1024; p++) *p = CANARY;
     dc_stack_register(lo, hi, "main", 1, 0);
     { extern uint32_t *dc_stack_main_word; dc_stack_main_word = (uint32_t *)lo; }
-    {   /* DIAG: free KOS heap between the PS2 heap end and the main stack; nothing should write it */
+    {   /* DIAG: free KOS heap between the PS2 heap end and the main stack; nothing should write it.
+         * The fill starts above the KOS malloc TOP chunk, never at the PS2 heap end alone: blocks malloc'd after the
+         * PS2 heap (thread stacks, the dc_vmem frame pool and its alignment slack, COLD=1) can lie above
+         * dc_psheap_phys_end, and filling them destroys live stacks and malloc chunk headers (mallinfo in the
+         * watchdog then follows a NULL bin link). The top chunk ends at the current brk; keepcost is its size. */
         extern uintptr_t dc_psheap_phys_end;
-        uintptr_t he = dc_psheap_phys_end + 16;
+        struct mallinfo mi = mallinfo();
+        uintptr_t top = ((uintptr_t)sbrk(0) | 0x80000000u) - (uintptr_t)mi.keepcost;
+        uintptr_t he = (top > dc_psheap_phys_end ? top : dc_psheap_phys_end) + 16;
         if (he < lo) { dc_stack_register(he, lo, "htop", 0, 1); printf("STK htop [%08lx,%08lx) guarded\n", (unsigned long)he, (unsigned long)lo); }
         /* UTLB dump: VPN/PPN/size of every valid entry */
         for (int e = 0; e < 64; e++) {

@@ -44,6 +44,12 @@ void dc_vu1_xgkick(dc_vu1_t *v, uint32_t qaddr);
 extern void dc_gif_stream(const uint64_t *p, uint32_t qwc);
 
 /* statistics */
-typedef struct { unsigned mpg, mpg_unknown, mscal, runs, dispatch_miss, unpack, xgkick; uint32_t last_unknown_key, last_miss_key, last_miss_pc; } dc_vu1_stats_t;
+typedef struct { unsigned mpg, mpg_unknown, mscal, runs, dispatch_miss, unpack, xgkick, progs_used; uint32_t last_unknown_key, last_miss_key, last_miss_pc; } dc_vu1_stats_t;
 extern dc_vu1_stats_t dc_vu1_stats;
+/* Reached VU1 programs (hot/cold code split, tests/vu1/vu1_hot.py): dispatches per dc_vu1_progs[] index.  Unless
+ * DC_VU1_NO_TRACE, the serial console gets one line per program at its first upload ("VU1MPG vu1c_<key> ...", or
+ * "VU1MPG unknown key ..." for an upload without a translation) and at its first dispatch ("VU1USE vu1c_<key> first
+ * call #<n> (run <r>)"), and one "VU1CTX" line per distinct run context (thread, SR.IMASK, IRQ). */
+#define DC_VU1_MAXPROG 512
+extern uint32_t dc_vu1_prog_calls[DC_VU1_MAXPROG];
 #endif
